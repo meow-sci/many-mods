@@ -123,11 +123,25 @@ internal static class AgentCommands
         return result.ToJsonString();
     }
 
+    private static Dictionary<string, long>? s_renderMark;
+
     [AgentCommand(
         "purrtty.render",
-        Summary = "The text renderer's state: font engine and native library, hb-gpu, glyph atlas and store sizes, GPU bytes, and the ImGui bridge's error and missing-context counts (both must stay 0 while terminals draw).")]
-    internal static string Render()
+        Summary = "The text renderer's state: font engine and native library, hb-gpu, glyph atlas and store sizes, GPU bytes, kitty image textures (count, bytes, uploads, evictions, staging and pooled memory, budget), the device's memory use (VMA, device-local heaps, whole game), the process's memory (working set, GC heap), and the ImGui bridge's error and missing-context counts (both must stay 0 while terminals draw).",
+        Params =
+        [
+            "collect:boolean - run a full garbage collection first, so the memory figures compare across calls",
+            "mark:boolean - remember this call's memory figures; later calls report their growth since then in 'sinceMark'",
+        ])]
+    internal static string Render(string parameters)
     {
+        if (Read(parameters, "collect") is { ValueKind: JsonValueKind.True })
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+        }
+
         var engine = TerminalText.Engine;
         var gpu = TerminalGpu.Renderer;
         var result = new JsonObject
@@ -142,7 +156,51 @@ internal static class AgentCommands
             ["bridgeErrors"] = ImGuiGridBridge.ErrorCount,
             ["bridgeLastError"] = ImGuiGridBridge.LastError?.ToString(),
             ["bridgeMissingContext"] = ImGuiGridBridge.MissingContextCount,
+            ["workingSetBytes"] = Environment.WorkingSet,
+            ["gcHeapBytes"] = GC.GetTotalMemory(false),
+            ["gcCommittedBytes"] = GC.GetGCMemoryInfo().TotalCommittedBytes,
         };
+        if (gpu != null)
+        {
+            gpu.GetDeviceMemory(out long deviceUsage, out long deviceBudget);
+            result["imageCount"] = gpu.ImageCount;
+            result["imageBytes"] = gpu.ImageBytes;
+            result["imageUploads"] = gpu.ImageUploads;
+            result["imageEvictions"] = gpu.ImageEvictions;
+            result["imageStagingBytes"] = gpu.ImageStagingBytes;
+            result["imagePoolBytes"] = gpu.ImagePoolBytes;
+            result["imageBudgetBytes"] = gpu.ImageOptions.BudgetBytes;
+            result["deviceMemoryBytes"] = deviceUsage;
+            result["deviceBudgetBytes"] = deviceBudget;
+        }
+
+        // Growth since a marked call, so a scenario can bound it ("RAM and VRAM stay flat") with a plain max.
+        string[] tracked = ["workingSetBytes", "gcHeapBytes", "gcCommittedBytes", "deviceMemoryBytes", "imageBytes", "imageStagingBytes", "imagePoolBytes"];
+        if (s_renderMark != null)
+        {
+            var since = new JsonObject();
+            foreach (var key in tracked)
+            {
+                if (result[key] is JsonValue now && s_renderMark.TryGetValue(key, out long then))
+                {
+                    since[key] = now.GetValue<long>() - then;
+                }
+            }
+
+            result["sinceMark"] = since;
+        }
+
+        if (Read(parameters, "mark") is { ValueKind: JsonValueKind.True })
+        {
+            s_renderMark = [];
+            foreach (var key in tracked)
+            {
+                if (result[key] is JsonValue v)
+                {
+                    s_renderMark[key] = v.GetValue<long>();
+                }
+            }
+        }
         if (engine != null)
         {
             result["maskAtlas"] = $"{engine.MaskAtlas.Width}x{engine.MaskAtlas.Height} gen {engine.MaskAtlas.Generation}";
@@ -409,6 +467,12 @@ internal static class AgentCommands
             ["tabs"] = tabs,
         };
     }
+
+    internal static TerminalSession ActiveSessionFor(string parameters, out TerminalWindow window) => ActiveSession(parameters, out window);
+
+    internal static string? ReadStringParam(string parameters, string name) => ReadString(parameters, name);
+
+    internal static double? ReadNumberParam(string parameters, string name) => ReadNumber(parameters, name);
 
     private static TerminalSession ActiveSession(string parameters, out TerminalWindow window)
     {

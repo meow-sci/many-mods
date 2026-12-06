@@ -76,6 +76,7 @@ public class TerminalMod
 
         try
         {
+            AgentKittyCommands.Tick(); // harness-only image churn; nothing without a running job
             _inWorld?.OnFrame(dtPlayer);
             TerminalText.TrimUnused();
         }

@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing purrTTY in the game
-description: How purrTTY is checked in the running game through the repository harness - its bridge commands (open a terminal, type, read the screen, find a column, place an in-world panel, report the text renderer) and the terminal, htop and world scenarios.
+description: How purrTTY is checked in the running game through the repository harness - its bridge commands (open a terminal, type, read the screen, find a column, place an in-world panel, write kitty images, report the text renderer and memory) and the terminal, htop, world and kitty scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T20:10:00Z }
@@ -19,6 +19,7 @@ harness/ksa-agent --mod purrtty launch --build
 harness/ksa-agent --mod purrtty run terminal     # ~10 s
 harness/ksa-agent --mod purrtty run htop         # ~20 s, needs htop on the PATH
 harness/ksa-agent --mod purrtty run world        # ~15 s
+harness/ksa-agent --mod purrtty run kitty        # ~2 min
 harness/ksa-agent stop
 ```
 
@@ -38,7 +39,8 @@ terminal surface.
 | `purrtty.column` | Finds a column `header` (such as `MEM%`) in a window's frame and returns its cell (`row`, `col`), the point to give `ui.pointer` (`x`, `y`: the grid's origin plus the cell, in ImGui units), the numbers below it (`values`, `count`) and whether they are `sortedDescending`. A click lands only if the grid is drawn where the window's cell geometry says. |
 | `purrtty.world` | Places an in-world terminal as a camera billboard: `shell`, `distance`, `width`, `height` (metres), `yaw` (degrees, to see it at an angle), `cols`, `rows`, `depth` (depth-test against the scene instead of drawing on top), `brightness` (default 4). Replaces the panel of the same `name` (default `Harness`); `remove` removes every in-world terminal. |
 | `purrtty.worldScreen` | An in-world terminal's screen text, `found` for `contains`, its grid size in pixels, and optionally types `send` first. |
-| `purrtty.render` | The text renderer's state: font engine and native versions, families, GPU renderer and hb-gpu, GPU bytes, pending buffer releases, the ImGui bridge's error and missing-context counts, the atlas sizes, glyph-store texels and in-world glyphs. |
+| `purrtty.render` | The text renderer's state: font engine and native versions, families, GPU renderer and hb-gpu, GPU bytes, pending buffer releases, the ImGui bridge's error and missing-context counts, the atlas sizes, glyph-store texels and in-world glyphs; kitty image textures (`imageCount`, `imageBytes`, `imageUploads`, `imageEvictions`, `imageStagingBytes`, `imagePoolBytes`, `imageBudgetBytes`); the device's memory (`deviceMemoryBytes`, `deviceBudgetBytes`, from VMA) and the process's (`workingSetBytes`, `gcHeapBytes`, `gcCommittedBytes`). `collect` runs a full GC first; `mark` remembers the memory figures, and later calls report their growth since then in `sinceMark`, so a scenario can bound it with a plain `max`. |
+| `purrtty.kitty` | Writes kitty graphics bytes into a window's (`window`) or an in-world panel's (`name`) output stream, as a program would print them (zlib raw RGBA, `q=2`, the cursor saved and restored): `show` a generated test image (`id`, `width`, `height`, `cols`, `rows`, `row`, `col`, `z`, `seed`), `delete` one (`d=I`, data freed), `clear` all (`d=A`), `churn` for `frames` frames (`mode` `update`: new pixels under one id; `new`: a new id each frame, deleting the one before), `status` of the churn job. No image tool needs to be installed. |
 
 `window` (an id from `purrtty.state` or `purrtty.open`) picks a window; the default is the focused window, else
 the newest. `purrtty.state` also gives each window its grid origin, cell size and grid quad count.
@@ -64,9 +66,24 @@ panel head-on at 4 m, turned 55 degrees, 10 m wide at 25 m, and depth-tested 30 
 removes it. Judge the pictures by eye: text crisp at the angle and the distance, a bright panel (not grey and
 see-through) in the HDR scene, and the vessel hiding the middle of the depth-tested panel.
 
+`tests/game/scenarios/kitty.json`: opens a Game Console window and marks the memory figures; shows two images
+(one over the text, one at z = -1 under it), replaces one's pixels and deletes the other (the texture count must
+drop at once); churns 300 frames under one id and 300 frames of new ids (at most a few textures, under 2 MB);
+puts images on an in-world panel head-on, turned 55 degrees and 25 m away (mipmaps and anisotropic filtering),
+churns 300 new ids there; removes the panel, clears the window and waits ~27 s, then expects zero textures,
+staging and pooled bytes and no device-memory growth. Last, a soak: 1200 frames of a new 512x512 image every frame
+from a fresh mark, after which the working set may grow at most 32 MB, the GC heap 16 MB and device memory 8 MB
+(the run before it opens a window, makes panels and takes 1080p pictures, which move the working set by tens of
+MB, so the leak bound is on the soak alone). Judge the pictures: images where placed and at their cell size, the
+z = -1 image under the text, clean (no shimmer) at the angle and the distance.
+
 The harness game reads your real purrTTY config (`~/Documents/My Games/Kitten Space Agency/.purrTTY/`): with
 a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later
 pictures. That is the theme, not a drawing fault.
+
+Kitty last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949: all 112 steps passed in two consecutive runs in one game
+(earlier versions without the soak passed twice before that); the soak ended at working set -0.1 MB, GC heap +0.5 MB, device +0; `chafa -f kitty` in an OS shell drew its
+picture at its natural size from one upload.
 
 Last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949, with the TerminalKit grid renderer and the published
 `fontstack-ft2.15.0-hb15.2.0` and `libghostty-vt-1.0.2` releases: terminal 29/29, htop 39/39 (`MEM%` read
