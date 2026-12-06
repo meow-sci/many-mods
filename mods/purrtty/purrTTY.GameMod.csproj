@@ -38,6 +38,8 @@
 
   <!-- In-game test commands for the harness (src/purrTTY.GameMod/AgentCommands.cs); adds nothing to the payload. -->
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <!-- @(LibGhosttyVtNative), staged below; vendor/Ghostty.Vt (a ProjectReference) fetches them. -->
+  <Import Project="$(RepoRoot)natives/libghostty-vt/LibGhosttyVt.props" />
 
   <ItemGroup>
     <Compile Include="src/purrTTY.GameMod/**/*.cs" />
@@ -72,9 +74,7 @@
     <ModContent Include="$(TargetDir)StbImageSharp.dll" />
 
     <!-- Native libghostty-vt for every supported RID, flat beside the mod DLL (distinct file names). -->
-    <ModContent Include="vendor/Ghostty.Vt/native/osx-arm64/libghostty-vt.dylib" />
-    <ModContent Include="vendor/Ghostty.Vt/native/linux-x64/libghostty-vt.so" />
-    <ModContent Include="vendor/Ghostty.Vt/native/win-x64/ghostty-vt.dll" />
+    <ModContent Include="@(LibGhosttyVtNative)" />
 
     <ModContent Include="THIRD-PARTY-NOTICES.md" />
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />

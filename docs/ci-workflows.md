@@ -12,8 +12,9 @@ status: stable
 
 | File | Runs on | Does |
 |---|---|---|
-| `<mod-id>.yml` | pushes and PRs touching that mod's inputs, manual dispatch | calls `_mod-release.yml` for one mod; may add mod-only jobs (purrtty's native build and 3-OS test matrix) |
+| `<mod-id>.yml` | pushes and PRs touching that mod's inputs, manual dispatch | calls `_mod-release.yml` for one mod; may add mod-only jobs (purrtty's 3-OS test matrix) |
 | `_mod-release.yml` | `workflow_call` only | build (Release), validate, mod checks, release notes, publish, changelog commit, prune |
+| `libghostty-vt.yml` | changes to `natives/libghostty-vt/` producer files, manual dispatch | cross-builds libghostty-vt for every platform on Linux and publishes a new `libghostty-vt-<version>` release once per tag ([natives/libghostty-vt/README.md](../natives/libghostty-vt/README.md)); never releases a mod |
 | `harness.yml` | `harness/**`, `mods/*/ksa-agent.json`, `mods/*/tests/game/scenarios/**`, root build files | builds the harness in Release, runs its checks, loads every mod layer and format-checks every scenario; never releases |
 | `commits.yml` | PRs to main | every commit subject is a Conventional Commit |
 
@@ -64,11 +65,6 @@ jobs:
 ```
 
 `checks` runs after the Release build with `KSA_DLL_DIR` set; use `--no-build` so nothing rebuilds in Debug.
-
-`pre-build-artifact` (with `pre-build-artifact-path`) downloads an artifact that an earlier job of the
-calling run uploaded, into that path, before the build. purrtty uses it for its natives: its `native` job
-cross-builds libghostty-vt for every platform once on Linux, and both its test matrix and the release build
-consume that one artifact instead of building natives per runner.
 
 # Secrets and permissions
 

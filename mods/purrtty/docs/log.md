@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+* [Build and test](build-and-test.md): the natives now come from the repository's `libghostty-vt` release, downloaded
+  by the build (`natives/libghostty-vt/`), instead of a script and a CI native job.
 * Added [Testing purrTTY in the game](game-tests.md): purrTTY's harness bridge commands and its first scenario.
 * libghostty-vt 1.0.2 (GA): [Build and test](build-and-test.md) now documents building the natives from
   the official release with `vendor/Ghostty.Vt/build-native.sh` (no checked-in binaries, no patches).

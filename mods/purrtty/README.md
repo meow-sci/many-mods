@@ -32,14 +32,13 @@ purrTTY lives in the [many-mods](../../AGENTS.md) monorepo under `mods/purrtty/`
 repository root:
 
 ```bash
-bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh          # once: cross-builds libghostty-vt (needs Zig)
 dotnet build mods/purrtty/purrTTY.slnx -c Release            # every project + the installable mod
 dotnet test mods/purrtty/purrTTY.slnx -c Release --nologo -v quiet
 ```
 
 The Release build alone produces the complete, platform-agnostic mod folder at
 `artifacts/stage/purrTTY/` and `artifacts/dist/purrTTY-<version>.zip` (all three native
-libghostty-vt builds included). Copy `artifacts/stage/purrTTY/` into your KSA mods folder to try it.
+libghostty-vt builds included; the first build downloads them from this repository's releases). Copy `artifacts/stage/purrTTY/` into your KSA mods folder to try it.
 See [docs/build-and-test.md](docs/build-and-test.md).
 
 # Releases

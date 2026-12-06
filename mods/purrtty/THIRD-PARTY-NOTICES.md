@@ -15,9 +15,9 @@ purrTTY incorporates the third-party components below. Full license texts ship i
 - **Shipped as:** `libghostty-vt.so`, `libghostty-vt.dylib`, `ghostty-vt.dll`
 - **Upstream:** https://github.com/ghostty-org/ghostty (https://lib.ghostty.org/vt/)
 - **License:** MIT — see `third-party-licenses/LICENSE.ghostty`.
-- **Description:** The native VT engine. Built unmodified from the official libghostty-vt release
-  (version and checksums in `vendor/Ghostty.Vt/libghostty-vt.env`) by
-  `vendor/Ghostty.Vt/build-native.sh`, for osx-arm64, win-x64 and linux-x64.
+- **Description:** The native VT engine, version 1.0.2. Built unmodified from the official
+  libghostty-vt release for osx-arm64, win-x64 and linux-x64 by the many-mods repository
+  (`natives/libghostty-vt/`).
 
 ### Statically linked into the native library
 
