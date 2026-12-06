@@ -1,0 +1,49 @@
+name: sky-fawkes
+
+# Keep this file name: its run number is sky-fawkes's build counter (sky-fawkes-MAJOR.RUN.0).
+# Only inputs to the shipped mod (and to its CI checks) trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/sky-fawkes/**'
+      - '!mods/sky-fawkes/docs/**'
+      - '!mods/sky-fawkes/CHANGELOG.md'
+      - '!mods/sky-fawkes/**/*.md'
+      - '!mods/sky-fawkes/tests/game/**'
+      - '!mods/sky-fawkes/ksa-agent.json'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/sky-fawkes.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: sky-fawkes
+      title: Sky Fawkes
+      solution: mods/sky-fawkes/SkyFawkes.slnx
+      project: mods/sky-fawkes/SkyFawkes.csproj
+      checks: |
+        python3 mods/sky-fawkes/tools/validate.py --source --stage artifacts/stage/sky-fawkes
+        dotnet run -c Release --no-build --project mods/sky-fawkes/tests/core/SkyFawkes.CoreChecks.csproj
+        dotnet run --file mods/sky-fawkes/tools/inspect_host.cs -- "$KSA_DLL_DIR/KSA.dll" artifacts/stage/sky-fawkes/SkyFawkes.dll --project mods/sky-fawkes/SkyFawkes.csproj
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

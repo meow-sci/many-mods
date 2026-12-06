@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SkyFawkes</AssemblyName>
+    <RootNamespace>SkyFawkes</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Atmospheric re-entry plasma visual effects for KSA.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>sky-fawkes</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/Runtime/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Maths;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Render.Common;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Planet.Core;Planet.Render.Core" />
+    <!-- Payload: Assets/ mirrored as players get it (asset manifest, shader stages, shared GLSL). -->
+    <ModContent Include="Assets/**/*.xml;Assets/**/*.png;Assets/**/*.vert;Assets/**/*.frag;Assets/**/*.glsl"
+                ModPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

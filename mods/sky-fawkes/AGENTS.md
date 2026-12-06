@@ -1,0 +1,61 @@
+# sky-fawkes: rules for agents
+
+Read the root `AGENTS.md` first, then `docs/index.md` (this mod's knowledge bundle; start with
+`docs/overview.md`). The specification is `docs/DESIGN.md`; background research is in `docs/research/`; what real
+entries look like is in `docs/reference/`. Paths below are relative to `mods/sky-fawkes/`; run commands from the
+repository root.
+
+## Code
+
+- `src/Core/` is plain .NET: BCL and `System.Numerics` only. It never references `KSA`, `Brutal.*`, `StarMap` or
+  `HarmonyLib` (no `using`, no qualified names), because `tests/core` compiles it without the game.
+- `src/Runtime/AeroMeshExtractor.cs` is the only code that reads the game's aero mesh. It may use `KSA.Aero` and
+  `src/Core` and nothing else from the mod, because `tools/aero_host.py` compiles it alone against the game DLLs
+  to run it on the game mesher's output.
+- Hooks are Harmony prefixes and postfixes only, never transpilers. Every hook body is wrapped in `try`/`catch`, so
+  no exception reaches the game loop. When a hook target changes, update the target table in
+  `tools/inspect_host.cs` in the same change.
+- The three hooks that run in every frame (frame, lights, draw) allocate nothing once warm, wait for nothing (no
+  worker, no GPU fence), and cost about 2 microseconds together while nothing glows. Every vehicle of the star
+  system passes through the frame hook, so what a vehicle that will not glow costs is one or two reads.
+  `tests/game/scenarios/hook-cost.json` holds this; run it after a change to anything those hooks call.
+- Each of those hooks is one zone in the game's profiler, and the plasma's commands one GPU zone, through
+  `src/Rendering/GameProfiler.cs` only: open it after the hook's first tests, close it in a `finally` (the game
+  throws when a zone is left open), and read the profiler's flag before any tag of the mod's.
+  `tests/game/scenarios/game-profiler.json` checks the rows.
+- `tests/core/OriginalGeometry.cs` keeps the routines that a faster one replaced, and the checks want the same
+  bytes from both. A change to what such a routine does (not only how fast) is made to its copy as well, or its
+  check is retired with it.
+
+## Shaders
+
+- Entry stages are `Assets/Shaders/*.vert|frag`, declared in `Assets/sky-fawkes.xml`; shared GLSL lives in
+  `Assets/Shaders/Content/SkyFawkes/`.
+- KSA resolves an include relative to the including file and has no include path, so entry stages write
+  `#include "Content/SkyFawkes/<file>.glsl"`, and a shared file includes a sibling by its bare name.
+- Every file containing an `#include` declares `#extension GL_GOOGLE_include_directive : require` before it.
+- The push-constant block and `PlasmaPush`, the vertex inputs and `PlasmaVertex`, and the constants shared with C#
+  change together; `tools/check_shaders.py` compares them. The wake's lattice is among them: the game draws it
+  with the index buffer `PlasmaPushBuilder.WakeLatticeIndices` (`sfWakeLatticeVertex`), the look-dev harness
+  `tools/preview` without one (`sfWakeVertex`), and both must name the same points.
+- A value passed from a vertex stage to a fragment stage is declared `centroid` and clamped where it is read, or
+  it is `flat` (`docs/DESIGN.md` 6, interpolation overshoot).
+
+## Testing in the game
+
+- Through the repository harness with `--mod sky-fawkes`; the loop, the rules for waiting, timing and measuring,
+  the test vehicles and every scenario are in `docs/game-tests.md`. Follow it.
+- When a change adds something a picture cannot show, add it to `skyfawkes.state` (`src/Runtime/AgentCommands.cs`).
+- A test vehicle uses stock parts only; a file a test needs lives under `tests/game/`, never outside the repository.
+- Nothing of the game's is ever copied in (no game or loader DLL, no decompiled source, no game content);
+  `tools/validate.py --source` fails on a tracked binary.
+
+## Finishing work
+
+- Run `tools/check_all.sh` before calling work done (needs the .NET 10 SDK, Python 3, the Vulkan SDK and the KSA
+  DLLs). It proves nothing about behaviour in the game; never report something as working in the game unless it
+  was run there, and say what was run (scenario or commands, vehicle, profile). `docs/DESIGN.md` section 9 lists
+  what has been run (9.1) and what has not (9.2); keep both current.
+- Do not update `README.md` during feature or bugfix work; it is user-facing and maintained by hand.
+- When what goes into the payload changes (a new source folder, a new kind of asset), update the `ModContent`
+  items in `SkyFawkes.csproj` and the trigger paths in `.github/workflows/sky-fawkes.yml` together.
