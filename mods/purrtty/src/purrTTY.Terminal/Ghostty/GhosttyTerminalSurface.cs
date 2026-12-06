@@ -211,6 +211,10 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
 
     private int _cellPxW;
     private int _cellPxH;
+
+    // The cell size the engine last resolved kitty placement pixel sizes against (set by Resize).
+    private int _engineCellPxW;
+    private int _engineCellPxH;
     private int _surfacePxW;
     private int _surfacePxH;
     private long _generation;
@@ -334,6 +338,14 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         }
     }
 
+    /// <inheritdoc/>
+    public void ResendImages()
+    {
+        ThrowIfDisposed();
+        _emittedImageContent.Clear();
+        _pendingChange = true;
+    }
+
     public int Cols => _terminal.Cols;
     public int Rows => _terminal.Rows;
     public TerminalFrame CurrentFrame => _frame;
@@ -432,6 +444,8 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         if (cellPixelHeight > 0) _cellPxH = cellPixelHeight;
 
         _terminal.Resize(cols, rows, _cellPxW, _cellPxH);
+        _engineCellPxW = _cellPxW;
+        _engineCellPxH = _cellPxH;
         _frame.Resize(cols, rows);
         _pendingChange = true;
     }
@@ -1131,6 +1145,11 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                 _frame.NewImages = [];
             }
 
+            if (_frame.DroppedImageIds.Length > 0)
+            {
+                _frame.DroppedImageIds = [];
+            }
+
             return false;
         }
 
@@ -1157,6 +1176,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                 }
 
                 placements ??= new List<ImagePlacement>(4);
+                var info = _kittyCursor.GetImage(p.ImageId);
                 placements.Add(new ImagePlacement
                 {
                     ImageId = (int)p.ImageId,
@@ -1171,6 +1191,10 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                     SrcWidth = (int)p.SourceWidth,
                     SrcHeight = (int)p.SourceHeight,
                     Z = p.Z,
+                    CellPixelWidth = _engineCellPxW,
+                    CellPixelHeight = _engineCellPxH,
+                    ImageWidth = info is { } i0 ? (int)i0.Width : 0,
+                    ImageHeight = info is { } i1 ? (int)i1.Height : 0,
                 });
 
                 // Re-decode when the image CONTENT changed under the same id (FNV-1a over
@@ -1195,7 +1219,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                     bool hadPrevious = _emittedImageContent.TryGetValue(p.ImageId, out ulong prevHash);
                     if (!hadPrevious || prevHash != contentHash)
                     {
-                        if (DecodeImage(p.ImageId) is { } img)
+                        if (DecodeImage(p.ImageId, contentHash) is { } img)
                         {
                             newImages ??= new List<TerminalImage>(1);
                             newImages.Add(img);
@@ -1230,6 +1254,11 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         // Evict content entries whose image no longer has a visible placement, so an id
         // that is deleted and later re-created is always re-decoded (and the map stays
         // bounded across id churn). A scrolled-off image re-decodes on scroll-back — fine.
+        // One the engine no longer stores at all was deleted (a=d with an upper-case target,
+        // or a reset): report it, so the frontend frees its texture now rather than letting
+        // it age out — an app that streams frames under fresh ids would otherwise hold up to
+        // the texture budget in dead images.
+        List<int>? dropped = null;
         if (_emittedImageContent.Count > _seenImageIds.Count)
         {
             _staleImageIds.Clear();
@@ -1244,22 +1273,30 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             foreach (uint id in _staleImageIds)
             {
                 _emittedImageContent.Remove(id);
+                if (_kittyCursor.GetImage(id) is null)
+                {
+                    (dropped ??= new List<int>(1)).Add((int)id);
+                }
             }
         }
 
         var placementsArr = placements is null ? [] : placements.ToArray();
         var newImagesArr = newImages is null ? [] : newImages.ToArray();
 
+        var droppedArr = dropped is null ? [] : dropped.ToArray();
+
         bool changed = newImagesArr.Length > 0
+            || droppedArr.Length > 0
             || !placementsArr.AsSpan().SequenceEqual(_prevPlacements);
 
         _frame.ImagePlacements = placementsArr;
         _frame.NewImages = newImagesArr;
+        _frame.DroppedImageIds = droppedArr;
         _prevPlacements = placementsArr;
         return changed;
     }
 
-    private TerminalImage? DecodeImage(uint imageId)
+    private TerminalImage? DecodeImage(uint imageId, ulong contentHash)
     {
         if (_kittyCursor!.GetImage(imageId) is not { } meta)
         {
@@ -1296,6 +1333,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             {
                 ImageId = (int)imageId,
                 ContentVersion = ++_imageVersionCounter,
+                ContentHash = contentHash,
                 Width = (int)meta.Width,
                 Height = (int)meta.Height,
                 Rgba = rgba,
@@ -1329,6 +1367,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         {
             ImageId = (int)imageId,
             ContentVersion = ++_imageVersionCounter,
+            ContentHash = contentHash,
             Width = d.Width,
             Height = d.Height,
             Rgba = d.Rgba,

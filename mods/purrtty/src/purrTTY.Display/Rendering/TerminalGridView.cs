@@ -9,8 +9,9 @@ namespace purrTTY.Display.Rendering;
 
 /// <summary>
 /// One terminal's TerminalKit grid: its <see cref="GridBuilder"/> (CPU instances, rebuilt per changed
-/// row) and its GPU instance buffers. A 2D window draws it into its ImGui draw list
-/// (<see cref="AddToDrawList"/>); an in-world panel records it into the scene pass. Render thread only.
+/// row), its GPU instance buffers and its kitty graphics textures. A 2D window draws it into its ImGui
+/// draw list (<see cref="AddToDrawList"/>); an in-world panel records it into the scene pass. Render
+/// thread only.
 /// </summary>
 public sealed class TerminalGridView : IDisposable
 {
@@ -34,6 +35,9 @@ public sealed class TerminalGridView : IDisposable
     /// <summary>Bytes of this grid's GPU instance buffers.</summary>
     public long GpuBytes => _gpu?.GpuBytes ?? 0;
 
+    /// <summary>This grid's kitty image textures and their GPU memory (walks the store: diagnostics).</summary>
+    public (int Count, long Bytes) ImageStats => _gpu?.ImageStats ?? default;
+
     /// <summary>The cell size in pixels of a font at <paramref name="options"/> (rasterizes nothing).</summary>
     public static (int Width, int Height) CellSize(in FontSetOptions options)
     {
@@ -48,9 +52,28 @@ public sealed class TerminalGridView : IDisposable
         return (m.CellWidth, m.CellHeight);
     }
 
-    /// <summary>Builds the instances for a frame; true when anything changed.</summary>
-    public bool Build(TerminalFrame frame, in FontSetOptions options, in GridStyle style)
-        => _builder.Build(frame, options, style);
+    /// <summary>
+    /// Builds the instances for a frame of <paramref name="surface"/> and takes its kitty images
+    /// (uploads new ones, keeps placed ones alive; asks the surface to send them again if a texture
+    /// went missing). True when the instances changed.
+    /// </summary>
+    public bool Build(PurrTTY.Terminal.ITerminalSurface surface, TerminalFrame frame, in FontSetOptions options, in GridStyle style)
+    {
+        if ((frame.NewImages.Length > 0 || frame.ImagePlacements.Length > 0 || frame.DroppedImageIds.Length > 0 || _gpu != null)
+            && TerminalGpu.BeginFrame() is { } renderer)
+        {
+            _gpu ??= renderer.CreateGrid();
+            if (_gpu.UpdateImages(frame))
+            {
+                surface.ResendImages();
+            }
+        }
+
+        return _builder.Build(frame, options, style);
+    }
+
+    /// <summary>Frees this grid's image textures (its terminal was reset).</summary>
+    public void ResetImages() => _gpu?.ResetImages();
 
     /// <summary>
     /// Builds a status message (session starting / failed) as a grid of <paramref name="cols"/> x

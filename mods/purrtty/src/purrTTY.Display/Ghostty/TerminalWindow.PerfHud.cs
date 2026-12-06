@@ -3,6 +3,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using PurrTTY.Terminal.Ghostty;
 using PurrTTY.Terminal.Sessions;
+using purrTTY.Display.Rendering;
 
 namespace purrTTY.Display.Ghostty;
 
@@ -12,12 +13,6 @@ public sealed partial class TerminalWindow
     /// <summary>Debug overlay with frame-build / submit timings and draw-call counts (all windows).</summary>
     public static bool ShowPerfHud { get; set; }
 
-    /// <summary>Tunable kitty image GPU texture cache size limit (shared across all windows).</summary>
-    public static int KittyCacheLimit
-    {
-        get => ImageTextureCache.MaxTextures;
-        set => ImageTextureCache.MaxTextures = value;
-    }
 
     // Perf-HUD throughput tracking (bytes consumed per second, ~500ms window).
     private long _hudAccumBytes;
@@ -40,10 +35,10 @@ public sealed partial class TerminalWindow
         int rowsRebuilt,
         long gridGpuBytes,
         int imagePlacements,
-        int imageTextures,
-        int newImages,
-        long vramBytes)
+        int newImages)
     {
+        var (imageTextures, imageBytes) = _grid?.ImageStats ?? default;
+        var renderer = TerminalGpu.Renderer;
         var frameStats = (session.Surface as GhosttyTerminalSurface)?.LastFrameStats ?? default;
 
         _hudAccumBytes += frameStats.BytesConsumed;
@@ -76,7 +71,7 @@ public sealed partial class TerminalWindow
             (false, true)  => $"submit {submitMs:F2}ms  state {state}  in {_hudBytesPerSec / 1048576.0:F2} MB/s  DROP:{frameStats.InboxDropTotal}",
             _              => $"submit {submitMs:F2}ms  state {state}  in {_hudBytesPerSec / 1048576.0:F2} MB/s",
         };
-        ImString l3 = $"grid quads:{gridInstances} rows:{rowsRebuilt} buf:{gridGpuBytes / 1024.0:F0}KB  img:{imagePlacements}/{imageTextures}+{newImages}  vram:{vramBytes / 1048576.0:F1}MB";
+        ImString l3 = $"grid quads:{gridInstances} rows:{rowsRebuilt} buf:{gridGpuBytes / 1024.0:F0}KB  img:{imagePlacements}/{imageTextures}+{newImages} {imageBytes / 1048576.0:F1}MB  all:{(renderer?.ImageBytes ?? 0) / 1048576.0:F1}MB";
 
         // Line 4: kitty diagnostics (only when the diag flag is on).
         // Shows storage existence, placement counts, and the first 32 bytes after

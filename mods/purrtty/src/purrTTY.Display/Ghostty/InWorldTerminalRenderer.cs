@@ -149,10 +149,10 @@ public sealed class InWorldTerminalRenderer : IDisposable
         // positions in ProcessMouse use the same ones.
         session.Surface.SetMouseGeometry(cols * _cellWidth, rows * _cellHeight, _cellWidth, _cellHeight);
 
-        // No image layer in the world yet: skip the per-change kitty hash + decode.
-        session.Surface.DecodeKittyImages = false;
+        // Kitty images are drawn in the world too (mipmapped textures, so they stay clean at any distance).
+        session.Surface.DecodeKittyImages = true;
         var frame = session.Surface.BuildFrame();
-        _grid?.Build(frame, options, style);
+        _grid?.Build(session.Surface, frame, options, style);
     }
 
     /// <summary>

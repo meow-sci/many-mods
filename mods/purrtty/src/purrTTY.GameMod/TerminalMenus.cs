@@ -2,6 +2,7 @@ using Brutal.ImGuiApi;
 using purrTTY.Core.Terminal;
 using purrTTY.CustomShells;
 using purrTTY.Display.Ghostty;
+using purrTTY.Display.Rendering;
 using PurrTTY.Terminal.Ghostty;
 
 namespace purrTTY.GameMod;
@@ -301,13 +302,14 @@ internal static class TerminalMenus
             GhosttyTerminalSurface.DiagnoseKittyProtocol = kittyDiag;
         }
 
-        int maxTex = TerminalWindow.KittyCacheLimit;
-        ImGui.Text("Kitty cache limit");
+        // Texture memory kept for kitty images that are off screen (images on screen always stay).
+        int budgetMb = (int)(TerminalGpu.ImageBudgetBytes >> 20);
+        ImGui.Text("Kitty image memory");
         ImGui.SameLine();
         ImGui.SetNextItemWidth(80f);
-        if (ImGui.DragInt("##purrtty_kitty_cache", ref maxTex, 0.5f, 4, 256, "%d tex"))
+        if (ImGui.DragInt("##purrtty_kitty_budget", ref budgetMb, 1f, 16, 1024, "%d MB"))
         {
-            TerminalWindow.KittyCacheLimit = Math.Clamp(maxTex, 4, 256);
+            TerminalGpu.ImageBudgetBytes = (long)Math.Clamp(budgetMb, 16, 1024) << 20;
         }
     }
 }

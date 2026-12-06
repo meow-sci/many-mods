@@ -325,17 +325,18 @@ tags: [gotchas, design, threading, rendering]
     into engine-owned maps, valid only for that tick, so image bytes are **copied + decoded
     immediately**) and the engine resolves placement geometry against the live viewport, so scroll
     and resize track for free (no client-side tracked refs). Decoding (zlib/PNG → RGBA) is
-    renderer-neutral CPU work in the backend; only ids + geometry + packed RGBA cross the seam.
-    **GPU upload and ImGui texture registration are render-thread-only** (`ImageTextureCache`,
-    driven from `TerminalWindow.Render` inside the UI pass): a `SimpleVkTexture` is created +
-    uploaded (staging pool + one-shot command buffer; `VkUtils` does the layout transitions) and
-    registered via `ImGuiBackend.Vulkan.AddTexture` → an `ImTextureRef` drawn with
-    `drawList.AddImage`. Never create/upload textures or call `AddTexture`/`RemoveTexture` off the
-    render thread. Evict with `RemoveTexture` **before** disposing the `SimpleVkTexture`, and stay
-    under the shared 1000-slot descriptor pool. Decode failures / oversize images are dropped
-    (logged once), so a missing texture just means that image doesn't draw — never a crash. Known
-    gaps (`KITTY_PLAN.md`): virtual Unicode-placeholder placements (Phase 2) and same-id
-    re-transmit / animation + pixel-exact non-cell sizing + source-rect crop (Phase 3).
+    renderer-neutral CPU work in the backend; only ids + geometry + packed RGBA (with a content
+    hash) cross the seam, plus the ids of images the engine no longer stores (`DroppedImageIds`:
+    shown before, now deleted with their data, so the GPU frees their textures at once; `d=i`
+    keeps the data and is not a drop). **Images are grid quads**, drawn by TerminalKit with the
+    text, in windows and in-world panels alike ([Text renderer](text-renderer.md#kitty-images)):
+    `TerminalGridView.Build` hands `NewImages`/`DroppedImageIds` to `GridGpuHandle.UpdateImages`
+    on the render thread, which records non-blocking uploads into KSA's graphics queue. Don't hand
+    a frame's images to the GPU twice from two views of one terminal with different grids, and keep
+    `ResendImages()` wired: a texture that was evicted while hidden comes back only by the surface
+    decoding the image again. Decode failures / oversize payloads are dropped (logged once), so a
+    missing texture just means that image doesn't draw — never a crash. Known gap: virtual
+    Unicode-placeholder placements (`KITTY_PLAN.md` Phase 2).
 
 24. **`FilterCombo`/required-name fields must `EvaluateLength()` every frame.** The BRUTAL
     `ImInputString` only refreshes its `.Length` on a **true** `InputText` return, so a live read of
@@ -554,11 +555,9 @@ tags: [gotchas, design, threading, rendering]
     PNG (`f=100`) still needs a host decoder the lib build does not wire, so it stays unsupported.
 
 35. **(Retired 2026-12-06.) Kitty images drew in the in-world (off-screen) terminals via main-backend
-    textures.** That relied on the deleted off-screen ImGui pass. In-world panels now draw no kitty
-    images at all: `InWorldTerminalRenderer.Tick` sets `Surface.DecodeKittyImages = false` to skip the
-    hash/decode work. Drawing them in the world needs a new path (textured quads in the scene pass,
-    freed through the same deferred release as the grid buffers); until then this is a known gap. 2D
-    windows are unaffected (gotcha 23).
+    textures.** That relied on the deleted off-screen ImGui pass. In-world panels now draw kitty
+    images as TerminalKit grid quads, like windows (gotcha 23); textures are freed through the
+    renderer's retire queue when the panel's grid is disposed.
 
 36. **libghostty-vt lib builds default the kitty image-storage limit to 10 MB — set it.**
     Ghostty's `.lib` artifact defaults `kitty_image_storage_limit` to 10 * 1000 * 1000

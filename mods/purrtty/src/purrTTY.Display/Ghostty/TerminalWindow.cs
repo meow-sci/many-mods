@@ -62,13 +62,10 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
     private float _cellWidth = 8f;
     private float _cellHeight = 16f;
 
-    // The TerminalKit grid (instances + GPU buffers) this window draws its active tab with. Created on
-    // the first frame with a session; null if the font engine could not start (logged once).
+    // The TerminalKit grid (instances, GPU buffers and kitty image textures) this window draws its
+    // active tab with. Created on the first frame with a session; null if the font engine could not
+    // start (logged once). Switching tabs frees the previous tab's image textures (ids are per terminal).
     private TerminalGridView? _grid;
-
-    // GPU texture cache for kitty-graphics images (render-thread only). Created
-    // lazily the first frame this window shows an image; disposed with the window.
-    private ImageTextureCache? _imageCache;
 
     public int Id { get; }
     public SessionManager Sessions { get; }
@@ -467,22 +464,9 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
             // that input currently goes elsewhere, which matters in lock mode.
             bool cursorOn = !_hasFocus || !frame.Cursor.Blinking || cursorBlinkOn;
 
-            // Kitty graphics: upload any newly-decoded images (render thread) and
-            // draw below-text placements (z < 0) under the grid, above-text ones
-            // (z >= 0) over it. Empty/zero-cost when the frame has no images.
+            // The grid itself: TerminalKit instances rebuilt for changed rows only (kitty images are
+            // quads of the same grid, in their z layers), queued as one ImGui draw callback.
             var imageDrawList = ImGui.GetWindowDrawList();
-            if (frame.ImagePlacements.Length > 0 || frame.NewImages.Length > 0)
-            {
-                _imageCache ??= new ImageTextureCache();
-                _imageCache.BeginFrame();
-                _imageCache.Upload(frame.NewImages);
-                KittyImageRenderer.Draw(
-                    frame, _imageCache, imageDrawList, canvasPos, _cellWidth, _cellHeight,
-                    cols, rows, Settings.ForegroundOpacity, belowText: true);
-            }
-
-            // The grid itself: TerminalKit instances rebuilt for changed rows only, queued as an
-            // ImGui draw callback so it lands between the two image layers in draw-list order.
             _grid ??= TerminalGridView.Create(GridSurface.Screen);
             if (_grid != null)
             {
@@ -494,15 +478,8 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                     CursorBlinkOn = cursorOn,
                     Focused = _hasFocus,
                 };
-                _grid.Build(frame, fontOptions, style);
+                _grid.Build(session.Surface, frame, fontOptions, style);
                 _grid.AddToDrawList(imageDrawList, canvasPos);
-            }
-
-            if (_imageCache is not null && frame.ImagePlacements.Length > 0)
-            {
-                KittyImageRenderer.Draw(
-                    frame, _imageCache, imageDrawList, canvasPos, _cellWidth, _cellHeight,
-                    cols, rows, Settings.ForegroundOpacity, belowText: false);
             }
 
             if (ShowPerfHud)
@@ -511,8 +488,8 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                     session, canvasPos, avail, cols, rows,
                     Stopwatch.GetElapsedTime(buildStart, submitStart).TotalMilliseconds,
                     Stopwatch.GetElapsedTime(submitStart).TotalMilliseconds,
-                    _grid?.Geometry.Count ?? 0, _grid?.RowsRebuilt ?? 0, _grid?.GpuBytes ?? 0L, frame.ImagePlacements.Length, _imageCache?.Count ?? 0,
-                    frame.NewImages.Length, _imageCache?.EstimatedVramBytes ?? 0L);
+                    _grid?.Geometry.Count ?? 0, _grid?.RowsRebuilt ?? 0, _grid?.GpuBytes ?? 0L, frame.ImagePlacements.Length,
+                    frame.NewImages.Length);
             }
         }
         else if (_hadSessions && Sessions.SessionCount == 0)
@@ -821,7 +798,6 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         _disposed = true;
         IsOpen = false;
         TerminalTargetRegistry.Unregister(this);
-        _imageCache?.Dispose();
         _grid?.Dispose();
         _grid = null;
         Sessions.Dispose();

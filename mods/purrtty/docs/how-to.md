@@ -84,8 +84,8 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   button) by default; tick **Click to focus (ray-pick)** in its **Placement** section to also let it be
   clicked like a part. The toggle round-trips through saved layouts (`BillboardClickToFocus`).
 - Lifecycle rules when extending this: respect the deferred teardown (gotcha 25), the
-  no-device-touch-at-shutdown rule (gotcha 26), and the per-instance cost (gotcha 27). Kitty images are
-  not drawn on in-world panels yet (gotcha 35).
+  no-device-touch-at-shutdown rule (gotcha 26), and the per-instance cost (gotcha 27). Kitty images draw
+  on in-world panels as in windows (`kitten icat`, `chafa -f kitty`; gotcha 23).
 
 ## Making an in-world terminal see-through
 - The quad honors the theme's **three opacities** so the 3D world shows through, like a 2D window.

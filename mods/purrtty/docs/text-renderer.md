@@ -1,8 +1,8 @@
 ---
 type: Design
 title: "Text renderer (TerminalKit grid, FreeType + HarfBuzz)"
-description: "How purrTTY draws terminal text with TerminalKit: layers, per-frame data flow for windows and in-world panels, font resolution order, sprite glyphs and their alpha model, atlases and their growth, DPI, zero-allocation rules, threading and GPU memory."
-tags: [rendering, vulkan, fonts, freetype, harfbuzz, hb-gpu, sprites, in-world, performance, terminalkit]
+description: "How purrTTY draws terminal text and kitty images with TerminalKit: layers, per-frame data flow for windows and in-world panels, font resolution order, sprite glyphs and their alpha model, atlases and their growth, kitty image textures (uploads, budget, eviction), DPI, zero-allocation rules, threading and GPU memory."
+tags: [rendering, vulkan, fonts, freetype, harfbuzz, hb-gpu, sprites, kitty, images, in-world, performance, terminalkit]
 resource: ../../../libs/TerminalKit/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T20:20:00Z }
 ---
@@ -10,13 +10,13 @@ generated: { by: claude-code/opus-5.5, at: 2026-12-06T20:20:00Z }
 # Text renderer
 
 ImGui keeps the windows, focus, keyboard, clipboard, menus and settings, and still draws the window
-chrome and kitty images. It does **not** draw terminal text, and terminal fonts are **not** in the ImGui
-font atlas. The grid (backgrounds, selection, glyphs, decorations, cursor) is drawn by
+chrome. It does **not** draw terminal text or kitty images, and terminal fonts are **not** in the ImGui
+font atlas. The grid (backgrounds, selection, glyphs, decorations, cursor, kitty images) is drawn by
 [TerminalKit](../../../libs/TerminalKit/README.md), a standalone library under `libs/` with no purrTTY or
 KSA dependency:
 
 * **Screen** (2D windows): an `ImDrawList` user callback inside the terminal's ImGui window, so the grid
-  sits in the window's draw order (between the two kitty image layers) and is clipped by its clip rect.
+  sits in the window's draw order and is clipped by its clip rect.
 * **World** (in-world panels): drawn straight into the scene from `RenderTranslucencyPassPatch`, with
   glyph outlines evaluated per pixel by hb-gpu. There is no off-screen texture and no second ImGui pass.
 
@@ -39,16 +39,20 @@ TerminalKit.Text     Pure CPU, unit-tested (tests/TerminalKit.Text.Tests), no GP
   Sprites/           SpriteFont: C# port of Ghostty's sprite face as vector paths; CoverageRasterizer.
   Atlas/             GlyphAtlas (R8 mask, RGBA8 colour), ScreenGlyphCache (one per FontSet).
   Gpu/               GpuGlyphStore (hb-gpu blobs), WorldGlyphCache (outlines, COLR paint, sprite paths).
-  Grid/              GridBuilder: TerminalFrame -> GridGeometry (48-byte GridInstance quads).
+  Grid/              GridBuilder: TerminalFrame -> GridGeometry (48-byte GridInstance quads, GridRun draw calls).
+  Images/            ImagePixels (premultiply, box downscale), ImageResidency<T> (texture policy: budget,
+                     eviction, resend requests; unit-tested against a fake backend).
   TextEngine         One per app: library, both atlases, hb-gpu store, world cache, shaper, FontSet pool.
 TerminalKit.Brutal   Vulkan on BRUTAL: TerminalGridRenderer (shaders, pipelines, Draw), TerminalGpuResources
-                     (GPU mirrors of the three stores), GridGpuHandle (per-grid instance buffers),
+                     (GPU mirrors of the three stores), GridGpuHandle (per-grid instance buffers, its
+                     terminal's images), ImageTextureStore (kitty image textures and uploads),
                      GridDrawTarget, ImGuiGridBridge (the draw-list callback).
 purrTTY.Display/Rendering
   TerminalText       purrTTY's one TextEngine (lazy; null + one error log if the natives fail to load).
   TerminalGpu        purrTTY's one TerminalGridRenderer on KSA's device; BeginFrame per KSA FrameCount;
                      the ImGui context resolver.
-  TerminalGridView   One terminal's GridBuilder + GridGpuHandle; status-message frames.
+  TerminalGridView   One terminal's GridBuilder + GridGpuHandle; status-message frames; hands the frame's
+                     kitty images to the GPU and asks the surface to resend lost ones.
   ImColors           RgbaColor -> ImGui ABGR u32 for chrome and overlays.
 ```
 
@@ -63,16 +67,17 @@ purrTTY.Display/Rendering
    scale is re-rasterized one frame later.
    The cell size comes from the `FontSet`'s metrics without rasterizing anything; ImGui layout, the
    cols/rows count, mouse mapping and the grid snap use the logical cell = pixel cell / scale.
-2. `session.Surface.BuildFrame()` produces the `TerminalFrame`.
-3. Kitty images with z < 0 are added to the draw list (`KittyImageRenderer`).
-4. `TerminalGridView.Build` runs `GridBuilder.Build(frame, options, style)` (`GridStyle`: foreground and
-   cell-background opacity, selection colour, cursor blink phase, focus). The blink phase and focus only
-   change the cursor, which is built apart from the rows, so a blink rebuilds no row.
-5. `TerminalGridView.AddToDrawList` calls `TerminalGpu.BeginFrame()` and `ImGuiGridBridge.AddGrid`, which
+2. `session.Surface.BuildFrame()` produces the `TerminalFrame` (the active tab decodes kitty images;
+   background tabs set `DecodeKittyImages = false`).
+3. `TerminalGridView.Build(surface, frame, options, style)` first hands the frame's kitty images to the
+   GPU (`GridGpuHandle.UpdateImages`, see [Kitty images](#kitty-images)), then runs
+   `GridBuilder.Build(frame, options, style)` (`GridStyle`: foreground and cell-background opacity,
+   selection colour, cursor blink phase, focus). The blink phase and focus only change the cursor,
+   which is built apart from the rows, so a blink rebuilds no row.
+4. `TerminalGridView.AddToDrawList` calls `TerminalGpu.BeginFrame()` and `ImGuiGridBridge.AddGrid`, which
    stores the request in a 256-slot ring and adds a callback whose user data is the slot and a sequence
    number (no allocation; a request overwritten before replay is skipped, never drawn wrong).
-6. Kitty images with z >= 0 are added after it.
-7. When KSA's `ImGuiBackendVulkanImpl.RenderDrawData` replays the draw list, the callback reads the
+5. When KSA's `ImGuiBackendVulkanImpl.RenderDrawData` replays the draw list, the callback reads the
    backend's published `ImGui.GetPlatformIO().Renderer_RenderState` (command buffer, colour/depth
    format, samples, clip offset/scale, framebuffer size; `TerminalGpu.ResolveKsaImGui`), sets viewport
    and scissor from the ImGui clip rect, snaps the origin to a whole framebuffer pixel and calls
@@ -88,8 +93,8 @@ purrTTY.Display/Rendering
    so the scene pass draws what this tick built one frame later. `InWorldTerminalInstance.Frame` calls
    `InWorldTerminalRenderer.Tick(record.Cols, record.Rows)`: it
    resizes the session when cols/rows changed (a resize is only this record change: no GPU rebuild, no
-   `WaitIdle`), sets the mouse geometry, builds the frame with `DecodeKittyImages = false`, and builds a
-   `World` grid at the configured font size (no DPI scale: outlines scale continuously, the pixel size
+   `WaitIdle`), sets the mouse geometry, builds the frame (kitty images decoded, as in a window), and
+   builds a `World` grid at the configured font size (no DPI scale: outlines scale continuously, the pixel size
    only sets proportions). Style: `FillBackground` with `FillOpacity = BackgroundOpacity`, cell
    backgrounds at `CellBackgroundOpacity`, text at `ForegroundOpacity`, `LinearCorrect`. Before the
    shell has started (or when it failed) `BuildStatus` shows the message as a word-wrapped grid.
@@ -112,17 +117,67 @@ purrTTY.Display/Rendering
 `ScreenGlyphCache.Sync()` / `WorldGlyphCache.Sync()` (drop entries of a cleared store). A row is rebuilt
 only when its `Version`, selection range or cursor column differ from its cache, or a global key changed
 (font set and its version, the three store generations, the whole `GridStyle`, cols, default colours).
-Then the cursor (a separate tail list) and, if anything changed, `Assemble` concatenates the fill, every
-row's backgrounds, every row's foregrounds and the cursor tail into `GridGeometry` and bumps its
-`Version`. Backgrounds are merged runs of equal non-default colour; ligature words are runs of printable
+Then the cursor (a separate tail list), the kitty image quads (rebuilt only when the placements, cell
+size, grid size or opacity change; a re-scanned but equal placement array costs one compare) and, if
+anything changed, `Assemble` concatenates the fill, images under the backgrounds, every row's
+backgrounds, images under the text, every row's foregrounds, the cursor tail and images over the text
+into `GridGeometry`, splits that into `GridRun`s (one per image stretch) and bumps its `Version`. Backgrounds are merged runs of equal non-default colour; ligature words are runs of printable
 ASCII cells of one bold/italic style, never including the cursor cell, shaped only when they contain
 punctuation and the face has ligatures.
 
 **Inside `TerminalGridRenderer.Draw`**: `TerminalGpuResources.Sync()` copies dirty atlas rows / store
 texels into the mirrors (or makes new mirrors on growth or a clear); `GridGpuHandle.Prepare` copies the
 instances into this frame's slot only on the first draw of the frame and only if `GridGeometry.Version`
-changed; then pipeline (cached per `GridDrawTarget`), descriptor sets, 112-byte push constants and
-`Draw(6, count)`.
+changed (the slot keeps the runs that match its copy); then pipeline (cached per `GridDrawTarget`),
+descriptor sets (set 2: a 1x1 placeholder texture), 112-byte push constants and `Draw(6, count)`; a grid
+with images draws run by run instead, binding each image's texture as set 2 (an image without a texture
+yet is skipped). Pending image uploads are submitted first.
+
+## Kitty images
+
+Kitty graphics images are quads of the grid (`GridInstanceKind.Image`), sampled from one texture per
+image, on screen and in the world alike.
+
+* **Placement to quad** (`GridBuilder`): the placement's rendered size is `PixelWidth x PixelHeight` in
+  the terminal's cell pixels (`CellPixelWidth/Height`, the cell size the engine resolved it against),
+  scaled to the font's cell size, so an image placed without `c=`/`r=` keeps its natural size instead of
+  stretching over its last cell. The source crop is normalised by `ImageWidth/ImageHeight`. Quads are
+  clipped to the grid with the crop clipped to match (an image scrolled half off the top). Kitty's z
+  splits them into three layers: z < -1073741824 under the cell backgrounds, z < 0 under the text, the
+  rest over it; within a layer by z, stable. Opacity = `ForegroundOpacity`.
+* **Textures** (`ImageTextureStore`): premultiplied RGBA8, device-local, full mip chain, sampled with
+  `textureGrad` (derivatives taken in uniform control flow) through a linear, clamp-to-edge,
+  anisotropic (8x in purrTTY) sampler, so a panel far away or at an angle stays clean. The Color-kind
+  linear conversion and the world brightness apply as for emoji. Images larger than 2048 px are halved
+  until they fit (box filter over premultiplied pixels).
+* **Uploads never wait**: `ImagePixels.WritePremultiplied` writes straight into a pooled host staging
+  buffer; the copy to mip 0, the blits down the chain and the barrier to shader reads are recorded into
+  a command buffer of KSA's graphics queue (`TerminalGridRendererOptions.UploadQueue = Renderer.Graphics`)
+  and submitted without a fence before the next grid draw or frame start, i.e. before the frame that
+  samples them. The first barrier (from fragment-shader reads) orders an in-place update after earlier
+  frames' reads. Command buffers, staging buffers and released textures go through the retire queue;
+  staging buffers (64 MB) and released textures (32 MB) are pooled for reuse and trimmed after ~10 s idle.
+* **Residency** (`ImageResidency<ImageTexture>`, renderer-wide, keyed by grid and image id, since ids are
+  per terminal): a new id gets a texture; the same id with new pixels is re-uploaded in place when the
+  size matches (a video stream reuses one texture and one staging buffer); the same content hash (an
+  image scrolled back into view) uploads nothing. Pixel buffers are dropped right after upload.
+  Placed images count as used every build; an image nobody drew or placed for 300 frames (deleted,
+  scrolled away, hidden) is freed, and whenever the total would pass the budget (default 96 MB,
+  Window menu "Kitty image memory") the least recently drawn images not drawn in the last two frames go
+  first. Images on screen are never evicted.
+* **Resend**: when a placed image has no texture (evicted while its window was hidden, a window that
+  switched tabs, a failed upload), `UpdateImages` returns true and `TerminalGridView` calls
+  `ITerminalSurface.ResendImages()`, which clears the surface's content hashes so the next scan decodes
+  every visible image again; at most once per 120 frames per grid. A grid fed a different terminal's
+  frame (tab switch) frees the previous terminal's textures first.
+* **Teardown**: disposing a `GridGpuHandle` (window closed, in-world panel removed) frees its textures.
+  A kitty delete that frees the image's data (`a=d` with an upper-case target such as `d=I`, `d=A`)
+  reaches the GPU as `TerminalFrame.DroppedImageIds` and frees the texture in the same frame, so an
+  app streaming frames under fresh ids holds one or two textures, not the budget. A delete that keeps
+  the data (`d=i`, `d=a`) only removes the placement; that texture ages out after 300 frames.
+* **Measured** (harness `kitty` scenario, macOS arm64): 1200 frames of a new 512x512 image every
+  frame end at working set -0.1 MB, GC heap +0.5 MB, device memory +0, with zero textures, staging
+  and pooled bytes left once the images are cleared.
 
 ## Font resolution order
 
@@ -221,9 +276,10 @@ idempotent per frame, so the window and the in-world path both call it before qu
 * Every buffer is a VMA storage buffer, `HOST_ACCESS_SEQUENTIAL_WRITE | MAPPED`,
   `AUTO_PREFER_DEVICE`, host-visible: persistently mapped, device-local where the GPU allows
   (ReBAR, unified memory), never host-cached. BRUTAL's `IBufferAllocator` is bypassed because its
-  host-visible mapping picks host-cached memory. No images, samplers or staging copies: the atlases are
-  `uint[]` storage buffers that the fragment shader indexes directly (bilinear filtering, where used,
-  is done in the shader).
+  host-visible mapping picks host-cached memory. The glyph atlases are `uint[]` storage buffers that the
+  fragment shader indexes directly (bilinear filtering, where used, is done in the shader). The only
+  images are kitty image textures (device-local, see [Kitty images](#kitty-images)), their host staging
+  buffers (`AUTO_PREFER_HOST`) and one sampler.
 * Per grid: one instance buffer and descriptor set per frame slot (`FramesInFlight + 1`, KSA's
   `MaxFramesInFlight` + 1), power-of-two capacity, at least 256 instances (12 KB).
 * Nothing waits on the device in steady state or on teardown: replaced or disposed buffers and sets are
@@ -238,7 +294,9 @@ idempotent per frame, so the window and the in-world path both call it before qu
 
 ## Known gaps
 
-* Kitty images are not drawn on in-world panels (2D windows draw them).
+* Kitty Unicode-placeholder (virtual) placements are not drawn.
+* A decoded image is a fresh managed array per changed frame (`DecodeImage`), so a video stream allocates
+  on the large object heap at its frame rate until GC; the GPU side reuses everything.
 * Glyphs of a trimmed font set stay in the shared atlases until an atlas fills and restarts its
   generation. `TerminalMod.OnAfterFrame` calls `TerminalText.TrimUnused()` (`TrimFontSets(3600)`), which
   drops sets unused for about a minute; a window hidden longer than that (game UI off) gets a new set and

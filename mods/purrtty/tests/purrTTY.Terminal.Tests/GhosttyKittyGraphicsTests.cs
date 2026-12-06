@@ -82,6 +82,55 @@ public sealed class GhosttyKittyGraphicsTests
         Assert.That(p.HeightCells, Is.EqualTo(1));
         Assert.That(p.PixelWidth, Is.EqualTo(100)); // 10 cols * 10px
         Assert.That(p.PixelHeight, Is.EqualTo(20)); // 1 row * 20px
+        Assert.That((p.CellPixelWidth, p.CellPixelHeight), Is.EqualTo((10, 20)), "the cell size PixelWidth was resolved against");
+        Assert.That((p.ImageWidth, p.ImageHeight), Is.EqualTo((1, 2)), "the source image size, for the crop");
+    }
+
+    [Test]
+    public void ResendImages_ReEmitsVisibleImagesWithTheSameHash()
+    {
+        // A renderer that lost a texture (evicted while hidden, or a view switching tabs) asks for
+        // the pixels again; the re-sent image carries the same content hash.
+        using var surface = NewSurface();
+        Write(surface, TransmitAndDisplay);
+        var first = surface.BuildFrame().NewImages[0];
+        Assert.That(first.ContentHash, Is.Not.EqualTo(0UL));
+        Assert.That(surface.BuildFrame().NewImages, Is.Empty);
+
+        surface.ResendImages();
+        var again = surface.BuildFrame();
+        Assert.That(again.NewImages, Has.Length.EqualTo(1));
+        Assert.That(again.NewImages[0].ContentHash, Is.EqualTo(first.ContentHash));
+        Assert.That(surface.BuildFrame().NewImages, Is.Empty, "once");
+    }
+
+    [Test]
+    public void DeletingAnImageAndItsData_ReportsItDroppedOnce()
+    {
+        // a=d,d=I frees the image's data: the renderer is told so it can free the texture now.
+        using var surface = NewSurface();
+        Write(surface, TransmitAndDisplay);
+        Assert.That(surface.BuildFrame().NewImages, Has.Length.EqualTo(1));
+
+        Write(surface, "\x1b_Ga=d,d=I,i=1\x1b\\");
+        var deleted = surface.BuildFrame();
+        Assert.That(deleted.ImagePlacements, Is.Empty);
+        Assert.That(deleted.DroppedImageIds, Is.EqualTo(new[] { 1 }));
+        Assert.That(surface.BuildFrame().DroppedImageIds, Is.Empty, "once");
+    }
+
+    [Test]
+    public void DeletingOnlyThePlacement_KeepsTheImage()
+    {
+        // a=d,d=i removes the placement but keeps the data (it may be placed again): not dropped.
+        using var surface = NewSurface();
+        Write(surface, TransmitAndDisplay);
+        surface.BuildFrame();
+
+        Write(surface, "\x1b_Ga=d,d=i,i=1\x1b\\");
+        var deleted = surface.BuildFrame();
+        Assert.That(deleted.ImagePlacements, Is.Empty);
+        Assert.That(deleted.DroppedImageIds, Is.Empty);
     }
 
     [Test]

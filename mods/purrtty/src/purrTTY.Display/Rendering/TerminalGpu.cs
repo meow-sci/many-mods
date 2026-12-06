@@ -17,6 +17,24 @@ public static unsafe class TerminalGpu
 {
     private static TerminalGridRenderer? s_renderer;
     private static bool s_failed;
+    private static long s_imageBudgetBytes = 96L << 20;
+
+    /// <summary>
+    /// Kitty image texture memory kept for images that are not on screen (all windows and panels);
+    /// images on screen always stay. Settable at any time (Window menu).
+    /// </summary>
+    public static long ImageBudgetBytes
+    {
+        get => s_renderer?.ImageOptions.BudgetBytes ?? s_imageBudgetBytes;
+        set
+        {
+            s_imageBudgetBytes = Math.Max(1L << 20, value);
+            if (s_renderer != null)
+            {
+                s_renderer.ImageOptions.BudgetBytes = s_imageBudgetBytes;
+            }
+        }
+    }
 
     // Cached once: a method group converted per call would allocate a delegate.
     private static readonly ImGuiRenderContextResolver s_resolver = ResolveKsaImGui;
@@ -91,8 +109,16 @@ public static unsafe class TerminalGpu
     {
         var engine = TerminalText.Engine ?? throw new InvalidOperationException("the font engine is unavailable");
         var ksa = Program.GetRenderer() ?? throw new InvalidOperationException("Program.GetRenderer() returned null");
+        // Images upload on the queue KSA submits its frames on (ahead of the frame that samples them);
+        // KSA enables samplerAnisotropy, so panels seen at an angle keep their images sharp.
         var renderer = new TerminalGridRenderer(ksa.Device, ksa.Allocator, engine.MaskAtlas, engine.ColorAtlas, engine.GpuStore,
-            new TerminalGridRendererOptions { FramesInFlight = Math.Max(1, ksa.MaxFramesInFlight) });
+            new TerminalGridRendererOptions
+            {
+                FramesInFlight = Math.Max(1, ksa.MaxFramesInFlight),
+                UploadQueue = ksa.Graphics,
+                MaxAnisotropy = 8f,
+                Images = new TerminalKit.Text.Images.ImageResidencyOptions { BudgetBytes = s_imageBudgetBytes },
+            });
         ImGuiGridBridge.Attach(renderer);
         ImGuiGridBridge.ContextResolver = s_resolver;
         ModLog.Log.Info($"purrTTY text: GPU renderer ready (hb-gpu {(renderer.HbGpuAvailable ? "on" : "unavailable: in-world text off")})");

@@ -2,6 +2,11 @@
 
 ## 2026-12-06
 
+* Kitty graphics images are now TerminalKit grid quads, drawn in windows and on in-world panels alike, with
+  a texture budget, eviction, resend and immediate freeing of deleted images. Added the
+  [Kitty images](text-renderer.md#kitty-images) section, rewrote [Gotchas](gotchas.md) 23 and retired-note 35,
+  and added the `purrtty.kitty` command, `purrtty.render` memory figures and the `kitty` scenario to
+  [Testing in the game](game-tests.md). `ImageTextureCache` and `KittyImageRenderer` are gone.
 * macOS shells now start as login shells through `login(1)`, like Terminal.app and Ghostty, and in
   the home directory. Added the sub-bullet on this to [Gotchas](gotchas.md) 16.
 * In-world panels tick from `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]` →

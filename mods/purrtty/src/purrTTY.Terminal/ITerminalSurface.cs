@@ -112,6 +112,13 @@ public interface ITerminalSurface : IDisposable
     /// </summary>
     bool DecodeKittyImages { get; set; }
 
+    /// <summary>
+    ///     Re-emits every visible kitty image in <see cref="TerminalFrame.NewImages"/> on the next
+    ///     <see cref="BuildFrame"/> (re-decoding the stored payloads), for a renderer that lost its
+    ///     textures: evicted while hidden, or a view that switched to this terminal. Tick thread.
+    /// </summary>
+    void ResendImages();
+
     /// <summary>Applies queued input and returns the current frame snapshot.</summary>
     TerminalFrame BuildFrame();
 

@@ -30,7 +30,8 @@ Terminal text is not drawn with ImGui: the frontend hands each frame to
 [TerminalKit](../../../libs/TerminalKit/README.md), a standalone FreeType + HarfBuzz text engine and
 Vulkan grid renderer (natives from `natives/fontstack`). 2D windows queue the grid as an ImGui
 draw-list callback; in-world panels draw it straight into the scene with hb-gpu outlines. ImGui still
-draws window chrome and kitty images, and terminal fonts are not in the ImGui font atlas. See
+draws window chrome; kitty images are TerminalKit grid quads too, and terminal fonts are not in the
+ImGui font atlas. See
 [Text renderer](text-renderer.md).
 
 ## Project dependencies
@@ -95,5 +96,5 @@ In-world panels honor the theme's **three opacities** (faithful per-pixel transp
 scene, like a 2D window): the grid's background fill carries `BackgroundOpacity`, cell backgrounds
 `CellBackgroundOpacity` and text `ForegroundOpacity`, and TerminalKit's premultiplied-alpha pipeline
 blends it over the scene. The scene is HDR, so each panel's colours are also multiplied by its
-`Brightness` (default 4, like a backlit screen; gotcha 42). Kitty images are not drawn on in-world
-panels yet. See gotcha 28 before touching the compositing.
+`Brightness` (default 4, like a backlit screen; gotcha 42). Kitty images draw on in-world panels as
+in windows. See gotcha 28 before touching the compositing.
