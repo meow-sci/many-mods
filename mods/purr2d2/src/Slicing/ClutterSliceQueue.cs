@@ -39,13 +39,19 @@ internal sealed class ClutterSliceQueue : IDisposable
     internal TaskScheduler Scheduler => _pool;
     internal TaskScheduler LoaderScheduler => _loader;
     internal int WorkerCount => _pool.WorkerCount;
+    /// <summary>Geometry workers allowed on a machine: up to four, leaving two processors for the game.</summary>
+    internal static int MaximumWorkers(int processorCount) => Math.Max(1, Math.Min(4, processorCount - 2));
     internal HashSet<ClutterForceIdentity> Pending => _pending;
     internal IEnumerable<ClutterForceTarget> CoverageTargets => _entries.Select(entry => entry.Slicer.CoverageTarget).OfType<ClutterForceTarget>();
     internal string Status { get; private set; } = "";
 
     internal ClutterSliceQueue(int workers, int limit, int memoryMiB = 256)
+        : this(workers, limit, memoryMiB, Environment.ProcessorCount) { }
+
+    // processorCount is explicit so checks can pin the worker cap instead of inheriting the host's CPU count.
+    internal ClutterSliceQueue(int workers, int limit, int memoryMiB, int processorCount)
     {
-        _pool = new SliceWorkerPool(Math.Clamp(workers, 1, Math.Max(1, Math.Min(4, Environment.ProcessorCount - 2))));
+        _pool = new SliceWorkerPool(Math.Clamp(workers, 1, MaximumWorkers(processorCount)));
         _loader = new SliceWorkerPool(1);
         _limit = Math.Clamp(limit, 16, 512);
         _memoryLimit = checked((long)Math.Clamp(memoryMiB, 64, 1024) * 1024 * 1024);

@@ -784,8 +784,15 @@ internal sealed partial class SaberRuntime
             queue.Update(actor, false, 1, false, true, 0, 0, 0, 0);
         Check(queue.WantsCapture && !queue.WantsCommit, "ready source awaits incremental validation");
         Enqueue(queue, actor, QueueTarget(actor));
-        queue.Update(actor, false, 1, true, false, 0, 0, 0, 0);
-        Check(queue.WantsCommit && ArbitrarySlicer.Instances == 1,
+        // Validation is time-sliced (8 nodes or 1.5 ms per capture slice); it may span several updates on a
+        // loaded machine. Each capture slice must go to the ready source, never to the newly queued one.
+        bool prioritized = true;
+        for (int i = 0; i < 64 && !queue.WantsCommit; i++)
+        {
+            queue.Update(actor, false, 1, true, false, 0, 0, 0, 0);
+            prioritized &= ArbitrarySlicer.Instances == 1;
+        }
+        Check(queue.WantsCommit && prioritized && ArbitrarySlicer.Instances == 1,
             "ready source validation takes priority over a newly queued source");
     }
 
@@ -843,16 +850,26 @@ internal sealed partial class SaberRuntime
         Check(r._vesselQueue is { WantsCapture: true },
             "a ready vessel remains capture-lane eligible until its source signature is revalidated");
         r._clutterQueue.Active = false;
-        r.Tick(.1, now += .01, advancing: false, move: false);
-        Check(r._vesselCaptureLane && r._vesselQueue is { WantsCommit: true } && !r._vesselCommitLane,
-            "ready-but-unverified vessel work uses the capture lane for revalidation while no-step keeps commit closed");
+        // Signature revalidation is time-sliced (at most 8 nodes or 1.5 ms of wall clock per capture slice), so a
+        // descheduled or cold-JIT test process can need more than one handoff. Every no-step handoff must keep the
+        // capture lane open and the commit lane closed until verification completes; count handoffs, not time.
+        bool VerifyWithoutStepping()
+        {
+            for (int i = 0; i < 64; i++)
+            {
+                r.Tick(.1, now += .01, advancing: false, move: false);
+                if (!r._vesselCaptureLane || r._vesselCommitLane) return false;
+                if (r._vesselQueue is { WantsCommit: true }) return true;
+            }
+            return false;
+        }
+        Check(VerifyWithoutStepping(),
+            $"ready-but-unverified vessel work uses the capture lane for revalidation while no-step keeps commit closed (capture lane {r._vesselCaptureLane}, wants commit {r._vesselQueue?.WantsCommit}, wants capture {r._vesselQueue?.WantsCapture}, commit lane {r._vesselCommitLane}, queue '{r._vesselQueue?.Status}')");
         r.Tick(.1, now += .01, advancing: true, move: false);
         Check(r._vesselCommitLane && slicer is { Isolations: 1, Commits: 0 }
             && r._vesselQueue is { WantsCapture: true },
             "a settled vessel handoff isolates once, then returns to capture-lane source verification before commit");
-        r.Tick(.1, now += .01, advancing: false, move: false);
-        Check(r._vesselCaptureLane && !r._vesselCommitLane && r._vesselQueue is { WantsCommit: true },
-            "post-isolation verification preserves the no-step commit barrier");
+        Check(VerifyWithoutStepping(), "post-isolation verification preserves the no-step commit barrier");
         r.Tick(.1, now += .01, advancing: true, move: false);
         Check(r._vesselCommitLane && ArbitrarySlicer.CommitOperations == 1,
             "vessel replacement commits on a later permitted settled handoff");

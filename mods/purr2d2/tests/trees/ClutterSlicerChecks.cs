@@ -264,7 +264,7 @@ internal static class ClutterSlicerChecks
         using var release = new ManualResetEventSlim();
         ClutterScenario.WorkerRelease = release;
         ClutterScenario.HoldUploads = true;
-        using var queue = new ClutterSliceQueue(2, 16)
+        using var queue = new ClutterSliceQueue(2, 16, 256, processorCount: 8)
         { CutSparks = (_, _, _, _) => { }, TreeFire = (_, _, _, _, _) => { }, FragmentCreated = (_, _) => { } };
         var owner = new KittenEva();
         var target = new ClutterForceTarget();
@@ -277,7 +277,7 @@ internal static class ClutterSlicerChecks
             && SliceJobDiagnostics.CountFor(SliceJobOutcome.Deduplicated) == 1
             && SliceJobDiagnostics.CountFor(SliceJobOutcome.QueueFull) == 1,
             "queue counters distinguish admissions, duplicates and capacity refusals");
-        int expectedWorkers = Math.Max(1, Math.Min(2, Environment.ProcessorCount - 2));
+        int expectedWorkers = 2; // two requested workers; processorCount: 8 keeps the host CPU count out of the fixture
         try
         {
             Check(SpinWait.SpinUntil(() => { queue.Update(owner, false, 1, 0); return Volatile.Read(ref ClutterScenario.WorkersRunning) == expectedWorkers; }, TimeSpan.FromSeconds(5)),
@@ -316,7 +316,9 @@ internal static class ClutterSlicerChecks
         const long MiB = 1024 * 1024;
         ClutterScenario.Reset(); using var entered = new ManualResetEventSlim(); using var release = new ManualResetEventSlim();
         ClutterScenario.WorkerEntered = entered.Set; ClutterScenario.WorkerRelease = release;
-        using var queue = new ClutterSliceQueue(2, 16, 64);
+        // Two workers are part of this fixture. The production cap (processors - 2, at most 4) would give a
+        // 2-vCPU CI runner one worker and leave the smaller job nowhere to run, so pin the processor count.
+        using var queue = new ClutterSliceQueue(2, 16, 64, processorCount: 8);
         var owner = new KittenEva();
         var oversized = new ClutterForceTarget { EstimateBytes = 65 * MiB };
         var large = new ClutterForceTarget { EstimateBytes = 60 * MiB, RetainedBytes = 70 * MiB };
@@ -345,10 +347,16 @@ internal static class ClutterSlicerChecks
 
     private static void QueueMemorySkipsTemporarilyBlockedIntents()
     {
+        using (var capped = new ClutterSliceQueue(4, 16, 256, processorCount: 3))
+            Check(ClutterSliceQueue.MaximumWorkers(1) == 1 && ClutterSliceQueue.MaximumWorkers(2) == 1
+                && ClutterSliceQueue.MaximumWorkers(4) == 2 && ClutterSliceQueue.MaximumWorkers(16) == 4
+                && capped.WorkerCount == 1, "geometry workers leave two processors for the game and never exceed four");
         const long MiB = 1024 * 1024;
         ClutterScenario.Reset(); using var entered = new ManualResetEventSlim(); using var release = new ManualResetEventSlim();
         ClutterScenario.WorkerEntered = entered.Set; ClutterScenario.WorkerRelease = release;
-        using var queue = new ClutterSliceQueue(2, 16, 64);
+        // Two workers are part of this fixture. The production cap (processors - 2, at most 4) would give a
+        // 2-vCPU CI runner one worker and leave the smaller job nowhere to run, so pin the processor count.
+        using var queue = new ClutterSliceQueue(2, 16, 64, processorCount: 8);
         var owner = new KittenEva();
         Check(queue.Begin(owner, new ClutterForceTarget { EstimateBytes = 50 * MiB }, default, double3.UnitY, double3.UnitX)
             && queue.Begin(owner, new ClutterForceTarget { EstimateBytes = 20 * MiB }, default, double3.UnitY, double3.UnitX)
@@ -369,7 +377,7 @@ internal static class ClutterSlicerChecks
     {
         ClutterScenario.Reset(); ClutterScenario.HoldUploads = true;
         NativeSlicePhysics.VehicleLimit = 3;
-        using var queue = new ClutterSliceQueue(2, 16);
+        using var queue = new ClutterSliceQueue(2, 16, 256, processorCount: 8);
         var owner = new KittenEva();
         Check(queue.Begin(owner, new(), default, double3.UnitY, double3.UnitX)
             && queue.Begin(owner, new(), default, double3.UnitY, double3.UnitX), "vehicle reservation fixtures admitted");

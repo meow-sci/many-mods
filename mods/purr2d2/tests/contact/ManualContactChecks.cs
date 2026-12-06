@@ -178,11 +178,17 @@ internal static class ManualContactChecks
     private static void CachedProbe()
     {
         var scene = Scene();
-        var probe = new ManualContactProbe { SoftBudgetMilliseconds = double.PositiveInfinity, CacheableMesh = _ => true };
+        // Discovery normally warms the cache by submitting the copied mesh to the background builder at once.
+        // Whether that build finishes before the first query is a thread race (under CPU contention the builder
+        // often wins), so keep the mesh uncacheable while it is discovered: the first query is then always cold.
+        bool cacheable = false;
+        var probe = new ManualContactProbe { SoftBudgetMilliseconds = double.PositiveInfinity, CacheableMesh = _ => cacheable };
         try
         {
             probe.Advance(scene.Owner, Pose(-.1, 0), out _);
-            Check(probe.Advance(scene.Owner, Pose(.1, .01, .1f), out _), "cold cached mode uses confirmed triangle scanner");
+            cacheable = true;
+            Check(probe.Advance(scene.Owner, Pose(.1, .01, .1f), out _) && probe.CacheFallbacks == 1 && probe.CacheHits == 0,
+                $"cold cached mode uses confirmed triangle scanner (hits {probe.CacheHits}, fallbacks {probe.CacheFallbacks})");
             int sequence = 2;
             var deadline = DateTime.UtcNow.AddSeconds(10);
             while (probe.CacheHits == 0 && DateTime.UtcNow < deadline)
@@ -191,7 +197,7 @@ internal static class ManualContactChecks
                 probe.Advance(scene.Owner, Pose(x, sequence * .01, sequence * .1f), out _);
                 sequence++; Thread.Yield();
             }
-            Check(probe.CacheFallbacks > 0 && probe.CacheHits > 0, "future frozen sweeps use the completed copied BVH");
+            Check(probe.CacheFallbacks > 0 && probe.CacheHits > 0, $"future frozen sweeps use the completed copied BVH (hits {probe.CacheHits}, fallbacks {probe.CacheFallbacks}, incomplete {probe.CacheIncomplete}, expired {probe.ExpiredQueries}, sequence {sequence})");
             int before = probe.CacheFallbacks;
             probe.InvalidateMeshGeometry(scene.Mesh);
             probe.Advance(scene.Owner, Pose(sequence % 2 == 0 ? -.1 : .1, sequence * .01, sequence * .1f), out _);
