@@ -274,9 +274,6 @@ public class TerminalMod
             SetProductionConfigPath();
             LoadToggleHotkeyFromConfiguration();
 
-            // Load fonts first
-            PurrTTYFontManager.LoadFonts();
-
             // Game-console shells are launchable from the menus at any time.
             GhosttySessionManagerFactory.EnsureGameShellsDiscovered();
 
@@ -666,6 +663,11 @@ public class TerminalMod
             // managers handle process cleanup)
             _controller?.Dispose();
             _controller = null;
+
+            // The mod unloads at game shutdown, after the game destroyed the Vulkan device:
+            // drop the grid renderer without touching it, then free the font engine (CPU only).
+            TerminalGpu.Shutdown(freeGpu: false);
+            TerminalText.Shutdown();
 
             TerminalMenus.Toggle = null;
             TerminalMenus.GetIsVisible = null;

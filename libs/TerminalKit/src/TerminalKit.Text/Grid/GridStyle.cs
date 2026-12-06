@@ -30,6 +30,9 @@ public readonly record struct GridStyle
     /// <summary>Draw the default background over the whole grid first (panels with no window behind).</summary>
     public bool FillBackground { get; init; }
 
+    /// <summary>Alpha multiplier of the <see cref="FillBackground"/> fill (cell backgrounds use <see cref="BackgroundOpacity"/>).</summary>
+    public float FillOpacity { get; init; } = 1f;
+
     /// <summary>Draw programming ligatures when the font has them.</summary>
     public bool Ligatures { get; init; } = true;
 }

@@ -932,10 +932,6 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
 
     private int _lastDirtyState; // 0 = skipped/clean, 1 = partial, 2 = full
 
-    // Source of FrameRow.Version: bumped for every row PopulateFrame rewrites. Process-wide, so a
-    // renderer that shows several surfaces (tabs) in turn never mistakes one's row for another's.
-    private static long s_rowVersion;
-
     // Grapheme clusters longer than this (in UTF-8 bytes) take a rare
     // heap-allocating slow path; everything realistic fits.
     private const int GraphemeScratchBytes = 256;
@@ -998,7 +994,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                 }
 
                 var dstRow = _frame.RowData[rowIdx];
-                dstRow.Version = Interlocked.Increment(ref s_rowVersion);
+                dstRow.Version = FrameRow.NewVersion();
                 dstRow.WrapContinuation = reader.RowWrapContinuation;
                 if (reader.RowSelection is { } sel)
                 {
@@ -1032,7 +1028,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             for (; rowIdx < rows; rowIdx++)
             {
                 var dstRow = _frame.RowData[rowIdx];
-                dstRow.Version = Interlocked.Increment(ref s_rowVersion);
+                dstRow.Version = FrameRow.NewVersion();
                 dstRow.SelectionStart = -1;
                 dstRow.SelectionEnd = -1;
                 dstRow.WrapContinuation = false;

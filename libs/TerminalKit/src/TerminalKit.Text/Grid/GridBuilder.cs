@@ -186,7 +186,7 @@ public sealed class GridBuilder
         float height = rows * m.CellHeight;
         if (fill)
         {
-            span[at++] = GridInstance.Solid(0, 0, width, height, Pack(frame.Colors.DefaultBackground, style.BackgroundOpacity));
+            span[at++] = GridInstance.Solid(0, 0, width, height, Pack(frame.Colors.DefaultBackground, style.FillOpacity));
         }
 
         for (int r = 0; r < rows; r++)

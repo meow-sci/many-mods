@@ -35,6 +35,11 @@ public sealed class FrameRow
     /// </summary>
     public long Version;
 
+    private static long s_nextVersion;
+
+    /// <summary>A fresh <see cref="Version"/> value, unique in the process (thread-safe). Writers set it on every rewrite.</summary>
+    public static long NewVersion() => Interlocked.Increment(ref s_nextVersion);
+
     public FrameRow(int cols)
     {
         Cells = new FrameCell[cols];

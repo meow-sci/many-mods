@@ -25,8 +25,8 @@ public sealed partial class TerminalWindow
     private double _hudBytesPerSec;
 
     /// <summary>
-    /// Debug overlay (top-right of the grid): frame-build vs ImGui-submit cost,
-    /// dirty state, PTY throughput, and draw-call counts from the renderer.
+    /// Debug overlay (top-right of the grid): frame-build vs grid-build cost, dirty state, PTY
+    /// throughput, and the grid's quad count, rows rebuilt this frame and instance buffer size.
     /// </summary>
     private void DrawPerfHud(
         TerminalSession session,
@@ -36,7 +36,9 @@ public sealed partial class TerminalWindow
         int rows,
         double buildMs,
         double submitMs,
-        GridRenderStats stats,
+        int gridInstances,
+        int rowsRebuilt,
+        long gridGpuBytes,
         int imagePlacements,
         int imageTextures,
         int newImages,
@@ -74,7 +76,7 @@ public sealed partial class TerminalWindow
             (false, true)  => $"submit {submitMs:F2}ms  state {state}  in {_hudBytesPerSec / 1048576.0:F2} MB/s  DROP:{frameStats.InboxDropTotal}",
             _              => $"submit {submitMs:F2}ms  state {state}  in {_hudBytesPerSec / 1048576.0:F2} MB/s",
         };
-        ImString l3 = $"draws bg:{stats.BackgroundRects} blk:{stats.BlockRects} brl:{stats.BrailleDots} runs:{stats.GlyphRuns} cell:{stats.GlyphCells} deco:{stats.DecorationLines} = {stats.TotalCalls}  img:{imagePlacements}/{imageTextures}+{newImages}  vram:{vramBytes / 1048576.0:F1}MB";
+        ImString l3 = $"grid quads:{gridInstances} rows:{rowsRebuilt} buf:{gridGpuBytes / 1024.0:F0}KB  img:{imagePlacements}/{imageTextures}+{newImages}  vram:{vramBytes / 1048576.0:F1}MB";
 
         // Line 4: kitty diagnostics (only when the diag flag is on).
         // Shows storage existence, placement counts, and the first 32 bytes after

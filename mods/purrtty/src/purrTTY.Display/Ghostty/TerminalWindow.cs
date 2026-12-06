@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
+using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
 using purrTTY.Logging;
 using TerminalKit.Model;
+using TerminalKit.Text.Grid;
 using PurrTTY.Terminal.Sessions;
 using TerminalTheme = PurrTTY.Terminal.TerminalTheme;
 
@@ -59,6 +61,10 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
 
     private float _cellWidth = 8f;
     private float _cellHeight = 16f;
+
+    // The TerminalKit grid (instances + GPU buffers) this window draws its active tab with. Created on
+    // the first frame with a session; null if the font engine could not start (logged once).
+    private TerminalGridView? _grid;
 
     // GPU texture cache for kitty-graphics images (render-thread only). Created
     // lazily the first frame this window shows an image; disposed with the window.
@@ -304,8 +310,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
             return;
         }
 
-        float fontSize = Settings.FontSize;
-        var fonts = ResolveFontsCached(fontSize);
+        var fontOptions = UpdateFontMetrics(Settings.FontSize);
 
         // Lock mode: while unfocused the window takes no mouse input at all, so
         // clicks (and hover) fall through to whatever is beneath — game world or
@@ -407,7 +412,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         if (!showChrome && Settings.BackgroundOpacity > 0f && avail.X > 0f && avail.Y > 0f)
         {
             var fill = Settings.Colors.Background.WithAlpha((byte)Math.Clamp(Settings.BackgroundOpacity * 255f, 0f, 255f));
-            ImGui.GetWindowDrawList().AddRectFilled(canvasPos, canvasPos + avail, FrameGridRenderer.ToU32(fill));
+            ImGui.GetWindowDrawList().AddRectFilled(canvasPos, canvasPos + avail, ImColors.ToU32(fill));
         }
 
         int cols = Math.Max(1, (int)(avail.X / _cellWidth));
@@ -464,10 +469,22 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                     cols, rows, Settings.ForegroundOpacity, belowText: true);
             }
 
-            var renderStats = FrameGridRenderer.Render(
-                frame, imageDrawList, canvasPos,
-                _cellWidth, _cellHeight, fonts, fontSize, _selectionColor, cursorOn,
-                Settings.ForegroundOpacity, Settings.CellBackgroundOpacity, _hasFocus);
+            // The grid itself: TerminalKit instances rebuilt for changed rows only, queued as an
+            // ImGui draw callback so it lands between the two image layers in draw-list order.
+            _grid ??= TerminalGridView.Create(GridSurface.Screen);
+            if (_grid != null)
+            {
+                var style = new GridStyle
+                {
+                    ForegroundOpacity = Settings.ForegroundOpacity,
+                    BackgroundOpacity = Settings.CellBackgroundOpacity,
+                    SelectionColor = _selectionColor,
+                    CursorBlinkOn = cursorOn,
+                    Focused = _hasFocus,
+                };
+                _grid.Build(frame, fontOptions, style);
+                _grid.AddToDrawList(imageDrawList, canvasPos);
+            }
 
             if (_imageCache is not null && frame.ImagePlacements.Length > 0)
             {
@@ -482,7 +499,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                     session, canvasPos, avail, cols, rows,
                     Stopwatch.GetElapsedTime(buildStart, submitStart).TotalMilliseconds,
                     Stopwatch.GetElapsedTime(submitStart).TotalMilliseconds,
-                    renderStats, frame.ImagePlacements.Length, _imageCache?.Count ?? 0,
+                    _grid?.Geometry.Count ?? 0, _grid?.RowsRebuilt ?? 0, _grid?.GpuBytes ?? 0L, frame.ImagePlacements.Length, _imageCache?.Count ?? 0,
                     frame.NewImages.Length, _imageCache?.EstimatedVramBytes ?? 0L);
             }
         }
@@ -563,7 +580,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         {
             var border = Settings.Colors.Foreground.WithAlpha((byte)Math.Clamp(Settings.BorderOpacity * 255f, 0f, 255f));
             ImGui.GetForegroundDrawList().AddRect(
-                windowPos, windowPos + windowSize, FrameGridRenderer.ToU32(border), thickness: BorderThickness);
+                windowPos, windowPos + windowSize, ImColors.ToU32(border), thickness: BorderThickness);
         }
 
         ImGui.End();
@@ -793,6 +810,8 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         IsOpen = false;
         TerminalTargetRegistry.Unregister(this);
         _imageCache?.Dispose();
+        _grid?.Dispose();
+        _grid = null;
         Sessions.Dispose();
     }
 }

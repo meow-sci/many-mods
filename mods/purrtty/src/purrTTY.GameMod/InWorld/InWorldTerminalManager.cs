@@ -28,12 +28,9 @@ namespace purrTTY.GameMod.InWorld;
 /// </summary>
 public sealed class InWorldTerminalManager : IDisposable
 {
-    // Frames to keep a closed instance's GPU resources alive after it stops being
-    // drawn: the game's scene command buffer may have recorded its quad this frame,
-    // so freeing immediately is a use-after-free (VK_ERROR_DEVICE_LOST). Freed after
-    // the recording frame has completed, gated by a device WaitIdle. Internal: the
-    // live-resize drain (InWorldTerminalInstance.TrySetGridSize) waits out the same
-    // window before rebuilding the off-screen target in place.
+    // Frames between closing an instance and disposing it (closing its shell). Its grid buffers are
+    // retired to the shared TerminalKit renderer, which frees them only once no frame in flight
+    // uses them, so no device wait is needed here.
     internal const int TeardownDelayFrames = 2;
 
     private readonly List<InWorldTerminalInstance> _instances = new();
@@ -41,7 +38,6 @@ public sealed class InWorldTerminalManager : IDisposable
     private ThemeConfiguration? _config;
     private ThemeCatalog? _catalog;
     private InWorldManagerUI? _ui;
-    private SharedQuadResource? _sharedQuad;
     private InWorldTerminalInstance? _focused;
     private bool _pendingDefault;
     private bool _disposed;
@@ -113,37 +109,12 @@ public sealed class InWorldTerminalManager : IDisposable
             return null;
         }
 
-        // Build the shared quad pipeline/geometry once (identical across instances);
-        // kept for the coordinator's lifetime and reused by every instance.
-        if (_sharedQuad == null)
-        {
-            var renderer = Program.GetRenderer();
-            if (renderer == null)
-            {
-                ModLog.Log.Error("purrTTY in-world: Program.GetRenderer() returned null; cannot create");
-                return null;
-            }
-
-            try
-            {
-                _sharedQuad = new SharedQuadResource(renderer);
-            }
-            catch (Exception ex)
-            {
-                // Full exception (type + stack), not just Message: a bare
-                // "Object reference not set to an instance of an object." from deep in the
-                // GPU build chain is undiagnosable without the frame it came from.
-                ModLog.Log.Error($"purrTTY in-world: shared quad build failed\n{ex}");
-                return null;
-            }
-        }
-
         record.Name = TerminalTargetRegistry.SuggestUniqueName(
             string.IsNullOrWhiteSpace(record.Name) ? "In-World" : record.Name);
 
         try
         {
-            var instance = new InWorldTerminalInstance(_config, _catalog, record, _sharedQuad);
+            var instance = new InWorldTerminalInstance(_config, _catalog, record);
             _instances.Add(instance);
             Active = true;
             ModLog.Log.Debug($"purrTTY in-world: created '{record.Name}' ({record.Mode}, {record.Cols}x{record.Rows})");
@@ -222,7 +193,7 @@ public sealed class InWorldTerminalManager : IDisposable
     ///     prunes it next frame) rather than disabling all. Called from the render
     ///     postfix (which guards on <see cref="Active"/>).
     /// </summary>
-    public void RecordDrawAll(CommandBuffer commandBuffer)
+    public void RecordDrawAll(CommandBuffer commandBuffer, VkFormat colorFormat, VkFormat depthFormat, VkSampleCountFlags samples)
     {
         for (int i = 0; i < _instances.Count; i++)
         {
@@ -234,7 +205,7 @@ public sealed class InWorldTerminalManager : IDisposable
 
             try
             {
-                instance.RecordDraw(commandBuffer);
+                instance.RecordDraw(commandBuffer, colorFormat, depthFormat, samples);
             }
             catch (Exception ex)
             {
@@ -394,9 +365,7 @@ public sealed class InWorldTerminalManager : IDisposable
     }
 
     /// <summary>
-    ///     Frees instances whose deferred-teardown delay has elapsed: by now the frame
-    ///     that recorded their quad has been submitted, so a device WaitIdle guarantees
-    ///     the GPU is done with them before the resources are released.
+    ///     Disposes instances whose deferred-teardown delay has elapsed.
     /// </summary>
     private void ProcessPendingTeardown()
     {
@@ -415,24 +384,8 @@ public sealed class InWorldTerminalManager : IDisposable
                 continue;
             }
 
-            WaitDeviceIdle();
             instance.Dispose();
             _pendingTeardown.RemoveAt(i);
-        }
-    }
-
-    // Blocks until the GPU has finished all in-flight work (incl. the game's scene
-    // pass that recorded our quad), so freeing an instance's GPU graph can't race a
-    // command buffer that still references it.
-    private static void WaitDeviceIdle()
-    {
-        try
-        {
-            Program.GetRenderer()?.Device.WaitIdle();
-        }
-        catch (Exception ex)
-        {
-            ModLog.Log.Debug($"purrTTY in-world: device WaitIdle before teardown failed ({ex.Message})");
         }
     }
 
@@ -470,9 +423,6 @@ public sealed class InWorldTerminalManager : IDisposable
         }
 
         _pendingTeardown.Clear();
-
-        // Drop the shared quad without touching the dead device.
-        _sharedQuad = null;
     }
 
     // Dev convenience: auto-create one default in-world terminal on load when

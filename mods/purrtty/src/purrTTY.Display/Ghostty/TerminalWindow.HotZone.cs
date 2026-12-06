@@ -1,5 +1,6 @@
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
+using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
 
 namespace purrTTY.Display.Ghostty;
@@ -55,7 +56,7 @@ public sealed partial class TerminalWindow
             // Foreground list: the fill must stay visible above the terminal
             // window's background regardless of ImGui window z-order.
             var fill = Settings.HotZoneColor.WithAlpha((byte)Math.Clamp(opacity * 255f, 0f, 255f));
-            ImGui.GetForegroundDrawList().AddRectFilled(pos, pos + size, FrameGridRenderer.ToU32(fill), 3f);
+            ImGui.GetForegroundDrawList().AddRectFilled(pos, pos + size, ImColors.ToU32(fill), 3f);
         }
 
         ImGui.End();

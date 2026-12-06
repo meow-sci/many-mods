@@ -45,9 +45,9 @@ namespace purrTTY.GameMod.InWorld.Patches;
 ///         returning, so a postfix can't simply append draws into it — it must reopen a
 ///         second dynamic-rendering scope of its own (<c>LoadOp.Load</c> for color+depth,
 ///         matching KSA's own <c>PartModelGlass.WriteCommandsColor</c>, which draws
-///         immediately before this pass). <see cref="SharedQuadResource"/>'s pipelines are built with
-///         <c>VkPipelineRenderingCreateInfo</c> (no <c>VkRenderPass</c> handle) to be
-///         valid inside that scope, mirroring the same KSA convention.
+///         immediately before this pass). TerminalKit's grid pipelines are built with
+///         <c>VkPipelineRenderingCreateInfo</c> (no <c>VkRenderPass</c> handle) for the formats and
+///         sample count passed from here, so they are valid inside that scope.
 ///     </para>
 ///     <para>
 ///         Registered as an <b>optional</b> patch in <c>Patcher</c>: a drifted target
@@ -138,7 +138,8 @@ internal static class RenderTranslucencyPassPatch
             commandBuffer.BeginRendering(in renderingInfo);
             try
             {
-                InWorldTerminalManager.Instance?.RecordDrawAll(commandBuffer);
+                InWorldTerminalManager.Instance?.RecordDrawAll(
+                    commandBuffer, colorImage.Format, depthImage.Format, offscreenTarget.Samples);
             }
             finally
             {

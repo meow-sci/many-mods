@@ -8,6 +8,8 @@
         <Product>purrTTY Terminal Emulator</Product>
         <Company>meow sci</Company>
         <GenerateDocumentationFile>false</GenerateDocumentationFile>
+        <!-- TerminalGpu reads KSA ImGui backend render state through a pointer. -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
     <ItemGroup>
