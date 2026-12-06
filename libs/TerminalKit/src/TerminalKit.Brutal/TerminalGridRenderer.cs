@@ -60,6 +60,9 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
     private const int SharedSetsPerPool = 8;
     private const int GridSetsPerPool = 64;
 
+    /// <summary>Set 0: mask atlas, colour atlas, hb-gpu store, scene output LUT.</summary>
+    private const int SharedBindings = 4;
+
     private readonly VkShaderModule _vertex;
     private readonly VkShaderModule _fragment;
     private readonly DescriptorSetLayoutEx _sharedLayout;
@@ -107,7 +110,7 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
             _vertex = CreateShaderModule(vertex);
             _fragment = CreateShaderModule(fragment);
 
-            Span<VkDescriptorSetLayoutBinding> shared = stackalloc VkDescriptorSetLayoutBinding[3];
+            Span<VkDescriptorSetLayoutBinding> shared = stackalloc VkDescriptorSetLayoutBinding[SharedBindings];
             for (int i = 0; i < shared.Length; i++)
             {
                 shared[i] = new VkDescriptorSetLayoutBinding
@@ -145,7 +148,7 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
             };
             PipelineLayout = device.CreatePipelineLayout(layouts, new ReadOnlySpan<VkPushConstantRange>(ref push), null);
 
-            _sharedSets = new DescriptorSetAllocator(device, _sharedLayout, VkDescriptorType.StorageBuffer, 3, SharedSetsPerPool);
+            _sharedSets = new DescriptorSetAllocator(device, _sharedLayout, VkDescriptorType.StorageBuffer, SharedBindings, SharedSetsPerPool);
             _gridSets = new DescriptorSetAllocator(device, _gridLayout, VkDescriptorType.StorageBuffer, 1, GridSetsPerPool);
             Resources = new TerminalGpuResources(this, maskAtlas, colorAtlas, glyphStore);
         }
@@ -165,13 +168,13 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
     /// <summary>Per-grid buffer slots: <see cref="FramesInFlight"/> + 1, one frame of margin.</summary>
     public int SlotCount { get; }
 
-    /// <summary>The mirrored glyph stores (descriptor set 0).</summary>
+    /// <summary>The mirrored glyph stores and the scene output LUT (descriptor set 0).</summary>
     public TerminalGpuResources Resources { get; } = null!;
 
     /// <summary>False when the hb-gpu GLSL could not be loaded: Outline and Paint instances draw nothing.</summary>
     public bool HbGpuAvailable { get; }
 
-    /// <summary>Set 0: the glyph stores; set 1: one grid's instances; set 2: an image texture. Push constants: 112 bytes, both stages.</summary>
+    /// <summary>Set 0: the glyph stores and the output LUT; set 1: one grid's instances; set 2: an image texture. Push constants: 112 bytes, both stages.</summary>
     public VkPipelineLayout PipelineLayout { get; }
 
     /// <summary>Retired buffers, sets, textures and command buffers waiting for the GPU to finish with them.</summary>
@@ -276,7 +279,11 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
     /// <param name="geometry">The grid's built quads.</param>
     /// <param name="transform">Grid pixels (origin top-left, y down) to clip space, row-vector convention.</param>
     /// <param name="clipRect">Fragments outside (x0, y0, x1, y1), in grid pixels, are dropped (except NoClip instances).</param>
-    /// <param name="brightness">Linear-output colour multiplier (an emissive screen in an HDR scene); 1 on screen.</param>
+    /// <param name="brightness">
+    /// Linear-output colour multiplier; 1 on screen. On a world target with a scene output LUT
+    /// (<see cref="TerminalGpuResources.SetSceneOutputLut"/>) it multiplies the display-linear colour
+    /// before the LUT (1 = the authored colours exactly); without one, the scene-linear colour.
+    /// </param>
     /// <param name="flags">Sampling options.</param>
     public void Draw(CommandBuffer commandBuffer, in GridDrawTarget target, GridGpuHandle grid, GridGeometry geometry,
         in float4x4 transform, in float4 clipRect, float brightness = 1f, GridDrawFlags flags = GridDrawFlags.None)
@@ -316,6 +323,13 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
             mode |= GridPushConstants.ModeBilinear;
         }
 
+        uint lutSize = 0;
+        if (target.Kind != GridTargetKind.Screen && Resources.OutputLutSize >= 2)
+        {
+            mode |= GridPushConstants.ModeOutputLut;
+            lutSize = (uint)Resources.OutputLutSize;
+        }
+
         var push = new GridPushConstants
         {
             Transform = transform,
@@ -324,6 +338,7 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
             Mode = mode,
             MaskAtlasWidth = Resources.MaskWidth,
             ColorAtlasWidth = Resources.ColorWidth,
+            OutputLutSize = lutSize,
         };
         commandBuffer.PushConstants(PipelineLayout, VkShaderStageFlags.VertexBit | VkShaderStageFlags.FragmentBit, 0,
             MemoryMarshal.AsBytes(new ReadOnlySpan<GridPushConstants>(ref push)));
@@ -483,17 +498,18 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
 
     internal void RetireGridSet(VkDescriptorSet set) => RetireSet(set, RetiredKind.GridSet);
 
-    internal VkDescriptorSet AllocateSharedSet(in GpuBuffer mask, in GpuBuffer color, in GpuBuffer store)
+    internal VkDescriptorSet AllocateSharedSet(in GpuBuffer mask, in GpuBuffer color, in GpuBuffer store, in GpuBuffer outputLut)
     {
         var set = _sharedSets.Allocate();
-        Span<VkDescriptorBufferInfo> infos = stackalloc VkDescriptorBufferInfo[3];
+        Span<VkDescriptorBufferInfo> infos = stackalloc VkDescriptorBufferInfo[SharedBindings];
         infos[0] = BufferInfo(mask);
         infos[1] = BufferInfo(color);
         infos[2] = BufferInfo(store);
-        Span<VkWriteDescriptorSet> writes = stackalloc VkWriteDescriptorSet[3];
+        infos[3] = BufferInfo(outputLut);
+        Span<VkWriteDescriptorSet> writes = stackalloc VkWriteDescriptorSet[SharedBindings];
         fixed (VkDescriptorBufferInfo* p = infos)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < SharedBindings; i++)
             {
                 writes[i] = new VkWriteDescriptorSet
                 {

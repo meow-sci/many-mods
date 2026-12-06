@@ -67,16 +67,22 @@ internal struct GridPushConstants
     /// <summary>Clip rect in grid pixels (x0, y0, x1, y1).</summary>
     public float4 Clip;
 
-    /// <summary>x: brightness multiplier (linear output only); yzw reserved.</summary>
+    /// <summary>
+    /// x: brightness multiplier (linear output only; display-linear, before the output LUT, when
+    /// <see cref="ModeOutputLut"/> is set); yzw reserved.
+    /// </summary>
     public float4 Params;
 
-    /// <summary>Bit 0 linear output, bit 1 bilinear atlas sampling.</summary>
+    /// <summary>Bit 0 linear output, bit 1 bilinear atlas sampling, bit 2 scene output LUT.</summary>
     public uint Mode;
 
     public uint MaskAtlasWidth;
     public uint ColorAtlasWidth;
-    public uint Reserved;
+
+    /// <summary>Entries of the scene output LUT (set 0, binding 3); 0 when there is none.</summary>
+    public uint OutputLutSize;
 
     public const uint ModeLinearOutput = 1u;
     public const uint ModeBilinear = 2u;
+    public const uint ModeOutputLut = 4u;
 }

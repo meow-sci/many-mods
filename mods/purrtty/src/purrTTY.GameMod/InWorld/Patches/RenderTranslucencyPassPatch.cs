@@ -2,6 +2,8 @@ using Brutal.VulkanApi;
 using HarmonyLib;
 using KSA;
 using KSA.Rendering;
+using purrTTY.Display.Rendering;
+using purrTTY.GameMod.InWorld.Display;
 using purrTTY.Logging;
 
 namespace purrTTY.GameMod.InWorld.Patches;
@@ -56,6 +58,12 @@ namespace purrTTY.GameMod.InWorld.Patches;
 ///         on the main thread; the postfix runs on that same render thread, so no
 ///         synchronization is needed.
 ///     </para>
+///     <para>
+///         The <b>main</b> viewport's panels are not drawn here when <see cref="GizmoPassPatch"/>
+///         applied: they draw later, after bloom (see there), so the sun/overall bloom does not
+///         smear their text. Secondary viewports (and the main one, if that patch failed) still
+///         draw here. <see cref="RecordPanels"/> is the shared draw both hooks use.
+///     </para>
 /// </summary>
 [HarmonyPatch(typeof(SuperMeshRenderSystem), nameof(SuperMeshRenderSystem.RenderTranslucencyPass))]
 internal static class RenderTranslucencyPassPatch
@@ -68,6 +76,21 @@ internal static class RenderTranslucencyPassPatch
             return;
         }
 
+        if (viewport.IsMain() && GizmoPassPatch.Applied)
+        {
+            return;
+        }
+
+        RecordPanels(commandBuffer, viewport);
+    }
+
+    /// <summary>
+    ///     Records every in-world panel into <paramref name="viewport"/>'s offscreen colour + depth, in
+    ///     a dynamic-rendering scope of its own, after bringing the scene output LUT up to date with
+    ///     KSA's tone mapping (<see cref="KsaSceneOutput"/>). Disables the feature on a failure.
+    /// </summary>
+    internal static unsafe void RecordPanels(CommandBuffer commandBuffer, IViewport viewport)
+    {
         if (!InWorldTerminalManager.Active)
         {
             return;
@@ -134,6 +157,11 @@ internal static class RenderTranslucencyPassPatch
                 ColorAttachments    = &colorAttachment,
                 DepthAttachment     = &depthAttachment,
             };
+
+            if (TerminalGpu.BeginFrame() is { } renderer)
+            {
+                KsaSceneOutput.Update(renderer);
+            }
 
             commandBuffer.BeginRendering(in renderingInfo);
             try

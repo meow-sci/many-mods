@@ -33,6 +33,8 @@ internal static class Patcher
     typeof(ConsoleWindowPrintPatch),
     // In-world quad draw injection (no-op unless the in-world feature is active).
     typeof(RenderTranslucencyPassPatch),
+    // The main view's panels draw after bloom when this applies (see GizmoPassPatch).
+    typeof(GizmoPassPatch),
   };
 
   public static void patch()
@@ -58,6 +60,10 @@ internal static class Patcher
     try
     {
       harmony.CreateClassProcessor(type).Patch();
+      if (type == typeof(GizmoPassPatch))
+      {
+        GizmoPassPatch.MarkApplied();
+      }
     }
     catch (Exception ex)
     {
@@ -82,6 +88,8 @@ internal static class Patcher
     Patch02.Reset();
     Patch01.Reset();
     Patch04_MouseBindingGate.Reset();
+    GizmoPassPatch.Reset();
+    purrTTY.GameMod.InWorld.Display.KsaSceneOutput.Reset();
   }
 }
 
