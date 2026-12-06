@@ -1,8 +1,8 @@
 ---
 type: Architecture Decision
 title: Shared code
-description: Code shared between mods is compiled into each consumer as source from shared/, never shipped as a common DLL.
-tags: [shared, architecture, assemblies]
+description: Code shared between mods is compiled into each consumer as source from shared/, never shipped as a common DLL; standalone libraries under libs/ are shipped as DLLs by exactly one mod.
+tags: [shared, libs, architecture, assemblies]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:00:00Z }
 status: stable
 ---

@@ -15,8 +15,9 @@ read [`docs/index.md`](docs/index.md), which is this mod's knowledge bundle. Its
 - **Keep the backend/frontend seam.** No ImGui, Vulkan or KSA types cross the `purrTTY.Terminal` ↔
   `purrTTY.Display` seam (`TerminalFrame` out, `ITerminalSurface` in).
 - **Ship all three native libs.** Every build stages the native libs for `osx-arm64`, `win-x64` and
-  `linux-x64`, flat beside the DLL. They are not in git: the build downloads them from the repository's
-  `libghostty-vt-<version>` release pinned in `natives/libghostty-vt/LibGhosttyVt.props`. The payload is declared in `purrTTY.GameMod.csproj`. When a payload
+  `linux-x64`, flat beside the DLL: libghostty-vt and fontstack (FreeType + HarfBuzz, for the text
+  renderer). They are not in git: the build downloads them from the repository's releases pinned in
+  `natives/libghostty-vt/LibGhosttyVt.props` and `natives/fontstack/FontStack.props`. The payload is declared in `purrTTY.GameMod.csproj`. When a payload
   item changes, keep `THIRD-PARTY-NOTICES.md` and `third-party-licenses/` in sync.
 - **Tests stay quiet and never use fixed sleeps.** Run them from the repository root with
   `dotnet test mods/purrtty/purrTTY.slnx -c Release`. CI also runs them on Windows and Linux. See
@@ -29,6 +30,10 @@ read [`docs/index.md`](docs/index.md), which is this mod's knowledge bundle. Its
 - **libghostty-vt comes from an official release, unpatched.** It is built and published by
   `natives/libghostty-vt/` (see its README for a bump). Read `vendor/Ghostty.Vt/README.md` before bumping it or
   touching the binding.
+- **Terminal text is TerminalKit, not ImGui.** The grid is drawn by `libs/TerminalKit` (a standalone
+  library: keep purrTTY and KSA types out of it); terminal fonts are not in the ImGui atlas. Read
+  [`docs/text-renderer.md`](docs/text-renderer.md) before touching rendering.
 - **Update the docs in the same change.** A change to project structure, the seam, the binding surface,
-  commands or feature status updates `docs/architecture.md`, `docs/code-navigation.md`, `docs/gotchas.md`
-  and `docs/how-to.md` as needed.
+  rendering, commands or feature status updates `docs/architecture.md`, `docs/code-navigation.md`,
+  `docs/text-renderer.md`, `docs/gotchas.md` and `docs/how-to.md` as needed (TerminalKit itself is
+  documented in `libs/TerminalKit/README.md`).

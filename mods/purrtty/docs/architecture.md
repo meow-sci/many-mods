@@ -1,8 +1,8 @@
 ---
 type: Design
 title: purrTTY architecture
-description: The three-layer design (ImGui frontend, renderer-neutral backend, vendored libghostty-vt binding), project dependencies, named terminals, in-world terminals and layouts.
-tags: [architecture, design, libghostty, in-world, layouts]
+description: The three-layer design (ImGui frontend drawing with TerminalKit, renderer-neutral backend, vendored libghostty-vt binding), project dependencies, named terminals, in-world terminals and layouts.
+tags: [architecture, design, libghostty, terminalkit, in-world, layouts]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
 ---
 
@@ -13,7 +13,7 @@ purrTTY delegates all VT emulation to libghostty-vt through the vendored, owned 
 # Architecture — three clean layers
 
 ```
-FRONTEND   purrTTY.Display (ImGui)          — GhosttyTerminalController + FrameGridRenderer
+FRONTEND   purrTTY.Display (ImGui)          — GhosttyTerminalController + TerminalWindow + Rendering/ (TerminalKit grid)
    │  consumes TerminalFrame (OUT) / drives ITerminalSurface (IN) — NO engine types cross this seam
 BACKEND    purrTTY.Terminal (headless, renderer-neutral)
    │  ITerminalSurface + TerminalFrame + GhosttyTerminalSurface + OSC sidecar + sessions
@@ -23,21 +23,30 @@ NATIVE     artifacts/natives/libghostty-vt-<version>/<rid>/ — the repository's
 
 The **renderer-neutral seam** is the heart of the design: the backend produces a `TerminalFrame`
 snapshot (rows of pre-resolved cells, cursor, scrollbar, colors) and accepts commands/events via
-`ITerminalSurface`. **No ImGui/Vulkan/KSA types cross this boundary**, so a future Vulkan/hybrid
-frontend is a frontend swap, not a backend rewrite.
+`ITerminalSurface`. **No ImGui/Vulkan/KSA types cross this boundary.** The frame types live in
+`TerminalKit.Model` (`libs/TerminalKit`), which both sides reference.
+
+Terminal text is not drawn with ImGui: the frontend hands each frame to
+[TerminalKit](../../../libs/TerminalKit/README.md), a standalone FreeType + HarfBuzz text engine and
+Vulkan grid renderer (natives from `natives/fontstack`). 2D windows queue the grid as an ImGui
+draw-list callback; in-world panels draw it straight into the scene with hb-gpu outlines. ImGui still
+draws window chrome and kitty images, and terminal fonts are not in the ImGui font atlas. See
+[Text renderer](text-renderer.md).
 
 ## Project dependencies
 
 ```
 purrTTY.Logging
 vendor/Ghostty.Vt              # vendored libghostty-vt binding (+ native lib) — MIT, see its README
+libs/TerminalKit               # standalone: TerminalKit.Model (frame types), .Text (fonts/shaping/atlases/
+                               #   GridBuilder; fontstack natives), .Brutal (Vulkan renderer, ImGui bridge)
 purrTTY.CustomShellContract    # ICustomShell, CustomShellRegistry, WellKnownShellEnvironment (namespace purrTTY.Core.Terminal)
 purrTTY.CustomShells           # GameConsoleShell — refs CustomShellContract + KSA DLLs ONLY (deliberately
     │                          #   no purrTTY.Display: shell config arrives via launch-option env vars)
 purrTTY.Terminal               # BACKEND: surface + sessions + RELOCATED PTY layer (Pty/)
-    │  refs vendor/Ghostty.Vt + purrTTY.CustomShellContract + purrTTY.Logging
+    │  refs vendor/Ghostty.Vt + TerminalKit.Model + purrTTY.CustomShellContract + purrTTY.Logging
     └── purrTTY.Terminal.Tests (NUnit integration tests)
-purrTTY.Display                # ImGui FRONTEND: refs purrTTY.Terminal + KSA ImGui DLLs
+purrTTY.Display                # ImGui FRONTEND: refs purrTTY.Terminal + TerminalKit.Brutal (+ .Text through it) + KSA DLLs
     └── purrTTY.Display.Tests  (pure-logic theming/config tests — no ImGui)
 purrTTY.GameMod                # final mod DLL: refs Display + CustomShells; StarMap hooks + Harmony patches
 ```
@@ -48,7 +57,7 @@ purrTTY.GameMod                # final mod DLL: refs Display + CustomShells; Sta
 
 ## Named terminals, per-target theming, and N in-world terminals
 
-Every terminal — a 2D `TerminalWindow` **or** an in-world render-to-texture instance — is an
+Every terminal — a 2D `TerminalWindow` **or** an in-world instance — is an
 `INamedTerminal` (`src/purrTTY.Display/Ghostty/TerminalTargetRegistry.cs`) with a unique, case-insensitive
 name in one process-wide `TerminalTargetRegistry`. Names are how the UI addresses terminals:
 
@@ -71,15 +80,20 @@ name in one process-wide `TerminalTargetRegistry`. Names are how the UI addresse
 The in-world subsystem is a **thin coordinator + per-instance objects**: `InWorldTerminalManager`
 (coordinator; owns `List<InWorldTerminalInstance>`, focus arbitration, the deferred-teardown queue,
 and the render-postfix statics `Active`/`Instance`/`IsInputFocused`) over `InWorldTerminalInstance`
-(one off-screen GPU graph + dedicated shell + world-space quad each). The identical GPU state
-(pipelines/layout/geometry) is hoisted into one shared `SharedQuadResource`. In-world terminals are
+(dedicated shell + a TerminalKit world grid + an `InWorldQuad` placement each). The manager is driven
+from two StarMap hooks: `OnAfterGui` (manager UI, focus, picking and input, which need an ImGui frame)
+and `OnFrame`, from `[StarMapAfterOnFrame]`, which ticks every instance's shell and grid and also runs
+while the game UI is hidden (F2). An instance owns no GPU
+object of its own: its grid's instance buffers come from the shared `TerminalGpu` renderer, which
+retires them on dispose and frees them once no frame in flight uses them. In-world terminals are
 **session-only** — created fresh via the dialog, never persisted as singletons (no `purrtty-inworld.toml`)
 — though a **set** of terminals (2D and in-world) can be saved as a named **layout** and re-created
 later via the Layouts manager (above). See the in-world lifecycle gotchas in
-[docs/gotchas.md](gotchas.md) (deferred GPU teardown mid-session vs. no-device-touch at shutdown).
+[docs/gotchas.md](gotchas.md) (deferred teardown mid-session vs. no-device-touch at shutdown).
 
-In-world quads honor the theme's **three opacities** (faithful per-pixel transparency over the 3D
-scene, like a 2D window): the off-screen target clears transparent, the background rect carries
-`BackgroundOpacity`, and the quad composites premultiplied-alpha through purrtty's **only custom
-shader** (`SharedQuadResource.QuadFragGlsl`, runtime-compiled via `RenderCore.ShaderModuleUtils`).
-See gotcha 28 before touching the compositing.
+In-world panels honor the theme's **three opacities** (faithful per-pixel transparency over the 3D
+scene, like a 2D window): the grid's background fill carries `BackgroundOpacity`, cell backgrounds
+`CellBackgroundOpacity` and text `ForegroundOpacity`, and TerminalKit's premultiplied-alpha pipeline
+blends it over the scene. The scene is HDR, so each panel's colours are also multiplied by its
+`Brightness` (default 4, like a backlit screen; gotcha 42). Kitty images are not drawn on in-world
+panels yet. See gotcha 28 before touching the compositing.

@@ -64,6 +64,10 @@ panel head-on at 4 m, turned 55 degrees, 10 m wide at 25 m, and depth-tested 30 
 removes it. Judge the pictures by eye: text crisp at the angle and the distance, a bright panel (not grey and
 see-through) in the HDR scene, and the vessel hiding the middle of the depth-tested panel.
 
+The harness game reads your real purrTTY config (`~/Documents/My Games/Kitten Space Agency/.purrTTY/`): with
+a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later
+pictures. That is the theme, not a drawing fault.
+
 Last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949, with the TerminalKit grid renderer and the published
 `fontstack-ft2.15.0-hb15.2.0` and `libghostty-vt-1.0.2` releases: terminal 29/29, htop 39/39 (`MEM%` read
 11.4, 1.9, 1.5, ... and `CPU%` 38.8, 5.7, 3.7, ... after the clicks) and world 37/37 steps passed.

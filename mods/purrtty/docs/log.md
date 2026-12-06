@@ -2,6 +2,20 @@
 
 ## 2026-12-06
 
+* In-world panels tick from `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]` →
+  `InWorldTerminalManager.OnFrame`), so they stay live with the game UI hidden, and draw with
+  `InWorldTerminalRecord.Brightness` (default 4) for the HDR scene. Added [Gotchas](gotchas.md) 41 and 42;
+  updated [Text renderer](text-renderer.md), [Architecture](architecture.md) and
+  [Code navigation](code-navigation.md).
+* Added [Text renderer](text-renderer.md): terminal text is drawn by TerminalKit (`libs/TerminalKit`,
+  FreeType + HarfBuzz through `natives/fontstack`) in windows and straight into the scene for in-world
+  panels. [Architecture](architecture.md), [Code navigation](code-navigation.md), [How-to](how-to.md),
+  [Overview](overview.md) and [Build and test](build-and-test.md) no longer describe the deleted
+  `FrameGridRenderer`/`FrameFonts` ImGui path, the ImGui-atlas font loading or the off-screen in-world
+  path (`OffscreenRenderTarget`, `OffscreenImGuiContext`/`Backend`, `PerFrameRenderer`,
+  `SharedQuadResource`). [Gotchas](gotchas.md): 25, 26, 28 and 32 rewritten for the new renderer, 27
+  superseded, 35 retired (no kitty images in the world yet), 38 and 39 historical, 40 added (numbers
+  kept). The two direct-Vulkan plans moved to Historical (`status: deprecated`), superseded by TerminalKit.
 * [Build and test](build-and-test.md): the natives now come from the repository's `libghostty-vt` release, downloaded
   by the build (`natives/libghostty-vt/`), instead of a script and a CI native job.
 * Added [Testing purrTTY in the game](game-tests.md): purrTTY's harness bridge commands and its first scenario.

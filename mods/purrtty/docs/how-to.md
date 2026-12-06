@@ -9,7 +9,14 @@ tags: [how-to, themes, shells, in-world, layouts]
 
 ## Changing terminal/rendering behavior
 - Frame production / cell mapping: `src/purrTTY.Terminal/Ghostty/GhosttyTerminalSurface.cs`
-- Drawing: `src/purrTTY.Display/Ghostty/FrameGridRenderer.cs`
+- Drawing: the grid is built and drawn by TerminalKit (`libs/TerminalKit/`; design in
+  [text-renderer.md](text-renderer.md)). Cell layout, glyph choice, decorations and the cursor:
+  `TerminalKit.Text/Grid/GridBuilder.cs` (`GridStyle` for per-frame appearance inputs); box drawing,
+  blocks, Braille and Powerline: `TerminalKit.Text/Sprites/`; font fallback order:
+  `TerminalKit.Text/Fonts/FontSet.cs`; shaders and pipelines: `TerminalKit.Brutal/`. purrTTY's wiring:
+  `src/purrTTY.Display/Rendering/` (`TerminalText`, `TerminalGpu`, `TerminalGridView`) and the grid call
+  in `TerminalWindow.Render`. TerminalKit changes are tested in `libs/TerminalKit/tests/`
+  (`dotnet test libs/TerminalKit/TerminalKit.slnx -c Release`) and use the `terminalkit` commit scope.
 - Window/tab/chrome behavior: `src/purrTTY.Display/Ghostty/TerminalWindow.cs`; keyboard/mouse/
   clipboard input: `TerminalWindow.Input.cs` (same class — partials)
 - Add a backend integration test in `purrTTY.Terminal.Tests` and run it.
@@ -45,7 +52,17 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   (session). To add appearance state to the bundle, extend `ThemeDefinition` + `ThemeTomlFormat` and
   set it in `TerminalWindow.SnapshotAsTheme`/`ApplyThemeOverrides`.
 
-## Creating an in-world (render-to-texture) terminal
+## Adding a bundled terminal font or fallback
+- A family: put its files, named `<base>-Regular` / `-Bold` / `-Italic` / `-BoldItalic`, in
+  `src/purrTTY.GameMod/TerminalFonts/` (`.iamttf` preferred: the extension keeps KSA from loading them as
+  UI fonts; `.otf`/`.ttf` are found too), register it in `PurrTTYFontManager.InitializeFontRegistry`, add its
+  license under `third-party-licenses/` and to `THIRD-PARTY-NOTICES.md`. `TerminalText` registers every
+  family from the registry with the font engine.
+- A fallback (searched after the chosen family, before system fonts): add it in `TerminalText.Create`
+  with `engine.Library.AddFallback(path)`, in search order. Colour faces are preferred for emoji
+  presentation wherever they sit in the list.
+
+## Creating an in-world terminal
 - Open via **"In-World Terminals…"** (`InWorldManagerUI`, `src/purrTTY.GameMod/InWorld/UI/InWorldManagerUI.cs`).
 - The manager window has two **collapsible** sections: the instance **list** and a **New Terminal**
   create form.
@@ -53,22 +70,22 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   `ShellMenuCache.Current` + `CustomShellRegistry` — every registered shell appears automatically),
   fixed **cols×rows**, an **anchor mode** (radio, in the widget column): *Part* (tiered
   Vehicle→Part→optional SubPart pickers, resolved by `VehicleLookup`) or *Screen* (camera billboard),
-  and a **theme**. Create → `InWorldTerminalManager.Create(record)` builds the GPU graph + shell and
-  registers the instance in the target registry.
+  and a **theme**. Create → `InWorldTerminalManager.Create(record)` starts the shell, creates the
+  world grid and registers the instance in the target registry.
 - Instances are **session-only** (never persisted). The list is an ImGui **table** (name with a
   trailing `*` when focused / `cols x rows` / **Focus** / **Config** / red **Destroy**). **Config**
   opens a **separate per-terminal window** (several can be open at once), independent of the manager's
   visibility: a **Configure** section (live rename + theme + the three **opacity** sliders, plus a
-  **live grid resize** — the texture rebuilds in place and the shell reflows via a PTY resize, no
-  restart) and a **Placement** section, both collapsible, with a footer of
+  **live grid resize** — the grid rebuilds and the shell reflows via a PTY resize, no restart) and a **Placement** section, both collapsible, with a footer of
   half-width **Done** / red **Destroy** buttons. Set `PURRTTY_INWORLD=1` to auto-create one default
   instance on load (dev convenience).
 - **Focusing:** a *Part* terminal is focused (and forwards app-mouse) by **clicking its quad**
   (nearest ego-space ray hit wins). A *Screen* billboard is **focus-from-menu** (the list's **Focus**
   button) by default; tick **Click to focus (ray-pick)** in its **Placement** section to also let it be
   clicked like a part. The toggle round-trips through saved layouts (`BillboardClickToFocus`).
-- Lifecycle rules when extending this: respect the deferred GPU teardown (gotcha 25), the
-  no-device-touch-at-shutdown rule (gotcha 26), and the per-instance cost (gotcha 27).
+- Lifecycle rules when extending this: respect the deferred teardown (gotcha 25), the
+  no-device-touch-at-shutdown rule (gotcha 26), and the per-instance cost (gotcha 27). Kitty images are
+  not drawn on in-world panels yet (gotcha 35).
 
 ## Making an in-world terminal see-through
 - The quad honors the theme's **three opacities** so the 3D world shows through, like a 2D window.
@@ -79,10 +96,13 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   - **Via a theme**: apply (or save) a theme whose `[window]` table sets `background_opacity` etc.;
     applying it to the in-world target carries the values in. `BackgroundOpacity` is the dominant
     "how see-through is the whole panel" knob.
-- It works by reusing the existing per-cell opacity render (no second path): the off-screen target
-  clears transparent, the background rect carries `BackgroundOpacity`, and the quad's custom
-  premultiplied-alpha frag composites the result over the scene. To change/extend the compositing,
-  read **gotcha 28** first — straight-alpha or skipping the un-premultiply both regress it.
+- It works through `GridStyle`: the grid's background fill carries `BackgroundOpacity`
+  (`FillOpacity`), cell backgrounds `CellBackgroundOpacity` and text `ForegroundOpacity`, and
+  TerminalKit's premultiplied-alpha world pipeline blends the result over the scene. To change or extend
+  the compositing, read **gotcha 28** first.
+- A panel that looks grey or washed out even at 100% opacity is too dark for the HDR scene, not
+  see-through: raise its `Brightness` (default 4; for now only through the `purrtty.world` agent
+  command, see [game-tests.md](game-tests.md)). Gotcha 42.
 
 ## Saving, loading, and editing a terminal layout (a set)
 - Open via the **"Layouts…"** menu item (`LayoutManagerUI`, `src/purrTTY.GameMod/Layouts/UI/LayoutManagerUI.cs`).
@@ -126,7 +146,9 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
    `artifacts/dist/purrTTY-<version>.zip`. The payload is declared in `purrTTY.GameMod.csproj`:
    every purrTTY DLL + `Ghostty.Vt` (project references), the shipped package DLLs (`Tomlyn`,
    `ModMenu.Attributes`, `Microsoft.Extensions.Logging.Abstractions`, `StbImageSharp` — the
-   kitty-graphics image decoder) and the native libghostty-vt for all three RIDs as `ModContent`.
+   kitty-graphics image decoder), the `TerminalKit.*` DLLs, and the native libghostty-vt and fontstack
+   (FreeType + HarfBuzz, downloaded from the release pinned in `natives/fontstack/FontStack.props`)
+   for all three RIDs as `ModContent`.
    Delete any old `purrTTY/` folder in the game's mods dir and copy the staged one in (stale DLLs
    must never linger in the game's mod ALC). `0Harmony.dll`/`StarMap.API.dll` are deliberately
    **not** shipped — the StarMap loader supplies them. `THIRD-PARTY-NOTICES.md` +

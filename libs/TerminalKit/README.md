@@ -5,9 +5,49 @@ nothing here references KSA; the host supplies the device, the command buffer an
 
 | Project | What | Depends on |
 | --- | --- | --- |
-| `TerminalKit.Model` | Frame types (`TerminalFrame`, `FrameRow`, `FrameCell`, colours, images) | nothing |
-| `TerminalKit.Text` | Pure CPU text engine: FreeType/HarfBuzz (native `fontstack`), fallback, sprite glyphs, the app-wide glyph stores (`GlyphAtlas` R8 and RGBA8, `GpuGlyphStore` hb-gpu blobs) and per-terminal `GridGeometry` (48-byte `GridInstance` quads, backgrounds first) | Model, `fontstack` |
+| `TerminalKit.Model` | Frame types (`TerminalFrame`, `FrameRow`, `FrameCell`, colours, images); `FrameRow.Version` with the process-wide `FrameRow.NewVersion()` | nothing |
+| `TerminalKit.Text` | Pure CPU text engine: one `TextEngine` per app (FreeType/HarfBuzz through the native `fontstack`, fallback chain, sprite glyphs, the app-wide glyph stores `GlyphAtlas` R8 and RGBA8 and `GpuGlyphStore` hb-gpu blobs) and one `GridBuilder` per terminal producing its `GridGeometry` (48-byte `GridInstance` quads, backgrounds first) | Model, `fontstack` |
 | `TerminalKit.Brutal` | GPU half on BRUTAL Vulkan: runtime-compiled shaders, pipelines, host-visible mirrors of the glyph stores, per-grid instance buffers, the draw call and an ImGui bridge | Text, BRUTAL assemblies |
+
+Build and test: `dotnet test libs/TerminalKit/TerminalKit.slnx -c Release` (`tests/TerminalKit.Text.Tests`;
+no GPU needed). The `fontstack` natives come from the release pinned in `natives/fontstack/FontStack.props`:
+`TerminalKit.Text` downloads them on its first build and carries all three platforms in its output; a host's
+distribution stages `@(FontStackNative)` flat beside the DLLs and ships `@(FontStackLicense)`. The sprite
+glyphs are ported from Ghostty (MIT): a host ships Ghostty's license with them.
+
+## Wiring TerminalKit.Text
+
+```csharp
+// Once, on the render thread.
+var engine = new TextEngine();                    // TextEngineOptions: atlas/store sizes, SystemFallback
+engine.Library.RegisterFamily("Hack", regular, bold, italic, boldItalic);   // first family = default
+engine.Library.AddFallback(symbolsFont);          // searched in order, before system fonts
+engine.Library.AddFallback(colourEmojiFont);
+
+// Per terminal and surface (Screen: atlas bitmaps; World: hb-gpu outlines).
+var builder = new GridBuilder(engine, GridSurface.Screen);
+
+// Every frame. Returns true when GridGeometry changed (its Version moved).
+var fonts = new FontSetOptions { Family = "Hack", PixelSize = pointSize * framebufferScale };  // cache it
+var style = new GridStyle { ForegroundOpacity = 1f, BackgroundOpacity = 1f, CursorBlinkOn = blinkOn, Focused = focused };
+builder.Build(frame, fonts, style);
+GridGeometry geometry = builder.Geometry;         // builder.Fonts.Metrics: cell size for layout
+```
+
+* **Frame writers** set `row.Version = FrameRow.NewVersion()` on every row they rewrite (cells, selection or
+  flags). A row is rebuilt only when its version, selection range or the cursor column on it changed, or a
+  global input did (font set, a store's generation, `GridStyle`, columns, default colours).
+* `GridStyle`: `ForegroundOpacity` (text, decorations, cursor), `BackgroundOpacity` (cell backgrounds),
+  `FillBackground` + `FillOpacity` (one default-background quad under the whole grid, for panels with no
+  window behind; its alpha is `FillOpacity`), `SelectionColor`, `CursorBlinkOn`, `Focused` (unfocused =
+  steady hollow box), `LinearCorrect` (Ghostty's linear-corrected text alpha; use it for linear / world
+  targets), `Ligatures` (the one ligature switch). A style change rebuilds every row, except
+  `CursorBlinkOn` and `Focused`: they only change the cursor, which is built apart from the rows.
+* `FontSetOptions` are pooled by value in the engine (one `FontSet` and screen glyph cache each); call
+  `TextEngine.TrimFontSets(unusedFrames)` once per frame to drop sets no grid has built with for that
+  many calls (after a font-size or DPI change).
+* System fallback runs a background thread; a cell waiting for it draws blank until the answer arrives,
+  then rebuilds automatically.
 
 ## Wiring TerminalKit.Brutal
 
@@ -48,7 +88,8 @@ use Ghostty's linear-corrected alpha against their `Bg`.
 
 ## Frame and threading rules
 
-* Render thread only, everything: building grids, `BeginFrame`, `Sync`, `Draw`, ImGui callbacks.
+* Render thread only, everything: building grids, `BeginFrame`, `Sync`, `Draw`, ImGui callbacks (the one
+  exception is the system font search's own worker thread).
 * `BeginFrame` once per frame before any draw. When frame N begins, frames up to N - `FramesInFlight` must
   have completed on the GPU; per-grid buffers ring over `FramesInFlight + 1` slots.
 * A grid's instances are copied at most once per frame (first draw). Do not rebuild a geometry between its

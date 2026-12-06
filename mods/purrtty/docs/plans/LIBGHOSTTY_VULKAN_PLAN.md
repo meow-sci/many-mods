@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Direct-Vulkan renderer plan"
-description: "Phased plan, pending go-ahead, for a hybrid offscreen Vulkan glyph grid presented inside the ImGui window."
-tags: [vulkan, rendering, plan]
-status: draft
+description: "Phased plan for a hybrid offscreen Vulkan glyph grid presented inside the ImGui window; superseded by the TerminalKit renderer, which draws in an ImGui draw-list callback instead (text-renderer.md)."
+tags: [vulkan, rendering, plan, history]
+status: deprecated
 ---
 
 # Direct-Vulkan Terminal Renderer — Build Plan (if greenlit)
