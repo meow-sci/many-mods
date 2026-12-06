@@ -1,51 +1,56 @@
-# many-mods
+# many-mods: agent constitution
 
-One repository for every meow sci Kitten Space Agency (KSA) mod. Each top-level mod still ships as its own
-installable mod and its own GitHub releases, tagged `<mod-id>-MAJOR.RUN.0` (betas `...-beta`) so Borea can
-register each mod by tag prefix.
+This repository holds every meow sci mod for Kitten Space Agency (KSA). Each top-level mod in `mods/<mod-id>/`
+builds, releases (tags `<mod-id>-MAJOR.RUN.0`, listed in the Borea mod manager by prefix) and documents itself
+independently, on one shared build layer. The game changes often, so the repository is organised to make
+a KSA upgrade one pin and one build, and to let any agent pick up work from the repository alone.
 
-## Layout
+Read this file first, then only what the task needs: the root knowledge bundle `docs/index.md` for
+repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md` for mod work.
 
-```text
-ManyMods.slnx                 every project in the repository
-Directory.Build.props         shared defaults; KSA reference folder resolution
-Directory.Build.targets       imports build/KsaHost.targets and build/ModDistribution.targets
-Directory.Packages.props      central NuGet versions (StarMap.API, Lib.Harmony, ...)
-NuGet.Config                  nuget.org only
-global.json                   .NET 10 SDK
-build/
-  ksa-game-assemblies.env     the pinned KSA build CI compiles against (one place to upgrade)
-  KsaHost.targets             HostAssembly items, UseStarMapApi / UseHarmony switches
-  ModDistribution.targets     the single staging + ZIP contract (IsKsaMod / ModId / ModContent)
-tools/release/                shared, prefix-aware release scripts and their self-checks
-shared/                       source-shared code compiled into each consuming mod (no shared DLLs)
-harness/                      ksa-agent game test harness + AgentBridge mod, reusable by every mod
-mods/<mod-id>/                one folder per top-level mod: its .slnx, entry .csproj, mod.toml,
-                              release-major.txt, sources, assets, tests, docs
-.github/workflows/
-  _mod-release.yml            reusable build / validate / publish / prune workflow
-  <mod-id>.yml                one caller per mod: its trigger paths and its own run counter
+## Articles
+
+1. **Compile against the pinned snapshot only.** Game DLLs come from the `ksa-game-assemblies` checkout beside
+   this repository (`../ksa-game-assemblies/current/dll`) or `KSA_DLL_DIR`, pinned for CI in
+   `build/ksa-game-assemblies.env`. Never build against an installed game. Decompiled game sources are in
+   `../ksa-game-assemblies/current/decomp`.
+2. **One build layer.** Projects inherit `Directory.Build.props/.targets`; declare game references as
+   `HostAssembly`, loader references with `UseStarMapApi` / `UseHarmony`; package versions live only in
+   `Directory.Packages.props`. `net10.0`, `.slnx` solutions. Every project is in `ManyMods.slnx` and in its
+   mod's `.slnx`. → `docs/build-system.md`
+3. **The Release build is the distribution.** `dotnet build -c Release` alone produces
+   `artifacts/stage/<mod>/` and `artifacts/dist/<mod>-<version>.zip` through `build/ModDistribution.targets`.
+   No packaging scripts; host assemblies never ship. CI builds Release only. → `docs/distribution-contract.md`
+4. **Mods stay independent.** A change to one mod must not rebuild or release another: keep each mod's workflow
+   trigger paths exact. Share code as source from `shared/`, never as a common DLL. A mod's internals never
+   leak into the root docs, and repository-wide facts never get copied into a mod. → `docs/shared-code.md`,
+   `docs/ci-workflows.md`
+5. **Conventional Commits, always.** `type(scope): summary`, scope = mod id(s) or `shared`/`harness`/`release`/
+   `repo`; `!` or `BREAKING CHANGE:` when players must act. Commit at each logical step. Subjects become the
+   player-facing changelog and release notes, so write them for players. Never edit a `CHANGELOG.md` by hand.
+   → `docs/commits-and-changelogs.md`
+6. **Docs and instructions move with the code.** Every change updates the concepts it makes stale, in the same
+   commit, in the right bundle (root `docs/` for the repository, `mods/<id>/docs/` for one mod). When you
+   learn something the next agent would have to rediscover, write it down; when an instruction is wrong, fix
+   it. Keep this file short and push detail into bundle concepts. → `docs/agent-maintenance.md`
+7. **Knowledge bundles follow OKF v0.2.** Every `docs/` folder is a bundle: `index.md` (root declares
+   `okf_version: "0.2"`) lists each concept with its description; `log.md` records structural changes
+   newest-first; every concept has frontmatter with `type` and `description`.
+8. **Verify, then say exactly what was verified.** Build what you touched in Release and run its checks.
+   In-game behaviour needs the harness (`harness/`, `docs/test-harness.md`) and a local game; if you could not
+   run it, say so.
+9. **Ask before outward actions.** Pushing, publishing releases, changing repository settings or secrets, and
+   registering mods in Borea need the owner's go-ahead. Pushing any branch publishes beta releases.
+
+## Quick reference
+
+```sh
+dotnet build ManyMods.slnx -c Release                          # everything
+dotnet build mods/<id>/<Name>.slnx -c Release                  # one mod
+python3 tools/release/test_release_tools.py                    # release tooling self-checks
+python3 tools/release/validate-stage.py artifacts/stage/<mod> --mod-id <mod> --project mods/<id>/<Entry>.csproj
+python3 tools/release/changelog.py notes --mod-id <id> --version 2.99.0   # preview release notes
 ```
 
-## Rules
-
-- Compile only against `../ksa-game-assemblies/current/dll` (the checkout beside this repository) or
-  `KSA_DLL_DIR`. Never against an installed game.
-- Every project targets `net10.0`; solutions are `.slnx`. Build with `dotnet build ManyMods.slnx -c Release`
-  or a mod's own `mods/<id>/<Name>.slnx`.
-- A mod's entry project sets `IsKsaMod`, `ModId` and `Version`; `mod.toml` `name` equals `ModId` and its
-  `version` equals `Version`. A Release build writes `artifacts/stage/<id>/` and
-  `artifacts/dist/<id>-<version>.zip` at the repository root. No packaging scripts.
-- Host assemblies (KSA, Brutal.*, Planet.*, StarMap, Harmony) are compile-only: declare them as
-  `<HostAssembly Include="..."/>` and use `UseStarMapApi` / `UseHarmony`. Package versions come from
-  `Directory.Packages.props`.
-- Code shared between mods is compiled into each mod as source (`shared/`), never shipped as a common DLL,
-  because two mods shipping different builds of one assembly name collide in the game process.
-- A mod folder's own `Directory.Build.props`/`.targets`, if it has one, must import the root file first.
-- CI builds are always Release. A mod's workflow triggers only on paths that feed its payload.
-
-## Upgrading KSA
-
-1. Update the `ksa-game-assemblies` checkout beside this repository.
-2. Change `build/ksa-game-assemblies.env` to the new build and commit sha.
-3. `dotnet build ManyMods.slnx -c Release` and fix what breaks; run each mod's checks.
+Tasks: add a mod → `docs/adding-a-mod.md`; upgrade KSA → `docs/ksa-upgrades.md`; releases →
+`docs/releases.md`; layout → `docs/repository-layout.md`.

@@ -1,3 +1,13 @@
+---
+type: Release Process
+title: Releases
+description: Tag scheme, channels, retention and the per-mod release pipeline for every mod released from many-mods.
+tags: [releases, borea, github]
+resource: ../.github/workflows/_mod-release.yml
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:00:00Z }
+status: stable
+---
+
 # Releases
 
 Every top-level mod releases independently from this one repository.
@@ -16,8 +26,8 @@ Borea registers each mod against its `<mod-id>-` tag prefix. `MAJOR` is
 workflow's file name: renaming it restarts its counter. Mods that had releases in their own repository
 moved to major `2` here, so no version looks like a downgrade.
 
-No release is marked GitHub "Latest" (that badge is per repository, not per mod). Generated release notes
-start at the mod's previous release.
+No release is marked GitHub "Latest" (that badge is per repository, not per mod). Release descriptions
+and each mod's CHANGELOG.md come from Conventional Commits; see [Commits and changelogs](commits-and-changelogs.md).
 
 After publishing, cleanup keeps the newest 10 stable and 5 beta releases of that mod (all its beta
 branches share one pool) and deletes older ones with their tags. Only published, non-draft tags of the
@@ -45,7 +55,9 @@ others. A change to the shared build layer builds every mod, which is the point 
    `build/ModDistribution.targets`.
 5. `tools/release/validate-stage.py`, then the mod's own checks, then
    `tools/release/check-release-archive.py` (ZIP equals stage byte for byte; checksum matches).
-6. Publish (contents: write) and prune, in separate jobs.
+6. Generate release notes from the mod's commits since its previous release.
+7. Publish, append the section to the mod's CHANGELOG.md (stable only), and prune, in separate jobs
+   with `contents: write`.
 
 ## Local verification
 

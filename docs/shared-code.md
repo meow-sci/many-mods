@@ -1,0 +1,37 @@
+---
+type: Architecture Decision
+title: Shared code
+description: Code shared between mods is compiled into each consumer as source from shared/, never shipped as a common DLL.
+tags: [shared, architecture, assemblies]
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:00:00Z }
+status: stable
+---
+
+# Rule
+
+Every mod is installed and updated independently. If two mods shipped the same assembly name, the game
+process would bind one copy for both, and a mod built against a different version would break. So shared code
+is **source-shared**: each module under `shared/<Module>/` provides a `.props` file that adds its sources to
+the importing project, and the code ends up inside each consumer's own assembly.
+
+```xml
+<Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" />
+```
+
+Shared types should be `internal` so they never leak across mod boundaries.
+
+Within one mod, owned libraries as separate DLLs are fine (unscience ships its submod libraries); they are
+private to that mod's folder.
+
+# Modules
+
+Each module documents itself in `shared/<Module>/README.md`. Current modules:
+
+* `shared/RuntimeBootstrap` - startup networking assembly preload and its diagnostic report.
+* Further modules are listed in [the shared folder](../shared/).
+
+# Changing a shared module
+
+A change to `shared/<Module>/` rebuilds and re-releases every mod that imports it: list that path in each
+consumer's workflow trigger paths ([CI workflows](ci-workflows.md)). Use a commit scope naming the module
+(`fix(shared): ...`) or, when the change matters to players of specific mods, those mods.

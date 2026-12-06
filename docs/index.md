@@ -1,0 +1,32 @@
+---
+okf_version: "0.2"
+---
+
+# Maintaining many-mods
+
+Repository-wide knowledge: how the repository is laid out, built, released and kept healthy. Mod-specific
+knowledge lives in each mod's own bundle, `mods/<mod-id>/docs/index.md`; nothing here describes one mod's
+internals. Start with the concept for the task at hand; each one links onward.
+
+## Orientation
+
+* [Repository layout](repository-layout.md) - What lives where, which folders are shared, and what each top-level mod folder must contain.
+* [Agent maintenance duties](agent-maintenance.md) - What every change must keep true: instructions, docs and bundles updated in the same change.
+
+## Building
+
+* [Build system](build-system.md) - The root MSBuild layer: KSA reference resolution, host references, central package versions, solutions.
+* [Distribution contract](distribution-contract.md) - How a Release build alone produces each mod's installable folder and ZIP.
+* [Shared code](shared-code.md) - Source-shared modules under shared/ and why no common DLL is shipped.
+
+## Changing the repository
+
+* [Adding a mod](adding-a-mod.md) - Checklist for a new top-level mod or a submod lifted out of another mod.
+* [KSA game upgrades](ksa-upgrades.md) - Moving every mod to a new KSA build from one pin.
+* [Game test harness](test-harness.md) - Where the shared in-game harness lives and how a mod adopts it.
+
+## Shipping
+
+* [Commits and changelogs](commits-and-changelogs.md) - Conventional Commit rules and how per-mod changelogs and release notes are generated from them.
+* [Releases](releases.md) - Tag scheme, channels, retention and the release pipeline.
+* [CI workflows](ci-workflows.md) - One workflow per mod, path filters, the reusable release workflow and repository-wide checks.

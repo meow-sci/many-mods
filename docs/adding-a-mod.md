@@ -1,0 +1,34 @@
+---
+type: Checklist
+title: Adding a mod
+description: Steps for a new top-level mod or a submod lifted out of another mod, so it builds, releases and is documented like the rest.
+tags: [mods, checklist]
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:00:00Z }
+status: stable
+---
+
+# Checklist
+
+1. Pick the mod id: lower-case kebab-case; it is the folder name, release tag prefix and normally the
+   installed folder and `mod.toml` name. Changing it later breaks Borea's registration and existing installs.
+2. Create `mods/<id>/` with the files in [Repository layout](repository-layout.md): `<Name>.slnx`, entry
+   `.csproj` per the [distribution contract](distribution-contract.md), `mod.toml`, `release-major.txt`
+   (`1` for a brand-new mod), `README.md`, `AGENTS.md`, and `docs/` as an OKF bundle with
+   `index.md`, `log.md` and an `overview.md` concept.
+3. Use `HostAssembly`, `UseStarMapApi`, `UseHarmony`; no package versions in the project. Import any
+   [shared code](shared-code.md) modules rather than copying them.
+4. Add every project to `ManyMods.slnx` (in a solution folder named after the mod) and to the mod's own
+   `.slnx`.
+5. Add `.github/workflows/<id>.yml` from an existing mod's workflow ([CI workflows](ci-workflows.md)), with
+   its game-free checks.
+6. Add a `mods/<id>/ksa-agent.json` so the [game test harness](test-harness.md) can deploy and launch it.
+7. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
+   ([Releases](releases.md)), run the checks.
+8. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
+
+# Lifting a submod out of a mod
+
+As above, plus: remove every reference from the parent mod (projects, payload, menus, settings, saves) so it
+still builds and behaves otherwise unchanged; make sure no assembly name ships in both mods; document in the
+new mod's README what players must do (install the new mod, settings location changes); and mark the change
+breaking in the parent's commit (`feat(<parent>)!: move <submod> into its own mod`).
