@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.WingWalker</AssemblyName>
+    <RootNamespace>MeowSci.WingWalker</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Wing Walker: external seats and standing mounts for EVA kittens.</Description>
+    <!-- The mod root also holds lib/ and tests/ projects: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>wing-walker</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <!-- MeowSci.WingWalkerLib.dll ships automatically (owned ProjectReference). -->
+    <ProjectReference Include="lib/WingWalker.Lib.csproj" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings" />
+  </ItemGroup>
+
+  <!-- Part definitions (mod.toml `assets`) and the art they reference, at the same paths as before. -->
+  <ItemGroup>
+    <ModContent Include="assets/WingWalker.xml" />
+    <ModContent Include="assets/Meshes/**/*.glb" ModPath="Meshes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/**/*.png" ModPath="Textures/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

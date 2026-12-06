@@ -1,0 +1,10 @@
+<Project>
+  <!-- Repository defaults first, then the settings Wing Walker's code was written for (as in unscience). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,11 @@
+// wing-walker's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod"). It is
+// merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod wing-walker <command>, or any command run
+// inside mods/wing-walker/. Relative paths are relative to this folder. "id" is the mod.toml name (the installed folder);
+// the Release build of "solution" must stage the mod in artifacts/stage/<id>.
+// Smoke test: ksa-agent --mod wing-walker launch --build, then ksa-agent --mod wing-walker run smoke.
+// Add "vehicles": ["tests/game/vehicles"] and scenarios under tests/game/scenarios/ as the mod grows tests.
+{
+  "mods": [
+    { "id": "wing-walker", "solution": "WingWalker.slnx" }
+  ]
+}

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <EditorTagDef Id="External Crew" />
+
+  <MeshAtlas Id="Unscience_WingWalker_StandingAtlas" Path="Meshes/WingWalker_StandingMount.glb" />
+  <Texture Id="Unscience_WingWalker_LeatherDiffuse" Path="Textures/WingWalker_Leather_Diffuse.png" Category="Vessel" />
+  <Texture Id="Unscience_WingWalker_LeatherNormal" Path="Textures/WingWalker_Leather_Normal.png" Category="Vessel" />
+  <Texture Id="Unscience_WingWalker_LeatherORM" Path="Textures/WingWalker_Leather_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Unscience_WingWalker_Leather">
+    <Diffuse Ref="Unscience_WingWalker_LeatherDiffuse" />
+    <Normal Ref="Unscience_WingWalker_LeatherNormal" />
+    <AoRoughMetal Ref="Unscience_WingWalker_LeatherORM" />
+  </PbrMaterial>
+  <SubPart Id="Unscience_WingWalker_FootStraps">
+    <Components>
+      <PartModel Key="FootStrapsModel">
+        <Internal>false</Internal>
+        <Mesh Ref="Unscience_WingWalker_FootStraps" />
+        <Material Ref="Unscience_WingWalker_Leather" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="Unscience_WingWalker_FootStraps_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <!-- Keep the legacy subpart slots and order so saved crew/modules still line up. -->
+  <SubPart Id="Unscience_WingWalker_Empty" />
+
+  <MeshAtlas Id="Unscience_WingWalker_BeachChairAtlas" Path="Meshes/WingWalker_BeachChair.glb" />
+  <Texture Id="Unscience_WingWalker_BeachChairDiffuse" Path="Textures/WingWalker_BeachChair_Diffuse.png" Category="Vessel" />
+  <Texture Id="Unscience_WingWalker_BeachChairNormal" Path="Textures/WingWalker_BeachChair_Normal.png" Category="Vessel" />
+  <Texture Id="Unscience_WingWalker_BeachChairORM" Path="Textures/WingWalker_BeachChair_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Unscience_WingWalker_BeachChairMaterial">
+    <Diffuse Ref="Unscience_WingWalker_BeachChairDiffuse" />
+    <Normal Ref="Unscience_WingWalker_BeachChairNormal" />
+    <AoRoughMetal Ref="Unscience_WingWalker_BeachChairORM" />
+  </PbrMaterial>
+  <SubPart Id="Unscience_WingWalker_Chair">
+    <Components>
+      <PartModel Key="ChairModel">
+        <Internal>false</Internal>
+        <Mesh Ref="Unscience_WingWalker_BeachChair" />
+        <Material Ref="Unscience_WingWalker_BeachChairMaterial" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="ChairFrameModel">
+        <Internal>false</Internal>
+        <Mesh Ref="Unscience_WingWalker_BeachChair_Frame" />
+        <!-- Native wrinkled foil from CoreStructuralA_Prefab_StrutOcto2HB. -->
+        <Material Ref="CoreSurfacesB_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="Unscience_WingWalker_BeachChair_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <!-- Legacy IDs and positional save slots remain, with no old chair geometry. -->
+  <SubPart Id="Unscience_WingWalker_Headrest" />
+  <SubPart Id="Unscience_WingWalker_Runners" />
+  <SubPart Id="Unscience_WingWalker_Base" />
+  <!-- The helper has no renderable or pick mesh; the crew portrait exposes EVA. -->
+  <SubPart Id="Unscience_WingWalker_Door">
+    <Components><EVADoor Key="Door" SeatId="CrewSeat" /></Components>
+  </SubPart>
+
+  <Part Id="Unscience_WingWalker_Seated" DisplayName="External Seat">
+    <EditorTags>
+      <EditorTag Ref="External Crew" />
+      <EditorTag Ref="Capsules" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Chair" Ref="Unscience_WingWalker_Chair" />
+      <SubPart Key="Headrest" Ref="Unscience_WingWalker_Headrest">
+        <Transform><Position X="-0.28522" Y="-0.00136" Z="-0.44234" /></Transform>
+      </SubPart>
+      <SubPart Key="Runners" Ref="Unscience_WingWalker_Runners">
+        <Transform><Position X="0.05037" Z="0.31351" /></Transform>
+      </SubPart>
+      <SubPart Key="Base" Ref="Unscience_WingWalker_Base">
+        <Transform><Position X="-0.01706" Z="0.33615" /></Transform>
+      </SubPart>
+      <SubPart Key="EvaDoor" Ref="Unscience_WingWalker_Door">
+        <Transform><Position X="0.40" Z="-0.25" /></Transform>
+      </SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Position Z="0.3821768" /><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <!-- Retain the original 12 kg simulation mass/inertia, excluding consumables. -->
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="-0.03410935" Z="-0.13590665" />
+        <Mass Kg="12" />
+        <MassSpecificInertia Ixx="0.12719" Iyy="0.13672" Izz="0.08485" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <IVASeat Key="CrewSeat">
+        <Position X="0.01404" Y="0.00495" Z="-0.44326" />
+        <ForwardAxis X="1" /><UpAxis Z="-1" />
+      </IVASeat>
+      <Habitat Key="OpenSeat">
+        <HabitableVolume M3="0.1" /><StorageVolume M3="0.0105" />
+      </Habitat>
+      <!-- KSA 5823+: an able kitten controls the vessel only from a Control part's own habitat zone. -->
+      <Control />
+      <Tank Key="OxygenBottle">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.068" /><WallThickness M="0.00323" /><RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="WaterTank">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.0635" /><WallThickness M="0.001" /><RoleAffinity>Water</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <!-- Seat/back, two folding-leg envelopes and the plastic armrest pads. -->
+      <Collider Key="SeatCollider">
+        <Colliders>
+          <Box Key="ChairBox">
+            <LocationAsmb X="0.06904" Y="0.00495" Z="0.0821768" />
+            <LengthX M="0.43" /><LengthY M="0.576" /><LengthZ M="0.035" />
+          </Box>
+          <Box Key="HeadrestBox">
+            <LocationAsmb X="-0.20096" Y="0.00495" Z="-0.1778232" />
+            <LengthX M="0.168" /><LengthY M="0.576" /><LengthZ M="0.548" />
+          </Box>
+          <Box Key="RunnersBox">
+            <LocationAsmb X="0.26404" Y="0.00495" Z="0.2251768" />
+            <LengthX M="0.128" /><LengthY M="0.576" /><LengthZ M="0.314" />
+          </Box>
+          <Box Key="BaseBox">
+            <LocationAsmb X="-0.22596" Y="0.00495" Z="0.1301768" />
+            <LengthX M="0.128" /><LengthY M="0.576" /><LengthZ M="0.504" />
+          </Box>
+          <Box Key="ArmrestLeftBox">
+            <LocationAsmb X="0.05904" Y="-0.30105" Z="-0.1228232" />
+            <LengthX M="0.44" /><LengthY M="0.075" /><LengthZ M="0.020" />
+          </Box>
+          <Box Key="ArmrestRightBox">
+            <LocationAsmb X="0.05904" Y="0.31095" Z="-0.1228232" />
+            <LengthX M="0.44" /><LengthY M="0.075" /><LengthZ M="0.020" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+
+  <Part Id="Unscience_WingWalker_Standing" Parent="Unscience_WingWalker_Seated" DisplayName="Standing Mount">
+    <SubParts Modify="Extend">
+      <SubPart Key="Chair" Ref="Unscience_WingWalker_FootStraps" Modify="Patch" />
+      <SubPart Key="Headrest" Ref="Unscience_WingWalker_Empty" Modify="Patch" />
+      <SubPart Key="Runners" Ref="Unscience_WingWalker_Empty" Modify="Patch" />
+      <SubPart Key="Base" Ref="Unscience_WingWalker_Empty" Modify="Patch" />
+    </SubParts>
+    <Connectors Modify="Extend">
+      <Connector Key="SurfaceMount" Modify="Patch">
+        <Transform Modify="Patch"><Position Z="0.2901232" /></Transform>
+      </Connector>
+    </Connectors>
+    <Components Modify="Extend">
+      <IVASeat Key="CrewSeat" Modify="Patch">
+        <!-- Boot soles and strap tabs are Z=0.2901232; eye height is 0.7552 m. -->
+        <Position X="0.01404" Y="0.00495" Z="-0.4650768" />
+      </IVASeat>
+      <Collider Key="SeatCollider" Modify="Replace">
+        <Colliders>
+          <Box Key="FootStrapsBox">
+            <LocationAsmb X="0.04104" Y="0.00495" Z="0.2351232" />
+            <LengthX M="0.082" /><LengthY M="0.524" /><LengthZ M="0.11" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+</Assets>

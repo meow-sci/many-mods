@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.WingWalkerLib</AssemblyName>
+    <RootNamespace>MeowSci.WingWalkerLib</RootNamespace>
+    <Description>Native seats for EVA kittens</Description>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <!-- ISubmod, SubmodUI and HotkeyGuard, compiled into this assembly (unscience has its own copy). -->
+  <Import Project="$(RepoRoot)shared/KsaAbstractions/KsaAbstractions.props" />
+
+  <ItemGroup>
+    <!-- Brutal.Localization: compile-only, for the native history label's optional LString parameter. -->
+    <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Brutal.Localization;KSA;Brutal.Glfw;Brutal.Render.Common;Planet.Render.Core;Brutal.Concurrency;Brutal.Collections;Brutal.Vulkan" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/WingWalker.Tests/WingWalker.Tests.csproj" />
+    <Project Path="tests/WingWalker.NativeTests/WingWalker.NativeTests.csproj" />
+  </Folder>
+  <Project Path="lib/WingWalker.Lib.csproj" />
+  <Project Path="WingWalker.csproj" />
+</Solution>

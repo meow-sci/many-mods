@@ -1,0 +1,45 @@
+name: wing-walker
+
+# Keep this file name: its run number is wing-walker's build counter (wing-walker-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/wing-walker/**'
+      - '!mods/wing-walker/docs/**'
+      - '!mods/wing-walker/CHANGELOG.md'
+      - 'shared/KsaAbstractions/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/wing-walker.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: wing-walker
+      title: Wing Walker
+      solution: mods/wing-walker/WingWalker.slnx
+      project: mods/wing-walker/WingWalker.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/wing-walker/tests/WingWalker.Tests/WingWalker.Tests.csproj
+        python3 mods/wing-walker/tools/check-stage.py artifacts/stage/wing-walker
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

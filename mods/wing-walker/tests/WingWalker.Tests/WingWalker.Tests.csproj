@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game-free checks: the production Harmony patches (lib/) against no-native KSA stubs.
+       Run from the repository root: dotnet run -c Release (project mods/wing-walker/tests/WingWalker.Tests/WingWalker.Tests.csproj) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>MeowSci.WingWalker.Tests</AssemblyName>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" />
+    <Compile Include="../../lib/ExternalCrewParts.cs" Link="ExternalCrewParts.cs" />
+    <Compile Include="../../lib/WingWalkerPatches.cs" Link="WingWalkerPatches.cs" />
+    <Compile Include="../../lib/WingWalkerPatches.Appearance.cs" Link="WingWalkerPatches.Appearance.cs" />
+    <Compile Include="../../lib/WingWalkerPatches.Rendering.cs" Link="WingWalkerPatches.Rendering.cs" />
+    <Compile Include="../../lib/WingWalkerPatches.Boarding.cs" Link="WingWalkerPatches.Boarding.cs" />
+    <Compile Include="../../lib/WingWalkerPatches.Editor.cs" Link="WingWalkerPatches.Editor.cs" />
+  </ItemGroup>
+</Project>
