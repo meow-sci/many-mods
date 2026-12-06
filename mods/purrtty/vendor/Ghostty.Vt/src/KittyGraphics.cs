@@ -50,8 +50,8 @@ public readonly struct KittyPlacementRenderInfo
     public uint SourceHeight { get; init; }
 }
 
-// Mirrors the extern struct GhosttyKittyGraphicsPlacementRenderInfo
-// (kitty_graphics.zig: size,u32×4,i32×2,bool(1B),u32×4). Field order/offsets must
+// Mirrors GhosttyKittyGraphicsPlacementRenderInfo (kitty_graphics.h: size,u32×4,i32×2,bool(1B),u32×4;
+// 56 bytes, unchanged in the 1.0 ABI). Field order/offsets must
 // match exactly; `Size` is set to sizeof before the call (native rejects undersize).
 [StructLayout(LayoutKind.Sequential)]
 internal struct KittyPlacementRenderInfoNative
@@ -70,7 +70,7 @@ internal struct KittyPlacementRenderInfoNative
     public uint SourceHeight;
 }
 
-// Native GhosttyKittyGraphicsImageData indices (kitty_graphics.zig ImageData).
+// Native GhosttyKittyGraphicsImageData indices (libghostty-vt 1.0 kitty_graphics.h).
 internal enum KittyImageDataKey
 {
     Id = 1,
@@ -79,8 +79,12 @@ internal enum KittyImageDataKey
     Height = 4,
     Format = 5,
     Compression = 6,
-    DataPtr = 7,
-    DataLen = 8,
+    /// <summary>GhosttyString: the stored, fully decoded pixels (NO_VALUE while still pending).</summary>
+    Pixels = 7,
+    /// <summary>size_t: width * height * bpp, available before the pixels arrive.</summary>
+    ExpectedLen = 8,
+    /// <summary>uint64_t: changes on every add/replace of this image id (never 0 for a stored image).</summary>
+    Generation = 9,
 }
 
 // Native GhosttyKittyGraphicsPlacementData indices (the subset we read).
@@ -134,9 +138,10 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
 
         _storage = storage;
 
-        uint layerValue = (uint)layer;
-        // Iterator option 0 = layer (kitty_graphics.PlacementIteratorOption.layer).
-        NativeMethods.ghostty_kitty_graphics_placement_iterator_set(_iterator, 0, &layerValue);
+        // GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_LAYER (1) takes a uint32 mask with one bit
+        // per GhosttyImageLayer (BELOW_BACKGROUND=0, BELOW_TEXT=1, ABOVE_TEXT=2); 0 = no filter.
+        uint layerMask = layer == KittyPlacementLayer.All ? 0u : 1u << ((int)layer - 1);
+        NativeMethods.ghostty_kitty_graphics_placement_iterator_set(_iterator, 1, &layerMask);
 
         // Data index 1 = placement_iterator: binds the iterator to the storage's
         // placement map and resets it (preserving the layer filter).
@@ -260,9 +265,25 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
             return -1;
         }
 
-        nuint dataLen = 0;
-        NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.DataLen, &dataLen);
-        return (long)dataLen;
+        return TryGetPixels(image, out _, out nuint dataLen) ? (long)dataLen : -1;
+    }
+
+    // The stored pixels as a borrowed GhosttyString. False when the image has no pixels yet
+    // (a pending chunked transmission reports GHOSTTY_NO_VALUE) or they are empty.
+    private static bool TryGetPixels(nint image, out nint dataPtr, out nuint dataLen)
+    {
+        GhosttyStringNative pixels = default;
+        if (NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.Pixels, &pixels) != 0
+            || pixels.Ptr == nint.Zero || pixels.Len == 0)
+        {
+            dataPtr = nint.Zero;
+            dataLen = 0;
+            return false;
+        }
+
+        dataPtr = pixels.Ptr;
+        dataLen = pixels.Len;
+        return true;
     }
 
     /// <summary>
@@ -287,11 +308,7 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
             return null;
         }
 
-        nint dataPtr = nint.Zero;
-        nuint dataLen = 0;
-        NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.DataPtr, &dataPtr);
-        NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.DataLen, &dataLen);
-        if (dataPtr == nint.Zero || dataLen == 0)
+        if (!TryGetPixels(image, out nint dataPtr, out nuint dataLen))
         {
             return null;
         }
@@ -314,8 +331,8 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
     }
 
     /// <summary>
-    /// Copies the raw (possibly compressed/encoded) image payload for <paramref name="imageId"/>
-    /// into a new array, or null if absent/empty. The engine owns the buffer only for
+    /// Copies the stored image pixels for <paramref name="imageId"/> (the 1.0 engine always stores
+    /// fully decoded pixels: zlib is inflated and PNG decoded at transmission time) into a new array, or null if absent/empty. The engine owns the buffer only for
     /// the current tick, so the copy must happen before any further engine mutation.
     /// </summary>
     public byte[]? CopyImageData(uint imageId)
@@ -332,11 +349,7 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
             return null;
         }
 
-        nint dataPtr = nint.Zero;
-        nuint dataLen = 0;
-        NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.DataPtr, &dataPtr);
-        NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.DataLen, &dataLen);
-        if (dataPtr == nint.Zero || dataLen == 0)
+        if (!TryGetPixels(image, out nint dataPtr, out nuint dataLen))
         {
             return null;
         }
@@ -369,11 +382,7 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
             return -1;
         }
 
-        nint dataPtr = nint.Zero;
-        nuint dataLen = 0;
-        NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.DataPtr, &dataPtr);
-        NativeMethods.ghostty_kitty_graphics_image_get(image, (int)KittyImageDataKey.DataLen, &dataLen);
-        if (dataPtr == nint.Zero || dataLen == 0)
+        if (!TryGetPixels(image, out nint dataPtr, out nuint dataLen))
         {
             return -1;
         }

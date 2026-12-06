@@ -114,13 +114,11 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
     internal const int MaxInboxBytes = 24 * 1024 * 1024;
 
     // The kitty-graphics image storage budget handed to the native engine at
-    // construction. The lib-artifact native defaults to 10 MB — below TWO frames
-    // of a large kitty video stream (the gatOS screen stream reaches ~5.2 MB per
-    // 1440x900 raw frame, and ghostty's limit check runs BEFORE the same-id
-    // replace frees the old copy), so every video frame triggered a full
-    // evict+realloc of the image and leaked a tracked pin through the eviction
-    // path. 256 MiB restores the true in-place replace the fixed-id video
-    // pattern is designed around (gatOS PERF_IMPROVEMENT_PLAN.md P0.2, R2/R3).
+    // construction. libghostty-vt defaults to 10 MB — about one frame of a large
+    // kitty video stream (the gatOS screen stream reaches ~5.2 MB per 1440x900 raw
+    // frame), which would make every re-transmit evict whatever else is stored.
+    // 256 MiB keeps the fixed-id video pattern a plain in-place replace (gatOS
+    // PERF_IMPROVEMENT_PLAN.md P0.2, R2/R3).
     internal const ulong KittyImageStorageLimitBytes = 256UL * 1024 * 1024;
 
     // How long a pump thread will wait for the tick to drain a full inbox before

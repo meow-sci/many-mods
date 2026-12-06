@@ -15,15 +15,17 @@ read [`docs/index.md`](docs/index.md), which is this mod's knowledge bundle. Its
 - **Keep the backend/frontend seam.** No ImGui, Vulkan or KSA types cross the `purrTTY.Terminal` ↔
   `purrTTY.Display` seam (`TerminalFrame` out, `ITerminalSurface` in).
 - **Ship all three native libs.** Every build stages the native libs for `osx-arm64`, `win-x64` and
-  `linux-x64`, flat beside the DLL. The payload is declared in `purrTTY.GameMod.csproj`. When a payload
+  `linux-x64`, flat beside the DLL. They are not in git: `bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh`
+  cross-builds all three from one host (Zig needed), and CI does the same once on Linux. The payload is declared in `purrTTY.GameMod.csproj`. When a payload
   item changes, keep `THIRD-PARTY-NOTICES.md` and `third-party-licenses/` in sync.
 - **Tests stay quiet and never use fixed sleeps.** Run them from the repository root with
   `dotnet test mods/purrtty/purrTTY.slnx -c Release`. CI also runs them on Windows and Linux. See
   [`docs/build-and-test.md`](docs/build-and-test.md).
 - **Warnings are errors** (except CS1591; see `Directory.Build.props` here). The vendored `Ghostty.Vt` relaxes
   this for its third-party-derived sources.
-- **Rebuild natives from the pinned ghostty.** Patches are in `vendor/Ghostty.Vt/native-patches/`, which must
-  stay LF via `.gitattributes`. Read `vendor/Ghostty.Vt/README.md` before re-vendoring anything.
+- **libghostty-vt comes from an official release, unpatched.** The version, tarball SHA-256s and Zig version
+  live only in `vendor/Ghostty.Vt/libghostty-vt.env`. Read `vendor/Ghostty.Vt/README.md` ("Upgrading
+  libghostty-vt") before bumping it or touching the binding.
 - **Update the docs in the same change.** A change to project structure, the seam, the binding surface,
   commands or feature status updates `docs/architecture.md`, `docs/code-navigation.md`, `docs/gotchas.md`
   and `docs/how-to.md` as needed.

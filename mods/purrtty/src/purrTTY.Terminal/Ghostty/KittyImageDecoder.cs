@@ -78,8 +78,9 @@ internal static class KittyImageDecoder
 
     private static DecodedImage? DecodePng(byte[] bytes, int length)
     {
-        // StbImageSharp needs an exact-size array; the PNG path is cold (the pinned native
-        // rejects kitty PNG transmits), so the trim copy is acceptable.
+        // StbImageSharp needs an exact-size array; the PNG path is cold (libghostty-vt stores only
+        // decoded pixels, and rejects kitty PNG transmits without a PNG decoder installed), so
+        // the trim copy is acceptable.
         if (length != bytes.Length)
         {
             bytes = bytes[..length];

@@ -20,7 +20,7 @@ tags: [how-to, themes, shells, in-world, layouts]
 - User themes are written to `<config>/.purrTTY/themes/` by the Save Current As... menu action.
 
 ## Extending the engine binding
-1. Add the native P/Invoke in `vendor/Ghostty.Vt/src/Native/` (verify the symbol exists in the dylib with `nm`).
+1. Add the native P/Invoke in `vendor/Ghostty.Vt/src/Native/` (check the declaration in the release's `include/ghostty/vt/*.h` and that the symbol is exported: `nm -gU vendor/Ghostty.Vt/native/osx-arm64/libghostty-vt.dylib`).
 2. Wrap it in the relevant `Ghostty.Vt` class (mark purrtty additions clearly).
 3. Surface it through `ITerminalSurface`/`TerminalFrame` if the frontend needs it.
 
@@ -120,7 +120,9 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   non-blank startup command.
 
 ## Deploying the game mod
-1. `dotnet build mods/purrtty/purrTTY.slnx -c Release` (repository root) stages the complete mod
+1. Once per clone (and after a libghostty-vt bump), `bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh`
+   builds the native libs (see `build-and-test.md`). Then
+   `dotnet build mods/purrtty/purrTTY.slnx -c Release` (repository root) stages the complete mod
    folder at `artifacts/stage/purrTTY/` (recreated from scratch each build) and zips it to
    `artifacts/dist/purrTTY-<version>.zip`. The payload is declared in `purrTTY.GameMod.csproj`:
    every purrTTY DLL + `Ghostty.Vt` (project references), the shipped package DLLs (`Tomlyn`,

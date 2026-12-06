@@ -37,10 +37,9 @@ public sealed class GhosttyTerminalSurfaceTests
     [Test]
     public void Constructor_RaisesTheKittyImageStorageLimit_ForVideoStreams()
     {
-        // The lib-artifact native defaults the kitty image storage limit to 10 MB — below two
-        // frames of the gatOS screen stream at large sizes, which turns every fixed-id
-        // re-transmit into a full evict+realloc (and leaks a tracked pin via the eviction
-        // path). The surface must raise it at construction so the video replace is in-place.
+        // libghostty-vt defaults the kitty image storage limit to 10 MB — about one frame of the
+        // gatOS screen stream at large sizes, so every fixed-id re-transmit would evict the rest
+        // of the store. The surface must raise it at construction so the video replace is in-place.
         using var surface = NewSurface();
 
         Assert.That(surface.EngineTerminal.KittyImageStorageLimit,

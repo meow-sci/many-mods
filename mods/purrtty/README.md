@@ -16,9 +16,9 @@ in-game menu.
 
 purrTTY does not implement its own VT emulator. All terminal emulation is delegated to
 [libghostty-vt](https://github.com/ghostty-org/ghostty) — the standalone, conformance-tested
-VT engine from Ghostty — via a vendored .NET binding (`vendor/Ghostty.Vt/`). Prebuilt native
-libraries for win-x64, linux-x64, and osx-arm64 are bundled, so one mod zip runs on all three
-platforms. See [docs/architecture.md](docs/architecture.md) for the architecture (ImGui frontend ⟷ renderer-neutral seam ⟷
+VT engine from Ghostty — via a vendored .NET binding (`vendor/Ghostty.Vt/`). Native libraries for win-x64, linux-x64,
+and osx-arm64, built from the official libghostty-vt release, are bundled, so one mod zip runs on
+all three platforms. See [docs/architecture.md](docs/architecture.md) for the architecture (ImGui frontend ⟷ renderer-neutral seam ⟷
 headless backend) and `THIRD-PARTY-NOTICES.md` for licensing.
 
 ## Installing over an old version?
@@ -32,6 +32,7 @@ purrTTY lives in the [many-mods](../../AGENTS.md) monorepo under `mods/purrtty/`
 repository root:
 
 ```bash
+bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh          # once: cross-builds libghostty-vt (needs Zig)
 dotnet build mods/purrtty/purrTTY.slnx -c Release            # every project + the installable mod
 dotnet test mods/purrtty/purrTTY.slnx -c Release --nologo -v quiet
 ```

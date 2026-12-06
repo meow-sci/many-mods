@@ -1,4 +1,2 @@
-
-# Native patch files must check out verbatim (LF): they are consumed by `git am`
-# against LF-normalized ghostty sources on any host.
-vendor/Ghostty.Vt/native-patches/*.patch -text
+# Shell scripts run under bash on every host (CI and local native builds): keep them LF.
+*.sh text eol=lf

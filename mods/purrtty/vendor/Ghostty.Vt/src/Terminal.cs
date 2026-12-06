@@ -15,6 +15,20 @@ public sealed unsafe partial class Terminal : IDisposable
     // callbacks. The native side reads the returned GhosttyString after the
     // managed callback returns, so the backing array must outlive the callback
     // (see RegisterCallbacks); upstream returned a pin freed inside the callback.
+    // GhosttyTerminalOption ordinals (libghostty-vt 1.0 terminal.h; 0 is INVALID since 1.0).
+    private const int OptWritePty = 2;
+    private const int OptBell = 3;
+    private const int OptEnquiry = 4;
+    private const int OptXtversion = 5;
+    private const int OptTitleChanged = 6;
+    private const int OptSize = 7;
+    private const int OptColorScheme = 8;
+    private const int OptDeviceAttributes = 9;
+    private const int OptSelection = 22;
+    private const int OptDefaultCursorStyle = 23;
+    private const int OptDefaultCursorBlink = 24;
+    private const int OptScrollbackMaxBytes = 28;
+
     private GCHandle _enquiryReplyPin;
     private GCHandle _xtversionReplyPin;
 
@@ -44,16 +58,22 @@ public sealed unsafe partial class Terminal : IDisposable
         configure?.Invoke(options);
         _options = options;
 
-        var nativeOpts = options.BuildNativeOptions(cols, rows);
         nint handle = nint.Zero;
         var result = NativeMethods.ghostty_terminal_new(
             nint.Zero, // default allocator
             &handle,
-            nativeOpts);
+            (ushort)cols,
+            (ushort)rows);
         if (result != 0 || handle == nint.Zero)
             throw new GhosttyException($"Failed to create terminal (result={result})");
 
         _handle = new TerminalSafeHandle(handle);
+
+        // The 1.0 ABI dropped the options struct: scrollback is a regular option set after
+        // creation (GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES, size_t*; the engine default is
+        // only 10,000 bytes).
+        nuint maxScrollback = options.MaxScrollback;
+        GhosttyException.ThrowIfFailure(NativeMethods.ghostty_terminal_set(handle, OptScrollbackMaxBytes, &maxScrollback));
 
         // Register callbacks via ghostty_terminal_set
         RegisterCallbacks(options, handle);
@@ -61,7 +81,7 @@ public sealed unsafe partial class Terminal : IDisposable
 
     private unsafe void RegisterCallbacks(TerminalOptions options, nint handle)
     {
-        // Ord 1: WritePty — void (terminal, userdata, const uint8_t* data, size_t len)
+        // GHOSTTY_TERMINAL_OPT ord 2: WritePty — void (terminal, userdata, const uint8_t* data, size_t len)
         if (options.OnWritePty is not null)
         {
             var del = new GhosttyTerminalWritePtyFn((_, _, data, len) =>
@@ -70,18 +90,18 @@ public sealed unsafe partial class Terminal : IDisposable
                 options.OnWritePty(span);
             });
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 1, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptWritePty, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
-        // Ord 2: Bell — void (terminal, userdata)
+        // GHOSTTY_TERMINAL_OPT ord 3: Bell — void (terminal, userdata)
         if (options.OnBell is not null)
         {
             var del = new GhosttyTerminalNotifyFn((_, _) => options.OnBell());
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 2, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptBell, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
-        // Ord 3: Enquiry — GhosttyString (terminal, userdata)
+        // GHOSTTY_TERMINAL_OPT ord 4: Enquiry — GhosttyString (terminal, userdata)
         // Managed code must RETURN the ENQ response bytes. The native trampoline
         // reads the returned (ptr,len) AFTER this callback returns, so the buffer
         // must stay pinned past the return — freeing it inside the callback (the
@@ -93,10 +113,10 @@ public sealed unsafe partial class Terminal : IDisposable
             var del = new GhosttyTerminalStringFn((_, _) =>
                 PinReply(ref _enquiryReplyPin, options.OnEnquiry()));
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 3, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptEnquiry, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
-        // Ord 4: Xtversion — GhosttyString (terminal, userdata)
+        // GHOSTTY_TERMINAL_OPT ord 5: Xtversion — GhosttyString (terminal, userdata)
         // Managed code must RETURN the version string bytes. Same pin lifetime as
         // Enquiry above.
         if (options.OnXtversion is not null)
@@ -104,18 +124,18 @@ public sealed unsafe partial class Terminal : IDisposable
             var del = new GhosttyTerminalStringFn((_, _) =>
                 PinReply(ref _xtversionReplyPin, options.OnXtversion()));
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 4, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptXtversion, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
-        // Ord 5: TitleChanged — void (terminal, userdata)
+        // GHOSTTY_TERMINAL_OPT ord 6: TitleChanged — void (terminal, userdata)
         if (options.OnTitleChanged is not null)
         {
             var del = new GhosttyTerminalNotifyFn((_, _) => options.OnTitleChanged());
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 5, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptTitleChanged, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
-        // Ord 6: Size — bool (terminal, userdata, GhosttySizeReportSize* out_size)
+        // GHOSTTY_TERMINAL_OPT ord 7: Size — bool (terminal, userdata, GhosttySizeReportSize* out_size)
         // Managed code fills the out pointer and returns true/false.
         if (options.OnSize is not null)
         {
@@ -134,10 +154,10 @@ public sealed unsafe partial class Terminal : IDisposable
                 return (byte)1; // true — handled
             });
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 6, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptSize, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
-        // Ord 7: ColorScheme — bool (terminal, userdata, GhosttyColorScheme* out_scheme)
+        // GHOSTTY_TERMINAL_OPT ord 8: ColorScheme — bool (terminal, userdata, GhosttyColorScheme* out_scheme)
         // GhosttyColorScheme is an int enum: Light=0, Dark=1
         if (options.OnColorScheme is not null)
         {
@@ -150,10 +170,10 @@ public sealed unsafe partial class Terminal : IDisposable
                 return (byte)1; // true — handled
             });
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 7, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptColorScheme, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
-        // Ord 8: DeviceAttributes — bool (terminal, userdata, GhosttyDeviceAttributes* out_attrs)
+        // GHOSTTY_TERMINAL_OPT ord 9: DeviceAttributes — bool (terminal, userdata, GhosttyDeviceAttributes* out_attrs)
         // Managed code fills the complex struct and returns true/false.
         if (options.OnDeviceAttributes is not null)
         {
@@ -189,7 +209,7 @@ public sealed unsafe partial class Terminal : IDisposable
                 return (byte)1; // true — handled
             });
             options.Pinner.Pin(del);
-            NativeMethods.ghostty_terminal_set(handle, 8, (void*)Marshal.GetFunctionPointerForDelegate(del));
+            NativeMethods.ghostty_terminal_set(handle, OptDeviceAttributes, (void*)Marshal.GetFunctionPointerForDelegate(del));
         }
 
     }
@@ -257,12 +277,12 @@ public sealed unsafe partial class Terminal : IDisposable
         if (c == null)
         {
             NativeMethods.ghostty_terminal_set(
-                _handle.DangerousGetHandle(), 11 /* OPT_COLOR_FOREGROUND */, null);
+                _handle.DangerousGetHandle(), 12 /* OPT_COLOR_FOREGROUND */, null);
             return;
         }
         var native = new GhosttyColorRgbNative { R = c.Value.R, G = c.Value.G, B = c.Value.B };
         NativeMethods.ghostty_terminal_set(
-            _handle.DangerousGetHandle(), 11 /* OPT_COLOR_FOREGROUND */, &native);
+            _handle.DangerousGetHandle(), 12 /* OPT_COLOR_FOREGROUND */, &native);
     }
 
     public unsafe void SetBackgroundColor(ColorRgb? c)
@@ -271,12 +291,12 @@ public sealed unsafe partial class Terminal : IDisposable
         if (c == null)
         {
             NativeMethods.ghostty_terminal_set(
-                _handle.DangerousGetHandle(), 12 /* OPT_COLOR_BACKGROUND */, null);
+                _handle.DangerousGetHandle(), 13 /* OPT_COLOR_BACKGROUND */, null);
             return;
         }
         var native = new GhosttyColorRgbNative { R = c.Value.R, G = c.Value.G, B = c.Value.B };
         NativeMethods.ghostty_terminal_set(
-            _handle.DangerousGetHandle(), 12 /* OPT_COLOR_BACKGROUND */, &native);
+            _handle.DangerousGetHandle(), 13 /* OPT_COLOR_BACKGROUND */, &native);
     }
 
     public unsafe void SetCursorColor(ColorRgb? c)
@@ -285,12 +305,12 @@ public sealed unsafe partial class Terminal : IDisposable
         if (c == null)
         {
             NativeMethods.ghostty_terminal_set(
-                _handle.DangerousGetHandle(), 13 /* OPT_COLOR_CURSOR */, null);
+                _handle.DangerousGetHandle(), 14 /* OPT_COLOR_CURSOR */, null);
             return;
         }
         var native = new GhosttyColorRgbNative { R = c.Value.R, G = c.Value.G, B = c.Value.B };
         NativeMethods.ghostty_terminal_set(
-            _handle.DangerousGetHandle(), 13 /* OPT_COLOR_CURSOR */, &native);
+            _handle.DangerousGetHandle(), 14 /* OPT_COLOR_CURSOR */, &native);
     }
 
     public unsafe void SetColorPalette(ColorRgb[]? palette)
@@ -299,7 +319,7 @@ public sealed unsafe partial class Terminal : IDisposable
         if (palette == null)
         {
             NativeMethods.ghostty_terminal_set(
-                _handle.DangerousGetHandle(), 14 /* OPT_COLOR_PALETTE */, null);
+                _handle.DangerousGetHandle(), 15 /* OPT_COLOR_PALETTE */, null);
             return;
         }
         // Convert to array of GhosttyColorRgbNative (up to 256 entries)
@@ -309,7 +329,7 @@ public sealed unsafe partial class Terminal : IDisposable
         fixed (GhosttyColorRgbNative* ptr = native)
         {
             NativeMethods.ghostty_terminal_set(
-                _handle.DangerousGetHandle(), 14 /* OPT_COLOR_PALETTE */, ptr);
+                _handle.DangerousGetHandle(), 15 /* OPT_COLOR_PALETTE */, ptr);
         }
     }
 
@@ -336,7 +356,7 @@ public sealed unsafe partial class Terminal : IDisposable
         {
             ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
             var result = NativeMethods.ghostty_terminal_set(
-                _handle.DangerousGetHandle(), 15 /* OPT_KITTY_IMAGE_STORAGE_LIMIT */, &value);
+                _handle.DangerousGetHandle(), 16 /* OPT_KITTY_IMAGE_STORAGE_LIMIT */, &value);
             GhosttyException.ThrowIfFailure(result);
         }
     }
@@ -363,23 +383,26 @@ public sealed unsafe partial class Terminal : IDisposable
     public bool ModeGet(TerminalMode mode)
     {
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
-        byte value = 0;
-        NativeMethods.ghostty_terminal_mode_get(
-            _handle.DangerousGetHandle(), (uint)mode, &value);
-        return value != 0;
+        // GHOSTTY_TERMINAL_DATA_MODE (in/out GhosttyTerminalModeConfig { GhosttyMode mode; bool value; }).
+        // TerminalMode members are DEC private modes, so the packed GhosttyMode is the bare value
+        // (bit 15 = ANSI stays clear).
+        var config = new GhosttyTerminalModeConfigNative { Mode = (ushort)mode };
+        var result = NativeMethods.ghostty_terminal_get(
+            _handle.DangerousGetHandle(), (int)TerminalData.Mode, &config);
+        return result == 0 && config.Value != 0;
     }
 
     public void ScrollViewportToTop()
     {
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
-        var behavior = new GhosttyTerminalScrollViewportNative { Tag = 0 }; // GHOSTTY_SCROLL_VIEWPORT_TOP
+        var behavior = new GhosttyTerminalScrollViewportNative { Tag = 0 }; // GHOSTTY_TERMINAL_SCROLL_VIEWPORT_TOP
         NativeMethods.ghostty_terminal_scroll_viewport(_handle.DangerousGetHandle(), behavior);
     }
 
     public void ScrollViewportToBottom()
     {
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
-        var behavior = new GhosttyTerminalScrollViewportNative { Tag = 1 }; // GHOSTTY_SCROLL_VIEWPORT_BOTTOM
+        var behavior = new GhosttyTerminalScrollViewportNative { Tag = 1 }; // GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM
         NativeMethods.ghostty_terminal_scroll_viewport(_handle.DangerousGetHandle(), behavior);
     }
 
@@ -388,7 +411,7 @@ public sealed unsafe partial class Terminal : IDisposable
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
         var behavior = new GhosttyTerminalScrollViewportNative
         {
-            Tag = 2, // GHOSTTY_SCROLL_VIEWPORT_DELTA
+            Tag = 2, // GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA
             Delta = (nint)delta,
         };
         NativeMethods.ghostty_terminal_scroll_viewport(_handle.DangerousGetHandle(), behavior);
@@ -399,8 +422,7 @@ public sealed unsafe partial class Terminal : IDisposable
     {
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
         var nativePoint = new GhosttyPointNative { Tag = point.NativeTag, X = point.NativeX, Y = point.NativeY };
-        // Sized struct: must initialize size before calling
-        var gridRef = new GhosttyGridRefNative { Size = (nuint)sizeof(GhosttyGridRefNative) };
+        var gridRef = default(GhosttyGridRefNative);
         NativeMethods.ghostty_terminal_grid_ref(
             _handle.DangerousGetHandle(), nativePoint, &gridRef);
         return new GridRef(gridRef, this);
@@ -485,6 +507,14 @@ public sealed unsafe partial class Terminal : IDisposable
     // bool (terminal, userdata, GhosttyDeviceAttributesNative*) — DeviceAttributes
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
     private unsafe delegate byte GhosttyTerminalDeviceAttributesFn(nint terminal, void* userdata, GhosttyDeviceAttributesNative* outAttrs);
+}
+
+// GhosttyTerminalModeConfig (4 bytes): { GhosttyMode mode (uint16, bit 15 = ANSI); bool value; }
+[StructLayout(LayoutKind.Sequential)]
+internal struct GhosttyTerminalModeConfigNative
+{
+    public ushort Mode;
+    public byte Value;
 }
 
 // GhosttyScrollbar: { uint64_t total, uint64_t offset, uint64_t len }

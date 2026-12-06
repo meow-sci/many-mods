@@ -54,7 +54,7 @@ public sealed unsafe class TrackedGridRef : IDisposable
     public bool TrySnapshot(out GridRef gridRef)
     {
         ObjectDisposedException.ThrowIf(_handle == nint.Zero, this);
-        var native = new GhosttyGridRefNative { Size = (nuint)sizeof(GhosttyGridRefNative) };
+        var native = default(GhosttyGridRefNative);
         if (NativeMethods.ghostty_tracked_grid_ref_snapshot(_handle, &native) != 0 || native.Node == nint.Zero)
         {
             gridRef = default;

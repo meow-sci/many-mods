@@ -12,8 +12,8 @@ read path in `src/RenderState.FrameReader.cs` — dirty-flag consumption
 (`ghostty_render_state_set` / `ghostty_render_state_row_set`), a forward-only
 `RenderFrameReader` (one reused cells handle, ~2 native calls per cell), `RawCell` (managed
 bit-decode of the packed `page.Cell` u64), UTF-8 grapheme reads, and `RawCellLayout.Validate()`
-(runtime cross-check of the decode against `ghostty_cell_get`; **must pass after any native pin
-bump** — it runs once at startup and as a test).
+(runtime cross-check of the decode against `ghostty_cell_get`; **must pass after any libghostty-vt
+version bump** — it runs once at startup and as a test).
 
 ## Provenance
 
@@ -21,12 +21,11 @@ bump** — it runs once at startup and as a test).
 |---|---|
 | Binding upstream | `deblasis/libghostty-vt-dotnet` |
 | Binding commit | `68e8b3e75d612e2e658d18d9e9982b1f857f50f0` |
-| Native engine | `ghostty-org/ghostty` |
-| Native base commit (pinned) | `c22df09da` (main, 2026-07-02: "libghostty: fix utf-8 grapheme length overflow") |
-| **Native local patches** | branch `purrtty/vt-video-fixes` in the local ghostty checkout: `ac3fee170` (kitty: untrack placement pins on replace/eviction — the per-frame video pin leak, gotcha 36), `bb9c398bf` (kitty: route zlib image decompression around the zig 0.15.2 std flate bugs, ziglang/zig #25032/#25035 — the `o=z` heap corruption, gotcha 34), `d10bcee6d` (terminal: bulk lane for APC string payloads + kitty frame presize — the per-byte VTWrite parse of video payloads; ~14× consumption-path throughput, gatOS perf plan P7). **Rebuild from that branch, not bare upstream**, until they land upstream. |
-| Built with | zig 0.15.2, all three RIDs cross-compiled from one Windows host |
-| Vendored on | 2026-07-02 |
-| Previous pin | `7092b39445bebfd3178f562eb9e5fa9a95a32332` (1.3.2-dev, vendored 2026-06-07) |
+| Native engine | libghostty-vt, the official release in [`libghostty-vt.env`](./libghostty-vt.env) (currently **1.0.2**, stable C ABI since 1.0.0) |
+| Native source | `https://release.files.ghostty.org/libghostty-vt/<version>/libghostty-vt-<version>.tar.gz` + `-deps.tar.gz`, SHA-256 pinned |
+| Built with | the Zig version pinned in `libghostty-vt.env` (1.0.x needs Zig 0.17), all three RIDs cross-compiled from one host by [`build-native.sh`](./build-native.sh) |
+| Local patches | none: the three pre-GA purrtty patches (kitty pin untracking, zlib decode, APC bulk lane) all landed upstream before 1.0 |
+| Binding ported to the 1.0 ABI | 2026-12-06 (from the pre-GA `c22df09da` + patches build vendored 2026-07-02) |
 
 The managed sources under `src/` were copied from the upstream `src/Ghostty.Vt/`, retargeted
 to `net10.0` (purrtty's TFM), with purrtty-specific additions marked in-file as
@@ -51,111 +50,96 @@ reference, **never** re-vendor wholesale (it would revert the fixes below). Grep
   re-dispose; `MaxScrollback` plumbed (upstream hardcoded 1000 **bytes** — effectively none).
 - **Kitty graphics binding is restored** (`KittyGraphics.cs` + `KittyImage*`/`KittyPlacementLayer`
   enums + the `ghostty_kitty_graphics_*` P/Invokes). It was deleted as dead code in 91fedcf and
-  rewritten clean against the pinned headers (`src/terminal/c/kitty_graphics.zig`): a reusable
+  rewritten clean against the headers (`include/ghostty/vt/kitty_graphics.h`): a reusable
   `KittyPlacementCursor` (Reset/MoveNext/Current using `placement_render_info`, plus GetImage /
   CopyImageData / **HashImageData** — an FNV-1a-64 content hash over the engine's stored payload,
   no copy, the change signal for video-style same-id re-transmits; the payload *length* is not
   usable, see repo gotcha 33). Read-only — the engine parses/stores graphics inside VTWrite;
   there is no command-injection API. Enums (`KittyImageFormat`/`Compression`/`PlacementLayer`)
-  are 0-based C enums — re-verify against the headers on a pin bump.
-  **Fixed native bug (pre-2026-07-02 pins):** committing a kitty `o=z` (zlib) payload of
-  compressible data memory-corrupted/segfaulted inside `VTWrite` — a zig 0.15.2 std flate bug,
-  patched in the `purrtty/vt-video-fixes` native (gotcha 34). `ZlibRealFrame_DecodesToGroundTruth`
-  is the standing regression gate; it must stay green on every pin bump.
+  are 0-based C enums; the placement-iterator layer filter is a `GhosttyImageLayer` bit mask.
+  Since 1.0 the engine stores only fully decoded pixels (`IMAGE_DATA_PIXELS`, a `GhosttyString`;
+  zlib is inflated at transmission) and re-transmitting an image id deletes that id's placements,
+  as the kitty spec requires. **Fixed native bug (pre-GA builds):** committing a kitty `o=z`
+  (zlib) payload of compressible data memory-corrupted inside `VTWrite` (gotcha 34).
+  `ZlibRealFrame_DecodesToGroundTruth` is the standing regression gate.
 - **`KeyEvent.UnshiftedCodepoint` is bound and set for printable keys.** The kitty keyboard
   protocol encoder builds `CSI <code>;<mods>u` from it (no `key.codepoint()` fallback, unlike
   legacy) and emits **nothing** without it — so a Ctrl/Alt+letter dropped silently for any app
   that enabled the protocol. See `mods/purrtty/docs/gotchas.md` gotcha 3.
 
 **Pruned surface:** binding modules purrtty never calls were removed rather than carried as
-freight (OSC/SGR parsers, `Formatter`, `Focus`, `SizeReport`, `BuildInfo`,
+freight (OSC/SGR parsers, `Focus`, `SizeReport`, `BuildInfo`,
 `Sys`, batch getters, terminal color/pwd/title getters & setters, and enums that had drifted
-from the pinned headers). Restore from upstream (then re-verify against the pinned headers)
-if a feature needs one of them — drifted enums especially must be regenerated from the pin,
+from the headers). Restore from upstream (then re-verify against the 1.0 headers)
+if a feature needs one of them — drifted enums especially must be regenerated from the headers,
 not copied back as-is. The deliberately-kept "fully populated" alternates
 (`RenderStateRowEnumerator`/`RenderStateCellEnumerator`, `GridRef.GetCell/GetStyle/...`)
 stay, per the navigation notes in `mods/purrtty/docs/code-navigation.md`.
 
-> Note: `TerminalOptions.MaxScrollback` is in **bytes**. The upstream C header comment says
-> "number of lines" — the header is wrong (ghostty's `Screen.zig` documents bytes); don't
-> "fix" the binding doc to match the header on a pin bump.
+> Note: `TerminalOptions.MaxScrollback` is in **bytes**, applied after creation as
+> `GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES` (the 1.0 ABI dropped the creation-options struct;
+> the engine default is only 10,000 bytes).
 
 ## Native library
 
 The binding loads the **shared library** via P/Invoke (`NativeLibraryResolver` resolves
 `libghostty-vt.dylib` on macOS, `ghostty-vt.dll` on Windows, `libghostty-vt.so` on Linux). The
-prebuilt binaries are **checked into source control**, one per RID:
+binaries are **build outputs, not source**: `native/` is gitignored and filled by
+[`build-native.sh`](./build-native.sh), one per RID:
 
 ```
 native/osx-arm64/libghostty-vt.dylib
 native/win-x64/ghostty-vt.dll
 native/linux-x64/libghostty-vt.so
+native/VERSION            # "libghostty-vt <version> zig <version>"; the script skips a build that matches
 ```
 
-The csproj copies **all of them, flat,** into every build output regardless of host OS (the
-filenames are platform-distinct, so they coexist), and `NativeLibraryResolver` picks the one
-matching the running OS. A build from any host therefore yields one platform-agnostic mod that
-runs on macOS, Windows, and Linux — which is what lets a single Linux CI job produce the release
-for every platform. If two RIDs of the same OS are ever added (osx-x64, linux-arm64, ...) the
-flat names collide; switch the output to the `runtimes/<rid>/native` layout, which the resolver
-already probes.
+The csproj fails the build with a pointer to the script when any of them is missing. It copies
+**all of them, flat,** into every build output regardless of host OS (the filenames are
+platform-distinct, so they coexist), and `NativeLibraryResolver` picks the one matching the
+running OS. A build from any host therefore yields one platform-agnostic mod that runs on macOS,
+Windows, and Linux. If two RIDs of the same OS are ever added (osx-x64, linux-arm64, ...) the flat
+names collide; switch the output to the `runtimes/<rid>/native` layout, which the resolver already
+probes.
 
-> ⚠️ Use the **shared** library only. ghostty's build also emits `ghostty-vt-static.lib` (a static
-> archive) and `ghostty-vt.lib` (an import lib) under `zig-out/lib/` — **neither can be loaded at
-> runtime** by a managed plugin. The Windows DLL is `zig-out/bin/ghostty-vt.dll`.
-
-### Rebuilding (required after every pin bump)
-
-All three are **cross-compiled from a single host** (any OS) with zig 0.15, from the pinned
-ghostty commit, at `ReleaseFast` with explicit baseline targets. Do **not** pass `-mcpu native`:
-a host-tuned binary is non-portable and was observed to access-violate inside `vt_write`; the
-SIMD deps (`highway`/`simdutf`) runtime-dispatch to AVX2/etc. regardless, so baseline costs
-little. Windows must use the `gnu` ABI (the default `msvc` target fails to compile those C++
-deps). The Linux build pins glibc 2.31 (max versioned symbol actually used: 2.29 ≈ Ubuntu
-20.04/Debian 11); zig statically links its own libc++, so glibc is the only runtime version
-dependency. The Linux `.so` keeps DWARF debug info even at `ReleaseFast` (~7.6 MB) — strip it
-before vendoring; the build's `-Dstrip` flag does not reach the vt shared lib.
+### Building
 
 ```bash
-export PATH="/opt/homebrew/opt/zig@0.15/bin:$PATH"   # macOS host shown; any host with zig 0.15 works
-cd /path/to/ghostty   # at the pinned commit
-
-zig build -Demit-lib-vt -Dtarget=aarch64-macos -Doptimize=ReleaseFast
-cp -L zig-out/lib/libghostty-vt.dylib <purrtty>/vendor/Ghostty.Vt/native/osx-arm64/   # -L: it's a symlink
-
-zig build -Demit-lib-vt -Dtarget=x86_64-windows-gnu -Doptimize=ReleaseFast
-cp zig-out/bin/ghostty-vt.dll <purrtty>/vendor/Ghostty.Vt/native/win-x64/
-
-zig build -Demit-lib-vt -Dtarget=x86_64-linux-gnu.2.31 -Doptimize=ReleaseFast
-llvm-strip --strip-debug -o <purrtty>/vendor/Ghostty.Vt/native/linux-x64/libghostty-vt.so \
-    zig-out/lib/libghostty-vt.so.0.1.0           # llvm-strip: e.g. /opt/homebrew/opt/llvm@21/bin
+bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh          # from the repository root
 ```
 
-After a pin bump: update the pinned commit in this README, rebuild all three, and run the
-purrTTY.Terminal.Tests suite — `RawCellLayout.Validate()` fails loudly if the native cell
-bit-layout changed.
+Needs `curl`, `tar` and the Zig version in `libghostty-vt.env` on `PATH` (or `ZIG=/path/to/zig`;
+macOS: `brew install zig`). It downloads the release source and dependency tarballs, checks them
+against the pinned SHA-256s, and runs the offline `zig build --system <deps>` packaging build
+(PACKAGING-LIBGHOSTTY.md in the tarball) once per target at `ReleaseFast`, `-Dcpu=baseline`,
+`-Dstrip=true`. All three targets build from one host in a few minutes; CI does exactly this on
+one Linux runner (`.github/workflows/purrtty.yml`, cached on the pin file and script).
 
-We **pin** the C library **plus the local patches above**; everything else lives in the managed
-binding (`src/`). **The patches themselves are vendored in [`native-patches/`](./native-patches/)**
-(`git format-patch` output — the ghostty checkout/branch is disposable, purrtty is self-contained).
-Building bare upstream re-introduces the video pin leak, the `o=z` corruption, and drops the APC
-bulk lane.
+- **Baseline CPU, never host-tuned:** a `-mcpu native` build is not portable and was observed to
+  access-violate inside `vt_write`; simdutf/highway still dispatch to AVX2 etc. at runtime.
+- **Windows uses the `gnu` ABI**, like the official Windows zips (msvc cannot build the C++ deps).
+  Upstream also publishes a prebuilt `ghostty-vt-<version>-x86_64-windows-gnu.zip`; we cross-build
+  instead so all three libraries come from one source and one toolchain.
+- **Linux targets glibc 2.31** (`x86_64-linux-gnu.2.31`, max versioned symbol actually used 2.29 ≈
+  Ubuntu 20.04/Debian 11); Zig links its own libc++, so glibc is the only runtime dependency.
+- Only the **shared** library is shipped. The build also installs a static library, headers,
+  pkg-config and CMake files; none of them can be loaded by a managed plugin.
+- There are no upstream Linux or macOS prebuilt shared libraries (the macOS XCFramework is static).
 
-### Upgrading the native pin (the fork-free workflow)
+### Upgrading libghostty-vt
 
-1. In any ghostty checkout: `git checkout <new upstream commit>` then
-   `git am <purrtty>/vendor/Ghostty.Vt/native-patches/*.patch` (a branch name is optional — the
-   patches carry the full commits). Resolve conflicts if upstream drifted; drop any patch upstream
-   has obsoleted (see the per-patch notes in `native-patches/README.md`).
-2. `zig build test-lib-vt` must be green (the patches carry their own equivalence tests).
-3. Cross-compile + vendor all three RIDs per "Rebuilding" below.
-4. Gates in this repo: the full `purrTTY.Terminal.Tests` suite (`RawCellLayout.Validate` catches
-   cell-layout drift; re-verify binding enums against the new headers on any mismatch),
-   `ZlibRealFrame_DecodesToGroundTruth`, and optionally the `[Explicit]`
-   `VtWriteThroughput_RawVideoUnits_Probe` before/after (the bulk lane is worth ~14×).
-5. Update the provenance table above and **regenerate the patch files** from the new base
-   (`git format-patch --no-signature --zero-commit -o <purrtty>/vendor/Ghostty.Vt/native-patches
-   <new-base>..HEAD`) so they stay conflict-free for the next bump.
+1. Take the new version's `SHA256SUMS` from `https://release.files.ghostty.org/libghostty-vt/<version>/`
+   (signed with minisign; key on <https://lib.ghostty.org/vt/installing.html>) and update
+   `libghostty-vt.env`: version, the two tarball hashes, and the Zig version that release's
+   `build.zig.zon` (`minimum_zig_version`) asks for. Use the release tarball, never GitHub's tag
+   archive (it lacks the file that selects the library build).
+2. `bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh`, then run the full purrTTY test suite.
+   `RawCellLayout.Validate()` fails loudly if the packed cell layout changed;
+   `ZlibRealFrame_DecodesToGroundTruth` guards the kitty zlib path.
+3. Within 1.x the C ABI is stable, so a bump should need no binding change. Read the release notes
+   anyway; if a binding enum or struct ever needs re-checking, compare it against the headers in
+   the tarball's `include/ghostty/vt/`.
+4. Update the provenance table above and the THIRD-PARTY-NOTICES.md version line.
 
 The library is loaded by `src/Native/NativeLibraryResolver.cs` (a purrtty addition) which
 resolves the native next to the consuming assembly — necessary inside KSA's plugin

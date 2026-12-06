@@ -11,7 +11,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 ## Orientation
 
 * [purrTTY overview](overview.md) - What purrTTY does, how its projects fit together, what it ships, and how to build, test and run it from the repository root.
-* [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and how to rebuild native libghostty-vt.
+* [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and how the native libghostty-vt is built from the official release.
 * [Code navigation](code-navigation.md) - File-by-file map of the binding, backend, frontend, PTY layer, game mod, custom shells, in-world subsystem and layouts.
 * [How-to recipes](how-to.md) - Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, theming, layouts, startup commands and deploying.
 
@@ -42,7 +42,6 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 * [Direct-Vulkan renderer feasibility](plans/LIBGHOSTTY_VULKAN_FEASIBILITY.md) - Feasibility analysis of rendering the terminal grid with an instanced Vulkan glyph pipeline instead of ImGui draw lists.
 * [Direct-Vulkan renderer plan](plans/LIBGHOSTTY_VULKAN_PLAN.md) - Phased plan, pending go-ahead, for a hybrid offscreen Vulkan glyph grid presented inside the ImGui window.
 * [Frame reader caveats](plans/GHOSTTY_REFACTOR_TODOs.md) - Known limitation: the render frame reader omits hyperlink, semantic-prompt, protected and kitty data per cell.
-* [Ghostty TODOs](plans/GHOSTTY_TODOs.md) - Empty placeholder for libghostty follow-up items.
 * [purrOS idea](plans/OS_IDEA.md) - Goals for a real minimal operating system, using a distro package manager, as an in-game use of the terminal.
 * [purrOS analysis](plans/OS_ANALYSIS.md) - Research and architecture decision for a minimal OS as a standalone KSA mod with purrTTY as its terminal UI.
 * [purrOS implementation plan](plans/OS_PLAN.md) - Fine-grained, agent-sized task plan for building purrOS.

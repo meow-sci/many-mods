@@ -79,14 +79,14 @@ public sealed class KeyEvent : IDisposable
                 // Clear any previously-installed pointer; without this a stale
                 // (and now dangling) text pointer would survive a `Text = null`.
                 _textPin = default;
-                NativeMethods.ghostty_key_event_set_utf8(_handle, null, 0);
+                NativeMethods.ghostty_key_event_set_utf8(_handle, default);
                 return;
             }
 
             var bytes = Encoding.UTF8.GetBytes(value);
             _textPin = GCHandle.Alloc(bytes, GCHandleType.Pinned);
             NativeMethods.ghostty_key_event_set_utf8(
-                _handle, (byte*)_textPin.AddrOfPinnedObject(), (nuint)bytes.Length);
+                _handle, new GhosttyStringNative { Ptr = _textPin.AddrOfPinnedObject(), Len = (nuint)bytes.Length });
         }
     }
     private string? _text;

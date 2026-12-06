@@ -4,38 +4,43 @@ using Ghostty.Vt.Enums;
 namespace Ghostty.Vt.Types;
 
 /// <summary>
-/// Matches native GhosttyStyleColor: { tag(4), pad(4), value(union 8) } = 16 bytes.
+/// Matches native GhosttyStyleColor (libghostty-vt 1.0 ABI): a one-byte tag followed by the
+/// three-byte value union (palette index, or r/g/b) = 4 bytes, align 1.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public struct StyleColor
 {
-    public StyleColorTag Tag;
-    private int _pad; // alignment padding before 8-byte-aligned union
-    private ulong _value; // union: palette(u8), rgb{r,g,b}(3 bytes), padding(u64)
+    private byte _tag;
+    private byte _v0; // palette index, or r
+    private byte _v1; // g
+    private byte _v2; // b
+
+    public StyleColorTag Tag
+    {
+        readonly get => (StyleColorTag)_tag;
+        set => _tag = (byte)value;
+    }
 
     /// <summary>Palette index (valid when Tag == Palette).</summary>
-    public readonly byte PaletteIndex => (byte)_value;
+    public readonly byte PaletteIndex => _v0;
 
     /// <summary>RGB color (valid when Tag == Rgb).</summary>
-    public readonly ColorRgb Rgb => new()
-    {
-        R = (byte)_value,
-        G = (byte)(_value >> 8),
-        B = (byte)(_value >> 16),
-    };
+    public readonly ColorRgb Rgb => new() { R = _v0, G = _v1, B = _v2 };
 
     public static StyleColor None => default;
 
     public static StyleColor FromPalette(byte index) => new()
     {
-        Tag = StyleColorTag.Palette,
-        _value = index,
+        _tag = (byte)StyleColorTag.Palette,
+        _v0 = index,
     };
 
     public static StyleColor FromRgb(byte r, byte g, byte b) => new()
     {
-        Tag = StyleColorTag.Rgb,
-        _value = r | ((ulong)g << 8) | ((ulong)b << 16),
+        _tag = (byte)StyleColorTag.Rgb,
+        _v0 = r,
+        _v1 = g,
+        _v2 = b,
     };
 
     /// <summary>

@@ -513,8 +513,8 @@ tags: [gotchas, design, threading, rendering]
     `tests/purrTTY.Terminal.Tests/Assets/` (equal-length A→B re-transmit must re-emit; a still image
     must NOT re-decode per tick).
 
-34. **The pinned libghostty-vt native memory-corrupts on kitty `o=z` (zlib) payloads of
-    compressible data — do not send it compressed streams.** Committing a chunked `a=T,o=z`
+34. **(Fixed since libghostty-vt 1.0.) The pre-GA native memory-corrupted on kitty `o=z` (zlib)
+    payloads of compressible data.** Committing a chunked `a=T,o=z`
     transmission whose deflate stream contains real back-references (any real image; minimal
     repro: zlib of 230 KB of zeros → 2 239 B payload) corrupts the heap inside `VTWrite` —
     usually a segfault, sometimes silent (the crash point is layout-dependent), which also
@@ -543,18 +543,12 @@ tags: [gotchas, design, threading, rendering]
     broken Reader plumbing (e.g. drive `streamRemaining` into a `Writer.Allocating`, whose
     rebase is real) and rebuild. Either way, the `[Explicit]` repro test is the gate.
 
-    **RESOLVED 2026-07-02 via path (b):** the native was rebuilt from ghostty main `c22df09da`
-    + branch `purrtty/vt-video-fixes` (`bb9c398bf`): `decompressZlib` now uses the windowless
-    direct mode into a `std.Io.Writer.Allocating` (whose rebase really reallocates), with an
-    effectively unbounded per-call limit — the finite-limit path has its own
-    `remaining -= length` underflow (a second std bug in the same family) — and the 400 MB
-    output cap enforced per step. Verified standalone in Debug + ReleaseFast (zeros + 5.2 MB
-    match-heavy payloads, exact output), by `zig build test-lib-vt`, and by the un-quarantined
-    `ZlibRealFrame_DecodesToGroundTruth` (real o=z frame, pixel-exact decode). `o=z` is safe for
-    purrTTY again; the gatOS stream default flipped back to `rgba-zlib` (gatOS perf plan P6).
-    The test stays as the standing pin-bump gate. The patch itself is vendored as
-    `vendor/Ghostty.Vt/native-patches/0002-*.patch` (the ghostty checkout is disposable — see the
-    fork-free upgrade workflow in the vendored README).
+    **RESOLVED 2026-07-02, upstream since libghostty-vt 1.0:** purrTTY first shipped a patched
+    native whose `decompressZlib` avoided the broken Reader; the same fix landed upstream (1.0
+    decodes kitty zlib through Wuffs), so the GA release purrTTY now builds unmodified decodes
+    `o=z` correctly. `ZlibRealFrame_DecodesToGroundTruth` (real o=z frame, pixel-exact decode)
+    is the standing gate on every libghostty-vt bump; the gatOS stream default is `rgba-zlib`.
+    PNG (`f=100`) still needs a host decoder the lib build does not wire, so it stays unsupported.
 
 35. **Kitty images draw in the in-world (off-screen) terminals too — via main-backend textures.**
     `InWorldTerminalRenderer` mirrors `TerminalWindow`'s kitty integration (upload `NewImages`,
@@ -579,17 +573,19 @@ tags: [gotchas, design, threading, rendering]
     placements without `untrackPin` (a tracked-pin leak per frame, unbounded; q=2 hides every
     resulting error until placements silently stop being created and the video freezes while
     text keeps working). `GhosttyTerminalSurface` now sets 256 MiB at construction via the
-    binding's `Terminal.KittyImageStorageLimit` (C option 15; the get key is `TerminalData` 26),
-    which restores the true in-place replace. The overwrite-path pin leak
-    (`graphics_storage.zig addPlacement` never deinits the replaced placement) still exists in
-    the native and is patched at the next native rebuild (gatOS PERF_IMPROVEMENT_PLAN.md P0.4);
-    until then the gatOS stream sends steady-state frames as `a=t` (transmit-only, no new
-    placement) with an `a=T` keyframe ~1/s, so pin churn is bounded either way.
-    (The patch is vendored as `vendor/Ghostty.Vt/native-patches/0001-*.patch`.)
-    **Patched 2026-07-02:** the rebuilt native (`purrtty/vt-video-fixes` `ac3fee170`) now
-    untracks the replaced/evicted placement's pin in `addPlacement`/`evictImage`, so even
-    per-frame `a=T` re-displays no longer leak; the keyframe cadence stays as belt-and-braces
-    (and still matters for external terminals running unpatched ghostty).
+    binding's `Terminal.KittyImageStorageLimit` (C option 16; the get key is `TerminalData` 26),
+    which restores the true in-place replace. (1.0.2 still defaults lib builds to 10 MB.) The
+    pre-GA native also leaked a tracked pin per replaced or evicted placement; purrTTY carried a
+    patch for it, and libghostty-vt 1.0 fixed it upstream, so per-frame `a=T` re-displays no
+    longer leak.
+
+    **Since 1.0, re-transmitting an image id deletes that image's placements** (the kitty spec's
+    rule; the pre-GA native kept them). A steady-state video frame sent as bare `a=t` therefore
+    replaces the pixels but leaves nothing on screen until something re-places it. Re-display
+    with `a=T`, or follow the `a=t` with `a=p` for the same id and placement id.
+    `ZlibVideo_KeyframeThenTransmitOnlyReplace_DropsPlacement_PutRestoresPixelExact` pins this.
+    The gatOS screen stream's old "a=T keyframe ~1/s, a=t in between" shape blanks between
+    keyframes against this engine, so it must re-place every frame.
 
 37. **`ImageEx` is a `readonly struct` whose `Dispose()` NREs on `default` — never dispose one
     unguarded.** `Brutal.VulkanApi.Abstractions.ImageEx.Dispose()` is a bare

@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: "Build and test"
-description: "purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and how to rebuild native libghostty-vt."
+description: "purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and how the native libghostty-vt is built from the official release."
 tags: [build, tests, ci, native]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
 ---
@@ -137,26 +137,29 @@ need longer than the guess). Synchronize on the actual completion signal instead
 
 ## Building the native libghostty-vt
 
-P/Invoke needs the **shared library** (`.dylib`/`.dll`/`.so`). Prebuilt binaries for all three
-RIDs are **checked in** at `vendor/Ghostty.Vt/native/{osx-arm64,win-x64,linux-x64}/`; the
-`Ghostty.Vt` csproj copies all of them flat into every build output (the filenames are
-platform-distinct) and `NativeLibraryResolver` loads the one matching the running OS.
-
-Rebuilding is only needed on a ghostty pin bump. All three targets cross-compile from a single
-host with zig 0.15 — full commands, strip step, and gotchas live in
-`vendor/Ghostty.Vt/README.md`. The short version:
+P/Invoke needs the **shared library** (`.dylib`/`.dll`/`.so`). The binaries are **not in git**:
+`vendor/Ghostty.Vt/native/` is gitignored and the `Ghostty.Vt` build stops with an error naming the
+script below until it is populated. Run it once after a clone (from the repository root; needs
+`curl`, `tar` and Zig, version in `libghostty-vt.env`):
 
 ```bash
-export PATH="/opt/homebrew/opt/zig@0.15/bin:$PATH"     # zig 0.15 on this machine
-cd /path/to/ghostty                                    # at the pinned commit
-zig build -Demit-lib-vt -Dtarget=aarch64-macos -Doptimize=ReleaseFast         # → zig-out/lib/libghostty-vt.dylib (symlink: cp -L)
-zig build -Demit-lib-vt -Dtarget=x86_64-windows-gnu -Doptimize=ReleaseFast    # → zig-out/bin/ghostty-vt.dll
-zig build -Demit-lib-vt -Dtarget=x86_64-linux-gnu.2.31 -Doptimize=ReleaseFast # → zig-out/lib/libghostty-vt.so.0.1.0 (llvm-strip --strip-debug)
+bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh          # all three RIDs, ~1–2 min; no-op when current
+bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh --force  # rebuild anyway
 ```
 
-Gotchas: never `-mcpu native` (non-portable; was observed to AV inside `vt_write` — the SIMD deps
-runtime-dispatch to AVX2 etc. anyway); Windows must use the `gnu` ABI (msvc fails to compile the
-highway/simdutf C++ deps); vendor **only** the shared library — never `ghostty-vt-static.lib` or
-the import lib `ghostty-vt.lib` (not loadable at runtime); after a bump run the test suite
-(`RawCellLayout.Validate()` fails loudly if the native cell layout changed). The native lib is
-**pinned, not forked** (current pin recorded in `vendor/Ghostty.Vt/README.md`).
+It downloads the official libghostty-vt release named in `vendor/Ghostty.Vt/libghostty-vt.env`
+(source tarball + dependency tarball, both SHA-256 checked), and cross-compiles `osx-arm64`,
+`win-x64` and `linux-x64` from the one host with an offline `zig build --system` into
+`vendor/Ghostty.Vt/native/<rid>/`, stamped by `native/VERSION`. The csproj copies all three flat into
+every build output (the filenames are platform-distinct) and `NativeLibraryResolver` loads the one
+matching the running OS. CI runs the same script once on Linux (`native` job in
+`.github/workflows/purrtty.yml`, cached on the env file and script) and hands the result to the
+test matrix and the release build as an artifact, so no macOS or Windows job builds natives.
+
+Fixed flags (in the script, with reasons): `-Dcpu=baseline` (a host-tuned build is not portable and
+was once observed to AV inside `vt_write`; highway/simdutf runtime-dispatch to AVX2 etc. anyway),
+`-Doptimize=ReleaseFast -Dstrip=true`, Windows on the `gnu` ABI (as upstream's own Windows zips),
+Linux against glibc 2.31. Only the shared library ships, never a static or import lib. Bumping the
+version, and what to check after, is in `vendor/Ghostty.Vt/README.md` ("Upgrading libghostty-vt");
+`RawCellLayout.Validate()` and the test suite fail loudly if the native layout moved.
+

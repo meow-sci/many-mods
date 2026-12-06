@@ -80,8 +80,10 @@ public sealed partial class RenderState : IDisposable
         new Span<byte>(buf, StructSize).Clear();
         *(nuint*)(buf + 0) = StructSize; // size field
 
-        var result = NativeMethods.ghostty_render_state_colors_get(
-            _handle.DangerousGetHandle(), buf);
+        // GHOSTTY_RENDER_STATE_DATA_COLORS (19): the sized-struct read that replaced
+        // ghostty_render_state_colors_get in the 1.0 ABI (layout unchanged).
+        var result = NativeMethods.ghostty_render_state_get(
+            _handle.DangerousGetHandle(), 19, buf);
         GhosttyException.ThrowIfFailure(result);
 
         // Read fields at exact offsets per type JSON:
@@ -506,7 +508,6 @@ public ref struct RenderStateCellEnumerator
 
             // Read style (data=2) — sized struct.
             Style style = default;
-            style.Size = (nuint)sizeof(Style);
             NativeMethods.ghostty_render_state_row_cells_get(
                 _cells, 2 /* ROW_CELLS_DATA_STYLE */, &style);
 
