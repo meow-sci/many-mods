@@ -27,8 +27,10 @@ private to that mod's folder.
 
 Each module documents itself in `shared/<Module>/README.md`. Current modules:
 
-* `shared/RuntimeBootstrap` - startup networking assembly preload and its diagnostic report.
-* Further modules are listed in [the shared folder](../shared/).
+* `shared/RuntimeBootstrap` - startup networking assembly preload and its diagnostic report (purr2d2, unscience); regression check `mods/purr2d2/tools/check_runtime_bootstrap.py`.
+* `shared/KsaAbstractions` - submod contracts (`ISubmod`, `SubmodUI`, `HotkeyGuard`) used by unscience's submods and by wing-walker.
+
+When adding a module, list it here.
 
 # Changing a shared module
 
