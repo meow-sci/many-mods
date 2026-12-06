@@ -1,0 +1,47 @@
+name: unscience
+
+# Keep this file name: its run number is unscience's build counter (unscience-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/unscience/**'
+      - '!mods/unscience/docs/**'
+      - '!mods/unscience/CHANGELOG.md'
+      - 'shared/RuntimeBootstrap/**'
+      - 'shared/KsaAbstractions/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/unscience.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: unscience
+      title: unscience
+      solution: mods/unscience/Unscience.slnx
+      project: mods/unscience/Unscience.csproj
+      checks: |
+        python3 mods/unscience/tools/check-dist.py artifacts/stage/unscience
+        python3 mods/unscience/tools/check_runtime_bootstrap.py --entry-assembly mods/unscience/bin/Release/net10.0/MeowSci.Unscience.dll
+        bash mods/unscience/tools/run-game-free-tests.sh
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

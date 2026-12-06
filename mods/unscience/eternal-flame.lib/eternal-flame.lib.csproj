@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.EternalFlameLib</AssemblyName>
+    <RootNamespace>MeowSci.EternalFlameLib</RootNamespace>
+    <Description>Infinite fuel hack library - core refill logic</Description>
+    <PackageId>MeowSci.EternalFlameLib</PackageId>
+    <UseStarMapApi>true</UseStarMapApi>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
+  </ItemGroup>
+
+</Project>

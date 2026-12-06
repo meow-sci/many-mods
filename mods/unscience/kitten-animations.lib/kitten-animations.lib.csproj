@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.KittenAnimationsLib</AssemblyName>
+    <RootNamespace>MeowSci.KittenAnimationsLib</RootNamespace>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Core;KSA" />
+  </ItemGroup>
+
+</Project>

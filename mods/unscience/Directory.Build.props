@@ -1,0 +1,14 @@
+<Project>
+  <!-- Repository defaults first, then the settings every unscience project has always used. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>CS1591</WarningsNotAsErrors>
+    <!-- Test executables run their linked Harmony/Tomlyn copies from bin. Mod payloads are selected
+         explicitly by Unscience.csproj, so this never adds files to the distribution. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <IsPublishable>false</IsPublishable>
+  </PropertyGroup>
+</Project>

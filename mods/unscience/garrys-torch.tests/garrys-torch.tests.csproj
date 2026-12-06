@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="KSAFolder" Value="$(KSAFolder)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="purr2d2-interop/**/*.cs" />
+    <PackageReference Include="Lib.Harmony" />
+    <PackageReference Include="Tomlyn" VersionOverride="0.19.0" />
+    <Compile Include="../garrys-torch.lib/WeldPreset.cs" Link="WeldPreset.cs" />
+    <Compile Include="../garrys-torch.lib/PresetManager.cs" Link="PresetManager.cs" />
+    <Compile Include="../ksa-abstractions.lib/PhysicsFrameHook.cs" Link="PhysicsFrameHook.cs" />
+    <Compile Include="../garrys-torch.lib/GarrysTorchPatches.cs" Link="GarrysTorchPatches.cs" />
+    <Compile Include="../garrys-torch.lib/WeldCollisionPatches.cs" Link="WeldCollisionPatches.cs" />
+    <Compile Include="../garrys-torch.lib/WeldEntry.cs" Link="WeldEntry.cs" />
+    <Compile Include="../garrys-torch.lib/WeldScale.cs" Link="WeldScale.cs" />
+    <Compile Include="../garrys-torch.lib/WeldEngine.Scaling.cs" Link="WeldEngine.Scaling.cs" />
+    <Compile Include="../garrys-torch.lib/WeldScaleSnapshot.cs" Link="WeldScaleSnapshot.cs" />
+    <Compile Include="../garrys-torch.lib/WeldAnimation.cs" Link="WeldAnimation.cs" />
+    <Compile Include="../garrys-torch.lib/WeldAnimationManager.cs" Link="WeldAnimationManager.cs" />
+    <Compile Include="../garrys-torch.lib/KittenScalePatches.cs" Link="KittenScalePatches.cs" />
+    <Compile Include="../ksa-abstractions.lib/ReflectionHelpers.cs" Link="ReflectionHelpers.cs" />
+    <Compile Include="../ksa-abstractions.lib/EasingHelper.cs" Link="EasingHelper.cs" />
+    <Compile Include="../garrys-torch.lib/WeldScaleSnapshot.Persistence.cs" Link="WeldScaleSnapshot.Persistence.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/SaveJson.cs" Link="SaveJson.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/FiniteNumberConverters.cs" Link="FiniteNumberConverters.cs" />
+    <Compile Include="../garrys-torch.lib/WeldAnimation.Persistence.cs" Link="WeldAnimation.Persistence.cs" />
+    <Compile Include="../zippo.lib/LightAnimation.cs" Link="LightAnimation.cs" />
+    <Compile Include="../zippo.lib/LightAnimation.Persistence.cs" Link="LightAnimation.Persistence.cs" />
+    <Compile Include="../zippo.lib/LightAnimationManager.cs" Link="LightAnimationManager.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <HostAssembly Include="BepuPhysics;BepuUtilities;Brutal.Numerics" />
+  </ItemGroup>
+</Project>

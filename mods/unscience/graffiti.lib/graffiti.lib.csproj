@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.GraffitiLib</AssemblyName>
+    <RootNamespace>MeowSci.GraffitiLib</RootNamespace>
+    <Description>Graffiti mod core — click-to-place projected PNG decals on vehicles, parachutes, and terrain.</Description>
+    <PackageId>MeowSci.GraffitiLib</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.Memory;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Ktx;Planet.Core;Planet.Render.Core;KSA" />
+  </ItemGroup>
+
+</Project>

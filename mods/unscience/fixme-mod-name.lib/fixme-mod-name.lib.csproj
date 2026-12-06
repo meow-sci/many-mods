@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.FixmeModNameLib</AssemblyName>
+    <RootNamespace>MeowSci.FixmeModNameLib</RootNamespace>
+    <Description>Example lib</Description>
+    <PackageId>MeowSci.FixmeModNameLib</PackageId>
+  </PropertyGroup>
+
+</Project>

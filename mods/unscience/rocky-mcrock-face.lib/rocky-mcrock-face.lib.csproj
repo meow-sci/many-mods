@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.RockyMcRockFaceLib</AssemblyName>
+    <RootNamespace>MeowSci.RockyMcRockFaceLib</RootNamespace>
+    <Description>Rocky McRock Face core — swap the meshes and textures of KSA's planetary ring objects at runtime.</Description>
+    <PackageId>MeowSci.RockyMcRockFaceLib</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.Memory;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Gltf;Brutal.Render.Common;Brutal.Render.Mesh;Planet.Core;Planet.Render.Core;KSA" />
+  </ItemGroup>
+
+</Project>

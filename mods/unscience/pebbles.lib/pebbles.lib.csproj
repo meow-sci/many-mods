@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.PebblesLib</AssemblyName>
+    <RootNamespace>MeowSci.PebblesLib</RootNamespace>
+    <Description>Per-celestial ground clutter and mesh/collider Workshop.</Description>
+    <PackageId>MeowSci.PebblesLib</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup><EmbeddedResource Include="Preview/**/*.glsl" /></ItemGroup>
+  <ItemGroup>
+    <HostAssembly Include="BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.Memory;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Gltf;Brutal.Render.Common;Brutal.Render.Mesh;Planet.Core;Planet.Render.Core;KSA;Brutal.Concurrency;Brutal.ShaderC;Brutal.Collections" />
+  </ItemGroup>
+
+</Project>

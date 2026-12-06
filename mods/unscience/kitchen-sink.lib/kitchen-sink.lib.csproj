@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.KitchenSinkLib</AssemblyName>
+    <RootNamespace>MeowSci.KitchenSinkLib</RootNamespace>
+    <Description>Kitchen Sink lib — shared logic for the kitchen-sink mod.</Description>
+    <PackageId>MeowSci.KitchenSinkLib</PackageId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Glfw;Planet.Render.Core;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
+  </ItemGroup>
+
+</Project>

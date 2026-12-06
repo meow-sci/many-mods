@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.ItsSoShinyLib</AssemblyName>
+    <RootNamespace>MeowSci.ItsSoShinyLib</RootNamespace>
+    <Description>Its So Shiny mod core library - dynamic light-part pixel grid builder</Description>
+    <PackageId>MeowSci.ItsSoShinyLib</PackageId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+    <ProjectReference Include="..\zippo.lib\zippo.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
+  </ItemGroup>
+
+</Project>

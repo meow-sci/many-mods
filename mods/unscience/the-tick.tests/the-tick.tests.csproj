@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" />
+    <!-- KsaAssemblyProbe compares fixtures with the real KSA.dll metadata (never loaded). -->
+    <AssemblyMetadata Include="KSAFolder" Value="$(KSAFolder)" />
+    <Compile Include="../kitchen-sink.tests/KsaAssemblyProbe.cs" Link="KsaAssemblyProbe.cs" />
+    <Compile Include="../the-tick.lib/TickProtection.cs" Link="TickProtection.cs" />
+    <Compile Include="../the-tick.lib/TheTickPatches.cs" Link="TheTickPatches.cs" />
+    <Compile Include="../the-tick.lib/TheTickSubmod.Saves.cs" Link="TheTickSubmod.Saves.cs" />
+    <Compile Include="../ksa-abstractions.lib/VehicleProvider.cs" Link="VehicleProvider.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/ISaveParticipant.cs" Link="ISaveParticipant.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/SaveJson.cs" Link="SaveJson.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/FiniteNumberConverters.cs" Link="FiniteNumberConverters.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/SaveDocument.cs" Link="SaveDocument.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/SaveStorage.cs" Link="SaveStorage.cs" />
+    <Compile Include="../ksa-abstractions.lib/Persistence/SceneSaveCoordinator.cs" Link="SceneSaveCoordinator.cs" />
+  </ItemGroup>
+</Project>

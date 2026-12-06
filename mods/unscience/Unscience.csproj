@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The one shipped mod: the unscience host (unscience/*.cs) plus every submod library it references.
+       Submod adapter projects (<name>/) are development hosts only; nothing of theirs is shipped. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.Unscience</AssemblyName>
+    <RootNamespace>MeowSci.Unscience</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>unscience: a toolbox of KSA submods shipped as one mod.</Description>
+    <!-- This project sits at the mod root above every submod folder: compile only unscience/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>unscience</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" />
+
+  <ItemGroup>
+    <Compile Include="unscience/**/*.cs" />
+  </ItemGroup>
+
+  <!-- Submod libraries: each one's MeowSci.*.dll is shipped automatically (owned ProjectReferences). -->
+  <ItemGroup>
+    <ProjectReference Include="you-didnt-see-anything.lib/you-didnt-see-anything.lib.csproj" />
+    <ProjectReference Include="blinky.lib/blinky.lib.csproj" />
+    <ProjectReference Include="byo-music.lib/byo-music.lib.csproj" />
+    <ProjectReference Include="camera-controller-override.lib/camera-controller-override.lib.csproj" />
+    <ProjectReference Include="doh.lib/doh.lib.csproj" />
+    <ProjectReference Include="eternal-flame.lib/eternal-flame.lib.csproj" />
+    <ProjectReference Include="garrys-torch.lib/garrys-torch.lib.csproj" />
+    <ProjectReference Include="godzilla.lib/godzilla.lib.csproj" />
+    <ProjectReference Include="sphinx.lib/sphinx.lib.csproj" />
+    <ProjectReference Include="iron-man.lib/iron-man.lib.csproj" />
+    <ProjectReference Include="graffiti.lib/graffiti.lib.csproj" />
+    <ProjectReference Include="free-fallin.lib/free-fallin.lib.csproj" />
+    <ProjectReference Include="hot-pursuit.lib/hot-pursuit.lib.csproj" />
+    <ProjectReference Include="dent-wizard.lib/dent-wizard.lib.csproj" />
+    <ProjectReference Include="pebbles.lib/pebbles.lib.csproj" />
+    <ProjectReference Include="pyro.lib/pyro.lib.csproj" />
+    <ProjectReference Include="glass.lib/glass.lib.csproj" />
+    <ProjectReference Include="i-feel-seen.lib/i-feel-seen.lib.csproj" />
+    <ProjectReference Include="its-so-shiny.lib/its-so-shiny.lib.csproj" />
+    <ProjectReference Include="kitten-animations.lib/kitten-animations.lib.csproj" />
+    <ProjectReference Include="kiwis-marbles.lib/kiwis-marbles.lib.csproj" />
+    <ProjectReference Include="ksa-abstractions.lib/ksa-abstractions.lib.csproj" />
+    <ProjectReference Include="skittles.lib/skittles.lib.csproj" />
+    <ProjectReference Include="zippo.lib/zippo.lib.csproj" />
+    <ProjectReference Include="humble-arteest.lib/humble-arteest.lib.csproj" />
+    <ProjectReference Include="war-paint.lib/war-paint.lib.csproj" />
+    <ProjectReference Include="kitchen-sink.lib/kitchen-sink.lib.csproj" />
+    <ProjectReference Include="the-tick.lib/the-tick.lib.csproj" />
+    <ProjectReference Include="thug-life.lib/thug-life.lib.csproj" />
+    <ProjectReference Include="dont-stifle-me.lib/dont-stifle-me.lib.csproj" />
+    <ProjectReference Include="rocky-mcrock-face.lib/rocky-mcrock-face.lib.csproj" />
+    <ProjectReference Include="save-yourself.lib/save-yourself.lib.csproj" />
+    <ProjectReference Include="bloomin-onion.lib/bloomin-onion.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Tomlyn" VersionOverride="0.19.0" />
+    <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Brutal.Vulkan.Abstractions;KSA;Brutal.Vulkan" />
+  </ItemGroup>
+
+  <!-- Payload beyond the DLLs: the Beverage Cooler part assets (mod.toml `assets`) and third-party licenses. -->
+  <ItemGroup>
+    <ModContent Include="beverage-cooler/BeverageCooler.xml" />
+    <ModContent Include="beverage-cooler/Meshes/**/*.glb" ModPath="Meshes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ModContent Include="beverage-cooler/Animations/**/*.glb" ModPath="Animations/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ModContent Include="beverage-cooler/Textures/**/*.png" ModPath="Textures/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Tomlyn is a private runtime dependency (a NuGet package, not a ProjectReference): ship its DLL. -->
+  <Target Name="AddTomlynToModPayload" BeforeTargets="BuildModDistribution">
+    <ItemGroup>
+      <ModContent Include="@(ReferenceCopyLocalPaths)" ModPath="%(Filename)%(Extension)"
+                  Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' == 'Tomlyn' and '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
+    </ItemGroup>
+    <Error Condition="'@(ModContent->AnyHaveMetadataValue('ModPath', 'Tomlyn.dll'))' != 'true'" Text="unscience: Tomlyn.dll was not resolved for the mod payload." />
+  </Target>
+</Project>

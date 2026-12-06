@@ -1,0 +1,8 @@
+name = "unscience"
+description = "unscience"
+version = "0.1.0"
+author = "meow sci"
+assets = [ "BeverageCooler.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.Unscience"

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.HotPursuitLib</AssemblyName>
+    <RootNamespace>MeowSci.HotPursuitLib</RootNamespace>
+    <Description>Hot Pursuit camera viewport submod — place multiple live secondary cameras on vehicle parts.</Description>
+    <PackageId>MeowSci.HotPursuitLib</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
+  </ItemGroup>
+
+</Project>

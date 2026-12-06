@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><HostAssemblyPrivate>true</HostAssemblyPrivate></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../bloomin-onion.lib/bloomin-onion.lib.csproj" />
+    <ProjectReference Include="../free-fallin.lib/free-fallin.lib.csproj" />
+    <ProjectReference Include="../graffiti.lib/graffiti.lib.csproj" />
+    <ProjectReference Include="../hot-pursuit.lib/hot-pursuit.lib.csproj" />
+    <ProjectReference Include="../kiwis-marbles.lib/kiwis-marbles.lib.csproj" />
+    <ProjectReference Include="../sphinx.lib/sphinx.lib.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics" />
+  </ItemGroup>
+
+</Project>

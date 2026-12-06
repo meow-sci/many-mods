@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.DontStifleMeLib</AssemblyName>
+    <RootNamespace>MeowSci.DontStifleMeLib</RootNamespace>
+    <Description>dont-stifle-me core — Harmony patches that remove the vehicle editor part-scale clamp and restore per-axis part scaling</Description>
+    <PackageId>MeowSci.DontStifleMeLib</PackageId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
+  </ItemGroup>
+
+</Project>

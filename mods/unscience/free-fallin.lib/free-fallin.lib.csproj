@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.FreeFallinLib</AssemblyName>
+    <RootNamespace>MeowSci.FreeFallinLib</RootNamespace>
+    <Description>Free Fallin core — global parachute texture, tint, and PBR customization.</Description>
+    <PackageId>MeowSci.FreeFallinLib</PackageId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Ktx;Brutal.ShaderC;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Planet.Core;Planet.Render.Core;KSA" />
+  </ItemGroup>
+
+</Project>

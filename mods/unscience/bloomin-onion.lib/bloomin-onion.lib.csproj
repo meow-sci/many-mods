@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.BloominOnionLib</AssemblyName>
+    <RootNamespace>MeowSci.BloominOnionLib</RootNamespace>
+    <Description>Bloomin Onion core — define and apply new planetary rings at runtime.</Description>
+    <PackageId>MeowSci.BloominOnionLib</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
+    <ProjectReference Include="..\rocky-mcrock-face.lib\rocky-mcrock-face.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Tomlyn" VersionOverride="0.19.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.Memory;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Gltf;Brutal.Render.Common;Brutal.Render.Mesh;Planet.Core;Planet.Render.Core;KSA" />
+  </ItemGroup>
+
+</Project>
