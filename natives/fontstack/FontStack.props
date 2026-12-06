@@ -19,15 +19,11 @@
     consumer mod's workflow must list this file in its trigger paths.
 
     -p:FontStackDir=<dir> (or that environment variable) uses a local build-native.sh output instead,
-    with no download: the way to try a change before publishing it, and today the only way to build,
-    because the first release is not published yet (see FontStackSha256).
+    with no download: the way to try a change before publishing it.
   -->
   <PropertyGroup>
     <FontStackRelease>fontstack-ft2.15.0-hb15.2.0</FontStackRelease>
-    <!-- PENDING-FIRST-PUBLISH: fontstack.yml publishes this release after the producer files are pushed;
-         replace the placeholder with the SHA-256 from its release notes. Until then a build without
-         FontStackDir fails (no release to download, and no hash matches the placeholder). -->
-    <FontStackSha256>PENDING-FIRST-PUBLISH</FontStackSha256>
+    <FontStackSha256>c2af97ce4cbd9ed3735b9023e864747c19f468a86b41d9f732628c98e1f3d45b</FontStackSha256>
     <FontStackUrl>https://github.com/meow-sci/many-mods/releases/download/$(FontStackRelease)/$(FontStackRelease).zip</FontStackUrl>
 
     <!-- FontStackDir is the override (often a global property, which cannot be reassigned here);

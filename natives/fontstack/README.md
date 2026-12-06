@@ -48,8 +48,7 @@ and uses `@(FontStackNative)`, and ships `@(FontStackLicense)` (each with a `Lin
 pinned zip from this repository's releases, checks its SHA-256, and unpacks it into
 `artifacts/natives/<release>/`; later builds, offline too, reuse that folder. No Zig, script or token.
 
-Until the first release is published, `FontStackSha256` is the placeholder `PENDING-FIRST-PUBLISH` and every
-build must pass a local build instead: `-p:FontStackDir=<build-native.sh --out folder>`.
+To try a local build before publishing it, pass `-p:FontStackDir=<build-native.sh --out folder>`.
 
 A mod that uses the library lists `natives/fontstack/FontStack.props` in its workflow's trigger paths, so a
 pin change rebuilds it. Its `THIRD-PARTY-NOTICES.md` covers what the library contains (below).
