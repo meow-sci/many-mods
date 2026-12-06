@@ -1,0 +1,80 @@
+<Project>
+  <!--
+    Consumer side of the libghostty-vt natives (README.md). Any project that needs the native libraries:
+
+      <Import Project="$(RepoRoot)natives/libghostty-vt/LibGhosttyVt.props" />
+
+    and, in the one project that should carry them in its build output (purrTTY: vendor/Ghostty.Vt),
+    <LibGhosttyVtCopyToOutput>true</LibGhosttyVtCopyToOutput> before the import. Projects that reference
+    that project receive the libraries through the normal copy-to-output flow; a project that stages
+    them itself (a mod's ModContent) reads @(LibGhosttyVtNative).
+
+    The libraries come from the many-mods release pinned below: on the first build after a clone or a pin
+    change, the copying project downloads the zip, checks the SHA-256 and unpacks it into
+    artifacts/natives/<release>/; every later build, offline included, uses that folder. No Zig, no script.
+
+    Bump: when libghostty-vt.yml has published a new release, set both values from its release notes. A
+    consumer mod's workflow must list this file in its trigger paths (purrtty.yml does).
+
+    -p:LibGhosttyVtDir=<dir> (or that environment variable) uses a local build-native.sh output instead,
+    with no download: the way to try a bump before publishing it.
+  -->
+  <PropertyGroup>
+    <LibGhosttyVtRelease>libghostty-vt-1.0.2</LibGhosttyVtRelease>
+    <LibGhosttyVtSha256>1a7a3e8a9f9e8a4f1089bdeee01aade64a8f036e814c5abc4b2071db19ef3f0e</LibGhosttyVtSha256>
+    <LibGhosttyVtUrl>https://github.com/meow-sci/many-mods/releases/download/$(LibGhosttyVtRelease)/$(LibGhosttyVtRelease).zip</LibGhosttyVtUrl>
+
+    <!-- LibGhosttyVtDir is the override (often a global property, which cannot be reassigned here);
+         LibGhosttyVtNativeRoot is the folder actually used, with a trailing separator. -->
+    <LibGhosttyVtDirOverridden Condition="'$(LibGhosttyVtDir)' != ''">true</LibGhosttyVtDirOverridden>
+    <LibGhosttyVtNativeRoot Condition="'$(LibGhosttyVtDir)' != ''">$([MSBuild]::NormalizeDirectory('$(LibGhosttyVtDir)'))</LibGhosttyVtNativeRoot>
+    <LibGhosttyVtNativeRoot Condition="'$(LibGhosttyVtDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../artifacts/natives/$(LibGhosttyVtRelease)'))</LibGhosttyVtNativeRoot>
+  </PropertyGroup>
+
+  <!-- One shared library per RID; Link is the file name beside the managed DLL (they never collide). -->
+  <ItemGroup>
+    <LibGhosttyVtNative Include="$(LibGhosttyVtNativeRoot)osx-arm64/libghostty-vt.dylib" Link="libghostty-vt.dylib" />
+    <LibGhosttyVtNative Include="$(LibGhosttyVtNativeRoot)win-x64/ghostty-vt.dll" Link="ghostty-vt.dll" />
+    <LibGhosttyVtNative Include="$(LibGhosttyVtNativeRoot)linux-x64/libghostty-vt.so" Link="libghostty-vt.so" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(LibGhosttyVtCopyToOutput)' == 'true'">
+    <None Include="@(LibGhosttyVtNative)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    The download. Only the copying project runs it, so a parallel solution build fetches once; projects
+    that reference it build after it. .complete is written last, so an interrupted fetch is redone, and
+    the zip is checked before anything is unpacked. Skipped with LibGhosttyVtDir and in IDE design-time
+    builds. Targets in a .props file are fine: nothing later in the build defines one of these names.
+  -->
+  <Target Name="FetchLibGhosttyVt" BeforeTargets="BeforeBuild"
+          Condition="'$(LibGhosttyVtCopyToOutput)' == 'true' and '$(LibGhosttyVtDirOverridden)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_LibGhosttyVtComplete>$(LibGhosttyVtNativeRoot).complete</_LibGhosttyVtComplete>
+      <_LibGhosttyVtFetch Condition="!Exists('$(_LibGhosttyVtComplete)')">true</_LibGhosttyVtFetch>
+      <_LibGhosttyVtZip>$(LibGhosttyVtNativeRoot)../$(LibGhosttyVtRelease).zip</_LibGhosttyVtZip>
+    </PropertyGroup>
+
+    <Message Condition="'$(_LibGhosttyVtFetch)' == 'true'" Importance="high"
+             Text="libghostty-vt: downloading $(LibGhosttyVtUrl)" />
+    <DownloadFile Condition="'$(_LibGhosttyVtFetch)' == 'true'" SourceUrl="$(LibGhosttyVtUrl)"
+                  DestinationFolder="$(LibGhosttyVtNativeRoot).." DestinationFileName="$(LibGhosttyVtRelease).zip"
+                  Retries="3" RetryDelayMilliseconds="2000" />
+    <GetFileHash Condition="'$(_LibGhosttyVtFetch)' == 'true'" Files="$(_LibGhosttyVtZip)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="_LibGhosttyVtGotSha256" />
+    </GetFileHash>
+    <!-- Conditions compare case-insensitively, so the task's upper-case hex matches the pin. -->
+    <Delete Condition="'$(_LibGhosttyVtFetch)' == 'true' and '$(_LibGhosttyVtGotSha256)' != '$(LibGhosttyVtSha256)'"
+            Files="$(_LibGhosttyVtZip)" />
+    <Error Condition="'$(_LibGhosttyVtFetch)' == 'true' and '$(_LibGhosttyVtGotSha256)' != '$(LibGhosttyVtSha256)'"
+           Text="$(LibGhosttyVtUrl) has SHA-256 $(_LibGhosttyVtGotSha256), but natives/libghostty-vt/LibGhosttyVt.props pins $(LibGhosttyVtSha256)." />
+    <RemoveDir Condition="'$(_LibGhosttyVtFetch)' == 'true'" Directories="$(LibGhosttyVtNativeRoot)" />
+    <Unzip Condition="'$(_LibGhosttyVtFetch)' == 'true'" SourceFiles="$(_LibGhosttyVtZip)" DestinationFolder="$(LibGhosttyVtNativeRoot)" />
+    <Touch Condition="'$(_LibGhosttyVtFetch)' == 'true'" Files="$(_LibGhosttyVtComplete)" AlwaysCreate="true" />
+    <Delete Condition="'$(_LibGhosttyVtFetch)' == 'true'" Files="$(_LibGhosttyVtZip)" />
+
+    <Error Condition="!Exists('%(LibGhosttyVtNative.FullPath)')"
+           Text="Missing native libghostty-vt %(LibGhosttyVtNative.FullPath) ($(LibGhosttyVtRelease); see natives/libghostty-vt/README.md)." />
+  </Target>
+</Project>

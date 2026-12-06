@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: "Build and test"
-description: "purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and how the native libghostty-vt is built from the official release."
+description: "purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt comes from."
 tags: [build, tests, ci, native]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
 ---
@@ -48,13 +48,10 @@ KSA_DLL_DIR="/path/to/ksa-game-assemblies/current/dll" dotnet test mods/purrtty/
 
 Releases follow the repository-wide [release process](../../../docs/releases.md) (tags
 `purrtty-2.N.0`, asset `purrTTY-<version>.zip`; the installed folder stays `purrTTY/`) and the
-shared [CI workflows](../../../docs/ci-workflows.md). purrTTY adds two jobs before the release job:
-a **native** job that runs `vendor/Ghostty.Vt/build-native.sh` once on ubuntu (Zig via
-`mlugg/setup-zig`, skipped on a cache hit keyed on `libghostty-vt.env` and the script) and uploads
-`purrtty-native`, and a **test matrix** that downloads it and must pass. The release job gets the same
-artifact through `_mod-release.yml`'s `pre-build-artifact` input. It runs `dotnet test mods/purrtty/purrTTY.slnx -c Release`
+shared [CI workflows](../../../docs/ci-workflows.md). purrTTY adds one job before the release job: a **test matrix** that
+must pass. It runs `dotnet test mods/purrtty/purrTTY.slnx -c Release`
 on ubuntu-latest, windows-latest and macos-latest (ARM64, matching the vendored `osx-arm64` lib).
-Each runner loads **its own** platform's libghostty-vt from that artifact, so `RawCellLayout.Validate()`
+Each runner loads **its own** platform's libghostty-vt from the pinned release, so `RawCellLayout.Validate()`
 and the per-OS PTY backends get real coverage on every platform after a libghostty-vt bump. TRX results are published
 as per-OS check runs (`dorny/test-reporter`, pinned to a commit SHA because it holds `checks: write`).
 The trigger paths exclude `docs/`, `userland/` and `tools/`.
@@ -138,31 +135,24 @@ need longer than the guess). Synchronize on the actual completion signal instead
   (`StopAsync_WithTimeout_CancelsPumpIfNotDrained`). If you believe a new fixed sleep is
   justified, document the reason in a comment at the sleep site.
 
-## Building the native libghostty-vt
+## The native libghostty-vt
 
-P/Invoke needs the **shared library** (`.dylib`/`.dll`/`.so`). The binaries are **not in git**:
-`vendor/Ghostty.Vt/native/` is gitignored and the `Ghostty.Vt` build stops with an error naming the
-script below until it is populated. Run it once after a clone (from the repository root; needs
-`curl`, `tar` and Zig, version in `libghostty-vt.env`):
+P/Invoke needs the **shared library** (`.dylib`/`.dll`/`.so`). Nothing to do: the binaries are not in
+git, and the first build downloads the repository's `libghostty-vt-<version>` release pinned in
+`natives/libghostty-vt/LibGhosttyVt.props`, checks its SHA-256 and unpacks it into
+`artifacts/natives/<release>/{osx-arm64,win-x64,linux-x64}/`. Later builds, offline included, reuse it;
+a pin change fetches the new one. The `Ghostty.Vt` csproj copies all three flat into every build output
+(the filenames are platform-distinct) and `NativeLibraryResolver` loads the one matching the running OS.
+CI builds the same way, so the test matrix and the release ship the exact published bytes.
+
+The release itself is built by `natives/libghostty-vt/` (`build-native.sh`, run on Linux by
+`.github/workflows/libghostty-vt.yml`); its README has the build flags and the bump procedure. To test a
+libghostty-vt bump before publishing it, cross-build locally (needs Zig) and point the build at it:
 
 ```bash
-bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh          # all three RIDs, ~1–2 min; no-op when current
-bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh --force  # rebuild anyway
+bash natives/libghostty-vt/build-native.sh --out /tmp/natives
+dotnet test mods/purrtty/purrTTY.slnx -c Release -p:LibGhosttyVtDir=/tmp/natives
 ```
 
-It downloads the official libghostty-vt release named in `vendor/Ghostty.Vt/libghostty-vt.env`
-(source tarball + dependency tarball, both SHA-256 checked), and cross-compiles `osx-arm64`,
-`win-x64` and `linux-x64` from the one host with an offline `zig build --system` into
-`vendor/Ghostty.Vt/native/<rid>/`, stamped by `native/VERSION`. The csproj copies all three flat into
-every build output (the filenames are platform-distinct) and `NativeLibraryResolver` loads the one
-matching the running OS. CI runs the same script once on Linux (`native` job in
-`.github/workflows/purrtty.yml`, cached on the env file and script) and hands the result to the
-test matrix and the release build as an artifact, so no macOS or Windows job builds natives.
-
-Fixed flags (in the script, with reasons): `-Dcpu=baseline` (a host-tuned build is not portable and
-was once observed to AV inside `vt_write`; highway/simdutf runtime-dispatch to AVX2 etc. anyway),
-`-Doptimize=ReleaseFast -Dstrip=true`, Windows on the `gnu` ABI (as upstream's own Windows zips),
-Linux against glibc 2.31. Only the shared library ships, never a static or import lib. Bumping the
-version, and what to check after, is in `vendor/Ghostty.Vt/README.md` ("Upgrading libghostty-vt");
 `RawCellLayout.Validate()` and the test suite fail loudly if the native layout moved.
 

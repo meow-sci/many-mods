@@ -34,6 +34,11 @@ branches share one pool) and deletes older ones with their tags. Only published,
 exact `<mod-id>-MAJOR.RUN.0[-beta]` form are ever touched; other mods' releases and hand-named releases
 are left alone.
 
+Native build inputs are released here too, under their own tags: `libghostty-vt-<version>` (a zip of the
+libghostty-vt libraries for every platform, built by `.github/workflows/libghostty-vt.yml`, see
+[natives/libghostty-vt/README.md](../natives/libghostty-vt/README.md)). They are not mods, are never cleaned
+up, and a published one is never replaced; mods download and checksum them at build time.
+
 ## What triggers a mod's workflow
 
 Changes under `mods/<mod-id>/` (except its `docs/`), the shared build layer (`build/`, root

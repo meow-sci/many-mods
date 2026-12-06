@@ -1,0 +1,125 @@
+name: libghostty-vt
+
+# Builds the native libghostty-vt libraries for every platform the repository ships (osx-arm64, win-x64,
+# linux-x64) on one Linux runner, by cross-compiling the upstream release pinned in
+# natives/libghostty-vt/libghostty-vt.env, and publishes them as the release named there by
+# NATIVES_RELEASE (natives/libghostty-vt/README.md).
+#
+#   push or manual run, tag not yet published -> build, publish the release (any branch: the tag names the
+#                                                 upstream version, so it is the same bytes wherever built)
+#   tag already published                     -> build only, to check the script; bump NATIVES_RELEASE
+#                                                 (e.g. libghostty-vt-1.0.2-r2) to publish a rebuild
+#   pull request                              -> build only
+#
+# Published tags are never replaced: consumers pin each release's SHA-256 in LibGhosttyVt.props, which is
+# deliberately not a trigger here (a pin change rebuilds the consuming mods, not the natives). No mod
+# workflow triggers on these producer files either.
+on:
+  push:
+    branches: ['**']
+    paths: &natives-paths
+      - 'natives/libghostty-vt/libghostty-vt.env'
+      - 'natives/libghostty-vt/build-native.sh'
+      - '.github/workflows/libghostty-vt.yml'
+  pull_request:
+    branches: [main]
+    paths: *natives-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: libghostty-vt-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      release: ${{ steps.pin.outputs.release }}
+      publish: ${{ steps.pin.outputs.publish }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read the pin and check whether its release exists
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -a; . natives/libghostty-vt/libghostty-vt.env; set +a
+          echo "release=$NATIVES_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "zig=$ZIG_VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "$NATIVES_RELEASE" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::$NATIVES_RELEASE is already published; building only. Bump NATIVES_RELEASE in libghostty-vt.env to publish a rebuild."
+          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Building $NATIVES_RELEASE: libghostty-vt $LIBGHOSTTY_VT_VERSION with Zig $ZIG_VERSION"
+      # Verifies the Zig tarball's minisign signature; pinned to the v2.2.1 commit.
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: ${{ steps.pin.outputs.zig }}
+          use-cache: false
+      - name: Cross-build every platform and package
+        env:
+          RELEASE: ${{ steps.pin.outputs.release }}
+        run: |
+          bash natives/libghostty-vt/build-native.sh --out out/natives --zip "out/$RELEASE.zip"
+          cd out
+          sha256sum "$RELEASE.zip" > "$RELEASE.zip.sha256"
+          file natives/osx-arm64/libghostty-vt.dylib natives/win-x64/ghostty-vt.dll natives/linux-x64/libghostty-vt.so
+          unzip -l "$RELEASE.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libghostty-vt
+          path: |
+            out/${{ steps.pin.outputs.release }}.zip
+            out/${{ steps.pin.outputs.release }}.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: libghostty-vt
+          path: out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ needs.build.outputs.release }}
+        run: |
+          set -a; . natives/libghostty-vt/libghostty-vt.env; set +a
+          sha=$(cut -d' ' -f1 "out/$RELEASE.zip.sha256")
+          {
+            echo "Native libghostty-vt $LIBGHOSTTY_VT_VERSION for osx-arm64, win-x64 and linux-x64, cross-built on Linux with Zig $ZIG_VERSION from the official release (\`libghostty-vt-$LIBGHOSTTY_VT_VERSION.tar.gz\` SHA-256 \`$LIBGHOSTTY_VT_SHA256\`) by \`natives/libghostty-vt/build-native.sh\` at $GITHUB_SHA."
+            echo
+            echo "Not a mod: build input for mods that use libghostty-vt. To use it, set in \`natives/libghostty-vt/LibGhosttyVt.props\`:"
+            echo
+            echo '```xml'
+            echo "<LibGhosttyVtRelease>$RELEASE</LibGhosttyVtRelease>"
+            echo "<LibGhosttyVtSha256>$sha</LibGhosttyVtSha256>"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+          gh release create "$RELEASE" "out/$RELEASE.zip" "out/$RELEASE.zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "libghostty-vt $LIBGHOSTTY_VT_VERSION natives" --notes-file "$RUNNER_TEMP/notes.md"

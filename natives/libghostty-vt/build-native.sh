@@ -1,33 +1,44 @@
 #!/usr/bin/env bash
-# Cross-compiles libghostty-vt for every RID purrTTY ships, from one host, into native/<rid>/.
+# Cross-compiles libghostty-vt for every RID the repository ships, from one host, into <out>/<rid>/.
 #
-#   bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh
+#   bash natives/libghostty-vt/build-native.sh [--out DIR] [--zip FILE]
 #
-# Builds the official release named in libghostty-vt.env: the release source tarball plus its
-# dependency tarball (an offline `zig build --system` build), both checked against the pinned SHA-256.
-# Needs curl, tar and the Zig version pinned there on PATH (or ZIG=/path/to/zig). CI runs this once on
-# Linux (.github/workflows/purrtty.yml); locally run it once after a clone or a pin bump. It does nothing
-# when native/ already holds this version's build (native/VERSION); pass --force to rebuild.
+# Builds the official release named in libghostty-vt.env: the release source tarball plus its dependency
+# tarball (an offline `zig build --system` build), both checked against the pinned SHA-256. Needs curl,
+# tar and the Zig version pinned there on PATH (or ZIG=/path/to/zig); --zip also needs zip.
 #
-# Environment: ZIG (zig binary), LIBGHOSTTY_VT_CACHE (download/build scratch, default <mod>/.tmp/libghostty-vt).
+# This is the producer (README.md): .github/workflows/libghostty-vt.yml runs it on Linux and publishes
+# --zip as the release NATIVES_RELEASE, which consumers download through LibGhosttyVt.props. Nobody needs
+# it to build a mod. Run it locally only to try a bump before publishing, then build against the result:
+#   dotnet build mods/purrtty/purrTTY.slnx -c Release -p:LibGhosttyVtDir=<out>
+#
+# --out defaults to artifacts/libghostty-vt-build/natives. Environment: ZIG (zig binary),
+# LIBGHOSTTY_VT_CACHE (download/build scratch, default artifacts/libghostty-vt-build).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-mod_dir="$(cd "$here/../.." && pwd)"
+repo_root="$(cd "$here/../.." && pwd)"
 # shellcheck source=libghostty-vt.env
 . "$here/libghostty-vt.env"
 
-force=0
-[[ "${1:-}" == "--force" ]] && force=1
+cache="${LIBGHOSTTY_VT_CACHE:-$repo_root/artifacts/libghostty-vt-build}"
+native="$cache/natives"
+zip_out=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --out) native="$2"; shift 2 ;;
+    --zip) zip_out="$2"; shift 2 ;;
+    *) echo "usage: build-native.sh [--out DIR] [--zip FILE]" >&2; exit 2 ;;
+  esac
+done
+mkdir -p "$native"
+native="$(cd "$native" && pwd)"
 
 version="$LIBGHOSTTY_VT_VERSION"
-native="$here/native"
-stamp="$native/VERSION"
 zig="${ZIG:-zig}"
-cache="${LIBGHOSTTY_VT_CACHE:-$mod_dir/.tmp/libghostty-vt}"
 base_url="https://release.files.ghostty.org/libghostty-vt/$version"
 
-# RID | zig target | built file (relative to the install prefix) | file name shipped beside the DLL.
+# RID | zig target | built file (relative to the install prefix) | file name consumers ship.
 # Baseline CPU: a host-tuned build is not portable; simdutf/highway still dispatch to AVX2 etc. at runtime.
 # Linux targets glibc 2.31 (Ubuntu 20.04 / Debian 11); Zig links its own libc++, so glibc is the only
 # runtime dependency. Windows uses the gnu ABI, as the official Windows zips do.
@@ -36,19 +47,6 @@ targets=(
   "osx-arm64|aarch64-macos|lib/libghostty-vt.$version.dylib|libghostty-vt.dylib"
   "win-x64|x86_64-windows-gnu|bin/ghostty-vt.dll|ghostty-vt.dll"
 )
-
-expected_stamp="libghostty-vt $version zig $ZIG_VERSION"
-if [[ $force -eq 0 && -f "$stamp" && "$(cat "$stamp")" == "$expected_stamp" ]]; then
-  all=1
-  for t in "${targets[@]}"; do
-    IFS='|' read -r rid _ _ name <<<"$t"
-    [[ -f "$native/$rid/$name" ]] || all=0
-  done
-  if [[ $all -eq 1 ]]; then
-    echo "libghostty-vt $version already built in $native (--force to rebuild)"
-    exit 0
-  fi
-fi
 
 if ! command -v "$zig" >/dev/null 2>&1; then
   echo "error: zig not found. Install Zig $ZIG_VERSION (https://ziglang.org/download/) or set ZIG=/path/to/zig." >&2
@@ -108,10 +106,25 @@ for t in "${targets[@]}"; do
   cp -L "$prefix/$built" "$native/$rid/$name"
 done
 
-echo "$expected_stamp" >"$stamp"
+# Provenance, shipped inside the zip.
+cat >"$native/VERSION" <<EOV
+$NATIVES_RELEASE
+libghostty-vt $version (libghostty-vt-$version.tar.gz sha256 $LIBGHOSTTY_VT_SHA256)
+zig $("$zig" version), targets: $(for t in "${targets[@]}"; do IFS='|' read -r rid target _ _ <<<"$t"; printf '%s=%s ' "$rid" "$target"; done)
+EOV
 rm -rf "$work"
 echo "libghostty-vt $version built into $native:"
 for t in "${targets[@]}"; do
   IFS='|' read -r rid _ _ name <<<"$t"
   echo "  $rid/$name $(wc -c <"$native/$rid/$name" | tr -d ' ') bytes"
 done
+
+if [[ -n "$zip_out" ]]; then
+  mkdir -p "$(dirname "$zip_out")"
+  zip_out="$(cd "$(dirname "$zip_out")" && pwd)/$(basename "$zip_out")"
+  rm -f "$zip_out"
+  # Fixed timestamps and order, so the same inputs give the same zip.
+  (export TZ=UTC LC_ALL=C; cd "$native" && find . -type f -exec touch -t 202601010000 {} + && \
+    find . -type f | sort | sed 's|^\./||' | zip -X -q "$zip_out" -@)
+  echo "$zip_out sha256 $(sha256 "$zip_out")"
+fi

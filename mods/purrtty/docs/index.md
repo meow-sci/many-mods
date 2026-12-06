@@ -11,7 +11,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 ## Orientation
 
 * [purrTTY overview](overview.md) - What purrTTY does, how its projects fit together, what it ships, and how to build, test and run it from the repository root.
-* [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and how the native libghostty-vt is built from the official release.
+* [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt comes from.
 * [Testing purrTTY in the game](game-tests.md) - The harness bridge commands (open a terminal, type, read the screen) and the terminal scenario that opens an OS shell and a Game Console shell.
 * [Code navigation](code-navigation.md) - File-by-file map of the binding, backend, frontend, PTY layer, game mod, custom shells, in-world subsystem and layouts.
 * [How-to recipes](how-to.md) - Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, theming, layouts, startup commands and deploying.

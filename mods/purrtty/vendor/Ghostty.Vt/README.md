@@ -21,9 +21,8 @@ version bump** — it runs once at startup and as a test).
 |---|---|
 | Binding upstream | `deblasis/libghostty-vt-dotnet` |
 | Binding commit | `68e8b3e75d612e2e658d18d9e9982b1f857f50f0` |
-| Native engine | libghostty-vt, the official release in [`libghostty-vt.env`](./libghostty-vt.env) (currently **1.0.2**, stable C ABI since 1.0.0) |
-| Native source | `https://release.files.ghostty.org/libghostty-vt/<version>/libghostty-vt-<version>.tar.gz` + `-deps.tar.gz`, SHA-256 pinned |
-| Built with | the Zig version pinned in `libghostty-vt.env` (1.0.x needs Zig 0.17), all three RIDs cross-compiled from one host by [`build-native.sh`](./build-native.sh) |
+| Native engine | libghostty-vt **1.0.2** (stable C ABI since 1.0.0), the official upstream release, unmodified |
+| Native build | the repository's `libghostty-vt-1.0.2` release, cross-built on Linux by [`natives/libghostty-vt/`](../../../../natives/libghostty-vt/README.md) and pinned (tag + SHA-256) in its `LibGhosttyVt.props` |
 | Local patches | none: the three pre-GA purrtty patches (kitty pin untracking, zlib decode, APC bulk lane) all landed upstream before 1.0 |
 | Binding ported to the 1.0 ABI | 2026-12-06 (from the pre-GA `c22df09da` + patches build vendored 2026-07-02) |
 
@@ -84,62 +83,32 @@ stay, per the navigation notes in `mods/purrtty/docs/code-navigation.md`.
 
 The binding loads the **shared library** via P/Invoke (`NativeLibraryResolver` resolves
 `libghostty-vt.dylib` on macOS, `ghostty-vt.dll` on Windows, `libghostty-vt.so` on Linux). The
-binaries are **build outputs, not source**: `native/` is gitignored and filled by
-[`build-native.sh`](./build-native.sh), one per RID:
+binaries are **not source**: they come from the repository's `libghostty-vt-<version>` release,
+which [`natives/libghostty-vt/`](../../../../natives/libghostty-vt/README.md) builds (all three RIDs
+cross-compiled with Zig on one Linux runner, from the upstream tarballs) and publishes. This project
+imports its `LibGhosttyVt.props` with `LibGhosttyVtCopyToOutput`: the first build downloads the pinned
+zip, checks its SHA-256 and unpacks it into `artifacts/natives/<release>/`, so a plain `dotnet build`
+needs no Zig and no script; later builds, offline too, reuse it.
 
-```
-native/osx-arm64/libghostty-vt.dylib
-native/win-x64/ghostty-vt.dll
-native/linux-x64/libghostty-vt.so
-native/VERSION            # "libghostty-vt <version> zig <version>"; the script skips a build that matches
-```
-
-The csproj fails the build with a pointer to the script when any of them is missing. It copies
-**all of them, flat,** into every build output regardless of host OS (the filenames are
-platform-distinct, so they coexist), and `NativeLibraryResolver` picks the one matching the
+The csproj copies **all three, flat,** into every build output regardless of host OS (the filenames
+are platform-distinct, so they coexist), and `NativeLibraryResolver` picks the one matching the
 running OS. A build from any host therefore yields one platform-agnostic mod that runs on macOS,
 Windows, and Linux. If two RIDs of the same OS are ever added (osx-x64, linux-arm64, ...) the flat
 names collide; switch the output to the `runtimes/<rid>/native` layout, which the resolver already
-probes.
-
-### Building
-
-```bash
-bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh          # from the repository root
-```
-
-Needs `curl`, `tar` and the Zig version in `libghostty-vt.env` on `PATH` (or `ZIG=/path/to/zig`;
-macOS: `brew install zig`). It downloads the release source and dependency tarballs, checks them
-against the pinned SHA-256s, and runs the offline `zig build --system <deps>` packaging build
-(PACKAGING-LIBGHOSTTY.md in the tarball) once per target at `ReleaseFast`, `-Dcpu=baseline`,
-`-Dstrip=true`. All three targets build from one host in a few minutes; CI does exactly this on
-one Linux runner (`.github/workflows/purrtty.yml`, cached on the pin file and script).
-
-- **Baseline CPU, never host-tuned:** a `-mcpu native` build is not portable and was observed to
-  access-violate inside `vt_write`; simdutf/highway still dispatch to AVX2 etc. at runtime.
-- **Windows uses the `gnu` ABI**, like the official Windows zips (msvc cannot build the C++ deps).
-  Upstream also publishes a prebuilt `ghostty-vt-<version>-x86_64-windows-gnu.zip`; we cross-build
-  instead so all three libraries come from one source and one toolchain.
-- **Linux targets glibc 2.31** (`x86_64-linux-gnu.2.31`, max versioned symbol actually used 2.29 ≈
-  Ubuntu 20.04/Debian 11); Zig links its own libc++, so glibc is the only runtime dependency.
-- Only the **shared** library is shipped. The build also installs a static library, headers,
-  pkg-config and CMake files; none of them can be loaded by a managed plugin.
-- There are no upstream Linux or macOS prebuilt shared libraries (the macOS XCFramework is static).
+probes. Build flags and why (baseline CPU, Windows `gnu` ABI, glibc 2.31, shared library only) are in
+the natives README.
 
 ### Upgrading libghostty-vt
 
-1. Take the new version's `SHA256SUMS` from `https://release.files.ghostty.org/libghostty-vt/<version>/`
-   (signed with minisign; key on <https://lib.ghostty.org/vt/installing.html>) and update
-   `libghostty-vt.env`: version, the two tarball hashes, and the Zig version that release's
-   `build.zig.zon` (`minimum_zig_version`) asks for. Use the release tarball, never GitHub's tag
-   archive (it lacks the file that selects the library build).
-2. `bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh`, then run the full purrTTY test suite.
-   `RawCellLayout.Validate()` fails loudly if the packed cell layout changed;
+1. Follow "Upgrading libghostty-vt" in [`natives/libghostty-vt/README.md`](../../../../natives/libghostty-vt/README.md).
+   Before publishing, build against a local cross-build with `-p:LibGhosttyVtDir=<dir>` and run the full
+   purrTTY test suite. `RawCellLayout.Validate()` fails loudly if the packed cell layout changed;
    `ZlibRealFrame_DecodesToGroundTruth` guards the kitty zlib path.
-3. Within 1.x the C ABI is stable, so a bump should need no binding change. Read the release notes
+2. Within 1.x the C ABI is stable, so a bump should need no binding change. Read the release notes
    anyway; if a binding enum or struct ever needs re-checking, compare it against the headers in
-   the tarball's `include/ghostty/vt/`.
-4. Update the provenance table above and the THIRD-PARTY-NOTICES.md version line.
+   the upstream tarball's `include/ghostty/vt/`.
+3. Update the provenance table above and the THIRD-PARTY-NOTICES.md version line, in the commit that
+   moves the pin in `LibGhosttyVt.props`.
 
 The library is loaded by `src/Native/NativeLibraryResolver.cs` (a purrtty addition) which
 resolves the native next to the consuming assembly — necessary inside KSA's plugin

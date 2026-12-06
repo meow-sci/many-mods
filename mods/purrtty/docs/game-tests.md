@@ -11,8 +11,7 @@ status: stable
 # The harness for purrTTY
 
 purrTTY's harness layer is `mods/purrtty/ksa-agent.json`: it builds `purrTTY.slnx` in Release and deploys
-`artifacts/stage/purrTTY`. Build the native libghostty-vt first (`vendor/Ghostty.Vt/build-native.sh`, see
-[Build and test](build-and-test.md)). The harness itself is described in `harness/docs/` and the root
+`artifacts/stage/purrTTY`. The harness itself is described in `harness/docs/` and the root
 [game test harness](../../../docs/test-harness.md) pointer.
 
 ```sh
@@ -45,5 +44,5 @@ line; this assumes a POSIX shell, so it is written for macOS and Linux). Then op
 banner, runs the game's `help` and finds the line of help text that ends in "semicolon". It takes a picture of each
 with the game UI shown. There is no mod `smoke.json`; the shared smoke test applies.
 
-Last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949, libghostty-vt 1.0.2: smoke 12/12 and terminal 29/29
-steps passed; both terminals drew over the flight scene.
+Last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949, with the published `libghostty-vt-1.0.2` release (the
+Linux-cross-built dylib): smoke 12/12 and terminal 29/29 steps passed; both terminals drew over the flight scene.

@@ -8,6 +8,3 @@ imgui.ini
 .testresults/
 .tmp/
 *.tsbuildinfo
-
-# Native libghostty-vt builds (vendor/Ghostty.Vt/build-native.sh output; built in CI, never committed).
-/vendor/Ghostty.Vt/native/
