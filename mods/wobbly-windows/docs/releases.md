@@ -1,3 +1,12 @@
+---
+type: Release Notes
+title: Wobbly Windows release maintenance
+description: How Wobbly Windows releases from many-mods, its current compatibility target and local verification commands.
+tags: [releases, compatibility]
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
+status: stable
+---
+
 # Release maintenance
 
 Wobbly Windows follows the repository-wide release process in

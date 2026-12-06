@@ -1,3 +1,11 @@
+---
+type: Research
+title: Wobbly Windows implementation research
+description: Feasibility research, architecture, motion model and the running log of KSA compatibility reviews for Wobbly Windows.
+tags: [research, imgui, rendering, compatibility]
+status: stable
+---
+
 # Wobbly Windows implementation research
 
 Historical research baseline: November 4, 2026. Target: Kitten Space Agency build **2026.10.25.5707**.
