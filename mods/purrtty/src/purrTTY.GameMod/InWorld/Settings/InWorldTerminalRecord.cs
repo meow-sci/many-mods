@@ -92,6 +92,16 @@ public sealed class InWorldTerminalRecord
     /// </summary>
     public bool BillboardClickToFocus { get; set; }
 
+    /// <summary>
+    ///     Linear multiplier of the panel's colours, like a backlit screen: the scene is HDR and sunlit
+    ///     hulls are many times brighter than 1.0, so a plain-white panel reads grey and see-through.
+    ///     Not persisted yet (every panel starts at the default).
+    /// </summary>
+    public float Brightness { get; set; } = DefaultBrightness;
+
+    /// <summary>The default <see cref="Brightness"/>.</summary>
+    public const float DefaultBrightness = 4f;
+
     /// <summary>True when <see cref="Mode"/> selects the camera-billboard anchor.</summary>
     public bool IsBillboard => string.Equals(Mode, ModeBillboard, StringComparison.OrdinalIgnoreCase);
 
@@ -125,5 +135,6 @@ public sealed class InWorldTerminalRecord
         BillboardRotationZ = BillboardRotationZ,
         BillboardAlwaysOnTop = BillboardAlwaysOnTop,
         BillboardClickToFocus = BillboardClickToFocus,
+        Brightness = Brightness,
     };
 }

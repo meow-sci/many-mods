@@ -1,0 +1,49 @@
+{
+  "name": "htop",
+  "description": "Runs htop in an operating-system shell inside purrTTY and sorts its process list by clicking the MEM% and then the CPU% column headers with the pointer, which checks the drawn grid, the window's cell geometry and the mouse reporting together: a click lands only if the header is where the grid drew it. Needs htop on the PATH (macOS: brew install htop; Linux: the htop package). About 20 s.",
+  "steps": [
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "purrtty.state", "save": "start" },
+    { "expect": { "path": "start.ready", "equals": true } },
+
+    { "call": "purrtty.open", "params": { "shell": "default" }, "save": "os" },
+    { "sleep": 3 },
+    { "call": "purrtty.screen", "params": { "window": "${os.window}" }, "save": "started" },
+    { "expect": { "path": "started.running", "equals": true } },
+    { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "htop\n" } },
+    { "sleep": 3 },
+    { "call": "purrtty.focus", "params": { "window": "${os.window}" } },
+    { "call": "bridge.wait", "params": { "frames": 5 } },
+
+    { "log": "sort by MEM% with a click on its header" },
+    { "call": "purrtty.column", "params": { "window": "${os.window}", "header": "MEM%" }, "save": "mem" },
+    { "expect": { "path": "mem.found", "equals": true } },
+    { "log": "MEM% header at cell ${mem.col},${mem.row}, pointer ${mem.x},${mem.y}" },
+    { "call": "ui.pointer", "params": { "x": "${mem.x}", "y": "${mem.y}" } },
+    { "call": "bridge.wait", "params": { "frames": 5 } },
+    { "call": "ui.pointer", "params": { "click": true } },
+    { "sleep": 2 },
+    { "call": "purrtty.column", "params": { "window": "${os.window}", "header": "MEM%" }, "save": "memSorted" },
+    { "log": "MEM% values after the click: ${memSorted.values}" },
+    { "expect": { "path": "memSorted.sortedDescending", "equals": true } },
+    { "expect": { "path": "memSorted.count", "min": 3 } },
+    { "shot": "htop-mem", "ui": true },
+
+    { "log": "sort by CPU% the same way" },
+    { "call": "purrtty.column", "params": { "window": "${os.window}", "header": "CPU%" }, "save": "cpu" },
+    { "expect": { "path": "cpu.found", "equals": true } },
+    { "call": "ui.pointer", "params": { "x": "${cpu.x}", "y": "${cpu.y}" } },
+    { "call": "bridge.wait", "params": { "frames": 5 } },
+    { "call": "ui.pointer", "params": { "click": true } },
+    { "sleep": 2 },
+    { "call": "purrtty.column", "params": { "window": "${os.window}", "header": "CPU%" }, "save": "cpuSorted" },
+    { "log": "CPU% values after the click: ${cpuSorted.values}" },
+    { "expect": { "path": "cpuSorted.sortedDescending", "equals": true } },
+    { "shot": "htop-cpu", "ui": true },
+
+    { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "q" } },
+    { "call": "purrtty.render", "save": "render" },
+    { "expect": { "path": "render.bridgeErrors", "equals": 0 } },
+    { "expect": { "path": "render.bridgeMissingContext", "equals": 0 } }
+  ]
+}

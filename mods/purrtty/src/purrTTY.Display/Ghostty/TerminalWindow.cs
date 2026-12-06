@@ -100,6 +100,16 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
 
     public string Title => Sessions.ActiveSession?.Title ?? "purrTTY";
 
+    /// <summary>Top-left of the terminal grid on screen (ImGui display coordinates) last frame.</summary>
+    public float2 GridOrigin { get; private set; }
+
+    /// <summary>One cell's size in ImGui display units (the grid's pixel cell over the framebuffer scale).</summary>
+    public float2 CellSize => new(_cellWidth, _cellHeight);
+
+    /// <summary>The window's TerminalKit grid: quads last built, rows rebuilt last frame (tests, perf HUD).</summary>
+    public (int Quads, int RowsRebuilt, long GpuBytes) GridStats =>
+        (_grid?.Geometry.Count ?? 0, _grid?.RowsRebuilt ?? 0, _grid?.GpuBytes ?? 0L);
+
     public float2 LastKnownPosition { get; private set; }
     public float2 LastKnownSize { get; private set; }
     public bool HasObservedGeometry { get; private set; }
@@ -406,6 +416,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
 
         var canvasPos = ImGui.GetCursorScreenPos();
         var avail = ImGui.GetContentRegionAvail();
+        GridOrigin = canvasPos;
 
         // The window background is fully transparent while chrome is hidden, so
         // paint the terminal area itself with the theme background.

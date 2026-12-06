@@ -1,0 +1,48 @@
+{
+  "name": "world",
+  "description": "Puts a Game Console terminal in the world as a camera billboard with the game UI hidden (the in-world shell must tick without the UI), runs 'help' in it and reads the screen back, then photographs it head-on, turned 55 degrees, 25 m away and depth-tested behind the vessel, and removes it. The shots are for checking by eye that text stays crisp at an angle and at a distance and reads as a bright, solid screen in the HDR scene. About 15 s.",
+  "steps": [
+    { "call": "ui.set", "params": { "visible": false } },
+    { "call": "purrtty.state", "save": "start" },
+    { "expect": { "path": "start.ready", "equals": true } },
+
+    { "log": "head-on, 4 m away, UI hidden" },
+    { "call": "purrtty.world", "params": { "shell": "game", "distance": 4, "width": 3, "height": 1.8, "cols": 80, "rows": 24 } },
+    { "call": "bridge.wait", "params": { "frames": 30 } },
+    { "call": "purrtty.worldScreen", "params": { "contains": "KSA Game Console Shell" }, "save": "banner" },
+    { "expect": { "path": "banner.running", "equals": true } },
+    { "expect": { "path": "banner.found", "equals": true } },
+    { "expect": { "path": "banner.gridWidth", "min": 1 } },
+    { "call": "purrtty.worldScreen", "params": { "send": "help\n" } },
+    { "call": "bridge.wait", "params": { "frames": 30 } },
+    { "call": "purrtty.worldScreen", "params": { "contains": "warptonext" }, "save": "help" },
+    { "expect": { "path": "help.found", "equals": true } },
+    { "shot": "world-front" },
+
+    { "log": "turned 55 degrees" },
+    { "call": "purrtty.world", "params": { "shell": "game", "distance": 4, "width": 3, "height": 1.8, "cols": 80, "rows": 24, "yaw": 55 } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "call": "purrtty.worldScreen", "params": { "send": "help\n" } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "shot": "world-angle" },
+
+    { "log": "25 m away (a 10 m panel, so it reaches past the vessel at the centre of the view)" },
+    { "call": "purrtty.world", "params": { "shell": "game", "distance": 25, "width": 10, "height": 6, "cols": 80, "rows": 24 } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "call": "purrtty.worldScreen", "params": { "send": "help\n" } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "shot": "world-far" },
+
+    { "log": "depth-tested against the scene, 30 m away: the vessel in front must hide the middle of the panel" },
+    { "call": "purrtty.world", "params": { "shell": "game", "distance": 30, "width": 14, "height": 8.4, "cols": 80, "rows": 24, "depth": true } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "call": "purrtty.worldScreen", "params": { "send": "help\n" } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "shot": "world-depth" },
+
+    { "call": "purrtty.world", "params": { "remove": true }, "save": "removed" },
+    { "expect": { "path": "removed.removed", "equals": 1 } },
+    { "call": "purrtty.render", "save": "render" },
+    { "expect": { "path": "render.bridgeErrors", "equals": 0 } }
+  ]
+}

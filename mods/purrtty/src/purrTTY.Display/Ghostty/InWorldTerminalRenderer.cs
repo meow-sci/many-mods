@@ -159,8 +159,8 @@ public sealed class InWorldTerminalRenderer : IDisposable
     ///     Records the grid into the scene pass (inside its rendering scope, viewport and scissor
     ///     set). <paramref name="gridToClip"/> maps grid pixels (top-left origin, y down) to clip space.
     /// </summary>
-    public bool RecordDraw(CommandBuffer commandBuffer, in GridDrawTarget target, in float4x4 gridToClip)
-        => !_disposed && _grid != null && _grid.RecordWorld(commandBuffer, target, gridToClip);
+    public bool RecordDraw(CommandBuffer commandBuffer, in GridDrawTarget target, in float4x4 gridToClip, float brightness)
+        => !_disposed && _grid != null && _grid.RecordWorld(commandBuffer, target, gridToClip, brightness);
 
     private FontSetOptions UpdateFontMetrics()
     {

@@ -62,6 +62,29 @@ public class TerminalMod
     }
 
     /// <summary>
+    ///     Called after every game frame, also while the game UI is hidden (F2), when
+    ///     <see cref="OnAfterUi"/> is not called: in-world terminals tick their shells and rebuild
+    ///     their grids here so they stay live on screen.
+    /// </summary>
+    [StarMapAfterOnFrame]
+    public void OnAfterFrame(double currentPlayerTime, double dtPlayer)
+    {
+        if (!_isInitialized || _isDisposed)
+        {
+            return;
+        }
+
+        try
+        {
+            _inWorld?.OnFrame(dtPlayer);
+        }
+        catch (Exception ex)
+        {
+            ModLog.Log.Debug($"purrTTY GameMod OnAfterFrame error: {ex.Message}");
+        }
+    }
+
+    /// <summary>
     ///     Called after the GUI is rendered.
     /// </summary>
     /// <param name="dt">Delta time.</param>
@@ -112,8 +135,8 @@ public class TerminalMod
                 _controller.Render();
             }
 
-            // In-world render-to-texture loop (prototype; gated by PURRTTY_INWORLD).
-            // No-op until the renderer/quad subsystem has been initialized.
+            // In-world terminals: manager UI, focus and input (ImGui IO is valid only here).
+            // Their shells tick in OnAfterFrame.
             _inWorld?.OnAfterGui(dt);
         }
         catch (Exception ex)

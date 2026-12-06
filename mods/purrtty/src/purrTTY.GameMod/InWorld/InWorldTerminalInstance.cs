@@ -104,7 +104,7 @@ public sealed class InWorldTerminalInstance : INamedTerminal, IDisposable
         Program.SetViewport(commandBuffer);
         var target = new GridDrawTarget(colorFormat, depthFormat, samples,
             onTop ? GridTargetKind.WorldOnTop : GridTargetKind.WorldDepthTested);
-        content.RecordDraw(commandBuffer, target, gridToClip);
+        content.RecordDraw(commandBuffer, target, gridToClip, _record.Brightness);
     }
 
     /// <summary>Ego-space ray-tests the quad (part mode, or a click-to-focus billboard); see <see cref="InWorldQuad.TryRaycast"/>.</summary>

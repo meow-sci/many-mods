@@ -285,6 +285,15 @@ public sealed class InWorldTerminalManager : IDisposable
             _instances[i].HasFocus = ReferenceEquals(_instances[i], focused);
         }
 
+    }
+
+    /// <summary>
+    ///     Every game frame (StarMap <c>AfterOnFrame</c>, which also runs while the game UI is hidden,
+    ///     unlike <see cref="OnAfterGui"/>): ticks each instance's shell and rebuilds the grid rows
+    ///     that changed, so the panels stay live with the UI hidden.
+    /// </summary>
+    public void OnFrame(double dt)
+    {
         for (int i = 0; i < _instances.Count; i++)
         {
             var instance = _instances[i];
@@ -300,7 +309,7 @@ public sealed class InWorldTerminalManager : IDisposable
             catch (Exception ex)
             {
                 instance.MarkFailed();
-                ModLog.Log.Error($"purrTTY in-world: per-frame render failed for '{instance.Name}', retiring it ({ex.Message})");
+                ModLog.Log.Error($"purrTTY in-world: per-frame update failed for '{instance.Name}', retiring it ({ex.Message})");
             }
         }
     }
