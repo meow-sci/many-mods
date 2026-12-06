@@ -39,7 +39,7 @@ public sealed partial class RenderState
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
         int value = (int)RenderStateDirty.False;
         NativeMethods.ghostty_render_state_set(
-            _handle.DangerousGetHandle(), 0 /* GHOSTTY_RENDER_STATE_OPTION_DIRTY */, &value);
+            _handle.DangerousGetHandle(), 1 /* GHOSTTY_RENDER_STATE_OPT_DIRTY */, &value);
     }
 
     /// <summary>
@@ -160,7 +160,7 @@ public unsafe ref struct RenderFrameReader
     public void ClearRowDirty()
     {
         byte value = 0;
-        NativeMethods.ghostty_render_state_row_set(_rowIterator, 0 /* ROW_OPTION_DIRTY */, &value);
+        NativeMethods.ghostty_render_state_row_set(_rowIterator, 1 /* GHOSTTY_RENDER_STATE_ROW_OPT_DIRTY */, &value);
     }
 
     /// <summary>Row-local selection range, or null when the row is not selected.</summary>
@@ -228,7 +228,6 @@ public unsafe ref struct RenderFrameReader
         get
         {
             Style style = default;
-            style.Size = (nuint)sizeof(Style);
             NativeMethods.ghostty_render_state_row_cells_get(_cells, 2 /* ROW_CELLS_DATA_STYLE */, &style);
             return style;
         }

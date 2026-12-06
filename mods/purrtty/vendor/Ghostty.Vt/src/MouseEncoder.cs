@@ -18,7 +18,7 @@ public sealed class MouseEncoder : IDisposable
     public void ConfigureFromTerminal(Terminal terminal)
     {
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
-        NativeMethods.ghostty_mouse_encoder_setopt_from_terminal(
+        NativeMethods.ghostty_mouse_encoder_set_from_terminal(
             _handle.DangerousGetHandle(), terminal.NativeHandle);
     }
 
@@ -43,8 +43,8 @@ public sealed class MouseEncoder : IDisposable
         *(uint*)(buf + 28) = (uint)paddingBottom;
         *(uint*)(buf + 32) = (uint)paddingRight;
         *(uint*)(buf + 36) = (uint)paddingLeft;
-        NativeMethods.ghostty_mouse_encoder_setopt(
-            _handle.DangerousGetHandle(), 2 /* GHOSTTY_MOUSE_ENCODER_OPT_SIZE */, buf);
+        NativeMethods.ghostty_mouse_encoder_set(
+            _handle.DangerousGetHandle(), 3 /* GHOSTTY_MOUSE_ENCODER_OPT_SIZE */, buf);
     }
 
     public unsafe byte[] Encode(MouseEvent mouseEvent)

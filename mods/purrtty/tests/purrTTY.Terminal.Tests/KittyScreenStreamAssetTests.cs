@@ -18,11 +18,9 @@ namespace PurrTTY.Terminal.Tests;
 /// <remarks>
 /// Raw <c>f=32</c> units are built from the vendored ground-truth PNGs; the vendored
 /// <c>.kitty</c> files themselves are <c>o=z</c> (zlib) units and are driven verbatim by the
-/// zlib tests. The 7092b39-pin native memory-corrupted on any compressible <c>o=z</c> payload
-/// (a zig 0.15.2 std.compress.flate bug — gotcha 34); the current native carries the purrtty
-/// decompressZlib patch (ghostty branch <c>purrtty/vt-video-fixes</c>), so
-/// <see cref="ZlibRealFrame_DecodesToGroundTruth"/> is the standing regression gate: it must
-/// stay green on every native pin bump or <c>o=z</c> goes back on the banned list.
+/// zlib tests. Pre-GA libghostty-vt builds memory-corrupted on compressible <c>o=z</c> payloads
+/// (gotcha 34); <see cref="ZlibRealFrame_DecodesToGroundTruth"/> is the standing regression gate:
+/// it must stay green on every libghostty-vt version bump or <c>o=z</c> goes back on the banned list.
 /// </remarks>
 [TestFixture]
 public sealed class KittyScreenStreamAssetTests
@@ -176,10 +174,9 @@ public sealed class KittyScreenStreamAssetTests
     [Test]
     public void ZlibRealFrame_DecodesToGroundTruth()
     {
-        // Historically [Explicit]: the 7092b39-pin native SEGFAULTED committing any
-        // compressible o=z payload (zig 0.15.2 std flate, gotcha 34). The patched native
-        // (ghostty purrtty/vt-video-fixes) must decode the real vendored o=z unit
-        // pixel-exact — this is the gate for keeping zlib enabled in the gatOS stream.
+        // Historically [Explicit]: pre-GA natives segfaulted committing any compressible o=z
+        // payload (gotcha 34). The engine must decode the real vendored o=z unit pixel-exact —
+        // this is the gate for keeping zlib enabled in the gatOS stream.
         using var surface = NewSurface();
         surface.Write(Asset("gatos-frame-a.kitty")); // the real o=z unit, byte-for-byte
         var frame = surface.BuildFrame();
@@ -193,7 +190,7 @@ public sealed class KittyScreenStreamAssetTests
     [Test]
     [Explicit("Throughput probe, not a correctness gate: reports the VTWrite-path rate for the "
               + "raw video shape (Write + BuildFrame incl. hash + decode). Run before/after a "
-              + "native pin bump to quantify the APC bulk lane (gatOS perf plan P7).")]
+              + "libghostty-vt version bump to compare the APC bulk-lane throughput (gatOS perf plan P7).")]
     public void VtWriteThroughput_RawVideoUnits_Probe()
     {
         var (w, h, frameA) = Png("gatos-frame-a.png");
@@ -226,11 +223,14 @@ public sealed class KittyScreenStreamAssetTests
     }
 
     [Test]
-    public void ZlibVideo_KeyframeThenTransmitOnlyReplace_ReEmitsPixelExact()
+    public void ZlibVideo_KeyframeThenTransmitOnlyReplace_DropsPlacement_PutRestoresPixelExact()
     {
-        // The exact post-P6 gatOS wire shape: an o=z a=T keyframe establishes the placement,
-        // then o=z a=t transmit-only replaces swap the pixels under it (perf plan P0.3 + P6).
-        // Real frames, real zlib, the real native decode path.
+        // An o=z a=T keyframe establishes the placement; an o=z a=t transmit-only replace of the
+        // same id then swaps the pixels. libghostty-vt 1.0 follows the kitty spec here:
+        // re-transmitting an image id deletes the old image AND all its placements, so the
+        // pre-GA "a=t keeps the keyframe's placement" stream shape (gatOS perf plan P0.3) now
+        // shows nothing until the image is placed again. Producers must re-display (a=T per
+        // frame, or a=t followed by a=p). Real frames, real zlib, the real native decode path.
         var (w, h, frameA) = Png("gatos-frame-a.png");
         var (_, _, frameB) = Png("gatos-frame-b.png");
 
@@ -243,9 +243,13 @@ public sealed class KittyScreenStreamAssetTests
 
         surface.Write(RawVideoUnit(frameB, w, h, withDelete: false, zlib: true, display: false));
         var second = surface.BuildFrame();
-        Assert.That(second.ImagePlacements.Length, Is.EqualTo(1), "the keyframe's placement survives a=t");
-        Assert.That(second.NewImages.Length, Is.EqualTo(1), "the replace re-emits new pixels");
-        Assert.That(second.NewImages[0].Rgba, Is.EqualTo(frameB));
+        Assert.That(second.ImagePlacements.Length, Is.EqualTo(0), "a same-id re-transmit deletes the placements");
+
+        surface.Write(Encoding.ASCII.GetBytes("\x1b7\x1b[H\x1b_Ga=p,q=2,i=1,p=1,C=1\x1b\\\x1b8"));
+        var third = surface.BuildFrame();
+        Assert.That(third.ImagePlacements.Length, Is.EqualTo(1), "a=p places the replaced image again");
+        Assert.That(third.NewImages.Length, Is.EqualTo(1), "the replaced pixels are emitted");
+        Assert.That(third.NewImages[0].Rgba, Is.EqualTo(frameB));
     }
 
     /// <summary>

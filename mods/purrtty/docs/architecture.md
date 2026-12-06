@@ -18,7 +18,7 @@ FRONTEND   purrTTY.Display (ImGui)          — GhosttyTerminalController + Fram
 BACKEND    purrTTY.Terminal (headless, renderer-neutral)
    │  ITerminalSurface + TerminalFrame + GhosttyTerminalSurface + OSC sidecar + sessions
 BINDING    vendor/Ghostty.Vt (vendored, owned, net10)  — Terminal/RenderState/encoders + purrtty extensions
-NATIVE     vendor/Ghostty.Vt/native/<rid>/ — prebuilt shared libs from pinned ghostty, checked in (osx-arm64, win-x64, linux-x64)
+NATIVE     vendor/Ghostty.Vt/native/<rid>/ — shared libs cross-built from the official libghostty-vt release by build-native.sh, gitignored (osx-arm64, win-x64, linux-x64)
 ```
 
 The **renderer-neutral seam** is the heart of the design: the backend produces a `TerminalFrame`

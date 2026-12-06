@@ -27,21 +27,9 @@ public sealed class TerminalOptions
     public Func<DeviceAttributes?>? OnDeviceAttributes { get; set; }
 
     /// <summary>
-    /// Maximum scrollback buffer size in <b>bytes</b> (libghostty's
-    /// <c>max_scrollback</c>). purrtty addition: previously hardcoded to 1000
-    /// bytes (effectively no scrollback). Defaults to ~10&#160;MiB.
+    /// Maximum scrollback buffer size in <b>bytes</b>, applied right after creation as
+    /// <c>GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES</c> (the engine's own default is only
+    /// 10,000 bytes). purrtty addition. Defaults to ~10&#160;MiB.
     /// </summary>
     public nuint MaxScrollback { get; set; } = 10 * 1024 * 1024;
-
-    // Build the native options struct (cols, rows, max_scrollback).
-    // Callbacks are registered after terminal creation via ghostty_terminal_set.
-    internal GhosttyTerminalOptionsNative BuildNativeOptions(int cols, int rows)
-    {
-        return new GhosttyTerminalOptionsNative
-        {
-            Cols = (ushort)cols,
-            Rows = (ushort)rows,
-            MaxScrollback = MaxScrollback,
-        };
-    }
 }

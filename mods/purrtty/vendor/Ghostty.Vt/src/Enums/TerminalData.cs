@@ -1,5 +1,6 @@
 namespace Ghostty.Vt.Enums;
 
+// GhosttyTerminalData (libghostty-vt 1.0 terminal.h). Values are part of the stable ABI.
 public enum TerminalData
 {
     Invalid = 0,
@@ -12,7 +13,7 @@ public enum TerminalData
     CursorVisible = 7,
     KittyKeyboardFlags = 8,
     Scrollbar = 9,
-    CursorStyle = 10,
+    CursorSgrStyle = 10, // GhosttyStyle* (the SGR pen, not the cursor shape)
     MouseTracking = 11,
     Title = 12,
     Pwd = 13,
@@ -33,4 +34,7 @@ public enum TerminalData
     KittyImageMediumTempFile = 28,
     KittyImageMediumSharedMem = 29,
     KittyGraphics = 30,
+    Selection = 31,
+    ViewportActive = 32,
+    Mode = 37, // in/out GhosttyTerminalModeConfig*
 }

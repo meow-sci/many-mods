@@ -2,8 +2,8 @@
 // merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod purrtty <command>, or any command run
 // inside mods/purrtty/. Relative paths are relative to this folder. "id" is the mod.toml name (the installed folder);
 // the Release build of "solution" must stage the mod in artifacts/stage/<id>.
-// Smoke test: ksa-agent --mod purrtty launch --build, then ksa-agent --mod purrtty run smoke.
-// Add "vehicles": ["tests/game/vehicles"] and scenarios under tests/game/scenarios/ as the mod grows tests.
+// ksa-agent --mod purrtty launch --build, then ksa-agent --mod purrtty run terminal (or the shared smoke).
+// Bridge commands: src/purrTTY.GameMod/AgentCommands.cs; scenarios: tests/game/scenarios/ (docs/game-tests.md).
 {
   "mods": [
     { "id": "purrTTY", "solution": "purrTTY.slnx" }

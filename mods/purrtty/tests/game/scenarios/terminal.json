@@ -1,0 +1,38 @@
+{
+  "name": "terminal",
+  "description": "Opens purrTTY in the game with an operating-system shell and runs a command in it, then opens a Game Console shell and runs the game's 'help' in it, reading both screens back through libghostty-vt. The OS-shell check types `echo purrtty\"\"-ok`, so the marker only appears as the shell's output (sh, bash, zsh). About 10 s.",
+  "steps": [
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "purrtty.state", "save": "start" },
+    { "expect": { "path": "start.ready", "equals": true } },
+
+    { "log": "an operating-system shell" },
+    { "call": "purrtty.open", "params": { "shell": "default" }, "save": "os" },
+    { "sleep": 3 },
+    { "call": "purrtty.state", "save": "osState" },
+    { "expect": { "path": "osState.visible", "equals": true } },
+    { "call": "purrtty.screen", "params": { "window": "${os.window}" }, "save": "osStarted" },
+    { "expect": { "path": "osStarted.running", "equals": true } },
+    { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "echo purrtty\"\"-ok\n" } },
+    { "sleep": 2 },
+    { "call": "purrtty.screen", "params": { "window": "${os.window}", "contains": "purrtty-ok" }, "save": "osEcho" },
+    { "log": "OS shell '${osEcho.title}': ${osEcho.lines}" },
+    { "expect": { "path": "osEcho.found", "equals": true } },
+    { "shot": "os-shell", "ui": true },
+
+    { "log": "the Game Console shell" },
+    { "call": "purrtty.open", "params": { "shell": "game" }, "save": "game" },
+    { "sleep": 2 },
+    { "call": "purrtty.screen", "params": { "window": "${game.window}", "contains": "KSA Game Console Shell" }, "save": "banner" },
+    { "expect": { "path": "banner.found", "equals": true } },
+    { "call": "purrtty.send", "params": { "window": "${game.window}", "text": "help\n" } },
+    { "sleep": 1 },
+    { "call": "purrtty.screen", "params": { "window": "${game.window}", "contains": "semicolon" }, "save": "help" },
+    { "log": "Game Console: ${help.lines}" },
+    { "expect": { "path": "help.found", "equals": true } },
+    { "shot": "game-console", "ui": true },
+
+    { "call": "purrtty.state", "save": "end" },
+    { "expect": { "path": "end.windowCount", "min": 2 } }
+  ]
+}

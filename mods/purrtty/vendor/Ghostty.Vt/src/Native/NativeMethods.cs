@@ -10,7 +10,7 @@ internal static unsafe partial class NativeMethods
 
     [LibraryImport(LibraryName)]
     internal static partial int ghostty_terminal_new(
-        nint allocator, nint* terminal, GhosttyTerminalOptionsNative options);
+        nint allocator, nint* terminal, ushort cols, ushort rows);
 
     [LibraryImport(LibraryName)]
     internal static partial void ghostty_terminal_free(nint terminal);
@@ -43,14 +43,10 @@ internal static unsafe partial class NativeMethods
 
     // --- Terminal mode ---
 
-    [LibraryImport(LibraryName)]
-    internal static partial int ghostty_terminal_mode_get(
-        nint terminal, uint mode, byte* out_value);
-
     // --- Terminal scroll ---
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_terminal_scroll_viewport(
+    internal static partial int ghostty_terminal_scroll_viewport(
         nint terminal, GhosttyTerminalScrollViewportNative behavior);
 
     // --- RenderState lifecycle ---
@@ -70,16 +66,12 @@ internal static unsafe partial class NativeMethods
     internal static partial int ghostty_render_state_get(
         nint state, int data, void* @out);
 
-    // purrtty addition: GhosttyRenderStateOption (DIRTY=0). The engine never
+    // purrtty addition: GhosttyRenderStateOption (DIRTY=1). The engine never
     // clears its dirty flags itself — the renderer must reset them after
     // consuming a frame, or Dirty reads FULL forever.
     [LibraryImport(LibraryName)]
     internal static partial int ghostty_render_state_set(
         nint state, int option, void* value);
-
-    [LibraryImport(LibraryName)]
-    internal static partial int ghostty_render_state_colors_get(
-        nint state, void* out_colors);
 
     // --- RenderState row iterator ---
 
@@ -98,7 +90,7 @@ internal static unsafe partial class NativeMethods
     internal static partial int ghostty_render_state_row_get(
         nint iterator, int data, void* @out);
 
-    // purrtty addition: GhosttyRenderStateRowOption (DIRTY=0) — clears the
+    // purrtty addition: GhosttyRenderStateRowOption (DIRTY=1) — clears the
     // per-row dirty flag for the row the iterator is positioned on.
     [LibraryImport(LibraryName)]
     internal static partial int ghostty_render_state_row_set(
@@ -141,11 +133,11 @@ internal static unsafe partial class NativeMethods
     internal static partial void ghostty_key_encoder_free(nint encoder);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_key_encoder_setopt(
+    internal static partial int ghostty_key_encoder_set(
         nint encoder, int option, void* value);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_key_encoder_setopt_from_terminal(
+    internal static partial int ghostty_key_encoder_set_from_terminal(
         nint encoder, nint terminal);
 
     [LibraryImport(LibraryName)]
@@ -162,15 +154,15 @@ internal static unsafe partial class NativeMethods
     internal static partial void ghostty_mouse_encoder_free(nint encoder);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_encoder_setopt(
+    internal static partial int ghostty_mouse_encoder_set(
         nint encoder, int option, void* value);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_encoder_setopt_from_terminal(
+    internal static partial int ghostty_mouse_encoder_set_from_terminal(
         nint encoder, nint terminal);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_encoder_reset(nint encoder);
+    internal static partial int ghostty_mouse_encoder_reset(nint encoder);
 
     [LibraryImport(LibraryName)]
     internal static partial int ghostty_mouse_encoder_encode(
@@ -186,19 +178,19 @@ internal static unsafe partial class NativeMethods
     internal static partial void ghostty_mouse_event_free(nint mouse_event);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_event_set_action(nint mouse_event, int action);
+    internal static partial int ghostty_mouse_event_set_action(nint mouse_event, int action);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_event_set_button(nint mouse_event, int button);
+    internal static partial int ghostty_mouse_event_set_button(nint mouse_event, int button);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_event_clear_button(nint mouse_event);
+    internal static partial int ghostty_mouse_event_clear_button(nint mouse_event);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_event_set_mods(nint mouse_event, ushort mods);
+    internal static partial int ghostty_mouse_event_set_mods(nint mouse_event, ushort mods);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_mouse_event_set_position(nint mouse_event, GhosttyMousePositionNative position);
+    internal static partial int ghostty_mouse_event_set_position(nint mouse_event, GhosttyMousePositionNative position);
 
     // --- Key event ---
 
@@ -210,19 +202,19 @@ internal static unsafe partial class NativeMethods
     internal static partial void ghostty_key_event_free(nint key_event);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_key_event_set_action(nint key_event, int action);
+    internal static partial int ghostty_key_event_set_action(nint key_event, int action);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_key_event_set_key(nint key_event, int key);
+    internal static partial int ghostty_key_event_set_key(nint key_event, int key);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_key_event_set_mods(nint key_event, ushort mods);
+    internal static partial int ghostty_key_event_set_mods(nint key_event, ushort mods);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_key_event_set_utf8(nint key_event, byte* utf8, nuint len);
+    internal static partial int ghostty_key_event_set_utf8(nint key_event, GhosttyStringNative utf8);
 
     [LibraryImport(LibraryName)]
-    internal static partial void ghostty_key_event_set_unshifted_codepoint(nint key_event, uint codepoint);
+    internal static partial int ghostty_key_event_set_unshifted_codepoint(nint key_event, uint codepoint);
 
     // --- Grid ref introspection ---
 
@@ -239,9 +231,25 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(LibraryName)]
     internal static partial int ghostty_grid_ref_style(void* gridRef, void* @out);
 
+    // --- Formatter (selection -> clipboard text) ---
+
+    [LibraryImport(LibraryName)]
+    internal static partial int ghostty_formatter_terminal_new(
+        nint allocator, nint* formatter, nint terminal);
+
+    [LibraryImport(LibraryName)]
+    internal static partial int ghostty_formatter_set(nint formatter, int option, void* value);
+
+    [LibraryImport(LibraryName)]
+    internal static partial int ghostty_formatter_format_alloc(
+        nint formatter, nint allocator, byte** out_ptr, nuint* out_len);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void ghostty_formatter_free(nint formatter);
+
     // --- Allocator ---
     // Only the free side is wrapped: the one native-allocated buffer purrtty
-    // receives is the selection-format result (Terminal.GetSelectionText).
+    // receives is the formatter result (Terminal.GetSelectionText).
 
     [LibraryImport(LibraryName)]
     internal static partial void ghostty_free(nint allocator, byte* ptr, nuint len);
@@ -294,15 +302,6 @@ internal static unsafe partial class NativeMethods
         nint iter, nint image, nint terminal, void* @out);
 }
 
-// Native struct matching GhosttyTerminalOptions: { uint16_t cols, uint16_t rows, size_t max_scrollback }
-[StructLayout(LayoutKind.Sequential)]
-internal struct GhosttyTerminalOptionsNative
-{
-    public ushort Cols;
-    public ushort Rows;
-    public nuint MaxScrollback;
-}
-
 // Native struct matching GhosttyPoint: { GhosttyPointTag tag, GhosttyPointValue value }
 // GhosttyPointValue is a union { GhosttyPointCoordinate coordinate, uint64_t _padding[2] } = 16 bytes
 // GhosttyPointCoordinate is { uint16_t x, uint32_t y } = 8 bytes
@@ -318,7 +317,8 @@ internal struct GhosttyPointNative
     private ulong _pad2;  // remaining 8 bytes of 16-byte union
 }
 
-// Native struct matching GhosttyTerminalScrollViewport: { tag (int), value (union with intptr_t delta + padding) }
+// Native struct matching GhosttyTerminalScrollViewport: { tag (int), value (16-byte union: intptr_t delta |
+// size_t row | intptr_t delta_prompt | uint64_t _padding[2]) } = 24 bytes.
 [StructLayout(LayoutKind.Sequential)]
 internal struct GhosttyTerminalScrollViewportNative
 {
@@ -346,11 +346,11 @@ internal struct GhosttyStringNative
     public nuint Len;
 }
 
-// Native struct matching GhosttyGridRef: { size_t size, void* node, uint16_t x, uint16_t y }
+// Native struct matching GhosttyGridRef (1.0 ABI, 16 bytes): { void* node, uint16_t x, uint16_t y }.
+// Not a sized struct since 1.0 (the leading size field was dropped).
 [StructLayout(LayoutKind.Sequential)]
 internal struct GhosttyGridRefNative
 {
-    public nuint Size;
     public nint Node;
     public ushort X;
     public ushort Y;
@@ -375,11 +375,11 @@ internal struct GhosttyBufferNative
     public nuint Len;
 }
 
-// Native struct matching GhosttySelection (sized struct, 64 bytes, align 8).
+// Native struct matching GhosttySelection (1.0 ABI, 40 bytes, align 8):
+// { GhosttyGridRef start, GhosttyGridRef end, bool rectangle }. No leading size field since 1.0.
 [StructLayout(LayoutKind.Sequential)]
 internal unsafe struct GhosttySelectionNative
 {
-    public nuint Size;
     public GhosttyGridRefNative Start;
     public GhosttyGridRefNative End;
     public byte Rectangle;

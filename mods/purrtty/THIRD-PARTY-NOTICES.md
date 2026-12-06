@@ -12,20 +12,26 @@ purrTTY incorporates the third-party components below. Full license texts ship i
 
 ## libghostty-vt (Ghostty)
 
-- **Upstream:** https://github.com/ghostty-org/ghostty
-- **License:** MIT
-- **Description:** The native VT engine. Pinned (not forked); built from source and
-  distributed as prebuilt shared libraries under `vendor/Ghostty.Vt/native/<rid>/`
-  (osx-arm64, win-x64, linux-x64).
+- **Shipped as:** `libghostty-vt.so`, `libghostty-vt.dylib`, `ghostty-vt.dll`
+- **Upstream:** https://github.com/ghostty-org/ghostty (https://lib.ghostty.org/vt/)
+- **License:** MIT — see `third-party-licenses/LICENSE.ghostty`.
+- **Description:** The native VT engine. Built unmodified from the official libghostty-vt release
+  (version and checksums in `vendor/Ghostty.Vt/libghostty-vt.env`) by
+  `vendor/Ghostty.Vt/build-native.sh`, for osx-arm64, win-x64 and linux-x64.
 
 ### Statically linked into the native library
 
-The prebuilt libghostty-vt binaries statically link the following:
+Per the release's `deps/libghostty-vt-third-party.json`, the libghostty-vt binaries statically link:
 
 - **Highway** — https://github.com/google/highway — Apache-2.0 (alternatively BSD-3-Clause);
   see `third-party-licenses/LICENSE.highway` and `LICENSE.highway-BSD3`.
 - **simdutf** — https://github.com/simdutf/simdutf — MIT (alternatively Apache-2.0);
   see `third-party-licenses/LICENSE.simdutf`.
+- **uucode** — https://github.com/jacobsandlund/uucode — MIT, with Unicode data under Unicode-3.0;
+  see `third-party-licenses/LICENSE.uucode` and `LICENSE.unicode`.
+- **Wuffs** — https://github.com/google/wuffs — MIT (alternatively Apache-2.0);
+  see `third-party-licenses/LICENSE.wuffs`.
+- **translate-c** — https://github.com/ziglang/translate-c — MIT; see `third-party-licenses/LICENSE.translate-c`.
 
 ## Tomlyn
 

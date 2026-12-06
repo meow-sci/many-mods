@@ -38,24 +38,27 @@
   </ItemGroup>
 
   <!--
-    Native libghostty-vt, one shared library per supported RID, checked into
-    source control under native/<rid>/ (build commands in README.md). ALL of
-    them are copied flat next to the built assembly on every build, regardless
-    of host OS — the per-platform filenames (libghostty-vt.dylib /
-    ghostty-vt.dll / libghostty-vt.so) never collide, and NativeLibraryResolver
-    picks the one matching the running OS at runtime. A build from any host
-    therefore produces one platform-agnostic output that runs on macOS,
-    Windows, and Linux (the GameMod project stages the same files beside
-    purrTTY.GameMod.dll for KSA's plugin ALC as ModContent).
+    Native libghostty-vt, one shared library per supported RID under native/<rid>/. They are NOT in
+    source control: build-native.sh cross-compiles all three from the official libghostty-vt release
+    pinned in libghostty-vt.env (CI does this once on Linux; locally run it once after a clone or a
+    pin bump). ALL of them are copied flat next to the built assembly on every build, regardless of
+    host OS. The per-platform filenames (libghostty-vt.dylib / ghostty-vt.dll / libghostty-vt.so)
+    never collide, and NativeLibraryResolver picks the one matching the running OS at runtime, so a
+    build from any host produces one platform-agnostic output that runs on macOS, Windows and Linux
+    (the GameMod project stages the same files beside purrTTY.GameMod.dll as ModContent).
 
-    These MUST be the shared libraries (e.g. zig-out/bin/ghostty-vt.dll) — NOT
-    the static archive (ghostty-vt-static.lib) nor the import lib
-    (ghostty-vt.lib); neither can be loaded at runtime by P/Invoke.
-
-    If two RIDs of the same OS are ever added (osx-x64, linux-arm64, ...) the
-    flat filenames collide; switch to the runtimes/<rid>/native output layout,
-    which NativeLibraryResolver already probes.
+    If two RIDs of the same OS are ever added (osx-x64, linux-arm64, ...) the flat filenames
+    collide; switch to the runtimes/<rid>/native output layout, which NativeLibraryResolver
+    already probes.
   -->
+  <ItemGroup>
+    <GhosttyVtNative Include="native/osx-arm64/libghostty-vt.dylib;native/win-x64/ghostty-vt.dll;native/linux-x64/libghostty-vt.so" />
+  </ItemGroup>
+  <Target Name="CheckGhosttyVtNatives" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('%(GhosttyVtNative.FullPath)')"
+           Text="Missing native libghostty-vt: %(GhosttyVtNative.Identity). Build the natives first (needs Zig, see vendor/Ghostty.Vt/README.md): bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh" />
+  </Target>
+
   <ItemGroup>
     <None Include="native/osx-arm64/libghostty-vt.dylib" Link="libghostty-vt.dylib">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

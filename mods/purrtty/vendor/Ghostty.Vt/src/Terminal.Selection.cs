@@ -13,15 +13,18 @@ namespace Ghostty.Vt;
 // select-all, and copy without the gesture timing machinery.
 public sealed unsafe partial class Terminal
 {
-    private const int OptSelection = 21;        // GHOSTTY_TERMINAL_OPT_SELECTION
-    private const int OptDefaultCursorStyle = 22; // GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_STYLE
-    private const int OptDefaultCursorBlink = 23; // GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_BLINK
-    private const int DataSelection = 31;       // GHOSTTY_TERMINAL_DATA_SELECTION
+    private const int DataSelection = (int)TerminalData.Selection;
+
+    // GhosttyFormatterOption (formatter.h)
+    private const int FormatterOptEmit = 1;
+    private const int FormatterOptUnwrap = 2;
+    private const int FormatterOptTrim = 3;
+    private const int FormatterOptSelection = 4;
 
     /// <summary>
     /// Sets the default cursor style applied on DECSCUSR reset (CSI 0 q).
     /// Pass <see langword="null"/> to revert to libghostty's built-in default
-    /// (block). The native enum is BAR=0, BLOCK=1, UNDERLINE=2, BLOCK_HOLLOW=3,
+    /// (block). The native GhosttyCursorStyle is BAR=0, BLOCK=1, UNDERLINE=2, BLOCK_HOLLOW=3,
     /// matching <see cref="CursorVisualStyle"/>.
     /// </summary>
     public void SetDefaultCursorStyle(CursorVisualStyle? style)
@@ -85,7 +88,6 @@ public sealed unsafe partial class Terminal
         ObjectDisposedException.ThrowIf(NativeHandle == nint.Zero, this);
         var sel = new GhosttySelectionNative
         {
-            Size = (nuint)sizeof(GhosttySelectionNative),
             Start = start.Native,
             End = end.Native,
             Rectangle = (byte)(rectangle ? 1 : 0),
@@ -103,10 +105,7 @@ public sealed unsafe partial class Terminal
         get
         {
             ObjectDisposedException.ThrowIf(NativeHandle == nint.Zero, this);
-            // Sized struct: the documented ABI requires Size set even on out
-            // params (the current pin happens to overwrite without checking,
-            // but honor the contract so a pin bump can't break this).
-            var sel = new GhosttySelectionNative { Size = (nuint)sizeof(GhosttySelectionNative) };
+            var sel = default(GhosttySelectionNative);
             return NativeMethods.ghostty_terminal_get(NativeHandle, DataSelection, &sel) == 0;
         }
     }
@@ -132,7 +131,7 @@ public sealed unsafe partial class Terminal
             BoundaryCodepoints = null,
             BoundaryCodepointsLen = 0,
         };
-        var sel = new GhosttySelectionNative { Size = (nuint)sizeof(GhosttySelectionNative) };
+        var sel = default(GhosttySelectionNative);
         if (NativeMethods.ghostty_terminal_select_word(NativeHandle, &opts, &sel) != 0)
             return false;
         NativeMethods.ghostty_terminal_set(NativeHandle, OptSelection, &sel);
@@ -154,7 +153,7 @@ public sealed unsafe partial class Terminal
             WhitespaceLen = 0,
             SemanticPromptBoundary = 0,
         };
-        var sel = new GhosttySelectionNative { Size = (nuint)sizeof(GhosttySelectionNative) };
+        var sel = default(GhosttySelectionNative);
         if (NativeMethods.ghostty_terminal_select_line(NativeHandle, &opts, &sel) != 0)
             return false;
         NativeMethods.ghostty_terminal_set(NativeHandle, OptSelection, &sel);
@@ -168,7 +167,7 @@ public sealed unsafe partial class Terminal
     public bool SelectAll()
     {
         ObjectDisposedException.ThrowIf(NativeHandle == nint.Zero, this);
-        var sel = new GhosttySelectionNative { Size = (nuint)sizeof(GhosttySelectionNative) };
+        var sel = default(GhosttySelectionNative);
         if (NativeMethods.ghostty_terminal_select_all(NativeHandle, &sel) != 0)
             return false;
         NativeMethods.ghostty_terminal_set(NativeHandle, OptSelection, &sel);
@@ -182,29 +181,42 @@ public sealed unsafe partial class Terminal
     public string? GetSelectionText(bool unwrap = true, bool trim = true)
     {
         ObjectDisposedException.ThrowIf(NativeHandle == nint.Zero, this);
-        var opts = new GhosttyTerminalSelectionFormatOptionsNative
-        {
-            Size = (nuint)sizeof(GhosttyTerminalSelectionFormatOptionsNative),
-            Emit = (int)FormatterFormat.PlainText,
-            Unwrap = (byte)(unwrap ? 1 : 0),
-            Trim = (byte)(trim ? 1 : 0),
-            Selection = null, // use active selection
-        };
+
+        // The 1.0 ABI formats selections through a formatter bound to the terminal: read the
+        // active selection, hand the formatter a copy, and format just that.
+        var sel = default(GhosttySelectionNative);
+        if (NativeMethods.ghostty_terminal_get(NativeHandle, DataSelection, &sel) != 0)
+            return null;
+
+        nint formatter = nint.Zero;
+        if (NativeMethods.ghostty_formatter_terminal_new(nint.Zero, &formatter, NativeHandle) != 0
+            || formatter == nint.Zero)
+            return null;
 
         byte* ptr = null;
         nuint len = 0;
-        int result = NativeMethods.ghostty_terminal_selection_format_alloc(
-            NativeHandle, nint.Zero, opts, &ptr, &len);
-        if (result != 0 || ptr is null || len == 0)
-            return null;
-
         try
         {
+            int emit = (int)FormatterFormat.PlainText;
+            byte unwrapValue = (byte)(unwrap ? 1 : 0);
+            byte trimValue = (byte)(trim ? 1 : 0);
+            if (NativeMethods.ghostty_formatter_set(formatter, FormatterOptEmit, &emit) != 0
+                || NativeMethods.ghostty_formatter_set(formatter, FormatterOptUnwrap, &unwrapValue) != 0
+                || NativeMethods.ghostty_formatter_set(formatter, FormatterOptTrim, &trimValue) != 0
+                || NativeMethods.ghostty_formatter_set(formatter, FormatterOptSelection, &sel) != 0
+                || NativeMethods.ghostty_formatter_format_alloc(formatter, nint.Zero, &ptr, &len) != 0
+                || ptr is null || len == 0)
+            {
+                return null;
+            }
+
             return Marshal.PtrToStringUTF8((nint)ptr, (int)len);
         }
         finally
         {
-            NativeMethods.ghostty_free(nint.Zero, ptr, len);
+            if (ptr is not null)
+                NativeMethods.ghostty_free(nint.Zero, ptr, len);
+            NativeMethods.ghostty_formatter_free(formatter);
         }
     }
 }
