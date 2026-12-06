@@ -163,6 +163,21 @@ public sealed class UnixProcessManagerTests
     }
 
     [Test]
+    public void MacControllingTerminalShim_ExecsTheProgramWithItsArgv0()
+    {
+        var (program, argv0, arguments) = UnixPtySpawner.WrapForControllingTerminal(
+            "/usr/bin/login", "/usr/bin/login", ["-flp", "meow"], "/dev/ttys004");
+
+        Assert.That(program, Is.EqualTo("/bin/bash"));
+        Assert.That(argv0, Is.EqualTo("/bin/bash"));
+        Assert.That(arguments, Is.EqualTo(new[]
+        {
+            "--noprofile", "--norc", "-c", UnixPtySpawner.MacCttyShimScript, "purrTTY",
+            "/dev/ttys004", "/usr/bin/login", "/usr/bin/login", "-flp", "meow",
+        }));
+    }
+
+    [Test]
     public async Task CtrlC_InterruptsTheForegroundProcessGroup()
     {
         // ^C becomes SIGINT only for the foreground process group of the pty's session, which

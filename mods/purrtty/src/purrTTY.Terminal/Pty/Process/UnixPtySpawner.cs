@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.Extensions.Logging;
 
@@ -8,9 +9,12 @@ namespace purrTTY.Core.Terminal.Process;
 /// <summary>
 ///     Allocates a PTY pair and spawns the shell attached to it (Linux + macOS).
 ///     The child is created with posix_spawnp using POSIX_SPAWN_SETSID plus an
-///     addopen of the slave onto stdin: a fresh session leader opening a tty
-///     acquires it as the controlling terminal on both Linux and BSD/macOS, so the
-///     child gets full job control without any fork/ioctl dance in managed code.
+///     addopen of the slave onto stdin. On Linux (glibc, musl) setsid runs before the
+///     file actions, so the new session leader acquires the tty as its controlling
+///     terminal when it opens it. macOS runs the file actions first, so there the child
+///     is started through a <c>/bin/bash</c> shim that reopens the tty as session leader
+///     and execs the real program (<see cref="WrapForControllingTerminal"/>). Either way
+///     the child gets full job control without any fork/ioctl dance in managed code.
 ///     Signal dispositions are reset to default in the child (the .NET runtime
 ///     ignores SIGPIPE process-wide and SIG_IGN survives exec, which would break
 ///     pipelines inside the spawned shell).
@@ -103,9 +107,28 @@ internal static class UnixPtySpawner
                         slavePath, Marshal.GetLastPInvokeErrorMessage());
                 }
 
+                string program = shellPath;
+                string childArgv0 = argv0 ?? shellPath;
+                string[] childArguments = arguments;
+                bool shimmed = false;
+                if (OperatingSystem.IsMacOS() && File.Exists(MacCttyShimPath)
+                    && ResolveExecutable(shellPath) is { } resolvedProgram)
+                {
+                    // A program that does not resolve is spawned directly, so posix_spawnp
+                    // still reports it as a ProcessStartException.
+                    (program, childArgv0, childArguments) =
+                        WrapForControllingTerminal(resolvedProgram, childArgv0, arguments, slavePath);
+                    shimmed = true;
+                }
+
                 int pid = SpawnChild(
-                    shellPath, argv0 ?? shellPath, arguments, workingDirectory, environmentOverrides,
+                    program, childArgv0, childArguments, workingDirectory, environmentOverrides,
                     environmentShell ?? shellPath, slavePath);
+                if (shimmed)
+                {
+                    AwaitControllingTerminal(masterFd, pid, slavePath, logger);
+                }
+
                 return new SpawnResult(masterFd, pid, slavePath);
             }
             finally
@@ -237,6 +260,89 @@ internal static class UnixPtySpawner
                 Marshal.FreeCoTaskMem(ptr);
             }
         }
+    }
+
+    internal const string MacCttyShimPath = "/bin/bash";
+
+    /// <summary>
+    ///     The shim's script: <c>$1</c> is the pty slave, <c>$2</c> the program, <c>$3</c> its
+    ///     argv[0] and the rest its arguments. Opening the slave without <c>O_NOCTTY</c> as a
+    ///     session leader with no controlling terminal makes it the controlling terminal, and the
+    ///     terminal stays after the descriptor closes. <c>exec</c> keeps the pid, so the spawned
+    ///     pid is still the session leader and the process the manager tracks and signals.
+    /// </summary>
+    internal const string MacCttyShimScript =
+        "{ : <\"$1\"; } 2>/dev/null; p=$2 a=$3; shift 3; exec -a \"$a\" \"$p\" \"$@\"";
+
+    /// <summary>
+    ///     macOS: wraps a launch so the pty becomes the child's controlling terminal. XNU's
+    ///     posix_spawn runs the file actions (the addopen of the slave) before
+    ///     <c>POSIX_SPAWN_SETSID</c>, while the child still belongs to the game's session, so the
+    ///     open does not attach the tty and setsid then leaves the child with none: /dev/tty fails
+    ///     with ENXIO ("device not configured", e.g. atuin's search), ^C/^Z signal nothing and
+    ///     closing the master sends no SIGHUP. Only the session leader itself can attach a tty
+    ///     after setsid, so <c>/bin/bash</c>, which exists on every macOS, does it and then execs
+    ///     the real program in place.
+    ///     Platform-independent so it can be unit tested.
+    /// </summary>
+    internal static (string Program, string Argv0, string[] Arguments) WrapForControllingTerminal(
+        string program, string argv0, IReadOnlyList<string> arguments, string slavePath)
+        => (MacCttyShimPath, MacCttyShimPath,
+            ["--noprofile", "--norc", "-c", MacCttyShimScript, "purrTTY", slavePath, program, argv0, .. arguments]);
+
+    /// <summary>
+    ///     Returns once the shim has attached the pty (the tty's foreground process group becomes
+    ///     the child's, read through the master), so a returned spawn has its controlling terminal
+    ///     as on Linux. Without this wait, a master closed before the shim opened the slave (the
+    ///     game exiting right after a spawn) would leave the shim blocked in that open forever,
+    ///     waiting for a carrier that never comes, and no hangup could reach it. Takes a few ms.
+    /// </summary>
+    private static void AwaitControllingTerminal(int masterFd, int pid, string slavePath, ILogger? logger)
+    {
+        var deadline = Environment.TickCount64 + 2_000;
+        while (UnixPtyNative.tcgetpgrp(masterFd) != pid)
+        {
+            if (Environment.TickCount64 >= deadline)
+            {
+                logger?.LogWarning(
+                    "The shell (pid {Pid}) did not take {Slave} as its controlling terminal within 2 s",
+                    pid, slavePath);
+                return;
+            }
+
+            Thread.Sleep(1);
+        }
+    }
+
+    /// <summary>
+    ///     The program as posix_spawnp would find it: a path containing '/' as is, otherwise the
+    ///     first executable match on this process's PATH. Null when it does not exist.
+    /// </summary>
+    [UnsupportedOSPlatform("windows")]
+    private static string? ResolveExecutable(string program)
+    {
+        if (program.Contains('/'))
+        {
+            return File.Exists(program) ? program : null;
+        }
+
+        string? path = Environment.GetEnvironmentVariable("PATH");
+        if (string.IsNullOrEmpty(path))
+        {
+            path = "/usr/bin:/bin";
+        }
+
+        foreach (string directory in path.Split(':'))
+        {
+            string candidate = Path.Combine(directory.Length == 0 ? "." : directory, program);
+            if (File.Exists(candidate)
+                && (File.GetUnixFileMode(candidate) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0)
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     private static int OpenSlave(string slavePath, string shellPath)

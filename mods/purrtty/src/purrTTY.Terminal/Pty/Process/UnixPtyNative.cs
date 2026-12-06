@@ -220,6 +220,13 @@ internal static class UnixPtyNative
     [DllImport(Libc, SetLastError = true)]
     internal static extern int kill(int pid, int signal);
 
+    /// <summary>
+    ///     On a pty master this reports the slave's foreground process group (0 while it has
+    ///     none) without the master being the caller's controlling terminal.
+    /// </summary>
+    [DllImport(Libc, SetLastError = true)]
+    internal static extern int tcgetpgrp(int fd);
+
     [DllImport(Libc, SetLastError = true)]
     internal static extern int waitpid(int pid, out int status, int options);
 

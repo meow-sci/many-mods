@@ -2,6 +2,10 @@
 
 ## 2026-12-06
 
+* macOS shells now get the pty as their controlling terminal, so `/dev/tty` opens (atuin's
+  up-arrow search failed with "device not configured: /dev/tty"), ^C and ^Z signal the foreground
+  job, and closing the terminal sends SIGHUP. XNU's `posix_spawn` runs file actions before setsid,
+  so macOS spawns go through a `/bin/bash` shim. Added the sub-bullet on this to [Gotchas](gotchas.md) 16.
 * macOS keys now work like Ghostty: Ctrl+key reaches the shell (Dear ImGui reports Cmd as Ctrl on
   macOS, and the encoder used to send Cmd+L as `^L`), Cmd never reaches the PTY (Cmd+C/V copy and
   paste), and Option is Alt (`macos-option-as-alt = true`). Alt+punctuation now encodes on every

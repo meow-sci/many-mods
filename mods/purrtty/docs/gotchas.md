@@ -137,11 +137,27 @@ tags: [gotchas, design, threading, rendering]
 
 16. **The Unix PTY backend is deliberately fork-free.** `UnixPtySpawner` uses
     `posix_openpt` + `posix_spawnp` (SETSID + addopen of the slave onto stdin → the child acquires
-    the pty as controlling terminal on both Linux and macOS; SETSIGDEF/SETSIGMASK reset signal
+    the pty as controlling terminal; on macOS only through the bash shim below; SETSIGDEF/SETSIGMASK reset signal
     state because .NET ignores SIGPIPE process-wide and SIG_IGN survives exec, which would break
     pipelines in the shell). Never switch this to `fork()`/`forkpty()`: forking the multi-GB,
     heavily-threaded game process risks allocator-lock deadlocks in the child and ENOMEM under
     strict overcommit. Hard-won specifics encoded in the implementation:
+    - **macOS needs a shim for the controlling terminal.** XNU's `posix_spawn` runs the file actions
+      before `POSIX_SPAWN_SETSID` (glibc and musl run setsid first), so the slave is opened while the
+      child is still in the game's session and setsid then leaves it with no controlling terminal:
+      `/dev/tty` fails with ENXIO (atuin's up-arrow search: "device not configured: /dev/tty"), ^C/^Z
+      signal nothing and closing the master sends no SIGHUP. `tty` still prints the slave, because it
+      is only `ttyname(0)`. Every macOS spawn therefore runs `/bin/bash --noprofile --norc -c
+      UnixPtySpawner.MacCttyShimScript`, which opens the slave without `O_NOCTTY` as the new session
+      leader (attaching it) and `exec -a`s the real program, keeping the pid. A program that does
+      not resolve is spawned directly so it still fails as `ProcessStartException`. `Spawn` then
+      waits (a few ms, 2 s cap) until `tcgetpgrp` on the master reports the child's group: a master
+      closed before the shim's open would leave the shim blocked in that open forever, waiting for a
+      carrier, and out of reach of any hangup (`ClosingMaster_WithoutStop_HangsUpShell` caught it).
+      `UnixProcessManagerTests.Pty_IsTheControllingTerminal_SoDevTtyOpens`,
+      `CtrlC_InterruptsTheForegroundProcessGroup` and `MacLoginShellTests` (login path) guard it.
+      The first two probe under `/bin/dash`: macOS's `/bin/sh` is bash, which opens the tty itself
+      at startup and so acquires it even without the shim, hiding the bug (zsh, dash and python do not).
     - **winsize must be set on a slave fd** (parent opens the slave `O_NOCTTY`, ioctls, closes it
       after spawn) — set on the master before the slave ever opens, it does not stick.
     - **`ioctl` is variadic and Apple arm64 passes variadic args on the stack** — a plain 3-arg
