@@ -29,6 +29,7 @@ retention = load('release-retention')
 stamp = load('stamp-release-version')
 archive = load('check-release-archive')
 stage_check = load('validate-stage')
+changelog = load('changelog')
 
 
 def release(number, tag, prerelease=False, draft=False, published='2026-12-01T00:00:00Z'):
@@ -155,6 +156,17 @@ class StageAndArchive(unittest.TestCase):
             project.write_text('<Project><PropertyGroup><Version>2.2.0</Version></PropertyGroup></Project>')
             with self.assertRaises(ValueError):
                 stage_check.check(stage, 'demo-mod', project, source)
+
+
+class ConventionalCommits(unittest.TestCase):
+    def test_subjects(self):
+        good = ['feat(sky-fawkes): add trail', 'fix: x', 'feat(purrtty,unscience)!: drop y', 'chore(repo): z',
+                'build(deps): bump']
+        bad = ['Add trail', 'feat:missing space', 'Feat(x): y', 'feature(x): y', 'feat(Sky): y', 'feat(x):  ']
+        for subject in good:
+            self.assertIsNotNone(changelog.parse(subject), subject)
+        for subject in bad:
+            self.assertIsNone(changelog.parse(subject), subject)
 
 
 if __name__ == '__main__':

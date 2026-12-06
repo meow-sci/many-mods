@@ -1,0 +1,22 @@
+name: commits
+
+# Every commit on a pull request must be a Conventional Commit (AGENTS.md, "Commits"): per-mod changelogs
+# and release descriptions are generated from them.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check commit subjects
+        run: python3 tools/release/changelog.py check "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"

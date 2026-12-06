@@ -8,6 +8,7 @@ on:
     paths: &mod-paths
       - 'mods/wobbly-windows/**'
       - '!mods/wobbly-windows/docs/**'
+      - '!mods/wobbly-windows/CHANGELOG.md'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

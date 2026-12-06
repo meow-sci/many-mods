@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Per-mod changelogs from Conventional Commits.
+
+A commit belongs to a mod's changelog when its scope names the mod (`feat(sky-fawkes): ...`) or it changes
+a file under mods/<mod-id>/ outside docs/ and CHANGELOG.md. Only user-facing types are listed:
+feat, fix, perf, revert, and anything marked breaking (`feat!:` or a `BREAKING CHANGE:` footer).
+Everything else (docs, chore, ci, build, refactor, test, style) is left out unless breaking.
+
+    changelog.py notes  --mod-id ID --version V [--to REF] [--channel main|beta] [--date YYYY-MM-DD]
+        Markdown for one release: commits since the mod's previous release tag (for a stable release,
+        the previous stable tag, so betas roll up into it). Printed to stdout.
+    changelog.py update --mod-id ID --version V [--to REF] [--date YYYY-MM-DD]
+        Prepend that section to mods/<id>/CHANGELOG.md (stable releases only).
+    changelog.py check  <rev-range>
+        Fail if any commit subject in the range is not a Conventional Commit.
+"""
+import argparse
+import datetime
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+TYPES = ('feat', 'fix', 'perf', 'revert', 'refactor', 'docs', 'test', 'build', 'ci', 'chore', 'style')
+SUBJECT = re.compile(r'^(?P<type>[a-z]+)(?:\((?P<scope>[a-z0-9][a-z0-9.,/-]*)\))?(?P<breaking>!)?: (?P<text>\S.*)$')
+SECTIONS = (('breaking', 'Breaking changes'), ('feat', 'Features'), ('fix', 'Fixes'),
+            ('perf', 'Performance'), ('revert', 'Reverts'))
+SEPARATOR = '\x1e'
+FIELD = '\x1f'
+EXEMPT = (re.compile(r'^Merge '), re.compile(r'^Revert "'), re.compile(r'^(fixup|squash|amend)! '))
+
+
+def git(*args):
+    return subprocess.run(['git', '-C', str(ROOT), *args], check=True, capture_output=True, text=True).stdout
+
+
+def parse(subject):
+    match = SUBJECT.match(subject)
+    if not match or match['type'] not in TYPES:
+        return None
+    return match
+
+
+def previous_tag(mod_id, channel, before):
+    """Newest earlier release tag of this mod reachable from `before` (stable only, for stable notes)."""
+    suffix = '' if channel == 'main' else '(-beta)?'
+    pattern = re.compile(re.escape(mod_id) + r'-[1-9][0-9]*\.[1-9][0-9]*\.0' + suffix + '$')
+    tags = git('tag', '--merged', before, '--sort=-creatordate', '--list', f'{mod_id}-*').split()
+    current = None
+    for tag in tags:
+        if pattern.fullmatch(tag) and git('rev-parse', f'{tag}^{{commit}}').strip() != git('rev-parse', f'{before}^{{commit}}').strip():
+            current = tag
+            break
+    return current
+
+
+def commits(mod_id, since, to):
+    rev = f'{since}..{to}' if since else to
+    out = git('log', '--no-merges', f'--format=%H{FIELD}%s{FIELD}%b{SEPARATOR}', rev)
+    paths = set(git('log', '--no-merges', '--format=%H', rev, '--',
+                    f'mods/{mod_id}/', f':(exclude)mods/{mod_id}/docs/', f':(exclude)mods/{mod_id}/CHANGELOG.md').split())
+    result = []
+    for record in out.split(SEPARATOR):
+        record = record.strip('\n')
+        if not record:
+            continue
+        sha, subject, body = (record.split(FIELD) + ['', ''])[:3]
+        match = parse(subject)
+        if not match:
+            continue
+        scopes = set((match['scope'] or '').split(','))
+        if mod_id not in scopes and sha not in paths:
+            continue
+        breaking = bool(match['breaking']) or bool(re.search(r'^BREAKING[ -]CHANGE: ', body, re.M))
+        kind = 'breaking' if breaking else match['type']
+        if kind not in dict(SECTIONS):
+            continue
+        text = match['text']
+        if match['scope'] and match['scope'] != mod_id:
+            text = f"**{match['scope']}:** {text}"
+        result.append((kind, f'{text} ({sha[:7]})'))
+    return result
+
+
+def section(mod_id, version, since, to, date):
+    entries = commits(mod_id, since, to)
+    lines = [f'## {version} ({date})', '']
+    if not entries:
+        lines += ['No user-facing changes; rebuilt from the current sources.', '']
+    for kind, title in SECTIONS:
+        items = [text for entry_kind, text in entries if entry_kind == kind]
+        if items:
+            lines += [f'### {title}', '', *[f'- {item}' for item in items], '']
+    return '\n'.join(lines).rstrip() + '\n'
+
+
+def update(mod_id, version, since, to, date):
+    path = ROOT / 'mods' / mod_id / 'CHANGELOG.md'
+    header = f'# Changelog\n\nStable releases of `{mod_id}`, generated from Conventional Commits (see AGENTS.md).\n'
+    existing = path.read_text() if path.exists() else header
+    if f'\n## {version} (' in existing:
+        return False
+    body = (existing[len(header):] if existing.startswith(header) else existing).strip('\n')
+    text = header + '\n' + section(mod_id, version, since, to, date)
+    if body:
+        text += '\n' + body + '\n'
+    path.write_text(text)
+    return True
+
+
+def check(rev_range):
+    bad = []
+    for line in git('log', '--no-merges', '--format=%h %s', rev_range).splitlines():
+        sha, _, subject = line.partition(' ')
+        if any(pattern.match(subject) for pattern in EXEMPT):
+            continue
+        if not parse(subject):
+            bad.append(f'{sha} {subject}')
+    if bad:
+        print('Not Conventional Commits (type(scope): subject; see AGENTS.md):', file=sys.stderr)
+        print('\n'.join(f'  {line}' for line in bad), file=sys.stderr)
+        return 1
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for name in ('notes', 'update'):
+        command = sub.add_parser(name)
+        command.add_argument('--mod-id', required=True)
+        command.add_argument('--version', required=True)
+        command.add_argument('--to', default='HEAD')
+        command.add_argument('--channel', choices=['main', 'beta'],
+                             default='main' if name == 'update' else None)
+        command.add_argument('--date', default=datetime.date.today().isoformat())
+    sub.add_parser('check').add_argument('range')
+    args = parser.parse_args()
+    if args.command == 'check':
+        return check(args.range)
+    channel = args.channel or ('beta' if args.version.endswith('-beta') else 'main')
+    since = previous_tag(args.mod_id, channel, args.to)
+    if args.command == 'notes':
+        sys.stdout.write(section(args.mod_id, args.version, since, args.to, args.date))
+    else:
+        print('updated' if update(args.mod_id, args.version, since, args.to, args.date) else 'unchanged')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
