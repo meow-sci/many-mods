@@ -16,8 +16,8 @@ namespace purrTTY.Display.Ghostty;
 /// <para>
 /// Modifiers are the physical keys (<see cref="TerminalModifiers"/>), so on macOS
 /// Ctrl is Ctrl, as in Ghostty, iTerm2 and Terminal.app. Cmd never reaches the
-/// PTY there: Cmd+C and Cmd+V copy and paste, and every other Cmd chord is
-/// dropped. Option is Alt (Ghostty's <c>macos-option-as-alt = true</c>, set on the
+/// PTY there: Cmd+C and Cmd+V copy and paste, Cmd+Left/Right/Backspace send
+/// Ghostty's ^A/^E/^U, and every other Cmd chord is dropped. Option is Alt (Ghostty's <c>macos-option-as-alt = true</c>, set on the
 /// engine's encoder by <c>Ghostty.Vt.KeyEncoder</c>): Option+key sends ESC + key,
 /// not the composed character. Option+Left/Right are word motion (ESC b / ESC f),
 /// Ghostty's default macOS keybinds (<see cref="MacTextEditingKeys"/>).
@@ -126,7 +126,8 @@ public static class TerminalInputEncoder
         if (OperatingSystem.IsMacOS())
         {
             // Cmd is the app's key on macOS (Ghostty, iTerm2, Terminal.app):
-            // Cmd+C/V copy and paste, and no Cmd chord ever reaches the shell.
+            // Cmd+C/V copy and paste, Ghostty's Cmd+Left/Right/Backspace binds
+            // send ^A/^E/^U, and no other Cmd chord ever reaches the shell.
             if (phys.Super)
             {
                 if (ImGui.IsKeyPressed(ImGuiKey.V))
@@ -136,6 +137,12 @@ public static class TerminalInputEncoder
                 else if (ImGui.IsKeyPressed(ImGuiKey.C))
                 {
                     Copy(session);
+                }
+                else
+                {
+                    SendMacCmdBind(session, phys, ImGuiKey.LeftArrow, TerminalKey.ArrowLeft, onInputSent);
+                    SendMacCmdBind(session, phys, ImGuiKey.RightArrow, TerminalKey.ArrowRight, onInputSent);
+                    SendMacCmdBind(session, phys, ImGuiKey.Backspace, TerminalKey.Backspace, onInputSent);
                 }
 
                 return;
@@ -259,6 +266,15 @@ public static class TerminalInputEncoder
                 chars[0] = ch;
                 Send(session, utf8[..System.Text.Encoding.UTF8.GetBytes(chars[..1], utf8)], onInputSent);
             }
+        }
+    }
+
+    private static void SendMacCmdBind(
+        TerminalSession session, TerminalModifiers phys, ImGuiKey imguiKey, TerminalKey key, Action? onInputSent)
+    {
+        if (ImGui.IsKeyPressed(imguiKey) && MacTextEditingKeys.Sequence(key, phys) is { } sequence)
+        {
+            Send(session, System.Text.Encoding.ASCII.GetBytes(sequence), onInputSent);
         }
     }
 

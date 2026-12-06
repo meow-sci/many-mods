@@ -685,4 +685,5 @@ tags: [gotchas, design, threading, rendering]
     in-game toggle hotkey still reads ImGui's swapped flags, so a binding saved as Ctrl is Cmd on
     macOS. Option+Left/Right send ESC b / ESC f (`MacTextEditingKeys`, Ghostty's default macOS
     binds, ahead of the encoder): the encoder's `\e[1;3D` is unbound in zsh/bash and prints `;3D`.
+    Cmd+Left/Right/Backspace send ^A/^E/^U (also Ghostty's), the only Cmd keys that reach the PTY.
     Pinned by `TerminalModifiersTests`, `KeyEncodingAltTests` and `MacTextEditingKeysTests`.

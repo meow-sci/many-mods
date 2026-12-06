@@ -9,7 +9,7 @@
 * macOS keys now work like Ghostty: Ctrl+key reaches the shell (Dear ImGui reports Cmd as Ctrl on
   macOS, and the encoder used to send Cmd+L as `^L`), Cmd never reaches the PTY (Cmd+C/V copy and
   paste), and Option is Alt (`macos-option-as-alt = true`). Alt+punctuation now encodes on every
-  platform. Option+Left/Right move by word (ESC b / ESC f), like Ghostty. Added [Gotchas](gotchas.md) 43.
+  platform. Option+Left/Right move by word (ESC b / ESC f) and Cmd+Left/Right/Backspace send ^A/^E/^U, like Ghostty. Added [Gotchas](gotchas.md) 43.
 * Kitty graphics images are now TerminalKit grid quads, drawn in windows and on in-world panels alike, with
   a texture budget, eviction, resend and immediate freeing of deleted images. Added the
   [Kitty images](text-renderer.md#kitty-images) section, rewrote [Gotchas](gotchas.md) 23 and retired-note 35,
