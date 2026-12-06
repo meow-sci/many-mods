@@ -23,6 +23,21 @@ Shared types should be `internal` so they never leak across mod boundaries.
 Within one mod, owned libraries as separate DLLs are fine (unscience ships its submod libraries); they are
 private to that mod's folder.
 
+# Standalone libraries (`libs/`)
+
+`libs/<Library>/` holds libraries meant to be reusable outside this repository's mods and outside KSA, with
+their own solution, tests and README. A mod ships them as DLLs in its own folder, so the rule above applies:
+**only one mod may ship a given library**, or two copies with the same assembly name would meet in the game
+process. A second consumer means either source-sharing it (a `.props` like `shared/`) or giving each
+consumer's copy a distinct assembly name. Current libraries:
+
+* `libs/TerminalKit` - terminal grid renderer for BRUTAL apps: frame model, text engine (FreeType and
+  HarfBuzz through `natives/fontstack`, sprite glyphs, atlases, hb-gpu) and the Vulkan renderer. Shipped by
+  purrtty, whose workflow lists `libs/TerminalKit/**` in its trigger paths.
+
+A change to a library rebuilds the mods that ship it. Commit scope: the library's name in lower case
+(`feat(terminalkit): ...`); use the mod id as well when players of that mod should see it.
+
 # Modules
 
 Each module documents itself in `shared/<Module>/README.md`. Current modules:

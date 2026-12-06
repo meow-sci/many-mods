@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <HostAssembly Include="Brutal.Core;Brutal.Logging;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Numerics;Brutal.Collections;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.ImGui.Extensions;Brutal.ShaderC;Brutal.Strings" />
+    <HostAssembly Include="Brutal.Core;Brutal.Logging;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Numerics;Brutal.Collections;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.ImGui.Extensions;Brutal.ShaderC;Brutal.Strings;Brutal.Interop" />
   </ItemGroup>
 
 </Project>
