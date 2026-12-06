@@ -25,7 +25,11 @@ internal unsafe struct GpuBuffer
 
     public readonly bool IsNull => Allocation.IsNull();
 
-    public static GpuBuffer Create(IVmaAllocator allocator, long size, VkBufferUsageFlags usage)
+    /// <param name="allocator">The VMA allocator.</param>
+    /// <param name="size">Bytes (rounded up to 16).</param>
+    /// <param name="usage">Buffer usage.</param>
+    /// <param name="preferHost">Staging: prefer system memory (<c>AUTO_PREFER_HOST</c>), keeping device-local host-visible memory for buffers the GPU reads every frame.</param>
+    public static GpuBuffer Create(IVmaAllocator allocator, long size, VkBufferUsageFlags usage, bool preferHost = false)
     {
         size = Math.Max(16, (size + 15) & ~15L);
         var bufferInfo = new VkBufferCreateInfo
@@ -36,7 +40,7 @@ internal unsafe struct GpuBuffer
         };
         var allocInfo = new VmaAllocationCreateInfo
         {
-            Usage = VmaMemoryUsage.AutoPreferDevice,
+            Usage = preferHost ? VmaMemoryUsage.AutoPreferHost : VmaMemoryUsage.AutoPreferDevice,
             Flags = VmaAllocationCreateFlags.HostAccessSequentialWriteBit | VmaAllocationCreateFlags.MappedBit,
             RequiredFlags = VkMemoryPropertyFlags.HostVisibleBit,
             Priority = 0.5f,

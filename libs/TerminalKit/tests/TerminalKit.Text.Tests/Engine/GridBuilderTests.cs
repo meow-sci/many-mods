@@ -191,4 +191,111 @@ public class GridBuilderTests
         Assert.That(all.Count(i => (i.Flags & 0xF) == (uint)GridInstanceKind.Solid), Is.EqualTo(3), "two underline strokes and a strikethrough");
         Assert.That(all.All(i => i.Y1 <= ch + 0.01f && i.Y0 >= -0.01f), Is.True);
     }
+
+    private static ImagePlacement Placement(int id, int col, int row, int cols, int rows, int z = 0) => new()
+    {
+        ImageId = id, Col = col, Row = row, WidthCells = cols, HeightCells = rows, Z = z,
+        ImageWidth = 100, ImageHeight = 50,
+    };
+
+    [Test]
+    public void ImagesLandInTheirZLayersAsSeparateRuns()
+    {
+        using var engine = TestFonts.Engine();
+        var builder = new GridBuilder(engine, GridSurface.Screen);
+        var frame = Frame(20, 6, "text over images");
+        frame.RowData[0].Cells[0].Bg = new RgbaColor(200, 0, 0);
+        frame.RowData[0].Version = 50;
+        frame.ImagePlacements =
+        [
+            Placement(3, 0, 0, 4, 2, z: 5),
+            Placement(1, 0, 0, 4, 2, z: GridBuilder.BelowBackgroundZ - 1),
+            Placement(2, 0, 0, 4, 2, z: -1),
+            Placement(4, 0, 0, 4, 2, z: 1),
+        ];
+        builder.Build(frame, TestFonts.Options(), new GridStyle { ForegroundOpacity = 0.5f });
+        var geo = builder.Geometry;
+        var all = geo.AsSpan().ToArray();
+        var kinds = all.Select(i => (GridInstanceKind)(i.Flags & 0xF)).ToArray();
+        int[] imageAt = Enumerable.Range(0, all.Length).Where(i => kinds[i] == GridInstanceKind.Image).ToArray();
+        Assert.That(geo.ImageCount, Is.EqualTo(4));
+        Assert.That(imageAt.Select(i => all[i].Data), Is.EqualTo(new uint[] { 1, 2, 4, 3 }), "layer, then z order");
+
+        int firstBg = Array.FindIndex(all, i => (i.Flags & 0xF) == 0 && i.Color == GridBuilder.Pack(new RgbaColor(200, 0, 0), 1f));
+        int firstGlyph = Array.FindIndex(kinds, k => k == GridInstanceKind.Mask);
+        Assert.That(imageAt[0], Is.LessThan(firstBg), "z < INT32_MIN/2: under the cell backgrounds");
+        Assert.That(imageAt[1], Is.GreaterThan(firstBg).And.LessThan(firstGlyph), "z < 0: between backgrounds and text");
+        Assert.That(imageAt[2], Is.GreaterThan(firstGlyph), "z >= 0: over the text");
+        Assert.That(all[imageAt[0]].Color >> 24, Is.EqualTo(128u), "foreground opacity applies");
+
+        var runs = geo.Runs.ToArray();
+        Assert.That(runs.Where(r => r.IsImage).Select(r => r.ImageId), Is.EqualTo(new[] { 1, 2, 4, 3 }));
+        Assert.That(runs.Sum(r => r.Count), Is.EqualTo(geo.Count), "runs cover every instance once");
+        for (int i = 1; i < runs.Length; i++)
+        {
+            Assert.That(runs[i].First, Is.EqualTo(runs[i - 1].First + runs[i - 1].Count));
+        }
+    }
+
+    [Test]
+    public void ImageQuadsFollowPixelSizeCropAndClip()
+    {
+        using var engine = TestFonts.Engine();
+        var builder = new GridBuilder(engine, GridSurface.Screen);
+        var frame = Frame(10, 4);
+        var m = engine.GetFontSet(TestFonts.Options()).Metrics;
+        frame.ImagePlacements =
+        [
+            // Natural size: 30 x 20 terminal pixels with 10 x 20 terminal cells = 3 cells by 1 cell.
+            new ImagePlacement
+            {
+                ImageId = 7, Col = 1, Row = 1, WidthCells = 3, HeightCells = 1, PixelWidth = 30, PixelHeight = 20,
+                CellPixelWidth = 10, CellPixelHeight = 20, ImageWidth = 30, ImageHeight = 20,
+                SrcX = 15, SrcWidth = 15,
+            },
+            // Scrolled half above the top: clipped, with the source cropped to match.
+            Placement(8, 0, -1, 2, 2),
+        ];
+        builder.Build(frame, TestFonts.Options(), new GridStyle());
+        var images = builder.Geometry.AsSpan().ToArray().Where(i => (i.Flags & 0xF) == (uint)GridInstanceKind.Image).ToArray();
+        var a = images.Single(i => i.Data == 7);
+        Assert.That(a.X0, Is.EqualTo(m.CellWidth));
+        Assert.That(a.X1 - a.X0, Is.EqualTo(3 * m.CellWidth).Within(1e-3));
+        Assert.That(a.Y1 - a.Y0, Is.EqualTo(m.CellHeight).Within(1e-3));
+        Assert.That((a.U0, a.U1, a.V0, a.V1), Is.EqualTo((0.5f, 1f, 0f, 1f)));
+
+        var b = images.Single(i => i.Data == 8);
+        Assert.That(b.Y0, Is.EqualTo(0f));
+        Assert.That(b.Y1, Is.EqualTo(m.CellHeight).Within(1e-3));
+        Assert.That(b.V0, Is.EqualTo(0.5f).Within(1e-5), "top half cropped away");
+        Assert.That(b.V1, Is.EqualTo(1f).Within(1e-5));
+    }
+
+    [Test]
+    public void SamePlacementsInANewArrayRebuildNothing()
+    {
+        using var engine = TestFonts.Engine();
+        var builder = new GridBuilder(engine, GridSurface.Screen);
+        var frame = Frame(20, 4, "hi");
+        var options = TestFonts.Options();
+        var style = new GridStyle();
+        frame.ImagePlacements = [Placement(1, 0, 0, 4, 2)];
+        Assert.That(builder.Build(frame, options, style), Is.True);
+        frame.ImagePlacements = [Placement(1, 0, 0, 4, 2)]; // the surface re-scanned: same contents
+        Assert.That(builder.Build(frame, options, style), Is.False);
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        bool changed = builder.Build(frame, options, style);
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.That(changed, Is.False);
+        Assert.That(allocated, Is.EqualTo(0));
+
+        frame.ImagePlacements = [Placement(1, 0, 1, 4, 2)]; // moved (scrolled)
+        Assert.That(builder.Build(frame, options, style), Is.True);
+        Assert.That(builder.RowsRebuilt, Is.EqualTo(0), "moving an image rebuilds no text");
+        frame.ImagePlacements = [];
+        Assert.That(builder.Build(frame, options, style), Is.True);
+        Assert.That(builder.Geometry.ImageCount, Is.EqualTo(0));
+        Assert.That(builder.Geometry.RunCount, Is.EqualTo(1));
+    }
 }

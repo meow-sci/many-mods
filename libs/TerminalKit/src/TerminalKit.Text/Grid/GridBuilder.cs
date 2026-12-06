@@ -9,7 +9,7 @@ namespace TerminalKit.Text.Grid;
 /// <summary>
 /// Turns a <see cref="TerminalFrame"/> into <see cref="GridGeometry"/>: background runs, selection,
 /// glyphs (atlas bitmaps on screen, hb-gpu outlines in the world), sprite glyphs, ligatures,
-/// decorations and the cursor, in draw order (all backgrounds, then all foregrounds).
+/// decorations, the cursor and kitty graphics image quads, in draw order (see <see cref="GridGeometry"/>).
 /// <para>
 /// Work is proportional to what changed: each row keeps its own instances, keyed by the row's
 /// <see cref="FrameRow.Version"/>, its selection, the cursor column (ligatures break at the cursor)
@@ -33,6 +33,20 @@ public sealed class GridBuilder
     private int _cursorRow = -1;
     private int _cursorCol = -1;
     private long _stamp;
+
+    // Kitty graphics placements: the last array seen (the surface hands out a new array only when it
+    // rescans), a copy of its contents, and the image quads per layer (under backgrounds, under text,
+    // over text). Rebuilt only when the placements, the cell size, the grid size or the opacity change.
+    private ImagePlacement[]? _placementsSeen;
+    private ImagePlacement[] _placements = new ImagePlacement[4];
+    private int _placementCount;
+    private long _placementStamp;
+    private int[] _placementOrder = new int[4];
+    private ImageKey _imageKey;
+    private readonly InstanceList[] _imageLayers = [new(4), new(4), new(4)];
+
+    /// <summary>Kitty z below which an image is drawn under the cell backgrounds (the spec's INT32_MIN / 2).</summary>
+    public const int BelowBackgroundZ = -1073741824;
 
     public GridBuilder(TextEngine engine, GridSurface surface)
     {
@@ -149,6 +163,15 @@ public sealed class GridBuilder
             changed = true;
         }
 
+        UpdatePlacements(frame.ImagePlacements);
+        var imageKey = new ImageKey(_placementStamp, m.CellWidth, m.CellHeight, cols, rows, style.ForegroundOpacity);
+        if (!imageKey.Equals(_imageKey))
+        {
+            _imageKey = imageKey;
+            BuildImages(cols * m.CellWidth, rows * m.CellHeight, in m, in style);
+            changed = true;
+        }
+
         if (!changed)
         {
             return false;
@@ -181,8 +204,9 @@ public sealed class GridBuilder
             fgCount += _rows[r].Fg.Count;
         }
 
+        int images = _imageLayers[0].Count + _imageLayers[1].Count + _imageLayers[2].Count;
         bool fill = style.FillBackground;
-        int total = (fill ? 1 : 0) + bgCount + fgCount + _tail.Count;
+        int total = (fill ? 1 : 0) + bgCount + fgCount + _tail.Count + images;
         var span = _geometry.Reserve(total);
         int at = 0;
         float width = cols * m.CellWidth;
@@ -192,21 +216,26 @@ public sealed class GridBuilder
             span[at++] = GridInstance.Solid(0, 0, width, height, Pack(frame.Colors.DefaultBackground, style.FillOpacity));
         }
 
+        _imageLayers[0].CopyTo(span, ref at);
         for (int r = 0; r < rows; r++)
         {
             _rows[r].Bg.CopyTo(span, ref at);
         }
 
         int backgrounds = at;
+        _imageLayers[1].CopyTo(span, ref at);
         for (int r = 0; r < rows; r++)
         {
             _rows[r].Fg.CopyTo(span, ref at);
         }
 
         _tail.CopyTo(span, ref at);
+        _imageLayers[2].CopyTo(span, ref at);
 
         _geometry.Count = at;
         _geometry.BackgroundCount = backgrounds;
+        _geometry.ImageCount = images;
+        _geometry.BuildRuns();
         _geometry.Width = width;
         _geometry.Height = height;
         _geometry.CellWidth = m.CellWidth;
@@ -726,6 +755,135 @@ public sealed class GridBuilder
     }
 
     // ---------------------------------------------------------------------------------------------
+    // Kitty graphics images
+    // ---------------------------------------------------------------------------------------------
+
+    /// <summary>Takes a copy of the frame's placements when they differ from the last ones seen.</summary>
+    private void UpdatePlacements(ImagePlacement[] placements)
+    {
+        if (ReferenceEquals(placements, _placementsSeen))
+        {
+            return;
+        }
+
+        _placementsSeen = placements;
+        if (placements.AsSpan().SequenceEqual(_placements.AsSpan(0, _placementCount)))
+        {
+            return;
+        }
+
+        if (_placements.Length < placements.Length)
+        {
+            _placements = new ImagePlacement[Math.Max(placements.Length, _placements.Length * 2)];
+            _placementOrder = new int[_placements.Length];
+        }
+
+        placements.AsSpan().CopyTo(_placements);
+        _placementCount = placements.Length;
+        _placementStamp++;
+    }
+
+    /// <summary>
+    /// One quad per visible placement, in its layer, ordered by z (stable: equal z keeps the terminal's
+    /// order). The quad is the placement's rendered size scaled from the terminal's cell pixels to the
+    /// font's, clipped to the grid with the source crop clipped to match.
+    /// </summary>
+    private void BuildImages(float gridWidth, float gridHeight, in CellMetrics m, in GridStyle style)
+    {
+        for (int i = 0; i < _imageLayers.Length; i++)
+        {
+            _imageLayers[i].Clear();
+        }
+
+        int n = _placementCount;
+        uint alpha = (uint)Math.Clamp(MathF.Round(255f * style.ForegroundOpacity), 0f, 255f);
+        if (n == 0 || alpha == 0)
+        {
+            return;
+        }
+
+        var order = _placementOrder;
+        for (int i = 0; i < n; i++)
+        {
+            int idx = i;
+            int z = _placements[i].Z;
+            int j = i - 1;
+            while (j >= 0 && _placements[order[j]].Z > z)
+            {
+                order[j + 1] = order[j];
+                j--;
+            }
+
+            order[j + 1] = idx;
+        }
+
+        float cw = m.CellWidth;
+        float ch = m.CellHeight;
+        uint color = 0x00FFFFFFu | (alpha << 24);
+        for (int k = 0; k < n; k++)
+        {
+            ref readonly var p = ref _placements[order[k]];
+            float w = p.PixelWidth > 0 && p.CellPixelWidth > 0 ? p.PixelWidth * cw / p.CellPixelWidth : p.WidthCells * cw;
+            float h = p.PixelHeight > 0 && p.CellPixelHeight > 0 ? p.PixelHeight * ch / p.CellPixelHeight : p.HeightCells * ch;
+            if (w <= 0f || h <= 0f)
+            {
+                continue;
+            }
+
+            float x0 = p.Col * cw;
+            float y0 = p.Row * ch;
+            float x1 = x0 + w;
+            float y1 = y0 + h;
+            if (x1 <= 0f || y1 <= 0f || x0 >= gridWidth || y0 >= gridHeight)
+            {
+                continue;
+            }
+
+            SourceRange(p.SrcX, p.SrcWidth, p.ImageWidth, out float u0, out float u1);
+            SourceRange(p.SrcY, p.SrcHeight, p.ImageHeight, out float v0, out float v1);
+
+            // Clip to the grid; the source rectangle shrinks in proportion.
+            float cx0 = MathF.Max(x0, 0f), cy0 = MathF.Max(y0, 0f);
+            float cx1 = MathF.Min(x1, gridWidth), cy1 = MathF.Min(y1, gridHeight);
+            float du = (u1 - u0) / w, dv = (v1 - v0) / h;
+            var quad = new GridInstance
+            {
+                X0 = cx0,
+                Y0 = cy0,
+                X1 = cx1,
+                Y1 = cy1,
+                U0 = u0 + (cx0 - x0) * du,
+                V0 = v0 + (cy0 - y0) * dv,
+                U1 = u1 - (x1 - cx1) * du,
+                V1 = v1 - (y1 - cy1) * dv,
+                Color = color,
+                Bg = 0,
+                Data = (uint)p.ImageId,
+                Flags = (uint)GridInstanceKind.Image,
+            };
+
+            int layer = p.Z < BelowBackgroundZ ? 0 : p.Z < 0 ? 1 : 2;
+            _imageLayers[layer].Add(in quad);
+        }
+    }
+
+    /// <summary>A source crop as a normalised [t0, t1] range; the whole image when the size is unknown.</summary>
+    private static void SourceRange(int offset, int length, int size, out float t0, out float t1)
+    {
+        if (size <= 0)
+        {
+            t0 = 0f;
+            t1 = 1f;
+            return;
+        }
+
+        offset = Math.Clamp(offset, 0, size);
+        int end = length > 0 ? Math.Min(size, offset + length) : size;
+        t0 = offset / (float)size;
+        t1 = Math.Max(offset, end) / (float)size;
+    }
+
+    // ---------------------------------------------------------------------------------------------
     // Cursor
     // ---------------------------------------------------------------------------------------------
 
@@ -861,6 +1019,8 @@ public sealed class GridBuilder
         int Cols,
         RgbaColor DefaultBackground,
         RgbaColor DefaultForeground);
+
+    private readonly record struct ImageKey(long PlacementStamp, int CellWidth, int CellHeight, int Cols, int Rows, float Opacity);
 
     private readonly record struct CursorKey(int X, int Y, bool Visible, CursorShape Shape, bool Blinking, bool BlinkOn, bool Focused, long RowVersion, RgbaColor Color, long Stamp);
 }

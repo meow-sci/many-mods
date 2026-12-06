@@ -6,8 +6,8 @@ nothing here references KSA; the host supplies the device, the command buffer an
 | Project | What | Depends on |
 | --- | --- | --- |
 | `TerminalKit.Model` | Frame types (`TerminalFrame`, `FrameRow`, `FrameCell`, colours, images); `FrameRow.Version` with the process-wide `FrameRow.NewVersion()` | nothing |
-| `TerminalKit.Text` | Pure CPU text engine: one `TextEngine` per app (FreeType/HarfBuzz through the native `fontstack`, fallback chain, sprite glyphs, the app-wide glyph stores `GlyphAtlas` R8 and RGBA8 and `GpuGlyphStore` hb-gpu blobs) and one `GridBuilder` per terminal producing its `GridGeometry` (48-byte `GridInstance` quads, backgrounds first) | Model, `fontstack` |
-| `TerminalKit.Brutal` | GPU half on BRUTAL Vulkan: runtime-compiled shaders, pipelines, host-visible mirrors of the glyph stores, per-grid instance buffers, the draw call and an ImGui bridge | Text, BRUTAL assemblies |
+| `TerminalKit.Text` | Pure CPU text engine: one `TextEngine` per app (FreeType/HarfBuzz through the native `fontstack`, fallback chain, sprite glyphs, the app-wide glyph stores `GlyphAtlas` R8 and RGBA8 and `GpuGlyphStore` hb-gpu blobs) and one `GridBuilder` per terminal producing its `GridGeometry` (48-byte `GridInstance` quads, backgrounds first, kitty image quads in three z layers, split into `GridRun`s); `Images/`: `ImagePixels` (premultiply, downscale) and `ImageResidency<T>`, the GPU-free image texture policy (budget, eviction, resend requests) | Model, `fontstack` |
+| `TerminalKit.Brutal` | GPU half on BRUTAL Vulkan: runtime-compiled shaders, pipelines, host-visible mirrors of the glyph stores, per-grid instance buffers, image textures (`ImageTextureStore`), the draw call and an ImGui bridge | Text, BRUTAL assemblies |
 
 Build and test: `dotnet test libs/TerminalKit/TerminalKit.slnx -c Release` (`tests/TerminalKit.Text.Tests`;
 no GPU needed). The `fontstack` natives come from the release pinned in `natives/fontstack/FontStack.props`:
@@ -54,12 +54,21 @@ GridGeometry geometry = builder.Geometry;         // builder.Fonts.Metrics: cell
 ```csharp
 // Once, on the render thread, after the device exists (KSA: Renderer.Device / Renderer.Allocator).
 var renderer = new TerminalGridRenderer(device, vmaAllocator, maskAtlas, colorAtlas, glyphStore,
-    new TerminalGridRendererOptions { FramesInFlight = 2 });
-var grid = renderer.CreateGrid();                 // one per terminal; Dispose() with the terminal
+    new TerminalGridRendererOptions
+    {
+        FramesInFlight = 2,
+        UploadQueue = graphicsQueue,              // required: image uploads are submitted here (KSA: Renderer.Graphics)
+        MaxAnisotropy = 8f,                       // image sampler; 1 = off
+        Images = new ImageResidencyOptions { BudgetBytes = 96L << 20 },   // optional; settable at run time
+    });
+var grid = renderer.CreateGrid();                 // one per terminal; Dispose() with the terminal (frees its images)
 
 // Every frame, before any draw (idempotent per frameNumber, so several hooks may call it).
 renderer.BeginFrame(frameNumber);                 // KSA: Renderer.FrameCount
-// ... update terminals: build GridGeometry (may add glyphs to the shared stores) ...
+// ... update terminals: hand each frame's images to its grid, then build GridGeometry ...
+if (grid.UpdateImages(frame))                     // uploads frame.NewImages, frees frame.DroppedImageIds
+    terminal.ResendImages();                      // a placed image has no texture: decode it again
+builder.Build(frame, fonts, style);
 
 // Screen, inside an ImGui window (UI code):
 ImGuiGridBridge.Attach(renderer);                 // once
@@ -98,6 +107,15 @@ use Ghostty's linear-corrected alpha against their `Bg`.
   growth or a clear makes a new buffer and descriptor set, the old ones freed `FramesInFlight + 1` frames
   later. One `TerminalGridRenderer` per set of stores (it owns their dirty ranges).
 * Zero managed allocations per frame in steady state; buffers and sets are created only on growth.
+* **Images.** `TerminalFrame.NewImages` (RGBA8, straight alpha, with a `ContentHash`) are uploaded when a
+  grid takes the frame (`UpdateImages`), their pixel arrays dropped. Uploads never wait: they are recorded
+  into a command buffer of `UploadQueue` and submitted (no fence) before the next draw or frame start, which
+  must therefore be the queue the grid is drawn on, or one ordered before it. Textures are keyed by grid and
+  image id; one an app placed or drew stays resident, one unused for `EvictAfterFrames` is freed, the least
+  recently drawn go first over `BudgetBytes`, and on-screen images are never evicted. A placed image with no
+  texture makes `UpdateImages` return true (rate-limited): the host must send its pixels again. A frame
+  object from a different terminal frees the grid's previous images. Staging buffers and released
+  textures are pooled (64 MB and 32 MB caps) and trimmed after 600 idle frames.
 * `Dispose()` needs a live, idle device. At process shutdown, after the host destroyed the device, do not
   dispose (an access violation in the driver cannot be caught).
 
@@ -106,7 +124,9 @@ use Ghostty's linear-corrected alpha against their `Bg`.
 * Set 0 (fragment): binding 0 R8 atlas `uint[]` (byte `x&3` of word `(y*W+x)>>2`), binding 1 RGBA8 atlas
   `uint[]` (one texel per word, R in the low byte), binding 2 hb-gpu store `uvec2[]` (RGBA16I texels).
 * Set 1 (vertex): binding 0 `GridInstance[]` (48 bytes, std430), read by `gl_InstanceIndex`; six vertices
-  per quad from `gl_VertexIndex`, `Draw(6, count)`.
+  per quad from `gl_VertexIndex`, `Draw(6, count)`; with images, one `Draw(6, n, 0, first)` per `GridRun`.
+* Set 2 (fragment): binding 0 `sampler2D`, the run's image texture (premultiplied RGBA8, full mip chain,
+  linear/clamp/anisotropic, sampled with `textureGrad`), or a 1x1 placeholder for runs without one.
 * Push constants (112 bytes, both stages): `mat4 transform; vec4 clip; vec4 params (x brightness);
   uvec4 info (x mode: 1 linear output, 2 bilinear; y R8 width; z RGBA width)`.
 * hb-gpu GLSL (HarfBuzz's `hb-gpu-fragment`, `-draw-fragment`, `-paint-fragment`) comes from

@@ -15,6 +15,12 @@ public sealed class TerminalImage
     /// <summary>Bumps when the bytes for this id change, so a cached texture is invalidated.</summary>
     public long ContentVersion { get; init; }
 
+    /// <summary>
+    /// A hash of the image's stored payload (0: unknown). The same id arriving again with the same
+    /// hash (an image scrolled back into view) can keep its existing texture instead of re-uploading.
+    /// </summary>
+    public ulong ContentHash { get; init; }
+
     public int Width { get; init; }
     public int Height { get; init; }
 

@@ -22,6 +22,13 @@ public enum GridInstanceKind : uint
 
     /// <summary>A curly underline: a sine stroke across the quad, U0 = stroke thickness in pixels.</summary>
     Curly = 5,
+
+    /// <summary>
+    /// A kitty graphics image: <see cref="GridInstance.Data"/> is the image id, U0/V0..U1/V1 the
+    /// normalised source rectangle, Color white times the opacity. Drawn with the image's own texture,
+    /// so image instances always sit in their own <see cref="GridRun"/>.
+    /// </summary>
+    Image = 6,
 }
 
 /// <summary>Bit flags above the kind in <see cref="GridInstance.Flags"/>.</summary>
@@ -49,7 +56,8 @@ public enum GridInstanceFlags : uint
 /// UV meaning depends on the kind: atlas texel coordinates (x0, y0, x1, y1) for <see cref="GridInstanceKind.Mask"/>
 /// and <see cref="GridInstanceKind.Color"/>; the glyph's em-space coordinates of the quad corners (font
 /// units, y up: U0/V0 at the top-left corner, U1/V1 at the bottom-right) for <see cref="GridInstanceKind.Outline"/>
-/// and <see cref="GridInstanceKind.Paint"/>; free parameters for the rest.
+/// and <see cref="GridInstanceKind.Paint"/>; the normalised source rectangle (0..1) for
+/// <see cref="GridInstanceKind.Image"/>; free parameters for the rest.
 /// </remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 public struct GridInstance
@@ -71,7 +79,7 @@ public struct GridInstance
     /// <summary>The cell background under this quad (same packing), for linear-corrected blending.</summary>
     public uint Bg;
 
-    /// <summary>hb-gpu: the glyph's texel offset in the <see cref="Gpu.GpuGlyphStore"/>; otherwise 0.</summary>
+    /// <summary>hb-gpu: the glyph's texel offset in the <see cref="Gpu.GpuGlyphStore"/>; images: the image id; otherwise 0.</summary>
     public uint Data;
 
     /// <summary><see cref="GridInstanceKind"/> in bits 0-3, <see cref="GridInstanceFlags"/> above.</summary>

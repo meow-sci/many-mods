@@ -22,9 +22,21 @@ public readonly record struct ImagePlacement
     public int WidthCells { get; init; }
     public int HeightCells { get; init; }
 
-    /// <summary>Rendered size in pixels (engine-resolved against the cell metrics).</summary>
+    /// <summary>
+    /// Rendered size in the terminal's cell pixels (engine-resolved against <see cref="CellPixelWidth"/>
+    /// and <see cref="CellPixelHeight"/>): an image placed without a cell size keeps its natural size
+    /// and may cover only part of its last cell.
+    /// </summary>
     public int PixelWidth { get; init; }
     public int PixelHeight { get; init; }
+
+    /// <summary>The cell size in pixels the terminal resolved <see cref="PixelWidth"/> against (0: unknown).</summary>
+    public int CellPixelWidth { get; init; }
+    public int CellPixelHeight { get; init; }
+
+    /// <summary>Size of the whole source image in pixels (0: unknown), for normalising the source crop.</summary>
+    public int ImageWidth { get; init; }
+    public int ImageHeight { get; init; }
 
     /// <summary>Source crop within the decoded image, in pixels (the region to draw).</summary>
     public int SrcX { get; init; }

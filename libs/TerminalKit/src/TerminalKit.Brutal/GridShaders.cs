@@ -74,6 +74,7 @@ internal static class GridShaders
         layout(std430, set = 0, binding = 0) readonly buffer MaskAtlas { uint maskTexels[]; };
         layout(std430, set = 0, binding = 1) readonly buffer ColorAtlas { uint colorTexels[]; };
         layout(std430, set = 0, binding = 2) readonly buffer HbGpuStore { uvec2 hbTexels[]; };
+        layout(set = 2, binding = 0) uniform sampler2D imageTexture;   // kitty image (premultiplied, mipmapped)
 
         // hb-gpu texels are RGBA16I: four little-endian signed 16-bit integers in 8 bytes.
         ivec4 hb_gpu_fetch(int offset)
@@ -106,6 +107,7 @@ internal static class GridShaders
         const uint KIND_OUTLINE = 3u;
         const uint KIND_PAINT = 4u;
         const uint KIND_CURLY = 5u;
+        const uint KIND_IMAGE = 6u;
 
         const uint FLAG_LINEAR_CORRECT = 16u;
         const uint FLAG_NO_CLIP = 64u;
@@ -220,6 +222,8 @@ internal static class GridShaders
         {
             // Derivatives first, in uniform control flow (before any branch on data or discard).
             vec2 gridPerPixel = fwidth(vGrid);
+            vec2 uvDx = dFdx(vUv);
+            vec2 uvDy = dFdy(vUv);
 
             uint flags = vInst.w;
             uint kind = flags & 15u;
@@ -236,7 +240,7 @@ internal static class GridShaders
             // The kind is flat per instance, so every branch below is uniform across a 2x2 quad and
             // the derivatives hb-gpu takes inside hb_gpu_draw / hb_gpu_paint are well defined.
             float cov = 0.0;
-            vec4 premul = vec4(0.0);   // premultiplied, sRGB-encoded (Color and Paint kinds)
+            vec4 premul = vec4(0.0);   // premultiplied, sRGB-encoded (Color, Paint and Image kinds)
             bool coverageKind = true;
             if (kind == KIND_SOLID)
             {
@@ -258,6 +262,12 @@ internal static class GridShaders
             {
                 coverageKind = false;
                 premul = sampleColor() * fg.a;
+            }
+            else if (kind == KIND_IMAGE)
+            {
+                // Explicit gradients: the mip level and anisotropy come from the uniform-flow derivatives.
+                coverageKind = false;
+                premul = textureGrad(imageTexture, vUv, uvDx, uvDy) * fg.a;
             }
             else if (kind == KIND_PAINT)
             {

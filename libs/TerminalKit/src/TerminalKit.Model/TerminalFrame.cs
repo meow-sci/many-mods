@@ -73,6 +73,13 @@ public sealed class TerminalFrame
     /// </summary>
     public TerminalImage[] NewImages { get; set; } = [];
 
+    /// <summary>
+    /// Ids of images the terminal deleted this frame (an app's kitty delete that also freed the
+    /// image's data, or a reset) and that were shown before: the frontend frees their textures now
+    /// instead of letting them age out. Usually empty; a per-frame hand-off like <see cref="NewImages"/>.
+    /// </summary>
+    public int[] DroppedImageIds { get; set; } = [];
+
     public TerminalFrame(int cols, int rows)
     {
         Cols = cols;

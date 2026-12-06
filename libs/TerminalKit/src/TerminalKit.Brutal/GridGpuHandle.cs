@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Brutal.VulkanApi;
+using TerminalKit.Model;
 using TerminalKit.Text.Grid;
 
 namespace TerminalKit.Brutal;
@@ -11,6 +12,10 @@ namespace TerminalKit.Brutal;
 /// at most once per frame, and only when <see cref="GridGeometry.Version"/> differs from what that slot
 /// holds; buffers grow by doubling. Create with <see cref="TerminalGridRenderer.CreateGrid"/>;
 /// dispose when the terminal goes away (release is deferred until no frame in flight uses it).
+/// <para>
+/// The grid also owns its terminal's kitty graphics textures (image ids are per terminal): feed it
+/// every frame's images with <see cref="UpdateImages"/>; disposing it frees them.
+/// </para>
 /// </summary>
 public sealed class GridGpuHandle : IDisposable
 {
@@ -19,9 +24,12 @@ public sealed class GridGpuHandle : IDisposable
     private readonly TerminalGridRenderer _renderer;
     private readonly Slot[] _slots;
 
-    internal GridGpuHandle(TerminalGridRenderer renderer, int slotCount)
+    private TerminalFrame? _imageSource;
+
+    internal GridGpuHandle(TerminalGridRenderer renderer, int slotCount, int imageOwner)
     {
         _renderer = renderer;
+        ImageOwner = imageOwner;
         _slots = new Slot[slotCount];
         for (int i = 0; i < _slots.Length; i++)
         {
@@ -31,6 +39,65 @@ public sealed class GridGpuHandle : IDisposable
     }
 
     public bool IsDisposed { get; private set; }
+
+    /// <summary>This grid's key in the renderer's image residency.</summary>
+    internal int ImageOwner { get; }
+
+    /// <summary>Kitty graphics textures this grid holds, and their GPU memory (walks the store: diagnostics).</summary>
+    public (int Count, long Bytes) ImageStats => IsDisposed ? default : _renderer.ImageResidency.OwnerStats(ImageOwner);
+
+    /// <summary>
+    /// Takes a frame's kitty graphics images: frees <see cref="TerminalFrame.DroppedImageIds"/>, uploads
+    /// <see cref="TerminalFrame.NewImages"/> (dropping their pixel buffers) and marks the placed images
+    /// as in use. Call it once per built frame, before
+    /// the frame is drawn. Returns true when a placed image has no texture (it was evicted while the
+    /// grid was hidden, or this grid switched terminals) and the terminal should send its pixels again;
+    /// rate limited by <see cref="TerminalKit.Text.Images.ImageResidencyOptions.ResendIntervalFrames"/>.
+    /// A frame from a different terminal than the last one frees the previous terminal's textures first.
+    /// </summary>
+    public bool UpdateImages(TerminalFrame frame)
+    {
+        if (IsDisposed)
+        {
+            return false;
+        }
+
+        var residency = _renderer.ImageResidency;
+        if (!ReferenceEquals(frame, _imageSource))
+        {
+            if (_imageSource != null)
+            {
+                residency.ReleaseOwner(ImageOwner);
+            }
+
+            _imageSource = frame;
+        }
+
+        var dropped = frame.DroppedImageIds;
+        for (int i = 0; i < dropped.Length; i++)
+        {
+            residency.Remove(ImageOwner, dropped[i]);
+        }
+
+        var images = frame.NewImages;
+        for (int i = 0; i < images.Length; i++)
+        {
+            residency.Accept(ImageOwner, images[i]);
+        }
+
+        return frame.ImagePlacements.Length > 0 && residency.Touch(ImageOwner, frame.ImagePlacements);
+    }
+
+    /// <summary>Frees this grid's image textures (the terminal was reset or its images cleared).</summary>
+    public void ResetImages()
+    {
+        if (!IsDisposed)
+        {
+            _renderer.ImageResidency.ReleaseOwner(ImageOwner);
+        }
+
+        _imageSource = null;
+    }
 
     /// <summary>Bytes of GPU memory held by this grid's instance buffers.</summary>
     public long GpuBytes
@@ -53,7 +120,7 @@ public sealed class GridGpuHandle : IDisposable
     /// copies: a later call in the same frame must not overwrite instances that draws recorded earlier
     /// in the frame read, so a geometry rebuilt mid-frame shows from the next frame.
     /// </summary>
-    internal unsafe int Prepare(int slot, ulong frame, GridGeometry geometry, out VkDescriptorSet set)
+    internal unsafe int Prepare(int slot, ulong frame, GridGeometry geometry, out VkDescriptorSet set, out ReadOnlySpan<GridRun> runs)
     {
         ref var s = ref _slots[slot];
         if (s.Frame != frame)
@@ -90,10 +157,21 @@ public sealed class GridGpuHandle : IDisposable
 
                 s.Version = geometry.Version;
                 s.Count = count;
+
+                // The draw calls must match the instances this slot holds, not a geometry rebuilt later in the frame.
+                var source = geometry.Runs;
+                if (s.Runs == null || s.Runs.Length < source.Length)
+                {
+                    s.Runs = new GridRun[Math.Max(4, source.Length * 2)];
+                }
+
+                source.CopyTo(s.Runs);
+                s.RunCount = source.Length;
             }
         }
 
         set = s.Set;
+        runs = s.Runs == null ? default : s.Runs.AsSpan(0, s.RunCount);
         return s.Buffer.IsNull ? 0 : s.Count;
     }
 
@@ -104,6 +182,8 @@ public sealed class GridGpuHandle : IDisposable
             return;
         }
 
+        _renderer.ImageResidency.ReleaseOwner(ImageOwner);
+        _imageSource = null;
         IsDisposed = true;
         for (int i = 0; i < _slots.Length; i++)
         {
@@ -129,5 +209,7 @@ public sealed class GridGpuHandle : IDisposable
         public long Version;
         public int Count;
         public ulong Frame;
+        public GridRun[]? Runs;
+        public int RunCount;
     }
 }

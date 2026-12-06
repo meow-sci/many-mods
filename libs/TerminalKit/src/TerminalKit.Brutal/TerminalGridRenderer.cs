@@ -7,6 +7,7 @@ using Brutal.VulkanApi.Vma;
 using TerminalKit.Text.Atlas;
 using TerminalKit.Text.Gpu;
 using TerminalKit.Text.Grid;
+using TerminalKit.Text.Images;
 
 namespace TerminalKit.Brutal;
 
@@ -28,6 +29,19 @@ public sealed class TerminalGridRendererOptions
 
     /// <summary>Optional pipeline cache for pipeline creation (KSA: <c>PipelineCaches.Shared</c>).</summary>
     public VkPipelineCache PipelineCache { get; init; }
+
+    /// <summary>
+    /// Required: the queue the host submits its frames on (KSA: <c>Renderer.Graphics</c>). Image uploads
+    /// are submitted on it ahead of the frame that samples them, so queue order alone keeps them in
+    /// sequence (no fences, no waiting).
+    /// </summary>
+    public Queue? UploadQueue { get; init; }
+
+    /// <summary>Anisotropic filtering of image textures (1 = off; the device feature must be enabled). Matters for panels seen at an angle.</summary>
+    public float MaxAnisotropy { get; init; } = 1f;
+
+    /// <summary>Image texture limits (memory budget, size limit, eviction age); null for the defaults.</summary>
+    public ImageResidencyOptions? Images { get; init; }
 }
 
 /// <summary>
@@ -55,6 +69,7 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
     private readonly VkPipelineCache _pipelineCache;
     private readonly Dictionary<GridDrawTarget, VkPipeline> _pipelines = new();
     private readonly List<Retired> _retired = new(32);
+    private readonly ImageTextureStore _images = null!;
     private GridDrawTarget _lastTarget;
     private VkPipeline _lastPipeline;
     private ulong _hostFrame = ulong.MaxValue;
@@ -78,6 +93,7 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(allocator);
         options ??= new TerminalGridRendererOptions();
+        var uploadQueue = options.UploadQueue ?? throw new ArgumentException("TerminalGridRendererOptions.UploadQueue is required", nameof(options));
         Device = device;
         Allocator = allocator;
         FramesInFlight = Math.Max(1, options.FramesInFlight);
@@ -115,9 +131,12 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
             _gridLayout = device.CreateDescriptorSetLayout(
                 new DescriptorSetLayoutEx.CreateInfo { Bindings = new Span<VkDescriptorSetLayoutBinding>(ref grid) }, null);
 
-            Span<VkDescriptorSetLayout> layouts = stackalloc VkDescriptorSetLayout[2];
+            _images = new ImageTextureStore(this, uploadQueue, options.MaxAnisotropy, options.Images);
+
+            Span<VkDescriptorSetLayout> layouts = stackalloc VkDescriptorSetLayout[3];
             layouts[0] = _sharedLayout;
             layouts[1] = _gridLayout;
+            layouts[2] = _images.Layout;
             var push = new VkPushConstantRange
             {
                 StageFlags = VkShaderStageFlags.VertexBit | VkShaderStageFlags.FragmentBit,
@@ -126,8 +145,8 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
             };
             PipelineLayout = device.CreatePipelineLayout(layouts, new ReadOnlySpan<VkPushConstantRange>(ref push), null);
 
-            _sharedSets = new DescriptorSetAllocator(device, _sharedLayout, 3, SharedSetsPerPool);
-            _gridSets = new DescriptorSetAllocator(device, _gridLayout, 1, GridSetsPerPool);
+            _sharedSets = new DescriptorSetAllocator(device, _sharedLayout, VkDescriptorType.StorageBuffer, 3, SharedSetsPerPool);
+            _gridSets = new DescriptorSetAllocator(device, _gridLayout, VkDescriptorType.StorageBuffer, 1, GridSetsPerPool);
             Resources = new TerminalGpuResources(this, maskAtlas, colorAtlas, glyphStore);
         }
         catch
@@ -152,11 +171,56 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
     /// <summary>False when the hb-gpu GLSL could not be loaded: Outline and Paint instances draw nothing.</summary>
     public bool HbGpuAvailable { get; }
 
-    /// <summary>Set 0: the glyph stores; set 1: one grid's instances. Push constants: 112 bytes, both stages.</summary>
+    /// <summary>Set 0: the glyph stores; set 1: one grid's instances; set 2: an image texture. Push constants: 112 bytes, both stages.</summary>
     public VkPipelineLayout PipelineLayout { get; }
 
-    /// <summary>Retired buffers and sets waiting for the GPU to finish with them.</summary>
+    /// <summary>Retired buffers, sets, textures and command buffers waiting for the GPU to finish with them.</summary>
     public int PendingReleases => _retired.Count;
+
+    /// <summary>Kitty graphics textures alive, over all grids.</summary>
+    public int ImageCount => _images.Residency.Count;
+
+    /// <summary>GPU memory of those textures (mip chains included).</summary>
+    public long ImageBytes => _images.Residency.Bytes;
+
+    /// <summary>Image uploads since start (a still image uploads once; a video once per frame).</summary>
+    public long ImageUploads => _images.Residency.Uploads;
+
+    /// <summary>Image textures freed since start.</summary>
+    public long ImageEvictions => _images.Residency.Evictions;
+
+    /// <summary>Idle upload staging memory kept for reuse (host memory; trimmed after ~10 s idle).</summary>
+    public long ImageStagingBytes => _images.StagingBytes;
+
+    /// <summary>Released textures kept for reuse by a same-sized image (trimmed after ~10 s idle).</summary>
+    public long ImagePoolBytes => _images.PooledTextureBytes;
+
+    /// <summary>The image texture limits in effect.</summary>
+    public ImageResidencyOptions ImageOptions => _images.Residency.Options;
+
+    internal ImageResidency<ImageTexture> ImageResidency => _images.Residency;
+
+    /// <summary>
+    /// Device memory use and budget (VMA heap budgets) over the device-local heaps, for the whole
+    /// allocator: this renderer and everything else that allocates through it.
+    /// </summary>
+    public void GetDeviceMemory(out long usage, out long budget)
+    {
+        Span<VmaBudget> budgets = stackalloc VmaBudget[16];
+        Allocator.GetHeapBudgets(budgets);
+        Allocator.GetMemoryProperties(out var props);
+        usage = 0;
+        budget = 0;
+        int heaps = Math.Min(16, props.Value.MemoryHeapCount);
+        for (int i = 0; i < heaps; i++)
+        {
+            if ((props.Value.MemoryHeaps[i].Flags & VkMemoryHeapFlags.DeviceLocalBit) != 0)
+            {
+                usage += (long)(ulong)budgets[i].Usage;
+                budget += (long)(ulong)budgets[i].Budget;
+            }
+        }
+    }
 
     /// <summary>
     /// Starts a frame: picks the frame slot and frees what was retired <see cref="SlotCount"/> frames
@@ -174,6 +238,7 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
         }
 
         _hostFrame = frameNumber;
+        _images.Flush(); // last frame's uploads go out stamped with last frame, before anything is released
         _frame++;
         _slot = (int)(_frame % (ulong)SlotCount);
         for (int i = _retired.Count - 1; i >= 0; i--)
@@ -186,21 +251,24 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
                 _retired.RemoveAt(_retired.Count - 1);
             }
         }
+
+        _images.BeginFrame(_frame);
     }
 
     /// <summary>A new grid's GPU state; dispose it with the grid.</summary>
     public GridGpuHandle CreateGrid()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        return new GridGpuHandle(this, SlotCount);
+        return new GridGpuHandle(this, SlotCount, _images.Residency.RegisterOwner());
     }
 
     /// <summary>
-    /// Records one instanced draw of <paramref name="geometry"/> (backgrounds first, then text, as
-    /// built) into <paramref name="commandBuffer"/>, which must be inside a dynamic-rendering scope
-    /// matching <paramref name="target"/>. Uploads changed glyphs and instances first. Binds its own
-    /// pipeline, descriptor sets and push constants; does <b>not</b> set the viewport or scissor
-    /// (dynamic state the host or <see cref="ImGuiGridBridge"/> sets). Allocates nothing.
+    /// Records <paramref name="geometry"/> into <paramref name="commandBuffer"/>, which must be inside a
+    /// dynamic-rendering scope matching <paramref name="target"/>: one instanced draw, or one per
+    /// <see cref="GridRun"/> when the grid shows images (each image binds its texture; an image without
+    /// a texture yet is skipped). Uploads changed glyphs and instances and submits pending image uploads
+    /// first. Binds its own pipeline, descriptor sets and push constants; does <b>not</b> set the
+    /// viewport or scissor (dynamic state the host or <see cref="ImGuiGridBridge"/> sets). Allocates nothing.
     /// </summary>
     /// <param name="commandBuffer">The command buffer being recorded.</param>
     /// <param name="target">The scope's attachment formats and kind.</param>
@@ -219,8 +287,9 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
             return;
         }
 
+        _images.Flush();
         Resources.Sync();
-        int count = grid.Prepare(_slot, _frame, geometry, out var gridSet);
+        int count = grid.Prepare(_slot, _frame, geometry, out var gridSet, out var runs);
         if (count <= 0)
         {
             return;
@@ -229,9 +298,11 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
         var pipeline = GetPipeline(target);
         commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, pipeline);
 
-        Span<VkDescriptorSet> sets = stackalloc VkDescriptorSet[2];
+        var placeholder = _images.Placeholder.Set;
+        Span<VkDescriptorSet> sets = stackalloc VkDescriptorSet[3];
         sets[0] = Resources.DescriptorSet;
         sets[1] = gridSet;
+        sets[2] = placeholder;
         commandBuffer.BindDescriptorSets(VkPipelineBindPoint.Graphics, PipelineLayout, 0, sets, default);
 
         uint mode = 0;
@@ -256,7 +327,42 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
         };
         commandBuffer.PushConstants(PipelineLayout, VkShaderStageFlags.VertexBit | VkShaderStageFlags.FragmentBit, 0,
             MemoryMarshal.AsBytes(new ReadOnlySpan<GridPushConstants>(ref push)));
-        commandBuffer.Draw(6, count, 0, 0);
+        if (runs.Length <= 1 && (runs.Length == 0 || !runs[0].IsImage))
+        {
+            commandBuffer.Draw(6, count, 0, 0);
+            return;
+        }
+
+        var residency = _images.Residency;
+        var bound = placeholder;
+        foreach (ref readonly var run in runs)
+        {
+            int n = Math.Min(run.Count, count - run.First);
+            if (n <= 0)
+            {
+                break;
+            }
+
+            var set = placeholder;
+            if (run.IsImage)
+            {
+                var texture = residency.Use(grid.ImageOwner, run.ImageId);
+                if (texture == null)
+                {
+                    continue; // not uploaded (yet): the grid asks its terminal to send the pixels again
+                }
+
+                set = texture.Set;
+            }
+
+            if (set.VkHandle != bound.VkHandle)
+            {
+                commandBuffer.BindDescriptorSets(VkPipelineBindPoint.Graphics, PipelineLayout, 2, new ReadOnlySpan<VkDescriptorSet>(in set), default);
+                bound = set;
+            }
+
+            commandBuffer.Draw(6, n, 0, run.First);
+        }
     }
 
     /// <summary>The pipeline for a target, created on first use and cached (create ahead of time to avoid a hitch).</summary>
@@ -297,6 +403,7 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
         }
 
         _retired.Clear();
+        _images?.Dispose();
         Resources?.Dispose();
         foreach (var pipeline in _pipelines.Values)
         {
@@ -338,6 +445,38 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
         }
 
         _retired.Add(new Retired { Buffer = buffer, Frame = _frame });
+    }
+
+    internal void RetireStaging(GpuBuffer buffer)
+    {
+        if (_disposed)
+        {
+            buffer.Destroy(Allocator);
+            return;
+        }
+
+        _retired.Add(new Retired { Buffer = buffer, Kind = RetiredKind.Staging, Frame = _frame });
+    }
+
+    internal void RetireTexture(ImageTexture texture)
+    {
+        if (_disposed)
+        {
+            _images.OnTextureRetired(texture, _frame);
+            return;
+        }
+
+        _retired.Add(new Retired { Texture = texture, Kind = RetiredKind.Texture, Frame = _frame });
+    }
+
+    internal void RetireCommandBuffer(CommandBuffer commandBuffer)
+    {
+        if (_disposed)
+        {
+            return; // freed with its pool
+        }
+
+        _retired.Add(new Retired { CommandBuffer = commandBuffer, Kind = RetiredKind.CommandBuffer, Frame = _frame });
     }
 
     internal void RetireSharedSet(VkDescriptorSet set) => RetireSet(set, RetiredKind.SharedSet);
@@ -411,6 +550,15 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
                 break;
             case RetiredKind.GridSet:
                 _gridSets.Release(r.Set);
+                break;
+            case RetiredKind.Staging:
+                _images.OnStagingRetired(r.Buffer, _frame);
+                break;
+            case RetiredKind.Texture:
+                _images.OnTextureRetired(r.Texture!, _frame);
+                break;
+            case RetiredKind.CommandBuffer:
+                _images.OnCommandBufferRetired(r.CommandBuffer);
                 break;
         }
     }
@@ -519,12 +667,17 @@ public sealed unsafe class TerminalGridRenderer : IDisposable
         Buffer,
         SharedSet,
         GridSet,
+        Staging,
+        Texture,
+        CommandBuffer,
     }
 
     private struct Retired
     {
         public GpuBuffer Buffer;
         public VkDescriptorSet Set;
+        public ImageTexture? Texture;
+        public CommandBuffer CommandBuffer;
         public RetiredKind Kind;
         public ulong Frame;
     }
