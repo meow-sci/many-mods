@@ -3,10 +3,12 @@ name: purrtty
 # Keep this file name: its run number is purrTTY's build counter (purrtty-MAJOR.RUN.0).
 # Only inputs to the shipped mod (and its tests) trigger a build; docs, userland and tools do not.
 #
-# Tests run on all three supported OSes first: the vendored native libghostty-vt binaries for
-# win-x64 / linux-x64 / osx-arm64 are checked in, so each runner exercises its own native lib and
-# PTY backend (the Unix PTY tests self-skip on Windows). The release job then builds the one
-# platform-agnostic mod folder (all three native libs bundled) on Linux.
+# The native libghostty-vt binaries are not in git. The native job cross-builds all three
+# (win-x64 / linux-x64 / osx-arm64) once on Linux with Zig, from the release pinned in
+# mods/purrtty/vendor/Ghostty.Vt/libghostty-vt.env, and hands them on as the purrtty-native artifact
+# (cached on that env file and the build script). Tests then run on all three supported OSes, each
+# loading its own native lib and PTY backend (the Unix PTY tests self-skip on Windows). The release
+# job builds the one platform-agnostic mod folder (all three native libs bundled) on Linux.
 #
 # The installed folder / mod.toml name stays "purrTTY" (existing installs, and mods that import
 # purrTTY.CustomShellContract from it); the release tag prefix is the lower-case folder id "purrtty".
@@ -38,13 +40,60 @@ permissions:
   contents: read
 
 jobs:
+  native:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read pinned libghostty-vt release
+        id: pin
+        run: |
+          set -a; . mods/purrtty/vendor/Ghostty.Vt/libghostty-vt.env; set +a
+          echo "zig=$ZIG_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building libghostty-vt $LIBGHOSTTY_VT_VERSION with Zig $ZIG_VERSION"
+      - name: Restore native build
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: mods/purrtty/vendor/Ghostty.Vt/native
+          key: purrtty-native-${{ hashFiles('mods/purrtty/vendor/Ghostty.Vt/libghostty-vt.env', 'mods/purrtty/vendor/Ghostty.Vt/build-native.sh') }}
+      # Verifies the Zig tarball's minisign signature; pinned to the v2.2.1 commit.
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          version: ${{ steps.pin.outputs.zig }}
+          use-cache: false
+      - name: Cross-build libghostty-vt for every RID
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash mods/purrtty/vendor/Ghostty.Vt/build-native.sh
+      - name: Check the native set
+        run: |
+          cd mods/purrtty/vendor/Ghostty.Vt/native
+          cat VERSION
+          file osx-arm64/libghostty-vt.dylib win-x64/ghostty-vt.dll linux-x64/libghostty-vt.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: purrtty-native
+          path: mods/purrtty/vendor/Ghostty.Vt/native/
+          if-no-files-found: error
+          retention-days: 7
+
   test:
+    needs: native
     # Fork PRs have no access to the private game assemblies.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest is ARM64, matching the vendored osx-arm64 lib.
+        # macos-latest is ARM64, matching the osx-arm64 native lib.
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -77,6 +126,10 @@ jobs:
           token: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}
           persist-credentials: false
           ref: ${{ steps.ksa.outputs.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: purrtty-native
+          path: mods/purrtty/vendor/Ghostty.Vt/native
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -93,7 +146,7 @@ jobs:
           reporter: dotnet-trx
 
   release:
-    needs: test
+    needs: [native, test]
     uses: ./.github/workflows/_mod-release.yml
     permissions:
       contents: write
@@ -104,5 +157,8 @@ jobs:
       title: purrTTY
       solution: mods/purrtty/purrTTY.slnx
       project: mods/purrtty/purrTTY.GameMod.csproj
+      # The native job's libghostty-vt build, placed before the Release build.
+      pre-build-artifact: purrtty-native
+      pre-build-artifact-path: mods/purrtty/vendor/Ghostty.Vt/native
     secrets:
       KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

@@ -35,6 +35,16 @@ on:
         description: The mod's entry .csproj (holds <Version>)
         required: true
         type: string
+      pre-build-artifact:
+        description: Optional artifact of the calling run (e.g. natives built by an earlier job) downloaded before the build
+        required: false
+        type: string
+        default: ''
+      pre-build-artifact-path:
+        description: Where pre-build-artifact is extracted, relative to the repository root
+        required: false
+        type: string
+        default: ''
       checks:
         description: Optional shell commands run after the build (game-free tests, mod-specific validation)
         required: false
@@ -105,6 +115,12 @@ jobs:
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: python3 tools/release/stamp-release-version.py "$VERSION" "${{ inputs.project }}" "$MOD_DIR/mod.toml"
+      - name: Download pre-build artifact
+        if: inputs.pre-build-artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.pre-build-artifact }}
+          path: ${{ inputs.pre-build-artifact-path }}
       - name: Build (Release) and assemble installable ZIP
         run: dotnet build "${{ inputs.solution }}" -c Release --nologo -v quiet
       - name: Validate staged mod

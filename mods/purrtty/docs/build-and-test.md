@@ -48,11 +48,14 @@ KSA_DLL_DIR="/path/to/ksa-game-assemblies/current/dll" dotnet test mods/purrtty/
 
 Releases follow the repository-wide [release process](../../../docs/releases.md) (tags
 `purrtty-2.N.0`, asset `purrTTY-<version>.zip`; the installed folder stays `purrTTY/`) and the
-shared [CI workflows](../../../docs/ci-workflows.md). purrTTY adds one thing: a **test matrix**
-that must pass before the release job runs. It runs `dotnet test mods/purrtty/purrTTY.slnx -c Release`
+shared [CI workflows](../../../docs/ci-workflows.md). purrTTY adds two jobs before the release job:
+a **native** job that runs `vendor/Ghostty.Vt/build-native.sh` once on ubuntu (Zig via
+`mlugg/setup-zig`, skipped on a cache hit keyed on `libghostty-vt.env` and the script) and uploads
+`purrtty-native`, and a **test matrix** that downloads it and must pass. The release job gets the same
+artifact through `_mod-release.yml`'s `pre-build-artifact` input. It runs `dotnet test mods/purrtty/purrTTY.slnx -c Release`
 on ubuntu-latest, windows-latest and macos-latest (ARM64, matching the vendored `osx-arm64` lib).
-Each runner loads **its own** vendored native libghostty-vt, so `RawCellLayout.Validate()` and the
-per-OS PTY backends get real coverage on every platform after a pin bump. TRX results are published
+Each runner loads **its own** platform's libghostty-vt from that artifact, so `RawCellLayout.Validate()`
+and the per-OS PTY backends get real coverage on every platform after a libghostty-vt bump. TRX results are published
 as per-OS check runs (`dorny/test-reporter`, pinned to a commit SHA because it holds `checks: write`).
 The trigger paths exclude `docs/`, `userland/` and `tools/`.
 
