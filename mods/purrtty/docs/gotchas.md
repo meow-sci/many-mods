@@ -655,3 +655,16 @@ tags: [gotchas, design, threading, rendering]
     (push constants `params.x`), which multiplies the premultiplied colour's `rgb`, never its alpha, so
     the three opacities (gotcha 28) are unchanged. The renderer applies it on linear-output targets
     only (every world target); 2D windows always draw at 1.
+
+43. **On macOS, ImGui's `io.KeyCtrl` is Cmd: read modifiers through `TerminalModifiers`.** Dear ImGui
+    1.90.7+ (KSA ships 1.92.2) swaps Ctrl and Super in `AddKeyEvent` while `io.ConfigMacOSXBehaviors`
+    is set (the Apple default), so `io.KeyCtrl` is Cmd and `io.KeySuper` is the Ctrl key. Reading
+    `io.KeyCtrl` sent Cmd+L to the shell as `^L` and dropped Ctrl+L. `TerminalModifiers.Read` undoes
+    the swap from that flag (not the OS); `TerminalInputEncoder` and the window's mouse path use it.
+    On macOS Cmd never reaches the PTY (Cmd+C/V copy and paste, other Cmd chords are dropped), the
+    AltGr heuristic is off, and Option is Alt: `Ghostty.Vt.KeyEncoder.MacosOptionAsAlt` (default
+    `True`, Ghostty's `macos-option-as-alt = true`) is re-applied after every `ConfigureFromTerminal`,
+    which resets it. Alt chords are encoded from key presses with no `Text`, so the engine prefixes
+    ESC to the unshifted codepoint (Alt+Shift+key sends the unshifted key, on every platform). The
+    in-game toggle hotkey still reads ImGui's swapped flags, so a binding saved as Ctrl is Cmd on
+    macOS. Pinned by `TerminalModifiersTests` and `KeyEncodingAltTests`.
