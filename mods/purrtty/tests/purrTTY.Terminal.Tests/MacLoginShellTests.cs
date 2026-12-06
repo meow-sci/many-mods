@@ -112,6 +112,11 @@ public sealed class MacLoginShellTests
         int shellPid = int.Parse(login.Groups[2].Value);
         Assert.That(shellPid, Is.Not.EqualTo(manager.ProcessId), "zsh should run under login(1)");
 
+        // The pty must be the controlling terminal through login(1) too: atuin's up-arrow
+        // search opens /dev/tty and failed with "device not configured" (ENXIO).
+        manager.Write(": </dev/tty && echo PURR-CTTY-$((40+2))\n");
+        await WaitFor(new Regex(@"PURR-CTTY-42"));
+
         await manager.StopAsync();
         await exited.Task.WaitAsync(TimeSpan.FromSeconds(10));
 

@@ -78,6 +78,14 @@ public sealed class UnixProcessManagerTests
     private static ProcessLaunchOptions ShOptions(string script)
         => ProcessLaunchOptions.CreateCustom("/bin/sh", "-c", script);
 
+    /// <summary>
+    ///     For controlling-terminal tests: <c>/bin/dash</c> where it exists (macOS, and /bin/sh on
+    ///     Debian/Ubuntu). macOS's /bin/sh is bash, which opens the tty itself at startup and so
+    ///     acquires it even when the spawn did not, hiding the bug these tests guard.
+    /// </summary>
+    private static ProcessLaunchOptions CttyProbeOptions(string script)
+        => ProcessLaunchOptions.CreateCustom(File.Exists("/bin/dash") ? "/bin/dash" : "/bin/sh", "-c", script);
+
     [Test]
     public async Task RunsCommand_CapturesOutput_AndExitCode()
     {
@@ -138,6 +146,37 @@ public sealed class UnixProcessManagerTests
         {
             Directory.Delete(dir, recursive: true);
         }
+    }
+
+    [Test]
+    public async Task Pty_IsTheControllingTerminal_SoDevTtyOpens()
+    {
+        // Full-screen tools such as atuin, fzf, sudo and ssh open /dev/tty, which only works when
+        // the pty is the session's controlling terminal (ENXIO, "device not configured", otherwise).
+        // `tty` alone is not enough: it is ttyname(0) and succeeds without a controlling terminal.
+        using var harness = new Harness();
+        await harness.Manager.StartAsync(CttyProbeOptions(
+            "tty >/dev/null && echo tty-ok-$((1+1)); : </dev/tty && echo ctty-ok-$((2+2)); exit 0"));
+
+        await harness.WaitForOutput("tty-ok-2");
+        await harness.WaitForOutput("ctty-ok-4");
+    }
+
+    [Test]
+    public async Task CtrlC_InterruptsTheForegroundProcessGroup()
+    {
+        // ^C becomes SIGINT only for the foreground process group of the pty's session, which
+        // needs the pty to be the controlling terminal.
+        using var harness = new Harness();
+        await harness.Manager.StartAsync(CttyProbeOptions(
+            "trap 'echo got-int-$((3+3)); exit 3' INT; echo ready-$((4+4)); while :; do sleep 0.1; done"));
+        await harness.WaitForOutput("ready-8");
+
+        harness.Manager.Write("\u0003");
+
+        await harness.WaitForOutput("got-int-6");
+        int exitCode = await harness.Exited.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.That(exitCode, Is.EqualTo(3));
     }
 
     [Test]
