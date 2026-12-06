@@ -1,4 +1,4 @@
-namespace PurrTTY.Terminal.Rendering;
+namespace TerminalKit.Model;
 
 /// <summary>
 /// One row of the rendered viewport. The backing <see cref="Cells"/> array is
@@ -27,6 +27,14 @@ public sealed class FrameRow
     /// </summary>
     public bool HasDecorations;
 
+    /// <summary>
+    /// Content version of this row: a value unique across every row of every frame any
+    /// surface in the process has written, changed whenever the row's cells, selection or flags were rewritten.
+    /// A renderer caches per-row derived data (glyph instances) and rebuilds only rows whose
+    /// version differs from the one it cached. 0 means never written.
+    /// </summary>
+    public long Version;
+
     public FrameRow(int cols)
     {
         Cells = new FrameCell[cols];
@@ -36,7 +44,7 @@ public sealed class FrameRow
 
     public bool HasSelection => SelectionStart >= 0;
 
-    internal void EnsureCapacity(int cols)
+    public void EnsureCapacity(int cols)
     {
         if (Cells.Length != cols)
         {

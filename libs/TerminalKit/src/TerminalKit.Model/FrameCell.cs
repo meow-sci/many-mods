@@ -1,4 +1,4 @@
-namespace PurrTTY.Terminal.Rendering;
+namespace TerminalKit.Model;
 
 /// <summary>
 /// One rendered grid cell. Colors are pre-resolved by the backend (theme +

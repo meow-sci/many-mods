@@ -4,7 +4,7 @@ using float2 = Brutal.Numerics.float2;
 using purrTTY.Core.Terminal;
 using purrTTY.Display.Theming;
 using purrTTY.Logging;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Serialization;

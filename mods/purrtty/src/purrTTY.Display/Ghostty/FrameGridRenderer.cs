@@ -1,6 +1,6 @@
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 
 namespace purrTTY.Display.Ghostty;
 

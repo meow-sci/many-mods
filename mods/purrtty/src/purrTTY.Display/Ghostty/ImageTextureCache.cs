@@ -3,7 +3,7 @@ using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 using Core;
 using KSA;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 using purrTTY.Logging;
 using RenderCore;
 

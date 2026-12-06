@@ -1,4 +1,4 @@
-namespace PurrTTY.Terminal.Rendering;
+namespace TerminalKit.Model;
 
 /// <summary>
 /// A renderer-neutral kitty-graphics image placement for the current frame. Carries

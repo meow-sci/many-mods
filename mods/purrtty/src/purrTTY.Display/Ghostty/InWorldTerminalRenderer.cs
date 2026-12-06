@@ -7,7 +7,7 @@ using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
 using purrTTY.Logging;
 using PurrTTY.Terminal.Input;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 using PurrTTY.Terminal.Sessions;
 using TerminalTheme = PurrTTY.Terminal.TerminalTheme;
 

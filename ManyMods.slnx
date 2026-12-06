@@ -14,6 +14,14 @@
   <Folder Name="/harness/tests/">
     <Project Path="harness/tests/Checks/KsaAgent.Checks.csproj" />
   </Folder>
+  <Folder Name="/libs/TerminalKit/">
+    <Project Path="libs/TerminalKit/src/TerminalKit.Brutal/TerminalKit.Brutal.csproj" />
+    <Project Path="libs/TerminalKit/src/TerminalKit.Model/TerminalKit.Model.csproj" />
+    <Project Path="libs/TerminalKit/src/TerminalKit.Text/TerminalKit.Text.csproj" />
+  </Folder>
+  <Folder Name="/libs/TerminalKit/tests/">
+    <Project Path="libs/TerminalKit/tests/TerminalKit.Text.Tests/TerminalKit.Text.Tests.csproj" />
+  </Folder>
   <Folder Name="/purr2d2/">
     <Project Path="mods/purr2d2/Purr2D2.csproj" />
   </Folder>

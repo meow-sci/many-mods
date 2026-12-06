@@ -2,7 +2,7 @@ using Brutal.ImGuiApi;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 using float2 = Brutal.Numerics.float2;
 using float3 = Brutal.Numerics.float3;
 

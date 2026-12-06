@@ -13,6 +13,8 @@
     <ItemGroup>
         <!-- libghostty-vt backend: renderer-neutral surface + sessions + (relocated) PTY layer. -->
         <ProjectReference Include="../purrTTY.Terminal/purrTTY.Terminal.csproj" />
+        <!-- TerminalKit (libs/TerminalKit): the GPU grid renderer this mod draws terminals with. -->
+        <ProjectReference Include="../../../../libs/TerminalKit/src/TerminalKit.Brutal/TerminalKit.Brutal.csproj" />
     </ItemGroup>
 
     <ItemGroup>

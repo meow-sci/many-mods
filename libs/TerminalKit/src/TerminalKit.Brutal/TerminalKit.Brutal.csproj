@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    TerminalKit.Brutal — the GPU half of the TerminalKit grid renderer for BRUTAL (Vulkan) apps:
+    pipelines, host-visible glyph and instance buffers, and the draw calls. The host owns the frame:
+    it passes the command buffer, target format and viewport for each draw (an ImGui draw callback on
+    screen, a scene pass in 3D), so nothing here is tied to a particular game.
+
+    For now it compiles against the BRUTAL assemblies that Kitten Space Agency ships (HostAssembly,
+    never copied to the output); once BRUTAL packages are published these become package references.
+  -->
+  <PropertyGroup>
+    <Description>Vulkan (BRUTAL) renderer for TerminalKit grids: pipelines, glyph buffers and draw calls.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../TerminalKit.Text/TerminalKit.Text.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Core;Brutal.Logging;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Numerics;Brutal.Collections;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.ImGui.Extensions;Brutal.ShaderC;Brutal.Strings" />
+  </ItemGroup>
+
+</Project>

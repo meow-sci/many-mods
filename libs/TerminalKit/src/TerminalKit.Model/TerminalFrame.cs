@@ -1,4 +1,4 @@
-namespace PurrTTY.Terminal.Rendering;
+namespace TerminalKit.Model;
 
 /// <summary>Cursor position and appearance for a frame.</summary>
 public struct CursorState
@@ -47,14 +47,14 @@ public sealed class FrameColors
 /// </summary>
 public sealed class TerminalFrame
 {
-    public int Cols { get; internal set; }
-    public int Rows { get; internal set; }
+    public int Cols { get; set; }
+    public int Rows { get; set; }
 
     /// <summary>Monotonic counter; bumped on every content change.</summary>
-    public long Generation { get; internal set; }
+    public long Generation { get; set; }
 
     /// <summary>Viewport rows, top to bottom. Length may exceed <see cref="Rows"/>; use <see cref="Rows"/>.</summary>
-    public FrameRow[] RowData { get; internal set; }
+    public FrameRow[] RowData { get; set; }
 
     public CursorState Cursor;
     public ScrollbarState Scrollbar;
@@ -65,15 +65,15 @@ public sealed class TerminalFrame
     /// text-only path is unaffected). Geometry is engine-resolved against the live
     /// terminal, so these already account for scroll/resize.
     /// </summary>
-    public ImagePlacement[] ImagePlacements { get; internal set; } = [];
+    public ImagePlacement[] ImagePlacements { get; set; } = [];
 
     /// <summary>
     /// Images decoded to RGBA this frame that the frontend has not yet uploaded
     /// (first sighting of an id, or its content changed). Usually empty.
     /// </summary>
-    public TerminalImage[] NewImages { get; internal set; } = [];
+    public TerminalImage[] NewImages { get; set; } = [];
 
-    internal TerminalFrame(int cols, int rows)
+    public TerminalFrame(int cols, int rows)
     {
         Cols = cols;
         Rows = rows;
@@ -85,7 +85,7 @@ public sealed class TerminalFrame
     }
 
     /// <summary>Resizes the backing row/cell buffers, preserving instances where possible.</summary>
-    internal void Resize(int cols, int rows)
+    public void Resize(int cols, int rows)
     {
         if (RowData.Length < rows)
         {

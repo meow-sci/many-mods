@@ -1,4 +1,4 @@
-namespace PurrTTY.Terminal.Rendering;
+namespace TerminalKit.Model;
 
 /// <summary>
 /// A decoded image (tightly-packed 32-bpp RGBA) the frontend has not uploaded yet.

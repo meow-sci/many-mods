@@ -1,4 +1,4 @@
-namespace PurrTTY.Terminal.Rendering;
+namespace TerminalKit.Model;
 
 /// <summary>
 /// Boolean per-cell rendering attributes. Underline is modeled separately by

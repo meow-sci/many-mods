@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    TerminalKit.Model — the renderer-neutral terminal frame: a snapshot of the visible grid (cells,
+    colours, attributes, cursor, selection, images) that a terminal backend fills and a renderer
+    draws. No dependencies at all, so any backend and any frontend can share it.
+  -->
+  <PropertyGroup>
+    <Description>Renderer-neutral terminal frame model (cells, colours, cursor, images).</Description>
+  </PropertyGroup>
+
+</Project>

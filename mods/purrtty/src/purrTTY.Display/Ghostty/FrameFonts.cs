@@ -1,5 +1,5 @@
 using Brutal.ImGuiApi;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 
 namespace purrTTY.Display.Ghostty;
 

@@ -1,4 +1,4 @@
-namespace PurrTTY.Terminal.Rendering;
+namespace TerminalKit.Model;
 
 /// <summary>
 /// A renderer-neutral 8-bit RGBA color. The terminal engine resolves cell

@@ -3,7 +3,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using purrTTY.Display.Theming;
 using purrTTY.Logging;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 using PurrTTY.Terminal.Sessions;
 using TerminalTheme = PurrTTY.Terminal.TerminalTheme;
 
