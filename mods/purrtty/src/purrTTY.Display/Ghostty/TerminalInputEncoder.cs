@@ -19,7 +19,8 @@ namespace purrTTY.Display.Ghostty;
 /// PTY there: Cmd+C and Cmd+V copy and paste, and every other Cmd chord is
 /// dropped. Option is Alt (Ghostty's <c>macos-option-as-alt = true</c>, set on the
 /// engine's encoder by <c>Ghostty.Vt.KeyEncoder</c>): Option+key sends ESC + key,
-/// not the composed character.
+/// not the composed character. Option+Left/Right are word motion (ESC b / ESC f),
+/// Ghostty's default macOS keybinds (<see cref="MacTextEditingKeys"/>).
 /// </para>
 /// </summary>
 public static class TerminalInputEncoder
@@ -158,10 +159,19 @@ public static class TerminalInputEncoder
 
         var mods = phys.ToKeyModifiers();
 
+        bool macOS = OperatingSystem.IsMacOS();
         foreach (var (imguiKey, key) in NamedKeys)
         {
             if (ImGui.IsKeyPressed(imguiKey))
             {
+                // Ghostty's macOS text-editing keybinds win over the encoder, as in
+                // Ghostty itself (Option+Left/Right → ESC b / ESC f, word motion).
+                if (macOS && MacTextEditingKeys.Sequence(key, phys) is { } sequence)
+                {
+                    Send(session, System.Text.Encoding.ASCII.GetBytes(sequence), onInputSent);
+                    continue;
+                }
+
                 EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
             }
         }

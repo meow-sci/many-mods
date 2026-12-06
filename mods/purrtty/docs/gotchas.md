@@ -667,4 +667,6 @@ tags: [gotchas, design, threading, rendering]
     which resets it. Alt chords are encoded from key presses with no `Text`, so the engine prefixes
     ESC to the unshifted codepoint (Alt+Shift+key sends the unshifted key, on every platform). The
     in-game toggle hotkey still reads ImGui's swapped flags, so a binding saved as Ctrl is Cmd on
-    macOS. Pinned by `TerminalModifiersTests` and `KeyEncodingAltTests`.
+    macOS. Option+Left/Right send ESC b / ESC f (`MacTextEditingKeys`, Ghostty's default macOS
+    binds, ahead of the encoder): the encoder's `\e[1;3D` is unbound in zsh/bash and prints `;3D`.
+    Pinned by `TerminalModifiersTests`, `KeyEncodingAltTests` and `MacTextEditingKeysTests`.
