@@ -14,7 +14,7 @@ status: stable
 |---|---|---|
 | `<mod-id>.yml` | pushes and PRs touching that mod's inputs, manual dispatch | calls `_mod-release.yml` for one mod; may add mod-only jobs (purrtty's 3-OS test matrix) |
 | `_mod-release.yml` | `workflow_call` only | build (Release), validate, mod checks, release notes, publish, changelog commit, prune |
-| `harness.yml` | `harness/**` changes | builds the harness and runs its checks; never releases |
+| `harness.yml` | `harness/**`, `mods/*/ksa-agent.json`, `mods/*/tests/game/scenarios/**`, root build files | builds the harness in Release, runs its checks, loads every mod layer and format-checks every scenario; never releases |
 | `commits.yml` | PRs to main | every commit subject is a Conventional Commit |
 
 # Isolation by paths
