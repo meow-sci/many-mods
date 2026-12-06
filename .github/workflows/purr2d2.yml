@@ -1,0 +1,73 @@
+name: purr2d2
+
+# Keep this file name: its run number is purr2d2's build counter (purr2d2-MAJOR.RUN.0).
+# Only inputs to the shipped mod (and the checks that gate it) trigger a build; docs, art sources,
+# design files and Markdown do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/purr2d2/**'
+      - '!mods/purr2d2/docs/**'
+      - '!mods/purr2d2/art/**'
+      - '!mods/purr2d2/design/**'
+      - '!mods/purr2d2/**/*.md'
+      - 'shared/RuntimeBootstrap/**'
+      - '!shared/RuntimeBootstrap/**/*.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/purr2d2.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: purr2d2
+      title: Purr2D2
+      solution: mods/purr2d2/Purr2D2.slnx
+      project: mods/purr2d2/Purr2D2.csproj
+      # Game-free checks against the pinned KSA DLLs/Content ($KSA_DLL_DIR). Local-only checks that need
+      # game GLBs or MathNet (check_stock_slices, check_clutter_slices, check_slice_warmup) are in
+      # mods/purr2d2/docs/releases.md.
+      checks: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
+        P=mods/purr2d2; DLL=$P/bin/Release/net10.0/Purr2D2.dll; STAGE=artifacts/stage/purr2d2
+        python3 $P/tools/validate.py --run-tests --stage $STAGE
+        python3 $P/tools/check_cape_assets.py
+        python3 $P/tools/check_cape_assets.py --root $STAGE
+        python3 $P/tools/check_wood_cut_assets.py
+        python3 $P/tools/check_runtime_bootstrap.py --entry-assembly $DLL
+        python3 $P/tools/check_fragment_templates.py --content-only
+        python3 $P/tools/check_fragment_templates.py
+        python3 $P/tools/check_force_host.py
+        python3 $P/tools/check_mesh_growth.py
+        python3 $P/tools/check_mesh_growth_host.py
+        python3 $P/tools/check_cape_cloth.py
+        python3 $P/tools/check_clutter_coverage_hooks.py
+        python3 $P/tools/check_clutter_runtime.py
+        python3 $P/tools/check_manual_contact_runtime.py
+        python3 $P/tools/check_clutter_tint.py "$KSA_DLL_DIR/../Content/Core"
+        dotnet run --file $P/tools/inspect_host.cs -- "$KSA_DLL_DIR/KSA.dll" $DLL
+        dotnet run -c Release --no-build --project $P/tests/cached-ribbon/CachedRibbonChecks.csproj
+        dotnet run -c Release --no-build --project $P/tests/slice-diagnostics/SliceDetectionChecks.csproj
+        dotnet run -c Release --no-build --project $P/tests/vessel-intents/VesselIntentChecks.csproj
+        dotnet run -c Release --no-build --project $P/tests/slice-replay-capture/SliceReplayCaptureChecks.csproj
+        dotnet run -c Release --no-build --project $P/tools/SliceReplay -- $P/tools/SliceReplay/example.json
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

@@ -1,0 +1,13 @@
+<Project>
+  <!-- purr2d2 builds with warnings as errors, like its original repository did. That includes the throwaway
+       check projects that tools/*.py generate under mods/purr2d2/artifacts/checks/. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <!-- Generated check harnesses pin their own test-only package versions (Tomlet, MemoryPack, ...) to match
+       the game snapshot's dependencies; they are never part of a build of the repository or the payload. -->
+  <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectDirectory)').Replace('\','/').Contains('/purr2d2/artifacts/checks/'))">
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Purr2D2</AssemblyName>
+    <RootNamespace>Purr2D2</RootNamespace>
+    <Version>0.2.0</Version>
+    <Description>Kitten-held BFL9K blades, spatial audio and native vessel cutting for KSA.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Generated host-check DLLs must not become candidate assembly references:
+         MSBuild searches default None items before explicit HintPath entries. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**</DefaultItemExcludes>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>purr2d2</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" />
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Concurrency;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Maths;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Fmod;Brutal.Render.Common;Brutal.Render.Mesh;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Gltf;Brutal.Texture;Brutal.Texture.Abstractions;Planet.Core;Planet.Render.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Payload beyond the entry assembly, deps.json, mod.toml and LICENSE: the asset tree, same layout as before. -->
+    <ModContent Include="Assets/**/*.xml;Assets/**/*.glb;Assets/**/*.png;Assets/**/*.wav;Assets/**/*.ogg;Assets/**/*.vert;Assets/**/*.frag;Assets/**/*.glsl"
+                ModPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="ValidatePurr2D2AssetManifests" BeforeTargets="BuildModDistribution"
+          Condition="'$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('Assets/purr2d2.xml') or !Exists('Assets/Sounds.xml') or !Exists('Assets/PracticeTargets.xml') or !Exists('Assets/Capes.xml')" Text="Required model, audio, practice-target or cape asset manifest missing." />
+    <Error Condition="!Exists('Assets/Models/Purr2D2_Cape.glb')" Text="Required cape model missing. Run tools/create_cape_assets.py to regenerate the cloth assets." />
+  </Target>
+</Project>

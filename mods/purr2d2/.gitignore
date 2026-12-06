@@ -1,0 +1,6 @@
+# Repository-wide ignores (bin/, obj/, artifacts/, __pycache__/) live in the root .gitignore.
+/settings.json
+/Generated/
+*.blend1
+*.blend2
+/.tmp/

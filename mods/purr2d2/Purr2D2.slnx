@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/cached-ribbon/CachedRibbonChecks.csproj" />
+    <Project Path="tests/slice-diagnostics/SliceDetectionChecks.csproj" />
+    <Project Path="tests/slice-replay-capture/SliceReplayCaptureChecks.csproj" />
+    <Project Path="tests/vessel-intents/VesselIntentChecks.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SliceReplay/SliceReplay.csproj" />
+  </Folder>
+  <Project Path="Purr2D2.csproj" />
+</Solution>

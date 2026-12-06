@@ -1,0 +1,89 @@
+{
+  "authoring": "original deterministic procedural mesh and texture generator",
+  "preview": "software preview with full-body rear and side cape views; not in-game",
+  "cape": {
+    "glb": "Assets/Models/Purr2D2_Cape.glb",
+    "mesh": "CapeMesh",
+    "vertices": 425,
+    "triangles": 768,
+    "skinJoints": 118,
+    "clothJoints": 117,
+    "units": "meters",
+    "origin": "chest"
+  },
+  "previewProxy": {
+    "helmetBoundsMeters": {
+      "x": [
+        -0.4031762314,
+        0.403175354
+      ],
+      "y": [
+        -0.0805445957,
+        0.6374948502
+      ],
+      "z": [
+        -0.4117322159,
+        0.3477876663
+      ]
+    },
+    "visorBoundsMeters": {
+      "x": [
+        -0.3377220917,
+        0.3377267075
+      ],
+      "y": [
+        0.0011220413,
+        0.4882292938
+      ],
+      "z": [
+        0.122022438,
+        0.3745520782
+      ]
+    },
+    "headFromChestMeters": [
+      0.0,
+      0.10899,
+      0.00958
+    ],
+    "torsoBoundsChestMeters": {
+      "x": [
+        -0.3479055464,
+        0.3479055762
+      ],
+      "y": [
+        -0.4309300069,
+        0.1022684758
+      ],
+      "z": [
+        -0.1916999287,
+        0.2001998358
+      ]
+    },
+    "torso": "original ring mannequin reconstructed from measured KittyBody bounds; not stock geometry"
+  },
+  "textures": {
+    "size": "256x256",
+    "channels": "diffuse RGB, tangent normal, AO/roughness/metalness",
+    "brownSwatch": "art/brown-cloth-preview.png",
+    "lightMaps": {
+      "diffuse": "Assets/Textures/Purr2D2_Cloth_Light_Diffuse.png",
+      "normal": "Assets/Textures/Purr2D2_Cloth_Light_Normal.png",
+      "aoRoughMetal": "Assets/Textures/Purr2D2_Cloth_Light_ORM.png",
+      "finish": "muted dusty brown fabric; worn edges and hem; irregular short fibers; matte"
+    },
+    "darkMaps": {
+      "diffuse": "Assets/Textures/Purr2D2_Cloth_Dark_Diffuse.png",
+      "normal": "Assets/Textures/Purr2D2_Cloth_Normal.png",
+      "aoRoughMetal": "Assets/Textures/Purr2D2_Cloth_ORM.png",
+      "finish": "existing dark-side cloth maps, unchanged"
+    },
+    "roughness": {
+      "lightRange": [
+        0.95,
+        0.98
+      ],
+      "dark": 0.95
+    },
+    "metalness": 0.0
+  }
+}
