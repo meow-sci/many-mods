@@ -174,9 +174,11 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
-    # Every mod's changelog commit lands on main; serialize them repository-wide.
+    # One group per mod: a repository-wide group would cancel all but one pending job when several mods
+    # release from the same push (GitHub keeps one pending run per group). Races between mods are
+    # handled by the fetch/reset/retry loop below.
     concurrency:
-      group: changelog-main
+      group: changelog-main-${{ inputs.mod-id }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v6
@@ -191,7 +193,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for attempt in 1 2 3 4 5; do
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
             git fetch --tags --force origin main
             git reset --hard origin/main
             result=$(python3 tools/release/changelog.py update --mod-id "$MOD_ID" --version "$VERSION" \
@@ -200,7 +202,7 @@ jobs:
             git add "mods/$MOD_ID/CHANGELOG.md"
             git commit -m "chore($MOD_ID): changelog for $TAG"
             if git push origin HEAD:main; then exit 0; fi
-            sleep $((attempt * 5))
+            sleep $((attempt * 3 + RANDOM % 5))
           done
           echo "::error::Could not push the changelog for $TAG" >&2
           exit 1

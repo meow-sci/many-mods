@@ -70,3 +70,11 @@ jobs:
 `KSA_GAME_ASSEMBLIES_PAT` (repository secret) reads the private `meow-sci/ksa-game-assemblies`. Build jobs are
 read-only; publish, changelog and prune jobs get `contents: write`. Fork pull requests skip the build because
 they cannot read the private assemblies.
+
+# Concurrency
+
+A push that touches shared inputs (`build/`, `tools/release/`, root props) releases every mod at once, so
+several changelog jobs push to `main` together. Concurrency groups are per mod (`changelog-main-<id>`,
+`release-cleanup-<id>-<channel>`), never repository-wide: GitHub keeps only one *pending* run per group and
+cancels the rest, which once dropped a mod's CHANGELOG commit. The changelog job instead refetches `main`,
+regenerates and retries its push until it lands.
