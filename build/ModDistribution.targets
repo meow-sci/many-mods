@@ -54,8 +54,8 @@
       <_ModManifestVersion>$([System.Text.RegularExpressions.Regex]::Match($(_ModManifestText), '(?m)^version\s*=\s*&quot;([^&quot;]+)&quot;\s*$').Groups[1].Value)</_ModManifestVersion>
       <_ModManifestName>$([System.Text.RegularExpressions.Regex]::Match($(_ModManifestText), '(?m)^name\s*=\s*&quot;([^&quot;]+)&quot;\s*$').Groups[1].Value)</_ModManifestName>
     </PropertyGroup>
-    <Error Condition="'$(_ModManifestVersion)' != '$(Version)'" Text="$(ModId): mod.toml version '$(_ModManifestVersion)' must match project Version '$(Version)'." />
-    <Error Condition="'$(_ModManifestName)' != '$(ModId)'" Text="$(ModId): mod.toml name '$(_ModManifestName)' must equal ModId '$(ModId)'." />
+    <Error Condition="!$([System.String]::Equals('$(_ModManifestVersion)', '$(Version)', System.StringComparison.Ordinal))" Text="$(ModId): mod.toml version '$(_ModManifestVersion)' must match project Version '$(Version)'." />
+    <Error Condition="!$([System.String]::Equals('$(_ModManifestName)', '$(ModId)', System.StringComparison.Ordinal))" Text="$(ModId): mod.toml name '$(_ModManifestName)' must equal ModId '$(ModId)'." />
 
     <RemoveDir Directories="$(ModStageDir)" />
     <MakeDir Directories="$(ModStageDir)" />
