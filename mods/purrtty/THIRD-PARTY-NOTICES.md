@@ -33,6 +33,37 @@ Per the release's `deps/libghostty-vt-third-party.json`, the libghostty-vt binar
   see `third-party-licenses/LICENSE.wuffs`.
 - **translate-c** — https://github.com/ziglang/translate-c — MIT; see `third-party-licenses/LICENSE.translate-c`.
 
+## fontstack (FreeType + HarfBuzz)
+
+- **Shipped as:** `libfontstack.so`, `libfontstack.dylib`, `fontstack.dll`
+- **Built by:** the many-mods repository (`natives/fontstack/`), from unmodified upstream releases plus a
+  small C shim, for osx-arm64, win-x64 and linux-x64.
+- **Description:** Font loading, glyph rasterization (FreeType), text shaping, colour glyph painting and
+  GPU glyph encoding (HarfBuzz, including hb-raster and hb-gpu) for the terminal text renderer.
+- **Statically linked, with their license texts in `third-party-licenses/fontstack/`:**
+  - **FreeType** 2.15.0 - https://freetype.org - FreeType License (FTL), `FreeType-FTL.txt`
+    (and `FreeType-LICENSE.txt`, `FreeType-bdf-README.txt`, `FreeType-pcf-README.txt`).
+    Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.
+  - **HarfBuzz** 15.2.0 - https://harfbuzz.github.io - "Old MIT" license, `HarfBuzz-COPYING.txt`
+    (and `HarfBuzz-ms-use-COPYING.txt`).
+  - **libpng** 1.6.59 - http://www.libpng.org - PNG Reference Library License version 2, `libpng-LICENSE.txt`.
+  - **zlib** 1.4 - https://zlib.net - zlib License, `zlib-LICENSE.txt`.
+
+## Ghostty sprite font (ported)
+
+- **Path in repo:** `libs/TerminalKit/src/TerminalKit.Text/Sprites/`
+- **Upstream:** https://github.com/ghostty-org/ghostty (`src/font/sprite/draw/`)
+- **License:** MIT - see `third-party-licenses/LICENSE.ghostty`.
+- **Description:** Box drawing, block elements, Braille, Powerline, branch and legacy computing glyphs
+  drawn as geometry, ported to C# from Ghostty's sprite face.
+
+## Noto Color Emoji (bundled fallback font, `TerminalFonts/Fallback/`)
+
+- **Shipped as:** `TerminalFonts/Fallback/Noto-COLRv1.iamttf` (upstream `fonts/Noto-COLRv1.ttf`, renamed so
+  the game does not load it as a UI font)
+- **Upstream:** https://github.com/googlefonts/noto-emoji
+- **License:** SIL Open Font License 1.1 - see `third-party-licenses/LICENSE.font_NotoColorEmoji`.
+
 ## Tomlyn
 
 - **Shipped as:** `Tomlyn.dll`

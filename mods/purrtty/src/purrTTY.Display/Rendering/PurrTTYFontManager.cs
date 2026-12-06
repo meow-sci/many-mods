@@ -130,6 +130,26 @@ public static class PurrTTYFontManager
     }
 
     /// <summary>
+    /// The font files of a family: its base file name (files are <c>&lt;base&gt;-Regular</c>,
+    /// <c>-Bold</c>, <c>-Italic</c>, <c>-BoldItalic</c>) and which styles it ships.
+    /// </summary>
+    public static bool TryGetFontFiles(string displayName, out string baseName, out bool hasBold, out bool hasItalic, out bool hasBoldItalic)
+    {
+        if (displayName != null && s_fontRegistry.TryGetValue(displayName, out var definition))
+        {
+            baseName = definition.FontBaseName;
+            hasBold = definition.HasBold;
+            hasItalic = definition.HasItalic;
+            hasBoldItalic = definition.HasBoldItalic;
+            return true;
+        }
+
+        baseName = string.Empty;
+        hasBold = hasItalic = hasBoldItalic = false;
+        return false;
+    }
+
+    /// <summary>
     /// Display names of the registered font families. Cached: this is read from
     /// the menu draw path every frame the Font menu is open.
     /// </summary>

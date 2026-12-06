@@ -4,9 +4,9 @@
     beside mod.toml and release-major.txt so the shared release workflow finds them.
 
     A Release build stages the complete, platform-agnostic mod folder (artifacts/stage/purrTTY/):
-    every purrTTY DLL + Ghostty.Vt (ProjectReferences), the shipped NuGet runtime DLLs, all three
-    native libghostty-vt builds side by side (NativeLibraryResolver picks the running OS's one),
-    fonts, themes, LICENSE, THIRD-PARTY-NOTICES.md and third-party-licenses/.
+    every purrTTY DLL + Ghostty.Vt + TerminalKit (ProjectReferences), the shipped NuGet runtime DLLs,
+    all three native libghostty-vt and fontstack builds side by side (each resolver picks the running
+    OS's one), fonts (with the Noto colour emoji fallback), themes, LICENSE, THIRD-PARTY-NOTICES.md and third-party-licenses/.
     NOT shipped on purpose: 0Harmony.dll + StarMap.API.dll (the StarMap loader supplies them) and the
     KSA reference assemblies.
   -->
@@ -40,6 +40,9 @@
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <!-- @(LibGhosttyVtNative), staged below; vendor/Ghostty.Vt (a ProjectReference) fetches them. -->
   <Import Project="$(RepoRoot)natives/libghostty-vt/LibGhosttyVt.props" />
+  <!-- @(FontStackNative) and @(FontStackLicense) (FreeType + HarfBuzz), staged below;
+       libs/TerminalKit/TerminalKit.Text (referenced through purrTTY.Display) fetches them. -->
+  <Import Project="$(RepoRoot)natives/fontstack/FontStack.props" />
 
   <ItemGroup>
     <Compile Include="src/purrTTY.GameMod/**/*.cs" />
@@ -75,6 +78,10 @@
 
     <!-- Native libghostty-vt for every supported RID, flat beside the mod DLL (distinct file names). -->
     <ModContent Include="@(LibGhosttyVtNative)" />
+    <!-- Native fontstack (FreeType + HarfBuzz) for every supported RID, flat beside the mod DLL, and
+         its upstream licence texts. -->
+    <ModContent Include="@(FontStackNative)" />
+    <ModContent Include="@(FontStackLicense)" ModPath="third-party-licenses/fontstack/%(Filename)%(Extension)" />
 
     <ModContent Include="THIRD-PARTY-NOTICES.md" />
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
