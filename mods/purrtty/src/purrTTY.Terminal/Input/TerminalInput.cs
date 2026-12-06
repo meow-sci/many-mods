@@ -31,6 +31,21 @@ public enum KeyAction
     Repeat = 2,
 }
 
+/// <summary>
+/// The kitty keyboard protocol's progressive enhancement flags
+/// (https://sw.kovidgoyal.net/kitty/keyboard-protocol/), as the engine reports them.
+/// </summary>
+[Flags]
+public enum KittyKeyboardFlags
+{
+    None = 0,
+    Disambiguate = 1 << 0,
+    ReportEvents = 1 << 1,
+    ReportAlternates = 1 << 2,
+    ReportAll = 1 << 3,
+    ReportAssociatedText = 1 << 4,
+}
+
 /// <summary>Keyboard / mouse modifier bitmask (matches libghostty GHOSTTY_MODS_*).</summary>
 [Flags]
 public enum KeyModifiers

@@ -22,6 +22,16 @@ namespace purrTTY.Display.Ghostty;
 /// not the composed character. Option+Left/Right are word motion (ESC b / ESC f),
 /// Ghostty's default macOS keybinds (<see cref="MacTextEditingKeys"/>).
 /// </para>
+/// <para>
+/// Every key reaches the engine's encoder as Ghostty's apprt delivers it: a press,
+/// then repeats while held, then a release, plus the modifier keys themselves. The
+/// encoder decides what each event is worth for the app's kitty keyboard flags
+/// (nothing for a release in legacy mode; <c>CSI 119;1:3u</c> under "report event
+/// types"). Every reported press is paired with one release to the same terminal,
+/// even when focus leaves mid-press (<see cref="HeldKeys"/>). Under "report all keys
+/// as escape codes" text keys go through the encoder too, with their typed text
+/// attached; otherwise typed text is sent as text, as before.
+/// </para>
 /// </summary>
 public static class TerminalInputEncoder
 {
@@ -95,6 +105,38 @@ public static class TerminalInputEncoder
         (ImGuiKey.Equal, TerminalKey.Equal),
     };
 
+    // The modifier keys themselves, reported (press and release) when an app asks
+    // for "report all keys as escape codes": terminal-doom fires on Ctrl and runs on
+    // Shift. ImGui's macOS Ctrl/Super key swap is undone as for the modifier flags
+    // (TerminalModifiers), so these are the physical keys. Super is never reported,
+    // as in the modifier flags (Cmd never reaches the PTY on macOS).
+    private static readonly (ImGuiKey ImguiKey, TerminalKey Key)[] ModifierKeys =
+    {
+        (ImGuiKey.LeftShift, TerminalKey.ShiftLeft), (ImGuiKey.RightShift, TerminalKey.ShiftRight),
+        (ImGuiKey.LeftCtrl, TerminalKey.ControlLeft), (ImGuiKey.RightCtrl, TerminalKey.ControlRight),
+        (ImGuiKey.LeftAlt, TerminalKey.AltLeft), (ImGuiKey.RightAlt, TerminalKey.AltRight),
+    };
+
+    private static readonly (ImGuiKey ImguiKey, TerminalKey Key)[] MacSwappedModifierKeys =
+    {
+        (ImGuiKey.LeftShift, TerminalKey.ShiftLeft), (ImGuiKey.RightShift, TerminalKey.ShiftRight),
+        (ImGuiKey.LeftSuper, TerminalKey.ControlLeft), (ImGuiKey.RightSuper, TerminalKey.ControlRight),
+        (ImGuiKey.LeftAlt, TerminalKey.AltLeft), (ImGuiKey.RightAlt, TerminalKey.AltRight),
+    };
+
+    // Every key with a TerminalKey mapping, for looking a held key's ImGui key back up.
+    private static readonly Dictionary<TerminalKey, ImGuiKey> ImguiKeyOf = BuildReverseMap();
+
+    // One terminal holds the keyboard at a time (the 2D window and the in-world
+    // terminal are mutually exclusive), so one set of owed releases suffices.
+    private static readonly HeldKeys Held = new();
+    private static int _lastKeyboardFrame = -1;
+
+    // Per-frame scratch for text keys under "report all keys" (no per-frame allocation).
+    private static readonly List<(TerminalKey Key, KeyAction Action)> TextKeyEvents = new();
+    private static readonly List<string> TypedCharacters = new();
+    private static readonly string?[] TextPerKey = new string?[64];
+
     // Opt-in keyboard input diagnostics. Set PURRTTY_KEY_DIAG=1 (or =true) before
     // launching KSA, reproduce the issue, then read the "[keydiag]" lines in the
     // log. (Documented at length in the original TerminalWindow.Input.cs.)
@@ -111,12 +153,24 @@ public static class TerminalInputEncoder
     public static void ProcessKeyboard(
         TerminalSession session, ImGuiIOPtr io, Func<bool>? suppress = null, Action? onInputSent = null)
     {
+        _lastKeyboardFrame = ImGui.GetFrameCount();
+        var phys = TerminalModifiers.Read(io);
+        var mods = phys.ToKeyModifiers();
+
+        // Owed releases go out first, every frame, before any early return below: a
+        // key let go during a suppressed frame or under a Cmd chord must still be
+        // reported, or a kitty app keeps it held forever.
+        if (Held.Owner is TerminalSession previous && !ReferenceEquals(previous, session))
+        {
+            ReleaseHeldKeys(previous);
+        }
+
+        ReleaseLiftedKeys(session, mods, onInputSent);
+
         if (suppress?.Invoke() == true)
         {
             return;
         }
-
-        var phys = TerminalModifiers.Read(io);
 
         if (KeyDiag)
         {
@@ -164,23 +218,38 @@ public static class TerminalInputEncoder
             }
         }
 
-        var mods = phys.ToKeyModifiers();
-
         bool macOS = OperatingSystem.IsMacOS();
+        var kitty = session.Surface.KittyKeyboardFlags;
+        bool reportAll = (kitty & KittyKeyboardFlags.ReportAll) != 0;
+
+        // The modifier keys themselves. Only the press edge: modifier keys do not
+        // auto-repeat in Ghostty. The encoder emits nothing for them unless the app
+        // asked for "report all keys as escape codes".
+        foreach (var (imguiKey, key) in io.ConfigMacOSXBehaviors ? MacSwappedModifierKeys : ModifierKeys)
+        {
+            if (ImGui.IsKeyPressed(imguiKey, repeat: false))
+            {
+                PressAndSend(session, key, KeyAction.Press, mods, null, onInputSent);
+            }
+        }
+
         foreach (var (imguiKey, key) in NamedKeys)
         {
-            if (ImGui.IsKeyPressed(imguiKey))
+            if (KeyActionThisFrame(imguiKey) is not { } action)
             {
-                // Ghostty's macOS text-editing keybinds win over the encoder, as in
-                // Ghostty itself (Option+Left/Right → ESC b / ESC f, word motion).
-                if (macOS && MacTextEditingKeys.Sequence(key, phys) is { } sequence)
-                {
-                    Send(session, System.Text.Encoding.ASCII.GetBytes(sequence), onInputSent);
-                    continue;
-                }
-
-                EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
+                continue;
             }
+
+            // Ghostty's macOS text-editing keybinds win over the encoder, as in
+            // Ghostty itself (Option+Left/Right → ESC b / ESC f, word motion). A
+            // keybind consumes the key: no release is reported for it.
+            if (macOS && MacTextEditingKeys.Sequence(key, phys) is { } sequence)
+            {
+                Send(session, System.Text.Encoding.ASCII.GetBytes(sequence), onInputSent);
+                continue;
+            }
+
+            PressAndSend(session, key, action, mods, null, onInputSent);
         }
 
         // AltGr (Windows international layouts) is delivered as Ctrl+Alt with the
@@ -197,76 +266,236 @@ public static class TerminalInputEncoder
         // Alt+punctuation.
         if ((phys.Ctrl || phys.Alt) && !altGrText)
         {
-            foreach (var (imguiKey, key) in LetterKeys)
-            {
-                if (ImGui.IsKeyPressed(imguiKey))
-                {
-                    EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
-                }
-            }
-
-            foreach (var (imguiKey, key) in DigitKeys)
-            {
-                if (ImGui.IsKeyPressed(imguiKey))
-                {
-                    EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
-                }
-            }
-
-            foreach (var (imguiKey, key) in ControlPunctuationKeys)
-            {
-                if (ImGui.IsKeyPressed(imguiKey))
-                {
-                    EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
-                }
-            }
-
+            SendChordKeys(session, LetterKeys, mods, onInputSent);
+            SendChordKeys(session, DigitKeys, mods, onInputSent);
+            SendChordKeys(session, ControlPunctuationKeys, mods, onInputSent);
             if (phys.Alt)
             {
-                foreach (var (imguiKey, key) in AltPunctuationKeys)
-                {
-                    if (ImGui.IsKeyPressed(imguiKey))
-                    {
-                        EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
-                    }
-                }
+                SendChordKeys(session, AltPunctuationKeys, mods, onInputSent);
             }
+
+            return;
         }
 
-        // Printable text. Skip when Ctrl/Alt are held (command combos handled above)
-        // unless it's AltGr input, where the queued characters ARE the typed text.
-        if (((!phys.Ctrl && !phys.Alt) || altGrText) && io.InputQueueCharacters.Count > 0)
+        CollectTypedCharacters(io);
+
+        if (reportAll && !altGrText)
         {
-            int count = io.InputQueueCharacters.Count;
-            Span<char> chars = stackalloc char[2];
-            Span<byte> utf8 = stackalloc byte[4];
-            for (int i = 0; i < count; i++)
+            // "Report all keys as escape codes" (terminal-doom, CSI > 31 u): text
+            // keys are key events too, each with its typed text attached, so the
+            // app sees press/repeat/release for W instead of a bare "w". Text with
+            // no key behind it (an IME commit, the numpad) is still sent as text.
+            CollectTextKeyEvents();
+            if (TextKeyEvents.Count > 0)
             {
-                char ch = (char)io.InputQueueCharacters[i];
-
-                // Astral-plane input arrives as two queue entries (a UTF-16 surrogate
-                // pair); encode the pair as one code point — a lone half yields U+FFFD.
-                if (char.IsHighSurrogate(ch))
+                int count = Math.Min(TextKeyEvents.Count, TextPerKey.Length);
+                HeldKeys.PairText(count, TypedCharacters, TextPerKey);
+                for (int i = 0; i < count; i++)
                 {
-                    if (i + 1 < count && char.IsLowSurrogate((char)io.InputQueueCharacters[i + 1]))
-                    {
-                        chars[0] = ch;
-                        chars[1] = (char)io.InputQueueCharacters[++i];
-                        Send(session, utf8[..System.Text.Encoding.UTF8.GetBytes(chars, utf8)], onInputSent);
-                    }
-
-                    continue; // unpaired high surrogate: drop
+                    var (key, action) = TextKeyEvents[i];
+                    PressAndSend(session, key, action, mods, TextPerKey[i], onInputSent);
                 }
 
-                if (char.IsLowSurrogate(ch) || ch < 32 || ch == 127)
-                {
-                    continue;
-                }
-
-                chars[0] = ch;
-                Send(session, utf8[..System.Text.Encoding.UTF8.GetBytes(chars[..1], utf8)], onInputSent);
+                return;
             }
         }
+        else
+        {
+            // Text keys send their typed text (below), but their press is still
+            // recorded so the release is reported: under "report event types"
+            // Ghostty sends CSI 119;1:3u when W comes up even though its press
+            // was the plain text "w".
+            RecordTextKeyPresses(session, LetterKeys);
+            RecordTextKeyPresses(session, DigitKeys);
+            RecordTextKeyPresses(session, ControlPunctuationKeys);
+            RecordTextKeyPresses(session, AltPunctuationKeys);
+        }
+
+        // Printable text: plain keys, Shift, or AltGr input (where the queued
+        // characters ARE the typed text).
+        foreach (var text in TypedCharacters)
+        {
+            Send(session, text, onInputSent);
+        }
+    }
+
+    /// <summary>
+    /// Call once per frame after every terminal had its chance at the keyboard. When
+    /// no terminal processed keyboard input this frame (focus moved to the game or a
+    /// window was hidden), the keys still held are reported released now rather than
+    /// whenever that terminal next gets focus.
+    /// </summary>
+    public static void EndFrame()
+    {
+        if (Held.Owner is TerminalSession owner && _lastKeyboardFrame != ImGui.GetFrameCount())
+        {
+            ReleaseHeldKeys(owner);
+        }
+    }
+
+    /// <summary>
+    /// Reports the release of every key still held for <paramref name="session"/>:
+    /// call it when that terminal stops receiving keyboard input (focus left it), so
+    /// a kitty keyboard app never sees a key held forever. No-op for other terminals.
+    /// </summary>
+    public static void ReleaseHeldKeys(TerminalSession session)
+    {
+        if (!ReferenceEquals(Held.Owner, session))
+        {
+            return;
+        }
+
+        Span<TerminalKey> released = stackalloc TerminalKey[Held.Count];
+        int n = Held.TakeAll(released);
+        try
+        {
+            for (int i = 0; i < n; i++)
+            {
+                EncodeAndSend(session, new TerminalKeyEvent(released[i], KeyAction.Release, TKeyMods.None), null);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+            // The terminal closed while keys were held: nobody is owed a release.
+        }
+    }
+
+    private static void ReleaseLiftedKeys(TerminalSession session, TKeyMods mods, Action? onInputSent)
+    {
+        if (Held.Count == 0)
+        {
+            return;
+        }
+
+        Span<TerminalKey> lifted = stackalloc TerminalKey[Held.Count];
+        int n = Held.TakeLifted(IsKeyDown, lifted);
+        for (int i = 0; i < n; i++)
+        {
+            EncodeAndSend(session, new TerminalKeyEvent(lifted[i], KeyAction.Release, mods), onInputSent);
+        }
+    }
+
+    // A held key is down while either of its ImGui keys is (the macOS Ctrl/Super
+    // swap means ControlLeft may be LeftSuper there).
+    private static bool IsKeyDown(TerminalKey key) => key switch
+    {
+        TerminalKey.ControlLeft => ImGui.IsKeyDown(ImGuiKey.LeftCtrl) || ImGui.IsKeyDown(ImGuiKey.LeftSuper),
+        TerminalKey.ControlRight => ImGui.IsKeyDown(ImGuiKey.RightCtrl) || ImGui.IsKeyDown(ImGuiKey.RightSuper),
+        TerminalKey.Enter => ImGui.IsKeyDown(ImGuiKey.Enter) || ImGui.IsKeyDown(ImGuiKey.KeypadEnter),
+        _ => ImguiKeyOf.TryGetValue(key, out var imguiKey) && ImGui.IsKeyDown(imguiKey),
+    };
+
+    // Press on the down edge, Repeat on ImGui's auto-repeat ticks, null otherwise.
+    private static KeyAction? KeyActionThisFrame(ImGuiKey imguiKey)
+    {
+        if (ImGui.IsKeyPressed(imguiKey, repeat: false))
+        {
+            return KeyAction.Press;
+        }
+
+        return ImGui.IsKeyPressed(imguiKey, repeat: true) ? KeyAction.Repeat : null;
+    }
+
+    private static void SendChordKeys(
+        TerminalSession session, (ImGuiKey ImguiKey, TerminalKey Key)[] group, TKeyMods mods, Action? onInputSent)
+    {
+        foreach (var (imguiKey, key) in group)
+        {
+            if (KeyActionThisFrame(imguiKey) is { } action)
+            {
+                PressAndSend(session, key, action, mods, null, onInputSent);
+            }
+        }
+    }
+
+    private static void RecordTextKeyPresses(TerminalSession session, (ImGuiKey ImguiKey, TerminalKey Key)[] group)
+    {
+        foreach (var (imguiKey, key) in group)
+        {
+            if (ImGui.IsKeyPressed(imguiKey, repeat: false))
+            {
+                Held.Press(session, key);
+            }
+        }
+    }
+
+    private static void CollectTextKeyEvents()
+    {
+        TextKeyEvents.Clear();
+        AddTextKeyEvents(LetterKeys);
+        AddTextKeyEvents(DigitKeys);
+        AddTextKeyEvents(ControlPunctuationKeys);
+        AddTextKeyEvents(AltPunctuationKeys);
+    }
+
+    private static void AddTextKeyEvents((ImGuiKey ImguiKey, TerminalKey Key)[] group)
+    {
+        foreach (var (imguiKey, key) in group)
+        {
+            if (KeyActionThisFrame(imguiKey) is { } action)
+            {
+                TextKeyEvents.Add((key, action));
+            }
+        }
+    }
+
+    // The frame's typed text, one entry per code point. Astral-plane input arrives
+    // as two queue entries (a UTF-16 surrogate pair) and is joined; a lone half and
+    // control characters are dropped.
+    private static void CollectTypedCharacters(ImGuiIOPtr io)
+    {
+        TypedCharacters.Clear();
+        int count = io.InputQueueCharacters.Count;
+        for (int i = 0; i < count; i++)
+        {
+            char ch = (char)io.InputQueueCharacters[i];
+            if (char.IsHighSurrogate(ch))
+            {
+                if (i + 1 < count && char.IsLowSurrogate((char)io.InputQueueCharacters[i + 1]))
+                {
+                    TypedCharacters.Add(string.Create(2, (ch, (char)io.InputQueueCharacters[++i]), static (span, pair) =>
+                    {
+                        span[0] = pair.Item1;
+                        span[1] = pair.Item2;
+                    }));
+                }
+
+                continue; // unpaired high surrogate: drop
+            }
+
+            if (char.IsLowSurrogate(ch) || ch < 32 || ch == 127)
+            {
+                continue;
+            }
+
+            TypedCharacters.Add(CharString(ch));
+        }
+    }
+
+    // Records a press as owed a release, then encodes and sends the event.
+    private static void PressAndSend(
+        TerminalSession session, TerminalKey key, KeyAction action, TKeyMods mods, string? text, Action? onInputSent)
+    {
+        if (action == KeyAction.Press)
+        {
+            Held.Press(session, key);
+        }
+
+        EncodeAndSend(session, new TerminalKeyEvent(key, action, mods, text), onInputSent);
+    }
+
+    private static Dictionary<TerminalKey, ImGuiKey> BuildReverseMap()
+    {
+        var map = new Dictionary<TerminalKey, ImGuiKey>();
+        foreach (var group in new[] { NamedKeys, LetterKeys, DigitKeys, ControlPunctuationKeys, AltPunctuationKeys, ModifierKeys })
+        {
+            foreach (var (imguiKey, key) in group)
+            {
+                map.TryAdd(key, imguiKey);
+            }
+        }
+
+        return map;
     }
 
     private static void SendMacCmdBind(
@@ -301,6 +530,29 @@ public static class TerminalInputEncoder
     {
         session.SendInput(bytes);
         onInputSent?.Invoke();
+    }
+
+    private static void Send(TerminalSession session, string text, Action? onInputSent)
+    {
+        Span<byte> utf8 = stackalloc byte[8];
+        int n = System.Text.Encoding.UTF8.GetBytes(text, utf8);
+        Send(session, utf8[..n], onInputSent);
+    }
+
+    // ASCII characters are cached so plain typing allocates nothing per key.
+    private static readonly string[] AsciiStrings = BuildAsciiStrings();
+
+    private static string CharString(char ch) => ch < 128 ? AsciiStrings[ch] : ch.ToString();
+
+    private static string[] BuildAsciiStrings()
+    {
+        var strings = new string[128];
+        for (int i = 0; i < strings.Length; i++)
+        {
+            strings[i] = ((char)i).ToString();
+        }
+
+        return strings;
     }
 
     private static void Copy(TerminalSession session)

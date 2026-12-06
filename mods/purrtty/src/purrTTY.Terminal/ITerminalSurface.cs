@@ -91,6 +91,12 @@ public interface ITerminalSurface : IDisposable
     /// <summary>Sets surface geometry used to map mouse pixel coords to cells.</summary>
     void SetMouseGeometry(int surfacePixelWidth, int surfacePixelHeight, int cellPixelWidth, int cellPixelHeight);
 
+    /// <summary>
+    /// The kitty keyboard protocol flags the app has pushed (<see cref="Input.KittyKeyboardFlags"/>);
+    /// <see cref="Input.KittyKeyboardFlags.None"/> is legacy encoding.
+    /// </summary>
+    KittyKeyboardFlags KittyKeyboardFlags { get; }
+
     /// <summary>True when the app has enabled bracketed paste mode.</summary>
     bool IsBracketedPasteEnabled { get; }
 

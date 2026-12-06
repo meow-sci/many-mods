@@ -352,6 +352,15 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
     public bool IsBracketedPasteEnabled => _terminal.ModeGet(TerminalMode.BracketedPaste);
     public bool IsMouseTrackingEnabled => _terminal.MouseTracking;
 
+    public KittyKeyboardFlags KittyKeyboardFlags
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return (KittyKeyboardFlags)_terminal.KittyKeyboardFlags;
+        }
+    }
+
     public event Action<byte[]>? PtyReply;
     public event Action? Bell;
     public event Action<string>? TitleChanged;
@@ -631,16 +640,23 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         if (!string.IsNullOrEmpty(keyEvent.Text))
         {
             ev.Text = keyEvent.Text;
+
+            // Shift is what turned 'w' into "W", so it is consumed by the text,
+            // as Ghostty's own apprt reports it. Alt is never consumed (Option is
+            // Alt on macOS), and Ctrl never produces text.
+            ev.ConsumedModifiers = (ushort)(keyEvent.Modifiers & KeyModifiers.Shift);
         }
 
         // The kitty keyboard protocol encoder builds the CSI…u sequence for
         // letters/digits/punctuation from the unshifted codepoint and, unlike
         // the legacy encoder, has no key.codepoint() fallback — so without this
         // every Ctrl/Alt+<letter> encodes to zero bytes while an app (e.g.
-        // atuin) has the protocol enabled, silently dropping the chord. Only
-        // set it for keys with no explicit Text (Text wins for typed input).
+        // atuin) has the protocol enabled, silently dropping the chord. It is
+        // set with Text too, as Ghostty does: with neither, a typed key under
+        // "report all keys as escape codes" (terminal-doom) falls back to plain
+        // text and its release has nothing to pair with.
         uint cp = UnshiftedCodepoint(keyEvent.Key);
-        if (cp != 0 && string.IsNullOrEmpty(keyEvent.Text))
+        if (cp != 0)
         {
             ev.UnshiftedCodepoint = cp;
         }

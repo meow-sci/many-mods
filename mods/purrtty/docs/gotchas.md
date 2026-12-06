@@ -687,3 +687,25 @@ tags: [gotchas, design, threading, rendering]
     binds, ahead of the encoder): the encoder's `\e[1;3D` is unbound in zsh/bash and prints `;3D`.
     Cmd+Left/Right/Backspace send ^A/^E/^U (also Ghostty's), the only Cmd keys that reach the PTY.
     Pinned by `TerminalModifiersTests`, `KeyEncodingAltTests` and `MacTextEditingKeysTests`.
+
+44. **Every reported key press is owed a release, and the encoder decides what each event is worth.**
+    Kitty keyboard apps that push "report event types" (flag 2) treat a key as held until its release
+    arrives: terminal-doom (libvaxis) pushes `CSI > 31 u` and moves, turns and fires for as long as a key
+    is held. `TerminalInputEncoder` used to send only presses (auto-repeat as more presses, typed text as
+    bare text, no modifier keys), so every key stayed held in the app forever and opposite keys cancelled
+    out. It now sends what Ghostty's apprt sends: `Press` on ImGui's down edge, `Repeat` on its repeat
+    ticks, `Release` when the key comes up, and the Shift/Ctrl/Alt keys themselves (physical keys, the
+    macOS Ctrl/Super swap undone; Super never). The engine's encoder (`ConfigureFromTerminal` reads the
+    app's flags) emits nothing for a release or a modifier key in legacy mode, so ordinary shells see no
+    change. `HeldKeys` records each reported press; lifted keys are released before any early return
+    (suppressed frames, Cmd chords), a terminal taking the keyboard releases the previous one's keys, and
+    `TerminalInputEncoder.EndFrame` (after `OnAfterUi`) releases them when no terminal took the keyboard
+    that frame. Keys a keybind consumed (Cmd chords, `MacTextEditingKeys`) are not recorded, as in
+    Ghostty. Under "report all keys as escape codes" (flag 8) text keys are key events too, with the
+    frame's typed characters attached (`HeldKeys.PairText`: one key takes all the text, else one each
+    when the counts match, else none); otherwise typed text is still sent as text and only the release
+    goes through the encoder. Two engine inputs matter, both as Ghostty's apprt sets them: the unshifted
+    codepoint is set even when `Text` is (without it a typed key under flag 8 encodes as bare text), and
+    Shift is a consumed modifier when it produced the text (without it Shift+W under flag 1 encodes as
+    `CSI 119;2u` instead of `W`). `PURRTTY_KEY_DIAG=1` logs every encoded event with its bytes. Pinned
+    by `KittyKeyboardEventTests` and `HeldKeysTests`.

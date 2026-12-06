@@ -67,7 +67,13 @@ reference, **never** re-vendor wholesale (it would revert the fixes below). Grep
 - **`KeyEvent.UnshiftedCodepoint` is bound and set for printable keys.** The kitty keyboard
   protocol encoder builds `CSI <code>;<mods>u` from it (no `key.codepoint()` fallback, unlike
   legacy) and emits **nothing** without it — so a Ctrl/Alt+letter dropped silently for any app
-  that enabled the protocol. See `mods/purrtty/docs/gotchas.md` gotcha 3.
+  that enabled the protocol. It is set even when `Text` is, as Ghostty does: without it a
+  typed key under "report all keys as escape codes" encodes as bare text. See
+  `mods/purrtty/docs/gotchas.md` gotchas 3 and 44.
+- **`KeyEvent.ConsumedModifiers`** (`ghostty_key_event_set_consumed_mods`) and
+  **`Terminal.KittyKeyboardFlags`** (`GHOSTTY_TERMINAL_DATA_KITTY_KEYBOARD_FLAGS`) are bound.
+  Shift is consumed when it produced the text, so Shift+W stays `W` under the disambiguate flag;
+  the flags tell the frontend when text keys must be sent as key events (gotcha 44).
 
 **Pruned surface:** binding modules purrtty never calls were removed rather than carried as
 freight (OSC/SGR parsers, `Focus`, `SizeReport`, `BuildInfo`,

@@ -210,6 +210,10 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(LibraryName)]
     internal static partial int ghostty_key_event_set_mods(nint key_event, ushort mods);
 
+    // purrtty addition.
+    [LibraryImport(LibraryName)]
+    internal static partial int ghostty_key_event_set_consumed_mods(nint key_event, ushort consumed_mods);
+
     [LibraryImport(LibraryName)]
     internal static partial int ghostty_key_event_set_utf8(nint key_event, GhosttyStringNative utf8);
 

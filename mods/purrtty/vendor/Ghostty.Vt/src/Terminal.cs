@@ -247,6 +247,15 @@ public sealed unsafe partial class Terminal : IDisposable
     public int HeightPx => QueryInt(TerminalData.HeightPx);
     public bool MouseTracking => QueryInt(TerminalData.MouseTracking) != 0;
 
+    /// <summary>
+    /// purrtty addition: the active kitty keyboard protocol flags (the top of the
+    /// stack an app manages with <c>CSI &gt; flags u</c> / <c>CSI &lt; u</c>), as
+    /// <c>GhosttyKittyKeyFlags</c>: 1 disambiguate, 2 report event types, 4 report
+    /// alternate keys, 8 report all keys as escape codes, 16 report associated text.
+    /// Zero means legacy encoding.
+    /// </summary>
+    public int KittyKeyboardFlags => QueryInt(TerminalData.KittyKeyboardFlags);
+
     public unsafe Types.Scrollbar Scrollbar
     {
         get

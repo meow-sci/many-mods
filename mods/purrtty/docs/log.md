@@ -2,6 +2,9 @@
 
 ## 2026-12-06
 
+* Keys no longer stick in kitty keyboard apps such as terminal-doom: purrTTY now reports key repeats,
+  key releases and the modifier keys themselves, and sends typed keys as key events when an app asks
+  for every key as an escape code, the same bytes Ghostty sends. Added [Gotchas](gotchas.md) 44.
 * macOS shells now get the pty as their controlling terminal, so `/dev/tty` opens (atuin's
   up-arrow search failed with "device not configured: /dev/tty"), ^C and ^Z signal the foreground
   job, and closing the terminal sends SIGHUP. XNU's `posix_spawn` runs file actions before setsid,

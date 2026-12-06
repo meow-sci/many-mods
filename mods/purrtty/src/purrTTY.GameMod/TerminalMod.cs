@@ -147,6 +147,13 @@ public class TerminalMod
             Console.WriteLine(ex.StackTrace);
             // Don't let exceptions crash the game
         }
+        finally
+        {
+            // After every terminal had its chance at the keyboard: if none took it
+            // this frame (focus left, window hidden), report the keys still held,
+            // or a kitty keyboard app (terminal-doom) keeps them held.
+            TerminalInputEncoder.EndFrame();
+        }
     }
 
     /// <summary>
