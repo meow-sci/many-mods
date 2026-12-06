@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Transparent menu and tabs"
+description: "Done: menu bar and tabs follow the window transparency."
+tags: [ui, history]
+status: deprecated
+---
+
 Right now we have a feature which will "hide" the window menu and tab bar when enabled.
 
 To do this, we're just doing something like not rendering them and then leaving the space blank or using a placeholder element of the same height.

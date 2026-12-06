@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Restore UI features after libghostty"
+description: "Request to rebuild tabs, themes, fonts and opacity settings after the libghostty switch; delivered by the theme dialog and named terminals."
+tags: [ui, history]
+status: deprecated
+---
+
 the old purrtty terminal before libghosty conversion had a bunch of UI/UX features like multiple tabs, serializable settings that let you change fonts, themes, font sizes, opacity of fg, bg, cell bg colors and restored terminal size and position
 
 I DO NOT want to restore these verbatim, but i want to reference how these were achieved in ImGui for a new set of features

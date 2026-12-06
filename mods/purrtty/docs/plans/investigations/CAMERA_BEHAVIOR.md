@@ -1,3 +1,11 @@
+---
+type: Research
+title: "Camera behavior investigation"
+description: "Investigation of KSA camera follow/orbit behavior for the retired camera RPC work."
+tags: [camera, research, history]
+status: deprecated
+---
+
 # Overview
 
 We need to figure out how the camera controls work in detail in the KSA (Kitten Space Agency) game.

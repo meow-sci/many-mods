@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Sixel graphics plan"
+description: "Plan to decode sixel DCS streams and render them through the existing kitty-graphics image path."
+tags: [sixel, graphics, plan]
+status: draft
+---
+
 # SIXEL_PLAN.md — Sixel graphics in the purrTTY in-game terminal
 
 ## Context

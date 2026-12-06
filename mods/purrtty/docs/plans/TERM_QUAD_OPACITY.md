@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "In-world quad opacity plan"
+description: "Implemented plan for faithful per-pixel transparency of in-world terminal quads."
+tags: [in-world, transparency, history]
+status: deprecated
+---
+
 # TERM_QUAD_OPACITY — Faithful per-pixel transparency for in-world terminal quads
 
 > Status: **IMPLEMENTED** (uncommitted, pending in-game test). Phases 1–3 + 5 landed; Phase 4

@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Terminal layout manager plan"
+description: "Implemented plan for saved layouts of 2D and in-world terminals, with as-built deviations noted."
+tags: [layouts, history]
+status: deprecated
+---
+
 # Terminal Layout Manager Plan (saved sets of in-world + 2D terminals)
 
 > Status: **IMPLEMENTED** (P1–P7, all phases committed). Author target: a `Layouts/` subsystem + small

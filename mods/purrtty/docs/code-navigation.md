@@ -1,3 +1,10 @@
+---
+type: Reference
+title: "Code navigation"
+description: "File-by-file map of the binding, backend, frontend, PTY layer, game mod, custom shells, in-world subsystem and layouts."
+tags: [code, navigation, architecture]
+---
+
 # Code Navigation Guide
 
 Start here:

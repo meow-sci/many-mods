@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "In-world quad plan"
+description: "Original plan to render the terminal onto a 3D in-world quad; implemented and since extended to N in-world terminals."
+tags: [in-world, vulkan, history]
+status: deprecated
+---
+
 # GAME_SPACE_QUAD_PLAN — Render the purrTTY terminal onto a 3D in-world quad
 
 > **Status:** design/implementation plan. Nothing here is implemented yet in the current tree.

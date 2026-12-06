@@ -12,8 +12,8 @@ POSIX-pty shells respectively, plus the in-game Game Console shell everywhere).
 See the mod root (`mods/purrtty/`) for the authoritative docs:
 
 - [`README.md`](../../README.md) — project overview, features, installation
-- [`AGENTS.md`](../../AGENTS.md) — architecture, build/test/deploy commands, and
-  the key behaviors & gotchas (the onboarding doc)
+- [`AGENTS.md`](../../AGENTS.md) — mod rules; [`docs/index.md`](../../docs/index.md) — the
+  knowledge bundle (overview, architecture, build/test, gotchas)
 
 ## Build & deploy
 

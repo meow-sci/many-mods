@@ -1,3 +1,10 @@
+---
+type: Compatibility Review
+title: "KSA 5901 compatibility review"
+description: "Per-touchpoint review of purrTTY against KSA 2026.11.16.5901, including the off-screen ImGui dynamic-rendering change."
+tags: [ksa, compatibility, 5901]
+---
+
 # KSA 5901 compatibility review
 
 Reviewed on **2026-11-20** using `.agents/skills/upgrade-ksa/SKILL.md`.

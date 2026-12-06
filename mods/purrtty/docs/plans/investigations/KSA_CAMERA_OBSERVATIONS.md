@@ -1,3 +1,11 @@
+---
+type: Research
+title: "KSA camera observations"
+description: "In-game observations of KSA camera functions such as Program.GetCamera and Universe.MoveCameraTo."
+tags: [camera, ksa, research]
+status: deprecated
+---
+
 # Observations
 
 These are factual real-world observations I've made by testing various KSA objects and functions

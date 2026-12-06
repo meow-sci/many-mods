@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Direct-Vulkan renderer plan"
+description: "Phased plan, pending go-ahead, for a hybrid offscreen Vulkan glyph grid presented inside the ImGui window."
+tags: [vulkan, rendering, plan]
+status: draft
+---
+
 # Direct-Vulkan Terminal Renderer — Build Plan (if greenlit)
 
 > Status: committed phased plan, **conditional on go-ahead** · Date: 2026-06-07

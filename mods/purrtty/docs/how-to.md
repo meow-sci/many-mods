@@ -1,3 +1,10 @@
+---
+type: How-To
+title: "How-to recipes"
+description: "Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, theming, layouts, startup commands and deploying."
+tags: [how-to, themes, shells, in-world, layouts]
+---
+
 # How-to Recipes
 
 ## Changing terminal/rendering behavior

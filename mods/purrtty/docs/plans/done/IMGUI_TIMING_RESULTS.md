@@ -1,3 +1,11 @@
+---
+type: Research
+title: "ImGui timing results"
+description: "Measured render-loop timings before and after the ImGui optimizations."
+tags: [imgui, performance, history]
+status: deprecated
+---
+
 # baseline from main
 ┌────────────────────────────────────────────────────────────────┬──────────────┬─────────┬──────────────┬──────────────┐
 │ Task Name                                                      │ Total (ms)   │ Count   │ Avg (ms)     │ Avg (µs)     │

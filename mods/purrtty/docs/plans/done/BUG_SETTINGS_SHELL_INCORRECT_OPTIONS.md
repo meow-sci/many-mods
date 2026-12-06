@@ -1,3 +1,11 @@
+---
+type: Bug Report
+title: "Settings shell menu placeholders"
+description: "Fixed bug: placeholder custom-shell entries in Settings > Shells replaced by Game Console."
+tags: [menus, bug, history]
+status: deprecated
+---
+
 The Settings > Shells menu has incorrect menu items:
 
 * Custom Shell

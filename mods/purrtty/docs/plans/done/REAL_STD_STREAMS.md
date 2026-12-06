@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Real std streams for custom shells"
+description: "Done plan for separate stdout/stderr streams in custom shells."
+tags: [custom-shells, history]
+status: deprecated
+---
+
 # Overview
 
 ## Current state

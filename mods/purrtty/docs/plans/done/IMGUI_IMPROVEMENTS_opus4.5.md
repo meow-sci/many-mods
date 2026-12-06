@@ -1,3 +1,11 @@
+---
+type: Research
+title: "ImGui render-loop optimization analysis"
+description: "Analysis of the pre-libghostty ImGui render loop with optimization proposals."
+tags: [imgui, performance, history]
+status: deprecated
+---
+
 # ImGui Render-Loop Optimization Analysis (purrTTY) - v3 (Post-Refactor)
 
 > **Last Updated:** January 5, 2026  

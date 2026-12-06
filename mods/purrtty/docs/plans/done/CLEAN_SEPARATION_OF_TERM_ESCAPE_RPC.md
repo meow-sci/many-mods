@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Separate escape-sequence RPC project"
+description: "Done plan to move escape-sequence RPC handlers into their own project (the RPC has since been retired)."
+tags: [rpc, history]
+status: deprecated
+---
+
 We have a custom RPC mechanism using custom terminal escape sequences (both CSI and OSC).
 
 I want there to be as much of a clean separation of concerns as possible in the project structure.

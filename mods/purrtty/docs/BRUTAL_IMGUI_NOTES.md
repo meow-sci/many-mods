@@ -1,3 +1,10 @@
+---
+type: Research
+title: "BRUTAL ImGui notes"
+description: "Notes on font loading (the .iamttf trick), font push/pop and other BRUTAL ImGui usage in KSA."
+tags: [imgui, brutal, fonts]
+---
+
 # Fonts
 
 Fonts will be loaded automatically.  Any font file ending in ".ttf" in a `Content/` folder in the pwd of the program will be loaded, the "name" it can be looked up by at runtime matches the filename before the `.ttf` filename extension.

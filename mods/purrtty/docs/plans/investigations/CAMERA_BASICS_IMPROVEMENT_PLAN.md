@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Camera basics UI improvements"
+description: "Small UI fixes for the retired camera-basics test panel."
+tags: [camera, history]
+status: deprecated
+---
+
 # improvements to be made
 
 These are small issues I've noticed that must be addressed

@@ -1,3 +1,10 @@
+---
+type: Research
+title: "KSA camera system analysis"
+description: "Reference for driving the KSA game camera from a mod: types, instance access and code examples, written against an older KSA build."
+tags: [ksa, camera, research]
+---
+
 # KSA (Kitten Space Agency) Camera System Analysis
 
 This document provides a comprehensive technical reference for manipulating the game camera in Kitten Space Agency (KSA) via the modding API. It is intended as a reference for mod developers building custom camera control systems.

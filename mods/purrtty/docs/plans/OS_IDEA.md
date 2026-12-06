@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "purrOS idea"
+description: "Goals for a real minimal operating system, using a distro package manager, as an in-game use of the terminal."
+tags: [purros, os, idea]
+status: draft
+---
+
 purrtty represents a terminal emulator with a libghostty-vt headless backend for terminal emulation and a ksa mod UI ontop for KSA game
 
 this is working well, and now I am trying to consider ways to better actually utilize this terminal emulator for in-game use cases

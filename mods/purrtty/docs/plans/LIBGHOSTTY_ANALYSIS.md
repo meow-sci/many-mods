@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "libghostty-vt migration plan"
+description: "Plan, now implemented, to replace the bespoke VT emulator with vendored libghostty-vt."
+tags: [libghostty, migration, history]
+status: deprecated
+---
+
 # instructions
 
 use the ksa, harmony, imgui, tomlyn skills as needed to properly implement the plan outlined in @LIBGHOSTTY_ANALYSIS.md

@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Kitty graphics plan"
+description: "Kitty graphics protocol support: phases 0-1 (spike, MVP) are done; Unicode virtual placeholders and polish remain."
+tags: [kitty, graphics, plan]
+status: draft
+---
+
 # KITTY_PLAN.md — Kitty Graphics Protocol in the purrTTY in-game terminal
 
 ## Context

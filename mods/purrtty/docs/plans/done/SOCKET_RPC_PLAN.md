@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Socket RPC plan"
+description: "Done plan for a Unix-socket RPC server; the RPC has since been retired."
+tags: [rpc, history]
+status: deprecated
+---
+
 # Implementation Plan
 
 ## Solution Overview

@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "purrOS implementation plan"
+description: "Fine-grained, agent-sized task plan for building purrOS."
+tags: [purros, os, plan]
+status: draft
+---
+
 # OS_PLAN — purrOS implementation plan
 
 *Authored 2026-06-11. Companion to `OS_IDEA.md` (the goals) and `OS_ANALYSIS.md` (the research

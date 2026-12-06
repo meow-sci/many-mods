@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "ImGui work reduction plan"
+description: "Done plan to skip unnecessary work in the pre-libghostty render hot path."
+tags: [imgui, performance, history]
+status: deprecated
+---
+
 # ImGui Render Loop Work Reduction Plan
 
 > **Created:** January 6, 2026  

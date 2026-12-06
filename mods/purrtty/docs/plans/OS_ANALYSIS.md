@@ -1,3 +1,11 @@
+---
+type: Research
+title: "purrOS analysis"
+description: "Research and architecture decision for a minimal OS as a standalone KSA mod with purrTTY as its terminal UI."
+tags: [purros, os, research]
+status: draft
+---
+
 # OS_ANALYSIS — A real, minimal operating system as a standalone KSA mod (purrTTY as its terminal UI)
 
 *Research date: 2026-06-11. All external claims carry source links; load-bearing ones were

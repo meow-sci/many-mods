@@ -1,3 +1,11 @@
+---
+type: Reference
+title: "RPC terminal sequences"
+description: "Custom CSI and OSC 1010 sequences of the retired escape-sequence RPC that drove game actions from a shell."
+tags: [rpc, escape-sequences, history]
+status: deprecated
+---
+
 # CSI
 
 ## 1001 - engine ignite

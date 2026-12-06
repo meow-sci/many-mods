@@ -1,3 +1,10 @@
+---
+type: Compatibility Review
+title: "KSA 5949 compatibility review"
+description: "Per-touchpoint review of purrTTY against KSA 2026.11.25.5949, including the close-on-exec pty fix for KSA self-restarts."
+tags: [ksa, compatibility, 5949]
+---
+
 # KSA 5949 compatibility review
 
 Reviewed on **2026-11-25** using `.agents/skills/upgrade-ksa/SKILL.md`.

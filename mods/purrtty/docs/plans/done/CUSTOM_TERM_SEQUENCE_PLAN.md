@@ -1,3 +1,10 @@
+---
+type: Plan
+title: "Vehicle action escape sequences"
+description: "Done plan listing vehicle and flight-computer enums exposed through the retired escape-sequence RPC."
+tags: [rpc, vehicle, history]
+status: deprecated
+---
 
 # vehicle enum actions
 

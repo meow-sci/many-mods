@@ -1,3 +1,11 @@
+---
+type: Bug Report
+title: "Game shell shows no output"
+description: "Fixed bug: Game Console shell output was received but not displayed."
+tags: [custom-shells, bug, history]
+status: deprecated
+---
+
 The custom game shell is not displaying any output.
 
 here's the logging we're getting:

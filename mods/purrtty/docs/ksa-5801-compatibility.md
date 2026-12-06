@@ -1,3 +1,10 @@
+---
+type: Compatibility Review
+title: "KSA 5801 compatibility review"
+description: "Per-touchpoint review of purrTTY against KSA 5801 and the offline Harmony patch-probe methodology."
+tags: [ksa, compatibility, 5801, harmony]
+---
+
 # KSA 5801 compatibility review
 
 Reviewed on **2026-11-08** using `.agents/skills/upgrade-ksa/SKILL.md`.

@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "GameStuffShell plan"
+description: "Done plan for a bash-like custom shell with streams and pipes; no longer in the tree."
+tags: [custom-shells, history]
+status: deprecated
+---
+
 # SUBAGENT INSTRUCTIONS
 
 * whole solution MUST compile with `dotnet build`

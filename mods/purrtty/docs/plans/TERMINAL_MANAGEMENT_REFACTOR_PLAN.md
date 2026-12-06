@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Terminal management refactor plan"
+description: "Completed plan for named terminals, per-target theming and N in-world instances."
+tags: [terminals, theming, in-world, history]
+status: deprecated
+---
+
 # TERMINAL_MANAGEMENT_REFACTOR_PLAN — Named terminals, per-target theming, and N in-world instances
 
 > Status: **COMPLETE** (Phases 0–9 implemented, in-game tested, and documented). Phase-by-phase,

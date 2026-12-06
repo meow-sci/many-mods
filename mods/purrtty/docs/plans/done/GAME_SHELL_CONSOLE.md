@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Game Console shell"
+description: "Done plan for the Game Console custom shell that runs commands through the game console."
+tags: [custom-shells, history]
+status: deprecated
+---
+
 # Overview
 
 The game has a built-in console that this feature will repliace it's behavior.

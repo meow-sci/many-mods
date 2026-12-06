@@ -1,3 +1,11 @@
+---
+type: Reference
+title: "Feature tracking (pre-libghostty)"
+description: "Feature status of the retired bespoke VT emulator compared with the TypeScript reference; superseded by the libghostty-vt migration."
+tags: [history, emulator]
+status: deprecated
+---
+
 # purrTTY KSA Feature Tracking
 
 This document tracks the implementation status of terminal emulation features in the C# purrTTY KSA project, comparing against the TypeScript reference implementation and planned spec tasks.

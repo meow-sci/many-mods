@@ -18,7 +18,7 @@ purrTTY does not implement its own VT emulator. All terminal emulation is delega
 [libghostty-vt](https://github.com/ghostty-org/ghostty) — the standalone, conformance-tested
 VT engine from Ghostty — via a vendored .NET binding (`vendor/Ghostty.Vt/`). Prebuilt native
 libraries for win-x64, linux-x64, and osx-arm64 are bundled, so one mod zip runs on all three
-platforms. See `AGENTS.md` for the architecture (ImGui frontend ⟷ renderer-neutral seam ⟷
+platforms. See [docs/architecture.md](docs/architecture.md) for the architecture (ImGui frontend ⟷ renderer-neutral seam ⟷
 headless backend) and `THIRD-PARTY-NOTICES.md` for licensing.
 
 ## Installing over an old version?

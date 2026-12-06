@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Custom shell contract refactor"
+description: "Done plan that split the custom shell contract and implementations into their own projects."
+tags: [custom-shells, history]
+status: deprecated
+---
+
 * you MUST retain the SAME exact functionality as currently exist
 * you MUST create new dotnet projects for better code demarcation of custom shell contracts and custom shell implementations.  the contract demarcation is important to expose it as a contract for third parties to adhere to as well.
     * Suggested projects:

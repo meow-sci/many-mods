@@ -1,3 +1,11 @@
+---
+type: How-To
+title: "Shell switching guide"
+description: "Guide to switching shells in the pre-libghostty purrTTY."
+tags: [shells, history]
+status: deprecated
+---
+
 # Shell Switching Guide
 
 This guide explains how to easily switch between different shells in purrTTY terminal emulator.

@@ -1,3 +1,10 @@
+---
+type: Design
+title: "Key behaviors and gotchas"
+description: "Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, input encoding, kitty graphics, in-world teardown and transparency, layout persistence."
+tags: [gotchas, design, threading, rendering]
+---
+
 # Key behaviors & gotchas
 
 1. **Single-threaded native access.** `ITerminalSurface.Write` is the only thread-safe entrypoint

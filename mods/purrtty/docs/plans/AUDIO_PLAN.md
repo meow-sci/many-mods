@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Terminal audio plan"
+description: "Plan to route terminal audio from the escape stream through the OSC sidecar to KSA's FMOD sound system."
+tags: [audio, fmod, plan]
+status: draft
+---
+
 # AUDIO_PLAN.md — Terminal audio in purrTTY (escape stream → FMOD)
 
 ## Context

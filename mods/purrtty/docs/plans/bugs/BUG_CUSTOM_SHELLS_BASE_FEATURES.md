@@ -1,3 +1,11 @@
+---
+type: Bug Report
+title: "Custom shell line-editing features"
+description: "Missing line-editing shortcuts in the base custom shell (Ctrl+C, word delete, cursor movement); now implemented in BaseLineBufferedShell."
+tags: [custom-shells, bug, history]
+status: deprecated
+---
+
 # FEATURES
 
 The base custom shell code which supports line editing and history via up/down is missing some features:

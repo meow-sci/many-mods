@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "ImGui draw-list caching plan"
+description: "Done plan for reusing per-cell ImGui draw commands of the pre-libghostty renderer."
+tags: [imgui, performance, history]
+status: deprecated
+---
+
 # ImGui DrawList Caching / Reuse Plan
 
 > **Created:** January 6, 2026  

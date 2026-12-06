@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "ImGui timing instrumentation plan"
+description: "Done plan for stopwatch instrumentation of the ImGui render loop."
+tags: [imgui, performance, history]
+status: deprecated
+---
+
 # ImGui Rendering Performance Analysis Implementation Plan
 
 ## Overview

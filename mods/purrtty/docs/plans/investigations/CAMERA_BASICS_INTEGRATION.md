@@ -1,3 +1,11 @@
+---
+type: Validation Guide
+title: "Camera basics integration test plan"
+description: "Integration test plan for the retired camera-basics experiment."
+tags: [camera, tests, history]
+status: deprecated
+---
+
 # Camera Basics Integration Test Plan
 
 **Feature**: Camera Basics Panel Integration with Existing Systems  

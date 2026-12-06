@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Camera RPC actions"
+description: "Done plan for camera RPC actions in the retired Skunkworks test mod."
+tags: [camera, rpc, history]
+status: deprecated
+---
+
 # Overview
 
 This is for a set of new camera related RPC actions.

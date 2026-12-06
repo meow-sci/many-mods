@@ -1,3 +1,10 @@
+---
+type: How-To
+title: "Capturing terminal output"
+description: "Commands for recording and inspecting a program's raw escape-sequence output (script, xxd, asciinema)."
+tags: [debugging, escape-sequences]
+---
+
 ```bash
 script -q cmd.out
 # run your app inside the session:

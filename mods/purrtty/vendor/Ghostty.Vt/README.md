@@ -65,7 +65,7 @@ reference, **never** re-vendor wholesale (it would revert the fixes below). Grep
 - **`KeyEvent.UnshiftedCodepoint` is bound and set for printable keys.** The kitty keyboard
   protocol encoder builds `CSI <code>;<mods>u` from it (no `key.codepoint()` fallback, unlike
   legacy) and emits **nothing** without it — so a Ctrl/Alt+letter dropped silently for any app
-  that enabled the protocol. See repo-root CLAUDE.md gotcha 3.
+  that enabled the protocol. See `mods/purrtty/docs/gotchas.md` gotcha 3.
 
 **Pruned surface:** binding modules purrtty never calls were removed rather than carried as
 freight (OSC/SGR parsers, `Formatter`, `Focus`, `SizeReport`, `BuildInfo`,
@@ -74,7 +74,7 @@ from the pinned headers). Restore from upstream (then re-verify against the pinn
 if a feature needs one of them — drifted enums especially must be regenerated from the pin,
 not copied back as-is. The deliberately-kept "fully populated" alternates
 (`RenderStateRowEnumerator`/`RenderStateCellEnumerator`, `GridRef.GetCell/GetStyle/...`)
-stay, per the navigation notes in the repo-root CLAUDE.md.
+stay, per the navigation notes in `mods/purrtty/docs/code-navigation.md`.
 
 > Note: `TerminalOptions.MaxScrollback` is in **bytes**. The upstream C header comment says
 > "number of lines" — the header is wrong (ghostty's `Screen.zig` documents bytes); don't

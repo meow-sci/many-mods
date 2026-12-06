@@ -1,20 +1,17 @@
+---
+type: Validation Guide
+title: "Build and test"
+description: "purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and how to rebuild native libghostty-vt."
+tags: [build, tests, ci, native]
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
+---
+
 # Build and Test — Details
 
-## KSA paths (repository Directory.Build.props)
-
-purrTTY builds inside the many-mods monorepo (`mods/purrtty/`). `KSAFolder` — the KSA reference
-assemblies (KSA.dll, Brutal.\*.dll, Planet.\*.dll) the projects compile against — resolves, first
-match wins: `-p:KSAFolder=...` / an untracked root `Local.Build.props`; the `KSA_DLL_DIR` env var
-(what CI uses); a `ksa-game-assemblies` checkout beside the many-mods repository
-(`../ksa-game-assemblies/current/dll`). There is no fallback to an installed game. CI's pinned
-build is `build/ksa-game-assemblies.env`.
-
-Game references are declared as `<HostAssembly Include="..."/>` items (compile-only; a missing
-DLL fails fast with one actionable MSBuild error instead of a CS0246 avalanche).
-
-A Release build of `mods/purrtty/purrTTY.GameMod.csproj` (or the whole `purrTTY.slnx`) writes the
-installable `artifacts/stage/purrTTY/` folder and `artifacts/dist/purrTTY-<version>.zip` at the
-repository root. It never deploys into a game's mods folder; copy the staged folder yourself.
+How KSA reference assemblies resolve and how a Release build stages the mod are repository-wide:
+see [Build system](../../../docs/build-system.md) and
+[Distribution contract](../../../docs/distribution-contract.md). purrTTY's own build facts are in
+[Overview](overview.md). Everything below is specific to purrTTY.
 
 ## KSA compatibility baseline
 
@@ -47,28 +44,17 @@ KSA_DLL_DIR="/path/to/ksa-game-assemblies/current/dll" dotnet build mods/purrtty
 KSA_DLL_DIR="/path/to/ksa-game-assemblies/current/dll" dotnet test mods/purrtty/purrTTY.slnx -c Release --nologo -v quiet
 ```
 
-## CI / releases (`.github/workflows/purrtty.yml`)
+## CI (`.github/workflows/purrtty.yml`)
 
-The workflow runs only when purrTTY's inputs change (`mods/purrtty/**` except `docs/`,
-`userland/`, `tools/`; the shared build files; the release tooling). Two stages:
-
-A **test matrix** runs `dotnet test mods/purrtty/purrTTY.slnx -c Release` on ubuntu-latest,
-windows-latest, and macos-latest — each runner loads **its own** vendored native libghostty-vt
-(linux-x64 / win-x64 / osx-arm64), so `RawCellLayout.Validate()` and the per-OS PTY backends get
-real coverage on every platform after a pin bump. Each job checks out `meow-sci/ksa-game-assemblies`
-(private; `KSA_GAME_ASSEMBLIES_PAT` secret) at the commit pinned in `build/ksa-game-assemblies.env`.
-TRX results are published as per-OS check runs (`dorny/test-reporter`, pinned to the v3 commit SHA
-because it holds `checks: write`). `macos-latest` uses ARM64 to match the vendored `osx-arm64` library.
-
-The **release** job (`needs: test`) calls the shared `.github/workflows/_mod-release.yml`: Release
-build on Linux, `tools/release/validate-stage.py`, and — on publishing refs — version stamping of
-`purrTTY.GameMod.csproj` + `mod.toml`, `tools/release/check-release-archive.py`, publication and
-retention:
-
-- `main` → stable `2.${run number}.0` (major from `release-major.txt`), tag `purrtty-<version>`,
-  title `purrTTY <version>`, asset `purrTTY-<version>.zip` (+ `.sha256`) holding `purrTTY/`.
-- any other branch → the same with `-beta`, marked prerelease. Pull requests and tags build only.
-- Keeps the newest 10 stable and 5 beta purrTTY releases; older ones and their tags are deleted.
+Releases follow the repository-wide [release process](../../../docs/releases.md) (tags
+`purrtty-2.N.0`, asset `purrTTY-<version>.zip`; the installed folder stays `purrTTY/`) and the
+shared [CI workflows](../../../docs/ci-workflows.md). purrTTY adds one thing: a **test matrix**
+that must pass before the release job runs. It runs `dotnet test mods/purrtty/purrTTY.slnx -c Release`
+on ubuntu-latest, windows-latest and macos-latest (ARM64, matching the vendored `osx-arm64` lib).
+Each runner loads **its own** vendored native libghostty-vt, so `RawCellLayout.Validate()` and the
+per-OS PTY backends get real coverage on every platform after a pin bump. TRX results are published
+as per-OS check runs (`dorny/test-reporter`, pinned to a commit SHA because it holds `checks: write`).
+The trigger paths exclude `docs/`, `userland/` and `tools/`.
 
 Releases up to `v1.86.0` came from the former `meow-sci/purrtty` repository and its own scripts.
 

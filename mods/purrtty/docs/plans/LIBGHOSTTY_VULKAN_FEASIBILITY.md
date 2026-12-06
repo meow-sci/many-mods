@@ -1,3 +1,11 @@
+---
+type: Research
+title: "Direct-Vulkan renderer feasibility"
+description: "Feasibility analysis of rendering the terminal grid with an instanced Vulkan glyph pipeline instead of ImGui draw lists."
+tags: [vulkan, rendering, research]
+status: draft
+---
+
 # Direct-Vulkan Terminal Renderer — Feasibility
 
 > Status: feasibility analysis (future exploration, not a committed build) · Date: 2026-06-07

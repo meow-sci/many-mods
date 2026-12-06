@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Tracing performance improvement"
+description: "Done plan to make terminal tracing cheap enough to leave on."
+tags: [tracing, performance, history]
+status: deprecated
+---
+
 # Terminal Tracing Performance Improvement
 
 ## Overview

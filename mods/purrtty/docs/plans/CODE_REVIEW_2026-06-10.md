@@ -1,3 +1,11 @@
+---
+type: Review
+title: "Code review 2026-06-10"
+description: "Wide-scale code review whose findings A1-A6 were all fixed on 2026-06-11."
+tags: [review, history]
+status: deprecated
+---
+
 # purrTTY wide-scale code review — 2026-06-10
 
 Six parallel deep reviews covering: backend (`purrTTY.Terminal` minus `Pty/`), PTY/process layer,

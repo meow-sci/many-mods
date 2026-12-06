@@ -1,3 +1,11 @@
+---
+type: Validation Guide
+title: "Camera basics manual testing checklist"
+description: "Manual in-game checklist for the retired camera-basics experiment."
+tags: [camera, tests, history]
+status: deprecated
+---
+
 # Camera Basics Manual Testing Checklist
 
 **Feature**: Camera Basics Panel - Manual camera control and follow target management  
