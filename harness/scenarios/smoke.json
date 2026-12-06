@@ -1,0 +1,18 @@
+{
+  "name": "smoke",
+  "description": "The shared smoke test for any mod: the game is in flight with a controlled vehicle, every mod deployed beside the bridge has its entry assembly loaded, and a picture can be taken. 'ksa-agent --mod <name> run smoke' finds it when the mod has no smoke.json of its own; a mod's own smoke.json adds its state checks to these steps.",
+  "steps": [
+    { "call": "game.state", "save": "game" },
+    { "expect": { "path": "game.loaded", "equals": true } },
+    { "expect": { "path": "game.scene", "equals": "flight" } },
+    { "expect": { "path": "game.hooks.simPoint", "equals": "installed" } },
+    { "expect": { "path": "game.controlledVehicle", "exists": true } },
+    { "call": "bridge.mods", "save": "mods" },
+    { "log": "mods beside the bridge: ${mods.count}" },
+    { "expect": { "path": "mods.allLoaded", "equals": true } },
+    { "call": "vehicle.info", "save": "vehicle" },
+    { "log": "controlling ${vehicle.id}: ${vehicle.situation} at ${vehicle.altitude} m over ${vehicle.parent}" },
+    { "shot": "start", "save": "picture" },
+    { "expect": { "path": "picture.width", "min": 320 } }
+  ]
+}

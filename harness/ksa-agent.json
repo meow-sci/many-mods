@@ -1,0 +1,155 @@
+// ksa-agent: the harness's base configuration for the whole many-mods repository (harness/docs/HARNESS.md).
+// Comments and trailing commas are allowed. Relative paths here are relative to "repoRoot".
+//
+// What is specific to a mod lives in that mod's own layer, mods/<name>/ksa-agent.json, merged over this file
+// when the mod is selected (--mod <name>, KSA_AGENT_MOD, or running inside mods/<name>/). Machine-specific
+// values (game.path, for one) belong in ksa-agent.local.json beside this file: it is git-ignored and merged
+// over everything (objects key by key; strings, numbers and arrays are replaced).
+{
+  // The repository root, relative to this file. Build commands run there.
+  "repoRoot": "..",
+
+  // The folder holding one folder per mod; a mod with a ksa-agent.json there can be selected.
+  "modsDir": "mods",
+
+  // Everything the harness downloads or generates on this machine: StarMap, instances, run records,
+  // screenshots. Git-ignored.
+  "home": ".harness",
+
+  "game": {
+    // The folder that holds KSA.dll (on macOS: <name>.app/Contents/Resources, or the .app itself).
+    // Empty: KSA_GAME_DIR, then a "ksa" folder in this folder or any folder above it, then the usual
+    // install folders of the operating system. 'ksa-agent doctor' shows what was tried.
+    "path": "",
+    // Written to settings.toml as system.lastVersion (a different value opens the changelog window at
+    // start) and into the meta.toml of vehicle designs. Empty: read from KSA.dll.
+    "version": "v2026.11.25.5949"
+  },
+
+  // The mod loader. A pinned version with its sha256 needs no GitHub API call; "latest" asks GitHub.
+  "starmap": {
+    "version": "0.5.4",
+    "sha256": "bcf14ac68dfb6558152586fd98776fc5013006a0406c37792f5f6afcf0561366"
+  },
+
+  // The instance: a separate game user-data folder under <home>/instances/<name>, so tests never touch
+  // the player's own saves and settings. KSA_AGENT_INSTANCE or --instance choose another.
+  "instance": "default",
+
+  // The bridge mod that lets the harness drive the game. Built by "build", which must leave the finished
+  // mod folder (mod.toml, dll) in "stage"; deploy mirrors that folder into <instance>/mods/<id>.
+  // It is never released: its Release build only stages it.
+  "bridge": {
+    "id": "agent-bridge",
+    "stage": "artifacts/stage/agent-bridge",
+    "build": ["dotnet", "build", "harness/src/AgentBridge/AgentBridge.csproj", "-c", "Release", "-v", "q", "-nologo"]
+  },
+
+  // The mods under test, loaded in this order after Core and the bridge. Each mod's layer adds its own:
+  //   { "id": "<mod.toml name>", "solution": "<Name>.slnx" }   (relative to the layer's folder)
+  // "solution" stands for the build ["dotnet", "build", <solution>, "-c", "Release", ...]; "stage" defaults to
+  // artifacts/stage/<id>. An explicit "build" (run in the repository root) and "stage" may be given instead. A mod
+  // with "enabled": false stays in manifest.toml as disabled and is not copied.
+  "mods": [],
+
+  // Folders copied into the instance on every deploy: the files of "from" go into <instance>/<to>.
+  // Copying only adds and replaces files; nothing already in the instance is deleted. A missing "from"
+  // folder is skipped. Mod layers add theirs (typically tests/game/saves).
+  "content": [],
+
+  // Vehicle design folders installed into <instance>/Vehicles on every deploy: each subfolder holding a
+  // vehicle.xml, and each bare .xml file (wrapped into a folder of its name). A meta.toml is written when
+  // a design has none. Other designs in the instance (saved from inside the game) are never touched.
+  // Mod layers add theirs (typically tests/game/vehicles).
+  "vehicles": [],
+
+  // settings.toml values ("section.key": value) over the built-in defaults that make the game start
+  // unattended: windowed at 1280x720 at (60, 60), vsync, no system picker, no welcome popup, no changelog,
+  // no update check, muted. null stops managing a key. Every deploy and launch writes them in place and
+  // leaves every other line of the file as the game wrote it.
+  "settings": {},
+
+  // The profile used when none is named: KSA_AGENT_PROFILE or --profile choose another.
+  "profile": "low",
+
+  // Named launch profiles. A profile's settings go over the top-level ones; its env goes over launch.env;
+  // its startup calls run after launch.startup. A key that some profile sets and the selected one does not
+  // is removed from settings.toml, so the game uses its own default again.
+  "profiles": {
+    "low": {
+      "description": "Routine work: small window, cheap graphics, capped frame rate",
+      "settings": {
+        "display.width": 960,
+        "display.height": 540,
+        "display.antialiasing": "Disabled",
+        "display.vsync": true,
+        "graphics.ambientOcclusion": false,
+        "graphics.cloudUpscale": "Low",
+        "graphics.cloudShadows": "Low",
+        "graphics.terrainShadowMapSize": 2048,
+        "graphics.cascadedShadowMapSize": 2048,
+        "graphics.shadowMapCascadeCount": 4,
+        "graphics.cascadedShadowMapFilter": "Pcf",
+        "graphics.terrainGodrays": false,
+        "graphics.groundClutterShadowCasting": false,
+        "graphics.plumeTrailShadows": false,
+        "graphics.auroraQuality": "Low",
+        "graphics.oceanSimQuality": "Low",
+        "graphics.explosionQuality": "Low",
+        "graphics.exhaustUpscale": "Low",
+        "graphics.kittenFurQuality": "Low",
+        "graphics.IVARayTracing": false,
+        "interface.hudScale": 50,
+        "interface.crewPortraitCameras": false
+      },
+      // Read by the bridge: the frame rate cap while it works, and the cap once it has been idle.
+      "env": { "KSA_AGENT_FPS": "30", "KSA_AGENT_IDLE_FPS": "4" },
+      // Hides the game's interface once it is ready. F2 in the game window, or
+      // 'ksa-agent call ui.set visible=true', brings it back.
+      "startup": [
+        { "call": "ui.set", "params": { "visible": false } }
+      ]
+    },
+    "high": {
+      "description": "Validation: the game's default graphics at 1280x720",
+      "settings": {
+        "display.width": 1280,
+        "display.height": 720
+      },
+      "env": { "KSA_AGENT_FPS": "60", "KSA_AGENT_IDLE_FPS": "4" }
+    },
+    "high-rt": {
+      "description": "The cabin as ray traced: the game's default graphics at 1280x720 with IVA ray tracing on, where the device has it (Program.IsRaytracingActive)",
+      "settings": {
+        "display.width": 1280,
+        "display.height": 720,
+        "graphics.IVARayTracing": true
+      },
+      "env": { "KSA_AGENT_FPS": "60", "KSA_AGENT_IDLE_FPS": "4" }
+    }
+  },
+
+  "launch": {
+    // Extra arguments for the game on every launch (launch -- <args> adds more).
+    "args": [],
+    // Environment variables for the game process; null removes one.
+    "env": {},
+    // How long 'launch' waits for the game to become ready.
+    "readyTimeoutSeconds": 240,
+    // Bridge calls run once after every launch that waits for ready, before the profile's own:
+    // { "call": "<method>", "params": {...}, "timeoutMs": 30000, "optional": false }.
+    "startup": []
+  },
+
+  // Recording video with OBS Studio ('ksa-agent video ...'; harness/docs/HARNESS.md, "Video").
+  "video": {
+    // OBS: the program, its folder or (macOS) OBS.app. Empty: the usual install places.
+    "obs": "",
+    // The start of the game window's title; only a window with this title that belongs to the game's
+    // own process is ever recorded.
+    "window": "Kitten Space Agency",
+    // The folder holding ffmpeg and ffprobe ('video frames' needs them). Empty: PATH, then the usual
+    // package manager folders.
+    "ffmpeg": ""
+  }
+}

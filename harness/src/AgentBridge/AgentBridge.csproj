@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The in-game half of the harness: a StarMap mod that listens on the loopback interface and runs commands on the
+       game's main thread. It is a development tool, deployed by ksa-agent into its test instances, and is never
+       released to players: a Release build stages it in artifacts/stage/agent-bridge (no ZIP, no workflow). -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>AgentBridge</AssemblyName>
+    <RootNamespace>AgentBridge</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Lets an external controller drive and observe a running KSA for automated mod testing.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>agent-bridge</ModId>
+    <CreateModZip>false</CreateModZip>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
+    <Compile Include="../Shared/**/*.cs" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Maths;Brutal.Logging;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Render.Common;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Stb;Planet.Core;Planet.Render.Core;BepuUtilities" />
+  </ItemGroup>
+</Project>

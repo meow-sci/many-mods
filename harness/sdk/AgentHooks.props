@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Lets a mod declare in-game test commands for the harness without referencing it:
+      <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+    then mark static methods [AgentCommand("<mod>.<verb>", Summary = "...", Params = [...])]
+    (harness/docs/HARNESS.md, "Adopting the harness in a mod"). The attribute is compiled into the mod as an
+    internal type; nothing is added to the mod's payload.
+  -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)AgentCommandAttribute.cs" Link="AgentHooks/AgentCommandAttribute.cs" />
+    <Using Include="AgentHooks" />
+  </ItemGroup>
+</Project>

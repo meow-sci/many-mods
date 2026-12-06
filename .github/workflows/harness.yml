@@ -1,0 +1,79 @@
+name: harness
+
+# The in-game test harness (harness/): ksa-agent, the AgentBridge mod and their game-free checks. Nothing here
+# is released: AgentBridge is deployed by ksa-agent into its own test instances only. The game itself is never
+# started in CI (it needs a local KSA install); the scenarios are only parsed and checked.
+on:
+  push:
+    branches: ['**']
+    paths: &harness-paths
+      - 'harness/**'
+      - '!harness/docs/**'
+      - 'mods/*/ksa-agent.json'
+      - 'mods/*/tests/game/scenarios/**'
+      - 'build/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - '.github/workflows/harness.yml'
+  pull_request:
+    branches: [main]
+    paths: *harness-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    # Fork PRs have no access to the private game assemblies (AgentBridge compiles against them).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: harness-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      KSA_DLL_DIR: ${{ github.workspace }}/.tmp/ksa-game-assemblies/current/dll
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read pinned KSA build
+        id: ksa
+        run: |
+          set -a; . build/ksa-game-assemblies.env; set +a
+          echo "ref=$KSA_ASSEMBLIES_REF" >> "$GITHUB_OUTPUT"
+      - name: Checkout private KSA assemblies
+        uses: actions/checkout@v6
+        with:
+          repository: meow-sci/ksa-game-assemblies
+          path: .tmp/ksa-game-assemblies
+          token: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}
+          persist-credentials: false
+          ref: ${{ steps.ksa.outputs.ref }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build harness (Release)
+        run: dotnet build harness/Harness.slnx -c Release --nologo -v quiet
+      - name: Harness checks (bridge core, controller, CLI and MCP; no game)
+        run: dotnet run -c Release --no-build --project harness/tests/Checks/KsaAgent.Checks.csproj
+      - name: Every mod's harness layer loads
+        run: |
+          for layer in mods/*/ksa-agent.json; do
+            mod=$(basename "$(dirname "$layer")")
+            dotnet harness/artifacts/bin/ksa-agent.dll --quiet --json --mod "$mod" mods > /dev/null \
+              || { dotnet harness/artifacts/bin/ksa-agent.dll --json --mod "$mod" mods; exit 1; }
+            echo "ok  $layer"
+          done
+      - name: Scenarios (format only, not run)
+        run: |
+          shopt -s nullglob
+          for file in harness/scenarios/*.json mods/*/tests/game/scenarios/*.json; do
+            dotnet harness/artifacts/bin/ksa-agent.dll --quiet --json run "$file" --check > /dev/null \
+              || { dotnet harness/artifacts/bin/ksa-agent.dll --json run "$file" --check; exit 1; }
+            echo "ok  $file"
+          done

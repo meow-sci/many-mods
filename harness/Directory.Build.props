@@ -1,0 +1,11 @@
+<Project>
+  <!-- The harness builds with the repository's shared defaults (net10.0, KSA reference folder, central packages),
+       plus a few of its own. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <HarnessVersion>0.2.0</HarnessVersion>
+    <Version>$(HarnessVersion)</Version>
+  </PropertyGroup>
+</Project>
