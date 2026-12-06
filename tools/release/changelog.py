@@ -16,12 +16,13 @@ Everything else (docs, chore, ci, build, refactor, test, style) is left out unle
 """
 import argparse
 import datetime
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get('CHANGELOG_REPO') or Path(__file__).resolve().parents[2])
 TYPES = ('feat', 'fix', 'perf', 'revert', 'refactor', 'docs', 'test', 'build', 'ci', 'chore', 'style')
 SUBJECT = re.compile(r'^(?P<type>[a-z]+)(?:\((?P<scope>[a-z0-9][a-z0-9.,/-]*)\))?(?P<breaking>!)?: (?P<text>\S.*)$')
 SECTIONS = (('breaking', 'Breaking changes'), ('feat', 'Features'), ('fix', 'Fixes'),
@@ -43,16 +44,22 @@ def parse(subject):
 
 
 def previous_tag(mod_id, channel, before):
-    """Newest earlier release tag of this mod reachable from `before` (stable only, for stable notes)."""
+    """The mod's release tag nearest to `before` in its history (excluding a tag on `before` itself).
+
+    Stable notes look only at stable tags, so every beta since the previous stable rolls up into them;
+    beta notes look at both. Beta tags on other branches are not ancestors and are never used.
+    """
     suffix = '' if channel == 'main' else '(-beta)?'
-    pattern = re.compile(re.escape(mod_id) + r'-[1-9][0-9]*\.[1-9][0-9]*\.0' + suffix + '$')
-    tags = git('tag', '--merged', before, '--sort=-creatordate', '--list', f'{mod_id}-*').split()
-    current = None
-    for tag in tags:
-        if pattern.fullmatch(tag) and git('rev-parse', f'{tag}^{{commit}}').strip() != git('rev-parse', f'{before}^{{commit}}').strip():
-            current = tag
-            break
-    return current
+    pattern = re.compile(re.escape(mod_id) + r'-[1-9][0-9]*\.[1-9][0-9]*\.0' + suffix)
+    head = git('rev-parse', f'{before}^{{commit}}').strip()
+    best = None
+    for tag in git('tag', '--merged', before, '--list', f'{mod_id}-*').split():
+        if not pattern.fullmatch(tag) or git('rev-parse', f'{tag}^{{commit}}').strip() == head:
+            continue
+        distance = int(git('rev-list', '--count', f'{tag}..{before}').strip())
+        if best is None or distance < best[0]:
+            best = (distance, tag)
+    return best[1] if best else None
 
 
 def commits(mod_id, since, to):
@@ -86,6 +93,10 @@ def commits(mod_id, since, to):
 def section(mod_id, version, since, to, date):
     entries = commits(mod_id, since, to)
     lines = [f'## {version} ({date})', '']
+    if since:
+        lines += [f'Changes since `{since}`.', '']
+    else:
+        lines += ['First release of this mod from the many-mods repository.', '']
     if not entries:
         lines += ['No user-facing changes; rebuilt from the current sources.', '']
     for kind, title in SECTIONS:

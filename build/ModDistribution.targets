@@ -46,8 +46,15 @@
       <_ModFile Include="@(ModContent)" Condition="'%(ModContent.ModPath)' != ''" ModPath="%(ModContent.ModPath)" />
       <_ModFile Include="@(ModContent)" Condition="'%(ModContent.ModPath)' == ''" ModPath="%(ModContent.Filename)%(ModContent.Extension)" />
       <_ModForbidden Include="@(_ModFile)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(_ModFile.ModPath)', '(^|[/\\])(KSA|Brutal\..*|Planet\..*|StarMap.*|0Harmony|Lib\.Harmony)\.dll$', RegexOptions.IgnoreCase))" />
+      <!-- Any DLL the game snapshot itself provides (Bepu*, CommunityToolkit.*, ...), compared by file name. -->
+      <_ModGameDll Include="$(KSAFolder)*.dll" />
+      <_ModGameDllName Include="@(_ModGameDll->'%(Filename)%(Extension)')" />
+      <_ModFileName Include="@(_ModFile->'%(Filename)%(Extension)')" Condition="'%(_ModFile.Extension)' == '.dll'" />
+      <_ModNotGameDll Include="@(_ModFileName)" Exclude="@(_ModGameDllName)" />
+      <_ModGameDllShipped Include="@(_ModFileName)" Exclude="@(_ModNotGameDll)" />
     </ItemGroup>
     <Error Condition="!Exists('%(_ModFile.Identity)')" Text="$(ModId): required distribution input missing: %(_ModFile.Identity)" />
+    <Error Condition="'@(_ModGameDllShipped)' != ''" Text="$(ModId): game-provided assembly in the mod payload: @(_ModGameDllShipped). The game supplies it at runtime." />
     <Error Condition="'@(_ModForbidden)' != ''" Text="$(ModId): host assembly in the mod payload: @(_ModForbidden->'%(ModPath)'). Host references must not be copied." />
     <PropertyGroup>
       <_ModManifestText>$([System.IO.File]::ReadAllText('$(ModManifest)'))</_ModManifestText>

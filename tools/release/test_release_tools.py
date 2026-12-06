@@ -153,6 +153,14 @@ class StageAndArchive(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stage_check.check(stage, 'demo-mod', project, source)
             Path(stage, '0Harmony.dll').unlink()
+            host = Path(tmp, 'host')
+            host.mkdir()
+            Path(host, 'BepuPhysics.dll').write_bytes(b'x')
+            stage_check.check(stage, 'demo-mod', project, source, host)
+            Path(stage, 'BepuPhysics.dll').write_bytes(b'x')
+            with self.assertRaises(ValueError):
+                stage_check.check(stage, 'demo-mod', project, source, host)
+            Path(stage, 'BepuPhysics.dll').unlink()
             project.write_text('<Project><PropertyGroup><Version>2.2.0</Version></PropertyGroup></Project>')
             with self.assertRaises(ValueError):
                 stage_check.check(stage, 'demo-mod', project, source)
@@ -167,6 +175,60 @@ class ConventionalCommits(unittest.TestCase):
             self.assertIsNotNone(changelog.parse(subject), subject)
         for subject in bad:
             self.assertIsNone(changelog.parse(subject), subject)
+
+
+
+class ChangelogHistory(unittest.TestCase):
+    """Notes are isolated per mod, and a stable release covers everything since the previous stable."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.git('init', '-q', '-b', 'main')
+        self.git('config', 'user.email', 'test@example.invalid')
+        self.git('config', 'user.name', 'test')
+        self.commit('mods/alpha/a.cs', 'chore: start')
+        self.git('tag', 'alpha-2.1.0')
+        os.environ['CHANGELOG_REPO'] = str(self.repo)
+
+    def tearDown(self):
+        os.environ.pop('CHANGELOG_REPO', None)
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        return subprocess.run(['git', '-C', str(self.repo), *args], check=True, capture_output=True, text=True).stdout
+
+    def commit(self, path, message, body=''):
+        file = self.repo / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(file.read_text() + 'x' if file.exists() else 'x')
+        self.git('add', '-A')
+        self.git('commit', '-q', '-m', message, *(['-m', body] if body else []))
+
+    def notes(self, version, channel):
+        changelog.ROOT = self.repo
+        since = changelog.previous_tag('alpha', channel, 'HEAD')
+        return since, changelog.section('alpha', version, since, 'HEAD', '2026-12-06')
+
+    def test_isolation_and_stable_rollup(self):
+        self.commit('mods/alpha/a.cs', 'feat(alpha): first feature')
+        self.commit('mods/beta-mod/b.cs', 'feat(beta-mod): other mod feature')
+        self.commit('mods/alpha/docs/x.md', 'docs(alpha): docs only')
+        self.commit('build/x.props', 'build(repo): shared build change')
+        self.git('tag', 'alpha-2.2.0-beta')
+        self.commit('mods/alpha/a.cs', 'fix(alpha): second fix')
+        self.commit('shared/S/s.cs', 'feat(alpha,beta-mod)!: shared api', 'BREAKING CHANGE: reinstall')
+        since, beta = self.notes('2.3.0-beta', 'beta')
+        self.assertEqual(since, 'alpha-2.2.0-beta')
+        self.assertIn('second fix', beta)
+        self.assertNotIn('first feature', beta)
+        since, stable = self.notes('2.3.0', 'main')
+        self.assertEqual(since, 'alpha-2.1.0')
+        for text in ('first feature', 'second fix', 'shared api', '### Breaking changes', '### Features', '### Fixes'):
+            self.assertIn(text, stable)
+        for text in ('other mod feature', 'docs only', 'shared build change', 'start'):
+            self.assertNotIn(text, stable)
+        self.assertTrue(stable.startswith('## 2.3.0 (2026-12-06)'))
 
 
 if __name__ == '__main__':

@@ -6,12 +6,14 @@
 - the folder is named after the mod id; no symlinks; no empty files
 - mod.toml is the source manifest byte for byte; its name is the mod id; its version is the
   project's <Version>; [StarMap].EntryAssembly names a DLL in the folder
-- no host assembly (KSA, Brutal.*, Planet.*, StarMap*, 0Harmony) is shipped, and the entry
-  .deps.json lists no host library
+- no host assembly is shipped and the entry .deps.json lists no host library: the loader's
+  (StarMap*, 0Harmony) and every assembly the game itself provides - KSA, Brutal.*, Planet.*, and any
+  other DLL name found in --host-dir (default: $KSA_DLL_DIR, the pinned game snapshot)
 Mod-specific inventory checks belong in the mod's own folder.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -51,8 +53,26 @@ def project_version(project):
     return versions[0]
 
 
-def check(stage, mod_id, project, manifest):
+def host_names(host_dir):
+    if not host_dir:
+        return set()
+    folder = Path(host_dir)
+    if not folder.is_dir():
+        raise ValueError(f'Host DLL folder {folder} does not exist')
+    names = {path.stem.lower() for path in folder.glob('*.dll')}
+    if not names:
+        raise ValueError(f'Host DLL folder {folder} holds no DLLs')
+    return names
+
+
+def is_host(name, game):
+    stem = name[:-4] if name.lower().endswith('.dll') else name
+    return HOST.match(stem) is not None or stem.lower() in game
+
+
+def check(stage, mod_id, project, manifest, host_dir=None):
     stage, project, manifest = Path(stage), Path(project), Path(manifest)
+    game = host_names(host_dir)
     if stage.name != mod_id:
         raise ValueError(f'Stage folder {stage.name} is not named after mod id {mod_id}')
     paths = list(stage.rglob('*'))
@@ -65,7 +85,7 @@ def check(stage, mod_id, project, manifest):
     if empty:
         raise ValueError(f'Stage contains empty files: {empty}')
     host = [path.relative_to(stage).as_posix() for path in files
-            if path.suffix.lower() == '.dll' and HOST.match(path.name)]
+            if path.suffix.lower() == '.dll' and is_host(path.name, game)]
     if host:
         raise ValueError(f'Host assemblies shipped: {host}')
 
@@ -85,7 +105,7 @@ def check(stage, mod_id, project, manifest):
     deps = stage / f'{entry}.deps.json'
     if deps.is_file():
         libraries = json.loads(deps.read_text()).get('libraries', {})
-        shipped_host = [name for name in libraries if HOST.match(name.split('/')[0])]
+        shipped_host = [name for name in libraries if is_host(name.split('/')[0], game)]
         if shipped_host:
             raise ValueError(f'{deps.name} lists host libraries: {shipped_host}')
 
@@ -96,6 +116,9 @@ if __name__ == '__main__':
     parser.add_argument('--mod-id', required=True)
     parser.add_argument('--project', required=True)
     parser.add_argument('--manifest')
+    parser.add_argument('--host-dir', default=os.environ.get('KSA_DLL_DIR'),
+                        help='game DLL folder whose assembly names must never ship (default: $KSA_DLL_DIR)')
     args = parser.parse_args()
-    check(args.stage, args.mod_id, args.project, args.manifest or Path(args.project).parent / 'mod.toml')
+    check(args.stage, args.mod_id, args.project, args.manifest or Path(args.project).parent / 'mod.toml',
+          args.host_dir)
     print(f'PASS: {args.mod_id} stage identity, version and host exclusions')

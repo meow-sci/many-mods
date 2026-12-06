@@ -39,11 +39,14 @@ otherwise the repository's); every DLL of the project's `ProjectReference` graph
 are listed as `ModContent`.
 
 The build fails when a payload input is missing, when `mod.toml`'s name or version disagrees with the
-project, or when a host assembly (KSA, Brutal.\*, Planet.\*, StarMap\*, 0Harmony) would be shipped.
+project, or when a host assembly would be shipped: the loader's (StarMap\*, 0Harmony) or any DLL the pinned
+game snapshot itself contains (KSA, Brutal.\*, Planet.\*, Bepu\*, CommunityToolkit.\*, ...), compared by
+file name against `$(KSAFolder)`.
 `BuildModDistribution=false` skips staging (for check or test variants of an entry project).
 
 # Validation
 
-CI runs `tools/release/validate-stage.py` (identity, versions, entry DLL, no host assemblies) and
+CI runs `tools/release/validate-stage.py` (identity, versions, entry DLL, no host assemblies in the folder
+or in `.deps.json`, checked against `$KSA_DLL_DIR`) and
 `tools/release/check-release-archive.py` (ZIP equals the stage byte for byte; checksum matches). A mod may
 add stricter checks of its own (exact inventory, shader validation) in its workflow's `checks`.
