@@ -21,6 +21,9 @@ read [`docs/index.md`](docs/index.md), which is this mod's knowledge bundle. Its
 - **Tests stay quiet and never use fixed sleeps.** Run them from the repository root with
   `dotnet test mods/purrtty/purrTTY.slnx -c Release`. CI also runs them on Windows and Linux. See
   [`docs/build-and-test.md`](docs/build-and-test.md).
+- **Check in-game changes with the harness.** `harness/ksa-agent --mod purrtty launch --build`, then
+  `run terminal` opens an OS shell and a Game Console and reads both screens back. See
+  [`docs/game-tests.md`](docs/game-tests.md).
 - **Warnings are errors** (except CS1591; see `Directory.Build.props` here). The vendored `Ghostty.Vt` relaxes
   this for its third-party-derived sources.
 - **libghostty-vt comes from an official release, unpatched.** The version, tarball SHA-256s and Zig version
