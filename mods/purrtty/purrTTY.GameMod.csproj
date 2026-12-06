@@ -87,5 +87,10 @@
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
     <ModContent Include="src/purrTTY.GameMod/TerminalFonts/**/*" ModPath="TerminalFonts/%(RecursiveDir)%(Filename)%(Extension)" />
     <ModContent Include="src/purrTTY.GameMod/TerminalThemes/**/*" ModPath="TerminalThemes/%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <!-- The Flat Terminal part (mod.toml `assets`); its Blender source and previews in Art/ stay in the repository. -->
+    <ModContent Include="parts/flat-terminal/FlatTerminal.xml" />
+    <ModContent Include="parts/flat-terminal/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="parts/flat-terminal/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

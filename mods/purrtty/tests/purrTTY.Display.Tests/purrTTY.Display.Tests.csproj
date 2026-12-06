@@ -38,4 +38,18 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The shipped Flat Terminal part payload, laid out as it ships, so the asset test checks
+         exactly what the game loads. -->
+    <None Include="../../parts/flat-terminal/FlatTerminal.xml" Link="FlatTerminal/FlatTerminal.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="../../parts/flat-terminal/Meshes/*.glb" Link="FlatTerminal/Meshes/%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="../../parts/flat-terminal/Textures/*.png" Link="FlatTerminal/Textures/%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

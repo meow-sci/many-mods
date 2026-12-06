@@ -1,0 +1,55 @@
+# Flat Terminal art
+
+`FlatTerminal.blend` is the editable source: the `purrTTY_FlatTerminal` collection with the bezel,
+the screen glass, the picking twin, and the three material sets with their textures packed. Nothing
+from Core is used. `Charcoal-preview.png` and `Beige-preview.png` show both finishes.
+
+The part is a cockpit-scale flat screen: 0.28 × 0.23 m outside, 31.5 mm deep, with a slim rounded
+bezel (about 12 mm) whose inner edge slopes down to the glass like a CRT bezel, and a back that
+tapers to the mounting face. The terminal panel area is 0.252 × 0.200 m, 3 mm behind the bezel's
+front face; the glass is 1.5 mm behind the panel and runs under the bezel lip.
+
+| Mesh | Triangles | Material |
+|---|---:|---|
+| `purrTTY_FlatTerminal_Bezel` | 338 | Charcoal or Beige (per variant) |
+| `purrTTY_FlatTerminal_Screen` | 18 | Screen (near-black glass) |
+| `purrTTY_FlatTerminal_Bezel_VM` (picking) | 28 | none |
+
+Textures are deterministic 64 px diffuse/normal/ORM maps from `terminal_textures.py`; colour maps
+are sRGB, normal and ORM linear, AO/Roughness/Metallic in R/G/B. The GLB carries no materials: the
+XML binds the PNGs.
+
+## Frames
+
+Authoring frame: metres, the mounting back at z = 0, +Z out of the screen, +Y up, +X right.
+
+- The bezel and its picking twin are baked into KSA part space with `(x, y, z) -> (-y, -x, -z)`
+  (the same bake as the Unscience Beverage Cooler), so the screen faces part -Z, its top is part -X,
+  and the surface-mount connector is the cooler's.
+- The screen is exported in the *screen frame* as a unit rectangle (1.02 overscan). The XML places the
+  `Screen` sub-part at the panel centre (`Position Z="-0.0285"`), rotated by `X = pi, Z = -pi/2` (the
+  inverse of the bake, which is its own inverse) and scaled to the panel size. That sub-part's frame is
+  the in-world terminal's panel frame; see `docs/how-to.md`, "Showing a terminal on a Flat Terminal part".
+
+Every node is exported untransformed (KSA reads meshes, not nodes) and every winding is explicit:
+walls face out, the back cap faces the mount, the glass faces +Z. The bezel is smooth-shaded with
+edges sharper than 35° kept hard.
+
+## Rebuild
+
+In Blender's Python console, or through the Blender MCP's code execution, with the real path:
+
+```python
+from pathlib import Path
+art = Path('/absolute/path/to/mods/purrtty/parts/flat-terminal/Art')
+for name in ('create_terminal', 'preview_terminal'):
+    p = art / (name + '.py')
+    exec(compile(p.read_text(), str(p), 'exec'), {'__name__': '__main__', '__file__': str(p)})
+```
+
+`create_terminal.py` rebuilds only its own collection, writes `../Meshes/purrTTY_FlatTerminal.glb`,
+`../Textures/*.png` and `FlatTerminal.blend` (only that collection's data). `preview_terminal.py`
+renders the previews in a throwaway scene and removes it again. Then run
+`dotnet test mods/purrtty/tests/purrTTY.Display.Tests -c Release` from the repository root:
+`FlatTerminalPartAssetTests` checks paths, refs, untransformed nodes, unique model keys and the
+screen placement. Only the XML, GLB and PNGs ship; this folder stays in the repository.

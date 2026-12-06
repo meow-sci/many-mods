@@ -39,6 +39,7 @@ Design: [purrTTY architecture](architecture.md); working rules: [`../AGENTS.md`]
 | `src/purrTTY.Logging` | Logging adapters | yes |
 | `vendor/Ghostty.Vt` | Vendored libghostty-vt binding and the native libs for `osx-arm64`, `win-x64` and `linux-x64` | yes |
 | `libs/TerminalKit` (`TerminalKit.Model`, `.Text`, `.Brutal`) | Standalone frame model, text engine and Vulkan grid renderer (repository library, not purrTTY-owned) | yes (as DLLs) |
+| `parts/flat-terminal/` | The Flat Terminal part: asset XML, GLB, PBR textures (shipped) and its Blender source (`Art/`, not shipped) | yes (assets) |
 | `tests/purrTTY.*.Tests` (4) | NUnit / FsCheck tests | no |
 | `userland/`, `tools/` | Bun/TypeScript RPC client and tools; local test/trace scripts | no |
 
@@ -52,6 +53,8 @@ The Release build stages `artifacts/stage/purrTTY/`, as described in the reposit
 - `Tomlyn`, `ModMenu.Attributes`, `Microsoft.Extensions.Logging.Abstractions` and `StbImageSharp`;
 - all three native libs, flat: `libghostty-vt.dylib`, `libghostty-vt.so`, `ghostty-vt.dll`, and the
   fontstack (FreeType + HarfBuzz) builds `libfontstack.dylib`, `libfontstack.so`, `fontstack.dll`;
+- the Flat Terminal part: `FlatTerminal.xml` (listed in `mod.toml` `assets`), `Meshes/` and
+  `Textures/`, from `parts/flat-terminal/` (its Blender source stays in the repository);
 - `TerminalFonts/` (with `TerminalFonts/Fallback/Noto-COLRv1.iamttf`, the colour emoji fallback) and
   `TerminalThemes/`;
 - `mod.toml`, `purrTTY.GameMod.deps.json`, `LICENSE`, `THIRD-PARTY-NOTICES.md` and `third-party-licenses/`.
