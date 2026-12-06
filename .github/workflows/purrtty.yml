@@ -16,6 +16,7 @@ on:
     paths: &mod-paths
       - 'mods/purrtty/**'
       - '!mods/purrtty/docs/**'
+      - '!mods/purrtty/CHANGELOG.md'
       - '!mods/purrtty/userland/**'
       - '!mods/purrtty/tools/**'
       - 'build/**'
