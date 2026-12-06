@@ -2,6 +2,14 @@
 
 Stable releases of `purrtty`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.10.0 (2026-12-06)
+
+Changes since [`purrtty-2.6.0`](https://github.com/meow-sci/many-mods/compare/purrtty-2.6.0...purrtty-2.10.0).
+
+### Features
+
+- upgrade the terminal engine to libghostty-vt 1.0.2 (186bf95)
+
 ## 2.6.0 (2026-12-06)
 
 Changes since [`purrtty-2.4.0`](https://github.com/meow-sci/many-mods/compare/purrtty-2.4.0...purrtty-2.6.0).
