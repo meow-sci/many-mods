@@ -1,0 +1,13 @@
+<Project>
+  <!-- Compiles the shared submod UI contract and hotkey guard into the importing project, in the
+       MeowSci.KsaAbstractions namespace. Consumers: mods/unscience/ksa-abstractions.lib (part of
+       MeowSci.KsaAbstractions.dll) and mods/wing-walker/lib (part of MeowSci.WingWalkerLib.dll).
+       The importing project needs UseHarmony and the KSA, Brutal.Core, Brutal.Numerics, Brutal.ImGui and
+       Brutal.ImGui.Abstractions host assemblies.
+       <Import Project="$(RepoRoot)shared/KsaAbstractions/KsaAbstractions.props" /> -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ISubmod.cs" Link="Shared/KsaAbstractions/ISubmod.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SubmodUI.cs" Link="Shared/KsaAbstractions/SubmodUI.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HotkeyGuard.cs" Link="Shared/KsaAbstractions/HotkeyGuard.cs" />
+  </ItemGroup>
+</Project>
