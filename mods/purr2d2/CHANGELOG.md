@@ -2,6 +2,12 @@
 
 Stable releases of `purr2d2`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.7.0 (2026-12-06)
+
+Changes since [`purr2d2-2.5.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.5.0...purr2d2-2.7.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 2.5.0 (2026-12-06)
 
 First release of this mod from the many-mods repository.
