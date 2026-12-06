@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Runtime selectable slice detection and plane strategies"
+description: "Implemented 2026-11-02 specification for selectable slice detectors, plane strategies and queued vessel and clutter processing; native acceptance outstanding."
+tags: [plan, slicing, settings]
+status: deprecated
+---
+
 # Runtime selectable slice detection and plane strategies
 
 Implementation specification, 2026-11-02. Status: implemented with native acceptance outstanding. The default-off passive setting, runtime detector and plane choices, queued vessel and clutter processing, shared resource lanes, per-stroke provenance, opt-in extended clutter coverage, bounded diagnostics and copied-mesh replay capture are wired. Cached ribbon, capsule sweep and extended clutter coverage are experimental: host checks do not prove live KSA timing, GPU retirement, physical-cell readiness or the 50 m forest scenario. The configured memory limit combines estimates with tracked retained buffers; it is not a hard total managed/native heap bound. Game sources do not provide a complete contact-time source-wide geometry revision: foreign in-place mesh mutation requires explicit revision invalidation. The work packages below specify intended behavior and acceptance gates; live measurements must be recorded separately before claiming those gates pass.

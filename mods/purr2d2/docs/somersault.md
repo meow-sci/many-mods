@@ -1,3 +1,10 @@
+---
+type: Design
+title: "Grounded somersault controls"
+description: "Current behavior of the somersault buttons, jump combo window and their input and physics hooks."
+tags: [somersault, eva, input]
+---
+
 # Grounded somersault controls
 
 The saber overlay adds forward, backward, left and right somersault buttons in a diamond below the swing control. Each circle shows a centered direction arrow. Each circle shares the slice button's radius and has a blue fill at 25% opacity (8-bit alpha 64). The buttons remain visible for the controlled EVA kitten across movement modes and terrain-contact gaps, including low-gravity running hops. Launch availability is separate from visibility: the first jump requires terrain contact; airborne follow-ups require the active combo window. Checkbox rows continue to control saber equipment independently.

@@ -1,34 +1,30 @@
-# Release maintenance
+---
+type: Validation Guide
+title: "Purr2D2 checks and release specifics"
+description: "Which checks gate a Purr2D2 release, how to run them from the repository root, and what is specific to Purr2D2's releases and updates."
+tags: [validation, release, ci, checks]
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
+---
 
-Purr2D2 follows the repository-wide release process in
-[docs/releases.md](../../../docs/releases.md): `main` publishes `purr2d2-MAJOR.RUN.0`, every other branch
-publishes `purr2d2-MAJOR.RUN.0-beta`, using `release-major.txt` (now `2`) and the run number of
-`.github/workflows/purr2d2.yml`. Pushes and manual branch dispatches publish; pull requests and tag refs
-build and validate only. Every workflow run consumes a build number, so gaps are normal. Releases from the
-old standalone repository were tagged `v1.N.0` / `v1.N.0-beta`; major `2` keeps the new `purr2d2-2.N.0`
-versions ahead of them even though the monorepo run counter starts again from 1.
+# Release specifics
 
-The local development version in `Purr2D2.csproj` and `mod.toml` stays in sync independently; CI stamps
-both files without committing them. The KSA build is pinned for every mod in
-`build/ksa-game-assemblies.env` (currently KSA 2026.11.25.5949); move it only with a compatibility review.
-CI reads the private snapshot with the repository secret `KSA_GAME_ASSEMBLIES_PAT` (read-only Contents
-access to `meow-sci/ksa-game-assemblies`). Fork PRs are not built.
+Tags, channels, retention, version stamping and the pipeline are repository-wide: see
+[Releases](../../../docs/releases.md) and [Distribution contract](../../../docs/distribution-contract.md).
+Purr2D2 releases are tagged `purr2d2-MAJOR.RUN.0` (betas `...-beta`) from the run number of
+`.github/workflows/purr2d2.yml`, with `release-major.txt` = `2`. Releases from the old standalone repository
+were tagged `v1.N.0` / `v1.N.0-beta`; major `2` keeps the new versions ahead of them although the run
+counter restarted.
 
-The shared Release build owns staging, ZIP creation and hashing: `Purr2D2.csproj` lists the `Assets/`
-tree as `ModContent`, and the build writes `artifacts/stage/purr2d2/` and
-`artifacts/dist/purr2d2-<version>.zip` at the repository root. The runtime bootstrap is compiled from the
-single shared copy in `shared/RuntimeBootstrap/`. CI validates the staged folder, runs the mod checks
-below against the pinned KSA DLLs and Content, then compares every ZIP file byte-for-byte with the stage
-and verifies its checksum before publishing. Licensed game DLLs remain compile inputs only. This does not
-replace the native game acceptance recorded in `ACCEPTANCE.md`.
+The payload is `Purr2D2.dll`, `Purr2D2.deps.json`, `mod.toml`, `LICENSE` and the `Assets/` tree (manifests,
+models, textures, audio, shaders), declared as `ModContent` in `Purr2D2.csproj`. The runtime bootstrap is
+compiled from `shared/RuntimeBootstrap/`, so changes there also trigger a Purr2D2 build.
 
-Reruns preserve an existing release and its assets. After publishing, cleanup keeps the newest 10 stable
-`purr2d2-` releases or 5 betas (beta branches share one pool) and deletes older qualifying releases and
-their tags; other mods' releases are never touched.
+# Checks
 
-Local verification from the repository root (.NET 10, Vulkan SDK `glslangValidator` on `PATH` or in
-`~/VulkanSDK`; no GitHub writes). The checks find the KSA snapshot at `../ksa-game-assemblies/current`
-beside the repository unless `KSA_DLL_DIR` is set:
+`.github/workflows/purr2d2.yml` (`checks:`) is the authoritative CI list. It runs against the pinned KSA DLLs
+and `Content` ($KSA_DLL_DIR) and needs `glslangValidator` (Vulkan SDK locally, `glslang-tools` in CI).
+Locally the tools find the KSA snapshot at `../ksa-game-assemblies/current` beside the repository unless
+`KSA_DLL_DIR` is set. From the repository root:
 
 ```sh
 dotnet build mods/purr2d2/Purr2D2.slnx -c Release --nologo -v quiet
@@ -42,9 +38,16 @@ python3 mods/purr2d2/tools/check_force_host.py
 dotnet run --file mods/purr2d2/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll mods/purr2d2/bin/Release/net10.0/Purr2D2.dll
 ```
 
-`.github/workflows/purr2d2.yml` lists the complete CI check set (cape, wood-cut, mesh-growth, clutter,
-manual-contact and shader checks plus the test projects in `Purr2D2.slnx`). Checks that need data the
-snapshot does not contain stay local:
+| Check | What it covers |
+|---|---|
+| `tools/validate.py --run-tests` | Source/stage asset and manifest validation, saber shader compile/link and ABI, ~50 isolated managed suites generated from `src/` + `tests/` |
+| `check_runtime_bootstrap.py` | 19 load-context cases built from the shared bootstrap; the built entry module calls it |
+| `check_fragment_templates.py`, `check_force_host.py`, `check_mesh_growth_host.py`, `check_cape_cloth.py`, `check_clutter_coverage_hooks.py` | Production code against the real managed KSA types and IL |
+| `check_cape_assets.py`, `check_wood_cut_assets.py`, `check_clutter_tint.py` | Generated asset integrity; native clutter shader patches compile |
+| [`inspect_host.cs`](host-validation.md) | Hook signatures, private members and render order from PE metadata |
+| `tests/*/` projects in `Purr2D2.slnx`, `tools/SliceReplay` | Detector, diagnostics, vessel-intent and replay-capture checks |
+
+Checks that need data the KSA snapshot lacks stay local:
 
 ```sh
 python3 mods/purr2d2/tools/check_slice_warmup.py --dependency-dir "$HOME/.nuget/packages/mathnet.numerics/5.0.0/lib/net6.0"
@@ -52,9 +55,12 @@ python3 mods/purr2d2/tools/check_stock_slices.py /path/to/Content/Core      # ne
 python3 mods/purr2d2/tools/check_clutter_slices.py /path/to/Content/Core    # needs the game's clutter GLBs
 ```
 
-Generated check projects and fixtures are written under the ignored `mods/purr2d2/artifacts/checks/`.
+Generated check projects and fixtures go to the ignored `mods/purr2d2/artifacts/checks/`; they pin their own
+test-only package versions (see `mods/purr2d2/Directory.Build.props`). None of these checks launch KSA or
+replace the native acceptance in [Acceptance record](ACCEPTANCE.md).
 
-When updating an installed mod, back up `settings.json` and `Generated/`, remove
-the old `purr2d2/` folder, extract the new folder, restore that saved content,
-and restart KSA. This removes obsolete shipped files while retaining preferences
-and generated slice data.
+# Updating an installed mod
+
+Back up `settings.json` and `Generated/`, remove the old `purr2d2/` folder, extract the new folder, restore
+that saved content and restart KSA. This removes obsolete shipped files while keeping preferences and
+generated slice data.

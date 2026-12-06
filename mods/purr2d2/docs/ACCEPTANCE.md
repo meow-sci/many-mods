@@ -1,3 +1,10 @@
+---
+type: Acceptance Record
+title: "Acceptance record"
+description: "Dated record of each feature and compatibility revision with its managed, host and native acceptance evidence."
+tags: [acceptance, validation, history]
+---
+
 # Acceptance record
 
 ## Manual vessel contact reliability follow-up (2026-11-04)

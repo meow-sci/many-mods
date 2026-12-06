@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Quiet breakup, repeat slicing, reach settings and manual contact plan"
+description: "Implemented 2026-10-23 plan for quiet breakup, re-sliceable debris, slice grace and manual-swing contact cutting."
+tags: [plan, slicing, breakup]
+status: deprecated
+---
+
 # Quiet breakup, repeat slicing, reach settings and manual contact
 
 Research and implementation plan, 2026-10-23. Sections 1, 2 and 3 now have implementation revisions recorded in `docs/ACCEPTANCE.md`; section 4 retains its planned scope.

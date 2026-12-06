@@ -1,3 +1,10 @@
+---
+type: Validation Guide
+title: "Host metadata and frame-loop inspection"
+description: "How tools/inspect_host.cs checks hook signatures, private members and render order against the real KSA DLL without loading it."
+tags: [validation, host, inspect_host, harmony]
+---
+
 # Host metadata and frame-loop inspection
 
 `tools/inspect_host.cs` reads the actual KSA and built mod PE files using `System.Reflection.Metadata` and `PEReader`. It does **not** use `Assembly.Load`, instantiate KSA/StarMap types, invoke native code, or require a Windows x64 runtime. This makes it usable on the current macOS ARM64 development host even though KSA.dll's PE machine is AMD64.

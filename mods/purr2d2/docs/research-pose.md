@@ -1,3 +1,10 @@
+---
+type: Research
+title: "EVA holding pose and emitter frame"
+description: "Verified KSA seams and the implemented arm pose overlay that holds the saber and derives the blade emitter frame."
+tags: [pose, eva, animation]
+---
+
 # EVA holding pose and emitter frame
 
 The implementation in `src/Pose/SaberPoseController.cs` targets the supplied KSA **2026.10.19.5638** snapshot. The coffer's related articles target 2026.10.10.5554; the members below were checked in the current decompile before use.

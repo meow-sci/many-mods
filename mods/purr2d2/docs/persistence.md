@@ -1,3 +1,10 @@
+---
+type: Design
+title: "Per-kitten save and restore"
+description: "How per-kitten saber, cape and equipment choices are stored in purr2d2.json beside native saves and restored."
+tags: [persistence, saves, kittens]
+---
+
 # Per kitten save and restore
 
 KSA's normal Save / Load now carries individual saber colors, Light/Dark types, cape opt-ins and saber enabled intent. The same logical choices survive boarding, disembarking, editor visits and disabling/re-enabling Purr2D2. Each application launch still starts with Purr2D2 disabled; loaded equipment resumes when enabled. Shared preferences continue to autosave to the installed mod's `settings.json`.

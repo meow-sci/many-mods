@@ -1,3 +1,10 @@
+---
+type: Performance Report
+title: "Slice performance measurements and preparation"
+description: "Measured costs of the first and later slices and the JIT warmup and export changes that reduce them."
+tags: [performance, slicing, jit]
+---
+
 # Slice performance measurements and preparation
 
 The first slice after launch can pay for compiling replacement, native splitting,

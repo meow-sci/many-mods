@@ -1,3 +1,10 @@
+---
+type: Design
+title: "Furce expansion breakup"
+description: "How outward Shift+scroll tension in Move Furce prepares and commits a multi-chunk breakup of captured vessels."
+tags: [furce, breakup, physics]
+---
+
 # Furce expansion breakup
 
 Outward Shift+scroll over Move Furce, while idle or dragging, builds continuous tension. Native GLFW scroll distance is normalized at 12 screen pixels per unit without rounding or counting events/detents, so fractional smooth-wheel and trackpad input accumulates normally. This remains independent of displayed spread, including at the configured ceiling. Maximum Furce spread defaults to 20× (2,000%) and is adjustable from 1–100× in global Furce settings. Displayed spread eases in and out with retained movement speed between wheel inputs; this smoothing does not change the raw tension input or delay breakup thresholds. Depth scrolling, compression and smoothing alone never arm breakup.

@@ -1,3 +1,10 @@
+---
+type: How-To
+title: "HUD layout controls"
+description: "How players arrange, detach, reattach and reset the Saber, Furce and kitten HUD panels."
+tags: [hud, ui, imgui]
+---
+
 # HUD layout controls
 
 Choose **purr2d2 → Arrange HUD**, or enable **Arrange HUD** under **Settings → HUD Overlay Positions**. The Saber controls, Furce controls and kitten list each get a title bar. Drag their title bars to place them. Their gameplay actions are suspended while arranging. Choose **Done**, or turn off **Arrange HUD**, to lock the layout and restore the normal HUD appearance. Empty space between the circular controls remains available to the game when the HUD is locked.

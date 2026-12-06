@@ -1,3 +1,10 @@
+---
+type: Design
+title: "Saber overlay and multiple EVA kittens"
+description: "How the Purr2D2 menu, enable toggle, overlay controls and per-kitten rows behave."
+tags: [overlay, ui, kittens]
+---
+
 # Saber overlay and multiple EVA kittens
 
 Purr2D2 starts disabled each session. A Harmony postfix on the native `Program.DrawProgramMenusHook` adds **Purr2D2 → Enabled**. Enabling activates the overlay; disabling hides UI immediately and queues world/resource cleanup for the next settled update. An off/on pair before that update retains the cleanup. Persisted slice assets remain registered independently of feature activation. The Settings button under the EVA rows toggles the shared blade length, volume, alignment, preferences and diagnostics window. Per-kitten settings and all actions use the overlay, with no F7 action shortcuts.

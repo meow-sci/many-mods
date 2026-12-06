@@ -1,3 +1,11 @@
+---
+type: Plan
+title: "Saber clashes, capture radius and per-kitten controls plan"
+description: "Implemented 2026-10-26 plan for saber clashes, Furce capture radius, per-kitten length and deployment, automatic swing and related UI."
+tags: [plan, clash, furce, kittens]
+status: deprecated
+---
+
 # Saber clashes, capture radius, and per-kitten controls
 
 Requested 2026-10-26. Research: GPT-6.1 Sol / xhigh. Implementation: GPT-6 Luna / max, with orchestrator review and integration checks.

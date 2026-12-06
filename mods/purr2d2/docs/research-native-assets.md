@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Native geometry feasibility and practice targets"
+description: "What native vessel geometry is available for cutting and how the generated practice targets were built."
+tags: [assets, geometry, practice-targets]
+---
+
 # Native geometry feasibility and practice targets
 
 ## What was actually tested

@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Arbitrary slice physics and persistence"
+description: "Mass, inertia, momentum and save behavior of sliced fragments, including the stock strut and panel mass investigation."
+tags: [slicing, physics, persistence]
+---
+
 # Arbitrary slice physics and persistence
 
 ## Stock strut and panel mass investigation, 5801

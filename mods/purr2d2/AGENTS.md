@@ -1,22 +1,15 @@
-# README.md management
+# purr2d2
 
-Do not update the README.md when feature and bugfix work is done in this mod.
+Mod-specific rules. Repository-wide rules are in the root [AGENTS.md](../../AGENTS.md); this mod's knowledge
+bundle starts at [docs/index.md](docs/index.md) (read [docs/overview.md](docs/overview.md) first).
 
-README.md is user-facing documentation for this mod and will be maintained manually.
-
-# GitHub Actions management
-
-The purr2d2 workflow only builds releases if files which impact the built mod (or the checks that gate it)
-change.
-
-When the mod is modified in a way where the inputs which should trigger a mod release change (for example a
-new folder outside `mods/purr2d2/` or `shared/RuntimeBootstrap/` that feeds the payload), or a new check is
-added, update `.github/workflows/purr2d2.yml` at the repository root to match: its `paths` filter and its
-`checks:` block.
-
-# Build and checks
-
-From the repository root: `dotnet build mods/purr2d2/Purr2D2.slnx -c Release` writes
-`artifacts/stage/purr2d2/` and `artifacts/dist/purr2d2-<version>.zip`. The payload is declared only by
-`ModContent` items in `Purr2D2.csproj`; there are no packaging scripts. Mod checks live in `tools/` and
-`tests/`; see `docs/releases.md` for the commands.
+- Do not update README.md during feature or bugfix work; it is user-facing and maintained manually.
+- The payload is declared only by `ModContent` in `Purr2D2.csproj`; keep `mod.toml` `assets` and
+  `tools/validate.py` (stage allowlist, required manifests) in step with it.
+- A new check goes into `tools/` or `tests/` and into the `checks:` block of `.github/workflows/purr2d2.yml`;
+  a new input outside `mods/purr2d2/` or `shared/RuntimeBootstrap/` goes into that workflow's `paths`.
+  Document it in [docs/releases.md](docs/releases.md).
+- Run checks from the repository root after a Release build of `mods/purr2d2/Purr2D2.slnx`; the entry point
+  is `python3 mods/purr2d2/tools/validate.py --run-tests --stage artifacts/stage/purr2d2`.
+- Managed checks are not in-game acceptance: record native acceptance evidence in
+  [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and KSA seam changes in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).

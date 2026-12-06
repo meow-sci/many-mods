@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Hilt asset pipeline"
+description: "How the original procedural hilt model and textures are generated and what the shipped asset contract is."
+tags: [assets, hilt, art]
+---
+
 # Hilt asset pipeline
 
 The shipping hilt is original procedural geometry and original generated texture

@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Arbitrary slicing implemented route"
+description: "How plane slicing, cap generation, fragment assets and the native replacement transaction work, and what acceptance remains."
+tags: [slicing, geometry, native]
+---
+
 # Arbitrary slicing: implemented route and remaining acceptance work
 
 Arbitrary **plane** slicing is feasible with KSA's retained CPU mesh geometry. The

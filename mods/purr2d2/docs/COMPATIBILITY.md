@@ -1,3 +1,10 @@
+---
+type: Compatibility Review
+title: "Compatibility and integration map"
+description: "Every KSA, StarMap and Harmony seam Purr2D2 depends on, audited against the pinned KSA 2026.11.25.5949 snapshot."
+tags: [compatibility, ksa, harmony, hooks]
+---
+
 # Compatibility and integration map
 
 ## Runtime networking startup

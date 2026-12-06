@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Grounded jumping somersaults research"
+description: "Research and recommended plan behind the somersault feature, with an addendum on the implemented boosts."
+tags: [somersault, physics, research]
+---
+
 # Grounded jumping somersaults: research and recommended plan
 
 Implementation addendum (2026-10-24): [the current controls](somersault.md) extend the implemented first jump with two optional airborne boosts. Each deliberate press must be within 0.5 unscaled player seconds of the prior accepted press. `KSA/Program.cs:2299–2315` applies solver results before polling input; the mod's settled update follows `InputEvents.ApplyInputEvents()`. Input callbacks therefore capture a monotonic `Stopwatch` time and refresh the controller's applied snapshot before checking the combo. `Program.GetPlayerTime()` still contains the previous frame's time during those callbacks because `_lastPlayerTime` is published later (`KSA/Program.cs:2336`), making it unsuitable for a precise low-frame-rate input window. The captured clock is unscaled and survives queue/worker delay; draw-time availability remains free of state changes. `VehicleUpdateState.Kinematic` remains the prepared `NewKinematicStates` reference (`KSA/VehicleUpdateState.cs:161`), so each boost adds only a radial-up delta there once. It must never reuse the initial desired-velocity correction's subtraction of current velocity. Preserve `LiftoffTime` and `ContactClearedSinceLiftoff` on boosts because native liftoff grace depends on them (`KSA/KittenLocomotion.cs:150`). Additional acknowledged turns sum independent smooth angle contributions, preserve the first direction, and render through 6π. Native trajectory/collision handling remains authoritative and no physical landing stabilization is added. This addendum is verified by managed fixtures and source/build checks; native double/triple gameplay acceptance remains pending. The original planning report below is retained as historical design context.

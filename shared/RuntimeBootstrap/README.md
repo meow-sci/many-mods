@@ -1,10 +1,9 @@
 # Shared runtime networking policy (v1)
 
 `RuntimeBootstrap.cs` lives once in many-mods (and is still copied in gatOS). Each entry
-project links its own copy into its entry module; there is no new DLL, package,
-mod dependency, global resolver, Harmony patch or requirement that another mod be installed.
-Update the copies together. `tools/check_runtime_bootstrap.py --peer-repo <checkout>`
-checks source and regression-harness parity when other checkouts are available.
+project compiles it into its entry module by importing `RuntimeBootstrap.props`; there is no new DLL,
+package, mod dependency, global resolver, Harmony patch or requirement that another mod be installed.
+Keep gatOS's copy in step with this one by hand; within many-mods there is nothing to synchronize.
 
 The module initializer explicitly loads `System.Net.Primitives` and `System.Net.Sockets`
 through `AssemblyLoadContext.Default.LoadFromAssemblyName` before mod method execution.
@@ -32,8 +31,10 @@ therefore request a restart with a coherent loader/runtime installation.
 
 # Regression checks
 
-Run `python3 tools/check_runtime_bootstrap.py --entry-assembly <built-entry.dll>`.
-`--entry-assembly` and `--peer-repo` may be repeated. The script builds temporary,
+From the repository root, after a Release build of `mods/purr2d2/Purr2D2.slnx`, run
+`python3 mods/purr2d2/tools/check_runtime_bootstrap.py --entry-assembly mods/purr2d2/bin/Release/net10.0/Purr2D2.dll`.
+`--entry-assembly` may be repeated to verify other consuming entry modules too. The fixtures live in
+`mods/purr2d2/tests/runtime-bootstrap/`. The script builds temporary,
 game-free fixtures from the production bootstrap source and runs each case in a fresh
 .NET process. It verifies the actual built entry module calls the initializer.
 

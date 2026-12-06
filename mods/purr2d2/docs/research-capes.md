@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Optional kitten capes"
+description: "Feasibility research and implementation contract for capes built on KSA's native parachute cloth solver."
+tags: [capes, cloth, rendering]
+---
+
 # Optional kitten capes
 
 Research target: the local KSA **2026.10.19.5638** decompiled sources and DLLs. The coffer skill's older source map was used for navigation; the implementation contracts were checked against this snapshot.

@@ -1,3 +1,10 @@
+---
+type: Design
+title: "Cutting architecture"
+description: "How Swing and Select part to slice divide responsibilities between animation, background preparation and the native commit."
+tags: [slicing, cutting, architecture]
+---
+
 # Cutting architecture
 
 The current gameplay separates **Swing / Alt+F7** from **Select part to slice / Ctrl+Alt+F7**. The latter arms a cursor selection; clicking an in-range part locks it and starts a 1.24-second swing/recovery as soon as the blade is ignited. Ordinary Swing retains its 0.62-second timing. Animation does not wait for the worker to find a section or prepare assets. `SaberRuntime.AssistedSlice` aims from the hilt toward the clicked surface at the user's blade length while background preparation tries bounded varied sections. Breakup requires both prepared native assets and presentation of the final main-view swing pose. It consumes one commit cue on the first subsequent safe update. Preparation failures are reported after the full stroke, not used to interrupt it.

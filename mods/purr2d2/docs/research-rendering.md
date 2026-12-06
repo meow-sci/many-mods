@@ -1,3 +1,10 @@
+---
+type: Research
+title: "BFL9K rendering and art contract"
+description: "How the hilt, HDR blade, lights and generated fragments are rendered through KSA's native pipeline."
+tags: [rendering, vulkan, shaders]
+---
+
 # BFL9K rendering and art contract
 
 Verified against the local `ksa-game-assemblies/current` snapshot, build 2026.11.16.5901 (5801→5901 upgrade, native acceptance pending; the 5707→5801 notes below remain accurate unless superseded). The coffer articles are useful starting points but target the older 5554 build; the implementation uses the current members below.

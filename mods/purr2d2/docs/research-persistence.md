@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Per-kitten customization with native game saves"
+description: "Source investigation and design alternatives that led to the implemented per-kitten persistence."
+tags: [persistence, saves, research]
+---
+
 # Per kitten customization with native game saves
 
 Purr2D2 can save each kitten's saber color, Light/Dark choice, cape preference and equipment intent alongside a native KSA save. Unscience supplies the working storage and restore pattern. The necessary Purr2D2 change is to separate durable kitten profiles from disposable EVA, pose, audio and cape objects, then rebind those profiles after KSA reconstructs the scene.

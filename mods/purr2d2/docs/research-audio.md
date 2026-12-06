@@ -1,3 +1,10 @@
+---
+type: Research
+title: "Saber audio implementation and research"
+description: "Saber audio assets, their provenance and how spatial FMOD playback is implemented in KSA."
+tags: [audio, fmod, assets]
+---
+
 # Saber audio implementation and research
 
 Verified against the supplied KSA **2026.10.19.5638** decompiled sources and DLLs.
