@@ -1,8 +1,8 @@
 ---
 type: How-To
 title: "How-to recipes"
-description: "Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, theming, layouts, startup commands and deploying."
-tags: [how-to, themes, shells, in-world, layouts]
+description: "Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, terminals on the Flat Terminal part, theming, layouts, startup commands and deploying."
+tags: [how-to, themes, shells, in-world, parts, layouts]
 ---
 
 # How-to Recipes
@@ -86,6 +86,28 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
 - Lifecycle rules when extending this: respect the deferred teardown (gotcha 25), the
   no-device-touch-at-shutdown rule (gotcha 26), and the per-instance cost (gotcha 27). Kitty images draw
   on in-world panels as in windows (`kitten icat`, `chafa -f kitty`; gotcha 23).
+
+## Showing a terminal on a Flat Terminal part
+- The **Flat Terminal** part (purrTTY tag, also under Electrical; Charcoal and Beige variants) is a
+  0.28 × 0.23 m surface-mount screen, about 31 mm deep. Place it in the vehicle editor like any
+  surface part. Its assets are in `parts/flat-terminal/` (`FlatTerminal.xml`, the GLB and textures;
+  the Blender source and how to rebuild it are in `parts/flat-terminal/Art/README.md`).
+- In **In-World Terminals…**, choose *Part*, the vehicle, and the Flat Terminal as the **Part**: the
+  **Sub-part** switches to its `Screen`, and the terminal is created sitting on the glass (no offset or
+  rotation, 0.252 × 0.200 m). In a terminal's **Placement**, picking a screen does the same, and
+  **Fit to screen** re-seats it after manual edits. 80 × 40 cells fill the screen well; the grid keeps
+  the font's proportions either way (`PanelFit`).
+- How it binds (`InWorld/TerminalScreen.cs`): a purrTTY screen is any placed sub-part whose template is
+  `purrTTY_Screen_SubPart`. Its frame is the panel's frame (x right, y up, z out of the glass, origin
+  at the panel centre, the glass 1.5 mm behind), and its placement `Scale` X/Y is the panel's size in
+  metres. `TerminalScreen.Fit` copies that into the record, so a terminal binds to any part that
+  places the screen, including another mod's.
+- To give your own part a screen, place it in the part's `SubParts`, at the panel's centre, rotated so
+  its z axis points out of the screen, with `Scale X="<width m>" Y="<height m>" Z="1"`. The Flat
+  Terminal's placement (`Position Z="-0.0285"`, `Rotation X="3.14159265" Z="-1.57079633"`) is an
+  example for a part whose screen faces part -Z with its top towards part -X.
+  `FlatTerminalPartAssetTests` (purrTTY.Display.Tests) checks the shipped XML, GLB and that rotation
+  offline.
 
 ## Making an in-world terminal see-through
 - The quad honors the theme's **three opacities** so the 3D world shows through, like a 2D window.

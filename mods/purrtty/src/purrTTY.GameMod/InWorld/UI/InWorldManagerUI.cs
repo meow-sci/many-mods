@@ -267,7 +267,8 @@ public sealed class InWorldManagerUI
             if (_draftMode == InWorldTerminalRecord.ModePart)
             {
                 DrawVehiclePartPicker(_draftVehicleId, _draftPartId, _draftSubPartId,
-                    v => _draftVehicleId = v, p => _draftPartId = p, sp => _draftSubPartId = sp);
+                    v => _draftVehicleId = v, p => _draftPartId = p, sp => _draftSubPartId = sp,
+                    onScreen: null);
             }
 
             ImGuiWidgets.EndFormTable();
@@ -581,6 +582,16 @@ public sealed class InWorldManagerUI
             ThemeName = _draftThemeName,
         };
 
+        // Anchored to a purrTTY screen (a Flat Terminal part): sit exactly on its glass.
+        if (_draftMode == InWorldTerminalRecord.ModePart)
+        {
+            Part? screen = FindSubPart(FindTopLevelPart(VehicleLookup.Resolve(_draftVehicleId), _draftPartId), _draftSubPartId);
+            if (TerminalScreen.IsScreen(screen))
+            {
+                TerminalScreen.Fit(record, screen!);
+            }
+        }
+
         if (_manager.Create(record) is null)
         {
             _createError = "Failed to create (see log).";
@@ -607,7 +618,8 @@ public sealed class InWorldManagerUI
         if (ImGuiWidgets.BeginFormTableFixed("##iw_part_form", labelWidth))
         {
             DrawVehiclePartPicker(s.TargetVehicleId, s.TargetPartId, s.TargetSubPartId,
-                v => s.TargetVehicleId = v, p => s.TargetPartId = p, sp => s.TargetSubPartId = sp);
+                v => s.TargetVehicleId = v, p => s.TargetPartId = p, sp => s.TargetSubPartId = sp,
+                onScreen: screen => TerminalScreen.Fit(s, screen));
             DragRow("Offset X (m)", "##px", s.PartOffsetX, 0.05f, -200f, 200f, v => s.PartOffsetX = v);
             DragRow("Offset Y (m)", "##py", s.PartOffsetY, 0.05f, -200f, 200f, v => s.PartOffsetY = v);
             DragRow("Offset Z (m)", "##pz", s.PartOffsetZ, 0.05f, -200f, 200f, v => s.PartOffsetZ = v);
@@ -617,6 +629,13 @@ public sealed class InWorldManagerUI
             DragRow("Width (m)", "##pw", s.PartWidthMeters, 0.02f, 0.05f, 100f, v => s.PartWidthMeters = v);
             DragRow("Height (m)", "##ph", s.PartHeightMeters, 0.02f, 0.05f, 100f, v => s.PartHeightMeters = v);
             ImGuiWidgets.EndFormTable();
+        }
+
+        // Re-seat the panel on a purrTTY screen after manual placement edits.
+        Part? screen = FindSubPart(FindTopLevelPart(VehicleLookup.Resolve(s.TargetVehicleId), s.TargetPartId), s.TargetSubPartId);
+        if (TerminalScreen.IsScreen(screen) && ImGui.Button(" Fit to screen ##iw_fit_screen"))
+        {
+            TerminalScreen.Fit(s, screen!);
         }
     }
 
@@ -655,10 +674,13 @@ public sealed class InWorldManagerUI
     // selecting a part is enough to anchor to it, and its sub-parts populate the
     // separate Sub-part combo — picking "(none)" there de-selects (anchors to the part).
     // Empty vehicle id = the controlled vehicle (the anchor follows the player); empty
-    // part id = that vehicle's first part.
+    // part id = that vehicle's first part. Picking a part that carries a purrTTY screen
+    // (TerminalScreen) selects that screen sub-part, and picking a screen calls onScreen
+    // (the configure form fits the panel to it; the create form fits on create).
     private void DrawVehiclePartPicker(
         string vehicleId, string partId, string subPartId,
-        Action<string> setVehicle, Action<string> setPart, Action<string> setSubPart)
+        Action<string> setVehicle, Action<string> setPart, Action<string> setSubPart,
+        Action<Part>? onScreen)
     {
         var vehicles = VehicleLookup.GetAll();
 
@@ -694,7 +716,16 @@ public sealed class InWorldManagerUI
         if (ImGuiWidgets.FilterCombo("##iw_part", pPreview, _partFilter, pItems, out string? pickedP) && pickedP != null)
         {
             setPart(pickedP);
-            setSubPart(string.Empty);
+            Part? pickedScreen = TerminalScreen.Find(FindTopLevelPart(resolved, pickedP));
+            if (pickedScreen != null && !ReferenceEquals(pickedScreen, FindTopLevelPart(resolved, pickedP)))
+            {
+                setSubPart(pickedScreen.Id);
+                onScreen?.Invoke(pickedScreen);
+            }
+            else
+            {
+                setSubPart(string.Empty);
+            }
         }
 
         // Sub-part: children of the selected top-level part. "(none)" de-selects
@@ -720,12 +751,35 @@ public sealed class InWorldManagerUI
         if (ImGuiWidgets.FilterCombo("##iw_subpart", spPreview, _subPartFilter, spItems, out string? pickedSP) && pickedSP != null)
         {
             setSubPart(pickedSP);
+            Part? pickedSub = FindSubPart(selectedPart, pickedSP);
+            if (TerminalScreen.IsScreen(pickedSub))
+            {
+                onScreen?.Invoke(pickedSub!);
+            }
         }
 
         if (noPart)
         {
             ImGui.EndDisabled();
         }
+    }
+
+    private static Part? FindSubPart(Part? part, string subPartId)
+    {
+        if (part == null || string.IsNullOrEmpty(subPartId))
+        {
+            return null;
+        }
+
+        foreach (Part sub in part.SubParts)
+        {
+            if (sub.Id == subPartId)
+            {
+                return sub;
+            }
+        }
+
+        return null;
     }
 
     private static Part? FindTopLevelPart(Vehicle? vehicle, string partId)

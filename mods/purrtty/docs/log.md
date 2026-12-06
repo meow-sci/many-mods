@@ -2,6 +2,12 @@
 
 ## 2026-12-06
 
+* Added the Flat Terminal part (`parts/flat-terminal/`): a 0.28 × 0.23 m surface-mount screen with
+  Charcoal and Beige variants, shipped in the payload and listed in `mod.toml` `assets`. Its
+  `purrTTY_Screen_SubPart` is the screen contract in-world terminals bind to (`TerminalScreen`). Added
+  the how-to [Showing a terminal on a Flat Terminal part](how-to.md#showing-a-terminal-on-a-flat-terminal-part);
+  updated [Overview](overview.md), [Architecture](architecture.md) and
+  [Code navigation](code-navigation.md).
 * In-world panels show their theme's colours as the 2D window does: their colours go through the
   inverse of KSA's tone mapping (`SceneToneCurve`, `KsaSceneOutput`, TerminalKit's scene output LUT),
   `Brightness` now defaults to 1 and dims, and the main view draws them after bloom (`GizmoPassPatch`).
