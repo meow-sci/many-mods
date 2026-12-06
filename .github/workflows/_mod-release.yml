@@ -1,0 +1,181 @@
+name: mod release (reusable)
+
+# Called by each mod's own workflow (.github/workflows/<mod-id>.yml). That caller owns the trigger
+# paths and, because github.run_number belongs to the caller, the mod's private build counter:
+#
+#   push to main           -> release    "<mod-id>-MAJOR.RUN.0"       (keep newest 10 of that mod)
+#   push to another branch -> prerelease "<mod-id>-MAJOR.RUN.0-beta"  (keep newest 5 of that mod)
+#   pull request / tag     -> build and validate only
+#
+# Borea registers each mod against its "<mod-id>-" tag prefix. MAJOR lives in
+# mods/<mod-id>/release-major.txt. The KSA build compiled against is pinned once for every mod in
+# build/ksa-game-assemblies.env. Builds are always Release.
+
+on:
+  workflow_call:
+    inputs:
+      mod-id:
+        description: Mod folder name, mod.toml name and release tag prefix
+        required: true
+        type: string
+      title:
+        description: Human-readable release title prefix
+        required: true
+        type: string
+      solution:
+        description: The mod's own .slnx (built in Release)
+        required: true
+        type: string
+      project:
+        description: The mod's entry .csproj (holds <Version>)
+        required: true
+        type: string
+      checks:
+        description: Optional shell commands run after the build (game-free tests, mod-specific validation)
+        required: false
+        type: string
+        default: ''
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Fork PRs have no access to the private game assemblies.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: build-${{ inputs.mod-id }}-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      publish: ${{ steps.meta.outputs.publish }}
+      channel: ${{ steps.meta.outputs.channel }}
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      title: ${{ steps.meta.outputs.title }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    env:
+      KSA_DLL_DIR: ${{ github.workspace }}/.tmp/ksa-game-assemblies/current/dll
+      MOD_ID: ${{ inputs.mod-id }}
+      MOD_DIR: mods/${{ inputs.mod-id }}
+      STAGE: artifacts/stage/${{ inputs.mod-id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read pinned KSA build
+        id: ksa
+        run: |
+          set -a; . build/ksa-game-assemblies.env; set +a
+          echo "ref=$KSA_ASSEMBLIES_REF" >> "$GITHUB_OUTPUT"
+          echo "Compiling against KSA $KSA_GAME_VERSION ($KSA_ASSEMBLIES_REF)"
+      - name: Checkout private KSA assemblies
+        uses: actions/checkout@v6
+        with:
+          repository: meow-sci/ksa-game-assemblies
+          path: .tmp/ksa-game-assemblies
+          token: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}
+          persist-credentials: false
+          ref: ${{ steps.ksa.outputs.ref }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Release tooling self-checks
+        run: python3 tools/release/test_release_tools.py
+      - name: Compute release metadata
+        id: meta
+        run: bash tools/release/release-metadata.sh "$MOD_ID" "${{ inputs.title }}" "$MOD_DIR/release-major.txt"
+      - name: Stamp project and manifest versions
+        if: steps.meta.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: python3 tools/release/stamp-release-version.py "$VERSION" "${{ inputs.project }}" "$MOD_DIR/mod.toml"
+      - name: Build (Release) and assemble installable ZIP
+        run: dotnet build "${{ inputs.solution }}" -c Release --nologo -v quiet
+      - name: Validate staged mod
+        run: python3 tools/release/validate-stage.py "$STAGE" --mod-id "$MOD_ID" --project "${{ inputs.project }}"
+      - name: Mod checks
+        if: inputs.checks != ''
+        run: ${{ inputs.checks }}
+      - name: Verify release archive
+        if: steps.meta.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: python3 tools/release/check-release-archive.py "$STAGE" "artifacts/dist/$MOD_ID-$VERSION.zip"
+      - name: Upload validated release assets
+        if: steps.meta.outputs.publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mod-id }}-release
+          path: |
+            artifacts/dist/${{ inputs.mod-id }}-*.zip
+            artifacts/dist/${{ inputs.mod-id }}-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.mod-id }}-release
+          path: artifacts/dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOD_ID: ${{ inputs.mod-id }}
+          DIST_DIR: ${{ github.workspace }}/artifacts/dist
+          VERSION: ${{ needs.build.outputs.version }}
+          TAG: ${{ needs.build.outputs.tag }}
+          TITLE: ${{ needs.build.outputs.title }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          NOTES_FILE: mods/${{ inputs.mod-id }}/release-notes.md
+        run: bash tools/release/publish-release.sh
+
+  prune:
+    needs: [build, publish]
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # One retention pool per mod and channel; every beta branch of a mod shares it.
+    concurrency:
+      group: release-cleanup-${{ inputs.mod-id }}-${{ needs.build.outputs.channel }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prune this mod's old releases and their tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOD_ID: ${{ inputs.mod-id }}
+          CHANNEL: ${{ needs.build.outputs.channel }}
+        run: |
+          case "$CHANNEL" in
+            main) KEEP=10 ;;
+            beta) KEEP=5 ;;
+            *) echo "Unknown release channel: $CHANNEL" >&2; exit 1 ;;
+          esac
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            | python3 tools/release/release-retention.py --mod-id "$MOD_ID" --channel "$CHANNEL" --keep "$KEEP" \
+            > "$RUNNER_TEMP/stale-releases.txt"
+          while IFS= read -r tag; do
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+          done < "$RUNNER_TEMP/stale-releases.txt"

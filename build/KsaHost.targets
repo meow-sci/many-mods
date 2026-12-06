@@ -1,0 +1,38 @@
+<Project>
+  <!--
+    Host references, declared the same way by every project:
+
+      <PropertyGroup>
+        <UseStarMapApi>true</UseStarMapApi>     compile-only StarMap.API (central version)
+        <UseHarmony>true</UseHarmony>           compile-only Lib.Harmony (central version)
+      </PropertyGroup>
+      <ItemGroup>
+        <HostAssembly Include="KSA;Brutal.Core;Brutal.ImGui" />
+      </ItemGroup>
+
+    Each HostAssembly becomes a non-copying Reference to $(KSAFolder)<name>.dll, and a missing DLL fails the
+    build with one clear error. HostAssemblyPrivate=true copies them (test executables that load game types).
+  -->
+  <PropertyGroup>
+    <HostAssemblyPrivate Condition="'$(HostAssemblyPrivate)' == ''">false</HostAssemblyPrivate>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UseStarMapApi)' == 'true'">
+    <PackageReference Include="StarMap.API" PrivateAssets="all" IncludeAssets="compile;build;analyzers" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseHarmony)' == 'true'">
+    <PackageReference Include="Lib.Harmony" PrivateAssets="all" IncludeAssets="compile;build;analyzers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="@(HostAssembly)">
+      <HintPath>$(KSAFolder)%(Identity).dll</HintPath>
+      <Private>$(HostAssemblyPrivate)</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateHostReferences" BeforeTargets="ResolveAssemblyReferences" Condition="'@(HostAssembly)' != ''">
+    <Error Condition="!Exists('$(KSAFolder)%(HostAssembly.Identity).dll')"
+           Text="Missing KSA reference $(KSAFolder)%(HostAssembly.Identity).dll. Clone meow-sci/ksa-game-assemblies beside this repository, or set KSA_DLL_DIR / KSAFolder to its current/dll folder (see build/ksa-game-assemblies.env for the pinned build)." />
+  </Target>
+</Project>

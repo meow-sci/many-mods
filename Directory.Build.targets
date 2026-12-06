@@ -1,0 +1,6 @@
+<Project>
+  <!-- A mod folder's own Directory.Build.targets must import this file:
+       <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" /> -->
+  <Import Project="$(MSBuildThisFileDirectory)build/KsaHost.targets" />
+  <Import Project="$(MSBuildThisFileDirectory)build/ModDistribution.targets" />
+</Project>

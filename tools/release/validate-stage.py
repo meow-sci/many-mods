@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Generic checks every mod's staged folder must pass before release.
+
+    validate-stage.py <stage-dir> --mod-id <id> --project <entry.csproj> [--manifest <mod.toml>]
+
+- the folder is named after the mod id; no symlinks; no empty files
+- mod.toml is the source manifest byte for byte; its name is the mod id; its version is the
+  project's <Version>; [StarMap].EntryAssembly names a DLL in the folder
+- no host assembly (KSA, Brutal.*, Planet.*, StarMap*, 0Harmony) is shipped, and the entry
+  .deps.json lists no host library
+Mod-specific inventory checks belong in the mod's own folder.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11: minimal reader for the keys checked here.
+    tomllib = None
+
+HOST = re.compile(r'^(KSA|Brutal\..*|Planet\..*|StarMap.*|0Harmony|Lib\.Harmony)(\.dll)?$', re.IGNORECASE)
+
+
+def read_manifest(text):
+    if tomllib:
+        return tomllib.loads(text)
+    data = {}
+    current = data
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if line.startswith('[') and line.endswith(']'):
+            current = data.setdefault(line[1:-1].strip(), {})
+            continue
+        match = re.match(r'([A-Za-z0-9_]+)\s*=\s*"([^"]*)"', line)
+        if match:
+            current[match.group(1)] = match.group(2)
+    return data
+
+
+def project_version(project):
+    root = ET.parse(project).getroot()
+    versions = [element.text for element in root.iter('Version')]
+    if len(versions) != 1 or not versions[0]:
+        raise ValueError(f'{project}: expected exactly one <Version>')
+    return versions[0]
+
+
+def check(stage, mod_id, project, manifest):
+    stage, project, manifest = Path(stage), Path(project), Path(manifest)
+    if stage.name != mod_id:
+        raise ValueError(f'Stage folder {stage.name} is not named after mod id {mod_id}')
+    paths = list(stage.rglob('*'))
+    files = [path for path in paths if path.is_file()]
+    if not files:
+        raise ValueError('Stage is empty')
+    if any(path.is_symlink() for path in paths):
+        raise ValueError('Stage contains a symlink')
+    empty = [path.relative_to(stage).as_posix() for path in files if path.stat().st_size == 0]
+    if empty:
+        raise ValueError(f'Stage contains empty files: {empty}')
+    host = [path.relative_to(stage).as_posix() for path in files
+            if path.suffix.lower() == '.dll' and HOST.match(path.name)]
+    if host:
+        raise ValueError(f'Host assemblies shipped: {host}')
+
+    staged = stage / 'mod.toml'
+    if staged.read_bytes() != manifest.read_bytes():
+        raise ValueError('Staged mod.toml differs from source manifest')
+    data = read_manifest(staged.read_text())
+    version = project_version(project)
+    if data.get('name') != mod_id:
+        raise ValueError(f"mod.toml name {data.get('name')!r} is not {mod_id!r}")
+    if data.get('version') != version:
+        raise ValueError(f"mod.toml version {data.get('version')!r} differs from project Version {version!r}")
+    entry = data.get('StarMap', {}).get('EntryAssembly')
+    if not entry or not (stage / f'{entry}.dll').is_file():
+        raise ValueError(f'[StarMap].EntryAssembly {entry!r} has no DLL in the stage')
+
+    deps = stage / f'{entry}.deps.json'
+    if deps.is_file():
+        libraries = json.loads(deps.read_text()).get('libraries', {})
+        shipped_host = [name for name in libraries if HOST.match(name.split('/')[0])]
+        if shipped_host:
+            raise ValueError(f'{deps.name} lists host libraries: {shipped_host}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('stage')
+    parser.add_argument('--mod-id', required=True)
+    parser.add_argument('--project', required=True)
+    parser.add_argument('--manifest')
+    args = parser.parse_args()
+    check(args.stage, args.mod_id, args.project, args.manifest or Path(args.project).parent / 'mod.toml')
+    print(f'PASS: {args.mod_id} stage identity, version and host exclusions')

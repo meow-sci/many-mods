@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Central package versions. One place to move the loader API or Harmony for every mod.
+    StarMap.API and Lib.Harmony are compile-only: the installed StarMap loader supplies both at runtime.
+    A project that genuinely needs another version uses VersionOverride and says why.
+  -->
+  <ItemGroup>
+    <PackageVersion Include="StarMap.API" Version="0.5.4" />
+    <PackageVersion Include="Lib.Harmony" Version="2.4.2" />
+  </ItemGroup>
+</Project>

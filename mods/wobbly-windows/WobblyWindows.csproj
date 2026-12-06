@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>WobblyWindows</AssemblyName>
+    <RootNamespace>WobblyWindows</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Live wobbly ImGui windows for Kitten Space Agency.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>wobbly-windows</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Memory;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Render.Common;Planet.Core;Planet.Render.Core" />
+    <ModContent Include="README.md" />
+  </ItemGroup>
+</Project>

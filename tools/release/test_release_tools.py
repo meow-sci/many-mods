@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Offline self-checks for the shared release tooling (no network, no GitHub writes).
+
+    python3 tools/release/test_release_tools.py
+"""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), HERE / f'{name}.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+retention = load('release-retention')
+stamp = load('stamp-release-version')
+archive = load('check-release-archive')
+stage_check = load('validate-stage')
+
+
+def release(number, tag, prerelease=False, draft=False, published='2026-12-01T00:00:00Z'):
+    return dict(id=number, tag_name=tag, prerelease=prerelease, draft=draft, published_at=published)
+
+
+class Metadata(unittest.TestCase):
+    def run_meta(self, ref, event='push', run='42', major='2'):
+        with tempfile.TemporaryDirectory() as tmp:
+            major_file = Path(tmp, 'release-major.txt')
+            major_file.write_text(major + '\n')
+            output = Path(tmp, 'out')
+            output.write_text('')
+            env = dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF=ref, GITHUB_RUN_NUMBER=run,
+                       GITHUB_OUTPUT=str(output))
+            result = subprocess.run(['bash', str(HERE / 'release-metadata.sh'), 'sky-fawkes', 'Sky Fawkes',
+                                     str(major_file)], env=env, capture_output=True, text=True)
+            values = dict(line.split('=', 1) for line in output.read_text().splitlines() if '=' in line)
+            return result.returncode, values
+
+    def test_main_is_stable_and_prefixed(self):
+        code, values = self.run_meta('refs/heads/main')
+        self.assertEqual(code, 0)
+        self.assertEqual(values['tag'], 'sky-fawkes-2.42.0')
+        self.assertEqual(values['version'], '2.42.0')
+        self.assertEqual(values['prerelease'], 'false')
+        self.assertEqual(values['channel'], 'main')
+        self.assertEqual(values['title'], 'Sky Fawkes 2.42.0')
+
+    def test_branch_is_beta(self):
+        code, values = self.run_meta('refs/heads/feature/x')
+        self.assertEqual((code, values['tag'], values['channel']), (0, 'sky-fawkes-2.42.0-beta', 'beta'))
+
+    def test_pull_requests_and_tags_do_not_publish(self):
+        self.assertEqual(self.run_meta('refs/pull/1/merge', event='pull_request')[1], {'publish': 'false'})
+        self.assertEqual(self.run_meta('refs/tags/x')[1], {'publish': 'false'})
+
+    def test_bad_major_fails(self):
+        self.assertNotEqual(self.run_meta('refs/heads/main', major='0')[0], 0)
+
+
+class Retention(unittest.TestCase):
+    def test_keeps_newest_per_mod_and_ignores_other_mods(self):
+        pages = [[release(i, f'sky-fawkes-2.{i}.0', published=f'2026-12-{i:02d}T00:00:00Z') for i in range(1, 6)]
+                 + [release(50 + i, f'sky-fawkes-extra-2.{i}.0') for i in range(1, 4)]
+                 + [release(90, 'blasto-2.1.0'), release(91, 'sky-fawkes-2.9.0', draft=True),
+                    release(92, 'sky-fawkes-2.8.0-beta', prerelease=True), release(93, 'v1.11.0')]]
+        self.assertEqual(retention.stale_tags(pages, 'sky-fawkes', 'main', 2),
+                         ['sky-fawkes-2.3.0', 'sky-fawkes-2.2.0', 'sky-fawkes-2.1.0'])
+        self.assertEqual(retention.stale_tags(pages, 'sky-fawkes', 'beta', 1), [])
+
+    def test_beta_needs_prerelease_flag(self):
+        pages = [[release(1, 'wing-walker-1.1.0-beta', prerelease=False),
+                  release(2, 'wing-walker-1.2.0-beta', prerelease=True),
+                  release(3, 'wing-walker-1.3.0-beta', prerelease=True)]]
+        self.assertEqual(retention.stale_tags(pages, 'wing-walker', 'beta', 1), ['wing-walker-1.2.0-beta'])
+
+    def test_rejects_bad_arguments(self):
+        with self.assertRaises(ValueError):
+            retention.stale_tags([], 'Bad Id', 'main', 1)
+        with self.assertRaises(ValueError):
+            retention.stale_tags([], 'ok', 'main', 0)
+
+
+class Stamp(unittest.TestCase):
+    def test_stamps_both_or_neither(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project, manifest = Path(tmp, 'M.csproj'), Path(tmp, 'mod.toml')
+            project.write_text('<Project><PropertyGroup><Version>0.1.0</Version></PropertyGroup></Project>')
+            manifest.write_text('name = "m"\nversion = "0.1.0"\n')
+            stamp.stamp('2.7.0-beta', project, manifest)
+            self.assertIn('<Version>2.7.0-beta</Version>', project.read_text())
+            self.assertIn('version = "2.7.0-beta"', manifest.read_text())
+            manifest.write_text('name = "m"\n')
+            with self.assertRaises(ValueError):
+                stamp.stamp('2.8.0', project, manifest)
+            self.assertIn('<Version>2.7.0-beta</Version>', project.read_text())
+            with self.assertRaises(ValueError):
+                stamp.stamp('2.8.1', project, manifest)
+
+
+class StageAndArchive(unittest.TestCase):
+    def make(self, tmp, files):
+        stage = Path(tmp, 'stage', 'demo-mod')
+        stage.mkdir(parents=True)
+        for name, data in files.items():
+            Path(stage, name).parent.mkdir(parents=True, exist_ok=True)
+            Path(stage, name).write_bytes(data)
+        return stage
+
+    def zip_of(self, tmp, stage, extra=None):
+        path = Path(tmp, 'demo-mod-2.1.0.zip')
+        with zipfile.ZipFile(path, 'w') as package:
+            for file in stage.rglob('*'):
+                if file.is_file():
+                    package.write(file, 'demo-mod/' + file.relative_to(stage).as_posix())
+            for name, data in (extra or {}).items():
+                package.writestr(name, data)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest().upper()
+        Path(str(path) + '.sha256').write_text(f'{digest}  {path.name}\n')
+        return path
+
+    def test_archive_matches_stage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = self.make(tmp, {'a.dll': b'1', 'Assets/b.xml': b'2'})
+            archive.check(stage, self.zip_of(tmp, stage))
+            with self.assertRaises(ValueError):
+                archive.check(stage, self.zip_of(tmp, stage, {'demo-mod/extra.txt': 'x'}))
+
+    def test_stage_identity_and_host_exclusion(self):
+        manifest = b'name = "demo-mod"\nversion = "2.1.0"\n\n[StarMap]\nEntryAssembly = "Demo"\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp, 'Demo.csproj')
+            project.write_text('<Project><PropertyGroup><Version>2.1.0</Version></PropertyGroup></Project>')
+            source = Path(tmp, 'mod.toml')
+            source.write_bytes(manifest)
+            stage = self.make(tmp, {'Demo.dll': b'x', 'mod.toml': manifest,
+                                    'Demo.deps.json': json.dumps({'libraries': {'Demo/2.1.0': {}}}).encode()})
+            stage_check.check(stage, 'demo-mod', project, source)
+            Path(stage, '0Harmony.dll').write_bytes(b'x')
+            with self.assertRaises(ValueError):
+                stage_check.check(stage, 'demo-mod', project, source)
+            Path(stage, '0Harmony.dll').unlink()
+            project.write_text('<Project><PropertyGroup><Version>2.2.0</Version></PropertyGroup></Project>')
+            with self.assertRaises(ValueError):
+                stage_check.check(stage, 'demo-mod', project, source)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=1)

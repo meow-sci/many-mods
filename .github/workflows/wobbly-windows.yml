@@ -1,0 +1,41 @@
+name: wobbly-windows
+
+# Keep this file name: its run number is wobbly-windows's build counter (wobbly-windows-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/wobbly-windows/**'
+      - '!mods/wobbly-windows/docs/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/wobbly-windows.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: wobbly-windows
+      title: Wobbly Windows
+      solution: mods/wobbly-windows/WobblyWindows.slnx
+      project: mods/wobbly-windows/WobblyWindows.csproj
+      checks: dotnet run -c Release --no-build --project mods/wobbly-windows/tests/WobblyWindows.Checks.csproj
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

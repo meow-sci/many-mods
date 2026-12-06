@@ -1,0 +1,41 @@
+<Project>
+  <!--
+    Shared defaults for every project in many-mods. A mod folder may add its own Directory.Build.props;
+    it must import this one first:
+      <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+    Machine-specific overrides go in an untracked Local.Build.props at the repository root.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)Local.Build.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.Build.props')" />
+
+  <PropertyGroup>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>13.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Loader packages are compile-only host contracts; keep offline builds reproducible. -->
+    <NuGetAudit>false</NuGetAudit>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- The SDK's built-in Source Link rejects the 64-character ids of a SHA-256 repository.
+         Nothing here publishes symbols, so it is switched off. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+
+  <!--
+    KSA reference assemblies (KSA.dll, Brutal.*.dll, Planet.*.dll). Compile-only, never shipped.
+    First match wins:
+      1. -p:KSAFolder=... or Local.Build.props
+      2. KSA_DLL_DIR (CI sets this to its checkout of meow-sci/ksa-game-assemblies)
+      3. a ksa-game-assemblies checkout beside this repository: ../ksa-game-assemblies/current/dll
+    There is deliberately no fallback to an installed game. The pinned game build is recorded in
+    build/ksa-game-assemblies.env.
+  -->
+  <PropertyGroup>
+    <KSAFolder Condition="'$(KSAFolder)' == '' and '$(KSA_DLL_DIR)' != ''">$(KSA_DLL_DIR)</KSAFolder>
+    <KSAFolder Condition="'$(KSAFolder)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../ksa-game-assemblies/current/dll'))</KSAFolder>
+    <KSAFolder>$([MSBuild]::EnsureTrailingSlash('$(KSAFolder)'))</KSAFolder>
+  </PropertyGroup>
+</Project>

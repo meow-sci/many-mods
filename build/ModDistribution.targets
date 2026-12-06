@@ -1,0 +1,84 @@
+<Project>
+  <!--
+    The one distribution contract for every top-level mod.
+
+    A mod's entry project sets:
+      <IsKsaMod>true</IsKsaMod>
+      <ModId>sky-fawkes</ModId>                    folder name players install, = mod.toml name, = release prefix
+      <Version>0.1.0</Version>                      must equal mod.toml's version (CI stamps both)
+    and lists any extra payload as ModContent items; ModPath is the path inside the mod folder
+    (default: the file name):
+      <ModContent Include="Assets/**/*.xml" ModPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+
+    `dotnet build -c Release` then produces, with no other command:
+      artifacts/stage/<ModId>/                      the complete installable folder
+      artifacts/dist/<ModId>-<Version>.zip          that folder, as <ModId>/... inside the ZIP
+      artifacts/dist/<ModId>-<Version>.zip.sha256
+
+    Payload: the entry assembly, its .deps.json (when generated), mod.toml, LICENSE (the mod's own, else the
+    repository's), every DLL of the project's ProjectReferences (owned libraries) and @(ModContent).
+    Host assemblies (KSA, Brutal.*, Planet.*, StarMap, Harmony) fail the build if they reach the payload.
+    Set BuildModDistribution=false to skip (checks/test variants of an entry project).
+  -->
+  <PropertyGroup Condition="'$(IsKsaMod)' == 'true'">
+    <BuildModDistribution Condition="'$(BuildModDistribution)' == ''">true</BuildModDistribution>
+    <CreateModZip Condition="'$(CreateModZip)' == ''">true</CreateModZip>
+    <ModManifest Condition="'$(ModManifest)' == ''">$(MSBuildProjectDirectory)/mod.toml</ModManifest>
+    <ModLicense Condition="'$(ModLicense)' == '' and Exists('$(MSBuildProjectDirectory)/LICENSE')">$(MSBuildProjectDirectory)/LICENSE</ModLicense>
+    <ModLicense Condition="'$(ModLicense)' == ''">$(RepoRoot)LICENSE</ModLicense>
+    <ModIncludeProjectReferences Condition="'$(ModIncludeProjectReferences)' == ''">true</ModIncludeProjectReferences>
+    <ModStageDir Condition="'$(ModStageDir)' == ''">$(RepoRoot)artifacts/stage/$(ModId)</ModStageDir>
+    <ModDistDir Condition="'$(ModDistDir)' == ''">$(RepoRoot)artifacts/dist</ModDistDir>
+    <ModArchive>$(ModDistDir)/$(ModId)-$(Version).zip</ModArchive>
+    <_ModArchiveRoot>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)mod-package</_ModArchiveRoot>
+  </PropertyGroup>
+
+  <Target Name="BuildModDistribution" AfterTargets="Build"
+          Condition="'$(IsKsaMod)' == 'true' and '$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true' and '$(BuildModDistribution)' == 'true'">
+    <Error Condition="'$(ModId)' == ''" Text="$(MSBuildProjectName): IsKsaMod=true needs ModId." />
+    <ItemGroup>
+      <_ModFile Include="$(TargetPath)" ModPath="$(TargetFileName)" />
+      <_ModFile Include="$(TargetDir)$(AssemblyName).deps.json" ModPath="$(AssemblyName).deps.json" Condition="'$(GenerateDependencyFile)' != 'false' and Exists('$(TargetDir)$(AssemblyName).deps.json')" />
+      <_ModFile Include="$(ModManifest)" ModPath="mod.toml" />
+      <_ModFile Include="$(ModLicense)" ModPath="LICENSE" />
+      <_ModFile Include="@(ReferenceCopyLocalPaths)" ModPath="%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)"
+                Condition="'$(ModIncludeProjectReferences)' == 'true' and '%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' and '%(ReferenceCopyLocalPaths.Extension)' == '.dll'" />
+      <_ModFile Include="@(ModContent)" Condition="'%(ModContent.ModPath)' != ''" ModPath="%(ModContent.ModPath)" />
+      <_ModFile Include="@(ModContent)" Condition="'%(ModContent.ModPath)' == ''" ModPath="%(ModContent.Filename)%(ModContent.Extension)" />
+      <_ModForbidden Include="@(_ModFile)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(_ModFile.ModPath)', '(^|[/\\])(KSA|Brutal\..*|Planet\..*|StarMap.*|0Harmony|Lib\.Harmony)\.dll$', RegexOptions.IgnoreCase))" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_ModFile.Identity)')" Text="$(ModId): required distribution input missing: %(_ModFile.Identity)" />
+    <Error Condition="'@(_ModForbidden)' != ''" Text="$(ModId): host assembly in the mod payload: @(_ModForbidden->'%(ModPath)'). Host references must not be copied." />
+    <PropertyGroup>
+      <_ModManifestText>$([System.IO.File]::ReadAllText('$(ModManifest)'))</_ModManifestText>
+      <_ModManifestVersion>$([System.Text.RegularExpressions.Regex]::Match($(_ModManifestText), '(?m)^version\s*=\s*&quot;([^&quot;]+)&quot;\s*$').Groups[1].Value)</_ModManifestVersion>
+      <_ModManifestName>$([System.Text.RegularExpressions.Regex]::Match($(_ModManifestText), '(?m)^name\s*=\s*&quot;([^&quot;]+)&quot;\s*$').Groups[1].Value)</_ModManifestName>
+    </PropertyGroup>
+    <Error Condition="'$(_ModManifestVersion)' != '$(Version)'" Text="$(ModId): mod.toml version '$(_ModManifestVersion)' must match project Version '$(Version)'." />
+    <Error Condition="'$(_ModManifestName)' != '$(ModId)'" Text="$(ModId): mod.toml name '$(_ModManifestName)' must equal ModId '$(ModId)'." />
+
+    <RemoveDir Directories="$(ModStageDir)" />
+    <MakeDir Directories="$(ModStageDir)" />
+    <Copy SourceFiles="@(_ModFile)" DestinationFiles="@(_ModFile->'$(ModStageDir)/%(ModPath)')" />
+    <Delete Files="$(ModArchive);$(ModArchive).sha256" />
+    <Message Importance="high" Text="$(ModId): installable mod folder $(ModStageDir)" />
+  </Target>
+
+  <Target Name="ZipModDistribution" AfterTargets="BuildModDistribution"
+          Condition="'$(IsKsaMod)' == 'true' and '$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true' and '$(BuildModDistribution)' == 'true' and '$(CreateModZip)' == 'true'">
+    <RemoveDir Directories="$(_ModArchiveRoot)" />
+    <MakeDir Directories="$(_ModArchiveRoot)/$(ModId);$(ModDistDir)" />
+    <Copy SourceFiles="@(_ModFile)" DestinationFiles="@(_ModFile->'$(_ModArchiveRoot)/$(ModId)/%(ModPath)')" />
+    <ZipDirectory SourceDirectory="$(_ModArchiveRoot)" DestinationFile="$(ModArchive)" Overwrite="true" />
+    <GetFileHash Files="$(ModArchive)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ModArchiveHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(ModArchive).sha256" Lines="@(_ModArchiveHash->'%(FileHash)  %(Filename)%(Extension)')" Overwrite="true" Encoding="ASCII" />
+    <Message Importance="high" Text="$(ModId): archive $(ModArchive)" />
+  </Target>
+
+  <Target Name="CleanModDistribution" AfterTargets="Clean" Condition="'$(IsKsaMod)' == 'true' and '$(Configuration)' == 'Release'">
+    <RemoveDir Directories="$(ModStageDir);$(_ModArchiveRoot)" />
+    <Delete Files="$(ModArchive);$(ModArchive).sha256" />
+  </Target>
+</Project>

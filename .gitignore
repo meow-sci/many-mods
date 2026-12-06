@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+/artifacts/
+**/artifacts/
+.harness/
+**/.harness/
+Local.Build.props
+**/Local.Build.props
+*.local.json
+.DS_Store
+.vs/
+.idea/
+*.user
+*.DotSettings.user
+*.lscache
+node_modules/
+__pycache__/
