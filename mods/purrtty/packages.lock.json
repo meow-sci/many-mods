@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Lib.Harmony": {
+        "type": "Direct",
+        "requested": "[2.4.2, )",
+        "resolved": "2.4.2",
+        "contentHash": "D2X9ojVjqbqdqWVK3VQETrEb56yVoXxtEp6tP5UvW0PP+bA4uJiswqOxF8GhH02ECwyevUa9vwhwdLzyXfksbw=="
+      },
+      "ModMenu.Attributes": {
+        "type": "Direct",
+        "requested": "[1.0.1, )",
+        "resolved": "1.0.1",
+        "contentHash": "s0ND4wIZDav1QKDdoXx+AqB90BCn4S+zvLCznkRv/KztiitNw8hNSHzBteYQiSaYGxqFJB7UX26qn0aBwqUX3Q=="
+      },
+      "StarMap.API": {
+        "type": "Direct",
+        "requested": "[0.5.4, )",
+        "resolved": "0.5.4",
+        "contentHash": "1WJhk6EzPP+RGSmwOeW0IPwQACz4dQ/LBPIq7kcmAq2s22hNtJRSxhQ+A753hYBiLVvI2C2SZRd+hiYci94cxw=="
+      },
+      "Tomlyn": {
+        "type": "Direct",
+        "requested": "[2.3.0, )",
+        "resolved": "2.3.0",
+        "contentHash": "kA3P/rsBD4HUio0Q67GUgYuWdfoV273HhQJmIRfJymKiZKEi1+xgjXTRW0OtcdEJqL4vTzDvKxbOMYR4tjBCPw=="
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.0",
+        "contentHash": "L3AdmZ1WOK4XXT5YFPEwyt0ep6l8lGIPs7F5OOBZc77Zqeo01Of7XXICy47628sdVl0v/owxYJTe86DTgFwKCA=="
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.0",
+        "contentHash": "FU/IfjDfwaMuKr414SSQNTIti/69bHEMb+QKrskRb26oVqpx3lNFXMjs/RC9ZUuhBhcwDM2BwOgoMw+PZ+beqQ==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0"
+        }
+      },
+      "StbImageSharp": {
+        "type": "Transitive",
+        "resolved": "2.30.15",
+        "contentHash": "7QqbupVhz2kcFUPTgMw4iHR9rYDHGundzzee19Mwmd1typ2Lnv8EVJcLJxlkeBM2+4ex0NwsMtdbGSJctp1XCQ=="
+      },
+      "ghostty.vt": {
+        "type": "Project"
+      },
+      "purrtty.customshellcontract": {
+        "type": "Project",
+        "dependencies": {
+          "purrTTY.Logging": "[1.0.0, )"
+        }
+      },
+      "purrtty.customshells": {
+        "type": "Project",
+        "dependencies": {
+          "purrTTY.CustomShellContract": "[1.0.0, )"
+        }
+      },
+      "purrtty.display": {
+        "type": "Project",
+        "dependencies": {
+          "Tomlyn": "[2.3.0, )",
+          "purrTTY.Terminal": "[1.0.0, )"
+        }
+      },
+      "purrtty.logging": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
+        }
+      },
+      "purrtty.terminal": {
+        "type": "Project",
+        "dependencies": {
+          "Ghostty.Vt": "[1.0.0, )",
+          "StbImageSharp": "[2.30.15, )",
+          "purrTTY.CustomShellContract": "[1.0.0, )",
+          "purrTTY.Logging": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

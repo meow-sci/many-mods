@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>purrTTY.CustomShells</RootNamespace>
+    <AssemblyName>purrTTY.CustomShells</AssemblyName>
+    <Description>KSA-specific custom shell implementations for purrTTY terminal emulator</Description>
+    <OutputType>Library</OutputType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Deliberately contract-only: shells receive configuration (e.g. the game
+         prompt) via launch-option environment variables, never by referencing
+         the display layer's configuration types. -->
+    <ProjectReference Include="../purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KSA game DLLs for Harmony coordination and ConsoleWindow types -->
+    <HostAssembly Include="KSA;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="purrTTY.CustomShells.Tests" />
+    <InternalsVisibleTo Include="purrTTY.GameMod" />
+  </ItemGroup>
+
+</Project>

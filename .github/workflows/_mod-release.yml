@@ -26,6 +26,11 @@ on:
         description: The mod's own .slnx (built in Release)
         required: true
         type: string
+      mod-name:
+        description: Installed folder / mod.toml name when it differs from mod-id (e.g. purrTTY); defaults to mod-id
+        required: false
+        type: string
+        default: ''
       project:
         description: The mod's entry .csproj (holds <Version>)
         required: true
@@ -61,8 +66,9 @@ jobs:
     env:
       KSA_DLL_DIR: ${{ github.workspace }}/.tmp/ksa-game-assemblies/current/dll
       MOD_ID: ${{ inputs.mod-id }}
+      MOD_NAME: ${{ inputs.mod-name || inputs.mod-id }}
       MOD_DIR: mods/${{ inputs.mod-id }}
-      STAGE: artifacts/stage/${{ inputs.mod-id }}
+      STAGE: artifacts/stage/${{ inputs.mod-name || inputs.mod-id }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -100,7 +106,7 @@ jobs:
       - name: Build (Release) and assemble installable ZIP
         run: dotnet build "${{ inputs.solution }}" -c Release --nologo -v quiet
       - name: Validate staged mod
-        run: python3 tools/release/validate-stage.py "$STAGE" --mod-id "$MOD_ID" --project "${{ inputs.project }}"
+        run: python3 tools/release/validate-stage.py "$STAGE" --mod-id "$MOD_NAME" --project "${{ inputs.project }}"
       - name: Mod checks
         if: inputs.checks != ''
         run: ${{ inputs.checks }}
@@ -108,15 +114,15 @@ jobs:
         if: steps.meta.outputs.publish == 'true'
         env:
           VERSION: ${{ steps.meta.outputs.version }}
-        run: python3 tools/release/check-release-archive.py "$STAGE" "artifacts/dist/$MOD_ID-$VERSION.zip"
+        run: python3 tools/release/check-release-archive.py "$STAGE" "artifacts/dist/$MOD_NAME-$VERSION.zip"
       - name: Upload validated release assets
         if: steps.meta.outputs.publish == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.mod-id }}-release
           path: |
-            artifacts/dist/${{ inputs.mod-id }}-*.zip
-            artifacts/dist/${{ inputs.mod-id }}-*.zip.sha256
+            artifacts/dist/${{ inputs.mod-name || inputs.mod-id }}-*.zip
+            artifacts/dist/${{ inputs.mod-name || inputs.mod-id }}-*.zip.sha256
           if-no-files-found: error
           retention-days: 7
 
@@ -139,6 +145,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MOD_ID: ${{ inputs.mod-id }}
+          MOD_NAME: ${{ inputs.mod-name || inputs.mod-id }}
           DIST_DIR: ${{ github.workspace }}/artifacts/dist
           VERSION: ${{ needs.build.outputs.version }}
           TAG: ${{ needs.build.outputs.tag }}

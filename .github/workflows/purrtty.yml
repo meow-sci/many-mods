@@ -1,0 +1,107 @@
+name: purrtty
+
+# Keep this file name: its run number is purrTTY's build counter (purrtty-MAJOR.RUN.0).
+# Only inputs to the shipped mod (and its tests) trigger a build; docs, userland and tools do not.
+#
+# Tests run on all three supported OSes first: the vendored native libghostty-vt binaries for
+# win-x64 / linux-x64 / osx-arm64 are checked in, so each runner exercises its own native lib and
+# PTY backend (the Unix PTY tests self-skip on Windows). The release job then builds the one
+# platform-agnostic mod folder (all three native libs bundled) on Linux.
+#
+# The installed folder / mod.toml name stays "purrTTY" (existing installs, and mods that import
+# purrTTY.CustomShellContract from it); the release tag prefix is the lower-case folder id "purrtty".
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/purrtty/**'
+      - '!mods/purrtty/docs/**'
+      - '!mods/purrtty/userland/**'
+      - '!mods/purrtty/tools/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/purrtty.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Fork PRs have no access to the private game assemblies.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-latest is ARM64, matching the vendored osx-arm64 lib.
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    concurrency:
+      group: test-purrtty-${{ matrix.os }}-${{ github.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      checks: write    # test-reporter publishes results as a check run
+    env:
+      KSA_DLL_DIR: ${{ github.workspace }}/.tmp/ksa-game-assemblies/current/dll
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read pinned KSA build
+        id: ksa
+        run: |
+          set -a; . build/ksa-game-assemblies.env; set +a
+          echo "ref=$KSA_ASSEMBLIES_REF" >> "$GITHUB_OUTPUT"
+          echo "Compiling against KSA $KSA_GAME_VERSION ($KSA_ASSEMBLIES_REF)"
+      - name: Checkout private KSA assemblies
+        uses: actions/checkout@v6
+        with:
+          repository: meow-sci/ksa-game-assemblies
+          path: .tmp/ksa-game-assemblies
+          token: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}
+          persist-credentials: false
+          ref: ${{ steps.ksa.outputs.ref }}
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Test (Release)
+        id: test
+        run: dotnet test mods/purrtty/purrTTY.slnx -c Release --nologo -v quiet --logger trx --results-directory .tmp/test-results
+      # Per-test listing and failure annotations as a check run; pinned to the v3 commit (holds checks:write).
+      - name: Report test results
+        uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 # v3
+        if: ${{ !cancelled() && steps.test.outcome != 'skipped' }}
+        with:
+          name: purrtty test results (${{ matrix.os }})
+          path: .tmp/test-results/*.trx
+          reporter: dotnet-trx
+
+  release:
+    needs: test
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: purrtty
+      # Installed folder / ModId / mod.toml name (needs a mod-name input in _mod-release.yml).
+      mod-name: purrTTY
+      title: purrTTY
+      solution: mods/purrtty/purrTTY.slnx
+      project: mods/purrtty/purrTTY.GameMod.csproj
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

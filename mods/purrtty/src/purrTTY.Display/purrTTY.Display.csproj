@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <AssemblyName>purrTTY.Display</AssemblyName>
+        <RootNamespace>purrTTY.Display</RootNamespace>
+        <Description>Display controller for purrTTY terminal emulator</Description>
+        <Product>purrTTY Terminal Emulator</Product>
+        <Company>meow sci</Company>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- libghostty-vt backend: renderer-neutral surface + sessions + (relocated) PTY layer. -->
+        <ProjectReference Include="../purrTTY.Terminal/purrTTY.Terminal.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Tomlyn" VersionOverride="2.3.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The theming tests reach internal helpers (ThemeTomlFormat, AtomicFile). -->
+        <InternalsVisibleTo Include="purrTTY.Display.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- KsaVmaAllocator (Renderer.Allocator) implements IVmaAllocator from Brutal.Vulkan.Vma;
+             needed to create staging pools / textures for kitty graphics. -->
+        <HostAssembly Include="KSA;Brutal.Core;Brutal.Logging;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.ImGui.Extensions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Numerics;Brutal.Collections;Brutal.Strings;Brutal.Render.Common;Planet.Core;Planet.Render.Core" />
+    </ItemGroup>
+
+</Project>

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.CustomShells.Tests</AssemblyName>
+    <RootNamespace>purrTTY.CustomShells.Tests</RootNamespace>
+    <Description>Unit and property-based tests for purrTTY.CustomShells</Description>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="17.11.1" />
+    <PackageReference Include="NUnit" VersionOverride="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" VersionOverride="4.6.0" />
+    <PackageReference Include="NUnit.Analyzers" VersionOverride="3.10.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="coverlet.collector" VersionOverride="6.0.2" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="FsCheck.NUnit" VersionOverride="2.16.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KSA game DLLs for Harmony coordination and ConsoleWindow types.
+         Brutal.ImGui carries ImColor8, which the OnConsolePrint capture
+         tests construct directly. -->
+    <HostAssembly Include="Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Runtime closure loaded by the tests: Brutal.ImGui(.Abstractions) plus the Brutal core
+         assemblies ImColor8's byte4 / Color conversions reach into. -->
+    <None Include="$(KSAFolder)Brutal.ImGui.dll;$(KSAFolder)Brutal.ImGui.Abstractions.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(KSAFolder)Brutal.Core.dll;$(KSAFolder)Brutal.Buffers.dll;$(KSAFolder)Brutal.Collections.dll;$(KSAFolder)Brutal.Logging.dll;$(KSAFolder)Brutal.Maths.dll;$(KSAFolder)Brutal.Memory.dll;$(KSAFolder)Brutal.Numerics.dll;$(KSAFolder)Brutal.Strings.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

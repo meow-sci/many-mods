@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/purrTTY.Logging/purrTTY.Logging.csproj" />
+    <Project Path="src/purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />
+    <Project Path="src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
+    <Project Path="src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
+    <Project Path="src/purrTTY.Display/purrTTY.Display.csproj" />
+  </Folder>
+  <Folder Name="/vendor/">
+    <Project Path="vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/purrTTY.CustomShellContract.Tests/purrTTY.CustomShellContract.Tests.csproj" />
+    <Project Path="tests/purrTTY.CustomShells.Tests/purrTTY.CustomShells.Tests.csproj" />
+    <Project Path="tests/purrTTY.Display.Tests/purrTTY.Display.Tests.csproj" />
+    <Project Path="tests/purrTTY.Terminal.Tests/purrTTY.Terminal.Tests.csproj" />
+  </Folder>
+  <Project Path="purrTTY.GameMod.csproj" />
+</Solution>

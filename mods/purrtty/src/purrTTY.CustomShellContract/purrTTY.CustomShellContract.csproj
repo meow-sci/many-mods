@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>purrTTY.Core.Terminal</RootNamespace>
+    <AssemblyName>purrTTY.CustomShellContract</AssemblyName>
+    <Description>Custom shell contract interfaces for purrTTY terminal emulator</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../purrTTY.Logging/purrTTY.Logging.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Logging" />
+  </ItemGroup>
+
+</Project>

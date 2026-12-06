@@ -1,0 +1,10 @@
+# purrTTY local scratch (bin/, obj/, node_modules/ are ignored repository-wide)
+.zig-cache/
+zig-out/
+imgui.ini
+*.log
+*.db
+*.trx
+.testresults/
+.tmp/
+*.tsbuildinfo

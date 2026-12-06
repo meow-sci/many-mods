@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    purrTTY entry project. Sources live in src/purrTTY.GameMod/; the project file sits at the mod root
+    beside mod.toml and release-major.txt so the shared release workflow finds them.
+
+    A Release build stages the complete, platform-agnostic mod folder (artifacts/stage/purrTTY/):
+    every purrTTY DLL + Ghostty.Vt (ProjectReferences), the shipped NuGet runtime DLLs, all three
+    native libghostty-vt builds side by side (NativeLibraryResolver picks the running OS's one),
+    fonts, themes, LICENSE, THIRD-PARTY-NOTICES.md and third-party-licenses/.
+    NOT shipped on purpose: 0Harmony.dll + StarMap.API.dll (the StarMap loader supplies them) and the
+    KSA reference assemblies.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.GameMod</AssemblyName>
+    <RootNamespace>purrTTY.GameMod</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>KSA game mod for purrTTY terminal emulator</Description>
+    <Product>purrTTY Terminal Emulator</Product>
+    <Company>purrTTY Project</Company>
+    <Copyright>Copyright © meow sci</Copyright>
+    <!-- The in-world quad (InWorld/) does low-level Vulkan setup + ImGui
+         context-pointer identity checks that require unsafe blocks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Package runtime DLLs (Tomlyn, ModMenu.Attributes, ...) land in the output so they can be staged. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!-- Sources live under src/purrTTY.GameMod/; the other projects' folders sit beside this file. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+
+    <IsKsaMod>true</IsKsaMod>
+    <!-- Kept mixed-case: the installed folder, mod.toml name and the ALC other mods import
+         purrTTY.CustomShellContract from are all "purrTTY". -->
+    <ModId>purrTTY</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/purrTTY.GameMod/**/*.cs" />
+    <None Include="mod.toml;README.md;src/purrTTY.GameMod/README.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
+    <ProjectReference Include="src/purrTTY.Display/purrTTY.Display.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ModMenu.Attributes" VersionOverride="1.0.1" />
+    <!-- In-world terminal settings persistence (TOML), mirroring ThemeConfiguration. -->
+    <PackageReference Include="Tomlyn" VersionOverride="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- In-world render-to-texture quad (InWorld/): Vulkan + render-core surface; Brutal.ShaderC
+         runtime-compiles the quad's fragment shader. All game-provided, compile-only. -->
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Logging;Brutal.Numerics;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Memory;Brutal.Collections;Brutal.ShaderC;Planet.Render.Core" />
+  </ItemGroup>
+
+  <!-- Distribution payload beyond the entry DLL, deps.json, mod.toml, LICENSE and ProjectReference DLLs. -->
+  <ItemGroup>
+    <!-- NuGet runtime dependencies shipped beside the mod (not loader-supplied). -->
+    <ModContent Include="$(TargetDir)ModMenu.Attributes.dll" />
+    <ModContent Include="$(TargetDir)Tomlyn.dll" />
+    <ModContent Include="$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll" />
+    <!-- Managed PNG/JPEG decoder for kitty-graphics image payloads. -->
+    <ModContent Include="$(TargetDir)StbImageSharp.dll" />
+
+    <!-- Native libghostty-vt for every supported RID, flat beside the mod DLL (distinct file names). -->
+    <ModContent Include="vendor/Ghostty.Vt/native/osx-arm64/libghostty-vt.dylib" />
+    <ModContent Include="vendor/Ghostty.Vt/native/linux-x64/libghostty-vt.so" />
+    <ModContent Include="vendor/Ghostty.Vt/native/win-x64/ghostty-vt.dll" />
+
+    <ModContent Include="THIRD-PARTY-NOTICES.md" />
+    <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
+    <ModContent Include="src/purrTTY.GameMod/TerminalFonts/**/*" ModPath="TerminalFonts/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ModContent Include="src/purrTTY.GameMod/TerminalThemes/**/*" ModPath="TerminalThemes/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

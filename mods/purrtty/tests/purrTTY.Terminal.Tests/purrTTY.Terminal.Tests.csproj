@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Terminal.Tests</AssemblyName>
+    <RootNamespace>PurrTTY.Terminal.Tests</RootNamespace>
+    <Description>Integration tests for the libghostty-vt-backed terminal surface.</Description>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
+    <ProjectReference Include="../../vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="17.11.1" />
+    <PackageReference Include="NUnit" VersionOverride="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" VersionOverride="4.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Real gatOS screen-stream frames (kitty unit + ground-truth PNG pairs) — see Assets/README.md. -->
+    <Content Include="Assets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

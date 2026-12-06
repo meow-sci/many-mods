@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Display.Tests</AssemblyName>
+    <RootNamespace>purrTTY.Display.Tests</RootNamespace>
+    <Description>Pure-logic tests for purrTTY.Display (theming TOML round-trips, atomic file writes) — no ImGui involved</Description>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/purrTTY.Display/purrTTY.Display.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="17.11.1" />
+    <PackageReference Include="NUnit" VersionOverride="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" VersionOverride="4.6.0" />
+    <PackageReference Include="NUnit.Analyzers" VersionOverride="3.10.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="coverlet.collector" VersionOverride="6.0.2" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ThemeTomlFormat logs parse failures through purrTTY.Logging ->
+         Brutal.Logging; the Brutal core closure must be loadable at runtime. -->
+    <None Include="$(KSAFolder)Brutal.Core.dll;$(KSAFolder)Brutal.Buffers.dll;$(KSAFolder)Brutal.Collections.dll;$(KSAFolder)Brutal.Logging.dll;$(KSAFolder)Brutal.Maths.dll;$(KSAFolder)Brutal.Memory.dll;$(KSAFolder)Brutal.Numerics.dll;$(KSAFolder)Brutal.Strings.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The shipped color schemes, linked from the GameMod sources so the
+         parse-all test guards exactly what ships. -->
+    <None Include="../../src/purrTTY.GameMod/TerminalThemes/**/*.toml" Link="TerminalThemes/%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

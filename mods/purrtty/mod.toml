@@ -1,0 +1,12 @@
+name = "purrTTY"
+description = "A terminal emulator for KSA with mostly VT100/xterm compatibility"
+version = "0.1.0"
+author = "purrTTY Project"
+
+[StarMap]
+EntryAssembly = "purrTTY.GameMod"
+# The published inter-mod ABI: mods implementing ICustomShell resolve these from
+# purrTTY's ALC so both sides share one CustomShellRegistry.Instance (same Assembly
+# -> same Type identity -> same statics). purrTTY.Logging rides along because the
+# contract assembly references it - an importer needs both from the same ALC.
+ExportedAssemblies = ["purrTTY.CustomShellContract", "purrTTY.Logging"]

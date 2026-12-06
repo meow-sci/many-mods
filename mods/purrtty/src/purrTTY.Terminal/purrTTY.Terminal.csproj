@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    purrTTY.Terminal — the headless, renderer-neutral terminal backend.
+
+    Wraps the vendored libghostty-vt engine and exposes the renderer-neutral
+    seam: a TerminalFrame snapshot (OUT) + an ITerminalSurface command/event
+    sink (IN). NO ImGui / Vulkan / KSA types cross this boundary, so any
+    frontend can consume it. PTY/process + session orchestration also live here.
+  -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Renderer-neutral value types are plain data carriers; XML docs on every
+         field add noise without value. Suppress CS1591 for this project. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Integration tests pin internal PTY-layer contracts (argv quoting, input queue). -->
+    <InternalsVisibleTo Include="purrTTY.Terminal.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Managed, dependency-free PNG/JPEG decoder for kitty-graphics image payloads
+         (libghostty hands us the bytes as transmitted; it does not decode them).
+         Pure-managed so the mod stays platform-agnostic; shipped like Tomlyn. -->
+    <PackageReference Include="StbImageSharp" VersionOverride="2.30.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
+    <ProjectReference Include="../purrTTY.Logging/purrTTY.Logging.csproj" />
+    <!-- ICustomShell + CustomShellRegistry (namespace purrTTY.Core.Terminal) used by
+         the relocated CustomShellPtyBridge and the session factory. -->
+    <ProjectReference Include="../purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />
+  </ItemGroup>
+
+  <!-- KSA logging (LogCategory) reached via ModLog in the relocated PTY layer. -->
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Logging" />
+  </ItemGroup>
+
+</Project>

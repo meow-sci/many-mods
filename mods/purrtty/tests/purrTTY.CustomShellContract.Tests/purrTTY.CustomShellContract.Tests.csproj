@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.CustomShellContract.Tests</AssemblyName>
+    <RootNamespace>purrTTY.CustomShellContract.Tests</RootNamespace>
+    <Description>Unit and property-based tests for purrTTY.CustomShellContract</Description>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Brutal.Logging is loaded at test time (purrTTY.Logging adapters). -->
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" VersionOverride="17.11.1" />
+    <PackageReference Include="NUnit" VersionOverride="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" VersionOverride="4.6.0" />
+    <PackageReference Include="NUnit.Analyzers" VersionOverride="3.10.0" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="coverlet.collector" VersionOverride="6.0.2" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="FsCheck.NUnit" VersionOverride="2.16.6" />
+  </ItemGroup>
+
+</Project>
