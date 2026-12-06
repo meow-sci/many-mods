@@ -1,0 +1,57 @@
+# Releases
+
+Every top-level mod releases independently from this one repository.
+
+## Tags and channels
+
+| Push to | Release | Tag |
+|---|---|---|
+| `main` | stable | `<mod-id>-MAJOR.RUN.0` |
+| any other branch | prerelease (beta) | `<mod-id>-MAJOR.RUN.0-beta` |
+| pull request, tag ref | none (build and validate only) | |
+
+Borea registers each mod against its `<mod-id>-` tag prefix. `MAJOR` is
+`mods/<mod-id>/release-major.txt`, edited by hand. `RUN` is the run number of the mod's own workflow,
+`.github/workflows/<mod-id>.yml`, so each mod counts its builds separately and gaps are normal. Keep each
+workflow's file name: renaming it restarts its counter. Mods that had releases in their own repository
+moved to major `2` here, so no version looks like a downgrade.
+
+No release is marked GitHub "Latest" (that badge is per repository, not per mod). Generated release notes
+start at the mod's previous release.
+
+After publishing, cleanup keeps the newest 10 stable and 5 beta releases of that mod (all its beta
+branches share one pool) and deletes older ones with their tags. Only published, non-draft tags of the
+exact `<mod-id>-MAJOR.RUN.0[-beta]` form are ever touched; other mods' releases and hand-named releases
+are left alone.
+
+## What triggers a mod's workflow
+
+Changes under `mods/<mod-id>/` (except its `docs/`), the shared build layer (`build/`, root
+`Directory.*` files, `NuGet.Config`, `global.json`, `LICENSE`), `tools/release/`, any `shared/` module the
+mod compiles in, and the workflow files themselves. A change to one mod does not build or release the
+others. A change to the shared build layer builds every mod, which is the point of a KSA upgrade.
+
+## Pipeline
+
+`.github/workflows/_mod-release.yml`, called by each mod's workflow:
+
+1. Check out the repository and `meow-sci/ksa-game-assemblies` at the commit in
+   `build/ksa-game-assemblies.env` (needs the `KSA_GAME_ASSEMBLIES_PAT` secret: read-only Contents access
+   to that repository).
+2. Self-check the release tooling (`tools/release/test_release_tools.py`).
+3. Compute metadata, stamp `<Version>` and `mod.toml` together (CI checkout only; never committed).
+4. `dotnet build mods/<id>/<Name>.slnx -c Release`. The build alone assembles
+   `artifacts/stage/<id>/` and `artifacts/dist/<id>-<version>.zip` (+ `.sha256`); see
+   `build/ModDistribution.targets`.
+5. `tools/release/validate-stage.py`, then the mod's own checks, then
+   `tools/release/check-release-archive.py` (ZIP equals stage byte for byte; checksum matches).
+6. Publish (contents: write) and prune, in separate jobs.
+
+## Local verification
+
+```sh
+python3 tools/release/test_release_tools.py
+dotnet build mods/<id>/<Name>.slnx -c Release
+python3 tools/release/validate-stage.py artifacts/stage/<id> --mod-id <id> --project mods/<id>/<Entry>.csproj
+python3 tools/release/check-release-archive.py artifacts/stage/<id> artifacts/dist/<id>-<version>.zip
+```

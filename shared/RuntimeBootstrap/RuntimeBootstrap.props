@@ -1,0 +1,7 @@
+<Project>
+  <!-- Compiles the shared runtime networking bootstrap into the importing entry project.
+       <Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" /> -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)RuntimeBootstrap.cs" Link="Shared/RuntimeBootstrap.cs" />
+  </ItemGroup>
+</Project>
