@@ -24,7 +24,8 @@ status: stable
 6. Add a `mods/<id>/ksa-agent.json` so the [game test harness](test-harness.md) can deploy and launch it.
 7. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
    ([Releases](releases.md)), run the checks.
-8. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
+8. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
+9. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
 
 # Lifting a submod out of a mod
 

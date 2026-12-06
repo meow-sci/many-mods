@@ -1,0 +1,13 @@
+# many-mods
+
+Kitten Space Agency mods, each built and released on its own.
+
+| Mod | What it does |
+| --- | --- |
+| [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |
+| [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
+| [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
+| [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |
+| [unscience](mods/unscience/README.md) | A supermod of silly submods that break physics and resize, recolor and rearrange the game. |
+| [Wing Walker](mods/wing-walker/README.md) | External seat and standing mount parts that put kittens on the outside of vessels. |
+| [wobbly-windows](mods/wobbly-windows/README.md) | Live spring-driven wobble for floating game windows. |

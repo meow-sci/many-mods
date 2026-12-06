@@ -10,6 +10,7 @@ status: stable
 # Layout
 
 ```text
+README.md                     table of contents: one row per top-level mod, linking its README
 AGENTS.md                     agent constitution (CLAUDE.md points here)
 ManyMods.slnx                 every project in the repository
 Directory.Build.props         shared defaults; KSA reference folder resolution
