@@ -86,7 +86,8 @@ public sealed class InWorldQuad
     ///     anchor modes: part mode is already ego-space; billboard mode composes its
     ///     view-space model and folds the inverse-view rotation (<c>VPInv.view</c>) so the
     ///     panel is tested in the same ego space as <c>Cursor.GetEgoRay(viewport)</c>. The local
-    ///     corners MUST match the shared vertex buffer.
+    ///     corners MUST match the grid-to-local mapping in <c>InWorldTerminalInstance.RecordDraw</c>
+    ///     (local -0.5..0.5, grid top-left at (-0.5, +0.5)).
     /// </summary>
     public bool TryRaycast(Ray ray, out double t, out float2 uv)
     {
@@ -126,7 +127,7 @@ public sealed class InWorldQuad
 
         // Texture UV of the hit: project the hit point onto the quad's two edge
         // vectors. v0 = local(-0.5,-0.5) with uv(0,1); the +X edge (v0→v1) runs
-        // u 0→1, the +Y edge (v0→v3) runs v 1→0 (V flipped to match the texture).
+        // u 0→1, the +Y edge (v0→v3) runs v 1→0 (V flipped: grid row 0 is the top edge).
         double3 hit = new double3(
             ray.Origin.X + t * ray.Direction.X,
             ray.Origin.Y + t * ray.Direction.Y,
@@ -160,7 +161,7 @@ public sealed class InWorldQuad
             return TryComputeBillboardModel(out model, out useNoDepth);
         }
 
-        // Part mode always depth-writes (it lives in the scene and should occlude).
+        // Part mode is always depth-tested (it lives in the scene; the vessel occludes it).
         return TryComputePartModel(camera, out model);
     }
 

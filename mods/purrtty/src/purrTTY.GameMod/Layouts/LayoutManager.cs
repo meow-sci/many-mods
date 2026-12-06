@@ -18,8 +18,7 @@ public sealed record LayoutApplyResult(int Created, IReadOnlyList<(string Name, 
 /// live terminals each loaded set owns, and tears a whole set down again. Every action
 /// is user-initiated; nothing is ever applied automatically.
 ///
-/// Must be driven on the main/GUI thread: in-world <see cref="InWorldTerminalManager.Create"/>
-/// needs an active ImGui frame to allocate its off-screen target.
+/// Must be driven on the main thread, which owns every terminal and in-world instance.
 /// </summary>
 public sealed class LayoutManager
 {

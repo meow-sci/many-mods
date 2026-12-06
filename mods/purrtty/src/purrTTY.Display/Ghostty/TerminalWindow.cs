@@ -398,6 +398,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         }
 
         ImGui.Begin(_imguiName, flags);
+        TrackViewportScale();
         ImGui.PopStyleVar(2);
 
         UpdateFocusState(ImGui.IsWindowFocused());

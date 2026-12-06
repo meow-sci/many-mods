@@ -3,7 +3,7 @@ using purrTTY.Core.Terminal;
 namespace purrTTY.GameMod.InWorld.Settings;
 
 /// <summary>
-///     In-memory configuration for one in-world (render-to-texture) terminal: its
+///     In-memory configuration for one in-world terminal: its
 ///     name, fixed grid size, anchor mode, and the per-mode placement. <b>Session
 ///     only</b> — created via the menu / manager dialog and never persisted, so a
 ///     created terminal does not survive a game reload. Two anchor modes share the
@@ -11,10 +11,10 @@ namespace purrTTY.GameMod.InWorld.Settings;
 ///     correctly), <see cref="ModeBillboard"/> pins the quad in the camera's view
 ///     (a HUD panel).
 ///     <para>
-///         The grid is fixed at <see cref="Cols"/>×<see cref="Rows"/>; the off-screen
-///         texture extent is derived from it and the configured font's cell size at
-///         build time (so the terminal is exactly that many columns/rows), rather
-///         than the reverse.
+///         The grid is fixed at <see cref="Cols"/>×<see cref="Rows"/>; its size in grid
+///         pixels is derived from it and the configured font's cell size (so the terminal
+///         is exactly that many columns/rows) and stretched over the panel, rather than
+///         the reverse.
 ///     </para>
 /// </summary>
 public sealed class InWorldTerminalRecord
@@ -28,10 +28,10 @@ public sealed class InWorldTerminalRecord
     /// </summary>
     public string Name { get; set; } = "In-World";
 
-    /// <summary>Fixed terminal grid width in columns (drives the off-screen texture width).</summary>
+    /// <summary>Fixed terminal grid width in columns.</summary>
     public int Cols { get; set; } = 100;
 
-    /// <summary>Fixed terminal grid height in rows (drives the off-screen texture height).</summary>
+    /// <summary>Fixed terminal grid height in rows.</summary>
     public int Rows { get; set; } = 30;
 
     /// <summary>Shell launch options for this terminal's session; null = the configured default shell.</summary>

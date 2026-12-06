@@ -13,10 +13,10 @@ using float2 = Brutal.Numerics.float2;
 namespace purrTTY.GameMod.InWorld;
 
 /// <summary>
-///     Coordinator for the in-world (render-to-texture) terminal feature: it owns N
-///     <see cref="InWorldTerminalInstance"/>s (each a dedicated shell rendered into an
-///     off-screen GPU texture and drawn on a world-space quad), arbitrates which one
-///     holds input focus, drives every instance's per-frame render, and exposes the
+///     Coordinator for the in-world terminal feature: it owns N
+///     <see cref="InWorldTerminalInstance"/>s (each a dedicated shell whose TerminalKit grid is
+///     drawn straight into the 3D scene on a world-space panel), arbitrates which one
+///     holds input focus, ticks every instance each frame, and exposes the
 ///     static seams the render postfix + game-key gate read.
 ///     <para>
 ///         Instances are created/removed via the <see cref="InWorldManagerUI"/> and
@@ -77,8 +77,7 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>
     ///     Stores the shared config/catalog and builds the manager UI. Cheap: no GPU
     ///     work happens here. The dev gate defers creating one default instance to the
-    ///     first <see cref="OnAfterGui"/> (building measures the font cell, which needs
-    ///     an active ImGui frame). Call from <c>OnFullyLoaded</c>.
+    ///     first <see cref="OnAfterGui"/>, once the game is running. Call from <c>OnFullyLoaded</c>.
     /// </summary>
     public void Initialize(ThemeConfiguration config, ThemeCatalog catalog)
     {
@@ -99,8 +98,7 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>
     ///     Builds a new in-world terminal from <paramref name="record"/> (assigning a
     ///     registry-unique name first) and starts drawing it. Returns the instance, or
-    ///     null on build failure (logged; never crashes the game). Call with an ImGui
-    ///     frame active.
+    ///     null on build failure (logged; never crashes the game). Main thread.
     /// </summary>
     public InWorldTerminalInstance? Create(InWorldTerminalRecord record)
     {
@@ -129,10 +127,10 @@ public sealed class InWorldTerminalManager : IDisposable
 
     /// <summary>
     ///     Closes one in-world terminal: stops drawing it and drops it from the
-    ///     registry immediately, but DEFERS freeing its GPU graph (the game's scene
-    ///     command buffer may still reference its quad this frame — freeing now would
-    ///     be a use-after-free / VK_ERROR_DEVICE_LOST). The free happens in
-    ///     <see cref="ProcessPendingTeardown"/> once the recording frame has completed.
+    ///     registry immediately, and disposes it a few frames later in
+    ///     <see cref="ProcessPendingTeardown"/>. Its grid buffers are safe either way:
+    ///     TerminalKit retires them to the renderer, which frees them only once the frames
+    ///     that may still read them have completed.
     /// </summary>
     public void Remove(InWorldTerminalInstance instance)
     {
@@ -162,7 +160,7 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>
     ///     Replaces an existing in-world terminal with one rebuilt from
     ///     <paramref name="newRecord"/> — used when a change needs the whole instance
-    ///     regenerated (a different font or shell; a grid resize is live via
+    ///     regenerated (a different shell; a grid resize is live via
     ///     <see cref="InWorldTerminalInstance.TrySetGridSize"/>). The name and
     ///     focus carry over; the shell session restarts. The old instance's GPU
     ///     resources are released via the deferred-teardown path.
@@ -216,9 +214,10 @@ public sealed class InWorldTerminalManager : IDisposable
     }
 
     /// <summary>
-    ///     Per frame on the main thread (StarMap <c>OnAfterGui</c>): draws the manager
-    ///     UI, processes a deferred dev-gate create, prunes failed instances, arbitrates
-    ///     focus + input forwarding, and drives each instance's off-screen render.
+    ///     Per frame on the main thread (StarMap <c>OnAfterGui</c>, so not while the game UI
+    ///     is hidden): draws the manager UI, processes a deferred dev-gate create, prunes
+    ///     failed instances, and arbitrates focus + input forwarding (ImGui IO is valid only
+    ///     here). The instances tick in <see cref="OnFrame"/>.
     /// </summary>
     public void OnAfterGui(double dt)
     {
@@ -229,7 +228,7 @@ public sealed class InWorldTerminalManager : IDisposable
         // Manager UI renders in the main context — available even with no instances.
         _ui?.Draw();
 
-        // Deferred dev-gate default (needs an active ImGui frame to measure the cell).
+        // Deferred dev-gate default.
         if (_pendingDefault)
         {
             _pendingDefault = false;
@@ -416,9 +415,9 @@ public sealed class InWorldTerminalManager : IDisposable
         // an AccessViolationException (a corrupted-state exception that managed
         // try/catch cannot trap). So we do NOT free GPU resources here: the process is
         // exiting and the driver/OS reclaims the VRAM. We still close each shell
-        // session (device-free) to avoid orphaned child processes. The mid-session
-        // Close/resize path (ProcessPendingTeardown) keeps its WaitIdle — the device
-        // is alive there.
+        // session (device-free) to avoid orphaned child processes. Mid-session closes
+        // (ProcessPendingTeardown) free their grid buffers through the renderer's
+        // retire queue instead.
         for (int i = 0; i < _instances.Count; i++)
         {
             _instances[i].Dispose(freeGpu: false);

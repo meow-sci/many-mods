@@ -87,26 +87,4 @@ public static class PurrTTYFontManager
     /// </summary>
     public static IReadOnlyList<string> GetAvailableFontFamilies()
         => s_familyNames ??= s_fontRegistry.Keys.ToList().AsReadOnly();
-
-    /// <summary>
-    /// Maps a font-family display name to its per-variant font names, falling
-    /// back to the Regular variant for styles the family does not provide (and
-    /// to the default family when the name is unknown).
-    /// </summary>
-    public static TerminalFontConfig CreateFontConfigForFamily(string displayName)
-    {
-        if (displayName is null || !s_fontRegistry.TryGetValue(displayName, out var definition))
-        {
-            return TerminalFontConfig.CreateDefault();
-        }
-
-        var regularFontName = $"{definition.FontBaseName}-Regular";
-        return new TerminalFontConfig
-        {
-            RegularFontName = regularFontName,
-            BoldFontName = definition.HasBold ? $"{definition.FontBaseName}-Bold" : regularFontName,
-            ItalicFontName = definition.HasItalic ? $"{definition.FontBaseName}-Italic" : regularFontName,
-            BoldItalicFontName = definition.HasBoldItalic ? $"{definition.FontBaseName}-BoldItalic" : regularFontName,
-        };
-    }
 }

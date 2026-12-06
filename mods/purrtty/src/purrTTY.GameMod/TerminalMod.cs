@@ -77,6 +77,7 @@ public class TerminalMod
         try
         {
             _inWorld?.OnFrame(dtPlayer);
+            TerminalText.TrimUnused();
         }
         catch (Exception ex)
         {

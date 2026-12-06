@@ -18,7 +18,7 @@ namespace purrTTY.GameMod.InWorld.UI;
 ///     can be edited at once) carrying the live theme/opacity edits, a live in-place
 ///     grid resize, a rename, and the live placement form. Renders in the <b>main</b>
 ///     ImGui context; placement, theme, opacity, and rename edits are live, and a
-///     size change rebuilds the off-screen texture in place — the shell reflows via
+///     size change resizes the grid in place — the shell reflows via
 ///     a PTY resize (no restart). Table-based
 ///     label/widget layout per the KSA mod conventions.
 /// </summary>
@@ -430,7 +430,7 @@ public sealed class InWorldManagerUI
                 CommitRename(w);
             }
 
-            // Theme: applied live (colors + font reflow within the current texture).
+            // Theme: applied live (colours and font; the grid rebuilds).
             ImGuiWidgets.FormRow("Theme");
             string? themeName = r.ThemeName;
             if (DrawThemePicker($"##iw_cfg_theme_{w.Id}", ref themeName) && themeName != null
@@ -439,7 +439,7 @@ public sealed class InWorldManagerUI
                 instance.ApplyTheme(def);
             }
 
-            // Grid size: a draft; "Apply size" below rebuilds the texture in place
+            // Grid size: a draft; "Apply size" below resizes the grid in place
             // (the shell reflows via a PTY resize — no restart).
             ImGuiWidgets.FormRow("Columns");
             ImGui.DragInt($"##iw_cfg_cols_{w.Id}", ref w.ResizeCols, 0.5f, 8, 400, "%d");
@@ -447,8 +447,7 @@ public sealed class InWorldManagerUI
             ImGuiWidgets.FormRow("Rows");
             ImGui.DragInt($"##iw_cfg_rows_{w.Id}", ref w.ResizeRows, 0.5f, 4, 200, "%d");
 
-            // Opacity: live, per-pixel transparency baked into the off-screen texture and
-            // composited by the quad over the 3D scene. Reuses the theme's three opacities
+            // Opacity: live; the grid is blended over the 3D scene with these alphas. Reuses the theme's three opacities
             // (Background drives the see-through; Foreground/Cell dim text/cell backgrounds).
             // Session-only — not persisted unless captured into a named theme via "Theme…".
             float bg = instance.BackgroundOpacity;
