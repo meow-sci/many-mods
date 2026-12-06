@@ -90,11 +90,21 @@ def commits(mod_id, since, to):
     return result
 
 
+def compare_base():
+    """https://github.com/<owner>/<repo> inside GitHub Actions (for compare links), else None."""
+    server, repo = os.environ.get('GITHUB_SERVER_URL'), os.environ.get('GITHUB_REPOSITORY')
+    return f'{server}/{repo}' if server and repo else None
+
+
 def section(mod_id, version, since, to, date):
     entries = commits(mod_id, since, to)
     lines = [f'## {version} ({date})', '']
     if since:
-        lines += [f'Changes since `{since}`.', '']
+        base = compare_base()
+        if base:
+            lines += [f'Changes since [`{since}`]({base}/compare/{since}...{mod_id}-{version}).', '']
+        else:
+            lines += [f'Changes since `{since}`.', '']
     else:
         lines += ['First release of this mod from the many-mods repository.', '']
     if not entries:

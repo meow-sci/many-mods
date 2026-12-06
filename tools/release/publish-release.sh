@@ -19,7 +19,7 @@ test -s "$ZIP.sha256"
 # update instructions.
 {
   if [[ -n "${NOTES_FILE:-}" && -s "$NOTES_FILE" ]]; then cat "$NOTES_FILE"; echo; fi
-  if [[ -s "$ZIP.notes.md" ]]; then sed '1{/^## /d;}' "$ZIP.notes.md"; echo; fi
+  if [[ -s "$ZIP.notes.md" ]]; then sed '1{/^## /d;}' "$ZIP.notes.md" | sed '/./,$!d'; echo; fi
   echo "**Updating:** back up any settings files in your existing \`$MOD_NAME/\` mod folder, delete that old folder, extract the new \`$MOD_NAME/\` folder from this ZIP, then restore your saved settings. Restart KSA after updating."
 } > "$RUNNER_TEMP/release-notes.md"
 

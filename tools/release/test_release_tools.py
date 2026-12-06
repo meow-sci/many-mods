@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 sys.dont_write_bytecode = True
@@ -229,6 +230,9 @@ class ChangelogHistory(unittest.TestCase):
         for text in ('other mod feature', 'docs only', 'shared build change', 'start'):
             self.assertNotIn(text, stable)
         self.assertTrue(stable.startswith('## 2.3.0 (2026-12-06)'))
+        with mock.patch.dict(os.environ, {'GITHUB_SERVER_URL': 'https://github.com', 'GITHUB_REPOSITORY': 'o/r'}):
+            _, linked = self.notes('2.3.0', 'main')
+        self.assertIn('Changes since [`alpha-2.1.0`](https://github.com/o/r/compare/alpha-2.1.0...alpha-2.3.0).', linked)
 
 
 if __name__ == '__main__':
