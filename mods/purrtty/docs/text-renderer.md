@@ -17,8 +17,9 @@ KSA dependency:
 
 * **Screen** (2D windows): an `ImDrawList` user callback inside the terminal's ImGui window, so the grid
   sits in the window's draw order and is clipped by its clip rect.
-* **World** (in-world panels): drawn straight into the scene from `RenderTranslucencyPassPatch`, with
-  glyph outlines evaluated per pixel by hb-gpu. There is no off-screen texture and no second ImGui pass.
+* **World** (in-world panels): drawn straight into the scene (main view from `GizmoPassPatch`, after
+  bloom; other viewports from `RenderTranslucencyPassPatch`), with glyph outlines evaluated per pixel by
+  hb-gpu and colours mapped through the inverse of KSA's tone mapping (gotcha 42). There is no off-screen texture and no second ImGui pass.
 
 libghostty-vt stays the emulator, and the seam is unchanged: `TerminalFrame` out, `ITerminalSurface` in.
 The frame types now live in `TerminalKit.Model` (moved out of `purrTTY.Terminal`).
@@ -96,21 +97,28 @@ purrTTY.Display/Rendering
    `WaitIdle`), sets the mouse geometry, builds the frame (kitty images decoded, as in a window), and
    builds a `World` grid at the configured font size (no DPI scale: outlines scale continuously, the pixel size
    only sets proportions). Style: `FillBackground` with `FillOpacity = BackgroundOpacity`, cell
-   backgrounds at `CellBackgroundOpacity`, text at `ForegroundOpacity`, `LinearCorrect`. Before the
+   backgrounds at `CellBackgroundOpacity`, text at `ForegroundOpacity`, `LinearCorrect`, and
+   `FillPaddingX/Y` from the panel fit so the fill covers the bars beside a letterboxed grid. The grid's
+   cols x rows come from the record only; `PanelFit.Compute(gridW, gridH, panelW, panelH)` (purrTTY.Display
+   `Rendering/`) keeps the font's proportions on the panel (`InWorldTerminalRenderer.Fit`), centred,
+   so the panel's size never resizes the shell. Before the
    shell has started (or when it failed) `BuildStatus` shows the message as a word-wrapped grid.
-2. `RenderTranslucencyPassPatch` (postfix) opens its own dynamic-rendering scope over the scene colour and
+2. `GizmoPassPatch` (prefix, main viewport; after bloom in flight) or `RenderTranslucencyPassPatch`
+   (postfix, secondary viewports, or the main one if the gizmo patch failed) calls
+   `RenderTranslucencyPassPatch.RecordPanels`: it refreshes the scene output LUT
+   (`KsaSceneOutput.Update`, gotcha 42), opens its own dynamic-rendering scope over the scene colour and
    depth (gotcha 32) and calls `RecordDrawAll(colorFormat, depthFormat, samples)`.
 3. `InWorldTerminalInstance.RecordDraw` gets the quad's MVP from `InWorldQuad.TryComputeMvp`, maps grid
-   pixels onto the quad's local square, `Scale(1/W, -1/H, 1) * Translate(-0.5, 0.5, 0) * mvp` (row
-   vectors; grid (0,0) is the top-left corner, matching `TryRaycast`'s UVs), calls
+   pixels onto the fitted part of the quad's local square, `Scale(sx/W, -sy/H, 1) * Translate(-sx/2,
+   sy/2, 0) * mvp` with `sx, sy` from `Fit` (row vectors; grid (0,0) is the grid's top-left corner;
+   `ProcessMouse` maps `TryRaycast`'s panel UV through `Fit.TryPanelToGrid`, a bar is off-grid), calls
    `Program.SetViewport` and draws with `GridTargetKind.WorldDepthTested` (reverse-Z `GreaterOrEqual`, no
    depth write) or `WorldOnTop` (always-on-top billboards). It passes `record.Brightness` (default
-   `InWorldTerminalRecord.DefaultBrightness = 4`) through `InWorldTerminalRenderer.RecordDraw(cb, target,
+   `InWorldTerminalRecord.DefaultBrightness = 1`) through `InWorldTerminalRenderer.RecordDraw(cb, target,
    gridToClip, brightness)` and `TerminalGridView.RecordWorld(..., brightness)` to
-   `TerminalGridRenderer.Draw`, which puts it in the push constants' `params.x`; the fragment shader
-   multiplies the premultiplied colour's `rgb` by it on linear-output targets only (world targets are
-   always linear; screen draws use 1). The scene is HDR, so at 1.0 a panel reads grey and see-through
-   (gotcha 42).
+   `TerminalGridRenderer.Draw`, which puts it in the push constants' `params.x`; with the scene output
+   LUT set, the fragment shader multiplies the display-linear colour by it and maps the result through
+   the LUT to the scene value KSA's tone mapping shows as that colour (gotcha 42). Screen draws use 1.
 
 **Inside `GridBuilder.Build`**: get the pooled `FontSet` + `ScreenGlyphCache` for the options;
 `FontSet.Poll()` (drops resolutions when a fallback face joined or system lookups answered);

@@ -99,12 +99,19 @@ public sealed class InWorldTerminalRenderer : IDisposable
     /// <summary>The grid's height in its own pixels.</summary>
     public float GridPixelHeight => _grid?.Geometry.Height ?? 0f;
 
+    /// <summary>How the grid sits on the panel (kept proportions, centred), as of the last <see cref="Tick"/>.</summary>
+    public PanelFit Fit { get; private set; } = PanelFit.Full;
+
     /// <summary>
     ///     Per game frame: resizes the session to <paramref name="cols"/> x <paramref name="rows"/>,
     ///     ticks its surface (drains the PTY inbox, gotcha 18) and re-builds the rows that changed.
     ///     Before the shell has started (or when it failed) the grid shows that status instead.
     /// </summary>
-    public void Tick(int cols, int rows)
+    /// <param name="cols">Grid columns (fixed: never derived from the panel or the camera).</param>
+    /// <param name="rows">Grid rows.</param>
+    /// <param name="panelWidth">The panel's width (metres); with <paramref name="panelHeight"/> it decides the <see cref="Fit"/>.</param>
+    /// <param name="panelHeight">The panel's height (metres).</param>
+    public void Tick(int cols, int rows, float panelWidth, float panelHeight)
     {
         if (_disposed)
         {
@@ -114,8 +121,13 @@ public sealed class InWorldTerminalRenderer : IDisposable
         cols = Math.Max(1, cols);
         rows = Math.Max(1, rows);
         var options = UpdateFontMetrics();
+        var fit = PanelFit.Compute(cols * _cellWidth, rows * _cellHeight, panelWidth, panelHeight);
+        Fit = fit;
         var style = new GridStyle
         {
+            // The fill covers the bars beside a letterboxed grid too.
+            FillPaddingX = fit.PaddingX,
+            FillPaddingY = fit.PaddingY,
             ForegroundOpacity = _settings.ForegroundOpacity,
             BackgroundOpacity = _settings.CellBackgroundOpacity,
             FillBackground = true,
@@ -312,9 +324,16 @@ public sealed class InWorldTerminalRenderer : IDisposable
         int row = _appMouseRow < 0 ? 0 : _appMouseRow;
         if (hitUv is { } uvHit)
         {
-            // The grid fills the quad: UV (0, 0) is its top-left cell.
-            col = Math.Clamp((int)(uvHit.X * cols), 0, cols - 1);
-            row = Math.Clamp((int)(uvHit.Y * rows), 0, rows - 1);
+            // The panel UV maps into the (letterboxed) grid; on a bar the pointer is not over a cell.
+            if (Fit.TryPanelToGrid(uvHit.X, uvHit.Y, out float gridU, out float gridV))
+            {
+                col = Math.Clamp((int)(gridU * cols), 0, cols - 1);
+                row = Math.Clamp((int)(gridV * rows), 0, rows - 1);
+            }
+            else
+            {
+                over = false;
+            }
         }
 
         bool cellChanged = col != _appMouseCol || row != _appMouseRow;

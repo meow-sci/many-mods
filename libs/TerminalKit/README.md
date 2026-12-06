@@ -77,7 +77,8 @@ ImGuiGridBridge.AddGrid(ImGui.GetWindowDrawList(), grid, geometry, originInDispl
 
 // World, inside the host's scene dynamic-rendering scope (host sets viewport/scissor first):
 var target = new GridDrawTarget(colorFormat, depthFormat, samples, GridTargetKind.WorldDepthTested);
-renderer.Draw(commandBuffer, target, grid, geometry, gridToClip, clipRect, brightness: 4f);
+renderer.Resources.SetSceneOutputLut(inverseToneCurve);  // optional: whenever the host's tone mapping changes
+renderer.Draw(commandBuffer, target, grid, geometry, gridToClip, clipRect, brightness: 1f);
 ```
 
 **ImGui context.** BRUTAL ImGui backends do not pass the command buffer to draw callbacks. Either open a
@@ -92,8 +93,17 @@ grid pixels land on whole framebuffer pixels and atlas sampling is exact.
 
 **Transforms** are row-vector (`v * M`), grid pixels (origin top-left, y down) to clip space.
 **Colour:** instances carry sRGB RGBA8; screen targets get gamma colour (hardware-encoded `_SRGB`
-attachments get linear), world targets linear premultiplied times `brightness`; `LinearCorrect` instances
-use Ghostty's linear-corrected alpha against their `Bg`.
+attachments get linear), world targets linear premultiplied. On a world target with a **scene output LUT**
+(`TerminalGpuResources.SetSceneOutputLut`) each channel's display-linear value times `brightness` is
+mapped through it to the scene value the host's post-processing (exposure, tone mapping) displays as
+that colour, so a panel shows its authored colours; entry `i` of `n` stands for display value
+`(i/(n-1))^2`, interpolated per channel. Without one, world colours are the linear value times
+`brightness`. `LinearCorrect` instances use Ghostty's linear-corrected alpha against their `Bg` (with the
+LUT: the alpha whose scene-space blend displays the luminance of a gamma-space blend).
+**Outline anti-aliasing** uses hb-gpu's Slug coverage with the pixel footprint along each em axis
+taken as the length of that axis's screen gradient (`tk_draw`), not `fwidth`, which overstates it (up
+to 2x) on rotated or obliquely viewed panels and blurs them. **Letterboxing:** `GridStyle.FillPaddingX/Y`
+extend the default-background fill past the grid (unclipped) to cover bars beside a fitted grid.
 
 ## Frame and threading rules
 
@@ -122,13 +132,16 @@ use Ghostty's linear-corrected alpha against their `Bg`.
 ## GPU layout
 
 * Set 0 (fragment): binding 0 R8 atlas `uint[]` (byte `x&3` of word `(y*W+x)>>2`), binding 1 RGBA8 atlas
-  `uint[]` (one texel per word, R in the low byte), binding 2 hb-gpu store `uvec2[]` (RGBA16I texels).
+  `uint[]` (one texel per word, R in the low byte), binding 2 hb-gpu store `uvec2[]` (RGBA16I texels),
+  binding 3 scene output LUT `float[]` (a 16-byte placeholder when none is set; a change makes a new
+  buffer and set, like a store's growth).
 * Set 1 (vertex): binding 0 `GridInstance[]` (48 bytes, std430), read by `gl_InstanceIndex`; six vertices
   per quad from `gl_VertexIndex`, `Draw(6, count)`; with images, one `Draw(6, n, 0, first)` per `GridRun`.
 * Set 2 (fragment): binding 0 `sampler2D`, the run's image texture (premultiplied RGBA8, full mip chain,
   linear/clamp/anisotropic, sampled with `textureGrad`), or a 1x1 placeholder for runs without one.
 * Push constants (112 bytes, both stages): `mat4 transform; vec4 clip; vec4 params (x brightness);
-  uvec4 info (x mode: 1 linear output, 2 bilinear; y R8 width; z RGBA width)`.
+  uvec4 info (x mode: 1 linear output, 2 bilinear, 4 scene output LUT; y R8 width; z RGBA width; w LUT
+  entries)`.
 * hb-gpu GLSL (HarfBuzz's `hb-gpu-fragment`, `-draw-fragment`, `-paint-fragment`) comes from
   `fs_gpu_shader` at runtime and is included textually, its `isamplerBuffer` atlas declaration replaced by
   the storage buffer and an `hb_gpu_fetch` that unpacks a `uvec2` to `ivec4`.

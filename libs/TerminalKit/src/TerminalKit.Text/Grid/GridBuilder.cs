@@ -213,7 +213,15 @@ public sealed class GridBuilder
         float height = rows * m.CellHeight;
         if (fill)
         {
-            span[at++] = GridInstance.Solid(0, 0, width, height, Pack(frame.Colors.DefaultBackground, style.FillOpacity));
+            float px = Math.Max(0f, style.FillPaddingX);
+            float py = Math.Max(0f, style.FillPaddingY);
+            var fillQuad = GridInstance.Solid(-px, -py, width + px, height + py, Pack(frame.Colors.DefaultBackground, style.FillOpacity));
+            if (px > 0f || py > 0f)
+            {
+                fillQuad.Flags |= (uint)GridInstanceFlags.NoClip;
+            }
+
+            span[at++] = fillQuad;
         }
 
         _imageLayers[0].CopyTo(span, ref at);

@@ -18,6 +18,13 @@ namespace TerminalKit.Brutal;
 /// sources are not available (the native library is missing), stubs that draw nothing take their
 /// place and <see cref="HbGpuAvailable"/> is false.
 /// </para>
+/// <para>
+/// Outlines are drawn through <c>tk_draw</c> rather than hb-gpu's <c>hb_gpu_draw</c>: the same Slug
+/// coverage, but with the pixel footprint along each em axis taken as the length of that axis's
+/// screen-space gradient instead of <c>fwidth</c>'s sum of absolute derivatives. The two agree on a
+/// panel seen straight on; on a rotated or obliquely viewed panel <c>fwidth</c> overstates the
+/// footprint (up to 2x), which widens the anti-aliasing ramp and blurs the text.
+/// </para>
 /// Compiled once per process; the SPIR-V is cached statically.
 /// </summary>
 internal static class GridShaders
@@ -39,7 +46,7 @@ internal static class GridShaders
             mat4 transform;   // grid pixels -> clip space
             vec4 clip;        // x0, y0, x1, y1 in grid pixels
             vec4 params;      // x: brightness multiplier (linear output only)
-            uvec4 info;       // x: mode bits, y: R8 atlas width, z: RGBA atlas width, w: reserved
+            uvec4 info;       // x: mode bits, y: R8 atlas width, z: RGBA atlas width, w: output LUT entries
         } pc;
         """;
 
@@ -74,6 +81,7 @@ internal static class GridShaders
         layout(std430, set = 0, binding = 0) readonly buffer MaskAtlas { uint maskTexels[]; };
         layout(std430, set = 0, binding = 1) readonly buffer ColorAtlas { uint colorTexels[]; };
         layout(std430, set = 0, binding = 2) readonly buffer HbGpuStore { uvec2 hbTexels[]; };
+        layout(std430, set = 0, binding = 3) readonly buffer OutputLut { float outputLut[]; };   // display -> scene
         layout(set = 2, binding = 0) uniform sampler2D imageTexture;   // kitty image (premultiplied, mipmapped)
 
         // hb-gpu texels are RGBA16I: four little-endian signed 16-bit integers in 8 bytes.
@@ -87,8 +95,17 @@ internal static class GridShaders
 
     private const string HbStubGlsl = """
         // hb-gpu sources unavailable: outline and paint instances draw nothing.
-        float hb_gpu_draw(vec2 renderCoord, uint glyphLoc) { return 0.0; }
+        float tk_draw(vec2 renderCoord, uint glyphLoc, vec2 pixelsPerEm) { return 0.0; }
         vec4 hb_gpu_paint(vec2 renderCoord, uint glyphLoc, vec4 foreground, out float coverage) { coverage = 0.0; return vec4(0.0); }
+
+        """;
+
+    /// <summary>Outline coverage with a caller-supplied pixels-per-em (see the class remarks).</summary>
+    private const string TkDrawGlsl = """
+        float tk_draw(vec2 renderCoord, uint glyphLoc, vec2 pixelsPerEm)
+        {
+            return _hb_gpu_slug(renderCoord, pixelsPerEm, glyphLoc);
+        }
 
         """;
 
@@ -114,6 +131,7 @@ internal static class GridShaders
 
         const uint MODE_LINEAR_OUTPUT = 1u;
         const uint MODE_BILINEAR = 2u;
+        const uint MODE_OUTPUT_LUT = 4u;
 
         // sRGB transfer functions (exact, as Ghostty's common.glsl).
         vec3 srgbToLinear(vec3 c)
@@ -137,6 +155,39 @@ internal static class GridShaders
             {
                 float blendL = srgbToLinear1(linearToSrgb1(fgL) * a + linearToSrgb1(bgL) * (1.0 - a));
                 a = clamp((blendL - bgL) / (fgL - bgL), 0.0, 1.0);
+            }
+            return a;
+        }
+
+        // Scene output LUT: the scene-linear value whose post-processed (exposed, tone-mapped) display
+        // value is the given display-linear one. Entries are spaced by the square root of the
+        // display value; linear interpolation between them, per channel.
+        float sceneFromDisplay1(float v)
+        {
+            float last = float(pc.info.w - 1u);
+            float u = sqrt(clamp(v, 0.0, 1.0)) * last;
+            float i0 = min(floor(u), last - 1.0);
+            int i = int(i0);
+            return mix(outputLut[i], outputLut[i + 1], u - i0);
+        }
+
+        vec3 sceneFromDisplay(vec3 c)
+        {
+            return vec3(sceneFromDisplay1(c.r), sceneFromDisplay1(c.g), sceneFromDisplay1(c.b));
+        }
+
+        // linearCorrect for LUT output: pick the scene-space alpha whose blend shows (after the host's
+        // tone mapping) the luminance that a gamma-space blend of the two display colours would have.
+        // fg and bg are display-linear (brightness applied).
+        float lutCorrect(float a, vec3 fg, vec3 bg)
+        {
+            float fgS = luminance(sceneFromDisplay(fg));
+            float bgS = luminance(sceneFromDisplay(bg));
+            if (abs(fgS - bgS) > 1e-5)
+            {
+                float encoded = linearToSrgb1(luminance(fg)) * a + linearToSrgb1(luminance(bg)) * (1.0 - a);
+                float target = sceneFromDisplay1(srgbToLinear1(encoded));
+                a = clamp((target - bgS) / (fgS - bgS), 0.0, 1.0);
             }
             return a;
         }
@@ -225,9 +276,15 @@ internal static class GridShaders
             vec2 uvDx = dFdx(vUv);
             vec2 uvDy = dFdy(vUv);
 
+            // Pixels per em for outlines (vUv is the em-space render coordinate for them): the length
+            // of each em axis's screen gradient, not fwidth (see TkDrawGlsl).
+            vec2 pixelsPerEm = 1.0 / max(vec2(length(vec2(uvDx.x, uvDy.x)), length(vec2(uvDx.y, uvDy.y))), vec2(1e-6));
+
             uint flags = vInst.w;
             uint kind = flags & 15u;
             bool linearOut = (pc.info.x & MODE_LINEAR_OUTPUT) != 0u;
+            bool lutOut = linearOut && (pc.info.x & MODE_OUTPUT_LUT) != 0u && pc.info.w >= 2u;
+            float brightness = pc.params.x;
             vec4 fg = unpackUnorm4x8(vInst.x);
 
             float clipCov = 1.0;
@@ -252,7 +309,7 @@ internal static class GridShaders
             }
             else if (kind == KIND_OUTLINE)
             {
-                cov = hb_gpu_draw(vUv, vInst.z);
+                cov = tk_draw(vUv, vInst.z, pixelsPerEm);
             }
             else if (kind == KIND_CURLY)
             {
@@ -277,7 +334,17 @@ internal static class GridShaders
             }
 
             vec4 color;
-            if (coverageKind)
+            if (coverageKind && lutOut)
+            {
+                vec3 fgLin = srgbToLinear(fg.rgb) * brightness;
+                if ((flags & FLAG_LINEAR_CORRECT) != 0u && kind != KIND_SOLID)
+                {
+                    vec4 bg = unpackUnorm4x8(vInst.y);
+                    cov = lutCorrect(cov, fgLin * fg.a, srgbToLinear(bg.rgb) * bg.a * brightness);
+                }
+                color = vec4(sceneFromDisplay(fgLin) * fg.a, fg.a) * cov;
+            }
+            else if (coverageKind)
             {
                 if (linearOut)
                 {
@@ -296,7 +363,11 @@ internal static class GridShaders
             }
             else
             {
-                if (linearOut && premul.a > 0.0)
+                if (lutOut && premul.a > 0.0)
+                {
+                    premul.rgb = sceneFromDisplay(srgbToLinear(premul.rgb / premul.a) * brightness) * premul.a;
+                }
+                else if (linearOut && premul.a > 0.0)
                 {
                     premul.rgb = srgbToLinear(premul.rgb / premul.a) * premul.a;
                 }
@@ -304,9 +375,9 @@ internal static class GridShaders
             }
 
             color *= clipCov;
-            if (linearOut)
+            if (linearOut && !lutOut)
             {
-                color.rgb *= pc.params.x;
+                color.rgb *= brightness;
             }
 
             if (color.a <= 0.0 && max(color.r, max(color.g, color.b)) <= 0.0)
@@ -369,6 +440,7 @@ internal static class GridShaders
             sb.Append(strippedCommon).Append('\n');
             sb.Append(draw).Append('\n');
             sb.Append(paint).Append('\n');
+            sb.Append(TkDrawGlsl);
         }
         else
         {

@@ -7,7 +7,8 @@ namespace TerminalKit.Brutal;
 /// <summary>
 /// The app-wide glyph stores on the GPU: host-visible storage-buffer mirrors of the R8 coverage
 /// <see cref="GlyphAtlas"/>, the RGBA8 colour <see cref="GlyphAtlas"/> and the hb-gpu
-/// <see cref="GpuGlyphStore"/>, plus the descriptor set (set 0) that binds all three.
+/// <see cref="GpuGlyphStore"/>, the optional scene output LUT (<see cref="SetSceneOutputLut"/>), plus
+/// the descriptor set (set 0) that binds all four.
 /// <para>
 /// <see cref="Sync"/> copies only the dirty ranges into the current buffers. That needs no GPU sync:
 /// the CPU stores only ever append (new glyphs land in space no recorded or in-flight draw reads).
@@ -26,6 +27,9 @@ public sealed class TerminalGpuResources : IDisposable
     private Mirror _mask;
     private Mirror _color;
     private Mirror _store;
+    private Mirror _lut;
+    private float[]? _lutData;
+    private int _lutVersion;
     private VkDescriptorSet _set;
     private bool _disposed;
 
@@ -45,7 +49,7 @@ public sealed class TerminalGpuResources : IDisposable
         MaskAtlas = maskAtlas;
         ColorAtlas = colorAtlas;
         GlyphStore = glyphStore;
-        _mask.Version = _color.Version = _store.Version = int.MinValue;
+        _mask.Version = _color.Version = _store.Version = _lut.Version = int.MinValue;
     }
 
     public GlyphAtlas? MaskAtlas { get; }
@@ -54,8 +58,54 @@ public sealed class TerminalGpuResources : IDisposable
 
     public GpuGlyphStore? GlyphStore { get; }
 
-    /// <summary>Bytes of GPU memory held by the three current mirrors (excluding retired ones).</summary>
-    public long GpuBytes => _mask.Buffer.Size + _color.Buffer.Size + _store.Buffer.Size;
+    /// <summary>Bytes of GPU memory held by the current mirrors (excluding retired ones).</summary>
+    public long GpuBytes => _mask.Buffer.Size + _color.Buffer.Size + _store.Buffer.Size + _lut.Buffer.Size;
+
+    /// <summary>Entries of the scene output LUT; 0 when none is set (world draws then scale linear colour by the brightness).</summary>
+    public int OutputLutSize => _lutData?.Length ?? 0;
+
+    /// <summary>
+    /// Sets the scene output LUT that world draws (every non-<see cref="GridTargetKind.Screen"/> target)
+    /// map their colours through, so that what reaches the display after the host's post-processing
+    /// (exposure, tone mapping) is the authored colour. Entry <c>i</c> of <c>n</c> is the scene-linear
+    /// value to write for the display-linear value <c>(i / (n - 1))^2</c> (1 = display white); the
+    /// shader interpolates between entries per channel. The square-root spacing gives dark colours the
+    /// resolution they need. At least 2 entries; an unchanged table is free. Render thread only.
+    /// </summary>
+    public void SetSceneOutputLut(ReadOnlySpan<float> lut)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (lut.IsEmpty)
+        {
+            ClearSceneOutputLut();
+            return;
+        }
+
+        if (lut.Length < 2)
+        {
+            throw new ArgumentException("the scene output LUT needs at least 2 entries", nameof(lut));
+        }
+
+        if (_lutData != null && lut.SequenceEqual(_lutData))
+        {
+            return;
+        }
+
+        _lutData = lut.ToArray();
+        _lutVersion++;
+    }
+
+    /// <summary>Removes the scene output LUT: world draws go back to a linear brightness multiply.</summary>
+    public void ClearSceneOutputLut()
+    {
+        if (_lutData == null)
+        {
+            return;
+        }
+
+        _lutData = null;
+        _lutVersion++;
+    }
 
     internal uint MaskWidth => (uint)(MaskAtlas?.Width ?? 4);
 
@@ -74,6 +124,7 @@ public sealed class TerminalGpuResources : IDisposable
         bool replaced = SyncAtlas(ref _mask, MaskAtlas);
         replaced |= SyncAtlas(ref _color, ColorAtlas);
         replaced |= SyncStore(ref _store, GlyphStore);
+        replaced |= SyncLut(ref _lut);
         if (replaced || _set.IsNull())
         {
             if (!_set.IsNull())
@@ -81,8 +132,30 @@ public sealed class TerminalGpuResources : IDisposable
                 _renderer.RetireSharedSet(_set);
             }
 
-            _set = _renderer.AllocateSharedSet(_mask.Buffer, _color.Buffer, _store.Buffer);
+            _set = _renderer.AllocateSharedSet(_mask.Buffer, _color.Buffer, _store.Buffer, _lut.Buffer);
         }
+    }
+
+    /// <summary>
+    /// The LUT is tiny and changes only with the host's settings, so every change is a fresh buffer
+    /// (draws recorded earlier, and frames in flight, keep reading the old one until it is retired).
+    /// </summary>
+    private bool SyncLut(ref Mirror m)
+    {
+        if (m.Version == _lutVersion && !m.Buffer.IsNull)
+        {
+            return false;
+        }
+
+        m.Version = _lutVersion;
+        float[]? data = _lutData;
+        Replace(ref m, Math.Max(16, (data?.Length ?? 0) * sizeof(float)));
+        if (data != null)
+        {
+            m.Buffer.Write(_renderer.Allocator, 0, System.Runtime.InteropServices.MemoryMarshal.AsBytes(data.AsSpan()));
+        }
+
+        return true;
     }
 
     private bool SyncAtlas(ref Mirror m, GlyphAtlas? atlas)
@@ -199,6 +272,7 @@ public sealed class TerminalGpuResources : IDisposable
         _mask.Buffer.Destroy(_renderer.Allocator);
         _color.Buffer.Destroy(_renderer.Allocator);
         _store.Buffer.Destroy(_renderer.Allocator);
+        _lut.Buffer.Destroy(_renderer.Allocator);
         _set = default;
     }
 

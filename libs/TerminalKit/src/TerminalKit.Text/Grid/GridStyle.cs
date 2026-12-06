@@ -33,6 +33,15 @@ public readonly record struct GridStyle
     /// <summary>Alpha multiplier of the <see cref="FillBackground"/> fill (cell backgrounds use <see cref="BackgroundOpacity"/>).</summary>
     public float FillOpacity { get; init; } = 1f;
 
+    /// <summary>
+    /// Grid pixels the <see cref="FillBackground"/> fill extends past the left and right edges (it is
+    /// then not clipped): a panel that letterboxes its grid fills the bars with the background.
+    /// </summary>
+    public float FillPaddingX { get; init; }
+
+    /// <summary>Grid pixels the fill extends past the top and bottom edges (see <see cref="FillPaddingX"/>).</summary>
+    public float FillPaddingY { get; init; }
+
     /// <summary>Draw programming ligatures when the font has them.</summary>
     public bool Ligatures { get; init; } = true;
 }

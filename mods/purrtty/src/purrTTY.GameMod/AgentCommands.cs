@@ -317,7 +317,7 @@ internal static class AgentCommands
             "cols:number - default 100",
             "rows:number - default 30",
             "depth:boolean - depth-test against the scene instead of drawing on top; default false",
-            "brightness:number - linear colour multiplier (HDR scene); default 4",
+            "brightness:number - display brightness; 1 shows the theme colours as the 2D window does, lower dims; default 1",
             "remove:boolean - remove every in-world terminal instead",
         ])]
     internal static string World(string parameters)

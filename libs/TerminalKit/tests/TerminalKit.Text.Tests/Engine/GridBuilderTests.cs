@@ -175,6 +175,26 @@ public class GridBuilderTests
     }
 
     [Test]
+    public void FillPadding_ExtendsTheUnclippedFill()
+    {
+        using var engine = TestFonts.Engine();
+        var builder = new GridBuilder(engine, GridSurface.World);
+        var frame = Frame(4, 2, "ab");
+        Assert.That(builder.Build(frame, TestFonts.Options(), new GridStyle { FillBackground = true }), Is.True);
+        var plain = builder.Geometry.AsSpan()[0];
+        Assert.That(plain.Flags & (uint)GridInstanceFlags.NoClip, Is.EqualTo(0u), "an unpadded fill stays clipped");
+
+        Assert.That(builder.Build(frame, TestFonts.Options(), new GridStyle { FillBackground = true, FillPaddingX = 7f, FillPaddingY = 3f }), Is.True,
+            "a padding change rebuilds");
+        var fill = builder.Geometry.AsSpan()[0];
+        Assert.That(fill.X0, Is.EqualTo(-7f));
+        Assert.That(fill.Y0, Is.EqualTo(-3f));
+        Assert.That(fill.X1, Is.EqualTo(builder.Geometry.Width + 7f));
+        Assert.That(fill.Y1, Is.EqualTo(builder.Geometry.Height + 3f));
+        Assert.That(fill.Flags & (uint)GridInstanceFlags.NoClip, Is.Not.EqualTo(0u), "the bars lie outside the clip rect");
+    }
+
+    [Test]
     public void DecorationsAreSolidQuadsInsideTheCell()
     {
         using var engine = TestFonts.Engine();

@@ -13,8 +13,9 @@ namespace purrTTY.GameMod.InWorld.Settings;
 ///     <para>
 ///         The grid is fixed at <see cref="Cols"/>×<see cref="Rows"/>; its size in grid
 ///         pixels is derived from it and the configured font's cell size (so the terminal
-///         is exactly that many columns/rows) and stretched over the panel, rather than
-///         the reverse.
+///         is exactly that many columns/rows), and it is fitted onto the panel with those
+///         proportions kept (centred, the bars beside it filled with the background); the
+///         panel never resizes the terminal.
 ///     </para>
 /// </summary>
 public sealed class InWorldTerminalRecord
@@ -93,17 +94,25 @@ public sealed class InWorldTerminalRecord
     public bool BillboardClickToFocus { get; set; }
 
     /// <summary>
-    ///     Linear multiplier of the panel's colours, like a backlit screen: the scene is HDR and sunlit
-    ///     hulls are many times brighter than 1.0, so a plain-white panel reads grey and see-through.
-    ///     Not persisted yet (every panel starts at the default).
+    ///     Display brightness of the panel, like a backlit screen's setting. The panel's colours are
+    ///     mapped through the inverse of KSA's exposure and tone mapping, so at 1 it shows its theme's
+    ///     colours as the 2D terminal window does whatever the scene's lighting; lower values dim it
+    ///     (display-linear). Values above 1 only brighten what is below white. Not persisted yet
+    ///     (every panel starts at the default).
     /// </summary>
     public float Brightness { get; set; } = DefaultBrightness;
 
     /// <summary>The default <see cref="Brightness"/>.</summary>
-    public const float DefaultBrightness = 4f;
+    public const float DefaultBrightness = 1f;
 
     /// <summary>True when <see cref="Mode"/> selects the camera-billboard anchor.</summary>
     public bool IsBillboard => string.Equals(Mode, ModeBillboard, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The active mode's panel width in metres.</summary>
+    public float PanelWidthMeters => IsBillboard ? BillboardWidthMeters : PartWidthMeters;
+
+    /// <summary>The active mode's panel height in metres.</summary>
+    public float PanelHeightMeters => IsBillboard ? BillboardHeightMeters : PartHeightMeters;
 
     /// <summary>A field-by-field copy — used to recreate an instance with a changed size/shell.</summary>
     public InWorldTerminalRecord Clone() => new()

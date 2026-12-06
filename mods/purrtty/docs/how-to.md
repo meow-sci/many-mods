@@ -100,9 +100,11 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   (`FillOpacity`), cell backgrounds `CellBackgroundOpacity` and text `ForegroundOpacity`, and
   TerminalKit's premultiplied-alpha world pipeline blends the result over the scene. To change or extend
   the compositing, read **gotcha 28** first.
-- A panel that looks grey or washed out even at 100% opacity is too dark for the HDR scene, not
-  see-through: raise its `Brightness` (default 4; for now only through the `purrtty.world` agent
-  command, see [game-tests.md](game-tests.md)). Gotcha 42.
+- Panel colours should match the same theme in a 2D window whatever KSA's exposure or tone mapper.
+  If they are washed out or tinted, check that `KsaSceneOutput` still reads KSA's tone mapping and
+  that `SceneToneCurve` matches KSA's `Tonemapping.glsl` (a KSA update can change either). `Brightness`
+  (default 1; for now only through the `purrtty.world` agent command, see [game-tests.md](game-tests.md))
+  only dims. Gotcha 42.
 
 ## Saving, loading, and editing a terminal layout (a set)
 - Open via the **"Layouts…"** menu item (`LayoutManagerUI`, `src/purrTTY.GameMod/Layouts/UI/LayoutManagerUI.cs`).
