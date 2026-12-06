@@ -2,6 +2,8 @@
 
 ## 2026-12-06
 
+* macOS shells now start as login shells through `login(1)`, like Terminal.app and Ghostty, and in
+  the home directory. Added the sub-bullet on this to [Gotchas](gotchas.md) 16.
 * In-world panels tick from `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]` →
   `InWorldTerminalManager.OnFrame`), so they stay live with the game UI hidden, and draw with
   `InWorldTerminalRecord.Brightness` (default 4) for the HDR scene. Added [Gotchas](gotchas.md) 41 and 42;

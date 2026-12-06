@@ -223,6 +223,16 @@ internal static class UnixPtyNative
     [DllImport(Libc, SetLastError = true)]
     internal static extern int waitpid(int pid, out int status, int options);
 
+    [DllImport(Libc, SetLastError = true)]
+    internal static extern int getpgid(int pid);
+
+    /// <summary>
+    ///     macOS only (libproc, part of libSystem): fills <paramref name="buffer"/> with the pids
+    ///     whose parent is <paramref name="ppid"/>. Returns the pid count, or -1 on error.
+    /// </summary>
+    [DllImport(Libc, SetLastError = true)]
+    internal static extern int proc_listchildpids(int ppid, int[] buffer, int bufferSizeBytes);
+
     /// <summary>
     ///     Decodes a waitpid status into a shell-convention exit code:
     ///     WEXITSTATUS for a normal exit, 128 + signal number for a signaled death.

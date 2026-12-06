@@ -45,7 +45,17 @@ public static class GhosttySessionManagerFactory
             defaultLaunchOptions.InitialHeight = 24;
         }
 
-        defaultLaunchOptions.WorkingDirectory = Environment.CurrentDirectory;
+        // macOS terminals start in the home directory, like Terminal.app and Ghostty; the
+        // launch options already default to it there. Elsewhere sessions keep starting in
+        // the game's directory.
+        if (!OperatingSystem.IsMacOS())
+        {
+            defaultLaunchOptions.WorkingDirectory = Environment.CurrentDirectory;
+        }
+        else if (string.IsNullOrEmpty(defaultLaunchOptions.WorkingDirectory))
+        {
+            defaultLaunchOptions.WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
 
         return new SessionManager(maxSessions, defaultLaunchOptions, logger);
     }

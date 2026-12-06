@@ -21,7 +21,10 @@ internal static class UnixPtySpawner
 
     /// <summary>
     ///     Creates the PTY (sized to <paramref name="width"/>×<paramref name="height"/>)
-    ///     and spawns <paramref name="shellPath"/> on it.
+    ///     and spawns <paramref name="shellPath"/> on it. <paramref name="argv0"/> overrides the
+    ///     child's argv[0] (default: <paramref name="shellPath"/>). <paramref name="environmentShell"/>
+    ///     names the shell the session runs, for the SHELL variable, when <paramref name="shellPath"/>
+    ///     is a launcher such as <c>login(1)</c> (default: <paramref name="shellPath"/>).
     /// </summary>
     /// <exception cref="ProcessStartException">PTY allocation or spawn failed</exception>
     internal static SpawnResult Spawn(
@@ -31,7 +34,9 @@ internal static class UnixPtySpawner
         IDictionary<string, string>? environmentOverrides,
         int width,
         int height,
-        ILogger? logger = null)
+        ILogger? logger = null,
+        string? argv0 = null,
+        string? environmentShell = null)
     {
         int masterFd = UnixPtyNative.posix_openpt(UnixPtyNative.O_RDWR | UnixPtyNative.O_NOCTTY);
         if (masterFd < 0)
@@ -98,7 +103,9 @@ internal static class UnixPtySpawner
                         slavePath, Marshal.GetLastPInvokeErrorMessage());
                 }
 
-                int pid = SpawnChild(shellPath, arguments, workingDirectory, environmentOverrides, slavePath);
+                int pid = SpawnChild(
+                    shellPath, argv0 ?? shellPath, arguments, workingDirectory, environmentOverrides,
+                    environmentShell ?? shellPath, slavePath);
                 return new SpawnResult(masterFd, pid, slavePath);
             }
             finally
@@ -118,9 +125,11 @@ internal static class UnixPtySpawner
 
     private static int SpawnChild(
         string shellPath,
+        string argv0,
         string[] arguments,
         string? workingDirectory,
         IDictionary<string, string>? environmentOverrides,
+        string environmentShell,
         string slavePath)
     {
         var fileActionsBuffer = new byte[UnixPtyNative.FileActionsBufferSize];
@@ -185,9 +194,9 @@ internal static class UnixPtySpawner
                 "posix_spawnattr_setflags", shellPath);
 
             IntPtr argv = BuildNativeStringArray(
-                [shellPath, .. arguments], nativeStrings, out argvHandle);
+                [argv0, .. arguments], nativeStrings, out argvHandle);
             IntPtr envp = BuildNativeStringArray(
-                BuildEnvironment(environmentOverrides, shellPath), nativeStrings, out envpHandle);
+                BuildEnvironment(environmentOverrides, environmentShell), nativeStrings, out envpHandle);
 
             int rc = UnixPtyNative.posix_spawnp(out int pid, NullTerminated(shellPath), fileActions, attr, argv, envp);
             if (rc != 0)

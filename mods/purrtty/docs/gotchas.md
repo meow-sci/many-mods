@@ -168,6 +168,18 @@ tags: [gotchas, design, threading, rendering]
       `SessionManager.RestartSession` can reuse the manager.
     - Working directory uses `posix_spawn_file_actions_addchdir_np` (glibc ≥ 2.29 / macOS ≥ 10.15)
       with a graceful skip when the entry point is missing.
+    - **macOS interactive shells start as login shells through `login(1)`** (`MacLoginShell`), as in
+      Terminal.app, iTerm2 and Ghostty: `/usr/bin/login [-q] -flp $USER /bin/bash --noprofile --norc
+      -c "exec -l <shell>"`. Without it zsh skips `/etc/zprofile` (path_helper), `~/.zprofile` and
+      `~/.zlogin`, and the game's launchd environment leaves PATH bare. Only a known shell with no
+      command (`-c`) or script operand is wrapped; `sh -c …` starts unchanged. Linux keeps non-login
+      shells (the desktop session already sourced `~/.profile`); WSL already starts a login shell.
+      - The tracked pid is `login`, which is setuid root and waits for the shell. The shell leads its
+        own process group, so `StopAsync` signals login's children (`proc_listchildpids`) and their
+        groups before login's group. `MacLoginShellTests` guards the login shell and the teardown.
+      - Without `login(1)` or a user name, the fallback starts the shell with a `-` argv[0].
+      - macOS sessions start in the home directory (`GhosttySessionManagerFactory`); other
+        platforms keep the game's directory.
 
 17. **The drag-selection anchor is a tracked grid ref, never an untracked one.** An untracked
     `GridRef` is a raw page-node pointer valid only until the next mutating engine call — PTY bytes

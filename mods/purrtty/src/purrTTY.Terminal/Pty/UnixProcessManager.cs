@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using MacLoginShell = purrTTY.Core.Terminal.Process.MacLoginShell;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PtyInputQueue = purrTTY.Core.Terminal.Process.PtyInputQueue;
@@ -35,6 +36,7 @@ public class UnixProcessManager : IProcessManager
 
     private int _masterFd = -1;
     private int _pid;
+    private bool _viaLogin;
     private bool _exited;
     private int? _exitCode;
     private bool _disposed;
@@ -134,29 +136,39 @@ public class UnixProcessManager : IProcessManager
 
             string? workingDirectory = options.WorkingDirectory ?? Environment.CurrentDirectory;
 
+            // macOS: interactive shells start as login shells through login(1), like every
+            // macOS terminal (see MacLoginShell). Commands such as `sh -c ...` start unchanged.
+            MacLoginShell.Launch? login = MacLoginShell.TryCreate(shellPath, argv);
+            bool viaLogin = login?.Program == MacLoginShell.LoginPath;
+
             UnixPtySpawner.SpawnResult spawn;
             try
             {
                 spawn = UnixPtySpawner.Spawn(
-                    shellPath,
-                    argv,
+                    login?.Program ?? shellPath,
+                    login?.Arguments ?? argv,
                     workingDirectory,
                     options.EnvironmentVariables,
                     options.InitialWidth,
                     options.InitialHeight,
-                    _logger);
+                    _logger,
+                    argv0: login?.Argv0,
+                    environmentShell: shellPath);
             }
             catch (Exception ex) when (ex is not ProcessStartException)
             {
                 throw new ProcessStartException($"Failed to start shell process: {ex.Message}", ex, shellPath);
             }
 
-            _logger.LogDebug("Spawned '{Shell}' pid {Pid} on {Slave}", shellPath, spawn.Pid, spawn.SlavePath);
+            _logger.LogDebug(
+                "Spawned '{Shell}' pid {Pid} on {Slave} (argv0 {Argv0}, via login: {ViaLogin})",
+                shellPath, spawn.Pid, spawn.SlavePath, login?.Argv0 ?? shellPath, viaLogin);
 
             lock (_stateLock)
             {
                 _masterFd = spawn.MasterFd;
                 _pid = spawn.Pid;
+                _viaLogin = viaLogin;
                 _exited = false;
                 _exitCode = null;
                 _readCancellationSource = new CancellationTokenSource();
@@ -191,19 +203,25 @@ public class UnixProcessManager : IProcessManager
 
     /// <summary>
     ///     Stops the running shell: SIGHUP to the child's session group, escalating
-    ///     to SIGKILL if it does not exit promptly.
+    ///     to SIGKILL if it does not exit promptly. When the shell runs under login(1)
+    ///     (macOS), the signals go to login's children and their process groups first:
+    ///     login is setuid root and may refuse our signals, and the interactive shell
+    ///     moves itself into its own process group for job control. login exits once
+    ///     its shell has, which is what the waiter observes.
     /// </summary>
     public async Task StopAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
 
         int pid;
+        bool viaLogin;
         bool running;
         Task? waiterTask;
         int generation;
         lock (_stateLock)
         {
             pid = _pid;
+            viaLogin = _viaLogin;
             running = _pid != 0 && !_exited;
             waiterTask = _waiterTask;
             generation = _generation;
@@ -215,10 +233,20 @@ public class UnixProcessManager : IProcessManager
             {
                 // The child was made a session leader (SETSID), so its pgid == pid and
                 // a negative pid signals the whole group.
+                if (viaLogin)
+                {
+                    SignalLoginChildren(pid, UnixPtyNative.SIGHUP);
+                }
+
                 SignalProcessGroup(pid, UnixPtyNative.SIGHUP);
 
                 if (waiterTask != null && await Task.WhenAny(waiterTask, Task.Delay(2000, cancellationToken)) != waiterTask)
                 {
+                    if (viaLogin)
+                    {
+                        SignalLoginChildren(pid, UnixPtyNative.SIGKILL);
+                    }
+
                     SignalProcessGroup(pid, UnixPtyNative.SIGKILL);
                     if (waiterTask != null)
                     {
@@ -375,6 +403,51 @@ public class UnixProcessManager : IProcessManager
         ProcessExited?.Invoke(this, new ProcessExitedEventArgs(exitCode, pid));
     }
 
+    /// <summary>
+    ///     Signals every child of the login(1) process and each child's process group
+    ///     (the interactive shell leads its own group). Best effort: a child that already
+    ///     exited or refuses the signal is skipped.
+    /// </summary>
+    private void SignalLoginChildren(int loginPid, int signal)
+    {
+        if (!OperatingSystem.IsMacOS())
+        {
+            return;
+        }
+
+        var children = new int[64];
+        int count;
+        try
+        {
+            count = UnixPtyNative.proc_listchildpids(loginPid, children, children.Length * sizeof(int));
+        }
+        catch (EntryPointNotFoundException)
+        {
+            return;
+        }
+
+        if (count <= 0)
+        {
+            return;
+        }
+
+        foreach (int child in children.AsSpan(0, Math.Min(count, children.Length)))
+        {
+            if (child <= 0)
+            {
+                continue;
+            }
+
+            int group = UnixPtyNative.getpgid(child);
+            if (group > 0 && group != loginPid)
+            {
+                _ = UnixPtyNative.kill(-group, signal);
+            }
+
+            _ = UnixPtyNative.kill(child, signal);
+        }
+    }
+
     private void SignalProcessGroup(int pid, int signal)
     {
         if (UnixPtyNative.kill(-pid, signal) != 0)
@@ -467,6 +540,7 @@ public class UnixProcessManager : IProcessManager
             // Allow restart on the same manager (SessionManager.RestartSession
             // stops and re-starts the same instance). ExitCode is kept.
             _pid = 0;
+            _viaLogin = false;
         }
 
         // A CTS callback must never run while _stateLock is held.
