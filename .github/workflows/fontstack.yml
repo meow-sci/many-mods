@@ -1,0 +1,136 @@
+name: fontstack
+
+# Builds the native fontstack library (FreeType + HarfBuzz + libpng + zlib + the fs_* shim, one shared
+# library) for every platform the repository ships (osx-arm64, win-x64, linux-x64) on one Linux runner,
+# by cross-compiling the upstream releases pinned in natives/fontstack/fontstack.env, and publishes it as
+# the release named there by NATIVES_RELEASE (natives/fontstack/README.md).
+#
+#   push or manual run, tag not yet published -> build, check, publish the release (any branch: the tag
+#                                                 names the inputs, so it is the same bytes wherever built)
+#   tag already published                     -> build and check only; bump NATIVES_RELEASE
+#                                                 (e.g. fontstack-ft2.15.0-hb15.2.0-r2) to publish a rebuild
+#   pull request                              -> build and check only
+#
+# Published tags are never replaced: consumers pin each release's SHA-256 in FontStack.props, which is
+# deliberately not a trigger here (a pin change rebuilds the consuming mods, not the natives). No mod
+# workflow triggers on these producer files either.
+on:
+  push:
+    branches: ['**']
+    paths: &natives-paths
+      - 'natives/fontstack/fontstack.env'
+      - 'natives/fontstack/build-native.sh'
+      - 'natives/fontstack/shim/**'
+      - 'natives/fontstack/smoke/**'
+      - '.github/workflows/fontstack.yml'
+  pull_request:
+    branches: [main]
+    paths: *natives-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fontstack-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      release: ${{ steps.pin.outputs.release }}
+      publish: ${{ steps.pin.outputs.publish }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Read the pin and check whether its release exists
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -a; . natives/fontstack/fontstack.env; set +a
+          echo "release=$NATIVES_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "zig=$ZIG_VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "$NATIVES_RELEASE" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::$NATIVES_RELEASE is already published; building only. Bump NATIVES_RELEASE in fontstack.env to publish a rebuild."
+          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Building $NATIVES_RELEASE: FreeType $FREETYPE_VERSION, HarfBuzz $HARFBUZZ_VERSION, libpng $LIBPNG_VERSION, zlib $ZLIB_VERSION with Zig $ZIG_VERSION"
+      # Verifies the Zig tarball's minisign signature; pinned to the v2.2.1 commit.
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: ${{ steps.pin.outputs.zig }}
+          use-cache: false
+      - name: Cross-build every platform and package
+        env:
+          RELEASE: ${{ steps.pin.outputs.release }}
+        run: |
+          bash natives/fontstack/build-native.sh --out out/natives --zip "out/$RELEASE.zip"
+          cd out
+          sha256sum "$RELEASE.zip" > "$RELEASE.zip.sha256"
+          file natives/osx-arm64/libfontstack.dylib natives/win-x64/fontstack.dll natives/linux-x64/libfontstack.so
+          unzip -l "$RELEASE.zip"
+      - name: Check the exported symbols of all three libraries
+        run: bash natives/fontstack/smoke/check-exports.sh out/natives
+      # The Linux library is the only one this runner can load; the smoke test loads it as the managed
+      # binding does and calls FreeType, HarfBuzz, hb-gpu and the shim with a font from the repository.
+      - name: Smoke-test the Linux library
+        run: |
+          zig cc -O1 -o out/smoke natives/fontstack/smoke/smoke.c
+          out/smoke out/natives/linux-x64/libfontstack.so \
+            mods/purrtty/src/purrTTY.GameMod/TerminalFonts/HackNerdFontMono-Regular.iamttf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fontstack
+          path: |
+            out/${{ steps.pin.outputs.release }}.zip
+            out/${{ steps.pin.outputs.release }}.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: fontstack
+          path: out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ needs.build.outputs.release }}
+        run: |
+          set -a; . natives/fontstack/fontstack.env; set +a
+          sha=$(cut -d' ' -f1 "out/$RELEASE.zip.sha256")
+          {
+            echo "Native fontstack library (FreeType $FREETYPE_VERSION, HarfBuzz $HARFBUZZ_VERSION with hb-gpu and hb-raster, libpng $LIBPNG_VERSION, zlib $ZLIB_VERSION, and the fs_* shim) for osx-arm64, win-x64 and linux-x64, cross-built on Linux with Zig $ZIG_VERSION from the official release tarballs by \`natives/fontstack/build-native.sh\` at $GITHUB_SHA. Source SHA-256s are in the zip's \`VERSION\` and in \`natives/fontstack/fontstack.env\`; the upstream license texts are in its \`licenses/\` folder."
+            echo
+            echo "Not a mod: build input for mods that use fontstack. To use it, set in \`natives/fontstack/FontStack.props\`:"
+            echo
+            echo '```xml'
+            echo "<FontStackRelease>$RELEASE</FontStackRelease>"
+            echo "<FontStackSha256>$sha</FontStackSha256>"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+          gh release create "$RELEASE" "out/$RELEASE.zip" "out/$RELEASE.zip.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "fontstack $FREETYPE_VERSION / $HARFBUZZ_VERSION natives" --notes-file "$RUNNER_TEMP/notes.md"

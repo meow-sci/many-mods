@@ -1,0 +1,101 @@
+<Project>
+  <!--
+    Consumer side of the fontstack natives (README.md): one combined FreeType + HarfBuzz library per
+    platform, with the fs_* shim. Any project that needs the native libraries:
+
+      <Import Project="$(RepoRoot)natives/fontstack/FontStack.props" />
+
+    and, in the one project that should carry them in its build output,
+    <FontStackCopyToOutput>true</FontStackCopyToOutput> before the import. Projects that reference that
+    project receive the libraries through the normal copy-to-output flow; a project that stages them
+    itself (a mod's ModContent) reads @(FontStackNative), and @(FontStackLicense) for the upstream
+    license texts that must ship with them.
+
+    The libraries come from the many-mods release pinned below: on the first build after a clone or a pin
+    change, the copying project downloads the zip, checks the SHA-256 and unpacks it into
+    artifacts/natives/<release>/; every later build, offline included, uses that folder. No Zig, no script.
+
+    Bump: when fontstack.yml has published a new release, set both values from its release notes. A
+    consumer mod's workflow must list this file in its trigger paths.
+
+    -p:FontStackDir=<dir> (or that environment variable) uses a local build-native.sh output instead,
+    with no download: the way to try a change before publishing it, and today the only way to build,
+    because the first release is not published yet (see FontStackSha256).
+  -->
+  <PropertyGroup>
+    <FontStackRelease>fontstack-ft2.15.0-hb15.2.0</FontStackRelease>
+    <!-- PENDING-FIRST-PUBLISH: fontstack.yml publishes this release after the producer files are pushed;
+         replace the placeholder with the SHA-256 from its release notes. Until then a build without
+         FontStackDir fails (no release to download, and no hash matches the placeholder). -->
+    <FontStackSha256>PENDING-FIRST-PUBLISH</FontStackSha256>
+    <FontStackUrl>https://github.com/meow-sci/many-mods/releases/download/$(FontStackRelease)/$(FontStackRelease).zip</FontStackUrl>
+
+    <!-- FontStackDir is the override (often a global property, which cannot be reassigned here);
+         FontStackNativeRoot is the folder actually used, with a trailing separator. -->
+    <FontStackDirOverridden Condition="'$(FontStackDir)' != ''">true</FontStackDirOverridden>
+    <FontStackNativeRoot Condition="'$(FontStackDir)' != ''">$([MSBuild]::NormalizeDirectory('$(FontStackDir)'))</FontStackNativeRoot>
+    <FontStackNativeRoot Condition="'$(FontStackDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../artifacts/natives/$(FontStackRelease)'))</FontStackNativeRoot>
+  </PropertyGroup>
+
+  <!-- One shared library per RID; Link is the file name beside the managed DLL (they never collide). -->
+  <ItemGroup>
+    <FontStackNative Include="$(FontStackNativeRoot)osx-arm64/libfontstack.dylib" Link="libfontstack.dylib" />
+    <FontStackNative Include="$(FontStackNativeRoot)win-x64/fontstack.dll" Link="fontstack.dll" />
+    <FontStackNative Include="$(FontStackNativeRoot)linux-x64/libfontstack.so" Link="libfontstack.so" />
+  </ItemGroup>
+
+  <!-- The upstream license texts in the zip's licenses/ folder (build-native.sh), listed by name: a
+       wildcard would be evaluated before the first build has downloaded anything. Link keeps the folder. -->
+  <ItemGroup>
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/FreeType-FTL.txt" Link="licenses/FreeType-FTL.txt" />
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/FreeType-LICENSE.txt" Link="licenses/FreeType-LICENSE.txt" />
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/FreeType-bdf-README.txt" Link="licenses/FreeType-bdf-README.txt" />
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/FreeType-pcf-README.txt" Link="licenses/FreeType-pcf-README.txt" />
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/HarfBuzz-COPYING.txt" Link="licenses/HarfBuzz-COPYING.txt" />
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/HarfBuzz-ms-use-COPYING.txt" Link="licenses/HarfBuzz-ms-use-COPYING.txt" />
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/libpng-LICENSE.txt" Link="licenses/libpng-LICENSE.txt" />
+    <FontStackLicense Include="$(FontStackNativeRoot)licenses/zlib-LICENSE.txt" Link="licenses/zlib-LICENSE.txt" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(FontStackCopyToOutput)' == 'true'">
+    <None Include="@(FontStackNative)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    The download. Only the copying project runs it, so a parallel solution build fetches once; projects
+    that reference it build after it. .complete is written last, so an interrupted fetch is redone, and
+    the zip is checked before anything is unpacked. Skipped with FontStackDir and in IDE design-time
+    builds. Targets in a .props file are fine: nothing later in the build defines one of these names.
+  -->
+  <Target Name="FetchFontStack" BeforeTargets="BeforeBuild"
+          Condition="'$(FontStackCopyToOutput)' == 'true' and '$(FontStackDirOverridden)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_FontStackComplete>$(FontStackNativeRoot).complete</_FontStackComplete>
+      <_FontStackFetch Condition="!Exists('$(_FontStackComplete)')">true</_FontStackFetch>
+      <_FontStackZip>$(FontStackNativeRoot)../$(FontStackRelease).zip</_FontStackZip>
+    </PropertyGroup>
+
+    <Message Condition="'$(_FontStackFetch)' == 'true'" Importance="high"
+             Text="fontstack: downloading $(FontStackUrl)" />
+    <DownloadFile Condition="'$(_FontStackFetch)' == 'true'" SourceUrl="$(FontStackUrl)"
+                  DestinationFolder="$(FontStackNativeRoot).." DestinationFileName="$(FontStackRelease).zip"
+                  Retries="3" RetryDelayMilliseconds="2000" />
+    <GetFileHash Condition="'$(_FontStackFetch)' == 'true'" Files="$(_FontStackZip)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Hash" PropertyName="_FontStackGotSha256" />
+    </GetFileHash>
+    <!-- Conditions compare case-insensitively, so the task's upper-case hex matches the pin. -->
+    <Delete Condition="'$(_FontStackFetch)' == 'true' and '$(_FontStackGotSha256)' != '$(FontStackSha256)'"
+            Files="$(_FontStackZip)" />
+    <Error Condition="'$(_FontStackFetch)' == 'true' and '$(_FontStackGotSha256)' != '$(FontStackSha256)'"
+           Text="$(FontStackUrl) has SHA-256 $(_FontStackGotSha256), but natives/fontstack/FontStack.props pins $(FontStackSha256)." />
+    <RemoveDir Condition="'$(_FontStackFetch)' == 'true'" Directories="$(FontStackNativeRoot)" />
+    <Unzip Condition="'$(_FontStackFetch)' == 'true'" SourceFiles="$(_FontStackZip)" DestinationFolder="$(FontStackNativeRoot)" />
+    <Touch Condition="'$(_FontStackFetch)' == 'true'" Files="$(_FontStackComplete)" AlwaysCreate="true" />
+    <Delete Condition="'$(_FontStackFetch)' == 'true'" Files="$(_FontStackZip)" />
+
+    <Error Condition="!Exists('%(FontStackNative.FullPath)')"
+           Text="Missing native fontstack library %(FontStackNative.FullPath) ($(FontStackRelease); see natives/fontstack/README.md)." />
+    <Error Condition="!Exists('%(FontStackLicense.FullPath)')"
+           Text="Missing fontstack license text %(FontStackLicense.FullPath) ($(FontStackRelease); see natives/fontstack/README.md)." />
+  </Target>
+</Project>
