@@ -214,9 +214,9 @@ public sealed unsafe class ScreenGlyphCache
         if (fit < 0.999f)
         {
             float fitted = MathF.Floor(px * fit * 4f) / 4f;
-            if (fitted > 1f && FontStack.fs_render(face.Handle, fitted, glyph, flags, &bitmap) == 0)
+            if (fitted <= 1f || FontStack.fs_render(face.Handle, fitted, glyph, flags, &bitmap) == 0)
             {
-                return default;
+                return default; // cannot be fitted to the span: draw nothing rather than spill
             }
         }
 

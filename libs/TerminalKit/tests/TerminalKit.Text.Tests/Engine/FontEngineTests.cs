@@ -164,6 +164,21 @@ public class FontEngineTests
     }
 
     [Test]
+    public void WorldOutlinesCarrySyntheticBold()
+    {
+        // The grid relies on this: synthetic bold for world text is encoded into the outline
+        // (GpuStyle bit 0), not added again by the shader.
+        using var engine = TestFonts.Engine();
+        var face = engine.GetFontSet(TestFonts.Options()).Primary!;
+        uint glyph = face.GlyphFor('l');
+        var regular = engine.WorldGlyphs.Get(face, glyph, 0, paint: false);
+        var bold = engine.WorldGlyphs.Get(face, glyph, 1, paint: false);
+        Assert.That(bold.Valid, Is.True);
+        Assert.That(bold.Offset, Is.Not.EqualTo(regular.Offset));
+        Assert.That(bold.Width, Is.GreaterThan(regular.Width), "the emboldened outline is wider");
+    }
+
+    [Test]
     public void SystemFallbackFindsCjkAsynchronously()
     {
         using var engine = TestFonts.Engine(systemFallback: true);

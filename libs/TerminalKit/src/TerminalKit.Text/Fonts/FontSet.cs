@@ -64,9 +64,6 @@ public sealed record FontSetOptions
 
     public float CellHeightScale { get; init; } = 1f;
 
-    /// <summary>Programming ligatures (liga / calt) when the font has them.</summary>
-    public bool Ligatures { get; init; } = true;
-
     /// <summary>FreeType hinting for screen glyphs: light (the default, as Ghostty), none or normal.</summary>
     public HintingMode Hinting { get; init; } = HintingMode.Light;
 

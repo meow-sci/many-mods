@@ -112,8 +112,12 @@ public sealed unsafe class SystemFontFallback : IDisposable
 
         _disposed = true;
         _wake.Set();
-        _worker?.Join(TimeSpan.FromSeconds(2));
-        _wake.Dispose();
+        // A worker still indexing after the timeout will wait on _wake later: disposing it then would
+        // throw on that thread and end the process, so leave it to the finalizer in that case.
+        if (_worker == null || _worker.Join(TimeSpan.FromSeconds(2)))
+        {
+            _wake.Dispose();
+        }
     }
 
     private void EnsureWorker()

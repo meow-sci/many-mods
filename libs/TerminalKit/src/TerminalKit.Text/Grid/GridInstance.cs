@@ -34,8 +34,7 @@ public enum GridInstanceFlags : uint
     /// <c>linear-corrected</c>): text keeps the weight it has on a gamma-blended canvas.</summary>
     LinearCorrect = 1u << 4,
 
-    /// <summary>Synthetic bold for hb-gpu glyphs (the shader dilates the coverage slightly).</summary>
-    Embolden = 1u << 5,
+    // 1u << 5 is free (it was a shader-side synthetic bold; hb-gpu outlines are now encoded bold).
 
     /// <summary>Do not clip to the grid's clip rect (cursor overhang).</summary>
     NoClip = 1u << 6,

@@ -41,12 +41,17 @@ public static class TerminalText
     }
 
     /// <summary>Font-set options for a family display name at a pixel size (physical pixels).</summary>
-    public static FontSetOptions Options(string? family, float pixelSize, bool ligatures = true) => new()
+    public static FontSetOptions Options(string? family, float pixelSize) => new()
     {
         Family = family,
         PixelSize = MathF.Max(4f, MathF.Round(pixelSize * 4f) / 4f),
-        Ligatures = ligatures,
     };
+
+    /// <summary>
+    /// Once per game frame: drops font sets (and their screen glyph caches) that no grid has used for
+    /// about a minute, such as the old size after a font-size or DPI change. Never creates the engine.
+    /// </summary>
+    public static void TrimUnused() => s_engine?.TrimFontSets(unusedFrames: 3600);
 
     /// <summary>Frees the engine (mod unload).</summary>
     public static void Shutdown()

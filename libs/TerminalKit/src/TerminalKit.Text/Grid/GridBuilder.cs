@@ -80,10 +80,13 @@ public sealed class GridBuilder
 
         bool changed = false;
         RowsRebuilt = 0;
+        // Rows never read the cursor's blink phase or the focus (the cursor is built on its own, keyed
+        // by CursorKey), so those are left out of the rows' key: a blink must not rebuild every row.
+        var rowStyle = style with { CursorBlinkOn = true, Focused = true };
         for (int attempt = 0; attempt < 2; attempt++)
         {
             var global = new GlobalKey(fonts, fonts.Version, _engine.MaskAtlas.Generation, _engine.ColorAtlas.Generation,
-                _engine.GpuStore.Generation, style, cols, frame.Colors.DefaultBackground, frame.Colors.DefaultForeground);
+                _engine.GpuStore.Generation, rowStyle, cols, frame.Colors.DefaultBackground, frame.Colors.DefaultForeground);
             bool allDirty = !global.Equals(_global);
             _global = global;
             if (allDirty)
@@ -491,8 +494,8 @@ public sealed class GridBuilder
                     float s = m.PixelSize / face.UnitsPerEm;
                     float penX = cellX + xOffset;
                     float baseline = rowY + m.Baseline - yOffset;
-                    EmitWorldQuad(ref list, in outline, s, penX, baseline, GridInstanceKind.Outline, color, bg,
-                        flags | (resolved.SyntheticBold ? (uint)GridInstanceFlags.Embolden : 0));
+                    // Synthetic bold and italic are already in the encoded outline (GpuStyle).
+                    EmitWorldQuad(ref list, in outline, s, penX, baseline, GridInstanceKind.Outline, color, bg, flags);
                 }
 
                 return;

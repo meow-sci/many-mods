@@ -108,15 +108,10 @@ internal static class GridShaders
         const uint KIND_CURLY = 5u;
 
         const uint FLAG_LINEAR_CORRECT = 16u;
-        const uint FLAG_EMBOLDEN = 32u;
         const uint FLAG_NO_CLIP = 64u;
 
         const uint MODE_LINEAR_OUTPUT = 1u;
         const uint MODE_BILINEAR = 2u;
-
-        // Synthetic bold for hb-gpu outlines: the coverage is unioned with a copy shifted right by
-        // this fraction of the em (FreeType's FT_GlyphSlot_Embolden widens by em/24 too).
-        const float EMBOLDEN_EM = 1.0 / 24.0;
 
         // sRGB transfer functions (exact, as Ghostty's common.glsl).
         vec3 srgbToLinear(vec3 c)
@@ -254,12 +249,6 @@ internal static class GridShaders
             else if (kind == KIND_OUTLINE)
             {
                 cov = hb_gpu_draw(vUv, vInst.z);
-                if ((flags & FLAG_EMBOLDEN) != 0u)
-                {
-                    // hb-gpu header texel 1 holds the em size in renderCoord units (b, a).
-                    float em = float(hb_gpu_fetch(int(vInst.z) + 1).b);
-                    cov = max(cov, hb_gpu_draw(vUv - vec2(em * EMBOLDEN_EM, 0.0), vInst.z));
-                }
             }
             else if (kind == KIND_CURLY)
             {

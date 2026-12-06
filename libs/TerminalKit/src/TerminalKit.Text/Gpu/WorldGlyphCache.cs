@@ -104,7 +104,8 @@ public sealed unsafe class WorldGlyphCache : IDisposable
     /// </summary>
     public WorldGlyph GetSprite(int codepoint, int layer, int spanCells, int cellWidth, int cellHeight, int baseline, int lineThickness, float pixelSize)
     {
-        var key = new SpriteKey(codepoint, layer, spanCells, cellWidth, cellHeight, lineThickness);
+        int upem = (int)MathF.Round(pixelSize * SpriteUnits);
+        var key = new SpriteKey(codepoint, layer, spanCells, cellWidth, cellHeight, baseline, lineThickness, upem);
         if (_sprites.TryGetValue(key, out var hit))
         {
             return hit;
@@ -114,7 +115,7 @@ public sealed unsafe class WorldGlyphCache : IDisposable
         float h = cellHeight;
         var metrics = SpriteMetrics.ForCell(w, h, baseline, lineThickness, pixelSnap: false);
         nint gpu = Gpu();
-        FontStack.fs_gpu_path_begin(gpu, (int)MathF.Round(pixelSize * SpriteUnits));
+        FontStack.fs_gpu_path_begin(gpu, upem);
         // Grow the shape by half a pixel on every side so that neighbouring cells overlap instead of
         // leaving an anti-aliased seam where two filled sprites meet (blocks, box lines).
         var sink = new GpuPathSink(gpu, SpriteUnits, h, (w + 1f) / w, (h + 1f) / h, w / 2f, h / 2f);
@@ -180,7 +181,7 @@ public sealed unsafe class WorldGlyphCache : IDisposable
         return new WorldGlyph(offset, blob.XBearing, blob.YBearing, blob.Width, blob.Height, unitsPerEm, paint);
     }
 
-    private readonly record struct SpriteKey(int Codepoint, int Layer, int Span, int CellWidth, int CellHeight, int Thickness);
+    private readonly record struct SpriteKey(int Codepoint, int Layer, int Span, int CellWidth, int CellHeight, int Baseline, int Thickness, int Upem);
 
     /// <summary>Feeds sprite paths (y down, pixels) to hb-gpu (y up, units), scaled about the cell centre.</summary>
     private readonly struct GpuPathSink : IPathSink

@@ -121,6 +121,26 @@ public class GridBuilderTests
     }
 
     [Test]
+    public void CursorBlinkAndFocusRebuildNoRows()
+    {
+        using var engine = TestFonts.Engine();
+        var builder = new GridBuilder(engine, GridSurface.Screen);
+        var frame = Frame(80, 24, "line one", "line two", "line three");
+        frame.Cursor = frame.Cursor with { Blinking = true };
+        var options = TestFonts.Options();
+        builder.Build(frame, options, new GridStyle { CursorBlinkOn = true, Focused = true });
+        long version = builder.Geometry.Version;
+
+        // Blink off: the cursor disappears (the geometry changes) but no row is rebuilt.
+        builder.Build(frame, options, new GridStyle { CursorBlinkOn = false, Focused = true });
+        Assert.That(builder.RowsRebuilt, Is.EqualTo(0));
+        Assert.That(builder.Geometry.Version, Is.Not.EqualTo(version));
+
+        builder.Build(frame, options, new GridStyle { CursorBlinkOn = true, Focused = false });
+        Assert.That(builder.RowsRebuilt, Is.EqualTo(0));
+    }
+
+    [Test]
     public void LigaturesBreakAtTheCursor()
     {
         using var engine = TestFonts.Engine();
