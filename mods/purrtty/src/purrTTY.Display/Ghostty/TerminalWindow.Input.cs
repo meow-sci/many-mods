@@ -292,14 +292,8 @@ public sealed partial class TerminalWindow
         InputSent?.Invoke();
     }
 
-    private static TKeyMods ReadModifiers(ImGuiIOPtr io)
-    {
-        var mods = TKeyMods.None;
-        if (io.KeyShift) mods |= TKeyMods.Shift;
-        if (io.KeyCtrl) mods |= TKeyMods.Ctrl;
-        if (io.KeyAlt) mods |= TKeyMods.Alt;
-        return mods;
-    }
+    // Physical modifiers, with ImGui's macOS Ctrl/Cmd swap undone (TerminalModifiers).
+    private static TKeyMods ReadModifiers(ImGuiIOPtr io) => TerminalInputEncoder.ReadModifiers(io);
 
     public bool CopySelectionToClipboard()
     {

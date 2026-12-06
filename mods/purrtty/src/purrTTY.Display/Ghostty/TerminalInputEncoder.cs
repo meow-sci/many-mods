@@ -13,6 +13,14 @@ namespace purrTTY.Display.Ghostty;
 /// chords. Shared by the 2D <see cref="TerminalWindow"/> and the in-world terminal
 /// so both encode identically. The mouse path stays window-specific (it needs the
 /// window's grid geometry).
+/// <para>
+/// Modifiers are the physical keys (<see cref="TerminalModifiers"/>), so on macOS
+/// Ctrl is Ctrl, as in Ghostty, iTerm2 and Terminal.app. Cmd never reaches the
+/// PTY there: Cmd+C and Cmd+V copy and paste, and every other Cmd chord is
+/// dropped. Option is Alt (Ghostty's <c>macos-option-as-alt = true</c>, set on the
+/// engine's encoder by <c>Ghostty.Vt.KeyEncoder</c>): Option+key sends ESC + key,
+/// not the composed character.
+/// </para>
 /// </summary>
 public static class TerminalInputEncoder
 {
@@ -71,6 +79,21 @@ public static class TerminalInputEncoder
         (ImGuiKey.Backslash, TerminalKey.Backslash),
     };
 
+    // The rest of the punctuation row, encoded from key presses only under Alt
+    // (Alt+. → ESC . for readline's yank-last-arg, and so on). Alt-modified keys
+    // never reach the text path, so without these they sent nothing.
+    private static readonly (ImGuiKey ImguiKey, TerminalKey Key)[] AltPunctuationKeys =
+    {
+        (ImGuiKey.Period, TerminalKey.Period),
+        (ImGuiKey.Comma, TerminalKey.Comma),
+        (ImGuiKey.Slash, TerminalKey.Slash),
+        (ImGuiKey.Semicolon, TerminalKey.Semicolon),
+        (ImGuiKey.Apostrophe, TerminalKey.Quote),
+        (ImGuiKey.GraveAccent, TerminalKey.Backquote),
+        (ImGuiKey.Minus, TerminalKey.Minus),
+        (ImGuiKey.Equal, TerminalKey.Equal),
+    };
+
     // Opt-in keyboard input diagnostics. Set PURRTTY_KEY_DIAG=1 (or =true) before
     // launching KSA, reproduce the issue, then read the "[keydiag]" lines in the
     // log. (Documented at length in the original TerminalWindow.Input.cs.)
@@ -92,25 +115,48 @@ public static class TerminalInputEncoder
             return;
         }
 
-        // Standard terminal clipboard chords; never forwarded to the shell.
-        if (io.KeyCtrl && io.KeyShift && ImGui.IsKeyPressed(ImGuiKey.V))
-        {
-            Paste(session, onInputSent);
-            return;
-        }
-
-        if (io.KeyCtrl && io.KeyShift && ImGui.IsKeyPressed(ImGuiKey.C))
-        {
-            Copy(session);
-            return;
-        }
-
-        var mods = ReadModifiers(io);
+        var phys = TerminalModifiers.Read(io);
 
         if (KeyDiag)
         {
-            LogChordDiagnostics(io);
+            LogChordDiagnostics(io, phys);
         }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            // Cmd is the app's key on macOS (Ghostty, iTerm2, Terminal.app):
+            // Cmd+C/V copy and paste, and no Cmd chord ever reaches the shell.
+            if (phys.Super)
+            {
+                if (ImGui.IsKeyPressed(ImGuiKey.V))
+                {
+                    Paste(session, onInputSent);
+                }
+                else if (ImGui.IsKeyPressed(ImGuiKey.C))
+                {
+                    Copy(session);
+                }
+
+                return;
+            }
+        }
+        else
+        {
+            // Standard terminal clipboard chords; never forwarded to the shell.
+            if (phys.Ctrl && phys.Shift && ImGui.IsKeyPressed(ImGuiKey.V))
+            {
+                Paste(session, onInputSent);
+                return;
+            }
+
+            if (phys.Ctrl && phys.Shift && ImGui.IsKeyPressed(ImGuiKey.C))
+            {
+                Copy(session);
+                return;
+            }
+        }
+
+        var mods = phys.ToKeyModifiers();
 
         foreach (var (imguiKey, key) in NamedKeys)
         {
@@ -123,13 +169,16 @@ public static class TerminalInputEncoder
         // AltGr (Windows international layouts) is delivered as Ctrl+Alt with the
         // produced character in the ImGui character queue. When both are held AND
         // text arrived, the text is what the user typed (@, {, €, ...) — prefer it
-        // over a spurious Ctrl+Alt chord (the standard terminal heuristic).
-        bool altGrText = io.KeyCtrl && io.KeyAlt && io.InputQueueCharacters.Count > 0;
+        // over a spurious Ctrl+Alt chord (the standard terminal heuristic). macOS
+        // has no AltGr: Option is Alt there, so its composed text is never typed.
+        bool altGrText = !OperatingSystem.IsMacOS()
+            && phys.Ctrl && phys.Alt && io.InputQueueCharacters.Count > 0;
 
         // Ctrl/Alt-modified keys never enter the ImGui character queue, so they are
         // encoded from key presses: Ctrl+letter controls, Alt+letter Meta chords,
-        // Ctrl/Alt+digit, and the Ctrl punctuation controls (NUL/ESC/FS/GS).
-        if ((io.KeyCtrl || io.KeyAlt) && !altGrText)
+        // Ctrl/Alt+digit, the Ctrl punctuation controls (NUL/ESC/FS/GS) and
+        // Alt+punctuation.
+        if ((phys.Ctrl || phys.Alt) && !altGrText)
         {
             foreach (var (imguiKey, key) in LetterKeys)
             {
@@ -154,11 +203,22 @@ public static class TerminalInputEncoder
                     EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
                 }
             }
+
+            if (phys.Alt)
+            {
+                foreach (var (imguiKey, key) in AltPunctuationKeys)
+                {
+                    if (ImGui.IsKeyPressed(imguiKey))
+                    {
+                        EncodeAndSend(session, new TerminalKeyEvent(key, KeyAction.Press, mods), onInputSent);
+                    }
+                }
+            }
         }
 
         // Printable text. Skip when Ctrl/Alt are held (command combos handled above)
         // unless it's AltGr input, where the queued characters ARE the typed text.
-        if (((!io.KeyCtrl && !io.KeyAlt) || altGrText) && io.InputQueueCharacters.Count > 0)
+        if (((!phys.Ctrl && !phys.Alt) || altGrText) && io.InputQueueCharacters.Count > 0)
         {
             int count = io.InputQueueCharacters.Count;
             Span<char> chars = stackalloc char[2];
@@ -238,24 +298,22 @@ public static class TerminalInputEncoder
         Send(session, encoded, onInputSent);
     }
 
-    /// <summary>Reads the current ImGui modifier levels into terminal key modifiers.</summary>
-    public static TKeyMods ReadModifiers(ImGuiIOPtr io)
+    /// <summary>
+    /// Reads the physical Shift/Ctrl/Alt into terminal key modifiers, with ImGui's
+    /// macOS Ctrl/Cmd swap undone (<see cref="TerminalModifiers"/>).
+    /// </summary>
+    public static TKeyMods ReadModifiers(ImGuiIOPtr io) => TerminalModifiers.Read(io).ToKeyModifiers();
+
+    private static void LogChordDiagnostics(ImGuiIOPtr io, TerminalModifiers phys)
     {
-        var mods = TKeyMods.None;
-        if (io.KeyShift) mods |= TKeyMods.Shift;
-        if (io.KeyCtrl) mods |= TKeyMods.Ctrl;
-        if (io.KeyAlt) mods |= TKeyMods.Alt;
-        return mods;
+        LogKeyGroup(io, phys, LetterKeys);
+        LogKeyGroup(io, phys, DigitKeys);
+        LogKeyGroup(io, phys, ControlPunctuationKeys);
+        LogKeyGroup(io, phys, AltPunctuationKeys);
     }
 
-    private static void LogChordDiagnostics(ImGuiIOPtr io)
-    {
-        LogKeyGroup(io, LetterKeys);
-        LogKeyGroup(io, DigitKeys);
-        LogKeyGroup(io, ControlPunctuationKeys);
-    }
-
-    private static void LogKeyGroup(ImGuiIOPtr io, (ImGuiKey ImguiKey, TerminalKey Key)[] group)
+    private static void LogKeyGroup(
+        ImGuiIOPtr io, TerminalModifiers phys, (ImGuiKey ImguiKey, TerminalKey Key)[] group)
     {
         foreach (var (imguiKey, key) in group)
         {
@@ -265,7 +323,7 @@ public static class TerminalInputEncoder
             }
 
             // Plain text input is handled by the character queue, not the chord path.
-            bool printable = !io.KeyCtrl && !io.KeyAlt && io.InputQueueCharacters.Count > 0;
+            bool printable = !phys.Ctrl && !phys.Alt && !phys.Super && io.InputQueueCharacters.Count > 0;
             if (printable)
             {
                 continue;
@@ -274,7 +332,8 @@ public static class TerminalInputEncoder
             bool edge = ImGui.IsKeyPressed(imguiKey, repeat: false);
             ModLog.Log.Info(
                 $"[keydiag] press key={key} {(edge ? "edge" : "repeat")} " +
-                $"ctrl={io.KeyCtrl} alt={io.KeyAlt} shift={io.KeyShift} " +
+                $"ctrl={phys.Ctrl} alt={phys.Alt} shift={phys.Shift} super={phys.Super} " +
+                $"imguiCtrl={io.KeyCtrl} imguiSuper={io.KeySuper} macBehaviors={io.ConfigMacOSXBehaviors} " +
                 $"chars={io.InputQueueCharacters.Count}");
         }
     }

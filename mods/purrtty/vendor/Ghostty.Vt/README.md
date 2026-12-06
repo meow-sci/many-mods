@@ -47,6 +47,9 @@ reference, **never** re-vendor wholesale (it would revert the fixes below). Grep
   in place, and the caller's span may point at read-only memory (u8 literals).
 - **`MouseEvent.Modifiers` marshals as u16**; double-free guards on `KeyEvent`/`MouseEvent`
   re-dispose; `MaxScrollback` plumbed (upstream hardcoded 1000 **bytes** — effectively none).
+- **`KeyEncoder.MacosOptionAsAlt`** (default `True`, upstream engine default false): applied
+  with `ghostty_key_encoder_set(OPT_MACOS_OPTION_AS_ALT = 7)` after every `ConfigureFromTerminal`,
+  because `set_from_terminal` resets it. Only macOS engine builds read it. See repo gotcha 43.
 - **Kitty graphics binding is restored** (`KittyGraphics.cs` + `KittyImage*`/`KittyPlacementLayer`
   enums + the `ghostty_kitty_graphics_*` P/Invokes). It was deleted as dead code in 91fedcf and
   rewritten clean against the headers (`include/ghostty/vt/kitty_graphics.h`): a reusable

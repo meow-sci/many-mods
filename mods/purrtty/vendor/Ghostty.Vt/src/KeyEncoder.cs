@@ -15,11 +15,35 @@ public sealed class KeyEncoder : IDisposable
         _handle = new KeyEncoderSafeHandle(handle);
     }
 
+    // purrtty addition: GHOSTTY_KEY_ENCODER_OPT_MACOS_OPTION_AS_ALT (key/encoder.h).
+    private const int MacosOptionAsAltOption = 7;
+
+    /// <summary>
+    /// purrtty addition: libghostty's macOS option-as-alt setting, the engine side
+    /// of Ghostty's <c>macos-option-as-alt</c>. With <see cref="OptionAsAlt.True"/>,
+    /// Option+key encodes as Alt (ESC + key, or the kitty Alt form) instead of the
+    /// character macOS composes. purrTTY defaults it to <c>True</c>; upstream's
+    /// default is <c>False</c>. Engine builds for other platforms ignore it.
+    /// </summary>
+    public OptionAsAlt MacosOptionAsAlt { get; set; } = OptionAsAlt.True;
+
     public void ConfigureFromTerminal(Terminal terminal)
     {
         ObjectDisposedException.ThrowIf(_handle.IsInvalid, this);
         NativeMethods.ghostty_key_encoder_set_from_terminal(
             _handle.DangerousGetHandle(), terminal.NativeHandle);
+
+        // purrtty addition: set_from_terminal resets option-as-alt to false (it is
+        // not terminal state), so re-apply ours after every call. The result is
+        // ignored like set_from_terminal's: a failure here must not stop key input.
+        ApplyMacosOptionAsAlt();
+    }
+
+    private unsafe void ApplyMacosOptionAsAlt()
+    {
+        int value = (int)MacosOptionAsAlt;
+        NativeMethods.ghostty_key_encoder_set(
+            _handle.DangerousGetHandle(), MacosOptionAsAltOption, &value);
     }
 
     public unsafe byte[] Encode(KeyEvent keyEvent)
@@ -50,4 +74,16 @@ public sealed class KeyEncoder : IDisposable
         protected override void Free(nint h) => NativeMethods.ghostty_key_encoder_free(h);
         public new nint DangerousGetHandle() => handle;
     }
+}
+
+/// <summary>
+/// purrtty addition: <c>GhosttyOptionAsAlt</c> (key/encoder.h), which Option keys
+/// libghostty treats as Alt on macOS.
+/// </summary>
+public enum OptionAsAlt
+{
+    False = 0,
+    True = 1,
+    Left = 2,
+    Right = 3,
 }
