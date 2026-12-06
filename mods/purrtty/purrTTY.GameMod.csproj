@@ -47,8 +47,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ModMenu.Attributes" VersionOverride="1.0.1" />
+    <PackageReference Include="ModMenu.Attributes" />
     <!-- In-world terminal settings persistence (TOML), mirroring ThemeConfiguration. -->
+    <!-- purrTTY ships Tomlyn 2.x in its own folder (its config API); unscience still uses the central 0.19. -->
     <PackageReference Include="Tomlyn" VersionOverride="2.3.0" />
   </ItemGroup>
 

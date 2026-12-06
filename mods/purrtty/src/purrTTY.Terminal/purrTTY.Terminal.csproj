@@ -24,7 +24,7 @@
     <!-- Managed, dependency-free PNG/JPEG decoder for kitty-graphics image payloads
          (libghostty hands us the bytes as transmitted; it does not decode them).
          Pure-managed so the mod stays platform-agnostic; shipped like Tomlyn. -->
-    <PackageReference Include="StbImageSharp" VersionOverride="2.30.15" />
+    <PackageReference Include="StbImageSharp" />
   </ItemGroup>
 
   <ItemGroup>

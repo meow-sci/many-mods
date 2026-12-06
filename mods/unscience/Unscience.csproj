@@ -61,7 +61,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Tomlyn" VersionOverride="0.19.0" />
+    <PackageReference Include="Tomlyn" />
     <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Brutal.Vulkan.Abstractions;KSA;Brutal.Vulkan" />
   </ItemGroup>
 

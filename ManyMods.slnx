@@ -1,0 +1,171 @@
+<Solution>
+  <!-- Every project in the repository. Each mod also has its own mods/<id>/<Name>.slnx;
+       add a new project to both (docs/build-system.md). -->
+  <Folder Name="/blasto/">
+    <Project Path="mods/blasto/Blasto.csproj" />
+  </Folder>
+  <Folder Name="/blasto/tests/">
+    <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
+  </Folder>
+  <Folder Name="/harness/">
+    <Project Path="harness/src/AgentBridge/AgentBridge.csproj" />
+    <Project Path="harness/src/KsaAgent/KsaAgent.csproj" />
+  </Folder>
+  <Folder Name="/harness/tests/">
+    <Project Path="harness/tests/Checks/KsaAgent.Checks.csproj" />
+  </Folder>
+  <Folder Name="/purr2d2/">
+    <Project Path="mods/purr2d2/Purr2D2.csproj" />
+  </Folder>
+  <Folder Name="/purr2d2/tests/">
+    <Project Path="mods/purr2d2/tests/cached-ribbon/CachedRibbonChecks.csproj" />
+    <Project Path="mods/purr2d2/tests/slice-diagnostics/SliceDetectionChecks.csproj" />
+    <Project Path="mods/purr2d2/tests/slice-replay-capture/SliceReplayCaptureChecks.csproj" />
+    <Project Path="mods/purr2d2/tests/vessel-intents/VesselIntentChecks.csproj" />
+  </Folder>
+  <Folder Name="/purr2d2/tools/">
+    <Project Path="mods/purr2d2/tools/SliceReplay/SliceReplay.csproj" />
+  </Folder>
+  <Folder Name="/purrtty/">
+    <Project Path="mods/purrtty/purrTTY.GameMod.csproj" />
+  </Folder>
+  <Folder Name="/purrtty/src/">
+    <Project Path="mods/purrtty/src/purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Display/purrTTY.Display.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Logging/purrTTY.Logging.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
+  </Folder>
+  <Folder Name="/purrtty/tests/">
+    <Project Path="mods/purrtty/tests/purrTTY.CustomShellContract.Tests/purrTTY.CustomShellContract.Tests.csproj" />
+    <Project Path="mods/purrtty/tests/purrTTY.CustomShells.Tests/purrTTY.CustomShells.Tests.csproj" />
+    <Project Path="mods/purrtty/tests/purrTTY.Display.Tests/purrTTY.Display.Tests.csproj" />
+    <Project Path="mods/purrtty/tests/purrTTY.Terminal.Tests/purrTTY.Terminal.Tests.csproj" />
+  </Folder>
+  <Folder Name="/purrtty/vendor/">
+    <Project Path="mods/purrtty/vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
+  </Folder>
+  <Folder Name="/sky-fawkes/">
+    <Project Path="mods/sky-fawkes/SkyFawkes.csproj" />
+  </Folder>
+  <Folder Name="/sky-fawkes/tests/">
+    <Project Path="mods/sky-fawkes/tests/core/SkyFawkes.CoreChecks.csproj" />
+  </Folder>
+  <Folder Name="/sky-fawkes/tools/">
+    <Project Path="mods/sky-fawkes/tools/PreviewData/PreviewData.csproj" />
+    <Project Path="mods/sky-fawkes/tools/PreviewScenarios/PreviewScenarios.csproj" />
+  </Folder>
+  <Folder Name="/unscience/">
+    <Project Path="mods/unscience/Unscience.csproj" />
+  </Folder>
+  <Folder Name="/unscience/adapters/">
+    <Project Path="mods/unscience/blinky/blinky.csproj" />
+    <Project Path="mods/unscience/bloomin-onion/bloomin-onion.csproj" />
+    <Project Path="mods/unscience/byo-music/byo-music.csproj" />
+    <Project Path="mods/unscience/camera-controller-override/camera-controller-override.csproj" />
+    <Project Path="mods/unscience/dent-wizard/dent-wizard.csproj" />
+    <Project Path="mods/unscience/doh/doh.csproj" />
+    <Project Path="mods/unscience/dont-stifle-me/dont-stifle-me.csproj" />
+    <Project Path="mods/unscience/eternal-flame/eternal-flame.csproj" />
+    <Project Path="mods/unscience/fixme-mod-name/fixme-mod-name.csproj" />
+    <Project Path="mods/unscience/free-fallin/free-fallin.csproj" />
+    <Project Path="mods/unscience/garrys-torch/garrys-torch.csproj" />
+    <Project Path="mods/unscience/glass/glass.csproj" />
+    <Project Path="mods/unscience/godzilla/godzilla.csproj" />
+    <Project Path="mods/unscience/graffiti/graffiti.csproj" />
+    <Project Path="mods/unscience/hot-pursuit/hot-pursuit.csproj" />
+    <Project Path="mods/unscience/humble-arteest/humble-arteest.csproj" />
+    <Project Path="mods/unscience/i-feel-seen/i-feel-seen.csproj" />
+    <Project Path="mods/unscience/iron-man/iron-man.csproj" />
+    <Project Path="mods/unscience/its-so-shiny/its-so-shiny.csproj" />
+    <Project Path="mods/unscience/jplrepo/jplrepo.csproj" />
+    <Project Path="mods/unscience/kitchen-sink/kitchen-sink.csproj" />
+    <Project Path="mods/unscience/kitten-animations/kitten-animations.csproj" />
+    <Project Path="mods/unscience/kiwis-marbles/kiwis-marbles.csproj" />
+    <Project Path="mods/unscience/pyro/pyro.csproj" />
+    <Project Path="mods/unscience/rocky-mcrock-face/rocky-mcrock-face.csproj" />
+    <Project Path="mods/unscience/save-yourself/save-yourself.csproj" />
+    <Project Path="mods/unscience/skittles/skittles.csproj" />
+    <Project Path="mods/unscience/sphinx/sphinx.csproj" />
+    <Project Path="mods/unscience/the-tick/the-tick.csproj" />
+    <Project Path="mods/unscience/thug-life/thug-life.csproj" />
+    <Project Path="mods/unscience/war-paint/war-paint.csproj" />
+    <Project Path="mods/unscience/you-didnt-see-anything/you-didnt-see-anything.csproj" />
+    <Project Path="mods/unscience/zippo/zippo.csproj" />
+  </Folder>
+  <Folder Name="/unscience/libs/">
+    <Project Path="mods/unscience/blinky.lib/blinky.lib.csproj" />
+    <Project Path="mods/unscience/bloomin-onion.lib/bloomin-onion.lib.csproj" />
+    <Project Path="mods/unscience/byo-music.lib/byo-music.lib.csproj" />
+    <Project Path="mods/unscience/camera-controller-override.lib/camera-controller-override.lib.csproj" />
+    <Project Path="mods/unscience/dent-wizard.lib/dent-wizard.lib.csproj" />
+    <Project Path="mods/unscience/doh.lib/doh.lib.csproj" />
+    <Project Path="mods/unscience/dont-stifle-me.lib/dont-stifle-me.lib.csproj" />
+    <Project Path="mods/unscience/eternal-flame.lib/eternal-flame.lib.csproj" />
+    <Project Path="mods/unscience/fixme-mod-name.lib/fixme-mod-name.lib.csproj" />
+    <Project Path="mods/unscience/free-fallin.lib/free-fallin.lib.csproj" />
+    <Project Path="mods/unscience/garrys-torch.lib/garrys-torch.lib.csproj" />
+    <Project Path="mods/unscience/glass.lib/glass.lib.csproj" />
+    <Project Path="mods/unscience/godzilla.lib/godzilla.lib.csproj" />
+    <Project Path="mods/unscience/graffiti.lib/graffiti.lib.csproj" />
+    <Project Path="mods/unscience/hot-pursuit.lib/hot-pursuit.lib.csproj" />
+    <Project Path="mods/unscience/humble-arteest.lib/humble-arteest.lib.csproj" />
+    <Project Path="mods/unscience/i-feel-seen.lib/i-feel-seen.lib.csproj" />
+    <Project Path="mods/unscience/iron-man.lib/iron-man.lib.csproj" />
+    <Project Path="mods/unscience/its-so-shiny.lib/its-so-shiny.lib.csproj" />
+    <Project Path="mods/unscience/kitchen-sink.lib/kitchen-sink.lib.csproj" />
+    <Project Path="mods/unscience/kitten-animations.lib/kitten-animations.lib.csproj" />
+    <Project Path="mods/unscience/kiwis-marbles.lib/kiwis-marbles.lib.csproj" />
+    <Project Path="mods/unscience/ksa-abstractions.lib/ksa-abstractions.lib.csproj" />
+    <Project Path="mods/unscience/pebbles.lib/pebbles.lib.csproj" />
+    <Project Path="mods/unscience/pyro.lib/pyro.lib.csproj" />
+    <Project Path="mods/unscience/rocky-mcrock-face.lib/rocky-mcrock-face.lib.csproj" />
+    <Project Path="mods/unscience/save-yourself.lib/save-yourself.lib.csproj" />
+    <Project Path="mods/unscience/skittles.lib/skittles.lib.csproj" />
+    <Project Path="mods/unscience/sphinx.lib/sphinx.lib.csproj" />
+    <Project Path="mods/unscience/the-tick.lib/the-tick.lib.csproj" />
+    <Project Path="mods/unscience/thug-life.lib/thug-life.lib.csproj" />
+    <Project Path="mods/unscience/war-paint.lib/war-paint.lib.csproj" />
+    <Project Path="mods/unscience/you-didnt-see-anything.lib/you-didnt-see-anything.lib.csproj" />
+    <Project Path="mods/unscience/zippo.lib/zippo.lib.csproj" />
+  </Folder>
+  <Folder Name="/unscience/tests/">
+    <Project Path="mods/unscience/beverage-cooler.native-tests/beverage-cooler.native-tests.csproj" />
+    <Project Path="mods/unscience/byo-music.tests/byo-music.tests.csproj" />
+    <Project Path="mods/unscience/camera-saves.tests/camera-saves.tests.csproj" />
+    <Project Path="mods/unscience/dent-wizard.tests/dent-wizard.tests.csproj" />
+    <Project Path="mods/unscience/doh.tests/doh.tests.csproj" />
+    <Project Path="mods/unscience/garrys-torch.tests/garrys-torch.tests.csproj" />
+    <Project Path="mods/unscience/godzilla.tests/godzilla.tests.csproj" />
+    <Project Path="mods/unscience/iron-man-flight.tests/iron-man-flight.tests.csproj" />
+    <Project Path="mods/unscience/iron-man-mode.tests/iron-man-mode.tests.csproj" />
+    <Project Path="mods/unscience/iron-man.tests/iron-man.tests.csproj" />
+    <Project Path="mods/unscience/kitchen-sink.tests/kitchen-sink.tests.csproj" />
+    <Project Path="mods/unscience/kitten-animations.tests/kitten-animations.tests.csproj" />
+    <Project Path="mods/unscience/ksa-upgrade.tests/ksa-upgrade.tests.csproj" />
+    <Project Path="mods/unscience/pebbles.tests/pebbles.tests.csproj" />
+    <Project Path="mods/unscience/pyro.tests/pyro.tests.csproj" />
+    <Project Path="mods/unscience/save-yourself.tests/save-yourself.tests.csproj" />
+    <Project Path="mods/unscience/saves.tests/saves.tests.csproj" />
+    <Project Path="mods/unscience/sphinx.tests/sphinx.tests.csproj" />
+    <Project Path="mods/unscience/the-tick.tests/the-tick.tests.csproj" />
+    <Project Path="mods/unscience/war-paint.tests/war-paint.tests.csproj" />
+    <Project Path="mods/unscience/world-saves.tests/world-saves.tests.csproj" />
+    <Project Path="mods/unscience/you-didnt-see-anything.patch-tests/you-didnt-see-anything.patch-tests.csproj" />
+    <Project Path="mods/unscience/you-didnt-see-anything.tests/you-didnt-see-anything.tests.csproj" />
+  </Folder>
+  <Folder Name="/wing-walker/">
+    <Project Path="mods/wing-walker/WingWalker.csproj" />
+    <Project Path="mods/wing-walker/lib/WingWalker.Lib.csproj" />
+  </Folder>
+  <Folder Name="/wing-walker/tests/">
+    <Project Path="mods/wing-walker/tests/WingWalker.NativeTests/WingWalker.NativeTests.csproj" />
+    <Project Path="mods/wing-walker/tests/WingWalker.Tests/WingWalker.Tests.csproj" />
+  </Folder>
+  <Folder Name="/wobbly-windows/">
+    <Project Path="mods/wobbly-windows/WobblyWindows.csproj" />
+  </Folder>
+  <Folder Name="/wobbly-windows/tests/">
+    <Project Path="mods/wobbly-windows/tests/WobblyWindows.Checks.csproj" />
+  </Folder>
+</Solution>
