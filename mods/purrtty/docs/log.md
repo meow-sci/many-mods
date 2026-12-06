@@ -2,6 +2,14 @@
 
 ## 2026-12-06
 
+* In-world panels show their theme's colours as the 2D window does: their colours go through the
+  inverse of KSA's tone mapping (`SceneToneCurve`, `KsaSceneOutput`, TerminalKit's scene output LUT),
+  `Brightness` now defaults to 1 and dims, and the main view draws them after bloom (`GizmoPassPatch`).
+  Outline anti-aliasing no longer over-blurs panels seen at an angle. The grid keeps the font's
+  proportions on the panel, centred with background bars (`PanelFit`); cols x rows never follow the
+  panel. Rewrote [Gotchas](gotchas.md) 42; updated [Text renderer](text-renderer.md),
+  [Architecture](architecture.md), [Code navigation](code-navigation.md), [How-to](how-to.md) and
+  [Testing in the game](game-tests.md).
 * macOS shells now get the pty as their controlling terminal, so `/dev/tty` opens (atuin's
   up-arrow search failed with "device not configured: /dev/tty"), ^C and ^Z signal the foreground
   job, and closing the terminal sends SIGHUP. XNU's `posix_spawn` runs file actions before setsid,

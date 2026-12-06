@@ -95,6 +95,8 @@ later via the Layouts manager (above). See the in-world lifecycle gotchas in
 In-world panels honor the theme's **three opacities** (faithful per-pixel transparency over the 3D
 scene, like a 2D window): the grid's background fill carries `BackgroundOpacity`, cell backgrounds
 `CellBackgroundOpacity` and text `ForegroundOpacity`, and TerminalKit's premultiplied-alpha pipeline
-blends it over the scene. The scene is HDR, so each panel's colours are also multiplied by its
-`Brightness` (default 4, like a backlit screen; gotcha 42). Kitty images draw on in-world panels as
+blends it over the scene. The scene is HDR and tone-mapped, so each panel's colours go through the
+inverse of KSA's tone mapping, scaled by its `Brightness` (default 1: the theme's colours as in a 2D
+window), and the main view draws them after bloom (gotcha 42). The grid keeps fixed cols x rows and the
+font's proportions on the panel, centred, the bars filled with the background (`PanelFit`). Kitty images draw on in-world panels as
 in windows. See gotcha 28 before touching the compositing.

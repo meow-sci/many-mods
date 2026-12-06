@@ -364,7 +364,7 @@ tags: [gotchas, design, threading, rendering]
     id-disambiguated with `##{index}` so duplicate labels (parts sharing a template id) never collide.
 
 25. **Closing an in-world terminal: detach synchronously, dispose two frames later; no device wait.**
-    The render postfix (`RenderTranslucencyPassPatch`) records each live instance's grid into the game's
+    The render hooks (`GizmoPassPatch` / `RenderTranslucencyPassPatch`, gotcha 42) record each live instance's grid into the game's
     scene command buffer **on the same main thread** that drives the coordinator. So
     `InWorldTerminalManager.Remove` must, in order: remove the instance from `_instances` (the postfix
     stops drawing it at once), clear focus if it was focused, unregister it from the target registry,
@@ -416,7 +416,8 @@ tags: [gotchas, design, threading, rendering]
     **not write** depth, so translucent fragments don't occlude each other; because it never writes depth,
     the draw must happen **after** every KSA pass that reads the depth buffer to repaint colour from
     scratch (atmosphere/clouds/ocean) — see gotcha 32. Always-on-top billboards use `WorldOnTop` (no
-    depth test). The panel's colours are then multiplied by its `Brightness` (gotcha 42). (Before
+    depth test). The panel's colours are mapped through the inverse of KSA's tone mapping, scaled by its
+    `Brightness` (gotcha 42). (Before
     2026-12-06 this was an off-screen texture composited by a custom quad shader; both are gone.)
 
 29. **Saved layouts are an opt-in set on top of session-only terminals.** A *layout* is a named set of
@@ -463,6 +464,8 @@ tags: [gotchas, design, threading, rendering]
 
 32. **The in-world quad postfixes `SuperMeshRenderSystem.RenderTranslucencyPass`, not `RenderMainPass`
     — atmosphere/clouds/ocean draw between the two and don't know about non-depth-writing quads.**
+    (The main viewport now draws later still, in a prefix of `GizmoPass.Run` after bloom; gotcha 42.
+    The reasoning below is why neither hook may move earlier.)
     KSA's frame (`Program.RenderGame`) draws all *opaque* geometry — vehicle parts, the planet's solid
     terrain/distant-sphere body — inside `SuperMeshRenderSystem.RenderMainPass`'s render pass, all of
     which correctly depth-test/write and so are correctly occluded by/occlude the quad. But **after**
@@ -663,14 +666,27 @@ tags: [gotchas, design, threading, rendering]
     cell), picking, focus and input. The postfix runs after `Program.OnFrame` has rendered, so the scene
     pass draws a tick's grid one frame later, which is harmless.
 
-42. **In-world panels need a brightness above 1: the scene is HDR.** Sunlit hulls are many times brighter
-    than 1.0, so a panel drawn at its theme colours reads grey and see-through. `InWorldTerminalRecord.
-    Brightness` (default `DefaultBrightness = 4`, copied by `Clone`, not written to layouts or the
-    manager UI yet; the `purrtty.world` agent command takes `brightness`) reaches the shader through
-    `InWorldTerminalRenderer.RecordDraw` → `TerminalGridView.RecordWorld` → `TerminalGridRenderer.Draw`
-    (push constants `params.x`), which multiplies the premultiplied colour's `rgb`, never its alpha, so
-    the three opacities (gotcha 28) are unchanged. The renderer applies it on linear-output targets
-    only (every world target); 2D windows always draw at 1.
+42. **In-world panel colours go through the inverse of KSA's tone mapping, and the main view draws them
+    after bloom.** The scene is HDR and KSA exposes and tone-maps it (`Program.TonemapData`: tone mapper,
+    exposure 1.25 and gamma 2.2 by default, Hable curve; GT7 against the paper white in HDR). A panel
+    written at its theme colours reads grey; the old fix, a linear `Brightness` of 4, pushed saturated
+    colours into the tone curve's shoulder (htop's green turned pale yellow, cyan white, a navy
+    background vivid blue) and made the text bloom. Now `KsaSceneOutput` (GameMod `InWorld/Display`)
+    rebuilds TerminalKit's scene output LUT (`TerminalGpuResources.SetSceneOutputLut`) from
+    `SceneToneCurve.BuildInverseLut` (purrTTY.Display `Rendering/`, a port of KSA's `Tonemapping.glsl`
+    for every tone mapper, pinned by `SceneToneCurveTests`) whenever those settings change, and the
+    shader writes, per channel, the scene value KSA turns back into the theme colour (theme white is
+    about 1.17 with the defaults). Exact for greys and for per-channel tone mappers (Hable, the
+    default); close for AgX, ACES fitted, Reinhard luma and GT7. One LUT serves all viewports: in HDR a
+    secondary viewport (which composites in SDR) is slightly off. `GizmoPassPatch` (a prefix on
+    `GizmoPass.Run`) draws the main viewport's panels: in flight that runs after the sun/overall bloom
+    and the copy back into the MSAA image, with depth still bound, so panels are depth-tested but not
+    bloomed (in the vehicle editor it runs before bloom). `RenderTranslucencyPassPatch` skips the main
+    viewport once that patch applied (`GizmoPassPatch.Applied`, set by `Patcher`) and still draws
+    secondary viewports. `InWorldTerminalRecord.Brightness` (default `DefaultBrightness = 1`, copied by
+    `Clone`, not written to layouts or the manager UI yet; the `purrtty.world` agent command takes
+    `brightness`) multiplies the display-linear colour before the LUT, so 1 is the theme exactly and
+    lower dims; it never touches alpha, so the three opacities (gotcha 28) are unchanged.
 
 43. **On macOS, ImGui's `io.KeyCtrl` is Cmd: read modifiers through `TerminalModifiers`.** Dear ImGui
     1.90.7+ (KSA ships 1.92.2) swaps Ctrl and Super in `AddKeyEvent` while `io.ConfigMacOSXBehaviors`

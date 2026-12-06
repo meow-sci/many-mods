@@ -77,12 +77,14 @@ public sealed class InWorldTerminalInstance : INamedTerminal, IDisposable
     }
 
     /// <summary>Ticks the session and re-builds the grid rows that changed (every game frame).</summary>
-    public void Frame(double dt) => _content?.Tick(_record.Cols, _record.Rows);
+    public void Frame(double dt) => _content?.Tick(_record.Cols, _record.Rows, _record.PanelWidthMeters, _record.PanelHeightMeters);
 
     /// <summary>
     ///     Records this terminal into the scene pass (<see cref="Patches.RenderTranslucencyPassPatch"/>'s
-    ///     rendering scope). The grid maps onto the quad's local square (-0.5..0.5): grid pixel
-    ///     (0, 0) is the top-left corner, so the panel shows the same way the quad's UVs pick it.
+    ///     rendering scope). The grid maps onto the quad's local square (-0.5..0.5) with its own
+    ///     proportions kept (<see cref="InWorldTerminalRenderer.Fit"/>): centred, as large as fits,
+    ///     grid pixel (0, 0) at its top-left corner. The bars beside it are part of the background
+    ///     fill; the mouse mapping goes through the same fit.
     /// </summary>
     public void RecordDraw(CommandBuffer commandBuffer, VkFormat colorFormat, VkFormat depthFormat, VkSampleCountFlags samples)
     {
@@ -98,8 +100,11 @@ public sealed class InWorldTerminalInstance : INamedTerminal, IDisposable
             return;
         }
 
-        // Grid pixels (y down) -> quad local (y up, centred) -> clip. Row-vector convention.
-        float4x4 gridToLocal = float4x4.CreateScale(1f / width, -1f / height, 1f) * float4x4.CreateTranslation(new float3(-0.5f, 0.5f, 0f));
+        // Grid pixels (y down) -> quad local (y up, centred, the grid covering ScaleX x ScaleY of the
+        // quad) -> clip. Row-vector convention.
+        var fit = content.Fit;
+        float4x4 gridToLocal = float4x4.CreateScale(fit.ScaleX / width, -fit.ScaleY / height, 1f)
+            * float4x4.CreateTranslation(new float3(-0.5f * fit.ScaleX, 0.5f * fit.ScaleY, 0f));
         float4x4 gridToClip = gridToLocal * mvp;
         Program.SetViewport(commandBuffer);
         var target = new GridDrawTarget(colorFormat, depthFormat, samples,
