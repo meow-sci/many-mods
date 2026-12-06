@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game-free checks. Links only portable production source: no KSA, StarMap, Harmony or native
+       runtime references, so it runs on any host.
+       Run: dotnet run -c Release (project mods/blasto/tests/Blasto.Tests.csproj) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Blasto.Tests</AssemblyName>
+    <RootNamespace>Blasto.Tests</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../src/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../src/Persistence/BlastSave*.cs" Link="Persistence/%(Filename)%(Extension)" />
+    <Compile Include="../src/Rendering/TerrainShaderSource.cs" Link="Rendering/TerrainShaderSource.cs" />
+    <Compile Include="../src/Rendering/TerrainGpuCapabilities.cs" Link="Rendering/TerrainGpuCapabilities.cs" />
+    <Compile Include="../src/Rendering/BlastVisualMath.cs" Link="Rendering/BlastVisualMath.cs" />
+  </ItemGroup>
+</Project>

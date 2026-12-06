@@ -1,0 +1,49 @@
+name: blasto
+
+# Keep this file name: its run number is blasto's build counter (blasto-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/blasto/**'
+      - '!mods/blasto/docs/**'
+      - '!mods/blasto/CHANGELOG.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - '.github/workflows/blasto.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: blasto
+      # Installed folder / ModId / mod.toml name, kept from the standalone repository so existing installs keep working.
+      mod-name: Blasto
+      title: Blasto
+      solution: mods/blasto/Blasto.slnx
+      project: mods/blasto/Blasto.csproj
+      # Game-free unit checks; KSA host contract (Harmony targets, private fields, render IL shape);
+      # Blasto's terrain shader transforms compiled, validated and linked against the pinned game's shaders.
+      checks: |
+        dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj
+        dotnet run --file mods/blasto/tools/inspect_host.cs -- "$KSA_DLL_DIR/KSA.dll" "artifacts/stage/Blasto/Blasto.dll"
+        sudo apt-get update -qq && sudo apt-get install -y -qq glslc spirv-tools glslang-tools
+        bash mods/blasto/tools/validate-shaders.sh "$KSA_DLL_DIR/../Content/Core/Shaders"
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

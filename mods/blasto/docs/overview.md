@@ -1,0 +1,35 @@
+---
+type: Mod Overview
+title: Blasto overview
+description: What Blasto does, its project and tool map, payload, checks and harness hooks; read this first.
+tags: [blasto]
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
+status: stable
+---
+
+# Blasto
+
+Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One StarMap mod, one shipping DLL
+(`Blasto.dll`). Player-facing behaviour and tuning are in the [README](../README.md).
+
+- Mod id / release tag prefix: `blasto` (tags `blasto-1.N.0`); installed folder, `ModId` and `mod.toml` name:
+  `Blasto` (kept from the standalone repository; the workflow passes `mod-name: Blasto`).
+- Payload: `Blasto.dll`, `Blasto.deps.json`, `mod.toml`, `LICENSE` (Blasto's own MIT licence).
+- Projects: `Blasto.csproj` is the entry (the only shipped assembly, sources in `src/`: `Core`, `Persistence`,
+  `Simulation`, `Effects`, `Rendering`); `tests/Blasto.Tests.csproj` is a game-free console check program that links
+  only the portable sources. No libraries.
+- Tools: `tools/inspect_host.cs` (KSA host contract from KSA.dll metadata/IL) and `tools/validate-shaders.sh`
+  (Blasto's shader transforms compiled, validated and linked against the game's terrain shaders).
+- Checks, from the repository root after `dotnet build mods/blasto/Blasto.slnx -c Release` (all run in CI,
+  `.github/workflows/blasto.yml`):
+
+  ```sh
+  dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj
+  dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/Blasto/Blasto.dll
+  bash mods/blasto/tools/validate-shaders.sh   # needs glslc, spirv-val; glslangValidator optional
+  ```
+- In-game harness: `ksa-agent.json` registers the mod (`id` `Blasto`); no scripted scenarios yet. The in-game
+  acceptance list is in [Validation](VALIDATION.md). Repository-wide build, release and harness rules:
+  [../../../docs/index.md](../../../docs/index.md).
+- Upgrading KSA: rebuild, run the three checks, then read [the 5949 review](ksa-5949-compatibility.md) for the
+  seams that do not fail compilation (terrain pipelines, save/system hooks).

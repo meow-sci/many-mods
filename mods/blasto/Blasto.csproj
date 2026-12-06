@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Blasto</AssemblyName>
+    <RootNamespace>Blasto</RootNamespace>
+    <Version>0.1.3</Version>
+    <Description>Persistent terrain effects from rocket exhaust in Kitten Space Agency.</Description>
+    <Product>Blasto</Product>
+    <Company>meow sci</Company>
+    <Copyright>Copyright © meow sci</Copyright>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>Blasto</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Logging;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Brutal.Memory;Brutal.Interop;Brutal.Concurrency;Brutal.Render.Common;Brutal.ShaderC;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core" />
+  </ItemGroup>
+</Project>

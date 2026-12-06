@@ -1,0 +1,12 @@
+# Blasto: agent notes
+
+Read the root `AGENTS.md` first. Then `docs/index.md` (this mod's bundle).
+
+- Build: `dotnet build mods/blasto/Blasto.slnx -c Release` (stage `artifacts/stage/Blasto/`).
+- Checks (also in `.github/workflows/blasto.yml`): `dotnet run -c Release --project mods/blasto/tests/Blasto.Tests.csproj`;
+  `dotnet run --file mods/blasto/tools/inspect_host.cs -- <KSA.dll> artifacts/stage/Blasto/Blasto.dll`;
+  `bash mods/blasto/tools/validate-shaders.sh` (needs glslc, spirv-val; glslangValidator optional).
+- The installed name is `Blasto` (capital B) while the mod id is `blasto`; keep both.
+- The terrain renderer swaps native `PlanetRenderer` pipelines and recompiles the stock terrain shaders. After a KSA
+  upgrade, a passing build proves little: run `inspect_host.cs` and `validate-shaders.sh`, and re-read
+  `docs/INTEGRATION.md` and the latest `docs/ksa-*-compatibility.md`.
