@@ -291,24 +291,21 @@ public static class PtyServices
     /// </summary>
     public static void Sweep()
     {
-        KfsFdTable[] live;
+        // In place, under the list's lock: no copy, so a frame allocates nothing (the lock order
+        // is this gate, then a PTY's own lock, as everywhere else).
         lock (LiveGate)
         {
-            if (Live.Count == 0) return;
-            live = Live.ToArray();
-        }
-        foreach (KfsFdTable table in live)
-        {
-            VehicleComputer? computer = table.Computer;
-            bool over = computer is null
-                || computer.Grid is null
-                || !ReferenceEquals(computer.Grid, table.Run)
-                || computer.State == ComputerState.Halted
-                || !PartsRegistry.TryGet(computer, out _);
-            if (over && table.AnyOpen) table.CloseAll();
-            if (computer is null)
+            for (int i = Live.Count - 1; i >= 0; i--)
             {
-                lock (LiveGate) Live.Remove(table);
+                KfsFdTable table = Live[i];
+                VehicleComputer? computer = table.Computer;
+                bool over = computer is null
+                    || computer.Grid is null
+                    || !ReferenceEquals(computer.Grid, table.Run)
+                    || computer.State == ComputerState.Halted
+                    || !PartsRegistry.TryGet(computer, out _);
+                if (over && table.AnyOpen) table.CloseAll();
+                if (computer is null) Live.RemoveAt(i);
             }
         }
     }

@@ -4,6 +4,7 @@ using purrTTY.Kfs.Catalog;
 using purrTTY.Kfs.ExamplePrograms;
 using purrTTY.Kfs.Runtime;
 using purrTTY.Kfs.Testing;
+using purrTTY.Pty;
 
 namespace purrTTY.Kfs.Tests.Runtime;
 
@@ -23,13 +24,13 @@ public sealed class ExampleProgramTests : RuntimeFixture
     {
         Assert.That(ExampleCatalog.All.Select(e => e.Folder), Is.EqualTo(new[]
         {
-            "x_blink", "x_light_show", "x_deploy", "x_actuator", "x_parts", "x_party_time", "x_blink_kasm",
+            "x_blink", "x_light_show", "x_deploy", "x_actuator", "x_parts", "x_party_time", "x_lights_tui", "x_blink_kasm",
         }));
         Assert.That(ExampleCatalog.Files.Keys, Is.EquivalentTo(new[]
         {
             "x_blink/blink.c", "x_light_show/light_show.c", "x_deploy/deploy_when_safe.c",
             "x_actuator/actuator_sweep.c", "x_parts/parts_list.c", "x_party_time/party_time.c",
-            "x_blink_kasm/blink.kasm", "x_blink_kasm/purrtty.kinc",
+            "x_lights_tui/lights_tui.c", "x_blink_kasm/blink.kasm", "x_blink_kasm/purrtty.kinc",
         }));
         foreach (KfsExample e in ExampleCatalog.All)
         {
@@ -40,7 +41,7 @@ public sealed class ExampleProgramTests : RuntimeFixture
             Assert.That(e.Description, Is.Not.Empty.And.Not.Contain("\n"));
         }
         Assert.That(ExampleCatalog.Files["x_blink_kasm/purrtty.kinc"], Is.EqualTo(CatalogEmitter.Kinc(XCatalog.Catalog)), "generated from the catalogue");
-        Assert.That(ExampleCatalog.All.Count(e => e.IsKc), Is.EqualTo(6));
+        Assert.That(ExampleCatalog.All.Count(e => e.IsKc), Is.EqualTo(7));
     }
 
     [Test]
@@ -796,6 +797,76 @@ public sealed class ExampleProgramTests : RuntimeFixture
     // ------------------------------------------------------------------ helpers
 
     /// <summary>Builds the example in <paramref name="folder"/> as its own project, as the game would, and loads and starts it.</summary>
+    // ------------------------------------------------------------------ x_lights_tui
+
+    [Test]
+    public void Lights_tui_draws_a_button_that_a_click_or_space_switches()
+    {
+        PtyRegistry.Shared.Clear();
+        KfsTty.Clear();
+        try
+        {
+            using SimVehicle v = Vehicle(lights: 2, name: "tui");
+            GamePty pty = PtyRegistry.Shared.Create(1, 40, 12);
+            KfsTty.BindComputer(v.Computer, 1);
+            Load(v, "x_lights_tui");
+            v.Run(0.3);
+
+            string screen = Drain(pty);
+            Assert.That(screen, Does.StartWith("\u001b[?1049h\u001b[?25l\u001b[?1000h\u001b[?1006h\u001b[?2048h"), v.Dump());
+            Assert.That(screen, Does.Contain("Vehicle lights").And.Contain("\u001b[41m").And.Contain("OFF "), "the red OFF button");
+            Assert.That(v.Parts.Light(0).On, Is.False);
+
+            // 40x12: the title on row 3, the 20x3 button at rows 5-7, columns 11-30. A press and
+            // its release on the button switch the lights; a press there released elsewhere does not.
+            pty.MasterInput("\u001b[<0;15;6M\u001b[<0;15;6m"u8, 0);
+            v.Run(0.2);
+            Assert.That((v.Parts.Light(0).On, v.Parts.Light(1).On), Is.EqualTo((true, true)), v.Dump());
+            Assert.That(Drain(pty), Does.Contain("\u001b[42m").And.Contain(" ON "), "repainted green");
+
+            pty.MasterInput("\u001b[<0;15;6M\u001b[<0;2;2m"u8, 0);
+            v.Run(0.2);
+            Assert.That(v.Parts.Light(0).On, Is.True, "released off the button");
+            Assert.That(Drain(pty), Is.Empty, "nothing changed, nothing repainted");
+
+            pty.MasterInput(" "u8, 0);
+            v.Run(0.2);
+            Assert.That(v.Parts.Light(0).On, Is.False, "Space switches too");
+
+            // The lights switched another way: the button follows within a second.
+            v.Parts.Light(0).Switch!.On = true;
+            Drain(pty);
+            v.Run(1.1);
+            Assert.That(Drain(pty), Does.Contain(" ON "), v.Dump());
+            Assert.That(v.Trap, Is.Null);
+        }
+        finally
+        {
+            PtyServices.CloseAll();
+            PtyRegistry.Shared.Clear();
+            KfsTty.Clear();
+        }
+    }
+
+    [Test]
+    public void Lights_tui_waits_quietly_for_a_controlling_pty()
+    {
+        KfsTty.Clear();
+        using SimVehicle v = Vehicle(lights: 1, name: "tui-notty");
+        Load(v, "x_lights_tui");
+        v.Run(2.5);
+        Assert.That(v.LogText.Count(l => l.Contains("no controlling PTY", StringComparison.Ordinal)), Is.EqualTo(1), v.Dump());
+        Assert.That(v.Trap, Is.Null);
+    }
+
+    private static string Drain(GamePty pty)
+    {
+        var text = new System.Text.StringBuilder();
+        var buffer = new byte[8192];
+        for (int n; (n = pty.DrainOutput(buffer)) > 0;) text.Append(System.Text.Encoding.ASCII.GetString(buffer, 0, n));
+        return text.ToString();
+    }
+
     private static SimVehicle Load(SimVehicle v, string folder)
     {
         KfsExample e = ExampleCatalog.Find(folder) ?? throw new AssertionException($"no example {folder}");

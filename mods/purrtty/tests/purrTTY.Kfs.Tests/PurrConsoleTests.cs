@@ -82,7 +82,7 @@ public sealed class PurrConsoleTests : GameFixture
             "  parts     which x_ index is which part of the controlled vehicle [lights | deploy | actuators]",
             "  lights    restore the stock look of lights a program changed: reset [all] (the controlled vehicle, or every vehicle)",
             "  examples  write the purrTTY example programs into the kFS workspace [--force overwrites]",
-            "  header    print <purrtty.h>, the kC header of the x_ services",
+            "  header    print <purrtty.h>, the kC header of the x_ services [tui: <purrtui.h>, the terminal-UI helpers]",
             "  kinc      print purrtty.kinc, the x_ constants for kASM",
             "  services  one line per x_ service: id, prototype, summary",
             "  pty       in-game PTYs, terminals kFS programs draw on: new <n> [--size CxR] | ls | rm <n> | info <n> | attach | detach | open | close",
@@ -194,6 +194,7 @@ public sealed class PurrConsoleTests : GameFixture
     public void Header_Kinc_And_Services_Match_The_Catalogue()
     {
         Assert.That(string.Join("\r\n", Run("header")) + "\r\n", Is.EqualTo(CatalogEmitter.Header(XCatalog.Catalog)));
+        Assert.That(string.Join("\r\n", Run("header tui")) + "\r\n", Is.EqualTo(PurrTui.Header));
         Assert.That(string.Join("\r\n", Run("kinc")) + "\r\n", Is.EqualTo(CatalogEmitter.Kinc(XCatalog.Catalog)));
 
         List<string> services = Run("services");

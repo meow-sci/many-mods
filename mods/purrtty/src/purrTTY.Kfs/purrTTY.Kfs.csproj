@@ -31,6 +31,10 @@
   <ItemGroup>
     <!-- The example programs `purr examples` writes (Examples/ExampleCatalog.cs). Each folder is
          one workspace project; the resource name keeps the folder: purrTTY.Kfs.Examples/<folder>/<file>. -->
+    <!-- <purrtui.h>, the terminal-UI helpers registered next to <purrtty.h> (Catalog/PurrTui.cs). -->
+    <EmbeddedResource Include="Headers/*.h">
+      <LogicalName>purrTTY.Kfs.Headers/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Examples/**/*.c;Examples/**/*.kasm">
       <LogicalName>purrTTY.Kfs.Examples/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

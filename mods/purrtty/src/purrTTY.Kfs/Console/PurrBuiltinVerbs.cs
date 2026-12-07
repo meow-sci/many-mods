@@ -16,7 +16,7 @@ internal static class PurrBuiltinVerbs
         verbs.Add("parts", "which x_ index is which part of the controlled vehicle [lights | deploy | actuators]", Parts, needsExtension: true);
         verbs.Add("lights", "restore the stock look of lights a program changed: reset [all] (the controlled vehicle, or every vehicle)", Lights, needsExtension: true);
         verbs.Add("examples", "write the purrTTY example programs into the kFS workspace [--force overwrites]", Examples, needsExtension: true);
-        verbs.Add("header", "print <purrtty.h>, the kC header of the x_ services", Header);
+        verbs.Add("header", "print <purrtty.h>, the kC header of the x_ services [tui: <purrtui.h>, the terminal-UI helpers]", Header);
         verbs.Add("kinc", "print purrtty.kinc, the x_ constants for kASM", Kinc);
         verbs.Add("services", "one line per x_ service: id, prototype, summary", Services);
         verbs.Add("pty", "in-game PTYs, terminals kFS programs draw on: new <n> [--size CxR] | ls | rm <n> | info <n> | attach | detach | open | close", PtyVerbs.Pty);
@@ -129,6 +129,11 @@ internal static class PurrBuiltinVerbs
 
     private static void Header(PurrContext c)
     {
+        if (c.Args.Equals("tui", StringComparison.OrdinalIgnoreCase) || c.Args.Equals(PurrTui.HeaderName, StringComparison.OrdinalIgnoreCase))
+        {
+            c.Print(PurrTui.Header.TrimEnd('\r', '\n'));
+            return;
+        }
         if (!c.NoArguments()) return;
         c.Print(CatalogEmitter.Header(XCatalog.Catalog).TrimEnd('\r', '\n'));
     }

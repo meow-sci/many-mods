@@ -4,7 +4,7 @@ using purrTTY.Kfs.Catalog;
 namespace purrTTY.Kfs.Tables;
 
 /// <summary>
-/// Puts <c>&lt;purrtty.h&gt;</c> and the catalogue's builtin names into the game's process-wide
+/// Puts <c>&lt;purrtty.h&gt;</c> (with <c>&lt;purrtui.h&gt;</c>, which includes it) and the catalogue's builtin names into the game's process-wide
 /// <see cref="SystemHeaders.Files"/> and <see cref="SystemHeaders.Builtins"/> (plan §4.5 step 7),
 /// and on <see cref="Dispose"/> restores both exactly: a header text that was there before is put
 /// back, and only the builtin names this registration added are removed. The one mechanism behind
@@ -24,11 +24,11 @@ public sealed class SystemHeaderRegistration : IDisposable
     private static SystemHeaderRegistration? _leftover;
 
     private readonly string _name;
-    private readonly string? _previousText;
+    private readonly List<(string Name, string? Previous)> _files = [];
     private readonly List<string> _addedBuiltins = [];
     private bool _disposed;
 
-    private SystemHeaderRegistration(string name, string text, IEnumerable<string> builtins)
+    private SystemHeaderRegistration(string name, IReadOnlyList<(string Name, string Text)> files, IEnumerable<string> builtins)
     {
         _name = name;
         SystemHeaderRegistration? leftover;
@@ -41,14 +41,17 @@ public sealed class SystemHeaderRegistration : IDisposable
         {
             // An earlier registration was left in place (a compile was running at its uninstall):
             // what is in the statics now is ours; restore what it would have restored.
-            _previousText = leftover._previousText;
+            _files.AddRange(leftover._files);
             _addedBuiltins.AddRange(leftover._addedBuiltins);
         }
-        else
+        foreach (var (file, text) in files)
         {
-            _previousText = SystemHeaders.Files.TryGetValue(name, out var previous) ? previous : null;
+            if (!_files.Any(f => f.Name == file))
+            {
+                _files.Add((file, SystemHeaders.Files.TryGetValue(file, out var previous) ? previous : null));
+            }
+            SystemHeaders.Files[file] = text;
         }
-        SystemHeaders.Files[name] = text;
         foreach (string builtin in builtins)
         {
             if (SystemHeaders.Builtins.Add(builtin)) _addedBuiltins.Add(builtin);
@@ -67,17 +70,18 @@ public sealed class SystemHeaderRegistration : IDisposable
     public static SystemHeaderRegistration Install() =>
         Install(CatalogEmitter.Header(XCatalog.Catalog), CatalogEmitter.BuiltinNames(XCatalog.Catalog));
 
-    /// <summary>Registers <paramref name="text"/> as <c>purrtty.h</c> with <paramref name="builtins"/>.</summary>
+    /// <summary>Registers <paramref name="text"/> as <c>purrtty.h</c> with <paramref name="builtins"/>, and <c>purrtui.h</c>.</summary>
     public static SystemHeaderRegistration Install(string text, IEnumerable<string> builtins)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(builtins);
-        return new SystemHeaderRegistration(XCatalog.HeaderName, text, builtins);
+        return new SystemHeaderRegistration(XCatalog.HeaderName, [(XCatalog.HeaderName, text), (PurrTui.HeaderName, PurrTui.Header)], builtins);
     }
 
     /// <summary>True when nothing of purrTTY's is in the game's header statics.</summary>
     public static bool IsClean() =>
         !SystemHeaders.Files.ContainsKey(XCatalog.HeaderName)
+        && !SystemHeaders.Files.ContainsKey(PurrTui.HeaderName)
         && !XCatalog.Services.Any(s => SystemHeaders.Builtins.Contains(s.Name));
 
     /// <summary>
@@ -105,8 +109,11 @@ public sealed class SystemHeaderRegistration : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        if (_previousText is null) SystemHeaders.Files.Remove(_name);
-        else SystemHeaders.Files[_name] = _previousText;
+        foreach (var (file, previous) in _files)
+        {
+            if (previous is null) SystemHeaders.Files.Remove(file);
+            else SystemHeaders.Files[file] = previous;
+        }
         foreach (string builtin in _addedBuiltins) SystemHeaders.Builtins.Remove(builtin);
     }
 
