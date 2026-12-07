@@ -89,6 +89,13 @@ public sealed class InWorldTerminalRenderer : IDisposable
     public TerminalSession? ActiveSession => _sessions.ActiveSession;
 
     /// <summary>
+    /// True once the shell was launched with <c>CloseOnExit</c>, its process exited and
+    /// the session was closed. The in-world manager retires the instance (normal
+    /// deferred GPU teardown) when it sees this. Main thread.
+    /// </summary>
+    public bool SessionEnded { get; private set; }
+
+    /// <summary>
     ///     Whether the in-world terminal currently has input focus. Drives the cursor style (solid
     ///     block when focused, steady hollow box when not). Set by the in-world manager each frame.
     /// </summary>
@@ -114,8 +121,18 @@ public sealed class InWorldTerminalRenderer : IDisposable
     /// <param name="panelHeight">The panel's height (metres).</param>
     public void Tick(int cols, int rows, float panelWidth, float panelHeight)
     {
-        if (_disposed)
+        if (_disposed || SessionEnded)
         {
+            return;
+        }
+
+        // A CloseOnExit shell whose process exited is closed here. The instance is then retired by
+        // the in-world manager through its normal deferred-teardown path; until then nothing
+        // re-renders, so the quad keeps the last texture.
+        var closed = _sessions.CloseExitedSessions();
+        if (SessionExitPolicy.ShouldRetireHost(closed.Count, _sessions.SessionCount))
+        {
+            SessionEnded = true;
             return;
         }
 
@@ -153,9 +170,9 @@ public sealed class InWorldTerminalRenderer : IDisposable
 
         if (cols != session.Surface.Cols || rows != session.Surface.Rows)
         {
-            session.Surface.Resize(cols, rows, _cellWidth, _cellHeight);
-            session.UpdateTerminalDimensions(cols, rows);
-            session.ProcessManager.Resize(cols, rows);
+            // Never throws for an exited process (the PTY part is then a no-op), so a resize no
+            // longer retires a dead in-world terminal via MarkFailed.
+            session.Resize(cols, rows, _cellWidth, _cellHeight);
             _sessions.UpdateLastKnownTerminalDimensions(cols, rows);
         }
 

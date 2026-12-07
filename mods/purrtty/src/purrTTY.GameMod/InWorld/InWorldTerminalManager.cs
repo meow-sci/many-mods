@@ -246,7 +246,7 @@ public sealed class InWorldTerminalManager : IDisposable
             Create(new InWorldTerminalRecord { Name = "In-World" });
         }
 
-        PruneFailed();
+        PruneRetired();
 
         if (!Patches.InWorldInputPatch.Applied)
         {
@@ -389,13 +389,22 @@ public sealed class InWorldTerminalManager : IDisposable
     private static bool IsClickPickable(InWorldTerminalInstance instance)
         => !instance.IsBillboard || instance.Record.BillboardClickToFocus;
 
-    private void PruneFailed()
+    // Retires failed instances and those whose CloseOnExit shell has ended (the
+    // renderer closed the session in the previous frame's tick and has kept the last
+    // texture since). Both go through Remove: detach now, free the GPU two frames later.
+    private void PruneRetired()
     {
         for (int i = _instances.Count - 1; i >= 0; i--)
         {
-            if (_instances[i].IsFailed)
+            var instance = _instances[i];
+            if (instance.IsFailed)
             {
-                Remove(_instances[i]);
+                Remove(instance);
+            }
+            else if (instance.Content is { SessionEnded: true })
+            {
+                ModLog.Log.Debug($"purrTTY in-world: '{instance.Name}' closed, its process exited (CloseOnExit)");
+                Remove(instance);
             }
         }
     }

@@ -40,7 +40,8 @@ internal static class UnixPtySpawner
         int height,
         ILogger? logger = null,
         string? argv0 = null,
-        string? environmentShell = null)
+        string? environmentShell = null,
+        IReadOnlyCollection<string>? removedEnvironment = null)
     {
         int masterFd = UnixPtyNative.posix_openpt(UnixPtyNative.O_RDWR | UnixPtyNative.O_NOCTTY);
         if (masterFd < 0)
@@ -123,7 +124,7 @@ internal static class UnixPtySpawner
 
                 int pid = SpawnChild(
                     program, childArgv0, childArguments, workingDirectory, environmentOverrides,
-                    environmentShell ?? shellPath, slavePath);
+                    removedEnvironment, environmentShell ?? shellPath, slavePath);
                 if (shimmed)
                 {
                     AwaitControllingTerminal(masterFd, pid, slavePath, logger);
@@ -152,6 +153,7 @@ internal static class UnixPtySpawner
         string[] arguments,
         string? workingDirectory,
         IDictionary<string, string>? environmentOverrides,
+        IReadOnlyCollection<string>? removedEnvironment,
         string environmentShell,
         string slavePath)
     {
@@ -219,7 +221,7 @@ internal static class UnixPtySpawner
             IntPtr argv = BuildNativeStringArray(
                 [argv0, .. arguments], nativeStrings, out argvHandle);
             IntPtr envp = BuildNativeStringArray(
-                BuildEnvironment(environmentOverrides, environmentShell), nativeStrings, out envpHandle);
+                BuildEnvironment(environmentOverrides, removedEnvironment, environmentShell), nativeStrings, out envpHandle);
 
             int rc = UnixPtyNative.posix_spawnp(out int pid, NullTerminated(shellPath), fileActions, attr, argv, envp);
             if (rc != 0)
@@ -394,11 +396,12 @@ internal static class UnixPtySpawner
     };
 
     /// <summary>
-    ///     Parent environment merged with the launch overrides, in "NAME=VALUE" form.
-    ///     SHELL is pointed at the launched program when it is a recognized shell (and
-    ///     not explicitly overridden), matching what desktop terminal emulators do.
+    ///     Parent environment merged with the launch overrides, minus the removed names,
+    ///     in "NAME=VALUE" form. SHELL is pointed at the launched program when it is a
+    ///     recognized shell (and not explicitly overridden or removed), matching what
+    ///     desktop terminal emulators do.
     /// </summary>
-    private static List<string> BuildEnvironment(IDictionary<string, string>? overrides, string shellPath)
+    internal static List<string> BuildEnvironment(IDictionary<string, string>? overrides, IReadOnlyCollection<string>? removed, string shellPath)
     {
         var env = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (DictionaryEntry entry in Environment.GetEnvironmentVariables())
@@ -420,7 +423,22 @@ internal static class UnixPtySpawner
             }
         }
 
-        if (overrides?.ContainsKey("SHELL") != true && KnownShellNames.Contains(Path.GetFileName(shellPath)))
+        bool shellRemoved = false;
+        if (removed != null)
+        {
+            foreach (string name in removed)
+            {
+                if (string.IsNullOrEmpty(name))
+                {
+                    continue;
+                }
+
+                env.Remove(name);
+                shellRemoved |= name == "SHELL";
+            }
+        }
+
+        if (!shellRemoved && overrides?.ContainsKey("SHELL") != true && KnownShellNames.Contains(Path.GetFileName(shellPath)))
         {
             env["SHELL"] = shellPath;
         }
