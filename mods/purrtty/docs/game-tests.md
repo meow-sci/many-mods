@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing purrTTY in the game
-description: How purrTTY is checked in the running game through the repository harness - its bridge commands (open a terminal, type, read the screen, find a column, place an in-world panel, write kitty images, report the text renderer and memory, read the game-profiler rows) and the terminal, htop, world, profiler and kitty scenarios.
+description: How purrTTY is checked in the running game through the repository harness - its bridge commands (open a terminal, type, read the screen, find a column, point into the grid, place an in-world panel, write kitty images, report the text renderer and memory, read the game-profiler rows) and the terminal, htop, world, profiler, kitty and kittybrowser scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T20:10:00Z }
@@ -21,6 +21,7 @@ harness/ksa-agent --mod purrtty run htop         # ~20 s, needs htop on the PATH
 harness/ksa-agent --mod purrtty run world        # ~15 s
 harness/ksa-agent --mod purrtty run profiler     # ~30 s, logs the measured costs
 harness/ksa-agent --mod purrtty run kitty        # ~2 min
+harness/ksa-agent --mod purrtty run kittybrowser # ~1.5 min, needs kb on the PATH and network
 harness/ksa-agent stop
 ```
 
@@ -36,6 +37,7 @@ terminal surface.
 | `purrtty.open` | Opens a new window with `shell` `default` (the OS shell, as the menu's Default Shell) or `game` (Game Console) and shows the terminal; returns the window id. The session starts in the background. |
 | `purrtty.send` | Types `text` into a window's active tab, as input to the shell; `\n` is sent as Enter. |
 | `purrtty.screen` | The active tab's text (screen and scrollback, read through libghostty-vt's selection formatter, so it also exercises that binding), its last `lines` non-empty lines, and `found` for a `contains` string. Clears the tab's selection. |
+| `purrtty.point` | Where to point (`x`, `y`, ImGui units for `ui.pointer`) to reach a fraction `fx`, `fy` (0..1) of a window's grid, its `cols` and `rows`, and how many kitty `placements` the frame holds. For programs that draw their UI as images, where `purrtty.column` finds no text. |
 | `purrtty.focus` | Gives a window keyboard and mouse focus, as a click on it would. |
 | `purrtty.column` | Finds a column `header` (such as `MEM%`) in a window's frame and returns its cell (`row`, `col`), the point to give `ui.pointer` (`x`, `y`: the grid's origin plus the cell, in ImGui units), the numbers below it (`values`, `count`) and whether they are `sortedDescending`. A click lands only if the grid is drawn where the window's cell geometry says. |
 | `purrtty.world` | Places an in-world terminal as a camera billboard: `shell`, `distance`, `width`, `height` (metres), `yaw` (degrees, to see it at an angle), `cols`, `rows`, `depth` (depth-test against the scene instead of drawing on top), `brightness` (display brightness, default 1 = the theme's colours). Replaces the panel of the same `name` (default `Harness`); `remove` removes every in-world terminal. |
@@ -84,6 +86,13 @@ from a fresh mark, after which the working set may grow at most 32 MB, the GC he
 (the run before it opens a window, makes panels and takes 1080p pictures, which move the working set by tens of
 MB, so the leak bound is on the soak alone). Judge the pictures: images where placed and at their cell size, the
 z = -1 image under the text, clean (no shimmer) at the angle and the distance.
+
+`tests/game/scenarios/kittybrowser.json`: runs kittybrowser (`kb`, headless Chrome drawn with kitty graphics:
+PNG layers, in-cell X/Y offsets, `a=p` re-placements, z below the text) in an OS-shell window. Loads google.com,
+expects placements and textures, clicks the search box (`purrtty.point`) and presses Tab twice; then
+news.ycombinator.com and a wheel scroll; then Hacker News on a 120x40 in-world panel. Ctrl+Q quits kb. Judge the
+pictures against Ghostty: the whole page painted (backgrounds included), no splotches after the click and the Tabs.
+Without kb on the PATH the placement checks fail.
 
 The harness game reads your real purrTTY config (`~/Documents/My Games/Kitten Space Agency/.purrTTY/`): with
 a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later

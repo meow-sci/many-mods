@@ -339,6 +339,36 @@ internal static class AgentCommands
     }
 
     [AgentCommand(
+        "purrtty.point",
+        Summary = "Where to point (window units, for ui.pointer) to reach a fraction of a terminal window's grid, for programs that draw their own UI as images (kittybrowser), plus the grid size and how many kitty images the frame places.",
+        Params =
+        [
+            "fx:number - across the grid, 0 = left edge, 1 = right edge; default 0.5",
+            "fy:number - down the grid, 0 = top edge, 1 = bottom edge; default 0.5",
+            "window:number - the window's id (purrtty.state); default the focused window, else the newest",
+        ])]
+    internal static string Point(string parameters)
+    {
+        var session = ActiveSession(parameters, out var window);
+        double fx = Math.Clamp(ReadNumber(parameters, "fx") ?? 0.5, 0, 1);
+        double fy = Math.Clamp(ReadNumber(parameters, "fy") ?? 0.5, 0, 1);
+        int cols = session.Surface.Cols;
+        int rows = session.Surface.Rows;
+        var cell = window.CellSize;
+        var origin = window.GridOrigin;
+        var frame = session.Surface.BuildFrame();
+        return new JsonObject
+        {
+            ["window"] = window.Id,
+            ["x"] = Math.Round(origin.X + fx * cols * cell.X, 1),
+            ["y"] = Math.Round(origin.Y + fy * rows * cell.Y, 1),
+            ["cols"] = cols,
+            ["rows"] = rows,
+            ["placements"] = frame.ImagePlacements.Length,
+        }.ToJsonString();
+    }
+
+    [AgentCommand(
         "purrtty.focus",
         Summary = "Gives a terminal window keyboard and mouse focus (as clicking it does), from the next frame.",
         Params = ["window:number - the window's id (purrtty.state); default the newest"])]
