@@ -91,6 +91,11 @@ cast it to `ImGuiBackendVulkanImpl.RenderState*`, return false if null, else `Co
 screen geometry at framebuffer resolution (font size times the framebuffer scale) and keep `scale` 1:
 grid pixels land on whole framebuffer pixels and atlas sampling is exact.
 
+**Measuring.** `ImGuiGridBridge.DrawObserver` (an `IGridDrawObserver`) is called around every grid draw the
+bridge records, inside the draw callback with the command buffer being recorded: `BeforeDraw` returns a
+token, `AfterDraw` gets it back (also when recording threw). A host opens its profiler zones there (CPU
+time, GPU timestamps); purrTTY puts the windows' grids into KSA's profiler this way. It must not allocate.
+
 **Transforms** are row-vector (`v * M`), grid pixels (origin top-left, y down) to clip space.
 **Colour:** instances carry sRGB RGBA8; screen targets get gamma colour (hardware-encoded `_SRGB`
 attachments get linear), world targets linear premultiplied. On a world target with a **scene output LUT**

@@ -28,6 +28,22 @@ public readonly record struct ImGuiRenderContext(
 public delegate bool ImGuiRenderContextResolver(out ImGuiRenderContext context);
 
 /// <summary>
+/// Called around every grid draw <see cref="ImGuiGridBridge"/> records (from inside the ImGui draw callback, with
+/// the command buffer being recorded), so a host can measure the grids' cost: open profiler zones in
+/// <see cref="BeforeDraw"/> (CPU time, GPU timestamps) and close them in <see cref="AfterDraw"/>. Must not allocate
+/// or throw.
+/// </summary>
+public interface IGridDrawObserver
+{
+    /// <summary>Before the draw's commands are recorded into <paramref name="commandBuffer"/>; the value returned
+    /// is handed to <see cref="AfterDraw"/>.</summary>
+    int BeforeDraw(CommandBuffer commandBuffer);
+
+    /// <summary>After the draw's commands were recorded (also when recording failed).</summary>
+    void AfterDraw(CommandBuffer commandBuffer, int token);
+}
+
+/// <summary>
 /// Draws TerminalKit grids inside ImGui windows, in ImGui's draw order (over what the window drew
 /// before, under what it draws after, clipped by its clip rect).
 /// <para>
@@ -64,6 +80,9 @@ public static unsafe class ImGuiGridBridge
 
     /// <summary>Fallback for callbacks outside a <see cref="BeginRender(in ImGuiRenderContext)"/> scope.</summary>
     public static ImGuiRenderContextResolver? ContextResolver { get; set; }
+
+    /// <summary>Optional hooks around every grid draw the bridge records (a host's profiler zones), or null.</summary>
+    public static IGridDrawObserver? DrawObserver { get; set; }
 
     /// <summary>The last exception a callback swallowed (an exception must not unwind into native ImGui).</summary>
     public static Exception? LastError { get; private set; }
@@ -217,6 +236,22 @@ public static unsafe class ImGuiGridBridge
         }
 
         var cb = context.CommandBuffer;
+        var observer = DrawObserver;
+        int token = observer?.BeforeDraw(cb) ?? 0;
+        try
+        {
+            Record(cb, renderer, in context, ref request, fbWidth, fbHeight, x0, y0, x1, y1);
+        }
+        finally
+        {
+            observer?.AfterDraw(cb, token);
+        }
+    }
+
+    private static void Record(CommandBuffer cb, TerminalGridRenderer renderer, in ImGuiRenderContext context,
+        ref Request request, float fbWidth, float fbHeight, float x0, float y0, float x1, float y1)
+    {
+        float2 fbScale = context.FramebufferScale;
         var viewport = new VkViewport { X = 0f, Y = 0f, Width = fbWidth, Height = fbHeight, MinDepth = 0f, MaxDepth = 1f };
         cb.SetViewport(0, new ReadOnlySpan<VkViewport>(ref viewport));
         var scissor = new VkRect2D
@@ -244,7 +279,7 @@ public static unsafe class ImGuiGridBridge
             2f * ox / fbWidth - 1f, 2f * oy / fbHeight - 1f, 0f, 1f);
 
         var target = new GridDrawTarget(context.ColorFormat, context.DepthFormat, context.Samples, GridTargetKind.Screen);
-        renderer.Draw(cb, target, request.Grid, request.Geometry, transform, request.Clip, 1f,
+        renderer.Draw(cb, target, request.Grid!, request.Geometry!, transform, request.Clip, 1f,
             exact ? GridDrawFlags.None : GridDrawFlags.BilinearAtlas);
     }
 
