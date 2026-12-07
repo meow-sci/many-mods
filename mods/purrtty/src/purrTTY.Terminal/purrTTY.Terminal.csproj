@@ -32,6 +32,8 @@
     <!-- The renderer-neutral frame model this backend fills (libs/TerminalKit). -->
     <ProjectReference Include="../../../../libs/TerminalKit/src/TerminalKit.Model/TerminalKit.Model.csproj" />
     <ProjectReference Include="../purrTTY.Logging/purrTTY.Logging.csproj" />
+    <!-- In-game PTYs (Pty/InGame): this side is their master. -->
+    <ProjectReference Include="../purrTTY.Pty/purrTTY.Pty.csproj" />
     <!-- ICustomShell + CustomShellRegistry (namespace purrTTY.Core.Terminal) used by
          the relocated CustomShellPtyBridge and the session factory. -->
     <ProjectReference Include="../purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />

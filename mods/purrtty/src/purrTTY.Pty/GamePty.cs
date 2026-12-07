@@ -376,11 +376,11 @@ public sealed class GamePty
     }
 
     /// <summary>
-    /// After the master resized its emulator for a new <see cref="SizeVersion"/>, or when the
-    /// program just enabled <c>?2048</c>: sends the in-band size report
-    /// <c>ESC [ 48 ; rows ; cols ; 0 ; 0 t</c> if the program has <c>?2048</c> set.
+    /// When the program just enabled <c>?2048</c> (an emulator that implements the mode reports
+    /// later resizes itself): sends the in-band size report
+    /// <c>ESC [ 48 ; rows ; cols ; height px ; width px t</c> if the program has <c>?2048</c> set.
     /// </summary>
-    public void MasterReportSize()
+    public void MasterReportSize(int widthPixels = 0, int heightPixels = 0)
     {
         _modes.ResizeJustEnabled = false;
         if (!_modes.Resize) return;
@@ -388,7 +388,7 @@ public sealed class GamePty
         {
             if (_deleted || _openCount == 0) return;
             Span<byte> report = stackalloc byte[40];
-            Utf8.TryWrite(report, $"\u001b[48;{_rows};{_cols};0;0t", out int n);
+            Utf8.TryWrite(report, $"\u001b[48;{_rows};{_cols};{heightPixels};{widthPixels}t", out int n);
             _stdin.TryWriteAll(report[..n]);
         }
     }
