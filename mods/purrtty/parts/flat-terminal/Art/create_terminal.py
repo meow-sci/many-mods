@@ -36,21 +36,20 @@ FRAME = Matrix(((0, -1, 0, 0), (-1, 0, 0, 0), (0, 0, -1, 0), (0, 0, 0, 1)))
 PANEL_W, PANEL_H = .252, .200
 PANEL_Z = .0285
 GLASS_DZ = -.0015
-GLASS_OVERSCAN = 1.02  # glass runs under the bezel lip so no gap shows at an angle
+GLASS_OVERSCAN = 1.01  # the glass edge tucks into the inset slope so no gap shows at an angle
 
-# Bezel shell, back to front: (width, height, corner radius, z).
+# Bezel shell, back to front: (width, height, corner chamfer, z). Deliberately low poly: the
+# outer corners are single 45 degree chamfers, and the opening is a plain rectangle with
+# square (90 degree) corners whose bottom edge is exactly the panel size, so a terminal panel
+# fills it edge to edge with nothing to clip.
 BEZEL = [
     (.258, .208, .010, .000),   # back plate (capped)
-    (.272, .222, .015, .004),
-    (.280, .230, .018, .012),
-    (.280, .230, .018, .026),   # side wall
-    (.277, .227, .0165, .0300),  # front round-over
-    (.270, .220, .014, .0315),  # flat front face
-    (.264, .212, .012, .0315),
-    (.256, .204, .009, .0275),  # CRT-style inset slope down to the glass
-    (.2545, .2025, .0085, .026),
+    (.280, .230, .018, .010),   # back chamfer
+    (.280, .230, .018, .028),   # side wall
+    (.272, .222, .014, .0315),  # front chamfer
+    (.262, .210, 0, .0315),     # flat front face, square inner edge
+    (PANEL_W, PANEL_H, 0, .0265),  # CRT-style inset slope down to the glass
 ]
-SEGMENTS = 4  # per rounded corner
 FRONT_Z = .0315  # the bezel's flat front face
 
 # Red orientation triangle inlaid in the top border, pointing down at the screen: origin on the
@@ -60,27 +59,23 @@ MARKER_BASE_Y, MARKER_APEX_Y, MARKER_HALF_W = -.005, -.012, .005
 MARKER_Z0, MARKER_Z1 = -.0035, .0012
 MARKER_LANDSCAPE = (0, .115)  # where the origin sits in the landscape screen frame
 
-# Status light: a 3.5 mm lens on the bottom border's flat face, 1.5 mm proud.
-LED_R, LED_H, LED_SEGMENTS = .00175, .0015, 10
+# Status light: a 3.5 mm hexagonal lens on the bottom border's flat face, 1.5 mm proud.
+LED_R, LED_H, LED_SEGMENTS = .00175, .0015, 6
 LED_LANDSCAPE = (.105, -.108)
 
 
-def ring(width, height, radius, z, segments=SEGMENTS):
-    """Rounded rectangle, counter-clockwise seen from +Z."""
-    points = []
-    for cx, cy, start in [(width/2-radius, height/2-radius, 0),
-                          (-width/2+radius, height/2-radius, 90),
-                          (-width/2+radius, -height/2+radius, 180),
-                          (width/2-radius, -height/2+radius, 270)]:
-        for i in range(segments + 1):
-            a = math.radians(start + i * 90 / segments)
-            points.append((cx + radius*math.cos(a), cy + radius*math.sin(a), z))
-    return points
+def ring(width, height, chamfer, z):
+    """Rectangle with chamfered corners, counter-clockwise seen from +Z: always 8 points, so
+    rings loft into each other; a square ring (chamfer 0) repeats each corner, and make_mesh
+    merges the repeats."""
+    w, h, c = width / 2, height / 2, chamfer
+    return [(x, y, z) for x, y in ((w, h-c), (w-c, h), (-w+c, h), (-w, h-c),
+                                   (-w, -h+c), (-w+c, -h), (w-c, -h), (w, -h+c))]
 
 
-def loft(rows, segments=SEGMENTS, cap_back=True, cap_front=False):
+def loft(rows, cap_back=True, cap_front=False):
     """Explicitly wound shell: walls face outward/forward, the back cap faces -Z."""
-    loops = [ring(*row, segments=segments) for row in rows]
+    loops = [ring(*row) for row in rows]
     n = len(loops[0])
     verts = [p for loop in loops for p in loop]
     faces = [(i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j)
@@ -110,6 +105,9 @@ def make_mesh(name, verts, faces, recalc=False, triangulate=True):
     mesh.update()
     bm = bmesh.new()
     bm.from_mesh(mesh)
+    # Square rings repeat their corners: merge them and drop the faces that collapse.
+    bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-6)
+    bmesh.ops.dissolve_degenerate(bm, edges=list(bm.edges), dist=1e-6)
     if recalc:
         bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     if triangulate:
@@ -131,47 +129,42 @@ def build():
     mats = runpy.run_path(str(ROOT / 'Art/terminal_textures.py'))['materials']()
 
     # Authoring objects (authoring frame), kept in the .blend for editing and previews.
+    # Everything is flat shaded: chamfers and flat faces need no smoothing.
     verts, faces = loft(BEZEL)
     bezel = make_mesh(PREFIX + 'Bezel_authoring', verts, faces)
-    # Smooth round-overs and corners; hard creases where the flat faces meet.
-    bezel.shade_smooth()
-    bezel.set_sharp_from_angle(angle=math.radians(35))
     bezel.materials.append(mats['Charcoal'])
     planar_uv(bezel)
 
-    # Unit glass in the screen frame; the authoring object shows it in place.
-    g = GLASS_OVERSCAN
-    gv, _ = loft([(g, g, .035, GLASS_DZ)])
-    glass = make_mesh(PREFIX + 'Screen_authoring', gv, [tuple(range(len(gv)))])
+    # Unit glass in the screen frame: one quad; the authoring object shows it in place.
+    g = GLASS_OVERSCAN / 2
+    gv = [(-g, -g, GLASS_DZ), (g, -g, GLASS_DZ), (g, g, GLASS_DZ), (-g, g, GLASS_DZ)]
+    glass = make_mesh(PREFIX + 'Screen_authoring', gv, [(0, 1, 2, 3)])
     glass.materials.append(mats['Screen'])
     uv = glass.uv_layers.new(name='UVMap')
     for li, loop in enumerate(glass.loops):
         p = glass.vertices[loop.vertex_index].co
         uv.data[li].uv = (p.x + .5, p.y + .5)
 
-    # Coarse picking twin: the outer envelope, capped both ends.
-    pv, pf = loft([(.280, .230, .018, .0), (.280, .230, .018, .0315)], segments=1,
-                  cap_back=True, cap_front=True)
+    # Coarse picking twin: the outer envelope as a box.
+    pv, pf = loft([(.280, .230, 0, .0), (.280, .230, 0, .0315)], cap_back=True, cap_front=True)
     picking = make_mesh(PREFIX + 'Bezel_VM_authoring', pv, pf, recalc=True)
 
-    # Orientation marker: a triangular prism, explicitly wound (CCW seen from outside).
+    # Orientation marker: a triangular prism, explicitly wound (CCW seen from outside). No
+    # bottom face: it is buried in the bezel.
     a, b, c = (0, MARKER_APEX_Y), (MARKER_HALF_W, MARKER_BASE_Y), (-MARKER_HALF_W, MARKER_BASE_Y)
     mv = [(x, y, MARKER_Z0) for x, y in (a, b, c)] + [(x, y, MARKER_Z1) for x, y in (a, b, c)]
-    mf = [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]
+    mf = [(3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]
     marker = make_mesh(PREFIX + 'Marker_authoring', mv, mf)
     marker.materials.append(mats['Red'])
     planar_uv(marker, scale=20)
 
-    # Status light lens: a short capped cylinder with a slightly domed top.
-    lv = [(LED_R*math.cos(t), LED_R*math.sin(t), z)
-          for z in (-.0005, LED_H*.7) for t in [i*math.tau/LED_SEGMENTS for i in range(LED_SEGMENTS)]]
-    lv.append((0, 0, LED_H))
+    # Status light lens: a short hexagonal prism, flat top, open bottom (buried in the bezel).
     n = LED_SEGMENTS
+    lv = [(LED_R*math.cos(t), LED_R*math.sin(t), z)
+          for z in (-.0005, LED_H) for t in [i*math.tau/n for i in range(n)]]
     lf = [(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]
-    lf += [(n+i, n+(i+1) % n, 2*n) for i in range(n)]
-    lf.append(tuple(reversed(range(n))))
+    lf.append(tuple(range(n, 2*n)))
     led = make_mesh(PREFIX + 'StatusLight_authoring', lv, lf)
-    led.shade_smooth()
     led.materials.append(mats['Led'])
     uv = led.uv_layers.new(name='UVMap')
     for li in range(len(led.loops)):

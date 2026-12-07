@@ -5,22 +5,25 @@ the screen glass, the picking twin, the orientation marker, the status light, an
 sets with their textures packed. Nothing
 from Core is used. `Charcoal-preview.png` and `Beige-preview.png` show both finishes.
 
-The part is a cockpit-scale flat screen: 0.28 × 0.23 m outside, 31.5 mm deep, with a slim rounded
-bezel (about 12 mm) whose inner edge slopes down to the glass like a CRT bezel, and a back that
-tapers to the mounting face. The terminal panel area is 0.252 × 0.200 m, 3 mm behind the bezel's
-front face; the glass is 1.5 mm behind the panel and runs under the bezel lip. A small red triangle
+The part is a cockpit-scale flat screen: 0.28 × 0.23 m outside, 31.5 mm deep, with a slim bezel
+(about 14 mm) whose inner edge slopes down to the glass like a CRT bezel, and a back that tapers to
+the mounting face. It is deliberately low poly: the outer corners are single 45° chamfers and every
+surface is flat shaded. The screen opening is a plain rectangle with square corners whose bottom
+edge is exactly the terminal panel area, 0.252 × 0.200 m, so a terminal panel fills it edge to edge
+with no rounded corners to clip. The panel plane is 3 mm behind the bezel's front face; the glass
+is one quad 1.5 mm behind the panel whose edge tucks into the inset slope. A small red triangle
 (10 mm wide, 7 mm tall) inlaid in the top border points down at the screen, its tip just over the
-inset slope, and stands 1.2 mm proud of the front face, so the part's up is visible in the editor. A 3.5 mm status light lens sits on the
-bottom border. The landscape and portrait parts use all of these unchanged; the XML turns the
+inset slope, and stands 1.2 mm proud of the front face, so the part's up is visible in the editor. A 3.5 mm hexagonal status light lens sits on
+the bottom border. The landscape and portrait parts use all of these unchanged; the XML turns the
 bezel and moves the marker and light.
 
 | Mesh | Triangles | Material |
 |---|---:|---|
-| `purrTTY_FlatTerminal_Bezel` | 338 | Charcoal or Beige (per variant) |
-| `purrTTY_FlatTerminal_Screen` | 18 | Screen (near-black glass) |
-| `purrTTY_FlatTerminal_Bezel_VM` (picking) | 28 | none |
-| `purrTTY_FlatTerminal_Marker` (also its picking mesh) | 8 | Red |
-| `purrTTY_FlatTerminal_StatusLight` | 38 | Led (with an emissive map) |
+| `purrTTY_FlatTerminal_Bezel` | 74 | Charcoal or Beige (per variant) |
+| `purrTTY_FlatTerminal_Screen` | 2 | Screen (near-black glass) |
+| `purrTTY_FlatTerminal_Bezel_VM` (picking, a box) | 12 | none |
+| `purrTTY_FlatTerminal_Marker` (also its picking mesh) | 7 | Red |
+| `purrTTY_FlatTerminal_StatusLight` | 16 | Led (with an emissive map) |
 
 Textures are deterministic 64 px diffuse/normal/ORM maps from `terminal_textures.py`; colour maps
 are sRGB, normal and ORM linear, AO/Roughness/Metallic in R/G/B. The Led set adds an all-white
@@ -34,7 +37,7 @@ Authoring frame: metres, the mounting back at z = 0, +Z out of the screen, +Y up
 - The bezel and its picking twin are baked into KSA part space with `(x, y, z) -> (-y, -x, -z)`
   (the same bake as the Unscience Beverage Cooler), so the screen faces part -Z, its top is part -X,
   and the surface-mount connector is the cooler's.
-- The screen is exported in the *screen frame* as a unit rectangle (1.02 overscan). The XML places the
+- The screen is exported in the *screen frame* as a unit rectangle (1.01 overscan). The XML places the
   `Screen` sub-part at the panel centre (`Position Z="-0.0285"`), rotated by `X = pi, Z = -pi/2` (the
   inverse of the bake, which is its own inverse) and scaled to the panel size. That sub-part's frame is
   the in-world terminal's panel frame; see `docs/how-to.md`, "Showing a terminal on a Flat Terminal part".
@@ -42,8 +45,8 @@ Authoring frame: metres, the mounting back at z = 0, +Z out of the screen, +Y up
   front face (the marker's on the top edge's midpoint), and placed with the same rotation.
 
 Every node is exported untransformed (KSA reads meshes, not nodes) and every winding is explicit:
-walls face out, the back cap faces the mount, the glass faces +Z. The bezel is smooth-shaded with
-edges sharper than 35° kept hard.
+walls face out, the back cap faces the mount, the glass faces +Z. Faces buried in the bezel (the
+marker's and the light's bottoms) are left out.
 
 ## Rebuild
 
