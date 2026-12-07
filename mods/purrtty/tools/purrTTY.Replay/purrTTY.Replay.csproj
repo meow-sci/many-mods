@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    purrTTY.Replay — a dev-only, GPU-free harness for the terminal emulator and the TerminalKit grid.
+
+    record: runs a command in a real PTY with purrTTY's own surface answering its queries (so the program
+            sees exactly what it sees in game), records every byte, and snapshots the screen.
+    replay: feeds a recording back through GhosttyTerminalSurface + GridBuilder and snapshots it.
+    Snapshots are PNGs rasterised on the CPU from the GridGeometry the GPU would draw, plus a JSON dump
+    of the frame's kitty placements. Never part of a release: it is not in the mod's payload.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>purrTTY.Replay</AssemblyName>
+    <RootNamespace>PurrTTY.Replay</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- A dev tool runs outside the game: copy the BRUTAL logging assembly purrTTY.Logging needs. -->
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="purrTTY.Replay.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
+    <ProjectReference Include="../../vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
+    <ProjectReference Include="../../../../libs/TerminalKit/src/TerminalKit.Text/TerminalKit.Text.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../src/purrTTY.GameMod/TerminalFonts/DepartureMonoNerdFont-Regular.otf" Link="Fonts/DepartureMonoNerdFont-Regular.otf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Logging" />
+  </ItemGroup>
+
+</Project>

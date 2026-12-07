@@ -44,6 +44,9 @@
     <Project Path="mods/purrtty/src/purrTTY.Logging/purrTTY.Logging.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
   </Folder>
+  <Folder Name="/purrtty/tools/">
+    <Project Path="mods/purrtty/tools/purrTTY.Replay/purrTTY.Replay.csproj" />
+  </Folder>
   <Folder Name="/purrtty/tests/">
     <Project Path="mods/purrtty/tests/purrTTY.CustomShellContract.Tests/purrTTY.CustomShellContract.Tests.csproj" />
     <Project Path="mods/purrtty/tests/purrTTY.CustomShells.Tests/purrTTY.CustomShells.Tests.csproj" />
