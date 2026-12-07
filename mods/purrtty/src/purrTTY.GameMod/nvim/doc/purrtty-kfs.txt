@@ -105,11 +105,14 @@ finds its Lua modules relative to its own location.
 kc      `*.c` and `*.h` below a kFS workspace root (|purrtty-kfs-roots|).
         C files anywhere else keep filetype `c`, so a C language server or
         your C settings never apply to kC files and still apply to ordinary
-        C files. kc buffers get Neovim's C syntax, 'commentstring' `// %s`,
-        C comments, 'cindent' and 'suffixesadd' `.h,.c`. The C tree-sitter
-        parser is registered for kc (|vim.treesitter.language.register()|),
-        so a tree-sitter set-up that handles C handles kC too; set
-        `treesitter = true` to start tree-sitter highlighting yourself.
+        C files. kc buffers get 'commentstring' `// %s`, C comments,
+        'cindent' and 'suffixesadd' `.h,.c`, and are highlighted by
+        tree-sitter with the C parser Neovim ships (registered for kc with
+        |vim.treesitter.language.register()|, so your own tree-sitter set-up
+        treats kC like C). With `treesitter = false`, or when the parser
+        cannot be loaded, they get Neovim's regex C syntax instead.
+        The language server adds semantic tokens on top
+        (|purrtty-kfs-colors|).
 
 kasm    `*.kasm` and `*.kinc` everywhere (no other filetype owns them),
         any letter case. kasm buffers get the shipped `syntax/kasm.vim`
@@ -272,6 +275,11 @@ Nothing is written for a command the server has said it will refuse
                         client, how the server was found, what discovery
                         tried, the server's commands and the program state.
 
+                                                               *:KfsColors*
+:KfsColors              Apply the purrTTY kFS colour scheme now
+                        (|purrtty-kfs-colors|), e.g. after another
+                        |:colorscheme|.
+
                                                               *:KfsRestart*
 :KfsRestart             Stop the kFS clients, forget refused tokens and
                         failed servers, re-detect the filetypes of loaded
@@ -325,7 +333,8 @@ in init.lua although the mod's entry script runs before it), or call
       stdio = true,             -- fall back to `purr-kfs lsp --stdio`
       purr_kfs = 'purr-kfs',    -- that executable (name on PATH, or a path)
       log_max_lines = 10000,    -- lines kept in kfs://log
-      treesitter = false,       -- tree-sitter highlighting in kc buffers
+      treesitter = true,        -- tree-sitter highlighting in kc buffers
+      colorscheme = 'auto',     -- the shipped scheme: 'auto', true or false
       buffer_options = true,    -- false: leave kc/kasm options to you
       initialize_timeout_ms = 5000, -- a new connection's limit
       max_attempts = 3,         -- early ends before an address is dropped
@@ -335,6 +344,28 @@ in init.lua although the mod's entry script runs before it), or call
 are set after every other |FileType| handler, so they win over yours; set
 it to false to keep your own (from an ftplugin or a FileType autocommand).
 Language server attach is not affected.
+
+                                                       *purrtty-kfs-colors*
+`colorscheme`: the mod ships a dark colour scheme, `purrtty_kfs`, that
+gives every kind of kC token its own colour: keywords, types, functions,
+the game's built-in services (`x_*`, `kfs_*`), header constants
+(`X_LIGHT_ON`), the program's own `#define`s, parameters, members, numbers,
+strings and the `printf` conversions inside them, operators and the
+preprocessor. The background is left to the terminal. With `'auto'` it is
+applied once Neovim has started, only when `purr nvim` launched Neovim
+and your configuration set no colour scheme; `true` always applies it,
+`false` never. `PURRTTY_KFS_COLORSCHEME=0` (or `off`, `false`) in the
+environment turns it off too. |:KfsColors| applies it by hand.
+
+The kFS language server sends semantic tokens for kC
+(|lsp-semantic-highlight|) for what the parser cannot know: `function`
+with the modifier `defaultLibrary` for services and library functions,
+`macro` (`defaultLibrary`, `readonly`) for header constants, `macro` for
+the program's own macros (`declaration` on the `#define`), `type`,
+`parameter`, `property` for members, `variable` (`defaultLibrary`) for
+globals such as `sys`, and `formatSpecifier` for `%u` or `%.2f` in
+strings. Any colour scheme can colour them through the `@lsp.type.*` and
+`@lsp.typemod.*` groups.
 
 Everything is namespaced: the augroup `purrtty_kfs`, the LSP client `kfs`,
 the `Kfs*` commands, the buffers `kfs://log` and `kfs://output`, the

@@ -2,6 +2,11 @@
 
 ## 2026-12-07
 
+* (explore/purrtty-kfs only) kC in `purr nvim` gets a full colour theme: tree-sitter C highlighting
+  by default, kC semantic tokens from the language server (`SemanticTokensProvider`) and the shipped
+  `nvim/colors/purrtty_kfs.lua`. Updated [How-to](how-to.md) and
+  [Code navigation](code-navigation.md).
+
 * (explore/purrtty-kfs only, never merged) Revived the kFS experiment from the old purrTTY
   repository: the `purrTTY.Kfs*` projects under `src/` and `tests/`, `src/purrTTY.GameMod/Kfs/` and
   `nvim/`, the kFS knowledge bundle in [kfs/](kfs/index.md) and its plan and spikes in `plans/kfs/`.

@@ -15,6 +15,7 @@ return function(T)
   T.settle()
   r.ft = vim.bo[b].filetype
   r.syntax = vim.bo[b].syntax
+  r.treesitter = vim.treesitter.highlighter.active[b] ~= nil
   r.clients = #vim.lsp.get_clients({ bufnr = b })
   r.none_messages = #T.messages_with('no language server found')
   r.build = T.command('KfsBuild')

@@ -11,8 +11,8 @@ public static class StandardFeatures
 {
     /// <summary>
     /// Registers the standard feature providers on <paramref name="server"/>: a
-    /// <see cref="HoverProvider"/> and a <see cref="CompletionProvider"/> (trigger characters
-    /// <see cref="CompletionProvider.Triggers"/>). Call it before the server reads the client's
+    /// <see cref="HoverProvider"/>, a <see cref="CompletionProvider"/> (trigger characters
+    /// <see cref="CompletionProvider.Triggers"/>) and kC semantic tokens (<see cref="SemanticTokensProvider"/>). Call it before the server reads the client's
     /// <c>initialize</c>: capabilities are computed from what is registered and then frozen.
     /// </summary>
     /// <remarks>
@@ -26,6 +26,7 @@ public static class StandardFeatures
         ArgumentNullException.ThrowIfNull(server);
         server.Features.Add(new HoverProvider());
         server.Features.Add(new CompletionProvider());
+        SemanticTokensProvider.AddTo(server);
 
         IKfsLanguageHost host = server.Host;
         void Warm() => Task.Run(() =>

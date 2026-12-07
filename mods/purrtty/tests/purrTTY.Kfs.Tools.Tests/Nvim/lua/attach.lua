@@ -6,8 +6,12 @@ return function(T)
   local b1 = vim.api.nvim_get_current_buf()
   local c1 = T.attached(b1)
   r.bad = { ft = vim.bo[b1].filetype, diagnostics = T.wait_diagnostics(b1), encoding = c1.offset_encoding }
-  T.wait('kc buffer options', function() return vim.b[b1].purrtty_kfs == 'kc' and vim.bo[b1].syntax == 'c' end)
-  r.kc = { syntax = vim.bo[b1].syntax, commentstring = vim.bo[b1].commentstring, cindent = vim.bo[b1].cindent }
+  -- kC is highlighted by tree-sitter (Neovim's C parser), so no regex syntax runs underneath.
+  T.wait('kc buffer options', function()
+    return vim.b[b1].purrtty_kfs == 'kc' and vim.treesitter.highlighter.active[b1] ~= nil and vim.bo[b1].syntax == ''
+  end)
+  r.kc = { syntax = vim.bo[b1].syntax, treesitter = vim.treesitter.highlighter.active[b1] ~= nil,
+    commentstring = vim.bo[b1].commentstring, cindent = vim.bo[b1].cindent }
 
   local b2 = T.edit(a.ok)
   local c2 = T.attached(b2)

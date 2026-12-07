@@ -29,10 +29,10 @@ function M.setup(buf, ft)
     if not registered then
       registered = true
       -- The C tree-sitter parser serves kC (Neovim ships it); a player's tree-sitter set-up then
-      -- treats kc like c. Highlighting itself is started only on request (treesitter = true).
+      -- treats kc like c. Highlighting starts unless the treesitter option is false.
       pcall(vim.treesitter.language.register, 'c', 'kc')
     end
-    if kfs().config().treesitter then pcall(vim.treesitter.start, buf, 'c') end
+    if kfs().config().treesitter ~= false then M.treesitter(buf) end
   else
     bo.commentstring = '; %s'
     bo.comments = ':;'
@@ -44,12 +44,25 @@ function M.setup(buf, ft)
   vim.b[buf].purrtty_kfs = ft
 end
 
+--- Starts tree-sitter highlighting with the C parser in a kC buffer (Neovim ships the parser and
+--- its queries); returns false (Vim's C syntax stays) when the parser cannot be loaded.
+function M.treesitter(buf)
+  if vim.treesitter.highlighter.active[buf] then return true end
+  local ok = pcall(vim.treesitter.start, buf, 'c')
+  return ok and vim.treesitter.highlighter.active[buf] ~= nil
+end
+
 --- Runs after a Syntax event for kc/kasm: kC gets Neovim's C syntax; kASM gets the shipped
 --- syntax file, sourced by path unless a syntax/kasm.vim on 'runtimepath' already loaded.
 function M.syntax(buf)
   if not api.nvim_buf_is_valid(buf) then return end
   local syn = vim.bo[buf].syntax
   if syn == 'kc' then
+    -- Tree-sitter highlights this buffer: no regex syntax underneath.
+    if vim.treesitter.highlighter.active[buf] then
+      vim.bo[buf].syntax = ''
+      return
+    end
     api.nvim_buf_call(buf, function() vim.bo.syntax = 'c' end)
   elseif syn == 'kasm' and vim.b[buf].current_syntax ~= 'kasm' then
     api.nvim_buf_call(buf, function()

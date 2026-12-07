@@ -43,8 +43,13 @@ local defaults = {
   purr_kfs = 'purr-kfs',
   -- Lines kept in the :KfsLog buffer.
   log_max_lines = 10000,
-  -- Start tree-sitter highlighting (the C parser) in kC buffers.
-  treesitter = false,
+  -- Start tree-sitter highlighting (Neovim's bundled C parser) in kC buffers; false keeps Vim's
+  -- regex C syntax.
+  treesitter = true,
+  -- The purrTTY kFS colour scheme (colors/purrtty_kfs.lua): 'auto' applies it when purrTTY started
+  -- this Neovim (`purr nvim`) and the player's configuration chose no colour scheme; true always;
+  -- false never. PURRTTY_KFS_COLORSCHEME=0 in the environment turns it off as well.
+  colorscheme = 'auto',
   -- Set the buffer options of kc/kasm buffers ('commentstring', 'cindent', ...). false: leave them
   -- to your own FileType handlers or ftplugin (these run after them otherwise and would win).
   buffer_options = true,
@@ -929,6 +934,44 @@ local function setup_commands()
   cmd('KfsRestart', 'restart', { nargs = 0, desc = 'kFS: reconnect (discover the language server again)' })
 end
 
+-- ------------------------------------------------------------------ colour scheme
+
+--- The shipped colour scheme file.
+function M.colorscheme_file()
+  return state.dir .. '/colors/purrtty_kfs.lua'
+end
+
+--- True when the shipped colour scheme should be applied now (see the `colorscheme` option).
+function M.wants_colorscheme()
+  local choice = M.config().colorscheme
+  local env = vim.env.PURRTTY_KFS_COLORSCHEME
+  if env == '0' or env == 'off' or env == 'false' or choice == false then return false end
+  if choice == true then return true end
+  -- 'auto': only in a Neovim purrTTY launched, and only if nothing else chose a scheme.
+  return nonempty(vim.env.PURRTTY_KFS_NVIM) ~= nil and vim.g.colors_name == nil
+end
+
+--- Applies the shipped colour scheme (also :KfsColors).
+function M.apply_colorscheme()
+  local ok, err = pcall(dofile, M.colorscheme_file())
+  if not ok then M.notify('could not load the colour scheme: ' .. tostring(err), levels.WARN, 'colors') end
+  return ok
+end
+
+local function setup_colorscheme()
+  -- After the player's configuration (this runs from --cmd, before it), so their choice wins.
+  local function maybe()
+    if M.wants_colorscheme() then M.apply_colorscheme() end
+  end
+  if vim.v.vim_did_enter == 1 then
+    maybe()
+  else
+    api.nvim_create_autocmd('VimEnter', { once = true, desc = 'purrTTY kFS: colour scheme', callback = maybe })
+  end
+  api.nvim_create_user_command('KfsColors', function() M.apply_colorscheme() end,
+    { nargs = 0, desc = 'kFS: apply the purrTTY kFS colour scheme' })
+end
+
 -- ------------------------------------------------------------------ setup
 
 --- Sets everything up once; later calls only merge `opts` into the configuration.
@@ -949,6 +992,7 @@ function M.setup(opts)
 
   setup_filetypes()
   setup_commands()
+  setup_colorscheme()
 
   local group = api.nvim_create_augroup(GROUP, { clear = true })
   api.nvim_create_autocmd('FileType', {

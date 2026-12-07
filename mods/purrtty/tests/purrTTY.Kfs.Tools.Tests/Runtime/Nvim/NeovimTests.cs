@@ -54,7 +54,8 @@ public sealed class NeovimTests : ToolsRuntimeFixture
         Assert.That(r["bad"]!["ft"]!.GetValue<string>(), Is.EqualTo("kc"));
         Assert.That(r["bad"]!["encoding"]!.GetValue<string>(), Is.EqualTo("utf-16"));
         Assert.That((r["bad"]!["diagnostics"] as JsonArray)!.Select(Diag), Is.EqualTo(new[] { "4:21-28 KC-E003" }), () => r.ToJsonString());
-        Assert.That(r["kc"]!["syntax"]!.GetValue<string>(), Is.EqualTo("c"));
+        Assert.That(r["kc"]!["treesitter"]!.GetValue<bool>(), Is.True, "kC is highlighted by tree-sitter with the C parser");
+        Assert.That(r["kc"]!["syntax"]!.GetValue<string>(), Is.Empty, "no regex syntax under tree-sitter");
         Assert.That(r["kc"]!["commentstring"]!.GetValue<string>(), Is.EqualTo("// %s"));
         Assert.That(r["kc"]!["cindent"]!.GetValue<bool>(), Is.True);
 
@@ -83,7 +84,7 @@ public sealed class NeovimTests : ToolsRuntimeFixture
         Assert.That(r["setup_calls"]!.GetValue<int>(), Is.EqualTo(1));
         Assert.That(Array(r, "commands").Select(c => c!.GetValue<string>()), Is.EqualTo(new[]
         {
-            "KfsBuild", "KfsInfo", "KfsLoad", "KfsLog", "KfsManual", "KfsParts", "KfsReset", "KfsRestart", "KfsStart", "KfsStop", "KfsTarget", "KfsVerb",
+            "KfsBuild", "KfsColors", "KfsInfo", "KfsLoad", "KfsLog", "KfsManual", "KfsParts", "KfsReset", "KfsRestart", "KfsStart", "KfsStop", "KfsTarget", "KfsVerb",
         }));
         Assert.That(Array(r, "messages"), Is.Empty, "nothing to say when everything works");
         Assert.That(server.Initializes, Is.EqualTo(1));
@@ -384,7 +385,8 @@ public sealed class NeovimTests : ToolsRuntimeFixture
         using NvimRun run = sb.Start("none", root, bad, server: null, options: FastRetry);
         JsonObject r = run.Finish();
         Assert.That(r["ft"]!.GetValue<string>(), Is.EqualTo("kc"));
-        Assert.That(r["syntax"]!.GetValue<string>(), Is.EqualTo("c"));
+        Assert.That(r["treesitter"]!.GetValue<bool>(), Is.True, "highlighting needs no server");
+        Assert.That(r["syntax"]!.GetValue<string>(), Is.Empty);
         Assert.That(r["clients"]!.GetValue<int>(), Is.Zero);
         Assert.That(r["none_messages"]!.GetValue<int>(), Is.EqualTo(1), () => r.ToJsonString());
         Assert.That(r["build"]!["ok"]!.GetValue<bool>(), Is.False);
@@ -692,7 +694,7 @@ public sealed class NeovimTests : ToolsRuntimeFixture
 
         string text = File.ReadAllText(Path.Combine(doc, "purrtty-kfs.txt"));
         var tags = File.ReadAllLines(Path.Combine(doc, "tags")).Select(l => l.Split('\t')[0]).ToHashSet(StringComparer.Ordinal);
-        foreach (string command in new[] { "KfsBuild", "KfsLoad", "KfsStart", "KfsStop", "KfsReset", "KfsTarget", "KfsParts", "KfsManual", "KfsVerb", "KfsLog", "KfsInfo", "KfsRestart" })
+        foreach (string command in new[] { "KfsBuild", "KfsLoad", "KfsStart", "KfsStop", "KfsReset", "KfsTarget", "KfsParts", "KfsManual", "KfsVerb", "KfsLog", "KfsInfo", "KfsRestart", "KfsColors" })
         {
             Assert.That(tags, Does.Contain(":" + command), "every command has a tag");
         }

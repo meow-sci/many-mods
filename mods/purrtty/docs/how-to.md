@@ -419,6 +419,13 @@ language server the mod runs.
 - **When Neovim exits:** the window (or tab, or in-world terminal) closes by itself when Neovim
   exits normally. When it exits with an error — it crashed at start, a wrapper could not run it —
   the terminal stays, with the error on screen and " (exit N)" in its tab.
+- **Colours:** kC buffers are highlighted by tree-sitter with the C parser Neovim ships, the
+  language server adds semantic tokens (the game's `x_*`/`kfs_*` services, header constants such as
+  `X_LIGHT_PRESENT`, the program's own `#define`s, parameters, members, `printf` conversions), and
+  `purr nvim` applies the shipped `purrtty_kfs` colour scheme, which gives each kind its own colour
+  and leaves the background to the terminal. It is applied only when your own configuration chose
+  no colour scheme; `PURRTTY_KFS_COLORSCHEME=0` or `colorscheme = false` in `vim.g.purrtty_kfs`
+  turns it off, `:KfsColors` applies it by hand (`:help purrtty-kfs-colors`).
 - **What the launch does:** the terminal is named `kFS: <file>`; with the game's kFS prototype on
   and a vehicle under control, `kfs` is pointed at that vehicle, so the editor's diagnostics use
   its layout; the terminal is **not** saved into layouts (reopen it from the menu instead).

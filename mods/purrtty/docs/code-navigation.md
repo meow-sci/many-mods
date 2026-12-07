@@ -254,8 +254,10 @@ assembler. JSON-RPC is hand-written over `System.Text.Json`; the project has no 
   `<vehicle.h>` and the members of `commands`, `sensors` and the message structs for the current
   build target), `MemberShape.cs`, `IndexEntry.cs`, `StaticTables.cs` (the fixed vocabularies no
   game table holds).
-- `Features/` — `StandardFeatures.cs` (`AddTo(server)`: hover and completion, every host),
-  `HoverProvider.cs`, `CompletionProvider.cs` (+ `CompletionList.cs`, `PositionRequest.cs`,
+- `Features/` — `StandardFeatures.cs` (`AddTo(server)`: hover, completion and kC semantic tokens,
+  every host), `SemanticTokensProvider.cs` (`textDocument/semanticTokens/full`: a kC lexer that
+  classifies services, header macros and types from the index, the document's macros, parameters,
+  members, project symbols and `printf` conversions), `HoverProvider.cs`, `CompletionProvider.cs` (+ `CompletionList.cs`, `PositionRequest.cs`,
   `ProjectSymbols.cs`, `SourceScan.cs`, `Words.cs`), `HostFeatures.cs` (`AddTo(server, options)`:
   what a host that can act on the game adds — the commands, `purrtty/subscribe`, `purrtty/status`
   and the `experimental.purrtty` capability), `CommandProvider.cs` (`KfsCommands`: `kfs.build`,
@@ -325,8 +327,11 @@ assembler. JSON-RPC is hand-written over `System.Text.Json`; the project has no 
 - `lua/purrtty_kfs/init.lua` — filetypes (`kc` for `*.c`/`*.h` below a kFS workspace root, `kasm`
   for `*.kasm`/`*.kinc`), workspace roots, finding the language server (environment → server info
   file → `purr-kfs lsp --stdio` → none), attaching, reconnecting; `buffer.lua` (buffer options and
-  syntax), `commands.lua` (the `:Kfs*` commands), `log.lua` (the `kfs://log` buffer, the
+  tree-sitter or syntax), `commands.lua` (the `:Kfs*` commands), `log.lua` (the `kfs://log` buffer, the
   `purrtty/*` feeds, `status()`), `text.lua` (makes text from a server safe to show).
+- `colors/purrtty_kfs.lua` — the colour scheme `purr nvim` applies (`colorscheme` option,
+  `:KfsColors`): Vim syntax groups, tree-sitter captures and the server's `@lsp.type.*` /
+  `@lsp.typemod.*` groups, no background.
 - `syntax/kasm.vim` — generated from the game's opcode table and assembler by a test and checked
   in (see "Snapshots" in [build-and-test.md](build-and-test.md)); `doc/purrtty-kfs.txt` — the
   Neovim help file, the user-level reference for all of the above.
