@@ -82,9 +82,10 @@ The in-world subsystem is a **thin coordinator + per-instance objects**: `InWorl
 (coordinator; owns `List<InWorldTerminalInstance>`, focus arbitration, the deferred-teardown queue,
 and the render-postfix statics `Active`/`Instance`/`IsInputFocused`) over `InWorldTerminalInstance`
 (dedicated shell + a TerminalKit world grid + an `InWorldQuad` placement each). The manager is driven
-from two StarMap hooks: `OnAfterGui` (manager UI, focus, picking and input, which need an ImGui frame)
-and `OnFrame`, from `[StarMapAfterOnFrame]`, which ticks every instance's shell and grid and also runs
-while the game UI is hidden (F2). An instance owns no GPU
+from two StarMap hooks and one patch: `OnAfterGui` (manager UI), `OnFrame`, from `[StarMapAfterOnFrame]`,
+which ticks every instance's shell and grid, and `TickInput` (focus, picking and input, which need an
+ImGui frame), from `InWorldInputPatch`, a postfix on `Program.OnDrawUiConsole`. The last two also run
+while the game UI is hidden (F2), so the panels can be clicked and typed into then. An instance owns no GPU
 object of its own: its grid's instance buffers come from the shared `TerminalGpu` renderer, which
 retires them on dispose and frees them once no frame in flight uses them. In-world terminals are
 **session-only** — created fresh via the dialog, never persisted as singletons (no `purrtty-inworld.toml`)

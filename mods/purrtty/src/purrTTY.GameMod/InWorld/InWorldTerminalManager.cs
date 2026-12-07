@@ -218,9 +218,12 @@ public sealed class InWorldTerminalManager : IDisposable
 
     /// <summary>
     ///     Per frame on the main thread (StarMap <c>OnAfterGui</c>, so not while the game UI
-    ///     is hidden): draws the manager UI, processes a deferred dev-gate create, prunes
-    ///     failed instances, and arbitrates focus + input forwarding (ImGui IO is valid only
-    ///     here). The instances tick in <see cref="OnFrame"/>.
+    ///     is hidden): draws the manager UI, processes a deferred dev-gate create and prunes
+    ///     failed instances. Focus and input run in <see cref="TickInput"/>, which
+    ///     <see cref="Patches.InWorldInputPatch"/> calls every frame, the UI hidden (F2) or not:
+    ///     the panels are part of the scene, so clicking and typing into them must not depend on
+    ///     the HUD. Only if that patch did not apply does this method call it instead. The
+    ///     instances tick in <see cref="OnFrame"/>.
     /// </summary>
     public void OnAfterGui(double dt)
     {
@@ -240,14 +243,28 @@ public sealed class InWorldTerminalManager : IDisposable
 
         PruneFailed();
 
+        if (!Patches.InWorldInputPatch.Applied)
+        {
+            TickInput();
+        }
+    }
+
+    /// <summary>
+    ///     Click-to-focus and keyboard/mouse forwarding for the in-world panels, once per frame
+    ///     inside the game's ImGui frame (its IO is valid only there). Called by
+    ///     <see cref="Patches.InWorldInputPatch"/> whether or not the game UI is shown.
+    /// </summary>
+    public void TickInput()
+    {
         if (!Active || _instances.Count == 0)
         {
             return;
         }
 
         // Mutually exclusive with 2D-window focus: if a 2D terminal owns the keyboard
-        // this frame, no quad does (prevents double-input).
-        if (GhosttyTerminalController.IsAnyTerminalActive)
+        // this frame, no quad does (prevents double-input). The 2D windows are not drawn
+        // while the game UI is hidden, so their focus flag is stale then and is ignored.
+        if (Program.DrawUI && GhosttyTerminalController.IsAnyTerminalActive)
         {
             _focused = null;
         }

@@ -2,6 +2,10 @@
 
 ## 2026-12-06
 
+* In-world terminals can be clicked and typed into with the game UI hidden (F2): they are part of the
+  scene, so focus and input no longer stop with the HUD (`InWorldInputPatch`). Updated
+  [Gotchas](gotchas.md) 41, [Architecture](architecture.md), [Code navigation](code-navigation.md)
+  and [Text renderer](text-renderer.md).
 * The Flat Terminal's bezel is about 30% slimmer around the same screen (now 0.272 × 0.221 m
   outside) and its outer corners are small curves instead of deep 45° cuts. The red triangle and the
   status light are a little smaller to fit the slimmer border.

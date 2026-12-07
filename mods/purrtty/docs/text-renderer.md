@@ -90,7 +90,7 @@ purrTTY.Display/Rendering
 1. Every game frame `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]`) calls
    `InWorldTerminalManager.OnFrame(dt)`, which calls each live instance's `Frame`. That hook also runs
    while the game UI is hidden (F2), when `OnAfterGui` does not run (gotcha 41); `OnAfterGui` keeps only
-   the manager UI, focus and input. It is a postfix on `Program.OnFrame`, which has already rendered,
+   the manager UI, and focus and input run in `InWorldInputPatch`, also with the UI hidden. It is a postfix on `Program.OnFrame`, which has already rendered,
    so the scene pass draws what this tick built one frame later. `InWorldTerminalInstance.Frame` calls
    `InWorldTerminalRenderer.Tick(record.Cols, record.Rows)`: it
    resizes the session when cols/rows changed (a resize is only this record change: no GPU rebuild, no

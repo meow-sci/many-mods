@@ -137,8 +137,8 @@ public class TerminalMod
                 _controller.Render();
             }
 
-            // In-world terminals: manager UI, focus and input (ImGui IO is valid only here).
-            // Their shells tick in OnAfterFrame.
+            // In-world terminals: manager UI. Their focus and input run every frame in
+            // InWorldInputPatch (also with the game UI hidden); their shells tick in OnAfterFrame.
             _inWorld?.OnAfterGui(dt);
         }
         catch (Exception ex)

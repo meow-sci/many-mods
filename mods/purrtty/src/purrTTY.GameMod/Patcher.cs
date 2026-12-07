@@ -35,6 +35,8 @@ internal static class Patcher
     typeof(RenderTranslucencyPassPatch),
     // The main view's panels draw after bloom when this applies (see GizmoPassPatch).
     typeof(GizmoPassPatch),
+    // In-world click-to-focus and typing every frame, also with the game UI hidden (F2).
+    typeof(InWorldInputPatch),
     // Flat Terminal status light: red instead of dark when switched off.
     typeof(StatusLightPatch),
   };
@@ -62,6 +64,10 @@ internal static class Patcher
     try
     {
       harmony.CreateClassProcessor(type).Patch();
+      if (type == typeof(InWorldInputPatch))
+      {
+        InWorldInputPatch.MarkApplied();
+      }
       if (type == typeof(GizmoPassPatch))
       {
         if (GizmoPassPatch.HasForeignSkippingPrefix(harmony.Id, out string owners))
@@ -101,6 +107,7 @@ internal static class Patcher
     Patch01.Reset();
     Patch04_MouseBindingGate.Reset();
     GizmoPassPatch.Reset();
+    InWorldInputPatch.Reset();
     purrTTY.GameMod.InWorld.Display.KsaSceneOutput.Reset();
   }
 }

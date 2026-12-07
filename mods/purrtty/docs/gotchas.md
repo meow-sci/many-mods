@@ -662,9 +662,13 @@ tags: [gotchas, design, threading, rendering]
     instance's `Frame` → `InWorldTerminalRenderer.Tick` (drain the PTY, resize, rebuild changed rows).
     A failure there retires that instance, like a failed draw. Ticking from `OnAfterGui` froze every
     panel with the UI hidden (the scene pass still drew them, with stale text). Keep in `OnAfterGui`
-    only what needs an ImGui frame: the manager UI, the deferred dev-gate create (it measures the font
-    cell), picking, focus and input. The postfix runs after `Program.OnFrame` has rendered, so the scene
-    pass draws a tick's grid one frame later, which is harmless.
+    only the manager UI and the deferred dev-gate create (it measures the font cell). The postfix runs
+    after `Program.OnFrame` has rendered, so the scene pass draws a tick's grid one frame later, which
+    is harmless. Picking, focus and input need an ImGui frame but must not depend on the HUD either:
+    `InWorldInputPatch` runs `InWorldTerminalManager.TickInput` in a postfix on
+    `Program.OnDrawUiConsole`, which KSA calls every frame inside the ImGui frame (after the UI, before
+    `ImGui.Render`) whatever `Program.DrawUI` is. With the UI hidden the 2D windows are not drawn, so
+    their stale focus flag is ignored there. If the patch fails, `OnAfterGui` runs the input as before.
 
 42. **In-world panel colours go through the inverse of KSA's tone mapping, and the main view draws them
     after bloom.** The scene is HDR and KSA exposes and tone-maps it (`Program.TonemapData`: tone mapper,
