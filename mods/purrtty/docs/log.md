@@ -2,6 +2,9 @@
 
 ## 2026-12-06
 
+* The Flat Terminal's bezel is about 30% slimmer around the same screen (now 0.272 × 0.221 m
+  outside) and its outer corners are small curves instead of deep 45° cuts. The red triangle and the
+  status light are a little smaller to fit the slimmer border.
 * In-world terminals show again on the macOS port: its overlay optimisation skipped the pass they
   drew in whenever no gizmo was on screen, so every panel was invisible. purrTTY now notices a hook
   that can skip that pass and draws the panels earlier instead. Updated [Gotchas](gotchas.md) 42.

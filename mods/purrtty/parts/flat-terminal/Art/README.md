@@ -5,21 +5,21 @@ the screen glass, the picking twin, the orientation marker, the status light, an
 sets with their textures packed. Nothing
 from Core is used. `Charcoal-preview.png` and `Beige-preview.png` show both finishes.
 
-The part is a cockpit-scale flat screen: 0.28 × 0.23 m outside, 31.5 mm deep, with a slim bezel
-(about 14 mm) whose inner edge slopes down to the glass like a CRT bezel, and a back that tapers to
-the mounting face. It is deliberately low poly: the outer corners are single 45° chamfers and every
+The part is a cockpit-scale flat screen: 0.272 × 0.221 m outside, 31.5 mm deep, with a slim bezel
+(about 10 mm) whose inner edge slopes down to the glass like a CRT bezel, and a back that tapers to
+the mounting face. It is deliberately low poly: each outer corner is a small three-segment arc (8 mm radius) and every
 surface is flat shaded. The screen opening is a plain rectangle with square corners whose bottom
 edge is exactly the terminal panel area, 0.252 × 0.200 m, so a terminal panel fills it edge to edge
 with no rounded corners to clip. The panel plane is 3 mm behind the bezel's front face; the glass
 is one quad 1.5 mm behind the panel whose edge tucks into the inset slope. A small red triangle
-(10 mm wide, 7 mm tall) inlaid in the top border points down at the screen, its tip just over the
-inset slope, and stands 1.2 mm proud of the front face, so the part's up is visible in the editor. A 3.5 mm hexagonal status light lens sits on
+(8 mm wide, 5.5 mm tall) inlaid in the top border points down at the screen, its tip just over the
+inset slope, and stands 1.2 mm proud of the front face, so the part's up is visible in the editor. A 3 mm hexagonal status light lens sits on
 the bottom border. The landscape and portrait parts use all of these unchanged; the XML turns the
 bezel and moves the marker and light.
 
 | Mesh | Triangles | Material |
 |---|---:|---|
-| `purrTTY_FlatTerminal_Bezel` | 74 | Charcoal or Beige (per variant) |
+| `purrTTY_FlatTerminal_Bezel` | 138 | Charcoal or Beige (per variant) |
 | `purrTTY_FlatTerminal_Screen` | 2 | Screen (near-black glass) |
 | `purrTTY_FlatTerminal_Bezel_VM` (picking, a box) | 12 | none |
 | `purrTTY_FlatTerminal_Marker` (also its picking mesh) | 7 | Red |

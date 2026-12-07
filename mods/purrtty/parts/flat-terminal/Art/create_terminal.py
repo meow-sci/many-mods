@@ -38,39 +38,47 @@ PANEL_Z = .0285
 GLASS_DZ = -.0015
 GLASS_OVERSCAN = 1.01  # the glass edge tucks into the inset slope so no gap shows at an angle
 
-# Bezel shell, back to front: (width, height, corner chamfer, z). Deliberately low poly: the
-# outer corners are single 45 degree chamfers, and the opening is a plain rectangle with
-# square (90 degree) corners whose bottom edge is exactly the panel size, so a terminal panel
-# fills it edge to edge with nothing to clip.
+# Bezel shell, back to front: (width, height, corner radius, z). Deliberately low poly: each
+# outer corner is a three-segment arc (CORNER_SEGMENTS), the rows' radii concentric where the
+# rows are, and the opening is a plain rectangle with square (90 degree) corners whose bottom
+# edge is exactly the panel size, so a terminal panel fills it edge to edge with nothing to
+# clip. The border is slim: 9.8 mm at the sides and 10.5 mm at top and bottom.
 BEZEL = [
-    (.258, .208, .010, .000),   # back plate (capped)
-    (.280, .230, .018, .010),   # back chamfer
-    (.280, .230, .018, .028),   # side wall
-    (.272, .222, .014, .0315),  # front chamfer
-    (.262, .210, 0, .0315),     # flat front face, square inner edge
+    (.2562, .2056, .0015, .000),   # back plate (capped)
+    (.2716, .2210, .008, .010),    # back chamfer
+    (.2716, .2210, .008, .028),    # side wall
+    (.2660, .2154, .0052, .0315),  # front chamfer
+    (.2590, .2070, 0, .0315),      # flat front face, square inner edge
     (PANEL_W, PANEL_H, 0, .0265),  # CRT-style inset slope down to the glass
 ]
+OUTER_W, OUTER_H = .2716, .2210
+CORNER_SEGMENTS = 3
 FRONT_Z = .0315  # the bezel's flat front face
 
 # Red orientation triangle inlaid in the top border, pointing down at the screen: origin on the
-# top edge of the front face. Its base is on the flat face's outer edge, its tip just over the
+# top edge of the side wall. Its base is on the flat face's outer edge, its tip just over the
 # inset slope; it stands 1.2 mm proud of the face and is sunk 3.5 mm into the bezel.
-MARKER_BASE_Y, MARKER_APEX_Y, MARKER_HALF_W = -.005, -.012, .005
+MARKER_BASE_Y, MARKER_APEX_Y, MARKER_HALF_W = -.003, -.0085, .004
 MARKER_Z0, MARKER_Z1 = -.0035, .0012
-MARKER_LANDSCAPE = (0, .115)  # where the origin sits in the landscape screen frame
+MARKER_LANDSCAPE = (0, OUTER_H / 2)  # where the origin sits in the landscape screen frame
 
-# Status light: a 3.5 mm hexagonal lens on the bottom border's flat face, 1.5 mm proud.
-LED_R, LED_H, LED_SEGMENTS = .00175, .0015, 6
-LED_LANDSCAPE = (.105, -.108)
+# Status light: a 3 mm hexagonal lens centred on the bottom border's flat face, 1.5 mm proud.
+LED_R, LED_H, LED_SEGMENTS = .0015, .0015, 6
+LED_LANDSCAPE = (.105, -.1056)
 
 
-def ring(width, height, chamfer, z):
-    """Rectangle with chamfered corners, counter-clockwise seen from +Z: always 8 points, so
-    rings loft into each other; a square ring (chamfer 0) repeats each corner, and make_mesh
-    merges the repeats."""
-    w, h, c = width / 2, height / 2, chamfer
-    return [(x, y, z) for x, y in ((w, h-c), (w-c, h), (-w+c, h), (-w, h-c),
-                                   (-w, -h+c), (-w+c, -h), (w-c, -h), (w, -h+c))]
+def ring(width, height, radius, z):
+    """Rectangle with rounded corners, counter-clockwise seen from +Z: each corner is an arc of
+    CORNER_SEGMENTS straight segments, so every ring has the same point count and rings loft
+    into each other; a square ring (radius 0) repeats each corner, and make_mesh merges the
+    repeats."""
+    w, h, r, n = width / 2, height / 2, radius, CORNER_SEGMENTS
+    points = []
+    for corner, (cx, cy) in enumerate(((w-r, h-r), (-w+r, h-r), (-w+r, -h+r), (w-r, -h+r))):
+        for i in range(n + 1):
+            t = (corner + i / n) * math.pi / 2
+            points.append((cx + r * math.cos(t), cy + r * math.sin(t), z))
+    return points
 
 
 def loft(rows, cap_back=True, cap_front=False):
@@ -146,7 +154,7 @@ def build():
         uv.data[li].uv = (p.x + .5, p.y + .5)
 
     # Coarse picking twin: the outer envelope as a box.
-    pv, pf = loft([(.280, .230, 0, .0), (.280, .230, 0, .0315)], cap_back=True, cap_front=True)
+    pv, pf = loft([(OUTER_W, OUTER_H, 0, .0), (OUTER_W, OUTER_H, 0, .0315)], cap_back=True, cap_front=True)
     picking = make_mesh(PREFIX + 'Bezel_VM_authoring', pv, pf, recalc=True)
 
     # Orientation marker: a triangular prism, explicitly wound (CCW seen from outside). No

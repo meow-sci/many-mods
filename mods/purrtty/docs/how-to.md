@@ -89,7 +89,7 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
 
 ## Showing a terminal on a Flat Terminal part
 - The **Flat Terminal (Landscape)** and **Flat Terminal (Portrait)** parts (purrTTY tag, also under
-  Electrical; Charcoal and Beige variants each) are a 0.28 × 0.23 m surface-mount screen, about
+  Electrical; Charcoal and Beige variants each) are a 0.272 × 0.221 m surface-mount screen, about
   31 mm deep, turned either way. A small red triangle inlaid in the top border, barely proud of it, points down at the
   screen so you can tell which way is up in the editor. Place them like any surface part. Both are
   XML over the same meshes, textures and sub-parts (`Bezel`, `Screen`, `Marker`, `StatusLight`): the

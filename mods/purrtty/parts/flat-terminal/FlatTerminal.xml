@@ -110,22 +110,22 @@
         </Transform>
       </SubPart>
       <SubPart Key="Marker" Ref="purrTTY_FlatTerminal_Marker">
-        <Transform><Position X="-0.115" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+        <Transform><Position X="-0.1105" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
       </SubPart>
       <SubPart Key="StatusLight" Ref="purrTTY_FlatTerminal_StatusLight">
-        <Transform><Position X="0.108" Y="-0.105" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+        <Transform><Position X="0.1056" Y="-0.105" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
       </SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount"><Transform><Rotation Y="-1.57079632679" /></Transform><Flags>ToSurface</Flags></Connector>
     </Connectors>
     <InertMasses>
-      <CustomMass><LocationAsmb Z="-0.016" /><Mass Kg="1.4" /><MassSpecificInertia Ixx="0.006616" Iyy="0.004491" Izz="0.010942" /></CustomMass>
+      <CustomMass><LocationAsmb Z="-0.016" /><Mass Kg="1.4" /><MassSpecificInertia Ixx="0.006230" Iyy="0.004153" Izz="0.010217" /></CustomMass>
     </InertMasses>
     <Components>
       <Collider Key="BodyCollider">
         <Colliders>
-          <Box Key="Body"><LocationAsmb Z="-0.01575" /><LengthX M="0.23" /><LengthY M="0.28" /><LengthZ M="0.0315" /></Box>
+          <Box Key="Body"><LocationAsmb Z="-0.01575" /><LengthX M="0.221" /><LengthY M="0.2716" /><LengthZ M="0.0315" /></Box>
         </Colliders>
       </Collider>
       <PowerConsumer PowerSwitch="true" HasStatusLight="true"><Consumed W="10" /></PowerConsumer>
@@ -156,22 +156,22 @@
         </Transform>
       </SubPart>
       <SubPart Key="Marker" Ref="purrTTY_FlatTerminal_Marker">
-        <Transform><Position X="-0.140" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+        <Transform><Position X="-0.1358" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
       </SubPart>
       <SubPart Key="StatusLight" Ref="purrTTY_FlatTerminal_StatusLight">
-        <Transform><Position X="0.1335" Y="-0.080" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+        <Transform><Position X="0.13125" Y="-0.080" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
       </SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount"><Transform><Rotation Y="-1.57079632679" /></Transform><Flags>ToSurface</Flags></Connector>
     </Connectors>
     <InertMasses>
-      <CustomMass><LocationAsmb Z="-0.016" /><Mass Kg="1.4" /><MassSpecificInertia Ixx="0.004491" Iyy="0.006616" Izz="0.010942" /></CustomMass>
+      <CustomMass><LocationAsmb Z="-0.016" /><Mass Kg="1.4" /><MassSpecificInertia Ixx="0.004153" Iyy="0.006230" Izz="0.010217" /></CustomMass>
     </InertMasses>
     <Components>
       <Collider Key="BodyCollider">
         <Colliders>
-          <Box Key="Body"><LocationAsmb Z="-0.01575" /><LengthX M="0.28" /><LengthY M="0.23" /><LengthZ M="0.0315" /></Box>
+          <Box Key="Body"><LocationAsmb Z="-0.01575" /><LengthX M="0.2716" /><LengthY M="0.221" /><LengthZ M="0.0315" /></Box>
         </Colliders>
       </Collider>
       <PowerConsumer PowerSwitch="true" HasStatusLight="true"><Consumed W="10" /></PowerConsumer>
