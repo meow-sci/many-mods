@@ -30,6 +30,7 @@ namespace purrTTY.GameMod.Kfs;
 /// working directory, <c>CloseOnSuccessfulExit</c> (a Neovim that fails to start leaves its error
 /// on screen) → <c>controller.OpenWindow(options, title)</c> →
 /// <c>TryRename("kFS: &lt;file&gt;")</c> (a registry-unique variant when taken) →
+/// <c>RequestCentredPlacement(0.8)</c> (most of the game window, never past its edge) →
 /// <c>controller.IsVisible = true</c> (after <c>OpenWindow</c>: set first, it would open a default
 /// shell) → focus the new window again (making the controller visible focuses the last-focused one).</para>
 /// <para><b>Files.</b> An existing file or folder inside the workspace opens as is. A new name
@@ -307,6 +308,9 @@ internal sealed class KfsNeovimLauncher : IDisposable
         }
 
         string name = Rename(window, title);
+        // A full-screen editor wants most of the screen, but a window reaching past the game
+        // window's edge becomes a separate OS window in front of the game: centre it instead.
+        window.RequestCentredPlacement(EditorWindowFraction);
         _controller.IsVisible = true;   // after OpenWindow: set first, it would open a default shell
         window.RequestFocus();          // becoming visible focuses the last-focused window
         Succeed(report, $"opened {shownPath} in window '{name}': {description}");
@@ -333,6 +337,9 @@ internal sealed class KfsNeovimLauncher : IDisposable
         _inWorld.Focus(instance);
         Succeed(p.Report, $"opened {p.ShownPath} in in-world terminal '{instance.Name}': {p.Description}");
     }
+
+    /// <summary>The share of the game window's width and height the editor window takes, centred.</summary>
+    internal const float EditorWindowFraction = 0.8f;
 
     private static string Rename(TerminalWindow window, string title)
     {

@@ -2,6 +2,12 @@
 
 ## 2026-12-07
 
+* New terminal windows stay inside the game window: the default 880 × 520 window at (60, 60) and every
+  cascaded or saved placement are clamped into the main viewport's work area (`WindowPlacement`), so in
+  a small game window (960 × 540) ImGui no longer pops them out into a separate OS window. The window
+  `purr nvim` opens takes 80% of the work area, centred. `purrtty.state` reports each window's geometry,
+  `inMainViewport` and the `workArea`. Updated [How-to](how-to.md) and [Testing in the game](game-tests.md).
+
 * (explore/purrtty-kfs only) kC in `purr nvim` gets a full colour theme: tree-sitter C highlighting
   by default, kC semantic tokens from the language server (`SemanticTokensProvider`) and the shipped
   `nvim/colors/purrtty_kfs.lua`. Updated [How-to](how-to.md) and

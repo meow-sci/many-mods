@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/purrTTY.Display/purrTTY.Display.csproj" />
+    <!-- float2 in WindowPlacement's signatures; loaded at run time from the copies below. -->
+    <HostAssembly Include="Brutal.Numerics" />
   </ItemGroup>
 
   <ItemGroup>

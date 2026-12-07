@@ -46,7 +46,9 @@ terminal surface.
 | `purrtty.kitty` | Writes kitty graphics bytes into a window's (`window`) or an in-world panel's (`name`) output stream, as a program would print them (zlib raw RGBA, `q=2`, the cursor saved and restored): `show` a generated test image (`id`, `width`, `height`, `cols`, `rows`, `row`, `col`, `z`, `seed`), `delete` one (`d=I`, data freed), `clear` all (`d=A`), `churn` for `frames` frames (`mode` `update`: new pixels under one id; `new`: a new id each frame, deleting the one before), `status` of the churn job. No image tool needs to be installed. |
 
 `window` (an id from `purrtty.state` or `purrtty.open`) picks a window; the default is the focused window, else
-the newest. `purrtty.state` also gives each window its grid origin, cell size and grid quad count.
+the newest. `purrtty.state` also gives each window its position and size, whether it is inside the game window
+(`inMainViewport`; false when ImGui moved it into a platform window of its own), its grid origin, cell
+size and grid quad count, and the game window's `workArea`.
 
 # Scenarios
 

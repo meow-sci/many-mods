@@ -54,6 +54,10 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
     private bool _disposed;
     private Guid? _lastActiveSessionId;
     private (float2 Pos, float2 Size)? _pendingPlacement;
+    // A window opened without geometry takes the clamped default on its first frame
+    // (see WindowPlacement); a centred request is resolved against the work area then.
+    private bool _pendingDefaultPlacement;
+    private float? _pendingCentredFraction;
 
     // Interactive-resize tracking for the grid snap (see TrackResizeSnap).
     private float2 _trackedWindowSize;
@@ -121,6 +125,12 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
     public float2 LastKnownSize { get; private set; }
     public bool HasObservedGeometry { get; private set; }
 
+    /// <summary>
+    /// False while ImGui shows the window in a platform window of its own (dragged, or placed,
+    /// outside the game's main viewport) instead of inside the game window. Last frame.
+    /// </summary>
+    public bool InMainViewport { get; private set; } = true;
+
     /// <summary>Host hook to suppress keyboard input for a frame (e.g. when the toggle hotkey fires).</summary>
     public Func<bool>? KeyboardSuppression { get; set; }
 
@@ -157,6 +167,10 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         {
             _pendingPlacement = (pos, size);
         }
+        else
+        {
+            _pendingDefaultPlacement = true;
+        }
 
         _engineTheme = Settings.Colors.ToEngineTheme();
         _selectionColor = Settings.Colors.SelectionBackground.WithAlpha(0xAA);
@@ -185,6 +199,14 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
     /// clamped to the work area — used by the layout manager to restore saved geometry.
     /// </summary>
     public void RequestPlacement(float2 position, float2 size) => _pendingPlacement = (position, size);
+
+    /// <summary>
+    /// Requests a window <paramref name="fraction"/> (0.2 to 1) of the game window's work area,
+    /// centred in it, worked out on the next render (<see cref="WindowPlacement.Centred"/>). Used
+    /// for windows that should fill most of the screen without leaving the game window, such as
+    /// the kFS editor that <c>purr nvim</c> opens.
+    /// </summary>
+    public void RequestCentredPlacement(float fraction) => _pendingCentredFraction = fraction;
 
     /// <summary>
     /// Ticks every session's surface without rendering. Called by the
@@ -384,11 +406,26 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(0f, 0f));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, showChrome ? 1f : 0f);
 
+        if (_pendingCentredFraction is { } fraction)
+        {
+            var main = ImGui.GetMainViewport();
+            _pendingPlacement = WindowPlacement.Centred(fraction, main.WorkPos, main.WorkSize);
+            _pendingCentredFraction = null;
+            _pendingDefaultPlacement = false;
+        }
+        else if (_pendingDefaultPlacement)
+        {
+            var main = ImGui.GetMainViewport();
+            _pendingPlacement = WindowPlacement.Default(main.WorkPos, main.WorkSize);
+            _pendingDefaultPlacement = false;
+        }
+
         if (_pendingPlacement is { } placement)
         {
             // Saved/cascaded geometry can land fully off-screen (different
-            // monitor layout since last run); with chrome hidden there would be
-            // nothing visible to grab, so clamp into the viewport work area.
+            // monitor layout since last run), and geometry that only reaches
+            // past the game window's edge makes ImGui move the window into a
+            // platform window of its own: clamp into the viewport work area.
             var (clampedPos, clampedSize) = ClampToWorkArea(placement.Pos, placement.Size);
             ImGui.SetNextWindowPos(clampedPos, ImGuiCond.Always);
             ImGui.SetNextWindowSize(clampedSize, ImGuiCond.Always);
@@ -398,10 +435,6 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         {
             ImGui.SetNextWindowSize(snapSize, ImGuiCond.Always);
             _pendingSnapSize = null;
-        }
-        else
-        {
-            ImGui.SetNextWindowSize(new float2(880f, 520f), ImGuiCond.FirstUseEver);
         }
 
         if (_wantFocus)
@@ -425,6 +458,8 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         ImGui.PopStyleVar(2);
 
         UpdateFocusState(ImGui.IsWindowFocused());
+
+        InMainViewport = ImGui.GetWindowViewport().ID == ImGui.GetMainViewport().ID;
 
         var windowPos = ImGui.GetWindowPos();
         var windowSize = ImGui.GetWindowSize();
@@ -824,23 +859,13 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         }
     }
 
-    // Saved or cascaded geometry is clamped into the main viewport's work area:
-    // restoring fully off-screen with chrome hidden leaves nothing visible to grab.
+    // Every placement purrTTY makes is clamped into the main viewport's work area:
+    // restoring fully off-screen with chrome hidden leaves nothing visible to grab,
+    // and a window past the edge pops out into a platform window (WindowPlacement).
     private static (float2 Pos, float2 Size) ClampToWorkArea(float2 pos, float2 size)
     {
         var viewport = ImGui.GetMainViewport();
-        var workPos = viewport.WorkPos;
-        var workSize = viewport.WorkSize;
-        if (workSize.X <= 0f || workSize.Y <= 0f)
-        {
-            return (pos, size);
-        }
-
-        float w = Math.Clamp(size.X, Math.Min(100f, workSize.X), workSize.X);
-        float h = Math.Clamp(size.Y, Math.Min(60f, workSize.Y), workSize.Y);
-        float x = Math.Clamp(pos.X, workPos.X, Math.Max(workPos.X, workPos.X + workSize.X - w));
-        float y = Math.Clamp(pos.Y, workPos.Y, Math.Max(workPos.Y, workPos.Y + workSize.Y - h));
-        return (new float2(x, y), new float2(w, h));
+        return WindowPlacement.Clamp(pos, size, viewport.WorkPos, viewport.WorkSize);
     }
 
     private void UpdateFocusState(bool nowFocused)

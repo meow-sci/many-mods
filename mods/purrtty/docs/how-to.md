@@ -426,6 +426,9 @@ language server the mod runs.
   and leaves the background to the terminal. It is applied only when your own configuration chose
   no colour scheme; `PURRTTY_KFS_COLORSCHEME=0` or `colorscheme = false` in `vim.g.purrtty_kfs`
   turns it off, `:KfsColors` applies it by hand (`:help purrtty-kfs-colors`).
+- **The window** takes 80% of the game window's width and height, centred, whatever the game's
+  resolution, so it never reaches past the game window's edge (a purrTTY window that does is moved by
+  ImGui into a separate OS window in front of the game). Resize or drag it as any other window.
 - **What the launch does:** the terminal is named `kFS: <file>`; with the game's kFS prototype on
   and a vehicle under control, `kfs` is pointed at that vehicle, so the editor's diagnostics use
   its layout; the terminal is **not** saved into layouts (reopen it from the menu instead).

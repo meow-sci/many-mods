@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Globalization;
+using Brutal.ImGuiApi;
 using purrTTY.Display.Diagnostics;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Rendering;
@@ -25,7 +26,7 @@ internal static class AgentCommands
 {
     [AgentCommand(
         "purrtty.state",
-        Summary = "Whether purrTTY is running and visible, and every terminal window with its tabs: title, shell, whether the shell process runs, and which tab is active.")]
+        Summary = "Whether purrTTY is running and visible, the game window's work area, and every terminal window with its geometry (and whether it is inside the game window or popped out into a platform window of its own) and its tabs: title, shell, whether the shell process runs, and which tab is active.")]
     internal static string State()
     {
         var controller = TerminalMenus.MenuController;
@@ -46,6 +47,7 @@ internal static class AgentCommands
             ["focused"] = controller?.FocusTarget?.Id,
             ["shellsDetected"] = shells != null,
             ["windowCount"] = windows.Count,
+            ["workArea"] = WorkArea(),
             ["windows"] = windows,
         }.ToJsonString();
     }
@@ -480,6 +482,19 @@ internal static class AgentCommands
         return sb.ToString();
     }
 
+    /// <summary>The main viewport's work area (the game window below the menu bar), ImGui display units.</summary>
+    private static JsonObject WorkArea()
+    {
+        var viewport = ImGui.GetMainViewport();
+        return new JsonObject
+        {
+            ["x"] = viewport.WorkPos.X,
+            ["y"] = viewport.WorkPos.Y,
+            ["width"] = viewport.WorkSize.X,
+            ["height"] = viewport.WorkSize.Y,
+        };
+    }
+
     private static JsonObject Describe(TerminalWindow window)
     {
         var active = window.Sessions.ActiveSession;
@@ -505,6 +520,11 @@ internal static class AgentCommands
             ["name"] = window.Name,
             ["open"] = window.IsOpen,
             ["focused"] = window.HasFocus,
+            ["x"] = window.LastKnownPosition.X,
+            ["y"] = window.LastKnownPosition.Y,
+            ["width"] = window.LastKnownSize.X,
+            ["height"] = window.LastKnownSize.Y,
+            ["inMainViewport"] = window.InMainViewport,
             ["gridX"] = window.GridOrigin.X,
             ["gridY"] = window.GridOrigin.Y,
             ["cellWidth"] = window.CellSize.X,
