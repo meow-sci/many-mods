@@ -2,6 +2,7 @@ using Brutal.VulkanApi;
 using HarmonyLib;
 using KSA;
 using KSA.Rendering;
+using purrTTY.Display.Diagnostics;
 using purrTTY.Display.Rendering;
 using purrTTY.GameMod.InWorld.Display;
 using purrTTY.Logging;
@@ -96,6 +97,10 @@ internal static class RenderTranslucencyPassPatch
             return;
         }
 
+        // Recording (main thread) and drawing (GPU) every panel of this view: purrTTY.InWorld.Draw and
+        // purrTTY In-World Panels. The GPU zone spans the barriers and the rendering scope, the panels' whole cost.
+        using var cpu = GameProfiler.Cpu(CpuRow.InWorldDraw);
+        using var gpu = GameProfiler.Gpu(GpuRow.InWorld, commandBuffer);
         try
         {
             if (viewport.OffscreenTarget is not { } offscreenTarget)

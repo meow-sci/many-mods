@@ -87,10 +87,10 @@ purrTTY.Display/Rendering
 
 **In-world panel**:
 
-1. Every game frame `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]`) calls
+1. Every game frame `TerminalMod.TickFrame` (from `PostRenderPatch`, else `OnAfterFrame`; gotcha 41) calls
    `InWorldTerminalManager.OnFrame(dt)`, which calls each live instance's `Frame`. That hook also runs
    while the game UI is hidden (F2), when `OnAfterGui` does not run (gotcha 41); `OnAfterGui` keeps only
-   the manager UI, and focus and input run in `InWorldInputPatch`, also with the UI hidden. It is a postfix on `Program.OnFrame`, which has already rendered,
+   the manager UI, and focus and input run in `InWorldInputPatch`, also with the UI hidden. It runs at the end of the frame, which has already rendered,
    so the scene pass draws what this tick built one frame later. `InWorldTerminalInstance.Frame` calls
    `InWorldTerminalRenderer.Tick(record.Cols, record.Rows)`: it
    resizes the session when cols/rows changed (a resize is only this record change: no GPU rebuild, no
@@ -306,6 +306,6 @@ idempotent per frame, so the window and the in-world path both call it before qu
 * A decoded image is a fresh managed array per changed frame (`DecodeImage`), so a video stream allocates
   on the large object heap at its frame rate until GC; the GPU side reuses everything.
 * Glyphs of a trimmed font set stay in the shared atlases until an atlas fills and restarts its
-  generation. `TerminalMod.OnAfterFrame` calls `TerminalText.TrimUnused()` (`TrimFontSets(3600)`), which
+  generation. `TerminalMod.TickFrame` calls `TerminalText.TrimUnused()` (`TrimFontSets(3600)`), which
   drops sets unused for about a minute; a window hidden longer than that (game UI off) gets a new set and
   re-rasterizes when it is shown again.

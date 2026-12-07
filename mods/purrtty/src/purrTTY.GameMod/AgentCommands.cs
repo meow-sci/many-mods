@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Globalization;
+using purrTTY.Display.Diagnostics;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Rendering;
 using purrTTY.Core.Terminal;
@@ -210,6 +211,51 @@ internal static class AgentCommands
         }
 
         return result.ToJsonString();
+    }
+
+    [AgentCommand(
+        "purrtty.profiler",
+        Summary = "purrTTY's rows in the game's own profiler (View > Profiler): whether they are registered, whether the main thread and the GPU are being recorded (only while that window is open), and for every row what the profiler holds, in ms: the last complete frame, the average over the frames it keeps (about 300) and that average for the whole frame of the same source. Open the window with reflect.call KSA.ProfilerUi ToggleWindow.")]
+    internal static string Profiler()
+    {
+        KSA.CpuProfiler cpu = KSA.Profiler.MainThread;
+        KSA.GpuProfiler gpu = KSA.Profiler.Gpu;
+        var cpuRows = new JsonObject();
+        foreach (CpuRow row in Enum.GetValues<CpuRow>())
+        {
+            cpuRows[Camel(row.ToString())] = ProfilerRow(cpu, GameProfiler.NameOf(row), GameProfiler.TagOf(row));
+        }
+
+        var gpuRows = new JsonObject();
+        foreach (GpuRow row in Enum.GetValues<GpuRow>())
+        {
+            gpuRows[Camel(row.ToString())] = ProfilerRow(gpu, GameProfiler.NameOf(row), GameProfiler.TagOf(row));
+        }
+
+        return new JsonObject
+        {
+            ["registered"] = GameProfiler.Registered,
+            ["error"] = GameProfiler.Error,
+            ["recordingMainThread"] = cpu.IsActive,
+            ["recordingGpu"] = gpu.IsActive && gpu.IsSupported,
+            ["cpu"] = cpuRows,
+            ["gpu"] = gpuRows,
+        }.ToJsonString();
+
+        static string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
+    }
+
+    private static JsonObject ProfilerRow(KSA.IProfilerSource source, string name, KSA.ProfilerTag? tag)
+    {
+        var (last, average, frameAverage, frames) = GameProfiler.Read(source, tag);
+        return new JsonObject
+        {
+            ["name"] = name,
+            ["last"] = Math.Round(last, 4),
+            ["average"] = Math.Round(average, 4),
+            ["frameAverage"] = Math.Round(frameAverage, 3),
+            ["frames"] = frames,
+        };
     }
 
     [AgentCommand(

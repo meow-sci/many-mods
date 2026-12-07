@@ -1,5 +1,6 @@
 using HarmonyLib;
 using KSA;
+using purrTTY.Display.Diagnostics;
 using purrTTY.Logging;
 
 namespace purrTTY.GameMod.InWorld.Patches;
@@ -37,6 +38,7 @@ internal static class InWorldInputPatch
             return;
         }
 
+        using var zone = GameProfiler.Cpu(CpuRow.InWorldInput);
         try
         {
             InWorldTerminalManager.Instance?.TickInput();

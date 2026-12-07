@@ -39,6 +39,8 @@ internal static class Patcher
     typeof(InWorldInputPatch),
     // Flat Terminal status light: red instead of dark when switched off.
     typeof(StatusLightPatch),
+    // The frame's upkeep inside the game profiler's frame (else OnAfterFrame runs it, unprofiled).
+    typeof(PostRenderPatch),
   };
 
   public static void patch()

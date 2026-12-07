@@ -1,5 +1,6 @@
 using Brutal.ImGuiApi;
 using purrTTY.Display.Configuration;
+using purrTTY.Display.Diagnostics;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
@@ -29,6 +30,12 @@ public class TerminalMod
 
     private GhosttyTerminalController? _controller;
     private InWorldTerminalManager? _inWorld;
+
+    // Set when PostRenderPatch ran this frame's upkeep, so OnAfterFrame does not run it again.
+    private bool _frameTicked;
+
+    /// <summary>The loaded mod (null before <see cref="OnFullyLoaded"/> and after <see cref="Unload"/>), for patches.</summary>
+    internal static TerminalMod? Current { get; private set; }
     private bool _isDisposed;
     private bool _isInitialized;
     private bool _terminalVisible;
@@ -63,17 +70,36 @@ public class TerminalMod
 
     /// <summary>
     ///     Called after every game frame, also while the game UI is hidden (F2), when
-    ///     <see cref="OnAfterUi"/> is not called: in-world terminals tick their shells and rebuild
-    ///     their grids here so they stay live on screen.
+    ///     <see cref="OnAfterUi"/> is not called. The frame's upkeep (<see cref="TickFrame"/>) normally ran
+    ///     already, at the end of <c>Program.PostRender</c> (<see cref="Patches.PostRenderPatch"/>, inside the game
+    ///     profiler's frame); this runs it only when that did not happen this frame.
     /// </summary>
     [StarMapAfterOnFrame]
     public void OnAfterFrame(double currentPlayerTime, double dtPlayer)
+    {
+        if (_frameTicked)
+        {
+            _frameTicked = false;
+            return;
+        }
+
+        TickFrame(dtPlayer, fromPostRender: false);
+    }
+
+    /// <summary>
+    ///     The frame's upkeep, once per game frame, the game UI shown or hidden: in-world terminals tick
+    ///     their shells and rebuild their grids so they stay live on screen, and the text caches are trimmed.
+    ///     The game profiler's <c>purrTTY.InWorld.Frame</c> row.
+    /// </summary>
+    internal void TickFrame(double dtPlayer, bool fromPostRender)
     {
         if (!_isInitialized || _isDisposed)
         {
             return;
         }
 
+        _frameTicked = fromPostRender;
+        using var zone = GameProfiler.Cpu(CpuRow.InWorldFrame);
         try
         {
             AgentKittyCommands.Tick(); // harness-only image churn; nothing without a running job
@@ -82,7 +108,7 @@ public class TerminalMod
         }
         catch (Exception ex)
         {
-            ModLog.Log.Debug($"purrTTY GameMod OnAfterFrame error: {ex.Message}");
+            ModLog.Log.Debug($"purrTTY GameMod frame upkeep error: {ex.Message}");
         }
     }
 
@@ -98,6 +124,8 @@ public class TerminalMod
             return;
         }
 
+        // The 2D windows (shell output, row rebuilds, ImGui calls) and the dialogs: purrTTY.Windows.
+        using var zone = GameProfiler.Cpu(CpuRow.Windows);
         try
         {
             bool modalVisible = RenderToggleHotkeyModal();
@@ -165,6 +193,15 @@ public class TerminalMod
         ModLog.Log.Debug("purrTTY OnFullyLoaded");
         try
         {
+            // purrTTY's rows in the game's profiler (View > Profiler); without them the mod runs as before.
+            GameProfiler.Register();
+            if (GameProfiler.Error is { } refused)
+            {
+                ModLog.Log.Info($"purrTTY: the game's profiler will not show purrTTY's rows: {refused}");
+            }
+
+            Current = this;
+
             // patch() applies each Harmony patch independently and never throws —
             // an optional patch (menu fallback, console capture) failing must not
             // block terminal init, and a required one failing is logged loudly but
@@ -257,6 +294,8 @@ public class TerminalMod
         try
         {
             Patcher.unload();
+            Current = null;
+            GameProfiler.Unregister();
 
             DisposeResources();
         }

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
+using purrTTY.Display.Diagnostics;
 using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
 using purrTTY.Logging;
@@ -192,6 +193,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         // a foreach through the interface allocates an enumerator (this and the
         // loops in Render run every frame / on the hidden-drain cadence).
         var sessions = Sessions.Sessions;
+        using var vt = GameProfiler.Cpu(CpuRow.Vt);
         for (int i = 0; i < sessions.Count; i++)
         {
             sessions[i].Surface.BuildFrame();
@@ -456,7 +458,12 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
             // The visible tab decodes kitty images; background tabs (ticked further down)
             // skip the per-change hash + decode work nothing would upload (perf plan P5).
             session.Surface.DecodeKittyImages = true;
-            var frame = session.Surface.BuildFrame();
+            TerminalFrame frame;
+            using (GameProfiler.Cpu(CpuRow.Vt))
+            {
+                frame = session.Surface.BuildFrame();
+            }
+
             long submitStart = Stopwatch.GetTimestamp();
 
             // An unfocused window draws a steady hollow cursor (classic terminal
@@ -478,7 +485,11 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                     CursorBlinkOn = cursorOn,
                     Focused = _hasFocus,
                 };
-                _grid.Build(session.Surface, frame, fontOptions, style);
+                using (GameProfiler.Cpu(CpuRow.Text))
+                {
+                    _grid.Build(session.Surface, frame, fontOptions, style);
+                }
+
                 _grid.AddToDrawList(imageDrawList, canvasPos);
             }
 
@@ -522,6 +533,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                 // Nothing uploads a background tab's kitty pixels — skip the hash + decode
                 // until it becomes the active tab again (the surface re-scans on re-enable).
                 allSessions[i].Surface.DecodeKittyImages = false;
+                using var vt = GameProfiler.Cpu(CpuRow.Vt);
                 allSessions[i].Surface.BuildFrame();
             }
         }

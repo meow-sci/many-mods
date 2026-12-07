@@ -1,5 +1,15 @@
 # purrTTY bundle log
 
+## 2026-12-07
+
+* purrTTY shows its cost in the game's own profiler (View > Profiler): main-thread rows for the 2D
+  windows, their grid draws, the in-world panels' tick, input and draws, the terminal emulator and the
+  text renderer, and GPU rows for the windows' and the panels' draws. The in-world tick moved from
+  StarMap's `AfterOnFrame` to the end of `Program.PostRender` so it falls inside the profiler's frame.
+  Added [Profiling](profiling.md) (with a measured baseline) and the `purrtty.profiler` command and `profiler` scenario; updated
+  [Gotchas](gotchas.md) 41, [Code navigation](code-navigation.md), [Text renderer](text-renderer.md)
+  and [Testing in the game](game-tests.md).
+
 ## 2026-12-06
 
 * In-world terminals can be clicked and typed into with the game UI hidden (F2): they are part of the

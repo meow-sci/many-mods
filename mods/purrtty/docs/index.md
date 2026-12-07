@@ -12,7 +12,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 
 * [purrTTY overview](overview.md) - What purrTTY does, how its projects fit together, what it ships, and how to build, test and run it from the repository root.
 * [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt and fontstack libraries come from.
-* [Testing purrTTY in the game](game-tests.md) - The harness bridge commands (open a terminal, type, read the screen, kitty images, renderer and memory figures) and the terminal, htop, world and kitty scenarios.
+* [Testing purrTTY in the game](game-tests.md) - The harness bridge commands (open a terminal, type, read the screen, kitty images, renderer and memory figures, profiler rows) and the terminal, htop, world, profiler and kitty scenarios.
 * [Code navigation](code-navigation.md) - File-by-file map of the binding, backend, frontend, text renderer (TerminalKit), PTY layer, game mod, custom shells, in-world subsystem and layouts.
 * [How-to recipes](how-to.md) - Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, terminals on the Flat Terminal part, theming, layouts, startup commands and deploying.
 
@@ -20,6 +20,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 
 * [purrTTY architecture](architecture.md) - The three-layer design (ImGui frontend drawing with TerminalKit, renderer-neutral backend, vendored libghostty-vt binding), project dependencies, named terminals, in-world terminals and layouts.
 * [Text renderer (TerminalKit grid, FreeType + HarfBuzz)](text-renderer.md) - How purrTTY draws terminal text and kitty images with TerminalKit: layers, per-frame data flow for windows and in-world panels, font resolution order, sprite glyphs and their alpha model, atlases and their growth, kitty image textures (uploads, budget, eviction), DPI, zero-allocation rules, threading and GPU memory.
+* [Profiling purrTTY in the game](profiling.md) - purrTTY's main-thread and GPU rows in KSA's own profiler (View > Profiler): which hook each measures, where it sits, its cost when closed, and reading it in a harness run.
 * [Key behaviors and gotchas](gotchas.md) - Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, input encoding, kitty graphics, in-world teardown, transparency, frame tick and HDR brightness, layout persistence, the TerminalKit text renderer.
 
 ## Compatibility

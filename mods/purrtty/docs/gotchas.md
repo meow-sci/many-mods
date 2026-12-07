@@ -656,14 +656,16 @@ tags: [gotchas, design, threading, rendering]
     - **If the fontstack natives fail to load**, `TerminalText.Engine` is null (logged once) and terminals
       draw no grid; if hb-gpu's shader source is missing, `HbGpuAvailable` is false and in-world text is off.
 
-41. **In-world terminals tick in `OnAfterFrame`, not `OnAfterGui`: StarMap's `AfterGui` hook does not
-    run while the game UI is hidden (F2).** `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]`, a
-    postfix on `Program.OnFrame`) calls `InWorldTerminalManager.OnFrame(dt)`, which calls each live
+41. **In-world terminals tick at the end of the frame, not in `OnAfterGui`: StarMap's `AfterGui` hook does not
+    run while the game UI is hidden (F2).** `TerminalMod.TickFrame`, run by `PostRenderPatch` (a postfix
+    on `Program.PostRender`, inside the game profiler's frame, see [Profiling](profiling.md)) or else by
+    `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]`, a postfix on `Program.OnFrame`, after the
+    profiler's frame has ended), calls `InWorldTerminalManager.OnFrame(dt)`, which calls each live
     instance's `Frame` → `InWorldTerminalRenderer.Tick` (drain the PTY, resize, rebuild changed rows).
     A failure there retires that instance, like a failed draw. Ticking from `OnAfterGui` froze every
     panel with the UI hidden (the scene pass still drew them, with stale text). Keep in `OnAfterGui`
-    only the manager UI and the deferred dev-gate create (it measures the font cell). The postfix runs
-    after `Program.OnFrame` has rendered, so the scene pass draws a tick's grid one frame later, which
+    only the manager UI and the deferred dev-gate create (it measures the font cell). The tick runs
+    after the frame has rendered, so the scene pass draws a tick's grid one frame later, which
     is harmless. Picking, focus and input need an ImGui frame but must not depend on the HUD either:
     `InWorldInputPatch` runs `InWorldTerminalManager.TickInput` in a postfix on
     `Program.OnDrawUiConsole`, which KSA calls every frame inside the ImGui frame (after the UI, before

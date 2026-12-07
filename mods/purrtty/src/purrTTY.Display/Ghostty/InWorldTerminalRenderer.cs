@@ -4,6 +4,7 @@ using Brutal.VulkanApi;
 using purrTTY.Core.Terminal;
 using purrTTY.Display.Configuration;
 using purrTTY.Display.Controllers;
+using purrTTY.Display.Diagnostics;
 using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
 using purrTTY.Logging;
@@ -145,6 +146,7 @@ public sealed class InWorldTerminalRenderer : IDisposable
             string message = _sessionStartError is { } err
                 ? $"Failed to start shell session: {err}"
                 : "Starting shell session...";
+            using var status = GameProfiler.Cpu(CpuRow.Text);
             _grid?.BuildStatus(message, cols, rows, _settings.Colors.Foreground, _settings.Colors.Background, options, style);
             return;
         }
@@ -163,7 +165,13 @@ public sealed class InWorldTerminalRenderer : IDisposable
 
         // Kitty images are drawn in the world too (mipmapped textures, so they stay clean at any distance).
         session.Surface.DecodeKittyImages = true;
-        var frame = session.Surface.BuildFrame();
+        TerminalFrame frame;
+        using (GameProfiler.Cpu(CpuRow.Vt))
+        {
+            frame = session.Surface.BuildFrame();
+        }
+
+        using var text = GameProfiler.Cpu(CpuRow.Text);
         _grid?.Build(session.Surface, frame, options, style);
     }
 
