@@ -1,6 +1,6 @@
 {
   "name": "kittybrowser",
-  "description": "Runs kittybrowser (kb, a headless-Chrome TUI that draws pages with kitty graphics: PNG layers, in-cell X/Y offsets, a=p re-placements, z below the text) in an OS-shell window and on an in-world panel. Loads google.com and news.ycombinator.com, clicks into the page and moves focus with Tab. Judge the pictures against Ghostty: whole page painted, no splotches after the click and the Tabs. Needs kb on the PATH and network access. About 1.5 min.",
+  "description": "Runs kittybrowser (kb, a headless-Chrome TUI that draws pages with kitty graphics: PNG layers, in-cell X/Y offsets, a=p re-placements, z below the text) in an OS-shell window and on an in-world panel. Loads google.com and news.ycombinator.com, clicks the search box, types (suggestions drop down) and moves focus with Tab. Judge the pictures against Ghostty: whole page painted, a focused search box after the click, the typed text and suggestions, a moved focus ring after the Tabs, no splotches. Needs kb on the PATH and network access. About 1.5 min.",
   "steps": [
     { "call": "ui.set", "params": { "visible": true } },
     { "call": "purrtty.state", "save": "start" },
@@ -15,7 +15,7 @@
     { "log": "kb google.com" },
     { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "kb google.com\n" } },
     { "sleep": 12 },
-    { "call": "purrtty.point", "params": { "window": "${os.window}", "fx": 0.5, "fy": 0.45 }, "save": "google" },
+    { "call": "purrtty.point", "params": { "window": "${os.window}", "fx": 0.5, "fy": 0.585 }, "save": "google" },
     { "log": "google: ${google.placements} placements on a ${google.cols}x${google.rows} grid" },
     { "expect": { "path": "google.placements", "min": 1 } },
     { "call": "purrtty.render", "save": "googleRender" },
@@ -23,12 +23,15 @@
     { "expect": { "path": "googleRender.imageCount", "min": 1 } },
     { "shot": "kb-google", "ui": true },
 
-    { "log": "click the search box, then Tab twice" },
+    { "log": "click the search box (58.5% down the grid at 1920x1080), type, then Tab twice" },
     { "call": "ui.pointer", "params": { "x": "${google.x}", "y": "${google.y}" } },
     { "call": "bridge.wait", "params": { "frames": 5 } },
     { "call": "ui.pointer", "params": { "click": true } },
     { "sleep": 2 },
     { "shot": "kb-google-click", "ui": true },
+    { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "kitty" } },
+    { "sleep": 3 },
+    { "shot": "kb-google-typed", "ui": true },
     { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "\t" } },
     { "sleep": 1 },
     { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "\t" } },

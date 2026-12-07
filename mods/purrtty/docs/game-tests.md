@@ -89,9 +89,11 @@ z = -1 image under the text, clean (no shimmer) at the angle and the distance.
 
 `tests/game/scenarios/kittybrowser.json`: runs kittybrowser (`kb`, headless Chrome drawn with kitty graphics:
 PNG layers, in-cell X/Y offsets, `a=p` re-placements, z below the text) in an OS-shell window. Loads google.com,
-expects placements and textures, clicks the search box (`purrtty.point`) and presses Tab twice; then
+expects placements and textures, clicks the search box (`purrtty.point` at 58.5% down the grid, measured on a
+1920x1080 window; another window shape may miss it), types `kitty` (suggestions drop down) and presses Tab twice; then
 news.ycombinator.com and a wheel scroll; then Hacker News on a 120x40 in-world panel. Ctrl+Q quits kb. Judge the
-pictures against Ghostty: the whole page painted (backgrounds included), no splotches after the click and the Tabs.
+pictures against Ghostty: the whole page painted (backgrounds included), the search box focused after the click,
+the text and suggestions after typing, the focus ring moved after the Tabs, and no splotches.
 Without kb on the PATH the placement checks fail.
 
 The harness game reads your real purrTTY config (`~/Documents/My Games/Kitten Space Agency/.purrTTY/`): with
