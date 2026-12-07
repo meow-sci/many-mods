@@ -34,6 +34,9 @@ public readonly struct KittyPlacementRenderInfo
     public uint PlacementId { get; init; }
     public bool IsVirtual { get; init; }
     public int Z { get; init; }
+    /// <summary>purrtty addition: pixel offset of the image's top-left within its first cell (kitty <c>X=</c> / <c>Y=</c>), in cell pixels.</summary>
+    public uint OffsetX { get; init; }
+    public uint OffsetY { get; init; }
     public uint PixelWidth { get; init; }
     public uint PixelHeight { get; init; }
     public uint GridCols { get; init; }
@@ -93,6 +96,9 @@ internal enum KittyPlacementDataKey
     ImageId = 1,
     PlacementId = 2,
     IsVirtual = 3,
+    // purrtty addition: the in-cell pixel offset (kitty X= / Y=), uint32.
+    XOffset = 4,
+    YOffset = 5,
     Z = 12,
 }
 
@@ -170,7 +176,10 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
             uint imageId = 0, placementId = 0;
             byte isVirtual = 0;
             int z = 0;
+            uint xOffset = 0, yOffset = 0;
             NativeMethods.ghostty_kitty_graphics_placement_get(_iterator, (int)KittyPlacementDataKey.ImageId, &imageId);
+            NativeMethods.ghostty_kitty_graphics_placement_get(_iterator, (int)KittyPlacementDataKey.XOffset, &xOffset);
+            NativeMethods.ghostty_kitty_graphics_placement_get(_iterator, (int)KittyPlacementDataKey.YOffset, &yOffset);
             NativeMethods.ghostty_kitty_graphics_placement_get(_iterator, (int)KittyPlacementDataKey.PlacementId, &placementId);
             NativeMethods.ghostty_kitty_graphics_placement_get(_iterator, (int)KittyPlacementDataKey.IsVirtual, &isVirtual);
             NativeMethods.ghostty_kitty_graphics_placement_get(_iterator, (int)KittyPlacementDataKey.Z, &z);
@@ -198,6 +207,8 @@ public sealed unsafe class KittyPlacementCursor : IDisposable
                 PlacementId = placementId,
                 IsVirtual = isVirtual != 0,
                 Z = z,
+                OffsetX = xOffset,
+                OffsetY = yOffset,
                 PixelWidth = native.PixelWidth,
                 PixelHeight = native.PixelHeight,
                 GridCols = native.GridCols,

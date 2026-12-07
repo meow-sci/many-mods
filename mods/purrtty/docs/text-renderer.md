@@ -149,7 +149,8 @@ image, on screen and in the world alike.
 * **Placement to quad** (`GridBuilder`): the placement's rendered size is `PixelWidth x PixelHeight` in
   the terminal's cell pixels (`CellPixelWidth/Height`, the cell size the engine resolved it against),
   scaled to the font's cell size, so an image placed without `c=`/`r=` keeps its natural size instead of
-  stretching over its last cell. The source crop is normalised by `ImageWidth/ImageHeight`. Quads are
+  stretching over its last cell. The kitty `X=`/`Y=` in-cell offset (`OffsetX/OffsetY`, cell pixels) shifts
+  the quad the same way. The source crop is normalised by `ImageWidth/ImageHeight`. Quads are
   clipped to the grid with the crop clipped to match (an image scrolled half off the top). Kitty's z
   splits them into three layers: z < -1073741824 under the cell backgrounds, z < 0 under the text, the
   rest over it; within a layer by z, stable. Opacity = `ForegroundOpacity`.

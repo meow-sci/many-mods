@@ -44,6 +44,12 @@ public readonly record struct ImagePlacement
     public int SrcWidth { get; init; }
     public int SrcHeight { get; init; }
 
+    /// <summary>
+    /// Offset of the image's top-left corner within its first cell, in the terminal's cell pixels
+    /// (kitty <c>X=</c> / <c>Y=</c>; scaled to the font's cell like <see cref="PixelWidth"/>).
+    /// </summary>
+    public int OffsetX { get; init; }
+    public int OffsetY { get; init; }
     /// <summary>Z-order: &lt; 0 draws below text, &gt;= 0 above text.</summary>
     public int Z { get; init; }
 }

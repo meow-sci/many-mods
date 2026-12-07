@@ -63,7 +63,12 @@ reference, **never** re-vendor wholesale (it would revert the fixes below). Grep
   zlib is inflated at transmission) and re-transmitting an image id deletes that id's placements,
   as the kitty spec requires. **Fixed native bug (pre-GA builds):** committing a kitty `o=z`
   (zlib) payload of compressible data memory-corrupted inside `VTWrite` (gotcha 34).
-  `ZlibRealFrame_DecodesToGroundTruth` is the standing regression gate.
+  `ZlibRealFrame_DecodesToGroundTruth` is the standing regression gate. The placement's in-cell
+  offset (`PLACEMENT_DATA_X_OFFSET`/`Y_OFFSET`) is read into `KittyPlacementRenderInfo.OffsetX/OffsetY`.
+- **`GhosttySys.SetPngDecoder`** binds `ghostty_sys_set(GHOSTTY_SYS_OPT_DECODE_PNG)` and `ghostty_alloc`
+  (`NativeMethods.Sys.cs`): the library decodes no PNG itself and rejects `f=100` until a decoder is set.
+  The callback is an `[UnmanagedCallersOnly]` static that copies the managed decoder's RGBA into a buffer
+  from the library's allocator (which then owns it) and never lets an exception cross the boundary.
 - **`KeyEvent.UnshiftedCodepoint` is bound and set for printable keys.** The kitty keyboard
   protocol encoder builds `CSI <code>;<mods>u` from it (no `key.codepoint()` fallback, unlike
   legacy) and emits **nothing** without it — so a Ctrl/Alt+letter dropped silently for any app

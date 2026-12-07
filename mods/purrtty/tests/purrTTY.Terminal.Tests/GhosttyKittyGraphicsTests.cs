@@ -178,6 +178,77 @@ public sealed class GhosttyKittyGraphicsTests
     }
 
     [Test]
+    public void PngTransmission_IsDecodedAndStored()
+    {
+        // libghostty-vt rejects f=100 unless a PNG decoder is installed; kittybrowser sends every page
+        // frame as PNG, so without it the page never drew and re-placements answered ENOENT.
+        using var surface = NewSurface();
+        var replies = new List<byte>();
+        surface.PtyReply += b => replies.AddRange(b);
+        string png = Convert.ToBase64String(Png2x1(255, 0, 0, 0, 0, 255));
+        Write(surface, $"\x1b_Ga=T,f=100,i=5,p=1,c=2,r=1;{png}\x1b\\");
+        var frame = surface.BuildFrame();
+
+        Assert.That(Encoding.ASCII.GetString(replies.ToArray()), Does.Contain("i=5,p=1;OK"));
+        Assert.That(frame.ImagePlacements, Has.Length.EqualTo(1));
+        var image = frame.NewImages.Single();
+        Assert.That((image.Width, image.Height), Is.EqualTo((2, 1)));
+        Assert.That(image.Rgba, Is.EqualTo(new byte[] { 255, 0, 0, 255, 0, 0, 255, 255 }));
+    }
+
+    [Test]
+    public void PlacementInCellOffset_ReachesTheFrame()
+    {
+        using var surface = NewSurface();
+        Write(surface, "\x1b_Ga=T,t=d,f=24,i=1,p=1,s=1,v=2,X=3,Y=7,q=2;////////\x1b\\");
+        var placement = surface.BuildFrame().ImagePlacements.Single();
+        Assert.That((placement.OffsetX, placement.OffsetY), Is.EqualTo((3, 7)));
+    }
+
+    private static uint Crc32(byte[] data)
+    {
+        uint crc = 0xFFFFFFFFu;
+        foreach (byte b in data)
+        {
+            crc ^= b;
+            for (int k = 0; k < 8; k++)
+            {
+                crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            }
+        }
+
+        return crc ^ 0xFFFFFFFFu;
+    }
+
+    // A 2x1 RGB PNG (no filter, stored as zlib), built here so the test needs no image files.
+    private static byte[] Png2x1(byte r0, byte g0, byte b0, byte r1, byte g1, byte b1)
+    {
+        static void Chunk(Stream s, string type, byte[] data)
+        {
+            var be = new byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(be, data.Length);
+            s.Write(be);
+            var body = Encoding.ASCII.GetBytes(type).Concat(data).ToArray();
+            s.Write(body);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(be, Crc32(body));
+            s.Write(be);
+        }
+
+        using var ms = new MemoryStream();
+        ms.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        Chunk(ms, "IHDR", [0, 0, 0, 2, 0, 0, 0, 1, 8, 2, 0, 0, 0]);
+        using var raw = new MemoryStream();
+        using (var z = new System.IO.Compression.ZLibStream(raw, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+        {
+            z.Write([0, r0, g0, b0, r1, g1, b1]);
+        }
+
+        Chunk(ms, "IDAT", raw.ToArray());
+        Chunk(ms, "IEND", []);
+        return ms.ToArray();
+    }
+
+    [Test]
     public void NoImages_FrameHasEmptyPlacements()
     {
         using var surface = NewSurface();

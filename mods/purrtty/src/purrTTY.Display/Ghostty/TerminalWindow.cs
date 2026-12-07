@@ -437,22 +437,23 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
             _hadSessions = true;
             _sessionStartError = null;
 
-            if (cols != session.Surface.Cols || rows != session.Surface.Rows)
+            bool cellPxChanged = _cellPxW != session.ReportedCellPixelWidth || _cellPxH != session.ReportedCellPixelHeight;
+            if (cols != session.Surface.Cols || rows != session.Surface.Rows || cellPxChanged)
             {
-                session.Surface.Resize(cols, rows, (int)_cellWidth, (int)_cellHeight);
+                // The cell size goes to the engine (CSI 14t/16t replies, kitty placement geometry) and
+                // to the PTY (winsize pixels) in framebuffer pixels, the grid's own resolution.
+                session.Surface.Resize(cols, rows, _cellPxW, _cellPxH);
                 session.UpdateTerminalDimensions(cols, rows);
-                session.ProcessManager.Resize(cols, rows);
+                session.ProcessManager.Resize(cols, rows, _cellPxW, _cellPxH);
+                session.ReportedCellPixelWidth = _cellPxW;
+                session.ReportedCellPixelHeight = _cellPxH;
                 Sessions.UpdateLastKnownTerminalDimensions(cols, rows);
             }
 
-            // The engine's mouse encoder maps pixels to cells by dividing by
-            // *integer* cell metrics, so the surface size must be the integer
-            // product (cols * truncated width). Passing the truncated
-            // fractional product instead makes reported cells drift right as x
-            // grows (see HandleAppMouse, which synthesizes matching pixels).
-            int mouseCellW = Math.Max(1, (int)_cellWidth);
-            int mouseCellH = Math.Max(1, (int)_cellHeight);
-            session.Surface.SetMouseGeometry(cols * mouseCellW, rows * mouseCellH, mouseCellW, mouseCellH);
+            // The engine's mouse encoder maps pixels to cells by dividing by integer
+            // cell metrics: the same framebuffer cell the engine was resized with
+            // (see HandleAppMouse, which maps the pointer into it).
+            session.Surface.SetMouseGeometry(cols * _cellPxW, rows * _cellPxH, _cellPxW, _cellPxH);
 
             long buildStart = Stopwatch.GetTimestamp();
             // The visible tab decodes kitty images; background tabs (ticked further down)

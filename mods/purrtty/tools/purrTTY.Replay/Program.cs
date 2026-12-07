@@ -60,6 +60,8 @@ static async Task<int> Record(string[] args)
     var launch = ProcessLaunchOptions.CreateCustom(command[0], command[1..]);
     launch.InitialWidth = cols;
     launch.InitialHeight = rows;
+    launch.InitialCellPixelWidth = screen.CellWidth;
+    launch.InitialCellPixelHeight = screen.CellHeight;
     launch.WorkingDirectory = Environment.CurrentDirectory;
 
     var exited = false;

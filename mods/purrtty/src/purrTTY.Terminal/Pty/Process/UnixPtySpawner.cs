@@ -40,7 +40,9 @@ internal static class UnixPtySpawner
         int height,
         ILogger? logger = null,
         string? argv0 = null,
-        string? environmentShell = null)
+        string? environmentShell = null,
+        int pixelWidth = 0,
+        int pixelHeight = 0)
     {
         int masterFd = UnixPtyNative.posix_openpt(UnixPtyNative.O_RDWR | UnixPtyNative.O_NOCTTY);
         if (masterFd < 0)
@@ -97,7 +99,7 @@ internal static class UnixPtySpawner
             try
             {
                 slaveFd = OpenSlave(slavePath, shellPath);
-                var winSize = new UnixPtyNative.WinSize { ws_row = (ushort)height, ws_col = (ushort)width };
+                var winSize = UnixPtyNative.MakeWinSize(width, height, pixelWidth, pixelHeight);
                 if (UnixPtyNative.WinSizeIoctl(slaveFd, UnixPtyNative.TIOCSWINSZ, ref winSize) != 0)
                 {
                     // Not fatal — the shell just starts with default dimensions until

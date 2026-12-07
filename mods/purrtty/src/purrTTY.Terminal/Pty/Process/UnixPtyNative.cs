@@ -104,6 +104,15 @@ internal static class UnixPtyNative
         public ushort ws_ypixel;
     }
 
+    /// <summary>A winsize for a cols x rows grid of <c>pixelWidth x pixelHeight</c> pixels (0 = unknown; clamped to u16).</summary>
+    internal static WinSize MakeWinSize(int cols, int rows, int pixelWidth, int pixelHeight) => new()
+    {
+        ws_col = (ushort)Math.Clamp(cols, 0, ushort.MaxValue),
+        ws_row = (ushort)Math.Clamp(rows, 0, ushort.MaxValue),
+        ws_xpixel = (ushort)Math.Clamp(pixelWidth, 0, ushort.MaxValue),
+        ws_ypixel = (ushort)Math.Clamp(pixelHeight, 0, ushort.MaxValue),
+    };
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct PollFd
     {

@@ -292,6 +292,32 @@ public class GridBuilderTests
     }
 
     [Test]
+    public void ImageInCellOffsetMovesTheQuadInCellPixels()
+    {
+        // kitty X=/Y=: kittybrowser lays every changed rectangle at a pixel offset inside a cell.
+        using var engine = TestFonts.Engine();
+        var builder = new GridBuilder(engine, GridSurface.Screen);
+        var frame = Frame(10, 4);
+        var m = engine.GetFontSet(TestFonts.Options()).Metrics;
+        frame.ImagePlacements =
+        [
+            new ImagePlacement
+            {
+                ImageId = 9, Col = 2, Row = 1, WidthCells = 1, HeightCells = 1, PixelWidth = 4, PixelHeight = 6,
+                CellPixelWidth = 10, CellPixelHeight = 20, ImageWidth = 4, ImageHeight = 6,
+                OffsetX = 5, OffsetY = 10,
+            },
+        ];
+        builder.Build(frame, TestFonts.Options(), new GridStyle());
+        var q = builder.Geometry.AsSpan().ToArray().Single(i => (i.Flags & 0xF) == (uint)GridInstanceKind.Image);
+        float sx = m.CellWidth / 10f, sy = m.CellHeight / 20f;
+        Assert.That(q.X0, Is.EqualTo(2 * m.CellWidth + 5 * sx).Within(1e-3));
+        Assert.That(q.Y0, Is.EqualTo(m.CellHeight + 10 * sy).Within(1e-3));
+        Assert.That(q.X1 - q.X0, Is.EqualTo(4 * sx).Within(1e-3));
+        Assert.That(q.Y1 - q.Y0, Is.EqualTo(6 * sy).Within(1e-3));
+    }
+
+    [Test]
     public void SamePlacementsInANewArrayRebuildNothing()
     {
         using var engine = TestFonts.Engine();

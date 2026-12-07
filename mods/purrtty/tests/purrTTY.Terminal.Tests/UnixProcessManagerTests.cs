@@ -116,6 +116,44 @@ public sealed class UnixProcessManagerTests
         await harness.Exited.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
+    // Prints the PTY's winsize (rows cols xpixel ypixel), once on start and once per SIGWINCH.
+    private const string WinsizeProbe =
+        "import fcntl,termios,struct,signal,sys,time\n" +
+        "def p(*_):\n" +
+        "  r=struct.unpack('HHHH',fcntl.ioctl(0,termios.TIOCGWINSZ,b'\\0'*8)); print('ws=%d,%d,%d,%d;'%r, flush=True)\n" +
+        "signal.signal(signal.SIGWINCH,p); p()\n" +
+        "time.sleep(10)\n";
+
+    private static string? Python3()
+        => new[] { "/usr/bin/python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3" }.FirstOrDefault(File.Exists);
+
+    [Test]
+    public async Task InitialWinsize_CarriesThePixelSize_WhenTheCellSizeIsKnown()
+    {
+        string python = Python3() ?? "";
+        if (python.Length == 0)
+        {
+            Assert.Ignore("python3 not found");
+        }
+
+        using var harness = new Harness();
+        var options = ProcessLaunchOptions.CreateCustom(python, "-c", WinsizeProbe);
+        options.InitialWidth = 100;
+        options.InitialHeight = 30;
+        options.InitialCellPixelWidth = 9;
+        options.InitialCellPixelHeight = 19;
+        await harness.Manager.StartAsync(options);
+
+        await harness.WaitForOutput("ws=30,100,900,570;");
+
+        // Resizing with a cell size updates the pixels; a cols/rows-only resize keeps the cell size.
+        harness.Manager.Resize(80, 20, 10, 21);
+        await harness.WaitForOutput("ws=20,80,800,420;");
+        harness.Manager.Resize(40, 10);
+        await harness.WaitForOutput("ws=10,40,400,210;");
+        await harness.Manager.StopAsync();
+    }
+
     [Test]
     public async Task InitialWinsize_IsAppliedBeforeShellStarts()
     {

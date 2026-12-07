@@ -90,6 +90,16 @@ public class ProcessLaunchOptions
     public int InitialHeight { get; set; } = 24;
 
     /// <summary>
+    ///     Gets or sets the initial cell size in pixels (0 = unknown). The PTY's winsize then carries
+    ///     the grid's pixel size (<c>ws_xpixel</c>/<c>ws_ypixel</c>), which programs that draw images
+    ///     read to size them. Unix only: ConPTY has no pixel fields.
+    /// </summary>
+    public int InitialCellPixelWidth { get; set; }
+
+    /// <inheritdoc cref="InitialCellPixelWidth"/>
+    public int InitialCellPixelHeight { get; set; }
+
+    /// <summary>
     ///     Optional command typed into the shell (as stdin, followed by a newline) once it
     ///     has started — used to auto-launch a TUI/program on connect. Works for every shell
     ///     type, including the gatOS SSH custom shell, because the interactive login PTY is
@@ -112,6 +122,8 @@ public class ProcessLaunchOptions
         EnvironmentVariables = new Dictionary<string, string>(EnvironmentVariables),
         InitialWidth = InitialWidth,
         InitialHeight = InitialHeight,
+        InitialCellPixelWidth = InitialCellPixelWidth,
+        InitialCellPixelHeight = InitialCellPixelHeight,
         StartupCommand = StartupCommand,
     };
 

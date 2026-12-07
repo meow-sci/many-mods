@@ -740,6 +740,38 @@ public sealed class GhosttyTerminalSurfaceTests
     }
 
     [Test]
+    public void CellSizeQuery_IsUnanswered_UntilACellSizeIsKnown()
+    {
+        using var surface = NewSurface();
+        var reply = new List<byte>();
+        surface.PtyReply += bytes => reply.AddRange(bytes);
+
+        WriteText(surface, "\x1b[16t");
+        surface.BuildFrame();
+
+        Assert.That(reply, Is.Empty);
+    }
+
+    [Test]
+    public void CellSizeQueries_ReportTheCellAndTextAreaInPixels()
+    {
+        // kittybrowser and image viewers read the cell size from CSI 16t when the PTY winsize has
+        // no pixels; unanswered they guess (kb: 16x34) and size every image wrong.
+        using var surface = NewSurface(40, 10);
+        surface.Resize(40, 10, 9, 19);
+        var reply = new List<byte>();
+        surface.PtyReply += bytes => reply.AddRange(bytes);
+
+        WriteText(surface, "\x1b[16t\x1b[14t\x1b[18t");
+        surface.BuildFrame();
+
+        string text = Encoding.ASCII.GetString(reply.ToArray());
+        Assert.That(text, Does.Contain("\x1b[6;19;9t"));
+        Assert.That(text, Does.Contain("\x1b[4;190;360t"));
+        Assert.That(text, Does.Contain("\x1b[8;10;40t"));
+    }
+
+    [Test]
     public void PtyReply_EmittedForDeviceStatusReport()
     {
         using var surface = NewSurface();

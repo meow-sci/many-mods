@@ -274,6 +274,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         if (rows <= 0) throw new ArgumentOutOfRangeException(nameof(rows));
 
         _logger = logger ?? NullLogger.Instance;
+        EnsurePngDecoder(_logger);
 
         _terminal = new VtTerminal(cols, rows, opts =>
         {
@@ -286,6 +287,11 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             opts.OnBell = () => _bellPending = true;
             opts.OnTitleChanged = () => _titlePending = true;
             opts.OnDeviceAttributes = () => DeviceAttributesReply;
+            // XTWINOPS size reports (CSI 14t / 16t / 18t) and in-band resize reports. Programs that
+            // lay out pixels (kitty graphics: kittybrowser, image viewers) ask for the cell size this
+            // way when the PTY's winsize carries no pixels; unanswered, they guess and every image
+            // they size in pixels lands at the wrong scale. No answer until a cell size is known.
+            opts.OnSize = SizeReport;
         });
         _terminal.KittyImageStorageLimit = KittyImageStorageLimitBytes;
 
@@ -315,6 +321,41 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                 _logger.LogWarning(ex, "libghostty-vt cell layout self-check failed to run");
             }
         }
+    }
+
+    private static int s_pngDecoderInstalled;
+
+    /// <summary>
+    /// libghostty-vt decodes nothing itself: until a PNG decoder is installed (process-wide, before
+    /// any terminal is in use), every kitty image sent as PNG (<c>f=100</c>) is rejected and never
+    /// stored. Programs that send PNG frames (kittybrowser's pages, many image viewers) then draw
+    /// nothing, and their later placements of those images answer ENOENT.
+    /// </summary>
+    private static void EnsurePngDecoder(ILogger logger)
+    {
+        if (Interlocked.Exchange(ref s_pngDecoderInstalled, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            global::Ghostty.Vt.GhosttySys.SetPngDecoder(KittyImageDecoder.DecodePngForEngine);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not install the kitty graphics PNG decoder; PNG images will not display");
+        }
+    }
+
+    private (ushort Rows, ushort Cols, uint CellWidth, uint CellHeight)? SizeReport()
+    {
+        if (_engineCellPxW <= 0 || _engineCellPxH <= 0)
+        {
+            return null;
+        }
+
+        return ((ushort)_terminal.Rows, (ushort)_terminal.Cols, (uint)_engineCellPxW, (uint)_engineCellPxH);
     }
 
     /// <summary>Test seam: the engine terminal, for asserting native-side configuration.</summary>
@@ -1207,6 +1248,8 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                     SrcWidth = (int)p.SourceWidth,
                     SrcHeight = (int)p.SourceHeight,
                     Z = p.Z,
+                    OffsetX = (int)p.OffsetX,
+                    OffsetY = (int)p.OffsetY,
                     CellPixelWidth = _engineCellPxW,
                     CellPixelHeight = _engineCellPxH,
                     ImageWidth = info is { } i0 ? (int)i0.Width : 0,

@@ -151,11 +151,14 @@ public sealed class InWorldTerminalRenderer : IDisposable
             return;
         }
 
-        if (cols != session.Surface.Cols || rows != session.Surface.Rows)
+        if (cols != session.Surface.Cols || rows != session.Surface.Rows
+            || _cellWidth != session.ReportedCellPixelWidth || _cellHeight != session.ReportedCellPixelHeight)
         {
             session.Surface.Resize(cols, rows, _cellWidth, _cellHeight);
             session.UpdateTerminalDimensions(cols, rows);
-            session.ProcessManager.Resize(cols, rows);
+            session.ProcessManager.Resize(cols, rows, _cellWidth, _cellHeight);
+            session.ReportedCellPixelWidth = _cellWidth;
+            session.ReportedCellPixelHeight = _cellHeight;
             _sessions.UpdateLastKnownTerminalDimensions(cols, rows);
         }
 

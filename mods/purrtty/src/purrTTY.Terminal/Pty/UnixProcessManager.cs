@@ -38,6 +38,11 @@ public class UnixProcessManager : IProcessManager
     private int _pid;
     private bool _viaLogin;
     private bool _exited;
+
+    // Cell size in pixels for the winsize pixel fields (0 = unknown); kept so a cols/rows-only
+    // Resize keeps telling the program the pixel size.
+    private int _cellPixelWidth;
+    private int _cellPixelHeight;
     private int? _exitCode;
     private bool _disposed;
     private bool _starting;
@@ -153,7 +158,11 @@ public class UnixProcessManager : IProcessManager
                     options.InitialHeight,
                     _logger,
                     argv0: login?.Argv0,
-                    environmentShell: shellPath);
+                    environmentShell: shellPath,
+                    pixelWidth: options.InitialWidth * Math.Max(0, options.InitialCellPixelWidth),
+                    pixelHeight: options.InitialHeight * Math.Max(0, options.InitialCellPixelHeight));
+                _cellPixelWidth = Math.Max(0, options.InitialCellPixelWidth);
+                _cellPixelHeight = Math.Max(0, options.InitialCellPixelHeight);
             }
             catch (Exception ex) when (ex is not ProcessStartException)
             {
@@ -306,9 +315,14 @@ public class UnixProcessManager : IProcessManager
     ///     Resizes the PTY. The kernel delivers SIGWINCH to the foreground process
     ///     group automatically on TIOCSWINSZ.
     /// </summary>
-    public void Resize(int width, int height)
+    public void Resize(int width, int height) => Resize(width, height, _cellPixelWidth, _cellPixelHeight);
+
+    /// <inheritdoc />
+    public void Resize(int width, int height, int cellPixelWidth, int cellPixelHeight)
     {
         ThrowIfDisposed();
+        _cellPixelWidth = Math.Max(0, cellPixelWidth);
+        _cellPixelHeight = Math.Max(0, cellPixelHeight);
 
         // The ioctl runs under the lock (it never blocks) so teardown — which
         // invalidates _masterFd under the same lock before closing it — cannot
@@ -320,7 +334,7 @@ public class UnixProcessManager : IProcessManager
                 throw new InvalidOperationException("No process is running");
             }
 
-            var winSize = new UnixPtyNative.WinSize { ws_row = (ushort)height, ws_col = (ushort)width };
+            var winSize = UnixPtyNative.MakeWinSize(width, height, width * _cellPixelWidth, height * _cellPixelHeight);
             if (UnixPtyNative.WinSizeIoctl(_masterFd, UnixPtyNative.TIOCSWINSZ, ref winSize) != 0)
             {
                 throw new InvalidOperationException(

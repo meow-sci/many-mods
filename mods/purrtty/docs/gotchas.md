@@ -353,6 +353,20 @@ tags: [gotchas, design, threading, rendering]
     decoding the image again. Decode failures / oversize payloads are dropped (logged once), so a
     missing texture just means that image doesn't draw — never a crash. Known gap: virtual
     Unicode-placeholder placements (`KITTY_PLAN.md` Phase 2).
+    - **The engine decodes no PNG by itself.** `GhosttyTerminalSurface` installs
+      `KittyImageDecoder.DecodePngForEngine` once per process (`GhosttySys.SetPngDecoder`, libghostty-vt's
+      `sys.h`). Without it every `f=100` transmission is rejected and never stored: kittybrowser's page
+      frames never drew and its re-placements answered `ENOENT`. Pinned by `PngTransmission_IsDecodedAndStored`.
+    - **Programs size images from the cell size in pixels, so report it.** The PTY winsize carries
+      `ws_xpixel`/`ws_ypixel` (`ProcessLaunchOptions.InitialCellPixelWidth/Height`,
+      `IProcessManager.Resize(cols, rows, cellW, cellH)`; ConPTY has no pixel fields) and the engine answers
+      `CSI 14t/16t/18t` (`TerminalOptions.OnSize`). Both use the framebuffer cell (`TerminalWindow._cellPxW`),
+      not the logical one, so images are 1:1 on Retina. Unanswered, kittybrowser guessed 16x34 px cells
+      and every layer landed at the wrong scale and place.
+    - **Placements carry an in-cell pixel offset** (`X=`/`Y=` → `ImagePlacement.OffsetX/OffsetY`), applied
+      by `GridBuilder` in cell pixels scaled to the font cell.
+    - **Reproduce kitty bugs off-GPU with `tools/purrTTY.Replay`**: it records a program against the real
+      surface and replays it into PNG snapshots of the grid (see its README).
 
 24. **`FilterCombo`/required-name fields must `EvaluateLength()` every frame.** The BRUTAL
     `ImInputString` only refreshes its `.Length` on a **true** `InputText` return, so a live read of

@@ -151,15 +151,16 @@ public sealed partial class TerminalWindow
         _appMouseCol = col;
         _appMouseRow = row;
 
-        // The engine maps pixels to cells by dividing by *integer* cell metrics
-        // (the ones pushed via SetMouseGeometry). Raw float pixels disagree with
-        // that division whenever the real cell width is fractional — the error
-        // grows with x, so clicks land columns off on wide grids. Synthesizing
-        // the position from the frontend-computed cell (its center in integer
-        // metrics) makes frontend and engine agree by construction.
-        int cellW = Math.Max(1, (int)_cellWidth);
-        int cellH = Math.Max(1, (int)_cellHeight);
-        var pos = new float2(col * cellW + cellW * 0.5f, row * cellH + cellH * 0.5f);
+        // The engine maps pixels to cells by dividing by the integer framebuffer
+        // cell pushed via SetMouseGeometry. Raw display pixels disagree with that
+        // division (fractional logical cells, DPI scale), and the error grows with
+        // x. So the position is rebuilt from the frontend-computed cell plus the
+        // pointer's fraction within it, in framebuffer pixels: the cell always
+        // agrees by construction, and SGR-pixel reports (mode 1016, used by
+        // pixel-precise programs such as kittybrowser) keep sub-cell precision.
+        float fx = Math.Clamp(rawPos.X / _cellWidth - col, 0f, 0.999f);
+        float fy = Math.Clamp(rawPos.Y / _cellHeight - row, 0f, 0.999f);
+        var pos = new float2((col + fx) * _cellPxW, (row + fy) * _cellPxH);
 
         // Press is gated on hover (the click must land on the grid); release fires
         // ungated so a drag that ends off-grid still reports button-up — but only

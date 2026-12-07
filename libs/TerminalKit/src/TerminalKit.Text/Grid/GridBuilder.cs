@@ -838,8 +838,12 @@ public sealed class GridBuilder
                 continue;
             }
 
-            float x0 = p.Col * cw;
-            float y0 = p.Row * ch;
+            // The kitty X=/Y= offset moves the image within its first cell, in cell pixels scaled to
+            // the font's cell like the size (kittybrowser places every changed rectangle this way).
+            float ox = p.OffsetX > 0 && p.CellPixelWidth > 0 ? p.OffsetX * cw / p.CellPixelWidth : 0f;
+            float oy = p.OffsetY > 0 && p.CellPixelHeight > 0 ? p.OffsetY * ch / p.CellPixelHeight : 0f;
+            float x0 = p.Col * cw + ox;
+            float y0 = p.Row * ch + oy;
             float x1 = x0 + w;
             float y1 = y0 + h;
             if (x1 <= 0f || y1 <= 0f || x0 >= gridWidth || y0 >= gridHeight)
