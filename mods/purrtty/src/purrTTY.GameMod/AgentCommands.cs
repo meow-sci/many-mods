@@ -353,7 +353,7 @@ internal static class AgentCommands
 
     [AgentCommand(
         "purrtty.world",
-        Summary = "Creates an in-world terminal as a camera billboard (in front of the camera, always on top unless depth is asked for), replacing one of the same name, or removes them all. Returns its name; purrtty.worldScreen reads it.",
+        Summary = "Creates an in-world terminal as a camera billboard (in front of the camera, always on top unless depth is asked for) or on one of the controlled vehicle's screens (screen), replacing one of the same name, or removes them all. Returns its name; purrtty.worldScreen reads it.",
         Params =
         [
             "name:string - default 'Harness'; an in-world terminal of this name is replaced",
@@ -372,6 +372,7 @@ internal static class AgentCommands
             "offsetX:number - metres right of the view centre; default 0",
             "offsetY:number - metres up; default 0",
             "clickToFocus:boolean - the panel takes clicks and focus (ray-picked); default false",
+            "screen:number - instead of a billboard, fill the controlled vehicle's purrTTY screen number n (0-based, part order; a Flat Terminal's glass), as Create In-Game Terminal on a screen does",
         ])]
     internal static string World(string parameters)
     {
@@ -423,6 +424,25 @@ internal static class AgentCommands
             BillboardAlwaysOnTop = Read(parameters, "depth") is not { ValueKind: JsonValueKind.True },
             Brightness = (float)(ReadNumber(parameters, "brightness") ?? InWorldTerminalRecord.DefaultBrightness),
         };
+        if (ReadNumber(parameters, "screen") is { } screenNumber)
+        {
+            var vehicle = KSA.Program.ControlledVehicle ?? throw new InvalidOperationException("no vehicle is controlled");
+            var screens = TerminalScreen.FindAll(vehicle);
+            int index = (int)screenNumber;
+            if (index < 0 || index >= screens.Count)
+            {
+                throw new ArgumentException($"screen must be 0 to {screens.Count - 1}: {vehicle.Id} has {screens.Count} purrTTY screen(s)");
+            }
+
+            var placement = screens[index];
+            record.Mode = InWorldTerminalRecord.ModePart;
+            record.TargetVehicleId = vehicle.Id;
+            record.TargetPartId = placement.Part.Id;
+            record.TargetPartIndex = placement.PartIndex;
+            record.FitScreen = true;
+            TerminalScreen.Fit(record, placement.Screen);
+        }
+
         var created = manager.Create(record) ?? throw new InvalidOperationException("the in-world terminal could not be created (see the log)");
         return new JsonObject { ["name"] = created.Name, ["count"] = manager.Instances.Count }.ToJsonString();
     }
