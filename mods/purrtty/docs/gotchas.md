@@ -667,8 +667,10 @@ tags: [gotchas, design, threading, rendering]
     is harmless. Picking, focus and input need an ImGui frame but must not depend on the HUD either:
     `InWorldInputPatch` runs `InWorldTerminalManager.TickInput` in a postfix on
     `Program.OnDrawUiConsole`, which KSA calls every frame inside the ImGui frame (after the UI, before
-    `ImGui.Render`) whatever `Program.DrawUI` is. With the UI hidden the 2D windows are not drawn, so
-    their stale focus flag is ignored there. If the patch fails, `OnAfterGui` runs the input as before.
+    `ImGui.Render`) whatever `Program.DrawUI` is. The 2D windows' focus flag counts only in a frame
+    whose GUI pass (`OnAfterGui`) ran: with the UI hidden it is stale. Keyed on the pass rather than
+    `Program.DrawUI`, so it stays right when Unscience's "You Didn't See Anything" runs the GUI pass
+    (and keeps purrTTY windows up) with the UI hidden. If the patch fails, `OnAfterGui` runs the input as before.
 
 42. **In-world panel colours go through the inverse of KSA's tone mapping, and the main view draws them
     after bloom.** The scene is HDR and KSA exposes and tone-maps it (`Program.TonemapData`: tone mapper,

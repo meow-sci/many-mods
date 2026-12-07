@@ -62,6 +62,9 @@ public sealed class InWorldTerminalManager : IDisposable
     /// </summary>
     public static bool IsInputFocused => Instance?._focused != null;
 
+    // ImGui frame in which OnAfterGui (the StarMap GUI pass) last ran; see TickInput.
+    private int _afterGuiFrame = -1;
+
     /// <summary>True while any in-world terminal is live.</summary>
     public bool IsActive => Active;
 
@@ -227,6 +230,8 @@ public sealed class InWorldTerminalManager : IDisposable
     /// </summary>
     public void OnAfterGui(double dt)
     {
+        _afterGuiFrame = ImGui.GetFrameCount();
+
         // Free any instances whose deferred teardown has come due (closed/retired in
         // a prior frame) before the UI can queue more this frame.
         ProcessPendingTeardown();
@@ -262,9 +267,12 @@ public sealed class InWorldTerminalManager : IDisposable
         }
 
         // Mutually exclusive with 2D-window focus: if a 2D terminal owns the keyboard
-        // this frame, no quad does (prevents double-input). The 2D windows are not drawn
-        // while the game UI is hidden, so their focus flag is stale then and is ignored.
-        if (Program.DrawUI && GhosttyTerminalController.IsAnyTerminalActive)
+        // this frame, no quad does (prevents double-input). The 2D windows are drawn in
+        // the same StarMap GUI pass as OnAfterGui, which KSA skips while the game UI is
+        // hidden (F2): their focus flag is then stale and is ignored. Keying this on that
+        // pass, not on Program.DrawUI, keeps it right when a mod such as Unscience's
+        // "You Didn't See Anything" runs the GUI pass with the UI hidden.
+        if (_afterGuiFrame == ImGui.GetFrameCount() && GhosttyTerminalController.IsAnyTerminalActive)
         {
             _focused = null;
         }
