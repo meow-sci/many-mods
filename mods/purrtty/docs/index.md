@@ -21,6 +21,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 * [purrTTY architecture](architecture.md) - The three-layer design (ImGui frontend drawing with TerminalKit, renderer-neutral backend, vendored libghostty-vt binding), project dependencies, named terminals, in-world terminals and layouts.
 * [Text renderer (TerminalKit grid, FreeType + HarfBuzz)](text-renderer.md) - How purrTTY draws terminal text and kitty images with TerminalKit: layers, per-frame data flow for windows and in-world panels, font resolution order, sprite glyphs and their alpha model, atlases and their growth, kitty image textures (uploads, budget, eviction), DPI, zero-allocation rules, threading and GPU memory.
 * [Profiling purrTTY in the game](profiling.md) - purrTTY's main-thread and GPU rows in KSA's own profiler (View > Profiler): which hook each measures, where it sits, its cost when closed, and reading it in a harness run.
+* [kFS extension (exploration branch)](kfs/index.md) - The kFS knowledge bundle (kC, kASM, kVM, host layer, extension points) behind purrTTY's experimental kFS extension: light/actuator/animation-part services, purr console verbs, the Neovim editor and the kC/kASM language server. Plans and spikes are in plans/kfs/. Only on explore/purrtty-kfs.
 * [Key behaviors and gotchas](gotchas.md) - Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, input encoding, kitty graphics, in-world teardown, transparency, frame tick and HDR brightness, layout persistence, the TerminalKit text renderer.
 
 ## Compatibility

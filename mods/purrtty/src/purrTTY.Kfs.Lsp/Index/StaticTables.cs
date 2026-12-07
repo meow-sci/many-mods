@@ -1,6 +1,6 @@
 // RULE FOR THIS FILE: no game type. Transcribed from the decompiled game (Parser.Pragma, Parser
 // keywords, Preprocessor directives, Assembler directive switch) as the bundle documents them:
-// docs/kfs-info/modding/language-tooling-surface.md, language/kc-preprocessor.md,
+// docs/kfs/modding/language-tooling-surface.md, language/kc-preprocessor.md,
 // compiler/kasm-assembly-language.md.
 
 namespace purrTTY.Kfs.Lsp.Index;

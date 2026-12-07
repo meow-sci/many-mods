@@ -2,6 +2,10 @@
 
 ## 2026-12-07
 
+* (explore/purrtty-kfs only, never merged) Revived the kFS experiment from the old purrTTY
+  repository: the `purrTTY.Kfs*` projects under `src/` and `tests/`, `src/purrTTY.GameMod/Kfs/` and
+  `nvim/`, the kFS knowledge bundle in [kfs/](kfs/index.md) and its plan and spikes in `plans/kfs/`.
+
 * purrTTY shows its cost in the game's own profiler (View > Profiler): main-thread rows for the 2D
   windows, their grid draws, the in-world panels' tick, input and draws, the terminal emulator and the
   text renderer, and GPU rows for the windows' and the panels' draws. The in-world tick moved from
