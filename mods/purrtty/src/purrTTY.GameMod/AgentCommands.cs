@@ -367,6 +367,11 @@ internal static class AgentCommands
             "depth:boolean - depth-test against the scene instead of drawing on top; default false",
             "brightness:number - display brightness; 1 shows the theme colours as the 2D window does, lower dims; default 1",
             "remove:boolean - remove every in-world terminal instead",
+            "pty:number - show in-game PTY[n] (purr pty) instead of a shell",
+            "view:number - the PTY view tag; default 1",
+            "offsetX:number - metres right of the view centre; default 0",
+            "offsetY:number - metres up; default 0",
+            "clickToFocus:boolean - the panel takes clicks and focus (ray-picked); default false",
         ])]
     internal static string World(string parameters)
     {
@@ -408,6 +413,11 @@ internal static class AgentCommands
             BillboardWidthMeters = (float)(ReadNumber(parameters, "width") ?? 3),
             BillboardHeightMeters = (float)(ReadNumber(parameters, "height") ?? 2),
             BillboardRotationY = (float)(ReadNumber(parameters, "yaw") ?? 0),
+            BillboardOffsetX = (float)(ReadNumber(parameters, "offsetX") ?? 0),
+            BillboardOffsetY = (float)(ReadNumber(parameters, "offsetY") ?? 0),
+            BillboardClickToFocus = Read(parameters, "clickToFocus") is { ValueKind: JsonValueKind.True },
+            PtyId = (int)(ReadNumber(parameters, "pty") ?? 0),
+            ViewTag = (int)(ReadNumber(parameters, "view") ?? 1),
             Cols = (int)(ReadNumber(parameters, "cols") ?? 100),
             Rows = (int)(ReadNumber(parameters, "rows") ?? 30),
             BillboardAlwaysOnTop = Read(parameters, "depth") is not { ValueKind: JsonValueKind.True },
@@ -439,6 +449,26 @@ internal static class AgentCommands
             ["gridHeight"] = instance.Content.GridPixelHeight,
             ["failed"] = instance.IsFailed,
         };
+        if (instance.Content.PtySession is { } pty)
+        {
+            // A PTY panel: the PTY's shared frame (never built here: replies must stay single).
+            if (ReadString(parameters, "send") is { } typed)
+            {
+                pty.SendInput(Encoding.UTF8.GetBytes(typed.Replace("\r\n", "\r").Replace('\n', '\r')), instance.Record.ViewTag);
+            }
+
+            string ptyText = FrameText(pty.Frame);
+            result["started"] = true;
+            result["pty"] = pty.Pty.Id;
+            result["text"] = ptyText;
+            if (ReadString(parameters, "contains") is { } ptyNeedle)
+            {
+                result["found"] = ptyText.Contains(ptyNeedle, StringComparison.Ordinal);
+            }
+
+            return result.ToJsonString();
+        }
+
         if (instance.Content.ActiveSession is not { } session)
         {
             result["started"] = false;
@@ -574,5 +604,99 @@ internal static class AgentCommands
         return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty(name, out var v)
             ? v.Clone()
             : null;
+    }
+
+    private static string FrameText(TerminalFrame frame)
+    {
+        var text = new StringBuilder();
+        for (int r = 0; r < frame.Rows; r++)
+        {
+            text.Append(RowText(frame, r).TrimEnd()).Append('\n');
+        }
+
+        return text.ToString().TrimEnd();
+    }
+
+    [AgentCommand(
+        "purrtty.pty",
+        Summary = "An in-game PTY (purr pty): its shared screen text, size, badge, program, views and focus, and counters; and, for a 1-based cell (row, col), the point to give ui.pointer to click it on one of its views - an in-world panel (panel) or its 2D window (window true). focus true gives its window focus first.",
+        Params =
+        [
+            "id:number - the PTY number",
+            "contains:string - reported as 'found'",
+            "panel:string - an in-world panel showing the PTY, for the point of (row, col)",
+            "window:boolean - the PTY's 2D window instead, for the point of (row, col)",
+            "row:number - 1-based",
+            "col:number - 1-based",
+            "focus:boolean - give the PTY's window focus from the next frame",
+        ])]
+    internal static string Pty(string parameters)
+    {
+        int id = (int)(ReadNumber(parameters, "id") ?? throw new ArgumentException("id is required"));
+        var registry = purrTTY.Pty.PtyRegistry.Shared;
+        var pty = registry.Find(id) ?? throw new ArgumentException($"there is no PTY[{id}]");
+        var session = PurrTTY.Terminal.Pty.InGame.GamePtyHub.Shared?.Get(id);
+        var counters = pty.Counters;
+        var result = new JsonObject
+        {
+            ["id"] = id,
+            ["cols"] = pty.Cols,
+            ["rows"] = pty.Rows,
+            ["program"] = pty.HasCarrier,
+            ["open"] = pty.OpenCount,
+            ["views"] = pty.Views,
+            ["focusedViews"] = pty.FocusedViews,
+            ["badge"] = session?.Badge,
+            ["mouseTracking"] = session?.Surface.IsMouseTrackingEnabled,
+            ["bytesOut"] = counters.Out,
+            ["bytesIn"] = counters.In,
+            ["droppedIn"] = counters.DroppedIn,
+            ["hangups"] = counters.Hangups,
+        };
+        if (session is not null)
+        {
+            string text = FrameText(session.Frame);
+            result["text"] = text;
+            if (ReadString(parameters, "contains") is { } needle)
+            {
+                result["found"] = text.Contains(needle, StringComparison.Ordinal);
+            }
+        }
+
+        var window = PtyWindow.Windows.FirstOrDefault(w => w.PtyId == id);
+        result["window"] = window is null ? null : new JsonObject
+        {
+            ["focused"] = window.HasFocus,
+            ["gridX"] = window.GridOrigin.X,
+            ["gridY"] = window.GridOrigin.Y,
+            ["cellWidth"] = window.CellSize.X,
+            ["cellHeight"] = window.CellSize.Y,
+        };
+        if (Read(parameters, "focus") is { ValueKind: JsonValueKind.True })
+        {
+            (window ?? throw new ArgumentException($"PTY[{id}] has no window (purr pty open {id})")).RequestFocus();
+        }
+
+        if (ReadNumber(parameters, "row") is { } rowNumber && ReadNumber(parameters, "col") is { } colNumber)
+        {
+            float row = (float)rowNumber, col = (float)colNumber;
+            if (Read(parameters, "window") is { ValueKind: JsonValueKind.True })
+            {
+                if (window is null) throw new ArgumentException($"PTY[{id}] has no window");
+                result["x"] = window.GridOrigin.X + (col - 0.5f) * window.CellSize.X;
+                result["y"] = window.GridOrigin.Y + (row - 0.5f) * window.CellSize.Y;
+            }
+            else if (ReadString(parameters, "panel") is { } panelName)
+            {
+                var manager = InWorldTerminalManager.Instance ?? throw new InvalidOperationException("the in-world terminal manager is not running");
+                var instance = manager.Instances.FirstOrDefault(i => i.Name == panelName) ?? throw new ArgumentException($"no in-world terminal '{panelName}'");
+                var point = instance.CellScreenPoint(row, col, pty.Cols, pty.Rows);
+                result["x"] = point?.X;
+                result["y"] = point?.Y;
+                result["visible"] = point is not null;
+            }
+        }
+
+        return result.ToJsonString();
     }
 }

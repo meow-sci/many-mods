@@ -115,6 +115,32 @@ public sealed class InWorldTerminalInstance : INamedTerminal, IDisposable
         content.RecordDraw(commandBuffer, target, gridToClip, _record.Brightness);
     }
 
+    /// <summary>
+    ///     Where the centre of the 1-based cell (<paramref name="row"/>, <paramref name="col"/>) of a
+    ///     <paramref name="cols"/> x <paramref name="rows"/> grid is on the main camera's screen (the
+    ///     units of <c>Cursor</c> and ImGui's pointer), through the same mapping as
+    ///     <see cref="RecordDraw"/>; null when it is behind the camera or not placed. Harness use.
+    /// </summary>
+    public float2? CellScreenPoint(float row, float col, int cols, int rows)
+    {
+        if (_content is not { } content || _quad is not { } quad || !quad.TryComputeMvp(out float4x4 mvp, out _)
+            || Program.GetMainCamera() is not { } camera)
+        {
+            return null;
+        }
+
+        var fit = content.Fit;
+        float u = (col - 0.5f) / cols, v = (row - 0.5f) / rows;
+        var local = new float4(-0.5f * fit.ScaleX + u * fit.ScaleX, 0.5f * fit.ScaleY - v * fit.ScaleY, 0f, 1f);
+        var clip = float4.Transform(local, mvp);
+        if (clip.W <= 0f)
+        {
+            return null;
+        }
+
+        return camera.NdcToScreen(new float3(clip.X / clip.W, clip.Y / clip.W, clip.Z / clip.W));
+    }
+
     /// <summary>Ego-space ray-tests the quad (part mode, or a click-to-focus billboard); see <see cref="InWorldQuad.TryRaycast"/>.</summary>
     public bool TryRaycast(Ray ray, out double t, out float2 uv) => _quad!.TryRaycast(ray, out t, out uv);
 

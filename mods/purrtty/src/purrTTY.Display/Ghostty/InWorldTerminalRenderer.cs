@@ -290,9 +290,9 @@ public sealed class InWorldTerminalRenderer : IDisposable
         _badgeText = session.Badge;
         if (_badgeText is { } badge && _badge is { } badgeGrid)
         {
-            // Inverse colours so the badge reads over any picture; no fill padding.
-            badgeGrid.BuildStatus($" {badge} ", badge.Length + 2, 1, _settings.Colors.Background, _settings.Colors.Foreground,
-                options, Style(PanelFit.Full) with { FillOpacity = 1f, Focused = false });
+            // Inverse colours so the badge reads over any picture; one row, a column of margin each side.
+            badgeGrid.BuildStatus(badge, badge.Length + 2, 1, _settings.Colors.Background, _settings.Colors.Foreground,
+                options, Style(PanelFit.Full) with { FillOpacity = 1f, Focused = false }, marginRows: 0);
         }
     }
 

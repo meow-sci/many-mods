@@ -78,10 +78,11 @@ public sealed class TerminalGridView : IDisposable
     /// <summary>
     /// Builds a status message (session starting / failed) as a grid of <paramref name="cols"/> x
     /// <paramref name="rows"/> cells, word-wrapped, in the theme colours. Allocates only when the text
-    /// or size changes.
+    /// or size changes. <paramref name="marginRows"/> blank rows go above and below the text (one
+    /// column of margin is always kept left and right); 0 for a one-row label.
     /// </summary>
     public bool BuildStatus(string text, int cols, int rows, RgbaColor foreground, RgbaColor background,
-        in FontSetOptions options, in GridStyle style)
+        in FontSetOptions options, in GridStyle style, int marginRows = 1)
     {
         cols = Math.Max(1, cols);
         rows = Math.Max(1, rows);
@@ -93,7 +94,7 @@ public sealed class TerminalGridView : IDisposable
             _statusText = text;
             _status.Colors.DefaultForeground = foreground;
             _status.Colors.DefaultBackground = background;
-            WriteStatus(_status, text, foreground, background);
+            WriteStatus(_status, text, foreground, background, Math.Max(0, marginRows));
         }
 
         return _builder.Build(_status, options, style);
@@ -139,7 +140,7 @@ public sealed class TerminalGridView : IDisposable
         _gpu = null;
     }
 
-    private static void WriteStatus(TerminalFrame frame, string text, RgbaColor foreground, RgbaColor background)
+    private static void WriteStatus(TerminalFrame frame, string text, RgbaColor foreground, RgbaColor background, int marginRows)
     {
         int cols = frame.Cols;
         int rows = frame.Rows;
@@ -158,9 +159,9 @@ public sealed class TerminalGridView : IDisposable
             row.Version = FrameRow.NewVersion();
         }
 
-        // One blank row and column of margin, then words wrapped at the right edge.
+        // A column of margin each side (and marginRows blank rows), then words wrapped at the right edge.
         int x = 1;
-        int y = 1;
+        int y = marginRows;
         int width = Math.Max(1, cols - 2);
         foreach (string paragraph in text.Split('\n'))
         {
@@ -174,7 +175,7 @@ public sealed class TerminalGridView : IDisposable
 
                 foreach (char ch in word)
                 {
-                    if (y >= rows - 1)
+                    if (y >= rows - marginRows)
                     {
                         return;
                     }
@@ -183,7 +184,7 @@ public sealed class TerminalGridView : IDisposable
                     {
                         x = 1;
                         y++;
-                        if (y >= rows - 1)
+                        if (y >= rows - marginRows)
                         {
                             return;
                         }

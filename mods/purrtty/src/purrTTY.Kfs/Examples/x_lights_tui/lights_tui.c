@@ -117,6 +117,7 @@ void toggle(void)
 {
     lit = lit != 0u ? 0u : 1u;
     x_lights_set_all(lit);
+    kfs_logf("lights_tui: switched the lights %u (1 on, 0 off)", lit);
     dirty = 1u;
 }
 

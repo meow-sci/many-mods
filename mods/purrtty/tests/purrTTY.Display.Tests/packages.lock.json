@@ -104,6 +104,9 @@
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
       },
+      "purrtty.pty": {
+        "type": "Project"
+      },
       "purrtty.terminal": {
         "type": "Project",
         "dependencies": {
@@ -111,7 +114,8 @@
           "StbImageSharp": "[2.30.15, )",
           "TerminalKit.Model": "[1.0.0, )",
           "purrTTY.CustomShellContract": "[1.0.0, )",
-          "purrTTY.Logging": "[1.0.0, )"
+          "purrTTY.Logging": "[1.0.0, )",
+          "purrTTY.Pty": "[1.0.0, )"
         }
       },
       "terminalkit.brutal": {

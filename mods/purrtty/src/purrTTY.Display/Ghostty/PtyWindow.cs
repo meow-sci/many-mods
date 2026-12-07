@@ -65,6 +65,15 @@ public sealed class PtyWindow : IDisposable
     /// <summary>True while it holds ImGui focus.</summary>
     public bool HasFocus { get; private set; }
 
+    /// <summary>Where the grid was drawn in the last frame (ImGui screen units).</summary>
+    public float2 GridOrigin { get; private set; }
+
+    /// <summary>The cell size the grid is drawn at (ImGui units).</summary>
+    public float2 CellSize => new(_cellWidth, _cellHeight);
+
+    /// <summary>Gives the window focus from the next frame (as clicking it does).</summary>
+    public void RequestFocus() => _focusRequested = true;
+
     /// <summary>
     /// Opens a window on <c>PTY[<paramref name="ptyId"/>]</c>, or brings the open one forward.
     /// The theme is the configured one.
@@ -219,6 +228,7 @@ public sealed class PtyWindow : IDisposable
         var origin = new float2(
             canvas.X + MathF.Floor(Math.Max(0f, (avail.X - gridWidth) * 0.5f)),
             canvas.Y + MathF.Floor(Math.Max(0f, (avail.Y - gridHeight) * 0.5f)));
+        GridOrigin = origin;
 
         _grid ??= TerminalGridView.Create(GridSurface.Screen);
         if (_grid != null)
@@ -257,7 +267,16 @@ public sealed class PtyWindow : IDisposable
 
         if (!HasFocus)
         {
-            return;
+            // ImGui focuses a clicked window only at the end of the frame. The click that focuses the
+            // window reaches the program too, as a click on an in-world panel does.
+            bool clicked = hovered && (ImGui.IsMouseClicked(ImGuiMouseButton.Left)
+                || ImGui.IsMouseClicked(ImGuiMouseButton.Right) || ImGui.IsMouseClicked(ImGuiMouseButton.Middle));
+            if (!clicked)
+            {
+                return;
+            }
+
+            HasFocus = true;
         }
 
         var io = ImGui.GetIO();
