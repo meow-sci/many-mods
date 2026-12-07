@@ -95,9 +95,16 @@ jobs:
           name: purrtty test results (${{ matrix.os }})
           path: .tmp/test-results/*.trx
           reporter: dotnet-trx
+      # explore/purrtty-kfs (an exploration branch that is never merged) builds and validates the staged
+      # mod here instead of running the release job, so it never publishes a beta release or tag.
+      - name: Validate staged mod (exploration branch, no release)
+        if: github.ref_name == 'explore/purrtty-kfs' && matrix.os == 'ubuntu-latest'
+        run: python3 tools/release/validate-stage.py artifacts/stage/purrTTY --mod-id purrTTY --project mods/purrtty/purrTTY.GameMod.csproj
 
   release:
     needs: test
+    # Never publish from the kFS exploration branch.
+    if: github.ref_name != 'explore/purrtty-kfs'
     uses: ./.github/workflows/_mod-release.yml
     permissions:
       contents: write
