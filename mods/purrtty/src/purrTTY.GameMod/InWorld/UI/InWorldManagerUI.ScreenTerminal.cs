@@ -25,7 +25,7 @@ public sealed partial class InWorldManagerUI
 
     private static readonly string[] ScreenLabels =
     {
-        "Name", "Craft", "Screen", "Terminal", "Startup command", "Theme", "Columns", "Rows",
+        "Name", "Craft", "Screen", "Source", "View tag", "Terminal", "Startup command", "Theme", "Columns", "Rows",
     };
 
     private readonly ImInputString _screenNameInput = new(64);
@@ -46,6 +46,10 @@ public sealed partial class InWorldManagerUI
     private int _screenCols = 80;
     private int _screenRows = 32;
     private bool _screenRowsFollow = true;
+
+    // Source: 0 = the panel's own shell, n = a view of in-game PTY[n] (purr pty), with its view tag.
+    private int _screenPtyId;
+    private int _screenViewTag = 1;
     private string? _screenError;
 
     /// <summary>Shows (and brings to front) the Create In-Game Terminal window (from the menu).</summary>
@@ -173,6 +177,18 @@ public sealed partial class InWorldManagerUI
                 SelectScreen(craft.Screens[pickedIndex]);
             }
 
+            ImGuiWidgets.FormRow("Source");
+            DrawPtySource();
+            bool ptySource = _screenPtyId > 0;
+            if (ptySource)
+            {
+                ImGuiWidgets.FormRow("View tag");
+                ImGui.DragInt("##st_view_tag", ref _screenViewTag, 0.1f, 0, 999, "%d");
+                _screenViewTag = Math.Clamp(_screenViewTag, 0, 999);
+                // The PTY decides the program, the size and (shared by every view) the colours.
+                ImGui.BeginDisabled();
+            }
+
             ImGuiWidgets.FormRow("Terminal");
             var shellItems = new List<(string Key, string Label)>(shells.Count);
             for (int i = 0; i < shells.Count; i++)
@@ -211,6 +227,10 @@ public sealed partial class InWorldManagerUI
 
             ImGuiWidgets.FormRow(string.Empty);
             ImGui.Checkbox("Rows follow the screen's shape##st_rows_follow", ref _screenRowsFollow);
+            if (ptySource)
+            {
+                ImGui.EndDisabled();
+            }
 
             ImGuiWidgets.EndFormTable();
         }
@@ -252,6 +272,48 @@ public sealed partial class InWorldManagerUI
         }
     }
 
+    // "Own shell" or one of the existing PTYs; a PTY that was removed falls back to the shell.
+    private void DrawPtySource()
+    {
+        var ptys = purrTTY.Pty.PtyRegistry.Shared.All;
+        if (_screenPtyId > 0 && purrTTY.Pty.PtyRegistry.Shared.Find(_screenPtyId) is null)
+        {
+            _screenPtyId = 0;
+        }
+
+        string preview = _screenPtyId == 0 ? "Own shell" : $"PTY[{_screenPtyId}]";
+        if (!ImGui.BeginCombo("##st_source", preview))
+        {
+            return;
+        }
+
+        try
+        {
+            if (ImGui.Selectable("Own shell", _screenPtyId == 0))
+            {
+                _screenPtyId = 0;
+            }
+
+            foreach (var pty in ptys)
+            {
+                if (ImGui.Selectable($"PTY[{pty.Id}] {pty.Cols}x{pty.Rows} ({pty.Views} views)##st_pty_{pty.Id}", _screenPtyId == pty.Id))
+                {
+                    _screenPtyId = pty.Id;
+                    _screenViewTag = pty.Views + 1;
+                }
+            }
+
+            if (ptys.Count == 0)
+            {
+                ImGui.TextDisabled("No PTYs: create one with purr pty new 1");
+            }
+        }
+        finally
+        {
+            ImGui.EndCombo();
+        }
+    }
+
     private void CreateOnScreen(string name, Vehicle vehicle, TerminalScreen.Placement placement)
     {
         // Clone so the per-frame shell-list instance is never mutated.
@@ -275,6 +337,8 @@ public sealed partial class InWorldManagerUI
             Launch = launch,
             ThemeName = _screenThemeName,
             FitScreen = true,
+            PtyId = _screenPtyId,
+            ViewTag = _screenViewTag,
         };
         TerminalScreen.Fit(record, placement.Screen);
 

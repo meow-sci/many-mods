@@ -85,11 +85,13 @@ public sealed class PurrConsoleTests : GameFixture
             "  header    print <purrtty.h>, the kC header of the x_ services",
             "  kinc      print purrtty.kinc, the x_ constants for kASM",
             "  services  one line per x_ service: id, prototype, summary",
+            "  pty       in-game PTYs, terminals kFS programs draw on: new <n> [--size CxR] | ls | rm <n> | info <n> | attach | detach | open | close",
+            "  kfs       kFS settings of the controlled vehicle: tty [<n> | none] (its programs' descriptors 0-2)",
         ];
         Assert.That(Run(""), Is.EqualTo(expected), "no verb is help");
         Assert.That(Run("help"), Is.EqualTo(expected));
         Assert.That(Run("  HELP  "), Is.EqualTo(expected), "verbs are case-insensitive; white space is trimmed");
-        Assert.That(PurrConsole.Verbs.All.Select(v => v.Name), Is.EqualTo(new[] { "help", "status", "parts", "lights", "examples", "header", "kinc", "services" }));
+        Assert.That(PurrConsole.Verbs.All.Select(v => v.Name), Is.EqualTo(new[] { "help", "status", "parts", "lights", "examples", "header", "kinc", "services", "pty", "kfs" }));
     }
 
     [Test]
@@ -97,7 +99,7 @@ public sealed class PurrConsoleTests : GameFixture
     {
         Assert.That(Run("beam on"), Is.EqualTo(new[]
         {
-            "unknown purr verb 'beam'; verbs: help, status, parts, lights, examples, header, kinc, services (purr help explains them)",
+            "unknown purr verb 'beam'; verbs: help, status, parts, lights, examples, header, kinc, services, pty, kfs (purr help explains them)",
         }));
     }
 

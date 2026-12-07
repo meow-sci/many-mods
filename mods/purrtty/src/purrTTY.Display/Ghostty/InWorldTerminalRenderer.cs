@@ -13,6 +13,7 @@ using TerminalKit.Brutal;
 using TerminalKit.Model;
 using TerminalKit.Text.Fonts;
 using TerminalKit.Text.Grid;
+using PurrTTY.Terminal.Pty.InGame;
 using PurrTTY.Terminal.Sessions;
 using TerminalTheme = PurrTTY.Terminal.TerminalTheme;
 
@@ -31,13 +32,28 @@ namespace purrTTY.Display.Ghostty;
 /// <see cref="RecordDraw"/> from the scene pass. Threading: the single game/render thread.
 /// </para>
 /// <para>
-/// Kitty graphics images are not drawn in the world yet (2D windows draw them).
+/// <b>PTY view mode</b> (the constructor taking a PTY number): the panel owns no session; it is one
+/// view of an in-game PTY (<see cref="GamePtyHub"/>), drawing the PTY's shared frame at the PTY's
+/// size, letterboxed into the panel, and sending keys and clicks to the program with its view tag.
+/// Clicks map to cells at the PTY's canonical cell size, so every view reports the same cell. A
+/// small badge ("no program", "stalled") is drawn over the top-right corner when the PTY has no
+/// live program.
 /// </para>
 /// </summary>
 public sealed class InWorldTerminalRenderer : IDisposable
 {
     private readonly TerminalWindowSettings _settings;
-    private readonly SessionManager _sessions;
+    private readonly SessionManager? _sessions;
+
+    // PTY view mode: the PTY's number (0 = own shell), this view's tag, its identity in the PTY's
+    // view list and the session it is attached to now (re-resolved each tick: a PTY can be
+    // removed and created again).
+    private readonly int _ptyId;
+    private readonly int _viewTag;
+    private readonly object _viewKey = new();
+    private GamePtySession? _pty;
+    private readonly TerminalGridView? _badge;
+    private string? _badgeText;
     private TerminalTheme _engineTheme;
     private RgbaColor _selectionColor;
 
@@ -85,8 +101,31 @@ public sealed class InWorldTerminalRenderer : IDisposable
         StartDefaultSession();
     }
 
+    /// <summary>A panel viewing in-game <c>PTY[<paramref name="ptyId"/>]</c> (see the class remarks).</summary>
+    public InWorldTerminalRenderer(
+        ThemeConfiguration config, ThemeCatalog catalog, int ptyId, int viewTag, string? themeName = null)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentOutOfRangeException.ThrowIfLessThan(ptyId, 1);
+
+        _ptyId = ptyId;
+        _viewTag = viewTag;
+        _settings = BuildSettings(config, catalog, themeName);
+        _engineTheme = _settings.Colors.ToEngineTheme();
+        _selectionColor = _settings.Colors.SelectionBackground.WithAlpha(0xAA);
+        _grid = TerminalGridView.Create(GridSurface.World);
+        _badge = TerminalGridView.Create(GridSurface.World);
+    }
+
+    /// <summary>The PTY this panel views, or 0 for a panel with its own shell.</summary>
+    public int PtyId => _ptyId;
+
+    /// <summary>The PTY session this panel is a view of now (PTY view mode), or null.</summary>
+    public GamePtySession? PtySession => _pty;
+
     /// <summary>The dedicated shell session (null until it has started).</summary>
-    public TerminalSession? ActiveSession => _sessions.ActiveSession;
+    public TerminalSession? ActiveSession => _sessions is null ? _pty?.Session : _sessions.ActiveSession;
 
     /// <summary>
     /// True once the shell was launched with <c>CloseOnExit</c>, its process exited and
@@ -123,6 +162,12 @@ public sealed class InWorldTerminalRenderer : IDisposable
     {
         if (_disposed || SessionEnded)
         {
+            return;
+        }
+
+        if (_sessions is null)
+        {
+            TickPtyView(panelWidth, panelHeight);
             return;
         }
 
@@ -192,12 +237,87 @@ public sealed class InWorldTerminalRenderer : IDisposable
         _grid?.Build(session.Surface, frame, options, style);
     }
 
+    private GridStyle Style(in PanelFit fit) => new()
+    {
+        // The fill covers the bars beside a letterboxed grid too.
+        FillPaddingX = fit.PaddingX,
+        FillPaddingY = fit.PaddingY,
+        ForegroundOpacity = _settings.ForegroundOpacity,
+        BackgroundOpacity = _settings.CellBackgroundOpacity,
+        FillBackground = true,
+        FillOpacity = _settings.BackgroundOpacity,
+        SelectionColor = _selectionColor,
+        CursorBlinkOn = true,
+        Focused = HasFocus,
+        LinearCorrect = true,
+    };
+
+    // PTY view mode: follow the PTY (attach to its session, detach from a removed one), publish
+    // this view's focus, and build the shared frame at the PTY's size plus the badge.
+    private void TickPtyView(float panelWidth, float panelHeight)
+    {
+        var options = UpdateFontMetrics();
+        var session = GamePtyHub.Shared?.Get(_ptyId);
+        if (!ReferenceEquals(session, _pty))
+        {
+            _pty?.Detach(_viewKey);
+            _pty = session;
+            _pty?.Attach(_viewKey);
+            Array.Clear(_appMousePressSent);
+        }
+
+        if (session is null)
+        {
+            const int cols = 40, rows = 4;
+            var statusFit = PanelFit.Compute(cols * _cellWidth, rows * _cellHeight, panelWidth, panelHeight);
+            Fit = statusFit;
+            _grid?.BuildStatus($"PTY[{_ptyId}] does not exist. Create it with: purr pty new {_ptyId}",
+                cols, rows, _settings.Colors.Foreground, _settings.Colors.Background, options, Style(statusFit));
+            _badgeText = null;
+            return;
+        }
+
+        session.SetFocus(_viewKey, HasFocus);
+        session.Surface.DecodeKittyImages = true;
+        var frame = session.Frame;
+        var fit = PanelFit.Compute(frame.Cols * _cellWidth, frame.Rows * _cellHeight, panelWidth, panelHeight);
+        Fit = fit;
+        using (GameProfiler.Cpu(CpuRow.Text))
+        {
+            _grid?.Build(session.Surface, frame, options, Style(fit));
+        }
+
+        _badgeText = session.Badge;
+        if (_badgeText is { } badge && _badge is { } badgeGrid)
+        {
+            // Inverse colours so the badge reads over any picture; no fill padding.
+            badgeGrid.BuildStatus($" {badge} ", badge.Length + 2, 1, _settings.Colors.Background, _settings.Colors.Foreground,
+                options, Style(PanelFit.Full) with { FillOpacity = 1f, Focused = false });
+        }
+    }
+
     /// <summary>
     ///     Records the grid into the scene pass (inside its rendering scope, viewport and scissor
     ///     set). <paramref name="gridToClip"/> maps grid pixels (top-left origin, y down) to clip space.
     /// </summary>
     public bool RecordDraw(CommandBuffer commandBuffer, in GridDrawTarget target, in float4x4 gridToClip, float brightness)
-        => !_disposed && _grid != null && _grid.RecordWorld(commandBuffer, target, gridToClip, brightness);
+    {
+        if (_disposed || _grid == null || !_grid.RecordWorld(commandBuffer, target, gridToClip, brightness))
+        {
+            return false;
+        }
+
+        // The PTY badge over the grid's top-right corner (grids do not write depth, so it lands on
+        // top of the coplanar picture).
+        if (_badgeText != null && _badge != null && _badge.Geometry.Width > 0f)
+        {
+            float x = Math.Max(0f, _grid.Geometry.Width - _badge.Geometry.Width);
+            float4x4 badgeToClip = float4x4.CreateTranslation(new float3(x, 0f, 0f)) * gridToClip;
+            _badge.RecordWorld(commandBuffer, target, badgeToClip, brightness);
+        }
+
+        return true;
+    }
 
     private FontSetOptions UpdateFontMetrics()
     {
@@ -225,7 +345,7 @@ public sealed class InWorldTerminalRenderer : IDisposable
         {
             try
             {
-                await _sessions.CreateSessionAsync(null, _launch);
+                await _sessions!.CreateSessionAsync(null, _launch);
             }
             catch (Exception ex)
             {
@@ -260,7 +380,8 @@ public sealed class InWorldTerminalRenderer : IDisposable
         _engineTheme = _settings.Colors.ToEngineTheme();
         _selectionColor = _settings.Colors.SelectionBackground.WithAlpha(0xAA);
 
-        var session = _sessions.ActiveSession;
+        // A PTY panel themes the PTY's shared screen: every view of it follows.
+        var session = ActiveSession;
         session?.Surface.SetTheme(_engineTheme);
         session?.Surface.SetCursorStyle(_settings.CursorStyle, _settings.CursorBlink);
     }
@@ -300,7 +421,12 @@ public sealed class InWorldTerminalRenderer : IDisposable
         return TerminalGridView.CellSize(TerminalText.Options(settings.FontFamily, settings.FontSize));
     }
 
-    private static TerminalWindowSettings BuildSettings(ThemeConfiguration config, ThemeCatalog catalog, string? themeName = null)
+    /// <summary>
+    ///     The display settings (theme colours, font, opacities, cursor) a terminal configured with
+    ///     <paramref name="themeName"/> uses: the named theme, else the selected one, else the default,
+    ///     with a saved theme's display overrides applied.
+    /// </summary>
+    public static TerminalWindowSettings BuildSettings(ThemeConfiguration config, ThemeCatalog catalog, string? themeName = null)
     {
         var theme = catalog.Find(themeName) ?? catalog.Find(config.SelectedThemeName) ?? catalog.Default;
         var settings = new TerminalWindowSettings
@@ -337,7 +463,7 @@ public sealed class InWorldTerminalRenderer : IDisposable
             return;
         }
 
-        var session = _sessions.ActiveSession;
+        var session = ActiveSession;
         // Only when the app requests mouse tracking; otherwise clicks just focus.
         if (session == null || !session.Surface.IsMouseTrackingEnabled)
         {
@@ -351,8 +477,9 @@ public sealed class InWorldTerminalRenderer : IDisposable
             return;
         }
 
-        int cellW = _cellWidth;
-        int cellH = _cellHeight;
+        // A PTY's emulator maps pixels to cells at the canonical cell size, the same for every view.
+        int cellW = _pty != null ? GamePtySession.CellWidth : _cellWidth;
+        int cellH = _pty != null ? GamePtySession.CellHeight : _cellHeight;
 
         bool over = hitUv.HasValue;
         int col = _appMouseCol < 0 ? 0 : _appMouseCol;
@@ -385,32 +512,32 @@ public sealed class InWorldTerminalRenderer : IDisposable
         if (over && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
         {
             _appMousePressSent[(int)MouseButton.Left] = true;
-            EncodeMouseAndSend(session, MouseAction.Press, MouseButton.Left, mods, pos);
+            EncodeMouseAndSend(MouseAction.Press, MouseButton.Left, mods, pos);
         }
         else if (_appMousePressSent[(int)MouseButton.Left] && ImGui.IsMouseReleased(ImGuiMouseButton.Left))
         {
             _appMousePressSent[(int)MouseButton.Left] = false;
-            EncodeMouseAndSend(session, MouseAction.Release, MouseButton.Left, mods, pos);
+            EncodeMouseAndSend(MouseAction.Release, MouseButton.Left, mods, pos);
         }
         else if (over && ImGui.IsMouseClicked(ImGuiMouseButton.Right))
         {
             _appMousePressSent[(int)MouseButton.Right] = true;
-            EncodeMouseAndSend(session, MouseAction.Press, MouseButton.Right, mods, pos);
+            EncodeMouseAndSend(MouseAction.Press, MouseButton.Right, mods, pos);
         }
         else if (_appMousePressSent[(int)MouseButton.Right] && ImGui.IsMouseReleased(ImGuiMouseButton.Right))
         {
             _appMousePressSent[(int)MouseButton.Right] = false;
-            EncodeMouseAndSend(session, MouseAction.Release, MouseButton.Right, mods, pos);
+            EncodeMouseAndSend(MouseAction.Release, MouseButton.Right, mods, pos);
         }
         else if (over && ImGui.IsMouseClicked(ImGuiMouseButton.Middle))
         {
             _appMousePressSent[(int)MouseButton.Middle] = true;
-            EncodeMouseAndSend(session, MouseAction.Press, MouseButton.Middle, mods, pos);
+            EncodeMouseAndSend(MouseAction.Press, MouseButton.Middle, mods, pos);
         }
         else if (_appMousePressSent[(int)MouseButton.Middle] && ImGui.IsMouseReleased(ImGuiMouseButton.Middle))
         {
             _appMousePressSent[(int)MouseButton.Middle] = false;
-            EncodeMouseAndSend(session, MouseAction.Release, MouseButton.Middle, mods, pos);
+            EncodeMouseAndSend(MouseAction.Release, MouseButton.Middle, mods, pos);
         }
         else if (cellChanged)
         {
@@ -419,7 +546,7 @@ public sealed class InWorldTerminalRenderer : IDisposable
             var held = HeldMouseButton();
             if (held != MouseButton.None || over)
             {
-                EncodeMouseAndSend(session, MouseAction.Motion, held, mods, pos);
+                EncodeMouseAndSend(MouseAction.Motion, held, mods, pos);
             }
         }
 
@@ -430,7 +557,7 @@ public sealed class InWorldTerminalRenderer : IDisposable
             int notches = Math.Clamp((int)Math.Round(Math.Abs(io.MouseWheel)), 1, 10);
             for (int i = 0; i < notches; i++)
             {
-                EncodeMouseAndSend(session, MouseAction.Press, button, mods, pos);
+                EncodeMouseAndSend(MouseAction.Press, button, mods, pos);
             }
         }
     }
@@ -443,9 +570,14 @@ public sealed class InWorldTerminalRenderer : IDisposable
         return MouseButton.None;
     }
 
-    private static void EncodeMouseAndSend(
-        TerminalSession session, MouseAction action, MouseButton button, KeyModifiers mods, float2 pos)
+    private void EncodeMouseAndSend(MouseAction action, MouseButton button, KeyModifiers mods, float2 pos)
     {
+        var session = ActiveSession;
+        if (session == null)
+        {
+            return;
+        }
+
         var ev = new TerminalMouseEvent
         {
             Action = action,
@@ -456,10 +588,40 @@ public sealed class InWorldTerminalRenderer : IDisposable
         };
         Span<byte> buf = stackalloc byte[64];
         int n = session.Surface.EncodeMouse(ev, buf);
-        if (n > 0)
+        if (n <= 0)
+        {
+            return;
+        }
+
+        if (_pty != null)
+        {
+            _pty.SendInput(buf[..n], _viewTag);
+        }
+        else
         {
             session.SendInput(buf[..n]);
         }
+    }
+
+    /// <summary>
+    ///     Sends this frame's keys to the panel's session (its shell, or the PTY with this view's
+    ///     tag). The in-world manager calls it for the focused panel. Main thread.
+    /// </summary>
+    public void ProcessKeyboard(ImGuiIOPtr io)
+    {
+        if (_disposed || ActiveSession is not { } session)
+        {
+            return;
+        }
+
+        if (_pty is { } pty)
+        {
+            using var scope = pty.BeginInput(_viewTag);
+            TerminalInputEncoder.ProcessKeyboard(session, io);
+            return;
+        }
+
+        TerminalInputEncoder.ProcessKeyboard(session, io);
     }
 
     public void Dispose() => Dispose(freeGpu: true);
@@ -481,10 +643,15 @@ public sealed class InWorldTerminalRenderer : IDisposable
         if (freeGpu)
         {
             _grid?.Dispose();
+            _badge?.Dispose();
         }
+
+        // A PTY view only lets go: the PTY and its screen are the hub's.
+        _pty?.Detach(_viewKey);
+        _pty = null;
 
         // Disposes the session manager: closes the shell + its native surface.
         // Must run on the tick thread (the in-world manager disposes on Unload).
-        _sessions.Dispose();
+        _sessions?.Dispose();
     }
 }

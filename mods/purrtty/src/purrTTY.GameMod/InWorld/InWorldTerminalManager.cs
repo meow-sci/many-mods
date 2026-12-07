@@ -272,7 +272,7 @@ public sealed class InWorldTerminalManager : IDisposable
         // hidden (F2): their focus flag is then stale and is ignored. Keying this on that
         // pass, not on Program.DrawUI, keeps it right when a mod such as Unscience's
         // "You Didn't See Anything" runs the GUI pass with the UI hidden.
-        if (_afterGuiFrame == ImGui.GetFrameCount() && GhosttyTerminalController.IsAnyTerminalActive)
+        if (_afterGuiFrame == ImGui.GetFrameCount() && (GhosttyTerminalController.IsAnyTerminalActive || PtyWindow.IsAnyFocused))
         {
             _focused = null;
         }
@@ -283,10 +283,11 @@ public sealed class InWorldTerminalManager : IDisposable
         var focused = _focused;
         var io = ImGui.GetIO();
 
-        if (focused != null && !io.WantTextInput && focused.Content.ActiveSession is { } session)
+        if (focused != null && !io.WantTextInput)
         {
-            // Shared encoder; no suppression / blink-reset needed for the quad.
-            TerminalInputEncoder.ProcessKeyboard(session, io);
+            // Shared encoder (a PTY panel tags its keys with its view); no suppression /
+            // blink-reset needed for the quad.
+            focused.Content.ProcessKeyboard(io);
         }
 
         // App-mouse: map the cursor's quad hit to a cell and forward press/drag/wheel

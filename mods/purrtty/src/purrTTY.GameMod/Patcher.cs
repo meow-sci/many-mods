@@ -242,7 +242,7 @@ static class Patch03_HotkeyGuard
     // null/closed console as "not open" so a focused text field still suppresses
     // game hotkeys without NREing on the static field.
     bool consoleOpen = Program.ConsoleWindow is { IsOpen: true };
-    if (!consoleOpen && (ImGui.GetIO().WantTextInput || InWorldTerminalManager.IsInputFocused))
+    if (!consoleOpen && (ImGui.GetIO().WantTextInput || InWorldTerminalManager.IsInputFocused || PtyWindow.IsAnyFocused))
     {
       __result = true;
       return false;
@@ -269,7 +269,7 @@ class Patch01
   // quad is focused — game keys are gated and routed to a shell in either case.
   // Shared with Patch04_MouseBindingGate so mouse-bound game actions gate identically.
   internal static bool TerminalOwnsKeyboard =>
-    GhosttyTerminalController.IsAnyTerminalActive || InWorldTerminalManager.IsInputFocused;
+    GhosttyTerminalController.IsAnyTerminalActive || InWorldTerminalManager.IsInputFocused || PtyWindow.IsAnyFocused;
 
   [HarmonyPrefix]
   [HarmonyPatch(nameof(KSA.Program.OnKey))]

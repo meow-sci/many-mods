@@ -19,6 +19,8 @@ internal static class PurrBuiltinVerbs
         verbs.Add("header", "print <purrtty.h>, the kC header of the x_ services", Header);
         verbs.Add("kinc", "print purrtty.kinc, the x_ constants for kASM", Kinc);
         verbs.Add("services", "one line per x_ service: id, prototype, summary", Services);
+        verbs.Add("pty", "in-game PTYs, terminals kFS programs draw on: new <n> [--size CxR] | ls | rm <n> | info <n> | attach | detach | open | close", PtyVerbs.Pty);
+        verbs.Add("kfs", "kFS settings of the controlled vehicle: tty [<n> | none] (its programs' descriptors 0-2)", PtyVerbs.Kfs, needsExtension: true);
         return verbs;
     }
 

@@ -1,7 +1,10 @@
 using Brutal.ImGuiApi;
 using purrTTY.Kfs;
+using KSA;
 using purrTTY.Kfs.Commands;
+using purrTTY.Kfs.Runtime;
 using purrTTY.Logging;
+using purrTTY.Pty;
 
 namespace purrTTY.GameMod.Kfs;
 
@@ -95,8 +98,97 @@ internal static class KfsMenu
             PurrConsole.Execute("status");
         }
 
+        DrawPtys(menuOpened);
         DrawLanguageServer(frame, menuOpened);
         DrawNeovim(frame, menuOpened);
+    }
+
+    // The PTY entries' labels and commands, rebuilt when the registry or the bindings change.
+    private static int s_ptyVersion = -1, s_ttyVersion = -1;
+    private static string s_ttyLine = "Controlling PTY: none";
+    private static int[] s_ptyIds = [];
+    private static string[] s_ptyLabels = [];
+    private static string[] s_ttyCommands = [];
+    private static string[] s_openCommands = [];
+    private static string? s_newCommand;
+    private static string? s_vehicle;
+    private static int s_bound;
+
+    // The in-game PTYs (purr pty): the controlled vehicle's controlling PTY (the menu's tty field),
+    // a window on any PTY, and a new PTY. The verbs print their result to the console.
+    private static void DrawPtys(bool menuOpened)
+    {
+        ImGui.Separator();
+        string? vehicle = menuOpened ? Program.ControlledVehicle?.Id : s_vehicle;
+        if (menuOpened || PtyRegistry.Shared.Version != s_ptyVersion || KfsTty.Version != s_ttyVersion || !ReferenceEquals(vehicle, s_vehicle))
+        {
+            RefreshPtys(vehicle);
+        }
+        ImGui.TextDisabled(s_ttyLine);
+
+        bool active = KfsExtension.IsActive && s_vehicle is not null;
+        if (KSA.ImGuiHelper.BeginMenu("Controlling PTY", active))
+        {
+            try
+            {
+                if (ImGui.MenuItem("None", default, s_bound == 0, true))
+                {
+                    PurrConsole.Execute("kfs tty none");
+                }
+                for (int i = 0; i < s_ptyIds.Length; i++)
+                {
+                    if (ImGui.MenuItem(s_ptyLabels[i], default, s_bound == s_ptyIds[i], true))
+                    {
+                        PurrConsole.Execute(s_ttyCommands[i]);
+                    }
+                }
+            }
+            finally
+            {
+                ImGui.EndMenu();
+            }
+        }
+
+        if (KSA.ImGuiHelper.BeginMenu("Open PTY window", s_ptyIds.Length > 0))
+        {
+            try
+            {
+                for (int i = 0; i < s_ptyIds.Length; i++)
+                {
+                    if (ImGui.MenuItem(s_ptyLabels[i]))
+                    {
+                        PurrConsole.Execute(s_openCommands[i]);
+                    }
+                }
+            }
+            finally
+            {
+                ImGui.EndMenu();
+            }
+        }
+
+        if (s_newCommand is { } create && ImGui.MenuItem("New PTY (80x24)"))
+        {
+            PurrConsole.Execute(create);
+        }
+    }
+
+    private static void RefreshPtys(string? vehicle)
+    {
+        s_ptyVersion = PtyRegistry.Shared.Version;
+        s_ttyVersion = KfsTty.Version;
+        s_vehicle = vehicle;
+        s_bound = KfsTty.ForVehicle(vehicle);
+        IReadOnlyList<GamePty> all = PtyRegistry.Shared.All;
+        s_ptyIds = all.Select(p => p.Id).ToArray();
+        s_ptyLabels = all.Select(p => p.Name == $"PTY[{p.Id}]" ? $"PTY[{p.Id}] {p.Cols}x{p.Rows}" : $"PTY[{p.Id}] {ConsoleText.ToAscii(p.Name)} {p.Cols}x{p.Rows}").ToArray();
+        s_ttyCommands = s_ptyIds.Select(id => $"kfs tty {id}").ToArray();
+        s_openCommands = s_ptyIds.Select(id => $"pty open {id}").ToArray();
+        int free = Enumerable.Range(1, PtyRegistry.MaxId).FirstOrDefault(id => PtyRegistry.Shared.Find(id) is null);
+        s_newCommand = free == 0 ? null : $"pty new {free}";
+        s_ttyLine = vehicle is null ? "Controlling PTY: no vehicle controlled"
+            : s_bound == 0 ? "Controlling PTY: none (stdout goes nowhere)"
+            : $"Controlling PTY: PTY[{s_bound}]{(PtyRegistry.Shared.Find(s_bound) is null ? " (not created yet)" : "")}";
     }
 
     // The language server's line, rebuilt when the menu opens and about once a second while it is

@@ -117,6 +117,17 @@ public sealed class InWorldTerminalRecord
     /// </summary>
     public float Brightness { get; set; } = DefaultBrightness;
 
+    /// <summary>
+    ///     The in-game PTY this panel views (<c>PTY[n]</c>), or 0 for its own shell. A PTY panel is
+    ///     one of the PTY's views: it draws the PTY's shared screen at the PTY's size (letterboxed)
+    ///     and sends keys and clicks to the kFS program on it; <see cref="Cols"/>/<see cref="Rows"/>
+    ///     and <see cref="Launch"/> are not used.
+    /// </summary>
+    public int PtyId { get; set; }
+
+    /// <summary>The view tag this panel's input carries when the program asked for tags (<c>?7700</c>).</summary>
+    public int ViewTag { get; set; }
+
     /// <summary>The default <see cref="Brightness"/>.</summary>
     public const float DefaultBrightness = 1f;
 
@@ -162,5 +173,7 @@ public sealed class InWorldTerminalRecord
         BillboardAlwaysOnTop = BillboardAlwaysOnTop,
         BillboardClickToFocus = BillboardClickToFocus,
         Brightness = Brightness,
+        PtyId = PtyId,
+        ViewTag = ViewTag,
     };
 }

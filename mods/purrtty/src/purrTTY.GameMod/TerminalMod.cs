@@ -58,6 +58,7 @@ public class TerminalMod
 
     private KfsNeovimLauncher? _neovim;
     private KfsLspService? _lsp;
+    private PtyIntegration? _ptys;
 
     private bool IsTerminalVisible => _controller?.IsVisible ?? _terminalVisible;
 
@@ -107,6 +108,9 @@ public class TerminalMod
         try
         {
             AgentKittyCommands.Tick(); // harness-only image churn; nothing without a running job
+            // The in-game PTYs' screens first (drain the programs' output, build each frame once),
+            // then the in-world panels, some of which draw those frames.
+            _ptys?.Tick();
             _inWorld?.OnFrame(dtPlayer);
             TerminalText.TrimUnused();
         }
@@ -153,7 +157,7 @@ public class TerminalMod
 
             // Handle terminal toggle keybind (dynamic, defaults to F12). Suppressed
             // while the in-world terminal is focused so the key reaches that shell.
-            if (!modalVisible && !InWorldTerminalManager.IsInputFocused && IsToggleHotkeyPressed())
+            if (!modalVisible && !InWorldTerminalManager.IsInputFocused && !PtyWindow.IsAnyFocused && IsToggleHotkeyPressed())
             {
                 bool wasVisible = IsTerminalVisible;
                 ToggleTerminal();
@@ -177,6 +181,9 @@ public class TerminalMod
                 _controller.Update((float)dt);
                 _controller.Render();
             }
+
+            // The 2D windows on in-game PTYs (focus, keys and clicks for kFS programs).
+            _ptys?.Gui();
 
             // In-world terminals: manager UI. Their focus and input run every frame in
             // InWorldInputPatch (also with the game UI hidden); their shells tick in OnAfterFrame.
@@ -241,6 +248,9 @@ public class TerminalMod
 
             // kFS Neovim launcher (purr nvim, kFS menu > Edit in Neovim), on both coordinators.
             TryInitializeNeovim();
+
+            // In-game PTYs (purr pty): their screens, windows and panel views.
+            TryInitializePtys();
         }
         catch (Exception ex)
         {
@@ -332,6 +342,26 @@ public class TerminalMod
             KfsMenu.Neovim = null;
             _neovim?.Dispose();
             _neovim = null;
+        }
+    }
+
+    private void TryInitializePtys()
+    {
+        if (_controller == null)
+        {
+            return;
+        }
+
+        try
+        {
+            // _inWorld may be null: PTYs then show in windows only.
+            _ptys = new PtyIntegration(_controller, _inWorld);
+        }
+        catch (Exception ex)
+        {
+            ModLog.Log.Error($"purrTTY GameMod: in-game PTY init failed: {ex.Message}");
+            _ptys?.Dispose();
+            _ptys = null;
         }
     }
 
@@ -808,6 +838,10 @@ public class TerminalMod
             KfsMenu.Neovim = null;
             _neovim?.Dispose();
             _neovim = null;
+
+            // The PTY views and screens (built last) before the panels and windows they use.
+            _ptys?.Dispose();
+            _ptys = null;
 
             // Dispose in reverse construction order: the in-world subsystem (built
             // after the controller in OnFullyLoaded) owns GPU resources and goes first.

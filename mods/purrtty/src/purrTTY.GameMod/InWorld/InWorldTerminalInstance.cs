@@ -11,7 +11,8 @@ using TerminalKit.Brutal;
 namespace purrTTY.GameMod.InWorld;
 
 /// <summary>
-///     One in-world terminal: a dedicated shell session (<see cref="InWorldTerminalRenderer"/>),
+///     One in-world terminal: a dedicated shell session, or a view of an in-game PTY when
+///     <see cref="InWorldTerminalRecord.PtyId"/> is set (<see cref="InWorldTerminalRenderer"/>),
 ///     drawn as a TerminalKit world grid straight into the scene pass, placed by an
 ///     <see cref="InWorldQuad"/> (part anchor or camera billboard). Implements
 ///     <see cref="INamedTerminal"/> so it appears in the shared terminal-target registry (the theme
@@ -68,7 +69,9 @@ public sealed class InWorldTerminalInstance : INamedTerminal, IDisposable
     public InWorldTerminalInstance(ThemeConfiguration config, ThemeCatalog catalog, InWorldTerminalRecord record)
     {
         _record = record;
-        _content = new InWorldTerminalRenderer(config, catalog, record.Launch, record.ThemeName);
+        _content = record.PtyId > 0
+            ? new InWorldTerminalRenderer(config, catalog, record.PtyId, record.ViewTag, record.ThemeName)
+            : new InWorldTerminalRenderer(config, catalog, record.Launch, record.ThemeName);
         _quad = new InWorldQuad(record);
 
         // Register only after a successful build (the coordinator assigns a unique name first, so
