@@ -157,7 +157,7 @@ image, on screen and in the world alike.
 * **Textures** (`ImageTextureStore`): premultiplied RGBA8, device-local, full mip chain, sampled with
   `textureGrad` (derivatives taken in uniform control flow) through a linear, clamp-to-edge,
   anisotropic (8x in purrTTY) sampler, so a panel far away or at an angle stays clean. The Color-kind
-  linear conversion and the world brightness apply as for emoji. Images larger than 2048 px are halved
+  linear conversion and the world brightness apply as for emoji. Images larger than 4096 px are halved
   until they fit (box filter over premultiplied pixels).
 * **Uploads never wait**: `ImagePixels.WritePremultiplied` writes straight into a pooled host staging
   buffer; the copy to mip 0, the blits down the chain and the barrier to shader reads are recorded into

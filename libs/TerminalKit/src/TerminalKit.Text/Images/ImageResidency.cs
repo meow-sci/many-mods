@@ -12,8 +12,12 @@ public sealed class ImageResidencyOptions
     /// </summary>
     public long BudgetBytes { get; set; } = 96L << 20;
 
-    /// <summary>Longest texture side; larger images are halved until they fit. Default 2048.</summary>
-    public int MaxImageSize { get; init; } = 2048;
+    /// <summary>
+    /// Longest texture side; larger images are halved until they fit. Default 4096: every Vulkan device
+    /// supports it (<c>maxImageDimension2D</c> is at least 4096), and a full-window frame from a pixel-exact
+    /// program (kittybrowser on a Retina display is about 3000 px wide) stays sharp instead of halved.
+    /// </summary>
+    public int MaxImageSize { get; init; } = 4096;
 
     /// <summary>Frames an image may go undrawn (deleted, scrolled away, hidden) before its texture is freed. Default 300.</summary>
     public int EvictAfterFrames { get; init; } = 300;
