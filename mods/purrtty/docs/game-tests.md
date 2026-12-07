@@ -21,6 +21,7 @@ harness/ksa-agent --mod purrtty run htop         # ~20 s, needs htop on the PATH
 harness/ksa-agent --mod purrtty run world        # ~15 s
 harness/ksa-agent --mod purrtty run profiler     # ~30 s, logs the measured costs
 harness/ksa-agent --mod purrtty run kitty        # ~2 min
+harness/ksa-agent --mod purrtty run kfs          # ~15 s, explore/purrtty-kfs only: purr verbs, LSP, party time
 harness/ksa-agent stop
 ```
 
