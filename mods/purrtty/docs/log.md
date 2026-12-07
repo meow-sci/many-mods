@@ -2,6 +2,9 @@
 
 ## 2026-12-06
 
+* In-world terminals show again on the macOS port: its overlay optimisation skipped the pass they
+  drew in whenever no gizmo was on screen, so every panel was invisible. purrTTY now notices a hook
+  that can skip that pass and draws the panels earlier instead. Updated [Gotchas](gotchas.md) 42.
 * Added **Create In-Game Terminal…** to the purrTTY menu: pick a craft, one of its Flat Terminal
   screens, the kind of terminal (any shell or game shell), a theme and the columns, and the terminal
   fills that screen exactly, rows matched to its shape. It keeps filling it when the part is scaled

@@ -683,7 +683,10 @@ tags: [gotchas, design, threading, rendering]
     and the copy back into the MSAA image, with depth still bound, so panels are depth-tested but not
     bloomed (in the vehicle editor it runs before bloom). `RenderTranslucencyPassPatch` skips the main
     viewport once that patch applied (`GizmoPassPatch.Applied`, set by `Patcher`) and still draws
-    secondary viewports. `InWorldTerminalRecord.Brightness` (default `DefaultBrightness = 1`, copied by
+    secondary viewports. `Patcher` withdraws `GizmoPassPatch` when another owner has a `bool` prefix on
+    `GizmoPass.Run`: the macOS port's `OverlaySkip` returns false there whenever no gizmo is on screen,
+    which skips our prefix too (and the MSAA copy-back and resolve), so the panels never drew. On the
+    port the main view's panels therefore draw in the translucency pass, before bloom. `InWorldTerminalRecord.Brightness` (default `DefaultBrightness = 1`, copied by
     `Clone`, not written to layouts or the manager UI yet; the `purrtty.world` agent command takes
     `brightness`) multiplies the display-linear colour before the LUT, so 1 is the theme exactly and
     lower dims; it never touches alpha, so the three opacities (gotcha 28) are unchanged.

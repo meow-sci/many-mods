@@ -64,7 +64,17 @@ internal static class Patcher
       harmony.CreateClassProcessor(type).Patch();
       if (type == typeof(GizmoPassPatch))
       {
-        GizmoPassPatch.MarkApplied();
+        if (GizmoPassPatch.HasForeignSkippingPrefix(harmony.Id, out string owners))
+        {
+          // Another prefix can skip GizmoPass.Run (and ours with it): keep drawing the main view
+          // in the translucency pass instead (see GizmoPassPatch).
+          harmony.Unpatch(AccessTools.Method(typeof(GizmoPass), nameof(GizmoPass.Run)), HarmonyPatchType.Prefix, harmony.Id);
+          ModLog.Log.Info($"purrTTY: in-world panels draw before bloom: GizmoPass.Run can be skipped by '{owners}'");
+        }
+        else
+        {
+          GizmoPassPatch.MarkApplied();
+        }
       }
     }
     catch (Exception ex)
