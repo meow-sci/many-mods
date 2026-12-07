@@ -65,7 +65,7 @@ public static class KfsExtension
     }
 
     /// <summary>
-    /// <see cref="KfsExtensionStatus.Summary"/> of the current status (<c>active — 22 services</c>,
+    /// <see cref="KfsExtensionStatus.Summary"/> of the current status (<c>active — 29 services</c>,
     /// <c>disabled — switched off</c>, <c>not installed</c>), computed when the status changes, so a
     /// menu can show it every frame without allocating. Any thread.
     /// </summary>

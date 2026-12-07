@@ -736,3 +736,23 @@ tags: [gotchas, design, threading, rendering]
     Shift is a consumed modifier when it produced the text (without it Shift+W under flag 1 encodes as
     `CSI 119;2u` instead of `W`). `PURRTTY_KEY_DIAG=1` logs every encoded event with its bytes. Pinned
     by `KittyKeyboardEventTests` and `HeldKeysTests`.
+
+45. **In-game PTYs have one emulator and many views; a view only draws and sends.** A PTY's
+    `GamePtySession` owns the one `GhosttyTerminalSurface`; in-world panels and `PtyWindow`s draw its
+    frame. Never give a view an emulator of its own: terminal replies (`ESC[6n`, device attributes)
+    would reach the program once per view, and views would disagree after a resize. Four traps found
+    in the game ([in-game PTYs](kfs/host/in-game-ptys.md)):
+    - **In-band resize (`?2048`) is reported by the emulator itself on a resize.** The session
+      reports the size only when the program *enables* the mode (`ResizeJustEnabled`), and the
+      surface resize runs with the process in reply mode, so the report reaches stdin once.
+    - **ImGui focuses a clicked window at the end of the frame.** In that frame `IsWindowFocused()` is
+      still false, so a window that handles mouse input only while focused loses the first click.
+      `PtyWindow` treats a click on its grid as taking focus in the same frame, as an in-world panel
+      does.
+    - **`TerminalGridView.BuildStatus` keeps a blank row above and below the text by default**: a
+      one-row status grid came out empty (a coloured bar). One-row labels pass `marginRows: 0`.
+    - **Mouse coordinates are canonical.** Every view reports clicks at a 10 x 20 cell
+      (`GamePtySession.CellWidth`/`CellHeight`), not at the size it draws, so a program sees the same
+      cell from every view; pixel reports use the same size.
+    For kC programs and their tests: `kfs_logf` takes at most 8 values and the program log takes only
+    a few lines a second, so log one queued event a tick rather than one per byte read.

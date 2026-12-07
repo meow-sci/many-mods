@@ -240,9 +240,9 @@ Its output goes where `kfs` output goes (`KfsIntegration.Print`).
 - **Which index is which part:** `purr parts` lists the controlled vehicle's lights, deployables
   and actuators with the index a program addresses each by; `purr parts lights`,
   `purr parts deploy` and `purr parts actuators` list one kind.
-- **Write the example programs:** `purr examples` writes seven example folders (`x_blink`,
-  `x_light_show`, `x_deploy`, `x_actuator`, `x_parts`, `x_party_time`, `x_blink_kasm`) into the
-  kFS workspace. A file that already exists is kept; `purr examples --force` overwrites.
+- **Write the example programs:** `purr examples` writes eight example folders (`x_blink`,
+  `x_light_show`, `x_deploy`, `x_actuator`, `x_parts`, `x_party_time`, `x_lights_tui`,
+  `x_blink_kasm`) into the kFS workspace. A file that already exists is kept; `purr examples --force` overwrites.
 - **Run one** on the controlled vehicle, with the game's own `kfs` command:
 
   ```
@@ -262,8 +262,9 @@ Its output goes where `kfs` output goes (`KfsIntegration.Print`).
 - **Status:** `purr status` prints the extension's state, hooks, tables, console registration and
   counters. After a program has run, non-zero `pump frames`, answered and accepted counters are the
   evidence that the hooks fire.
-- **Reference text:** `purr header` prints `<purrtty.h>`, `purr kinc` prints `purrtty.kinc`,
-  `purr services` prints one line per service.
+- **Reference text:** `purr header` prints `<purrtty.h>`, `purr header tui` prints `<purrtui.h>`,
+  `purr kinc` prints `purrtty.kinc`, `purr services` prints one line per service.
+- **Terminals for programs:** `purr pty` and `purr kfs tty` — see the next recipe.
 - `purr nvim [file]` and `purr lsp [token | restart]` are described under the Neovim recipes below.
 
 `parts`, `lights` and `examples` need the extension to be active and say so when it is not (for
@@ -272,12 +273,45 @@ purrTTY menu's **kFS** submenu runs the same verbs ("List parts in console", "Re
 overrides", "Write example programs", "Extension status in console"), with their output in the
 console.
 
+## Showing a kFS program on an in-game terminal (in-game PTYs)
+A program can draw on a terminal and read its keys and clicks through an **in-game PTY**
+([in-game PTYs](kfs/host/in-game-ptys.md) has the services and the details):
+
+1. `purr pty new 1 --size 40x12` creates `PTY[1]` (without `--size`, 80x24).
+2. Show it, as many times as you like — every view shows the same screen:
+   - `purr pty open 1`, or the kFS menu's "Open PTY window": a 2D window.
+   - **Create In-Game Terminal** with **Source** `PTY[1]`: on a Flat Terminal's glass.
+   - `purr pty attach 1 <panel>`: an existing in-world terminal shows it instead of its shell
+     (`purr pty detach <panel>` gives the shell back).
+3. `purr kfs tty 1` (or the kFS menu's "Controlling PTY") makes `PTY[1]` the controlled vehicle's
+   stdin, stdout and stderr: descriptors 0, 1 and 2 of its programs.
+4. Run a program that uses it, for example the light switch:
+
+   ```
+   kfs on
+   purr examples
+   kfs load x_lights_tui/lights_tui.c --vehicle
+   kfs start
+   ```
+
+   Click the button on any view, or focus a view and press Space. Keys go to the focused view only;
+   the first click on a view focuses it and reaches the program.
+5. `purr pty ls` and `purr pty info 1` show the PTYs, their views and counters. A badge on the
+   views says "no program" when nothing has the PTY open (after `kfs stop` the last picture stays),
+   "stalled" when the program made no PTY call for 3 s while the game runs.
+
+In kC, `#include <purrtui.h>` (after `<purrtty.h>`) gives output helpers (`tui_lit`, `tui_goto`,
+`tui_sgr`, …) and an input parser (`tui_feed` turns the bytes read into key, mouse, resize, view
+and focus events); `x_lights_tui/lights_tui.c` shows both. Check such a program offline with the
+`Kc.Ticked` runtime tests (`PurrTuiTests`, `ExampleProgramTests`): `PtyRegistry.Shared.Create` and
+`KfsTty.BindComputer` stand in for the player, `pty.MasterInput` for the views.
+
 ## Writing a kFS program that uses the `x_` services
 1. Start from an example: `purr examples` in the game, or read them in the repository under
    `purrTTY.Kfs/Examples/`. `x_blink/blink.c` is the smallest; its comment explains indices, switch
    groups and when a command takes effect.
 2. In kC, include the header after the game's own: `#include <kfs.h>` then `#include <purrtty.h>`.
-   The header declares all 22 services and the `X_*` constants and documents each; read it with
+   The header declares all 29 services and the `X_*` constants and documents each; read it with
    `purr header` (in the game) or `purr-kfs header` (outside). `purr-kfs services --markdown`
    prints the same reference as Markdown.
 3. In kASM, the service ids `SVC_X_*` come from the game's `<kfs.kinc>`, like the stock ones; only

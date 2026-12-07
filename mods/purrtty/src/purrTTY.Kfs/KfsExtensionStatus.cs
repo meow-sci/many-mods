@@ -199,7 +199,7 @@ public sealed record KfsExtensionStatus
         new() { State = KfsExtensionState.Disabled, Reason = reason, Message = message };
 
     /// <summary>
-    /// The one log line: <c>purrTTY kFS extension: active — 22 services 0x5000–0x5033, 3 hooks (+1 optional), tables published, game back end, purr command</c>
+    /// The one log line: <c>purrTTY kFS extension: active — 29 services 0x5000–0x5046, 3 hooks (+1 optional), tables published, game back end, purr command</c>
     /// (the game services and the console command only when installed with them; a failed
     /// registration reads <c>, no purr command (reason)</c>),
     /// <c>purrTTY kFS extension: disabled — target VehicleComputer.ApplyRequest not found</c>, or
@@ -215,7 +215,7 @@ public sealed record KfsExtensionStatus
 
     /// <summary>
     /// A short form for the purrTTY menu and the <c>purr</c> command:
-    /// <c>active — 22 services</c>, <c>disabled — switched off</c>, <c>not installed</c>.
+    /// <c>active — 29 services</c>, <c>disabled — switched off</c>, <c>not installed</c>.
     /// </summary>
     public string Summary => State switch
     {

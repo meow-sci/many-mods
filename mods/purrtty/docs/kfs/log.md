@@ -1,5 +1,17 @@
 # kfs-info change log
 
+## 2026-12-07
+
+purrTTY's in-game PTYs were implemented and checked in the running game (the `pty` game-test
+scenario and a vehicle's Flat Terminals, build 2026.11.25.5949).
+
+- **Added** `/host/in-game-ptys.md`: the `x_pty_` services (`0x5040`–`0x5046`), their constants,
+  the `purr pty` and `purr kfs tty` verbs, the byte path from a program to its views, the private
+  modes (1004, 2048, purrTTY's 7700 view tags), badges and the pause-aware stall clock,
+  `<purrtui.h>` and the `x_lights_tui` example. Listed in `/host/index.md` and the root index.
+- **Added** to `/tooling/console-commands.md` and `/tooling/examples.md`: pointers to it for the
+  `purr` verbs and the purrTTY examples.
+
 ## 2026-11-26
 
 Revision after purrTTY's kFS extension, command-line tool, language server and Neovim launcher were

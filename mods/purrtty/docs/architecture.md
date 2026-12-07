@@ -44,8 +44,12 @@ libs/TerminalKit               # standalone: TerminalKit.Model (frame types), .T
 purrTTY.CustomShellContract    # ICustomShell, CustomShellRegistry, WellKnownShellEnvironment (namespace purrTTY.Core.Terminal)
 purrTTY.CustomShells           # GameConsoleShell — refs CustomShellContract + KSA DLLs ONLY (deliberately
     │                          #   no purrTTY.Display: shell config arrives via launch-option env vars)
-purrTTY.Terminal               # BACKEND: surface + sessions + RELOCATED PTY layer (Pty/)
-    │  refs vendor/Ghostty.Vt + TerminalKit.Model + purrTTY.CustomShellContract + purrTTY.Logging
+purrTTY.Pty                    # in-game PTYs for kFS programs: GamePty rings + line discipline, PtyRegistry,
+                               #   PtyModeScanner — no other refs (no game, no emulator)
+purrTTY.Kfs                    # the kFS extension: x_ services (x_pty_ among them), purr verbs, headers, examples
+    │  refs purrTTY.Pty + purrTTY.Logging (+ KSA DLLs)
+purrTTY.Terminal               # BACKEND: surface + sessions + RELOCATED PTY layer (Pty/) + Pty/InGame/ (GamePtySession)
+    │  refs vendor/Ghostty.Vt + TerminalKit.Model + purrTTY.CustomShellContract + purrTTY.Logging + purrTTY.Pty
     └── purrTTY.Terminal.Tests (NUnit integration tests)
 purrTTY.Display                # ImGui FRONTEND: refs purrTTY.Terminal + TerminalKit.Brutal (+ .Text through it) + KSA DLLs
     └── purrTTY.Display.Tests  (pure-logic theming/config tests — no ImGui)
@@ -101,6 +105,23 @@ In-Game Terminal…** window builds such a terminal from a craft + screen pick. 
 `InWorldQuad` re-seats the panel on the screen every frame, so it follows the part's scale and its top
 is the screen's top (the red marker)
 ([How-to](how-to.md#showing-a-terminal-on-a-flat-terminal-part)).
+
+## In-game PTYs: terminals for kFS programs
+
+A kFS program has no process and no OS terminal, so purrTTY gives it **in-game PTYs**
+(`purrTTY.Pty`): numbered byte pipes with a stdout ring, a stdin ring and a small line discipline,
+which the program reaches through the `x_pty_` services (`purrTTY.Kfs/Runtime/PtyServices.cs`;
+descriptors 0–2 are the vehicle's controlling PTY, `purr kfs tty n`). Each PTY has exactly **one
+emulator**: `GamePtySession` (`purrTTY.Terminal/Pty/InGame/`) drains the stdout ring into a
+`GhosttyTerminalSurface` once a frame and builds one `TerminalFrame`. Any number of **views** draw
+that frame, tmux-client style: an in-world panel whose record has a `PtyId`
+(`InWorldTerminalRenderer`'s PTY constructor) and the 2D `PtyWindow`. A view never owns a shell; it
+draws the shared frame letterboxed at the PTY's size, sends its keys and clicks with its view tag
+when it is focused, and draws a badge ("no program", "stalled", "PTY deleted"). Mouse coordinates
+are reported at a canonical 10 x 20 cell so every view reports the same cell. The hub
+(`PtyIntegration` in `purrTTY.GameMod/Kfs/`) follows the registry, ticks the sessions before the
+in-world manager's frame, and renders the windows after the controller. The design and the
+services are in [in-game PTYs](kfs/host/in-game-ptys.md).
 
 In-world panels honor the theme's **three opacities** (faithful per-pixel transparency over the 3D
 scene, like a 2D window): the grid's background fill carries `BackgroundOpacity`, cell backgrounds

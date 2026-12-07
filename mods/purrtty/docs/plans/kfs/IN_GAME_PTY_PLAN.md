@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Approved by Alex 2026-12-07 with every recommended default. Implement fully. |
+| Status | **Implemented 2026-12-07** on `explore/purrtty-kfs` (phases 0–4); in-game acceptance passed (the `pty` scenario, 112/112 steps, plus a vehicle's Flat Terminals). Approved by Alex 2026-12-07 with every recommended default. Reference: `docs/kfs/host/in-game-ptys.md`. |
 | Branch / worktree | `explore/purrtty-kfs`, worktree `repos/many-mods-kfs` |
 | KSA build | 2026.11.25.5949 |
 | Design doc | https://claude.ai/artifact/D9CrtEcXfTMGfdLeexbXit (this file is the in-repo copy of its decisions) |

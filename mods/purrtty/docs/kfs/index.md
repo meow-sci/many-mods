@@ -8,7 +8,8 @@ A reference to **kFS**, the programmable flight computer built into Kitten Space
 language, the kASM assembler, the kVM bytecode machine, the host layer and the game glue — written
 for people extending it from a mod. Everything was derived from the decompiled game assemblies of
 build **2026.11.25.5949**; a few documents were additionally verified by running the real
-toolchain outside the game. Nothing has been checked in the running game.
+toolchain outside the game. Only purrTTY's [in-game PTYs](/host/in-game-ptys.md) have been checked
+in the running game.
 
 ## Start here
 
@@ -104,6 +105,7 @@ Between VM and game: computers, tick grid, layouts, messages, service routing. D
 - [Host view models (KSA.Kfs.Host.Views)](/host/views.md) — Every renderer-neutral view model in KSA.Kfs.Host.Views — bus monitor, disassembly, profiler, oscilloscope, compile report, NaN view, definitions, diagnostic manual, budget bars, line costs and layout helpers — with the data each draws and where that data comes from.
 - [HostComputer](/host/host-computer.md) — HostComputer is the base host-side computer that owns one KvmMachine, loads images, runs one tick at a time, drains the VM's service requests, keeps the console log and publishes thread-safe snapshots.
 - [I/O layout generation](/host/io-layout-generation.md) — How LayoutGenerator turns a vehicle's thruster, engine and gimbal counts into the memory-mapped command block layout (vehicles get no sensor fields; only the bench layout has them), what limits apply, and how the blocks are written and the command block latched each tick.
+- [In-game PTYs (purrTTY)](/host/in-game-ptys.md) — purrTTY's in-game PTYs — terminals a kFS program reads and writes through the x_pty_ services, drawn by one shared emulator on any number of in-world panels and windows — with the services, constants, console verbs, byte path, private modes, badges, the <purrtui.h> helpers and the x_lights_tui example.
 - [Message bus (host side)](/host/message-bus.md) — How the host packs its seven published messages into slot bytes and delivers them to a program each tick, how program publications come back, what BusTracker monitors, and which bus features are not active in this build.
 - [Ownership and control modes](/host/ownership-and-control-modes.md) — How an image's claims and publications decide whether kFS merely steers the stock flight computer (pilot mode) or drives the actuators itself (full control), which images are refused, and how control is taken, lost and handed back.
 - [Service request handling (host side)](/host/service-request-handling.md) — The complete host-side path of a kFS service call — from the VM's SYSCALL to ServiceRequest, the hard-coded host and vehicle switches, the queue the game drains, synchronous results, rejection, burn handles, the service override, the console log and traces.

@@ -931,6 +931,11 @@ and the software bus.
   callers run on the main thread (console command or ImGui menu click).
 - **Overwrite semantics.** Existing files are never replaced unless `--force` / `overwrite: true`, so
   a player's edits to an example survive a second copy.
+- **purrTTY's examples take the workspace route.** `purr examples [--force]` writes purrTTY's own
+  example folders (`x_blink`, `x_light_show`, `x_deploy`, `x_actuator`, `x_parts`, `x_party_time`,
+  `x_lights_tui`, `x_blink_kasm`) with `Workspace.Write`, with the same overwrite rule; they are not
+  in the game's File > Examples menu. `x_lights_tui` draws a clickable light switch on an in-game
+  PTY — see [in-game PTYs](/host/in-game-ptys.md).
 
 [^examples]: Examples.cs — path constants :9-39; `Files` dictionary :41-59 (one literal per line, 43-58); `Menu` :61-79; `Names` :81; `AllNames` :83-84; `FilesOf` :86-89; `MainFile` :91-95; `Write(workspace, name, overwrite)` :97-109; `Write(workspace, overwrite, archived)` :111-123.
 [^workbench]: Workbench.cs — `ExamplesCommand` :2135-2140; `CopyExample` :2142-2154; `Edit` :420-451.

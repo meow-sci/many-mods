@@ -45,8 +45,8 @@ ksa_build: "2026.11.25.5949"
 Add `verified: { by, at }` only when a document's claims were actually checked — by a human reviewer
 (`human:<id>`) or by an executed process (`process:<id>`). The documents whose results were produced
 by running code against the real `KSA.dll` outside the game carry
-`verified: { by: process:kfs-offline-spike, … }`; their bodies say exactly what was run. **Nothing in
-this bundle has been checked against the running game.**
+`verified: { by: process:kfs-offline-spike, … }`; their bodies say exactly what was run. Only
+`/host/in-game-ptys.md` has been checked against the running game (by a game-test scenario).
 
 ## Type vocabulary
 

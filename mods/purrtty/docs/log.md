@@ -2,6 +2,15 @@
 
 ## 2026-12-07
 
+* (explore/purrtty-kfs only) In-game PTYs: terminals kFS programs draw on through the `x_pty_`
+  services (`0x5040`–`0x5046`), shown on any number of in-world panels and windows by one shared
+  emulator, with `purr pty`, `purr kfs tty`, the kFS menu's PTY entries, a Source combo in Create
+  In-Game Terminal, `<purrtui.h>` and the `x_lights_tui` example. Checked in the game by the new
+  `pty` scenario and on a vehicle's Flat Terminals. Added [in-game PTYs](kfs/host/in-game-ptys.md)
+  to the kFS bundle; updated [Architecture](architecture.md), [Code navigation](code-navigation.md),
+  [How-to](how-to.md), [Gotchas](gotchas.md) 45, [Testing in the game](game-tests.md) (the
+  `purrtty.pty` command, PTY and screen options of `purrtty.world`) and the plan's status.
+
 * New terminal windows stay inside the game window: the default 880 × 520 window at (60, 60) and every
   cascaded or saved placement are clamped into the main viewport's work area (`WindowPlacement`), so in
   a small game window (960 × 540) ImGui no longer pops them out into a separate OS window. The window

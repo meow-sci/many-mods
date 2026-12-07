@@ -31,3 +31,4 @@ message bytes, and turns service calls into work for the game. Checked against K
 ## Extending
 
 - [Host extension surface](/host/host-extension-surface.md) — Where a mod can attach to the kFS host layer — the few patch-free hooks, the Harmony patch targets with signatures and visibility, the four ways to deliver variable-length host data to a program, and every size limit that constrains a design.
+- [In-game PTYs (purrTTY)](/host/in-game-ptys.md) — purrTTY's in-game PTYs — terminals a kFS program reads and writes through the x_pty_ services, drawn by one shared emulator on any number of in-world panels and windows — with the services, constants, console verbs, byte path, private modes, badges, the <purrtui.h> helpers and the x_lights_tui example.

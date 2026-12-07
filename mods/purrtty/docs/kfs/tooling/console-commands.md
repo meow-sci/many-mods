@@ -618,7 +618,11 @@ Upload.[^workbench]
   load context) should therefore file its command under one owner object that survives the reload
   — for example one kept in `AppDomain` data — and unregister exactly that owner when it unloads.
   purrTTY does this for its `purr` command (`purrTTY.Kfs/Game/KsaConsoleHost.cs` in this
-  repository; not yet run in the game).
+  repository).
+- **purrTTY's terminal verbs.** `purr pty new|ls|rm|info|attach|detach|open|close` manages in-game
+  PTYs — terminals a kFS program writes to and reads keys and clicks from — and `purr kfs tty <n>`
+  makes `PTY[n]` the controlled vehicle's stdin, stdout and stderr. They are purrTTY's, not the
+  game's; see [in-game PTYs](/host/in-game-ptys.md).
 - **Terminal command signatures.** A terminal callback may only take primitives, `string` or
   `DateTime` parameters; with `ArgParseMode.Unparsed` it must take exactly one `string`. In default
   mode arguments are split by `System.CommandLine`'s `CommandLineParser.SplitCommandLine` and
