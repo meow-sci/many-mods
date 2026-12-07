@@ -53,10 +53,11 @@ BEZEL = [
 SEGMENTS = 4  # per rounded corner
 FRONT_Z = .0315  # the bezel's flat front face
 
-# Red orientation triangle on the top edge, pointing down at the screen: origin on the top edge
-# of the front face; it stands 20 mm proud of the face and is sunk 4 mm into the bezel.
-MARKER_BASE_Y, MARKER_APEX_Y, MARKER_HALF_W = .002, -.011, .011
-MARKER_Z0, MARKER_Z1 = -.004, .020
+# Red orientation triangle inlaid in the top border, pointing down at the screen: origin on the
+# top edge of the front face. Its base is on the flat face's outer edge, its tip just over the
+# inset slope; it stands 1.2 mm proud of the face and is sunk 3.5 mm into the bezel.
+MARKER_BASE_Y, MARKER_APEX_Y, MARKER_HALF_W = -.005, -.012, .005
+MARKER_Z0, MARKER_Z1 = -.0035, .0012
 MARKER_LANDSCAPE = (0, .115)  # where the origin sits in the landscape screen frame
 
 # Status light: a 3.5 mm lens on the bottom border's flat face, 1.5 mm proud.

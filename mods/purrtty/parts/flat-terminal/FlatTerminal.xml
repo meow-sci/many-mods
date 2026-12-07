@@ -72,16 +72,13 @@
   <!--
     The red orientation triangle and the status light, shared by both orientations. Both are in
     the screen frame (x right, y up, z out of the screen) with their origin on the bezel's front
-    face: the triangle's on the top edge (pointing down at the screen, 20 mm proud), the light's
+    face: the triangle's on the top edge (inlaid, pointing down at the screen, 1.2 mm proud), the light's
     at its own centre. Parts place them with the Screen's rotation.
   -->
   <SubPart Id="purrTTY_FlatTerminal_Marker">
     <Components>
       <PartModel Key="purrTTY_FlatTerminal_MarkerModel"><Mesh Ref="purrTTY_FlatTerminal_Marker" /><Material Ref="purrTTY_FlatTerminal_RedMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
       <MeshView><Mesh Ref="purrTTY_FlatTerminal_Marker" /></MeshView>
-      <Collider Key="MarkerCollider"><Colliders>
-        <Box Key="Marker"><LocationAsmb Y="-0.0045" Z="0.008" /><LengthX M="0.022" /><LengthY M="0.013" /><LengthZ M="0.024" /></Box>
-      </Colliders></Collider>
     </Components>
   </SubPart>
   <SubPart Id="purrTTY_FlatTerminal_StatusLight">

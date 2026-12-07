@@ -8,9 +8,9 @@ from Core is used. `Charcoal-preview.png` and `Beige-preview.png` show both fini
 The part is a cockpit-scale flat screen: 0.28 × 0.23 m outside, 31.5 mm deep, with a slim rounded
 bezel (about 12 mm) whose inner edge slopes down to the glass like a CRT bezel, and a back that
 tapers to the mounting face. The terminal panel area is 0.252 × 0.200 m, 3 mm behind the bezel's
-front face; the glass is 1.5 mm behind the panel and runs under the bezel lip. A red triangular
-prism (22 mm wide, 13 mm tall) on the top edge points down at the screen and stands 20 mm proud of
-the front face, so the part's up is obvious in the editor. A 3.5 mm status light lens sits on the
+front face; the glass is 1.5 mm behind the panel and runs under the bezel lip. A small red triangle
+(10 mm wide, 7 mm tall) inlaid in the top border points down at the screen, its tip just over the
+inset slope, and stands 1.2 mm proud of the front face, so the part's up is visible in the editor. A 3.5 mm status light lens sits on the
 bottom border. The landscape and portrait parts use all of these unchanged; the XML turns the
 bezel and moves the marker and light.
 
