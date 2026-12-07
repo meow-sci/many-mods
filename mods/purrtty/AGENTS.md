@@ -33,6 +33,11 @@ read [`docs/index.md`](docs/index.md), which is this mod's knowledge bundle. Its
 - **Terminal text is TerminalKit, not ImGui.** The grid is drawn by `libs/TerminalKit` (a standalone
   library: keep purrTTY and KSA types out of it); terminal fonts are not in the ImGui atlas. Read
   [`docs/text-renderer.md`](docs/text-renderer.md) before touching rendering.
+- **Part assets keep their ids.** The Flat Terminal (`parts/flat-terminal/`) is in players' saved craft:
+  keep its part, sub-part and module ids, the ordered `Bezel`/`Screen`/`Marker`/`StatusLight` keys
+  (append new ones at the end) and the
+  `purrTTY_Screen_SubPart` contract (`InWorld/TerminalScreen.cs`) stable. Rebuild its art from
+  `parts/flat-terminal/Art/` (README there), never by hand-editing the GLB.
 - **Update the docs in the same change.** A change to project structure, the seam, the binding surface,
   rendering, commands or feature status updates `docs/architecture.md`, `docs/code-navigation.md`,
   `docs/text-renderer.md`, `docs/gotchas.md` and `docs/how-to.md` as needed (TerminalKit itself is

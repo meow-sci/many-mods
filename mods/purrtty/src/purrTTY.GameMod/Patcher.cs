@@ -35,6 +35,8 @@ internal static class Patcher
     typeof(RenderTranslucencyPassPatch),
     // The main view's panels draw after bloom when this applies (see GizmoPassPatch).
     typeof(GizmoPassPatch),
+    // Flat Terminal status light: red instead of dark when switched off.
+    typeof(StatusLightPatch),
   };
 
   public static void patch()

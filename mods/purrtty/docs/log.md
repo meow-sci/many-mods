@@ -5,6 +5,13 @@
 * Keys no longer stick in kitty keyboard apps such as terminal-doom: purrTTY now reports key repeats,
   key releases and the modifier keys themselves, and sends typed keys as key events when an app asks
   for every key as an escape code, the same bytes Ghostty sends. Added [Gotchas](gotchas.md) 44.
+* Added the Flat Terminal parts (`parts/flat-terminal/`): a 0.28 × 0.23 m surface-mount screen in
+  landscape and portrait, each with Charcoal and Beige variants, a small red orientation triangle, a
+  native status light (red off, green on; `StatusLightPatch`) and colliders, shipped in the payload
+  and listed in `mod.toml` `assets`. Its `purrTTY_Screen_SubPart` is the screen contract in-world terminals bind to (`TerminalScreen`). Added
+  the how-to [Showing a terminal on a Flat Terminal part](how-to.md#showing-a-terminal-on-a-flat-terminal-part);
+  updated [Overview](overview.md), [Architecture](architecture.md) and
+  [Code navigation](code-navigation.md).
 * In-world panels show their theme's colours as the 2D window does: their colours go through the
   inverse of KSA's tone mapping (`SceneToneCurve`, `KsaSceneOutput`, TerminalKit's scene output LUT),
   `Brightness` now defaults to 1 and dims, and the main view draws them after bloom (`GizmoPassPatch`).

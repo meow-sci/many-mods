@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <EditorTagDef Id="purrTTY" />
+  <MeshAtlas Id="purrTTY_FlatTerminal_Atlas" Path="Meshes/purrTTY_FlatTerminal.glb" />
+
+  <Texture Id="purrTTY_FlatTerminal_CharcoalDiffuse" Path="Textures/purrTTY_FlatTerminal_Charcoal_Diffuse.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_CharcoalNormal" Path="Textures/purrTTY_FlatTerminal_Charcoal_Normal.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_CharcoalORM" Path="Textures/purrTTY_FlatTerminal_Charcoal_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="purrTTY_FlatTerminal_CharcoalMaterial">
+    <Diffuse Ref="purrTTY_FlatTerminal_CharcoalDiffuse" /><Normal Ref="purrTTY_FlatTerminal_CharcoalNormal" />
+    <AoRoughMetal Ref="purrTTY_FlatTerminal_CharcoalORM" />
+  </PbrMaterial>
+  <Texture Id="purrTTY_FlatTerminal_BeigeDiffuse" Path="Textures/purrTTY_FlatTerminal_Beige_Diffuse.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_BeigeNormal" Path="Textures/purrTTY_FlatTerminal_Beige_Normal.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_BeigeORM" Path="Textures/purrTTY_FlatTerminal_Beige_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="purrTTY_FlatTerminal_BeigeMaterial">
+    <Diffuse Ref="purrTTY_FlatTerminal_BeigeDiffuse" /><Normal Ref="purrTTY_FlatTerminal_BeigeNormal" />
+    <AoRoughMetal Ref="purrTTY_FlatTerminal_BeigeORM" />
+  </PbrMaterial>
+  <Texture Id="purrTTY_FlatTerminal_ScreenDiffuse" Path="Textures/purrTTY_FlatTerminal_Screen_Diffuse.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_ScreenNormal" Path="Textures/purrTTY_FlatTerminal_Screen_Normal.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_ScreenORM" Path="Textures/purrTTY_FlatTerminal_Screen_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="purrTTY_FlatTerminal_ScreenMaterial">
+    <Diffuse Ref="purrTTY_FlatTerminal_ScreenDiffuse" /><Normal Ref="purrTTY_FlatTerminal_ScreenNormal" />
+    <AoRoughMetal Ref="purrTTY_FlatTerminal_ScreenORM" />
+  </PbrMaterial>
+  <Texture Id="purrTTY_FlatTerminal_RedDiffuse" Path="Textures/purrTTY_FlatTerminal_Red_Diffuse.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_RedNormal" Path="Textures/purrTTY_FlatTerminal_Red_Normal.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_RedORM" Path="Textures/purrTTY_FlatTerminal_Red_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="purrTTY_FlatTerminal_RedMaterial">
+    <Diffuse Ref="purrTTY_FlatTerminal_RedDiffuse" /><Normal Ref="purrTTY_FlatTerminal_RedNormal" />
+    <AoRoughMetal Ref="purrTTY_FlatTerminal_RedORM" />
+  </PbrMaterial>
+  <!-- The status light lens: KSA tints its emissive texels with the part's status-light colour. -->
+  <Texture Id="purrTTY_FlatTerminal_LedDiffuse" Path="Textures/purrTTY_FlatTerminal_Led_Diffuse.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_LedNormal" Path="Textures/purrTTY_FlatTerminal_Led_Normal.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_LedORM" Path="Textures/purrTTY_FlatTerminal_Led_ORM.png" Category="Vessel" />
+  <Texture Id="purrTTY_FlatTerminal_LedEmissive" Path="Textures/purrTTY_FlatTerminal_Led_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="purrTTY_FlatTerminal_LedMaterial">
+    <Diffuse Ref="purrTTY_FlatTerminal_LedDiffuse" /><Normal Ref="purrTTY_FlatTerminal_LedNormal" />
+    <AoRoughMetal Ref="purrTTY_FlatTerminal_LedORM" /><Emissive Ref="purrTTY_FlatTerminal_LedEmissive" />
+  </PbrMaterial>
+
+  <!-- PartModel keys are cached process-wide by KSA: every mesh/material pair has its own key. -->
+  <!-- Cosmetic bezel sub-parts hold only render and picking modules, as KSA's variant check requires. -->
+  <SubPart Id="purrTTY_FlatTerminal_CharcoalBezel">
+    <Components>
+      <PartModel Key="purrTTY_FlatTerminal_CharcoalBezelModel"><Mesh Ref="purrTTY_FlatTerminal_Bezel" /><Material Ref="purrTTY_FlatTerminal_CharcoalMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="purrTTY_FlatTerminal_Bezel_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="purrTTY_FlatTerminal_BeigeBezel">
+    <Components>
+      <PartModel Key="purrTTY_FlatTerminal_BeigeBezelModel"><Mesh Ref="purrTTY_FlatTerminal_Bezel" /><Material Ref="purrTTY_FlatTerminal_BeigeMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="purrTTY_FlatTerminal_Bezel_VM" /></MeshView>
+    </Components>
+  </SubPart>
+
+  <!--
+    The purrTTY screen: a unit rectangle of dark glass, 1.5 mm behind the sub-part's origin, in a
+    frame of x right, y up and z out of the glass. A part places it at the panel plane with
+    Scale X/Y = the panel's width/height in metres. purrTTY recognises a placed sub-part with
+    this Id and binds an in-world terminal to it with no offset or rotation and that size
+    (docs/how-to.md, "Show a terminal on a Flat Terminal part"). Other mods may place it too.
+  -->
+  <SubPart Id="purrTTY_Screen_SubPart">
+    <Components>
+      <PartModel Key="purrTTY_Screen_Model"><Mesh Ref="purrTTY_FlatTerminal_Screen" /><Material Ref="purrTTY_FlatTerminal_ScreenMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+    </Components>
+  </SubPart>
+
+  <!--
+    The red orientation triangle and the status light, shared by both orientations. Both are in
+    the screen frame (x right, y up, z out of the screen) with their origin on the bezel's front
+    face: the triangle's on the top edge (inlaid, pointing down at the screen, 1.2 mm proud), the light's
+    at its own centre. Parts place them with the Screen's rotation.
+  -->
+  <SubPart Id="purrTTY_FlatTerminal_Marker">
+    <Components>
+      <PartModel Key="purrTTY_FlatTerminal_MarkerModel"><Mesh Ref="purrTTY_FlatTerminal_Marker" /><Material Ref="purrTTY_FlatTerminal_RedMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="purrTTY_FlatTerminal_Marker" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="purrTTY_FlatTerminal_StatusLight">
+    <Components>
+      <PartModel Key="purrTTY_FlatTerminal_StatusLightModel"><Mesh Ref="purrTTY_FlatTerminal_StatusLight" /><Material Ref="purrTTY_FlatTerminal_LedMaterial" /></PartModel>
+    </Components>
+  </SubPart>
+
+  <!--
+    Part space is the bezel's export frame: the mounting back at the origin, the screen facing -Z
+    with its top towards -X (both orientations). The rotation X = pi, Z = -pi/2 turns the screen
+    frame into part space ((x, y, z) -> (-y, -x, -z)); the panel plane is 28.5 mm out from the back
+    and the front face 31.5 mm. Positions below are those screen-frame points mapped the same way.
+    The PowerConsumer's status light is green when on, red when switched off or without power
+    (purrTTY's StatusLightPatch turns KSA's unlit "off" red).
+    Keep the part Ids, the ordered Bezel/Screen/Marker/StatusLight keys and the module keys stable
+    for saved craft; append new sub-parts at the end.
+  -->
+  <Part Id="purrTTY_FlatTerminal_Charcoal" DisplayName="Flat Terminal (Landscape)">
+    <EditorTags><EditorTag Ref="purrTTY" /><EditorTag Ref="Electrical" /></EditorTags>
+    <Variants><Part Ref="purrTTY_FlatTerminal_Charcoal" /><Part Ref="purrTTY_FlatTerminal_Beige" /></Variants>
+    <SubParts>
+      <SubPart Key="Bezel" Ref="purrTTY_FlatTerminal_CharcoalBezel" />
+      <SubPart Key="Screen" Ref="purrTTY_Screen_SubPart">
+        <Transform>
+          <Position Z="-0.0285" />
+          <Rotation X="3.14159265" Z="-1.57079633" />
+          <Scale X="0.252" Y="0.200" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Marker" Ref="purrTTY_FlatTerminal_Marker">
+        <Transform><Position X="-0.115" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+      </SubPart>
+      <SubPart Key="StatusLight" Ref="purrTTY_FlatTerminal_StatusLight">
+        <Transform><Position X="0.108" Y="-0.105" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+      </SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount"><Transform><Rotation Y="-1.57079632679" /></Transform><Flags>ToSurface</Flags></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb Z="-0.016" /><Mass Kg="1.4" /><MassSpecificInertia Ixx="0.006616" Iyy="0.004491" Izz="0.010942" /></CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="BodyCollider">
+        <Colliders>
+          <Box Key="Body"><LocationAsmb Z="-0.01575" /><LengthX M="0.23" /><LengthY M="0.28" /><LengthZ M="0.0315" /></Box>
+        </Colliders>
+      </Collider>
+      <PowerConsumer PowerSwitch="true" HasStatusLight="true"><Consumed W="10" /></PowerConsumer>
+    </Components>
+  </Part>
+  <Part Id="purrTTY_FlatTerminal_Beige" Parent="purrTTY_FlatTerminal_Charcoal">
+    <SubParts Modify="Extend">
+      <SubPart Key="Bezel" Ref="purrTTY_FlatTerminal_BeigeBezel" Modify="Patch" />
+    </SubParts>
+  </Part>
+
+  <!--
+    Portrait: the same meshes and sub-parts. The bezel turns a quarter about the screen axis, so
+    the screen is 0.200 m wide and 0.252 m tall with its top still towards part -X.
+  -->
+  <Part Id="purrTTY_FlatTerminalPortrait_Charcoal" DisplayName="Flat Terminal (Portrait)">
+    <EditorTags><EditorTag Ref="purrTTY" /><EditorTag Ref="Electrical" /></EditorTags>
+    <Variants><Part Ref="purrTTY_FlatTerminalPortrait_Charcoal" /><Part Ref="purrTTY_FlatTerminalPortrait_Beige" /></Variants>
+    <SubParts>
+      <SubPart Key="Bezel" Ref="purrTTY_FlatTerminal_CharcoalBezel">
+        <Transform><Rotation Z="1.57079633" /></Transform>
+      </SubPart>
+      <SubPart Key="Screen" Ref="purrTTY_Screen_SubPart">
+        <Transform>
+          <Position Z="-0.0285" />
+          <Rotation X="3.14159265" Z="-1.57079633" />
+          <Scale X="0.200" Y="0.252" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Marker" Ref="purrTTY_FlatTerminal_Marker">
+        <Transform><Position X="-0.140" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+      </SubPart>
+      <SubPart Key="StatusLight" Ref="purrTTY_FlatTerminal_StatusLight">
+        <Transform><Position X="0.1335" Y="-0.080" Z="-0.0315" /><Rotation X="3.14159265" Z="-1.57079633" /></Transform>
+      </SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount"><Transform><Rotation Y="-1.57079632679" /></Transform><Flags>ToSurface</Flags></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb Z="-0.016" /><Mass Kg="1.4" /><MassSpecificInertia Ixx="0.004491" Iyy="0.006616" Izz="0.010942" /></CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="BodyCollider">
+        <Colliders>
+          <Box Key="Body"><LocationAsmb Z="-0.01575" /><LengthX M="0.28" /><LengthY M="0.23" /><LengthZ M="0.0315" /></Box>
+        </Colliders>
+      </Collider>
+      <PowerConsumer PowerSwitch="true" HasStatusLight="true"><Consumed W="10" /></PowerConsumer>
+    </Components>
+  </Part>
+  <Part Id="purrTTY_FlatTerminalPortrait_Beige" Parent="purrTTY_FlatTerminalPortrait_Charcoal">
+    <SubParts Modify="Extend">
+      <SubPart Key="Bezel" Ref="purrTTY_FlatTerminal_BeigeBezel" Modify="Patch" />
+    </SubParts>
+  </Part>
+</Assets>

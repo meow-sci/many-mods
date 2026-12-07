@@ -92,6 +92,12 @@ retires them on dispose and frees them once no frame in flight uses them. In-wor
 later via the Layouts manager (above). See the in-world lifecycle gotchas in
 [docs/gotchas.md](gotchas.md) (deferred teardown mid-session vs. no-device-touch at shutdown).
 
+A *Part* terminal can sit on a **screen**: any placed sub-part whose template is
+`purrTTY_Screen_SubPart` (the shipped Flat Terminal part has one). Its frame is the panel's frame and
+its placement scale is the panel's size, so `TerminalScreen.Fit` binds a terminal to it with no offset
+or rotation; the manager dialog does this when a part with a screen is picked
+([How-to](how-to.md#showing-a-terminal-on-a-flat-terminal-part)).
+
 In-world panels honor the theme's **three opacities** (faithful per-pixel transparency over the 3D
 scene, like a 2D window): the grid's background fill carries `BackgroundOpacity`, cell backgrounds
 `CellBackgroundOpacity` and text `ForegroundOpacity`, and TerminalKit's premultiplied-alpha pipeline
