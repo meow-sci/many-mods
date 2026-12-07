@@ -2,6 +2,15 @@
 
 ## 2026-12-06
 
+* Added **Create In-Game Terminal…** to the purrTTY menu: pick a craft, one of its Flat Terminal
+  screens, the kind of terminal (any shell or game shell), a theme and the columns, and the terminal
+  fills that screen exactly, rows matched to its shape. It keeps filling it when the part is scaled
+  in the vehicle editor, and its top is always the red marker however the part is mounted
+  (`FitScreen`, saved in layouts as `fit_screen`). Copies of one part on a craft are now told apart
+  (`TargetPartIndex`, `part_index`). The Flat Terminal's screen opening now has square corners and is
+  exactly the panel size, and the model is low poly (chamfered corners, about 110 triangles). Updated
+  [How-to](how-to.md#showing-a-terminal-on-a-flat-terminal-part), [Architecture](architecture.md)
+  and [Code navigation](code-navigation.md).
 * Keys no longer stick in kitty keyboard apps such as terminal-doom: purrTTY now reports key repeats,
   key releases and the modifier keys themselves, and sends typed keys as key events when an app asks
   for every key as an escape code, the same bytes Ghostty sends. Added [Gotchas](gotchas.md) 44.

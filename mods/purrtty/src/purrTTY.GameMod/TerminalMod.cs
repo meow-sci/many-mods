@@ -204,6 +204,7 @@ public class TerminalMod
             _inWorld.Initialize(_controller.Configuration, _controller.Catalog);
 
             TerminalMenus.OpenInWorldManager = () => _inWorld?.OpenManager();
+            TerminalMenus.OpenScreenTerminalCreator = () => _inWorld?.OpenScreenTerminalCreator();
         }
         catch (Exception ex)
         {
@@ -709,6 +710,7 @@ public class TerminalMod
             TerminalMenus.MenuController = null;
             _themeDialog = null;
             TerminalMenus.OpenInWorldManager = null;
+            TerminalMenus.OpenScreenTerminalCreator = null;
             TerminalMenus.OpenLayoutManager = null;
             _layoutUi = null;
             _layoutManager = null;

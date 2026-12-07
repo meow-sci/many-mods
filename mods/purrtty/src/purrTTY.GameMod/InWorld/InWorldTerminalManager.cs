@@ -95,6 +95,9 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>Menu action: open the in-world terminal manager dialog.</summary>
     public void OpenManager() => _ui?.RequestOpen();
 
+    /// <summary>Opens the Create In-Game Terminal window (a terminal on a purrTTY screen part).</summary>
+    public void OpenScreenTerminalCreator() => _ui?.RequestOpenScreenTerminal();
+
     /// <summary>
     ///     Builds a new in-world terminal from <paramref name="record"/> (assigning a
     ///     registry-unique name first) and starts drawing it. Returns the instance, or

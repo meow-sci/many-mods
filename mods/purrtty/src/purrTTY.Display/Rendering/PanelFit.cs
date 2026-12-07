@@ -23,6 +23,21 @@ public readonly record struct PanelFit
     public float PaddingY { get; init; }
 
     /// <summary>
+    /// The number of rows that gives a <paramref name="cols"/>-column grid of
+    /// <paramref name="cellWidth"/> x <paramref name="cellHeight"/> cells the panel's proportions, so it
+    /// fills the panel with no bars (rounded, at least 1). 1 when any size is not positive.
+    /// </summary>
+    public static int RowsToFill(int cols, float cellWidth, float cellHeight, float panelWidth, float panelHeight)
+    {
+        if (cols <= 0 || !(cellWidth > 0f) || !(cellHeight > 0f) || !(panelWidth > 0f) || !(panelHeight > 0f))
+        {
+            return 1;
+        }
+
+        return Math.Max(1, (int)MathF.Round(cols * cellWidth * panelHeight / (panelWidth * cellHeight)));
+    }
+
+    /// <summary>
     /// The fit of a <paramref name="gridWidth"/> x <paramref name="gridHeight"/> (grid pixels) grid on a
     /// <paramref name="panelWidth"/> x <paramref name="panelHeight"/> panel (any one unit, e.g. metres).
     /// </summary>

@@ -99,11 +99,29 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   turns that red for parts whose id starts with `purrTTY_FlatTerminal`. The switch does not (yet)
   start or stop a terminal. Its assets are in `parts/flat-terminal/` (`FlatTerminal.xml`, the GLB and textures;
   the Blender source and how to rebuild it are in `parts/flat-terminal/Art/README.md`).
-- In **In-World Terminals…**, choose *Part*, the vehicle, and the Flat Terminal as the **Part**: the
-  **Sub-part** switches to its `Screen`, and the terminal is created sitting on the glass (no offset or
-  rotation, 0.252 × 0.200 m landscape or 0.200 × 0.252 m portrait). In a terminal's **Placement**, picking a screen does the same, and
-  **Fit to screen** re-seats it after manual edits. 80 × 40 cells fill the screen well; the grid keeps
-  the font's proportions either way (`PanelFit`).
+- The quickest way is the menu's **Create In-Game Terminal…**
+  (`InWorld/UI/InWorldManagerUI.ScreenTerminal.cs`): pick the **Craft** (crafts with a screen part,
+  the controlled one first), one of its **Screens** (numbered in part order with their size, and the
+  name of any terminal already on it; the first free one is preselected), the **Terminal** (every
+  shell and game shell New Tab offers, from `BuildShellList`) with an optional startup command, the
+  **Theme**, and **Columns**. **Rows** follow the screen's shape by default (`PanelFit.RowsToFill`
+  with the theme's cell size from `InWorldTerminalRenderer.CellSizeFor`), so the grid fills the
+  screen with no bars; untick it to set rows yourself (the grid then keeps the font's proportions
+  with background bars). Create makes a *Part* terminal with `FitScreen` set.
+- `FitScreen`: every frame `InWorldQuad` re-seats the panel on the screen (`TerminalScreen.Fit`):
+  no offset or rotation and the screen's `ScaleTotal` X/Y as its size, so it fills the screen
+  exactly, follows the part's scale from the vehicle editor, and its top is always the screen's +Y,
+  the edge with the red marker, however the part is mounted or turned. The screen opening has square
+  corners and is exactly the panel size, so nothing is clipped.
+- In **In-World Terminals…**, choosing *Part*, the vehicle, and the Flat Terminal as the **Part**
+  does the same: the **Sub-part** switches to its `Screen` and the terminal fills it. In a
+  terminal's **Placement**, picking a screen does the same, and **Fill the screen** turns
+  `FitScreen` on or off (off keeps the current placement for manual edits; the offset, rotation and
+  size rows are read-only while it is on).
+- Copies of one part on a craft share its id (the vehicle editor names parts after their template),
+  so a part anchor is the id plus its index among parts with that id (`TargetPartIndex`,
+  `VehicleLookup.FindPart`); the pickers label copies `#2`, `#3`, and layouts save it as
+  `part_index` next to `fit_screen`.
 - How it binds (`InWorld/TerminalScreen.cs`): a purrTTY screen is any placed sub-part whose template is
   `purrTTY_Screen_SubPart`. Its frame is the panel's frame (x right, y up, z out of the glass, origin
   at the panel centre, the glass 1.5 mm behind), and its placement `Scale` X/Y is the panel's size in

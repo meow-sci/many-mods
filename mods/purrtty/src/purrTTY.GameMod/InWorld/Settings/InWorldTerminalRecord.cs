@@ -52,8 +52,23 @@ public sealed class InWorldTerminalRecord
     /// <summary>Id of the anchor top-level Part within the target vehicle. Empty = its first part.</summary>
     public string TargetPartId { get; set; } = "";
 
+    /// <summary>
+    ///     Which of the vehicle's top-level parts with <see cref="TargetPartId"/> to anchor to, counting
+    ///     from 0 in the vehicle's part order. The vehicle editor gives every copy of a part the
+    ///     template's id, so a craft with two Flat Terminals has two parts with the same id.
+    /// </summary>
+    public int TargetPartIndex { get; set; }
+
     /// <summary>Id of a SubPart of <see cref="TargetPartId"/> to anchor to instead. Empty = the part itself.</summary>
     public string TargetSubPartId { get; set; } = "";
+
+    /// <summary>
+    ///     When true and the anchor is a purrTTY screen (<see cref="TerminalScreen"/>), the panel fills
+    ///     the screen exactly and keeps doing so: every frame its size is the screen's size including
+    ///     the part's scale, with no offset or rotation, so the panel's top is the edge with the red
+    ///     marker. The placement fields below then just mirror the screen.
+    /// </summary>
+    public bool FitScreen { get; set; }
 
     public float PartOffsetX { get; set; }
     public float PartOffsetY { get; set; }
@@ -125,7 +140,9 @@ public sealed class InWorldTerminalRecord
         Mode = Mode,
         TargetVehicleId = TargetVehicleId,
         TargetPartId = TargetPartId,
+        TargetPartIndex = TargetPartIndex,
         TargetSubPartId = TargetSubPartId,
+        FitScreen = FitScreen,
         PartOffsetX = PartOffsetX,
         PartOffsetY = PartOffsetY,
         PartOffsetZ = PartOffsetZ,

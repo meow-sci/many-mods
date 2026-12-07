@@ -39,6 +39,7 @@ public sealed class InWorldQuad
     private Part? _anchoredPart;
     private string? _anchoredForVehicleId;
     private string? _anchoredForPartId;
+    private int _anchoredForPartIndex;
     private string? _anchoredForSubPartId;
 
     /// <summary>
@@ -202,6 +203,7 @@ public sealed class InWorldQuad
         if (_anchoredPart != null && (
                 !string.Equals(_anchoredForVehicleId, _settings.TargetVehicleId, StringComparison.Ordinal) ||
                 !string.Equals(_anchoredForPartId, _settings.TargetPartId, StringComparison.Ordinal) ||
+                _anchoredForPartIndex != _settings.TargetPartIndex ||
                 !string.Equals(_anchoredForSubPartId, _settings.TargetSubPartId, StringComparison.Ordinal)))
         {
             _anchoredPart = null;
@@ -237,6 +239,7 @@ public sealed class InWorldQuad
             _anchoredPart = part;
             _anchoredForVehicleId = _settings.TargetVehicleId;
             _anchoredForPartId = _settings.TargetPartId;
+            _anchoredForPartIndex = _settings.TargetPartIndex;
             _anchoredForSubPartId = _settings.TargetSubPartId;
         }
 
@@ -245,6 +248,13 @@ public sealed class InWorldQuad
 
     private bool ComputePartTransform(Camera camera, Vehicle vehicle, Part part, out float4x4 model)
     {
+        // Fitted to a purrTTY screen: re-seat on it every frame, so the panel follows the part's
+        // scale (vehicle editor) and keeps the screen's orientation (top = the red marker).
+        if (_settings.FitScreen && TerminalScreen.IsScreen(part))
+        {
+            TerminalScreen.Fit(_settings, part);
+        }
+
         // Pull the part's ego-space rotation + position separately rather than its
         // combined MatrixAsmb2Ego: the combined matrix bakes in the part's own scale,
         // which we exclude so Width/Height are the sole size source. The transform flows
@@ -308,31 +318,14 @@ public sealed class InWorldQuad
         }
 
         // A selected sub-part anchors to it instead of the whole part.
-        if (!string.IsNullOrEmpty(_settings.TargetSubPartId))
-        {
-            foreach (Part sub in topLevel.SubParts)
-            {
-                if (sub.Id == _settings.TargetSubPartId)
-                {
-                    return sub;
-                }
-            }
-        }
-
-        return topLevel;
+        return VehicleLookup.FindSubPart(topLevel, _settings.TargetSubPartId) ?? topLevel;
     }
 
     private Part? ResolveTopLevelPart(Vehicle vehicle)
     {
-        if (!string.IsNullOrEmpty(_settings.TargetPartId))
+        if (VehicleLookup.FindPart(vehicle, _settings.TargetPartId, _settings.TargetPartIndex) is { } targeted)
         {
-            foreach (Part p in vehicle.Parts.Parts)
-            {
-                if (p.Id == _settings.TargetPartId)
-                {
-                    return p;
-                }
-            }
+            return targeted;
         }
 
         // Fallback: the first top-level part so the quad is visible before a pick.

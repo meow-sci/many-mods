@@ -95,7 +95,10 @@ later via the Layouts manager (above). See the in-world lifecycle gotchas in
 A *Part* terminal can sit on a **screen**: any placed sub-part whose template is
 `purrTTY_Screen_SubPart` (the shipped Flat Terminal part has one). Its frame is the panel's frame and
 its placement scale is the panel's size, so `TerminalScreen.Fit` binds a terminal to it with no offset
-or rotation; the manager dialog does this when a part with a screen is picked
+or rotation; the manager dialog does this when a part with a screen is picked, and the **Create
+In-Game Terminal…** window builds such a terminal from a craft + screen pick. With `FitScreen` set,
+`InWorldQuad` re-seats the panel on the screen every frame, so it follows the part's scale and its top
+is the screen's top (the red marker)
 ([How-to](how-to.md#showing-a-terminal-on-a-flat-terminal-part)).
 
 In-world panels honor the theme's **three opacities** (faithful per-pixel transparency over the 3D

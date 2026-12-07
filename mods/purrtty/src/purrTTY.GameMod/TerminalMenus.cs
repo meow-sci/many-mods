@@ -47,6 +47,9 @@ internal static class TerminalMenus
     /// <summary>Opens the in-world terminal manager dialog. Null when the in-world feature is unavailable.</summary>
     internal static Action? OpenInWorldManager;
 
+    /// <summary>Opens the Create In-Game Terminal window (a terminal on a screen part). Null when the in-world feature is unavailable.</summary>
+    internal static Action? OpenScreenTerminalCreator;
+
     /// <summary>Opens the layouts manager dialog (save / load / edit / tear-down sets of terminals). Null when unavailable.</summary>
     internal static Action? OpenLayoutManager;
 
@@ -99,6 +102,11 @@ internal static class TerminalMenus
         if (OpenInWorldManager != null || OpenLayoutManager != null)
         {
             ImGui.Separator();
+        }
+
+        if (OpenScreenTerminalCreator != null && ImGui.MenuItem("Create In-Game Terminal..."))
+        {
+            OpenScreenTerminalCreator.Invoke();
         }
 
         if (OpenInWorldManager != null && ImGui.MenuItem("In-World Terminals..."))

@@ -265,6 +265,16 @@ public sealed class InWorldTerminalRenderer : IDisposable
         _settings.CellBackgroundOpacity = Math.Clamp(cellBackground, 0f, 1f);
     }
 
+    /// <summary>
+    ///     The cell size in grid pixels an in-world terminal with <paramref name="themeName"/> will use
+    ///     (the font comes from the configuration or a saved theme). Rasterizes nothing.
+    /// </summary>
+    public static (int Width, int Height) CellSizeFor(ThemeConfiguration config, ThemeCatalog catalog, string? themeName)
+    {
+        var settings = BuildSettings(config, catalog, themeName);
+        return TerminalGridView.CellSize(TerminalText.Options(settings.FontFamily, settings.FontSize));
+    }
+
     private static TerminalWindowSettings BuildSettings(ThemeConfiguration config, ThemeCatalog catalog, string? themeName = null)
     {
         var theme = catalog.Find(themeName) ?? catalog.Find(config.SelectedThemeName) ?? catalog.Default;

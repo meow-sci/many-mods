@@ -61,4 +61,24 @@ public sealed class PanelFitTests
         Assert.That(u, Is.EqualTo(0f).Within(1e-6));
         Assert.That(v, Is.EqualTo(0f).Within(1e-6));
     }
+
+    [Test]
+    public void RowsToFill_GivesTheGridThePanelsShape()
+    {
+        // 80 columns of 10 x 20 px cells on the 0.252 x 0.200 m Flat Terminal screen.
+        int rows = PanelFit.RowsToFill(80, 10f, 20f, 0.252f, 0.200f);
+        Assert.That(rows, Is.EqualTo(32));
+
+        var fit = PanelFit.Compute(80 * 10f, rows * 20f, 0.252f, 0.200f);
+        Assert.That(fit.ScaleX, Is.EqualTo(1f).Within(0.02f));
+        Assert.That(fit.ScaleY, Is.EqualTo(1f).Within(0.02f));
+    }
+
+    [Test]
+    public void RowsToFill_Degenerate_IsOne()
+    {
+        Assert.That(PanelFit.RowsToFill(0, 10f, 20f, 1f, 1f), Is.EqualTo(1));
+        Assert.That(PanelFit.RowsToFill(80, 10f, 0f, 1f, 1f), Is.EqualTo(1));
+        Assert.That(PanelFit.RowsToFill(80, 10f, 20f, 1f, 0f), Is.EqualTo(1));
+    }
 }

@@ -9,8 +9,9 @@ namespace purrTTY.GameMod.InWorld;
 ///     Terminal does, under the key <c>Screen</c>; any mod may). That sub-part's frame is the
 ///     panel's frame (x right, y up, z out of the glass, origin at the panel centre) and its
 ///     placement <c>Scale</c> X/Y is the panel's width/height in metres, so a terminal bound to
-///     it needs no offset or rotation. See parts/flat-terminal/FlatTerminal.xml and
-///     docs/how-to.md.
+///     it needs no offset or rotation. Its +Y is the screen's top: on the Flat Terminal parts the
+///     edge with the red marker, whichever way the part is turned. See
+///     parts/flat-terminal/FlatTerminal.xml and docs/how-to.md.
 /// </summary>
 public static class TerminalScreen
 {
@@ -46,6 +47,29 @@ public static class TerminalScreen
         }
 
         return null;
+    }
+
+    /// <summary>A purrTTY screen on a vehicle: the top-level part, its index among parts with its id, and the screen.</summary>
+    public readonly record struct Placement(Part Part, int PartIndex, Part Screen);
+
+    /// <summary>Every purrTTY screen on <paramref name="vehicle"/>, in part order (empty for null).</summary>
+    public static List<Placement> FindAll(Vehicle? vehicle)
+    {
+        var result = new List<Placement>();
+        if (vehicle == null)
+        {
+            return result;
+        }
+
+        foreach (Part part in vehicle.Parts.Parts)
+        {
+            if (Find(part) is { } screen)
+            {
+                result.Add(new Placement(part, VehicleLookup.IndexOf(vehicle, part), screen));
+            }
+        }
+
+        return result;
     }
 
     /// <summary>
