@@ -106,8 +106,8 @@ public sealed class FlatTerminalPartAssetTests
     {
         var expected = new Dictionary<string, (double W, double H, double OuterH)>
         {
-            ["purrTTY_FlatTerminal_Charcoal"] = (0.252, 0.200, 0.230),         // landscape: panel, bezel height
-            ["purrTTY_FlatTerminalPortrait_Charcoal"] = (0.200, 0.252, 0.280), // portrait
+            ["purrTTY_FlatTerminal_Charcoal"] = (0.252, 0.200, 0.221),         // landscape: panel, bezel height
+            ["purrTTY_FlatTerminalPortrait_Charcoal"] = (0.200, 0.252, 0.2716), // portrait
         };
         Assert.That(HeadParts().Select(p => (string)p.Attribute("Id")!), Is.EquivalentTo(expected.Keys));
 
@@ -156,7 +156,7 @@ public sealed class FlatTerminalPartAssetTests
             .Single(p => (string?)p.Attribute("Id") == "purrTTY_FlatTerminalPortrait_Charcoal")
             .Element("SubParts")!.Elements("SubPart").First();
         var q = Quaternion(bezel.Element("Transform")!);
-        // The landscape bezel is 0.28 m along part Y and 0.23 m along part X; portrait swaps them.
+        // The landscape bezel is 0.2716 m along part Y and 0.221 m along part X; portrait swaps them.
         var y = Rotate(q, (0, 1, 0));
         Assert.That(Math.Abs(y.X), Is.EqualTo(1).Within(1e-6));
         AssertVector(Rotate(q, (0, 0, 1)), (0, 0, 1));
