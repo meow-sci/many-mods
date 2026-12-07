@@ -2,8 +2,10 @@
 
 ## 2026-12-06
 
-* Added the Flat Terminal part (`parts/flat-terminal/`): a 0.28 × 0.23 m surface-mount screen with
-  Charcoal and Beige variants, shipped in the payload and listed in `mod.toml` `assets`. Its
+* Added the Flat Terminal parts (`parts/flat-terminal/`): a 0.28 × 0.23 m surface-mount screen in
+  landscape and portrait, each with Charcoal and Beige variants, a red orientation triangle, a
+  native status light (red off, green on; `StatusLightPatch`) and colliders, shipped in the payload
+  and listed in `mod.toml` `assets`. Its
   `purrTTY_Screen_SubPart` is the screen contract in-world terminals bind to (`TerminalScreen`). Added
   the how-to [Showing a terminal on a Flat Terminal part](how-to.md#showing-a-terminal-on-a-flat-terminal-part);
   updated [Overview](overview.md), [Architecture](architecture.md) and

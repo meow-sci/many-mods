@@ -1,7 +1,9 @@
 """Deterministic 64px PBR maps for the Flat Terminal part (Blender).
 
-Three material sets: Charcoal and Beige bezel plastic, and the dark screen glass. Colour
-maps are sRGB; normal and ORM maps are linear, AO/Roughness/Metallic in R/G/B.
+Five material sets: Charcoal and Beige bezel plastic, the dark screen glass, the red
+orientation marker and the status light lens (which also gets an all-white emissive map: KSA
+tints emissive texels with the part's status-light colour). Colour maps are sRGB; normal, ORM
+and emissive maps are linear, AO/Roughness/Metallic in R/G/B.
 """
 from pathlib import Path
 
@@ -16,7 +18,10 @@ FINISHES = {
     'Charcoal': ((.055, .058, .062), .58, 0.0, .006),
     'Beige': ((.70, .645, .54), .52, 0.0, .006),
     'Screen': ((.010, .013, .014), .14, 0.0, .0),
+    'Red': ((.78, .05, .04), .45, 0.0, .004),
+    'Led': ((.06, .05, .05), .18, 0.0, .0),
 }
+EMISSIVE = {'Led'}
 
 
 def image(name, pixels, data=False):
@@ -55,9 +60,11 @@ def materials():
         orm = np.ones_like(color)
         orm[:, :, 1] = rough + g * 2
         orm[:, :, 2] = metal
+        sets = [('Diffuse', color, False), ('Normal', normal, True), ('ORM', orm, True)]
+        if name in EMISSIVE:
+            sets.append(('Emissive', np.ones_like(color), True))
         maps = [image('purrTTY_FlatTerminal_' + name + '_' + suffix, pixels, linear)
-                for suffix, pixels, linear in [('Diffuse', color, False),
-                    ('Normal', normal, True), ('ORM', orm, True)]]
+                for suffix, pixels, linear in sets]
         mat = bpy.data.materials.get('purrTTY_FlatTerminal_' + name) or \
             bpy.data.materials.new('purrTTY_FlatTerminal_' + name)
         mat.use_nodes = True
@@ -76,6 +83,10 @@ def materials():
                 node = nodes.new('ShaderNodeNormalMap')
                 links.new(tex.outputs['Color'], node.inputs['Color'])
                 links.new(node.outputs['Normal'], shader.inputs['Normal'])
+            elif i == 3:
+                # Preview only: KSA replaces this with the status colour (red off, green on).
+                shader.inputs['Emission Color'].default_value = (.05, 1, .1, 1)
+                shader.inputs['Emission Strength'].default_value = 4
             else:
                 node = nodes.new('ShaderNodeSeparateColor')
                 links.new(tex.outputs['Color'], node.inputs['Color'])

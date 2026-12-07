@@ -88,13 +88,20 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
   on in-world panels as in windows (`kitten icat`, `chafa -f kitty`; gotcha 23).
 
 ## Showing a terminal on a Flat Terminal part
-- The **Flat Terminal** part (purrTTY tag, also under Electrical; Charcoal and Beige variants) is a
-  0.28 × 0.23 m surface-mount screen, about 31 mm deep. Place it in the vehicle editor like any
-  surface part. Its assets are in `parts/flat-terminal/` (`FlatTerminal.xml`, the GLB and textures;
+- The **Flat Terminal (Landscape)** and **Flat Terminal (Portrait)** parts (purrTTY tag, also under
+  Electrical; Charcoal and Beige variants each) are a 0.28 × 0.23 m surface-mount screen, about
+  31 mm deep, turned either way. A red triangle on the top edge, 20 mm proud, points down at the
+  screen so you can tell which way is up in the editor. Place them like any surface part. Both are
+  XML over the same meshes, textures and sub-parts (`Bezel`, `Screen`, `Marker`, `StatusLight`): the
+  portrait part turns the bezel a quarter and moves the marker and light.
+- The status light is a native `PowerConsumer` light (`PowerSwitch`, 10 W): green when on, red when
+  switched off or out of power. KSA leaves a switched-off light dark; `Patches/StatusLightPatch.cs`
+  turns that red for parts whose id starts with `purrTTY_FlatTerminal`. The switch does not (yet)
+  start or stop a terminal. Its assets are in `parts/flat-terminal/` (`FlatTerminal.xml`, the GLB and textures;
   the Blender source and how to rebuild it are in `parts/flat-terminal/Art/README.md`).
 - In **In-World Terminals…**, choose *Part*, the vehicle, and the Flat Terminal as the **Part**: the
   **Sub-part** switches to its `Screen`, and the terminal is created sitting on the glass (no offset or
-  rotation, 0.252 × 0.200 m). In a terminal's **Placement**, picking a screen does the same, and
+  rotation, 0.252 × 0.200 m landscape or 0.200 × 0.252 m portrait). In a terminal's **Placement**, picking a screen does the same, and
   **Fit to screen** re-seats it after manual edits. 80 × 40 cells fill the screen well; the grid keeps
   the font's proportions either way (`PanelFit`).
 - How it binds (`InWorld/TerminalScreen.cs`): a purrTTY screen is any placed sub-part whose template is

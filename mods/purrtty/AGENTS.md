@@ -34,7 +34,8 @@ read [`docs/index.md`](docs/index.md), which is this mod's knowledge bundle. Its
   library: keep purrTTY and KSA types out of it); terminal fonts are not in the ImGui atlas. Read
   [`docs/text-renderer.md`](docs/text-renderer.md) before touching rendering.
 - **Part assets keep their ids.** The Flat Terminal (`parts/flat-terminal/`) is in players' saved craft:
-  keep its part, sub-part and module ids, the ordered `Bezel`/`Screen` keys and the
+  keep its part, sub-part and module ids, the ordered `Bezel`/`Screen`/`Marker`/`StatusLight` keys
+  (append new ones at the end) and the
   `purrTTY_Screen_SubPart` contract (`InWorld/TerminalScreen.cs`) stable. Rebuild its art from
   `parts/flat-terminal/Art/` (README there), never by hand-editing the GLB.
 - **Update the docs in the same change.** A change to project structure, the seam, the binding surface,
