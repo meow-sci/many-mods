@@ -70,6 +70,8 @@ public static class CatalogSelfCheck
         ["quat"] = ["f32", "f32", "f32", "f32"],
         ["int64_t"] = ["i64"],
         ["double"] = ["f64"],
+        ["const void *"] = ["ptr"],
+        ["void *"] = ["ptr"],
     };
 
     // The services table's cell types and how many VM cells each takes (GameTables.CellsOf).
@@ -98,6 +100,9 @@ public static class CatalogSelfCheck
     private static readonly Regex EnumKey = new("^x_[a-z0-9_]+$", RegexOptions.CultureInvariant);
     private static readonly Regex ValueName = new("^[a-z][a-z0-9_]*$", RegexOptions.CultureInvariant);
     private static readonly Regex ConstantPrefix = new("^X_[A-Z0-9_]*_$", RegexOptions.CultureInvariant);
+    // A header-only group may glue its names to the prefix (X_POLL + IN = X_POLLIN, X_E + BADF = X_EBADF).
+    private static readonly Regex HeaderOnlyPrefix = new("^X_[A-Z0-9_]*$", RegexOptions.CultureInvariant);
+    private static readonly Regex ParamDecl = new(@"^(?<type>.*?(\s|\*))(?<name>[A-Za-z_][A-Za-z0-9_]*)$", RegexOptions.CultureInvariant);
     private static readonly Regex EnumDomainSyntax = new(@"^enum:(?<key>[^\[\]]+)(\[(?<a>\d+)\.\.(?<b>\d+)\])?$", RegexOptions.CultureInvariant);
     private static readonly Regex Define = new(@"^#define\s+(?<name>\w+)\s+(?<value>\S+)$", RegexOptions.CultureInvariant);
     private static readonly Regex PrototypeLine = new(@"^(?<ret>\w+)\s+(?<name>\w+)\s*\((?<params>[^()]*)\)\s*;$", RegexOptions.CultureInvariant);
@@ -158,7 +163,8 @@ public static class CatalogSelfCheck
                 if (!keys.Add(e.Key)) Add(CatalogRule.Enum, $"enums.json key '{e.Key}' is defined twice");
                 if (stockEnumKeys?.Contains(e.Key) == true) Add(CatalogRule.Enum, $"enums.json key '{e.Key}' collides with a stock enumeration");
             }
-            if (!ConstantPrefix.IsMatch(e.CPrefix)) Add(CatalogRule.Name, $"constant prefix '{e.CPrefix}' must start with '{XCatalog.ConstantPrefix}' and end with '_'");
+            if (!(e.Key is null ? HeaderOnlyPrefix : ConstantPrefix).IsMatch(e.CPrefix))
+                Add(CatalogRule.Name, $"constant prefix '{e.CPrefix}' must start with '{XCatalog.ConstantPrefix}'{(e.Key is null ? "" : " and end with '_'")}");
             if (e.Values.Count == 0) Add(CatalogRule.Enum, "has no values");
 
             var names = new HashSet<string>(StringComparer.Ordinal);
@@ -292,6 +298,8 @@ public static class CatalogSelfCheck
             case "finite":
             case "finite:>=0":
                 return cell == "f32" ? null : $"domain '{domain}' does not fit a '{cell}' cell";
+            case "ptr":
+                return cell == "ptr" ? null : $"domain '{domain}' does not fit a '{cell}' cell";
         }
         if (domain.StartsWith("finite:[", StringComparison.Ordinal))
         {
@@ -484,7 +492,7 @@ public static class CatalogSelfCheck
             string ps = proto.Groups["params"].Value.Trim();
             var parsed = ps == "void"
                 ? []
-                : ps.Split(',').Select(x => x.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToList();
+                : ps.Split(',').Select(SplitParam).ToList();
             if (parsed.Any(x => x.Length != 2))
             {
                 P($"header parameter list '{ps}' is not 'type name, ...'");
@@ -506,6 +514,15 @@ public static class CatalogSelfCheck
         }
         foreach (var extra in prototypes.Keys) Add($"declares {extra}, which is no catalogue service");
         return problems;
+    }
+
+    /// <summary><c>"const void *buf"</c> → <c>["const void *", "buf"]</c>; anything else that is not "type name" → its words.</summary>
+    private static string[] SplitParam(string text)
+    {
+        var m = ParamDecl.Match(text.Trim());
+        if (!m.Success) return text.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string type = m.Groups["type"].Value.Trim();
+        return type.Length == 0 ? [m.Groups["name"].Value] : [type.EndsWith('*') ? type.TrimEnd('*').TrimEnd() + " *" : type, m.Groups["name"].Value];
     }
 
     private static string StripComments(string text, out bool unterminated)

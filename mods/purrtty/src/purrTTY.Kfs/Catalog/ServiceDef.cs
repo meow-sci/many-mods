@@ -45,7 +45,7 @@ public sealed record ServiceDef(
 
     /// <summary>The kC prototype without the trailing semicolon.</summary>
     public string Prototype =>
-        $"{ResultCType} {Name}({(Params.Count == 0 ? "void" : string.Join(", ", Params.Select(p => $"{p.CType} {p.Name}")))})";
+        $"{ResultCType} {Name}({(Params.Count == 0 ? "void" : string.Join(", ", Params.Select(p => p.CType.EndsWith('*') ? $"{p.CType}{p.Name}" : $"{p.CType} {p.Name}")))})";
 }
 
 /// <summary>The service kinds a purrTTY service may have.</summary>

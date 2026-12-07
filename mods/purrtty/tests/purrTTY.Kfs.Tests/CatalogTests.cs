@@ -24,20 +24,24 @@ public sealed class CatalogTests
     [Test]
     public void Catalog_Has_The_Planned_Surface()
     {
-        Assert.That(XCatalog.Services, Has.Count.EqualTo(22));
+        Assert.That(XCatalog.Services, Has.Count.EqualTo(29));
         Assert.That(XCatalog.Services.Select(s => s.Id), Is.Ordered.And.Unique);
         Assert.That(XCatalog.Services.Min(s => s.Id), Is.EqualTo(0x5000));
-        Assert.That(XCatalog.Services.Max(s => s.Id), Is.EqualTo(0x5033));
-        Assert.That(XCatalog.Services.Count(s => s.HasResult), Is.EqualTo(10), "count + getters");
+        Assert.That(XCatalog.Services.Max(s => s.Id), Is.EqualTo(0x5046));
+        Assert.That(XCatalog.Services.Count(s => s.HasResult), Is.EqualTo(17), "count + getters + every PTY service");
+        Assert.That(XCatalog.Services.Where(s => Svc.IsPty(s.Id)).Select(s => s.Name), Is.EqualTo(new[]
+            { "x_pty_open", "x_pty_close", "x_pty_write", "x_pty_read", "x_pty_poll", "x_pty_geti", "x_pty_seti" }));
+        Assert.That(XCatalog.Services.Where(s => Svc.IsPty(s.Id)).All(s => s.Kind == ServiceKinds.RequestResult), Is.True,
+            "PTY services act inside SYSCALL, which only result-bearing services reach");
         Assert.That(XCatalog.Services.All(s => s.Name.StartsWith("x_", StringComparison.Ordinal)), Is.True);
 
         Assert.That(CatalogEmitter.EnumEntries(Real).Select(e => e.Key),
-            Is.EqualTo(new[] { "x_parts_info", "x_part_kind", "x_light_prop", "x_deploy_prop", "x_actuator_prop" }));
+            Is.EqualTo(new[] { "x_parts_info", "x_part_kind", "x_light_prop", "x_deploy_prop", "x_actuator_prop", "x_pty_prop" }));
         Assert.That(XCatalog.LightPropEnum.Values, Has.Count.EqualTo(24));
         Assert.That(XCatalog.DeployPropEnum.Values, Has.Count.EqualTo(19));
         Assert.That(XCatalog.ActuatorPropEnum.Values, Has.Count.EqualTo(19));
 
-        var domains = XCatalog.Services.Where(s => s.Name.EndsWith("_geti", StringComparison.Ordinal) || s.Name.EndsWith("_getf", StringComparison.Ordinal))
+        var domains = XCatalog.Services.Where(s => !Svc.IsPty(s.Id) && (s.Name.EndsWith("_geti", StringComparison.Ordinal) || s.Name.EndsWith("_getf", StringComparison.Ordinal)))
             .ToDictionary(s => s.Name, s => s.Params[1].Domain);
         Assert.That(domains, Is.EquivalentTo(new Dictionary<string, string>
         {
@@ -50,6 +54,9 @@ public sealed class CatalogTests
         }));
         Assert.That(Real.ByName("x_parts_info")!.Params[0].Domain, Is.EqualTo("enum:x_parts_info"));
         Assert.That(Real.ByName("x_parts_describe")!.Params[0].Domain, Is.EqualTo("enum:x_part_kind"));
+        Assert.That(Real.ByName("x_pty_geti")!.Params[1].Domain, Is.EqualTo("enum:x_pty_prop"));
+        Assert.That(Real.ByName("x_pty_seti")!.Params[1].Domain, Is.EqualTo("enum:x_pty_prop[7..8]"));
+        Assert.That(Real.ByName("x_pty_write")!.Params[1].Domain, Is.EqualTo("ptr"));
     }
 
     [Test]

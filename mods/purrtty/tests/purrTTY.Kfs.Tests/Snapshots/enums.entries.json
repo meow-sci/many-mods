@@ -79,5 +79,16 @@
     "position",
     "target",
     "duration_s"
+  ],
+  "x_pty_prop": [
+    "id",
+    "cols",
+    "rows",
+    "views",
+    "focused",
+    "in_avail",
+    "out_free",
+    "flags",
+    "size"
   ]
 }

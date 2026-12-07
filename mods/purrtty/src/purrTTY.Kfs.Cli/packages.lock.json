@@ -16,7 +16,8 @@
       "purrtty.kfs": {
         "type": "Project",
         "dependencies": {
-          "purrTTY.Logging": "[1.0.0, )"
+          "purrTTY.Logging": "[1.0.0, )",
+          "purrTTY.Pty": "[1.0.0, )"
         }
       },
       "purrtty.kfs.lsp": {
@@ -37,6 +38,9 @@
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.0, )"
         }
+      },
+      "purrtty.pty": {
+        "type": "Project"
       },
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "CentralTransitive",

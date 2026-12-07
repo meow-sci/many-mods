@@ -80,13 +80,13 @@ public sealed class PurrCommandTests : RuntimeFixture
         KfsExtensionStatus status = KfsExtension.Status;
         KfsExtensionCounters c = status.Counters;
         Assert.That(lines, Is.EqualTo(status.Describe().Split('\n').Select(ConsoleText.ToAscii)), "purr status prints Describe(), in ASCII");
-        Assert.That(lines[0], Does.StartWith("purrTTY kFS extension: active - 22 services 0x5000-0x5033, 3 hooks (+1 optional), tables published"));
+        Assert.That(lines[0], Does.StartWith("purrTTY kFS extension: active - 29 services 0x5000-0x5046, 3 hooks (+1 optional), tables published"));
         Assert.That(lines, Has.Member("  console:  none (installed without a game console)"));
         Assert.That(lines, Has.Some.StartsWith($"  vehicles: {c.Bindings} bound; requests {c.Accepted} accepted"));
         Assert.That(c.Accepted, Is.GreaterThan(0));
         Assert.That(c.Answered, Is.GreaterThan(0));
         Assert.That(c.Applied, Is.GreaterThan(0));
-        Assert.That(KfsExtension.StatusSummary, Is.EqualTo("active — 22 services"));
+        Assert.That(KfsExtension.StatusSummary, Is.EqualTo("active — 29 services"));
     }
 
     // ------------------------------------------------------------------ purr parts

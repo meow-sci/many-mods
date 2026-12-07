@@ -3,6 +3,7 @@ using purrTTY.Kfs.Catalog;
 using purrTTY.Kfs.Patches;
 using purrTTY.Kfs.Runtime;
 using purrTTY.Kfs.Testing;
+using purrTTY.Pty;
 
 namespace purrTTY.Kfs.Tests.Runtime;
 
@@ -14,7 +15,28 @@ namespace purrTTY.Kfs.Tests.Runtime;
 [TestFixture]
 public sealed class ServiceTests : RuntimeFixture
 {
-    private sealed record ServiceCase(string Body, Action<SimVehicle> Check);
+    private sealed record ServiceCase(string Body, Action<SimVehicle> Check, Action<SimVehicle>? Before = null);
+
+    [TearDown]
+    public void ForgetPtys()
+    {
+        PtyServices.CloseAll();
+        PtyRegistry.Shared.Clear();
+        KfsTty.Clear();
+    }
+
+    /// <summary>PTY[1], 40 x 12, as the computer's controlling PTY.</summary>
+    private static Action<SimVehicle> Tty(PtySizePolicy policy = PtySizePolicy.Fixed) => v =>
+    {
+        PtyRegistry.Shared.Create(1, 40, 12, policy: policy);
+        KfsTty.BindComputer(v.Computer, 1);
+    };
+
+    private static string Drained(GamePty pty)
+    {
+        var buffer = new byte[1024];
+        return System.Text.Encoding.ASCII.GetString(buffer, 0, pty.DrainOutput(buffer));
+    }
 
     /// <summary>The vehicle every service case runs on.</summary>
     private static SimVehicleSpec EveryServiceSpec() => new()
@@ -158,6 +180,49 @@ public sealed class ServiceTests : RuntimeFixture
                 Assert.That(OnlyCommand(v, Svc.ActuatorSet).A, Is.EqualTo(0.25f));
                 Assert.That(v.Parts.Actuator(0).GoalS, Is.EqualTo(0.375));
             }),
+        ["x_pty_open"] = new(
+            """kfs_logf("r %d %d %d", x_pty_open(2u, X_PTY_CREATE), x_pty_open(9u, 0u), x_pty_open(0u, 0u));""",
+            v =>
+            {
+                Logged(v, $"r 3 -{(int)PtyErrno.Noent} -{(int)PtyErrno.Inval}");
+                Assert.That(PtyRegistry.Shared.Find(2), Is.Not.Null, "X_PTY_CREATE made PTY[2]");
+            }),
+        ["x_pty_close"] = new(
+            """kfs_logf("r %d %d", x_pty_close(x_pty_open(2u, X_PTY_CREATE)), x_pty_close(7u));""",
+            v =>
+            {
+                Logged(v, $"r 0 -{(int)PtyErrno.Badf}");
+                Assert.That(PtyRegistry.Shared.Find(2)!.OpenCount, Is.EqualTo(0));
+            }),
+        ["x_pty_write"] = new(
+            """kfs_logf("r %d", x_pty_write(1u, "ok\n", 3u));""",
+            v =>
+            {
+                Logged(v, "r 3");
+                Assert.That(Drained(PtyRegistry.Shared.Find(1)!), Is.EqualTo("ok\r\n"), "ONLCR is on by default");
+            },
+            Tty()),
+        ["x_pty_read"] = new(
+            """uint8_t b[4]; kfs_logf("r %d", x_pty_read(0u, b, 4u));""",
+            v => Logged(v, "r 0"),
+            Tty()),
+        ["x_pty_poll"] = new(
+            """kfs_logf("r %u", x_pty_poll(1u));""",
+            v => Logged(v, $"r {(uint)PtyPollBit.Out}"),
+            Tty()),
+        ["x_pty_geti"] = new(
+            """kfs_logf("r %u %u %u %u", x_pty_geti(1u, X_PTY_ID), x_pty_geti(1u, X_PTY_COLS), x_pty_geti(1u, X_PTY_SIZE), x_pty_geti(1u, X_PTY_FLAGS));""",
+            v => Logged(v, $"r 1 40 {(40 << 16) | 12} {(uint)PtyFlagBit.Onlcr}"),
+            Tty()),
+        ["x_pty_seti"] = new(
+            """kfs_logf("r %d %d", x_pty_seti(1u, X_PTY_SIZE, (50u << 16) + 20u), x_pty_seti(1u, X_PTY_FLAGS, 99u));""",
+            v =>
+            {
+                Logged(v, $"r 0 -{(int)PtyErrno.Inval}");
+                GamePty pty = PtyRegistry.Shared.Find(1)!;
+                Assert.That((pty.Cols, pty.Rows), Is.EqualTo((50, 20)));
+            },
+            Tty(PtySizePolicy.Program)),
     };
 
     private static IEnumerable<string> ServiceNames() => XCatalog.Services.Select(s => s.Name);
@@ -174,12 +239,14 @@ public sealed class ServiceTests : RuntimeFixture
         string body = $"    if (k == 1u) {{ {parts[0]} }}\n" + (parts.Length > 1 ? $"    if (k == 3u) {{ {parts[1]} }}\n" : "");
 
         using SimVehicle v = Runtime.CreateVehicle(EveryServiceSpec());
+        test.Before?.Invoke(v);
         v.LoadKc(Kc.Ticked(body, "vec3 c;\n")).Run(0.5, 0.1);
 
         Assert.That(v.LogText, Has.None.Contains("rejected"), v.Dump);
         Assert.That((v.Binding.RouterFaults, v.Binding.ApplyFailures, v.Binding.Rejected), Is.EqualTo((0L, 0L, 0L)), v.Dump);
         ServiceDef def = XCatalog.Catalog.ByName(name)!;
-        if (def.HasResult) Assert.That(v.Binding.Answered, Is.GreaterThan(0), "answered by the IssueResult hook");
+        if (Svc.IsPty(def.Id)) Assert.That(v.Binding.Accepted, Is.EqualTo(0), "PTY calls are done at issue; the queued request is only claimed");
+        else if (def.HasResult) Assert.That(v.Binding.Answered, Is.GreaterThan(0), "answered by the IssueResult hook");
         else Assert.That(v.Binding.Accepted, Is.GreaterThan(0), "accepted by the ApplyRequest hook");
         test.Check(v);
     }

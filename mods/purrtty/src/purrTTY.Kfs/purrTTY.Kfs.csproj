@@ -16,6 +16,8 @@
        touching the terminal (docs/plans/kfs/KFS_EXTENSION_FOR_PARTS_PLAN.md §3.4). -->
   <ItemGroup>
     <ProjectReference Include="../purrTTY.Logging/purrTTY.Logging.csproj" />
+    <!-- The in-game PTYs (pure managed): the x_pty_ services are their slave side. -->
+    <ProjectReference Include="../purrTTY.Pty/purrTTY.Pty.csproj" />
   </ItemGroup>
 
   <ItemGroup>

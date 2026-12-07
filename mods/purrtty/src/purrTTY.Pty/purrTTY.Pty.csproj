@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    purrTTY.Pty — in-game pseudo-terminals (docs/kfs/host/in-game-ptys.md): byte rings, the line
+    discipline, poll bits, the carrier and the process-wide registry. Pure managed with no
+    references at all, so both the kFS extension (the slave side, on solver threads) and the
+    terminal backend (the master side, on the main thread) can share one PtyRegistry without the
+    kFS extension referencing the terminal.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Pty</AssemblyName>
+    <RootNamespace>purrTTY.Pty</RootNamespace>
+    <Description>In-game pseudo-terminals shared by kFS programs and purrTTY screens</Description>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

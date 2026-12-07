@@ -46,6 +46,7 @@
     <Project Path="mods/purrtty/src/purrTTY.Kfs.Lsp/purrTTY.Kfs.Lsp.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.Kfs.Testing/purrTTY.Kfs.Testing.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.Logging/purrTTY.Logging.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Pty/purrTTY.Pty.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
   </Folder>
   <Folder Name="/purrtty/tests/">

@@ -64,6 +64,7 @@ public sealed class KsaGameServices : IKfsGameServices
         Volatile.Write(ref _pump, pump);
         MainThreadPump.Activate(pump);
         PartsRegistry.Fallback = pump.BindFromDispatchDelegate;
+        KfsTty.VehicleKeyOf = pump.VehicleKeyOfDelegate;
     }
 
     /// <inheritdoc/>
@@ -75,6 +76,7 @@ public sealed class KsaGameServices : IKfsGameServices
             if (pump is not null)
             {
                 if (ReferenceEquals(PartsRegistry.Fallback, pump.BindFromDispatchDelegate)) PartsRegistry.Fallback = null;
+                if (ReferenceEquals(KfsTty.VehicleKeyOf, pump.VehicleKeyOfDelegate)) KfsTty.VehicleKeyOf = null;
                 MainThreadPump.Deactivate(pump);
             }
         }

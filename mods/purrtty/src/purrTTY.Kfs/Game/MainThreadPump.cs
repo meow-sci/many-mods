@@ -60,7 +60,11 @@ public sealed class MainThreadPump
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
         BindFromDispatchDelegate = BindFromDispatch;
+        VehicleKeyOfDelegate = computer => _source.TryFind(computer, out PumpHost host) ? host.Key : null;
     }
+
+    /// <summary>A computer's vehicle key through the source (what <see cref="KfsTty"/> resolves vehicle bindings with); any thread.</summary>
+    public Func<VehicleComputer, string?> VehicleKeyOfDelegate { get; }
 
     /// <summary>The pump the game hook runs, or null (offline, or not installed with game services).</summary>
     public static MainThreadPump? Active => Volatile.Read(ref _active);
@@ -131,6 +135,15 @@ public sealed class MainThreadPump
         }
         _hosts.Clear();   // hold no host between frames
         Prune();
+        try
+        {
+            PtyServices.Sweep();
+        }
+        catch (Exception e)
+        {
+            Interlocked.Increment(ref _failures);
+            KfsLog.Once("pty sweep", e);
+        }
     }
 
     /// <summary>

@@ -73,6 +73,43 @@
 #define X_LIGHT_TYPE_SPOT 0
 #define X_LIGHT_TYPE_POINT 1
 
+/* x_pty_prop: PTY properties of x_pty_geti; X_PTY_FLAGS and X_PTY_SIZE (cols << 16 | rows) are also settable with x_pty_seti */
+#define X_PTY_ID 0
+#define X_PTY_COLS 1
+#define X_PTY_ROWS 2
+#define X_PTY_VIEWS 3
+#define X_PTY_FOCUSED 4
+#define X_PTY_IN_AVAIL 5
+#define X_PTY_OUT_FREE 6
+#define X_PTY_FLAGS 7
+#define X_PTY_SIZE 8
+
+/* constants: flags of x_pty_open */
+#define X_PTY_CREATE 1
+
+/* constants: bits of x_pty_poll: IN and OUT are levels, WINCH, INT and VIEW are edges that clear when returned, HUP means the PTY was deleted */
+#define X_POLLIN 1
+#define X_POLLOUT 2
+#define X_POLLWINCH 4
+#define X_POLLINT 8
+#define X_POLLVIEW 16
+#define X_POLLHUP 32
+
+/* constants: line-discipline flags of X_PTY_FLAGS: ONLCR (on by default) turns an output newline into CR LF, ISIG turns Ctrl+C into X_POLLINT; ICANON and ECHO are accepted but not implemented */
+#define X_ONLCR 1
+#define X_ISIG 2
+#define X_ICANON 4
+#define X_ECHO 8
+
+/* constants: error numbers the PTY services return negated, as in: if (n < 0 && n == -X_EBADF) */
+#define X_ENOENT 2
+#define X_EIO 5
+#define X_EBADF 9
+#define X_EFAULT 14
+#define X_EINVAL 22
+#define X_EMFILE 24
+#define X_ENOTTY 25
+
 /* x_parts_info - Reads a vehicle-wide parts figure: the list generation, the dirty flag or a part
    count.
    what: an X_PARTS_* selector.
@@ -290,3 +327,77 @@ float x_actuator_getf(uint32_t index, uint32_t prop);
    Rejected (program log, sys.rejected_requests) when: actuator index out of range or departed.
    Service 0x5033 SVC_X_ACTUATOR_SET, cost class Light. */
 void x_actuator_set(uint32_t index, float value);
+
+/* x_pty_open - Opens PTY n and returns a descriptor (3 and up) for the other x_pty_ calls.
+   pty: the PTY number, 1..255.
+   flags: 0, or X_PTY_CREATE to create the PTY when it does not exist.
+   Returns a descriptor, or -X_ENOENT (no such PTY), -X_EINVAL (bad number or flags), -X_EMFILE
+   (too many open).
+   Descriptors 0, 1 and 2 are the computer's controlling PTY (stdin, stdout, stderr), bound by the
+   player with purr kfs tty n; they need no open. Every descriptor closes when the run ends; the
+   PTY itself lives on. At most 8 descriptors per computer.
+   Service 0x5040 SVC_X_PTY_OPEN, cost class Light. */
+int32_t x_pty_open(uint32_t pty, uint32_t flags);
+
+/* x_pty_close - Closes a descriptor.
+   fd: a descriptor.
+   Returns 0, or -X_EBADF.
+   When the last descriptor on a PTY closes, the PTY hangs up: waiting input is discarded and its
+   screens show no program. Closing 0, 1 or 2 detaches that standard descriptor for the rest of the
+   run.
+   Service 0x5041 SVC_X_PTY_CLOSE, cost class Light. */
+int32_t x_pty_close(uint32_t fd);
+
+/* x_pty_write - Writes bytes, escape sequences included, to a PTY's screens; returns how many were
+   taken.
+   fd: a descriptor; 1 is stdout, 2 is stderr.
+   buf: the bytes to write.
+   len: how many bytes, at most 1024 per call.
+   Returns the bytes taken (0..len), or -X_EBADF, -X_EFAULT (buf outside RAM), -X_ENOTTY (no
+   controlling PTY), -X_EIO (PTY deleted).
+   The bytes are queued at once (64 KiB of room) and drawn by every screen attached to the PTY. A
+   full queue gives a short write: write the rest later. With X_ONLCR set, each newline reaches the
+   screens as CR LF.
+   Service 0x5042 SVC_X_PTY_WRITE, cost class Medium. */
+int32_t x_pty_write(uint32_t fd, const void *buf, uint32_t len);
+
+/* x_pty_read - Reads waiting input (keys, mouse reports, terminal replies) from a PTY; never
+   waits.
+   fd: a descriptor; 0 is stdin.
+   buf: where to put the bytes.
+   cap: room in buf, at most 1024 per call.
+   Returns the bytes copied (0 when nothing waits), or -X_EBADF, -X_EFAULT, -X_ENOTTY, -X_EIO.
+   Input is what the focused screen sends, encoded as a terminal sends it: keys as bytes and escape
+   sequences, mouse clicks as SGR reports once the program enables mouse tracking (ESC [ ? 1000 h
+   and ESC [ ? 1006 h). Returns 0 when nothing is waiting.
+   Service 0x5043 SVC_X_PTY_READ, cost class Medium. */
+int32_t x_pty_read(uint32_t fd, void *buf, uint32_t cap);
+
+/* x_pty_poll - Returns the X_POLL bits of a descriptor: input waiting, room to write, and events
+   since the last poll.
+   fd: a descriptor.
+   Returns the poll bits.
+   X_POLLIN and X_POLLOUT are levels. X_POLLWINCH (size changed), X_POLLINT (Ctrl+C with X_ISIG)
+   and X_POLLVIEW (a screen attached, detached or changed focus) clear when returned. X_POLLHUP:
+   the PTY was deleted. A bad descriptor polls 0.
+   Service 0x5044 SVC_X_PTY_POLL, cost class Light. */
+uint32_t x_pty_poll(uint32_t fd);
+
+/* x_pty_geti - Reads a property of a descriptor's PTY: its number, size, screens, focus, queue
+   levels or flags.
+   fd: a descriptor.
+   prop: an X_PTY_ property.
+   Returns the property value.
+   A bad descriptor reads 0.
+   Service 0x5045 SVC_X_PTY_GETI, cost class Light. */
+uint32_t x_pty_geti(uint32_t fd, uint32_t prop);
+
+/* x_pty_seti - Sets a PTY's line-discipline flags, or its size when its size policy is program.
+   fd: a descriptor.
+   prop: X_PTY_FLAGS or X_PTY_SIZE.
+   value: the flags, or cols << 16 | rows.
+   Returns 0, or -X_EBADF, -X_EINVAL (unknown flag, size out of range or fixed policy), -X_EIO.
+   X_PTY_SIZE accepts 8..400 columns and 2..200 rows and raises X_POLLWINCH; a PTY made with the
+   fixed policy (the default) keeps the size the player gave it.
+   Service 0x5046 SVC_X_PTY_SETI, cost class Light. */
+int32_t x_pty_seti(uint32_t fd, uint32_t prop, uint32_t value);

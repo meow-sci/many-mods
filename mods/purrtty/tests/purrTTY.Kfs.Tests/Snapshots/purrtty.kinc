@@ -63,3 +63,40 @@
 ; constants: values of X_LIGHT_TYPE
 .equ X_LIGHT_TYPE_SPOT, 0
 .equ X_LIGHT_TYPE_POINT, 1
+
+; x_pty_prop: PTY properties of x_pty_geti; X_PTY_FLAGS and X_PTY_SIZE (cols << 16 | rows) are also settable with x_pty_seti
+.equ X_PTY_ID, 0
+.equ X_PTY_COLS, 1
+.equ X_PTY_ROWS, 2
+.equ X_PTY_VIEWS, 3
+.equ X_PTY_FOCUSED, 4
+.equ X_PTY_IN_AVAIL, 5
+.equ X_PTY_OUT_FREE, 6
+.equ X_PTY_FLAGS, 7
+.equ X_PTY_SIZE, 8
+
+; constants: flags of x_pty_open
+.equ X_PTY_CREATE, 1
+
+; constants: bits of x_pty_poll: IN and OUT are levels, WINCH, INT and VIEW are edges that clear when returned, HUP means the PTY was deleted
+.equ X_POLLIN, 1
+.equ X_POLLOUT, 2
+.equ X_POLLWINCH, 4
+.equ X_POLLINT, 8
+.equ X_POLLVIEW, 16
+.equ X_POLLHUP, 32
+
+; constants: line-discipline flags of X_PTY_FLAGS: ONLCR (on by default) turns an output newline into CR LF, ISIG turns Ctrl+C into X_POLLINT; ICANON and ECHO are accepted but not implemented
+.equ X_ONLCR, 1
+.equ X_ISIG, 2
+.equ X_ICANON, 4
+.equ X_ECHO, 8
+
+; constants: error numbers the PTY services return negated, as in: if (n < 0 && n == -X_EBADF)
+.equ X_ENOENT, 2
+.equ X_EIO, 5
+.equ X_EBADF, 9
+.equ X_EFAULT, 14
+.equ X_EINVAL, 22
+.equ X_EMFILE, 24
+.equ X_ENOTTY, 25

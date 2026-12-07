@@ -3,6 +3,7 @@
     <Project Path="src/purrTTY.Logging/purrTTY.Logging.csproj" />
     <Project Path="src/purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />
     <Project Path="src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
+    <Project Path="src/purrTTY.Pty/purrTTY.Pty.csproj" />
     <Project Path="src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
     <Project Path="src/purrTTY.Display/purrTTY.Display.csproj" />
     <Project Path="src/purrTTY.Kfs/purrTTY.Kfs.csproj" />

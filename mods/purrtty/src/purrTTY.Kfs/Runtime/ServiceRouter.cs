@@ -37,6 +37,7 @@ public static class ServiceRouter
     public static uint Answer(VehicleComputer computer, ushort id, ReadOnlySpan<uint> args)
     {
         EntryFault?.Invoke(id);
+        if (Svc.IsPty(id)) return PtyServices.Answer(computer, id, args);   // needs no parts binding
         VehicleBinding? binding = PartsRegistry.Find(computer);
         if (binding is null) return 0u;
         binding.SyncRun();
@@ -94,6 +95,7 @@ public static class ServiceRouter
     public static void Accept(VehicleComputer computer, ServiceRequest request)
     {
         EntryFault?.Invoke(request.Id);
+        if (Svc.IsPty(request.Id)) return;   // answered (and done) at issue
         VehicleBinding? binding = PartsRegistry.Find(computer);
         if (binding is null)
         {

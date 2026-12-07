@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/purrTTY.Kfs/purrTTY.Kfs.csproj" />
     <ProjectReference Include="../../src/purrTTY.Kfs.Testing/purrTTY.Kfs.Testing.csproj" />
+    <ProjectReference Include="../../src/purrTTY.Pty/purrTTY.Pty.csproj" />
   </ItemGroup>
 
   <ItemGroup>

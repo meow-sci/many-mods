@@ -152,3 +152,82 @@ public enum LightType : uint
     /// <summary>A point light.</summary>
     Point = 1,
 }
+
+/// <summary>PTY properties (<c>X_PTY_*</c>, enumeration <c>x_pty_prop</c>) of <c>x_pty_geti</c> / <c>x_pty_seti</c>.</summary>
+public enum PtyProp : uint
+{
+    /// <summary>The PTY's number.</summary>
+    Id = 0,
+    /// <summary>Grid columns.</summary>
+    Cols = 1,
+    /// <summary>Grid rows.</summary>
+    Rows = 2,
+    /// <summary>Screens attached.</summary>
+    Views = 3,
+    /// <summary>1 while one of its screens has input focus.</summary>
+    Focused = 4,
+    /// <summary>Bytes waiting on stdin.</summary>
+    InAvail = 5,
+    /// <summary>Free bytes on stdout.</summary>
+    OutFree = 6,
+    /// <summary>The line-discipline flags (<c>X_ONLCR</c>, <c>X_ISIG</c>, …); settable.</summary>
+    Flags = 7,
+    /// <summary><c>cols &lt;&lt; 16 | rows</c>; settable when the PTY's size policy is <c>program</c>.</summary>
+    Size = 8,
+}
+
+/// <summary>Flags of <c>x_pty_open</c> (header only).</summary>
+public enum PtyOpenFlag : uint
+{
+    /// <summary>Create the PTY (80 x 24) when it does not exist.</summary>
+    Create = 1,
+}
+
+/// <summary>Bits of <c>x_pty_poll</c> (header only, <c>X_POLL*</c>).</summary>
+public enum PtyPollBit : uint
+{
+    /// <summary>Input is waiting.</summary>
+    In = 1,
+    /// <summary>stdout has room.</summary>
+    Out = 2,
+    /// <summary>The size changed (edge).</summary>
+    Winch = 4,
+    /// <summary>Ctrl+C with X_ISIG set (edge).</summary>
+    Int = 8,
+    /// <summary>A screen attached, detached or gained or lost focus (edge).</summary>
+    View = 16,
+    /// <summary>The PTY was deleted.</summary>
+    Hup = 32,
+}
+
+/// <summary>Line-discipline flags of <c>X_PTY_FLAGS</c> (header only).</summary>
+public enum PtyFlagBit : uint
+{
+    /// <summary>Output newline becomes CR LF.</summary>
+    Onlcr = 1,
+    /// <summary>Ctrl+C raises X_POLLINT instead of arriving.</summary>
+    Isig = 2,
+    /// <summary>Canonical input (accepted, not implemented).</summary>
+    Icanon = 4,
+    /// <summary>Echo (accepted, not implemented).</summary>
+    Echo = 8,
+}
+
+/// <summary>Error numbers the PTY services return negated (header only, <c>X_E*</c>).</summary>
+public enum PtyErrno : uint
+{
+    /// <summary>No such PTY.</summary>
+    Noent = 2,
+    /// <summary>The PTY was deleted.</summary>
+    Io = 5,
+    /// <summary>Not an open descriptor.</summary>
+    Badf = 9,
+    /// <summary>The buffer is outside the program's RAM.</summary>
+    Fault = 14,
+    /// <summary>A bad argument.</summary>
+    Inval = 22,
+    /// <summary>Too many open descriptors.</summary>
+    Mfile = 24,
+    /// <summary>No controlling PTY is bound.</summary>
+    Notty = 25,
+}

@@ -53,6 +53,24 @@ public static class Svc
     public const ushort ActuatorGetf = 0x5032;
     /// <summary><c>void x_actuator_set(uint32_t index, float value)</c></summary>
     public const ushort ActuatorSet = 0x5033;
+
+    /// <summary><c>int32_t x_pty_open(uint32_t pty, uint32_t flags)</c></summary>
+    public const ushort PtyOpen = 0x5040;
+    /// <summary><c>int32_t x_pty_close(uint32_t fd)</c></summary>
+    public const ushort PtyClose = 0x5041;
+    /// <summary><c>int32_t x_pty_write(uint32_t fd, const void *buf, uint32_t len)</c></summary>
+    public const ushort PtyWrite = 0x5042;
+    /// <summary><c>int32_t x_pty_read(uint32_t fd, void *buf, uint32_t cap)</c></summary>
+    public const ushort PtyRead = 0x5043;
+    /// <summary><c>uint32_t x_pty_poll(uint32_t fd)</c></summary>
+    public const ushort PtyPoll = 0x5044;
+    /// <summary><c>uint32_t x_pty_geti(uint32_t fd, uint32_t prop)</c></summary>
+    public const ushort PtyGeti = 0x5045;
+    /// <summary><c>int32_t x_pty_seti(uint32_t fd, uint32_t prop, uint32_t value)</c></summary>
+    public const ushort PtySeti = 0x5046;
+
+    /// <summary>True for the PTY block (answered without a parts binding).</summary>
+    public static bool IsPty(ushort id) => id >= PtyOpen && id <= PtySeti;
 }
 
 /// <summary>
@@ -108,10 +126,31 @@ public static class XCatalog
     public static readonly EnumDef LightTypeEnum = EnumDef.From<LightType>(null, "X_LIGHT_TYPE_",
         "values of X_LIGHT_TYPE");
 
+    /// <summary>PTY properties.</summary>
+    public static readonly EnumDef PtyPropEnum = EnumDef.From<PtyProp>("x_pty_prop", "X_PTY_",
+        "PTY properties of x_pty_geti; X_PTY_FLAGS and X_PTY_SIZE (cols << 16 | rows) are also settable with x_pty_seti");
+
+    /// <summary>Flags of <c>x_pty_open</c> (header only).</summary>
+    public static readonly EnumDef PtyOpenEnum = EnumDef.From<PtyOpenFlag>(null, "X_PTY_",
+        "flags of x_pty_open");
+
+    /// <summary>Bits of <c>x_pty_poll</c> (header only).</summary>
+    public static readonly EnumDef PtyPollEnum = EnumDef.From<PtyPollBit>(null, "X_POLL",
+        "bits of x_pty_poll: IN and OUT are levels, WINCH, INT and VIEW are edges that clear when returned, HUP means the PTY was deleted");
+
+    /// <summary>Line-discipline flags (header only).</summary>
+    public static readonly EnumDef PtyFlagEnum = EnumDef.From<PtyFlagBit>(null, "X_",
+        "line-discipline flags of X_PTY_FLAGS: ONLCR (on by default) turns an output newline into CR LF, ISIG turns Ctrl+C into X_POLLINT; ICANON and ECHO are accepted but not implemented");
+
+    /// <summary>Error numbers (header only).</summary>
+    public static readonly EnumDef PtyErrnoEnum = EnumDef.From<PtyErrno>(null, "X_E",
+        "error numbers the PTY services return negated, as in: if (n < 0 && n == -X_EBADF)");
+
     /// <summary>Every enumeration and constant group, in header order.</summary>
     public static readonly IReadOnlyList<EnumDef> Enums =
     [
         PartsInfoEnum, PartKindEnum, LightPropEnum, DeployPropEnum, ActuatorPropEnum, DeployStateEnum, LightTypeEnum,
+        PtyPropEnum, PtyOpenEnum, PtyPollEnum, PtyFlagEnum, PtyErrnoEnum,
     ];
 
     private const string None = "—";
@@ -259,6 +298,52 @@ public static class XCatalog
             "the call (X_ACTUATOR_TARGET from the next). A program that changes the target every " +
             "tick keeps the part moving and the vehicle off rails.",
             "actuator index out of range or departed"),
+
+        // ---- In-game PTYs: a program's terminal streams (docs/kfs/host/in-game-ptys.md)
+        Pty(Svc.PtyOpen, "x_pty_open", CostClasses.Light,
+            [Index("pty", "the PTY number, 1..255"), Index("flags", "0, or X_PTY_CREATE to create the PTY when it does not exist")],
+            "Opens PTY n and returns a descriptor (3 and up) for the other x_pty_ calls.",
+            "Descriptors 0, 1 and 2 are the computer's controlling PTY (stdin, stdout, stderr), bound by the player " +
+            "with purr kfs tty n; they need no open. Every descriptor closes when the run ends; the PTY itself lives on. " +
+            "At most 8 descriptors per computer.",
+            "a descriptor, or -X_ENOENT (no such PTY), -X_EINVAL (bad number or flags), -X_EMFILE (too many open)"),
+        Pty(Svc.PtyClose, "x_pty_close", CostClasses.Light,
+            [Index("fd", "a descriptor")],
+            "Closes a descriptor.",
+            "When the last descriptor on a PTY closes, the PTY hangs up: waiting input is discarded and its screens show no program. " +
+            "Closing 0, 1 or 2 detaches that standard descriptor for the rest of the run.",
+            "0, or -X_EBADF"),
+        Pty(Svc.PtyWrite, "x_pty_write", CostClasses.Medium,
+            [Index("fd", "a descriptor; 1 is stdout, 2 is stderr"), Ptr("buf", "the bytes to write", true), Index("len", "how many bytes, at most 1024 per call")],
+            "Writes bytes, escape sequences included, to a PTY's screens; returns how many were taken.",
+            "The bytes are queued at once (64 KiB of room) and drawn by every screen attached to the PTY. A full queue gives " +
+            "a short write: write the rest later. With X_ONLCR set, each newline reaches the screens as CR LF.",
+            "the bytes taken (0..len), or -X_EBADF, -X_EFAULT (buf outside RAM), -X_ENOTTY (no controlling PTY), -X_EIO (PTY deleted)"),
+        Pty(Svc.PtyRead, "x_pty_read", CostClasses.Medium,
+            [Index("fd", "a descriptor; 0 is stdin"), Ptr("buf", "where to put the bytes", false), Index("cap", "room in buf, at most 1024 per call")],
+            "Reads waiting input (keys, mouse reports, terminal replies) from a PTY; never waits.",
+            "Input is what the focused screen sends, encoded as a terminal sends it: keys as bytes and escape sequences, " +
+            "mouse clicks as SGR reports once the program enables mouse tracking (ESC [ ? 1000 h and ESC [ ? 1006 h). " +
+            "Returns 0 when nothing is waiting.",
+            "the bytes copied (0 when nothing waits), or -X_EBADF, -X_EFAULT, -X_ENOTTY, -X_EIO"),
+        Pty(Svc.PtyPoll, "x_pty_poll", CostClasses.Light,
+            [Index("fd", "a descriptor")],
+            "Returns the X_POLL bits of a descriptor: input waiting, room to write, and events since the last poll.",
+            "X_POLLIN and X_POLLOUT are levels. X_POLLWINCH (size changed), X_POLLINT (Ctrl+C with X_ISIG) and X_POLLVIEW " +
+            "(a screen attached, detached or changed focus) clear when returned. X_POLLHUP: the PTY was deleted. A bad descriptor polls 0.",
+            "the poll bits", unsigned: true),
+        Pty(Svc.PtyGeti, "x_pty_geti", CostClasses.Light,
+            [Index("fd", "a descriptor"), Select("prop", "an X_PTY_ property", PtyPropEnum, PtyPropEnum.RealValues)],
+            "Reads a property of a descriptor's PTY: its number, size, screens, focus, queue levels or flags.",
+            "A bad descriptor reads 0.",
+            "the property value", unsigned: true),
+        Pty(Svc.PtySeti, "x_pty_seti", CostClasses.Light,
+            [Index("fd", "a descriptor"), Select("prop", "X_PTY_FLAGS or X_PTY_SIZE", PtyPropEnum, [(int)PtyProp.Flags, (int)PtyProp.Size]),
+             Index("value", "the flags, or cols << 16 | rows")],
+            "Sets a PTY's line-discipline flags, or its size when its size policy is program.",
+            "X_PTY_SIZE accepts 8..400 columns and 2..200 rows and raises X_POLLWINCH; a PTY made with the fixed policy (the default) " +
+            "keeps the size the player gave it.",
+            "0, or -X_EBADF, -X_EINVAL (unknown flag, size out of range or fixed policy), -X_EIO"),
     ];
 
     /// <summary>The catalogue as one value, for the emitter and the self-check.</summary>
@@ -272,6 +357,17 @@ public static class XCatalog
 
     private static ServiceDef Act(ushort id, string name, string cost, ParamDef[] ps, string summary, string doc, string hostChecks) =>
         new(id, name, ServiceKinds.Request, ps, "void", [], cost, summary, hostChecks, doc);
+
+    private static ServiceDef Pty(ushort id, string name, string cost, ParamDef[] ps, string summary, string doc,
+        string resultDoc, bool unsigned = false)
+    {
+        string type = unsigned ? "uint32_t" : "int32_t";
+        // The host never rejects a PTY call: failures are negative results (None = no host checks).
+        return new(id, name, ServiceKinds.RequestResult, ps, type, [unsigned ? "u32" : "i32"], cost, summary, None, doc, resultDoc);
+    }
+
+    private static ParamDef Ptr(string name, string doc, bool isConst) =>
+        new(name, isConst ? "const void *" : "void *", ["ptr"], "ptr", doc);
 
     private static ParamDef Index(string name, string doc) => new(name, "uint32_t", ["u32"], AnyIndex, doc);
 

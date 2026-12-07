@@ -92,7 +92,8 @@ public sealed class AugmentedTablesTests : GameFixture
     {
         GameTables aug = TableAugmenter.Build(TableAugmenter.OpenStock);
 
-        var getters = XCatalog.Services.Where(s => s.Name.EndsWith("_geti", StringComparison.Ordinal)).ToList();
+        // Parts getters pair an integer and a float getter over one property list; x_pty_geti has no float twin.
+        var getters = XCatalog.Services.Where(s => s.Name.EndsWith("_geti", StringComparison.Ordinal) && !Svc.IsPty(s.Id)).ToList();
         Assert.That(getters, Has.Count.EqualTo(3));
         foreach (var geti in getters)
         {

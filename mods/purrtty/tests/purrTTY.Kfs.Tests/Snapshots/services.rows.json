@@ -496,5 +496,182 @@
     ],
     "host_checks": "actuator index out of range or departed",
     "summary": "Drives an actuator toward a position, 0..1 of its travel."
+  },
+  {
+    "id": 20544,
+    "name": "x_pty_open",
+    "kc": "`x_pty_open(pty, flags)`",
+    "kscript": "—",
+    "symbol": "SVC_X_PTY_OPEN",
+    "kind": "request+result",
+    "args": "`u32 pty`, `u32 flags`",
+    "arg_types": [
+      "u32",
+      "u32"
+    ],
+    "results": "`i32 value`",
+    "result_types": [
+      "i32"
+    ],
+    "cost_class": "Light",
+    "requires_stock": null,
+    "arg_domains": [
+      "any",
+      "any"
+    ],
+    "host_checks": "—",
+    "summary": "Opens PTY n and returns a descriptor (3 and up) for the other x_pty_ calls."
+  },
+  {
+    "id": 20545,
+    "name": "x_pty_close",
+    "kc": "`x_pty_close(fd)`",
+    "kscript": "—",
+    "symbol": "SVC_X_PTY_CLOSE",
+    "kind": "request+result",
+    "args": "`u32 fd`",
+    "arg_types": [
+      "u32"
+    ],
+    "results": "`i32 value`",
+    "result_types": [
+      "i32"
+    ],
+    "cost_class": "Light",
+    "requires_stock": null,
+    "arg_domains": [
+      "any"
+    ],
+    "host_checks": "—",
+    "summary": "Closes a descriptor."
+  },
+  {
+    "id": 20546,
+    "name": "x_pty_write",
+    "kc": "`x_pty_write(fd, buf, len)`",
+    "kscript": "—",
+    "symbol": "SVC_X_PTY_WRITE",
+    "kind": "request+result",
+    "args": "`u32 fd`, `ptr buf`, `u32 len`",
+    "arg_types": [
+      "u32",
+      "ptr",
+      "u32"
+    ],
+    "results": "`i32 value`",
+    "result_types": [
+      "i32"
+    ],
+    "cost_class": "Medium",
+    "requires_stock": null,
+    "arg_domains": [
+      "any",
+      "ptr",
+      "any"
+    ],
+    "host_checks": "—",
+    "summary": "Writes bytes, escape sequences included, to a PTY's screens; returns how many were taken."
+  },
+  {
+    "id": 20547,
+    "name": "x_pty_read",
+    "kc": "`x_pty_read(fd, buf, cap)`",
+    "kscript": "—",
+    "symbol": "SVC_X_PTY_READ",
+    "kind": "request+result",
+    "args": "`u32 fd`, `ptr buf`, `u32 cap`",
+    "arg_types": [
+      "u32",
+      "ptr",
+      "u32"
+    ],
+    "results": "`i32 value`",
+    "result_types": [
+      "i32"
+    ],
+    "cost_class": "Medium",
+    "requires_stock": null,
+    "arg_domains": [
+      "any",
+      "ptr",
+      "any"
+    ],
+    "host_checks": "—",
+    "summary": "Reads waiting input (keys, mouse reports, terminal replies) from a PTY; never waits."
+  },
+  {
+    "id": 20548,
+    "name": "x_pty_poll",
+    "kc": "`x_pty_poll(fd)`",
+    "kscript": "—",
+    "symbol": "SVC_X_PTY_POLL",
+    "kind": "request+result",
+    "args": "`u32 fd`",
+    "arg_types": [
+      "u32"
+    ],
+    "results": "`u32 value`",
+    "result_types": [
+      "u32"
+    ],
+    "cost_class": "Light",
+    "requires_stock": null,
+    "arg_domains": [
+      "any"
+    ],
+    "host_checks": "—",
+    "summary": "Returns the X_POLL bits of a descriptor: input waiting, room to write, and events since the last poll."
+  },
+  {
+    "id": 20549,
+    "name": "x_pty_geti",
+    "kc": "`x_pty_geti(fd, prop)`",
+    "kscript": "—",
+    "symbol": "SVC_X_PTY_GETI",
+    "kind": "request+result",
+    "args": "`u32 fd`, `u32 prop`",
+    "arg_types": [
+      "u32",
+      "u32"
+    ],
+    "results": "`u32 value`",
+    "result_types": [
+      "u32"
+    ],
+    "cost_class": "Light",
+    "requires_stock": null,
+    "arg_domains": [
+      "any",
+      "enum:x_pty_prop"
+    ],
+    "host_checks": "—",
+    "summary": "Reads a property of a descriptor's PTY: its number, size, screens, focus, queue levels or flags."
+  },
+  {
+    "id": 20550,
+    "name": "x_pty_seti",
+    "kc": "`x_pty_seti(fd, prop, value)`",
+    "kscript": "—",
+    "symbol": "SVC_X_PTY_SETI",
+    "kind": "request+result",
+    "args": "`u32 fd`, `u32 prop`, `u32 value`",
+    "arg_types": [
+      "u32",
+      "u32",
+      "u32"
+    ],
+    "results": "`i32 value`",
+    "result_types": [
+      "i32"
+    ],
+    "cost_class": "Light",
+    "requires_stock": null,
+    "arg_domains": [
+      "any",
+      "enum:x_pty_prop[7..8]",
+      "any"
+    ],
+    "host_checks": "—",
+    "summary": "Sets a PTY's line-discipline flags, or its size when its size policy is program."
   }
 ]

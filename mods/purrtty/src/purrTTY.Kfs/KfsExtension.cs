@@ -146,7 +146,8 @@ public static class KfsExtension
             try
             {
                 PartsRegistry.Fallback = null;
-                PartsRegistry.Close();   // no bind after this point, not even from a dispatch thread mid-call
+                PartsRegistry.Close();
+                PtyServices.CloseAll();   // every program descriptor: the PTYs hang up   // no bind after this point, not even from a dispatch thread mid-call
             }
             catch (Exception e)
             {
