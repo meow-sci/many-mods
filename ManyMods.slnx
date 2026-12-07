@@ -41,6 +41,10 @@
     <Project Path="mods/purrtty/src/purrTTY.CustomShellContract/purrTTY.CustomShellContract.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.Display/purrTTY.Display.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Kfs/purrTTY.Kfs.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Kfs.Cli/purrTTY.Kfs.Cli.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Kfs.Lsp/purrTTY.Kfs.Lsp.csproj" />
+    <Project Path="mods/purrtty/src/purrTTY.Kfs.Testing/purrTTY.Kfs.Testing.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.Logging/purrTTY.Logging.csproj" />
     <Project Path="mods/purrtty/src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
   </Folder>
@@ -49,6 +53,8 @@
     <Project Path="mods/purrtty/tests/purrTTY.CustomShells.Tests/purrTTY.CustomShells.Tests.csproj" />
     <Project Path="mods/purrtty/tests/purrTTY.Display.Tests/purrTTY.Display.Tests.csproj" />
     <Project Path="mods/purrtty/tests/purrTTY.Terminal.Tests/purrTTY.Terminal.Tests.csproj" />
+    <Project Path="mods/purrtty/tests/purrTTY.Kfs.Tests/purrTTY.Kfs.Tests.csproj" />
+    <Project Path="mods/purrtty/tests/purrTTY.Kfs.Tools.Tests/purrTTY.Kfs.Tools.Tests.csproj" />
   </Folder>
   <Folder Name="/purrtty/vendor/">
     <Project Path="mods/purrtty/vendor/Ghostty.Vt/Ghostty.Vt.csproj" />

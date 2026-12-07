@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Kfs</AssemblyName>
+    <RootNamespace>purrTTY.Kfs</RootNamespace>
+    <Description>purrTTY's extension of kFS, KSA's programmable flight computer</Description>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Compile-only Lib.Harmony: the StarMap loader supplies 0Harmony.dll in the game. -->
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <!-- Deliberately no reference to purrTTY.Terminal, purrTTY.Display or purrTTY.GameMod:
+       the kFS extension must stay loadable in a test process and switchable off without
+       touching the terminal (docs/plans/kfs/KFS_EXTENSION_FOR_PARTS_PLAN.md §3.4). -->
+  <ItemGroup>
+    <ProjectReference Include="../purrTTY.Logging/purrTTY.Logging.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KSA game DLLs: compile-only. In tests they are resolved at run time by
+         purrTTY.Kfs.Testing's KsaAssemblyResolver. Brutal.Logging: KfsLog writes through
+         purrTTY.Logging's LogCategory. Brutal.ImGui.Abstractions: the `purr` console command
+         (TerminalActionAttribute, ArgParseMode, TerminalInterface). -->
+    <HostAssembly Include="KSA;Brutal.Logging;Brutal.ImGui.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The example programs `purr examples` writes (Examples/ExampleCatalog.cs). Each folder is
+         one workspace project; the resource name keeps the folder: purrTTY.Kfs.Examples/<folder>/<file>. -->
+    <EmbeddedResource Include="Examples/**/*.c;Examples/**/*.kasm">
+      <LogicalName>purrTTY.Kfs.Examples/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="purrTTY.Kfs.Testing" />
+    <InternalsVisibleTo Include="purrTTY.Kfs.Tests" />
+  </ItemGroup>
+
+</Project>

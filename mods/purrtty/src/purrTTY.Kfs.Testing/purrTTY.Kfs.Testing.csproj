@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Kfs.Testing</AssemblyName>
+    <RootNamespace>purrTTY.Kfs.Testing</RootNamespace>
+    <Description>Runs the game's kFS and purrTTY's extension outside the game (test runtime; not shipped with the mod)</Description>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- KfsRuntime applies the extension's host hooks with its own Harmony instance; the consumer
+         (test project, purr-kfs) references Lib.Harmony normally and supplies 0Harmony.dll. -->
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../purrTTY.Kfs/purrTTY.Kfs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KSA game DLLs: compile-only. KsaAssemblyResolver supplies them at run time. -->
+    <HostAssembly Include="KSA" />
+  </ItemGroup>
+
+</Project>

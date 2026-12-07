@@ -54,6 +54,19 @@
           "purrTTY.Terminal": "[1.0.0, )"
         }
       },
+      "purrtty.kfs": {
+        "type": "Project",
+        "dependencies": {
+          "purrTTY.Logging": "[1.0.0, )"
+        }
+      },
+      "purrtty.kfs.lsp": {
+        "type": "Project",
+        "dependencies": {
+          "purrTTY.Kfs": "[1.0.0, )",
+          "purrTTY.Logging": "[1.0.0, )"
+        }
+      },
       "purrtty.logging": {
         "type": "Project",
         "dependencies": {

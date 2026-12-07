@@ -5,6 +5,10 @@
     <Project Path="src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
     <Project Path="src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
     <Project Path="src/purrTTY.Display/purrTTY.Display.csproj" />
+    <Project Path="src/purrTTY.Kfs/purrTTY.Kfs.csproj" />
+    <Project Path="src/purrTTY.Kfs.Lsp/purrTTY.Kfs.Lsp.csproj" />
+    <Project Path="src/purrTTY.Kfs.Testing/purrTTY.Kfs.Testing.csproj" />
+    <Project Path="src/purrTTY.Kfs.Cli/purrTTY.Kfs.Cli.csproj" />
   </Folder>
   <Folder Name="/TerminalKit/">
     <Project Path="../../libs/TerminalKit/src/TerminalKit.Model/TerminalKit.Model.csproj" />
@@ -20,6 +24,8 @@
     <Project Path="tests/purrTTY.CustomShells.Tests/purrTTY.CustomShells.Tests.csproj" />
     <Project Path="tests/purrTTY.Display.Tests/purrTTY.Display.Tests.csproj" />
     <Project Path="tests/purrTTY.Terminal.Tests/purrTTY.Terminal.Tests.csproj" />
+    <Project Path="tests/purrTTY.Kfs.Tests/purrTTY.Kfs.Tests.csproj" />
+    <Project Path="tests/purrTTY.Kfs.Tools.Tests/purrTTY.Kfs.Tools.Tests.csproj" />
   </Folder>
   <Project Path="purrTTY.GameMod.csproj" />
 </Solution>

@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Kfs.Tools.Tests</AssemblyName>
+    <RootNamespace>purrTTY.Kfs.Tools.Tests</RootNamespace>
+    <Description>Offline tests of purrTTY's kFS tools: the project resolver, the purr-kfs command line and the kC/kASM language server</Description>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)purrTTY.Kfs.Tools.Tests.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/purrTTY.Kfs/purrTTY.Kfs.csproj" />
+    <ProjectReference Include="../../src/purrTTY.Kfs.Testing/purrTTY.Kfs.Testing.csproj" />
+    <ProjectReference Include="../../src/purrTTY.Kfs.Cli/purrTTY.Kfs.Cli.csproj" />
+    <ProjectReference Include="../../src/purrTTY.Kfs.Lsp/purrTTY.Kfs.Lsp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="NUnit.Analyzers" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <!-- A normal (copied) reference: tests apply the extension's Harmony patches in process,
+         where no StarMap loader supplies 0Harmony.dll. -->
+    <PackageReference Include="Lib.Harmony" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where the game DLLs were when this assembly was built; KsaAssemblyResolver.FindDirectory
+         falls back to it when KSA_DLL_DIR is not set at test time. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>KSAFolder</_Parameter1>
+      <_Parameter2>$(KSAFolder)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KSA game DLLs: compile-only. The tests load them at run time through KsaAssemblyResolver. -->
+    <HostAssembly Include="KSA" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Neovim runtime files the mod ships (src/purrTTY.GameMod/nvim/**) and the Lua drivers of
+         the Neovim tests (Nvim/lua/), copied to the output: Runtime/Nvim/ runs them in a real
+         headless Neovim, and KasmSyntaxTests compares nvim/syntax/kasm.vim with the game. -->
+    <None Include="../../src/purrTTY.GameMod/nvim/**/*" Exclude="../../src/purrTTY.GameMod/nvim/doc/tags" Link="nvim/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Nvim/lua/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

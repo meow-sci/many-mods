@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Kfs.Tests</AssemblyName>
+    <RootNamespace>purrTTY.Kfs.Tests</RootNamespace>
+    <Description>Offline tests of purrTTY's kFS extension against the game's real kFS toolchain</Description>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- TreatNoTestsAsError: if a game type leaks into a type shape, NUnit cannot load this
+         assembly at all and would otherwise report zero tests with exit code 0. -->
+    <RunSettingsFilePath>$(MSBuildThisFileDirectory)purrTTY.Kfs.Tests.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/purrTTY.Kfs/purrTTY.Kfs.csproj" />
+    <ProjectReference Include="../../src/purrTTY.Kfs.Testing/purrTTY.Kfs.Testing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="NUnit.Analyzers" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <!-- A normal (copied) reference: tests apply the extension's Harmony patches in process,
+         where no StarMap loader supplies 0Harmony.dll. -->
+    <PackageReference Include="Lib.Harmony" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Where the game DLLs were when this assembly was built; KsaAssemblyResolver.FindDirectory
+         falls back to it when KSA_DLL_DIR is not set at test time. -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>KSAFolder</_Parameter1>
+      <_Parameter2>$(KSAFolder)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KSA game DLLs: compile-only. KSA.dll must never be copied here; the tests load it at run
+         time through KsaAssemblyResolver (see ModuleInit.cs). Brutal.ImGui.Abstractions: the
+         `purr` command's [TerminalAction] (asserted in method bodies only). -->
+    <HostAssembly Include="KSA;Brutal.ImGui.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Emitter snapshots (SnapshotTests); regenerate with PURRTTY_UPDATE_SNAPSHOTS=1. -->
+    <None Include="Snapshots/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

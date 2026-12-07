@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>purrTTY.Kfs.Lsp</AssemblyName>
+    <RootNamespace>purrTTY.Kfs.Lsp</RootNamespace>
+    <Description>A language server for kFS's kC and kASM over the game's own toolchain (ships with the mod; also hosted by purr-kfs lsp)</Description>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Ships with the mod: no reference to purrTTY.Kfs.Testing, NUnit or Harmony, and no
+       third-party package. JSON-RPC is hand-rolled over System.Text.Json. -->
+  <ItemGroup>
+    <ProjectReference Include="../purrTTY.Kfs/purrTTY.Kfs.csproj" />
+    <ProjectReference Include="../purrTTY.Logging/purrTTY.Logging.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- KSA game DLLs: compile-only. LspLog.ModLog writes through purrTTY.Logging's LogCategory. -->
+    <HostAssembly Include="KSA;Brutal.Logging" />
+  </ItemGroup>
+
+</Project>

@@ -52,6 +52,11 @@
   <ItemGroup>
     <ProjectReference Include="src/purrTTY.CustomShells/purrTTY.CustomShells.csproj" />
     <ProjectReference Include="src/purrTTY.Display/purrTTY.Display.csproj" />
+    <!-- The kFS extension (x_ services for lights and part animations), installed from Patcher.patch().
+         Never purrTTY.Kfs.Testing (the offline test runtime) or purr-kfs (the command-line tool). -->
+    <ProjectReference Include="src/purrTTY.Kfs/purrTTY.Kfs.csproj" />
+    <!-- The in-game kC/kASM language server; references only purrTTY.Kfs and purrTTY.Logging. -->
+    <ProjectReference Include="src/purrTTY.Kfs.Lsp/purrTTY.Kfs.Lsp.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -87,6 +92,9 @@
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
     <ModContent Include="src/purrTTY.GameMod/TerminalFonts/**/*" ModPath="TerminalFonts/%(RecursiveDir)%(Filename)%(Extension)" />
     <ModContent Include="src/purrTTY.GameMod/TerminalThemes/**/*" ModPath="TerminalThemes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Neovim runtime files for the kFS editor (KfsNeovimLauncher finds them in nvim/ beside its
+         assembly). A doc/tags file made by :helptags in the source folder is not shipped. -->
+    <ModContent Include="src/purrTTY.GameMod/nvim/**/*" Exclude="src/purrTTY.GameMod/nvim/doc/tags" ModPath="nvim/%(RecursiveDir)%(Filename)%(Extension)" />
 
     <!-- The Flat Terminal part (mod.toml `assets`); its Blender source and previews in Art/ stay in the repository. -->
     <ModContent Include="parts/flat-terminal/FlatTerminal.xml" />
