@@ -107,10 +107,12 @@ internal static class DecalShaders
               // Decal +z in ego = row 2 of the row-vector matrix = the z of each packed column.
               vec3 axisZ = normalize(vec3(dc.d2e0.z, dc.d2e1.z, dc.d2e2.z));
 
-              // The winding the derivatives produce is arbitrary, so orient the normal towards
-              // the decal instead of trusting its sign.
+              // The winding the derivatives produce is arbitrary, so orient the normal towards the
+              // camera (the ego origin): a surface that is seen faces the camera. Then a box deeper
+              // than the hull it sits on still paints only the side it was put on, not the far wall
+              // behind it (which faces away from +z and is discarded below).
+              if (dot(n, pEgo) > 0.0) n = -n;
               float facing = dot(n, axisZ);
-              if (facing < 0.0) { n = -n; facing = -facing; }
               // Negated again: a NaN normal must discard, not sail through as "not less than".
               if (!(facing >= dc.normalCutoff)) discard;
 
