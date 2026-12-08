@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.ProjectedDecals;
+
+namespace MeowSci.Influenced.Game;
+
+/// <summary>
+/// One logo stuck on a vessel: what the player chose (stored) plus what this frame resolved (runtime).
+/// The anchor lives in a (sub-)part's local frame, so it rides the vessel through flight, floating-origin
+/// shifts and vessel switches with nothing recomputed but the final matrix. Game thread only.
+/// </summary>
+internal sealed class PlacedLogo
+{
+    private static int _nextId = 1;
+
+    public int Id { get; } = _nextId++;
+
+    // ---- stored --------------------------------------------------------------------------------
+
+    public string Brand = "";
+    public string LogoFile = "";
+
+    /// <summary>Absolute path of the PNG (the texture cache key).</summary>
+    public string ImagePath = "";
+
+    public string VehicleId = "";
+
+    /// <summary>Tree-child indices from the vessel's root, then sub-part indices: the save-stable address.</summary>
+    public int[] TreePath = Array.Empty<int>();
+    public int[] SubPartPath = Array.Empty<int>();
+
+    /// <summary>The part's template id when placed; a different part at the same address leaves the logo dormant.</summary>
+    public string PartTemplateId = "";
+
+    /// <summary>Part-local metres.</summary>
+    public double3 Position;
+
+    /// <summary>Part-local surface normal at placement.</summary>
+    public double3 Normal;
+
+    /// <summary>Part-local direction the image's top faces before <see cref="RollDeg"/>.</summary>
+    public double3 Up;
+
+    public double RollDeg;
+    public bool FlipX;
+    public bool FlipY;
+    public double Width = 1;
+    public double Height = 1;
+    public double Depth = 0.5;
+    public double Alpha = 1;
+
+    /// <summary>Placed by "Auto apply brand" (so re-branding replaces only these).</summary>
+    public bool Auto;
+
+    // ---- runtime -------------------------------------------------------------------------------
+
+    /// <summary>The part's runtime id (changes on every load; <see cref="TreePath"/> does not).</summary>
+    public uint PartInstanceId;
+
+    public Vehicle? Vehicle;
+    public Part? Part;
+    public int TextureHandle = -1;
+    public DecalImageState ImageState = DecalImageState.Missing;
+
+    /// <summary>Anchor resolved, image resident and this frame's matrices composed.</summary>
+    public bool Live;
+
+    public DecalDraw Draw;
+
+    /// <summary>
+    /// Re-finds the anchor part. Its stored address finds it after a load (runtime ids change); its
+    /// runtime id finds it after staging moved it to another vessel, when the address is re-captured.
+    /// </summary>
+    /// <param name="searchOtherVessels">Allow the (costlier) search of every vessel for a part that moved.</param>
+    public void Resolve(CelestialSystem? system, bool searchOtherVessels)
+    {
+        var vehicle = system?.Get(VehicleId) as Vehicle;
+        if (vehicle is { IsDisposed: false })
+        {
+            var part = PartAddress.Resolve(vehicle, TreePath, SubPartPath);
+            if (part != null && (PartInstanceId == 0 || part.InstanceId == PartInstanceId)
+                && (PartTemplateId.Length == 0 || part.Template.Id == PartTemplateId))
+            {
+                Vehicle = vehicle;
+                Part = part;
+                PartInstanceId = part.InstanceId;
+                return;
+            }
+        }
+
+        Vehicle = null;
+        Part = null;
+        if (!searchOtherVessels || PartInstanceId == 0 || system?.All.UnsafeAsList() is not { } all)
+            return;
+        foreach (var astronomical in all)
+        {
+            if (astronomical is not Vehicle other || other.IsDisposed)
+                continue;
+            if (PartRaycast.FindPart(other, PartInstanceId) is not { } moved
+                || !PartAddress.TryCapture(other, moved, out var tree, out var sub))
+                continue;
+            VehicleId = other.Id;
+            TreePath = tree;
+            SubPartPath = sub;
+            Vehicle = other;
+            Part = moved;
+            return;
+        }
+    }
+
+    /// <summary>Composes this frame's draw against <paramref name="camera"/>; false leaves the logo dormant.</summary>
+    public bool Compose(Camera camera)
+    {
+        if (Vehicle is not { } vehicle || Part is not { } part || TextureHandle < 0)
+            return false;
+        var vehicleMatrix = vehicle.GetMatrixAsmb2Ego(camera);
+        var partMatrix = part.MatrixAsmb2Ego(in vehicleMatrix);
+        if (!DecalFrame.TryComposeOnSurface(Position, Normal, Up, RollDeg, Width, Height, Depth, in partMatrix,
+                out var draw))
+            return false;
+        draw.TextureId = (uint)TextureHandle;
+        draw.Alpha = (float)Math.Clamp(Alpha, 0, 1);
+        draw.UvScale = new float2(FlipX ? -1f : 1f, FlipY ? -1f : 1f);
+        Draw = draw;
+        return true;
+    }
+}
+
+/// <summary>Save-stable part addresses: indices through <c>TreeChildren</c> from the root, then through <c>SubParts</c>.</summary>
+internal static class PartAddress
+{
+    public static bool TryCapture(Vehicle vehicle, Part target, out int[] treePath, out int[] subPartPath)
+    {
+        treePath = Array.Empty<int>();
+        subPartPath = Array.Empty<int>();
+        if (vehicle.Parts.Root is not { } root)
+            return false;
+        var tree = new List<int>();
+        var sub = new List<int>();
+        if (!FindInTree(root, target, tree, sub))
+            return false;
+        treePath = tree.ToArray();
+        subPartPath = sub.ToArray();
+        return true;
+    }
+
+    private static bool FindInTree(Part part, Part target, List<int> tree, List<int> sub)
+    {
+        if (FindInSubParts(part, target, sub))
+            return true;
+        for (var i = 0; i < part.TreeChildren.Count; i++)
+        {
+            tree.Add(i);
+            if (FindInTree(part.TreeChildren[i], target, tree, sub))
+                return true;
+            tree.RemoveAt(tree.Count - 1);
+        }
+        return false;
+    }
+
+    private static bool FindInSubParts(Part part, Part target, List<int> sub)
+    {
+        if (ReferenceEquals(part, target))
+            return true;
+        var subParts = part.SubParts;
+        for (var i = 0; i < subParts.Length; i++)
+        {
+            sub.Add(i);
+            if (FindInSubParts(subParts[i], target, sub))
+                return true;
+            sub.RemoveAt(sub.Count - 1);
+        }
+        return false;
+    }
+
+    public static Part? Resolve(Vehicle vehicle, int[] treePath, int[] subPartPath)
+    {
+        if (vehicle.Parts.Root is not { } part || treePath.Length > 256 || subPartPath.Length > 64)
+            return null;
+        foreach (var index in treePath)
+        {
+            if (index < 0 || index >= part.TreeChildren.Count)
+                return null;
+            part = part.TreeChildren[index];
+        }
+        foreach (var index in subPartPath)
+        {
+            var subParts = part.SubParts;
+            if (index < 0 || index >= subParts.Length)
+                return null;
+            part = subParts[index];
+        }
+        return part;
+    }
+}

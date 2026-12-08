@@ -1,0 +1,79 @@
+---
+type: Mod Overview
+title: Influenced overview
+description: What Influenced does, its project map, data files, how it hooks the game (decal pass, frame, keys, mouse, launch) and how to build and check it.
+tags: [overview, influenced, decals, branding]
+generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
+status: stable
+---
+
+# What it does
+
+Players create brands (folders of PNG logos) and stick logos on vessels: by hand in place mode, with a live
+preview that follows the mouse, or automatically on every launch at one of three amounts (tasteful, not tasteful,
+influencer). Player documentation: [../README.md](../README.md). Mod id `influenced`, release major `1`, entry
+assembly `MeowSci.Influenced`.
+
+# Projects
+
+| Path | What it is |
+| --- | --- |
+| `Influenced.csproj` | the mod (all of `src/`), staged to `artifacts/stage/influenced` |
+| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, by level), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders) |
+| `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
+| `src/Ui/` | `MainWindow` (Brands, Vessel, Settings tabs) and `ThumbnailCache` (ImGui logo thumbnails) |
+| `tests/Influenced.Tests` | game-free checks of `src/Core` and `SharedFileLibrary`; run in CI |
+| `tests/game/` | harness scenarios, test vehicles and test logos ([game tests](game-tests.md)) |
+| `tools/make-test-logos.py` | writes the test logos (standard library only) |
+
+Shared source: `shared/ProjectedDecals` (decal pass, PNG texture cache, part raycasts, decal framing),
+`shared/MediaLibrary` (per-brand file catalog and the import browser), `shared/KsaAbstractions` (`HotkeyGuard`,
+`SubmodUI`). See [shared code](../../../docs/shared-code.md).
+
+# Data
+
+`Constants.DocumentsFolderPath/influenced/` (the game's user-data folder, which StarMap's `-InstancePath` moves):
+`settings.json`, `placed-logos.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`.
+Writes are atomic (temp file, then replace). Placed logos are keyed by vessel id and part address
+(`TreeChildren` indices, then `SubParts` indices) with the part's template id as a check. They are not per
+save slot: a vessel id in two saves shares its logos.
+
+# How it hooks the game
+
+* **Drawing**: `DecalPassHook` (shared) is a postfix on `RenderTarget.ResolveAttachments` in the main viewport. It
+  draws each live logo as a projected decal: a box on the part, reconstructing positions from depth and painting
+  the surface the box covers. A flip is a negative UV scale, never a mirrored box. The shader paints only surfaces
+  facing the camera and the decal, so deep boxes do not reach the far wall.
+* **Per frame**: `FrameHook`, a postfix on `Program.OnFrameViewports`, runs after the new ImGui frame and the cursor update. It runs thumbnails, launches waiting to be branded, the place-mode preview and click, and `BrandingLayer.Update` (re-find parts, compose against the camera, cull past 50 km). StarMap's `BeforeGui` cannot be used because it stops while the interface is hidden.
+* **Keys**: a prefix on `GameSettings.OnKeyAll` takes W/A/S/D/Q/E/Esc presses while placing (releases pass, so
+  flight keys held before are released); skipped while an ImGui text field has focus.
+* **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click
+  places a logo instead of picking a part. ImGui still sees the click; place mode reads it there.
+* **Launch**: a postfix on `InputEvents.CreateVehicleData.Apply` (launch menu, no template) and a prefix and postfix on `VehicleEditor.Dispose` (launching from the editor). Either one, with Auto apply on, brands the new vessel three frames later. Decoupling never counts as a launch. The harness's `vehicle.spawn` goes through the launch-menu path.
+
+# Auto placement
+
+`AutoBrandPlanner.Plan` is deterministic per vessel (seeded from the vessel id). It decides the count, axial
+position, azimuth (0 faces the camera), size, roll and flips:
+
+| Shape | Lays out as |
+| --- | --- |
+| horizontal | width along the long axis (roll 90) |
+| vertical | height along the long axis |
+| square | upright, taking its "up" from the vessel's up (`+X` of the vessel frame), not from its long axis |
+
+A vessel counts as large at 12 m or more, or 15 parts or more. `AutoBrander` measures the vessel
+(`ComputeSpawnBoundingBoxAsmb`) and casts from outside the hull toward the long axis at each planned spot. It
+nudges along the axis on a miss, then sizes the logo again against the hull radius found there. The bounding
+box overstates the girth of vessels with side boosters or trusses, and `FitToHull` keeps oversized logos to a
+couple of hull widths. Logos smaller than 0.2 m (a strut hit) are dropped.
+
+# Build and check
+
+```sh
+dotnet build mods/influenced/Influenced.slnx -c Release
+dotnet run -c Release --project mods/influenced/tests/Influenced.Tests
+python3 tools/release/validate-stage.py artifacts/stage/influenced --mod-id influenced --project mods/influenced/Influenced.csproj
+```
+
+The stage holds `MeowSci.Influenced.dll`, its `deps.json`, `mod.toml` and `LICENSE`: no game, StarMap or Harmony DLL.

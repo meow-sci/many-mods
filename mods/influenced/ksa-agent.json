@@ -1,0 +1,14 @@
+// influenced's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod"). It is
+// merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod influenced <command>, or any command run
+// inside mods/influenced/. Relative paths are relative to this folder.
+// ksa-agent --mod influenced launch --build, then ksa-agent --mod influenced run branding (docs/game-tests.md).
+// Bridge commands: src/Game/AgentCommands.cs. Test logos: tests/game/logos (tools/make-test-logos.py).
+{
+  "mods": [
+    { "id": "influenced", "solution": "Influenced.slnx" }
+  ],
+  "content": [
+    { "from": "tests/game/logos", "to": "influenced-test-logos" }
+  ],
+  "vehicles": ["tests/game/vehicles"]
+}

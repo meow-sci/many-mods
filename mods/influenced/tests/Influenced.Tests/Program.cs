@@ -1,0 +1,333 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using MeowSci.Influenced.Core;
+
+namespace MeowSci.Influenced.Tests;
+
+internal static class Program
+{
+    private static readonly (string Name, Action Run)[] Checks =
+    [
+        ("aspect ratios classify as horizontal, vertical or square", Classify),
+        ("a chosen orientation overrides the image's shape", ChosenOverrides),
+        ("PNG sizes are read from the IHDR header and junk is rejected", PngHeader),
+        ("tasteful: one logo on a small vessel, two on a large one", TastefulCounts),
+        ("not tasteful puts on more than tasteful and cycles every logo", NotTastefulCounts),
+        ("influencer plasters dozens of oversized, angled, sometimes mirrored logos", InfluencerCounts),
+        ("plans repeat for a seed and differ across seeds", PlansAreDeterministic),
+        ("horizontal logos run along the long axis, vertical stand along it, square stays upright", OrientationRules),
+        ("every planned logo fits the vessel and is finite", PlansAreFinite),
+        ("no logos or a degenerate vessel plans nothing", EmptyPlans),
+        ("A/D turn by 15 degrees and wrap, W/S flip, Q/E resize within limits", PoseKeys),
+        ("pose dimensions follow the image's aspect", PoseDimensions),
+        ("settings round-trip, sanitise bad values and survive a corrupt file", SettingsRoundTrip),
+        ("brands are created, listed with logo sizes, renamed and trashed", BrandStoreLifecycle),
+        ("brand names that would escape the folder are refused", BrandNameValidation),
+        ("a logo's chosen orientation is remembered across refreshes", OrientationPersists),
+    ];
+
+    private static int Main()
+    {
+        var failed = 0;
+        foreach (var (name, run) in Checks)
+        {
+            try
+            {
+                run();
+                Console.WriteLine($"PASS {name}");
+            }
+            catch (Exception ex)
+            {
+                failed++;
+                Console.WriteLine($"FAIL {name}: {ex.Message}");
+            }
+        }
+        Console.WriteLine(failed == 0 ? $"All {Checks.Length} checks passed." : $"{failed} of {Checks.Length} checks failed.");
+        return failed == 0 ? 0 : 1;
+    }
+
+    private static readonly LogoInfo Wide = new(4.0, LogoOrientation.Horizontal);
+    private static readonly LogoInfo Tall = new(0.25, LogoOrientation.Vertical);
+    private static readonly LogoInfo Square = new(1.0, LogoOrientation.Square);
+    private static readonly VesselShape Small = new(6.0, 1.2, 5);
+    private static readonly VesselShape Large = new(40.0, 2.5, 60);
+
+    private static void Classify()
+    {
+        Equal(LogoOrientation.Horizontal, LogoShape.Classify(512, 128), "512x128");
+        Equal(LogoOrientation.Vertical, LogoShape.Classify(128, 512), "128x512");
+        Equal(LogoOrientation.Square, LogoShape.Classify(256, 256), "256x256");
+        Equal(LogoOrientation.Square, LogoShape.Classify(300, 260), "a little wide is still square");
+        Equal(LogoOrientation.Square, LogoShape.Classify(0, 0), "no size");
+    }
+
+    private static void ChosenOverrides()
+    {
+        Equal(LogoOrientation.Vertical, LogoShape.Resolve(LogoOrientation.Vertical, 512, 128), "chosen vertical");
+        Equal(LogoOrientation.Horizontal, LogoShape.Resolve(LogoOrientation.Auto, 512, 128), "auto");
+    }
+
+    private static void PngHeader()
+    {
+        var header = new byte[33];
+        new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R' }
+            .CopyTo(header, 0);
+        header[18] = 0x02; header[19] = 0x00; // width 512
+        header[22] = 0x00; header[23] = 0x80; // height 128
+        True(LogoShape.TryReadPngSize(header, out var w, out var h), "valid header");
+        Equal(512, w, "width");
+        Equal(128, h, "height");
+        var junk = (byte[])header.Clone();
+        junk[1] = (byte)'X';
+        True(!LogoShape.TryReadPngSize(junk, out _, out _), "bad signature rejected");
+        True(!LogoShape.TryReadPngSize(header.AsSpan(0, 20), out _, out _), "short header rejected");
+    }
+
+    private static void TastefulCounts()
+    {
+        True(!AutoBrandPlanner.IsLarge(Small), "small vessel is small");
+        True(AutoBrandPlanner.IsLarge(Large), "large vessel is large");
+        Equal(1, AutoBrandPlanner.Plan(Small, [Wide, Square], BrandingLevel.Tasteful, 1).Count, "small");
+        var two = AutoBrandPlanner.Plan(Large, [Wide, Square], BrandingLevel.Tasteful, 1);
+        Equal(2, two.Count, "large");
+        Near(180.0, Math.Abs(two[1].AzimuthDeg - two[0].AzimuthDeg), 1e-9, "on opposite sides");
+    }
+
+    private static void NotTastefulCounts()
+    {
+        foreach (var vessel in new[] { Small, Large })
+        {
+            var tasteful = AutoBrandPlanner.Plan(vessel, [Wide, Tall, Square], BrandingLevel.Tasteful, 3).Count;
+            var plan = AutoBrandPlanner.Plan(vessel, [Wide, Tall, Square], BrandingLevel.NotTasteful, 3);
+            True(plan.Count > tasteful, $"{plan.Count} > {tasteful}");
+            Equal(3, plan.Select(p => p.LogoIndex).Distinct().Count(), "every logo used");
+        }
+    }
+
+    private static void InfluencerCounts()
+    {
+        foreach (var vessel in new[] { Small, Large })
+        {
+            var notTasteful = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.NotTasteful, 9).Count;
+            var plan = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.Influencer, 9);
+            True(plan.Count >= 14 && plan.Count <= 64, $"count {plan.Count} in 14..64");
+            True(plan.Count > notTasteful, $"{plan.Count} > not tasteful {notTasteful}");
+            var neat = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.NotTasteful, 9);
+            True(plan.Max(p => Math.Max(p.Width, p.Height)) > neat.Max(p => Math.Max(p.Width, p.Height)), "oversized");
+            True(plan.Any(p => p.FlipX || p.FlipY) || plan.Count < 20, "some mirrored");
+            True(plan.Select(p => Math.Round(p.RollDeg)).Distinct().Count() > plan.Count / 2, "angled every which way");
+        }
+    }
+
+    private static void PlansAreDeterministic()
+    {
+        var a = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Influencer, 42);
+        var b = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Influencer, 42);
+        var c = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Influencer, 43);
+        True(a.SequenceEqual(b), "same seed, same plan");
+        True(!a.SequenceEqual(c), "another seed, another plan");
+    }
+
+    private static void OrientationRules()
+    {
+        // The planner lays width along the decal's own X; a roll of 90 turns X onto the vessel's long axis.
+        var wide = AutoBrandPlanner.Plan(Small, [Wide], BrandingLevel.Tasteful, 1)[0];
+        Near(90.0, Wrap(wide.RollDeg), 1e-9, "horizontal turned onto the long axis");
+        True(wide.Width > wide.Height, "horizontal is wider than tall");
+        True(!wide.UprightToVessel, "horizontal follows the long axis");
+
+        var tall = AutoBrandPlanner.Plan(Small, [Tall], BrandingLevel.Tasteful, 1)[0];
+        Near(0.0, Wrap(tall.RollDeg), 1e-9, "vertical stands along the long axis");
+        True(tall.Height > tall.Width, "vertical is taller than wide");
+
+        var square = AutoBrandPlanner.Plan(Small, [Square], BrandingLevel.Tasteful, 1)[0];
+        True(square.UprightToVessel, "square takes the vessel's up");
+        Near(0.0, Wrap(square.RollDeg), 1e-9, "square is not turned");
+
+        Equal(0, AutoBrandPlanner.BestFit([Wide, Square]), "a slender vessel prefers the horizontal logo");
+    }
+
+    private static void PlansAreFinite()
+    {
+        foreach (var level in Enum.GetValues<BrandingLevel>())
+        foreach (var vessel in new[] { Small, Large, new VesselShape(1.0, 0.3, 1), new VesselShape(120.0, 6.0, 300) })
+        foreach (var p in AutoBrandPlanner.Plan(vessel, [Wide, Tall, Square], level, 5))
+        {
+            True(double.IsFinite(p.Width) && p.Width > 0 && double.IsFinite(p.Height) && p.Height > 0, "size");
+            True(double.IsFinite(p.Depth) && p.Depth > 0, "depth");
+            True(p.AxialFraction >= -0.5 && p.AxialFraction <= 0.5, $"axial {p.AxialFraction} on the hull");
+            True(double.IsFinite(p.RollDeg) && double.IsFinite(p.AzimuthDeg), "angles");
+            if (level != BrandingLevel.Influencer)
+                True(Math.Max(p.Width, p.Height) <= Math.Max(vessel.Length * 0.35, vessel.Radius * 1.2) * 1.0001,
+                    $"{level} logo {p.Width:F2}x{p.Height:F2} fits a {vessel.Length}x{vessel.Radius} vessel");
+        }
+    }
+
+    private static void EmptyPlans()
+    {
+        Equal(0, AutoBrandPlanner.Plan(Large, [], BrandingLevel.Influencer, 1).Count, "no logos");
+        Equal(0, AutoBrandPlanner.Plan(new VesselShape(0, 1, 1), [Wide], BrandingLevel.Tasteful, 1).Count, "no length");
+        Equal(0, AutoBrandPlanner.Plan(new VesselShape(double.NaN, 1, 1), [Wide], BrandingLevel.Tasteful, 1).Count, "NaN");
+    }
+
+    private static void PoseKeys()
+    {
+        var pose = new PlacementPose(2.0);
+        pose.Apply(PlacementKey.RotateLeft);
+        Near(15.0, pose.RollDeg, 1e-9, "A turns 15");
+        pose.Apply(PlacementKey.RotateRight);
+        pose.Apply(PlacementKey.RotateRight);
+        Near(345.0, pose.RollDeg, 1e-9, "D wraps below zero");
+        for (var i = 0; i < 24; i++)
+            pose.Apply(PlacementKey.RotateLeft);
+        Near(345.0, pose.RollDeg, 1e-9, "a full turn comes back");
+        pose.Apply(PlacementKey.FlipVertical);
+        pose.Apply(PlacementKey.FlipHorizontal);
+        True(pose.FlipX && pose.FlipY, "W and S flip");
+        pose.Apply(PlacementKey.FlipHorizontal);
+        True(!pose.FlipX, "S again unflips");
+        pose.Apply(PlacementKey.Grow);
+        Near(2.3, pose.Size, 1e-9, "E grows");
+        for (var i = 0; i < 200; i++)
+            pose.Apply(PlacementKey.Shrink);
+        Near(PlacementPose.MinSize, pose.Size, 1e-12, "Q stops at the minimum");
+        pose.Reset(3.0);
+        True(pose.RollDeg == 0 && !pose.FlipX && !pose.FlipY && pose.Size == 3.0, "reset");
+    }
+
+    private static void PoseDimensions()
+    {
+        var pose = new PlacementPose(2.0);
+        Equal((2.0, 0.5), pose.Dimensions(4.0), "wide");
+        Equal((0.5, 2.0), pose.Dimensions(0.25), "tall");
+        Equal((2.0, 2.0), pose.Dimensions(double.NaN), "unknown aspect is square");
+    }
+
+    private static void SettingsRoundTrip()
+    {
+        using var dir = new TempDir();
+        var path = Path.Combine(dir.Path, "settings.json");
+        var missing = InfluencedSettings.Load(path, out var error);
+        True(error == null && !missing.AutoApplyEnabled && missing.AutoApplyLevel == BrandingLevel.Tasteful, "defaults");
+
+        var settings = new InfluencedSettings
+        {
+            CurrentBrand = "Meow Cola", AutoApplyEnabled = true, AutoApplyLevel = BrandingLevel.Influencer,
+            PlaceSizeMetres = 3.5, PreviewAlpha = 0.4, StayInPlaceMode = true,
+        };
+        settings.Save(path);
+        True(File.ReadAllText(path).Contains("\"Influencer\""), "level saved by name");
+        var loaded = InfluencedSettings.Load(path, out error);
+        True(error == null, "loads");
+        True(loaded.CurrentBrand == "Meow Cola" && loaded.AutoApplyEnabled && loaded.AutoApplyLevel == BrandingLevel.Influencer
+             && loaded.PlaceSizeMetres == 3.5 && loaded.PreviewAlpha == 0.4 && loaded.StayInPlaceMode, "round trip");
+
+        var bad = new InfluencedSettings { PlaceSizeMetres = double.NaN, PreviewAlpha = 7, CurrentBrand = null! };
+        bad.Sanitize();
+        True(double.IsFinite(bad.PlaceSizeMetres) && bad.PlaceSizeMetres > 0, "size sanitised");
+        True(bad.PreviewAlpha is >= 0 and <= 1, "alpha sanitised");
+        True(bad.CurrentBrand != null, "brand sanitised");
+
+        File.WriteAllText(path, "{ not json");
+        var corrupt = InfluencedSettings.Load(path, out error);
+        True(error != null && !corrupt.AutoApplyEnabled, "corrupt file gives defaults and an error");
+    }
+
+    private static void BrandStoreLifecycle()
+    {
+        using var dir = new TempDir();
+        var store = new BrandStore(dir.Path);
+        store.Refresh();
+        Equal(0, store.Brands.Count, "empty");
+        Equal("Meow Cola", store.Create("  Meow Cola ", out var error), $"create ({error})");
+        True(store.Create("meow cola", out error) == null && error != null, "duplicate refused, any case");
+
+        var brand = store.Find("MEOW COLA")!;
+        WritePng(Path.Combine(brand.Directory, "banner.png"), 512, 128);
+        WritePng(Path.Combine(brand.Directory, "badge.png"), 200, 200);
+        File.WriteAllText(Path.Combine(brand.Directory, "notes.txt"), "not a logo");
+        store.Refresh();
+        brand = store.Find("Meow Cola")!;
+        Equal(2, brand.Logos.Count, "two PNGs listed");
+        var banner = brand.Logos.Single(l => l.FileName == "banner.png");
+        True(banner.Width == 512 && banner.Height == 128 && banner.Orientation == LogoOrientation.Horizontal, "banner size and shape");
+
+        Equal("Purr Mart", store.Rename(brand, "Purr Mart", out error), $"rename ({error})");
+        True(store.Find("Meow Cola") == null && store.Find("Purr Mart")!.Logos.Count == 2, "logos follow the rename");
+        Equal("purr mart", store.Rename(store.Find("Purr Mart")!, "purr mart", out error), $"case-only rename ({error})");
+        True(store.Find("purr mart")!.Name == "purr mart", "case-only rename took");
+
+        var renamed = store.Find("purr mart")!;
+        True(store.DeleteLogo(renamed.Logos.Single(l => l.FileName == "badge.png"), out error), $"delete logo ({error})");
+        Equal(1, store.Find("purr mart")!.Logos.Count, "one logo left");
+        True(store.Delete(store.Find("purr mart")!, out error), $"delete brand ({error})");
+        Equal(0, store.Brands.Count, "no brands left");
+        True(Directory.Exists(Path.Combine(dir.Path, ".trash")), "deletions go to the trash");
+        True(Directory.EnumerateFiles(Path.Combine(dir.Path, ".trash"), "*.png", SearchOption.AllDirectories).Count() == 2,
+            "both logos recoverable");
+    }
+
+    private static void BrandNameValidation()
+    {
+        foreach (var bad in new[] { "", "   ", ".hidden", "a/b", "..\\up", "x:y", "what?", new string('a', 65) })
+            True(BrandStore.ValidateName(bad, out var error) == null && error != null, $"'{bad}' refused");
+        Equal("Ok Brand", BrandStore.ValidateName(" Ok Brand ", out _), "trimmed");
+    }
+
+    private static void OrientationPersists()
+    {
+        using var dir = new TempDir();
+        var store = new BrandStore(dir.Path);
+        store.Create("B", out _);
+        WritePng(Path.Combine(store.Find("B")!.Directory, "wide.png"), 400, 100);
+        store.Refresh();
+        store.SetOrientation(store.Find("B")!.Logos[0], LogoOrientation.Square);
+        var again = new BrandStore(dir.Path);
+        again.Refresh();
+        var logo = again.Find("B")!.Logos[0];
+        True(logo.Chosen == LogoOrientation.Square && logo.Orientation == LogoOrientation.Square, "chosen square kept");
+    }
+
+    private static void WritePng(string path, int width, int height)
+    {
+        // Only the signature and IHDR matter to the store; the rest of the file is never decoded here.
+        var bytes = new byte[33];
+        new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R' }
+            .CopyTo(bytes, 0);
+        bytes[16] = (byte)(width >> 24); bytes[17] = (byte)(width >> 16); bytes[18] = (byte)(width >> 8); bytes[19] = (byte)width;
+        bytes[20] = (byte)(height >> 24); bytes[21] = (byte)(height >> 16); bytes[22] = (byte)(height >> 8); bytes[23] = (byte)height;
+        File.WriteAllBytes(path, bytes);
+    }
+
+    private static double Wrap(double degrees) => ((degrees % 360.0) + 360.0) % 360.0;
+
+    private static void True(bool condition, string what)
+    {
+        if (!condition)
+            throw new Exception(what);
+    }
+
+    private static void Equal<T>(T expected, T actual, string what)
+    {
+        if (!EqualityComparer<T>.Default.Equals(expected, actual))
+            throw new Exception($"{what}: expected {expected}, got {actual}");
+    }
+
+    private static void Near(double expected, double actual, double tolerance, string what)
+    {
+        if (!(Math.Abs(expected - actual) <= tolerance))
+            throw new Exception($"{what}: expected {expected}, got {actual}");
+    }
+
+    private sealed class TempDir : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "influenced-tests-" + Guid.NewGuid().ToString("N"));
+        public TempDir() => Directory.CreateDirectory(Path);
+        public void Dispose()
+        {
+            try { Directory.Delete(Path, recursive: true); } catch (IOException) { }
+        }
+    }
+}
