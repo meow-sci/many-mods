@@ -58,8 +58,12 @@ save slot: a vessel id in two saves shares its logos.
 
 # Auto placement
 
-`AutoBrandPlanner.Plan` is deterministic per vessel (seeded from the vessel id). It decides the count, axial
-position, azimuth (0 faces the camera), size, roll and flips:
+`AutoBrandPlanner.Plan` is deterministic for a seed, and `AutoBrander` passes a fresh random seed on every
+apply, so re-branding a vessel gives a new layout. It also passes `recent`: the brand's logos the vessel wears
+from its last auto-brand (matched by file name). Tasteful picks its logo outside `recent` (best-fitting shape
+first, ties at random) and not tasteful starts its shuffled cycle with logos outside it, so a re-brand changes
+logos whenever the brand has others. The plan decides the count, axial position, azimuth (0 faces the camera),
+size, roll and flips:
 
 | Shape | Lays out as |
 | --- | --- |

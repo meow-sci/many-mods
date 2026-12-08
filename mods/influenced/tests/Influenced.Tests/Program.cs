@@ -17,6 +17,7 @@ internal static class Program
         ("not tasteful puts on more than tasteful and cycles every logo", NotTastefulCounts),
         ("influencer plasters dozens of oversized, angled, sometimes mirrored logos", InfluencerCounts),
         ("plans repeat for a seed and differ across seeds", PlansAreDeterministic),
+        ("re-branding picks logos the vessel did not wear last time", RebrandPicksFreshLogos),
         ("horizontal logos run along the long axis, vertical stand along it, square stays upright", OrientationRules),
         ("every planned logo fits the vessel and is finite", PlansAreFinite),
         ("no logos or a degenerate vessel plans nothing", EmptyPlans),
@@ -128,6 +129,29 @@ internal static class Program
         var c = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Influencer, 43);
         True(a.SequenceEqual(b), "same seed, same plan");
         True(!a.SequenceEqual(c), "another seed, another plan");
+    }
+
+    private static void RebrandPicksFreshLogos()
+    {
+        LogoInfo[] three = [Wide, Tall, Square];
+        LogoInfo[] wides = [Wide, Wide, Wide];
+        var picked = new HashSet<int>();
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var tasteful = AutoBrandPlanner.Plan(Large, three, BrandingLevel.Tasteful, seed, [0]);
+            True(tasteful.All(p => p.LogoIndex != 0), $"tasteful avoids last time's logo (seed {seed})");
+            Equal(1, tasteful.Select(p => p.LogoIndex).Distinct().Count(), "one logo, both sides");
+            Equal(1, tasteful[0].LogoIndex, "the best-fitting fresh logo (tall beats square)");
+            Equal(0, AutoBrandPlanner.Plan(Large, three, BrandingLevel.Tasteful, seed, [1]).First().LogoIndex,
+                "wide is back once it was not the last one");
+            picked.Add(AutoBrandPlanner.Plan(Small, wides, BrandingLevel.Tasteful, seed).First().LogoIndex);
+
+            var notTasteful = AutoBrandPlanner.Plan(Small, three, BrandingLevel.NotTasteful, seed, [0, 2]);
+            Equal(1, notTasteful.First().LogoIndex, "not tasteful leads with a fresh logo");
+            Equal(3, notTasteful.Select(p => p.LogoIndex).Distinct().Count(), "and still uses them all");
+        }
+        Equal(3, picked.Count, "equally good logos take turns at random");
+        Equal(1, AutoBrandPlanner.Plan(Small, [Wide], BrandingLevel.Tasteful, 5, [0]).Count, "a one-logo brand repeats it");
     }
 
     private static void OrientationRules()

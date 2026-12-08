@@ -48,7 +48,8 @@ vessel looks pale with these logos, not with real ones.
 `tests/game/scenarios/branding.json` flies each vessel at 2.5 km, 120 m/s, in daylight and held still. It checks
 and photographs these, side and far side:
 
-* the capsule at tasteful (exactly 1 logo, live), not tasteful (more) and influencer (14 or more);
+* the capsule at tasteful (exactly 1 logo, live), re-branded tasteful twice (`influenced.brand`'s `sameLogos`
+  must be false each time: the logo changes), not tasteful (more) and influencer (14 or more);
 * place mode: hovering the capsule, A twice (roll 30), W (flip top to bottom) and E (bigger) through the key hook,
   with the key swallowed; a click places one non-automatic logo and ends place mode; Esc cancels;
 * flexo-1i at tasteful (exactly 2) and influencer;
@@ -59,7 +60,7 @@ tasteful and influencer, then checks `influenced.state`'s `shape`. It reports th
 worst corner away from 90 degrees over every live logo; both must be 0. Before the fix they were 2.46 (a logo
 drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps passed.
 
-Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 95 of 95 steps passed.
+Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner).
 
 Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path), the window's buttons (it is
 hidden in the run), and a save/reload round trip of `placed-logos.json` across a game restart.

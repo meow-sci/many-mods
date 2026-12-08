@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -116,7 +117,7 @@ internal static class AgentCommands
     }
 
     [AgentCommand("influenced.brand",
-        Summary = "Auto-brands the controlled vessel now (as at launch), replacing its auto-placed logos. Returns the count and message.",
+        Summary = "Auto-brands the controlled vessel now (as at launch), replacing its auto-placed logos. Returns the count, the message, the logo files used and sameLogos (true when they are exactly the ones it wore before).",
         Params = ["level:string - Tasteful, NotTasteful or Influencer (default: the setting)", "brand:string - brand (default: current)"])]
     internal static string Brand(string parameters)
     {
@@ -127,8 +128,28 @@ internal static class AgentCommands
             ? runtime.Brands.Find(name) ?? throw new ArgumentException($"no brand '{name}'")
             : null;
         var level = p["level"]?.GetValue<string>() is { } l ? ParseLevel(l) : (BrandingLevel?)null;
+        var before = AutoLogoFiles(runtime, vehicle.Id);
         var count = runtime.AutoBrand(vehicle, brand, level);
-        return new JsonObject { ["placed"] = count, ["message"] = runtime.LastAutoBrand }.ToJsonString();
+        var after = AutoLogoFiles(runtime, vehicle.Id);
+        var used = new JsonArray();
+        foreach (var file in after)
+            used.Add(file);
+        return new JsonObject
+        {
+            ["placed"] = count,
+            ["message"] = runtime.LastAutoBrand,
+            ["logos"] = used,
+            ["sameLogos"] = before.Count > 0 && before.SetEquals(after),
+        }.ToJsonString();
+    }
+
+    private static SortedSet<string> AutoLogoFiles(InfluencedRuntime runtime, string vehicleId)
+    {
+        var files = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var logo in runtime.Layer.Logos)
+            if (logo.Auto && logo.VehicleId == vehicleId)
+                files.Add($"{logo.Brand}/{logo.LogoFile}");
+        return files;
     }
 
     [AgentCommand("influenced.clear",

@@ -18,7 +18,10 @@ internal static class AutoBrander
     /// <summary>Axial nudges tried when a ray finds no hull (a gap between stages, a thin truss).</summary>
     private static readonly double[] Nudges = [0, 0.04, -0.04, 0.09, -0.09, 0.15, -0.15];
 
-    /// <summary>Replaces the vessel's auto-placed logos with a fresh layout; returns how many were placed.</summary>
+    /// <summary>
+    /// Replaces the vessel's auto-placed logos with a fresh random layout, preferring logos it did not wear last
+    /// time; returns how many were placed.
+    /// </summary>
     public static int Apply(BrandingLayer layer, Vehicle vehicle, Brand brand, BrandingLevel level, out string message)
     {
         if (Program.GetMainCamera() is not { } camera)
@@ -39,8 +42,9 @@ internal static class AutoBrander
         }
 
         var shape = new VesselShape(axes.Length, axes.Radius, vehicle.Parts.Count);
+        var recent = RecentLogos(layer, vehicle.Id, brand.Name, logos);
         var plan = AutoBrandPlanner.Plan(shape, logos.Select(l => new LogoInfo(l.Aspect, l.Orientation)).ToList(),
-            level, StableSeed(vehicle.Id));
+            level, Random.Shared.Next(), recent);
 
         var vehicleMatrix = vehicle.GetMatrixAsmb2Ego(camera);
         if (!double4x4.Invert(vehicleMatrix, out var egoToVehicle))
@@ -165,16 +169,18 @@ internal static class AutoBrander
         return false;
     }
 
-    /// <summary>A seed that is the same for the same vessel id in every session (FNV-1a).</summary>
-    public static int StableSeed(string text)
+    /// <summary>Indices into <paramref name="logos"/> of the brand's logos the vessel wears from its last auto-brand.</summary>
+    private static HashSet<int> RecentLogos(BrandingLayer layer, string vehicleId, string brandName, List<BrandLogo> logos)
     {
-        unchecked
-        {
-            var hash = 2166136261u;
-            foreach (var c in text)
-                hash = (hash ^ c) * 16777619u;
-            return (int)hash;
-        }
+        var worn = layer.Logos
+            .Where(l => l.Auto && l.VehicleId == vehicleId && l.Brand == brandName)
+            .Select(l => l.LogoFile)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var recent = new HashSet<int>();
+        for (var i = 0; i < logos.Count; i++)
+            if (worn.Contains(logos[i].FileName))
+                recent.Add(i);
+        return recent;
     }
 }
 

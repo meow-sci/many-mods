@@ -1,6 +1,6 @@
 {
   "name": "branding",
-  "description": "Influenced end to end in flight, in daylight, held still: a brand of the three test logos (tests/game/logos: wide pink banner, tall blue tower, square yellow badge, each with an up arrow and a white stripe on its left), auto-branding the small capsule at each level (tasteful 1, not tasteful more, influencer dozens), the large flexo-1i tasteful (2), place mode (hover preview, A/W/E keys through the game's own key dispatch, click to place) and Auto apply brand on a launch.",
+  "description": "Influenced end to end in flight, in daylight, held still: a brand of the three test logos (tests/game/logos: wide pink banner, tall blue tower, square yellow badge, each with an up arrow and a white stripe on its left), auto-branding the small capsule at each level (tasteful 1, a re-brand swapping the logo, not tasteful more, influencer dozens), the large flexo-1i tasteful (2), place mode (hover preview, A/W/E keys through the game's own key dispatch, click to place) and Auto apply brand on a launch.",
   "steps": [
     { "call": "game.state", "save": "before" },
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
@@ -21,6 +21,15 @@
     { "call": "influenced.state", "save": "t" },
     { "expect": { "path": "t.liveCount", "equals": 1 } },
     { "shot": "capsule-tasteful" },
+    { "log": "re-branding swaps in a logo it did not wear last time" },
+    { "call": "influenced.brand", "params": { "level": "Tasteful" }, "save": "tasteful2" },
+    { "log": "${tasteful2.message}" },
+    { "expect": { "path": "tasteful2.placed", "equals": 1 } },
+    { "expect": { "path": "tasteful2.sameLogos", "equals": false } },
+    { "sleep": 1 },
+    { "shot": "capsule-tasteful-rebrand" },
+    { "call": "influenced.brand", "params": { "level": "Tasteful" }, "save": "tasteful3" },
+    { "expect": { "path": "tasteful3.sameLogos", "equals": false } },
 
     { "call": "influenced.brand", "params": { "level": "NotTasteful" }, "save": "nt" },
     { "expect": { "path": "nt.placed", "min": 2 } },

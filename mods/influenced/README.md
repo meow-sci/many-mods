@@ -35,6 +35,9 @@ of them, and remove single logos from the list.
 The automatic placement knows the logo shapes. Wide logos run along the vessel's long axis, the way a name is
 painted up a rocket. Tall logos stand along it, and square logos stand upright with the vessel's top as theirs.
 
+Branding a vessel again shuffles it: a new layout each time, and logos it did not wear last time come first. A
+tasteful re-brand swaps in a different logo whenever the brand has more than one.
+
 ## Files
 
 Everything lives in `Documents/My Games/Kitten Space Agency/influenced/`:

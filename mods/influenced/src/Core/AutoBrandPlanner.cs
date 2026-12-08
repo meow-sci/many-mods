@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MeowSci.Influenced.Core;
 
@@ -44,7 +45,8 @@ public readonly record struct PlannedLogo(
 
 /// <summary>
 /// Decides how many logos go where for "Auto apply brand", by level. Game-free and deterministic for a
-/// given seed (the game seeds with the vessel's id, so re-branding a vessel repeats its layout).
+/// given seed; the game passes a fresh seed and the logos the vessel wore last time, so every re-brand
+/// gives a new layout and, where the brand has others, different logos.
 /// </summary>
 /// <remarks>
 /// <para><b>Orientation rules.</b> A horizontal logo runs its width along the vessel's long axis (the
@@ -69,7 +71,12 @@ public static class AutoBrandPlanner
         => vessel.Length >= LargeLength || vessel.PartCount >= LargePartCount;
 
     /// <summary>The logos to apply; empty when there are no logos or the vessel has no size.</summary>
-    public static List<PlannedLogo> Plan(VesselShape vessel, IReadOnlyList<LogoInfo> logos, BrandingLevel level, int seed)
+    /// <param name="recent">
+    /// Indices of the logos the vessel wore from the last auto-brand. Tasteful picks a logo outside them when
+    /// the brand has one; not tasteful starts its cycle with the logos outside them.
+    /// </param>
+    public static List<PlannedLogo> Plan(VesselShape vessel, IReadOnlyList<LogoInfo> logos, BrandingLevel level, int seed,
+        IReadOnlyCollection<int>? recent = null)
     {
         var plan = new List<PlannedLogo>();
         if (logos.Count == 0 || !(vessel.Length > 0) || !(vessel.Radius > 0)
@@ -82,9 +89,9 @@ public static class AutoBrandPlanner
         {
             case BrandingLevel.Tasteful:
             {
-                // The best-fitting logo, on the camera side, a little above the middle; a large vessel
-                // gets the same again on the far side.
-                var index = BestFit(logos);
+                // A logo it did not wear last time (the best-fitting shape among those), on the camera
+                // side, a little above the middle; a large vessel gets the same again on the far side.
+                var index = PickFresh(logos, recent, random);
                 plan.Add(Place(vessel, logos, index, 0.12, 0.0, 0.75));
                 if (large)
                     plan.Add(Place(vessel, logos, index, 0.12, 180.0, 0.75));
@@ -92,15 +99,17 @@ public static class AutoBrandPlanner
             }
             case BrandingLevel.NotTasteful:
             {
-                // Two rings (three or four logos round each), every logo in turn, full size.
+                // Two rings (three or four logos round each), every logo in turn in a shuffled order that
+                // starts with the ones it did not wear last time, full size.
                 var perRing = large ? 4 : 3;
                 double[] rings = large ? [0.28, -0.05, -0.32] : [0.22, -0.2];
+                var order = FreshFirst(logos.Count, recent, random);
                 var next = 0;
                 foreach (var ring in rings)
                 {
                     var twist = random.NextDouble() * 30.0;
                     for (var i = 0; i < perRing; i++)
-                        plan.Add(Place(vessel, logos, next++ % logos.Count, ring,
+                        plan.Add(Place(vessel, logos, order[next++ % order.Length], ring,
                             twist + i * 360.0 / perRing, 1.0));
                 }
                 break;
@@ -133,6 +142,34 @@ public static class AutoBrandPlanner
     }
 
     /// <summary>
+    /// A logo outside <paramref name="recent"/> (all of them when every logo is recent), choosing at random among
+    /// the best-fitting shape (see <see cref="BestFit"/>).
+    /// </summary>
+    public static int PickFresh(IReadOnlyList<LogoInfo> logos, IReadOnlyCollection<int>? recent, Random random)
+    {
+        var candidates = new List<int>();
+        for (var i = 0; i < logos.Count; i++)
+            if (recent == null || !recent.Contains(i))
+                candidates.Add(i);
+        if (candidates.Count == 0)
+            for (var i = 0; i < logos.Count; i++)
+                candidates.Add(i);
+        var best = candidates.Max(i => FitScore(logos[i]));
+        var top = candidates.Where(i => FitScore(logos[i]) == best).ToList();
+        return top[random.Next(top.Count)];
+    }
+
+    /// <summary>Every logo index once, shuffled, those outside <paramref name="recent"/> first.</summary>
+    public static int[] FreshFirst(int count, IReadOnlyCollection<int>? recent, Random random)
+    {
+        var all = Enumerable.Range(0, count).ToArray();
+        random.Shuffle(all);
+        return all.Where(i => recent == null || !recent.Contains(i))
+            .Concat(all.Where(i => recent != null && recent.Contains(i)))
+            .ToArray();
+    }
+
+    /// <summary>
     /// The logo that fills a long vessel best: horizontal and vertical logos lie along the long axis, so
     /// on a slender vessel they beat a square one.
     /// </summary>
@@ -142,12 +179,7 @@ public static class AutoBrandPlanner
         var bestScore = double.NegativeInfinity;
         for (var i = 0; i < logos.Count; i++)
         {
-            var score = logos[i].Orientation switch
-            {
-                LogoOrientation.Horizontal => 2.0,
-                LogoOrientation.Vertical => 1.5,
-                _ => 1.0,
-            };
+            var score = FitScore(logos[i]);
             if (score > bestScore)
             {
                 bestScore = score;
@@ -209,6 +241,13 @@ public static class AutoBrandPlanner
         var axial = Math.Clamp(axialFraction, -0.5 + margin, 0.5 - margin);
         return new PlannedLogo(index, axial, Normalize(azimuthDeg), width, height, depth, roll, upright);
     }
+
+    private static double FitScore(LogoInfo logo) => logo.Orientation switch
+    {
+        LogoOrientation.Horizontal => 2.0,
+        LogoOrientation.Vertical => 1.5,
+        _ => 1.0,
+    };
 
     private static double Normalize(double degrees)
     {
