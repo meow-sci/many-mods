@@ -228,8 +228,12 @@ against that build. Touchpoint line numbers are @5438 unless a cell is marked `@
    the clicked side, so the anchor follows the live two-sided cloth surface each frame.
 4. **Per-frame composition** (`DecalAnchors.cs`) — decal-space cube → ego as S·R·T·parent in
    double, inverted in double, packed to float push constants. Vehicle anchors:
-   `Vehicle.GetMatrixAsmb2Ego(Camera)` + `Part.MatrixAsmb2Ego` (includes scale + sub-part
-   chain). Parachute anchors recompute the barycentric point and triangle normal from the current
+   `Vehicle.GetMatrixAsmb2Ego(Camera)` + `Part.MatrixAsmb2Ego` (includes the sub-part chain and
+   the part's often non-uniform `ScaleTotal`). The stored point, normal and up hint are carried into
+   ego first (point by the full matrix, normal by its inverse transpose) and the box is built there
+   with `MeowSci.ProjectedDecals.DecalFrame.TryToEgo`, so a decal keeps the size and square corners
+   it was placed with on scaled parts; composing in the scaled part frame stretched and skewed it.
+   The picker also turns the raw mesh vertex normal to face against the ray. Parachute anchors recompute the barycentric point and triangle normal from the current
    front cloth nodes, then use the canopy attachment-local matrix. Terrain anchors: ENU basis via
    `Vehicle.ComputeEnu2Cce` + terrain radius, positioned
    as body-ego + body-fixed offset (the terrain-debug-overlay idiom).
