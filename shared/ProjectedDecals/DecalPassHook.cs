@@ -1,0 +1,84 @@
+using System;
+using System.Reflection;
+using Brutal.VulkanApi;
+using HarmonyLib;
+using KSA;
+using KSA.Rendering;
+
+namespace MeowSci.ProjectedDecals;
+
+/// <summary>
+/// The render seam for a projected-decal pass: a Harmony postfix on
+/// <see cref="RenderTarget.ResolveAttachments"/>, the one moment in the frame where the resolved
+/// single-sample scene depth and the scene colour are both current and neither is bound as an
+/// attachment (the window KSA's own GridPass draws in). Calls the consumer's record callback for
+/// the main flight viewport only.
+/// </summary>
+/// <remarks>
+/// <para>Each mod that compiles this file has its own copy of this static state and patches under
+/// its own Harmony id; several mods' postfixes on the same method simply draw one after another.</para>
+/// <para><c>Program.RenderGame</c> calls <c>ResolveAttachments</c> per viewport, first colour-only
+/// (<c>inResolveDepth: false</c>, before underwater composition) and later with depth; only the
+/// depth resolve is used. The editor renders the SAME offscreen target through the main viewport,
+/// so <c>Program.EditorFlag</c> is what keeps a flight-scene decal out of the hangar.</para>
+/// </remarks>
+internal static class DecalPassHook
+{
+    private static Action<CommandBuffer>? _record;
+    private static string _tag = "decals";
+    private static bool _loggedFault;
+
+    /// <summary>False skips the pass without unpatching (set it while nothing is drawable).</summary>
+    internal static volatile bool Active;
+
+    private static MethodBase? Target() =>
+        AccessTools.Method(typeof(RenderTarget), nameof(RenderTarget.ResolveAttachments),
+            new[] { typeof(CommandBuffer), typeof(bool) });
+
+    private static MethodInfo Postfix() =>
+        AccessTools.Method(typeof(DecalPassHook), nameof(AfterResolveAttachments))!;
+
+    /// <summary>Installs the postfix; <paramref name="record"/> runs on the main thread inside the frame's recording.</summary>
+    internal static void Apply(Harmony harmony, string tag, Action<CommandBuffer> record)
+    {
+        var original = Target() ?? throw new MissingMethodException(typeof(RenderTarget).FullName,
+            nameof(RenderTarget.ResolveAttachments));
+        _tag = tag;
+        _record = record;
+        harmony.Patch(original, postfix: new HarmonyMethod(Postfix()));
+    }
+
+    internal static void Remove(Harmony harmony)
+    {
+        Active = false;
+        _record = null;
+        if (Target() is { } original)
+            harmony.Unpatch(original, Postfix());
+    }
+
+    private static void AfterResolveAttachments(RenderTarget __instance, CommandBuffer inCmdBuffer,
+        bool inResolveDepth)
+    {
+        if (!inResolveDepth || !Active || _record is not { } record)
+            return;
+        try
+        {
+            if (Program.EditorFlag)
+                return;
+            // Main viewport only: other viewports resolve their own targets with their own cameras,
+            // and decal matrices are composed against the main camera.
+            if (!ReferenceEquals(__instance, Program.OffscreenTarget)
+                || !ReferenceEquals(Program.RenderedViewport, Program.MainViewport))
+                return;
+            record(inCmdBuffer);
+        }
+        catch (Exception ex)
+        {
+            if (!_loggedFault)
+            {
+                _loggedFault = true;
+                Console.WriteLine($"{_tag}: decal pass error (logged once): {ex.Message}");
+            }
+        }
+    }
+}

@@ -1,0 +1,36 @@
+# Shared projected decals (source)
+
+Images painted onto whatever the camera sees (vessel hulls, terrain, buildings) by a deferred decal pass: one
+unit cube per decal, drawn after the scene's depth is resolved, that reconstructs each pixel's position from
+depth and samples the image where that position falls inside the cube. Compiled into each consumer as source.
+
+| File | What it is |
+| --- | --- |
+| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse, bindless texture id, alpha, brightness, UV scale (negative mirrors) |
+| `DecalFrame.cs` | composes a `DecalDraw` from a surface point, normal, "up" hint, roll and size in a parent frame (a part, a body) |
+| `DecalRenderer.cs` | the Vulkan pipeline and unit-cube buffers; `RecordPass` draws a span of `DecalDraw`s |
+| `DecalShaders.cs` | the GLSL, compiled at run time with the game's shader includes |
+| `DecalTextureCache.cs` | PNG decode, upload and bindless registration by file path, with a retire queue; `UploadPng` for one-off textures (UI thumbnails) |
+| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport (never in the editor) |
+| `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel or any, and a part's lookup by instance id |
+
+Consumers import `ProjectedDecals.props` **after** their own `HostAssembly` items (it adds the game assemblies it
+needs, skipping those already listed):
+
+- `mods/unscience/graffiti.lib` (graffiti: decals anywhere, placed with the mouse)
+- `mods/influenced` (brand logos on vessels)
+
+The types are `internal` (namespace `MeowSci.ProjectedDecals`); each consumer passes a tag (`"graffiti"`,
+`"influenced"`) that names its shader modules, GPU buffers and log lines. Each mod applies its own copy of the
+render hook under its own Harmony id, so with both installed both passes run, each drawing its own decals.
+
+Rules the pass relies on, worth keeping when changing it:
+
+* A flip is a negative `UvScale`, never a mirrored box: a negative determinant would turn the cube inside out for
+  the front-face culling the pass uses.
+* The surface normal comes from screen-space derivatives of the reconstructed position and is turned to face the
+  camera; a pixel is painted only where that normal faces the decal's +z (within `NormalCutoff`). A box deeper
+  than the hull therefore paints only the side it was put on, not the far wall behind it.
+* Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
+
+Changes here rebuild both mods (both workflows watch `shared/ProjectedDecals/**`).

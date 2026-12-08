@@ -12,12 +12,14 @@ using KSA;
 using KSA.Rendering;
 using RenderCore;
 
-namespace MeowSci.GraffitiLib;
+namespace MeowSci.ProjectedDecals;
 
 /// <summary>
-/// The GPU half of graffiti: one pipeline, one unit-cube mesh and a per-frame ring of
-/// scene-depth descriptor sets, recording one projected-decal draw per live decal into the main
-/// viewport's colour image right after KSA resolves its attachments.
+/// The GPU half of a projected-decal feature: one pipeline, one unit-cube mesh and a per-frame ring
+/// of scene-depth descriptor sets, recording one projected-decal draw per <see cref="DecalDraw"/>
+/// into the main viewport's colour image right after KSA resolves its attachments. Each consuming
+/// mod owns its own instance (and its own <c>ResolveAttachments</c> postfix that calls
+/// <see cref="RecordPass"/>); see shared/ProjectedDecals/README.md.
 /// </summary>
 /// <remarks>
 /// <para><b>Why that seam.</b> Inside the opaque scope the depth attachment is being written and
@@ -43,27 +45,18 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// </summary>
     private const float NormalCutoff = 0.2f;
 
-    /// <summary>Push-constant block size in bytes — 6 × vec4 + 4 × 4 B, inside the 128 B Vulkan minimum.</summary>
-    private const int PushConstantBytes = 112;
+    /// <summary>Push-constant block size in bytes — 6 × vec4 + 4 × 4 B + vec2, inside the 128 B Vulkan minimum.</summary>
+    private const int PushConstantBytes = 120;
 
     /// <summary>Indices in the unit cube (12 triangles).</summary>
     private const int CubeIndexCount = 36;
 
     /// <summary>
-    /// Beyond this camera distance a decal is not drawn at all. Mutable — exposed in the panel's
-    /// placement settings ("Max draw dist"), because at planetary zoom the cull is what finally
-    /// removes a decal (terrain boxes already deepen with distance to survive LOD, see
-    /// <see cref="DecalAnchors"/>).
-    /// </summary>
-    internal static double MaxViewDistanceMetres = 50_000;
-
-    /// <summary>
     /// The per-draw push block. KSA matrices are row-vector (<c>v * M</c>), so component i of a
     /// transform is the dot of (p, 1) with COLUMN i — each vec4 here is one column of the
     /// row-vector matrix, which makes the shader's dot products reproduce
-    /// <c>float3.Transform(pos, DecalToEgo)</c> exactly. 112 bytes is exactly full, so debug draw
-    /// is signalled by <see cref="TextureId"/> = 0xFFFFFFFF, a value the 1024-slot bindless table
-    /// can never hand out.
+    /// <c>float3.Transform(pos, DecalToEgo)</c> exactly. Debug draw is signalled by
+    /// <see cref="TextureId"/> = 0xFFFFFFFF, a value the 1024-slot bindless table can never hand out.
     /// </summary>
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     private struct DecalPush
@@ -78,9 +71,11 @@ internal sealed unsafe class DecalRenderer : IDisposable
         public float Alpha;
         public float Brightness;
         public float NormalCutoffCos;
+        public float2 UvScale;
     }
 
     private readonly Renderer _renderer;
+    private readonly string _tag;
 
     private readonly DescriptorSetLayoutEx _depthSetLayout;
     private readonly DescriptorPoolEx _depthPool;
@@ -94,9 +89,11 @@ internal sealed unsafe class DecalRenderer : IDisposable
     private bool _constructed;
 
     /// <param name="renderer">The live renderer (device, allocator, queue and dynamic state come from it).</param>
-    internal DecalRenderer(Renderer renderer)
+    /// <param name="tag">The consuming mod's short name: prefixes log lines, buffer and shader debug names.</param>
+    internal DecalRenderer(Renderer renderer, string tag)
     {
         _renderer = renderer;
+        _tag = tag;
         var device = renderer.Device;
 
         var binding = new VkDescriptorSetLayoutBinding
@@ -133,8 +130,8 @@ internal sealed unsafe class DecalRenderer : IDisposable
                 _depthSets[i] = device.AllocateDescriptorSet(_depthPool, _depthSetLayout);
 
             _pipelineLayout = BuildPipelineLayout(device, _depthSetLayout);
-            _pipeline = BuildPipeline(device, renderer, _pipelineLayout);
-            (_vertexBuffer, _indexBuffer) = BuildGeometry(renderer);
+            _pipeline = BuildPipeline(device, renderer, _pipelineLayout, tag);
+            (_vertexBuffer, _indexBuffer) = BuildGeometry(renderer, tag);
             _constructed = true;
         }
         catch
@@ -188,16 +185,16 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// (same reason KSA draws the planet with CullFront), and no depth test — occlusion is
     /// decided per fragment from the sampled scene depth.
     /// </summary>
-    private static VkPipeline BuildPipeline(DeviceEx device, Renderer renderer, VkPipelineLayout layout)
+    private static VkPipeline BuildPipeline(DeviceEx device, Renderer renderer, VkPipelineLayout layout, string tag)
     {
         var directory = ShaderIncludeDirectory();
         var vertexModule = Compile(device, DecalShaders.Vertex, VkShaderStageFlags.VertexBit,
-            Path.Combine(directory, "graffiti_decal.vert"));
+            Path.Combine(directory, tag + "_decal.vert"), tag);
         VkShaderModule fragmentModule;
         try
         {
             fragmentModule = Compile(device, DecalShaders.Fragment, VkShaderStageFlags.FragmentBit,
-                Path.Combine(directory, "graffiti_decal.frag"));
+                Path.Combine(directory, tag + "_decal.frag"), tag);
         }
         catch
         {
@@ -279,7 +276,8 @@ internal sealed unsafe class DecalRenderer : IDisposable
     }
 
     /// <summary>Compiles one GLSL string, turning a shaderc failure into a message with the full log.</summary>
-    private static VkShaderModule Compile(DeviceEx device, string source, VkShaderStageFlags stage, string debugPath)
+    private static VkShaderModule Compile(DeviceEx device, string source, VkShaderStageFlags stage, string debugPath,
+        string tag)
     {
         try
         {
@@ -291,7 +289,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
         catch (Brutal.ShaderCApi.ShaderException ex)
         {
             throw new InvalidOperationException(
-                $"graffiti decal shader '{Path.GetFileName(debugPath)}' failed to compile: {ex.Message}", ex);
+                $"{tag} decal shader '{Path.GetFileName(debugPath)}' failed to compile: {ex.Message}", ex);
         }
     }
 
@@ -300,7 +298,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// seen from outside (the glTF convention every KSA mesh renderer assumes). One-shot staging
     /// upload, submitted out of band and waited on — happens once, when the first decal goes live.
     /// </summary>
-    private static (BufferEx Vertices, BufferEx Indices) BuildGeometry(Renderer renderer)
+    private static (BufferEx Vertices, BufferEx Indices) BuildGeometry(Renderer renderer, string tag)
     {
         Span<float3> vertices =
         [
@@ -319,14 +317,14 @@ internal sealed unsafe class DecalRenderer : IDisposable
 
         var vertexBuffer = renderer.Allocator.CreateBuffer(new BufferEx.CreateInfo
         {
-            Name = "graffiti-decal-vb",
+            Name = tag + "-decal-vb",
             BufferUsage = VkBufferUsageFlags.VertexBufferBit | VkBufferUsageFlags.TransferDstBit,
             BufferSize = ByteSize.Of<float3>(vertices.Length),
             AllocRequiredProperties = VkMemoryPropertyFlags.DeviceLocalBit,
         });
         var indexBuffer = renderer.Allocator.CreateBuffer(new BufferEx.CreateInfo
         {
-            Name = "graffiti-decal-ib",
+            Name = tag + "-decal-ib",
             BufferUsage = VkBufferUsageFlags.IndexBufferBit | VkBufferUsageFlags.TransferDstBit,
             BufferSize = ByteSize.Of<ushort>(indices.Length),
             AllocRequiredProperties = VkMemoryPropertyFlags.DeviceLocalBit,
@@ -345,28 +343,22 @@ internal sealed unsafe class DecalRenderer : IDisposable
     // ---- the pass ------------------------------------------------------------------------------
 
     /// <summary>
-    /// Records one draw per drawable decal into the resolved colour image. Called from the
+    /// Records one draw per entry of <paramref name="draws"/> into the resolved colour image (the
+    /// caller has already culled what should not draw). Called from the
     /// <c>ResolveAttachments</c> postfix, on the main thread, inside the frame's command buffer.
     /// Depth is moved to DepthSampledReadF and left there, exactly as KSA's GridPass leaves it;
     /// the scene depth is reverse-Z, so 0 is the far plane.
     /// </summary>
     /// <param name="commandBuffer">The command buffer KSA is recording the frame into.</param>
-    /// <param name="entries">The submod's published array (never mutated here).</param>
+    /// <param name="draws">This frame's decals, drawn in order (later ones over earlier ones).</param>
     /// <param name="debug">Draw the magenta box checker instead of sampling the image.</param>
-    internal void RecordPass(CommandBuffer commandBuffer, ReadOnlySpan<DecalEntry> entries, bool debug)
+    internal void RecordPass(CommandBuffer commandBuffer, ReadOnlySpan<DecalDraw> draws, bool debug)
     {
-        if (_disposed || entries.Length == 0)
+        if (_disposed || draws.Length == 0)
             return;
         if (Program.OffscreenTarget is not { } target)
             return;
         if (target.DepthImage is not { } depthImage || target.ColorImage is not { } colorImage)
-            return;
-
-        var drawable = 0;
-        foreach (var entry in entries)
-            if (IsDrawable(entry))
-                drawable++;
-        if (drawable == 0)
             return;
 
         UpdateDepthDescriptor(depthImage, out var depthSet);
@@ -421,11 +413,9 @@ internal sealed unsafe class DecalRenderer : IDisposable
             commandBuffer.BindIndexBuffer(_indexBuffer.VkBuffer, (ByteSize64)_indexBuffer.BindOffset,
                 VkIndexType.UInt16);
 
-            foreach (var entry in entries)
+            foreach (ref readonly var draw in draws)
             {
-                if (!IsDrawable(entry))
-                    continue;
-                var push = Push(entry, debug);
+                var push = Push(in draw, debug);
                 commandBuffer.PushConstants(_pipelineLayout,
                     VkShaderStageFlags.VertexBit | VkShaderStageFlags.FragmentBit, ByteSize.Zero, push);
                 commandBuffer.DrawIndexed(CubeIndexCount, 1, 0, 0, 0);
@@ -437,22 +427,20 @@ internal sealed unsafe class DecalRenderer : IDisposable
         }
     }
 
-    private static bool IsDrawable(DecalEntry entry)
-        => entry.Visible && entry.Live && entry.TextureHandle >= 0
-           && entry.DistanceEgo <= MaxViewDistanceMetres;
-
-    private static DecalPush Push(DecalEntry entry, bool debug) => new()
+    private static DecalPush Push(ref readonly DecalDraw draw, bool debug) => new()
     {
-        DecalToEgo0 = Column(in entry.DecalToEgo, 0),
-        DecalToEgo1 = Column(in entry.DecalToEgo, 1),
-        DecalToEgo2 = Column(in entry.DecalToEgo, 2),
-        EgoToDecal0 = Column(in entry.EgoToDecal, 0),
-        EgoToDecal1 = Column(in entry.EgoToDecal, 1),
-        EgoToDecal2 = Column(in entry.EgoToDecal, 2),
-        TextureId = debug ? DebugTextureId : (uint)entry.TextureHandle,
-        Alpha = (float)entry.Alpha,
-        Brightness = (float)entry.Brightness,
+        DecalToEgo0 = Column(in draw.DecalToEgo, 0),
+        DecalToEgo1 = Column(in draw.DecalToEgo, 1),
+        DecalToEgo2 = Column(in draw.DecalToEgo, 2),
+        EgoToDecal0 = Column(in draw.EgoToDecal, 0),
+        EgoToDecal1 = Column(in draw.EgoToDecal, 1),
+        EgoToDecal2 = Column(in draw.EgoToDecal, 2),
+        TextureId = debug ? DebugTextureId : draw.TextureId,
+        Alpha = draw.Alpha,
+        Brightness = draw.Brightness,
         NormalCutoffCos = NormalCutoff,
+        // A zero scale (a default-constructed draw) would collapse the lookup to one texel.
+        UvScale = new float2(draw.UvScale.X == 0 ? 1f : draw.UvScale.X, draw.UvScale.Y == 0 ? 1f : draw.UvScale.Y),
     };
 
     /// <summary>One column of a row-vector matrix — see <see cref="DecalPush"/> for why.</summary>
@@ -515,6 +503,6 @@ internal sealed unsafe class DecalRenderer : IDisposable
         try { _depthSetLayout.Dispose(); } catch (Exception ex) { Note(ex); }
     }
 
-    private static void Note(Exception ex)
-        => Console.WriteLine($"graffiti: decal renderer teardown step failed: {ex.Message}");
+    private void Note(Exception ex)
+        => Console.WriteLine($"{_tag}: decal renderer teardown step failed: {ex.Message}");
 }

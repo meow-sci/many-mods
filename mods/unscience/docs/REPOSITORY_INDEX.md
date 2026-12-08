@@ -616,7 +616,7 @@ Click-to-place **projected PNG decals** on vehicle hulls, deployed parachute can
 - **Render**: Harmony postfix on `RenderTarget.ResolveAttachments` (the GridPass post-resolve window, main viewport only, flight scene only) draws a unit cube per decal; the fragment shader reconstructs scene position from reverse-Z depth and projects the PNG onto it — decals wrap hull curvature and tessellated terrain. Textures via KSA's bindless table (`SimpleVkTexture`, 2048 cap, deferred destroy)
 - **No string reflection** — all-public API surface; game updates break loudly at compile time
 - **Public API**: `GraffitiSubmod.Instance`, `PlaceAtCursor`, `Arm`/`Disarm`, `RemoveDecals`, `ClearDecals`, `RefreshLibrary`, `Decals`; shared catalog API is `PngLibrary`
-- **graffiti.lib**: `GraffitiSubmod` (+ `.Ui`, `.Placement` partials), `DecalEntry`, `DecalPicker` (cursor raycast), `DecalAnchors` (per-frame decal-space composition), `DecalRenderer` + `DecalShaders` (projected-decal pass), `DecalTextures` (PNG decode/upload/bindless slots + retire queue), `GraffitiPatches`, `GraffitiUi`; imports use shared `PngLibrary` / `PngFileBrowser`
+- **graffiti.lib**: `GraffitiSubmod` (+ `.Ui`, `.Placement` partials), `DecalEntry`, `DecalPicker` (cursor raycast), `DecalAnchors` (per-frame decal-space composition), the projected-decal pass, PNG texture cache and part raycasts from `shared/ProjectedDecals` (`DecalRenderer`, `DecalShaders`, `DecalTextureCache`, `DecalFrame`, `DecalPassHook`, `PartRaycast`), `GraffitiPatches`, `GraffitiUi`; imports use shared `PngLibrary` / `PngFileBrowser`
 
 ### [free-fallin](../free-fallin) / [free-fallin.lib](../free-fallin.lib)
 Global parachute-canopy appearance customization. Unlike Graffiti, it needs no raycast: one material

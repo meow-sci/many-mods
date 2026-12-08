@@ -1,4 +1,4 @@
-namespace MeowSci.GraffitiLib;
+namespace MeowSci.ProjectedDecals;
 
 /// <summary>
 /// The GLSL for the projected-decal pass, compiled at runtime with shaderc against KSA's own
@@ -9,7 +9,7 @@ internal static class DecalShaders
 {
     /// <summary>
     /// The push block, spelled identically in both stages (Vulkan requires the layouts to match).
-    /// Each vec4 is one COLUMN of the row-vector 3×4 matrix — see <c>DecalRenderer.DecalPush</c>.
+    /// Each vec4 is one COLUMN of the row-vector 3×4 matrix — see <c>DecalRenderer.DecalPush</c>. 120 bytes, inside the 128-byte Vulkan minimum.
     /// </summary>
     private const string PushBlock =
         """
@@ -20,6 +20,7 @@ internal static class DecalShaders
             float alpha;
             float brightness;
             float normalCutoff;
+            vec2 uvScale;
         } dc;
         """;
 
@@ -125,7 +126,8 @@ internal static class DecalShaders
 
               // Sampler 0 is the bindless table's linear-clamped, full-mip sampler. PNG row 0 is
               // the TOP, so v is flipped to keep decal +y pointing at the top of the image.
-              vec4 texel = SAMPLE_TEXTURE(dc.texId, 0, pDec.xy * vec2(1.0, -1.0) + 0.5);
+              // uvScale mirrors the lookup (never the box): (-1, 1) flips the image left-right.
+              vec4 texel = SAMPLE_TEXTURE(dc.texId, 0, pDec.xy * dc.uvScale * vec2(1.0, -1.0) + 0.5);
               if (texel.a < 0.004) discard;
 
               // sunPosition is the sun's EGO position and sunColor the star's light colour.

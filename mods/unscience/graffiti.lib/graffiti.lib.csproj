@@ -19,4 +19,7 @@
     <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.Memory;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Ktx;Planet.Core;Planet.Render.Core;KSA" />
   </ItemGroup>
 
+  <!-- The projected-decal renderer, shaders and image cache, shared as source with mods/influenced. -->
+  <Import Project="$(RepoRoot)shared/ProjectedDecals/ProjectedDecals.props" />
+
 </Project>

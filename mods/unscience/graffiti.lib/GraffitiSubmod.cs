@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Brutal.VulkanApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.ProjectedDecals;
 
 namespace MeowSci.GraffitiLib;
 
@@ -28,9 +29,17 @@ public sealed partial class GraffitiSubmod : ISubmod
     private readonly List<DecalEntry> _decals = new();
     public IReadOnlyList<DecalEntry> Decals => _decals;
 
-    private readonly DecalTextureCache _textures = new();
+    private readonly DecalTextureCache _textures = new("graffiti");
     private DecalRenderer? _renderer;
     private DecalEntry[] _published = Array.Empty<DecalEntry>();
+    private DecalDraw[] _draws = Array.Empty<DecalDraw>();
+
+    /// <summary>
+    /// Beyond this camera distance a decal is not drawn at all. Exposed in the panel's placement
+    /// settings ("Max draw dist"), because at planetary zoom the cull is what finally removes a decal
+    /// (terrain boxes already deepen with distance to survive LOD, see <see cref="DecalAnchors"/>).
+    /// </summary>
+    internal static double MaxViewDistanceMetres = 50_000;
     private bool _dirty;
     private bool _gpuFailed;
     private bool _drawFaultLogged;
@@ -97,7 +106,7 @@ public sealed partial class GraffitiSubmod : ISubmod
             return;
         try
         {
-            renderer.RecordPass(commandBuffer, _published, DebugBox);
+            renderer.RecordPass(commandBuffer, CollectDraws(), DebugBox);
         }
         catch (Exception ex)
         {
@@ -135,7 +144,7 @@ public sealed partial class GraffitiSubmod : ISubmod
         double width, double height, double rollDeg, double alpha, double brightness,
         double? depth = null)
     {
-        var handle = _textures.Resolve(imageName, out var state);
+        var handle = ResolveTexture(imageName, out var state);
         if (handle == null)
         {
             var detail = state == DecalTextureState.Missing
@@ -227,7 +236,7 @@ public sealed partial class GraffitiSubmod : ISubmod
             _selectedLibraryIndex = 0;
         foreach (var entry in _decals)
         {
-            entry.TextureHandle = _textures.Resolve(entry.ImageName, out var state) ?? -1;
+            entry.TextureHandle = ResolveTexture(entry.ImageName, out var state) ?? -1;
             entry.TextureState = state;
         }
         ReconcileTextures();
@@ -291,8 +300,51 @@ public sealed partial class GraffitiSubmod : ISubmod
     {
         var referenced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in _decals)
-            referenced.Add(entry.ImageName);
+        {
+            try { referenced.Add(PngLibrary.FullPath(entry.ImageName)); }
+            catch (ArgumentException) { /* not a library name: nothing of it is cached */ }
+        }
         _textures.Reconcile(referenced);
+    }
+
+    /// <summary>The bindless slot of a PNG-library image, uploading it on first use (shared cache, keyed by path).</summary>
+    private int? ResolveTexture(string imageName, out DecalTextureState state)
+    {
+        int? handle;
+        DecalImageState imageState;
+        try { handle = _textures.Resolve(PngLibrary.FullPath(imageName), out imageState); }
+        catch (ArgumentException) { handle = null; imageState = DecalImageState.Missing; }
+        state = imageState switch
+        {
+            DecalImageState.Ready => DecalTextureState.Ready,
+            DecalImageState.Failed => DecalTextureState.Failed,
+            _ => DecalTextureState.Missing,
+        };
+        return handle;
+    }
+
+    /// <summary>This frame's drawable decals as the shared renderer's draw list (a reused buffer).</summary>
+    private ReadOnlySpan<DecalDraw> CollectDraws()
+    {
+        if (_draws.Length < _published.Length)
+            _draws = new DecalDraw[_published.Length];
+        var count = 0;
+        foreach (var entry in _published)
+        {
+            if (!entry.Visible || !entry.Live || entry.TextureHandle < 0 || entry.DistanceEgo > MaxViewDistanceMetres)
+                continue;
+            _draws[count++] = new DecalDraw
+            {
+                DecalToEgo = entry.DecalToEgo,
+                EgoToDecal = entry.EgoToDecal,
+                TextureId = (uint)entry.TextureHandle,
+                Alpha = (float)entry.Alpha,
+                Brightness = (float)entry.Brightness,
+                UvScale = new Brutal.Numerics.float2(1f, 1f),
+                DistanceEgo = entry.DistanceEgo,
+            };
+        }
+        return new ReadOnlySpan<DecalDraw>(_draws, 0, count);
     }
 
     /// <summary>Brings the pipeline, mesh and descriptor ring up once, on the first live decal.</summary>
@@ -302,7 +354,7 @@ public sealed partial class GraffitiSubmod : ISubmod
         {
             var renderer = Program.GetRenderer()
                            ?? throw new InvalidOperationException("the renderer is not running yet");
-            _renderer = new DecalRenderer(renderer);
+            _renderer = new DecalRenderer(renderer, "graffiti");
             _lastError = "";
             Console.WriteLine("graffiti: decal renderer initialized");
         }

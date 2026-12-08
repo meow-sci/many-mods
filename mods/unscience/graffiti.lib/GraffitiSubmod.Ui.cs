@@ -24,7 +24,7 @@ public sealed partial class GraffitiSubmod
     private float _range = 2000f;
     private float _alpha = 1f;
     private float _brightness = 1f;
-    // Global render setting mirrored into DecalRenderer.MaxViewDistanceMetres on change.
+    // Global render setting mirrored into MaxViewDistanceMetres on change.
     private float _maxDrawDistance = 50_000f;
 
     // Placed-list multi-select state.
@@ -108,7 +108,7 @@ public sealed partial class GraffitiSubmod
                 GraffitiUi.GridDrag("Range (m)", "##graffiti_range", ref _range, 10f, 10f, 100000f, "%.0f");
                 if (GraffitiUi.GridDrag("Max draw dist (m)", "##graffiti_maxdraw", ref _maxDrawDistance,
                         500f, 1000f, 10_000_000f, "%.0f"))
-                    DecalRenderer.MaxViewDistanceMetres = _maxDrawDistance;
+                    MaxViewDistanceMetres = _maxDrawDistance;
                 GraffitiUi.EndParamGrid();
             }
             ImGui.Checkbox("Debug box (magenta checker instead of the image)##graffiti_debug", ref DebugBox);

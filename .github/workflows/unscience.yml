@@ -11,6 +11,8 @@ on:
       - '!mods/unscience/CHANGELOG.md'
       - 'shared/RuntimeBootstrap/**'
       - 'shared/KsaAbstractions/**'
+      - 'shared/MediaLibrary/**'
+      - 'shared/ProjectedDecals/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'
