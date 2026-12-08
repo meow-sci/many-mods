@@ -1,6 +1,8 @@
 // Source-shared into a mod by harness/sdk/AgentHooks.props; compiled as an internal type of that mod, so the mod
 // references neither the harness nor any harness DLL and ships nothing extra. Players without the harness never
 // see it run.
+using System;
+
 namespace AgentHooks;
 
 /// <summary>
