@@ -25,11 +25,31 @@ internal static partial class GameLocator
 
     /// <summary>
     /// Conventional install folders per operating system. The macOS port is an app bundle, and app bundles are
-    /// installed in /Applications or ~/Applications. The game has no fixed install folder on Windows or Linux
+    /// installed in /Applications or ~/Applications. The Windows installer puts the game in
+    /// <c>%ProgramFiles%\Ahwoo\Games\Kitten Space Agency</c>. The game has no fixed install folder on Linux
     /// (it is unpacked wherever the player chooses), so nothing is guessed there.
     /// </summary>
     public static IReadOnlyList<string> ConventionalFolders(string os, Func<string, string?> environment)
     {
+        if (os == HostResolver.Windows)
+        {
+            var folders = new List<string>();
+            foreach (string variable in new[] { "ProgramFiles", "ProgramW6432" })
+            {
+                string? root = environment(variable);
+                if (!string.IsNullOrEmpty(root))
+                {
+                    string folder = Path.Combine(root, "Ahwoo", "Games", "Kitten Space Agency");
+                    if (!folders.Contains(folder, StringComparer.OrdinalIgnoreCase))
+                    {
+                        folders.Add(folder);
+                    }
+                }
+            }
+
+            return folders;
+        }
+
         if (os != HostResolver.MacOs)
         {
             return [];

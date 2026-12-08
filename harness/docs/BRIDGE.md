@@ -16,8 +16,11 @@ controller (`ksa-agent`, see [HARNESS.md](HARNESS.md)) is the other half. The br
 particular mod under test.
 
 Everything below marked *run in the game* was exercised on KSA 2026.11.25.5949 under StarMap 0.5.4 on the
-Apple-silicon port. Nothing here has been run on Windows or Linux; the code has no platform-specific branches, but
-that is a claim about the source, not a test result.
+Apple-silicon port. On Windows (December 2026, the installed game under StarMap 0.5.4) the bridge has run the
+smoke scenario and purrTTY's scenarios, which use `game.state`, `bridge.mods`, `vehicle.info`, `ui.set`,
+`ui.pointer`, `bridge.wait`, `shot` and purrTTY's own commands; the rest has not been run there. Nothing has been
+run on Linux; the code has no platform-specific branches, but that is a claim about the source, not a test
+result.
 
 ## Protocol
 

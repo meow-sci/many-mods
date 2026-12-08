@@ -178,6 +178,8 @@ internal sealed class TestProject : IDisposable
         WriteFile("stage/mod-a/mod-a.dll", "a");
         WriteFile("stage/mod-a/Assets/texture.bin", "texture");
         WriteFile(".h/starmap/0.5.4/StarMap.dll", "starmap");
+        // A StarMap release has both; on Windows the host is StarMap.exe (the stand-in game replaces it).
+        WriteFile(".h/starmap/0.5.4/StarMap.exe", "starmap");
         File.WriteAllText(Path.Combine(Root, AgentConfig.FileName), config);
     }
 

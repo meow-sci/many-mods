@@ -72,7 +72,7 @@ internal static class ObsLocator
         string home = environment(os == HostResolver.Windows ? "USERPROFILE" : "HOME") ?? string.Empty;
         if (os == HostResolver.MacOs)
         {
-            string config = Path.Combine(home, "Library", "Application Support", "obs-studio");
+            string config = Join(os, home, "Library", "Application Support", "obs-studio");
             var apps = new List<(string App, string By)>();
             if (configured.Length > 0)
             {
@@ -80,7 +80,7 @@ internal static class ObsLocator
                     ? configured.TrimEnd('/')
                     : configured.Contains(".app/", StringComparison.OrdinalIgnoreCase)
                         ? configured[..(configured.IndexOf(".app/", StringComparison.OrdinalIgnoreCase) + 4)]
-                        : Path.Combine(configured, "OBS.app");
+                        : Join(os, configured, "OBS.app");
                 apps.Add((app, "video.obs"));
             }
             else
@@ -88,17 +88,17 @@ internal static class ObsLocator
                 apps.Add(("/Applications/OBS.app", "/Applications"));
                 if (home.Length > 0)
                 {
-                    apps.Add((Path.Combine(home, "Applications", "OBS.app"), "~/Applications"));
+                    apps.Add((Join(os, home, "Applications", "OBS.app"), "~/Applications"));
                 }
             }
 
             foreach ((string app, string by) in apps)
             {
-                string executable = Path.Combine(app, "Contents", "MacOS", "OBS");
+                string executable = Join(os, app, "Contents", "MacOS", "OBS");
                 tried.Add(executable);
                 if (fileExists(executable))
                 {
-                    string? plist = readText(Path.Combine(app, "Contents", "Info.plist"));
+                    string? plist = readText(Join(os, app, "Contents", "Info.plist"));
                     return new ObsInstallation(os, app, executable, PlistString(plist, "CFBundleShortVersionString"), PlistString(plist, "CFBundleIdentifier"),
                         config, "OBS", by, tried);
                 }
@@ -145,11 +145,11 @@ internal static class ObsLocator
             return new ObsInstallation(os, null, null, null, null, Path.Combine(appData, "obs-studio"), "obs64", string.Empty, tried);
         }
 
-        string xdg = environment("XDG_CONFIG_HOME") is { Length: > 0 } x ? x : Path.Combine(home, ".config");
+        string xdg = environment("XDG_CONFIG_HOME") is { Length: > 0 } x ? x : Join(os, home, ".config");
         var programs = new List<(string Path, string By, bool Flatpak)>();
         if (configured.Length > 0)
         {
-            programs.Add((dirExists(configured) ? Path.Combine(configured, "obs") : configured, "video.obs", configured.Contains(FlatpakId, StringComparison.Ordinal)));
+            programs.Add((dirExists(configured) ? Join(os, configured, "obs") : configured, "video.obs", configured.Contains(FlatpakId, StringComparison.Ordinal)));
         }
         else
         {
@@ -163,7 +163,7 @@ internal static class ObsLocator
             programs.Add(($"/var/lib/flatpak/exports/bin/{FlatpakId}", "flatpak", true));
             if (home.Length > 0)
             {
-                programs.Add((Path.Combine(home, ".local", "share", "flatpak", "exports", "bin", FlatpakId), "flatpak (user)", true));
+                programs.Add((Join(os, home, ".local", "share", "flatpak", "exports", "bin", FlatpakId), "flatpak (user)", true));
             }
         }
 
@@ -172,12 +172,37 @@ internal static class ObsLocator
             tried.Add(program);
             if (fileExists(program))
             {
-                string config = flatpak ? Path.Combine(home, ".var", "app", FlatpakId, "config", "obs-studio") : Path.Combine(xdg, "obs-studio");
+                string config = flatpak ? Join(os, home, ".var", "app", FlatpakId, "config", "obs-studio") : Join(os, xdg, "obs-studio");
                 return new ObsInstallation(os, null, program, null, null, config, "obs", by, tried);
             }
         }
 
         return new ObsInstallation(os, null, null, null, null, Path.Combine(xdg, "obs-studio"), "obs", string.Empty, tried);
+    }
+
+    /// <summary>
+    /// Joins path parts the way the given system writes them: with '/' on macOS and Linux whatever system this runs
+    /// on, so the pure lookup gives the same answer when it is checked on Windows.
+    /// </summary>
+    private static string Join(string os, params string[] parts)
+    {
+        if (os == HostResolver.Windows)
+        {
+            return Path.Combine(parts);
+        }
+
+        string joined = string.Empty;
+        foreach (string part in parts)
+        {
+            if (part.Length == 0)
+            {
+                continue;
+            }
+
+            joined = joined.Length == 0 || part.StartsWith('/') ? part : joined.TrimEnd('/') + "/" + part;
+        }
+
+        return joined;
     }
 
     /// <summary>

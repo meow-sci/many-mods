@@ -274,7 +274,10 @@ public static class ConfigChecks
             checks.Check(GameLocator.ConventionalFolders(HostResolver.MacOs, n => n == "HOME" ? "/Users/x" : null).SequenceEqual(["/Applications", Path.Combine("/Users/x", "Applications")]),
                 "macOS looks in /Applications and ~/Applications");
             checks.Check(GameLocator.ConventionalFolders(HostResolver.Linux, _ => null).Count == 0 && GameLocator.ConventionalFolders(HostResolver.Windows, _ => null).Count == 0,
-                "Linux and Windows rely on the walk-up search and the settings");
+                "Linux and Windows rely on the walk-up search and the settings when no install folder is known");
+            checks.Check(GameLocator.ConventionalFolders(HostResolver.Windows, n => n is "ProgramFiles" or "ProgramW6432" ? @"C:\Program Files" : null)
+                    .SequenceEqual([Path.Combine(@"C:\Program Files", "Ahwoo", "Games", "Kitten Space Agency")]),
+                "Windows looks in the installer's folder under Program Files, once");
             checks.Check(GameLocator.FormatVersion("2026.11.25.5949+64c3726abc") == "v2026.11.25.5949" && GameLocator.FormatVersion("1.2.3.4-beta+x") == "v1.2.3.4-beta",
                 "the game's version is written as the game writes it");
             checks.Check(GameLocator.ReadVersion(bundle) is null, "a KSA.dll without version information gives no version, not an error");

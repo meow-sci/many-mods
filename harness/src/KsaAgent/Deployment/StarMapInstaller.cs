@@ -227,7 +227,7 @@ internal sealed class StarMapInstaller(IDownloader downloader, ProgressLog log)
                 FolderSync.DeleteFolder(folder);
             }
 
-            Directory.Move(temporary, folder);
+            MoveWithRetry(temporary, folder);
         }
         catch (InvalidDataException error)
         {
@@ -243,6 +243,27 @@ internal sealed class StarMapInstaller(IDownloader downloader, ProgressLog log)
 
         log.Info($"StarMap {release.Version} installed in {folder}");
         return new StarMapInstall(release.Version, folder, zip, downloaded, true);
+    }
+
+    /// <summary>
+    /// Renames the freshly unpacked folder into place. On Windows an antivirus scanner (Defender) holds the new
+    /// StarMap.exe open for a moment after it is written, and renaming its folder fails with "access denied"
+    /// until it lets go, so the rename is tried again for a few seconds before giving up.
+    /// </summary>
+    private static void MoveWithRetry(string from, string to)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                Directory.Move(from, to);
+                return;
+            }
+            catch (Exception error) when (attempt < 20 && OperatingSystem.IsWindows() && error is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(250 * Math.Min(attempt, 4));
+            }
+        }
     }
 
     public static string Sha256(string path)
