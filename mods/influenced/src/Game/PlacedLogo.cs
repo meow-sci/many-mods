@@ -117,7 +117,7 @@ internal sealed class PlacedLogo
             return false;
         var vehicleMatrix = vehicle.GetMatrixAsmb2Ego(camera);
         var partMatrix = part.MatrixAsmb2Ego(in vehicleMatrix);
-        if (!DecalFrame.TryComposeOnSurface(Position, Normal, Up, RollDeg, Width, Height, Depth, in partMatrix,
+        if (!DecalFrame.TryComposeOnScaledSurface(Position, Normal, Up, RollDeg, Width, Height, Depth, in partMatrix,
                 out var draw))
             return false;
         draw.TextureId = (uint)TextureHandle;

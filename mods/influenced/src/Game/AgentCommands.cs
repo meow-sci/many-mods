@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Brutal.Numerics;
 using KSA;
 using MeowSci.Influenced.Core;
 
@@ -53,7 +54,9 @@ internal static class AgentCommands
                 ["logo"] = $"{l.Brand}/{l.LogoFile}", ["width"] = Math.Round(l.Width, 3),
                 ["height"] = Math.Round(l.Height, 3), ["rollDeg"] = Math.Round(l.RollDeg, 2), ["flipX"] = l.FlipX,
                 ["flipY"] = l.FlipY, ["auto"] = l.Auto, ["live"] = l.Live, ["image"] = l.ImageState.ToString(),
+                ["drawn"] = l.Live ? Drawn(l) : null,
             }).ToArray()),
+            ["shape"] = DrawnShape(runtime.Layer.Logos),
             ["placedCount"] = runtime.Layer.Logos.Count,
             ["liveCount"] = runtime.Layer.LiveCount,
             ["lastAutoBrand"] = runtime.LastAutoBrand,
@@ -178,6 +181,43 @@ internal static class AgentCommands
         var state = JsonNode.Parse(State())!.AsObject();
         state["swallowed"] = swallowed;
         return state.ToJsonString();
+    }
+
+    /// <summary>The live logo's box as drawn this frame: width and height in metres and the angle between its sides.</summary>
+    private static JsonObject Drawn(PlacedLogo logo)
+    {
+        var (w, h, skew) = Measure(logo);
+        return new JsonObject { ["width"] = Math.Round(w, 3), ["height"] = Math.Round(h, 3), ["cornerDeg"] = Math.Round(90 - skew, 2) };
+    }
+
+    /// <summary>
+    /// How far drawn logos stray from their stored size and shape: the worst relative size error and the worst corner
+    /// away from 90 degrees, over every live logo. Non-zero when a part's scale leaks into the logo.
+    /// </summary>
+    private static JsonObject DrawnShape(System.Collections.Generic.IEnumerable<PlacedLogo> logos)
+    {
+        double worstSize = 0, worstSkew = 0;
+        var live = 0;
+        foreach (var logo in logos)
+        {
+            if (!logo.Live)
+                continue;
+            live++;
+            var (w, h, skew) = Measure(logo);
+            worstSize = Math.Max(worstSize, Math.Max(Math.Abs(w / logo.Width - 1), Math.Abs(h / logo.Height - 1)));
+            worstSkew = Math.Max(worstSkew, Math.Abs(skew));
+        }
+        return new JsonObject { ["live"] = live, ["maxSizeError"] = Math.Round(worstSize, 4), ["maxSkewDeg"] = Math.Round(worstSkew, 3) };
+    }
+
+    private static (double Width, double Height, double SkewDeg) Measure(PlacedLogo logo)
+    {
+        var m = logo.Draw.DecalToEgo;
+        double3 x = new(m.X.X, m.X.Y, m.X.Z), y = new(m.Y.X, m.Y.Y, m.Y.Z);
+        var w = x.Length();
+        var h = y.Length();
+        var cos = w > 0 && h > 0 ? double3.Dot(x, y) / (w * h) : 0;
+        return (w, h, 90.0 - Math.Acos(Math.Clamp(cos, -1, 1)) * 180.0 / Math.PI);
     }
 
     private static BrandingLevel ParseLevel(string text)

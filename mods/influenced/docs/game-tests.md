@@ -26,7 +26,7 @@ harness/ksa-agent stop
 
 | Command | Does |
 | --- | --- |
-| `influenced.state` | data folder, settings, brands and logos (`logoCount`), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
+| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window |
 | `influenced.brand` | auto-brands the controlled vessel now (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
@@ -54,7 +54,12 @@ and photographs these, side and far side:
 * flexo-1i at tasteful (exactly 2) and influencer;
 * Auto apply on (not tasteful) followed by a launch: the new vessel is branded.
 
-Last run 2026-12-08 on build 5949 (Windows, AlexPC): 95 of 95 steps passed.
+`tests/game/scenarios/scaled-parts.json` brands flexo-1i (sub-parts scaled up to 11.8 x 2.2 x 2.2) at not
+tasteful and influencer, then checks `influenced.state`'s `shape`. It reports the worst drawn-size error and the
+worst corner away from 90 degrees over every live logo; both must be 0. Before the fix they were 2.46 (a logo
+drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps passed.
+
+Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 95 of 95 steps passed.
 
 Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path), the window's buttons (it is
 hidden in the run), and a save/reload round trip of `placed-logos.json` across a game restart.

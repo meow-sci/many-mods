@@ -58,6 +58,54 @@ internal static class DecalFrame
     }
 
     /// <summary>
+    /// <see cref="TryComposeOnSurface"/> for a parent frame that may scale: a KSA part or sub-part, whose matrix
+    /// carries its <c>Scale</c> (often uniform, sometimes non-uniform, possibly mirrored). The point, normal and
+    /// up hint are taken to ego through the parent (the normal through the inverse transpose, as normals must),
+    /// and the decal is built there, so it keeps its size in metres and its square corners whatever the parent's
+    /// scale, and its box never turns inside out on a mirrored part.
+    /// </summary>
+    internal static bool TryComposeOnScaledSurface(double3 position, double3 normal, double3 upHint, double rollDeg,
+        double width, double height, double depth, in double4x4 parentToEgo, out DecalDraw draw)
+    {
+        draw = default;
+        if (!TryToEgo(position, normal, upHint, in parentToEgo, out var positionEgo, out var normalEgo, out var upEgo))
+            return false;
+        return TryComposeOnSurface(positionEgo, normalEgo, upEgo, rollDeg, width, height, depth, in IdentityMatrix,
+            out draw);
+    }
+
+    /// <summary>
+    /// A surface point, its normal and a direction from <paramref name="parentToEgo"/>'s frame into ego. The
+    /// normal goes through the inverse transpose of the linear part, so it stays perpendicular to the surface
+    /// under non-uniform scale and keeps pointing out of a mirrored one. Directions come back unit length.
+    /// </summary>
+    internal static bool TryToEgo(double3 position, double3 normal, double3 direction, in double4x4 parentToEgo,
+        out double3 positionEgo, out double3 normalEgo, out double3 directionEgo)
+    {
+        positionEgo = double3.Transform(position, parentToEgo);
+        normalEgo = default;
+        directionEgo = default;
+        if (!double4x4.Invert(parentToEgo, out var egoToParent))
+            return false;
+        // Row vectors: n' = n * (L^-1)^T, so component j is n . (row j of L^-1).
+        normalEgo = new double3(
+            double3.Dot(normal, egoToParent.X.XYZ),
+            double3.Dot(normal, egoToParent.Y.XYZ),
+            double3.Dot(normal, egoToParent.Z.XYZ));
+        directionEgo = double3.Transform(position + direction, parentToEgo) - positionEgo;
+        var normalLength = normalEgo.Length();
+        var directionLength = directionEgo.Length();
+        if (!double.IsFinite(normalLength) || normalLength <= 0 || !double.IsFinite(positionEgo.X)
+            || !double.IsFinite(positionEgo.Y) || !double.IsFinite(positionEgo.Z))
+            return false;
+        normalEgo /= normalLength;
+        directionEgo = double.IsFinite(directionLength) && directionLength > 0 ? directionEgo / directionLength : default;
+        return true;
+    }
+
+    private static readonly double4x4 IdentityMatrix = double4x4.Identity;
+
+    /// <summary>
     /// Composes <c>S · R · T · parent</c>, inverts it in double and packs both into
     /// <paramref name="draw"/> (matrices and <see cref="DecalDraw.DistanceEgo"/> only).
     /// </summary>

@@ -34,7 +34,12 @@ Shared source: `shared/ProjectedDecals` (decal pass, PNG texture cache, part ray
 
 `Constants.DocumentsFolderPath/influenced/` (the game's user-data folder, which StarMap's `-InstancePath` moves):
 `settings.json`, `placed-logos.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`.
-Writes are atomic (temp file, then replace). Placed logos are keyed by vessel id and part address
+Writes are atomic (temp file, then replace).
+A logo is anchored to the sub-part its ray hit, in that sub-part's own frame. That frame carries the part's scale
+(flexo-1i has sub-parts scaled 11.8 x 2.2 x 2.2), so logos are composed with
+`DecalFrame.TryComposeOnScaledSurface`, which builds them in ego at their size in metres. A logo that spans
+several parts or meshes paints them all, whatever their orientation, and stays with its anchor sub-part.
+Placed logos are keyed by vessel id and part address
 (`TreeChildren` indices, then `SubParts` indices) with the part's template id as a check. They are not per
 save slot: a vessel id in two saves shares its logos.
 

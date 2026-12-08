@@ -13,7 +13,9 @@ namespace MeowSci.ProjectedDecals;
 /// <c>Part.RayCastEgo</c> walks the part's <c>SubParts</c> and returns position and normal in the
 /// local frame of <c>closestSubPart</c>, not of the part it was called on, so a hit is stored against
 /// that sub-part (<see cref="PartHit.Part"/>), and the same sub-part's <c>MatrixAsmb2Ego</c>
-/// re-derives the frame every frame. The normal is the flat normal of the hit triangle.
+/// re-derives the frame every frame. The normal is the mesh's stored normal at the vertex nearest the hit, in that
+/// sub-part's frame (which carries its scale: compose with <see cref="DecalFrame.TryComposeOnScaledSurface"/>),
+/// turned to face back along the ray.
 /// </remarks>
 internal static class PartRaycast
 {
@@ -65,9 +67,16 @@ internal static class PartRaycast
             var normalLength = normalAsmb.Length();
             if (!double.IsFinite(normalLength) || normalLength <= 0)
                 continue;
+            var hitPart = closestSubPart ?? part;
+            var normalLocal = normalAsmb / normalLength;
+            // The game reports the mesh's stored vertex normal in the sub-part's own (possibly scaled or mirrored)
+            // frame; make it face back along the ray, out of the surface the ray met.
+            if (DecalFrame.TryToEgo(positionAsmb, normalLocal, double3.Zero, hitPart.MatrixAsmb2Ego(in vehicleMatrix),
+                    out _, out var normalEgo, out _) && double3.Dot(normalEgo, ray.Direction) > 0)
+                normalLocal = -normalLocal;
             best = distance;
             found = true;
-            hit = new PartHit(vehicle, closestSubPart ?? part, positionAsmb, normalAsmb / normalLength, distance);
+            hit = new PartHit(vehicle, hitPart, positionAsmb, normalLocal, distance);
         }
         return found;
     }

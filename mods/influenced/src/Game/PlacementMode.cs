@@ -113,7 +113,7 @@ internal sealed class PlacementMode
         }
         var (width, height) = _pose.Dimensions(logo.Aspect);
         var partMatrix = hit.Part.MatrixAsmb2Ego(in vehicleMatrix);
-        if (!DecalFrame.TryComposeOnSurface(hit.PositionLocal, hit.NormalLocal, up, _pose.RollDeg, width, height,
+        if (!DecalFrame.TryComposeOnScaledSurface(hit.PositionLocal, hit.NormalLocal, up, _pose.RollDeg, width, height,
                 Depth(width, height), in partMatrix, out var draw))
         {
             _layer.SetPreview(null);

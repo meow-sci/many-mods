@@ -31,6 +31,12 @@ Rules the pass relies on, worth keeping when changing it:
 * The surface normal comes from screen-space derivatives of the reconstructed position and is turned to face the
   camera; a pixel is painted only where that normal faces the decal's +z (within `NormalCutoff`). A box deeper
   than the hull therefore paints only the side it was put on, not the far wall behind it.
+* A part's (or sub-part's) matrix carries its `Scale`, often non-uniform (stretched tanks) and possibly
+  mirrored. Compose a decal on a part with `DecalFrame.TryComposeOnScaledSurface`: it takes the point, the normal
+  (inverse transpose) and the up hint to ego and builds the decal there, so its size stays in metres and its
+  corners square. `TryComposeOnSurface` with a part matrix lets the part's scale stretch and skew the decal.
+* A decal spans neighbouring parts and meshes freely: it paints whatever depth falls in its box, whatever the
+  other meshes' orientation, and only fades surfaces turned more than about 78 degrees from it.
 * Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
 
 Changes here rebuild both mods (both workflows watch `shared/ProjectedDecals/**`).
