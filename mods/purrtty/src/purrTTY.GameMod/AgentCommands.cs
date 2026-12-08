@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Globalization;
+using Brutal.ImGuiApi;
+using Brutal.Numerics;
 using purrTTY.Display.Diagnostics;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Rendering;
@@ -53,7 +55,9 @@ internal static class AgentCommands
     [AgentCommand(
         "purrtty.open",
         Summary = "Opens a new terminal window running a shell, as the menu's New Window does, and shows the terminal. The session starts in the background: read purrtty.state or purrtty.screen a moment later.",
-        Params = ["shell:string - 'default' (the operating system's shell, as Default Shell in the menu) or 'game' (the Game Console shell); default 'default'"])]
+        Params = [
+            "shell:string - 'default' (the operating system's shell, as Default Shell in the menu) or 'game' (the Game Console shell); default 'default'",
+            "fill:number - optional fraction (0.2 to 1) of the game window's work area the new terminal window covers, centered; without it the window opens at its remembered or default size"])]
     internal static string Open(string parameters)
     {
         var controller = Controller();
@@ -66,6 +70,19 @@ internal static class AgentCommands
         };
 
         var window = controller.OpenWindow(options);
+        if (ReadNumber(parameters, "fill") is { } fill)
+        {
+            // Scenarios measure click points as fractions of the grid, so they need the window at a known share
+            // of the game window whatever the display size (a 4K screen at 1920x1080 dwarfs the 880x520 default).
+            var viewport = ImGui.GetMainViewport();
+            var fraction = (float)Math.Clamp(fill, 0.2, 1);
+            var size = new float2(viewport.WorkSize.X * fraction, viewport.WorkSize.Y * fraction);
+            var position = new float2(
+                viewport.WorkPos.X + (viewport.WorkSize.X - size.X) / 2,
+                viewport.WorkPos.Y + (viewport.WorkSize.Y - size.Y) / 2);
+            window.RequestPlacement(position, size);
+        }
+
         controller.IsVisible = true;
         return new JsonObject { ["window"] = window.Id, ["shell"] = shell }.ToJsonString();
     }

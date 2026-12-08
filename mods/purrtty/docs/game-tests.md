@@ -34,7 +34,7 @@ terminal surface.
 | Command | Does |
 | --- | --- |
 | `purrtty.state` | `ready`, `visible`, the focused window, and every window with its tabs (title, shell type, custom shell id, session state, whether the process runs, pid, which tab is active). |
-| `purrtty.open` | Opens a new window with `shell` `default` (the OS shell, as the menu's Default Shell) or `game` (Game Console) and shows the terminal; returns the window id. The session starts in the background. |
+| `purrtty.open` | Opens a new window with `shell` `default` (the OS shell, as the menu's Default Shell) or `game` (Game Console) and shows the terminal; returns the window id. Optional `fill` (0.2 to 1) sizes it to that share of the game window, centered. The session starts in the background. |
 | `purrtty.send` | Types `text` into a window's active tab, as input to the shell; `\n` is sent as Enter. |
 | `purrtty.screen` | The active tab's text (screen and scrollback, read through libghostty-vt's selection formatter, so it also exercises that binding), its last `lines` non-empty lines, and `found` for a `contains` string. Clears the tab's selection. |
 | `purrtty.point` | Where to point (`x`, `y`, ImGui units for `ui.pointer`) to reach a fraction `fx`, `fy` (0..1) of a window's grid, its `cols` and `rows`, and how many kitty `placements` the frame holds. For programs that draw their UI as images, where `purrtty.column` finds no text. |
@@ -88,9 +88,10 @@ MB, so the leak bound is on the soak alone). Judge the pictures: images where pl
 z = -1 image under the text, clean (no shimmer) at the angle and the distance.
 
 `tests/game/scenarios/kittybrowser.json`: runs kittybrowser (`kb`, headless Chrome drawn with kitty graphics:
-PNG layers, in-cell X/Y offsets, `a=p` re-placements, z below the text) in an OS-shell window. Loads google.com,
-expects placements and textures, clicks the search box (`purrtty.point` at 58.5% down the grid, measured on a
-1920x1080 window; another window shape may miss it), types `kitty` (suggestions drop down) and presses Tab twice; then
+PNG layers, in-cell X/Y offsets, `a=p` re-placements, z below the text) in an OS-shell window opened with
+`fill: 0.9` (90% of the game window, centered, so the grid does not depend on the display or a remembered window
+size). Loads google.com, expects placements and textures, clicks the search box (`purrtty.point` at 43% down the
+grid, measured with that window in a 1920x1080 game; another game window shape may miss it), types `kitty` (suggestions drop down) and presses Tab twice; then
 news.ycombinator.com and a wheel scroll; then Hacker News on a 120x40 in-world panel. Ctrl+Q quits kb. Judge the
 pictures against Ghostty: the whole page painted (backgrounds included), the search box focused after the click,
 the text and suggestions after typing, the focus ring moved after the Tabs, and no splotches.

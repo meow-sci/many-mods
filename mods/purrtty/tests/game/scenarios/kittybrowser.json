@@ -6,7 +6,7 @@
     { "call": "purrtty.state", "save": "start" },
     { "expect": { "path": "start.ready", "equals": true } },
 
-    { "call": "purrtty.open", "params": { "shell": "default" }, "save": "os" },
+    { "call": "purrtty.open", "params": { "shell": "default", "fill": 0.9 }, "save": "os" },
     { "sleep": 3 },
     { "call": "purrtty.screen", "params": { "window": "${os.window}" }, "save": "started" },
     { "expect": { "path": "started.running", "equals": true } },
@@ -15,7 +15,7 @@
     { "log": "kb google.com" },
     { "call": "purrtty.send", "params": { "window": "${os.window}", "text": "kb google.com\n" } },
     { "sleep": 12 },
-    { "call": "purrtty.point", "params": { "window": "${os.window}", "fx": 0.5, "fy": 0.585 }, "save": "google" },
+    { "call": "purrtty.point", "params": { "window": "${os.window}", "fx": 0.5, "fy": 0.43 }, "save": "google" },
     { "log": "google: ${google.placements} placements on a ${google.cols}x${google.rows} grid" },
     { "expect": { "path": "google.placements", "min": 1 } },
     { "call": "purrtty.render", "save": "googleRender" },
@@ -23,7 +23,7 @@
     { "expect": { "path": "googleRender.imageCount", "min": 1 } },
     { "shot": "kb-google", "ui": true },
 
-    { "log": "click the search box (58.5% down the grid at 1920x1080), type, then Tab twice" },
+    { "log": "click the search box (43% down the grid: a fill 0.9 window in a 1920x1080 game), type, then Tab twice" },
     { "call": "ui.pointer", "params": { "x": "${google.x}", "y": "${google.y}" } },
     { "call": "bridge.wait", "params": { "frames": 5 } },
     { "call": "ui.pointer", "params": { "click": true } },

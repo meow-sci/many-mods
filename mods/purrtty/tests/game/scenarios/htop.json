@@ -6,7 +6,7 @@
     { "call": "purrtty.state", "save": "start" },
     { "expect": { "path": "start.ready", "equals": true } },
 
-    { "call": "purrtty.open", "params": { "shell": "default" }, "save": "os" },
+    { "call": "purrtty.open", "params": { "shell": "default", "fill": 0.9 }, "save": "os" },
     { "sleep": 3 },
     { "call": "purrtty.screen", "params": { "window": "${os.window}" }, "save": "started" },
     { "expect": { "path": "started.running", "equals": true } },
