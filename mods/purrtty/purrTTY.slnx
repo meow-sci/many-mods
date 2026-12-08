@@ -6,6 +6,12 @@
     <Project Path="src/purrTTY.Terminal/purrTTY.Terminal.csproj" />
     <Project Path="src/purrTTY.Display/purrTTY.Display.csproj" />
   </Folder>
+  <Folder Name="/TerminalKit/">
+    <Project Path="../../libs/TerminalKit/src/TerminalKit.Model/TerminalKit.Model.csproj" />
+    <Project Path="../../libs/TerminalKit/src/TerminalKit.Text/TerminalKit.Text.csproj" />
+    <Project Path="../../libs/TerminalKit/src/TerminalKit.Brutal/TerminalKit.Brutal.csproj" />
+    <Project Path="../../libs/TerminalKit/tests/TerminalKit.Text.Tests/TerminalKit.Text.Tests.csproj" />
+  </Folder>
   <Folder Name="/vendor/">
     <Project Path="vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
   </Folder>
@@ -14,6 +20,9 @@
     <Project Path="tests/purrTTY.CustomShells.Tests/purrTTY.CustomShells.Tests.csproj" />
     <Project Path="tests/purrTTY.Display.Tests/purrTTY.Display.Tests.csproj" />
     <Project Path="tests/purrTTY.Terminal.Tests/purrTTY.Terminal.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/purrTTY.Replay/purrTTY.Replay.csproj" />
   </Folder>
   <Project Path="purrTTY.GameMod.csproj" />
 </Solution>

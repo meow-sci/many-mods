@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Theming;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 
 namespace purrTTY.Display.Tests;
 

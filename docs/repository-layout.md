@@ -17,10 +17,11 @@ Directory.Build.props         shared defaults; KSA reference folder resolution
 Directory.Build.targets       imports build/KsaHost.targets and build/ModDistribution.targets
 Directory.Packages.props      central NuGet versions
 NuGet.Config                  nuget.org only (machine-level sources are cleared)
-global.json                   .NET 10 SDK
+global.json                   .NET 10 SDK (10.0.400 or later 10.0)
 build/                        the shared MSBuild layer and the KSA build pin
 tools/release/                shared release scripts, changelog generator and their self-checks
 shared/<Module>/              source-shared code compiled into each consumer
+libs/<Library>/                standalone libraries (not tied to one mod or to KSA) that a mod ships as its own DLLs
 natives/<library>/            native libraries built from upstream, published as releases, fetched by consumers' builds
 harness/                      ksa-agent game test harness and the AgentBridge mod
 mods/<mod-id>/                one folder per top-level mod

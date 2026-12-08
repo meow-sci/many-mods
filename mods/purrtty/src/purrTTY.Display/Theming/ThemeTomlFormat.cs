@@ -1,5 +1,5 @@
 using System.Globalization;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 using purrTTY.Logging;
 using Tomlyn;
 using Tomlyn.Model;

@@ -33,6 +33,14 @@ internal static class Patcher
     typeof(ConsoleWindowPrintPatch),
     // In-world quad draw injection (no-op unless the in-world feature is active).
     typeof(RenderTranslucencyPassPatch),
+    // The main view's panels draw after bloom when this applies (see GizmoPassPatch).
+    typeof(GizmoPassPatch),
+    // In-world click-to-focus and typing every frame, also with the game UI hidden (F2).
+    typeof(InWorldInputPatch),
+    // Flat Terminal status light: red instead of dark when switched off.
+    typeof(StatusLightPatch),
+    // The frame's upkeep inside the game profiler's frame (else OnAfterFrame runs it, unprofiled).
+    typeof(PostRenderPatch),
   };
 
   public static void patch()
@@ -58,6 +66,24 @@ internal static class Patcher
     try
     {
       harmony.CreateClassProcessor(type).Patch();
+      if (type == typeof(InWorldInputPatch))
+      {
+        InWorldInputPatch.MarkApplied();
+      }
+      if (type == typeof(GizmoPassPatch))
+      {
+        if (GizmoPassPatch.HasForeignSkippingPrefix(harmony.Id, out string owners))
+        {
+          // Another prefix can skip GizmoPass.Run (and ours with it): keep drawing the main view
+          // in the translucency pass instead (see GizmoPassPatch).
+          harmony.Unpatch(AccessTools.Method(typeof(GizmoPass), nameof(GizmoPass.Run)), HarmonyPatchType.Prefix, harmony.Id);
+          ModLog.Log.Info($"purrTTY: in-world panels draw before bloom: GizmoPass.Run can be skipped by '{owners}'");
+        }
+        else
+        {
+          GizmoPassPatch.MarkApplied();
+        }
+      }
     }
     catch (Exception ex)
     {
@@ -82,6 +108,9 @@ internal static class Patcher
     Patch02.Reset();
     Patch01.Reset();
     Patch04_MouseBindingGate.Reset();
+    GizmoPassPatch.Reset();
+    InWorldInputPatch.Reset();
+    purrTTY.GameMod.InWorld.Display.KsaSceneOutput.Reset();
   }
 }
 

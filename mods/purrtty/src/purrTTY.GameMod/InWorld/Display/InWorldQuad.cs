@@ -10,41 +10,26 @@ using RenderCore;
 namespace purrTTY.GameMod.InWorld.Display;
 
 /// <summary>
-///     The per-instance half of the in-world terminal quad: the descriptor set that
-///     binds <b>this</b> instance's off-screen color image + sampler, plus the live
-///     model/MVP math. It draws through a <see cref="SharedQuadResource"/> (the two
-///     pipelines, pipeline layout, descriptor-set layout, vertex input, and unit-quad
-///     geometry — all identical across instances), so N quads cost N descriptor sets
-///     rather than N× the full pipeline/geometry set.
+///     Where an in-world terminal is: the live model / MVP of its unit quad (local corners
+///     -0.5..0.5, scaled to the record's width and height in metres) and the ego-space ray pick
+///     that maps a cursor hit to the panel's UV. The terminal grid is drawn onto this quad.
 ///     <para>
-///         Two anchor modes share the shared pipeline pair, selected per-frame from
-///         <see cref="InWorldTerminalRecord"/>:
+///         Two anchor modes, selected per frame from <see cref="InWorldTerminalRecord"/>:
 ///         <list type="bullet">
-///             <item><b>Part</b> — ego-space MVP anchored to a Part/SubPart pose
-///                   (rotation + position, excluding the part's own scale), drawn with
-///                   reverse-Z <c>DepthTestWrite</c> so it occludes / is occluded.</item>
-///             <item><b>Billboard</b> — a view-space MVP (camera-locked HUD panel),
-///                   <c>NoDepthTest</c> (always-on-top) or <c>DepthTestWrite</c> per
-///                   <see cref="InWorldTerminalRecord.BillboardAlwaysOnTop"/>.</item>
+///             <item><b>Part</b>: ego-space MVP anchored to a Part/SubPart pose (rotation +
+///                   position, excluding the part's own scale), depth-tested against the scene.</item>
+///             <item><b>Billboard</b>: a view-space MVP (camera-locked HUD panel), always on top or
+///                   depth-tested per <see cref="InWorldTerminalRecord.BillboardAlwaysOnTop"/>.</item>
 ///         </list>
 ///     </para>
 ///     <para>
-///         Main thread only. The constructor allocates the descriptor pool/set after
-///         the renderer is live. It reads the record live each frame, so editing the
-///         placement updates the quad instantly.
+///         Main thread only. It reads the record live each frame, so editing the placement updates
+///         the panel instantly. It owns no GPU object.
 ///     </para>
 /// </summary>
-public sealed class InWorldQuad : IDisposable
+public sealed class InWorldQuad
 {
-    private readonly Renderer              _renderer;
-    private readonly OffscreenRenderTarget _target;
     private readonly InWorldTerminalRecord _settings;
-    private readonly SharedQuadResource    _shared;
-
-    private readonly DescriptorPoolEx _descriptorPool;
-    private readonly VkDescriptorSet  _descriptorSet;
-
-    private bool _disposed;
 
     // Part-follow tracking: once a specifically-targeted part resolves, hold the Part
     // object and follow it by identity so the anchor survives a vessel decouple/dock —
@@ -54,121 +39,47 @@ public sealed class InWorldQuad : IDisposable
     private Part? _anchoredPart;
     private string? _anchoredForVehicleId;
     private string? _anchoredForPartId;
+    private int _anchoredForPartIndex;
     private string? _anchoredForSubPartId;
 
     /// <summary>
     ///     True when the live model matrix can be composed this frame. Billboard mode
     ///     needs only a camera; part mode also needs a controlled vessel and a
-    ///     resolvable anchor part. Mirrors <see cref="RecordDraw"/>'s predicate.
+    ///     resolvable anchor part.
     /// </summary>
     public bool IsAnchored => TryComputeModel(out _, out _);
 
-    public unsafe InWorldQuad(
-        Renderer renderer, OffscreenRenderTarget target, InWorldTerminalRecord settings, SharedQuadResource shared)
+    public InWorldQuad(InWorldTerminalRecord settings)
     {
-        ArgumentNullException.ThrowIfNull(renderer);
-        ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(settings);
-        ArgumentNullException.ThrowIfNull(shared);
-
-        _renderer = renderer;
-        _target   = target;
         _settings = settings;
-        _shared   = shared;
-
-        var device = renderer.Device;
-
-        // ---- Descriptor pool: one set, one combined-image-sampler ----
-        var poolSize = new VkDescriptorPoolSize
-        {
-            Type            = VkDescriptorType.CombinedImageSampler,
-            DescriptorCount = 1,
-        };
-        var poolCreateInfo = new DescriptorPoolEx.CreateInfo
-        {
-            MaxSets   = 1,
-            PoolSizes = new Span<VkDescriptorPoolSize>(ref poolSize),
-        };
-        _descriptorPool = device.CreateDescriptorPool(poolCreateInfo, null);
-
-        // Allocate this instance's set from the shared layout the shared pipeline
-        // layout was built against.
-        _descriptorSet = device.AllocateDescriptorSet(_descriptorPool, _shared.DescriptorSetLayout);
-
-        RebindTarget();
     }
 
     /// <summary>
-    ///     (Re)writes the descriptor set to the target's <b>current</b> color image +
-    ///     sampler. Called at build, and again after a live grid resize rebuilt the
-    ///     target (the old view/sampler handles are destroyed). The caller must
-    ///     guarantee no submitted-but-unfinished command buffer still binds the set —
-    ///     the resize path drains the device first.
+    ///     The quad's local-to-clip matrix this frame (row-vector convention) and whether it draws
+    ///     on top of the scene. False when it cannot be placed (no camera, or part mode with no
+    ///     anchor part).
     /// </summary>
-    public unsafe void RebindTarget()
+    public bool TryComputeMvp(out float4x4 mvp, out bool onTop)
     {
-        var imageInfo = new VkDescriptorImageInfo
+        mvp = float4x4.Identity;
+        if (!TryComputeModel(out float4x4 model, out onTop))
         {
-            ImageView   = _target.ColorImageView,
-            ImageLayout = VkImageLayout.ShaderReadOnlyOptimal,
-            Sampler     = _target.Sampler,
-        };
-        VkWriteDescriptorSet write = new VkWriteDescriptorSet
-        {
-            DstSet          = _descriptorSet,
-            DstBinding      = 0,
-            DescriptorCount = 1,
-            DescriptorType  = VkDescriptorType.CombinedImageSampler,
-            ImageInfo       = &imageInfo,
-        };
-        _renderer.Device.UpdateDescriptorSets(
-            new ReadOnlySpan<VkWriteDescriptorSet>(ref write),
-            default(ReadOnlySpan<VkCopyDescriptorSet>));
-    }
-
-    /// <summary>
-    ///     Records bind + draw commands for the quad into the supplied (live,
-    ///     inside-render-pass) command buffer. No-op when the live model cannot be
-    ///     composed (e.g. no camera, or part mode with no anchor part).
-    /// </summary>
-    public unsafe void RecordDraw(CommandBuffer cmd)
-    {
-        if (_disposed) return;
-        if (!TryComputeModel(out float4x4 model, out bool useNoDepth)) return;
+            return false;
+        }
 
         var camera = Program.GetMainCamera();
-        if (camera == null) return;
+        if (camera == null)
+        {
+            return false;
+        }
 
-        // Part mode: model is in ego space → multiply by view*projection. Billboard
-        // mode: model is already in view space → skip view, multiply by projection.
-        float4x4 mvp = _settings.IsBillboard
+        // Part mode: model is in ego space, multiply by view*projection. Billboard mode: model is
+        // already in view space, multiply by projection.
+        mvp = _settings.IsBillboard
             ? model * camera.MVP.projection
             : model * camera.MVP.viewProjection;
-
-        VkPipeline pipeline = useNoDepth ? _shared.PipelineNoDepth : _shared.PipelineDepthTest;
-
-        cmd.BindPipeline(VkPipelineBindPoint.Graphics, pipeline);
-        VkDescriptorSet descSetCopy = _descriptorSet;
-        cmd.BindDescriptorSets(
-            VkPipelineBindPoint.Graphics,
-            _shared.PipelineLayout,
-            0,
-            new ReadOnlySpan<VkDescriptorSet>(ref descSetCopy),
-            default(Span<ByteSize32>));
-
-        // The offscreen pass uses a dynamic viewport set by Program.SetViewport.
-        Program.SetViewport(cmd);
-
-        cmd.PushConstants(_shared.PipelineLayout, VkShaderStageFlags.VertexBit, ByteSize.Zero, mvp);
-
-        VkBuffer   vb       = _shared.VertexBuffer.VkBuffer;
-        ByteSize64 vbOffset = (ByteSize64)_shared.VertexBuffer.BindOffset;
-        cmd.BindVertexBuffers(
-            0,
-            new ReadOnlySpan<VkBuffer>(ref vb),
-            new ReadOnlySpan<ByteSize64>(ref vbOffset));
-        cmd.BindIndexBuffer(_shared.IndexBuffer.VkBuffer, (ByteSize64)_shared.IndexBuffer.BindOffset, VkIndexType.UInt16);
-        cmd.DrawIndexed(6, 1, 0, 0, 0);
+        return true;
     }
 
     /// <summary>
@@ -176,7 +87,8 @@ public sealed class InWorldQuad : IDisposable
     ///     anchor modes: part mode is already ego-space; billboard mode composes its
     ///     view-space model and folds the inverse-view rotation (<c>VPInv.view</c>) so the
     ///     panel is tested in the same ego space as <c>Cursor.GetEgoRay(viewport)</c>. The local
-    ///     corners MUST match the shared vertex buffer.
+    ///     corners MUST match the grid-to-local mapping in <c>InWorldTerminalInstance.RecordDraw</c>
+    ///     (local -0.5..0.5, grid top-left at (-0.5, +0.5)).
     /// </summary>
     public bool TryRaycast(Ray ray, out double t, out float2 uv)
     {
@@ -216,7 +128,7 @@ public sealed class InWorldQuad : IDisposable
 
         // Texture UV of the hit: project the hit point onto the quad's two edge
         // vectors. v0 = local(-0.5,-0.5) with uv(0,1); the +X edge (v0→v1) runs
-        // u 0→1, the +Y edge (v0→v3) runs v 1→0 (V flipped to match the texture).
+        // u 0→1, the +Y edge (v0→v3) runs v 1→0 (V flipped: grid row 0 is the top edge).
         double3 hit = new double3(
             ray.Origin.X + t * ray.Direction.X,
             ray.Origin.Y + t * ray.Direction.Y,
@@ -241,7 +153,6 @@ public sealed class InWorldQuad : IDisposable
     {
         model = float4x4.Identity;
         useNoDepth = false;
-        if (_disposed) return false;
 
         var camera = Program.GetMainCamera();
         if (camera == null) return false;
@@ -251,7 +162,7 @@ public sealed class InWorldQuad : IDisposable
             return TryComputeBillboardModel(out model, out useNoDepth);
         }
 
-        // Part mode always depth-writes (it lives in the scene and should occlude).
+        // Part mode is always depth-tested (it lives in the scene; the vessel occludes it).
         return TryComputePartModel(camera, out model);
     }
 
@@ -266,7 +177,6 @@ public sealed class InWorldQuad : IDisposable
     private bool TryComputeEgoModel(out float4x4 modelEgo)
     {
         modelEgo = float4x4.Identity;
-        if (_disposed) return false;
 
         var camera = Program.GetMainCamera();
         if (camera == null) return false;
@@ -293,6 +203,7 @@ public sealed class InWorldQuad : IDisposable
         if (_anchoredPart != null && (
                 !string.Equals(_anchoredForVehicleId, _settings.TargetVehicleId, StringComparison.Ordinal) ||
                 !string.Equals(_anchoredForPartId, _settings.TargetPartId, StringComparison.Ordinal) ||
+                _anchoredForPartIndex != _settings.TargetPartIndex ||
                 !string.Equals(_anchoredForSubPartId, _settings.TargetSubPartId, StringComparison.Ordinal)))
         {
             _anchoredPart = null;
@@ -328,6 +239,7 @@ public sealed class InWorldQuad : IDisposable
             _anchoredPart = part;
             _anchoredForVehicleId = _settings.TargetVehicleId;
             _anchoredForPartId = _settings.TargetPartId;
+            _anchoredForPartIndex = _settings.TargetPartIndex;
             _anchoredForSubPartId = _settings.TargetSubPartId;
         }
 
@@ -336,6 +248,13 @@ public sealed class InWorldQuad : IDisposable
 
     private bool ComputePartTransform(Camera camera, Vehicle vehicle, Part part, out float4x4 model)
     {
+        // Fitted to a purrTTY screen: re-seat on it every frame, so the panel follows the part's
+        // scale (vehicle editor) and keeps the screen's orientation (top = the red marker).
+        if (_settings.FitScreen && TerminalScreen.IsScreen(part))
+        {
+            TerminalScreen.Fit(_settings, part);
+        }
+
         // Pull the part's ego-space rotation + position separately rather than its
         // combined MatrixAsmb2Ego: the combined matrix bakes in the part's own scale,
         // which we exclude so Width/Height are the sole size source. The transform flows
@@ -399,31 +318,14 @@ public sealed class InWorldQuad : IDisposable
         }
 
         // A selected sub-part anchors to it instead of the whole part.
-        if (!string.IsNullOrEmpty(_settings.TargetSubPartId))
-        {
-            foreach (Part sub in topLevel.SubParts)
-            {
-                if (sub.Id == _settings.TargetSubPartId)
-                {
-                    return sub;
-                }
-            }
-        }
-
-        return topLevel;
+        return VehicleLookup.FindSubPart(topLevel, _settings.TargetSubPartId) ?? topLevel;
     }
 
     private Part? ResolveTopLevelPart(Vehicle vehicle)
     {
-        if (!string.IsNullOrEmpty(_settings.TargetPartId))
+        if (VehicleLookup.FindPart(vehicle, _settings.TargetPartId, _settings.TargetPartIndex) is { } targeted)
         {
-            foreach (Part p in vehicle.Parts.Parts)
-            {
-                if (p.Id == _settings.TargetPartId)
-                {
-                    return p;
-                }
-            }
+            return targeted;
         }
 
         // Fallback: the first top-level part so the quad is visible before a pick.
@@ -436,17 +338,4 @@ public sealed class InWorldQuad : IDisposable
     }
 
     private static double3 ToDouble3(float3 v) => new double3(v.X, v.Y, v.Z);
-
-    public void Dispose()
-    {
-        if (_disposed) return;
-        _disposed = true;
-
-        // Only the per-instance descriptor pool (which frees its set). The shared
-        // pipeline/layout/geometry belong to SharedQuadResource (coordinator-owned).
-        if (_descriptorPool != null)
-        {
-            try { _renderer.Device.DestroyDescriptorPool(_descriptorPool, null); } catch { /* best-effort */ }
-        }
-    }
 }

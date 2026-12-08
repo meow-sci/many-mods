@@ -2,6 +2,9 @@ using Brutal.VulkanApi;
 using HarmonyLib;
 using KSA;
 using KSA.Rendering;
+using purrTTY.Display.Diagnostics;
+using purrTTY.Display.Rendering;
+using purrTTY.GameMod.InWorld.Display;
 using purrTTY.Logging;
 
 namespace purrTTY.GameMod.InWorld.Patches;
@@ -45,9 +48,9 @@ namespace purrTTY.GameMod.InWorld.Patches;
 ///         returning, so a postfix can't simply append draws into it — it must reopen a
 ///         second dynamic-rendering scope of its own (<c>LoadOp.Load</c> for color+depth,
 ///         matching KSA's own <c>PartModelGlass.WriteCommandsColor</c>, which draws
-///         immediately before this pass). <see cref="SharedQuadResource"/>'s pipelines are built with
-///         <c>VkPipelineRenderingCreateInfo</c> (no <c>VkRenderPass</c> handle) to be
-///         valid inside that scope, mirroring the same KSA convention.
+///         immediately before this pass). TerminalKit's grid pipelines are built with
+///         <c>VkPipelineRenderingCreateInfo</c> (no <c>VkRenderPass</c> handle) for the formats and
+///         sample count passed from here, so they are valid inside that scope.
 ///     </para>
 ///     <para>
 ///         Registered as an <b>optional</b> patch in <c>Patcher</c>: a drifted target
@@ -55,6 +58,12 @@ namespace purrTTY.GameMod.InWorld.Patches;
 ///         and <see cref="InWorldTerminalManager.Instance"/> are plain statics flipped
 ///         on the main thread; the postfix runs on that same render thread, so no
 ///         synchronization is needed.
+///     </para>
+///     <para>
+///         The <b>main</b> viewport's panels are not drawn here when <see cref="GizmoPassPatch"/>
+///         applied: they draw later, after bloom (see there), so the sun/overall bloom does not
+///         smear their text. Secondary viewports (and the main one, if that patch failed) still
+///         draw here. <see cref="RecordPanels"/> is the shared draw both hooks use.
 ///     </para>
 /// </summary>
 [HarmonyPatch(typeof(SuperMeshRenderSystem), nameof(SuperMeshRenderSystem.RenderTranslucencyPass))]
@@ -68,11 +77,30 @@ internal static class RenderTranslucencyPassPatch
             return;
         }
 
+        if (viewport.IsMain() && GizmoPassPatch.Applied)
+        {
+            return;
+        }
+
+        RecordPanels(commandBuffer, viewport);
+    }
+
+    /// <summary>
+    ///     Records every in-world panel into <paramref name="viewport"/>'s offscreen colour + depth, in
+    ///     a dynamic-rendering scope of its own, after bringing the scene output LUT up to date with
+    ///     KSA's tone mapping (<see cref="KsaSceneOutput"/>). Disables the feature on a failure.
+    /// </summary>
+    internal static unsafe void RecordPanels(CommandBuffer commandBuffer, IViewport viewport)
+    {
         if (!InWorldTerminalManager.Active)
         {
             return;
         }
 
+        // Recording (main thread) and drawing (GPU) every panel of this view: purrTTY.InWorld.Draw and
+        // purrTTY In-World Panels. The GPU zone spans the barriers and the rendering scope, the panels' whole cost.
+        using var cpu = GameProfiler.Cpu(CpuRow.InWorldDraw);
+        using var gpu = GameProfiler.Gpu(GpuRow.InWorld, commandBuffer);
         try
         {
             if (viewport.OffscreenTarget is not { } offscreenTarget)
@@ -135,10 +163,16 @@ internal static class RenderTranslucencyPassPatch
                 DepthAttachment     = &depthAttachment,
             };
 
+            if (TerminalGpu.BeginFrame() is { } renderer)
+            {
+                KsaSceneOutput.Update(renderer);
+            }
+
             commandBuffer.BeginRendering(in renderingInfo);
             try
             {
-                InWorldTerminalManager.Instance?.RecordDrawAll(commandBuffer);
+                InWorldTerminalManager.Instance?.RecordDrawAll(
+                    commandBuffer, colorImage.Format, depthImage.Format, offscreenTarget.Samples);
             }
             finally
             {

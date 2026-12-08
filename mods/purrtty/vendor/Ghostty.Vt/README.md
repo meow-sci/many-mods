@@ -47,6 +47,9 @@ reference, **never** re-vendor wholesale (it would revert the fixes below). Grep
   in place, and the caller's span may point at read-only memory (u8 literals).
 - **`MouseEvent.Modifiers` marshals as u16**; double-free guards on `KeyEvent`/`MouseEvent`
   re-dispose; `MaxScrollback` plumbed (upstream hardcoded 1000 **bytes** — effectively none).
+- **`KeyEncoder.MacosOptionAsAlt`** (default `True`, upstream engine default false): applied
+  with `ghostty_key_encoder_set(OPT_MACOS_OPTION_AS_ALT = 7)` after every `ConfigureFromTerminal`,
+  because `set_from_terminal` resets it. Only macOS engine builds read it. See repo gotcha 43.
 - **Kitty graphics binding is restored** (`KittyGraphics.cs` + `KittyImage*`/`KittyPlacementLayer`
   enums + the `ghostty_kitty_graphics_*` P/Invokes). It was deleted as dead code in 91fedcf and
   rewritten clean against the headers (`include/ghostty/vt/kitty_graphics.h`): a reusable
@@ -60,11 +63,22 @@ reference, **never** re-vendor wholesale (it would revert the fixes below). Grep
   zlib is inflated at transmission) and re-transmitting an image id deletes that id's placements,
   as the kitty spec requires. **Fixed native bug (pre-GA builds):** committing a kitty `o=z`
   (zlib) payload of compressible data memory-corrupted inside `VTWrite` (gotcha 34).
-  `ZlibRealFrame_DecodesToGroundTruth` is the standing regression gate.
+  `ZlibRealFrame_DecodesToGroundTruth` is the standing regression gate. The placement's in-cell
+  offset (`PLACEMENT_DATA_X_OFFSET`/`Y_OFFSET`) is read into `KittyPlacementRenderInfo.OffsetX/OffsetY`.
+- **`GhosttySys.SetPngDecoder`** binds `ghostty_sys_set(GHOSTTY_SYS_OPT_DECODE_PNG)` and `ghostty_alloc`
+  (`NativeMethods.Sys.cs`): the library decodes no PNG itself and rejects `f=100` until a decoder is set.
+  The callback is an `[UnmanagedCallersOnly]` static that copies the managed decoder's RGBA into a buffer
+  from the library's allocator (which then owns it) and never lets an exception cross the boundary.
 - **`KeyEvent.UnshiftedCodepoint` is bound and set for printable keys.** The kitty keyboard
   protocol encoder builds `CSI <code>;<mods>u` from it (no `key.codepoint()` fallback, unlike
   legacy) and emits **nothing** without it — so a Ctrl/Alt+letter dropped silently for any app
-  that enabled the protocol. See `mods/purrtty/docs/gotchas.md` gotcha 3.
+  that enabled the protocol. It is set even when `Text` is, as Ghostty does: without it a
+  typed key under "report all keys as escape codes" encodes as bare text. See
+  `mods/purrtty/docs/gotchas.md` gotchas 3 and 44.
+- **`KeyEvent.ConsumedModifiers`** (`ghostty_key_event_set_consumed_mods`) and
+  **`Terminal.KittyKeyboardFlags`** (`GHOSTTY_TERMINAL_DATA_KITTY_KEYBOARD_FLAGS`) are bound.
+  Shift is consumed when it produced the text, so Shift+W stays `W` under the disambiguate flag;
+  the flags tell the frontend when text keys must be sent as key events (gotcha 44).
 
 **Pruned surface:** binding modules purrtty never calls were removed rather than carried as
 freight (OSC/SGR parsers, `Focus`, `SizeReport`, `BuildInfo`,

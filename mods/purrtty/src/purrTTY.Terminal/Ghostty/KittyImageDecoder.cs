@@ -76,6 +76,21 @@ internal static class KittyImageDecoder
         return output.ToArray();
     }
 
+    /// <summary>
+    /// The PNG decoder installed into libghostty-vt (<see cref="global::Ghostty.Vt.GhosttySys.SetPngDecoder"/>):
+    /// the engine stores only decoded pixels, and without a decoder it rejects every kitty
+    /// transmission with <c>f=100</c>. Null (reject) for anything over <see cref="MaxPixels"/>.
+    /// </summary>
+    internal static global::Ghostty.Vt.DecodedRgbaImage? DecodePngForEngine(ReadOnlySpan<byte> png)
+    {
+        if (DecodePng(png.ToArray(), png.Length) is not { } image)
+        {
+            return null;
+        }
+
+        return new global::Ghostty.Vt.DecodedRgbaImage(image.Width, image.Height, image.Rgba);
+    }
+
     private static DecodedImage? DecodePng(byte[] bytes, int length)
     {
         // StbImageSharp needs an exact-size array; the PNG path is cold (libghostty-vt stores only

@@ -1,5 +1,5 @@
 using PurrTTY.Terminal;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 
 namespace purrTTY.Display.Theming;
 

@@ -159,7 +159,7 @@ files were used.
 | `repoRoot` | Base only. The repository root, relative to the base file. Default: the base file's folder. |
 | `modsDir` | Base only. The folder of mod folders, relative to `repoRoot`. Default `mods`. |
 | `home` | Base only. Folder for everything the harness downloads or generates. Default `.harness`. |
-| `game.path` | The folder that holds `KSA.dll` (or a macOS app bundle, or a folder containing one). Empty: `KSA_GAME_DIR`, then a `ksa` folder in the repository or any folder above it, then the system's usual install folders. |
+| `game.path` | The folder that holds `KSA.dll` (or a macOS app bundle, or a folder containing one). Empty: `KSA_GAME_DIR`, then a `ksa` folder in the repository or any folder above it, then the system's usual install folders (`/Applications` and `~/Applications` on macOS, the installer's `%ProgramFiles%\Ahwoo\Games\Kitten Space Agency` on Windows, none on Linux). |
 | `game.version` | Written to `settings.toml` so the changelog window stays closed, and into generated `meta.toml` files. Empty: read from `KSA.dll`. |
 | `starmap.version`, `starmap.sha256` | A pinned release and its checksum, or `"latest"`. |
 | `instance` | Name of the instance folder. `KSA_AGENT_INSTANCE` and `--instance` override it. |
@@ -474,16 +474,29 @@ The controller and the bridge are plain .NET 10 with no native code, and the thr
 again) are decided in small pure functions (`HostResolver`, `GameLocator`, `ProcessLauncher`) whose every branch
 is exercised by the checks on any machine.
 
-What has actually been run in a game is narrower, and is stated in [What has been run](#what-has-been-run): one
-machine, macOS on Apple silicon, with the community port of the game. On Windows and Linux nothing has been run.
-The first thing to do there is `ksa-agent doctor`, then `setup` and `launch`; the launch result and
+What has actually been run in a game is narrower, and is stated in [What has been run](#what-has-been-run): macOS
+on Apple silicon with the community port of the game, and Windows 11 with the installed game. On Linux nothing has
+been run. The first thing to do there is `ksa-agent doctor`, then `setup` and `launch`; the launch result and
 `ksa-agent logs` say where it stopped if it does.
 
 Video differs by system in three places, again small and checked on any machine: where OBS and its configuration
 are (`ObsLocator`), which OBS source captures one window and how it names the windows it offers
 (`CaptureSources`), and where ffmpeg is (`FfmpegTools.Find`). Only the macOS branches have been run.
 
+On Windows, two things behave differently and are handled: Windows refuses to rename a file over one that is
+open, so `deploy --force` renames a mod file the running game holds (a loaded DLL) aside to
+`.<name>.<id>.replaced` and puts the new one in its place; the old one goes at the next deploy after the game has
+let go of it. And an antivirus scanner holds a freshly unpacked `StarMap.exe` open for a moment, so `setup`
+retries renaming StarMap's unpacked folder into place for a few seconds.
+
 ## What has been run
+
+**On Windows** (December 2026): Windows 11 Pro build 26300, the installed game (v2026.11.25.5949, found in
+`C:\Program Files\Ahwoo\Games\Kitten Space Agency` with no configuration), StarMap 0.5.4 downloaded by `setup`,
+.NET SDK 10.0.301. `doctor`, `setup`, `launch --build` (ready after 23 to 30 s), `restart --build`, `run smoke` (12
+passed), purrTTY's `run terminal`, `run kitty`, `run world` and `run kittybrowser` (all passed), `call`, `shot`,
+`logs` while the game ran, `deploy --force` replacing a DLL the game had loaded, `stop`. The offline checks
+(below) all pass there. Not run on Windows: video, MCP, `launch --load`, two instances side by side.
 
 **In this repository** (December 2026, same machine as below): `ksa-agent --mod sky-fawkes setup`, then
 `launch --build` (game ready after 13.1 s; the build ran `dotnet build mods/sky-fawkes/SkyFawkes.slnx -c Release`
@@ -532,10 +545,9 @@ been loaded (`ksa-agent --mod <name> mods`), not launched.
 
 Not run:
 
-- Anything on Windows or Linux. Beyond the launch itself, the parts that differ there and are covered only by
-  checks against stand-ins: starting through `StarMap.exe` and through `dotnet StarMap.dll`, starting a detached
-  process and finding it again, ending a process tree, `deploy --force` of a changed assembly while the game holds
-  the old one open, and `ksa-agent.cmd`.
+- Anything on Linux. Beyond the launch itself, the parts that differ there and are covered only by checks against
+  stand-ins: starting through `dotnet StarMap.dll`, starting a detached process and finding it again, ending a
+  process tree, and `deploy --force` of a changed assembly while the game holds the old one open.
 - `launch --load <save>`, a `content` folder with files in it, `setup --force`, `starmap.version: "latest"`, two
   instances side by side, and the detection of a failure line in the log of a real failing game.
 - Designs made in the current game build's editor: the ones used were the game's own shipped designs, copied.

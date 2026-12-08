@@ -1,7 +1,7 @@
 using System.Reflection;
 using purrTTY.Display.Configuration;
 using purrTTY.Logging;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 
 namespace purrTTY.Display.Theming;
 

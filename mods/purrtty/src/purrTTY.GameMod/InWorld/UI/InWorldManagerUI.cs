@@ -18,11 +18,11 @@ namespace purrTTY.GameMod.InWorld.UI;
 ///     can be edited at once) carrying the live theme/opacity edits, a live in-place
 ///     grid resize, a rename, and the live placement form. Renders in the <b>main</b>
 ///     ImGui context; placement, theme, opacity, and rename edits are live, and a
-///     size change rebuilds the off-screen texture in place — the shell reflows via
+///     size change resizes the grid in place — the shell reflows via
 ///     a PTY resize (no restart). Table-based
 ///     label/widget layout per the KSA mod conventions.
 /// </summary>
-public sealed class InWorldManagerUI
+public sealed partial class InWorldManagerUI
 {
     private const string PopupId = "In-World Terminals##purrtty_inworld_manager";
     private const float DialogWidth = 600f;
@@ -71,6 +71,7 @@ public sealed class InWorldManagerUI
     private string _draftMode = InWorldTerminalRecord.ModePart;
     private string _draftVehicleId = "";
     private string _draftPartId = "";
+    private int _draftPartIndex;
     private string _draftSubPartId = "";
     private (string Label, ProcessLaunchOptions Options)? _draftShell;
     private string? _draftThemeName;
@@ -98,6 +99,7 @@ public sealed class InWorldManagerUI
     public void Draw()
     {
         DrawManagerWindow();
+        DrawScreenTerminalWindow();
         DrawConfigWindows();
     }
 
@@ -239,7 +241,7 @@ public sealed class InWorldManagerUI
 
             // Optional command auto-run as stdin once the shell starts (e.g. a gatOS flight-computer TUI).
             // Draws its own two rows: the input, then a blank-label row for the History combo.
-            DrawStartupCommandInput();
+            DrawStartupCommandInput(_startupCommandInput, _startupHistoryFilter, "##iw_startup");
 
             ImGuiWidgets.FormRow("Columns");
             ImGui.DragInt("##iw_cols", ref _draftCols, 0.5f, 8, 400, "%d");
@@ -248,7 +250,7 @@ public sealed class InWorldManagerUI
             ImGui.DragInt("##iw_rows", ref _draftRows, 0.5f, 4, 200, "%d");
 
             ImGuiWidgets.FormRow("Theme");
-            DrawThemePicker("##iw_create_theme", ref _draftThemeName);
+            DrawThemePicker("##iw_create_theme", ref _draftThemeName, _themeFilter);
 
             // Anchor radios live in the widget column to share the section's label gutter.
             ImGuiWidgets.FormRow("Anchor");
@@ -266,8 +268,9 @@ public sealed class InWorldManagerUI
             // Part mode: pick the anchor vehicle + part at creation time (same table → same gutter).
             if (_draftMode == InWorldTerminalRecord.ModePart)
             {
-                DrawVehiclePartPicker(_draftVehicleId, _draftPartId, _draftSubPartId,
-                    v => _draftVehicleId = v, p => _draftPartId = p, sp => _draftSubPartId = sp);
+                DrawVehiclePartPicker(_draftVehicleId, _draftPartId, _draftPartIndex, _draftSubPartId,
+                    v => _draftVehicleId = v, (p, i) => (_draftPartId, _draftPartIndex) = (p, i),
+                    sp => _draftSubPartId = sp, onScreen: null);
             }
 
             ImGuiWidgets.EndFormTable();
@@ -430,16 +433,16 @@ public sealed class InWorldManagerUI
                 CommitRename(w);
             }
 
-            // Theme: applied live (colors + font reflow within the current texture).
+            // Theme: applied live (colours and font; the grid rebuilds).
             ImGuiWidgets.FormRow("Theme");
             string? themeName = r.ThemeName;
-            if (DrawThemePicker($"##iw_cfg_theme_{w.Id}", ref themeName) && themeName != null
+            if (DrawThemePicker($"##iw_cfg_theme_{w.Id}", ref themeName, _themeFilter) && themeName != null
                 && _manager.Catalog?.Find(themeName) is { } def)
             {
                 instance.ApplyTheme(def);
             }
 
-            // Grid size: a draft; "Apply size" below rebuilds the texture in place
+            // Grid size: a draft; "Apply size" below resizes the grid in place
             // (the shell reflows via a PTY resize — no restart).
             ImGuiWidgets.FormRow("Columns");
             ImGui.DragInt($"##iw_cfg_cols_{w.Id}", ref w.ResizeCols, 0.5f, 8, 400, "%d");
@@ -447,8 +450,7 @@ public sealed class InWorldManagerUI
             ImGuiWidgets.FormRow("Rows");
             ImGui.DragInt($"##iw_cfg_rows_{w.Id}", ref w.ResizeRows, 0.5f, 4, 200, "%d");
 
-            // Opacity: live, per-pixel transparency baked into the off-screen texture and
-            // composited by the quad over the 3D scene. Reuses the theme's three opacities
+            // Opacity: live; the grid is blended over the 3D scene with these alphas. Reuses the theme's three opacities
             // (Background drives the see-through; Foreground/Cell dim text/cell backgrounds).
             // Session-only — not persisted unless captured into a named theme via "Theme…".
             float bg = instance.BackgroundOpacity;
@@ -577,10 +579,23 @@ public sealed class InWorldManagerUI
             Mode = _draftMode,
             TargetVehicleId = _draftVehicleId,
             TargetPartId = _draftPartId,
+            TargetPartIndex = _draftPartIndex,
             TargetSubPartId = _draftSubPartId,
             Launch = launch,
             ThemeName = _draftThemeName,
         };
+
+        // Anchored to a purrTTY screen (a Flat Terminal part): fill it, and keep filling it.
+        if (_draftMode == InWorldTerminalRecord.ModePart)
+        {
+            Part? screen = VehicleLookup.FindSubPart(
+                VehicleLookup.FindPart(VehicleLookup.Resolve(_draftVehicleId), _draftPartId, _draftPartIndex), _draftSubPartId);
+            if (TerminalScreen.IsScreen(screen))
+            {
+                TerminalScreen.Fit(record, screen!);
+                record.FitScreen = true;
+            }
+        }
 
         if (_manager.Create(record) is null)
         {
@@ -599,16 +614,34 @@ public sealed class InWorldManagerUI
         _draftThemeName = null;
         _draftVehicleId = "";
         _draftPartId = "";
+        _draftPartIndex = 0;
         _draftSubPartId = "";
         _createError = null;
     }
 
     private void DrawPartForm(InWorldTerminalRecord s, float labelWidth)
     {
+        Part? screen = VehicleLookup.FindSubPart(
+            VehicleLookup.FindPart(VehicleLookup.Resolve(s.TargetVehicleId), s.TargetPartId, s.TargetPartIndex), s.TargetSubPartId);
+        bool fitted = s.FitScreen && TerminalScreen.IsScreen(screen);
+
         if (ImGuiWidgets.BeginFormTableFixed("##iw_part_form", labelWidth))
         {
-            DrawVehiclePartPicker(s.TargetVehicleId, s.TargetPartId, s.TargetSubPartId,
-                v => s.TargetVehicleId = v, p => s.TargetPartId = p, sp => s.TargetSubPartId = sp);
+            DrawVehiclePartPicker(s.TargetVehicleId, s.TargetPartId, s.TargetPartIndex, s.TargetSubPartId,
+                v => s.TargetVehicleId = v, (p, i) => (s.TargetPartId, s.TargetPartIndex) = (p, i),
+                sp => s.TargetSubPartId = sp,
+                onScreen: picked =>
+                {
+                    TerminalScreen.Fit(s, picked);
+                    s.FitScreen = true;
+                });
+
+            // Fitted to a screen, the placement just mirrors it (re-seated every frame).
+            if (fitted)
+            {
+                ImGui.BeginDisabled();
+            }
+
             DragRow("Offset X (m)", "##px", s.PartOffsetX, 0.05f, -200f, 200f, v => s.PartOffsetX = v);
             DragRow("Offset Y (m)", "##py", s.PartOffsetY, 0.05f, -200f, 200f, v => s.PartOffsetY = v);
             DragRow("Offset Z (m)", "##pz", s.PartOffsetZ, 0.05f, -200f, 200f, v => s.PartOffsetZ = v);
@@ -617,7 +650,27 @@ public sealed class InWorldManagerUI
             DragRow("Rotation Z (deg)", "##prz", s.PartRotationZ, 0.5f, -180f, 180f, v => s.PartRotationZ = v);
             DragRow("Width (m)", "##pw", s.PartWidthMeters, 0.02f, 0.05f, 100f, v => s.PartWidthMeters = v);
             DragRow("Height (m)", "##ph", s.PartHeightMeters, 0.02f, 0.05f, 100f, v => s.PartHeightMeters = v);
+
+            if (fitted)
+            {
+                ImGui.EndDisabled();
+            }
+
             ImGuiWidgets.EndFormTable();
+        }
+
+        // On a purrTTY screen: fill it (following the part's scale) or place the panel freely.
+        if (TerminalScreen.IsScreen(screen))
+        {
+            bool fit = s.FitScreen;
+            if (ImGui.Checkbox("Fill the screen##iw_fit_screen", ref fit))
+            {
+                s.FitScreen = fit;
+                if (fit)
+                {
+                    TerminalScreen.Fit(s, screen!);
+                }
+            }
         }
     }
 
@@ -656,10 +709,14 @@ public sealed class InWorldManagerUI
     // selecting a part is enough to anchor to it, and its sub-parts populate the
     // separate Sub-part combo — picking "(none)" there de-selects (anchors to the part).
     // Empty vehicle id = the controlled vehicle (the anchor follows the player); empty
-    // part id = that vehicle's first part.
+    // part id = that vehicle's first part. Copies of one part share its id, so a part is
+    // id + index (VehicleLookup.FindPart). Picking a part that carries a purrTTY screen
+    // (TerminalScreen) selects that screen sub-part, and picking a screen calls onScreen
+    // (the configure form fits the panel to it; the create form fits on create).
     private void DrawVehiclePartPicker(
-        string vehicleId, string partId, string subPartId,
-        Action<string> setVehicle, Action<string> setPart, Action<string> setSubPart)
+        string vehicleId, string partId, int partIndex, string subPartId,
+        Action<string> setVehicle, Action<string, int> setPart, Action<string> setSubPart,
+        Action<Part>? onScreen)
     {
         var vehicles = VehicleLookup.GetAll();
 
@@ -674,33 +731,47 @@ public sealed class InWorldManagerUI
         if (ImGuiWidgets.FilterCombo("##iw_vehicle", vPreview, _vehicleFilter, vItems, out string? pickedV) && pickedV != null)
         {
             setVehicle(pickedV);
-            setPart(string.Empty);
+            setPart(string.Empty, 0);
             setSubPart(string.Empty);
         }
 
         var resolved = VehicleLookup.Resolve(vehicleId);
 
-        // Part: top-level parts only (sub-parts go in their own combo below).
+        // Part: top-level parts only (sub-parts go in their own combo below). Key "index:id".
         var pItems = new List<(string Key, string Label)> { ("", "(auto: first part)") };
         if (resolved != null)
         {
             foreach (Part p in resolved.Parts.Parts)
             {
-                pItems.Add((p.Id, PartLabel(p)));
+                int index = VehicleLookup.IndexOf(resolved, p);
+                pItems.Add(($"{index}:{p.Id}", PartLabel(p, index)));
             }
         }
 
         ImGuiWidgets.FormRow("Part");
-        string pPreview = string.IsNullOrEmpty(partId) ? "(auto: first part)" : partId;
+        string pPreview = string.IsNullOrEmpty(partId) ? "(auto: first part)" : PartIdLabel(partId, partIndex);
         if (ImGuiWidgets.FilterCombo("##iw_part", pPreview, _partFilter, pItems, out string? pickedP) && pickedP != null)
         {
-            setPart(pickedP);
-            setSubPart(string.Empty);
+            int colon = pickedP.IndexOf(':');
+            int pickedIndex = colon > 0 && int.TryParse(pickedP.AsSpan(0, colon), out int n) ? n : 0;
+            string pickedId = colon > 0 ? pickedP[(colon + 1)..] : pickedP;
+            setPart(pickedId, pickedIndex);
+            Part? pickedPart = VehicleLookup.FindPart(resolved, pickedId, pickedIndex);
+            Part? pickedScreen = TerminalScreen.Find(pickedPart);
+            if (pickedScreen != null && !ReferenceEquals(pickedScreen, pickedPart))
+            {
+                setSubPart(pickedScreen.Id);
+                onScreen?.Invoke(pickedScreen);
+            }
+            else
+            {
+                setSubPart(string.Empty);
+            }
         }
 
         // Sub-part: children of the selected top-level part. "(none)" de-selects
         // (anchors to the part itself); disabled until a specific part is picked.
-        Part? selectedPart = FindTopLevelPart(resolved, partId);
+        Part? selectedPart = VehicleLookup.FindPart(resolved, partId, partIndex);
         var spItems = new List<(string Key, string Label)> { ("", "(none: the part itself)") };
         if (selectedPart != null)
         {
@@ -721,6 +792,11 @@ public sealed class InWorldManagerUI
         if (ImGuiWidgets.FilterCombo("##iw_subpart", spPreview, _subPartFilter, spItems, out string? pickedSP) && pickedSP != null)
         {
             setSubPart(pickedSP);
+            Part? pickedSub = VehicleLookup.FindSubPart(selectedPart, pickedSP);
+            if (TerminalScreen.IsScreen(pickedSub))
+            {
+                onScreen?.Invoke(pickedSub!);
+            }
         }
 
         if (noPart)
@@ -729,33 +805,15 @@ public sealed class InWorldManagerUI
         }
     }
 
-    private static Part? FindTopLevelPart(Vehicle? vehicle, string partId)
-    {
-        if (vehicle == null || string.IsNullOrEmpty(partId))
-        {
-            return null;
-        }
-
-        foreach (Part p in vehicle.Parts.Parts)
-        {
-            if (p.Id == partId)
-            {
-                return p;
-            }
-        }
-
-        return null;
-    }
-
     // The free-typed startup-command box (its own labeled row) plus, on the row below under
     // a blank label cell, a full-width "History" filter-combo that recalls previously used
     // values (purrTTY.Display.Configuration.StartupCommandHistory, loaded once and cached —
     // no per-frame file IO). Picking an entry fills the input; the value itself is recorded
     // to history only on a successful create (CreateFromDraft).
-    private void DrawStartupCommandInput()
+    private void DrawStartupCommandInput(ImInputString input, ImInputString historyFilter, string id)
     {
         ImGuiWidgets.FormRow("Startup command");
-        ImGui.InputText("##iw_startup", _startupCommandInput, ImGuiInputTextFlags.None);
+        ImGui.InputText(id, input, ImGuiInputTextFlags.None);
 
         ImGuiWidgets.FormRow(string.Empty);
 
@@ -772,9 +830,9 @@ public sealed class InWorldManagerUI
             items.Add((cmd, cmd));
         }
 
-        if (ImGuiWidgets.FilterCombo("##iw_startup_history", "History", _startupHistoryFilter, items, out string? picked) && picked != null)
+        if (ImGuiWidgets.FilterCombo(id + "_history", "History", historyFilter, items, out string? picked) && picked != null)
         {
-            _startupCommandInput.SetValue(picked);
+            input.SetValue(picked);
         }
 
         if (!hasHistory)
@@ -785,7 +843,7 @@ public sealed class InWorldManagerUI
 
     // Returns true (with the picked name) when a theme is chosen this frame. Draws a
     // filtered combo over the catalog; an empty preview means "(default)".
-    private bool DrawThemePicker(string id, ref string? selected)
+    private bool DrawThemePicker(string id, ref string? selected, ImInputString filter)
     {
         var items = new List<(string Key, string Label)>();
         if (_manager.Catalog is { } catalog)
@@ -801,7 +859,7 @@ public sealed class InWorldManagerUI
             }
         }
 
-        if (ImGuiWidgets.FilterCombo(id, selected ?? "(default)", _themeFilter, items, out string? picked) && picked != null)
+        if (ImGuiWidgets.FilterCombo(id, selected ?? "(default)", filter, items, out string? picked) && picked != null)
         {
             selected = picked;
             return true;
@@ -892,6 +950,13 @@ public sealed class InWorldManagerUI
 
     private static string PartLabel(Part p)
         => string.IsNullOrEmpty(p.DisplayName) ? p.Id : $"{p.DisplayName} ({p.Id})";
+
+    // A top-level part's label; copies after the first get " #2", " #3", ...
+    private static string PartLabel(Part p, int index)
+        => index == 0 ? PartLabel(p) : $"{PartLabel(p)} #{index + 1}";
+
+    private static string PartIdLabel(string partId, int index)
+        => index == 0 ? partId : $"{partId} #{index + 1}";
 
     // Drag row: assumes it runs inside a BeginFormTable; emits a FormRow then a DragFloat.
     private static void DragRow(string label, string id, float value, float speed, float min, float max, Action<float> set)

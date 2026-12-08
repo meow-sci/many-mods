@@ -1,9 +1,12 @@
 using System.Diagnostics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
+using purrTTY.Display.Diagnostics;
+using purrTTY.Display.Rendering;
 using purrTTY.Display.Theming;
 using purrTTY.Logging;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
+using TerminalKit.Text.Grid;
 using PurrTTY.Terminal.Sessions;
 using TerminalTheme = PurrTTY.Terminal.TerminalTheme;
 
@@ -60,9 +63,10 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
     private float _cellWidth = 8f;
     private float _cellHeight = 16f;
 
-    // GPU texture cache for kitty-graphics images (render-thread only). Created
-    // lazily the first frame this window shows an image; disposed with the window.
-    private ImageTextureCache? _imageCache;
+    // The TerminalKit grid (instances, GPU buffers and kitty image textures) this window draws its
+    // active tab with. Created on the first frame with a session; null if the font engine could not
+    // start (logged once). Switching tabs frees the previous tab's image textures (ids are per terminal).
+    private TerminalGridView? _grid;
 
     public int Id { get; }
     public SessionManager Sessions { get; }
@@ -93,6 +97,16 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
     public bool IsContextMenuOpen { get; private set; }
 
     public string Title => Sessions.ActiveSession?.Title ?? "purrTTY";
+
+    /// <summary>Top-left of the terminal grid on screen (ImGui display coordinates) last frame.</summary>
+    public float2 GridOrigin { get; private set; }
+
+    /// <summary>One cell's size in ImGui display units (the grid's pixel cell over the framebuffer scale).</summary>
+    public float2 CellSize => new(_cellWidth, _cellHeight);
+
+    /// <summary>The window's TerminalKit grid: quads last built, rows rebuilt last frame (tests, perf HUD).</summary>
+    public (int Quads, int RowsRebuilt, long GpuBytes) GridStats =>
+        (_grid?.Geometry.Count ?? 0, _grid?.RowsRebuilt ?? 0, _grid?.GpuBytes ?? 0L);
 
     public float2 LastKnownPosition { get; private set; }
     public float2 LastKnownSize { get; private set; }
@@ -179,6 +193,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         // a foreach through the interface allocates an enumerator (this and the
         // loops in Render run every frame / on the hidden-drain cadence).
         var sessions = Sessions.Sessions;
+        using var vt = GameProfiler.Cpu(CpuRow.Vt);
         for (int i = 0; i < sessions.Count; i++)
         {
             sessions[i].Surface.BuildFrame();
@@ -304,8 +319,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
             return;
         }
 
-        float fontSize = Settings.FontSize;
-        var fonts = ResolveFontsCached(fontSize);
+        var fontOptions = UpdateFontMetrics(Settings.FontSize);
 
         // Lock mode: while unfocused the window takes no mouse input at all, so
         // clicks (and hover) fall through to whatever is beneath — game world or
@@ -383,6 +397,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         }
 
         ImGui.Begin(_imguiName, flags);
+        TrackViewportScale();
         ImGui.PopStyleVar(2);
 
         UpdateFocusState(ImGui.IsWindowFocused());
@@ -401,13 +416,14 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
 
         var canvasPos = ImGui.GetCursorScreenPos();
         var avail = ImGui.GetContentRegionAvail();
+        GridOrigin = canvasPos;
 
         // The window background is fully transparent while chrome is hidden, so
         // paint the terminal area itself with the theme background.
         if (!showChrome && Settings.BackgroundOpacity > 0f && avail.X > 0f && avail.Y > 0f)
         {
             var fill = Settings.Colors.Background.WithAlpha((byte)Math.Clamp(Settings.BackgroundOpacity * 255f, 0f, 255f));
-            ImGui.GetWindowDrawList().AddRectFilled(canvasPos, canvasPos + avail, FrameGridRenderer.ToU32(fill));
+            ImGui.GetWindowDrawList().AddRectFilled(canvasPos, canvasPos + avail, ImColors.ToU32(fill));
         }
 
         int cols = Math.Max(1, (int)(avail.X / _cellWidth));
@@ -421,28 +437,34 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
             _hadSessions = true;
             _sessionStartError = null;
 
-            if (cols != session.Surface.Cols || rows != session.Surface.Rows)
+            bool cellPxChanged = _cellPxW != session.ReportedCellPixelWidth || _cellPxH != session.ReportedCellPixelHeight;
+            if (cols != session.Surface.Cols || rows != session.Surface.Rows || cellPxChanged)
             {
-                session.Surface.Resize(cols, rows, (int)_cellWidth, (int)_cellHeight);
+                // The cell size goes to the engine (CSI 14t/16t replies, kitty placement geometry) and
+                // to the PTY (winsize pixels) in framebuffer pixels, the grid's own resolution.
+                session.Surface.Resize(cols, rows, _cellPxW, _cellPxH);
                 session.UpdateTerminalDimensions(cols, rows);
-                session.ProcessManager.Resize(cols, rows);
+                session.ProcessManager.Resize(cols, rows, _cellPxW, _cellPxH);
+                session.ReportedCellPixelWidth = _cellPxW;
+                session.ReportedCellPixelHeight = _cellPxH;
                 Sessions.UpdateLastKnownTerminalDimensions(cols, rows);
             }
 
-            // The engine's mouse encoder maps pixels to cells by dividing by
-            // *integer* cell metrics, so the surface size must be the integer
-            // product (cols * truncated width). Passing the truncated
-            // fractional product instead makes reported cells drift right as x
-            // grows (see HandleAppMouse, which synthesizes matching pixels).
-            int mouseCellW = Math.Max(1, (int)_cellWidth);
-            int mouseCellH = Math.Max(1, (int)_cellHeight);
-            session.Surface.SetMouseGeometry(cols * mouseCellW, rows * mouseCellH, mouseCellW, mouseCellH);
+            // The engine's mouse encoder maps pixels to cells by dividing by integer
+            // cell metrics: the same framebuffer cell the engine was resized with
+            // (see HandleAppMouse, which maps the pointer into it).
+            session.Surface.SetMouseGeometry(cols * _cellPxW, rows * _cellPxH, _cellPxW, _cellPxH);
 
             long buildStart = Stopwatch.GetTimestamp();
             // The visible tab decodes kitty images; background tabs (ticked further down)
             // skip the per-change hash + decode work nothing would upload (perf plan P5).
             session.Surface.DecodeKittyImages = true;
-            var frame = session.Surface.BuildFrame();
+            TerminalFrame frame;
+            using (GameProfiler.Cpu(CpuRow.Vt))
+            {
+                frame = session.Surface.BuildFrame();
+            }
+
             long submitStart = Stopwatch.GetTimestamp();
 
             // An unfocused window draws a steady hollow cursor (classic terminal
@@ -450,30 +472,26 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
             // that input currently goes elsewhere, which matters in lock mode.
             bool cursorOn = !_hasFocus || !frame.Cursor.Blinking || cursorBlinkOn;
 
-            // Kitty graphics: upload any newly-decoded images (render thread) and
-            // draw below-text placements (z < 0) under the grid, above-text ones
-            // (z >= 0) over it. Empty/zero-cost when the frame has no images.
+            // The grid itself: TerminalKit instances rebuilt for changed rows only (kitty images are
+            // quads of the same grid, in their z layers), queued as one ImGui draw callback.
             var imageDrawList = ImGui.GetWindowDrawList();
-            if (frame.ImagePlacements.Length > 0 || frame.NewImages.Length > 0)
+            _grid ??= TerminalGridView.Create(GridSurface.Screen);
+            if (_grid != null)
             {
-                _imageCache ??= new ImageTextureCache();
-                _imageCache.BeginFrame();
-                _imageCache.Upload(frame.NewImages);
-                KittyImageRenderer.Draw(
-                    frame, _imageCache, imageDrawList, canvasPos, _cellWidth, _cellHeight,
-                    cols, rows, Settings.ForegroundOpacity, belowText: true);
-            }
+                var style = new GridStyle
+                {
+                    ForegroundOpacity = Settings.ForegroundOpacity,
+                    BackgroundOpacity = Settings.CellBackgroundOpacity,
+                    SelectionColor = _selectionColor,
+                    CursorBlinkOn = cursorOn,
+                    Focused = _hasFocus,
+                };
+                using (GameProfiler.Cpu(CpuRow.Text))
+                {
+                    _grid.Build(session.Surface, frame, fontOptions, style);
+                }
 
-            var renderStats = FrameGridRenderer.Render(
-                frame, imageDrawList, canvasPos,
-                _cellWidth, _cellHeight, fonts, fontSize, _selectionColor, cursorOn,
-                Settings.ForegroundOpacity, Settings.CellBackgroundOpacity, _hasFocus);
-
-            if (_imageCache is not null && frame.ImagePlacements.Length > 0)
-            {
-                KittyImageRenderer.Draw(
-                    frame, _imageCache, imageDrawList, canvasPos, _cellWidth, _cellHeight,
-                    cols, rows, Settings.ForegroundOpacity, belowText: false);
+                _grid.AddToDrawList(imageDrawList, canvasPos);
             }
 
             if (ShowPerfHud)
@@ -482,8 +500,8 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                     session, canvasPos, avail, cols, rows,
                     Stopwatch.GetElapsedTime(buildStart, submitStart).TotalMilliseconds,
                     Stopwatch.GetElapsedTime(submitStart).TotalMilliseconds,
-                    renderStats, frame.ImagePlacements.Length, _imageCache?.Count ?? 0,
-                    frame.NewImages.Length, _imageCache?.EstimatedVramBytes ?? 0L);
+                    _grid?.Geometry.Count ?? 0, _grid?.RowsRebuilt ?? 0, _grid?.GpuBytes ?? 0L, frame.ImagePlacements.Length,
+                    frame.NewImages.Length);
             }
         }
         else if (_hadSessions && Sessions.SessionCount == 0)
@@ -516,6 +534,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
                 // Nothing uploads a background tab's kitty pixels — skip the hash + decode
                 // until it becomes the active tab again (the surface re-scans on re-enable).
                 allSessions[i].Surface.DecodeKittyImages = false;
+                using var vt = GameProfiler.Cpu(CpuRow.Vt);
                 allSessions[i].Surface.BuildFrame();
             }
         }
@@ -563,7 +582,7 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         {
             var border = Settings.Colors.Foreground.WithAlpha((byte)Math.Clamp(Settings.BorderOpacity * 255f, 0f, 255f));
             ImGui.GetForegroundDrawList().AddRect(
-                windowPos, windowPos + windowSize, FrameGridRenderer.ToU32(border), thickness: BorderThickness);
+                windowPos, windowPos + windowSize, ImColors.ToU32(border), thickness: BorderThickness);
         }
 
         ImGui.End();
@@ -792,7 +811,8 @@ public sealed partial class TerminalWindow : IDisposable, INamedTerminal
         _disposed = true;
         IsOpen = false;
         TerminalTargetRegistry.Unregister(this);
-        _imageCache?.Dispose();
+        _grid?.Dispose();
+        _grid = null;
         Sessions.Dispose();
     }
 }

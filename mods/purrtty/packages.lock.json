@@ -8,6 +8,12 @@
         "resolved": "2.4.2",
         "contentHash": "D2X9ojVjqbqdqWVK3VQETrEb56yVoXxtEp6tP5UvW0PP+bA4uJiswqOxF8GhH02ECwyevUa9vwhwdLzyXfksbw=="
       },
+      "Microsoft.Windows.Console.ConPTY": {
+        "type": "Direct",
+        "requested": "[1.25.261109001, )",
+        "resolved": "1.25.261109001",
+        "contentHash": "FH1MRt/Tp3fbu+9qKs02YPZC5I7x5gx/1MmARdiHHAmkjklDdpIDgfwW1A3d70LbeIgx5KgMcLjzipwbquKViw=="
+      },
       "ModMenu.Attributes": {
         "type": "Direct",
         "requested": "[1.0.1, )",
@@ -49,6 +55,7 @@
       "purrtty.display": {
         "type": "Project",
         "dependencies": {
+          "TerminalKit.Brutal": "[1.0.0, )",
           "Tomlyn": "[2.3.0, )",
           "purrTTY.Terminal": "[1.0.0, )"
         }
@@ -64,8 +71,24 @@
         "dependencies": {
           "Ghostty.Vt": "[1.0.0, )",
           "StbImageSharp": "[2.30.15, )",
+          "TerminalKit.Model": "[1.0.0, )",
           "purrTTY.CustomShellContract": "[1.0.0, )",
           "purrTTY.Logging": "[1.0.0, )"
+        }
+      },
+      "terminalkit.brutal": {
+        "type": "Project",
+        "dependencies": {
+          "TerminalKit.Text": "[1.0.0, )"
+        }
+      },
+      "terminalkit.model": {
+        "type": "Project"
+      },
+      "terminalkit.text": {
+        "type": "Project",
+        "dependencies": {
+          "TerminalKit.Model": "[1.0.0, )"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {

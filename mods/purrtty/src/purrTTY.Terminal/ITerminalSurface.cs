@@ -1,5 +1,5 @@
 using PurrTTY.Terminal.Input;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 
 namespace PurrTTY.Terminal;
 
@@ -91,6 +91,12 @@ public interface ITerminalSurface : IDisposable
     /// <summary>Sets surface geometry used to map mouse pixel coords to cells.</summary>
     void SetMouseGeometry(int surfacePixelWidth, int surfacePixelHeight, int cellPixelWidth, int cellPixelHeight);
 
+    /// <summary>
+    /// The kitty keyboard protocol flags the app has pushed (<see cref="Input.KittyKeyboardFlags"/>);
+    /// <see cref="Input.KittyKeyboardFlags.None"/> is legacy encoding.
+    /// </summary>
+    KittyKeyboardFlags KittyKeyboardFlags { get; }
+
     /// <summary>True when the app has enabled bracketed paste mode.</summary>
     bool IsBracketedPasteEnabled { get; }
 
@@ -111,6 +117,13 @@ public interface ITerminalSurface : IDisposable
     ///     new bytes. Default true. (gatOS PERF_IMPROVEMENT_PLAN.md P5)
     /// </summary>
     bool DecodeKittyImages { get; set; }
+
+    /// <summary>
+    ///     Re-emits every visible kitty image in <see cref="TerminalFrame.NewImages"/> on the next
+    ///     <see cref="BuildFrame"/> (re-decoding the stored payloads), for a renderer that lost its
+    ///     textures: evicted while hidden, or a view that switched to this terminal. Tick thread.
+    /// </summary>
+    void ResendImages();
 
     /// <summary>Applies queued input and returns the current frame snapshot.</summary>
     TerminalFrame BuildFrame();

@@ -1,9 +1,9 @@
 ---
 type: Research
 title: "Direct-Vulkan renderer feasibility"
-description: "Feasibility analysis of rendering the terminal grid with an instanced Vulkan glyph pipeline instead of ImGui draw lists."
-tags: [vulkan, rendering, research]
-status: draft
+description: "Feasibility analysis of rendering the terminal grid with an instanced Vulkan glyph pipeline instead of ImGui draw lists; superseded by the TerminalKit renderer (text-renderer.md)."
+tags: [vulkan, rendering, research, history]
+status: deprecated
 ---
 
 # Direct-Vulkan Terminal Renderer — Feasibility

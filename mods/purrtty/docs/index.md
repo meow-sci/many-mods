@@ -2,7 +2,7 @@
 okf_version: "0.2"
 ---
 
-purrTTY is the in-game terminal emulator mod (libghostty-vt engine, ImGui and in-world display); repository-wide docs (build layer, distribution, releases, CI, commits) are in [../../../docs/](../../../docs/index.md).
+purrTTY is the in-game terminal emulator mod (libghostty-vt engine, TerminalKit text renderer, ImGui windows and in-world panels); repository-wide docs (build layer, distribution, releases, CI, commits) are in [../../../docs/](../../../docs/index.md).
 
 # purrTTY knowledge bundle
 
@@ -11,15 +11,17 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 ## Orientation
 
 * [purrTTY overview](overview.md) - What purrTTY does, how its projects fit together, what it ships, and how to build, test and run it from the repository root.
-* [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt comes from.
-* [Testing purrTTY in the game](game-tests.md) - The harness bridge commands (open a terminal, type, read the screen) and the terminal scenario that opens an OS shell and a Game Console shell.
-* [Code navigation](code-navigation.md) - File-by-file map of the binding, backend, frontend, PTY layer, game mod, custom shells, in-world subsystem and layouts.
-* [How-to recipes](how-to.md) - Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, theming, layouts, startup commands and deploying.
+* [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt and fontstack libraries come from.
+* [Testing purrTTY in the game](game-tests.md) - The harness bridge commands (open a terminal, type, read the screen, kitty images, renderer and memory figures, profiler rows, pointing into the grid) and the terminal, htop, world, profiler, kitty and kittybrowser scenarios.
+* [Code navigation](code-navigation.md) - File-by-file map of the binding, backend, frontend, text renderer (TerminalKit), PTY layer, game mod, custom shells, in-world subsystem and layouts.
+* [How-to recipes](how-to.md) - Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, terminals on the Flat Terminal part, theming, layouts, startup commands and deploying.
 
 ## Design
 
-* [purrTTY architecture](architecture.md) - The three-layer design (ImGui frontend, renderer-neutral backend, vendored libghostty-vt binding), project dependencies, named terminals, in-world terminals and layouts.
-* [Key behaviors and gotchas](gotchas.md) - Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, input encoding, kitty graphics, in-world teardown and transparency, layout persistence.
+* [purrTTY architecture](architecture.md) - The three-layer design (ImGui frontend drawing with TerminalKit, renderer-neutral backend, vendored libghostty-vt binding), project dependencies, named terminals, in-world terminals and layouts.
+* [Text renderer (TerminalKit grid, FreeType + HarfBuzz)](text-renderer.md) - How purrTTY draws terminal text and kitty images with TerminalKit: layers, per-frame data flow for windows and in-world panels, font resolution order, sprite glyphs and their alpha model, atlases and their growth, kitty image textures (uploads, budget, eviction), DPI, zero-allocation rules, threading and GPU memory.
+* [Profiling purrTTY in the game](profiling.md) - purrTTY's main-thread and GPU rows in KSA's own profiler (View > Profiler): which hook each measures, where it sits, its cost when closed, and reading it in a harness run.
+* [Key behaviors and gotchas](gotchas.md) - Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, the bundled Windows ConPTY, input encoding, kitty graphics, in-world teardown, transparency, frame tick and HDR brightness, layout persistence, the TerminalKit text renderer.
 
 ## Compatibility
 
@@ -40,8 +42,6 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 * [Terminal audio plan](plans/AUDIO_PLAN.md) - Plan to route terminal audio from the escape stream through the OSC sidecar to KSA's FMOD sound system.
 * [Sixel graphics plan](plans/SIXEL_PLAN.md) - Plan to decode sixel DCS streams and render them through the existing kitty-graphics image path.
 * [Kitty graphics plan](plans/KITTY_PLAN.md) - Kitty graphics protocol support: phases 0-1 (spike, MVP) are done; Unicode virtual placeholders and polish remain.
-* [Direct-Vulkan renderer feasibility](plans/LIBGHOSTTY_VULKAN_FEASIBILITY.md) - Feasibility analysis of rendering the terminal grid with an instanced Vulkan glyph pipeline instead of ImGui draw lists.
-* [Direct-Vulkan renderer plan](plans/LIBGHOSTTY_VULKAN_PLAN.md) - Phased plan, pending go-ahead, for a hybrid offscreen Vulkan glyph grid presented inside the ImGui window.
 * [Frame reader caveats](plans/GHOSTTY_REFACTOR_TODOs.md) - Known limitation: the render frame reader omits hyperlink, semantic-prompt, protected and kitty data per cell.
 * [purrOS idea](plans/OS_IDEA.md) - Goals for a real minimal operating system, using a distro package manager, as an in-game use of the terminal.
 * [purrOS analysis](plans/OS_ANALYSIS.md) - Research and architecture decision for a minimal OS as a standalone KSA mod with purrTTY as its terminal UI.
@@ -49,6 +49,8 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 
 ## Historical (done, retired or superseded)
 
+* [Direct-Vulkan renderer feasibility](plans/LIBGHOSTTY_VULKAN_FEASIBILITY.md) - Feasibility analysis of rendering the terminal grid with an instanced Vulkan glyph pipeline instead of ImGui draw lists; superseded by the TerminalKit renderer (text-renderer.md).
+* [Direct-Vulkan renderer plan](plans/LIBGHOSTTY_VULKAN_PLAN.md) - Phased plan for a hybrid offscreen Vulkan glyph grid presented inside the ImGui window; superseded by the TerminalKit renderer, which draws in an ImGui draw-list callback instead (text-renderer.md).
 * [Feature tracking (pre-libghostty)](FEATURE_TRACKING.md) - Feature status of the retired bespoke VT emulator compared with the TypeScript reference; superseded by the libghostty-vt migration.
 * [RPC terminal sequences](RPC_TERM_SEQUENCES.md) - Custom CSI and OSC 1010 sequences of the retired escape-sequence RPC that drove game actions from a shell.
 * [libghostty-vt migration plan](plans/LIBGHOSTTY_ANALYSIS.md) - Plan, now implemented, to replace the bespoke VT emulator with vendored libghostty-vt.

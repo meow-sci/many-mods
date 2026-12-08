@@ -51,6 +51,19 @@ public sealed class KeyEvent : IDisposable
         set { _modifiers = value; NativeMethods.ghostty_key_event_set_mods(_handle, value); }
     }
 
+    private ushort _consumedModifiers;
+    /// <summary>
+    /// purrtty addition: the modifiers the platform used to produce <see cref="Text"/>
+    /// (Shift for "W", GHOSTTY_MODS_* values). The kitty encoder leaves consumed
+    /// modifiers out when it decides whether a key is plain text: without this,
+    /// Shift+W under the disambiguate flag encodes as <c>CSI 119;2u</c> instead of "W".
+    /// </summary>
+    public ushort ConsumedModifiers
+    {
+        get => _consumedModifiers;
+        set { _consumedModifiers = value; NativeMethods.ghostty_key_event_set_consumed_mods(_handle, value); }
+    }
+
     private uint _unshiftedCodepoint;
     /// <summary>
     /// The key's codepoint with shift unapplied (e.g. 'r' for the R key). The

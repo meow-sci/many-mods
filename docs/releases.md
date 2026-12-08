@@ -36,7 +36,9 @@ are left alone.
 
 Native build inputs are released here too, under their own tags: `libghostty-vt-<version>` (a zip of the
 libghostty-vt libraries for every platform, built by `.github/workflows/libghostty-vt.yml`, see
-[natives/libghostty-vt/README.md](../natives/libghostty-vt/README.md)). They are not mods, are never cleaned
+[natives/libghostty-vt/README.md](../natives/libghostty-vt/README.md)) and `fontstack-ft<freetype>-hb<harfbuzz>`
+(one FreeType + HarfBuzz library per platform, built by `.github/workflows/fontstack.yml`, see
+[natives/fontstack/README.md](../natives/fontstack/README.md)). They are not mods, are never cleaned
 up, and a published one is never replaced; mods download and checksum them at build time.
 
 ## What triggers a mod's workflow

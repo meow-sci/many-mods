@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Key behaviors and gotchas"
-description: "Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, input encoding, kitty graphics, in-world teardown and transparency, layout persistence."
+description: "Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, the bundled Windows ConPTY, input encoding, kitty graphics, in-world teardown, transparency, frame tick and HDR brightness, layout persistence, the TerminalKit text renderer."
 tags: [gotchas, design, threading, rendering]
 ---
 
@@ -131,17 +131,33 @@ tags: [gotchas, design, threading, rendering]
 
 15. **Perf HUD for render diagnostics.** Window menu → "Show performance HUD"
     (`TerminalWindow.ShowPerfHud`, all windows) overlays per-tick numbers: engine write / update /
-    populate ms (`GhosttyTerminalSurface.LastFrameStats`), ImGui submit ms, dirty state
-    (clean/partial/full/sync-hold), PTY MB/s, and the renderer's draw-call breakdown
-    (`GridRenderStats`). Use it before optimizing anything further.
+    populate ms (`GhosttyTerminalSurface.LastFrameStats`), submit ms (grid build + draw-list queuing), dirty state
+    (clean/partial/full/sync-hold), PTY MB/s, and the grid's quad count, rows rebuilt this frame and
+    instance-buffer size (`grid quads:… rows:… buf:…KB`). Use it before optimizing anything further.
 
 16. **The Unix PTY backend is deliberately fork-free.** `UnixPtySpawner` uses
     `posix_openpt` + `posix_spawnp` (SETSID + addopen of the slave onto stdin → the child acquires
-    the pty as controlling terminal on both Linux and macOS; SETSIGDEF/SETSIGMASK reset signal
+    the pty as controlling terminal; on macOS only through the bash shim below; SETSIGDEF/SETSIGMASK reset signal
     state because .NET ignores SIGPIPE process-wide and SIG_IGN survives exec, which would break
     pipelines in the shell). Never switch this to `fork()`/`forkpty()`: forking the multi-GB,
     heavily-threaded game process risks allocator-lock deadlocks in the child and ENOMEM under
     strict overcommit. Hard-won specifics encoded in the implementation:
+    - **macOS needs a shim for the controlling terminal.** XNU's `posix_spawn` runs the file actions
+      before `POSIX_SPAWN_SETSID` (glibc and musl run setsid first), so the slave is opened while the
+      child is still in the game's session and setsid then leaves it with no controlling terminal:
+      `/dev/tty` fails with ENXIO (atuin's up-arrow search: "device not configured: /dev/tty"), ^C/^Z
+      signal nothing and closing the master sends no SIGHUP. `tty` still prints the slave, because it
+      is only `ttyname(0)`. Every macOS spawn therefore runs `/bin/bash --noprofile --norc -c
+      UnixPtySpawner.MacCttyShimScript`, which opens the slave without `O_NOCTTY` as the new session
+      leader (attaching it) and `exec -a`s the real program, keeping the pid. A program that does
+      not resolve is spawned directly so it still fails as `ProcessStartException`. `Spawn` then
+      waits (a few ms, 2 s cap) until `tcgetpgrp` on the master reports the child's group: a master
+      closed before the shim's open would leave the shim blocked in that open forever, waiting for a
+      carrier, and out of reach of any hangup (`ClosingMaster_WithoutStop_HangsUpShell` caught it).
+      `UnixProcessManagerTests.Pty_IsTheControllingTerminal_SoDevTtyOpens`,
+      `CtrlC_InterruptsTheForegroundProcessGroup` and `MacLoginShellTests` (login path) guard it.
+      The first two probe under `/bin/dash`: macOS's `/bin/sh` is bash, which opens the tty itself
+      at startup and so acquires it even without the shim, hiding the bug (zsh, dash and python do not).
     - **winsize must be set on a slave fd** (parent opens the slave `O_NOCTTY`, ioctls, closes it
       after spawn) — set on the master before the slave ever opens, it does not stick.
     - **`ioctl` is variadic and Apple arm64 passes variadic args on the stack** — a plain 3-arg
@@ -168,6 +184,18 @@ tags: [gotchas, design, threading, rendering]
       `SessionManager.RestartSession` can reuse the manager.
     - Working directory uses `posix_spawn_file_actions_addchdir_np` (glibc ≥ 2.29 / macOS ≥ 10.15)
       with a graceful skip when the entry point is missing.
+    - **macOS interactive shells start as login shells through `login(1)`** (`MacLoginShell`), as in
+      Terminal.app, iTerm2 and Ghostty: `/usr/bin/login [-q] -flp $USER /bin/bash --noprofile --norc
+      -c "exec -l <shell>"`. Without it zsh skips `/etc/zprofile` (path_helper), `~/.zprofile` and
+      `~/.zlogin`, and the game's launchd environment leaves PATH bare. Only a known shell with no
+      command (`-c`) or script operand is wrapped; `sh -c …` starts unchanged. Linux keeps non-login
+      shells (the desktop session already sourced `~/.profile`); WSL already starts a login shell.
+      - The tracked pid is `login`, which is setuid root and waits for the shell. The shell leads its
+        own process group, so `StopAsync` signals login's children (`proc_listchildpids`) and their
+        groups before login's group. `MacLoginShellTests` guards the login shell and the teardown.
+      - Without `login(1)` or a user name, the fallback starts the shell with a `-` argv[0].
+      - macOS sessions start in the home directory (`GhosttySessionManagerFactory`); other
+        platforms keep the game's directory.
 
 17. **The drag-selection anchor is a tracked grid ref, never an untracked one.** An untracked
     `GridRef` is a raw page-node pointer valid only until the next mutating engine call — PTY bytes
@@ -295,8 +323,8 @@ tags: [gotchas, design, threading, rendering]
     - **While click-through, hover must not reveal chrome** (`showChrome` gates on `!clickThrough`)
       — chrome the mouse cannot interact with reads as a bug.
     - **Focus visuals never touch layout** (gotcha 8): the focus/hover border is an
-      `AddRect` on the foreground draw list; the unfocused cursor is rendered by
-      `FrameGridRenderer` as a steady hollow box (shape forced when `windowFocused` is false).
+      `AddRect` on the foreground draw list; the unfocused cursor is drawn by TerminalKit's
+      `GridBuilder` as a steady hollow box (shape forced when `GridStyle.Focused` is false).
     - **Cursor style/blink is the engine default, not a frontend override.**
       `Surface.SetCursorStyle` (pushed in `WireSession` and on menu change) sets libghostty's
       default style/blink: it applies immediately while the app has not issued DECSCUSR, an app's
@@ -313,17 +341,32 @@ tags: [gotchas, design, threading, rendering]
     into engine-owned maps, valid only for that tick, so image bytes are **copied + decoded
     immediately**) and the engine resolves placement geometry against the live viewport, so scroll
     and resize track for free (no client-side tracked refs). Decoding (zlib/PNG → RGBA) is
-    renderer-neutral CPU work in the backend; only ids + geometry + packed RGBA cross the seam.
-    **GPU upload and ImGui texture registration are render-thread-only** (`ImageTextureCache`,
-    driven from `TerminalWindow.Render` inside the UI pass): a `SimpleVkTexture` is created +
-    uploaded (staging pool + one-shot command buffer; `VkUtils` does the layout transitions) and
-    registered via `ImGuiBackend.Vulkan.AddTexture` → an `ImTextureRef` drawn with
-    `drawList.AddImage`. Never create/upload textures or call `AddTexture`/`RemoveTexture` off the
-    render thread. Evict with `RemoveTexture` **before** disposing the `SimpleVkTexture`, and stay
-    under the shared 1000-slot descriptor pool. Decode failures / oversize images are dropped
-    (logged once), so a missing texture just means that image doesn't draw — never a crash. Known
-    gaps (`KITTY_PLAN.md`): virtual Unicode-placeholder placements (Phase 2) and same-id
-    re-transmit / animation + pixel-exact non-cell sizing + source-rect crop (Phase 3).
+    renderer-neutral CPU work in the backend; only ids + geometry + packed RGBA (with a content
+    hash) cross the seam, plus the ids of images the engine no longer stores (`DroppedImageIds`:
+    shown before, now deleted with their data, so the GPU frees their textures at once; `d=i`
+    keeps the data and is not a drop). **Images are grid quads**, drawn by TerminalKit with the
+    text, in windows and in-world panels alike ([Text renderer](text-renderer.md#kitty-images)):
+    `TerminalGridView.Build` hands `NewImages`/`DroppedImageIds` to `GridGpuHandle.UpdateImages`
+    on the render thread, which records non-blocking uploads into KSA's graphics queue. Don't hand
+    a frame's images to the GPU twice from two views of one terminal with different grids, and keep
+    `ResendImages()` wired: a texture that was evicted while hidden comes back only by the surface
+    decoding the image again. Decode failures / oversize payloads are dropped (logged once), so a
+    missing texture just means that image doesn't draw — never a crash. Known gap: virtual
+    Unicode-placeholder placements (`KITTY_PLAN.md` Phase 2).
+    - **The engine decodes no PNG by itself.** `GhosttyTerminalSurface` installs
+      `KittyImageDecoder.DecodePngForEngine` once per process (`GhosttySys.SetPngDecoder`, libghostty-vt's
+      `sys.h`). Without it every `f=100` transmission is rejected and never stored: kittybrowser's page
+      frames never drew and its re-placements answered `ENOENT`. Pinned by `PngTransmission_IsDecodedAndStored`.
+    - **Programs size images from the cell size in pixels, so report it.** The PTY winsize carries
+      `ws_xpixel`/`ws_ypixel` (`ProcessLaunchOptions.InitialCellPixelWidth/Height`,
+      `IProcessManager.Resize(cols, rows, cellW, cellH)`; ConPTY has no pixel fields) and the engine answers
+      `CSI 14t/16t/18t` (`TerminalOptions.OnSize`). Both use the framebuffer cell (`TerminalWindow._cellPxW`),
+      not the logical one, so images are 1:1 on Retina. Unanswered, kittybrowser guessed 16x34 px cells
+      and every layer landed at the wrong scale and place.
+    - **Placements carry an in-cell pixel offset** (`X=`/`Y=` → `ImagePlacement.OffsetX/OffsetY`), applied
+      by `GridBuilder` in cell pixels scaled to the font cell.
+    - **Reproduce kitty bugs off-GPU with `tools/purrTTY.Replay`**: it records a program against the real
+      surface and replays it into PNG snapshots of the grid (see its README).
 
 24. **`FilterCombo`/required-name fields must `EvaluateLength()` every frame.** The BRUTAL
     `ImInputString` only refreshes its `.Length` on a **true** `InputText` return, so a live read of
@@ -334,70 +377,62 @@ tags: [gotchas, design, threading, rendering]
     validation never sees the typed text. Memory `iminputstring-enterreturns-true`. Selectable rows are
     id-disambiguated with `##{index}` so duplicate labels (parts sharing a template id) never collide.
 
-25. **Closing an in-world terminal: detach synchronously, free the GPU two frames later.** The render
-    postfix (`RenderTranslucencyPassPatch`) records each live instance's quad into the game's scene
-    command buffer **on the same main thread** that drives the coordinator. So `InWorldTerminalManager.Remove`
-    must, in order: remove the instance from `_instances` (the postfix stops drawing it at once),
-    unregister it from the target registry, clear focus if it was focused, then **defer** the GPU free
-    onto `_pendingTeardown` (`TeardownDelayFrames = 2`). Freeing immediately is a use-after-free
-    (`VK_ERROR_DEVICE_LOST`) — the scene command buffer recorded that frame still references the quad's
-    descriptor set + sampled image. `ProcessPendingTeardown` (start of `OnAfterGui`) counts the delay
-    down, then does a device `WaitIdle()` (the recording frame has completed) before
-    `instance.Dispose()`. `Active` is re-derived (cleared only when the list empties), so an in-flight
-    postfix never touches freed handles. A **grid resize is live and in-place** (`TrySetGridSize`) and
-    follows the same drain discipline: it commits the new cols×rows to the record, stops recording the
-    quad immediately, waits out the same `TeardownDelayFrames` window, then under a device `WaitIdle()`
-    rebuilds the `OffscreenRenderTarget` (`Resize` — new colour image/view/sampler),
-    resizes the secondary context, and rewrites the quad's descriptor set (`InWorldQuad.RebindTarget`).
-    The shell **survives**: the next off-screen frame sees the new extent and `InWorldTerminalRenderer`
-    resizes the engine grid + PTY (ConPTY resize / `TIOCSWINSZ`→SIGWINCH), so the running app reflows
-    like a 2D-window drag. The off-screen ImGui backend is deliberately **not** rebuilt — since KSA
-    5901 its dynamic-rendering pipeline depends only on the colour format and sample count, which the
-    recreated target keeps (verified: KSA's `ImGuiBackendVulkanImpl` creates its main pipeline once in
-    the ctor from `CreateInfo.ColorFormat`; see gotcha 39). A font/shell change
-    still routes through **`Recreate`** (Remove + Create preserving name + focus); the shell restarts.
+25. **Closing an in-world terminal: detach synchronously, dispose two frames later; no device wait.**
+    The render hooks (`GizmoPassPatch` / `RenderTranslucencyPassPatch`, gotcha 42) record each live instance's grid into the game's
+    scene command buffer **on the same main thread** that drives the coordinator. So
+    `InWorldTerminalManager.Remove` must, in order: remove the instance from `_instances` (the postfix
+    stops drawing it at once), clear focus if it was focused, unregister it from the target registry,
+    then queue it on `_pendingTeardown` (`TeardownDelayFrames = 2`); `ProcessPendingTeardown` (start of
+    `OnAfterGui`) disposes it when the delay is up. `Active` is re-derived (cleared only when the list
+    empties). Since the TerminalKit renderer (2026-12-06) the instance owns no GPU object: disposing it
+    disposes its `GridGpuHandle`, which **retires** the instance buffers and descriptor sets to the shared
+    `TerminalGridRenderer`; they are freed `FramesInFlight + 1` frames later in `BeginFrame`, after every
+    command buffer that could reference them has completed. There is **no `WaitIdle`** anywhere on this
+    path; do not add one, and never free a grid's buffers directly. A **grid resize is just a record
+    change** (`TrySetGridSize` clamps and commits cols×rows): the next `Tick` resizes the engine grid
+    + PTY (ConPTY resize / `TIOCSWINSZ`→SIGWINCH, the running app reflows like a 2D-window drag) and the
+    grid rebuilds; the instance buffer grows by doubling if needed (the old one retired the same way). No
+    recording pause and no GPU rebuild. `Recreate` (Remove + Create preserving name + focus; the shell
+    restarts) is only the fallback when a live resize is refused (disposed/failed instance).
 
 26. **Shutdown is the opposite rule: never touch the Vulkan device.** The mod only unloads at game
     shutdown, by which point the game has already destroyed the Vulkan device. Calling `WaitIdle` /
     `Destroy*` on it faults with an `AccessViolationException` — a **corrupted-state exception that
     managed try/catch cannot trap**. So the coordinator's `Dispose` and `InWorldTerminalInstance.Dispose(freeGpu: false)`
     skip every GPU free (the process is exiting; the driver/OS reclaims the VRAM) and only close each
-    shell session (device-free) to avoid orphaned child processes. The mid-session Close/resize path
-    (gotcha 25) keeps its `WaitIdle` — the device is alive there. Do **not** "fix" the shutdown by
+    shell session (device-free) to avoid orphaned child processes. The mid-session Close path
+    (gotcha 25) retires buffers to the renderer instead (the device is alive there). Do **not** "fix" the shutdown by
     wrapping the device calls in try/catch; an AVE is uncatchable and the only correct move is not to
-    make the call.
+    make the call. The same applies to the shared renderer: `TerminalMod`'s unload calls
+    `TerminalGpu.Shutdown(freeGpu: false)` (drops the `TerminalGridRenderer` without any Vulkan call) and
+    then `TerminalText.Shutdown()` (closes the FreeType faces; CPU only). `freeGpu: true` (device alive)
+    waits idle and disposes everything; nothing calls it today.
 
-27. **Each in-world instance is one extra off-screen pass + queue submit per frame.** Every
-    `InWorldTerminalInstance` owns its own `OffscreenRenderTarget` (~4 MB color at 1024²),
-    `PerFrameRenderer` (its own command pool/buffers/fences and **one extra queue submit** on the
-    shared graphics queue), and shell session. Only the identical quad state (pipelines/layout/vertex
-    input/unit-quad VB-IB) is shared via `SharedQuadResource`. Bound N sensibly in the manager UI;
-    don't silently allow dozens. The off-screen target is **`R8G8B8A8Unorm`, not SRGB**: the quad's
-    fragment shader applies `gammaToLinear()` (`pow(2.2)`) to the sampled texel and expects
-    gamma-encoded bytes — an SRGB target double-decodes and renders the in-world terminal noticeably
-    dark.
+27. **(Superseded 2026-12-06.) Each in-world instance was one extra off-screen pass + queue submit per
+    frame.** That was the deleted render-to-texture path (`OffscreenRenderTarget`, `PerFrameRenderer`,
+    `SharedQuadResource`). Now an instance costs one instanced draw (one pipeline bind, two descriptor
+    sets, push constants, `Draw(6, quads)`) inside the scene pass, plus a GridBuilder pass that only
+    rebuilds changed rows; its GPU memory is its instance buffers (one per frame slot, ≥ 12 KB each).
+    The glyph stores are shared with every other terminal. N is still bounded by the CPU cost of N
+    shells.
 
-28. **In-world quad transparency is premultiplied-alpha, and faithful to the theme's three opacities.**
-    The quad honors `BackgroundOpacity` / `ForegroundOpacity` / `CellBackgroundOpacity` so the 3D world
-    shows through, exactly like a 2D window. The mechanism reuses the existing `FrameGridRenderer`
-    output rather than a second path: (a) `PerFrameRenderer` clears the off-screen color attachment to
-    **`(0,0,0,0)`** (fully transparent); (b) `InWorldTerminalRenderer.DrawContent` draws the terminal
-    background rect at `BackgroundOpacity` (not forced opaque) — `Foreground`/`CellBackground` opacities
-    are already multiplied per-cell by `FrameGridRenderer.ToU32(color, opacity)`; (c) KSA's ImGui
-    backend blend (`SrcAlpha`/`OneMinusSrcAlpha` color, `One`/`OneMinusSrcAlpha` alpha, writes A)
-    accumulates coverage into the texture alpha — leaving the texture **premultiplied-alpha**; (d) the
-    quad uses purrtty's **own** runtime-compiled fragment shader (`SharedQuadResource.QuadFragGlsl`,
-    compiled via `RenderCore.ShaderModuleUtils.FromString` — our first owned shader module; the stock
-    `UnlitMesh.frag` discards alpha and forces `1.0`) which **un-premultiplies before the gamma decode,
-    then re-premultiplies**, and a **premultiplied blend** (`One`/`OneMinusSrcAlpha`, built inline — no
-    KSA preset matches) composites it over the scene. Don't "simplify" to straight-alpha blending or
-    drop the un-premultiply: straight alpha gives dark fringes at glyph edges, and skipping the
-    un-premultiply makes translucent backgrounds render too dark (≈`0.21` instead of `0.5`). With all
-    opacities at `1.0` the texture alpha is `1` everywhere and the result is pixel-identical to the old
-    opaque `BlendNone` quad. The blended part-mode pipeline depth-**tests** but does **not write**
-    (`ReverseZDepthStencil.DepthTestNoWrite`) so translucent fragments don't occlude each other via the
-    depth buffer. Because it never writes depth, the quad's draw must happen **after** every KSA pass
-    that reads the depth buffer to repaint color from scratch (atmosphere/clouds/ocean) — see gotcha 32.
+28. **In-world transparency is premultiplied-alpha, and faithful to the theme's three opacities.**
+    The panel honors `BackgroundOpacity` / `ForegroundOpacity` / `CellBackgroundOpacity` so the 3D world
+    shows through, exactly like a 2D window. `InWorldTerminalRenderer.Tick` builds the grid with
+    `GridStyle.FillBackground` (one quad over the whole grid in the default background, alpha ×
+    `FillOpacity` = `BackgroundOpacity`), cell backgrounds × `CellBackgroundOpacity` (cells in the
+    default colour draw nothing over the fill) and text/decorations/cursor × `ForegroundOpacity`.
+    TerminalKit's shader outputs linear, premultiplied colour for world targets and the pipeline blends
+    with `One`/`OneMinusSrcAlpha`; keep the two together (a straight-alpha blend over premultiplied
+    output double-applies alpha). Text uses Ghostty's linear-corrected alpha (`GridStyle.LinearCorrect`)
+    against the cell background, so glyph weight in the linear scene target matches a gamma-blended 2D
+    window. `WorldDepthTested` depth-**tests** (reverse-Z `GreaterOrEqual`) but does
+    **not write** depth, so translucent fragments don't occlude each other; because it never writes depth,
+    the draw must happen **after** every KSA pass that reads the depth buffer to repaint colour from
+    scratch (atmosphere/clouds/ocean) — see gotcha 32. Always-on-top billboards use `WorldOnTop` (no
+    depth test). The panel's colours are mapped through the inverse of KSA's tone mapping, scaled by its
+    `Brightness` (gotcha 42). (Before
+    2026-12-06 this was an off-screen texture composited by a custom quad shader; both are gone.)
 
 29. **Saved layouts are an opt-in set on top of session-only terminals.** A *layout* is a named set of
     terminals (2D windows **and** in-world instances) persisted as one TOML file in
@@ -406,12 +441,13 @@ tags: [gotchas, design, threading, rendering]
     that must not regress: **apply is always user-initiated** — no auto-apply on game start, no default
     layout, no env gate; on apply a terminal whose name collides with a live one is **logged and
     skipped** (`TerminalTargetRegistry.IsNameAvailable` pre-check) and the rest still load;
-    `LayoutManager.Apply` is pumped from `TerminalMod.OnAfterUi` because in-world `Create` needs an
-    active ImGui frame; **2D windows persist position+size only** (cols/rows + font are derived live),
-    while in-world entries persist cols/rows (texture extent) + anchor; and in-world anchor identity is
+    `LayoutManager.Apply` is pumped from `TerminalMod.OnAfterUi` (main thread; in-world `Create` used to
+    need an active ImGui frame to measure the cell, which the TerminalKit renderer no longer does);
+    **2D windows persist position+size only** (cols/rows + font are derived live),
+    while in-world entries persist cols/rows (grid size) + anchor; and in-world anchor identity is
     **best-effort** — only `Vehicle.Id` is reliably stable across restart, `Part.Id`/`SubPart.Id`
     resolve "first match" (docs/plans/TERM_MANAGER_PLAN.md §3.5). Teardown of a set uses the same safe paths
-    (`controller.CloseWindow` / the in-world deferred GPU free).
+    (`controller.CloseWindow` / the in-world deferred teardown).
 
 30. **The layout persistence layer stays dependency-light: no Tomlyn POCO serializer, no `ModLog`.**
     `LayoutTomlFormat` parses to the Tomlyn **DOM** on load and **hand-emits** the TOML text on save,
@@ -442,6 +478,8 @@ tags: [gotchas, design, threading, rendering]
 
 32. **The in-world quad postfixes `SuperMeshRenderSystem.RenderTranslucencyPass`, not `RenderMainPass`
     — atmosphere/clouds/ocean draw between the two and don't know about non-depth-writing quads.**
+    (The main viewport now draws later still, in a prefix of `GizmoPass.Run` after bloom; gotcha 42.
+    The reasoning below is why neither hook may move earlier.)
     KSA's frame (`Program.RenderGame`) draws all *opaque* geometry — vehicle parts, the planet's solid
     terrain/distant-sphere body — inside `SuperMeshRenderSystem.RenderMainPass`'s render pass, all of
     which correctly depth-test/write and so are correctly occluded by/occlude the quad. But **after**
@@ -469,13 +507,12 @@ tags: [gotchas, design, threading, rendering]
     - **The pipelines are built for dynamic rendering, not a classic `VkRenderPass`.**
       `RenderTranslucencyPass(useCustomRenderPass:true)` uses `vkCmdBeginRendering`/`EndRendering`, not
       a classic `VkRenderPass` handle — a pipeline bound to one is not valid inside a
-      dynamic-rendering scope. `SharedQuadResource`'s pipelines instead chain a
-      `VkPipelineRenderingCreateInfo` (color/depth formats + `RasterizationSamples` all sourced from
-      `Program.OffscreenTarget`'s `ColorAttachment`/`DepthAttachment`/`Samples`, no `RenderPass`/`Subpass`),
-      mirroring KSA's own `PartModelGlass` pipeline (which draws in the same post-atmosphere slot,
-      immediately before the translucency pass).
-      `Program.OffscreenTarget` is the same object as `Program.MainViewport.OffscreenTarget`, which is what
-      the patch binds — so the pipeline always matches the attachments. (KSA 2026.8.5.5168 / rev 5154
+      dynamic-rendering scope. TerminalKit's grid pipelines chain a `VkPipelineRenderingCreateInfo`
+      and are cached per `GridDrawTarget` (colour format, depth format, sample count, kind). The patch
+      passes the formats and `Samples` of the viewport's own `OffscreenTarget` (`ColorAttachment`,
+      `DepthAttachment`) that it opens the scope over, so the pipeline always matches the attachments,
+      like KSA's own `PartModelGlass` pipeline (which draws in the same post-atmosphere slot,
+      immediately before the translucency pass). (KSA 2026.8.5.5168 / rev 5154
       deleted `Program.OffScreenPass`, `KSA.OffscreenTarget`, `KSA.RenderTarget` and `KSA.Framebuffer`;
       `ColorAttachment`/`DepthAttachment` on the replacement `KSA.Rendering.RenderTarget` already resolve
       to the MSAA images when multisampled, so no separate `msaa ? … : …` probe is needed.)
@@ -485,7 +522,7 @@ tags: [gotchas, design, threading, rendering]
       can't simply append draws into it. `RenderTranslucencyPassPatch` instead issues the same entry
       barriers plus a second `BeginRendering` (`LoadOp.Load` for both color and depth) that KSA's own
       `RenderTranslucencyPass` / `PartModelGlass.WriteCommandsColor` use for their identical scopes,
-      draws every live instance's quad, then `EndRendering`s — a self-contained second dynamic-rendering
+      draws every live instance's grid, then `EndRendering`s — a self-contained second dynamic-rendering
       scope layered on top, not a modification of KSA's own pass.
     - **The entry barriers must declare the write access the quad performs.** Since rev 5154 every
       `RenderImage` tracks its own layout/access state: `PipelineBarrier2(image, state)` takes its
@@ -550,18 +587,10 @@ tags: [gotchas, design, threading, rendering]
     is the standing gate on every libghostty-vt bump; the gatOS stream default is `rgba-zlib`.
     PNG (`f=100`) still needs a host decoder the lib build does not wire, so it stays unsupported.
 
-35. **Kitty images draw in the in-world (off-screen) terminals too — via main-backend textures.**
-    `InWorldTerminalRenderer` mirrors `TerminalWindow`'s kitty integration (upload `NewImages`,
-    draw z<0 placements under the grid, z>=0 over it) with its own per-instance `ImageTextureCache`.
-    The cache registers textures with the MAIN ImGui backend (`ImGuiBackend.Vulkan.AddTexture`),
-    and that is fine in the off-screen pass because KSA's `ImGuiBackendVulkanImpl` treats
-    `TextureId` as the raw `VkDescriptorSet` handle and binds whatever set a draw command carries
-    with its own pipeline layout — the two backends' descriptor-set layouts are identical, hence
-    Vulkan-compatible, so a set allocated from the main backend's pool binds cleanly in the
-    off-screen command buffer. Teardown ordering matters: the instance frees the renderer (and its
-    kitty textures) only AFTER `PerFrameRenderer.Dispose()` drains the off-screen fences (no
-    in-flight command buffer may still sample them), and the shutdown path (`Dispose(freeGpu:false)`,
-    device already destroyed) skips freeing them entirely — the OS reclaims the VRAM.
+35. **(Retired 2026-12-06.) Kitty images drew in the in-world (off-screen) terminals via main-backend
+    textures.** That relied on the deleted off-screen ImGui pass. In-world panels now draw kitty
+    images as TerminalKit grid quads, like windows (gotcha 23); textures are freed through the
+    renderer's retire queue when the panel's grid is disposed.
 
 36. **libghostty-vt lib builds default the kitty image-storage limit to 10 MB — set it.**
     Ghostty's `.lib` artifact defaults `kitty_image_storage_limit` to 10 * 1000 * 1000
@@ -601,31 +630,142 @@ tags: [gotchas, design, threading, rendering]
     handle check (`.VkImage.VkHandle != 0`) happens to work too but relies on `ImageAllocationInfo`
     staying a struct. Both in-world catch sites log the full exception (`{ex}`, not `ex.Message`) so
     the next such failure names its frame instead of just "Object reference not set to an instance of
-    an object."
+    an object." (`OffscreenRenderTarget` was deleted on 2026-12-06; the rule stands for any `ImageEx`
+    owner.)
 
 
-38. **Dispose the whole `VertexInput` on KSA 5801 / Brutal 2026.11.** It now implements
-    `IDisposable` and owns `Bindings`, `Attributes` **and** a private
-    `PtrOwner<VkPipelineVertexInputStateCreateInfo>`. Manually disposing only the lists
-    leaves the create-info allocation to its owner's finalizer. `SharedQuadResource.DestroyGpu`
-    calls `_vertexInput?.Dispose()` once, releasing all three allocations at teardown. The
-    new Brutal native collections have no finalizer, so every owned collection still needs
-    deterministic disposal; do not assume garbage collection releases those buffers.
+38. **(Historical since 2026-12-06.) Dispose the whole `VertexInput` on KSA 5801 / Brutal 2026.11.**
+    It implements `IDisposable` and owns `Bindings`, `Attributes` **and** a private
+    `PtrOwner<VkPipelineVertexInputStateCreateInfo>`; disposing only the lists leaves the create-info
+    allocation to its owner's finalizer. The only owner, `SharedQuadResource`, was deleted with the
+    off-screen path (TerminalKit pipelines use no vertex input). If a `VertexInput` comes back, dispose it
+    once at teardown; the Brutal native collections have no finalizer, so every owned collection needs
+    deterministic disposal.
 
-39. **The off-screen ImGui pass is colour-only dynamic rendering with explicit barriers (KSA 5901).**
-    Rev 5816 moved `ImGuiBackendVulkanImpl` to dynamic rendering: `CreateInfo.RenderPass`/`SubPass`
-    were replaced by a required `ColorFormat`, baked into its pipeline through
-    `VkPipelineRenderingCreateInfo` with **one colour format and no depth format**. Two consequences:
-    (a) the pipeline is invalid inside any `VkRenderPass`, so `PerFrameRenderer` records a
-    `BeginRendering`/`EndRendering` scope; (b) that scope must carry **no depth attachment** — a depth
-    view whose format differs from the pipeline's (`Undefined`) is a validation error unless
-    `dynamicRenderingUnusedAttachments` is enabled. `OffscreenRenderTarget` therefore owns only a colour
-    image (ImGui never depth-tests; nothing sampled the old depth image). Dynamic rendering performs no
-    implicit layout transitions, so `PerFrameRenderer` issues the two the old render pass did via
-    `CommandBuffer.TransitionImages2`. The pre-scope transition goes from `Undefined`, which is safe
-    because the scope clears. Its source stages are `ColorAttachmentOutput | FragmentShader`. That
-    covers the scene pass's fragment-shader sampling of the quad from an earlier submission, a
-    write-after-read hazard the old external subpass dependency handled implicitly. It also covers our
-    own previous writes. The post-scope transition goes to `SampledReadF` (`ShaderReadOnlyOptimal`), the
-    layout `InWorldQuad`'s descriptor set declares. Skipped (non-dirty) frames leave the image in that
-    layout.
+39. **(Historical since 2026-12-06.) The off-screen ImGui pass was colour-only dynamic rendering with
+    explicit barriers (KSA 5901).** Rev 5816 moved `ImGuiBackendVulkanImpl` to dynamic rendering with a
+    required `ColorFormat` and no depth format, so the deleted `PerFrameRenderer` recorded a colour-only
+    `BeginRendering` scope with explicit `Undefined` → attachment → `ShaderReadOnlyOptimal` transitions.
+    The off-screen pass is gone; what remains true is that KSA's ImGui backend renders inside a
+    dynamic-rendering scope whose colour/depth formats and sample count it publishes in its
+    `RenderState`, which is exactly what the grid callback reads (gotcha 40).
+
+40. **Terminal text is TerminalKit, not ImGui.** Terminal fonts are not in the ImGui atlas (no
+    `PushFont`, no `CalcTextSize` for cells): `TerminalText` owns the one FreeType/HarfBuzz engine and
+    `TerminalGpu` the one Vulkan renderer (design: [Text renderer](text-renderer.md)). Rules:
+    - **Build screen grids at font size × framebuffer scale, draw at scale 1.** ImGui layout, cols/rows,
+      mouse mapping and the grid snap use the logical cell (pixel cell / scale); the bridge snaps the
+      origin to a whole framebuffer pixel so nearest atlas sampling is exact.
+    - **Do not rebuild a grid between `AddToDrawList` and the ImGui render.** The callback draws the
+      `GridGeometry` as it is when KSA replays the draw data, and instances are copied at most once per
+      frame (a mid-frame rebuild shows next frame).
+    - **The callback needs KSA's published render state.** `TerminalGpu.ResolveKsaImGui` casts
+      `ImGui.GetPlatformIO().Renderer_RenderState` to `ImGuiBackendVulkanImpl.RenderState*`; if KSA stops
+      publishing it, grids silently stop drawing (`ImGuiGridBridge.MissingContextCount` counts the
+      misses). Check it on every KSA upgrade.
+    - **Writers of `FrameRow` must set `Version = FrameRow.NewVersion()`** on every rewrite: renderers
+      rebuild only rows whose version changed, so a forgotten bump shows stale text.
+    - **Every TerminalKit call is render-thread only**, and steady state must not allocate (see the
+      zero-allocation rules in the text-renderer concept).
+    - **If the fontstack natives fail to load**, `TerminalText.Engine` is null (logged once) and terminals
+      draw no grid; if hb-gpu's shader source is missing, `HbGpuAvailable` is false and in-world text is off.
+
+41. **In-world terminals tick at the end of the frame, not in `OnAfterGui`: StarMap's `AfterGui` hook does not
+    run while the game UI is hidden (F2).** `TerminalMod.TickFrame`, run by `PostRenderPatch` (a postfix
+    on `Program.PostRender`, inside the game profiler's frame, see [Profiling](profiling.md)) or else by
+    `TerminalMod.OnAfterFrame` (`[StarMapAfterOnFrame]`, a postfix on `Program.OnFrame`, after the
+    profiler's frame has ended), calls `InWorldTerminalManager.OnFrame(dt)`, which calls each live
+    instance's `Frame` → `InWorldTerminalRenderer.Tick` (drain the PTY, resize, rebuild changed rows).
+    A failure there retires that instance, like a failed draw. Ticking from `OnAfterGui` froze every
+    panel with the UI hidden (the scene pass still drew them, with stale text). Keep in `OnAfterGui`
+    only the manager UI and the deferred dev-gate create (it measures the font cell). The tick runs
+    after the frame has rendered, so the scene pass draws a tick's grid one frame later, which
+    is harmless. Picking, focus and input need an ImGui frame but must not depend on the HUD either:
+    `InWorldInputPatch` runs `InWorldTerminalManager.TickInput` in a postfix on
+    `Program.OnDrawUiConsole`, which KSA calls every frame inside the ImGui frame (after the UI, before
+    `ImGui.Render`) whatever `Program.DrawUI` is. The 2D windows' focus flag counts only in a frame
+    whose GUI pass (`OnAfterGui`) ran: with the UI hidden it is stale. Keyed on the pass rather than
+    `Program.DrawUI`, so it stays right when Unscience's "You Didn't See Anything" runs the GUI pass
+    (and keeps purrTTY windows up) with the UI hidden. If the patch fails, `OnAfterGui` runs the input as before.
+
+42. **In-world panel colours go through the inverse of KSA's tone mapping, and the main view draws them
+    after bloom.** The scene is HDR and KSA exposes and tone-maps it (`Program.TonemapData`: tone mapper,
+    exposure 1.25 and gamma 2.2 by default, Hable curve; GT7 against the paper white in HDR). A panel
+    written at its theme colours reads grey; the old fix, a linear `Brightness` of 4, pushed saturated
+    colours into the tone curve's shoulder (htop's green turned pale yellow, cyan white, a navy
+    background vivid blue) and made the text bloom. Now `KsaSceneOutput` (GameMod `InWorld/Display`)
+    rebuilds TerminalKit's scene output LUT (`TerminalGpuResources.SetSceneOutputLut`) from
+    `SceneToneCurve.BuildInverseLut` (purrTTY.Display `Rendering/`, a port of KSA's `Tonemapping.glsl`
+    for every tone mapper, pinned by `SceneToneCurveTests`) whenever those settings change, and the
+    shader writes, per channel, the scene value KSA turns back into the theme colour (theme white is
+    about 1.17 with the defaults). Exact for greys and for per-channel tone mappers (Hable, the
+    default); close for AgX, ACES fitted, Reinhard luma and GT7. One LUT serves all viewports: in HDR a
+    secondary viewport (which composites in SDR) is slightly off. `GizmoPassPatch` (a prefix on
+    `GizmoPass.Run`) draws the main viewport's panels: in flight that runs after the sun/overall bloom
+    and the copy back into the MSAA image, with depth still bound, so panels are depth-tested but not
+    bloomed (in the vehicle editor it runs before bloom). `RenderTranslucencyPassPatch` skips the main
+    viewport once that patch applied (`GizmoPassPatch.Applied`, set by `Patcher`) and still draws
+    secondary viewports. `Patcher` withdraws `GizmoPassPatch` when another owner has a `bool` prefix on
+    `GizmoPass.Run`: the macOS port's `OverlaySkip` returns false there whenever no gizmo is on screen,
+    which skips our prefix too (and the MSAA copy-back and resolve), so the panels never drew. On the
+    port the main view's panels therefore draw in the translucency pass, before bloom. `InWorldTerminalRecord.Brightness` (default `DefaultBrightness = 1`, copied by
+    `Clone`, not written to layouts or the manager UI yet; the `purrtty.world` agent command takes
+    `brightness`) multiplies the display-linear colour before the LUT, so 1 is the theme exactly and
+    lower dims; it never touches alpha, so the three opacities (gotcha 28) are unchanged.
+
+43. **On macOS, ImGui's `io.KeyCtrl` is Cmd: read modifiers through `TerminalModifiers`.** Dear ImGui
+    1.90.7+ (KSA ships 1.92.2) swaps Ctrl and Super in `AddKeyEvent` while `io.ConfigMacOSXBehaviors`
+    is set (the Apple default), so `io.KeyCtrl` is Cmd and `io.KeySuper` is the Ctrl key. Reading
+    `io.KeyCtrl` sent Cmd+L to the shell as `^L` and dropped Ctrl+L. `TerminalModifiers.Read` undoes
+    the swap from that flag (not the OS); `TerminalInputEncoder` and the window's mouse path use it.
+    On macOS Cmd never reaches the PTY (Cmd+C/V copy and paste, other Cmd chords are dropped), the
+    AltGr heuristic is off, and Option is Alt: `Ghostty.Vt.KeyEncoder.MacosOptionAsAlt` (default
+    `True`, Ghostty's `macos-option-as-alt = true`) is re-applied after every `ConfigureFromTerminal`,
+    which resets it. Alt chords are encoded from key presses with no `Text`, so the engine prefixes
+    ESC to the unshifted codepoint (Alt+Shift+key sends the unshifted key, on every platform). The
+    in-game toggle hotkey still reads ImGui's swapped flags, so a binding saved as Ctrl is Cmd on
+    macOS. Option+Left/Right send ESC b / ESC f (`MacTextEditingKeys`, Ghostty's default macOS
+    binds, ahead of the encoder): the encoder's `\e[1;3D` is unbound in zsh/bash and prints `;3D`.
+    Cmd+Left/Right/Backspace send ^A/^E/^U (also Ghostty's), the only Cmd keys that reach the PTY.
+    Pinned by `TerminalModifiersTests`, `KeyEncodingAltTests` and `MacTextEditingKeysTests`.
+
+44. **Every reported key press is owed a release, and the encoder decides what each event is worth.**
+    Kitty keyboard apps that push "report event types" (flag 2) treat a key as held until its release
+    arrives: terminal-doom (libvaxis) pushes `CSI > 31 u` and moves, turns and fires for as long as a key
+    is held. `TerminalInputEncoder` used to send only presses (auto-repeat as more presses, typed text as
+    bare text, no modifier keys), so every key stayed held in the app forever and opposite keys cancelled
+    out. It now sends what Ghostty's apprt sends: `Press` on ImGui's down edge, `Repeat` on its repeat
+    ticks, `Release` when the key comes up, and the Shift/Ctrl/Alt keys themselves (physical keys, the
+    macOS Ctrl/Super swap undone; Super never). The engine's encoder (`ConfigureFromTerminal` reads the
+    app's flags) emits nothing for a release or a modifier key in legacy mode, so ordinary shells see no
+    change. `HeldKeys` records each reported press; lifted keys are released before any early return
+    (suppressed frames, Cmd chords), a terminal taking the keyboard releases the previous one's keys, and
+    `TerminalInputEncoder.EndFrame` (after `OnAfterUi`) releases them when no terminal took the keyboard
+    that frame. Keys a keybind consumed (Cmd chords, `MacTextEditingKeys`) are not recorded, as in
+    Ghostty. Under "report all keys as escape codes" (flag 8) text keys are key events too, with the
+    frame's typed characters attached (`HeldKeys.PairText`: one key takes all the text, else one each
+    when the counts match, else none); otherwise typed text is still sent as text and only the release
+    goes through the encoder. Two engine inputs matter, both as Ghostty's apprt sets them: the unshifted
+    codepoint is set even when `Text` is (without it a typed key under flag 8 encodes as bare text), and
+    Shift is a consumed modifier when it produced the text (without it Shift+W under flag 1 encodes as
+    `CSI 119;2u` instead of `W`). `PURRTTY_KEY_DIAG=1` logs every encoded event with its bytes. Pinned
+    by `KittyKeyboardEventTests` and `HeldKeysTests`.
+
+45. **Windows: purrTTY runs shells on its own ConPTY, and repairs the control strings ConPTY cuts open.** The
+    system's ConPTY (kernel32 `CreatePseudoConsole`, conhost.exe; still so on Windows 11 24H2, build 26100)
+    parses everything the shell writes and re-renders it: it answers DA1 itself (no sixel), drops APC
+    (kitty graphics, and the `a=q` query) and DCS (sixel). kittybrowser's `kb doctor` then found no graphics
+    and forced modes drew nothing. purrTTY therefore ships the ConPTY Windows Terminal ships
+    (`Microsoft.Windows.Console.ConPTY`: `conpty.dll` + `OpenConsole.exe`, win-x64, flat beside the mod DLL;
+    conpty.dll starts OpenConsole.exe from its own folder, so it is loaded by full path).
+    `ConPtyNative` picks it when both files are there and falls back to the system's otherwise;
+    `PURRTTY_CONPTY=inbox` forces the system's, and the log line `ConPTY: ...` says which ran. That ConPTY
+    passes APC, DCS and the queries through to the engine. One flaw remains: when the program calls a console
+    API that needs the cursor while another of its threads is half-way through writing a long string (kb's
+    writer sends 16 KiB pieces), ConPTY puts `ESC [ 6 n` and then a CUP *inside* the string, and waits for
+    the answer. The engine ends the string at that ESC, so the rest of the image's base64 lands on the
+    screen as text. `ConPtyStringRepair` (in the pump) holds each control string back until its terminator
+    and hands any complete CSI found inside it on at once, ahead of the string, so the query is answered
+    without delay and the image arrives whole (`ConPtyStringRepairTests`). Strings over 8 MiB pass
+    unrepaired. ConPTY's winsize still has no pixel fields: programs ask with `CSI 14t/16t`, which the
+    engine answers.

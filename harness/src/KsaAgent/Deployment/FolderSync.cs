@@ -48,6 +48,7 @@ internal static class FolderSync
         var removed = new List<string>();
         if (Directory.Exists(destination))
         {
+            RemoveAsideFiles(destination);
             foreach ((string relative, string path) in Files(destination))
             {
                 if (!wanted.ContainsKey(relative) && keep?.Contains(relative) != true)
@@ -140,6 +141,7 @@ internal static class FolderSync
     }
 
     public static bool IsIgnored(string name) =>
+        IsAside(name) ||
         name.Equals(".DS_Store", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase);
@@ -186,8 +188,11 @@ internal static class FolderSync
     /// <summary>
     /// Copies to a temporary file beside the target, then renames it over the target. A rename replaces the file
     /// as a whole: a running game that has the old file mapped (a mod's DLL, with <c>deploy --force</c>) keeps the
-    /// old one, and it is never left half-written. Windows refuses to replace a DLL that is loaded; that failure
-    /// names the file and the reason.
+    /// old one, and it is never left half-written. Windows refuses to rename over a file that is open, but lets an
+    /// open file (a loaded DLL included) be renamed when it was opened with delete sharing, as .NET opens the
+    /// assemblies it loads: there the old file is first renamed aside (<see cref="AsideSuffix"/>), deleted if it
+    /// can be and otherwise removed by a later deploy. A file that cannot be moved either way is an error naming the
+    /// file and the reason.
     /// </summary>
     private static void Replace(string source, string target, string relative)
     {
@@ -195,7 +200,17 @@ internal static class FolderSync
         try
         {
             File.Copy(source, temporary, overwrite: true);
-            File.Move(temporary, target, overwrite: true);
+            try
+            {
+                File.Move(temporary, target, overwrite: true);
+            }
+            catch (Exception error) when (OperatingSystem.IsWindows() && error is IOException or UnauthorizedAccessException && File.Exists(target))
+            {
+                string aside = Path.Combine(Path.GetDirectoryName(target)!, $".{Path.GetFileName(target)}.{Guid.NewGuid():N}{AsideSuffix}");
+                File.Move(target, aside);
+                File.Move(temporary, target);
+                TryDelete(aside);
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -210,6 +225,36 @@ internal static class FolderSync
 
             throw new Commands.AgentException(Commands.ErrorCodes.Io,
                 $"Could not replace {target} ({relative}): {error.Message}. If the game is running it may have the file loaded; stop it first ('ksa-agent stop').");
+        }
+    }
+
+    /// <summary>The ending of an old file renamed aside on Windows because something still had it open.</summary>
+    internal const string AsideSuffix = ".replaced";
+
+    private static bool IsAside(string name) => name.StartsWith('.') && name.EndsWith(AsideSuffix, StringComparison.Ordinal);
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.SetAttributes(path, FileAttributes.Normal);
+            File.Delete(path);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // Still open: a later deploy removes it.
+        }
+    }
+
+    /// <summary>Removes the old files earlier replacements renamed aside, where nothing holds them open any more.</summary>
+    private static void RemoveAsideFiles(string folder)
+    {
+        foreach (string path in Directory.EnumerateFiles(folder, "*" + AsideSuffix, AllFiles))
+        {
+            if (IsAside(Path.GetFileName(path)))
+            {
+                TryDelete(path);
+            }
         }
     }
 

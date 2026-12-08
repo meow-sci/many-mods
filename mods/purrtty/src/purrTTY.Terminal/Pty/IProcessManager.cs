@@ -66,6 +66,17 @@ public interface IProcessManager : IDisposable
     void Resize(int width, int height);
 
     /// <summary>
+    ///     Resizes the terminal and tells the program the cell size in pixels (the PTY winsize's
+    ///     pixel fields, where the platform has them). Implementations without pixel support
+    ///     resize the grid only.
+    /// </summary>
+    /// <param name="width">New width in columns</param>
+    /// <param name="height">New height in rows</param>
+    /// <param name="cellPixelWidth">Cell width in pixels (0 = unknown)</param>
+    /// <param name="cellPixelHeight">Cell height in pixels (0 = unknown)</param>
+    void Resize(int width, int height, int cellPixelWidth, int cellPixelHeight) => Resize(width, height);
+
+    /// <summary>
     ///     Event raised when data is received from the shell process stdout/stderr.
     /// </summary>
     event EventHandler<DataReceivedEventArgs>? DataReceived;

@@ -29,6 +29,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
+    <!-- The renderer-neutral frame model this backend fills (libs/TerminalKit). -->
+    <ProjectReference Include="../../../../libs/TerminalKit/src/TerminalKit.Model/TerminalKit.Model.csproj" />
     <ProjectReference Include="../purrTTY.Logging/purrTTY.Logging.csproj" />
     <!-- ICustomShell + CustomShellRegistry (namespace purrTTY.Core.Terminal) used by
          the relocated CustomShellPtyBridge and the session factory. -->

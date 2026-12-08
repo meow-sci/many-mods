@@ -104,6 +104,15 @@ internal static class UnixPtyNative
         public ushort ws_ypixel;
     }
 
+    /// <summary>A winsize for a cols x rows grid of <c>pixelWidth x pixelHeight</c> pixels (0 = unknown; clamped to u16).</summary>
+    internal static WinSize MakeWinSize(int cols, int rows, int pixelWidth, int pixelHeight) => new()
+    {
+        ws_col = (ushort)Math.Clamp(cols, 0, ushort.MaxValue),
+        ws_row = (ushort)Math.Clamp(rows, 0, ushort.MaxValue),
+        ws_xpixel = (ushort)Math.Clamp(pixelWidth, 0, ushort.MaxValue),
+        ws_ypixel = (ushort)Math.Clamp(pixelHeight, 0, ushort.MaxValue),
+    };
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct PollFd
     {
@@ -220,8 +229,25 @@ internal static class UnixPtyNative
     [DllImport(Libc, SetLastError = true)]
     internal static extern int kill(int pid, int signal);
 
+    /// <summary>
+    ///     On a pty master this reports the slave's foreground process group (0 while it has
+    ///     none) without the master being the caller's controlling terminal.
+    /// </summary>
+    [DllImport(Libc, SetLastError = true)]
+    internal static extern int tcgetpgrp(int fd);
+
     [DllImport(Libc, SetLastError = true)]
     internal static extern int waitpid(int pid, out int status, int options);
+
+    [DllImport(Libc, SetLastError = true)]
+    internal static extern int getpgid(int pid);
+
+    /// <summary>
+    ///     macOS only (libproc, part of libSystem): fills <paramref name="buffer"/> with the pids
+    ///     whose parent is <paramref name="ppid"/>. Returns the pid count, or -1 on error.
+    /// </summary>
+    [DllImport(Libc, SetLastError = true)]
+    internal static extern int proc_listchildpids(int ppid, int[] buffer, int bufferSizeBytes);
 
     /// <summary>
     ///     Decodes a waitpid status into a shell-convention exit code:

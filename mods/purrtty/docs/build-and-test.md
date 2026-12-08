@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: "Build and test"
-description: "purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt comes from."
+description: "purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt and fontstack libraries come from."
 tags: [build, tests, ci, native]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
 ---
@@ -155,4 +155,17 @@ dotnet test mods/purrtty/purrTTY.slnx -c Release -p:LibGhosttyVtDir=/tmp/natives
 ```
 
 `RawCellLayout.Validate()` and the test suite fail loudly if the native layout moved.
+
+## The native fontstack (FreeType + HarfBuzz)
+
+The text renderer ([Text renderer](text-renderer.md)) needs the repository's `fontstack` library
+(`libfontstack.dylib`, `fontstack.dll`, `libfontstack.so`), pinned as `fontstack-<versions>` in
+`natives/fontstack/FontStack.props`. It works like libghostty-vt: `TerminalKit.Text` downloads, checks
+and unpacks the pinned release on the first build and carries all three in its output;
+`purrTTY.GameMod.csproj` stages `@(FontStackNative)` flat beside the DLLs and `@(FontStackLicense)` in
+`third-party-licenses/fontstack/`. `purrTTY.slnx` includes TerminalKit and its `TerminalKit.Text.Tests`,
+so `dotnet test mods/purrtty/purrTTY.slnx` and the CI matrix run them on every OS against that OS's
+library; `purrtty.yml` triggers on `libs/TerminalKit/**` and `FontStack.props`. To try a local fontstack
+build, pass `-p:FontStackDir=<build-native.sh --out folder>`; the bump procedure is in
+`natives/fontstack/README.md`.
 

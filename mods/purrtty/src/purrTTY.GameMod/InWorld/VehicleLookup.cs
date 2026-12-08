@@ -44,6 +44,69 @@ public static class VehicleLookup
     }
 
     /// <summary>
+    ///     The <paramref name="index"/>-th top-level part (counting from 0 in the vehicle's part
+    ///     order) whose id is <paramref name="partId"/>, or null. Parts placed in the vehicle editor
+    ///     all carry their template's id, so the index tells copies of one part apart.
+    /// </summary>
+    public static Part? FindPart(Vehicle? vehicle, string? partId, int index = 0)
+    {
+        if (vehicle == null || string.IsNullOrEmpty(partId))
+        {
+            return null;
+        }
+
+        int seen = 0;
+        foreach (Part p in vehicle.Parts.Parts)
+        {
+            if (p.Id == partId && seen++ == index)
+            {
+                return p;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The index of <paramref name="part"/> among the vehicle's top-level parts with its id (see <see cref="FindPart"/>).</summary>
+    public static int IndexOf(Vehicle vehicle, Part part)
+    {
+        int index = 0;
+        foreach (Part p in vehicle.Parts.Parts)
+        {
+            if (ReferenceEquals(p, part))
+            {
+                return index;
+            }
+
+            if (p.Id == part.Id)
+            {
+                index++;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>The direct sub-part of <paramref name="part"/> with id <paramref name="subPartId"/>, or null.</summary>
+    public static Part? FindSubPart(Part? part, string? subPartId)
+    {
+        if (part == null || string.IsNullOrEmpty(subPartId))
+        {
+            return null;
+        }
+
+        foreach (Part sub in part.SubParts)
+        {
+            if (sub.Id == subPartId)
+            {
+                return sub;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     ///     Finds the vehicle that currently contains <paramref name="part"/> (a top-level
     ///     part or a sub-part), matched by <b>object identity</b>, or null if the part is
     ///     no longer attached to any vehicle (e.g. destroyed). Used to follow a

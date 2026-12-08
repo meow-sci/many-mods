@@ -4,9 +4,9 @@
     beside mod.toml and release-major.txt so the shared release workflow finds them.
 
     A Release build stages the complete, platform-agnostic mod folder (artifacts/stage/purrTTY/):
-    every purrTTY DLL + Ghostty.Vt (ProjectReferences), the shipped NuGet runtime DLLs, all three
-    native libghostty-vt builds side by side (NativeLibraryResolver picks the running OS's one),
-    fonts, themes, LICENSE, THIRD-PARTY-NOTICES.md and third-party-licenses/.
+    every purrTTY DLL + Ghostty.Vt + TerminalKit (ProjectReferences), the shipped NuGet runtime DLLs,
+    all three native libghostty-vt and fontstack builds side by side (each resolver picks the running
+    OS's one), fonts (with the Noto colour emoji fallback), themes, LICENSE, THIRD-PARTY-NOTICES.md and third-party-licenses/.
     NOT shipped on purpose: 0Harmony.dll + StarMap.API.dll (the StarMap loader supplies them) and the
     KSA reference assemblies.
   -->
@@ -40,6 +40,9 @@
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <!-- @(LibGhosttyVtNative), staged below; vendor/Ghostty.Vt (a ProjectReference) fetches them. -->
   <Import Project="$(RepoRoot)natives/libghostty-vt/LibGhosttyVt.props" />
+  <!-- @(FontStackNative) and @(FontStackLicense) (FreeType + HarfBuzz), staged below;
+       libs/TerminalKit/TerminalKit.Text (referenced through purrTTY.Display) fetches them. -->
+  <Import Project="$(RepoRoot)natives/fontstack/FontStack.props" />
 
   <ItemGroup>
     <Compile Include="src/purrTTY.GameMod/**/*.cs" />
@@ -56,6 +59,9 @@
     <!-- In-world terminal settings persistence (TOML), mirroring ThemeConfiguration. -->
     <!-- purrTTY ships Tomlyn 2.x in its own folder (its config API); unscience still uses the central 0.19. -->
     <PackageReference Include="Tomlyn" VersionOverride="2.3.0" />
+    <!-- The ConPTY Windows Terminal ships (conpty.dll + OpenConsole.exe). Only its files are used, staged below;
+         none of its assets reach the build. purrTTY.Terminal's ConPtyNative loads it from the mod folder. -->
+    <PackageReference Include="Microsoft.Windows.Console.ConPTY" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -75,10 +81,23 @@
 
     <!-- Native libghostty-vt for every supported RID, flat beside the mod DLL (distinct file names). -->
     <ModContent Include="@(LibGhosttyVtNative)" />
+    <!-- Native fontstack (FreeType + HarfBuzz) for every supported RID, flat beside the mod DLL, and
+         its upstream licence texts. -->
+    <ModContent Include="@(FontStackNative)" />
+    <ModContent Include="@(FontStackLicense)" ModPath="third-party-licenses/fontstack/%(Filename)%(Extension)" />
+    <!-- Windows: the bundled ConPTY, flat beside the mod DLL (conpty.dll starts OpenConsole.exe from its own
+         folder). The game is x64 only. Without them purrTTY falls back to the system's ConPTY. -->
+    <ModContent Include="$(PkgMicrosoft_Windows_Console_ConPTY)/runtimes/win-x64/native/conpty.dll" />
+    <ModContent Include="$(PkgMicrosoft_Windows_Console_ConPTY)/build/native/runtimes/x64/OpenConsole.exe" />
 
     <ModContent Include="THIRD-PARTY-NOTICES.md" />
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
     <ModContent Include="src/purrTTY.GameMod/TerminalFonts/**/*" ModPath="TerminalFonts/%(RecursiveDir)%(Filename)%(Extension)" />
     <ModContent Include="src/purrTTY.GameMod/TerminalThemes/**/*" ModPath="TerminalThemes/%(RecursiveDir)%(Filename)%(Extension)" />
+
+    <!-- The Flat Terminal part (mod.toml `assets`); its Blender source and previews in Art/ stay in the repository. -->
+    <ModContent Include="parts/flat-terminal/FlatTerminal.xml" />
+    <ModContent Include="parts/flat-terminal/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="parts/flat-terminal/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

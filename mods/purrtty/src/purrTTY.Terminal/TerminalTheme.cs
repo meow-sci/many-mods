@@ -1,4 +1,4 @@
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 
 namespace PurrTTY.Terminal;
 

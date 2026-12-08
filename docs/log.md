@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-08
+* **Update**: [Build system](build-system.md) and [Repository layout](repository-layout.md): `global.json` asks for SDK 10.0.400 or later, and the SDK-implicit `Microsoft.NET.ILLink.Tasks` is pinned through `ILLinkTasksVersion` so lock files match on every machine.
+
 ## 2026-12-06
+* **Update**: [Shared code](shared-code.md) and [Repository layout](repository-layout.md) describe `libs/`, standalone libraries (today `libs/TerminalKit`, the terminal text engine and Vulkan grid renderer) that one mod ships as its own DLLs; [Commits and changelogs](commits-and-changelogs.md) gives them a commit scope (`terminalkit`).
+* **Update**: [Releases](releases.md) and [CI workflows](ci-workflows.md) describe the `fontstack` natives (FreeType + HarfBuzz) and their release workflow.
 * **Update**: [Repository layout](repository-layout.md), [Releases](releases.md) and [CI workflows](ci-workflows.md) describe `natives/` and the `libghostty-vt` release workflow.
 * **Create**: Bundle created while combining blasto, purr2d2, purrtty, sky-fawkes, unscience, wing-walker and wobbly-windows into one repository.

@@ -172,6 +172,15 @@ public sealed class TerminalSession : IDisposable
         }
     }
 
+    /// <summary>
+    ///     The cell size in pixels last reported to the surface and the PTY (0 = never), so a
+    ///     frontend re-reports it when only the cell size changes (font size, DPI).
+    /// </summary>
+    public int ReportedCellPixelWidth { get; set; }
+
+    /// <inheritdoc cref="ReportedCellPixelWidth"/>
+    public int ReportedCellPixelHeight { get; set; }
+
     /// <summary>Updates the recorded session dimensions (call alongside Surface.Resize).</summary>
     public void UpdateTerminalDimensions(int columns, int rows)
     {

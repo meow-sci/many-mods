@@ -82,6 +82,55 @@ public sealed class GhosttyKittyGraphicsTests
         Assert.That(p.HeightCells, Is.EqualTo(1));
         Assert.That(p.PixelWidth, Is.EqualTo(100)); // 10 cols * 10px
         Assert.That(p.PixelHeight, Is.EqualTo(20)); // 1 row * 20px
+        Assert.That((p.CellPixelWidth, p.CellPixelHeight), Is.EqualTo((10, 20)), "the cell size PixelWidth was resolved against");
+        Assert.That((p.ImageWidth, p.ImageHeight), Is.EqualTo((1, 2)), "the source image size, for the crop");
+    }
+
+    [Test]
+    public void ResendImages_ReEmitsVisibleImagesWithTheSameHash()
+    {
+        // A renderer that lost a texture (evicted while hidden, or a view switching tabs) asks for
+        // the pixels again; the re-sent image carries the same content hash.
+        using var surface = NewSurface();
+        Write(surface, TransmitAndDisplay);
+        var first = surface.BuildFrame().NewImages[0];
+        Assert.That(first.ContentHash, Is.Not.EqualTo(0UL));
+        Assert.That(surface.BuildFrame().NewImages, Is.Empty);
+
+        surface.ResendImages();
+        var again = surface.BuildFrame();
+        Assert.That(again.NewImages, Has.Length.EqualTo(1));
+        Assert.That(again.NewImages[0].ContentHash, Is.EqualTo(first.ContentHash));
+        Assert.That(surface.BuildFrame().NewImages, Is.Empty, "once");
+    }
+
+    [Test]
+    public void DeletingAnImageAndItsData_ReportsItDroppedOnce()
+    {
+        // a=d,d=I frees the image's data: the renderer is told so it can free the texture now.
+        using var surface = NewSurface();
+        Write(surface, TransmitAndDisplay);
+        Assert.That(surface.BuildFrame().NewImages, Has.Length.EqualTo(1));
+
+        Write(surface, "\x1b_Ga=d,d=I,i=1\x1b\\");
+        var deleted = surface.BuildFrame();
+        Assert.That(deleted.ImagePlacements, Is.Empty);
+        Assert.That(deleted.DroppedImageIds, Is.EqualTo(new[] { 1 }));
+        Assert.That(surface.BuildFrame().DroppedImageIds, Is.Empty, "once");
+    }
+
+    [Test]
+    public void DeletingOnlyThePlacement_KeepsTheImage()
+    {
+        // a=d,d=i removes the placement but keeps the data (it may be placed again): not dropped.
+        using var surface = NewSurface();
+        Write(surface, TransmitAndDisplay);
+        surface.BuildFrame();
+
+        Write(surface, "\x1b_Ga=d,d=i,i=1\x1b\\");
+        var deleted = surface.BuildFrame();
+        Assert.That(deleted.ImagePlacements, Is.Empty);
+        Assert.That(deleted.DroppedImageIds, Is.Empty);
     }
 
     [Test]
@@ -126,6 +175,77 @@ public sealed class GhosttyKittyGraphicsTests
         // a=d with default deletes all visible placements.
         Write(surface, "\x1b_Ga=d\x1b\\");
         Assert.That(surface.BuildFrame().ImagePlacements.Length, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void PngTransmission_IsDecodedAndStored()
+    {
+        // libghostty-vt rejects f=100 unless a PNG decoder is installed; kittybrowser sends every page
+        // frame as PNG, so without it the page never drew and re-placements answered ENOENT.
+        using var surface = NewSurface();
+        var replies = new List<byte>();
+        surface.PtyReply += b => replies.AddRange(b);
+        string png = Convert.ToBase64String(Png2x1(255, 0, 0, 0, 0, 255));
+        Write(surface, $"\x1b_Ga=T,f=100,i=5,p=1,c=2,r=1;{png}\x1b\\");
+        var frame = surface.BuildFrame();
+
+        Assert.That(Encoding.ASCII.GetString(replies.ToArray()), Does.Contain("i=5,p=1;OK"));
+        Assert.That(frame.ImagePlacements, Has.Length.EqualTo(1));
+        var image = frame.NewImages.Single();
+        Assert.That((image.Width, image.Height), Is.EqualTo((2, 1)));
+        Assert.That(image.Rgba, Is.EqualTo(new byte[] { 255, 0, 0, 255, 0, 0, 255, 255 }));
+    }
+
+    [Test]
+    public void PlacementInCellOffset_ReachesTheFrame()
+    {
+        using var surface = NewSurface();
+        Write(surface, "\x1b_Ga=T,t=d,f=24,i=1,p=1,s=1,v=2,X=3,Y=7,q=2;////////\x1b\\");
+        var placement = surface.BuildFrame().ImagePlacements.Single();
+        Assert.That((placement.OffsetX, placement.OffsetY), Is.EqualTo((3, 7)));
+    }
+
+    private static uint Crc32(byte[] data)
+    {
+        uint crc = 0xFFFFFFFFu;
+        foreach (byte b in data)
+        {
+            crc ^= b;
+            for (int k = 0; k < 8; k++)
+            {
+                crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            }
+        }
+
+        return crc ^ 0xFFFFFFFFu;
+    }
+
+    // A 2x1 RGB PNG (no filter, stored as zlib), built here so the test needs no image files.
+    private static byte[] Png2x1(byte r0, byte g0, byte b0, byte r1, byte g1, byte b1)
+    {
+        static void Chunk(Stream s, string type, byte[] data)
+        {
+            var be = new byte[4];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(be, data.Length);
+            s.Write(be);
+            var body = Encoding.ASCII.GetBytes(type).Concat(data).ToArray();
+            s.Write(body);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(be, Crc32(body));
+            s.Write(be);
+        }
+
+        using var ms = new MemoryStream();
+        ms.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        Chunk(ms, "IHDR", [0, 0, 0, 2, 0, 0, 0, 1, 8, 2, 0, 0, 0]);
+        using var raw = new MemoryStream();
+        using (var z = new System.IO.Compression.ZLibStream(raw, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+        {
+            z.Write([0, r0, g0, b0, r1, g1, b1]);
+        }
+
+        Chunk(ms, "IDAT", raw.ToArray());
+        Chunk(ms, "IEND", []);
+        return ms.ToArray();
     }
 
     [Test]

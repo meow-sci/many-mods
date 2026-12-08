@@ -88,8 +88,10 @@ internal static class LayoutTomlFormat
             Mode = GetString(t, "mode"),
             VehicleId = GetString(t, "vehicle_id"),
             PartId = GetString(t, "part_id"),
+            PartIndex = GetInt(t, "part_index"),
             PartName = GetString(t, "part_name"),
             SubPartId = GetString(t, "sub_part_id"),
+            FitScreen = GetBool(t, "fit_screen"),
             OffsetX = GetFloat(t, "offset_x"),
             OffsetY = GetFloat(t, "offset_y"),
             OffsetZ = GetFloat(t, "offset_z"),
@@ -160,8 +162,10 @@ internal static class LayoutTomlFormat
             AppendStr(sb, "mode", e.Mode);
             AppendStr(sb, "vehicle_id", e.VehicleId);
             AppendStr(sb, "part_id", e.PartId);
+            AppendInt(sb, "part_index", e.PartIndex);
             AppendStr(sb, "part_name", e.PartName);
             AppendStr(sb, "sub_part_id", e.SubPartId);
+            AppendBool(sb, "fit_screen", e.FitScreen);
             AppendNum(sb, "offset_x", e.OffsetX);
             AppendNum(sb, "offset_y", e.OffsetY);
             AppendNum(sb, "offset_z", e.OffsetZ);

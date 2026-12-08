@@ -3,7 +3,7 @@ using purrTTY.Core.Terminal;
 namespace purrTTY.GameMod.InWorld.Settings;
 
 /// <summary>
-///     In-memory configuration for one in-world (render-to-texture) terminal: its
+///     In-memory configuration for one in-world terminal: its
 ///     name, fixed grid size, anchor mode, and the per-mode placement. <b>Session
 ///     only</b> — created via the menu / manager dialog and never persisted, so a
 ///     created terminal does not survive a game reload. Two anchor modes share the
@@ -11,10 +11,11 @@ namespace purrTTY.GameMod.InWorld.Settings;
 ///     correctly), <see cref="ModeBillboard"/> pins the quad in the camera's view
 ///     (a HUD panel).
 ///     <para>
-///         The grid is fixed at <see cref="Cols"/>×<see cref="Rows"/>; the off-screen
-///         texture extent is derived from it and the configured font's cell size at
-///         build time (so the terminal is exactly that many columns/rows), rather
-///         than the reverse.
+///         The grid is fixed at <see cref="Cols"/>×<see cref="Rows"/>; its size in grid
+///         pixels is derived from it and the configured font's cell size (so the terminal
+///         is exactly that many columns/rows), and it is fitted onto the panel with those
+///         proportions kept (centred, the bars beside it filled with the background); the
+///         panel never resizes the terminal.
 ///     </para>
 /// </summary>
 public sealed class InWorldTerminalRecord
@@ -28,10 +29,10 @@ public sealed class InWorldTerminalRecord
     /// </summary>
     public string Name { get; set; } = "In-World";
 
-    /// <summary>Fixed terminal grid width in columns (drives the off-screen texture width).</summary>
+    /// <summary>Fixed terminal grid width in columns.</summary>
     public int Cols { get; set; } = 100;
 
-    /// <summary>Fixed terminal grid height in rows (drives the off-screen texture height).</summary>
+    /// <summary>Fixed terminal grid height in rows.</summary>
     public int Rows { get; set; } = 30;
 
     /// <summary>Shell launch options for this terminal's session; null = the configured default shell.</summary>
@@ -51,8 +52,23 @@ public sealed class InWorldTerminalRecord
     /// <summary>Id of the anchor top-level Part within the target vehicle. Empty = its first part.</summary>
     public string TargetPartId { get; set; } = "";
 
+    /// <summary>
+    ///     Which of the vehicle's top-level parts with <see cref="TargetPartId"/> to anchor to, counting
+    ///     from 0 in the vehicle's part order. The vehicle editor gives every copy of a part the
+    ///     template's id, so a craft with two Flat Terminals has two parts with the same id.
+    /// </summary>
+    public int TargetPartIndex { get; set; }
+
     /// <summary>Id of a SubPart of <see cref="TargetPartId"/> to anchor to instead. Empty = the part itself.</summary>
     public string TargetSubPartId { get; set; } = "";
+
+    /// <summary>
+    ///     When true and the anchor is a purrTTY screen (<see cref="TerminalScreen"/>), the panel fills
+    ///     the screen exactly and keeps doing so: every frame its size is the screen's size including
+    ///     the part's scale, with no offset or rotation, so the panel's top is the edge with the red
+    ///     marker. The placement fields below then just mirror the screen.
+    /// </summary>
+    public bool FitScreen { get; set; }
 
     public float PartOffsetX { get; set; }
     public float PartOffsetY { get; set; }
@@ -92,8 +108,26 @@ public sealed class InWorldTerminalRecord
     /// </summary>
     public bool BillboardClickToFocus { get; set; }
 
+    /// <summary>
+    ///     Display brightness of the panel, like a backlit screen's setting. The panel's colours are
+    ///     mapped through the inverse of KSA's exposure and tone mapping, so at 1 it shows its theme's
+    ///     colours as the 2D terminal window does whatever the scene's lighting; lower values dim it
+    ///     (display-linear). Values above 1 only brighten what is below white. Not persisted yet
+    ///     (every panel starts at the default).
+    /// </summary>
+    public float Brightness { get; set; } = DefaultBrightness;
+
+    /// <summary>The default <see cref="Brightness"/>.</summary>
+    public const float DefaultBrightness = 1f;
+
     /// <summary>True when <see cref="Mode"/> selects the camera-billboard anchor.</summary>
     public bool IsBillboard => string.Equals(Mode, ModeBillboard, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The active mode's panel width in metres.</summary>
+    public float PanelWidthMeters => IsBillboard ? BillboardWidthMeters : PartWidthMeters;
+
+    /// <summary>The active mode's panel height in metres.</summary>
+    public float PanelHeightMeters => IsBillboard ? BillboardHeightMeters : PartHeightMeters;
 
     /// <summary>A field-by-field copy — used to recreate an instance with a changed size/shell.</summary>
     public InWorldTerminalRecord Clone() => new()
@@ -106,7 +140,9 @@ public sealed class InWorldTerminalRecord
         Mode = Mode,
         TargetVehicleId = TargetVehicleId,
         TargetPartId = TargetPartId,
+        TargetPartIndex = TargetPartIndex,
         TargetSubPartId = TargetSubPartId,
+        FitScreen = FitScreen,
         PartOffsetX = PartOffsetX,
         PartOffsetY = PartOffsetY,
         PartOffsetZ = PartOffsetZ,
@@ -125,5 +161,6 @@ public sealed class InWorldTerminalRecord
         BillboardRotationZ = BillboardRotationZ,
         BillboardAlwaysOnTop = BillboardAlwaysOnTop,
         BillboardClickToFocus = BillboardClickToFocus,
+        Brightness = Brightness,
     };
 }

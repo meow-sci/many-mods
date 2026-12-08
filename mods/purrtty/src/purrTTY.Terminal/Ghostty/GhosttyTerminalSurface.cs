@@ -2,7 +2,7 @@ using Ghostty.Vt.Enums;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PurrTTY.Terminal.Input;
-using PurrTTY.Terminal.Rendering;
+using TerminalKit.Model;
 using GhosttyTypes = Ghostty.Vt.Types;
 using VtFrameReader = Ghostty.Vt.RenderFrameReader;
 using VtKeyEncoder = Ghostty.Vt.KeyEncoder;
@@ -211,6 +211,10 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
 
     private int _cellPxW;
     private int _cellPxH;
+
+    // The cell size the engine last resolved kitty placement pixel sizes against (set by Resize).
+    private int _engineCellPxW;
+    private int _engineCellPxH;
     private int _surfacePxW;
     private int _surfacePxH;
     private long _generation;
@@ -270,6 +274,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         if (rows <= 0) throw new ArgumentOutOfRangeException(nameof(rows));
 
         _logger = logger ?? NullLogger.Instance;
+        EnsurePngDecoder(_logger);
 
         _terminal = new VtTerminal(cols, rows, opts =>
         {
@@ -282,6 +287,11 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             opts.OnBell = () => _bellPending = true;
             opts.OnTitleChanged = () => _titlePending = true;
             opts.OnDeviceAttributes = () => DeviceAttributesReply;
+            // XTWINOPS size reports (CSI 14t / 16t / 18t) and in-band resize reports. Programs that
+            // lay out pixels (kitty graphics: kittybrowser, image viewers) ask for the cell size this
+            // way when the PTY's winsize carries no pixels; unanswered, they guess and every image
+            // they size in pixels lands at the wrong scale. No answer until a cell size is known.
+            opts.OnSize = SizeReport;
         });
         _terminal.KittyImageStorageLimit = KittyImageStorageLimitBytes;
 
@@ -313,6 +323,41 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         }
     }
 
+    private static int s_pngDecoderInstalled;
+
+    /// <summary>
+    /// libghostty-vt decodes nothing itself: until a PNG decoder is installed (process-wide, before
+    /// any terminal is in use), every kitty image sent as PNG (<c>f=100</c>) is rejected and never
+    /// stored. Programs that send PNG frames (kittybrowser's pages, many image viewers) then draw
+    /// nothing, and their later placements of those images answer ENOENT.
+    /// </summary>
+    private static void EnsurePngDecoder(ILogger logger)
+    {
+        if (Interlocked.Exchange(ref s_pngDecoderInstalled, 1) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            global::Ghostty.Vt.GhosttySys.SetPngDecoder(KittyImageDecoder.DecodePngForEngine);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not install the kitty graphics PNG decoder; PNG images will not display");
+        }
+    }
+
+    private (ushort Rows, ushort Cols, uint CellWidth, uint CellHeight)? SizeReport()
+    {
+        if (_engineCellPxW <= 0 || _engineCellPxH <= 0)
+        {
+            return null;
+        }
+
+        return ((ushort)_terminal.Rows, (ushort)_terminal.Cols, (uint)_engineCellPxW, (uint)_engineCellPxH);
+    }
+
     /// <summary>Test seam: the engine terminal, for asserting native-side configuration.</summary>
     internal VtTerminal EngineTerminal => _terminal;
 
@@ -334,11 +379,28 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         }
     }
 
+    /// <inheritdoc/>
+    public void ResendImages()
+    {
+        ThrowIfDisposed();
+        _emittedImageContent.Clear();
+        _pendingChange = true;
+    }
+
     public int Cols => _terminal.Cols;
     public int Rows => _terminal.Rows;
     public TerminalFrame CurrentFrame => _frame;
     public bool IsBracketedPasteEnabled => _terminal.ModeGet(TerminalMode.BracketedPaste);
     public bool IsMouseTrackingEnabled => _terminal.MouseTracking;
+
+    public KittyKeyboardFlags KittyKeyboardFlags
+    {
+        get
+        {
+            ThrowIfDisposed();
+            return (KittyKeyboardFlags)_terminal.KittyKeyboardFlags;
+        }
+    }
 
     public event Action<byte[]>? PtyReply;
     public event Action? Bell;
@@ -432,6 +494,8 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         if (cellPixelHeight > 0) _cellPxH = cellPixelHeight;
 
         _terminal.Resize(cols, rows, _cellPxW, _cellPxH);
+        _engineCellPxW = _cellPxW;
+        _engineCellPxH = _cellPxH;
         _frame.Resize(cols, rows);
         _pendingChange = true;
     }
@@ -617,16 +681,23 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         if (!string.IsNullOrEmpty(keyEvent.Text))
         {
             ev.Text = keyEvent.Text;
+
+            // Shift is what turned 'w' into "W", so it is consumed by the text,
+            // as Ghostty's own apprt reports it. Alt is never consumed (Option is
+            // Alt on macOS), and Ctrl never produces text.
+            ev.ConsumedModifiers = (ushort)(keyEvent.Modifiers & KeyModifiers.Shift);
         }
 
         // The kitty keyboard protocol encoder builds the CSI…u sequence for
         // letters/digits/punctuation from the unshifted codepoint and, unlike
         // the legacy encoder, has no key.codepoint() fallback — so without this
         // every Ctrl/Alt+<letter> encodes to zero bytes while an app (e.g.
-        // atuin) has the protocol enabled, silently dropping the chord. Only
-        // set it for keys with no explicit Text (Text wins for typed input).
+        // atuin) has the protocol enabled, silently dropping the chord. It is
+        // set with Text too, as Ghostty does: with neither, a typed key under
+        // "report all keys as escape codes" (terminal-doom) falls back to plain
+        // text and its release has nothing to pair with.
         uint cp = UnshiftedCodepoint(keyEvent.Key);
-        if (cp != 0 && string.IsNullOrEmpty(keyEvent.Text))
+        if (cp != 0)
         {
             ev.UnshiftedCodepoint = cp;
         }
@@ -994,6 +1065,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                 }
 
                 var dstRow = _frame.RowData[rowIdx];
+                dstRow.Version = FrameRow.NewVersion();
                 dstRow.WrapContinuation = reader.RowWrapContinuation;
                 if (reader.RowSelection is { } sel)
                 {
@@ -1027,6 +1099,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             for (; rowIdx < rows; rowIdx++)
             {
                 var dstRow = _frame.RowData[rowIdx];
+                dstRow.Version = FrameRow.NewVersion();
                 dstRow.SelectionStart = -1;
                 dstRow.SelectionEnd = -1;
                 dstRow.WrapContinuation = false;
@@ -1129,6 +1202,11 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                 _frame.NewImages = [];
             }
 
+            if (_frame.DroppedImageIds.Length > 0)
+            {
+                _frame.DroppedImageIds = [];
+            }
+
             return false;
         }
 
@@ -1155,6 +1233,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                 }
 
                 placements ??= new List<ImagePlacement>(4);
+                var info = _kittyCursor.GetImage(p.ImageId);
                 placements.Add(new ImagePlacement
                 {
                     ImageId = (int)p.ImageId,
@@ -1169,6 +1248,12 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                     SrcWidth = (int)p.SourceWidth,
                     SrcHeight = (int)p.SourceHeight,
                     Z = p.Z,
+                    OffsetX = (int)p.OffsetX,
+                    OffsetY = (int)p.OffsetY,
+                    CellPixelWidth = _engineCellPxW,
+                    CellPixelHeight = _engineCellPxH,
+                    ImageWidth = info is { } i0 ? (int)i0.Width : 0,
+                    ImageHeight = info is { } i1 ? (int)i1.Height : 0,
                 });
 
                 // Re-decode when the image CONTENT changed under the same id (FNV-1a over
@@ -1193,7 +1278,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
                     bool hadPrevious = _emittedImageContent.TryGetValue(p.ImageId, out ulong prevHash);
                     if (!hadPrevious || prevHash != contentHash)
                     {
-                        if (DecodeImage(p.ImageId) is { } img)
+                        if (DecodeImage(p.ImageId, contentHash) is { } img)
                         {
                             newImages ??= new List<TerminalImage>(1);
                             newImages.Add(img);
@@ -1228,6 +1313,11 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         // Evict content entries whose image no longer has a visible placement, so an id
         // that is deleted and later re-created is always re-decoded (and the map stays
         // bounded across id churn). A scrolled-off image re-decodes on scroll-back — fine.
+        // One the engine no longer stores at all was deleted (a=d with an upper-case target,
+        // or a reset): report it, so the frontend frees its texture now rather than letting
+        // it age out — an app that streams frames under fresh ids would otherwise hold up to
+        // the texture budget in dead images.
+        List<int>? dropped = null;
         if (_emittedImageContent.Count > _seenImageIds.Count)
         {
             _staleImageIds.Clear();
@@ -1242,22 +1332,30 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             foreach (uint id in _staleImageIds)
             {
                 _emittedImageContent.Remove(id);
+                if (_kittyCursor.GetImage(id) is null)
+                {
+                    (dropped ??= new List<int>(1)).Add((int)id);
+                }
             }
         }
 
         var placementsArr = placements is null ? [] : placements.ToArray();
         var newImagesArr = newImages is null ? [] : newImages.ToArray();
 
+        var droppedArr = dropped is null ? [] : dropped.ToArray();
+
         bool changed = newImagesArr.Length > 0
+            || droppedArr.Length > 0
             || !placementsArr.AsSpan().SequenceEqual(_prevPlacements);
 
         _frame.ImagePlacements = placementsArr;
         _frame.NewImages = newImagesArr;
+        _frame.DroppedImageIds = droppedArr;
         _prevPlacements = placementsArr;
         return changed;
     }
 
-    private TerminalImage? DecodeImage(uint imageId)
+    private TerminalImage? DecodeImage(uint imageId, ulong contentHash)
     {
         if (_kittyCursor!.GetImage(imageId) is not { } meta)
         {
@@ -1294,6 +1392,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
             {
                 ImageId = (int)imageId,
                 ContentVersion = ++_imageVersionCounter,
+                ContentHash = contentHash,
                 Width = (int)meta.Width,
                 Height = (int)meta.Height,
                 Rgba = rgba,
@@ -1327,6 +1426,7 @@ public sealed class GhosttyTerminalSurface : ITerminalSurface
         {
             ImageId = (int)imageId,
             ContentVersion = ++_imageVersionCounter,
+            ContentHash = contentHash,
             Width = d.Width,
             Height = d.Height,
             Rgba = d.Rgba,

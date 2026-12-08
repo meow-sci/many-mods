@@ -50,8 +50,17 @@ public sealed class TerminalEntry
     public string? Mode { get; set; }            // "part" | "billboard"
     public string? VehicleId { get; set; }
     public string? PartId { get; set; }
+
+    /// <summary>
+    ///     Which of the vehicle's top-level parts with <see cref="PartId"/> (0 = the first): a craft
+    ///     built in the editor gives every copy of a part the same id.
+    /// </summary>
+    public int? PartIndex { get; set; }
     public string? PartName { get; set; }         // informational only (human re-pick aid)
     public string? SubPartId { get; set; }
+
+    /// <summary>When true the panel fills the anchored purrTTY screen and follows its size (part scale).</summary>
+    public bool? FitScreen { get; set; }
     public float? OffsetX { get; set; }
     public float? OffsetY { get; set; }
     public float? OffsetZ { get; set; }

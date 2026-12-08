@@ -180,11 +180,11 @@ public static class LauncherChecks
             var start = new DateTime(long.Parse(fields[1], CultureInfo.InvariantCulture), DateTimeKind.Utc);
             checks.Check(ProcessProbe.Probe(pid, start) == ProcessState.Alive, "the child is alive after its parent exited", $"pid {pid}");
             checks.Check(OperatingSystem.IsWindows() ? fields[2] == "cmd-redirect" : fields[2].StartsWith("sh-exec", StringComparison.Ordinal), "the launch strategy is recorded", fields[2]);
-            bool logged = WaitUntil(() => File.Exists(log) && File.ReadAllText(log).Contains("sleeper"), TimeSpan.FromSeconds(10));
+            bool logged = WaitUntil(() => File.Exists(log) && ReadShared(log).Contains("sleeper"), TimeSpan.FromSeconds(10));
             checks.Check(logged, "the child's output lands in the log file");
             if (!OperatingSystem.IsWindows())
             {
-                checks.Check(File.ReadAllText(log).Contains($"sleeper {pid} started"), "on Unix the recorded process id is the program's own (exec replaced the shell)");
+                checks.Check(ReadShared(log).Contains($"sleeper {pid} started"), "on Unix the recorded process id is the program's own (exec replaced the shell)");
             }
 
             checks.Check(ProcessProbe.KillTree(pid, start.AddHours(1)) is null && ProcessProbe.Probe(pid, start) == ProcessState.Alive,
@@ -195,8 +195,39 @@ public static class LauncherChecks
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            // A check that failed half-way may leave the child running and holding its log open.
+            if (File.Exists(record) && File.ReadAllText(record).Split(' ') is [var id, var ticks, ..]
+                && int.TryParse(id, CultureInfo.InvariantCulture, out int child) && long.TryParse(ticks, CultureInfo.InvariantCulture, out long started))
+            {
+                var startedUtc = new DateTime(started, DateTimeKind.Utc);
+                ProcessProbe.KillTree(child, startedUtc);
+                ProcessProbe.WaitForExit(child, startedUtc, TimeSpan.FromSeconds(10));
+            }
+
+            WaitUntil(() =>
+            {
+                try
+                {
+                    Directory.Delete(folder, recursive: true);
+                    return true;
+                }
+                catch (IOException)
+                {
+                    return false;
+                }
+            }, TimeSpan.FromSeconds(10));
         }
+    }
+
+    /// <summary>
+    /// Reads a file another process is still writing. On Windows the child's redirected output is open for writing,
+    /// and File.ReadAllText asks for a sharing mode that refuses that.
+    /// </summary>
+    private static string ReadShared(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     private static bool WaitUntil(Func<bool> condition, TimeSpan timeout)

@@ -22,7 +22,7 @@ public sealed class TerminalSessionWiringTests
         return (session, pty);
     }
 
-    private static string RowText(PurrTTY.Terminal.Rendering.TerminalFrame frame, int row)
+    private static string RowText(TerminalKit.Model.TerminalFrame frame, int row)
     {
         var sb = new StringBuilder();
         for (int c = 0; c < frame.Cols; c++)
@@ -193,7 +193,7 @@ public sealed class TerminalSessionWiringTests
             // Pre-publication: the session must not be visible to consumers yet
             // (this is what makes theme push / event wiring race-free).
             sawUnpublishedSurface = !createdFired && manager.ActiveSession is null && manager.SessionCount == 0;
-            s.Surface.SetCursorStyle(PurrTTY.Terminal.Rendering.CursorShape.Bar, blink: false);
+            s.Surface.SetCursorStyle(TerminalKit.Model.CursorShape.Bar, blink: false);
         };
         manager.SessionCreated += (_, _) => createdFired = true;
 
@@ -203,7 +203,7 @@ public sealed class TerminalSessionWiringTests
         Assert.That(createdFired, Is.True);
         Assert.That(manager.ActiveSession, Is.SameAs(session));
         Assert.That(session.Surface.BuildFrame().Cursor.Shape,
-            Is.EqualTo(PurrTTY.Terminal.Rendering.CursorShape.Bar),
+            Is.EqualTo(TerminalKit.Model.CursorShape.Bar),
             "configurator side effects (cursor default) must be live on the published session");
     }
 

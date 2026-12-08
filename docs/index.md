@@ -17,7 +17,7 @@ internals. Start with the concept for the task at hand; each one links onward.
 
 * [Build system](build-system.md) - The root MSBuild layer: KSA reference resolution, host references, central package versions, solutions.
 * [Distribution contract](distribution-contract.md) - How a Release build alone produces each mod's installable folder and ZIP.
-* [Shared code](shared-code.md) - Source-shared modules under shared/ and why no common DLL is shipped.
+* [Shared code](shared-code.md) - Source-shared modules under shared/ and why no common DLL is shipped; standalone libraries under libs/ (TerminalKit), shipped as DLLs by exactly one mod.
 
 ## Changing the repository
 

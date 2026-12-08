@@ -49,6 +49,9 @@ public sealed class LayoutTomlTests
                 VehicleId = "",
                 PartId = "CommandPod",
                 PartName = "Command Pod",
+                PartIndex = 2,
+                SubPartId = "Screen",
+                FitScreen = true,
                 OffsetZ = 2f,
                 WidthMeters = 2f,
                 HeightMeters = 2f,
@@ -95,6 +98,9 @@ public sealed class LayoutTomlTests
         Assert.That(iw.Mode, Is.EqualTo("part"));
         Assert.That(iw.PartId, Is.EqualTo("CommandPod"));
         Assert.That(iw.PartName, Is.EqualTo("Command Pod"));
+        Assert.That(iw.PartIndex, Is.EqualTo(2));
+        Assert.That(iw.SubPartId, Is.EqualTo("Screen"));
+        Assert.That(iw.FitScreen, Is.True);
         Assert.That(iw.OffsetZ, Is.EqualTo(2f).Within(0.001f));
         Assert.That(iw.Shell.ShellType, Is.EqualTo(ShellType.CustomGame));
         Assert.That(iw.Shell.CustomShellId, Is.EqualTo("gatOS"));
@@ -103,6 +109,8 @@ public sealed class LayoutTomlTests
         var win = loaded.Terminals[1];
         Assert.That(win.Kind, Is.EqualTo(TerminalKind.Window));
         Assert.That(win.PosX, Is.EqualTo(80f).Within(0.001f));
+        Assert.That(win.PartIndex, Is.Null);
+        Assert.That(win.FitScreen, Is.Null);
         Assert.That(win.Width, Is.EqualTo(880f).Within(0.001f));
         Assert.That(win.Shell.ShellType, Is.EqualTo(ShellType.PowerShell));
     }

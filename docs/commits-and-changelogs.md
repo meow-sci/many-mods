@@ -30,7 +30,7 @@ Every commit subject is a Conventional Commit:[^cc]
 
 **Scope** is the mod id when the change is about one mod (`feat(sky-fawkes): ...`), several mod ids
 separated by commas when it touches a few (`fix(purr2d2,unscience): ...`), `shared`, `harness`,
-`release` or `repo` for repository-wide work, or a submod name inside a mod's folder
+`release` or `repo` for repository-wide work, a library under `libs/` in lower case (`terminalkit`), or a submod name inside a mod's folder
 (`fix(godzilla): ...` for unscience's godzilla submod, which still lands in unscience's changelog because it
 changes files under `mods/unscience/`).
 

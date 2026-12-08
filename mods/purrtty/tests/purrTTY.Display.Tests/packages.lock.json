@@ -93,6 +93,7 @@
       "purrtty.display": {
         "type": "Project",
         "dependencies": {
+          "TerminalKit.Brutal": "[1.0.0, )",
           "Tomlyn": "[2.3.0, )",
           "purrTTY.Terminal": "[1.0.0, )"
         }
@@ -108,8 +109,24 @@
         "dependencies": {
           "Ghostty.Vt": "[1.0.0, )",
           "StbImageSharp": "[2.30.15, )",
+          "TerminalKit.Model": "[1.0.0, )",
           "purrTTY.CustomShellContract": "[1.0.0, )",
           "purrTTY.Logging": "[1.0.0, )"
+        }
+      },
+      "terminalkit.brutal": {
+        "type": "Project",
+        "dependencies": {
+          "TerminalKit.Text": "[1.0.0, )"
+        }
+      },
+      "terminalkit.model": {
+        "type": "Project"
+      },
+      "terminalkit.text": {
+        "type": "Project",
+        "dependencies": {
+          "TerminalKit.Model": "[1.0.0, )"
         }
       },
       "Microsoft.Extensions.Logging.Abstractions": {

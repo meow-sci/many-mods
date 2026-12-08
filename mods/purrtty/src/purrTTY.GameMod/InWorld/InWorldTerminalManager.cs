@@ -13,10 +13,10 @@ using float2 = Brutal.Numerics.float2;
 namespace purrTTY.GameMod.InWorld;
 
 /// <summary>
-///     Coordinator for the in-world (render-to-texture) terminal feature: it owns N
-///     <see cref="InWorldTerminalInstance"/>s (each a dedicated shell rendered into an
-///     off-screen GPU texture and drawn on a world-space quad), arbitrates which one
-///     holds input focus, drives every instance's per-frame render, and exposes the
+///     Coordinator for the in-world terminal feature: it owns N
+///     <see cref="InWorldTerminalInstance"/>s (each a dedicated shell whose TerminalKit grid is
+///     drawn straight into the 3D scene on a world-space panel), arbitrates which one
+///     holds input focus, ticks every instance each frame, and exposes the
 ///     static seams the render postfix + game-key gate read.
 ///     <para>
 ///         Instances are created/removed via the <see cref="InWorldManagerUI"/> and
@@ -28,12 +28,9 @@ namespace purrTTY.GameMod.InWorld;
 /// </summary>
 public sealed class InWorldTerminalManager : IDisposable
 {
-    // Frames to keep a closed instance's GPU resources alive after it stops being
-    // drawn: the game's scene command buffer may have recorded its quad this frame,
-    // so freeing immediately is a use-after-free (VK_ERROR_DEVICE_LOST). Freed after
-    // the recording frame has completed, gated by a device WaitIdle. Internal: the
-    // live-resize drain (InWorldTerminalInstance.TrySetGridSize) waits out the same
-    // window before rebuilding the off-screen target in place.
+    // Frames between closing an instance and disposing it (closing its shell). Its grid buffers are
+    // retired to the shared TerminalKit renderer, which frees them only once no frame in flight
+    // uses them, so no device wait is needed here.
     internal const int TeardownDelayFrames = 2;
 
     private readonly List<InWorldTerminalInstance> _instances = new();
@@ -41,7 +38,6 @@ public sealed class InWorldTerminalManager : IDisposable
     private ThemeConfiguration? _config;
     private ThemeCatalog? _catalog;
     private InWorldManagerUI? _ui;
-    private SharedQuadResource? _sharedQuad;
     private InWorldTerminalInstance? _focused;
     private bool _pendingDefault;
     private bool _disposed;
@@ -66,6 +62,9 @@ public sealed class InWorldTerminalManager : IDisposable
     /// </summary>
     public static bool IsInputFocused => Instance?._focused != null;
 
+    // ImGui frame in which OnAfterGui (the StarMap GUI pass) last ran; see TickInput.
+    private int _afterGuiFrame = -1;
+
     /// <summary>True while any in-world terminal is live.</summary>
     public bool IsActive => Active;
 
@@ -81,8 +80,7 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>
     ///     Stores the shared config/catalog and builds the manager UI. Cheap: no GPU
     ///     work happens here. The dev gate defers creating one default instance to the
-    ///     first <see cref="OnAfterGui"/> (building measures the font cell, which needs
-    ///     an active ImGui frame). Call from <c>OnFullyLoaded</c>.
+    ///     first <see cref="OnAfterGui"/>, once the game is running. Call from <c>OnFullyLoaded</c>.
     /// </summary>
     public void Initialize(ThemeConfiguration config, ThemeCatalog catalog)
     {
@@ -100,11 +98,13 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>Menu action: open the in-world terminal manager dialog.</summary>
     public void OpenManager() => _ui?.RequestOpen();
 
+    /// <summary>Opens the Create In-Game Terminal window (a terminal on a purrTTY screen part).</summary>
+    public void OpenScreenTerminalCreator() => _ui?.RequestOpenScreenTerminal();
+
     /// <summary>
     ///     Builds a new in-world terminal from <paramref name="record"/> (assigning a
     ///     registry-unique name first) and starts drawing it. Returns the instance, or
-    ///     null on build failure (logged; never crashes the game). Call with an ImGui
-    ///     frame active.
+    ///     null on build failure (logged; never crashes the game). Main thread.
     /// </summary>
     public InWorldTerminalInstance? Create(InWorldTerminalRecord record)
     {
@@ -113,37 +113,12 @@ public sealed class InWorldTerminalManager : IDisposable
             return null;
         }
 
-        // Build the shared quad pipeline/geometry once (identical across instances);
-        // kept for the coordinator's lifetime and reused by every instance.
-        if (_sharedQuad == null)
-        {
-            var renderer = Program.GetRenderer();
-            if (renderer == null)
-            {
-                ModLog.Log.Error("purrTTY in-world: Program.GetRenderer() returned null; cannot create");
-                return null;
-            }
-
-            try
-            {
-                _sharedQuad = new SharedQuadResource(renderer);
-            }
-            catch (Exception ex)
-            {
-                // Full exception (type + stack), not just Message: a bare
-                // "Object reference not set to an instance of an object." from deep in the
-                // GPU build chain is undiagnosable without the frame it came from.
-                ModLog.Log.Error($"purrTTY in-world: shared quad build failed\n{ex}");
-                return null;
-            }
-        }
-
         record.Name = TerminalTargetRegistry.SuggestUniqueName(
             string.IsNullOrWhiteSpace(record.Name) ? "In-World" : record.Name);
 
         try
         {
-            var instance = new InWorldTerminalInstance(_config, _catalog, record, _sharedQuad);
+            var instance = new InWorldTerminalInstance(_config, _catalog, record);
             _instances.Add(instance);
             Active = true;
             ModLog.Log.Debug($"purrTTY in-world: created '{record.Name}' ({record.Mode}, {record.Cols}x{record.Rows})");
@@ -158,10 +133,10 @@ public sealed class InWorldTerminalManager : IDisposable
 
     /// <summary>
     ///     Closes one in-world terminal: stops drawing it and drops it from the
-    ///     registry immediately, but DEFERS freeing its GPU graph (the game's scene
-    ///     command buffer may still reference its quad this frame — freeing now would
-    ///     be a use-after-free / VK_ERROR_DEVICE_LOST). The free happens in
-    ///     <see cref="ProcessPendingTeardown"/> once the recording frame has completed.
+    ///     registry immediately, and disposes it a few frames later in
+    ///     <see cref="ProcessPendingTeardown"/>. Its grid buffers are safe either way:
+    ///     TerminalKit retires them to the renderer, which frees them only once the frames
+    ///     that may still read them have completed.
     /// </summary>
     public void Remove(InWorldTerminalInstance instance)
     {
@@ -191,7 +166,7 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>
     ///     Replaces an existing in-world terminal with one rebuilt from
     ///     <paramref name="newRecord"/> — used when a change needs the whole instance
-    ///     regenerated (a different font or shell; a grid resize is live via
+    ///     regenerated (a different shell; a grid resize is live via
     ///     <see cref="InWorldTerminalInstance.TrySetGridSize"/>). The name and
     ///     focus carry over; the shell session restarts. The old instance's GPU
     ///     resources are released via the deferred-teardown path.
@@ -222,7 +197,7 @@ public sealed class InWorldTerminalManager : IDisposable
     ///     prunes it next frame) rather than disabling all. Called from the render
     ///     postfix (which guards on <see cref="Active"/>).
     /// </summary>
-    public void RecordDrawAll(CommandBuffer commandBuffer)
+    public void RecordDrawAll(CommandBuffer commandBuffer, VkFormat colorFormat, VkFormat depthFormat, VkSampleCountFlags samples)
     {
         for (int i = 0; i < _instances.Count; i++)
         {
@@ -234,7 +209,7 @@ public sealed class InWorldTerminalManager : IDisposable
 
             try
             {
-                instance.RecordDraw(commandBuffer);
+                instance.RecordDraw(commandBuffer, colorFormat, depthFormat, samples);
             }
             catch (Exception ex)
             {
@@ -245,12 +220,18 @@ public sealed class InWorldTerminalManager : IDisposable
     }
 
     /// <summary>
-    ///     Per frame on the main thread (StarMap <c>OnAfterGui</c>): draws the manager
-    ///     UI, processes a deferred dev-gate create, prunes failed instances, arbitrates
-    ///     focus + input forwarding, and drives each instance's off-screen render.
+    ///     Per frame on the main thread (StarMap <c>OnAfterGui</c>, so not while the game UI
+    ///     is hidden): draws the manager UI, processes a deferred dev-gate create and prunes
+    ///     failed instances. Focus and input run in <see cref="TickInput"/>, which
+    ///     <see cref="Patches.InWorldInputPatch"/> calls every frame, the UI hidden (F2) or not:
+    ///     the panels are part of the scene, so clicking and typing into them must not depend on
+    ///     the HUD. Only if that patch did not apply does this method call it instead. The
+    ///     instances tick in <see cref="OnFrame"/>.
     /// </summary>
     public void OnAfterGui(double dt)
     {
+        _afterGuiFrame = ImGui.GetFrameCount();
+
         // Free any instances whose deferred teardown has come due (closed/retired in
         // a prior frame) before the UI can queue more this frame.
         ProcessPendingTeardown();
@@ -258,7 +239,7 @@ public sealed class InWorldTerminalManager : IDisposable
         // Manager UI renders in the main context — available even with no instances.
         _ui?.Draw();
 
-        // Deferred dev-gate default (needs an active ImGui frame to measure the cell).
+        // Deferred dev-gate default.
         if (_pendingDefault)
         {
             _pendingDefault = false;
@@ -267,14 +248,31 @@ public sealed class InWorldTerminalManager : IDisposable
 
         PruneFailed();
 
+        if (!Patches.InWorldInputPatch.Applied)
+        {
+            TickInput();
+        }
+    }
+
+    /// <summary>
+    ///     Click-to-focus and keyboard/mouse forwarding for the in-world panels, once per frame
+    ///     inside the game's ImGui frame (its IO is valid only there). Called by
+    ///     <see cref="Patches.InWorldInputPatch"/> whether or not the game UI is shown.
+    /// </summary>
+    public void TickInput()
+    {
         if (!Active || _instances.Count == 0)
         {
             return;
         }
 
         // Mutually exclusive with 2D-window focus: if a 2D terminal owns the keyboard
-        // this frame, no quad does (prevents double-input).
-        if (GhosttyTerminalController.IsAnyTerminalActive)
+        // this frame, no quad does (prevents double-input). The 2D windows are drawn in
+        // the same StarMap GUI pass as OnAfterGui, which KSA skips while the game UI is
+        // hidden (F2): their focus flag is then stale and is ignored. Keying this on that
+        // pass, not on Program.DrawUI, keeps it right when a mod such as Unscience's
+        // "You Didn't See Anything" runs the GUI pass with the UI hidden.
+        if (_afterGuiFrame == ImGui.GetFrameCount() && GhosttyTerminalController.IsAnyTerminalActive)
         {
             _focused = null;
         }
@@ -314,6 +312,15 @@ public sealed class InWorldTerminalManager : IDisposable
             _instances[i].HasFocus = ReferenceEquals(_instances[i], focused);
         }
 
+    }
+
+    /// <summary>
+    ///     Every game frame (StarMap <c>AfterOnFrame</c>, which also runs while the game UI is hidden,
+    ///     unlike <see cref="OnAfterGui"/>): ticks each instance's shell and rebuilds the grid rows
+    ///     that changed, so the panels stay live with the UI hidden.
+    /// </summary>
+    public void OnFrame(double dt)
+    {
         for (int i = 0; i < _instances.Count; i++)
         {
             var instance = _instances[i];
@@ -329,7 +336,7 @@ public sealed class InWorldTerminalManager : IDisposable
             catch (Exception ex)
             {
                 instance.MarkFailed();
-                ModLog.Log.Error($"purrTTY in-world: per-frame render failed for '{instance.Name}', retiring it ({ex.Message})");
+                ModLog.Log.Error($"purrTTY in-world: per-frame update failed for '{instance.Name}', retiring it ({ex.Message})");
             }
         }
     }
@@ -394,9 +401,7 @@ public sealed class InWorldTerminalManager : IDisposable
     }
 
     /// <summary>
-    ///     Frees instances whose deferred-teardown delay has elapsed: by now the frame
-    ///     that recorded their quad has been submitted, so a device WaitIdle guarantees
-    ///     the GPU is done with them before the resources are released.
+    ///     Disposes instances whose deferred-teardown delay has elapsed.
     /// </summary>
     private void ProcessPendingTeardown()
     {
@@ -415,24 +420,8 @@ public sealed class InWorldTerminalManager : IDisposable
                 continue;
             }
 
-            WaitDeviceIdle();
             instance.Dispose();
             _pendingTeardown.RemoveAt(i);
-        }
-    }
-
-    // Blocks until the GPU has finished all in-flight work (incl. the game's scene
-    // pass that recorded our quad), so freeing an instance's GPU graph can't race a
-    // command buffer that still references it.
-    private static void WaitDeviceIdle()
-    {
-        try
-        {
-            Program.GetRenderer()?.Device.WaitIdle();
-        }
-        catch (Exception ex)
-        {
-            ModLog.Log.Debug($"purrTTY in-world: device WaitIdle before teardown failed ({ex.Message})");
         }
     }
 
@@ -454,9 +443,9 @@ public sealed class InWorldTerminalManager : IDisposable
         // an AccessViolationException (a corrupted-state exception that managed
         // try/catch cannot trap). So we do NOT free GPU resources here: the process is
         // exiting and the driver/OS reclaims the VRAM. We still close each shell
-        // session (device-free) to avoid orphaned child processes. The mid-session
-        // Close/resize path (ProcessPendingTeardown) keeps its WaitIdle — the device
-        // is alive there.
+        // session (device-free) to avoid orphaned child processes. Mid-session closes
+        // (ProcessPendingTeardown) free their grid buffers through the renderer's
+        // retire queue instead.
         for (int i = 0; i < _instances.Count; i++)
         {
             _instances[i].Dispose(freeGpu: false);
@@ -470,9 +459,6 @@ public sealed class InWorldTerminalManager : IDisposable
         }
 
         _pendingTeardown.Clear();
-
-        // Drop the shared quad without touching the dead device.
-        _sharedQuad = null;
     }
 
     // Dev convenience: auto-create one default in-world terminal on load when

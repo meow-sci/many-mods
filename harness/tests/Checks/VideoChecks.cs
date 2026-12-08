@@ -171,7 +171,7 @@ public static class VideoChecks
         string home = "/Users/someone";
         ObsInstallation onMac = ObsLocator.Locate(HostResolver.MacOs, string.Empty, n => n == "HOME" ? home : null, f => f == "/Applications/OBS.app/Contents/MacOS/OBS", _ => false,
             _ => "<plist><dict><key>CFBundleShortVersionString</key>\n<string>33.0.3</string><key>CFBundleIdentifier</key><string>com.obsproject.obs-studio</string></dict></plist>");
-        checks.Check(onMac.Installed && onMac.Version == "33.0.3" && onMac.ConfigDir == Path.Combine(home, "Library", "Application Support", "obs-studio") && onMac.ProcessName == "OBS",
+        checks.Check(onMac.Installed && onMac.Version == "33.0.3" && onMac.ConfigDir == home + "/Library/Application Support/obs-studio" && onMac.ProcessName == "OBS",
             "macOS: OBS.app in /Applications, its version from Info.plist, its configuration in Application Support");
         ObsInstallation windowsInstall = ObsLocator.Locate(HostResolver.Windows, string.Empty, n => n switch { "ProgramFiles" => "C:/PF", "APPDATA" => "C:/AD", _ => null },
             f => f == Path.Combine("C:/PF", "obs-studio", "bin", "64bit", "obs64.exe"), _ => false, _ => null);

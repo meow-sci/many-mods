@@ -89,9 +89,13 @@
         "dependencies": {
           "Ghostty.Vt": "[1.0.0, )",
           "StbImageSharp": "[2.30.15, )",
+          "TerminalKit.Model": "[1.0.0, )",
           "purrTTY.CustomShellContract": "[1.0.0, )",
           "purrTTY.Logging": "[1.0.0, )"
         }
+      },
+      "terminalkit.model": {
+        "type": "Project"
       },
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "CentralTransitive",

@@ -3,4 +3,11 @@
        <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" /> -->
   <Import Project="$(MSBuildThisFileDirectory)build/KsaHost.targets" />
   <Import Project="$(MSBuildThisFileDirectory)build/ModDistribution.targets" />
+
+  <!-- The SDK-implicit ILLink.Tasks package follows ILLinkTasksVersion (Directory.Packages.props), not the
+       installed SDK, so lock files stay the same on every machine. -->
+  <ItemGroup Condition="'$(ILLinkTasksVersion)' != ''">
+    <KnownILLinkPack Update="@(KnownILLinkPack->WithMetadataValue('TargetFramework', 'net10.0'))"
+                     ILLinkPackVersion="$(ILLinkTasksVersion)" />
+  </ItemGroup>
 </Project>
