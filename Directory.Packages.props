@@ -4,6 +4,15 @@
     StarMap.API and Lib.Harmony are compile-only: the installed StarMap loader supplies both at runtime.
     A project that genuinely needs another version uses VersionOverride and says why.
   -->
+  <PropertyGroup>
+    <!--
+      Microsoft.NET.ILLink.Tasks for net10.0. The SDK adds this package by itself to any project with trim/AOT
+      analysis (IsAotCompatible, IsTrimmable, PublishTrimmed, ...), at the version its own release knows, so
+      different SDK installs would write different packages.lock.json files. Directory.Build.targets pins the
+      SDK's KnownILLinkPack to this version instead, so every machine and CI restore the same one.
+    -->
+    <ILLinkTasksVersion>10.0.15</ILLinkTasksVersion>
+  </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="StarMap.API" Version="0.5.4" />
     <PackageVersion Include="Lib.Harmony" Version="2.4.2" />
