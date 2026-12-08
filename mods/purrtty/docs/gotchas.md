@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Key behaviors and gotchas"
-description: "Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, input encoding, kitty graphics, in-world teardown, transparency, frame tick and HDR brightness, layout persistence, the TerminalKit text renderer."
+description: "Numbered key behaviors and pitfalls: threading, dirty flags, ConPTY pump, the bundled Windows ConPTY, input encoding, kitty graphics, in-world teardown, transparency, frame tick and HDR brightness, layout persistence, the TerminalKit text renderer."
 tags: [gotchas, design, threading, rendering]
 ---
 
@@ -750,3 +750,22 @@ tags: [gotchas, design, threading, rendering]
     Shift is a consumed modifier when it produced the text (without it Shift+W under flag 1 encodes as
     `CSI 119;2u` instead of `W`). `PURRTTY_KEY_DIAG=1` logs every encoded event with its bytes. Pinned
     by `KittyKeyboardEventTests` and `HeldKeysTests`.
+
+45. **Windows: purrTTY runs shells on its own ConPTY, and repairs the control strings ConPTY cuts open.** The
+    system's ConPTY (kernel32 `CreatePseudoConsole`, conhost.exe; still so on Windows 11 24H2, build 26100)
+    parses everything the shell writes and re-renders it: it answers DA1 itself (no sixel), drops APC
+    (kitty graphics, and the `a=q` query) and DCS (sixel). kittybrowser's `kb doctor` then found no graphics
+    and forced modes drew nothing. purrTTY therefore ships the ConPTY Windows Terminal ships
+    (`Microsoft.Windows.Console.ConPTY`: `conpty.dll` + `OpenConsole.exe`, win-x64, flat beside the mod DLL;
+    conpty.dll starts OpenConsole.exe from its own folder, so it is loaded by full path).
+    `ConPtyNative` picks it when both files are there and falls back to the system's otherwise;
+    `PURRTTY_CONPTY=inbox` forces the system's, and the log line `ConPTY: ...` says which ran. That ConPTY
+    passes APC, DCS and the queries through to the engine. One flaw remains: when the program calls a console
+    API that needs the cursor while another of its threads is half-way through writing a long string (kb's
+    writer sends 16 KiB pieces), ConPTY puts `ESC [ 6 n` and then a CUP *inside* the string, and waits for
+    the answer. The engine ends the string at that ESC, so the rest of the image's base64 lands on the
+    screen as text. `ConPtyStringRepair` (in the pump) holds each control string back until its terminator
+    and hands any complete CSI found inside it on at once, ahead of the string, so the query is answered
+    without delay and the image arrives whole (`ConPtyStringRepairTests`). Strings over 8 MiB pass
+    unrepaired. ConPTY's winsize still has no pixel fields: programs ask with `CSI 14t/16t`, which the
+    engine answers.

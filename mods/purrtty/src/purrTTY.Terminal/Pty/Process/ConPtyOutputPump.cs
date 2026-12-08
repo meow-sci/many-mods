@@ -44,6 +44,9 @@ internal static class ConPtyOutputPump
         const int bufferSize = 64 * 1024;
         byte[] buffer = new byte[bufferSize];
 
+        // ConPTY cuts long control strings (kitty graphics chunks) open with its own cursor queries.
+        var repair = new ConPtyStringRepair();
+
         try
         {
             while (!cancellationToken.IsCancellationRequested && outputHandle != IntPtr.Zero)
@@ -56,12 +59,14 @@ internal static class ConPtyOutputPump
                         break;
                     }
 
-                    // Create a copy of the data to avoid buffer reuse issues
-                    byte[] data = new byte[bytesRead];
-                    Array.Copy(buffer, 0, data, 0, (int)bytesRead);
+                    // A copy (the buffer is reused), with control strings made whole again.
+                    byte[] data = repair.Process(buffer.AsSpan(0, (int)bytesRead));
 
                     // Raise the DataReceived event (ConPTY output is never "error" stream)
-                    onDataReceived(data);
+                    if (data.Length > 0)
+                    {
+                        onDataReceived(data);
+                    }
                 }
                 else
                 {
@@ -76,6 +81,13 @@ internal static class ConPtyOutputPump
                         $"Error reading from ConPTY output: Win32 error {error}");
                     break;
                 }
+            }
+
+            // An unfinished string or escape at the end of the stream goes on as it is.
+            byte[] rest = repair.Flush();
+            if (rest.Length > 0)
+            {
+                onDataReceived(rest);
             }
         }
         catch (Exception ex)

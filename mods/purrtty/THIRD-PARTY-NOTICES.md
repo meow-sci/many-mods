@@ -49,6 +49,14 @@ Per the release's `deps/libghostty-vt-third-party.json`, the libghostty-vt binar
   - **libpng** 1.6.59 - http://www.libpng.org - PNG Reference Library License version 2, `libpng-LICENSE.txt`.
   - **zlib** 1.4 - https://zlib.net - zlib License, `zlib-LICENSE.txt`.
 
+## ConPTY (Windows Terminal)
+
+- **Shipped as:** `conpty.dll`, `OpenConsole.exe` (win-x64)
+- **Upstream:** https://github.com/microsoft/terminal, from the `Microsoft.Windows.Console.ConPTY` NuGet package
+- **License:** MIT - see `third-party-licenses/LICENSE.conpty`.
+- **Description:** The pseudoconsole Windows Terminal uses, unmodified. purrTTY runs Windows shells on it
+  because it passes kitty graphics, sixel and terminal queries through, which the system's ConPTY does not.
+
 ## Ghostty sprite font (ported)
 
 - **Path in repo:** `libs/TerminalKit/src/TerminalKit.Text/Sprites/`

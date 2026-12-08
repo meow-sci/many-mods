@@ -156,6 +156,7 @@ public class ProcessManager : IProcessManager
             _currentSize = new ConPtyNative.COORD((short)options.InitialWidth, (short)options.InitialHeight);
 
             // Create communication pipes and pseudoconsole
+            _logger.LogInformation("ConPTY: {Backend}", ConPtyNative.Backend);
             var pipeHandles = ConPtyPipeManager.CreatePipesAndPseudoConsole(_currentSize);
             lock (_processLock)
             {

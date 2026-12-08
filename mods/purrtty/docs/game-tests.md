@@ -94,7 +94,8 @@ expects placements and textures, clicks the search box (`purrtty.point` at 58.5%
 news.ycombinator.com and a wheel scroll; then Hacker News on a 120x40 in-world panel. Ctrl+Q quits kb. Judge the
 pictures against Ghostty: the whole page painted (backgrounds included), the search box focused after the click,
 the text and suggestions after typing, the focus ring moved after the Tabs, and no splotches.
-Without kb on the PATH the placement checks fail.
+Without kb on the PATH the placement checks fail. On Windows kb draws only on the bundled ConPTY ([gotchas](gotchas.md),
+45): on the system's, `kb doctor` finds neither kitty graphics nor sixel.
 
 The harness game reads your real purrTTY config (`~/Documents/My Games/Kitten Space Agency/.purrTTY/`): with
 a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later
@@ -103,6 +104,11 @@ pictures. That is the theme, not a drawing fault.
 Kitty last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949: all 112 steps passed in two consecutive runs in one game
 (earlier versions without the soak passed twice before that); the soak ended at working set -0.1 MB, GC heap +0.5 MB, device +0; `chafa -f kitty` in an OS shell drew its
 picture at its natural size from one upload.
+
+Windows last run: 2026-12-08 on Windows 11 (build 26300), the installed KSA v2026.11.25.5949, PowerShell 5.1 as the
+default shell, kb 0.4.0: kittybrowser 62/62 with every page painted whole (Google's doodle included), terminal
+29/29, kitty 112/112, world 37/37. kb also drew google.com from a WSL2 shell (`wsl.exe` typed into the PowerShell
+window). htop and profiler were not run there.
 
 Last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949, with the TerminalKit grid renderer and the published
 `fontstack-ft2.15.0-hb15.2.0` and `libghostty-vt-1.0.2` releases: terminal 29/29, htop 39/39 (`MEM%` read

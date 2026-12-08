@@ -13,15 +13,112 @@ internal static class ConPtyNative
     internal const int STARTF_USESTDHANDLES = 0x00000100;
     internal static readonly IntPtr PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE = 0x00020016;
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    internal static extern int CreatePseudoConsole(COORD size, IntPtr hInput, IntPtr hOutput, uint dwFlags,
+    /// <summary>The bundled ConPTY (Microsoft.Windows.Console.ConPTY): conpty.dll, which starts OpenConsole.exe from its own folder.</summary>
+    internal const string BundledConPtyDll = "conpty.dll";
+    internal const string BundledConsoleHost = "OpenConsole.exe";
+
+    /// <summary>Set to <c>inbox</c> to use the system's ConPTY (kernel32 + conhost.exe) even when the bundled one is present.</summary>
+    internal const string ConPtyOverrideVariable = "PURRTTY_CONPTY";
+
+    private static readonly Lazy<PseudoConsoleApi> s_api = new(LoadApi, LazyThreadSafetyMode.ExecutionAndPublication);
+
+    /// <summary>
+    ///     Which ConPTY creates the pseudoconsoles, for logs: the bundled conpty.dll (with its path) or the system's.
+    /// </summary>
+    internal static string Backend => s_api.Value.Description;
+
+    /// <summary>
+    ///     Creates a pseudoconsole with the bundled ConPTY when the mod ships it, otherwise with the system's.
+    /// </summary>
+    /// <remarks>
+    ///     The system's console host (conhost.exe in Windows 11 24H2 and earlier) runs every byte the shell writes
+    ///     through its own VT parser and re-renders the screen: it answers DA1 itself (without sixel), drops APC
+    ///     sequences (kitty graphics, and the kitty query a=q) and DCS sequences (sixel), so programs such as
+    ///     kittybrowser find no graphics and draw nothing. The ConPTY that Windows Terminal ships (1.22 and later,
+    ///     also published as the Microsoft.Windows.Console.ConPTY package) passes those sequences and the queries
+    ///     through to the terminal unchanged.
+    /// </remarks>
+    internal static int CreatePseudoConsole(COORD size, IntPtr hInput, IntPtr hOutput, uint dwFlags, out IntPtr phPC)
+        => s_api.Value.Create(size, hInput, hOutput, dwFlags, out phPC);
+
+    internal static int ResizePseudoConsole(IntPtr hPC, COORD size) => s_api.Value.Resize(hPC, size);
+
+    /// <summary>Closes a pseudoconsole; it must come from the same ConPTY as <see cref="CreatePseudoConsole"/>, which a process-wide choice guarantees.</summary>
+    internal static void ClosePseudoConsole(IntPtr hPC) => s_api.Value.Close(hPC);
+
+    [DllImport("kernel32.dll", EntryPoint = "CreatePseudoConsole", SetLastError = true)]
+    private static extern int InboxCreatePseudoConsole(COORD size, IntPtr hInput, IntPtr hOutput, uint dwFlags,
         out IntPtr phPC);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    internal static extern int ResizePseudoConsole(IntPtr hPC, COORD size);
+    [DllImport("kernel32.dll", EntryPoint = "ResizePseudoConsole", SetLastError = true)]
+    private static extern int InboxResizePseudoConsole(IntPtr hPC, COORD size);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    internal static extern void ClosePseudoConsole(IntPtr hPC);
+    [DllImport("kernel32.dll", EntryPoint = "ClosePseudoConsole", SetLastError = true)]
+    private static extern void InboxClosePseudoConsole(IntPtr hPC);
+
+    private static PseudoConsoleApi LoadApi()
+    {
+        var inbox = new PseudoConsoleApi(
+            "the system's ConPTY (kernel32, conhost.exe)",
+            InboxCreatePseudoConsole,
+            InboxResizePseudoConsole,
+            InboxClosePseudoConsole);
+
+        if (string.Equals(Environment.GetEnvironmentVariable(ConPtyOverrideVariable), "inbox", StringComparison.OrdinalIgnoreCase))
+        {
+            return inbox with { Description = inbox.Description + $", chosen by {ConPtyOverrideVariable}=inbox" };
+        }
+
+        string? folder = Path.GetDirectoryName(typeof(ConPtyNative).Assembly.Location);
+        if (string.IsNullOrEmpty(folder))
+        {
+            return inbox;
+        }
+
+        string dll = Path.Combine(folder, BundledConPtyDll);
+        if (!File.Exists(dll) || !File.Exists(Path.Combine(folder, BundledConsoleHost)))
+        {
+            return inbox with { Description = inbox.Description + $"; no {BundledConPtyDll} and {BundledConsoleHost} in {folder}" };
+        }
+
+        try
+        {
+            return LoadBundled(dll);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException)
+        {
+            return inbox with { Description = inbox.Description + $"; {dll} could not be loaded: {ex.Message}" };
+        }
+    }
+
+    private static unsafe PseudoConsoleApi LoadBundled(string dll)
+    {
+        // Loaded by full path, so conpty.dll looks for OpenConsole.exe in its own folder (the mod's).
+        IntPtr library = NativeLibrary.Load(dll);
+        var create = (delegate* unmanaged[Stdcall]<COORD, IntPtr, IntPtr, uint, IntPtr*, int>)NativeLibrary.GetExport(library, "ConptyCreatePseudoConsole");
+        var resize = (delegate* unmanaged[Stdcall]<IntPtr, COORD, int>)NativeLibrary.GetExport(library, "ConptyResizePseudoConsole");
+        var close = (delegate* unmanaged[Stdcall]<IntPtr, void>)NativeLibrary.GetExport(library, "ConptyClosePseudoConsole");
+
+        return new PseudoConsoleApi(
+            $"the bundled ConPTY ({dll})",
+            (COORD size, IntPtr hInput, IntPtr hOutput, uint flags, out IntPtr handle) =>
+            {
+                IntPtr created;
+                int result = create(size, hInput, hOutput, flags, &created);
+                handle = created;
+                return result;
+            },
+            (handle, size) => resize(handle, size),
+            handle => close(handle));
+    }
+
+    private delegate int CreateFunction(COORD size, IntPtr hInput, IntPtr hOutput, uint dwFlags, out IntPtr phPC);
+
+    private sealed record PseudoConsoleApi(
+        string Description,
+        CreateFunction Create,
+        Func<IntPtr, COORD, int> Resize,
+        Action<IntPtr> Close);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     internal static extern bool CreatePipe(out IntPtr hReadPipe, out IntPtr hWritePipe, IntPtr lpPipeAttributes,

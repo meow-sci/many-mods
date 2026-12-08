@@ -59,6 +59,9 @@
     <!-- In-world terminal settings persistence (TOML), mirroring ThemeConfiguration. -->
     <!-- purrTTY ships Tomlyn 2.x in its own folder (its config API); unscience still uses the central 0.19. -->
     <PackageReference Include="Tomlyn" VersionOverride="2.3.0" />
+    <!-- The ConPTY Windows Terminal ships (conpty.dll + OpenConsole.exe). Only its files are used, staged below;
+         none of its assets reach the build. purrTTY.Terminal's ConPtyNative loads it from the mod folder. -->
+    <PackageReference Include="Microsoft.Windows.Console.ConPTY" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -82,6 +85,10 @@
          its upstream licence texts. -->
     <ModContent Include="@(FontStackNative)" />
     <ModContent Include="@(FontStackLicense)" ModPath="third-party-licenses/fontstack/%(Filename)%(Extension)" />
+    <!-- Windows: the bundled ConPTY, flat beside the mod DLL (conpty.dll starts OpenConsole.exe from its own
+         folder). The game is x64 only. Without them purrTTY falls back to the system's ConPTY. -->
+    <ModContent Include="$(PkgMicrosoft_Windows_Console_ConPTY)/runtimes/win-x64/native/conpty.dll" />
+    <ModContent Include="$(PkgMicrosoft_Windows_Console_ConPTY)/build/native/runtimes/x64/OpenConsole.exe" />
 
     <ModContent Include="THIRD-PARTY-NOTICES.md" />
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
