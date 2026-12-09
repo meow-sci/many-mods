@@ -52,7 +52,7 @@ internal sealed partial class MainWindow
                 break;
         }
 
-        ImGui.Spacing();
+        SectionGap();
         CountedHeader("Logos", brand?.Logos.Count ?? 0);
         switch (ButtonRow("influenced_logo_buttons", [" Import PNG... ", " Rescan ", " Open Folder "],
                     enabled: brand != null, alwaysEnabledIndex: 1))
@@ -72,6 +72,7 @@ internal sealed partial class MainWindow
                 break;
         }
 
+        SectionGap();
         DrawThumbnailSize();
         DrawLogoPane(brand);
     }

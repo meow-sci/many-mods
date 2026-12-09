@@ -18,7 +18,7 @@ internal sealed partial class MainWindow
 
         BrandRow("influenced_settings_brand");
 
-        ImGui.Spacing();
+        SectionGap();
         ConsoleWidgets.RegionHeader("On Launch");
         ConsoleWidgets.BeginRow("Auto Apply");
         var enabled = settings.AutoApplyEnabled;
@@ -40,7 +40,7 @@ internal sealed partial class MainWindow
         ConsoleWidgets.EndRow();
         if (!enabled) ImGui.EndDisabled();
 
-        ImGui.Spacing();
+        SectionGap();
         ConsoleWidgets.RegionHeader("Placing by Hand");
         // Logo size spans 5 cm to 100 m, so the slider moves along a log scale: even steps at every size.
         ConsoleWidgets.BeginRow("Logo Size");
@@ -79,7 +79,7 @@ internal sealed partial class MainWindow
         ConsoleWidgets.ItemTooltip("Draw each logo's projection box (not saved).");
         ConsoleWidgets.EndRow();
 
-        ImGui.Spacing();
+        SectionGap();
         ConsoleWidgets.RegionHeader("Place Mode Keys");
         foreach (var (keys, action) in PlacementPose.KeyHints)
             ConsoleWidgets.Readout(action, keys);

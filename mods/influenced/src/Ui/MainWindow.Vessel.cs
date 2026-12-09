@@ -69,8 +69,9 @@ internal sealed partial class MainWindow
                 if (logos[i].VehicleId == vehicle.Id)
                     _vesselLogos.Add(logos[i]);
         }
-        ImGui.Spacing();
+        SectionGap();
         CountedHeader("Logos on Vessel", _vesselLogos.Count);
+        SectionGap();
         DrawVesselLogos();
     }
 

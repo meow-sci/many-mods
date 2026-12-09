@@ -91,6 +91,8 @@ as the Kitten Roster's are. The footer shows the last result, or an error with t
   lowers alpha), so disabled controls use `ImGui.BeginDisabled`.
 * `ConsoleWidgets.TextLine` writes its text back only on Enter (the same trap as below), so the name field is a
   plain `InputText` over `ConsoleWidgets.InputWell`.
+* Sections are spaced by `SectionGap` (the console style's content padding): under the tabs, above every region
+  header and Thumb Size, and between "Logos on Vessel" and its table, as Alex asked (2026-12-09).
 * Console sliders are drag-only; every slider reserves the same value column (`WidestValue`) so the tracks line
   up. Logo Size moves on a log scale (5 cm to 100 m). One brand selection serves
 every tab and is `InfluencedSettings.CurrentBrand`, saved when it changes, so it is also the brand auto apply uses.

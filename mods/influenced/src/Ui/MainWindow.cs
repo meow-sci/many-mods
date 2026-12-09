@@ -148,6 +148,7 @@ internal sealed partial class MainWindow
             if (clicked >= 0)
                 SwitchTab((WindowTab)clicked);
             ConsoleWidgets.Rule();
+            SectionGap();
             _contentBottomY = ImGui.GetCursorScreenPos().Y + ImGui.GetContentRegionAvail().Y;
             switch (_tab)
             {
@@ -308,6 +309,12 @@ internal sealed partial class MainWindow
         }
         return texts;
     }
+
+    /// <summary>
+    /// The breathing room between sections (under the tabs, above each region header, between a header's rows and
+    /// a list): the console style's content padding, so it scales with the interface.
+    /// </summary>
+    private static void SectionGap() => ImGui.Dummy(new float2(0f, ConsoleStyle.ContentPaddingPx));
 
     /// <summary>
     /// A slider's value text ("1.20 m") written into <paramref name="buffer"/>; returns its length. TryFormat, not an
