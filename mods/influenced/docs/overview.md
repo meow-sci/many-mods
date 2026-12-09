@@ -60,13 +60,17 @@ save slot: a vessel id in two saves shares its logos.
 
 `MainWindow` follows the mockup Alex drew (2026-12-09): three tabs, no explanatory text. One brand selection serves
 every tab and is `InfluencedSettings.CurrentBrand`, saved when it changes, so it is also the brand auto apply uses.
-Create and Rename are modal dialogs (Enter confirms, Esc cancels, a refused name shows its reason and keeps the
+Create and Rename are modal dialogs (Enter or Confirm confirms, Esc cancels, a refused name shows its reason and keeps the
 field focused); Delete asks in a modal too. Opening the Vessel tab (or the window on it) selects the controlled
 vessel; Apply, Remove Auto and Remove All act on the selected vessel.
 
 While placing, a panel beside the cursor (ImGui foreground draw list, translucent black, flipped to stay on screen)
 lists `PlacementPose.KeyHints`, the same list the Settings tab shows, and "Esc to cancel". It names no file, size or
 angle, by Alex's request (2026-12-09).
+
+BRUTAL's `ImGui.InputText` updates `ImInputString.Length` only on a true return, and with `EnterReturnsTrue` that
+is Enter alone, so the name dialog calls `_dialogName.EvaluateLength()` every frame. Without it a clicked Confirm
+read an empty name (fixed 2026-12-09; war-paint and purrTTY guard the same way).
 
 **Thumb Size** is a slider with typing turned off (`ImGuiSliderFlags.NoInput`), shown in pixels and stored as
 `InfluencedSettings.ThumbnailScale` in text heights (3 to 14, default 6), saved when the drag ends. A cell is as wide

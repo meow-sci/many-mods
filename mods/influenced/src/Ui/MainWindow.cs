@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -56,6 +57,14 @@ internal sealed partial class MainWindow
     public string Status => _status;
 
     public WindowTab Tab => _tab;
+
+    /// <summary>
+    /// Centre of each button-row button as last drawn, keyed by its label without spaces ("CreateNew", "Confirm"),
+    /// in pixels from the game window's top-left corner (what the harness's <c>ui.pointer</c> takes), so a scenario
+    /// can click them. ImGui itself counts from the desktop when multi-viewport is on, so the main viewport's
+    /// position is taken off.
+    /// </summary>
+    public static Dictionary<string, float2> UiPoints { get; } = new();
 
     /// <summary>Where the window was last drawn (x, y, width, height in pixels; zero before the first draw).</summary>
     public float4 LastRect { get; private set; }
@@ -247,6 +256,8 @@ internal sealed partial class MainWindow
                     ? DangerButton(labels[i], new float2(-1f, 0f))
                     : ImGui.Button(labels[i], new float2(-1f, 0f));
                 if (disabled) ImGui.EndDisabled();
+                UiPoints[labels[i].Replace(" ", "").Replace(".", "")] =
+                    (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
                 if (pressed)
                     clicked = i;
             }

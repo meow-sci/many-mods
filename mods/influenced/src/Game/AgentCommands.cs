@@ -49,10 +49,14 @@ internal static class AgentCommands
                 : null,
             ["windowVisible"] = runtime.Window.Visible,
             ["windowTab"] = runtime.Window.Tab.ToString(),
-            ["windowRect"] = new JsonArray(runtime.Window.LastRect.X, runtime.Window.LastRect.Y,
+            // In game-window pixels, like ui and ui.pointer: ImGui's own count starts at the desktop corner.
+            ["windowRect"] = new JsonArray(runtime.Window.LastRect.X - Brutal.ImGuiApi.ImGui.GetMainViewport().Pos.X,
+                runtime.Window.LastRect.Y - Brutal.ImGuiApi.ImGui.GetMainViewport().Pos.Y,
                 runtime.Window.LastRect.Z, runtime.Window.LastRect.W),
             ["thumbnails"] = runtime.Thumbnails.Count,
             ["thumbnailsInView"] = runtime.Thumbnails.InView,
+            ["ui"] = new JsonObject(Ui.MainWindow.UiPoints.Select(kv =>
+                new KeyValuePair<string, JsonNode?>(kv.Key, new JsonArray(Math.Round(kv.Value.X), Math.Round(kv.Value.Y))))),
             ["status"] = runtime.Window.Status,
             ["logos"] = new JsonArray(runtime.Layer.Logos.Select(l => (JsonNode)new JsonObject
             {

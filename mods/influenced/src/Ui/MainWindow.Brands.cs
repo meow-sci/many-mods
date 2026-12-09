@@ -336,6 +336,9 @@ internal sealed partial class MainWindow
             }
             ImGui.SetNextItemWidth(-1f);
             enter = ImGui.InputText("##influenced_dialog_name", _dialogName, ImGuiInputTextFlags.EnterReturnsTrue);
+            // BRUTAL refreshes ImInputString.Length only when InputText returns true, which with EnterReturnsTrue
+            // is Enter alone: without this, Confirm clicked with the mouse reads an empty name.
+            _dialogName.EvaluateLength();
             EndFormTable();
         }
         if (_dialogError.Length > 0)
