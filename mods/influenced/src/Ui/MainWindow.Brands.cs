@@ -98,6 +98,7 @@ internal sealed partial class MainWindow
         if (ImGui.IsItemDeactivated())
             _runtime.SaveSettings();
         ConsoleWidgets.EndRow();
+        ImGui.TextDisabled("Click icon to place manually");
         ImGui.TextDisabled("Right click icon to change settings");
     }
 
