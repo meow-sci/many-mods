@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md): logos load at the size the player made them (no downscale).
 * **Update**: [Overview](overview.md) records the second performance pass (numbers in flight and in the editor, 0 bytes a frame) and the 1024 px logo cap.
 * **Update**: [Overview](overview.md): the RocketWerkz PNGs are at most 1024 px on the long edge.
 * **Update**: [Testing Influenced in the game](game-tests.md) records the smooth-lighting fix (logos lit with the game's pre-pass normals, not per-triangle ones).

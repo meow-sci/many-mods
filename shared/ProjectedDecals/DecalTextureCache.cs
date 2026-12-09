@@ -39,7 +39,11 @@ internal sealed class DecalTextureCache
     /// <summary>The default ceiling on a decal image's longest edge; larger sources are downscaled, not rejected.</summary>
     internal const int DefaultMaxDimension = 2048;
 
-    // Longest edge an upload keeps. An RGBA8 image with mips costs about 5.6 MB at 1024 x 1024 and 22 MB at 2048.
+    /// <summary>A <c>maxDimension</c> that keeps every image at the size it was made (no downscale).</summary>
+    internal const int NativeSize = 0;
+
+    // Longest edge an upload keeps, or NativeSize. An RGBA8 image with mips costs about 5.6 MB at 1024 x 1024 and
+    // 22 MB at 2048. The game's downscale picks the nearest pixel (no averaging), so thin lines can break.
     private readonly int _maxDimension;
 
     private sealed record Bound(SimpleVkTexture Image, int Handle, DateTime LastWriteUtc);
@@ -54,7 +58,8 @@ internal sealed class DecalTextureCache
     private readonly string _tag;
 
     /// <param name="tag">The consuming mod's short name, for log lines and image debug names.</param>
-    /// <param name="maxDimension">Longest edge kept on upload; larger images are downscaled.</param>
+    /// <param name="maxDimension">Longest edge kept on upload, larger images downscaled; <see cref="NativeSize"/>
+    /// keeps every image as it is.</param>
     internal DecalTextureCache(string tag, int maxDimension = DefaultMaxDimension)
     {
         _tag = tag;
@@ -198,11 +203,19 @@ internal sealed class DecalTextureCache
     /// Also used for UI thumbnails (a smaller <paramref name="maxDimension"/>).
     /// </summary>
     /// <param name="debugName">Names the Vulkan image; must be non-empty.</param>
-    /// <param name="maxDimension">Longest edge; larger sources are downscaled.</param>
+    /// <param name="maxDimension">Longest edge, larger sources downscaled; <see cref="NativeSize"/> for none.</param>
     /// <param name="tag">The consuming mod's short name, for log lines.</param>
     internal static SimpleVkTexture UploadPng(Core.Renderer renderer, byte[] bytes, string debugName, int maxDimension,
         string tag)
     {
+        // Kept at its own size, an image must fit the graphics card. Past that limit Vulkan's behaviour is undefined
+        // (some drivers accept it, others fail or lose the device), so refuse it here, before decoding.
+        if (maxDimension <= NativeSize && PngSize(bytes) is var (width, height)
+            && renderer.PhysicalDevice.GetProperties().Limits.MaxImageDimension2D is var limit and > 0
+            && (width > limit || height > limit))
+            throw new InvalidOperationException(
+                $"it is {width} x {height} px, larger than this graphics card allows ({limit} px a side)");
+
         var decoded = TextureLoader.LoadFromMemory(bytes, TextureLoader.FormatType.Png,
             TextureAsset.LoadOptions(VkFormat.R8G8B8A8UNorm, Brutal.KtxApi.KtxTranscodeFmt.Rgba32));
         try
@@ -210,8 +223,10 @@ internal sealed class DecalTextureCache
             var asset = new TextureAsset(decoded, debugName);
             using var pool = renderer.Allocator.CreateStagingPool(renderer.Graphics, 1);
             var image = new SimpleVkTexture(renderer.Allocator, pool, asset,
-                new SimpleVkTexture.CreateOptions(maxDimension,
-                    SimpleVkTexture.CreateOptions.ReductionMethod.Downsample, fillMipChain: true));
+                maxDimension > NativeSize
+                    ? new SimpleVkTexture.CreateOptions(maxDimension,
+                        SimpleVkTexture.CreateOptions.ReductionMethod.Downsample, fillMipChain: true)
+                    : new SimpleVkTexture.CreateOptions(fillMipChain: true));
             pool.Submit().Wait();
             return image;
         }
@@ -225,6 +240,16 @@ internal sealed class DecalTextureCache
     /// Returns one slot to the library and queues its image for destruction. The slot is safe the
     /// moment it is freed; the image is not, so it waits out every frame in flight.
     /// </summary>
+    /// <summary>Width and height from a PNG's IHDR header, or null when the bytes are not a PNG.</summary>
+    private static (int Width, int Height)? PngSize(byte[] bytes)
+    {
+        if (bytes.Length < 24 || bytes[0] != 0x89 || bytes[1] != (byte)'P' || bytes[12] != (byte)'I'
+            || bytes[13] != (byte)'H')
+            return null;
+        static int BigEndian(byte[] b, int at) => (b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3];
+        return (BigEndian(bytes, 16), BigEndian(bytes, 20));
+    }
+
     private void Release(string name)
     {
         if (!_bound.Remove(name, out var bound))

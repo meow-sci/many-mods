@@ -75,10 +75,15 @@ save slot: a vessel id in two saves shares its logos.
   GPU frame; the editor's capsule (48 logos) 0.022 ms CPU and 0.08 ms GPU; the window 0.05 to 0.07 ms on a tab.
   All 0 bytes a frame once settled (the first frames after branding include the one save of `placed-logos.json`,
   and opening the window fills its caches).
-* **Video memory**: logo images are capped at 1024 px on the long edge on upload (`DecalTextureCache`
-  `maxDimension`, 2048 by default for other mods): about 5.6 MB for a square logo with mips, a quarter of what a
-  2048 image costs, and as sharp as a logo on a hull shows. Each image is loaded once however many logos use it,
-  and freed when none does.
+* **Video memory**: logo images load at the size the player made them (`DecalTextureCache` with `NativeSize`; the
+  shared default for other mods downscales to 2048). The game's downscale picks the nearest pixel rather than
+  averaging, which made thin lines jagged, so the size is left to the player: an RGBA8 image with mips costs about
+  5.6 MB at 1024 x 1024 and 22 MB at 2048. The built-in RocketWerkz logos ship at 1024 px on the long edge. Each
+  image is decoded on the main thread the first time a logo needs it (about 5 ms for a 1024 image, 8 ms for a
+  2400 one), loaded once however many logos use it, and freed when none does. Thumbnails on the Brands tab are
+  still made at 256 px. An image wider or taller than the graphics card allows (`MaxImageDimension2D`, 32768 px
+  on AlexPC) is refused before decoding: its logos are not drawn and the reason is logged (checked 2026-12-09 with
+  a 33000 x 64 PNG; a 17000 x 64 one loaded and drew). Past that limit Vulkan's behaviour is undefined.
 * **Allocations**: frame after frame nothing allocates managed memory: the logos, the draw recording and the window
   on every tab measure 0 bytes a frame (`allocBytesPerFrame` in `gameProfiler`, checked by the `game-profiler`
   scenario). The Statistics tab's Alloc column is a **total over the ~300 frames it keeps**, not a per-frame

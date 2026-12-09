@@ -22,9 +22,9 @@ internal sealed partial class BrandingLayer : IDisposable
     private const int MovedPartSearchInterval = 30;
 
     private readonly List<PlacedLogo> _logos = new();
-    // Logos are capped at 1024 px on the long edge: as sharp as a logo on a hull ever shows, at a quarter of the
-    // video memory of the shared default (2048).
-    private readonly DecalTextureCache _textures = new("influenced", maxDimension: 1024);
+    // Logos load at the size the player made them: no downscale, so the size (and its video memory) is theirs to
+    // choose. The built-in brand ships at 1024 px on the long edge.
+    private readonly DecalTextureCache _textures = new("influenced", maxDimension: DecalTextureCache.NativeSize);
     private readonly string _savePath;
     private DecalRenderer? _renderer;
     private DecalDraw[] _draws = Array.Empty<DecalDraw>();
