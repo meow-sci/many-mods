@@ -237,7 +237,9 @@ takes the changes back to flight either way. `editor.state` reports the editor, 
 unsaved changes) and the saved designs. `editor.parts` lists the craft and each loose part group with its root and
 every part's editor id (the id the editor keeps through undo and redo), template and parent. `editor.edit
 {"action": "delete" | "detach" | "reroot", "part": <editor id>}` does what the Bin, dragging a part off the craft,
-and the part menu's Reroot do, recorded for undo, and returns `editor.parts`. Undo and redo have no command: `reflect.call {"path": "KSA.Program.Editor",
+and the part menu's Reroot do, recorded for undo, and returns `editor.parts`. `move` (`x`, `y`, `z` metres),
+`rotate` (`axis`, `degrees`, about the part's origin) and `scale` (`factor`) do what the TRANS, ROTATE and SCALE
+tools do: the part and what hangs from it, or with `sub` (an index into its sub-parts) that sub-part alone. Undo and redo have no command: `reflect.call {"path": "KSA.Program.Editor",
 "method": "Undo"}` (or `Redo`) does it.
 
 Flight commands (`time.set`, `vehicle.place` and the like) refuse while the editor is open, so a scenario that

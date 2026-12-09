@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using AgentBridge.Core;
+using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using KsaAgent.Protocol;
@@ -180,6 +181,8 @@ internal static class EditorCommands
                         ["template"] = part.Template.Id,
                         ["parent"] = part.TreeParent is { } parent ? ids.IdOf(parent) : null,
                         ["root"] = ReferenceEquals(tree.Root, part),
+                        ["scale"] = part.Scale.X,
+                        ["subParts"] = part.SubParts.Length,
                     });
                 }
             }
@@ -196,8 +199,19 @@ internal static class EditorCommands
 
     [BridgeCommand(
         "editor.edit",
-        "Edits the editor's craft as the player can, recorded for undo: delete a part and what hangs from it (the Bin), detach it into a loose part group (dragging it off), or make it the root (the part menu's Reroot). The part is the editor id editor.parts lists.",
-        Params = ["action!:string - delete, detach or reroot", "part!:int - the part's editor id"])]
+        "Edits the editor's craft as the player can, recorded for undo: delete a part and what hangs from it (the Bin), detach it into a loose part group (dragging it off), make it the root (the part menu's Reroot), or move, rotate or scale it as the TRANS, ROTATE and SCALE tools and the part menus do (the part and what hangs from it; with sub, one sub-part alone). The part is the editor id editor.parts lists.",
+        Params =
+        [
+            "action!:string - delete, detach, reroot, move, rotate or scale",
+            "part!:int - the part's editor id",
+            "sub:int - move, rotate, scale: this sub-part of the part (index into its sub-parts) instead of the whole part",
+            "x:number - move: metres along the craft's x (in the part's own frame for a sub-part)",
+            "y:number - move: metres along y",
+            "z:number - move: metres along z",
+            "axis:string - rotate: x, y or z (default y)",
+            "degrees:number - rotate: angle (default 90)",
+            "factor:number - scale: multiplies the scale on every axis (default 1.5; the SCALE tool keeps a whole part between 0.5 and 2)",
+        ])]
     public static IEnumerator<object?> Edit(CommandContext context)
     {
         VehicleEditor editor = OpenEditor();
@@ -237,13 +251,101 @@ internal static class EditorCommands
 
                 MarkHistory(editor, EditorHistoryAction.Reroot);
                 break;
+            case "move":
+            case "rotate":
+            case "scale":
+                Transform(context, action, part);
+                MarkHistory(editor, EditorHistoryAction.TransformPart);
+                break;
             default:
-                throw new BridgeException(BridgeProtocol.Errors.InvalidParams, "action is delete, detach or reroot.");
+                throw new BridgeException(BridgeProtocol.Errors.InvalidParams, "action is delete, detach, reroot, move, rotate or scale.");
         }
 
         yield return null;
         yield return null;
         context.Result = Parts(context);
+    }
+
+    private static void Transform(CommandContext context, string action, Part part)
+    {
+        int sub = context.Int("sub", -1);
+        Part target = part;
+        if (sub >= 0)
+        {
+            ReadOnlySpan<Part> subParts = part.SubParts;
+            if (sub >= subParts.Length)
+            {
+                throw new BridgeException(BridgeProtocol.Errors.InvalidParams, $"The part has {subParts.Length} sub-part(s).");
+            }
+
+            target = subParts[sub];
+        }
+
+        bool whole = !target.IsSubPart;
+        double3 oldPosition = target.PositionParentAsmb;
+        doubleQuat oldRotation = target.Asmb2ParentAsmb;
+        switch (action)
+        {
+            case "move":
+            {
+                // As the TRANS tool: the part moves, and what hangs from it moves with it.
+                var delta = new double3(context.Num("x", 0), context.Num("y", 0), context.Num("z", 0));
+                target.PositionParentAsmb = oldPosition + delta;
+                target.PositionParentAsmbSafe = target.PositionParentAsmb;
+                if (whole)
+                {
+                    var children = new PartTreeChildrenIterator(target);
+                    while (children.GetNextNode() is { } child)
+                    {
+                        child.PositionParentAsmb += delta;
+                        child.PositionParentAsmbSafe = child.PositionParentAsmb;
+                    }
+                }
+
+                break;
+            }
+
+            case "rotate":
+            {
+                // As the ROTATE tool, about the part's own origin; what hangs from it turns with it.
+                double3 axis = (context.Str("axis") ?? "y") switch
+                {
+                    "x" => double3.UnitX,
+                    "y" => double3.UnitY,
+                    "z" => double3.UnitZ,
+                    _ => throw new BridgeException(BridgeProtocol.Errors.InvalidParams, "axis is x, y or z."),
+                };
+                doubleQuat turn = doubleQuat.CreateFromAxisAngle(axis, context.Num("degrees", 90) * Math.PI / 180.0);
+                target.Asmb2ParentAsmb = doubleQuat.Multiply(turn, oldRotation).NormalizeOrIdentity();
+                target.Asmb2ParentAsmbSafe = target.Asmb2ParentAsmb;
+                if (whole)
+                {
+                    doubleQuat delta = (target.Asmb2ParentAsmb * doubleQuat.Inverse(oldRotation)).NormalizeOrIdentity();
+                    var children = new PartTreeChildrenIterator(target);
+                    while (children.GetNextNode() is { } child)
+                    {
+                        child.PositionParentAsmb = oldPosition + (child.PositionParentAsmb - oldPosition).Transform(delta);
+                        child.Asmb2ParentAsmb = (delta * child.Asmb2ParentAsmb).NormalizeOrIdentity();
+                        child.PositionParentAsmbSafe = child.PositionParentAsmb;
+                        child.Asmb2ParentAsmbSafe = child.Asmb2ParentAsmb;
+                    }
+                }
+
+                break;
+            }
+
+            default:
+            {
+                // As the SCALE tool: uniform, then the game re-seats what hangs from the part.
+                double factor = context.Num("factor", 1.5);
+                target.Scale = target.Scale * factor;
+                target.RefreshScaleAndReposition();
+                target.Tree?.RefreshStaticMass();
+                break;
+            }
+        }
+
+        target.FullPart.UpdateBounds();
     }
 
     // MarkHistoryStep's optional LString lives in an assembly the bridge does not reference.
