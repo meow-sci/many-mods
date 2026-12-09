@@ -42,7 +42,7 @@ craft folder works where the same brand exists.
 Writes are atomic (temp file, then replace).
 
 Built-in brands: the mod folder's `brands/<name>/` (beside the DLL) holds brands shipped with the mod, today
-RocketWerkz (56 PNGs, 2400 x 800 and 1600 x 1600). At start `BuiltInBrands.Install` copies each one not yet named
+RocketWerkz (56 PNGs, at most 1024 px on the long edge: 1024 x 341 and 1024 x 1024). At start `BuiltInBrands.Install` copies each one not yet named
 in `settings.json`'s `InstalledBuiltInBrands` into the player's `brands/` (assembled in a hidden
 `.installing-<name>` folder, then moved into place) and records it, so it arrives once, for new players and on an
 update alike, and nothing protects it: a rename, a changed logo or a delete is never undone. A player brand

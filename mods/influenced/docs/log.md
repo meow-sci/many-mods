@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md): the RocketWerkz PNGs are at most 1024 px on the long edge.
 * **Update**: [Testing Influenced in the game](game-tests.md) records the smooth-lighting fix (logos lit with the game's pre-pass normals, not per-triangle ones).
 * **Update**: [Overview](overview.md) adds the built-in RocketWerkz brand (shipped `brands/`, installed once, `InstalledBuiltInBrands`); [Testing Influenced in the game](game-tests.md) records the checks.
 * **Update**: [Branding in the vehicle editor](vehicle-editor.md): moving or turning a part keeps its logos, rescaling or rearranging it removes them; [Testing Influenced in the game](game-tests.md) adds those checks.
