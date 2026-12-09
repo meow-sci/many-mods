@@ -98,6 +98,8 @@ internal sealed partial class MainWindow
         if (ImGui.IsItemDeactivated())
             _runtime.SaveSettings();
         ConsoleWidgets.EndRow();
+        // A double section gap sets the two hints apart from the Thumb Size row.
+        ImGui.Dummy(new float2(0f, ConsoleStyle.ContentPaddingPx * 2f));
         ImGui.TextDisabled("Click icon to place manually");
         ImGui.TextDisabled("Right click icon to change settings");
     }
