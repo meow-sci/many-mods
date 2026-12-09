@@ -39,7 +39,8 @@ Each logo keeps its own setting, saved with the game.
 
 A new image takes a moment to appear the first time it is used: Influenced prepares it in the background
 (compressed to a quarter of the video memory, every frame of a GIF in one texture) and keeps the result, so it
-loads at once from then on.
+loads at once from then on. While you place it, the key panel beside the cursor says **Loading. . .** until it is
+ready; a click waits for it.
 
 **In the vehicle editor** the Vessel tab brands the craft you are building instead: **Apply** puts logos on it,
 drawn as you build. Saving the craft saves its logos with it, and loading it brings them back. Every launch of

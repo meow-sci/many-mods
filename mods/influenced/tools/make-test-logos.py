@@ -1,8 +1,8 @@
 """Writes the test logos the in-game scenarios load (tests/game/logos): one horizontal, one vertical and one square
 PNG with an arrow pointing to the image's top and a stripe on its left, so a picture shows at a glance which way a
 placed logo is turned and whether it is mirrored. Also the GIFs (tests/game/gifs): a 12-frame spinner whose hand
-turns and whose colour steps round the wheel each frame (so a screenshot shows which frame is drawn), and a single-frame
-GIF. Standard library only: python tools/make-test-logos.py"""
+turns and whose colour steps round the wheel each frame (so a screenshot shows which frame is drawn), a 640 x 640,
+32-frame one that takes a moment to build, and a single-frame GIF. Standard library only: python tools/make-test-logos.py"""
 import math
 import os
 import struct
@@ -147,6 +147,9 @@ def main():
     os.makedirs(gifs, exist_ok=True)
     palette, frames = spinner(192, 12)
     gif(os.path.join(gifs, "spinner.gif"), 192, 192, palette, frames, 8)
+    # Big enough that building it takes a second or so: the scenario photographs the Loading hint meanwhile.
+    palette, frames = spinner(640, 32)
+    gif(os.path.join(gifs, "big-spinner.gif"), 640, 640, palette, frames, 4)
     gif(os.path.join(gifs, "still-gif.gif"), 256, 128, [(0, 0, 0), (255, 255, 255), (120, 60, 200)],
         [lambda x, y: 1 if (x // 32 + y // 32) % 2 else 2], 0)
     print(gifs)

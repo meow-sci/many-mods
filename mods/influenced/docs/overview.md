@@ -109,7 +109,11 @@ cached images took 3.2 MB on disk. The 12-frame test spinner is a 600 x 800 atla
   play at 100 ms, as browsers do. `PlacedLogo.Animate` and `AnimationSpeed` (0.1x to 4x) are per logo, saved in
   `influenced.json` and in designs; the Vessel tab's Edit tries them as `PreviewAnimate` / `PreviewSpeed`, renewed
   each frame the tab draws (`PreviewUntilFrame`), so closing the window drops an unconfirmed preview. A single-frame
-  GIF is a still image (no Edit). Thumbnails show a GIF's first frame (`DecalTextureCache.UploadImage`).
+  GIF is a still image (no Edit). In place mode `PlacementMode` resolves the image every frame, hull or not, so a
+  new one starts building as soon as its thumbnail is clicked; while it is `Loading` the key panel adds a blank
+  line and "Loading." to "Loading. . ." (one more dot every 400 ms, three cached strings, the panel sized for the
+  longest), a failed or missing image says "This image could not be loaded", and a click places nothing until the
+  image is `Ready` (a blind click would place a logo the player never saw). Thumbnails show a GIF's first frame (`DecalTextureCache.UploadImage`).
 * **Allocations**: frame after frame nothing allocates managed memory: the logos, the draw recording and the window
   on every tab measure 0 bytes a frame (`allocBytesPerFrame` in `gameProfiler`, checked by the `game-profiler`
   scenario). The Statistics tab's Alloc column is a **total over the ~300 frames it keeps**, not a per-frame

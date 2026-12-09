@@ -48,7 +48,7 @@ internal static class AgentCommands
                     ["logo"] = $"{placement.Logo!.Brand}/{placement.Logo.FileName}",
                     ["rollDeg"] = placement.Pose.RollDeg, ["flipX"] = placement.Pose.FlipX,
                     ["flipY"] = placement.Pose.FlipY, ["size"] = placement.Pose.Size,
-                    ["hover"] = placement.HoverVesselId,
+                    ["hover"] = placement.HoverVesselId, ["image"] = placement.ImageState.ToString(),
                 }
                 : null,
             ["windowVisible"] = runtime.Window.Visible,
@@ -132,6 +132,7 @@ internal static class AgentCommands
         [
             "brand:string - brand to create or fill",
             "imageDir:string - folder whose PNG and GIF files are copied into the brand (relative: to the game's user-data folder)",
+            "touchImages:bool - mark the brand's images as just changed, so each is built again (cold cache) the next time a logo uses it",
             "copies:int - copy each image this many times (name-2.png, name-3.png, ...) to make a big brand (default 1)",
             "current:bool - make it the current brand",
             "autoApply:bool - the Auto apply brand setting",
@@ -178,6 +179,12 @@ internal static class AgentCommands
                     }
                 }
                 runtime.Brands.Refresh();
+            }
+            if (p["touchImages"]?.GetValue<bool>() == true)
+            {
+                var now = DateTime.UtcNow;
+                foreach (var logo in brand.Logos)
+                    File.SetLastWriteTimeUtc(logo.Path, now);
             }
             if (p["current"]?.GetValue<bool>() == true)
                 runtime.Settings.CurrentBrand = brandName;

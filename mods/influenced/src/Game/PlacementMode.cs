@@ -28,6 +28,12 @@ internal sealed class PlacementMode
     private readonly Func<InfluencedSettings> _settings;
     private readonly PlacementPose _pose = new(2.0);
     private BrandLogo? _logo;
+
+    /// <summary>The image of the logo being placed: Loading while it is first built (the hint says so).</summary>
+    private DecalImageState _imageState;
+
+    /// <summary>The placed logo's image state this frame, for the harness.</summary>
+    public DecalImageState ImageState => _imageState;
     private PlacedLogo? _replacing;
     private Hover? _hover;
     private bool _inEditor;
@@ -125,6 +131,8 @@ internal sealed class PlacementMode
             _layer.SetPreview(null);
             return;
         }
+        // Asked every frame, hull or not, so a new image starts building at once and the hint can say it is loading.
+        var handle = _layer.ResolveImage(logo.Path, out _imageState);
         if (Program.EditorFlag != _inEditor)
         {
             Cancel(_inEditor ? "Placing ended: the editor closed." : "Placing ended: the editor opened.");
@@ -154,7 +162,6 @@ internal sealed class PlacementMode
             up = double3.UnitY;
         _hover = new Hover(target, part, position, normal, up);
 
-        var handle = _layer.ResolveImage(logo.Path, out _);
         if (handle == null)
         {
             _layer.SetPreview(null);
@@ -212,9 +219,11 @@ internal sealed class PlacementMode
     {
         if (_logo is not { } logo)
             return;
-        DrawHint();
+        DrawHint(_imageState);
         if (ImGui.GetIO().WantCaptureMouse || !ImGui.IsMouseClicked(ImGuiMouseButton.Left))
             return;
+        if (_imageState != DecalImageState.Ready)
+            return; // nothing to see yet: a click would place a logo blind
         if (_hover is not { } hit)
             return; // a click on empty space keeps place mode on
 
@@ -279,13 +288,30 @@ internal sealed class PlacementMode
 
     private static readonly ImColor8 HintBackground = new(0, 0, 0, 190);
     private static readonly ImColor8 HintKeys = new(255, 214, 102);
+    private static readonly ImColor8 HintFailed = new(255, 120, 110);
     private const string CancelHint = "Esc to cancel";
+    private const string FailedHint = "This image could not be loaded";
+
+    // "Loading." to "Loading. . .", one dot more every LoadingStepMs: made once, so the hint allocates nothing.
+    private static readonly string[] LoadingHints = { "Loading.", "Loading. .", "Loading. . ." };
+    private const double LoadingStepMs = 400;
+    private static readonly System.Diagnostics.Stopwatch LoadingClock = System.Diagnostics.Stopwatch.StartNew();
+
+    /// <summary>The status line under the keys (after a blank line), or null when the image is ready.</summary>
+    private static string? StatusHint(DecalImageState state) => state switch
+    {
+        DecalImageState.Loading => LoadingHints[(int)(LoadingClock.Elapsed.TotalMilliseconds / LoadingStepMs) % LoadingHints.Length],
+        DecalImageState.Failed or DecalImageState.Missing => FailedHint,
+        _ => null,
+    };
 
     /// <summary>
     /// The keys beside the cursor, as the Settings tab lists them, plus "Esc to cancel", on a translucent black
-    /// panel so they read over any hull or sky. Kept on screen near the edges.
+    /// panel so they read over any hull or sky. Kept on screen near the edges. While the image is first being built
+    /// (a new or changed image, prepared in the background), a blank line and "Loading." with dots counting up to
+    /// three say why nothing shows yet; a failed image says so instead.
     /// </summary>
-    private static void DrawHint()
+    private static void DrawHint(DecalImageState state)
     {
         var drawList = ImGui.GetForegroundDrawList();
         var em = ImGui.GetFontSize();
@@ -300,8 +326,12 @@ internal sealed class PlacementMode
             keysWidth = MathF.Max(keysWidth, ImGui.CalcTextSize(keys).X);
             actionsWidth = MathF.Max(actionsWidth, ImGui.CalcTextSize(action).X);
         }
+        var status = StatusHint(state);
         var bodyWidth = MathF.Max(keysWidth + gap + actionsWidth, ImGui.CalcTextSize(CancelHint).X);
-        var size = new float2(bodyWidth, lineHeight * (PlacementPose.KeyHints.Length + 1) + em * 0.3f) + padding * 2f;
+        if (status != null) // sized for the longest status, so the panel does not twitch as the dots count
+            bodyWidth = MathF.Max(bodyWidth, ImGui.CalcTextSize(status == FailedHint ? FailedHint : LoadingHints[^1]).X);
+        var lines = PlacementPose.KeyHints.Length + 1 + (status != null ? 2 : 0);
+        var size = new float2(bodyWidth, lineHeight * lines + em * 0.3f) + padding * 2f;
 
         var display = ImGui.GetIO().DisplaySize;
         var origin = ImGui.GetMousePos() + new float2(em * 1.4f, em * 1.4f);
@@ -323,5 +353,11 @@ internal sealed class PlacementMode
         line.Y += em * 0.3f;
         ImString cancel = CancelHint;
         drawList.AddText(line, ImColor8.White, cancel);
+        if (status != null)
+        {
+            line.Y += lineHeight * 2f; // a full blank line, then the status
+            ImString statusText = status;
+            drawList.AddText(line, status == FailedHint ? HintFailed : HintKeys, statusText);
+        }
     }
 }
