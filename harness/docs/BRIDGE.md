@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: The in-game bridge
-description: The AgentBridge mod's protocol, every built-in bridge command, frame pacing, how a mod contributes commands of its own, and the game patches it installs.
+description: The AgentBridge mod's protocol, every built-in bridge command (the vehicle editor's included), frame pacing, how a mod contributes commands of its own, and the game patches it installs.
 tags: [harness, bridge, agent-bridge, commands, testing]
 resource: ../src/AgentBridge/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
@@ -108,6 +108,7 @@ type marks it required. This is the map.
 | Vehicles | `vehicle.list`, `vehicle.info`, `vehicle.control`, `vehicle.destroy`, `vehicle.refill` | What exists, full telemetry, which one is controlled. |
 | Placement | `vehicle.place`, `vehicle.setOrbit`, `vehicle.setAttitude`, `vehicle.land`, `vehicle.release`, `vehicle.waitUntil`, `vehicle.protect` | Putting a vehicle in a flight condition and keeping it there; see below. |
 | Designs | `vehicle.saves`, `vehicle.spawn` | The vehicle designs the game knows and launching one. |
+| Editor | `editor.state`, `editor.open`, `editor.load`, `editor.save`, `editor.exit` | The vehicle editor: opening it on a new craft or the controlled vessel, loading and saving designs, leaving it with or without a launch; see below. |
 | Flying | `vehicle.controls`, `vehicle.engine`, `vehicle.stage`, `vehicle.input`, `vehicle.unlockControls` | Engines, throttle, staging, and any of the game's vehicle input actions. |
 | Camera | `camera.get`, `camera.orbit`, `camera.mode`, `camera.turn` | An orbit camera around any vehicle or body, by frame, azimuth, elevation and distance; turning the camera where it stands (looking out of a window in IVA). |
 | Capture | `capture.screenshot` | A PNG of the frame. |
@@ -223,6 +224,27 @@ own vehicle: it can run any number of times and always starts with exactly one f
 bare-XML designs; a second launch onto the occupied pad refused; `replace`, `clearSite` and other coordinates;
 a launch after the earlier vehicle had been moved to 60 km. Before the guard existed, three launches onto one pad
 left 26 fragments.
+
+### The vehicle editor
+
+`editor.open` opens the editor as its menus do: on a new, empty craft (Build New Vehicle), or with `vessel: true`
+on the controlled vessel (the editor toggle). `editor.load {"name": "<design>"}` loads a saved design as
+double-clicking it in the Vehicle Saves window does: it becomes the craft, or a loose part group when there is
+one. `editor.save {"name": "<name>"}` saves the craft through the game's own `UncompressedVehicleSave.FromRootPart`
+(replacing a design of that name) and returns its folder. `editor.exit` leaves without the unsaved-changes
+prompt; `launch: true` launches the craft at the editor's chosen site as its Launch button does. Editing a vessel
+takes the changes back to flight either way. `editor.state` reports the editor, its craft (parts, loose groups,
+unsaved changes) and the saved designs. Undo and redo have no command: `reflect.call {"path": "KSA.Program.Editor",
+"method": "Undo"}` (or `Redo`) does it.
+
+Flight commands (`time.set`, `vehicle.place` and the like) refuse while the editor is open, so a scenario that
+fails inside it leaves the next run refused at its first step: `editor.exit` first. The game takes no screenshots
+in the editor (`ScreenshotCapture.Request` returns early, and the editor renders through its own `RenderEditor`
+path that never runs the capture steps), so `capture.screenshot` refuses there; grab the window with Win32
+`PrintWindow` and `PW_RENDERFULLCONTENT` instead.
+
+*Run in the game:* Influenced's `editor` scenario (2026-12-09, AlexPC): a new craft, a design loaded and saved,
+the controlled vessel edited and returned, undo and redo of a load, a launch from the editor.
 
 ### Flying
 

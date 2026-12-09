@@ -11,7 +11,7 @@ and commands are documented in that mod's bundle.
 ## Using it
 
 * [The in-game test harness](HARNESS.md) - How ksa-agent builds, deploys, launches, drives and observes KSA with a mod of this repository loaded - commands, configuration (base file and per-mod layers), profiles, scenarios, video, MCP and what has been run.
-* [The in-game bridge](BRIDGE.md) - The AgentBridge mod's protocol, every built-in bridge command, frame pacing, how a mod contributes commands of its own, and the game patches it installs.
+* [The in-game bridge](BRIDGE.md) - The AgentBridge mod's protocol, every built-in bridge command (the vehicle editor's included), frame pacing, how a mod contributes commands of its own, and the game patches it installs.
 
 ## Adopting it
 
