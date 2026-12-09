@@ -61,8 +61,8 @@ they belong to.
 
 # How it hooks the game
 
-* **Drawing**: `DecalPassHook` (shared) is a postfix on `RenderTarget.ResolveAttachments` in the main viewport. It
-  draws each live logo as a projected decal: a box on the part, reconstructing positions from depth and painting
+* **Drawing**: `DecalPassHook` (shared) is a postfix on `RenderTarget.ResolveAttachments` in the main viewport, at
+  the resolve before the sun bloom, so the glare lies over logos as over the hull. It draws each live logo as a projected decal: a box on the part, reconstructing positions from depth and painting
   the surface the box covers. A flip is a negative UV scale, never a mirrored box. The shader paints only surfaces
   facing the camera and the decal, so deep boxes do not reach the far wall. Logos are lit as the game lights a
   part (sun through the atmosphere, cloud, ground and vessel shadows, lamps, sky light, SSAO); see

@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md): logos are drawn before the sun bloom, so the glare lies over them as over the hull. [Testing Influenced in the game](game-tests.md) adds the `backlit` scenario.
 * **Update**: [Overview](overview.md): place mode shows "Loading. . ." while a new image builds and waits for it before placing. [Testing Influenced in the game](game-tests.md): the gifs scenario checks it (`big-spinner.gif`, `touchImages`, `placing.image`) and warms the Edit row before measuring allocations.
 * **Update**: [Overview](overview.md): GIF logos (animated in an atlas, per-logo Animate and Speed, the Vessel tab's Edit row), images built to BC7 off the game thread and cached in `cache/images/`. [Testing Influenced in the game](game-tests.md) adds the test GIFs, the `gifs` scenario, `imageDir` (was `pngDir`) and the animation state.
 * **Update**: [Overview](overview.md): Influencer plans on samples of the hull (`HullSampler`, `InfluencerPlanner`) instead of the bounding cylinder, so side boosters are covered; `ReplaceAuto`. [Testing Influenced in the game](game-tests.md) adds the zimple vehicle, the `influencer-coverage` scenario, `influenced.coverage` and `influenced.brand`'s `seed`, `ms` and `timings`.

@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Influenced in the game
-description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor, game saves, coverage, GIFs).
+description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, sun glare, profiler, vehicle editor, game saves, coverage, GIFs).
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
@@ -122,6 +122,14 @@ the sunny and the shaded side, at sunset, at dusk and at night. The logos must t
 after sunset, lit by the sky (not black) on the shaded side. Judged from the pictures. Last run 2026-12-09: 48 of
 48 steps passed; the same run with the old shader showed the logos glowing at full brightness at sunset and dusk
 over a black hull, and flat black on the shaded side at noon.
+
+`tests/game/scenarios/backlit.json` stands the zimple rocket on the Moon with the sun low in the west and
+photographs its shaded side with the sun just beside it and right behind it, branded and then bare from the same
+cameras. The sun's glare and lens ghosts must lie over the logos as over the hull. Judged from the pictures.
+Checked 2026-12-09 against a screenshot of a backlit rocket where the logos stood out of the glare: the decal pass
+ran after the game's sun bloom and painted over it. With the pass moved before the bloom, the same cameras (also
+with MSAA x2, SSAO and PCSS shadows on) show the glare over the logos as on the bare hull; in starlight the white
+of a logo is about a third brighter than the white hull (10 against 8 of 255), the paint's own contrast.
 
 `tests/game/scenarios/game-profiler.json` checks the profiler rows with 48 logos on the small capsule and the
 Influenced window open: nothing records while the Profiler window is closed; opened for 300 frames
