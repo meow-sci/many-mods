@@ -9,17 +9,22 @@ namespace MeowSci.ProjectedDecals;
 
 /// <summary>
 /// The render seam for a projected-decal pass: a Harmony postfix on
-/// <see cref="RenderTarget.ResolveAttachments"/>, the one moment in the frame where the resolved
+/// <see cref="RenderTarget.ResolveAttachments"/>, a moment in the frame where the resolved
 /// single-sample scene depth and the scene colour are both current and neither is bound as an
-/// attachment (the window KSA's own GridPass draws in). Calls the consumer's record callback for
-/// the main flight viewport only.
+/// attachment. Calls the consumer's record callback for the main flight viewport only.
 /// </summary>
 /// <remarks>
 /// <para>Each mod that compiles this file has its own copy of this static state and patches under
 /// its own Harmony id; several mods' postfixes on the same method simply draw one after another.</para>
-/// <para><c>Program.RenderGame</c> calls <c>ResolveAttachments</c> per viewport, first colour-only
-/// (<c>inResolveDepth: false</c>, before underwater composition) and later with depth; only the
-/// depth resolve is used. The editor renders the SAME offscreen target through the main viewport,
+/// <para>The pass must run before the sun bloom and the overall bloom: they add the sun's glare into the scene
+/// colour, and a decal drawn after them paints its unbloomed colour over the glare, so with the sun behind a
+/// vessel every logo stands out of the glow the hull sits in. The flight frame (<c>Program.RenderGame</c>)
+/// resolves twice: colour-only (<c>inResolveDepth: false</c>) after the translucent passes and before
+/// underwater composition and the blooms, then with depth after the blooms, orbit lines and gizmos. The pass
+/// uses the first. Depth is already resolved there: every scene pass's rendering resolves its multisampled
+/// depth into <c>DepthImage</c> when it ends (<c>TargetImage</c> carries the resolve view). The editor frame
+/// (<c>RenderEditor</c>) resolves once, with depth, before its blooms, so the editor uses that one.</para>
+/// <para>The editor renders the SAME offscreen target through the main viewport,
 /// so <c>Program.EditorFlag</c> is what keeps a flight-scene decal out of the hangar, unless the consumer sets
 /// <see cref="DrawInEditor"/> and composes its editor decals against the editor craft itself.</para>
 /// </remarks>
@@ -73,11 +78,15 @@ internal static class DecalPassHook
     private static void AfterResolveAttachments(RenderTarget __instance, CommandBuffer inCmdBuffer,
         bool inResolveDepth)
     {
-        if (!inResolveDepth || !Active || _record is not { } record)
+        if (!Active || _record is not { } record)
             return;
         try
         {
-            if (Program.EditorFlag && !DrawInEditor)
+            bool editor = Program.EditorFlag;
+            if (editor && !DrawInEditor)
+                return;
+            // Before the blooms: the flight frame's colour-only resolve, the editor frame's only one.
+            if (inResolveDepth != editor)
                 return;
             // Main viewport only: other viewports resolve their own targets with their own cameras,
             // and decal matrices are composed against the main camera.

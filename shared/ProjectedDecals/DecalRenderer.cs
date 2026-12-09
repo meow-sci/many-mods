@@ -24,8 +24,9 @@ namespace MeowSci.ProjectedDecals;
 /// <remarks>
 /// <para><b>Why that seam.</b> Inside the opaque scope the depth attachment is being written and
 /// is not sampleable. After <c>RenderTarget.ResolveAttachments</c> the resolved single-sample
-/// <c>DepthImage</c> and <c>ColorImage</c> are both current and free — the window KSA's own
-/// <c>GridPass</c> draws in; this pass is a near-verbatim port of it.</para>
+/// <c>DepthImage</c> and <c>ColorImage</c> are both current and free (the pass is a near-verbatim port
+/// of KSA's own <c>GridPass</c>, which draws after the later resolve). <see cref="DecalPassHook"/> picks the
+/// resolve that comes before the sun bloom, so the glare lies over the decals as it does over the hull.</para>
 /// <para><b>Why a box and not a quad.</b> The fragment shader reconstructs the scene position
 /// under each pixel from the resolved depth and projects it into decal space, so the decal
 /// conforms to whatever geometry is there — hull curvature and tessellated terrain.</para>

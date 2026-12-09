@@ -13,7 +13,7 @@ depth and samples the image where that position falls inside the cube. Compiled 
 | `DecalTextureCache.cs` | image upload and bindless registration by file path, with a retire queue; `UploadImage` for one-off textures (UI thumbnails; a GIF's first frame). By default a PNG is decoded on the main thread, downscaled to `maxDimension` (2048 by default; `NativeSize` keeps it as it is). `UseBuiltImages(cacheDirectory)` switches to background builds: `Resolve` answers `Loading` until the image is built (or read from the disk cache), and `AtlasOf` gives an animation's frame layout (Influenced uses this) |
 | `DecalImageBuilder.cs` | off the game thread: decode with stb (every GIF frame, `stbi_load_gif_from_memory`), lay frames out in an atlas, build alpha-weighted mips on the CPU, encode UASTC with the game's `Ktx` library and transcode to BC7 (a quarter of RGBA8); `DecalImageDiskCache` keeps the KTX2 and its layout per file version (bump `DecalImageBuilder.Version` when the output changes), pruning entries unused for 30 days |
 | `DecalAtlas.cs` | game-free: where each animation frame sits (4 px edge-extended gutters, 4-px-aligned cells, shrunk to fit a size limit), its `UvRect`, GIF delay normalisation (10 ms or less plays at 100) and the allocation-free frame lookup by time; unit-tested in Influenced's tests |
-| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
+| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport, at the resolve before the sun bloom; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
 | `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel, any vessel, or any span of parts in a given frame (the editor's craft), and a part's lookup by instance id |
 
 Consumers import `ProjectedDecals.props` **after** their own `HostAssembly` items (it adds the game assemblies it
@@ -46,6 +46,15 @@ Rules the pass relies on, worth keeping when changing it:
 * A decal spans neighbouring parts and meshes freely: it paints whatever depth falls in its box, whatever the
   other meshes' orientation, and only fades surfaces turned more than about 78 degrees from it.
 * Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
+* The pass runs before the sun bloom and the overall bloom, which add the sun's glare into the scene colour. In
+  flight `Program.RenderGame` resolves twice, colour-only (`inResolveDepth: false`) after the translucent passes
+  and before underwater composition and the blooms, then with depth after the blooms, orbit lines and gizmos;
+  the pass uses the first. The depth is already resolved there, because every scene pass resolves its
+  multisampled depth into `DepthImage` as its rendering ends. The editor (`RenderEditor`) resolves once, with
+  depth, before its blooms. Until 2026-12-09 the pass used the later flight resolve, so a decal painted its
+  unbloomed colour over the glare: with the sun beside or behind a vessel every logo stood out of the glow the
+  hull sat in. After a KSA upgrade, check that the colour-only resolve still comes before `_sunbloomRenderer`;
+  `mods/influenced/tests/game/scenarios/backlit.json` photographs it.
 * A decal is lit the way KSA lights a vessel part (`Content/Core/Shaders/Mesh/MeshIndirect.frag`), as a matte
   print (metallic 0, roughness 0.7): the sun times `global.lighting.occlusionColor` (its transmittance through
   the atmosphere, zero once it has set) and the screen cloud shadows, shadowed by the cascaded shadow maps and
