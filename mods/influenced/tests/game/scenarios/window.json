@@ -8,7 +8,7 @@
     { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
     { "call": "vehicle.place", "params": { "altitude": 2500, "speed": 120, "flightPathAngle": 0, "heading": 90, "localSolarTime": 10, "attitude": "prograde", "hold": "state" } },
     { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 90, "elevation": 12, "distanceRadii": 2.6 } },
-    { "call": "influenced.brand", "params": { "level": "NotTasteful" }, "save": "branded" },
+    { "call": "influenced.brand", "params": { "level": "Tacky" }, "save": "branded" },
     { "expect": { "path": "branded.placed", "min": 2 } },
 
     { "log": "Brands tab, three logos" },

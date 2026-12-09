@@ -32,7 +32,7 @@ and follow it onto a new vessel when you stage.
 
 * **Auto Apply**: when on, every vessel you launch is branded with the selected brand at the chosen amount:
   * **Tasteful**: one logo on a small vessel, two (on opposite sides) on a large one.
-  * **Not Tasteful**: rings of logos round the hull, every logo of the brand in turn.
+  * **Tacky**: rings of logos round the hull, every logo of the brand in turn.
   * **Influencer**: plastered everywhere: dozens of logos, overlapping, oversized, at odd angles, sometimes
     mirrored.
 * **Placing by Hand**: the size a logo starts at, how see-through the preview is, whether to keep placing after

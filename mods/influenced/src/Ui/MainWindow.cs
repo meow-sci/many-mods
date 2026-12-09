@@ -25,7 +25,7 @@ internal enum WindowTab
 /// </summary>
 internal sealed partial class MainWindow
 {
-    private static readonly string[] LevelNames = ["Tasteful", "Not Tasteful", "Influencer"];
+    private static readonly string[] LevelNames = ["Tasteful", "Tacky", "Influencer"];
 
     private readonly InfluencedRuntime _runtime;
     private readonly ImInputString _brandFilter = new(64);

@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md) and [Testing Influenced in the game](game-tests.md) call the middle amount "Tacky" (was "Not Tasteful"; settings.json still reads the old name).
 * **Update**: [Overview](overview.md) notes the window's section gaps.
 * **Update**: [Overview](overview.md) adds "Allocations" (0 bytes a frame, what the profiler's Alloc column means, patterns to avoid); [Testing Influenced in the game](game-tests.md) records the allocation checks.
 * **Update**: [Overview](overview.md) describes the window in the game's console style and its pitfalls; [Testing Influenced in the game](game-tests.md) records the runs.

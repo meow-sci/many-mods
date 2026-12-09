@@ -1,6 +1,6 @@
 {
   "name": "scaled-parts",
-  "description": "Logos on parts whose meshes are scaled (flexo-1i has sub-parts scaled up to 11.8 x 2.2 x 2.2) must be drawn at the size they were given, with square corners: the part's scale must not stretch or skew them. Brands flexo-1i at not tasteful and influencer and checks influenced.state's shape (worst size error, worst corner) over every live logo, with pictures.",
+  "description": "Logos on parts whose meshes are scaled (flexo-1i has sub-parts scaled up to 11.8 x 2.2 x 2.2) must be drawn at the size they were given, with square corners: the part's scale must not stretch or skew them. Brands flexo-1i at tacky and influencer and checks influenced.state's shape (worst size error, worst corner) over every live logo, with pictures.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "influenced.setup", "params": { "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "window": false } },
@@ -9,12 +9,12 @@
     { "call": "vehicle.place", "params": { "altitude": 2500, "speed": 120, "flightPathAngle": 0, "heading": 90, "localSolarTime": 10, "attitude": "prograde", "hold": "state" } },
     { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 80, "elevation": 15, "distanceRadii": 0.9 } },
 
-    { "call": "influenced.brand", "params": { "level": "NotTasteful" }, "save": "nt" },
+    { "call": "influenced.brand", "params": { "level": "Tacky" }, "save": "nt" },
     { "log": "${nt.message}" },
     { "sleep": 1 },
     { "call": "influenced.state", "save": "a" },
-    { "log": "not tasteful: ${a.shape.live} live, worst size error ${a.shape.maxSizeError}, worst corner off by ${a.shape.maxSkewDeg} deg" },
-    { "shot": "flexo-not-tasteful" },
+    { "log": "tacky: ${a.shape.live} live, worst size error ${a.shape.maxSizeError}, worst corner off by ${a.shape.maxSkewDeg} deg" },
+    { "shot": "flexo-tacky" },
     { "expect": { "path": "a.shape.maxSizeError", "max": 0.001 } },
     { "expect": { "path": "a.shape.maxSkewDeg", "max": 0.05 } },
 

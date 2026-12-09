@@ -105,7 +105,7 @@ internal static class AutoBrander
     public static string Describe(BrandingLevel level) => level switch
     {
         BrandingLevel.Tasteful => "tasteful",
-        BrandingLevel.NotTasteful => "not tasteful",
+        BrandingLevel.Tacky => "tacky",
         _ => "influencer",
     };
 

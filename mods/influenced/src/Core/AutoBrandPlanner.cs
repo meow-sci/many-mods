@@ -53,7 +53,7 @@ public readonly record struct PlannedLogo(
 /// way a name is painted up the side of a rocket); a vertical logo stands with its height along the long
 /// axis; a square logo stands upright with the vessel's "up".</para>
 /// <para><b>Levels.</b> Tasteful: one logo on a small vessel, two (on opposite sides) on a large one,
-/// modestly sized. Not tasteful: rings of bigger logos on several sides, cycling through every logo.
+/// modestly sized. Tacky: rings of bigger logos on several sides, cycling through every logo.
 /// Influencer: dozens, anywhere, overlapping, oversized, at random angles and sometimes mirrored.</para>
 /// </remarks>
 public static class AutoBrandPlanner
@@ -73,7 +73,7 @@ public static class AutoBrandPlanner
     /// <summary>The logos to apply; empty when there are no logos or the vessel has no size.</summary>
     /// <param name="recent">
     /// Indices of the logos the vessel wore from the last auto-brand. Tasteful picks a logo outside them when
-    /// the brand has one; not tasteful starts its cycle with the logos outside them.
+    /// the brand has one; tacky starts its cycle with the logos outside them.
     /// </param>
     public static List<PlannedLogo> Plan(VesselShape vessel, IReadOnlyList<LogoInfo> logos, BrandingLevel level, int seed,
         IReadOnlyCollection<int>? recent = null)
@@ -97,7 +97,7 @@ public static class AutoBrandPlanner
                     plan.Add(Place(vessel, logos, index, 0.12, 180.0, 0.75));
                 break;
             }
-            case BrandingLevel.NotTasteful:
+            case BrandingLevel.Tacky:
             {
                 // Two rings (three or four logos round each), every logo in turn in a shuffled order that
                 // starts with the ones it did not wear last time, full size.

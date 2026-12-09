@@ -14,7 +14,7 @@ internal static class Program
         ("a chosen orientation overrides the image's shape", ChosenOverrides),
         ("PNG sizes are read from the IHDR header and junk is rejected", PngHeader),
         ("tasteful: one logo on a small vessel, two on a large one", TastefulCounts),
-        ("not tasteful puts on more than tasteful and cycles every logo", NotTastefulCounts),
+        ("tacky puts on more than tasteful and cycles every logo", TackyCounts),
         ("influencer plasters dozens of oversized, angled, sometimes mirrored logos", InfluencerCounts),
         ("plans repeat for a seed and differ across seeds", PlansAreDeterministic),
         ("re-branding picks logos the vessel did not wear last time", RebrandPicksFreshLogos),
@@ -23,7 +23,7 @@ internal static class Program
         ("no logos or a degenerate vessel plans nothing", EmptyPlans),
         ("A/D turn by 15 degrees and wrap, W/S flip, Q/E resize within limits", PoseKeys),
         ("pose dimensions follow the image's aspect", PoseDimensions),
-        ("settings round-trip, sanitise bad values and survive a corrupt file", SettingsRoundTrip),
+        ("settings round-trip, read old level names, sanitise bad values and survive a corrupt file", SettingsRoundTrip),
         ("brands are created, listed with logo sizes, renamed and trashed", BrandStoreLifecycle),
         ("brand names that would escape the folder are refused", BrandNameValidation),
         ("a logo's chosen orientation is remembered across refreshes", OrientationPersists),
@@ -96,12 +96,12 @@ internal static class Program
         Near(180.0, Math.Abs(two[1].AzimuthDeg - two[0].AzimuthDeg), 1e-9, "on opposite sides");
     }
 
-    private static void NotTastefulCounts()
+    private static void TackyCounts()
     {
         foreach (var vessel in new[] { Small, Large })
         {
             var tasteful = AutoBrandPlanner.Plan(vessel, [Wide, Tall, Square], BrandingLevel.Tasteful, 3).Count;
-            var plan = AutoBrandPlanner.Plan(vessel, [Wide, Tall, Square], BrandingLevel.NotTasteful, 3);
+            var plan = AutoBrandPlanner.Plan(vessel, [Wide, Tall, Square], BrandingLevel.Tacky, 3);
             True(plan.Count > tasteful, $"{plan.Count} > {tasteful}");
             Equal(3, plan.Select(p => p.LogoIndex).Distinct().Count(), "every logo used");
         }
@@ -111,11 +111,11 @@ internal static class Program
     {
         foreach (var vessel in new[] { Small, Large })
         {
-            var notTasteful = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.NotTasteful, 9).Count;
+            var tacky = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.Tacky, 9).Count;
             var plan = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.Influencer, 9);
             True(plan.Count >= 14 && plan.Count <= 64, $"count {plan.Count} in 14..64");
-            True(plan.Count > notTasteful, $"{plan.Count} > not tasteful {notTasteful}");
-            var neat = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.NotTasteful, 9);
+            True(plan.Count > tacky, $"{plan.Count} > tacky {tacky}");
+            var neat = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.Tacky, 9);
             True(plan.Max(p => Math.Max(p.Width, p.Height)) > neat.Max(p => Math.Max(p.Width, p.Height)), "oversized");
             True(plan.Any(p => p.FlipX || p.FlipY) || plan.Count < 20, "some mirrored");
             True(plan.Select(p => Math.Round(p.RollDeg)).Distinct().Count() > plan.Count / 2, "angled every which way");
@@ -146,9 +146,9 @@ internal static class Program
                 "wide is back once it was not the last one");
             picked.Add(AutoBrandPlanner.Plan(Small, wides, BrandingLevel.Tasteful, seed).First().LogoIndex);
 
-            var notTasteful = AutoBrandPlanner.Plan(Small, three, BrandingLevel.NotTasteful, seed, [0, 2]);
-            Equal(1, notTasteful.First().LogoIndex, "not tasteful leads with a fresh logo");
-            Equal(3, notTasteful.Select(p => p.LogoIndex).Distinct().Count(), "and still uses them all");
+            var tacky = AutoBrandPlanner.Plan(Small, three, BrandingLevel.Tacky, seed, [0, 2]);
+            Equal(1, tacky.First().LogoIndex, "tacky leads with a fresh logo");
+            Equal(3, tacky.Select(p => p.LogoIndex).Distinct().Count(), "and still uses them all");
         }
         Equal(3, picked.Count, "equally good logos take turns at random");
         Equal(1, AutoBrandPlanner.Plan(Small, [Wide], BrandingLevel.Tasteful, 5, [0]).Count, "a one-logo brand repeats it");
@@ -255,6 +255,16 @@ internal static class Program
         True(bad.PreviewAlpha is >= 0 and <= 1, "alpha sanitised");
         True(bad.CurrentBrand != null, "brand sanitised");
         True(bad.ThumbnailScale == InfluencedSettings.MaxThumbnailScale, "thumb size clamped");
+
+        File.WriteAllText(path, "{ \"AutoApplyEnabled\": true, \"AutoApplyLevel\": \"NotTasteful\" }");
+        True(InfluencedSettings.Load(path, out error).AutoApplyLevel == BrandingLevel.Tacky && error == null,
+            "the old name NotTasteful reads as Tacky");
+        File.WriteAllText(path, "{ \"AutoApplyLevel\": \"Gaudy\" }");
+        True(InfluencedSettings.Load(path, out error).AutoApplyLevel == BrandingLevel.Tasteful && error == null,
+            "an unknown level reads as Tasteful");
+        settings.AutoApplyLevel = BrandingLevel.Tacky;
+        settings.Save(path);
+        True(File.ReadAllText(path).Contains("\"Tacky\""), "Tacky saved by its new name");
 
         File.WriteAllText(path, "{ not json");
         var corrupt = InfluencedSettings.Load(path, out error);

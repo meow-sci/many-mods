@@ -10,7 +10,7 @@ status: stable
 # What it does
 
 Players create brands (folders of PNG logos) and stick logos on vessels: by hand in place mode, with a live
-preview that follows the mouse, or automatically on every launch at one of three amounts (tasteful, not tasteful,
+preview that follows the mouse, or automatically on every launch at one of three amounts (tasteful, tacky,
 influencer). Player documentation: [../README.md](../README.md). Mod id `influenced`, release major `1`, entry
 assembly `MeowSci.Influenced`.
 
@@ -124,7 +124,7 @@ bottom edge (measured after the tab strip). Sizes are in font heights, so they f
 `AutoBrandPlanner.Plan` is deterministic for a seed, and `AutoBrander` passes a fresh random seed on every
 apply, so re-branding a vessel gives a new layout. It also passes `recent`: the brand's logos the vessel wears
 from its last auto-brand (matched by file name). Tasteful picks its logo outside `recent` (best-fitting shape
-first, ties at random) and not tasteful starts its shuffled cycle with logos outside it, so a re-brand changes
+first, ties at random) and tacky starts its shuffled cycle with logos outside it, so a re-brand changes
 logos whenever the brand has others. The plan decides the count, axial position, azimuth (0 faces the camera),
 size, roll and flips:
 

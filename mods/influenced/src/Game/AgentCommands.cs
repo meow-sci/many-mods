@@ -85,7 +85,7 @@ internal static class AgentCommands
             "copies:int - copy each PNG this many times (name-2.png, name-3.png, ...) to make a big brand (default 1)",
             "current:bool - make it the current brand",
             "autoApply:bool - the Auto apply brand setting",
-            "level:string - Tasteful, NotTasteful or Influencer",
+            "level:string - Tasteful, Tacky or Influencer",
             "size:number - place-mode size in metres",
             "window:bool - show or hide the window",
             "tab:string - the window tab to show: Brands, Vessel or Settings",
@@ -144,7 +144,7 @@ internal static class AgentCommands
 
     [AgentCommand("influenced.brand",
         Summary = "Auto-brands the controlled vessel now (as at launch), replacing its auto-placed logos. Returns the count, the message, the logo files used and sameLogos (true when they are exactly the ones it wore before).",
-        Params = ["level:string - Tasteful, NotTasteful or Influencer (default: the setting)", "brand:string - brand (default: current)"])]
+        Params = ["level:string - Tasteful, Tacky or Influencer (default: the setting)", "brand:string - brand (default: current)"])]
     internal static string Brand(string parameters)
     {
         var runtime = Runtime();
@@ -268,9 +268,9 @@ internal static class AgentCommands
     }
 
     private static BrandingLevel ParseLevel(string text)
-        => Enum.TryParse<BrandingLevel>(text.Replace(" ", ""), ignoreCase: true, out var level)
+        => BrandingLevels.TryParse(text, out var level)
             ? level
-            : throw new ArgumentException($"level must be Tasteful, NotTasteful or Influencer, not '{text}'");
+            : throw new ArgumentException($"level must be Tasteful, Tacky or Influencer, not '{text}'");
 
     private static JsonObject Parse(string parameters)
     {

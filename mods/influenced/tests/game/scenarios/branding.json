@@ -1,6 +1,6 @@
 {
   "name": "branding",
-  "description": "Influenced end to end in flight, in daylight, held still: a brand of the three test logos (tests/game/logos: wide pink banner, tall blue tower, square yellow badge, each with an up arrow and a white stripe on its left), auto-branding the small capsule at each level (tasteful 1, a re-brand swapping the logo, not tasteful more, influencer dozens), the large flexo-1i tasteful (2), place mode (hover preview, A/W/E keys through the game's own key dispatch, click to place) and Auto apply brand on a launch.",
+  "description": "Influenced end to end in flight, in daylight, held still: a brand of the three test logos (tests/game/logos: wide pink banner, tall blue tower, square yellow badge, each with an up arrow and a white stripe on its left), auto-branding the small capsule at each level (tasteful 1, a re-brand swapping the logo, tacky more, influencer dozens), the large flexo-1i tasteful (2), place mode (hover preview, A/W/E keys through the game's own key dispatch, click to place) and Auto apply brand on a launch.",
   "steps": [
     { "call": "game.state", "save": "before" },
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
@@ -31,13 +31,13 @@
     { "call": "influenced.brand", "params": { "level": "Tasteful" }, "save": "tasteful3" },
     { "expect": { "path": "tasteful3.sameLogos", "equals": false } },
 
-    { "call": "influenced.brand", "params": { "level": "NotTasteful" }, "save": "nt" },
+    { "call": "influenced.brand", "params": { "level": "Tacky" }, "save": "nt" },
     { "expect": { "path": "nt.placed", "min": 2 } },
     { "sleep": 1 },
-    { "shot": "capsule-not-tasteful" },
+    { "shot": "capsule-tacky" },
     { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": -90, "elevation": 12, "distanceRadii": 2.6 } },
     { "sleep": 1 },
-    { "shot": "capsule-not-tasteful-far-side" },
+    { "shot": "capsule-tacky-far-side" },
 
     { "call": "influenced.brand", "params": { "level": "Influencer" }, "save": "inf" },
     { "expect": { "path": "inf.placed", "min": 14 } },
@@ -101,7 +101,7 @@
     { "shot": "flexo-influencer" },
 
     { "log": "Auto apply brand: a launched vessel is branded" },
-    { "call": "influenced.setup", "params": { "autoApply": true, "level": "NotTasteful" } },
+    { "call": "influenced.setup", "params": { "autoApply": true, "level": "Tacky" } },
     { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Launched", "replace": true, "clearSite": true }, "save": "launched" },
     { "call": "bridge.wait", "params": { "frames": 10 } },
     { "call": "influenced.state", "save": "auto" },

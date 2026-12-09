@@ -50,11 +50,11 @@ vessel looks pale with these logos, not with real ones.
 and photographs these, side and far side:
 
 * the capsule at tasteful (exactly 1 logo, live), re-branded tasteful twice (`influenced.brand`'s `sameLogos`
-  must be false each time: the logo changes), not tasteful (more) and influencer (14 or more);
+  must be false each time: the logo changes), tacky (more) and influencer (14 or more);
 * place mode: hovering the capsule, A twice (roll 30), W (flip top to bottom) and E (bigger) through the key hook,
   with the key swallowed; a click places one non-automatic logo and ends place mode; Esc cancels;
 * flexo-1i at tasteful (exactly 2) and influencer;
-* Auto apply on (not tasteful) followed by a launch: the new vessel is branded.
+* Auto apply on (tacky) followed by a launch: the new vessel is branded.
 
 `tests/game/scenarios/scaled-parts.json` brands flexo-1i (sub-parts scaled up to 11.8 x 2.2 x 2.2) at not
 tasteful and influencer, then checks `influenced.state`'s `shape`. It reports the worst drawn-size error and the
