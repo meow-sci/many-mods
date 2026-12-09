@@ -1,0 +1,48 @@
+{
+  "name": "saves",
+  "description": "Logos belong to the game save: branding a vessel and saving writes influenced.json into the save's folder; loading another save (without logos) leaves none; loading the first brings them back on the same parts; a save made with none clears them again.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "influenced.setup", "params": { "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "window": false } },
+    { "call": "influenced.clear" },
+    { "call": "vehicle.spawn", "params": { "save": "flexo-1i", "id": "T", "replace": true, "clearSite": true } },
+    { "call": "bridge.wait", "params": { "frames": 10 } },
+
+    { "log": "a save without logos" },
+    { "call": "game.save", "params": { "name": "influenced-test-bare" } },
+    { "call": "influenced.state", "save": "bareSaved" },
+    { "expect": { "path": "bareSaved.lastSaveEvent", "equals": "Saved 0 logo(s) with the game save." } },
+
+    { "log": "brand and save" },
+    { "call": "influenced.brand", "params": { "level": "Tacky" }, "save": "branded" },
+    { "expect": { "path": "branded.placed", "min": 3 } },
+    { "call": "bridge.wait", "params": { "frames": 10 } },
+    { "call": "influenced.state", "save": "before" },
+    { "call": "game.save", "params": { "name": "influenced-test-branded" }, "save": "saved" },
+    { "call": "influenced.state", "save": "afterSave" },
+    { "expect": { "path": "afterSave.lastSaveEvent", "equals": "Saved ${before.placedCount} logo(s) with the game save." } },
+    { "expect": { "path": "afterSave.placedCount", "equals": "${before.placedCount}" } },
+
+    { "log": "loading the bare save: its world has no logos" },
+    { "call": "game.load", "params": { "name": "influenced-test-bare" } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "call": "influenced.state", "save": "bare" },
+    { "expect": { "path": "bare.placedCount", "equals": 0 } },
+    { "expect": { "path": "bare.lastSaveEvent", "equals": "Loaded 0 logo(s) with the game save." } },
+
+    { "log": "loading the branded save: the logos come back on their parts" },
+    { "call": "game.load", "params": { "name": "influenced-test-branded" } },
+    { "call": "bridge.wait", "params": { "frames": 30 } },
+    { "call": "influenced.state", "save": "restored" },
+    { "log": "${restored.lastSaveEvent}" },
+    { "expect": { "path": "restored.placedCount", "equals": "${before.placedCount}" } },
+    { "expect": { "path": "restored.liveCount", "equals": "${before.placedCount}" } },
+    { "expect": { "path": "restored.logosByVessel.T", "equals": "${before.placedCount}" } },
+
+    { "log": "back to the bare save, then clean up" },
+    { "call": "game.load", "params": { "name": "influenced-test-bare" } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "call": "influenced.state", "save": "bareAgain" },
+    { "expect": { "path": "bareAgain.placedCount", "equals": 0 } }
+  ]
+}

@@ -259,15 +259,12 @@ internal static class Program
         True(bad.CurrentBrand != null && bad.InstalledBuiltInBrands != null, "brand and installed list sanitised");
         True(bad.ThumbnailScale == InfluencedSettings.MaxThumbnailScale, "thumb size clamped");
 
-        File.WriteAllText(path, "{ \"AutoApplyEnabled\": true, \"AutoApplyLevel\": \"NotTasteful\" }");
-        True(InfluencedSettings.Load(path, out error).AutoApplyLevel == BrandingLevel.Tacky && error == null,
-            "the old name NotTasteful reads as Tacky");
         File.WriteAllText(path, "{ \"AutoApplyLevel\": \"Gaudy\" }");
         True(InfluencedSettings.Load(path, out error).AutoApplyLevel == BrandingLevel.Tasteful && error == null,
             "an unknown level reads as Tasteful");
         settings.AutoApplyLevel = BrandingLevel.Tacky;
         settings.Save(path);
-        True(File.ReadAllText(path).Contains("\"Tacky\""), "Tacky saved by its new name");
+        True(File.ReadAllText(path).Contains("\"Tacky\""), "Tacky saved by name");
 
         File.WriteAllText(path, "{ not json");
         var corrupt = InfluencedSettings.Load(path, out error);

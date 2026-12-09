@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md), [Branding in the vehicle editor](vehicle-editor.md): placed logos are stored with each game save (`influenced.json` in its folder, `SaveHooks`), no longer in a mod-wide `placed-logos.json`; designs keep only their own `influenced.json` (the `designs/` copy is gone); the "NotTasteful" name is no longer read. [Testing Influenced in the game](game-tests.md) adds the `saves` scenario and `lastSaveEvent`.
 * **Update**: [Overview](overview.md): logos load at the size the player made them (no downscale).
 * **Update**: [Overview](overview.md) records the second performance pass (numbers in flight and in the editor, 0 bytes a frame) and the 1024 px logo cap.
 * **Update**: [Overview](overview.md): the RocketWerkz PNGs are at most 1024 px on the long edge.

@@ -34,11 +34,14 @@ Shared source: `shared/GameProfiler` (rows in the game's profiler), `shared/Proj
 # Data
 
 `Constants.DocumentsFolderPath/influenced/` (the game's user-data folder, which StarMap's `-InstancePath` moves):
-`settings.json`, `placed-logos.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`,
-`designs/<design>.json` (a copy of each saved design's logos). A saved design's logos are also written as
-`influenced-logos.json` in its own folder (`Vehicles/<design>/`), read first when the design is loaded; the copy is
-the fallback for the player's own saves. Both store the brand and logo file name, not an image path, so a shared
-craft folder works where the same brand exists.
+`settings.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`. Placed logos are not in
+the mod's folder: they belong to a game save, written as `influenced.json` (`{"Version": 1, "Logos": [...]}`,
+`PlacedLogoFile`) into the save's folder (`saves/<save>/`, beside Unscience's `unscience.json`) when the game
+writes that save, and read back when it loads (`SaveHooks`). A new game or a save without the file has none. A
+saved design's logos are written the same way into its own folder (`Vehicles/<design>/influenced.json`). Both store
+the brand and logo file name, not an image path, so a save or a shared craft folder works where the same brand
+exists; an image is looked up in the brand, else expected at `brands/<brand>/<file>` (shown missing until it is
+there). No old file layouts are read: Influenced has no released players yet.
 Writes are atomic (temp file, then replace).
 
 Built-in brands: the mod folder's `brands/<name>/` (beside the DLL) holds brands shipped with the mod, today
@@ -52,8 +55,8 @@ A logo is anchored to the sub-part its ray hit, in that sub-part's own frame. Th
 `DecalFrame.TryComposeOnScaledSurface`, which builds them in ego at their size in metres. A logo that spans
 several parts or meshes paints them all, whatever their orientation, and stays with its anchor sub-part.
 Placed logos are keyed by vessel id and part address
-(`TreeChildren` indices, then `SubParts` indices) with the part's template id as a check. They are not per
-save slot: a vessel id in two saves shares its logos.
+(`TreeChildren` indices, then `SubParts` indices) with the part's template id as a check, inside the game save
+they belong to.
 
 # How it hooks the game
 
@@ -63,6 +66,11 @@ save slot: a vessel id in two saves shares its logos.
   facing the camera and the decal, so deep boxes do not reach the far wall. Logos are lit as the game lights a
   part (sun through the atmosphere, cloud, ground and vessel shadows, lamps, sky light, SSAO); see
   `shared/ProjectedDecals/README.md`.
+* **Game saves**: `SaveHooks`, four postfixes that only act when the original ran (so they sit beside Unscience's
+  deferred loads): `UncompressedSave.Write` on success writes `influenced.json` into the save folder (the game
+  replaced the whole folder first); `Universe.CreateSystem` and `Universe.DeserializeSave` drop the old world's
+  logos; the private `UncompressedSave.ApplyLoaded` (also reached when a load waits for a star-system switch)
+  reads the save's logos once its world is in place. Logos are never written outside a game save.
 * **Per frame**: `FrameHook`, a postfix on `Program.OnFrameViewports`, runs after the new ImGui frame and the cursor update. It runs thumbnails, launches waiting to be branded, the place-mode preview and click, and `BrandingLayer.Update` (re-find parts, compose against the camera, cull past 50 km). StarMap's `BeforeGui` cannot be used because it stops while the interface is hidden.
 * **Profiler**: `InfluencedProfiler` adds rows to the game's own profiler (View > Profiler), recorded only while
   that window is open: `Influenced.Frame` (the per-frame update) with `Influenced.Logos` inside it (following parts
@@ -73,8 +81,7 @@ save slot: a vessel id in two saves shares its logos.
   Re-measured 2026-12-09 after smooth lighting and the editor work, 300 frames each with the profiler open:
   flexo-1i at Influencer (53 logos) 0.05 ms CPU for the logos, 0.008 ms recording, 0.09 to 0.11 ms GPU of a 4.8 ms
   GPU frame; the editor's capsule (48 logos) 0.022 ms CPU and 0.08 ms GPU; the window 0.05 to 0.07 ms on a tab.
-  All 0 bytes a frame once settled (the first frames after branding include the one save of `placed-logos.json`,
-  and opening the window fills its caches).
+  All 0 bytes a frame once settled (opening the window fills its caches).
 * **Video memory**: logo images load at the size the player made them (`DecalTextureCache` with `NativeSize`; the
   shared default for other mods downscales to 2048). The game's downscale picks the nearest pixel rather than
   averaging, which made thin lines jagged, so the size is left to the player: an RGBA8 image with mips costs about
@@ -87,8 +94,9 @@ save slot: a vessel id in two saves shares its logos.
 * **Allocations**: frame after frame nothing allocates managed memory: the logos, the draw recording and the window
   on every tab measure 0 bytes a frame (`allocBytesPerFrame` in `gameProfiler`, checked by the `game-profiler`
   scenario). The Statistics tab's Alloc column is a **total over the ~300 frames it keeps**, not a per-frame
-  figure; the "100 KB" once seen under `Influenced.Logos` was a single save of `placed-logos.json`, which now
-  writes with a reused `Utf8JsonWriter` and buffer instead of building entry objects and a string. Keep the
+  figure; the "100 KB" once seen under `Influenced.Logos` was a single save of the logo file, which now writes
+  with a reused `Utf8JsonWriter` and buffer instead of building entry objects and a string (and only when the game
+  saves). Keep the
   per-frame paths free of: LINQ and lambdas that capture, `foreach` over an `IReadOnlyList` (boxes the
   enumerator; index it), `$"..."` strings (format into a `stackalloc` span) and interpolation with a format
   (`TryWrite($"{x:0.00}")` allocates 24 bytes; use `TryFormat`, see `MainWindow.ValueText`); cache labels that

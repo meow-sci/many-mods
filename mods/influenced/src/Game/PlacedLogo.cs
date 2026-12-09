@@ -22,7 +22,7 @@ internal sealed class PlacedLogo
     public string Brand = "";
     public string LogoFile = "";
 
-    /// <summary>Absolute path of the PNG (the texture cache key).</summary>
+    /// <summary>Absolute path of the image (the texture cache key); not stored, found from the brand and file name.</summary>
     public string ImagePath = "";
 
     public string VehicleId = "";

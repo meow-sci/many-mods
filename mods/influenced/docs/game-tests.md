@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Influenced in the game
-description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor).
+description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor, game saves).
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
@@ -27,7 +27,7 @@ harness/ksa-agent stop
 | Command | Does |
 | --- | --- |
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
-spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, renderer error |
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
@@ -121,6 +121,9 @@ To see the editor itself, grab the game window with Win32 `PrintWindow(hwnd, hdc
 it reads the window's own content even when something covers it, after `ui.set {"visible": true}`. A desktop
 grab (ffmpeg `gdigrab`) shows whatever is on top of the game instead.
 
-A save/reload round trip of
-`placed-logos.json` across a game restart was checked by hand on 2026-12-09 (48 logos saved, 48 read back) but has
-no scenario.
+# The saves scenario
+
+`run saves` (37 checks, passed 2026-12-09): with flexo-1i spawned, a game save with no logos writes
+`influenced.json` with none (`lastSaveEvent`); Tacky branding then a second save writes every logo; loading the
+first save leaves 0 logos, loading the second brings every one back live on vessel `T`, and loading the first again
+clears them. Saves are named `influenced-test-bare` and `influenced-test-branded` in the instance's `saves/`.

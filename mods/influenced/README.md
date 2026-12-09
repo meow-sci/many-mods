@@ -70,11 +70,10 @@ Everything lives in `Documents/My Games/Kitten Space Agency/influenced/`:
 * `brands/<brand>/*.png`: each brand's logos; `brand.json` there keeps shapes you chose. RocketWerkz is copied
   here from the mod's own `brands/` folder once.
 * `settings.json`: the settings above.
-* `placed-logos.json`: every logo on every vessel, by vessel id. Logos are not stored in a save game, so two saves
-  with a vessel of the same id share its logos.
-* `designs/<design>.json`: a copy of each saved design's logos. The logos are also written beside the design
-  itself, as `influenced-logos.json` in its folder under `Vehicles/`, so a craft folder you share carries them
-  (the other player needs the same brand).
+Placed logos are stored with the game save they were placed in, as `influenced.json` in the save's own folder
+(`saves/<save>/`): loading a save brings back its logos, a new game starts with none. A saved design's logos are
+written beside the design, as `influenced.json` in its folder under `Vehicles/`, so a craft folder you share carries
+them (the other player needs the same brand). Both store the brand and logo file name, not where the image is.
 
 Removing a brand or a logo moves it to `brands/.trash` rather than deleting it.
 

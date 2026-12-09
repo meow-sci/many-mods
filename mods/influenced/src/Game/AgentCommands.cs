@@ -78,6 +78,7 @@ internal static class AgentCommands
             ["lastAutoBrand"] = runtime.LastAutoBrand,
             ["editor"] = EditorState(runtime),
             ["lastDesignEvent"] = runtime.Layer.LastDesignEvent,
+            ["lastSaveEvent"] = runtime.Layer.LastSaveEvent,
             ["rendererError"] = runtime.Layer.LastError,
             ["gameProfiler"] = InfluencedProfiler.Report(),
         };

@@ -62,8 +62,7 @@ Nothing in the game stops it working there. The editor already does what the mod
   it just wrote, with each logo's `TreePath`, `SubPartPath`, part template, pose, size, brand and logo file
   name. It does not store an absolute image path, so a shared craft folder works on another machine that has
   the same brand. The game replaces the whole folder on every save (`SaveDirectory.TryReplace`), and our postfix
-  runs after that. A copy is also kept in the mod's own data folder, in case another mod or a future game
-  version cleans the folder.
+  runs after that.
 * **Knowing which design a launch came from.** A postfix on `UncompressedVehicleSave.Load` remembers which
   save each returned `PartTree` came from (a `ConditionalWeakTable<PartTree, string>`). The existing
   `CreateVehicleData.Apply` postfix looks up `Root.Tree`, so the launch menu's `_1` name suffix and the
@@ -124,13 +123,13 @@ keep their editor id. A design loaded as a loose part group brings no logos.
 | The pass in editor frames | `DecalPassHook.DrawInEditor` (shared), set by Influenced's layer while it lives. Unscience leaves it off. |
 | Picking parts of any tree | `PartRaycast.TryHitParts(parts, matrix, ray, ...)` (shared); `TryHit(vehicle, ...)` wraps it. |
 | A vessel or the editor's craft | `BrandTarget` (`Of(Vehicle)`, `Of(VehicleEditor)`): id, name, `PartTree`, assembly-to-ego matrix. `AutoBrander.Apply`, `BrandingLayer.RemoveFrom/LogosOn/TryAnchor`, the Vessel tab and `influenced.brand` take one. |
-| Editor logos | `BrandingLayer.Editor.cs`: kept apart from vessel logos (`EditorLogos`, never in `placed-logos.json`), keyed by `EditorPartIds.IdOf(part)` read through `AccessTools.FieldRefAccess<VehicleEditor, EditorPartIds>("_partIds")`. Each frame, a logo whose part is no longer in `EditingSpace.Parts` is looked up once by id on the craft (an undo or redo rebuilt it); not found, it is removed (`DropEditorLogos`, counted in `EditorLogosDropped`). Each logo also keeps a checksum of its part's shape (the part's
+| Editor logos | `BrandingLayer.Editor.cs`: kept apart from vessel logos (`EditorLogos`, never in a game save's `influenced.json`), keyed by `EditorPartIds.IdOf(part)` read through `AccessTools.FieldRefAccess<VehicleEditor, EditorPartIds>("_partIds")`. Each frame, a logo whose part is no longer in `EditingSpace.Parts` is looked up once by id on the craft (an undo or redo rebuilt it); not found, it is removed (`DropEditorLogos`, counted in `EditorLogosDropped`). Each logo also keeps a checksum of its part's shape (the part's
 scale and every sub-part's position, rotation and scale within it, `ShapeOf`, computed once per part per frame);
 a changed checksum removes it. 300 idle frames on flexo-1i (57 logos) and the capsule (48) removed none. Composed with `EditingSpace.GetMatrixAsmb2Ego`. |
 | Opening the editor on a vessel | the vessel's logos move into the editor (by part id). Its design tag is marked imported, so a vessel launched from a design does not get the design's logos twice. |
 | Closing the editor | `LaunchHooks.EditorClosed` (the `VehicleEditor.Dispose` postfix, launched or not): each editor logo goes to the vessel whose `Parts` tree holds its part (`ExistingVehicle` after a launch or an edit), re-addressed with fresh `TreePath`s. |
-| Saving | `DesignHooks` postfix on `UncompressedVehicleSave.FromRootPart`: writes `influenced-logos.json` into the save folder and `designs/<name>.json` in the mod's data folder (deleted when the craft has no logos), each logo addressed from the saved tree's root. |
-| Loading | postfix on `UncompressedVehicleSave.Load`: tags the new `PartTree` (and its root `Part`) with the design. When that tree is the craft, the next frame imports the logos onto it (sidecar first, then the mod copy for the player's own saves), checking each part's template id. Undo and redo rebuild the tree; the tag is carried over when the root keeps its editor id. |
+| Saving | `DesignHooks` postfix on `UncompressedVehicleSave.FromRootPart`: writes `influenced.json` into the save folder (none when the craft has no logos; the game replaced the folder already), each logo addressed from the saved tree's root. |
+| Loading | postfix on `UncompressedVehicleSave.Load`: tags the new `PartTree` (and its root `Part`) with the design. When that tree is the craft, the next frame imports the logos onto it (from its `influenced.json`), checking each part's template id. Undo and redo rebuild the tree; the tag is carried over when the root keeps its editor id. |
 | Launch from the launch menu | the `CreateVehicleData.Apply` postfix raises `LaunchHooks.CreatingVehicle(id, Root)`; a tagged root gives the new vessel the design's logos (replacing any it had), and `TakeDesignLaunch` makes launch-time Auto apply skip it. |
 
 Answers to the open questions above: the editor's craft is lit like a flown one (the decals look the same); a

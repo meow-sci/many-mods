@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Brutal.VulkanApi;
 using KSA;
@@ -8,7 +9,7 @@ using MeowSci.ProjectedDecals;
 namespace MeowSci.Influenced.Game;
 
 /// <summary>
-/// Every logo on every vessel, and the GPU side that draws them: the shared projected-decal renderer,
+/// Every logo on every vessel of the loaded game (stored with each game save: <see cref="SaveHooks"/>), and the GPU side that draws them: the shared projected-decal renderer,
 /// the bindless image cache and the per-frame draw list (plus the placement preview). While the vehicle editor is
 /// open it draws the logos on the editor's craft instead (BrandingLayer.Editor.cs). Game thread only; the render
 /// postfix runs on the same thread inside the frame's recording.
@@ -25,27 +26,78 @@ internal sealed partial class BrandingLayer : IDisposable
     // Logos load at the size the player made them: no downscale, so the size (and its video memory) is theirs to
     // choose. The built-in brand ships at 1024 px on the long edge.
     private readonly DecalTextureCache _textures = new("influenced", maxDimension: DecalTextureCache.NativeSize);
-    private readonly string _savePath;
     private DecalRenderer? _renderer;
     private DecalDraw[] _draws = Array.Empty<DecalDraw>();
     private int _drawCount;
     private DecalDraw? _preview;
     private bool _gpuFailed;
     private bool _drawFaultLogged;
-    private bool _saveDue;
-    private double _saveDelay;
     private int _frame;
 
-    public BrandingLayer(string savePath, string designsDirectory)
+    /// <param name="brandsRoot">The brands folder: a logo whose brand is gone looks for its image there.</param>
+    public BrandingLayer(string brandsRoot)
     {
-        _savePath = savePath;
-        _designsDirectory = designsDirectory;
-        _logos.AddRange(PlacedLogoFile.Load(savePath));
+        _brandsRoot = brandsRoot;
         DecalPassHook.DrawInEditor = true; // only the editor craft's logos are published while the editor is open
     }
 
-    /// <summary>The logos on vessels (saved in placed-logos.json); the editor craft's are <see cref="EditorLogos"/>.</summary>
+    private readonly string _brandsRoot;
+
+    /// <summary>The logos on vessels (saved with the game save); the editor craft's are <see cref="EditorLogos"/>.</summary>
     public IReadOnlyList<PlacedLogo> Logos => _logos;
+
+    /// <summary>Where a brand's logo image is: brand, file name → path (null when the brand has no such logo).</summary>
+    public Func<string, string, string?>? FindBrandImage;
+
+    /// <summary>The image path of a stored logo: its brand's file, else where that file would be.</summary>
+    public string ImagePathOf(string brand, string file)
+        => FindBrandImage?.Invoke(brand, file) ?? Path.Combine(_brandsRoot, brand, file);
+
+    // ---- game saves ----------------------------------------------------------------------------
+
+    /// <summary>What the last game save, load or world change did to the logos, for the test harness.</summary>
+    public string LastSaveEvent { get; private set; } = "";
+
+    /// <summary>A game save was written to <paramref name="folder"/>: the logos on its vessels go with it.</summary>
+    public void OnGameSaved(string folder)
+    {
+        try
+        {
+            PlacedLogoFile.Save(folder, _logos);
+            LastSaveEvent = $"Saved {_logos.Count} logo(s) with the game save.";
+            Console.WriteLine($"influenced: {LastSaveEvent}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LastSaveEvent = $"Saving logos with the game save failed: {ex.Message}";
+            Console.WriteLine($"influenced: {LastSaveEvent}");
+        }
+    }
+
+    /// <summary>The world was replaced: the old world's logos go (a loaded save brings its own next).</summary>
+    public void OnWorldReplaced()
+    {
+        LastSaveEvent = "World replaced.";
+        if (_logos.Count == 0)
+            return;
+        _logos.Clear();
+        Reconcile();
+    }
+
+    /// <summary>A game save from <paramref name="folder"/> is now the world: its logos come back.</summary>
+    public void OnGameLoaded(string folder)
+    {
+        _logos.Clear();
+        foreach (var logo in PlacedLogoFile.Load(folder, ImagePathOf))
+        {
+            logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
+            logo.ImageState = state;
+            _logos.Add(logo);
+        }
+        Reconcile();
+        LastSaveEvent = $"Loaded {_logos.Count} logo(s) with the game save.";
+        Console.WriteLine($"influenced: {LastSaveEvent}");
+    }
 
     /// <summary>The last GPU fault, empty while healthy.</summary>
     public string LastError { get; private set; } = "";
@@ -71,7 +123,6 @@ internal sealed partial class BrandingLayer : IDisposable
             return;
         }
         _logos.Add(logo);
-        RequestSave();
     }
 
     public void Remove(IReadOnlyCollection<PlacedLogo> logos)
@@ -84,7 +135,6 @@ internal sealed partial class BrandingLayer : IDisposable
                 _editorLogos.Remove(logo);
         }
         Reconcile();
-        RequestSave();
     }
 
     /// <summary>Removes every logo on vessel <paramref name="vehicleId"/> (only auto-placed ones when <paramref name="autoOnly"/>).</summary>
@@ -158,12 +208,6 @@ internal sealed partial class BrandingLayer : IDisposable
     /// <summary>The placement preview drawn this frame (null hides it).</summary>
     public void SetPreview(DecalDraw? preview) => _preview = preview;
 
-    public void RequestSave()
-    {
-        _saveDue = true;
-        _saveDelay = 1.0;
-    }
-
     /// <summary>
     /// Once per frame before the scene renders: re-resolves anchors, composes matrices against this
     /// frame's camera, brings the renderer up on the first drawable logo and publishes the draw list.
@@ -171,7 +215,6 @@ internal sealed partial class BrandingLayer : IDisposable
     public void Update(double dt)
     {
         _textures.Drain();
-        FlushSave(dt);
         _frame++;
 
         var camera = SafeMainCamera();
@@ -221,10 +264,7 @@ internal sealed partial class BrandingLayer : IDisposable
         var live = 0;
         foreach (var logo in _logos)
         {
-            var vehicleBefore = logo.VehicleId;
             logo.Resolve(system, search);
-            if (logo.VehicleId != vehicleBefore)
-                RequestSave(); // followed its part onto a new vessel (staging)
             RetryImage(logo, search);
             logo.Live = camera != null && logo.Compose(camera);
             if (!logo.Live)
@@ -287,23 +327,6 @@ internal sealed partial class BrandingLayer : IDisposable
         _textures.Reconcile(referenced);
     }
 
-    private void FlushSave(double dt)
-    {
-        if (!_saveDue)
-            return;
-        _saveDelay -= dt;
-        if (_saveDelay > 0)
-            return;
-        SaveNow();
-    }
-
-    public void SaveNow()
-    {
-        _saveDue = false;
-        try { PlacedLogoFile.Save(_savePath, _logos); }
-        catch (Exception ex) { Console.WriteLine($"influenced: saving placed logos failed: {ex.Message}"); }
-    }
-
     private static Camera? SafeMainCamera()
     {
         try { return Program.GetMainCamera(); }
@@ -314,8 +337,6 @@ internal sealed partial class BrandingLayer : IDisposable
     {
         DecalPassHook.Active = false;
         DecalPassHook.DrawInEditor = false;
-        if (_saveDue)
-            SaveNow();
         // Teardown: wait for every frame in flight before freeing what they may still sample.
         if (_renderer != null || _textures.HasResources)
         {
