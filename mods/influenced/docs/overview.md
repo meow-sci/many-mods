@@ -26,7 +26,7 @@ assembly `MeowSci.Influenced`.
 | `tests/game/` | harness scenarios, test vehicles and test logos ([game tests](game-tests.md)) |
 | `tools/make-test-logos.py` | writes the test logos (standard library only) |
 
-Shared source: `shared/ProjectedDecals` (decal pass, PNG texture cache, part raycasts, decal framing),
+Shared source: `shared/GameProfiler` (rows in the game's profiler), `shared/ProjectedDecals` (decal pass, PNG texture cache, part raycasts, decal framing),
 `shared/MediaLibrary` (per-brand file catalog and the import browser), `shared/KsaAbstractions` (`HotkeyGuard`,
 `SubmodUI`). See [shared code](../../../docs/shared-code.md).
 
@@ -52,6 +52,14 @@ save slot: a vessel id in two saves shares its logos.
   part (sun through the atmosphere, cloud, ground and vessel shadows, lamps, sky light, SSAO); see
   `shared/ProjectedDecals/README.md`.
 * **Per frame**: `FrameHook`, a postfix on `Program.OnFrameViewports`, runs after the new ImGui frame and the cursor update. It runs thumbnails, launches waiting to be branded, the place-mode preview and click, and `BrandingLayer.Update` (re-find parts, compose against the camera, cull past 50 km). StarMap's `BeforeGui` cannot be used because it stops while the interface is hidden.
+* **Profiler**: `InfluencedProfiler` adds rows to the game's own profiler (View > Profiler), recorded only while
+  that window is open: `Influenced.Frame` (the per-frame update) with `Influenced.Logos` inside it (following parts
+  and composing every logo), `Influenced.Window` (the UI) and `Influenced.Draw` (recording the decal pass) on the
+  main thread, and `Influenced Logos` on the GPU (the decal pass). `influenced.state` reports them under
+  `gameProfiler`. With 48 logos on the small capsule (2026-12-09, AlexPC): about 0.03 ms of CPU a frame for the
+  logos, 0.01 ms to record the draws and 0.07 ms of GPU, against a 2.4 ms main thread and 6 ms GPU frame. The
+  logos' upkeep allocates about 100 KB a frame (the profiler's Statistics tab, Alloc column), most likely inside
+  the game calls it makes per logo; not yet chased.
 * **Keys**: a prefix on `GameSettings.OnKeyAll` takes W/A/S/D/Q/E/Esc presses while placing (releases pass, so
   flight keys held before are released); skipped while an ImGui text field has focus.
 * **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click

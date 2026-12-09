@@ -33,6 +33,7 @@ public sealed class Mod
         try
         {
             Runtime = new InfluencedRuntime(InfluencedRuntime.DefaultDataDirectory());
+            InfluencedProfiler.Rows.Register();
             Patcher.Patch(Runtime);
         }
         catch (Exception ex)
@@ -63,6 +64,7 @@ public sealed class Mod
         catch (Exception ex) { Console.WriteLine($"influenced: Mods menu cleanup: {ex}"); }
         _menuItem = null;
         Patcher.Unload();
+        InfluencedProfiler.Rows.Unregister();
         try { Runtime?.Dispose(); }
         catch (Exception ex) { Console.WriteLine($"influenced: cleanup: {ex}"); }
         Runtime = null;

@@ -1,0 +1,11 @@
+<Project>
+  <!-- Compiles the game-profiler rows helper (a mod's own rows in KSA's View > Profiler, main thread and GPU)
+       into the importing project, as internal types in the MeowSci.GameProfiler namespace. See README.md.
+       The props adds the host assemblies it compiles against, skipping any the project already lists, so import
+       it AFTER the project's own HostAssembly items.
+       <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" /> -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared/GameProfiler/%(Filename)%(Extension)" />
+    <HostAssembly Exclude="@(HostAssembly)" Include="Brutal.Core;Brutal.Vulkan;KSA" />
+  </ItemGroup>
+</Project>

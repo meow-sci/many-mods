@@ -71,6 +71,7 @@ internal static class AgentCommands
             ["liveCount"] = runtime.Layer.LiveCount,
             ["lastAutoBrand"] = runtime.LastAutoBrand,
             ["rendererError"] = runtime.Layer.LastError,
+            ["gameProfiler"] = InfluencedProfiler.Report(),
         };
         return state.ToJsonString();
     }

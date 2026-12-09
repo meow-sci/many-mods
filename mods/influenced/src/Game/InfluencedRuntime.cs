@@ -73,15 +73,21 @@ internal sealed class InfluencedRuntime : IDisposable
     /// <summary>Before the scene renders: launches, the place-mode preview, then every logo's matrices.</summary>
     public void Update(double dt)
     {
+        using var zone = InfluencedProfiler.Cpu(CpuRow.Frame);
         Thumbnails.Tick();
         ProcessLaunches();
         Placement.UpdatePreview();
         Placement.HandleInput();
-        Layer.Update(dt);
+        using (InfluencedProfiler.Cpu(CpuRow.Logos))
+            Layer.Update(dt);
     }
 
     /// <summary>The UI pass (only while the game's interface is shown): the window.</summary>
-    public void DrawUi() => Window.Draw();
+    public void DrawUi()
+    {
+        using var zone = InfluencedProfiler.Cpu(CpuRow.Window);
+        Window.Draw();
+    }
 
     /// <summary>Brands <paramref name="vehicle"/> with the current brand at <paramref name="level"/> (or the setting).</summary>
     public int AutoBrand(Vehicle vehicle, Brand? brand = null, BrandingLevel? level = null)

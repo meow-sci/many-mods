@@ -12,6 +12,7 @@ on:
       - 'shared/KsaAbstractions/**'
       - 'shared/ProjectedDecals/**'
       - 'shared/MediaLibrary/**'
+      - 'shared/GameProfiler/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

@@ -42,6 +42,10 @@ painted up a rocket. Tall logos stand along it, and square logos stand upright w
 Branding a vessel again shuffles it: a new layout each time, and logos it did not wear last time come first. A
 tasteful re-brand swaps in a different logo whenever the brand has more than one.
 
+Logos take the same light as the hull: sun, shadows, lamps and the sky, and they go dark at night with it. To see
+what they cost, open **View > Profiler**: Influenced's rows are `Influenced.Frame`, `Influenced.Logos`,
+`Influenced.Window` and `Influenced.Draw` on the CPU tab and `Influenced Logos` on the GPU tab.
+
 ## Files
 
 Everything lives in `Documents/My Games/Kitten Space Agency/influenced/`:

@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-09
+* **Update**: [Shared code](shared-code.md) lists the new `shared/GameProfiler` module (a mod's rows in the game's profiler), first used by influenced.
+
 ## 2026-12-08
 * **Update**: [Shared code](shared-code.md) lists two new modules lifted out of unscience for influenced: `shared/ProjectedDecals` (graffiti's decal pass) and `shared/MediaLibrary` (the file catalog and browser); `shared/KsaAbstractions` gains influenced as a consumer.
 * **Update**: [Build system](build-system.md) and [Repository layout](repository-layout.md): `global.json` asks for SDK 10.0.400 or later, and the SDK-implicit `Microsoft.NET.ILLink.Tasks` is pinned through `ILLinkTasksVersion` so lock files match on every machine.

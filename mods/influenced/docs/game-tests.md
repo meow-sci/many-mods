@@ -26,7 +26,7 @@ harness/ksa-agent stop
 
 | Command | Does |
 | --- | --- |
-| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
+| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
 spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now (`level`, `brand`) |
@@ -80,6 +80,11 @@ the sunny and the shaded side, at sunset, at dusk and at night. The logos must t
 after sunset, lit by the sky (not black) on the shaded side. Judged from the pictures. Last run 2026-12-09: 48 of
 48 steps passed; the same run with the old shader showed the logos glowing at full brightness at sunset and dusk
 over a black hull, and flat black on the shaded side at noon.
+
+`tests/game/scenarios/game-profiler.json` checks the profiler rows with 48 logos on the small capsule and the
+Influenced window open: nothing records while the Profiler window is closed; opened for 300 frames
+(`KSA.ProfilerUi.ToggleWindow`, as its menu item does) every row has taken time; closed again, recording stops.
+Last run 2026-12-09: 49 of 49 steps passed (frame 0.023 ms, logos 0.022, window 0.056, draw 0.008, GPU 0.068).
 
 Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path), and a save/reload round trip of
 `placed-logos.json` across a game restart.

@@ -26,6 +26,7 @@
   <!-- Shared as source (docs/shared-code.md): the projected-decal renderer (with unscience's graffiti; import it after
        the HostAssembly items), the PNG import library and file browser, and the hotkey guard and panel helpers. -->
   <Import Project="$(RepoRoot)shared/ProjectedDecals/ProjectedDecals.props" />
+  <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
   <Import Project="$(RepoRoot)shared/MediaLibrary/MediaLibrary.props" />
   <Import Project="$(RepoRoot)shared/KsaAbstractions/KsaAbstractions.props" />
 </Project>

@@ -152,6 +152,8 @@ internal sealed class BrandingLayer : IDisposable
             return;
         try
         {
+            using var cpu = InfluencedProfiler.Cpu(CpuRow.Draw);
+            using var gpu = InfluencedProfiler.Gpu(GpuRow.Logos, commandBuffer);
             renderer.RecordPass(commandBuffer, new ReadOnlySpan<DecalDraw>(_draws, 0, _drawCount), DebugBoxes);
         }
         catch (Exception ex)

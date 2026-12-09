@@ -1,0 +1,295 @@
+{
+  "name": "game-profiler",
+  "description": "Influenced's rows in the game's own profiler (View > Profiler): Influenced.Frame (with Influenced.Logos inside it), Influenced.Window and Influenced.Draw on the main thread and Influenced Logos on the GPU, with the small capsule branded at Influencer level and the Influenced window open. With the Profiler window closed the game records nothing and neither does the mod. The window is opened as its menu item does (KSA.ProfilerUi.ToggleWindow) for 300 frames: every row must have taken time, and influenced.state reads them back from the profiler's own frames. Closing it stops the recording again.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.ProfilerUi.IsWindowOpen"
+      },
+      "save": "windowBefore"
+    },
+    {
+      "expect": {
+        "path": "windowBefore.value",
+        "equals": false
+      }
+    },
+    {
+      "call": "influenced.setup",
+      "params": {
+        "brand": "Test Brand",
+        "pngDir": "influenced-test-logos",
+        "current": true,
+        "autoApply": false,
+        "level": "Influencer",
+        "size": 1.2,
+        "window": false
+      }
+    },
+    {
+      "call": "influenced.clear"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "simple-capsule-1",
+        "id": "Capsule",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 2500,
+        "speed": 120,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 10,
+        "attitude": "prograde",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Chase",
+        "azimuth": 90,
+        "elevation": 12,
+        "distanceRadii": 2.6
+      }
+    },
+    {
+      "call": "influenced.brand",
+      "params": {
+        "level": "Influencer"
+      },
+      "save": "brand"
+    },
+    {
+      "expect": {
+        "path": "brand.placed",
+        "min": 6
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "log": "the Profiler window closed: nothing recorded"
+    },
+    {
+      "call": "influenced.state",
+      "save": "closed"
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.registered",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.error",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.recordingMainThread",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.recordingGpu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.cpu.frame.name",
+        "equals": "Influenced.Frame"
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.gpu.logos.name",
+        "equals": "Influenced Logos"
+      }
+    },
+    {
+      "log": "the Profiler window open, with the interface and the Influenced window shown"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "influenced.setup",
+      "params": {
+        "window": true,
+        "tab": "Vessel"
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 300
+      }
+    },
+    {
+      "call": "influenced.state",
+      "save": "open"
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.recordingMainThread",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.recordingGpu",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.frame.frames",
+        "min": 100
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.frame.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.logos.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.window.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.draw.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.gpu.logos.frames",
+        "min": 100
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.gpu.logos.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.rendererError",
+        "equals": ""
+      }
+    },
+    {
+      "log": "${open.liveCount} live logos, ms on average: frame ${open.gameProfiler.cpu.frame.average} (logos ${open.gameProfiler.cpu.logos.average}), window ${open.gameProfiler.cpu.window.average}, draw ${open.gameProfiler.cpu.draw.average} of a main-thread frame of ${open.gameProfiler.cpu.frame.frameAverage}; GPU ${open.gameProfiler.gpu.logos.average} of a GPU frame of ${open.gameProfiler.gpu.logos.frameAverage}"
+    },
+    {
+      "call": "influenced.setup",
+      "params": {
+        "window": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "profiler-window",
+      "ui": true
+    },
+    {
+      "log": "the Profiler window closed again"
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "influenced.state",
+      "save": "reclosed"
+    },
+    {
+      "expect": {
+        "path": "reclosed.gameProfiler.recordingMainThread",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "reclosed.gameProfiler.recordingGpu",
+        "equals": false
+      }
+    },
+    {
+      "call": "influenced.clear"
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}
