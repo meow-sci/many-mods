@@ -79,7 +79,8 @@ save slot: a vessel id in two saves shares its logos.
 * **Vehicle editor**: see [Branding in the vehicle editor](vehicle-editor.md). In short: `DecalPassHook.DrawInEditor`
   lets the pass run in editor frames; `BrandTarget` is a vessel or the editor's craft (`EditingSpace`), and
   auto placement, removal and the Vessel tab work on either; editor logos are keyed by the editor's own part id
-  (`EditorPartIds`), so they follow parts through undo and redo. `DesignHooks` postfixes
+  (`EditorPartIds`), so they follow parts through undo and redo, and are removed when their part is deleted or
+  taken off the craft. `DesignHooks` postfixes
   `UncompressedVehicleSave.FromRootPart` (save: write the logos) and `UncompressedVehicleSave.Load` (tag the new
   tree with its design). The `CreateVehicleData.Apply` postfix gives a vessel launched from a tagged tree the
   design's logos; the `VehicleEditor.Dispose` postfix hands editor logos to the vessel that owns each part.

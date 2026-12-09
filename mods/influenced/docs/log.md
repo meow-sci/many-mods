@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Branding in the vehicle editor](vehicle-editor.md) and [Overview](overview.md): a logo whose part is deleted or taken off the craft is removed; [Testing Influenced in the game](game-tests.md) adds the part-edit checks.
 * **Update**: [Branding in the vehicle editor](vehicle-editor.md) records step 1 as built; [Overview](overview.md) adds the editor hooks, `designs/` and the Vessel tab in the editor; [Testing Influenced in the game](game-tests.md) adds the `editor` scenario, the new state fields and grabbing the editor with `PrintWindow`.
 * **Update**: [Overview](overview.md) and [Testing Influenced in the game](game-tests.md) call the middle amount "Tacky" (was "Not Tasteful"; settings.json still reads the old name).
 * **Update**: [Overview](overview.md) notes the window's section gaps.

@@ -32,7 +32,8 @@ and follow it onto a new vessel when you stage.
 drawn as you build. Saving the craft saves its logos with it, and loading it brings them back. Every launch of
 it, from the editor or from **Launch Existing Vehicle**, wears those logos, and the vessel gets its own copy:
 changing logos in flight leaves the design alone. A design saved without logos still gets **Auto Apply**.
-Opening a flown vessel in the editor brings its logos along. Placing logos by hand works in flight only, for now.
+Opening a flown vessel in the editor brings its logos along. Deleting a part, or pulling it off the craft, removes
+the logos on it (undo does not bring them back). Placing logos by hand works in flight only, for now.
 
 **Settings tab.**
 

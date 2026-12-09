@@ -27,7 +27,7 @@ harness/ksa-agent stop
 | Command | Does |
 | --- | --- |
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
-spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, renderer error |
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
@@ -94,10 +94,12 @@ window 0.068, draw 0.008, GPU 0.062; 0 bytes a frame on the Vessel, Brands and S
 at Influencer (48 logos, all drawn), saves it as `influenced-editor-test`, and launches that design with
 `vehicle.spawn` with Auto apply on: the vessel must wear exactly the 48 design logos. It then opens that vessel
 in the editor (the 48 come along, none left on the vessel, and go back on exit), loads the design into a new
-craft (48 back from the save), undoes and redoes the load through `reflect.call` on `Program.Editor` (logos
-wait undrawn, then come back with the design name), and launches from the editor. Pictures are of the two
-launched vessels, because the game takes no screenshots in the editor. Last run 2026-12-09: 87 of 87 steps
-passed.
+craft (48 back from the save) and launches from the editor. Then part edits on a fresh load, with
+`editor.edit`: a reroot onto the fuel tank keeps all 48 logos live; detaching the parachute bay removes its logos
+and only those; the trimmed craft is saved; deleting the capsule removes its logos, and `Undo` (through
+`reflect.call` on `Program.Editor`) brings the capsule back without them; the trimmed design then launches with
+exactly the logos it had when saved. Pictures are of the launched vessels, because the game takes no screenshots
+in the editor. Last run 2026-12-09: 121 of 121 steps passed.
 
 To see the editor itself, grab the game window with Win32 `PrintWindow(hwnd, hdc, 3)` (`PW_RENDERFULLCONTENT`):
 it reads the window's own content even when something covers it, after `ui.set {"visible": true}`. A desktop

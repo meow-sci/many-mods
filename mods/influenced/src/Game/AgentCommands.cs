@@ -92,6 +92,9 @@ internal static class AgentCommands
             ["parts"] = editor?.EditingSpace.Parts?.Count ?? 0,
             ["logoCount"] = logos.Count,
             ["liveCount"] = logos.Count(l => l.Live),
+            ["dropped"] = runtime.Layer.EditorLogosDropped,
+            ["logosByPart"] = new JsonObject(logos.GroupBy(l => l.EditorPartId).Select(g =>
+                new KeyValuePair<string, JsonNode?>(g.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), g.Count()))),
             ["logos"] = new JsonArray(logos.Select(l => (JsonNode)new JsonObject
             {
                 ["id"] = l.Id, ["part"] = l.Part?.Template.Id ?? l.PartTemplateId, ["partId"] = l.EditorPartId,

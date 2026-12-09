@@ -62,6 +62,11 @@ internal sealed partial class BrandingLayer
     /// <summary>What the last design save or launch did, for the window and the test harness.</summary>
     public string LastDesignEvent { get; private set; } = "";
 
+    /// <summary>Logos removed in the editor because their part was deleted or taken off the craft (since load).</summary>
+    public int EditorLogosDropped { get; private set; }
+
+    private readonly List<PlacedLogo> _droppedEditorLogos = new();
+
     /// <summary>The saved design name of the editor's craft, or null while it has never been saved or loaded.</summary>
     public string? EditorDesignName(VehicleEditor editor)
         => editor.EditingSpace.Parts is { } tree && _treeDesigns.TryGetValue(tree, out var tag) ? tag.Name : null;
@@ -86,7 +91,11 @@ internal sealed partial class BrandingLayer
         for (var i = 0; i < _editorLogos.Count; i++)
         {
             var logo = _editorLogos[i];
-            ResolveInEditor(logo, editor, ids, search);
+            if (!ResolveInEditor(logo, editor, ids))
+            {
+                _droppedEditorLogos.Add(logo);
+                continue;
+            }
             RetryImage(logo, search);
             logo.Live = camera != null && logo.ComposeOn(in matrix);
             if (!logo.Live)
@@ -95,7 +104,23 @@ internal sealed partial class BrandingLayer
             if (logo.Draw.DistanceEgo <= MaxDrawDistance)
                 _draws[_drawCount++] = logo.Draw;
         }
+        if (_droppedEditorLogos.Count > 0)
+            DropEditorLogos();
         return live;
+    }
+
+    /// <summary>
+    /// Removes the logos whose part an edit took off the craft (deleted, dragged off into a loose group, or undone
+    /// away). Kept simple on purpose: no waiting for the part to come back, no re-mapping onto another part.
+    /// </summary>
+    private void DropEditorLogos()
+    {
+        var count = _droppedEditorLogos.Count;
+        Remove(_droppedEditorLogos);
+        _droppedEditorLogos.Clear();
+        EditorLogosDropped += count;
+        LastDesignEvent = $"Removed {count} logo(s): their part was deleted or taken off the craft.";
+        Console.WriteLine($"influenced: {LastDesignEvent}");
     }
 
     /// <summary>Remembers which design the craft is, and tags its rebuilt tree after an undo or redo.</summary>
@@ -241,25 +266,23 @@ internal sealed partial class BrandingLayer
     /// (after undo or redo rebuilt the parts) the part the editor gave the same id. A part that is gone is looked for
     /// again only now and then, since undo may bring it back.
     /// </summary>
-    private static void ResolveInEditor(PlacedLogo logo, VehicleEditor editor, EditorPartIds ids, bool search)
+    /// <summary>
+    /// Keeps <paramref name="logo"/> on its part while that part is attached to the craft. An undo or redo
+    /// rebuilds parts as new objects with the same editor id, so a lost part is looked up again by id; false when
+    /// it is no longer on the craft at all.
+    /// </summary>
+    private static bool ResolveInEditor(PlacedLogo logo, VehicleEditor editor, EditorPartIds ids)
     {
-        if (logo.Part is { } part && IsLiveTree(editor, TreePart(part).Tree))
-            return;
-        var wasAnchored = logo.Part != null;
-        logo.Part = null;
-        if (wasAnchored || search)
-            logo.Part = FindEditorPart(editor, ids, logo.EditorPartId, logo.SubPartPath, logo.PartTemplateId);
+        if (logo.Part is { } part && IsOnCraft(editor, TreePart(part).Tree))
+            return true;
+        logo.Part = FindEditorPart(editor, ids, logo.EditorPartId, logo.SubPartPath, logo.PartTemplateId);
+        return logo.Part != null;
     }
 
     private static Part? FindEditorPart(VehicleEditor editor, EditorPartIds ids, int partId, int[] subPartPath,
         string templateId)
     {
-        if (FindIn(editor.EditingSpace.Parts) is { } found)
-            return found;
-        foreach (var tree in editor.UnattachedPartTrees)
-            if (FindIn(tree) is { } loose)
-                return loose;
-        return null;
+        return FindIn(editor.EditingSpace.Parts);
 
         Part? FindIn(PartTree? tree)
         {
@@ -276,9 +299,9 @@ internal sealed partial class BrandingLayer
         }
     }
 
-    private static bool IsLiveTree(VehicleEditor editor, PartTree? tree)
-        => tree is { IsDisposed: false }
-           && (ReferenceEquals(tree, editor.EditingSpace.Parts) || editor.UnattachedPartTrees.Contains(tree));
+    /// <summary>Only the craft itself carries logos: not loose part groups, not parts being dragged.</summary>
+    private static bool IsOnCraft(VehicleEditor editor, PartTree? tree)
+        => tree is { IsDisposed: false } && ReferenceEquals(tree, editor.EditingSpace.Parts);
 
     /// <summary>The part in the tree that <paramref name="part"/> belongs to (itself unless it is a sub-part).</summary>
     private static Part TreePart(Part part)
@@ -365,9 +388,9 @@ internal sealed partial class BrandingLayer
     /// <summary>Brings the logos of every design newly loaded into the editor onto its parts.</summary>
     private void ImportDesigns(VehicleEditor editor, EditorPartIds ids)
     {
+        // Only the craft: a design loaded as a loose part group brings no logos (they would be dropped at once).
+        // If that group becomes the craft later, its logos come then.
         Import(editor.EditingSpace.Parts);
-        foreach (var tree in editor.UnattachedPartTrees)
-            Import(tree);
 
         void Import(PartTree? tree)
         {
