@@ -145,7 +145,11 @@
       "call": "influenced.setup",
       "params": {
         "window": true,
-        "tab": "Vessel"
+        "tab": "Vessel",
+        "windowPos": [
+          40,
+          140
+        ]
       }
     },
     {
@@ -247,6 +251,20 @@
       }
     },
     {
+      "log": "the pointer rests on the first logo row, so the Vessel tab is measured with its red highlight and tooltip on"
+    },
+    {
+      "call": "influenced.state",
+      "save": "rows"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${rows.ui.vesselRow0.0}",
+        "y": "${rows.ui.vesselRow0.1}"
+      }
+    },
+    {
       "log": "the window's first frames fill its caches once (button labels, lists); measured from 320 frames on, every tab"
     },
     {
@@ -258,6 +276,12 @@
     {
       "call": "influenced.state",
       "save": "vessel"
+    },
+    {
+      "expect": {
+        "path": "vessel.highlighted",
+        "min": 1
+      }
     },
     {
       "log": "Vessel tab: window ${vessel.gameProfiler.cpu.window.average} ms, ${vessel.gameProfiler.cpu.window.allocBytesPerFrame} bytes a frame; logos ${vessel.gameProfiler.cpu.logos.allocBytesPerFrame} bytes a frame"

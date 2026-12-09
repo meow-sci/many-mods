@@ -68,6 +68,9 @@ internal static class AgentCommands
                 ["logo"] = $"{l.Brand}/{l.LogoFile}", ["width"] = Math.Round(l.Width, 3),
                 ["height"] = Math.Round(l.Height, 3), ["rollDeg"] = Math.Round(l.RollDeg, 2), ["flipX"] = l.FlipX,
                 ["flipY"] = l.FlipY, ["auto"] = l.Auto, ["live"] = l.Live, ["image"] = l.ImageState.ToString(),
+                ["hidden"] = l.Hidden, ["treePath"] = string.Join(".", l.TreePath.Concat(l.SubPartPath)),
+                ["position"] = new JsonArray(Math.Round(l.Position.X, 4), Math.Round(l.Position.Y, 4),
+                    Math.Round(l.Position.Z, 4)),
                 ["drawn"] = l.Live ? Drawn(l) : null,
             }).ToArray()),
             ["shape"] = DrawnShape(runtime.Layer.Logos),
@@ -79,6 +82,8 @@ internal static class AgentCommands
             ["editor"] = EditorState(runtime),
             ["lastDesignEvent"] = runtime.Layer.LastDesignEvent,
             ["lastSaveEvent"] = runtime.Layer.LastSaveEvent,
+            ["highlighted"] = runtime.Layer.Highlighted,
+            ["replacing"] = runtime.Placement.Replacing?.Id ?? 0,
             ["rendererError"] = runtime.Layer.LastError,
             ["gameProfiler"] = InfluencedProfiler.Report(),
         };
@@ -122,6 +127,7 @@ internal static class AgentCommands
             "size:number - place-mode size in metres",
             "window:bool - show or hide the window",
             "tab:string - the window tab to show: Brands, Vessel or Settings",
+            "windowPos:number[] - move the window's top-left corner to [x, y] pixels",
             "removeBrand:string - move this brand to brands/.trash first (test cleanup)",
         ])]
     internal static string Setup(string parameters)
@@ -169,6 +175,8 @@ internal static class AgentCommands
             runtime.Settings.PlaceSizeMetres = size.GetValue<double>();
         if (p["window"] is { } window)
             runtime.Window.Visible = window.GetValue<bool>();
+        if (p["windowPos"] is JsonArray { Count: 2 } windowPos)
+            runtime.Window.MoveTo(new float2(windowPos[0]!.GetValue<float>(), windowPos[1]!.GetValue<float>()));
         if (p["tab"]?.GetValue<string>() is { } tab)
             runtime.Window.RequestTab(Enum.Parse<Ui.WindowTab>(tab, ignoreCase: true));
         runtime.SaveSettings();
@@ -221,6 +229,7 @@ internal static class AgentCommands
     {
         var runtime = Runtime();
         var p = Parse(parameters);
+        runtime.Placement.Cancel();
         int removed;
         if (p["vehicle"]?.GetValue<string>() is { } id)
             removed = runtime.Layer.RemoveFromVehicle(id, autoOnly: false);

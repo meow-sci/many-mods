@@ -30,7 +30,9 @@ While placing, those keys go to Influenced, not the vessel. Logos stay where you
 and follow it onto a new vessel when you stage.
 
 **Vessel tab.** Opens on the vessel you are flying (or pick another). **Apply** brands it at the chosen amount;
-**Remove Auto** takes off the automatic logos and **Remove All** every one; **X** removes a single logo.
+**Remove Auto** takes off the automatic logos and **Remove All** every one; **X** removes a single logo. Point at a
+logo in the list to see it tinted red on the vessel. Click it to place it again: the window steps aside, the logo
+follows the cursor at the same size, turn and flips, and one click puts it there (Esc leaves it where it was).
 
 **In the vehicle editor** the Vessel tab brands the craft you are building instead: **Apply** puts logos on it,
 drawn as you build. Saving the craft saves its logos with it, and loading it brings them back. Every launch of

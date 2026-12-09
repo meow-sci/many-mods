@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -87,7 +88,7 @@ internal sealed partial class MainWindow
         SectionGap();
         CountedHeader(inEditor ? "Logos on Craft" : "Logos on Vessel", _vesselLogos.Count);
         SectionGap();
-        DrawVesselLogos();
+        DrawVesselLogos(inEditor);
     }
 
     private void VesselCombo(Vehicle? selected)
@@ -124,8 +125,31 @@ internal sealed partial class MainWindow
         ConsoleWidgets.EndComboControl();
     }
 
-    /// <summary>A scrolling table of the vessel's logos, each with a remove button; clipped to the rows in view.</summary>
-    private void DrawVesselLogos()
+    /// <summary>
+    /// A scrolling table of the vessel's logos, clipped to the rows in view. Pointing at a row highlights its logo in
+    /// red; clicking the row places that logo again (in flight); X removes it.
+    /// </summary>
+    private const string PlaceAgainHint = ". Click to place it again (Esc keeps it where it is).";
+
+    /// <summary>"1.0 x 0.2 m" and, in flight, how to place it again; formatted on the stack (it shows every frame).</summary>
+    private static void LogoTooltip(PlacedLogo logo, bool inEditor)
+    {
+        Span<char> text = stackalloc char[128];
+        var length = ValueText(text, logo.Width, "F1", " x ");
+        length += ValueText(text[length..], logo.Height, "F1", " m");
+        if (!inEditor && length + PlaceAgainHint.Length <= text.Length)
+        {
+            PlaceAgainHint.CopyTo(text[length..]);
+            length += PlaceAgainHint.Length;
+        }
+        ImGui.SetTooltip(text[..length]);
+    }
+
+    // UiPoints keys of the first rows (the harness points at them), made once: the window allocates nothing a frame.
+    private static readonly string[] RowKeys = Enumerable.Range(0, 16).Select(i => $"vesselRow{i}").ToArray();
+    private static readonly string[] RemoveKeys = Enumerable.Range(0, 16).Select(i => $"vesselRemove{i}").ToArray();
+
+    private void DrawVesselLogos(bool inEditor)
     {
         var height = RemainingHeight(ImGui.GetFrameHeightWithSpacing() * 3f);
         var flags = ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY
@@ -139,7 +163,10 @@ internal sealed partial class MainWindow
         var buttonWidth = ImGui.GetFrameHeight();
         ImGui.TableSetupColumn("##logo", ImGuiTableColumnFlags.WidthStretch);
         ImGui.TableSetupColumn("##remove", ImGuiTableColumnFlags.WidthFixed, buttonWidth);
+        ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new float2(0f, 0.5f));
         PlacedLogo? remove = null;
+        PlacedLogo? replace = null;
+        var hoveredRow = ImGui.Internal.TableGetHoveredRow();
         ImGuiListClipper clipper = default;
         clipper.Begin(_vesselLogos.Count);
         while (clipper.Step())
@@ -148,23 +175,45 @@ internal sealed partial class MainWindow
             {
                 var logo = _vesselLogos[i];
                 ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding();
-                var state = logo.Live ? "" : logo.TextureHandle < 0 ? "  (image missing)" : "  (part gone)";
-                ImGui.Text($"{logo.Brand} / {logo.LogoFile}{(logo.Auto ? "  auto" : "")}{state}");
-                if (ImGui.IsItemHovered())
-                    ImGui.SetTooltip($"{logo.Width:0.0} x {logo.Height:0.0} m");
+                if (ImGui.TableGetRowIndex() == hoveredRow)
+                    _runtime.Layer.HighlightNext = logo.Id;
+                var keyed = i < RowKeys.Length;
                 ImGui.TableNextColumn();
                 ImGui.PushID(logo.Id);
-                if (ConsoleWidgets.DangerButton("X", "remove", new float2(buttonWidth, buttonWidth)))
+                var state = logo.Live ? "" : logo.TextureHandle < 0 ? "  (image missing)" : "  (part gone)";
+                // The whole row is the click target (its highlight spans the row wherever the text starts);
+                // AllowOverlap keeps the row's own buttons clickable. The text is set in from the table's edge.
+                ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetFontSize() * 0.6f);
+                if (ImGui.Selectable($"{logo.Brand} / {logo.LogoFile}{(logo.Auto ? "  auto" : "")}{state}", false,
+                        ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowOverlap,
+                        new float2(0f, buttonWidth)))
+                    replace = logo;
+                if (keyed)
+                    UiPoints[RowKeys[i]] = ImGui.GetItemRectMin() + new float2(ImGui.GetFontSize() * 4f,
+                        ImGui.GetItemRectSize().Y * 0.5f) - ImGui.GetMainViewport().Pos;
+                if (ImGui.IsItemHovered())
+                    LogoTooltip(logo, inEditor);
+                ImGui.TableNextColumn();
+                if (ConsoleWidgets.PrimaryButton("X", "remove", new float2(buttonWidth, buttonWidth)))
                     remove = logo;
+                if (keyed)
+                    UiPoints[RemoveKeys[i]] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f
+                                              - ImGui.GetMainViewport().Pos;
                 ImGui.PopID();
             }
         }
         clipper.End();
+        ImGui.PopStyleVar();
         ImGui.EndTable();
         ImGui.PopStyleVar();
         if (remove != null)
             _runtime.Layer.Remove([remove]);
+        else if (replace != null)
+        {
+            if (inEditor)
+                SetStatus(PlacementMode.NotInEditor, true);
+            else if (_runtime.Placement.BeginReplace(replace))
+                SetStatus($"Placing '{replace.LogoFile}' again: click a hull, Esc keeps it where it was.", false);
+        }
     }
 }

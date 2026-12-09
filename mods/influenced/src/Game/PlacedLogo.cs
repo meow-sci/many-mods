@@ -81,6 +81,12 @@ internal sealed class PlacedLogo
     public int TextureHandle = -1;
     public DecalImageState ImageState = DecalImageState.Missing;
 
+    /// <summary>The part of the image drawn (an animation's current frame); zero size = the whole image.</summary>
+    public float4 FrameRect { get; set; }
+
+    /// <summary>Not drawn while it is being placed again (the preview stands in for it).</summary>
+    public bool Hidden;
+
     /// <summary>Anchor resolved, image resident and this frame's matrices composed.</summary>
     public bool Live;
 
@@ -127,6 +133,28 @@ internal sealed class PlacedLogo
         }
     }
 
+    /// <summary>Takes where and how <paramref name="placed"/> sits (its anchor, turn, flips and size); keeps the rest.</summary>
+    public void MoveTo(PlacedLogo placed)
+    {
+        VehicleId = placed.VehicleId;
+        TreePath = placed.TreePath;
+        SubPartPath = placed.SubPartPath;
+        PartTemplateId = placed.PartTemplateId;
+        PartInstanceId = placed.PartInstanceId;
+        Position = placed.Position;
+        Normal = placed.Normal;
+        Up = placed.Up;
+        RollDeg = placed.RollDeg;
+        FlipX = placed.FlipX;
+        FlipY = placed.FlipY;
+        Width = placed.Width;
+        Height = placed.Height;
+        Depth = placed.Depth;
+        Vehicle = null;
+        Part = null;
+        Live = false;
+    }
+
     /// <summary>The stored part of this logo at another address (runtime state left behind): for saving a design.</summary>
     public PlacedLogo CopyAt(string vehicleId, int[] treePath, int[] subPartPath) => new()
     {
@@ -157,6 +185,7 @@ internal sealed class PlacedLogo
         draw.TextureId = (uint)TextureHandle;
         draw.Alpha = (float)Math.Clamp(Alpha, 0, 1);
         draw.UvScale = new float2(FlipX ? -1f : 1f, FlipY ? -1f : 1f);
+        draw.UvRect = FrameRect;
         Draw = draw;
         return true;
     }

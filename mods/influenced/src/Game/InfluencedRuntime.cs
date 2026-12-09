@@ -57,7 +57,7 @@ internal sealed class InfluencedRuntime : IDisposable
         DesignHooks.Loaded += Layer.OnDesignLoaded;
         SaveHooks.Written += Layer.OnGameSaved;
         SaveHooks.Loaded += Layer.OnGameLoaded;
-        SaveHooks.WorldReplaced += Layer.OnWorldReplaced;
+        SaveHooks.WorldReplaced += OnWorldReplaced;
         InputHooks.IsPlacing = () => Placement.Active;
         InputHooks.OnPlacementKey = Placement.OnKey;
         InputHooks.OnCancel = () => Placement.Cancel("Done placing.");
@@ -137,6 +137,13 @@ internal sealed class InfluencedRuntime : IDisposable
     public static BrandTarget? EditorTarget()
         => Program.EditorFlag && Program.Editor is { } editor ? BrandTarget.Of(editor) : null;
 
+    private void OnWorldReplaced()
+    {
+        Placement.Cancel("Placing ended: the game loaded another world.");
+        _pendingLaunches.Clear();
+        Layer.OnWorldReplaced();
+    }
+
     private void OnCreatingVehicle(string vehicleId, Part? root) => Layer.OnVehicleCreated(vehicleId, root);
 
     private void OnLaunched(Vehicle vehicle)
@@ -178,7 +185,7 @@ internal sealed class InfluencedRuntime : IDisposable
         DesignHooks.Loaded -= Layer.OnDesignLoaded;
         SaveHooks.Written -= Layer.OnGameSaved;
         SaveHooks.Loaded -= Layer.OnGameLoaded;
-        SaveHooks.WorldReplaced -= Layer.OnWorldReplaced;
+        SaveHooks.WorldReplaced -= OnWorldReplaced;
         InputHooks.IsPlacing = null;
         InputHooks.OnPlacementKey = null;
         InputHooks.OnCancel = null;

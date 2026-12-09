@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Brutal.Numerics;
 using Brutal.VulkanApi;
 using KSA;
 using MeowSci.ProjectedDecals;
@@ -205,6 +206,29 @@ internal sealed partial class BrandingLayer : IDisposable
         Reconcile();
     }
 
+    /// <summary>The red laid over a highlighted logo: 25 %.</summary>
+    private static readonly float4 HighlightTint = new(1f, 0f, 0f, 0.25f);
+
+    private int _highlight;
+
+    /// <summary>
+    /// The logo to highlight next frame (its id; 0 for none). The window sets it while the pointer is over a logo's
+    /// row; each update takes it and clears it, so a window that stops drawing stops the highlight.
+    /// </summary>
+    public int HighlightNext;
+
+    /// <summary>The logo highlighted this frame (0 for none).</summary>
+    public int Highlighted => _highlight;
+
+    /// <summary>Whether <paramref name="logo"/> is still one of the placed logos.</summary>
+    public bool Holds(PlacedLogo logo) => _logos.Contains(logo);
+
+    private void Publish(PlacedLogo logo)
+    {
+        logo.Draw.Tint = logo.Id == _highlight ? HighlightTint : default;
+        _draws[_drawCount++] = logo.Draw;
+    }
+
     /// <summary>The placement preview drawn this frame (null hides it).</summary>
     public void SetPreview(DecalDraw? preview) => _preview = preview;
 
@@ -216,6 +240,8 @@ internal sealed partial class BrandingLayer : IDisposable
     {
         _textures.Drain();
         _frame++;
+        _highlight = HighlightNext;
+        HighlightNext = 0;
 
         var camera = SafeMainCamera();
         var search = _frame % MovedPartSearchInterval == 0;
@@ -270,8 +296,8 @@ internal sealed partial class BrandingLayer : IDisposable
             if (!logo.Live)
                 continue;
             live++;
-            if (logo.Draw.DistanceEgo <= MaxDrawDistance)
-                _draws[_drawCount++] = logo.Draw;
+            if (logo.Draw.DistanceEgo <= MaxDrawDistance && !logo.Hidden)
+                Publish(logo);
         }
         return live;
     }

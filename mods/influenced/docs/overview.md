@@ -144,6 +144,17 @@ vessel; Apply, Remove Auto and Remove All act on the selected vessel. In the veh
 and the design's name (or "Unsaved craft") instead of the vessel picker, and its buttons and list act on the
 editor's craft. Clicking a thumbnail there does not start place mode; the status line says so.
 
+The Vessel tab's logo list (asked for 2026-12-09) is a table of `Selectable` rows spanning both columns (with
+`AllowOverlap`, so the yellow `ConsoleWidgets.PrimaryButton` X in the second column still takes its click), the text
+set in from the table edge by a cursor offset. The row under the pointer (`ImGui.Internal.TableGetHoveredRow`)
+sets `BrandingLayer.HighlightNext` to its logo's id; each layer update takes it and clears it (so a window that
+stops drawing stops the highlight) and gives that logo's draw a 25 % red `DecalDraw.Tint`, mixed in the decal
+shader on a screen-range copy of the lit colour so it still shows on a sunlit white. Clicking a row (in flight)
+calls `PlacementMode.BeginReplace`: the logo is `Hidden` (not drawn), place mode starts from its own size, turn and
+flips (a size change then does not become the next new logo's size), one click moves it there with
+`PlacedLogo.MoveTo` whatever "keep placing" says, and Esc unhides it where it was. Removing that logo, loading
+another world or `influenced.clear` ends re-placing.
+
 While placing, a panel beside the cursor (ImGui foreground draw list, translucent black, flipped to stay on screen)
 lists `PlacementPose.KeyHints`, the same list the Settings tab shows, and "Esc to cancel". It names no file, size or
 angle, by Alex's request (2026-12-09).

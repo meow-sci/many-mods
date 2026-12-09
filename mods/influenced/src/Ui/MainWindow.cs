@@ -70,6 +70,11 @@ internal sealed partial class MainWindow
 
     public void Toggle() => Visible = !Visible;
 
+    private float2? _moveTo;
+
+    /// <summary>Moves the window's top-left corner to <paramref name="position"/> (pixels from the work area's) next frame.</summary>
+    public void MoveTo(float2 position) => _moveTo = position;
+
     /// <summary>Switches to <paramref name="tab"/> on the next draw.</summary>
     public void RequestTab(WindowTab tab) => _requestedTab = tab;
 
@@ -113,7 +118,11 @@ internal sealed partial class MainWindow
         var em = ImGui.GetFontSize();
         var minimum = new float2(MathF.Min(24f * em, workSize.X), MathF.Min(26f * em, workSize.Y));
         ImGui.SetNextWindowSizeConstraints(minimum, workSize);
-        ImGui.SetNextWindowPos(workPos + workSize * 0.5f, ImGuiCond.FirstUseEver, new float2(0.5f, 0.5f));
+        if (_moveTo is { } moveTo)
+            ImGui.SetNextWindowPos(workPos + moveTo, ImGuiCond.Always);
+        else
+            ImGui.SetNextWindowPos(workPos + workSize * 0.5f, ImGuiCond.FirstUseEver, new float2(0.5f, 0.5f));
+        _moveTo = null;
         var open = _visible;
         var initial = new float2(MathF.Min(30f * em, workSize.X), MathF.Min(40f * em, workSize.Y * 0.85f));
         if (!ConsoleStyle.BeginWindow("influenced-main", "INFLUENCED", Signature, ref open, initial,

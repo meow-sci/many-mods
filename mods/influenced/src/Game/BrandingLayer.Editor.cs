@@ -93,8 +93,8 @@ internal sealed partial class BrandingLayer
             if (!logo.Live)
                 continue;
             live++;
-            if (logo.Draw.DistanceEgo <= MaxDrawDistance)
-                _draws[_drawCount++] = logo.Draw;
+            if (logo.Draw.DistanceEgo <= MaxDrawDistance && !logo.Hidden)
+                Publish(logo);
         }
         if (_droppedEditorLogos.Count > 0)
             DropEditorLogos();

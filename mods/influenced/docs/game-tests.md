@@ -27,8 +27,8 @@ harness/ksa-agent stop
 | Command | Does |
 | --- | --- |
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
-spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
-| `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel, `replacing`: the id of a logo being placed again), `highlighted` (the logo tinted red this frame), the Vessel tab's first rows in `ui` as `vesselRow<i>` and `vesselRemove<i>`, `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`; per logo also `hidden`, `position`, `treePath`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
+| `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window, its `tab` and `windowPos` (top-left corner, so a scenario can move it clear of what it photographs); `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
 | `influenced.place` | starts place mode with a logo, as clicking its thumbnail does (refused in the editor) |
@@ -120,6 +120,19 @@ passed.
 To see the editor itself, grab the game window with Win32 `PrintWindow(hwnd, hdc, 3)` (`PW_RENDERFULLCONTENT`):
 it reads the window's own content even when something covers it, after `ui.set {"visible": true}`. A desktop
 grab (ffmpeg `gdigrab`) shows whatever is on top of the game instead.
+
+# The Vessel tab scenario
+
+`run vessel-tab` (69 checks, passed 2026-12-09) on the small capsule with one Tasteful logo, the window moved to
+the left: pointing at the logo's row makes it `highlighted` (photographed: the banner tinted red); clicking the row
+starts placing it again with the logo `hidden`; Esc unhides it at the same position and size; a second click on
+the row and one on the hull move it (same id, width and turn) and bring the window back; the yellow X removes it.
+Measured on the photographs, the highlight turns the banner's white (255, 255, 255) to (255, 167, 164) and its
+pink (255, 101, 180) to (255, 65, 114), about what a 25 % red overlay on the screen gives.
+
+`ui.pointer` moves are held only until a real mouse moves over the game window, so leave the mouse alone (or off
+the game) while a scenario points and clicks. `game-profiler` also rests the pointer on the first row while it
+measures the Vessel tab, so the highlight and the row tooltip are counted (0 bytes a frame, 2026-12-09).
 
 # The saves scenario
 
