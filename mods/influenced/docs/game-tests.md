@@ -27,11 +27,11 @@ harness/ksa-agent stop
 | Command | Does |
 | --- | --- |
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
-spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel, `replacing`: the id of a logo being placed again), `highlighted` (the logo tinted red this frame), the Vessel tab's first rows in `ui` as `vesselRow<i>` and `vesselRemove<i>`, `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`; per logo also `hidden`, `position`, `treePath`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel, `replacing`: the id of a logo being placed again), `highlighted` (the logo tinted red this frame), the Vessel tab's first rows in `ui` as `vesselRow<i>` and `vesselRemove<i>`, `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`; per logo also `hidden`, `position`, `treePath`, and `screen`: its centre in game-window pixels, to aim `ui.pointer` at a hull), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`, `hidden`, `width`, `rollDeg`, `position` and `screen`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window, its `tab` and `windowPos` (top-left corner, so a scenario can move it clear of what it photographs); `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
-| `influenced.place` | starts place mode with a logo, as clicking its thumbnail does (refused in the editor) |
+| `influenced.place` | starts place mode with a logo, as clicking its thumbnail does (on the editor's craft while the editor is open) |
 | `influenced.key` | sends a key press and release through `GameSettings.OnKeyAll`, so the real key hook answers (`ui.keys` only reaches ImGui) |
 
 `ui.pointer` moves ImGui's pointer, and the game copies it into `Cursor` every frame, so it aims place mode's
@@ -123,16 +123,28 @@ grab (ffmpeg `gdigrab`) shows whatever is on top of the game instead.
 
 # The Vessel tab scenario
 
-`run vessel-tab` (69 checks, passed 2026-12-09) on the small capsule with one Tasteful logo, the window moved to
+`run vessel-tab` (78 checks, passed 2026-12-09) on the small capsule with one Tasteful logo, the window moved to
 the left: pointing at the logo's row makes it `highlighted` (photographed: the banner tinted red); clicking the row
 starts placing it again with the logo `hidden`; Esc unhides it at the same position and size; a second click on
 the row and one on the hull move it (same id, width and turn) and bring the window back; the yellow X removes it.
-Measured on the photographs, the highlight turns the banner's white (255, 255, 255) to (255, 167, 164) and its
+The scenario also checks that the moved auto logo is still auto: Remove Auto clears it. Measured on the
+photographs, the highlight turns the banner's white (255, 255, 255) to (255, 167, 164) and its
 pink (255, 101, 180) to (255, 65, 114), about what a 25 % red overlay on the screen gives.
 
 `ui.pointer` moves are held only until a real mouse moves over the game window, so leave the mouse alone (or off
 the game) while a scenario points and clicks. `game-profiler` also rests the pointer on the first row while it
 measures the Vessel tab, so the highlight and the row tooltip are counted (0 bytes a frame, 2026-12-09).
+
+# The editor-place scenario
+
+`run editor-place` (97 checks, passed 2026-12-09): `simple-capsule-1` loaded into the editor with one Tasteful
+logo, whose `screen` point is the aim. Place mode there hovers `<editor>`; a click adds a non-automatic editor logo
+on a craft part, and the editor's selection stays empty (the click went to Influenced, not the editor); Esc ends
+place mode. Then the Vessel tab's row for that logo highlights it, a click on the row starts placing it again
+(hidden), Esc keeps it, and a second try with A (15 degrees) and a click on the hull moves it, same id and width.
+The craft then saves as `influenced-editor-place` with both logos. The game takes no screenshots in the editor;
+a `PrintWindow` grab (above) of the harness game's own window showed the preview on the capsule. Grab by the
+harness's `gamePid` (`ksa-agent status`): Alex may have his own game open, and its window has the same title.
 
 # The saves scenario
 

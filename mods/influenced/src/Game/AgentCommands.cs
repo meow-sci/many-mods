@@ -72,6 +72,7 @@ internal static class AgentCommands
                 ["position"] = new JsonArray(Math.Round(l.Position.X, 4), Math.Round(l.Position.Y, 4),
                     Math.Round(l.Position.Z, 4)),
                 ["drawn"] = l.Live ? Drawn(l) : null,
+                ["screen"] = Screen(l),
             }).ToArray()),
             ["shape"] = DrawnShape(runtime.Layer.Logos),
             ["placedCount"] = runtime.Layer.Logos.Count,
@@ -110,6 +111,10 @@ internal static class AgentCommands
                 ["id"] = l.Id, ["part"] = l.Part?.Template.Id ?? l.PartTemplateId, ["partId"] = l.EditorPartId,
                 ["sub"] = string.Join(".", l.SubPartPath),
                 ["logo"] = $"{l.Brand}/{l.LogoFile}", ["auto"] = l.Auto, ["live"] = l.Live,
+                ["hidden"] = l.Hidden, ["width"] = Math.Round(l.Width, 3), ["rollDeg"] = Math.Round(l.RollDeg, 2),
+                ["position"] = new JsonArray(Math.Round(l.Position.X, 4), Math.Round(l.Position.Y, 4),
+                    Math.Round(l.Position.Z, 4)),
+                ["screen"] = Screen(l),
             }).ToArray()),
         };
     }
@@ -253,8 +258,7 @@ internal static class AgentCommands
         var file = p["logo"]?.GetValue<string>() ?? throw new ArgumentException("logo is required");
         var logo = brand.Logos.FirstOrDefault(l => string.Equals(l.FileName, file, StringComparison.OrdinalIgnoreCase))
                    ?? throw new ArgumentException($"no logo '{file}' in {brand.Name}");
-        if (!runtime.Placement.Begin(logo))
-            throw new InvalidOperationException(PlacementMode.NotInEditor);
+        runtime.Placement.Begin(logo);
         return State();
     }
 
@@ -277,6 +281,25 @@ internal static class AgentCommands
     }
 
     /// <summary>The live logo's box as drawn this frame: width and height in metres and the angle between its sides.</summary>
+    /// <summary>Where a live logo's centre is on screen, in game-window pixels as <c>ui.pointer</c> takes them; null when off screen.</summary>
+    private static JsonArray? Screen(PlacedLogo logo)
+    {
+        if (!logo.Live || logo.Part is not { } part || Program.GetMainCamera() is not { } camera)
+            return null;
+        double4x4 craft;
+        if (logo.InEditor && Program.Editor is { } editor)
+            craft = editor.EditingSpace.GetMatrixAsmb2Ego(camera);
+        else if (logo.Vehicle is { } vehicle)
+            craft = vehicle.GetMatrixAsmb2Ego(camera);
+        else
+            return null;
+        var partMatrix = part.MatrixAsmb2Ego(in craft);
+        var screen = camera.EgoToScreen(VesselGeometry.ToEgo(in partMatrix, logo.Position));
+        return float.IsFinite(screen.X) && float.IsFinite(screen.Y)
+            ? new JsonArray(Math.Round(screen.X), Math.Round(screen.Y))
+            : null;
+    }
+
     private static JsonObject Drawn(PlacedLogo logo)
     {
         var (w, h, skew) = Measure(logo);

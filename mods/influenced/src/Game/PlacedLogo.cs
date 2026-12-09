@@ -150,8 +150,10 @@ internal sealed class PlacedLogo
         Width = placed.Width;
         Height = placed.Height;
         Depth = placed.Depth;
+        EditorPartId = placed.EditorPartId;
+        EditorShape = double.NaN;
         Vehicle = null;
-        Part = null;
+        Part = placed.Part;
         Live = false;
     }
 

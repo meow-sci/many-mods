@@ -9,7 +9,8 @@ generated: { by: claude-code/opus-5.5, at: 2026-12-09T03:40:00Z }
 # Branding in the vehicle editor
 
 Status 2026-12-09: **step 1 of option A is built** (see "As built" at the end) and checked in the game by the
-`editor` scenario. Step 2 (place mode in the editor, symmetry) is not started. Game sources read at the pinned
+`editor` scenario; place mode in the editor (step 2's input work) is built too, checked by `editor-place`
+(2026-12-09). Copying a logo onto a part's symmetry partners is not started. Game sources read at the pinned
 snapshot (`../ksa-game-assemblies/current/decomp/KSA`). The first sections are the study as written before
 building; "As built" says where the build differs.
 
@@ -106,8 +107,14 @@ building step 1 first loses nothing.
 
 ## As built (step 1, 2026-12-09)
 
-What a player sees matches points 1 to 4 above, except that place mode is not offered in the editor (clicking a
-thumbnail says so); Auto apply (the Vessel tab's Apply) is. Point 5 is simpler than planned, as Alex asked
+What a player sees matches points 1 to 4 above. Place mode came a little later the same day, when Alex asked for
+it: no editor-specific input work was needed, because `Program.OnMouseButton` asks `PartPicking.OnMouseButton`
+(which place mode's prefix already consumes) before `VehicleEditor.OnMouseButton`, and `GameSettings.OnKeyAll`
+before the editor's keys. A placing click therefore never selects, grabs or gizmo-drags a part (the
+`editor-place` scenario checks `Program.Editor.Selected` stays null). Place mode picks the craft's attached parts
+only (`EditingSpace.Parts`, not loose part groups) and anchors through `BrandingLayer.TryAnchor`, so a hand-placed
+logo is an editor logo like an auto one and follows the same removal rules below. Opening or closing the editor
+ends place mode. Point 5 is simpler than planned, as Alex asked
 (2026-12-09: "if the decals are impacted, just remove them"): a logo stays only while its part is attached to the
 craft. Deleting a part, or dragging it off the craft (it becomes a loose part group), removes the logos on it and on
 everything hanging from it, at once and for good: undo brings the part back without them. A reroot keeps every

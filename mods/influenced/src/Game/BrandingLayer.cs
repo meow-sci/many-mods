@@ -221,7 +221,7 @@ internal sealed partial class BrandingLayer : IDisposable
     public int Highlighted => _highlight;
 
     /// <summary>Whether <paramref name="logo"/> is still one of the placed logos.</summary>
-    public bool Holds(PlacedLogo logo) => _logos.Contains(logo);
+    public bool Holds(PlacedLogo logo) => logo.InEditor ? _editorLogos.Contains(logo) : _logos.Contains(logo);
 
     private void Publish(PlacedLogo logo)
     {

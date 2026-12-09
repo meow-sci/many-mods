@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Branding in the vehicle editor](vehicle-editor.md), [Overview](overview.md): place mode works in the editor, and placing a logo again from the Vessel tab too; [Testing Influenced in the game](game-tests.md) adds the `editor-place` scenario and each logo's `screen` point.
 * **Update**: [Overview](overview.md): the Vessel tab's rows highlight their logo in red, place it again on a click (`BeginReplace`), and remove it with a yellow X. [Testing Influenced in the game](game-tests.md) adds the `vessel-tab` scenario, the `highlighted`, `replacing`, `hidden`, `position` and `vesselRow` state, and `windowPos`.
 * **Update**: [Overview](overview.md), [Branding in the vehicle editor](vehicle-editor.md): placed logos are stored with each game save (`influenced.json` in its folder, `SaveHooks`), no longer in a mod-wide `placed-logos.json`; designs keep only their own `influenced.json` (the `designs/` copy is gone); the "NotTasteful" name is no longer read. [Testing Influenced in the game](game-tests.md) adds the `saves` scenario and `lastSaveEvent`.
 * **Update**: [Overview](overview.md): logos load at the size the player made them (no downscale).

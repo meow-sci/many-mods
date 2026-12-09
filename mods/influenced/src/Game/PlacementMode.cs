@@ -8,7 +8,8 @@ using MeowSci.ProjectedDecals;
 namespace MeowSci.Influenced.Game;
 
 /// <summary>
-/// Place mode: a chosen logo follows the cursor over vessels as a live, translucent preview; W/A/S/D
+/// Place mode: a chosen logo follows the cursor over vessels (or, in the vehicle editor, over the craft being built)
+/// as a live, translucent preview; W/A/S/D
 /// rotate and flip it, Q/E size it, a left click sticks it on, Esc leaves. Placing a logo again
 /// (<see cref="BeginReplace"/>) starts from where it is turned and sized, hides it meanwhile, moves it on one click
 /// and puts it back where it was on Esc. Game thread only.
@@ -28,8 +29,11 @@ internal sealed class PlacementMode
     private readonly PlacementPose _pose = new(2.0);
     private BrandLogo? _logo;
     private PlacedLogo? _replacing;
-    private PartRaycast.PartHit? _hover;
-    private double3 _hoverUp;
+    private Hover? _hover;
+    private bool _inEditor;
+
+    /// <summary>The hull under the cursor: its target (a vessel or the editor's craft), (sub-)part, and the point, normal and "up" in that part's frame.</summary>
+    private readonly record struct Hover(BrandTarget Target, Part Part, double3 Position, double3 Normal, double3 Up);
 
     public PlacementMode(BrandingLayer layer, Func<InfluencedSettings> settings)
     {
@@ -44,8 +48,8 @@ internal sealed class PlacementMode
     public BrandLogo? Logo => _logo;
     public PlacementPose Pose => _pose;
 
-    /// <summary>The vessel under the cursor this frame, if any.</summary>
-    public string? HoverVesselId => _hover?.Vehicle.Id;
+    /// <summary>The vessel under the cursor this frame (<see cref="BrandingLayer.EditorTargetId"/> for the editor's craft), if any.</summary>
+    public string? HoverVesselId => _hover?.Target.Id;
 
     /// <summary>Raised when place mode ends (placed, cancelled or abandoned), with a status line.</summary>
     public event Action<string>? Ended;
@@ -53,30 +57,27 @@ internal sealed class PlacementMode
     /// <summary>Raised when a logo was placed.</summary>
     public event Action<PlacedLogo>? Placed;
 
-    /// <summary>Not offered in the vehicle editor yet (the editor's own clicks pick and grab parts).</summary>
-    public const string NotInEditor = "Placing by hand works in flight; in the editor use Apply on the Vessel tab.";
-
-    /// <summary>Starts placing <paramref name="logo"/>; false (and nothing changes) while the vehicle editor is open.</summary>
-    public bool Begin(BrandLogo logo)
+    /// <summary>Starts placing <paramref name="logo"/>, on vessels in flight or on the craft in the vehicle editor.</summary>
+    public void Begin(BrandLogo logo)
     {
-        if (Program.EditorFlag)
-            return false;
         Cancel();
+        _inEditor = Program.EditorFlag;
         _logo = logo;
         _pose.Reset(_settings().PlaceSizeMetres);
         _hover = null;
-        return true;
     }
 
     /// <summary>
     /// Places <paramref name="placed"/> again: it is hidden, the preview starts with its turn, flips and size, one
-    /// click moves it there (whatever "keep placing" says) and Esc leaves it where it was. False in the editor.
+    /// click moves it there (whatever "keep placing" says) and Esc leaves it where it was. A logo on the editor's
+    /// craft moves on that craft, one on a vessel onto any vessel. False when it is not where the game is now.
     /// </summary>
     public bool BeginReplace(PlacedLogo placed)
     {
-        if (Program.EditorFlag || placed.InEditor || !(placed.Width > 0) || !(placed.Height > 0))
+        if (placed.InEditor != Program.EditorFlag || !(placed.Width > 0) || !(placed.Height > 0))
             return false;
         Cancel();
+        _inEditor = placed.InEditor;
         // The logo's own proportions, not its image's: it keeps the shape it was placed with.
         _logo = new BrandLogo(placed.Brand, placed.LogoFile, placed.ImagePath,
             (int)Math.Round(placed.Width * 10_000), (int)Math.Round(placed.Height * 10_000), LogoOrientation.Auto);
@@ -87,7 +88,10 @@ internal sealed class PlacementMode
         return true;
     }
 
-    public void Cancel(string status = "Placement cancelled.")
+    /// <summary>The usual message when placing ends without a placement; placing a logo again says it stayed instead.</summary>
+    public const string Cancelled = "Done placing.";
+
+    public void Cancel(string status = Cancelled)
     {
         if (_logo == null)
             return;
@@ -95,7 +99,8 @@ internal sealed class PlacementMode
         {
             _replacing.Hidden = false;
             _replacing = null;
-            status = "Kept the logo where it was.";
+            if (ReferenceEquals(status, Cancelled))
+                status = "Kept the logo where it was.";
         }
         _logo = null;
         _hover = null;
@@ -120,9 +125,9 @@ internal sealed class PlacementMode
             _layer.SetPreview(null);
             return;
         }
-        if (Program.EditorFlag)
+        if (Program.EditorFlag != _inEditor)
         {
-            Cancel("Logos are placed in flight: leave the editor first.");
+            Cancel(_inEditor ? "Placing ended: the editor closed." : "Placing ended: the editor opened.");
             return;
         }
         if (_replacing != null && !_layer.Holds(_replacing))
@@ -138,17 +143,16 @@ internal sealed class PlacementMode
             return;
         }
         var ray = Cursor.GetEgoRay(Program.MainViewport);
-        if (!double.IsFinite(ray.Direction.X) || !PartRaycast.TryHitAny(camera, ray, PickRange, out var hit))
+        if (!double.IsFinite(ray.Direction.X) || !TryPick(camera, ray, out var target, out var part,
+                out var position, out var normal, out var craftMatrix))
         {
             _layer.SetPreview(null);
             return;
         }
 
-        var vehicleMatrix = hit.Vehicle.GetMatrixAsmb2Ego(camera);
-        if (!VesselGeometry.TryDirectionInPart(in vehicleMatrix, hit.Part, VesselGeometry.VesselUp, out var up))
+        if (!VesselGeometry.TryDirectionInPart(in craftMatrix, part, VesselGeometry.VesselUp, out var up))
             up = double3.UnitY;
-        _hover = hit;
-        _hoverUp = up;
+        _hover = new Hover(target, part, position, normal, up);
 
         var handle = _layer.ResolveImage(logo.Path, out _);
         if (handle == null)
@@ -157,8 +161,8 @@ internal sealed class PlacementMode
             return;
         }
         var (width, height) = _pose.Dimensions(logo.Aspect);
-        var partMatrix = hit.Part.MatrixAsmb2Ego(in vehicleMatrix);
-        if (!DecalFrame.TryComposeOnScaledSurface(hit.PositionLocal, hit.NormalLocal, up, _pose.RollDeg, width, height,
+        var partMatrix = part.MatrixAsmb2Ego(in craftMatrix);
+        if (!DecalFrame.TryComposeOnScaledSurface(position, normal, up, _pose.RollDeg, width, height,
                 Depth(width, height), in partMatrix, out var draw))
         {
             _layer.SetPreview(null);
@@ -168,6 +172,38 @@ internal sealed class PlacementMode
         draw.Alpha = (float)_settings().PreviewAlpha;
         draw.UvScale = new float2(_pose.FlipX ? -1f : 1f, _pose.FlipY ? -1f : 1f);
         _layer.SetPreview(draw);
+    }
+
+    /// <summary>
+    /// The nearest hull under <paramref name="ray"/>: any vessel in flight; in the editor, the craft being built (loose
+    /// parts not attached to it are left out: a logo stays only while its part is on the craft).
+    /// </summary>
+    private static bool TryPick(Camera camera, Ray ray, out BrandTarget target, out Part part, out double3 position,
+        out double3 normal, out double4x4 craftMatrix)
+    {
+        target = default;
+        part = null!;
+        position = normal = default;
+        craftMatrix = default;
+        if (Program.EditorFlag)
+        {
+            if (Program.Editor is not { } editor || editor.EditingSpace.Parts is not { IsDisposed: false } parts)
+                return false;
+            craftMatrix = editor.EditingSpace.GetMatrixAsmb2Ego(camera);
+            if (!PartRaycast.TryHitParts(parts.Parts, in craftMatrix, ray, PickRange, out part, out position,
+                    out normal, out _))
+                return false;
+            target = BrandTarget.Of(editor);
+            return true;
+        }
+        if (!PartRaycast.TryHitAny(camera, ray, PickRange, out var hit))
+            return false;
+        target = BrandTarget.Of(hit.Vehicle);
+        part = hit.Part;
+        position = hit.PositionLocal;
+        normal = hit.NormalLocal;
+        craftMatrix = hit.Vehicle.GetMatrixAsmb2Ego(camera);
+        return true;
     }
 
     /// <summary>During the UI pass: place on a world click, and draw the cursor hint.</summary>
@@ -183,7 +219,7 @@ internal sealed class PlacementMode
 
         if (_replacing is { } moving)
         {
-            if (Build(logo, hit, _hoverUp) is not { } spot)
+            if (Build(logo, hit) is not { } spot)
                 return;
             moving.MoveTo(spot);
             moving.Hidden = false;
@@ -193,17 +229,17 @@ internal sealed class PlacementMode
             _logo = null;
             _hover = null;
             _layer.SetPreview(null);
-            Console.WriteLine($"influenced: placed {logo.Brand}/{logo.FileName} again on {hit.Vehicle.Id}");
+            Console.WriteLine($"influenced: placed {logo.Brand}/{logo.FileName} again on {hit.Target.Name}");
             Placed?.Invoke(moving);
-            Ended?.Invoke($"Moved '{logo.FileName}' on {hit.Vehicle.Id}.");
+            Ended?.Invoke($"Moved '{logo.FileName}' on {hit.Target.Name}.");
             return;
         }
 
-        var placed = Build(logo, hit, _hoverUp);
+        var placed = Build(logo, hit);
         if (placed == null)
             return;
         _layer.Add(placed);
-        Console.WriteLine($"influenced: placed {logo.Brand}/{logo.FileName} on {hit.Vehicle.Id} "
+        Console.WriteLine($"influenced: placed {logo.Brand}/{logo.FileName} on {hit.Target.Name} "
                           + $"({placed.Width:0.00} x {placed.Height:0.00} m, {_pose.RollDeg:0} deg)");
         Placed?.Invoke(placed);
         if (!_settings().StayInPlaceMode && !ImGui.GetIO().KeyShift)
@@ -211,29 +247,23 @@ internal sealed class PlacementMode
             _logo = null;
             _hover = null;
             _layer.SetPreview(null);
-            Ended?.Invoke($"Placed '{logo.FileName}' on {hit.Vehicle.Id}.");
+            Ended?.Invoke($"Placed '{logo.FileName}' on {hit.Target.Name}.");
         }
     }
 
     /// <summary>A logo where the cursor is, as the pose says (not added anywhere yet).</summary>
-    private PlacedLogo? Build(BrandLogo logo, PartRaycast.PartHit hit, double3 up)
+    private PlacedLogo? Build(BrandLogo logo, Hover hit)
     {
-        if (!PartAddress.TryCapture(hit.Vehicle, hit.Part, out var tree, out var sub))
-            return null;
         var (width, height) = _pose.Dimensions(logo.Aspect);
         var placed = new PlacedLogo
         {
             Brand = logo.Brand,
             LogoFile = logo.FileName,
             ImagePath = logo.Path,
-            VehicleId = hit.Vehicle.Id,
-            TreePath = tree,
-            SubPartPath = sub,
             PartTemplateId = hit.Part.Template.Id,
-            PartInstanceId = hit.Part.InstanceId,
-            Position = hit.PositionLocal,
-            Normal = hit.NormalLocal,
-            Up = up,
+            Position = hit.Position,
+            Normal = hit.Normal,
+            Up = hit.Up,
             RollDeg = _pose.RollDeg,
             FlipX = _pose.FlipX,
             FlipY = _pose.FlipY,
@@ -241,7 +271,7 @@ internal sealed class PlacementMode
             Height = height,
             Depth = Depth(width, height),
         };
-        return placed;
+        return _layer.TryAnchor(hit.Target, hit.Part, placed) ? placed : null;
     }
 
     /// <summary>Half the larger side, at least 0.3 m: deep enough to wrap a curved hull.</summary>

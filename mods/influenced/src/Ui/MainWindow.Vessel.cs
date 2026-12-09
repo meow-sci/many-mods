@@ -88,7 +88,7 @@ internal sealed partial class MainWindow
         SectionGap();
         CountedHeader(inEditor ? "Logos on Craft" : "Logos on Vessel", _vesselLogos.Count);
         SectionGap();
-        DrawVesselLogos(inEditor);
+        DrawVesselLogos();
     }
 
     private void VesselCombo(Vehicle? selected)
@@ -127,17 +127,17 @@ internal sealed partial class MainWindow
 
     /// <summary>
     /// A scrolling table of the vessel's logos, clipped to the rows in view. Pointing at a row highlights its logo in
-    /// red; clicking the row places that logo again (in flight); X removes it.
+    /// red; clicking the row places that logo again; X removes it.
     /// </summary>
     private const string PlaceAgainHint = ". Click to place it again (Esc keeps it where it is).";
 
-    /// <summary>"1.0 x 0.2 m" and, in flight, how to place it again; formatted on the stack (it shows every frame).</summary>
-    private static void LogoTooltip(PlacedLogo logo, bool inEditor)
+    /// <summary>"1.0 x 0.2 m" and how to place it again; formatted on the stack (it shows every frame).</summary>
+    private static void LogoTooltip(PlacedLogo logo)
     {
         Span<char> text = stackalloc char[128];
         var length = ValueText(text, logo.Width, "F1", " x ");
         length += ValueText(text[length..], logo.Height, "F1", " m");
-        if (!inEditor && length + PlaceAgainHint.Length <= text.Length)
+        if (length + PlaceAgainHint.Length <= text.Length)
         {
             PlaceAgainHint.CopyTo(text[length..]);
             length += PlaceAgainHint.Length;
@@ -149,7 +149,7 @@ internal sealed partial class MainWindow
     private static readonly string[] RowKeys = Enumerable.Range(0, 16).Select(i => $"vesselRow{i}").ToArray();
     private static readonly string[] RemoveKeys = Enumerable.Range(0, 16).Select(i => $"vesselRemove{i}").ToArray();
 
-    private void DrawVesselLogos(bool inEditor)
+    private void DrawVesselLogos()
     {
         var height = RemainingHeight(ImGui.GetFrameHeightWithSpacing() * 3f);
         var flags = ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY
@@ -192,7 +192,7 @@ internal sealed partial class MainWindow
                     UiPoints[RowKeys[i]] = ImGui.GetItemRectMin() + new float2(ImGui.GetFontSize() * 4f,
                         ImGui.GetItemRectSize().Y * 0.5f) - ImGui.GetMainViewport().Pos;
                 if (ImGui.IsItemHovered())
-                    LogoTooltip(logo, inEditor);
+                    LogoTooltip(logo);
                 ImGui.TableNextColumn();
                 if (ConsoleWidgets.PrimaryButton("X", "remove", new float2(buttonWidth, buttonWidth)))
                     remove = logo;
@@ -210,9 +210,7 @@ internal sealed partial class MainWindow
             _runtime.Layer.Remove([remove]);
         else if (replace != null)
         {
-            if (inEditor)
-                SetStatus(PlacementMode.NotInEditor, true);
-            else if (_runtime.Placement.BeginReplace(replace))
+            if (_runtime.Placement.BeginReplace(replace))
                 SetStatus($"Placing '{replace.LogoFile}' again: click a hull, Esc keeps it where it was.", false);
         }
     }

@@ -186,10 +186,8 @@ internal sealed partial class MainWindow
             ImGui.SetTooltip($"{logo.FileName}\n{logo.Width} x {logo.Height}");
         if (clicked)
         {
-            if (_runtime.Placement.Begin(logo))
-                SetStatus($"Placing '{logo.FileName}'...", false);
-            else
-                SetStatus(Game.PlacementMode.NotInEditor, true);
+            _runtime.Placement.Begin(logo);
+            SetStatus($"Placing '{logo.FileName}'...", false);
         }
 
         var remove = false;

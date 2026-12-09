@@ -60,7 +60,7 @@ internal sealed class InfluencedRuntime : IDisposable
         SaveHooks.WorldReplaced += OnWorldReplaced;
         InputHooks.IsPlacing = () => Placement.Active;
         InputHooks.OnPlacementKey = Placement.OnKey;
-        InputHooks.OnCancel = () => Placement.Cancel("Done placing.");
+        InputHooks.OnCancel = () => Placement.Cancel();
     }
 
     /// <summary>The mod's data folder: settings.json, brands/. Placed logos are stored with each game save.</summary>

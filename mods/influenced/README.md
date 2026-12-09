@@ -40,7 +40,8 @@ it, from the editor or from **Launch Existing Vehicle**, wears those logos, and 
 changing logos in flight leaves the design alone. A design saved without logos still gets **Auto Apply**.
 Opening a flown vessel in the editor brings its logos along. Moving or turning a part keeps its logos on it.
 Deleting a part, pulling it off the craft, rescaling it or moving one of its pieces removes the logos on it (undo
-does not bring them back). Placing logos by hand works in flight only, for now.
+does not bring them back). Placing logos by hand works there too: click a logo on the Brands tab and click the
+craft, or click a logo in the Vessel tab's list to move it.
 
 **Settings tab.**
 
