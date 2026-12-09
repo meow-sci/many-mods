@@ -33,7 +33,9 @@ public static class BuiltInBrands
             var staging = Path.Combine(store.Root, ".installing-" + name);
             try
             {
-                if (!Directory.Exists(target))
+                // The player's brand of that name, in any case: folder names are case-sensitive on Linux, so
+                // Directory.Exists alone would install "Rocket Co" beside a player's "ROCKET CO".
+                if (store.Find(name) == null && !Directory.Exists(target))
                 {
                     if (Directory.Exists(staging))
                         Directory.Delete(staging, recursive: true);
