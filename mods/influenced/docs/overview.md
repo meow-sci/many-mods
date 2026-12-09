@@ -64,6 +64,10 @@ Create and Rename are modal dialogs (Enter confirms, Esc cancels, a refused name
 field focused); Delete asks in a modal too. Opening the Vessel tab (or the window on it) selects the controlled
 vessel; Apply, Remove Auto and Remove All act on the selected vessel.
 
+While placing, a panel beside the cursor (ImGui foreground draw list, translucent black, flipped to stay on screen)
+lists `PlacementPose.KeyHints`, the same list the Settings tab shows, and "Esc to cancel". It names no file, size or
+angle, by Alex's request (2026-12-09).
+
 **Thumb Size** is a slider with typing turned off (`ImGuiSliderFlags.NoInput`), shown in pixels and stored as
 `InfluencedSettings.ThumbnailScale` in text heights (3 to 14, default 6), saved when the drag ends. A cell is as wide
 as its preview or its longest label ("Horizontal"), whichever is wider. Previews are uploaded at most 256 px on

@@ -28,7 +28,7 @@ public enum PlacementKey
 /// The pose a logo is placed with, changed by the placement keys. Game-free so the key rules are
 /// checked without the game.
 /// </summary>
-public sealed class PlacementPose
+public sealed partial class PlacementPose
 {
     public const double RotateStepDeg = 15.0;
     public const double SizeStep = 1.15;

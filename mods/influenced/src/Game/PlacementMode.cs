@@ -130,7 +130,7 @@ internal sealed class PlacementMode
     {
         if (_logo is not { } logo)
             return;
-        DrawHint(logo);
+        DrawHint();
         if (ImGui.GetIO().WantCaptureMouse || !ImGui.IsMouseClicked(ImGuiMouseButton.Left))
             return;
         if (_hover is not { } hit)
@@ -183,24 +183,51 @@ internal sealed class PlacementMode
     /// <summary>Half the larger side, at least 0.3 m: deep enough to wrap a curved hull.</summary>
     public static double Depth(double width, double height) => Math.Max(0.3, 0.5 * Math.Max(width, height));
 
-    private void DrawHint(BrandLogo logo)
+    private static readonly ImColor8 HintBackground = new(0, 0, 0, 190);
+    private static readonly ImColor8 HintKeys = new(255, 214, 102);
+    private const string CancelHint = "Esc to cancel";
+
+    /// <summary>
+    /// The keys beside the cursor, as the Settings tab lists them, plus "Esc to cancel", on a translucent black
+    /// panel so they read over any hull or sky. Kept on screen near the edges.
+    /// </summary>
+    private static void DrawHint()
     {
         var drawList = ImGui.GetForegroundDrawList();
-        var position = ImGui.GetMousePos() + new float2(20f, 20f);
-        var flips = (_pose.FlipX ? " mirrored" : "") + (_pose.FlipY ? " upside-down" : "");
-        var target = _hover is { } hit ? $"on {hit.Vehicle.Id}" : "point at a vessel";
-        ImString line1 = $"{logo.Brand} / {logo.FileName}  {target}";
-        ImString line2 = $"{_pose.Size:0.0} m, {_pose.RollDeg:0} deg{flips}";
-        ImString line3 = "click: place  A/D: rotate 15  W/S: flip  Q/E: size  Shift+click: keep placing  Esc: done";
+        var em = ImGui.GetFontSize();
+        var padding = new float2(em * 0.6f, em * 0.45f);
         var lineHeight = ImGui.GetTextLineHeightWithSpacing();
-        Shadowed(drawList, position, line1);
-        Shadowed(drawList, position + new float2(0, lineHeight), line2);
-        Shadowed(drawList, position + new float2(0, 2 * lineHeight), line3);
-    }
+        var gap = em * 0.8f;
 
-    private static void Shadowed(ImDrawListPtr drawList, float2 position, ImString text)
-    {
-        drawList.AddText(position + new float2(1f, 1f), ImColor8.Black, text);
-        drawList.AddText(position, ImColor8.White, text);
+        var keysWidth = 0f;
+        var actionsWidth = 0f;
+        foreach (var (keys, action) in PlacementPose.KeyHints)
+        {
+            keysWidth = MathF.Max(keysWidth, ImGui.CalcTextSize(keys).X);
+            actionsWidth = MathF.Max(actionsWidth, ImGui.CalcTextSize(action).X);
+        }
+        var bodyWidth = MathF.Max(keysWidth + gap + actionsWidth, ImGui.CalcTextSize(CancelHint).X);
+        var size = new float2(bodyWidth, lineHeight * (PlacementPose.KeyHints.Length + 1) + em * 0.3f) + padding * 2f;
+
+        var display = ImGui.GetIO().DisplaySize;
+        var origin = ImGui.GetMousePos() + new float2(em * 1.4f, em * 1.4f);
+        if (origin.X + size.X > display.X)
+            origin.X = MathF.Max(0f, ImGui.GetMousePos().X - em * 1.4f - size.X);
+        if (origin.Y + size.Y > display.Y)
+            origin.Y = MathF.Max(0f, ImGui.GetMousePos().Y - em * 1.4f - size.Y);
+
+        drawList.AddRectFilled(origin, origin + size, HintBackground, em * 0.35f);
+        var line = origin + padding;
+        foreach (var (keys, action) in PlacementPose.KeyHints)
+        {
+            ImString keysText = keys;
+            ImString actionText = action;
+            drawList.AddText(line + new float2(keysWidth - ImGui.CalcTextSize(keys).X, 0f), HintKeys, keysText);
+            drawList.AddText(line + new float2(keysWidth + gap, 0f), ImColor8.White, actionText);
+            line.Y += lineHeight;
+        }
+        line.Y += em * 0.3f;
+        ImString cancel = CancelHint;
+        drawList.AddText(line, ImColor8.White, cancel);
     }
 }

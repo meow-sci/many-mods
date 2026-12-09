@@ -19,6 +19,7 @@ smaller or bigger. Click a preview to place it:
 * The window hides and the logo follows the mouse over any vessel as a live preview.
 * **A / D** turn it 15 degrees, **W** flips it top to bottom, **S** flips it left to right, **Q / E** make it
   smaller or bigger.
+* A small panel beside the cursor lists these keys and **Esc to cancel**.
 * **Click** sticks it on. **Shift+click** sticks it on and keeps placing; **Esc** stops.
 
 While placing, those keys go to Influenced, not the vessel. Logos stay where you put them on a part, move with it,

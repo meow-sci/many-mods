@@ -7,14 +7,6 @@ namespace MeowSci.Influenced.Ui;
 /// <summary>The Settings tab: brand, auto apply, placing by hand, and the place-mode keys.</summary>
 internal sealed partial class MainWindow
 {
-    private static readonly (string Keys, string Action)[] PlaceKeys =
-    [
-        ("A / D", "Rotate"),
-        ("W", "Vertical flip"),
-        ("S", "Horizontal flip"),
-        ("Q / E", "Resize"),
-    ];
-
     private void DrawSettingsTab()
     {
         var settings = _runtime.Settings;
@@ -103,7 +95,7 @@ internal sealed partial class MainWindow
             var keysWidth = ImGui.CalcTextSize("Q / E").X;
             ImGui.TableSetupColumn("##keys", ImGuiTableColumnFlags.WidthFixed, keysWidth);
             ImGui.TableSetupColumn("##action", ImGuiTableColumnFlags.WidthStretch);
-            foreach (var (keys, action) in PlaceKeys)
+            foreach (var (keys, action) in PlacementPose.KeyHints)
             {
                 ImGui.TableNextRow();
                 ImGui.TableNextColumn();
