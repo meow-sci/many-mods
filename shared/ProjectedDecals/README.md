@@ -10,7 +10,7 @@ depth and samples the image where that position falls inside the cube. Compiled 
 | `DecalFrame.cs` | composes a `DecalDraw` from a surface point, normal, "up" hint, roll and size in a parent frame (a part, a body) |
 | `DecalRenderer.cs` | the Vulkan pipeline and unit-cube buffers; `RecordPass` draws a span of `DecalDraw`s |
 | `DecalShaders.cs` | the GLSL, compiled at run time with the game's shader includes |
-| `DecalTextureCache.cs` | PNG decode, upload and bindless registration by file path, with a retire queue; `UploadPng` for one-off textures (UI thumbnails) |
+| `DecalTextureCache.cs` | PNG decode, upload and bindless registration by file path, with a retire queue; `UploadPng` for one-off textures (UI thumbnails). Images are downscaled to `maxDimension` on upload (2048 unless the mod passes less; Influenced uses 1024) |
 | `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
 | `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel, any vessel, or any span of parts in a given frame (the editor's craft), and a part's lookup by instance id |
 

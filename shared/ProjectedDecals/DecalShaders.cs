@@ -156,13 +156,6 @@ internal static class DecalShaders
               // artifact of a projected decal, and the NaN-safe tests below eat it.)
               vec3 n = normalize(cross(dFdx(pEgo), dFdy(pEgo)));
 
-              // That derivative normal is flat per triangle, so lighting with it shows a curved hull's facets. The
-              // pre-pass normal is smooth (and carries the normal map), so it lights the logo exactly like the hull
-              // under it. Its clear value unpacks to zero: where nothing was drawn, keep the derivative normal.
-              ivec2 normalSize = textureSize(sceneNormal, 0);
-              vec3 packedN = texelFetch(sceneNormal, ivec2(gl_FragCoord.xy * vec2(normalSize) / vec2(size)), 0).xyz;
-              vec3 smoothN = packedN * 2.0 - 1.0;
-
               // Reverse-Z: 0 is the far plane AND what untouched background reads as. A decal has
               // nothing to stick to there.
               if (z <= 0.0) discard;
@@ -180,6 +173,14 @@ internal static class DecalShaders
               // than the hull it sits on still paints only the side it was put on, not the far wall
               // behind it (which faces away from +z and is discarded below).
               if (dot(n, pEgo) > 0.0) n = -n;
+
+              // That derivative normal is flat per triangle, so lighting with it shows a curved hull's facets. The
+              // pre-pass normal is smooth (and carries the normal map), so it lights the logo exactly like the hull
+              // under it. Its clear value unpacks to zero: where nothing was drawn, keep the derivative normal.
+              // Fetched only for pixels inside the box (most of a box's screen footprint is not).
+              ivec2 normalSize = textureSize(sceneNormal, 0);
+              vec3 smoothN = texelFetch(sceneNormal, ivec2(gl_FragCoord.xy * vec2(normalSize) / vec2(size)), 0).xyz
+                             * 2.0 - 1.0;
               if (dot(smoothN, smoothN) > 0.25)
               {
                   smoothN = normalize(smoothN);

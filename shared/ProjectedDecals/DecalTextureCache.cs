@@ -36,8 +36,11 @@ internal enum DecalImageState
 /// </remarks>
 internal sealed class DecalTextureCache
 {
-    /// <summary>Hard ceiling on a decal image's longest edge; larger sources are downscaled, not rejected.</summary>
-    private const int MaxDimension = 2048;
+    /// <summary>The default ceiling on a decal image's longest edge; larger sources are downscaled, not rejected.</summary>
+    internal const int DefaultMaxDimension = 2048;
+
+    // Longest edge an upload keeps. An RGBA8 image with mips costs about 5.6 MB at 1024 x 1024 and 22 MB at 2048.
+    private readonly int _maxDimension;
 
     private sealed record Bound(SimpleVkTexture Image, int Handle, DateTime LastWriteUtc);
 
@@ -51,7 +54,12 @@ internal sealed class DecalTextureCache
     private readonly string _tag;
 
     /// <param name="tag">The consuming mod's short name, for log lines and image debug names.</param>
-    internal DecalTextureCache(string tag) => _tag = tag;
+    /// <param name="maxDimension">Longest edge kept on upload; larger images are downscaled.</param>
+    internal DecalTextureCache(string tag, int maxDimension = DefaultMaxDimension)
+    {
+        _tag = tag;
+        _maxDimension = maxDimension;
+    }
 
     /// <summary>The last decode/upload/bind fault text; empty while healthy.</summary>
     internal string LastError { get; private set; } = "";
@@ -182,7 +190,7 @@ internal sealed class DecalTextureCache
     }
 
     private SimpleVkTexture Upload(Core.Renderer renderer, string name, byte[] bytes)
-        => UploadPng(renderer, bytes, $"{_tag}:decals/{Path.GetFileName(name)}", MaxDimension, _tag);
+        => UploadPng(renderer, bytes, $"{_tag}:decals/{Path.GetFileName(name)}", _maxDimension, _tag);
 
     /// <summary>
     /// Decodes PNG bytes and uploads them as a mip-mapped RGBA8 image — the exact settings pair

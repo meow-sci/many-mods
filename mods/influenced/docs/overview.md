@@ -70,6 +70,15 @@ save slot: a vessel id in two saves shares its logos.
   main thread, and `Influenced Logos` on the GPU (the decal pass). `influenced.state` reports them under
   `gameProfiler`. With 48 logos on the small capsule (2026-12-09, AlexPC): about 0.03 ms of CPU a frame for the
   logos, 0.01 ms to record the draws and 0.07 ms of GPU, against a 2.4 ms main thread and 6 ms GPU frame.
+  Re-measured 2026-12-09 after smooth lighting and the editor work, 300 frames each with the profiler open:
+  flexo-1i at Influencer (53 logos) 0.05 ms CPU for the logos, 0.008 ms recording, 0.09 to 0.11 ms GPU of a 4.8 ms
+  GPU frame; the editor's capsule (48 logos) 0.022 ms CPU and 0.08 ms GPU; the window 0.05 to 0.07 ms on a tab.
+  All 0 bytes a frame once settled (the first frames after branding include the one save of `placed-logos.json`,
+  and opening the window fills its caches).
+* **Video memory**: logo images are capped at 1024 px on the long edge on upload (`DecalTextureCache`
+  `maxDimension`, 2048 by default for other mods): about 5.6 MB for a square logo with mips, a quarter of what a
+  2048 image costs, and as sharp as a logo on a hull shows. Each image is loaded once however many logos use it,
+  and freed when none does.
 * **Allocations**: frame after frame nothing allocates managed memory: the logos, the draw recording and the window
   on every tab measure 0 bytes a frame (`allocBytesPerFrame` in `gameProfiler`, checked by the `game-profiler`
   scenario). The Statistics tab's Alloc column is a **total over the ~300 frames it keeps**, not a per-frame
