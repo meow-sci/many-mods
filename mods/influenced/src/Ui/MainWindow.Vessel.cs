@@ -8,7 +8,10 @@ using MeowSci.Influenced.Game;
 
 namespace MeowSci.Influenced.Ui;
 
-/// <summary>The Vessel tab: pick a vessel (the controlled one when the tab opens), brand it now, list its logos.</summary>
+/// <summary>
+/// The Vessel tab: pick a vessel (the controlled one when the tab opens), brand it now, list its logos. In the vehicle
+/// editor it does the same for the craft being built.
+/// </summary>
 internal sealed partial class MainWindow
 {
     private readonly ImInputString _vesselFilter = new(64);
@@ -28,49 +31,61 @@ internal sealed partial class MainWindow
 
     private void DrawVesselTab()
     {
-        var vehicle = FindVessel(_vesselId);
         if (_level < 0)
             _level = (int)_runtime.Settings.AutoApplyLevel;
 
-        ConsoleWidgets.BeginRow("Vessel");
-        VesselCombo(vehicle);
-        ConsoleWidgets.EndRow();
+        // In the vehicle editor the tab brands the craft being built (saved with its design) instead of a vessel.
+        var target = InfluencedRuntime.EditorTarget();
+        var inEditor = target != null;
+        if (target is { } editorTarget)
+        {
+            ConsoleWidgets.BeginRow("Craft");
+            ImGui.AlignTextToFramePadding();
+            ImGui.Text(editorTarget.Parts == null ? "No craft"
+                : _runtime.Layer.EditorDesignName(editorTarget.Editor!) ?? "Unsaved craft");
+            ConsoleWidgets.EndRow();
+            if (editorTarget.Parts == null)
+                target = null;
+        }
+        else
+        {
+            ConsoleWidgets.BeginRow("Vessel");
+            VesselCombo(FindVessel(_vesselId));
+            ConsoleWidgets.EndRow();
+            if (FindVessel(_vesselId) is { } vehicle)
+                target = BrandTarget.Of(vehicle);
+        }
         BrandRow("influenced_vessel_brand");
         ConsoleWidgets.BeginRow("Amount");
         LevelCombo("influenced_vessel_amount", ref _level);
         ConsoleWidgets.EndRow();
-        vehicle = FindVessel(_vesselId);
 
         ImGui.Spacing();
         var brand = SelectedBrand();
         switch (ButtonRow("influenced_vessel_buttons", [" Apply ", " Remove Auto ", " Remove All "], dangerIndex: 2,
-                    enabled: vehicle != null, primaryIndex: 0))
+                    enabled: target != null, primaryIndex: 0))
         {
             case 0 when brand == null || brand.Logos.Count == 0:
                 SetStatus(brand == null ? "Create a brand first." : $"Brand '{brand.Name}' has no logos.", true);
                 break;
             case 0:
-                var count = _runtime.AutoBrand(vehicle!, brand, (BrandingLevel)_level);
+                var count = _runtime.AutoBrand(target!.Value, brand, (BrandingLevel)_level);
                 SetStatus(_runtime.LastAutoBrand, count == 0);
                 break;
             case 1:
-                SetStatus($"Removed {_runtime.Layer.RemoveFromVehicle(vehicle!.Id, autoOnly: true)} auto logo(s).", false);
+                SetStatus($"Removed {_runtime.Layer.RemoveFrom(target!.Value, autoOnly: true)} auto logo(s).", false);
                 break;
             case 2:
-                SetStatus($"Removed {_runtime.Layer.RemoveFromVehicle(vehicle!.Id, autoOnly: false)} logo(s).", false);
+                SetStatus($"Removed {_runtime.Layer.RemoveFrom(target!.Value, autoOnly: false)} logo(s).", false);
                 break;
         }
 
-        _vesselLogos.Clear();
-        if (vehicle != null)
-        {
-            var logos = _runtime.Layer.Logos; // an interface: index it, a foreach would box its enumerator
-            for (var i = 0; i < logos.Count; i++)
-                if (logos[i].VehicleId == vehicle.Id)
-                    _vesselLogos.Add(logos[i]);
-        }
+        if (target is { } shown)
+            _runtime.Layer.LogosOn(shown, _vesselLogos);
+        else
+            _vesselLogos.Clear();
         SectionGap();
-        CountedHeader("Logos on Vessel", _vesselLogos.Count);
+        CountedHeader(inEditor ? "Logos on Craft" : "Logos on Vessel", _vesselLogos.Count);
         SectionGap();
         DrawVesselLogos();
     }

@@ -1,7 +1,7 @@
 ---
 type: Mod Overview
 title: Influenced overview
-description: What Influenced does, its project map, data files, how it hooks the game (decal pass, frame, keys, mouse, launch) and how to build and check it.
+description: What Influenced does, its project map, data files, how it hooks the game (decal pass, frame, keys, mouse, launch, vehicle editor) and how to build and check it.
 tags: [overview, influenced, decals, branding]
 generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
 status: stable
@@ -20,7 +20,7 @@ assembly `MeowSci.Influenced`.
 | --- | --- |
 | `Influenced.csproj` | the mod (all of `src/`), staged to `artifacts/stage/influenced` |
 | `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, by level), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders) |
-| `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
+| `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save; `BrandingLayer.Editor.cs` the editor's craft and designs), `BrandTarget` (a vessel or the editor's craft), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `DesignHooks` (design save and load), `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
 | `src/Ui/` | `MainWindow` (a partial class per tab: Brands, Vessel, Settings), `ThumbnailCache` (ImGui logo thumbnails), `OsFolder` (opens a folder in the OS file browser) |
 | `tests/Influenced.Tests` | game-free checks of `src/Core` and `SharedFileLibrary`; run in CI |
 | `tests/game/` | harness scenarios, test vehicles and test logos ([game tests](game-tests.md)) |
@@ -33,7 +33,11 @@ Shared source: `shared/GameProfiler` (rows in the game's profiler), `shared/Proj
 # Data
 
 `Constants.DocumentsFolderPath/influenced/` (the game's user-data folder, which StarMap's `-InstancePath` moves):
-`settings.json`, `placed-logos.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`.
+`settings.json`, `placed-logos.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`,
+`designs/<design>.json` (a copy of each saved design's logos). A saved design's logos are also written as
+`influenced-logos.json` in its own folder (`Vehicles/<design>/`), read first when the design is loaded; the copy is
+the fallback for the player's own saves. Both store the brand and logo file name, not an image path, so a shared
+craft folder works where the same brand exists.
 Writes are atomic (temp file, then replace).
 A logo is anchored to the sub-part its ray hit, in that sub-part's own frame. That frame carries the part's scale
 (flexo-1i has sub-parts scaled 11.8 x 2.2 x 2.2), so logos are composed with
@@ -71,7 +75,14 @@ save slot: a vessel id in two saves shares its logos.
   flight keys held before are released); skipped while an ImGui text field has focus.
 * **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click
   places a logo instead of picking a part. ImGui still sees the click; place mode reads it there.
-* **Launch**: a postfix on `InputEvents.CreateVehicleData.Apply` (launch menu, no template) and a prefix and postfix on `VehicleEditor.Dispose` (launching from the editor). Either one, with Auto apply on, brands the new vessel three frames later. Decoupling never counts as a launch. The harness's `vehicle.spawn` goes through the launch-menu path.
+* **Launch**: a postfix on `InputEvents.CreateVehicleData.Apply` (launch menu, no template) and a prefix and postfix on `VehicleEditor.Dispose` (launching from the editor). Either one, with Auto apply on, brands the new vessel three frames later, unless it launched wearing its design's logos. Decoupling never counts as a launch. The harness's `vehicle.spawn` goes through the launch-menu path.
+* **Vehicle editor**: see [Branding in the vehicle editor](vehicle-editor.md). In short: `DecalPassHook.DrawInEditor`
+  lets the pass run in editor frames; `BrandTarget` is a vessel or the editor's craft (`EditingSpace`), and
+  auto placement, removal and the Vessel tab work on either; editor logos are keyed by the editor's own part id
+  (`EditorPartIds`), so they follow parts through undo and redo. `DesignHooks` postfixes
+  `UncompressedVehicleSave.FromRootPart` (save: write the logos) and `UncompressedVehicleSave.Load` (tag the new
+  tree with its design). The `CreateVehicleData.Apply` postfix gives a vessel launched from a tagged tree the
+  design's logos; the `VehicleEditor.Dispose` postfix hands editor logos to the vessel that owns each part.
 
 # The window
 
@@ -98,7 +109,9 @@ as the Kitten Roster's are. The footer shows the last result, or an error with t
 every tab and is `InfluencedSettings.CurrentBrand`, saved when it changes, so it is also the brand auto apply uses.
 Create and Rename are modal dialogs (Enter or Confirm confirms, Esc cancels, a refused name shows its reason and keeps the
 field focused); Delete asks in a modal too. Opening the Vessel tab (or the window on it) selects the controlled
-vessel; Apply, Remove Auto and Remove All act on the selected vessel.
+vessel; Apply, Remove Auto and Remove All act on the selected vessel. In the vehicle editor the tab shows "Craft"
+and the design's name (or "Unsaved craft") instead of the vessel picker, and its buttons and list act on the
+editor's craft. Clicking a thumbnail there does not start place mode; the status line says so.
 
 While placing, a panel beside the cursor (ImGui foreground draw list, translucent black, flipped to stay on screen)
 lists `PlacementPose.KeyHints`, the same list the Settings tab shows, and "Esc to cancel". It names no file, size or

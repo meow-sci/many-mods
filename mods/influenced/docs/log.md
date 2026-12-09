@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Branding in the vehicle editor](vehicle-editor.md) records step 1 as built; [Overview](overview.md) adds the editor hooks, `designs/` and the Vessel tab in the editor; [Testing Influenced in the game](game-tests.md) adds the `editor` scenario, the new state fields and grabbing the editor with `PrintWindow`.
 * **Update**: [Overview](overview.md) and [Testing Influenced in the game](game-tests.md) call the middle amount "Tacky" (was "Not Tasteful"; settings.json still reads the old name).
 * **Update**: [Overview](overview.md) notes the window's section gaps.
 * **Update**: [Overview](overview.md) adds "Allocations" (0 bytes a frame, what the profiler's Alloc column means, patterns to avoid); [Testing Influenced in the game](game-tests.md) records the allocation checks.

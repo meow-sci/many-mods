@@ -20,10 +20,10 @@ internal static class VesselGeometry
     /// <summary>A vessel's "up" in its assembly frame: KSA stands craft on the pad along +X (the bottom face of the spawn box is its min X).</summary>
     public static readonly double3 VesselUp = double3.UnitX;
 
-    public static bool TryMeasure(Vehicle vehicle, out VesselAxes axes)
+    public static bool TryMeasure(PartTree parts, out VesselAxes axes)
     {
         axes = default;
-        var (min, max) = vehicle.Parts.ComputeSpawnBoundingBoxAsmb();
+        var (min, max) = parts.ComputeSpawnBoundingBoxAsmb();
         var extent = max - min;
         if (!double.IsFinite(extent.X) || !double.IsFinite(extent.Y) || !double.IsFinite(extent.Z))
             return false;

@@ -1,15 +1,17 @@
 ---
 type: Design Study
 title: Branding in the vehicle editor
-description: Research (no code yet) on letting players brand a craft in the vehicle editor so every launch of it, from the editor or from a saved vehicle, wears the same logos; the game seams, three options and the recommendation.
+description: Branding a craft in the vehicle editor so every launch of it, from the editor or from a saved vehicle, wears the same logos; the game seams, three options, the recommendation, and step 1 as built (target, editor pass, save sidecar, both launch paths).
 tags: [influenced, vehicle-editor, design, persistence]
 generated: { by: claude-code/opus-5.5, at: 2026-12-09T03:40:00Z }
 ---
 
 # Branding in the vehicle editor
 
-Status 2026-12-09: research only, nothing built. Game sources read at the pinned snapshot
-(`../ksa-game-assemblies/current/decomp/KSA`).
+Status 2026-12-09: **step 1 of option A is built** (see "As built" at the end) and checked in the game by the
+`editor` scenario. Step 2 (place mode in the editor, symmetry) is not started. Game sources read at the pinned
+snapshot (`../ksa-game-assemblies/current/decomp/KSA`). The first sections are the study as written before
+building; "As built" says where the build differs.
 
 ## Why it does nothing today
 
@@ -102,3 +104,31 @@ building step 1 first loses nothing.
 * The harness has no editor commands yet. Testing this needs `editor.open`, `editor.load <save>`,
   `editor.save <name>` and `editor.launch` bridge commands, or terminal actions (`savevehicle`, `loadvehicle`
   exist as game console commands).
+
+## As built (step 1, 2026-12-09)
+
+What a player sees matches points 1 to 4 above, except that place mode is not offered in the editor (clicking a
+thumbnail says so); Auto apply (the Vessel tab's Apply) is. Point 5: logos follow their parts through edits, undo
+and redo. A logo whose part is gone waits (not drawn) and comes back if the part does (redo); a logo whose part
+is gone when the editor closes is dropped.
+
+| Piece | Where |
+| --- | --- |
+| The pass in editor frames | `DecalPassHook.DrawInEditor` (shared), set by Influenced's layer while it lives. Unscience leaves it off. |
+| Picking parts of any tree | `PartRaycast.TryHitParts(parts, matrix, ray, ...)` (shared); `TryHit(vehicle, ...)` wraps it. |
+| A vessel or the editor's craft | `BrandTarget` (`Of(Vehicle)`, `Of(VehicleEditor)`): id, name, `PartTree`, assembly-to-ego matrix. `AutoBrander.Apply`, `BrandingLayer.RemoveFrom/LogosOn/TryAnchor`, the Vessel tab and `influenced.brand` take one. |
+| Editor logos | `BrandingLayer.Editor.cs`: kept apart from vessel logos (`EditorLogos`, never in `placed-logos.json`), keyed by `EditorPartIds.IdOf(part)` read through `AccessTools.FieldRefAccess<VehicleEditor, EditorPartIds>("_partIds")`. Each frame a logo whose `Part` died is looked up again by id (at once when just lost, then every 30 frames). Composed with `EditingSpace.GetMatrixAsmb2Ego`. |
+| Opening the editor on a vessel | the vessel's logos move into the editor (by part id). Its design tag is marked imported, so a vessel launched from a design does not get the design's logos twice. |
+| Closing the editor | `LaunchHooks.EditorClosed` (the `VehicleEditor.Dispose` postfix, launched or not): each editor logo goes to the vessel whose `Parts` tree holds its part (`ExistingVehicle` after a launch or an edit), re-addressed with fresh `TreePath`s. |
+| Saving | `DesignHooks` postfix on `UncompressedVehicleSave.FromRootPart`: writes `influenced-logos.json` into the save folder and `designs/<name>.json` in the mod's data folder (deleted when the craft has no logos), each logo addressed from the saved tree's root. |
+| Loading | postfix on `UncompressedVehicleSave.Load`: tags the new `PartTree` (and its root `Part`) with the design. In the editor the next frame imports the logos onto it (sidecar first, then the mod copy for the player's own saves), checking each part's template id. Undo and redo rebuild the tree; the tag is carried over when the root keeps its editor id. |
+| Launch from the launch menu | the `CreateVehicleData.Apply` postfix raises `LaunchHooks.CreatingVehicle(id, Root)`; a tagged root gives the new vessel the design's logos (replacing any it had), and `TakeDesignLaunch` makes launch-time Auto apply skip it. |
+
+Answers to the open questions above: the editor's craft is lit like a flown one (the decals look the same); a
+design's `TreePath`s survive save, reload, launch and an edit round trip (the scenario checks all 48 logos come
+back live each time); the harness gained `editor.open`, `editor.load`, `editor.save`, `editor.exit` and
+`editor.state` (and `vehicle.spawn` is the launch-menu path).
+
+Not checked in the game yet: deleting or re-rooting parts by hand with logos on them, loose part groups, and
+sharing a craft folder with another machine.
+

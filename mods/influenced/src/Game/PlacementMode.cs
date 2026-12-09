@@ -47,11 +47,18 @@ internal sealed class PlacementMode
     /// <summary>Raised when a logo was placed.</summary>
     public event Action<PlacedLogo>? Placed;
 
-    public void Begin(BrandLogo logo)
+    /// <summary>Not offered in the vehicle editor yet (the editor's own clicks pick and grab parts).</summary>
+    public const string NotInEditor = "Placing by hand works in flight; in the editor use Apply on the Vessel tab.";
+
+    /// <summary>Starts placing <paramref name="logo"/>; false (and nothing changes) while the vehicle editor is open.</summary>
+    public bool Begin(BrandLogo logo)
     {
+        if (Program.EditorFlag)
+            return false;
         _logo = logo;
         _pose.Reset(_settings().PlaceSizeMetres);
         _hover = null;
+        return true;
     }
 
     public void Cancel(string status = "Placement cancelled.")

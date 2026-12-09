@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Influenced in the game
-description: The harness layer, bridge commands, test logos and vehicles, and what the branding scenario checks.
+description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor).
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
@@ -27,11 +27,11 @@ harness/ksa-agent stop
 | Command | Does |
 | --- | --- |
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
-spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
-| `influenced.brand` | auto-brands the controlled vessel now (`level`, `brand`) |
+| `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
-| `influenced.place` | starts place mode with a logo, as clicking its thumbnail does |
+| `influenced.place` | starts place mode with a logo, as clicking its thumbnail does (refused in the editor) |
 | `influenced.key` | sends a key press and release through `GameSettings.OnKeyAll`, so the real key hook answers (`ui.keys` only reaches ImGui) |
 
 `ui.pointer` moves ImGui's pointer, and the game copies it into `Cursor` every frame, so it aims place mode's
@@ -89,6 +89,20 @@ frames (longer than the ~300 frames the profiler keeps) and the logos, draw and 
 frame; closed again, recording stops. Last run 2026-12-09: 70 of 70 steps passed (frame 0.023 ms, logos 0.022,
 window 0.068, draw 0.008, GPU 0.062; 0 bytes a frame on the Vessel, Brands and Settings tabs).
 
-Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path). A save/reload round trip of
+`tests/game/scenarios/editor.json` covers branding in the vehicle editor and designs that keep their logos
+([Branding in the vehicle editor](vehicle-editor.md)). It loads `simple-capsule-1` into a new craft, brands it
+at Influencer (48 logos, all drawn), saves it as `influenced-editor-test`, and launches that design with
+`vehicle.spawn` with Auto apply on: the vessel must wear exactly the 48 design logos. It then opens that vessel
+in the editor (the 48 come along, none left on the vessel, and go back on exit), loads the design into a new
+craft (48 back from the save), undoes and redoes the load through `reflect.call` on `Program.Editor` (logos
+wait undrawn, then come back with the design name), and launches from the editor. Pictures are of the two
+launched vessels, because the game takes no screenshots in the editor. Last run 2026-12-09: 87 of 87 steps
+passed.
+
+To see the editor itself, grab the game window with Win32 `PrintWindow(hwnd, hdc, 3)` (`PW_RENDERFULLCONTENT`):
+it reads the window's own content even when something covers it, after `ui.set {"visible": true}`. A desktop
+grab (ffmpeg `gdigrab`) shows whatever is on top of the game instead.
+
+A save/reload round trip of
 `placed-logos.json` across a game restart was checked by hand on 2026-12-09 (48 logos saved, 48 read back) but has
 no scenario.

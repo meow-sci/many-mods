@@ -21,6 +21,7 @@ internal static class Patcher
             DecalPassHook.Apply(_harmony, "influenced", runtime.Layer.RecordPass);
             InputHooks.Apply(_harmony);
             LaunchHooks.Apply(_harmony);
+            DesignHooks.Apply(_harmony);
             FrameHook.OnFrame = runtime.Update;
             FrameHook.Apply(_harmony);
         }
@@ -38,6 +39,7 @@ internal static class Patcher
         var harmony = _harmony;
         _harmony = null;
         Try(() => FrameHook.Remove(harmony), "frame hook");
+        Try(() => DesignHooks.Remove(harmony), "design hooks");
         Try(() => LaunchHooks.Remove(harmony), "launch hooks");
         Try(() => InputHooks.Remove(harmony), "input hooks");
         Try(() => DecalPassHook.Remove(harmony), "render pass");

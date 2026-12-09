@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using KSA;
 using MeowSci.Influenced.Core;
 using MeowSci.Influenced.Ui;
@@ -30,13 +31,22 @@ internal sealed class InfluencedRuntime : IDisposable
         Brands.Refresh();
         if (Brands.Find(_settings.CurrentBrand) == null && Brands.Brands.Count > 0)
             _settings.CurrentBrand = Brands.Brands[0].Name;
-        Layer = new BrandingLayer(Path.Combine(dataDirectory, "placed-logos.json"));
+        Layer = new BrandingLayer(Path.Combine(dataDirectory, "placed-logos.json"), Path.Combine(dataDirectory, "designs"))
+        {
+            FindBrandImage = (brand, file) => Brands.Find(brand) is { } found
+                ? found.Logos.FirstOrDefault(l => string.Equals(l.FileName, file, StringComparison.OrdinalIgnoreCase))?.Path
+                : null,
+        };
         Placement = new PlacementMode(Layer, () => _settings);
         Thumbnails = new ThumbnailCache();
         Window = new MainWindow(this);
         Placement.Ended += status => Window.OnPlacementEnded(status);
         Placement.Placed += _ => SaveSettings();
         LaunchHooks.Launched += OnLaunched;
+        LaunchHooks.CreatingVehicle += OnCreatingVehicle;
+        LaunchHooks.EditorClosed += Layer.OnEditorClosed;
+        DesignHooks.Saved += Layer.OnDesignSaved;
+        DesignHooks.Loaded += Layer.OnDesignLoaded;
         InputHooks.IsPlacing = () => Placement.Active;
         InputHooks.OnPlacementKey = Placement.OnKey;
         InputHooks.OnCancel = () => Placement.Cancel("Done placing.");
@@ -91,6 +101,10 @@ internal sealed class InfluencedRuntime : IDisposable
 
     /// <summary>Brands <paramref name="vehicle"/> with the current brand at <paramref name="level"/> (or the setting).</summary>
     public int AutoBrand(Vehicle vehicle, Brand? brand = null, BrandingLevel? level = null)
+        => AutoBrand(BrandTarget.Of(vehicle), brand, level);
+
+    /// <summary>Brands <paramref name="target"/> (a vessel, or the editor's craft) like <see cref="AutoBrand(Vehicle, Brand?, BrandingLevel?)"/>.</summary>
+    public int AutoBrand(BrandTarget target, Brand? brand = null, BrandingLevel? level = null)
     {
         brand ??= Brands.Find(_settings.CurrentBrand);
         if (brand == null)
@@ -98,13 +112,25 @@ internal sealed class InfluencedRuntime : IDisposable
             LastAutoBrand = "No brand chosen: create one and set it as the current brand.";
             return 0;
         }
-        var count = AutoBrander.Apply(Layer, vehicle, brand, level ?? _settings.AutoApplyLevel, out var message);
+        var count = AutoBrander.Apply(Layer, target, brand, level ?? _settings.AutoApplyLevel, out var message);
         LastAutoBrand = message;
         return count;
     }
 
+    /// <summary>The brand target the window and agent commands act on: the editor's craft while it is open.</summary>
+    public static BrandTarget? EditorTarget()
+        => Program.EditorFlag && Program.Editor is { } editor ? BrandTarget.Of(editor) : null;
+
+    private void OnCreatingVehicle(string vehicleId, Part? root) => Layer.OnVehicleCreated(vehicleId, root);
+
     private void OnLaunched(Vehicle vehicle)
     {
+        // A design saved with logos launches wearing them; auto apply is for craft without any.
+        if (Layer.TakeDesignLaunch(vehicle.Id))
+        {
+            LastAutoBrand = Layer.LastDesignEvent;
+            return;
+        }
         if (!_settings.AutoApplyEnabled)
             return;
         Console.WriteLine($"influenced: {vehicle.Id} launched; branding it in {LaunchSettleFrames} frames");
@@ -130,6 +156,10 @@ internal sealed class InfluencedRuntime : IDisposable
     public void Dispose()
     {
         LaunchHooks.Launched -= OnLaunched;
+        LaunchHooks.CreatingVehicle -= OnCreatingVehicle;
+        LaunchHooks.EditorClosed -= Layer.OnEditorClosed;
+        DesignHooks.Saved -= Layer.OnDesignSaved;
+        DesignHooks.Loaded -= Layer.OnDesignLoaded;
         InputHooks.IsPlacing = null;
         InputHooks.OnPlacementKey = null;
         InputHooks.OnCancel = null;

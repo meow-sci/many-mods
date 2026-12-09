@@ -9,10 +9,11 @@ namespace MeowSci.Influenced.Game;
 
 /// <summary>
 /// Every logo on every vessel, and the GPU side that draws them: the shared projected-decal renderer,
-/// the bindless image cache and the per-frame draw list (plus the placement preview). Game thread only;
-/// the render postfix runs on the same thread inside the frame's recording.
+/// the bindless image cache and the per-frame draw list (plus the placement preview). While the vehicle editor is
+/// open it draws the logos on the editor's craft instead (BrandingLayer.Editor.cs). Game thread only; the render
+/// postfix runs on the same thread inside the frame's recording.
 /// </summary>
-internal sealed class BrandingLayer : IDisposable
+internal sealed partial class BrandingLayer : IDisposable
 {
     /// <summary>Logos further than this from the camera are not drawn.</summary>
     private const double MaxDrawDistance = 50_000;
@@ -33,12 +34,15 @@ internal sealed class BrandingLayer : IDisposable
     private double _saveDelay;
     private int _frame;
 
-    public BrandingLayer(string savePath)
+    public BrandingLayer(string savePath, string designsDirectory)
     {
         _savePath = savePath;
+        _designsDirectory = designsDirectory;
         _logos.AddRange(PlacedLogoFile.Load(savePath));
+        DecalPassHook.DrawInEditor = true; // only the editor craft's logos are published while the editor is open
     }
 
+    /// <summary>The logos on vessels (saved in placed-logos.json); the editor craft's are <see cref="EditorLogos"/>.</summary>
     public IReadOnlyList<PlacedLogo> Logos => _logos;
 
     /// <summary>The last GPU fault, empty while healthy.</summary>
@@ -54,10 +58,16 @@ internal sealed class BrandingLayer : IDisposable
 
     public string ImageError => _textures.LastError;
 
+    /// <summary>Adds a logo anchored by <see cref="TryAnchor"/>: to a vessel (and saves), or to the editor's craft.</summary>
     public void Add(PlacedLogo logo)
     {
         logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
         logo.ImageState = state;
+        if (logo.InEditor)
+        {
+            _editorLogos.Add(logo);
+            return;
+        }
         _logos.Add(logo);
         RequestSave();
     }
@@ -67,7 +77,10 @@ internal sealed class BrandingLayer : IDisposable
         if (logos.Count == 0)
             return;
         foreach (var logo in logos)
-            _logos.Remove(logo);
+        {
+            if (!_logos.Remove(logo))
+                _editorLogos.Remove(logo);
+        }
         Reconcile();
         RequestSave();
     }
@@ -80,10 +93,59 @@ internal sealed class BrandingLayer : IDisposable
         return doomed.Count;
     }
 
+    /// <summary>Removes every logo on <paramref name="target"/> (only auto-placed ones when <paramref name="autoOnly"/>).</summary>
+    public int RemoveFrom(BrandTarget target, bool autoOnly)
+    {
+        if (!target.IsEditor)
+            return RemoveFromVehicle(target.Id, autoOnly);
+        var doomed = _editorLogos.Where(l => !autoOnly || l.Auto).ToList();
+        Remove(doomed);
+        return doomed.Count;
+    }
+
+    /// <summary>Fills <paramref name="into"/> with the logos on <paramref name="target"/> (cleared first).</summary>
+    public void LogosOn(BrandTarget target, List<PlacedLogo> into)
+    {
+        into.Clear();
+        if (target.IsEditor)
+        {
+            into.AddRange(_editorLogos);
+            return;
+        }
+        var id = target.Id;
+        for (var i = 0; i < _logos.Count; i++)
+            if (_logos[i].VehicleId == id)
+                into.Add(_logos[i]);
+    }
+
+    /// <summary>
+    /// Anchors <paramref name="logo"/> to <paramref name="part"/> of <paramref name="target"/>: a vessel's save-stable
+    /// address, or the editor's part id. False when the part is not on the target.
+    /// </summary>
+    public bool TryAnchor(BrandTarget target, Part part, PlacedLogo logo)
+    {
+        if (target.Vehicle is { } vehicle)
+        {
+            if (!PartAddress.TryCapture(vehicle, part, out var tree, out var sub))
+                return false;
+            logo.VehicleId = vehicle.Id;
+            logo.TreePath = tree;
+            logo.SubPartPath = sub;
+            logo.PartInstanceId = part.InstanceId;
+            return true;
+        }
+        return target.Editor is { } editor && TryAnchorInEditor(editor, part, logo);
+    }
+
     /// <summary>Re-reads every logo's image (after files changed on disk) and frees unused ones.</summary>
     public void RefreshImages()
     {
         foreach (var logo in _logos)
+        {
+            logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
+            logo.ImageState = state;
+        }
+        foreach (var logo in _editorLogos)
         {
             logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
             logo.ImageState = state;
@@ -111,12 +173,49 @@ internal sealed class BrandingLayer : IDisposable
         _frame++;
 
         var camera = SafeMainCamera();
-        var system = Universe.CurrentSystem;
         var search = _frame % MovedPartSearchInterval == 0;
         _drawCount = 0;
-        if (_draws.Length < _logos.Count + 1)
-            _draws = new DecalDraw[_logos.Count + 16];
+        int live;
+        if (Program.EditorFlag)
+            live = Program.Editor is { } editor ? UpdateEditor(editor, camera, search) : 0;
+        else
+        {
+            if (_openEditor != null)
+                OnEditorClosed(_openEditor); // closed without passing VehicleEditor.Dispose (should not happen)
+            live = UpdateVessels(camera, search);
+        }
+        if (_preview is { } preview)
+        {
+            EnsureDrawCapacity(_drawCount + 1);
+            _draws[_drawCount++] = preview;
+        }
+        LiveCount = live;
 
+        if (_drawCount > 0 && _renderer == null && !_gpuFailed)
+            EnsureGpu();
+        DecalPassHook.Active = _drawCount > 0 && _renderer is { IsValid: true } && !_gpuFailed;
+    }
+
+    private void EnsureDrawCapacity(int count)
+    {
+        if (_draws.Length < count)
+            Array.Resize(ref _draws, count + 16);
+    }
+
+    /// <summary>Retries a missing image now and then (a file that appears later).</summary>
+    private void RetryImage(PlacedLogo logo, bool search)
+    {
+        if (logo.TextureHandle < 0 && logo.ImageState == DecalImageState.Missing && search)
+        {
+            logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
+            logo.ImageState = state;
+        }
+    }
+
+    private int UpdateVessels(Camera? camera, bool search)
+    {
+        var system = Universe.CurrentSystem;
+        EnsureDrawCapacity(_logos.Count + 1);
         var live = 0;
         foreach (var logo in _logos)
         {
@@ -124,11 +223,7 @@ internal sealed class BrandingLayer : IDisposable
             logo.Resolve(system, search);
             if (logo.VehicleId != vehicleBefore)
                 RequestSave(); // followed its part onto a new vessel (staging)
-            if (logo.TextureHandle < 0 && logo.ImageState == DecalImageState.Missing && search)
-            {
-                logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
-                logo.ImageState = state;
-            }
+            RetryImage(logo, search);
             logo.Live = camera != null && logo.Compose(camera);
             if (!logo.Live)
                 continue;
@@ -136,13 +231,7 @@ internal sealed class BrandingLayer : IDisposable
             if (logo.Draw.DistanceEgo <= MaxDrawDistance)
                 _draws[_drawCount++] = logo.Draw;
         }
-        if (_preview is { } preview)
-            _draws[_drawCount++] = preview;
-        LiveCount = live;
-
-        if (_drawCount > 0 && _renderer == null && !_gpuFailed)
-            EnsureGpu();
-        DecalPassHook.Active = _drawCount > 0 && _renderer is { IsValid: true } && !_gpuFailed;
+        return live;
     }
 
     /// <summary>Called by the render postfix: records this frame's logos.</summary>
@@ -191,6 +280,8 @@ internal sealed class BrandingLayer : IDisposable
     private void Reconcile()
     {
         var referenced = new HashSet<string>(_logos.Select(l => l.ImagePath), StringComparer.OrdinalIgnoreCase);
+        foreach (var logo in _editorLogos)
+            referenced.Add(logo.ImagePath);
         _textures.Reconcile(referenced);
     }
 
@@ -220,6 +311,7 @@ internal sealed class BrandingLayer : IDisposable
     public void Dispose()
     {
         DecalPassHook.Active = false;
+        DecalPassHook.DrawInEditor = false;
         if (_saveDue)
             SaveNow();
         // Teardown: wait for every frame in flight before freeing what they may still sample.
@@ -233,5 +325,6 @@ internal sealed class BrandingLayer : IDisposable
         _renderer = null;
         _textures.DisposeAll();
         _logos.Clear();
+        _editorLogos.Clear();
     }
 }

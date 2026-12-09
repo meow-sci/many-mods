@@ -28,6 +28,12 @@ and follow it onto a new vessel when you stage.
 **Vessel tab.** Opens on the vessel you are flying (or pick another). **Apply** brands it at the chosen amount;
 **Remove Auto** takes off the automatic logos and **Remove All** every one; **X** removes a single logo.
 
+**In the vehicle editor** the Vessel tab brands the craft you are building instead: **Apply** puts logos on it,
+drawn as you build. Saving the craft saves its logos with it, and loading it brings them back. Every launch of
+it, from the editor or from **Launch Existing Vehicle**, wears those logos, and the vessel gets its own copy:
+changing logos in flight leaves the design alone. A design saved without logos still gets **Auto Apply**.
+Opening a flown vessel in the editor brings its logos along. Placing logos by hand works in flight only, for now.
+
 **Settings tab.**
 
 * **Auto Apply**: when on, every vessel you launch is branded with the selected brand at the chosen amount:
@@ -59,6 +65,9 @@ Everything lives in `Documents/My Games/Kitten Space Agency/influenced/`:
 * `settings.json`: the settings above.
 * `placed-logos.json`: every logo on every vessel, by vessel id. Logos are not stored in a save game, so two saves
   with a vessel of the same id share its logos.
+* `designs/<design>.json`: a copy of each saved design's logos. The logos are also written beside the design
+  itself, as `influenced-logos.json` in its folder under `Vehicles/`, so a craft folder you share carries them
+  (the other player needs the same brand).
 
 Removing a brand or a logo moves it to `brands/.trash` rather than deleting it.
 

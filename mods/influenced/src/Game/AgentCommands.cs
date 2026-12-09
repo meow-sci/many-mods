@@ -18,7 +18,7 @@ namespace MeowSci.Influenced.Game;
 internal static class AgentCommands
 {
     [AgentCommand("influenced.state",
-        Summary = "Influenced's state: data folder, settings, brands and their logos (size, shape), place mode (logo, pose, hovered vessel), every placed logo (vessel, part, size, live), the last auto-brand result and any renderer error.")]
+        Summary = "Influenced's state: data folder, settings, brands and their logos (size, shape), place mode (logo, pose, hovered vessel), every placed logo (vessel, part, size, live) and the count on each vessel, the vehicle editor (open, design, its craft's logos), the last auto-brand and design results and any renderer error.")]
     internal static string State()
     {
         var runtime = Runtime();
@@ -68,12 +68,36 @@ internal static class AgentCommands
             }).ToArray()),
             ["shape"] = DrawnShape(runtime.Layer.Logos),
             ["placedCount"] = runtime.Layer.Logos.Count,
+            ["logosByVessel"] = new JsonObject(runtime.Layer.Logos.GroupBy(l => l.VehicleId).Select(g =>
+                new KeyValuePair<string, JsonNode?>(g.Key, g.Count()))),
             ["liveCount"] = runtime.Layer.LiveCount,
             ["lastAutoBrand"] = runtime.LastAutoBrand,
+            ["editor"] = EditorState(runtime),
+            ["lastDesignEvent"] = runtime.Layer.LastDesignEvent,
             ["rendererError"] = runtime.Layer.LastError,
             ["gameProfiler"] = InfluencedProfiler.Report(),
         };
         return state.ToJsonString();
+    }
+
+    /// <summary>The vehicle editor as Influenced sees it: open, the craft's design name, its logos.</summary>
+    private static JsonObject EditorState(InfluencedRuntime runtime)
+    {
+        var editor = InfluencedRuntime.EditorTarget()?.Editor;
+        var logos = runtime.Layer.EditorLogos;
+        return new JsonObject
+        {
+            ["open"] = editor != null,
+            ["design"] = editor != null ? runtime.Layer.EditorDesignName(editor) : null,
+            ["parts"] = editor?.EditingSpace.Parts?.Count ?? 0,
+            ["logoCount"] = logos.Count,
+            ["liveCount"] = logos.Count(l => l.Live),
+            ["logos"] = new JsonArray(logos.Select(l => (JsonNode)new JsonObject
+            {
+                ["id"] = l.Id, ["part"] = l.Part?.Template.Id ?? l.PartTemplateId, ["partId"] = l.EditorPartId,
+                ["logo"] = $"{l.Brand}/{l.LogoFile}", ["auto"] = l.Auto, ["live"] = l.Live,
+            }).ToArray()),
+        };
     }
 
     [AgentCommand("influenced.setup",
@@ -143,20 +167,21 @@ internal static class AgentCommands
     }
 
     [AgentCommand("influenced.brand",
-        Summary = "Auto-brands the controlled vessel now (as at launch), replacing its auto-placed logos. Returns the count, the message, the logo files used and sameLogos (true when they are exactly the ones it wore before).",
+        Summary = "Auto-brands the controlled vessel now (as at launch), or the craft in the vehicle editor while it is open, replacing its auto-placed logos. Returns the count, the message, the logo files used and sameLogos (true when they are exactly the ones it wore before).",
         Params = ["level:string - Tasteful, Tacky or Influencer (default: the setting)", "brand:string - brand (default: current)"])]
     internal static string Brand(string parameters)
     {
         var runtime = Runtime();
         var p = Parse(parameters);
-        var vehicle = Program.ControlledVehicle ?? throw new InvalidOperationException("no controlled vessel");
+        var target = InfluencedRuntime.EditorTarget()
+                     ?? BrandTarget.Of(Program.ControlledVehicle ?? throw new InvalidOperationException("no controlled vessel"));
         var brand = p["brand"]?.GetValue<string>() is { } name
             ? runtime.Brands.Find(name) ?? throw new ArgumentException($"no brand '{name}'")
             : null;
         var level = p["level"]?.GetValue<string>() is { } l ? ParseLevel(l) : (BrandingLevel?)null;
-        var before = AutoLogoFiles(runtime, vehicle.Id);
-        var count = runtime.AutoBrand(vehicle, brand, level);
-        var after = AutoLogoFiles(runtime, vehicle.Id);
+        var before = AutoLogoFiles(runtime, target);
+        var count = runtime.AutoBrand(target, brand, level);
+        var after = AutoLogoFiles(runtime, target);
         var used = new JsonArray();
         foreach (var file in after)
             used.Add(file);
@@ -169,17 +194,19 @@ internal static class AgentCommands
         }.ToJsonString();
     }
 
-    private static SortedSet<string> AutoLogoFiles(InfluencedRuntime runtime, string vehicleId)
+    private static SortedSet<string> AutoLogoFiles(InfluencedRuntime runtime, BrandTarget target)
     {
         var files = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var logo in runtime.Layer.Logos)
-            if (logo.Auto && logo.VehicleId == vehicleId)
+        var logos = new List<PlacedLogo>();
+        runtime.Layer.LogosOn(target, logos);
+        foreach (var logo in logos)
+            if (logo.Auto)
                 files.Add($"{logo.Brand}/{logo.LogoFile}");
         return files;
     }
 
     [AgentCommand("influenced.clear",
-        Summary = "Removes placed logos: those on one vessel, or every one.",
+        Summary = "Removes placed logos: those on one vessel, or every one (and every logo on the editor's craft).",
         Params = ["vehicle:string - vessel id (default: every vessel)"])]
     internal static string Clear(string parameters)
     {
@@ -190,8 +217,8 @@ internal static class AgentCommands
             removed = runtime.Layer.RemoveFromVehicle(id, autoOnly: false);
         else
         {
-            removed = runtime.Layer.Logos.Count;
-            runtime.Layer.Remove(runtime.Layer.Logos.ToList());
+            removed = runtime.Layer.Logos.Count + runtime.Layer.EditorLogos.Count;
+            runtime.Layer.Remove(runtime.Layer.Logos.Concat(runtime.Layer.EditorLogos).ToList());
         }
         return new JsonObject { ["removed"] = removed }.ToJsonString();
     }
@@ -208,7 +235,8 @@ internal static class AgentCommands
         var file = p["logo"]?.GetValue<string>() ?? throw new ArgumentException("logo is required");
         var logo = brand.Logos.FirstOrDefault(l => string.Equals(l.FileName, file, StringComparison.OrdinalIgnoreCase))
                    ?? throw new ArgumentException($"no logo '{file}' in {brand.Name}");
-        runtime.Placement.Begin(logo);
+        if (!runtime.Placement.Begin(logo))
+            throw new InvalidOperationException(PlacementMode.NotInEditor);
         return State();
     }
 
