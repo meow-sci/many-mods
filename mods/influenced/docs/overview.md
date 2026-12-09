@@ -94,7 +94,10 @@ they belong to.
   is `Loading` (retried every 4 frames) and not drawn; afterwards the upload is one `TextureLoader.LoadFromMemory`
   of the KTX2. The image keeps the size the player made it, within the card's `MaxImageDimension2D`; an animation's
   atlas is at most 8192 px a side, its frames shrunk (alpha-weighted box filter) until they fit, and a single frame
-  is never shrunk below the card's limit. Loaded once however many logos use it, freed when none does. Thumbnails on the Brands tab are
+  is never shrunk below the card's limit. Loaded once however many logos use it, freed when none does. Measured
+2026-12-09 on AlexPC with a cold cache: branding with RocketWerkz built 55 logos (1024 x 341 and 1024 x 1024) in
+30 to 277 ms each (median 158 ms; they build side by side, each encode using a quarter of the cores), and the 60
+cached images took 3.2 MB on disk. The 12-frame test spinner is a 600 x 800 atlas. Thumbnails on the Brands tab are
   still made at 256 px. An image wider or taller than the graphics card allows (`MaxImageDimension2D`, 32768 px
   on AlexPC) is refused before decoding: its logos are not drawn and the reason is logged (checked 2026-12-09 with
   a 33000 x 64 PNG; a 17000 x 64 one loaded and drew). Past that limit Vulkan's behaviour is undefined.
