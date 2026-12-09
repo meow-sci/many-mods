@@ -98,8 +98,11 @@ craft (48 back from the save) and launches from the editor. Then part edits on a
 `editor.edit`: a reroot onto the fuel tank keeps all 48 logos live; detaching the parachute bay removes its logos
 and only those; the trimmed craft is saved; deleting the capsule removes its logos, and `Undo` (through
 `reflect.call` on `Program.Editor`) brings the capsule back without them; the trimmed design then launches with
-exactly the logos it had when saved. Pictures are of the launched vessels, because the game takes no screenshots
-in the editor. Last run 2026-12-09: 121 of 121 steps passed.
+exactly the logos it had when saved. Last, on another fresh load: moving the tank, turning the capsule and the
+parachute bay keep all 48 logos live, and that design launches with all 48; turning one parachute-bay door
+(a sub-part) removes the bay's logos and only those; scaling the tank removes the tank's. Pictures are of the
+launched vessels, because the game takes no screenshots in the editor. Last run 2026-12-09: 153 of 153 steps
+passed.
 
 To see the editor itself, grab the game window with Win32 `PrintWindow(hwnd, hdc, 3)` (`PW_RENDERFULLCONTENT`):
 it reads the window's own content even when something covers it, after `ui.set {"visible": true}`. A desktop

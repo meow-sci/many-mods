@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.ProjectedDecals;
@@ -88,6 +89,7 @@ internal sealed partial class BrandingLayer
         EnsureDrawCapacity(_editorLogos.Count + 1);
         var matrix = camera != null ? editor.EditingSpace.GetMatrixAsmb2Ego(camera) : default;
         var live = 0;
+        _shapes.Clear();
         for (var i = 0; i < _editorLogos.Count; i++)
         {
             var logo = _editorLogos[i];
@@ -111,7 +113,7 @@ internal sealed partial class BrandingLayer
 
     /// <summary>
     /// Removes the logos whose part an edit took off the craft (deleted, dragged off into a loose group, or undone
-    /// away). Kept simple on purpose: no waiting for the part to come back, no re-mapping onto another part.
+    /// away) or rescaled. Kept simple on purpose: no waiting for the part to come back, no re-mapping onto another part.
     /// </summary>
     private void DropEditorLogos()
     {
@@ -119,7 +121,7 @@ internal sealed partial class BrandingLayer
         Remove(_droppedEditorLogos);
         _droppedEditorLogos.Clear();
         EditorLogosDropped += count;
-        LastDesignEvent = $"Removed {count} logo(s): their part was deleted or taken off the craft.";
+        LastDesignEvent = $"Removed {count} logo(s): their part was deleted, taken off the craft, rescaled or rearranged.";
         Console.WriteLine($"influenced: {LastDesignEvent}");
     }
 
@@ -161,6 +163,7 @@ internal sealed partial class BrandingLayer
             if (part == null || (logo.PartTemplateId.Length > 0 && part.Template.Id != logo.PartTemplateId))
                 continue; // dormant: stays a vessel logo
             logo.EditorPartId = ids.IdOf(TreePart(part));
+            logo.EditorShape = double.NaN;
             logo.VehicleId = EditorTargetId;
             logo.Vehicle = null;
             logo.Part = part;
@@ -273,10 +276,48 @@ internal sealed partial class BrandingLayer
     /// </summary>
     private static bool ResolveInEditor(PlacedLogo logo, VehicleEditor editor, EditorPartIds ids)
     {
-        if (logo.Part is { } part && IsOnCraft(editor, TreePart(part).Tree))
-            return true;
-        logo.Part = FindEditorPart(editor, ids, logo.EditorPartId, logo.SubPartPath, logo.PartTemplateId);
-        return logo.Part != null;
+        if (logo.Part is not { } part || !IsOnCraft(editor, TreePart(part).Tree))
+        {
+            logo.Part = FindEditorPart(editor, ids, logo.EditorPartId, logo.SubPartPath, logo.PartTemplateId);
+            if (logo.Part is not { } found)
+                return false;
+            part = found;
+        }
+        // Moving or turning a whole part carries its logos along (they live in its frame). Rescaling it, or moving,
+        // turning or rescaling any of its sub-parts, changes the surfaces a logo is projected onto, so it removes
+        // the part's logos instead.
+        var shape = ShapeOf(TreePart(part));
+        if (double.IsNaN(logo.EditorShape))
+            logo.EditorShape = shape;
+        return shape == logo.EditorShape;
+    }
+
+    // Shape checksums of this frame, one per part (a part can carry dozens of logos and hundreds of sub-parts).
+    private static readonly Dictionary<Part, double> _shapes = new();
+
+    private static double ShapeOf(Part fullPart)
+    {
+        if (_shapes.TryGetValue(fullPart, out var known))
+            return known;
+        var scale = fullPart.Scale;
+        var sum = scale.X * 17.0 + scale.Y * 19.0 + scale.Z * 23.0;
+        var index = 1;
+        AddSubParts(fullPart, ref sum, ref index);
+        _shapes[fullPart] = sum;
+        return sum;
+
+        static void AddSubParts(Part part, ref double sum, ref int index)
+        {
+            foreach (var sub in part.SubParts)
+            {
+                var p = sub.PositionParentAsmb;
+                var q = sub.Asmb2ParentAsmb;
+                var s = sub.Scale;
+                sum += index++ * (p.X + p.Y * 2.0 + p.Z * 3.0 + q.X * 5.0 + q.Y * 7.0 + q.Z * 11.0 + q.W * 13.0
+                                  + s.X * 17.0 + s.Y * 19.0 + s.Z * 23.0);
+                AddSubParts(sub, ref sum, ref index);
+            }
+        }
     }
 
     private static Part? FindEditorPart(VehicleEditor editor, EditorPartIds ids, int partId, int[] subPartPath,

@@ -70,6 +70,13 @@ internal sealed class PlacedLogo
     /// </summary>
     public int EditorPartId;
 
+    /// <summary>
+    /// Runtime, in the editor: a checksum of its part's shape (the part's scale and every sub-part's place, turn
+    /// and scale within it) when the logo was first seen there; NaN until then. A different checksum later means
+    /// the part was rescaled or rearranged under the logo, which removes it.
+    /// </summary>
+    public double EditorShape = double.NaN;
+
     public bool InEditor => EditorPartId != 0;
     public int TextureHandle = -1;
     public DecalImageState ImageState = DecalImageState.Missing;

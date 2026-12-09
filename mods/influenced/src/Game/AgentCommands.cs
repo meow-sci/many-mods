@@ -98,6 +98,7 @@ internal static class AgentCommands
             ["logos"] = new JsonArray(logos.Select(l => (JsonNode)new JsonObject
             {
                 ["id"] = l.Id, ["part"] = l.Part?.Template.Id ?? l.PartTemplateId, ["partId"] = l.EditorPartId,
+                ["sub"] = string.Join(".", l.SubPartPath),
                 ["logo"] = $"{l.Brand}/{l.LogoFile}", ["auto"] = l.Auto, ["live"] = l.Live,
             }).ToArray()),
         };

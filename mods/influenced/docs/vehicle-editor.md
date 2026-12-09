@@ -112,15 +112,21 @@ thumbnail says so); Auto apply (the Vessel tab's Apply) is. Point 5 is simpler t
 (2026-12-09: "if the decals are impacted, just remove them"): a logo stays only while its part is attached to the
 craft. Deleting a part, or dragging it off the craft (it becomes a loose part group), removes the logos on it and on
 everything hanging from it, at once and for good: undo brings the part back without them. A reroot keeps every
-logo (same parts, same poses; a before and after picture is identical). Undo and redo of other edits keep logos,
-because rebuilt parts keep their editor id. A design loaded as a loose part group brings no logos.
+logo (same parts, same poses; a before and after picture is identical). Moving or turning a whole part (the
+TRANS and ROTATE tools, or its part menu) carries its logos along, since they live in the part's frame. Rescaling
+a part, or moving, turning or rescaling one of its sub-parts, removes every logo on that part: a projected logo
+paints all the sub-part surfaces its box covers, so a sub-part turned inside the part smears it across the ones
+that stayed (seen in the game before this rule). Undo and redo of other edits keep logos, because rebuilt parts
+keep their editor id. A design loaded as a loose part group brings no logos.
 
 | Piece | Where |
 | --- | --- |
 | The pass in editor frames | `DecalPassHook.DrawInEditor` (shared), set by Influenced's layer while it lives. Unscience leaves it off. |
 | Picking parts of any tree | `PartRaycast.TryHitParts(parts, matrix, ray, ...)` (shared); `TryHit(vehicle, ...)` wraps it. |
 | A vessel or the editor's craft | `BrandTarget` (`Of(Vehicle)`, `Of(VehicleEditor)`): id, name, `PartTree`, assembly-to-ego matrix. `AutoBrander.Apply`, `BrandingLayer.RemoveFrom/LogosOn/TryAnchor`, the Vessel tab and `influenced.brand` take one. |
-| Editor logos | `BrandingLayer.Editor.cs`: kept apart from vessel logos (`EditorLogos`, never in `placed-logos.json`), keyed by `EditorPartIds.IdOf(part)` read through `AccessTools.FieldRefAccess<VehicleEditor, EditorPartIds>("_partIds")`. Each frame, a logo whose part is no longer in `EditingSpace.Parts` is looked up once by id on the craft (an undo or redo rebuilt it); not found, it is removed (`DropEditorLogos`, counted in `EditorLogosDropped`). Composed with `EditingSpace.GetMatrixAsmb2Ego`. |
+| Editor logos | `BrandingLayer.Editor.cs`: kept apart from vessel logos (`EditorLogos`, never in `placed-logos.json`), keyed by `EditorPartIds.IdOf(part)` read through `AccessTools.FieldRefAccess<VehicleEditor, EditorPartIds>("_partIds")`. Each frame, a logo whose part is no longer in `EditingSpace.Parts` is looked up once by id on the craft (an undo or redo rebuilt it); not found, it is removed (`DropEditorLogos`, counted in `EditorLogosDropped`). Each logo also keeps a checksum of its part's shape (the part's
+scale and every sub-part's position, rotation and scale within it, `ShapeOf`, computed once per part per frame);
+a changed checksum removes it. 300 idle frames on flexo-1i (57 logos) and the capsule (48) removed none. Composed with `EditingSpace.GetMatrixAsmb2Ego`. |
 | Opening the editor on a vessel | the vessel's logos move into the editor (by part id). Its design tag is marked imported, so a vessel launched from a design does not get the design's logos twice. |
 | Closing the editor | `LaunchHooks.EditorClosed` (the `VehicleEditor.Dispose` postfix, launched or not): each editor logo goes to the vessel whose `Parts` tree holds its part (`ExistingVehicle` after a launch or an edit), re-addressed with fresh `TreePath`s. |
 | Saving | `DesignHooks` postfix on `UncompressedVehicleSave.FromRootPart`: writes `influenced-logos.json` into the save folder and `designs/<name>.json` in the mod's data folder (deleted when the craft has no logos), each logo addressed from the saved tree's root. |
@@ -131,8 +137,9 @@ Answers to the open questions above: the editor's craft is lit like a flown one 
 design's `TreePath`s survive save, reload, launch and an edit round trip (the scenario checks all 48 logos come
 back live each time), and a rerooted, trimmed design saves and launches with exactly the logos it kept; the
 harness gained `editor.open`, `editor.load`, `editor.save`, `editor.exit`, `editor.state`, `editor.parts` and
-`editor.edit` (delete, detach, reroot), and `vehicle.spawn` is the launch-menu path.
+`editor.edit` (delete, detach, reroot, move, rotate, scale, also of one sub-part), and `vehicle.spawn` is the
+launch-menu path.
 
-Not checked in the game yet: moving a part with the TRANS/ROTATE/SCALE gizmo while it is attached (its logos
-should ride along in the part's frame), and sharing a craft folder with another machine.
+Not checked in the game yet: sharing a craft folder with another machine, and a part whose sub-parts the editor
+animates (it would lose its logos at once; none seen so far).
 
