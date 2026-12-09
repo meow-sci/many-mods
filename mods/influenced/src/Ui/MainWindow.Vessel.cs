@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -14,6 +13,7 @@ internal sealed partial class MainWindow
 {
     private readonly ImInputString _vesselFilter = new(64);
     private readonly List<PlacedLogo> _vesselLogos = new();
+    private readonly List<Vehicle> _vesselChoices = new();
     private string _vesselId = "";
     private int _level = -1;
 
@@ -63,11 +63,14 @@ internal sealed partial class MainWindow
 
         _vesselLogos.Clear();
         if (vehicle != null)
-            foreach (var logo in _runtime.Layer.Logos)
-                if (logo.VehicleId == vehicle.Id)
-                    _vesselLogos.Add(logo);
+        {
+            var logos = _runtime.Layer.Logos; // an interface: index it, a foreach would box its enumerator
+            for (var i = 0; i < logos.Count; i++)
+                if (logos[i].VehicleId == vehicle.Id)
+                    _vesselLogos.Add(logos[i]);
+        }
         ImGui.Spacing();
-        ConsoleWidgets.RegionHeader($"Logos on Vessel ({_vesselLogos.Count})");
+        CountedHeader("Logos on Vessel", _vesselLogos.Count);
         DrawVesselLogos();
     }
 
@@ -83,10 +86,13 @@ internal sealed partial class MainWindow
         ImGui.SetNextItemWidth(-1f);
         ImGui.InputTextWithHint("##influenced_vessel_filter", "filter..."u8, _vesselFilter);
         var text = _vesselFilter.ToString().Trim();
-        var vessels = Universe.CurrentSystem?.All.UnsafeAsList().OfType<Vehicle>()
-            .Where(v => !v.IsDisposed)
-            .OrderBy(v => v.Id, StringComparer.OrdinalIgnoreCase)
-            .ToList() ?? [];
+        var vessels = _vesselChoices;
+        vessels.Clear();
+        if (Universe.CurrentSystem?.All.UnsafeAsList() is { } all)
+            foreach (var astronomical in all)
+                if (astronomical is Vehicle { IsDisposed: false } vessel)
+                    vessels.Add(vessel);
+        vessels.Sort(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Id, b.Id));
         for (var i = 0; i < vessels.Count; i++)
         {
             var id = vessels[i].Id;

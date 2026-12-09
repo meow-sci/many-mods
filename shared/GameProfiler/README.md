@@ -35,6 +35,8 @@ Rules it keeps, worth keeping when changing it:
 * `Profiler.GetOrRegisterTag` returns the existing tag after a mod reload, where the `ProfilerTag` constructor
   would throw.
 * Any exception from the profiler turns the rows off and is kept in `Error`; profiling never takes the mod down.
+* `Report` gives each row `allocBytesPerFrame`: managed bytes its zones allocated, averaged per frame (the game
+  counts them per thread). The Statistics tab's Alloc column is the total over the frames it keeps, not per frame.
 * Name main-thread rows like the game's own (`Type.Step`) and GPU rows in words, as the game does.
 * StarMap's `AfterOnFrame` runs outside the profiler's frame; a zone there is not recorded. Zones inside the
   game's own frame (Harmony postfixes on `Program.OnFrameViewports`, StarMap `AfterGui`, the render hooks) are.

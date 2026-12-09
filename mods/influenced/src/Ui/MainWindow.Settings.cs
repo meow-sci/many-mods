@@ -45,8 +45,11 @@ internal sealed partial class MainWindow
         // Logo size spans 5 cm to 100 m, so the slider moves along a log scale: even steps at every size.
         ConsoleWidgets.BeginRow("Logo Size");
         var logSize = (float)Math.Log10(settings.PlaceSizeMetres);
+        Span<char> value = stackalloc char[16];
+        var metres = settings.PlaceSizeMetres;
+        var length = ValueText(value, metres, metres < 10 ? "F2" : "F1", " m");
         if (ConsoleWidgets.SliderFloat("influenced_size", ref logSize, (float)Math.Log10(MinPlaceSize),
-                (float)Math.Log10(MaxPlaceSize), SizeText(settings.PlaceSizeMetres), WidestValue, pending: false))
+                (float)Math.Log10(MaxPlaceSize), value[..length], WidestValue, pending: false))
             settings.PlaceSizeMetres = Math.Clamp(Math.Round(Math.Pow(10, logSize), 2), MinPlaceSize, MaxPlaceSize);
         changed |= ImGui.IsItemDeactivated();
         ConsoleWidgets.ItemTooltip("The size a logo starts at when placed by hand (Q / E change it while placing).");
@@ -54,7 +57,8 @@ internal sealed partial class MainWindow
 
         ConsoleWidgets.BeginRow("Preview Opacity");
         var alpha = (float)settings.PreviewAlpha;
-        if (ConsoleWidgets.SliderFloat("influenced_preview_alpha", ref alpha, 0.1f, 1f, $"{alpha * 100f:0}%", WidestValue,
+        length = ValueText(value, alpha * 100.0, "F0", "%");
+        if (ConsoleWidgets.SliderFloat("influenced_preview_alpha", ref alpha, 0.1f, 1f, value[..length], WidestValue,
                 pending: false))
             settings.PreviewAlpha = Math.Round(alpha, 2);
         changed |= ImGui.IsItemDeactivated();
@@ -84,6 +88,4 @@ internal sealed partial class MainWindow
         if (changed)
             _runtime.SaveSettings();
     }
-
-    private static string SizeText(double metres) => metres < 10 ? $"{metres:0.00} m" : $"{metres:0.0} m";
 }

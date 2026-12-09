@@ -53,7 +53,7 @@ internal sealed partial class MainWindow
         }
 
         ImGui.Spacing();
-        ConsoleWidgets.RegionHeader($"Logos ({brand?.Logos.Count ?? 0})");
+        CountedHeader("Logos", brand?.Logos.Count ?? 0);
         switch (ButtonRow("influenced_logo_buttons", [" Import PNG... ", " Rescan ", " Open Folder "],
                     enabled: brand != null, alwaysEnabledIndex: 1))
         {
@@ -87,9 +87,11 @@ internal sealed partial class MainWindow
         ConsoleWidgets.BeginRow("Thumb Size");
         var em = ImGui.GetFontSize();
         var pixels = ThumbnailSize;
+        Span<char> value = stackalloc char[16];
+        var length = ValueText(value, pixels, "F0", " px");
         if (ConsoleWidgets.SliderFloat("influenced_thumb_size", ref pixels,
                 MathF.Round(em * (float)InfluencedSettings.MinThumbnailScale),
-                MathF.Round(em * (float)InfluencedSettings.MaxThumbnailScale), $"{pixels:0} px", WidestValue,
+                MathF.Round(em * (float)InfluencedSettings.MaxThumbnailScale), value[..length], WidestValue,
                 pending: false))
             _runtime.Settings.ThumbnailScale = pixels / em;
         if (ImGui.IsItemDeactivated())
@@ -260,7 +262,13 @@ internal sealed partial class MainWindow
         var body = ConsoleStyle.FrameHeightPx + (_dialogError.Length > 0 ? ImGui.GetTextLineHeightWithSpacing() * 2f : 0f);
         var size = new float2(24f * em,
             ConsoleStyle.TitlebarHeight + ConsoleStyle.FooterHeight + ConsoleStyle.ContentPaddingPx * 2f + body + em);
-        if (!ConsoleStyle.BeginModal($"influenced-dialog-{_dialog}", title, Signature, size))
+        var id = _dialog switch
+        {
+            Dialog.Create => "influenced-dialog-create",
+            Dialog.Rename => "influenced-dialog-rename",
+            _ => "influenced-dialog-delete",
+        };
+        if (!ConsoleStyle.BeginModal(id, title, Signature, size))
             return;
         var enter = false;
         ConsoleStyle.BeginBody();
@@ -287,7 +295,7 @@ internal sealed partial class MainWindow
         ConsoleStyle.BeginFooter();
         var confirmLabel = _dialog == Dialog.Delete ? "Delete" : "Confirm";
         var spacing = ImGui.GetStyle().ItemSpacing.X;
-        ConsoleStyle.FooterRightAlign(ConsoleWidgets.ButtonWidth("CANCEL") + ConsoleWidgets.ButtonWidth(confirmLabel.ToUpperInvariant()) + spacing);
+        ConsoleStyle.FooterRightAlign(ConsoleWidgets.ButtonWidth("CANCEL") + ConsoleWidgets.ButtonWidth(ButtonText(confirmLabel).Text) + spacing);
         var cancel = Button("Cancel", "Cancel", ButtonKind.Plain, float2.Zero) || ImGui.IsKeyPressed(ImGuiKey.Escape, false);
         ImGui.SameLine(0f, spacing);
         var confirm = Button("Confirm", confirmLabel, _dialog == Dialog.Delete ? ButtonKind.Danger : ButtonKind.Primary,

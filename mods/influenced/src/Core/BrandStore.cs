@@ -86,9 +86,16 @@ public sealed class BrandStore
 
     public IReadOnlyList<Brand> Brands => _brands;
 
+    /// <remarks>A plain loop: the window looks the brand up every frame and must not allocate.</remarks>
     public Brand? Find(string? name)
-        => string.IsNullOrEmpty(name) ? null
-            : _brands.FirstOrDefault(b => string.Equals(b.Name, name, StringComparison.OrdinalIgnoreCase));
+    {
+        if (string.IsNullOrEmpty(name))
+            return null;
+        for (var i = 0; i < _brands.Count; i++)
+            if (string.Equals(_brands[i].Name, name, StringComparison.OrdinalIgnoreCase))
+                return _brands[i];
+        return null;
+    }
 
     /// <summary>The library a brand's logos are imported into (a copy, never overwriting).</summary>
     public SharedFileLibrary Library(Brand brand)

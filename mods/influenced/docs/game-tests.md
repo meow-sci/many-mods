@@ -84,8 +84,11 @@ over a black hull, and flat black on the shaded side at noon.
 
 `tests/game/scenarios/game-profiler.json` checks the profiler rows with 48 logos on the small capsule and the
 Influenced window open: nothing records while the Profiler window is closed; opened for 300 frames
-(`KSA.ProfilerUi.ToggleWindow`, as its menu item does) every row has taken time; closed again, recording stops.
-Last run 2026-12-09: 49 of 49 steps passed (frame 0.023 ms, logos 0.022, window 0.056, draw 0.008, GPU 0.068).
+(`KSA.ProfilerUi.ToggleWindow`, as its menu item does) every row has taken time; then each tab is shown for 320
+frames (longer than the ~300 frames the profiler keeps) and the logos, draw and window rows must allocate 0 bytes a
+frame; closed again, recording stops. Last run 2026-12-09: 70 of 70 steps passed (frame 0.023 ms, logos 0.022,
+window 0.068, draw 0.008, GPU 0.062; 0 bytes a frame on the Vessel, Brands and Settings tabs).
 
-Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path), and a save/reload round trip of
-`placed-logos.json` across a game restart.
+Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path). A save/reload round trip of
+`placed-logos.json` across a game restart was checked by hand on 2026-12-09 (48 logos saved, 48 read back) but has
+no scenario.

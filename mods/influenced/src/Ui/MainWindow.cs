@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -253,7 +254,7 @@ internal sealed partial class MainWindow
     /// </summary>
     private static bool Button(string key, string label, ButtonKind kind, float2 size)
     {
-        var text = label.ToUpperInvariant();
+        var text = ButtonText(label).Text;
         var pressed = kind switch
         {
             ButtonKind.Primary => ConsoleWidgets.PrimaryButton(text, key, size),
@@ -283,12 +284,49 @@ internal sealed partial class MainWindow
             var disabled = !enabled && i != alwaysEnabledIndex;
             if (disabled) ImGui.BeginDisabled();
             var kind = i == dangerIndex ? ButtonKind.Danger : i == primaryIndex ? ButtonKind.Primary : ButtonKind.Plain;
-            if (Button(labels[i].Replace(" ", "").Replace(".", ""), labels[i].Trim(), kind, size))
+            var (key, text) = ButtonText(labels[i]);
+            if (Button(key, text, kind, size))
                 clicked = i;
             if (disabled) ImGui.EndDisabled();
         }
         ImGui.PopID();
         return clicked;
+    }
+
+    private static readonly Dictionary<string, (string Key, string Text)> ButtonTexts = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A button label's <see cref="UiPoints"/> key (no spaces or dots) and its text in capitals, made once per label:
+    /// the window is drawn every frame and allocates nothing while it shows (see docs/overview.md, "Allocations").
+    /// </summary>
+    private static (string Key, string Text) ButtonText(string label)
+    {
+        if (!ButtonTexts.TryGetValue(label, out var texts))
+        {
+            texts = (label.Replace(" ", "").Replace(".", ""), label.Trim().ToUpperInvariant());
+            ButtonTexts[label] = texts;
+        }
+        return texts;
+    }
+
+    /// <summary>
+    /// A slider's value text ("1.20 m") written into <paramref name="buffer"/>; returns its length. TryFormat, not an
+    /// interpolated <c>TryWrite</c>: with a format (<c>{x:0.00}</c>) the interpolation allocates 24 bytes a call.
+    /// </summary>
+    private static int ValueText(Span<char> buffer, double value, string format, string unit)
+    {
+        if (!value.TryFormat(buffer, out var length, format, CultureInfo.InvariantCulture)
+            || length + unit.Length > buffer.Length)
+            return 0;
+        unit.CopyTo(buffer[length..]);
+        return length + unit.Length;
+    }
+
+    /// <summary>A region header "Title (count)", formatted on the stack.</summary>
+    private static void CountedHeader(string title, int count)
+    {
+        Span<char> text = stackalloc char[96];
+        ConsoleWidgets.RegionHeader(text.TryWrite($"{title} ({count})", out var length) ? text[..length] : title);
     }
 
     /// <summary>A combo of the branding amounts in a console row's control column.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
@@ -70,25 +71,68 @@ internal static class PlacedLogoFile
         return logos;
     }
 
+    // Saving reuses one buffer and one writer: a save (after every change, debounced) writes the JSON straight
+    // into them and then to disk, without building entry objects or a string first. Game thread only.
+    private static readonly ArrayBufferWriter<byte> SaveBuffer = new(16 * 1024);
+    private static Utf8JsonWriter? _saveWriter;
+
+    /// <summary>Writes every logo (the same JSON <see cref="Load"/> reads) to a temporary file, then moves it over <paramref name="path"/>.</summary>
     public static void Save(string path, IReadOnlyList<PlacedLogo> logos)
     {
-        var entries = new List<Entry>(logos.Count);
-        foreach (var l in logos)
-            entries.Add(new Entry
-            {
-                Brand = l.Brand, LogoFile = l.LogoFile, ImagePath = l.ImagePath, VehicleId = l.VehicleId,
-                TreePath = l.TreePath, SubPartPath = l.SubPartPath, PartTemplateId = l.PartTemplateId,
-                Position = Vector(l.Position), Normal = Vector(l.Normal), Up = Vector(l.Up), RollDeg = l.RollDeg,
-                FlipX = l.FlipX, FlipY = l.FlipY, Width = l.Width, Height = l.Height, Depth = l.Depth,
-                Alpha = l.Alpha, Auto = l.Auto,
-            });
+        SaveBuffer.ResetWrittenCount();
+        var json = _saveWriter ??= new Utf8JsonWriter(SaveBuffer, new JsonWriterOptions { Indented = true });
+        json.Reset(SaveBuffer);
+        json.WriteStartArray();
+        for (var i = 0; i < logos.Count; i++)
+        {
+            var l = logos[i];
+            json.WriteStartObject();
+            json.WriteString(nameof(Entry.Brand), l.Brand);
+            json.WriteString(nameof(Entry.LogoFile), l.LogoFile);
+            json.WriteString(nameof(Entry.ImagePath), l.ImagePath);
+            json.WriteString(nameof(Entry.VehicleId), l.VehicleId);
+            WriteInts(json, nameof(Entry.TreePath), l.TreePath);
+            WriteInts(json, nameof(Entry.SubPartPath), l.SubPartPath);
+            json.WriteString(nameof(Entry.PartTemplateId), l.PartTemplateId);
+            WriteVector(json, nameof(Entry.Position), l.Position);
+            WriteVector(json, nameof(Entry.Normal), l.Normal);
+            WriteVector(json, nameof(Entry.Up), l.Up);
+            json.WriteNumber(nameof(Entry.RollDeg), l.RollDeg);
+            json.WriteBoolean(nameof(Entry.FlipX), l.FlipX);
+            json.WriteBoolean(nameof(Entry.FlipY), l.FlipY);
+            json.WriteNumber(nameof(Entry.Width), l.Width);
+            json.WriteNumber(nameof(Entry.Height), l.Height);
+            json.WriteNumber(nameof(Entry.Depth), l.Depth);
+            json.WriteNumber(nameof(Entry.Alpha), l.Alpha);
+            json.WriteBoolean(nameof(Entry.Auto), l.Auto);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.Flush();
+
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temp = path + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(entries, Options));
+        using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 1))
+            file.Write(SaveBuffer.WrittenSpan);
         File.Move(temp, path, overwrite: true);
     }
 
-    private static double[] Vector(double3 v) => new[] { v.X, v.Y, v.Z };
+    private static void WriteInts(Utf8JsonWriter json, string name, int[] values)
+    {
+        json.WriteStartArray(name);
+        foreach (var value in values)
+            json.WriteNumberValue(value);
+        json.WriteEndArray();
+    }
+
+    private static void WriteVector(Utf8JsonWriter json, string name, double3 v)
+    {
+        json.WriteStartArray(name);
+        json.WriteNumberValue(v.X);
+        json.WriteNumberValue(v.Y);
+        json.WriteNumberValue(v.Z);
+        json.WriteEndArray();
+    }
 
     private static bool TryVector(double[]? values, out double3 vector)
     {

@@ -1,6 +1,6 @@
 {
   "name": "game-profiler",
-  "description": "Influenced's rows in the game's own profiler (View > Profiler): Influenced.Frame (with Influenced.Logos inside it), Influenced.Window and Influenced.Draw on the main thread and Influenced Logos on the GPU, with the small capsule branded at Influencer level and the Influenced window open. With the Profiler window closed the game records nothing and neither does the mod. The window is opened as its menu item does (KSA.ProfilerUi.ToggleWindow) for 300 frames: every row must have taken time, and influenced.state reads them back from the profiler's own frames. Closing it stops the recording again.",
+  "description": "Influenced's rows in the game's own profiler (View > Profiler): Influenced.Frame (with Influenced.Logos inside it), Influenced.Window and Influenced.Draw on the main thread and Influenced Logos on the GPU, with the small capsule branded at Influencer level and the Influenced window open. With the Profiler window closed the game records nothing and neither does the mod. The window is opened as its menu item does (KSA.ProfilerUi.ToggleWindow) for 300 frames: every row must have taken time, and influenced.state reads them back from the profiler's own frames. Closing it stops the recording again. It also checks that nothing allocates managed memory frame after frame (logos, drawing, and the window on each tab).",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -227,6 +227,108 @@
     },
     {
       "log": "${open.liveCount} live logos, ms on average: frame ${open.gameProfiler.cpu.frame.average} (logos ${open.gameProfiler.cpu.logos.average}), window ${open.gameProfiler.cpu.window.average}, draw ${open.gameProfiler.cpu.draw.average} of a main-thread frame of ${open.gameProfiler.cpu.frame.frameAverage}; GPU ${open.gameProfiler.gpu.logos.average} of a GPU frame of ${open.gameProfiler.gpu.logos.frameAverage}"
+    },
+    {
+      "log": "bytes allocated per frame: frame ${open.gameProfiler.cpu.frame.allocBytesPerFrame} (logos ${open.gameProfiler.cpu.logos.allocBytesPerFrame}), window ${open.gameProfiler.cpu.window.allocBytesPerFrame}, draw ${open.gameProfiler.cpu.draw.allocBytesPerFrame}"
+    },
+    {
+      "log": "steady-state allocations: with logos up and the window open, nothing allocates frame after frame (the profiler keeps about 300 frames, so each tab waits 320)"
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.logos.allocBytesPerFrame",
+        "max": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.draw.allocBytesPerFrame",
+        "max": 0
+      }
+    },
+    {
+      "log": "the window's first frames fill its caches once (button labels, lists); measured from 320 frames on, every tab"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 320
+      }
+    },
+    {
+      "call": "influenced.state",
+      "save": "vessel"
+    },
+    {
+      "log": "Vessel tab: window ${vessel.gameProfiler.cpu.window.average} ms, ${vessel.gameProfiler.cpu.window.allocBytesPerFrame} bytes a frame; logos ${vessel.gameProfiler.cpu.logos.allocBytesPerFrame} bytes a frame"
+    },
+    {
+      "expect": {
+        "path": "vessel.gameProfiler.cpu.window.allocBytesPerFrame",
+        "max": 0
+      }
+    },
+    {
+      "call": "influenced.setup",
+      "params": {
+        "tab": "Brands"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 320
+      }
+    },
+    {
+      "call": "influenced.state",
+      "save": "brands"
+    },
+    {
+      "log": "Brands tab: window ${brands.gameProfiler.cpu.window.average} ms, ${brands.gameProfiler.cpu.window.allocBytesPerFrame} bytes a frame; logos ${brands.gameProfiler.cpu.logos.allocBytesPerFrame} bytes a frame"
+    },
+    {
+      "expect": {
+        "path": "brands.gameProfiler.cpu.window.allocBytesPerFrame",
+        "max": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "brands.gameProfiler.cpu.logos.allocBytesPerFrame",
+        "max": 0
+      }
+    },
+    {
+      "call": "influenced.setup",
+      "params": {
+        "tab": "Settings"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 320
+      }
+    },
+    {
+      "call": "influenced.state",
+      "save": "settings"
+    },
+    {
+      "log": "Settings tab: window ${settings.gameProfiler.cpu.window.average} ms, ${settings.gameProfiler.cpu.window.allocBytesPerFrame} bytes a frame; logos ${settings.gameProfiler.cpu.logos.allocBytesPerFrame} bytes a frame"
+    },
+    {
+      "expect": {
+        "path": "settings.gameProfiler.cpu.window.allocBytesPerFrame",
+        "max": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "settings.gameProfiler.cpu.logos.allocBytesPerFrame",
+        "max": 0
+      }
     },
     {
       "call": "influenced.setup",

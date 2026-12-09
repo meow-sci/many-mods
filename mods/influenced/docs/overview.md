@@ -57,9 +57,16 @@ save slot: a vessel id in two saves shares its logos.
   and composing every logo), `Influenced.Window` (the UI) and `Influenced.Draw` (recording the decal pass) on the
   main thread, and `Influenced Logos` on the GPU (the decal pass). `influenced.state` reports them under
   `gameProfiler`. With 48 logos on the small capsule (2026-12-09, AlexPC): about 0.03 ms of CPU a frame for the
-  logos, 0.01 ms to record the draws and 0.07 ms of GPU, against a 2.4 ms main thread and 6 ms GPU frame. The
-  logos' upkeep allocates about 100 KB a frame (the profiler's Statistics tab, Alloc column), most likely inside
-  the game calls it makes per logo; not yet chased.
+  logos, 0.01 ms to record the draws and 0.07 ms of GPU, against a 2.4 ms main thread and 6 ms GPU frame.
+* **Allocations**: frame after frame nothing allocates managed memory: the logos, the draw recording and the window
+  on every tab measure 0 bytes a frame (`allocBytesPerFrame` in `gameProfiler`, checked by the `game-profiler`
+  scenario). The Statistics tab's Alloc column is a **total over the ~300 frames it keeps**, not a per-frame
+  figure; the "100 KB" once seen under `Influenced.Logos` was a single save of `placed-logos.json`, which now
+  writes with a reused `Utf8JsonWriter` and buffer instead of building entry objects and a string. Keep the
+  per-frame paths free of: LINQ and lambdas that capture, `foreach` over an `IReadOnlyList` (boxes the
+  enumerator; index it), `$"..."` strings (format into a `stackalloc` span) and interpolation with a format
+  (`TryWrite($"{x:0.00}")` allocates 24 bytes; use `TryFormat`, see `MainWindow.ValueText`); cache labels that
+  never change (`MainWindow.ButtonText`). The window's first frames fill those caches once.
 * **Keys**: a prefix on `GameSettings.OnKeyAll` takes W/A/S/D/Q/E/Esc presses while placing (releases pass, so
   flight keys held before are released); skipped while an ImGui text field has focus.
 * **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click

@@ -181,7 +181,7 @@ internal sealed class ProfilerRows
 
         static JsonObject Row(IProfilerSource source, string name, ProfilerTag? tag)
         {
-            var (last, average, frameAverage, frames) = Read(source, tag);
+            var (last, average, frameAverage, frames, allocBytes) = Read(source, tag);
             return new JsonObject
             {
                 ["name"] = name,
@@ -189,6 +189,7 @@ internal sealed class ProfilerRows
                 ["average"] = Math.Round(average, 4),
                 ["frameAverage"] = Math.Round(frameAverage, 3),
                 ["frames"] = frames,
+                ["allocBytesPerFrame"] = Math.Round(allocBytes, 1),
             };
         }
     }
@@ -197,9 +198,11 @@ internal sealed class ProfilerRows
     /// What the profiler holds for <paramref name="tag"/>: the time of its zones in the last complete frame and on
     /// average over the complete frames it keeps (about 300), added up per frame (a row under two parents counts
     /// both), and the average of the whole frame on the same source, ms. Frames is 0 while the source has recorded
-    /// nothing.
+    /// nothing. AllocBytes is the managed memory the row's zones allocated on average per frame (the game counts it per
+    /// thread with <c>GC.GetAllocatedBytesForCurrentThread</c>; always 0 on the GPU). The Statistics tab's Alloc
+    /// column is the total over the frames it keeps, not a per-frame figure.
     /// </summary>
-    internal static (double Last, double Average, double FrameAverage, int Frames) Read(IProfilerSource source,
+    internal static (double Last, double Average, double FrameAverage, int Frames, double AllocBytes) Read(IProfilerSource source,
         ProfilerTag? tag)
     {
         if (tag is null)
@@ -211,7 +214,7 @@ internal sealed class ProfilerRows
 
         // The main thread's current frame is still being written; the GPU's newest frame is complete.
         var skip = ReferenceEquals(source, Profiler.MainThread) ? source.CurrentFrameIndex : -1;
-        double lastMs = 0.0, sum = 0.0, frameSum = 0.0;
+        double lastMs = 0.0, sum = 0.0, frameSum = 0.0, allocSum = 0.0;
         var count = 0;
         for (var f = 0; f < frames.Length; f++)
         {
@@ -221,11 +224,15 @@ internal sealed class ProfilerRows
             if (samples.Length == 0)
                 continue;
             long ticks = 0;
+            ulong alloc = 0;
             foreach (var sample in samples)
             {
-                if (sample.IdIndex == tag.Index)
-                    ticks += sample.Ticks;
+                if (sample.IdIndex != tag.Index)
+                    continue;
+                ticks += sample.Ticks;
+                alloc += sample.AllocatedBytes;
             }
+            allocSum += alloc;
 
             var ms = ProfilerWindowBase.TicksToMs(ticks);
             sum += ms;
@@ -235,7 +242,7 @@ internal sealed class ProfilerRows
                 lastMs = ms;
         }
 
-        return count == 0 ? default : (lastMs, sum / count, frameSum / count, count);
+        return count == 0 ? default : (lastMs, sum / count, frameSum / count, count, allocSum / count);
     }
 }
 
