@@ -24,7 +24,7 @@
     { "call": "influenced.setup", "params": { "brand": "Big Brand", "pngDir": "influenced-test-logos", "copies": 40, "current": true } },
     { "sleep": 3 },
     { "call": "influenced.state", "save": "big" },
-    { "expect": { "path": "big.brands.0.logoCount", "equals": 120 } },
+    { "expect": { "path": "big.currentBrand.logoCount", "equals": 120 } },
     { "expect": { "path": "big.thumbnailsInView", "min": 1 } },
     { "expect": { "path": "big.thumbnailsInView", "max": 40 } },
     { "log": "previews in view with 120 logos: ${big.thumbnailsInView} (on the GPU: ${big.thumbnails})" },

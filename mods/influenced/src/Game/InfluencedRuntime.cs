@@ -20,7 +20,9 @@ internal sealed class InfluencedRuntime : IDisposable
     private readonly List<(string VehicleId, int Frames)> _pendingLaunches = new();
     private InfluencedSettings _settings;
 
-    public InfluencedRuntime(string dataDirectory)
+    /// <param name="dataDirectory">The player's data folder (<see cref="DefaultDataDirectory"/>).</param>
+    /// <param name="shippedBrands">The mod's own <c>brands</c> folder (<see cref="ShippedBrandsDirectory"/>), or null.</param>
+    public InfluencedRuntime(string dataDirectory, string? shippedBrands = null)
     {
         DataDirectory = dataDirectory;
         Directory.CreateDirectory(dataDirectory);
@@ -29,6 +31,12 @@ internal sealed class InfluencedRuntime : IDisposable
             Console.WriteLine($"influenced: {error}");
         Brands = new BrandStore(Path.Combine(dataDirectory, "brands"));
         Brands.Refresh();
+        if (shippedBrands != null && BuiltInBrands.Install(shippedBrands, Brands, _settings.InstalledBuiltInBrands) is
+                { Count: > 0 } installed)
+        {
+            Console.WriteLine($"influenced: installed built-in brand(s): {string.Join(", ", installed)}");
+            SaveSettings();
+        }
         if (Brands.Find(_settings.CurrentBrand) == null && Brands.Brands.Count > 0)
             _settings.CurrentBrand = Brands.Brands[0].Name;
         Layer = new BrandingLayer(Path.Combine(dataDirectory, "placed-logos.json"), Path.Combine(dataDirectory, "designs"))
@@ -73,6 +81,11 @@ internal sealed class InfluencedRuntime : IDisposable
     /// (the test harness runs every game in an instance folder of its own).
     /// </summary>
     public static string DefaultDataDirectory() => Path.Combine(Constants.DocumentsFolderPath, "influenced");
+
+    /// <summary>The brands shipped beside the mod's DLL.</summary>
+    public static string ShippedBrandsDirectory()
+        => Path.Combine(Path.GetDirectoryName(typeof(InfluencedRuntime).Assembly.Location) ?? AppContext.BaseDirectory,
+            "brands");
 
     public void SaveSettings()
     {

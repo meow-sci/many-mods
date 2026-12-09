@@ -27,7 +27,7 @@ harness/ksa-agent stop
 | Command | Does |
 | --- | --- |
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
-spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, renderer error |
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
@@ -62,6 +62,12 @@ worst corner away from 90 degrees over every live logo; both must be 0. Before t
 drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps passed.
 
 Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner).
+
+Built-in brand, checked 2026-12-09 by hand: a new instance (`--instance influenced-fresh`, then removed) started
+with RocketWerkz as its only brand, all 56 logos listed and `InstalledBuiltInBrands` saved; after deleting it
+(`influenced.setup` `removeBrand`) and restarting, it stayed in `.trash` and was not copied back. The default
+instance, which already had brands, got it once on its next start. Branded at tacky and influencer on flexo-1i, its
+logos draw. The unit check `BuiltInBrandsInstallOnce` covers the same rules without the game.
 
 `tests/game/scenarios/window.json` shows the interface and photographs each tab: Brands with the test brand, then
 a brand of 120 logos (at most 40 previews may be in view; last run 33), Vessel (the controlled capsule

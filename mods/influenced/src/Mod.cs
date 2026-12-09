@@ -32,7 +32,8 @@ public sealed class Mod
     {
         try
         {
-            Runtime = new InfluencedRuntime(InfluencedRuntime.DefaultDataDirectory());
+            Runtime = new InfluencedRuntime(InfluencedRuntime.DefaultDataDirectory(),
+                InfluencedRuntime.ShippedBrandsDirectory());
             InfluencedProfiler.Rows.Register();
             Patcher.Patch(Runtime);
         }

@@ -21,6 +21,8 @@
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
+    <!-- Built-in brands, copied into the player's brands once (src/Core/BuiltInBrands.cs). -->
+    <ModContent Include="brands/**/*.png" ModPath="brands/%(RecursiveDir)%(Filename)%(Extension)" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.Memory;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Ktx;Brutal.ShaderC;Planet.Core;Planet.Render.Core;BepuUtilities" />
   </ItemGroup>
   <!-- Shared as source (docs/shared-code.md): the projected-decal renderer (with unscience's graffiti; import it after

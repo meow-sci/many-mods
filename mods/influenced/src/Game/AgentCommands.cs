@@ -37,6 +37,10 @@ internal static class AgentCommands
                     ["chosen"] = l.Chosen.ToString(), ["orientation"] = l.Orientation.ToString(),
                 }).ToArray()),
             }).ToArray()),
+            // The current brand, so a check does not depend on which other brands sort first.
+            ["currentBrand"] = runtime.Brands.Find(runtime.Settings.CurrentBrand) is { } current
+                ? new JsonObject { ["name"] = current.Name, ["logoCount"] = current.Logos.Count }
+                : null,
             ["placingActive"] = placement.Active,
             ["placing"] = placement.Active
                 ? new JsonObject

@@ -19,9 +19,10 @@ assembly `MeowSci.Influenced`.
 | Path | What it is |
 | --- | --- |
 | `Influenced.csproj` | the mod (all of `src/`), staged to `artifacts/stage/influenced` |
-| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, by level), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders) |
+| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, by level), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders), `BuiltInBrands` (shipped brands, installed once) |
 | `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save; `BrandingLayer.Editor.cs` the editor's craft and designs), `BrandTarget` (a vessel or the editor's craft), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `DesignHooks` (design save and load), `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
 | `src/Ui/` | `MainWindow` (a partial class per tab: Brands, Vessel, Settings), `ThumbnailCache` (ImGui logo thumbnails), `OsFolder` (opens a folder in the OS file browser) |
+| `brands/RocketWerkz/` | the built-in brand's PNGs, shipped as `brands/` in the mod folder (`ModContent` in the project) |
 | `tests/Influenced.Tests` | game-free checks of `src/Core` and `SharedFileLibrary`; run in CI |
 | `tests/game/` | harness scenarios, test vehicles and test logos ([game tests](game-tests.md)) |
 | `tools/make-test-logos.py` | writes the test logos (standard library only) |
@@ -39,6 +40,13 @@ Shared source: `shared/GameProfiler` (rows in the game's profiler), `shared/Proj
 the fallback for the player's own saves. Both store the brand and logo file name, not an image path, so a shared
 craft folder works where the same brand exists.
 Writes are atomic (temp file, then replace).
+
+Built-in brands: the mod folder's `brands/<name>/` (beside the DLL) holds brands shipped with the mod, today
+RocketWerkz (56 PNGs, 2400 x 800 and 1600 x 1600). At start `BuiltInBrands.Install` copies each one not yet named
+in `settings.json`'s `InstalledBuiltInBrands` into the player's `brands/` (assembled in a hidden
+`.installing-<name>` folder, then moved into place) and records it, so it arrives once, for new players and on an
+update alike, and nothing protects it: a rename, a changed logo or a delete is never undone. A player brand
+already called that is left alone and counts as installed. A new brand shipped later arrives the same way.
 A logo is anchored to the sub-part its ray hit, in that sub-part's own frame. That frame carries the part's scale
 (flexo-1i has sub-parts scaled 11.8 x 2.2 x 2.2), so logos are composed with
 `DecalFrame.TryComposeOnScaledSurface`, which builds them in ego at their size in metres. A logo that spans

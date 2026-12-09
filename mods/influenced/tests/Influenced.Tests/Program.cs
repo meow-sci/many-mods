@@ -27,6 +27,7 @@ internal static class Program
         ("brands are created, listed with logo sizes, renamed and trashed", BrandStoreLifecycle),
         ("brand names that would escape the folder are refused", BrandNameValidation),
         ("a logo's chosen orientation is remembered across refreshes", OrientationPersists),
+        ("built-in brands install once and stay deleted, renamed or edited", BuiltInBrandsInstallOnce),
     ];
 
     private static int Main()
@@ -234,12 +235,14 @@ internal static class Program
         using var dir = new TempDir();
         var path = Path.Combine(dir.Path, "settings.json");
         var missing = InfluencedSettings.Load(path, out var error);
-        True(error == null && !missing.AutoApplyEnabled && missing.AutoApplyLevel == BrandingLevel.Tasteful, "defaults");
+        True(error == null && !missing.AutoApplyEnabled && missing.AutoApplyLevel == BrandingLevel.Tasteful
+             && missing.InstalledBuiltInBrands.Count == 0, "defaults");
 
         var settings = new InfluencedSettings
         {
             CurrentBrand = "Meow Cola", AutoApplyEnabled = true, AutoApplyLevel = BrandingLevel.Influencer,
             PlaceSizeMetres = 3.5, PreviewAlpha = 0.4, StayInPlaceMode = true, ThumbnailScale = 9.5,
+            InstalledBuiltInBrands = ["RocketWerkz"],
         };
         settings.Save(path);
         True(File.ReadAllText(path).Contains("\"Influencer\""), "level saved by name");
@@ -247,13 +250,13 @@ internal static class Program
         True(error == null, "loads");
         True(loaded.CurrentBrand == "Meow Cola" && loaded.AutoApplyEnabled && loaded.AutoApplyLevel == BrandingLevel.Influencer
              && loaded.PlaceSizeMetres == 3.5 && loaded.PreviewAlpha == 0.4 && loaded.StayInPlaceMode
-             && loaded.ThumbnailScale == 9.5, "round trip");
+             && loaded.ThumbnailScale == 9.5 && loaded.InstalledBuiltInBrands.SequenceEqual(["RocketWerkz"]), "round trip");
 
-        var bad = new InfluencedSettings { PlaceSizeMetres = double.NaN, PreviewAlpha = 7, CurrentBrand = null!, ThumbnailScale = 99 };
+        var bad = new InfluencedSettings { PlaceSizeMetres = double.NaN, PreviewAlpha = 7, CurrentBrand = null!, ThumbnailScale = 99, InstalledBuiltInBrands = null! };
         bad.Sanitize();
         True(double.IsFinite(bad.PlaceSizeMetres) && bad.PlaceSizeMetres > 0, "size sanitised");
         True(bad.PreviewAlpha is >= 0 and <= 1, "alpha sanitised");
-        True(bad.CurrentBrand != null, "brand sanitised");
+        True(bad.CurrentBrand != null && bad.InstalledBuiltInBrands != null, "brand and installed list sanitised");
         True(bad.ThumbnailScale == InfluencedSettings.MaxThumbnailScale, "thumb size clamped");
 
         File.WriteAllText(path, "{ \"AutoApplyEnabled\": true, \"AutoApplyLevel\": \"NotTasteful\" }");
@@ -324,6 +327,43 @@ internal static class Program
         again.Refresh();
         var logo = again.Find("B")!.Logos[0];
         True(logo.Chosen == LogoOrientation.Square && logo.Orientation == LogoOrientation.Square, "chosen square kept");
+    }
+
+    private static void BuiltInBrandsInstallOnce()
+    {
+        using var shipped = new TempDir();
+        using var player = new TempDir();
+        Directory.CreateDirectory(Path.Combine(shipped.Path, "Rocket Co"));
+        WritePng(Path.Combine(shipped.Path, "Rocket Co", "wide.png"), 300, 100);
+        WritePng(Path.Combine(shipped.Path, "Rocket Co", "square.png"), 100, 100);
+        File.WriteAllText(Path.Combine(shipped.Path, "Rocket Co", "readme.txt"), "not shipped");
+        var store = new BrandStore(player.Path);
+        store.Refresh();
+        var installed = new List<string>();
+
+        Equal(1, BuiltInBrands.Install(shipped.Path, store, installed).Count, "first start installs it");
+        True(store.Find("rocket co")?.Logos.Count == 2, "both logos, listed straight away");
+        True(!File.Exists(Path.Combine(player.Path, "Rocket Co", "readme.txt")), "only PNGs copied");
+        True(!Directory.EnumerateDirectories(player.Path, ".installing-*").Any(), "no staging folder left");
+        Equal(0, BuiltInBrands.Install(shipped.Path, store, installed).Count, "second start does nothing");
+
+        store.DeleteLogo(store.Find("Rocket Co")!.Logos[0], out _);
+        BuiltInBrands.Install(shipped.Path, store, installed);
+        Equal(1, store.Find("Rocket Co")!.Logos.Count, "a deleted logo stays deleted");
+        store.Delete(store.Find("Rocket Co")!, out _);
+        BuiltInBrands.Install(shipped.Path, store, installed);
+        True(store.Find("Rocket Co") == null, "a deleted brand stays deleted");
+
+        // A player who already has a brand of that name keeps theirs untouched.
+        using var other = new TempDir();
+        var mine = new BrandStore(other.Path);
+        mine.Create("ROCKET CO", out _);
+        WritePng(Path.Combine(mine.Find("ROCKET CO")!.Directory, "mine.png"), 100, 100);
+        mine.Refresh();
+        var none = new List<string>();
+        BuiltInBrands.Install(shipped.Path, mine, none);
+        True(mine.Find("Rocket Co")!.Logos.Single().FileName == "mine.png" && none.Count == 1, "own brand kept, marked installed");
+        Equal(0, BuiltInBrands.Install(Path.Combine(shipped.Path, "missing"), mine, none).Count, "no shipped folder is fine");
     }
 
     private static void WritePng(string path, int width, int height)

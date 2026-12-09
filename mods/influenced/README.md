@@ -10,6 +10,10 @@ Open **Mods > Influenced**.
 
 Every tab shares one **Brand** selection, and the window remembers it.
 
+Influenced comes with one brand, **RocketWerkz**, so there is something to put on a vessel straight away. It is
+added to your brands the first time the mod starts and is yours from then on: rename it, change its logos or
+delete it, and it does not come back.
+
 **Brands tab.** **Create New**, **Rename** and **Delete** manage brands (a deleted brand's folder moves to
 `brands/.trash`). **Import PNG...** adds a logo; or drop PNG files into the brand's folder (**Open Folder**) and
 press **Rescan**. Each logo's shape (horizontal, vertical or square) is worked out from the image and shown
@@ -63,7 +67,8 @@ what they cost, open **View > Profiler**: Influenced's rows are `Influenced.Fram
 
 Everything lives in `Documents/My Games/Kitten Space Agency/influenced/`:
 
-* `brands/<brand>/*.png`: each brand's logos; `brand.json` there keeps shapes you chose.
+* `brands/<brand>/*.png`: each brand's logos; `brand.json` there keeps shapes you chose. RocketWerkz is copied
+  here from the mod's own `brands/` folder once.
 * `settings.json`: the settings above.
 * `placed-logos.json`: every logo on every vessel, by vessel id. Logos are not stored in a save game, so two saves
   with a vessel of the same id share its logos.

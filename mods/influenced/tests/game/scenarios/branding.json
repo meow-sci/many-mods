@@ -5,7 +5,7 @@
     { "call": "game.state", "save": "before" },
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "influenced.setup", "params": { "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tasteful", "size": 1.2, "window": false }, "save": "setup" },
-    { "expect": { "path": "setup.brands.0.logoCount", "equals": 3 } },
+    { "expect": { "path": "setup.currentBrand.logoCount", "equals": 3 } },
     { "call": "influenced.clear" },
 
     { "log": "the small capsule" },

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -86,6 +87,12 @@ public sealed class InfluencedSettings
     /// <summary>Side of a logo preview on the Brands tab, in text heights (so it follows the interface scale).</summary>
     public double ThumbnailScale { get; set; } = 6.0;
 
+    /// <summary>
+    /// Built-in brands already copied into the player's brands (see <see cref="BuiltInBrands"/>), so one the player
+    /// deleted or renamed is not copied back.
+    /// </summary>
+    public List<string> InstalledBuiltInBrands { get; set; } = new();
+
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     /// <summary>Reads settings from <paramref name="path"/>; defaults when it is missing or unreadable.</summary>
@@ -122,6 +129,7 @@ public sealed class InfluencedSettings
     public void Sanitize()
     {
         CurrentBrand ??= "";
+        InstalledBuiltInBrands ??= new List<string>();
         if (!Enum.IsDefined(AutoApplyLevel))
             AutoApplyLevel = BrandingLevel.Tasteful;
         PlaceSizeMetres = double.IsFinite(PlaceSizeMetres) ? Math.Clamp(PlaceSizeMetres, 0.05, 100.0) : 2.0;
