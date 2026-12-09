@@ -108,7 +108,7 @@ type marks it required. This is the map.
 | Vehicles | `vehicle.list`, `vehicle.info`, `vehicle.control`, `vehicle.destroy`, `vehicle.refill` | What exists, full telemetry, which one is controlled. |
 | Placement | `vehicle.place`, `vehicle.setOrbit`, `vehicle.setAttitude`, `vehicle.land`, `vehicle.release`, `vehicle.waitUntil`, `vehicle.protect` | Putting a vehicle in a flight condition and keeping it there; see below. |
 | Designs | `vehicle.saves`, `vehicle.spawn` | The vehicle designs the game knows and launching one. |
-| Editor | `editor.state`, `editor.open`, `editor.load`, `editor.save`, `editor.exit` | The vehicle editor: opening it on a new craft or the controlled vessel, loading and saving designs, leaving it with or without a launch; see below. |
+| Editor | `editor.state`, `editor.open`, `editor.load`, `editor.save`, `editor.parts`, `editor.edit`, `editor.exit` | The vehicle editor: opening it on a new craft or the controlled vessel, loading and saving designs, listing and editing parts, leaving it with or without a launch; see below. |
 | Flying | `vehicle.controls`, `vehicle.engine`, `vehicle.stage`, `vehicle.input`, `vehicle.unlockControls` | Engines, throttle, staging, and any of the game's vehicle input actions. |
 | Camera | `camera.get`, `camera.orbit`, `camera.mode`, `camera.turn` | An orbit camera around any vehicle or body, by frame, azimuth, elevation and distance; turning the camera where it stands (looking out of a window in IVA). |
 | Capture | `capture.screenshot` | A PNG of the frame. |
@@ -234,7 +234,10 @@ one. `editor.save {"name": "<name>"}` saves the craft through the game's own `Un
 (replacing a design of that name) and returns its folder. `editor.exit` leaves without the unsaved-changes
 prompt; `launch: true` launches the craft at the editor's chosen site as its Launch button does. Editing a vessel
 takes the changes back to flight either way. `editor.state` reports the editor, its craft (parts, loose groups,
-unsaved changes) and the saved designs. Undo and redo have no command: `reflect.call {"path": "KSA.Program.Editor",
+unsaved changes) and the saved designs. `editor.parts` lists the craft and each loose part group with its root and
+every part's editor id (the id the editor keeps through undo and redo), template and parent. `editor.edit
+{"action": "delete" | "detach" | "reroot", "part": <editor id>}` does what the Bin, dragging a part off the craft,
+and the part menu's Reroot do, recorded for undo, and returns `editor.parts`. Undo and redo have no command: `reflect.call {"path": "KSA.Program.Editor",
 "method": "Undo"}` (or `Redo`) does it.
 
 Flight commands (`time.set`, `vehicle.place` and the like) refuse while the editor is open, so a scenario that

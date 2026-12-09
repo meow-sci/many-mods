@@ -1,7 +1,7 @@
 # Update log
 
 ## 2026-12-09
-* **Update**: BRIDGE.md adds the `editor.*` commands, how to undo and redo, and why the game takes no screenshots in the editor.
+* **Update**: BRIDGE.md adds the `editor.*` commands (parts listing and edits too), how to undo and redo, and why the game takes no screenshots in the editor.
 
 ## 2026-12-08
 * **Update**: HARNESS.md and BRIDGE.md say what has been run on Windows 11 with the installed game, how the harness
