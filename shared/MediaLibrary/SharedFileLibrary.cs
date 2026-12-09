@@ -81,18 +81,29 @@ public sealed class SharedFileLibrary
         return Directory.Exists(home) ? home : Directory.GetCurrentDirectory();
     }
 
-    public IReadOnlyList<(string Label, string Path)> QuickLinks()
+    /// <summary>The well-known folders (home, desktop, downloads, pictures) and this library, then every ready drive.</summary>
+    public IReadOnlyList<(string Label, string Path)> QuickLinks() => Places().Concat(Drives()).ToList();
+
+    /// <summary>The well-known folders that exist (home, desktop, downloads, pictures) and this library's folder.</summary>
+    public IReadOnlyList<(string Label, string Path)> Places()
     {
         var links = new List<(string, string)>();
-        void Add(string label, string path) { if (Directory.Exists(path)) links.Add((label,path)); }
+        void Add(string label, string path) { if (Directory.Exists(path)) links.Add((label, path)); }
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         Add("Home", home);
         Add("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.Desktop));
         Add("Downloads", Path.Combine(home, "Downloads"));
         Add("Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
         Add($"{Label} Library", DirectoryPath);
+        return links;
+    }
+
+    /// <summary>The ready drives (Windows only; elsewhere none).</summary>
+    public IReadOnlyList<(string Label, string Path)> Drives()
+    {
+        var links = new List<(string, string)>();
         if (OperatingSystem.IsWindows())
-            try { foreach (var drive in DriveInfo.GetDrives()) if (drive.IsReady) Add(drive.Name, drive.RootDirectory.FullName); }
+            try { foreach (var drive in DriveInfo.GetDrives()) if (drive.IsReady) links.Add((drive.Name, drive.RootDirectory.FullName)); }
             catch (IOException) { }
         return links;
     }

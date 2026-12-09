@@ -5,8 +5,8 @@ consumer as source:
 
 | File | What it is |
 | --- | --- |
-| `SharedFileLibrary.cs` | a folder of imported files of given extensions: scan, import (copy, never overwrite, size limit), quick links |
-| `LibraryFileBrowser.cs` | an ImGui window to browse the disk and import one file into a `SharedFileLibrary` |
+| `SharedFileLibrary.cs` | a folder of imported files of given extensions: scan, import (copy, never overwrite, size limit), quick links (`Places`: home, desktop, downloads, pictures and the library; `Drives`) |
+| `LibraryFileBrowser.cs` | an ImGui window to browse the disk and import one file into a `SharedFileLibrary`. Places and drives are two rows of buttons that wrap to the window's width. Setting `ConsoleSignature` draws it in the game's console style (`KSA.ConsoleStyle` shell, `KSA.ConsoleWidgets` buttons, Cancel and Import in the footer), allocating nothing a frame; Influenced does, unscience keeps the plain window |
 
 Consumers import `MediaLibrary.props`:
 
