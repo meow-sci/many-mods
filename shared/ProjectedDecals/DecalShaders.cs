@@ -9,7 +9,7 @@ internal static class DecalShaders
 {
     /// <summary>
     /// The push block, spelled identically in both stages (Vulkan requires the layouts to match).
-    /// Each vec4 is one COLUMN of the row-vector 3×4 matrix — see <c>DecalRenderer.DecalPush</c>. 120 bytes, inside the 128-byte Vulkan minimum.
+    /// Each vec4 is one COLUMN of the row-vector 3×4 matrix — see <c>DecalRenderer.DecalPush</c>. 128 bytes, the Vulkan minimum: full.
     /// </summary>
     private const string PushBlock =
         """
@@ -19,9 +19,14 @@ internal static class DecalShaders
             uint texId;
             float alpha;
             float brightness;
-            float normalCutoff;
-            vec2 uvScale;
+            uint tint;
+            vec2 uvMul;
+            vec2 uvAdd;
         } dc;
+
+        // Below this cosine between the receiving surface and the decal's outward axis the decal fades out and then
+        // stops drawing: a projected decal stretches without bound at grazing angles, and this cut-off hides it.
+        const float NormalCutoff = 0.2;
         """;
 
     /// <summary>
@@ -190,7 +195,7 @@ internal static class DecalShaders
               }
               float facing = dot(n, axisZ);
               // Negated again: a NaN normal must discard, not sail through as "not less than".
-              if (!(facing >= dc.normalCutoff)) discard;
+              if (!(facing >= NormalCutoff)) discard;
 
               // Debug: an 8x8 magenta checker in decal space proves the box, the reverse-Z
               // reconstruction and the NDC convention without involving any art.
@@ -202,15 +207,28 @@ internal static class DecalShaders
                   return;
               }
 
-              // Sampler 0 is the bindless table's linear-clamped, full-mip sampler. PNG row 0 is
-              // the TOP, so v is flipped to keep decal +y pointing at the top of the image.
-              // uvScale mirrors the lookup (never the box): (-1, 1) flips the image left-right.
-              vec4 texel = SAMPLE_TEXTURE(dc.texId, 0, pDec.xy * dc.uvScale * vec2(1.0, -1.0) + 0.5);
+              // Sampler 0 is the bindless table's linear-clamped, full-mip sampler. uvMul and uvAdd carry the
+              // image's v flip (row 0 is the top), a mirror (never the box) and the rect drawn (an animation frame).
+              vec4 texel = SAMPLE_TEXTURE(dc.texId, 0, pDec.xy * dc.uvMul + dc.uvAdd);
               if (texel.a < 0.004) discard;
 
               vec3 lit = LightDecal(pow(texel.rgb, vec3(2.2)), pEgo, n) * dc.brightness;
+              // The tint (a highlight) is an overlay on what the screen shows, not on HDR light: a sunlit white is
+              // many times the level the game's tonemap already shows as white, so a plain mix would still clip to
+              // white. The mix happens on a copy compressed to the screen's range and gamma (ShownWhite is about the
+              // level the tonemap shows as mid-bright), at the pixel's own brightness with a floor so it shows in
+              // shadow, and is expanded back.
+              vec4 tint = unpackUnorm4x8(dc.tint);
+              if (tint.a > 0.0)
+              {
+                  const float ShownWhite = 0.6;
+                  vec3 shown = pow(lit / (ShownWhite + lit), vec3(1.0 / 2.2));
+                  float peak = max(max(shown.r, shown.g), max(shown.b, 0.3));
+                  shown = pow(min(mix(shown, tint.rgb * peak, tint.a), vec3(0.995)), vec3(2.2));
+                  lit = ShownWhite * shown / (1.0 - shown);
+              }
               outColor = vec4(lit,
-                  texel.a * dc.alpha * smoothstep(dc.normalCutoff, dc.normalCutoff + 0.2, facing));
+                  texel.a * dc.alpha * smoothstep(NormalCutoff, NormalCutoff + 0.2, facing));
           }
           """;
 }

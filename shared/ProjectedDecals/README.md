@@ -6,7 +6,7 @@ depth and samples the image where that position falls inside the cube. Compiled 
 
 | File | What it is |
 | --- | --- |
-| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse, bindless texture id, alpha, brightness, UV scale (negative mirrors) |
+| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse, bindless texture id, alpha, brightness, UV scale (negative mirrors), the part of the image to draw (`UvRect`, zero = all of it) and a tint laid over it (`Tint`, w = amount, 0 = none) |
 | `DecalFrame.cs` | composes a `DecalDraw` from a surface point, normal, "up" hint, roll and size in a parent frame (a part, a body) |
 | `DecalRenderer.cs` | the Vulkan pipeline and unit-cube buffers; `RecordPass` draws a span of `DecalDraw`s |
 | `DecalShaders.cs` | the GLSL, compiled at run time with the game's shader includes |
@@ -35,7 +35,7 @@ Rules the pass relies on, worth keeping when changing it:
   of the reconstructed position are the fallback where the buffer holds its clear value; they are flat per
   triangle, so lighting with them showed a curved hull's facets. `NormalTextureForSampling` allocates an array on
   every call, so the renderer looks the image up once per pre-pass target. Either normal is turned to face the
-  camera; a pixel is painted only where it faces the decal's +z (within `NormalCutoff`). A box deeper than the
+  camera; a pixel is painted only where it faces the decal's +z (within the shader's `NormalCutoff`). A box deeper than the
   hull therefore paints only the side it was put on, not the far wall behind it.
 * A part's (or sub-part's) matrix carries its `Scale`, often non-uniform (stretched tanks) and possibly
   mirrored. Compose a decal on a part with `DecalFrame.TryComposeOnScaledSurface`: it takes the point, the normal
@@ -55,5 +55,13 @@ Rules the pass relies on, worth keeping when changing it:
   after sunset or in shadow they glowed far brighter than the hull. When a KSA upgrade changes the part
   lighting, follow it here; `mods/influenced/tests/game/scenarios/lighting.json` photographs noon, sunset, dusk
   and night to compare.
+
+* The push constants fill the 128 bytes Vulkan guarantees: the decal matrix (64), `uint` texture id, alpha,
+  brightness, the tint packed as RGBA8 (`uint`), and the image mapping as `uvMul`/`uvAdd` (flip and `UvRect`
+  folded together on the CPU). Anything more goes in a buffer, not the push block; `NormalCutoff` lives in the
+  shader for that reason.
+* The tint is mixed on a copy of the lit colour compressed to the screen's range and gamma (`ShownWhite`), not
+  on the HDR value: a sunlit white is many times what the tonemap shows as white, so a plain 25 % mix left it
+  white. Unscience never sets a tint.
 
 Changes here rebuild both mods (both workflows watch `shared/ProjectedDecals/**`).

@@ -31,6 +31,15 @@ internal struct DecalDraw
     /// </summary>
     public float2 UvScale;
 
+    /// <summary>
+    /// The part of the image drawn, in texture coordinates (v down): x, y = top-left, z, w = size. A zero size (the
+    /// default) is the whole image. One frame of an animation strip, for example.
+    /// </summary>
+    public float4 UvRect { get; set; }
+
+    /// <summary>A colour laid over the decal after lighting: rgb, and w = how much (0 = none, the default).</summary>
+    public float4 Tint { get; set; }
+
     /// <summary>Distance from the camera to the decal origin, metres (for the caller's cull).</summary>
     public double DistanceEgo;
 }

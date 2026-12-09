@@ -38,15 +38,8 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// <summary>Sentinel texId that makes the shader draw a magenta checker instead of sampling.</summary>
     private const uint DebugTextureId = uint.MaxValue;
 
-    /// <summary>
-    /// Below this cosine between the receiving surface and the decal's outward axis the decal
-    /// fades out and then stops drawing: a projected decal stretches without bound at grazing
-    /// angles, and this is the standard cut-off that hides it.
-    /// </summary>
-    private const float NormalCutoff = 0.2f;
-
-    /// <summary>Push-constant block size in bytes — 6 × vec4 + 4 × 4 B + vec2, inside the 128 B Vulkan minimum.</summary>
-    private const int PushConstantBytes = 120;
+    /// <summary>Push-constant block size in bytes: 6 × vec4 + 4 × 4 B + 2 × vec2, exactly the 128 B Vulkan minimum.</summary>
+    private const int PushConstantBytes = 128;
 
     /// <summary>Indices in the unit cube (12 triangles).</summary>
     private const int CubeIndexCount = 36;
@@ -70,8 +63,13 @@ internal sealed unsafe class DecalRenderer : IDisposable
         public uint TextureId;
         public float Alpha;
         public float Brightness;
-        public float NormalCutoffCos;
-        public float2 UvScale;
+
+        /// <summary><see cref="DecalDraw.Tint"/> packed as RGBA8 (unpackUnorm4x8 in the shader).</summary>
+        public uint Tint;
+
+        /// <summary>Decal-space xy → texture uv: <c>uv = xy * UvMul + UvAdd</c> (flip, v down and the drawn rect).</summary>
+        public float2 UvMul;
+        public float2 UvAdd;
     }
 
     private readonly Renderer _renderer;
@@ -493,10 +491,36 @@ internal sealed unsafe class DecalRenderer : IDisposable
         TextureId = debug ? DebugTextureId : draw.TextureId,
         Alpha = draw.Alpha,
         Brightness = draw.Brightness,
-        NormalCutoffCos = NormalCutoff,
-        // A zero scale (a default-constructed draw) would collapse the lookup to one texel.
-        UvScale = new float2(draw.UvScale.X == 0 ? 1f : draw.UvScale.X, draw.UvScale.Y == 0 ? 1f : draw.UvScale.Y),
+        Tint = PackUnorm(draw.Tint),
+        UvMul = UvMul(in draw),
+        UvAdd = UvAdd(in draw),
     };
+
+    // Decal space is [-0.5, 0.5]; image row 0 is the TOP, so v runs against decal +y. Within the rect (default: the
+    // whole image) uv = rect.xy + (xy * flip * (1, -1) + 0.5) * rect.zw. A zero scale or size (a default-constructed
+    // draw) would collapse the lookup to one texel, so it reads as 1.
+    private static float2 RectSize(ref readonly DecalDraw draw)
+        => draw.UvRect.Z == 0 || draw.UvRect.W == 0 ? new float2(1f, 1f) : new float2(draw.UvRect.Z, draw.UvRect.W);
+
+    private static float2 UvMul(ref readonly DecalDraw draw)
+    {
+        var size = RectSize(in draw);
+        return new float2((draw.UvScale.X == 0 ? 1f : draw.UvScale.X) * size.X,
+            -(draw.UvScale.Y == 0 ? 1f : draw.UvScale.Y) * size.Y);
+    }
+
+    private static float2 UvAdd(ref readonly DecalDraw draw)
+    {
+        var size = RectSize(in draw);
+        var whole = draw.UvRect.Z == 0 || draw.UvRect.W == 0;
+        return new float2((whole ? 0f : draw.UvRect.X) + 0.5f * size.X, (whole ? 0f : draw.UvRect.Y) + 0.5f * size.Y);
+    }
+
+    private static uint PackUnorm(float4 c)
+    {
+        static uint Byte(float v) => (uint)MathF.Round(Math.Clamp(v, 0f, 1f) * 255f);
+        return Byte(c.X) | Byte(c.Y) << 8 | Byte(c.Z) << 16 | Byte(c.W) << 24;
+    }
 
     /// <summary>One column of a row-vector matrix — see <see cref="DecalPush"/> for why.</summary>
     private static float4 Column(ref readonly float4x4 matrix, int index) => index switch
