@@ -92,6 +92,7 @@ internal sealed partial class MainWindow
         if (ImGui.IsItemDeactivatedAfterEdit())
             _runtime.SaveSettings();
         EndFormTable();
+        ImGui.TextDisabled("Right click icon to change settings");
     }
 
     /// <summary>
