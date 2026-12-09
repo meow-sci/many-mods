@@ -48,6 +48,10 @@ internal static class AgentCommands
                 }
                 : null,
             ["windowVisible"] = runtime.Window.Visible,
+            ["windowTab"] = runtime.Window.Tab.ToString(),
+            ["windowRect"] = new JsonArray(runtime.Window.LastRect.X, runtime.Window.LastRect.Y,
+                runtime.Window.LastRect.Z, runtime.Window.LastRect.W),
+            ["thumbnails"] = runtime.Thumbnails.Count,
             ["status"] = runtime.Window.Status,
             ["logos"] = new JsonArray(runtime.Layer.Logos.Select(l => (JsonNode)new JsonObject
             {
@@ -72,16 +76,23 @@ internal static class AgentCommands
         [
             "brand:string - brand to create or fill",
             "pngDir:string - folder whose *.png files are copied into the brand (relative: to the game's user-data folder)",
+            "copies:int - copy each PNG this many times (name-2.png, name-3.png, ...) to make a big brand (default 1)",
             "current:bool - make it the current brand",
             "autoApply:bool - the Auto apply brand setting",
             "level:string - Tasteful, NotTasteful or Influencer",
             "size:number - place-mode size in metres",
             "window:bool - show or hide the window",
+            "tab:string - the window tab to show: Brands, Vessel or Settings",
+            "removeBrand:string - move this brand to brands/.trash first (test cleanup)",
         ])]
     internal static string Setup(string parameters)
     {
         var runtime = Runtime();
         var p = Parse(parameters);
+        if (p["removeBrand"]?.GetValue<string>() is { Length: > 0 } removeName
+            && runtime.Brands.Find(removeName) is { } removeBrand
+            && !runtime.Brands.Delete(removeBrand, out var removeError))
+            throw new InvalidOperationException(removeError);
         if (p["brand"]?.GetValue<string>() is { Length: > 0 } brandName)
         {
             if (runtime.Brands.Find(brandName) == null && runtime.Brands.Create(brandName, out var error) == null)
@@ -93,11 +104,18 @@ internal static class AgentCommands
                     dir = Path.Combine(Constants.DocumentsFolderPath, dir);
                 if (!Directory.Exists(dir))
                     throw new ArgumentException($"pngDir '{dir}' does not exist");
+                var copies = Math.Max(1, p["copies"]?.GetValue<int>() ?? 1);
                 foreach (var file in Directory.EnumerateFiles(dir, "*.png"))
                 {
-                    var target = Path.Combine(brand.Directory, Path.GetFileName(file));
-                    if (!File.Exists(target))
-                        File.Copy(file, target);
+                    for (var copy = 1; copy <= copies; copy++)
+                    {
+                        var name = copy == 1
+                            ? Path.GetFileName(file)
+                            : $"{Path.GetFileNameWithoutExtension(file)}-{copy}.png";
+                        var target = Path.Combine(brand.Directory, name);
+                        if (!File.Exists(target))
+                            File.Copy(file, target);
+                    }
                 }
                 runtime.Brands.Refresh();
             }
@@ -112,6 +130,8 @@ internal static class AgentCommands
             runtime.Settings.PlaceSizeMetres = size.GetValue<double>();
         if (p["window"] is { } window)
             runtime.Window.Visible = window.GetValue<bool>();
+        if (p["tab"]?.GetValue<string>() is { } tab)
+            runtime.Window.RequestTab(Enum.Parse<Ui.WindowTab>(tab, ignoreCase: true));
         runtime.SaveSettings();
         return State();
     }

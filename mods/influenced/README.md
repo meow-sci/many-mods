@@ -8,9 +8,12 @@ at launch.
 
 Open **Mods > Influenced**.
 
-**Brands tab.** Create a brand, then **Import PNG** to add its logos (or drop PNG files into the brand's folder
-and press **Rescan**). Each logo has a shape, worked out from the image (wide, tall or square) and changeable in
-the combo under its thumbnail. Click a thumbnail to place it:
+Every tab shares one **Brand** selection, and the window remembers it.
+
+**Brands tab.** **Create New**, **Rename** and **Delete** manage brands (a deleted brand's folder moves to
+`brands/.trash`). **Import PNG...** adds a logo; or drop PNG files into the brand's folder (**Open Folder**) and
+press **Rescan**. Each logo's shape (horizontal, vertical or square) is worked out from the image and shown
+under its preview; right-click a preview to change it or remove the logo. Click a preview to place it:
 
 * The window hides and the logo follows the mouse over any vessel as a live preview.
 * **A / D** turn it 15 degrees, **W** flips it top to bottom, **S** flips it left to right, **Q / E** make it
@@ -20,15 +23,14 @@ the combo under its thumbnail. Click a thumbnail to place it:
 While placing, those keys go to Influenced, not the vessel. Logos stay where you put them on a part, move with it,
 and follow it onto a new vessel when you stage.
 
-**Vessel tab.** Brand the vessel you are flying now with any brand and amount, remove the automatic logos or all
-of them, and remove single logos from the list.
+**Vessel tab.** Opens on the vessel you are flying (or pick another). **Apply** brands it at the chosen amount;
+**Remove Auto** takes off the automatic logos and **Remove All** every one; **x** removes a single logo.
 
 **Settings tab.**
 
-* **Current brand**: what every other screen starts with. Each screen also has a brand dropdown for a one-off change.
-* **Auto apply brand**: when on, every vessel you launch is branded with the current brand at the chosen amount:
+* **Auto Apply**: when ticked, every vessel you launch is branded with the selected brand at the chosen amount:
   * **Tasteful**: one logo on a small vessel, two (on opposite sides) on a large one.
-  * **Not tasteful**: rings of logos round the hull, every logo of the brand in turn.
+  * **Not Tasteful**: rings of logos round the hull, every logo of the brand in turn.
   * **Influencer**: plastered everywhere: dozens of logos, overlapping, oversized, at odd angles, sometimes
     mirrored.
 

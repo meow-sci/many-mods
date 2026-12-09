@@ -21,7 +21,7 @@ assembly `MeowSci.Influenced`.
 | `Influenced.csproj` | the mod (all of `src/`), staged to `artifacts/stage/influenced` |
 | `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, by level), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders) |
 | `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
-| `src/Ui/` | `MainWindow` (Brands, Vessel, Settings tabs) and `ThumbnailCache` (ImGui logo thumbnails) |
+| `src/Ui/` | `MainWindow` (a partial class per tab: Brands, Vessel, Settings), `ThumbnailCache` (ImGui logo thumbnails), `OsFolder` (opens a folder in the OS file browser) |
 | `tests/Influenced.Tests` | game-free checks of `src/Core` and `SharedFileLibrary`; run in CI |
 | `tests/game/` | harness scenarios, test vehicles and test logos ([game tests](game-tests.md)) |
 | `tools/make-test-logos.py` | writes the test logos (standard library only) |
@@ -55,6 +55,22 @@ save slot: a vessel id in two saves shares its logos.
 * **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click
   places a logo instead of picking a part. ImGui still sees the click; place mode reads it there.
 * **Launch**: a postfix on `InputEvents.CreateVehicleData.Apply` (launch menu, no template) and a prefix and postfix on `VehicleEditor.Dispose` (launching from the editor). Either one, with Auto apply on, brands the new vessel three frames later. Decoupling never counts as a launch. The harness's `vehicle.spawn` goes through the launch-menu path.
+
+# The window
+
+`MainWindow` follows the mockup Alex drew (2026-12-09): three tabs, no explanatory text. One brand selection serves
+every tab and is `InfluencedSettings.CurrentBrand`, saved when it changes, so it is also the brand auto apply uses.
+Create and Rename are modal dialogs (Enter confirms, Esc cancels, a refused name shows its reason and keeps the
+field focused); Delete asks in a modal too. Opening the Vessel tab (or the window on it) selects the controlled
+vessel; Apply, Remove Auto and Remove All act on the selected vessel.
+
+The logo previews are a fixed-row grid in a bordered child under an `ImGuiListClipper`, so only rows in view are
+laid out and only they call `ThumbnailCache.Get`. The cache uploads at most three images a frame, rechecks a
+file's timestamp every 120 frames (not every frame), and frees an image no preview asked for in 1800 frames. A
+brand of 120 logos keeps about 33 on the GPU (the window scenario checks at most 40). Panes fill the window to its
+bottom edge (the window's content bottom is measured before `SubmodUI.BeginContentArea`, whose child sizes to its
+content). Sizes are in font heights, so they follow the game's interface scale, and the window is pushed back on
+screen if a remembered position leaves it hanging off an edge.
 
 # Auto placement
 

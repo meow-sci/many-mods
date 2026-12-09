@@ -26,8 +26,8 @@ harness/ksa-agent stop
 
 | Command | Does |
 | --- | --- |
-| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
-| `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window |
+| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), window (`windowVisible`, `windowTab`, `windowRect`, `thumbnails` on the GPU), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
+| `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
 | `influenced.place` | starts place mode with a logo, as clicking its thumbnail does |
@@ -62,5 +62,12 @@ drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps pa
 
 Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner).
 
-Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path), the window's buttons (it is
-hidden in the run), and a save/reload round trip of `placed-logos.json` across a game restart.
+`tests/game/scenarios/window.json` shows the interface and photographs each tab: Brands with the test brand, then
+a brand of 120 logos (at most 40 thumbnails may be on the GPU; last run 33), Vessel (the controlled capsule
+selected, its logos listed) and Settings. Last run 2026-12-09: 36 of 36 steps passed. The dialogs, the
+right-click menu, the Vessel buttons, Settings controls, place mode from a preview and Open Folder were also
+driven by hand with `ui.pointer` (pixels read from a `shot --ui` picture) and `ui.keys`, all working; a scenario
+cannot do that yet because the positions depend on the window's remembered size.
+
+Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path), and a save/reload round trip of
+`placed-logos.json` across a game restart.

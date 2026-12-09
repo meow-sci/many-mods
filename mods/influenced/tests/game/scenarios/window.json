@@ -1,0 +1,47 @@
+{
+  "name": "window",
+  "description": "The Influenced window in flight with the game interface shown: each tab (Brands with a big brand of 120 logos to show the preview pane only uploads the thumbnails in view, Vessel auto-selecting the controlled capsule with its logos listed, Settings), photographed for review.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "influenced.setup", "params": { "removeBrand": "Big Brand", "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tasteful", "window": false } },
+    { "call": "influenced.clear" },
+    { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
+    { "call": "vehicle.place", "params": { "altitude": 2500, "speed": 120, "flightPathAngle": 0, "heading": 90, "localSolarTime": 10, "attitude": "prograde", "hold": "state" } },
+    { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 90, "elevation": 12, "distanceRadii": 2.6 } },
+    { "call": "influenced.brand", "params": { "level": "NotTasteful" }, "save": "branded" },
+    { "expect": { "path": "branded.placed", "min": 2 } },
+
+    { "log": "Brands tab, three logos" },
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "influenced.setup", "params": { "window": true, "tab": "Brands" } },
+    { "sleep": 2 },
+    { "call": "influenced.state", "save": "brands" },
+    { "expect": { "path": "brands.windowTab", "equals": "Brands" } },
+    { "expect": { "path": "brands.thumbnails", "equals": 3 } },
+    { "shot": "brands", "ui": true },
+
+    { "log": "Brands tab, a big brand: only the previews in view are uploaded" },
+    { "call": "influenced.setup", "params": { "brand": "Big Brand", "pngDir": "influenced-test-logos", "copies": 40, "current": true } },
+    { "sleep": 3 },
+    { "call": "influenced.state", "save": "big" },
+    { "expect": { "path": "big.brands.0.logoCount", "equals": 120 } },
+    { "expect": { "path": "big.thumbnails", "max": 40 } },
+    { "log": "thumbnails on the GPU with 120 logos: ${big.thumbnails}" },
+    { "shot": "brands-big", "ui": true },
+
+    { "log": "Vessel tab: the controlled capsule is selected" },
+    { "call": "influenced.setup", "params": { "brand": "Test Brand", "current": true, "tab": "Vessel" } },
+    { "sleep": 1 },
+    { "call": "influenced.state", "save": "vessel" },
+    { "expect": { "path": "vessel.windowTab", "equals": "Vessel" } },
+    { "shot": "vessel", "ui": true },
+
+    { "log": "Settings tab" },
+    { "call": "influenced.setup", "params": { "tab": "Settings" } },
+    { "sleep": 1 },
+    { "shot": "settings", "ui": true },
+
+    { "call": "influenced.setup", "params": { "removeBrand": "Big Brand", "window": false, "tab": "Brands" } },
+    { "call": "ui.set", "params": { "visible": false } }
+  ]
+}
