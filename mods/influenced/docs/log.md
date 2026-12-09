@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Testing Influenced in the game](game-tests.md) records the smooth-lighting fix (logos lit with the game's pre-pass normals, not per-triangle ones).
 * **Update**: [Overview](overview.md) adds the built-in RocketWerkz brand (shipped `brands/`, installed once, `InstalledBuiltInBrands`); [Testing Influenced in the game](game-tests.md) records the checks.
 * **Update**: [Branding in the vehicle editor](vehicle-editor.md): moving or turning a part keeps its logos, rescaling or rearranging it removes them; [Testing Influenced in the game](game-tests.md) adds those checks.
 * **Update**: [Branding in the vehicle editor](vehicle-editor.md) and [Overview](overview.md): a logo whose part is deleted or taken off the craft is removed; [Testing Influenced in the game](game-tests.md) adds the part-edit checks.

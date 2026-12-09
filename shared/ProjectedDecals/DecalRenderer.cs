@@ -80,6 +80,8 @@ internal sealed unsafe class DecalRenderer : IDisposable
     private readonly DescriptorSetLayoutEx _depthSetLayout;
     private readonly DescriptorPoolEx _depthPool;
     private readonly VkDescriptorSet[] _depthSets;
+    private MultiRenderTarget? _normalSource;
+    private RenderImage? _normalImage;
     private readonly VkPipelineLayout _pipelineLayout;
     private readonly VkPipeline _pipeline;
     private readonly BufferEx _vertexBuffer;
@@ -96,16 +98,19 @@ internal sealed unsafe class DecalRenderer : IDisposable
         _tag = tag;
         var device = renderer.Device;
 
-        var binding = new VkDescriptorSetLayoutBinding
-        {
-            Binding = 0,
-            DescriptorType = VkDescriptorType.CombinedImageSampler,
-            DescriptorCount = 1,
-            StageFlags = VkShaderStageFlags.FragmentBit,
-        };
+        // Binding 0: the resolved scene depth. Binding 1: the opaque pre-pass's normals (smooth lighting).
+        Span<VkDescriptorSetLayoutBinding> bindings = stackalloc VkDescriptorSetLayoutBinding[2];
+        for (var b = 0; b < bindings.Length; b++)
+            bindings[b] = new VkDescriptorSetLayoutBinding
+            {
+                Binding = b,
+                DescriptorType = VkDescriptorType.CombinedImageSampler,
+                DescriptorCount = 1,
+                StageFlags = VkShaderStageFlags.FragmentBit,
+            };
         _depthSetLayout = device.CreateDescriptorSetLayout(new DescriptorSetLayoutEx.CreateInfo
         {
-            Bindings = new Span<VkDescriptorSetLayoutBinding>(ref binding),
+            Bindings = bindings,
         }, null);
 
         // From here on partial construction is possible, so anything already created is released
@@ -118,7 +123,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
             var poolSize = new VkDescriptorPoolSize
             {
                 Type = VkDescriptorType.CombinedImageSampler,
-                DescriptorCount = frames,
+                DescriptorCount = frames * 2,
             };
             _depthPool = device.CreateDescriptorPool(new DescriptorPoolEx.CreateInfo
             {
@@ -388,11 +393,24 @@ internal sealed unsafe class DecalRenderer : IDisposable
         if (target.DepthImage is not { } depthImage || target.ColorImage is not { } colorImage)
             return;
 
-        UpdateDepthDescriptor(depthImage, out var depthSet);
+        if (Program.Instance?.PrePassRenderer?.OpaquePrePassData.Target is not { } prePass)
+            return;
+        // NormalTextureForSampling builds a new array on every call (MultiRenderTarget.ColorImage), so the image is
+        // looked up once per pre-pass target (the game rebuilds the target on a resize).
+        if (!ReferenceEquals(prePass, _normalSource) || _normalImage is null)
+        {
+            _normalImage = Program.Instance.PrePassRenderer.OpaquePrePassData.NormalTextureForSampling;
+            _normalSource = prePass;
+        }
+        var normalImage = _normalImage;
 
-        Span<VkImageMemoryBarrier2> barrierImages = stackalloc VkImageMemoryBarrier2[2];
+        UpdateDepthDescriptor(depthImage, normalImage, out var depthSet);
+
+        Span<VkImageMemoryBarrier2> barrierImages = stackalloc VkImageMemoryBarrier2[3];
         var barriers = new BarrierBatch(barrierImages);
         barriers.Add(depthImage, ImageBarrierInfo.Presets.DepthSampledReadF);
+        // The pre-pass leaves its normals sampled-readable (SampledReadVfc); this only orders our read after it.
+        barriers.Add(normalImage, ImageBarrierInfo.Presets.SampledReadF);
         barriers.Add(colorImage, ImageBarrierInfo.Presets.ColorAttachmentReadWrite, 0, inForceBarrier: true);
         barriers.SubmitAndFlush(commandBuffer);
 
@@ -489,7 +507,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
     };
 
     /// <summary>Points this frame's ring slot at the live resolved depth image.</summary>
-    private void UpdateDepthDescriptor(RenderImage depthImage, out VkDescriptorSet set)
+    private void UpdateDepthDescriptor(RenderImage depthImage, RenderImage normalImage, out VkDescriptorSet set)
     {
         var slot = Program.Instance is { } program
             ? (uint)program.ResourceFrameIndex % (uint)_depthSets.Length
@@ -502,7 +520,14 @@ internal sealed unsafe class DecalRenderer : IDisposable
             ImageView = depthImage.ImageView,
             Sampler = Program.PointClampedSampler,
         };
-        var write = new VkWriteDescriptorSet
+        var normalInfo = new VkDescriptorImageInfo
+        {
+            ImageLayout = VkImageLayout.ShaderReadOnlyOptimal,
+            ImageView = normalImage.ImageView,
+            Sampler = Program.PointClampedSampler,
+        };
+        Span<VkWriteDescriptorSet> writes = stackalloc VkWriteDescriptorSet[2];
+        writes[0] = new VkWriteDescriptorSet
         {
             DescriptorType = VkDescriptorType.CombinedImageSampler,
             DstSet = set,
@@ -510,9 +535,15 @@ internal sealed unsafe class DecalRenderer : IDisposable
             DescriptorCount = 1,
             ImageInfo = &imageInfo,
         };
-        _renderer.Device.UpdateDescriptorSets(
-            new ReadOnlySpan<VkWriteDescriptorSet>(ref write),
-            default(ReadOnlySpan<VkCopyDescriptorSet>));
+        writes[1] = new VkWriteDescriptorSet
+        {
+            DescriptorType = VkDescriptorType.CombinedImageSampler,
+            DstSet = set,
+            DstBinding = 1,
+            DescriptorCount = 1,
+            ImageInfo = &normalInfo,
+        };
+        _renderer.Device.UpdateDescriptorSets(writes, default(ReadOnlySpan<VkCopyDescriptorSet>));
     }
 
     /// <summary>

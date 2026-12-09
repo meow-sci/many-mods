@@ -28,9 +28,15 @@ Rules the pass relies on, worth keeping when changing it:
 
 * A flip is a negative `UvScale`, never a mirrored box: a negative determinant would turn the cube inside out for
   the front-face culling the pass uses.
-* The surface normal comes from screen-space derivatives of the reconstructed position and is turned to face the
-  camera; a pixel is painted only where that normal faces the decal's +z (within `NormalCutoff`). A box deeper
-  than the hull therefore paints only the side it was put on, not the far wall behind it.
+* The surface normal is the game's own: the opaque pre-pass's normal buffer
+  (`PrePassRenderer.OpaquePrePassData.NormalTextureForSampling`, ego space, the mesh's interpolated normal with its
+  normal map, packed to unsigned), bound beside the depth in set 1. That is what parts are lit with, so a decal
+  shades like the hull under it, smooth across a curved part and with its panel detail. Screen-space derivatives
+  of the reconstructed position are the fallback where the buffer holds its clear value; they are flat per
+  triangle, so lighting with them showed a curved hull's facets. `NormalTextureForSampling` allocates an array on
+  every call, so the renderer looks the image up once per pre-pass target. Either normal is turned to face the
+  camera; a pixel is painted only where it faces the decal's +z (within `NormalCutoff`). A box deeper than the
+  hull therefore paints only the side it was put on, not the far wall behind it.
 * A part's (or sub-part's) matrix carries its `Scale`, often non-uniform (stretched tanks) and possibly
   mirrored. Compose a decal on a part with `DecalFrame.TryComposeOnScaledSurface`: it takes the point, the normal
   (inverse transpose) and the up hint to ego and builds the decal there, so its size stays in metres and its

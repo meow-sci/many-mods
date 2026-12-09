@@ -82,6 +82,13 @@ it reads each button's centre from `influenced.state`'s `ui` map, types with `ui
 (only Enter worked): with the fix taken out it fails at the first check. Last run 2026-12-09, with the console-style
 modals: 51 of 51 steps passed.
 
+Smooth lighting, checked 2026-12-09: logos on curved parts showed the hull's triangles as flat bands, because the
+decal shader lit them with a per-triangle normal. They now take the game's pre-pass normals
+(`shared/ProjectedDecals/README.md`). The same 48 RocketWerkz logos on the small capsule, photographed with the old
+and new build from the same camera, went from banded to smooth, and now also show the hull's panel ribs. Lighting
+48/48, branding 104/104, editor 153/153, window 37/37 and profiler 70/70 (0 bytes a frame) passed after it; the
+first profiler run caught 40 bytes a frame from `NormalTextureForSampling`, now looked up once.
+
 `tests/game/scenarios/lighting.json` brands the small capsule at Influencer level and photographs it at noon from
 the sunny and the shaded side, at sunset, at dusk and at night. The logos must take the hull's light: dark with it
 after sunset, lit by the sky (not black) on the shaded side. Judged from the pictures. Last run 2026-12-09: 48 of
