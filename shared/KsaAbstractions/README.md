@@ -13,6 +13,7 @@ Consumers import `KsaAbstractions.props`:
 
 - `mods/unscience/ksa-abstractions.lib` (shipped as `MeowSci.KsaAbstractions.dll` in the unscience mod)
 - `mods/wing-walker/lib` (shipped as `MeowSci.WingWalkerLib.dll` in the wing-walker mod)
+- `mods/influenced` (`HotkeyGuard`, so typing a brand name fires no game hotkeys, and `SubmodUI` for its window)
 
 The types keep the `MeowSci.KsaAbstractions` namespace so existing code is unchanged. Each mod gets its
 own copy inside its own assembly; no assembly name is shipped by two mods, so the copies never collide
@@ -21,4 +22,4 @@ runtime type from the other's.
 
 `HotkeyGuard` keeps its state per copy. When both mods are installed, each applies its own prefix to
 `GameSettings.OnKeyAll` under its own Harmony id; both return the same answer, so the effect is the same
-as one prefix. Changes here rebuild both mods (both workflows watch `shared/KsaAbstractions/**`).
+as one prefix. Changes here rebuild every consumer (each workflow watches `shared/KsaAbstractions/**`).

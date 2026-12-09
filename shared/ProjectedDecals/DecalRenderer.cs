@@ -12,12 +12,14 @@ using KSA;
 using KSA.Rendering;
 using RenderCore;
 
-namespace MeowSci.GraffitiLib;
+namespace MeowSci.ProjectedDecals;
 
 /// <summary>
-/// The GPU half of graffiti: one pipeline, one unit-cube mesh and a per-frame ring of
-/// scene-depth descriptor sets, recording one projected-decal draw per live decal into the main
-/// viewport's colour image right after KSA resolves its attachments.
+/// The GPU half of a projected-decal feature: one pipeline, one unit-cube mesh and a per-frame ring
+/// of scene-depth descriptor sets, recording one projected-decal draw per <see cref="DecalDraw"/>
+/// into the main viewport's colour image right after KSA resolves its attachments. Each consuming
+/// mod owns its own instance (and its own <c>ResolveAttachments</c> postfix that calls
+/// <see cref="RecordPass"/>); see shared/ProjectedDecals/README.md.
 /// </summary>
 /// <remarks>
 /// <para><b>Why that seam.</b> Inside the opaque scope the depth attachment is being written and
@@ -43,27 +45,18 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// </summary>
     private const float NormalCutoff = 0.2f;
 
-    /// <summary>Push-constant block size in bytes — 6 × vec4 + 4 × 4 B, inside the 128 B Vulkan minimum.</summary>
-    private const int PushConstantBytes = 112;
+    /// <summary>Push-constant block size in bytes — 6 × vec4 + 4 × 4 B + vec2, inside the 128 B Vulkan minimum.</summary>
+    private const int PushConstantBytes = 120;
 
     /// <summary>Indices in the unit cube (12 triangles).</summary>
     private const int CubeIndexCount = 36;
 
     /// <summary>
-    /// Beyond this camera distance a decal is not drawn at all. Mutable — exposed in the panel's
-    /// placement settings ("Max draw dist"), because at planetary zoom the cull is what finally
-    /// removes a decal (terrain boxes already deepen with distance to survive LOD, see
-    /// <see cref="DecalAnchors"/>).
-    /// </summary>
-    internal static double MaxViewDistanceMetres = 50_000;
-
-    /// <summary>
     /// The per-draw push block. KSA matrices are row-vector (<c>v * M</c>), so component i of a
     /// transform is the dot of (p, 1) with COLUMN i — each vec4 here is one column of the
     /// row-vector matrix, which makes the shader's dot products reproduce
-    /// <c>float3.Transform(pos, DecalToEgo)</c> exactly. 112 bytes is exactly full, so debug draw
-    /// is signalled by <see cref="TextureId"/> = 0xFFFFFFFF, a value the 1024-slot bindless table
-    /// can never hand out.
+    /// <c>float3.Transform(pos, DecalToEgo)</c> exactly. Debug draw is signalled by
+    /// <see cref="TextureId"/> = 0xFFFFFFFF, a value the 1024-slot bindless table can never hand out.
     /// </summary>
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     private struct DecalPush
@@ -78,13 +71,17 @@ internal sealed unsafe class DecalRenderer : IDisposable
         public float Alpha;
         public float Brightness;
         public float NormalCutoffCos;
+        public float2 UvScale;
     }
 
     private readonly Renderer _renderer;
+    private readonly string _tag;
 
     private readonly DescriptorSetLayoutEx _depthSetLayout;
     private readonly DescriptorPoolEx _depthPool;
     private readonly VkDescriptorSet[] _depthSets;
+    private MultiRenderTarget? _normalSource;
+    private RenderImage? _normalImage;
     private readonly VkPipelineLayout _pipelineLayout;
     private readonly VkPipeline _pipeline;
     private readonly BufferEx _vertexBuffer;
@@ -94,21 +91,26 @@ internal sealed unsafe class DecalRenderer : IDisposable
     private bool _constructed;
 
     /// <param name="renderer">The live renderer (device, allocator, queue and dynamic state come from it).</param>
-    internal DecalRenderer(Renderer renderer)
+    /// <param name="tag">The consuming mod's short name: prefixes log lines, buffer and shader debug names.</param>
+    internal DecalRenderer(Renderer renderer, string tag)
     {
         _renderer = renderer;
+        _tag = tag;
         var device = renderer.Device;
 
-        var binding = new VkDescriptorSetLayoutBinding
-        {
-            Binding = 0,
-            DescriptorType = VkDescriptorType.CombinedImageSampler,
-            DescriptorCount = 1,
-            StageFlags = VkShaderStageFlags.FragmentBit,
-        };
+        // Binding 0: the resolved scene depth. Binding 1: the opaque pre-pass's normals (smooth lighting).
+        Span<VkDescriptorSetLayoutBinding> bindings = stackalloc VkDescriptorSetLayoutBinding[2];
+        for (var b = 0; b < bindings.Length; b++)
+            bindings[b] = new VkDescriptorSetLayoutBinding
+            {
+                Binding = b,
+                DescriptorType = VkDescriptorType.CombinedImageSampler,
+                DescriptorCount = 1,
+                StageFlags = VkShaderStageFlags.FragmentBit,
+            };
         _depthSetLayout = device.CreateDescriptorSetLayout(new DescriptorSetLayoutEx.CreateInfo
         {
-            Bindings = new Span<VkDescriptorSetLayoutBinding>(ref binding),
+            Bindings = bindings,
         }, null);
 
         // From here on partial construction is possible, so anything already created is released
@@ -121,7 +123,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
             var poolSize = new VkDescriptorPoolSize
             {
                 Type = VkDescriptorType.CombinedImageSampler,
-                DescriptorCount = frames,
+                DescriptorCount = frames * 2,
             };
             _depthPool = device.CreateDescriptorPool(new DescriptorPoolEx.CreateInfo
             {
@@ -133,8 +135,8 @@ internal sealed unsafe class DecalRenderer : IDisposable
                 _depthSets[i] = device.AllocateDescriptorSet(_depthPool, _depthSetLayout);
 
             _pipelineLayout = BuildPipelineLayout(device, _depthSetLayout);
-            _pipeline = BuildPipeline(device, renderer, _pipelineLayout);
-            (_vertexBuffer, _indexBuffer) = BuildGeometry(renderer);
+            _pipeline = BuildPipeline(device, renderer, _pipelineLayout, tag);
+            (_vertexBuffer, _indexBuffer) = BuildGeometry(renderer, tag);
             _constructed = true;
         }
         catch
@@ -150,11 +152,12 @@ internal sealed unsafe class DecalRenderer : IDisposable
     // ---- pipeline ------------------------------------------------------------------------------
 
     /// <summary>
-    /// Three descriptor sets — KSA's global UBO block (set 0, dynamic offset per viewport), our
+    /// Six descriptor sets — KSA's global UBO block (set 0, dynamic offset per viewport), our
     /// scene-depth sampler (set 1), KSA's bindless texture table (set 2, declared
-    /// UpdateAfterBind|PartiallyBound) — plus the one push-constant range. Set indices are baked
-    /// into the GLSL (SET_GLOBAL defaults to 0, SET_TEXTURE is #defined to 2), so this order is
-    /// load-bearing.
+    /// UpdateAfterBind|PartiallyBound), and the three a vessel part is lit with: the cascaded shadow
+    /// maps (set 3, one dynamic offset), the clustered lights' pre-pass (set 4) and SSAO (set 5) —
+    /// plus the one push-constant range. Set indices are baked into the GLSL (SET_GLOBAL defaults to
+    /// 0, SET_TEXTURE, SET_CSM, SET_LIGHTING and SET_AO are #defined), so this order is load-bearing.
     /// </summary>
     private static VkPipelineLayout BuildPipelineLayout(DeviceEx device, DescriptorSetLayoutEx depthSetLayout)
     {
@@ -165,10 +168,20 @@ internal sealed unsafe class DecalRenderer : IDisposable
             throw new InvalidOperationException(
                 $"the decal push block is {sizeof(DecalPush)} B, but the GLSL declares {PushConstantBytes}");
 
-        Span<VkDescriptorSetLayout> setLayouts = stackalloc VkDescriptorSetLayout[3];
+        if (Program.GetCSMSystem() is not { } shadows)
+            throw new InvalidOperationException("the cascaded shadow system is not available yet");
+        if (Program.LightSystem is not { } lights)
+            throw new InvalidOperationException("the light system is not available yet");
+        if (AmbientOcclusionRenderer.DescriptorSetLayout is not { } ambientOcclusion)
+            throw new InvalidOperationException("the ambient occlusion renderer is not available yet");
+
+        Span<VkDescriptorSetLayout> setLayouts = stackalloc VkDescriptorSetLayout[6];
         setLayouts[0] = GlobalShaderBindings.DescriptorSetLayout;
         setLayouts[1] = depthSetLayout;
         setLayouts[2] = bindless.DescriptorSetLayout;
+        setLayouts[3] = shadows.DescriptorSetLayout;
+        setLayouts[4] = lights.DescriptorSetLayout;
+        setLayouts[5] = ambientOcclusion;
 
         var pushRange = new VkPushConstantRange
         {
@@ -188,16 +201,16 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// (same reason KSA draws the planet with CullFront), and no depth test — occlusion is
     /// decided per fragment from the sampled scene depth.
     /// </summary>
-    private static VkPipeline BuildPipeline(DeviceEx device, Renderer renderer, VkPipelineLayout layout)
+    private static VkPipeline BuildPipeline(DeviceEx device, Renderer renderer, VkPipelineLayout layout, string tag)
     {
         var directory = ShaderIncludeDirectory();
         var vertexModule = Compile(device, DecalShaders.Vertex, VkShaderStageFlags.VertexBit,
-            Path.Combine(directory, "graffiti_decal.vert"));
+            Path.Combine(directory, tag + "_decal.vert"), tag);
         VkShaderModule fragmentModule;
         try
         {
             fragmentModule = Compile(device, DecalShaders.Fragment, VkShaderStageFlags.FragmentBit,
-                Path.Combine(directory, "graffiti_decal.frag"));
+                Path.Combine(directory, tag + "_decal.frag"), tag);
         }
         catch
         {
@@ -214,11 +227,27 @@ internal sealed unsafe class DecalRenderer : IDisposable
                 Module = vertexModule,
                 Stage = VkShaderStageFlags.VertexBit,
             };
+            // Specialization constant 10 picks the shadow filter (hard, PCF, PCSS), as for KSA's own parts.
+            var shadowFilter = (int)GameSettings.GetCascadedShadowMapFilter();
+            var filterEntry = new VkSpecializationMapEntry
+            {
+                ConstantID = 10,
+                Offset = ByteSize.Zero,
+                Size = ByteSize.Of<int>(),
+            };
+            var specialization = new VkSpecializationInfo
+            {
+                MapEntryCount = 1,
+                MapEntries = &filterEntry,
+                DataSize = ByteSize.Of<int>(),
+                Data = &shadowFilter,
+            };
             stages[1] = new VkPipelineShaderStageCreateInfo
             {
                 Name = "main"u8.AsPointer(),
                 Module = fragmentModule,
                 Stage = VkShaderStageFlags.FragmentBit,
+                SpecializationInfo = &specialization,
             };
 
             using var vertexInput = new VertexInput(1, 1)
@@ -279,7 +308,8 @@ internal sealed unsafe class DecalRenderer : IDisposable
     }
 
     /// <summary>Compiles one GLSL string, turning a shaderc failure into a message with the full log.</summary>
-    private static VkShaderModule Compile(DeviceEx device, string source, VkShaderStageFlags stage, string debugPath)
+    private static VkShaderModule Compile(DeviceEx device, string source, VkShaderStageFlags stage, string debugPath,
+        string tag)
     {
         try
         {
@@ -291,7 +321,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
         catch (Brutal.ShaderCApi.ShaderException ex)
         {
             throw new InvalidOperationException(
-                $"graffiti decal shader '{Path.GetFileName(debugPath)}' failed to compile: {ex.Message}", ex);
+                $"{tag} decal shader '{Path.GetFileName(debugPath)}' failed to compile: {ex.Message}", ex);
         }
     }
 
@@ -300,7 +330,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// seen from outside (the glTF convention every KSA mesh renderer assumes). One-shot staging
     /// upload, submitted out of band and waited on — happens once, when the first decal goes live.
     /// </summary>
-    private static (BufferEx Vertices, BufferEx Indices) BuildGeometry(Renderer renderer)
+    private static (BufferEx Vertices, BufferEx Indices) BuildGeometry(Renderer renderer, string tag)
     {
         Span<float3> vertices =
         [
@@ -319,14 +349,14 @@ internal sealed unsafe class DecalRenderer : IDisposable
 
         var vertexBuffer = renderer.Allocator.CreateBuffer(new BufferEx.CreateInfo
         {
-            Name = "graffiti-decal-vb",
+            Name = tag + "-decal-vb",
             BufferUsage = VkBufferUsageFlags.VertexBufferBit | VkBufferUsageFlags.TransferDstBit,
             BufferSize = ByteSize.Of<float3>(vertices.Length),
             AllocRequiredProperties = VkMemoryPropertyFlags.DeviceLocalBit,
         });
         var indexBuffer = renderer.Allocator.CreateBuffer(new BufferEx.CreateInfo
         {
-            Name = "graffiti-decal-ib",
+            Name = tag + "-decal-ib",
             BufferUsage = VkBufferUsageFlags.IndexBufferBit | VkBufferUsageFlags.TransferDstBit,
             BufferSize = ByteSize.Of<ushort>(indices.Length),
             AllocRequiredProperties = VkMemoryPropertyFlags.DeviceLocalBit,
@@ -345,35 +375,42 @@ internal sealed unsafe class DecalRenderer : IDisposable
     // ---- the pass ------------------------------------------------------------------------------
 
     /// <summary>
-    /// Records one draw per drawable decal into the resolved colour image. Called from the
+    /// Records one draw per entry of <paramref name="draws"/> into the resolved colour image (the
+    /// caller has already culled what should not draw). Called from the
     /// <c>ResolveAttachments</c> postfix, on the main thread, inside the frame's command buffer.
     /// Depth is moved to DepthSampledReadF and left there, exactly as KSA's GridPass leaves it;
     /// the scene depth is reverse-Z, so 0 is the far plane.
     /// </summary>
     /// <param name="commandBuffer">The command buffer KSA is recording the frame into.</param>
-    /// <param name="entries">The submod's published array (never mutated here).</param>
+    /// <param name="draws">This frame's decals, drawn in order (later ones over earlier ones).</param>
     /// <param name="debug">Draw the magenta box checker instead of sampling the image.</param>
-    internal void RecordPass(CommandBuffer commandBuffer, ReadOnlySpan<DecalEntry> entries, bool debug)
+    internal void RecordPass(CommandBuffer commandBuffer, ReadOnlySpan<DecalDraw> draws, bool debug)
     {
-        if (_disposed || entries.Length == 0)
+        if (_disposed || draws.Length == 0)
             return;
         if (Program.OffscreenTarget is not { } target)
             return;
         if (target.DepthImage is not { } depthImage || target.ColorImage is not { } colorImage)
             return;
 
-        var drawable = 0;
-        foreach (var entry in entries)
-            if (IsDrawable(entry))
-                drawable++;
-        if (drawable == 0)
+        if (Program.Instance?.PrePassRenderer?.OpaquePrePassData.Target is not { } prePass)
             return;
+        // NormalTextureForSampling builds a new array on every call (MultiRenderTarget.ColorImage), so the image is
+        // looked up once per pre-pass target (the game rebuilds the target on a resize).
+        if (!ReferenceEquals(prePass, _normalSource) || _normalImage is null)
+        {
+            _normalImage = Program.Instance.PrePassRenderer.OpaquePrePassData.NormalTextureForSampling;
+            _normalSource = prePass;
+        }
+        var normalImage = _normalImage;
 
-        UpdateDepthDescriptor(depthImage, out var depthSet);
+        UpdateDepthDescriptor(depthImage, normalImage, out var depthSet);
 
-        Span<VkImageMemoryBarrier2> barrierImages = stackalloc VkImageMemoryBarrier2[2];
+        Span<VkImageMemoryBarrier2> barrierImages = stackalloc VkImageMemoryBarrier2[3];
         var barriers = new BarrierBatch(barrierImages);
         barriers.Add(depthImage, ImageBarrierInfo.Presets.DepthSampledReadF);
+        // The pre-pass leaves its normals sampled-readable (SampledReadVfc); this only orders our read after it.
+        barriers.Add(normalImage, ImageBarrierInfo.Presets.SampledReadF);
         barriers.Add(colorImage, ImageBarrierInfo.Presets.ColorAttachmentReadWrite, 0, inForceBarrier: true);
         barriers.SubmitAndFlush(commandBuffer);
 
@@ -413,6 +450,16 @@ internal sealed unsafe class DecalRenderer : IDisposable
                     new ReadOnlySpan<VkDescriptorSet>(ref bindlessSet), default(Span<ByteSize32>));
             }
 
+            // The sets KSA lights its parts with in the main viewport (PartModelRenderer does the same).
+            var shadows = Program.GetCSMSystem();
+            var shadowSet = shadows.DescriptorSet;
+            var shadowOffset = (ByteSize32)(shadows.DescriptorDynamicOffset ?? ByteSize.Zero);
+            commandBuffer.BindDescriptorSets(VkPipelineBindPoint.Graphics, _pipelineLayout, 3,
+                new ReadOnlySpan<VkDescriptorSet>(ref shadowSet), new Span<ByteSize32>(ref shadowOffset));
+            Program.LightSystem.BindDescriptorSet(commandBuffer, _pipelineLayout, 4);
+            commandBuffer.BindDescriptorSet(VkPipelineBindPoint.Graphics, _pipelineLayout, 5,
+                AmbientOcclusionRenderer.GetDescriptorSet(), default);
+
             VkBuffer vertexHandle = _vertexBuffer.VkBuffer;
             var vertexOffset = (ByteSize64)_vertexBuffer.BindOffset;
             commandBuffer.BindVertexBuffers(0,
@@ -421,11 +468,9 @@ internal sealed unsafe class DecalRenderer : IDisposable
             commandBuffer.BindIndexBuffer(_indexBuffer.VkBuffer, (ByteSize64)_indexBuffer.BindOffset,
                 VkIndexType.UInt16);
 
-            foreach (var entry in entries)
+            foreach (ref readonly var draw in draws)
             {
-                if (!IsDrawable(entry))
-                    continue;
-                var push = Push(entry, debug);
+                var push = Push(in draw, debug);
                 commandBuffer.PushConstants(_pipelineLayout,
                     VkShaderStageFlags.VertexBit | VkShaderStageFlags.FragmentBit, ByteSize.Zero, push);
                 commandBuffer.DrawIndexed(CubeIndexCount, 1, 0, 0, 0);
@@ -437,22 +482,20 @@ internal sealed unsafe class DecalRenderer : IDisposable
         }
     }
 
-    private static bool IsDrawable(DecalEntry entry)
-        => entry.Visible && entry.Live && entry.TextureHandle >= 0
-           && entry.DistanceEgo <= MaxViewDistanceMetres;
-
-    private static DecalPush Push(DecalEntry entry, bool debug) => new()
+    private static DecalPush Push(ref readonly DecalDraw draw, bool debug) => new()
     {
-        DecalToEgo0 = Column(in entry.DecalToEgo, 0),
-        DecalToEgo1 = Column(in entry.DecalToEgo, 1),
-        DecalToEgo2 = Column(in entry.DecalToEgo, 2),
-        EgoToDecal0 = Column(in entry.EgoToDecal, 0),
-        EgoToDecal1 = Column(in entry.EgoToDecal, 1),
-        EgoToDecal2 = Column(in entry.EgoToDecal, 2),
-        TextureId = debug ? DebugTextureId : (uint)entry.TextureHandle,
-        Alpha = (float)entry.Alpha,
-        Brightness = (float)entry.Brightness,
+        DecalToEgo0 = Column(in draw.DecalToEgo, 0),
+        DecalToEgo1 = Column(in draw.DecalToEgo, 1),
+        DecalToEgo2 = Column(in draw.DecalToEgo, 2),
+        EgoToDecal0 = Column(in draw.EgoToDecal, 0),
+        EgoToDecal1 = Column(in draw.EgoToDecal, 1),
+        EgoToDecal2 = Column(in draw.EgoToDecal, 2),
+        TextureId = debug ? DebugTextureId : draw.TextureId,
+        Alpha = draw.Alpha,
+        Brightness = draw.Brightness,
         NormalCutoffCos = NormalCutoff,
+        // A zero scale (a default-constructed draw) would collapse the lookup to one texel.
+        UvScale = new float2(draw.UvScale.X == 0 ? 1f : draw.UvScale.X, draw.UvScale.Y == 0 ? 1f : draw.UvScale.Y),
     };
 
     /// <summary>One column of a row-vector matrix — see <see cref="DecalPush"/> for why.</summary>
@@ -464,7 +507,7 @@ internal sealed unsafe class DecalRenderer : IDisposable
     };
 
     /// <summary>Points this frame's ring slot at the live resolved depth image.</summary>
-    private void UpdateDepthDescriptor(RenderImage depthImage, out VkDescriptorSet set)
+    private void UpdateDepthDescriptor(RenderImage depthImage, RenderImage normalImage, out VkDescriptorSet set)
     {
         var slot = Program.Instance is { } program
             ? (uint)program.ResourceFrameIndex % (uint)_depthSets.Length
@@ -477,7 +520,14 @@ internal sealed unsafe class DecalRenderer : IDisposable
             ImageView = depthImage.ImageView,
             Sampler = Program.PointClampedSampler,
         };
-        var write = new VkWriteDescriptorSet
+        var normalInfo = new VkDescriptorImageInfo
+        {
+            ImageLayout = VkImageLayout.ShaderReadOnlyOptimal,
+            ImageView = normalImage.ImageView,
+            Sampler = Program.PointClampedSampler,
+        };
+        Span<VkWriteDescriptorSet> writes = stackalloc VkWriteDescriptorSet[2];
+        writes[0] = new VkWriteDescriptorSet
         {
             DescriptorType = VkDescriptorType.CombinedImageSampler,
             DstSet = set,
@@ -485,9 +535,15 @@ internal sealed unsafe class DecalRenderer : IDisposable
             DescriptorCount = 1,
             ImageInfo = &imageInfo,
         };
-        _renderer.Device.UpdateDescriptorSets(
-            new ReadOnlySpan<VkWriteDescriptorSet>(ref write),
-            default(ReadOnlySpan<VkCopyDescriptorSet>));
+        writes[1] = new VkWriteDescriptorSet
+        {
+            DescriptorType = VkDescriptorType.CombinedImageSampler,
+            DstSet = set,
+            DstBinding = 1,
+            DescriptorCount = 1,
+            ImageInfo = &normalInfo,
+        };
+        _renderer.Device.UpdateDescriptorSets(writes, default(ReadOnlySpan<VkCopyDescriptorSet>));
     }
 
     /// <summary>
@@ -515,6 +571,6 @@ internal sealed unsafe class DecalRenderer : IDisposable
         try { _depthSetLayout.Dispose(); } catch (Exception ex) { Note(ex); }
     }
 
-    private static void Note(Exception ex)
-        => Console.WriteLine($"graffiti: decal renderer teardown step failed: {ex.Message}");
+    private void Note(Exception ex)
+        => Console.WriteLine($"{_tag}: decal renderer teardown step failed: {ex.Message}");
 }

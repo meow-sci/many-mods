@@ -5,7 +5,7 @@ namespace MeowSci.KsaAbstractions;
 public static class GlbLibrary
 {
     private const string Prefix = "unscience-glb-file:";
-    public static SharedFileLibrary Files { get; } = new("glbs", "GLB", new[] { ".glb" }, maxFileBytes: 128L * 1024 * 1024);
+    public static SharedFileLibrary Files { get; } = new("glbs", "GLB", new[] { ".glb" }, KsaPaths.ModDataDir, maxFileBytes: 128L * 1024 * 1024);
     public static string SelectionId(string name)
     {
         _ = Files.FullPath(name);

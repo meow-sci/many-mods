@@ -1,0 +1,59 @@
+# Shared projected decals (source)
+
+Images painted onto whatever the camera sees (vessel hulls, terrain, buildings) by a deferred decal pass: one
+unit cube per decal, drawn after the scene's depth is resolved, that reconstructs each pixel's position from
+depth and samples the image where that position falls inside the cube. Compiled into each consumer as source.
+
+| File | What it is |
+| --- | --- |
+| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse, bindless texture id, alpha, brightness, UV scale (negative mirrors) |
+| `DecalFrame.cs` | composes a `DecalDraw` from a surface point, normal, "up" hint, roll and size in a parent frame (a part, a body) |
+| `DecalRenderer.cs` | the Vulkan pipeline and unit-cube buffers; `RecordPass` draws a span of `DecalDraw`s |
+| `DecalShaders.cs` | the GLSL, compiled at run time with the game's shader includes |
+| `DecalTextureCache.cs` | PNG decode, upload and bindless registration by file path, with a retire queue; `UploadPng` for one-off textures (UI thumbnails). Images are downscaled to `maxDimension` on upload (2048 by default; `NativeSize` keeps them as they are, which Influenced uses) |
+| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
+| `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel, any vessel, or any span of parts in a given frame (the editor's craft), and a part's lookup by instance id |
+
+Consumers import `ProjectedDecals.props` **after** their own `HostAssembly` items (it adds the game assemblies it
+needs, skipping those already listed):
+
+- `mods/unscience/graffiti.lib` (graffiti: decals anywhere, placed with the mouse)
+- `mods/influenced` (brand logos on vessels)
+
+The types are `internal` (namespace `MeowSci.ProjectedDecals`); each consumer passes a tag (`"graffiti"`,
+`"influenced"`) that names its shader modules, GPU buffers and log lines. Each mod applies its own copy of the
+render hook under its own Harmony id, so with both installed both passes run, each drawing its own decals.
+
+Rules the pass relies on, worth keeping when changing it:
+
+* A flip is a negative `UvScale`, never a mirrored box: a negative determinant would turn the cube inside out for
+  the front-face culling the pass uses.
+* The surface normal is the game's own: the opaque pre-pass's normal buffer
+  (`PrePassRenderer.OpaquePrePassData.NormalTextureForSampling`, ego space, the mesh's interpolated normal with its
+  normal map, packed to unsigned), bound beside the depth in set 1. That is what parts are lit with, so a decal
+  shades like the hull under it, smooth across a curved part and with its panel detail. Screen-space derivatives
+  of the reconstructed position are the fallback where the buffer holds its clear value; they are flat per
+  triangle, so lighting with them showed a curved hull's facets. `NormalTextureForSampling` allocates an array on
+  every call, so the renderer looks the image up once per pre-pass target. Either normal is turned to face the
+  camera; a pixel is painted only where it faces the decal's +z (within `NormalCutoff`). A box deeper than the
+  hull therefore paints only the side it was put on, not the far wall behind it.
+* A part's (or sub-part's) matrix carries its `Scale`, often non-uniform (stretched tanks) and possibly
+  mirrored. Compose a decal on a part with `DecalFrame.TryComposeOnScaledSurface`: it takes the point, the normal
+  (inverse transpose) and the up hint to ego and builds the decal there, so its size stays in metres and its
+  corners square. `TryComposeOnSurface` with a part matrix lets the part's scale stretch and skew the decal.
+* A decal spans neighbouring parts and meshes freely: it paints whatever depth falls in its box, whatever the
+  other meshes' orientation, and only fades surfaces turned more than about 78 degrees from it.
+* Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
+* A decal is lit the way KSA lights a vessel part (`Content/Core/Shaders/Mesh/MeshIndirect.frag`), as a matte
+  print (metallic 0, roughness 0.7): the sun times `global.lighting.occlusionColor` (its transmittance through
+  the atmosphere, zero once it has set) and the screen cloud shadows, shadowed by the cascaded shadow maps and
+  celestial shadows; planet shine; the clustered lights' screen-space pre-pass; the sky's ambient light
+  (`getPBRLightingAmbient`) with SSAO. The pipeline therefore binds, besides the global set (0), the depth
+  sampler (1) and the bindless table (2), the game's CSM set (3, with its dynamic offset), light-system set (4)
+  and SSAO set (5), and sets the CSM filter specialization constant (id 10) from the game's setting, as
+  `PartModelRenderer` does. Until 2026-12-09 decals took the raw sun colour with a small constant ambient, so
+  after sunset or in shadow they glowed far brighter than the hull. When a KSA upgrade changes the part
+  lighting, follow it here; `mods/influenced/tests/game/scenarios/lighting.json` photographs noon, sunset, dusk
+  and night to compare.
+
+Changes here rebuild both mods (both workflows watch `shared/ProjectedDecals/**`).

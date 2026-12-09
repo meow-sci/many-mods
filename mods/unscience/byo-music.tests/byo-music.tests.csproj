@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../byo-music.lib/RepeatPlayback.cs" Link="RepeatPlayback.cs" />
-    <Compile Include="../ksa-abstractions.lib/SharedFileLibrary.cs" Link="SharedFileLibrary.cs" />
+    <Compile Include="../../../shared/MediaLibrary/SharedFileLibrary.cs" Link="SharedFileLibrary.cs" />
   </ItemGroup>
 </Project>

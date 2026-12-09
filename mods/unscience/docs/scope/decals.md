@@ -24,7 +24,8 @@ is not new for decals (`BlendColorAlphaOver` never reads destination alpha).
   `Grid.frag` (`GridFrag` `DefaultAssets.xml:410`, OLD `:412`) are identical; `Global.glsl` changed by a comment
   only (`:79-81`; 5940 moved `ApplyCloudLighting` into the new `Common/CloudLighting.glsl`), so the decal
   shaders should compile to the same SPIR-V as on 5901. Decal lighting still ignores cloud shadows and cloud
-  ambient (pre-existing).
+  ambient (pre-existing). Fixed 2026-12-09: decals are now lit like vessel parts (see
+  `shared/ProjectedDecals/README.md`).
 - **Terrain picking.** `Celestial.GetTerrainHeightFromDirCcf(dir, accurate: true)` (NEW `Celestial.cs:794-890`)
   is unchanged for `DecalPicker.cs:268` and `DecalAnchors.cs:83`; 5907 changes only GPU vertex positions, so
   CPU-vs-rendered agreement stays on the existing live checklist (#10).
@@ -42,7 +43,8 @@ target, resolve → GridPass order and `RenderTarget` are unchanged; 5816's dyna
 Graffiti seam (it uses `VkRenderPass.NullHandle`). `Global.glsl`'s `GlobalLighting` grew by eight ints and
 `TextureSet.glsl` gained macros; Graffiti compiles against these live headers, so its runtime shader
 compile needs a native check. Decal lighting ignores cloud shadows and the new 5876 cloud ambient tint,
-so decals may read brighter than the hull under overcast skies. [5901 review](../plans/KSA_5901_UPGRADE.md).
+so decals may read brighter than the hull under overcast skies (fixed 2026-12-09: decals are now lit like vessel
+parts, see `shared/ProjectedDecals/README.md`). [5901 review](../plans/KSA_5901_UPGRADE.md).
 
 ## 5801 native playtest: despawn and shutdown
 
@@ -228,8 +230,12 @@ against that build. Touchpoint line numbers are @5438 unless a cell is marked `@
    the clicked side, so the anchor follows the live two-sided cloth surface each frame.
 4. **Per-frame composition** (`DecalAnchors.cs`) — decal-space cube → ego as S·R·T·parent in
    double, inverted in double, packed to float push constants. Vehicle anchors:
-   `Vehicle.GetMatrixAsmb2Ego(Camera)` + `Part.MatrixAsmb2Ego` (includes scale + sub-part
-   chain). Parachute anchors recompute the barycentric point and triangle normal from the current
+   `Vehicle.GetMatrixAsmb2Ego(Camera)` + `Part.MatrixAsmb2Ego` (includes the sub-part chain and
+   the part's often non-uniform `ScaleTotal`). The stored point, normal and up hint are carried into
+   ego first (point by the full matrix, normal by its inverse transpose) and the box is built there
+   with `MeowSci.ProjectedDecals.DecalFrame.TryToEgo`, so a decal keeps the size and square corners
+   it was placed with on scaled parts; composing in the scaled part frame stretched and skewed it.
+   The picker also turns the raw mesh vertex normal to face against the ray. Parachute anchors recompute the barycentric point and triangle normal from the current
    front cloth nodes, then use the canopy attachment-local matrix. Terrain anchors: ENU basis via
    `Vehicle.ComputeEnu2Cce` + terrain radius, positioned
    as body-ego + body-fixed offset (the terrain-debug-overlay idiom).

@@ -88,7 +88,7 @@ public sealed partial class GraffitiSubmod : ISaveParticipantSource
                 if (s.Kind == DecalAnchorKind.Terrain && entry.Body == null) { context.Warn($"Decal body unavailable: {s.BodyId}."); continue; }
                 if (s.Kind == DecalAnchorKind.Parachute && entry.Parachute == null)
                     context.Warn($"Canopy {s.CanopyIndex} unavailable on {entry.TargetId}; its decal remains dormant.");
-                entry.TextureHandle = _textures.Resolve(entry.ImageName, out var textureState) ?? -1;
+                entry.TextureHandle = ResolveTexture(entry.ImageName, out var textureState) ?? -1;
                 entry.TextureState = textureState;
                 if (textureState != DecalTextureState.Ready) context.Warn($"Decal image {s.ImageName}: {textureState}; rescan PNGs after restoring the file.");
                 _decals.Add(entry); _dirty = true;

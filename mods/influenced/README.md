@@ -1,0 +1,88 @@
+# Influenced
+
+Brand your vessels like an influencer who never met a surface they couldn't monetise. Create brands, give each
+brand its logos (PNG files), and stick them on any vessel: one at a time with the mouse, or all over the vessel
+at launch.
+
+## Using it
+
+Open **Mods > Influenced**.
+
+Every tab shares one **Brand** selection, and the window remembers it.
+
+Influenced comes with one brand, **RocketWerkz**, so there is something to put on a vessel straight away. It is
+added to your brands the first time the mod starts and is yours from then on: rename it, change its logos or
+delete it, and it does not come back.
+
+**Brands tab.** **Create New**, **Rename** and **Delete** manage brands (a deleted brand's folder moves to
+`brands/.trash`). **Import PNG...** adds a logo; or drop PNG files into the brand's folder (**Open Folder**) and
+press **Rescan**. Each logo's shape (horizontal, vertical or square) is worked out from the image and shown
+under its preview; right-click a preview to change it or remove the logo. Drag **Thumb Size** to make the previews
+smaller or bigger. Click a preview to place it:
+
+* The window hides and the logo follows the mouse over any vessel as a live preview.
+* **A / D** turn it 15 degrees, **W** flips it top to bottom, **S** flips it left to right, **Q / E** make it
+  smaller or bigger.
+* A small panel beside the cursor lists these keys and **Esc to cancel**.
+* **Click** sticks it on. **Shift+click** sticks it on and keeps placing; **Esc** stops.
+
+While placing, those keys go to Influenced, not the vessel. Logos stay where you put them on a part, move with it,
+and follow it onto a new vessel when you stage.
+
+**Vessel tab.** Opens on the vessel you are flying (or pick another). **Apply** brands it at the chosen amount;
+**Remove Auto** takes off the automatic logos and **Remove All** every one; **X** removes a single logo.
+
+**In the vehicle editor** the Vessel tab brands the craft you are building instead: **Apply** puts logos on it,
+drawn as you build. Saving the craft saves its logos with it, and loading it brings them back. Every launch of
+it, from the editor or from **Launch Existing Vehicle**, wears those logos, and the vessel gets its own copy:
+changing logos in flight leaves the design alone. A design saved without logos still gets **Auto Apply**.
+Opening a flown vessel in the editor brings its logos along. Moving or turning a part keeps its logos on it.
+Deleting a part, pulling it off the craft, rescaling it or moving one of its pieces removes the logos on it (undo
+does not bring them back). Placing logos by hand works in flight only, for now.
+
+**Settings tab.**
+
+* **Auto Apply**: when on, every vessel you launch is branded with the selected brand at the chosen amount:
+  * **Tasteful**: one logo on a small vessel, two (on opposite sides) on a large one.
+  * **Tacky**: rings of logos round the hull, every logo of the brand in turn.
+  * **Influencer**: plastered everywhere: dozens of logos, overlapping, oversized, at odd angles, sometimes
+    mirrored.
+* **Placing by Hand**: the size a logo starts at, how see-through the preview is, whether to keep placing after
+  each click, and the keys place mode uses.
+
+The window, its buttons and its dialogs are drawn in the game's own style, the one its Settings and Transfer
+Planning windows use.
+
+The automatic placement knows the logo shapes. Wide logos run along the vessel's long axis, the way a name is
+painted up a rocket. Tall logos stand along it, and square logos stand upright with the vessel's top as theirs.
+
+Branding a vessel again shuffles it: a new layout each time, and logos it did not wear last time come first. A
+tasteful re-brand swaps in a different logo whenever the brand has more than one.
+
+Logos take the same light as the hull: sun, shadows, lamps and the sky, and they go dark at night with it. To see
+what they cost, open **View > Profiler**: Influenced's rows are `Influenced.Frame`, `Influenced.Logos`,
+`Influenced.Window` and `Influenced.Draw` on the CPU tab and `Influenced Logos` on the GPU tab.
+
+## Files
+
+Everything lives in `Documents/My Games/Kitten Space Agency/influenced/`:
+
+* `brands/<brand>/*.png`: each brand's logos; `brand.json` there keeps shapes you chose. RocketWerkz is copied
+  here from the mod's own `brands/` folder once.
+* `settings.json`: the settings above.
+* `placed-logos.json`: every logo on every vessel, by vessel id. Logos are not stored in a save game, so two saves
+  with a vessel of the same id share its logos.
+* `designs/<design>.json`: a copy of each saved design's logos. The logos are also written beside the design
+  itself, as `influenced-logos.json` in its folder under `Vehicles/`, so a craft folder you share carries them
+  (the other player needs the same brand).
+
+Removing a brand or a logo moves it to `brands/.trash` rather than deleting it.
+
+## Install
+
+Install through Borea (releases tagged `influenced-*`), or unzip a release into
+`Documents/My Games/Kitten Space Agency/mods/` and enable it. Needs StarMap.
+
+## Developers
+
+See [AGENTS.md](AGENTS.md) and [docs/index.md](docs/index.md).

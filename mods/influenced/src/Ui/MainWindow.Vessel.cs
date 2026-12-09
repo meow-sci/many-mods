@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using Brutal.ImGuiApi;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.Influenced.Core;
+using MeowSci.Influenced.Game;
+
+namespace MeowSci.Influenced.Ui;
+
+/// <summary>
+/// The Vessel tab: pick a vessel (the controlled one when the tab opens), brand it now, list its logos. In the vehicle
+/// editor it does the same for the craft being built.
+/// </summary>
+internal sealed partial class MainWindow
+{
+    private readonly ImInputString _vesselFilter = new(64);
+    private readonly List<PlacedLogo> _vesselLogos = new();
+    private readonly List<Vehicle> _vesselChoices = new();
+    private string _vesselId = "";
+    private int _level = -1;
+
+    private void SelectControlledVessel()
+    {
+        if (Program.ControlledVehicle is { } vehicle && !Program.EditorFlag)
+            _vesselId = vehicle.Id;
+    }
+
+    private static Vehicle? FindVessel(string id)
+        => id.Length == 0 ? null : Universe.CurrentSystem?.Get(id) as Vehicle is { IsDisposed: false } v ? v : null;
+
+    private void DrawVesselTab()
+    {
+        if (_level < 0)
+            _level = (int)_runtime.Settings.AutoApplyLevel;
+
+        // In the vehicle editor the tab brands the craft being built (saved with its design) instead of a vessel.
+        var target = InfluencedRuntime.EditorTarget();
+        var inEditor = target != null;
+        if (target is { } editorTarget)
+        {
+            ConsoleWidgets.BeginRow("Craft");
+            ImGui.AlignTextToFramePadding();
+            ImGui.Text(editorTarget.Parts == null ? "No craft"
+                : _runtime.Layer.EditorDesignName(editorTarget.Editor!) ?? "Unsaved craft");
+            ConsoleWidgets.EndRow();
+            if (editorTarget.Parts == null)
+                target = null;
+        }
+        else
+        {
+            ConsoleWidgets.BeginRow("Vessel");
+            VesselCombo(FindVessel(_vesselId));
+            ConsoleWidgets.EndRow();
+            if (FindVessel(_vesselId) is { } vehicle)
+                target = BrandTarget.Of(vehicle);
+        }
+        BrandRow("influenced_vessel_brand");
+        ConsoleWidgets.BeginRow("Amount");
+        LevelCombo("influenced_vessel_amount", ref _level);
+        ConsoleWidgets.EndRow();
+
+        ImGui.Spacing();
+        var brand = SelectedBrand();
+        switch (ButtonRow("influenced_vessel_buttons", [" Apply ", " Remove Auto ", " Remove All "], dangerIndex: 2,
+                    enabled: target != null, primaryIndex: 0))
+        {
+            case 0 when brand == null || brand.Logos.Count == 0:
+                SetStatus(brand == null ? "Create a brand first." : $"Brand '{brand.Name}' has no logos.", true);
+                break;
+            case 0:
+                var count = _runtime.AutoBrand(target!.Value, brand, (BrandingLevel)_level);
+                SetStatus(_runtime.LastAutoBrand, count == 0);
+                break;
+            case 1:
+                SetStatus($"Removed {_runtime.Layer.RemoveFrom(target!.Value, autoOnly: true)} auto logo(s).", false);
+                break;
+            case 2:
+                SetStatus($"Removed {_runtime.Layer.RemoveFrom(target!.Value, autoOnly: false)} logo(s).", false);
+                break;
+        }
+
+        if (target is { } shown)
+            _runtime.Layer.LogosOn(shown, _vesselLogos);
+        else
+            _vesselLogos.Clear();
+        SectionGap();
+        CountedHeader(inEditor ? "Logos on Craft" : "Logos on Vessel", _vesselLogos.Count);
+        SectionGap();
+        DrawVesselLogos();
+    }
+
+    private void VesselCombo(Vehicle? selected)
+    {
+        if (!ConsoleWidgets.BeginComboControl("influenced_vessel", selected?.Id ?? "Select a vessel", pending: false))
+            return;
+        if (ImGui.IsWindowAppearing())
+        {
+            ImGui.SetKeyboardFocusHere();
+            _vesselFilter.Clear();
+        }
+        ImGui.SetNextItemWidth(-1f);
+        ImGui.InputTextWithHint("##influenced_vessel_filter", "filter..."u8, _vesselFilter);
+        var text = _vesselFilter.ToString().Trim();
+        var vessels = _vesselChoices;
+        vessels.Clear();
+        if (Universe.CurrentSystem?.All.UnsafeAsList() is { } all)
+            foreach (var astronomical in all)
+                if (astronomical is Vehicle { IsDisposed: false } vessel)
+                    vessels.Add(vessel);
+        vessels.Sort(static (a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Id, b.Id));
+        for (var i = 0; i < vessels.Count; i++)
+        {
+            var id = vessels[i].Id;
+            if (text.Length > 0 && !id.Contains(text, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var isSelected = ReferenceEquals(vessels[i], selected);
+            ImGui.PushID(i);
+            if (ImGui.Selectable(id, isSelected))
+                _vesselId = id;
+            ImGui.PopID();
+            if (isSelected) ImGui.SetItemDefaultFocus();
+        }
+        ConsoleWidgets.EndComboControl();
+    }
+
+    /// <summary>A scrolling table of the vessel's logos, each with a remove button; clipped to the rows in view.</summary>
+    private void DrawVesselLogos()
+    {
+        var height = RemainingHeight(ImGui.GetFrameHeightWithSpacing() * 3f);
+        var flags = ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY
+                    | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
+        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(8f, 4f));
+        if (!ImGui.BeginTable("##influenced_vessel_logos", 2, flags, new float2(-1f, height)))
+        {
+            ImGui.PopStyleVar();
+            return;
+        }
+        var buttonWidth = ImGui.GetFrameHeight();
+        ImGui.TableSetupColumn("##logo", ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn("##remove", ImGuiTableColumnFlags.WidthFixed, buttonWidth);
+        PlacedLogo? remove = null;
+        ImGuiListClipper clipper = default;
+        clipper.Begin(_vesselLogos.Count);
+        while (clipper.Step())
+        {
+            for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
+            {
+                var logo = _vesselLogos[i];
+                ImGui.TableNextRow();
+                ImGui.TableNextColumn();
+                ImGui.AlignTextToFramePadding();
+                var state = logo.Live ? "" : logo.TextureHandle < 0 ? "  (image missing)" : "  (part gone)";
+                ImGui.Text($"{logo.Brand} / {logo.LogoFile}{(logo.Auto ? "  auto" : "")}{state}");
+                if (ImGui.IsItemHovered())
+                    ImGui.SetTooltip($"{logo.Width:0.0} x {logo.Height:0.0} m");
+                ImGui.TableNextColumn();
+                ImGui.PushID(logo.Id);
+                if (ConsoleWidgets.DangerButton("X", "remove", new float2(buttonWidth, buttonWidth)))
+                    remove = logo;
+                ImGui.PopID();
+            }
+        }
+        clipper.End();
+        ImGui.EndTable();
+        ImGui.PopStyleVar();
+        if (remove != null)
+            _runtime.Layer.Remove([remove]);
+    }
+}

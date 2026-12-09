@@ -5,6 +5,7 @@ Kitten Space Agency mods, each built and released on its own.
 | Mod | What it does |
 | --- | --- |
 | [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |
+| [Influenced](mods/influenced/README.md) | Brand logos on your vessels: place them with a live preview, or plaster them on at launch. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
 | [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |

@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../ksa-abstractions.lib/SharedFileLibrary.cs" Link="SharedFileLibrary.cs" />
+    <Compile Include="../../../shared/MediaLibrary/SharedFileLibrary.cs" Link="SharedFileLibrary.cs" />
     <Compile Include="../ksa-abstractions.lib/GlbLibrary.cs" Link="GlbLibrary.cs" />
     <Compile Include="../pebbles.lib/Models/*.cs" Link="Models/%(Filename)%(Extension)" />
     <Compile Include="../pebbles.lib/Workshop/WorkshopMath.cs" Link="Workshop/WorkshopMath.cs" />

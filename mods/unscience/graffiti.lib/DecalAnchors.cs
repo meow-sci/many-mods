@@ -1,6 +1,7 @@
 using System;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.ProjectedDecals;
 
 namespace MeowSci.GraffitiLib;
 
@@ -124,12 +125,14 @@ internal static class DecalAnchors
     }
 
     /// <summary>
-    /// Vehicle anchor: the decal sits in the anchor part's local frame, so it follows the part
-    /// through staging animations, gimbals and robotics without any per-frame bookkeeping.
-    /// A decal is stuck to the rendered surface, so it wants the full part matrix INCLUDING
-    /// scale (<c>Part.MatrixAsmb2Ego</c> walks the whole sub-part parent chain and includes
-    /// <c>Part.Scale</c>): a part instanced at 2× has its art at 2×, and the hit point stored in
-    /// that part's local frame is only correct under the same transform.
+    /// Vehicle anchor: the decal is anchored in the anchor part's local frame, so it follows the
+    /// part through staging animations, gimbals and robotics without any per-frame bookkeeping.
+    /// The stored point and normal are only correct under the full part matrix INCLUDING scale
+    /// (<c>Part.MatrixAsmb2Ego</c> walks the whole sub-part parent chain and includes
+    /// <c>Part.Scale</c>), so they go through it into ego, the normal by the inverse transpose. The
+    /// decal itself is then built in ego: its width, height and depth stay the metres the player
+    /// chose and its corners square, however the part is scaled (parts are often scaled
+    /// non-uniformly; a decal built inside that frame was stretched and skewed with it).
     /// </summary>
     private static bool TryComposeVehicle(DecalEntry entry, Camera camera)
     {
@@ -139,11 +142,18 @@ internal static class DecalAnchors
         var normalLength = entry.Normal.Length();
         if (!double.IsFinite(normalLength) || normalLength <= 0)
             return false;
-        var axisZ = entry.Normal / normalLength;
 
         var vehicleMatrix = vehicle.GetMatrixAsmb2Ego(camera);
         var partMatrix = part.MatrixAsmb2Ego(in vehicleMatrix);
-        return FinishVehicleLike(entry, entry.Position, axisZ, partMatrix);
+        // "PNG up" defaults to the part's +Y (then +X) as it lies in ego, projected onto the tangent plane.
+        if (!DecalFrame.TryToEgo(entry.Position, entry.Normal / normalLength, double3.UnitY, in partMatrix,
+                out var positionEgo, out var axisZ, out var upY)
+            || !DecalFrame.TryToEgo(entry.Position, entry.Normal / normalLength, double3.UnitX, in partMatrix,
+                out _, out _, out var upX))
+            return false;
+        if (!TryTangent(upY, axisZ, out var axisY) && !TryTangent(upX, axisZ, out axisY))
+            return false;
+        return FinishRolled(entry, axisY, axisZ, positionEgo, double4x4.Identity, useParent: false);
     }
 
     /// <summary>Follows a live canopy triangle by recomputing its barycentric point and normal.</summary>
@@ -183,14 +193,20 @@ internal static class DecalAnchors
         if (!TryTangent(double3.UnitY, axisZ, out var axisY)
             && !TryTangent(double3.UnitX, axisZ, out axisY))
             return false;
+        return FinishRolled(entry, axisY, axisZ, position, parent, useParent: true);
+    }
+
+    /// <summary>Turns the (axisY, axisZ) frame by the entry's rotation about the normal, then finishes.</summary>
+    private static bool FinishRolled(DecalEntry entry, double3 axisY, double3 axisZ, double3 position,
+        double4x4 parent, bool useParent)
+    {
         var axisX = double3.Cross(axisY, axisZ);
         var roll = entry.RotationDeg * Deg2Rad;
         var cos = Math.Cos(roll);
         var sin = Math.Sin(roll);
         var rolledX = axisX * cos + axisY * sin;
         var rolledY = axisY * cos - axisX * sin;
-        return Finish(entry, Basis(rolledX, rolledY, axisZ), position, parent, useParent: true,
-            entry.Depth);
+        return Finish(entry, Basis(rolledX, rolledY, axisZ), position, parent, useParent, entry.Depth);
     }
 
     /// <summary>Composes <c>S · R · T · parent</c>, inverts it in double, and packs both.</summary>

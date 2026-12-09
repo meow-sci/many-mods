@@ -1,6 +1,7 @@
 using System;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.ProjectedDecals;
 using MeowSci.KsaAbstractions;
 
 namespace MeowSci.GraffitiLib;
@@ -134,10 +135,18 @@ internal static partial class DecalPicker
                 if (!double.IsFinite(normalLength) || normalLength <= 0)
                     continue;
 
+                var hitPart = closestSubPart ?? part;
+                var normalLocal = normalAsmb / normalLength;
+                // The mesh's stored normal, in the hit sub-part's (scaled) frame: make it face back along
+                // the ray, out of the surface that was clicked.
+                if (DecalFrame.TryToEgo(positionAsmb, normalLocal, double3.Zero,
+                        hitPart.MatrixAsmb2Ego(in vehicleMatrix), out _, out var normalEgo, out _)
+                    && double3.Dot(normalEgo, ray.Direction) > 0)
+                    normalLocal = -normalLocal;
                 best = distance;
                 found = true;
-                result = new PickResult(DecalAnchorKind.Vehicle, vehicle, closestSubPart ?? part, null, null,
-                    positionAsmb, normalAsmb / normalLength, distance, 0.0);
+                result = new PickResult(DecalAnchorKind.Vehicle, vehicle, hitPart, null, null,
+                    positionAsmb, normalLocal, distance, 0.0);
             }
         }
 

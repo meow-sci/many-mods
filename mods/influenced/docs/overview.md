@@ -1,0 +1,187 @@
+---
+type: Mod Overview
+title: Influenced overview
+description: What Influenced does, its project map, data files, how it hooks the game (decal pass, frame, keys, mouse, launch, vehicle editor) and how to build and check it.
+tags: [overview, influenced, decals, branding]
+generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
+status: stable
+---
+
+# What it does
+
+Players create brands (folders of PNG logos) and stick logos on vessels: by hand in place mode, with a live
+preview that follows the mouse, or automatically on every launch at one of three amounts (tasteful, tacky,
+influencer). Player documentation: [../README.md](../README.md). Mod id `influenced`, release major `1`, entry
+assembly `MeowSci.Influenced`.
+
+# Projects
+
+| Path | What it is |
+| --- | --- |
+| `Influenced.csproj` | the mod (all of `src/`), staged to `artifacts/stage/influenced` |
+| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, by level), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders), `BuiltInBrands` (shipped brands, installed once) |
+| `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save; `BrandingLayer.Editor.cs` the editor's craft and designs), `BrandTarget` (a vessel or the editor's craft), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `DesignHooks` (design save and load), `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
+| `src/Ui/` | `MainWindow` (a partial class per tab: Brands, Vessel, Settings), `ThumbnailCache` (ImGui logo thumbnails), `OsFolder` (opens a folder in the OS file browser) |
+| `brands/RocketWerkz/` | the built-in brand's PNGs, shipped as `brands/` in the mod folder (`ModContent` in the project) |
+| `tests/Influenced.Tests` | game-free checks of `src/Core` and `SharedFileLibrary`; run in CI |
+| `tests/game/` | harness scenarios, test vehicles and test logos ([game tests](game-tests.md)) |
+| `tools/make-test-logos.py` | writes the test logos (standard library only) |
+
+Shared source: `shared/GameProfiler` (rows in the game's profiler), `shared/ProjectedDecals` (decal pass, PNG texture cache, part raycasts, decal framing),
+`shared/MediaLibrary` (per-brand file catalog and the import browser), `shared/KsaAbstractions` (`HotkeyGuard`,
+`SubmodUI`). See [shared code](../../../docs/shared-code.md).
+
+# Data
+
+`Constants.DocumentsFolderPath/influenced/` (the game's user-data folder, which StarMap's `-InstancePath` moves):
+`settings.json`, `placed-logos.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`,
+`designs/<design>.json` (a copy of each saved design's logos). A saved design's logos are also written as
+`influenced-logos.json` in its own folder (`Vehicles/<design>/`), read first when the design is loaded; the copy is
+the fallback for the player's own saves. Both store the brand and logo file name, not an image path, so a shared
+craft folder works where the same brand exists.
+Writes are atomic (temp file, then replace).
+
+Built-in brands: the mod folder's `brands/<name>/` (beside the DLL) holds brands shipped with the mod, today
+RocketWerkz (56 PNGs, at most 1024 px on the long edge: 1024 x 341 and 1024 x 1024). At start `BuiltInBrands.Install` copies each one not yet named
+in `settings.json`'s `InstalledBuiltInBrands` into the player's `brands/` (assembled in a hidden
+`.installing-<name>` folder, then moved into place) and records it, so it arrives once, for new players and on an
+update alike, and nothing protects it: a rename, a changed logo or a delete is never undone. A player brand
+already called that is left alone and counts as installed. A new brand shipped later arrives the same way.
+A logo is anchored to the sub-part its ray hit, in that sub-part's own frame. That frame carries the part's scale
+(flexo-1i has sub-parts scaled 11.8 x 2.2 x 2.2), so logos are composed with
+`DecalFrame.TryComposeOnScaledSurface`, which builds them in ego at their size in metres. A logo that spans
+several parts or meshes paints them all, whatever their orientation, and stays with its anchor sub-part.
+Placed logos are keyed by vessel id and part address
+(`TreeChildren` indices, then `SubParts` indices) with the part's template id as a check. They are not per
+save slot: a vessel id in two saves shares its logos.
+
+# How it hooks the game
+
+* **Drawing**: `DecalPassHook` (shared) is a postfix on `RenderTarget.ResolveAttachments` in the main viewport. It
+  draws each live logo as a projected decal: a box on the part, reconstructing positions from depth and painting
+  the surface the box covers. A flip is a negative UV scale, never a mirrored box. The shader paints only surfaces
+  facing the camera and the decal, so deep boxes do not reach the far wall. Logos are lit as the game lights a
+  part (sun through the atmosphere, cloud, ground and vessel shadows, lamps, sky light, SSAO); see
+  `shared/ProjectedDecals/README.md`.
+* **Per frame**: `FrameHook`, a postfix on `Program.OnFrameViewports`, runs after the new ImGui frame and the cursor update. It runs thumbnails, launches waiting to be branded, the place-mode preview and click, and `BrandingLayer.Update` (re-find parts, compose against the camera, cull past 50 km). StarMap's `BeforeGui` cannot be used because it stops while the interface is hidden.
+* **Profiler**: `InfluencedProfiler` adds rows to the game's own profiler (View > Profiler), recorded only while
+  that window is open: `Influenced.Frame` (the per-frame update) with `Influenced.Logos` inside it (following parts
+  and composing every logo), `Influenced.Window` (the UI) and `Influenced.Draw` (recording the decal pass) on the
+  main thread, and `Influenced Logos` on the GPU (the decal pass). `influenced.state` reports them under
+  `gameProfiler`. With 48 logos on the small capsule (2026-12-09, AlexPC): about 0.03 ms of CPU a frame for the
+  logos, 0.01 ms to record the draws and 0.07 ms of GPU, against a 2.4 ms main thread and 6 ms GPU frame.
+  Re-measured 2026-12-09 after smooth lighting and the editor work, 300 frames each with the profiler open:
+  flexo-1i at Influencer (53 logos) 0.05 ms CPU for the logos, 0.008 ms recording, 0.09 to 0.11 ms GPU of a 4.8 ms
+  GPU frame; the editor's capsule (48 logos) 0.022 ms CPU and 0.08 ms GPU; the window 0.05 to 0.07 ms on a tab.
+  All 0 bytes a frame once settled (the first frames after branding include the one save of `placed-logos.json`,
+  and opening the window fills its caches).
+* **Video memory**: logo images load at the size the player made them (`DecalTextureCache` with `NativeSize`; the
+  shared default for other mods downscales to 2048). The game's downscale picks the nearest pixel rather than
+  averaging, which made thin lines jagged, so the size is left to the player: an RGBA8 image with mips costs about
+  5.6 MB at 1024 x 1024 and 22 MB at 2048. The built-in RocketWerkz logos ship at 1024 px on the long edge. Each
+  image is decoded on the main thread the first time a logo needs it (about 5 ms for a 1024 image, 8 ms for a
+  2400 one), loaded once however many logos use it, and freed when none does. Thumbnails on the Brands tab are
+  still made at 256 px. An image wider or taller than the graphics card allows (`MaxImageDimension2D`, 32768 px
+  on AlexPC) is refused before decoding: its logos are not drawn and the reason is logged (checked 2026-12-09 with
+  a 33000 x 64 PNG; a 17000 x 64 one loaded and drew). Past that limit Vulkan's behaviour is undefined.
+* **Allocations**: frame after frame nothing allocates managed memory: the logos, the draw recording and the window
+  on every tab measure 0 bytes a frame (`allocBytesPerFrame` in `gameProfiler`, checked by the `game-profiler`
+  scenario). The Statistics tab's Alloc column is a **total over the ~300 frames it keeps**, not a per-frame
+  figure; the "100 KB" once seen under `Influenced.Logos` was a single save of `placed-logos.json`, which now
+  writes with a reused `Utf8JsonWriter` and buffer instead of building entry objects and a string. Keep the
+  per-frame paths free of: LINQ and lambdas that capture, `foreach` over an `IReadOnlyList` (boxes the
+  enumerator; index it), `$"..."` strings (format into a `stackalloc` span) and interpolation with a format
+  (`TryWrite($"{x:0.00}")` allocates 24 bytes; use `TryFormat`, see `MainWindow.ValueText`); cache labels that
+  never change (`MainWindow.ButtonText`). The window's first frames fill those caches once.
+* **Keys**: a prefix on `GameSettings.OnKeyAll` takes W/A/S/D/Q/E/Esc presses while placing (releases pass, so
+  flight keys held before are released); skipped while an ImGui text field has focus.
+* **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click
+  places a logo instead of picking a part. ImGui still sees the click; place mode reads it there.
+* **Launch**: a postfix on `InputEvents.CreateVehicleData.Apply` (launch menu, no template) and a prefix and postfix on `VehicleEditor.Dispose` (launching from the editor). Either one, with Auto apply on, brands the new vessel three frames later, unless it launched wearing its design's logos. Decoupling never counts as a launch. The harness's `vehicle.spawn` goes through the launch-menu path.
+* **Vehicle editor**: see [Branding in the vehicle editor](vehicle-editor.md). In short: `DecalPassHook.DrawInEditor`
+  lets the pass run in editor frames; `BrandTarget` is a vessel or the editor's craft (`EditingSpace`), and
+  auto placement, removal and the Vessel tab work on either; editor logos are keyed by the editor's own part id
+  (`EditorPartIds`), so they follow parts through undo, redo, moves and turns, and are removed when their part
+  is deleted, taken off the craft, rescaled or rearranged inside. `DesignHooks` postfixes
+  `UncompressedVehicleSave.FromRootPart` (save: write the logos) and `UncompressedVehicleSave.Load` (tag the new
+  tree with its design). The `CreateVehicleData.Apply` postfix gives a vessel launched from a tagged tree the
+  design's logos; the `VehicleEditor.Dispose` postfix hands editor logos to the vessel that owns each part.
+
+# The window
+
+`MainWindow` follows the mockup Alex drew (2026-12-09): three tabs, no explanatory text. Since 2026-12-09 it is
+drawn in the game's **console style**, the public `KSA.ConsoleStyle` (window shell: title strip with the
+`MSC-INF` signature and close X, body, footer; `PushWidgetStyle` themes plain ImGui widgets) and `KSA.ConsoleWidgets`
+(rows with a third-width label column, combos, sliders, ON/OFF toggles, buttons, region headers, readouts,
+`Segmented`) that Settings, Transfer Planning, Resources and the Kitten Roster use. The tabs are a `Segmented` strip,
+as the Kitten Roster's are. The footer shows the last result, or an error with the warning mark. Things to know:
+
+* `ConsoleStyle` keeps its layout and "body open" state in statics shared by every console window, so the dialogs
+  (`ConsoleStyle.BeginModal`, which opens its popup itself every frame it is called) are drawn only after the
+  window has ended, from a `Dialog` field, never inside the window's body.
+* `BeginWindow` forces `NoSavedSettings` and keeps the window inside the game window: the window keeps its place
+  for the session but not across restarts, like the game's own.
+* `ConsoleWidgets.Checkbox` and the buttons still take clicks when greyed by `ConsoleStyle.PushDisabled` (it only
+  lowers alpha), so disabled controls use `ImGui.BeginDisabled`.
+* `ConsoleWidgets.TextLine` writes its text back only on Enter (the same trap as below), so the name field is a
+  plain `InputText` over `ConsoleWidgets.InputWell`.
+* Sections are spaced by `SectionGap` (the console style's content padding): under the tabs, above every region
+  header and Thumb Size, and between "Logos on Vessel" and its table, as Alex asked (2026-12-09).
+* Console sliders are drag-only; every slider reserves the same value column (`WidestValue`) so the tracks line
+  up. Logo Size moves on a log scale (5 cm to 100 m). One brand selection serves
+every tab and is `InfluencedSettings.CurrentBrand`, saved when it changes, so it is also the brand auto apply uses.
+Create and Rename are modal dialogs (Enter or Confirm confirms, Esc cancels, a refused name shows its reason and keeps the
+field focused); Delete asks in a modal too. Opening the Vessel tab (or the window on it) selects the controlled
+vessel; Apply, Remove Auto and Remove All act on the selected vessel. In the vehicle editor the tab shows "Craft"
+and the design's name (or "Unsaved craft") instead of the vessel picker, and its buttons and list act on the
+editor's craft. Clicking a thumbnail there does not start place mode; the status line says so.
+
+While placing, a panel beside the cursor (ImGui foreground draw list, translucent black, flipped to stay on screen)
+lists `PlacementPose.KeyHints`, the same list the Settings tab shows, and "Esc to cancel". It names no file, size or
+angle, by Alex's request (2026-12-09).
+
+BRUTAL's `ImGui.InputText` updates `ImInputString.Length` only on a true return, and with `EnterReturnsTrue` that
+is Enter alone, so the name dialog calls `_dialogName.EvaluateLength()` every frame. Without it a clicked Confirm
+read an empty name (fixed 2026-12-09; war-paint and purrTTY guard the same way).
+
+**Thumb Size** is a console slider (no typing), shown in pixels and stored as
+`InfluencedSettings.ThumbnailScale` in text heights (3 to 14, default 6), saved when the drag ends. A cell is as wide
+as its preview or its longest label ("Horizontal"), whichever is wider. Previews are uploaded at most 256 px on
+their longer side, so the largest size is slightly upscaled.
+
+The logo previews are a fixed-row grid in a bordered child under an `ImGuiListClipper`, so only rows in view are
+laid out and only they call `ThumbnailCache.Get`. The cache uploads at most three images a frame, rechecks a
+file's timestamp every 120 frames (not every frame), and frees an image no preview asked for in 1800 frames. A
+brand of 120 logos keeps about 33 on the GPU (the window scenario checks at most 40). Panes fill the window's body to its
+bottom edge (measured after the tab strip). Sizes are in font heights, so they follow the game's interface scale.
+
+# Auto placement
+
+`AutoBrandPlanner.Plan` is deterministic for a seed, and `AutoBrander` passes a fresh random seed on every
+apply, so re-branding a vessel gives a new layout. It also passes `recent`: the brand's logos the vessel wears
+from its last auto-brand (matched by file name). Tasteful picks its logo outside `recent` (best-fitting shape
+first, ties at random) and tacky starts its shuffled cycle with logos outside it, so a re-brand changes
+logos whenever the brand has others. The plan decides the count, axial position, azimuth (0 faces the camera),
+size, roll and flips:
+
+| Shape | Lays out as |
+| --- | --- |
+| horizontal | width along the long axis (roll 90) |
+| vertical | height along the long axis |
+| square | upright, taking its "up" from the vessel's up (`+X` of the vessel frame), not from its long axis |
+
+A vessel counts as large at 12 m or more, or 15 parts or more. `AutoBrander` measures the vessel
+(`ComputeSpawnBoundingBoxAsmb`) and casts from outside the hull toward the long axis at each planned spot. It
+nudges along the axis on a miss, then sizes the logo again against the hull radius found there. The bounding
+box overstates the girth of vessels with side boosters or trusses, and `FitToHull` keeps oversized logos to a
+couple of hull widths. Logos smaller than 0.2 m (a strut hit) are dropped.
+
+# Build and check
+
+```sh
+dotnet build mods/influenced/Influenced.slnx -c Release
+dotnet run -c Release --project mods/influenced/tests/Influenced.Tests
+python3 tools/release/validate-stage.py artifacts/stage/influenced --mod-id influenced --project mods/influenced/Influenced.csproj
+```
+
+The stage holds `MeowSci.Influenced.dll`, its `deps.json`, `mod.toml` and `LICENSE`: no game, StarMap or Harmony DLL.

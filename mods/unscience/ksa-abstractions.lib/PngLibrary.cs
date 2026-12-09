@@ -5,7 +5,7 @@ namespace MeowSci.KsaAbstractions;
 /// <summary>Compatibility facade for the common PNG catalog and copied imports.</summary>
 public static class PngLibrary
 {
-    internal static readonly SharedFileLibrary Catalog = new("pngs", "PNG", new[] { ".png" });
+    internal static readonly SharedFileLibrary Catalog = new("pngs", "PNG", new[] { ".png" }, KsaPaths.ModDataDir);
     public static string PngsDir => Catalog.DirectoryPath;
     public static void EnsureDir()
     {

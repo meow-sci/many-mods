@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/Influenced.Tests/Influenced.Tests.csproj" />
+  </Folder>
+  <Project Path="Influenced.csproj" />
+</Solution>

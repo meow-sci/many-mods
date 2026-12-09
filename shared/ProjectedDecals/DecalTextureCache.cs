@@ -5,15 +5,22 @@ using Brutal.TextureApi;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 using KSA;
-using MeowSci.KsaAbstractions;
 using RenderCore;
 
-namespace MeowSci.GraffitiLib;
+namespace MeowSci.ProjectedDecals;
+
+/// <summary>How a decal image resolved on the GPU.</summary>
+internal enum DecalImageState
+{
+    Ready,
+    Missing,
+    Failed,
+}
 
 /// <summary>
-/// The image half of graffiti: shared PNG file name → a graffiti-owned GPU image occupying one slot of
-/// KSA's bindless texture table, so the decal shader can address it with a single uint push
-/// constant. Game thread only.
+/// The image half of a projected-decal feature: PNG file path → a mod-owned GPU image occupying one
+/// slot of KSA's bindless texture table, so the decal shader can address it with a single uint push
+/// constant. Game thread only. Keys are absolute file paths; the consumer decides where images live.
 /// </summary>
 /// <remarks>
 /// <para><b>Uploads.</b> PNGs are decoded with the game's own <c>TextureLoader</c> (stb forced to
@@ -29,8 +36,15 @@ namespace MeowSci.GraffitiLib;
 /// </remarks>
 internal sealed class DecalTextureCache
 {
-    /// <summary>Hard ceiling on a decal image's longest edge; larger sources are downscaled, not rejected.</summary>
-    private const int MaxDimension = 2048;
+    /// <summary>The default ceiling on a decal image's longest edge; larger sources are downscaled, not rejected.</summary>
+    internal const int DefaultMaxDimension = 2048;
+
+    /// <summary>A <c>maxDimension</c> that keeps every image at the size it was made (no downscale).</summary>
+    internal const int NativeSize = 0;
+
+    // Longest edge an upload keeps, or NativeSize. An RGBA8 image with mips costs about 5.6 MB at 1024 x 1024 and
+    // 22 MB at 2048. The game's downscale picks the nearest pixel (no averaging), so thin lines can break.
+    private readonly int _maxDimension;
 
     private sealed record Bound(SimpleVkTexture Image, int Handle, DateTime LastWriteUtc);
 
@@ -41,6 +55,16 @@ internal sealed class DecalTextureCache
     private readonly Dictionary<string, DateTime> _failed = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly List<(SimpleVkTexture Image, int TicksRemaining)> _retiring = new();
+    private readonly string _tag;
+
+    /// <param name="tag">The consuming mod's short name, for log lines and image debug names.</param>
+    /// <param name="maxDimension">Longest edge kept on upload, larger images downscaled; <see cref="NativeSize"/>
+    /// keeps every image as it is.</param>
+    internal DecalTextureCache(string tag, int maxDimension = DefaultMaxDimension)
+    {
+        _tag = tag;
+        _maxDimension = maxDimension;
+    }
 
     /// <summary>The last decode/upload/bind fault text; empty while healthy.</summary>
     internal string LastError { get; private set; } = "";
@@ -48,15 +72,15 @@ internal sealed class DecalTextureCache
     internal bool HasResources => _bound.Count != 0 || _retiring.Count != 0;
 
     /// <summary>
-    /// The bindless slot for <paramref name="name"/>'s current on-disk bytes, or null when the
-    /// file is missing or failed to decode. Uploads lazily on first reference.
+    /// The bindless slot for the current on-disk bytes of the PNG at <paramref name="path"/>, or null
+    /// when the file is missing or failed to decode. Uploads lazily on first reference.
     /// </summary>
-    internal int? Resolve(string name, out DecalTextureState state)
+    internal int? Resolve(string path, out DecalImageState state)
     {
-        var path = PngLibrary.FullPath(name);
+        var name = path;
         if (!File.Exists(path))
         {
-            state = DecalTextureState.Missing;
+            state = DecalImageState.Missing;
             return null;
         }
 
@@ -65,7 +89,7 @@ internal sealed class DecalTextureCache
         {
             if (bound.LastWriteUtc == lastWrite)
             {
-                state = DecalTextureState.Ready;
+                state = DecalImageState.Ready;
                 return bound.Handle;
             }
             Release(name); // the file changed on disk — hot-swap to the new bytes
@@ -73,14 +97,14 @@ internal sealed class DecalTextureCache
 
         if (_failed.TryGetValue(name, out var failedWrite) && failedWrite == lastWrite)
         {
-            state = DecalTextureState.Failed;
+            state = DecalImageState.Failed;
             return null;
         }
 
         if (Program.GetRenderer() is not { } renderer || Program.Instance?.BindlessTextures is null)
         {
             // Transient (too early in startup) — report missing without latching a failure.
-            state = DecalTextureState.Missing;
+            state = DecalImageState.Missing;
             return null;
         }
 
@@ -90,15 +114,15 @@ internal sealed class DecalTextureCache
             _bound[name] = live;
             _failed.Remove(name);
             LastError = "";
-            state = DecalTextureState.Ready;
+            state = DecalImageState.Ready;
             return live.Handle;
         }
         catch (Exception ex)
         {
             _failed[name] = lastWrite;
             LastError = ex.Message;
-            Console.WriteLine($"graffiti: decal image '{name}' failed to load: {ex.Message}");
-            state = DecalTextureState.Failed;
+            Console.WriteLine($"{_tag}: decal image '{Path.GetFileName(name)}' failed to load: {ex.Message}");
+            state = DecalImageState.Failed;
             return null;
         }
     }
@@ -146,7 +170,7 @@ internal sealed class DecalTextureCache
         _retiring.Clear();
     }
 
-    /// <summary>Decodes one PNG into a graffiti-owned image and claims a bindless slot for it.</summary>
+    /// <summary>Decodes one PNG into a mod-owned image and claims a bindless slot for it.</summary>
     private Bound Bind(Core.Renderer renderer, string name, string path, DateTime lastWrite)
     {
         if (Program.Instance?.BindlessTextures is not { } bindless)
@@ -170,28 +194,45 @@ internal sealed class DecalTextureCache
         }
     }
 
+    private SimpleVkTexture Upload(Core.Renderer renderer, string name, byte[] bytes)
+        => UploadPng(renderer, bytes, $"{_tag}:decals/{Path.GetFileName(name)}", _maxDimension, _tag);
+
     /// <summary>
     /// Decodes PNG bytes and uploads them as a mip-mapped RGBA8 image — the exact settings pair
-    /// KSA's own <c>TextureReference.DoLoad</c> uses for game assets.
+    /// KSA's own <c>TextureReference.DoLoad</c> uses for game assets. Blocks until the upload is done.
+    /// Also used for UI thumbnails (a smaller <paramref name="maxDimension"/>).
     /// </summary>
-    private SimpleVkTexture Upload(Core.Renderer renderer, string name, byte[] bytes)
+    /// <param name="debugName">Names the Vulkan image; must be non-empty.</param>
+    /// <param name="maxDimension">Longest edge, larger sources downscaled; <see cref="NativeSize"/> for none.</param>
+    /// <param name="tag">The consuming mod's short name, for log lines.</param>
+    internal static SimpleVkTexture UploadPng(Core.Renderer renderer, byte[] bytes, string debugName, int maxDimension,
+        string tag)
     {
+        // Kept at its own size, an image must fit the graphics card. Past that limit Vulkan's behaviour is undefined
+        // (some drivers accept it, others fail or lose the device), so refuse it here, before decoding.
+        if (maxDimension <= NativeSize && PngSize(bytes) is var (width, height)
+            && renderer.PhysicalDevice.GetProperties().Limits.MaxImageDimension2D is var limit and > 0
+            && (width > limit || height > limit))
+            throw new InvalidOperationException(
+                $"it is {width} x {height} px, larger than this graphics card allows ({limit} px a side)");
+
         var decoded = TextureLoader.LoadFromMemory(bytes, TextureLoader.FormatType.Png,
             TextureAsset.LoadOptions(VkFormat.R8G8B8A8UNorm, Brutal.KtxApi.KtxTranscodeFmt.Rgba32));
         try
         {
-            // FilePath must be non-empty (the ctor throws otherwise) and names the Vulkan image.
-            var asset = new TextureAsset(decoded, $"graffiti:decals/{name}");
+            var asset = new TextureAsset(decoded, debugName);
             using var pool = renderer.Allocator.CreateStagingPool(renderer.Graphics, 1);
             var image = new SimpleVkTexture(renderer.Allocator, pool, asset,
-                new SimpleVkTexture.CreateOptions(MaxDimension,
-                    SimpleVkTexture.CreateOptions.ReductionMethod.Downsample, fillMipChain: true));
+                maxDimension > NativeSize
+                    ? new SimpleVkTexture.CreateOptions(maxDimension,
+                        SimpleVkTexture.CreateOptions.ReductionMethod.Downsample, fillMipChain: true)
+                    : new SimpleVkTexture.CreateOptions(fillMipChain: true));
             pool.Submit().Wait();
             return image;
         }
         finally
         {
-            DestroyDecoded(decoded);
+            DestroyDecoded(decoded, tag);
         }
     }
 
@@ -199,6 +240,16 @@ internal sealed class DecalTextureCache
     /// Returns one slot to the library and queues its image for destruction. The slot is safe the
     /// moment it is freed; the image is not, so it waits out every frame in flight.
     /// </summary>
+    /// <summary>Width and height from a PNG's IHDR header, or null when the bytes are not a PNG.</summary>
+    private static (int Width, int Height)? PngSize(byte[] bytes)
+    {
+        if (bytes.Length < 24 || bytes[0] != 0x89 || bytes[1] != (byte)'P' || bytes[12] != (byte)'I'
+            || bytes[13] != (byte)'H')
+            return null;
+        static int BigEndian(byte[] b, int at) => (b[at] << 24) | (b[at + 1] << 16) | (b[at + 2] << 8) | b[at + 3];
+        return (BigEndian(bytes, 16), BigEndian(bytes, 20));
+    }
+
     private void Release(string name)
     {
         if (!_bound.Remove(name, out var bound))
@@ -209,7 +260,7 @@ internal sealed class DecalTextureCache
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"graffiti: bindless slot {bound.Handle} free failed: {ex.Message}");
+            Console.WriteLine($"{_tag}: bindless slot {bound.Handle} free failed: {ex.Message}");
         }
         Retire(bound.Image);
     }
@@ -225,7 +276,7 @@ internal sealed class DecalTextureCache
     /// only the concrete loaders expose a public Destroy() — so without this every upload leaks
     /// its native decode buffer.
     /// </summary>
-    private static void DestroyDecoded(Brutal.TextureApi.ITexture texture)
+    private static void DestroyDecoded(Brutal.TextureApi.ITexture texture, string tag)
     {
         try
         {
@@ -238,11 +289,11 @@ internal sealed class DecalTextureCache
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"graffiti: decode cleanup failed: {ex.Message}");
+            Console.WriteLine($"{tag}: decode cleanup failed: {ex.Message}");
         }
     }
 
-    private static void DisposeImage(SimpleVkTexture image)
+    private void DisposeImage(SimpleVkTexture image)
     {
         try
         {
@@ -250,7 +301,7 @@ internal sealed class DecalTextureCache
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"graffiti: decal image disposal failed: {ex.Message}");
+            Console.WriteLine($"{_tag}: decal image disposal failed: {ex.Message}");
         }
     }
 }

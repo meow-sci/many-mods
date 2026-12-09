@@ -1,0 +1,48 @@
+name: influenced
+
+# Keep this file name: its run number is influenced's build counter (influenced-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/influenced/**'
+      - '!mods/influenced/docs/**'
+      - '!mods/influenced/CHANGELOG.md'
+      - 'shared/KsaAbstractions/**'
+      - 'shared/ProjectedDecals/**'
+      - 'shared/MediaLibrary/**'
+      - 'shared/GameProfiler/**'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/influenced.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: influenced
+      title: Influenced
+      solution: mods/influenced/Influenced.slnx
+      project: mods/influenced/Influenced.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/influenced/tests/Influenced.Tests/Influenced.Tests.csproj
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

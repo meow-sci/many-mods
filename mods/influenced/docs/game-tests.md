@@ -1,0 +1,126 @@
+---
+type: Validation Guide
+title: Testing Influenced in the game
+description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor).
+tags: [testing, harness, scenarios, ksa-agent, validation]
+resource: ../tests/game/
+generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
+status: stable
+---
+
+# Harness layer
+
+`mods/influenced/ksa-agent.json` builds `Influenced.slnx`, deploys `artifacts/stage/influenced`, copies
+`tests/game/logos` to `<instance>/influenced-test-logos` and installs `tests/game/vehicles` (`simple-capsule-1`,
+small; `flexo-1i`, large; both copied from sky-fawkes).
+
+```sh
+harness/ksa-agent --mod influenced launch --build
+harness/ksa-agent --mod influenced run branding
+harness/ksa-agent stop
+```
+
+(On Windows: `cmd /c "harness\ksa-agent.cmd --mod influenced ..."`.)
+
+# Bridge commands (`src/Game/AgentCommands.cs`)
+
+| Command | Does |
+| --- | --- |
+| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`), last auto-brand message, `lastDesignEvent`, renderer error |
+| `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
+| `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
+| `influenced.clear` | removes the logos of one vessel or of all |
+| `influenced.place` | starts place mode with a logo, as clicking its thumbnail does (refused in the editor) |
+| `influenced.key` | sends a key press and release through `GameSettings.OnKeyAll`, so the real key hook answers (`ui.keys` only reaches ImGui) |
+
+`ui.pointer` moves ImGui's pointer, and the game copies it into `Cursor` every frame, so it aims place mode's
+ray. Its `click` places the logo.
+
+# Test logos
+
+`tools/make-test-logos.py` writes a wide pink banner, a tall blue tower and a square yellow badge. Each has an
+up arrow and a white stripe on its left edge, so a picture shows which way a logo is turned and whether it is
+mirrored. Oversized logos show their middle, which here is the white arrow: on the influencer level a large
+vessel looks pale with these logos, not with real ones.
+
+# The branding scenario
+
+`tests/game/scenarios/branding.json` flies each vessel at 2.5 km, 120 m/s, in daylight and held still. It checks
+and photographs these, side and far side:
+
+* the capsule at tasteful (exactly 1 logo, live), re-branded tasteful twice (`influenced.brand`'s `sameLogos`
+  must be false each time: the logo changes), tacky (more) and influencer (14 or more);
+* place mode: hovering the capsule, A twice (roll 30), W (flip top to bottom) and E (bigger) through the key hook,
+  with the key swallowed; a click places one non-automatic logo and ends place mode; Esc cancels;
+* flexo-1i at tasteful (exactly 2) and influencer;
+* Auto apply on (tacky) followed by a launch: the new vessel is branded.
+
+`tests/game/scenarios/scaled-parts.json` brands flexo-1i (sub-parts scaled up to 11.8 x 2.2 x 2.2) at not
+tasteful and influencer, then checks `influenced.state`'s `shape`. It reports the worst drawn-size error and the
+worst corner away from 90 degrees over every live logo; both must be 0. Before the fix they were 2.46 (a logo
+drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps passed.
+
+Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner).
+
+Built-in brand, checked 2026-12-09 by hand: a new instance (`--instance influenced-fresh`, then removed) started
+with RocketWerkz as its only brand, all 56 logos listed and `InstalledBuiltInBrands` saved; after deleting it
+(`influenced.setup` `removeBrand`) and restarting, it stayed in `.trash` and was not copied back. The default
+instance, which already had brands, got it once on its next start. Branded at tacky and influencer on flexo-1i, its
+logos draw. The unit check `BuiltInBrandsInstallOnce` covers the same rules without the game.
+
+`tests/game/scenarios/window.json` shows the interface and photographs each tab: Brands with the test brand, then
+a brand of 120 logos (at most 40 previews may be in view; last run 33), Vessel (the controlled capsule
+selected, its logos listed) and Settings. Last run 2026-12-09, in the console style: 37 of 37 steps passed. Thumb Size was dragged by hand to 60 and 269 px (saved and
+the grid resized). The
+right-click menu, the Vessel buttons, Settings controls, place mode from a preview and Open Folder were also
+driven by hand with `ui.pointer` (pixels read from a `shot --ui` picture) and `ui.keys`, all working.
+
+`tests/game/scenarios/dialogs.json` drives Create New, Rename and Delete with the mouse alone, as a player would:
+it reads each button's centre from `influenced.state`'s `ui` map, types with `ui.keys` and clicks Confirm. A
+`ui.pointer` click needs `x` and `y` on the same call. It guards the bug where a clicked Confirm read an empty name
+(only Enter worked): with the fix taken out it fails at the first check. Last run 2026-12-09, with the console-style
+modals: 51 of 51 steps passed.
+
+Smooth lighting, checked 2026-12-09: logos on curved parts showed the hull's triangles as flat bands, because the
+decal shader lit them with a per-triangle normal. They now take the game's pre-pass normals
+(`shared/ProjectedDecals/README.md`). The same 48 RocketWerkz logos on the small capsule, photographed with the old
+and new build from the same camera, went from banded to smooth, and now also show the hull's panel ribs. Lighting
+48/48, branding 104/104, editor 153/153, window 37/37 and profiler 70/70 (0 bytes a frame) passed after it; the
+first profiler run caught 40 bytes a frame from `NormalTextureForSampling`, now looked up once.
+
+`tests/game/scenarios/lighting.json` brands the small capsule at Influencer level and photographs it at noon from
+the sunny and the shaded side, at sunset, at dusk and at night. The logos must take the hull's light: dark with it
+after sunset, lit by the sky (not black) on the shaded side. Judged from the pictures. Last run 2026-12-09: 48 of
+48 steps passed; the same run with the old shader showed the logos glowing at full brightness at sunset and dusk
+over a black hull, and flat black on the shaded side at noon.
+
+`tests/game/scenarios/game-profiler.json` checks the profiler rows with 48 logos on the small capsule and the
+Influenced window open: nothing records while the Profiler window is closed; opened for 300 frames
+(`KSA.ProfilerUi.ToggleWindow`, as its menu item does) every row has taken time; then each tab is shown for 320
+frames (longer than the ~300 frames the profiler keeps) and the logos, draw and window rows must allocate 0 bytes a
+frame; closed again, recording stops. Last run 2026-12-09: 70 of 70 steps passed (frame 0.023 ms, logos 0.022,
+window 0.068, draw 0.008, GPU 0.062; 0 bytes a frame on the Vessel, Brands and Settings tabs).
+
+`tests/game/scenarios/editor.json` covers branding in the vehicle editor and designs that keep their logos
+([Branding in the vehicle editor](vehicle-editor.md)). It loads `simple-capsule-1` into a new craft, brands it
+at Influencer (48 logos, all drawn), saves it as `influenced-editor-test`, and launches that design with
+`vehicle.spawn` with Auto apply on: the vessel must wear exactly the 48 design logos. It then opens that vessel
+in the editor (the 48 come along, none left on the vessel, and go back on exit), loads the design into a new
+craft (48 back from the save) and launches from the editor. Then part edits on a fresh load, with
+`editor.edit`: a reroot onto the fuel tank keeps all 48 logos live; detaching the parachute bay removes its logos
+and only those; the trimmed craft is saved; deleting the capsule removes its logos, and `Undo` (through
+`reflect.call` on `Program.Editor`) brings the capsule back without them; the trimmed design then launches with
+exactly the logos it had when saved. Last, on another fresh load: moving the tank, turning the capsule and the
+parachute bay keep all 48 logos live, and that design launches with all 48; turning one parachute-bay door
+(a sub-part) removes the bay's logos and only those; scaling the tank removes the tank's. Pictures are of the
+launched vessels, because the game takes no screenshots in the editor. Last run 2026-12-09: 153 of 153 steps
+passed.
+
+To see the editor itself, grab the game window with Win32 `PrintWindow(hwnd, hdc, 3)` (`PW_RENDERFULLCONTENT`):
+it reads the window's own content even when something covers it, after `ui.set {"visible": true}`. A desktop
+grab (ffmpeg `gdigrab`) shows whatever is on top of the game instead.
+
+A save/reload round trip of
+`placed-logos.json` across a game restart was checked by hand on 2026-12-09 (48 logos saved, 48 read back) but has
+no scenario.

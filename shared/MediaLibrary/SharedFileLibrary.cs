@@ -14,10 +14,15 @@ public sealed class SharedFileLibrary
     public string Label { get; }
     public string FormatDescription => string.Join(", ", _extensions);
 
-    public SharedFileLibrary(string directory, string label, string[] extensions, string? dataRoot = null, long maxFileBytes = long.MaxValue)
+    /// <param name="directory">The library's folder name under <paramref name="dataRoot"/>.</param>
+    /// <param name="label">A short name for the library (quick link, log lines).</param>
+    /// <param name="extensions">Accepted file extensions, with the dot.</param>
+    /// <param name="dataRoot">The mod's data folder the library lives in.</param>
+    /// <param name="maxFileBytes">Imports larger than this are refused.</param>
+    public SharedFileLibrary(string directory, string label, string[] extensions, string dataRoot, long maxFileBytes = long.MaxValue)
     {
         _maxFileBytes = maxFileBytes;
-        DirectoryPath = Path.Combine(dataRoot ?? KsaPaths.ModDataDir, directory);
+        DirectoryPath = Path.Combine(dataRoot, directory);
         Label = label;
         _extensions = new(extensions, StringComparer.OrdinalIgnoreCase);
     }
@@ -43,7 +48,7 @@ public sealed class SharedFileLibrary
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"unscience/{Label}: scan failed: {ex.Message}");
+            Console.WriteLine($"{Label} library: scan failed: {ex.Message}");
             return Array.Empty<string>();
         }
     }

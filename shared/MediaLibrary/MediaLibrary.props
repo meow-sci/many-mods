@@ -1,0 +1,11 @@
+<Project>
+  <!-- Compiles the copied-media library (SharedFileLibrary) and its ImGui file browser (LibraryFileBrowser) into the
+       importing project, in the MeowSci.KsaAbstractions namespace. Consumers: mods/unscience/ksa-abstractions.lib
+       (public API of MeowSci.KsaAbstractions.dll) and mods/influenced. The importing project needs the
+       Brutal.Core, Brutal.Numerics, Brutal.ImGui and Brutal.ImGui.Abstractions host assemblies.
+       <Import Project="$(RepoRoot)shared/MediaLibrary/MediaLibrary.props" /> -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)SharedFileLibrary.cs" Link="Shared/MediaLibrary/SharedFileLibrary.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LibraryFileBrowser.cs" Link="Shared/MediaLibrary/LibraryFileBrowser.cs" />
+  </ItemGroup>
+</Project>
