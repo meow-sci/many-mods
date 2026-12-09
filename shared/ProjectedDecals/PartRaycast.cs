@@ -53,10 +53,30 @@ internal static class PartRaycast
     internal static bool TryHit(Vehicle vehicle, Camera camera, Ray ray, double maxDistance, out PartHit hit)
     {
         hit = default;
+        var vehicleMatrix = vehicle.GetMatrixAsmb2Ego(camera);
+        if (!TryHitParts(vehicle.Parts.Parts, in vehicleMatrix, ray, maxDistance, out var part, out var position,
+                out var normal, out var distance))
+            return false;
+        hit = new PartHit(vehicle, part, position, normal, distance);
+        return true;
+    }
+
+    /// <summary>
+    /// The nearest hit of <paramref name="ray"/> (ego space) on <paramref name="parts"/>, placed in ego space by
+    /// <paramref name="matrixAsmb2Ego"/>: what <see cref="TryHit"/> does for a vehicle, for any craft (the vehicle
+    /// editor's, with <c>VehicleEditingSpace.GetMatrixAsmb2Ego</c>). Position and normal are in the hit (sub-)part's
+    /// local frame.
+    /// </summary>
+    internal static bool TryHitParts(ReadOnlySpan<Part> parts, in double4x4 matrixAsmb2Ego, Ray ray, double maxDistance,
+        out Part hitPart, out double3 positionLocal, out double3 normalLocal, out double hitDistance)
+    {
+        hitPart = null!;
+        positionLocal = normalLocal = default;
+        hitDistance = 0;
         var found = false;
         var best = maxDistance;
-        var vehicleMatrix = vehicle.GetMatrixAsmb2Ego(camera);
-        foreach (var part in vehicle.Parts.Parts)
+        var vehicleMatrix = matrixAsmb2Ego;
+        foreach (var part in parts)
         {
             if (!part.RayCastEgo(in vehicleMatrix, ray, out var distance, out _,
                     out var positionAsmb, out var normalAsmb, out _, out _,
@@ -67,16 +87,19 @@ internal static class PartRaycast
             var normalLength = normalAsmb.Length();
             if (!double.IsFinite(normalLength) || normalLength <= 0)
                 continue;
-            var hitPart = closestSubPart ?? part;
-            var normalLocal = normalAsmb / normalLength;
+            var candidate = closestSubPart ?? part;
+            var normal = normalAsmb / normalLength;
             // The game reports the mesh's stored vertex normal in the sub-part's own (possibly scaled or mirrored)
             // frame; make it face back along the ray, out of the surface the ray met.
-            if (DecalFrame.TryToEgo(positionAsmb, normalLocal, double3.Zero, hitPart.MatrixAsmb2Ego(in vehicleMatrix),
+            if (DecalFrame.TryToEgo(positionAsmb, normal, double3.Zero, candidate.MatrixAsmb2Ego(in vehicleMatrix),
                     out _, out var normalEgo, out _) && double3.Dot(normalEgo, ray.Direction) > 0)
-                normalLocal = -normalLocal;
+                normal = -normal;
             best = distance;
             found = true;
-            hit = new PartHit(vehicle, hitPart, positionAsmb, normalLocal, distance);
+            hitPart = candidate;
+            positionLocal = positionAsmb;
+            normalLocal = normal;
+            hitDistance = distance;
         }
         return found;
     }

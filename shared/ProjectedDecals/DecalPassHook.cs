@@ -20,7 +20,8 @@ namespace MeowSci.ProjectedDecals;
 /// <para><c>Program.RenderGame</c> calls <c>ResolveAttachments</c> per viewport, first colour-only
 /// (<c>inResolveDepth: false</c>, before underwater composition) and later with depth; only the
 /// depth resolve is used. The editor renders the SAME offscreen target through the main viewport,
-/// so <c>Program.EditorFlag</c> is what keeps a flight-scene decal out of the hangar.</para>
+/// so <c>Program.EditorFlag</c> is what keeps a flight-scene decal out of the hangar, unless the consumer sets
+/// <see cref="DrawInEditor"/> and composes its editor decals against the editor craft itself.</para>
 /// </remarks>
 internal static class DecalPassHook
 {
@@ -30,6 +31,19 @@ internal static class DecalPassHook
 
     /// <summary>False skips the pass without unpatching (set it while nothing is drawable).</summary>
     internal static volatile bool Active;
+
+    /// <summary>
+    /// Also record while the vehicle editor is open. Off by default: a consumer that sets it must publish only
+    /// decals on the editor's craft (composed with <c>VehicleEditingSpace.GetMatrixAsmb2Ego</c>) while it is.
+    /// </summary>
+    internal static bool DrawInEditor
+    {
+        get => _drawInEditor;
+        set => _drawInEditor = value;
+    }
+
+    // A property over the field: a consumer that never sets it (Unscience) would otherwise fail CS0649.
+    private static volatile bool _drawInEditor;
 
     private static MethodBase? Target() =>
         AccessTools.Method(typeof(RenderTarget), nameof(RenderTarget.ResolveAttachments),
@@ -63,7 +77,7 @@ internal static class DecalPassHook
             return;
         try
         {
-            if (Program.EditorFlag)
+            if (Program.EditorFlag && !DrawInEditor)
                 return;
             // Main viewport only: other viewports resolve their own targets with their own cameras,
             // and decal matrices are composed against the main camera.

@@ -11,8 +11,8 @@ depth and samples the image where that position falls inside the cube. Compiled 
 | `DecalRenderer.cs` | the Vulkan pipeline and unit-cube buffers; `RecordPass` draws a span of `DecalDraw`s |
 | `DecalShaders.cs` | the GLSL, compiled at run time with the game's shader includes |
 | `DecalTextureCache.cs` | PNG decode, upload and bindless registration by file path, with a retire queue; `UploadPng` for one-off textures (UI thumbnails) |
-| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport (never in the editor) |
-| `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel or any, and a part's lookup by instance id |
+| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
+| `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel, any vessel, or any span of parts in a given frame (the editor's craft), and a part's lookup by instance id |
 
 Consumers import `ProjectedDecals.props` **after** their own `HostAssembly` items (it adds the game assemblies it
 needs, skipping those already listed):
