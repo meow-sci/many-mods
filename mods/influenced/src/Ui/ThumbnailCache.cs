@@ -114,7 +114,7 @@ internal sealed class ThumbnailCache : IDisposable
         _uploadsThisFrame++;
         try
         {
-            var image = DecalTextureCache.UploadPng(renderer, File.ReadAllBytes(path),
+            var image = DecalTextureCache.UploadImage(renderer, File.ReadAllBytes(path),
                 $"influenced:thumb/{Path.GetFileName(path)}", MaxDimension, "influenced");
             var texture = ImGuiBackend.Vulkan.AddTexture(Program.LinearClampedSampler, image.VkImageView);
             _entries[path] = new Entry(image, texture, lastWrite, false, _frame);
