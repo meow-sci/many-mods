@@ -1,0 +1,44 @@
+{
+  "name": "influencer-coverage",
+  "description": "Influencer covers the whole hull, side boosters included: the zimple rocket (a capsule core with two radially attached solid boosters, tests/game/vehicles/zimple) stands on the pad and is branded at Influencer with fixed seeds. influenced.coverage samples the hull with rays from 12 sides and counts where logo boxes paint it: overall, solid (inside the middle 80% of a logo, facing it by 0.4) and the least covered part. Before the hull planner (2026-12-09) this rocket measured 69% (56% solid) on average over seeds 1 to 5, one booster's lower half as low as 0.3%.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "influenced.setup", "params": { "brand": "RocketWerkz", "current": true, "autoApply": false, "window": false }, "save": "setup" },
+    { "expect": { "path": "setup.currentBrand.logoCount", "min": 3 } },
+    { "call": "influenced.clear" },
+    { "call": "ui.set", "params": { "visible": false } },
+
+    { "call": "vehicle.spawn", "params": { "save": "zimple", "id": "Zimple", "replace": true, "clearSite": true } },
+    { "call": "bridge.wait", "params": { "frames": 30 } },
+    { "call": "influenced.coverage", "save": "bare" },
+    { "expect": { "path": "bare.coverage", "equals": 0 } },
+    { "expect": { "path": "bare.samples", "min": 5000 } },
+
+    { "call": "influenced.brand", "params": { "level": "Influencer", "seed": 1 }, "save": "first" },
+    { "expect": { "path": "first.placed", "min": 40 } },
+    { "log": "${first.message} ${first.timings}" },
+    { "call": "influenced.coverage", "save": "one" },
+    { "log": "seed 1: ${one.coverage} covered, ${one.solid} solid, least covered part ${one.worstPart.part} ${one.worstPart.coverage}" },
+    { "expect": { "path": "one.coverage", "min": 0.92 } },
+    { "expect": { "path": "one.solid", "min": 0.85 } },
+    { "expect": { "path": "one.worstPart.coverage", "min": 0.5 } },
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 0, "elevation": 6, "distanceRadii": 1.6 } },
+    { "sleep": 1 },
+    { "shot": "zimple-influencer-front" },
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 120, "elevation": 6, "distanceRadii": 1.6 } },
+    { "sleep": 1 },
+    { "shot": "zimple-influencer-side" },
+
+    { "call": "influenced.brand", "params": { "level": "Influencer", "seed": 2 }, "save": "second" },
+    { "log": "${second.message} ${second.timings}" },
+    { "expect": { "path": "second.ms", "max": 1000 } },
+    { "call": "influenced.coverage", "save": "two" },
+    { "log": "seed 2: ${two.coverage} covered, ${two.solid} solid, least covered part ${two.worstPart.part} ${two.worstPart.coverage}" },
+    { "expect": { "path": "two.coverage", "min": 0.92 } },
+    { "expect": { "path": "two.worstPart.coverage", "min": 0.5 } },
+
+    { "call": "influenced.clear" },
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "vehicle.protect", "params": { "enabled": false } }
+  ]
+}

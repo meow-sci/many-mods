@@ -11,7 +11,9 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
   `SubmodUI` from `shared/KsaAbstractions/`. Fix them there, never in a copy.
 - Per-frame work runs from `FrameHook` (a postfix on `Program.OnFrameViewports`), not StarMap's `BeforeGui`:
   the GUI hooks stop while the interface is hidden. Only the window is drawn in `AfterGui`.
-- `placed-logos.json` and `settings.json` are player data: keep their fields backward compatible (new fields with
-  defaults; never rename). Part addresses are `TreeChildren` then `SubParts` indices from the root.
+- Placed logos live in each game save (`influenced.json` in the save folder, `SaveHooks`) and a design's beside it,
+  never in a mod-wide file. Influenced has no released players yet (Alex, 2026-12-09): change file layouts and
+  settings to the end state wanted, with no shims for older data. Part addresses are `TreeChildren` then
+  `SubParts` indices from the root.
 - In-game checks: `ksa-agent --mod influenced launch --build`, then `run branding` (docs/game-tests.md). Game-free
   checks: `dotnet run -c Release --project mods/influenced/tests/Influenced.Tests`.

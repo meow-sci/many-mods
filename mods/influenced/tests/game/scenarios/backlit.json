@@ -1,0 +1,35 @@
+{
+  "name": "backlit",
+  "description": "Logos stay under the sun's glare: the zimple rocket stands on the Moon at local solar time 16.9 (the sun low in the west), branded at Influencer, and is photographed from its shaded side with the sun just beside it and then right behind it, branded and bare from the same cameras. The glare and lens ghosts must lie over the logos exactly as over the hull, so the shaded logos are barely there. Before 2026-12-09 the decal pass ran after the game's sun bloom and painted each logo's unbloomed colour over the glare: every logo stood out crisp from the glow the hull sat in. Judged from the pictures; the checks only make sure the logos are live.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "influenced.setup", "params": { "brand": "RocketWerkz", "current": true, "autoApply": false, "window": false }, "save": "setup" },
+    { "expect": { "path": "setup.currentBrand.logoCount", "min": 3 } },
+    { "call": "influenced.clear" },
+    { "call": "ui.set", "params": { "visible": false } },
+
+    { "call": "vehicle.spawn", "params": { "save": "zimple", "id": "Zimple", "replace": true, "clearSite": true } },
+    { "call": "vehicle.place", "params": { "body": "Luna", "latitude": 0, "localSolarTime": 16.9, "altitude": 30, "aboveTerrain": true, "speed": 0, "attitude": "up", "hold": "state" } },
+    { "call": "influenced.brand", "params": { "level": "Influencer", "seed": 1 }, "save": "branded" },
+    { "expect": { "path": "branded.placed", "min": 40 } },
+    { "sleep": 3 },
+
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 170, "elevation": 10, "distanceRadii": 2.2 } },
+    { "sleep": 2 },
+    { "shot": "sun-beside" },
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 174, "elevation": 10, "distanceRadii": 2.2 } },
+    { "sleep": 2 },
+    { "shot": "sun-behind" },
+
+    { "call": "influenced.clear" },
+    { "sleep": 1 },
+    { "shot": "sun-behind-bare" },
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 170, "elevation": 10, "distanceRadii": 2.2 } },
+    { "sleep": 2 },
+    { "shot": "sun-beside-bare" },
+
+    { "call": "vehicle.release" },
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "vehicle.protect", "params": { "enabled": false } }
+  ]
+}

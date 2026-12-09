@@ -17,4 +17,4 @@ repository-wide knowledge (build layer, releases, commits, harness) is in [../..
 
 ## Validation
 
-* [Testing Influenced in the game](game-tests.md) - The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor).
+* [Testing Influenced in the game](game-tests.md) - The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, sun glare, profiler, vehicle editor, saves, coverage, GIFs).

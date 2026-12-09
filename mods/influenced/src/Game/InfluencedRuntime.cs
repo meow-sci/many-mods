@@ -39,7 +39,7 @@ internal sealed class InfluencedRuntime : IDisposable
         }
         if (Brands.Find(_settings.CurrentBrand) == null && Brands.Brands.Count > 0)
             _settings.CurrentBrand = Brands.Brands[0].Name;
-        Layer = new BrandingLayer(Path.Combine(dataDirectory, "placed-logos.json"), Path.Combine(dataDirectory, "designs"))
+        Layer = new BrandingLayer(Brands.Root, ImageCacheDirectory)
         {
             FindBrandImage = (brand, file) => Brands.Find(brand) is { } found
                 ? found.Logos.FirstOrDefault(l => string.Equals(l.FileName, file, StringComparison.OrdinalIgnoreCase))?.Path
@@ -55,15 +55,21 @@ internal sealed class InfluencedRuntime : IDisposable
         LaunchHooks.EditorClosed += Layer.OnEditorClosed;
         DesignHooks.Saved += Layer.OnDesignSaved;
         DesignHooks.Loaded += Layer.OnDesignLoaded;
+        SaveHooks.Written += Layer.OnGameSaved;
+        SaveHooks.Loaded += Layer.OnGameLoaded;
+        SaveHooks.WorldReplaced += OnWorldReplaced;
         InputHooks.IsPlacing = () => Placement.Active;
         InputHooks.OnPlacementKey = Placement.OnKey;
-        InputHooks.OnCancel = () => Placement.Cancel("Done placing.");
+        InputHooks.OnCancel = () => Placement.Cancel();
     }
 
-    /// <summary>The mod's data folder: settings.json, placed-logos.json, brands/.</summary>
+    /// <summary>The mod's data folder: settings.json, brands/. Placed logos are stored with each game save.</summary>
     public string DataDirectory { get; }
 
     public string SettingsPath => Path.Combine(DataDirectory, "settings.json");
+
+    /// <summary>Where logo images are kept once built (BC7 with mips, every GIF frame): rebuilt when missing.</summary>
+    public string ImageCacheDirectory => Path.Combine(DataDirectory, "cache", "images");
 
     public InfluencedSettings Settings => _settings;
     public BrandStore Brands { get; }
@@ -117,7 +123,8 @@ internal sealed class InfluencedRuntime : IDisposable
         => AutoBrand(BrandTarget.Of(vehicle), brand, level);
 
     /// <summary>Brands <paramref name="target"/> (a vessel, or the editor's craft) like <see cref="AutoBrand(Vehicle, Brand?, BrandingLevel?)"/>.</summary>
-    public int AutoBrand(BrandTarget target, Brand? brand = null, BrandingLevel? level = null)
+    /// <param name="seed">The layout's random seed (tests); null for a fresh one.</param>
+    public int AutoBrand(BrandTarget target, Brand? brand = null, BrandingLevel? level = null, int? seed = null)
     {
         brand ??= Brands.Find(_settings.CurrentBrand);
         if (brand == null)
@@ -125,7 +132,8 @@ internal sealed class InfluencedRuntime : IDisposable
             LastAutoBrand = "No brand chosen: create one and set it as the current brand.";
             return 0;
         }
-        var count = AutoBrander.Apply(Layer, target, brand, level ?? _settings.AutoApplyLevel, out var message);
+        var count = AutoBrander.Apply(Layer, target, brand, level ?? _settings.AutoApplyLevel, seed ?? Random.Shared.Next(),
+            out var message);
         LastAutoBrand = message;
         return count;
     }
@@ -133,6 +141,13 @@ internal sealed class InfluencedRuntime : IDisposable
     /// <summary>The brand target the window and agent commands act on: the editor's craft while it is open.</summary>
     public static BrandTarget? EditorTarget()
         => Program.EditorFlag && Program.Editor is { } editor ? BrandTarget.Of(editor) : null;
+
+    private void OnWorldReplaced()
+    {
+        Placement.Cancel("Placing ended: the game loaded another world.");
+        _pendingLaunches.Clear();
+        Layer.OnWorldReplaced();
+    }
 
     private void OnCreatingVehicle(string vehicleId, Part? root) => Layer.OnVehicleCreated(vehicleId, root);
 
@@ -173,6 +188,9 @@ internal sealed class InfluencedRuntime : IDisposable
         LaunchHooks.EditorClosed -= Layer.OnEditorClosed;
         DesignHooks.Saved -= Layer.OnDesignSaved;
         DesignHooks.Loaded -= Layer.OnDesignLoaded;
+        SaveHooks.Written -= Layer.OnGameSaved;
+        SaveHooks.Loaded -= Layer.OnGameLoaded;
+        SaveHooks.WorldReplaced -= OnWorldReplaced;
         InputHooks.IsPlacing = null;
         InputHooks.OnPlacementKey = null;
         InputHooks.OnCancel = null;

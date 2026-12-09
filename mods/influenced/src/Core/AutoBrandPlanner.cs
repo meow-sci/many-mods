@@ -44,7 +44,8 @@ public readonly record struct PlannedLogo(
     bool FlipY = false);
 
 /// <summary>
-/// Decides how many logos go where for "Auto apply brand", by level. Game-free and deterministic for a
+/// Decides how many logos go where for "Auto apply brand" at the Tasteful and Tacky levels (Influencer is
+/// <see cref="InfluencerPlanner"/>, which works from samples of the hull rather than its bounding cylinder). Game-free and deterministic for a
 /// given seed; the game passes a fresh seed and the logos the vessel wore last time, so every re-brand
 /// gives a new layout and, where the brand has others, different logos.
 /// </summary>
@@ -53,8 +54,7 @@ public readonly record struct PlannedLogo(
 /// way a name is painted up the side of a rocket); a vertical logo stands with its height along the long
 /// axis; a square logo stands upright with the vessel's "up".</para>
 /// <para><b>Levels.</b> Tasteful: one logo on a small vessel, two (on opposite sides) on a large one,
-/// modestly sized. Tacky: rings of bigger logos on several sides, cycling through every logo.
-/// Influencer: dozens, anywhere, overlapping, oversized, at random angles and sometimes mirrored.</para>
+/// modestly sized. Tacky: rings of bigger logos on several sides, cycling through every logo.</para>
 /// </remarks>
 public static class AutoBrandPlanner
 {
@@ -70,7 +70,7 @@ public static class AutoBrandPlanner
     public static bool IsLarge(VesselShape vessel)
         => vessel.Length >= LargeLength || vessel.PartCount >= LargePartCount;
 
-    /// <summary>The logos to apply; empty when there are no logos or the vessel has no size.</summary>
+    /// <summary>The logos to apply; empty when there are no logos, the vessel has no size, or the level is Influencer.</summary>
     /// <param name="recent">
     /// Indices of the logos the vessel wore from the last auto-brand. Tasteful picks a logo outside them when
     /// the brand has one; tacky starts its cycle with the logos outside them.
@@ -111,29 +111,6 @@ public static class AutoBrandPlanner
                     for (var i = 0; i < perRing; i++)
                         plan.Add(Place(vessel, logos, order[next++ % order.Length], ring,
                             twist + i * 360.0 / perRing, 1.0));
-                }
-                break;
-            }
-            case BrandingLevel.Influencer:
-            {
-                // Plaster it: enough logos to cover the hull about twice over, anywhere, any size up to
-                // well past the hull's width, any angle, sometimes mirrored. Overlap is the point.
-                var hullArea = vessel.Length * 2.0 * Math.PI * vessel.Radius;
-                var typical = Math.Pow(Math.Min(vessel.Length * 0.3, vessel.Radius * MaxAcrossPerRadius), 2);
-                var count = (int)Math.Clamp(Math.Round(2.0 * hullArea / Math.Max(typical, 1e-6)), 14, 64);
-                for (var i = 0; i < count; i++)
-                {
-                    var logo = random.Next(logos.Count);
-                    var fit = Place(vessel, logos, logo, random.NextDouble() - 0.5, random.NextDouble() * 360.0,
-                        0.7 + random.NextDouble() * 1.6);
-                    plan.Add(fit with
-                    {
-                        RollDeg = fit.RollDeg + (random.NextDouble() * 2.0 - 1.0) * 75.0,
-                        FlipX = random.NextDouble() < 0.15,
-                        FlipY = random.NextDouble() < 0.05,
-                        // Oversized logos must still reach the hull through their own box.
-                        Depth = Math.Max(fit.Depth, Math.Min(Math.Max(fit.Width, fit.Height) * 0.5, vessel.Radius * 1.5)),
-                    });
                 }
                 break;
             }

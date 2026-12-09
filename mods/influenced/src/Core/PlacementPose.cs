@@ -53,6 +53,15 @@ public sealed partial class PlacementPose
         Size = Math.Clamp(size, MinSize, MaxSize);
     }
 
+    /// <summary>Starts from an existing logo's turn, flips and size (placing it again).</summary>
+    public void Set(double rollDeg, bool flipX, bool flipY, double size)
+    {
+        RollDeg = Wrap(rollDeg);
+        FlipX = flipX;
+        FlipY = flipY;
+        Size = Math.Clamp(size, MinSize, MaxSize);
+    }
+
     public void Apply(PlacementKey key)
     {
         switch (key)

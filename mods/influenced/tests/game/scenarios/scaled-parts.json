@@ -3,7 +3,7 @@
   "description": "Logos on parts whose meshes are scaled (flexo-1i has sub-parts scaled up to 11.8 x 2.2 x 2.2) must be drawn at the size they were given, with square corners: the part's scale must not stretch or skew them. Brands flexo-1i at tacky and influencer and checks influenced.state's shape (worst size error, worst corner) over every live logo, with pictures.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
-    { "call": "influenced.setup", "params": { "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "window": false } },
+    { "call": "influenced.setup", "params": { "brand": "Test Brand", "imageDir": "influenced-test-logos", "current": true, "autoApply": false, "window": false } },
     { "call": "influenced.clear" },
     { "call": "vehicle.spawn", "params": { "save": "flexo-1i", "id": "Flexo", "replace": true, "clearSite": true } },
     { "call": "vehicle.place", "params": { "altitude": 2500, "speed": 120, "flightPathAngle": 0, "heading": 90, "localSolarTime": 10, "attitude": "prograde", "hold": "state" } },

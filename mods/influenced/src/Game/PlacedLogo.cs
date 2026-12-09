@@ -22,7 +22,7 @@ internal sealed class PlacedLogo
     public string Brand = "";
     public string LogoFile = "";
 
-    /// <summary>Absolute path of the PNG (the texture cache key).</summary>
+    /// <summary>Absolute path of the image (the texture cache key); not stored, found from the brand and file name.</summary>
     public string ImagePath = "";
 
     public string VehicleId = "";
@@ -81,6 +81,67 @@ internal sealed class PlacedLogo
     public int TextureHandle = -1;
     public DecalImageState ImageState = DecalImageState.Missing;
 
+    /// <summary>The part of the image drawn (an animation's current frame); zero size = the whole image.</summary>
+    public float4 FrameRect { get; set; }
+
+    /// <summary>Whether an animated image (a GIF of several frames) plays; when not, it shows its first frame.</summary>
+    public bool Animate = true;
+
+    /// <summary>How fast it plays: 1 = as the file says.</summary>
+    public double AnimationSpeed = 1.0;
+
+    public const double MinAnimationSpeed = 0.1;
+    public const double MaxAnimationSpeed = 4.0;
+
+    /// <summary>A speed within <see cref="MinAnimationSpeed"/> to <see cref="MaxAnimationSpeed"/> (1 when not a number).</summary>
+    public static double ClampSpeed(double speed)
+        => double.IsFinite(speed) ? Math.Clamp(speed, MinAnimationSpeed, MaxAnimationSpeed) : 1.0;
+
+    /// <summary>The image's frame layout once it is on the GPU; null for a still image (or not loaded yet).</summary>
+    public DecalAtlas? Atlas;
+
+    /// <summary>
+    /// Runtime: animation settings being tried in the Vessel tab, shown in place of <see cref="Animate"/> and
+    /// <see cref="AnimationSpeed"/> until frame <see cref="PreviewUntilFrame"/> (the tab renews it each frame it is
+    /// open, so closing it drops the preview). Never saved: Confirm copies them over.
+    /// </summary>
+    public bool PreviewAnimate;
+    public double PreviewSpeed = 1.0;
+    public int PreviewUntilFrame = -1;
+
+    /// <summary>Sets <see cref="FrameRect"/> to the frame showing at <paramref name="clockMs"/>. Allocation-free.</summary>
+    public void UpdateFrame(double clockMs, int frame)
+    {
+        var previewing = frame <= PreviewUntilFrame;
+        FrameIndex = FrameIndexOf(Atlas, previewing ? PreviewAnimate : Animate,
+            previewing ? PreviewSpeed : AnimationSpeed, clockMs);
+        FrameRect = RectOf(Atlas, FrameIndex);
+    }
+
+    /// <summary>The animation frame drawn this frame (0 for a still image).</summary>
+    public int FrameIndex;
+
+    /// <summary>True for an image of more than one frame (known once it is loaded).</summary>
+    public bool IsAnimated => Atlas is { IsAnimated: true };
+
+    /// <summary>The frame of <paramref name="atlas"/> to draw at <paramref name="clockMs"/> (zero for a still image).</summary>
+    public static float4 FrameOf(DecalAtlas? atlas, bool animate, double speed, double clockMs)
+        => RectOf(atlas, FrameIndexOf(atlas, animate, speed, clockMs));
+
+    private static int FrameIndexOf(DecalAtlas? atlas, bool animate, double speed, double clockMs)
+        => atlas is { IsAnimated: true } && animate ? atlas.FrameAt(clockMs * ClampSpeed(speed)) : 0;
+
+    private static float4 RectOf(DecalAtlas? atlas, int index)
+    {
+        if (atlas is not { IsAnimated: true })
+            return default;
+        var (u, v, width, height) = atlas.FrameRect(index);
+        return new float4(u, v, width, height);
+    }
+
+    /// <summary>Not drawn while it is being placed again (the preview stands in for it).</summary>
+    public bool Hidden;
+
     /// <summary>Anchor resolved, image resident and this frame's matrices composed.</summary>
     public bool Live;
 
@@ -127,13 +188,37 @@ internal sealed class PlacedLogo
         }
     }
 
+    /// <summary>Takes where and how <paramref name="placed"/> sits (its anchor, turn, flips and size); keeps the rest.</summary>
+    public void MoveTo(PlacedLogo placed)
+    {
+        VehicleId = placed.VehicleId;
+        TreePath = placed.TreePath;
+        SubPartPath = placed.SubPartPath;
+        PartTemplateId = placed.PartTemplateId;
+        PartInstanceId = placed.PartInstanceId;
+        Position = placed.Position;
+        Normal = placed.Normal;
+        Up = placed.Up;
+        RollDeg = placed.RollDeg;
+        FlipX = placed.FlipX;
+        FlipY = placed.FlipY;
+        Width = placed.Width;
+        Height = placed.Height;
+        Depth = placed.Depth;
+        EditorPartId = placed.EditorPartId;
+        EditorShape = double.NaN;
+        Vehicle = null;
+        Part = placed.Part;
+        Live = false;
+    }
+
     /// <summary>The stored part of this logo at another address (runtime state left behind): for saving a design.</summary>
     public PlacedLogo CopyAt(string vehicleId, int[] treePath, int[] subPartPath) => new()
     {
         Brand = Brand, LogoFile = LogoFile, ImagePath = ImagePath, VehicleId = vehicleId, TreePath = treePath,
         SubPartPath = subPartPath, PartTemplateId = PartTemplateId, Position = Position, Normal = Normal, Up = Up,
         RollDeg = RollDeg, FlipX = FlipX, FlipY = FlipY, Width = Width, Height = Height, Depth = Depth, Alpha = Alpha,
-        Auto = Auto,
+        Auto = Auto, Animate = Animate, AnimationSpeed = AnimationSpeed,
     };
 
     /// <summary>Composes this frame's draw against <paramref name="camera"/>; false leaves the logo dormant.</summary>
@@ -157,6 +242,7 @@ internal sealed class PlacedLogo
         draw.TextureId = (uint)TextureHandle;
         draw.Alpha = (float)Math.Clamp(Alpha, 0, 1);
         draw.UvScale = new float2(FlipX ? -1f : 1f, FlipY ? -1f : 1f);
+        draw.UvRect = FrameRect;
         Draw = draw;
         return true;
     }

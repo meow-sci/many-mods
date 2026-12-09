@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using Brutal.TextureApi;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
@@ -15,6 +16,9 @@ internal enum DecalImageState
     Ready,
     Missing,
     Failed,
+
+    /// <summary>Being built in the background (<see cref="DecalTextureCache.UseBuiltImages"/>); ask again later.</summary>
+    Loading,
 }
 
 /// <summary>
@@ -46,7 +50,16 @@ internal sealed class DecalTextureCache
     // 22 MB at 2048. The game's downscale picks the nearest pixel (no averaging), so thin lines can break.
     private readonly int _maxDimension;
 
-    private sealed record Bound(SimpleVkTexture Image, int Handle, DateTime LastWriteUtc);
+    private sealed record Bound(SimpleVkTexture Image, int Handle, DateTime LastWriteUtc, DecalAtlas? Atlas);
+
+    /// <summary>A background build of one version of a file.</summary>
+    private sealed record Building(DateTime LastWriteUtc, Task<BuiltImage> Task);
+
+    private readonly Dictionary<string, Building> _building = new(StringComparer.OrdinalIgnoreCase);
+    private DecalImageDiskCache? _disk;
+
+    /// <summary>The longest atlas side for an animation, whatever the image's own size allows.</summary>
+    internal const int MaxAnimationDimension = 8192;
 
     private readonly Dictionary<string, Bound> _bound = new(StringComparer.OrdinalIgnoreCase);
 
@@ -65,6 +78,20 @@ internal sealed class DecalTextureCache
         _tag = tag;
         _maxDimension = maxDimension;
     }
+
+    /// <summary>
+    /// Builds images off the game thread instead of decoding them on it: every frame of a GIF in an atlas, block
+    /// compressed to BC7 with a full mip chain, cached in <paramref name="cacheDirectory"/> so each image version is
+    /// built once (<see cref="DecalImageBuilder"/>). <see cref="Resolve"/> reports <see cref="DecalImageState.Loading"/>
+    /// until the build is done. Call once, before the first <see cref="Resolve"/>.
+    /// </summary>
+    internal void UseBuiltImages(string cacheDirectory) => _disk = new DecalImageDiskCache(cacheDirectory);
+
+    /// <summary>
+    /// The frame layout of the image at <paramref name="path"/> as it is on the GPU, or null when it is not (yet), or
+    /// was uploaded as a plain image.
+    /// </summary>
+    internal DecalAtlas? AtlasOf(string path) => _bound.TryGetValue(path, out var bound) ? bound.Atlas : null;
 
     /// <summary>The last decode/upload/bind fault text; empty while healthy.</summary>
     internal string LastError { get; private set; } = "";
@@ -108,6 +135,9 @@ internal sealed class DecalTextureCache
             return null;
         }
 
+        if (_disk != null)
+            return ResolveBuilt(renderer, name, path, lastWrite, out state);
+
         try
         {
             var live = Bind(renderer, name, path, lastWrite);
@@ -127,12 +157,105 @@ internal sealed class DecalTextureCache
         }
     }
 
+    /// <summary>The built-image path of <see cref="Resolve"/>: start a build, or bind one that finished.</summary>
+    private int? ResolveBuilt(Core.Renderer renderer, string name, string path, DateTime lastWrite,
+        out DecalImageState state)
+    {
+        if (!_building.TryGetValue(name, out var building) || building.LastWriteUtc != lastWrite)
+        {
+            var limit = renderer.PhysicalDevice.GetProperties().Limits.MaxImageDimension2D;
+            var max = _maxDimension > NativeSize ? _maxDimension : (int)Math.Clamp(limit, 1024u, 16384u);
+            var disk = _disk!;
+            var task = Task.Run(() => BuildOrLoad(disk, path, lastWrite, max));
+            _building[name] = new Building(lastWrite, task);
+            state = DecalImageState.Loading;
+            return null;
+        }
+        if (!building.Task.IsCompleted)
+        {
+            state = DecalImageState.Loading;
+            return null;
+        }
+        _building.Remove(name);
+        try
+        {
+            var built = building.Task.GetAwaiter().GetResult();
+            var live = BindBuilt(renderer, name, built, lastWrite);
+            _bound[name] = live;
+            _failed.Remove(name);
+            LastError = "";
+            state = DecalImageState.Ready;
+            return live.Handle;
+        }
+        catch (Exception ex)
+        {
+            _failed[name] = lastWrite;
+            LastError = ex.Message;
+            Console.WriteLine($"{_tag}: decal image '{Path.GetFileName(name)}' failed to load: {ex.Message}");
+            state = DecalImageState.Failed;
+            return null;
+        }
+    }
+
+    /// <summary>Off the game thread: the cached build of this file version, or a new build (then cached).</summary>
+    private static BuiltImage BuildOrLoad(DecalImageDiskCache disk, string path, DateTime lastWrite, int maxDimension)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var key = DecalImageDiskCache.Key(path, bytes.Length, lastWrite, maxDimension);
+        if (disk.TryRead(key) is { } cached)
+            return cached;
+        var limit = DecalImageBuilder.IsGif(bytes) ? Math.Min(maxDimension, MaxAnimationDimension) : maxDimension;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var built = DecalImageBuilder.Build(bytes, limit, out var source);
+        disk.Write(key, built, source, limit);
+        Console.WriteLine($"decals: built '{Path.GetFileName(path)}' ({built.Atlas.Width} x {built.Atlas.Height}, "
+                          + $"{built.Atlas.Frames} frame(s)) as BC7 in {clock.ElapsedMilliseconds} ms");
+        return built;
+    }
+
+    /// <summary>Uploads a built image (BC7 KTX2 with its mips) and claims a bindless slot for it.</summary>
+    private Bound BindBuilt(Core.Renderer renderer, string name, BuiltImage built, DateTime lastWrite)
+    {
+        if (Program.Instance?.BindlessTextures is not { } bindless)
+            throw new InvalidOperationException("the bindless texture table is not available yet");
+        var decoded = TextureLoader.LoadFromMemory(built.Ktx2, TextureLoader.FormatType.Ktx2,
+            TextureAsset.LoadOptions(VkFormat.R8G8B8A8UNorm, Brutal.KtxApi.KtxTranscodeFmt.Bc7Rgba));
+        SimpleVkTexture image;
+        try
+        {
+            var asset = new TextureAsset(decoded, $"{_tag}:decals/{Path.GetFileName(name)}");
+            using var pool = renderer.Allocator.CreateStagingPool(renderer.Graphics, 1);
+            image = new SimpleVkTexture(renderer.Allocator, pool, asset, new SimpleVkTexture.CreateOptions(fillMipChain: false));
+            pool.Submit().Wait();
+        }
+        finally
+        {
+            DestroyDecoded(decoded, _tag);
+        }
+        var handle = -1;
+        try
+        {
+            handle = bindless.AddTexture(image.VkImageView);
+            return new Bound(image, handle, lastWrite, built.Atlas);
+        }
+        catch
+        {
+            if (handle >= 0)
+                bindless.FreeTexture(handle);
+            Retire(image);
+            throw;
+        }
+    }
+
     /// <summary>
     /// Frees every image no placed decal references any more. Call after removals — a
     /// steady-state frame never walks this.
     /// </summary>
     internal void Reconcile(IReadOnlySet<string> referencedNames)
     {
+        foreach (var name in new List<string>(_building.Keys))
+            if (!referencedNames.Contains(name))
+                _building.Remove(name); // the build finishes and is dropped (still cached on disk)
         if (_bound.Count == 0)
             return;
         foreach (var name in new List<string>(_bound.Keys))
@@ -165,6 +288,7 @@ internal sealed class DecalTextureCache
         foreach (var name in new List<string>(_bound.Keys))
             Release(name);
         _failed.Clear();
+        _building.Clear();
         foreach (var (image, _) in _retiring)
             DisposeImage(image);
         _retiring.Clear();
@@ -181,7 +305,7 @@ internal sealed class DecalTextureCache
         try
         {
             handle = bindless.AddTexture(image.VkImageView);
-            return new Bound(image, handle, lastWrite);
+            return new Bound(image, handle, lastWrite, null);
         }
         catch
         {
@@ -195,28 +319,29 @@ internal sealed class DecalTextureCache
     }
 
     private SimpleVkTexture Upload(Core.Renderer renderer, string name, byte[] bytes)
-        => UploadPng(renderer, bytes, $"{_tag}:decals/{Path.GetFileName(name)}", _maxDimension, _tag);
+        => UploadImage(renderer, bytes, $"{_tag}:decals/{Path.GetFileName(name)}", _maxDimension, _tag);
 
     /// <summary>
-    /// Decodes PNG bytes and uploads them as a mip-mapped RGBA8 image — the exact settings pair
+    /// Decodes PNG bytes (or a GIF's first frame) and uploads them as a mip-mapped RGBA8 image — the exact settings pair
     /// KSA's own <c>TextureReference.DoLoad</c> uses for game assets. Blocks until the upload is done.
     /// Also used for UI thumbnails (a smaller <paramref name="maxDimension"/>).
     /// </summary>
     /// <param name="debugName">Names the Vulkan image; must be non-empty.</param>
     /// <param name="maxDimension">Longest edge, larger sources downscaled; <see cref="NativeSize"/> for none.</param>
     /// <param name="tag">The consuming mod's short name, for log lines.</param>
-    internal static SimpleVkTexture UploadPng(Core.Renderer renderer, byte[] bytes, string debugName, int maxDimension,
+    internal static SimpleVkTexture UploadImage(Core.Renderer renderer, byte[] bytes, string debugName, int maxDimension,
         string tag)
     {
         // Kept at its own size, an image must fit the graphics card. Past that limit Vulkan's behaviour is undefined
         // (some drivers accept it, others fail or lose the device), so refuse it here, before decoding.
-        if (maxDimension <= NativeSize && PngSize(bytes) is var (width, height)
+        if (maxDimension <= NativeSize && ImageSize(bytes) is var (width, height)
             && renderer.PhysicalDevice.GetProperties().Limits.MaxImageDimension2D is var limit and > 0
             && (width > limit || height > limit))
             throw new InvalidOperationException(
                 $"it is {width} x {height} px, larger than this graphics card allows ({limit} px a side)");
 
-        var decoded = TextureLoader.LoadFromMemory(bytes, TextureLoader.FormatType.Png,
+        var decoded = TextureLoader.LoadFromMemory(bytes,
+            DecalImageBuilder.IsGif(bytes) ? TextureLoader.FormatType.Gif : TextureLoader.FormatType.Png,
             TextureAsset.LoadOptions(VkFormat.R8G8B8A8UNorm, Brutal.KtxApi.KtxTranscodeFmt.Rgba32));
         try
         {
@@ -236,13 +361,11 @@ internal sealed class DecalTextureCache
         }
     }
 
-    /// <summary>
-    /// Returns one slot to the library and queues its image for destruction. The slot is safe the
-    /// moment it is freed; the image is not, so it waits out every frame in flight.
-    /// </summary>
-    /// <summary>Width and height from a PNG's IHDR header, or null when the bytes are not a PNG.</summary>
-    private static (int Width, int Height)? PngSize(byte[] bytes)
+    /// <summary>Width and height from a PNG's IHDR header or a GIF's screen descriptor, or null for other bytes.</summary>
+    private static (int Width, int Height)? ImageSize(byte[] bytes)
     {
+        if (DecalImageBuilder.IsGif(bytes) && bytes.Length >= 10)
+            return (bytes[6] | (bytes[7] << 8), bytes[8] | (bytes[9] << 8));
         if (bytes.Length < 24 || bytes[0] != 0x89 || bytes[1] != (byte)'P' || bytes[12] != (byte)'I'
             || bytes[13] != (byte)'H')
             return null;
@@ -250,6 +373,10 @@ internal sealed class DecalTextureCache
         return (BigEndian(bytes, 16), BigEndian(bytes, 20));
     }
 
+    /// <summary>
+    /// Returns one slot to the library and queues its image for destruction. The slot is safe the
+    /// moment it is freed; the image is not, so it waits out every frame in flight.
+    /// </summary>
     private void Release(string name)
     {
         if (!_bound.Remove(name, out var bound))

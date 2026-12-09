@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.Influenced.Core;
 using MeowSci.Influenced.Game;
+using MeowSci.ProjectedDecals;
 
 namespace MeowSci.Influenced.Ui;
 
@@ -19,6 +21,11 @@ internal sealed partial class MainWindow
     private readonly List<Vehicle> _vesselChoices = new();
     private string _vesselId = "";
     private int _level = -1;
+
+    // The animated logo whose row is open for editing, and the settings being tried (applied on Confirm only).
+    private PlacedLogo? _editing;
+    private bool _editAnimate;
+    private float _editSpeed = 1f;
 
     private void SelectControlledVessel()
     {
@@ -124,22 +131,124 @@ internal sealed partial class MainWindow
         ConsoleWidgets.EndComboControl();
     }
 
-    /// <summary>A scrolling table of the vessel's logos, each with a remove button; clipped to the rows in view.</summary>
+    /// <summary>
+    /// A scrolling table of the vessel's logos, clipped to the rows in view. Pointing at a row highlights its logo in
+    /// red; clicking the row places that logo again; X removes it.
+    /// </summary>
+    private const string PlaceAgainHint = ". Click to place it again (Esc keeps it where it is).";
+
+    /// <summary>"1.0 x 0.2 m" and how to place it again; formatted on the stack (it shows every frame).</summary>
+    private static void LogoTooltip(PlacedLogo logo)
+    {
+        Span<char> text = stackalloc char[128];
+        var length = ValueText(text, logo.Width, "F1", " x ");
+        length += ValueText(text[length..], logo.Height, "F1", " m");
+        if (length + PlaceAgainHint.Length <= text.Length)
+        {
+            PlaceAgainHint.CopyTo(text[length..]);
+            length += PlaceAgainHint.Length;
+        }
+        ImGui.SetTooltip(text[..length]);
+    }
+
+    /// <summary>"  paused" or "  2.0x" after an animated logo's name ("" for a still one or one at 1x).</summary>
+    private static string AnimationNote(PlacedLogo logo)
+        => !logo.IsAnimated ? ""
+            : !logo.Animate ? "  paused"
+            : Math.Abs(logo.AnimationSpeed - 1.0) < 0.05 ? ""
+            : SpeedNotes[Math.Clamp((int)Math.Round(logo.AnimationSpeed * 10), 1, SpeedNotes.Length - 1)];
+
+    // "  0.1x" .. "  4.0x", made once: the row allocates nothing a frame.
+    private static readonly string[] SpeedNotes =
+        Enumerable.Range(0, 41).Select(i => $"  {i / 10.0:F1}x").ToArray();
+
+    // UiPoints keys of the first rows (the harness points at them), made once: the window allocates nothing a frame.
+    private static readonly string[] RowKeys = Enumerable.Range(0, 16).Select(i => $"vesselRow{i}").ToArray();
+    private static readonly string[] RemoveKeys = Enumerable.Range(0, 16).Select(i => $"vesselRemove{i}").ToArray();
+    private static readonly string[] EditKeys = Enumerable.Range(0, 16).Select(i => $"vesselEdit{i}").ToArray();
+
+    private const string EditLabel = "EDIT";
+
+    /// <summary>
+    /// An animated logo's row while it is edited: Animate (on/off), Speed (drawn but disabled while off), Confirm
+    /// and Cancel. The logo plays the settings being tried; nothing changes until Confirm.
+    /// </summary>
+    private void DrawAnimationEditor(PlacedLogo logo, bool keyed, int row)
+    {
+        var confirm = ConsoleWidgets.ButtonWidth("CONFIRM");
+        var cancel = ConsoleWidgets.ButtonWidth("CANCEL");
+        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(4f, 0f));
+        if (ImGui.BeginTable("##anim", 4, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoPadOuterX))
+        {
+            ImGui.TableSetupColumn("##on", ImGuiTableColumnFlags.WidthFixed, ImGui.GetFrameHeight() * 2.4f);
+            ImGui.TableSetupColumn("##speed", ImGuiTableColumnFlags.WidthStretch);
+            ImGui.TableSetupColumn("##confirm", ImGuiTableColumnFlags.WidthFixed, confirm);
+            ImGui.TableSetupColumn("##cancel", ImGuiTableColumnFlags.WidthFixed, cancel);
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            ConsoleWidgets.Checkbox("influenced_animate", ref _editAnimate, pending: false);
+            ConsoleWidgets.ItemTooltip("Play the animation; off shows its first frame.");
+            if (keyed)
+                UiPoints["vesselAnimate"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f
+                                            - ImGui.GetMainViewport().Pos;
+            ImGui.TableNextColumn();
+            if (!_editAnimate) ImGui.BeginDisabled();
+            Span<char> value = stackalloc char[16];
+            var length = ValueText(value, _editSpeed, "F1", "x");
+            var logSpeed = MathF.Log10(_editSpeed);
+            if (ConsoleWidgets.SliderFloat("influenced_speed", ref logSpeed, (float)Math.Log10(PlacedLogo.MinAnimationSpeed),
+                    (float)Math.Log10(PlacedLogo.MaxAnimationSpeed), value[..length], "10.0x", pending: false))
+                _editSpeed = (float)PlacedLogo.ClampSpeed(Math.Round(Math.Pow(10, logSpeed), 1));
+            ConsoleWidgets.ItemTooltip("How fast it plays: 1.0x is the speed the file gives.");
+            if (!_editAnimate) ImGui.EndDisabled();
+            ImGui.TableNextColumn();
+            if (ConsoleWidgets.PositiveButton("CONFIRM", "anim-confirm", new float2(confirm, ImGui.GetFrameHeight())))
+            {
+                logo.Animate = _editAnimate;
+                logo.AnimationSpeed = _editSpeed;
+                logo.PreviewUntilFrame = -1;
+                _editing = null;
+                SetStatus($"'{logo.LogoFile}' {(logo.Animate ? $"plays at {logo.AnimationSpeed:F1}x" : "is paused")} (saved with the game).", false);
+            }
+            if (keyed)
+                UiPoints["vesselConfirm"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f
+                                            - ImGui.GetMainViewport().Pos;
+            ImGui.TableNextColumn();
+            if (ConsoleWidgets.Button("CANCEL", "anim-cancel", new float2(cancel, ImGui.GetFrameHeight())))
+            {
+                logo.PreviewUntilFrame = -1;
+                _editing = null;
+            }
+            if (keyed)
+                UiPoints["vesselCancel"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f
+                                           - ImGui.GetMainViewport().Pos;
+            ImGui.EndTable();
+        }
+        ImGui.PopStyleVar();
+    }
+
     private void DrawVesselLogos()
     {
         var height = RemainingHeight(ImGui.GetFrameHeightWithSpacing() * 3f);
         var flags = ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY
                     | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
         ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(8f, 4f));
-        if (!ImGui.BeginTable("##influenced_vessel_logos", 2, flags, new float2(-1f, height)))
+        if (_editing != null && !_vesselLogos.Contains(_editing))
+            _editing = null;
+        if (!ImGui.BeginTable("##influenced_vessel_logos", 3, flags, new float2(-1f, height)))
         {
             ImGui.PopStyleVar();
             return;
         }
         var buttonWidth = ImGui.GetFrameHeight();
+        var editWidth = ConsoleWidgets.ButtonWidth(EditLabel);
         ImGui.TableSetupColumn("##logo", ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn("##edit", ImGuiTableColumnFlags.WidthFixed, editWidth);
         ImGui.TableSetupColumn("##remove", ImGuiTableColumnFlags.WidthFixed, buttonWidth);
+        ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new float2(0f, 0.5f));
         PlacedLogo? remove = null;
+        PlacedLogo? replace = null;
+        var hoveredRow = ImGui.Internal.TableGetHoveredRow();
         ImGuiListClipper clipper = default;
         clipper.Begin(_vesselLogos.Count);
         while (clipper.Step())
@@ -148,23 +257,76 @@ internal sealed partial class MainWindow
             {
                 var logo = _vesselLogos[i];
                 ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding();
-                var state = logo.Live ? "" : logo.TextureHandle < 0 ? "  (image missing)" : "  (part gone)";
-                ImGui.Text($"{logo.Brand} / {logo.LogoFile}{(logo.Auto ? "  auto" : "")}{state}");
-                if (ImGui.IsItemHovered())
-                    ImGui.SetTooltip($"{logo.Width:0.0} x {logo.Height:0.0} m");
+                if (ImGui.TableGetRowIndex() == hoveredRow)
+                    _runtime.Layer.HighlightNext = logo.Id;
+                var keyed = i < RowKeys.Length;
                 ImGui.TableNextColumn();
                 ImGui.PushID(logo.Id);
-                if (ConsoleWidgets.DangerButton("X", "remove", new float2(buttonWidth, buttonWidth)))
+                var state = logo.Live ? ""
+                    : logo.ImageState == DecalImageState.Loading ? "  (loading)"
+                    : logo.TextureHandle < 0 ? "  (image missing)" : "  (part gone)";
+                var editing = ReferenceEquals(logo, _editing);
+                if (editing)
+                    DrawAnimationEditor(logo, keyed, i);
+                else
+                {
+                    // The whole row is the click target (its highlight spans the row wherever the text starts);
+                    // AllowOverlap keeps the row's own buttons clickable. The text is set in from the table's edge.
+                    ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetFontSize() * 0.6f);
+                    if (ImGui.Selectable($"{logo.Brand} / {logo.LogoFile}{(logo.Auto ? "  auto" : "")}{AnimationNote(logo)}{state}", false,
+                            ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowOverlap,
+                            new float2(0f, buttonWidth)))
+                        replace = logo;
+                    if (keyed)
+                        UiPoints[RowKeys[i]] = ImGui.GetItemRectMin() + new float2(ImGui.GetFontSize() * 4f,
+                            ImGui.GetItemRectSize().Y * 0.5f) - ImGui.GetMainViewport().Pos;
+                    if (ImGui.IsItemHovered())
+                        LogoTooltip(logo);
+                }
+                ImGui.TableNextColumn();
+                if (logo.IsAnimated && !editing)
+                {
+                    if (ConsoleWidgets.Button(EditLabel, "edit", new float2(editWidth, buttonWidth)))
+                    {
+                        _editing = logo;
+                        _editAnimate = logo.Animate;
+                        _editSpeed = (float)logo.AnimationSpeed;
+                    }
+                    ConsoleWidgets.ItemTooltip("Animation: play or pause it, and how fast.");
+                    if (keyed)
+                        UiPoints[EditKeys[i]] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f
+                                                - ImGui.GetMainViewport().Pos;
+                }
+                ImGui.TableNextColumn();
+                if (ConsoleWidgets.PrimaryButton("X", "remove", new float2(buttonWidth, buttonWidth)))
                     remove = logo;
+                if (keyed)
+                    UiPoints[RemoveKeys[i]] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f
+                                              - ImGui.GetMainViewport().Pos;
                 ImGui.PopID();
             }
         }
         clipper.End();
+        ImGui.PopStyleVar();
         ImGui.EndTable();
         ImGui.PopStyleVar();
+        // The logo plays what is being tried for as long as the tab shows it (scrolled out of view included).
+        if (_editing != null)
+        {
+            _editing.PreviewAnimate = _editAnimate;
+            _editing.PreviewSpeed = _editSpeed;
+            _editing.PreviewUntilFrame = _runtime.Layer.Frame + 1;
+        }
         if (remove != null)
+        {
+            if (ReferenceEquals(remove, _editing))
+                _editing = null;
             _runtime.Layer.Remove([remove]);
+        }
+        else if (replace != null)
+        {
+            if (_runtime.Placement.BeginReplace(replace))
+                SetStatus($"Placing '{replace.LogoFile}' again: click a hull, Esc keeps it where it was.", false);
+        }
     }
 }

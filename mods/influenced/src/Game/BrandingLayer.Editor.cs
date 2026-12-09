@@ -20,9 +20,6 @@ internal sealed partial class BrandingLayer
     /// <summary><see cref="PlacedLogo.VehicleId"/> of a logo on the editor's craft.</summary>
     public const string EditorTargetId = "<editor>";
 
-    /// <summary>The logos of a design, written into its save folder beside vehicle.xml.</summary>
-    public const string DesignFileName = "influenced-logos.json";
-
     private static readonly AccessTools.FieldRef<VehicleEditor, EditorPartIds>? EditorPartIdsField =
         AccessTools.FieldRefAccess<VehicleEditor, EditorPartIds>("_partIds");
 
@@ -31,17 +28,13 @@ internal sealed partial class BrandingLayer
     {
         public required string Name;
 
-        /// <summary>The save folder; its <see cref="DesignFileName"/> holds the logos.</summary>
+        /// <summary>The save folder; its <c>influenced.json</c> holds the logos.</summary>
         public required string Folder;
-
-        /// <summary>A player's save (not one of the game's stock craft): may fall back to the mod's copy.</summary>
-        public required bool PlayerSave;
 
         /// <summary>Its logos are already on the editor's craft (or the design was just saved from it).</summary>
         public bool Imported;
     }
 
-    private readonly string _designsDirectory;
     private readonly List<PlacedLogo> _editorLogos = new();
     private readonly ConditionalWeakTable<PartTree, DesignTag> _treeDesigns = new();
     private readonly ConditionalWeakTable<Part, DesignTag> _rootDesigns = new();
@@ -56,9 +49,6 @@ internal sealed partial class BrandingLayer
 
     /// <summary>The logos on the editor's craft (and loose parts) while the editor is open.</summary>
     public IReadOnlyList<PlacedLogo> EditorLogos => _editorLogos;
-
-    /// <summary>Where a logo's PNG is when the stored path is gone (a design from another machine): brand, file → path.</summary>
-    public Func<string, string, string?>? FindBrandImage;
 
     /// <summary>What the last design save or launch did, for the window and the test harness.</summary>
     public string LastDesignEvent { get; private set; } = "";
@@ -99,12 +89,13 @@ internal sealed partial class BrandingLayer
                 continue;
             }
             RetryImage(logo, search);
+            logo.UpdateFrame(_frameClockMs, _frame);
             logo.Live = camera != null && logo.ComposeOn(in matrix);
             if (!logo.Live)
                 continue;
             live++;
-            if (logo.Draw.DistanceEgo <= MaxDrawDistance)
-                _draws[_drawCount++] = logo.Draw;
+            if (logo.Draw.DistanceEgo <= MaxDrawDistance && !logo.Hidden)
+                Publish(logo);
         }
         if (_droppedEditorLogos.Count > 0)
             DropEditorLogos();
@@ -173,7 +164,6 @@ internal sealed partial class BrandingLayer
         }
         if (moved > 0)
         {
-            RequestSave();
             Console.WriteLine($"influenced: {moved} logo(s) of {vehicle.Id} moved into the vehicle editor");
         }
     }
@@ -220,7 +210,6 @@ internal sealed partial class BrandingLayer
         if (dropped > 0)
             Console.WriteLine($"influenced: {dropped} editor logo(s) dropped with the craft they were on");
         _editedVehicleId = null;
-        RequestSave();
         Reconcile();
     }
 
@@ -357,19 +346,14 @@ internal sealed partial class BrandingLayer
     /// <summary>A saved design was read into <paramref name="tree"/> (editor load, launch menu, its preview).</summary>
     public void OnDesignLoaded(string name, string folder, PartTree tree)
     {
-        var tag = new DesignTag
-        {
-            Name = name,
-            Folder = folder,
-            PlayerSave = IsUnder(folder, VehicleSaves.SaveFolderPath),
-        };
+        var tag = new DesignTag { Name = name, Folder = folder };
         _treeDesigns.AddOrUpdate(tree, tag);
         _rootDesigns.AddOrUpdate(tree.Root, tag);
     }
 
     /// <summary>
     /// The editor saved <paramref name="tree"/> as design <paramref name="name"/> in <paramref name="folder"/>: its
-    /// logos (those on its parts) go into the folder beside it, and a copy into the mod's designs folder.
+    /// logos (those on its parts) go into the folder beside it, as <c>influenced.json</c>.
     /// </summary>
     public void OnDesignSaved(string name, string folder, PartTree tree)
     {
@@ -381,22 +365,17 @@ internal sealed partial class BrandingLayer
                 continue;
             logos.Add(logo.CopyAt(name, treePath, subPath));
         }
-        var copy = DesignCopyPath(name);
         try
         {
+            // The game replaced the whole folder before this postfix, so a craft without logos needs no file.
             if (logos.Count > 0)
-            {
-                PlacedLogoFile.Save(Path.Combine(folder, DesignFileName), logos);
-                PlacedLogoFile.Save(copy, logos);
-            }
-            else if (File.Exists(copy))
-                File.Delete(copy); // or a stale copy would brand the design again
+                PlacedLogoFile.Save(folder, logos);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Console.WriteLine($"influenced: saving the logos of design '{name}' failed: {ex.Message}");
         }
-        var tag = new DesignTag { Name = name, Folder = folder, PlayerSave = true, Imported = true };
+        var tag = new DesignTag { Name = name, Folder = folder, Imported = true };
         _treeDesigns.AddOrUpdate(tree, tag);
         _rootDesigns.AddOrUpdate(tree.Root, tag);
         LastDesignEvent = $"Saved {logos.Count} logo(s) with design '{name}'.";
@@ -456,36 +435,6 @@ internal sealed partial class BrandingLayer
         }
     }
 
-    /// <summary>A design's logos: the file in its save folder, else (a player's save) the mod's copy.</summary>
-    private List<PlacedLogo> ReadDesign(DesignTag tag)
-    {
-        var path = Path.Combine(tag.Folder, DesignFileName);
-        if (!File.Exists(path))
-            path = tag.PlayerSave ? DesignCopyPath(tag.Name) : "";
-        if (path.Length == 0 || !File.Exists(path))
-            return new List<PlacedLogo>();
-        var logos = PlacedLogoFile.Load(path);
-        foreach (var logo in logos)
-        {
-            if (!File.Exists(logo.ImagePath) && FindBrandImage?.Invoke(logo.Brand, logo.LogoFile) is { } found)
-                logo.ImagePath = found;
-        }
-        return logos;
-    }
-
-    private string DesignCopyPath(string name) => Path.Combine(_designsDirectory, name + ".json");
-
-    private static bool IsUnder(string path, string folder)
-    {
-        try
-        {
-            var full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            var root = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            return full.StartsWith(root, StringComparison.OrdinalIgnoreCase);
-        }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
-        {
-            return false;
-        }
-    }
+    /// <summary>A design's logos: <c>influenced.json</c> in its save folder.</summary>
+    private List<PlacedLogo> ReadDesign(DesignTag tag) => PlacedLogoFile.Load(tag.Folder, ImagePathOf);
 }

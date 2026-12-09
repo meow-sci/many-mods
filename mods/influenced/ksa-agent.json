@@ -8,7 +8,8 @@
     { "id": "influenced", "solution": "Influenced.slnx" }
   ],
   "content": [
-    { "from": "tests/game/logos", "to": "influenced-test-logos" }
+    { "from": "tests/game/logos", "to": "influenced-test-logos" },
+    { "from": "tests/game/gifs", "to": "influenced-test-gifs" }
   ],
   "vehicles": ["tests/game/vehicles"]
 }

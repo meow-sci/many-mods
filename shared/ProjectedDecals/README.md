@@ -6,12 +6,14 @@ depth and samples the image where that position falls inside the cube. Compiled 
 
 | File | What it is |
 | --- | --- |
-| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse, bindless texture id, alpha, brightness, UV scale (negative mirrors) |
+| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse, bindless texture id, alpha, brightness, UV scale (negative mirrors), the part of the image to draw (`UvRect`, zero = all of it) and a tint laid over it (`Tint`, w = amount, 0 = none) |
 | `DecalFrame.cs` | composes a `DecalDraw` from a surface point, normal, "up" hint, roll and size in a parent frame (a part, a body) |
 | `DecalRenderer.cs` | the Vulkan pipeline and unit-cube buffers; `RecordPass` draws a span of `DecalDraw`s |
 | `DecalShaders.cs` | the GLSL, compiled at run time with the game's shader includes |
-| `DecalTextureCache.cs` | PNG decode, upload and bindless registration by file path, with a retire queue; `UploadPng` for one-off textures (UI thumbnails). Images are downscaled to `maxDimension` on upload (2048 by default; `NativeSize` keeps them as they are, which Influenced uses) |
-| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
+| `DecalTextureCache.cs` | image upload and bindless registration by file path, with a retire queue; `UploadImage` for one-off textures (UI thumbnails; a GIF's first frame). By default a PNG is decoded on the main thread, downscaled to `maxDimension` (2048 by default; `NativeSize` keeps it as it is). `UseBuiltImages(cacheDirectory)` switches to background builds: `Resolve` answers `Loading` until the image is built (or read from the disk cache), and `AtlasOf` gives an animation's frame layout (Influenced uses this) |
+| `DecalImageBuilder.cs` | off the game thread: decode with stb (every GIF frame, `stbi_load_gif_from_memory`), lay frames out in an atlas, build alpha-weighted mips on the CPU, encode UASTC with the game's `Ktx` library and transcode to BC7 (a quarter of RGBA8); `DecalImageDiskCache` keeps the KTX2 and its layout per file version (bump `DecalImageBuilder.Version` when the output changes), pruning entries unused for 30 days |
+| `DecalAtlas.cs` | game-free: where each animation frame sits (4 px edge-extended gutters, 4-px-aligned cells, shrunk to fit a size limit), its `UvRect`, GIF delay normalisation (10 ms or less plays at 100) and the allocation-free frame lookup by time; unit-tested in Influenced's tests |
+| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport, at the resolve before the sun bloom; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
 | `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel, any vessel, or any span of parts in a given frame (the editor's craft), and a part's lookup by instance id |
 
 Consumers import `ProjectedDecals.props` **after** their own `HostAssembly` items (it adds the game assemblies it
@@ -35,7 +37,7 @@ Rules the pass relies on, worth keeping when changing it:
   of the reconstructed position are the fallback where the buffer holds its clear value; they are flat per
   triangle, so lighting with them showed a curved hull's facets. `NormalTextureForSampling` allocates an array on
   every call, so the renderer looks the image up once per pre-pass target. Either normal is turned to face the
-  camera; a pixel is painted only where it faces the decal's +z (within `NormalCutoff`). A box deeper than the
+  camera; a pixel is painted only where it faces the decal's +z (within the shader's `NormalCutoff`). A box deeper than the
   hull therefore paints only the side it was put on, not the far wall behind it.
 * A part's (or sub-part's) matrix carries its `Scale`, often non-uniform (stretched tanks) and possibly
   mirrored. Compose a decal on a part with `DecalFrame.TryComposeOnScaledSurface`: it takes the point, the normal
@@ -44,6 +46,15 @@ Rules the pass relies on, worth keeping when changing it:
 * A decal spans neighbouring parts and meshes freely: it paints whatever depth falls in its box, whatever the
   other meshes' orientation, and only fades surfaces turned more than about 78 degrees from it.
 * Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
+* The pass runs before the sun bloom and the overall bloom, which add the sun's glare into the scene colour. In
+  flight `Program.RenderGame` resolves twice, colour-only (`inResolveDepth: false`) after the translucent passes
+  and before underwater composition and the blooms, then with depth after the blooms, orbit lines and gizmos;
+  the pass uses the first. The depth is already resolved there, because every scene pass resolves its
+  multisampled depth into `DepthImage` as its rendering ends. The editor (`RenderEditor`) resolves once, with
+  depth, before its blooms. Until 2026-12-09 the pass used the later flight resolve, so a decal painted its
+  unbloomed colour over the glare: with the sun beside or behind a vessel every logo stood out of the glow the
+  hull sat in. After a KSA upgrade, check that the colour-only resolve still comes before `_sunbloomRenderer`;
+  `mods/influenced/tests/game/scenarios/backlit.json` photographs it.
 * A decal is lit the way KSA lights a vessel part (`Content/Core/Shaders/Mesh/MeshIndirect.frag`), as a matte
   print (metallic 0, roughness 0.7): the sun times `global.lighting.occlusionColor` (its transmittance through
   the atmosphere, zero once it has set) and the screen cloud shadows, shadowed by the cascaded shadow maps and
@@ -55,5 +66,13 @@ Rules the pass relies on, worth keeping when changing it:
   after sunset or in shadow they glowed far brighter than the hull. When a KSA upgrade changes the part
   lighting, follow it here; `mods/influenced/tests/game/scenarios/lighting.json` photographs noon, sunset, dusk
   and night to compare.
+
+* The push constants fill the 128 bytes Vulkan guarantees: the decal matrix (64), `uint` texture id, alpha,
+  brightness, the tint packed as RGBA8 (`uint`), and the image mapping as `uvMul`/`uvAdd` (flip and `UvRect`
+  folded together on the CPU). Anything more goes in a buffer, not the push block; `NormalCutoff` lives in the
+  shader for that reason.
+* The tint is mixed on a copy of the lit colour compressed to the screen's range and gamma (`ShownWhite`), not
+  on the HDR value: a sunlit white is many times what the tonemap shows as white, so a plain 25 % mix left it
+  white. Unscience never sets a tint.
 
 Changes here rebuild both mods (both workflows watch `shared/ProjectedDecals/**`).

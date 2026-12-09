@@ -12,34 +12,26 @@ public enum BrandingLevel
     /// <summary>One logo on a small vessel, two on a large one.</summary>
     Tasteful,
 
-    /// <summary>Several logos, bigger, on more sides. Called "Not Tasteful" (NotTasteful) before 2026-12-09.</summary>
+    /// <summary>Several logos, bigger, on more sides.</summary>
     Tacky,
 
     /// <summary>Logos everywhere: overlapping, oversized, at odd angles.</summary>
     Influencer,
 }
 
-/// <summary>Reading a <see cref="BrandingLevel"/> from text, old names included.</summary>
+/// <summary>Reading a <see cref="BrandingLevel"/> from text.</summary>
 public static class BrandingLevels
 {
-    /// <summary>
-    /// Parses a level name ("Tasteful", "Tacky", "Influencer", case and spaces ignored). "NotTasteful", Tacky's name
-    /// until 2026-12-09, still reads as <see cref="BrandingLevel.Tacky"/> so older settings keep their choice.
-    /// </summary>
+    /// <summary>Parses a level name ("Tasteful", "Tacky", "Influencer", case and spaces ignored).</summary>
     public static bool TryParse(string? text, out BrandingLevel level)
     {
         var name = (text ?? "").Replace(" ", "");
-        if (name.Equals("NotTasteful", StringComparison.OrdinalIgnoreCase))
-        {
-            level = BrandingLevel.Tacky;
-            return true;
-        }
         return Enum.TryParse(name, ignoreCase: true, out level) && Enum.IsDefined(level)
                && !int.TryParse(name, out _);
     }
 }
 
-/// <summary>Writes a level by name; reads names old and new (see <see cref="BrandingLevels.TryParse"/>), else Tasteful.</summary>
+/// <summary>Writes a level by name; reads it back (see <see cref="BrandingLevels.TryParse"/>), else Tasteful.</summary>
 public sealed class BrandingLevelConverter : JsonConverter<BrandingLevel>
 {
     public override BrandingLevel Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

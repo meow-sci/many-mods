@@ -38,7 +38,7 @@ internal sealed partial class MainWindow
         BrandRow("##influenced_brand_row");
         var brand = SelectedBrand();
 
-        switch (ButtonRow("influenced_brand_buttons", [" Create New ", " Rename ", " Delete "], dangerIndex: 2,
+        switch (ButtonRow("influenced_brand_buttons", [" Create Brand ", " Rename ", " Delete "], dangerIndex: 2,
                     enabled: brand != null, alwaysEnabledIndex: 0))
         {
             case 0:
@@ -54,11 +54,14 @@ internal sealed partial class MainWindow
 
         SectionGap();
         CountedHeader("Logos", brand?.Logos.Count ?? 0);
-        switch (ButtonRow("influenced_logo_buttons", [" Import PNG... ", " Rescan ", " Open Folder "],
+        switch (ButtonRow("influenced_logo_buttons", [" Import Image... ", " Rescan ", " Open Folder "],
                     enabled: brand != null, alwaysEnabledIndex: 1))
         {
             case 0:
-                _browser = new LibraryFileBrowser(store.Library(brand!), "influenced", $"Import a logo into {brand!.Name}");
+                _browser = new LibraryFileBrowser(store.Library(brand!), "influenced", $"IMPORT INTO {brand!.Name.ToUpperInvariant()}")
+                {
+                    ConsoleSignature = Signature,
+                };
                 _browserBrand = brand.Name;
                 _browser.Open();
                 break;
@@ -110,7 +113,10 @@ internal sealed partial class MainWindow
     /// </summary>
     private void DrawLogoPane(Brand? brand)
     {
-        var height = RemainingHeight(ThumbnailSize * 2f);
+        // Fills the window down to the footer whatever the preview size (the grid scrolls inside it), never less than
+        // eight lines (128 px at the default font): a minimum tied to the preview size made big previews push the
+        // pane past the window's bottom edge.
+        var height = RemainingHeight(ImGui.GetFontSize() * 8f);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(10f, 10f));
         var shown = ImGui.BeginChild("##influenced_logo_pane", new float2(-1f, height),
             ImGuiChildFlags.Borders | ImGuiChildFlags.AlwaysUseWindowPadding);
@@ -118,6 +124,7 @@ internal sealed partial class MainWindow
         if (shown && brand != null && brand.Logos.Count > 0)
             DrawLogoGrid(brand);
         ImGui.EndChild();
+        LogoPaneOverflow = MathF.Max(0f, ImGui.GetItemRectMax().Y - _contentBottomY);
     }
 
     private void DrawLogoGrid(Brand brand)
@@ -186,10 +193,8 @@ internal sealed partial class MainWindow
             ImGui.SetTooltip($"{logo.FileName}\n{logo.Width} x {logo.Height}");
         if (clicked)
         {
-            if (_runtime.Placement.Begin(logo))
-                SetStatus($"Placing '{logo.FileName}'...", false);
-            else
-                SetStatus(Game.PlacementMode.NotInEditor, true);
+            _runtime.Placement.Begin(logo);
+            SetStatus($"Placing '{logo.FileName}'...", false);
         }
 
         var remove = false;
@@ -259,7 +264,7 @@ internal sealed partial class MainWindow
         }
         var title = _dialog switch
         {
-            Dialog.Create => "CREATE NEW BRAND",
+            Dialog.Create => "CREATE BRAND",
             Dialog.Rename => "RENAME BRAND",
             _ => "DELETE BRAND",
         };

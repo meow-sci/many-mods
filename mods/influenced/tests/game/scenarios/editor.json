@@ -4,7 +4,7 @@
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "time.set", "params": { "speed": 1 } },
-    { "call": "influenced.setup", "params": { "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tacky", "size": 1.2, "window": false } },
+    { "call": "influenced.setup", "params": { "brand": "Test Brand", "imageDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tacky", "size": 1.2, "window": false } },
     { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
     { "call": "bridge.wait", "params": { "frames": 5 } },
     { "call": "influenced.clear" },

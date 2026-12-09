@@ -19,7 +19,9 @@ is not new for decals (`BlendColorAlphaOver` never reads destination alpha).
   the 4097-float sun-transmittance tile (NEW `GlobalShaderBindings.cs:17,122,148-154`; reset to 1 per viewport
   at `Program.cs:4787`). Graffiti takes layout and set from the game (`DecalRenderer.cs:169,403`) and its GLSL
   never declares binding 2 (`Common/SunTransmittance.glsl` is opt-in), so the layout stays compatible. The decal
-  pass records after sunbloom, so it neither feeds nor needs the tile.
+  pass recorded after sunbloom then; since 2026-12-09 it records at the early (colour-only) resolve, before
+  sunbloom, so the glare lies over decals as over the hull (`shared/ProjectedDecals/README.md`). It still neither
+  writes nor reads the tile.
 - **Shader chain.** `Camera.glsl` → `Global.glsl` → `Extensions.glsl`, `TextureSet.glsl`, the `Ubo*` structs and
   `Grid.frag` (`GridFrag` `DefaultAssets.xml:410`, OLD `:412`) are identical; `Global.glsl` changed by a comment
   only (`:79-81`; 5940 moved `ApplyCloudLighting` into the new `Common/CloudLighting.glsl`), so the decal

@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Decals scope](scope/decals.md) notes that the shared decal pass now records before sunbloom.
 * **Update**: [Decals scope](scope/decals.md) notes that decal lighting (cloud shadows, ambient) was fixed in `shared/ProjectedDecals`.
 
 ## 2026-12-06

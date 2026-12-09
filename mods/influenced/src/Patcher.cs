@@ -22,6 +22,7 @@ internal static class Patcher
             InputHooks.Apply(_harmony);
             LaunchHooks.Apply(_harmony);
             DesignHooks.Apply(_harmony);
+            SaveHooks.Apply(_harmony);
             FrameHook.OnFrame = runtime.Update;
             FrameHook.Apply(_harmony);
         }
@@ -39,6 +40,7 @@ internal static class Patcher
         var harmony = _harmony;
         _harmony = null;
         Try(() => FrameHook.Remove(harmony), "frame hook");
+        Try(() => SaveHooks.Remove(harmony), "save hooks");
         Try(() => DesignHooks.Remove(harmony), "design hooks");
         Try(() => LaunchHooks.Remove(harmony), "launch hooks");
         Try(() => InputHooks.Remove(harmony), "input hooks");

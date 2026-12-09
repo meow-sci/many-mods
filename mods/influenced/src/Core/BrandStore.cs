@@ -99,7 +99,7 @@ public sealed class BrandStore
 
     /// <summary>The library a brand's logos are imported into (a copy, never overwriting).</summary>
     public SharedFileLibrary Library(Brand brand)
-        => new(brand.Name, brand.Name, new[] { ".png" }, Root, maxFileBytes: 32L * 1024 * 1024);
+        => new(brand.Name, brand.Name, LogoShape.Extensions, Root, maxFileBytes: 32L * 1024 * 1024);
 
     /// <summary>Re-reads every brand from disk.</summary>
     public void Refresh()
@@ -127,12 +127,12 @@ public sealed class BrandStore
     {
         var metadata = ReadMetadata(dir);
         var logos = new List<BrandLogo>();
-        foreach (var file in Directory.EnumerateFiles(dir, "*.png").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        foreach (var file in Directory.EnumerateFiles(dir).OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
         {
             var fileName = System.IO.Path.GetFileName(file);
-            if (fileName.StartsWith('.'))
+            if (fileName.StartsWith('.') || !LogoShape.IsImageFile(fileName))
                 continue;
-            LogoShape.TryReadPngSize(file, out var width, out var height);
+            LogoShape.TryReadImageSize(file, out var width, out var height);
             metadata.Orientations.TryGetValue(fileName, out var chosen);
             logos.Add(new BrandLogo(name, fileName, System.IO.Path.GetFullPath(file), width, height,
                 Enum.IsDefined(chosen) ? chosen : LogoOrientation.Auto));
@@ -259,7 +259,7 @@ public sealed class BrandStore
             var trash = System.IO.Path.Combine(Root, TrashFolder, logo.Brand);
             Directory.CreateDirectory(trash);
             var target = System.IO.Path.Combine(trash,
-                $"{System.IO.Path.GetFileNameWithoutExtension(logo.FileName)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}.png");
+                $"{System.IO.Path.GetFileNameWithoutExtension(logo.FileName)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}{System.IO.Path.GetExtension(logo.FileName)}");
             File.Move(logo.Path, target);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
