@@ -68,7 +68,24 @@ save slot: a vessel id in two saves shares its logos.
 
 # The window
 
-`MainWindow` follows the mockup Alex drew (2026-12-09): three tabs, no explanatory text. One brand selection serves
+`MainWindow` follows the mockup Alex drew (2026-12-09): three tabs, no explanatory text. Since 2026-12-09 it is
+drawn in the game's **console style**, the public `KSA.ConsoleStyle` (window shell: title strip with the
+`MSC-INF` signature and close X, body, footer; `PushWidgetStyle` themes plain ImGui widgets) and `KSA.ConsoleWidgets`
+(rows with a third-width label column, combos, sliders, ON/OFF toggles, buttons, region headers, readouts,
+`Segmented`) that Settings, Transfer Planning, Resources and the Kitten Roster use. The tabs are a `Segmented` strip,
+as the Kitten Roster's are. The footer shows the last result, or an error with the warning mark. Things to know:
+
+* `ConsoleStyle` keeps its layout and "body open" state in statics shared by every console window, so the dialogs
+  (`ConsoleStyle.BeginModal`, which opens its popup itself every frame it is called) are drawn only after the
+  window has ended, from a `Dialog` field, never inside the window's body.
+* `BeginWindow` forces `NoSavedSettings` and keeps the window inside the game window: the window keeps its place
+  for the session but not across restarts, like the game's own.
+* `ConsoleWidgets.Checkbox` and the buttons still take clicks when greyed by `ConsoleStyle.PushDisabled` (it only
+  lowers alpha), so disabled controls use `ImGui.BeginDisabled`.
+* `ConsoleWidgets.TextLine` writes its text back only on Enter (the same trap as below), so the name field is a
+  plain `InputText` over `ConsoleWidgets.InputWell`.
+* Console sliders are drag-only; every slider reserves the same value column (`WidestValue`) so the tracks line
+  up. Logo Size moves on a log scale (5 cm to 100 m). One brand selection serves
 every tab and is `InfluencedSettings.CurrentBrand`, saved when it changes, so it is also the brand auto apply uses.
 Create and Rename are modal dialogs (Enter or Confirm confirms, Esc cancels, a refused name shows its reason and keeps the
 field focused); Delete asks in a modal too. Opening the Vessel tab (or the window on it) selects the controlled
@@ -82,7 +99,7 @@ BRUTAL's `ImGui.InputText` updates `ImInputString.Length` only on a true return,
 is Enter alone, so the name dialog calls `_dialogName.EvaluateLength()` every frame. Without it a clicked Confirm
 read an empty name (fixed 2026-12-09; war-paint and purrTTY guard the same way).
 
-**Thumb Size** is a slider with typing turned off (`ImGuiSliderFlags.NoInput`), shown in pixels and stored as
+**Thumb Size** is a console slider (no typing), shown in pixels and stored as
 `InfluencedSettings.ThumbnailScale` in text heights (3 to 14, default 6), saved when the drag ends. A cell is as wide
 as its preview or its longest label ("Horizontal"), whichever is wider. Previews are uploaded at most 256 px on
 their longer side, so the largest size is slightly upscaled.
@@ -90,10 +107,8 @@ their longer side, so the largest size is slightly upscaled.
 The logo previews are a fixed-row grid in a bordered child under an `ImGuiListClipper`, so only rows in view are
 laid out and only they call `ThumbnailCache.Get`. The cache uploads at most three images a frame, rechecks a
 file's timestamp every 120 frames (not every frame), and frees an image no preview asked for in 1800 frames. A
-brand of 120 logos keeps about 33 on the GPU (the window scenario checks at most 40). Panes fill the window to its
-bottom edge (the window's content bottom is measured before `SubmodUI.BeginContentArea`, whose child sizes to its
-content). Sizes are in font heights, so they follow the game's interface scale, and the window is pushed back on
-screen if a remembered position leaves it hanging off an edge.
+brand of 120 logos keeps about 33 on the GPU (the window scenario checks at most 40). Panes fill the window's body to its
+bottom edge (measured after the tab strip). Sizes are in font heights, so they follow the game's interface scale.
 
 # Auto placement
 

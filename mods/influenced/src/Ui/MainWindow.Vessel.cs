@@ -32,25 +32,19 @@ internal sealed partial class MainWindow
         if (_level < 0)
             _level = (int)_runtime.Settings.AutoApplyLevel;
 
-        if (BeginFormTable("##influenced_vessel_row"))
-        {
-            FormLabel("Vessel");
-            VesselCombo(vehicle);
-            EndFormTable();
-        }
-        BrandRow("##influenced_vessel_brand_row");
-        if (BeginFormTable("##influenced_vessel_amount_row"))
-        {
-            FormLabel("Amount");
-            LevelCombo("##influenced_vessel_amount", ref _level);
-            EndFormTable();
-        }
+        ConsoleWidgets.BeginRow("Vessel");
+        VesselCombo(vehicle);
+        ConsoleWidgets.EndRow();
+        BrandRow("influenced_vessel_brand");
+        ConsoleWidgets.BeginRow("Amount");
+        LevelCombo("influenced_vessel_amount", ref _level);
+        ConsoleWidgets.EndRow();
         vehicle = FindVessel(_vesselId);
 
         ImGui.Spacing();
         var brand = SelectedBrand();
-        switch (ButtonRow("##influenced_vessel_buttons", [" Apply ", " Remove Auto ", " Remove All "], dangerIndex: 2,
-                    enabled: vehicle != null))
+        switch (ButtonRow("influenced_vessel_buttons", [" Apply ", " Remove Auto ", " Remove All "], dangerIndex: 2,
+                    enabled: vehicle != null, primaryIndex: 0))
         {
             case 0 when brand == null || brand.Logos.Count == 0:
                 SetStatus(brand == null ? "Create a brand first." : $"Brand '{brand.Name}' has no logos.", true);
@@ -73,14 +67,13 @@ internal sealed partial class MainWindow
                 if (logo.VehicleId == vehicle.Id)
                     _vesselLogos.Add(logo);
         ImGui.Spacing();
-        ImGui.SeparatorText($"Logos on Vessel ({_vesselLogos.Count})");
+        ConsoleWidgets.RegionHeader($"Logos on Vessel ({_vesselLogos.Count})");
         DrawVesselLogos();
     }
 
     private void VesselCombo(Vehicle? selected)
     {
-        ImGui.SetNextItemWidth(-1f);
-        if (!ImGui.BeginCombo("##influenced_vessel", selected?.Id ?? "<Select Vessel>"))
+        if (!ConsoleWidgets.BeginComboControl("influenced_vessel", selected?.Id ?? "Select a vessel", pending: false))
             return;
         if (ImGui.IsWindowAppearing())
         {
@@ -106,26 +99,7 @@ internal sealed partial class MainWindow
             ImGui.PopID();
             if (isSelected) ImGui.SetItemDefaultFocus();
         }
-        ImGui.EndCombo();
-    }
-
-    private static bool LevelCombo(string id, ref int level)
-    {
-        var changed = false;
-        ImGui.SetNextItemWidth(-1f);
-        if (!ImGui.BeginCombo(id, LevelNames[Math.Clamp(level, 0, LevelNames.Length - 1)]))
-            return false;
-        for (var i = 0; i < LevelNames.Length; i++)
-        {
-            if (ImGui.Selectable(LevelNames[i], i == level))
-            {
-                level = i;
-                changed = true;
-            }
-            if (i == level) ImGui.SetItemDefaultFocus();
-        }
-        ImGui.EndCombo();
-        return changed;
+        ConsoleWidgets.EndComboControl();
     }
 
     /// <summary>A scrolling table of the vessel's logos, each with a remove button; clipped to the rows in view.</summary>
@@ -160,7 +134,7 @@ internal sealed partial class MainWindow
                     ImGui.SetTooltip($"{logo.Width:0.0} x {logo.Height:0.0} m");
                 ImGui.TableNextColumn();
                 ImGui.PushID(logo.Id);
-                if (DangerButton("x##remove", new float2(buttonWidth, 0f)))
+                if (ConsoleWidgets.DangerButton("X", "remove", new float2(buttonWidth, buttonWidth)))
                     remove = logo;
                 ImGui.PopID();
             }

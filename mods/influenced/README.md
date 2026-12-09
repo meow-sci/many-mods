@@ -26,15 +26,20 @@ While placing, those keys go to Influenced, not the vessel. Logos stay where you
 and follow it onto a new vessel when you stage.
 
 **Vessel tab.** Opens on the vessel you are flying (or pick another). **Apply** brands it at the chosen amount;
-**Remove Auto** takes off the automatic logos and **Remove All** every one; **x** removes a single logo.
+**Remove Auto** takes off the automatic logos and **Remove All** every one; **X** removes a single logo.
 
 **Settings tab.**
 
-* **Auto Apply**: when ticked, every vessel you launch is branded with the selected brand at the chosen amount:
+* **Auto Apply**: when on, every vessel you launch is branded with the selected brand at the chosen amount:
   * **Tasteful**: one logo on a small vessel, two (on opposite sides) on a large one.
   * **Not Tasteful**: rings of logos round the hull, every logo of the brand in turn.
   * **Influencer**: plastered everywhere: dozens of logos, overlapping, oversized, at odd angles, sometimes
     mirrored.
+* **Placing by Hand**: the size a logo starts at, how see-through the preview is, whether to keep placing after
+  each click, and the keys place mode uses.
+
+The window, its buttons and its dialogs are drawn in the game's own style, the one its Settings and Transfer
+Planning windows use.
 
 The automatic placement knows the logo shapes. Wide logos run along the vessel's long axis, the way a name is
 painted up a rocket. Tall logos stand along it, and square logos stand upright with the vessel's top as theirs.

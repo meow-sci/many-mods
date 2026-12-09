@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md) describes the window in the game's console style and its pitfalls; [Testing Influenced in the game](game-tests.md) records the runs.
 * **Create**: [Branding in the vehicle editor](vehicle-editor.md), a design study (research only).
 * **Update**: [Overview](overview.md) describes the profiler rows and their cost; [Testing Influenced in the game](game-tests.md) adds the `game-profiler` scenario and `gameProfiler` state.
 * **Update**: [Overview](overview.md) says how logos are lit; [Testing Influenced in the game](game-tests.md) adds the `lighting` scenario.

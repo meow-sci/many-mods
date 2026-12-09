@@ -5,7 +5,6 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.Influenced.Core;
 using MeowSci.Influenced.Game;
-using MeowSci.KsaAbstractions;
 
 namespace MeowSci.Influenced.Ui;
 
@@ -26,7 +25,6 @@ internal enum WindowTab
 internal sealed partial class MainWindow
 {
     private static readonly string[] LevelNames = ["Tasteful", "Not Tasteful", "Influencer"];
-    private static readonly float4 ErrorColor = new(1f, 0.3f, 0.3f, 1f);
 
     private readonly InfluencedRuntime _runtime;
     private readonly ImInputString _brandFilter = new(64);
@@ -82,71 +80,106 @@ internal sealed partial class MainWindow
         _statusIsError = isError;
     }
 
+    /// <summary>The window's tag in its title strip, beside the title, as the game's own windows carry one.</summary>
+    internal const string Signature = "MSC-INF";
+
+    private static readonly string[] TabNames = ["BRANDS", "VESSEL", "SETTINGS"];
+
+    /// <summary>The value column every slider reserves, so their tracks line up.</summary>
+    private const string WidestValue = "00.00 m";
+
+    /// <summary>
+    /// Draws the window in the game's own console style (<see cref="ConsoleStyle"/> and <see cref="ConsoleWidgets"/>,
+    /// the look of Settings, Transfer Planning and Resources): title strip, body, footer for the last message.
+    /// The style's statics (layout, body) are shared with every console window, so the dialog is drawn only after
+    /// this window has ended.
+    /// </summary>
     public void Draw()
     {
         _browser?.Render(OnImported);
         // Place mode hides the window so the vessel is in full view; it comes back when placing ends.
         if (!_visible || _runtime.Placement.Active)
+        {
+            _dialog = Dialog.None;
             return;
+        }
 
-        // Sized in font heights (the game scales its interface) and kept on screen: a remembered spot from a
-        // larger display must not leave the window hanging off the edge.
+        // Sized in font heights (the game scales its interface). The console window keeps itself inside the game
+        // window; it remembers its place for the session but, like the game's own windows, not across restarts.
         var viewport = ImGui.GetMainViewport();
         var workPos = viewport.WorkPos;
         var workSize = viewport.WorkSize;
         var em = ImGui.GetFontSize();
         var minimum = new float2(MathF.Min(24f * em, workSize.X), MathF.Min(26f * em, workSize.Y));
         ImGui.SetNextWindowSizeConstraints(minimum, workSize);
-        ImGui.SetNextWindowSize(new float2(MathF.Min(30f * em, workSize.X), MathF.Min(40f * em, workSize.Y * 0.85f)),
-            ImGuiCond.FirstUseEver);
         ImGui.SetNextWindowPos(workPos + workSize * 0.5f, ImGuiCond.FirstUseEver, new float2(0.5f, 0.5f));
-        var open = ImGui.Begin("Influenced###influenced-main", ref _visible);
+        var open = _visible;
+        var initial = new float2(MathF.Min(30f * em, workSize.X), MathF.Min(40f * em, workSize.Y * 0.85f));
+        if (!ConsoleStyle.BeginWindow("influenced-main", "INFLUENCED", Signature, ref open, initial,
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
+            return; // it has already ended the window
         try
         {
-            if (!open)
-                return;
-            var position = ImGui.GetWindowPos();
-            var size = ImGui.GetWindowSize();
-            var inView = new float2(
-                Math.Clamp(position.X, workPos.X, MathF.Max(workPos.X, workPos.X + workSize.X - size.X)),
-                Math.Clamp(position.Y, workPos.Y, MathF.Max(workPos.Y, workPos.Y + workSize.Y - size.Y)));
-            if (inView.X != position.X || inView.Y != position.Y)
-            {
-                ImGui.SetWindowPos(inView);
-                position = inView;
-            }
-            LastRect = new float4(position.X, position.Y, size.X, size.Y);
-            _contentBottomY = ImGui.GetCursorScreenPos().Y + ImGui.GetContentRegionAvail().Y;
-            SubmodUI.BeginContentArea("##influenced_content");
-            if (ImGui.BeginTabBar("##influenced_tabs"))
-            {
-                DrawTab(WindowTab.Brands, " Brands ##influenced_tab_brands", DrawBrandsTab);
-                DrawTab(WindowTab.Vessel, " Vessel ##influenced_tab_vessel", DrawVesselTab);
-                DrawTab(WindowTab.Settings, " Settings ##influenced_tab_settings", DrawSettingsTab);
-                ImGui.EndTabBar();
-            }
-            _requestedTab = null;
-            SubmodUI.EndContentArea();
+            var layout = ConsoleStyle.CurrentLayout;
+            LastRect = new float4(layout.WindowPos.X, layout.WindowPos.Y, layout.WindowSize.X, layout.WindowSize.Y);
+            DrawBody();
+            DrawFooter();
         }
         finally
         {
-            ImGui.End();
+            ConsoleStyle.EndWindow();
+        }
+        if (!open)
+            _visible = false;
+        DrawDialog(SelectedBrand());
+    }
+
+    private void DrawBody()
+    {
+        ConsoleStyle.BeginBody("influenced-body");
+        ConsoleStyle.PushWidgetStyle();
+        try
+        {
+            if (_requestedTab is { } requested)
+                SwitchTab(requested);
+            _requestedTab = null;
+            var clicked = ConsoleWidgets.Segmented("influenced-tabs", TabNames, (int)_tab);
+            if (clicked >= 0)
+                SwitchTab((WindowTab)clicked);
+            ConsoleWidgets.Rule();
+            _contentBottomY = ImGui.GetCursorScreenPos().Y + ImGui.GetContentRegionAvail().Y;
+            switch (_tab)
+            {
+                case WindowTab.Brands: DrawBrandsTab(); break;
+                case WindowTab.Vessel: DrawVesselTab(); break;
+                default: DrawSettingsTab(); break;
+            }
+        }
+        finally
+        {
+            ConsoleStyle.PopWidgetStyle();
+            ConsoleStyle.EndBody();
         }
     }
 
-    private void DrawTab(WindowTab tab, string label, Action draw)
+    /// <summary>The footer: an error with the warning mark, else the last result.</summary>
+    private void DrawFooter()
     {
-        var flags = _requestedTab == tab ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
-        if (!ImGui.BeginTabItem(label, flags))
+        ConsoleStyle.BeginFooter();
+        var error = _statusIsError && _status.Length > 0 ? _status : _runtime.Layer.LastError;
+        if (error.Length > 0)
+            ConsoleStyle.FooterWarning(error);
+        else if (_status.Length > 0)
+            ConsoleStyle.FooterStatus(_status, pending: false);
+        ConsoleStyle.EndFooter();
+    }
+
+    private void SwitchTab(WindowTab tab)
+    {
+        if (_tab == tab)
             return;
-        if (_tab != tab)
-        {
-            _tab = tab;
-            OnTabActivated(tab);
-        }
-        draw();
-        DrawError();
-        ImGui.EndTabItem();
+        _tab = tab;
+        OnTabActivated(tab);
     }
 
     private void OnTabActivated(WindowTab tab)
@@ -176,13 +209,10 @@ internal sealed partial class MainWindow
     /// <summary>The "Brand" row every tab shows: one selection, shared and remembered.</summary>
     private void BrandRow(string id)
     {
-        if (!BeginFormTable(id))
-            return;
-        FormLabel("Brand");
+        ConsoleWidgets.BeginRow("Brand");
         var brands = _runtime.Brands.Brands;
         var selected = SelectedBrand();
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.BeginCombo($"{id}_combo", selected?.Name ?? "<Select Brand>"))
+        if (ConsoleWidgets.BeginComboControl(id, selected?.Name ?? "Select a brand", pending: false))
         {
             if (ImGui.IsWindowAppearing())
             {
@@ -190,7 +220,7 @@ internal sealed partial class MainWindow
                 _brandFilter.Clear();
             }
             ImGui.SetNextItemWidth(-1f);
-            ImGui.InputTextWithHint($"{id}_filter", "filter..."u8, _brandFilter);
+            ImGui.InputTextWithHint($"##{id}_filter", "filter..."u8, _brandFilter);
             var text = _brandFilter.ToString().Trim();
             for (var i = 0; i < brands.Count; i++)
             {
@@ -204,97 +234,83 @@ internal sealed partial class MainWindow
                 ImGui.PopID();
                 if (isSelected) ImGui.SetItemDefaultFocus();
             }
-            ImGui.EndCombo();
+            ConsoleWidgets.EndComboControl();
         }
-        EndFormTable();
+        ConsoleWidgets.EndRow();
     }
 
-    /// <summary>Begins a label + widget table (¼ : ¾); rows start with <see cref="FormLabel"/>.</summary>
-    private static bool BeginFormTable(string id)
+    /// <summary>The kinds of button a row can hold, in the console style's colours.</summary>
+    private enum ButtonKind
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable(id, 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX))
+        Plain,
+        Primary,
+        Danger,
+    }
+
+    /// <summary>
+    /// One console button. <paramref name="key"/> names it in <see cref="UiPoints"/> (the harness clicks by it) and
+    /// is its ImGui id; the label is shown in capitals, as the game's buttons are.
+    /// </summary>
+    private static bool Button(string key, string label, ButtonKind kind, float2 size)
+    {
+        var text = label.ToUpperInvariant();
+        var pressed = kind switch
         {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-            return true;
-        }
-        ImGui.PopStyleVar();
-        return false;
+            ButtonKind.Primary => ConsoleWidgets.PrimaryButton(text, key, size),
+            ButtonKind.Danger => ConsoleWidgets.DangerButton(text, key, size),
+            _ => ConsoleWidgets.Button(text, key, size),
+        };
+        UiPoints[key] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
+        return pressed;
     }
 
-    private static void FormLabel(string label)
-    {
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn();
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text(label);
-        ImGui.TableNextColumn();
-    }
-
-    private static void EndFormTable()
-    {
-        ImGui.EndTable();
-        ImGui.PopStyleVar();
-    }
-
-    /// <summary>A row of equal-width buttons filling the line; returns the index clicked, or -1.</summary>
+    /// <summary>
+    /// A row of equal-width buttons filling the line; returns the index clicked, or -1. Each label (without spaces
+    /// or dots) is also its key in <see cref="UiPoints"/>.
+    /// </summary>
     private static int ButtonRow(string id, ReadOnlySpan<string> labels, int dangerIndex = -1, bool enabled = true,
-        int alwaysEnabledIndex = -1)
+        int alwaysEnabledIndex = -1, int primaryIndex = -1)
     {
         var clicked = -1;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(4f, 4f));
-        if (ImGui.BeginTable(id, labels.Length, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX))
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var width = (ConsoleStyle.ContentAvailWidth() - spacing * (labels.Length - 1)) / labels.Length;
+        var size = new float2(MathF.Max(1f, width), ConsoleWidgets.ButtonHeight);
+        ImGui.PushID(id);
+        for (var i = 0; i < labels.Length; i++)
         {
-            ImGui.TableNextRow();
-            for (var i = 0; i < labels.Length; i++)
-            {
-                ImGui.TableNextColumn();
-                var disabled = !enabled && i != alwaysEnabledIndex;
-                if (disabled) ImGui.BeginDisabled();
-                var pressed = i == dangerIndex
-                    ? DangerButton(labels[i], new float2(-1f, 0f))
-                    : ImGui.Button(labels[i], new float2(-1f, 0f));
-                if (disabled) ImGui.EndDisabled();
-                UiPoints[labels[i].Replace(" ", "").Replace(".", "")] =
-                    (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
-                if (pressed)
-                    clicked = i;
-            }
-            ImGui.EndTable();
+            if (i > 0)
+                ImGui.SameLine(0f, spacing);
+            var disabled = !enabled && i != alwaysEnabledIndex;
+            if (disabled) ImGui.BeginDisabled();
+            var kind = i == dangerIndex ? ButtonKind.Danger : i == primaryIndex ? ButtonKind.Primary : ButtonKind.Plain;
+            if (Button(labels[i].Replace(" ", "").Replace(".", ""), labels[i].Trim(), kind, size))
+                clicked = i;
+            if (disabled) ImGui.EndDisabled();
         }
-        ImGui.PopStyleVar();
+        ImGui.PopID();
         return clicked;
     }
 
-    private static bool DangerButton(string label, float2 size)
+    /// <summary>A combo of the branding amounts in a console row's control column.</summary>
+    private static bool LevelCombo(string id, ref int level)
     {
-        ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32(KSAColor.Xkcd.Scarlet));
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32(KSAColor.Xkcd.PaleGrey));
-        var clicked = ImGui.Button(label, size);
-        ImGui.PopStyleColor();
-        ImGui.PopStyleColor();
-        return clicked;
+        var changed = false;
+        if (!ConsoleWidgets.BeginComboControl(id, LevelNames[Math.Clamp(level, 0, LevelNames.Length - 1)], pending: false))
+            return false;
+        for (var i = 0; i < LevelNames.Length; i++)
+        {
+            if (ImGui.Selectable(LevelNames[i], i == level))
+            {
+                level = i;
+                changed = true;
+            }
+            if (i == level) ImGui.SetItemDefaultFocus();
+        }
+        ConsoleWidgets.EndComboControl();
+        return changed;
     }
 
-    /// <summary>Height left for a pane that fills the window, keeping room for an error line under it.</summary>
+    /// <summary>Height left in the window's body for a pane that fills it.</summary>
     private float RemainingHeight(float minimum)
-    {
-        var reserve = SubmodUI.ContentPaddingY + SubmodUI.ContentExtraBottomPaddingY + ImGui.GetStyle().ItemSpacing.Y * 2
-                      + (HasError ? ImGui.GetTextLineHeightWithSpacing() * 2 : 0f);
-        return Math.Max(minimum, _contentBottomY - ImGui.GetCursorScreenPos().Y - reserve);
-    }
-
-    private bool HasError => (_statusIsError && _status.Length > 0) || _runtime.Layer.LastError.Length > 0;
-
-    private void DrawError()
-    {
-        var message = _statusIsError && _status.Length > 0 ? _status : _runtime.Layer.LastError;
-        if (string.IsNullOrEmpty(message))
-            return;
-        ImGui.Spacing();
-        ImGui.PushTextWrapPos(0f);
-        ImGui.TextColored(ErrorColor, message);
-        ImGui.PopTextWrapPos();
-    }
+        => Math.Max(minimum, _contentBottomY - ImGui.GetCursorScreenPos().Y - ImGui.GetStyle().ItemSpacing.Y);
 }

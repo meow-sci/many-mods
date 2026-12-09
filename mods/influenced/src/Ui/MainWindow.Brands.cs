@@ -2,6 +2,7 @@ using System;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using MeowSci.Influenced.Core;
+using KSA;
 using MeowSci.KsaAbstractions;
 
 namespace MeowSci.Influenced.Ui;
@@ -11,9 +12,17 @@ internal sealed partial class MainWindow
 {
     /// <summary>The preview box's side: the Thumb Size setting, in text heights, so it follows the interface scale.</summary>
     private float ThumbnailSize => MathF.Round(ImGui.GetFontSize() * (float)_runtime.Settings.ThumbnailScale);
-    private const string CreatePopup = "Create New Brand###influenced_create_brand";
-    private const string RenamePopup = "Rename Brand###influenced_rename_brand";
-    private const string DeletePopup = "Delete Brand###influenced_delete_brand";
+
+    /// <summary>The dialog showing over the window, if any.</summary>
+    private enum Dialog
+    {
+        None,
+        Create,
+        Rename,
+        Delete,
+    }
+
+    private Dialog _dialog;
 
     private static readonly string[] OrientationNames = ["Auto", "Horizontal", "Vertical", "Square"];
 
@@ -29,23 +38,23 @@ internal sealed partial class MainWindow
         BrandRow("##influenced_brand_row");
         var brand = SelectedBrand();
 
-        switch (ButtonRow("##influenced_brand_buttons", [" Create New ", " Rename ", " Delete "], dangerIndex: 2,
+        switch (ButtonRow("influenced_brand_buttons", [" Create New ", " Rename ", " Delete "], dangerIndex: 2,
                     enabled: brand != null, alwaysEnabledIndex: 0))
         {
             case 0:
-                OpenNameDialog(CreatePopup, "");
+                OpenNameDialog(Dialog.Create, "");
                 break;
             case 1:
-                OpenNameDialog(RenamePopup, brand!.Name);
+                OpenNameDialog(Dialog.Rename, brand!.Name);
                 break;
             case 2:
-                ImGui.OpenPopup(DeletePopup);
+                _dialog = Dialog.Delete;
                 break;
         }
 
         ImGui.Spacing();
-        ImGui.SeparatorText($"Logos ({brand?.Logos.Count ?? 0})");
-        switch (ButtonRow("##influenced_logo_buttons", [" Import PNG... ", " Rescan ", " Open Folder "],
+        ConsoleWidgets.RegionHeader($"Logos ({brand?.Logos.Count ?? 0})");
+        switch (ButtonRow("influenced_logo_buttons", [" Import PNG... ", " Rescan ", " Open Folder "],
                     enabled: brand != null, alwaysEnabledIndex: 1))
         {
             case 0:
@@ -65,9 +74,6 @@ internal sealed partial class MainWindow
 
         DrawThumbnailSize();
         DrawLogoPane(brand);
-        DrawCreateDialog();
-        DrawRenameDialog(brand);
-        DrawDeleteDialog(brand);
     }
 
     // ---- logo previews ---------------------------------------------------------------------------
@@ -78,20 +84,17 @@ internal sealed partial class MainWindow
     /// </summary>
     private void DrawThumbnailSize()
     {
-        if (!BeginFormTable("##influenced_thumb_row"))
-            return;
-        FormLabel("Thumb Size");
+        ConsoleWidgets.BeginRow("Thumb Size");
         var em = ImGui.GetFontSize();
         var pixels = ThumbnailSize;
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.SliderFloat("##influenced_thumb_size", ref pixels,
+        if (ConsoleWidgets.SliderFloat("influenced_thumb_size", ref pixels,
                 MathF.Round(em * (float)InfluencedSettings.MinThumbnailScale),
-                MathF.Round(em * (float)InfluencedSettings.MaxThumbnailScale), "%.0f px",
-                ImGuiSliderFlags.NoInput | ImGuiSliderFlags.AlwaysClamp))
+                MathF.Round(em * (float)InfluencedSettings.MaxThumbnailScale), $"{pixels:0} px", WidestValue,
+                pending: false))
             _runtime.Settings.ThumbnailScale = pixels / em;
-        if (ImGui.IsItemDeactivatedAfterEdit())
+        if (ImGui.IsItemDeactivated())
             _runtime.SaveSettings();
-        EndFormTable();
+        ConsoleWidgets.EndRow();
         ImGui.TextDisabled("Right click icon to change settings");
     }
 
@@ -228,81 +231,124 @@ internal sealed partial class MainWindow
 
     // ---- dialogs ---------------------------------------------------------------------------------
 
-    private void OpenNameDialog(string popup, string name)
+    private void OpenNameDialog(Dialog dialog, string name)
     {
         _dialogName.SetValue(name.AsSpan());
         _dialogError = "";
         _focusDialogName = true;
-        ImGui.OpenPopup(popup);
+        _dialog = dialog;
     }
 
-    private void DrawCreateDialog()
+    /// <summary>The open dialog, as a console modal; drawn after the window has ended (see <see cref="Draw"/>).</summary>
+    private void DrawDialog(Brand? brand)
     {
-        if (!BeginDialog(CreatePopup))
+        if (_dialog == Dialog.None)
             return;
-        if (NameDialogBody(out var confirmed) && confirmed)
+        if (_dialog != Dialog.Create && brand == null)
         {
-            var created = _runtime.Brands.Create(_dialogName.ToString(), out var error);
-            if (created != null)
+            _dialog = Dialog.None;
+            return;
+        }
+        var title = _dialog switch
+        {
+            Dialog.Create => "CREATE NEW BRAND",
+            Dialog.Rename => "RENAME BRAND",
+            _ => "DELETE BRAND",
+        };
+        // Fixed size: one row, plus room for a wrapped error.
+        var em = ImGui.GetFontSize();
+        var body = ConsoleStyle.FrameHeightPx + (_dialogError.Length > 0 ? ImGui.GetTextLineHeightWithSpacing() * 2f : 0f);
+        var size = new float2(24f * em,
+            ConsoleStyle.TitlebarHeight + ConsoleStyle.FooterHeight + ConsoleStyle.ContentPaddingPx * 2f + body + em);
+        if (!ConsoleStyle.BeginModal($"influenced-dialog-{_dialog}", title, Signature, size))
+            return;
+        var enter = false;
+        ConsoleStyle.BeginBody();
+        ConsoleStyle.PushWidgetStyle();
+        try
+        {
+            if (_dialog == Dialog.Delete)
+                ImGui.TextWrapped($"Delete '{brand!.Name}' and move its logos to brands/.trash?");
+            else
+                enter = NameRow();
+            if (_dialogError.Length > 0)
             {
+                ImGui.PushTextWrapPos(0f);
+                ImGui.TextColored(ConsoleStyle.Danger, _dialogError);
+                ImGui.PopTextWrapPos();
+            }
+        }
+        finally
+        {
+            ConsoleStyle.PopWidgetStyle();
+            ConsoleStyle.EndBody();
+        }
+
+        ConsoleStyle.BeginFooter();
+        var confirmLabel = _dialog == Dialog.Delete ? "Delete" : "Confirm";
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        ConsoleStyle.FooterRightAlign(ConsoleWidgets.ButtonWidth("CANCEL") + ConsoleWidgets.ButtonWidth(confirmLabel.ToUpperInvariant()) + spacing);
+        var cancel = Button("Cancel", "Cancel", ButtonKind.Plain, float2.Zero) || ImGui.IsKeyPressed(ImGuiKey.Escape, false);
+        ImGui.SameLine(0f, spacing);
+        var confirm = Button("Confirm", confirmLabel, _dialog == Dialog.Delete ? ButtonKind.Danger : ButtonKind.Primary,
+            float2.Zero) || enter;
+        ConsoleStyle.EndFooter();
+
+        if (cancel)
+            CloseDialog();
+        else if (confirm)
+            ConfirmDialog(brand);
+        ConsoleStyle.EndModal();
+    }
+
+    private void CloseDialog()
+    {
+        _dialog = Dialog.None;
+        ImGui.CloseCurrentPopup();
+    }
+
+    private void ConfirmDialog(Brand? brand)
+    {
+        switch (_dialog)
+        {
+            case Dialog.Create:
+            {
+                var created = _runtime.Brands.Create(_dialogName.ToString(), out var error);
+                if (created == null)
+                {
+                    RefuseName(error ?? "Could not create the brand.");
+                    return;
+                }
                 SelectBrand(created);
                 SetStatus($"Created brand '{created}'.", false);
-                ImGui.CloseCurrentPopup();
+                break;
             }
-            else
-                RefuseName(error ?? "Could not create the brand.");
-        }
-        ImGui.EndPopup();
-    }
-
-    private void DrawRenameDialog(Brand? brand)
-    {
-        if (!BeginDialog(RenamePopup))
-            return;
-        if (brand == null)
-            ImGui.CloseCurrentPopup();
-        else if (NameDialogBody(out var confirmed) && confirmed)
-        {
-            var oldName = brand.Name;
-            var renamed = _runtime.Brands.Rename(brand, _dialogName.ToString(), out var error);
-            if (renamed != null)
+            case Dialog.Rename:
             {
+                var oldName = brand!.Name;
+                var renamed = _runtime.Brands.Rename(brand, _dialogName.ToString(), out var error);
+                if (renamed == null)
+                {
+                    RefuseName(error ?? "Could not rename the brand.");
+                    return;
+                }
                 SelectBrand(renamed);
                 SetStatus($"Renamed '{oldName}' to '{renamed}'.", false);
-                ImGui.CloseCurrentPopup();
+                break;
             }
-            else
-                RefuseName(error ?? "Could not rename the brand.");
+            case Dialog.Delete:
+                if (_runtime.Brands.Delete(brand!, out var deleteError))
+                {
+                    var next = _runtime.Brands.Brands.Count > 0 ? _runtime.Brands.Brands[0].Name : "";
+                    _runtime.Settings.CurrentBrand = next;
+                    _runtime.SaveSettings();
+                    SetStatus($"Deleted brand '{brand!.Name}'.", false);
+                }
+                else
+                    SetStatus(deleteError ?? "Could not delete the brand.", true);
+                break;
         }
-        ImGui.EndPopup();
-    }
-
-    private void DrawDeleteDialog(Brand? brand)
-    {
-        if (!BeginDialog(DeletePopup))
-            return;
-        if (brand == null)
-        {
-            ImGui.CloseCurrentPopup();
-            ImGui.EndPopup();
-            return;
-        }
-        ImGui.Text($"Delete '{brand.Name}'?");
-        ImGui.Spacing();
-        if (DialogButtons(out var confirmed) && confirmed)
-        {
-            if (_runtime.Brands.Delete(brand, out var error))
-            {
-                var next = _runtime.Brands.Brands.Count > 0 ? _runtime.Brands.Brands[0].Name : "";
-                _runtime.Settings.CurrentBrand = next;
-                _runtime.SaveSettings();
-                SetStatus($"Deleted brand '{brand.Name}'.", false);
-            }
-            else
-                SetStatus(error ?? "Could not delete the brand.", true);
-            ImGui.CloseCurrentPopup();
-        }
-        ImGui.EndPopup();
+        CloseDialog();
     }
 
     /// <summary>Shows why a name was refused and puts the cursor back in the field (Enter took it out).</summary>
@@ -312,66 +358,32 @@ internal sealed partial class MainWindow
         _focusDialogName = true;
     }
 
-    private static bool BeginDialog(string popup)
+    /// <summary>The Name row: a text field in a console input well; true when Enter was pressed in it.</summary>
+    private bool NameRow()
     {
-        // Fixed width, height fitted to the contents every frame (so an error line has room).
-        ImGui.SetNextWindowSize(new float2(ImGui.GetFontSize() * 24f, 0f), ImGuiCond.Always);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(SubmodUI.ContentPaddingX, 16f));
-        var open = ImGui.BeginPopupModal(popup, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoSavedSettings);
+        ConsoleWidgets.BeginRow("Name");
+        if (_focusDialogName)
+        {
+            ImGui.SetKeyboardFocusHere();
+            _focusDialogName = false;
+        }
+        var min = ImGui.GetCursorScreenPos();
+        var width = ConsoleWidgets.RowControlWidth;
+        ConsoleWidgets.InputWell(min, new float2(width, ConsoleStyle.FrameHeightPx));
+        ImGui.PushStyleColor(ImGuiCol.FrameBg, ConsoleStyle.Transparent);
+        ImGui.PushStyleColor(ImGuiCol.FrameBgHovered, ConsoleStyle.Transparent);
+        ImGui.PushStyleColor(ImGuiCol.FrameBgActive, ConsoleStyle.Transparent);
+        ImGui.PushStyleColor(ImGuiCol.Border, ConsoleStyle.Transparent);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding,
+            new float2(ConsoleWidgets.ComboTextPaddingPx, (ConsoleStyle.FrameHeightPx - ImGui.GetFontSize()) * 0.5f));
+        ImGui.SetNextItemWidth(width);
+        var enter = ImGui.InputText("##influenced_dialog_name", _dialogName, ImGuiInputTextFlags.EnterReturnsTrue);
+        // BRUTAL refreshes ImInputString.Length only when InputText returns true, which with EnterReturnsTrue
+        // is Enter alone: without this, Confirm clicked with the mouse reads an empty name.
+        _dialogName.EvaluateLength();
         ImGui.PopStyleVar();
-        return open;
-    }
-
-    /// <summary>Name field, error line and Confirm / Cancel; true when a button (or Enter / Esc) ended it.</summary>
-    private bool NameDialogBody(out bool confirmed)
-    {
-        var enter = false;
-        if (BeginFormTable("##influenced_dialog_form"))
-        {
-            FormLabel("Name");
-            if (_focusDialogName)
-            {
-                ImGui.SetKeyboardFocusHere();
-                _focusDialogName = false;
-            }
-            ImGui.SetNextItemWidth(-1f);
-            enter = ImGui.InputText("##influenced_dialog_name", _dialogName, ImGuiInputTextFlags.EnterReturnsTrue);
-            // BRUTAL refreshes ImInputString.Length only when InputText returns true, which with EnterReturnsTrue
-            // is Enter alone: without this, Confirm clicked with the mouse reads an empty name.
-            _dialogName.EvaluateLength();
-            EndFormTable();
-        }
-        if (_dialogError.Length > 0)
-        {
-            ImGui.PushTextWrapPos(0f);
-            ImGui.TextColored(ErrorColor, _dialogError);
-            ImGui.PopTextWrapPos();
-        }
-        ImGui.Spacing();
-        var ended = DialogButtons(out confirmed);
-        if (enter)
-        {
-            confirmed = true;
-            ended = true;
-        }
-        return ended;
-    }
-
-    /// <summary>Confirm / Cancel (Esc cancels); Cancel closes the popup itself.</summary>
-    private static bool DialogButtons(out bool confirmed)
-    {
-        confirmed = false;
-        var clicked = ButtonRow("##influenced_dialog_buttons", [" Confirm ", " Cancel "], dangerIndex: 1);
-        if (clicked == 0)
-        {
-            confirmed = true;
-            return true;
-        }
-        if (clicked == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape, false))
-        {
-            ImGui.CloseCurrentPopup();
-            return true;
-        }
-        return false;
+        ImGui.PopStyleColor(4);
+        ConsoleWidgets.EndRow();
+        return enter;
     }
 }

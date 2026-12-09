@@ -1,5 +1,6 @@
+using System;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
+using KSA;
 using MeowSci.Influenced.Core;
 
 namespace MeowSci.Influenced.Ui;
@@ -7,105 +8,82 @@ namespace MeowSci.Influenced.Ui;
 /// <summary>The Settings tab: brand, auto apply, placing by hand, and the place-mode keys.</summary>
 internal sealed partial class MainWindow
 {
+    private const double MinPlaceSize = 0.05;
+    private const double MaxPlaceSize = 100.0;
+
     private void DrawSettingsTab()
     {
         var settings = _runtime.Settings;
         var changed = false;
 
-        BrandRow("##influenced_settings_brand_row");
+        BrandRow("influenced_settings_brand");
 
         ImGui.Spacing();
-        ImGui.SeparatorText("Auto Apply");
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##influenced_auto_row", 3, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoPadOuterX))
+        ConsoleWidgets.RegionHeader("On Launch");
+        ConsoleWidgets.BeginRow("Auto Apply");
+        var enabled = settings.AutoApplyEnabled;
+        if (ConsoleWidgets.Checkbox("influenced_auto", ref enabled, pending: false))
         {
-            ImGui.TableSetupColumn("##on", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("##level", ImGuiTableColumnFlags.WidthStretch);
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            var enabled = settings.AutoApplyEnabled;
-            if (ImGui.Checkbox("##influenced_auto", ref enabled))
-            {
-                settings.AutoApplyEnabled = enabled;
-                changed = true;
-            }
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding();
-            ImGui.Text("Amount");
-            ImGui.TableNextColumn();
-            if (!enabled) ImGui.BeginDisabled();
-            var level = (int)settings.AutoApplyLevel;
-            if (LevelCombo("##influenced_auto_amount", ref level))
-            {
-                settings.AutoApplyLevel = (BrandingLevel)level;
-                changed = true;
-            }
-            if (!enabled) ImGui.EndDisabled();
-            ImGui.EndTable();
+            settings.AutoApplyEnabled = enabled;
+            changed = true;
         }
-        ImGui.PopStyleVar();
+        ConsoleWidgets.ItemTooltip("Brand every vessel you launch with the selected brand.");
+        ConsoleWidgets.EndRow();
+        if (!enabled) ImGui.BeginDisabled();
+        ConsoleWidgets.BeginRow("Amount");
+        var level = (int)settings.AutoApplyLevel;
+        if (LevelCombo("influenced_auto_amount", ref level))
+        {
+            settings.AutoApplyLevel = (BrandingLevel)level;
+            changed = true;
+        }
+        ConsoleWidgets.EndRow();
+        if (!enabled) ImGui.EndDisabled();
 
         ImGui.Spacing();
-        ImGui.SeparatorText("Placing by Hand");
-        var size = (float)settings.PlaceSizeMetres;
+        ConsoleWidgets.RegionHeader("Placing by Hand");
+        // Logo size spans 5 cm to 100 m, so the slider moves along a log scale: even steps at every size.
+        ConsoleWidgets.BeginRow("Logo Size");
+        var logSize = (float)Math.Log10(settings.PlaceSizeMetres);
+        if (ConsoleWidgets.SliderFloat("influenced_size", ref logSize, (float)Math.Log10(MinPlaceSize),
+                (float)Math.Log10(MaxPlaceSize), SizeText(settings.PlaceSizeMetres), WidestValue, pending: false))
+            settings.PlaceSizeMetres = Math.Clamp(Math.Round(Math.Pow(10, logSize), 2), MinPlaceSize, MaxPlaceSize);
+        changed |= ImGui.IsItemDeactivated();
+        ConsoleWidgets.ItemTooltip("The size a logo starts at when placed by hand (Q / E change it while placing).");
+        ConsoleWidgets.EndRow();
+
+        ConsoleWidgets.BeginRow("Preview Opacity");
         var alpha = (float)settings.PreviewAlpha;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##influenced_place_grid", 4, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX))
-        {
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Size (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            if (ImGui.DragFloat("##influenced_size", ref size, 0.05f, 0.05f, 100f, "%.2f"))
-            {
-                settings.PlaceSizeMetres = size;
-                changed = true;
-            }
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Preview");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            if (ImGui.DragFloat("##influenced_preview_alpha", ref alpha, 0.01f, 0.1f, 1f, "%.2f"))
-            {
-                settings.PreviewAlpha = alpha;
-                changed = true;
-            }
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
+        if (ConsoleWidgets.SliderFloat("influenced_preview_alpha", ref alpha, 0.1f, 1f, $"{alpha * 100f:0}%", WidestValue,
+                pending: false))
+            settings.PreviewAlpha = Math.Round(alpha, 2);
+        changed |= ImGui.IsItemDeactivated();
+        ConsoleWidgets.EndRow();
 
-        ImGui.Spacing();
+        ConsoleWidgets.BeginRow("Keep Placing");
         var stay = settings.StayInPlaceMode;
-        if (ImGui.Checkbox("Keep placing after click (Esc cancels)##influenced_stay", ref stay))
+        if (ConsoleWidgets.Checkbox("influenced_stay", ref stay, pending: false))
         {
             settings.StayInPlaceMode = stay;
             changed = true;
         }
-        ImGui.Checkbox("Debug Mode##influenced_debug", ref _runtime.Layer.DebugBoxes);
+        ConsoleWidgets.ItemTooltip("Keep placing the same logo after each click; Esc stops.");
+        ConsoleWidgets.EndRow();
+
+        ConsoleWidgets.BeginRow("Debug Boxes");
+        ConsoleWidgets.Checkbox("influenced_debug", ref _runtime.Layer.DebugBoxes, pending: false);
+        ConsoleWidgets.ItemTooltip("Draw each logo's projection box (not saved).");
+        ConsoleWidgets.EndRow();
 
         ImGui.Spacing();
-        DrawPlaceKeys();
+        ConsoleWidgets.RegionHeader("Place Mode Keys");
+        foreach (var (keys, action) in PlacementPose.KeyHints)
+            ConsoleWidgets.Readout(action, keys);
+        ConsoleWidgets.Readout("Stop placing", "Esc");
+
         if (changed)
             _runtime.SaveSettings();
     }
 
-    private static void DrawPlaceKeys()
-    {
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(8f, 2f));
-        if (ImGui.BeginTable("##influenced_keys", 2, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoPadOuterX))
-        {
-            var keysWidth = ImGui.CalcTextSize("Q / E").X;
-            ImGui.TableSetupColumn("##keys", ImGuiTableColumnFlags.WidthFixed, keysWidth);
-            ImGui.TableSetupColumn("##action", ImGuiTableColumnFlags.WidthStretch);
-            foreach (var (keys, action) in PlacementPose.KeyHints)
-            {
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.SetCursorPosX(ImGui.GetCursorPosX() + keysWidth - ImGui.CalcTextSize(keys).X);
-                ImGui.Text(keys);
-                ImGui.TableNextColumn();
-                ImGui.Text(action);
-            }
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-    }
+    private static string SizeText(double metres) => metres < 10 ? $"{metres:0.00} m" : $"{metres:0.0} m";
 }
