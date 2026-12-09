@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Game-free checks of Influenced's portable core (src/Core) and the shared file library it lists brands with:
-       logo shapes, the auto-brand planner, the place-mode pose, settings and the brand folder store. No KSA,
+       logo shapes and image headers, the animation atlas layout, the auto-brand planner, the place-mode pose, settings and the brand folder store. No KSA,
        StarMap or Harmony references, so it runs on any host and in CI.
        Run from the repository root: dotnet run -c Release (project mods/influenced/tests/Influenced.Tests) -->
   <PropertyGroup>
@@ -17,5 +17,6 @@
     <Compile Include="*.cs" />
     <Compile Include="../../src/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../../../shared/MediaLibrary/SharedFileLibrary.cs" Link="Shared/SharedFileLibrary.cs" />
+    <Compile Include="../../../../shared/ProjectedDecals/DecalAtlas.cs" Link="Shared/DecalAtlas.cs" />
   </ItemGroup>
 </Project>

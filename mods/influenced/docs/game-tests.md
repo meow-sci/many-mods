@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Influenced in the game
-description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor, game saves).
+description: The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, profiler, vehicle editor, game saves, coverage, GIFs).
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-08T18:20:36Z }
@@ -11,7 +11,7 @@ status: stable
 # Harness layer
 
 `mods/influenced/ksa-agent.json` builds `Influenced.slnx`, deploys `artifacts/stage/influenced`, copies
-`tests/game/logos` to `<instance>/influenced-test-logos` and installs `tests/game/vehicles` (`simple-capsule-1`,
+`tests/game/logos` to `<instance>/influenced-test-logos` and `tests/game/gifs` to `<instance>/influenced-test-gifs`, and installs `tests/game/vehicles` (`simple-capsule-1`,
 small; `flexo-1i`, large; both copied from sky-fawkes; `zimple`, a capsule core with two radially attached solid
 boosters, from the owner).
 
@@ -28,8 +28,8 @@ harness/ksa-agent stop
 | Command | Does |
 | --- | --- |
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
-spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel, `replacing`: the id of a logo being placed again), `highlighted` (the logo tinted red this frame), `logoPaneOverflow` (pixels the Brands tab's logo pane reached below the window body; 0 when it fits), the Vessel tab's first rows in `ui` as `vesselRow<i>` and `vesselRemove<i>`, `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`; per logo also `hidden`, `position`, `treePath`, and `screen`: its centre in game-window pixels, to aim `ui.pointer` at a hull), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`, `hidden`, `width`, `rollDeg`, `position` and `screen`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
-| `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window, its `tab` and `windowPos` (top-left corner, so a scenario can move it clear of what it photographs) and `thumbScale` (Thumb Size in font heights); `copies` makes a big brand, `removeBrand` cleans one up |
+spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel, `replacing`: the id of a logo being placed again), `highlighted` (the logo tinted red this frame), `logoPaneOverflow` (pixels the Brands tab's logo pane reached below the window body; 0 when it fits), the Vessel tab's first rows in `ui` as `vesselRow<i>`, `vesselEdit<i>` (animated logos) and `vesselRemove<i>`, and the open Edit row's `vesselAnimate`, `vesselConfirm` and `vesselCancel`, `loadingImages` (logos whose image is still being built), `imageCacheFiles` (built images on disk), `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`; per logo also `hidden`, `position`, `treePath`, `image` (Ready, Loading, Missing, Failed), `frames`, `frame` (the one drawn), `animate`, `speed`, `previewing` (an Edit being tried), `atlas` (its size), and `screen`: its centre in game-window pixels, to aim `ui.pointer` at a hull), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`, `hidden`, `width`, `rollDeg`, `position` and `screen`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
+| `influenced.setup` | creates a brand and copies a folder of PNG and GIF images into it (a relative `imageDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window, its `tab` and `windowPos` (top-left corner, so a scenario can move it clear of what it photographs) and `thumbScale` (Thumb Size in font heights); `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`, `seed` for a repeatable layout); returns `placed`, `ms` and, for influencer, `timings` (scan, plan, place) |
 | `influenced.coverage` | how much of a craft's hull its logos cover: `coverage` (inside a logo box, facing it by 0.2, the shader's cutoff), `solid` (middle 80%, facing by 0.4), `samples`, `rays`, `scanMs`, per whole part `parts` and the least covered part of 100 samples or more, `worstPart` (`vehicle`, `parts`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
@@ -45,6 +45,26 @@ ray. Its `click` places the logo.
 up arrow and a white stripe on its left edge, so a picture shows which way a logo is turned and whether it is
 mirrored. Oversized logos show their middle, which here is the white arrow: on the influencer level a large
 vessel looks pale with these logos, not with real ones.
+
+It also writes `tests/game/gifs`: `spinner.gif`, 192 x 192 with 12 frames of 80 ms, a disc whose hand turns a
+twelfth and whose colour steps round the colour wheel each frame (so a photograph shows which frame is drawn),
+transparent outside the disc; and `still-gif.gif`, a single-frame checkerboard. The GIF encoder (LZW) is in the
+script, standard library only.
+
+# The gifs scenario
+
+`run gifs` (115 checks, passed 2026-12-09) on the small capsule with a brand of the two GIFs. The spinner placed
+by hand builds in the background and is `Ready` with 12 frames (a 600 x 800 atlas) and a cache file on disk;
+photographs a moment apart show different frames. The Vessel tab's EDIT opens the row (`previewing`); With the row open and the spinner playing, 300
+profiler frames measure 0 bytes a frame for the logos, the draw and the window (pointer resting on Animate, so the
+row is highlighted and its tooltip shows; the Profiler window opens over the rest of the Influenced window, so
+anything under it is not what gets measured: one early run with the pointer there read 18.7 bytes a frame for the
+window, which did not come back in three later runs). Animate
+off shows frame 0 while the logo's own `animate` stays on; Cancel ends the preview; a second Edit with Animate off
+and Confirm sets `animate` false. The still GIF is `Ready` with one frame. A game save and load bring the spinner
+back paused, its image straight from the disk cache. The scenario rests the pointer on each control a few frames
+before clicking: a click sent in the same frame as the move can miss an item that `AllowOverlap` shares with the
+row's selectable (the first Edit click still landed, the second after Cancel did not).
 
 # The branding scenario
 

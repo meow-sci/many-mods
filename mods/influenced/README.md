@@ -1,7 +1,7 @@
 # Influenced
 
 Brand your vessels like an influencer who never met a surface they couldn't monetise. Create brands, give each
-brand its logos (PNG files), and stick them on any vessel: one at a time with the mouse, or all over the vessel
+brand its logos (PNG or GIF files; an animated GIF plays on the hull), and stick them on any vessel: one at a time with the mouse, or all over the vessel
 at launch.
 
 ## Using it
@@ -15,7 +15,7 @@ added to your brands the first time the mod starts and is yours from then on: re
 delete it, and it does not come back.
 
 **Brands tab.** **Create Brand**, **Rename** and **Delete** manage brands (a deleted brand's folder moves to
-`brands/.trash`). **Import Image...** adds a logo; or drop PNG files into the brand's folder (**Open Folder**) and
+`brands/.trash`). **Import Image...** adds a logo; or drop PNG or GIF files into the brand's folder (**Open Folder**) and
 press **Rescan**. Each logo's shape (horizontal, vertical or square) is worked out from the image and shown
 under its preview; right-click a preview to change it or remove the logo. Drag **Thumb Size** to make the previews
 smaller or bigger. Click a preview to place it:
@@ -33,6 +33,13 @@ and follow it onto a new vessel when you stage.
 **Remove Auto** takes off the automatic logos and **Remove All** every one; **X** removes a single logo. Point at a
 logo in the list to see it tinted red on the vessel. Click it to place it again: the window steps aside, the logo
 follows the cursor at the same size, turn and flips, and one click puts it there (Esc leaves it where it was).
+An animated GIF's row has **Edit**: switch its animation off (it shows the first frame) or drag **Speed** from
+0.1x to 4x, and watch the logo on the vessel as you do. **Confirm** keeps the change and **Cancel** puts it back.
+Each logo keeps its own setting, saved with the game.
+
+A new image takes a moment to appear the first time it is used: Influenced prepares it in the background
+(compressed to a quarter of the video memory, every frame of a GIF in one texture) and keeps the result, so it
+loads at once from then on.
 
 **In the vehicle editor** the Vessel tab brands the craft you are building instead: **Apply** puts logos on it,
 drawn as you build. Saving the craft saves its logos with it, and loading it brings them back. Every launch of
@@ -70,9 +77,11 @@ what they cost, open **View > Profiler**: Influenced's rows are `Influenced.Fram
 
 Everything lives in `Documents/My Games/Kitten Space Agency/influenced/`:
 
-* `brands/<brand>/*.png`: each brand's logos; `brand.json` there keeps shapes you chose. RocketWerkz is copied
+* `brands/<brand>/*.png` and `*.gif`: each brand's logos; `brand.json` there keeps shapes you chose. RocketWerkz is copied
   here from the mod's own `brands/` folder once.
 * `settings.json`: the settings above.
+* `cache/images/`: logo images prepared for the graphics card. Safe to delete; it is rebuilt as needed, and an
+  entry unused for 30 days is removed.
 Placed logos are stored with the game save they were placed in, as `influenced.json` in the save's own folder
 (`saves/<save>/`): loading a save brings back its logos, a new game starts with none. A saved design's logos are
 written beside the design, as `influenced.json` in its folder under `Vehicles/`, so a craft folder you share carries

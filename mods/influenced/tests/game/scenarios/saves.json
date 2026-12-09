@@ -3,7 +3,7 @@
   "description": "Logos belong to the game save: branding a vessel and saving writes influenced.json into the save's folder; loading another save (without logos) leaves none; loading the first brings them back on the same parts; a save made with none clears them again.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
-    { "call": "influenced.setup", "params": { "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "window": false } },
+    { "call": "influenced.setup", "params": { "brand": "Test Brand", "imageDir": "influenced-test-logos", "current": true, "autoApply": false, "window": false } },
     { "call": "influenced.clear" },
     { "call": "vehicle.spawn", "params": { "save": "flexo-1i", "id": "T", "replace": true, "clearSite": true } },
     { "call": "bridge.wait", "params": { "frames": 10 } },

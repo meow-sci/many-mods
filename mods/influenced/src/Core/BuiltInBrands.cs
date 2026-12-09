@@ -41,7 +41,7 @@ public static class BuiltInBrands
                     foreach (var file in Directory.EnumerateFiles(source))
                     {
                         var fileName = Path.GetFileName(file);
-                        if (fileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                        if (LogoShape.IsImageFile(fileName)
                             || string.Equals(fileName, "brand.json", StringComparison.OrdinalIgnoreCase))
                             File.Copy(file, Path.Combine(staging, fileName));
                     }

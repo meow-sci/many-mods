@@ -3,7 +3,7 @@
   "description": "The Vessel tab's logo table in flight: pointing at a row highlights that logo in red on the hull; clicking the row hides the window and places that logo again (it is hidden meanwhile, same turn and size); Esc puts it back where it was; a click on the hull moves it and brings the window back; the yellow X removes it.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
-    { "call": "influenced.setup", "params": { "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tasteful", "window": false } },
+    { "call": "influenced.setup", "params": { "brand": "Test Brand", "imageDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tasteful", "window": false } },
     { "call": "influenced.clear" },
     { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
     { "call": "vehicle.place", "params": { "altitude": 2500, "speed": 120, "flightPathAngle": 0, "heading": 90, "localSolarTime": 10, "attitude": "prograde", "hold": "state" } },

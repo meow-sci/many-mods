@@ -171,6 +171,7 @@ internal sealed class PlacementMode
         draw.TextureId = (uint)handle.Value;
         draw.Alpha = (float)_settings().PreviewAlpha;
         draw.UvScale = new float2(_pose.FlipX ? -1f : 1f, _pose.FlipY ? -1f : 1f);
+        draw.UvRect = _layer.FrameNow(logo.Path, _replacing?.Animate ?? true, _replacing?.AnimationSpeed ?? 1.0);
         _layer.SetPreview(draw);
     }
 
@@ -223,8 +224,7 @@ internal sealed class PlacementMode
                 return;
             moving.MoveTo(spot);
             moving.Hidden = false;
-            moving.TextureHandle = _layer.ResolveImage(moving.ImagePath, out var state) ?? -1;
-            moving.ImageState = state;
+            _layer.ResolveImageOf(moving);
             _replacing = null;
             _logo = null;
             _hover = null;

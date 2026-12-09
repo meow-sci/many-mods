@@ -13,6 +13,9 @@ internal static class Program
         ("aspect ratios classify as horizontal, vertical or square", Classify),
         ("a chosen orientation overrides the image's shape", ChosenOverrides),
         ("PNG sizes are read from the IHDR header and junk is rejected", PngHeader),
+        ("GIF sizes are read from the screen descriptor; brands hold PNG and GIF only", GifHeader),
+        ("Animation atlases fit their limit, keep 4-px-aligned cells and never overlap frames", AtlasLayout),
+        ("GIF delays normalise like browsers and frames are found by time, looping", AtlasTiming),
         ("tasteful: one logo on a small vessel, two on a large one", TastefulCounts),
         ("tacky puts on more than tasteful and cycles every logo", TackyCounts),
         ("influencer covers a rocket's core and side boosters, angled, mirrored, never past its ends", InfluencerCoversBoosters),
@@ -86,6 +89,77 @@ internal static class Program
         junk[1] = (byte)'X';
         True(!LogoShape.TryReadPngSize(junk, out _, out _), "bad signature rejected");
         True(!LogoShape.TryReadPngSize(header.AsSpan(0, 20), out _, out _), "short header rejected");
+    }
+
+    private static void GifHeader()
+    {
+        var header = new byte[] { (byte)'G', (byte)'I', (byte)'F', (byte)'8', (byte)'9', (byte)'a', 0x40, 0x01, 0xC8, 0x00, 0, 0 };
+        True(LogoShape.TryReadGifSize(header, out var w, out var h), "valid GIF89a");
+        Equal(320, w, "width");
+        Equal(200, h, "height");
+        header[4] = (byte)'7';
+        True(LogoShape.TryReadGifSize(header, out _, out _), "GIF87a too");
+        True(!LogoShape.TryReadGifSize(header.AsSpan(0, 8), out _, out _), "short header rejected");
+        header[0] = (byte)'X';
+        True(!LogoShape.TryReadGifSize(header, out _, out _), "bad signature rejected");
+        True(LogoShape.IsImageFile("cat.GIF") && LogoShape.IsImageFile("logo.png"), "png and gif");
+        True(!LogoShape.IsImageFile("notes.txt") && !LogoShape.IsImageFile("brand.json"), "others ignored");
+    }
+
+    private static void AtlasLayout()
+    {
+        var single = MeowSci.ProjectedDecals.DecalAtlas.Layout(640, 480, 1, 4096);
+        True(!single.IsAnimated && single.Width == 640 && single.Height == 480 && single.FrameGutter == 0, "a still image is itself");
+        Equal((0f, 0f, 1f, 1f), single.FrameRect(0), "whole image");
+        var shrunk = MeowSci.ProjectedDecals.DecalAtlas.Layout(8000, 2000, 1, 4096);
+        Equal(4096, shrunk.Width, "still image shrinks to the limit");
+        Equal(1024, shrunk.Height, "keeping its shape");
+
+        foreach (var (w, h, frames, max) in new[] { (100, 100, 24, 8192), (500, 120, 37, 2048), (1920, 1080, 90, 8192), (33, 17, 5, 512) })
+        {
+            var atlas = MeowSci.ProjectedDecals.DecalAtlas.Layout(w, h, frames, max);
+            var what = $"{frames} x {w}x{h} in {max}";
+            True(atlas.Width <= max && atlas.Height <= max, $"{what}: fits");
+            True(atlas.CellWidth % 4 == 0 && atlas.CellHeight % 4 == 0, $"{what}: cells 4-px aligned");
+            True(atlas.Columns * atlas.Rows >= frames, $"{what}: room for every frame");
+            True(atlas.FrameWidth + 2 * atlas.FrameGutter <= atlas.CellWidth
+                 && atlas.FrameHeight + 2 * atlas.FrameGutter <= atlas.CellHeight, $"{what}: gutter inside the cell");
+            True(Math.Abs((double)atlas.FrameWidth / atlas.FrameHeight - (double)w / h) < 0.1 * w / h + 0.05, $"{what}: shape kept");
+            var ratio = (double)atlas.Width / atlas.Height;
+            True(ratio < 4 && ratio > 0.25, $"{what}: near square ({atlas.Width} x {atlas.Height})");
+            var (u0, v0, uw, vh) = atlas.FrameRect(0);
+            var (u1, v1, _, _) = atlas.FrameRect(frames - 1);
+            True(u0 > 0 && v0 > 0 && u0 + uw < 1 && v0 + vh < 1, $"{what}: first frame inside its gutter");
+            True(u1 + uw <= 1 && v1 + vh <= 1, $"{what}: last frame inside the atlas");
+            if (frames > 1)
+            {
+                var (ua, va, _, _) = atlas.FrameRect(1);
+                True(ua >= u0 + uw || va >= v0 + vh, $"{what}: frames do not overlap");
+            }
+        }
+    }
+
+    private static void AtlasTiming()
+    {
+        Equal(100, MeowSci.ProjectedDecals.DecalAtlas.NormalizeDelayMs(0), "missing delay");
+        Equal(100, MeowSci.ProjectedDecals.DecalAtlas.NormalizeDelayMs(10), "10 ms plays at 100");
+        Equal(20, MeowSci.ProjectedDecals.DecalAtlas.NormalizeDelayMs(20), "20 ms kept");
+        var atlas = MeowSci.ProjectedDecals.DecalAtlas.Layout(16, 16, 3, 1024, new[] { 50, 0, 150 });
+        Equal(300, atlas.LoopMs, "loop length");
+        Equal(0, atlas.FrameAt(0), "start");
+        Equal(0, atlas.FrameAt(49.9), "first frame's end");
+        Equal(1, atlas.FrameAt(50), "second frame");
+        Equal(2, atlas.FrameAt(299), "last frame");
+        Equal(0, atlas.FrameAt(300), "loops");
+        Equal(1, atlas.FrameAt(3 * 300 + 120), "many loops");
+        Equal(2, atlas.FrameAt(-1), "negative time counts back from the loop end");
+        Equal(0, atlas.FrameAt(double.NaN), "no time");
+        Equal(0, MeowSci.ProjectedDecals.DecalAtlas.Layout(16, 16, 1, 64).FrameAt(1234), "a still image");
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var sum = 0;
+        for (var i = 0; i < 1000; i++)
+            sum += atlas.FrameAt(i * 7.3);
+        Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before, $"frame lookup allocates nothing ({sum})");
     }
 
     private static void TastefulCounts()

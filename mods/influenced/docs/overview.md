@@ -9,7 +9,7 @@ status: stable
 
 # What it does
 
-Players create brands (folders of PNG logos) and stick logos on vessels: by hand in place mode, with a live
+Players create brands (folders of PNG and GIF logos) and stick logos on vessels: by hand in place mode, with a live
 preview that follows the mouse, or automatically on every launch at one of three amounts (tasteful, tacky,
 influencer). Player documentation: [../README.md](../README.md). Mod id `influenced`, release major `1`, entry
 assembly `MeowSci.Influenced`.
@@ -19,7 +19,7 @@ assembly `MeowSci.Influenced`.
 | Path | What it is |
 | --- | --- |
 | `Influenced.csproj` | the mod (all of `src/`), staged to `artifacts/stage/influenced` |
-| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, tasteful and tacky), `HullCoverage` (`InfluencerPlanner`, logo boxes on hull samples), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders), `BuiltInBrands` (shipped brands, installed once) |
+| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG and GIF headers, the image extensions), `AutoBrandPlanner` (how many logos where, tasteful and tacky), `HullCoverage` (`InfluencerPlanner`, logo boxes on hull samples), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders), `BuiltInBrands` (shipped brands, installed once) |
 | `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save; `BrandingLayer.Editor.cs` the editor's craft and designs), `BrandTarget` (a vessel or the editor's craft), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `HullSampler` (rays at the hull), `DesignHooks` (design save and load), `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
 | `src/Ui/` | `MainWindow` (a partial class per tab: Brands, Vessel, Settings), `ThumbnailCache` (ImGui logo thumbnails), `OsFolder` (opens a folder in the OS file browser) |
 | `brands/RocketWerkz/` | the built-in brand's PNGs, shipped as `brands/` in the mod folder (`ModContent` in the project) |
@@ -27,14 +27,15 @@ assembly `MeowSci.Influenced`.
 | `tests/game/` | harness scenarios, test vehicles and test logos ([game tests](game-tests.md)) |
 | `tools/make-test-logos.py` | writes the test logos (standard library only) |
 
-Shared source: `shared/GameProfiler` (rows in the game's profiler), `shared/ProjectedDecals` (decal pass, PNG texture cache, part raycasts, decal framing),
+Shared source: `shared/GameProfiler` (rows in the game's profiler), `shared/ProjectedDecals` (decal pass, texture cache with background BC7 builds, animation atlases, part raycasts, decal framing),
 `shared/MediaLibrary` (per-brand file catalog and the import browser), `shared/KsaAbstractions` (`HotkeyGuard`,
 `SubmodUI`). See [shared code](../../../docs/shared-code.md).
 
 # Data
 
 `Constants.DocumentsFolderPath/influenced/` (the game's user-data folder, which StarMap's `-InstancePath` moves):
-`settings.json`, `brands/<brand>/*.png` with `brand.json` (chosen shapes), `brands/.trash`. Placed logos are not in
+`settings.json`, `brands/<brand>/*.png` and `*.gif` with `brand.json` (chosen shapes), `brands/.trash`,
+`cache/images/` (built logo images, below). Placed logos are not in
 the mod's folder: they belong to a game save, written as `influenced.json` (`{"Version": 1, "Logos": [...]}`,
 `PlacedLogoFile`) into the save's folder (`saves/<save>/`, beside Unscience's `unscience.json`) when the game
 writes that save, and read back when it loads (`SaveHooks`). A new game or a save without the file has none. A
@@ -82,15 +83,30 @@ they belong to.
   flexo-1i at Influencer (53 logos) 0.05 ms CPU for the logos, 0.008 ms recording, 0.09 to 0.11 ms GPU of a 4.8 ms
   GPU frame; the editor's capsule (48 logos) 0.022 ms CPU and 0.08 ms GPU; the window 0.05 to 0.07 ms on a tab.
   All 0 bytes a frame once settled (opening the window fills its caches).
-* **Video memory**: logo images load at the size the player made them (`DecalTextureCache` with `NativeSize`; the
-  shared default for other mods downscales to 2048). The game's downscale picks the nearest pixel rather than
-  averaging, which made thin lines jagged, so the size is left to the player: an RGBA8 image with mips costs about
-  5.6 MB at 1024 x 1024 and 22 MB at 2048. The built-in RocketWerkz logos ship at 1024 px on the long edge. Each
-  image is decoded on the main thread the first time a logo needs it (about 5 ms for a 1024 image, 8 ms for a
-  2400 one), loaded once however many logos use it, and freed when none does. Thumbnails on the Brands tab are
+* **Video memory and loading**: logo images are built off the game thread (`DecalTextureCache.UseBuiltImages`,
+  `DecalImageBuilder`): stb decodes the file (every frame of a GIF, through `stbi_load_gif_from_memory`, which
+  `Brutal.StbApi` does not wrap), the frames go into one atlas (`DecalAtlas`), the mip chain is built on the CPU
+  (alpha-weighted, so transparent black does not darken edges; a GPU blit cannot write BC7), and the game's own
+  `Ktx` library encodes UASTC and transcodes to BC7, zstd-deflated in a KTX2 file. BC7 is a quarter of RGBA8: about
+  1.4 MB with mips for a 1024 x 1024 logo. The result is cached in `cache/images/<key>.ktx2` with a `.json` frame
+  layout beside it; the key hashes the path, size, write time, size limit and `DecalImageBuilder.Version` (bump it
+  when the output changes), and entries unused for 30 days go when the cache opens. Until a build is done the logo
+  is `Loading` (retried every 4 frames) and not drawn; afterwards the upload is one `TextureLoader.LoadFromMemory`
+  of the KTX2. The image keeps the size the player made it, within the card's `MaxImageDimension2D`; an animation's
+  atlas is at most 8192 px a side, its frames shrunk (alpha-weighted box filter) until they fit, and a single frame
+  is never shrunk below the card's limit. Loaded once however many logos use it, freed when none does. Thumbnails on the Brands tab are
   still made at 256 px. An image wider or taller than the graphics card allows (`MaxImageDimension2D`, 32768 px
   on AlexPC) is refused before decoding: its logos are not drawn and the reason is logged (checked 2026-12-09 with
   a 33000 x 64 PNG; a 17000 x 64 one loaded and drew). Past that limit Vulkan's behaviour is undefined.
+* **Animated GIFs**: one bindless slot per animation (the game's table has 1024 for everything): its frames sit in
+  a grid as near square as their shape allows, each with a 4 px gutter of its own edge pixels and cells aligned to
+  4 px (BC7 blocks), so the first mips do not bleed one frame into the next. Each frame a logo picks its frame from
+  the frame end times (`DecalAtlas.FrameAt`, a binary search, no allocation) on one real-time clock (not game
+  time: a paused game still plays them) and draws that cell through `DecalDraw.UvRect`. Delays of 10 ms or less
+  play at 100 ms, as browsers do. `PlacedLogo.Animate` and `AnimationSpeed` (0.1x to 4x) are per logo, saved in
+  `influenced.json` and in designs; the Vessel tab's Edit tries them as `PreviewAnimate` / `PreviewSpeed`, renewed
+  each frame the tab draws (`PreviewUntilFrame`), so closing the window drops an unconfirmed preview. A single-frame
+  GIF is a still image (no Edit). Thumbnails show a GIF's first frame (`DecalTextureCache.UploadImage`).
 * **Allocations**: frame after frame nothing allocates managed memory: the logos, the draw recording and the window
   on every tab measure 0 bytes a frame (`allocBytesPerFrame` in `gameProfiler`, checked by the `game-profiler`
   scenario). The Statistics tab's Alloc column is a **total over the ~300 frames it keeps**, not a per-frame

@@ -34,11 +34,20 @@ internal sealed partial class BrandingLayer : IDisposable
     private bool _gpuFailed;
     private bool _drawFaultLogged;
     private int _frame;
+    private double _frameClockMs;
+
+    /// <summary>Frames updated so far (<see cref="PlacedLogo.PreviewUntilFrame"/> counts in these).</summary>
+    public int Frame => _frame;
 
     /// <param name="brandsRoot">The brands folder: a logo whose brand is gone looks for its image there.</param>
-    public BrandingLayer(string brandsRoot)
+    /// <param name="imageCache">
+    /// Where built images are kept: each logo image is decoded (every GIF frame), BC7-compressed with its mips in the
+    /// background and cached there, so it loads without a stall and takes a quarter of the video memory.
+    /// </param>
+    public BrandingLayer(string brandsRoot, string imageCache)
     {
         _brandsRoot = brandsRoot;
+        _textures.UseBuiltImages(imageCache);
         DecalPassHook.DrawInEditor = true; // only the editor craft's logos are published while the editor is open
     }
 
@@ -91,8 +100,7 @@ internal sealed partial class BrandingLayer : IDisposable
         _logos.Clear();
         foreach (var logo in PlacedLogoFile.Load(folder, ImagePathOf))
         {
-            logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
-            logo.ImageState = state;
+            ResolveImageOf(logo);
             _logos.Add(logo);
         }
         Reconcile();
@@ -111,13 +119,36 @@ internal sealed partial class BrandingLayer : IDisposable
     /// <summary>Uploads (or finds) the image at <paramref name="path"/>; null when missing or broken.</summary>
     public int? ResolveImage(string path, out DecalImageState state) => _textures.Resolve(path, out state);
 
+    /// <summary>Resolves a logo's image: its bindless slot, state and frame layout (null for a still image).</summary>
+    public void ResolveImageOf(PlacedLogo logo)
+    {
+        logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
+        logo.ImageState = state;
+        logo.Atlas = _textures.AtlasOf(logo.ImagePath);
+    }
+
+    /// <summary>
+    /// The part of the image at <paramref name="path"/> to draw now: the current frame of an animation (at
+    /// <paramref name="speed"/>, frame 0 when not <paramref name="animate"/>), zero (the whole image) for a still one.
+    /// </summary>
+    public float4 FrameNow(string path, bool animate, double speed)
+        => PlacedLogo.FrameOf(_textures.AtlasOf(path), animate, speed, ClockMs);
+
+    /// <summary>Milliseconds since the layer started: the clock every animation plays by (real time, not game time).</summary>
+    public double ClockMs => _clock.Elapsed.TotalMilliseconds;
+
+    private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+
+    /// <summary>Images still being built (BC7, in the background) for placed logos.</summary>
+    public int LoadingImages => _logos.Count(l => l.ImageState == DecalImageState.Loading)
+                                + _editorLogos.Count(l => l.ImageState == DecalImageState.Loading);
+
     public string ImageError => _textures.LastError;
 
     /// <summary>Adds a logo anchored by <see cref="TryAnchor"/>: to a vessel (and saves), or to the editor's craft.</summary>
     public void Add(PlacedLogo logo)
     {
-        logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
-        logo.ImageState = state;
+        ResolveImageOf(logo);
         if (logo.InEditor)
         {
             _editorLogos.Add(logo);
@@ -213,13 +244,11 @@ internal sealed partial class BrandingLayer : IDisposable
     {
         foreach (var logo in _logos)
         {
-            logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
-            logo.ImageState = state;
+            ResolveImageOf(logo);
         }
         foreach (var logo in _editorLogos)
         {
-            logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
-            logo.ImageState = state;
+            ResolveImageOf(logo);
         }
         Reconcile();
     }
@@ -263,6 +292,7 @@ internal sealed partial class BrandingLayer : IDisposable
 
         var camera = SafeMainCamera();
         var search = _frame % MovedPartSearchInterval == 0;
+        _frameClockMs = ClockMs;
         _drawCount = 0;
         int live;
         if (Program.EditorFlag)
@@ -291,13 +321,13 @@ internal sealed partial class BrandingLayer : IDisposable
             Array.Resize(ref _draws, count + 16);
     }
 
-    /// <summary>Retries a missing image now and then (a file that appears later).</summary>
+    /// <summary>Retries a missing image now and then (a file that appears later), and one being built every few frames.</summary>
     private void RetryImage(PlacedLogo logo, bool search)
     {
-        if (logo.TextureHandle < 0 && logo.ImageState == DecalImageState.Missing && search)
+        if (logo.TextureHandle < 0 && ((logo.ImageState == DecalImageState.Missing && search)
+                                       || (logo.ImageState == DecalImageState.Loading && _frame % 4 == 0)))
         {
-            logo.TextureHandle = _textures.Resolve(logo.ImagePath, out var state) ?? -1;
-            logo.ImageState = state;
+            ResolveImageOf(logo);
         }
     }
 
@@ -310,6 +340,7 @@ internal sealed partial class BrandingLayer : IDisposable
         {
             logo.Resolve(system, search);
             RetryImage(logo, search);
+            logo.UpdateFrame(_frameClockMs, _frame);
             logo.Live = camera != null && logo.Compose(camera);
             if (!logo.Live)
                 continue;

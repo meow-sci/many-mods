@@ -89,6 +89,7 @@ internal sealed partial class BrandingLayer
                 continue;
             }
             RetryImage(logo, search);
+            logo.UpdateFrame(_frameClockMs, _frame);
             logo.Live = camera != null && logo.ComposeOn(in matrix);
             if (!logo.Live)
                 continue;

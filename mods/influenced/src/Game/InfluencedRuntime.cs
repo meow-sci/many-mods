@@ -39,7 +39,7 @@ internal sealed class InfluencedRuntime : IDisposable
         }
         if (Brands.Find(_settings.CurrentBrand) == null && Brands.Brands.Count > 0)
             _settings.CurrentBrand = Brands.Brands[0].Name;
-        Layer = new BrandingLayer(Brands.Root)
+        Layer = new BrandingLayer(Brands.Root, ImageCacheDirectory)
         {
             FindBrandImage = (brand, file) => Brands.Find(brand) is { } found
                 ? found.Logos.FirstOrDefault(l => string.Equals(l.FileName, file, StringComparison.OrdinalIgnoreCase))?.Path
@@ -67,6 +67,9 @@ internal sealed class InfluencedRuntime : IDisposable
     public string DataDirectory { get; }
 
     public string SettingsPath => Path.Combine(DataDirectory, "settings.json");
+
+    /// <summary>Where logo images are kept once built (BC7 with mips, every GIF frame): rebuilt when missing.</summary>
+    public string ImageCacheDirectory => Path.Combine(DataDirectory, "cache", "images");
 
     public InfluencedSettings Settings => _settings;
     public BrandStore Brands { get; }

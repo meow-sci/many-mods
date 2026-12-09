@@ -3,7 +3,7 @@
   "description": "The Influenced window in flight with the game interface shown: each tab (Brands with a big brand of 120 logos to show the preview pane only uploads the thumbnails in view, Vessel auto-selecting the controlled capsule with its logos listed, Settings), photographed for review.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
-    { "call": "influenced.setup", "params": { "removeBrand": "Big Brand", "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tasteful", "window": false } },
+    { "call": "influenced.setup", "params": { "removeBrand": "Big Brand", "brand": "Test Brand", "imageDir": "influenced-test-logos", "current": true, "autoApply": false, "level": "Tasteful", "window": false } },
     { "call": "influenced.clear" },
     { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
     { "call": "vehicle.place", "params": { "altitude": 2500, "speed": 120, "flightPathAngle": 0, "heading": 90, "localSolarTime": 10, "attitude": "prograde", "hold": "state" } },
@@ -31,7 +31,7 @@
     { "call": "influenced.setup", "params": { "thumbScale": 6 } },
 
     { "log": "Brands tab, a big brand: only the previews in view are uploaded" },
-    { "call": "influenced.setup", "params": { "brand": "Big Brand", "pngDir": "influenced-test-logos", "copies": 40, "current": true } },
+    { "call": "influenced.setup", "params": { "brand": "Big Brand", "imageDir": "influenced-test-logos", "copies": 40, "current": true } },
     { "sleep": 3 },
     { "call": "influenced.state", "save": "big" },
     { "expect": { "path": "big.currentBrand.logoCount", "equals": 120 } },

@@ -2,7 +2,7 @@
   "name": "dialogs",
   "description": "The Brands tab's dialogs driven with the mouse, as a player would: Create Brand, type a name, click Confirm; Rename, type over the name, click Confirm; Delete, click Confirm. Button positions come from influenced.state's ui map, so the run does not depend on the window's size or the screen. Guards the BRUTAL InputText quirk where a mouse-clicked Confirm read an empty name.",
   "steps": [
-    { "call": "influenced.setup", "params": { "removeBrand": "Mouse Made", "brand": "Test Brand", "pngDir": "influenced-test-logos", "current": true, "window": false } },
+    { "call": "influenced.setup", "params": { "removeBrand": "Mouse Made", "brand": "Test Brand", "imageDir": "influenced-test-logos", "current": true, "window": false } },
     { "call": "influenced.setup", "params": { "removeBrand": "Mouse Renamed" } },
     { "call": "ui.set", "params": { "visible": true } },
     { "call": "influenced.setup", "params": { "window": true, "tab": "Brands" } },

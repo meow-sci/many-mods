@@ -32,7 +32,7 @@
       "call": "influenced.setup",
       "params": {
         "brand": "Test Brand",
-        "pngDir": "influenced-test-logos",
+        "imageDir": "influenced-test-logos",
         "current": true,
         "autoApply": false,
         "level": "Influencer",

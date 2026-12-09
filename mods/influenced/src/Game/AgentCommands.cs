@@ -58,6 +58,9 @@ internal static class AgentCommands
                 runtime.Window.LastRect.Y - Brutal.ImGuiApi.ImGui.GetMainViewport().Pos.Y,
                 runtime.Window.LastRect.Z, runtime.Window.LastRect.W),
             ["thumbnails"] = runtime.Thumbnails.Count,
+            ["loadingImages"] = runtime.Layer.LoadingImages,
+            ["imageCacheFiles"] = Directory.Exists(runtime.ImageCacheDirectory)
+                ? Directory.GetFiles(runtime.ImageCacheDirectory, "*.ktx2").Length : 0,
             ["thumbnailsInView"] = runtime.Thumbnails.InView,
             ["ui"] = new JsonObject(Ui.MainWindow.UiPoints.Select(kv =>
                 new KeyValuePair<string, JsonNode?>(kv.Key, new JsonArray(Math.Round(kv.Value.X), Math.Round(kv.Value.Y))))),
@@ -68,6 +71,9 @@ internal static class AgentCommands
                 ["logo"] = $"{l.Brand}/{l.LogoFile}", ["width"] = Math.Round(l.Width, 3),
                 ["height"] = Math.Round(l.Height, 3), ["rollDeg"] = Math.Round(l.RollDeg, 2), ["flipX"] = l.FlipX,
                 ["flipY"] = l.FlipY, ["auto"] = l.Auto, ["live"] = l.Live, ["image"] = l.ImageState.ToString(),
+                ["frames"] = l.Atlas?.Frames ?? 1, ["frame"] = l.FrameIndex, ["animate"] = l.Animate,
+                ["speed"] = l.AnimationSpeed, ["previewing"] = l.PreviewUntilFrame >= runtime.Layer.Frame,
+                ["atlas"] = l.Atlas is { } atlas ? new JsonArray(atlas.Width, atlas.Height) : null,
                 ["hidden"] = l.Hidden, ["treePath"] = string.Join(".", l.TreePath.Concat(l.SubPartPath)),
                 ["position"] = new JsonArray(Math.Round(l.Position.X, 4), Math.Round(l.Position.Y, 4),
                     Math.Round(l.Position.Z, 4)),
@@ -125,8 +131,8 @@ internal static class AgentCommands
         Params =
         [
             "brand:string - brand to create or fill",
-            "pngDir:string - folder whose *.png files are copied into the brand (relative: to the game's user-data folder)",
-            "copies:int - copy each PNG this many times (name-2.png, name-3.png, ...) to make a big brand (default 1)",
+            "imageDir:string - folder whose PNG and GIF files are copied into the brand (relative: to the game's user-data folder)",
+            "copies:int - copy each image this many times (name-2.png, name-3.png, ...) to make a big brand (default 1)",
             "current:bool - make it the current brand",
             "autoApply:bool - the Auto apply brand setting",
             "level:string - Tasteful, Tacky or Influencer",
@@ -150,20 +156,22 @@ internal static class AgentCommands
             if (runtime.Brands.Find(brandName) == null && runtime.Brands.Create(brandName, out var error) == null)
                 throw new ArgumentException(error);
             var brand = runtime.Brands.Find(brandName)!;
-            if (p["pngDir"]?.GetValue<string>() is { Length: > 0 } dir)
+            if (p["imageDir"]?.GetValue<string>() is { Length: > 0 } dir)
             {
                 if (!Path.IsPathRooted(dir))
                     dir = Path.Combine(Constants.DocumentsFolderPath, dir);
                 if (!Directory.Exists(dir))
-                    throw new ArgumentException($"pngDir '{dir}' does not exist");
+                    throw new ArgumentException($"imageDir '{dir}' does not exist");
                 var copies = Math.Max(1, p["copies"]?.GetValue<int>() ?? 1);
-                foreach (var file in Directory.EnumerateFiles(dir, "*.png"))
+                foreach (var file in Directory.EnumerateFiles(dir))
                 {
+                    if (!LogoShape.IsImageFile(file))
+                        continue;
                     for (var copy = 1; copy <= copies; copy++)
                     {
                         var name = copy == 1
                             ? Path.GetFileName(file)
-                            : $"{Path.GetFileNameWithoutExtension(file)}-{copy}.png";
+                            : $"{Path.GetFileNameWithoutExtension(file)}-{copy}{Path.GetExtension(file)}";
                         var target = Path.Combine(brand.Directory, name);
                         if (!File.Exists(target))
                             File.Copy(file, target);

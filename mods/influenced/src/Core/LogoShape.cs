@@ -35,6 +35,46 @@ public static class LogoShape
     public static LogoOrientation Resolve(LogoOrientation chosen, int width, int height)
         => chosen == LogoOrientation.Auto ? Classify(width, height) : chosen;
 
+    /// <summary>The image files a brand holds: PNG, and GIF (animated or not).</summary>
+    public static readonly string[] Extensions = { ".png", ".gif" };
+
+    /// <summary>True for a file name a brand can hold (<see cref="Extensions"/>).</summary>
+    public static bool IsImageFile(string fileName)
+    {
+        foreach (var extension in Extensions)
+            if (fileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
+    }
+
+    /// <summary>Reads a PNG's or GIF's pixel size from its header; false if it is neither.</summary>
+    public static bool TryReadImageSize(string path, out int width, out int height)
+    {
+        width = height = 0;
+        try
+        {
+            Span<byte> header = stackalloc byte[24];
+            using var stream = File.OpenRead(path);
+            var read = stream.ReadAtLeast(header, 24, throwOnEndOfStream: false);
+            return TryReadPngSize(header[..read], out width, out height)
+                   || TryReadGifSize(header[..read], out width, out height);
+        }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Reads a GIF's logical screen size (bytes 6 to 9, little-endian); false if it is not a GIF.</summary>
+    public static bool TryReadGifSize(ReadOnlySpan<byte> header, out int width, out int height)
+    {
+        width = height = 0;
+        if (header.Length < 10 || header[0] != 'G' || header[1] != 'I' || header[2] != 'F' || header[3] != '8'
+            || (header[4] != '7' && header[4] != '9') || header[5] != 'a')
+            return false;
+        width = header[6] | (header[7] << 8);
+        height = header[8] | (header[9] << 8);
+        return width > 0 && height > 0;
+    }
+
     /// <summary>Reads a PNG's pixel size from its IHDR chunk (the first 24 bytes); false if it is not a PNG.</summary>
     public static bool TryReadPngSize(string path, out int width, out int height)
     {

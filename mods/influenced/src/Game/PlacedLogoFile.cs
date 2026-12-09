@@ -45,6 +45,8 @@ internal static class PlacedLogoFile
         public double Depth { get; set; }
         public double Alpha { get; set; } = 1;
         public bool Auto { get; set; }
+        public bool Animate { get; set; } = true;
+        public double AnimationSpeed { get; set; } = 1;
     }
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
@@ -82,7 +84,8 @@ internal static class PlacedLogoFile
                     SubPartPath = e.SubPartPath ?? Array.Empty<int>(), PartTemplateId = e.PartTemplateId ?? "",
                     Position = position, Normal = normal, Up = up, RollDeg = e.RollDeg, FlipX = e.FlipX,
                     FlipY = e.FlipY, Width = e.Width, Height = e.Height, Depth = e.Depth,
-                    Alpha = Math.Clamp(e.Alpha, 0, 1), Auto = e.Auto,
+                    Alpha = Math.Clamp(e.Alpha, 0, 1), Auto = e.Auto, Animate = e.Animate,
+                    AnimationSpeed = PlacedLogo.ClampSpeed(e.AnimationSpeed),
                 });
             }
         }
@@ -131,6 +134,8 @@ internal static class PlacedLogoFile
             json.WriteNumber(nameof(Entry.Depth), l.Depth);
             json.WriteNumber(nameof(Entry.Alpha), l.Alpha);
             json.WriteBoolean(nameof(Entry.Auto), l.Auto);
+            json.WriteBoolean(nameof(Entry.Animate), l.Animate);
+            json.WriteNumber(nameof(Entry.AnimationSpeed), l.AnimationSpeed);
             json.WriteEndObject();
         }
         json.WriteEndArray();
