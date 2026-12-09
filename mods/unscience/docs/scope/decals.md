@@ -24,7 +24,8 @@ is not new for decals (`BlendColorAlphaOver` never reads destination alpha).
   `Grid.frag` (`GridFrag` `DefaultAssets.xml:410`, OLD `:412`) are identical; `Global.glsl` changed by a comment
   only (`:79-81`; 5940 moved `ApplyCloudLighting` into the new `Common/CloudLighting.glsl`), so the decal
   shaders should compile to the same SPIR-V as on 5901. Decal lighting still ignores cloud shadows and cloud
-  ambient (pre-existing).
+  ambient (pre-existing). Fixed 2026-12-09: decals are now lit like vessel parts (see
+  `shared/ProjectedDecals/README.md`).
 - **Terrain picking.** `Celestial.GetTerrainHeightFromDirCcf(dir, accurate: true)` (NEW `Celestial.cs:794-890`)
   is unchanged for `DecalPicker.cs:268` and `DecalAnchors.cs:83`; 5907 changes only GPU vertex positions, so
   CPU-vs-rendered agreement stays on the existing live checklist (#10).
@@ -42,7 +43,8 @@ target, resolve → GridPass order and `RenderTarget` are unchanged; 5816's dyna
 Graffiti seam (it uses `VkRenderPass.NullHandle`). `Global.glsl`'s `GlobalLighting` grew by eight ints and
 `TextureSet.glsl` gained macros; Graffiti compiles against these live headers, so its runtime shader
 compile needs a native check. Decal lighting ignores cloud shadows and the new 5876 cloud ambient tint,
-so decals may read brighter than the hull under overcast skies. [5901 review](../plans/KSA_5901_UPGRADE.md).
+so decals may read brighter than the hull under overcast skies (fixed 2026-12-09: decals are now lit like vessel
+parts, see `shared/ProjectedDecals/README.md`). [5901 review](../plans/KSA_5901_UPGRADE.md).
 
 ## 5801 native playtest: despawn and shutdown
 

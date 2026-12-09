@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md) says how logos are lit; [Testing Influenced in the game](game-tests.md) adds the `lighting` scenario.
 * **Update**: [Overview](overview.md) notes the InputText length quirk behind the Confirm fix; [Testing Influenced in the game](game-tests.md) adds the mouse-driven `dialogs` scenario and the `ui` button map.
 * **Update**: [Overview](overview.md) adds the Thumb Size slider; [Testing Influenced in the game](game-tests.md) checks previews in view rather than cached.
 * **Update**: [Overview](overview.md) adds the window (tabs, shared brand selection, clipped preview pane, thumbnail eviction); [Testing Influenced in the game](game-tests.md) adds the window scenario and the new setup and state fields.

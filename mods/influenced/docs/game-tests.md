@@ -75,5 +75,11 @@ it reads each button's centre from `influenced.state`'s `ui` map, types with `ui
 `ui.pointer` click needs `x` and `y` on the same call. It guards the bug where a clicked Confirm read an empty name
 (only Enter worked): with the fix taken out it fails at the first check. Last run 2026-12-09: 51 of 51 steps passed.
 
+`tests/game/scenarios/lighting.json` brands the small capsule at Influencer level and photographs it at noon from
+the sunny and the shaded side, at sunset, at dusk and at night. The logos must take the hull's light: dark with it
+after sunset, lit by the sky (not black) on the shaded side. Judged from the pictures. Last run 2026-12-09: 48 of
+48 steps passed; the same run with the old shader showed the logos glowing at full brightness at sunset and dusk
+over a black hull, and flat black on the shaded side at noon.
+
 Not covered: launching from the vessel editor (the `VehicleEditor.Dispose` path), and a save/reload round trip of
 `placed-logos.json` across a game restart.

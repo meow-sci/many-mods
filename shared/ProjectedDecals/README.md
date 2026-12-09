@@ -38,5 +38,16 @@ Rules the pass relies on, worth keeping when changing it:
 * A decal spans neighbouring parts and meshes freely: it paints whatever depth falls in its box, whatever the
   other meshes' orientation, and only fades surfaces turned more than about 78 degrees from it.
 * Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
+* A decal is lit the way KSA lights a vessel part (`Content/Core/Shaders/Mesh/MeshIndirect.frag`), as a matte
+  print (metallic 0, roughness 0.7): the sun times `global.lighting.occlusionColor` (its transmittance through
+  the atmosphere, zero once it has set) and the screen cloud shadows, shadowed by the cascaded shadow maps and
+  celestial shadows; planet shine; the clustered lights' screen-space pre-pass; the sky's ambient light
+  (`getPBRLightingAmbient`) with SSAO. The pipeline therefore binds, besides the global set (0), the depth
+  sampler (1) and the bindless table (2), the game's CSM set (3, with its dynamic offset), light-system set (4)
+  and SSAO set (5), and sets the CSM filter specialization constant (id 10) from the game's setting, as
+  `PartModelRenderer` does. Until 2026-12-09 decals took the raw sun colour with a small constant ambient, so
+  after sunset or in shadow they glowed far brighter than the hull. When a KSA upgrade changes the part
+  lighting, follow it here; `mods/influenced/tests/game/scenarios/lighting.json` photographs noon, sunset, dusk
+  and night to compare.
 
 Changes here rebuild both mods (both workflows watch `shared/ProjectedDecals/**`).

@@ -48,7 +48,9 @@ save slot: a vessel id in two saves shares its logos.
 * **Drawing**: `DecalPassHook` (shared) is a postfix on `RenderTarget.ResolveAttachments` in the main viewport. It
   draws each live logo as a projected decal: a box on the part, reconstructing positions from depth and painting
   the surface the box covers. A flip is a negative UV scale, never a mirrored box. The shader paints only surfaces
-  facing the camera and the decal, so deep boxes do not reach the far wall.
+  facing the camera and the decal, so deep boxes do not reach the far wall. Logos are lit as the game lights a
+  part (sun through the atmosphere, cloud, ground and vessel shadows, lamps, sky light, SSAO); see
+  `shared/ProjectedDecals/README.md`.
 * **Per frame**: `FrameHook`, a postfix on `Program.OnFrameViewports`, runs after the new ImGui frame and the cursor update. It runs thumbnails, launches waiting to be branded, the place-mode preview and click, and `BrandingLayer.Update` (re-find parts, compose against the camera, cull past 50 km). StarMap's `BeforeGui` cannot be used because it stops while the interface is hidden.
 * **Keys**: a prefix on `GameSettings.OnKeyAll` takes W/A/S/D/Q/E/Esc presses while placing (releases pass, so
   flight keys held before are released); skipped while an ImGui text field has focus.

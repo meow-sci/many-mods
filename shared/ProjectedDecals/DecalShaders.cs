@@ -48,30 +48,88 @@ internal static class DecalShaders
           """;
 
     /// <summary>
-    /// Reconstructs the scene position under the pixel from the resolved reverse-Z depth, rejects
-    /// it if it falls outside the decal box or the surface faces the wrong way, and shades the
-    /// sampled texel with a single sun term plus planetshine.
+    /// Reconstructs the scene position under the pixel from the resolved reverse-Z depth, rejects it if it falls
+    /// outside the decal box or the surface faces the wrong way, and lights the sampled texel the way KSA lights a
+    /// vessel part (<c>Mesh/MeshIndirect.frag</c>): the sun through the atmosphere (<c>occlusionColor</c>), screen
+    /// cloud shadows, cascaded shadow maps and celestial shadows; planet shine; the clustered lights' pre-pass; the
+    /// sky's ambient light with SSAO. The decal is a matte print: no metal, fairly rough.
     /// </summary>
     internal const string Fragment =
         $$"""
           #version 450
 
-          // Must precede the include: TextureSet.glsl declares globalTextures[]/samplers[] at this set.
+          // Set numbers match DecalRenderer.BuildPipelineLayout. TextureSet.glsl reads SET_TEXTURE.
           #define SET_TEXTURE 2
-          #include "Common/TextureSet.glsl"
+          #define SET_CSM 3
+          #define SET_LIGHTING 4
+          #define SET_AO 5
+          // FRAGMENT_SHADER stays undefined: the shadow helpers would take screen derivatives, which are not
+          // defined after this shader's discards.
           #include "Common/Camera.glsl"
+          #include "Common/TextureSet.glsl"
+          #include "Common/Lighting.glsl"
+          #include "Lighting/PunctualLighting.glsl"
+          #include "Lighting/CascadedShadows.glsl"
+          #include "Common/CelestialShadows.glsl"
 
           layout(set = 1, binding = 0) uniform sampler2D sceneDepth;
+          layout(set = SET_AO, binding = 0) uniform sampler2D aoTexture;
 
           {{PushBlock}}
 
           layout(location = 0) out vec4 outColor;
 
-          // The fast 2.2 approximation from Common/Shared.glsl, inlined rather than including
-          // Shared.glsl, which would pull in four more files for one pow().
-          vec3 DecalGammaToLinear(vec3 sRGBValue)
+          // A printed sticker: dielectric and fairly rough, so it takes the light like painted hull.
+          const float DecalRoughness = 0.7;
+          const float DecalMetallic = 0.0;
+
+          // The lit colour of an albedo at pEgo with normal N, as Mesh/MeshIndirect.frag computes it for a part with
+          // celestial shadows and planet shine on.
+          vec3 LightDecal(vec3 albedo, vec3 pEgo, vec3 N)
           {
-              return pow(sRGBValue, vec3(2.2));
+              vec3 V = normalize(-pEgo);
+              vec4 sunPosition = global.lighting.sunPosition;
+              vec3 L = normalize(sunPosition.xyz - pEgo);
+              float dotNV = clamp(dot(N, V), 0.0, 1.0);
+              float dotNL = clamp(dot(N, L), 0.0, 1.0);
+              vec3 F0 = mix(vec3(0.04), albedo, DecalMetallic);
+
+              float ao = texture(aoTexture, gl_FragCoord.xy / vec2(textureSize(aoTexture, 0))).r;
+
+              // The sun, dimmed and reddened by the atmosphere it shines through (zero once it has set) and by
+              // cloud shadows, then shadowed by the vessel, the ground and the bodies between it and the sun.
+              vec3 sunColor = global.lighting.sunColor.rgb * global.lighting.occlusionColor.rgb
+                  * GetScreenCloudShadows(gl_FragCoord);
+              vec3 light = getPBRLightingDirect(sunPosition.xyz, sunColor, 1.0, pEgo, N, V, L, dotNV, dotNL, F0,
+                  albedo, DecalMetallic, DecalRoughness);
+              float viewDepth = -(global.camera.view * vec4(pEgo, 1.0)).z;
+              light *= GetCascadedShadow(pEgo, N, dotNL, viewDepth);
+              light *= getCelestialShadow(pEgo, sunPosition);
+
+              // Light from the lit side of the nearby planet.
+              if (any(greaterThan(global.lighting.planetColor.xyz, vec3(0.01))))
+              {
+                  float atmosDist = atmosDistFactor(pEgo);
+                  if (atmosDist > 0.01)
+                  {
+                      vec3 pPos = global.lighting.planetPosition.xyz;
+                      vec3 planetEdgePos = pPos + global.lighting.planetRadius * normalize(pEgo - pPos);
+                      float planetAtt = invSquareAttenuationAU(pEgo, planetEdgePos);
+                      vec3 planetLight = getPBRLightingDirect(pPos, global.lighting.planetColor.xyz, planetAtt,
+                          pEgo, N, V, dotNV, F0, albedo, DecalMetallic, DecalRoughness);
+                      float distanceToPlanet = length(pEgo - pPos) * METERS_TO_AU;
+                      light += planetLight * smoothstep(0.0001, 0.0, distanceToPlanet) * atmosDist * ao;
+                  }
+              }
+
+              // Lamps and spotlights, from the screen-space pre-pass computed for the surface under this pixel.
+              light += SampleLightPrePass(dotNV, F0, albedo, DecalMetallic);
+              light += SampleMeshForwardLights(pEgo, N, albedo, DecalMetallic);
+
+              // The sky's light.
+              light += getPBRLightingAmbient(pEgo, N, V, dotNV, F0, albedo, DecalMetallic, DecalRoughness, ao,
+                  1u, 1u, 1.0);
+              return light;
           }
 
           void main()
@@ -132,16 +190,7 @@ internal static class DecalShaders
               vec4 texel = SAMPLE_TEXTURE(dc.texId, 0, pDec.xy * dc.uvScale * vec2(1.0, -1.0) + 0.5);
               if (texel.a < 0.004) discard;
 
-              // sunPosition is the sun's EGO position and sunColor the star's light colour.
-              // planetColor is the nearby atmospheric body's lit colour and is ZERO for an
-              // airless body or a camera in shadow, so the small constant keeps a night-side
-              // decal from going black.
-              vec3 L = normalize(global.lighting.sunPosition.xyz - pEgo);
-              vec3 ambient = 0.12 * global.lighting.planetColor.rgb + vec3(0.02);
-              vec3 lit = DecalGammaToLinear(texel.rgb)
-                  * (global.lighting.sunColor.rgb * max(dot(n, L), 0.0) + ambient)
-                  * dc.brightness;
-
+              vec3 lit = LightDecal(pow(texel.rgb, vec3(2.2)), pEgo, n) * dc.brightness;
               outColor = vec4(lit,
                   texel.a * dc.alpha * smoothstep(dc.normalCutoff, dc.normalCutoff + 0.2, facing));
           }

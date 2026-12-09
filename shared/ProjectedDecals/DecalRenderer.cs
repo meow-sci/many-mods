@@ -147,11 +147,12 @@ internal sealed unsafe class DecalRenderer : IDisposable
     // ---- pipeline ------------------------------------------------------------------------------
 
     /// <summary>
-    /// Three descriptor sets — KSA's global UBO block (set 0, dynamic offset per viewport), our
+    /// Six descriptor sets — KSA's global UBO block (set 0, dynamic offset per viewport), our
     /// scene-depth sampler (set 1), KSA's bindless texture table (set 2, declared
-    /// UpdateAfterBind|PartiallyBound) — plus the one push-constant range. Set indices are baked
-    /// into the GLSL (SET_GLOBAL defaults to 0, SET_TEXTURE is #defined to 2), so this order is
-    /// load-bearing.
+    /// UpdateAfterBind|PartiallyBound), and the three a vessel part is lit with: the cascaded shadow
+    /// maps (set 3, one dynamic offset), the clustered lights' pre-pass (set 4) and SSAO (set 5) —
+    /// plus the one push-constant range. Set indices are baked into the GLSL (SET_GLOBAL defaults to
+    /// 0, SET_TEXTURE, SET_CSM, SET_LIGHTING and SET_AO are #defined), so this order is load-bearing.
     /// </summary>
     private static VkPipelineLayout BuildPipelineLayout(DeviceEx device, DescriptorSetLayoutEx depthSetLayout)
     {
@@ -162,10 +163,20 @@ internal sealed unsafe class DecalRenderer : IDisposable
             throw new InvalidOperationException(
                 $"the decal push block is {sizeof(DecalPush)} B, but the GLSL declares {PushConstantBytes}");
 
-        Span<VkDescriptorSetLayout> setLayouts = stackalloc VkDescriptorSetLayout[3];
+        if (Program.GetCSMSystem() is not { } shadows)
+            throw new InvalidOperationException("the cascaded shadow system is not available yet");
+        if (Program.LightSystem is not { } lights)
+            throw new InvalidOperationException("the light system is not available yet");
+        if (AmbientOcclusionRenderer.DescriptorSetLayout is not { } ambientOcclusion)
+            throw new InvalidOperationException("the ambient occlusion renderer is not available yet");
+
+        Span<VkDescriptorSetLayout> setLayouts = stackalloc VkDescriptorSetLayout[6];
         setLayouts[0] = GlobalShaderBindings.DescriptorSetLayout;
         setLayouts[1] = depthSetLayout;
         setLayouts[2] = bindless.DescriptorSetLayout;
+        setLayouts[3] = shadows.DescriptorSetLayout;
+        setLayouts[4] = lights.DescriptorSetLayout;
+        setLayouts[5] = ambientOcclusion;
 
         var pushRange = new VkPushConstantRange
         {
@@ -211,11 +222,27 @@ internal sealed unsafe class DecalRenderer : IDisposable
                 Module = vertexModule,
                 Stage = VkShaderStageFlags.VertexBit,
             };
+            // Specialization constant 10 picks the shadow filter (hard, PCF, PCSS), as for KSA's own parts.
+            var shadowFilter = (int)GameSettings.GetCascadedShadowMapFilter();
+            var filterEntry = new VkSpecializationMapEntry
+            {
+                ConstantID = 10,
+                Offset = ByteSize.Zero,
+                Size = ByteSize.Of<int>(),
+            };
+            var specialization = new VkSpecializationInfo
+            {
+                MapEntryCount = 1,
+                MapEntries = &filterEntry,
+                DataSize = ByteSize.Of<int>(),
+                Data = &shadowFilter,
+            };
             stages[1] = new VkPipelineShaderStageCreateInfo
             {
                 Name = "main"u8.AsPointer(),
                 Module = fragmentModule,
                 Stage = VkShaderStageFlags.FragmentBit,
+                SpecializationInfo = &specialization,
             };
 
             using var vertexInput = new VertexInput(1, 1)
@@ -404,6 +431,16 @@ internal sealed unsafe class DecalRenderer : IDisposable
                 commandBuffer.BindDescriptorSets(VkPipelineBindPoint.Graphics, _pipelineLayout, 2,
                     new ReadOnlySpan<VkDescriptorSet>(ref bindlessSet), default(Span<ByteSize32>));
             }
+
+            // The sets KSA lights its parts with in the main viewport (PartModelRenderer does the same).
+            var shadows = Program.GetCSMSystem();
+            var shadowSet = shadows.DescriptorSet;
+            var shadowOffset = (ByteSize32)(shadows.DescriptorDynamicOffset ?? ByteSize.Zero);
+            commandBuffer.BindDescriptorSets(VkPipelineBindPoint.Graphics, _pipelineLayout, 3,
+                new ReadOnlySpan<VkDescriptorSet>(ref shadowSet), new Span<ByteSize32>(ref shadowOffset));
+            Program.LightSystem.BindDescriptorSet(commandBuffer, _pipelineLayout, 4);
+            commandBuffer.BindDescriptorSet(VkPipelineBindPoint.Graphics, _pipelineLayout, 5,
+                AmbientOcclusionRenderer.GetDescriptorSet(), default);
 
             VkBuffer vertexHandle = _vertexBuffer.VkBuffer;
             var vertexOffset = (ByteSize64)_vertexBuffer.BindOffset;

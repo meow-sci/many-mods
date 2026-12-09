@@ -1,0 +1,289 @@
+{
+  "name": "lighting",
+  "description": "The small capsule branded at Influencer level, photographed from both sides at noon, at sunset, at dusk and at night, at 2500 m over the sea. Logos must take the same light as the hull: dim with it in shade and after sunset, never glowing brighter than the hull around them. Judged from the pictures; the checks only make sure the logos are live.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "influenced.setup",
+      "params": {
+        "brand": "Test Brand",
+        "pngDir": "influenced-test-logos",
+        "current": true,
+        "autoApply": false,
+        "level": "Influencer",
+        "size": 1.2,
+        "window": false
+      }
+    },
+    {
+      "call": "influenced.clear"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "simple-capsule-1",
+        "id": "Capsule",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "log": "noon-sunny-side: local solar time 12, camera at azimuth 90"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 2500,
+        "speed": 120,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 12,
+        "attitude": "prograde",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Chase",
+        "azimuth": 90,
+        "elevation": 12,
+        "distanceRadii": 2.6
+      }
+    },
+    {
+      "call": "influenced.brand",
+      "params": {
+        "level": "Influencer"
+      },
+      "save": "brand"
+    },
+    {
+      "expect": {
+        "path": "brand.placed",
+        "min": 6
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "influenced.state",
+      "save": "noon-sunny-side"
+    },
+    {
+      "expect": {
+        "path": "noon-sunny-side.rendererError",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "path": "noon-sunny-side.liveCount",
+        "min": 6
+      }
+    },
+    {
+      "shot": "noon-sunny-side"
+    },
+    {
+      "log": "noon-shaded-side: local solar time 12, camera at azimuth -90"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 2500,
+        "speed": 120,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 12,
+        "attitude": "prograde",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Chase",
+        "azimuth": -90,
+        "elevation": 12,
+        "distanceRadii": 2.6
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "influenced.state",
+      "save": "noon-shaded-side"
+    },
+    {
+      "expect": {
+        "path": "noon-shaded-side.rendererError",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "path": "noon-shaded-side.liveCount",
+        "min": 6
+      }
+    },
+    {
+      "shot": "noon-shaded-side"
+    },
+    {
+      "log": "sunset: local solar time 18.2, camera at azimuth 90"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 2500,
+        "speed": 120,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 18.2,
+        "attitude": "prograde",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Chase",
+        "azimuth": 90,
+        "elevation": 12,
+        "distanceRadii": 2.6
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "influenced.state",
+      "save": "sunset"
+    },
+    {
+      "expect": {
+        "path": "sunset.rendererError",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "path": "sunset.liveCount",
+        "min": 6
+      }
+    },
+    {
+      "shot": "sunset"
+    },
+    {
+      "log": "dusk: local solar time 19, camera at azimuth 90"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 2500,
+        "speed": 120,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 19,
+        "attitude": "prograde",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Chase",
+        "azimuth": 90,
+        "elevation": 12,
+        "distanceRadii": 2.6
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "influenced.state",
+      "save": "dusk"
+    },
+    {
+      "expect": {
+        "path": "dusk.rendererError",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "path": "dusk.liveCount",
+        "min": 6
+      }
+    },
+    {
+      "shot": "dusk"
+    },
+    {
+      "log": "night: local solar time 23, camera at azimuth 90"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 2500,
+        "speed": 120,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 23,
+        "attitude": "prograde",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Chase",
+        "azimuth": 90,
+        "elevation": 12,
+        "distanceRadii": 2.6
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "influenced.state",
+      "save": "night"
+    },
+    {
+      "expect": {
+        "path": "night.rendererError",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "path": "night.liveCount",
+        "min": 6
+      }
+    },
+    {
+      "shot": "night"
+    },
+    {
+      "call": "influenced.clear"
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}
