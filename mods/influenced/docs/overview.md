@@ -133,6 +133,10 @@ as the Kitten Roster's are. The footer shows the last result, or an error with t
   lowers alpha), so disabled controls use `ImGui.BeginDisabled`.
 * `ConsoleWidgets.TextLine` writes its text back only on Enter (the same trap as below), so the name field is a
   plain `InputText` over `ConsoleWidgets.InputWell`.
+* The Brands tab's logo pane fills the window down to the footer and scrolls inside; its minimum is eight font
+  heights (128 px at the default font). Until 2026-12-09 the minimum was two previews tall, so big previews
+  pushed the pane past the window's bottom. **Import Image...** opens the shared `LibraryFileBrowser` in the
+  console style (`ConsoleSignature = "MSC-INF"`).
 * Sections are spaced by `SectionGap` (the console style's content padding): under the tabs, above every region
   header and Thumb Size, and between "Logos on Vessel" and its table, as Alex asked (2026-12-09).
 * Console sliders are drag-only; every slider reserves the same value column (`WidestValue`) so the tracks line

@@ -84,6 +84,7 @@ internal static class AgentCommands
             ["lastDesignEvent"] = runtime.Layer.LastDesignEvent,
             ["lastSaveEvent"] = runtime.Layer.LastSaveEvent,
             ["highlighted"] = runtime.Layer.Highlighted,
+            ["logoPaneOverflow"] = Math.Round(runtime.Window.LogoPaneOverflow, 1),
             ["replacing"] = runtime.Placement.Replacing?.Id ?? 0,
             ["rendererError"] = runtime.Layer.LastError,
             ["gameProfiler"] = InfluencedProfiler.Report(),
@@ -133,6 +134,7 @@ internal static class AgentCommands
             "window:bool - show or hide the window",
             "tab:string - the window tab to show: Brands, Vessel or Settings",
             "windowPos:number[] - move the window's top-left corner to [x, y] pixels",
+            "thumbScale:number - Thumb Size in font heights (the slider's value / font size)",
             "removeBrand:string - move this brand to brands/.trash first (test cleanup)",
         ])]
     internal static string Setup(string parameters)
@@ -180,6 +182,8 @@ internal static class AgentCommands
             runtime.Settings.PlaceSizeMetres = size.GetValue<double>();
         if (p["window"] is { } window)
             runtime.Window.Visible = window.GetValue<bool>();
+        if (p["thumbScale"] is { } thumbScale)
+            runtime.Settings.ThumbnailScale = thumbScale.GetValue<double>();
         if (p["windowPos"] is JsonArray { Count: 2 } windowPos)
             runtime.Window.MoveTo(new float2(windowPos[0]!.GetValue<float>(), windowPos[1]!.GetValue<float>()));
         if (p["tab"]?.GetValue<string>() is { } tab)

@@ -14,8 +14,8 @@ Influenced comes with one brand, **RocketWerkz**, so there is something to put o
 added to your brands the first time the mod starts and is yours from then on: rename it, change its logos or
 delete it, and it does not come back.
 
-**Brands tab.** **Create New**, **Rename** and **Delete** manage brands (a deleted brand's folder moves to
-`brands/.trash`). **Import PNG...** adds a logo; or drop PNG files into the brand's folder (**Open Folder**) and
+**Brands tab.** **Create Brand**, **Rename** and **Delete** manage brands (a deleted brand's folder moves to
+`brands/.trash`). **Import Image...** adds a logo; or drop PNG files into the brand's folder (**Open Folder**) and
 press **Rescan**. Each logo's shape (horizontal, vertical or square) is worked out from the image and shown
 under its preview; right-click a preview to change it or remove the logo. Drag **Thumb Size** to make the previews
 smaller or bigger. Click a preview to place it:

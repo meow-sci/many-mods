@@ -19,6 +19,16 @@
     { "expect": { "path": "brands.windowTab", "equals": "Brands" } },
     { "expect": { "path": "brands.thumbnailsInView", "equals": 3 } },
     { "shot": "brands", "ui": true },
+    { "expect": { "path": "brands.logoPaneOverflow", "equals": 0 } },
+
+    { "log": "the biggest previews: the logo pane still ends inside the window (it scrolls instead)" },
+    { "call": "influenced.setup", "params": { "thumbScale": 14 } },
+    { "sleep": 1 },
+    { "call": "influenced.state", "save": "bigThumbs" },
+    { "expect": { "path": "bigThumbs.logoPaneOverflow", "equals": 0 } },
+    { "expect": { "path": "bigThumbs.windowRect.3", "equals": "${brands.windowRect.3}" } },
+    { "shot": "brands-big-thumbs", "ui": true },
+    { "call": "influenced.setup", "params": { "thumbScale": 6 } },
 
     { "log": "Brands tab, a big brand: only the previews in view are uploaded" },
     { "call": "influenced.setup", "params": { "brand": "Big Brand", "pngDir": "influenced-test-logos", "copies": 40, "current": true } },

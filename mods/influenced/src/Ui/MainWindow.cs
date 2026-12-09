@@ -72,6 +72,9 @@ internal sealed partial class MainWindow
 
     private float2? _moveTo;
 
+    /// <summary>How far (pixels) the Brands tab's logo pane last reached below the window's body; 0 when it fits.</summary>
+    public float LogoPaneOverflow { get; private set; }
+
     /// <summary>Moves the window's top-left corner to <paramref name="position"/> (pixels from the work area's) next frame.</summary>
     public void MoveTo(float2 position) => _moveTo = position;
 
