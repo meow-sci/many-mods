@@ -64,6 +64,11 @@ Create and Rename are modal dialogs (Enter confirms, Esc cancels, a refused name
 field focused); Delete asks in a modal too. Opening the Vessel tab (or the window on it) selects the controlled
 vessel; Apply, Remove Auto and Remove All act on the selected vessel.
 
+**Thumb Size** is a slider with typing turned off (`ImGuiSliderFlags.NoInput`), shown in pixels and stored as
+`InfluencedSettings.ThumbnailScale` in text heights (3 to 14, default 6), saved when the drag ends. A cell is as wide
+as its preview or its longest label ("Horizontal"), whichever is wider. Previews are uploaded at most 256 px on
+their longer side, so the largest size is slightly upscaled.
+
 The logo previews are a fixed-row grid in a bordered child under an `ImGuiListClipper`, so only rows in view are
 laid out and only they call `ThumbnailCache.Get`. The cache uploads at most three images a frame, rechecks a
 file's timestamp every 120 frames (not every frame), and frees an image no preview asked for in 1800 frames. A

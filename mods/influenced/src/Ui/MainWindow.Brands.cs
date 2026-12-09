@@ -9,8 +9,8 @@ namespace MeowSci.Influenced.Ui;
 /// <summary>The Brands tab: brand picker, Create / Rename / Delete dialogs, and the brand's logos.</summary>
 internal sealed partial class MainWindow
 {
-    /// <summary>The preview box's side: six text heights, so it follows the game's interface scale.</summary>
-    private static float ThumbnailSize => MathF.Round(ImGui.GetFontSize() * 6f);
+    /// <summary>The preview box's side: the Thumb Size setting, in text heights, so it follows the interface scale.</summary>
+    private float ThumbnailSize => MathF.Round(ImGui.GetFontSize() * (float)_runtime.Settings.ThumbnailScale);
     private const string CreatePopup = "Create New Brand###influenced_create_brand";
     private const string RenamePopup = "Rename Brand###influenced_rename_brand";
     private const string DeletePopup = "Delete Brand###influenced_delete_brand";
@@ -63,6 +63,7 @@ internal sealed partial class MainWindow
                 break;
         }
 
+        DrawThumbnailSize();
         DrawLogoPane(brand);
         DrawCreateDialog();
         DrawRenameDialog(brand);
@@ -70,6 +71,28 @@ internal sealed partial class MainWindow
     }
 
     // ---- logo previews ---------------------------------------------------------------------------
+
+    /// <summary>
+    /// Thumb Size: a slider only (no typing in a value), in pixels at the current interface scale, stored in text
+    /// heights; saved when the drag ends rather than every frame of it.
+    /// </summary>
+    private void DrawThumbnailSize()
+    {
+        if (!BeginFormTable("##influenced_thumb_row"))
+            return;
+        FormLabel("Thumb Size");
+        var em = ImGui.GetFontSize();
+        var pixels = ThumbnailSize;
+        ImGui.SetNextItemWidth(-1f);
+        if (ImGui.SliderFloat("##influenced_thumb_size", ref pixels,
+                MathF.Round(em * (float)InfluencedSettings.MinThumbnailScale),
+                MathF.Round(em * (float)InfluencedSettings.MaxThumbnailScale), "%.0f px",
+                ImGuiSliderFlags.NoInput | ImGuiSliderFlags.AlwaysClamp))
+            _runtime.Settings.ThumbnailScale = pixels / em;
+        if (ImGui.IsItemDeactivatedAfterEdit())
+            _runtime.SaveSettings();
+        EndFormTable();
+    }
 
     /// <summary>
     /// A scrolling grid of the brand's logos. Only the rows in view are laid out (a list clipper over rows), so
@@ -90,7 +113,8 @@ internal sealed partial class MainWindow
     private void DrawLogoGrid(Brand brand)
     {
         var style = ImGui.GetStyle();
-        var cellWidth = ThumbnailSize + style.FramePadding.X * 2f + 12f;
+        // Wide enough for the preview and for its longest label, so small previews keep readable names.
+        var cellWidth = MathF.Max(ThumbnailSize + style.FramePadding.X * 2f, ImGui.CalcTextSize("Horizontal").X) + 12f;
         var columns = Math.Max(1, (int)(ImGui.GetContentRegionAvail().X / cellWidth));
         var rows = (brand.Logos.Count + columns - 1) / columns;
         var rowHeight = ThumbnailSize + style.FramePadding.Y * 2f + ImGui.GetTextLineHeightWithSpacing() + 10f;
@@ -188,7 +212,7 @@ internal sealed partial class MainWindow
         _ => "Square",
     };
 
-    private static float2 Fit(double aspect)
+    private float2 Fit(double aspect)
         => aspect >= 1
             ? new float2(ThumbnailSize, (float)(ThumbnailSize / aspect))
             : new float2((float)(ThumbnailSize * aspect), ThumbnailSize);

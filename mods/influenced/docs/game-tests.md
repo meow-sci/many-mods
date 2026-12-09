@@ -26,7 +26,7 @@ harness/ksa-agent stop
 
 | Command | Does |
 | --- | --- |
-| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), window (`windowVisible`, `windowTab`, `windowRect`, `thumbnails` on the GPU), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
+| `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), window (`windowVisible`, `windowTab`, `windowRect`, `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel), every placed logo (`placedCount`, `liveCount`), last auto-brand message, renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window and its `tab`; `copies` makes a big brand, `removeBrand` cleans one up |
 | `influenced.brand` | auto-brands the controlled vessel now (`level`, `brand`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
@@ -63,8 +63,9 @@ drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps pa
 Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner).
 
 `tests/game/scenarios/window.json` shows the interface and photographs each tab: Brands with the test brand, then
-a brand of 120 logos (at most 40 thumbnails may be on the GPU; last run 33), Vessel (the controlled capsule
-selected, its logos listed) and Settings. Last run 2026-12-09: 36 of 36 steps passed. The dialogs, the
+a brand of 120 logos (at most 40 previews may be in view; last run 33), Vessel (the controlled capsule
+selected, its logos listed) and Settings. Last run 2026-12-09: 37 of 37 steps passed, twice in a row. Thumb Size was dragged by hand to 60 and 269 px (saved and
+the grid resized). The dialogs, the
 right-click menu, the Vessel buttons, Settings controls, place mode from a preview and Open Folder were also
 driven by hand with `ui.pointer` (pixels read from a `shot --ui` picture) and `ui.keys`, all working; a scenario
 cannot do that yet because the positions depend on the window's remembered size.

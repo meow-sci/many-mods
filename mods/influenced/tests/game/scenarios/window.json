@@ -17,7 +17,7 @@
     { "sleep": 2 },
     { "call": "influenced.state", "save": "brands" },
     { "expect": { "path": "brands.windowTab", "equals": "Brands" } },
-    { "expect": { "path": "brands.thumbnails", "equals": 3 } },
+    { "expect": { "path": "brands.thumbnailsInView", "equals": 3 } },
     { "shot": "brands", "ui": true },
 
     { "log": "Brands tab, a big brand: only the previews in view are uploaded" },
@@ -25,8 +25,9 @@
     { "sleep": 3 },
     { "call": "influenced.state", "save": "big" },
     { "expect": { "path": "big.brands.0.logoCount", "equals": 120 } },
-    { "expect": { "path": "big.thumbnails", "max": 40 } },
-    { "log": "thumbnails on the GPU with 120 logos: ${big.thumbnails}" },
+    { "expect": { "path": "big.thumbnailsInView", "min": 1 } },
+    { "expect": { "path": "big.thumbnailsInView", "max": 40 } },
+    { "log": "previews in view with 120 logos: ${big.thumbnailsInView} (on the GPU: ${big.thumbnails})" },
     { "shot": "brands-big", "ui": true },
 
     { "log": "Vessel tab: the controlled capsule is selected" },

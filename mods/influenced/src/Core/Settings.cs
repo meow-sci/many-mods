@@ -40,6 +40,15 @@ public sealed class InfluencedSettings
     /// <summary>Keep placing after a click (Esc or right-click ends); otherwise one click places one logo.</summary>
     public bool StayInPlaceMode { get; set; }
 
+    /// <summary>Smallest logo preview on the Brands tab, in text heights.</summary>
+    public const double MinThumbnailScale = 3.0;
+
+    /// <summary>Largest logo preview on the Brands tab, in text heights.</summary>
+    public const double MaxThumbnailScale = 14.0;
+
+    /// <summary>Side of a logo preview on the Brands tab, in text heights (so it follows the interface scale).</summary>
+    public double ThumbnailScale { get; set; } = 6.0;
+
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     /// <summary>Reads settings from <paramref name="path"/>; defaults when it is missing or unreadable.</summary>
@@ -80,5 +89,8 @@ public sealed class InfluencedSettings
             AutoApplyLevel = BrandingLevel.Tasteful;
         PlaceSizeMetres = double.IsFinite(PlaceSizeMetres) ? Math.Clamp(PlaceSizeMetres, 0.05, 100.0) : 2.0;
         PreviewAlpha = double.IsFinite(PreviewAlpha) ? Math.Clamp(PreviewAlpha, 0.1, 1.0) : 0.6;
+        ThumbnailScale = double.IsFinite(ThumbnailScale)
+            ? Math.Clamp(ThumbnailScale, MinThumbnailScale, MaxThumbnailScale)
+            : 6.0;
     }
 }

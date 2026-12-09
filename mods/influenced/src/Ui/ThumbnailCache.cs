@@ -47,6 +47,19 @@ internal sealed class ThumbnailCache : IDisposable
     /// <summary>How many images are on the GPU now (for the agent state).</summary>
     public int Count => _entries.Count;
 
+    /// <summary>How many images a preview asked for this frame or the last: the previews in view (for the agent state).</summary>
+    public int InView
+    {
+        get
+        {
+            var count = 0;
+            foreach (var entry in _entries.Values)
+                if (_frame - entry.UsedFrame <= 1)
+                    count++;
+            return count;
+        }
+    }
+
     /// <summary>Once per frame: frees images no preview has asked for lately and ages the retire queue.</summary>
     public void Tick()
     {

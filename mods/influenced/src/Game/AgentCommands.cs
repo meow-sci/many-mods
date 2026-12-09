@@ -52,6 +52,7 @@ internal static class AgentCommands
             ["windowRect"] = new JsonArray(runtime.Window.LastRect.X, runtime.Window.LastRect.Y,
                 runtime.Window.LastRect.Z, runtime.Window.LastRect.W),
             ["thumbnails"] = runtime.Thumbnails.Count,
+            ["thumbnailsInView"] = runtime.Thumbnails.InView,
             ["status"] = runtime.Window.Status,
             ["logos"] = new JsonArray(runtime.Layer.Logos.Select(l => (JsonNode)new JsonObject
             {

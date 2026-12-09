@@ -239,20 +239,22 @@ internal static class Program
         var settings = new InfluencedSettings
         {
             CurrentBrand = "Meow Cola", AutoApplyEnabled = true, AutoApplyLevel = BrandingLevel.Influencer,
-            PlaceSizeMetres = 3.5, PreviewAlpha = 0.4, StayInPlaceMode = true,
+            PlaceSizeMetres = 3.5, PreviewAlpha = 0.4, StayInPlaceMode = true, ThumbnailScale = 9.5,
         };
         settings.Save(path);
         True(File.ReadAllText(path).Contains("\"Influencer\""), "level saved by name");
         var loaded = InfluencedSettings.Load(path, out error);
         True(error == null, "loads");
         True(loaded.CurrentBrand == "Meow Cola" && loaded.AutoApplyEnabled && loaded.AutoApplyLevel == BrandingLevel.Influencer
-             && loaded.PlaceSizeMetres == 3.5 && loaded.PreviewAlpha == 0.4 && loaded.StayInPlaceMode, "round trip");
+             && loaded.PlaceSizeMetres == 3.5 && loaded.PreviewAlpha == 0.4 && loaded.StayInPlaceMode
+             && loaded.ThumbnailScale == 9.5, "round trip");
 
-        var bad = new InfluencedSettings { PlaceSizeMetres = double.NaN, PreviewAlpha = 7, CurrentBrand = null! };
+        var bad = new InfluencedSettings { PlaceSizeMetres = double.NaN, PreviewAlpha = 7, CurrentBrand = null!, ThumbnailScale = 99 };
         bad.Sanitize();
         True(double.IsFinite(bad.PlaceSizeMetres) && bad.PlaceSizeMetres > 0, "size sanitised");
         True(bad.PreviewAlpha is >= 0 and <= 1, "alpha sanitised");
         True(bad.CurrentBrand != null, "brand sanitised");
+        True(bad.ThumbnailScale == InfluencedSettings.MaxThumbnailScale, "thumb size clamped");
 
         File.WriteAllText(path, "{ not json");
         var corrupt = InfluencedSettings.Load(path, out error);
