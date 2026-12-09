@@ -15,7 +15,8 @@ internal static class Program
         ("PNG sizes are read from the IHDR header and junk is rejected", PngHeader),
         ("tasteful: one logo on a small vessel, two on a large one", TastefulCounts),
         ("tacky puts on more than tasteful and cycles every logo", TackyCounts),
-        ("influencer plasters dozens of oversized, angled, sometimes mirrored logos", InfluencerCounts),
+        ("influencer covers a rocket's core and side boosters, angled, mirrored, never past its ends", InfluencerCoversBoosters),
+        ("a logo box covers what the decal shader paints", BoxCoverage),
         ("plans repeat for a seed and differ across seeds", PlansAreDeterministic),
         ("re-branding picks logos the vessel did not wear last time", RebrandPicksFreshLogos),
         ("horizontal logos run along the long axis, vertical stand along it, square stays upright", OrientationRules),
@@ -108,28 +109,88 @@ internal static class Program
         }
     }
 
-    private static void InfluencerCounts()
+    /// <summary>
+    /// A rocket's hull as the game's sampler would see it: a 16 m core of radius 1.5 along +X and two 12 m boosters of
+    /// radius 0.9 beside it, sampled every 10 degrees round and every 0.3 m along. Body radius and centrality as a view
+    /// from the sample's own side would give them.
+    /// </summary>
+    private static List<HullSample> Rocket(out int coreCount)
     {
-        foreach (var vessel in new[] { Small, Large })
+        var samples = new List<HullSample>();
+        void Cylinder(double y, double radius, double length)
         {
-            var tacky = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.Tacky, 9).Count;
-            var plan = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.Influencer, 9);
-            True(plan.Count >= 14 && plan.Count <= 64, $"count {plan.Count} in 14..64");
-            True(plan.Count > tacky, $"{plan.Count} > tacky {tacky}");
-            var neat = AutoBrandPlanner.Plan(vessel, [Wide, Square], BrandingLevel.Tacky, 9);
-            True(plan.Max(p => Math.Max(p.Width, p.Height)) > neat.Max(p => Math.Max(p.Width, p.Height)), "oversized");
-            True(plan.Any(p => p.FlipX || p.FlipY) || plan.Count < 20, "some mirrored");
-            True(plan.Select(p => Math.Round(p.RollDeg)).Distinct().Count() > plan.Count / 2, "angled every which way");
+            for (var a = 0; a < 36; a++)
+            {
+                var angle = a * Math.PI / 18.0;
+                var normal = new Vec3(0, Math.Cos(angle), Math.Sin(angle));
+                for (var x = -length / 2 + 0.15; x < length / 2; x += 0.3)
+                    samples.Add(new HullSample(new Vec3(x, y, 0) + normal * radius, normal, radius, 0.3));
+            }
         }
+        Cylinder(0, 1.5, 16);
+        coreCount = samples.Count;
+        Cylinder(3.2, 0.9, 12);
+        Cylinder(-3.2, 0.9, 12);
+        return samples;
+    }
+
+    private static readonly Vec3 AxisX = new(1, 0, 0);
+
+    private static void InfluencerCoversBoosters()
+    {
+        var hull = Rocket(out var core);
+        var plan = InfluencerPlanner.Plan(hull, AxisX, AxisX, 16 * 0.35, [Wide, Tall, Square], 9, out var planned);
+        True(plan.Count >= InfluencerPlanner.MinLogos && plan.Count <= InfluencerPlanner.MaxLogos, $"count {plan.Count}");
+        var boxes = plan.Select(p => InfluencerPlanner.Box(hull[p.SampleIndex], p, AxisX, AxisX)).ToList();
+        var all = HullCoverage.Fraction(hull, boxes);
+        var boosters = HullCoverage.Fraction(hull.Skip(core).ToList(), boxes);
+        True(all >= 0.95, $"whole hull covered ({all:P0})");
+        True(boosters >= 0.95, $"boosters covered ({boosters:P0})");
+        True(planned >= 0.9, $"the planner's own solid count ({planned:P0})");
+        var onBooster = plan.Where(p => p.SampleIndex >= core).ToList();
+        True(onBooster.Count >= plan.Count / 4, $"{onBooster.Count} of {plan.Count} logos on the boosters");
+        True(onBooster.Average(p => Math.Min(p.Width, p.Height)) < plan.Where(p => p.SampleIndex < core)
+            .Average(p => Math.Min(p.Width, p.Height)), "booster logos sized to the thinner boosters");
+        True(plan.Any(p => p.FlipX || p.FlipY), "some mirrored");
+        True(plan.Select(p => Math.Round(p.RollDeg)).Distinct().Count() > plan.Count / 2, "angled every which way");
+        foreach (var p in plan)
+        {
+            var box = InfluencerPlanner.Box(hull[p.SampleIndex], p, AxisX, AxisX);
+            var reach = HullCoverage.HalfExtent(box, AxisX);
+            True(box.Centre.X - reach >= -8.0 - 1e-6 && box.Centre.X + reach <= 8.0 + 1e-6, "no box past the hull's ends");
+            True(double.IsFinite(p.Width) && p.Width > 0 && double.IsFinite(p.Height) && p.Height > 0
+                 && double.IsFinite(p.Depth) && p.Depth > 0 && double.IsFinite(p.RollDeg), "finite");
+        }
+    }
+
+    private static void BoxCoverage()
+    {
+        var up = new Vec3(0, 0, 1);
+        var box = new LogoBox(new Vec3(0, 0, 0), up, new Vec3(1, 0, 0), 0, 2, 1, 1);
+        True(HullCoverage.Covers(box, new HullSample(new Vec3(0.4, 0.9, 0.2), up, 1, 0)), "inside, facing");
+        True(!HullCoverage.Covers(box, new HullSample(new Vec3(0, 1.1, 0), up, 1, 0)), "past the width");
+        True(!HullCoverage.Covers(box, new HullSample(new Vec3(0.6, 0, 0), up, 1, 0)), "past the height (top along +X)");
+        True(!HullCoverage.Covers(box, new HullSample(new Vec3(0, 0, 0.6), up, 1, 0)), "past the depth");
+        True(!HullCoverage.Covers(box, new HullSample(new Vec3(0, 0, 0), new Vec3(0, 1, 0), 1, 0)), "hull turned away");
+        True(!HullCoverage.Covers(box, new HullSample(new Vec3(0, 0.9, 0), up, 1, 0), 0.8, 0.4), "outside the solid middle");
+        var turned = box with { RollDeg = 90 };
+        True(HullCoverage.Covers(turned, new HullSample(new Vec3(0.9, 0, 0), up, 1, 0)), "a quarter turn swaps the sides");
+        Near(1.0, HullCoverage.HalfExtent(turned, new Vec3(1, 0, 0)), 1e-9, "reach along the axis");
     }
 
     private static void PlansAreDeterministic()
     {
-        var a = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Influencer, 42);
-        var b = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Influencer, 42);
-        var c = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Influencer, 43);
+        var a = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Tacky, 42);
+        var b = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Tacky, 42);
+        var c = AutoBrandPlanner.Plan(Large, [Wide, Tall, Square], BrandingLevel.Tacky, 43);
         True(a.SequenceEqual(b), "same seed, same plan");
         True(!a.SequenceEqual(c), "another seed, another plan");
+        var hull = Rocket(out _);
+        var x = InfluencerPlanner.Plan(hull, AxisX, AxisX, 5, [Wide, Tall, Square], 42, out _);
+        var y = InfluencerPlanner.Plan(hull, AxisX, AxisX, 5, [Wide, Tall, Square], 42, out _);
+        var z = InfluencerPlanner.Plan(hull, AxisX, AxisX, 5, [Wide, Tall, Square], 43, out _);
+        True(x.SequenceEqual(y), "influencer: same seed, same plan");
+        True(!x.SequenceEqual(z), "influencer: another seed, another plan");
     }
 
     private static void RebrandPicksFreshLogos()
@@ -184,15 +245,17 @@ internal static class Program
             True(double.IsFinite(p.Depth) && p.Depth > 0, "depth");
             True(p.AxialFraction >= -0.5 && p.AxialFraction <= 0.5, $"axial {p.AxialFraction} on the hull");
             True(double.IsFinite(p.RollDeg) && double.IsFinite(p.AzimuthDeg), "angles");
-            if (level != BrandingLevel.Influencer)
-                True(Math.Max(p.Width, p.Height) <= Math.Max(vessel.Length * 0.35, vessel.Radius * 1.2) * 1.0001,
+            True(Math.Max(p.Width, p.Height) <= Math.Max(vessel.Length * 0.35, vessel.Radius * 1.2) * 1.0001,
                     $"{level} logo {p.Width:F2}x{p.Height:F2} fits a {vessel.Length}x{vessel.Radius} vessel");
         }
     }
 
     private static void EmptyPlans()
     {
-        Equal(0, AutoBrandPlanner.Plan(Large, [], BrandingLevel.Influencer, 1).Count, "no logos");
+        Equal(0, AutoBrandPlanner.Plan(Large, [], BrandingLevel.Tacky, 1).Count, "no logos");
+        Equal(0, AutoBrandPlanner.Plan(Large, [Wide], BrandingLevel.Influencer, 1).Count, "influencer is the hull planner's");
+        Equal(0, InfluencerPlanner.Plan(Rocket(out _), AxisX, AxisX, 5, [], 1, out _).Count, "influencer, no logos");
+        Equal(0, InfluencerPlanner.Plan([], AxisX, AxisX, 5, [Wide], 1, out _).Count, "influencer, no hull");
         Equal(0, AutoBrandPlanner.Plan(new VesselShape(0, 1, 1), [Wide], BrandingLevel.Tasteful, 1).Count, "no length");
         Equal(0, AutoBrandPlanner.Plan(new VesselShape(double.NaN, 1, 1), [Wide], BrandingLevel.Tasteful, 1).Count, "NaN");
     }

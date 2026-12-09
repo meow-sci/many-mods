@@ -193,8 +193,9 @@ internal static class AgentCommands
     }
 
     [AgentCommand("influenced.brand",
-        Summary = "Auto-brands the controlled vessel now (as at launch), or the craft in the vehicle editor while it is open, replacing its auto-placed logos. Returns the count, the message, the logo files used and sameLogos (true when they are exactly the ones it wore before).",
-        Params = ["level:string - Tasteful, Tacky or Influencer (default: the setting)", "brand:string - brand (default: current)"])]
+        Summary = "Auto-brands the controlled vessel now (as at launch), or the craft in the vehicle editor while it is open, replacing its auto-placed logos. Returns the count, the time it took (ms), the message, the logo files used and sameLogos (true when they are exactly the ones it wore before).",
+        Params = ["level:string - Tasteful, Tacky or Influencer (default: the setting)", "brand:string - brand (default: current)",
+            "seed:int - the layout's random seed (default: a fresh one each time)"])]
     internal static string Brand(string parameters)
     {
         var runtime = Runtime();
@@ -206,7 +207,10 @@ internal static class AgentCommands
             : null;
         var level = p["level"]?.GetValue<string>() is { } l ? ParseLevel(l) : (BrandingLevel?)null;
         var before = AutoLogoFiles(runtime, target);
-        var count = runtime.AutoBrand(target, brand, level);
+        var seed = p["seed"]?.GetValue<int>();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var count = runtime.AutoBrand(target, brand, level, seed);
+        var ms = watch.Elapsed.TotalMilliseconds;
         var after = AutoLogoFiles(runtime, target);
         var used = new JsonArray();
         foreach (var file in after)
@@ -214,9 +218,97 @@ internal static class AgentCommands
         return new JsonObject
         {
             ["placed"] = count,
+            ["ms"] = Math.Round(ms, 1),
+            ["timings"] = AutoBrander.LastTimings,
             ["message"] = runtime.LastAutoBrand,
             ["logos"] = used,
             ["sameLogos"] = before.Count > 0 && before.SetEquals(after),
+        }.ToJsonString();
+    }
+
+    [AgentCommand("influenced.coverage",
+        Summary = "How much of a craft's hull its logos cover: samples the hull with rays from 12 directions round its long axis (HullSampler) and counts the samples some logo's projection box paints (inside the box, facing it past the decal shader's cutoff; transparent pixels count). Returns coverage (0 to 1), solid (the share inside the middle 80% of a logo where the hull faces it by at least 0.4, as the Influencer planner counts it), the sample and ray counts, the grid spacing, the time the scan took, per whole part (largest first) its samples and coverage, and worstPart (the least covered part with at least 100 samples).",
+        Params = ["vehicle:string - vessel id (default: the editor's craft while it is open, else the controlled vessel)",
+            "parts:int - how many parts to list (default 20)"])]
+    internal static string Coverage(string parameters)
+    {
+        var runtime = Runtime();
+        var p = Parse(parameters);
+        var target = p["vehicle"]?.GetValue<string>() is { } id
+            ? BrandTarget.Of(Universe.CurrentSystem?.Get(id) as Vehicle ?? throw new ArgumentException($"no vessel '{id}'"))
+            : InfluencedRuntime.EditorTarget()
+              ?? BrandTarget.Of(Program.ControlledVehicle ?? throw new InvalidOperationException("no controlled vessel"));
+        if (target.Parts is not { } parts || !VesselGeometry.TryMeasure(parts, out var axes))
+            throw new InvalidOperationException("could not measure the craft");
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var scan = HullSampler.Scan(parts, axes);
+        var scanMs = watch.Elapsed.TotalMilliseconds;
+
+        var logos = new List<PlacedLogo>();
+        runtime.Layer.LogosOn(target, logos);
+        var boxes = new List<LogoBox>();
+        var identity = double4x4.Identity;
+        foreach (var logo in logos)
+            if (!logo.Hidden && logo.Part is { } part
+                && HullSampler.TryBox(logo, part.MatrixAsmb2Ego(in identity), out var box))
+                boxes.Add(box);
+
+        var perPart = new Dictionary<Part, (int Samples, int Covered)>();
+        var covered = 0;
+        var solid = 0;
+        for (var i = 0; i < scan.Samples.Count; i++)
+        {
+            foreach (var box in boxes)
+                if (HullCoverage.Covers(box, scan.Samples[i], InfluencerPlanner.SolidShare, InfluencerPlanner.SolidFacing))
+                {
+                    solid++;
+                    break;
+                }
+            var hit = false;
+            foreach (var box in boxes)
+                if (HullCoverage.Covers(box, scan.Samples[i]))
+                {
+                    hit = true;
+                    break;
+                }
+            var whole = HullSampler.Whole(scan.Parts[i]);
+            perPart.TryGetValue(whole, out var tally);
+            perPart[whole] = (tally.Samples + 1, tally.Covered + (hit ? 1 : 0));
+            if (hit)
+                covered++;
+        }
+        // The least covered part big enough to matter (100 samples is about a square metre at the measuring grid).
+        var worst = perPart.Where(kv => kv.Value.Samples >= 100)
+            .Select(kv => (Part: kv.Key, Coverage: (double)kv.Value.Covered / kv.Value.Samples))
+            .DefaultIfEmpty().MinBy(w => w.Part == null ? 2.0 : w.Coverage);
+        var list = new JsonArray();
+        foreach (var (part, tally) in perPart.OrderByDescending(kv => kv.Value.Samples).Take(p["parts"]?.GetValue<int>() ?? 20))
+            list.Add(new JsonObject
+            {
+                ["part"] = part.Template.Id,
+                ["instance"] = part.InstanceId,
+                ["samples"] = tally.Samples,
+                ["coverage"] = Math.Round((double)tally.Covered / tally.Samples, 3),
+            });
+        return new JsonObject
+        {
+            ["coverage"] = scan.Samples.Count == 0 ? 0 : Math.Round((double)covered / scan.Samples.Count, 4),
+            ["solid"] = scan.Samples.Count == 0 ? 0 : Math.Round((double)solid / scan.Samples.Count, 4),
+            ["samples"] = scan.Samples.Count,
+            ["covered"] = covered,
+            ["logos"] = boxes.Count,
+            ["rays"] = scan.Rays,
+            ["spacing"] = Math.Round(scan.Spacing, 3),
+            ["scanMs"] = Math.Round(scanMs, 1),
+            ["length"] = Math.Round(axes.Length, 2),
+            ["radius"] = Math.Round(axes.Radius, 2),
+            ["worstPart"] = worst.Part == null ? null : new JsonObject
+            {
+                ["part"] = worst.Part.Template.Id,
+                ["instance"] = worst.Part.InstanceId,
+                ["coverage"] = Math.Round(worst.Coverage, 3),
+            },
+            ["parts"] = list,
         }.ToJsonString();
     }
 

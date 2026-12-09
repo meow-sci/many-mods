@@ -48,8 +48,8 @@ craft, or click a logo in the Vessel tab's list to move it.
 * **Auto Apply**: when on, every vessel you launch is branded with the selected brand at the chosen amount:
   * **Tasteful**: one logo on a small vessel, two (on opposite sides) on a large one.
   * **Tacky**: rings of logos round the hull, every logo of the brand in turn.
-  * **Influencer**: plastered everywhere: dozens of logos, overlapping, oversized, at odd angles, sometimes
-    mirrored.
+  * **Influencer**: plastered everywhere: up to 128 logos covering nearly the whole hull, side boosters and all,
+    overlapping, at odd angles, sometimes mirrored, each sized to the part it is on.
 * **Placing by Hand**: the size a logo starts at, how see-through the preview is, whether to keep placing after
   each click, and the keys place mode uses.
 

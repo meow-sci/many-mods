@@ -22,7 +22,8 @@ internal static class AutoBrander
     /// Replaces the vessel's auto-placed logos with a fresh random layout, preferring logos it did not wear last
     /// time; returns how many were placed.
     /// </summary>
-    public static int Apply(BrandingLayer layer, BrandTarget target, Brand brand, BrandingLevel level, out string message)
+    public static int Apply(BrandingLayer layer, BrandTarget target, Brand brand, BrandingLevel level, int seed,
+        out string message)
     {
         if (Program.GetMainCamera() is not { } camera)
         {
@@ -46,10 +47,13 @@ internal static class AutoBrander
             return 0;
         }
 
+        if (level == BrandingLevel.Influencer)
+            return ApplyInfluencer(layer, target, brand, logos, parts, axes, seed, out message);
+
         var shape = new VesselShape(axes.Length, axes.Radius, parts.Count);
         var recent = RecentLogos(layer, target, brand.Name, logos);
         var plan = AutoBrandPlanner.Plan(shape, logos.Select(l => new LogoInfo(l.Aspect, l.Orientation)).ToList(),
-            level, Random.Shared.Next(), recent);
+            level, seed, recent);
 
         var vehicleMatrix = target.MatrixAsmb2Ego(camera);
         if (!double4x4.Invert(vehicleMatrix, out var egoToVehicle))
@@ -63,15 +67,14 @@ internal static class AutoBrander
         if (!double.IsFinite(phase))
             phase = 0;
 
-        layer.RemoveFrom(target, autoOnly: true);
-        var placed = 0;
+        var fresh = new List<PlacedLogo>();
         foreach (var item in plan)
         {
             var logo = logos[item.LogoIndex];
             if (!TryHitHull(parts, in vehicleMatrix, axes, item, phase, out var hitPart, out var hitPosition,
                     out var hitNormal, out var hullRadius))
                 continue;
-            var (width, height, depth) = FitToHull(item, level, hullRadius);
+            var (width, height, depth) = FitToHull(item, hullRadius);
             if (Math.Max(width, height) < MinLogoMetres)
                 continue; // landed on a thin strut or antenna: too small to see
 
@@ -97,14 +100,74 @@ internal static class AutoBrander
             };
             if (!layer.TryAnchor(target, hitPart, placedLogo))
                 continue;
-            layer.Add(placedLogo);
-            placed++;
+            fresh.Add(placedLogo);
         }
+        layer.ReplaceAuto(target, fresh);
+        var placed = fresh.Count;
         message = $"{brand.Name}: {placed} logo(s) on {target.Name} ({Describe(level)}).";
         Console.WriteLine($"influenced: auto-brand {message} (planned {plan.Count}, "
                           + $"{axes.Length:0.0} m long, r {axes.Radius:0.00} m)");
         return placed;
     }
+
+    /// <summary>
+    /// Influencer: samples the hull (<see cref="HullSampler"/>) and lets <see cref="InfluencerPlanner"/> cover it, each
+    /// logo laid exactly where its sample's ray met the hull.
+    /// </summary>
+    private static int ApplyInfluencer(BrandingLayer layer, BrandTarget target, Brand brand, List<BrandLogo> logos,
+        PartTree parts, VesselAxes axes, int seed, out string message)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var scan = HullSampler.Scan(parts, axes, HullSampler.PlanViews, HullSampler.PlanRays);
+        var scanMs = watch.Elapsed.TotalMilliseconds;
+        var plan = InfluencerPlanner.Plan(scan.Samples, HullSampler.ToVec(axes.LongAxis),
+            HullSampler.ToVec(VesselGeometry.VesselUp), axes.Length * 0.35,
+            logos.Select(l => new LogoInfo(l.Aspect, l.Orientation)).ToList(), seed, out var coverage);
+
+        var planMs = watch.Elapsed.TotalMilliseconds - scanMs;
+        var fresh = new List<PlacedLogo>();
+        var identity = double4x4.Identity;
+        foreach (var patch in plan)
+        {
+            var part = scan.Parts[patch.SampleIndex];
+            var (position, normal) = scan.Local[patch.SampleIndex];
+            var upAsmb = patch.UprightToVessel ? VesselGeometry.VesselUp : axes.LongAxis;
+            if (!VesselGeometry.TryDirectionInPart(in identity, part, upAsmb, out var up))
+                continue;
+            var logo = logos[patch.LogoIndex];
+            var placedLogo = new PlacedLogo
+            {
+                Brand = brand.Name,
+                LogoFile = logo.FileName,
+                ImagePath = logo.Path,
+                PartTemplateId = part.Template.Id,
+                Position = position,
+                Normal = normal,
+                Up = up,
+                RollDeg = patch.RollDeg,
+                FlipX = patch.FlipX,
+                FlipY = patch.FlipY,
+                Width = patch.Width,
+                Height = patch.Height,
+                Depth = patch.Depth,
+                Auto = true,
+            };
+            if (!layer.TryAnchor(target, part, placedLogo))
+                continue;
+            fresh.Add(placedLogo);
+        }
+        layer.ReplaceAuto(target, fresh);
+        var placed = fresh.Count;
+        message = $"{brand.Name}: {placed} logo(s) on {target.Name} ({Describe(BrandingLevel.Influencer)}).";
+        LastTimings = $"scan {scanMs:0} ms ({scan.Rays} rays, {scan.Samples.Count} samples), plan {planMs:0} ms, "
+                      + $"place {watch.Elapsed.TotalMilliseconds - scanMs - planMs:0} ms";
+        Console.WriteLine($"influenced: auto-brand {message} (planned {plan.Count} to cover {coverage:P0} of "
+                          + $"{scan.Samples.Count} hull samples, {scan.Rays} rays, {watch.Elapsed.TotalMilliseconds:0} ms)");
+        return placed;
+    }
+
+    /// <summary>Where the last Influencer brand spent its time (for the agent command).</summary>
+    public static string LastTimings { get; private set; } = "";
 
     public static string Describe(BrandingLevel level) => level switch
     {
@@ -115,19 +178,17 @@ internal static class AutoBrander
 
     /// <summary>
     /// Shrinks a planned logo to the hull it actually landed on. The plan sizes logos from the vessel's bounding box,
-    /// whose girth side boosters, trusses and panels inflate far past the hull's: on such a vessel an "oversized"
-    /// logo is several times the hull, which then shows only the middle of the image. Across the hull a logo may
-    /// span <see cref="AcrossPerHullRadius"/> hull radii (twice that, measured on its longer side, for influencer).
+    /// whose girth side boosters, trusses and panels inflate far past the hull's: on such a vessel a logo would be
+    /// several times the hull, which then shows only the middle of the image. Across the hull a logo may span
+    /// <see cref="AcrossPerHullRadius"/> hull radii.
     /// </summary>
-    internal static (double Width, double Height, double Depth) FitToHull(PlannedLogo item, BrandingLevel level,
-        double hullRadius)
+    internal static (double Width, double Height, double Depth) FitToHull(PlannedLogo item, double hullRadius)
     {
         var (width, height, depth) = (item.Width, item.Height, item.Depth);
         if (!(hullRadius > 0) || !double.IsFinite(hullRadius))
             return (width, height, depth);
-        var influencer = level == BrandingLevel.Influencer;
-        var across = influencer ? Math.Max(width, height) : Math.Min(width, height);
-        var cap = AcrossPerHullRadius * hullRadius * (influencer ? 2.0 : 1.0);
+        var across = Math.Min(width, height);
+        var cap = AcrossPerHullRadius * hullRadius;
         if (across > cap)
         {
             var shrink = cap / across;

@@ -19,8 +19,8 @@ assembly `MeowSci.Influenced`.
 | Path | What it is |
 | --- | --- |
 | `Influenced.csproj` | the mod (all of `src/`), staged to `artifacts/stage/influenced` |
-| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, by level), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders), `BuiltInBrands` (shipped brands, installed once) |
-| `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save; `BrandingLayer.Editor.cs` the editor's craft and designs), `BrandTarget` (a vessel or the editor's craft), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `DesignHooks` (design save and load), `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
+| `src/Core/` | game-free: `LogoShape` (aspect to horizontal/vertical/square, PNG header), `AutoBrandPlanner` (how many logos where, tasteful and tacky), `HullCoverage` (`InfluencerPlanner`, logo boxes on hull samples), `PlacementPose` (place-mode keys), `InfluencedSettings`, `BrandStore` (brand folders), `BuiltInBrands` (shipped brands, installed once) |
+| `src/Game/` | `InfluencedRuntime` (owns everything), `BrandingLayer` (placed logos: resolve, compose, draw, save; `BrandingLayer.Editor.cs` the editor's craft and designs), `BrandTarget` (a vessel or the editor's craft), `PlacedLogo`/`PlacedLogoFile`, `PlacementMode`, `AutoBrander` + `LaunchHooks`, `HullSampler` (rays at the hull), `DesignHooks` (design save and load), `InputHooks`, `FrameHook`, `VesselGeometry`, `AgentCommands` |
 | `src/Ui/` | `MainWindow` (a partial class per tab: Brands, Vessel, Settings), `ThumbnailCache` (ImGui logo thumbnails), `OsFolder` (opens a folder in the OS file browser) |
 | `brands/RocketWerkz/` | the built-in brand's PNGs, shipped as `brands/` in the mod folder (`ModContent` in the project) |
 | `tests/Influenced.Tests` | game-free checks of `src/Core` and `SharedFileLibrary`; run in CI |
@@ -182,7 +182,8 @@ bottom edge (measured after the tab strip). Sizes are in font heights, so they f
 
 # Auto placement
 
-`AutoBrandPlanner.Plan` is deterministic for a seed, and `AutoBrander` passes a fresh random seed on every
+Tasteful and tacky plan on the vessel's bounding cylinder (`AutoBrandPlanner`); influencer plans on the hull itself
+(`InfluencerPlanner`, below). Both are deterministic for a seed, and `AutoBrander` passes a fresh random seed on every
 apply, so re-branding a vessel gives a new layout. It also passes `recent`: the brand's logos the vessel wears
 from its last auto-brand (matched by file name). Tasteful picks its logo outside `recent` (best-fitting shape
 first, ties at random) and tacky starts its shuffled cycle with logos outside it, so a re-brand changes
@@ -200,6 +201,31 @@ A vessel counts as large at 12 m or more, or 15 parts or more. `AutoBrander` mea
 nudges along the axis on a miss, then sizes the logo again against the hull radius found there. The bounding
 box overstates the girth of vessels with side boosters or trusses, and `FitToHull` keeps oversized logos to a
 couple of hull widths. Logos smaller than 0.2 m (a strut hit) are dropped.
+
+## Influencer: covering the hull
+
+Spreading logos over the bounding cylinder lands most of them on the core and leaves side boosters bare (the zimple
+rocket, a core with two radial solid boosters, measured 69% covered on average over seeds 1 to 5, one booster's
+lower half as low as 0.3%). Influencer works from the hull instead:
+
+1. `HullSampler.Scan` casts a grid of parallel rays perpendicular to the long axis from 8 directions round it (6,000
+   rays at most; the spacing grows on a big craft), with the identity matrix so hits are in the craft's assembly
+   frame. In each grid row, a run of neighbouring hits on the same whole part with no jump in depth is one body
+   as that view saw it (the core, a booster); half the run's width is the body's radius, and a sample's centrality
+   is how far it is from the run's middle. Runs under 0.2 m radius (pipes, struts) are left out.
+2. `InfluencerPlanner.Plan` (game-free) picks a bare sample at random (uniform, so bodies get logos in proportion to
+   their bare area, preferring centrality 0.6 or less), sizes a random logo to the body under it (1.6 to 2.6 body
+   radii across, its shape deciding the rest, up to 60 degrees of roll, sometimes mirrored, depth two radii), shrinks
+   it to stay between the hull's ends along the axis (so nothing spills onto the launch pad), and marks the samples
+   its box paints. It counts only the middle 80% of a logo where the hull faces it by 0.4 (margins are often
+   transparent and edges fade on the curve). It stops at 97% of the samples or 128 logos (10 at least).
+3. `AutoBrander` lays each logo exactly where its sample's ray met the hull, then `BrandingLayer.ReplaceAuto`
+   swaps the old auto logos for the new ones and frees unused images once, so a re-brand does not re-upload images
+   both layouts use.
+
+On zimple this covers 96% (90% solid) with 128 logos, every booster part 91% or more; planning takes about 0.2 s
+(the scan is most of it) and the logos cost 0.05 ms CPU and 0.1 ms GPU a frame. `influenced.coverage` measures any
+craft the same way with 12 views and 24,000 rays. Box coverage counts a logo's transparent pixels as covered.
 
 # Build and check
 

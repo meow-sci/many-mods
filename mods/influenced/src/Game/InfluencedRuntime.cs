@@ -120,7 +120,8 @@ internal sealed class InfluencedRuntime : IDisposable
         => AutoBrand(BrandTarget.Of(vehicle), brand, level);
 
     /// <summary>Brands <paramref name="target"/> (a vessel, or the editor's craft) like <see cref="AutoBrand(Vehicle, Brand?, BrandingLevel?)"/>.</summary>
-    public int AutoBrand(BrandTarget target, Brand? brand = null, BrandingLevel? level = null)
+    /// <param name="seed">The layout's random seed (tests); null for a fresh one.</param>
+    public int AutoBrand(BrandTarget target, Brand? brand = null, BrandingLevel? level = null, int? seed = null)
     {
         brand ??= Brands.Find(_settings.CurrentBrand);
         if (brand == null)
@@ -128,7 +129,8 @@ internal sealed class InfluencedRuntime : IDisposable
             LastAutoBrand = "No brand chosen: create one and set it as the current brand.";
             return 0;
         }
-        var count = AutoBrander.Apply(Layer, target, brand, level ?? _settings.AutoApplyLevel, out var message);
+        var count = AutoBrander.Apply(Layer, target, brand, level ?? _settings.AutoApplyLevel, seed ?? Random.Shared.Next(),
+            out var message);
         LastAutoBrand = message;
         return count;
     }

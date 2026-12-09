@@ -12,7 +12,8 @@ status: stable
 
 `mods/influenced/ksa-agent.json` builds `Influenced.slnx`, deploys `artifacts/stage/influenced`, copies
 `tests/game/logos` to `<instance>/influenced-test-logos` and installs `tests/game/vehicles` (`simple-capsule-1`,
-small; `flexo-1i`, large; both copied from sky-fawkes).
+small; `flexo-1i`, large; both copied from sky-fawkes; `zimple`, a capsule core with two radially attached solid
+boosters, from the owner).
 
 ```sh
 harness/ksa-agent --mod influenced launch --build
@@ -29,7 +30,8 @@ harness/ksa-agent stop
 | `influenced.state` | `shape` (worst drawn-size error and corner skew over live logos; each logo's `drawn` size), data folder, settings, brands and logos (`logoCount`), `gameProfiler` (the profiler rows: registered, recording, and per row its last and average ms), window (`windowVisible`, `windowTab`, `windowRect` and `ui`, the centre of every button-row button by label without
 spaces, both in game-window pixels as `ui.pointer` takes them; `thumbnails` on the GPU, `thumbnailsInView` asked for in the last frame), place mode (`placingActive`, logo, pose, hovered vessel, `replacing`: the id of a logo being placed again), `highlighted` (the logo tinted red this frame), `logoPaneOverflow` (pixels the Brands tab's logo pane reached below the window body; 0 when it fits), the Vessel tab's first rows in `ui` as `vesselRow<i>` and `vesselRemove<i>`, `currentBrand` (`name`, `logoCount`; check a test brand through it, not `brands.0`, since the built-in RocketWerkz sorts among them), every placed logo (`placedCount`, `liveCount`, `logosByVessel`; per logo also `hidden`, `position`, `treePath`, and `screen`: its centre in game-window pixels, to aim `ui.pointer` at a hull), `editor` (`open`, `design`, `parts`, `logoCount`, `liveCount`, `dropped`, `logosByPart` by editor part id, its `logos` with editor `partId`, `hidden`, `width`, `rollDeg`, `position` and `screen`), last auto-brand message, `lastDesignEvent`, `lastSaveEvent` (the last game save, load or new world: "Saved N logo(s) with the game save.", "Loaded N ...", "World replaced."), renderer error |
 | `influenced.setup` | creates a brand and copies a folder of PNGs into it (a relative `pngDir` is under the game's user-data folder); sets current brand, auto apply, level, size, window, its `tab` and `windowPos` (top-left corner, so a scenario can move it clear of what it photographs) and `thumbScale` (Thumb Size in font heights); `copies` makes a big brand, `removeBrand` cleans one up |
-| `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`) |
+| `influenced.brand` | auto-brands the controlled vessel now, or the editor's craft while the editor is open (`level`, `brand`, `seed` for a repeatable layout); returns `placed`, `ms` and, for influencer, `timings` (scan, plan, place) |
+| `influenced.coverage` | how much of a craft's hull its logos cover: `coverage` (inside a logo box, facing it by 0.2, the shader's cutoff), `solid` (middle 80%, facing by 0.4), `samples`, `rays`, `scanMs`, per whole part `parts` and the least covered part of 100 samples or more, `worstPart` (`vehicle`, `parts`) |
 | `influenced.clear` | removes the logos of one vessel or of all |
 | `influenced.place` | starts place mode with a logo, as clicking its thumbnail does (on the editor's craft while the editor is open) |
 | `influenced.key` | sends a key press and release through `GameSettings.OnKeyAll`, so the real key hook answers (`ui.keys` only reaches ImGui) |
@@ -120,6 +122,15 @@ passed.
 To see the editor itself, grab the game window with Win32 `PrintWindow(hwnd, hdc, 3)` (`PW_RENDERFULLCONTENT`):
 it reads the window's own content even when something covers it, after `ui.set {"visible": true}`. A desktop
 grab (ffmpeg `gdigrab`) shows whatever is on top of the game instead.
+
+# The influencer-coverage scenario
+
+`tests/game/scenarios/influencer-coverage.json` spawns zimple on the pad, brands it at influencer with seeds 1 and 2
+(RocketWerkz) and measures it with `influenced.coverage`: at least 92% covered, 85% solid (seed 1) and every part of
+100 samples or more at least 50% (the engine bells are the least covered, about 61%), planned in under a second.
+Last run 2026-12-09: 34 of 34 steps passed; seed 1 covered 96% (90% solid) with 128 logos, scan 180 ms, plan
+4 to 35 ms, place 37 ms (257 ms the first time, uploading images). The same rocket with the old cylinder plan
+measured 69% (56% solid) on average over seeds 1 to 5.
 
 # The Vessel tab scenario
 

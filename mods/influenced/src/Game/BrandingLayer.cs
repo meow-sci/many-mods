@@ -156,6 +156,24 @@ internal sealed partial class BrandingLayer : IDisposable
         return doomed.Count;
     }
 
+    /// <summary>
+    /// Swaps <paramref name="target"/>'s auto-placed logos for <paramref name="fresh"/> (anchored already). Images the
+    /// new layout still uses stay on the graphics card: removing first and adding after would free and upload each again.
+    /// </summary>
+    public void ReplaceAuto(BrandTarget target, IReadOnlyList<PlacedLogo> fresh)
+    {
+        if (target.IsEditor)
+            _editorLogos.RemoveAll(l => l.Auto);
+        else
+        {
+            var id = target.Id;
+            _logos.RemoveAll(l => l.Auto && l.VehicleId == id);
+        }
+        foreach (var logo in fresh)
+            Add(logo);
+        Reconcile();
+    }
+
     /// <summary>Fills <paramref name="into"/> with the logos on <paramref name="target"/> (cleared first).</summary>
     public void LogosOn(BrandTarget target, List<PlacedLogo> into)
     {

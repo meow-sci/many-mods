@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Overview](overview.md): Influencer plans on samples of the hull (`HullSampler`, `InfluencerPlanner`) instead of the bounding cylinder, so side boosters are covered; `ReplaceAuto`. [Testing Influenced in the game](game-tests.md) adds the zimple vehicle, the `influencer-coverage` scenario, `influenced.coverage` and `influenced.brand`'s `seed`, `ms` and `timings`.
 * **Update**: [Overview](overview.md): the logo pane fits the window at any Thumb Size; Create Brand and Import Image... (renamed); the import window in the console style. [Testing Influenced in the game](game-tests.md) adds `logoPaneOverflow` and `thumbScale`, and the window scenario checks the biggest previews.
 * **Update**: [Branding in the vehicle editor](vehicle-editor.md), [Overview](overview.md): place mode works in the editor, and placing a logo again from the Vessel tab too; [Testing Influenced in the game](game-tests.md) adds the `editor-place` scenario and each logo's `screen` point.
 * **Update**: [Overview](overview.md): the Vessel tab's rows highlight their logo in red, place it again on a click (`BeginReplace`), and remove it with a yellow X. [Testing Influenced in the game](game-tests.md) adds the `vessel-tab` scenario, the `highlighted`, `replacing`, `hidden`, `position` and `vesselRow` state, and `windowPos`.
