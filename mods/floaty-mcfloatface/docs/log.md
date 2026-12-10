@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The zero-g indicators](indicators.md): the great white's fins get atlas slices sized to their span (the tail lobes' texture was stretched).
 * **Update**: [The zero-g indicators](indicators.md): the great white's body ends inside its tail fins' root.
 * **Update**: [The zero-g indicators](indicators.md), [overview](overview.md), [cabin](cabin.md) and [game tests](game-tests.md): one dropdown entry per model and one part per press; the Place Camera in IVA button; scenarios updated.
 * **Update**: [The zero-g indicators](indicators.md): the great white's dorsal fin root sunk into the body (it had a gap at the front); a side preview.

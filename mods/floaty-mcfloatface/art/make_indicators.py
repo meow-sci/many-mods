@@ -257,6 +257,10 @@ def kiwi_half():
 
 SHARK_L = 0.17
 SHARK_TAIL_S = 0.03   # where the tail fins root, and the body ends
+# Each fin's u range in the atlas strip v 0.75..1 (256 texels round every fin): sized to its span so a texel covers
+# about as much along the fin as round it (equal slices of 0.24 stretched the tail lobes about 2:1 along the span).
+SHARK_FIN_U = {"dorsal": (0.0, 0.16), "pectoral+": (0.17, 0.32), "pectoral-": (0.33, 0.48),
+               "tail-upper": (0.49, 0.71), "tail-lower": (0.72, 0.88)}
 SHARK_PROFILE = [(0.0, 0.0055), (0.05, 0.0062), (0.16, 0.0105), (0.32, 0.0185), (0.5, 0.0255), (0.62, 0.0275),
                  (0.74, 0.0262), (0.84, 0.0215), (0.91, 0.0165), (0.96, 0.0108), (0.99, 0.005), (1.0, 0.0)]
 
@@ -307,14 +311,14 @@ def shark():
         loft(b, sections, u_range, (0.75, 1.0))
 
     top = shark_point(0.56, math.pi, inset=0.004)
-    fin(top, (-0.42, 0, 0.91), 0.042, 0.046, 0.007, 0.014, (0, 1, 0), (0.0, 0.24), sink=0.4)
-    for side, u0 in ((1, 0.25), (-1, 0.5)):
+    fin(top, (-0.42, 0, 0.91), 0.042, 0.046, 0.007, 0.014, (0, 1, 0), SHARK_FIN_U["dorsal"], sink=0.4)
+    for side, key in ((1, "pectoral+"), (-1, "pectoral-")):
         root = shark_point(0.68, side * 0.36 * math.pi, inset=0.004)
-        fin(root, (-0.38, side * 0.82, -0.42), 0.036, 0.03, 0.007, 0.012, (0.25, -side * 0.1, 1.0), (u0, u0 + 0.24))
+        fin(root, (-0.38, side * 0.82, -0.42), 0.036, 0.03, 0.007, 0.012, (0.25, -side * 0.1, 1.0), SHARK_FIN_U[key])
     tail = shark_point(SHARK_TAIL_S, math.pi / 2, inset=0.0)
     tail = Vector((tail.x + 0.002, 0, shark_point(SHARK_TAIL_S, 0).z + 0.006))
-    fin(tail, (-0.72, 0, 0.69), 0.054, 0.03, 0.006, 0.006, (0, 1, 0), (0.75, 0.86))
-    fin(tail, (-0.62, 0, -0.78), 0.034, 0.026, 0.007, 0.004, (0, 1, 0), (0.86, 0.95))
+    fin(tail, (-0.72, 0, 0.69), 0.054, 0.03, 0.006, 0.006, (0, 1, 0), SHARK_FIN_U["tail-upper"])
+    fin(tail, (-0.62, 0, -0.78), 0.034, 0.026, 0.007, 0.004, (0, 1, 0), SHARK_FIN_U["tail-lower"])
     for side in (1, -1):
         theta = side * 0.62 * math.pi
         p = shark_point(0.875, theta)
@@ -844,8 +848,15 @@ def shark_textures():
     colour *= (1 - 0.35 * gills)[:, :, None]
     # Fins (v >= 0.75): grey, a lighter edge at the tip; pectoral undersides pale. Eyes: glossy black.
     fv = (v - 0.75) / 0.25
-    fin_colour = grey[None, None, :] * (0.92 + 0.12 * smoothstep(0.7, 1.0, (u % 0.25) / 0.24))[:, :, None]
-    under = ((u >= 0.25) & (u < 0.75) & (fv > 0.5))[:, :, None]
+    span = np.zeros_like(u)  # 0 at each fin's root, 1 at its tip
+    for lo, hi in SHARK_FIN_U.values():
+        span = np.where((u >= lo) & (u < hi), (u - lo) / (hi - lo), span)
+    fin_colour = grey[None, None, :] * (0.92 + 0.12 * smoothstep(0.7, 1.0, span))[:, :, None]
+    pectoral = np.zeros_like(u, dtype=bool)
+    for key in ("pectoral+", "pectoral-"):
+        lo, hi = SHARK_FIN_U[key]
+        pectoral |= (u >= lo) & (u < hi)
+    under = (pectoral & (fv > 0.5))[:, :, None]
     fin_colour = np.where(under, white[None, None, :] * 0.95, fin_colour)
     eyes = (u >= 0.955) & ~body
     fin_colour = np.where(eyes[:, :, None], np.array([0.02, 0.02, 0.025])[None, None, :], fin_colour)

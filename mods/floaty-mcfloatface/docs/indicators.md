@@ -108,6 +108,9 @@ The harness `indicators` scenario puts one of each outside the pod in sunlight, 
   dorsal fin lifted off the body at its leading edge; `fin(sink=...)` continues the root section into the body.
   `art/previews/shark-side.png` is a straight side view for checking it. Likewise the body ends inside the tail
   fins' root (`SHARK_TAIL_S`); run further back, its blunt end poked out between the two lobes.
+* **Fins get atlas room by size.** Every shark fin shares the strip v 0.75 to 1 (256 texels round each), so its u
+  slice sets the texels along it: `SHARK_FIN_U` sizes each slice to its span (equal 0.24 slices left the tail lobes
+  with half the texels per millimetre along as round, and the grain streaked).
 * **Plush is thick.** Fins under a third of their chord thick look like paper or pins in game; the script makes them
   34 to 40 % of the chord with a 3 mm minimum, and the kiwi shark's legs short and fat with rounded feet.
 * **Orientation is random.** Released indicators tumble; the showroom keeps the pod's frame, so the shark may show
