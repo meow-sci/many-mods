@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-09
+* **Update**: [Shared code](shared-code.md) lists `shared/IvaRendering` (unscience's `IvaForceRender`, moved out of `ksa-abstractions.lib`, and the new per-vehicle `VehicleInteriorRender`), used by unscience and the new floaty-mcfloatface mod.
 * **Update**: [Shared code](shared-code.md) lists the new `shared/GameProfiler` module (a mod's rows in the game's profiler), first used by influenced.
 
 ## 2026-12-08

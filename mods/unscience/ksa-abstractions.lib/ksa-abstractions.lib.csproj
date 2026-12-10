@@ -12,6 +12,7 @@
 
   <Import Project="$(RepoRoot)shared/KsaAbstractions/KsaAbstractions.props" />
   <Import Project="$(RepoRoot)shared/MediaLibrary/MediaLibrary.props" />
+  <Import Project="$(RepoRoot)shared/IvaRendering/IvaRendering.props" />
 
   <ItemGroup>
     <HostAssembly Include="Planet.Render.Core;Brutal.Concurrency;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
