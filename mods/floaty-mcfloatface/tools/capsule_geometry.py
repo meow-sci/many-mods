@@ -127,6 +127,34 @@ class Cylinder:
         return math.hypot(dx, dr)
 
 
+class Capsule:
+    """A KSA <Capsule>: centre, XYZ Euler rotation, LengthY (the segment between the two cap centres, along the
+    shape's local Y, as Bepu's Capsule.Length) and Radius."""
+
+    def __init__(self, key, centre, euler, length, radius, note=""):
+        self.key, self.centre, self.euler, self.length, self.radius, self.note = (
+            key, tuple(centre), tuple(euler), length, radius, note)
+
+    def _ends(self):
+        axis = rotate(quat_from_xyz(self.euler), (0.0, self.length / 2, 0.0))
+        return (tuple(c - a for c, a in zip(self.centre, axis)), tuple(c + a for c, a in zip(self.centre, axis)))
+
+    def corners(self):
+        """Points on the surface far enough out to bound it: each cap centre pushed out along six directions."""
+        for end in self._ends():
+            for axis in range(3):
+                for sign in (-1, 1):
+                    yield tuple(c + (sign * self.radius if i == axis else 0.0) for i, c in enumerate(end))
+
+    def distance_outside(self, p):
+        a, b = self._ends()
+        ab = tuple(y - x for x, y in zip(a, b))
+        ap = tuple(y - x for x, y in zip(a, p))
+        t = max(0.0, min(1.0, sum(u * v for u, v in zip(ab, ap)) / max(sum(u * u for u in ab), 1e-12)))
+        nearest = tuple(x + t * d for x, d in zip(a, ab))
+        return max(0.0, math.dist(p, nearest) - self.radius)
+
+
 def outside_hull(points, tolerance):
     """The worst amount (metres) by which any point lies outside the stock hull's cone and end planes."""
     worst = 0.0

@@ -23,16 +23,17 @@ public static class CabinLayout
     /// <summary>Mass of one tin, also authored in the part XML.</summary>
     public const double SardineMassKg = 0.06;
 
-    /// <summary>Points in open cabin air, above the seats and in front of the instrument panel, each at least 19 cm
-    /// from every collider (a tin is 30 cm long, so it starts clear whatever way it faces).</summary>
+    /// <summary>Points in open cabin air, clear of the seated kittens: in front of the instrument panel and above the
+    /// seat backs, each at least 17 cm from every collider (a tin is 30 cm long, so it starts clear whatever way it
+    /// faces) and 33 cm from each other. A press uses them in this order.</summary>
     public static readonly (double X, double Y, double Z)[] SpawnPoints =
     [
         new(-0.25, 0.0, -0.50),
-        new(-0.30, 0.35, -0.45),
-        new(-0.30, -0.35, -0.45),
-        new(-0.60, 0.0, -0.70),
         new(0.0, 0.25, -0.30),
         new(0.0, -0.25, -0.30),
+        new(-0.60, 0.0, -0.70),
+        new(-0.75, 0.30, -0.75),
+        new(-0.75, -0.30, -0.75),
     ];
 
     /// <summary>The zero-g indicators the window offers. One press releases <see cref="Indicator.Batch"/>, one part

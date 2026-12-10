@@ -17,7 +17,11 @@ The shapes, in the pod's assembly frame (see capsule_geometry.py and ../docs/col
 * the heat-shield end, the instrument-panel bulkhead and a solid nose plug (the docking tunnel is closed);
 * floor plates at the floor grates;
 * one oriented box per large interior prop (seats, headrests, consoles, instrument panels, sticks, levers, the bag),
-  each the prop mesh's own bounding box placed and turned exactly as the stock interior places it.
+  each the prop mesh's own bounding box placed and turned exactly as the stock interior places it;
+* a capsule per seat for the kitten sitting in it (assumed always seated: colliders cannot change at run time),
+  from the interior's IVASeat rows (CoreIVASpaceAGameData.xml) and the game's seated-kitten offset;
+* a slab behind each window, its cabin face on the window glass (fitted to the stock glass mesh): the windows sit in
+  wells below the hull's cone, where the hull ring does not reach.
 """
 
 import argparse
@@ -30,7 +34,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from capsule_geometry import (Box, Cylinder, fmt, outside_hull, quat_from_axes, quat_from_xyz, quat_to_xyz,  # noqa: E402
+from capsule_geometry import (Box, Capsule, Cylinder, fmt, outside_hull, quat_from_axes, quat_from_xyz, quat_to_xyz,  # noqa: E402
                               r_out, rotate)
 
 MOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,6 +54,51 @@ PROPS = ("ChairA", "ChairAHeadrest", "CentralConsoleA", "ConsoleAPanelA", "Conso
          "ConsoleAPanelD", "ConsoleAPanelE", "ConsoleAPanelF", "JoystickA", "ThrottleABase", "InternalLeverABase",
          "UtilityBagA")
 MIN_PROP_THICKNESS = 0.04  # thin panels get at least this much depth, so a fast sardine does not tunnel through
+
+# The seated kitten: KSA.KittenLocomotionTuning.SeatedOffset puts the model origin 0.63 m below the IVASeat position
+# along the seat's up axis, and KSA.CrewPortraitPanel takes the eyes 0.7552 m above that origin. The capsule runs from
+# just above the origin to the top of the head, a little behind the seat position (the body, not the eyes).
+SEATED_OFFSET_UP = -0.63
+KITTEN_BOTTOM, KITTEN_TOP = 0.10, 0.95  # metres above the seated model origin
+KITTEN_RADIUS = 0.17
+KITTEN_BACK = 0.03  # metres behind the seat position, along -forward
+
+# Window slabs: the glass's extent plus this margin on each side, this thick, the cabin face this far behind the
+# glass surface's innermost point (the glass is slightly curved).
+WINDOW_MARGIN, WINDOW_THICKNESS, WINDOW_INSET = 0.01, 0.04, 0.0
+
+
+def mesh_vertices(js, binary, name):
+    mesh = next((m for m in js["meshes"] if m.get("name") == name), None)
+    if mesh is None:
+        raise SystemExit(f"mesh {name} not found")
+    out = []
+    for prim in mesh["primitives"]:
+        acc = js["accessors"][prim["attributes"]["POSITION"]]
+        view = js["bufferViews"][acc["bufferView"]]
+        offset = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        stride = view.get("byteStride", 12)
+        out += [struct.unpack_from("<3f", binary, offset + i * stride) for i in range(acc["count"])]
+    return out
+
+
+def eigen3(m):
+    """Jacobi eigen-decomposition of a symmetric 3x3 matrix: (eigenvalues, eigenvectors)."""
+    a = [row[:] for row in m]
+    v = [[1.0 if i == j else 0.0 for j in range(3)] for i in range(3)]
+    for _ in range(60):
+        p, q = max(((0, 1), (0, 2), (1, 2)), key=lambda pq: abs(a[pq[0]][pq[1]]))
+        if abs(a[p][q]) < 1e-15:
+            break
+        theta = 0.5 * math.atan2(2 * a[p][q], a[q][q] - a[p][p])
+        c, s = math.cos(theta), math.sin(theta)
+        for k in range(3):
+            a[k][p], a[k][q] = c * a[k][p] - s * a[k][q], s * a[k][p] + c * a[k][q]
+        for k in range(3):
+            a[p][k], a[q][k] = c * a[p][k] - s * a[q][k], s * a[p][k] + c * a[q][k]
+        for k in range(3):
+            v[k][p], v[k][q] = c * v[k][p] - s * v[k][q], s * v[k][p] + c * v[k][q]
+    return [a[i][i] for i in range(3)], [tuple(v[k][i] for k in range(3)) for i in range(3)]
 
 
 def load_glb(path):
@@ -154,10 +203,72 @@ def props(content_dir, game_dir):
     return shapes
 
 
+def seats(content_dir):
+    """A capsule along each IVASeat's up axis where its kitten sits."""
+    root = ET.parse(os.path.join(content_dir, "CoreIVASpaceAGameData.xml")).getroot()
+    part = next(p for p in root.findall("Part") if p.get("Id") == "CoreIVASpaceA_Prefab_MediumCapsuleA")
+    shapes = []
+    for seat in part.iter("IVASeat"):
+        def vec(tag, default):
+            e = seat.find(tag)
+            return tuple(float(e.get(a, 0.0)) for a in "XYZ") if e is not None else default
+        position, forward, up = vec("Position", (0.0, 0.0, 0.0)), vec("ForwardAxis", (1.0, 0.0, 0.0)), vec("UpAxis", (0.0, 0.0, -1.0))
+        n = math.sqrt(sum(c * c for c in up))
+        up = tuple(c / n for c in up)
+        n = math.sqrt(sum(c * c for c in forward))
+        forward = tuple(c / n for c in forward)
+        origin = tuple(p + u * SEATED_OFFSET_UP for p, u in zip(position, up))
+        mid = (KITTEN_BOTTOM + KITTEN_TOP) / 2
+        centre = tuple(o + u * mid - f * KITTEN_BACK for o, u, f in zip(origin, up, forward))
+        # Bepu's capsule axis is local Y: the rotation takes local Y to the seat's up axis.
+        side = tuple(forward[(i + 1) % 3] * up[(i + 2) % 3] - forward[(i + 2) % 3] * up[(i + 1) % 3] for i in range(3))
+        euler = quat_to_xyz(quat_from_axes(forward, up, side))
+        key = "Kitten" + seat.get("Key").rsplit("_", 1)[-1].replace("Seat", "")
+        shapes.append(Capsule(key, centre, euler, KITTEN_TOP - KITTEN_BOTTOM - 2 * KITTEN_RADIUS, KITTEN_RADIUS,
+                              "a seated kitten"))
+    return shapes
+
+
+def windows(game_dir):
+    """A slab behind each pane of the stock window glass, its cabin face on the glass."""
+    js, binary = load_glb(os.path.join(game_dir, "Content", "Core", "Meshes", "CoreIVASpaceA_MeshAtlas.glb"))
+    glass = mesh_vertices(js, binary, "CoreIVASpaceA_Subpart_MediumCapsuleAWindowGlass")
+    shapes = []
+    for name, sign in (("WindowA", 1), ("WindowB", -1)):
+        pts = [p for p in glass if p[1] * sign > 0]
+        c = tuple(sum(p[i] for p in pts) / len(pts) for i in range(3))
+        cov = [[sum((p[i] - c[i]) * (p[j] - c[j]) for p in pts) for j in range(3)] for i in range(3)]
+        values, vectors = eigen3(cov)
+        order = sorted(range(3), key=lambda i: values[i])
+        normal, minor, major = (vectors[i] for i in order)
+        dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+        if dot(normal, (0.0, c[1], c[2])) < 0:  # outward: away from the pod's axis
+            normal = tuple(-x for x in normal)
+        cross = tuple(major[(i + 1) % 3] * minor[(i + 2) % 3] - major[(i + 2) % 3] * minor[(i + 1) % 3] for i in range(3))
+        if dot(cross, normal) < 0:
+            minor = tuple(-x for x in minor)
+        rel = [tuple(p[i] - c[i] for i in range(3)) for p in pts]
+        along_a, along_b, depth = ([dot(r, axis) for r in rel] for axis in (major, minor, normal))
+        inner = min(depth) - WINDOW_INSET
+        mid_a, mid_b = (max(along_a) + min(along_a)) / 2, (max(along_b) + min(along_b)) / 2
+        centre = tuple(c[i] + major[i] * mid_a + minor[i] * mid_b + normal[i] * (inner + WINDOW_THICKNESS / 2)
+                       for i in range(3))
+        lengths = (max(along_a) - min(along_a) + 2 * WINDOW_MARGIN, max(along_b) - min(along_b) + 2 * WINDOW_MARGIN,
+                   WINDOW_THICKNESS)
+        shapes.append(Box(name, centre, lengths, quat_to_xyz(quat_from_axes(major, minor, normal)), "behind the window glass"))
+    return shapes
+
+
 def to_xml(shapes):
     lines = [BEGIN]
     for s in shapes:
-        if isinstance(s, Cylinder):
+        if isinstance(s, Capsule):
+            c, e = s.centre, s.euler
+            lines.append(
+                f'<Capsule Key="{s.key}"><LocationAsmb X="{fmt(c[0])}" Y="{fmt(c[1])}" Z="{fmt(c[2])}" />'
+                f'<Collider2Asmb X="{fmt(e[0])}" Y="{fmt(e[1])}" Z="{fmt(e[2])}" />'
+                f'<LengthY M="{fmt(s.length)}" /><Radius M="{fmt(s.radius)}" /></Capsule> <!-- {s.note} -->')
+        elif isinstance(s, Cylinder):
             e = Cylinder.EULER
             lines.append(
                 f'<Cylinder Key="{s.key}"><LocationAsmb X="{fmt(s.centre[0])}" Y="0" Z="0" />'
@@ -189,7 +300,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="print the block instead of writing it")
     args = parser.parse_args()
 
-    shapes = ring() + bulkheads() + floors() + props(args.content, args.game)
+    shapes = ring() + bulkheads() + floors() + windows(args.game) + props(args.content, args.game) + seats(args.content)
     worst = max(outside_hull(list(s.corners()), 0.0) for s in shapes)
     print(f"{len(shapes)} colliders; worst corner outside the stock hull: {worst * 100:.1f} cm", file=sys.stderr)
     for p in spawn_points():

@@ -6,6 +6,7 @@
 * the four parts exist, inherit the stock rows they should (Parent=) and use the ids src/Core/CabinLayout.cs uses;
 * the pod drops the two opaque window covers, points its attached interior at the Floaty interior and replaces the
   stock hull collider with the generated block (present, non-empty, every shape inside the stock hull to 5 cm);
+* a capsule for each seated kitten and a slab behind each window are present;
 * each tin weighs CabinLayout.SardineMassKg, has a crash tolerance nothing reaches, and a collider box the size of
   its mass box (the stock mesh's bounds);
 * every spawn point in CabinLayout.cs clears every collider by more than half a tin's length;
@@ -26,7 +27,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from capsule_geometry import Box, Cylinder, outside_hull, quat_from_xyz, rotate  # noqa: E402
+from capsule_geometry import Box, Capsule, Cylinder, outside_hull, quat_from_xyz, rotate  # noqa: E402
 
 MOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_FILE = os.path.join(MOD_DIR, "assets", "FloatyMcFloatface.xml")
@@ -69,12 +70,14 @@ def xyz(element, child, default=0.0):
 
 
 def shape(element):
-    """A Box or Cylinder from collider XML, as capsule_geometry models it (cylinders along the pod's X axis)."""
+    """A Box, Capsule or Cylinder from collider XML, as capsule_geometry models it (cylinders along the pod's X axis)."""
     centre = xyz(element, "LocationAsmb")
     euler = xyz(element, "Collider2Asmb")
     if element.tag == "Box":
         return Box(element.get("Key"), centre, (num(element, "LengthX"), num(element, "LengthY"), num(element, "LengthZ")),
                    euler)
+    if element.tag == "Capsule":
+        return Capsule(element.get("Key"), centre, euler, num(element, "LengthY"), num(element, "Radius"))
     if element.tag == "Cylinder":
         axis = rotate(quat_from_xyz(euler), (0.0, 1.0, 0.0))
         check(abs(abs(axis[0]) - 1) < 1e-6 and abs(centre[1]) < 1e-9 and abs(centre[2]) < 1e-9,
@@ -196,6 +199,9 @@ def main():
             shapes = [s for s in shapes if s is not None]
         check(BEGIN in text and END in text and text.index(BEGIN) < text.index(END), "generated collider markers missing")
         check(len(shapes) >= 40, f"only {len(shapes)} pod colliders (run tools/gen_colliders.py)")
+        capsules = [s for s in shapes if isinstance(s, Capsule)]
+        check(len(capsules) == 2, f"expected a seated-kitten capsule per seat, found {len(capsules)}")
+        check({"WindowA", "WindowB"} <= {sh.key for sh in shapes}, "the window slabs (WindowA, WindowB) are missing")
         keys = [s.key for s in shapes]
         check(len(keys) == len(set(keys)), "duplicate collider keys")
         for s in shapes:

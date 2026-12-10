@@ -75,6 +75,8 @@
           <Box Key="Floor1"><LocationAsmb X="-0.69" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.48" /><LengthY M="1.7728" /><LengthZ M="0.08" /></Box> <!-- floor -->
           <Box Key="Floor2"><LocationAsmb X="-0.225" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.45" /><LengthY M="1.389" /><LengthZ M="0.08" /></Box> <!-- floor -->
           <Box Key="Floor3"><LocationAsmb X="0.12" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.24" /><LengthY M="1.1696" /><LengthZ M="0.08" /></Box> <!-- floor -->
+          <Box Key="WindowA"><LocationAsmb X="0.079" Y="0.4108" Z="-0.5919" /><Collider2Asmb X="1.9752" Y="-0.6555" Z="1.5442" /><LengthX M="0.5648" /><LengthY M="0.2995" /><LengthZ M="0.04" /></Box> <!-- behind the window glass -->
+          <Box Key="WindowB"><LocationAsmb X="0.079" Y="-0.4108" Z="-0.5919" /><Collider2Asmb X="-1.9752" Y="-0.6555" Z="-1.5442" /><LengthX M="0.5648" /><LengthY M="0.2995" /><LengthZ M="0.04" /></Box> <!-- behind the window glass -->
           <Box Key="UtilityBagA1"><LocationAsmb X="-0.0847" Y="0.004" Z="0.2757" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1945" /><LengthY M="0.1901" /><LengthZ M="0.3131" /></Box> <!-- UtilityBagA -->
           <Box Key="ThrottleABase2"><LocationAsmb X="-0.4307" Y="-0.1473" Z="0.1086" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1653" /><LengthY M="0.1179" /><LengthZ M="0.0827" /></Box> <!-- ThrottleABase -->
           <Box Key="ThrottleABase1"><LocationAsmb X="-0.4307" Y="0.6821" Z="0.1086" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1653" /><LengthY M="0.1179" /><LengthZ M="0.0827" /></Box> <!-- ThrottleABase -->
@@ -96,6 +98,8 @@
           <Box Key="ChairA2"><LocationAsmb X="-0.464" Y="-0.4162" Z="0.0933" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5731" /><LengthY M="0.6722" /><LengthZ M="0.6031" /></Box> <!-- ChairA -->
           <Box Key="ChairA1"><LocationAsmb X="-0.464" Y="0.415" Z="0.0933" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5731" /><LengthY M="0.6722" /><LengthZ M="0.6031" /></Box> <!-- ChairA -->
           <Box Key="CentralConsoleA1"><LocationAsmb X="-0.4244" Y="0" Z="0.2207" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5169" /><LengthY M="0.2234" /><LengthZ M="0.4134" /></Box> <!-- CentralConsoleA -->
+          <Capsule Key="KittenA"><LocationAsmb X="-0.48" Y="0.42" Z="-0.245" /><Collider2Asmb X="-1.5708" Y="0" Z="0" /><LengthY M="0.51" /><Radius M="0.17" /></Capsule> <!-- a seated kitten -->
+          <Capsule Key="KittenB"><LocationAsmb X="-0.48" Y="-0.42" Z="-0.245" /><Collider2Asmb X="-1.5708" Y="0" Z="0" /><LengthY M="0.51" /><Radius M="0.17" /></Capsule> <!-- a seated kitten -->
           <!-- END generated colliders -->
         </Colliders>
       </Collider>
