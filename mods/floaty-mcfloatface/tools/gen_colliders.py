@@ -57,11 +57,11 @@ WALL_MIN_THICKNESS = 0.04  # every wall piece is at least this deep behind its s
 WALL_BACK_INSET = 0.01  # wall pieces reach back to this far inside the stock hull's cone
 # A convex piece bridges the dips (stitching, seams) of the surface under it; grow each piece while it stands at
 # most this far in front of any sample it covers, and this far in front of nine in ten of them.
-WALL_MAX_GAP, WALL_P90_GAP = 0.04, 0.02
-WALL_MAX_CELLS = (16, 12)  # 40 cm along the axis, 30 degrees round it
+WALL_MAX_GAP, WALL_P90_GAP = 0.08, 0.04
+WALL_MAX_CELLS = (48, 24)  # 1.2 m along the axis, 60 degrees round it
 # The aft wall is mostly behind the seats and kittens: coarser pieces there.
 AFT_RINGS = 24
-AFT_MAX_GAP, AFT_P90_GAP, AFT_MAX_CELLS = 0.06, 0.03, (12, 24)
+AFT_MAX_GAP, AFT_P90_GAP, AFT_MAX_CELLS = 0.20, 0.10, (24, 48)
 
 FLOOR_TOP, FLOOR_THICKNESS = 0.42, 0.08
 FLOOR_BANDS = [(-0.93, -0.45), (-0.45, 0.0), (0.0, 0.24)]

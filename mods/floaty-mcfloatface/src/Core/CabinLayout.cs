@@ -33,8 +33,8 @@ public static class CabinLayout
         new(-0.05, 0.0, -0.50),
         new(0.0, 0.25, -0.25),
         new(0.0, -0.25, -0.25),
-        new(0.025, 0.35, 0.20),
-        new(0.025, -0.35, 0.20),
+        new(0.0, 0.36, 0.14),
+        new(0.0, -0.36, 0.14),
     ];
 
     /// <summary>The zero-g indicators the window offers, one entry per model. One press releases one of them, at the

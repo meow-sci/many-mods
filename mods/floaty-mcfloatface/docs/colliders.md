@@ -12,7 +12,7 @@ status: stable
 
 Every KSA collider shape (box, cylinder, sphere, capsule, convex hull) is convex. The stock pod has one convex hull,
 which fills the cabin: a tin spawned inside it would be pushed straight out. The Floaty pod replaces `Collider1`
-with 400 shapes that leave the cabin hollow and follow what you see inside it: the padded wall covers, the aft wall,
+with 183 shapes that leave the cabin hollow and follow what you see inside it: the padded wall covers, the aft wall,
 the seats, panels and the two seated kittens.
 
 The first set (until 2026-12-10) was a ring of flat boxes inscribed in the outer hull's cone. Measured against the
@@ -30,8 +30,8 @@ at x = 1.036 (`capsule_geometry.r_out`, `CabinLayout.HullX0..HullR1`).
 
 | Shapes | Count | What |
 | --- | --- | --- |
-| `Wall000..` | 238 | Convex hulls over the cabin wall from x = -0.90 to 0.30 (aft wall to instrument panel bulkhead), all round the axis: the padded covers, window frames and glass. |
-| `Aft000..` | 131 | Convex hulls over the aft wall (the heat-shield end), behind the seats. |
+| `Wall000..` | 125 | Convex hulls over the cabin wall from x = -0.90 to 0.30 (aft wall to instrument panel bulkhead), all round the axis: the padded covers, window frames and glass. |
+| `Aft000..` | 27 | Convex hulls over the aft wall (the heat-shield end), behind the seats. |
 | `KittenAHead`, `KittenABody`, `KittenBHead`, `KittenBBody` | 4 | Each seated kitten as two hulls (16-point rounded slabs every 5 cm) measured from the stock kitten model in its seated pose, plus 1.5 cm. Colliders cannot change while the game runs, so the kittens are assumed always seated. |
 | `HeatShield`, `PanelBulkhead`, `NosePlug` | 3 | Cylinders: the aft end, the wall behind the instrument panel, and a solid plug that closes the docking tunnel. |
 | `Floor1..3` | 3 | Plates at the floor grates. |
@@ -46,18 +46,19 @@ at x = 1.036 (`capsule_geometry.r_out`, `CabinLayout.HullX0..HullR1`).
    is the surface. Aft wall: rays along -X from x = -0.60 on a polar grid of the cabin's cross-section. Points under
    the floor grates count as hidden.
 2. **Cover.** A greedy cover of the sample grid by overlapping rectangles: each grows while the piece would hover
-   at most 4 cm (aft: 6 cm) over any sample and at most 2 cm (3 cm) over 90% of them. The hover is how far the
+   at most 8 cm (aft: 20 cm) over any sample and at most 4 cm (10 cm) over 90% of them. The hover is how far the
    midpoint of two samples stands proud of the surface between them, which is what a convex piece spanning a
-   dip in the padding does. Pieces are at most 40 cm by 30 degrees.
+   dip in the padding does. Pieces are at most 1.2 m by 60 degrees (aft: 24 rings by 120 degrees).
 3. **Wedge.** Each rectangle becomes a convex hull of its surface samples plus back points at least 4 cm behind
    them (and 1 cm inside the outer hull), written as a mesh `_ColMesh_FloatyMcFloatface_Cabin_<key>` into
    `assets/Meshes/FloatyCabin_Collision.glb`, loaded host-only (`HostOnly="true"`: the game reads the points, never
    draws it). A `ConvexHull` collider takes only the mesh's points.
 
-So the pieces sit on the covers' bumps and bridge the stitching dips: a plushie can rest up to 4 cm proud of a seam,
-but nothing sinks in. The worst corner is 3.3 cm outside the stock hull.
+So the pieces sit on the covers' bumps and bridge the dips: a plushie can rest up to 8 cm proud of a seam or a window
+well (20 cm on the aft wall, behind the seats), but nothing sinks in. That is on purpose: the owner preferred fewer
+pieces that stop things a little early over a tight fit (the first ray-cast set, at 4 cm, needed 369 pieces). The worst corner is 3.3 cm outside the stock hull.
 
-The vehicle's colliders are one Bepu `Compound`, which tests its children one by one, so 400 pieces cost a little
+The vehicle's colliders are one Bepu `Compound`, which tests its children one by one, so 183 pieces cost a little
 per contact, not per frame.
 
 ## The kittens
