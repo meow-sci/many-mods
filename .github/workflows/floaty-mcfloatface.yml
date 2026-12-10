@@ -10,6 +10,7 @@ on:
       - '!mods/floaty-mcfloatface/docs/**'
       - '!mods/floaty-mcfloatface/CHANGELOG.md'
       - 'shared/IvaRendering/**'
+      - 'shared/IvaCamera/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

@@ -7,6 +7,7 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.FloatyMcFloatface.Core;
 using MeowSci.FloatyMcFloatface.Ui;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.FloatyMcFloatface.Game;
 
@@ -34,6 +35,8 @@ internal static class AgentCommands
             ["showFloatyInteriors"] = runtime.ShowFloatyInteriors,
             ["showEveryInterior"] = runtime.ShowEveryInterior,
             ["keepAwake"] = runtime.Spawner.KeepAwake,
+            ["light"] = LightState(runtime.Lights),
+            ["camera"] = CameraState(),
             ["status"] = runtime.Spawner.Status,
             ["statusIsError"] = runtime.Spawner.StatusIsError,
             ["pending"] = runtime.Spawner.Pending,
@@ -102,6 +105,91 @@ internal static class AgentCommands
         var runtime = Runtime();
         runtime.Spawner.RequestClear(args["vehicle"] is null ? null : FindPod(args, runtime));
         return State();
+    }
+
+    [AgentCommand("floaty.light",
+        Summary = "Sets the Floaty cabins' light (every Floaty pod) and returns it: on, intensity, color [r, g, b] and how many cabin lights follow it.",
+        Params = ["on:bool - light on or off", "intensity:float - 0 to 2 (stock 0.05)",
+            "color:array - [r, g, b], 0 to 1", "reset:bool - back to the defaults first"])]
+    internal static string Light(string parameters)
+    {
+        var args = Parse(parameters);
+        var lights = Runtime().Lights;
+        if (args["reset"]?.GetValue<bool>() == true) lights.Reset();
+        if (args["on"] is { } on) lights.On = on.GetValue<bool>();
+        if (args["intensity"] is { } intensity) lights.Intensity = intensity.GetValue<float>();
+        if (args["color"] is JsonArray c && c.Count == 3)
+            lights.Color = new float3(c[0]!.GetValue<float>(), c[1]!.GetValue<float>(), c[2]!.GetValue<float>());
+        lights.Apply();
+        return LightState(lights).ToJsonString();
+    }
+
+    private static JsonObject LightState(CabinLights lights) => new()
+    {
+        ["on"] = lights.On,
+        ["intensity"] = Math.Round(lights.Intensity, 4),
+        ["color"] = new JsonArray(Math.Round(lights.Color.X, 4), Math.Round(lights.Color.Y, 4), Math.Round(lights.Color.Z, 4)),
+        ["lights"] = lights.Lights,
+        ["modules"] = new JsonArray(EveryLight().ToArray()),
+    };
+
+    /// <summary>Every light module of every vessel carrying a Floaty pod, with what it draws from.</summary>
+    private static IEnumerable<JsonNode> EveryLight()
+    {
+        var pods = new List<Vehicle>();
+        Pods.Collect(pods, new List<Vehicle>());
+        foreach (var pod in pods)
+        {
+            foreach (var part in pod.Parts.Parts.ToArray())
+            {
+                foreach (var light in part.Modules.Get<LightModule>().ToArray())
+                {
+                    var t = light.Template;
+                    yield return new JsonObject
+                    {
+                        ["vehicle"] = pod.Id,
+                        ["part"] = part.Template.Id,
+                        ["type"] = t.Type.ToString(),
+                        ["active"] = light.IsActive,
+                        ["intensity"] = Math.Round((float)t.Intensity, 4),
+                        ["range"] = Math.Round((float)t.Range, 3),
+                        ["color"] = new JsonArray(Math.Round(((float3)t.ColorRgb).X, 3), Math.Round(((float3)t.ColorRgb).Y, 3), Math.Round(((float3)t.ColorRgb).Z, 3)),
+                        ["disableInIva"] = t.DisableInIva,
+                    };
+                }
+            }
+        }
+    }
+
+    [AgentCommand("floaty.camera",
+        Summary = "Unlocks or locks the IVA free camera, as the window's Free Camera switch does (the main camera must be in IVA on a vessel's seat), and returns its state: available, enabled, canEnable, reason, speed, lastError.",
+        Params = ["unlock:bool - true to leave the seat, false to return to it", "speed:float - metres per second, 0.01 to 100"])]
+    internal static string Camera(string parameters)
+    {
+        var args = Parse(parameters);
+        Runtime();
+        if (args["speed"] is { } speed) IvaCameraUnlock.Speed = speed.GetValue<double>();
+        if (args["unlock"] is { } unlock)
+        {
+            if (!unlock.GetValue<bool>()) IvaCameraUnlock.Disable();
+            else if (!IvaCameraUnlock.Enable())
+                throw new InvalidOperationException(IvaCameraUnlock.LastError ?? "the IVA camera did not unlock");
+        }
+        return CameraState().ToJsonString();
+    }
+
+    private static JsonObject CameraState()
+    {
+        var canEnable = IvaCameraUnlock.CanEnable(out var reason);
+        return new JsonObject
+        {
+            ["available"] = IvaCameraUnlock.IsAvailable,
+            ["enabled"] = IvaCameraUnlock.Enabled,
+            ["canEnable"] = canEnable,
+            ["reason"] = reason,
+            ["speed"] = Math.Round(IvaCameraUnlock.Speed, 4),
+            ["lastError"] = IvaCameraUnlock.LastError,
+        };
     }
 
     [AgentCommand("floaty.view",

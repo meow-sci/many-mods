@@ -4,7 +4,7 @@ using MeowSci.KsaAbstractions;
 
 namespace MeowSci.FloatyMcFloatface.Game;
 
-/// <summary>The running mod: its spawner, its window and the cabin view switches. Main thread only.</summary>
+/// <summary>The running mod: its spawner, its window, the cabin light and the cabin view switches. Main thread only.</summary>
 internal sealed class FloatyRuntime : IDisposable
 {
     /// <summary>The owner name this mod registers its interior choices under.</summary>
@@ -18,6 +18,8 @@ internal sealed class FloatyRuntime : IDisposable
     }
 
     public IndicatorSpawner Spawner { get; } = new();
+
+    public CabinLights Lights { get; } = new();
 
     public SpawnerWindow Window { get; }
 
@@ -40,8 +42,17 @@ internal sealed class FloatyRuntime : IDisposable
 
     public void DrawUi() => Window.Draw();
 
+    /// <summary>Every frame (after the game's frame): keeps the Floaty cabins' light on these settings, and hands the seat back
+    /// when the unlocked IVA camera's vessel or seat goes away.</summary>
+    public void Update()
+    {
+        Lights.Apply();
+        IvaCameraUnlock.Update();
+    }
+
     public void Dispose()
     {
+        Lights.Dispose();
         if (IvaForceRender.IsInstalled)
             IvaForceRender.SetRequired(Owner, false);
         _showEveryInterior = false;

@@ -18,6 +18,13 @@ bump into). Get it to space, then open **Mods > Floaty McFloatface**:
 They are loose debris: light (35 to 80 g), they bounce off the seats, panels and walls and never break. Look in
 through the windows from outside, or sit in the pod (IVA) and watch them drift past.
 
+**Cabin Light** sets the light in every Floaty cabin: **Light** switches it on or off (it no longer follows the
+vessel's lights key, which keeps the floodlights), **Brightness** goes from dark to six times the stock light at its
+default and forty times at the top, and **Colour** opens a colour picker. **Reset Light** puts them back.
+
+**IVA Camera**: sit in the pod (IVA) and turn on **Free Camera** to leave the seat and fly around the cabin (W A S D,
+R and F to move, right mouse to look, scroll or **Speed** to change speed). **Return to Seat** takes you back.
+
 **View** switches:
 
 * **Floaty Cabins** (on): draw the cabin of Floaty pods from outside too, so you can see them through the glass.

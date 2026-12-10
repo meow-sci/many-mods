@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Floaty McFloatface in the game
-description: The test vehicle, the floaty.* bridge commands and what the sardines and indicators scenarios check.
+description: The test vehicle, the floaty.* bridge commands and what the sardines, indicators and cabin scenarios check.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T02:30:00Z }
@@ -22,6 +22,8 @@ the window subparts dropped).
 | `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still` | Releases one press of an indicator (default the window's) into the vessel, or the window's target. `at` ([x, y, z] in the pod frame, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. |
 | `floaty.clear` | `vehicle` | Destroys the loose indicators near that vessel, or all of them. |
 | `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator` | Sets the switches, the window's indicator and its visibility. |
+| `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
+| `floaty.camera` | `unlock`, `speed` | Unlocks or locks the IVA free camera (fails with the reason outside IVA) and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
 
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
 `shot` with `ui` (the wireframe is drawn only while the interface is visible).
@@ -48,3 +50,15 @@ back, teddy front and back) for judging models and textures; shows the window wi
 
 First run (2026-12-10, KSA 2026.11.25.5949): 122 of 122 steps passed; after 25 s the fastest plushie moved at 0.039
 m/s relative to the pod. The sardines scenario still passes (74 of 74).
+
+# The cabin scenario
+
+`tests/game/scenarios/cabin.json`, about 20 s: spawns `floaty-pod-1` at local midnight and takes control; checks
+the cabin light starts on at 0.30, that exactly one light follows it, that the room light is active although the
+pod's lights are off, and that the face-fill lights keep 0.5; checks the free camera refuses outside IVA with
+"Enter IVA camera mode first."; in IVA, with a teddy floating, takes `iva-light-*` pictures at stock (0.05), default,
+bright (2.0), pink and off; unlocks the free camera, checks the controller is `UnlockedIvaController` and the mode
+still IVA, moves it to the hatch end looking back (`iva-free`), returns to the seat and checks the stock
+`IVAController` is back (`iva-seat`); shows the window.
+
+First run (2026-12-10, KSA 2026.11.25.5949): 73 of 73 steps passed.

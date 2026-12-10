@@ -12,6 +12,7 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
 - `src/Core/` is game-free (ids, spawn points, hull cone); `check_assets.py` and `gen_colliders.py` read
   `CabinLayout.cs`, so keep its `SpawnPoints` and constants in the same literal form.
 - Interior drawing comes from `shared/IvaRendering/` (also unscience's). Fix it there, never in a copy.
+- The IVA free camera comes from `shared/IvaCamera/` (also unscience's Kitchen Sink). Fix it there, never in a copy.
 - Game state is written only from the prefix on `Universe.ExecuteNextVehicleSolvers` (`IndicatorSpawner.Step`).
 - `ModLibrary.TryGet<PartTemplate>` always returns false in this KSA build; use `Pods.Template(id)`.
 - In-game checks: `ksa-agent --mod floaty-mcfloatface launch --build`, then

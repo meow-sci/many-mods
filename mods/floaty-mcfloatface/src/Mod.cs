@@ -16,6 +16,7 @@ public sealed class Mod
 
     private readonly IModMenuService _menu;
     private IDisposable? _menuItem;
+    private bool _updateFailed;
     public bool ImmediateUnload => false;
 
     public Mod(IModMenuService menu) => _menu = menu;
@@ -45,6 +46,20 @@ public sealed class Mod
 
         try { _menuItem = _menu.AddModMenuItem(MenuLabel, () => Runtime?.Window.Toggle()); }
         catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: Mods menu: {ex}"); }
+    }
+
+    /// <summary>Every frame, the UI shown or hidden: the cabin light and the free camera's checks (the frame after
+    /// a change draws it).</summary>
+    [StarMapAfterOnFrame]
+    public void OnAfterFrame(double currentPlayerTime, double dtPlayer)
+    {
+        try { Runtime?.Update(); }
+        catch (Exception ex)
+        {
+            // Every frame: log the first failure only.
+            if (!_updateFailed) Console.WriteLine($"floaty-mcfloatface: update: {ex}");
+            _updateFailed = true;
+        }
     }
 
     [StarMapAfterGui]

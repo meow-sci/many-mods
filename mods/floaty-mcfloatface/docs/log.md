@@ -1,6 +1,8 @@
 # Update log
 
 ## 2026-12-10
+* **Create**: [The cabin light and the IVA free camera](cabin.md): cabin light controls and the free camera from `shared/IvaCamera`.
+* **Update**: [Overview](overview.md) and [game tests](game-tests.md): `CabinLights`, the window's Cabin Light and IVA Camera rows, `floaty.light`, `floaty.camera` and the `cabin` scenario.
 * **Update**: [The zero-g indicators](indicators.md): a teddy bear plushie in a "Space is fun!" tee; how the print is made.
 * **Update**: [The hollow pod colliders](colliders.md): window slabs fitted to the stock glass and a capsule per seated kitten (67 shapes); spawn points moved out of the kittens.
 * **Create**: [The zero-g indicators](indicators.md): yarn balls, half kiwi, great white and kiwi shark plushies, their art pipeline and XML.

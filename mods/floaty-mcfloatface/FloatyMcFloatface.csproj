@@ -27,8 +27,10 @@
     <ModContent Include="assets/FloatyIndicators.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core;BepuUtilities" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core;BepuUtilities" />
   </ItemGroup>
   <!-- Shared as source (docs/shared-code.md): drawing IVA interiors from outside, per vehicle or for all. -->
   <Import Project="$(RepoRoot)shared/IvaRendering/IvaRendering.props" />
+  <!-- Shared as source: the IVA free camera (unscience's Kitchen Sink has the same one). -->
+  <Import Project="$(RepoRoot)shared/IvaCamera/IvaCamera.props" />
 </Project>

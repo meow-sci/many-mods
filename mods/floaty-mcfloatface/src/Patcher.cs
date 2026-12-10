@@ -27,6 +27,10 @@ internal static class Patcher
             Unload(runtime);
             throw;
         }
+        // The IVA free camera (shared/IvaCamera) is an extra: without it the rest of the mod still works, and the
+        // window says why the button is unavailable.
+        try { IvaCameraUnlock.Apply(_harmony, FloatyRuntime.Owner); }
+        catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: IVA camera: {ex.Message}"); }
     }
 
     public static void Unload(FloatyRuntime? runtime)
@@ -39,6 +43,7 @@ internal static class Patcher
             Try(() => runtime.Spawner.Remove(harmony), "sardine spawner");
         Try(() => VehicleInteriorRender.Unpatch(harmony), "cabin render");
         Try(() => IvaForceRender.Unpatch(harmony), "every-cabin render");
+        Try(() => IvaCameraUnlock.Remove(harmony), "IVA camera");
         Try(() => harmony.UnpatchAll(harmony.Id), "remaining patches");
     }
 

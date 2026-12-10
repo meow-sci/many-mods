@@ -5,12 +5,14 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.FloatyMcFloatface.Core;
 using MeowSci.FloatyMcFloatface.Game;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.FloatyMcFloatface.Ui;
 
 /// <summary>
 /// The Floaty McFloatface window, in the game's console style: pick a vessel carrying a Floaty pod and a zero-g
-/// indicator, release it into the cabin or clear what floats there, and choose which cabins are drawn from outside.
+/// indicator, release it into the cabin or clear what floats there, set the cabin light, unlock the IVA camera and
+/// choose which cabins are drawn from outside.
 /// Game thread only.
 /// </summary>
 internal sealed class SpawnerWindow
@@ -66,7 +68,7 @@ internal sealed class SpawnerWindow
         ImGui.SetNextWindowPos(viewport.WorkPos + new float2(workSize.X * 0.80f, workSize.Y * 0.18f),
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         var open = Visible;
-        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(22f * em, workSize.Y));
+        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(37f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial))
             return; // it has already ended the window
         try
@@ -76,6 +78,10 @@ internal sealed class SpawnerWindow
             try
             {
                 DrawIndicators(target);
+                Gap();
+                DrawLight();
+                Gap();
+                DrawCamera();
                 Gap();
                 DrawView();
             }
@@ -156,6 +162,83 @@ internal sealed class SpawnerWindow
         if (Button(1, size, primary: false) && target != null)
             _runtime.Spawner.RequestClear(target);
         if (target == null) ImGui.EndDisabled();
+    }
+
+    private void DrawLight()
+    {
+        var lights = _runtime.Lights;
+        ConsoleWidgets.RegionHeader("Cabin Light");
+
+        ConsoleWidgets.BeginRow("Light");
+        var on = lights.On;
+        if (ConsoleWidgets.Checkbox("floaty_light_on", ref on, pending: false))
+            lights.On = on;
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.ItemTooltip("Switch the light in every Floaty cabin on or off.");
+
+        // The slider moves the square root of the intensity, so the dim end gets room.
+        ConsoleWidgets.BeginRow("Brightness");
+        var position = MathF.Sqrt(lights.Intensity / CabinLights.MaxIntensity);
+        Span<char> text = stackalloc char[16];
+        ReadOnlySpan<char> value = lights.Intensity.TryFormat(text, out var length, "0.00") ? text[..length] : "?";
+        if (ConsoleWidgets.SliderFloat("floaty_light_brightness", ref position, 0f, 1f, value, "0.00", pending: false))
+            lights.Intensity = position * position * CabinLights.MaxIntensity;
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.ItemTooltip("The light's intensity: the stock light is 0.05, this mod starts at 0.30.");
+
+        ConsoleWidgets.BeginRow("Colour");
+        var color = lights.Color;
+        if (ConsoleWidgets.ColorEdit3("floaty_light_color", ref color, pending: false))
+            lights.Color = color;
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.ItemTooltip("Click for a colour picker.");
+
+        Gap();
+        var size = new float2(MathF.Max(1f, ConsoleStyle.ContentAvailWidth()), ConsoleWidgets.ButtonHeight);
+        if (ConsoleWidgets.Button("RESET LIGHT", "LightReset", size))
+            lights.Reset();
+    }
+
+    private static void DrawCamera()
+    {
+        ConsoleWidgets.RegionHeader("IVA Camera");
+        var enabled = IvaCameraUnlock.Enabled;
+        var canEnable = IvaCameraUnlock.CanEnable(out var reason);
+
+        ConsoleWidgets.BeginRow("Free Camera");
+        var unlock = enabled;
+        if (!enabled && !canEnable) ImGui.BeginDisabled();
+        if (ConsoleWidgets.Checkbox("floaty_freecam", ref unlock, pending: false))
+        {
+            if (unlock) IvaCameraUnlock.Enable();
+            else IvaCameraUnlock.Disable();
+        }
+        if (!enabled && !canEnable) ImGui.EndDisabled();
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.ItemTooltip(enabled || canEnable
+            ? "Leave the seat and fly the IVA camera around the cabin: W A S D, R and F (or Space and Ctrl) to move, right mouse to look, scroll for speed."
+            : reason);
+
+        // The slider moves the logarithm of the speed: 0.01 to 100 m/s.
+        ConsoleWidgets.BeginRow("Speed");
+        var range = MathF.Log((float)(IvaCameraUnlock.MaxSpeed / IvaCameraUnlock.MinSpeed));
+        var position = MathF.Log((float)(IvaCameraUnlock.Speed / IvaCameraUnlock.MinSpeed)) / range;
+        Span<char> text = stackalloc char[24];
+        ReadOnlySpan<char> value = IvaCameraUnlock.Speed.TryFormat(text, out var length, "0.00' m/s'") ? text[..length] : "?";
+        if (ConsoleWidgets.SliderFloat("floaty_freecam_speed", ref position, 0f, 1f, value, "100.00 m/s", pending: false))
+            IvaCameraUnlock.Speed = IvaCameraUnlock.MinSpeed * Math.Exp(position * range);
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.ItemTooltip("How fast the free camera flies.");
+
+        if (!enabled && IvaCameraUnlock.LastError is { } error)
+            ConsoleWidgets.ValueText(error);
+
+        Gap();
+        var size = new float2(MathF.Max(1f, ConsoleStyle.ContentAvailWidth()), ConsoleWidgets.ButtonHeight);
+        if (!enabled) ImGui.BeginDisabled();
+        if (ConsoleWidgets.Button("RETURN TO SEAT", "ReturnToSeat", size))
+            IvaCameraUnlock.Disable();
+        if (!enabled) ImGui.EndDisabled();
     }
 
     private void DrawView()
