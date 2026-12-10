@@ -97,7 +97,7 @@ at 1x.
 | `src/Core/Puff.cs`, `src/Game/RcsPuffer.cs` | The RCS puff buttons: directions in the kittens' frame (game-free), firing through the flight computer ([RCS puff](rcs-puff.md)). |
 | `src/Game/CabinLights.cs` | The Floaty cabins' light: its own copy of the light data, cleared light switch ([cabin](cabin.md)). |
 | `src/Game/IvaCameraVehicles.cs` | The vehicle lookup the shared IVA free camera asks for, and Floaty's `PlaceInCabin` addition to it. |
-| `src/Game/CabinCamera.cs` | **Place Camera in IVA**: follow the pod, IVA, unlock, put the camera by window A ([cabin](cabin.md)). |
+| `src/Game/CabinCamera.cs` | **Place Camera in IVA**: follow the pod, IVA, unlock, put the camera beside the seat A kitten ([cabin](cabin.md)). |
 | `src/Ui/SpawnerWindow.cs` | The console-style window. |
 | `src/Game/AgentCommands.cs` | `floaty.*` bridge commands ([game tests](game-tests.md)). |
 | `tools/gen_colliders.py`, `tools/cabin_surface.py` | Write the collider block and its GLB by ray casting the stock interior mesh, from the interior layout and prop meshes. |

@@ -44,8 +44,8 @@ watch everything loose drift the other way. It fires for as long as you hold the
 Direct thrust mode just for the puff and puts your settings back after. The vessel needs RCS thrusters: the pod has
 none of its own.
 
-**IVA Camera**: **Place Camera in IVA** takes you straight into the cabin with the free camera, by a window looking
-across at the other kitten. Or sit in the pod (IVA) and turn on **Free Camera** to leave the seat and fly around the cabin (W A S D,
+**IVA Camera**: **Place Camera in IVA** takes you straight into the cabin with the free camera, beside a kitten looking
+across at where the indicators are released. Or sit in the pod (IVA) and turn on **Free Camera** to leave the seat and fly around the cabin (W A S D,
 R and F to move, right mouse to look, scroll or **Speed** to change speed). **Return to Seat** takes you back.
 
 **View** switches:

@@ -61,8 +61,11 @@ mods installed, each has its own copy; one refuses to unlock while the other's c
 from any camera mode: follows the chosen vessel (taking control of it, as clicking it would; IVA drops back to orbit
 when the followed vessel changes under it, so it leaves IVA first), switches to IVA, sits in the Floaty interior's
 seat (a vessel can carry other pods), unlocks the free camera and puts it at `CabinLayout.IvaViewPoint`: in the
-cabin air beside window A (the +Y window), clear of every collider, looking at the face of the kitten in seat B
-(`IvaViewTarget`, 0.125 m up from seat B along its up axis) with the seats' up (-Z). The move is
+cabin air on window A's side (+Y), just in front of the seat A kitten's helmet, looking across the cabin and a little
+forward (`IvaViewTarget`) with the seats' up (-Z). The owner chose the framing from an in-game shot (2026-12-10):
+the seat A kitten in profile at the left, window B at the top middle, the spawn point and anything just released in
+the middle, the instrument panel's notes at the right. It used to look at the seat B kitten's face from window A,
+which put the released indicators at the edge and a kitten face filling the view. The move is
 `IvaCameraUnlock.PlaceInCabin`, which Floaty adds to its copy of the shared class in `IvaCameraVehicles.cs` (a
 partial class, so it reaches the active controller): the same part-to-camera transforms as `ReturnToSeat`, then
 `RestorePose`. Kept out of `shared/` because only Floaty knows this cabin, and a change there would release

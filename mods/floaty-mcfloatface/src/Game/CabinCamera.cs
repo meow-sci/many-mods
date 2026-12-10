@@ -8,7 +8,7 @@ namespace MeowSci.FloatyMcFloatface.Game;
 
 /// <summary>
 /// "Place Camera in IVA": follows a Floaty pod's vessel, switches the main camera to IVA in the Floaty cabin, unlocks
-/// the free camera and puts it by window A looking across at the kitten in seat B
+/// the free camera and puts it beside the seat A kitten looking across at the spawn point and window B
 /// (<see cref="CabinLayout.IvaViewPoint"/>). Main thread only.
 /// </summary>
 internal static class CabinCamera

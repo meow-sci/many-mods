@@ -264,7 +264,7 @@ internal sealed class SpawnerWindow
             _placeError = CabinCamera.Place(target, out var placeError) ? null : placeError;
         UiPoints["PlaceCamera"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
         if (target == null) ImGui.EndDisabled();
-        ConsoleWidgets.ItemTooltip("Switch to IVA in the chosen vessel's Floaty cabin, leave the seat and put the free camera by a window, looking across at the other kitten.");
+        ConsoleWidgets.ItemTooltip("Switch to IVA in the chosen vessel's Floaty cabin, leave the seat and put the free camera beside a kitten, looking across the cabin at where indicators are released.");
         if (_placeError != null)
             ConsoleWidgets.ValueText(_placeError);
         Gap();

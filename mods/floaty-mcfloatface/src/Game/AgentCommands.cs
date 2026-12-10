@@ -314,10 +314,10 @@ internal static class AgentCommands
     [AgentCommand("floaty.camera",
         Summary = "Unlocks or locks the IVA free camera, as the window's Free Camera switch does (the main camera must be in IVA on a vessel's seat), or places it in a pod's cabin as the Place Camera in IVA button does, and returns its state: available, enabled, canEnable, reason, speed, lastError.",
         Params = ["unlock:bool - true to leave the seat, false to return to it", "speed:float - metres per second, 0.01 to 100",
-            "place:bool - true: follow the vessel (default: the window's target), switch to IVA, unlock and put the camera by window A looking at the seat B kitten",
+            "place:bool - true: follow the vessel (default: the window's target), switch to IVA, unlock and put the camera beside the seat A kitten looking across at the spawn point and window B",
             "vehicle:string - with place, the vessel id",
-            "at:float[3] - with place, the camera position in the pod frame (default by window A)",
-            "look:float[3] - with place, the point to look at in the pod frame (default the seat B kitten)",
+            "at:float[3] - with place, the camera position in the pod frame (default beside the seat A kitten)",
+            "look:float[3] - with place, the point to look at in the pod frame (default across the cabin, forward of window B)",
             "up:float[3] - with place, the up direction in the pod frame (default [0, 0, -1], the windows' side)"])]
     internal static string Camera(string parameters)
     {

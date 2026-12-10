@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The cabin light and the IVA free camera](cabin.md): Place Camera in IVA's new framing, across at the spawn point.
 * **Update**: [The cabin view window](cabin-view.md): `<` and `>` first in the button row.
 * **Update**: [The cabin view window](cabin-view.md): its body never scrolls; the picture leaves the button row's measured height.
 * **Update**: [overview](overview.md), [indicators](indicators.md), [colliders](colliders.md), [game tests](game-tests.md): one spawn point between the windows, a looser check and a fanned release push; the `messages` scenario releases sixteen.

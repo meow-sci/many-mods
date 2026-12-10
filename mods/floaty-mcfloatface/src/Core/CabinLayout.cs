@@ -91,15 +91,15 @@ public static class CabinLayout
     public static double ClampIndicatorSize(double size) =>
         double.IsFinite(size) ? Math.Clamp(size, MinIndicatorSize, MaxIndicatorSize) : 1.0;
 
-    /// <summary>Where "Place Camera in IVA" puts the free camera: in the cabin air beside window A (the +Y one), a
-    /// little in from the glass and clear of every collider, looking across at the kitten in seat B. Seat B
-    /// (CoreIVASpaceAGameData.xml) is at (-0.45, -0.42, -0.35), facing +X with up -Z; its kitten's eyes are 0.125 m
-    /// up from there (the seated origin 0.63 m below the seat, the eyes 0.755 m above the origin; docs/colliders.md).
-    /// Pod frame, which is also the stock interior's frame.</summary>
-    public static readonly (double X, double Y, double Z) IvaViewPoint = new(0.0, 0.28, -0.40);
+    /// <summary>Where "Place Camera in IVA" puts the free camera: in the cabin air on window A's side (+Y), just in
+    /// front of the seat A kitten's helmet, looking across the cabin and forward. The owner's framing (2026-12-10,
+    /// from an in-game shot): the seat A kitten in profile at the left, window B at the top middle, the spawn point
+    /// (<see cref="SpawnPoint"/>) and anything just released in the middle, the instrument panel's notes at the
+    /// right; not in a kitten's face. Pod frame, which is also the stock interior's frame.</summary>
+    public static readonly (double X, double Y, double Z) IvaViewPoint = new(-0.25, 0.30, -0.47);
 
-    /// <summary>What that camera looks at: the seat B kitten's face.</summary>
-    public static readonly (double X, double Y, double Z) IvaViewTarget = new(-0.45, -0.42, -0.475);
+    /// <summary>What that camera looks at: across the cabin, a little forward of window B.</summary>
+    public static readonly (double X, double Y, double Z) IvaViewTarget = new(0.05, -0.28, -0.43);
 
     /// <summary>That camera's up: the seats' up, towards the windows.</summary>
     public static readonly (double X, double Y, double Z) IvaViewUp = new(0.0, 0.0, -1.0);

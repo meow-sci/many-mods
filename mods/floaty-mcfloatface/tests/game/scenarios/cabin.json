@@ -1,6 +1,6 @@
 {
   "name": "cabin",
-  "description": "The Floaty cabin light and the IVA free camera in a 300 km orbit at local midnight: the cabin light starts on at 0.30 with the vessel's lights off and only the Floaty room light follows the window (the face-fill lights keep theirs); IVA pictures at stock, default, bright, pink and off; the free camera unlocks only in IVA, leaves the seat, keeps the IVA camera mode, Return to Seat hands the stock controller back, and the window's Place Camera in IVA button, clicked from orbit, goes straight to the unlocked camera by a window. About 40 s.",
+  "description": "The Floaty cabin light and the IVA free camera in a 300 km orbit at local midnight: the cabin light starts on at 0.30 with the vessel's lights off and only the Floaty room light follows the window (the face-fill lights keep theirs); IVA pictures at stock, default, bright, pink and off; the free camera unlocks only in IVA, leaves the seat, keeps the IVA camera mode, Return to Seat hands the stock controller back, and the window's Place Camera in IVA button, clicked from orbit, goes straight to the unlocked camera beside a kitten, looking across at the spawn point. About 40 s.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "ui.set", "params": { "visible": false } },
@@ -77,7 +77,7 @@
     { "sleep": 1 },
     { "shot": "window", "ui": true, "warmFrames": 2 },
 
-    { "log": "Place Camera in IVA, clicked in the window from orbit: IVA, unlocked, by window A looking at the seat B kitten" },
+    { "log": "Place Camera in IVA, clicked in the window from orbit: IVA, unlocked, beside the seat A kitten looking across at the spawn point" },
     { "call": "camera.mode", "params": { "mode": "Orbit" } },
     { "sleep": 1 },
     { "call": "floaty.state", "save": "win" },
