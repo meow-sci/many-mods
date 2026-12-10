@@ -184,6 +184,16 @@ flips (a size change then does not become the next new logo's size), one click m
 the logo sits, so an auto logo stays auto (Remove Auto still takes it, as Alex asked). Removing that logo, loading
 another world or `influenced.clear` ends re-placing.
 
+The list is numbered and is the draw order (asked for 2026-12-10): a later logo draws over an earlier one where they
+overlap, and the order is what the game save (or the craft's design) stores. Dragging a row moves it
+(`BrandingLayer.MoveNextTo`, one row a frame toward the table's hovered row, which tiles the rows without gaps so the
+row settles there). Three details make the drag work: the row's ImGui ID is `###row` under the logo's id, not its
+label, which holds the changing number (a label-hashed ID ends the drag after the first move); the clipper always
+includes the dragged row (an active item that is not drawn for a frame loses the drag); and letting go is not taken as
+a click that places the logo again. Held past the top or bottom of the list (the cell's clip rectangle is the visible
+part), the row runs to that edge, then moves on 10 rows a second with the list scrolling a row under it. The dragged
+row is drawn selected so it stays marked with the mouse off it.
+
 While placing, a panel beside the cursor (ImGui foreground draw list, translucent black, flipped to stay on screen)
 lists `PlacementPose.KeyHints`, the same list the Settings tab shows, and "Esc to cancel". It names no file, size or
 angle, by Alex's request (2026-12-09).

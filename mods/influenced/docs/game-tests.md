@@ -180,6 +180,15 @@ pink (255, 101, 180) to (255, 65, 114), about what a 25 % red overlay on the scr
 the game) while a scenario points and clicks. `game-profiler` also rests the pointer on the first row while it
 measures the Vessel tab, so the highlight and the row tooltip are counted (0 bytes a frame, 2026-12-09).
 
+# The reorder scenario
+
+`run reorder` (79 checks, passed twice in one game 2026-12-10) on the zimple rocket branded at Influencer (128
+logos): it wheels the list back to the top first (the table keeps its scroll between runs, so a second run would
+otherwise point at a row scrolled out of view), drags the first row down two rows with `ui.pointer` `down`, moves and
+`down: false` (checking that the dragged logo is `highlighted` meanwhile, and that letting go does not start
+re-placing), drags it back up, then holds it below the list for 3 s: it ends about 40 rows down with the list
+scrolled to keep it at the bottom edge (photographed).
+
 # The editor-place scenario
 
 `run editor-place` (97 checks, passed 2026-12-09): `simple-capsule-1` loaded into the editor with one Tasteful

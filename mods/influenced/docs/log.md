@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-10
+* **Update**: [Overview](overview.md): the Vessel tab's list is numbered, is the draw order and reorders by dragging (`MoveNextTo`). [Testing Influenced in the game](game-tests.md) adds the `reorder` scenario.
+
 ## 2026-12-09
 * **Update**: [Overview](overview.md): logos are drawn before the sun bloom, so the glare lies over them as over the hull. [Testing Influenced in the game](game-tests.md) adds the `backlit` scenario.
 * **Update**: [Overview](overview.md): place mode shows "Loading. . ." while a new image builds and waits for it before placing. [Testing Influenced in the game](game-tests.md): the gifs scenario checks it (`big-spinner.gif`, `touchImages`, `placing.image`) and warms the Edit row before measuring allocations.

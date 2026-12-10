@@ -169,6 +169,24 @@ internal sealed partial class BrandingLayer : IDisposable
         Reconcile();
     }
 
+    /// <summary>
+    /// Moves <paramref name="logo"/> to just before (or <paramref name="after"/>) <paramref name="anchor"/>. The order
+    /// is the draw order, so a later logo draws over an earlier one where they overlap; it is saved with the game (or
+    /// with the craft's design in the editor). False when the two are not placed side by side in one list.
+    /// </summary>
+    public bool MoveNextTo(PlacedLogo logo, PlacedLogo anchor, bool after)
+    {
+        if (ReferenceEquals(logo, anchor) || logo.InEditor != anchor.InEditor)
+            return false;
+        var list = logo.InEditor ? _editorLogos : _logos;
+        var from = list.IndexOf(logo);
+        if (from < 0 || !list.Contains(anchor))
+            return false;
+        list.RemoveAt(from);
+        list.Insert(list.IndexOf(anchor) + (after ? 1 : 0), logo);
+        return true;
+    }
+
     /// <summary>Removes every logo on vessel <paramref name="vehicleId"/> (only auto-placed ones when <paramref name="autoOnly"/>).</summary>
     public int RemoveFromVehicle(string vehicleId, bool autoOnly)
     {
