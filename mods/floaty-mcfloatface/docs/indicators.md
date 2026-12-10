@@ -112,7 +112,9 @@ under an ultra-wide helmet (`DEAN_HEAD_R`: 6 x 27.6 x 7.3 cm before scaling) of 
 squarish face opening (`dean_opening()`, a superellipse, `DEAN_FACE_*`); the face is a separate panel whose rim
 sits `DEAN_FACE_INSET` inside it and whose middle bulges `DEAN_FACE_BULGE` forward on a spheroid cap, and a plush
 brim (a tube along the opening, `DEAN_BRIM_R`, its centre line `DEAN_BRIM_SINK` of its radius below the helmet
-surface) stands round it, so the face reads as framed by a helmet. The face panel shows the owner's photo, `art/source/wide_dean_face.png`,
+surface) stands round it, so the face reads as framed by a helmet. Along the top the brim runs further back over the
+head (`DEAN_BRIM_TOP_PULL`, fading to none at the sides, `dean_top()`), the face's outer part rises there to meet the
+helmet flush, and the photo carries on above its crop (forehead) instead of smearing its edge, with no rim shade. The face panel shows the owner's photo, `art/source/wide_dean_face.png`,
 stretched to the opening: `dean_photo()` fills the dark studio backdrop left of the cheek row by row (otherwise the
 crop shows it at the window edge), divides out the light's fall-off across the face (`DEAN_FACE_EVEN`) and brightens
 it; `DEAN_FACE_SHIFT` moves it right so the nose is over the body's middle. One 2048 atlas (UV layout in a comment by
@@ -121,9 +123,13 @@ it; `DEAN_FACE_SHIFT` moves it right so the nose is over the body's middle. One 
 
 Lighting: at first the face was a flat panel set back under a brim of tube radius 7.5 mm standing 0.85 of it proud,
 and in game it read dark brown unless the light came straight at it (the brim shaded it and a flat face catches
-light at one angle only). Now the brim is 20% thinner (6 mm) and sunk so it stands 0.6 of its radius proud, and the
-face bulges 7.5 mm forward of its rim, its middle slightly proud of the helmet: the sun and the cabin light reach
-it from most directions (checked 2026-12-10 at local noon and in the cabin with the light at default and 2.0).
+light at one angle only). The first fix made the brim 20% thinner (6 mm), standing 0.6 of its radius proud, with
+a 7.5 mm bulge; the owner still saw a dark band over the eyes. Now the brim stands 0.4 of its radius proud and is
+pulled back along the top, and the face bulges 12 mm: the eyes show under the sun from above and in the cabin light
+(checked 2026-12-10 in Blender with one hard sun, and in game face-on through the cabin view, light default, 2.0
+and off). For lighting checks in Blender, a single sun lamp and a dim world are closer to the game than the studio
+preview's three soft area lights. A rise of the face's rim that reaches its middle tilts the face and shades a dark
+streak down the nose: keep it to the outer part (`rise` in `dean_helmet()`).
 
 The fixed RNG seed makes reruns reproducible, so a rerun with no script change rewrites identical files.
 

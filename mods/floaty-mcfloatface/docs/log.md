@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The zero-g indicators](indicators.md): Wide Dean's brim shallower and pulled back along the top, the face bulging more and showing its forehead.
 * **Create**: [The cabin view window](cabin-view.md); **Update**: [overview](overview.md), [game tests](game-tests.md): `floaty.view.cabin` and the `cabin-view` scenario.
 * **Update**: [The zero-g indicators](indicators.md): Wide Dean's brim thinner and sunk, the face bulging forward, so it is lit from more directions.
 * **Create**: [The RCS puff buttons](rcs-puff.md); **Update**: [overview](overview.md), [game tests](game-tests.md): `floaty.puff`, the `floaty-pod-rcs` test vehicle and the `puff` scenario.

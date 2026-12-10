@@ -1242,11 +1242,14 @@ DEAN_HEAD_C = Vector((0.0, 0.0, DEAN_TORSO_H - DEAN_HEAD_SINK + DEAN_HEAD_R[2]))
 DEAN_FACE_W, DEAN_FACE_H = 0.74, 0.72       # the helmet's face opening: its half extent, as fractions of DEAN_HEAD_R
 DEAN_FACE_SQUARE = 3.0                 # the opening's outline: 2 an ellipse, higher squarer
 DEAN_FACE_INSET = 0.0055               # how far the face's rim sits back inside the opening (under the brim)
-DEAN_FACE_BULGE = 0.0075               # how far the face's middle bulges forward of its rim (a spheroid cap): the
+DEAN_FACE_BULGE = 0.0120               # how far the face's middle bulges forward of its rim (a spheroid cap): the
                                        # sun and the cabin light reach a rounded face better than a flat recessed one
 DEAN_BRIM_R = 0.0060                   # the plush brim round the opening: its tube radius
-DEAN_BRIM_SINK = 0.40                  # how far the brim's centre line sits below the helmet surface (fraction of
-                                       # DEAN_BRIM_R): it stands 0.6 R proud, low enough to shade the face little
+DEAN_BRIM_SINK = 0.60                  # how far the brim's centre line sits below the helmet surface (fraction of
+                                       # DEAN_BRIM_R): it stands 0.4 R proud, low enough to shade the face little
+DEAN_BRIM_TOP_PULL = 0.18              # how much further back over the head the brim runs along the top of the
+                                       # opening (radians of the head's angle from the front, fading to none at the
+                                       # sides), so it does not shade the eyes; there the face meets the helmet flush
 DEAN_FACE_CROP = (268, 350, 860, 1025) # the face in the photo: x0, y0, x1, y1, pixels from the top left
 DEAN_FACE_FIT = (0.86, 0.74)           # the crop fills this much of the opening (the brim covers its rim)
 DEAN_FACE_SHIFT = 0.34                 # moves the photo right (fraction of the opening's half width): the nose to the middle
@@ -1291,6 +1294,16 @@ def dean_opening(psi):
     return DEAN_FACE_W * math.copysign(abs(c) ** e, c), DEAN_FACE_H * math.copysign(abs(s) ** e, s)
 
 
+def dean_top(psi):
+    """How much of the opening's top edge this is: 1 at the top, fading to 0 at the sides and below."""
+    return max(0.0, math.sin(psi)) ** 2
+
+
+def dean_brim_theta(t0, psi):
+    """The brim's angle from the front at psi, given the opening's t0: pulled back along the top."""
+    return t0 + DEAN_BRIM_TOP_PULL * dean_top(psi)
+
+
 def dean_head_point(theta, psi, inset=0.0):
     """The point at angle theta from the head's +X (front) axis and psi round it, toward the opening's outline."""
     y, z = dean_opening(psi)
@@ -1314,18 +1327,26 @@ def dean_helmet(b):
     # forward towards the middle.
     reach = 1.04
     rings, uvs = [], []
+    # Along the top the brim is pulled back, so the face's rim there comes up flush with the helmet and stops at the
+    # opening (dean_top fades it to the sides).
     for k in range(face_rows, 0, -1):
-        f = reach * k / face_rows
-        ring, uv = [], []
+        ring, uv, fs = [], [], []
         for p in psis:
+            top = dean_top(p)
+            f = (reach - (reach - 1) * top) * k / face_rows
+            fs.append(f)
             y, z = dean_opening(p)
             y, z = y * f, z * f
             x = math.sqrt(max(1 - y * y - z * z, 0.0))
             bulge = DEAN_FACE_BULGE * math.sqrt(max(1 - f * f, 0.0))
-            ring.append(DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] * x - DEAN_FACE_INSET + bulge, DEAN_HEAD_R[1] * y, DEAN_HEAD_R[2] * z)))
+            # Only the outer part of the face rises to meet the helmet (else its middle would tilt).
+            rise = top * min(max((f - 0.55) / 0.45, 0.0), 1.0) ** 2
+            ring.append(DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] * x - DEAN_FACE_INSET * (1 - rise) + bulge,
+                                              DEAN_HEAD_R[1] * y, DEAN_HEAD_R[2] * z)))
         rings.append(ring)
         for j in range(around + 1):
             y, z = dean_opening(psis[j % around])
+            f = fs[j % around]
             uv.append((0.5 + 0.5 * y * f / (DEAN_FACE_W * reach), 0.875 + 0.125 * z * f / (DEAN_FACE_H * reach)))
         uvs.append(uv)
     centre = DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] - DEAN_FACE_INSET + DEAN_FACE_BULGE, 0, 0))
@@ -1333,7 +1354,7 @@ def dean_helmet(b):
     # The brim: a fat tube along the opening, its centre DEAN_BRIM_SINK of its radius into the helmet.
     path = []
     for t0, p in zip(th0, psis):
-        q = dean_head_point(t0, p)
+        q = dean_head_point(dean_brim_theta(t0, p), p)
         normal = Vector(((q - DEAN_HEAD_C)[k] / DEAN_HEAD_R[k] ** 2 for k in range(3))).normalized()
         path.append(q - normal * DEAN_BRIM_R * DEAN_BRIM_SINK)
     tube(b, path, DEAN_BRIM_R, 16, True, (0.5, 1.0), (0.3, 0.5))
@@ -1399,7 +1420,7 @@ def wide_dean():
             for j in range(16)]
     for j in range(16):
         psi = 2 * math.pi * j / 16
-        q = dean_head_point(math.asin(min(math.hypot(*dean_opening(psi)), 0.999)), psi)
+        q = dean_head_point(dean_brim_theta(math.asin(min(math.hypot(*dean_opening(psi)), 0.999)), psi), psi)
         normal = Vector(((q - DEAN_HEAD_C)[k] / DEAN_HEAD_R[k] ** 2 for k in range(3))).normalized()
         head.append(q + normal * DEAN_BRIM_R * (1 - DEAN_BRIM_SINK))
     head.append(DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] - DEAN_FACE_INSET + DEAN_FACE_BULGE, 0, 0)))
@@ -1488,11 +1509,14 @@ def wide_dean_textures(info):
     fy = (u - 0.5) / 0.5 * 1.04
     fz = (v - 0.875) / 0.125 * 1.04
     x0, y0, x1, y1 = DEAN_FACE_CROP
-    px, pz = np.clip((fy - DEAN_FACE_SHIFT) / DEAN_FACE_FIT[0], -1.8, 1), np.clip(fz / DEAN_FACE_FIT[1], -1, 1)  # past the crop: smear its edge
+    # Past the crop: smear its edge, except above it, where the photo goes on (forehead and hair, which show now the
+    # brim is pulled back along the top).
+    px, pz = np.clip((fy - DEAN_FACE_SHIFT) / DEAN_FACE_FIT[0], -1.8, 1), np.clip(fz / DEAN_FACE_FIT[1], -1, 1.6)
     pic = sample_image(dean_photo(), x0 + (px * 0.5 + 0.5) * (x1 - x0), y0 + (0.5 - pz * 0.5) * (y1 - y0))
     pic = np.clip(pic * DEAN_FACE_LIFT, 0, 1) * (0.95 + 0.05 * fuzz + 0.03 * cloth)[:, :, None]
     edge = (np.abs(fy / 1.0) ** DEAN_FACE_SQUARE + np.abs(fz / 1.0) ** DEAN_FACE_SQUARE) ** (1 / DEAN_FACE_SQUARE)
-    paint(face.astype(float), pic, 0.25 * cloth + 0.12 * fuzz, 0.9, (1 - 0.35 * smoothstep(0.86, 1.0, edge)))
+    top = np.clip(fz, 0, 1) ** 2  # no shade along the top, where no brim overhangs
+    paint(face.astype(float), pic, 0.25 * cloth + 0.12 * fuzz, 0.9, (1 - 0.35 * smoothstep(0.86, 1.0, edge) * (1 - top)))
     # Torso: plain suit white with a dark belt and seams down the sides.
     torso = (u < 0.5) & (v < 0.25)
     ta = -np.pi / 2 + 2 * np.pi * u / 0.5
