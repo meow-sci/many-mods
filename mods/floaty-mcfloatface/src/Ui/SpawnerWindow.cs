@@ -212,7 +212,6 @@ internal sealed class SpawnerWindow
             if (ImGui.IsItemActive() && enabled && target != null)
                 _runtime.Puffer.Hold(target, direction);
             UiPoints[key] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
-            ConsoleWidgets.ItemTooltip("Hold to push the vessel this way with its RCS, as the seated kittens face. Its RCS and thrust mode settings are put back after.");
         }
         if (!enabled) ImGui.EndDisabled();
         if (target != null && !hasRcs)
