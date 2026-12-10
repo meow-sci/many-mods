@@ -3,20 +3,22 @@ using System.Collections.Generic;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.FloatyMcFloatface.Core;
 using MeowSci.FloatyMcFloatface.Game;
 
 namespace MeowSci.FloatyMcFloatface.Ui;
 
 /// <summary>
-/// The Floaty McFloatface window, in the game's console style: pick a vessel carrying a Floaty pod, release
-/// sardine tins into its cabin or clear them, and choose which cabins are drawn from outside. Game thread only.
+/// The Floaty McFloatface window, in the game's console style: pick a vessel carrying a Floaty pod and a zero-g
+/// indicator, release it into the cabin or clear what floats there, and choose which cabins are drawn from outside.
+/// Game thread only.
 /// </summary>
 internal sealed class SpawnerWindow
 {
     /// <summary>The window's tag in its title strip, beside the title, as the game's own windows carry one.</summary>
     private const string Signature = "MSC-FLT";
 
-    private static readonly string[] ActionLabels = ["RELEASE SARDINES", "CLEAR SARDINES"];
+    private static readonly string[] ActionLabels = ["RELEASE", "CLEAR ALL"];
     private static readonly string[] ActionKeys = ["Spawn", "Clear"];
 
     private readonly FloatyRuntime _runtime;
@@ -29,6 +31,9 @@ internal sealed class SpawnerWindow
     public bool Visible { get; set; }
 
     public void Toggle() => Visible = !Visible;
+
+    /// <summary>The indicator the Release button lets go.</summary>
+    public Indicator Indicator { get; set; } = CabinLayout.Indicators[0];
 
     /// <summary>
     /// Centre of each button as last drawn ("Spawn", "Clear"), in pixels from the game window's top-left corner
@@ -70,7 +75,7 @@ internal sealed class SpawnerWindow
             ConsoleStyle.PushWidgetStyle();
             try
             {
-                DrawSardines(target);
+                DrawIndicators(target);
                 Gap();
                 DrawView();
             }
@@ -96,9 +101,9 @@ internal sealed class SpawnerWindow
             Visible = false;
     }
 
-    private void DrawSardines(Vehicle? target)
+    private void DrawIndicators(Vehicle? target)
     {
-        ConsoleWidgets.RegionHeader("Dean's Sardines");
+        ConsoleWidgets.RegionHeader("Zero-G Indicators");
 
         ConsoleWidgets.BeginRow("Vessel");
         if (ConsoleWidgets.BeginComboControl("floaty_target", target?.Id ?? "No Floaty pod in flight", pending: false))
@@ -114,13 +119,25 @@ internal sealed class SpawnerWindow
         }
         ConsoleWidgets.EndRow();
 
-        ConsoleWidgets.BeginRow("Loose Tins");
+        ConsoleWidgets.BeginRow("Indicator");
+        if (ConsoleWidgets.BeginComboControl("floaty_indicator", Indicator.Name, pending: false))
+        {
+            foreach (var indicator in CabinLayout.Indicators)
+            {
+                if (ImGui.Selectable(indicator.Name, ReferenceEquals(indicator, Indicator)))
+                    Indicator = indicator;
+            }
+            ConsoleWidgets.EndComboControl();
+        }
+        ConsoleWidgets.EndRow();
+
+        ConsoleWidgets.BeginRow("Floating");
         var count = 0;
         if (target != null)
         {
             foreach (var sardine in _sardines)
             {
-                if (ReferenceEquals(Pods.NearestPod(sardine, _pods, SardineSpawner.PodReach), target))
+                if (ReferenceEquals(Pods.NearestPod(sardine, _pods, IndicatorSpawner.PodReach), target))
                     count++;
             }
         }
@@ -134,7 +151,7 @@ internal sealed class SpawnerWindow
         var size = new float2(MathF.Max(1f, width), ConsoleWidgets.ButtonHeight);
         if (target == null) ImGui.BeginDisabled();
         if (Button(0, size, primary: true) && target != null)
-            _runtime.Spawner.RequestSpawn(target);
+            _runtime.Spawner.RequestSpawn(target, Indicator);
         ImGui.SameLine(0f, spacing);
         if (Button(1, size, primary: false) && target != null)
             _runtime.Spawner.RequestClear(target);
@@ -159,12 +176,12 @@ internal sealed class SpawnerWindow
         ConsoleWidgets.EndRow();
         ConsoleWidgets.ItemTooltip("Draw every vessel's cabin from outside, stock pods included.");
 
-        ConsoleWidgets.BeginRow("Keep Tins Awake");
+        ConsoleWidgets.BeginRow("Keep Awake");
         var awake = _runtime.Spawner.KeepAwake;
         if (ConsoleWidgets.Checkbox("floaty_awake", ref awake, pending: false))
             _runtime.Spawner.KeepAwake = awake;
         ConsoleWidgets.EndRow();
-        ConsoleWidgets.ItemTooltip("Keep loose tins and their pod off rails at normal speed, so the tins keep bouncing off the cabin instead of coasting through it.");
+        ConsoleWidgets.ItemTooltip("Keep everything floating, and its pod, off rails at normal speed, so it keeps bouncing off the cabin instead of coasting through it.");
     }
 
     private static bool Button(int index, float2 size, bool primary)

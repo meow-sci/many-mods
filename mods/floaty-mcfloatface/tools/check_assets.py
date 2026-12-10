@@ -9,11 +9,17 @@
 * each tin weighs CabinLayout.SardineMassKg, has a crash tolerance nothing reaches, and a collider box the size of
   its mass box (the stock mesh's bounds);
 * every spawn point in CabinLayout.cs clears every collider by more than half a tin's length;
-* with --stage, the staged mod ships the XML and mod.toml lists it under assets.
+* the indicators (assets/FloatyIndicators.xml): every part an indicator batch in CabinLayout.cs names is defined
+  once, hidden from the editor, unbreakable, 10 to 200 g, with a sphere or convex-hull collider; every mesh it
+  draws or collides with is in the GLB its atlas loads (collision atlas host-only), every material and texture is
+  defined, every texture file exists, and part-model keys are unique;
+* with --stage, the staged mod ships both XML files, the GLBs and the textures, and mod.toml lists both XML files.
 """
 
 import argparse
+import json
 import math
+import struct
 import os
 import re
 import sys
@@ -24,6 +30,7 @@ from capsule_geometry import Box, Cylinder, outside_hull, quat_from_xyz, rotate 
 
 MOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_FILE = os.path.join(MOD_DIR, "assets", "FloatyMcFloatface.xml")
+INDICATOR_FILE = os.path.join(MOD_DIR, "assets", "FloatyIndicators.xml")
 LAYOUT_FILE = os.path.join(MOD_DIR, "src", "Core", "CabinLayout.cs")
 BEGIN = "<!-- BEGIN generated colliders (tools/gen_colliders.py) -->"
 END = "<!-- END generated colliders -->"
@@ -84,6 +91,81 @@ def part(root, part_id):
     return found[0] if found else None
 
 
+def glb_meshes(path):
+    """The mesh names of a binary glTF (its JSON chunk)."""
+    with open(path, "rb") as f:
+        magic, _, _ = struct.unpack("<4sII", f.read(12))
+        length, kind = struct.unpack("<II", f.read(8))
+        if magic != b"glTF" or kind != 0x4E4F534A:
+            return set()
+        return {m.get("name") for m in json.loads(f.read(length)).get("meshes", [])}
+
+
+def indicator_batches():
+    text = open(LAYOUT_FILE, encoding="utf-8").read()
+    consts = dict(re.findall(r'const string (\w+) = "([^"]+)"', text))
+    block = text.split("Indicators =", 1)[1].split("];", 1)[0]
+    batches = {}
+    for key, ids in re.findall(r'new\("([^"]+)",\s*"[^"]+",\s*\[([^\]]*)\]\)', block):
+        batches[key] = [consts.get(i.strip(), i.strip()) for i in ids.split(",") if i.strip()]
+    return batches
+
+
+def check_indicators(main_root):
+    """Checks the indicators' XML; returns (parts checked, meshes)."""
+    root = ET.parse(INDICATOR_FILE).getroot()
+    atlases = {}
+    for atlas in root.findall("MeshAtlas"):
+        path = os.path.join(MOD_DIR, "assets", atlas.get("Path"))
+        if check(os.path.isfile(path), f"mesh atlas {atlas.get('Path')} is missing (run art/make_indicators.py)"):
+            atlases[atlas.get("Id")] = (glb_meshes(path), atlas.get("HostOnly") == "true")
+    drawn = set().union(*(m for m, host in atlases.values() if not host)) if atlases else set()
+    collision = set().union(*(m for m, host in atlases.values() if host)) if atlases else set()
+    check(collision and all(n.startswith("_ColMesh_") for n in collision),
+          "the collision atlas must be host-only and hold only _ColMesh_ meshes")
+    textures = {}
+    for t in root.findall("Texture"):
+        textures[t.get("Id")] = t.get("Path")
+        check(os.path.isfile(os.path.join(MOD_DIR, "assets", t.get("Path"))), f"texture file {t.get('Path')} is missing")
+    materials = set()
+    for m in root.findall("PbrMaterial"):
+        materials.add(m.get("Id"))
+        for slot in ("Diffuse", "Normal", "AoRoughMetal"):
+            ref = m.find(slot)
+            check(ref is not None and ref.get("Ref") in textures, f"material {m.get('Id')}: {slot} is not a defined texture")
+    subparts = {s.get("Id"): s for s in root.findall("SubPart")}
+    keys = [k.get("Key") for r in (root, main_root) for k in r.iter("PartModel")]
+    check(len(keys) == len(set(keys)), "PartModel keys must be unique (KSA caches part models by key)")
+    for sub in subparts.values():
+        for model in sub.iter("PartModel"):
+            check(model.find("Mesh").get("Ref") in drawn, f"{sub.get('Id')}: mesh {model.find('Mesh').get('Ref')} is not in the atlas")
+            check(model.find("Material").get("Ref") in materials, f"{sub.get('Id')}: material is not defined")
+
+    batches = indicator_batches()
+    check({"sardines", "yarn", "kiwi", "shark", "kiwi-shark"} <= set(batches), f"indicators in CabinLayout.cs: {sorted(batches)}")
+    main_ids = {p.get("Id") for p in main_root.findall("Part")}
+    parts = {p.get("Id"): p for p in root.findall("Part")}
+    wanted = sorted({i for ids in batches.values() for i in ids} - main_ids)
+    for part_id in wanted:
+        p = parts.get(part_id)
+        if not check(p is not None and len([q for q in root.findall("Part") if q.get("Id") == part_id]) == 1,
+                     f"indicator part {part_id}: expected exactly one definition"):
+            continue
+        check(float(p.get("CrashTolerance", "0")) >= MIN_CRASH_TOLERANCE, f"{part_id}: CrashTolerance too low")
+        check(any(t.get("Ref") == "Hidden" for t in p.findall("EditorTags/EditorTag")), f"{part_id}: not Hidden")
+        masses = [float(m.get("Kg")) for m in p.findall("InertMasses/*/Mass")]
+        check(len(masses) == 1 and 0.01 <= masses[0] <= 0.2, f"{part_id}: mass {masses} not 10 to 200 g")
+        sub = p.find("SubParts/SubPart")
+        check(sub is not None and sub.get("Ref") in subparts, f"{part_id}: subpart is not defined")
+        colliders = p.find("Components/Collider/Colliders")
+        shapes = list(colliders) if colliders is not None else []
+        check(shapes and all(e.tag in ("Sphere", "ConvexHull") for e in shapes), f"{part_id}: needs sphere or hull colliders")
+        for e in shapes:
+            if e.tag == "ConvexHull":
+                check(e.find("Mesh").get("Ref") in collision, f"{part_id}: hull mesh {e.find('Mesh').get('Ref')} missing")
+    return len(wanted), len(drawn)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--stage", help="also check a staged mod folder")
@@ -137,6 +219,8 @@ def main():
         check(subpart is not None and subpart.get("Ref", "").startswith("FloatyMcFloatface_Subpart_DeanSardine"),
               f"{consts[key]}: must show a Floaty sardine subpart")
 
+    indicator_parts, indicator_meshes = check_indicators(root)
+
     for p in points:
         if shapes:
             clearance = min(s.distance_outside(p) for s in shapes)
@@ -145,15 +229,22 @@ def main():
     if args.stage:
         check(os.path.isfile(os.path.join(args.stage, "FloatyMcFloatface.xml")), "the stage lacks FloatyMcFloatface.xml")
         toml = open(os.path.join(args.stage, "mod.toml"), encoding="utf-8").read()
-        check(re.search(r'assets\s*=\s*\[[^]]*"FloatyMcFloatface.xml"', toml) is not None,
-              "the staged mod.toml does not list FloatyMcFloatface.xml under assets")
+        for xml in ("FloatyMcFloatface.xml", "FloatyIndicators.xml"):
+            check(os.path.isfile(os.path.join(args.stage, xml)), f"the stage lacks {xml}")
+            check(re.search(r'assets\s*=\s*\[[^]]*"' + re.escape(xml) + '"', toml) is not None,
+                  f"the staged mod.toml does not list {xml} under assets")
+        for folder in ("Meshes", "Textures"):
+            src = sorted(os.listdir(os.path.join(MOD_DIR, "assets", folder)))
+            staged = sorted(os.listdir(os.path.join(args.stage, folder))) if os.path.isdir(os.path.join(args.stage, folder)) else []
+            check(src == staged, f"the stage's {folder}/ differs from assets/{folder}/")
 
     if failures:
         for f in failures:
             print(f"FAIL: {f}")
         sys.exit(1)
     print(f"PASS: floaty-mcfloatface content: 4 parts, {len(shapes)} pod colliders inside the hull, "
-          f"{len(points)} spawn points clear, tins {mass} kg")
+          f"{len(points)} spawn points clear, tins {mass} kg; {indicator_parts} indicator parts, "
+          f"{indicator_meshes} indicator meshes")
 
 
 if __name__ == "__main__":

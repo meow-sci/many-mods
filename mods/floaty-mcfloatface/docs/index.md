@@ -4,8 +4,8 @@ okf_version: "0.2"
 
 # Floaty McFloatface
 
-Floaty McFloatface is a copy of the stock Mk1 pod you can see into, with loose tins of Dean's sardines that float and
-bounce around its cabin like a zero-g indicator; repository-wide knowledge (build layer, releases, commits, harness)
+Floaty McFloatface is a copy of the stock Mk1 pod you can see into, with zero-g indicators (tins of Dean's sardines,
+yarn balls, plushies) that float and bounce around its cabin; repository-wide knowledge (build layer, releases, commits, harness)
 is in [../../../docs/index.md](../../../docs/index.md).
 
 ## Orientation
@@ -14,8 +14,9 @@ is in [../../../docs/index.md](../../../docs/index.md).
 
 ## Design
 
+* [The zero-g indicators](indicators.md) - The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark), how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
 * [The hollow pod colliders](colliders.md) - Why the pod needs its own collider set, the shapes gen_colliders.py writes (hull ring, bulkheads, floor, props), the pod frame, and what check_assets.py checks.
 
 ## Validation
 
-* [Testing Floaty McFloatface in the game](game-tests.md) - The test vehicle, the floaty.* bridge commands and what the sardines scenario checks.
+* [Testing Floaty McFloatface in the game](game-tests.md) - The test vehicle, the floaty.* bridge commands and what the sardines and indicators scenarios check.

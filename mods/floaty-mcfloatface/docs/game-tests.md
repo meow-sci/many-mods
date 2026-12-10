@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Floaty McFloatface in the game
-description: The test vehicle, the floaty.* bridge commands and what the sardines scenario checks.
+description: The test vehicle, the floaty.* bridge commands and what the sardines and indicators scenarios check.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T02:30:00Z }
@@ -18,10 +18,10 @@ the window subparts dropped).
 
 | Command | Params | Result |
 | --- | --- | --- |
-| `floaty.state` | | `partsLoaded` per part id, the view switches, the spawner (`status`, `statusIsError`, `pending`, `spawnedTotal`, `wakeCount`), `windowVisible`, `windowTarget`, `pods` (id, situation, onRails, controlled, tins), `sardines` (id, part, situation, onRails, isDebris, mass, pod, positionPod, insideHull, relativeSpeed) and the totals `looseTins`, `tinsInsideHull`, `maxRelativeSpeed`. |
-| `floaty.spawn` | `vehicle`, `count` | Releases tins (default one batch of 4) into the vessel, or the window's target. |
-| `floaty.clear` | `vehicle` | Destroys the tins near that vessel, or all tins. |
-| `floaty.view` | `floaty`, `every`, `keepAwake`, `window` | Sets the switches and the window's visibility. |
+| `floaty.state` | | `partsLoaded` per part id, the view switches, the spawner (`status`, `statusIsError`, `pending`, `spawnedTotal`, `wakeCount`), `windowVisible`, `windowTarget`, `windowIndicator`, `indicators` (key, name, batch), `pods` (id, situation, onRails, controlled, loose), `loose` (id, part, situation, onRails, isDebris, mass, pod, positionPod, insideHull, relativeSpeed) and the totals `looseCount`, `looseInsideHull`, `maxRelativeSpeed`. |
+| `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still` | Releases one press of an indicator (default the window's) into the vessel, or the window's target. `at` ([x, y, z] in the pod frame, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. |
+| `floaty.clear` | `vehicle` | Destroys the loose indicators near that vessel, or all of them. |
+| `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator` | Sets the switches, the window's indicator and its visibility. |
 
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
 `shot` with `ui` (the wireframe is drawn only while the interface is visible).
@@ -30,10 +30,21 @@ Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Pr
 
 `tests/game/scenarios/sardines.json`, about 50 s: spawns `floaty-pod-1` as "Floaty" in a 300 km orbit at local
 noon; checks all four parts loaded; releases four tins and checks each is debris of 0.06 kg, inside the hull, slower
-than 0.5 m/s relative to the pod; waits 25 s and checks all four are still inside, then 10 s more with Keep Tins
+than 0.5 m/s relative to the pod; waits 25 s and checks all four are still inside, then 10 s more with Keep
 Awake; pictures through the window (Chase camera, azimuth 180, elevation -50, 0.55 radii), the collider wireframe
 from the side and the end, the cabin hidden and shown, and the window; clears and checks no tin is left.
 
 First run (2026-12-09, KSA 2026.11.25.5949): all expectations passed; after 25 s the fastest tin moved at 0.025
 m/s relative to the pod and every tin was inside. In longer manual runs tins changed direction against the
 colliders and slowed from 0.15 m/s to about 0.01 m/s over 25 s.
+
+# The indicators scenario
+
+`tests/game/scenarios/indicators.json`, about 60 s: checks the six indicator parts loaded; for each indicator
+releases one press and checks the count, debris, mass and that all are inside the hull; releases one kiwi shark,
+shark, kiwi half and yarn ball and checks all four are still inside after 25 s; then holds one of each still outside
+the pod (`at`, `still`) and takes close-ups (`closeup-*` shots: yarn, kiwi face and skin, shark, kiwi shark face and
+back) for judging models and textures; shows the window with the kiwi shark picked; clears.
+
+First run (2026-12-10, KSA 2026.11.25.5949): 122 of 122 steps passed; after 25 s the fastest plushie moved at 0.039
+m/s relative to the pod. The sardines scenario still passes (74 of 74).

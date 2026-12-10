@@ -1,7 +1,8 @@
 # Floaty McFloatface
 
-A Mk1 pod you can see into, and tins of Dean's sardines that float and bounce around its cabin like the zero-g
-indicator in a real spacecraft.
+A Mk1 pod you can see into, and zero-g indicators that float and bounce around its cabin like the plush toy in a
+real spacecraft: tins of Dean's sardines, balls of yarn (red, yellow, blue), a half-kiwi plushie, a great white
+plushie and a kiwi-shark plushie.
 
 ## Using it
 
@@ -9,20 +10,22 @@ Build a vessel with the **Floaty McFloatface Pod** (it is the stock Mk1 pod with
 bump into). Get it to space, then open **Mods > Floaty McFloatface**:
 
 * **Vessel** picks which Floaty vessel to fill (the one you fly, if it has a Floaty pod).
-* **Release Sardines** lets four loose tins go in the cabin, each with a little push and spin.
-* **Clear Sardines** takes the tins out of that vessel.
+* **Indicator** picks what to let go: Dean's Sardines (four tins), Yarn Balls (one of each colour), Half Kiwi
+  Plushie (two halves), Great White Plushie or Kiwi Shark Plushie.
+* **Release** lets them go in the cabin, each with a little push and spin.
+* **Clear All** takes everything loose out of that vessel.
 
-The tins are loose debris: they weigh 60 g, bounce off the seats, panels and walls and never break. Look in through
-the windows from outside, or sit in the pod (IVA) and watch them drift past.
+They are loose debris: light (35 to 80 g), they bounce off the seats, panels and walls and never break. Look in
+through the windows from outside, or sit in the pod (IVA) and watch them drift past.
 
 **View** switches:
 
-* **Floaty Cabins** (on): draw the cabin of Floaty pods from outside too, so you can see the tins through the glass.
+* **Floaty Cabins** (on): draw the cabin of Floaty pods from outside too, so you can see them through the glass.
 * **Every Cabin** (off): draw the cabin of every vessel from outside.
-* **Keep Tins Awake** (off): stop the game from putting the tins and the pod to rest. Turn it on if tins ever stop
-  moving or slip through a wall.
+* **Keep Awake** (off): stop the game from putting what floats and the pod to rest. Turn it on if anything ever
+  stops moving or slips through a wall.
 
-Recovering the pod removes its tins. Stock pods are not changed.
+Recovering the pod removes everything loose in it. Stock pods are not changed.
 
 ## Install
 

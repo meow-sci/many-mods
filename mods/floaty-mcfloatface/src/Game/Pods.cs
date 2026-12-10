@@ -48,20 +48,17 @@ internal static class Pods
         return false;
     }
 
-    /// <summary>Whether a vehicle is one loose tin (one part, a sardine template).</summary>
-    public static bool IsSardine(Vehicle vehicle)
+    /// <summary>Whether a vehicle is one loose zero-g indicator (one part, a <see cref="CabinLayout.LooseParts"/>
+    /// template).</summary>
+    public static bool IsLoose(Vehicle vehicle)
     {
         if (vehicle.IsDisposed)
             return false;
         var parts = vehicle.Parts.Parts;
-        if (parts.Length != 1)
-            return false;
-        var id = parts[0].Template.Id;
-        return string.Equals(id, CabinLayout.SardinePartIdA, StringComparison.Ordinal)
-               || string.Equals(id, CabinLayout.SardinePartIdB, StringComparison.Ordinal);
+        return parts.Length == 1 && CabinLayout.IsLoosePart(parts[0].Template.Id);
     }
 
-    /// <summary>Every vehicle of the current system carrying a Floaty pod, and every loose tin.</summary>
+    /// <summary>Every vehicle of the current system carrying a Floaty pod, and every loose indicator.</summary>
     public static void Collect(List<Vehicle> pods, List<Vehicle> sardines)
     {
         pods.Clear();
@@ -73,7 +70,7 @@ internal static class Pods
         {
             if (all[i] is not Vehicle { IsDisposed: false } vehicle)
                 continue;
-            if (IsSardine(vehicle))
+            if (IsLoose(vehicle))
                 sardines.Add(vehicle);
             else if (FindPod(vehicle) != null)
                 pods.Add(vehicle);

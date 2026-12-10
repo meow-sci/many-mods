@@ -13,6 +13,12 @@ public static class CabinLayout
     public const string InteriorPartId = "FloatyMcFloatface_Prefab_Interior";
     public const string SardinePartIdA = "FloatyMcFloatface_Prefab_DeanSardineA";
     public const string SardinePartIdB = "FloatyMcFloatface_Prefab_DeanSardineB";
+    public const string YarnRedPartId = "FloatyMcFloatface_Prefab_YarnBallRed";
+    public const string YarnYellowPartId = "FloatyMcFloatface_Prefab_YarnBallYellow";
+    public const string YarnBluePartId = "FloatyMcFloatface_Prefab_YarnBallBlue";
+    public const string KiwiHalfPartId = "FloatyMcFloatface_Prefab_KiwiHalf";
+    public const string SharkPartId = "FloatyMcFloatface_Prefab_Shark";
+    public const string KiwiSharkPartId = "FloatyMcFloatface_Prefab_KiwiShark";
 
     /// <summary>Mass of one tin, also authored in the part XML.</summary>
     public const double SardineMassKg = 0.06;
@@ -29,8 +35,36 @@ public static class CabinLayout
         new(0.0, -0.25, -0.30),
     ];
 
-    /// <summary>The tins one press spawns: two of each, A then B, at the first four spawn points.</summary>
-    public static readonly string[] BatchParts = [SardinePartIdA, SardinePartIdB, SardinePartIdA, SardinePartIdB];
+    /// <summary>The zero-g indicators the window offers. One press releases <see cref="Indicator.Batch"/>, one part
+    /// per free spawn point.</summary>
+    public static readonly Indicator[] Indicators =
+    [
+        new("sardines", "Dean's Sardines", [SardinePartIdA, SardinePartIdB, SardinePartIdA, SardinePartIdB]),
+        new("yarn", "Yarn Balls", [YarnRedPartId, YarnYellowPartId, YarnBluePartId]),
+        new("kiwi", "Half Kiwi Plushie", [KiwiHalfPartId, KiwiHalfPartId]),
+        new("shark", "Great White Plushie", [SharkPartId]),
+        new("kiwi-shark", "Kiwi Shark Plushie", [KiwiSharkPartId]),
+    ];
+
+    /// <summary>Every part an indicator releases: a one-part vessel of one of these is a loose indicator.</summary>
+    public static readonly string[] LooseParts =
+    [
+        SardinePartIdA, SardinePartIdB, YarnRedPartId, YarnYellowPartId, YarnBluePartId, KiwiHalfPartId, SharkPartId,
+        KiwiSharkPartId,
+    ];
+
+    /// <summary>The indicator with this key, or null.</summary>
+    public static Indicator? FindIndicator(string? key)
+    {
+        foreach (var indicator in Indicators)
+        {
+            if (string.Equals(indicator.Key, key, StringComparison.OrdinalIgnoreCase))
+                return indicator;
+        }
+        return null;
+    }
+
+    public static bool IsLoosePart(string id) => Array.IndexOf(LooseParts, id) >= 0;
 
     /// <summary>A gentle random drift so the tins do not sit still: up to this many metres per second.</summary>
     public const double MaxDriftSpeed = 0.15;
@@ -65,3 +99,6 @@ public static class CabinLayout
         }
     }
 }
+
+/// <summary>A choice in the window: its key (for the harness), its name, and the parts one press releases.</summary>
+public sealed record Indicator(string Key, string Name, string[] Batch);

@@ -17,7 +17,7 @@ internal sealed class FloatyRuntime : IDisposable
         Window = new SpawnerWindow(this);
     }
 
-    public SardineSpawner Spawner { get; } = new();
+    public IndicatorSpawner Spawner { get; } = new();
 
     public SpawnerWindow Window { get; }
 

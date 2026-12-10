@@ -9,9 +9,9 @@ using MeowSci.FloatyMcFloatface.Core;
 namespace MeowSci.FloatyMcFloatface.Game;
 
 /// <summary>
-/// Spawns and removes loose tins of Dean's sardines: one-part debris vehicles released inside a Floaty pod's
-/// cabin, moving with the pod plus a gentle random drift and tumble. Also keeps the tins and their pod off rails
-/// so the physics step (and its contacts) runs for them.
+/// Spawns and removes loose zero-g indicators (tins of Dean's sardines, yarn balls, plushies): one-part debris
+/// vehicles released inside a Floaty pod's cabin, moving with the pod plus a gentle random drift and tumble. Can
+/// also keep them and their pod off rails so the physics step (and its contacts) runs for them.
 /// </summary>
 /// <remarks>
 /// <para>The window and the harness only queue requests. They run in a prefix on
@@ -24,7 +24,7 @@ namespace MeowSci.FloatyMcFloatface.Game;
 /// plan upkeep, no g-load break-up; a vessel without a command module, which the game may clear when the pod is
 /// recovered).</para>
 /// </remarks>
-internal sealed class SardineSpawner
+internal sealed class IndicatorSpawner
 {
     /// <summary>How close (metres, centre to centre) a spawn point may be to a tin already floating there.</summary>
     private const double MinSeparation = 0.32;
@@ -36,7 +36,7 @@ internal sealed class SardineSpawner
         typeof(Vehicle).GetField("_threadWorkerUpdateState", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private static MethodInfo? _target;
-    private static SardineSpawner? _instance;
+    private static IndicatorSpawner? _instance;
     private static bool _faultLogged;
 
     private readonly Queue<Request> _requests = new();
@@ -47,7 +47,8 @@ internal sealed class SardineSpawner
 
     private enum Kind { Spawn, Clear }
 
-    private readonly record struct Request(Kind Kind, Vehicle? Pod, int Count);
+    private readonly record struct Request(Kind Kind, Vehicle? Pod, Indicator? Indicator, int Count, double3? At = null,
+        bool Still = false);
 
     /// <summary>
     /// Keep tins and the pods holding them off rails while the game runs at normal speed. Off by default: in testing
@@ -73,7 +74,7 @@ internal sealed class SardineSpawner
     {
         _target = AccessTools.Method(typeof(Universe), nameof(Universe.ExecuteNextVehicleSolvers))
                   ?? throw new MissingMethodException("KSA.Universe.ExecuteNextVehicleSolvers not found");
-        harmony.Patch(_target, prefix: new HarmonyMethod(typeof(SardineSpawner), nameof(BeforeVehicleSolvers)));
+        harmony.Patch(_target, prefix: new HarmonyMethod(typeof(IndicatorSpawner), nameof(BeforeVehicleSolvers)));
         _instance = this;
     }
 
@@ -86,15 +87,21 @@ internal sealed class SardineSpawner
         _requests.Clear();
     }
 
-    /// <summary>Queues a batch of tins (two of each kind) for <paramref name="pod"/>.</summary>
-    public void RequestSpawn(Vehicle pod, int count = 4)
+    /// <summary>Queues one press of <paramref name="indicator"/> for <paramref name="pod"/>: its batch, or
+    /// <paramref name="count"/> parts cycling through the batch.</summary>
+    /// <remarks>For the harness only: <paramref name="at"/> places them at that point of the pod's frame instead
+    /// (then 0.3 m apart along Y), anywhere, even outside the pod; <paramref name="still"/> leaves out the drift.</remarks>
+    public void RequestSpawn(Vehicle pod, Indicator indicator, int count = 0, double3? at = null, bool still = false)
     {
-        _requests.Enqueue(new Request(Kind.Spawn, pod, Math.Clamp(count, 1, CabinLayout.SpawnPoints.Length)));
-        SetStatus("Opening the tins...", false);
+        if (count <= 0)
+            count = indicator.Batch.Length;
+        _requests.Enqueue(new Request(Kind.Spawn, pod, indicator, Math.Clamp(count, 1, CabinLayout.SpawnPoints.Length),
+            at, still));
+        SetStatus($"Releasing {indicator.Name}...", false);
     }
 
-    /// <summary>Queues removing the tins near <paramref name="pod"/>, or every tin when it is null.</summary>
-    public void RequestClear(Vehicle? pod) => _requests.Enqueue(new Request(Kind.Clear, pod, 0));
+    /// <summary>Queues removing the indicators near <paramref name="pod"/>, or every one when it is null.</summary>
+    public void RequestClear(Vehicle? pod) => _requests.Enqueue(new Request(Kind.Clear, pod, null, 0));
 
     private static void BeforeVehicleSolvers()
     {
@@ -129,7 +136,7 @@ internal sealed class SardineSpawner
         while (_requests.TryDequeue(out var request))
         {
             if (request.Kind == Kind.Spawn)
-                Spawn(request.Pod, request.Count);
+                Spawn(request.Pod, request.Indicator!, request.Count, request.At, request.Still);
             else
                 Clear(request.Pod);
         }
@@ -139,7 +146,7 @@ internal sealed class SardineSpawner
 
     // ---- spawning ---------------------------------------------------------------------------------
 
-    private void Spawn(Vehicle? pod, int count)
+    private void Spawn(Vehicle? pod, Indicator indicator, int count, double3? at, bool still)
     {
         if (pod is not { IsDisposed: false } || !ReferenceEquals(pod.System, Universe.CurrentSystem))
         {
@@ -165,7 +172,9 @@ internal sealed class SardineSpawner
                 taken.Add(Pods.WorldToPod(pod, podPart, sardine));
         }
         var points = new List<double3>();
-        for (int i = 0; i < CabinLayout.SpawnPoints.Length && points.Count < count; i++)
+        for (int i = 0; at is { } fixedPoint && i < count; i++)
+            points.Add(fixedPoint + new double3(0, 0.3 * i, 0));
+        for (int i = 0; at == null && i < CabinLayout.SpawnPoints.Length && points.Count < count; i++)
         {
             var (x, y, z) = CabinLayout.SpawnPoint(_spawnCursor + i);
             var point = new double3(x, y, z);
@@ -178,7 +187,7 @@ internal sealed class SardineSpawner
         _spawnCursor += count;
         if (points.Count == 0)
         {
-            SetStatus("The cabin is full of sardines. Let them drift apart, or clear some.", true);
+            SetStatus("The cabin is full. Let things drift apart, or clear some.", true);
             return;
         }
 
@@ -190,22 +199,22 @@ internal sealed class SardineSpawner
         string? failure = null;
         for (int i = 0; i < points.Count; i++)
         {
-            var partId = CabinLayout.BatchParts[i % CabinLayout.BatchParts.Length];
-            if (TrySpawnTin(pod, podPart, bubble, partId, points[i], out var error))
+            var partId = indicator.Batch[i % indicator.Batch.Length];
+            if (TrySpawnTin(pod, podPart, bubble, partId, points[i], still, out var error))
                 made++;
             else
                 failure ??= error;
         }
         SpawnedTotal += made;
         if (failure != null)
-            SetStatus($"Released {made} tin(s); {failure}", true);
+            SetStatus($"Released {made} of {indicator.Name}; {failure}", true);
         else
-            SetStatus($"Released {made} tins of Dean's sardines in {pod.Id}." +
+            SetStatus($"Released {indicator.Name} ({made}) in {pod.Id}." +
                       (made < count ? " (The rest of the cabin is taken.)" : ""), false);
     }
 
     private bool TrySpawnTin(Vehicle pod, Part podPart, PhysicsBubble bubble, string partId, double3 pointPod,
-        out string error)
+        bool still, out string error)
     {
         error = "";
         if (Pods.Template(partId) is not { } template)
@@ -220,14 +229,14 @@ internal sealed class SardineSpawner
 
         // Pose: at the spawn point, facing a random way.
         var offsetBody = Pods.PodToBody(pod, podPart, pointPod);
-        var tinToVehicle = doubleQuat.Concatenate(RandomRotation(), podToVehicle);
+        var tinToVehicle = doubleQuat.Concatenate(still ? doubleQuat.Identity : RandomRotation(), podToVehicle);
         var tinBody2Cce = doubleQuat.Concatenate(tinToVehicle, pod.Body2Cce);
         var tinBody2Phys = doubleQuat.Concatenate(tinToVehicle, body2Phys);
 
         // Motion: the pod's at that point (its velocity plus its spin carrying the point round), plus a little
         // drift and tumble of the tin's own, both drawn in the pod's frame.
-        var drift = Ball(CabinLayout.MaxDriftSpeed).Transform(podToVehicle).Transform(body2Phys);
-        var tumble = Ball(CabinLayout.MaxTumbleRate).Transform(podToVehicle).Transform(body2Phys);
+        var drift = still ? double3.Zero : Ball(CabinLayout.MaxDriftSpeed).Transform(podToVehicle).Transform(body2Phys);
+        var tumble = still ? double3.Zero : Ball(CabinLayout.MaxTumbleRate).Transform(podToVehicle).Transform(body2Phys);
         var position = host.Kinematic.PositionPhys + offsetBody.Transform(body2Phys);
         var velocity = host.Kinematic.VelocityPhys
                        + double3.Cross(pod.BodyRates, offsetBody).Transform(body2Phys) + drift;
@@ -259,7 +268,7 @@ internal sealed class SardineSpawner
         }
         catch (Exception ex)
         {
-            error = "a tin failed: " + ex.Message;
+            error = "one failed: " + ex.Message;
             Console.WriteLine($"floaty-mcfloatface: spawning {partId} failed: {ex}");
             try
             {
@@ -270,7 +279,7 @@ internal sealed class SardineSpawner
             }
             catch (Exception cleanup)
             {
-                Console.WriteLine($"floaty-mcfloatface: cleaning up the failed tin: {cleanup.Message}");
+                Console.WriteLine($"floaty-mcfloatface: cleaning up the failed {partId}: {cleanup.Message}");
             }
             return false;
         }
@@ -291,7 +300,7 @@ internal sealed class SardineSpawner
             removed++;
         }
         _sardines.RemoveAll(v => v.IsDisposed);
-        SetStatus(removed == 0 ? "No loose sardines to clear." : $"Cleared {removed} tin(s).", false);
+        SetStatus(removed == 0 ? "Nothing loose to clear." : $"Cleared {removed} loose indicator(s).", false);
     }
 
     // ---- staying off rails ------------------------------------------------------------------------

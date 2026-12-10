@@ -21,8 +21,12 @@
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
-    <!-- The pod, its interior and the loose tins: Part XML that inherits the stock rows (docs/content.md). -->
+    <!-- The pod, its interior and the loose tins: Part XML that inherits the stock rows (docs/overview.md). -->
     <ModContent Include="assets/FloatyMcFloatface.xml" />
+    <!-- The yarn balls and plushies: XML, meshes and textures from art/make_indicators.py (docs/indicators.md). -->
+    <ModContent Include="assets/FloatyIndicators.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core;BepuUtilities" />
   </ItemGroup>
   <!-- Shared as source (docs/shared-code.md): drawing IVA interiors from outside, per vehicle or for all. -->
