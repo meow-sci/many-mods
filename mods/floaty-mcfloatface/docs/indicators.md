@@ -103,6 +103,9 @@ The harness `indicators` scenario puts one of each outside the pod in sunlight, 
   sRGB 0.45 and reads right at 0.30 to 0.39. The kiwi flesh is toned down from lime to (0.38, 0.60, 0.11). The
   teddy's fur read orange-tan at (0.40, 0.26, 0.14) and brown at (0.31, 0.19, 0.10); the owner then chose a light
   caramel (0.50, 0.355, 0.215), which reads warm caramel in direct sun and is fine.
+* **Swept fins need a sunk root.** A fin that leans back has its root chord tilted nose-up, so the great white's
+  dorsal fin lifted off the body at its leading edge; `fin(sink=...)` continues the root section into the body.
+  `art/previews/shark-side.png` is a straight side view for checking it.
 * **Plush is thick.** Fins under a third of their chord thick look like paper or pins in game; the script makes them
   34 to 40 % of the chord with a 3 mm minimum, and the kiwi shark's legs short and fat with rounded feet.
 * **Orientation is random.** Released indicators tumble; the showroom keeps the pod's frame, so the shark may show

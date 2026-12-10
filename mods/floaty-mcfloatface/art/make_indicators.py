@@ -284,12 +284,16 @@ def shark():
     b.piece(rings, uvs, cap_start=(tail_pole, (0.0, 0.375)), cap_end=(shark_point(1.0, 0) + Vector((0.0015, 0, 0)),
                                                                      (1.0, 0.375)))
 
-    def fin(root, span_dir, span, c_root, c_tip, sweep, thick_dir, u_range, rounds=9):
+    def fin(root, span_dir, span, c_root, c_tip, sweep, thick_dir, u_range, rounds=9, sink=0.0):
+        """sink: how far (as a fraction of the span) the root section continues into the body. A fin that leans
+        back has its root chord tilted nose-up, so without it the front of the root lifts off the body."""
         d = Vector(span_dir).normalized()
         nrm = Vector(thick_dir)
         nrm = (nrm - d * nrm.dot(d)).normalized()
         chord = d.cross(nrm).normalized()
         sections = []
+        if sink:
+            sections.append((Vector(root) - d * span * sink, chord, nrm, c_root / 2, max(0.34 * c_root, 0.003) / 2))
         for k in range(rounds):
             t = k / (rounds - 1)
             c = c_root + (c_tip - c_root) * t ** 0.8
@@ -299,7 +303,7 @@ def shark():
         loft(b, sections, u_range, (0.75, 1.0))
 
     top = shark_point(0.56, math.pi, inset=0.004)
-    fin(top, (-0.42, 0, 0.91), 0.042, 0.046, 0.007, 0.014, (0, 1, 0), (0.0, 0.24))
+    fin(top, (-0.42, 0, 0.91), 0.042, 0.046, 0.007, 0.014, (0, 1, 0), (0.0, 0.24), sink=0.4)
     for side, u0 in ((1, 0.25), (-1, 0.5)):
         root = shark_point(0.68, side * 0.36 * math.pi, inset=0.004)
         fin(root, (-0.38, side * 0.82, -0.42), 0.036, 0.03, 0.007, 0.012, (0.25, -side * 0.1, 1.0), (u0, u0 + 0.24))
@@ -1346,7 +1350,9 @@ def main():
     kiwi_m = mat("kiwi", kiwi_maps)
     shoot("kiwi", [(kiwi, kiwi_m, (-0.035, 0.0, 0.0), (r(-114), 0.0, r(15))),
                    (kiwi, kiwi_m, (0.04, 0.02, 0.0), (r(-30), 0.0, r(20)))], camo, 0.3)
-    shoot("shark", [(shark_obj, mat("shark", shark_maps), (0, 0, 0), (0.0, r(-8), r(-140)))], camo, 0.5)
+    shark_mat = mat("shark", shark_maps)
+    shoot("shark", [(shark_obj, shark_mat, (0, 0, 0), (0.0, r(-8), r(-140)))], camo, 0.5)
+    shoot("shark-side", [(shark_obj, shark_mat, (0, 0, 0), (0.0, 0.0, r(180)))], camo, 0.4, view=(0.0, -1.0, 0.12))
     hyb = mat("kiwishark", hybrid_maps)
     shoot("kiwi-shark", [(hybrid, hyb, (0, 0, 0), (0.0, 0.0, r(-60)))], camo, 0.38, view=(0.0, -1.0, 0.25))
     shoot("kiwi-shark-side", [(hybrid, hyb, (0, 0, 0), (0.0, 0.0, r(-140)))], camo, 0.38, view=(0.0, -1.0, 0.25))

@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The zero-g indicators](indicators.md): the great white's dorsal fin root sunk into the body (it had a gap at the front); a side preview.
 * **Update**: [The zero-g indicators](indicators.md): the teddy reshaped as a chibi (small tummy, big head, tapered arms, ball feet), lighter fur with the kiwi shark stipple, a "SPACE!" tee; atlas patches sized per part; front and low previews.
 * **Update**: [The zero-g indicators](indicators.md): the teddy's cartoon limbs (thin joins, ball paws and feet, a wave) and its space tee (stars, twinkles, graffiti print with outline and shadow).
 * **Update**: [The zero-g indicators](indicators.md): the teddy's tee print on straight baselines, wrapped by angle.
