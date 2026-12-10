@@ -134,7 +134,7 @@ internal sealed class CabinViewWindow
 
     private static void DrawButtons(CabinViewport view)
     {
-        // < 1 2 3 ... 10 > in one row.
+        // < > 1 2 3 ... 10 in one row.
         var spacing = MathF.Max(2f, ImGui.GetStyle().ItemSpacing.X * 0.5f);
         var count = CabinViews.Count + 2;
         var width = (ImGui.GetContentRegionAvail().X - (count - 1) * spacing) / count;
@@ -142,6 +142,10 @@ internal sealed class CabinViewWindow
         if (ViewButton("<", "ViewPrev", size, false))
             view.Previous();
         ConsoleWidgets.ItemTooltip("The previous vantage point.");
+        ImGui.SameLine(0f, spacing);
+        if (ViewButton(">", "ViewNext", size, false))
+            view.Next();
+        ConsoleWidgets.ItemTooltip("The next vantage point.");
         for (var i = 0; i < CabinViews.Count; i++)
         {
             ImGui.SameLine(0f, spacing);
@@ -149,10 +153,6 @@ internal sealed class CabinViewWindow
                 view.Select(i);
             ConsoleWidgets.ItemTooltip(CabinViews.All[i].Name);
         }
-        ImGui.SameLine(0f, spacing);
-        if (ViewButton(">", "ViewNext", size, false))
-            view.Next();
-        ConsoleWidgets.ItemTooltip("The next vantage point.");
     }
 
     private static bool ViewButton(string label, string key, float2 size, bool current)

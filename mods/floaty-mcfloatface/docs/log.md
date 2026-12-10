@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The cabin view window](cabin-view.md): `<` and `>` first in the button row.
 * **Update**: [The cabin view window](cabin-view.md): its body never scrolls; the picture leaves the button row's measured height.
 * **Update**: [overview](overview.md), [indicators](indicators.md), [colliders](colliders.md), [game tests](game-tests.md): one spawn point between the windows, a looser check and a fanned release push; the `messages` scenario releases sixteen.
 * **Update**: [game tests](game-tests.md): the `messages` scenario; footer messages fade after 2 s; why the windows pass `NoScrollbar`.

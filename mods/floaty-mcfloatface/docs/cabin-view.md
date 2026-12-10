@@ -1,7 +1,7 @@
 ---
 type: Design
 title: The cabin view window
-description: How the window's Cabin View switch leases one of KSA's spare camera viewports and shows it in the mod's own console-style window looking round a Floaty cabin from ten vantage points (the < 1..10 > buttons under the picture), drag-to-look, how the pose is written each frame, and why the picture is brighter than the main view.
+description: How the window's Cabin View switch leases one of KSA's spare camera viewports and shows it in the mod's own console-style window looking round a Floaty cabin from ten vantage points (the < > 1..10 buttons under the picture), drag-to-look, how the pose is written each frame, and why the picture is brighter than the main view.
 tags: [camera, viewport, window, iva, floaty-mcfloatface]
 resource: ../src/Game/CabinViewport.cs
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T20:20:00Z }
@@ -19,7 +19,7 @@ Then (same day): skin the window in the console theme, move the `<` `1`..`10` `>
 (not a free camera), picking a view snapping back.
 
 The Floaty window's **Cabin View** switch opens or closes the **Cabin View** window (`src/Ui/CabinViewWindow.cs`,
-console style, `MSC-FLT` tag) beside it: the picture, then `<`, `1` to `10` and `>` in one row under it (the current
+console style, `MSC-FLT` tag) beside it: the picture, then `<`, `>` and `1` to `10` in one row under it (the current
 one highlighted, each number's tooltip names it; `<` and `>` wrap); the footer names the current vantage point and
 says "(turned)" after a drag. Its close box is the switch too. The main view stays where it is.
 
