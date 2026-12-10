@@ -68,7 +68,7 @@ the way. The push (`ReleaseDrift`) is away from the window wall, fanned up to 60
 windows, so releases spread out instead of queueing: a random push let some stall against the kittens' helmets
 near the point, and a point 10 cm aft and nearer the wall was a pocket where they stalled every time. The open air
 is a thin slab between the instrument panel and the kittens (`gen_colliders.py`'s shapes, probed); sixteen in a row went ahead in testing
-about 15 to 25 before the spot stays busy. A pod on rails is
+before the spot stayed busy. A pod on rails is
 woken first (`UpdateFromAnalytic` into `Situation.Maneuvering`) so it has a body to collide with.
 **Clear All** destroys the loose indicators nearest the chosen vessel (`Universe.DestroyVehicle`).
 
