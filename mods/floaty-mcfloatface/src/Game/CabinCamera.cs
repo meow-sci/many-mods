@@ -13,7 +13,11 @@ namespace MeowSci.FloatyMcFloatface.Game;
 /// </summary>
 internal static class CabinCamera
 {
-    public static bool Place(Vehicle pod, out string error)
+    public static bool Place(Vehicle pod, out string error) => Place(pod, null, null, null, out error);
+
+    /// <summary>As <see cref="Place(Vehicle, out string)"/>, from <paramref name="at"/> looking at
+    /// <paramref name="look"/> with <paramref name="up"/> (pod frame) when given: the harness's inspection shots.</summary>
+    public static bool Place(Vehicle pod, double3? at, double3? look, double3? up, out string error)
     {
         error = "";
         if (Program.Editor != null || Program.MainViewport is not GameViewport viewport)
@@ -52,8 +56,10 @@ internal static class CabinCamera
             error = IvaCameraUnlock.LastError ?? "The IVA camera did not unlock.";
             return false;
         }
-        if (!IvaCameraUnlock.PlaceInCabin(seat.Parent, CabinLayout.IvaViewPoint, CabinLayout.IvaViewTarget,
-                CabinLayout.IvaViewUp))
+        var (px, py, pz) = CabinLayout.IvaViewPoint;
+        var (tx, ty, tz) = CabinLayout.IvaViewTarget;
+        if (!IvaCameraUnlock.PlaceInCabin(seat.Parent, at is { } a ? (a.X, a.Y, a.Z) : (px, py, pz),
+                look is { } l ? (l.X, l.Y, l.Z) : (tx, ty, tz), up is { } u ? (u.X, u.Y, u.Z) : CabinLayout.IvaViewUp))
         {
             error = "The free camera is not on this vessel.";
             return false;

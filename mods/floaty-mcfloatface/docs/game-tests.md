@@ -23,7 +23,8 @@ the window subparts dropped).
 | `floaty.clear` | `vehicle` | Destroys the loose indicators near that vessel, or all of them. |
 | `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator`, `size` | Sets the switches, the window's indicator, its Size slider (clamped to 0.1 to 3) and its visibility. |
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
-| `floaty.camera` | `unlock`, `speed`, `place`, `vehicle` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
+| `floaty.crew` | `vehicle`, `count` | Seats roster kittens (or new ones) in the pod's empty seats, as the game's crew assignment does, and returns `seated`, `results` and each seat's kitten. `vehicle.spawn` makes the pod uncrewed; the kitten colliders are there whether or not anyone sits in them. |
+| `floaty.camera` | `unlock`, `speed`, `place`, `vehicle`, `at`, `look`, `up` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target; `at`, `look` and `up`, pod-frame `[x, y, z]`, aim it elsewhere), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
 
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
 `shot` with `ui` (the wireframe is drawn only while the interface is visible).

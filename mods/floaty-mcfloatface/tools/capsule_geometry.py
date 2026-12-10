@@ -155,6 +155,57 @@ class Capsule:
         return max(0.0, math.dist(p, nearest) - self.radius)
 
 
+def _sphere_directions(count):
+    """Roughly even unit directions (a Fibonacci sphere)."""
+    golden = math.pi * (3 - math.sqrt(5))
+    out = []
+    for i in range(count):
+        z = 1 - 2 * (i + 0.5) / count
+        r = math.sqrt(1 - z * z)
+        out.append((r * math.cos(golden * i), r * math.sin(golden * i), z))
+    return out
+
+
+_DIRECTIONS = _sphere_directions(400)
+
+
+class Hull:
+    """A KSA <ConvexHull> collider: the convex hull of a collision mesh's points, here already in the pod's frame
+    (the collider sits at the part origin, unrotated). `triangles` close the point set for the GLB."""
+
+    def __init__(self, key, points, triangles, note=""):
+        self.key, self.points, self.triangles, self.note = key, [tuple(p) for p in points], list(triangles), note
+        n = len(self.points)
+        self.centre = tuple(sum(p[i] for p in self.points) / n for i in range(3))
+        self.radius = max(math.dist(p, self.centre) for p in self.points)
+
+    @property
+    def mesh(self):
+        return "_ColMesh_FloatyMcFloatface_Cabin_" + self.key
+
+    def corners(self):
+        return iter(self.points)
+
+    def distance_outside(self, p):
+        """A lower bound on the distance from p to the hull (0 inside): the best separating plane over 400
+        directions plus the ones towards the centre and the nearest point. Exact to well under 1 % of it."""
+        far = math.dist(p, self.centre) - self.radius
+        if far > 0.5:
+            return far
+        nearest = min(self.points, key=lambda q: math.dist(p, q))
+        extra = []
+        for q in (self.centre, nearest):
+            d = tuple(a - b for a, b in zip(p, q))
+            n = math.sqrt(sum(v * v for v in d))
+            if n > 1e-9:
+                extra.append(tuple(v / n for v in d))
+        best = 0.0
+        for d in extra + _DIRECTIONS:
+            h = max(d[0] * q[0] + d[1] * q[1] + d[2] * q[2] for q in self.points)
+            best = max(best, d[0] * p[0] + d[1] * p[1] + d[2] * p[2] - h)
+        return best
+
+
 def outside_hull(points, tolerance):
     """The worst amount (metres) by which any point lies outside the stock hull's cone and end planes."""
     worst = 0.0

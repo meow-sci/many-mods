@@ -73,6 +73,7 @@ at 1x.
 | Path | What it is |
 | --- | --- |
 | `assets/FloatyMcFloatface.xml` | The four parts and two sardine subparts; the generated collider block. |
+| `assets/Meshes/FloatyCabin_Collision.glb` | Generated, host-only: the points of the pod's convex wall and kitten pieces ([colliders](colliders.md)). |
 | `assets/FloatyIndicators.xml`, `assets/Meshes/`, `assets/Textures/` | The other indicators; GLBs and PNGs written by `art/make_indicators.py`. |
 | `art/make_indicators.py` | Blender script (headless) that models and paints the indicators ([indicators](indicators.md)). |
 | `src/Core/CabinLayout.cs` | Game-free: part ids, the indicator table, tin mass, spawn points, drift limits, the hull cone. |
@@ -84,7 +85,7 @@ at 1x.
 | `src/Game/CabinCamera.cs` | **Place Camera in IVA**: follow the pod, IVA, unlock, put the camera by window A ([cabin](cabin.md)). |
 | `src/Ui/SpawnerWindow.cs` | The console-style window. |
 | `src/Game/AgentCommands.cs` | `floaty.*` bridge commands ([game tests](game-tests.md)). |
-| `tools/gen_colliders.py` | Writes the collider block from the stock interior layout and prop meshes. |
+| `tools/gen_colliders.py`, `tools/cabin_surface.py` | Write the collider block and its GLB by ray casting the stock interior mesh, from the interior layout and prop meshes. |
 | `tools/check_assets.py` | Game-free checks of the XML (CI). |
 | `tests/game/` | The test vehicle and the `sardines`, `indicators` and `cabin` scenarios. |
 

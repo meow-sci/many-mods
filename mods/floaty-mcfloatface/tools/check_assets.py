@@ -6,7 +6,8 @@
 * the four parts exist, inherit the stock rows they should (Parent=) and use the ids src/Core/CabinLayout.cs uses;
 * the pod drops the two opaque window covers, points its attached interior at the Floaty interior and replaces the
   stock hull collider with the generated block (present, non-empty, every shape inside the stock hull to 5 cm);
-* a capsule for each seated kitten and a slab behind each window are present;
+  every convex-hull piece's mesh is in the host-only cabin collision atlas;
+* wall and aft-wall pieces, and a head and a body hull for each seated kitten, are present;
 * each tin weighs CabinLayout.SardineMassKg, has a crash tolerance nothing reaches, and a collider box the size of
   its mass box (the stock mesh's bounds);
 * every spawn point in CabinLayout.cs clears every collider by more than half a tin's length;
@@ -27,7 +28,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from capsule_geometry import Box, Capsule, Cylinder, outside_hull, quat_from_xyz, rotate  # noqa: E402
+from capsule_geometry import Box, Capsule, Cylinder, Hull, outside_hull, quat_from_xyz, rotate  # noqa: E402
 
 MOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_FILE = os.path.join(MOD_DIR, "assets", "FloatyMcFloatface.xml")
@@ -70,8 +71,43 @@ def xyz(element, child, default=0.0):
     return tuple(float(node.get(a, default)) for a in "XYZ")
 
 
-def shape(element):
-    """A Box, Capsule or Cylinder from collider XML, as capsule_geometry models it (cylinders along the pod's X axis)."""
+def glb_points(path):
+    """Mesh name -> its POSITION points, for a binary glTF of float32 positions."""
+    with open(path, "rb") as f:
+        data = f.read()
+    offset, js, binary = 12, None, None
+    while offset < len(data):
+        length, kind = struct.unpack_from("<II", data, offset)
+        chunk = data[offset + 8:offset + 8 + length]
+        offset += 8 + length
+        if kind == 0x4E4F534A:
+            js = json.loads(chunk)
+        else:
+            binary = chunk
+    out = {}
+    for mesh in js.get("meshes", []):
+        pts = []
+        for prim in mesh["primitives"]:
+            acc = js["accessors"][prim["attributes"]["POSITION"]]
+            view = js["bufferViews"][acc["bufferView"]]
+            start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            stride = view.get("byteStride", 12)
+            pts += [struct.unpack_from("<3f", binary, start + i * stride) for i in range(acc["count"])]
+        out[mesh.get("name")] = pts
+    return out
+
+
+def shape(element, hull_meshes=None):
+    """A Box, Capsule, Cylinder or convex Hull from collider XML, as capsule_geometry models it (cylinders along the
+    pod's X axis, hulls placed at the part origin as the generator writes them)."""
+    if element.tag == "ConvexHull":
+        ref = element.find("Mesh").get("Ref")
+        points = (hull_meshes or {}).get(ref)
+        if not check(points, f"collider {element.get('Key')}: mesh {ref} is not in the cabin collision atlas"):
+            return None
+        check(element.find("LocationAsmb") is None and element.find("Collider2Asmb") is None,
+              f"collider {element.get('Key')}: the generated hulls sit at the part origin")
+        return Hull(element.get("Key"), points, [])
     centre = xyz(element, "LocationAsmb")
     euler = xyz(element, "Collider2Asmb")
     if element.tag == "Box":
@@ -199,16 +235,26 @@ def main():
         internal = pod.find("Components/AttachedInternal/Internal")
         check(internal is not None and internal.get("Ref") == consts["InteriorPartId"],
               "the pod's AttachedInternal must point at the Floaty interior")
+        atlases = [a for a in root.findall("MeshAtlas") if a.get("Id") == "FloatyMcFloatface_CabinCollisionAtlas"]
+        hull_meshes = {}
+        if check(len(atlases) == 1 and atlases[0].get("HostOnly") == "true",
+                 "the cabin collision atlas must be declared once, host-only"):
+            path = os.path.join(MOD_DIR, "assets", atlases[0].get("Path"))
+            if check(os.path.isfile(path), f"{atlases[0].get('Path')} is missing (run tools/gen_colliders.py)"):
+                hull_meshes = glb_points(path)
+                check(all(n.startswith("_ColMesh_") for n in hull_meshes), "the cabin collision atlas holds a non-_ColMesh_ mesh")
         collider = pod.find("Components/Collider[@Key='Collider1']")
         if check(collider is not None and collider.get("Modify") == "Replace",
                  "the pod must replace the stock Collider1"):
-            shapes = [shape(e) for e in collider.find("Colliders")]
+            shapes = [shape(e, hull_meshes) for e in collider.find("Colliders")]
             shapes = [s for s in shapes if s is not None]
         check(BEGIN in text and END in text and text.index(BEGIN) < text.index(END), "generated collider markers missing")
         check(len(shapes) >= 40, f"only {len(shapes)} pod colliders (run tools/gen_colliders.py)")
-        capsules = [s for s in shapes if isinstance(s, Capsule)]
-        check(len(capsules) == 2, f"expected a seated-kitten capsule per seat, found {len(capsules)}")
-        check({"WindowA", "WindowB"} <= {sh.key for sh in shapes}, "the window slabs (WindowA, WindowB) are missing")
+        keys = {s.key for s in shapes}
+        check({"KittenAHead", "KittenABody", "KittenBHead", "KittenBBody"} <= keys,
+              "expected a head and a body hull for each seated kitten")
+        check(sum(1 for k in keys if k.startswith("Wall")) >= 100 and any(k.startswith("Aft") for k in keys),
+              "the wall and aft-wall pieces are missing (run tools/gen_colliders.py)")
         keys = [s.key for s in shapes]
         check(len(keys) == len(set(keys)), "duplicate collider keys")
         for s in shapes:

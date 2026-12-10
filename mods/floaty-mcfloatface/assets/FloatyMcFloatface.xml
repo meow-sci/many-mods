@@ -4,14 +4,19 @@
   inherits the stock rows (Parent=), so every mesh, texture and material is the game's own.
 
   * FloatyMcFloatface_Prefab_Pod: the Mk1 pod without its two opaque window covers (you see in through the
-    interior's own glass), wearing a hollow set of colliders: the hull as a ring of thin boxes, the bulkheads,
-    the floor and a box for each large interior prop (tools/gen_colliders.py writes that block).
+    interior's own glass), wearing a hollow set of colliders fitted to what you see inside: convex pieces over the
+    padded walls and the aft wall, the bulkheads, the floor, a box for each large interior prop and a head and body
+    for each seated kitten (tools/gen_colliders.py writes that block and Meshes/FloatyCabin_Collision.glb).
   * FloatyMcFloatface_Prefab_Interior: the stock interior, unchanged; the mod draws it from outside too, for
     vehicles that carry this pod only (shared/IvaRendering/VehicleInteriorRender.cs).
   * FloatyMcFloatface_Prefab_DeanSardineA/B: one-part debris vehicles made of the stock "Dean's sardines" prop
     meshes, with a box collider, 0.06 kg and a crash tolerance nothing reaches. The mod's window spawns them.
 -->
 <Assets>
+  <!-- The pod's wall and kitten colliders are convex hulls of these generated point sets (tools/gen_colliders.py),
+       loaded on the host only. -->
+  <MeshAtlas Id="FloatyMcFloatface_CabinCollisionAtlas" Path="Meshes/FloatyCabin_Collision.glb" HostOnly="true" />
+
   <!-- The interior: the stock one as it is. Its own id lets the pod point at it and lets the mod tell
        Floaty pods from stock ones. -->
   <Part Id="FloatyMcFloatface_Prefab_Interior" Parent="CoreIVASpaceA_Prefab_MediumCapsuleA" />
@@ -33,50 +38,381 @@
       <Collider Key="Collider1" Modify="Replace">
         <Colliders>
           <!-- BEGIN generated colliders (tools/gen_colliders.py) -->
-          <Box Key="Hull1_01"><LocationAsmb X="-0.695" Y="1.0015" Z="0.2683" /><Collider2Asmb X="-1.3238" Y="0.0877" Z="-0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_02"><LocationAsmb X="-0.695" Y="0.7331" Z="0.7331" /><Collider2Asmb X="-0.8158" Y="0.2418" Z="-0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_03"><LocationAsmb X="-0.695" Y="0.2683" Z="1.0015" /><Collider2Asmb X="-0.2774" Y="0.3332" Z="-0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_04"><LocationAsmb X="-0.695" Y="-0.2683" Z="1.0015" /><Collider2Asmb X="0.2774" Y="0.3332" Z="0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_05"><LocationAsmb X="-0.695" Y="-0.7331" Z="0.7331" /><Collider2Asmb X="0.8158" Y="0.2418" Z="0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_06"><LocationAsmb X="-0.695" Y="-1.0015" Z="0.2683" /><Collider2Asmb X="1.3238" Y="0.0877" Z="0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_07"><LocationAsmb X="-0.695" Y="-1.0015" Z="-0.2683" /><Collider2Asmb X="1.8178" Y="-0.0877" Z="0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_08"><LocationAsmb X="-0.695" Y="-0.7331" Z="-0.7331" /><Collider2Asmb X="2.3258" Y="-0.2418" Z="0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_09"><LocationAsmb X="-0.695" Y="-0.2683" Z="-1.0015" /><Collider2Asmb X="2.8642" Y="-0.3332" Z="0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_10"><LocationAsmb X="-0.695" Y="0.2683" Z="-1.0015" /><Collider2Asmb X="-2.8642" Y="-0.3332" Z="-0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_11"><LocationAsmb X="-0.695" Y="0.7331" Z="-0.7331" /><Collider2Asmb X="-2.3258" Y="-0.2418" Z="-0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull1_12"><LocationAsmb X="-0.695" Y="1.0015" Z="-0.2683" /><Collider2Asmb X="-1.8178" Y="-0.0877" Z="-0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_01"><LocationAsmb X="-0.027" Y="0.7693" Z="0.2061" /><Collider2Asmb X="-1.3238" Y="0.0877" Z="-0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_02"><LocationAsmb X="-0.027" Y="0.5631" Z="0.5631" /><Collider2Asmb X="-0.8158" Y="0.2418" Z="-0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_03"><LocationAsmb X="-0.027" Y="0.2061" Z="0.7693" /><Collider2Asmb X="-0.2774" Y="0.3332" Z="-0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_04"><LocationAsmb X="-0.027" Y="-0.2061" Z="0.7693" /><Collider2Asmb X="0.2774" Y="0.3332" Z="0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_05"><LocationAsmb X="-0.027" Y="-0.5631" Z="0.5631" /><Collider2Asmb X="0.8158" Y="0.2418" Z="0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_06"><LocationAsmb X="-0.027" Y="-0.7693" Z="0.2061" /><Collider2Asmb X="1.3238" Y="0.0877" Z="0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_07"><LocationAsmb X="-0.027" Y="-0.7693" Z="-0.2061" /><Collider2Asmb X="1.8178" Y="-0.0877" Z="0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_08"><LocationAsmb X="-0.027" Y="-0.5631" Z="-0.5631" /><Collider2Asmb X="2.3258" Y="-0.2418" Z="0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_09"><LocationAsmb X="-0.027" Y="-0.2061" Z="-0.7693" /><Collider2Asmb X="2.8642" Y="-0.3332" Z="0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_10"><LocationAsmb X="-0.027" Y="0.2061" Z="-0.7693" /><Collider2Asmb X="-2.8642" Y="-0.3332" Z="-0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_11"><LocationAsmb X="-0.027" Y="0.5631" Z="-0.5631" /><Collider2Asmb X="-2.3258" Y="-0.2418" Z="-0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull2_12"><LocationAsmb X="-0.027" Y="0.7693" Z="-0.2061" /><Collider2Asmb X="-1.8178" Y="-0.0877" Z="-0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
-          <Box Key="Hull3_01"><LocationAsmb X="0.6711" Y="0.542" Z="0.1452" /><Collider2Asmb X="-1.3238" Y="0.0877" Z="-0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_02"><LocationAsmb X="0.6711" Y="0.3968" Z="0.3968" /><Collider2Asmb X="-0.8158" Y="0.2418" Z="-0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_03"><LocationAsmb X="0.6711" Y="0.1452" Z="0.542" /><Collider2Asmb X="-0.2774" Y="0.3332" Z="-0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_04"><LocationAsmb X="0.6711" Y="-0.1452" Z="0.542" /><Collider2Asmb X="0.2774" Y="0.3332" Z="0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_05"><LocationAsmb X="0.6711" Y="-0.3968" Z="0.3968" /><Collider2Asmb X="0.8158" Y="0.2418" Z="0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_06"><LocationAsmb X="0.6711" Y="-0.542" Z="0.1452" /><Collider2Asmb X="1.3238" Y="0.0877" Z="0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_07"><LocationAsmb X="0.6711" Y="-0.542" Z="-0.1452" /><Collider2Asmb X="1.8178" Y="-0.0877" Z="0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_08"><LocationAsmb X="0.6711" Y="-0.3968" Z="-0.3968" /><Collider2Asmb X="2.3258" Y="-0.2418" Z="0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_09"><LocationAsmb X="0.6711" Y="-0.1452" Z="-0.542" /><Collider2Asmb X="2.8642" Y="-0.3332" Z="0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_10"><LocationAsmb X="0.6711" Y="0.1452" Z="-0.542" /><Collider2Asmb X="-2.8642" Y="-0.3332" Z="-0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_11"><LocationAsmb X="0.6711" Y="0.3968" Z="-0.3968" /><Collider2Asmb X="-2.3258" Y="-0.2418" Z="-0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
-          <Box Key="Hull3_12"><LocationAsmb X="0.6711" Y="0.542" Z="-0.1452" /><Collider2Asmb X="-1.8178" Y="-0.0877" Z="-0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <ConvexHull Key="Wall001"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall001" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall002"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall002" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall003"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall003" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall004"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall004" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall005"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall005" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall006"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall006" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall007"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall007" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall008"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall008" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall009"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall009" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall010"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall010" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall011"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall011" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall012"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall012" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall013"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall013" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall014"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall014" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall015"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall015" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall016"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall016" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall017"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall017" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall018"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall018" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall019"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall019" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall020"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall020" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall021"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall021" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall022"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall022" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall023"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall023" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall024"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall024" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall025"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall025" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall026"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall026" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall027"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall027" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall028"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall028" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall029"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall029" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall030"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall030" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall031"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall031" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall032"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall032" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall033"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall033" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall034"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall034" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall035"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall035" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall036"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall036" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall037"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall037" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall038"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall038" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall039"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall039" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall040"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall040" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall041"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall041" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall042"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall042" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall043"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall043" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall044"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall044" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall045"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall045" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall046"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall046" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall047"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall047" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall048"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall048" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall049"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall049" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall050"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall050" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall051"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall051" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall052"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall052" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall053"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall053" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall054"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall054" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall055"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall055" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall056"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall056" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall057"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall057" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall058"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall058" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall059"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall059" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall060"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall060" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall061"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall061" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall062"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall062" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall063"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall063" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall064"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall064" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall065"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall065" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall066"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall066" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall067"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall067" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall068"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall068" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall069"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall069" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall070"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall070" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall071"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall071" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall072"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall072" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall073"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall073" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall074"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall074" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall075"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall075" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall076"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall076" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall077"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall077" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall078"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall078" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall079"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall079" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall080"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall080" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall081"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall081" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall082"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall082" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall083"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall083" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall084"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall084" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall085"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall085" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall086"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall086" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall087"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall087" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall088"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall088" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall089"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall089" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall090"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall090" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall091"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall091" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall092"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall092" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall093"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall093" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall094"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall094" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall095"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall095" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall096"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall096" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall097"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall097" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall098"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall098" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall099"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall099" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall100"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall100" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall101"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall101" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall102"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall102" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall103"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall103" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall104"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall104" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall105"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall105" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall106"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall106" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall107"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall107" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall108"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall108" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall109"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall109" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall110"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall110" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall111"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall111" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall112"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall112" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall113"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall113" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall114"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall114" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall115"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall115" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall116"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall116" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall117"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall117" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall118"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall118" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall119"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall119" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall120"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall120" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall121"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall121" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall122"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall122" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall123"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall123" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall124"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall124" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall125"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall125" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall126"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall126" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall127"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall127" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall128"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall128" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall129"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall129" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall130"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall130" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall131"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall131" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall132"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall132" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall133"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall133" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall134"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall134" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall135"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall135" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall136"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall136" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall137"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall137" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall138"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall138" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall139"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall139" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall140"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall140" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall141"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall141" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall142"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall142" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall143"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall143" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall144"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall144" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall145"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall145" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall146"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall146" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall147"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall147" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall148"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall148" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall149"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall149" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall150"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall150" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall151"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall151" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall152"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall152" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall153"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall153" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall154"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall154" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall155"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall155" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall156"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall156" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall157"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall157" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall158"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall158" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall159"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall159" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall160"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall160" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall161"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall161" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall162"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall162" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall163"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall163" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall164"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall164" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall165"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall165" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall166"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall166" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall167"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall167" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall168"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall168" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall169"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall169" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall170"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall170" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall171"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall171" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall172"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall172" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall173"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall173" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall174"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall174" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall175"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall175" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall176"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall176" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall177"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall177" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall178"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall178" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall179"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall179" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall180"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall180" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall181"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall181" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall182"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall182" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall183"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall183" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall184"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall184" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall185"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall185" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall186"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall186" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall187"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall187" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall188"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall188" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall189"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall189" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall190"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall190" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall191"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall191" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall192"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall192" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall193"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall193" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall194"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall194" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall195"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall195" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall196"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall196" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall197"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall197" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall198"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall198" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall199"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall199" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall200"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall200" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall201"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall201" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall202"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall202" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall203"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall203" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall204"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall204" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall205"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall205" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall206"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall206" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall207"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall207" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall208"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall208" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall209"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall209" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall210"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall210" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall211"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall211" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall212"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall212" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall213"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall213" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall214"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall214" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall215"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall215" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall216"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall216" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall217"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall217" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall218"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall218" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall219"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall219" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall220"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall220" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall221"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall221" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall222"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall222" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall223"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall223" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall224"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall224" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall225"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall225" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall226"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall226" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall227"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall227" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall228"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall228" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall229"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall229" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall230"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall230" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall231"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall231" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall232"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall232" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall233"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall233" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall234"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall234" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall235"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall235" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall236"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall236" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall237"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall237" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Wall238"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Wall238" /></ConvexHull> <!-- wall -->
+          <ConvexHull Key="Aft001"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft001" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft002"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft002" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft003"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft003" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft004"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft004" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft005"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft005" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft006"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft006" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft007"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft007" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft008"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft008" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft009"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft009" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft010"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft010" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft011"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft011" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft012"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft012" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft013"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft013" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft014"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft014" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft015"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft015" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft016"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft016" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft017"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft017" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft018"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft018" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft019"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft019" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft020"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft020" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft021"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft021" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft022"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft022" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft023"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft023" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft024"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft024" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft025"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft025" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft026"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft026" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft027"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft027" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft028"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft028" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft029"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft029" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft030"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft030" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft031"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft031" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft032"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft032" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft033"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft033" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft034"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft034" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft035"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft035" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft036"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft036" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft037"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft037" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft038"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft038" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft039"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft039" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft040"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft040" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft041"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft041" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft042"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft042" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft043"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft043" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft044"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft044" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft045"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft045" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft046"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft046" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft047"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft047" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft048"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft048" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft049"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft049" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft050"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft050" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft051"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft051" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft052"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft052" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft053"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft053" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft054"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft054" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft055"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft055" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft056"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft056" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft057"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft057" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft058"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft058" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft059"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft059" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft060"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft060" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft061"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft061" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft062"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft062" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft063"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft063" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft064"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft064" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft065"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft065" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft066"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft066" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft067"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft067" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft068"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft068" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft069"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft069" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft070"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft070" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft071"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft071" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft072"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft072" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft073"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft073" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft074"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft074" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft075"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft075" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft076"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft076" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft077"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft077" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft078"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft078" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft079"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft079" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft080"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft080" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft081"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft081" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft082"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft082" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft083"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft083" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft084"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft084" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft085"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft085" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft086"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft086" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft087"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft087" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft088"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft088" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft089"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft089" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft090"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft090" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft091"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft091" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft092"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft092" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft093"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft093" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft094"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft094" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft095"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft095" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft096"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft096" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft097"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft097" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft098"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft098" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft099"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft099" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft100"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft100" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft101"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft101" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft102"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft102" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft103"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft103" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft104"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft104" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft105"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft105" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft106"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft106" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft107"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft107" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft108"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft108" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft109"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft109" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft110"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft110" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft111"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft111" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft112"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft112" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft113"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft113" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft114"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft114" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft115"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft115" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft116"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft116" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft117"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft117" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft118"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft118" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft119"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft119" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft120"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft120" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft121"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft121" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft122"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft122" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft123"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft123" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft124"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft124" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft125"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft125" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft126"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft126" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft127"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft127" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft128"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft128" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft129"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft129" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft130"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft130" /></ConvexHull> <!-- aft wall -->
+          <ConvexHull Key="Aft131"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_Aft131" /></ConvexHull> <!-- aft wall -->
           <Cylinder Key="HeatShield"><LocationAsmb X="-0.963" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="-1.5708" /><LengthY M="0.066" /><Radius M="1.22" /></Cylinder> <!-- aft wall -->
           <Cylinder Key="PanelBulkhead"><LocationAsmb X="0.29" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="-1.5708" /><LengthY M="0.1" /><Radius M="0.7" /></Cylinder> <!-- behind the instrument panel -->
           <Cylinder Key="NosePlug"><LocationAsmb X="0.685" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="-1.5708" /><LengthY M="0.69" /><Radius M="0.48" /></Cylinder> <!-- closes the docking tunnel -->
           <Box Key="Floor1"><LocationAsmb X="-0.69" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.48" /><LengthY M="1.7728" /><LengthZ M="0.08" /></Box> <!-- floor -->
           <Box Key="Floor2"><LocationAsmb X="-0.225" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.45" /><LengthY M="1.389" /><LengthZ M="0.08" /></Box> <!-- floor -->
           <Box Key="Floor3"><LocationAsmb X="0.12" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.24" /><LengthY M="1.1696" /><LengthZ M="0.08" /></Box> <!-- floor -->
-          <Box Key="WindowA"><LocationAsmb X="0.079" Y="0.4108" Z="-0.5919" /><Collider2Asmb X="1.9752" Y="-0.6555" Z="1.5442" /><LengthX M="0.5648" /><LengthY M="0.2995" /><LengthZ M="0.04" /></Box> <!-- behind the window glass -->
-          <Box Key="WindowB"><LocationAsmb X="0.079" Y="-0.4108" Z="-0.5919" /><Collider2Asmb X="-1.9752" Y="-0.6555" Z="-1.5442" /><LengthX M="0.5648" /><LengthY M="0.2995" /><LengthZ M="0.04" /></Box> <!-- behind the window glass -->
           <Box Key="UtilityBagA1"><LocationAsmb X="-0.0847" Y="0.004" Z="0.2757" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1945" /><LengthY M="0.1901" /><LengthZ M="0.3131" /></Box> <!-- UtilityBagA -->
           <Box Key="ThrottleABase2"><LocationAsmb X="-0.4307" Y="-0.1473" Z="0.1086" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1653" /><LengthY M="0.1179" /><LengthZ M="0.0827" /></Box> <!-- ThrottleABase -->
           <Box Key="ThrottleABase1"><LocationAsmb X="-0.4307" Y="0.6821" Z="0.1086" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1653" /><LengthY M="0.1179" /><LengthZ M="0.0827" /></Box> <!-- ThrottleABase -->
@@ -98,8 +434,10 @@
           <Box Key="ChairA2"><LocationAsmb X="-0.464" Y="-0.4162" Z="0.0933" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5731" /><LengthY M="0.6722" /><LengthZ M="0.6031" /></Box> <!-- ChairA -->
           <Box Key="ChairA1"><LocationAsmb X="-0.464" Y="0.415" Z="0.0933" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5731" /><LengthY M="0.6722" /><LengthZ M="0.6031" /></Box> <!-- ChairA -->
           <Box Key="CentralConsoleA1"><LocationAsmb X="-0.4244" Y="0" Z="0.2207" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5169" /><LengthY M="0.2234" /><LengthZ M="0.4134" /></Box> <!-- CentralConsoleA -->
-          <Capsule Key="KittenA"><LocationAsmb X="-0.48" Y="0.42" Z="-0.245" /><Collider2Asmb X="-1.5708" Y="0" Z="0" /><LengthY M="0.51" /><Radius M="0.17" /></Capsule> <!-- a seated kitten -->
-          <Capsule Key="KittenB"><LocationAsmb X="-0.48" Y="-0.42" Z="-0.245" /><Collider2Asmb X="-1.5708" Y="0" Z="0" /><LengthY M="0.51" /><Radius M="0.17" /></Capsule> <!-- a seated kitten -->
+          <ConvexHull Key="KittenAHead"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_KittenAHead" /></ConvexHull> <!-- a seated kitten's head -->
+          <ConvexHull Key="KittenABody"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_KittenABody" /></ConvexHull> <!-- a seated kitten's body -->
+          <ConvexHull Key="KittenBHead"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_KittenBHead" /></ConvexHull> <!-- a seated kitten's head -->
+          <ConvexHull Key="KittenBBody"><Mesh Ref="_ColMesh_FloatyMcFloatface_Cabin_KittenBBody" /></ConvexHull> <!-- a seated kitten's body -->
           <!-- END generated colliders -->
         </Colliders>
       </Collider>

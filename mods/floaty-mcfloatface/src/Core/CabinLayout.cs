@@ -24,17 +24,17 @@ public static class CabinLayout
     /// <summary>Mass of one tin, also authored in the part XML.</summary>
     public const double SardineMassKg = 0.06;
 
-    /// <summary>Points in open cabin air, clear of the seated kittens: in front of the instrument panel and above the
-    /// seat backs, each at least 17 cm from every collider (a tin is 30 cm long, so it starts clear whatever way it
-    /// faces) and 33 cm from each other. A press uses them in this order.</summary>
+    /// <summary>Points in open cabin air: between the seated kittens' heads in front of the instrument panel, and in
+    /// front of their laps, each at least 17 cm from every collider (a tin is 30 cm long, so it starts clear whatever
+    /// way it faces) and 35 cm from each other. The kittens' heads are big and fill most of the cabin behind them:
+    /// gen_colliders.py found no other point this clear. A press uses them in this order.</summary>
     public static readonly (double X, double Y, double Z)[] SpawnPoints =
     [
-        new(-0.25, 0.0, -0.50),
-        new(0.0, 0.25, -0.30),
-        new(0.0, -0.25, -0.30),
-        new(-0.60, 0.0, -0.70),
-        new(-0.75, 0.30, -0.75),
-        new(-0.75, -0.30, -0.75),
+        new(-0.05, 0.0, -0.50),
+        new(0.0, 0.25, -0.25),
+        new(0.0, -0.25, -0.25),
+        new(0.025, 0.35, 0.20),
+        new(0.025, -0.35, 0.20),
     ];
 
     /// <summary>The zero-g indicators the window offers, one entry per model. One press releases one of them, at the

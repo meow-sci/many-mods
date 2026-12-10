@@ -167,7 +167,10 @@ internal static class AgentCommands
         Summary = "Unlocks or locks the IVA free camera, as the window's Free Camera switch does (the main camera must be in IVA on a vessel's seat), or places it in a pod's cabin as the Place Camera in IVA button does, and returns its state: available, enabled, canEnable, reason, speed, lastError.",
         Params = ["unlock:bool - true to leave the seat, false to return to it", "speed:float - metres per second, 0.01 to 100",
             "place:bool - true: follow the vessel (default: the window's target), switch to IVA, unlock and put the camera by window A looking at the seat B kitten",
-            "vehicle:string - with place, the vessel id"])]
+            "vehicle:string - with place, the vessel id",
+            "at:float[3] - with place, the camera position in the pod frame (default by window A)",
+            "look:float[3] - with place, the point to look at in the pod frame (default the seat B kitten)",
+            "up:float[3] - with place, the up direction in the pod frame (default [0, 0, -1], the windows' side)"])]
     internal static string Camera(string parameters)
     {
         var args = Parse(parameters);
@@ -176,7 +179,7 @@ internal static class AgentCommands
         if (args["place"]?.GetValue<bool>() == true)
         {
             var pod = FindPod(args, Runtime());
-            if (!CabinCamera.Place(pod, out var error))
+            if (!CabinCamera.Place(pod, Vector(args["at"]), Vector(args["look"]), Vector(args["up"]), out var error))
                 throw new InvalidOperationException(error);
         }
         if (args["unlock"] is { } unlock)
@@ -186,6 +189,49 @@ internal static class AgentCommands
                 throw new InvalidOperationException(IvaCameraUnlock.LastError ?? "the IVA camera did not unlock");
         }
         return CameraState().ToJsonString();
+    }
+
+    private static double3? Vector(JsonNode? node) =>
+        node is JsonArray { Count: 3 } a ? new double3(a[0]!.GetValue<double>(), a[1]!.GetValue<double>(), a[2]!.GetValue<double>()) : null;
+
+    [AgentCommand("floaty.crew",
+        Summary = "Seats kittens from the roster (making new ones if it runs short) in a pod's empty seats, as boarding does, so a test can see them against the kitten colliders. Returns the seats: seat, part, kitten.",
+        Params = ["vehicle:string - the vessel id (default: the window's target)", "count:int - kittens to seat, default every empty seat"])]
+    internal static string Crew(string parameters)
+    {
+        var args = Parse(parameters);
+        var pod = FindPod(args, Runtime());
+        var wanted = args["count"]?.GetValue<int>() ?? int.MaxValue;
+        var roster = Universe.KittenRoster;
+        var aboard = new HashSet<KeyHash>();
+        foreach (var seat in pod.Parts.Modules.Get<IVASeat>())
+            aboard.Add(seat.AssignedKittenHash);
+        var seated = 0;
+        var results = new JsonArray();
+        foreach (var seat in pod.Parts.Modules.Get<IVASeat>())
+        {
+            // A seat can hold a kitten the roster no longer knows (the vessel file's crew): the game draws no one there.
+            if (seated >= wanted || roster.Find(seat.AssignedKittenHash) != null)
+                continue;
+            var kitten = roster.Kittens.FirstOrDefault(k => !k.Kia && !k.Retired && !k.AssignedToVehicle && !aboard.Contains(k.NameHash))
+                         ?? roster.CreateKitten();
+            aboard.Add(kitten.NameHash);
+            var result = Vehicle.SetSeatCrew(seat, kitten.NameHash, pod.Id, pod.HasLaunched);
+            results.Add($"{kitten.Name}: {result}");
+            if (result == CrewSeatResult.Seated)
+                seated++;
+        }
+        var seats = new JsonArray();
+        foreach (var seat in pod.Parts.Modules.Get<IVASeat>())
+        {
+            seats.Add(new JsonObject
+            {
+                ["seat"] = seat.TemplateId,
+                ["part"] = seat.Parent.Template.Id,
+                ["kitten"] = roster.Find(seat.AssignedKittenHash)?.Name,
+            });
+        }
+        return new JsonObject { ["seated"] = seated, ["results"] = results, ["seats"] = seats }.ToJsonString();
     }
 
     private static JsonObject CameraState()

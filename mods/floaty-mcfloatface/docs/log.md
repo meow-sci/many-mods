@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The hollow pod colliders](colliders.md): wall and aft-wall pieces fitted to the stock interior by ray casting (convex hulls in a host-only GLB), kitten head and body hulls measured from the seated model, five spawn points; [game tests](game-tests.md): `floaty.crew`, `floaty.camera` `at`/`look`/`up`.
 * **Update**: [The zero-g indicators](indicators.md), [game tests](game-tests.md): plushies and yarn drawn 1.3x by their XML (colliders moved onto the subparts), sardines unchanged; the Size slider (0.1 to 3) scales each release.
 * **Update**: [The zero-g indicators](indicators.md): the great white's fins get atlas slices sized to their span (the tail lobes' texture was stretched).
 * **Update**: [The zero-g indicators](indicators.md): the great white's body ends inside its tail fins' root.

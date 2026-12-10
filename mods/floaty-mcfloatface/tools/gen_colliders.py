@@ -2,9 +2,10 @@
 """Generate the Floaty McFloatface pod's hollow collider set and write it into assets/FloatyMcFloatface.xml.
 
 Development tool, standard library only. It reads the stock interior layout (CoreIVASpaceAAssets.xml from the
-ksa-game-assemblies Content snapshot beside this repository) and the stock prop meshes (CoreIVAPropA_MeshAtlas.glb
-from a KSA installation, read only), then replaces everything between the BEGIN/END generated markers in the
-asset file. Re-run it after a KSA upgrade that moves the interior; check_assets.py validates the result without
+ksa-game-assemblies Content snapshot beside this repository) and the stock interior and prop meshes
+(CoreIVASpaceA_MeshAtlas.glb, CoreIVAPropA_MeshAtlas.glb from a KSA installation, read only), then replaces
+everything between the BEGIN/END generated markers in the asset file and writes the convex pieces' points to
+assets/Meshes/FloatyCabin_Collision.glb. Re-run it after a KSA upgrade that moves the interior; check_assets.py validates the result without
 any game files (CI runs that one).
 
     python3 tools/gen_colliders.py [--game "C:/Program Files/Ahwoo/Games/Kitten Space Agency"] [--content DIR]
@@ -12,16 +13,16 @@ any game files (CI runs that one).
 
 The shapes, in the pod's assembly frame (see capsule_geometry.py and ../docs/colliders.md):
 
-* a ring of 12 flat boxes in three slanted bands, inscribed in the stock hull's cone: the outside of the pod and
-  the cabin walls and ceiling at once (the stock collider is one convex hull, which would fill the cabin);
+* convex hulls fitted to the cabin wall's padded covers, window frames and glass, and to the aft wall, by casting
+  rays against the stock interior mesh (cabin_surface.py; the stock collider is one convex hull, which would fill
+  the cabin);
 * the heat-shield end, the instrument-panel bulkhead and a solid nose plug (the docking tunnel is closed);
 * floor plates at the floor grates;
 * one oriented box per large interior prop (seats, headrests, consoles, instrument panels, sticks, levers, the bag),
   each the prop mesh's own bounding box placed and turned exactly as the stock interior places it;
-* a capsule per seat for the kitten sitting in it (assumed always seated: colliders cannot change at run time),
-  from the interior's IVASeat rows (CoreIVASpaceAGameData.xml) and the game's seated-kitten offset;
-* a slab behind each window, its cabin face on the window glass (fitted to the stock glass mesh): the windows sit in
-  wells below the hull's cone, where the hull ring does not reach.
+* a head and a body hull per seat for the kitten sitting in it (assumed always seated: colliders cannot change at
+  run time), measured from the seated kitten model, placed from the interior's IVASeat rows
+  (CoreIVASpaceAGameData.xml) and the game's seated-kitten offset.
 """
 
 import argparse
@@ -34,18 +35,34 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from capsule_geometry import (Box, Capsule, Cylinder, fmt, outside_hull, quat_from_axes, quat_from_xyz, quat_to_xyz,  # noqa: E402
-                              r_out, rotate)
+from capsule_geometry import (Box, Capsule, Cylinder, Hull, fmt, outside_hull, quat_from_axes, quat_from_xyz,  # noqa: E402
+                              quat_to_xyz, r_out, rotate)
+import cabin_surface  # noqa: E402
 
 MOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_ROOT = os.path.dirname(os.path.dirname(MOD_DIR))
 ASSET_FILE = os.path.join(MOD_DIR, "assets", "FloatyMcFloatface.xml")
+COLLISION_GLB = os.path.join(MOD_DIR, "assets", "Meshes", "FloatyCabin_Collision.glb")
 LAYOUT_FILE = os.path.join(MOD_DIR, "src", "Core", "CabinLayout.cs")
 BEGIN, END = "<!-- BEGIN generated colliders (tools/gen_colliders.py) -->", "<!-- END generated colliders -->"
 
-RING_SIDES = 12
-# (x0, x1, thickness): two cabin bands and the nose band.
-RING_BANDS = [(-0.996, -0.35, 0.13), (-0.35, 0.34, 0.13), (0.34, 1.036, 0.10)]
+# The walls: the stock interior meshes a floating thing can see and touch (padded covers, ribs, window wells and
+# glass, hatches), sampled by rays every WALL_STEP metres / WALL_STEP_DEG degrees.
+INTERIOR_MESHES = ("CoreIVASpaceA_Subpart_MediumCapsuleA", "CoreIVASpaceA_Subpart_MediumCapsuleAWindowGlass",
+                   "CoreIVASpaceA_Subpart_TempHatchesA")
+WALL_X0, WALL_X1 = -0.90, 0.30  # the radial rays' span along the axis: the aft wall to the instrument-panel bulkhead
+WALL_STEP, WALL_STEP_DEG = 0.025, 2.5
+AFT_FROM_X, AFT_BACK_X = -0.60, -0.985  # the aft wall's rays start in the cabin here; its colliders reach back to here
+WALL_MIN_THICKNESS = 0.04  # every wall piece is at least this deep behind its surface
+WALL_BACK_INSET = 0.01  # wall pieces reach back to this far inside the stock hull's cone
+# A convex piece bridges the dips (stitching, seams) of the surface under it; grow each piece while it stands at
+# most this far in front of any sample it covers, and this far in front of nine in ten of them.
+WALL_MAX_GAP, WALL_P90_GAP = 0.04, 0.02
+WALL_MAX_CELLS = (16, 12)  # 40 cm along the axis, 30 degrees round it
+# The aft wall is mostly behind the seats and kittens: coarser pieces there.
+AFT_RINGS = 24
+AFT_MAX_GAP, AFT_P90_GAP, AFT_MAX_CELLS = 0.06, 0.03, (12, 24)
+
 FLOOR_TOP, FLOOR_THICKNESS = 0.42, 0.08
 FLOOR_BANDS = [(-0.93, -0.45), (-0.45, 0.0), (0.0, 0.24)]
 
@@ -56,16 +73,24 @@ PROPS = ("ChairA", "ChairAHeadrest", "CentralConsoleA", "ConsoleAPanelA", "Conso
 MIN_PROP_THICKNESS = 0.04  # thin panels get at least this much depth, so a fast sardine does not tunnel through
 
 # The seated kitten: KSA.KittenLocomotionTuning.SeatedOffset puts the model origin 0.63 m below the IVASeat position
-# along the seat's up axis, and KSA.CrewPortraitPanel takes the eyes 0.7552 m above that origin. The capsule runs from
-# just above the origin to the top of the head, a little behind the seat position (the body, not the eyes).
+# along the seat's up axis (KSA.CrewPortraitPanel takes the eyes 0.7552 m above it). The kitten's size, measured from
+# the stock model (Characters/Kitten/KSA_Cat.gltf) posed at frame 0 of ANI_CHA_KSA_Kitten_Seated_Idle.glb, in its own
+# frame (x to its side, y up from the origin, z forward): per 5 cm slab of height, the half width and the back and
+# front. Two hulls: the big round head (with ears) and the body (arms, legs and feet).
 SEATED_OFFSET_UP = -0.63
-KITTEN_BOTTOM, KITTEN_TOP = 0.10, 0.95  # metres above the seated model origin
-KITTEN_RADIUS = 0.17
-KITTEN_BACK = 0.03  # metres behind the seat position, along -forward
-
-# Window slabs: the glass's extent plus this margin on each side, this thick, the cabin face this far behind the
-# glass surface's innermost point (the glass is slightly curved).
-WINDOW_MARGIN, WINDOW_THICKNESS, WINDOW_INSET = 0.01, 0.04, 0.0
+KITTEN_MARGIN = 0.015
+KITTEN_HEAD = [  # (y0, y1, half width, z back, z front)
+    (0.50, 0.55, 0.21, -0.20, 0.19), (0.55, 0.60, 0.29, -0.24, 0.24), (0.60, 0.65, 0.33, -0.28, 0.27),
+    (0.65, 0.70, 0.34, -0.30, 0.27), (0.70, 0.75, 0.34, -0.30, 0.26), (0.75, 0.80, 0.33, -0.30, 0.22),
+    (0.80, 0.85, 0.33, -0.29, 0.21), (0.85, 0.90, 0.34, -0.27, 0.20), (0.90, 0.95, 0.34, -0.24, 0.16),
+    (0.95, 1.00, 0.34, -0.17, 0.08), (1.00, 1.06, 0.33, -0.14, 0.01),
+]
+KITTEN_BODY = [
+    (0.05, 0.10, 0.13, 0.02, 0.16), (0.10, 0.15, 0.18, -0.10, 0.17), (0.15, 0.20, 0.21, -0.14, 0.19),
+    (0.20, 0.25, 0.31, -0.15, 0.20), (0.25, 0.30, 0.35, -0.16, 0.20), (0.30, 0.35, 0.35, -0.15, 0.14),
+    (0.35, 0.40, 0.34, -0.14, 0.14), (0.40, 0.45, 0.28, -0.14, 0.11), (0.45, 0.50, 0.24, -0.22, 0.17),
+    (0.50, 0.55, 0.20, -0.22, 0.17),
+]
 
 
 def mesh_vertices(js, binary, name):
@@ -143,26 +168,57 @@ def placements(content_dir):
         yield sub.get("Key"), sub.get("Ref"), values
 
 
-def ring():
+def wall_hulls(game_dir):
+    """Convex pieces fitted to the stock interior's visible surface: radial rays from the axis for the side walls,
+    rays along -X for the aft wall (cabin_surface.py; ../docs/colliders.md)."""
+    tris = cabin_surface.mesh_triangles(os.path.join(game_dir, "Content", "Core", "Meshes", "CoreIVASpaceA_MeshAtlas.glb"),
+                                        INTERIOR_MESHES)
+    radial = cabin_surface.RadialCaster(tris)
+    xs = [WALL_X0 + WALL_STEP * i for i in range(round((WALL_X1 - WALL_X0) / WALL_STEP) + 1)]
+    angles = [math.radians(WALL_STEP_DEG * j) for j in range(round(360 / WALL_STEP_DEG))]
+    point, direction, back, visible = [], [], [], []
+    for x in xs:
+        rows = ([], [], [], [])
+        limit = r_out(x) - WALL_BACK_INSET
+        for a in angles:
+            d = (0.0, math.cos(a), math.sin(a))
+            r = radial.cast(x, a)
+            r = limit if r is None else r
+            rb = max(limit, r + WALL_MIN_THICKNESS)
+            rows[0].append((x, r * d[1], r * d[2]))
+            rows[1].append(d)
+            rows[2].append((x, rb * d[1], rb * d[2]))
+            rows[3].append(r * d[2] <= FLOOR_TOP + 0.02)  # below the floor plates nothing floats
+        for grid, row in zip((point, direction, back, visible), rows):
+            grid.append(row)
+    side = cabin_surface.Field(point, direction, back, visible, wrap=True)
     shapes = []
-    half_angle = math.pi / RING_SIDES
-    for band, (x0, x1, thickness) in enumerate(RING_BANDS):
-        d0, d1 = r_out(x0) * math.cos(half_angle), r_out(x1) * math.cos(half_angle)
-        width = 2 * max(r_out(x0), r_out(x1)) * math.sin(half_angle) * 1.02
-        length = math.hypot(x1 - x0, d1 - d0)
-        sx, sr = (x1 - x0) / length, (d1 - d0) / length
-        ox, orad = -sr, sx  # outward normal of the band in the (x, radius) plane
-        for k in range(RING_SIDES):
-            a = 2 * math.pi * (k + 0.5) / RING_SIDES
-            radial, tangent = (0.0, math.cos(a), math.sin(a)), (0.0, -math.sin(a), math.cos(a))
-            ex = tuple(sx * (1 if i == 0 else 0) + sr * radial[i] for i in range(3))
-            ez = tuple(ox * (1 if i == 0 else 0) + orad * radial[i] for i in range(3))
-            ey = tuple(-v for v in tangent)  # keeps (ex, ey, ez) right-handed
-            mx, md = (x0 + x1) / 2 - ox * thickness / 2, (d0 + d1) / 2 - orad * thickness / 2
-            centre = (mx, md * radial[1], md * radial[2])
-            euler = quat_to_xyz(quat_from_axes(ex, ey, ez))
-            shapes.append(Box(f"Hull{band + 1}_{k + 1:02d}", centre, (length, width, thickness), euler,
-                              "hull band" if band < 2 else "nose band"))
+    for k, rect in enumerate(cabin_surface.cover(side, WALL_MAX_GAP, WALL_P90_GAP, WALL_MAX_CELLS)):
+        pts, faces = cabin_surface.wedge(side, rect)
+        shapes.append(Hull(f"Wall{k + 1:03d}", pts, faces, "wall"))
+
+    # The aft wall: rays along -X from inside the cabin, on a polar grid of the cabin's cross-section there (rings
+    # at fractions of the distance out to the side wall, so every ray starts in the cabin).
+    axial = cabin_surface.AxialCaster(tris)
+    point, direction, back, visible = [], [], [], []
+    for k in range(AFT_RINGS + 1):
+        rows = ([], [], [], [])
+        for a in angles:
+            reach = radial.cast(AFT_FROM_X, a) or r_out(AFT_FROM_X)
+            r = (reach - 0.03) * k / AFT_RINGS
+            y, z = r * math.cos(a), r * math.sin(a)
+            t = axial.cast(AFT_FROM_X, y, z)
+            hx = AFT_BACK_X if t is None else AFT_FROM_X - t
+            rows[0].append((hx, y, z))
+            rows[1].append((-1.0, 0.0, 0.0))
+            rows[2].append((min(AFT_BACK_X, hx - WALL_MIN_THICKNESS), y, z))
+            rows[3].append(z <= FLOOR_TOP + 0.02)
+        for grid, row in zip((point, direction, back, visible), rows):
+            grid.append(row)
+    aft = cabin_surface.Field(point, direction, back, visible, wrap=True)
+    for k, rect in enumerate(cabin_surface.cover(aft, AFT_MAX_GAP, AFT_P90_GAP, AFT_MAX_CELLS)):
+        pts, faces = cabin_surface.wedge(aft, rect)
+        shapes.append(Hull(f"Aft{k + 1:03d}", pts, faces, "aft wall"))
     return shapes
 
 
@@ -179,7 +235,7 @@ def floors():
     bottom = FLOOR_TOP + FLOOR_THICKNESS
     for i, (x0, x1) in enumerate(FLOOR_BANDS):
         # As wide as the hull lets the plate's lower corners be at the band's narrow (nose-side) end.
-        limit = r_out(x1) * math.cos(math.pi / RING_SIDES)
+        limit = r_out(x1) * math.cos(math.pi / 12)  # inside a 12-sided ring inscribed in the hull
         half_width = math.sqrt(max(limit * limit - bottom * bottom, 0.0))
         shapes.append(Box(f"Floor{i + 1}", ((x0 + x1) / 2, 0.0, FLOOR_TOP + FLOOR_THICKNESS / 2),
                           (x1 - x0, 2 * half_width, FLOOR_THICKNESS), note="floor"))
@@ -203,8 +259,38 @@ def props(content_dir, game_dir):
     return shapes
 
 
+def kitten_hull(key, slabs, origin, side, up, forward, note):
+    """A hull through rounded rings at each slab's bottom and top (a superellipse a little squarer than a circle,
+    so it stays outside the measured width and depth), in the kitten's frame placed at origin."""
+    pts = []
+    rings = []
+    for y0, y1, half, back, front in slabs:
+        for y in (y0, y1):
+            ring = []
+            cz, hz = (front + back) / 2, (front - back) / 2 + KITTEN_MARGIN
+            hx = half + KITTEN_MARGIN
+            for k in range(16):
+                a = 2 * math.pi * k / 16
+                c, s_ = math.cos(a), math.sin(a)
+                lx = hx * math.copysign(abs(c) ** (2 / 3), c) * 1.0
+                lz = cz + hz * math.copysign(abs(s_) ** (2 / 3), s_)
+                ring.append(len(pts))
+                pts.append(tuple(o + side[i] * lx + up[i] * y + forward[i] * lz for i, o in enumerate(origin)))
+            rings.append(ring)
+    tris = []
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(16):
+            a, b, c, d = r0[k], r0[(k + 1) % 16], r1[(k + 1) % 16], r1[k]
+            tris += [(a, b, c), (a, c, d)]
+    for ring, flip in ((rings[0], True), (rings[-1], False)):
+        for k in range(1, 15):
+            t = (ring[0], ring[k], ring[k + 1])
+            tris.append((t[0], t[2], t[1]) if flip else t)
+    return Hull(key, pts, tris, note)
+
+
 def seats(content_dir):
-    """A capsule along each IVASeat's up axis where its kitten sits."""
+    """A head and a body hull where each seat's kitten sits."""
     root = ET.parse(os.path.join(content_dir, "CoreIVASpaceAGameData.xml")).getroot()
     part = next(p for p in root.findall("Part") if p.get("Id") == "CoreIVASpaceA_Prefab_MediumCapsuleA")
     shapes = []
@@ -217,52 +303,20 @@ def seats(content_dir):
         up = tuple(c / n for c in up)
         n = math.sqrt(sum(c * c for c in forward))
         forward = tuple(c / n for c in forward)
+        side = tuple(up[(i + 1) % 3] * forward[(i + 2) % 3] - up[(i + 2) % 3] * forward[(i + 1) % 3] for i in range(3))
         origin = tuple(p + u * SEATED_OFFSET_UP for p, u in zip(position, up))
-        mid = (KITTEN_BOTTOM + KITTEN_TOP) / 2
-        centre = tuple(o + u * mid - f * KITTEN_BACK for o, u, f in zip(origin, up, forward))
-        # Bepu's capsule axis is local Y: the rotation takes local Y to the seat's up axis.
-        side = tuple(forward[(i + 1) % 3] * up[(i + 2) % 3] - forward[(i + 2) % 3] * up[(i + 1) % 3] for i in range(3))
-        euler = quat_to_xyz(quat_from_axes(forward, up, side))
-        key = "Kitten" + seat.get("Key").rsplit("_", 1)[-1].replace("Seat", "")
-        shapes.append(Capsule(key, centre, euler, KITTEN_TOP - KITTEN_BOTTOM - 2 * KITTEN_RADIUS, KITTEN_RADIUS,
-                              "a seated kitten"))
-    return shapes
-
-
-def windows(game_dir):
-    """A slab behind each pane of the stock window glass, its cabin face on the glass."""
-    js, binary = load_glb(os.path.join(game_dir, "Content", "Core", "Meshes", "CoreIVASpaceA_MeshAtlas.glb"))
-    glass = mesh_vertices(js, binary, "CoreIVASpaceA_Subpart_MediumCapsuleAWindowGlass")
-    shapes = []
-    for name, sign in (("WindowA", 1), ("WindowB", -1)):
-        pts = [p for p in glass if p[1] * sign > 0]
-        c = tuple(sum(p[i] for p in pts) / len(pts) for i in range(3))
-        cov = [[sum((p[i] - c[i]) * (p[j] - c[j]) for p in pts) for j in range(3)] for i in range(3)]
-        values, vectors = eigen3(cov)
-        order = sorted(range(3), key=lambda i: values[i])
-        normal, minor, major = (vectors[i] for i in order)
-        dot = lambda a, b: sum(x * y for x, y in zip(a, b))
-        if dot(normal, (0.0, c[1], c[2])) < 0:  # outward: away from the pod's axis
-            normal = tuple(-x for x in normal)
-        cross = tuple(major[(i + 1) % 3] * minor[(i + 2) % 3] - major[(i + 2) % 3] * minor[(i + 1) % 3] for i in range(3))
-        if dot(cross, normal) < 0:
-            minor = tuple(-x for x in minor)
-        rel = [tuple(p[i] - c[i] for i in range(3)) for p in pts]
-        along_a, along_b, depth = ([dot(r, axis) for r in rel] for axis in (major, minor, normal))
-        inner = min(depth) - WINDOW_INSET
-        mid_a, mid_b = (max(along_a) + min(along_a)) / 2, (max(along_b) + min(along_b)) / 2
-        centre = tuple(c[i] + major[i] * mid_a + minor[i] * mid_b + normal[i] * (inner + WINDOW_THICKNESS / 2)
-                       for i in range(3))
-        lengths = (max(along_a) - min(along_a) + 2 * WINDOW_MARGIN, max(along_b) - min(along_b) + 2 * WINDOW_MARGIN,
-                   WINDOW_THICKNESS)
-        shapes.append(Box(name, centre, lengths, quat_to_xyz(quat_from_axes(major, minor, normal)), "behind the window glass"))
+        name = seat.get("Key").rsplit("_", 1)[-1].replace("Seat", "")
+        shapes.append(kitten_hull(f"Kitten{name}Head", KITTEN_HEAD, origin, side, up, forward, "a seated kitten's head"))
+        shapes.append(kitten_hull(f"Kitten{name}Body", KITTEN_BODY, origin, side, up, forward, "a seated kitten's body"))
     return shapes
 
 
 def to_xml(shapes):
     lines = [BEGIN]
     for s in shapes:
-        if isinstance(s, Capsule):
+        if isinstance(s, Hull):
+            lines.append(f'<ConvexHull Key="{s.key}"><Mesh Ref="{s.mesh}" /></ConvexHull> <!-- {s.note} -->')
+        elif isinstance(s, Capsule):
             c, e = s.centre, s.euler
             lines.append(
                 f'<Capsule Key="{s.key}"><LocationAsmb X="{fmt(c[0])}" Y="{fmt(c[1])}" Z="{fmt(c[2])}" />'
@@ -300,7 +354,11 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="print the block instead of writing it")
     args = parser.parse_args()
 
-    shapes = ring() + bulkheads() + floors() + windows(args.game) + props(args.content, args.game) + seats(args.content)
+    shapes = wall_hulls(args.game) + bulkheads() + floors() + props(args.content, args.game) + seats(args.content)
+    hulls = [s for s in shapes if isinstance(s, Hull)]
+    print(f"{len(hulls)} hulls ({sum(1 for h in hulls if h.key.startswith('Wall'))} wall, "
+          f"{sum(1 for h in hulls if h.key.startswith('Aft'))} aft), {sum(len(h.points) for h in hulls)} points",
+          file=sys.stderr)
     worst = max(outside_hull(list(s.corners()), 0.0) for s in shapes)
     print(f"{len(shapes)} colliders; worst corner outside the stock hull: {worst * 100:.1f} cm", file=sys.stderr)
     for p in spawn_points():
@@ -311,6 +369,8 @@ def main():
     if args.dry_run:
         print("\n".join(block))
         return
+    cabin_surface.write_glb(COLLISION_GLB, [(h.mesh, h.points, h.triangles) for h in hulls])
+    print(f"wrote {COLLISION_GLB}", file=sys.stderr)
     text = open(ASSET_FILE, encoding="utf-8").read()
     start, end = text.index(BEGIN), text.index(END) + len(END)
     indent = text[text.rfind("\n", 0, start) + 1:start]
