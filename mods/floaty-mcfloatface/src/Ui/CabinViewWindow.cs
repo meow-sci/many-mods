@@ -24,6 +24,10 @@ internal sealed class CabinViewWindow
     private int2 _pendingSize;
     private int _stableFrames;
 
+    /// <summary>The height the button row under the picture took last frame (its spacing included): the picture
+    /// leaves that much room, so the body never needs to scroll.</summary>
+    private float _controlsHeight;
+
     public CabinViewWindow(FloatyRuntime runtime) => _runtime = runtime;
 
     /// <summary>Whether a drag on the picture is turning the view (for the harness).</summary>
@@ -60,12 +64,21 @@ internal sealed class CabinViewWindow
             return; // it has already ended the window
         try
         {
-            ConsoleStyle.BeginBody("floaty-cabin-view-body");
+            // The body as ConsoleStyle.BeginBody lays it out, but never scrolling: the picture takes what the button
+            // row leaves.
+            var layout = ConsoleStyle.CurrentLayout;
+            ConsoleStyle.BeginBody("floaty-cabin-view-body", layout.BodyPos + new float2(pad, pad),
+                layout.BodySize - new float2(2f * pad, 2f * pad), ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
             ConsoleStyle.PushWidgetStyle();
             try
             {
-                DrawPicture(view, viewport, controls);
+                if (_controlsHeight <= 0f)
+                    _controlsHeight = controls;
+                var pictureBottom = DrawPicture(view, viewport, _controlsHeight);
                 DrawButtons(view);
+                var measured = ImGui.GetItemRectMax().Y - pictureBottom;
+                if (measured > 0f)
+                    _controlsHeight = MathF.Ceiling(measured);
             }
             finally
             {
@@ -88,7 +101,8 @@ internal sealed class CabinViewWindow
         }
     }
 
-    private void DrawPicture(CabinViewport view, IGameViewport viewport, float controls)
+    /// <summary>Draws the picture and returns its bottom edge (screen y).</summary>
+    private float DrawPicture(CabinViewport view, IGameViewport viewport, float controls)
     {
         var avail = ImGui.GetContentRegionAvail();
         var size = new float2(MathF.Max(16f, MathF.Floor(avail.X)), MathF.Max(16f, MathF.Floor(avail.Y - controls)));
@@ -115,6 +129,7 @@ internal sealed class CabinViewWindow
         {
             ConsoleWidgets.ItemTooltip("Drag to look around. Pick a view below to snap back.");
         }
+        return min.Y + size.Y;
     }
 
     private static void DrawButtons(CabinViewport view)

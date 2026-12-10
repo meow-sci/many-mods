@@ -64,7 +64,9 @@ new one without a rebuild. Field of view 80 degrees; the picture opens at 720 x 
   `ConsoleStyle.BeginWindow` instead, sets the viewport's `Position` and `ImGuiId` as KSA would, and lays an
   `InvisibleButton` over the picture for the drag. The viewport is rebuilt at the picture's size once that has held
   for 10 frames, as KSA does (`RequestResize`, which needs `SetResizeAllowed(true)`; it does nothing otherwise and
-  the picture is stretched). The viewport's own `Hovered` flag is never set, so KSA's camera input never reaches it.
+  the picture is stretched). The body is `ConsoleStyle.BeginBody` with explicit bounds and `NoScrollbar`: the picture
+  leaves room for the button row as measured last frame (the widget style's spacing differs from the window's, so a
+  computed height left a permanent scrollbar). The viewport's own `Hovered` flag is never set, so KSA's camera input never reaches it.
 * **The pose, in phase with the frame.** A prefix on `FixedController.OnFrame(IViewport, double)` returns false for
   this viewport only and writes the pose itself: the pod part's `MatrixAsmb2Ego` (from the vessel's, against the main
   camera, as the render uses) carries `At` and `Look` to ego space; `Camera.EgoToEcl` gives `PositionEcl`;

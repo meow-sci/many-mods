@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The cabin view window](cabin-view.md): its body never scrolls; the picture leaves the button row's measured height.
 * **Update**: [overview](overview.md), [indicators](indicators.md), [colliders](colliders.md), [game tests](game-tests.md): one spawn point between the windows, a looser check and a fanned release push; the `messages` scenario releases sixteen.
 * **Update**: [game tests](game-tests.md): the `messages` scenario; footer messages fade after 2 s; why the windows pass `NoScrollbar`.
 * **Create**: [The pod swap](pod-swap.md); **Update**: [The cabin view window](cabin-view.md) (the mod's own console-style window with the view buttons under the picture, drag-to-look, why it is brighter), [overview](overview.md), [game tests](game-tests.md): `floaty.swap`, `floaty.view.cabin` `yaw`/`pitch`, the `stock-pod-rcs` test vehicle and the `swap` scenario.
