@@ -22,7 +22,7 @@ yarn, yellow yarn. The first is the window's default.
 | `yarn-red`, `yarn-yellow`, `yarn-blue` | Yarn Ball (Red, Yellow, Blue) | one ball | 8.5 cm (x1.3) | 40 g | sphere r 3.2 cm, scaled |
 | `kiwi` | Half Kiwi Plushie | one half | 8.6 cm across (x1.3) | 35 g | convex hull |
 | `shark` | Great White Plushie | one | 27 cm long (x1.3) | 80 g | three convex hulls (body, dorsal, tail) |
-| `kiwi-shark` | Kiwi Shark Plushie | one | 16 cm tall (x1.3) | 70 g | three convex hulls (body with feet, snout, dorsal) |
+| `kiwi-shark` | Kiwi Shark Plushie | one | 17 cm tall, 16 cm long (x1.3) | 70 g | three convex hulls (body with face and the tail's top, the curled tail with its fin, dorsal) |
 | `teddy` | Teddy Bear Plushie | one | 14 cm tall (x1.3) | 90 g | two convex hulls (body with arms and feet, head with ears and muzzle) |
 | `wide-dean` | Wide Dean | one | 29 cm wide, 14 cm tall (x1.3) | 100 g | two convex hulls (body with arms, boots and backpack; helmet with its brim) |
 
@@ -107,6 +107,17 @@ normal map.
 **Previews.** `art/previews/teddy.png` (three-quarter), `teddy-front.png`, `teddy-low.png` (from below, for the legs)
 and `teddy-back.png`. Iterating on the look, render these (about 15 s) and only check in game once it is settled.
 
+**The kiwi shark** was reshaped with the owner in a Blender lab on 2026-12-10 (three render rounds; it had stubby
+legs and a grey snout tube before). Below the belly the egg body (`HYB_PROFILE`, kept above `HYB_JOIN`) runs on as
+rings along a spine that bends back (`HYB_TAIL_*`), tapering and flattening side to side into a shark's tail that ends
+in a two-lobed caudal fin in the dorsal's purple (`HYB_FIN_*`). The face is a cut kiwi: the egg's front is pressed
+onto a plane with a soft edge (`HYB_FACE_CUT`), so the face sits almost flat, and its lower half swells forward into a
+shark's muzzle (`HYB_MUZZLE*`) as one surface with the face, green all over. The grin is painted on that green
+(`HYB_MOUTH_*`, `HYB_TEETH` eight big teeth a jaw, dark red between), and the kiwi pattern's pale centre and seed
+ring are drawn about a point higher up the face (`HYB_CORE_UP`) so the muzzle below them is plain green. The dorsal
+fin is 30 % smaller, well back (`HYB_DORSAL_BACK`), stands between square to the body and straight up with a small
+lean back, and its root sinks 8 mm into the body so neither corner lifts.
+
 **Wide Dean** is an astronaut plushie, shaped over four render rounds with the owner: a teddy-sized body (the teddy's
 torso profile and limb fitting) in a plain white plush EVA suit with a dark belt, grey gloves with dark cuffs, grey
 boots with dark soles, a grey collar ring and a little plush backpack (a rounded box with two valves) on the back,
@@ -162,7 +173,7 @@ The harness `indicators` scenario puts one of each outside the pod in sunlight, 
   slice sets the texels along it: `SHARK_FIN_U` sizes each slice to its span (equal 0.24 slices left the tail lobes
   with half the texels per millimetre along as round, and the grain streaked).
 * **Plush is thick.** Fins under a third of their chord thick look like paper or pins in game; the script makes them
-  34 to 40 % of the chord with a 3 mm minimum, and the kiwi shark's legs short and fat with rounded feet.
+  34 to 40 % of the chord with a 3 mm minimum, and the kiwi shark's tail fin lobes 4.5 mm thick at the root.
 * **Orientation is random.** Released indicators tumble; the showroom keeps the pod's frame, so the shark may show
   its belly. Mesh "up" is Blender +Z.
 * The cabin itself is dim from inside (IVA); the indicators read best through the windows or with the cabin lit.

@@ -123,7 +123,7 @@
       <Collider Key="IndicatorCollider">
         <Colliders>
           <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkBody" /></ConvexHull>
-          <ConvexHull Key="Snout"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkSnout" /></ConvexHull>
+          <ConvexHull Key="Tail"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkTail" /></ConvexHull>
           <ConvexHull Key="Dorsal"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkDorsal" /></ConvexHull>
         </Colliders>
       </Collider>

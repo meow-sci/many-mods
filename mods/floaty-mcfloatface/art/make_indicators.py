@@ -365,22 +365,61 @@ def hybrid_surface(direction, origin):
     return origin + d * lo
 
 
-def kiwi_shark():
-    """The kiwi-shark plush: an upright fuzzy kiwi body whose face is a cut kiwi, a shark snout with a big toothy
-    grin, a purple dorsal fin, blue fin arms and stubby legs (Alex's reference, without the cape)."""
-    b = Builder()
-    # Body: around 28, along 24. Front is +X, at u 0.5; region u 0..1, v 0..0.5.
-    around, along = 28, 24
-    zs = [HYB_Z0 + HYB_H * (0.004 + 0.992 * (1 - math.cos(math.pi * i / (along - 1))) / 2) for i in range(along)]
-    rings = [[Vector((-math.cos(a) * hybrid_radius(z), -math.sin(a) * hybrid_radius(z), z))
-              for a in (2 * math.pi * j / around for j in range(around))] for z in zs]
-    uvs = [[(j / around, 0.5 * (z - HYB_Z0) / HYB_H) for j in range(around + 1)] for z in zs]
-    b.piece(rings, uvs, cap_start=(Vector((0, 0, HYB_Z0)), (0.5, 0.0)), cap_end=(Vector((0, 0, HYB_Z0 + HYB_H)), (0.5, 0.5)))
+# The kiwi shark: an upright fuzzy kiwi body whose face is a cut kiwi swelling into a shark's muzzle, a purple dorsal
+# fin, blue fin arms, and below the belly a shark's tail curling back to a caudal fin (shaped with the owner in Blender,
+# 2026-12-10; it had legs and a bolted-on grey snout before). Front is +X, up +Z.
+HYB_JOIN = 0.30          # where the egg stops and the tail starts, as a fraction of the egg height from the bottom
+HYB_TAIL_LEN = 0.075     # length of the tail's spine below the join (m)
+HYB_TAIL_BEND = 105.0    # how far the spine turns towards the back by its tip (degrees; 0 = straight down)
+HYB_TAIL_BEND_POW = 1.6  # >1 keeps the top of the tail straight and curls the end
+HYB_TAIL_R_TIP = 0.0045  # tail radius at the fin (m)
+HYB_TAIL_TAPER = 0.85    # <1 keeps the tail fatter for longer, >1 thins it sooner
+HYB_TAIL_FLAT = 0.70     # side-to-side squash at the tip (1 = round, shark tails are narrow)
+HYB_TAIL_RINGS = 16
 
-    # Face: a cap of the body around a direction tilted up, puffed out like a cushion. Region u 0..0.5, v 0.5..1.
-    origin = Vector((0, 0, HYB_Z0 + 0.5 * HYB_H))
+HYB_FIN_UP_SPAN, HYB_FIN_UP_CHORD = 0.036, 0.022     # the upper lobe (sharks' is the bigger one)
+HYB_FIN_DOWN_SPAN, HYB_FIN_DOWN_CHORD = 0.024, 0.018  # the lower lobe
+HYB_FIN_UP_ANGLE, HYB_FIN_DOWN_ANGLE = 40.0, 45.0     # each lobe's lean back from straight up / down (degrees)
+HYB_FIN_SWEEP = 0.010                             # how much each lobe curls back towards its tip (m)
+HYB_FIN_THICK = 0.0045                            # fin thickness at the root (m)
+
+# The face: a flatter cut-kiwi face whose lower half swells forward into a shark's muzzle, green all over, with the
+# grin painted on the fruit.
+HYB_FACE_CUT = 0.75      # how much of the egg's front is sliced flat under the face (0 = round as before, 1 = flat to the rim)
+HYB_FACE_PUFF = 0.0018   # how much the face still domes out at its centre (m)
+HYB_FACE_RINGS, HYB_FACE_LON = 24, 72
+HYB_MUZZLE = 0.030       # how far the muzzle stands out of the face (m)
+HYB_MUZZLE_Y = -0.32     # its centre on the face: 0 = the middle, -1 = the bottom rim
+HYB_MUZZLE_W, HYB_MUZZLE_H = 0.52, 0.36   # its half-width and half-height on the face (1 = the face's radius)
+HYB_MUZZLE_BLUNT = 0.75  # <1 squares the muzzle off, 1 = a round bump
+HYB_MUZZLE_DROP = 0.25   # leans the muzzle down (0 = straight out of the face)
+HYB_MOUTH_Y = -0.50      # the grin's middle on the face (same units as HYB_MUZZLE_Y)
+HYB_MOUTH_SMILE = 0.30   # how far its corners rise
+HYB_MOUTH_W = 0.66       # its half-width
+HYB_MOUTH_OPEN = 0.10    # its half-height in the middle
+HYB_TEETH = 8            # teeth across each jaw 
+HYB_EYE_S, HYB_EYE_SPREAD = 0.50, 0.72  # the eyes: distance from the face's centre, angle each side of straight up (rad)
+# The dorsal fin: well back on the top, standing up, its root sunk in so neither corner lifts off the body.
+HYB_DORSAL_BACK = 0.75   # how far back its root sits on the egg (0 = the very top)
+HYB_DORSAL_SCALE = 0.70  # its size against a span of 36 mm and a root chord of 38 mm
+HYB_DORSAL_UPRIGHT = 0.55  # how much it stands up towards straight up instead of square to the body (0..1)
+HYB_DORSAL_LEAN = 12.0   # then its lean back (degrees)
+HYB_DORSAL_SINK = 0.008  # how deep its root sits inside the body (m)
+# The kiwi's pale centre and seed ring stay up the face, between the eyes; below them it is plain green down the muzzle.
+HYB_CORE_UP = 0.30       # how far up the face the pattern's centre moves (1 = the face's radius); the rim stays put
+
+
+def kiwi_shark():
+    """The kiwi-shark plush (Alex's reference, without the cape; reshaped 2026-12-10). Returns the object, its convex
+    hulls (body with the face and the top of the tail, the rest of the tail with the caudal fin, the dorsal fin) and
+    its centre."""
+    H, Z0 = HYB_H, HYB_Z0
+    b = Builder()
+
+    # The face's frame (as in the mod): a disc of the egg around n, tilted 28 degrees up.
+    origin = Vector((0, 0, Z0 + 0.5 * H))
     n = Vector((math.cos(math.radians(28)), 0, math.sin(math.radians(28))))
-    right = Vector((0, -1, 0))  # the plush's left in the texture's +u: seen from the front, +u is to the viewer's right
+    right = Vector((0, -1, 0))  # +u in the face texture, the viewer's right
     up = n.cross(right).normalized() * -1
     if up.z < 0:
         up = -up
@@ -390,88 +429,143 @@ def kiwi_shark():
         side = right * math.cos(a) + up * math.sin(a)
         return (n * math.cos(s * beta) + side * math.sin(s * beta)).normalized()
 
+    # The slice: everything in front of a plane square to n is pressed back onto it, with a soft edge.
+    front = (hybrid_surface(n, origin) - origin).dot(n)
+    rim = sum((hybrid_surface(face_dir(1, 2 * math.pi * k / 24), origin) - origin).dot(n) for k in range(24)) / 24
+    cut = front - HYB_FACE_CUT * (front - rim)
+
+    def flatten(p, w=0.004):
+        t = (p - origin).dot(n)
+        h = min(max(0.5 + 0.5 * (cut - t) / w, 0.0), 1.0)
+        soft = cut * (1 - h) + t * h - w * h * (1 - h)
+        return p - n * (t - soft)
+
+    def surface(d):
+        return flatten(hybrid_surface(d, origin))
+
+    # Body: the egg above HYB_JOIN (as in the mod), then the tail along a spine that bends back. Region u 0..1, v 0..0.5.
+    around = 28
+    z_join = Z0 + HYB_JOIN * H
+    along = 24
+    zs = [Z0 + H * (0.004 + 0.992 * (1 - math.cos(math.pi * i / (along - 1))) / 2) for i in range(along)]
+    zs = [z_join] + [z for z in zs if z > z_join + 0.002]
+    r_join = hybrid_radius(z_join)
+    v_join = 0.5 * HYB_JOIN
+
+    # The spine from the join down: tangent T turns from straight down towards -X; E1 is the ring's "front".
+    spine = []
+    p = Vector((0, 0, z_join))
+    steps = HYB_TAIL_RINGS * 12
+    ds = HYB_TAIL_LEN / steps
+    for k in range(steps + 1):
+        s = k / steps
+        th = math.radians(HYB_TAIL_BEND) * s ** HYB_TAIL_BEND_POW
+        T = Vector((-math.sin(th), 0, -math.cos(th)))
+        E1 = Vector((math.cos(th), 0, -math.sin(th)))
+        if k % (steps // HYB_TAIL_RINGS) == 0 and k > 0:
+            spine.append((s, p.copy(), T, E1))
+        p += T * ds
+    tail_rings, tail_uvs = [], []
+    for s, c, T, E1 in reversed(spine):  # bottom (tip) first, as the egg's rings run bottom to top
+        f = ((1 + math.cos(math.pi * s)) / 2) ** HYB_TAIL_TAPER
+        r = HYB_TAIL_R_TIP + (r_join - HYB_TAIL_R_TIP) * f
+        flat = 1 - (1 - HYB_TAIL_FLAT) * (3 * s * s - 2 * s * s * s)
+        tail_rings.append([c + E1 * (-math.cos(a) * r) + Vector((0, -math.sin(a) * r * flat, 0))
+                           for a in (2 * math.pi * j / around for j in range(around))])
+        tail_uvs.append([(j / around, v_join * (1 - s)) for j in range(around + 1)])
+    egg_rings = [[flatten(Vector((-math.cos(a) * hybrid_radius(z), -math.sin(a) * hybrid_radius(z), z)))
+                  for a in (2 * math.pi * j / around for j in range(around))] for z in zs]
+    egg_uvs = [[(j / around, 0.5 * (z - Z0) / H) for j in range(around + 1)] for z in zs]
+    _, tip, T_tip, E1_tip = spine[-1]
+    b.piece(tail_rings + egg_rings, tail_uvs + egg_uvs, cap_start=(tip + T_tip * HYB_TAIL_R_TIP * 0.6, (0.5, 0.0)),
+            cap_end=(Vector((0, 0, Z0 + H)), (0.5, 0.5)))
+
+    # The face: the sliced egg, a little domed, the lower half swelling into the muzzle. Region u 0..0.5, v 0.5..1.
+    down = (-up * HYB_MUZZLE_DROP + n).normalized()
+
+    def muzzle(s, a):
+        x, y = s * math.cos(a), s * math.sin(a)
+        q = (x / HYB_MUZZLE_W) ** 2 + ((y - HYB_MUZZLE_Y) / HYB_MUZZLE_H) ** 2
+        fade = 1 - max(0.0, (s - 0.7) / 0.3) ** 2  # back to the body at the rim
+        return HYB_MUZZLE * math.exp(-q ** HYB_MUZZLE_BLUNT) * fade
+
     def face_point(s, a, extra=0.0):
         d = face_dir(s, a)
-        return hybrid_surface(d, origin) + d * (0.0042 * (1 - s * s) - 0.0007 + extra)
+        return surface(d) + d * (HYB_FACE_PUFF * (1 - s * s) - 0.0007 + extra) + down * muzzle(s, a)
 
-    lon, steps = 36, 9
     face_rings, face_uvs = [], []
-    for i in range(1, steps + 1):
-        s = i / steps
-        face_rings.append([face_point(s, 2 * math.pi * j / lon) for j in range(lon)])
-        face_uvs.append([(0.25 + 0.235 * s * math.cos(2 * math.pi * j / lon), 0.75 + 0.235 * s * math.sin(2 * math.pi * j / lon))
-                         for j in range(lon + 1)])
+    for i in range(1, HYB_FACE_RINGS + 1):
+        s = i / HYB_FACE_RINGS
+        face_rings.append([face_point(s, 2 * math.pi * j / HYB_FACE_LON) for j in range(HYB_FACE_LON)])
+        face_uvs.append([(0.25 + 0.235 * s * math.cos(2 * math.pi * j / HYB_FACE_LON),
+                          0.75 + 0.235 * s * math.sin(2 * math.pi * j / HYB_FACE_LON)) for j in range(HYB_FACE_LON + 1)])
     b.piece(face_rings, face_uvs, cap_start=(face_point(0, 0), (0.25, 0.75)))
 
-    # Snout: from the lower face forward and a little down. Region u 0.5..1 (base to tip), v 0.5..0.75 (around).
-    base_dir = face_dir(0.36, -math.pi / 2)
-    base = hybrid_surface(base_dir, origin) - base_dir * 0.010
-    ax = Vector((1, 0, -0.18)).normalized()
-    sup = Vector((0, 1, 0)).cross(ax).normalized()
-    if sup.z < 0:
-        sup = -sup
-    sections = []
-    length = 0.044
-    for k in range(17):
-        t = k / 16
-        round_tip = math.sqrt(max(1 - max(0.0, (t - 0.62) / 0.38) ** 2, 0.0)) if t < 1 else 0.0
-        a = 0.0185 * (1 - 0.28 * t) * max(round_tip, 0.08)
-        bb = 0.0135 * (1 - 0.22 * t) * max(round_tip, 0.08)
-        c = base + ax * length * t + sup * (0.003 * t * t)
-        sections.append((c, Vector((0, 1, 0)), sup, a, bb))
-    loft(b, sections, (0.5, 1.0), (0.5, 0.75), m=24)
-
-    # Eyes: dark brown beads high on the face, either side of the snout. Region u 0.96..0.995, v 0.76..0.99.
+    # Eyes: dark brown beads high on the face, half sunk into it. Region u 0.96..0.995, v 0.76..0.99.
     for side in (1, -1):
-        d = face_dir(0.48, math.pi / 2 + side * 0.72)
-        p = hybrid_surface(d, origin) + d * 0.0034
+        p = face_point(HYB_EYE_S, math.pi / 2 + side * HYB_EYE_SPREAD) + n * 0.0026
         uv_sphere(b, p, 0.0046, 8, 12, (0.96, 0.995), (0.76, 0.99))
 
-    def fin(root, span_dir, span, c_root, c_tip, sweep, thick_dir, u_range, rounds=9):
+    def fin(root, span_dir, span, c_root, c_tip, sweep, thick_dir, u_range, rounds=9, sweep_dir=(-1, 0, 0),
+            thick=None):
         d = Vector(span_dir).normalized()
         nrm = Vector(thick_dir)
         nrm = (nrm - d * nrm.dot(d)).normalized()
         chord = d.cross(nrm).normalized()
+        sw = Vector(sweep_dir).normalized()
         out = []
         for k in range(rounds):
             t = k / (rounds - 1)
             c = c_root + (c_tip - c_root) * t ** 0.8
             c *= math.sqrt(max(1 - (t * 0.94) ** 6, 0.05))
-            centre = Vector(root) + d * span * t + Vector((-sweep * t * t, 0, 0))
-            out.append((centre, chord, nrm, c / 2, max(0.4 * c, 0.0032) / 2))
+            centre = Vector(root) + d * span * t + sw * (sweep * t * t)
+            th = max(0.4 * c, 0.0032) if thick is None else max(thick * (1 - 0.6 * t), 0.0024)
+            out.append((centre, chord, nrm, c / 2, th / 2))
         loft(b, out, u_range, (0.75, 0.94))
-        return [s[0] for s in out]
+        return out
 
-    top = hybrid_surface(Vector((-0.45, 0, 1)), origin) - Vector((-0.45, 0, 1)).normalized() * 0.005
-    dorsal = fin(top, (-0.5, 0, 0.87), 0.036, 0.038, 0.006, 0.01, (0, 1, 0), (0.5, 0.62))
+    top_dir = Vector((-HYB_DORSAL_BACK, 0, 1)).normalized()
+    hit = hybrid_surface(top_dir, origin)
+    rho = math.hypot(hit.x, hit.y)
+    dr = (hybrid_radius(hit.z + 1e-4) - hybrid_radius(hit.z - 1e-4)) / 2e-4
+    normal = Vector((hit.x / rho, 0, -dr)).normalized()  # the egg's outward normal in the X-Z plane
+    lean = math.radians(HYB_DORSAL_LEAN)
+    stand = (normal * (1 - HYB_DORSAL_UPRIGHT) + Vector((0, 0, 1)) * HYB_DORSAL_UPRIGHT).normalized()
+    side_back = Vector((0, 1, 0)).cross(stand).normalized()
+    if side_back.x > 0:
+        side_back = -side_back
+    span_dir = stand * math.cos(lean) + side_back * math.sin(lean)
+    k = HYB_DORSAL_SCALE
+    dorsal = fin(hit - normal * HYB_DORSAL_SINK, span_dir, 0.036 * k + HYB_DORSAL_SINK, 0.038 * k, 0.006 * k, 0.01 * k, (0, 1, 0),
+        (0.5, 0.62))
     for side, u0 in ((1, 0.62), (-1, 0.68)):
         root = hybrid_surface(Vector((0.15, side, -0.05)), origin) - Vector((0.15, side, 0)).normalized() * 0.004
         fin(root, (0.25, side * 0.72, -0.65), 0.028, 0.024, 0.015, -0.004, (0.0, 0.0, 1.0), (u0, u0 + 0.06))
-    # Legs and feet. Region u 0.74..0.86 (legs), 0.86..0.95 (feet).
-    feet = []
-    for side in (1, -1):
-        hip = Vector((0.003, side * 0.0135, HYB_Z0 + 0.007))
-        knee = Vector((0.005, side * 0.0145, 0.0085))
-        legs = [(hip + (knee - hip) * t, Vector((1, 0, 0)), Vector((0, 1, 0)), 0.0098 - 0.0008 * t, 0.0098 - 0.0008 * t)
-                for t in (k / 4 for k in range(5))]
-        loft(b, legs, (0.74, 0.86), (0.75, 0.94), cap_start=False)
-        foot = Vector((0.0095, side * 0.0155, 0.0052))
-        uv_sphere(b, foot, 0.0098, 10, 16, (0.86, 0.95), (0.75, 0.94), scale=(1.45, 1.05, 0.62))
-        feet.append(foot)
+
+    # The caudal fin: two lobes in the tail's bending plane (flat side to side, as a shark's), the dorsal's colours.
+    lobe_up = -E1_tip if (-E1_tip).z > E1_tip.z else E1_tip
+    root = tip - T_tip * HYB_TAIL_R_TIP
+    caudal = []
+    for lobe, span, chord_, angle in ((1, HYB_FIN_UP_SPAN, HYB_FIN_UP_CHORD, HYB_FIN_UP_ANGLE),
+                                      (-1, HYB_FIN_DOWN_SPAN, HYB_FIN_DOWN_CHORD, HYB_FIN_DOWN_ANGLE)):
+        a = math.radians(angle)
+        d = lobe_up * (lobe * math.cos(a)) + T_tip * math.sin(a)
+        caudal += fin(root, d, span, chord_, 0.006, HYB_FIN_SWEEP, (0, 1, 0), (0.5, 0.62), sweep_dir=T_tip, thick=HYB_FIN_THICK)
+
     obj, centre = b.finish("KiwiShark")
 
-    body_pts = [Vector((math.cos(a) * hybrid_radius(z), math.sin(a) * hybrid_radius(z), z)) - centre
-                for z in (HYB_Z0 + HYB_H * t for t in (0.05, 0.25, 0.45, 0.65, 0.85, 0.97))
-                for a in (2 * math.pi * j / 10 for j in range(10))]
-    body_pts += [Vector((0, 0, HYB_Z0 + HYB_H)) - centre]
-    body_pts += [f + Vector((dx, dy, dz)) - centre for f in feet for dx in (-0.012, 0.013) for dy in (-0.009, 0.009)
-                 for dz in (-0.004,)]
-    snout_pts = []
-    for c, ea, eb, a, bb in sections[::2]:
-        snout_pts += [c + ea * a * math.cos(t) + eb * bb * math.sin(t) - centre for t in (2 * math.pi * j / 8 for j in range(8))]
-    return obj, {"KiwiSharkBody": body_pts, "KiwiSharkSnout": snout_pts,
-                 "KiwiSharkDorsal": [p - centre + Vector((0, dy, 0)) for p in dorsal for dy in (-0.003, 0.003)]}, \
-        dict(centre=centre)
+    def rim_points(sections, every=1):
+        return [c + ea * a * math.cos(q) + eb * bb * math.sin(q) for c, ea, eb, a, bb in sections[::every]
+                for q in (2 * math.pi * j / 8 for j in range(8))]
+
+    # Hulls: the egg (face and muzzle included) with the tail's top, then the curled rest of the tail with its fin.
+    split = len(tail_rings) * 6 // 10  # tail rings run tip first; the last 40 % join the egg
+    body_pts = [p for ring in egg_rings[::2] + tail_rings[split:] for p in ring[::3]]
+    body_pts += [p for ring in face_rings[::3] for p in ring[::6]] + [Vector((0, 0, Z0 + H))]
+    tail_pts = [p for ring in tail_rings[:split + 1] for p in ring[::3]] + rim_points(caudal, 2)
+    return obj, {"KiwiSharkBody": [p - centre for p in body_pts],
+                 "KiwiSharkTail": [p - centre for p in tail_pts],
+                 "KiwiSharkDorsal": [p - centre for p in rim_points(dorsal, 2)]}, dict(centre=centre)
 
 
 # Teddy: a chubby sitting bear in a white tee. Front is +X, up +Z, designed at TEDDY_DESIGN size then scaled.
@@ -871,62 +965,51 @@ def shark_textures():
 
 
 def kiwi_shark_textures():
+    """Kiwi skin with a white belly; the cut-kiwi face with its centre up between the eyes and the grin painted on the
+    green (eight big teeth a jaw, dark red between); purple-to-blue fins, blue arms, dark eyes."""
+    sm = smoothstep
     size = 1024
     v, u = np.mgrid[0:size, 0:size] / size
     rng = np.random.default_rng(RNG_SEED + 3)
     cloth = plush_nap((size, size), RNG_SEED + 13)
     skin, fuzz = kiwi_skin((size, size), rng, cloth)
-    # Body (v < 0.5): kiwi skin, a white belly on the front (u 0.5) below the face.
     t = v / 0.5
-    belly = smoothstep(1.0, 0.85, ((u - 0.5) / 0.15) ** 2 + ((t - 0.27) / 0.2) ** 2)
+    belly = sm(1.0, 0.85, ((u - 0.5) / 0.15) ** 2 + ((t - 0.27) / 0.2) ** 2)
     white = np.array([0.94, 0.93, 0.89])
     body = skin * (1 - belly[:, :, None]) + white[None, None, :] * (0.96 + 0.05 * cloth)[:, :, None] * belly[:, :, None]
-    # Face (u < 0.5, v >= 0.5): a cut kiwi about (0.25, 0.75), radius 0.235.
-    du, dv = (u - 0.25) / 0.235, (v - 0.75) / 0.235
-    face, seeds, core = kiwi_face(np.hypot(du, dv), np.arctan2(dv, du), rng, cloth, skin)
-    # Snout (u 0.5..1, v 0.5..0.75): grey on top, white below, a wide grin of white teeth on both sides.
-    ts = (u - 0.5) / 0.5
-    phi = (v - 0.5) / 0.25 * 2 * np.pi
-    height_s = np.sin(phi)  # +1 on top, -1 underneath
-    grey = np.array([0.55, 0.59, 0.64])
-    snout = np.where((height_s > -0.05 + 0.25 * smoothstep(0.75, 1.0, ts))[:, :, None], grey[None, None, :],
-                     white[None, None, :])
-    centre_line = -0.36 + 0.10 * ts
-    half = 0.30 * (1 - 0.55 * ts) * smoothstep(1.0, 0.86, ts) + 0.02
-    dist = np.abs(height_s - centre_line)
-    mouth = (dist < half) & (ts > 0.02) & (ts < 0.97)
-    # Teeth: triangles from the top and bottom edges of the grin, pointing into it.
-    tooth_pitch = 0.055
-    phase = np.abs(((ts / tooth_pitch) % 1.0) - 0.5) * 2  # 0 at a tooth's middle, 1 between teeth
-    top_edge = centre_line + half
-    bottom_edge = centre_line - half
-    tooth_len = 0.85 * half
-    teeth = mouth & (((top_edge - height_s) < tooth_len * (1 - phase)) | ((height_s - bottom_edge) < tooth_len * phase))
-    snout = np.where(mouth[:, :, None], np.array([0.42, 0.06, 0.09])[None, None, :], snout)
-    snout = np.where(teeth[:, :, None], np.array([0.98, 0.98, 0.96])[None, None, :], snout)
-    # A soft grey-white blend, nostrils near the tip.
-    nostril = smoothstep(0.0016, 0.0004, ((ts - 0.9) ** 2 / 4 + (np.abs(height_s) - 0.0) ** 2 * 0.0004)
-                         * (np.abs(np.cos(phi)) > 0.6))
-    snout *= (1 - 0.4 * nostril)[:, :, None]
-    snout *= (0.95 + 0.07 * cloth)[:, :, None]
-    # Fins and limbs (v >= 0.75): dorsal purple to blue, arms blue, legs and feet blue-green; eyes dark brown.
-    fu = u
-    purple = np.array([0.40, 0.20, 0.70]) * (1 - (fu - 0.5) / 0.12)[:, :, None].clip(0, 1) \
-        + np.array([0.20, 0.35, 0.85]) * ((fu - 0.5) / 0.12)[:, :, None].clip(0, 1)
-    limbs = np.where((fu < 0.62)[:, :, None], purple, np.array([0.25, 0.52, 0.86])[None, None, :])
-    limbs = np.where((fu >= 0.74)[:, :, None], np.array([0.33, 0.62, 0.66])[None, None, :], limbs)
-    eyes = fu >= 0.955
+    # Face: x to the viewer's right, y up, 1 = the rim.
+    x, y = (u - 0.25) / 0.235, (v - 0.75) / 0.235
+    # The pattern is drawn about a point HYB_CORE_UP up the face, pulled back to the true rim at the edge.
+    yw = y - HYB_CORE_UP * np.clip(1 - x * x - y * y, 0, 1)
+    face, seeds, core = kiwi_face(np.hypot(x, yw), np.arctan2(yw, x), rng, cloth, skin)
+    # The grin: a lens along a smile, teeth hanging from the top edge and rising from the bottom, offset by half a
+    # tooth; dark red between them.
+    xn = x / HYB_MOUTH_W
+    centre = HYB_MOUTH_Y + HYB_MOUTH_SMILE * xn ** 2
+    half = HYB_MOUTH_OPEN * np.sqrt(np.clip(1 - xn ** 2, 0, 1)) + 0.012
+    mouth = (np.abs(xn) < 1) & (np.abs(y - centre) < half)
+    pitch = 2.0 / HYB_TEETH
+    phase = np.abs((((x / HYB_MOUTH_W + 1) / pitch) % 1.0) - 0.5) * 2  # 0 at a top tooth's middle, 1 between
+    tooth = 0.85 * half
+    teeth = mouth & ((((centre + half) - y) < tooth * (1 - phase)) | ((y - (centre - half)) < tooth * phase))
+    red, enamel = np.array([0.42, 0.06, 0.09]), np.array([0.98, 0.98, 0.96])
+    face = np.where(mouth[:, :, None], red[None, None, :] * (0.95 + 0.07 * cloth)[:, :, None], face)
+    face = np.where(teeth[:, :, None], enamel[None, None, :], face)
+    # Fins (dorsal and caudal purple to blue, arms blue) and eyes (v >= 0.75, u >= 0.5).
+    purple = np.array([0.40, 0.20, 0.70]) * (1 - (u - 0.5) / 0.12)[:, :, None].clip(0, 1) \
+        + np.array([0.20, 0.35, 0.85]) * ((u - 0.5) / 0.12)[:, :, None].clip(0, 1)
+    limbs = np.where((u < 0.62)[:, :, None], purple, np.array([0.25, 0.52, 0.86])[None, None, :])
+    eyes = u >= 0.955
     limbs = np.where(eyes[:, :, None], np.array([0.10, 0.05, 0.03])[None, None, :], limbs)
     limbs *= (0.94 + 0.08 * cloth)[:, :, None]
-    lower = v < 0.5
-    left = u < 0.5
-    snout_band = (v >= 0.5) & (v < 0.75)
-    colour = np.where(lower[:, :, None], body,
-                      np.where(left[:, :, None], face, np.where(snout_band[:, :, None], snout, limbs)))
+    lower, left = v < 0.5, u < 0.5
+    colour = np.where(lower[:, :, None], body, np.where(left[:, :, None], face, limbs))
+    face_here = ~lower & left
     height = cloth * 0.4 + np.where(lower, 0.3 * fuzz * (1 - belly), 0) \
-        + np.where(~lower & left, seeds * 0.8 - core * 0.2, 0) + np.where(~left & snout_band, 0.5 * teeth - 0.4 * mouth, 0)
-    rough = np.where(eyes & ~left & ~snout_band & ~lower, 0.15, np.where(lower, 0.95 - 0.05 * belly, 0.88))
-    ao = 1 - 0.35 * (mouth & ~teeth & ~left & snout_band & ~lower)
+        + np.where(face_here, seeds * 0.8 * ~mouth - core * 0.2 + 0.5 * teeth - 0.4 * (mouth & ~teeth), 0)
+    rough = np.where(eyes & ~left & ~lower, 0.15, np.where(lower, 0.95 - 0.05 * belly, 0.88))
+    rough = np.where(face_here & teeth, 0.45, rough)
+    ao = 1 - 0.35 * (face_here & mouth & ~teeth)
     return {"Diffuse": save_png("FloatyKiwiShark_Diffuse", rgba(np.clip(colour, 0, 1)), False),
             "Normal": save_png("FloatyKiwiShark_Normal", normal_map(height, 3.0), True),
             "ORM": save_png("FloatyKiwiShark_ORM", np.dstack((ao, rough, np.zeros_like(u), np.ones_like(u))), True)}

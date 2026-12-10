@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [indicators](indicators.md): the kiwi shark reshaped (shark tail for legs, a flatter kiwi face swelling into a green muzzle with a painted grin, a smaller dorsal further back); its hulls are now body, tail and dorsal.
 * **Update**: [indicators](indicators.md): the owner's order for the Indicator list; Wide Dean is the default.
 * **Update**: [pod swap](pod-swap.md): the window's region is now called Capsule.
 * **Update**: [cabin view](cabin-view.md): a help line under the view buttons.
