@@ -21,6 +21,8 @@ internal sealed class FloatyRuntime : IDisposable
 
     public CabinLights Lights { get; } = new();
 
+    public RcsPuffer Puffer { get; } = new();
+
     public SpawnerWindow Window { get; }
 
     /// <summary>Draw the cabin of every vessel carrying a Floaty pod from outside (on by default).</summary>

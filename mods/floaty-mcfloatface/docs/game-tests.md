@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Floaty McFloatface in the game
-description: The test vehicle, the floaty.* bridge commands and what the sardines, indicators and cabin scenarios check.
+description: The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin and puff scenarios check.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T02:30:00Z }
@@ -12,7 +12,9 @@ status: stable
 
 `ksa-agent.json` deploys the mod and the test vehicles in `tests/game/vehicles/`. `floaty-pod-1` is a Floaty pod
 with the Floaty interior and nothing else (a copy of the stock simple capsule with its root and internal swapped and
-the window subparts dropped).
+the window subparts dropped). `floaty-pod-rcs` is the stock Gemini 7 with its capsule and interior swapped for the
+Floaty pod and interior (from `floaty-pod-1`) and the launcher's interstage and first-stage engine dropped: the pod on
+the service module and its transtage, which carry RCS (the pod has none), for the `puff` scenario.
 
 # Bridge commands
 
@@ -24,6 +26,7 @@ the window subparts dropped).
 | `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator`, `size` | Sets the switches, the window's indicator, its Size slider (clamped to 0.1 to 3) and its visibility. |
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
 | `floaty.crew` | `vehicle`, `count` | Seats roster kittens (or new ones) in the pod's empty seats, as the game's crew assignment does, and returns `seated`, `results` and each seat's kitten. `vehicle.spawn` makes the pod uncrewed; the kitten colliders are there whether or not anyone sits in them. |
+| `floaty.puff` | `vehicle`, `direction`, `seconds`, `stop` | Fires the vessel's RCS as a held puff button does (`forward`, `back`, `up`, `down`, `left`, `right`; `seconds` default 0.5, at most 10), or stops it; returns `available`, `hasRcs`, `firing`, `direction`, `flag`, `puffs`, `firedSteps`, `problem`, the flight computer's `rcsMode` and `manualThrustMode`, the player's `heldFlags` and `workerFlags` (what the last physics step read). |
 | `floaty.camera` | `unlock`, `speed`, `place`, `vehicle`, `at`, `look`, `up` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target; `at`, `look` and `up`, pod-frame `[x, y, z]`, aim it elsewhere), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
 
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
@@ -70,3 +73,16 @@ still IVA, moves it to the hatch end looking back (`iva-free`), returns to the s
 First run (2026-12-10, KSA 2026.11.25.5949): 73 of 73 steps passed. With Place Camera in IVA: 94 of 94; the
 indicators scenario 147 of 147 and the sardines scenario 77 of 77 with one part per press. With the 1.3 default size and the Size slider: indicators 164
 of 164, sardines 77 of 77, cabin 94 of 94.
+
+# The puff scenario
+
+`tests/game/scenarios/puff.json`, about 40 s: spawns `floaty-pod-rcs` as "Floaty" in a 300 km orbit; checks it has
+RCS and the hooks are in; sets the player's flight computer to RCS off and Pulse (`reflect.set`); puffs forward for
+1 s and checks, while firing, `TranslateForward` in the physics step's inputs with RCS on and Direct, then after,
+nothing firing and RCS off and Pulse back, and a still teddy (spawned at -0.05, 0, -0.5) drifted aft (x below -0.15);
+then back, up, down, left and right each for 0.6 s, checking the flag and that the teddy drifts the opposite way;
+then shows the window, holds the mouse button down on UP (`ui.pointer` at `floaty.state`'s `ui.PuffUp`) and checks
+`TranslateUp` fires, takes `puff-window`, lets go and checks it stopped and the settings are back.
+
+First run (2026-12-10, KSA 2026.11.25.5949): 134 of 134 steps passed; a 1 s forward puff moved the teddy 0.65 m aft
+at 0.12 m/s. Sardines 77 of 77, indicators 188 of 188 and cabin 94 of 94 with the puff hooks in.

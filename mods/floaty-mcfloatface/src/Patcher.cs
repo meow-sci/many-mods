@@ -31,6 +31,9 @@ internal static class Patcher
         // window says why the button is unavailable.
         try { IvaCameraUnlock.Apply(_harmony, FloatyRuntime.Owner); }
         catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: IVA camera: {ex.Message}"); }
+        // So are the RCS puff buttons: without the hook the window greys them out.
+        try { runtime.Puffer.Apply(_harmony); }
+        catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: RCS puff: {ex.Message}"); }
     }
 
     public static void Unload(FloatyRuntime? runtime)
@@ -41,6 +44,8 @@ internal static class Patcher
         _harmony = null;
         if (runtime != null)
             Try(() => runtime.Spawner.Remove(harmony), "sardine spawner");
+        if (runtime != null)
+            Try(() => runtime.Puffer.Remove(harmony), "RCS puff");
         Try(() => VehicleInteriorRender.Unpatch(harmony), "cabin render");
         Try(() => IvaForceRender.Unpatch(harmony), "every-cabin render");
         Try(() => IvaCameraUnlock.Remove(harmony), "IVA camera");

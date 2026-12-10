@@ -98,6 +98,45 @@ internal static class AgentCommands
         return State();
     }
 
+    [AgentCommand("floaty.puff",
+        Summary = "Fires a Floaty vessel's RCS as the window's puff buttons do: pushes it one way as the seated kittens see it, for a time, then puts the flight computer's RCS and thrust mode settings back. With no direction, returns the puff state: firing vessel, direction, translate flag, puffs started, steps fired, the problem if the last one could not fire, and the vessel's RCS, RCS mode, manual thrust mode, the player's held thruster flags and the flags its last physics step read.",
+        Params = ["vehicle:string - vessel id (default: the window's target)",
+            "direction:string - forward, back, up, down, left or right",
+            "seconds:float - how long to fire (default 0.5, at most 10)",
+            "stop:bool - stop firing now"])]
+    internal static string PuffCommand(string parameters)
+    {
+        var args = Parse(parameters);
+        var runtime = Runtime();
+        var puffer = runtime.Puffer;
+        var pod = FindPod(args, runtime);
+        if (args["stop"]?.GetValue<bool>() == true)
+            puffer.Release();
+        if (args["direction"]?.GetValue<string>() is { } text)
+        {
+            if (!Puff.TryParse(text, out var direction))
+                throw new ArgumentException($"no direction '{text}' (forward, back, up, down, left, right)");
+            puffer.Hold(pod, direction, args["seconds"]?.GetValue<double>() ?? 0.5);
+        }
+        var computer = pod.FlightComputer;
+        return new JsonObject
+        {
+            ["available"] = RcsPuffer.IsAvailable,
+            ["vehicle"] = pod.Id,
+            ["hasRcs"] = RcsPuffer.HasRcs(pod),
+            ["firing"] = puffer.Firing?.Id,
+            ["direction"] = puffer.Firing != null ? puffer.Direction.ToString() : null,
+            ["flag"] = puffer.Flag.ToString(),
+            ["puffs"] = puffer.PuffCount,
+            ["firedSteps"] = puffer.FiredSteps,
+            ["problem"] = puffer.Problem,
+            ["rcsMode"] = computer?.RCSMode.ToString(),
+            ["manualThrustMode"] = computer?.ManualThrustMode.ToString(),
+            ["heldFlags"] = pod.GetThrusterFlags().ToString(),
+            ["workerFlags"] = RcsPuffer.WorkerFlags(pod).ToString(),
+        }.ToJsonString();
+    }
+
     [AgentCommand("floaty.clear",
         Summary = "Queues removing the loose indicators of one pod, or every one. Returns floaty.state.",
         Params = ["vehicle:string - vessel id (default: all of them)"])]

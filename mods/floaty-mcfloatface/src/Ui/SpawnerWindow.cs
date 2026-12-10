@@ -11,7 +11,7 @@ namespace MeowSci.FloatyMcFloatface.Ui;
 
 /// <summary>
 /// The Floaty McFloatface window, in the game's console style: pick a vessel carrying a Floaty pod and a zero-g
-/// indicator, release it into the cabin or clear what floats there, set the cabin light, put the free camera in the cabin or unlock the IVA camera, and
+/// indicator, release it into the cabin or clear what floats there, puff the vessel's RCS so they drift, set the cabin light, put the free camera in the cabin or unlock the IVA camera, and
 /// choose which cabins are drawn from outside.
 /// Game thread only.
 /// </summary>
@@ -69,7 +69,7 @@ internal sealed class SpawnerWindow
         ImGui.SetNextWindowPos(viewport.WorkPos + new float2(workSize.X * 0.80f, workSize.Y * 0.18f),
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         var open = Visible;
-        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(39.5f * em, workSize.Y));
+        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(45f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial))
             return; // it has already ended the window
         try
@@ -79,6 +79,8 @@ internal sealed class SpawnerWindow
             try
             {
                 DrawIndicators(target);
+                Gap();
+                DrawPuff(target);
                 Gap();
                 DrawLight();
                 Gap();
@@ -177,6 +179,35 @@ internal sealed class SpawnerWindow
         if (Button(1, size, primary: false) && target != null)
             _runtime.Spawner.RequestClear(target);
         if (target == null) ImGui.EndDisabled();
+    }
+
+    private void DrawPuff(Vehicle? target)
+    {
+        ConsoleWidgets.RegionHeader("RCS Puff");
+        var hasRcs = target != null && RcsPuffer.HasRcs(target);
+        var enabled = hasRcs && RcsPuffer.IsAvailable;
+        var spacing = ImGui.GetStyle().ItemSpacing.X;
+        var width = (ConsoleStyle.ContentAvailWidth() - 2f * spacing) / 3f;
+        var size = new float2(MathF.Max(1f, width), ConsoleWidgets.ButtonHeight);
+        if (!enabled) ImGui.BeginDisabled();
+        for (var i = 0; i < Puff.ButtonOrder.Length; i++)
+        {
+            var direction = Puff.ButtonOrder[i];
+            if (i % 3 != 0)
+                ImGui.SameLine(0f, spacing);
+            var key = "Puff" + direction;
+            ConsoleWidgets.Button(Puff.Label(direction), key, size);
+            // Fires while held, not on release: every frame the button is down keeps the puff going.
+            if (ImGui.IsItemActive() && enabled && target != null)
+                _runtime.Puffer.Hold(target, direction);
+            UiPoints[key] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
+            ConsoleWidgets.ItemTooltip("Hold to push the vessel this way with its RCS, as the seated kittens face. Its RCS and thrust mode settings are put back after.");
+        }
+        if (!enabled) ImGui.EndDisabled();
+        if (target != null && !hasRcs)
+            ConsoleWidgets.ValueText("This vessel has no RCS thrusters.");
+        else if (target != null && !RcsPuffer.IsAvailable)
+            ConsoleWidgets.ValueText("RCS puffs are unavailable (see the log).");
     }
 
     private void DrawLight()
