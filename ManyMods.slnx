@@ -7,6 +7,9 @@
   <Folder Name="/blasto/tests/">
     <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
   </Folder>
+  <Folder Name="/floaty-mcfloatface/">
+    <Project Path="mods/floaty-mcfloatface/FloatyMcFloatface.csproj" />
+  </Folder>
   <Folder Name="/harness/">
     <Project Path="harness/src/AgentBridge/AgentBridge.csproj" />
     <Project Path="harness/src/KsaAgent/KsaAgent.csproj" />

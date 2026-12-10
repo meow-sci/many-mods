@@ -1,0 +1,349 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Brutal.Numerics;
+using HarmonyLib;
+using KSA;
+using MeowSci.FloatyMcFloatface.Core;
+
+namespace MeowSci.FloatyMcFloatface.Game;
+
+/// <summary>
+/// Spawns and removes loose tins of Dean's sardines: one-part debris vehicles released inside a Floaty pod's
+/// cabin, moving with the pod plus a gentle random drift and tumble. Also keeps the tins and their pod off rails
+/// so the physics step (and its contacts) runs for them.
+/// </summary>
+/// <remarks>
+/// <para>The window and the harness only queue requests. They run in a prefix on
+/// <c>Universe.ExecuteNextVehicleSolvers</c>: on the main thread, after the last physics step was applied and
+/// before the next one takes its snapshot, the one window in a frame where new vehicles and state writes stick
+/// (the game adds its own debris at the same point of the frame).</para>
+/// <para>The tin is built the way <c>Vehicle.SpawnSubPartDebris</c> builds shed debris: a fresh <see cref="Part"/>
+/// of the tin template in its own <see cref="PartTree"/>, <c>Vehicle.CreateVehicle</c> in the pod's orbit, added to
+/// the pod's physics bubble, its kinematic state set from the pod's, off rails, and marked as debris (no flight
+/// plan upkeep, no g-load break-up; a vessel without a command module, which the game may clear when the pod is
+/// recovered).</para>
+/// </remarks>
+internal sealed class SardineSpawner
+{
+    /// <summary>How close (metres, centre to centre) a spawn point may be to a tin already floating there.</summary>
+    private const double MinSeparation = 0.32;
+
+    /// <summary>Tins further than this from every pod are not counted as any pod's.</summary>
+    public const double PodReach = 25.0;
+
+    private static readonly FieldInfo? WorkerState =
+        typeof(Vehicle).GetField("_threadWorkerUpdateState", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    private static MethodInfo? _target;
+    private static SardineSpawner? _instance;
+    private static bool _faultLogged;
+
+    private readonly Queue<Request> _requests = new();
+    private readonly List<Vehicle> _pods = new();
+    private readonly List<Vehicle> _sardines = new();
+    private readonly Random _random = new();
+    private int _spawnCursor;
+
+    private enum Kind { Spawn, Clear }
+
+    private readonly record struct Request(Kind Kind, Vehicle? Pod, int Count);
+
+    /// <summary>
+    /// Keep tins and the pods holding them off rails while the game runs at normal speed. Off by default: in testing
+    /// the physics engine woke a resting pod on contact by itself and no tin left the cabin (docs/overview.md).
+    /// </summary>
+    public bool KeepAwake { get; set; }
+
+    /// <summary>The last request's outcome, for the window's footer and the harness.</summary>
+    public string Status { get; private set; } = "";
+
+    public bool StatusIsError { get; private set; }
+
+    /// <summary>Tins spawned since the game started (for the harness).</summary>
+    public int SpawnedTotal { get; private set; }
+
+    /// <summary>How many requests wait for the next physics step.</summary>
+    public int Pending => _requests.Count;
+
+    /// <summary>Frames in which a tin or its pod was taken off rails, for the harness.</summary>
+    public long WakeCount { get; private set; }
+
+    public void Apply(Harmony harmony)
+    {
+        _target = AccessTools.Method(typeof(Universe), nameof(Universe.ExecuteNextVehicleSolvers))
+                  ?? throw new MissingMethodException("KSA.Universe.ExecuteNextVehicleSolvers not found");
+        harmony.Patch(_target, prefix: new HarmonyMethod(typeof(SardineSpawner), nameof(BeforeVehicleSolvers)));
+        _instance = this;
+    }
+
+    public void Remove(Harmony harmony)
+    {
+        if (_target != null)
+            harmony.Unpatch(_target, HarmonyPatchType.Prefix, harmony.Id);
+        _target = null;
+        _instance = null;
+        _requests.Clear();
+    }
+
+    /// <summary>Queues a batch of tins (two of each kind) for <paramref name="pod"/>.</summary>
+    public void RequestSpawn(Vehicle pod, int count = 4)
+    {
+        _requests.Enqueue(new Request(Kind.Spawn, pod, Math.Clamp(count, 1, CabinLayout.SpawnPoints.Length)));
+        SetStatus("Opening the tins...", false);
+    }
+
+    /// <summary>Queues removing the tins near <paramref name="pod"/>, or every tin when it is null.</summary>
+    public void RequestClear(Vehicle? pod) => _requests.Enqueue(new Request(Kind.Clear, pod, 0));
+
+    private static void BeforeVehicleSolvers()
+    {
+        var spawner = _instance;
+        if (spawner == null)
+            return;
+        try
+        {
+            spawner.Step();
+        }
+        catch (Exception ex)
+        {
+            spawner._requests.Clear();
+            spawner.SetStatus("Failed: " + ex.Message, true);
+            if (_faultLogged)
+                return;
+            _faultLogged = true;
+            Console.WriteLine($"floaty-mcfloatface: physics-step hook failed (logged once): {ex}");
+        }
+    }
+
+    private void Step()
+    {
+        if (Universe.CurrentSystem == null)
+        {
+            _requests.Clear();
+            return;
+        }
+        if (_requests.Count == 0 && !KeepAwake)
+            return;
+        Pods.Collect(_pods, _sardines);
+        while (_requests.TryDequeue(out var request))
+        {
+            if (request.Kind == Kind.Spawn)
+                Spawn(request.Pod, request.Count);
+            else
+                Clear(request.Pod);
+        }
+        if (KeepAwake && _sardines.Count > 0 && Universe.SimulationSpeed <= 1.0)
+            WakeTinsAndPods();
+    }
+
+    // ---- spawning ---------------------------------------------------------------------------------
+
+    private void Spawn(Vehicle? pod, int count)
+    {
+        if (pod is not { IsDisposed: false } || !ReferenceEquals(pod.System, Universe.CurrentSystem))
+        {
+            SetStatus("That vessel is gone.", true);
+            return;
+        }
+        if (Pods.FindPod(pod) is not { } podPart)
+        {
+            SetStatus($"{pod.Id} has no Floaty McFloatface pod.", true);
+            return;
+        }
+        if (WorkerState?.GetValue(pod) is not VehicleUpdateState { Bubble: { } bubble })
+        {
+            SetStatus($"{pod.Id} is not in a physics bubble (fly closer to it).", true);
+            return;
+        }
+
+        // Points still free of tins floating in this cabin.
+        var taken = new List<double3>();
+        foreach (var sardine in _sardines)
+        {
+            if (ReferenceEquals(Pods.NearestPod(sardine, _pods, PodReach), pod))
+                taken.Add(Pods.WorldToPod(pod, podPart, sardine));
+        }
+        var points = new List<double3>();
+        for (int i = 0; i < CabinLayout.SpawnPoints.Length && points.Count < count; i++)
+        {
+            var (x, y, z) = CabinLayout.SpawnPoint(_spawnCursor + i);
+            var point = new double3(x, y, z);
+            var free = true;
+            foreach (var other in taken)
+                free &= (other - point).Length() >= MinSeparation;
+            if (free)
+                points.Add(point);
+        }
+        _spawnCursor += count;
+        if (points.Count == 0)
+        {
+            SetStatus("The cabin is full of sardines. Let them drift apart, or clear some.", true);
+            return;
+        }
+
+        // A pod on rails has no current physics state: bring it up to date and off rails first, as the game does
+        // before it sheds debris.
+        WakeUp(pod);
+
+        var made = 0;
+        string? failure = null;
+        for (int i = 0; i < points.Count; i++)
+        {
+            var partId = CabinLayout.BatchParts[i % CabinLayout.BatchParts.Length];
+            if (TrySpawnTin(pod, podPart, bubble, partId, points[i], out var error))
+                made++;
+            else
+                failure ??= error;
+        }
+        SpawnedTotal += made;
+        if (failure != null)
+            SetStatus($"Released {made} tin(s); {failure}", true);
+        else
+            SetStatus($"Released {made} tins of Dean's sardines in {pod.Id}." +
+                      (made < count ? " (The rest of the cabin is taken.)" : ""), false);
+    }
+
+    private bool TrySpawnTin(Vehicle pod, Part podPart, PhysicsBubble bubble, string partId, double3 pointPod,
+        out string error)
+    {
+        error = "";
+        if (Pods.Template(partId) is not { } template)
+        {
+            error = $"part {partId} is not loaded (is the mod's XML installed?).";
+            return false;
+        }
+
+        var host = pod.GetPhysicsStates();
+        var body2Phys = host.Kinematic.Body2Phys;
+        var podToVehicle = podPart.Asmb2VehicleAsmb;
+
+        // Pose: at the spawn point, facing a random way.
+        var offsetBody = Pods.PodToBody(pod, podPart, pointPod);
+        var tinToVehicle = doubleQuat.Concatenate(RandomRotation(), podToVehicle);
+        var tinBody2Cce = doubleQuat.Concatenate(tinToVehicle, pod.Body2Cce);
+        var tinBody2Phys = doubleQuat.Concatenate(tinToVehicle, body2Phys);
+
+        // Motion: the pod's at that point (its velocity plus its spin carrying the point round), plus a little
+        // drift and tumble of the tin's own, both drawn in the pod's frame.
+        var drift = Ball(CabinLayout.MaxDriftSpeed).Transform(podToVehicle).Transform(body2Phys);
+        var tumble = Ball(CabinLayout.MaxTumbleRate).Transform(podToVehicle).Transform(body2Phys);
+        var position = host.Kinematic.PositionPhys + offsetBody.Transform(body2Phys);
+        var velocity = host.Kinematic.VelocityPhys
+                       + double3.Cross(pod.BodyRates, offsetBody).Transform(body2Phys) + drift;
+        var angularVelocity = host.Kinematic.AngularVelocityPhys + tumble;
+        // Body rates are inertial even in a planet-fixed bubble: derive them from the chosen physics-frame spin.
+        var bodyRates = PhysicsStates.GetBodyRates(host.Origin.BubFrame, angularVelocity, tinBody2Phys, pod.Parent);
+
+        Span<char> idBuffer = stackalloc char[256];
+        var id = pod.GenerateSplitId(idBuffer).ToString();
+        Part? root = null;
+        Vehicle? created = null;
+        try
+        {
+            root = new Part(id, template);
+            root.Tree = PartTree.CreateFromNewPartTree(root);
+            created = Vehicle.CreateVehicle(pod.System, tinBody2Cce, bodyRates, pod.Parent, id, root, pod.Orbit);
+            pod.Parent.Children.Add(created);
+            created.AddToBubble(bubble);
+            var state = created.GetPhysicsStatesMutable();
+            state.Kinematic.PositionPhys = position;
+            state.Kinematic.VelocityPhys = velocity;
+            state.Kinematic.Body2Phys = tinBody2Phys;
+            state.Kinematic.AngularVelocityPhys = angularVelocity;
+            state.Props.SetOnRails(isOnRails: false);
+            created.MarkAsDebris();
+            created.SetFlightPlan(new FlightPlan(state.ComputeOrbit(pod.OrbitColor), created.Hash));
+            created.UpdatePerFrameData();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            error = "a tin failed: " + ex.Message;
+            Console.WriteLine($"floaty-mcfloatface: spawning {partId} failed: {ex}");
+            try
+            {
+                if (created is { IsDisposed: false })
+                    Universe.DestroyVehicle(created);
+                else if (root?.Tree is { IsDisposed: false } tree)
+                    tree.Dispose();
+            }
+            catch (Exception cleanup)
+            {
+                Console.WriteLine($"floaty-mcfloatface: cleaning up the failed tin: {cleanup.Message}");
+            }
+            return false;
+        }
+    }
+
+    // ---- clearing ---------------------------------------------------------------------------------
+
+    private void Clear(Vehicle? pod)
+    {
+        var removed = 0;
+        foreach (var sardine in _sardines)
+        {
+            if (sardine.IsDisposed)
+                continue;
+            if (pod != null && !ReferenceEquals(Pods.NearestPod(sardine, _pods, PodReach), pod))
+                continue;
+            Universe.DestroyVehicle(sardine);
+            removed++;
+        }
+        _sardines.RemoveAll(v => v.IsDisposed);
+        SetStatus(removed == 0 ? "No loose sardines to clear." : $"Cleared {removed} tin(s).", false);
+    }
+
+    // ---- staying off rails ------------------------------------------------------------------------
+
+    /// <summary>
+    /// A vehicle coasting on rails is moved along its orbit without the physics step, and so without contacts:
+    /// a tin would sail through the cabin wall. Every frame at normal speed, take the tins and every pod holding
+    /// one back off rails, the way the game does before shedding debris.
+    /// </summary>
+    private void WakeTinsAndPods()
+    {
+        var woke = false;
+        foreach (var sardine in _sardines)
+        {
+            woke |= WakeUp(sardine);
+            if (Pods.NearestPod(sardine, _pods, PodReach) is { } pod)
+                woke |= WakeUp(pod);
+        }
+        if (woke)
+            WakeCount++;
+    }
+
+    /// <summary>Takes a vehicle coasting on rails in free fall off rails; returns whether it was on them.</summary>
+    private static bool WakeUp(Vehicle vehicle)
+    {
+        if (vehicle.IsDisposed || vehicle.Situation != Situation.Freefall)
+            return false;
+        var orbit = vehicle.Orbit;
+        vehicle.GetPhysicsStatesMutable().UpdateFromAnalytic(orbit, in orbit.StateVectors, vehicle.Body2Cce,
+            vehicle.BodyRates, Situation.Maneuvering);
+        return true;
+    }
+
+    // ---- helpers ----------------------------------------------------------------------------------
+
+    private double3 Ball(double radius)
+    {
+        var (x, y, z) = CabinLayout.RandomInBall(_random, radius);
+        return new double3(x, y, z);
+    }
+
+    /// <summary>A uniformly random rotation (Shoemake's method).</summary>
+    private doubleQuat RandomRotation()
+    {
+        double u1 = _random.NextDouble(), u2 = _random.NextDouble() * 2 * Math.PI, u3 = _random.NextDouble() * 2 * Math.PI;
+        double a = Math.Sqrt(1 - u1), b = Math.Sqrt(u1);
+        return doubleQuat.Normalize(new doubleQuat(a * Math.Sin(u2), a * Math.Cos(u2), b * Math.Sin(u3), b * Math.Cos(u3)));
+    }
+
+    private void SetStatus(string status, bool isError)
+    {
+        Status = status;
+        StatusIsError = isError;
+    }
+}

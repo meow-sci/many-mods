@@ -1,0 +1,92 @@
+---
+type: Mod Overview
+title: Floaty McFloatface overview
+description: What the mod adds, how the parts are built from stock XML rows, how the interior is drawn from outside, how tins are spawned as debris, the project map and how to build and check it.
+tags: [overview, floaty-mcfloatface, parts, debris, iva]
+generated: { by: claude-code/opus-5.5, at: 2026-12-10T02:30:00Z }
+status: stable
+---
+
+# What it adds
+
+* **Floaty McFloatface Pod** (`FloatyMcFloatface_Prefab_Pod`): the stock Mk1 pod
+  (`CoreCommandA_Prefab_MediumCapsuleVariantA`) without its two opaque window covers, with a hollow collider set
+  ([colliders](colliders.md)) and its attached interior pointed at the Floaty interior.
+* **Floaty interior** (`FloatyMcFloatface_Prefab_Interior`): the stock interior
+  (`CoreIVASpaceA_Prefab_MediumCapsuleA`) unchanged. Its own id is how the mod tells Floaty pods from stock ones.
+* **Loose tins** (`FloatyMcFloatface_Prefab_DeanSardineA`/`B`): one-part vessels showing the stock
+  `CoreIVAPropA_Subpart_DeanSardineA`/`B` meshes with the stock prop material, 0.06 kg each
+  (`SolidCuboidMass`), a box collider the size of the mesh, `CrashTolerance="1e12"` and the `Hidden` editor tag.
+* A window (**Mods > Floaty McFloatface**) that releases tins into a chosen Floaty vessel and clears them.
+
+Everything is XML in `assets/FloatyMcFloatface.xml` that inherits stock rows with `Parent=` and `Modify=`: no
+mesh, texture or material is copied. `Parent=` on a Part copies the whole row; `Modify="Remove"` on a
+`SubPart` key drops a subpart; `Modify="Replace"` on the `Collider1` key swaps the collider set.
+
+# Seeing in
+
+**Windows.** The stock pod draws two opaque covers (`CoreCommandA_Subpart_MediumCapsuleWindowA/B`) over the
+interior's glass. The Floaty pod removes them; the interior's glass model is not internal, so it is drawn from
+outside and becomes the window.
+
+**The interior.** KSA draws a part model whose template is `Internal` only in interior views (IVA, crew portraits).
+The flag is on each `PartModel` of the stock interior's subparts, shared by every pod that uses them, so clearing it
+in XML would mean redefining the whole interior set. Instead the mod uses `shared/IvaRendering`:
+`VehicleInteriorRender` clears the flags only while a vessel carrying a Floaty interior composes its render data
+and restores them after, so stock pods keep the game's rule. The **Floaty Cabins** switch (on by default) is that
+selector; **Every Cabin** asks `IvaForceRender` to draw every vessel's interior (unscience's Kitchen Sink feature).
+
+# Tins as debris
+
+`SardineSpawner` queues requests from the window and the bridge and runs them in a Harmony prefix on
+`Universe.ExecuteNextVehicleSolvers`: main thread, the frame's state settled, before the physics workers run.
+For each tin it follows the game's own `Vehicle.SpawnSubPartDebris`:
+
+1. `new Part(id, template)`, `PartTree.CreateFromNewPartTree`, `Vehicle.CreateVehicle` with the pod's parent body
+   and orbit, a name from `pod.GenerateSplitId`, then `Parent.Children.Add`.
+2. `AddToBubble` with the pod's physics bubble (the private `_threadWorkerUpdateState`, read by reflection).
+3. Kinematic state: a spawn point from `CabinLayout.SpawnPoints` (pod frame) moved into the vessel's body frame,
+   the pod's velocity plus its rotation at that point plus a random drift up to 0.15 m/s, a random orientation and
+   tumble up to 1.2 rad/s. Then `SetOnRails(false)`, `MarkAsDebris()`, a flight plan from the new orbit, and
+   `UpdatePerFrameData()`.
+
+A batch is four tins (A, B, A, B) at spawn points at least 0.32 m from tins already in that pod. A pod on rails is
+woken first (`UpdateFromAnalytic` into `Situation.Maneuvering`) so it has a body to collide with.
+**Clear Sardines** destroys the tins nearest the chosen vessel (`Universe.DestroyVehicle`).
+
+Debris is exempt from the whole-craft g-load destruction, and the crash tolerance is far past any bump, so tins
+never break. Recovering the pod destroys debris in its bubble, tins included.
+
+**Resting and waking.** When nothing moves, KSA puts a vessel on rails (`Situation.Freefall`). In testing the
+physics engine woke a resting pod as soon as a tin touched it, and no tin left the cabin in 35 s, so **Keep Tins
+Awake** is off by default. On, it wakes every tin and Floaty pod each step while tins exist and time runs at 1x.
+
+# Project map
+
+| Path | What it is |
+| --- | --- |
+| `assets/FloatyMcFloatface.xml` | The four parts and two sardine subparts; the generated collider block. |
+| `src/Core/CabinLayout.cs` | Game-free: part ids, tin mass, spawn points, drift limits, the hull cone. |
+| `src/Game/Pods.cs` | Finding Floaty pods and tins; pod-frame and body-frame transforms. |
+| `src/Game/SardineSpawner.cs` | The request queue, spawning, clearing, waking. |
+| `src/Game/FloatyRuntime.cs`, `src/Patcher.cs`, `src/Mod.cs` | State, Harmony patches, StarMap entry. |
+| `src/Ui/SpawnerWindow.cs` | The console-style window. |
+| `src/Game/AgentCommands.cs` | `floaty.*` bridge commands ([game tests](game-tests.md)). |
+| `tools/gen_colliders.py` | Writes the collider block from the stock interior layout and prop meshes. |
+| `tools/check_assets.py` | Game-free checks of the XML (CI). |
+| `tests/game/` | The test vehicle and the `sardines` scenario. |
+
+Shared code: `shared/IvaRendering` (imported through `IvaRendering.props`, compiled into this assembly).
+
+# Build and check
+
+```sh
+dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
+python3 mods/floaty-mcfloatface/tools/check_assets.py --stage artifacts/stage/floaty-mcfloatface
+ksa-agent --mod floaty-mcfloatface launch --build && ksa-agent --mod floaty-mcfloatface run mods/floaty-mcfloatface/tests/game/scenarios/sardines.json
+```
+
+Game seams to re-check on a KSA upgrade: the stock part ids and subpart keys above,
+`Universe.ExecuteNextVehicleSolvers`, `Vehicle.CreateVehicle`, `Vehicle._threadWorkerUpdateState`,
+`Vehicle.AddToBubble`, `MarkAsDebris`, `GenerateSplitId`, and the `shared/IvaRendering` seams. A moved interior
+means re-running `tools/gen_colliders.py`.

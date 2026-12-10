@@ -1,0 +1,45 @@
+name: floaty-mcfloatface
+
+# Keep this file name: its run number is floaty-mcfloatface's build counter (floaty-mcfloatface-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/floaty-mcfloatface/**'
+      - '!mods/floaty-mcfloatface/docs/**'
+      - '!mods/floaty-mcfloatface/CHANGELOG.md'
+      - 'shared/IvaRendering/**'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/floaty-mcfloatface.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: floaty-mcfloatface
+      title: Floaty McFloatface
+      solution: mods/floaty-mcfloatface/FloatyMcFloatface.slnx
+      project: mods/floaty-mcfloatface/FloatyMcFloatface.csproj
+      checks: |
+        python3 mods/floaty-mcfloatface/tools/check_assets.py --stage artifacts/stage/floaty-mcfloatface
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

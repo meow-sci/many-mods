@@ -1,0 +1,8 @@
+name = "floaty-mcfloatface"
+description = "A Mk1 pod you can see into, with tins of Dean's sardines floating around its cabin"
+version = "0.1.0"
+author = "meow sci"
+assets = [ "FloatyMcFloatface.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.FloatyMcFloatface"

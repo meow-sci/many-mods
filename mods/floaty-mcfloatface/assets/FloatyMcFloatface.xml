@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Floaty McFloatface: a copy of the stock Mk1 command pod and its interior, built only from Part XML that
+  inherits the stock rows (Parent=), so every mesh, texture and material is the game's own.
+
+  * FloatyMcFloatface_Prefab_Pod: the Mk1 pod without its two opaque window covers (you see in through the
+    interior's own glass), wearing a hollow set of colliders: the hull as a ring of thin boxes, the bulkheads,
+    the floor and a box for each large interior prop (tools/gen_colliders.py writes that block).
+  * FloatyMcFloatface_Prefab_Interior: the stock interior, unchanged; the mod draws it from outside too, for
+    vehicles that carry this pod only (shared/IvaRendering/VehicleInteriorRender.cs).
+  * FloatyMcFloatface_Prefab_DeanSardineA/B: one-part debris vehicles made of the stock "Dean's sardines" prop
+    meshes, with a box collider, 0.06 kg and a crash tolerance nothing reaches. The mod's window spawns them.
+-->
+<Assets>
+  <!-- The interior: the stock one as it is. Its own id lets the pod point at it and lets the mod tell
+       Floaty pods from stock ones. -->
+  <Part Id="FloatyMcFloatface_Prefab_Interior" Parent="CoreIVASpaceA_Prefab_MediumCapsuleA" />
+
+  <Part Id="FloatyMcFloatface_Prefab_Pod" Parent="CoreCommandA_Prefab_MediumCapsuleVariantA"
+        DisplayName="Floaty McFloatface Pod">
+    <SubParts Modify="Extend">
+      <!-- The opaque window covers. Without them the interior's glass (CoreIVASpaceA's PartModelGlass, drawn
+           from outside as well) is the window. -->
+      <SubPart Key="CoreCommandA_Subpart_MediumCapsuleWindowA" Modify="Remove" />
+      <SubPart Key="CoreCommandA_Subpart_MediumCapsuleWindowB" Modify="Remove" />
+    </SubParts>
+    <Components Modify="Patch">
+      <AttachedInternal Modify="Patch">
+        <Internal Ref="FloatyMcFloatface_Prefab_Interior" />
+      </AttachedInternal>
+      <!-- Every KSA collider is convex, so the stock pod's single hull would fill the cabin. This set is hollow.
+           Frame: +X nose, -X heat shield, -Z the window side, +Z the floor (docs/colliders.md). -->
+      <Collider Key="Collider1" Modify="Replace">
+        <Colliders>
+          <!-- BEGIN generated colliders (tools/gen_colliders.py) -->
+          <Box Key="Hull1_01"><LocationAsmb X="-0.695" Y="1.0015" Z="0.2683" /><Collider2Asmb X="-1.3238" Y="0.0877" Z="-0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_02"><LocationAsmb X="-0.695" Y="0.7331" Z="0.7331" /><Collider2Asmb X="-0.8158" Y="0.2418" Z="-0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_03"><LocationAsmb X="-0.695" Y="0.2683" Z="1.0015" /><Collider2Asmb X="-0.2774" Y="0.3332" Z="-0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_04"><LocationAsmb X="-0.695" Y="-0.2683" Z="1.0015" /><Collider2Asmb X="0.2774" Y="0.3332" Z="0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_05"><LocationAsmb X="-0.695" Y="-0.7331" Z="0.7331" /><Collider2Asmb X="0.8158" Y="0.2418" Z="0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_06"><LocationAsmb X="-0.695" Y="-1.0015" Z="0.2683" /><Collider2Asmb X="1.3238" Y="0.0877" Z="0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_07"><LocationAsmb X="-0.695" Y="-1.0015" Z="-0.2683" /><Collider2Asmb X="1.8178" Y="-0.0877" Z="0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_08"><LocationAsmb X="-0.695" Y="-0.7331" Z="-0.7331" /><Collider2Asmb X="2.3258" Y="-0.2418" Z="0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_09"><LocationAsmb X="-0.695" Y="-0.2683" Z="-1.0015" /><Collider2Asmb X="2.8642" Y="-0.3332" Z="0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_10"><LocationAsmb X="-0.695" Y="0.2683" Z="-1.0015" /><Collider2Asmb X="-2.8642" Y="-0.3332" Z="-0.0929" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_11"><LocationAsmb X="-0.695" Y="0.7331" Z="-0.7331" /><Collider2Asmb X="-2.3258" Y="-0.2418" Z="-0.2492" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull1_12"><LocationAsmb X="-0.695" Y="1.0015" Z="-0.2683" /><Collider2Asmb X="-1.8178" Y="-0.0877" Z="-0.3345" /><LengthX M="0.6866" /><LengthY M="0.6637" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_01"><LocationAsmb X="-0.027" Y="0.7693" Z="0.2061" /><Collider2Asmb X="-1.3238" Y="0.0877" Z="-0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_02"><LocationAsmb X="-0.027" Y="0.5631" Z="0.5631" /><Collider2Asmb X="-0.8158" Y="0.2418" Z="-0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_03"><LocationAsmb X="-0.027" Y="0.2061" Z="0.7693" /><Collider2Asmb X="-0.2774" Y="0.3332" Z="-0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_04"><LocationAsmb X="-0.027" Y="-0.2061" Z="0.7693" /><Collider2Asmb X="0.2774" Y="0.3332" Z="0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_05"><LocationAsmb X="-0.027" Y="-0.5631" Z="0.5631" /><Collider2Asmb X="0.8158" Y="0.2418" Z="0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_06"><LocationAsmb X="-0.027" Y="-0.7693" Z="0.2061" /><Collider2Asmb X="1.3238" Y="0.0877" Z="0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_07"><LocationAsmb X="-0.027" Y="-0.7693" Z="-0.2061" /><Collider2Asmb X="1.8178" Y="-0.0877" Z="0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_08"><LocationAsmb X="-0.027" Y="-0.5631" Z="-0.5631" /><Collider2Asmb X="2.3258" Y="-0.2418" Z="0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_09"><LocationAsmb X="-0.027" Y="-0.2061" Z="-0.7693" /><Collider2Asmb X="2.8642" Y="-0.3332" Z="0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_10"><LocationAsmb X="-0.027" Y="0.2061" Z="-0.7693" /><Collider2Asmb X="-2.8642" Y="-0.3332" Z="-0.0929" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_11"><LocationAsmb X="-0.027" Y="0.5631" Z="-0.5631" /><Collider2Asmb X="-2.3258" Y="-0.2418" Z="-0.2492" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull2_12"><LocationAsmb X="-0.027" Y="0.7693" Z="-0.2061" /><Collider2Asmb X="-1.8178" Y="-0.0877" Z="-0.3345" /><LengthX M="0.7333" /><LengthY M="0.5366" /><LengthZ M="0.13" /></Box> <!-- hull band -->
+          <Box Key="Hull3_01"><LocationAsmb X="0.6711" Y="0.542" Z="0.1452" /><Collider2Asmb X="-1.3238" Y="0.0877" Z="-0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_02"><LocationAsmb X="0.6711" Y="0.3968" Z="0.3968" /><Collider2Asmb X="-0.8158" Y="0.2418" Z="-0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_03"><LocationAsmb X="0.6711" Y="0.1452" Z="0.542" /><Collider2Asmb X="-0.2774" Y="0.3332" Z="-0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_04"><LocationAsmb X="0.6711" Y="-0.1452" Z="0.542" /><Collider2Asmb X="0.2774" Y="0.3332" Z="0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_05"><LocationAsmb X="0.6711" Y="-0.3968" Z="0.3968" /><Collider2Asmb X="0.8158" Y="0.2418" Z="0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_06"><LocationAsmb X="0.6711" Y="-0.542" Z="0.1452" /><Collider2Asmb X="1.3238" Y="0.0877" Z="0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_07"><LocationAsmb X="0.6711" Y="-0.542" Z="-0.1452" /><Collider2Asmb X="1.8178" Y="-0.0877" Z="0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_08"><LocationAsmb X="0.6711" Y="-0.3968" Z="-0.3968" /><Collider2Asmb X="2.3258" Y="-0.2418" Z="0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_09"><LocationAsmb X="0.6711" Y="-0.1452" Z="-0.542" /><Collider2Asmb X="2.8642" Y="-0.3332" Z="0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_10"><LocationAsmb X="0.6711" Y="0.1452" Z="-0.542" /><Collider2Asmb X="-2.8642" Y="-0.3332" Z="-0.0929" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_11"><LocationAsmb X="0.6711" Y="0.3968" Z="-0.3968" /><Collider2Asmb X="-2.3258" Y="-0.2418" Z="-0.2492" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Box Key="Hull3_12"><LocationAsmb X="0.6711" Y="0.542" Z="-0.1452" /><Collider2Asmb X="-1.8178" Y="-0.0877" Z="-0.3345" /><LengthX M="0.7397" /><LengthY M="0.4009" /><LengthZ M="0.1" /></Box> <!-- nose band -->
+          <Cylinder Key="HeatShield"><LocationAsmb X="-0.963" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="-1.5708" /><LengthY M="0.066" /><Radius M="1.22" /></Cylinder> <!-- aft wall -->
+          <Cylinder Key="PanelBulkhead"><LocationAsmb X="0.29" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="-1.5708" /><LengthY M="0.1" /><Radius M="0.7" /></Cylinder> <!-- behind the instrument panel -->
+          <Cylinder Key="NosePlug"><LocationAsmb X="0.685" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="-1.5708" /><LengthY M="0.69" /><Radius M="0.48" /></Cylinder> <!-- closes the docking tunnel -->
+          <Box Key="Floor1"><LocationAsmb X="-0.69" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.48" /><LengthY M="1.7728" /><LengthZ M="0.08" /></Box> <!-- floor -->
+          <Box Key="Floor2"><LocationAsmb X="-0.225" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.45" /><LengthY M="1.389" /><LengthZ M="0.08" /></Box> <!-- floor -->
+          <Box Key="Floor3"><LocationAsmb X="0.12" Y="0" Z="0.46" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.24" /><LengthY M="1.1696" /><LengthZ M="0.08" /></Box> <!-- floor -->
+          <Box Key="UtilityBagA1"><LocationAsmb X="-0.0847" Y="0.004" Z="0.2757" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1945" /><LengthY M="0.1901" /><LengthZ M="0.3131" /></Box> <!-- UtilityBagA -->
+          <Box Key="ThrottleABase2"><LocationAsmb X="-0.4307" Y="-0.1473" Z="0.1086" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1653" /><LengthY M="0.1179" /><LengthZ M="0.0827" /></Box> <!-- ThrottleABase -->
+          <Box Key="ThrottleABase1"><LocationAsmb X="-0.4307" Y="0.6821" Z="0.1086" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1653" /><LengthY M="0.1179" /><LengthZ M="0.0827" /></Box> <!-- ThrottleABase -->
+          <Box Key="JoystickA2"><LocationAsmb X="-0.3676" Y="-0.6774" Z="0.0118" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1706" /><LengthY M="0.0944" /><LengthZ M="0.2656" /></Box> <!-- JoystickA -->
+          <Box Key="JoystickA1"><LocationAsmb X="-0.3676" Y="0.1458" Z="0.0118" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.1706" /><LengthY M="0.0944" /><LengthZ M="0.2656" /></Box> <!-- JoystickA -->
+          <Box Key="InternalLeverABase2"><LocationAsmb X="-0.0736" Y="-0.6947" Z="-0.2291" /><Collider2Asmb X="0.0505" Y="0.1208" Z="-2.8756" /><LengthX M="0.2095" /><LengthY M="0.0501" /><LengthZ M="0.105" /></Box> <!-- InternalLeverABase -->
+          <Box Key="InternalLeverABase1"><LocationAsmb X="-0.0736" Y="0.6947" Z="-0.2289" /><Collider2Asmb X="0.0172" Y="-0.1298" Z="-0.2629" /><LengthX M="0.2095" /><LengthY M="0.0501" /><LengthZ M="0.105" /></Box> <!-- InternalLeverABase -->
+          <Box Key="ConsoleAPanelF1"><LocationAsmb X="0.2028" Y="0" Z="-0.5762" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.04" /><LengthY M="0.3584" /><LengthZ M="0.2451" /></Box> <!-- ConsoleAPanelF -->
+          <Box Key="ConsoleAPanelE1"><LocationAsmb X="0.0875" Y="0" Z="-0.0053" /><Collider2Asmb X="0" Y="-0.7854" Z="0" /><LengthX M="0.04" /><LengthY M="0.3613" /><LengthZ M="0.3063" /></Box> <!-- ConsoleAPanelE -->
+          <Box Key="ConsoleAPanelD1"><LocationAsmb X="0.2014" Y="0" Z="-0.2898" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.04" /><LengthY M="0.3596" /><LengthZ M="0.3234" /></Box> <!-- ConsoleAPanelD -->
+          <Box Key="ConsoleAPanelC2"><LocationAsmb X="0.1615" Y="-0.4609" Z="-0.1358" /><Collider2Asmb X="-3.1416" Y="0" Z="-0.2618" /><LengthX M="0.04" /><LengthY M="0.4164" /><LengthZ M="0.4164" /></Box> <!-- ConsoleAPanelC -->
+          <Box Key="ConsoleAPanelC1"><LocationAsmb X="0.1615" Y="0.4609" Z="-0.1358" /><Collider2Asmb X="0" Y="0" Z="0.2618" /><LengthX M="0.04" /><LengthY M="0.4164" /><LengthZ M="0.4164" /></Box> <!-- ConsoleAPanelC -->
+          <Box Key="ConsoleAPanelB2"><LocationAsmb X="0.2112" Y="-0.2179" Z="-0.1376" /><Collider2Asmb X="0" Y="0" Z="0.1309" /><LengthX M="0.0408" /><LengthY M="0.0828" /><LengthZ M="0.4175" /></Box> <!-- ConsoleAPanelB -->
+          <Box Key="ConsoleAPanelB1"><LocationAsmb X="0.2112" Y="0.2179" Z="-0.1376" /><Collider2Asmb X="0" Y="0" Z="-0.1309" /><LengthX M="0.0408" /><LengthY M="0.0828" /><LengthZ M="0.4175" /></Box> <!-- ConsoleAPanelB -->
+          <Box Key="ConsoleAPanelA2"><LocationAsmb X="0.0762" Y="0" Z="-0.7624" /><Collider2Asmb X="0" Y="1.2217" Z="0" /><LengthX M="0.04" /><LengthY M="0.1724" /><LengthZ M="0.2092" /></Box> <!-- ConsoleAPanelA -->
+          <Box Key="ConsoleAPanelA1"><LocationAsmb X="-0.1192" Y="0" Z="-0.8336" /><Collider2Asmb X="0" Y="1.2217" Z="0" /><LengthX M="0.04" /><LengthY M="0.1724" /><LengthZ M="0.2092" /></Box> <!-- ConsoleAPanelA -->
+          <Box Key="ChairAHeadrest2"><LocationAsmb X="-0.7493" Y="-0.4175" Z="-0.3491" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.2503" /><LengthY M="0.4504" /><LengthZ M="0.4233" /></Box> <!-- ChairAHeadrest -->
+          <Box Key="ChairAHeadrest1"><LocationAsmb X="-0.7493" Y="0.4137" Z="-0.3491" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.2503" /><LengthY M="0.4504" /><LengthZ M="0.4233" /></Box> <!-- ChairAHeadrest -->
+          <Box Key="ChairA2"><LocationAsmb X="-0.464" Y="-0.4162" Z="0.0933" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5731" /><LengthY M="0.6722" /><LengthZ M="0.6031" /></Box> <!-- ChairA -->
+          <Box Key="ChairA1"><LocationAsmb X="-0.464" Y="0.415" Z="0.0933" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5731" /><LengthY M="0.6722" /><LengthZ M="0.6031" /></Box> <!-- ChairA -->
+          <Box Key="CentralConsoleA1"><LocationAsmb X="-0.4244" Y="0" Z="0.2207" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.5169" /><LengthY M="0.2234" /><LengthZ M="0.4134" /></Box> <!-- CentralConsoleA -->
+          <!-- END generated colliders -->
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+
+  <!-- Dean's sardines, loose: the stock prop meshes and material, drawn as ordinary (not interior-only) models. -->
+  <SubPart Id="FloatyMcFloatface_Subpart_DeanSardineA">
+    <Components>
+      <PartModel Key="FloatyMcFloatface_Subpart_DeanSardineA_Model">
+        <Mesh Ref="CoreIVAPropA_Subpart_DeanSardineA" />
+        <Material Ref="CoreIVAPropA_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="FloatyMcFloatface_Subpart_DeanSardineB">
+    <Components>
+      <PartModel Key="FloatyMcFloatface_Subpart_DeanSardineB_Model">
+        <Mesh Ref="CoreIVAPropA_Subpart_DeanSardineB" />
+        <Material Ref="CoreIVAPropA_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+
+  <!-- A loose tin: 0.06 kg, a box the size of its mesh (0.047 x 0.062 x 0.301 m and 0.040 x 0.065 x 0.301 m), and a
+       crash tolerance (pascals) far past anything a bump gives, so it never breaks. As debris it is also exempt from
+       the whole-craft g-load check. -->
+  <Part Id="FloatyMcFloatface_Prefab_DeanSardineA" DisplayName="Dean's Sardines (loose)" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Tin" Ref="FloatyMcFloatface_Subpart_DeanSardineA" />
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.06" />
+        <LengthX M="0.047" />
+        <LengthY M="0.062" />
+        <LengthZ M="0.301" />
+      </SolidCuboidMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="TinCollider">
+        <Colliders>
+          <Box Key="Tin">
+            <LengthX M="0.047" />
+            <LengthY M="0.062" />
+            <LengthZ M="0.301" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+  <Part Id="FloatyMcFloatface_Prefab_DeanSardineB" DisplayName="Dean's Sardines (loose)" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Tin" Ref="FloatyMcFloatface_Subpart_DeanSardineB" />
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.06" />
+        <LengthX M="0.040" />
+        <LengthY M="0.065" />
+        <LengthZ M="0.301" />
+      </SolidCuboidMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="TinCollider">
+        <Colliders>
+          <Box Key="Tin">
+            <LengthX M="0.040" />
+            <LengthY M="0.065" />
+            <LengthZ M="0.301" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+</Assets>

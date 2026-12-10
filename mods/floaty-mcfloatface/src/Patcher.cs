@@ -1,0 +1,50 @@
+using System;
+using HarmonyLib;
+using MeowSci.FloatyMcFloatface.Game;
+using MeowSci.KsaAbstractions;
+
+namespace MeowSci.FloatyMcFloatface;
+
+/// <summary>Every Harmony patch Floaty McFloatface applies, under one id, and their removal.</summary>
+internal static class Patcher
+{
+    private static Harmony? _harmony;
+
+    public static void Patch(FloatyRuntime runtime)
+    {
+        _harmony = new Harmony("MeowSci.FloatyMcFloatface");
+        try
+        {
+            // Floaty cabins drawn from outside; every cabin only when the player asks (shared/IvaRendering).
+            VehicleInteriorRender.Patch(_harmony);
+            VehicleInteriorRender.SetSelector(FloatyRuntime.Owner,
+                tree => runtime.ShowFloatyInteriors && Pods.HasInterior(tree));
+            IvaForceRender.Patch(_harmony);
+            runtime.Spawner.Apply(_harmony);
+        }
+        catch
+        {
+            Unload(runtime);
+            throw;
+        }
+    }
+
+    public static void Unload(FloatyRuntime? runtime)
+    {
+        if (_harmony == null)
+            return;
+        var harmony = _harmony;
+        _harmony = null;
+        if (runtime != null)
+            Try(() => runtime.Spawner.Remove(harmony), "sardine spawner");
+        Try(() => VehicleInteriorRender.Unpatch(harmony), "cabin render");
+        Try(() => IvaForceRender.Unpatch(harmony), "every-cabin render");
+        Try(() => harmony.UnpatchAll(harmony.Id), "remaining patches");
+    }
+
+    private static void Try(Action action, string what)
+    {
+        try { action(); }
+        catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: unpatch {what}: {ex.Message}"); }
+    }
+}
