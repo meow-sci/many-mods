@@ -27,7 +27,7 @@ on/off. Check glass depth/tint, shadows, hull/door-frame isolation, late-spawn c
 visibility-toggle orders and Blinky/Shiny coexistence. Save/reload each toggle combination, repeat,
 load a vanilla scene and unload; verify exact restoration. Native acceptance remains pending.
 
-IVA camera checks link `IvaCameraUnlock`, `UnlockedIvaController`, the real Kitchen Sink
+IVA camera checks link `IvaCameraUnlock`, `UnlockedIvaController` (from `shared/IvaCamera`), the real Kitchen Sink
 save adapter/coordinator and shared vehicle/part identity resolvers. They exercise the actual
 protected setter delegate and Harmony head patch against matching managed game fixtures:
 main/secondary isolation, input-focus cleanup, body rotation, return to seat, detached JSON

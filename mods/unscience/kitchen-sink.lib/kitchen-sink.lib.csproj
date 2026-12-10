@@ -10,6 +10,9 @@
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>
 
+  <!-- IvaCameraUnlock (core) and UnlockedIvaController; the save participant stays here. -->
+  <Import Project="$(RepoRoot)shared/IvaCamera/IvaCamera.props" />
+
   <ItemGroup>
     <ProjectReference Include="..\ksa-abstractions.lib\ksa-abstractions.lib.csproj" />
   </ItemGroup>

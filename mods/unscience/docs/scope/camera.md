@@ -128,7 +128,9 @@ passes; no native run. Line numbers in this section are @5638.
 
 ## Kitchen Sink unlocked IVA camera
 
-Added against local **2026.10.7.5541** sources (metadata 2026-10-02). `IvaCameraUnlock` installs
+Added against local **2026.10.7.5541** sources (metadata 2026-10-02). Since 2026-12-10 the code is shared source
+in `shared/IvaCamera` (also used by floaty-mcfloatface); the save participant stays in kitchen-sink.lib.
+`IvaCameraUnlock` installs
 a delegate to the protected `GameViewport.IvaController` setter and a targeted Harmony postfix
 on private `IVASeat.IsCameraInThisSeat(IViewport)`. While unlocked, an `UnlockedIvaController`
 subclass replaces the main viewport's IVA controller. Its `OnFrame` and input overrides delegate

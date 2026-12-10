@@ -97,7 +97,7 @@ internal static class Patcher
         report.TryApply("iva-force-render", () => IvaForceRender.Patch(_harmony!));
         report.TryApply("kitchen-sink capsule glass", () => CapsuleGlassExperiment.Apply(_harmony!));
         report.TryApply("kitchen-sink G-load protection", () => GLoadProtectionPatches.Apply(_harmony!));
-        report.TryApply("kitchen-sink IVA camera", () => IvaCameraUnlock.Apply(_harmony!));
+        report.TryApply("kitchen-sink IVA camera", () => IvaCameraUnlock.Apply(_harmony!, "kitchen-sink"));
         report.TryApply("the-tick indestructibility", () => TheTickPatches.Apply(_harmony!));
         report.TryApply("dont-stifle-me", () => EditorScalePatches.Apply(_harmony!));
         report.TryApply("dont-stifle-me editor limits", () => EditorValueLimitPatches.Apply(_harmony!));

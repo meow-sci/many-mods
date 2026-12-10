@@ -17,7 +17,9 @@ See [Kitchen Sink controls](../kitchen-sink/README.md).
   `IvaForceRender.SetRequired` reveals interiors globally without changing the user's independent
   `Enabled` preference. Native glass remains submitted. Both hosts register/remove the owner;
   disable/reset/dispose releases its requirement. Ray tracing shadow proxies are not revealed.
-- `IvaCameraUnlock` / `UnlockedIvaController`: temporarily replaces the main viewport's IVA
+- `IvaCameraUnlock` / `UnlockedIvaController` (source in `shared/IvaCamera`, shared with floaty-mcfloatface;
+  namespace `MeowSci.KsaAbstractions`; this library adds `IvaCameraUnlock.Persistence.cs` and the vehicle lookup
+  `IvaCameraUnlock.Vehicles.cs`): temporarily replaces the main viewport's IVA
   controller with an IVA subclass delegating movement to a private native `FlyController`.
   Preserves IVA mode/audio and vessel-relative pose; restores the original controller on seat
   return, camera mode change, invalid target, reset and unload. Setter reflection and a targeted

@@ -5,6 +5,7 @@ using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.KitchenSinkLib;
+using MeowSci.KsaAbstractions;
 using MeowSci.KsaAbstractions.Persistence;
 using RenderCore.Input;
 

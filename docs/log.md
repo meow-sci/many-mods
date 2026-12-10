@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-10
+* **Update**: [Shared code](shared-code.md) lists the new `shared/IvaCamera` module (the IVA free camera, lifted out of unscience's Kitchen Sink), used by unscience and floaty-mcfloatface.
+
 ## 2026-12-09
 * **Update**: [Shared code](shared-code.md) lists `shared/IvaRendering` (unscience's `IvaForceRender`, moved out of `ksa-abstractions.lib`, and the new per-vehicle `VehicleInteriorRender`), used by unscience and the new floaty-mcfloatface mod.
 * **Update**: [Shared code](shared-code.md) lists the new `shared/GameProfiler` module (a mod's rows in the game's profiler), first used by influenced.

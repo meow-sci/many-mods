@@ -6,7 +6,7 @@ using KSA;
 using MeowSci.KsaAbstractions;
 using MeowSci.KsaAbstractions.Persistence;
 
-namespace MeowSci.KitchenSinkLib;
+namespace MeowSci.KsaAbstractions;
 
 public static partial class IvaCameraUnlock
 {
