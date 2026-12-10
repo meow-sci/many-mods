@@ -31,7 +31,7 @@ on the spot, with the same kittens in the same seats, fuel and orbit. **Swap Bac
 floating in the cabin is cleared first). It works in flight with the main engines off, not on the ground. A save
 with a Floaty pod in it needs this mod to load that vessel, so swap back before removing the mod.
 
-**Cabin View**: switch it on to open a camera window looking round the cabin while you keep your own view. Pick a
+**Cabin View**: switch on **Show Cabin Viewport Window** to open a camera window looking round the cabin while you keep your own view. Pick a
 vantage point with **1** to **10** under the picture, or step through them with **<** and **>**: the windows, the
 instrument panel, between and over the kittens, the hatch, between their laps and two corners. Click and drag on the
 picture to look around from where the camera is; picking a vantage point snaps back. Switch it off, or close its
@@ -48,12 +48,7 @@ none of its own.
 across at where the indicators are released. Or sit in the pod (IVA) and turn on **Free Camera** to leave the seat and fly around the cabin (W A S D,
 R and F to move, right mouse to look, scroll or **Speed** to change speed). **Return to Seat** takes you back.
 
-**View** switches:
-
-* **Floaty Cabins** (on): draw the cabin of Floaty pods from outside too, so you can see them through the glass.
-* **Every Cabin** (off): draw the cabin of every vessel from outside.
-* **Keep Awake** (off): stop the game from putting what floats and the pod to rest. Turn it on if anything ever
-  stops moving or slips through a wall.
+Floaty pods' cabins are always drawn from outside too, so you can see in through the glass.
 
 Recovering the pod removes everything loose in it. Stock pods are not changed.
 

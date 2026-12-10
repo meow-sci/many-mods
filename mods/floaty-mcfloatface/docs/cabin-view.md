@@ -18,7 +18,7 @@ Then (same day): skin the window in the console theme, move the `<` `1`..`10` `>
 (the Floaty window keeps only the switch), and let a click-and-drag on the picture turn the view from the same spot
 (not a free camera), picking a view snapping back.
 
-The Floaty window's **Cabin View** switch opens or closes the **Cabin View** window (`src/Ui/CabinViewWindow.cs`,
+The Floaty window's **Show Cabin Viewport Window** switch (in the Cabin View region) opens or closes the **Cabin View** window (`src/Ui/CabinViewWindow.cs`,
 console style, `MSC-FLT` tag) beside it: the picture, then `<`, `>` and `1` to `10` in one row under it (the current
 one highlighted, each number's tooltip names it; `<` and `>` wrap); the footer names the current vantage point and
 says "(turned)" after a drag. Its close box is the switch too. The main view stays where it is.

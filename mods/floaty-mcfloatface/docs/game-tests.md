@@ -94,7 +94,7 @@ at 0.12 m/s. Sardines 77 of 77, indicators 188 of 188 and cabin 94 of 94 with th
 # The cabin-view scenario
 
 `tests/game/scenarios/cabin-view.json`, about 30 s: spawns `floaty-pod-1` in a 300 km orbit, seats two kittens and
-lets five indicators float still; shows the window and clicks the **Cabin View** switch (`ui.pointer` at
+lets five indicators float still; shows the window and clicks the **Show Cabin Viewport Window** switch (`ui.pointer` at
 `floaty.state`'s `ui.CabinView`), checks the view is shown on "Floaty" at vantage point 1 (`cabin-view-window`, the
 view window beside the Floaty window); clicks `>` (2), `<` twice (wraps to 10) and `5` (`ui.ViewNext`, `ViewPrev`,
 `View5`) and checks each (`cabin-view-5-window`); takes `cabin-view-01` to `-10`, one per vantage point (crop the
@@ -115,7 +115,7 @@ whole shots.
 kittens (`floaty.crew` with `vehicle`), checks it is a stock pod that can be swapped; swaps it (`floaty.swap` with
 `swap`) and checks it is now a Floaty pod with the Floaty interior, still controlled, the same kittens in the same
 seats, the roster's killed and on-mission counts unchanged; logs altitude, speeds and masses before and after; opens
-the cabin view on it (`floaty-after-cabin`); turns Keep Awake on and releases a teddy, which takes the pod off rails
+the cabin view on it (`floaty-after-cabin`); turns Keep Awake on (`floaty.view keepAwake`, no longer in the window) and releases a teddy, which takes the pod off rails
 at every physics step; swaps back and checks the stock pod and interior, the same kittens, the counts and the teddy
 cleared; with the main engine switched on at full throttle (`vehicle.engine`) a swap is refused.
 

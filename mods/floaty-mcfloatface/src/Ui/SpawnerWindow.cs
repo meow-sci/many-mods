@@ -74,7 +74,7 @@ internal sealed class SpawnerWindow
         ImGui.SetNextWindowPos(viewport.WorkPos + new float2(workSize.X * 0.80f, workSize.Y * 0.18f),
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         var open = Visible;
-        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(56f * em, workSize.Y));
+        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(51f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
             return; // it has already ended the window
@@ -96,8 +96,6 @@ internal sealed class SpawnerWindow
                 DrawCamera(target);
                 Gap();
                 DrawCabinView(target);
-                Gap();
-                DrawView();
             }
             finally
             {
@@ -123,7 +121,7 @@ internal sealed class SpawnerWindow
 
     private void DrawIndicators(Vehicle? target)
     {
-        ConsoleWidgets.RegionHeader("Zero-G Indicators");
+        Section("Zero-G Indicators");
 
         ConsoleWidgets.BeginRow("Vessel");
         if (ConsoleWidgets.BeginComboControl("floaty_target", target?.Id ?? "No Floaty pod in flight", pending: false))
@@ -194,7 +192,7 @@ internal sealed class SpawnerWindow
 
     private void DrawPuff(Vehicle? target)
     {
-        ConsoleWidgets.RegionHeader("RCS Puff");
+        Section("RCS Puff");
         var hasRcs = target != null && RcsPuffer.HasRcs(target);
         var enabled = hasRcs && RcsPuffer.IsAvailable;
         var spacing = ImGui.GetStyle().ItemSpacing.X;
@@ -223,7 +221,7 @@ internal sealed class SpawnerWindow
     private void DrawLight()
     {
         var lights = _runtime.Lights;
-        ConsoleWidgets.RegionHeader("Cabin Light");
+        Section("Cabin Light");
 
         ConsoleWidgets.BeginRow("Light");
         var on = lights.On;
@@ -257,7 +255,7 @@ internal sealed class SpawnerWindow
 
     private void DrawCamera(Vehicle? target)
     {
-        ConsoleWidgets.RegionHeader("IVA Camera");
+        Section("IVA Camera");
         var full = new float2(MathF.Max(1f, ConsoleStyle.ContentAvailWidth()), ConsoleWidgets.ButtonHeight);
         if (target == null) ImGui.BeginDisabled();
         if (ConsoleWidgets.PrimaryButton("PLACE CAMERA IN IVA", "PlaceCamera", full) && target != null)
@@ -310,11 +308,11 @@ internal sealed class SpawnerWindow
 
     private void DrawCabinView(Vehicle? target)
     {
-        ConsoleWidgets.RegionHeader("Cabin View");
+        Section("Cabin View");
         var view = _runtime.CabinView;
         var enabled = CabinViewport.IsAvailable && (target != null || view.Shown);
 
-        ConsoleWidgets.BeginRow("Cabin View");
+        ConsoleWidgets.BeginRow("Show Cabin Viewport Window");
         var shown = view.Shown;
         if (!enabled) ImGui.BeginDisabled();
         if (ConsoleWidgets.Checkbox("floaty_cabin_view", ref shown, pending: false))
@@ -335,7 +333,7 @@ internal sealed class SpawnerWindow
 
     private void DrawSwap()
     {
-        ConsoleWidgets.RegionHeader("Floaty Pod");
+        Section("Floaty Pod");
         var swapper = _runtime.Swapper;
         var vessel = Program.ControlledVehicle;
         var kind = PodSwapper.KindOf(vessel);
@@ -375,32 +373,6 @@ internal sealed class SpawnerWindow
 
     private static bool Fresh(long ticks) => Environment.TickCount64 - ticks < MessageMilliseconds;
 
-    private void DrawView()
-    {
-        ConsoleWidgets.RegionHeader("View");
-
-        ConsoleWidgets.BeginRow("Floaty Cabins");
-        var floaty = _runtime.ShowFloatyInteriors;
-        if (ConsoleWidgets.Checkbox("floaty_cabins", ref floaty, pending: false))
-            _runtime.ShowFloatyInteriors = floaty;
-        ConsoleWidgets.EndRow();
-        ConsoleWidgets.ItemTooltip("Draw the cabin of every Floaty pod from outside, through its windows.");
-
-        ConsoleWidgets.BeginRow("Every Cabin");
-        var every = _runtime.ShowEveryInterior;
-        if (ConsoleWidgets.Checkbox("floaty_every", ref every, pending: false))
-            _runtime.ShowEveryInterior = every;
-        ConsoleWidgets.EndRow();
-        ConsoleWidgets.ItemTooltip("Draw every vessel's cabin from outside, stock pods included.");
-
-        ConsoleWidgets.BeginRow("Keep Awake");
-        var awake = _runtime.Spawner.KeepAwake;
-        if (ConsoleWidgets.Checkbox("floaty_awake", ref awake, pending: false))
-            _runtime.Spawner.KeepAwake = awake;
-        ConsoleWidgets.EndRow();
-        ConsoleWidgets.ItemTooltip("Keep everything floating, and its pod, off rails at normal speed, so it keeps bouncing off the cabin instead of coasting through it.");
-    }
-
     private static bool Button(int index, float2 size, bool primary)
     {
         var pressed = primary
@@ -411,4 +383,11 @@ internal sealed class SpawnerWindow
     }
 
     private static void Gap() => ImGui.Dummy(new float2(0f, ConsoleStyle.ContentPaddingPx));
+
+    /// <summary>A region's header, with a gap above it to set it apart from the region before (the first one too).</summary>
+    private static void Section(string title)
+    {
+        Gap();
+        ConsoleWidgets.RegionHeader(title);
+    }
 }

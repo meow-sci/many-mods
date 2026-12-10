@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [overview](overview.md), [cabin view](cabin-view.md), [game tests](game-tests.md): the window's View switches removed (their defaults kept), the switch renamed Show Cabin Viewport Window.
 * **Update**: [The cabin light and the IVA free camera](cabin.md): Place Camera in IVA's new framing, across at the spawn point.
 * **Update**: [The cabin view window](cabin-view.md): `<` and `>` first in the button row.
 * **Update**: [The cabin view window](cabin-view.md): its body never scrolls; the picture leaves the button row's measured height.

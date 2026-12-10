@@ -42,8 +42,9 @@ outside and becomes the window.
 The flag is on each `PartModel` of the stock interior's subparts, shared by every pod that uses them, so clearing it
 in XML would mean redefining the whole interior set. Instead the mod uses `shared/IvaRendering`:
 `VehicleInteriorRender` clears the flags only while a vessel carrying a Floaty interior composes its render data
-and restores them after, so stock pods keep the game's rule. The **Floaty Cabins** switch (on by default) is that
-selector; **Every Cabin** asks `IvaForceRender` to draw every vessel's interior (unscience's Kitchen Sink feature).
+and restores them after, so stock pods keep the game's rule. `FloatyRuntime.ShowFloatyInteriors` (always on in play)
+is that selector; `ShowEveryInterior` asks `IvaForceRender` to draw every vessel's interior (unscience's Kitchen Sink
+feature). The window's switches for both were removed (the owner, 2026-12-10); `floaty.view` still sets them.
 
 # Indicators as debris
 
@@ -76,9 +77,10 @@ Debris is exempt from the whole-craft g-load destruction, and the crash toleranc
 never break. Recovering the pod destroys debris in its bubble, indicators included.
 
 **Resting and waking.** When nothing moves, KSA puts a vessel on rails (`Situation.Freefall`). In testing the
-physics engine woke a resting pod as soon as a tin touched it, and no tin left the cabin in 35 s, so **Keep
-Awake** is off by default. On, it wakes every loose indicator and Floaty pod each step while any exist and time runs
-at 1x.
+physics engine woke a resting pod as soon as a tin touched it, and no tin left the cabin in 35 s, so Keep
+Awake (`IndicatorSpawner.KeepAwake`) is off. On, it wakes every loose indicator and Floaty pod each step while any
+exist and time runs at 1x. The window's switch for it was removed (the owner, 2026-12-10); `floaty.view keepAwake`
+still sets it for tests (the `swap` scenario uses it to swap off rails).
 
 # Project map
 
