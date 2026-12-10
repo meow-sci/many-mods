@@ -2,7 +2,8 @@
 
 A Mk1 pod you can see into, and zero-g indicators that float and bounce around its cabin like the plush toy in a
 real spacecraft: tins of Dean's sardines, balls of yarn (red, yellow, blue), a half-kiwi plushie, a great white
-plushie, a kiwi-shark plushie and a waving chibi teddy bear in a starry "SPACE!" tee.
+plushie, a kiwi-shark plushie and a waving chibi teddy bear in a starry "SPACE!" tee,
+and Wide Dean, an astronaut plushie with a very wide helmet.
 
 ## Using it
 
@@ -11,7 +12,7 @@ bump into). Get it to space, then open **Mods > Floaty McFloatface**:
 
 * **Vessel** picks which Floaty vessel to fill (the one you fly, if it has a Floaty pod).
 * **Indicator** picks what to let go, one model per entry: Dean's Sardines A or B, a red, yellow or blue Yarn Ball,
-  Half Kiwi Plushie, Great White Plushie, Kiwi Shark Plushie or Teddy Bear Plushie.
+  Half Kiwi Plushie, Great White Plushie, Kiwi Shark Plushie, Teddy Bear Plushie or Wide Dean.
 * **Size** makes the next one smaller or bigger, from 0.1x to 3x its usual size (right-click to reset to 1x).
 * **Release** lets one go in the cabin with a little push and spin. Press again for another.
 * **Clear All** takes everything loose out of that vessel.

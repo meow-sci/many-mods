@@ -180,7 +180,8 @@ def check_indicators(main_root):
             check(model.find("Material").get("Ref") in materials, f"{sub.get('Id')}: material is not defined")
 
     entries = indicator_parts()
-    check({"sardines-a", "sardines-b", "yarn-red", "yarn-yellow", "yarn-blue", "kiwi", "shark", "kiwi-shark", "teddy"}
+    check({"sardines-a", "sardines-b", "yarn-red", "yarn-yellow", "yarn-blue", "kiwi", "shark", "kiwi-shark", "teddy",
+           "wide-dean"}
           <= set(entries), f"indicators in CabinLayout.cs: {sorted(entries)}")
     check(len(set(entries.values())) == len(entries), "two indicator entries release the same part")
     main_ids = {p.get("Id") for p in main_root.findall("Part")}

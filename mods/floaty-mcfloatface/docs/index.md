@@ -14,7 +14,7 @@ is in [../../../docs/index.md](../../../docs/index.md).
 
 ## Design
 
-* [The zero-g indicators](indicators.md) - The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark, teddy bear), their sizes and the Size slider, how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
+* [The zero-g indicators](indicators.md) - The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark, teddy bear, Wide Dean), their sizes and the Size slider, how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
 * [The cabin light and the IVA free camera](cabin.md) - How the window sets the Floaty cabins' light (on or off, brightness, colour) without touching stock pods, why it ignores the vessel's lights key, the IVA free camera shared with unscience's Kitchen Sink, and the Place Camera in IVA button.
 * [The hollow pod colliders](colliders.md) - Why the pod needs its own collider set, how gen_colliders.py fits convex pieces to the padded walls and the aft wall, the kitten head and body hulls, bulkheads, floor and props, the pod frame, and what check_assets.py checks.
 

@@ -10,7 +10,7 @@ It writes, under mods/floaty-mcfloatface/assets/:
 * Meshes/FloatyIndicators_Collision.glb: low-poly convex hulls for the plushies' ConvexHull colliders (HostOnly);
 * Textures/*.png: diffuse (sRGB), normal and ORM (linear; AO, roughness, metal in R, G, B) per material;
 
-and art/previews/indicators.png. Every shape and pixel comes from this file and a fixed random seed, so a re-run
+and art/previews/*.png (art/wide_dean_preview.py renders Wide Dean alone, for quick rounds). Every shape and pixel comes from this file and a fixed random seed, so a re-run
 gives the same assets (Blender's exporter may reorder triangles; compare surfaces, not bytes).
 
 Frame: metres, KSA part axes (exported with +Y up off and identity node transforms). Each mesh is centred on its
@@ -1227,6 +1227,336 @@ def teddy_textures(print_art, sleeves):
             "ORM": save_png("FloatyTeddyBear_ORM", np.dstack((ao, rough, np.zeros_like(u), np.ones_like(u))), True)}
 
 
+# ------------------------------------------------------------------------------------------------------ Wide Dean
+# An astronaut plushie: a teddy-sized body in a white plush EVA suit (belt, gloves, boots, collar, a little backpack)
+# under an ultra-wide off-white fur helmet with a chunky brim round a face opening, the owner's face photo
+# (art/source/wide_dean_face.png) printed on a panel set back in it, stretched to the opening. Shaped over render
+# rounds with the owner (art/wide_dean_preview.py renders just this one, in about 10 s).
+
+DEAN_PHOTO = Path(__file__).resolve().parent / "source" / "wide_dean_face.png"
+DEAN_SCALE = TEDDY_SCALE            # everything below is before this, like the teddy
+DEAN_TORSO_H = TEDDY_TORSO_H        # the teddy's torso (limb() fits arms and legs to it)
+DEAN_HEAD_R = (0.030, 0.138, 0.0363)    # the head's half depth, half width, half height
+DEAN_HEAD_SINK = 0.008                 # how far the head sits down onto the torso
+DEAN_HEAD_C = Vector((0.0, 0.0, DEAN_TORSO_H - DEAN_HEAD_SINK + DEAN_HEAD_R[2]))
+DEAN_FACE_W, DEAN_FACE_H = 0.74, 0.72       # the helmet's face opening: its half extent, as fractions of DEAN_HEAD_R
+DEAN_FACE_SQUARE = 3.0                 # the opening's outline: 2 an ellipse, higher squarer
+DEAN_FACE_INSET = 0.0055               # how far the face sits back inside the opening
+DEAN_BRIM_R = 0.0075                   # the plush brim round the opening: its tube radius
+DEAN_BRIM_OUT = 0.35                   # how much of the brim stands proud of the helmet (fraction of DEAN_BRIM_R)
+DEAN_FACE_CROP = (268, 350, 860, 1025) # the face in the photo: x0, y0, x1, y1, pixels from the top left
+DEAN_FACE_FIT = (0.86, 0.74)           # the crop fills this much of the opening (the brim covers its rim)
+DEAN_FACE_SHIFT = 0.34                 # moves the photo right (fraction of the opening's half width): the nose to the middle
+DEAN_FACE_LIFT = 1.2                   # brightens the photo (its studio light is dim)
+DEAN_FACE_EVEN, DEAN_FACE_EVEN_R = 0.55, 120  # how much of the light's fall-off across the face to take out, and over what radius
+DEAN_ARM_WIDE, DEAN_ARM_REACH = 0.8, 0.032  # arm thickness and how far the glove's tip reaches past the body
+DEAN_BOOT_R = (0.0145, 0.0105, 0.0095)
+DEAN_PACK_R = (0.0085, 0.0170, 0.0170) # the backpack's half depth, width, height
+DEAN_PACK_Z = 0.030
+
+DEAN_FUR = np.array([0.86, 0.84, 0.78])      # off-white plush
+DEAN_SUIT = np.array([0.93, 0.93, 0.91])     # the EVA suit's white
+DEAN_GREY = np.array([0.55, 0.57, 0.60])     # gloves, boots, collar, pack details
+DEAN_DARK = np.array([0.10, 0.10, 0.11])     # belt, cuffs, soles
+
+
+def superellipsoid(builder, centre, radii, power, lat, lon, u_range, v_range, basis):
+    """A rounded box (power < 1 is boxier), UV like make_indicators.ellipsoid: the +basis[0] face mid u_range."""
+    c = Vector(centre)
+    ex, ey, ez = basis
+    sp = lambda x: math.copysign(abs(x) ** power, x)
+
+    def at(phi, a):
+        return c + ex * (radii[0] * sp(math.cos(phi)) * sp(math.cos(a))) + \
+            ey * (radii[1] * sp(math.cos(phi)) * sp(math.sin(a))) + ez * (radii[2] * sp(math.sin(phi)))
+    rings, uvs = [], []
+    for i in range(1, lat):
+        phi = math.pi * i / lat - math.pi / 2
+        rings.append([at(phi, -math.pi + 2 * math.pi * j / lon) for j in range(lon)])
+    for i in range(1, lat + 1):
+        v = v_range[0] + (v_range[1] - v_range[0]) * i / lat
+        uvs.append([(u_range[0] + (u_range[1] - u_range[0]) * j / lon, v) for j in range(lon + 1)])
+    mid_u = (u_range[0] + u_range[1]) / 2
+    return builder.piece(rings, uvs, cap_start=(at(-math.pi / 2, 0), (mid_u, v_range[0])),
+                         cap_end=(at(math.pi / 2, 0), (mid_u, v_range[1])))
+
+
+def dean_opening(psi):
+    """The face opening's outline at angle psi round the +X axis: (Y, Z) on the unit sphere (times DEAN_HEAD_R)."""
+    c, s = math.cos(psi), math.sin(psi)
+    e = 2 / DEAN_FACE_SQUARE
+    return DEAN_FACE_W * math.copysign(abs(c) ** e, c), DEAN_FACE_H * math.copysign(abs(s) ** e, s)
+
+
+def dean_head_point(theta, psi, inset=0.0):
+    """The point at angle theta from the head's +X (front) axis and psi round it, toward the opening's outline."""
+    y, z = dean_opening(psi)
+    n = math.hypot(y, z)
+    return DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] * math.cos(theta) - inset, DEAN_HEAD_R[1] * math.sin(theta) * y / n,
+                            DEAN_HEAD_R[2] * math.sin(theta) * z / n))
+
+
+def dean_helmet(b):
+    """The fur helmet with a face-shaped opening at the front, the face set back in it, and a chunky plush brim
+    round the opening. UV: the shell u 0..1 round, v 0.5..0.75 from the opening back; the face panel v 0.75..1,
+    mapped flat (u across, v up); the brim u 0.5..1 along, v 0.3..0.5 round."""
+    around, rows, face_rows = 160, 28, 14
+    psis = [2 * math.pi * j / around for j in range(around)]
+    th0 = [math.asin(min(math.hypot(*dean_opening(p)), 0.999)) for p in psis]
+    rings = [[dean_head_point(t0 + (math.pi - t0) * (1 - math.cos(math.pi * i / rows)) / 2 * (i < rows) +
+                         (math.pi - t0) * (i == rows), p) for t0, p in zip(th0, psis)] for i in range(rows)]
+    uvs = [[(j / around, 0.5 + 0.25 * i / rows) for j in range(around + 1)] for i in range(rows)]
+    b.piece(rings, uvs, cap_end=(DEAN_HEAD_C - Vector((DEAN_HEAD_R[0], 0, 0)), (0.5, 0.75)))
+    # The face panel: rings shrinking from just past the opening (hidden under the brim) to the middle.
+    reach = 1.04
+    rings, uvs = [], []
+    for k in range(face_rows, 0, -1):
+        f = reach * k / face_rows
+        ring, uv = [], []
+        for p in psis:
+            y, z = dean_opening(p)
+            y, z = y * f, z * f
+            x = math.sqrt(max(1 - y * y - z * z, 0.0))
+            ring.append(DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] * x - DEAN_FACE_INSET, DEAN_HEAD_R[1] * y, DEAN_HEAD_R[2] * z)))
+        rings.append(ring)
+        for j in range(around + 1):
+            y, z = dean_opening(psis[j % around])
+            uv.append((0.5 + 0.5 * y * f / (DEAN_FACE_W * reach), 0.875 + 0.125 * z * f / (DEAN_FACE_H * reach)))
+        uvs.append(uv)
+    centre = DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] - DEAN_FACE_INSET, 0, 0))
+    b.piece(rings, uvs, cap_end=(centre, (0.5, 0.875)))
+    # The brim: a fat tube along the opening, standing DEAN_BRIM_OUT of its radius proud of the helmet.
+    path = []
+    for t0, p in zip(th0, psis):
+        q = dean_head_point(t0, p)
+        normal = Vector(((q - DEAN_HEAD_C)[k] / DEAN_HEAD_R[k] ** 2 for k in range(3))).normalized()
+        path.append(q - normal * DEAN_BRIM_R * (1 - 2 * DEAN_BRIM_OUT) * 0.5)
+    tube(b, path, DEAN_BRIM_R, 16, True, (0.5, 1.0), (0.3, 0.5))
+
+
+# Atlas (2048 square): v 0.5..1 the head; v < 0.25 torso (u < 0.5), arms (0.5..0.75), boots (0.75..1);
+# v 0.25..0.5 backpack (u < 0.25), its discs (0.25..0.375, v < 0.375), the collar (u 0.5..1, v < 0.3).
+def wide_dean():
+    b = Builder()
+    around = 48
+    zs = [DEAN_TORSO_H * (0.004 + 0.992 * (1 - math.cos(math.pi * i / 29)) / 2) for i in range(30)]
+    rings = [[Vector((math.cos(a) * teddy_radius(z), math.sin(a) * teddy_radius(z), z))
+              for a in (-math.pi / 2 + 2 * math.pi * j / around for j in range(around))] for z in zs]
+    uvs = [[(0.5 * j / around, 0.25 * z / DEAN_TORSO_H) for j in range(around + 1)] for z in zs]
+    b.piece(rings, uvs, cap_start=(Vector((0, 0, 0)), (0.25, 0.0)), cap_end=(Vector((0, 0, DEAN_TORSO_H)), (0.25, 0.25)))
+    dean_helmet(b)
+    # The suit's collar ring where the head sits on the body.
+    cz = DEAN_TORSO_H - DEAN_HEAD_SINK + 0.001
+    cr = teddy_radius(cz) + 0.0005
+    tube(b, [(cr * math.cos(a), cr * math.sin(a), cz) for a in (2 * math.pi * k / 40 for k in range(40))],
+            0.0034, 12, True, (0.5, 1.0), (0.25, 0.3))
+    # Arms: hanging down and out under the head, tapering from the shoulder to round gloves.
+    paw_r, neck = 0.0145 * DEAN_ARM_WIDE, 0.0052 * DEAN_ARM_WIDE
+    gloves, paws, boots = [], [], []
+    for side, u_range in ((1, (0.5, 0.625)), (-1, (0.625, 0.75))):
+        s = Vector((0.0, side * 0.012, 0.040)) * (TEDDY_T / 0.5)
+        d = Vector((0.012, side * 0.05, -0.024)).normalized()
+        out = limb_exit(s, s + d)
+        least = paw_r + math.sqrt(paw_r ** 2 - neck ** 2) + 0.002
+        e = s + d * (out + max(DEAN_ARM_REACH, least))
+        _, length = limb(b, s, e, neck, paw_r, u_range, (0.0, 0.25))
+        gloves.append((length - 1.25 * paw_r) / length)
+        paws.append(e - (e - s).normalized() * paw_r)
+    # Boots: round, a little long, sunk a third into the body.
+    for side, u_range in ((1, (0.75, 0.875)), (-1, (0.875, 1.0))):
+        s = Vector((0.0, side * 0.011, 0.006))
+        d = Vector((0.0, side * 0.42, -1.0)).normalized()
+        c = s + d * (limb_exit(s, s + d) + DEAN_BOOT_R[2] * 0.35) + Vector((0.004, 0, 0))
+        ellipsoid(b, c, DEAN_BOOT_R, 14, 28, u_range, (0.0, 0.25))
+        boots.append(c)
+    # The backpack, on the back, its UV front (mid u) the face that looks backwards; two round valves on top.
+    px = -teddy_radius(DEAN_PACK_Z) - DEAN_PACK_R[0] * 0.55
+    back = (Vector((-1, 0, 0)), Vector((0, -1, 0)), Vector((0, 0, 1)))
+    superellipsoid(b, (px, 0.0, DEAN_PACK_Z), DEAN_PACK_R, 0.45, 20, 40, (0.0, 0.25), (0.25, 0.5), back)
+    for side, u_range in ((1, (0.25, 0.3125)), (-1, (0.3125, 0.375))):
+        c = Vector((px - DEAN_PACK_R[0] * 0.95, side * DEAN_PACK_R[1] * 0.55, DEAN_PACK_Z + DEAN_PACK_R[2] * 0.55))
+        ellipsoid(b, c, (0.0025, 0.0052, 0.0052), 10, 20, u_range, (0.25, 0.375), basis=back)
+    obj, centre = b.finish("WideDean")
+    obj.data.transform(Matrix.Scale(DEAN_SCALE, 4))
+
+    def scaled(points):
+        return [(Vector(p) - centre) * DEAN_SCALE for p in points]
+    # Colliders: the body with arms, boots and pack; the helmet with its brim.
+    body = [Vector((math.cos(a) * teddy_radius(z), math.sin(a) * teddy_radius(z), z))
+            for z in (DEAN_TORSO_H * h for h in (0.02, 0.2, 0.4, 0.6, 0.8)) for a in (2 * math.pi * j / 12 for j in range(12))]
+    body += [Vector((0, 0, 0))]
+    body += [c + Vector((dx * DEAN_BOOT_R[0], dy * DEAN_BOOT_R[1], dz * DEAN_BOOT_R[2]))
+             for c in boots for dx in (-0.8, 0.85) for dy in (-0.8, 0.8) for dz in (-0.8, 0.8)]
+    body += [p + Vector((dx, dy, dz)) * paw_r for p in paws for dx in (-0.8, 0.8) for dy in (-0.8, 0.8) for dz in (-0.8, 0.8)]
+    body += [Vector((px + dx * DEAN_PACK_R[0], dy * DEAN_PACK_R[1], DEAN_PACK_Z + dz * DEAN_PACK_R[2]))
+             for dx in (-0.9, 0.9) for dy in (-0.85, 0.85) for dz in (-0.85, 0.85)]
+    head = [dean_head_point(t, 2 * math.pi * j / 16) for t in (0.0, 0.7, 1.25, math.pi / 2, 1.9, 2.45, math.pi)
+            for j in range(16)]
+    for j in range(16):
+        psi = 2 * math.pi * j / 16
+        q = dean_head_point(math.asin(min(math.hypot(*dean_opening(psi)), 0.999)), psi)
+        normal = Vector(((q - DEAN_HEAD_C)[k] / DEAN_HEAD_R[k] ** 2 for k in range(3))).normalized()
+        head.append(q + normal * DEAN_BRIM_R * (2 * DEAN_BRIM_OUT - 0.5 * (1 - 2 * DEAN_BRIM_OUT)))
+    return obj, {"WideDeanBody": scaled(body), "WideDeanHead": scaled(head)}, dict(gloves=gloves)
+
+
+def dean_photo():
+    img = bpy.data.images.load(str(DEAN_PHOTO))
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1, :, :3]  # row 0 = top
+    bpy.data.images.remove(img)
+    # The photo's dark backdrop shows left of the jaw: per row, carry the cheek's edge colour (smoothed down the
+    # rows, so it doesn't streak) out over it. (The shadowed right cheek is dark too, so only the left side.)
+    lum = px @ np.array([0.3, 0.59, 0.11], dtype=np.float32)
+    h = px.shape[0]
+    first = np.array([np.argmax(lum[r] > 0.24) if (lum[r] > 0.24).any() else 0 for r in range(h)])
+    first = np.array([first[max(r - 12, 0):r + 13].max() for r in range(h)]) + 4
+    edge = np.array([px[r, first[r]:first[r] + 10].mean(axis=0) for r in range(h)])
+    edge = np.array([edge[max(r - 8, 0):r + 9].mean(axis=0) for r in range(h)])
+    for r in range(h):
+        px[r, :first[r]] = edge[r]
+    # Even out the studio light (one side of the face is in shadow): divide by a heavily blurred brightness.
+    lum = px @ np.array([0.3, 0.59, 0.11], dtype=np.float32)
+    blur = lum
+    for axis in (0, 1, 0, 1):
+        c = np.cumsum(np.pad(blur, [(DEAN_FACE_EVEN_R + 1, DEAN_FACE_EVEN_R)] * 1 + [(0, 0)] if axis == 0 else
+                             [(0, 0), (DEAN_FACE_EVEN_R + 1, DEAN_FACE_EVEN_R)], mode="edge"), axis=axis)
+        blur = ((c[2 * DEAN_FACE_EVEN_R + 1:] - c[:-2 * DEAN_FACE_EVEN_R - 1]) if axis == 0 else
+                (c[:, 2 * DEAN_FACE_EVEN_R + 1:] - c[:, :-2 * DEAN_FACE_EVEN_R - 1])) / (2 * DEAN_FACE_EVEN_R + 1)
+    x0, y0, x1, y1 = DEAN_FACE_CROP
+    target = np.median(blur[y0:y1, x0:x1])
+    gain = (target / np.maximum(blur, 0.02)) ** DEAN_FACE_EVEN
+    return np.clip(px * gain[:, :, None], 0, 1)
+
+
+def sample_image(img, x, y):
+    """Bilinear lookup, x and y in pixels (y from the top)."""
+    h, w, _ = img.shape
+    x = np.clip(x, 0, w - 1.001)
+    y = np.clip(y, 0, h - 1.001)
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+    fx, fy = (x - x0)[..., None], (y - y0)[..., None]
+    return (img[y0, x0] * (1 - fx) * (1 - fy) + img[y0, x0 + 1] * fx * (1 - fy)
+            + img[y0 + 1, x0] * (1 - fx) * fy + img[y0 + 1, x0 + 1] * fx * fy)
+
+
+def wide_dean_textures(info):
+    size = 2048
+    v, u = (np.mgrid[0:size, 0:size] + 0.5) / size
+    rng = np.random.default_rng(RNG_SEED + 40)
+    cloth = plush_nap((size, size), RNG_SEED + 41)
+    fuzz = rng.normal(0, 1, (size, size))
+    fuzz = (fuzz + np.roll(fuzz, 3, 0) + np.roll(fuzz, 1, 1)) / 3
+    shade = (0.92 + 0.08 * fuzz + 0.06 * cloth)[:, :, None]
+    colour = DEAN_SUIT[None, None, :] * shade
+    height = 0.3 * cloth + 0.2 * fuzz
+    rough = np.full(u.shape, 0.92)
+    ao = np.ones(u.shape)
+
+    def paint(mask, rgb, h=None, r=None, a=None):
+        nonlocal colour, height, rough, ao
+        m = mask[:, :, None]
+        rgb = np.asarray(rgb)
+        if rgb.ndim == 1:
+            rgb = rgb[None, None, :] * shade
+        colour = colour * (1 - m) + rgb * m
+        if h is not None:
+            height = height * (1 - mask) + h * mask
+        if r is not None:
+            rough = rough * (1 - mask) + r * mask
+        if a is not None:
+            ao = ao * (1 - mask) + a * mask
+
+    # Helmet shell and brim: off-white fur with a longer stipple (the brim's along its length: its texels are
+    # about 10x finer round the tube than along it, so its noise is smoothed round only).
+    shell = (v >= 0.5) & (v < 0.75)
+    paint(shell.astype(float), DEAN_FUR, 0.3 * cloth + 0.45 * fuzz, 0.97)
+    brim = (u >= 0.5) & (v >= 0.3) & (v < 0.5)
+    bf = rng.normal(0, 1, (size, size))
+    for _ in range(3):
+        bf = (bf + np.roll(bf, 1, 0) + np.roll(bf, -1, 0) + np.roll(bf, 2, 0) + np.roll(bf, -2, 0)) / 5
+    bf /= bf.std()
+    paint(brim.astype(float), DEAN_FUR[None, None, :] * (0.95 + 0.04 * bf)[:, :, None], 0.12 * bf, 0.97)
+    # The face: the photo printed flat across the panel, a soft shade just inside the brim.
+    face = v >= 0.75
+    fy = (u - 0.5) / 0.5 * 1.04
+    fz = (v - 0.875) / 0.125 * 1.04
+    x0, y0, x1, y1 = DEAN_FACE_CROP
+    px, pz = np.clip((fy - DEAN_FACE_SHIFT) / DEAN_FACE_FIT[0], -1.8, 1), np.clip(fz / DEAN_FACE_FIT[1], -1, 1)  # past the crop: smear its edge
+    pic = sample_image(dean_photo(), x0 + (px * 0.5 + 0.5) * (x1 - x0), y0 + (0.5 - pz * 0.5) * (y1 - y0))
+    pic = np.clip(pic * DEAN_FACE_LIFT, 0, 1) * (0.95 + 0.05 * fuzz + 0.03 * cloth)[:, :, None]
+    edge = (np.abs(fy / 1.0) ** DEAN_FACE_SQUARE + np.abs(fz / 1.0) ** DEAN_FACE_SQUARE) ** (1 / DEAN_FACE_SQUARE)
+    paint(face.astype(float), pic, 0.25 * cloth + 0.12 * fuzz, 0.9, (1 - 0.35 * smoothstep(0.86, 1.0, edge)))
+    # Torso: plain suit white with a dark belt and seams down the sides.
+    torso = (u < 0.5) & (v < 0.25)
+    ta = -np.pi / 2 + 2 * np.pi * u / 0.5
+    ta = (ta + np.pi) % (2 * np.pi) - np.pi
+    tz = v / 0.25 * DEAN_TORSO_H
+    belt = torso & (tz > 0.20 * DEAN_TORSO_H) & (tz < 0.30 * DEAN_TORSO_H)
+    paint(belt.astype(float), DEAN_DARK, 0.1 * cloth, 0.8, 0.9)
+    seam = torso & ((np.abs(np.abs(ta) - np.pi / 2) < 0.03) & ~belt)
+    paint(seam.astype(float) * 0.6, DEAN_SUIT * 0.7, 0.05, None, 0.85)
+    # Arms: gloves with a dark cuff.
+    arm = (u >= 0.5) & (u < 0.75) & (v < 0.25)
+    t = np.where(u < 0.625, u - 0.5, u - 0.625) / 0.125
+    g = np.where(u < 0.625, info["gloves"][0], info["gloves"][1])
+    paint((arm & (t >= g)).astype(float), DEAN_GREY, None, 0.88)
+    paint((arm & (t >= g - 0.06) & (t < g)).astype(float), DEAN_DARK, 0.2, 0.8)
+    # Boots: grey with a dark sole.
+    boot = (u >= 0.75) & (v < 0.25)
+    bphi = -np.pi / 2 + np.pi * v / 0.25
+    paint(boot.astype(float), DEAN_GREY, None, 0.88)
+    paint((boot & (bphi < -0.75)).astype(float), DEAN_DARK, 0.1, 0.8)
+    # Backpack: white, grey sides, a dark port low on its back.
+    pack = (u < 0.25) & (v >= 0.25) & (v < 0.5)
+    pa = -np.pi + 2 * np.pi * u / 0.25
+    pphi = -np.pi / 2 + np.pi * (v - 0.25) / 0.25
+    sp = lambda x: np.sign(x) * np.abs(x) ** 0.45
+    pX, pY, pZ = sp(np.cos(pphi)) * sp(np.cos(pa)), sp(np.cos(pphi)) * sp(np.sin(pa)), sp(np.sin(pphi))
+    paint((pack & (pX < 0.6) & (np.abs(pY) > 0.7)).astype(float), DEAN_GREY, None, 0.88)
+    paint((pack & (pX > 0.6) & (np.abs(pY) < 0.2) & (pZ > -0.62) & (pZ < -0.3)).astype(float), DEAN_DARK, 0.1, 0.7)
+    stripe = pack & (pX > 0.6) & (np.abs(pZ - 0.05) < 0.06)
+    paint(stripe.astype(float), DEAN_GREY, None, 0.88)
+    # The pack's valves and the collar: grey.
+    paint(((u >= 0.25) & (u < 0.375) & (v >= 0.25) & (v < 0.375)).astype(float), DEAN_GREY, 0.4, 0.8)
+    paint(((u >= 0.5) & (v >= 0.25) & (v < 0.3)).astype(float), DEAN_GREY, 0.4, 0.85)
+    return {"Diffuse": save_png("FloatyWideDean_Diffuse", rgba(np.clip(colour, 0, 1)), False),
+            # The normal map at half size (the fur is fine either way; 2048 made a 12 MB file): the same slopes.
+            "Normal": save_png("FloatyWideDean_Normal",
+                               normal_map(height.reshape(size // 2, 2, size // 2, 2).mean(axis=(1, 3)), 1.5), True),
+            "ORM": save_png("FloatyWideDean_ORM", np.dstack((ao, rough, np.zeros_like(u), np.ones_like(u))), True)}
+
+
+def wide_dean_previews(obj, material_, camo):
+    """Wide Dean's six views, and art/previews/wide-dean.png, a sheet of them."""
+    r = math.radians
+    shots = [("wide-dean-front", -90, 0.50, (0.0, -1.0, 0.1)), ("wide-dean-34", -55, 0.50, (0.0, -1.0, 0.25)),
+             ("wide-dean-side", 0, 0.42, (0.0, -1.0, 0.15)), ("wide-dean-back", 110, 0.50, (0.0, -1.0, 0.25)),
+             ("wide-dean-low", -70, 0.42, (0.0, -1.0, -0.6)), ("wide-dean-face", -90, 0.30, (0.0, -1.0, 0.05))]
+    scene = bpy.context.scene
+    size = scene.render.resolution_x, scene.render.resolution_y
+    scene.render.resolution_x, scene.render.resolution_y = 960, 640
+    for name, turn, dist, view in shots:
+        shoot(name, [(obj, material_, (0, 0, 0), (0.0, 0.0, r(turn)))], camo, dist, view=view)
+    scene.render.resolution_x, scene.render.resolution_y = size
+    tiles = []
+    for name, *_ in shots:
+        img = bpy.data.images.load(str(PREVIEWS / (name + ".png")))
+        w, h = img.size
+        tiles.append(np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4))
+        bpy.data.images.remove(img)
+    h, w, _ = tiles[0].shape
+    out = np.ones((2 * h, 3 * w, 4), dtype=np.float32)
+    for k, t in enumerate(tiles):
+        row, col = 1 - k // 3, k % 3   # Blender's row 0 is the bottom
+        out[row * h:(row + 1) * h, col * w:(col + 1) * w] = t
+    img = bpy.data.images.new("wide-dean-sheet", width=3 * w, height=2 * h, alpha=True)
+    img.pixels.foreach_set(out.ravel())
+    img.filepath_raw = str(PREVIEWS / "wide-dean.png")
+    img.file_format = "PNG"
+    img.save()
+
+
 # ---------------------------------------------------------------------------------------------- export, preview
 
 def glb_export(objects, path):
@@ -1336,14 +1666,16 @@ def main():
     shark_obj, shark_hulls, _ = shark()
     hybrid, hybrid_hulls, _ = kiwi_shark()
     teddy, teddy_hulls, teddy_info = teddy_bear()
-    visible = [yarn, kiwi, shark_obj, hybrid, teddy]
+    dean, dean_hulls, dean_info = wide_dean()
+    visible = [yarn, kiwi, shark_obj, hybrid, teddy, dean]
     glb_export(visible, MESHES / "FloatyIndicators.glb")
-    hulls = [hull_object(n, p) for n, p in {**kiwi_hulls, **shark_hulls, **hybrid_hulls, **teddy_hulls}.items()]
+    hulls = [hull_object(n, p) for n, p in {**kiwi_hulls, **shark_hulls, **hybrid_hulls, **teddy_hulls, **dean_hulls}.items()]
     glb_export(hulls, MESHES / "FloatyIndicators_Collision.glb")
 
     yarn_maps, kiwi_maps = yarn_textures(), kiwi_textures()
     shark_maps, hybrid_maps = shark_textures(), kiwi_shark_textures()
     teddy_maps = teddy_textures(print_art, teddy_info["sleeves"])
+    dean_maps = wide_dean_textures(dean_info)
     for o in visible + hulls:
         lo = [min(v.co[k] for v in o.data.vertices) for k in range(3)]
         hi = [max(v.co[k] for v in o.data.vertices) for k in range(3)]
@@ -1376,6 +1708,8 @@ def main():
     shoot("teddy-front", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(-90)))], camo, 0.42, view=(0.0, -1.0, 0.1))
     shoot("teddy-low", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(-60)))], camo, 0.30, view=(0.0, -1.0, -0.45))
     shoot("teddy-back", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(110)))], camo, 0.42, view=(0.0, -1.0, 0.22))
+    wide_dean_previews(dean, mat("widedean", dean_maps), camo)
 
 
-main()
+if __name__ == "__main__":  # importable by the art workspaces (eva_plush.py)
+    main()

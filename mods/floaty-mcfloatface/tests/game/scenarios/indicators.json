@@ -1,6 +1,6 @@
 {
   "name": "indicators",
-  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (the three yarn balls, the half kiwi, the great white, the kiwi shark, the teddy bear) spawns one of it inside the cabin as debris of the right mass; the Size slider scales the next one (a teddy at 2x weighs 8 times as much); a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
+  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (the three yarn balls, the half kiwi, the great white, the kiwi shark, the teddy bear, Wide Dean) spawns one of it inside the cabin as debris of the right mass; the Size slider scales the next one (a teddy at 2x weighs 8 times as much); a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -90,6 +90,12 @@
     {
       "expect": {
         "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_TeddyBear",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_WideDean",
         "equals": true
       }
     },
@@ -398,6 +404,68 @@
       }
     },
     {
+      "log": "wide dean: one press into the cabin"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "wide-dean"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "dean"
+    },
+    {
+      "log": "${dean.status}"
+    },
+    {
+      "expect": {
+        "path": "dean.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.loose.0.mass",
+        "min": 0.099,
+        "max": 0.101
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.loose.0.scale",
+        "equals": 1
+      }
+    },
+    {
       "log": "size: the Size slider scales the next one (mesh, colliders, and mass by volume), clamped to 0.1 to 3"
     },
     {
@@ -671,6 +739,18 @@
       }
     },
     {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "wide-dean",
+        "at": [
+          0.5,
+          0.75,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
       "sleep": 2
     },
     {
@@ -680,7 +760,7 @@
     {
       "expect": {
         "path": "show.looseCount",
-        "equals": 8
+        "equals": 9
       }
     },
     {
@@ -825,6 +905,60 @@
     },
     {
       "shot": "closeup-teddy-back",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.8.id}",
+        "frame": "Stars",
+        "azimuth": 120,
+        "elevation": 50,
+        "distance": 1.2,
+        "fieldOfView": 17
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-wide-dean-front",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.8.id}",
+        "frame": "Stars",
+        "azimuth": 180,
+        "elevation": -55,
+        "distance": 1.2,
+        "fieldOfView": 17
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-wide-dean-34",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.8.id}",
+        "frame": "Stars",
+        "azimuth": 0,
+        "elevation": 10,
+        "distance": 1.2,
+        "fieldOfView": 17
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-wide-dean-back",
       "warmFrames": 4
     },
     {

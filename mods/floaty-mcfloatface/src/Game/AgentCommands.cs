@@ -76,7 +76,7 @@ internal static class AgentCommands
     [AgentCommand("floaty.spawn",
         Summary = "Queues one press of an indicator into a Floaty pod's cabin, as the window's Release button does; they appear at the next physics step. Returns floaty.state.",
         Params = ["vehicle:string - vessel id (default: the window's target: the controlled vessel when it carries a pod)",
-            "indicator:string - sardines-a, sardines-b, yarn-red, yarn-yellow, yarn-blue, kiwi, shark, kiwi-shark or teddy (default: the window's choice)",
+            "indicator:string - sardines-a, sardines-b, yarn-red, yarn-yellow, yarn-blue, kiwi, shark, kiwi-shark, teddy or wide-dean (default: the window's choice)",
             "count:int - how many of it (1 to 6, default 1, as one press)",
             "at:array - [x, y, z] in the pod's frame: place them there (0.3 m apart along y), even outside the pod, for close-up pictures",
             "still:bool - no drift, tumble or random turn",

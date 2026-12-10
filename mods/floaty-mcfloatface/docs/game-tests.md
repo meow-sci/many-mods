@@ -43,17 +43,17 @@ colliders and slowed from 0.15 m/s to about 0.01 m/s over 25 s.
 
 # The indicators scenario
 
-`tests/game/scenarios/indicators.json`, about 70 s: checks the seven indicator parts loaded; presses each
-yarn colour once and checks three balls, then the kiwi, shark, kiwi shark and teddy once each and checks one,
+`tests/game/scenarios/indicators.json`, about 70 s: checks the indicator parts loaded; presses each
+yarn colour once and checks three balls, then the kiwi, shark, kiwi shark, teddy and Wide Dean once each and checks one,
 each debris of the right mass and inside the hull; releases one teddy, kiwi
 shark, shark, kiwi half and yarn ball and checks all five are still inside after 25 s; sets the Size slider to 5
 (clamped to 3), then 2, releases a teddy and checks its scale 2, mass 0.72 kg and that it is inside, and resets to 1;
 then holds one of each still outside
 the pod (`at`, `still`) and takes close-ups (`closeup-*` shots: yarn, kiwi face and skin, shark, kiwi shark face and
-back, teddy front and back) for judging models and textures; shows the window with the kiwi shark picked; clears.
+back, teddy front and back, Wide Dean front, below and back) for judging models and textures; shows the window with the kiwi shark picked; clears.
 
 First run (2026-12-10, KSA 2026.11.25.5949): 122 of 122 steps passed; after 25 s the fastest plushie moved at 0.039
-m/s relative to the pod. The sardines scenario still passes (74 of 74).
+m/s relative to the pod. The sardines scenario still passes (74 of 74). With Wide Dean (2026-12-10): 188 of 188.
 
 # The cabin scenario
 

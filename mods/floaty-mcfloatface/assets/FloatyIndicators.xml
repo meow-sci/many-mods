@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Floaty McFloatface's own zero-g indicators: yarn balls (red, yellow, blue), a half-kiwi plushie, a great white
-  plushie, a kiwi-shark plushie and a teddy bear in a "SPACE!" tee. Meshes and textures are made by art/make_indicators.py (Blender, headless):
+  plushie, a kiwi-shark plushie, a teddy bear in a "SPACE!" tee and Wide Dean, an astronaut plushie with an
+  ultra-wide helmet. Meshes and textures are made by art/make_indicators.py (Blender, headless):
   re-run it rather than editing the GLBs or PNGs. Each is a one-part debris vessel the window releases, like the
   sardine tins in FloatyMcFloatface.xml: a crash tolerance nothing reaches, the Hidden editor tag, a light mass.
   Mesh origins are their bounding-box centres, so masses and simple colliders sit at the part origin; the plushies
@@ -53,6 +54,12 @@
   <Texture Id="FloatyMcFloatface_TeddyBear_ORM" Path="Textures/FloatyTeddyBear_ORM.png" Category="Vessel" />
   <PbrMaterial Id="FloatyMcFloatface_TeddyBear_Material">
     <Diffuse Ref="FloatyMcFloatface_TeddyBear_Diffuse" /><Normal Ref="FloatyMcFloatface_TeddyBear_Normal" /><AoRoughMetal Ref="FloatyMcFloatface_TeddyBear_ORM" />
+  </PbrMaterial>
+  <Texture Id="FloatyMcFloatface_WideDean_Diffuse" Path="Textures/FloatyWideDean_Diffuse.png" Category="Vessel" />
+  <Texture Id="FloatyMcFloatface_WideDean_Normal" Path="Textures/FloatyWideDean_Normal.png" Category="Vessel" />
+  <Texture Id="FloatyMcFloatface_WideDean_ORM" Path="Textures/FloatyWideDean_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="FloatyMcFloatface_WideDean_Material">
+    <Diffuse Ref="FloatyMcFloatface_WideDean_Diffuse" /><Normal Ref="FloatyMcFloatface_WideDean_Normal" /><AoRoughMetal Ref="FloatyMcFloatface_WideDean_ORM" />
   </PbrMaterial>
 
   <!-- One render subpart per mesh and material pair: KSA caches part models by Key. Each carries its indicator's
@@ -129,6 +136,17 @@
         <Colliders>
           <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_TeddyBody" /></ConvexHull>
           <ConvexHull Key="Head"><Mesh Ref="_ColMesh_FloatyMcFloatface_TeddyHead" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="FloatyMcFloatface_Subpart_WideDean">
+    <Components>
+      <PartModel Key="FloatyMcFloatface_Subpart_WideDean_Model"><Mesh Ref="FloatyMcFloatface_WideDean" /><Material Ref="FloatyMcFloatface_WideDean_Material" /><RayTracing>Enabled</RayTracing></PartModel>
+      <Collider Key="IndicatorCollider">
+        <Colliders>
+          <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_WideDeanBody" /></ConvexHull>
+          <ConvexHull Key="Head"><Mesh Ref="_ColMesh_FloatyMcFloatface_WideDeanHead" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -260,6 +278,27 @@
         <LengthX M="0.104" />
         <LengthY M="0.117" />
         <LengthZ M="0.169" />
+      </SolidCuboidMass>
+    </InertMasses>
+  </Part>
+
+  <!-- Wide Dean, an astronaut plushie: 23 cm wide and 11 cm tall as modelled, 29 cm wide drawn, 100 g; body (with
+       arms, boots and backpack) and helmet (with its brim) as two hulls. -->
+  <Part Id="FloatyMcFloatface_Prefab_WideDean" DisplayName="Wide Dean" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_WideDean">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.1" />
+        <LengthX M="0.073" />
+        <LengthY M="0.294" />
+        <LengthZ M="0.142" />
       </SolidCuboidMass>
     </InertMasses>
   </Part>

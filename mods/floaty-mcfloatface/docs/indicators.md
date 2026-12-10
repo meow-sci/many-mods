@@ -1,7 +1,7 @@
 ---
 type: Design Note
 title: The zero-g indicators
-description: The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark, teddy bear), their sizes and the Size slider, how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
+description: The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark, teddy bear, Wide Dean), their sizes and the Size slider, how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
 tags: [indicators, art, blender, glb, textures, parts, floaty-mcfloatface]
 resource: ../art/make_indicators.py
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T13:30:00Z }
@@ -22,6 +22,7 @@ chose that over batches or a random variant, 2026-12-10): each sardine tin and e
 | `shark` | Great White Plushie | one | 27 cm long (x1.3) | 80 g | three convex hulls (body, dorsal, tail) |
 | `kiwi-shark` | Kiwi Shark Plushie | one | 16 cm tall (x1.3) | 70 g | three convex hulls (body with feet, snout, dorsal) |
 | `teddy` | Teddy Bear Plushie | one | 14 cm tall (x1.3) | 90 g | two convex hulls (body with arms and feet, head with ears and muzzle) |
+| `wide-dean` | Wide Dean | one | 29 cm wide, 14 cm tall (x1.3) | 100 g | two convex hulls (body with arms, boots and backpack; helmet with its brim) |
 
 Every indicator part is a one-part debris vessel (see [overview](overview.md)): `CrashTolerance="1e12"`, the
 `Hidden` editor tag, `Pods.IsLoose` recognises it by `CabinLayout.LooseParts`. Adding one: add its parts, add the
@@ -60,7 +61,7 @@ Sardine tins reuse stock meshes. Everything else is original art, made by one sc
 It builds the meshes procedurally with `bmesh` (lofted ellipse sections, tubes, UV spheres; each piece carries its
 own UV island), paints the textures with numpy and writes:
 
-* `assets/Meshes/FloatyIndicators.glb`: meshes `FloatyMcFloatface_YarnBall`, `_KiwiHalf`, `_Shark`, `_KiwiShark`, `_TeddyBear`,
+* `assets/Meshes/FloatyIndicators.glb`: meshes `FloatyMcFloatface_YarnBall`, `_KiwiHalf`, `_Shark`, `_KiwiShark`, `_TeddyBear`, `_WideDean`,
   in metres, centred on their bounding box (so masses and simple colliders sit at the part origin), exported with
   `export_yup=False`, no materials, tangents on (as unscience's beverage cooler).
 * `assets/Meshes/FloatyIndicators_Collision.glb`: `_ColMesh_FloatyMcFloatface_*` convex hulls, low-poly, in the
@@ -103,6 +104,23 @@ normal map.
 
 **Previews.** `art/previews/teddy.png` (three-quarter), `teddy-front.png`, `teddy-low.png` (from below, for the legs)
 and `teddy-back.png`. Iterating on the look, render these (about 15 s) and only check in game once it is settled.
+
+**Wide Dean** is an astronaut plushie, shaped over four render rounds with the owner: a teddy-sized body (the teddy's
+torso profile and limb fitting) in a plain white plush EVA suit with a dark belt, grey gloves with dark cuffs, grey
+boots with dark soles, a grey collar ring and a little plush backpack (a rounded box with two valves) on the back,
+under an ultra-wide helmet (`DEAN_HEAD_R`: 6 x 27.6 x 7.3 cm before scaling) of off-white fur. The helmet has a
+squarish face opening (`dean_opening()`, a superellipse, `DEAN_FACE_*`); the face is a separate panel set back
+`DEAN_FACE_INSET` inside it, and a chunky plush brim (a tube along the opening, `DEAN_BRIM_*`) stands round it, so
+the face reads as inset in a helmet. The face panel shows the owner's photo, `art/source/wide_dean_face.png`,
+stretched to the opening: `dean_photo()` fills the dark studio backdrop left of the cheek row by row (otherwise the
+crop shows it at the window edge), divides out the light's fall-off across the face (`DEAN_FACE_EVEN`) and brightens
+it; `DEAN_FACE_SHIFT` moves it right so the nose is over the body's middle. One 2048 atlas (UV layout in a comment by
+`wide_dean()`). For quick rounds on this one plushie, `art/wide_dean_preview.py` builds and renders only it (about
+10 s) into `art/previews/wide-dean-*.png` and the sheet `wide-dean.png`; `make_indicators.py` renders the same views.
+
+In game the face is set back under the brim, so it is only bright with the light on it: with the sun behind it, it
+reads dark brown. That is lighting, not a broken texture (checked in the 2026-12-10 shots at local solar times 9
+and 12).
 
 The fixed RNG seed makes reruns reproducible, so a rerun with no script change rewrites identical files.
 
