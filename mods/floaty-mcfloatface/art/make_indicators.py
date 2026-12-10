@@ -256,6 +256,7 @@ def kiwi_half():
 
 
 SHARK_L = 0.17
+SHARK_TAIL_S = 0.03   # where the tail fins root, and the body ends
 SHARK_PROFILE = [(0.0, 0.0055), (0.05, 0.0062), (0.16, 0.0105), (0.32, 0.0185), (0.5, 0.0255), (0.62, 0.0275),
                  (0.74, 0.0262), (0.84, 0.0215), (0.91, 0.0165), (0.96, 0.0108), (0.99, 0.005), (1.0, 0.0)]
 
@@ -277,10 +278,13 @@ def shark():
     """A great white plush: countershaded body, swept fins, a crescent tail, black eyes and a toothy smile."""
     b = Builder()
     around, along = 24, 38
-    ss = [0.004 + 0.991 * (1 - math.cos(math.pi * i / (along - 1))) / 2 for i in range(along)]
+    # The body stops inside the tail fins' root (they meet at s 0.03): run further back, its blunt end poked out
+    # between the two lobes.
+    s0 = SHARK_TAIL_S
+    ss = [s0 + (0.995 - s0) * (1 - math.cos(math.pi * i / (along - 1))) / 2 for i in range(along)]
     rings = [[shark_point(s, 2 * math.pi * j / around) for j in range(around)] for s in ss]
     uvs = [[(s, 0.75 * j / around) for j in range(around + 1)] for s in ss]
-    tail_pole = Vector((-SHARK_L / 2 - 0.001, 0, shark_point(0, 0).z + 0.0055 * 1.12))
+    tail_pole = Vector((shark_point(s0, 0).x - 0.0025, 0, 0.002 * math.sin(math.pi * s0)))
     b.piece(rings, uvs, cap_start=(tail_pole, (0.0, 0.375)), cap_end=(shark_point(1.0, 0) + Vector((0.0015, 0, 0)),
                                                                      (1.0, 0.375)))
 
@@ -307,8 +311,8 @@ def shark():
     for side, u0 in ((1, 0.25), (-1, 0.5)):
         root = shark_point(0.68, side * 0.36 * math.pi, inset=0.004)
         fin(root, (-0.38, side * 0.82, -0.42), 0.036, 0.03, 0.007, 0.012, (0.25, -side * 0.1, 1.0), (u0, u0 + 0.24))
-    tail = shark_point(0.03, math.pi / 2, inset=0.0)
-    tail = Vector((tail.x + 0.002, 0, shark_point(0.03, 0).z + 0.006))
+    tail = shark_point(SHARK_TAIL_S, math.pi / 2, inset=0.0)
+    tail = Vector((tail.x + 0.002, 0, shark_point(SHARK_TAIL_S, 0).z + 0.006))
     fin(tail, (-0.72, 0, 0.69), 0.054, 0.03, 0.006, 0.006, (0, 1, 0), (0.75, 0.86))
     fin(tail, (-0.62, 0, -0.78), 0.034, 0.026, 0.007, 0.004, (0, 1, 0), (0.86, 0.95))
     for side in (1, -1):
