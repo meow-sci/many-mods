@@ -121,10 +121,16 @@
       }
     },
     {
+      "sleep": 3.5
+    },
+    {
       "call": "floaty.spawn",
       "params": {
         "indicator": "yarn-yellow"
       }
+    },
+    {
+      "sleep": 3.5
     },
     {
       "call": "floaty.spawn",
@@ -563,10 +569,16 @@
       }
     },
     {
+      "sleep": 3.5
+    },
+    {
       "call": "floaty.spawn",
       "params": {
         "indicator": "kiwi-shark"
       }
+    },
+    {
+      "sleep": 3.5
     },
     {
       "call": "floaty.spawn",
@@ -575,10 +587,16 @@
       }
     },
     {
+      "sleep": 3.5
+    },
+    {
       "call": "floaty.spawn",
       "params": {
         "indicator": "kiwi"
       }
+    },
+    {
+      "sleep": 3.5
     },
     {
       "call": "floaty.spawn",

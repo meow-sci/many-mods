@@ -14,7 +14,9 @@ bump into). Get it to space, then open **Mods > Floaty McFloatface**:
 * **Indicator** picks what to let go, one model per entry: Dean's Sardines A or B, a red, yellow or blue Yarn Ball,
   Half Kiwi Plushie, Great White Plushie, Kiwi Shark Plushie, Teddy Bear Plushie or Wide Dean.
 * **Size** makes the next one smaller or bigger, from 0.1x to 3x its usual size (right-click to reset to 1x).
-* **Release** lets one go in the cabin with a little push and spin. Press again for another.
+* **Release** lets one go with a little push and spin, always from the same spot between the windows. Press again
+  for another once the spot is clear: things drift away from it by themselves in a few seconds, or puff the vessel's
+  RCS to clear it faster.
 * **Clear All** takes everything loose out of that vessel.
 
 They are loose debris: light (35 to 90 g at their usual size), they bounce off the seats, panels and walls and never break. Look in

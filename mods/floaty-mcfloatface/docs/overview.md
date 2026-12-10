@@ -54,13 +54,21 @@ For each indicator part it follows the game's own `Vehicle.SpawnSubPartDebris`:
 1. `new Part(id, template)`, `PartTree.CreateFromNewPartTree`, `Vehicle.CreateVehicle` with the pod's parent body
    and orbit, a name from `pod.GenerateSplitId`, then `Parent.Children.Add`.
 2. `AddToBubble` with the pod's physics bubble (the private `_threadWorkerUpdateState`, read by reflection).
-3. Kinematic state: a spawn point from `CabinLayout.SpawnPoints` (pod frame) moved into the vessel's body frame,
-   the pod's velocity plus its rotation at that point plus a random drift up to 0.15 m/s, a random orientation and
+3. Kinematic state: `CabinLayout.SpawnPoint` (pod frame) moved into the vessel's body frame, the pod's velocity
+   plus its rotation at that point plus a push of 0.08 to 0.15 m/s (`CabinLayout.ReleaseDrift`), a random orientation and
    tumble up to 1.2 rad/s. Then `SetOnRails(false)`, `MarkAsDebris()`, a flight plan from the new orbit, and
    `UpdatePerFrameData()`.
 
-A press releases one of the chosen indicator (`CabinLayout.Indicators`, one entry per model) at the next of the
-spawn points at least 0.32 m from anything already floating in that pod. A pod on rails is
+A press releases one of the chosen indicator (`CabinLayout.Indicators`, one entry per model), always at the same
+point (`CabinLayout.SpawnPoint`, (0, 0, -0.45)): midway between the windows, about 30 cm in from the window wall,
+at the window end of the cabin's widest open air. The owner's ask (2026-12-10): fill the cabin with many more, from
+one predictable spot the player can clear with an RCS puff. It goes ahead when nothing floating in that pod is
+within 0.18 m of the point (`SpawnClearance`, times the size above 1x); otherwise the footer says something is in
+the way. The push (`ReleaseDrift`) is away from the window wall, fanned up to 60 degrees either way along the
+windows, so releases spread out instead of queueing: a random push let some stall against the kittens' helmets
+near the point, and a point 10 cm aft and nearer the wall was a pocket where they stalled every time. The open air
+is a thin slab between the instrument panel and the kittens (`gen_colliders.py`'s shapes, probed); sixteen in a row went ahead in testing
+about 15 to 25 before the spot stays busy. A pod on rails is
 woken first (`UpdateFromAnalytic` into `Situation.Maneuvering`) so it has a body to collide with.
 **Clear All** destroys the loose indicators nearest the chosen vessel (`Universe.DestroyVehicle`).
 
@@ -80,7 +88,7 @@ at 1x.
 | `assets/Meshes/FloatyCabin_Collision.glb` | Generated, host-only: the points of the pod's convex wall and kitten pieces ([colliders](colliders.md)). |
 | `assets/FloatyIndicators.xml`, `assets/Meshes/`, `assets/Textures/` | The other indicators; GLBs and PNGs written by `art/make_indicators.py`. |
 | `art/make_indicators.py` | Blender script (headless) that models and paints the indicators ([indicators](indicators.md)). |
-| `src/Core/CabinLayout.cs` | Game-free: part ids, the indicator table, tin mass, spawn points, drift limits, the hull cone. |
+| `src/Core/CabinLayout.cs` | Game-free: part ids, the indicator table, tin mass, the spawn point and release push, drift limits, the hull cone. |
 | `src/Game/Pods.cs` | Finding Floaty pods and loose indicators; pod-frame and body-frame transforms. |
 | `src/Game/IndicatorSpawner.cs` | The request queue, spawning, clearing, waking. |
 | `src/Game/FloatyRuntime.cs`, `src/Patcher.cs`, `src/Mod.cs` | State, Harmony patches, StarMap entry. |

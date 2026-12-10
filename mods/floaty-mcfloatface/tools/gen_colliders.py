@@ -342,7 +342,7 @@ def to_xml(shapes):
 def spawn_points():
     text = open(LAYOUT_FILE, encoding="utf-8").read()
     return [tuple(float(v) for v in m) for m in re.findall(
-        r"new\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)", text.split("SpawnPoints =", 1)[1].split(";", 1)[0])]
+        r"new\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)", text.split("SpawnPoint =", 1)[1].split(";", 1)[0])]
 
 
 def main():

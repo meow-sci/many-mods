@@ -11,7 +11,7 @@ status: stable
 # The choice
 
 `CabinLayout.Indicators` is the table the window's **Indicator** combo and `floaty.spawn indicator=` read: a key,
-a name and the one part a press of **Release** lets go, at the next free spawn point. One entry per model (the owner
+a name and the one part a press of **Release** lets go, at the spawn point (`CabinLayout.SpawnPoint`, see the [overview](overview.md)). One entry per model (the owner
 chose that over batches or a random variant, 2026-12-10): each sardine tin and each yarn colour is its own entry.
 
 | Key | Name | Model | Drawn size | Mass | Collider |
@@ -43,11 +43,11 @@ Two scales multiply (the owner's ask, 2026-12-10: everything but the sardines 30
   `CabinLayout.ClampIndicatorSize`) is captured with each request; `TrySpawnTin` sets `root.Scale` and calls
   `RefreshScale()` and `UpdateBounds()` on the new part before building its vessel. KSA's own part scale carries
   meshes, colliders (an owned scaled shape per `ColliderModule`) and inert mass (by volume, so a 2x teddy weighs
-  0.72 kg), and the vessel's save keeps it (`PartInstance` transform). Bigger sizes also widen the free-point
-  spacing (`MinSeparation * max(1, size)`). Right-click the slider to reset it to 1.00x.
+  0.72 kg), and the vessel's save keeps it (`PartInstance` transform). Bigger sizes also need the spawn point
+  clearer (`SpawnClearance * max(1, size)`). Right-click the slider to reset it to 1.00x.
 
 At 3x a shark is about 80 cm long; in testing a 3x teddy and shark stayed inside the hull. Much bigger and the
-spawn points (17 cm from the colliders) could start inside a wall.
+spawn point (18 cm from the colliders) could start one inside a wall.
 
 # The art pipeline
 

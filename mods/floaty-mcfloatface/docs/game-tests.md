@@ -23,7 +23,7 @@ killed by any `vehicle.spawn replace` of a crewed vessel in an earlier run), for
 | Command | Params | Result |
 | --- | --- | --- |
 | `floaty.state` | | `partsLoaded` per part id, the view switches, the spawner (`status`, `statusIsError`, `pending`, `spawnedTotal`, `wakeCount`), `windowVisible`, `windowTarget`, `windowIndicator`, `size` (the Size slider), `indicators` (key, name, part), `pods` (id, situation, onRails, controlled, loose), `loose` (id, part, situation, onRails, isDebris, mass, scale, pod, positionPod, insideHull, relativeSpeed) and the totals `looseCount`, `looseInsideHull`, `maxRelativeSpeed`. |
-| `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still`, `size` | Releases one press of an indicator (default the window's) into the vessel, or the window's target: one part, or `count` of it (1 to 6). `at` ([x, y, z] in the pod frame, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. `size` (0.1 to 3) overrides the window's Size slider. |
+| `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still`, `size` | Releases one press of an indicator (default the window's) into the vessel, or the window's target: one part at the spawn point, as a press does. `at` ([x, y, z] in the pod frame, then `count` of it, 1 to 6, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. `size` (0.1 to 3) overrides the window's Size slider. |
 | `floaty.clear` | `vehicle` | Destroys the loose indicators near that vessel, or all of them. |
 | `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator`, `size` | Sets the switches, the window's indicator, its Size slider (clamped to 0.1 to 3) and its visibility. |
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
@@ -126,12 +126,17 @@ on rails, so it cannot see the off-rails state the swap ran in; `wakeCount` show
 
 # The messages scenario
 
-`tests/game/scenarios/messages.json`, about 10 s: on `floaty-pod-1` with the window shown and Size at 3x, teddies
-are released until the cabin is full; checks the status, takes `message-shown` (the warning in the footer, one
-scrollbar: the body's) and, 2.5 s later, `message-gone` (the footer empty). The window shows footer messages and
+`tests/game/scenarios/messages.json`, about 75 s: on `floaty-pod-1` with the window shown and Size at 3x, a teddy
+is released twice in a row and the second is refused (something in the way of the spawn point); checks the status,
+takes `message-shown` (the warning in the footer, one scrollbar: the body's) and, 2.5 s later, `message-gone` (the
+footer empty). Then sixteen releases at 1x, 3.5 s apart, from the one spawn point: at least 12 must go ahead and all
+stay inside the hull (`many-more`). The `sardines` and `indicators` scenarios wait 3.5 s between back-to-back presses
+for the same reason. The window shows footer messages and
 the swap outcome for 2 s (`SpawnerWindow.MessageMilliseconds`), longer only while a release is pending; the
 harness still reads `status` after that. Both of the mod's windows pass `NoScrollbar | NoScrollWithMouse`, as KSA's
 own console windows do: `ConsoleStyle.FooterWarning` lays a footer-high `Dummy` from below the footer's padding,
 which overflows the window and gave it a second scrollbar.
 
-First run (2026-12-10, KSA 2026.11.25.5949): 26 of 26; cabin-view 123 of 123.
+First run (2026-12-10, KSA 2026.11.25.5949): 26 of 26; cabin-view 123 of 123. With the one spawn point and the
+fanned push: 16 of 16 released in three runs out of three (a random push had let 8 of 16 through in one run);
+sardines 80 of 80 and indicators 194 of 194 twice.

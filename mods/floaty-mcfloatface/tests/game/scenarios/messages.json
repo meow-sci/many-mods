@@ -1,6 +1,6 @@
 {
   "name": "messages",
-  "description": "The window's footer messages on floaty-pod-1 in a 300 km orbit: teddies released at 3x until the cabin is full; the warning shows in the footer with only the body's scrollbar (message-shown), and is gone 2.5 s later (message-gone). About 10 s.",
+  "description": "The window's releases and messages on floaty-pod-1 in a 300 km orbit: a 3x teddy released twice in a row is refused the second time (something in the way of the spawn point) with the warning in the footer and one scrollbar (message-shown), gone 2.5 s later (message-gone); then sixteen releases at 1x, 3.5 s apart, go ahead from the one spawn point between the windows (at least 12; one can be refused when something has drifted back over the spot) and all stay inside the hull (many-more). About 75 s.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -61,7 +61,7 @@
       }
     },
     {
-      "sleep": 0.2
+      "sleep": 0.3
     },
     {
       "call": "floaty.spawn",
@@ -71,37 +71,7 @@
       }
     },
     {
-      "sleep": 0.2
-    },
-    {
-      "call": "floaty.spawn",
-      "params": {
-        "indicator": "teddy",
-        "size": 3
-      }
-    },
-    {
-      "sleep": 0.2
-    },
-    {
-      "call": "floaty.spawn",
-      "params": {
-        "indicator": "teddy",
-        "size": 3
-      }
-    },
-    {
-      "sleep": 0.2
-    },
-    {
-      "call": "floaty.spawn",
-      "params": {
-        "indicator": "teddy",
-        "size": 3
-      }
-    },
-    {
-      "sleep": 0.2
+      "sleep": 0.3
     },
     {
       "call": "floaty.state",
@@ -113,7 +83,7 @@
     {
       "expect": {
         "path": "s.status",
-        "equals": "Cabin full: wait, or Clear All."
+        "equals": "Something is in the way: wait a moment, or puff it aside."
       }
     },
     {
@@ -125,6 +95,300 @@
     },
     {
       "shot": "message-gone",
+      "ui": true
+    },
+    {
+      "log": "many more: sixteen releases at 1x, 3.5 s apart, all at the one spawn point between the windows"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 1
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f0"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "wide-dean"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f1"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "shark"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f2"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi-shark"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f3"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f4"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-red"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f5"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-yellow"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f6"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-blue"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f7"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f8"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "wide-dean"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f9"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "shark"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f10"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi-shark"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f11"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f12"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f13"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "wide-dean"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f14"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-red"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.state",
+      "save": "f15"
+    },
+    {
+      "sleep": 3.2
+    },
+    {
+      "call": "floaty.state",
+      "save": "full"
+    },
+    {
+      "log": "floating ${full.looseCount}, inside the hull ${full.looseInsideHull}, fastest ${full.maxRelativeSpeed} m/s"
+    },
+    {
+      "expect": {
+        "path": "full.looseCount",
+        "min": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "full.looseInsideHull",
+        "equals": "${full.looseCount}"
+      }
+    },
+    {
+      "shot": "many-more",
       "ui": true
     },
     {

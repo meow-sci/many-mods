@@ -5,7 +5,7 @@ namespace MeowSci.FloatyMcFloatface.Core;
 /// <summary>
 /// Where the pod's cabin air is, in the pod's assembly frame (+X nose, -Z window side, +Z floor), and the ids
 /// of the content this mod defines. Game-free. tools/gen_colliders.py and tools/check_assets.py read
-/// <see cref="SpawnPoints"/> from this file and check that each one is clear of every collider.
+/// <see cref="SpawnPoint"/> from this file and check that it is clear of every collider.
 /// </summary>
 public static class CabinLayout
 {
@@ -30,18 +30,22 @@ public static class CabinLayout
     /// <summary>Mass of one tin, also authored in the part XML.</summary>
     public const double SardineMassKg = 0.06;
 
-    /// <summary>Points in open cabin air: between the seated kittens' heads in front of the instrument panel, and in
-    /// front of their laps, each at least 17 cm from every collider (a tin is 30 cm long, so it starts clear whatever
-    /// way it faces) and 35 cm from each other. The kittens' heads are big and fill most of the cabin behind them:
-    /// gen_colliders.py found no other point this clear. A press uses them in this order.</summary>
-    public static readonly (double X, double Y, double Z)[] SpawnPoints =
-    [
-        new(-0.05, 0.0, -0.50),
-        new(0.0, 0.25, -0.25),
-        new(0.0, -0.25, -0.25),
-        new(0.0, 0.36, 0.14),
-        new(0.0, -0.36, 0.14),
-    ];
+    /// <summary>Where every press lets its indicator go: in the cabin air midway between the two windows, about
+    /// 30 cm in from the window wall, 18 cm from every collider (a tin is 30 cm long, so it starts clear whatever
+    /// way it faces). One point, always the same, so the player knows which spot to clear (an RCS puff, or waiting
+    /// for the push each release gets) before releasing more. Probing gen_colliders.py's shapes, the cabin's open
+    /// air is a thin slab between the instrument panel and the kittens, widest (y within 0.3 m, z from -0.45 to
+    /// -0.15) at x = 0; this is its window end. A point 10 cm aft and nearer the wall was a pocket where releases
+    /// stalled against the kittens' helmets and blocked it.</summary>
+    public static readonly (double X, double Y, double Z) SpawnPoint = new(0.0, 0.0, -0.45);
+
+    /// <summary>How close (metres, centre to centre, times the release's size when above 1) the nearest loose
+    /// indicator may be to <see cref="SpawnPoint"/> for a release to go ahead.</summary>
+    public const double SpawnClearance = 0.18;
+
+    /// <summary>Every release (not the harness's still ones) moves away from the spawn point at least this fast
+    /// (m/s), so the spot clears itself in a few seconds.</summary>
+    public const double MinAwaySpeed = 0.08;
 
     /// <summary>The zero-g indicators the window offers, one entry per model. One press releases one of them, at the
     /// next free spawn point.</summary>
@@ -119,9 +123,15 @@ public static class CabinLayout
         return y * y + z * z < radius * radius;
     }
 
-    /// <summary>Picks the spawn point for the n-th tin of a press, cycling through the list.</summary>
-    public static (double X, double Y, double Z) SpawnPoint(int index) =>
-        SpawnPoints[((index % SpawnPoints.Length) + SpawnPoints.Length) % SpawnPoints.Length];
+    /// <summary>A release's push in the pod frame: <see cref="MinAwaySpeed"/> to <see cref="MaxDriftSpeed"/>, away
+    /// from the window wall (+Z) and fanned out up to 60 degrees either way along the windows (Y), the open air's wide
+    /// direction, so releases spread out instead of queueing behind each other; a little along X too.</summary>
+    public static (double X, double Y, double Z) ReleaseDrift(Random random)
+    {
+        var speed = MinAwaySpeed + (MaxDriftSpeed - MinAwaySpeed) * random.NextDouble();
+        var angle = (random.NextDouble() * 2 - 1) * Math.PI / 3;
+        return ((random.NextDouble() * 2 - 1) * 0.02, speed * Math.Sin(angle), speed * Math.Cos(angle));
+    }
 
     /// <summary>A uniformly random vector inside a ball of the given radius.</summary>
     public static (double X, double Y, double Z) RandomInBall(Random random, double radius)

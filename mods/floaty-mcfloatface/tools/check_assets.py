@@ -10,7 +10,7 @@
 * wall and aft-wall pieces, and a head and a body hull for each seated kitten, are present;
 * each tin weighs CabinLayout.SardineMassKg, has a crash tolerance nothing reaches, and a collider box the size of
   its mass box (the stock mesh's bounds);
-* every spawn point in CabinLayout.cs clears every collider by more than half a tin's length;
+* the spawn point in CabinLayout.cs clears every collider by more than half a tin's length;
 * the indicators (assets/FloatyIndicators.xml): every part an indicator entry in CabinLayout.cs names is defined
   once, hidden from the editor, unbreakable, 10 to 200 g, with a sphere or convex-hull collider; every mesh it
   draws or collides with is in the GLB its atlas loads (collision atlas host-only), every material and texture is
@@ -55,7 +55,7 @@ def layout():
     consts = dict(re.findall(r'const string (\w+) = "([^"]+)"', text))
     mass = float(re.search(r"SardineMassKg = ([\d.]+)", text).group(1))
     points = [tuple(float(v) for v in m) for m in re.findall(
-        r"new\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)", text.split("SpawnPoints =", 1)[1].split(";", 1)[0])]
+        r"new\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)", text.split("SpawnPoint =", 1)[1].split(";", 1)[0])]
     return consts, mass, points
 
 
@@ -305,7 +305,7 @@ def main():
             print(f"FAIL: {f}")
         sys.exit(1)
     print(f"PASS: floaty-mcfloatface content: 4 parts, {len(shapes)} pod colliders inside the hull, "
-          f"{len(points)} spawn points clear, tins {mass} kg; {indicator_parts} indicator parts, "
+          f"spawn point clear, tins {mass} kg; {indicator_parts} indicator parts, "
           f"{indicator_meshes} indicator meshes")
 
 

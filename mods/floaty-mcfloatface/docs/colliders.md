@@ -74,17 +74,17 @@ interior, prop and window-glass meshes from a KSA installation (read only), rewr
 BEGIN/END markers and writes the collision GLB. It takes about a minute. Re-run it after a KSA upgrade that moves
 or reshapes the interior, its seats or the kitten model, or changes the seated offset (a constant in the script).
 
-# Spawn points
+# The spawn point
 
-The bigger kittens fill most of the cabin behind them: only five points are 17 cm (half a tin and a margin) clear
-of every piece. They are between the kittens' heads in front of the instrument panel and in front of their laps
-(`CabinLayout.SpawnPoints`); the generator prints each one's clearance.
+The bigger kittens fill most of the cabin behind them: the open air is a thin slab between the instrument panel and
+the kittens, widest at x = 0. `CabinLayout.SpawnPoint` is its window end, 18 cm (half a tin and a margin) clear of
+every piece ([overview](overview.md)); the generator prints its clearance.
 
 # Checks
 
 `tools/check_assets.py` (CI, no game files): the host-only cabin collision atlas is declared and holds every hull's
 mesh, every shape's corners within 5 cm of the stock hull, unique keys, at least 40 shapes, the wall and aft pieces
-and the four kitten hulls, every spawn point more than half a tin's length (0.15 m) from every shape, the tins' mass
+and the four kitten hulls, the spawn point more than half a tin's length (0.15 m) from every shape, the tins' mass
 and colliders. In the game, **View > Debug > Show Physics Debug** with **Draw Colliders** shows the set as a green
 wireframe from outside the pod (it is not drawn in the IVA view); the `sardines` scenario takes that picture from the
 side and from the heat-shield end.

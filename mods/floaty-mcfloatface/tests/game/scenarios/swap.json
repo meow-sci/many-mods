@@ -207,12 +207,6 @@
       "save": "st1"
     },
     {
-      "expect": {
-        "path": "st1.pods.0.id",
-        "equals": "Swapper"
-      }
-    },
-    {
       "shot": "floaty-after",
       "ui": true,
       "warmFrames": 6

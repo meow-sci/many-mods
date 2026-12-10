@@ -26,9 +26,6 @@ namespace MeowSci.FloatyMcFloatface.Game;
 /// </remarks>
 internal sealed class IndicatorSpawner
 {
-    /// <summary>How close (metres, centre to centre) a spawn point may be to a tin already floating there.</summary>
-    private const double MinSeparation = 0.32;
-
     /// <summary>Tins further than this from every pod are not counted as any pod's.</summary>
     public const double PodReach = 25.0;
 
@@ -43,7 +40,6 @@ internal sealed class IndicatorSpawner
     private readonly List<Vehicle> _pods = new();
     private readonly List<Vehicle> _sardines = new();
     private readonly Random _random = new();
-    private int _spawnCursor;
 
     private enum Kind { Spawn, Clear }
 
@@ -100,16 +96,16 @@ internal sealed class IndicatorSpawner
         _requests.Clear();
     }
 
-    /// <summary>Queues one press of <paramref name="indicator"/> for <paramref name="pod"/>: one part, or
-    /// <paramref name="count"/> of it (the harness fills the cabin that way).</summary>
-    /// <remarks>For the harness only: <paramref name="at"/> places them at that point of the pod's frame instead
-    /// (then 0.3 m apart along Y), anywhere, even outside the pod; <paramref name="still"/> leaves out the drift.</remarks>
+    /// <summary>Queues one press of <paramref name="indicator"/> for <paramref name="pod"/>: one part, at
+    /// <see cref="CabinLayout.SpawnPoint"/>.</summary>
+    /// <remarks>For the harness only: <paramref name="at"/> places it at that point of the pod's frame instead,
+    /// anywhere, even outside the pod, and then <paramref name="count"/> of it, 0.3 m apart along Y;
+    /// <paramref name="still"/> leaves out the drift.</remarks>
     public void RequestSpawn(Vehicle pod, Indicator indicator, int count = 0, double3? at = null, bool still = false,
         double? size = null)
     {
-        if (count <= 0)
-            count = 1;
-        _requests.Enqueue(new Request(Kind.Spawn, pod, indicator, Math.Clamp(count, 1, CabinLayout.SpawnPoints.Length),
+        count = at == null ? 1 : Math.Clamp(count, 1, 6);
+        _requests.Enqueue(new Request(Kind.Spawn, pod, indicator, count,
             at, still, CabinLayout.ClampIndicatorSize(size ?? Size)));
         SetStatus($"Releasing {indicator.Name}...", false);
     }
@@ -178,32 +174,26 @@ internal sealed class IndicatorSpawner
             return;
         }
 
-        // Points still free of tins floating in this cabin.
-        var taken = new List<double3>();
-        foreach (var sardine in _sardines)
-        {
-            if (ReferenceEquals(Pods.NearestPod(sardine, _pods, PodReach), pod))
-                taken.Add(Pods.WorldToPod(pod, podPart, sardine));
-        }
         var points = new List<double3>();
         for (int i = 0; at is { } fixedPoint && i < count; i++)
             points.Add(fixedPoint + new double3(0, 0.3 * i, 0));
-        for (int i = 0; at == null && i < CabinLayout.SpawnPoints.Length && points.Count < count; i++)
+        if (at == null)
         {
-            var (x, y, z) = CabinLayout.SpawnPoint(_spawnCursor + i);
+            var (x, y, z) = CabinLayout.SpawnPoint;
             var point = new double3(x, y, z);
-            var free = true;
-            // A bigger indicator needs more room around it (smaller ones keep the usual spacing).
-            foreach (var other in taken)
-                free &= (other - point).Length() >= MinSeparation * Math.Max(1.0, size);
-            if (free)
-                points.Add(point);
-        }
-        _spawnCursor += count;
-        if (points.Count == 0)
-        {
-            SetStatus("Cabin full: wait, or Clear All.", true);
-            return;
+            // Only the spawn point has to be clear, of anything floating in this cabin; a bigger release needs
+            // more room.
+            var clearance = CabinLayout.SpawnClearance * Math.Max(1.0, size);
+            foreach (var sardine in _sardines)
+            {
+                if (ReferenceEquals(Pods.NearestPod(sardine, _pods, PodReach), pod)
+                    && (Pods.WorldToPod(pod, podPart, sardine) - point).Length() < clearance)
+                {
+                    SetStatus("Something is in the way: wait a moment, or puff it aside.", true);
+                    return;
+                }
+            }
+            points.Add(point);
         }
 
         // A pod on rails has no current physics state: bring it up to date and off rails first, as the game does
@@ -223,8 +213,8 @@ internal sealed class IndicatorSpawner
         if (failure != null)
             SetStatus($"Released {made} of {indicator.Name}; {failure}", true);
         else
-            SetStatus((made == 1 ? $"Released {indicator.Name} in {pod.Id}." : $"Released {indicator.Name} ({made}) in {pod.Id}.") +
-                      (made < count ? " (The rest of the cabin is taken.)" : ""), false);
+            SetStatus(made == 1 ? $"Released {indicator.Name} in {pod.Id}." : $"Released {indicator.Name} ({made}) in {pod.Id}.",
+                false);
     }
 
     private bool TrySpawnTin(Vehicle pod, Part podPart, PhysicsBubble bubble, string partId, double3 pointPod,
@@ -249,7 +239,7 @@ internal sealed class IndicatorSpawner
 
         // Motion: the pod's at that point (its velocity plus its spin carrying the point round), plus a little
         // drift and tumble of the tin's own, both drawn in the pod's frame.
-        var drift = still ? double3.Zero : Ball(CabinLayout.MaxDriftSpeed).Transform(podToVehicle).Transform(body2Phys);
+        var drift = still ? double3.Zero : Release().Transform(podToVehicle).Transform(body2Phys);
         var tumble = still ? double3.Zero : Ball(CabinLayout.MaxTumbleRate).Transform(podToVehicle).Transform(body2Phys);
         var position = host.Kinematic.PositionPhys + offsetBody.Transform(body2Phys);
         var velocity = host.Kinematic.VelocityPhys
@@ -357,6 +347,12 @@ internal sealed class IndicatorSpawner
     }
 
     // ---- helpers ----------------------------------------------------------------------------------
+
+    private double3 Release()
+    {
+        var (x, y, z) = CabinLayout.ReleaseDrift(_random);
+        return new double3(x, y, z);
+    }
 
     private double3 Ball(double radius)
     {
