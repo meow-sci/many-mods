@@ -55,7 +55,8 @@ internal sealed class CabinViewWindow
         }
 
         var open = true;
-        if (!ConsoleStyle.BeginWindow("floaty-cabin-view", "CABIN VIEW", Signature, ref open, initial))
+        if (!ConsoleStyle.BeginWindow("floaty-cabin-view", "CABIN VIEW", Signature, ref open, initial,
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
             return; // it has already ended the window
         try
         {

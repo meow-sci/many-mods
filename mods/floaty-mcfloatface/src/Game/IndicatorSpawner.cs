@@ -70,6 +70,10 @@ internal sealed class IndicatorSpawner
 
     public bool StatusIsError { get; private set; }
 
+    /// <summary>When <see cref="Status"/> was last set (<see cref="Environment.TickCount64"/>); the window shows it for
+    /// a short while after.</summary>
+    public long StatusTicks { get; private set; }
+
     /// <summary>Tins spawned since the game started (for the harness).</summary>
     public int SpawnedTotal { get; private set; }
 
@@ -198,7 +202,7 @@ internal sealed class IndicatorSpawner
         _spawnCursor += count;
         if (points.Count == 0)
         {
-            SetStatus("The cabin is full. Let things drift apart, or clear some.", true);
+            SetStatus("Cabin full: wait, or Clear All.", true);
             return;
         }
 
@@ -372,5 +376,6 @@ internal sealed class IndicatorSpawner
     {
         Status = status;
         StatusIsError = isError;
+        StatusTicks = Environment.TickCount64;
     }
 }

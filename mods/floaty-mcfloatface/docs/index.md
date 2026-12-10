@@ -23,4 +23,4 @@ is in [../../../docs/index.md](../../../docs/index.md).
 
 ## Validation
 
-* [Testing Floaty McFloatface in the game](game-tests.md) - The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff, cabin-view and swap scenarios check.
+* [Testing Floaty McFloatface in the game](game-tests.md) - The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff, cabin-view, swap and messages scenarios check.

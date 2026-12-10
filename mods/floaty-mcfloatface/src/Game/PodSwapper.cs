@@ -45,6 +45,9 @@ internal sealed class PodSwapper
 
     public bool StatusIsError { get; private set; }
 
+    /// <summary>When <see cref="Status"/> was last set (<see cref="Environment.TickCount64"/>).</summary>
+    public long StatusTicks { get; private set; }
+
     /// <summary>The id of the vessel <see cref="Status"/> is about (the window shows it only for that one).</summary>
     public string StatusVehicle { get; private set; } = "";
 
@@ -279,5 +282,6 @@ internal sealed class PodSwapper
     {
         Status = text;
         StatusIsError = error;
+        StatusTicks = Environment.TickCount64;
     }
 }

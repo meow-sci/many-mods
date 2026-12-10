@@ -1,0 +1,140 @@
+{
+  "name": "messages",
+  "description": "The window's footer messages on floaty-pod-1 in a 300 km orbit: teddies released at 3x until the cabin is full; the warning shows in the footer with only the body's scrollbar (message-shown), and is gone 2.5 s later (message-gone). About 10 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "floaty": true,
+        "every": false,
+        "keepAwake": false,
+        "window": true,
+        "size": 3
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "floaty-pod-1",
+        "id": "Floaty",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 300000,
+        "speed": 7726,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 10
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "size": 3
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "size": 3
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "size": 3
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "size": 3
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "size": 3
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "floaty.state",
+      "save": "s"
+    },
+    {
+      "log": "${s.status}"
+    },
+    {
+      "expect": {
+        "path": "s.status",
+        "equals": "Cabin full: wait, or Clear All."
+      }
+    },
+    {
+      "shot": "message-shown",
+      "ui": true
+    },
+    {
+      "sleep": 2.5
+    },
+    {
+      "shot": "message-gone",
+      "ui": true
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 1
+      }
+    },
+    {
+      "call": "floaty.clear"
+    }
+  ]
+}

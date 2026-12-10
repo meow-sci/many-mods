@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Floaty McFloatface in the game
-description: The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff, cabin-view and swap scenarios check.
+description: The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff, cabin-view, swap and messages scenarios check.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T02:30:00Z }
@@ -123,3 +123,15 @@ First run (2026-12-10, KSA 2026.11.25.5949): 80 of 80 steps passed; inertial spe
 before and after. Rerun on a game that already ran it, the counts and kittens still hold (a stale `swapCount` is why
 it checks `status` instead). The harness reads the pod's situation between physics steps, after the game put it back
 on rails, so it cannot see the off-rails state the swap ran in; `wakeCount` shows Keep Awake at work.
+
+# The messages scenario
+
+`tests/game/scenarios/messages.json`, about 10 s: on `floaty-pod-1` with the window shown and Size at 3x, teddies
+are released until the cabin is full; checks the status, takes `message-shown` (the warning in the footer, one
+scrollbar: the body's) and, 2.5 s later, `message-gone` (the footer empty). The window shows footer messages and
+the swap outcome for 2 s (`SpawnerWindow.MessageMilliseconds`), longer only while a release is pending; the
+harness still reads `status` after that. Both of the mod's windows pass `NoScrollbar | NoScrollWithMouse`, as KSA's
+own console windows do: `ConsoleStyle.FooterWarning` lays a footer-high `Dummy` from below the footer's padding,
+which overflows the window and gave it a second scrollbar.
+
+First run (2026-12-10, KSA 2026.11.25.5949): 26 of 26; cabin-view 123 of 123.

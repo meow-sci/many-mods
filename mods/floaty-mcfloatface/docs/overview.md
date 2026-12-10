@@ -94,7 +94,7 @@ at 1x.
 | `src/Game/AgentCommands.cs` | `floaty.*` bridge commands ([game tests](game-tests.md)). |
 | `tools/gen_colliders.py`, `tools/cabin_surface.py` | Write the collider block and its GLB by ray casting the stock interior mesh, from the interior layout and prop meshes. |
 | `tools/check_assets.py` | Game-free checks of the XML (CI). |
-| `tests/game/` | The test vehicles and the `sardines`, `indicators`, `cabin`, `puff`, `cabin-view` and `swap` scenarios. |
+| `tests/game/` | The test vehicles and the `sardines`, `indicators`, `cabin`, `puff`, `cabin-view`, `swap` and `messages` scenarios. |
 
 Shared code, compiled into this assembly: `shared/IvaRendering` (`IvaRendering.props`) and `shared/IvaCamera`
 (`IvaCamera.props`, the free camera shared with unscience's Kitchen Sink).

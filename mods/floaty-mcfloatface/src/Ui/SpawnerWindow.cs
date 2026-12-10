@@ -75,7 +75,8 @@ internal sealed class SpawnerWindow
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         var open = Visible;
         var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(56f * em, workSize.Y));
-        if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial))
+        if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial,
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
             return; // it has already ended the window
         try
         {
@@ -105,7 +106,7 @@ internal sealed class SpawnerWindow
             }
             ConsoleStyle.BeginFooter();
             var spawner = _runtime.Spawner;
-            if (spawner.Status.Length > 0)
+            if (spawner.Status.Length > 0 && (spawner.Pending > 0 || Fresh(spawner.StatusTicks)))
             {
                 if (spawner.StatusIsError) ConsoleStyle.FooterWarning(spawner.Status);
                 else ConsoleStyle.FooterStatus(spawner.Status, pending: spawner.Pending > 0);
@@ -363,11 +364,17 @@ internal sealed class SpawnerWindow
         ConsoleWidgets.ItemTooltip(kind == PodSwapper.PodKind.Floaty
             ? "Rebuild the vessel you fly with the stock Mk1 Command Pod again. The kittens stay in their seats; anything floating in the cabin is cleared."
             : "Rebuild the vessel you fly with a Floaty pod in place of its Mk1 Command Pod. The kittens stay in their seats. Only while coasting.");
-        if (swapper.Status.Length > 0 && vessel != null && swapper.StatusVehicle == vessel.Id)
+        if (swapper.Status.Length > 0 && vessel != null && swapper.StatusVehicle == vessel.Id
+            && (swapper.Pending || Fresh(swapper.StatusTicks)))
             ConsoleWidgets.ValueText(swapper.Status);
         else if (!can && reason.Length > 0 && vessel != null)
             ConsoleWidgets.ValueText(reason);
     }
+
+    /// <summary>How long a message stays in the footer or under the swap button.</summary>
+    private const long MessageMilliseconds = 2000;
+
+    private static bool Fresh(long ticks) => Environment.TickCount64 - ticks < MessageMilliseconds;
 
     private void DrawView()
     {
