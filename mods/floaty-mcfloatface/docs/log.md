@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [pod swap](pod-swap.md): the window's region is now called Capsule.
 * **Update**: [cabin view](cabin-view.md): a help line under the view buttons.
 * **Update**: [overview](overview.md), [cabin view](cabin-view.md), [game tests](game-tests.md): the window's View switches removed (their defaults kept), the switch renamed Show Cabin Viewport Window.
 * **Update**: [The cabin light and the IVA free camera](cabin.md): Place Camera in IVA's new framing, across at the spawn point.

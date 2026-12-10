@@ -333,7 +333,7 @@ internal sealed class SpawnerWindow
 
     private void DrawSwap()
     {
-        Section("Floaty Pod");
+        Section("Capsule");
         var swapper = _runtime.Swapper;
         var vessel = Program.ControlledVehicle;
         var kind = PodSwapper.KindOf(vessel);

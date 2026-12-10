@@ -26,7 +26,7 @@ through the windows from outside, or sit in the pod (IVA) and watch them drift p
 vessel's lights key, which keeps the floodlights), **Brightness** goes from dark to six times the stock light at its
 default and forty times at the top, and **Colour** opens a colour picker. **Reset Light** puts them back.
 
-**Floaty Pod**: flying a vessel with the stock Mk1 Command Pod? **Make It a Floaty Pod** swaps it for a Floaty pod
+**Capsule**: flying a vessel with the stock Mk1 Command Pod? **Make It a Floaty Pod** swaps it for a Floaty pod
 on the spot, with the same kittens in the same seats, fuel and orbit. **Swap Back to Mk1 Pod** undoes it (anything
 floating in the cabin is cleared first). It works in flight with the main engines off, not on the ground. A save
 with a Floaty pod in it needs this mod to load that vessel, so swap back before removing the mod.

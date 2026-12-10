@@ -13,7 +13,7 @@ status: stable
 The owner's ask (2026-12-10): a one-click button that swaps a default capsule part for the Floaty pod, keeping any
 kittens inside it if that is possible (removing them if not).
 
-The window's **Floaty Pod** region, at the top: **Flying** names the controlled vessel and its pod (Mk1 pod, Floaty
+The window's **Capsule** region, at the top: **Flying** names the controlled vessel and its pod (Mk1 pod, Floaty
 pod, no Mk1 pod). The button reads **Make It a Floaty Pod** for a stock pod and **Swap Back to Mk1 Pod** for a
 Floaty one; it is greyed out with the reason under it when the swap cannot run, and the outcome shows under it for
 that vessel.
