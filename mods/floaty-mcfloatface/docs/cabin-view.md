@@ -20,7 +20,8 @@ Then (same day): skin the window in the console theme, move the `<` `1`..`10` `>
 
 The Floaty window's **Show Cabin Viewport Window** switch (in the Cabin View region) opens or closes the **Cabin View** window (`src/Ui/CabinViewWindow.cs`,
 console style, `MSC-FLT` tag) beside it: the picture, then `<`, `>` and `1` to `10` in one row under it (the current
-one highlighted, each number's tooltip names it; `<` and `>` wrap); the footer names the current vantage point and
+one highlighted, each number's tooltip names it; `<` and `>` wrap), then a muted help line, "Click and drag in viewport
+to move camera"; the footer names the current vantage point and
 says "(turned)" after a drag. Its close box is the switch too. The main view stays where it is.
 
 **Drag to look.** Holding the left button on the picture and moving turns the view the way the pointer moves

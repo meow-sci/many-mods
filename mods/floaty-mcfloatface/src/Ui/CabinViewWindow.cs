@@ -44,7 +44,7 @@ internal sealed class CabinViewWindow
 
         var em = ImGui.GetFontSize();
         var pad = ConsoleStyle.ContentPaddingPx;
-        var controls = ConsoleWidgets.ButtonHeight + ImGui.GetStyle().ItemSpacing.Y;
+        var controls = ConsoleWidgets.ButtonHeight + ConsoleStyle.FrameHeightPx + 2f * ImGui.GetStyle().ItemSpacing.Y;
         var initial = new float2(CabinViews.Width + 2f * pad,
             CabinViews.Height + controls + 2f * pad + ConsoleStyle.TitlebarHeight + ConsoleStyle.FooterHeight);
         if (view.JustOpened)
@@ -76,6 +76,7 @@ internal sealed class CabinViewWindow
                     _controlsHeight = controls;
                 var pictureBottom = DrawPicture(view, viewport, _controlsHeight);
                 DrawButtons(view);
+                HelpLine(DragHint);
                 var measured = ImGui.GetItemRectMax().Y - pictureBottom;
                 if (measured > 0f)
                     _controlsHeight = MathF.Ceiling(measured);
@@ -153,6 +154,23 @@ internal sealed class CabinViewWindow
                 view.Select(i);
             ConsoleWidgets.ItemTooltip(CabinViews.All[i].Name);
         }
+    }
+
+    /// <summary>The line of help under the buttons.</summary>
+    public const string DragHint = "Click and drag in viewport to move camera";
+
+    /// <summary>One line of muted text centred across the body, as tall as a row.</summary>
+    private static void HelpLine(string text)
+    {
+        var width = ImGui.GetContentRegionAvail().X;
+        var at = ImGui.GetCursorScreenPos();
+        var height = ConsoleStyle.FrameHeightPx;
+        ConsoleStyle.PushValueFont();
+        var size = ImGui.CalcTextSize(text);
+        var pos = new float2(at.X + MathF.Max(0f, (width - size.X) * 0.5f), at.Y + (height - ImGui.GetFontSize()) * 0.5f);
+        ImGui.GetWindowDrawList().AddText(in pos, ConsoleStyle.ApplyAlpha(ConsoleStyle.TextMutedU32), text);
+        ConsoleStyle.PopFont();
+        ImGui.Dummy(new float2(width, height));
     }
 
     private static bool ViewButton(string label, string key, float2 size, bool current)
