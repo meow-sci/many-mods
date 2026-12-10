@@ -1,6 +1,6 @@
 {
   "name": "indicators",
-  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (the three yarn balls, the half kiwi, the great white, the kiwi shark, the teddy bear) spawns one of it inside the cabin as debris of the right mass; a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
+  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (the three yarn balls, the half kiwi, the great white, the kiwi shark, the teddy bear) spawns one of it inside the cabin as debris of the right mass; the Size slider scales the next one (a teddy at 2x weighs 8 times as much); a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -389,6 +389,94 @@
         "path": "teddy.loose.0.mass",
         "min": 0.089,
         "max": 0.091
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.loose.0.scale",
+        "equals": 1
+      }
+    },
+    {
+      "log": "size: the Size slider scales the next one (mesh, colliders, and mass by volume), clamped to 0.1 to 3"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 5.0
+      },
+      "save": "clamped"
+    },
+    {
+      "expect": {
+        "path": "clamped.size",
+        "equals": 3
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 2.0
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "sized"
+    },
+    {
+      "log": "${sized.status}"
+    },
+    {
+      "expect": {
+        "path": "sized.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "sized.loose.0.scale",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "sized.loose.0.mass",
+        "min": 0.71,
+        "max": 0.73
+      }
+    },
+    {
+      "expect": {
+        "path": "sized.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 1.0
+      },
+      "save": "reset"
+    },
+    {
+      "expect": {
+        "path": "reset.size",
+        "equals": 1
       }
     },
     {

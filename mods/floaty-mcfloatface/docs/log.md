@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The zero-g indicators](indicators.md), [game tests](game-tests.md): plushies and yarn drawn 1.3x by their XML (colliders moved onto the subparts), sardines unchanged; the Size slider (0.1 to 3) scales each release.
 * **Update**: [The zero-g indicators](indicators.md): the great white's fins get atlas slices sized to their span (the tail lobes' texture was stretched).
 * **Update**: [The zero-g indicators](indicators.md): the great white's body ends inside its tail fins' root.
 * **Update**: [The zero-g indicators](indicators.md), [overview](overview.md), [cabin](cabin.md) and [game tests](game-tests.md): one dropdown entry per model and one part per press; the Place Camera in IVA button; scenarios updated.

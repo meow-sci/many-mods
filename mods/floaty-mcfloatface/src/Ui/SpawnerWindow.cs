@@ -69,7 +69,7 @@ internal sealed class SpawnerWindow
         ImGui.SetNextWindowPos(viewport.WorkPos + new float2(workSize.X * 0.80f, workSize.Y * 0.18f),
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         var open = Visible;
-        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(37f * em, workSize.Y));
+        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(39.5f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial))
             return; // it has already ended the window
         try
@@ -137,6 +137,20 @@ internal sealed class SpawnerWindow
             ConsoleWidgets.EndComboControl();
         }
         ConsoleWidgets.EndRow();
+
+        // Linear 0.1 to 3; the plushies' and yarn's default size is already 1.3 times their modelled one.
+        ConsoleWidgets.BeginRow("Size");
+        var spawner = _runtime.Spawner;
+        var sizeSlider = (float)spawner.Size;
+        Span<char> sizeText = stackalloc char[16];
+        ReadOnlySpan<char> sizeValue = sizeSlider.TryFormat(sizeText, out var sizeLength, "0.00'x'") ? sizeText[..sizeLength] : "?";
+        if (ConsoleWidgets.SliderFloat("floaty_size", ref sizeSlider, (float)CabinLayout.MinIndicatorSize,
+                (float)CabinLayout.MaxIndicatorSize, sizeValue, "0.00x", pending: false))
+            spawner.Size = sizeSlider;
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.ItemTooltip("How big the next one is, times its usual size. Right-click to reset to 1.00x.");
+        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
+            spawner.Size = 1.0;
 
         ConsoleWidgets.BeginRow("Floating");
         var count = 0;

@@ -72,6 +72,14 @@ public static class CabinLayout
 
     public static bool IsLoosePart(string id) => Array.IndexOf(LooseParts, id) >= 0;
 
+    /// <summary>The window's Size slider: a scale on an indicator's default size (the plushies and yarn are drawn
+    /// 1.3 times their modelled size by their XML, the sardines as they are).</summary>
+    public const double MinIndicatorSize = 0.1, MaxIndicatorSize = 3.0;
+
+    /// <summary>Clamps a size to the slider's range (1 for anything that is not a number).</summary>
+    public static double ClampIndicatorSize(double size) =>
+        double.IsFinite(size) ? Math.Clamp(size, MinIndicatorSize, MaxIndicatorSize) : 1.0;
+
     /// <summary>Where "Place Camera in IVA" puts the free camera: in the cabin air beside window A (the +Y one), a
     /// little in from the glass and clear of every collider, looking across at the kitten in seat B. Seat B
     /// (CoreIVASpaceAGameData.xml) is at (-0.45, -0.42, -0.35), facing +X with up -Z; its kitten's eyes are 0.125 m

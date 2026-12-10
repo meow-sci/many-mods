@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Floaty McFloatface's own zero-g indicators: yarn balls (red, yellow, blue), a half-kiwi plushie, a great white
-  plushie, a kiwi-shark plushie and a teddy bear in a "Space is fun!" tee. Meshes and textures are made by art/make_indicators.py (Blender, headless):
+  plushie, a kiwi-shark plushie and a teddy bear in a "SPACE!" tee. Meshes and textures are made by art/make_indicators.py (Blender, headless):
   re-run it rather than editing the GLBs or PNGs. Each is a one-part debris vessel the window releases, like the
   sardine tins in FloatyMcFloatface.xml: a crash tolerance nothing reaches, the Hidden editor tag, a light mass.
   Mesh origins are their bounding-box centres, so masses and simple colliders sit at the part origin; the plushies
@@ -55,150 +55,52 @@
     <Diffuse Ref="FloatyMcFloatface_TeddyBear_Diffuse" /><Normal Ref="FloatyMcFloatface_TeddyBear_Normal" /><AoRoughMetal Ref="FloatyMcFloatface_TeddyBear_ORM" />
   </PbrMaterial>
 
-  <!-- One render subpart per mesh and material pair: KSA caches part models by Key. -->
+  <!-- One render subpart per mesh and material pair: KSA caches part models by Key. Each carries its indicator's
+       colliders, so the 1.3 scale the part puts on it (the drawn size; masses stay as authored) scales mesh and
+       colliders together; the window's Size slider scales the whole part on top of that at spawn. -->
   <SubPart Id="FloatyMcFloatface_Subpart_YarnBallRed">
     <Components>
       <PartModel Key="FloatyMcFloatface_Subpart_YarnBallRed_Model"><Mesh Ref="FloatyMcFloatface_YarnBall" /><Material Ref="FloatyMcFloatface_YarnBallRed_Material" /><RayTracing>Enabled</RayTracing></PartModel>
+      <Collider Key="IndicatorCollider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.032" /></Sphere>
+        </Colliders>
+      </Collider>
     </Components>
   </SubPart>
   <SubPart Id="FloatyMcFloatface_Subpart_YarnBallYellow">
     <Components>
       <PartModel Key="FloatyMcFloatface_Subpart_YarnBallYellow_Model"><Mesh Ref="FloatyMcFloatface_YarnBall" /><Material Ref="FloatyMcFloatface_YarnBallYellow_Material" /><RayTracing>Enabled</RayTracing></PartModel>
+      <Collider Key="IndicatorCollider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.032" /></Sphere>
+        </Colliders>
+      </Collider>
     </Components>
   </SubPart>
   <SubPart Id="FloatyMcFloatface_Subpart_YarnBallBlue">
     <Components>
       <PartModel Key="FloatyMcFloatface_Subpart_YarnBallBlue_Model"><Mesh Ref="FloatyMcFloatface_YarnBall" /><Material Ref="FloatyMcFloatface_YarnBallBlue_Material" /><RayTracing>Enabled</RayTracing></PartModel>
+      <Collider Key="IndicatorCollider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.032" /></Sphere>
+        </Colliders>
+      </Collider>
     </Components>
   </SubPart>
   <SubPart Id="FloatyMcFloatface_Subpart_KiwiHalf">
     <Components>
       <PartModel Key="FloatyMcFloatface_Subpart_KiwiHalf_Model"><Mesh Ref="FloatyMcFloatface_KiwiHalf" /><Material Ref="FloatyMcFloatface_KiwiHalf_Material" /><RayTracing>Enabled</RayTracing></PartModel>
-    </Components>
-  </SubPart>
-  <SubPart Id="FloatyMcFloatface_Subpart_Shark">
-    <Components>
-      <PartModel Key="FloatyMcFloatface_Subpart_Shark_Model"><Mesh Ref="FloatyMcFloatface_Shark" /><Material Ref="FloatyMcFloatface_Shark_Material" /><RayTracing>Enabled</RayTracing></PartModel>
-    </Components>
-  </SubPart>
-  <SubPart Id="FloatyMcFloatface_Subpart_KiwiShark">
-    <Components>
-      <PartModel Key="FloatyMcFloatface_Subpart_KiwiShark_Model"><Mesh Ref="FloatyMcFloatface_KiwiShark" /><Material Ref="FloatyMcFloatface_KiwiShark_Material" /><RayTracing>Enabled</RayTracing></PartModel>
-    </Components>
-  </SubPart>
-  <SubPart Id="FloatyMcFloatface_Subpart_TeddyBear">
-    <Components>
-      <PartModel Key="FloatyMcFloatface_Subpart_TeddyBear_Model"><Mesh Ref="FloatyMcFloatface_TeddyBear" /><Material Ref="FloatyMcFloatface_TeddyBear_Material" /><RayTracing>Enabled</RayTracing></PartModel>
-    </Components>
-  </SubPart>
-
-  <!-- A 6.5 cm ball of wool, 40 g, colliding as a sphere. -->
-  <Part Id="FloatyMcFloatface_Prefab_YarnBallRed" DisplayName="Yarn Ball (red)" CrashTolerance="1e12">
-    <EditorTags>
-      <EditorTag Ref="Hidden" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_YarnBallRed" />
-    </SubParts>
-    <InertMasses>
-      <SolidSphereMass>
-        <Mass Kg="0.04" />
-        <Radius M="0.032" />
-      </SolidSphereMass>
-    </InertMasses>
-    <Components>
-      <Collider Key="IndicatorCollider">
-        <Colliders>
-          <Sphere Key="Ball"><Radius M="0.032" /></Sphere>
-        </Colliders>
-      </Collider>
-    </Components>
-  </Part>
-  <Part Id="FloatyMcFloatface_Prefab_YarnBallYellow" DisplayName="Yarn Ball (yellow)" CrashTolerance="1e12">
-    <EditorTags>
-      <EditorTag Ref="Hidden" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_YarnBallYellow" />
-    </SubParts>
-    <InertMasses>
-      <SolidSphereMass>
-        <Mass Kg="0.04" />
-        <Radius M="0.032" />
-      </SolidSphereMass>
-    </InertMasses>
-    <Components>
-      <Collider Key="IndicatorCollider">
-        <Colliders>
-          <Sphere Key="Ball"><Radius M="0.032" /></Sphere>
-        </Colliders>
-      </Collider>
-    </Components>
-  </Part>
-  <Part Id="FloatyMcFloatface_Prefab_YarnBallBlue" DisplayName="Yarn Ball (blue)" CrashTolerance="1e12">
-    <EditorTags>
-      <EditorTag Ref="Hidden" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_YarnBallBlue" />
-    </SubParts>
-    <InertMasses>
-      <SolidSphereMass>
-        <Mass Kg="0.04" />
-        <Radius M="0.032" />
-      </SolidSphereMass>
-    </InertMasses>
-    <Components>
-      <Collider Key="IndicatorCollider">
-        <Colliders>
-          <Sphere Key="Ball"><Radius M="0.032" /></Sphere>
-        </Colliders>
-      </Collider>
-    </Components>
-  </Part>
-
-  <!-- Half a kiwi, plush: 6.6 cm across, 35 g. -->
-  <Part Id="FloatyMcFloatface_Prefab_KiwiHalf" DisplayName="Half Kiwi Plushie" CrashTolerance="1e12">
-    <EditorTags>
-      <EditorTag Ref="Hidden" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_KiwiHalf" />
-    </SubParts>
-    <InertMasses>
-      <SolidCuboidMass>
-        <Mass Kg="0.035" />
-        <LengthX M="0.066" />
-        <LengthY M="0.066" />
-        <LengthZ M="0.041" />
-      </SolidCuboidMass>
-    </InertMasses>
-    <Components>
       <Collider Key="IndicatorCollider">
         <Colliders>
           <ConvexHull Key="Kiwi"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiHalf" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
-  </Part>
-
-  <!-- A great white, plush: 21 cm nose to tail tip, 80 g; body, dorsal fin and tail as three hulls. -->
-  <Part Id="FloatyMcFloatface_Prefab_Shark" DisplayName="Great White Plushie" CrashTolerance="1e12">
-    <EditorTags>
-      <EditorTag Ref="Hidden" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_Shark" />
-    </SubParts>
-    <InertMasses>
-      <SolidCuboidMass>
-        <Mass Kg="0.08" />
-        <LengthX M="0.15" />
-        <LengthY M="0.05" />
-        <LengthZ M="0.06" />
-      </SolidCuboidMass>
-    </InertMasses>
+  </SubPart>
+  <SubPart Id="FloatyMcFloatface_Subpart_Shark">
     <Components>
+      <PartModel Key="FloatyMcFloatface_Subpart_Shark_Model"><Mesh Ref="FloatyMcFloatface_Shark" /><Material Ref="FloatyMcFloatface_Shark_Material" /><RayTracing>Enabled</RayTracing></PartModel>
       <Collider Key="IndicatorCollider">
         <Colliders>
           <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_SharkBody" /></ConvexHull>
@@ -207,25 +109,10 @@
         </Colliders>
       </Collider>
     </Components>
-  </Part>
-
-  <!-- The kiwi shark, plush: 12.5 cm tall, 70 g; body (with feet), snout and dorsal fin as three hulls. -->
-  <Part Id="FloatyMcFloatface_Prefab_KiwiShark" DisplayName="Kiwi Shark Plushie" CrashTolerance="1e12">
-    <EditorTags>
-      <EditorTag Ref="Hidden" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_KiwiShark" />
-    </SubParts>
-    <InertMasses>
-      <SolidCuboidMass>
-        <Mass Kg="0.07" />
-        <LengthX M="0.07" />
-        <LengthY M="0.07" />
-        <LengthZ M="0.11" />
-      </SolidCuboidMass>
-    </InertMasses>
+  </SubPart>
+  <SubPart Id="FloatyMcFloatface_Subpart_KiwiShark">
     <Components>
+      <PartModel Key="FloatyMcFloatface_Subpart_KiwiShark_Model"><Mesh Ref="FloatyMcFloatface_KiwiShark" /><Material Ref="FloatyMcFloatface_KiwiShark_Material" /><RayTracing>Enabled</RayTracing></PartModel>
       <Collider Key="IndicatorCollider">
         <Colliders>
           <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkBody" /></ConvexHull>
@@ -234,25 +121,10 @@
         </Colliders>
       </Collider>
     </Components>
-  </Part>
-
-  <!-- A teddy bear, plush, sitting: 15 cm tall, 90 g; body (with arms and legs) and head as two hulls. -->
-  <Part Id="FloatyMcFloatface_Prefab_TeddyBear" DisplayName="Teddy Bear Plushie" CrashTolerance="1e12">
-    <EditorTags>
-      <EditorTag Ref="Hidden" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_TeddyBear" />
-    </SubParts>
-    <InertMasses>
-      <SolidCuboidMass>
-        <Mass Kg="0.09" />
-        <LengthX M="0.08" />
-        <LengthY M="0.09" />
-        <LengthZ M="0.13" />
-      </SolidCuboidMass>
-    </InertMasses>
+  </SubPart>
+  <SubPart Id="FloatyMcFloatface_Subpart_TeddyBear">
     <Components>
+      <PartModel Key="FloatyMcFloatface_Subpart_TeddyBear_Model"><Mesh Ref="FloatyMcFloatface_TeddyBear" /><Material Ref="FloatyMcFloatface_TeddyBear_Material" /><RayTracing>Enabled</RayTracing></PartModel>
       <Collider Key="IndicatorCollider">
         <Colliders>
           <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_TeddyBody" /></ConvexHull>
@@ -260,5 +132,135 @@
         </Colliders>
       </Collider>
     </Components>
+  </SubPart>
+
+  <!-- A ball of wool, 6.5 cm as modelled, 8.5 cm drawn (x1.3), 40 g, colliding as a sphere. -->
+  <Part Id="FloatyMcFloatface_Prefab_YarnBallRed" DisplayName="Yarn Ball (red)" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_YarnBallRed">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass>
+        <Mass Kg="0.04" />
+        <Radius M="0.0416" />
+      </SolidSphereMass>
+    </InertMasses>
+  </Part>
+  <Part Id="FloatyMcFloatface_Prefab_YarnBallYellow" DisplayName="Yarn Ball (yellow)" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_YarnBallYellow">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass>
+        <Mass Kg="0.04" />
+        <Radius M="0.0416" />
+      </SolidSphereMass>
+    </InertMasses>
+  </Part>
+  <Part Id="FloatyMcFloatface_Prefab_YarnBallBlue" DisplayName="Yarn Ball (blue)" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_YarnBallBlue">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass>
+        <Mass Kg="0.04" />
+        <Radius M="0.0416" />
+      </SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- Half a kiwi, plush: 6.6 cm across as modelled, 8.6 cm drawn, 35 g. -->
+  <Part Id="FloatyMcFloatface_Prefab_KiwiHalf" DisplayName="Half Kiwi Plushie" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_KiwiHalf">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.035" />
+        <LengthX M="0.0858" />
+        <LengthY M="0.0858" />
+        <LengthZ M="0.0533" />
+      </SolidCuboidMass>
+    </InertMasses>
+  </Part>
+
+  <!-- A great white, plush: 21 cm nose to tail tip as modelled, 27 cm drawn, 80 g; body, dorsal fin and tail as three hulls. -->
+  <Part Id="FloatyMcFloatface_Prefab_Shark" DisplayName="Great White Plushie" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_Shark">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.08" />
+        <LengthX M="0.195" />
+        <LengthY M="0.065" />
+        <LengthZ M="0.078" />
+      </SolidCuboidMass>
+    </InertMasses>
+  </Part>
+
+  <!-- The kiwi shark, plush: 12.5 cm tall as modelled, 16 cm drawn, 70 g; body (with feet), snout and dorsal fin as three hulls. -->
+  <Part Id="FloatyMcFloatface_Prefab_KiwiShark" DisplayName="Kiwi Shark Plushie" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_KiwiShark">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.07" />
+        <LengthX M="0.091" />
+        <LengthY M="0.091" />
+        <LengthZ M="0.143" />
+      </SolidCuboidMass>
+    </InertMasses>
+  </Part>
+
+  <!-- A teddy bear, plush: 11 cm tall as modelled, 14 cm drawn, 90 g; body (with arms and feet) and head as two hulls. -->
+  <Part Id="FloatyMcFloatface_Prefab_TeddyBear" DisplayName="Teddy Bear Plushie" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_TeddyBear">
+        <Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform>
+      </SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.09" />
+        <LengthX M="0.104" />
+        <LengthY M="0.117" />
+        <LengthZ M="0.169" />
+      </SolidCuboidMass>
+    </InertMasses>
   </Part>
 </Assets>

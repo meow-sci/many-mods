@@ -48,7 +48,16 @@ internal sealed class IndicatorSpawner
     private enum Kind { Spawn, Clear }
 
     private readonly record struct Request(Kind Kind, Vehicle? Pod, Indicator? Indicator, int Count, double3? At = null,
-        bool Still = false);
+        bool Still = false, double Size = 1.0);
+
+    private double _size = 1.0;
+
+    /// <summary>The window's Size slider: what the next press scales an indicator's default size by (0.1 to 3).</summary>
+    public double Size
+    {
+        get => _size;
+        set => _size = CabinLayout.ClampIndicatorSize(value);
+    }
 
     /// <summary>
     /// Keep tins and the pods holding them off rails while the game runs at normal speed. Off by default: in testing
@@ -91,12 +100,13 @@ internal sealed class IndicatorSpawner
     /// <paramref name="count"/> of it (the harness fills the cabin that way).</summary>
     /// <remarks>For the harness only: <paramref name="at"/> places them at that point of the pod's frame instead
     /// (then 0.3 m apart along Y), anywhere, even outside the pod; <paramref name="still"/> leaves out the drift.</remarks>
-    public void RequestSpawn(Vehicle pod, Indicator indicator, int count = 0, double3? at = null, bool still = false)
+    public void RequestSpawn(Vehicle pod, Indicator indicator, int count = 0, double3? at = null, bool still = false,
+        double? size = null)
     {
         if (count <= 0)
             count = 1;
         _requests.Enqueue(new Request(Kind.Spawn, pod, indicator, Math.Clamp(count, 1, CabinLayout.SpawnPoints.Length),
-            at, still));
+            at, still, CabinLayout.ClampIndicatorSize(size ?? Size)));
         SetStatus($"Releasing {indicator.Name}...", false);
     }
 
@@ -136,7 +146,7 @@ internal sealed class IndicatorSpawner
         while (_requests.TryDequeue(out var request))
         {
             if (request.Kind == Kind.Spawn)
-                Spawn(request.Pod, request.Indicator!, request.Count, request.At, request.Still);
+                Spawn(request.Pod, request.Indicator!, request.Count, request.At, request.Still, request.Size);
             else
                 Clear(request.Pod);
         }
@@ -146,7 +156,7 @@ internal sealed class IndicatorSpawner
 
     // ---- spawning ---------------------------------------------------------------------------------
 
-    private void Spawn(Vehicle? pod, Indicator indicator, int count, double3? at, bool still)
+    private void Spawn(Vehicle? pod, Indicator indicator, int count, double3? at, bool still, double size)
     {
         if (pod is not { IsDisposed: false } || !ReferenceEquals(pod.System, Universe.CurrentSystem))
         {
@@ -179,8 +189,9 @@ internal sealed class IndicatorSpawner
             var (x, y, z) = CabinLayout.SpawnPoint(_spawnCursor + i);
             var point = new double3(x, y, z);
             var free = true;
+            // A bigger indicator needs more room around it (smaller ones keep the usual spacing).
             foreach (var other in taken)
-                free &= (other - point).Length() >= MinSeparation;
+                free &= (other - point).Length() >= MinSeparation * Math.Max(1.0, size);
             if (free)
                 points.Add(point);
         }
@@ -199,7 +210,7 @@ internal sealed class IndicatorSpawner
         string? failure = null;
         for (int i = 0; i < points.Count; i++)
         {
-            if (TrySpawnTin(pod, podPart, bubble, indicator.PartId, points[i], still, out var error))
+            if (TrySpawnTin(pod, podPart, bubble, indicator.PartId, points[i], still, size, out var error))
                 made++;
             else
                 failure ??= error;
@@ -213,7 +224,7 @@ internal sealed class IndicatorSpawner
     }
 
     private bool TrySpawnTin(Vehicle pod, Part podPart, PhysicsBubble bubble, string partId, double3 pointPod,
-        bool still, out string error)
+        bool still, double size, out string error)
     {
         error = "";
         if (Pods.Template(partId) is not { } template)
@@ -250,6 +261,14 @@ internal sealed class IndicatorSpawner
         try
         {
             root = new Part(id, template);
+            if (size != 1.0)
+            {
+                // The game's own part scale: meshes, colliders (on the subpart, under its XML scale) and the inert
+                // mass (by volume) follow it, and the vessel's save keeps it.
+                root.Scale = new double3(size, size, size);
+                root.RefreshScale();
+                root.UpdateBounds();
+            }
             root.Tree = PartTree.CreateFromNewPartTree(root);
             created = Vehicle.CreateVehicle(pod.System, tinBody2Cce, bodyRates, pod.Parent, id, root, pod.Orbit);
             pod.Parent.Children.Add(created);

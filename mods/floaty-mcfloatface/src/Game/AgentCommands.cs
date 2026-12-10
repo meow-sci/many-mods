@@ -46,6 +46,7 @@ internal static class AgentCommands
             ["windowVisible"] = runtime.Window.Visible,
             ["windowTarget"] = runtime.Window.Target(pods)?.Id,
             ["windowIndicator"] = runtime.Window.Indicator.Key,
+            ["size"] = Math.Round(runtime.Spawner.Size, 4),
             ["indicators"] = new JsonArray(CabinLayout.Indicators.Select(i => (JsonNode)new JsonObject
             {
                 ["key"] = i.Key,
@@ -78,7 +79,8 @@ internal static class AgentCommands
             "indicator:string - sardines-a, sardines-b, yarn-red, yarn-yellow, yarn-blue, kiwi, shark, kiwi-shark or teddy (default: the window's choice)",
             "count:int - how many of it (1 to 6, default 1, as one press)",
             "at:array - [x, y, z] in the pod's frame: place them there (0.3 m apart along y), even outside the pod, for close-up pictures",
-            "still:bool - no drift, tumble or random turn"])]
+            "still:bool - no drift, tumble or random turn",
+            "size:float - scale on the default size, 0.1 to 3 (default: the window's Size slider)"])]
     internal static string Spawn(string parameters)
     {
         var args = Parse(parameters);
@@ -92,7 +94,7 @@ internal static class AgentCommands
             ? new double3(a[0]!.GetValue<double>(), a[1]!.GetValue<double>(), a[2]!.GetValue<double>())
             : null;
         runtime.Spawner.RequestSpawn(pod, indicator, args["count"]?.GetValue<int>() ?? 0, at,
-            args["still"]?.GetValue<bool>() ?? false);
+            args["still"]?.GetValue<bool>() ?? false, args["size"]?.GetValue<double>());
         return State();
     }
 
@@ -204,7 +206,8 @@ internal static class AgentCommands
         Summary = "Sets the window's switches and shows or hides it. Returns floaty.state.",
         Params = ["floaty:bool - draw Floaty cabins from outside", "every:bool - draw every cabin from outside",
             "keepAwake:bool - keep loose indicators and their pod off rails", "window:bool - show the window",
-            "indicator:string - the window's indicator (a key from floaty.state's indicators)"])]
+            "indicator:string - the window's indicator (a key from floaty.state's indicators)",
+            "size:float - the window's Size slider, 0.1 to 3"])]
     internal static string View(string parameters)
     {
         var args = Parse(parameters);
@@ -213,6 +216,7 @@ internal static class AgentCommands
         if (args["every"] is { } every) runtime.ShowEveryInterior = every.GetValue<bool>();
         if (args["keepAwake"] is { } awake) runtime.Spawner.KeepAwake = awake.GetValue<bool>();
         if (args["window"] is { } window) runtime.Window.Visible = window.GetValue<bool>();
+        if (args["size"] is { } size) runtime.Spawner.Size = size.GetValue<double>();
         if (args["indicator"]?.GetValue<string>() is { } key)
             runtime.Window.Indicator = CabinLayout.FindIndicator(key) ?? throw new ArgumentException($"no indicator '{key}'");
         return State();
@@ -228,6 +232,7 @@ internal static class AgentCommands
             ["onRails"] = sardine.Situation.IsOnRails(),
             ["isDebris"] = sardine.IsDebris,
             ["mass"] = Math.Round(sardine.TotalMass, 4),
+            ["scale"] = Math.Round(sardine.Parts.Parts[0].Scale.X, 4),
         };
         if (Pods.NearestPod(sardine, pods, IndicatorSpawner.PodReach) is { } pod && Pods.FindPod(pod) is { } podPart)
         {

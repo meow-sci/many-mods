@@ -1,7 +1,7 @@
 ---
 type: Design Note
 title: The zero-g indicators
-description: The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark, teddy bear), how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
+description: The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark, teddy bear), their sizes and the Size slider, how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
 tags: [indicators, art, blender, glb, textures, parts, floaty-mcfloatface]
 resource: ../art/make_indicators.py
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T13:30:00Z }
@@ -14,18 +14,39 @@ status: stable
 a name and the one part a press of **Release** lets go, at the next free spawn point. One entry per model (the owner
 chose that over batches or a random variant, 2026-12-10): each sardine tin and each yarn colour is its own entry.
 
-| Key | Name | Model | Mass | Collider |
-| --- | --- | --- | --- | --- |
-| `sardines-a`, `sardines-b` | Dean's Sardines A, B | tin A or B (stock meshes) | 60 g | box |
-| `yarn-red`, `yarn-yellow`, `yarn-blue` | Yarn Ball (Red, Yellow, Blue) | one ball | 40 g | sphere r 3.2 cm |
-| `kiwi` | Half Kiwi Plushie | one half | 35 g | convex hull |
-| `shark` | Great White Plushie | one | 80 g | three convex hulls (body, dorsal, tail) |
-| `kiwi-shark` | Kiwi Shark Plushie | one | 70 g | three convex hulls (body with feet, snout, dorsal) |
-| `teddy` | Teddy Bear Plushie | one | 90 g | two convex hulls (body with arms and feet, head with ears and muzzle) |
+| Key | Name | Model | Drawn size | Mass | Collider |
+| --- | --- | --- | --- | --- | --- |
+| `sardines-a`, `sardines-b` | Dean's Sardines A, B | tin A or B (stock meshes) | stock tin, x1 | 60 g | box |
+| `yarn-red`, `yarn-yellow`, `yarn-blue` | Yarn Ball (Red, Yellow, Blue) | one ball | 8.5 cm (x1.3) | 40 g | sphere r 3.2 cm, scaled |
+| `kiwi` | Half Kiwi Plushie | one half | 8.6 cm across (x1.3) | 35 g | convex hull |
+| `shark` | Great White Plushie | one | 27 cm long (x1.3) | 80 g | three convex hulls (body, dorsal, tail) |
+| `kiwi-shark` | Kiwi Shark Plushie | one | 16 cm tall (x1.3) | 70 g | three convex hulls (body with feet, snout, dorsal) |
+| `teddy` | Teddy Bear Plushie | one | 14 cm tall (x1.3) | 90 g | two convex hulls (body with arms and feet, head with ears and muzzle) |
 
 Every indicator part is a one-part debris vessel (see [overview](overview.md)): `CrashTolerance="1e12"`, the
 `Hidden` editor tag, `Pods.IsLoose` recognises it by `CabinLayout.LooseParts`. Adding one: add its parts, add the
 ids to `LooseParts` and a row to `Indicators`; `check_assets.py` then checks the parts.
+
+# Size
+
+Two scales multiply (the owner's ask, 2026-12-10: everything but the sardines 30 % larger, and a slider):
+
+* **The default, in XML.** Each plushie and yarn part references its render subpart with
+  `<SubPart Key="Body" Ref="..."><Transform><Scale X="1.3" Y="1.3" Z="1.3" /></Transform></SubPart>`. A `Part` has
+  no scale attribute of its own, and a subpart's scale only reaches components *on that subpart*, so the
+  `<Collider>` lives in the subpart definition next to the `PartModel` (stock does this too: 44 Core subparts carry
+  colliders). The masses stay on the part as authored; their `InertMasses` shapes were sized up by 1.3 by hand.
+  `check_assets.py` checks the scale is a uniform `INDICATOR_SCALE` (1.3) and that no collider is left on the part.
+  The sardine tins in `FloatyMcFloatface.xml` keep no scale.
+* **The Size slider, at spawn.** `IndicatorSpawner.Size` (0.1 to 3, default 1, clamped by
+  `CabinLayout.ClampIndicatorSize`) is captured with each request; `TrySpawnTin` sets `root.Scale` and calls
+  `RefreshScale()` and `UpdateBounds()` on the new part before building its vessel. KSA's own part scale carries
+  meshes, colliders (an owned scaled shape per `ColliderModule`) and inert mass (by volume, so a 2x teddy weighs
+  0.72 kg), and the vessel's save keeps it (`PartInstance` transform). Bigger sizes also widen the free-point
+  spacing (`MinSeparation * max(1, size)`). Right-click the slider to reset it to 1.00x.
+
+At 3x a shark is about 80 cm long; in testing a 3x teddy and shark stayed inside the hull. Much bigger and the
+spawn points (17 cm from the colliders) could start inside a wall.
 
 # The art pipeline
 

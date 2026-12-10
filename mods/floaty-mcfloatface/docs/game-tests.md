@@ -18,10 +18,10 @@ the window subparts dropped).
 
 | Command | Params | Result |
 | --- | --- | --- |
-| `floaty.state` | | `partsLoaded` per part id, the view switches, the spawner (`status`, `statusIsError`, `pending`, `spawnedTotal`, `wakeCount`), `windowVisible`, `windowTarget`, `windowIndicator`, `indicators` (key, name, part), `pods` (id, situation, onRails, controlled, loose), `loose` (id, part, situation, onRails, isDebris, mass, pod, positionPod, insideHull, relativeSpeed) and the totals `looseCount`, `looseInsideHull`, `maxRelativeSpeed`. |
-| `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still` | Releases one press of an indicator (default the window's) into the vessel, or the window's target: one part, or `count` of it (1 to 6). `at` ([x, y, z] in the pod frame, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. |
+| `floaty.state` | | `partsLoaded` per part id, the view switches, the spawner (`status`, `statusIsError`, `pending`, `spawnedTotal`, `wakeCount`), `windowVisible`, `windowTarget`, `windowIndicator`, `size` (the Size slider), `indicators` (key, name, part), `pods` (id, situation, onRails, controlled, loose), `loose` (id, part, situation, onRails, isDebris, mass, scale, pod, positionPod, insideHull, relativeSpeed) and the totals `looseCount`, `looseInsideHull`, `maxRelativeSpeed`. |
+| `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still`, `size` | Releases one press of an indicator (default the window's) into the vessel, or the window's target: one part, or `count` of it (1 to 6). `at` ([x, y, z] in the pod frame, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. `size` (0.1 to 3) overrides the window's Size slider. |
 | `floaty.clear` | `vehicle` | Destroys the loose indicators near that vessel, or all of them. |
-| `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator` | Sets the switches, the window's indicator and its visibility. |
+| `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator`, `size` | Sets the switches, the window's indicator, its Size slider (clamped to 0.1 to 3) and its visibility. |
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
 | `floaty.camera` | `unlock`, `speed`, `place`, `vehicle` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
 
@@ -45,7 +45,9 @@ colliders and slowed from 0.15 m/s to about 0.01 m/s over 25 s.
 `tests/game/scenarios/indicators.json`, about 70 s: checks the seven indicator parts loaded; presses each
 yarn colour once and checks three balls, then the kiwi, shark, kiwi shark and teddy once each and checks one,
 each debris of the right mass and inside the hull; releases one teddy, kiwi
-shark, shark, kiwi half and yarn ball and checks all five are still inside after 25 s; then holds one of each still outside
+shark, shark, kiwi half and yarn ball and checks all five are still inside after 25 s; sets the Size slider to 5
+(clamped to 3), then 2, releases a teddy and checks its scale 2, mass 0.72 kg and that it is inside, and resets to 1;
+then holds one of each still outside
 the pod (`at`, `still`) and takes close-ups (`closeup-*` shots: yarn, kiwi face and skin, shark, kiwi shark face and
 back, teddy front and back) for judging models and textures; shows the window with the kiwi shark picked; clears.
 
@@ -65,4 +67,5 @@ still IVA, moves it to the hatch end looking back (`iva-free`), returns to the s
 (`iva-placed-window`, then `iva-placed` without the window), then hands the seat back.
 
 First run (2026-12-10, KSA 2026.11.25.5949): 73 of 73 steps passed. With Place Camera in IVA: 94 of 94; the
-indicators scenario 147 of 147 and the sardines scenario 77 of 77 with one part per press.
+indicators scenario 147 of 147 and the sardines scenario 77 of 77 with one part per press. With the 1.3 default size and the Size slider: indicators 164
+of 164, sardines 77 of 77, cabin 94 of 94.

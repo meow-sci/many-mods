@@ -32,6 +32,7 @@ from capsule_geometry import Box, Capsule, Cylinder, outside_hull, quat_from_xyz
 MOD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_FILE = os.path.join(MOD_DIR, "assets", "FloatyMcFloatface.xml")
 INDICATOR_FILE = os.path.join(MOD_DIR, "assets", "FloatyIndicators.xml")
+INDICATOR_SCALE = 1.3  # the plushies and yarn, drawn 30 % larger than modelled (the sardines are not)
 LAYOUT_FILE = os.path.join(MOD_DIR, "src", "Core", "CabinLayout.cs")
 BEGIN = "<!-- BEGIN generated colliders (tools/gen_colliders.py) -->"
 END = "<!-- END generated colliders -->"
@@ -159,8 +160,14 @@ def check_indicators(main_root):
         masses = [float(m.get("Kg")) for m in p.findall("InertMasses/*/Mass")]
         check(len(masses) == 1 and 0.01 <= masses[0] <= 0.2, f"{part_id}: mass {masses} not 10 to 200 g")
         sub = p.find("SubParts/SubPart")
-        check(sub is not None and sub.get("Ref") in subparts, f"{part_id}: subpart is not defined")
-        colliders = p.find("Components/Collider/Colliders")
+        if not check(sub is not None and sub.get("Ref") in subparts, f"{part_id}: subpart is not defined"):
+            continue
+        # The drawn size: the part scales its one subpart, which carries mesh and colliders alike.
+        scale = sub.find("Transform/Scale")
+        check(scale is not None and len({scale.get(a) for a in "XYZ"}) == 1 and float(scale.get("X")) == INDICATOR_SCALE,
+              f"{part_id}: its subpart needs a uniform Scale of {INDICATOR_SCALE}")
+        check(p.find("Components/Collider") is None, f"{part_id}: colliders belong on the subpart, so they scale with it")
+        colliders = subparts[sub.get("Ref")].find("Components/Collider/Colliders")
         shapes = list(colliders) if colliders is not None else []
         check(shapes and all(e.tag in ("Sphere", "ConvexHull") for e in shapes), f"{part_id}: needs sphere or hull colliders")
         for e in shapes:
