@@ -23,6 +23,8 @@ internal sealed class FloatyRuntime : IDisposable
 
     public RcsPuffer Puffer { get; } = new();
 
+    public CabinViewport CabinView { get; } = new();
+
     public SpawnerWindow Window { get; }
 
     /// <summary>Draw the cabin of every vessel carrying a Floaty pod from outside (on by default).</summary>
@@ -45,15 +47,17 @@ internal sealed class FloatyRuntime : IDisposable
     public void DrawUi() => Window.Draw();
 
     /// <summary>Every frame (after the game's frame): keeps the Floaty cabins' light on these settings, and hands the seat back
-    /// when the unlocked IVA camera's vessel or seat goes away.</summary>
+    /// when the unlocked IVA camera's vessel or seat goes away, and lets the cabin view go when its window closes.</summary>
     public void Update()
     {
         Lights.Apply();
         IvaCameraUnlock.Update();
+        CabinView.Update();
     }
 
     public void Dispose()
     {
+        CabinView.Dispose();
         Lights.Dispose();
         if (IvaForceRender.IsInstalled)
             IvaForceRender.SetRequired(Owner, false);

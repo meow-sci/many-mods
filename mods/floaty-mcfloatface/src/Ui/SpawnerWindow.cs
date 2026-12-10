@@ -11,7 +11,7 @@ namespace MeowSci.FloatyMcFloatface.Ui;
 
 /// <summary>
 /// The Floaty McFloatface window, in the game's console style: pick a vessel carrying a Floaty pod and a zero-g
-/// indicator, release it into the cabin or clear what floats there, puff the vessel's RCS so they drift, set the cabin light, put the free camera in the cabin or unlock the IVA camera, and
+/// indicator, release it into the cabin or clear what floats there, puff the vessel's RCS so they drift, set the cabin light, put the free camera in the cabin or unlock the IVA camera, open a camera window looking round the cabin from ten vantage points, and
 /// choose which cabins are drawn from outside.
 /// Game thread only.
 /// </summary>
@@ -69,11 +69,12 @@ internal sealed class SpawnerWindow
         ImGui.SetNextWindowPos(viewport.WorkPos + new float2(workSize.X * 0.80f, workSize.Y * 0.18f),
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         var open = Visible;
-        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(45f * em, workSize.Y));
+        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(52f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial))
             return; // it has already ended the window
         try
         {
+            PlaceCabinViewWindow();
             ConsoleStyle.BeginBody("floaty-body");
             ConsoleStyle.PushWidgetStyle();
             try
@@ -85,6 +86,8 @@ internal sealed class SpawnerWindow
                 DrawLight();
                 Gap();
                 DrawCamera(target);
+                Gap();
+                DrawCabinView(target);
                 Gap();
                 DrawView();
             }
@@ -296,6 +299,75 @@ internal sealed class SpawnerWindow
         if (ConsoleWidgets.Button("RETURN TO SEAT", "ReturnToSeat", size))
             IvaCameraUnlock.Disable();
         if (!enabled) ImGui.EndDisabled();
+    }
+
+    private void DrawCabinView(Vehicle? target)
+    {
+        ConsoleWidgets.RegionHeader("Cabin View");
+        var view = _runtime.CabinView;
+        var enabled = CabinViewport.IsAvailable && (target != null || view.Shown);
+
+        ConsoleWidgets.BeginRow("Cabin View");
+        var shown = view.Shown;
+        if (!enabled) ImGui.BeginDisabled();
+        if (ConsoleWidgets.Checkbox("floaty_cabin_view", ref shown, pending: false))
+        {
+            if (shown && target != null) view.Show(target);
+            else if (!shown) view.Hide();
+        }
+        UiPoints["CabinView"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
+        if (!enabled) ImGui.EndDisabled();
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.ItemTooltip("Open a camera window looking round the chosen vessel's Floaty cabin, without leaving this view.");
+
+        // < 1 2 3 ... 10 > in one row.
+        var spacing = MathF.Max(2f, ImGui.GetStyle().ItemSpacing.X * 0.5f);
+        var count = CabinViews.Count + 2;
+        var width = (ConsoleStyle.ContentAvailWidth() - (count - 1) * spacing) / count;
+        var size = new float2(MathF.Max(1f, width), ConsoleWidgets.ButtonHeight);
+        if (ViewButton("<", "ViewPrev", size, false))
+            view.Previous();
+        ConsoleWidgets.ItemTooltip("The previous vantage point.");
+        for (var i = 0; i < CabinViews.Count; i++)
+        {
+            ImGui.SameLine(0f, spacing);
+            if (ViewButton((i + 1).ToString(), "View" + (i + 1), size, i == view.Index))
+                view.Select(i);
+            ConsoleWidgets.ItemTooltip(CabinViews.All[i].Name);
+        }
+        ImGui.SameLine(0f, spacing);
+        if (ViewButton(">", "ViewNext", size, false))
+            view.Next();
+        ConsoleWidgets.ItemTooltip("The next vantage point.");
+
+        ConsoleWidgets.BeginRow("Vantage");
+        ConsoleWidgets.ValueText($"{view.Index + 1}  {view.View.Name}");
+        ConsoleWidgets.EndRow();
+        if (view.Problem.Length > 0)
+            ConsoleWidgets.ValueText(view.Problem);
+        else if (!CabinViewport.IsAvailable)
+            ConsoleWidgets.ValueText("The cabin view is unavailable (see the log).");
+    }
+
+    /// <summary>Moves a just-opened cabin view window to the left of this one, top edges level.</summary>
+    private void PlaceCabinViewWindow()
+    {
+        var view = _runtime.CabinView;
+        if (view.PlaceFrames <= 0)
+            return;
+        view.PlaceFrames--;
+        var work = ImGui.GetMainViewport().WorkPos;
+        var pos = ImGui.GetWindowPos() - new float2(CabinViews.Width + 40f, 0f);
+        ImGui.SetWindowPos("Floaty Cabin View"u8, new float2(MathF.Max(work.X, pos.X), MathF.Max(work.Y, pos.Y)));
+    }
+
+    private static bool ViewButton(string label, string key, float2 size, bool current)
+    {
+        var pressed = current
+            ? ConsoleWidgets.PrimaryButton(label, key, size)
+            : ConsoleWidgets.Button(label, key, size);
+        UiPoints[key] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
+        return pressed;
     }
 
     private void DrawView()

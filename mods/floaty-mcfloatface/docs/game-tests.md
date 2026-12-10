@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Floaty McFloatface in the game
-description: The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin and puff scenarios check.
+description: The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff and cabin-view scenarios check.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T02:30:00Z }
@@ -27,6 +27,7 @@ the service module and its transtage, which carry RCS (the pod has none), for th
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
 | `floaty.crew` | `vehicle`, `count` | Seats roster kittens (or new ones) in the pod's empty seats, as the game's crew assignment does, and returns `seated`, `results` and each seat's kitten. `vehicle.spawn` makes the pod uncrewed; the kitten colliders are there whether or not anyone sits in them. |
 | `floaty.puff` | `vehicle`, `direction`, `seconds`, `stop` | Fires the vessel's RCS as a held puff button does (`forward`, `back`, `up`, `down`, `left`, `right`; `seconds` default 0.5, at most 10), or stops it; returns `available`, `hasRcs`, `firing`, `direction`, `flag`, `puffs`, `firedSteps`, `problem`, the flight computer's `rcsMode` and `manualThrustMode`, the player's `heldFlags` and `workerFlags` (what the last physics step read). |
+| `floaty.view.cabin` | `vehicle`, `show`, `view`, `next`, `previous`, `at`, `look`, `up` | Opens (`show` true, on `vehicle` or the window's target) or closes the cabin view window, picks a vantage point (1 to 10) or steps through them, or looks from `at` at `look` (pod frame, until the next pick) to try a new one; returns `available`, `shown`, `vehicle`, `view`, `name`, `size`, `problem`. |
 | `floaty.camera` | `unlock`, `speed`, `place`, `vehicle`, `at`, `look`, `up` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target; `at`, `look` and `up`, pod-frame `[x, y, z]`, aim it elsewhere), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
 
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
@@ -86,3 +87,16 @@ then shows the window, holds the mouse button down on UP (`ui.pointer` at `float
 
 First run (2026-12-10, KSA 2026.11.25.5949): 134 of 134 steps passed; a 1 s forward puff moved the teddy 0.65 m aft
 at 0.12 m/s. Sardines 77 of 77, indicators 188 of 188 and cabin 94 of 94 with the puff hooks in.
+
+# The cabin-view scenario
+
+`tests/game/scenarios/cabin-view.json`, about 30 s: spawns `floaty-pod-1` in a 300 km orbit, seats two kittens and
+lets five indicators float still; shows the window and clicks the **Cabin View** switch (`ui.pointer` at
+`floaty.state`'s `ui.CabinView`), checks the view is shown on "Floaty" at vantage point 1 (`cabin-view-window`, the
+view window beside the Floaty window); clicks `>` (2), `<` twice (wraps to 10) and `5` (`ui.ViewNext`, `ViewPrev`,
+`View5`) and checks each (`cabin-view-5-window`); takes `cabin-view-01` to `-10`, one per vantage point (crop the
+view window, 720 x 450 at (264, 74) in a 1920 x 1080 shot, and `image sheet` them); clicks the switch again and
+checks it closed.
+
+First run (2026-12-10, KSA 2026.11.25.5949): 92 of 92 steps passed; cabin 94 of 94, puff 134 of 134, sardines 77
+of 77 and indicators 188 of 188 with the new region.

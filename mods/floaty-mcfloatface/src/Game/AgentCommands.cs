@@ -137,6 +137,50 @@ internal static class AgentCommands
         }.ToJsonString();
     }
 
+    [AgentCommand("floaty.view.cabin",
+        Summary = "Opens, moves or closes the cabin view window as the window's Cabin View switch and its < 1..10 > buttons do, and returns it: shown, vehicle, view (1 to 10), name, size [w, h], problem.",
+        Params = ["vehicle:string - vessel id (default: the window's target)", "show:bool - open or close it",
+            "view:int - vantage point 1 to 10", "next:bool - the next one", "previous:bool - the previous one",
+            "at:array - [x, y, z] pod frame: look from here instead (until the next pick)",
+            "look:array - [x, y, z] pod frame: at this", "up:array - [x, y, z] pod frame (default [0, 0, -1])"])]
+    internal static string CabinViewCommand(string parameters)
+    {
+        var args = Parse(parameters);
+        var runtime = Runtime();
+        var view = runtime.CabinView;
+        if (args["view"] is { } number)
+        {
+            var index = CabinViews.IndexOfNumber(number.GetValue<int>());
+            if (index < 0)
+                throw new ArgumentException($"no view {number} (1 to {CabinViews.Count})");
+            view.Select(index);
+        }
+        if (args["next"]?.GetValue<bool>() == true) view.Next();
+        if (args["previous"]?.GetValue<bool>() == true) view.Previous();
+        if (args["at"] is JsonArray at && args["look"] is JsonArray look)
+        {
+            static (double, double, double) V(JsonArray a) => (a[0]!.GetValue<double>(), a[1]!.GetValue<double>(), a[2]!.GetValue<double>());
+            view.Override = new CabinView("Custom", V(at), V(look), args["up"] is JsonArray up ? V(up) : (0.0, 0.0, -1.0));
+        }
+        if (args["show"] is { } show)
+        {
+            if (!show.GetValue<bool>()) view.Hide();
+            else if (!view.Show(FindPod(args, runtime)))
+                throw new InvalidOperationException(view.Problem);
+        }
+        var size = view.Size;
+        return new JsonObject
+        {
+            ["available"] = CabinViewport.IsAvailable,
+            ["shown"] = view.Shown,
+            ["vehicle"] = view.Pod?.Id,
+            ["view"] = view.Index + 1,
+            ["name"] = view.View.Name,
+            ["size"] = new JsonArray(size.X, size.Y),
+            ["problem"] = view.Problem,
+        }.ToJsonString();
+    }
+
     [AgentCommand("floaty.clear",
         Summary = "Queues removing the loose indicators of one pod, or every one. Returns floaty.state.",
         Params = ["vehicle:string - vessel id (default: all of them)"])]

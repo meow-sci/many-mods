@@ -34,6 +34,9 @@ internal static class Patcher
         // So are the RCS puff buttons: without the hook the window greys them out.
         try { runtime.Puffer.Apply(_harmony); }
         catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: RCS puff: {ex.Message}"); }
+        // And the cabin view window.
+        try { runtime.CabinView.Apply(_harmony); }
+        catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: cabin view: {ex.Message}"); }
     }
 
     public static void Unload(FloatyRuntime? runtime)
@@ -46,6 +49,8 @@ internal static class Patcher
             Try(() => runtime.Spawner.Remove(harmony), "sardine spawner");
         if (runtime != null)
             Try(() => runtime.Puffer.Remove(harmony), "RCS puff");
+        if (runtime != null)
+            Try(() => runtime.CabinView.Remove(harmony), "cabin view");
         Try(() => VehicleInteriorRender.Unpatch(harmony), "cabin render");
         Try(() => IvaForceRender.Unpatch(harmony), "every-cabin render");
         Try(() => IvaCameraUnlock.Remove(harmony), "IVA camera");

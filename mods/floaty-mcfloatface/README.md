@@ -24,6 +24,11 @@ through the windows from outside, or sit in the pod (IVA) and watch them drift p
 vessel's lights key, which keeps the floodlights), **Brightness** goes from dark to six times the stock light at its
 default and forty times at the top, and **Colour** opens a colour picker. **Reset Light** puts them back.
 
+**Cabin View**: switch it on to open a camera window looking round the cabin while you keep your own view. Pick a
+vantage point with **1** to **10**, or step through them with **<** and **>**: the windows, the instrument panel,
+between and over the kittens, the hatch, between their laps and two corners. Switch it off, or close its window,
+to put it away. It uses one of the game's four camera windows (View > Add Camera).
+
 **RCS Puff**: hold **Forward**, **Back**, **Up**, **Down**, **Left** or **Right** to fire the vessel's RCS and push
 it that way, as the seated kittens face (forward is out past the instrument panel, up is towards the windows), and
 watch everything loose drift the other way. It fires for as long as you hold the button. It switches RCS on and
