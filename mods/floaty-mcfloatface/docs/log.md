@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Create**: [The pod swap](pod-swap.md); **Update**: [The cabin view window](cabin-view.md) (the mod's own console-style window with the view buttons under the picture, drag-to-look, why it is brighter), [overview](overview.md), [game tests](game-tests.md): `floaty.swap`, `floaty.view.cabin` `yaw`/`pitch`, the `stock-pod-rcs` test vehicle and the `swap` scenario.
 * **Update**: [The zero-g indicators](indicators.md): Wide Dean's brim shallower and pulled back along the top, the face bulging more and showing its forehead.
 * **Create**: [The cabin view window](cabin-view.md); **Update**: [overview](overview.md), [game tests](game-tests.md): `floaty.view.cabin` and the `cabin-view` scenario.
 * **Update**: [The zero-g indicators](indicators.md): Wide Dean's brim thinner and sunk, the face bulging forward, so it is lit from more directions.

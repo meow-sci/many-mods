@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Floaty McFloatface in the game
-description: The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff and cabin-view scenarios check.
+description: The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff, cabin-view and swap scenarios check.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T02:30:00Z }
@@ -14,7 +14,9 @@ status: stable
 with the Floaty interior and nothing else (a copy of the stock simple capsule with its root and internal swapped and
 the window subparts dropped). `floaty-pod-rcs` is the stock Gemini 7 with its capsule and interior swapped for the
 Floaty pod and interior (from `floaty-pod-1`) and the launcher's interstage and first-stage engine dropped: the pod on
-the service module and its transtage, which carry RCS (the pod has none), for the `puff` scenario.
+the service module and its transtage, which carry RCS (the pod has none), for the `puff` scenario. `stock-pod-rcs` is
+`floaty-pod-rcs` with the stock Mk1 pod and interior ids back and no crew in its seats (the files' named kittens are
+killed by any `vehicle.spawn replace` of a crewed vessel in an earlier run), for the `swap` scenario.
 
 # Bridge commands
 
@@ -25,9 +27,10 @@ the service module and its transtage, which carry RCS (the pod has none), for th
 | `floaty.clear` | `vehicle` | Destroys the loose indicators near that vessel, or all of them. |
 | `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator`, `size` | Sets the switches, the window's indicator, its Size slider (clamped to 0.1 to 3) and its visibility. |
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
-| `floaty.crew` | `vehicle`, `count` | Seats roster kittens (or new ones) in the pod's empty seats, as the game's crew assignment does, and returns `seated`, `results` and each seat's kitten. `vehicle.spawn` makes the pod uncrewed; the kitten colliders are there whether or not anyone sits in them. |
+| `floaty.crew` | `vehicle`, `count` | Seats roster kittens (or new ones) in the empty seats of the vessel named (any vessel, a stock pod too) or the window's Floaty pod, as the game's crew assignment does, and returns `seated`, `results` and each seat's kitten. `vehicle.spawn` makes the pod uncrewed; the kitten colliders are there whether or not anyone sits in them. |
 | `floaty.puff` | `vehicle`, `direction`, `seconds`, `stop` | Fires the vessel's RCS as a held puff button does (`forward`, `back`, `up`, `down`, `left`, `right`; `seconds` default 0.5, at most 10), or stops it; returns `available`, `hasRcs`, `firing`, `direction`, `flag`, `puffs`, `firedSteps`, `problem`, the flight computer's `rcsMode` and `manualThrustMode`, the player's `heldFlags` and `workerFlags` (what the last physics step read). |
-| `floaty.view.cabin` | `vehicle`, `show`, `view`, `next`, `previous`, `at`, `look`, `up` | Opens (`show` true, on `vehicle` or the window's target) or closes the cabin view window, picks a vantage point (1 to 10) or steps through them, or looks from `at` at `look` (pod frame, until the next pick) to try a new one; returns `available`, `shown`, `vehicle`, `view`, `name`, `size`, `problem`. |
+| `floaty.view.cabin` | `vehicle`, `show`, `view`, `next`, `previous`, `at`, `look`, `up` | Opens (`show` true, on `vehicle` or the window's target) or closes the cabin view window, picks a vantage point (1 to 10) or steps through them, or looks from `at` at `look` (pod frame, until the next pick) to try a new one, or sets the drag-to-look turn (`yaw` right, `pitch` up, degrees); returns `available`, `shown`, `vehicle`, `view`, `name`, `size`, `yaw`, `pitch`, `dragging` (a drag on the picture is turning it), `problem`. |
+| `floaty.swap` | `vehicle`, `swap` | Reports on the vessel (default the controlled one) or, with `swap`, queues the Floaty Pod button's swap; returns `vehicle`, `kind` (Stock, Floaty, None), `situation`, `controlled`, `requested`, `canSwap`, `reason`, `pending`, `status`, `statusIsError`, `swapCount`, `lastBuilt`, `seats` (seat, part, kitten, kia) and the roster's `kia` and `onMissions` counts. |
 | `floaty.camera` | `unlock`, `speed`, `place`, `vehicle`, `at`, `look`, `up` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target; `at`, `look` and `up`, pod-frame `[x, y, z]`, aim it elsewhere), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
 
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
@@ -96,7 +99,27 @@ lets five indicators float still; shows the window and clicks the **Cabin View**
 view window beside the Floaty window); clicks `>` (2), `<` twice (wraps to 10) and `5` (`ui.ViewNext`, `ViewPrev`,
 `View5`) and checks each (`cabin-view-5-window`); takes `cabin-view-01` to `-10`, one per vantage point (crop the
 view window, 720 x 450 at (264, 74) in a 1920 x 1080 shot, and `image sheet` them); clicks the switch again and
-checks it closed.
+checks it closed. The `<`, numbers and `>` are in the Cabin View window, so their points (`ui.ViewNext` and so on,
+and `ui.CabinViewPicture`) are read from `floaty.state` after it opens. Drag: the pointer pressed on the picture
+and moved to `View8` and then `View10` (down and right), checked turning (`dragging`, yaw above 5, pitch below -5),
+let go (the turn stays, `cabin-view-5-turned`), and `5` clicked again snaps back to 0.
 
 First run (2026-12-10, KSA 2026.11.25.5949): 92 of 92 steps passed; cabin 94 of 94, puff 134 of 134, sardines 77
-of 77 and indicators 188 of 188 with the new region.
+of 77 and indicators 188 of 188 with the new region. With the mod's own window and drag-to-look: 123 of 123 (a drag
+across the picture turned it 48 degrees right and 43 down); the window's crop is no longer fixed, so judge the
+whole shots.
+
+# The swap scenario
+
+`tests/game/scenarios/swap.json`, about 15 s: spawns `stock-pod-rcs` as "Swapper" in a 300 km orbit, seats two
+kittens (`floaty.crew` with `vehicle`), checks it is a stock pod that can be swapped; swaps it (`floaty.swap` with
+`swap`) and checks it is now a Floaty pod with the Floaty interior, still controlled, the same kittens in the same
+seats, the roster's killed and on-mission counts unchanged; logs altitude, speeds and masses before and after; opens
+the cabin view on it (`floaty-after-cabin`); turns Keep Awake on and releases a teddy, which takes the pod off rails
+at every physics step; swaps back and checks the stock pod and interior, the same kittens, the counts and the teddy
+cleared; with the main engine switched on at full throttle (`vehicle.engine`) a swap is refused.
+
+First run (2026-12-10, KSA 2026.11.25.5949): 80 of 80 steps passed; inertial speed 8153.06 m/s and mass 9606 kg
+before and after. Rerun on a game that already ran it, the counts and kittens still hold (a stale `swapCount` is why
+it checks `status` instead). The harness reads the pod's situation between physics steps, after the game put it back
+on rails, so it cannot see the off-rails state the swap ran in; `wakeCount` shows Keep Awake at work.

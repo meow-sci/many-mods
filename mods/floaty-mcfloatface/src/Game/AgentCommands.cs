@@ -142,7 +142,9 @@ internal static class AgentCommands
         Params = ["vehicle:string - vessel id (default: the window's target)", "show:bool - open or close it",
             "view:int - vantage point 1 to 10", "next:bool - the next one", "previous:bool - the previous one",
             "at:array - [x, y, z] pod frame: look from here instead (until the next pick)",
-            "look:array - [x, y, z] pod frame: at this", "up:array - [x, y, z] pod frame (default [0, 0, -1])"])]
+            "look:array - [x, y, z] pod frame: at this", "up:array - [x, y, z] pod frame (default [0, 0, -1])",
+            "yaw:float - drag-to-look: degrees turned right from the vantage point's direction",
+            "pitch:float - drag-to-look: degrees turned up (-85 to 85)"])]
     internal static string CabinViewCommand(string parameters)
     {
         var args = Parse(parameters);
@@ -162,6 +164,8 @@ internal static class AgentCommands
             static (double, double, double) V(JsonArray a) => (a[0]!.GetValue<double>(), a[1]!.GetValue<double>(), a[2]!.GetValue<double>());
             view.Override = new CabinView("Custom", V(at), V(look), args["up"] is JsonArray up ? V(up) : (0.0, 0.0, -1.0));
         }
+        if (args["yaw"] is not null || args["pitch"] is not null)
+            view.SetLook(args["yaw"]?.GetValue<double>() ?? view.Yaw, args["pitch"]?.GetValue<double>() ?? view.Pitch);
         if (args["show"] is { } show)
         {
             if (!show.GetValue<bool>()) view.Hide();
@@ -177,7 +181,68 @@ internal static class AgentCommands
             ["view"] = view.Index + 1,
             ["name"] = view.View.Name,
             ["size"] = new JsonArray(size.X, size.Y),
+            ["yaw"] = Math.Round(view.Yaw, 3),
+            ["pitch"] = Math.Round(view.Pitch, 3),
+            ["dragging"] = runtime.CabinViewWindow.Dragging,
             ["problem"] = view.Problem,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("floaty.swap",
+        Summary = "Swaps a vessel's stock Mk1 Command Pod for a Floaty pod, or back, as the window's Floaty Pod button does (at the next physics step), or only reports. Returns: vehicle, kind (Stock, Floaty, None), situation, canSwap, reason, pending, status, statusIsError, swapCount, lastBuilt, the vessel's seats (seat, part, kitten, kia) and the roster's kia and onMissions counts.",
+        Params = ["vehicle:string - vessel id (default: the controlled vessel)", "swap:bool - queue the swap (default false: only report)"])]
+    internal static string Swap(string parameters)
+    {
+        var args = Parse(parameters);
+        var swapper = Runtime().Swapper;
+        Vehicle? vessel = Program.ControlledVehicle;
+        if (args["vehicle"]?.GetValue<string>() is { } id)
+        {
+            vessel = Universe.CurrentSystem?.Get(id) as Vehicle
+                     ?? throw new ArgumentException($"no vessel '{id}'");
+        }
+        var requested = false;
+        if (args["swap"]?.GetValue<bool>() == true)
+            requested = swapper.Request(vessel);
+        var canSwap = PodSwapper.CanSwap(vessel, out var reason);
+        var seats = new JsonArray();
+        if (vessel is { IsDisposed: false })
+        {
+            foreach (var seat in vessel.Parts.Modules.Get<IVASeat>())
+            {
+                seats.Add(new JsonObject
+                {
+                    ["seat"] = seat.TemplateId,
+                    ["part"] = seat.Parent.Template.Id,
+                    ["kitten"] = Universe.KittenRoster.Find(seat.AssignedKittenHash)?.Name,
+                    ["kia"] = Universe.KittenRoster.Find(seat.AssignedKittenHash)?.Kia,
+                });
+            }
+        }
+        var kia = 0;
+        var onMissions = 0;
+        foreach (var kitten in Universe.KittenRoster.Kittens)
+        {
+            if (kitten.Kia) kia++;
+            if (kitten.AssignedToVehicle) onMissions++;
+        }
+        return new JsonObject
+        {
+            ["vehicle"] = vessel?.Id,
+            ["kind"] = PodSwapper.KindOf(vessel).ToString(),
+            ["situation"] = vessel?.Situation.ToString(),
+            ["controlled"] = vessel != null && ReferenceEquals(vessel, Program.ControlledVehicle),
+            ["requested"] = requested,
+            ["canSwap"] = canSwap,
+            ["reason"] = reason,
+            ["pending"] = swapper.Pending,
+            ["status"] = swapper.Status,
+            ["statusIsError"] = swapper.StatusIsError,
+            ["swapCount"] = swapper.SwapCount,
+            ["lastBuilt"] = swapper.LastBuilt?.Id,
+            ["seats"] = seats,
+            ["kia"] = kia,
+            ["onMissions"] = onMissions,
         }.ToJsonString();
     }
 
@@ -278,12 +343,15 @@ internal static class AgentCommands
         node is JsonArray { Count: 3 } a ? new double3(a[0]!.GetValue<double>(), a[1]!.GetValue<double>(), a[2]!.GetValue<double>()) : null;
 
     [AgentCommand("floaty.crew",
-        Summary = "Seats kittens from the roster (making new ones if it runs short) in a pod's empty seats, as boarding does, so a test can see them against the kitten colliders. Returns the seats: seat, part, kitten.",
+        Summary = "Seats kittens from the roster (making new ones if it runs short) in a vessel's empty seats, as boarding does, so a test can see them against the kitten colliders. Returns the seats: seat, part, kitten.",
         Params = ["vehicle:string - the vessel id (default: the window's target)", "count:int - kittens to seat, default every empty seat"])]
     internal static string Crew(string parameters)
     {
         var args = Parse(parameters);
-        var pod = FindPod(args, Runtime());
+        // Any vessel named (a stock pod too, for the pod swap's test), else the window's Floaty pod.
+        var pod = args["vehicle"]?.GetValue<string>() is { } named && Universe.CurrentSystem?.Get(named) is Vehicle any
+            ? any
+            : FindPod(args, Runtime());
         var wanted = args["count"]?.GetValue<int>() ?? int.MaxValue;
         var roster = Universe.KittenRoster;
         var aboard = new HashSet<KeyHash>();

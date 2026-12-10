@@ -24,10 +24,17 @@ through the windows from outside, or sit in the pod (IVA) and watch them drift p
 vessel's lights key, which keeps the floodlights), **Brightness** goes from dark to six times the stock light at its
 default and forty times at the top, and **Colour** opens a colour picker. **Reset Light** puts them back.
 
+**Floaty Pod**: flying a vessel with the stock Mk1 Command Pod? **Make It a Floaty Pod** swaps it for a Floaty pod
+on the spot, with the same kittens in the same seats, fuel and orbit. **Swap Back to Mk1 Pod** undoes it (anything
+floating in the cabin is cleared first). It works in flight with the main engines off, not on the ground. A save
+with a Floaty pod in it needs this mod to load that vessel, so swap back before removing the mod.
+
 **Cabin View**: switch it on to open a camera window looking round the cabin while you keep your own view. Pick a
-vantage point with **1** to **10**, or step through them with **<** and **>**: the windows, the instrument panel,
-between and over the kittens, the hatch, between their laps and two corners. Switch it off, or close its window,
-to put it away. It uses one of the game's four camera windows (View > Add Camera).
+vantage point with **1** to **10** under the picture, or step through them with **<** and **>**: the windows, the
+instrument panel, between and over the kittens, the hatch, between their laps and two corners. Click and drag on the
+picture to look around from where the camera is; picking a vantage point snaps back. Switch it off, or close its
+window, to put it away. It uses one of the game's four camera windows (View > Add Camera). The cabin looks brighter
+there than in your own view: the game draws its camera windows without the cabin's shadows.
 
 **RCS Puff**: hold **Forward**, **Back**, **Up**, **Down**, **Left** or **Right** to fire the vessel's RCS and push
 it that way, as the seated kittens face (forward is out past the instrument panel, up is towards the windows), and

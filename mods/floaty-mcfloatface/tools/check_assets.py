@@ -224,12 +224,14 @@ def main():
 
     interior = part(root, consts["InteriorPartId"])
     if interior is not None:
-        check(interior.get("Parent") == "CoreIVASpaceA_Prefab_MediumCapsuleA", "the interior must inherit the stock one")
+        check(interior.get("Parent") == consts["StockInteriorPartId"],
+              "the interior must inherit the stock one (the pod swap trades one for the other)")
 
     pod = part(root, consts["PodPartId"])
     shapes = []
     if pod is not None:
-        check(pod.get("Parent") == "CoreCommandA_Prefab_MediumCapsuleVariantA", "the pod must inherit the stock Mk1 pod")
+        check(pod.get("Parent") == consts["StockPodPartId"],
+              "the pod must inherit the stock Mk1 pod (the pod swap trades one for the other)")
         removed = {s.get("Key") for s in pod.findall("SubParts/SubPart") if s.get("Modify") == "Remove"}
         check(removed == {"CoreCommandA_Subpart_MediumCapsuleWindowA", "CoreCommandA_Subpart_MediumCapsuleWindowB"},
               f"the pod must remove exactly the two window covers, removes {sorted(removed)}")

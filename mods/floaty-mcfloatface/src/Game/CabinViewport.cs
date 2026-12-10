@@ -10,20 +10,28 @@ namespace MeowSci.FloatyMcFloatface.Game;
 /// <summary>
 /// The cabin view: a camera window looking around a Floaty cabin from one of <see cref="CabinViews.All"/>, without
 /// leaving the main view. It leases one of KSA's spare secondary viewports (the windows View > Add Camera opens;
-/// <c>ViewportRegistry.TryClaimSecondaryViewport</c>), keeps KSA's own window for it, puts it in Fixed mode
-/// following the pod's vessel and marks it inside a vehicle so cabins are drawn. A prefix on
-/// <c>FixedController.OnFrame</c> writes the pose for this viewport only, from the pod part's transform in the same
-/// frame as the render camera (unscience's Hot Pursuit does the same for its part cameras). Closing KSA's window
-/// releases the lease; the window's switch follows. Main thread only.
+/// <c>ViewportRegistry.TryClaimSecondaryViewport</c>), puts it in Fixed mode following the pod's vessel and marks it
+/// inside a vehicle so cabins are drawn. A prefix on <c>FixedController.OnFrame</c> writes the pose for this viewport
+/// only, from the pod part's transform in the same frame as the render camera (unscience's Hot Pursuit does the same
+/// for its part cameras). A prefix on <c>GameViewport.DrawImGui</c> skips KSA's own window for it: the mod's
+/// console-style <see cref="Ui.CabinViewWindow"/> draws the picture instead, with the view buttons under it and
+/// drag-to-look. Main thread only.
 /// </summary>
+/// <remarks>KSA renders secondary viewports without the main view's light and shadow passes
+/// (<c>Program.RenderViewport</c> against the main frame's cascaded shadows, light compute and cloud shadows), so
+/// the cabin is lit as if the hull let all the sun in. Nothing a mod can sensibly change.</remarks>
 internal sealed class CabinViewport : IDisposable
 {
     public const string WindowName = "Floaty Cabin View";
 
     private sealed class Owner : IViewportOwner;
 
+    /// <summary>How far drag-to-look may tilt the view up or down from its vantage point's, in degrees.</summary>
+    public const double MaxPitch = 85.0;
+
     private static CabinViewport? _instance;
     private static MethodInfo? _target;
+    private static MethodInfo? _drawTarget;
 
     private readonly Owner _owner = new();
     private IGameViewport? _viewport;
@@ -41,9 +49,17 @@ internal sealed class CabinViewport : IDisposable
     /// <summary>The vessel it looks into, or null.</summary>
     public Vehicle? Pod => _viewport != null ? _pod : null;
 
-    /// <summary>Frames left in which the window moves KSA's view window beside itself (KSA opens it at the top
-    /// right, over this window); a few, as KSA draws the view window first the frame after it opens.</summary>
-    public int PlaceFrames { get; set; }
+    /// <summary>Set when the view opens; the cabin view window places itself beside the Floaty window and clears it.</summary>
+    public bool JustOpened { get; set; }
+
+    /// <summary>Drag-to-look: how far the view is turned right (yaw) and up (pitch) from the vantage point's
+    /// direction, in degrees, about the vantage point's up and right. Picking a view sets both back to 0.</summary>
+    public double Yaw { get; private set; }
+
+    public double Pitch { get; private set; }
+
+    /// <summary>The leased viewport while the view is open, for the window to draw.</summary>
+    public IGameViewport? Viewport => _viewport;
 
     /// <summary>Why it could not open, or empty.</summary>
     public string Problem { get; private set; } = "";
@@ -61,7 +77,10 @@ internal sealed class CabinViewport : IDisposable
         _target = AccessTools.Method(typeof(FixedController), nameof(FixedController.OnFrame),
                       new[] { typeof(IViewport), typeof(double) })
                   ?? throw new MissingMethodException("KSA.FixedController.OnFrame not found");
+        _drawTarget = AccessTools.Method(typeof(GameViewport), nameof(GameViewport.DrawImGui))
+                      ?? throw new MissingMethodException("KSA.GameViewport.DrawImGui not found");
         harmony.Patch(_target, prefix: new HarmonyMethod(typeof(CabinViewport), nameof(BeforeFixedFrame)));
+        harmony.Patch(_drawTarget, prefix: new HarmonyMethod(typeof(CabinViewport), nameof(BeforeDrawImGui)));
         _instance = this;
     }
 
@@ -70,7 +89,10 @@ internal sealed class CabinViewport : IDisposable
         Hide();
         if (_target != null)
             harmony.Unpatch(_target, HarmonyPatchType.Prefix, harmony.Id);
+        if (_drawTarget != null)
+            harmony.Unpatch(_drawTarget, HarmonyPatchType.Prefix, harmony.Id);
         _target = null;
+        _drawTarget = null;
         if (ReferenceEquals(_instance, this))
             _instance = null;
     }
@@ -104,7 +126,7 @@ internal sealed class CabinViewport : IDisposable
             }
             _viewport = viewport;
             Configure(viewport);
-            PlaceFrames = 3;
+            JustOpened = true;
         }
         else
         {
@@ -139,13 +161,30 @@ internal sealed class CabinViewport : IDisposable
     {
         Index = CabinViews.Wrap(index);
         Override = null;
+        Yaw = 0;
+        Pitch = 0;
+    }
+
+    /// <summary>Turns the view by a drag: <paramref name="right"/> and <paramref name="up"/> degrees.</summary>
+    public void Look(double right, double up)
+    {
+        Yaw = Math.IEEERemainder(Yaw + right, 360.0);
+        Pitch = Math.Clamp(Pitch + up, -MaxPitch, MaxPitch);
+    }
+
+    /// <summary>Sets the drag-to-look turn outright (the harness).</summary>
+    public void SetLook(double yaw, double pitch)
+    {
+        Yaw = 0;
+        Pitch = 0;
+        Look(yaw, pitch);
     }
 
     public void Next() => Select(Index + 1);
 
     public void Previous() => Select(Index - 1);
 
-    /// <summary>Every frame: lets go when KSA's window was closed (that releases the lease) or the pod is gone.</summary>
+    /// <summary>Every frame: lets go when the lease was taken back or the pod is gone.</summary>
     public void Update()
     {
         if (_viewport == null)
@@ -196,6 +235,13 @@ internal sealed class CabinViewport : IDisposable
         catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: cabin view reset: {ex.Message}"); }
     }
 
+    /// <summary>Before KSA draws a secondary viewport's own window: skipped for the cabin view's (the mod draws it).</summary>
+    private static bool BeforeDrawImGui(GameViewport __instance)
+    {
+        var view = _instance;
+        return view?._viewport is not { } ours || !ReferenceEquals(ours, __instance);
+    }
+
     /// <summary>Before KSA's Fixed camera moves a viewport: for the cabin view's, writes the pose and skips the stock
     /// update (GameViewport still bakes the camera's matrices right after).</summary>
     private static bool BeforeFixedFrame(IViewport inViewport)
@@ -231,6 +277,18 @@ internal sealed class CabinViewport : IDisposable
         if (up.LengthSquared() < 1e-12)
             return;
         up = up.Normalized();
+        if (Yaw != 0 || Pitch != 0)
+        {
+            // The camera's right is forward x up (Camera.LookAtRotation). Turn right about up, then up about the new right.
+            var right = double3.Cross(forward, up).Normalized();
+            var yaw = Yaw * Math.PI / 180.0;
+            forward = (forward * Math.Cos(yaw) + right * Math.Sin(yaw)).Normalized();
+            right = double3.Cross(forward, up).Normalized();
+            var pitch = Pitch * Math.PI / 180.0;
+            var tilted = (forward * Math.Cos(pitch) + up * Math.Sin(pitch)).Normalized();
+            up = double3.Cross(right, tilted).Normalized();
+            forward = tilted;
+        }
 
         var camera = viewport.BaseCamera;
         camera.PositionEcl = reference.EgoToEcl(at);

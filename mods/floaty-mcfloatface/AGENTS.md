@@ -14,7 +14,8 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
 - Interior drawing comes from `shared/IvaRendering/` (also unscience's). Fix it there, never in a copy.
 - The IVA free camera comes from `shared/IvaCamera/` (also unscience's Kitchen Sink). Fix it there, never in a copy.
   Floaty only adds to its copy (`IvaCameraVehicles.cs`: the vehicle lookup and `PlaceInCabin`).
-- Game state is written only from the prefix on `Universe.ExecuteNextVehicleSolvers` (`IndicatorSpawner.Step`).
+- Game state is written only from the prefixes on `Universe.ExecuteNextVehicleSolvers` (`IndicatorSpawner.Step`,
+  `PodSwapper.Swap`).
 - `ModLibrary.TryGet<PartTemplate>` always returns false in this KSA build; use `Pods.Template(id)`.
 - In-game checks: `ksa-agent --mod floaty-mcfloatface launch --build`, then
   `run mods/floaty-mcfloatface/tests/game/scenarios/sardines.json` and `indicators.json` (docs/game-tests.md; judge

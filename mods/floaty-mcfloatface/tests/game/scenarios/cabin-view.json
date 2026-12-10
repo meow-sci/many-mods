@@ -1,6 +1,6 @@
 {
   "name": "cabin-view",
-  "description": "The window's Cabin View: on floaty-pod-1 in a 300 km orbit with two kittens seated and five still indicators, the Cabin View switch opens KSA's camera window looking into the cabin (cabin-view-window); > and < cycle and wrap and a number picks (cabin-view-5-window); a picture from each of the ten vantage points (cabin-view-01 to -10); the switch closes it. About 30 s.",
+  "description": "The window's Cabin View: on floaty-pod-1 in a 300 km orbit with two kittens seated and five still indicators, the Cabin View switch opens the console-style cabin view window looking into the cabin, its < 1..10 > buttons under the picture (cabin-view-window); > and < cycle and wrap and a number picks (cabin-view-5-window); a drag on the picture turns the view from the same spot (cabin-view-5-turned) and picking a view snaps it back; a picture from each of the ten vantage points (cabin-view-01 to -10); the switch closes it. About 30 s.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -126,6 +126,12 @@
     },
     {
       "call": "floaty.view.cabin",
+      "params": {
+        "view": 1
+      }
+    },
+    {
+      "call": "floaty.view.cabin",
       "save": "c0"
     },
     {
@@ -141,7 +147,7 @@
       }
     },
     {
-      "log": "the Cabin View switch opens KSA's camera window on the cabin, beside the Floaty window"
+      "log": "the Cabin View switch opens the console-style cabin view window beside the Floaty window, its picture and the view buttons under it"
     },
     {
       "call": "ui.set",
@@ -199,6 +205,22 @@
       }
     },
     {
+      "call": "floaty.state",
+      "save": "win2"
+    },
+    {
+      "expect": {
+        "path": "win2.ui.CabinViewPicture",
+        "exists": true
+      }
+    },
+    {
+      "expect": {
+        "path": "win2.ui.View10",
+        "exists": true
+      }
+    },
+    {
       "shot": "cabin-view-window",
       "ui": true,
       "warmFrames": 6
@@ -209,8 +231,8 @@
     {
       "call": "ui.pointer",
       "params": {
-        "x": "${win.ui.ViewNext.0}",
-        "y": "${win.ui.ViewNext.1}",
+        "x": "${win2.ui.ViewNext.0}",
+        "y": "${win2.ui.ViewNext.1}",
         "click": true
       }
     },
@@ -230,8 +252,8 @@
     {
       "call": "ui.pointer",
       "params": {
-        "x": "${win.ui.ViewPrev.0}",
-        "y": "${win.ui.ViewPrev.1}",
+        "x": "${win2.ui.ViewPrev.0}",
+        "y": "${win2.ui.ViewPrev.1}",
         "click": true
       }
     },
@@ -241,8 +263,8 @@
     {
       "call": "ui.pointer",
       "params": {
-        "x": "${win.ui.ViewPrev.0}",
-        "y": "${win.ui.ViewPrev.1}",
+        "x": "${win2.ui.ViewPrev.0}",
+        "y": "${win2.ui.ViewPrev.1}",
         "click": true
       }
     },
@@ -262,8 +284,8 @@
     {
       "call": "ui.pointer",
       "params": {
-        "x": "${win.ui.View5.0}",
-        "y": "${win.ui.View5.1}",
+        "x": "${win2.ui.View5.0}",
+        "y": "${win2.ui.View5.1}",
         "click": true
       }
     },
@@ -278,6 +300,146 @@
       "expect": {
         "path": "five.view",
         "equals": 5
+      }
+    },
+    {
+      "log": "dragging on the picture turns the view right and down from the same spot; picking a view snaps back"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${win2.ui.CabinViewPicture.0}",
+        "y": "${win2.ui.CabinViewPicture.1}"
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${win2.ui.CabinViewPicture.0}",
+        "y": "${win2.ui.CabinViewPicture.1}",
+        "down": true
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${win2.ui.View8.0}",
+        "y": "${win2.ui.View8.1}"
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${win2.ui.View10.0}",
+        "y": "${win2.ui.View10.1}"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.view.cabin",
+      "save": "drag"
+    },
+    {
+      "log": "${drag}"
+    },
+    {
+      "expect": {
+        "path": "drag.dragging",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "drag.view",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "drag.yaw",
+        "min": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "drag.pitch",
+        "max": -5
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${win2.ui.View10.0}",
+        "y": "${win2.ui.View10.1}",
+        "down": false
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "floaty.view.cabin",
+      "save": "dropped"
+    },
+    {
+      "expect": {
+        "path": "dropped.dragging",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dropped.view",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "dropped.yaw",
+        "equals": "${drag.yaw}"
+      }
+    },
+    {
+      "shot": "cabin-view-5-turned",
+      "ui": true,
+      "warmFrames": 6
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${win2.ui.View5.0}",
+        "y": "${win2.ui.View5.1}",
+        "click": true
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "floaty.view.cabin",
+      "save": "snap"
+    },
+    {
+      "expect": {
+        "path": "snap.yaw",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "snap.pitch",
+        "equals": 0
       }
     },
     {

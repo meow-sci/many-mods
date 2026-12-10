@@ -15,6 +15,7 @@ internal sealed class FloatyRuntime : IDisposable
     public FloatyRuntime()
     {
         Window = new SpawnerWindow(this);
+        CabinViewWindow = new CabinViewWindow(this);
     }
 
     public IndicatorSpawner Spawner { get; } = new();
@@ -24,6 +25,10 @@ internal sealed class FloatyRuntime : IDisposable
     public RcsPuffer Puffer { get; } = new();
 
     public CabinViewport CabinView { get; } = new();
+
+    public PodSwapper Swapper { get; } = new();
+
+    public CabinViewWindow CabinViewWindow { get; }
 
     public SpawnerWindow Window { get; }
 
@@ -44,7 +49,11 @@ internal sealed class FloatyRuntime : IDisposable
         }
     }
 
-    public void DrawUi() => Window.Draw();
+    public void DrawUi()
+    {
+        Window.Draw();
+        CabinViewWindow.Draw();
+    }
 
     /// <summary>Every frame (after the game's frame): keeps the Floaty cabins' light on these settings, and hands the seat back
     /// when the unlocked IVA camera's vessel or seat goes away, and lets the cabin view go when its window closes.</summary>

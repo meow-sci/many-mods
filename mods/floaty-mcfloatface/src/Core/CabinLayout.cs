@@ -11,6 +11,11 @@ public static class CabinLayout
 {
     public const string PodPartId = "FloatyMcFloatface_Prefab_Pod";
     public const string InteriorPartId = "FloatyMcFloatface_Prefab_Interior";
+
+    /// <summary>The stock Mk1 Command Pod the Floaty pod is built on, and its interior: the pod swap trades these
+    /// for <see cref="PodPartId"/> and <see cref="InteriorPartId"/> and back.</summary>
+    public const string StockPodPartId = "CoreCommandA_Prefab_MediumCapsuleVariantA";
+    public const string StockInteriorPartId = "CoreIVASpaceA_Prefab_MediumCapsuleA";
     public const string SardinePartIdA = "FloatyMcFloatface_Prefab_DeanSardineA";
     public const string SardinePartIdB = "FloatyMcFloatface_Prefab_DeanSardineB";
     public const string YarnRedPartId = "FloatyMcFloatface_Prefab_YarnBallRed";

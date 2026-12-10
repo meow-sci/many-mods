@@ -21,7 +21,8 @@ status: stable
   great white plushie, a kiwi-shark plushie and a waving chibi teddy bear in a starry "SPACE!" graffiti tee and Wide Dean, an
   astronaut plushie with an ultra-wide helmet, original art made by `art/make_indicators.py`
   ([indicators](indicators.md)).
-* A window (**Mods > Floaty McFloatface**) that releases the chosen indicator into a chosen Floaty vessel and
+* A window (**Mods > Floaty McFloatface**) that swaps the flown vessel's stock Mk1 pod for a Floaty pod and back,
+  keeping its kittens ([pod swap](pod-swap.md)), releases the chosen indicator into a chosen Floaty vessel and
   clears everything loose there, opens a camera window looking round its cabin from ten vantage points
   ([cabin view](cabin-view.md)), puffs the vessel's RCS while a direction button is held ([RCS puff](rcs-puff.md)),
   sets the Floaty cabins' light (on or off, brightness, colour; brighter than stock
@@ -83,7 +84,8 @@ at 1x.
 | `src/Game/Pods.cs` | Finding Floaty pods and loose indicators; pod-frame and body-frame transforms. |
 | `src/Game/IndicatorSpawner.cs` | The request queue, spawning, clearing, waking. |
 | `src/Game/FloatyRuntime.cs`, `src/Patcher.cs`, `src/Mod.cs` | State, Harmony patches, StarMap entry. |
-| `src/Core/CabinViews.cs`, `src/Game/CabinViewport.cs` | The cabin view window: the ten vantage points (game-free), the leased KSA camera window and its pose ([cabin view](cabin-view.md)). |
+| `src/Core/CabinViews.cs`, `src/Game/CabinViewport.cs`, `src/Ui/CabinViewWindow.cs` | The cabin view: the ten vantage points (game-free), the leased KSA camera viewport, its pose and drag-to-look, and its console-style window ([cabin view](cabin-view.md)). |
+| `src/Game/PodSwapper.cs` | The pod swap: the vessel rebuilt from its save with the pod's and interior's ids traded ([pod swap](pod-swap.md)). |
 | `src/Core/Puff.cs`, `src/Game/RcsPuffer.cs` | The RCS puff buttons: directions in the kittens' frame (game-free), firing through the flight computer ([RCS puff](rcs-puff.md)). |
 | `src/Game/CabinLights.cs` | The Floaty cabins' light: its own copy of the light data, cleared light switch ([cabin](cabin.md)). |
 | `src/Game/IvaCameraVehicles.cs` | The vehicle lookup the shared IVA free camera asks for, and Floaty's `PlaceInCabin` addition to it. |
@@ -92,7 +94,7 @@ at 1x.
 | `src/Game/AgentCommands.cs` | `floaty.*` bridge commands ([game tests](game-tests.md)). |
 | `tools/gen_colliders.py`, `tools/cabin_surface.py` | Write the collider block and its GLB by ray casting the stock interior mesh, from the interior layout and prop meshes. |
 | `tools/check_assets.py` | Game-free checks of the XML (CI). |
-| `tests/game/` | The test vehicles and the `sardines`, `indicators`, `cabin`, `puff` and `cabin-view` scenarios. |
+| `tests/game/` | The test vehicles and the `sardines`, `indicators`, `cabin`, `puff`, `cabin-view` and `swap` scenarios. |
 
 Shared code, compiled into this assembly: `shared/IvaRendering` (`IvaRendering.props`) and `shared/IvaCamera`
 (`IvaCamera.props`, the free camera shared with unscience's Kitchen Sink).

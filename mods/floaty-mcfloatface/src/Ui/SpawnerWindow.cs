@@ -11,8 +11,10 @@ namespace MeowSci.FloatyMcFloatface.Ui;
 
 /// <summary>
 /// The Floaty McFloatface window, in the game's console style: pick a vessel carrying a Floaty pod and a zero-g
-/// indicator, release it into the cabin or clear what floats there, puff the vessel's RCS so they drift, set the cabin light, put the free camera in the cabin or unlock the IVA camera, open a camera window looking round the cabin from ten vantage points, and
-/// choose which cabins are drawn from outside.
+/// indicator, release it into the cabin or clear what floats there, puff the vessel's RCS so they drift, set the cabin
+/// light, put the free camera in the cabin or unlock the IVA camera, open the cabin view window
+/// (<see cref="CabinViewWindow"/>), swap the flown vessel's stock Mk1 pod for a Floaty one and back, and choose which
+/// cabins are drawn from outside.
 /// Game thread only.
 /// </summary>
 internal sealed class SpawnerWindow
@@ -32,6 +34,9 @@ internal sealed class SpawnerWindow
     public SpawnerWindow(FloatyRuntime runtime) => _runtime = runtime;
 
     public bool Visible { get; set; }
+
+    /// <summary>The window's top-left corner as last drawn, or null before it was (the cabin view opens beside it).</summary>
+    public float2? LastPos { get; private set; }
 
     public void Toggle() => Visible = !Visible;
 
@@ -69,16 +74,18 @@ internal sealed class SpawnerWindow
         ImGui.SetNextWindowPos(viewport.WorkPos + new float2(workSize.X * 0.80f, workSize.Y * 0.18f),
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         var open = Visible;
-        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(52f * em, workSize.Y));
+        var initial = new float2(MathF.Min(26f * em, workSize.X), MathF.Min(56f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("floaty-mcfloatface", "FLOATY MCFLOATFACE", Signature, ref open, initial))
             return; // it has already ended the window
         try
         {
-            PlaceCabinViewWindow();
+            LastPos = ImGui.GetWindowPos();
             ConsoleStyle.BeginBody("floaty-body");
             ConsoleStyle.PushWidgetStyle();
             try
             {
+                DrawSwap();
+                Gap();
                 DrawIndicators(target);
                 Gap();
                 DrawPuff(target);
@@ -318,56 +325,48 @@ internal sealed class SpawnerWindow
         UiPoints["CabinView"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
         if (!enabled) ImGui.EndDisabled();
         ConsoleWidgets.EndRow();
-        ConsoleWidgets.ItemTooltip("Open a camera window looking round the chosen vessel's Floaty cabin, without leaving this view.");
+        ConsoleWidgets.ItemTooltip("Open a camera window looking round the chosen vessel's Floaty cabin, without leaving this view. Pick the vantage point under its picture; drag on the picture to look around.");
 
-        // < 1 2 3 ... 10 > in one row.
-        var spacing = MathF.Max(2f, ImGui.GetStyle().ItemSpacing.X * 0.5f);
-        var count = CabinViews.Count + 2;
-        var width = (ConsoleStyle.ContentAvailWidth() - (count - 1) * spacing) / count;
-        var size = new float2(MathF.Max(1f, width), ConsoleWidgets.ButtonHeight);
-        if (ViewButton("<", "ViewPrev", size, false))
-            view.Previous();
-        ConsoleWidgets.ItemTooltip("The previous vantage point.");
-        for (var i = 0; i < CabinViews.Count; i++)
-        {
-            ImGui.SameLine(0f, spacing);
-            if (ViewButton((i + 1).ToString(), "View" + (i + 1), size, i == view.Index))
-                view.Select(i);
-            ConsoleWidgets.ItemTooltip(CabinViews.All[i].Name);
-        }
-        ImGui.SameLine(0f, spacing);
-        if (ViewButton(">", "ViewNext", size, false))
-            view.Next();
-        ConsoleWidgets.ItemTooltip("The next vantage point.");
-
-        ConsoleWidgets.BeginRow("Vantage");
-        ConsoleWidgets.ValueText($"{view.Index + 1}  {view.View.Name}");
-        ConsoleWidgets.EndRow();
         if (view.Problem.Length > 0)
             ConsoleWidgets.ValueText(view.Problem);
         else if (!CabinViewport.IsAvailable)
             ConsoleWidgets.ValueText("The cabin view is unavailable (see the log).");
     }
 
-    /// <summary>Moves a just-opened cabin view window to the left of this one, top edges level.</summary>
-    private void PlaceCabinViewWindow()
+    private void DrawSwap()
     {
-        var view = _runtime.CabinView;
-        if (view.PlaceFrames <= 0)
-            return;
-        view.PlaceFrames--;
-        var work = ImGui.GetMainViewport().WorkPos;
-        var pos = ImGui.GetWindowPos() - new float2(CabinViews.Width + 40f, 0f);
-        ImGui.SetWindowPos("Floaty Cabin View"u8, new float2(MathF.Max(work.X, pos.X), MathF.Max(work.Y, pos.Y)));
-    }
+        ConsoleWidgets.RegionHeader("Floaty Pod");
+        var swapper = _runtime.Swapper;
+        var vessel = Program.ControlledVehicle;
+        var kind = PodSwapper.KindOf(vessel);
 
-    private static bool ViewButton(string label, string key, float2 size, bool current)
-    {
-        var pressed = current
-            ? ConsoleWidgets.PrimaryButton(label, key, size)
-            : ConsoleWidgets.Button(label, key, size);
-        UiPoints[key] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
-        return pressed;
+        ConsoleWidgets.BeginRow("Flying");
+        ConsoleWidgets.ValueText(vessel == null ? "Nothing"
+            : kind switch
+            {
+                PodSwapper.PodKind.Floaty => $"{vessel.Id}  (Floaty pod)",
+                PodSwapper.PodKind.Stock => $"{vessel.Id}  (Mk1 pod)",
+                _ => $"{vessel.Id}  (no Mk1 pod)",
+            });
+        ConsoleWidgets.EndRow();
+
+        var can = PodSwapper.CanSwap(vessel, out var reason) && !swapper.Pending;
+        var size = new float2(MathF.Max(1f, ConsoleStyle.ContentAvailWidth()), ConsoleWidgets.ButtonHeight);
+        if (!can) ImGui.BeginDisabled();
+        var pressed = kind == PodSwapper.PodKind.Floaty
+            ? ConsoleWidgets.Button("SWAP BACK TO MK1 POD", "SwapPod", size)
+            : ConsoleWidgets.PrimaryButton("MAKE IT A FLOATY POD", "SwapPod", size);
+        UiPoints["SwapPod"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
+        if (!can) ImGui.EndDisabled();
+        if (pressed && can)
+            swapper.Request(vessel);
+        ConsoleWidgets.ItemTooltip(kind == PodSwapper.PodKind.Floaty
+            ? "Rebuild the vessel you fly with the stock Mk1 Command Pod again. The kittens stay in their seats; anything floating in the cabin is cleared."
+            : "Rebuild the vessel you fly with a Floaty pod in place of its Mk1 Command Pod. The kittens stay in their seats. Only while coasting.");
+        if (swapper.Status.Length > 0 && vessel != null && swapper.StatusVehicle == vessel.Id)
+            ConsoleWidgets.ValueText(swapper.Status);
+        else if (!can && reason.Length > 0 && vessel != null)
+            ConsoleWidgets.ValueText(reason);
     }
 
     private void DrawView()

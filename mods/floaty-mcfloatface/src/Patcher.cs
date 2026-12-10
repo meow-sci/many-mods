@@ -37,6 +37,9 @@ internal static class Patcher
         // And the cabin view window.
         try { runtime.CabinView.Apply(_harmony); }
         catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: cabin view: {ex.Message}"); }
+        // And the pod swap.
+        try { runtime.Swapper.Apply(_harmony); }
+        catch (Exception ex) { Console.WriteLine($"floaty-mcfloatface: pod swap: {ex.Message}"); }
     }
 
     public static void Unload(FloatyRuntime? runtime)
@@ -51,6 +54,8 @@ internal static class Patcher
             Try(() => runtime.Puffer.Remove(harmony), "RCS puff");
         if (runtime != null)
             Try(() => runtime.CabinView.Remove(harmony), "cabin view");
+        if (runtime != null)
+            Try(() => runtime.Swapper.Remove(harmony), "pod swap");
         Try(() => VehicleInteriorRender.Unpatch(harmony), "cabin render");
         Try(() => IvaForceRender.Unpatch(harmony), "every-cabin render");
         Try(() => IvaCameraUnlock.Remove(harmony), "IVA camera");
