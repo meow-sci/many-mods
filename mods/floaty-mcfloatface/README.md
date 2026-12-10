@@ -2,7 +2,7 @@
 
 A Mk1 pod you can see into, and zero-g indicators that float and bounce around its cabin like the plush toy in a
 real spacecraft: tins of Dean's sardines, balls of yarn (red, yellow, blue), a half-kiwi plushie, a great white
-plushie, a kiwi-shark plushie and a waving teddy bear with big round paws in a starry "Space is fun!" tee.
+plushie, a kiwi-shark plushie and a waving chibi teddy bear in a starry "SPACE!" tee.
 
 ## Using it
 

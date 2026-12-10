@@ -20,7 +20,7 @@ a name and the batch of part ids one press of **Release** lets go (one part per 
 | `kiwi` | Half Kiwi Plushie | two halves | 35 g | convex hull |
 | `shark` | Great White Plushie | one | 80 g | three convex hulls (body, dorsal, tail) |
 | `kiwi-shark` | Kiwi Shark Plushie | one | 70 g | three convex hulls (body with feet, snout, dorsal) |
-| `teddy` | Teddy Bear Plushie | one | 90 g | two convex hulls (body with arms and legs, head with ears and muzzle) |
+| `teddy` | Teddy Bear Plushie | one | 90 g | two convex hulls (body with arms and feet, head with ears and muzzle) |
 
 Every indicator part is a one-part debris vessel (see [overview](overview.md)): `CrashTolerance="1e12"`, the
 `Hidden` editor tag, `Pods.IsLoose` recognises it by `CabinLayout.LooseParts`. Adding one: add its parts, add the
@@ -47,24 +47,40 @@ own UV island), paints the textures with numpy and writes:
   B metal) linear. Yarn shares one normal and ORM map across three diffuse colours.
 * `art/previews/*.png` (git-ignored): EEVEE studio renders for a quick look before going in game.
 
-**The teddy** is a cartoon plush: short arms and legs that are thin where they leave the body and swell into big
-round paws and feet (`limb()`: a neck radius up to where the limb leaves the body, a smooth flare, then a ball end;
-the sole and paw pads sit on the balls), one arm up waving, a cap sleeve at each shoulder.
+**The teddy** is a chibi cartoon plush, shaped over a dozen render rounds with the owner: a small round tummy
+(`TEDDY_T` sizes the torso and everything on it: tee, hems, print, stars), a big head (`TEDDY_HEAD_K` sizes the head
+alone; the eyes, ears, muzzle and nose keep their sizes and sit on its surface by direction), tall oval bead eyes, a
+small button nose, mismatched ears (one bigger and flopping out, turned forward; one smaller, upright, turned back).
+The arms are `limb()`s: thin under a cap sleeve where they leave the body (found from the torso's shape), then one
+straight taper that meets a round paw tangentially, so there is no kink. `arm_len` and `arm_wide` scale an arm's
+reach and its thickness, paw and sleeve; a taper needs at least paw + sqrt(paw^2 - neck^2) of reach, and a shorter
+reach is clamped (and reported) because the paw would otherwise sink into the shoulder as a plain bulb. One arm waves.
+The legs are plain fur balls under the tummy, pointing down and splayed apart, sunk a third into the body (a short
+tube there showed a seam ring where it met the torso).
+
+**Fur, ears, muzzle.** The fur is light caramel with the kiwi shark's grainy stipple (`kiwi_skin`'s offset noise in
+colour and height); the ear fronts are a darker brown; the muzzle a lighter sand, so it keeps an edge. Every part
+needs its own patch of the atlas with about as many texels per millimetre along as around: a limb lofted over a long
+thin strip (512 texels along, 41 around) smeared the stipple into streaks, so each arm has a 123 x 164 patch and each
+foot a 256 x 123 one.
 
 **Its tee** is a deep-space print all round: navy jersey with soft violet nebula waves (periodic round the body, so
 no seam), about 230 stars of a few tints and sizes and two dozen four-point twinkles with long thin rays and a halo
 (`starfield()`, sized in metres on the body because the atlas texel is wider round the torso than it is tall).
-On it, front and back, white bubble-letter graffiti: "SPACE" big, "is fun!" below with a star for the i's dot.
-`shirt_print()` lays out Blender's built-in font (Inter, OFL) letter by letter, leaning (`shear`), fattened with the
-curve's `offset` into bubble letters, tucked into each other, and both lines tilted up to the right at one angle with
-every letter on its line's baseline (a first version that bounced and tilted single letters looked misaligned).
-It renders two coverage layers (workbench, orthographic, `art/previews/_shirt_print_*.png`): the fill, and the
-outline (the same letters fattened 1.1 mm more). `teddy_textures()` wraps them round the torso front and back by angle
-at the print centre's radius (every upright stroke stays on one meridian; arc length at each height fanned the
+On it, front and back, white bubble-letter graffiti: "SPACE!". `shirt_print()` lays out Blender's built-in font
+(Inter, OFL) letter by letter, leaning (`shear`), fattened with the curve's `offset` into bubble letters, tucked into
+each other, the line tilted up to the right with every letter on its baseline (a first version that bounced and
+tilted single letters looked misaligned). It renders two coverage layers (workbench, orthographic,
+`art/previews/_shirt_print_*.png`): the fill, and the outline (the same letters fattened more). The print is framed on
+its own extent and centred on `TEDDY_PRINT_Z`. `teddy_textures()` wraps the layers round the torso front and back by
+angle at the print centre's radius (every upright stroke stays on one meridian; arc length at each height fanned the
 letters out where the torso narrows), supersampled 3x3 per texel, and paints a hot-pink drop shadow (the outline
-shifted down-right), the dark outline and the white fill, as slightly glossy raised ink. The print is about 92 mm
-wide, so its ends wrap onto the sides. The tee is part of the torso surface: a 1.2 mm lip at the hem gives it an
-edge; seams, hem stitching (pale blue) and a ribbed collar are in the normal map.
+shifted down-right), the dark outline and the white fill, as slightly glossy raised ink. The tee is part of the torso
+surface: a lip at the hem and at the neckline gives it edges; seams and a stitched turned hem at both edges are in the
+normal map.
+
+**Previews.** `art/previews/teddy.png` (three-quarter), `teddy-front.png`, `teddy-low.png` (from below, for the legs)
+and `teddy-back.png`. Iterating on the look, render these (about 15 s) and only check in game once it is settled.
 
 The fixed RNG seed makes reruns reproducible, so a rerun with no script change rewrites identical files.
 
@@ -85,7 +101,8 @@ The harness `indicators` scenario puts one of each outside the pod in sunlight, 
   as fleece at any distance.
 * **Darker than looks right in Blender.** Sunlight in orbit is harsh; the shark's grey back washed out to white at
   sRGB 0.45 and reads right at 0.30 to 0.39. The kiwi flesh is toned down from lime to (0.38, 0.60, 0.11). The
-  teddy's fur read orange-tan at (0.40, 0.26, 0.14) and brown at (0.31, 0.19, 0.10).
+  teddy's fur read orange-tan at (0.40, 0.26, 0.14) and brown at (0.31, 0.19, 0.10); the owner then chose a light
+  caramel (0.50, 0.355, 0.215), which reads warm caramel in direct sun and is fine.
 * **Plush is thick.** Fins under a third of their chord thick look like paper or pins in game; the script makes them
   34 to 40 % of the chord with a 3 mm minimum, and the kiwi shark's legs short and fat with rounded feet.
 * **Orientation is random.** Released indicators tumble; the showroom keeps the pod's frame, so the shark may show

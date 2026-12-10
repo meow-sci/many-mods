@@ -464,13 +464,18 @@ def kiwi_shark():
 
 # Teddy: a chubby sitting bear in a white tee. Front is +X, up +Z, designed at TEDDY_DESIGN size then scaled.
 TEDDY_SCALE = 0.82
-TEDDY_TORSO = [(0.0, 0.0), (0.004, 0.022), (0.012, 0.038), (0.024, 0.046), (0.04, 0.0475), (0.056, 0.0455),
-               (0.072, 0.041), (0.086, 0.034), (0.096, 0.025), (0.103, 0.013), (0.106, 0.0)]
-TEDDY_TORSO_H = 0.106
-TEDDY_HEM, TEDDY_NECK = 0.024, 0.094        # the shirt's hem and neckline heights on the torso
-TEDDY_SLEEVE = 0.32                         # cap sleeve end, as a fraction along the arm
-TEDDY_PRINT_Z = 0.061                       # centre height of the print, front and back
-TEDDY_HEAD_C, TEDDY_HEAD_R = Vector((0.0, 0.0, 0.134)), (0.040, 0.045, 0.038)
+TEDDY_T = 0.55                              # the torso's size: everything on it (tee, print, stars) scales with it
+TEDDY_TORSO = [(z * TEDDY_T, r * TEDDY_T) for z, r in
+               [(0.0, 0.0), (0.004, 0.022), (0.012, 0.038), (0.024, 0.046), (0.04, 0.0475), (0.056, 0.0455),
+                (0.072, 0.041), (0.086, 0.034), (0.096, 0.025), (0.103, 0.013), (0.106, 0.0)]]
+TEDDY_TORSO_H = 0.106 * TEDDY_T
+TEDDY_HEM, TEDDY_NECK = 0.024 * TEDDY_T, 0.094 * TEDDY_T  # the shirt's hem and neckline heights on the torso
+TEDDY_LIP = 0.0016 * TEDDY_T                # the tee's thickness: a step at the hem and at the neckline
+TEDDY_SLEEVE = 0.005                        # how far the cap sleeve reaches past where the arm leaves the body
+TEDDY_PRINT_Z = 0.063 * TEDDY_T            # centre height of the print, front and back
+TEDDY_HEAD_K = 0.8                          # the head's size; the eyes, ears, muzzle and nose keep theirs
+TEDDY_HEAD_R = (0.040 * TEDDY_HEAD_K, 0.045 * TEDDY_HEAD_K, 0.038 * TEDDY_HEAD_K)
+TEDDY_HEAD_C = Vector((0.0, 0.0, TEDDY_TORSO_H - 0.010 + TEDDY_HEAD_R[2]))  # sunk 10 mm onto the torso
 
 
 def teddy_radius(z):
@@ -503,52 +508,80 @@ def ellipsoid_surface(centre, radii, direction):
     return Vector(centre) + d / math.sqrt(sum((d[k] / radii[k]) ** 2 for k in range(3)))
 
 
-def limb(builder, start, end, neck, ball, exit_at, u_range, v_range, cuff=None, m=20):
-    """A cartoon plush limb from start to end: thin where it leaves the body and swelling into a round ball of
-    radius `ball` at the end (a big paw or foot). Its radius is `neck` up to `exit_at` metres along (where it leaves
-    the body), then grows smoothly to `ball` at the ball's centre, and the ball rounds it off. u along the limb is
-    proportional to the distance, so the texture can place a sleeve or a pad by fraction. cuff=(fraction, extra):
-    a sleeve, `extra` wider than the limb, ending abruptly at that fraction."""
-    d = (Vector(end) - Vector(start)).normalized()
+def limb_exit(start, end):
+    """How far along start..end a limb leaves the torso."""
+    start, end = Vector(start), Vector(end)
+    d = (end - start).normalized()
+    for k in range(10000):
+        p = start + d * (k * 0.0002)
+        if not (0 < p.z < TEDDY_TORSO_H and math.hypot(p.x, p.y) < teddy_radius(p.z) + TEDDY_LIP):
+            return k * 0.0002
+    raise ValueError("limb never leaves the body")
+
+
+def limb(builder, start, end, neck, ball, u_range, v_range, cuff=None, m=20):
+    """A cartoon plush limb from start to end: thinnest where it leaves the body, then one straight, continuous taper
+    out to a big round paw or foot of radius `ball` at the end (a cone that meets the ball tangentially, so there is no
+    kink). The part inside the body (up to where it leaves it, found from the torso's shape) stays `neck` thick.
+    u along the limb is proportional to the distance, so the texture can place a sleeve by fraction.
+    cuff=(fraction, extra): a sleeve, `extra` wider than the limb, ending abruptly at that fraction.
+    Returns the distance along the limb where it leaves the body."""
+    start, end = Vector(start), Vector(end)
+    d = (end - start).normalized()
+    exit_at = limb_exit(start, end)
     ea = Vector((0, 0, 1))
     if abs(ea.dot(d)) > 0.95:
         ea = Vector((1, 0, 0))
     ea = (ea - d * ea.dot(d)).normalized()
     eb = d.cross(ea)
-    length = (Vector(end) - Vector(start)).length
+    length = (end - start).length
     centre = length - ball
+    # The cone's tangent point on the ball, in the (along, radius) profile: from P = (exit_at, neck) to the circle.
+    wx, wy = exit_at - centre, neck
+    dist = math.hypot(wx, wy)
+    assert dist > ball, "limb too short for its ball"
+    turn = -math.acos(ball / dist)
+    tx = centre + ball * (math.cos(turn) * wx - math.sin(turn) * wy) / dist
+    ty = ball * (math.sin(turn) * wx + math.cos(turn) * wy) / dist
+    if ty < neck:  # the other tangent
+        turn = -turn
+        tx = centre + ball * (math.cos(turn) * wx - math.sin(turn) * wy) / dist
+        ty = ball * (math.sin(turn) * wx + math.cos(turn) * wy) / dist
 
     def radius(x):
-        if x > centre:
-            return math.sqrt(max(ball * ball - (x - centre) ** 2, 0.0))
-        k = min(max((x - (exit_at - 0.002)) / (centre - exit_at + 0.002), 0.0), 1.0)
-        return neck + (ball - neck) * k * k * (3 - 2 * k)
+        if x <= exit_at:
+            return neck
+        if x <= tx:
+            return neck + (ty - neck) * (x - exit_at) / (tx - exit_at)
+        return math.sqrt(max(ball * ball - (x - centre) ** 2, 0.0))
 
-    ts = [k / 28 for k in range(29)]
+    ts = [k / 28 for k in range(29)] + [exit_at / length, tx / length]
     ts += [1 - ball / length * (1 - math.cos(math.pi / 2 * k / 10)) for k in range(1, 10)]  # finer over the ball
     if cuff:
         ts += [cuff[0] - 0.004, cuff[0] + 0.004]
     sections, us = [], []
-    for t in sorted(set(round(t, 5) for t in ts)):
+    for t in sorted(set(round(t, 5) for t in ts if 0 <= t <= 1)):
         r = radius(t * length)
         if cuff and t < cuff[0]:
             r += cuff[1]
-        sections.append((Vector(start) + d * length * t, ea, eb, max(r, 0.0008), max(r, 0.0008)))
+        sections.append((start + d * length * t, ea, eb, max(r, 0.0008), max(r, 0.0008)))
         us.append(u_range[0] + (u_range[1] - u_range[0]) * t)
-    return loft(builder, sections, u_range, v_range, cap_end=True, m=m, us=us)
+    loft(builder, sections, u_range, v_range, cap_end=True, m=m, us=us)
+    return exit_at, length
 
 
 def teddy_bear():
-    """A chubby sitting teddy in a starry space tee: round head with a light muzzle, bead eyes and a big black nose,
-    round ears, short cartoon arms and legs that are thin where they join the body and swell into big round paws and
-    feet (one arm up, waving), brown pads, a little tail."""
+    """A big-headed sitting teddy in a starry space tee: a small round tummy, round head with a light muzzle, tall oval
+    bead eyes and a button nose, mismatched ears (one bigger, the two tilted opposite ways), short cartoon arms and
+    legs that taper from thin where they join the body out to big round paws and feet (one arm up, waving), a little
+    tail."""
     b = Builder()
     # Torso, a surface of revolution; u 0..1 around (seam on the -Y side, front at u 0.25, back at 0.75), v 0..0.5 up.
-    # The shirt's hem is a 1.2 mm lip: rings either side of it step the radius.
+    # The shirt's hem and neckline are a TEDDY_LIP step: rings either side of each step the radius.
     around = 48
     zs = [TEDDY_TORSO_H * (0.004 + 0.992 * (1 - math.cos(math.pi * i / 29)) / 2) for i in range(30)]
-    zs = sorted(set(zs + [TEDDY_HEM - 0.0006, TEDDY_HEM + 0.0006]))
-    lip = lambda z: 0.0012 if TEDDY_HEM < z < TEDDY_NECK else 0.0
+    zs = sorted(set(zs + [TEDDY_HEM - 0.0004, TEDDY_HEM + 0.0004, TEDDY_NECK - 0.0004, TEDDY_NECK + 0.0004]))
+    lip = lambda z: TEDDY_LIP if TEDDY_HEM < z < TEDDY_NECK else 0.0
     rings = [[Vector((math.cos(a) * (teddy_radius(z) + lip(z)), math.sin(a) * (teddy_radius(z) + lip(z)), z))
               for a in (-math.pi / 2 + 2 * math.pi * j / around for j in range(around))] for z in zs]
     uvs = [[(j / around, 0.5 * z / TEDDY_TORSO_H) for j in range(around + 1)] for z in zs]
@@ -559,59 +592,88 @@ def teddy_bear():
     muzzle_c = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, md) - md * 0.007
     muzzle_r = (0.017, 0.022, 0.0155)
     ellipsoid(b, muzzle_c, muzzle_r, 12, 24, (0.5, 0.75), (0.505, 0.745))
-    # Nose: a big glossy black oval on the front top of the muzzle. Eyes: black beads. (u 0.5..0.7, v 0.87..1)
+    # Nose: a glossy black button on the front top of the muzzle. Eyes: big black beads, taller than wide.
+    # (u 0.5..0.7, v 0.87..1)
     nd = Vector((1, 0, 0.75)).normalized()
-    nose_c = ellipsoid_surface(muzzle_c, muzzle_r, nd) - nd * 0.0025
-    ellipsoid(b, nose_c, (0.0062, 0.0098, 0.0062), 10, 16, (0.6, 0.7), (0.885, 0.995))
+    nose_c = ellipsoid_surface(muzzle_c, muzzle_r, nd) - nd * 0.0018
+    ellipsoid(b, nose_c, (0.0043, 0.0069, 0.0043), 10, 16, (0.6, 0.7), (0.885, 0.995))
     eyes = []
     for side in (1, -1):
-        ed = Vector((1, side * 0.40, 0.30)).normalized()
-        e = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, ed) - ed * 0.0018
-        ellipsoid(b, e, (0.0048, 0.0052, 0.0058), 8, 12, (0.5, 0.6), (0.885, 0.995))
+        ed = Vector((1, side * 0.56, 0.46)).normalized()  # wide and high enough to clear the muzzle
+        e = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, ed) - ed * 0.0022
+        ey = Vector((-ed.y, ed.x, 0)).normalized()
+        ellipsoid(b, e, (0.0052, 0.0064, 0.0098), 10, 14, (0.5, 0.6), (0.885, 0.995), basis=(ed, ey, ed.cross(ey)))
         eyes.append(e)
-    # Ears (u 0.75..1, v 0.5..0.75): flattened discs leaning out, their fronts (+X) darker.
+    # Ears (u 0.75..1, v 0.5..0.75): flattened discs, their fronts (+X) darker. Mismatched on purpose: the +Y ear is
+    # bigger and flops further out, turned a little forward; the -Y ear is smaller, more upright, turned back.
     ears = []
-    for side in (1, -1):
-        lean = math.radians(24)
+    for side, size, lean, turn in ((1, 1.22, 34, 16), (-1, 0.86, 14, -14)):
+        lean, turn = math.radians(lean), math.radians(turn)
         ez = Vector((0, side * math.sin(lean), math.cos(lean)))
         ey = Vector((0, math.cos(lean), -side * math.sin(lean)))
+        ex = Vector((1, 0, 0))
+        ex, ey = ex * math.cos(turn) + ey * math.sin(turn), ey * math.cos(turn) - ex * math.sin(turn)
         ed = Vector((-0.1, side * 0.62, 0.78)).normalized()
-        c = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, ed) - ed * 0.002
-        ellipsoid(b, c, (0.0075, 0.0165, 0.0155), 12, 24, (0.75, 1.0), (0.5, 0.75), basis=(Vector((1, 0, 0)), ey, ez))
-        ears.append(c)
-    # Arms (u 0..0.5 along, v 0.85..0.93 around): short, thin at the shoulder under a cap sleeve, big round paws.
-    # The +Y arm waves up and out; the other reaches forward.
-    paws = []
-    for side, e in ((1, Vector((0.010, 0.071, 0.117))), (-1, Vector((0.029, -0.071, 0.060)))):
-        s = Vector((0.0, side * 0.032, 0.083))
-        limb(b, s, e, 0.0072, 0.0172, 0.012, (0.0, 0.5), (0.85, 0.93), cuff=(TEDDY_SLEEVE, 0.0030))
-        paws.append(e - (e - s).normalized() * 0.0172)
-    # Legs (u 0.5..1 along, v 0.75..0.87 around): short and splayed a little, thin at the hip, big round feet with
-    # the sole pads facing forward.
+        c = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, ed) - ed * 0.002 * size
+        r = (0.0075 * size, 0.0165 * size, 0.0155 * size)
+        ellipsoid(b, c, r, 12, 24, (0.75, 1.0), (0.5, 0.75), basis=(ex, ey, ez))
+        ears.append((c, ey * r[1], ez * r[2]))
+    # Arms (u 0..0.12 along the +Y arm, 0.12..0.24 the -Y arm; v 0.84..1 around, so a texel is about as long as it
+    # is wide on the paw and the fur stipple isn't stretched): short, thin at the shoulder
+    # under a cap sleeve, tapering out to big round paws. The +Y arm waves up and out, clear of the head; the other
+    # hangs down and out at the side, clear of the print. Each sleeve ends TEDDY_SLEEVE past where its arm leaves the body; the fractions along
+    # each arm go to teddy_textures().
+    # Each arm: a direction and how far it reaches past the body to the paw's tip. arm_len scales that reach,
+    # arm_wide the thickness, paw and sleeve. A tapered limb can't be shorter than its ball plus the cone's run-in
+    # (ball + sqrt(ball^2 - neck^2)); a reach below that is clamped to it plus 2 mm, and reported.
+    arm_len, arm_wide = 0.84 * 0.8, 0.7 * 1.5 * 0.8
+    paw_r, neck = 0.0145 * arm_wide, 0.0052 * arm_wide
+    paws, sleeves = [], []
+    for side, d, reach, u_range in ((1, Vector((0.010, 0.052, 0.018)), 0.050, (0.0, 0.12)),
+                                    (-1, Vector((0.012, -0.048, -0.018)), 0.047, (0.12, 0.24))):
+        s = Vector((0.0, side * 0.012, 0.040)) * (TEDDY_T / 0.5)
+        d = d.normalized()
+        out = limb_exit(s, s + d)
+        least = paw_r + math.sqrt(paw_r ** 2 - neck ** 2) + 0.002
+        if reach * arm_len < least:
+            print(f"teddy arm {side:+d}: reach {reach * arm_len * 1000:.1f} mm clamped to {least * 1000:.1f} mm")
+        e = s + d * (out + max(reach * arm_len, least))
+        length = (e - s).length
+        sleeve = (out + TEDDY_SLEEVE * arm_wide) / length
+        limb(b, s, e, neck, paw_r, u_range, (0.84, 1.0), cuff=(sleeve, 0.0012 * arm_wide))
+        sleeves.append(sleeve)
+        paws.append(e - (e - s).normalized() * paw_r)
+    # Legs: round fur balls under the tummy, splayed a little apart, each sunk a third into the body (no tube, so no
+    # seam ring). Each has its own square-ish patch of the atlas (u 0.5..0.75 and 0.75..1, v 0.75..0.87), so the fur
+    # stipple is the same size on them as on the head.
+    foot_r = 0.0118
     feet = []
-    for side in (1, -1):
-        s, e = Vector((0.004, side * 0.027, 0.019)), Vector((0.066, side * 0.040, 0.019))
-        limb(b, s, e, 0.0095, 0.0195, 0.029, (0.5, 1.0), (0.75, 0.87))
-        feet.append(e - (e - s).normalized() * 0.0195)
+    for side, u_range in ((1, (0.5, 0.75)), (-1, (0.75, 1.0))):
+        s = Vector((0.0, side * 0.011, 0.006))
+        d = Vector((0.0, side * 0.42, -1.0)).normalized()
+        c = s + d * (limb_exit(s, s + d) + foot_r * 0.35)
+        ellipsoid(b, c, (foot_r,) * 3, 14, 24, u_range, (0.75, 0.87))
+        feet.append(c)
     # Tail (u 0.7..0.8, v 0.87..1).
-    ellipsoid(b, (-teddy_radius(0.022) + 0.004, 0.0, 0.022), (0.009, 0.009, 0.008), 8, 12, (0.7, 0.8), (0.885, 0.995))
+    tz = 0.024 * TEDDY_T
+    ellipsoid(b, (-teddy_radius(tz) + 0.003, 0.0, tz), (0.0065, 0.0065, 0.006), 8, 12, (0.7, 0.8), (0.885, 0.995))
     obj, centre = b.finish("TeddyBear")
     obj.data.transform(Matrix.Scale(TEDDY_SCALE, 4))
 
     def scaled(points):
         return [(Vector(p) - centre) * TEDDY_SCALE for p in points]
     body = [Vector((math.cos(a) * teddy_radius(z), math.sin(a) * teddy_radius(z), z))
-            for z in (0.006, 0.02, 0.04, 0.06, 0.08, 0.098) for a in (2 * math.pi * j / 12 for j in range(12))]
+            for z in (TEDDY_T * h for h in (0.006, 0.02, 0.04, 0.06, 0.08, 0.098)) for a in (2 * math.pi * j / 12 for j in range(12))]
     body += [Vector((0, 0, 0))]
-    body += [f + Vector((dx, dy, dz)) for f in feet for dx in (-0.012, 0.016) for dy in (-0.016, 0.016) for dz in (-0.016, 0.016)]
-    body += [p + Vector((dx, dy, dz)) for p in paws for dx in (-0.013, 0.013) for dy in (-0.013, 0.013) for dz in (-0.013, 0.013)]
+    body += [f + Vector((dx, dy, dz)) * foot_r for f in feet for dx in (-0.8, 0.85) for dy in (-0.8, 0.8) for dz in (-0.8, 0.8)]
+    body += [p + Vector((dx, dy, dz)) * paw_r for p in paws for dx in (-0.8, 0.8) for dy in (-0.8, 0.8) for dz in (-0.8, 0.8)]
     head = [ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, Vector((math.cos(p) * math.cos(a), math.cos(p) * math.sin(a), math.sin(p))))
             for p in (-1.2, -0.6, 0.0, 0.6, 1.2) for a in (2 * math.pi * j / 10 for j in range(10))]
     head += [TEDDY_HEAD_C + Vector((0, 0, TEDDY_HEAD_R[2])), TEDDY_HEAD_C - Vector((0, 0, TEDDY_HEAD_R[2]))]
     head += [muzzle_c + md * muzzle_r[0] + Vector((0, dy, dz)) for dy in (-0.012, 0.012) for dz in (-0.008, 0.008)]
     head += [nose_c + nd * 0.006]
-    head += [c + Vector((0, dy, dz)) for c in ears for dy in (-0.013, 0.013) for dz in (0.0, 0.014)]
-    return obj, {"TeddyBody": scaled(body), "TeddyHead": scaled(head)}, dict(centre=centre)
+    head += [c + ey * k + ez * j for c, ey, ez in ears for k in (-0.8, 0.8) for j in (0.0, 0.85)]
+    return obj, {"TeddyBody": scaled(body), "TeddyHead": scaled(head)}, dict(centre=centre, sleeves=sleeves)
 
 
 # ------------------------------------------------------------------------------------------------- textures
@@ -868,15 +930,15 @@ def star_mesh(name, centre, radius, points=5, inner=0.45, rotation=0.0):
 # The tee's graffiti print, in the print plane (metres, y up, origin at the print centre).
 PRINT_TILT = math.radians(10)        # both lines rise to the right
 PRINT_SHEAR = 0.24                   # italic lean
-PRINT_OUTLINE = 0.0011               # the dark outline round each white letter
-PRINT_SHADOW = (0.0013, -0.0017)     # the hot-pink drop shadow's offset
+PRINT_OUTLINE = 0.0011 * TEDDY_T             # the dark outline round each white letter
+PRINT_SHADOW = (0.0013 * TEDDY_T, -0.0017 * TEDDY_T)   # the hot-pink drop shadow's offset
 
 
 def shirt_print():
     """Renders the tee's graffiti print and returns ({"fill", "outline"} coverage maps [row][col], row 0 at the
-    bottom, width m, height m). Big fat bubble letters: "SPACE" on top, "is fun!" below it (a star for the i's dot),
-    both lines tilted up to the right at the same angle, letters leaning, tucked into each other and every letter
-    on its line's baseline. The fill is white, the outline (the same letters fattened by PRINT_OUTLINE) dark, and
+    bottom, width m, height m). Big fat bubble letters, "SPACE!", the line tilted up to the right, letters leaning,
+    tucked into each other and every letter on the line's baseline. The print is framed on its own extent, so it
+    centres on TEDDY_PRINT_Z. The fill is white, the outline (the same letters fattened by PRINT_OUTLINE) dark, and
     teddy_textures() adds a drop shadow from the outline shifted by PRINT_SHADOW. Blender's built-in font (Inter),
     fattened with the curve's offset; workbench, flat, orthographic, rendered once per layer."""
     scene = bpy.context.scene
@@ -918,22 +980,15 @@ def shirt_print():
         return objs
 
     stars = []
-    space = place("SPACE", 0.0235, 0.0026, (-0.0012, 0.0085))
-    fun = place("\u0131s fun!", 0.0178, 0.0012, (0.0040, -0.0130))
+    k = TEDDY_T  # designed for a torso of TEDDY_T 1
+    place("SPACE!", 0.0235 * k, 0.0026 * k, (0.0, 0.0))
     bpy.context.view_layer.update()
-    i_glyph = fun[0]
-    corners = sorted((i_glyph.matrix_world @ Vector(c) for c in i_glyph.bound_box), key=lambda p: -p.y)[:4]
-    top = sum(corners, Vector()) / 4
-    dot = star_mesh("print_dot", (0.0, 0.0), 0.0040, rotation=0.25)
-    dot.location = (top.x + 0.0016, top.y + 0.0040, 0.0)
-    made.append(dot)
-    stars.append((dot, 0.0040))
 
     # Frame the fattest layer (the outline) with room for the shadow.
     fatten(PRINT_OUTLINE)
     lo = [min((o.matrix_world @ Vector(c))[k] for o in made for c in o.bound_box) for k in range(2)]
     hi = [max((o.matrix_world @ Vector(c))[k] for o in made for c in o.bound_box) for k in range(2)]
-    margin = 0.003
+    margin = 0.003 * k
     width, height = hi[0] - lo[0] + 2 * margin, hi[1] - lo[1] + 2 * margin
     cam = bpy.data.objects.new("print_cam", bpy.data.cameras.new("print_cam"))
     cam.data.type, cam.data.ortho_scale = "ORTHO", width
@@ -946,7 +1001,7 @@ def shirt_print():
     scene.display.shading.single_color = (0.0, 0.0, 0.0)
     scene.display.render_aa = "16"
     scene.render.film_transparent = True
-    px = 40000  # pixels per metre: 0.025 mm
+    px = round(40000 / k)  # pixels per metre: 0.025 mm at TEDDY_T 1
     scene.render.resolution_x, scene.render.resolution_y = round(width * px), round(height * px)
     scene.render.resolution_percentage = 100
     layers = {}
@@ -966,11 +1021,12 @@ def shirt_print():
     return layers, width, height
 
 
-def starfield(shape, rows, mx_per_px, my_per_px, count, seed, wrap_u=True):
+def starfield(shape, rows, mx_per_px, my_per_px, count, seed, wrap_u=True, scale=1.0):
     """Stars for the tee's space print, as (rgb glow, coverage) over a texel grid: tiny dots of slightly different
     tints and brightness, and a few four-point twinkles with long thin rays and a soft halo. mx_per_px(row) and
     my_per_px give the texel size in metres (u across, v up), so stars stay round on the stretched atlas; rows
-    limits where they go. Drawn into windows around each star, wrapping round the torso's seam."""
+    limits where they go; scale sizes every star. Drawn into windows around each star, wrapping round the torso's
+    seam."""
     h, w = shape
     rng = np.random.default_rng(seed)
     glow = np.zeros((h, w, 3))
@@ -981,10 +1037,11 @@ def starfield(shape, rows, mx_per_px, my_per_px, count, seed, wrap_u=True):
         c0 = rng.integers(w)
         sx, sy = mx_per_px(r0), my_per_px
         if twinkle:
-            core, ray, halo = rng.uniform(0.0005, 0.0008), rng.uniform(0.0035, 0.0065), rng.uniform(0.0016, 0.0024)
+            core, ray, halo = (scale * rng.uniform(0.0005, 0.0008), scale * rng.uniform(0.0035, 0.0065),
+                               scale * rng.uniform(0.0016, 0.0024))
             reach = max(ray, 3 * halo)
         else:
-            core = rng.uniform(0.00022, 0.00055)
+            core = scale * rng.uniform(0.00022, 0.00055)
             reach = 3 * core
         wx, wy = int(reach / sx) + 2, int(reach / sy) + 2
         rr = np.arange(r0 - wy, r0 + wy + 1)
@@ -1009,7 +1066,7 @@ def starfield(shape, rows, mx_per_px, my_per_px, count, seed, wrap_u=True):
     return np.clip(glow, 0, 1.2), cover
 
 
-def teddy_textures(print_art):
+def teddy_textures(print_art, sleeves):
     """The teddy's atlas: fleece fur, a deep-space tee (navy to violet, stars and twinkles all round, the graffiti
     print front and back), brown pads, stitched mouth."""
     layers, pw, ph = print_art
@@ -1017,18 +1074,19 @@ def teddy_textures(print_art):
     v, u = np.mgrid[0:size, 0:size] / size
     rng = np.random.default_rng(RNG_SEED + 4)
     cloth = plush_nap((size, size), RNG_SEED + 14)
+    # Fur: the kiwi shark's fuzzy stipple (kiwi_skin's noise): a fine, grainy fleece rather than a smooth nap.
     fuzz = rng.normal(0, 1, (size, size))
-    fuzz = (fuzz + np.roll(fuzz, 1, 0) + np.roll(fuzz, 1, 1) + np.roll(fuzz, -1, 0)) / 4
-    fur = np.array([0.31, 0.19, 0.10])
-    pad = np.array([0.19, 0.105, 0.05])
-    tan = np.array([0.50, 0.355, 0.215])
+    fuzz = (fuzz + np.roll(fuzz, 3, 0) + np.roll(fuzz, 1, 1)) / 3
+    fur = np.array([0.50, 0.355, 0.215])   # light caramel
+    pad = np.array([0.31, 0.19, 0.10])     # the ear fronts: the darker brown the body used to be
+    tan = np.array([0.68, 0.53, 0.36])     # the muzzle, a step lighter than the fur
     white = np.array([0.96, 0.96, 0.94])
     outline = np.array([0.02, 0.015, 0.05])
     pink = np.array([1.0, 0.18, 0.62])
     navy = np.array([0.006, 0.013, 0.115])
     violet = np.array([0.085, 0.02, 0.16])
-    colour = fur[None, None, :] * (0.9 + 0.16 * cloth + 0.04 * fuzz)[:, :, None]
-    height = cloth * 0.35 + 0.10 * fuzz
+    colour = fur[None, None, :] * (0.9 + 0.14 * fuzz + 0.1 * cloth)[:, :, None]
+    height = cloth * 0.3 + 0.3 * fuzz
     rough = np.full(u.shape, 0.96)
     ao = np.ones(u.shape)
 
@@ -1063,7 +1121,7 @@ def teddy_textures(print_art):
     texel_h = TEDDY_TORSO_H / 0.5 / size
     glow, star_cov = starfield((size, size), rows,
                                lambda r: 2 * np.pi * float(np.interp((r / size) / 0.5 * TEDDY_TORSO_H, *zip(*TEDDY_TORSO))) / size,
-                               texel_h, 230, RNG_SEED + 21)
+                               texel_h, 230, RNG_SEED + 21, scale=TEDDY_T)
     # The print, front and back, supersampled 3x3 into each texel. By angle at the print centre's radius, not arc
     # length at each height: the torso narrows toward the neck, and arc length there would fan the letters out.
     ss = 3
@@ -1089,22 +1147,22 @@ def teddy_textures(print_art):
                     cov[name][rows, :] += sample / (ss * ss)
     for name in cov:
         cov[name] = np.clip(cov[name], 0, 1) * shirt
-    # Seams and stitching: side seams at u 0 and 0.5, a hem stitch line, a ribbed collar band.
+    # Seams and stitching: side seams at u 0 and 0.5; a turned hem at the bottom and the same at the neckline, each
+    # a fold at the edge and a dashed stitch line in from it.
     side_seam = smoothstep(0.004, 0.0, np.minimum(np.abs(u - 0.5), np.minimum(u, 1 - u))) * shirt
-    hem_stitch = (np.abs(z - (TEDDY_HEM + 0.0042)) < 0.00045) & ((u * 260) % 1 < 0.62) & shirt
-    hem_fold = smoothstep(0.0014, 0.0, z - TEDDY_HEM) * shirt
-    collar = shirt & (z > TEDDY_NECK - 0.006)
-    ribs = 0.5 + 0.5 * np.cos(u * 2 * np.pi * 140)
+    dashes = (u * 200) % 1 < 0.62
+    k = TEDDY_T
+    hem_stitch = ((np.abs(z - (TEDDY_HEM + 0.0042 * k)) < 0.0006 * k) | (np.abs(z - (TEDDY_NECK - 0.0042 * k)) < 0.0006 * k)) \
+        & dashes & shirt
+    hem_fold = (smoothstep(0.0016 * k, 0.0, z - TEDDY_HEM) + smoothstep(0.0016 * k, 0.0, TEDDY_NECK - z)) * shirt
     # Soft folds: a few wide, shallow wrinkles across the tummy and under the arms.
-    folds = (np.sin(z * 900 + 3 * np.sin(u * 2 * np.pi * 2)) * smoothstep(0.06, 0.03, z)
-             + 0.7 * np.sin(u * 2 * np.pi * 9 + z * 300) * smoothstep(0.07, 0.09, z)) * 0.5
-    shirt_h = 0.12 * cotton + 0.10 * folds - 0.3 * side_seam - 0.35 * hem_stitch - 0.25 * hem_fold \
-        + np.where(collar, 0.25 * ribs, 0)
+    folds = (np.sin(z / k * 900 + 3 * np.sin(u * 2 * np.pi * 2)) * smoothstep(0.06 * k, 0.03 * k, z)
+             + 0.7 * np.sin(u * 2 * np.pi * 9 + z / k * 300) * smoothstep(0.07 * k, 0.09 * k, z)) * 0.5
+    shirt_h = 0.12 * cotton + 0.10 * folds - 0.3 * side_seam - 0.35 * hem_stitch - 0.25 * hem_fold
     stitch = np.array([0.30, 0.32, 0.48])
-    shirt_c = shirt_rgb * (1 - 0.15 * side_seam - 0.10 * hem_fold + 0.06 * folds
-                           - np.where(collar, 0.12 * ribs, 0))[:, :, None]
+    shirt_c = shirt_rgb * (1 - 0.15 * side_seam - 0.10 * hem_fold + 0.06 * folds)[:, :, None]
     shirt_c = shirt_c * (1 - hem_stitch[:, :, None]) + stitch * hem_stitch[:, :, None]
-    shirt_c = shirt_c + glow * (1 - collar)[:, :, None]   # the stars, on top of the cloth
+    shirt_c = shirt_c + glow   # the stars, on top of the cloth
     paint(shirt.astype(float), shirt_c, shirt_h, 0.86, 1.0)
     # The print: hot-pink shadow, dark outline, white fill, a slightly glossy raised ink.
     ink_h = shirt_h + 0.30
@@ -1116,7 +1174,7 @@ def teddy_textures(print_art):
     muzzle = (u >= 0.5) & (u < 0.75) & (v >= 0.5) & (v < 0.75)
     ma = -np.pi + 2 * np.pi * (u - 0.5) / 0.25
     mp = -np.pi / 2 + np.pi * (v - 0.5) / 0.25
-    paint(muzzle.astype(float), tan[None, None, :] * (0.92 + 0.14 * cloth + 0.04 * fuzz)[:, :, None], None, 0.95)
+    paint(muzzle.astype(float), tan[None, None, :] * (0.92 + 0.12 * fuzz + 0.1 * cloth)[:, :, None], None, 0.95)
     thread = 0.045
     drop = (np.abs(ma) < thread) & (mp < 0.30) & (mp > -0.12)
     smile = np.zeros(u.shape, dtype=bool)
@@ -1125,26 +1183,23 @@ def teddy_textures(print_art):
         smile |= (np.abs(d - 0.27) < thread) & (mp < -0.12)
     mouth = (drop | smile) & muzzle
     paint(mouth.astype(float), np.array([0.09, 0.05, 0.03]), -0.4, 0.8, 0.75)
-    # Ears (u 0.75..1, v 0.5..0.75): the front (+X) disc a darker brown, like the pads.
+    # Ears (u 0.75..1, v 0.5..0.75): the front (+X) disc a darker brown.
     ear = (u >= 0.75) & (v >= 0.5) & (v < 0.75)
     ea = -np.pi + 2 * np.pi * (u - 0.75) / 0.25
     ep = -np.pi / 2 + np.pi * (v - 0.5) / 0.25
     inner = smoothstep(1.0, 0.85, np.hypot(ea / 1.05, ep / 0.95)) * ear
-    paint(inner, pad[None, None, :] * (0.9 + 0.16 * cloth)[:, :, None], None, None, 0.85)
-    # Arms (u 0..0.5, v 0.85..0.93): a short white sleeve with a hem, a brown pad on each paw.
-    arm = (u < 0.5) & (v >= 0.85) & (v < 0.93)
-    t = u / 0.5
-    sleeve = arm & (t < TEDDY_SLEEVE)
-    sleeve_stitch = sleeve & (np.abs(t - (TEDDY_SLEEVE - 0.05)) < 0.006) & (((v - 0.85) * 900) % 1 < 0.62)
+    paint(inner, pad[None, None, :] * (0.9 + 0.14 * fuzz + 0.1 * cloth)[:, :, None], None, None, 0.85)
+    # Arms (u 0..0.12 the +Y arm, 0.12..0.24 the -Y arm, along; v 0.84..1 around): a short space-print cap sleeve
+    # with a hem.
+    arm = (u < 0.24) & (v >= 0.84)
+    t = np.where(u < 0.12, u, u - 0.12) / 0.12
+    end = np.where(u < 0.12, sleeves[0], sleeves[1])
+    sleeve = arm & (t < end)
+    sleeve_stitch = sleeve & (np.abs(t - (end - 0.05)) < 0.012) & ((((v - 0.84) / 0.16) * 60) % 1 < 0.62)
     sleeve_c = space_cloth(u * 3.0, v * 4.0)
     sleeve_c = sleeve_c * (1 - sleeve_stitch[:, :, None]) + stitch * sleeve_stitch[:, :, None]
     paint(sleeve.astype(float), sleeve_c, 0.12 * cotton - 0.35 * sleeve_stitch, 0.86)
-    paw = smoothstep(0.88, 0.92, t) * arm
-    paint(paw, pad[None, None, :] * (0.9 + 0.16 * cloth)[:, :, None], 0.3 * cloth, None, 0.9)
-    # Legs (u 0.5..1, v 0.75..0.87): the sole pads at the tips.
-    leg = (u >= 0.5) & (v >= 0.75) & (v < 0.87)
-    sole = smoothstep(0.86, 0.9, (u - 0.5) / 0.5) * leg
-    paint(sole, pad[None, None, :] * (0.9 + 0.16 * cloth)[:, :, None], 0.3 * cloth, None, 0.9)
+    # Paws and feet are plain fur, like the rest of the body.
     # Eyes and nose (u 0.5..0.7, v 0.87..1): glossy black.
     beads = (u >= 0.5) & (u < 0.7) & (v >= 0.87)
     paint(beads.astype(float), np.array([0.015, 0.015, 0.018]), 0.0, 0.12, 1.0)
@@ -1261,7 +1316,7 @@ def main():
     kiwi, kiwi_hulls, _ = kiwi_half()
     shark_obj, shark_hulls, _ = shark()
     hybrid, hybrid_hulls, _ = kiwi_shark()
-    teddy, teddy_hulls, _ = teddy_bear()
+    teddy, teddy_hulls, teddy_info = teddy_bear()
     visible = [yarn, kiwi, shark_obj, hybrid, teddy]
     glb_export(visible, MESHES / "FloatyIndicators.glb")
     hulls = [hull_object(n, p) for n, p in {**kiwi_hulls, **shark_hulls, **hybrid_hulls, **teddy_hulls}.items()]
@@ -1269,7 +1324,7 @@ def main():
 
     yarn_maps, kiwi_maps = yarn_textures(), kiwi_textures()
     shark_maps, hybrid_maps = shark_textures(), kiwi_shark_textures()
-    teddy_maps = teddy_textures(print_art)
+    teddy_maps = teddy_textures(print_art, teddy_info["sleeves"])
     for o in visible + hulls:
         lo = [min(v.co[k] for v in o.data.vertices) for k in range(3)]
         hi = [max(v.co[k] for v in o.data.vertices) for k in range(3)]
@@ -1297,6 +1352,8 @@ def main():
     shoot("kiwi-shark-side", [(hybrid, hyb, (0, 0, 0), (0.0, 0.0, r(-140)))], camo, 0.38, view=(0.0, -1.0, 0.25))
     ted = mat("teddy", teddy_maps)
     shoot("teddy", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(-70)))], camo, 0.42, view=(0.0, -1.0, 0.22))
+    shoot("teddy-front", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(-90)))], camo, 0.42, view=(0.0, -1.0, 0.1))
+    shoot("teddy-low", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(-60)))], camo, 0.30, view=(0.0, -1.0, -0.45))
     shoot("teddy-back", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(110)))], camo, 0.42, view=(0.0, -1.0, 0.22))
 
 
