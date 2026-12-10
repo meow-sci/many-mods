@@ -11,8 +11,9 @@ Build a vessel with the **Floaty McFloatface Pod** (it is the stock Mk1 pod with
 bump into). Get it to space, then open **Mods > Floaty McFloatface**:
 
 * **Vessel** picks which Floaty vessel to fill (the one you fly, if it has a Floaty pod).
-* **Indicator** picks what to let go, one model per entry: Dean's Sardines A or B, a red, yellow or blue Yarn Ball,
-  Half Kiwi Plushie, Great White Plushie, Kiwi Shark Plushie, Teddy Bear Plushie or Wide Dean.
+* **Indicator** picks what to let go, one model per entry: Wide Dean (the default), Kiwi Shark Plushie, Teddy
+  Bear Plushie, Dean's Sardines A, a red Yarn Ball, Half Kiwi Plushie, Great White Plushie, Dean's Sardines B, or a
+  blue or yellow Yarn Ball.
 * **Size** makes the next one smaller or bigger, from 0.1x to 3x its usual size (right-click to reset to 1x).
 * **Release** lets one go with a little push and spin, always from the same spot between the windows. Press again
   for another once the spot is clear: things drift away from it by themselves in a few seconds, or puff the vessel's

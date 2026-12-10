@@ -47,20 +47,20 @@ public static class CabinLayout
     /// (m/s), so the spot clears itself in a few seconds.</summary>
     public const double MinAwaySpeed = 0.08;
 
-    /// <summary>The zero-g indicators the window offers, one entry per model. One press releases one of them, at the
-    /// next free spawn point.</summary>
+    /// <summary>The zero-g indicators the window offers, one entry per model, in the window's order (the owner's,
+    /// 2026-12-10); the first is the window's default. One press releases one of them, at the spawn point.</summary>
     public static readonly Indicator[] Indicators =
     [
-        new("sardines-a", "Dean's Sardines A", SardinePartIdA),
-        new("sardines-b", "Dean's Sardines B", SardinePartIdB),
-        new("yarn-red", "Yarn Ball (Red)", YarnRedPartId),
-        new("yarn-yellow", "Yarn Ball (Yellow)", YarnYellowPartId),
-        new("yarn-blue", "Yarn Ball (Blue)", YarnBluePartId),
-        new("kiwi", "Half Kiwi Plushie", KiwiHalfPartId),
-        new("shark", "Great White Plushie", SharkPartId),
+        new("wide-dean", "Wide Dean", WideDeanPartId),
         new("kiwi-shark", "Kiwi Shark Plushie", KiwiSharkPartId),
         new("teddy", "Teddy Bear Plushie", TeddyBearPartId),
-        new("wide-dean", "Wide Dean", WideDeanPartId),
+        new("sardines-a", "Dean's Sardines A", SardinePartIdA),
+        new("yarn-red", "Yarn Ball (Red)", YarnRedPartId),
+        new("kiwi", "Half Kiwi Plushie", KiwiHalfPartId),
+        new("shark", "Great White Plushie", SharkPartId),
+        new("sardines-b", "Dean's Sardines B", SardinePartIdB),
+        new("yarn-blue", "Yarn Ball (Blue)", YarnBluePartId),
+        new("yarn-yellow", "Yarn Ball (Yellow)", YarnYellowPartId),
     ];
 
     /// <summary>Every part an indicator releases: a one-part vessel of one of these is a loose indicator.</summary>

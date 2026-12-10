@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [indicators](indicators.md): the owner's order for the Indicator list; Wide Dean is the default.
 * **Update**: [pod swap](pod-swap.md): the window's region is now called Capsule.
 * **Update**: [cabin view](cabin-view.md): a help line under the view buttons.
 * **Update**: [overview](overview.md), [cabin view](cabin-view.md), [game tests](game-tests.md): the window's View switches removed (their defaults kept), the switch renamed Show Cabin Viewport Window.

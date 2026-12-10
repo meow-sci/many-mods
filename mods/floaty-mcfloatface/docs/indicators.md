@@ -12,7 +12,9 @@ status: stable
 
 `CabinLayout.Indicators` is the table the window's **Indicator** combo and `floaty.spawn indicator=` read: a key,
 a name and the one part a press of **Release** lets go, at the spawn point (`CabinLayout.SpawnPoint`, see the [overview](overview.md)). One entry per model (the owner
-chose that over batches or a random variant, 2026-12-10): each sardine tin and each yarn colour is its own entry.
+chose that over batches or a random variant, 2026-12-10): each sardine tin and each yarn colour is its own entry. The combo lists them in the table's order, which the owner
+set (2026-12-10): Wide Dean, Kiwi Shark, Teddy Bear, Sardines A, red yarn, Half Kiwi, Great White, Sardines B, blue
+yarn, yellow yarn. The first is the window's default.
 
 | Key | Name | Model | Drawn size | Mass | Collider |
 | --- | --- | --- | --- | --- | --- |
