@@ -18,7 +18,7 @@ status: stable
   `CoreIVAPropA_Subpart_DeanSardineA`/`B` meshes with the stock prop material, 0.06 kg each
   (`SolidCuboidMass`), a box collider the size of the mesh, `CrashTolerance="1e12"` and the `Hidden` editor tag.
 * **More indicators** (`assets/FloatyIndicators.xml`): yarn balls in red, yellow and blue, a half-kiwi plushie, a
-  great white plushie, a kiwi-shark plushie and a teddy bear in a "Space is fun!" tee, original art made by `art/make_indicators.py`
+  great white plushie, a kiwi-shark plushie and a waving teddy bear in a starry "Space is fun!" graffiti tee, original art made by `art/make_indicators.py`
   ([indicators](indicators.md)).
 * A window (**Mods > Floaty McFloatface**) that releases the chosen indicator into a chosen Floaty vessel and
   clears everything loose there, sets the Floaty cabins' light (on or off, brightness, colour; brighter than stock

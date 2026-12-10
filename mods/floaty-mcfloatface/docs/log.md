@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The zero-g indicators](indicators.md): the teddy's cartoon limbs (thin joins, ball paws and feet, a wave) and its space tee (stars, twinkles, graffiti print with outline and shadow).
 * **Update**: [The zero-g indicators](indicators.md): the teddy's tee print on straight baselines, wrapped by angle.
 * **Create**: [The cabin light and the IVA free camera](cabin.md): cabin light controls and the free camera from `shared/IvaCamera`.
 * **Update**: [Overview](overview.md) and [game tests](game-tests.md): `CabinLights`, the window's Cabin Light and IVA Camera rows, `floaty.light`, `floaty.camera` and the `cabin` scenario.

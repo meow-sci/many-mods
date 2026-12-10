@@ -47,16 +47,24 @@ own UV island), paints the textures with numpy and writes:
   B metal) linear. Yarn shares one normal and ORM map across three diffuse colours.
 * `art/previews/*.png` (git-ignored): EEVEE studio renders for a quick look before going in game.
 
-The teddy's tee print ("SPACE", "is fun!" below with a star for the i's dot, sparkles) is real
-text: `shirt_print()` lays out Blender's built-in font (Inter, OFL) glyph by glyph, fattened with the curve's
-`offset`, renders it black on transparent (workbench, orthographic) to `art/previews/_shirt_print.png`, and
-`teddy_textures()` wraps it round the torso front and back by angle at the print centre's radius (so every upright
-stroke stays on one meridian and looks upright from the front; arc length at each height fanned the letters out
-where the torso narrows toward the neck), supersampled 3x3 per texel. The tee is part of the torso surface: a 1.2 mm lip at the hem and the
-sleeve ends gives it an edge; seams, hem stitching and a ribbed collar are in the normal map. Both lines sit on
-straight baselines with every letter upright: the first version set "SPACE" on an arc with each letter bounced and
-tilted, and once wrapped round the body the end letters (S, E) looked out of line. SPACE is 62 mm wide, about 40
-degrees either side of the front, so the end letters stay on the part of the torso that faces the viewer.
+**The teddy** is a cartoon plush: short arms and legs that are thin where they leave the body and swell into big
+round paws and feet (`limb()`: a neck radius up to where the limb leaves the body, a smooth flare, then a ball end;
+the sole and paw pads sit on the balls), one arm up waving, a cap sleeve at each shoulder.
+
+**Its tee** is a deep-space print all round: navy jersey with soft violet nebula waves (periodic round the body, so
+no seam), about 230 stars of a few tints and sizes and two dozen four-point twinkles with long thin rays and a halo
+(`starfield()`, sized in metres on the body because the atlas texel is wider round the torso than it is tall).
+On it, front and back, white bubble-letter graffiti: "SPACE" big, "is fun!" below with a star for the i's dot.
+`shirt_print()` lays out Blender's built-in font (Inter, OFL) letter by letter, leaning (`shear`), fattened with the
+curve's `offset` into bubble letters, tucked into each other, and both lines tilted up to the right at one angle with
+every letter on its line's baseline (a first version that bounced and tilted single letters looked misaligned).
+It renders two coverage layers (workbench, orthographic, `art/previews/_shirt_print_*.png`): the fill, and the
+outline (the same letters fattened 1.1 mm more). `teddy_textures()` wraps them round the torso front and back by angle
+at the print centre's radius (every upright stroke stays on one meridian; arc length at each height fanned the
+letters out where the torso narrows), supersampled 3x3 per texel, and paints a hot-pink drop shadow (the outline
+shifted down-right), the dark outline and the white fill, as slightly glossy raised ink. The print is about 92 mm
+wide, so its ends wrap onto the sides. The tee is part of the torso surface: a 1.2 mm lip at the hem gives it an
+edge; seams, hem stitching (pale blue) and a ribbed collar are in the normal map.
 
 The fixed RNG seed makes reruns reproducible, so a rerun with no script change rewrites identical files.
 
