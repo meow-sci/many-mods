@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Floaty McFloatface's own zero-g indicators: yarn balls (red, yellow, blue), a half-kiwi plushie, a great white
-  plushie and a kiwi-shark plushie. Meshes and textures are made by art/make_indicators.py (Blender, headless):
+  plushie, a kiwi-shark plushie and a teddy bear in a "Space is fun!" tee. Meshes and textures are made by art/make_indicators.py (Blender, headless):
   re-run it rather than editing the GLBs or PNGs. Each is a one-part debris vessel the window releases, like the
   sardine tins in FloatyMcFloatface.xml: a crash tolerance nothing reaches, the Hidden editor tag, a light mass.
   Mesh origins are their bounding-box centres, so masses and simple colliders sit at the part origin; the plushies
@@ -48,6 +48,13 @@
     <Diffuse Ref="FloatyMcFloatface_KiwiShark_Diffuse" /><Normal Ref="FloatyMcFloatface_KiwiShark_Normal" /><AoRoughMetal Ref="FloatyMcFloatface_KiwiShark_ORM" />
   </PbrMaterial>
 
+  <Texture Id="FloatyMcFloatface_TeddyBear_Diffuse" Path="Textures/FloatyTeddyBear_Diffuse.png" Category="Vessel" />
+  <Texture Id="FloatyMcFloatface_TeddyBear_Normal" Path="Textures/FloatyTeddyBear_Normal.png" Category="Vessel" />
+  <Texture Id="FloatyMcFloatface_TeddyBear_ORM" Path="Textures/FloatyTeddyBear_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="FloatyMcFloatface_TeddyBear_Material">
+    <Diffuse Ref="FloatyMcFloatface_TeddyBear_Diffuse" /><Normal Ref="FloatyMcFloatface_TeddyBear_Normal" /><AoRoughMetal Ref="FloatyMcFloatface_TeddyBear_ORM" />
+  </PbrMaterial>
+
   <!-- One render subpart per mesh and material pair: KSA caches part models by Key. -->
   <SubPart Id="FloatyMcFloatface_Subpart_YarnBallRed">
     <Components>
@@ -77,6 +84,11 @@
   <SubPart Id="FloatyMcFloatface_Subpart_KiwiShark">
     <Components>
       <PartModel Key="FloatyMcFloatface_Subpart_KiwiShark_Model"><Mesh Ref="FloatyMcFloatface_KiwiShark" /><Material Ref="FloatyMcFloatface_KiwiShark_Material" /><RayTracing>Enabled</RayTracing></PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="FloatyMcFloatface_Subpart_TeddyBear">
+    <Components>
+      <PartModel Key="FloatyMcFloatface_Subpart_TeddyBear_Model"><Mesh Ref="FloatyMcFloatface_TeddyBear" /><Material Ref="FloatyMcFloatface_TeddyBear_Material" /><RayTracing>Enabled</RayTracing></PartModel>
     </Components>
   </SubPart>
 
@@ -219,6 +231,32 @@
           <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkBody" /></ConvexHull>
           <ConvexHull Key="Snout"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkSnout" /></ConvexHull>
           <ConvexHull Key="Dorsal"><Mesh Ref="_ColMesh_FloatyMcFloatface_KiwiSharkDorsal" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+
+  <!-- A teddy bear, plush, sitting: 15 cm tall, 90 g; body (with arms and legs) and head as two hulls. -->
+  <Part Id="FloatyMcFloatface_Prefab_TeddyBear" DisplayName="Teddy Bear Plushie" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="Hidden" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Body" Ref="FloatyMcFloatface_Subpart_TeddyBear" />
+    </SubParts>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="0.09" />
+        <LengthX M="0.08" />
+        <LengthY M="0.09" />
+        <LengthZ M="0.13" />
+      </SolidCuboidMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="IndicatorCollider">
+        <Colliders>
+          <ConvexHull Key="Body"><Mesh Ref="_ColMesh_FloatyMcFloatface_TeddyBody" /></ConvexHull>
+          <ConvexHull Key="Head"><Mesh Ref="_ColMesh_FloatyMcFloatface_TeddyHead" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>

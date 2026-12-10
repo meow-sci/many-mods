@@ -1,6 +1,6 @@
 {
   "name": "indicators",
-  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (yarn balls, half kiwis, the great white, the kiwi shark) spawns its batch inside the cabin as debris of the right mass; a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
+  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (yarn balls, half kiwis, the great white, the kiwi shark, the teddy bear) spawns its batch inside the cabin as debris of the right mass; a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -84,6 +84,12 @@
     {
       "expect": {
         "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_KiwiShark",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_TeddyBear",
         "equals": true
       }
     },
@@ -318,6 +324,62 @@
       }
     },
     {
+      "log": "teddy: one press into the cabin"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "teddy"
+    },
+    {
+      "log": "${teddy.status}"
+    },
+    {
+      "expect": {
+        "path": "teddy.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.loose.0.mass",
+        "min": 0.089,
+        "max": 0.091
+      }
+    },
+    {
       "log": "one of each plushie and a yarn ball, left to bounce around the cabin for 25 s"
     },
     {
@@ -325,6 +387,12 @@
     },
     {
       "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
     },
     {
       "call": "floaty.spawn",
@@ -362,13 +430,13 @@
     {
       "expect": {
         "path": "mixed.looseCount",
-        "equals": 4
+        "equals": 5
       }
     },
     {
       "expect": {
         "path": "mixed.looseInsideHull",
-        "equals": 4
+        "equals": 5
       }
     },
     {
@@ -384,13 +452,13 @@
     {
       "expect": {
         "path": "later.looseCount",
-        "equals": 4
+        "equals": 5
       }
     },
     {
       "expect": {
         "path": "later.looseInsideHull",
-        "equals": 4
+        "equals": 5
       }
     },
     {
@@ -468,6 +536,18 @@
       }
     },
     {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          0.0,
+          0.45,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
       "sleep": 2
     },
     {
@@ -477,7 +557,7 @@
     {
       "expect": {
         "path": "show.looseCount",
-        "equals": 7
+        "equals": 8
       }
     },
     {
@@ -586,6 +666,42 @@
     },
     {
       "shot": "closeup-kiwi-shark-back",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.7.id}",
+        "frame": "Stars",
+        "azimuth": 0,
+        "elevation": 10,
+        "distance": 1.2,
+        "fieldOfView": 8
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-teddy-front",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.7.id}",
+        "frame": "Stars",
+        "azimuth": 180,
+        "elevation": 10,
+        "distance": 1.2,
+        "fieldOfView": 8
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-teddy-back",
       "warmFrames": 4
     },
     {

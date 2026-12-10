@@ -40,11 +40,11 @@ colliders and slowed from 0.15 m/s to about 0.01 m/s over 25 s.
 
 # The indicators scenario
 
-`tests/game/scenarios/indicators.json`, about 60 s: checks the six indicator parts loaded; for each indicator
-releases one press and checks the count, debris, mass and that all are inside the hull; releases one kiwi shark,
-shark, kiwi half and yarn ball and checks all four are still inside after 25 s; then holds one of each still outside
+`tests/game/scenarios/indicators.json`, about 70 s: checks the seven indicator parts loaded; for each indicator
+releases one press and checks the count, debris, mass and that all are inside the hull; releases one teddy, kiwi
+shark, shark, kiwi half and yarn ball and checks all five are still inside after 25 s; then holds one of each still outside
 the pod (`at`, `still`) and takes close-ups (`closeup-*` shots: yarn, kiwi face and skin, shark, kiwi shark face and
-back) for judging models and textures; shows the window with the kiwi shark picked; clears.
+back, teddy front and back) for judging models and textures; shows the window with the kiwi shark picked; clears.
 
 First run (2026-12-10, KSA 2026.11.25.5949): 122 of 122 steps passed; after 25 s the fastest plushie moved at 0.039
 m/s relative to the pod. The sardines scenario still passes (74 of 74).

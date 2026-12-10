@@ -19,6 +19,7 @@ public static class CabinLayout
     public const string KiwiHalfPartId = "FloatyMcFloatface_Prefab_KiwiHalf";
     public const string SharkPartId = "FloatyMcFloatface_Prefab_Shark";
     public const string KiwiSharkPartId = "FloatyMcFloatface_Prefab_KiwiShark";
+    public const string TeddyBearPartId = "FloatyMcFloatface_Prefab_TeddyBear";
 
     /// <summary>Mass of one tin, also authored in the part XML.</summary>
     public const double SardineMassKg = 0.06;
@@ -45,13 +46,14 @@ public static class CabinLayout
         new("kiwi", "Half Kiwi Plushie", [KiwiHalfPartId, KiwiHalfPartId]),
         new("shark", "Great White Plushie", [SharkPartId]),
         new("kiwi-shark", "Kiwi Shark Plushie", [KiwiSharkPartId]),
+        new("teddy", "Teddy Bear Plushie", [TeddyBearPartId]),
     ];
 
     /// <summary>Every part an indicator releases: a one-part vessel of one of these is a loose indicator.</summary>
     public static readonly string[] LooseParts =
     [
         SardinePartIdA, SardinePartIdB, YarnRedPartId, YarnYellowPartId, YarnBluePartId, KiwiHalfPartId, SharkPartId,
-        KiwiSharkPartId,
+        KiwiSharkPartId, TeddyBearPartId,
     ];
 
     /// <summary>The indicator with this key, or null.</summary>

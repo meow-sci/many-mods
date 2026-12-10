@@ -14,7 +14,7 @@ is in [../../../docs/index.md](../../../docs/index.md).
 
 ## Design
 
-* [The zero-g indicators](indicators.md) - The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark), how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
+* [The zero-g indicators](indicators.md) - The choosable indicators (sardine tins, yarn balls, half kiwi, great white, kiwi shark, teddy bear), how their original art is made by art/make_indicators.py, the XML that loads it, colliders and masses, and what was learned getting it to look right in game.
 * [The hollow pod colliders](colliders.md) - Why the pod needs its own collider set, the shapes gen_colliders.py writes (hull ring, bulkheads, floor, props), the pod frame, and what check_assets.py checks.
 
 ## Validation

@@ -145,7 +145,7 @@ def check_indicators(main_root):
             check(model.find("Material").get("Ref") in materials, f"{sub.get('Id')}: material is not defined")
 
     batches = indicator_batches()
-    check({"sardines", "yarn", "kiwi", "shark", "kiwi-shark"} <= set(batches), f"indicators in CabinLayout.cs: {sorted(batches)}")
+    check({"sardines", "yarn", "kiwi", "shark", "kiwi-shark", "teddy"} <= set(batches), f"indicators in CabinLayout.cs: {sorted(batches)}")
     main_ids = {p.get("Id") for p in main_root.findall("Part")}
     parts = {p.get("Id"): p for p in root.findall("Part")}
     wanted = sorted({i for ids in batches.values() for i in ids} - main_ids)

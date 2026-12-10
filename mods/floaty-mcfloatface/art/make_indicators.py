@@ -24,7 +24,7 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 MOD = Path(__file__).resolve().parents[1]
 MESHES, TEXTURES, PREVIEWS = MOD / "assets" / "Meshes", MOD / "assets" / "Textures", MOD / "art" / "previews"
@@ -157,13 +157,14 @@ def uv_sphere(builder, centre, radius, lat, lon, u_range, v_range, scale=(1, 1, 
                          cap_end=(c + Vector((0, 0, radius * scale[2])), (mid_u, v_range[1])))
 
 
-def loft(builder, sections, u_range, v_range, cap_start=True, cap_end=True, m=16):
-    """sections: list of (centre, axis_a, axis_b, a, b): an ellipse centre + axis_a*a*cos + axis_b*b*sin."""
+def loft(builder, sections, u_range, v_range, cap_start=True, cap_end=True, m=16, us=None):
+    """sections: list of (centre, axis_a, axis_b, a, b): an ellipse centre + axis_a*a*cos + axis_b*b*sin.
+    us: the u of each section (default: evenly spaced over u_range)."""
     rings, uvs = [], []
     for k, (c, ea, eb, a, b) in enumerate(sections):
         rings.append([c + ea * (a * math.cos(t)) + eb * (b * math.sin(t))
                       for t in (2 * math.pi * j / m for j in range(m))])
-        u = u_range[0] + (u_range[1] - u_range[0]) * k / (len(sections) - 1)
+        u = us[k] if us else u_range[0] + (u_range[1] - u_range[0]) * k / (len(sections) - 1)
         uvs.append([(u, v_range[0] + (v_range[1] - v_range[0]) * j / m) for j in range(m + 1)])
     mid_v = (v_range[0] + v_range[1]) / 2
     c0, ea0, eb0 = sections[0][0], sections[0][1], sections[0][2]
@@ -461,6 +462,141 @@ def kiwi_shark():
         dict(centre=centre)
 
 
+# Teddy: a chubby sitting bear in a white tee. Front is +X, up +Z, designed at TEDDY_DESIGN size then scaled.
+TEDDY_SCALE = 0.82
+TEDDY_TORSO = [(0.0, 0.0), (0.004, 0.022), (0.012, 0.038), (0.024, 0.046), (0.04, 0.0475), (0.056, 0.0455),
+               (0.072, 0.041), (0.086, 0.034), (0.096, 0.025), (0.103, 0.013), (0.106, 0.0)]
+TEDDY_TORSO_H = 0.106
+TEDDY_HEM, TEDDY_NECK = 0.024, 0.094        # the shirt's hem and neckline heights on the torso
+TEDDY_SLEEVE = 0.4                          # sleeve end, as a fraction along the arm
+TEDDY_PRINT_Z = 0.061                       # centre height of the print, front and back
+TEDDY_HEAD_C, TEDDY_HEAD_R = Vector((0.0, 0.0, 0.134)), (0.040, 0.045, 0.038)
+
+
+def teddy_radius(z):
+    zs, rs = zip(*TEDDY_TORSO)
+    return float(np.interp(z, zs, rs))
+
+
+def ellipsoid(builder, centre, radii, lat, lon, u_range, v_range, basis=None):
+    """An ellipsoid with its UV seam at the back (-X of its basis): the front (+X) is the middle of u_range."""
+    c = Vector(centre)
+    ex, ey, ez = basis or (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)))
+    rx, ry, rz = radii
+
+    def at(phi, a):
+        return c + ex * (rx * math.cos(phi) * math.cos(a)) + ey * (ry * math.cos(phi) * math.sin(a)) + ez * (rz * math.sin(phi))
+    rings, uvs = [], []
+    for i in range(1, lat):
+        phi = math.pi * i / lat - math.pi / 2
+        rings.append([at(phi, -math.pi + 2 * math.pi * j / lon) for j in range(lon)])
+    for i in range(1, lat + 1):
+        v = v_range[0] + (v_range[1] - v_range[0]) * i / lat
+        uvs.append([(u_range[0] + (u_range[1] - u_range[0]) * j / lon, v) for j in range(lon + 1)])
+    mid_u = (u_range[0] + u_range[1]) / 2
+    return builder.piece(rings, uvs, cap_start=(at(-math.pi / 2, 0), (mid_u, v_range[0])),
+                         cap_end=(at(math.pi / 2, 0), (mid_u, v_range[1])))
+
+
+def ellipsoid_surface(centre, radii, direction):
+    d = Vector(direction).normalized()
+    return Vector(centre) + d / math.sqrt(sum((d[k] / radii[k]) ** 2 for k in range(3)))
+
+
+def limb(builder, start, end, radius, u_range, v_range, steps=(), m=20):
+    """A plush limb from start to end with a rounded tip; u along the limb is proportional to the distance, so the
+    texture can place a sleeve or a paw pad by fraction. radius(t) gives the radius at fraction t; steps are
+    fractions where the radius changes abruptly (a sleeve's hem), sampled just either side."""
+    d = (Vector(end) - Vector(start)).normalized()
+    ea = Vector((0, 0, 1))
+    ea = (ea - d * ea.dot(d)).normalized()
+    eb = d.cross(ea)
+    ts = sorted(set([k / 24 for k in range(25)] + [s + e for s in steps for e in (-0.004, 0.004)]))
+    sections, us = [], []
+    length = (Vector(end) - Vector(start)).length
+    for t in ts:
+        r = radius(t)
+        if t > 0.7:  # round the tip over the last 30%
+            r *= math.sqrt(max(1 - ((t - 0.7) / 0.3) ** 2, 0.0))
+        sections.append((Vector(start) + d * length * t, ea, eb, max(r, 0.0008), max(r, 0.0008)))
+        us.append(u_range[0] + (u_range[1] - u_range[0]) * t)
+    return loft(builder, sections, u_range, v_range, cap_end=True, m=m, us=us)
+
+
+def teddy_bear():
+    """A chubby sitting teddy in a white tee: round head with a light muzzle, bead eyes and a big black nose, round
+    ears, stubby arms with short sleeves, legs forward with brown sole pads, a little tail."""
+    b = Builder()
+    # Torso, a surface of revolution; u 0..1 around (seam on the -Y side, front at u 0.25, back at 0.75), v 0..0.5 up.
+    # The shirt's hem is a 1.2 mm lip: rings either side of it step the radius.
+    around = 48
+    zs = [TEDDY_TORSO_H * (0.004 + 0.992 * (1 - math.cos(math.pi * i / 29)) / 2) for i in range(30)]
+    zs = sorted(set(zs + [TEDDY_HEM - 0.0006, TEDDY_HEM + 0.0006]))
+    lip = lambda z: 0.0012 if TEDDY_HEM < z < TEDDY_NECK else 0.0
+    rings = [[Vector((math.cos(a) * (teddy_radius(z) + lip(z)), math.sin(a) * (teddy_radius(z) + lip(z)), z))
+              for a in (-math.pi / 2 + 2 * math.pi * j / around for j in range(around))] for z in zs]
+    uvs = [[(j / around, 0.5 * z / TEDDY_TORSO_H) for j in range(around + 1)] for z in zs]
+    b.piece(rings, uvs, cap_start=(Vector((0, 0, 0)), (0.5, 0.0)), cap_end=(Vector((0, 0, TEDDY_TORSO_H)), (0.5, 0.5)))
+    # Head (u 0..0.5, v 0.5..0.84) and muzzle (u 0.5..0.75, v 0.5..0.75).
+    ellipsoid(b, TEDDY_HEAD_C, TEDDY_HEAD_R, 18, 36, (0.0, 0.5), (0.5, 0.84))
+    md = Vector((1, 0, -0.42)).normalized()
+    muzzle_c = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, md) - md * 0.007
+    muzzle_r = (0.017, 0.022, 0.0155)
+    ellipsoid(b, muzzle_c, muzzle_r, 12, 24, (0.5, 0.75), (0.505, 0.745))
+    # Nose: a big glossy black oval on the front top of the muzzle. Eyes: black beads. (u 0.5..0.7, v 0.87..1)
+    nd = Vector((1, 0, 0.75)).normalized()
+    nose_c = ellipsoid_surface(muzzle_c, muzzle_r, nd) - nd * 0.0025
+    ellipsoid(b, nose_c, (0.0062, 0.0098, 0.0062), 10, 16, (0.6, 0.7), (0.885, 0.995))
+    eyes = []
+    for side in (1, -1):
+        ed = Vector((1, side * 0.40, 0.30)).normalized()
+        e = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, ed) - ed * 0.0018
+        ellipsoid(b, e, (0.0048, 0.0052, 0.0058), 8, 12, (0.5, 0.6), (0.885, 0.995))
+        eyes.append(e)
+    # Ears (u 0.75..1, v 0.5..0.75): flattened discs leaning out, their fronts (+X) darker.
+    ears = []
+    for side in (1, -1):
+        lean = math.radians(24)
+        ez = Vector((0, side * math.sin(lean), math.cos(lean)))
+        ey = Vector((0, math.cos(lean), -side * math.sin(lean)))
+        ed = Vector((-0.1, side * 0.62, 0.78)).normalized()
+        c = ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, ed) - ed * 0.002
+        ellipsoid(b, c, (0.0075, 0.0165, 0.0155), 12, 24, (0.75, 1.0), (0.5, 0.75), basis=(Vector((1, 0, 0)), ey, ez))
+        ears.append(c)
+    # Arms (u 0..0.5 along, v 0.85..0.93 around): out to the sides and a little forward, short sleeves.
+    paws = []
+    for side in (1, -1):
+        s, e = Vector((0.0, side * 0.028, 0.083)), Vector((0.028, side * 0.072, 0.050))
+        limb(b, s, e, lambda t: 0.0128 + 0.0032 * t + (0.0011 if t < TEDDY_SLEEVE else 0.0), (0.0, 0.5), (0.85, 0.93),
+             steps=(TEDDY_SLEEVE,))
+        paws.append(e)
+    # Legs (u 0.5..1 along, v 0.75..0.87 around): straight out in front, the feet bigger, soles facing forward.
+    feet = []
+    for side in (1, -1):
+        s, e = Vector((0.004, side * 0.025, 0.019)), Vector((0.071, side * 0.031, 0.017))
+        limb(b, s, e, lambda t: 0.0158 + 0.0045 * t * t, (0.5, 1.0), (0.75, 0.87))
+        feet.append(e)
+    # Tail (u 0.7..0.8, v 0.87..1).
+    ellipsoid(b, (-teddy_radius(0.022) + 0.004, 0.0, 0.022), (0.009, 0.009, 0.008), 8, 12, (0.7, 0.8), (0.885, 0.995))
+    obj, centre = b.finish("TeddyBear")
+    obj.data.transform(Matrix.Scale(TEDDY_SCALE, 4))
+
+    def scaled(points):
+        return [(Vector(p) - centre) * TEDDY_SCALE for p in points]
+    body = [Vector((math.cos(a) * teddy_radius(z), math.sin(a) * teddy_radius(z), z))
+            for z in (0.006, 0.02, 0.04, 0.06, 0.08, 0.098) for a in (2 * math.pi * j / 12 for j in range(12))]
+    body += [Vector((0, 0, 0))]
+    body += [f + Vector((dx, dy, dz)) for f in feet for dx in (-0.006, 0.004) for dy in (-0.017, 0.017) for dz in (-0.016, 0.016)]
+    body += [p + Vector((dx, dy, dz)) for p in paws for dx in (-0.008, 0.008) for dy in (-0.008, 0.008) for dz in (-0.01, 0.01)]
+    head = [ellipsoid_surface(TEDDY_HEAD_C, TEDDY_HEAD_R, Vector((math.cos(p) * math.cos(a), math.cos(p) * math.sin(a), math.sin(p))))
+            for p in (-1.2, -0.6, 0.0, 0.6, 1.2) for a in (2 * math.pi * j / 10 for j in range(10))]
+    head += [TEDDY_HEAD_C + Vector((0, 0, TEDDY_HEAD_R[2])), TEDDY_HEAD_C - Vector((0, 0, TEDDY_HEAD_R[2]))]
+    head += [muzzle_c + md * muzzle_r[0] + Vector((0, dy, dz)) for dy in (-0.012, 0.012) for dz in (-0.008, 0.008)]
+    head += [nose_c + nd * 0.006]
+    head += [c + Vector((0, dy, dz)) for c in ears for dy in (-0.013, 0.013) for dz in (0.0, 0.014)]
+    return obj, {"TeddyBody": scaled(body), "TeddyHead": scaled(head)}, dict(centre=centre)
+
+
 # ------------------------------------------------------------------------------------------------- textures
 
 def smoothstep(e0, e1, x):
@@ -698,6 +834,214 @@ def kiwi_shark_textures():
             "ORM": save_png("FloatyKiwiShark_ORM", np.dstack((ao, rough, np.zeros_like(u), np.ones_like(u))), True)}
 
 
+def star_mesh(name, centre, radius, points=5, inner=0.45, rotation=0.0):
+    """A filled star (one n-gon) in the XY plane, for the shirt print."""
+    verts = []
+    for k in range(points * 2):
+        a = rotation + math.pi / 2 + math.pi * k / points
+        r = radius if k % 2 == 0 else radius * inner
+        verts.append((centre[0] + r * math.cos(a), centre[1] + r * math.sin(a), 0.0))
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], [list(range(len(verts)))])
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def shirt_print():
+    """Renders the tee's print, black on transparent, and returns (coverage[row][col] with row 0 at the bottom,
+    width m, height m). "SPACE" in chunky letters on a bouncy upward arc, "is fun!" below with a star for the i's
+    dot, two sparkles. Blender's built-in font, thickened; workbench, flat, orthographic."""
+    scene = bpy.context.scene
+    made = []
+
+    def glyph(ch, size):
+        cu = bpy.data.curves.new("print_" + ch, "FONT")
+        cu.body = ch
+        cu.size = size
+        cu.align_x, cu.align_y = "CENTER", "BOTTOM_BASELINE"
+        cu.offset = size * 0.042          # fattens each glyph's outline: chunky, rounded letters
+        o = bpy.data.objects.new(cu.name, cu)
+        scene.collection.objects.link(o)
+        made.append(o)
+        return o
+
+    def place(text, size, gap, baseline, arch, wiggle, bounce):
+        objs = [glyph(ch, size) if ch != " " else None for ch in text]
+        bpy.context.view_layer.update()
+        widths = [o.dimensions.x if o else size * 0.32 for o in objs]
+        total = sum(widths) + gap * (len(objs) - 1)
+        x = -total / 2
+        for k, (o, w) in enumerate(zip(objs, widths)):
+            cx = x + w / 2
+            x += w + gap
+            if o is None:
+                continue
+            t = cx / (total / 2)
+            o.location = (cx, baseline + arch * (1 - t * t) + bounce * (1 if k % 2 else -1), 0.0)
+            o.rotation_euler = (0.0, 0.0, -math.atan(-2 * arch * t / (total / 2)) * 0.9 + wiggle * (1 if k % 2 else -1))
+        return objs, total
+
+    space, w1 = place("SPACE", 0.0215, 0.0007, 0.0125, 0.0034, math.radians(4), 0.0007)
+    fun, w2 = place("\u0131s fun!", 0.0175, 0.0004, -0.0035, -0.0010, math.radians(4), 0.0005)
+    bpy.context.view_layer.update()
+    i_glyph = fun[0]
+    corners = sorted((i_glyph.matrix_world @ Vector(c) for c in i_glyph.bound_box), key=lambda p: -p.y)[:4]
+    top = sum(corners, Vector()) / 4
+    made.append(star_mesh("print_dot", (top.x + 0.0014, top.y + 0.0036), 0.0036, rotation=0.15))
+    s_left = space[0].matrix_world @ Vector((0, 0, 0))
+    s_right = space[-1].matrix_world @ Vector((0, 0, 0))
+    made.append(star_mesh("print_spark1", (s_left.x - 0.004, s_left.y + 0.0245), 0.0042, points=4, inner=0.28, rotation=0.0))
+    made.append(star_mesh("print_spark2", (s_right.x + 0.0045, s_right.y + 0.0225), 0.0032, points=4, inner=0.28,
+                          rotation=0.3))
+    made.append(star_mesh("print_spark3", (s_right.x + 0.0005, s_right.y - 0.0080), 0.0018, points=4, inner=0.3))
+    bpy.context.view_layer.update()
+    lo = [min((o.matrix_world @ Vector(c))[k] for o in made for c in o.bound_box) for k in range(2)]
+    hi = [max((o.matrix_world @ Vector(c))[k] for o in made for c in o.bound_box) for k in range(2)]
+    margin = 0.002
+    width, height = hi[0] - lo[0] + 2 * margin, hi[1] - lo[1] + 2 * margin
+    cam = bpy.data.objects.new("print_cam", bpy.data.cameras.new("print_cam"))
+    cam.data.type, cam.data.ortho_scale = "ORTHO", width
+    cam.location = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 1.0)
+    scene.collection.objects.link(cam)
+    made.append(cam)
+    scene.camera = cam
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "FLAT"
+    scene.display.shading.color_type = "SINGLE"
+    scene.display.shading.single_color = (0.0, 0.0, 0.0)
+    scene.display.render_aa = "16"
+    scene.render.film_transparent = True
+    px = 40000  # pixels per metre: 0.025 mm
+    scene.render.resolution_x, scene.render.resolution_y = round(width * px), round(height * px)
+    scene.render.resolution_percentage = 100
+    path = PREVIEWS / "_shirt_print.png"
+    scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(str(path))
+    w, h = img.size
+    cover = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[:, :, 3]
+    bpy.data.images.remove(img)
+    for o in made:
+        bpy.data.objects.remove(o, do_unlink=True)
+    scene.render.film_transparent = False
+    return cover, width, height
+
+
+def teddy_textures(print_art):
+    """The teddy's atlas: fleece fur, white cotton tee with the print front and back, brown pads, stitched mouth."""
+    cover, pw, ph = print_art
+    size = 1024
+    v, u = np.mgrid[0:size, 0:size] / size
+    rng = np.random.default_rng(RNG_SEED + 4)
+    cloth = plush_nap((size, size), RNG_SEED + 14)
+    fuzz = rng.normal(0, 1, (size, size))
+    fuzz = (fuzz + np.roll(fuzz, 1, 0) + np.roll(fuzz, 1, 1) + np.roll(fuzz, -1, 0)) / 4
+    fur = np.array([0.31, 0.19, 0.10])
+    pad = np.array([0.19, 0.105, 0.05])
+    tan = np.array([0.50, 0.355, 0.215])
+    white = np.array([0.94, 0.94, 0.92])
+    ink = np.array([0.025, 0.025, 0.03])
+    colour = fur[None, None, :] * (0.9 + 0.16 * cloth + 0.04 * fuzz)[:, :, None]
+    height = cloth * 0.35 + 0.10 * fuzz
+    rough = np.full(u.shape, 0.96)
+    ao = np.ones(u.shape)
+
+    def paint(mask, rgb, h=None, r=None, a=None):
+        nonlocal colour, height, rough, ao
+        m = mask[:, :, None]
+        colour = colour * (1 - m) + np.asarray(rgb) * m
+        if h is not None:
+            height = height * (1 - mask) + h * mask
+        if r is not None:
+            rough = rough * (1 - mask) + r * mask
+        if a is not None:
+            ao = ao * (1 - mask) + a * mask
+
+    cotton = 0.5 + 0.5 * cloth
+    shirt_rgb = white[None, None, :] * (0.93 + 0.08 * cotton)[:, :, None]
+
+    # Torso (v < 0.5): the tee between hem and neckline, with the print supersampled 3x3 into each texel.
+    torso = v < 0.5
+    z = v / 0.5 * TEDDY_TORSO_H
+    shirt = torso & (z > TEDDY_HEM) & (z < TEDDY_NECK)
+    ss = 3
+    rows = np.flatnonzero(shirt.any(axis=1))
+    ink_cov = np.zeros(u.shape)
+    ch, cw = cover.shape
+    for dy in range(ss):
+        for dx in range(ss):
+            uu = (np.arange(size) + (dx + 0.5) / ss) / size
+            vv = (rows + (dy + 0.5) / ss) / size
+            U, V = np.meshgrid(uu, vv)
+            zz = V / 0.5 * TEDDY_TORSO_H
+            rr = np.interp(zz, *zip(*TEDDY_TORSO))
+            a = -np.pi / 2 + 2 * np.pi * U
+            my = ((zz - TEDDY_PRINT_Z) / ph + 0.5) * ch
+            for facing in (0.0, np.pi):
+                s = np.angle(np.exp(1j * (a - facing))) * rr
+                mx = (s / pw + 0.5) * cw
+                ok = (mx >= 0) & (mx < cw) & (my >= 0) & (my < ch)
+                sample = np.zeros(U.shape)
+                sample[ok] = cover[my[ok].astype(int), mx[ok].astype(int)]
+                ink_cov[rows, :] += sample / (ss * ss)
+    ink_cov = np.clip(ink_cov, 0, 1) * shirt
+    # Seams and stitching: side seams at u 0 and 0.5, a hem stitch line, a ribbed collar band.
+    side_seam = smoothstep(0.004, 0.0, np.minimum(np.abs(u - 0.5), np.minimum(u, 1 - u))) * shirt
+    hem_stitch = (np.abs(z - (TEDDY_HEM + 0.0042)) < 0.00045) & ((u * 260) % 1 < 0.62) & shirt
+    hem_fold = smoothstep(0.0014, 0.0, z - TEDDY_HEM) * shirt
+    collar = shirt & (z > TEDDY_NECK - 0.006)
+    ribs = 0.5 + 0.5 * np.cos(u * 2 * np.pi * 140)
+    # Soft folds: a few wide, shallow wrinkles across the tummy and under the arms.
+    folds = (np.sin(z * 900 + 3 * np.sin(u * 2 * np.pi * 2)) * smoothstep(0.06, 0.03, z)
+             + 0.7 * np.sin(u * 2 * np.pi * 9 + z * 300) * smoothstep(0.07, 0.09, z)) * 0.5
+    shirt_h = 0.12 * cotton + 0.10 * folds - 0.3 * side_seam - 0.35 * hem_stitch - 0.25 * hem_fold \
+        + np.where(collar, 0.25 * ribs, 0)
+    shirt_c = shirt_rgb * (1 - 0.05 * side_seam - 0.12 * hem_stitch - 0.06 * hem_fold
+                           + 0.03 * folds - np.where(collar, 0.05 * ribs, 0))[:, :, None]
+    paint(shirt.astype(float), shirt_c, shirt_h, 0.86, 1.0)
+    paint(ink_cov, ink[None, None, :] * (0.9 + 0.2 * cotton)[:, :, None], shirt_h + 0.28, 0.78, None)
+
+    # Muzzle (u 0.5..0.75, v 0.5..0.75): lighter tan, a stitched mouth below the nose.
+    muzzle = (u >= 0.5) & (u < 0.75) & (v >= 0.5) & (v < 0.75)
+    ma = -np.pi + 2 * np.pi * (u - 0.5) / 0.25
+    mp = -np.pi / 2 + np.pi * (v - 0.5) / 0.25
+    paint(muzzle.astype(float), tan[None, None, :] * (0.92 + 0.14 * cloth + 0.04 * fuzz)[:, :, None], None, 0.95)
+    thread = 0.045
+    drop = (np.abs(ma) < thread) & (mp < 0.30) & (mp > -0.12)
+    smile = np.zeros(u.shape, dtype=bool)
+    for side in (1, -1):
+        d = np.hypot(ma - side * 0.27, (mp + 0.12) * 1.15)
+        smile |= (np.abs(d - 0.27) < thread) & (mp < -0.12)
+    mouth = (drop | smile) & muzzle
+    paint(mouth.astype(float), np.array([0.09, 0.05, 0.03]), -0.4, 0.8, 0.75)
+    # Ears (u 0.75..1, v 0.5..0.75): the front (+X) disc a darker brown, like the pads.
+    ear = (u >= 0.75) & (v >= 0.5) & (v < 0.75)
+    ea = -np.pi + 2 * np.pi * (u - 0.75) / 0.25
+    ep = -np.pi / 2 + np.pi * (v - 0.5) / 0.25
+    inner = smoothstep(1.0, 0.85, np.hypot(ea / 1.05, ep / 0.95)) * ear
+    paint(inner, pad[None, None, :] * (0.9 + 0.16 * cloth)[:, :, None], None, None, 0.85)
+    # Arms (u 0..0.5, v 0.85..0.93): a short white sleeve with a hem, a brown pad on each paw.
+    arm = (u < 0.5) & (v >= 0.85) & (v < 0.93)
+    t = u / 0.5
+    sleeve = arm & (t < TEDDY_SLEEVE)
+    sleeve_stitch = sleeve & (np.abs(t - (TEDDY_SLEEVE - 0.05)) < 0.006) & (((v - 0.85) * 900) % 1 < 0.62)
+    paint(sleeve.astype(float), shirt_rgb * (1 - 0.12 * sleeve_stitch)[:, :, None],
+          0.12 * cotton - 0.35 * sleeve_stitch, 0.86)
+    paw = smoothstep(0.88, 0.92, t) * arm
+    paint(paw, pad[None, None, :] * (0.9 + 0.16 * cloth)[:, :, None], 0.3 * cloth, None, 0.9)
+    # Legs (u 0.5..1, v 0.75..0.87): the sole pads at the tips.
+    leg = (u >= 0.5) & (v >= 0.75) & (v < 0.87)
+    sole = smoothstep(0.86, 0.9, (u - 0.5) / 0.5) * leg
+    paint(sole, pad[None, None, :] * (0.9 + 0.16 * cloth)[:, :, None], 0.3 * cloth, None, 0.9)
+    # Eyes and nose (u 0.5..0.7, v 0.87..1): glossy black.
+    beads = (u >= 0.5) & (u < 0.7) & (v >= 0.87)
+    paint(beads.astype(float), np.array([0.015, 0.015, 0.018]), 0.0, 0.12, 1.0)
+    return {"Diffuse": save_png("FloatyTeddyBear_Diffuse", rgba(np.clip(colour, 0, 1)), False),
+            "Normal": save_png("FloatyTeddyBear_Normal", normal_map(height, 3.0), True),
+            "ORM": save_png("FloatyTeddyBear_ORM", np.dstack((ao, rough, np.zeros_like(u), np.ones_like(u))), True)}
+
+
 # ---------------------------------------------------------------------------------------------- export, preview
 
 def glb_export(objects, path):
@@ -800,18 +1144,21 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
+    print_art = shirt_print()  # rendered first, in the empty scene
 
     yarn, _ = yarn_ball()
     kiwi, kiwi_hulls, _ = kiwi_half()
     shark_obj, shark_hulls, _ = shark()
     hybrid, hybrid_hulls, _ = kiwi_shark()
-    visible = [yarn, kiwi, shark_obj, hybrid]
+    teddy, teddy_hulls, _ = teddy_bear()
+    visible = [yarn, kiwi, shark_obj, hybrid, teddy]
     glb_export(visible, MESHES / "FloatyIndicators.glb")
-    hulls = [hull_object(n, p) for n, p in {**kiwi_hulls, **shark_hulls, **hybrid_hulls}.items()]
+    hulls = [hull_object(n, p) for n, p in {**kiwi_hulls, **shark_hulls, **hybrid_hulls, **teddy_hulls}.items()]
     glb_export(hulls, MESHES / "FloatyIndicators_Collision.glb")
 
     yarn_maps, kiwi_maps = yarn_textures(), kiwi_textures()
     shark_maps, hybrid_maps = shark_textures(), kiwi_shark_textures()
+    teddy_maps = teddy_textures(print_art)
     for o in visible + hulls:
         lo = [min(v.co[k] for v in o.data.vertices) for k in range(3)]
         hi = [max(v.co[k] for v in o.data.vertices) for k in range(3)]
@@ -837,6 +1184,9 @@ def main():
     hyb = mat("kiwishark", hybrid_maps)
     shoot("kiwi-shark", [(hybrid, hyb, (0, 0, 0), (0.0, 0.0, r(-60)))], camo, 0.38, view=(0.0, -1.0, 0.25))
     shoot("kiwi-shark-side", [(hybrid, hyb, (0, 0, 0), (0.0, 0.0, r(-140)))], camo, 0.38, view=(0.0, -1.0, 0.25))
+    ted = mat("teddy", teddy_maps)
+    shoot("teddy", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(-70)))], camo, 0.42, view=(0.0, -1.0, 0.22))
+    shoot("teddy-back", [(teddy, ted, (0, 0, 0), (0.0, 0.0, r(110)))], camo, 0.42, view=(0.0, -1.0, 0.22))
 
 
 main()
