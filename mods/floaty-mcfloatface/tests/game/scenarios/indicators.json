@@ -1,6 +1,6 @@
 {
   "name": "indicators",
-  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (yarn balls, half kiwis, the great white, the kiwi shark, the teddy bear) spawns its batch inside the cabin as debris of the right mass; a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
+  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (the three yarn balls, the half kiwi, the great white, the kiwi shark, the teddy bear) spawns one of it inside the cabin as debris of the right mass; a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -22,7 +22,7 @@
         "every": false,
         "keepAwake": false,
         "window": false,
-        "indicator": "sardines"
+        "indicator": "sardines-a"
       }
     },
     {
@@ -96,11 +96,11 @@
     {
       "expect": {
         "path": "loaded.windowIndicator",
-        "equals": "sardines"
+        "equals": "sardines-a"
       }
     },
     {
-      "log": "yarn: one press into the cabin"
+      "log": "yarn: one press of each colour, one ball each"
     },
     {
       "call": "floaty.clear"
@@ -111,7 +111,19 @@
     {
       "call": "floaty.spawn",
       "params": {
-        "indicator": "yarn"
+        "indicator": "yarn-red"
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-yellow"
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-blue"
       }
     },
     {
@@ -156,7 +168,7 @@
       }
     },
     {
-      "log": "kiwi: one press into the cabin"
+      "log": "kiwi: one press, one half"
     },
     {
       "call": "floaty.clear"
@@ -189,13 +201,13 @@
     {
       "expect": {
         "path": "kiwi.looseCount",
-        "equals": 2
+        "equals": 1
       }
     },
     {
       "expect": {
         "path": "kiwi.looseInsideHull",
-        "equals": 2
+        "equals": 1
       }
     },
     {
@@ -409,15 +421,13 @@
     {
       "call": "floaty.spawn",
       "params": {
-        "indicator": "kiwi",
-        "count": 1
+        "indicator": "kiwi"
       }
     },
     {
       "call": "floaty.spawn",
       "params": {
-        "indicator": "yarn",
-        "count": 1
+        "indicator": "yarn-blue"
       }
     },
     {
@@ -490,10 +500,34 @@
     {
       "call": "floaty.spawn",
       "params": {
-        "indicator": "yarn",
+        "indicator": "yarn-red",
         "at": [
           -0.3,
           -0.3,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-yellow",
+        "at": [
+          -0.3,
+          0.0,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-blue",
+        "at": [
+          -0.3,
+          0.3,
           -1.7
         ],
         "still": true
@@ -508,7 +542,8 @@
           -0.15,
           -1.7
         ],
-        "still": true
+        "still": true,
+        "count": 2
       }
     },
     {
@@ -762,7 +797,7 @@
       "call": "floaty.view",
       "params": {
         "window": false,
-        "indicator": "sardines"
+        "indicator": "sardines-a"
       }
     },
     {

@@ -11,13 +11,14 @@ status: stable
 # The choice
 
 `CabinLayout.Indicators` is the table the window's **Indicator** combo and `floaty.spawn indicator=` read: a key,
-a name and the batch of part ids one press of **Release** lets go (one part per free spawn point).
+a name and the one part a press of **Release** lets go, at the next free spawn point. One entry per model (the owner
+chose that over batches or a random variant, 2026-12-10): each sardine tin and each yarn colour is its own entry.
 
-| Key | Name | Batch | Mass each | Collider |
+| Key | Name | Model | Mass | Collider |
 | --- | --- | --- | --- | --- |
-| `sardines` | Dean's Sardines | tin A, B, A, B (stock meshes) | 60 g | box |
-| `yarn` | Yarn Balls | red, yellow, blue | 40 g | sphere r 3.2 cm |
-| `kiwi` | Half Kiwi Plushie | two halves | 35 g | convex hull |
+| `sardines-a`, `sardines-b` | Dean's Sardines A, B | tin A or B (stock meshes) | 60 g | box |
+| `yarn-red`, `yarn-yellow`, `yarn-blue` | Yarn Ball (Red, Yellow, Blue) | one ball | 40 g | sphere r 3.2 cm |
+| `kiwi` | Half Kiwi Plushie | one half | 35 g | convex hull |
 | `shark` | Great White Plushie | one | 80 g | three convex hulls (body, dorsal, tail) |
 | `kiwi-shark` | Kiwi Shark Plushie | one | 70 g | three convex hulls (body with feet, snout, dorsal) |
 | `teddy` | Teddy Bear Plushie | one | 90 g | two convex hulls (body with arms and feet, head with ears and muzzle) |

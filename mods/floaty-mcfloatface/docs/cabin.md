@@ -1,7 +1,7 @@
 ---
 type: Design
 title: The cabin light and the IVA free camera
-description: How the window sets the Floaty cabins' light (on or off, brightness, colour) without touching stock pods, why it ignores the vessel's lights key, and the IVA free camera shared with unscience's Kitchen Sink.
+description: How the window sets the Floaty cabins' light (on or off, brightness, colour) without touching stock pods, why it ignores the vessel's lights key, the IVA free camera shared with unscience's Kitchen Sink, and the Place Camera in IVA button.
 tags: [lighting, iva, camera, floaty-mcfloatface, shared]
 resource: ../src/Game/CabinLights.cs
 generated: { by: claude-code/opus-5.5, at: 2026-12-10T15:00:00Z }
@@ -56,6 +56,17 @@ hands the seat back; `FloatyRuntime.Update` calls `IvaCameraUnlock.Update` every
 
 Kitchen Sink also saves an unlocked camera with the game; Floaty does not (a load returns to the seat). With both
 mods installed, each has its own copy; one refuses to unlock while the other's controller holds the viewport.
+
+**Place Camera in IVA** (`CabinCamera.Place`, the full-width button at the top of the IVA Camera rows) does it all
+from any camera mode: follows the chosen vessel (taking control of it, as clicking it would; IVA drops back to orbit
+when the followed vessel changes under it, so it leaves IVA first), switches to IVA, sits in the Floaty interior's
+seat (a vessel can carry other pods), unlocks the free camera and puts it at `CabinLayout.IvaViewPoint`: in the
+cabin air beside window A (the +Y window), clear of every collider, looking at the face of the kitten in seat B
+(`IvaViewTarget`, 0.125 m up from seat B along its up axis) with the seats' up (-Z). The move is
+`IvaCameraUnlock.PlaceInCabin`, which Floaty adds to its copy of the shared class in `IvaCameraVehicles.cs` (a
+partial class, so it reaches the active controller): the same part-to-camera transforms as `ReturnToSeat`, then
+`RestorePose`. Kept out of `shared/` because only Floaty knows this cabin, and a change there would release
+unscience as well. The harness's test vehicle has no crew, so in tests the view shows seat B's empty headrest.
 
 The shared code asks each consumer how to find a vehicle by id (`FindVehicle`, a partial method); Floaty's is in
 `src/Game/IvaCameraVehicles.cs`.

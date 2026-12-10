@@ -10,7 +10,7 @@
 * each tin weighs CabinLayout.SardineMassKg, has a crash tolerance nothing reaches, and a collider box the size of
   its mass box (the stock mesh's bounds);
 * every spawn point in CabinLayout.cs clears every collider by more than half a tin's length;
-* the indicators (assets/FloatyIndicators.xml): every part an indicator batch in CabinLayout.cs names is defined
+* the indicators (assets/FloatyIndicators.xml): every part an indicator entry in CabinLayout.cs names is defined
   once, hidden from the editor, unbreakable, 10 to 200 g, with a sphere or convex-hull collider; every mesh it
   draws or collides with is in the GLB its atlas loads (collision atlas host-only), every material and texture is
   defined, every texture file exists, and part-model keys are unique;
@@ -104,14 +104,12 @@ def glb_meshes(path):
         return {m.get("name") for m in json.loads(f.read(length)).get("meshes", [])}
 
 
-def indicator_batches():
+def indicator_parts():
+    """The window's indicators: key -> the part id one press releases."""
     text = open(LAYOUT_FILE, encoding="utf-8").read()
     consts = dict(re.findall(r'const string (\w+) = "([^"]+)"', text))
     block = text.split("Indicators =", 1)[1].split("];", 1)[0]
-    batches = {}
-    for key, ids in re.findall(r'new\("([^"]+)",\s*"[^"]+",\s*\[([^\]]*)\]\)', block):
-        batches[key] = [consts.get(i.strip(), i.strip()) for i in ids.split(",") if i.strip()]
-    return batches
+    return {key: consts.get(ident, ident) for key, ident in re.findall(r'new\("([^"]+)",\s*"[^"]+",\s*(\w+)\)', block)}
 
 
 def check_indicators(main_root):
@@ -144,11 +142,13 @@ def check_indicators(main_root):
             check(model.find("Mesh").get("Ref") in drawn, f"{sub.get('Id')}: mesh {model.find('Mesh').get('Ref')} is not in the atlas")
             check(model.find("Material").get("Ref") in materials, f"{sub.get('Id')}: material is not defined")
 
-    batches = indicator_batches()
-    check({"sardines", "yarn", "kiwi", "shark", "kiwi-shark", "teddy"} <= set(batches), f"indicators in CabinLayout.cs: {sorted(batches)}")
+    entries = indicator_parts()
+    check({"sardines-a", "sardines-b", "yarn-red", "yarn-yellow", "yarn-blue", "kiwi", "shark", "kiwi-shark", "teddy"}
+          <= set(entries), f"indicators in CabinLayout.cs: {sorted(entries)}")
+    check(len(set(entries.values())) == len(entries), "two indicator entries release the same part")
     main_ids = {p.get("Id") for p in main_root.findall("Part")}
     parts = {p.get("Id"): p for p in root.findall("Part")}
-    wanted = sorted({i for ids in batches.values() for i in ids} - main_ids)
+    wanted = sorted(set(entries.values()) - main_ids)
     for part_id in wanted:
         p = parts.get(part_id)
         if not check(p is not None and len([q for q in root.findall("Part") if q.get("Id") == part_id]) == 1,

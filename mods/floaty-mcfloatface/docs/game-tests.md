@@ -18,12 +18,12 @@ the window subparts dropped).
 
 | Command | Params | Result |
 | --- | --- | --- |
-| `floaty.state` | | `partsLoaded` per part id, the view switches, the spawner (`status`, `statusIsError`, `pending`, `spawnedTotal`, `wakeCount`), `windowVisible`, `windowTarget`, `windowIndicator`, `indicators` (key, name, batch), `pods` (id, situation, onRails, controlled, loose), `loose` (id, part, situation, onRails, isDebris, mass, pod, positionPod, insideHull, relativeSpeed) and the totals `looseCount`, `looseInsideHull`, `maxRelativeSpeed`. |
-| `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still` | Releases one press of an indicator (default the window's) into the vessel, or the window's target. `at` ([x, y, z] in the pod frame, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. |
+| `floaty.state` | | `partsLoaded` per part id, the view switches, the spawner (`status`, `statusIsError`, `pending`, `spawnedTotal`, `wakeCount`), `windowVisible`, `windowTarget`, `windowIndicator`, `indicators` (key, name, part), `pods` (id, situation, onRails, controlled, loose), `loose` (id, part, situation, onRails, isDebris, mass, pod, positionPod, insideHull, relativeSpeed) and the totals `looseCount`, `looseInsideHull`, `maxRelativeSpeed`. |
+| `floaty.spawn` | `vehicle`, `indicator`, `count`, `at`, `still` | Releases one press of an indicator (default the window's) into the vessel, or the window's target: one part, or `count` of it (1 to 6). `at` ([x, y, z] in the pod frame, 0.3 m apart along y) and `still` (no drift, tumble or random turn) are for close-up pictures. |
 | `floaty.clear` | `vehicle` | Destroys the loose indicators near that vessel, or all of them. |
 | `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator` | Sets the switches, the window's indicator and its visibility. |
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
-| `floaty.camera` | `unlock`, `speed` | Unlocks or locks the IVA free camera (fails with the reason outside IVA) and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
+| `floaty.camera` | `unlock`, `speed`, `place`, `vehicle` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
 
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
 `shot` with `ui` (the wireframe is drawn only while the interface is visible).
@@ -31,7 +31,7 @@ Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Pr
 # The sardines scenario
 
 `tests/game/scenarios/sardines.json`, about 50 s: spawns `floaty-pod-1` as "Floaty" in a 300 km orbit at local
-noon; checks all four parts loaded; releases four tins and checks each is debris of 0.06 kg, inside the hull, slower
+noon; checks all four parts loaded; releases four tins (four presses: A, B, A, B) and checks each is debris of 0.06 kg, inside the hull, slower
 than 0.5 m/s relative to the pod; waits 25 s and checks all four are still inside, then 10 s more with Keep
 Awake; pictures through the window (Chase camera, azimuth 180, elevation -50, 0.55 radii), the collider wireframe
 from the side and the end, the cabin hidden and shown, and the window; clears and checks no tin is left.
@@ -42,8 +42,9 @@ colliders and slowed from 0.15 m/s to about 0.01 m/s over 25 s.
 
 # The indicators scenario
 
-`tests/game/scenarios/indicators.json`, about 70 s: checks the seven indicator parts loaded; for each indicator
-releases one press and checks the count, debris, mass and that all are inside the hull; releases one teddy, kiwi
+`tests/game/scenarios/indicators.json`, about 70 s: checks the seven indicator parts loaded; presses each
+yarn colour once and checks three balls, then the kiwi, shark, kiwi shark and teddy once each and checks one,
+each debris of the right mass and inside the hull; releases one teddy, kiwi
 shark, shark, kiwi half and yarn ball and checks all five are still inside after 25 s; then holds one of each still outside
 the pod (`at`, `still`) and takes close-ups (`closeup-*` shots: yarn, kiwi face and skin, shark, kiwi shark face and
 back, teddy front and back) for judging models and textures; shows the window with the kiwi shark picked; clears.
@@ -59,6 +60,9 @@ pod's lights are off, and that the face-fill lights keep 0.5; checks the free ca
 "Enter IVA camera mode first."; in IVA, with a teddy floating, takes `iva-light-*` pictures at stock (0.05), default,
 bright (2.0), pink and off; unlocks the free camera, checks the controller is `UnlockedIvaController` and the mode
 still IVA, moves it to the hatch end looking back (`iva-free`), returns to the seat and checks the stock
-`IVAController` is back (`iva-seat`); shows the window.
+`IVAController` is back (`iva-seat`); shows the window; from orbit, clicks **Place Camera in IVA** in the window
+(`ui.pointer` at `floaty.state`'s `ui.PlaceCamera`) and checks the mode is IVA and the free camera unlocked
+(`iva-placed-window`, then `iva-placed` without the window), then hands the seat back.
 
-First run (2026-12-10, KSA 2026.11.25.5949): 73 of 73 steps passed.
+First run (2026-12-10, KSA 2026.11.25.5949): 73 of 73 steps passed. With Place Camera in IVA: 94 of 94; the
+indicators scenario 147 of 147 and the sardines scenario 77 of 77 with one part per press.

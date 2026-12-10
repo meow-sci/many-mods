@@ -87,14 +87,14 @@ internal sealed class IndicatorSpawner
         _requests.Clear();
     }
 
-    /// <summary>Queues one press of <paramref name="indicator"/> for <paramref name="pod"/>: its batch, or
-    /// <paramref name="count"/> parts cycling through the batch.</summary>
+    /// <summary>Queues one press of <paramref name="indicator"/> for <paramref name="pod"/>: one part, or
+    /// <paramref name="count"/> of it (the harness fills the cabin that way).</summary>
     /// <remarks>For the harness only: <paramref name="at"/> places them at that point of the pod's frame instead
     /// (then 0.3 m apart along Y), anywhere, even outside the pod; <paramref name="still"/> leaves out the drift.</remarks>
     public void RequestSpawn(Vehicle pod, Indicator indicator, int count = 0, double3? at = null, bool still = false)
     {
         if (count <= 0)
-            count = indicator.Batch.Length;
+            count = 1;
         _requests.Enqueue(new Request(Kind.Spawn, pod, indicator, Math.Clamp(count, 1, CabinLayout.SpawnPoints.Length),
             at, still));
         SetStatus($"Releasing {indicator.Name}...", false);
@@ -199,8 +199,7 @@ internal sealed class IndicatorSpawner
         string? failure = null;
         for (int i = 0; i < points.Count; i++)
         {
-            var partId = indicator.Batch[i % indicator.Batch.Length];
-            if (TrySpawnTin(pod, podPart, bubble, partId, points[i], still, out var error))
+            if (TrySpawnTin(pod, podPart, bubble, indicator.PartId, points[i], still, out var error))
                 made++;
             else
                 failure ??= error;
@@ -209,7 +208,7 @@ internal sealed class IndicatorSpawner
         if (failure != null)
             SetStatus($"Released {made} of {indicator.Name}; {failure}", true);
         else
-            SetStatus($"Released {indicator.Name} ({made}) in {pod.Id}." +
+            SetStatus((made == 1 ? $"Released {indicator.Name} in {pod.Id}." : $"Released {indicator.Name} ({made}) in {pod.Id}.") +
                       (made < count ? " (The rest of the cabin is taken.)" : ""), false);
     }
 

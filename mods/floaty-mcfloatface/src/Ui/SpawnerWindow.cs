@@ -11,7 +11,7 @@ namespace MeowSci.FloatyMcFloatface.Ui;
 
 /// <summary>
 /// The Floaty McFloatface window, in the game's console style: pick a vessel carrying a Floaty pod and a zero-g
-/// indicator, release it into the cabin or clear what floats there, set the cabin light, unlock the IVA camera and
+/// indicator, release it into the cabin or clear what floats there, set the cabin light, put the free camera in the cabin or unlock the IVA camera, and
 /// choose which cabins are drawn from outside.
 /// Game thread only.
 /// </summary>
@@ -27,6 +27,7 @@ internal sealed class SpawnerWindow
     private readonly List<Vehicle> _pods = new();
     private readonly List<Vehicle> _sardines = new();
     private Vehicle? _target;
+    private string? _placeError;
 
     public SpawnerWindow(FloatyRuntime runtime) => _runtime = runtime;
 
@@ -81,7 +82,7 @@ internal sealed class SpawnerWindow
                 Gap();
                 DrawLight();
                 Gap();
-                DrawCamera();
+                DrawCamera(target);
                 Gap();
                 DrawView();
             }
@@ -199,9 +200,20 @@ internal sealed class SpawnerWindow
             lights.Reset();
     }
 
-    private static void DrawCamera()
+    private void DrawCamera(Vehicle? target)
     {
         ConsoleWidgets.RegionHeader("IVA Camera");
+        var full = new float2(MathF.Max(1f, ConsoleStyle.ContentAvailWidth()), ConsoleWidgets.ButtonHeight);
+        if (target == null) ImGui.BeginDisabled();
+        if (ConsoleWidgets.PrimaryButton("PLACE CAMERA IN IVA", "PlaceCamera", full) && target != null)
+            _placeError = CabinCamera.Place(target, out var placeError) ? null : placeError;
+        UiPoints["PlaceCamera"] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f - ImGui.GetMainViewport().Pos;
+        if (target == null) ImGui.EndDisabled();
+        ConsoleWidgets.ItemTooltip("Switch to IVA in the chosen vessel's Floaty cabin, leave the seat and put the free camera by a window, looking across at the other kitten.");
+        if (_placeError != null)
+            ConsoleWidgets.ValueText(_placeError);
+        Gap();
+
         var enabled = IvaCameraUnlock.Enabled;
         var canEnable = IvaCameraUnlock.CanEnable(out var reason);
 

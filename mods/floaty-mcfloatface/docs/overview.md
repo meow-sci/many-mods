@@ -55,7 +55,7 @@ For each indicator part it follows the game's own `Vehicle.SpawnSubPartDebris`:
    tumble up to 1.2 rad/s. Then `SetOnRails(false)`, `MarkAsDebris()`, a flight plan from the new orbit, and
    `UpdatePerFrameData()`.
 
-A press releases the chosen indicator's batch (`CabinLayout.Indicators`; four tins A, B, A, B for the sardines) at
+A press releases one of the chosen indicator (`CabinLayout.Indicators`, one entry per model) at the next of the
 spawn points at least 0.32 m from anything already floating in that pod. A pod on rails is
 woken first (`UpdateFromAnalytic` into `Situation.Maneuvering`) so it has a body to collide with.
 **Clear All** destroys the loose indicators nearest the chosen vessel (`Universe.DestroyVehicle`).
@@ -80,7 +80,8 @@ at 1x.
 | `src/Game/IndicatorSpawner.cs` | The request queue, spawning, clearing, waking. |
 | `src/Game/FloatyRuntime.cs`, `src/Patcher.cs`, `src/Mod.cs` | State, Harmony patches, StarMap entry. |
 | `src/Game/CabinLights.cs` | The Floaty cabins' light: its own copy of the light data, cleared light switch ([cabin](cabin.md)). |
-| `src/Game/IvaCameraVehicles.cs` | The vehicle lookup the shared IVA free camera asks for. |
+| `src/Game/IvaCameraVehicles.cs` | The vehicle lookup the shared IVA free camera asks for, and Floaty's `PlaceInCabin` addition to it. |
+| `src/Game/CabinCamera.cs` | **Place Camera in IVA**: follow the pod, IVA, unlock, put the camera by window A ([cabin](cabin.md)). |
 | `src/Ui/SpawnerWindow.cs` | The console-style window. |
 | `src/Game/AgentCommands.cs` | `floaty.*` bridge commands ([game tests](game-tests.md)). |
 | `tools/gen_colliders.py` | Writes the collider block from the stock interior layout and prop meshes. |

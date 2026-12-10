@@ -10,9 +10,9 @@ Build a vessel with the **Floaty McFloatface Pod** (it is the stock Mk1 pod with
 bump into). Get it to space, then open **Mods > Floaty McFloatface**:
 
 * **Vessel** picks which Floaty vessel to fill (the one you fly, if it has a Floaty pod).
-* **Indicator** picks what to let go: Dean's Sardines (four tins), Yarn Balls (one of each colour), Half Kiwi
-  Plushie (two halves), Great White Plushie, Kiwi Shark Plushie or Teddy Bear Plushie.
-* **Release** lets them go in the cabin, each with a little push and spin.
+* **Indicator** picks what to let go, one model per entry: Dean's Sardines A or B, a red, yellow or blue Yarn Ball,
+  Half Kiwi Plushie, Great White Plushie, Kiwi Shark Plushie or Teddy Bear Plushie.
+* **Release** lets one go in the cabin with a little push and spin. Press again for another.
 * **Clear All** takes everything loose out of that vessel.
 
 They are loose debris: light (35 to 80 g), they bounce off the seats, panels and walls and never break. Look in
@@ -22,7 +22,8 @@ through the windows from outside, or sit in the pod (IVA) and watch them drift p
 vessel's lights key, which keeps the floodlights), **Brightness** goes from dark to six times the stock light at its
 default and forty times at the top, and **Colour** opens a colour picker. **Reset Light** puts them back.
 
-**IVA Camera**: sit in the pod (IVA) and turn on **Free Camera** to leave the seat and fly around the cabin (W A S D,
+**IVA Camera**: **Place Camera in IVA** takes you straight into the cabin with the free camera, by a window looking
+across at the other kitten. Or sit in the pod (IVA) and turn on **Free Camera** to leave the seat and fly around the cabin (W A S D,
 R and F to move, right mouse to look, scroll or **Speed** to change speed). **Return to Seat** takes you back.
 
 **View** switches:

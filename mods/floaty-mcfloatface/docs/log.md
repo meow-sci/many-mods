@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The zero-g indicators](indicators.md), [overview](overview.md), [cabin](cabin.md) and [game tests](game-tests.md): one dropdown entry per model and one part per press; the Place Camera in IVA button; scenarios updated.
 * **Update**: [The zero-g indicators](indicators.md): the great white's dorsal fin root sunk into the body (it had a gap at the front); a side preview.
 * **Update**: [The zero-g indicators](indicators.md): the teddy reshaped as a chibi (small tummy, big head, tapered arms, ball feet), lighter fur with the kiwi shark stipple, a "SPACE!" tee; atlas patches sized per part; front and low previews.
 * **Update**: [The zero-g indicators](indicators.md): the teddy's cartoon limbs (thin joins, ball paws and feet, a wave) and its space tee (stars, twinkles, graffiti print with outline and shadow).

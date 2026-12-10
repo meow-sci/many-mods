@@ -50,7 +50,7 @@ internal static class AgentCommands
             {
                 ["key"] = i.Key,
                 ["name"] = i.Name,
-                ["batch"] = new JsonArray(i.Batch.Select(b => (JsonNode)JsonValue.Create(b)!).ToArray()),
+                ["part"] = i.PartId,
             }).ToArray()),
             ["ui"] = new JsonObject(SpawnerWindow.UiPoints.Select(kv =>
                 new KeyValuePair<string, JsonNode?>(kv.Key, new JsonArray(Math.Round(kv.Value.X), Math.Round(kv.Value.Y))))),
@@ -75,8 +75,8 @@ internal static class AgentCommands
     [AgentCommand("floaty.spawn",
         Summary = "Queues one press of an indicator into a Floaty pod's cabin, as the window's Release button does; they appear at the next physics step. Returns floaty.state.",
         Params = ["vehicle:string - vessel id (default: the window's target: the controlled vessel when it carries a pod)",
-            "indicator:string - sardines, yarn, kiwi, shark or kiwi-shark (default: the window's choice)",
-            "count:int - parts, cycling through the indicator's batch (1 to 6, default the batch)",
+            "indicator:string - sardines-a, sardines-b, yarn-red, yarn-yellow, yarn-blue, kiwi, shark, kiwi-shark or teddy (default: the window's choice)",
+            "count:int - how many of it (1 to 6, default 1, as one press)",
             "at:array - [x, y, z] in the pod's frame: place them there (0.3 m apart along y), even outside the pod, for close-up pictures",
             "still:bool - no drift, tumble or random turn"])]
     internal static string Spawn(string parameters)
@@ -162,13 +162,21 @@ internal static class AgentCommands
     }
 
     [AgentCommand("floaty.camera",
-        Summary = "Unlocks or locks the IVA free camera, as the window's Free Camera switch does (the main camera must be in IVA on a vessel's seat), and returns its state: available, enabled, canEnable, reason, speed, lastError.",
-        Params = ["unlock:bool - true to leave the seat, false to return to it", "speed:float - metres per second, 0.01 to 100"])]
+        Summary = "Unlocks or locks the IVA free camera, as the window's Free Camera switch does (the main camera must be in IVA on a vessel's seat), or places it in a pod's cabin as the Place Camera in IVA button does, and returns its state: available, enabled, canEnable, reason, speed, lastError.",
+        Params = ["unlock:bool - true to leave the seat, false to return to it", "speed:float - metres per second, 0.01 to 100",
+            "place:bool - true: follow the vessel (default: the window's target), switch to IVA, unlock and put the camera by window A looking at the seat B kitten",
+            "vehicle:string - with place, the vessel id"])]
     internal static string Camera(string parameters)
     {
         var args = Parse(parameters);
         Runtime();
         if (args["speed"] is { } speed) IvaCameraUnlock.Speed = speed.GetValue<double>();
+        if (args["place"]?.GetValue<bool>() == true)
+        {
+            var pod = FindPod(args, Runtime());
+            if (!CabinCamera.Place(pod, out var error))
+                throw new InvalidOperationException(error);
+        }
         if (args["unlock"] is { } unlock)
         {
             if (!unlock.GetValue<bool>()) IvaCameraUnlock.Disable();
@@ -196,7 +204,7 @@ internal static class AgentCommands
         Summary = "Sets the window's switches and shows or hides it. Returns floaty.state.",
         Params = ["floaty:bool - draw Floaty cabins from outside", "every:bool - draw every cabin from outside",
             "keepAwake:bool - keep loose indicators and their pod off rails", "window:bool - show the window",
-            "indicator:string - the window's indicator (sardines, yarn, kiwi, shark, kiwi-shark)"])]
+            "indicator:string - the window's indicator (a key from floaty.state's indicators)"])]
     internal static string View(string parameters)
     {
         var args = Parse(parameters);

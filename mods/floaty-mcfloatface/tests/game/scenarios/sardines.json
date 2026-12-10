@@ -1,6 +1,6 @@
 {
   "name": "sardines",
-  "description": "Floaty McFloatface end to end in a 300 km orbit at local noon: the Floaty pod design (tests/game/vehicles/floaty-pod-1) loads with the mod's parts, a batch of four tins spawns inside the cabin as debris, seen through the open windows; after 25 s (then 10 s more with Keep Tins Awake) every tin is still inside the hull; the collider wireframe (Show Physics Debug with Draw Colliders) lines up with the hull; the Floaty Cabins switch hides and shows the cabin; Clear removes the tins; the window draws. About 70 s.",
+  "description": "Floaty McFloatface end to end in a 300 km orbit at local noon: the Floaty pod design (tests/game/vehicles/floaty-pod-1) loads with the mod's parts, four presses (tins A, B, A, B) spawn four tins inside the cabin as debris, seen through the open windows; after 25 s (then 10 s more with Keep Tins Awake) every tin is still inside the hull; the collider wireframe (Show Physics Debug with Draw Colliders) lines up with the hull; the Floaty Cabins switch hides and shows the cabin; Clear removes the tins; the window draws. About 70 s.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "ui.set", "params": { "visible": false } },
@@ -15,10 +15,13 @@
     { "expect": { "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_DeanSardineB", "equals": true } },
     { "expect": { "path": "loaded.windowTarget", "equals": "Floaty" } },
 
-    { "log": "a batch of tins, released into the cabin" },
+    { "log": "four presses, tins A, B, A, B, released into the cabin one at a time" },
     { "call": "floaty.clear" },
     { "sleep": 1 },
-    { "call": "floaty.spawn", "params": { "indicator": "sardines" } },
+    { "call": "floaty.spawn", "params": { "indicator": "sardines-a" } },
+    { "call": "floaty.spawn", "params": { "indicator": "sardines-b" } },
+    { "call": "floaty.spawn", "params": { "indicator": "sardines-a" } },
+    { "call": "floaty.spawn", "params": { "indicator": "sardines-b" } },
     { "sleep": 1 },
     { "call": "floaty.state", "save": "spawned" },
     { "log": "${spawned.status}" },
