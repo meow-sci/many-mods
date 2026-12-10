@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [The zero-g indicators](indicators.md): Wide Dean's brim thinner and sunk, the face bulging forward, so it is lit from more directions.
 * **Create**: [The RCS puff buttons](rcs-puff.md); **Update**: [overview](overview.md), [game tests](game-tests.md): `floaty.puff`, the `floaty-pod-rcs` test vehicle and the `puff` scenario.
 * **Update**: [The zero-g indicators](indicators.md), [overview](overview.md), [game tests](game-tests.md): Wide Dean, an astronaut plushie with an ultra-wide helmet and an inset photo face; `art/wide_dean_preview.py`.
 * **Update**: [The hollow pod colliders](colliders.md): coarser wall and aft pieces (152 for 369, up to 8 cm proud of the padding, 20 cm on the aft wall), two spawn points moved.

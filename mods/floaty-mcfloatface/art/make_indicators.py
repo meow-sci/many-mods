@@ -1241,9 +1241,12 @@ DEAN_HEAD_SINK = 0.008                 # how far the head sits down onto the tor
 DEAN_HEAD_C = Vector((0.0, 0.0, DEAN_TORSO_H - DEAN_HEAD_SINK + DEAN_HEAD_R[2]))
 DEAN_FACE_W, DEAN_FACE_H = 0.74, 0.72       # the helmet's face opening: its half extent, as fractions of DEAN_HEAD_R
 DEAN_FACE_SQUARE = 3.0                 # the opening's outline: 2 an ellipse, higher squarer
-DEAN_FACE_INSET = 0.0055               # how far the face sits back inside the opening
-DEAN_BRIM_R = 0.0075                   # the plush brim round the opening: its tube radius
-DEAN_BRIM_OUT = 0.35                   # how much of the brim stands proud of the helmet (fraction of DEAN_BRIM_R)
+DEAN_FACE_INSET = 0.0055               # how far the face's rim sits back inside the opening (under the brim)
+DEAN_FACE_BULGE = 0.0075               # how far the face's middle bulges forward of its rim (a spheroid cap): the
+                                       # sun and the cabin light reach a rounded face better than a flat recessed one
+DEAN_BRIM_R = 0.0060                   # the plush brim round the opening: its tube radius
+DEAN_BRIM_SINK = 0.40                  # how far the brim's centre line sits below the helmet surface (fraction of
+                                       # DEAN_BRIM_R): it stands 0.6 R proud, low enough to shade the face little
 DEAN_FACE_CROP = (268, 350, 860, 1025) # the face in the photo: x0, y0, x1, y1, pixels from the top left
 DEAN_FACE_FIT = (0.86, 0.74)           # the crop fills this much of the opening (the brim covers its rim)
 DEAN_FACE_SHIFT = 0.34                 # moves the photo right (fraction of the opening's half width): the nose to the middle
@@ -1307,7 +1310,8 @@ def dean_helmet(b):
                          (math.pi - t0) * (i == rows), p) for t0, p in zip(th0, psis)] for i in range(rows)]
     uvs = [[(j / around, 0.5 + 0.25 * i / rows) for j in range(around + 1)] for i in range(rows)]
     b.piece(rings, uvs, cap_end=(DEAN_HEAD_C - Vector((DEAN_HEAD_R[0], 0, 0)), (0.5, 0.75)))
-    # The face panel: rings shrinking from just past the opening (hidden under the brim) to the middle.
+    # The face panel: rings shrinking from just past the opening (hidden under the brim) to the middle, bulging
+    # forward towards the middle.
     reach = 1.04
     rings, uvs = [], []
     for k in range(face_rows, 0, -1):
@@ -1317,20 +1321,21 @@ def dean_helmet(b):
             y, z = dean_opening(p)
             y, z = y * f, z * f
             x = math.sqrt(max(1 - y * y - z * z, 0.0))
-            ring.append(DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] * x - DEAN_FACE_INSET, DEAN_HEAD_R[1] * y, DEAN_HEAD_R[2] * z)))
+            bulge = DEAN_FACE_BULGE * math.sqrt(max(1 - f * f, 0.0))
+            ring.append(DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] * x - DEAN_FACE_INSET + bulge, DEAN_HEAD_R[1] * y, DEAN_HEAD_R[2] * z)))
         rings.append(ring)
         for j in range(around + 1):
             y, z = dean_opening(psis[j % around])
             uv.append((0.5 + 0.5 * y * f / (DEAN_FACE_W * reach), 0.875 + 0.125 * z * f / (DEAN_FACE_H * reach)))
         uvs.append(uv)
-    centre = DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] - DEAN_FACE_INSET, 0, 0))
+    centre = DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] - DEAN_FACE_INSET + DEAN_FACE_BULGE, 0, 0))
     b.piece(rings, uvs, cap_end=(centre, (0.5, 0.875)))
-    # The brim: a fat tube along the opening, standing DEAN_BRIM_OUT of its radius proud of the helmet.
+    # The brim: a fat tube along the opening, its centre DEAN_BRIM_SINK of its radius into the helmet.
     path = []
     for t0, p in zip(th0, psis):
         q = dean_head_point(t0, p)
         normal = Vector(((q - DEAN_HEAD_C)[k] / DEAN_HEAD_R[k] ** 2 for k in range(3))).normalized()
-        path.append(q - normal * DEAN_BRIM_R * (1 - 2 * DEAN_BRIM_OUT) * 0.5)
+        path.append(q - normal * DEAN_BRIM_R * DEAN_BRIM_SINK)
     tube(b, path, DEAN_BRIM_R, 16, True, (0.5, 1.0), (0.3, 0.5))
 
 
@@ -1396,7 +1401,8 @@ def wide_dean():
         psi = 2 * math.pi * j / 16
         q = dean_head_point(math.asin(min(math.hypot(*dean_opening(psi)), 0.999)), psi)
         normal = Vector(((q - DEAN_HEAD_C)[k] / DEAN_HEAD_R[k] ** 2 for k in range(3))).normalized()
-        head.append(q + normal * DEAN_BRIM_R * (2 * DEAN_BRIM_OUT - 0.5 * (1 - 2 * DEAN_BRIM_OUT)))
+        head.append(q + normal * DEAN_BRIM_R * (1 - DEAN_BRIM_SINK))
+    head.append(DEAN_HEAD_C + Vector((DEAN_HEAD_R[0] - DEAN_FACE_INSET + DEAN_FACE_BULGE, 0, 0)))
     return obj, {"WideDeanBody": scaled(body), "WideDeanHead": scaled(head)}, dict(gloves=gloves)
 
 

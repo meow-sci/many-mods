@@ -109,18 +109,21 @@ and `teddy-back.png`. Iterating on the look, render these (about 15 s) and only 
 torso profile and limb fitting) in a plain white plush EVA suit with a dark belt, grey gloves with dark cuffs, grey
 boots with dark soles, a grey collar ring and a little plush backpack (a rounded box with two valves) on the back,
 under an ultra-wide helmet (`DEAN_HEAD_R`: 6 x 27.6 x 7.3 cm before scaling) of off-white fur. The helmet has a
-squarish face opening (`dean_opening()`, a superellipse, `DEAN_FACE_*`); the face is a separate panel set back
-`DEAN_FACE_INSET` inside it, and a chunky plush brim (a tube along the opening, `DEAN_BRIM_*`) stands round it, so
-the face reads as inset in a helmet. The face panel shows the owner's photo, `art/source/wide_dean_face.png`,
+squarish face opening (`dean_opening()`, a superellipse, `DEAN_FACE_*`); the face is a separate panel whose rim
+sits `DEAN_FACE_INSET` inside it and whose middle bulges `DEAN_FACE_BULGE` forward on a spheroid cap, and a plush
+brim (a tube along the opening, `DEAN_BRIM_R`, its centre line `DEAN_BRIM_SINK` of its radius below the helmet
+surface) stands round it, so the face reads as framed by a helmet. The face panel shows the owner's photo, `art/source/wide_dean_face.png`,
 stretched to the opening: `dean_photo()` fills the dark studio backdrop left of the cheek row by row (otherwise the
 crop shows it at the window edge), divides out the light's fall-off across the face (`DEAN_FACE_EVEN`) and brightens
 it; `DEAN_FACE_SHIFT` moves it right so the nose is over the body's middle. One 2048 atlas (UV layout in a comment by
 `wide_dean()`). For quick rounds on this one plushie, `art/wide_dean_preview.py` builds and renders only it (about
 10 s) into `art/previews/wide-dean-*.png` and the sheet `wide-dean.png`; `make_indicators.py` renders the same views.
 
-In game the face is set back under the brim, so it is only bright with the light on it: with the sun behind it, it
-reads dark brown. That is lighting, not a broken texture (checked in the 2026-12-10 shots at local solar times 9
-and 12).
+Lighting: at first the face was a flat panel set back under a brim of tube radius 7.5 mm standing 0.85 of it proud,
+and in game it read dark brown unless the light came straight at it (the brim shaded it and a flat face catches
+light at one angle only). Now the brim is 20% thinner (6 mm) and sunk so it stands 0.6 of its radius proud, and the
+face bulges 7.5 mm forward of its rim, its middle slightly proud of the helmet: the sun and the cabin light reach
+it from most directions (checked 2026-12-10 at local noon and in the cabin with the light at default and 2.0).
 
 The fixed RNG seed makes reruns reproducible, so a rerun with no script change rewrites identical files.
 
