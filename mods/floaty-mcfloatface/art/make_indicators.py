@@ -850,8 +850,10 @@ def star_mesh(name, centre, radius, points=5, inner=0.45, rotation=0.0):
 
 def shirt_print():
     """Renders the tee's print, black on transparent, and returns (coverage[row][col] with row 0 at the bottom,
-    width m, height m). "SPACE" in chunky letters on a bouncy upward arc, "is fun!" below with a star for the i's
-    dot, two sparkles. Blender's built-in font, thickened; workbench, flat, orthographic."""
+    width m, height m). "SPACE" in chunky letters, "is fun!" below with a star for the i's dot, sparkles around.
+    Both lines sit on straight baselines, every letter upright: an arc and a per-letter bounce and tilt made the
+    end letters (S, E) look out of line once wrapped round the torso. Blender's built-in font, thickened;
+    workbench, flat, orthographic."""
     scene = bpy.context.scene
     made = []
 
@@ -882,8 +884,9 @@ def shirt_print():
             o.rotation_euler = (0.0, 0.0, -math.atan(-2 * arch * t / (total / 2)) * 0.9 + wiggle * (1 if k % 2 else -1))
         return objs, total
 
-    space, w1 = place("SPACE", 0.0215, 0.0007, 0.0125, 0.0034, math.radians(4), 0.0007)
-    fun, w2 = place("\u0131s fun!", 0.0175, 0.0004, -0.0035, -0.0010, math.radians(4), 0.0005)
+    space, w1 = place("SPACE", 0.0200, 0.0008, 0.0125, 0.0, 0.0, 0.0)
+    fun, w2 = place("\u0131s fun!", 0.0165, 0.0005, -0.0035, 0.0, 0.0, 0.0)
+    print(f"shirt print: SPACE {w1 * 1000:.1f} mm wide, 'is fun!' {w2 * 1000:.1f} mm")
     bpy.context.view_layer.update()
     i_glyph = fun[0]
     corners = sorted((i_glyph.matrix_world @ Vector(c) for c in i_glyph.bound_box), key=lambda p: -p.y)[:4]
@@ -969,17 +972,20 @@ def teddy_textures(print_art):
     rows = np.flatnonzero(shirt.any(axis=1))
     ink_cov = np.zeros(u.shape)
     ch, cw = cover.shape
+    r_print = float(np.interp(TEDDY_PRINT_Z, *zip(*TEDDY_TORSO)))
     for dy in range(ss):
         for dx in range(ss):
             uu = (np.arange(size) + (dx + 0.5) / ss) / size
             vv = (rows + (dy + 0.5) / ss) / size
             U, V = np.meshgrid(uu, vv)
             zz = V / 0.5 * TEDDY_TORSO_H
-            rr = np.interp(zz, *zip(*TEDDY_TORSO))
             a = -np.pi / 2 + 2 * np.pi * U
             my = ((zz - TEDDY_PRINT_Z) / ph + 0.5) * ch
             for facing in (0.0, np.pi):
-                s = np.angle(np.exp(1j * (a - facing))) * rr
+                # By angle at the print centre's radius, not arc length at each height: the torso narrows
+                # toward the neck, and arc length there would fan the letters' sides outward. By angle, every
+                # upright stroke stays on one meridian and looks upright from the front.
+                s = np.angle(np.exp(1j * (a - facing))) * r_print
                 mx = (s / pw + 0.5) * cw
                 ok = (mx >= 0) & (mx < cw) & (my >= 0) & (my < ch)
                 sample = np.zeros(U.shape)

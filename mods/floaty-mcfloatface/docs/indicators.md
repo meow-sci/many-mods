@@ -47,12 +47,16 @@ own UV island), paints the textures with numpy and writes:
   B metal) linear. Yarn shares one normal and ORM map across three diffuse colours.
 * `art/previews/*.png` (git-ignored): EEVEE studio renders for a quick look before going in game.
 
-The teddy's tee print ("SPACE" on a bouncy arc, "is fun!" below with a star for the i's dot, sparkles) is real
+The teddy's tee print ("SPACE", "is fun!" below with a star for the i's dot, sparkles) is real
 text: `shirt_print()` lays out Blender's built-in font (Inter, OFL) glyph by glyph, fattened with the curve's
 `offset`, renders it black on transparent (workbench, orthographic) to `art/previews/_shirt_print.png`, and
-`teddy_textures()` wraps it round the torso front and back by arc length (so the letters are not stretched by the
-body's curve), supersampled 3x3 per texel. The tee is part of the torso surface: a 1.2 mm lip at the hem and the
-sleeve ends gives it an edge; seams, hem stitching and a ribbed collar are in the normal map.
+`teddy_textures()` wraps it round the torso front and back by angle at the print centre's radius (so every upright
+stroke stays on one meridian and looks upright from the front; arc length at each height fanned the letters out
+where the torso narrows toward the neck), supersampled 3x3 per texel. The tee is part of the torso surface: a 1.2 mm lip at the hem and the
+sleeve ends gives it an edge; seams, hem stitching and a ribbed collar are in the normal map. Both lines sit on
+straight baselines with every letter upright: the first version set "SPACE" on an arc with each letter bounced and
+tilted, and once wrapped round the body the end letters (S, E) looked out of line. SPACE is 62 mm wide, about 40
+degrees either side of the front, so the end letters stay on the part of the torso that faces the viewer.
 
 The fixed RNG seed makes reruns reproducible, so a rerun with no script change rewrites identical files.
 
