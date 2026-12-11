@@ -34,6 +34,7 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
     {
         public required uint Id;
         public required string Name;
+        public required string Label; // What the exclusion list shows (WindowNames.Label of Name).
         public nint Pointer;
         public int LastSeen;
         public bool Eligible, Blocked, Dragging;
@@ -126,7 +127,8 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
                 uint id = window.ID.Value;
                 if (!_windows.TryGetValue(id, out WindowState? state))
                 {
-                    state = new WindowState { Id = id, Name = Marshal.PtrToStringUTF8((nint)window.Name.Pointer) ?? "Window" };
+                    string name = Marshal.PtrToStringUTF8((nint)window.Name.Pointer) ?? "Window";
+                    state = new WindowState { Id = id, Name = name, Label = WindowNames.Label(name) };
                     _windows.Add(id, state);
                 }
                 Vector2 pos = V(window.Pos), size = V(window.Size);

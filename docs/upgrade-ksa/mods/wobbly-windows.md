@@ -47,15 +47,15 @@ rg -n 'GetDrawData\(|RenderDrawData\(|AddContextHook\(|ImGui\.Render\(\)|ImGui\.
 
 # in game (one game at a time; nobody touches the mouse over the game window)
 harness/ksa-agent --mod wobbly-windows launch --build
-for s in smoke drag controls identity menu themed-windows collapse typing; do
+for s in smoke settings-window drag controls identity menu themed-windows collapse typing; do
   harness/ksa-agent --mod wobbly-windows run $s; done
 harness/ksa-agent image diff <identity-off-before.png> <identity-on.png>   # identity pictures must match
 harness/ksa-agent logs   # look for [wobbly-windows] lines
 ```
 
-The checks (13 groups in `tests/Checks.cs`) cover binding headers, publication restore, motion, clipping and
-attributes, thin themed triangles, shared-warp coverage, 16-bit segmentation, malformed data, budgets, folds
-and warm-path allocations. They load the managed BRUTAL bindings but launch neither native ImGui nor KSA, so
+The checks (14 groups in `tests/Checks.cs`) cover binding headers, publication restore, motion, clipping and
+attributes, thin themed triangles, shared-warp coverage, 16-bit segmentation, malformed data, budgets, folds,
+warm-path allocations and the exclusion list's window labels. They load the managed BRUTAL bindings but launch neither native ImGui nor KSA, so
 they cannot prove patch installation, native internal ABI, live hook timing or GPU mask parity.
 
 # Touchpoints
@@ -94,7 +94,7 @@ together with context switching and shutdown timing.
 | `src/Runtime/WobbleRuntime.cs:Render`, `Eligible` | `ImGuiContext.Windows`, `FrameCount`, `MovingWindow`, `IO.MousePos`, `IO.DeltaTime`; `ImGuiWindow.Active`, `LastFrameActive`, `ID`, `Name`, `Pos`, `Size`, `RootWindow`, `ParentWindow`, `DrawList`, `ViewportId`, `Flags`, `Hidden`, `Collapsed`, `DockIsActive`, `DockNodeAsHost` | struct-layout | `Brutal.ImGuiApi/ImGuiContext.cs`, `Brutal.ImGuiApi.Internal/ImGuiWindow.cs` (BRUTAL internal bindings over the native struct) | crash | high |
 | `src/Runtime/WobbleRuntime.cs:Eligible` | Excluded `ImGuiWindowFlags`: `NoMove`, `NoMouseInputs`, `ChildWindow`, `Popup`, `Modal`, `Tooltip`, `ChildMenu`, `DockNodeHost`; main-viewport bounds with a 2 px margin; any command with `UserCallback != 0` blocks the family; shared draw-list owners and foreign viewports block | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore` flags, screen clamping, collapse), `KSA/ImGuiWindow.cs`, `KSA/GaugeCanvas.cs` and `KSA/ImGauge.cs` (`AddCallback`) | wrong-draw | medium |
 | `src/Runtime/WobbleRuntime.Ui.cs:DrawMenuEntries` | `ImGui.MenuItem` entries of Mods > Wobbly Windows; the headers (`ImGuiHelper.BeginMenu`) and `IGameViewportLifecycle.SetMenuBarInUse(true)` are drawn by `shared/ModsMenu` | imgui | `shared/ModsMenu/ModsMenu.cs`; `docs/upgrade-ksa/mods/shared.md` (ModsMenu rows) | silent-inert | low |
-| `src/Runtime/WobbleRuntime.Ui.cs:DrawSettings` | Plain `ImGui.Begin` settings window pinned with `SetNextWindowViewport(GetMainViewport().ID)` | imgui | `Brutal.ImGuiApi/ImGui.cs` | compile | low |
+| `src/Runtime/WobbleRuntime.Ui.cs:DrawSettings` | Settings window in the game's console style: `ConsoleStyle.BeginWindow` (id `WobblyWindows.Settings`, so its ImGui name is `##WobblyWindows.Settings`; pins to the main viewport, clamps to the screen, forces `NoSavedSettings`; passed `NoScrollbar \| NoScrollWithMouse`), `BeginBody`/`EndBody`, `PushWidgetStyle`/`PopWidgetStyle`, `BeginFooter`/`FooterStatus`/`FooterWarning`/`EndFooter`, `EndWindow`, `CurrentLayout` (close X rect), `TextMuted`, `Danger`, `ContentPaddingPx`, `FrameHeightPx`, `CloseButtonSizePx`, `TitlebarHorizontalPaddingPx`, `ContentAvailWidth`; `ConsoleWidgets.Segmented` (tabs, presets), `BeginRow`/`EndRow`, `Checkbox`, `SliderFloat` (with widest value text), `Button`, `Readout`, `RegionHeader`, `ItemTooltip`, `ButtonHeight` | typed-call | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `DrawCloseButton` position, `BeginBody`, footer), `KSA/ConsoleWidgets.cs`, `KSA/ConsoleLayout.cs` | compile | medium |
 | `src/Mod.cs:GuardTextInput` | `Program.ConsoleWindow?.IsOpen`, `ImGui.GetIO().WantTextInput`: consume hotkeys while any UI text editor is active, keep the normal console path | typed-call | `KSA/Program.cs` (`OnKey` dispatch order: `GameSettings.OnKeyAll` -> `Popup.OnKeyAll` -> kFS typing gate -> `ConsoleWindow.OnKey`), `Brutal.ImGuiApi.Abstractions/ConsoleWindow.cs` (`IsOpen`) | silent-inert | medium |
 
 ## UI (native draw-data ownership)
@@ -134,6 +134,7 @@ the per-frame path and must stay allocation-free.
 | `src/Runtime/AgentCommands.cs:KeyGuard` | Direct call of `GameSettings.OnKeyAll(new GlfwKeyEvent(Program.GetWindow(), GlfwKeyAction.Release, GlfwKey.F25, default))`, F25 assumed unbound | typed-call | `KSA/GameSettings.cs` (`OnKeyAll`, default bindings), `RenderCore.Input` / `Brutal.Glfw` (`GlfwKeyEvent`) | silent-inert | low |
 | `src/Runtime/WobbleRuntime.Agent.cs:AgentState` | `Program.Instance.UiCoverageMask.ActiveThisFrame` (false during any screenshot capture), `GameSettings.UiPixelCulling()` | typed-call | `KSA/UiCoverageMaskSystem.cs` (`RecordMaskGeneration`), `KSA/Program.cs` (`IsScreenshotCaptureActive`) | silent-inert | medium |
 | `src/Runtime/WobbleRuntime.Agent.cs:ApplyAgentPlacement` | `ImGui.Internal.SetWindowPos(ImGuiWindowPtr, float2, ImGuiCond.Always)` from `AfterGui` (inside the frame) | imgui | `Brutal.ImGuiApi.Internal/` | compile | low |
+| `src/Runtime/WobbleRuntime.Ui.cs:DrawSettings` (`Strip`, `Track`), `WobbleRuntime.Agent.cs:SettingsUi` | `settingsUi.items` centres: each `Segmented` segment computed as an equal share of `ConsoleStyle.ContentAvailWidth()` by `FrameHeightPx` from the cursor before the call (the game's own split); `ImGui.GetItemRectMin/Max` after `ConsoleWidgets.Checkbox` (its last item is the toggle's invisible button) and `Button`; the close X from `CurrentLayout` title strip less `TitlebarHorizontalPaddingPx` and `CloseButtonSizePx` | imgui | `KSA/ConsoleWidgets.cs` (`Segmented`, `Checkbox`), `KSA/ConsoleStyle.cs` (`BeginWindowCore` close button) | silent-inert | low |
 | `src/Runtime/WobbleRuntime.Ui.cs:DrawMenuEntries` (`IsMainMenuBar`, `ItemRect`), `WobbleRuntime.Agent.cs:AgentState` | `ImGui.GetItemRectMin/Max` after each `MenuItem` (main bar only, `ModsMenu.OpenFrame`); the Mods and Wobbly Windows header rects from `ModsMenu.ModsHeader`/`ModHeader`; `ImGui.GetMainViewport().Pos` as the `ui.pointer` origin | imgui | `KSA/ImGuiHelper.cs` (`BeginMenu`) | silent-inert | low |
 | `tests/game/scenarios/themed-windows.json` | `reflect.call KSA.VehicleMissionPlannerWindow.Open/Close`, `KSA.DestinationBrowserWindow.Toggle` and `reflect.get ...IsOpen`, `KSA.Program.ControlledVehicle.OpenWindow/ToggleWindow`; window names `VehicleMissionPlannerWindow`, `DestinationBrowserWindow`, `<vehicle id>Celestial`. Sizes assumed: Destinations fills the viewport less 16 px; the vehicle info window is held at the viewport height less 32 px (both placed at y 16) | reflection-string | `KSA/VehicleMissionPlannerWindow.cs`, `KSA/DestinationBrowserWindow.cs`, `KSA/Astronomical.cs` (`DrawCelestialWindow`, `OpenWindow`), `KSA/ConsoleStyle.cs` (`ConstrainNextWindowToScreen`), `KSA/ImGuiWindow.cs` (window naming) | silent-inert | medium |
 | `tests/game/scenarios/collapse.json` | `reflect.call KSA.Kfs.KfsIntegration.ShowEditor/ToggleEditor`; window name `KfsEditorWindow`, held at the viewport height less 32 px; title double-click collapses (`ConsoleCollapse`) to a 42 px strip | reflection-string | `KSA.Kfs/KfsIntegration.cs`, `KSA.Kfs/KfsEditorWindow.cs`, `KSA/ConsoleStyle.cs` (`BeginWindowCore` collapse) | silent-inert | medium |
@@ -181,7 +182,11 @@ Every item names the scenario in `mods/wobbly-windows/tests/game/scenarios/` tha
   coverage mask is built from them (`coverageMask.builtFromPublished`). Its pictures, taken with the vessel in
   view, must match under `ksa-agent image diff` (`identity-on` against `identity-off-after`). A screenshot turns the mask off, so world holes behind windows
   can only be seen on screen (*by hand*) or in a video.
-* **drag**: the settings window wobbles while dragged (`peak` over 2 px, mode `wobbling`, mask built from the
+* **settings-window**: the console-style settings window draws (`settingsUi.frames`), is eligible and not
+  blocked, and its controls work through clicks at the centres the mod reports: SUBTLE preset, the Wobble toggle
+  (mode `disabled` and back), the WINDOWS and DIAGNOSTICS tabs, Identity Output, Reset Preferences (PLAYFUL) and
+  the title strip's X. Its pictures (one per tab) are the check on the console look.
+* **drag**: the settings window (a console-style window since 2026-12-11) wobbles while dragged (`peak` over 2 px, mode `wobbling`, mask built from the
   published lists) and settles exactly where it was dropped, at the default (Playful), Subtle and Classic feel.
 * **themed-windows**: Mission Planner, Destinations and the vehicle's Celestial Info window (`AlwaysAutoResize`,
   with its size stable per the 6053 fix) are eligible, wobble and settle, and no fallback is counted. The

@@ -71,6 +71,22 @@ internal unsafe sealed partial class WobbleRuntime
 
     private static double Round(float value) => Math.Round(value, 2);
 
+    /// <summary>The console-style settings window as last drawn: frames drawn since it opened, the open tab, and the
+    /// centre of each control the scenarios click (in ui.pointer coordinates). Null while the window is hidden.</summary>
+    private JsonObject? SettingsUi(Vector2 origin)
+    {
+        if (!_settingsVisible) return null;
+        var items = new JsonObject();
+        foreach (var (key, rect) in _settingsItems) items[key] = Center(rect, origin);
+        return new JsonObject
+        {
+            ["frames"] = _settingsFrames,
+            ["tab"] = TabNames[_settingsTab],
+            ["preset"] = ActivePreset() is int preset and >= 0 ? PresetNames[preset] : null,
+            ["items"] = items,
+        };
+    }
+
     internal string AgentState(string? parameters)
     {
         JsonObject args = Parse(parameters);
@@ -106,6 +122,7 @@ internal unsafe sealed partial class WobbleRuntime
             ["excludedWindows"] = _settings.ExcludedWindows.Count,
             ["identityOutput"] = _identityOutput,
             ["settingsWindow"] = _settingsVisible,
+            ["settingsUi"] = SettingsUi(origin),
             ["activeWindows"] = _activeCount,
             ["trackedWindows"] = tracked,
             ["eligibleWindows"] = eligible,
@@ -227,6 +244,11 @@ internal unsafe sealed partial class WobbleRuntime
         if (args["damping"] is JsonNode damping) { _settings.Damping = damping.GetValue<float>(); Changed(); }
         if (args["identityOutput"] is JsonNode identity) _identityOutput = identity.GetValue<bool>();
         if (args["window"] is JsonNode window) _settingsVisible = window.GetValue<bool>();
+        if (args["tab"] is JsonNode tab)
+        {
+            int index = Array.IndexOf(TabNames, tab.GetValue<string>().ToUpperInvariant());
+            _settingsTab = index >= 0 ? index : throw new ArgumentException("'tab' must be wobble, windows or diagnostics.");
+        }
         if (args["save"]?.GetValue<bool>() == true) SaveSettings();
         return AgentState(null);
     }

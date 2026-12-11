@@ -17,7 +17,7 @@ internal static class AgentCommands
 {
     [AgentCommand(
         "wobble.state",
-        Summary = "Whether the mod is attached to the main ImGui context, its Harmony patches (asked of Harmony now), fault, mode (waiting, ready, disabled, idle, wobbling, identity, fallback), settings, what the last frame did (active windows, substituted lists, output vertices, peak offset), counters since the last reset, Mods > Wobbly Windows (the Mods header, while Mods is open its Wobbly Windows entry, while that is open the item centres, in ui.pointer coordinates) and the game's UI coverage mask.",
+        Summary = "Whether the mod is attached to the main ImGui context, its Harmony patches (asked of Harmony now), fault, mode (waiting, ready, disabled, idle, wobbling, identity, fallback), settings, what the last frame did (active windows, substituted lists, output vertices, peak offset), counters since the last reset, Mods > Wobbly Windows (the Mods header, while Mods is open its Wobbly Windows entry, while that is open the item centres, in ui.pointer coordinates), settingsUi (while the console-style settings window is shown: frames drawn, open tab, matching preset, and the centres of the controls on the open tab: tab0..2, preset0..2, enabled, reset, identity, close) and the game's UI coverage mask.",
         Params = ["resetCounters:bool - after reading, zero the counters and every window's peak"])]
     internal static string State(string parameters)
     {
@@ -43,7 +43,7 @@ internal static class AgentCommands
 
     [AgentCommand(
         "wobble.window",
-        Summary = "One window, found by part of its ImGui name (KSA windows are named after their type, e.g. VehicleMissionPlannerWindow, KfsEditorWindow; this mod's is WobblyWindows.Settings): as in wobble.windows plus step1..step4, the points of a drag from the grab point by (dx, dy) in four steps for ui.pointer, and 'moved' since 'mark'. Can also move the window (applied next frame) or exclude it as the settings window's exclusion list does.",
+        Summary = "One window, found by part of its ImGui name (KSA windows are named after their type, e.g. VehicleMissionPlannerWindow, KfsEditorWindow; this mod's is ##WobblyWindows.Settings, found by WobblyWindows.Settings): as in wobble.windows plus step1..step4, the points of a drag from the grab point by (dx, dy) in four steps for ui.pointer, and 'moved' since 'mark'. Can also move the window (applied next frame) or exclude it as the settings window's exclusion list does.",
         Params =
         [
             "name:string! - part of the window's ImGui name, case ignored",
@@ -68,6 +68,7 @@ internal static class AgentCommands
             "damping:number - settling, 0.25 to 1",
             "identityOutput:bool - substitute identical copies of supported windows (Settings > Diagnostics)",
             "window:bool - show or hide the settings window",
+            "tab:string - the settings window's open tab: wobble, windows or diagnostics",
             "reset:bool - Reset preferences first (also turns the identity check off)",
             "save:bool - write settings.json now",
         ])]
