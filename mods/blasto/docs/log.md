@@ -1,4 +1,7 @@
 # Update log
 
+## 2026-12-11
+* **Create**: ksa-6067-compatibility.md (KSA 2026.11.25.5949 -> 2026.12.7.6067 review). INTEGRATION.md, VALIDATION.md and overview.md updated for 6067; the coupling catalog of the standalone repository's `upgrade-ksa` skill now lives in the root touchpoint map `docs/upgrade-ksa/mods/blasto.md`.
+
 ## 2026-12-06
 * **Create**: Bundle created during the move into many-mods (IMPLEMENTATION_PLAN.md, INTEGRATION.md and VALIDATION.md moved from the repository root into docs/; overview and the KSA 5949 compatibility review added).

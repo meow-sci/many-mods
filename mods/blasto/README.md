@@ -2,7 +2,7 @@
 
 Persistent rocket-exhaust blast marks and dust for Kitten Space Agency. One StarMap mod, one shipping DLL, with no dependency on Unscience, gatOS or purrTTY.
 
-The implementation targets **KSA 2026.11.25.5949** (the build pinned in `build/ksa-game-assemblies.env`) and compiles against StarMap API **0.5.4**. User diagnostics and screenshots confirmed working Lunar marks in 0.1.2 on KSA 2026.10.10.5554. **Version 0.1.3 makes those marks substantially larger and darker and adds eleven live tuning controls.** The upgrade to 5949 rebuilt the terrain integration for the game's new depth pre-pass and pipeline set; it builds and passes offline validation, and still needs in-game confirmation. See [docs/VALIDATION.md](docs/VALIDATION.md) and [docs/ksa-5949-compatibility.md](docs/ksa-5949-compatibility.md).
+The implementation targets **KSA 2026.12.7.6067** (the build pinned in `build/ksa-game-assemblies.env`) and compiles against StarMap API **0.5.4**. User diagnostics and screenshots confirmed working Lunar marks in 0.1.2 on KSA 2026.10.10.5554. **Version 0.1.3 makes those marks substantially larger and darker and adds eleven live tuning controls.** The upgrade to 5949 rebuilt the terrain integration for the game's new depth pre-pass and pipeline set; the upgrade to 6067 follows the game's new terrain shadow pre-pass and moved terrain sampling. Both build and pass offline validation and still need in-game confirmation. See [docs/VALIDATION.md](docs/VALIDATION.md), [docs/ksa-6067-compatibility.md](docs/ksa-6067-compatibility.md) and [docs/ksa-5949-compatibility.md](docs/ksa-5949-compatibility.md).
 
 ## Effects
 

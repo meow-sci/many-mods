@@ -24,21 +24,28 @@ internal static class TerrainAccess
         AccessTools.FieldRefAccess<PlanetRenderer, ShaderStages>("_prePassShaderStages");
     public static readonly AccessTools.FieldRef<PlanetRenderer, ShaderStages?> TessellationPrePassStages =
         AccessTools.FieldRefAccess<PlanetRenderer, ShaderStages?>("_tessellationPrePassShaderStages");
+    // KSA 5967+: planet shadows are computed in a screen-space shadow pre-pass (PlanetVert + PlanetShadowPrePassFrag),
+    // which CreateRenderPipelines builds alongside the forward and depth pre-pass pipelines.
+    public static readonly AccessTools.FieldRef<PlanetRenderer, ShaderStages> ShadowPrePassStages =
+        AccessTools.FieldRefAccess<PlanetRenderer, ShaderStages>("_shadowPrePassShaderStages");
+    public static readonly AccessTools.FieldRef<PlanetRenderer, ShaderStages?> TessellationShadowPrePassStages =
+        AccessTools.FieldRefAccess<PlanetRenderer, ShaderStages?>("_tessellationShadowPrePassShaderStages");
     public static readonly AccessTools.FieldRef<PlanetRenderer, DescriptorSetLayoutEx> SetLayout =
         AccessTools.FieldRefAccess<PlanetRenderer, DescriptorSetLayoutEx>("_renderDescriptorSetLayout");
     public static readonly AccessTools.FieldRef<PlanetRenderer, PlanetViewportData[]> Viewports =
         AccessTools.FieldRefAccess<PlanetRenderer, PlanetViewportData[]>("_planetViewportData");
 
-    // The eight terrain pipelines CreateRenderPipelines writes. Render selects one forward pipeline among
+    // The ten terrain pipelines CreateRenderPipelines writes (KSA 6067). Render selects one forward pipeline among
     // solid/wire/solid-equal (after the depth pre-pass) and their hardware-tessellation twins.
     private static readonly AccessTools.FieldRef<PlanetRenderer, VkPipeline>[] PipelineFields =
         TerrainPipelines.FieldNames.Select(name => AccessTools.FieldRefAccess<PlanetRenderer, VkPipeline>(name)).ToArray();
 
     public static readonly MethodInfo Build = AccessTools.DeclaredMethod(typeof(PlanetRenderer), "BuildRenderPipeline")
         ?? throw new MissingMethodException("PlanetRenderer.BuildRenderPipeline");
+    // KSA 5967+: (forward stages, depth pre-pass stages, shadow pre-pass stages, tessellation).
     public static readonly MethodInfo CreatePipelines = AccessTools.DeclaredMethod(typeof(PlanetRenderer), "CreateRenderPipelines",
-        [typeof(ShaderStages), typeof(ShaderStages), typeof(bool)])
-        ?? throw new MissingMethodException("PlanetRenderer.CreateRenderPipelines(ShaderStages, ShaderStages, bool)");
+        [typeof(ShaderStages), typeof(ShaderStages), typeof(ShaderStages), typeof(bool)])
+        ?? throw new MissingMethodException("PlanetRenderer.CreateRenderPipelines(ShaderStages, ShaderStages, ShaderStages, bool)");
 
     public static TerrainPipelines ReadPipelines(PlanetRenderer planet)
     {
@@ -57,10 +64,11 @@ internal static class TerrainAccess
 internal struct TerrainPipelines
 {
     public static readonly string[] FieldNames =
-        ["_solid", "_wire", "_solidEqual", "_prePass", "_solidTess", "_wireTess", "_solidTessEqual", "_prePassTess"];
-    public const int Count = 8;
-    public const int PrePass = 3, PrePassTess = 7;
-    public VkPipeline Solid, Wire, SolidEqual, PrePassPipeline, SolidTess, WireTess, SolidTessEqual, PrePassTessPipeline;
+        ["_solid", "_wire", "_solidEqual", "_prePass", "_solidTess", "_wireTess", "_solidTessEqual", "_prePassTess",
+         "_shadowPrePass", "_shadowPrePassTess"];
+    public const int Count = 10;
+    public VkPipeline Solid, Wire, SolidEqual, PrePassPipeline, SolidTess, WireTess, SolidTessEqual, PrePassTessPipeline,
+        ShadowPrePassPipeline, ShadowPrePassTessPipeline;
 
     public VkPipeline this[int index]
     {
@@ -68,6 +76,7 @@ internal struct TerrainPipelines
         {
             0 => Solid, 1 => Wire, 2 => SolidEqual, 3 => PrePassPipeline,
             4 => SolidTess, 5 => WireTess, 6 => SolidTessEqual, 7 => PrePassTessPipeline,
+            8 => ShadowPrePassPipeline, 9 => ShadowPrePassTessPipeline,
             _ => throw new ArgumentOutOfRangeException(nameof(index))
         };
         set
@@ -78,12 +87,13 @@ internal struct TerrainPipelines
                 case 2: SolidEqual = value; break; case 3: PrePassPipeline = value; break;
                 case 4: SolidTess = value; break; case 5: WireTess = value; break;
                 case 6: SolidTessEqual = value; break; case 7: PrePassTessPipeline = value; break;
+                case 8: ShadowPrePassPipeline = value; break; case 9: ShadowPrePassTessPipeline = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(index));
             }
         }
     }
 
-    /// <summary>The native forward fields with this set's forward pipelines; pre-pass pipelines stay native.</summary>
+    /// <summary>The native forward fields with this set's forward pipelines; depth and shadow pre-pass pipelines stay native.</summary>
     public readonly TerrainPipelines WithForward(in TerrainPipelines forward) => this with
     {
         Solid = forward.Solid, Wire = forward.Wire, SolidEqual = forward.SolidEqual,

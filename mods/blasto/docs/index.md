@@ -2,7 +2,7 @@
 okf_version: "0.2"
 ---
 
-Blasto adds persistent rocket-exhaust blast marks and landing dust to KSA terrain; repository-wide docs (build, releases, commits, harness) are in [../../../docs/](../../../docs/index.md).
+Blasto adds persistent rocket-exhaust blast marks and landing dust to KSA terrain; repository-wide docs (build, releases, commits, harness) are in [../../../docs/](../../../docs/index.md). Every place Blasto meets the game, and how to re-check it on a new KSA build, is in its touchpoint map [../../../docs/upgrade-ksa/mods/blasto.md](../../../docs/upgrade-ksa/mods/blasto.md).
 
 # Blasto knowledge bundle
 
@@ -16,6 +16,7 @@ Blasto adds persistent rocket-exhaust blast marks and landing dust to KSA terrai
 
 ## Compatibility
 
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that affects Blasto (terrain shadow pre-pass pipelines, moved terrain sampling, 14 viewports), how it was fixed, what was verified and what needs in-game testing.
 * [KSA 2026.11.25.5949 compatibility review](ksa-5949-compatibility.md) - What changed in KSA since 5638 that affects Blasto, how it was fixed, what was verified and what needs in-game testing.
 
 ## Validation

@@ -31,5 +31,7 @@ Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One S
 - In-game harness: `ksa-agent.json` registers the mod (`id` `Blasto`); no scripted scenarios yet. The in-game
   acceptance list is in [Validation](VALIDATION.md). Repository-wide build, release and harness rules:
   [../../../docs/index.md](../../../docs/index.md).
-- Upgrading KSA: rebuild, run the three checks, then read [the 5949 review](ksa-5949-compatibility.md) for the
-  seams that do not fail compilation (terrain pipelines, save/system hooks).
+- Upgrading KSA: follow the touchpoint map [docs/upgrade-ksa/mods/blasto.md](../../../docs/upgrade-ksa/mods/blasto.md)
+  (fast path, every game touchpoint, watch signals, acceptance); the latest review is
+  [ksa-6067-compatibility.md](ksa-6067-compatibility.md). A passing build proves little: the terrain pipeline
+  seams do not fail compilation.

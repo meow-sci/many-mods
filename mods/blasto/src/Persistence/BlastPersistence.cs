@@ -34,13 +34,13 @@ internal sealed class BlastPersistence : IDisposable
         _instance = this;
         Patch(harmony, typeof(GameSave), nameof(GameSave.Populate), [], postfix: nameof(Capture));
         Patch(harmony, typeof(UncompressedSave), nameof(UncompressedSave.Write), [], postfix: nameof(Written));
-        // KSA 5949: Load only reads the save; ApplyLoaded deserializes it, immediately or on a later frame after
+        // KSA 5949 (re-verified 6067): Load only reads the save; ApplyLoaded deserializes it, immediately or on a later frame after
         // SaveSystemSwap switches star systems. Scope the sidecar to ApplyLoaded so both paths restore it.
         Patch(harmony, typeof(UncompressedSave), "ApplyLoaded", [],
             prefix: nameof(Loading), finalizer: nameof(LoadFinished));
         Patch(harmony, typeof(Universe), nameof(Universe.DeserializeSave), [typeof(UniverseData)],
             prefix: nameof(BeforeDeserialize), postfix: nameof(AfterDeserialize));
-        // KSA 5949: LoadSystem and the in-game system swap (Program.SwapSystem) both create the system here.
+        // KSA 5949 (re-verified 6067): LoadSystem and the in-game system swap (Program.SwapSystem) both create the system here.
         Patch(harmony, typeof(Universe), nameof(Universe.CreateSystem), [typeof(string)],
             prefix: nameof(BeforeSystem));
     }

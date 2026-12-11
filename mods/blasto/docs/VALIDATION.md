@@ -10,6 +10,14 @@ status: stable
 
 ## Automated results
 
+### KSA 2026.12.7.6067 (monorepo, Windows)
+
+- Release build of `mods/blasto/Blasto.slnx` against the pinned 6067 references: zero warnings, zero errors; `validate-stage.py` (`--mod-id Blasto`) and `check-release-archive.py` pass.
+- `Blasto.Tests`: 33/33 checks.
+- `tools/inspect_host.cs` against the 6067 `KSA.dll`: all host-contract checks pass, including the new shadow pre-pass fields and the `CreateRenderPipelines` stored-field check (against the 5949 `KSA.dll` it fails the 4-parameter signature and the four shadow fields).
+- `tools/validate-shaders.sh` was not run: glslc, spirv-val and glslangValidator are not installed on this machine. Instead the exported transforms (`--export-shaders` against the 6067 shaders, every anchor applied) and the stock stages were compiled with the game's own `Brutal.ShaderC`/shaderc at its runtime options (Vulkan 1.4, SPIR-V 1.6), standard and `RAY_QUERIES_SUPPORTED`, and each binary passed SPIR-V validation through the game's `SPIRV-Tools-shared.dll` (recipe in the touchpoint map). The four-stage link check was not run.
+- No in-game run on 6067 yet; see [ksa-6067-compatibility.md](ksa-6067-compatibility.md) for what needs testing.
+
 ### KSA 2026.11.25.5949 (monorepo)
 
 - Release build of `mods/blasto/Blasto.slnx` against the pinned 5949 references: zero warnings, zero errors; `validate-stage.py` and `check-release-archive.py` pass.
