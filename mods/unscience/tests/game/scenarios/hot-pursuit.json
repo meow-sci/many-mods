@@ -1,6 +1,6 @@
 {
   "name": "hot-pursuit",
-  "description": "Hot Pursuit's camera feeds on KSA 6067, which fits every secondary viewport inside the game window (ViewportEx.FitWithin, the crash fix of 6021): the game window set to a 1280 x 720 framebuffer, a camera mounted on the small capsule's root part (the mouse pick replaced by the same mount call), its feed asked for 2048 x 2048 and then 2048 x 1024. Asserts the fitted size stays inside the main viewport and keeps the requested aspect, the leased viewport takes it, and the game survives; then a feed smaller than the window keeps its own size. Pictures each with the UI. The window size is restored at the end. About 20 s.",
+  "description": "Hot Pursuit's camera feeds on KSA 6067, which fits every secondary viewport inside the game window (ViewportEx.FitWithin, the crash fix of 6021): the game window set to a 1280 x 720 framebuffer, a camera mounted on the small capsule's root part (the mouse pick replaced by the same mount call), its feed asked for 2048 x 2048 and then 2048 x 1024. Asserts the fitted size stays inside the main viewport and keeps the requested aspect, the leased viewport takes it, its stock window is resized to show it 1:1 (6067 draws the picture at the window's content size, so a stale window stretched it), and the game survives; then a feed smaller than the window keeps its own size. Pictures each with the UI. The window size is restored at the end. About 20 s.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "window.get", "save": "window" },
@@ -23,7 +23,10 @@
     { "expect": { "path": "square.cameras.0.fitted.0", "equals": "${square.cameras.0.fitted.1}" } },
     { "call": "bridge.wait", "params": { "frames": 30 } },
     { "call": "unscience.hotPursuit", "save": "squareLive" },
-    { "log": "square feed: fitted ${squareLive.cameras.0.fitted}, viewport ${squareLive.cameras.0.size}, pending ${squareLive.cameras.0.pending}" },
+    { "log": "square feed: fitted ${squareLive.cameras.0.fitted}, viewport ${squareLive.cameras.0.size}, shown ${squareLive.cameras.0.shown}, pending ${squareLive.cameras.0.pending}" },
+    { "expect": { "path": "squareLive.cameras.0.size.0", "equals": "${squareLive.cameras.0.fitted.0}" } },
+    { "expect": { "path": "squareLive.cameras.0.shown.0", "equals": "${squareLive.cameras.0.size.0}" } },
+    { "expect": { "path": "squareLive.cameras.0.shown.1", "equals": "${squareLive.cameras.0.size.1}" } },
     { "expect": { "path": "squareLive.cameras.0.size.0", "max": "${squareLive.main.0}" } },
     { "expect": { "path": "squareLive.cameras.0.size.1", "max": "${squareLive.main.1}" } },
     { "shot": "feed-2048-square", "ui": true },
@@ -34,7 +37,11 @@
     { "expect": { "path": "wide.cameras.0.fitted.1", "max": "${wide.main.1}" } },
     { "call": "bridge.wait", "params": { "frames": 30 } },
     { "call": "unscience.hotPursuit", "save": "wideLive" },
-    { "log": "wide feed: fitted ${wideLive.cameras.0.fitted}, viewport ${wideLive.cameras.0.size}" },
+    { "log": "wide feed: fitted ${wideLive.cameras.0.fitted}, viewport ${wideLive.cameras.0.size}, shown ${wideLive.cameras.0.shown}" },
+    { "expect": { "path": "wideLive.cameras.0.size.0", "equals": "${wideLive.cameras.0.fitted.0}" } },
+    { "expect": { "path": "wideLive.cameras.0.size.1", "equals": "${wideLive.cameras.0.fitted.1}" } },
+    { "expect": { "path": "wideLive.cameras.0.shown.0", "equals": "${wideLive.cameras.0.size.0}" } },
+    { "expect": { "path": "wideLive.cameras.0.shown.1", "equals": "${wideLive.cameras.0.size.1}" } },
     { "shot": "feed-2048x1024", "ui": true },
 
     { "log": "a feed smaller than the window is not scaled" },
@@ -42,6 +49,10 @@
     { "expect": { "path": "small.cameras.0.fitted.0", "equals": 480 } },
     { "expect": { "path": "small.cameras.0.fitted.1", "equals": 270 } },
     { "call": "bridge.wait", "params": { "frames": 30 } },
+    { "call": "unscience.hotPursuit", "save": "smallLive" },
+    { "log": "small feed: viewport ${smallLive.cameras.0.size}, shown ${smallLive.cameras.0.shown}" },
+    { "expect": { "path": "smallLive.cameras.0.shown.0", "equals": 480 } },
+    { "expect": { "path": "smallLive.cameras.0.shown.1", "equals": 270 } },
     { "shot": "feed-480x270", "ui": true },
 
     { "call": "unscience.hotPursuit", "params": { "removeAll": true }, "save": "removed" },

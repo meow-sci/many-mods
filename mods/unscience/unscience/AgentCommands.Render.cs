@@ -39,7 +39,8 @@ internal static partial class AgentCommands
         int painted = 0;
         if (Color(args, "paintVehicle") is { } color)
         {
-            foreach (var part in FindVehicle(args).Parts.Parts)
+            // Every part and subpart, as the panel's vehicle groups list them: the models sit on subparts.
+            foreach (var part in PartHelpers.GetAllParts(FindVehicle(args)))
             {
                 if (!PaintTargets.IsPaintable(part)) continue;
                 VehiclePaint.SetPart(part, color);

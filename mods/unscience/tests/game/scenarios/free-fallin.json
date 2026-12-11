@@ -29,7 +29,7 @@
     { "shot": "full-canopy-main-view", "warmFrames": 10 },
 
     { "log": "the same canopy in a camera window (forward ModelPbr.frag)" },
-    { "call": "unscience.hotPursuit", "params": { "removeAll": true, "mount": true, "normal": [0, 1, 0], "translation": [0, 12, 0], "rotation": [-30, 180, 0], "width": 640, "height": 400 }, "save": "feed" },
+    { "call": "unscience.hotPursuit", "params": { "removeAll": true, "mount": true, "normal": [1, 0, 0], "translation": [2.5, 0, 0], "width": 640, "height": 400 }, "save": "feed" },
     { "expect": { "path": "feed.cameras.0.open", "equals": true } },
     { "call": "ui.set", "params": { "visible": true } },
     { "call": "bridge.wait", "params": { "frames": 20 } },

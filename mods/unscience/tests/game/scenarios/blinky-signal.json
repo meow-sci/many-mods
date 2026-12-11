@@ -1,10 +1,14 @@
 {
   "name": "blinky-signal",
-  "description": "Blinky's no-signal hold (KSA 6054): with Require Signal on, an uncrewed probe without signal is held to AttitudeOnly or UploadedBurnsOnly and the game shuts its engines down every control update, so a lit grid must stay dark rather than re-ignite every frame (flicker). PRECONDITION: the controlled vehicle is an uncrewed probe-core vessel out of signal (no stock design in tests/game is one yet; see docs/game-tests.md). The scenario checks the precondition first and fails there, naming the vehicle's authority and signal, when it does not hold. About 15 s.",
+  "description": "Blinky's no-signal hold (KSA 6054): with Require Signal on, an uncrewed probe without signal is held to AttitudeOnly or UploadedBurnsOnly and the game shuts its engines down every control update, so a lit grid must stay dark rather than re-ignite every frame (flicker). The test design unscience-probe-1 (a lone small probe core: control, antenna, battery, no crew) is spawned and held 30 km over the far side of Luna, where it has no signal, so the game limits it to its loss rule (AttitudeOnly by default); the scenario checks that precondition first and names the vehicle's authority and signal if it does not hold. The probe is removed at the end. About 15 s.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "ui.set", "params": { "visible": false } },
     { "call": "reflect.set", "params": { "path": "KSA.Universe.Rules.RequireSignal", "value": true } },
-    { "call": "bridge.wait", "params": { "frames": 10 } },
+    { "call": "vehicle.spawn", "params": { "save": "unscience-probe-1", "id": "Probe", "replace": true, "clearSite": true } },
+    { "call": "vehicle.place", "params": { "body": "Luna", "latitude": 0, "longitude": 180, "altitude": 30000, "speed": 0, "attitude": "up", "hold": "state" } },
+    { "call": "camera.orbit", "params": { "target": "Probe", "frame": "Surface", "azimuth": 30, "elevation": 20, "distance": 40 } },
+    { "sleep": 2 },
     { "call": "unscience.blinky", "save": "pre" },
     { "log": "controlled vehicle: ${pre.vehicle}" },
     { "expect": { "path": "pre.vehicle.requireSignal", "equals": true } },
@@ -27,6 +31,8 @@
     { "call": "unscience.blinky", "params": { "grid": "nosignal", "off": true } },
     { "sleep": 2 },
     { "call": "unscience.blinky", "params": { "grid": "nosignal", "destroy": true }, "save": "gone" },
-    { "expect": { "path": "gone.error", "equals": null } }
+    { "expect": { "path": "gone.error", "equals": null } },
+    { "call": "vehicle.release" },
+    { "call": "vehicle.destroy", "params": { "id": "Probe" } }
   ]
 }

@@ -21,6 +21,7 @@
     { "call": "unscience.blinky", "params": { "grid": "agent", "build": true, "cols": 4, "rows": 4, "renderPixels": false }, "save": "built" },
     { "expect": { "path": "built.error", "equals": null } },
     { "expect": { "path": "built.grids.0.ownedParts", "min": 16 } },
+    { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 120, "elevation": 20, "distance": 30 } },
     { "call": "vehicle.engine", "params": { "on": true, "throttle": 1 } },
     { "call": "unscience.blinky", "params": { "grid": "agent", "pattern": "allOn" }, "save": "lit" },
     { "expect": { "path": "lit.grids.0.lit", "equals": 16 } },
@@ -46,6 +47,7 @@
     { "call": "vehicle.engine", "params": { "on": false } },
 
     { "log": "Its So Shiny: a checkerboard hides the unlit lights; all lit hides none" },
+    { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 120, "elevation": 20, "distanceRadii": 4 } },
     { "call": "unscience.shiny", "params": { "grid": "agent", "build": true, "cols": 4, "rows": 4, "renderParts": false }, "save": "sbuilt" },
     { "expect": { "path": "sbuilt.error", "equals": null } },
     { "expect": { "path": "sbuilt.grids.0.ownedParts", "min": 16 } },
@@ -67,7 +69,7 @@
     { "expect": { "path": "sgone.grids.0", "exists": false } },
 
     { "log": "Kitchen Sink capsule glass: the two opaque window models are hidden" },
-    { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 200, "elevation": 10, "distanceRadii": 1.6 } },
+    { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 120, "elevation": -70, "distanceRadii": 1.6 } },
     { "call": "unscience.capsuleGlass", "params": { "enabled": true }, "save": "glass" },
     { "expect": { "path": "glass.available", "equals": true } },
     { "expect": { "path": "glass.enabled", "equals": true } },

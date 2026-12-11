@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="unscience-probe-1" ActiveSequence="0">
+  <RootPartRef InstanceOf="CoreCommandC_Prefab_ProbeCoreSmallA" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="CoreSurfacesB_Subpart_TrussAFoilA" LocalInstanceId="4" Stage="0" />
+    <BatteryData InstanceOf="Battery" LocalInstanceId="5">
+      <Charge J="2500" />
+    </BatteryData>
+    <ControlData InstanceOf="Control" LocalInstanceId="0" VehicleName="Probe" />
+    <AvionicsData InstanceOf="Avionics" LocalInstanceId="0" DoseGy="0" />
+    <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="6" Active="true" />
+  </RootPartRef>
+  <LaunchGameTime />
+</VehicleSaveData>

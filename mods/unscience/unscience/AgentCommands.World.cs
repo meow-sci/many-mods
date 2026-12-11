@@ -53,7 +53,7 @@ internal static partial class AgentCommands
     }
 
     [AgentCommand("unscience.hotPursuit",
-        Summary = "Hot Pursuit's part-mounted cameras. The panel places one with a mouse pick on a part; this mounts one on a part directly through the same code (a pick cannot be scripted), sets a camera's requested feed size as its size fields and Resize button do, or removes cameras. Returns the main viewport's size and every camera (id, vehicle, part, requested size, the size KSA 6067's FitWithin gives it in this window, the viewport's actual and pending size, visible, status).",
+        Summary = "Hot Pursuit's part-mounted cameras. The panel places one with a mouse pick on a part; this mounts one on a part directly through the same code (a pick cannot be scripted), sets a camera's requested feed size as its size fields and Resize button do, or removes cameras. Returns the main viewport's size and every camera (id, vehicle, part, requested size, the size KSA 6067's FitWithin gives it in this window, the viewport's actual and pending size, shown: the content size of its stock window, which KSA 6067 draws the picture at, visible, status).",
         Params = ["mount:bool - mount a new camera", "vehicle:string - with mount (default: the controlled vehicle)",
             "point:array - with mount: [x, y, z] on the root part, part frame (default [0, 0, 0])",
             "normal:array - with mount: surface normal, part frame (default [1, 0, 0]); the camera sits 15 cm out along it",
@@ -103,12 +103,23 @@ internal static partial class AgentCommands
                 ["fitted"] = Numbers(HotPursuitSubmod.FittedSize(c)),
                 ["size"] = c.Viewport == null ? null : Numbers(c.Viewport.Size),
                 ["pending"] = c.Viewport == null ? null : Numbers(c.Viewport.PendingSize),
+                ["shown"] = ShownSize(c.Viewport),
                 ["resizePending"] = c.ResizePending,
                 ["open"] = c.Viewport != null,
                 ["visible"] = c.Visible,
                 ["status"] = c.Status,
             }).ToArray()),
         }.ToJsonString();
+    }
+
+    /// <summary>The content size of a feed's stock window, which KSA 6067 draws the picture at; null before it is drawn.</summary>
+    private static JsonArray? ShownSize(IGameViewport? viewport)
+    {
+        if (viewport == null) return null;
+        var window = Brutal.ImGuiApi.ImGui.Internal.FindWindowByName(viewport.Name);
+        if (window.IsNull()) return null;
+        var region = window.ContentRegionRect;
+        return new JsonArray((int)(region.Max.X - region.Min.X), (int)(region.Max.Y - region.Min.Y));
     }
 
     [AgentCommand("unscience.pebbles",

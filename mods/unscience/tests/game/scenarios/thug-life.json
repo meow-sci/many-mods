@@ -19,7 +19,7 @@
     { "call": "unscience.thugLife", "params": { "vehicle": "Capsule", "wear": true }, "save": "capsule" },
     { "expect": { "path": "capsule.error", "equals": null } },
     { "expect": { "path": "capsule.pairs.1.vehicle", "equals": "Capsule" } },
-    { "call": "camera.orbit", "params": { "target": "${doh.spawned.first}", "frame": "Surface", "azimuth": 0, "elevation": 5, "distance": 2.5 } },
+    { "call": "camera.orbit", "params": { "target": "${doh.spawned.first}", "frame": "Surface", "azimuth": 260, "elevation": 10, "distance": 1.5 } },
     { "sleep": 2 },
     { "call": "unscience.thugLife", "save": "drawn" },
     { "log": "draws ${drawn.draws}, reflection-probe skips ${drawn.probeSkips}, target mismatches ${drawn.targetMismatches}; pairs ${drawn.pairs}" },
