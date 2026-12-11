@@ -23,7 +23,8 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
    No packaging scripts; host assemblies never ship. CI builds Release only. → `docs/distribution-contract.md`
 4. **Mods stay independent.** A change to one mod must not rebuild or release another: keep each mod's workflow
    trigger paths exact. Share code as source from `shared/`, never as a common DLL. A mod's internals never
-   leak into the root docs, and repository-wide facts never get copied into a mod. → `docs/shared-code.md`,
+   leak into the root docs (except its game touchpoint map in `docs/upgrade-ksa/mods/`, see article 10), and
+   repository-wide facts never get copied into a mod. → `docs/shared-code.md`,
    `docs/ci-workflows.md`
 5. **Conventional Commits, always.** `type(scope): summary`, scope = mod id(s) or `shared`/`harness`/`release`/
    `repo`; `!` or `BREAKING CHANGE:` when players must act. Commit at each logical step. Subjects become the
@@ -41,6 +42,13 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
    run it, say so.
 9. **Ask before outward actions.** Pushing, publishing releases, changing repository settings or secrets, and
    registering mods in Borea need the owner's go-ahead. Pushing any branch publishes beta releases.
+10. **Every change keeps the KSA upgrade corpus current.** `docs/upgrade-ksa/` maps, per mod and per `shared/`
+    module, every place the code meets the game (Harmony patches, reflection, typed calls, shaders, render
+    passes and formats, content ids, lifecycle hooks) and where in the game to look when it changes. A
+    feature, fix, refactor or removal that adds, changes or drops a touchpoint updates its row in
+    `docs/upgrade-ksa/mods/<id>.md` in the same commit; a KSA upgrade follows
+    `docs/upgrade-ksa/procedure.md` and ends with a `docs/upgrade-ksa/builds/<build>.md` record. A diff that
+    moves a touchpoint without its row is incomplete. → `docs/upgrade-ksa/maintenance.md`
 
 ## Quick reference
 
@@ -52,5 +60,5 @@ python3 tools/release/validate-stage.py artifacts/stage/<mod> --mod-id <mod> --p
 python3 tools/release/changelog.py notes --mod-id <id> --version 2.99.0   # preview release notes
 ```
 
-Tasks: add a mod → `docs/adding-a-mod.md`; upgrade KSA → `docs/ksa-upgrades.md`; releases →
+Tasks: add a mod → `docs/adding-a-mod.md`; upgrade KSA → `docs/upgrade-ksa/index.md`; releases →
 `docs/releases.md`; layout → `docs/repository-layout.md`.

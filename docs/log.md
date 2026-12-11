@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-11
+* **Create**: [KSA upgrade corpus](upgrade-ksa/index.md), a nested bundle with the upgrade procedure, per-mod and per-shared-module game touchpoint maps (lifted from each mod's former `upgrade-ksa` skill and audited against KSA 2026.12.7.6067), a game-subsystem cross-index and per-build upgrade records.
+* **Deprecate**: [KSA game upgrades](ksa-upgrades.md), superseded by the corpus.
+* **Update**: [Agent maintenance duties](agent-maintenance.md) and [Adding a mod](adding-a-mod.md): every change keeps its touchpoint map current; a new mod gets one.
+
 ## 2026-12-10
 * **Update**: [Shared code](shared-code.md) lists the new `shared/IvaCamera` module (the IVA free camera, lifted out of unscience's Kitchen Sink), used by unscience and floaty-mcfloatface.
 

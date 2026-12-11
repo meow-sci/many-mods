@@ -1,0 +1,4 @@
+# Update log
+
+## 2026-12-11
+* **Create**: Corpus created during the KSA 2026.12.7.6067 upgrade, the first in the monorepo. The per-mod `upgrade-ksa` skills of the former standalone repositories (blasto, purr2d2, purrtty, unscience, wobbly-windows) were lifted into [touchpoint maps](index.md#touchpoint-maps); maps for floaty-mcfloatface, influenced, sky-fawkes, wing-walker and shared/ were written from the code. Added [procedure](procedure.md), [game subsystems](game-subsystems.md), [maintenance](maintenance.md), [touchpoint map format](touchpoint-map-format.md) and the [6067 build record](builds/2026.12.7.6067.md).

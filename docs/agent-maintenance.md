@@ -25,7 +25,11 @@ status: stable
    moved, deprecated or removed concepts). Mark outdated concepts `status: deprecated` before deleting them.
 6. **Commit conventionally.** Follow [Commits and changelogs](commits-and-changelogs.md); the changelog players
    read is built from your commit subjects.
-7. **Verify before claiming.** Build what you touched in Release, run its checks, and say plainly what was
+7. **Keep the KSA upgrade corpus current.** A change that adds, changes or removes a game touchpoint
+   (Harmony patch, reflection, typed call into a new subsystem, shader, render pass or format, content id,
+   lifecycle hook) updates its row in `docs/upgrade-ksa/mods/<id>.md` in the same commit; see
+   [Keeping the upgrade corpus current](upgrade-ksa/maintenance.md).
+8. **Verify before claiming.** Build what you touched in Release, run its checks, and say plainly what was
    not verified (in-game behaviour, other platforms).
 
 # Where to write what
@@ -33,6 +37,7 @@ status: stable
 | Knowledge | Home |
 |---|---|
 | Repository layout, build layer, CI, releases, commits, KSA upgrade procedure | `docs/` (this bundle) |
+| Where a mod or shared module touches the game, and each KSA build's upgrade record | `docs/upgrade-ksa/` |
 | A mod's design, research, compatibility reviews, validation, known issues | `mods/<id>/docs/` |
 | A shared module's purpose and rules | `shared/<Module>/README.md`, linked from [Shared code](shared-code.md) |
 | Harness usage and extension points | `harness/docs/`, linked from [Game test harness](test-harness.md) |

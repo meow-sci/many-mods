@@ -22,10 +22,13 @@ status: stable
 5. Add `.github/workflows/<id>.yml` from an existing mod's workflow ([CI workflows](ci-workflows.md)), with
    its game-free checks.
 6. Add a `mods/<id>/ksa-agent.json` so the [game test harness](test-harness.md) can deploy and launch it.
-7. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
+7. Write the mod's game touchpoint map, `docs/upgrade-ksa/mods/<id>.md`, from the
+   [touchpoint map format](upgrade-ksa/touchpoint-map-format.md), and list it in
+   [the upgrade corpus index](upgrade-ksa/index.md) and [game subsystems](upgrade-ksa/game-subsystems.md).
+8. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
    ([Releases](releases.md)), run the checks.
-8. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
-9. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
+9. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
+10. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
 
 # Lifting a submod out of a mod
 
