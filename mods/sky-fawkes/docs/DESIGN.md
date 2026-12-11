@@ -792,20 +792,29 @@ radiance's colour, brightest channel 1), `trailRadiance`, `drawnStandoff`, `stre
     down onto the entries.
   - `skyfawkes.state` reports `menu.installed`, `menu.barShown` and `menu.open` (the last two for the frame just
     drawn) and `settingsWindow`; `skyfawkes.settings window=` shows or hides the window.
-- A settings window in `[StarMapAfterGui]` following the `imgui-design` skill: look controls, preview controls,
-  and a diagnostics section for the controlled vehicle (atmosphere, speed, Mach, density, heating in W/cm², shock
-  temperature, brightness B, wall temperature, spark rate and sparks submitted, mesh vertex and triangle counts,
-  bake time, draws last frame, last error, "Copy diagnostics").
-  - The look values and the preview's speed and density are drag fields (`ImGui.DragFloat`): dragged, 0.01 a
-    point for the look values and along a logarithmic scale for the preview's, or double-clicked (or
-    Ctrl-clicked) to type a value, which is held to the field's range. A line under "Effect" says so.
-  - The diagnostics section opens with "Gas from" (5.3), a list of "Each vehicle's own body" and the bodies of
-    the star system that have an atmosphere, in the system's order; a fault (no such body, no atmosphere) is shown
-    in red under it. `skyfawkes.state` reports `diagnosticsOpen`, whether the section was open when the window
-    was last drawn.
-  - "Advanced look", a section that starts closed between the look values and the preview, holds the nine
-    settings of 5.3 as drag fields like the look values, each with a tooltip, and "Reset advanced look", greyed
-    out while all nine are 1. `skyfawkes.state` reports `advancedLookOpen`.
+- A settings window in `[StarMapAfterGui]` in the game's console style (`ConsoleStyle` shell, signature
+  `MSC-SFX`, rows and wells from the repository's `shared/ConsoleUi`), with four tabs; the window takes the open
+  tab's height when it opens and when the tab changes, and the footer says that settings save automatically, or
+  shows a fault, a renderer failure, a save error or "Preview on".
+  - EFFECT: Plasma and Cast Light switches and Quality; under "Look" the four look values, a one-line hint, and
+    "Reset All Settings".
+  - LOOK (the advanced look, 5.3): the nine settings in three sections (Shock Layer, Trail and Light, Debris
+    Streaks), each with a tooltip, and "Reset Look", greyed out while all nine are 1. `skyfawkes.state` reports
+    `advancedLookOpen`, whether this tab was open when the window was last drawn.
+  - PREVIEW: the preview switch, its speed and air density, and the direction of the flow.
+  - DIAGNOSTICS: first "Gas From" (5.3), a list of "Each vehicle's own" and the bodies of the star system that
+    have an atmosphere, in the system's order, with a fault (no such body, no atmosphere) under it; then the
+    controlled vehicle (atmosphere, speed, Mach, density, heating in W/cm², shock temperature, brightness B, wall
+    temperature, spark rate and sparks submitted, mesh vertex and triangle counts, bake time), the renderer
+    (draws last frame, last error), the debug timings switch and "Copy Diagnostics". `skyfawkes.state` reports
+    `diagnosticsOpen`.
+  - The look values and the preview's speed and density are drag wells: dragged, 0.01 a pixel for the look
+    values and along a logarithmic scale for the preview's, or double-clicked (or Ctrl-clicked) to type a value,
+    which is held to the field's range. The hint under the look values says so.
+  - `skyfawkes.settings tab=` opens a tab; `skyfawkes.state settingsUi` gives the open tab and the centre of each
+    control drawn in the last frame (pixels from the game window's top-left, what `ui.pointer` takes), with two
+    more points 50 and 100 pixels right of each look value for a drag, and `gas<Body>` points while the Gas From
+    list is open. The window scenarios click at these, so they hold for any window size or font.
 
 ### 5.5 Loader contract
 
@@ -1645,6 +1654,11 @@ Seen in those pictures and not yet acted on:
   scenario fix: the game reveals an auto-hidden menu bar by the pointer's desktop y, and the harness's window
   starts at desktop y 72, so the scenario now moves the window to y = 0 for that part. Details:
   `ksa-6067-compatibility.md`, "In game on 6067".
+- **Settings window in the console style** (2026-12-11; Windows, 6067, 1920 x 1080, `low`). `settings-window`
+  (new: each tab, the Plasma and Preview switches, the title strip's X; 91 steps, 16 s), `settings-fields` (now
+  clicking the recorded control points and tabs instead of fixed positions and scrolling; 166 steps, 30 s),
+  `mods-menu` (108) and `smoke` pass. The pictures show each tab fitted to its height; DIAGNOSTICS is taller than
+  the 1080-pixel screen and scrolls.
 
 ### 9.2 Open
 

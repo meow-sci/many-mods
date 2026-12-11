@@ -13,7 +13,7 @@ status: stable
 Atmospheric-entry plasma for KSA vessels: a glowing shock layer, streamers spilling off the hull, a long ragged
 wake, debris streaks, sparks and a hot hull, driven by the atmosphere the vessel flies through. Mod id
 `sky-fawkes`; assembly and namespace `SkyFawkes`; Harmony prefixes and postfixes into the game's frame, light and
-draw paths, custom Vulkan shaders, an ImGui settings window under Mods > Sky Fawkes. The specification is
+draw paths, custom Vulkan shaders, a settings window in the game's console style under Mods > Sky Fawkes. The specification is
 [DESIGN.md](DESIGN.md).
 
 # Projects

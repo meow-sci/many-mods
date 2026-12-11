@@ -28,4 +28,6 @@
   </ItemGroup>
   <!-- Mods > Sky Fawkes: the submenu inside StarMap's Mods menu (after the HostAssembly items above). -->
   <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
+  <!-- Console-style window helpers (after the HostAssembly items above). -->
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
 </Project>
