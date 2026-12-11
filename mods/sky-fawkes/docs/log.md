@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-11
+* **Update**: ksa-6067-compatibility.md records the in-game run on 6067 ("In game on 6067"), DESIGN.md 9.1 has the 6067 entry and 9.2 keeps only what was not seen in game; game-tests.md notes that `mods-menu` moves the game window for its auto-hide part.
 * **Add**: ksa-6067-compatibility.md, the review of the KSA 2026.11.25.5949 to 2026.12.7.6067 upgrade. The game touchpoints now live in the repository's upgrade corpus, docs/upgrade-ksa/mods/sky-fawkes.md, which AGENTS.md and overview.md point to. DESIGN.md names 6067 as its target and lists the 6067 in-game checks as open (9.2).
 
 ## 2026-12-06

@@ -5,7 +5,7 @@ description: Where sky-fawkes (re-entry plasma) meets KSA - nine Harmony hooks, 
 tags: [ksa, upgrade, sky-fawkes, rendering, shaders, lighting, celestials, atmosphere, aero, vehicles, lifecycle, profiler, imgui]
 resource: ../../../mods/sky-fawkes/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T14:30:00Z }
 status: stable
 ---
@@ -127,7 +127,7 @@ unless it starts with `Content/`.
 | `src/Rendering/GameProfiler.cs` | `Profiler.GetOrRegisterTag`, `Profiler.MainThread.IsActive/Begin/End`, `Profiler.Gpu.IsActive/Begin/End`, `IProfilerSource.Frames/LastCompleteFrameIndex/CurrentFrameIndex`, `ProfilerFrame`, `Sample`, `ProfilerWindowBase.TicksToMs` | typed-call | `KSA/Profiler.cs`, `KSA/CpuProfiler.cs` (6007: `Begin/End` test only `_frameInitialized`), `KSA/GpuProfiler.cs` | crash (profiler throws on an open zone) | medium |
 | `tests/game/scenarios/game-profiler.json` | `reflect.call KSA.ProfilerUi.ToggleWindow`, `reflect.get KSA.ProfilerUi.IsWindowOpen` | reflection-string | `KSA/ProfilerUi.cs` | silent-inert | high |
 | `tests/game/scenarios/iva.json` | `reflect.set KSA.Program.MainViewport.IvaController.LastFollowing` | reflection-string | `KSA/GameViewport.cs`, `KSA/IVAController.cs` | silent-inert | high |
-| `tests/game/scenarios/mods-menu.json` | `reflect.set KSA.GameSettings.Current.Interface.AutoHideMenuBar`; pointer positions of the flight menu bar | reflection-string, imgui | `KSA/GameSettings.cs`, `KSA/Program.cs` (menu bar) | silent-inert | high |
+| `tests/game/scenarios/mods-menu.json` | `reflect.set KSA.GameSettings.Current.Interface.AutoHideMenuBar`; pointer positions of the flight menu bar; the auto-hidden bar's reveal test in `Program.DrawMenuBar` (`ImGui.GetMousePos().Y > GetTextLineHeightWithSpacing()`, desktop coordinates with multi-viewport on, so the scenario moves the window to desktop y = 0 for that part) | reflection-string, imgui | `KSA/GameSettings.cs`, `KSA/Program.cs` (`DrawMenuBar`) | silent-inert | high |
 | `src/Runtime/ReentryRuntime.Ui.cs` | `ImGuiHelper.BeginMenu`, Brutal.ImGui (`ImGui.*`), `Program.HoveredViewport`, `Program.DrawUI` | imgui | `KSA/ImGuiHelper.cs`, `Brutal.ImGuiApi/*` | compile | low |
 
 # Watch signals
@@ -161,8 +161,11 @@ Open this map when the changelog or the diff touches:
   the windows; from outside none are.
 * `hook-cost`: zero bytes allocated per frame by the hooks, about 2 us with nothing glowing.
 * `game-profiler`: the mod's three main-thread rows and its GPU row record time while the Profiler window is open.
-* `gas-body`, `mods-menu`, `settings-fields`, `large-craft`, `capsule` as needed (docs in
-  `mods/sky-fawkes/docs/game-tests.md`).
+* `gas-body`: every body with an atmosphere gives its gas from the game's equilibrium table.
+* `mods-menu`: Mods > Sky Fawkes works with the pointer, with the menu bar shown and set to hide itself.
+* `settings-fields`, `large-craft`, `capsule` as needed (docs in `mods/sky-fawkes/docs/game-tests.md`).
+* Once on the `high` profile (the game's default MSAA x2) as well as `low` (no MSAA): `entry-conditions` and
+  `iva`, ideally with `graphics.vesselCubemapReflections = true` in the instance's `settings.toml`.
 * The game log: no `sky-fawkes needs ...` (missing hook), no `[sky-fawkes] ... failed`, no Vulkan validation
   message naming a sky-fawkes pipeline or the offscreen depth/stencil attachment.
 
@@ -179,5 +182,21 @@ Open this map when the changelog or the diff touches:
   `tools/aero_host.py` now references the ASP.NET Core shared framework (KSA logs through
   `Microsoft.Extensions.Logging`, which the DLL snapshot omits; the host failed on 5949 too). Verified: compile,
   core checks (926), inspect_host (26), aero_host (124), stage and archive validation, scenario format checks.
-  Not verified: shader compilation (no Vulkan SDK on the machine; shaders unchanged), anything in game.
+  In game (harness, the installed 6067, `low` profile at 1920x1080 without MSAA): `smoke` 15/15,
+  `entry-conditions` 42/42, `iva` 66/66, `hook-cost` 50/50, `game-profiler` 44/44, `gas-body` 145/145,
+  `mods-menu` 108/108 after a scenario fix (below). The pictures show sheath, wake, streamers and sparks at 80, 60
+  and 45 km and nothing at 20 km; the hull-glow-only picture lights only the hull's leading rims; from the
+  capsule's seat the plasma fills the window (4 of 4 draws before the glass) and lights the cabin from 2 windows.
+  Hook cost: idle 0.0018 ms, glowing 0.0111 ms frame hook and 0.0108 ms render hooks, 0 bytes over 601 frames;
+  profiler rows frame 0.01, lights 0.001, draw 0.0098 ms, GPU 0.163 ms of a 4.4 ms GPU frame. Then the `high`
+  profile (antialiasing `MultisampleX2`) with `vesselCubemapReflections = true` (read back true in game):
+  `entry-conditions` 42/42 and `iva` 66/66, the same pictures. The game log had `[sky-fawkes] Ready.` and no
+  `sky-fawkes needs`, no `[sky-fawkes] ... failed`, no Vulkan or pipeline error, in both launches. On `high` a
+  row of dark blocks shows on the clouds near the horizon with the effect on and off alike: the game's, not the
+  mod's. `mods-menu` failed at its auto-hide step (`top.menu.barShown` false) in two runs: the game reveals an
+  auto-hidden bar only while `ImGui.GetMousePos().Y` (desktop coordinates under multi-viewport) is under one line
+  height, and the harness opens the window at desktop (60, 60), client area at y 72, so no pointer inside the
+  window can reveal it. The code is the same in 5949; the scenario now moves the window to desktop y = 0 for that
+  part and puts it back. Not verified: shader compilation (no Vulkan SDK on the machine; the deployed shaders
+  compiled and ran in game), ray-traced IVA (`high-rt`), terrain passing in front of the plasma.
 * **2026.11.25.5949**: the build the mod was written and run on (`mods/sky-fawkes/docs/DESIGN.md` 9.1).

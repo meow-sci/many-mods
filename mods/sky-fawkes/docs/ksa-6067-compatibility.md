@@ -1,7 +1,7 @@
 ---
 type: Compatibility Review
 title: KSA 2026.12.7.6067 compatibility review
-description: What changed in KSA from 5949 to 6067 that touches sky-fawkes (atmosphere moved to Celestial, D32S8 main depth, deferred shading, reflection-probe viewports, the game's new aero voxelizer), how it was fixed, what was verified and what needs in-game testing.
+description: What changed in KSA from 5949 to 6067 that touches sky-fawkes (atmosphere moved to Celestial, D32S8 main depth, deferred shading, reflection-probe viewports, the game's new aero voxelizer), how it was fixed, and what was verified offline and in game.
 tags: [sky-fawkes, ksa-upgrade, compatibility, rendering]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T14:30:00Z }
 status: stable
@@ -9,7 +9,7 @@ status: stable
 
 # KSA 2026.12.7.6067 compatibility review
 
-- Last build sky-fawkes was run on: **KSA 2026.11.25.5949** (DESIGN 9.1).
+- Run in game on: **KSA 2026.12.7.6067** (below, "In game on 6067"); before that, 2026.11.25.5949 (DESIGN 9.1).
 - Target: **KSA 2026.12.7.6067** (`ksa-game-assemblies/current`, game revisions 5950-6067), diffed against the
   5949 snapshot in `ksa-game-assemblies_prev`.
 - The game touchpoint map, which every upgrade starts from, is
@@ -103,15 +103,36 @@ game ships and the DLL snapshot leaves out. The generated host project now refer
 - Not run: `tools/check_shaders.py` compilation (no Vulkan SDK on the machine; its 29 other checks pass and no
   shader changed).
 
-## Needs in-game testing on 6067
+## In game on 6067
 
-1. `smoke`, then `entry-conditions`: sheath, wake, streamers and sparks drawn and depth-tested against terrain and
-   the hull; no Vulkan validation message about the plasma pipelines or the depth/stencil attachment; MSAA on and
-   off.
-2. `iva`: plasma through the window glass from the seat, none before the glass from outside; window lights in
-   the cabin, with and without IVA ray tracing.
-3. Deferred-lit hulls take the plasma's point lights (look at the launcher's flanks at an entry condition).
-4. A camera window (View > Add Camera) shows the plasma; vehicle reflections (6016) do not, which is expected.
-5. `hook-cost` (allocation 0, cost about 2 us idle; up to 14 views are now walked) and `game-profiler`.
-6. `gas-body` (every body with an atmosphere still listed and modelled) and `mods-menu`.
-7. Nothing of the game's `Aero Voxelization` debug view interferes (Debug menu, Show Aero Voxelization Debug).
+The harness against the installed 6067 (StarMap 0.5.4), one game at a time, 2026-12-11.
+
+- **`low` profile** (1920x1080, antialiasing off): `smoke` 15/15, `entry-conditions` 42/42, `iva` 66/66,
+  `hook-cost` 50/50, `game-profiler` 44/44, `gas-body` 145/145, `mods-menu` 108/108 after the fix below.
+- **`high` profile** (the game's default graphics, antialiasing `MultisampleX2`) with
+  `graphics.vesselCubemapReflections = true` (read back true in game): `entry-conditions` 42/42, `iva` 66/66.
+- **Pictures**, the same on both profiles: the launcher at 80, 60 and 45 km shows sheath, wake, streamers and
+  sparks, and nothing at 20 km and 600 m/s. With the plasma off and the hull still hot, only the hull's leading
+  rims glow, so the skin is depth-tested against the hull on the D32S8 depth. The capsule from outside has
+  4 draws, none before the glass; from its seat 4 of 4 are before the glass, the plasma fills the window, and with
+  the window lights on the cabin is lit pink from 2 windows (nearest 0.579 m).
+- **Numbers**: frame hook 0.0018 ms idle and 0.0111 ms glowing, render hooks 0.0108 ms, 0 bytes allocated over
+  601 frames each; profiler rows frame 0.01, lights 0.001, draw 0.0098 ms of a 2.9 ms main-thread frame, GPU
+  0.163 ms of a 4.4 ms GPU frame. `gas-body`: all 11 bodies with an atmosphere give gas from the game's
+  equilibrium table (Neptune's is not drawn at that state; the scenario expects that).
+- **Game log**, both launches: `[sky-fawkes] Ready.`, no `sky-fawkes needs`, no `[sky-fawkes] ... failed`, no
+  Vulkan, validation or pipeline error (only the usual swapchain rebuild on a window change).
+- **Not the mod's**: on `high` a row of dark blocks shows on the clouds near the horizon at 60 and 45 km; it is
+  there with the effect switched off too.
+- **`mods-menu` fix** (`tests/game/scenarios/mods-menu.json`). The auto-hide part failed twice at
+  `top.menu.barShown` (the bar did not come back with the pointer at the top). `Program.DrawMenuBar` hides an
+  auto-hidden bar while `ImGui.GetMousePos().Y > ImGui.GetTextLineHeightWithSpacing()`, and with multi-viewport
+  on that position is in desktop coordinates. The harness opens the window at desktop (60, 60), client area at
+  y 72, so no pointer inside the window can reveal it; with the pointer at desktop y 4 or 12 the game's own
+  `_isMenuBarVisible` turned true. The code is the same in 5949, so this was never a 6067 change. The scenario
+  now saves `window.get`, moves the window to desktop y = 0 for the auto-hide part and puts it back at the end.
+
+Not checked in game: IVA ray tracing (`high-rt`); terrain or another vehicle passing in front of the plasma;
+whether the deferred-lit hull takes the plasma's point lights on its own (the hull is under the sheath in every
+picture); a camera window (View > Add Camera) and the reflection probe; the game's aero voxelization debug view
+alongside the plasma; shader compilation with the Vulkan SDK (the deployed shaders compiled and ran in game).

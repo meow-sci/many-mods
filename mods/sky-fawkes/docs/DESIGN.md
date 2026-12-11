@@ -29,7 +29,7 @@ What real entries look like, measured from two recordings (how fast the glow cha
 colours), with stills, is in `docs/reference/reentry-footage.md`. The motion of the effect and the debris streaks
 were set against it (2, 4.4).
 
-Target: KSA build 2026.12.7.6067 (compiled and checked offline; every in-game run in 9.1 was on 2026.11.25.5949),
+Target: KSA build 2026.12.7.6067 (run in game on Windows, 9.1, last entry; every other run in 9.1 was on 2026.11.25.5949),
 StarMap.API 0.5.4, Lib.Harmony 2.4.2, .NET 10. Where the code meets the game, and what to check on a new build:
 `docs/upgrade-ksa/mods/sky-fawkes.md` at the repository root; the last upgrade: `ksa-6067-compatibility.md`.
 
@@ -1634,14 +1634,22 @@ Seen in those pictures and not yet acted on:
   target open instead of opening it again for the plasma (0.0); the plasma's two lights (0.04); half as many
   hashes in the wake column's sway (nothing once the lattice was indexed); working the streamers' tables out
   for one vertex of each triangle only (the stage costs nothing measurable as it is).
+- **KSA 2026.12.7.6067** (the upgrade; Windows, the installed 6067 with StarMap 0.5.4, 1920 x 1080). On the
+  `low` profile `smoke`, `entry-conditions`, `iva`, `hook-cost`, `game-profiler`, `gas-body` and `mods-menu`
+  pass; on `high` (MSAA x2) with `graphics.vesselCubemapReflections` on, `entry-conditions` and `iva` pass. The
+  plasma draws into the D32S8 main depth as before: sheath, wake, streamers and sparks at 80, 60 and 45 km, the
+  hot hull's skin only on its leading rims, the plasma through the capsule's window from its seat (4 of 4 draws
+  before the glass) and the cabin lit from 2 windows. Frame hook 0.0018 ms idle and 0.0111 ms glowing, 0 bytes
+  allocated; GPU row 0.163 ms. No Vulkan, validation or pipeline message in the game log. `mods-menu` needed a
+  scenario fix: the game reveals an auto-hidden menu bar by the pointer's desktop y, and the harness's window
+  starts at desktop y 72, so the scenario now moves the window to y = 0 for that part. Details:
+  `ksa-6067-compatibility.md`, "In game on 6067".
 
 ### 9.2 Open
 
-- **KSA 2026.12.7.6067 has not been run in the game.** Everything in 9.1 was run on 5949. 6067 moved most mesh
-  rendering to deferred shading, made the main depth D32S8 (the plasma's scope now binds it as the stencil
-  attachment too) and added reflection-probe viewports; the checks to run are listed in
-  `ksa-6067-compatibility.md` (needs in-game testing), starting with `smoke`, `entry-conditions` and `iva` with the
-  game log read for Vulkan validation messages.
+- **On KSA 2026.12.7.6067, not yet seen in game:** IVA ray tracing (`high-rt`); terrain or another vehicle in
+  front of the plasma; the deferred-lit hull taking the plasma's point lights where the sheath does not cover it;
+  a camera window and the reflection probes (6016); the game's aero voxelization debug view alongside the plasma.
 - Frame time was measured on one machine (Apple silicon, MoltenVK) at one framebuffer size, with the launcher.
   Not measured: another GPU or driver, the two large craft, a vehicle in motion, more than one glowing vehicle,
   and 1920 x 1080, where the display sets the frame rate.

@@ -17,7 +17,7 @@ repository-wide docs (build, distribution, CI, releases, commits) are in [../../
 
 ## Validation
 
-* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that touches sky-fawkes (atmosphere moved to Celestial, D32S8 main depth, deferred shading, reflection-probe viewports, the game's new aero voxelizer), how it was fixed, what was verified and what needs in-game testing.
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that touches sky-fawkes (atmosphere moved to Celestial, D32S8 main depth, deferred shading, reflection-probe viewports, the game's new aero voxelizer), how it was fixed, and what was verified offline and in game.
 * [Testing sky-fawkes in the game](game-tests.md) - How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its sixteen scenarios.
 * [Re-entry footage: what the real thing looks like](reference/reentry-footage.md) - Measurements and stills from two recordings of real atmospheric entries - glow timing, debris streaks, colours - that the effect's motion and look are judged against.
 
