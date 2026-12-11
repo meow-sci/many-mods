@@ -18,8 +18,9 @@ namespace MeowSci.Influenced.Game;
 /// Only presses and repeats are taken: a release always passes, so a key held down before place mode
 /// began is still released for the flight controller (which steers from key-down flags).</para>
 /// <para>Mouse: a prefix on the internal <c>PartPicking.OnMouseButton</c>, which <c>Program.OnMouseButton</c>
-/// asks before part picking and flight input; <c>Consumed</c> ends the click there. ImGui still sees the
-/// click (its backend has its own callback), which is how place mode reads it.</para>
+/// asks before part picking, the vehicle editor and flight input; <c>Consumed</c> ends the click there. ImGui still
+/// sees the click (its backend has its own callback), which is how place mode reads it. The release of a press
+/// taken there is taken too, though place mode has ended by then: the editor picks a part up on the release.</para>
 /// </remarks>
 internal static class InputHooks
 {
@@ -34,6 +35,11 @@ internal static class InputHooks
 
     // Esc cancels on press; its release must not then reach the game (which opens its menu on Esc).
     private static bool _swallowEscapeRelease;
+
+    // A placing click ends place mode on its press (ImGui sees it a frame later), so the release arrives with place
+    // mode already off. It must not reach the game either: the vehicle editor acts on the RELEASE, picking up the
+    // part under the cursor, which takes it off the craft and with it the logo just placed.
+    private static bool _swallowLeftRelease;
 
     private static MethodInfo? _keyTarget, _keyPrefix, _mouseTarget, _mousePrefix;
 
@@ -116,11 +122,26 @@ internal static class InputHooks
         return true;
     }
 
-    private static bool BeforeMouseButton(GlfwMouseButton button, ref PartPickInput __result)
+    private static bool BeforeMouseButton(GlfwMouseButton button, GlfwButtonAction action, ref PartPickInput __result)
     {
-        if (button != GlfwMouseButton.Left || IsPlacing?.Invoke() != true)
+        if (button != GlfwMouseButton.Left)
             return true;
+        if (action == GlfwButtonAction.Release && _swallowLeftRelease)
+        {
+            _swallowLeftRelease = false;
+            __result = PartPickInput.Consumed;
+            return false;
+        }
+        if (IsPlacing?.Invoke() != true)
+        {
+            // A new press outside place mode: any release still owed (one lost to a focus change) is not this one's.
+            if (action == GlfwButtonAction.Press)
+                _swallowLeftRelease = false;
+            return true;
+        }
         // Over an ImGui window the click belongs to the window (Program checks that before asking us).
+        if (action == GlfwButtonAction.Press)
+            _swallowLeftRelease = true;
         __result = PartPickInput.Consumed;
         return false;
     }

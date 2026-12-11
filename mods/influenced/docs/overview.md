@@ -134,7 +134,10 @@ cached images took 3.2 MB on disk. The 12-frame test spinner is a 600 x 800 atla
 * **Keys**: a prefix on `GameSettings.OnKeyAll` takes W/A/S/D/Q/E/Esc presses while placing (releases pass, so
   flight keys held before are released); skipped while an ImGui text field has focus.
 * **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click
-  places a logo instead of picking a part. ImGui still sees the click; place mode reads it there.
+  places a logo instead of picking a part. ImGui still sees the click; place mode reads it there. The release of
+  that press is consumed too, though placing ended on the press: the vehicle editor picks a part up on the
+  release, which took the part off the craft and the new logo with it (Alex, 2026-12-10). Harness clicks went only
+  to ImGui and never showed it; `ui.pointer`'s `game` sends them through the game's callbacks.
 * **Launch**: a postfix on `InputEvents.CreateVehicleData.Apply` (launch menu, no template) and a prefix and postfix on `VehicleEditor.Dispose` (launching from the editor). Either one, with Auto apply on, brands the new vessel three frames later, unless it launched wearing its design's logos. Decoupling never counts as a launch. The harness's `vehicle.spawn` goes through the launch-menu path.
 * **Vehicle editor**: see [Branding in the vehicle editor](vehicle-editor.md). In short: `DecalPassHook.DrawInEditor`
   lets the pass run in editor frames; `BrandTarget` is a vessel or the editor's craft (`EditingSpace`), and

@@ -191,10 +191,12 @@ scrolled to keep it at the bottom edge (photographed).
 
 # The editor-place scenario
 
-`run editor-place` (97 checks, passed 2026-12-09): `simple-capsule-1` loaded into the editor with one Tasteful
-logo, whose `screen` point is the aim. Place mode there hovers `<editor>`; a click adds a non-automatic editor logo
-on a craft part, and the editor's selection stays empty (the click went to Influenced, not the editor); Esc ends
-place mode. Then the Vessel tab's row for that logo highlights it, a click on the row starts placing it again
+`run editor-place` (104 checks, passed 2026-12-10): `simple-capsule-1` loaded into the editor with one Tasteful
+logo, whose `screen` point is the aim. Place mode there hovers `<editor>`; the pointer moves there with `game` (so
+the editor's own hover finds the part, `Editor.Highlighted`), and a real click (`down` true, then false five
+frames later, both with `game`) adds a non-automatic editor logo on a craft part, while the part under it is not
+picked up (`Highlighted.Grabbed` false) and the editor's selection stays empty; Esc ends place mode. A plain
+`click` reaches ImGui only and would not have caught the editor acting on the release. Then the Vessel tab's row for that logo highlights it, a click on the row starts placing it again
 (hidden), Esc keeps it, and a second try with A (15 degrees) and a click on the hull moves it, same id and width.
 The craft then saves as `influenced-editor-place` with both logos. The game takes no screenshots in the editor;
 a `PrintWindow` grab (above) of the harness game's own window showed the preview on the capsule. Grab by the
