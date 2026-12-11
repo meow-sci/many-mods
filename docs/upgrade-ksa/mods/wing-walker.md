@@ -101,7 +101,7 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | `assets/WingWalker.xml` (`IVASeat Key="CrewSeat"` position/axes, `EVADoor Key="Door" SeatId="CrewSeat"`) | `IVASeat` / `EVADoor` templates, saved `IVASeatData` (empty seat emits no record) | xml-schema | `decomp/KSA/IVASeat.cs`, `decomp/KSA/EVADoor.cs` | save-format | medium |
 | `assets/WingWalker.xml` (`Tank` `SphericalTank`, `RoleAffinity` `Air` / `Water`, `Material Ref="Aluminum.2014" Phase="Solid"`) | `Tank` template, `ConsumerRole` enum, `Content/Core/Materials.xml` | xml-schema / content-id | `decomp/KSA/Tank.cs`, `decomp/KSA/TankGeometry.cs`, `decomp/KSA/ConsumerRole.cs` | crash (content error) / silent-inert | medium |
 | `assets/WingWalker.xml` (`Collider` boxes, `InertMasses CustomMass`, `Connector SurfaceMount ToSurface`, Standing `Modify="Extend/Patch/Replace"`) | collider, mass and connector templates; `Modify` inheritance | xml-schema | `decomp/KSA/ColliderModule.cs`, `decomp/KSA/Part.cs`, content pre-pass | crash (content error) | medium |
-| `assets/WingWalker.xml` part and subpart ids | `Unscience_WingWalker_Seated/_Standing`, five subpart keys in order (Chair, Headrest, Runners, Base, EvaDoor) | content-id | saved craft and scenes | save-format | high |
+| `assets/WingWalker.xml` part and subpart ids | `Unscience_WingWalker_Seated/_Standing`, six subpart keys in order (Chair, Headrest, Runners, Base, EvaDoor, then the appended ChairFrame); the sub-part list is built from the template and saved module data is applied by position (`PartTree` deserialize, `Math.Min` of saved and template counts), so new slots go last | content-id | saved craft and scenes; `decomp/KSA/PartTree.cs` (deserialize), `decomp/KSA/Part.cs` (ctor builds `SubPartInstances`) | save-format | high |
 
 ## Editor
 
@@ -116,18 +116,19 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `assets/WingWalker.xml` (`ChairFrameModel`) + `assets/Meshes/WingWalker_BeachChair.glb` UVs U=0.495-0.605 / V=0.39-0.49 | `CoreSurfacesB_Material` and its atlas island (wrinkled foil of `CoreSurfacesB_Subpart_TrussFFoilA`) | content-id | `Content/Core/CoreSurfacesBAssets.xml`, CoreSurfacesB atlas textures | wrong-draw (frame samples the wrong atlas region) | high |
-| `assets/WingWalker.xml` (`EditorTag Ref="Capsules"`, own `EditorTagDef "External Crew"`) | `Capsules` editor tag | content-id | `Content/Core/CoreEditorTagsGameData.xml` | crash (content error) / parts missing from filter | medium |
+| `assets/WingWalker.xml` (`ChairFrameModel` in sub-part `Unscience_WingWalker_ChairFrame`) + `assets/Meshes/WingWalker_BeachChair.glb` UVs U=0.495-0.605 / V=0.39-0.49 | `CoreSurfacesB_Material` and its atlas island (wrinkled foil of `CoreSurfacesB_Subpart_TrussFFoilA`) | content-id | `Content/Core/CoreSurfacesBAssets.xml`, CoreSurfacesB atlas textures | wrong-draw (frame samples the wrong atlas region) | high |
+| `assets/WingWalker.xml` (own `EditorTagDef Id="Wing Walker" FaceSnapBlacklist="true"`, the parts' only tag; no `Capsules` since 2026-12-11) | `EditorTagDefinition` attributes/flags, `FillCategories` (every tag without `NotaCategory` is a category, sorted), `VehicleEditor` parts column (`CategoryHasRootPart` greys it on an empty craft), `FaceSnapping` (`FaceSnapBlacklist`) | xml-schema | `decomp/KSA/EditorTagDefinition.cs`, `decomp/KSA/VehicleEditor.cs`, `Content/Core/CoreEditorTagsGameData.xml` (stock flags to compare) | crash (content error) / parts missing from the editor / mount face-snaps | low |
+| `assets/WingWalker.xml` (`ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708"`, inherited by Standing; one `PartModel` per sub-part) | part icon: `ThumbnailCreator.AddPart` makes one `ThumbnailPart` per sub-part whose ctor keeps only the **last** `PartModelModule` (a second model hides the first); `MoveRootPart` turns by `ThumbnailRotation` (`QuaternionEx.CreateFromXyzRadians`, X first) then `BaseRotation`, `ViewRotation`; `ThumbnailDynamic` spins the same | xml-schema / native | `decomp/KSA.Rendering/ThumbnailCreator.cs`, `decomp/KSA.Rendering.Thumbnails/ThumbnailPart.cs`, `ThumbnailDynamic.cs`, `decomp/KSA/PartTemplate.cs` (`ThumbnailRotation`), `decomp/KSA/QuaternionEx.cs` | wrong-draw (icon lies on its side or misses the cloth) | medium |
 | `assets/WingWalker.xml` (`MeshAtlas`, `Texture Category="Vessel"`, `PbrMaterial` Diffuse/Normal/AoRoughMetal, `PartModel` Internal/RayTracing, `MeshView`) | mesh atlas loader (6043 skips `_Col*` names; Wing Walker meshes are `Unscience_WingWalker_*`, picking twins `_VM`), texture and PBR material schema | xml-schema | `decomp/KSA/MeshAtlasFileReference.cs`, `decomp/KSA/TextureReference.cs`, `decomp/KSA/PartModel.cs` | crash / wrong-draw | medium |
 | `assets/Meshes/*.glb` | atlas reads mesh names and vertices, ignores node transforms (art exported in +X-forward/-Z-up part space); `Part.RayCastEgoSubPart` scans `MeshView` triangles | native | `decomp/KSA/MeshAtlasFileReference.cs`, `decomp/KSA/Part.cs`, `decomp/KSA/Ray.cs` | wrong-draw / picking | medium |
 
-## Lifecycle
 ## UI
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Ui/InfoWindow.cs`, `lib/WingWalkerSubmod.cs:RenderContent/RenderFooter` | `ConsoleStyle.BeginWindow(id, title, signature, ref open, initialSize)`, `BeginBody(id)`, `PushWidgetStyle/PopWidgetStyle`, `EndBody`, `BeginFooter/EndFooter`, `FooterStatus`, `FooterWarning`, `EndWindow`, `TextMuted`, `ContentPaddingPx`; `ConsoleWidgets.RegionHeader`, `BeginRow/ValueText/EndRow` | imgui | `decomp/KSA/ConsoleStyle.cs`, `decomp/KSA/ConsoleWidgets.cs` | compile | low |
 
+## Lifecycle
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
@@ -143,12 +144,14 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 * Changelog keywords: IVA, seat, crew, boarding, EVA, kitten, character, avatar, helmet, ears, animation, idle,
   portrait, `KittenRenderable`, `IVASeat`, `EVADoor`, viewport, reflection probe, render buckets, `SuperMeshRenderSystem`,
   pre-pass, deferred, editor selection / symmetry / copy / history, `PartCloner`, life support, meals, habitat, Control,
-  signal / authority, tank roles, mesh atlas, CoreSurfacesB, editor tags.
+  signal / authority, tank roles, mesh atlas, CoreSurfacesB, editor tags / categories, part thumbnails / icons,
+  console style.
 * Decomp: `KSA/IVASeat.cs`, `KittenRenderable.cs`, `AnimatedRenderable.cs`, `StaticMeshRenderable.cs`,
   `CharacterAvatar.cs`, `KittenEva.cs`, `EVADoor.cs`, `Vehicle.cs` (`UpdateSeatedCrewRenderData`, `AddCrew`,
   `SetSeatCrew`, `ComputeAuthority`), `Program.cs` (render order, `ExcludedFromViewport`), `SuperMeshRenderSystem.cs`,
   `ViewportType.cs`, `KSA.Rendering/VesselReflectionProbe.cs`, `VehicleEditor.cs`, `PartCloner.cs`, `Habitat*.cs`,
-  `Universe.cs` (`ClearInvalidSeats`).
+  `Universe.cs` (`ClearInvalidSeats`), `EditorTagDefinition.cs`, `KSA.Rendering/ThumbnailCreator.cs`,
+  `KSA.Rendering.Thumbnails/ThumbnailPart.cs`, `ConsoleStyle.cs`, `ConsoleWidgets.cs`.
 * Content: `Core/CoreSurfacesBAssets.xml` and its atlas, `Core/CoreEditorTagsGameData.xml`, `Core/Materials.xml`,
   `Core/LifeSupport.xml`, character animation assets (ground / seated idle).
 

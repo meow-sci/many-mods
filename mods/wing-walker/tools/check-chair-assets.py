@@ -61,8 +61,14 @@ def check_chair_assets(root):
     xml = ET.parse(root / "WingWalker.xml").getroot()
     chair = xml.find("SubPart[@Id='Unscience_WingWalker_Chair']")
     require(chair is not None, "Missing stable native Chair subpart")
-    model_rows = chair.findall("Components/PartModel")
-    require(len(model_rows) == 2, "Expected exactly two native chair render models")
+    frame = xml.find("SubPart[@Id='Unscience_WingWalker_ChairFrame']")
+    require(frame is not None, "Missing native ChairFrame subpart")
+    # The editor's part icon draws only the last PartModel of each sub-part: one model per sub-part.
+    for subpart in xml.findall("SubPart"):
+        require(len(subpart.findall("Components/PartModel")) <= 1,
+                f"{subpart.attrib['Id']}: more than one PartModel hides all but the last from the part icon")
+    model_rows = chair.findall("Components/PartModel") + frame.findall("Components/PartModel")
+    require(len(model_rows) == 2, "Expected exactly two native chair render models (cloth and frame)")
     models = {model.attrib["Key"]: (model.find("Mesh").attrib["Ref"], model.find("Material").attrib["Ref"])
               for model in model_rows}
     require(models == {"ChairModel": (CHAIR, "Unscience_WingWalker_BeachChairMaterial"),

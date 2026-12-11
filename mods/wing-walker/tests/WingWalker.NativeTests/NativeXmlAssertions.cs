@@ -142,27 +142,37 @@ internal static class NativeXmlAssertions
         foreach (object part in new[] { seated, standing })
             Require(Items(GetMember(part, "EditorTagRefs"))
                 .Select(tag => (string)GetMember(tag, "Ref")!).ToHashSet(StringComparer.Ordinal)
-                .SetEquals(new[] { "External Crew", "Capsules" }),
-                "both parts appear under External Crew and the native Capsules filter");
+                .SetEquals(new[] { "Wing Walker" }),
+                "both parts appear only under their own Wing Walker editor category (not Capsules)");
+        object wingWalkerTag = decoded.Single(item => item.Tag == "EditorTagDef" && item.Id == "Wing Walker").Value;
+        Require((bool)GetMember(wingWalkerTag, "FaceSnapBlacklist")! && !(bool)GetMember(wingWalkerTag, "NotaCategory")!,
+            "the Wing Walker tag is a listed editor category that keeps a grabbed mount from face-snapping");
+        foreach (object part in new[] { seated, standing })
+        {
+            object? turn = GetMember(part, "_thumbnailRotationRaw");
+            Require(turn != null && Near(Number(GetMember(turn, "X")), -1.5708)
+                && Near(Number(GetMember(turn, "Y")), -0.9599) && Near(Number(GetMember(turn, "Z")), 1.5708),
+                "both part icons stand upright, three-quarters on (ThumbnailRotation, inherited by Standing Mount)");
+        }
 
         object[] seatedSubParts = Items(GetMember(seated, "SubPartInstances")).ToArray();
         object[] standingSubParts = Items(GetMember(standing, "SubPartInstances")).ToArray();
-        string[] expectedKeys = ["Base", "Chair", "EvaDoor", "Headrest", "Runners"];
+        string[] expectedKeys = ["Base", "Chair", "ChairFrame", "EvaDoor", "Headrest", "Runners"];
         string[] seatedKeys = seatedSubParts.Select(item => (string)GetMember(item, "Key")!).Order(StringComparer.Ordinal).ToArray();
         string[] standingKeys = standingSubParts.Select(item => (string)GetMember(item, "Key")!).Order(StringComparer.Ordinal).ToArray();
-        Require(seatedSubParts.Length == 5 && seatedKeys.SequenceEqual(expectedKeys), "seated part has the five authored keyed subparts");
+        Require(seatedSubParts.Length == 6 && seatedKeys.SequenceEqual(expectedKeys), "seated part has the six authored keyed subparts");
         Require(seatedSubParts.Select(item => (string)GetMember(item, "Ref")!).SequenceEqual(new[]
             { "Unscience_WingWalker_Chair", "Unscience_WingWalker_Headrest", "Unscience_WingWalker_Runners",
-              "Unscience_WingWalker_Base", "Unscience_WingWalker_Door" }),
-            "beach chair retains all original seated subpart references and order for saved modules");
-        Require(standingSubParts.Length == 5 && standingKeys.SequenceEqual(expectedKeys), "native pre-pass flattened all five parent subparts into the standing part");
+              "Unscience_WingWalker_Base", "Unscience_WingWalker_Door", "Unscience_WingWalker_ChairFrame" }),
+            "beach chair retains the five original seated subpart references and order for saved modules, frame appended last");
+        Require(standingSubParts.Length == 6 && standingKeys.SequenceEqual(expectedKeys), "native pre-pass flattened all six parent subparts into the standing part");
         Require(seatedSubParts.Select(item => (string)GetMember(item, "Key")!)
             .SequenceEqual(standingSubParts.Select(item => (string)GetMember(item, "Key")!)),
             "standing art retains the parent subpart order for positional save-data matching");
         Require(standingSubParts.Select(item => (string)GetMember(item, "Ref")!).SequenceEqual(new[]
             { "Unscience_WingWalker_FootStraps", "Unscience_WingWalker_Empty", "Unscience_WingWalker_Empty",
-              "Unscience_WingWalker_Empty", "Unscience_WingWalker_Door" }),
-            "standing mount replaces only the four chair visual slots and retains the EVA helper");
+              "Unscience_WingWalker_Empty", "Unscience_WingWalker_Door", "Unscience_WingWalker_Empty" }),
+            "standing mount replaces only the five chair visual slots and retains the EVA helper");
 
         object[] seatedSeats = ComponentsOf(seated, "KSA.IVASeat+IVASeatTemplate");
         object[] standingSeats = ComponentsOf(standing, "KSA.IVASeat+IVASeatTemplate");
@@ -212,20 +222,23 @@ internal static class NativeXmlAssertions
 
         var subparts = decoded.Where(item => item.Tag == "SubPart")
             .ToDictionary(item => item.Id, item => item.Value, StringComparer.Ordinal);
-        foreach (string id in new[]
+        // The editor's part icon (ThumbnailPart) keeps only the last PartModel of a sub-part, so every sub-part has
+        // at most one: the chair cloth and its foil frame are separate sub-parts.
+        foreach (var (id, subpart) in subparts)
+            Require(ComponentsOf(subpart, "KSA.PartModelModule+Template").Length <= 1,
+                $"{id} has at most one PartModel, so the part icon draws all of it");
+        var expectedMeshes = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            "Unscience_WingWalker_Chair", "Unscience_WingWalker_FootStraps"
-        })
+            ["Unscience_WingWalker_Chair"] = "Unscience_WingWalker_BeachChair",
+            ["Unscience_WingWalker_ChairFrame"] = "Unscience_WingWalker_BeachChair_Frame",
+            ["Unscience_WingWalker_FootStraps"] = "Unscience_WingWalker_FootStraps",
+        };
+        foreach (var (id, expectedMesh) in expectedMeshes)
         {
             object subpart = subparts[id];
             object[] models = ComponentsOf(subpart, "KSA.PartModelModule+Template");
-            Require(models.Length == (id == "Unscience_WingWalker_Chair" ? 2 : 1),
-                $"{id} has the expected independently materialed model meshes");
-            if (id == "Unscience_WingWalker_Chair")
-                Require(models.Select(model => (string)GetMember(GetMember(model, "Mesh")!, "Ref")!)
-                    .Order(StringComparer.Ordinal).SequenceEqual(new[]
-                        { "Unscience_WingWalker_BeachChair", "Unscience_WingWalker_BeachChair_Frame" }),
-                    "seated part renders custom webbing/plastic and a separate foil frame");
+            Require(models.Length == 1 && (string)GetMember(GetMember(models[0], "Mesh")!, "Ref")! == expectedMesh,
+                $"{id} renders {expectedMesh} (custom webbing/plastic and the foil frame are separately materialed)");
             foreach (object model in models)
             {
                 Require(!(bool)GetMember(model, "Internal")!, $"{id} PartModel is external");
@@ -234,6 +247,12 @@ internal static class NativeXmlAssertions
                 if ((string)GetMember(modelMesh, "Ref")! == "Unscience_WingWalker_BeachChair_Frame")
                     Require((string)GetMember(GetMember(model, "Material")!, "Ref")! == "CoreSurfacesB_Material",
                         "the chair frame references native gold foil, separately from webbing/plastic");
+            }
+            if (id == "Unscience_WingWalker_ChairFrame")
+            {
+                Require(!ComponentsOf(subpart, "KSA.MeshViewModule+Template").Any(),
+                    "the frame sub-part has no picking mesh of its own: the chair's _VM covers the whole chair");
+                continue;
             }
             object view = ComponentsOf(subpart, "KSA.MeshViewModule+Template").Single();
             string viewRef = (string)GetMember(GetMember(view, "MeshView")!, "Ref")!;
