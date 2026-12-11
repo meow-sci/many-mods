@@ -72,6 +72,11 @@ own UV island), paints the textures with numpy and writes:
   B metal) linear. Yarn shares one normal and ORM map across three diffuse colours.
 * `art/previews/*.png` (git-ignored): EEVEE studio renders for a quick look before going in game.
 
+`art/save_blend.py` saves a plushie as an openable `models/<name>.blend` (so far `kiwi-shark`, at the owner's request,
+2026-12-10): the mesh with its material and packed textures, its collision hulls hidden in a Collision collection, and
+the preview lights and camera. It is a copy to open and look at, not the source: the shapes still come from
+`make_indicators.py`, so re-run `save_blend.py` after changing it. `models/` is not part of the release.
+
 **The teddy** is a chibi cartoon plush, shaped over a dozen render rounds with the owner: a small round tummy
 (`TEDDY_T` sizes the torso and everything on it: tee, hems, print, stars), a big head (`TEDDY_HEAD_K` sizes the head
 alone; the eyes, ears, muzzle and nose keep their sizes and sit on its surface by direction), tall oval bead eyes, a
