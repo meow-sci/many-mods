@@ -502,7 +502,12 @@ tags: [gotchas, design, threading, rendering]
     secondary viewports; their `RenderAtmosphereOnly` call also precedes translucency, so the
     same injection point remains valid. The postfix still draws with the **main camera** in every
     viewport; secondary-camera placement is an existing limitation, not validated by the offline
-    upgrade checks. None of those later passes re-derive colour from depth, so gotcha 32's cutout can't
+    upgrade checks. **KSA 6067 (rev 6016)** added six `ViewportType.ReflectionProbe` viewports (the
+    experimental vessel cubemap reflections) that run this pass too; the postfix skips them, or every
+    vessel would reflect main-camera ghost panels. Review every new `ViewportType` the same way. Since
+    6067 (rev 6035) the scene depth is `D32SFloatS8UInt` with the g-buffer material id in the stencil;
+    the panel scope attaches it as depth only and the grid pipelines declare no stencil format, which is
+    valid only while no stencil attachment is bound. None of those later passes re-derive colour from depth, so gotcha 32's cutout can't
     return through them. Three consequences baked into the fix:
     - **The pipelines are built for dynamic rendering, not a classic `VkRenderPass`.**
       `RenderTranslucencyPass(useCustomRenderPass:true)` uses `vkCmdBeginRendering`/`EndRendering`, not

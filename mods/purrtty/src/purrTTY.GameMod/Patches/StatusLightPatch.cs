@@ -22,8 +22,10 @@ internal static class StatusLightPatch
     /// <summary>The prefix shared by the Flat Terminal parts' ids.</summary>
     internal const string PartIdPrefix = "purrTTY_FlatTerminal";
 
-    // The shader's state bits (Content/Core/Shaders/Mesh/MeshIndirect.frag): 1 << 6 disables the
-    // emissive texels, 1 << 7 tints them with the packed RGB emissive colour.
+    // The shader's state bits: 1 << 6 disables the emissive texels, 1 << 7 tints them with the packed
+    // RGB emissive colour. Since KSA 6067 (deferred shading) parts write emissive into the g-buffer in
+    // Content/Core/Shaders/Mesh/MeshNormalIndirect.frag, which reads the same bits as the forward
+    // MeshIndirect.frag (re-checked on 2026.12.7.6067).
     private const int NoEmissive = 1 << 6;
     private const int TintEmissive = 1 << 7;
     private const uint Red = 0xFF0000;

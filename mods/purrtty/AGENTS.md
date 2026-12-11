@@ -42,3 +42,8 @@ read [`docs/index.md`](docs/index.md), which is this mod's knowledge bundle. Its
   rendering, commands or feature status updates `docs/architecture.md`, `docs/code-navigation.md`,
   `docs/text-renderer.md`, `docs/gotchas.md` and `docs/how-to.md` as needed (TerminalKit itself is
   documented in `libs/TerminalKit/README.md`).
+- **Keep the game touchpoint map current.** Every Harmony patch, game render pass or format, input hook,
+  content id and lifecycle hook purrTTY uses has a row in
+  [`docs/upgrade-ksa/mods/purrtty.md`](../../docs/upgrade-ksa/mods/purrtty.md); a change that moves one
+  updates its row in the same commit. A KSA upgrade starts from that map (it replaces the standalone
+  repository's `upgrade-ksa` skill) and ends with a `docs/ksa-<build>-compatibility.md` review here.

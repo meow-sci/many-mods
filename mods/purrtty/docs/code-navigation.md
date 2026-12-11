@@ -106,6 +106,8 @@ only when the user loads them** (no auto-apply).
 
 ## KSA compatibility
 
+- Game touchpoint map (every patch, render, input, content and lifecycle coupling, and the upgrade fast path): [`docs/upgrade-ksa/mods/purrtty.md`](../../../docs/upgrade-ksa/mods/purrtty.md) at the repository root.
+- [KSA 6067 review](ksa-6067-compatibility.md): full 5949 → 6067 coupling audit (deferred shading, D32S8 depth), the reflection-probe skip for in-world panels and offline validation.
 - [KSA 5949 review](ksa-5949-compatibility.md): full 5901 → 5949 coupling audit, the self-restart / close-on-exec pty master fix and offline validation.
 - [KSA 5901 review](ksa-5901-compatibility.md): full 5801 → 5901 coupling audit, the (since deleted) off-screen dynamic-rendering migration and offline validation.
 - [KSA 5801 review](ksa-5801-compatibility.md): full 5554 → 5801 coupling audit and offline validation.

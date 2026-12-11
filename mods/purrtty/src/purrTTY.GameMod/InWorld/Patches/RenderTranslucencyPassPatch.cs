@@ -65,6 +65,13 @@ namespace purrTTY.GameMod.InWorld.Patches;
 ///         smear their text. Secondary viewports (and the main one, if that patch failed) still
 ///         draw here. <see cref="RecordPanels"/> is the shared draw both hooks use.
 ///     </para>
+///     <para>
+///         KSA 6067 binds the main offscreen depth as <c>D32SfloatS8Uint</c> (stencil holds the
+///         g-buffer material id) and its own translucency scope attaches the same view as stencil too.
+///         This scope attaches it as depth only and the grid pipelines declare no stencil format,
+///         so the stencil is neither read nor written (the formats are still read from the target).
+///         Reflection-probe viewports (6067) are skipped: see <see cref="Postfix"/>.
+///     </para>
 /// </summary>
 [HarmonyPatch(typeof(SuperMeshRenderSystem), nameof(SuperMeshRenderSystem.RenderTranslucencyPass))]
 internal static class RenderTranslucencyPassPatch
@@ -78,6 +85,14 @@ internal static class RenderTranslucencyPassPatch
         }
 
         if (viewport.IsMain() && GizmoPassPatch.Applied)
+        {
+            return;
+        }
+
+        // KSA 6067 (rev 6016) renders the vessel cubemap reflections through six 128x128
+        // ReflectionProbe viewports that run this pass too. Panels are placed with the main
+        // camera, so drawing them there would paint ghost panels into vessel reflections.
+        if (viewport.Is(ViewportType.ReflectionProbe))
         {
             return;
         }

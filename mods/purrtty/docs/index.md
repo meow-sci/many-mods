@@ -25,6 +25,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 
 ## Compatibility
 
+* [KSA 6067 compatibility review](ksa-6067-compatibility.md) - Per-touchpoint review of purrTTY against KSA 2026.12.7.6067 (deferred shading, D32S8 depth, vessel reflection probes), including the reflection-probe skip for in-world panels.
 * [KSA 5949 compatibility review](ksa-5949-compatibility.md) - Per-touchpoint review of purrTTY against KSA 2026.11.25.5949, including the close-on-exec pty fix for KSA self-restarts.
 * [KSA 5901 compatibility review](ksa-5901-compatibility.md) - Per-touchpoint review of purrTTY against KSA 2026.11.16.5901, including the off-screen ImGui dynamic-rendering change.
 * [KSA 5801 compatibility review](ksa-5801-compatibility.md) - Per-touchpoint review of purrTTY against KSA 5801 and the offline Harmony patch-probe methodology.

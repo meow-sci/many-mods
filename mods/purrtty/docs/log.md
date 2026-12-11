@@ -1,5 +1,13 @@
 # purrTTY bundle log
 
+## 2026-12-11
+
+* Reviewed purrTTY against KSA 2026.12.7.6067: added [KSA 6067 compatibility review](ksa-6067-compatibility.md).
+  In-world panels no longer draw into the new vessel reflection-probe viewports. The KSA upgrade checklist
+  now lives in the repository's touchpoint map, `docs/upgrade-ksa/mods/purrtty.md`, which replaces the
+  standalone repository's `upgrade-ksa` skill. Updated [Build and test](build-and-test.md) (baseline),
+  [Code navigation](code-navigation.md) and [Gotchas](gotchas.md) 32.
+
 ## 2026-12-07
 
 * purrTTY shows its cost in the game's own profiler (View > Profiler): main-thread rows for the 2D
