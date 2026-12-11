@@ -58,7 +58,45 @@ internal static class AgentCommands
             state["undoHint"] = undoHint;
         }
         state["kitten"] = kitten == null ? null : Describe(kitten, controller);
+        state["thugLife"] = DescribeThugLife();
         return state.ToJsonString();
+    }
+
+    private static JsonObject? DescribeThugLife()
+    {
+        var thug = SpiffThugLife.Instance;
+        if (thug == null) return null;
+        var glasses = thug.Glasses;
+        var entry = glasses.Entry;
+        return new JsonObject
+        {
+            ["on"] = glasses.IsOn,
+            ["wearer"] = glasses.Wearer?.Id,
+            ["slidingOn"] = glasses.IsSlidingOn,
+            ["slidingOff"] = glasses.IsSlidingOff,
+            ["position"] = entry == null ? null
+                : new JsonArray(Math.Round(entry.Position.X, 4), Math.Round(entry.Position.Y, 4), Math.Round(entry.Position.Z, 4)),
+            ["ready"] = thug.Manager.IsReady,
+            ["gpuReady"] = thug.Manager.IsGpuReady,
+            ["lastError"] = glasses.LastError ?? thug.Manager.LastError,
+            ["pairs"] = thug.Manager.Entries.Count,
+            ["draws"] = MeowSci.ThugLife.ThugLifeQuadRenderer.Draws,
+            ["probeSkips"] = MeowSci.ThugLife.ThugLifeQuadRenderer.ProbeSkips,
+            ["targetMismatches"] = MeowSci.ThugLife.ThugLifeQuadRenderer.TargetMismatches,
+        };
+    }
+
+    [AgentCommand("spiff.thugLife",
+        Summary = "Presses the Thug Life toggle for the flown EVA kitten: on slides the sunglasses in from off-screen, off slides them away (1.2 s ease-out). Returns spiff.state.",
+        Params = ["on:bool - on (default true) or off"])]
+    internal static string ThugLife(string parameters)
+    {
+        var args = Parse(parameters);
+        var thug = SpiffThugLife.Instance ?? throw new InvalidOperationException("Thug Life is unavailable (see the log).");
+        var kitten = Program.ControlledVehicle as KittenEva ?? throw new InvalidOperationException("Fly an EVA kitten first.");
+        bool on = args["on"]?.GetValue<bool>() ?? true;
+        if (!thug.Set(kitten, on)) throw new InvalidOperationException(thug.LastError ?? "Thug Life could not start.");
+        return State();
     }
 
     [AgentCommand("spiff.window",

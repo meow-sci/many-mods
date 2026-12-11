@@ -14,7 +14,7 @@ rules for this mod are in [../AGENTS.md](../AGENTS.md).
 
 ## Design
 
-* [Window and player flow](design-ux.md) - The console-style window, the three buttons and when each is enabled, the hints and tooltips, what each action does step by step, and the stability assist.
+* [Window and player flow](design-ux.md) - The console-style window, the three buttons and when each is enabled, the hints and tooltips, what each action does step by step, the stability assist and the Thug Life toggle.
 * [Parts, nodes and tuning](parts-and-tuning.md) - The four kitten nodes, the foot rocket and tummy tank made from stock meshes, the TWR and burn-time table per body, why the kitten flies stably and which knobs change it.
 * [Saves](saves.md) - What is saved where (anchor records, the mode attribute) and what happens without the mod.
 

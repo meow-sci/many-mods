@@ -38,6 +38,7 @@ needs `UseHarmony`.
 | Consumer | What it adds |
 | --- | --- |
 | unscience (`mods/unscience/thug-life.lib`, tag `thug-life`) | `ThugLifeSubmod`: the panel (create form, per-pair tuning, the one-click **animate thug** button, which starts at the preset's fixed `StartPosition`), the `thug-life` save participant, the harness command `unscience.thugLife`. The standalone `thug-life/` development host uses the same library. |
+| spacecat-spiff (`src/Game/SpiffThugLife.cs`, tag `spacecat-spiff`) | The window's **Thug Life** toggle: `KittenGlassesToggle` on the flown EVA kitten, slides driven with real time after every frame, cleared on world change and unload, not saved; `spiff.state`.thugLife and `spiff.thugLife` for the harness. |
 
 ## Two copies in one game
 

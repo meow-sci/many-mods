@@ -18,11 +18,14 @@ internal static class Patcher
             SpiffPatches.Apply(_harmony);
         }
         catch { Unload(); throw; }
+        // Optional: a failure here leaves only the Thug Life button disabled.
+        SpiffThugLife.Install(_harmony);
     }
 
     public static void Unload()
     {
         if (_harmony == null) return;
+        SpiffThugLife.Uninstall(_harmony);
         try { SpiffPatches.Remove(_harmony); }
         catch (Exception ex) { Console.WriteLine($"spacecat-spiff: unpatch: {ex}"); }
         try { SpiffFrameHook.Remove(_harmony); }

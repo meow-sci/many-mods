@@ -18,6 +18,7 @@ internal sealed class SpiffWindow
     private static readonly string[] AssistLabels = ["OFF", "HOLD", "UPRIGHT"];
 
     private readonly SpiffController _controller;
+    private string? _thugError;
 
     public SpiffWindow(SpiffController controller) => _controller = controller;
 
@@ -26,7 +27,7 @@ internal sealed class SpiffWindow
     public void Toggle() => Visible = !Visible;
 
     /// <summary>Centre of each button as last drawn, in pixels from the game window's top-left corner (what the
-    /// harness's <c>ui.pointer</c> takes): "LoadEditor", "Transmogrify", "Undo", "Engines".</summary>
+    /// harness's <c>ui.pointer</c> takes): "LoadEditor", "Transmogrify", "Undo", "Engines", "ThugLife".</summary>
     public static Dictionary<string, float2> UiPoints { get; } = new();
 
     /// <summary>The hint shown under the buttons last frame (the harness reads it).</summary>
@@ -41,7 +42,7 @@ internal sealed class SpiffWindow
         ImGui.SetNextWindowPos(viewport.WorkPos + new float2(workSize.X * 0.78f, workSize.Y * 0.20f),
             ImGuiCond.FirstUseEver, new float2(1f, 0f));
         bool open = Visible;
-        var initial = new float2(MathF.Min(25f * em, workSize.X), MathF.Min(24f * em, workSize.Y));
+        var initial = new float2(MathF.Min(25f * em, workSize.X), MathF.Min(29f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("spacecat-spiff", "SPACECAT SPIFF", Signature, ref open, initial,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
             return; // it has already ended the window
@@ -98,6 +99,7 @@ internal sealed class SpiffWindow
             Gap();
             DrawUndo(kitten);
         }
+        DrawThugLife(kitten);
     }
 
     private void DrawFlying(KittenEva kitten)
@@ -134,6 +136,24 @@ internal sealed class SpiffWindow
         int picked = ConsoleWidgets.Segmented("spiff-assist", AssistLabels, active);
         if (picked != active && picked >= 0) _controller.Assist = (SpiffAssist)picked;
         ConsoleWidgets.ItemTooltip("When you let go of the steering keys: nothing, stop turning, or stand back up.");
+        DrawThugLife(kitten);
+    }
+
+    /// <summary>"Thug Life": the default button colour when off, the primary colour while the sunglasses are on (or
+    /// sliding on). Shown whenever a flown EVA kitten is the target, outside the editor.</summary>
+    private void DrawThugLife(KittenEva? kitten)
+    {
+        var thug = SpiffThugLife.Instance;
+        if (thug == null || kitten == null || Program.IsEditorOpen || !ReferenceEquals(Program.ControlledVehicle, kitten))
+            return;
+        Gap();
+        var size = new float2(MathF.Max(1f, ConsoleStyle.ContentAvailWidth()), ConsoleWidgets.ButtonHeight);
+        bool on = thug.IsOnFor(kitten);
+        bool pressed = on
+            ? ConsoleWidgets.PrimaryButton("Thug Life", "ThugLife", size)
+            : ConsoleWidgets.Button("Thug Life", "ThugLife", size);
+        if (Track("ThugLife", pressed)) _thugError = thug.Toggle(kitten) ? null : thug.LastError;
+        if (_thugError != null) Hint(_thugError);
     }
 
     private void DrawUndo(KittenEva kitten)

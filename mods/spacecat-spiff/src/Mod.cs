@@ -51,10 +51,11 @@ public sealed class Mod
     }
 
     /// <summary>Every frame, the UI shown or hidden (F2 hides it, and StarMapBeforeGui with it): load restore, the
-    /// switch after the editor closes and the stability assist.</summary>
+    /// switch after the editor closes, the stability assist and the Thug Life slides (real time).</summary>
     [StarMapAfterOnFrame]
     public void OnAfterFrame(double currentPlayerTime, double dtPlayer)
     {
+        SpiffThugLife.Instance?.Update();
         try { Controller?.Update(dtPlayer); }
         catch (Exception ex)
         {

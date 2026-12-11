@@ -11,7 +11,8 @@ and [docs/upgrade-ksa/maintenance.md](../../docs/upgrade-ksa/maintenance.md). Do
   ([docs/saves.md](docs/saves.md)). One save format, read and written plainly: no migration code or fallbacks
   for other mods' data. Never rename the part ids in `assets/SpacecatSpiff.xml`: saved craft use
   them. Nodes are saved by index: only ever append to `SpiffLayout.Anchors`.
-- Never reference another mod's projects or assemblies; this mod imports no `shared/` module.
+- Never reference another mod's projects or assemblies. The only `shared/` module is `shared/ThugLife` (source,
+  through `ThugLife.props`); a change there rebuilds this mod.
 
 ## Which docs to update for which change
 

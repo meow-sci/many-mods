@@ -29,7 +29,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
 | ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib` | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
-| ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it) | - |
+| ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it), `mods/spacecat-spiff` | - |
 | IvaRendering | `mods/floaty-mcfloatface`, `mods/unscience/ksa-abstractions.lib` | `mods/unscience/ksa-upgrade.tests` (`IvaForceRender.cs`) |
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
@@ -46,6 +46,7 @@ dotnet build mods/influenced/Influenced.slnx -c Release
 dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, thug-life.lib, ModsMenu, tests
 dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
 dotnet build mods/wing-walker/WingWalker.slnx -c Release
+dotnet build mods/spacecat-spiff/SpacecatSpiff.slnx -c Release   # ThugLife
 dotnet build mods/purr2d2/Purr2D2.slnx -c Release
 dotnet build mods/purrtty/purrTTY.slnx -c Release                 # ModsMenu
 dotnet build mods/sky-fawkes/SkyFawkes.slnx -c Release             # ModsMenu

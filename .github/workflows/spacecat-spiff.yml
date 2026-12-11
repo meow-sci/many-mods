@@ -10,6 +10,8 @@ on:
       - '!mods/spacecat-spiff/docs/**'
       - '!mods/spacecat-spiff/CHANGELOG.md'
       - 'harness/sdk/**'
+      - 'shared/ThugLife/**'
+      - '!shared/ThugLife/**/*.md'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

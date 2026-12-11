@@ -1,7 +1,7 @@
 ---
 type: Design
 title: Window and player flow
-description: The console-style window, the three buttons and when each is enabled, the hints and tooltips, what each action does step by step, and the stability assist.
+description: The console-style window, the three buttons and when each is enabled, the hints and tooltips, what each action does step by step, the stability assist and the Thug Life toggle.
 tags: [design, ux, imgui, spacecat-spiff]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T17:00:00Z }
 status: stable
@@ -28,11 +28,12 @@ status: stable
 | **Transmogrify in Editor** (full width) | fit parts, open the editor | "Same parts, then tweak them in the editor. Flies when you exit." |
 | hint (muted) | why the two buttons are disabled | - |
 | **Back to EVA** (danger, only when the kitten has nodes) | strip parts and nodes | - |
+| **Thug Life** (full width) | the sunglasses toggle ([below](#thug-life)) | - |
 
 **Flying** (region *Spacecat Spiff*): readouts Kitten, Fuel, TWR (min - max), Tilt; **Ignite** / **Engines off**
 (one toggle) and **Back to EVA** side by side; the muted line "Up/Down arrows throttle. WASD steers, Q/E rolls.";
 region *Stability Assist* with a segmented OFF / HOLD / UPRIGHT (tooltip: "When you let go of the steering keys:
-nothing, stop turning, or stand back up."). Every region divider has an extra gap line above and below it. The footer shows "Working..." while a change is queued, then
+nothing, stop turning, or stand back up."), then **Thug Life** (full width). Every region divider has an extra gap line above and below it. The footer shows "Working..." while a change is queued, then
 the controller's status for 2.5 s.
 
 # When the buttons work
@@ -82,3 +83,15 @@ frame hook because the physics worker copies the flight computer back after each
 * **Off**: Manual, stock behaviour.
 
 The choice is per session, not saved.
+
+# Thug Life
+
+A full-width toggle at the bottom of the window, shown whenever the flown vehicle is the target EVA kitten (plain
+EVA or Spacecat Spiff, not in the editor). Off it is a default-coloured button; on (or sliding on) it is a
+primary-coloured one. No tooltip. Pressing it slides the pixel sunglasses of `shared/ThugLife` in from off-screen
+onto the kitten's face (rest pose 0.251, 0, -0.761 in the backpack's frame) with unscience's timing and easing,
+1.2 s ease-out `1 - (1 - t)^2`; pressing again slides them back off-screen and removes them when they land.
+Pressing mid-slide turns the slide round. The slides run on real time, so they play while the game is paused or
+warped. The glasses stay on through Transmogrify (same kitten, in place); flying another kitten shows the button
+off for it, and pressing it moves the pair over (the old one slides away). They are not saved and are dropped when the
+world changes. If the renderer cannot start, the button stays off and its error shows as a muted hint.

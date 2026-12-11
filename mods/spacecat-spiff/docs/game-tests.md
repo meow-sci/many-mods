@@ -18,7 +18,7 @@ and the repository's [harness docs](../../../harness/docs/adopting.md).
 
 | Command | What it does |
 |---|---|
-| `spiff.state` | Startup and patch readiness, parts loaded, window (visible, hint, button centres for `ui.pointer`), status, pending, assist, button enablement and hints, and the target kitten: configured, enabled, fitted, nodes (name, position, direction, part, scale), flight-computer mode, gauges (`GaugeCanvas.IsVisibleInAll` for EVA and Vehicle), equipment draws and reflection-probe skips, and telemetry (mass, centre of mass and thrust, comAboveThrust, inertia, engines, scale, live and max thrust, gravity, TWR min/max, hover throttle, fuel, throttle, body rates and their max, tilt, gimbal angle, radar altitude; live thrust counts the foot rockets only), plus diagnostics: `parts` (Spiff part positions, axes, scales, bounds), `nozzles` (foot-rocket nozzle rest and live location and direction, thrust fraction), `tanks` (volume, mix, consumers, kg) and `flightComputer` (control system per axis, gimbal count, attitude and rate errors, TVC and RCS authority, steer angles). |
+| `spiff.state` | Startup and patch readiness, parts loaded, window (visible, hint, button centres for `ui.pointer`), status, pending, assist, button enablement and hints, and the target kitten: configured, enabled, fitted, nodes (name, position, direction, part, scale), flight-computer mode, gauges (`GaugeCanvas.IsVisibleInAll` for EVA and Vehicle), equipment draws and reflection-probe skips, and telemetry (mass, centre of mass and thrust, comAboveThrust, inertia, engines, scale, live and max thrust, gravity, TWR min/max, hover throttle, fuel, throttle, body rates and their max, tilt, gimbal angle, radar altitude; live thrust counts the foot rockets only), plus diagnostics: `parts` (Spiff part positions, axes, scales, bounds), `nozzles` (foot-rocket nozzle rest and live location and direction, thrust fraction), `tanks` (volume, mix, consumers, kg) `thugLife` (on, wearer, sliding on/off, position in the backpack's frame, renderer ready and GPU ready, last error, pairs, draws, reflection-probe skips, render-target mismatches) and `flightComputer` (control system per axis, gimbal count, attitude and rate errors, TVC and RCS authority, steer angles). |
 | `spiff.window` | Shows or hides the window, as the Mods menu item does. |
 | `spiff.eva` | Test kitten: seats a free roster kitten if no seat is crewed and sends it out of the hatch (`EVADoor.PerformEvaForSeat`); the game then flies it. |
 | `spiff.transmogrify` | The Transmogrify button (refused with the window's hint when disabled). |
@@ -26,6 +26,7 @@ and the repository's [harness docs](../../../harness/docs/adopting.md).
 | `spiff.undo` | The Back to EVA button. |
 | `spiff.engines` | Ignite / Engines off. |
 | `spiff.assist` | Off, Hold or Upright. |
+| `spiff.thugLife` | The Thug Life toggle (`on`, default true) for the flown EVA kitten. |
 | `spiff.mode` | Low level: mode on/off without fitting or stripping parts. |
 | `spiff.tune` | Forces the engine scale of the next fitting (tuning only). |
 
@@ -46,9 +47,10 @@ Every scenario that needs a free-standing kitten first jumps it off the hatch la
 | `load-editor` | Transmogrify in Editor fits the parts and opens the editor on the kitten; buttons say "Leave the editor first."; leaving the editor enters Spacecat Spiff mode with engines armed. | ~15 s |
 | `undo` | Back to EVA strips parts and nodes, EVA gauges return, buttons enabled again; a second Transmogrify works. | ~15 s |
 | `saves` | Save, undo, load: nodes, parts and Spacecat Spiff mode come back (engines disarmed). | ~20 s |
+| `thug-life` | Thug Life on: sliding on, then at rest at (0.251, 0, -0.761), GPU ready, drawn, no render-target mismatch; still on after Transmogrify; off: sliding off, then no pair left. Pictures mid-slide in and out, at rest (front) and in Spacecat Spiff mode. | ~20 s |
 | `render` | Pictures with the window before/after, front/side/below and firing at minimum throttle, to check the tank is invisible and the bells barely show; equipment draws counted (6016 probe skip logged). | ~15 s |
 
-Status on KSA 2026.12.7.6067 (2026-12-11): all eight pass in the game on Earth. Luna was spot-checked by hand
+Status on KSA 2026.12.7.6067 (2026-12-11): all nine pass in the game on Earth; `thug-life` also passes with unscience loaded alongside (`--mod spacecat-spiff,unscience`), and each mod's copy draws its own pair on the same kitten. Luna was spot-checked by hand
 (spawn with `body: Luna`): engine scale 0.41, TWR 0.61-3.04, Upright hover and recovery
 ([measurements](parts-and-tuning.md#measured-in-game-ksa-6067-spiff-pod-at-the-launch-site)). Mods > Spacecat Spiff
 was opened with `ui.pointer`. The harness cannot take a picture while the vehicle editor is open

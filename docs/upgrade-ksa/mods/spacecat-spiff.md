@@ -26,7 +26,7 @@ Failure modes: `Patcher.Patch` installs `SpiffFrameHook` and then 12 groups in `
 target, private name or IL anchor-count mismatch throws, every group rolls back, and startup logs
 `spacecat-spiff: initialization: ...`. No controller or window is created, so the Mods menu item opens nothing and
 `spiff.state` reports `started: false` with the error. The navball group is the only exception: it logs and keeps
-the stock marker. So signature drift fails closed for the whole mod. What fails silently is semantic:
+the stock marker. So signature drift fails closed for the whole mod. The Thug Life postfix (shared `ThugLife`) is installed after them and is optional: if it fails, only the Thug Life button disappears. What fails silently is semantic:
 
 * the meaning of `IsKitten` in the solvers;
 * where the hook runs in `Program.PrepareFrame`;
@@ -79,7 +79,7 @@ C=Content/Core; for f in CorePropulsionAAssets CoreFuelTankAAssets ExhaustAssets
 
 # in game (one game at a time; run for this mod on 6067)
 harness/ksa-agent --mod spacecat-spiff launch --build
-for s in smoke buttons transmogrify flight load-editor undo saves render; do harness/ksa-agent --mod spacecat-spiff run $s; done
+for s in smoke buttons transmogrify flight load-editor undo saves render thug-life; do harness/ksa-agent --mod spacecat-spiff run $s; done
 harness/ksa-agent logs   # want "spacecat-spiff: flight patches applied" and "native flight-computer gauges enabled";
                          # no "spacecat-spiff: initialization:", no "navball thrust-marker correction unavailable"
 ```
@@ -124,6 +124,7 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 | `src/Patches/SpiffRenderPatches.cs` | per-viewport order in `Program`: non-kitten vehicles (`!(vehicle is KittenEva) && !ExcludedFromViewport`) → editor trees → `Universe.UpdateRenderData` → `PartModelRenderer.UpdateRenderData` (part batch upload); kittens are drawn later. Equipment must be submitted before the upload | lifecycle | `decomp/KSA/Program.cs` (per-viewport render data, `ExcludedFromViewport`) | wrong-draw (equipment missing or a frame late) | high |
 | `src/Patches/SpiffRenderPatches.cs:BeforePartUpload` | skips `viewport.Is(ViewportType.ReflectionProbe)` when `viewport.GetCamera().Following == kitten`, reproducing `Program.ExcludedFromViewport` → `VesselReflectionProbe.Excludes` (6016); counters `EquipmentSubmissions` / `ProbeSkips` | typed-call | `decomp/KSA.Rendering/VesselReflectionProbe.cs`, `decomp/KSA/Program.cs`, `decomp/KSA/ViewportType.cs` | wrong-draw (equipment in the kitten's own cubemap) | high |
 | `src/Patches/SpiffEditorPatches.cs:RenderCharacter` | `SuperMeshRenderSystem.ClearBuckets(IViewport)` postfix, only for `Program.Instance.SuperMeshRenderSystem`, `Program.RenderedViewport == Program.MainViewport`, `EditingSpace.Parts == kitten.Parts`. Calls `KittenRenderable.UpdateRenderData(IViewport, int, double, float4x4, double3, double3, in LocomotionState, in KittenAnimInputs)` with `HideHead` forced false, transform from `EditingSpace.GetMatrixAsmb2Ego(camera)`; `Program.RenderEditor` clears the character buckets after part render data, before the pre-pass | harmony-postfix | `decomp/KSA/SuperMeshRenderSystem.cs`, `decomp/KSA/Program.cs` (`RenderEditor`), `decomp/KSA/KittenRenderable.cs` | patch-install / wrong-draw (no kitten body in the editor) | high |
+| `src/Game/SpiffThugLife.cs` (shared `ThugLife`) | Compiles `shared/ThugLife` (its rows are in [shared.md](shared.md#renderer-thuglife-main-pass-quad)): `ThugLifeRenderPatches.Apply` installs this copy's `SuperMeshRenderSystem.RenderMainPass` postfix under `MeowSci.SpacecatSpiff` (optional: a failure logs "Thug Life unavailable" and leaves the button hidden), `KittenGlassesToggle` on the flown `KittenEva`'s root part; slides advanced with real time (`Stopwatch`) from `OnAfterFrame`; cleared when `Universe.CurrentSystem` changes and on unload. Coexists with unscience's copy (each draws its own pair) | harmony-postfix | `decomp/KSA/SuperMeshRenderSystem.cs`, `decomp/KSA/Program.cs` | patch-install / wrong-draw (no glasses) | low |
 
 ## IVA and crew (EVA)
 
@@ -207,7 +208,7 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 | `src/Patcher.cs`, `src/Patches/SpiffPatches.cs` | Harmony 2 `Patch` / `Unpatch` / `CreateReversePatcher`; install order frame hook → connector → editor → flight (+ render) → flight computer → control frame → navball → editor orientation → RCS → teleport; any throw rolls back all of them; unload keeps the connector, editor and flight hooks if `SpiffConnectorUnload` cannot convert the links | lifecycle | `Directory.Packages.props` (Lib.Harmony) | patch-install | low |
 | `src/SpiffController.cs:Dispose` | waits for `JobSystems.VehicleSolver` and `ClothSolvers` outside the frame hook, ends a kitten edit, restores EVA settings and the RCS cache | lifecycle | `decomp/KSA/JobSystems.cs`, `decomp/KSA/Program.cs` | crash (worker race on unload) | medium |
 | `src/Core/VehicleProvider.cs`, `SpiffController.cs:Update` | `Universe.CurrentSystem?.All.UnsafeAsList()`, `Vehicle.IsDebris`, `IsDisposed`; a null `CurrentSystem` clears pending work (the mod's own copy, not shared) | typed-call | `decomp/KSA/Universe.cs`, `decomp/KSA/CelestialSystem.cs` | silent-inert | low |
-| `src/Game/AgentCommands.cs` | `[AgentCommand]` harness bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped; never called without the harness): `spiff.state/window/eva/transmogrify/load-editor/undo/engines/assist/mode/tune`; `Universe.CurrentSystem.Get(id)`, `Program.ControlledVehicle`, `Vehicle.Situation`, `ModLibrary.Get<PartTemplate>`; `spiff.state` diagnostics read `Part.PositionVehicleAsmb`/`Asmb2VehicleAsmb`/`ComputeBoundingBoxVehicleAsmb()`, `RocketNozzle.LocationAsmb`/`ExhaustDirectionAsmb` and `RocketNozzleState`, `Tank` volumes and `PartTree.Moles.States`, and public `FlightComputer` fields (`VehicleConfig.Gimbals`, `ActiveControlSystem`, error angles and rates, `TvcTorqueAuthority`, `RcsTorqueAuthority`, `SteeringInterval`) | lifecycle | `harness/docs/BRIDGE.md` | silent-inert | low |
+| `src/Game/AgentCommands.cs` | `[AgentCommand]` harness bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped; never called without the harness): `spiff.state/window/eva/transmogrify/load-editor/undo/engines/assist/mode/tune/thugLife`; `Universe.CurrentSystem.Get(id)`, `Program.ControlledVehicle`, `Vehicle.Situation`, `ModLibrary.Get<PartTemplate>`; `spiff.state` diagnostics read `Part.PositionVehicleAsmb`/`Asmb2VehicleAsmb`/`ComputeBoundingBoxVehicleAsmb()`, `RocketNozzle.LocationAsmb`/`ExhaustDirectionAsmb` and `RocketNozzleState`, `Tank` volumes and `PartTree.Moles.States`, and public `FlightComputer` fields (`VehicleConfig.Gimbals`, `ActiveControlSystem`, error angles and rates, `TvcTorqueAuthority`, `RcsTorqueAuthority`, `SteeringInterval`) | lifecycle | `harness/docs/BRIDGE.md` | silent-inert | low |
 
 # Watch signals
 
@@ -256,6 +257,9 @@ yet**: the mod has not been loaded in the game.
 * **Save and load** keep nodes, parts and mode (engines disarmed by design) — **saves**.
 * **Looks and reflection probes**: tank hidden, rockets barely visible, equipment drawn in the main view, probe
   skips counted (`equipmentSubmissions`, `probeSkips`) — **render** (pictures).
+* **Thug Life**: the glasses slide on from off-screen, rest at the unscience pose, are drawn with no render-target
+  mismatch, stay on through Transmogrify and slide away — **thug-life** (pictures). Also run with unscience
+  loaded: both copies draw their own pair.
 * All of the above passed in the game on 6067 (2026-12-11); Luna was spot-checked by hand. The harness cannot
   picture the open editor.
 * No scenario: the navball thrust marker, feet-down `TeleportToLocation`, editor copy (`Part(Part, Part)`)

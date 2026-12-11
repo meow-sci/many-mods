@@ -25,4 +25,6 @@
     <ModContent Include="assets/SpacecatSpiff.xml" />
     <HostAssembly Include="KSA;BepuUtilities;Brutal.Core;Brutal.Collections;Brutal.Concurrency;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Brutal.Render.Common;Brutal.Vulkan;Planet.Render.Core" />
   </ItemGroup>
+  <!-- The Thug Life sunglasses (renderer, slide, kitten pose), compiled in as source (shared/ThugLife/README.md). -->
+  <Import Project="$(RepoRoot)shared/ThugLife/ThugLife.props" />
 </Project>

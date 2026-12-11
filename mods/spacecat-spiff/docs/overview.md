@@ -26,6 +26,7 @@ input, the flight computer, the vessel HUD) instead of a walking character. Play
 | `src/Game/SpiffFitting.cs` | Attaches the default parts to the nodes on the live kitten (editor stack-mating math), sizes the rockets for the local gravity, fills the tank; strips them again. |
 | `src/Game/SpiffTelemetry.cs` | Mass, centre of mass and thrust, inertia, TWR, rates, tilt, gimbal angle (window and harness). |
 | `src/Game/SpiffFrameHook.cs` | Main-thread queue drained by a prefix on `Universe.ExecuteNextVehicleSolvers`, between physics steps. |
+| `src/Game/SpiffThugLife.cs` | The Thug Life toggle: this mod's copy of `shared/ThugLife` (manager, render postfix, `KittenGlassesToggle`), slides advanced with real time after every frame, cleared on world change and unload ([design](design-ux.md#thug-life)). |
 | `src/Game/AgentCommands.cs` | `spiff.*` harness commands ([game tests](game-tests.md)). |
 | `src/Core/` | Nodes (`SpiffConnectors`, `SpiffLayout`), their save record (`SpiffAnchorModule`, `SpiffConnectorData`, `SpiffModeStore`, `SpiffModeRecord`), EVA/flight settings snapshots, unload conversion, `SaveJson`/`VehicleProvider` (small helpers, this mod's own copies). |
 | `src/Patches/` | The Harmony patch groups, installed together by `SpiffPatches` (all or none). |
@@ -65,4 +66,4 @@ time (`IsPending`); the buttons are disabled meanwhile.
 
 See [../AGENTS.md](../AGENTS.md#checks). The Release build stages `artifacts/stage/spacecat-spiff/`: `mod.toml`,
 `LICENSE`, `MeowSci.SpacecatSpiff.dll` and its `deps.json`, and `SpacecatSpiff.xml`. No shared or other mod's
-assembly ships.
+assembly ships: `shared/ThugLife` is compiled into the mod's own DLL.
