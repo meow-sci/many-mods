@@ -451,7 +451,7 @@ playlist helper remains for API compatibility. No new Harmony target. See projec
 
 ### [thug-life](../thug-life) / [thug-life.lib](../thug-life.lib)
 Apply the "thug life" pixel-art sunglasses meme as a 2D textured quad anchored to any vehicle's part or subpart in 3D space.
-- Programmatic 15x4 R8G8B8A8UNorm texture (no PNG asset shipped) built from an ASCII pattern in `ThugLifeTexturePattern.cs`
+- Programmatic 26x5 R8G8B8A8UNorm texture (no PNG asset shipped) built from an ASCII pattern in `ThugLifeTexturePattern.cs`
 - Quad drawn in the offscreen MSAA pass via a Harmony postfix on `SuperMeshRenderSystem.RenderMainPass` using KSA's stock `UnlitMeshVert`/`UnlitMeshFrag` shaders
 - GPU pipeline/texture/buffers are created **lazily on the first entry** — `Program.OffscreenTarget` does not exist yet at `[StarMapAllModsLoaded]` time
 - Per-frame MVP uses `Program.GetRenderCamera()` so the quad is correct in every rendered viewport, crew portraits included
@@ -460,7 +460,7 @@ Apply the "thug life" pixel-art sunglasses meme as a 2D textured quad anchored t
 - Multiple simultaneous sunglasses; visible toggle and remove per entry
 - **animate thug**: one-click button shown when the selected target is an EVA kitten (`KittenEva`) — anchors a pre-tuned pose (rot `-90,0,90`, `0.975` x `0.2` m) and slides it from `0.251,0,-2` onto the face at `0.251,0,-0.761` over 1.2 s (ease-out); no part selection needed
 - F12 toggle for the standalone window; **also bundled into the unscience supermod**
-- **thug-life.lib**: `ThugLifeSubmod` (ISubmod UI), `ThugLifeRenderManager` (static `Active`/`Instance` for the render postfix, owns entry list + lazily-created GPU resources), `ThugLifeQuadRenderer` (pipeline + descriptor + VB/IB + per-frame ego-space MVP draw), `ThugLifeTextureFactory` (`SimpleVkTexture` + sampler upload), `ThugLifeRenderPatches` (shared `Apply`/`Remove` Harmony postfix used by both standalone Patcher and unscience Patcher), `ThugLifeEntry`, `ThugLifeSlide` (ease-out position animation), `KittenGlassesPreset` (the animate-thug pose + `IsKitten`), `ThugLifeTexturePattern`
+- **thug-life.lib**: `ThugLifeSubmod` (ISubmod UI) and its `thug-life` save participant; imports [`shared/ThugLife`](../../../shared/ThugLife/README.md) (internal, `MeowSci.ThugLife`, lifted out so Spacecat Spiff can use it): `ThugLifeRenderManager` (static `Active`/`Instance` for the render postfix, owns entry list + lazily-created GPU resources), `ThugLifeQuadRenderer` (pipeline + descriptor + VB/IB + per-frame ego-space MVP draw), `ThugLifeTextureFactory` (`SimpleVkTexture` + sampler upload), `ThugLifeRenderPatches` (`Apply`/`Remove` Harmony postfix used by both standalone Patcher and unscience Patcher), `ThugLifeEntry`, `ThugLifeSlide` (ease-out position animation), `KittenGlassesPreset` (the animate-thug pose + `IsKitten`), `KittenGlassesToggle` (not used here), `ThugLifeTexturePattern`
 
 ---
 

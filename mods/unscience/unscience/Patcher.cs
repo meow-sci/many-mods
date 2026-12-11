@@ -20,7 +20,7 @@ using MeowSci.KsaAbstractions.Persistence;
 using MeowSci.SphinxLib;
 using MeowSci.KiwisMarblesLib;
 using MeowSci.TheTickLib;
-using MeowSci.ThugLifeLib;
+using MeowSci.ThugLife;
 using MeowSci.DontStifleMeLib;
 using MeowSci.GraffitiLib;
 using MeowSci.FreeFallinLib;

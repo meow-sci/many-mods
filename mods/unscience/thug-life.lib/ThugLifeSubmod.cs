@@ -4,6 +4,7 @@ using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.ThugLife;
 
 namespace MeowSci.ThugLifeLib;
 
@@ -44,7 +45,7 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
     public void Initialize()
     {
         Instance = this;
-        _manager = new ThugLifeRenderManager();
+        _manager = new ThugLifeRenderManager("thug-life");
     }
 
     public void Update(double dt)
@@ -59,7 +60,7 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
         Instance = null;
     }
 
-    public ThugLifeRenderManager? Manager => _manager;
+    internal ThugLifeRenderManager? Manager => _manager;
 
     public void RenderContent()
     {
@@ -276,20 +277,7 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
             return;
         }
 
-        var entry = new ThugLifeEntry
-        {
-            Vehicle = kitten,
-            Part = anchor,
-            Position = KittenGlassesPreset.StartPosition,
-            Rotation = KittenGlassesPreset.Rotation,
-            Width = KittenGlassesPreset.Width,
-            Height = KittenGlassesPreset.Height,
-            Visible = true,
-            Slide = new ThugLifeSlide(
-                KittenGlassesPreset.StartPosition,
-                KittenGlassesPreset.EndPosition,
-                KittenGlassesPreset.SlideSeconds),
-        };
+        var entry = KittenGlassesPreset.CreateEntry(kitten, anchor, KittenGlassesPreset.StartPosition);
 
         if (!_manager.Add(entry))
         {

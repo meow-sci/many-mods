@@ -1,13 +1,13 @@
 using Brutal.Numerics;
 using KSA;
 
-namespace MeowSci.ThugLifeLib;
+namespace MeowSci.ThugLife;
 
 /// <summary>
 /// A single anchored thug-life quad. Position/Rotation are interpreted in the
 /// anchor part's local frame. Width/Height set the quad's size in meters.
 /// </summary>
-public sealed class ThugLifeEntry
+internal sealed class ThugLifeEntry
 {
     public Vehicle Vehicle = null!;
     public Part Part = null!;
@@ -29,8 +29,8 @@ public sealed class ThugLifeEntry
     public bool Visible = true;
 
     /// <summary>
-    /// Non-null while the entry is sliding into place; the manager drives
-    /// <see cref="Position"/> from it each frame and clears it once the slide lands.
+    /// Non-null while the entry is sliding; the manager drives <see cref="Position"/> from it each frame and
+    /// clears it once the slide lands (removing the entry if the slide says so).
     /// </summary>
     public ThugLifeSlide? Slide;
 }

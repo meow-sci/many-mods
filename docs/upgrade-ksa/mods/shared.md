@@ -2,7 +2,7 @@
 type: Touchpoint Map
 title: shared game touchpoints
 description: Game touchpoints of every source-shared module under shared/ and which mods compile each; the riskiest seam is ProjectedDecals' screen-space decal pass, which samples the g-buffer normals and the D32S8 scene depth after a scene resolve (Influenced: colour-only, before the blooms; graffiti: the final one, with depth) and compiles its GLSL against the game's live shader includes.
-tags: [ksa, upgrade, shared, renderer, shaders, parts, iva, camera, ui, menu, input, profiler, lifecycle, runtime]
+tags: [ksa, upgrade, shared, renderer, shaders, parts, iva, camera, ui, menu, input, profiler, lifecycle, runtime, thug-life]
 resource: ../../../shared/
 verified_build: 2026.12.7.6067
 verified_how: [compile, host-checks, in-game]
@@ -14,10 +14,11 @@ status: stable
 
 `shared/` holds code compiled into several mods as source (`<Module>.props` imports, never a shared DLL). A
 shared module has no release of its own: a break here is a break in every consumer, and a fix here must be
-rebuilt and released by every consumer. Eight modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
+rebuilt and released by every consumer. Nine modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
 pass after the scene resolve, runtime-compiled GLSL against `Content/Core/Shaders/Common/*`, g-buffer normals,
 scene depth; fails loudly at shader compile, silently when the frame order, a target or a layout moves),
-**IvaRendering** (clears `PartModelModule.Template.Internal`; goes inert or over-reveals silently),
+**ThugLife** (its own pipeline in `RenderMainPass`, baked sample count and depth format, stock `UnlitMesh`
+shaders), **IvaRendering** (clears `PartModelModule.Template.Internal`; goes inert or over-reveals silently),
 **IvaCamera** (replaces the IVA controller through a protected setter and patches a private seat test),
 **KsaAbstractions** (`HotkeyGuard` on `GameSettings.OnKeyAll`), **ModsMenu** (every multi-entry mod menu, a
 postfix on `Program.DrawProgramMenusHook()` merging into StarMap's Mods menu), **GameProfiler**, **MediaLibrary** (console
@@ -28,6 +29,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
 | ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib` | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
+| ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it) | - |
 | IvaRendering | `mods/floaty-mcfloatface`, `mods/unscience/ksa-abstractions.lib` | `mods/unscience/ksa-upgrade.tests` (`IvaForceRender.cs`) |
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
@@ -41,7 +43,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 ```sh
 # from the repository root: every consumer of shared/ (never ManyMods.slnx in a parallel upgrade)
 dotnet build mods/influenced/Influenced.slnx -c Release
-dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, ModsMenu, tests
+dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, thug-life.lib, ModsMenu, tests
 dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
 dotnet build mods/wing-walker/WingWalker.slnx -c Release
 dotnet build mods/purr2d2/Purr2D2.slnx -c Release
@@ -96,6 +98,19 @@ It is not in the repository yet.
 | `ProjectedDecals/DecalRenderer.cs` (compile) | `ShaderModuleUtils.FromString`; include root found through `ModLibrary.Get<ShaderReference>("GridFrag").ModPath` | content-id | `RenderCore/ShaderModuleUtils.cs`, `Content/Core/DefaultAssets.xml` (`GridFrag`) | silent-inert | high |
 | `ProjectedDecals/DecalShaders.cs` | `#include` of `Common/Camera.glsl` (pulls `Global.glsl`: camera, lighting `sunPosition`, `sunColor`, `occlusionColor`, `planetColor`), `Common/TextureSet.glsl` (`SET_TEXTURE` 2), `Common/Lighting.glsl` (`getPBRLightingAmbient` 12-arg overload), `Lighting/PunctualLighting.glsl`, `Lighting/CascadedShadows.glsl`, `Common/CelestialShadows.glsl` | shader-include | `Content/Core/Shaders/Common/`, `Content/Core/Shaders/Lighting/` | silent-inert | high |
 | `ProjectedDecals/DecalShaders.cs` (lighting parity) | Mirrors `PbrMaterial.frag` (deferred since 6042) and its shadow pre-pass `PbrMaterialShadowPrePass.frag` (CSM x screen cloud shadows x celestial shadow), computed inline because the editor runs no shadow pre-pass; normal decode `(n * 2 - 1)` of `EncodeNormal` | shader-anchor | `Content/Core/Shaders/PbrMaterial.frag`, `PbrMaterialShadowPrePass.frag`, `Common/GBuffer.glsl` | wrong-draw | high |
+
+## Renderer (ThugLife: main-pass quad)
+
+Lifted from unscience's `thug-life.lib` (2026-12-11); each consumer installs the postfix under its own Harmony id
+and draws only its own entries.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `ThugLife/ThugLifeRenderPatches.cs:Apply` | `SuperMeshRenderSystem.RenderMainPass` postfix by `nameof` (runs once per rendered viewport: main, crew portraits, reflection probes; binds the `CommandBuffer commandBuffer` parameter by name) | harmony-postfix | `KSA/SuperMeshRenderSystem.cs`, `KSA/Program.cs` (`RenderViewport`) | patch-install | medium |
+| `ThugLife/ThugLifeQuadRenderer.cs` (pipeline) | Own Vulkan pipeline via `Program.OffscreenTarget.SetupGraphicsPipeline` (dynamic rendering; samples and D32S8 depth baked; guarded per draw by `Program.RenderedViewport.OffscreenTarget.Samples` / `DepthFormat`); `RenderingPresets.ReverseZDepthStencil.DepthTestWrite`, `Presets.BlendState.BlendColorAlpha`, `Renderer.DynamicStateInfo` / `ViewportState`; `SimpleVkTexture`, `VkUtils.UploadBufferToImage` / `StageAndUploadToBuffer` | pipeline-format | `KSA.Rendering/RenderTarget.cs`, `KSA/RenderingPresets.cs`, `KSA/Program.cs`, `RenderCore/SimpleVkTexture.cs` | wrong-draw | high |
+| `ThugLife/ThugLifeQuadRenderer.cs:RecordDraw` | `Program.GetRenderCamera()`, `Camera.MVP.viewProjection`, `Program.SetViewport(cmd)`; skips `ViewportType.ReflectionProbe` when `camera.Following` is the wearer (6016); `Vehicle.GetMatrixAsmb2Ego(Camera)`, `Part.PositionEgo`, `Part.Asmb2Ego` | typed-call | `KSA/Program.cs`, `KSA/Camera.cs`, `KSA/Vehicle.cs`, `KSA/Part.cs` | wrong-draw | medium |
+| `ThugLife/ThugLifeQuadRenderer.cs:BuildPipeline` | `UnlitMeshVert` / `UnlitMeshFrag` via `ModLibrary.Get<ShaderReference>` (fragment writes alpha 1: transparency is geometry); vertex layout position + UV, push constant one `float4x4` | content-id | `Content/Core/DefaultAssets.xml`, `Content/Core/Shaders/Mesh/UnlitMesh.*` | crash | medium |
+| `ThugLife/KittenGlassesPreset.cs` | `KittenEva` (`IsKitten`), `PartTree.Root` as the anchor (the MMU backpack the pose is tuned in); `OffscreenPoint`: `Program.GetMainCamera()`, `Camera.EgoToClip(float3)` (clip space, row vectors) | typed-call | `KSA/KittenEva.cs`, `KSA/PartTree.cs`, `KSA/Camera.cs` | wrong-draw | low |
 
 ## Parts and IVA (IvaRendering)
 
@@ -163,7 +178,8 @@ Open this map when the changelog or diff shows any of:
   `KSA.Rendering/RenderTarget.cs`, `KSA.Rendering/RenderImage.cs`, `KSA/GridPass.cs`, `KSA/Program.cs`
   (`RenderGame`, `RenderEditor`, renderer construction).
 * Any change under `Content/Core/Shaders/Common/` or `Content/Core/Shaders/Lighting/`, or to `PbrMaterial.frag`, `PbrMaterialShadowPrePass.frag`,
-  `GBuffer.glsl`; `GridFrag` in `DefaultAssets.xml`.
+  `GBuffer.glsl`; `GridFrag` in `DefaultAssets.xml`. For ThugLife: `UnlitMesh.*`, `SuperMeshRenderSystem.RenderMainPass`,
+  viewport types, the kitten's part tree (a new EVA root part moves the sunglasses).
 * Parts and IVA: interiors, IVA, internal, portraits, `PartModel`, `PartTreeRenderData`, `PartTree` compose,
   aero voxels; `KSA/IVASeat.cs`, `KSA/IVAController.cs`, `KSA/GameViewport.cs`.
 * Input and UI: key dispatch, text input, `GameSettings.OnKeyAll`, `ConsoleStyle`/`ConsoleWidgets`, profiler;
@@ -179,6 +195,8 @@ No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
   unscience Graffiti placement. Logos and graffiti shade like the hull, smooth on curved parts; dark after
   sunset; under the sun glare; never on stars or sky; MSAA on and off; no `decal pass error`, no shader compile
   line, no Vulkan validation error about image layout or aspect.
+* ThugLife: unscience `thug-life` (kitten and capsule pairs drawn, no target mismatch; pictures of the face and
+  the portrait); MSAA changed in session stops drawing with one log line.
 * IvaRendering: unscience Kitchen Sink "Always Render IVA Interiors" and Floaty's pod: interiors visible from
   outside in flight and the editor, lit like the hull, no cabins darkened, flags restored when switched off.
 * IvaCamera: Floaty `cabin` scenario, Kitchen Sink IVA camera unlock: fly out of the seat, head visible,

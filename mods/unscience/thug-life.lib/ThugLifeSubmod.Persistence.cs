@@ -4,6 +4,7 @@ using System.Linq;
 using Brutal.Numerics;
 using MeowSci.KsaAbstractions;
 using MeowSci.KsaAbstractions.Persistence;
+using MeowSci.ThugLife;
 
 namespace MeowSci.ThugLifeLib;
 

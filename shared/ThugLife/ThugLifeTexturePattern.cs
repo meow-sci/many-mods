@@ -1,4 +1,4 @@
-namespace MeowSci.ThugLifeLib;
+namespace MeowSci.ThugLife;
 
 /// <summary>
 /// Static pixel pattern for the thug-life sunglasses meme, encoded as a 26x5 grid.
@@ -16,7 +16,7 @@ namespace MeowSci.ThugLifeLib;
 /// Each lens is a square with stair-stepped corners cut off across rows 0..4, and
 /// carries a 3-row diagonal glare pattern in its upper-left.
 /// </summary>
-public static class ThugLifeTexturePattern
+internal static class ThugLifeTexturePattern
 {
     public const int Width = 26;
     public const int Height = 5;

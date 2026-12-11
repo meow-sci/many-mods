@@ -17,6 +17,8 @@ on:
       - 'shared/IvaCamera/**'
       - 'shared/ModsMenu/**'
       - '!shared/ModsMenu/**/*.md'
+      - 'shared/ThugLife/**'
+      - '!shared/ThugLife/**/*.md'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

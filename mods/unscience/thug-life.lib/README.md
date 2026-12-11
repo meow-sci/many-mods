@@ -1,5 +1,11 @@
 # Thug Life library
 
+The Thug Life submod: `ThugLifeSubmod` (the panel, the **animate thug** button) and its `thug-life` save
+participant. The sunglasses renderer, slide and kitten pose are source-shared from
+[`shared/ThugLife`](../../../shared/ThugLife/README.md) through `ThugLife.props` (internal types in
+`MeowSci.ThugLife`, visible to `MeowSci.Unscience` and the `thug-life` host through `InternalsVisibleTo`); the
+compatibility notes below describe that code, which lived here until 2026-12-11.
+
 ## KSA 6067 compatibility
 
 KSA 6016 renders up to six reflection-probe viewports from inside the followed vessel and leaves that vessel out;

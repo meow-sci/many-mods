@@ -13,7 +13,7 @@ use the ksa, mod-impl, imgui, imgui-design skills for details
 
 what i want this mod to do is apply the "thug life" meme to in-game 3d space.  this meme is a simple PNG of some black sunglasses with white dots representing a sunflare/glare on the lense, the style is blocky (which is intentional).
 
-this png can be found in file `thug-life.lib\img\thuglife.png`
+this png can be found in file `thug-life.lib\img\thuglife.png` (since 2026-12-11: `shared/ThugLife/img/thuglife.png`)
 
 use the quad rendering information from the ksa skill, this is known to work in other mods (NOT in this project).
 

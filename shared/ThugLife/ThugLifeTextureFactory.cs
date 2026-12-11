@@ -7,7 +7,7 @@ using Core;
 using KSA;
 using RenderCore;
 
-namespace MeowSci.ThugLifeLib;
+namespace MeowSci.ThugLife;
 
 /// <summary>
 /// Builds the small thug-life sunglasses texture programmatically from
@@ -17,7 +17,7 @@ namespace MeowSci.ThugLifeLib;
 /// <c>gammaToLinear()</c> decode is the only color transform applied to the texel —
 /// matching the texture-format guidance in the ksa skill's quad.md doc.
 /// </summary>
-public sealed class ThugLifeTextureFactory : IDisposable
+internal sealed class ThugLifeTextureFactory : IDisposable
 {
     public SimpleVkTexture Texture { get; }
     public VkSampler Sampler { get; }
@@ -26,12 +26,12 @@ public sealed class ThugLifeTextureFactory : IDisposable
     private readonly DeviceEx _device;
     private bool _disposed;
 
-    public ThugLifeTextureFactory(Renderer renderer)
+    public ThugLifeTextureFactory(Renderer renderer, string tag)
     {
         _device = renderer.Device;
 
         Texture = new SimpleVkTexture(
-            "thug-life",
+            tag,
             renderer.Allocator,
             ThugLifeTexturePattern.Width,
             ThugLifeTexturePattern.Height,

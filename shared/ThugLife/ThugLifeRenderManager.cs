@@ -3,23 +3,24 @@ using System.Collections.Generic;
 using Brutal.VulkanApi;
 using KSA;
 
-namespace MeowSci.ThugLifeLib;
+namespace MeowSci.ThugLife;
 
 /// <summary>
-/// Holds the active <see cref="ThugLifeEntry"/> list and the shared GPU resources used
-/// to draw them. The Harmony postfix on <c>SuperMeshRenderSystem.RenderMainPass</c>
-/// reads <see cref="Active"/> + <see cref="Instance"/> on the main render thread.
+/// Holds the active <see cref="ThugLifeEntry"/> list and the GPU resources used to draw them. The Harmony
+/// postfix on <c>SuperMeshRenderSystem.RenderMainPass</c> (<see cref="ThugLifeRenderPatches"/>) reads
+/// <see cref="Active"/> + <see cref="Instance"/> on the main render thread. One manager per consuming mod: each
+/// mod compiles its own copy of this type, so its statics are that mod's alone.
 /// </summary>
 /// <remarks>
 /// The GPU resources are built <b>lazily</b>, on the first entry — never in the constructor.
-/// The mod is constructed from <c>[StarMapAllModsLoaded]</c>, which StarMap fires from a
+/// A mod is constructed from <c>[StarMapAllModsLoaded]</c>, which StarMap fires from a
 /// postfix on <c>ModLibrary.LoadAll()</c> (<c>KSA/Program.cs:897</c>), and the game does not
 /// create <c>Program.OffscreenTarget</c> until <c>BuildRenderTargets()</c> further down that
 /// same boot method (<c>KSA/Program.cs:934</c>). Building the pipeline that early therefore
 /// dereferences a null <c>RenderTarget</c>. By the time the player can add an entry the
 /// render targets are long since live. A side benefit: an unused mod costs no GPU memory.
 /// </remarks>
-public sealed class ThugLifeRenderManager : IDisposable
+internal sealed class ThugLifeRenderManager : IDisposable
 {
     public static ThugLifeRenderManager? Instance { get; private set; }
 
@@ -36,6 +37,9 @@ public sealed class ThugLifeRenderManager : IDisposable
     private string? _lastError;
     private bool _disposed;
 
+    /// <summary>The consumer's tag: prefixes its log lines and names its GPU objects (unscience: "thug-life").</summary>
+    public string Tag { get; }
+
     public IReadOnlyList<ThugLifeEntry> Entries => _entries;
     public string? LastError => _lastError;
 
@@ -48,8 +52,9 @@ public sealed class ThugLifeRenderManager : IDisposable
     /// <summary>True once the pipeline, texture and buffers are live.</summary>
     public bool IsGpuReady => _quad is { IsValid: true };
 
-    public ThugLifeRenderManager()
+    public ThugLifeRenderManager(string tag)
     {
+        Tag = tag;
         Instance = this;
     }
 
@@ -68,19 +73,21 @@ public sealed class ThugLifeRenderManager : IDisposable
     public bool Remove(ThugLifeEntry entry) => _entries.Remove(entry);
 
     /// <summary>
-    /// Per-frame game-thread driver: advances any entry that is still sliding into place.
-    /// Cheap no-op when nothing is animating.
+    /// Per-frame game-thread driver, with real (UI) frame time: advances every sliding entry and removes those
+    /// whose slide away has landed. Cheap no-op when nothing is animating.
     /// </summary>
     public void Update(double dt)
     {
-        for (int i = 0; i < _entries.Count; i++)
+        for (int i = _entries.Count - 1; i >= 0; i--)
         {
             var entry = _entries[i];
             if (entry.Slide == null) continue;
 
             entry.Position = entry.Slide.Advance(dt);
-            if (entry.Slide.IsDone)
-                entry.Slide = null;
+            if (!entry.Slide.IsDone) continue;
+            bool remove = entry.Slide.RemovesEntry;
+            entry.Slide = null;
+            if (remove) _entries.RemoveAt(i);
         }
     }
 
@@ -96,17 +103,17 @@ public sealed class ThugLifeRenderManager : IDisposable
         try
         {
             var renderer = Program.GetRenderer();
-            _texture = new ThugLifeTextureFactory(renderer);
-            _quad = new ThugLifeQuadRenderer(renderer, _texture);
+            _texture = new ThugLifeTextureFactory(renderer, Tag);
+            _quad = new ThugLifeQuadRenderer(renderer, _texture, Tag);
             Active = true;
             _lastError = null;
-            Console.WriteLine("thug-life: render manager initialized");
+            Console.WriteLine($"{Tag}: render manager initialized");
             return true;
         }
         catch (Exception ex)
         {
             _lastError = $"init failed: {ex.Message}";
-            Console.WriteLine($"thug-life: {_lastError}");
+            Console.WriteLine($"{Tag}: {_lastError}");
             _disabledDueToError = true;
             Active = false;
             DisposeGpuResources();
@@ -127,14 +134,14 @@ public sealed class ThugLifeRenderManager : IDisposable
             for (int i = 0; i < _entries.Count; i++)
             {
                 var entry = _entries[i];
-                if (entry.Vehicle == null || entry.Part == null) continue;
+                if (entry.Vehicle == null || entry.Part == null || entry.Vehicle.IsDisposed) continue;
                 _quad!.RecordDraw(cmd, entry);
             }
         }
         catch (Exception ex)
         {
             _lastError = $"draw failed (disabling render): {ex.Message}";
-            Console.WriteLine($"thug-life: {_lastError}");
+            Console.WriteLine($"{Tag}: {_lastError}");
             _disabledDueToError = true;
             Active = false;
         }

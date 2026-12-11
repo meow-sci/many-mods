@@ -8,7 +8,7 @@ using HarmonyLib;
 using KSA;
 using MeowSci.HumbleArteestLib;
 using MeowSci.KsaAbstractions;
-using MeowSci.ThugLifeLib;
+using MeowSci.ThugLife;
 
 namespace MeowSci.Unscience;
 

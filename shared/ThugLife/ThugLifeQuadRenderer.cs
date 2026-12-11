@@ -10,14 +10,14 @@ using Core;
 using KSA;
 using RenderCore;
 
-namespace MeowSci.ThugLifeLib;
+namespace MeowSci.ThugLife;
 
 /// <summary>
 /// Owns the per-draw GPU resources (pipeline, descriptor set, vertex/index buffers,
 /// texture) needed to draw a textured unit-square quad in the scene. The model matrix
 /// is rebuilt per-entry per-frame and pushed as a vertex push constant.
 /// </summary>
-public sealed unsafe class ThugLifeQuadRenderer : IDisposable
+internal sealed unsafe class ThugLifeQuadRenderer : IDisposable
 {
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     private struct QuadVertex
@@ -28,6 +28,7 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
 
     private readonly Renderer _renderer;
     private readonly ThugLifeTextureFactory _texture;
+    private readonly string _tag;
 
     private readonly DescriptorSetLayoutEx _descriptorSetLayout;
     private readonly DescriptorPoolEx _descriptorPool;
@@ -48,10 +49,11 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
 
     public bool IsValid => !_disposed;
 
-    public ThugLifeQuadRenderer(Renderer renderer, ThugLifeTextureFactory texture)
+    public ThugLifeQuadRenderer(Renderer renderer, ThugLifeTextureFactory texture, string tag)
     {
         _renderer = renderer;
         _texture = texture;
+        _tag = tag;
 
         var device = renderer.Device;
 
@@ -112,7 +114,7 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
         _builtSamples = Program.OffscreenTarget.Samples;
         _builtDepthFormat = Program.OffscreenTarget.DepthFormat;
         _pipeline = BuildPipeline(device, renderer, _pipelineLayout);
-        (_vb, _ib, _indexCount) = BuildGeometry(renderer);
+        (_vb, _ib, _indexCount) = BuildGeometry(renderer, tag);
     }
 
     private static VkPipeline BuildPipeline(DeviceEx device, Renderer renderer, VkPipelineLayout layout)
@@ -168,7 +170,7 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
     /// shape — the stock <c>UnlitMeshFrag</c> shader hard-writes <c>alpha = 1.0</c>, so alpha-blend
     /// transparency is not available; cut-out-via-geometry is.
     /// </summary>
-    private static (BufferEx vb, BufferEx ib, int indexCount) BuildGeometry(Renderer renderer)
+    private static (BufferEx vb, BufferEx ib, int indexCount) BuildGeometry(Renderer renderer, string tag)
     {
         int w = ThugLifeTexturePattern.Width;
         int h = ThugLifeTexturePattern.Height;
@@ -218,14 +220,14 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
 
         var vb = renderer.Allocator.CreateBuffer(new BufferEx.CreateInfo
         {
-            Name = "thug-life-vb",
+            Name = $"{tag}-vb",
             BufferUsage = VkBufferUsageFlags.VertexBufferBit | VkBufferUsageFlags.TransferDstBit,
             BufferSize = ByteSize.Of<QuadVertex>(vbSpan.Length),
             AllocRequiredProperties = VkMemoryPropertyFlags.DeviceLocalBit,
         });
         var ib = renderer.Allocator.CreateBuffer(new BufferEx.CreateInfo
         {
-            Name = "thug-life-ib",
+            Name = $"{tag}-ib",
             BufferUsage = VkBufferUsageFlags.IndexBufferBit | VkBufferUsageFlags.TransferDstBit,
             BufferSize = ByteSize.Of<ushort>(ibSpan.Length),
             AllocRequiredProperties = VkMemoryPropertyFlags.DeviceLocalBit,
@@ -271,12 +273,13 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
         {
             TargetMismatches++;
             if (!_targetMismatchLogged)
-                Console.WriteLine($"thug-life: render target changed ({target.Samples}/{target.DepthFormat}, pipeline built for "
+                Console.WriteLine($"{_tag}: render target changed ({target.Samples}/{target.DepthFormat}, pipeline built for "
                     + $"{_builtSamples}/{_builtDepthFormat}); sunglasses hidden until KSA restarts");
             _targetMismatchLogged = true;
             return;
         }
-        if (!TryComputeModelEgo(entry, camera, out float4x4 modelEgo)) return;
+        if (!TryComputePartEgo(entry.Vehicle, entry.Part, camera, out float4x4 partEgo)) return;
+        float4x4 modelEgo = ComposeModel(partEgo, entry.Position, entry.Rotation, entry.Width, entry.Height);
 
         float4x4 mvp = modelEgo * camera.MVP.viewProjection;
 
@@ -299,35 +302,39 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
         Draws++;
     }
 
-    // Diagnostics (harness unscience.thugLife): quads drawn, skipped inside the wearer's own reflection
+    // Diagnostics for the consumer's harness command: quads drawn, skipped inside the wearer's own reflection
     // probe (KSA 6016), and skipped because the pass's target no longer matches the pipeline (MSAA change).
+    // Static per compiled copy, so each consuming mod counts only its own draws.
     public static long Draws { get; private set; }
     public static long ProbeSkips { get; private set; }
     public static long TargetMismatches { get; private set; }
 
-    private static bool TryComputeModelEgo(ThugLifeEntry entry, Camera camera, out float4x4 model)
+    /// <summary>The anchor part's frame in ego space (camera-relative) for <paramref name="camera"/>.</summary>
+    internal static bool TryComputePartEgo(Vehicle vehicle, Part part, Camera camera, out float4x4 partEgo)
     {
-        model = float4x4.Identity;
-        if (entry.Vehicle == null || entry.Part == null) return false;
+        partEgo = float4x4.Identity;
+        if (vehicle == null || part == null) return false;
 
-        double4x4 vehMat = entry.Vehicle.GetMatrixAsmb2Ego(camera);
-        double3 partPos = entry.Part.PositionEgo(in vehMat);
-        doubleQuat partRot = entry.Part.Asmb2Ego(entry.Vehicle.Asmb2Ego);
+        double4x4 vehMat = vehicle.GetMatrixAsmb2Ego(camera);
+        double3 partPos = part.PositionEgo(in vehMat);
+        doubleQuat partRot = part.Asmb2Ego(vehicle.Asmb2Ego);
 
         float4x4 partRotMat = float4x4.CreateFromQuaternion(floatQuat.Pack(in partRot));
         float4x4 partTransMat = float4x4.CreateTranslation(float3.Pack(in partPos));
-        float4x4 partEgo = partRotMat * partTransMat;
-
-        const float deg2rad = MathF.PI / 180f;
-        float4x4 userRot = float4x4.CreateRotationX(entry.Rotation.X * deg2rad)
-                         * float4x4.CreateRotationY(entry.Rotation.Y * deg2rad)
-                         * float4x4.CreateRotationZ(entry.Rotation.Z * deg2rad);
-        float4x4 userTrans = float4x4.CreateTranslation(entry.Position);
-        float4x4 scaleMat = float4x4.CreateScale(entry.Width, entry.Height, 1f);
-
-        // v_local → scale → userRot → userTrans → partEgo → ego
-        model = scaleMat * userRot * userTrans * partEgo;
+        partEgo = partRotMat * partTransMat;
         return true;
+    }
+
+    /// <summary>The unit quad's model matrix: v_local → scale → rotation → offset (all in the part's frame) → partEgo.</summary>
+    internal static float4x4 ComposeModel(in float4x4 partEgo, float3 position, float3 rotation, float width, float height)
+    {
+        const float deg2rad = MathF.PI / 180f;
+        float4x4 userRot = float4x4.CreateRotationX(rotation.X * deg2rad)
+                         * float4x4.CreateRotationY(rotation.Y * deg2rad)
+                         * float4x4.CreateRotationZ(rotation.Z * deg2rad);
+        float4x4 userTrans = float4x4.CreateTranslation(position);
+        float4x4 scaleMat = float4x4.CreateScale(width, height, 1f);
+        return scaleMat * userRot * userTrans * partEgo;
     }
 
     public void Dispose()

@@ -47,18 +47,18 @@ part (its MMU backpack, which is what `KittenEva` is built around). If a part or
 *is* picked, that anchor is used instead. Only EVA kittens are offered: a seated kitten is
 not a vehicle and never appears in the target list.
 
-The values live in [`KittenGlassesPreset.cs`](../thug-life.lib/KittenGlassesPreset.cs) and
-the slide in [`ThugLifeSlide.cs`](../thug-life.lib/ThugLifeSlide.cs). The landed entry is a
+The values live in [`KittenGlassesPreset.cs`](../../../shared/ThugLife/KittenGlassesPreset.cs) and
+the slide in [`ThugLifeSlide.cs`](../../../shared/ThugLife/ThugLifeSlide.cs). The landed entry is a
 perfectly ordinary entry — re-tune, hide or remove it like any other.
 
 ## How it works
 
 ### Texture
-Generated programmatically in [ThugLifeTexturePattern.cs](../thug-life.lib/ThugLifeTexturePattern.cs) as a 15x4 R8G8B8A8UNorm bitmap matching the iconic
+Generated programmatically in [ThugLifeTexturePattern.cs](../../../shared/ThugLife/ThugLifeTexturePattern.cs) as a 26x5 R8G8B8A8UNorm bitmap matching the iconic
 blocky sunglasses look — two lenses with a transparent bridge, stepped top/bottom
 edges, and white "glare" highlights in the upper-left of each lens.
 
-The texture is uploaded via [ThugLifeTextureFactory](../thug-life.lib/ThugLifeTextureFactory.cs) using
+The texture is uploaded via [ThugLifeTextureFactory](../../../shared/ThugLife/ThugLifeTextureFactory.cs) using
 `SimpleVkTexture` + `VkUtils.UploadBufferToImage`. A nearest-neighbour sampler preserves the blocky pixel-art look at any size.
 
 ### Rendering
@@ -91,7 +91,7 @@ failed: Object reference not set to an instance of an object"*. Do not move GPU
 allocation back into `Initialize()`. A side benefit: a loaded-but-unused mod costs no
 GPU memory.
 
-Detailed approach lives in the project's [ksa/quad.md skill doc](../.claude/skills/ksa/quad.md).
+Module notes (two copies in one game, rules to keep): [shared/ThugLife](../../../shared/ThugLife/README.md).
 
 ## Files
 
@@ -102,24 +102,35 @@ Detailed approach lives in the project's [ksa/quad.md skill doc](../.claude/skil
 | `Mod.cs` | StarMap lifecycle, F12 toggle, top-level ImGui window framing. |
 | `Patcher.cs` | Applies `HotkeyGuard` plus calls `ThugLifeRenderPatches.Apply` to install the render postfix. |
 
-### thug-life.lib (reusable core)
+### thug-life.lib (the submod)
 
 | File | Purpose |
 |---|---|
-| `ThugLifeSubmod.cs` | `ISubmod` implementation owning the UI and the render manager. Hosted by both the standalone Mod.cs and unscience. |
+| `ThugLifeSubmod.cs` | `ISubmod` implementation owning the UI and the render manager (tag `thug-life`). Hosted by both the standalone Mod.cs and unscience. |
+| `ThugLifeSubmod.Persistence.cs` | The `thug-life` save participant (unscience scene saves). |
+
+### shared/ThugLife (the renderer, compiled into thug-life.lib)
+
+The reusable part lives in [`shared/ThugLife`](../../../shared/ThugLife/README.md) as internal types in
+`MeowSci.ThugLife`, so another mod can compile its own copy; `thug-life.lib` makes them visible to this host and
+to the unscience entry assembly (`InternalsVisibleTo`).
+
+| File | Purpose |
+|---|---|
 | `ThugLifeEntry.cs` | Per-anchor state: vehicle, part, position/rotation/size, visibility, optional slide. |
 | `ThugLifeSlide.cs` | One-shot ease-out position animation, advanced once per frame by the manager. |
 | `KittenGlassesPreset.cs` | The tuned kitten pose behind the **animate thug** button, plus the `IsKitten` test. |
+| `KittenGlassesToggle.cs` | On/off with slides in from and out to off-screen (not used by unscience). |
 | `ThugLifeRenderManager.cs` | Holds entries + GPU resources; brings the GPU resources up lazily on the first entry (`EnsureGpuResources`); advances slides in `Update(dt)`; static `Active`/`Instance` for the Harmony postfix; iterates entries and submits draws. |
 | `ThugLifeQuadRenderer.cs` | Owns the pipeline, descriptor set, vertex/index buffers; computes the per-frame MVP and records one draw per entry. |
 | `ThugLifeTextureFactory.cs` | Creates the `SimpleVkTexture` + `VkSampler` for the sunglasses pattern. |
-| `ThugLifeRenderPatches.cs` | Shared `Apply` / `Remove` Harmony postfix on `SuperMeshRenderSystem.RenderMainPass` — used by both the standalone Patcher and the unscience Patcher. |
-| `ThugLifeTexturePattern.cs` | The 15x4 ASCII pixel grid that defines the meme image. |
+| `ThugLifeRenderPatches.cs` | `Apply` / `Remove` Harmony postfix on `SuperMeshRenderSystem.RenderMainPass` — used by both the standalone Patcher and the unscience Patcher. |
+| `ThugLifeTexturePattern.cs` | The 26x5 ASCII pixel grid that defines the meme image. |
 
 ## Notes
 
 - Width / Height are in meters and apply directly to the unit-square quad — the
-  default 0.6 m × 0.16 m matches the texture's 15:4 aspect ratio. Tweak both to
+  default 0.975 m × 0.1875 m matches the texture's 26:5 aspect ratio. Tweak both to
   re-stretch.
 - Rotation is applied in the **anchor part's local frame** (not the camera or
   vehicle), so a fixed rotation stays "stuck" to the part even as the vehicle

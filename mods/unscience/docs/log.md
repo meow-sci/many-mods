@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-11 (Thug Life lift)
+* **Update**: Thug Life's renderer, slide and kitten pose moved to the repository's `shared/ThugLife` module (source-shared, internal) so Spacecat Spiff can put the same sunglasses on its kitten; `thug-life.lib` keeps the panel, the **animate thug** button and the `thug-life` save participant, with no change for players. Updated [REPOSITORY_INDEX](REPOSITORY_INDEX.md), [pixel-grids-and-render scope](scope/pixel-grids-and-render.md) (and its stale "no persistence" note), [integration surface](scope/game-integration-surface.md) paths, and the thug-life READMEs; the touchpoint rows moved to the root `docs/upgrade-ksa/mods/shared.md`.
+
 ## 2026-12-11 (Mods menu)
 * **Update**: Unscience's menu moved into StarMap's Mods menu: one entry, Mods > Unscience, with Toolbox (the window, as F11) and the Don't Stifle Me submenu below it, drawn by the host through `shared/ModsMenu` (`unscience/UnscienceMenu.cs`; submods add submenus through `ksa-abstractions.lib/IModsMenuEntries.cs`). The standalone dont-stifle-me and jplrepo development hosts draw Mods > Don't Stifle Me and Mods > JPL Repo; jplrepo's `DrawMenuBar` transpiler is gone. Updated [overview](overview.md), [REPOSITORY_INDEX](REPOSITORY_INDEX.md), [architecture scope](scope/00-architecture-and-abstractions.md), [part editor scope](scope/part-editor-and-robotics.md), [integration surface](scope/game-integration-surface.md), [FULL_SCOPE](scope/FULL_SCOPE.md) and [game-tests](game-tests.md) (the `unscience.menu` command and `menu` scenario, not yet run in the game).
 

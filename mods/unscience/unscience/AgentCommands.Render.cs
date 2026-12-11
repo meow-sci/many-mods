@@ -10,6 +10,7 @@ using MeowSci.HumbleArteestLib;
 using MeowSci.ItsSoShinyLib;
 using MeowSci.KitchenSinkLib;
 using MeowSci.KsaAbstractions;
+using MeowSci.ThugLife;
 using MeowSci.ThugLifeLib;
 
 namespace MeowSci.Unscience;
