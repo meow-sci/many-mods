@@ -287,7 +287,11 @@ releases a button, `click` presses it and releases it on the next frame, `double
 `wheel` turns the mouse wheel by a number of notches (negative scrolls a window's contents down). That
 is enough to open a menu, walk into a submenu and choose an entry, or to press a button in a window, and a
 `capture.screenshot` with `ui` shows the result. No real pointer moves and the 3D scene sees nothing, so this
-does not orbit the camera or pick a part. `ui.keys` types into a text field that is open: `text` types characters,
+does not orbit the camera or pick a part. With `game` it does: a move also goes to `Program.OnCursorPos` (the
+vehicle editor's hover follows it) and a `down` press or release to `Program.OnMouseButton`, as a real mouse's
+do, through every hook mods have on that path. `game` takes `down`, not `click`: a hand's release comes frames
+after its press, and a game that acts on the release (the vehicle editor picks a part up on it) is only tested
+that way. `ui.keys` types into a text field that is open: `text` types characters,
 then `key` presses and releases one key by its ImGui name (`Enter`, `Escape`, `Tab`, `Backspace`). A value in a
 window that can be dragged opens as a text field, its old text selected, when it is double-clicked, so
 `doubleClick` on it, a few frames, `ui.keys` with the new value and `Enter`, and a few frames more set it.

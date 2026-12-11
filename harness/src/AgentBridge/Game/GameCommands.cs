@@ -420,6 +420,10 @@ internal static class GameCommands
             "click:bool - press the button and release it on the next frame",
             "doubleClick:bool - press and release it twice, one change a frame, which ImGui takes as a double-click",
             "wheel:number - turn the mouse wheel by this many notches: positive scrolls up, negative down",
+            "game:bool - also send the move (Program.OnCursorPos) and the press or release ('down', not 'click': a "
+            + "real click's release comes frames later, in its own call; Program.OnMouseButton) through the game's own "
+            + "mouse callbacks, as a real mouse does, so part picking, the vehicle editor's hover and clicks and the "
+            + "flight camera see them too; mods' hooks on that path run",
         ])]
     public static object UiPointer(CommandContext context)
     {
@@ -429,6 +433,13 @@ internal static class GameCommands
         if ((click ? 1 : 0) + (doubleClick ? 1 : 0) + (context.Has("down") ? 1 : 0) > 1)
         {
             throw new BridgeException(BridgeProtocol.Errors.InvalidParams, "Give one of 'down', 'click' and 'doubleClick'.");
+        }
+
+        bool game = context.Flag("game", false);
+        if (game && (click || doubleClick))
+        {
+            throw new BridgeException(BridgeProtocol.Errors.InvalidParams,
+                "'game' goes with 'down', not a click: a real click's release comes frames after its press, in its own call.");
         }
 
         bool wheel = context.Has("wheel");
@@ -461,6 +472,10 @@ internal static class GameCommands
 
             io.AddMousePosEvent(originX + x, originY + y);
             HoldPointer(window);
+            if (game)
+            {
+                Program.Instance.OnCursorPos(window, new double2(x, y));
+            }
         }
 
         // ImGui takes one change of a button per frame from its queue, so the release of a click lands a frame
@@ -490,7 +505,14 @@ internal static class GameCommands
         }
         else if (context.Has("down"))
         {
-            io.AddMouseButtonEvent(button, context.Flag("down", false));
+            bool down = context.Flag("down", false);
+            io.AddMouseButtonEvent(button, down);
+            // A real button reaches both: the ImGui backend queues it, and the game's callback acts on it at once.
+            if (game)
+            {
+                Program.Instance.OnMouseButton(window, (GlfwMouseButton)button,
+                    down ? GlfwButtonAction.Press : GlfwButtonAction.Release, default);
+            }
         }
 
         // What ImGui had at the start of this frame: the events above are applied when the next one begins.
