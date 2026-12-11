@@ -144,6 +144,8 @@ public sealed partial class Mod
             ["version"] = typeof(Mod).Assembly.GetName().Version?.ToString(3),
             ["gameVersion"] = typeof(KSA.Program).Assembly.GetName().Version?.ToString(),
             ["windowVisible"] = _windowVisible,
+            // StarMap's Mods menu entry (Mods > Blasto); clicks counts the times it toggled the window.
+            ["menu"] = new JsonObject { ["registered"] = _menuItem is not null, ["label"] = MenuLabel, ["clicks"] = _menuClicks },
             ["settings"] = SettingsJson(_settings),
             ["store"] = new JsonObject
             {

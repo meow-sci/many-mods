@@ -11,7 +11,7 @@ The implementation targets **KSA 2026.12.7.6067** (the build pinned in `build/ks
 - Double-precision positions keep marks fixed to a rotating body. Stable pattern seeds survive saving and loading.
 - Lunar regolith, Martian dust and dry-soil profiles; conservative response on unknown atmospheric surfaces. Water is excluded. Earth soil classification uses the dominant terrain biome's name and is intentionally approximate.
 - Short outward dust bursts use KSA's native volumetric particle renderer. Dust requires the game's particle setting; ground marks do not.
-- The **Blasto → Landing effects…** menu controls effects, surface appearance, exposure buildup and dust. Its collapsed Diagnostics section offers a test mark beneath the controlled vehicle and a copyable report. Scene clearing requires confirmation.
+- **Mods → Blasto** (StarMap's Mods menu) opens and closes the window that controls effects, surface appearance, exposure buildup and dust. Its collapsed Diagnostics section offers a test mark beneath the controlled vehicle and a copyable report. Scene clearing requires confirmation.
 
 The visual model is artistic rather than a fluid or erosion simulation. It does not excavate terrain, remove clutter, shelter streaks behind individual rocks, weather old marks or emit water spray. Other mods that replace the same terrain shaders or pipeline may need a compatibility patch.
 

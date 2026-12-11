@@ -40,7 +40,6 @@ static class HostInspection
             // Every Harmony target Blasto resolves by name (Mod, BlastSimulation, BlastPersistence, TerrainBlastRenderer).
             Expected[] targets =
             [
-                new("KSA.Program", "DrawProgramMenusHook", "System.Void", false),
                 new("KSA.Program", "OnDrawUiConsole", "System.Void", false, "System.Double"),
                 new("KSA.Program", "Dispose", "System.Void", false),
                 new("KSA.GameSettings", "OnKeyAll", "System.Boolean", true, "RenderCore.Input.GlfwKeyEvent"),

@@ -24,20 +24,6 @@ public sealed partial class Mod
         if (_scrollTo == key) { ImGui.SetScrollHereY(.5f); _scrollTo = null; }
     }
 
-    private static void DrawMenu()
-    {
-        if (_instance is not { _disposed: false } self) return;
-        bool open = ImGui.BeginMenu("Blasto");
-        self.RecordItem("Menu");
-        if (!open) return;
-        try
-        {
-            if (ImGui.MenuItem("Landing effects...")) self._windowVisible = true;
-            self.RecordItem("MenuLandingEffects");
-        }
-        finally { ImGui.EndMenu(); }
-    }
-
     /// <summary>The "Place test mark below vehicle" button: queue a diagnostic mark and turn the highlight on.</summary>
     private bool PlaceTestMark()
     {
