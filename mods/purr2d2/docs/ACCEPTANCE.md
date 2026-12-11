@@ -1304,8 +1304,9 @@ Use disposable save copies and preserve installed settings.json, every per-save 
 
 ## KSA 2026.12.7.6067 upgrade (2026-12-11)
 
-Upgrade from 5949. Findings, fixes and the exact offline verification are in the [KSA 6067 compatibility review](ksa-6067-compatibility.md); the touchpoint catalog is the repository map `docs/upgrade-ksa/mods/purr2d2.md`. Release build, all managed and host checks, real 6067 clutter and structural stock meshes, and shader compiles with the game's shaderc passed. glslangValidator was not available. **Native acceptance pending**: no 6067 game session was run.
+Upgrade from 5949. Findings, fixes and the exact offline verification are in the [KSA 6067 compatibility review](ksa-6067-compatibility.md); the touchpoint catalog is the repository map `docs/upgrade-ksa/mods/purr2d2.md`. Release build, all managed and host checks, real 6067 clutter and structural stock meshes, and shader compiles with the game's shaderc passed. glslangValidator was not available. Two harness sessions on 6067 (RT off; RT on with vessel cubemap reflections): smoke 12/12. The logs had no purr2d2 `unavailable`, growth-gate, Vulkan or exception lines. Every native hook reported ready (tint, foliage main/RT, growth `Ready`, environment lights). EVA, overlay and the ignited blade drew in the main view. **Slicing was not driven**: the scripted cursor made no part or clutter hit (the game's own picker also missed the Rocket), so the items below remain open and need a real mouse.
 
+- [x] Startup and readiness on 6067 with RT off and on, and vessel reflections on: no `unavailable` or `requires the audited KSA` lines, all native hooks ready.
 - [ ] Aero-effects overlay over flying fragments (collider meshes in the shared buffers), with Vulkan validation.
 - [ ] Forced mesh-arena growth with RT off/on, thumbnails and secondary views.
 - [ ] Sliced clutter tint and foliage in the deferred main view, a secondary view and with vessel reflections enabled.

@@ -58,10 +58,45 @@ missing `Microsoft.Extensions.Logging.Abstractions` (`KSA_DEPENDENCY_DIR`):
 - Real 6067 meshes: `check_clutter_slices.py` (rocks and nine tree types, 23 PASS) and
   `check_stock_slices.py --structural` (19 PASS).
 - `tools/release/validate-stage.py` on the staged mod passes.
-- Not run: the game. No new check covers the collider upload path (finding 4); it needs the in-game test.
+- No offline check covers the collider upload path (finding 4); it needs a slice in game (not yet done, see below).
+
+### In-game run (2026-12-11, harness)
+
+Two sessions of 6067 through `harness/ksa-agent --mod purr2d2` (StarMap 0.5.4, 1920x1080), driven only by
+bridge commands and `reflect.*`; no human mouse.
+
+- Run 1, profile `low` (RT off, vessel reflections off): `launch --build` ready in 24 s; `run smoke` 12 passed,
+  0 failed.
+- Run 2, profile `high-rt` (RT on) with `vesselCubemapReflections = true`: ready in 26 s. The setting was put
+  back to `false` (and `IVARayTracing` to `false`) after the run.
+- Logs, both runs: no `[purr2d2] ... unavailable` line, no `requires the audited KSA` line, no Vulkan or
+  validation line, no purr2d2 exception. The game log has no errors and ground clutter builds. The only
+  purr2d2 warning is the networking report (`Runtime networking: INCOMPATIBLE`: `System.Net.Sockets` is loaded
+  both in an unnamed load context and in Default under the StarMap harness host). It is not related to 6067 and
+  the mod continues to `Ready`.
+- Readiness read with `reflect.get`, both runs: clutter tint shader ready (not failed); foliage pre-pass,
+  color, CSM and point-shadow variants ready; foliage material compatible for main and ray-traced pipelines;
+  mesh growth `Ready`, enabled, not unsafe; environment-light patch compatible. Run 2 confirms all of these
+  with RT and vessel cubemap reflections on. Clutter coverage hooks are lazy and stay uninstalled until the
+  reach-extension setting is used by a kitten owner, as designed.
+- Landed the default Rocket, sent a kitten on EVA (`EVADoor.PerformEvaForSeat`), enabled the mod and equipped
+  the saber: the overlay (BFL9K window, Furce and Swing circles, slice buttons) draws. The ignited blade renders
+  and lights the ground in the main view on the pad concrete, on grass beside trees and next to the rocket, in
+  both RT off and RT on runs (with reflections on in run 2).
+- Not driven: an actual slice. Assisted selection starts (`Queue(SelectSlice)`, then a scripted
+  `Cursor.SetDesktopPosition` plus a bridge ImGui click) and the CPU ray search runs to completion, but it
+  found no target on the Rocket's engines or capsule, or on nearby rocks. Trees stayed beyond reach. The
+  game's own `PartPicker` also reported no Rocket part under the same scripted cursor. It hit only the
+  kitten's backpack, so the scripted cursor does not reproduce a real hover on that vessel. Whether a real
+  mouse slices on 6067 is still open. A hand-driven overlay swing did not reach a part either.
+  `BeginAssistedSlice` cannot be called directly because the bridge cannot pass a `Ray` value.
+- Not checked: fragment colliders in the aero-effects overlay, forced arena growth (no fragments were made),
+  sliced clutter tint and foliage in any view, secondary or camera-window views, Furce lift/throw, water, save,
+  reload and system switch.
 
 ## In-game test plan
 
+Item 1 passed in the harness run above (RT off and on). Items 2-5 still need a hand-driven session.
 Run `harness/ksa-agent --mod purr2d2 launch --build` and `run smoke`, then by hand (with Vulkan validation when
 possible), following the touchpoint map's in-game acceptance list. The checks most at risk from this upgrade:
 

@@ -5,7 +5,7 @@ description: Where Purr2D2 (lightsabers, slicing, Furce, capes, somersaults) mee
 tags: [ksa, upgrade, purr2d2, rendering, shaders, render-targets, pre-pass, deferred, viewports, part-rendering, aero, ground-clutter, lights, particles, vehicles, physics, kittens, eva, saves, audio, input, lifecycle, imgui]
 resource: ../../../mods/purr2d2/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T18:00:00Z }
 status: stable
 ---
@@ -166,8 +166,11 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 
 # In-game acceptance
 
-No purr2d2 scenario exists yet beyond `harness/scenarios/smoke.json`; slicing needs mouse gestures. Check by hand
-on Earth near trees and rocks, with Vulkan validation on when possible:
+No purr2d2 scenario exists yet beyond `harness/scenarios/smoke.json`. Check by hand on Earth near trees and
+rocks, with Vulkan validation on when possible. Slicing needs a real mouse. On 6067 a scripted
+`Cursor.SetDesktopPosition` plus a bridge ImGui click starts selection, but neither the mod's search nor the
+game's `PartPicker` hit the Rocket. The bridge cannot pass a `Ray` to `BeginAssistedSlice`. Items 1 and the blade
+part of 5 passed on 6067 in the harness (RT off, and RT on with vessel cubemap reflections). The rest is open.
 
 1. Startup log has no `[purr2d2] ... unavailable` lines and no `requires the audited KSA` growth message.
 2. Slice a stock tank and a strut: fragments separate, carry native mass, and are debris; the aero-effects
@@ -189,7 +192,10 @@ on Earth near trees and rocks, with Vulkan validation on when possible:
   for the aero voxelizer; growth no longer refuses the always-present storage usage; growth re-pinned to the 6067
   modules after re-auditing. Host checks updated (OnKey order, `SyncGroundClutter(double)`, 6056 camera UBO
   offsets, resolve modes moved to attachments). Verified: Release build, host/managed checks, real 6067 clutter
-  and structural stock meshes, shaders compiled with the game's shaderc. Not run in game.
+  and structural stock meshes, shaders compiled with the game's shaderc. In game (harness, RT off and RT on with vessel cubemap
+  reflections): smoke 12/12; clean logs; tint, foliage, growth and light hooks all ready; EVA, overlay and the
+  lit blade drew. Not driven: slicing (no hit from the scripted cursor), so fragments, aero overlay, growth,
+  clutter tint in views, Furce and saves are unverified in game.
 * **2026.11.25.5949**: save window moved to `ApplyLoaded`/`SwapSystem`, arrival filter, ocean/Global set
   bindings, incremental part-tree render data; managed/host checks only (mod's own `docs/ACCEPTANCE.md`).
 * **2026.11.16.5901**, **2026.11.10.5801**, **2026.10.25.5707**: see the mod's `docs/ACCEPTANCE.md` and
