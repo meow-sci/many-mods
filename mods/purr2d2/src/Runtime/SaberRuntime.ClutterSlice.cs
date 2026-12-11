@@ -279,12 +279,12 @@ internal sealed partial class SaberRuntime
     private static bool SameClutterVisualAxis(float a, float b) => float.IsFinite(a) && float.IsFinite(b) && a > 0 && b > 0
         && Math.Abs(a - b) <= Math.Max(a, b) * .0002;
 
+    // Kitten-relative (CCI axes). The click's clutter check can run frames later, after the part search: an absolute
+    // CCI origin would by then be left behind by the planet's rotation (hundreds of metres a second at the surface).
     private Ray? SnapshotClutterSliceRay(Ray egoRay)
     {
         if (_owner == null || !ForceTargeting.TrySnapshotRay(_owner, egoRay, out var snapshot)) return null;
-        var ray = snapshot.OwnerRelativeCci;
-        ray.Origin += _owner.GetPositionCci();
-        return ray;
+        return snapshot.OwnerRelativeCci;
     }
 
     private bool TryClutterSegment(double3 from, double3 to, double3 blade, double3 motion,
@@ -313,15 +313,15 @@ internal sealed partial class SaberRuntime
 
     // A completed query can confirm absence; inability to query or capture is a
     // blocker, never authorization to cut a previously selected surface behind it.
-    private AssistedClutterResult TryBeginAssistedClutterSlice(Ray ray,
+    private AssistedClutterResult TryBeginAssistedClutterSlice(Ray ownerRelativeRay,
         double maximumRayDistance = double.PositiveInfinity, Part? selectedPart = null)
     {
         if (_owner == null || double.IsNaN(maximumRayDistance) || !SaberHeldForActions || _sliceSequence.Active
             || _manualSliceActive || _slicer.Busy || ClutterSliceWorkActive)
             return BlockAssistedClutter("The saber or its previous cut is unavailable.");
         if (!TrySliceReach(out var baseBody, out double reach, out string reason)) return BlockAssistedClutter(reason);
-        var snapshot = new ForcePickRay(_owner.System, _owner.Parent,
-            new Ray(ray.Origin - _owner.GetPositionCci(), ray.Direction));
+        var ray = new Ray(ownerRelativeRay.Origin + _owner.GetPositionCci(), ownerRelativeRay.Direction);
+        var snapshot = new ForcePickRay(_owner.System, _owner.Parent, ownerRelativeRay);
         // Reuse the unified native picker for nearest-surface and terrain
         // occlusion, with zero aim tolerance so this remains a physical hit.
         if (!ForceTargeting.TryPick(_owner, snapshot, out var picked, out reason, clutterTolerance: 0) || picked == null)
