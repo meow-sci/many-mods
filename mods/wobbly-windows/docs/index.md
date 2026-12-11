@@ -14,7 +14,7 @@ is in the root bundle, [../../../docs/index.md](../../../docs/index.md).
 ## Design and compatibility
 
 * [Implementation research](implementation-research.md) - Feasibility research, architecture, motion model and the running log of KSA compatibility reviews.
-* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, in-game acceptance pending.
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, first in-game pass on Windows.
 
 The game touchpoints and upgrade checklist are in the repository's KSA upgrade corpus:
 [../../../docs/upgrade-ksa/mods/wobbly-windows.md](../../../docs/upgrade-ksa/mods/wobbly-windows.md).

@@ -1,7 +1,7 @@
 ---
 type: Compatibility Review
 title: KSA 2026.12.7.6067 compatibility review
-description: Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, in-game acceptance pending.
+description: Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, first in-game pass on Windows.
 tags: [compatibility, ksa-upgrade, imgui, rendering]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:30:00Z }
 status: stable
@@ -54,10 +54,11 @@ Validation host: Windows 11 x64, .NET SDK `10.0.404`, from the repository root a
   passed. The stage holds exactly `LICENSE`, `README.md`, `WobblyWindows.deps.json`, `WobblyWindows.dll` and `mod.toml`.
 - `python tools/release/check-release-archive.py artifacts/stage/wobbly-windows artifacts/dist/wobbly-windows-0.1.0.zip`: passed.
 
-**In-game acceptance is pending on every platform.** No game was launched, so this review does not prove
-Harmony patch installation, native internal ABI, live callback timing, GPU coverage-mask parity with the new
-pre-pass stamps, drag and settle visuals, or text, menu and console input. Run the in-game acceptance list in
-the touchpoint map. For this build, also check these:
+**In game (harness, Windows, 2026-12-11).** `run smoke` passed 12/12. The log shows the mod loaded, using the
+host BRUTAL.ImGui 1.92.2, and attached; the Mods menu entry and the Settings window open; a window drags; the
+world shows no coverage-mask holes around windows; the game stopped cleanly with no validation or exception
+lines. This proves patch installation, the native internal ABI and live callback timing on 6067. The wobble
+deformation itself was not caught in a screenshot, and these build-specific checks were not run:
 
 * Diagnostics' **Identity output check** with a vessel in view: the new translucent pre-pass stamp must not
   cut holes in translucent parts around windows.

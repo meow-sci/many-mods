@@ -5,7 +5,7 @@ description: Wobbly Windows rewrites the main ImGui context's final draw data ev
 tags: [ksa, upgrade, wobbly-windows, ui, imgui, input, renderer, lifecycle]
 resource: ../../../mods/wobbly-windows/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:30:00Z }
 status: stable
 ---
@@ -176,7 +176,9 @@ No mod-specific harness scenario exists; `run smoke` proves the entry assembly l
   (6053, which stops the grow-every-frame size churn that used to reset the spring every frame); coverage
   depth stamp split into opaque and translucent pre-pass pipelines with the opaque pre-pass now on the main
   D32S8 depth (5983-6035); `IGameViewportLifecycle.FitToMain` added. Moved `ReferenceGameBuild` to 6067.
-  Verified: Release build, 13 check groups, stage and archive validation. In game: pending.
+  Verified: Release build, 13 check groups, stage and archive validation. In game (harness, Windows): smoke
+  12/12, `Loaded` / host BRUTAL.ImGui 1.92.2 / `Attached` in the log, menu and Settings window open, window
+  drag works, no coverage-mask holes; the wobble deformation itself was not caught in a screenshot.
 * **2026.11.25.5949** (from 5901): no code changes; coverage stamp pipeline `Greater` compare and two blend
   attachments; star-system swap does not touch the ImGui context. Verified build and checks on macOS ARM64.
 * **2026.11.16.5901** (from 5801): mechanical fix: the top-level menu moved to `ImGuiHelper.BeginMenu`; host UI
