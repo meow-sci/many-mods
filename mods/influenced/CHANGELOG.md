@@ -2,6 +2,19 @@
 
 Stable releases of `influenced`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.11.0 (2026-12-11)
+
+Changes since [`influenced-1.7.0`](https://github.com/meow-sci/many-mods/compare/influenced-1.7.0...influenced-1.11.0).
+
+### Features
+
+- logos placed by hand wrap round curved hulls, so a big one reaches round the sides; R switches to flat (f198011)
+- drag logos up and down the Vessel tab's numbered list to choose which draws on top (57c498f)
+
+### Fixes
+
+- placing a logo in the vehicle editor no longer picks up the part under it and loses the logo (e31bc28)
+
 ## 1.7.0 (2026-12-09)
 
 First release of this mod from the many-mods repository.
