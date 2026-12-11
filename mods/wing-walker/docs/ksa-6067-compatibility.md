@@ -105,10 +105,47 @@ KSA v2026.12.7.6067 under StarMap 0.5.4, harness `low` profile (1920x1080), `ksa
   (target WWSeat) showed sky and ground in all six faces and no kitten or chair, so the probe-face exclusion works.
   The probe setting was put back to off afterwards.
 
+## Verified (in game, scripted scenarios, 2026-12-11)
+
+These are the seven scenarios in [game-tests.md](game-tests.md). The run used KSA 6067, the harness `low` profile
+with vessel cubemap reflections on (wing-walker's harness layer), and StarMap 0.5.4 with agent-bridge and
+wing-walker only. A final pass ran all seven in sequence with no failure:
+
+| Scenario | Steps passed |
+| --- | --- |
+| smoke | 19 |
+| riders | 82 |
+| probe | 57 |
+| supplies | 38 |
+| boarding | 68 |
+| editor | 54 |
+| saves | 37 |
+
+On top of the hand run above, they established:
+
+* **Rider drawing:** the non-controlled rider is drawn by the mod, both mounts are helmeted, and the standing rider
+  plays the ground idle, also paused. Its model origin is 0.74 to 0.77 m below the eye.
+* **Probe flag:** it follows the camera between the two vessels.
+* **IVA:** from either mount, IVA hides the rider's own head.
+* **Control:** a rider-only craft has Full authority, also with Require Signal on, and None once the seat is empty.
+* **Boarding (KSA 6023):** `ww-pair`, two identical External Seats on one vessel, loads as written. A kitten from
+  the second seat boards back into the second seat while the first is empty, and a taken seat refuses (`SeatTaken`).
+  The game puts an EVA kitten from a Wing Walker door just outside its 1 m boarding range, so the scenario first
+  moves the kitten 0.5 m outside the door. That is native behaviour, not a Wing Walker fault: a player flies back to
+  the door.
+* **Editor:**
+  * the editor rider is drawn;
+  * selecting an occupied mount releases its kitten once, and Undo restores it;
+  * picking it up releases it;
+  * an Alt-click copy leaves neither mount with a kitten.
+* **Save and load:** crew, posture, supplies and drawing are restored natively.
+
+No mod code had to change for the game. Bridge commands were added and tuned (`wingwalker.board approach`).
+
 ## Not verified
 
-* The editor (occupied-mount select, grab, gizmo, copy and undo).
-* Native boarding of two identical mounts through their doors (needs an EVA kitten).
-* Own IVA view from a mount, and the standing eye and portrait height.
-* The save A / load B / back round trip and signal-free control.
-* Whether reflections visibly brighten the rider (only the flag was read; the image difference was not judged).
+* The editor's gizmo-drag and symmetry-copy paths. They share the patches the scripted clicks exercise, but are
+  not driven.
+* The `AlreadyAboard` and `NoFreeSeat` boarding refusals, and the standing portrait height.
+* Whether reflections visibly brighten the rider. Only the flag and the counters were read; the image difference
+  was not judged.

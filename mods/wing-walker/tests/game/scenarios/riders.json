@@ -3,6 +3,12 @@
   "description": "Riders drawn on both mounts (ww-seated, ww-standing on the pad): a non-controlled vessel's rider is submitted by Wing Walker, every rider takes the helmeted appearance, the standing rider takes the ground idle (also paused) and its model origin sits a standing eye height (0.7552 m) below the eye, the seated one at the eye; pictures of each mount controlled and not controlled, paused, and from each seat in IVA (first-person hides the rider's own head). About 30 s.",
   "steps": [
     {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
       "call": "vehicle.protect",
       "params": {
         "enabled": true,
@@ -55,11 +61,11 @@
     {
       "call": "vehicle.spawn",
       "params": {
+        "save": "ww-seated",
         "id": "WWSeat",
         "replace": true,
         "clearSite": true
-      },
-      "save": "ww-seated"
+      }
     },
     {
       "call": "wingwalker.assign",
@@ -77,24 +83,24 @@
       }
     },
     {
-      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed 4 m from it); it becomes the controlled vessel"
+      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed on open ground 17 m east of it); it becomes the controlled vessel"
     },
     {
       "call": "vehicle.spawn",
       "params": {
+        "save": "ww-standing",
         "id": "WWStand",
         "replace": true,
         "latitude": 28.6103,
         "longitude": -80.60413
-      },
-      "save": "ww-standing"
+      }
     },
     {
       "call": "vehicle.place",
       "params": {
         "id": "WWStand",
-        "latitude": 28.60834,
-        "longitude": -80.60413,
+        "latitude": 28.6083,
+        "longitude": -80.60395,
         "altitude": 1.5,
         "aboveTerrain": true,
         "attitude": "up",
@@ -118,6 +124,19 @@
     },
     {
       "sleep": 1
+    },
+    {
+      "log": "the standing body restarted the ground idle on its first draw (counted since the mod loaded)"
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "first"
+    },
+    {
+      "expect": {
+        "path": "first.stats.standingPoseStarts",
+        "min": 1
+      }
     },
     {
       "call": "wingwalker.state",
@@ -150,12 +169,6 @@
     {
       "expect": {
         "path": "s.stats.standingAppearances",
-        "min": 1
-      }
-    },
-    {
-      "expect": {
-        "path": "s.stats.standingPoseStarts",
         "min": 1
       }
     },
@@ -357,6 +370,15 @@
       }
     },
     {
+      "call": "vehicle.control",
+      "params": {
+        "id": "WWSeat"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
       "log": "IVA from each seat: the game hides the seat's own kitten head (helmet and visor follow it)"
     },
     {
@@ -379,8 +401,7 @@
       "expect": {
         "path": "ivaSeat.vehicles.0.seats.0.hideHead",
         "equals": true
-      },
-      "optional": true
+      }
     },
     {
       "shot": "iva-seated",
@@ -421,8 +442,7 @@
       "expect": {
         "path": "ivaStand.vehicles.0.seats.0.hideHead",
         "equals": true
-      },
-      "optional": true
+      }
     },
     {
       "shot": "iva-standing",

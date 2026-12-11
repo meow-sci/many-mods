@@ -3,6 +3,12 @@
   "description": "Save and load keep riders natively (no sidecar): with a kitten on each mount, game.save, empty both seats, game.load: each seat has its kitten back, the standing mount still stands, the seat's supplies are restored and the riders are drawn again. About 15 s.",
   "steps": [
     {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
       "call": "vehicle.protect",
       "params": {
         "enabled": true,
@@ -55,11 +61,11 @@
     {
       "call": "vehicle.spawn",
       "params": {
+        "save": "ww-seated",
         "id": "WWSeat",
         "replace": true,
         "clearSite": true
-      },
-      "save": "ww-seated"
+      }
     },
     {
       "call": "wingwalker.assign",
@@ -77,24 +83,24 @@
       }
     },
     {
-      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed 4 m from it); it becomes the controlled vessel"
+      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed on open ground 17 m east of it); it becomes the controlled vessel"
     },
     {
       "call": "vehicle.spawn",
       "params": {
+        "save": "ww-standing",
         "id": "WWStand",
         "replace": true,
         "latitude": 28.6103,
         "longitude": -80.60413
-      },
-      "save": "ww-standing"
+      }
     },
     {
       "call": "vehicle.place",
       "params": {
         "id": "WWStand",
-        "latitude": 28.60834,
-        "longitude": -80.60413,
+        "latitude": 28.6083,
+        "longitude": -80.60395,
         "altitude": 1.5,
         "aboveTerrain": true,
         "attitude": "up",

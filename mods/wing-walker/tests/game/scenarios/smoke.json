@@ -3,6 +3,12 @@
   "description": "Wing Walker's smoke test: the shared smoke steps (in flight, every deployed mod's entry assembly loaded, a picture) plus the mod's own state: all six patch targets installed (KSA 6067 signatures, e.g. UpdateSeatedRenderable with the reflection-probe bool), no error, both part templates loaded. Under 2 s.",
   "steps": [
     {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
       "call": "game.state",
       "save": "game"
     },

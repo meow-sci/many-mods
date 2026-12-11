@@ -3,6 +3,12 @@
   "description": "Wing Walker in the vehicle editor (ww-seated loaded as the craft, a roster kitten assigned through the Crew controls' call): the editor rider is drawn (editorSeatSubmits); a click that selects the mount with the move tool on releases its kitten once, recorded for undo (Undo brings the kitten back); a click with every tool off picks the mount up and releases the kitten; an Alt-click copy releases the kitten before cloning, so neither mount carries a kitten. The game takes no pictures in the editor. About 10 s.",
   "steps": [
     {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
       "call": "vehicle.protect",
       "params": {
         "enabled": true,
@@ -175,8 +181,7 @@
       "expect": {
         "path": "undone.editor.seats.0.kitten",
         "equals": "${crew.kitten}"
-      },
-      "optional": true
+      }
     },
     {
       "log": "pick up with every tool off"

@@ -23,7 +23,7 @@
     <Compile Include="src/**/*.cs" />
     <!-- MeowSci.WingWalkerLib.dll ships automatically (owned ProjectReference). -->
     <ProjectReference Include="lib/WingWalker.Lib.csproj" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;BepuUtilities" />
   </ItemGroup>
 
   <!-- Part definitions (mod.toml `assets`) and the art they reference, at the same paths as before. -->

@@ -3,6 +3,12 @@
   "description": "KSA 6016 vessel cubemap reflections with riders (needs graphics.vesselCubemapReflections, which the wing-walker harness layer turns on): the rider of the vessel the camera follows takes the probe flag whether or not it is controlled, the other vessel's rider does not; the probe's own capture faces leave the followed vessel out (probeFaceSkips); a picture of the Vessel Reflection Cubemap debug window shows no rider in the faces. About 20 s.",
   "steps": [
     {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
       "call": "vehicle.protect",
       "params": {
         "enabled": true,
@@ -61,11 +67,11 @@
     {
       "call": "vehicle.spawn",
       "params": {
+        "save": "ww-seated",
         "id": "WWSeat",
         "replace": true,
         "clearSite": true
-      },
-      "save": "ww-seated"
+      }
     },
     {
       "call": "wingwalker.assign",
@@ -83,24 +89,24 @@
       }
     },
     {
-      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed 4 m from it); it becomes the controlled vessel"
+      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed on open ground 17 m east of it); it becomes the controlled vessel"
     },
     {
       "call": "vehicle.spawn",
       "params": {
+        "save": "ww-standing",
         "id": "WWStand",
         "replace": true,
         "latitude": 28.6103,
         "longitude": -80.60413
-      },
-      "save": "ww-standing"
+      }
     },
     {
       "call": "vehicle.place",
       "params": {
         "id": "WWStand",
-        "latitude": 28.60834,
-        "longitude": -80.60413,
+        "latitude": 28.6083,
+        "longitude": -80.60395,
         "altitude": 1.5,
         "aboveTerrain": true,
         "attitude": "up",

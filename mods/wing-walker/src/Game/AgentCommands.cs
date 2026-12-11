@@ -118,9 +118,12 @@ internal static class AgentCommands
     }
 
     [AgentCommand("wingwalker.board",
-        Summary = "Boards an EVA kitten. Without vehicle it does what the board key does: the nearest door in range (KittenEva.FindBoardTarget) and BoardVehicle, which since KSA 6023 seats the kitten in that door's own seat. With vehicle and seat it boards through the door aligned with that seat only if KittenEva.CheckBoarding says Ready, as the board prompt does. Returns the target, the check, the game's result and wingwalker.state.",
+        Summary = "Boards an EVA kitten. nearest (the default without vehicle) does what the board key does: the nearest door in range (KittenEva.FindBoardTarget) and BoardVehicle, which since KSA 6023 seats the kitten in that door's own seat. With vehicle and seat and no nearest it boards through the door aligned with that seat only if KittenEva.CheckBoarding says Ready, as the board prompt does. approach first moves the kitten to that many metres outside the chosen door, along the direction the game pushes a kitten out of it (test setup standing in for the jetpack flight back: the game spawns an EVA kitten further out than its 1 m boarding range; the move shows on the next frame, so approach with board false and board in a later call). Returns the check, the target, the game's result and wingwalker.state.",
         Params = ["kitten:string - EVA kitten id (default: the controlled vessel when it is a kitten)",
-            "vehicle:string - vessel to board through one chosen door", "seat:int - seat number whose door to use (default 0)"])]
+            "vehicle:string - vessel whose door to use", "seat:int - seat number whose door to use (default 0)",
+            "approach:float - first put the kitten this many metres outside that door (0 to 3)",
+            "nearest:bool - board the nearest door in range, as the board key does (default: true without vehicle)",
+            "board:bool - false: only approach; the kitten's position and nearby vessels update on the next frame, so board in a later call (default true)"])]
     internal static string Board(string parameters)
     {
         var args = Parse(parameters);
@@ -129,33 +132,63 @@ internal static class AgentCommands
                 : Program.ControlledVehicle as KittenEva)
             ?? throw new ArgumentException("no EVA kitten (pass kitten, or control one)");
         var reply = new JsonObject { ["kitten"] = kitten.Id };
-        Vehicle? host;
-        EVADoor? door;
+        Vehicle? host = null;
+        EVADoor? door = null;
         if (args["vehicle"] != null)
         {
             host = FindVehicle(args);
             IVASeat seat = Pick(Seats(host.Parts), args, host.Id);
             host.Parts.EnsureDerived(DerivedData.EvaSeats);
-            door = null;
             foreach (EVADoor candidate in host.Parts.EVADoors.Modules)
                 if (ReferenceEquals(candidate.AlignedSeat, seat)) { door = candidate; break; }
             if (door == null) throw new ArgumentException($"seat {SeatNumber(args)} of '{host.Id}' has no aligned door");
-            BoardingCheck check = kitten.CheckBoarding(host, door);
-            reply["check"] = check.ToString();
-            if (check != BoardingCheck.Ready) door = null;
         }
-        else
+        if (args["approach"]?.GetValue<double>() is double metres)
+        {
+            if (host == null || door == null) throw new ArgumentException("approach needs vehicle and seat");
+            if (metres < 0 || metres > 3) throw new ArgumentException("approach is 0 to 3 m");
+            Approach(kitten, host, door, metres);
+            reply["approached"] = metres;
+            if (args["board"]?.GetValue<bool>() == false)
+            {
+                reply["state"] = Describe(null);
+                return reply.ToJsonString();
+            }
+        }
+        bool nearest = args["nearest"]?.GetValue<bool>() ?? host == null;
+        if (nearest)
         {
             BoardTarget target = kitten.FindBoardTarget();
             reply["check"] = target.Status.ToString();
             host = target.Host;
             door = target.Door;
         }
+        else
+        {
+            BoardingCheck check = kitten.CheckBoarding(host!, door!);
+            reply["check"] = check.ToString();
+            if (check != BoardingCheck.Ready) door = null;
+        }
         reply["target"] = host?.Id;
         reply["targetSeat"] = host != null && door?.AlignedSeat is { } aligned ? SeatIndex(host.Parts, aligned) : null;
         reply["result"] = host != null && door != null ? kitten.BoardVehicle(host, door).ToString() : null;
         reply["state"] = Describe(null);
         return reply.ToJsonString();
+    }
+
+    // Places the kitten as EVADoor's own free-float spawn does (same orbit construction), but metres out from the
+    // door instead of the kitten's radius + 0.25 m, which is outside KittenEva's 1 m boarding range.
+    private static void Approach(KittenEva kitten, Vehicle host, EVADoor door, double metres)
+    {
+        Part doorPart = door.Parent;
+        double3 doorAsmb = doorPart.PositionVehicleAsmb;
+        double3 outward = (doorAsmb - doorPart.FullPart.PositionVehicleAsmb).NormalizeOrZero();
+        if (outward.LengthSquared() == 0.0) outward = (doorAsmb - host.CenterOfMassAsmb).NormalizeOrZero();
+        if (outward.LengthSquared() == 0.0) outward = double3.UnitY;
+        double3 offsetCci = (doorAsmb + outward * metres - host.CenterOfMassAsmb).Transform(host.GetAsmb2Cci());
+        StateVectors state = host.Orbit.StateVectors;
+        kitten.Teleport(Orbit.CreateFromStateCci(host.Parent, state.StateTime, state.PositionCci + offsetCci,
+            state.VelocityCci, host.OrbitColor), null, null);
     }
 
     [AgentCommand("wingwalker.editor",

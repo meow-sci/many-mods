@@ -1,7 +1,13 @@
 {
   "name": "supplies",
-  "description": "Life support and control on an External Seat: a fresh seat holds four meals and one scrubber canister (MaxMeals=4 keeps KSA 5991's denser meals from filling it with 45), which is also its full load; a rider-only craft has Full control authority, also with Require Signal on and no antenna (the seat's own Control module). About 5 s.",
+  "description": "Life support and control on an External Seat: a fresh seat holds four meals and one scrubber canister (MaxMeals=4 keeps KSA 5991's denser meals from filling it with 45), which is also its full load; a rider-only craft has Full control authority, also with Require Signal on and no antenna (the seat's own Control module), and None once the seat is empty. About 5 s.",
   "steps": [
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
     {
       "call": "vehicle.protect",
       "params": {
@@ -55,11 +61,11 @@
     {
       "call": "vehicle.spawn",
       "params": {
+        "save": "ww-seated",
         "id": "WWSeat",
         "replace": true,
         "clearSite": true
-      },
-      "save": "ww-seated"
+      }
     },
     {
       "call": "wingwalker.assign",
@@ -195,9 +201,8 @@
     {
       "expect": {
         "path": "empty.vehicles.0.authority",
-        "equals": "Full"
-      },
-      "optional": true
+        "equals": "None"
+      }
     },
     {
       "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"

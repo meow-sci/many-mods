@@ -4,16 +4,16 @@ title: Testing Wing Walker in the game
 description: The harness layer and test vehicles, the wingwalker.* bridge commands and what the smoke, riders, probe, supplies, boarding, editor and saves scenarios check, with what is still not scriptable.
 tags: [testing, harness, scenarios, ksa-agent, validation, wing-walker]
 resource: ../tests/game/
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
-status: draft
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T15:30:00Z }
+status: stable
 ---
 
 # Harness layer
 
 `ksa-agent.json` deploys the mod and the test vehicles in `tests/game/vehicles/`, and turns on
 `graphics.vesselCubemapReflections`. The `probe` scenario needs that setting, and the game only creates the probe
-viewports if it is on at startup (`Program.IsVesselReflectionProbeActive`). Once written, the key stays in the
-instance's `settings.toml` after a later run with another mod, because the layer only adds settings for this mod.
+viewports if it is on at startup (`Program.IsVesselReflectionProbeActive`). The harness base config sets it back to
+off on every launch for the other mods.
 
 ```
 harness/ksa-agent --mod wing-walker launch --build
@@ -23,7 +23,8 @@ harness/ksa-agent --mod wing-walker run riders        # or any scenario below; -
 The designs carry **no crew**. Removing a vessel with named crew, as `vehicle.spawn replace` and `clearSite` do,
 kills them, so named kittens would pile up as KIA across runs. Each scenario therefore:
 
-1. starts with `wingwalker.assign all=true`, which empties every Wing Walker seat (a failed earlier run leaves crew);
+1. releases the bridge's mouse button (`ui.pointer down=false`; a failed run can leave it held), then runs
+   `wingwalker.assign all=true`, which empties every Wing Walker seat (a failed earlier run leaves crew);
 2. seats roster kittens with `wingwalker.assign kitten=auto`;
 3. ends by emptying the seats again.
 
@@ -53,7 +54,7 @@ the player's own control calls.
 | | | **Editor:** `editorOpen`, and `editor` when it is open (the editor's mounts). |
 | `wingwalker.assign` | `vehicle`, `seat`, `kitten`, `all` | Seats a roster kitten (`auto`: the first one alive, not retired and in no vessel) or empties the seat (`""`) through `Vehicle.SetSeatCrew`, as the part's Crew controls do; in the editor it works on the editor's mounts. `all` empties every mount of every vessel. Returns `kitten`, `result` (`CrewSeatResult`) and the state. |
 | `wingwalker.eva` | `vehicle`, `seat` | The crew portrait's EVA button: `EVADoor.PerformEvaForSeat`. The kitten appears, controlled, on the next frame. Returns `kitten` and `request` (`Queued`, `EmptySeat`, `NotOnRoster`, `NoDoor`). |
-| `wingwalker.board` | `kitten`, `vehicle`, `seat` | Without `vehicle`, the board key: `KittenEva.FindBoardTarget`, then `BoardVehicle`. With `vehicle` and `seat`, the door aligned with that seat, boarded only if `CheckBoarding` is `Ready`, as the board prompt does. Returns `check`, `target`, `targetSeat`, `result` and the state. |
+| `wingwalker.board` | `kitten`, `vehicle`, `seat`, `approach`, `nearest`, `board` | `nearest` (the default without `vehicle`) is the board key: `KittenEva.FindBoardTarget`, then `BoardVehicle`. With `vehicle` and `seat` and no `nearest`, the door aligned with that seat, boarded only if `CheckBoarding` is `Ready`, as the board prompt does. `approach` (0 to 3 m) first moves the kitten that far outside the chosen door, along the direction the game pushes it out, and builds the orbit the way `EVADoor`'s own spawn does (`Orbit.CreateFromStateCci`, `Teleport`). This is test setup standing in for the jetpack flight back: the game puts an EVA kitten out of its 1 m boarding range. The move shows on the next frame, so pass `board=false` and board in a later call. Returns `check`, `target`, `targetSeat`, `result` and the state. |
 | `wingwalker.editor` | `action`, `seat`, `gizmo` | A left-button release in `VehicleEditor.OnMouseButton` with the mount as the highlighted part. `click` picks it up or puts it down, or selects it when a tool is on; `copy` is the Alt-click duplicate. `gizmo` first turns the move tool on (true) or every tool off (false). Returns `handled`, the editor's mounts `before` and `after`, and `stats`. |
 
 `stats` counts, until `reset`, what the patches did (`lib/WingWalkerStats.cs`):
@@ -75,31 +76,35 @@ code after that point is the player's own.
 
 # Scenarios
 
-`tests/game/scenarios/`. All of them pass `--check`; none has been run in the game yet (see *Not run* below). The
-times are estimates.
+`tests/game/scenarios/`. Each one was run on 2026-12-11 against KSA 6067 (harness, `low` profile, StarMap 0.5.4,
+agent-bridge and wing-walker only). The last full pass ran all seven in sequence with no failure; the steps and times
+in the table are from that pass.
 
 | File | What it checks | Steps, time |
 | --- | --- | --- |
-| `smoke.json` | The shared smoke steps (in flight, every deployed mod loaded, a picture), plus: all six patches installed with KSA 6067's signatures, no error, both part templates loaded. | 18, ~2 s |
-| `riders.json` | `ww-seated` and `ww-standing` on the pad with a roster kitten each. The non-controlled rider is drawn by the mod. Every rider is helmeted. The standing rider takes the ground idle, also paused, with its model origin 0.74 to 0.77 m below the eye; the seated origin is at the eye. Pictures: each mount controlled and not controlled, paused, and from each seat in IVA (head hidden, optional). | 77, ~30 s |
-| `probe.json` | KSA 6016. The followed vessel's rider takes the probe flag whether or not it is controlled; the other rider does not, and the flag moves with the camera. The probe faces skip the followed vessel. A picture of the cubemap debug window. | 56, ~20 s |
-| `supplies.json` | KSA 5991. A fresh seat has `maxMeals` 4, four meals and one canister, which is also its full load. A rider-only craft has `Full` authority, also with Require Signal on. The authority of an empty seat is logged. | 37, ~5 s |
-| `boarding.json` | KSA 6023, on `ww-pair` in a 200 km orbit. The second seat's kitten goes out on EVA; its nearest board target is the second door; boarding puts it back in the second seat while the first stays empty. A taken seat refuses (`SeatTaken`, nothing boards). | 60, ~15 s |
-| `editor.json` | `ww-seated` loaded in the editor with a kitten. The editor rider is drawn. A select click releases the kitten once and Undo brings it back (optional). A pick-up click and an Alt-click copy each release the kitten, leaving both mounts empty. No pictures: the game takes none in the editor. | 53, ~10 s |
-| `saves.json` | A kitten on each mount, `game.save`, both seats emptied, `game.load`. Each seat has its kitten back; the mount still stands; the seat still has four meals; both riders are drawn. | 36, ~15 s |
+| `smoke.json` | The shared smoke steps (in flight, every deployed mod loaded, a picture), plus: all six patches installed with KSA 6067's signatures, no error, both part templates loaded, the vessel probe active. | 19, 0.8 s |
+| `riders.json` | `ww-seated` on the pad and `ww-standing` on open ground 17 m east, a roster kitten each. The standing body started the ground idle. Over 2 s the non-controlled rider is drawn by the mod (`flightSeatSubmits`), both riders are helmeted, the standing rider plays the ground idle, also paused. Model drop: 0.74 to 0.77 m standing, under 0.01 m seated. In IVA from each seat, `hideHead` is true. Pictures: each mount controlled and not controlled, paused, and the IVA views (the mounts stand on the pad lying back, so IVA looks at the sky). | 82, 16 s |
+| `probe.json` | KSA 6016. Following the non-controlled seat: its rider gets the probe flag and is drawn with it (`probeSeatSubmits`), the controlled standing rider does not, and the probe faces skip the followed vessel (`probeFaceSkips`). Following the standing mount: the flags swap. Pictures of both, and of the cubemap debug window (sky and ground only). | 57, 9 s |
+| `supplies.json` | KSA 5991. A fresh seat has `maxMeals`, meals and full load all 4, and 1 canister (full load 1). A rider-only craft has `Full` authority, also with Require Signal on; with the seat emptied the craft has `None`. | 38, 4 s |
+| `boarding.json` | KSA 6023, on `ww-pair` in a 200 km orbit (it loads as written: two seats, two doors). The second seat's kitten goes out on EVA (`Queued`) and appears out of boarding range (no target). After `approach` 0.5 m at the second door, its nearest target is seat 1 and the board key puts it back in seat 1 while seat 0 stays empty. A second EVA, another kitten in seat 1, then boarding through that door: `SeatTaken`, nothing boards. With seat 1 freed, the board key seats it in seat 1 again. | 68, 6 s |
+| `editor.json` | `ww-seated` loaded in the editor with a kitten. The editor rider is drawn (`editorSeatSubmits`). A select click with the move tool releases the kitten and Undo brings it back. A pick-up click with every tool off releases it and a second click puts the mount down. An Alt-click copy releases it, leaving both the original and the copy empty. No pictures: the game takes none in the editor. | 54, 3 s |
+| `saves.json` | A kitten on each mount, `game.save` (`wing-walker-test`), both seats emptied, `game.load`. Each seat has its own kitten back, the mount still stands, the seat still has 4 meals, and both riders are drawn. The save stays in the instance (the bridge has no delete), and the next run overwrites it. | 37, 5 s |
 
-The expected values come from the game code and the one hand-run session of 2026-12-11. Retune them from the first
-scripted run.
+Expectations changed by the first live run:
 
-## Not run, and not scriptable
+* The standing-pose restart happens on the first draw, before the counters are reset, so it is checked before the reset.
+* An empty seat's craft has `None` authority.
+* An EVA kitten from a Wing Walker door starts out of boarding range. The game puts it the kitten's bounding radius
+  plus 0.25 m out from the door, beyond `KittenEva`'s 1 m, so the boarding scenario uses `approach`.
+* The seat IVA check now takes control of the seat's vessel first. `camera.mode IVA` enters the controlled vessel.
 
-* **Run state:** none of the scenarios has run in the game yet. Untested points:
-  * that the editor and IVA steps behave as the game code reads;
-  * that the `ww-pair` surface connection loads as written;
-  * that an EVA kitten in orbit is still within boarding range (1 m) half a second after it leaves.
-* **Pictures:** what a rider looks like (lighting, smear, helmet ears) is only judged by reading the pictures, and the
+## Not scriptable
+
+* **Pictures:** what a rider looks like (lighting, smear, helmet ears) is judged only by reading the pictures. The
   probe's visual effect on the rider is not compared. The editor cannot be photographed with `shot`.
-* **Boarding cases:** the `AlreadyAboard` and `NoFreeSeat` refusals have no scenario.
+* **Boarding cases:** the `AlreadyAboard` and `NoFreeSeat` refusals have no scenario. Flying the kitten back to the
+  door is replaced by `approach`.
 * **Editor:** the gizmo-drag release (grab the gizmo, drag) needs a real pointer over the gizmo, and the symmetry
   copy needs symmetry placement. Only the click, select and Alt-copy paths are driven, and the `PartCloner.Gather`
   prefix that the symmetry copy shares is covered through Alt-copy.
+* **Portrait:** the standing portrait height is not checked.
