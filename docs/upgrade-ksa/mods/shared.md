@@ -14,14 +14,14 @@ status: stable
 
 `shared/` holds code compiled into several mods as source (`<Module>.props` imports, never a shared DLL). A
 shared module has no release of its own: a break here is a break in every consumer, and a fix here must be
-rebuilt and released by every consumer. Nine modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
+rebuilt and released by every consumer. Ten modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
 pass after the scene resolve, runtime-compiled GLSL against `Content/Core/Shaders/Common/*`, g-buffer normals,
 scene depth; fails loudly at shader compile, silently when the frame order, a target or a layout moves),
 **ThugLife** (its own pipeline in `RenderMainPass`, baked sample count and depth format, stock `UnlitMesh`
 shaders), **IvaRendering** (clears `PartModelModule.Template.Internal`; goes inert or over-reveals silently),
 **IvaCamera** (replaces the IVA controller through a protected setter and patches a private seat test),
 **KsaAbstractions** (`HotkeyGuard` on `GameSettings.OnKeyAll`), **ModsMenu** (every multi-entry mod menu, a
-postfix on `Program.DrawProgramMenusHook()` merging into StarMap's Mods menu), **GameProfiler**, **MediaLibrary** (console
+postfix on `Program.DrawProgramMenusHook()` merging into StarMap's Mods menu), **GameProfiler**, **ConsoleUi** and **MediaLibrary** (console
 style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies in StarMap's load contexts).
 
 ## Consumers
@@ -36,6 +36,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | GameProfiler | `mods/influenced` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
+| ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes` | - |
 | ModsMenu | `mods/purr2d2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/unscience` (`Unscience.csproj`; development hosts `dont-stifle-me/`, `jplrepo/`), `mods/wobbly-windows` | `mods/wobbly-windows/tests/WobblyWindows.Checks.csproj` (compiles the mod sources) |
 
 # Fast path
@@ -48,8 +49,9 @@ dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
 dotnet build mods/wing-walker/WingWalker.slnx -c Release
 dotnet build mods/spacecat-spiff/SpacecatSpiff.slnx -c Release   # ThugLife
 dotnet build mods/purr2d2/Purr2D2.slnx -c Release
-dotnet build mods/purrtty/purrTTY.slnx -c Release                 # ModsMenu
-dotnet build mods/sky-fawkes/SkyFawkes.slnx -c Release             # ModsMenu
+dotnet build mods/purrtty/purrTTY.slnx -c Release                 # ModsMenu, ConsoleUi
+dotnet build mods/sky-fawkes/SkyFawkes.slnx -c Release             # ModsMenu, ConsoleUi
+dotnet build mods/blasto/Blasto.slnx -c Release                    # ConsoleUi
 dotnet build mods/wobbly-windows/WobblyWindows.slnx -c Release     # ModsMenu
 
 # game-free checks that link shared sources
@@ -137,6 +139,18 @@ and draws only its own entries.
 | `KsaAbstractions/HotkeyGuard.cs:Patch` | `GameSettings.OnKeyAll(GlfwKeyEvent)` prefix with `ref bool __result`; swallows keys while `ImGui.GetIO().WantTextInput` and `!Program.ConsoleWindow.IsOpen` | harmony-prefix | `KSA/GameSettings.cs`, `KSA/Program.cs` (`OnKey` order; 5972 added a kFS typing gate after `OnKeyAll`) | patch-install | medium |
 | `KsaAbstractions/ISubmod.cs`, `SubmodUI.cs` | ImGui only | imgui | `Brutal.ImGuiApi/` | compile | low |
 
+## UI (ConsoleUi)
+
+Rows, sections, drag wells, wide text and picker rows and buttons over the game's console style; the consumer
+draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `ConsoleUi/ConsoleUi.cs` (rows) | `ConsoleWidgets.BeginRow/EndRow`, `RowHovered`, `RowControlWidth`, `Checkbox`, `ValueText`, `SliderInt` (true while dragged), `BeginComboControl/EndComboControl` (width from `RowControlWidth` or `ContentAvailWidth`), `ColorEdit3`, `RegionHeader`, `WrappedTooltip`, `ItemTooltip`, `Button`/`PrimaryButton`/`PositiveButton`/`DangerButton(label, id, size)`, `ButtonHeight`, `RowLabelInsetPx`, `MinRowGapPx`, `ComboTextPaddingPx` | typed-call | `KSA/ConsoleWidgets.cs` | compile | low |
+| `ConsoleUi/ConsoleUi.cs:BeginWell`, `EndWell`, `TextField` | Copies the private well of `ConsoleWidgets.DragFloat` (`DrawControlWell`, `BeginHostedControl`: inset fill, frame, top highlight; transparent native frame and text) round a native `ImGui.DragFloat/DragInt/InputText` with its own speed; `ImGui.Internal.TempInputIsActive` shows the typed text; colours `ConsoleStyle.InsetU32`, `FrameU32`, `TextMutedU32`, `TopHighlightU32`, `TextPrimaryU32`, `Transparent`; `FrameRoundingPx`, `BezelInsetPx`, `WindowBorderThicknessPx`, `ScaledFramePaddingPx`, `PushValueFont` | imgui | `KSA/ConsoleWidgets.cs` (`DrawControlWell`, `BeginHostedControl`, `DrawHostedValueText`) | wrong-draw (a well that no longer matches the game's) | low |
+| `ConsoleUi/ConsoleUi.cs:BeginWideRow` | Mirrors `ConsoleWidgets.BeginRowCore` (label a third of `ContentAvailWidth`, `RowHoverWashU32`, `PushLabelFont`, `TextLabelU32`) without opening a ConsoleWidgets row, so the next control fills the rest of the line | imgui | `KSA/ConsoleWidgets.cs` (`BeginRowCore`, `EndRow`) | wrong-draw | low |
+| `ConsoleUi/ConsoleUi.cs:CloseButton` | The shell's close X from `ConsoleStyle.CurrentLayout` (title strip) less `TitlebarHorizontalPaddingPx` and `CloseButtonSizePx` | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `DrawCloseButton`) | silent-inert (a harness click misses) | low |
+
 ## UI (MediaLibrary)
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
@@ -191,6 +205,10 @@ Open this map when the changelog or diff shows any of:
 # In-game acceptance
 
 No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
+
+* ConsoleUi: blasto `window` (one picture per tab), sky-fawkes `settings-window`, purrtty `dialogs`. Rows line
+  up with the game's Settings window, drag wells show their value right-aligned and type on double-click, the
+  wide rows' text boxes take typing.
 
 * ProjectedDecals: Influenced `run branding`, `lighting`, `backlit`, `editor`, `editor-place`, `scaled-parts`;
   unscience Graffiti placement. Logos and graffiti shade like the hull, smooth on curved parts; dark after

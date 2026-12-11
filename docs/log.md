@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-11
+* **Update**: [Shared code](shared-code.md) lists the new `shared/ConsoleUi` module (console-style window helpers for blasto, purrtty and sky-fawkes).
 * **Update**: [Shared code](shared-code.md) lists the new `shared/ThugLife` module (the Thug Life sunglasses renderer, slide and kitten preset, lifted out of unscience's Thug Life submod), used by unscience.
 * **Update**: [Shared code](shared-code.md) lists the new `shared/ModsMenu` module (a mod's submenu inside StarMap's Mods menu), used by purr2d2, purrtty, sky-fawkes and wobbly-windows; no mod draws a top-level menu or integrates the retired ModMenu companion mod any more.
 * **Update**: [Game test harness](test-harness.md) gains the scripted-coverage how-to (bridge commands, scenarios, game-tests index, upkeep); [Adding a mod](adding-a-mod.md) requires it from the start.
