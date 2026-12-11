@@ -180,12 +180,23 @@ pink (255, 101, 180) to (255, 65, 114), about what a 25 % red overlay on the scr
 the game) while a scenario points and clicks. `game-profiler` also rests the pointer on the first row while it
 measures the Vessel tab, so the highlight and the row tooltip are counted (0 bytes a frame, 2026-12-09).
 
+# The reorder scenario
+
+`run reorder` (79 checks, passed twice in one game 2026-12-10) on the zimple rocket branded at Influencer (128
+logos): it wheels the list back to the top first (the table keeps its scroll between runs, so a second run would
+otherwise point at a row scrolled out of view), drags the first row down two rows with `ui.pointer` `down`, moves and
+`down: false` (checking that the dragged logo is `highlighted` meanwhile, and that letting go does not start
+re-placing), drags it back up, then holds it below the list for 3 s: it ends about 40 rows down with the list
+scrolled to keep it at the bottom edge (photographed).
+
 # The editor-place scenario
 
-`run editor-place` (97 checks, passed 2026-12-09): `simple-capsule-1` loaded into the editor with one Tasteful
-logo, whose `screen` point is the aim. Place mode there hovers `<editor>`; a click adds a non-automatic editor logo
-on a craft part, and the editor's selection stays empty (the click went to Influenced, not the editor); Esc ends
-place mode. Then the Vessel tab's row for that logo highlights it, a click on the row starts placing it again
+`run editor-place` (104 checks, passed 2026-12-10): `simple-capsule-1` loaded into the editor with one Tasteful
+logo, whose `screen` point is the aim. Place mode there hovers `<editor>`; the pointer moves there with `game` (so
+the editor's own hover finds the part, `Editor.Highlighted`), and a real click (`down` true, then false five
+frames later, both with `game`) adds a non-automatic editor logo on a craft part, while the part under it is not
+picked up (`Highlighted.Grabbed` false) and the editor's selection stays empty; Esc ends place mode. A plain
+`click` reaches ImGui only and would not have caught the editor acting on the release. Then the Vessel tab's row for that logo highlights it, a click on the row starts placing it again
 (hidden), Esc keeps it, and a second try with A (15 degrees) and a click on the hull moves it, same id and width.
 The craft then saves as `influenced-editor-place` with both logos. The game takes no screenshots in the editor;
 a `PrintWindow` grab (above) of the harness game's own window showed the preview on the capsule. Grab by the

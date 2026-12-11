@@ -49,18 +49,23 @@ internal sealed unsafe class DecalRenderer : IDisposable
     /// The per-draw push block. KSA matrices are row-vector (<c>v * M</c>), so component i of a
     /// transform is the dot of (p, 1) with COLUMN i — each vec4 here is one column of the
     /// row-vector matrix, which makes the shader's dot products reproduce
-    /// <c>float3.Transform(pos, DecalToEgo)</c> exactly. Debug draw is signalled by
+    /// <c>float3.Transform(pos, EgoToDecal)</c> exactly. The vertex shader inverts that matrix for the cube's
+    /// corners, so the decal → ego matrix is not sent. Debug draw is signalled by
     /// <see cref="TextureId"/> = 0xFFFFFFFF, a value the 1024-slot bindless table can never hand out.
     /// </summary>
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     private struct DecalPush
     {
-        public float4 DecalToEgo0;
-        public float4 DecalToEgo1;
-        public float4 DecalToEgo2;
         public float4 EgoToDecal0;
         public float4 EgoToDecal1;
         public float4 EgoToDecal2;
+
+        /// <summary>The cube drawn, in the frame EgoToDecal leads to; BoxMin.W = <see cref="DecalWrap.Thickness"/>.</summary>
+        public float4 BoxMin;
+        public float4 BoxMax;
+
+        /// <summary><see cref="DecalWrap.Sheet"/>: unrolled (angle, height) → decal xy, rows (x, y) and (z, w).</summary>
+        public float4 Sheet;
         public uint TextureId;
         public float Alpha;
         public float Brightness;
@@ -481,14 +486,18 @@ internal sealed unsafe class DecalRenderer : IDisposable
         }
     }
 
+    // A flat decal's box is the unit cube itself; w = 0 tells the shader it is flat.
+    private static readonly float4 FlatBoxMin = new(-0.5f, -0.5f, -0.5f, 0f);
+    private static readonly float4 FlatBoxMax = new(0.5f, 0.5f, 0.5f, 0f);
+
     private static DecalPush Push(ref readonly DecalDraw draw, bool debug) => new()
     {
-        DecalToEgo0 = Column(in draw.DecalToEgo, 0),
-        DecalToEgo1 = Column(in draw.DecalToEgo, 1),
-        DecalToEgo2 = Column(in draw.DecalToEgo, 2),
         EgoToDecal0 = Column(in draw.EgoToDecal, 0),
         EgoToDecal1 = Column(in draw.EgoToDecal, 1),
         EgoToDecal2 = Column(in draw.EgoToDecal, 2),
+        BoxMin = draw.Wrap.On ? draw.Wrap.BoxMin : FlatBoxMin,
+        BoxMax = draw.Wrap.On ? draw.Wrap.BoxMax : FlatBoxMax,
+        Sheet = draw.Wrap.On ? draw.Wrap.Sheet : default,
         TextureId = debug ? DebugTextureId : draw.TextureId,
         Alpha = draw.Alpha,
         Brightness = draw.Brightness,

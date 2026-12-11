@@ -27,6 +27,15 @@ internal sealed partial class MainWindow
     private bool _editAnimate;
     private float _editSpeed = 1f;
 
+    // The row being dragged to a new place in the list, and whether this press has dragged at all (so letting go
+    // does not also count as a click that places the logo again).
+    private PlacedLogo? _dragging;
+    private bool _rowDragged;
+    // Held past the top or bottom of the list, a dragged row moves on at a steady pace with the list scrolling under
+    // it: the part of a row it has earned so far, and the height of a row (measured from the rows drawn).
+    private float _dragCarry;
+    private float _rowPitch;
+
     private void SelectControlledVessel()
     {
         if (Program.ControlledVehicle is { } vehicle && !Program.EditorFlag)
@@ -131,16 +140,13 @@ internal sealed partial class MainWindow
         ConsoleWidgets.EndComboControl();
     }
 
-    /// <summary>
-    /// A scrolling table of the vessel's logos, clipped to the rows in view. Pointing at a row highlights its logo in
-    /// red; clicking the row places that logo again; X removes it.
-    /// </summary>
-    private const string PlaceAgainHint = ". Click to place it again (Esc keeps it where it is).";
+    private const string PlaceAgainHint =
+        ". Click to place it again (Esc keeps it where it is). Drag to reorder: a lower row draws over the rows above it.";
 
     /// <summary>"1.0 x 0.2 m" and how to place it again; formatted on the stack (it shows every frame).</summary>
     private static void LogoTooltip(PlacedLogo logo)
     {
-        Span<char> text = stackalloc char[128];
+        Span<char> text = stackalloc char[192];
         var length = ValueText(text, logo.Width, "F1", " x ");
         length += ValueText(text[length..], logo.Height, "F1", " m");
         if (length + PlaceAgainHint.Length <= text.Length)
@@ -168,6 +174,11 @@ internal sealed partial class MainWindow
     private static readonly string[] EditKeys = Enumerable.Range(0, 16).Select(i => $"vesselEdit{i}").ToArray();
 
     private const string EditLabel = "EDIT";
+
+    private const string MovedStatus = "Logo order changed: lower rows draw on top.";
+
+    // Rows a second a dragged row moves on while held past the top or bottom of the list.
+    private const float DragRowsPerSecond = 10f;
 
     /// <summary>
     /// An animated logo's row while it is edited: Animate (on/off), Speed (drawn but disabled while off), Confirm
@@ -227,6 +238,11 @@ internal sealed partial class MainWindow
         ImGui.PopStyleVar();
     }
 
+    /// <summary>
+    /// A scrolling table of the vessel's logos in draw order, clipped to the rows in view. Pointing at a row highlights
+    /// its logo in red; clicking the row places that logo again; dragging it moves it up or down the list (a lower
+    /// row draws over the rows above it where logos overlap); X removes it.
+    /// </summary>
     private void DrawVesselLogos()
     {
         var height = RemainingHeight(ImGui.GetFrameHeightWithSpacing() * 3f);
@@ -248,16 +264,28 @@ internal sealed partial class MainWindow
         ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new float2(0f, 0.5f));
         PlacedLogo? remove = null;
         PlacedLogo? replace = null;
+        PlacedLogo? move = null, moveNextTo = null;
+        var moveAfter = false;
+        var outside = 0;
+        var previousTop = float.NaN;
+        var previousRow = -2;
+        float dragTop = 0f, dragBottom = 0f, listTop = 0f, listBottom = 0f;
         var hoveredRow = ImGui.Internal.TableGetHoveredRow();
+        var dragIndex = _dragging == null ? -1 : _vesselLogos.IndexOf(_dragging);
+        if (dragIndex < 0)
+            _dragging = null;
         ImGuiListClipper clipper = default;
         clipper.Begin(_vesselLogos.Count);
+        // The dragged row is drawn even when it is scrolled out of view, or ImGui would end the drag.
+        if (dragIndex >= 0)
+            clipper.IncludeItemByIndex(dragIndex);
         while (clipper.Step())
         {
             for (var i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
             {
                 var logo = _vesselLogos[i];
                 ImGui.TableNextRow();
-                if (ImGui.TableGetRowIndex() == hoveredRow)
+                if (_dragging != null ? ReferenceEquals(logo, _dragging) : ImGui.TableGetRowIndex() == hoveredRow)
                     _runtime.Layer.HighlightNext = logo.Id;
                 var keyed = i < RowKeys.Length;
                 ImGui.TableNextColumn();
@@ -270,17 +298,47 @@ internal sealed partial class MainWindow
                     DrawAnimationEditor(logo, keyed, i);
                 else
                 {
-                    // The whole row is the click target (its highlight spans the row wherever the text starts);
+                    // "###row" keeps the row's ID (under the logo's) apart from its number, so a dragged row
+                    // stays the active item as it moves. The whole row is the click target (its highlight spans the row wherever the text starts);
                     // AllowOverlap keeps the row's own buttons clickable. The text is set in from the table's edge.
                     ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ImGui.GetFontSize() * 0.6f);
-                    if (ImGui.Selectable($"{logo.Brand} / {logo.LogoFile}{(logo.Auto ? "  auto" : "")}{AnimationNote(logo)}{state}", false,
+                    // A dragged row is drawn selected, so it stays marked with the mouse past the list's edge, in the
+                    // hover colour (the pressed one is too pale to read its text on).
+                    var lifted = ReferenceEquals(logo, _dragging);
+                    if (lifted)
+                        ImGui.PushStyleColor(ImGuiCol.HeaderActive, ImGui.GetColorU32(ImGuiCol.HeaderHovered));
+                    if (ImGui.Selectable($"{i + 1}.  {logo.Brand} / {logo.LogoFile}{(logo.Auto ? "  auto" : "")}{AnimationNote(logo)}{state}###row", lifted,
                             ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowOverlap,
-                            new float2(0f, buttonWidth)))
+                            new float2(0f, buttonWidth)) && !_rowDragged)
                         replace = logo;
+                    if (lifted)
+                        ImGui.PopStyleColor();
+                    var rowTop = ImGui.GetItemRectMin().Y;
+                    if (previousRow == i - 1 && rowTop > previousTop)
+                        _rowPitch = rowTop - previousTop;
+                    (previousTop, previousRow) = (rowTop, i);
+                    if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+                    {
+                        // The dragged row steps one row a frame toward the row under the mouse (the table's rows
+                        // tile without gaps, so it settles there), or toward the end the mouse is past.
+                        _dragging = logo;
+                        _rowDragged = true;
+                        (dragTop, dragBottom) = (rowTop, ImGui.GetItemRectMax().Y);
+                        // The part of the list on screen: the cell's clip rectangle spans the table's visible height.
+                        var drawList = ImGui.GetWindowDrawList();
+                        (listTop, listBottom) = (drawList.GetClipRectMin().Y, drawList.GetClipRectMax().Y);
+                        var mouseY = ImGui.GetMousePos().Y;
+                        outside = hoveredRow >= 0 ? 0 : mouseY > listBottom ? 1 : mouseY < listTop ? -1 : 0;
+                        var step = hoveredRow >= 0 ? Math.Sign(hoveredRow - ImGui.TableGetRowIndex()) : 0;
+                        if (step > 0 && i + 1 < _vesselLogos.Count)
+                            (move, moveNextTo, moveAfter) = (logo, _vesselLogos[i + 1], true);
+                        else if (step < 0 && i > 0)
+                            (move, moveNextTo, moveAfter) = (logo, _vesselLogos[i - 1], false);
+                    }
                     if (keyed)
                         UiPoints[RowKeys[i]] = ImGui.GetItemRectMin() + new float2(ImGui.GetFontSize() * 4f,
                             ImGui.GetItemRectSize().Y * 0.5f) - ImGui.GetMainViewport().Pos;
-                    if (ImGui.IsItemHovered())
+                    if (ImGui.IsItemHovered() && !_rowDragged)
                         LogoTooltip(logo);
                 }
                 ImGui.TableNextColumn();
@@ -307,6 +365,25 @@ internal sealed partial class MainWindow
             }
         }
         clipper.End();
+        // Held past the top or bottom of the list, the dragged row runs to that edge of the list, then moves on a row
+        // at a time with the list scrolling a row under it, so it stays in view at the edge.
+        if (_dragging != null && outside != 0 && dragIndex >= 0)
+        {
+            var next = dragIndex + outside;
+            var pitch = _rowPitch > 0f ? _rowPitch : buttonWidth;
+            if (next < 0 || next >= _vesselLogos.Count)
+                _dragCarry = 0f;
+            else if (outside > 0 ? dragBottom + pitch <= listBottom : dragTop - pitch >= listTop)
+                (move, moveNextTo, moveAfter) = (_dragging, _vesselLogos[next], outside > 0);
+            else if ((_dragCarry += DragRowsPerSecond * ImGui.GetIO().DeltaTime) >= 1f)
+            {
+                _dragCarry -= 1f;
+                (move, moveNextTo, moveAfter) = (_dragging, _vesselLogos[next], outside > 0);
+                ImGui.SetScrollY(Math.Clamp(ImGui.GetScrollY() + outside * pitch, 0f, ImGui.GetScrollMaxY()));
+            }
+        }
+        else
+            _dragCarry = 0f;
         ImGui.PopStyleVar();
         ImGui.EndTable();
         ImGui.PopStyleVar();
@@ -316,6 +393,13 @@ internal sealed partial class MainWindow
             _editing.PreviewAnimate = _editAnimate;
             _editing.PreviewSpeed = _editSpeed;
             _editing.PreviewUntilFrame = _runtime.Layer.Frame + 1;
+        }
+        if (move != null && _runtime.Layer.MoveNextTo(move, moveNextTo!, moveAfter))
+            SetStatus(MovedStatus, false);
+        if (!ImGui.IsMouseDown(ImGuiMouseButton.Left))
+        {
+            _dragging = null;
+            _rowDragged = false;
         }
         if (remove != null)
         {

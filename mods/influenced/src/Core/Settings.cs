@@ -64,6 +64,9 @@ public sealed class InfluencedSettings
     /// <summary>The longer side of a logo placed by hand, in metres (Q/E change it while placing).</summary>
     public double PlaceSizeMetres { get; set; } = 2.0;
 
+    /// <summary>Lay logos placed by hand round a curved hull (R toggles it while placing); otherwise project them flat.</summary>
+    public bool WrapAroundHull { get; set; } = true;
+
     /// <summary>Opacity of the hover preview while placing.</summary>
     public double PreviewAlpha { get; set; } = 0.6;
 

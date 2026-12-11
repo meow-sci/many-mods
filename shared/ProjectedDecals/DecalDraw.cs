@@ -12,8 +12,14 @@ internal struct DecalDraw
     /// <summary>Decal unit cube → ego, row-vector convention (<c>v * M</c>).</summary>
     public float4x4 DecalToEgo;
 
-    /// <summary>The exact inverse of <see cref="DecalToEgo"/>, computed in double before packing.</summary>
+    /// <summary>
+    /// Ego → the frame the shader tests pixels in: the exact inverse of <see cref="DecalToEgo"/> (computed in double
+    /// before packing) for a flat decal, the hull's cylinder for a wrapped one (see <see cref="Wrap"/>).
+    /// </summary>
     public float4x4 EgoToDecal;
+
+    /// <summary>How the decal wraps round a curved hull; the default is flat (projected straight along its +z).</summary>
+    public DecalWrap Wrap;
 
     /// <summary>The bindless slot of the image (from <see cref="DecalTextureCache"/>).</summary>
     public uint TextureId;
@@ -42,4 +48,30 @@ internal struct DecalDraw
 
     /// <summary>Distance from the camera to the decal origin, metres (for the caller's cull).</summary>
     public double DistanceEgo;
+}
+
+/// <summary>
+/// A decal laid round a cylinder instead of projected flat: <see cref="DecalDraw.EgoToDecal"/> then leads to the
+/// cylinder's frame in radius units (axis +y, the decal's anchor at +z = 1), and the image is laid on the unrolled
+/// cylinder, so a panel edge-on to the anchor's normal gets its share of the image too. Built by
+/// <see cref="DecalFrame.TryWrap"/>.
+/// </summary>
+internal struct DecalWrap
+{
+    /// <summary>False (the default): a flat decal; the rest is unused.</summary>
+    public bool On;
+
+    /// <summary>
+    /// The corners of the box the decal can paint, in the cylinder frame (what the pass rasterises). BoxMin.W is the
+    /// radial half-thickness that receives the decal, in radii: <c>|r - 1| &lt;= W</c>.
+    /// </summary>
+    public float4 BoxMin;
+
+    public float4 BoxMax;
+
+    /// <summary>Unrolled (angle from the anchor in radians, height in radii) → decal xy: rows (x, y) and (z, w).</summary>
+    public float4 Sheet;
+
+    /// <summary>The radial half-thickness, in radii.</summary>
+    public readonly float Thickness => BoxMin.W;
 }

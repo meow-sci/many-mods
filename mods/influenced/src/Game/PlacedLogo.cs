@@ -49,6 +49,14 @@ internal sealed class PlacedLogo
     public double Width = 1;
     public double Height = 1;
     public double Depth = 0.5;
+
+    /// <summary>
+    /// Laid round the hull's curve instead of projected flat: round the line through <see cref="WrapCentre"/> along
+    /// <see cref="WrapAxis"/>, both in the anchor part's frame like <see cref="Position"/>.
+    /// </summary>
+    public bool Wrapped;
+    public double3 WrapCentre;
+    public double3 WrapAxis;
     public double Alpha = 1;
 
     /// <summary>Placed by "Auto apply brand" (so re-branding replaces only these).</summary>
@@ -205,6 +213,9 @@ internal sealed class PlacedLogo
         Width = placed.Width;
         Height = placed.Height;
         Depth = placed.Depth;
+        Wrapped = placed.Wrapped;
+        WrapCentre = placed.WrapCentre;
+        WrapAxis = placed.WrapAxis;
         EditorPartId = placed.EditorPartId;
         EditorShape = double.NaN;
         Vehicle = null;
@@ -218,8 +229,21 @@ internal sealed class PlacedLogo
         Brand = Brand, LogoFile = LogoFile, ImagePath = ImagePath, VehicleId = vehicleId, TreePath = treePath,
         SubPartPath = subPartPath, PartTemplateId = PartTemplateId, Position = Position, Normal = Normal, Up = Up,
         RollDeg = RollDeg, FlipX = FlipX, FlipY = FlipY, Width = Width, Height = Height, Depth = Depth, Alpha = Alpha,
-        Auto = Auto, Animate = Animate, AnimationSpeed = AnimationSpeed,
+        Wrapped = Wrapped, WrapCentre = WrapCentre, WrapAxis = WrapAxis, Auto = Auto, Animate = Animate, AnimationSpeed = AnimationSpeed,
     };
+
+    /// <summary>
+    /// Lays a flat-composed <paramref name="draw"/> round the hull: the cylinder about <paramref name="centre"/> and
+    /// <paramref name="axis"/> in the part's frame. Left flat if that cylinder is degenerate.
+    /// </summary>
+    public static void WrapDraw(ref DecalDraw draw, double3 position, double3 centre, double3 axis, double width,
+        double height, double depth, in double4x4 partMatrix)
+    {
+        var anchorEgo = double3.Transform(position, partMatrix);
+        var centreEgo = double3.Transform(centre, partMatrix);
+        var axisEgo = double3.Transform(centre + axis, partMatrix) - centreEgo;
+        DecalFrame.TryWrap(ref draw, anchorEgo, centreEgo, axisEgo, width, height, depth);
+    }
 
     /// <summary>Composes this frame's draw against <paramref name="camera"/>; false leaves the logo dormant.</summary>
     public bool Compose(Camera camera)
@@ -239,6 +263,8 @@ internal sealed class PlacedLogo
         if (!DecalFrame.TryComposeOnScaledSurface(Position, Normal, Up, RollDeg, Width, Height, Depth, in partMatrix,
                 out var draw))
             return false;
+        if (Wrapped)
+            WrapDraw(ref draw, Position, WrapCentre, WrapAxis, Width, Height, Depth, in partMatrix);
         draw.TextureId = (uint)TextureHandle;
         draw.Alpha = (float)Math.Clamp(Alpha, 0, 1);
         draw.UvScale = new float2(FlipX ? -1f : 1f, FlipY ? -1f : 1f);

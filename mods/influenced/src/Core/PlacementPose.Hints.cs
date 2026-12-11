@@ -11,5 +11,6 @@ public sealed partial class PlacementPose
         ("W", "Vertical flip"),
         ("S", "Horizontal flip"),
         ("Q / E", "Resize"),
+        ("R", "Wrap round hull / flat"),
     ];
 }

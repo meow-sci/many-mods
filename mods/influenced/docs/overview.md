@@ -64,7 +64,14 @@ they belong to.
 * **Drawing**: `DecalPassHook` (shared) is a postfix on `RenderTarget.ResolveAttachments` in the main viewport, at
   the resolve before the sun bloom, so the glare lies over logos as over the hull. It draws each live logo as a projected decal: a box on the part, reconstructing positions from depth and painting
   the surface the box covers. A flip is a negative UV scale, never a mirrored box. The shader paints only surfaces
-  facing the camera and the decal, so deep boxes do not reach the far wall. Logos are lit as the game lights a
+  facing the camera and the decal, so deep boxes do not reach the far wall. A logo placed by hand wraps round a
+  curved hull (`PlacedLogo.Wrapped`, `WrapCentre`, `WrapAxis` in the part's frame, saved in `influenced.json`;
+  `DecalFrame.TryWrap`). Place mode measures the curve under the cursor every frame (`TryMeasureCurve`): rays
+  cast in along the normal straight in and a quarter of the logo to either side give a circle across the
+  vessel's up axis, at the point's height and a fifth of the logo above and below; the middle radius wins, so a
+  visor or fin in one level does not bend the logo. A hull flatter than four logo sizes, concave, or with the
+  normal along the axis stays flat. **R** (`PlacementKey.ToggleWrap`, `InfluencedSettings.WrapAroundHull`)
+  switches it. Logos the brander places are flat. Logos are lit as the game lights a
   part (sun through the atmosphere, cloud, ground and vessel shadows, lamps, sky light, SSAO); see
   `shared/ProjectedDecals/README.md`.
 * **Game saves**: `SaveHooks`, four postfixes that only act when the original ran (so they sit beside Unscience's
@@ -127,7 +134,10 @@ cached images took 3.2 MB on disk. The 12-frame test spinner is a 600 x 800 atla
 * **Keys**: a prefix on `GameSettings.OnKeyAll` takes W/A/S/D/Q/E/Esc presses while placing (releases pass, so
   flight keys held before are released); skipped while an ImGui text field has focus.
 * **Mouse**: a prefix on the internal `PartPicking.OnMouseButton` consumes left clicks while placing, so the click
-  places a logo instead of picking a part. ImGui still sees the click; place mode reads it there.
+  places a logo instead of picking a part. ImGui still sees the click; place mode reads it there. The release of
+  that press is consumed too, though placing ended on the press: the vehicle editor picks a part up on the
+  release, which took the part off the craft and the new logo with it (Alex, 2026-12-10). Harness clicks went only
+  to ImGui and never showed it; `ui.pointer`'s `game` sends them through the game's callbacks.
 * **Launch**: a postfix on `InputEvents.CreateVehicleData.Apply` (launch menu, no template) and a prefix and postfix on `VehicleEditor.Dispose` (launching from the editor). Either one, with Auto apply on, brands the new vessel three frames later, unless it launched wearing its design's logos. Decoupling never counts as a launch. The harness's `vehicle.spawn` goes through the launch-menu path.
 * **Vehicle editor**: see [Branding in the vehicle editor](vehicle-editor.md). In short: `DecalPassHook.DrawInEditor`
   lets the pass run in editor frames; `BrandTarget` is a vessel or the editor's craft (`EditingSpace`), and
@@ -183,6 +193,16 @@ flips (a size change then does not become the next new logo's size), one click m
 `PlacedLogo.MoveTo` whatever "keep placing" says, and Esc unhides it where it was. `MoveTo` changes only where
 the logo sits, so an auto logo stays auto (Remove Auto still takes it, as Alex asked). Removing that logo, loading
 another world or `influenced.clear` ends re-placing.
+
+The list is numbered and is the draw order (asked for 2026-12-10): a later logo draws over an earlier one where they
+overlap, and the order is what the game save (or the craft's design) stores. Dragging a row moves it
+(`BrandingLayer.MoveNextTo`, one row a frame toward the table's hovered row, which tiles the rows without gaps so the
+row settles there). Three details make the drag work: the row's ImGui ID is `###row` under the logo's id, not its
+label, which holds the changing number (a label-hashed ID ends the drag after the first move); the clipper always
+includes the dragged row (an active item that is not drawn for a frame loses the drag); and letting go is not taken as
+a click that places the logo again. Held past the top or bottom of the list (the cell's clip rectangle is the visible
+part), the row runs to that edge, then moves on 10 rows a second with the list scrolling a row under it. The dragged
+row is drawn selected so it stays marked with the mouse off it.
 
 While placing, a panel beside the cursor (ImGui foreground draw list, translucent black, flipped to stay on screen)
 lists `PlacementPose.KeyHints`, the same list the Settings tab shows, and "Esc to cancel". It names no file, size or
