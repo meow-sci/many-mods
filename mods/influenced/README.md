@@ -23,6 +23,9 @@ smaller or bigger. Click a preview to place it:
 * The window hides and the logo follows the mouse over any vessel as a live preview.
 * **A / D** turn it 15 degrees, **W** flips it top to bottom, **S** flips it left to right, **Q / E** make it
   smaller or bigger.
+* On a round hull (a tank, a fairing, a robot's head) the logo wraps round the curve, so a big one reaches round
+  the sides instead of stopping where the hull turns away. **R** switches between wrapping and a flat logo; the
+  choice is remembered for the next logo.
 * A small panel beside the cursor lists these keys and **Esc to cancel**.
 * **Click** sticks it on. **Shift+click** sticks it on and keeps placing; **Esc** stops.
 

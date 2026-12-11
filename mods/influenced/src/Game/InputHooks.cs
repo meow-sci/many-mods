@@ -71,6 +71,7 @@ internal static class InputHooks
         GlfwKey.S => PlacementKey.FlipHorizontal,
         GlfwKey.Q => PlacementKey.Shrink,
         GlfwKey.E => PlacementKey.Grow,
+        GlfwKey.R => PlacementKey.ToggleWrap,
         _ => null,
     };
 

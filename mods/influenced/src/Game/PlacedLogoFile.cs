@@ -43,6 +43,10 @@ internal static class PlacedLogoFile
         public double Width { get; set; }
         public double Height { get; set; }
         public double Depth { get; set; }
+
+        /// <summary>Present only on a logo laid round the hull: a point on the cylinder's axis and its direction.</summary>
+        public double[]? WrapCentre { get; set; }
+        public double[]? WrapAxis { get; set; }
         public double Alpha { get; set; } = 1;
         public bool Auto { get; set; }
         public bool Animate { get; set; } = true;
@@ -86,6 +90,8 @@ internal static class PlacedLogoFile
                     FlipY = e.FlipY, Width = e.Width, Height = e.Height, Depth = e.Depth,
                     Alpha = Math.Clamp(e.Alpha, 0, 1), Auto = e.Auto, Animate = e.Animate,
                     AnimationSpeed = PlacedLogo.ClampSpeed(e.AnimationSpeed),
+                    Wrapped = TryVector(e.WrapCentre, out var wrapCentre) & TryVector(e.WrapAxis, out var wrapAxis),
+                    WrapCentre = wrapCentre, WrapAxis = wrapAxis,
                 });
             }
         }
@@ -132,6 +138,11 @@ internal static class PlacedLogoFile
             json.WriteNumber(nameof(Entry.Width), l.Width);
             json.WriteNumber(nameof(Entry.Height), l.Height);
             json.WriteNumber(nameof(Entry.Depth), l.Depth);
+            if (l.Wrapped)
+            {
+                WriteVector(json, nameof(Entry.WrapCentre), l.WrapCentre);
+                WriteVector(json, nameof(Entry.WrapAxis), l.WrapAxis);
+            }
             json.WriteNumber(nameof(Entry.Alpha), l.Alpha);
             json.WriteBoolean(nameof(Entry.Auto), l.Auto);
             json.WriteBoolean(nameof(Entry.Animate), l.Animate);

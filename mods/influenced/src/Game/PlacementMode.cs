@@ -38,8 +38,13 @@ internal sealed class PlacementMode
     private Hover? _hover;
     private bool _inEditor;
 
-    /// <summary>The hull under the cursor: its target (a vessel or the editor's craft), (sub-)part, and the point, normal and "up" in that part's frame.</summary>
-    private readonly record struct Hover(BrandTarget Target, Part Part, double3 Position, double3 Normal, double3 Up);
+    /// <summary>
+    /// The hull under the cursor: its target (a vessel or the editor's craft), (sub-)part, and the point, normal and
+    /// "up" in that part's frame; when the logo wraps and the hull there curves, a point on the curve's axis (the axis
+    /// runs along "up").
+    /// </summary>
+    private readonly record struct Hover(BrandTarget Target, Part Part, double3 Position, double3 Normal, double3 Up,
+        bool Wrapped, double3 WrapCentre);
 
     public PlacementMode(BrandingLayer layer, Func<InfluencedSettings> settings)
     {
@@ -69,7 +74,7 @@ internal sealed class PlacementMode
         Cancel();
         _inEditor = Program.EditorFlag;
         _logo = logo;
-        _pose.Reset(_settings().PlaceSizeMetres);
+        _pose.Reset(_settings().PlaceSizeMetres, _settings().WrapAroundHull);
         _hover = null;
     }
 
@@ -87,7 +92,7 @@ internal sealed class PlacementMode
         // The logo's own proportions, not its image's: it keeps the shape it was placed with.
         _logo = new BrandLogo(placed.Brand, placed.LogoFile, placed.ImagePath,
             (int)Math.Round(placed.Width * 10_000), (int)Math.Round(placed.Height * 10_000), LogoOrientation.Auto);
-        _pose.Set(placed.RollDeg, placed.FlipX, placed.FlipY, Math.Max(placed.Width, placed.Height));
+        _pose.Set(placed.RollDeg, placed.FlipX, placed.FlipY, Math.Max(placed.Width, placed.Height), placed.Wrapped);
         _replacing = placed;
         placed.Hidden = true;
         _hover = null;
@@ -120,6 +125,8 @@ internal sealed class PlacementMode
         // Placing a logo again sizes that logo only, not the next new one.
         if (key is PlacementKey.Grow or PlacementKey.Shrink && _replacing == null)
             _settings().PlaceSizeMetres = _pose.Size;
+        if (key is PlacementKey.ToggleWrap && _replacing == null)
+            _settings().WrapAroundHull = _pose.WrapAroundHull;
     }
 
     /// <summary>Before the scene renders: pick the hull under the cursor and publish the preview.</summary>
@@ -160,21 +167,26 @@ internal sealed class PlacementMode
 
         if (!VesselGeometry.TryDirectionInPart(in craftMatrix, part, VesselGeometry.VesselUp, out var up))
             up = double3.UnitY;
-        _hover = new Hover(target, part, position, normal, up);
+        var (width, height) = _pose.Dimensions(logo.Aspect);
+        var partMatrix = part.MatrixAsmb2Ego(in craftMatrix);
+        var wrapCentre = default(double3);
+        var wrapped = _pose.WrapAroundHull && TryMeasureCurve(target, camera, in craftMatrix, in partMatrix, position,
+            normal, up, Math.Max(width, height), out wrapCentre);
+        _hover = new Hover(target, part, position, normal, up, wrapped, wrapCentre);
 
         if (handle == null)
         {
             _layer.SetPreview(null);
             return;
         }
-        var (width, height) = _pose.Dimensions(logo.Aspect);
-        var partMatrix = part.MatrixAsmb2Ego(in craftMatrix);
         if (!DecalFrame.TryComposeOnScaledSurface(position, normal, up, _pose.RollDeg, width, height,
                 Depth(width, height), in partMatrix, out var draw))
         {
             _layer.SetPreview(null);
             return;
         }
+        if (wrapped)
+            PlacedLogo.WrapDraw(ref draw, position, wrapCentre, up, width, height, Depth(width, height), in partMatrix);
         draw.TextureId = (uint)handle.Value;
         draw.Alpha = (float)_settings().PreviewAlpha;
         draw.UvScale = new float2(_pose.FlipX ? -1f : 1f, _pose.FlipY ? -1f : 1f);
@@ -212,6 +224,121 @@ internal sealed class PlacementMode
         normal = hit.NormalLocal;
         craftMatrix = hit.Vehicle.GetMatrixAsmb2Ego(camera);
         return true;
+    }
+
+    // A hull curving less than this (a radius past this many logo sizes) is as good as flat: no wrap.
+    private const double FlatRadiusInSizes = 4.0;
+
+    /// <summary>
+    /// How the hull curves round the vessel's long axis (<paramref name="up"/>) at a surface point: circles through the
+    /// hull straight in from the point and a little way to either side, found with rays cast in along the normal, in
+    /// the plane across the axis. Three such circles, level with the point and a little above and below it, and the
+    /// middle one by radius is kept, so a fin, a visor or a gap in one of them does not bend the logo. Gives a point
+    /// on that circle's axis in the part's frame; false where the hull is flat or concave there, the normal runs along
+    /// the axis (a dome's top), or the rays miss.
+    /// </summary>
+    private static bool TryMeasureCurve(BrandTarget target, Camera camera, in double4x4 craftMatrix,
+        in double4x4 partMatrix, double3 position, double3 normal, double3 up, double size, out double3 centre)
+    {
+        centre = default;
+        if (!DecalFrame.TryToEgo(position, normal, up, in partMatrix, out var pointEgo, out var normalEgo,
+                out var axisEgo) || axisEgo == default)
+            return false;
+        // The normal across the axis, and the way round the hull.
+        if (!DecalFrame.TryTangent(normalEgo, axisEgo, out var outward))
+            return false;
+        var around = double3.Cross(axisEgo, outward);
+
+        Span<double> radii = stackalloc double[3];
+        Span<double> centresU = stackalloc double[3];
+        Span<double> centresV = stackalloc double[3];
+        var found = 0;
+        for (var level = -1; level <= 1; level++)
+        {
+            var levelEgo = pointEgo + axisEgo * (level * 0.2 * size);
+            if (!TryCircleAt(target, camera, in craftMatrix, levelEgo, outward, around, size, out var cu, out var cv))
+                continue;
+            var radius = Math.Sqrt(cu * cu + cv * cv);
+            var at = found++;
+            // Insertion by radius.
+            while (at > 0 && radii[at - 1] > radius)
+            {
+                radii[at] = radii[at - 1];
+                centresU[at] = centresU[at - 1];
+                centresV[at] = centresV[at - 1];
+                at--;
+            }
+            radii[at] = radius;
+            centresU[at] = cu;
+            centresV[at] = cv;
+        }
+        if (found == 0)
+            return false;
+        var middle = (found - 1) / 2;
+        if (radii[middle] > FlatRadiusInSizes * size)
+            return false;
+        var centreEgo = pointEgo + around * centresU[middle] + outward * centresV[middle];
+        if (!double4x4.Invert(partMatrix, out var egoToPart))
+            return false;
+        centre = double3.Transform(centreEgo, egoToPart);
+        return true;
+    }
+
+    /// <summary>
+    /// The hull's circle across the axis at <paramref name="levelEgo"/>: through where rays cast in along
+    /// <paramref name="outward"/> meet it there and a quarter of the logo to either side (closer in if those miss, on a
+    /// hull narrower than the logo). The centre is given from <paramref name="levelEgo"/>, round and out. False when
+    /// the hull there is flat, concave, or its centre is well off to one side of the normal (something sticking out).
+    /// </summary>
+    private static bool TryCircleAt(BrandTarget target, Camera camera, in double4x4 craftMatrix, double3 levelEgo,
+        double3 outward, double3 around, double size, out double cu, out double cv)
+    {
+        cu = cv = 0;
+        for (var offset = 0.25 * size; offset > 0.02 * size; offset *= 0.5)
+        {
+            if (!TryDepthBeside(target, camera, in craftMatrix, levelEgo, outward, around, 0, offset, out var depth0)
+                || !TryDepthBeside(target, camera, in craftMatrix, levelEgo, outward, around, offset, offset,
+                    out var depth1)
+                || !TryDepthBeside(target, camera, in craftMatrix, levelEgo, outward, around, -offset, offset,
+                    out var depth2))
+                continue;
+            // The circle through the three hits, from the middle one.
+            if (!DecalFrame.TryCircleThroughOrigin(offset, depth0 - depth1, -offset, depth0 - depth2, out cu,
+                    out cv) || !(cv < 0))
+                return false;
+            var radius = Math.Sqrt(cu * cu + cv * cv);
+            cv -= depth0;
+            return Math.Abs(cu) <= 0.5 * radius;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// How far below <paramref name="levelEgo"/> (along -<paramref name="outward"/>) the hull is,
+    /// <paramref name="offset"/> metres round from it; the ray starts <paramref name="lift"/> above.
+    /// </summary>
+    private static bool TryDepthBeside(BrandTarget target, Camera camera, in double4x4 craftMatrix, double3 levelEgo,
+        double3 outward, double3 around, double offset, double lift, out double depth)
+    {
+        depth = 0;
+        var ray = new Ray(levelEgo + around * offset + outward * lift, -outward);
+        var range = 3 * lift;
+        double distance;
+        if (target.Vehicle is { } vehicle)
+        {
+            if (!PartRaycast.TryHit(vehicle, camera, ray, range, out var hit))
+                return false;
+            distance = hit.Distance;
+        }
+        else if (target.Parts is { IsDisposed: false } parts)
+        {
+            if (!PartRaycast.TryHitParts(parts.Parts, in craftMatrix, ray, range, out _, out _, out _, out distance))
+                return false;
+        }
+        else
+            return false;
+        depth = distance - lift;
+        return double.IsFinite(depth);
     }
 
     /// <summary>During the UI pass: place on a world click, and draw the cursor hint.</summary>
@@ -279,6 +406,9 @@ internal sealed class PlacementMode
             Width = width,
             Height = height,
             Depth = Depth(width, height),
+            Wrapped = hit.Wrapped,
+            WrapCentre = hit.WrapCentre,
+            WrapAxis = hit.Up,
         };
         return _layer.TryAnchor(hit.Target, hit.Part, placed) ? placed : null;
     }

@@ -78,6 +78,7 @@ internal static class AgentCommands
                 ["position"] = new JsonArray(Math.Round(l.Position.X, 4), Math.Round(l.Position.Y, 4),
                     Math.Round(l.Position.Z, 4)),
                 ["drawn"] = l.Live ? Drawn(l) : null,
+                ["wrap"] = l.Wrapped ? Wrap(l) : null,
                 ["screen"] = Screen(l),
             }).ToArray()),
             ["shape"] = DrawnShape(runtime.Layer.Logos),
@@ -375,7 +376,7 @@ internal static class AgentCommands
 
     [AgentCommand("influenced.key",
         Summary = "Presses and releases a key through the game's own key dispatch (GameSettings.OnKeyAll), as a keyboard would, so place mode's key hook is what answers. Returns whether the press was swallowed and influenced.state.",
-        Params = ["key!:string - W, A, S, D, Q, E or Escape", "shift:bool - hold Shift"])]
+        Params = ["key!:string - W, A, S, D, Q, E, R or Escape", "shift:bool - hold Shift"])]
     internal static string Key(string parameters)
     {
         var p = Parse(parameters);
@@ -435,6 +436,31 @@ internal static class AgentCommands
             worstSkew = Math.Max(worstSkew, Math.Abs(skew));
         }
         return new JsonObject { ["live"] = live, ["maxSizeError"] = Math.Round(worstSize, 4), ["maxSkewDeg"] = Math.Round(worstSkew, 3) };
+    }
+
+    /// <summary>A wrapped logo's cylinder: its centre on the axis (part frame), and as drawn: the radius in metres and the angle round it.</summary>
+    private static JsonObject Wrap(PlacedLogo logo)
+    {
+        var json = new JsonObject
+        {
+            ["centre"] = new JsonArray(Math.Round(logo.WrapCentre.X, 4), Math.Round(logo.WrapCentre.Y, 4),
+                Math.Round(logo.WrapCentre.Z, 4)),
+            ["axis"] = new JsonArray(Math.Round(logo.WrapAxis.X, 4), Math.Round(logo.WrapAxis.Y, 4),
+                Math.Round(logo.WrapAxis.Z, 4)),
+            ["drawnWrapped"] = logo.Draw.Wrap.On,
+        };
+        if (logo.Live && logo.Draw.Wrap.On)
+        {
+            var m = logo.Draw.EgoToDecal;
+            var scale = new double3(m.X.X, m.X.Y, m.X.Z).Length();
+            json["radius"] = scale > 0 ? Math.Round(1 / scale, 3) : null;
+            var w = logo.Draw.Wrap;
+            json["box"] = new JsonArray(Math.Round(w.BoxMin.X, 3), Math.Round(w.BoxMin.Y, 3), Math.Round(w.BoxMin.Z, 3),
+                Math.Round(w.BoxMax.X, 3), Math.Round(w.BoxMax.Y, 3), Math.Round(w.BoxMax.Z, 3));
+            json["thickness"] = Math.Round(w.BoxMin.W, 3);
+            json["arcDeg"] = Math.Round(2 * 0.5 / Math.Max(1e-9, Math.Abs(w.Sheet.X)) * 180 / Math.PI, 1);
+        }
+        return json;
     }
 
     private static (double Width, double Height, double SkewDeg) Measure(PlacedLogo logo)

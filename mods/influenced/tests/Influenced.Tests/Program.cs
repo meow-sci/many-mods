@@ -355,8 +355,13 @@ internal static class Program
         for (var i = 0; i < 200; i++)
             pose.Apply(PlacementKey.Shrink);
         Near(PlacementPose.MinSize, pose.Size, 1e-12, "Q stops at the minimum");
+        True(pose.WrapAroundHull, "wraps round the hull by default");
+        pose.Apply(PlacementKey.ToggleWrap);
+        True(!pose.WrapAroundHull, "R projects flat");
         pose.Reset(3.0);
-        True(pose.RollDeg == 0 && !pose.FlipX && !pose.FlipY && pose.Size == 3.0, "reset");
+        True(pose.RollDeg == 0 && !pose.FlipX && !pose.FlipY && pose.Size == 3.0 && pose.WrapAroundHull, "reset");
+        pose.Set(30, false, false, 2.0, wrapAroundHull: false);
+        True(!pose.WrapAroundHull, "placing a flat logo again starts flat");
     }
 
     private static void PoseDimensions()

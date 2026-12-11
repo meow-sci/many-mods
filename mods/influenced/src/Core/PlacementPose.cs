@@ -22,6 +22,9 @@ public enum PlacementKey
 
     /// <summary>Q: smaller.</summary>
     Shrink,
+
+    /// <summary>R: wrap round a curved hull, or project flat.</summary>
+    ToggleWrap,
 }
 
 /// <summary>
@@ -44,22 +47,27 @@ public sealed partial class PlacementPose
     /// <summary>The longer side of the logo, metres.</summary>
     public double Size { get; private set; }
 
+    /// <summary>Laid round a curved hull (tank, fairing, a robot's head) instead of projected flat.</summary>
+    public bool WrapAroundHull { get; private set; } = true;
+
     public PlacementPose(double size) => Size = Math.Clamp(size, MinSize, MaxSize);
 
-    public void Reset(double size)
+    public void Reset(double size, bool wrapAroundHull = true)
     {
         RollDeg = 0;
         FlipX = FlipY = false;
         Size = Math.Clamp(size, MinSize, MaxSize);
+        WrapAroundHull = wrapAroundHull;
     }
 
-    /// <summary>Starts from an existing logo's turn, flips and size (placing it again).</summary>
-    public void Set(double rollDeg, bool flipX, bool flipY, double size)
+    /// <summary>Starts from an existing logo's turn, flips, size and wrap (placing it again).</summary>
+    public void Set(double rollDeg, bool flipX, bool flipY, double size, bool wrapAroundHull = true)
     {
         RollDeg = Wrap(rollDeg);
         FlipX = flipX;
         FlipY = flipY;
         Size = Math.Clamp(size, MinSize, MaxSize);
+        WrapAroundHull = wrapAroundHull;
     }
 
     public void Apply(PlacementKey key)
@@ -72,6 +80,7 @@ public sealed partial class PlacementPose
             case PlacementKey.FlipHorizontal: FlipX = !FlipX; break;
             case PlacementKey.Grow: Size = Math.Min(MaxSize, Size * SizeStep); break;
             case PlacementKey.Shrink: Size = Math.Max(MinSize, Size / SizeStep); break;
+            case PlacementKey.ToggleWrap: WrapAroundHull = !WrapAroundHull; break;
         }
     }
 

@@ -64,7 +64,14 @@ they belong to.
 * **Drawing**: `DecalPassHook` (shared) is a postfix on `RenderTarget.ResolveAttachments` in the main viewport, at
   the resolve before the sun bloom, so the glare lies over logos as over the hull. It draws each live logo as a projected decal: a box on the part, reconstructing positions from depth and painting
   the surface the box covers. A flip is a negative UV scale, never a mirrored box. The shader paints only surfaces
-  facing the camera and the decal, so deep boxes do not reach the far wall. Logos are lit as the game lights a
+  facing the camera and the decal, so deep boxes do not reach the far wall. A logo placed by hand wraps round a
+  curved hull (`PlacedLogo.Wrapped`, `WrapCentre`, `WrapAxis` in the part's frame, saved in `influenced.json`;
+  `DecalFrame.TryWrap`). Place mode measures the curve under the cursor every frame (`TryMeasureCurve`): rays
+  cast in along the normal straight in and a quarter of the logo to either side give a circle across the
+  vessel's up axis, at the point's height and a fifth of the logo above and below; the middle radius wins, so a
+  visor or fin in one level does not bend the logo. A hull flatter than four logo sizes, concave, or with the
+  normal along the axis stays flat. **R** (`PlacementKey.ToggleWrap`, `InfluencedSettings.WrapAroundHull`)
+  switches it. Logos the brander places are flat. Logos are lit as the game lights a
   part (sun through the atmosphere, cloud, ground and vessel shadows, lamps, sky light, SSAO); see
   `shared/ProjectedDecals/README.md`.
 * **Game saves**: `SaveHooks`, four postfixes that only act when the original ran (so they sit beside Unscience's

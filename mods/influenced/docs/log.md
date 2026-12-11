@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-10
+* **Update**: [Overview](overview.md): logos placed by hand wrap round a curved hull (`TryMeasureCurve`, `DecalFrame.TryWrap`, R toggles it); `influenced.state` reports each logo's `wrap`.
 * **Update**: [Overview](overview.md): the Vessel tab's list is numbered, is the draw order and reorders by dragging (`MoveNextTo`). [Testing Influenced in the game](game-tests.md) adds the `reorder` scenario.
 
 ## 2026-12-09
