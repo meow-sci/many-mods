@@ -56,7 +56,9 @@ The editor's part icon (`ThumbnailCreator.AddPart`) builds one `ThumbnailPart` p
 (`ChairFrame`, appended after the five legacy slots) are separate sub-parts. Saves apply sub-part module data by
 position and build the sub-part list from the template, so older five-slot craft load unchanged and gain the frame
 slot. `ThumbnailRotation` (X=-1.5708, Y=-0.9599, Z=1.5708: spin 35 degrees about the part's up axis, then turn its
--Z up onto the icon's +X up) stands the mounts upright and three-quarters on; Standing Mount inherits it.
+-Z up onto the icon's +X up) stands the seat upright and three-quarters on. Standing Mount sets its own
+(X=-1.5708, Y=-0.7854, Z=1.1345: 45 degrees about its up axis, then tipped 25 degrees toward eye level, the last Z
+term being that tilt) so the two boot straps read as open loops.
 
 # Payload
 

@@ -75,7 +75,7 @@
     </EditorTags>
     <!-- Part space is +X forward, -Z up, and the part icon shows +X up: this turn (XYZ radians, X applied first) is
          "spin 35 degrees about the part's up axis, then turn -Z onto +X", so the icon shows the mount upright and
-         three-quarters on instead of lying on its side. Standing Mount inherits it. -->
+         three-quarters on instead of lying on its side. Standing Mount sets its own (45 degrees). -->
     <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
     <SubParts>
       <SubPart Key="Chair" Ref="Unscience_WingWalker_Chair" />
@@ -165,6 +165,9 @@
   </Part>
 
   <Part Id="Unscience_WingWalker_Standing" Parent="Unscience_WingWalker_Seated" DisplayName="Standing Mount">
+    <!-- Its own icon turn: upright like the seat, spun 45 degrees about the part's up axis and tipped 25 degrees
+         toward eye level, so the two boot straps read as open loops rather than flat arcs. -->
+    <ThumbnailRotation X="-1.5708" Y="-0.7854" Z="1.1345" />
     <SubParts Modify="Extend">
       <SubPart Key="Chair" Ref="Unscience_WingWalker_FootStraps" Modify="Patch" />
       <SubPart Key="Headrest" Ref="Unscience_WingWalker_Empty" Modify="Patch" />

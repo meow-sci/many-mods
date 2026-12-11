@@ -147,12 +147,13 @@ internal static class NativeXmlAssertions
         object wingWalkerTag = decoded.Single(item => item.Tag == "EditorTagDef" && item.Id == "Wing Walker").Value;
         Require((bool)GetMember(wingWalkerTag, "FaceSnapBlacklist")! && !(bool)GetMember(wingWalkerTag, "NotaCategory")!,
             "the Wing Walker tag is a listed editor category that keeps a grabbed mount from face-snapping");
-        foreach (object part in new[] { seated, standing })
+        foreach (var (part, y, z, what) in new[] { (seated, -0.9599, 1.5708, "the seat, 35 degrees off side-on"),
+                     (standing, -0.7854, 1.1345, "the straps, 45 degrees off and tipped toward eye level") })
         {
             object? turn = GetMember(part, "_thumbnailRotationRaw");
             Require(turn != null && Near(Number(GetMember(turn, "X")), -1.5708)
-                && Near(Number(GetMember(turn, "Y")), -0.9599) && Near(Number(GetMember(turn, "Z")), 1.5708),
-                "both part icons stand upright, three-quarters on (ThumbnailRotation, inherited by Standing Mount)");
+                && Near(Number(GetMember(turn, "Y")), y) && Near(Number(GetMember(turn, "Z")), z),
+                $"the part icon stands {what} upright (ThumbnailRotation)");
         }
 
         object[] seatedSubParts = Items(GetMember(seated, "SubPartInstances")).ToArray();

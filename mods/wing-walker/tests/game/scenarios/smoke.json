@@ -134,8 +134,8 @@
         "path": "ww.parts.standing.thumbnailRotation",
         "equals": [
           -1.5708,
-          -0.9599,
-          1.5708
+          -0.7854,
+          1.1345
         ]
       }
     },
