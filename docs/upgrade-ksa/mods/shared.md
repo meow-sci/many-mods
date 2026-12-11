@@ -2,7 +2,7 @@
 type: Touchpoint Map
 title: shared game touchpoints
 description: Game touchpoints of every source-shared module under shared/ and which mods compile each; the riskiest seam is ProjectedDecals' screen-space decal pass, which samples the g-buffer normals and the D32S8 scene depth after a scene resolve (Influenced: colour-only, before the blooms; graffiti: the final one, with depth) and compiles its GLSL against the game's live shader includes.
-tags: [ksa, upgrade, shared, renderer, shaders, parts, iva, camera, ui, input, profiler, lifecycle, runtime]
+tags: [ksa, upgrade, shared, renderer, shaders, parts, iva, camera, ui, menu, input, profiler, lifecycle, runtime]
 resource: ../../../shared/
 verified_build: 2026.12.7.6067
 verified_how: [compile, host-checks, in-game]
@@ -14,12 +14,13 @@ status: stable
 
 `shared/` holds code compiled into several mods as source (`<Module>.props` imports, never a shared DLL). A
 shared module has no release of its own: a break here is a break in every consumer, and a fix here must be
-rebuilt and released by every consumer. Seven modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
+rebuilt and released by every consumer. Eight modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
 pass after the scene resolve, runtime-compiled GLSL against `Content/Core/Shaders/Common/*`, g-buffer normals,
 scene depth; fails loudly at shader compile, silently when the frame order, a target or a layout moves),
 **IvaRendering** (clears `PartModelModule.Template.Internal`; goes inert or over-reveals silently),
 **IvaCamera** (replaces the IVA controller through a protected setter and patches a private seat test),
-**KsaAbstractions** (`HotkeyGuard` on `GameSettings.OnKeyAll`), **GameProfiler**, **MediaLibrary** (console
+**KsaAbstractions** (`HotkeyGuard` on `GameSettings.OnKeyAll`), **ModsMenu** (every multi-entry mod menu, a
+postfix on `Program.DrawProgramMenusHook()` merging into StarMap's Mods menu), **GameProfiler**, **MediaLibrary** (console
 style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies in StarMap's load contexts).
 
 ## Consumers
@@ -33,6 +34,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | GameProfiler | `mods/influenced` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
+| ModsMenu | `mods/purr2d2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/wobbly-windows` | `mods/wobbly-windows/tests/WobblyWindows.Checks.csproj` (compiles the mod sources) |
 
 # Fast path
 
@@ -43,6 +45,9 @@ dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, k
 dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
 dotnet build mods/wing-walker/WingWalker.slnx -c Release
 dotnet build mods/purr2d2/Purr2D2.slnx -c Release
+dotnet build mods/purrtty/purrTTY.slnx -c Release                 # ModsMenu
+dotnet build mods/sky-fawkes/SkyFawkes.slnx -c Release             # ModsMenu
+dotnet build mods/wobbly-windows/WobblyWindows.slnx -c Release     # ModsMenu
 
 # game-free checks that link shared sources
 dotnet run -c Release --project mods/influenced/tests/Influenced.Tests
@@ -123,6 +128,19 @@ It is not in the repository yet.
 | `MediaLibrary/LibraryFileBrowser.cs` | `ConsoleStyle.BeginWindow(id, title, signature, ref open, initialSize, flags)` (no-collapse overload), `BeginBody/EndBody`, `BeginFooter/EndFooter`, `ConsoleWidgets.*`; own `SetNextWindowSizeConstraints` (kept by the 6053 pre-`Begin` clamp) | imgui | `KSA/ConsoleStyle.cs`, `KSA/ConsoleWidgets.cs` | compile | low |
 | `MediaLibrary/SharedFileLibrary.cs` | none (filesystem only) | typed-call | - | compile | low |
 
+## Menus (ModsMenu)
+
+StarMap 0.5.4's `IModMenuService.AddModMenuItem` adds only a plain item to its Mods menu, so a mod with several
+entries draws `Mods > <Mod> > entries` through this module; one-action mods (floaty-mcfloatface, influenced,
+wing-walker) use the service instead and are not listed here.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `ModsMenu/ModsMenu.cs:Install` | `Program.DrawProgramMenusHook()` (public, instance, empty; `AccessTools.Method(..., Type.EmptyTypes)`, throws `MissingMethodException` if gone or static) postfix under the consumer's Harmony id; called inside every menu bar after the game's own menus (main window first, then camera windows) | harmony-postfix | `KSA/Program.cs` (`DrawMenuBar`, the `DrawProgramMenusHook()` call site) | patch-install | medium |
+| `ModsMenu/ModsMenu.cs:AfterProgramMenus` | Merges into StarMap's `Mods` menu (`ImGui.BeginMenu(new ImString("Mods"))` from a prefix on the same hook, drawn only when an item is registered): Dear ImGui appends to a menu begun under the same label in the same window; the label must stay `"Mods"` | lifecycle | `repos/starmap` `StarMap.Core/UI/ModMenu.cs` | wrong-draw (a second Mods menu) | medium |
+| `ModsMenu/ModsMenu.cs:AfterProgramMenus` | `ImGuiHelper.BeginMenu(ImString, bool)` for the Mods and mod headers (pins the popup to the bar's viewport, caps its height); `Program.HoveredViewport` as `IGameViewportLifecycle.SetMenuBarInUse(true)` while Mods is open (what the game's own menus do; else an auto-hiding bar closes under the pointer) | typed-call | `KSA/ImGuiHelper.cs`, `KSA/IGameViewportLifecycle.cs`, `KSA/Program.cs` (`HoveredViewport`, `DrawMenuBar`) | silent-inert | low |
+| `ModsMenu/ModsMenu.cs` (test state) | `ImGui.GetFrameCount()`, `ImGui.GetItemRectMin/Max()` after each header (`ModsHeader`, `ModHeader`, `HeaderFrame`, `OpenFrame`, read by wobbly-windows' `wobble.state`) | imgui | `Brutal.ImGuiApi/ImGui.cs` | silent-inert | low |
+
 ## Profiler (GameProfiler)
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
@@ -148,8 +166,10 @@ Open this map when the changelog or diff shows any of:
   `GBuffer.glsl`; `GridFrag` in `DefaultAssets.xml`.
 * Parts and IVA: interiors, IVA, internal, portraits, `PartModel`, `PartTreeRenderData`, `PartTree` compose,
   aero voxels; `KSA/IVASeat.cs`, `KSA/IVAController.cs`, `KSA/GameViewport.cs`.
-* Input and UI: key dispatch, text input, `GameSettings.OnKeyAll`, `ConsoleStyle`/`ConsoleWidgets`, profiler.
-* A new StarMap release or a .NET runtime change (RuntimeBootstrap).
+* Input and UI: key dispatch, text input, `GameSettings.OnKeyAll`, `ConsoleStyle`/`ConsoleWidgets`, profiler;
+  the menu bar (`DrawMenuBar`, `DrawProgramMenusHook`, `ImGuiHelper.BeginMenu`, `SetMenuBarInUse`) for ModsMenu.
+* A new StarMap release or a .NET runtime change (RuntimeBootstrap); a StarMap change to its Mods menu (label,
+  hook, or a submenu API that would let ModsMenu go) for ModsMenu.
 
 # In-game acceptance
 
@@ -166,6 +186,8 @@ No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
 * KsaAbstractions: typing in a mod text field fires no game hotkey; the console still opens.
 * GameProfiler: Influenced `game-profiler` scenario rows appear with the profiler open.
 * RuntimeBootstrap: purr2d2 and unscience log `Runtime networking: ready`.
+* ModsMenu: wobbly-windows `menu` (reads the header rects the module records), sky-fawkes `mods-menu` (also
+  with the menu bar set to hide itself); by hand, Mods > purr2d2 and Mods > purrTTY open and their entries work.
 
 # Upgrade history
 

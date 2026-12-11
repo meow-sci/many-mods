@@ -48,6 +48,7 @@ Each module documents itself in `shared/<Module>/README.md`. Current modules:
 * `shared/GameProfiler` - a mod's own rows in KSA's in-game profiler, main thread and GPU (influenced; purrtty and sky-fawkes still carry older copies).
 * `shared/IvaRendering` - drawing IVA interiors from outside: `IvaForceRender` for every vehicle (unscience's Kitchen Sink switch, public in `MeowSci.KsaAbstractions.dll`), `VehicleInteriorRender` for chosen vehicles only (floaty-mcfloatface, which also offers the every-vehicle switch).
 * `shared/IvaCamera` - the IVA free camera (`IvaCameraUnlock`, `UnlockedIvaController`), lifted out of unscience's Kitchen Sink for floaty-mcfloatface; each consumer supplies its vehicle lookup, and Kitchen Sink adds its save participant.
+* `shared/ModsMenu` - a mod's submenu inside StarMap's Mods menu (`Mods > <Mod> > entries`) for mods with several menu entries (purr2d2, purrtty, sky-fawkes, wobbly-windows); one-action mods use StarMap's `IModMenuService.AddModMenuItem` instead. No mod draws a top-level menu of its own.
 * `shared/MediaLibrary` - the copy-on-import file catalog and ImGui file browser (unscience's PNG/GLB/sound libraries, influenced's brand folders). Public types: unscience uses them across its own assemblies.
 
 When adding a module, list it here.

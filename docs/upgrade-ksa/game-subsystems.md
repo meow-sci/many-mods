@@ -80,7 +80,7 @@ not to format and pass changes. Validate mod shaders with the game's own shaderc
 |---|---|---|
 | ImGui binding | `cmp` the `Brutal.ImGui*.dll`; `Brutal.ImGuiApi/ImGuiContext.cs`, `Internal/ImGuiWindow.cs`, draw-data types; `ImGuiBackendVulkanImpl.RenderState` | wobbly-windows (native draw data), purrtty (draw callback) |
 | Gauges | `GaugeCanvas.IsVisibleInAll`, `GaugeComponent.IsContextVisible` | unscience (Iron Man transpiler) |
-| Game windows and menus | `KSA/ConsoleStyle.cs` (5968 collapse, 6053 clamp), `ConsoleWidgets.cs`, `ImGuiWindow.cs`, `ImGuiHelper.cs`, `Program.DrawProgramMenusHook`, `DrawMenuBar`, `ConsoleWindow.Print` | every mod with a window or menu; wobbly-windows (window internals) |
+| Game windows and menus | `KSA/ConsoleStyle.cs` (5968 collapse, 6053 clamp), `ConsoleWidgets.cs`, `ImGuiWindow.cs`, `ImGuiHelper.cs`, `Program.DrawProgramMenusHook`, `DrawMenuBar`, `ConsoleWindow.Print` | every mod with a window or menu (multi-entry menus through `shared/ModsMenu`); wobbly-windows (window internals) |
 | Input | `Program.OnKey` dispatch order, `DispatchKeyEvent`, `GameSettings.OnKeyAll`, `InputAction`, `KfsTextBoxWidget.IsTyping` (5972), `Program.OnMouseButton` / `OnCursorPos` | shared (KsaAbstractions HotkeyGuard: influenced, unscience, wing-walker), purrtty, wobbly-windows, blasto |
 | Frame lifecycle | `Program.OnFrame` order, `PrepareImGui`, `PostRender`, `OnDrawUiConsole`, `ImGui.Render` / `NewFrame` call sites | wobbly-windows, purrtty, sky-fawkes, blasto |
 | Shutdown and process | `Program.Dispose` order, `ImGuiBackend.Shutdown`, `Environment.Exit` / `Process.Start` sites (the game relaunches itself) | blasto (GPU cleanup), wobbly-windows, purrtty (pty shells) |
