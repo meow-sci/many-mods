@@ -23,7 +23,8 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 
 ## Compatibility
 
-* [Compatibility and integration map](COMPATIBILITY.md) - Every KSA, StarMap and Harmony seam Purr2D2 depends on, audited against the pinned KSA 2026.11.25.5949 snapshot.
+* [Compatibility and integration map](COMPATIBILITY.md) - Every KSA, StarMap and Harmony seam Purr2D2 depends on, audited against the pinned KSA 2026.12.7.6067 snapshot.
+* [KSA 6067 compatibility review](ksa-6067-compatibility.md) - What KSA 2026.11.25.5949 → 2026.12.7.6067 changed for Purr2D2 (deferred g-buffer, reflection-probe state bit, collider meshes in the shared buffers, clutter sweeps), the fixes, and what was verified offline.
 
 ## Validation
 

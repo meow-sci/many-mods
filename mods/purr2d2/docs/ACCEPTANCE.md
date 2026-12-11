@@ -1301,3 +1301,13 @@ Use disposable save copies and preserve installed settings.json, every per-save 
 - [ ] Sabers in water, under clouds, rings and exhaust plumes near the sun: the sun disc/flare still dims for native transparencies, and the additive blade does not dim it.
 - [ ] Repeated forced mesh-arena growth on 5949 with RT off/on, IVA, resize/rebuild, thumbnails and secondary views, with Vulkan synchronization validation and debug utils enabled.
 - [ ] Unscience co-load in both orders with same-system and swap loads.
+
+## KSA 2026.12.7.6067 upgrade (2026-12-11)
+
+Upgrade from 5949. Findings, fixes and the exact offline verification are in the [KSA 6067 compatibility review](ksa-6067-compatibility.md); the touchpoint catalog is the repository map `docs/upgrade-ksa/mods/purr2d2.md`. Release build, all managed and host checks, real 6067 clutter and structural stock meshes, and shader compiles with the game's shaderc passed. glslangValidator was not available. **Native acceptance pending**: no 6067 game session was run.
+
+- [ ] Aero-effects overlay over flying fragments (collider meshes in the shared buffers), with Vulkan validation.
+- [ ] Forced mesh-arena growth with RT off/on, thumbnails and secondary views.
+- [ ] Sliced clutter tint and foliage in the deferred main view, a secondary view and with vessel reflections enabled.
+- [ ] Blades/water/lights on D32S8 targets; save, reload and system switch.
+

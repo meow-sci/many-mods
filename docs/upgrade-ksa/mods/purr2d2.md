@@ -1,0 +1,196 @@
+---
+type: Touchpoint Map
+title: purr2d2 game touchpoints
+description: Where Purr2D2 (lightsabers, slicing, Furce, capes, somersaults) meets KSA - about seventy Harmony hooks and transpilers, private physics/clutter/save fields, the shared mesh buffers it grows at runtime, native PartModel shader rewrites, the saber/water render passes and generated part content; its riskiest surface is runtime mesh growth and anything that writes into the native shared mesh buffers.
+tags: [ksa, upgrade, purr2d2, rendering, shaders, render-targets, pre-pass, deferred, viewports, part-rendering, aero, ground-clutter, lights, particles, vehicles, physics, kittens, eva, saves, audio, input, lifecycle, imgui]
+resource: ../../../mods/purr2d2/
+verified_build: 2026.12.7.6067
+verified_how: [compile, host-checks]
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T18:00:00Z }
+status: stable
+---
+
+# Summary
+
+Purr2D2 gives EVA kittens lightsabers and the Furce: it slices stock parts and ground clutter into new
+runtime parts (generated GLB/XML fragments registered into the live `ModLibrary`, uploaded into a private
+arena inside the game's shared mesh buffers, given native colliders, mass and debris status), grabs and throws
+vehicles and clutter through Bepu, draws HDR blades, lights and water glow with its own pipelines, animates
+kittens (poses, somersaults, capes) through avatar animation processors, and keeps per-kitten choices in a save
+sidecar. Most hooks are resolved and checked before patching and fail closed with a `[purr2d2] ... unavailable`
+log line, leaving native behaviour; transpilers refuse and return the incoming IL; runtime mesh growth refuses
+unless five rendering module MVIDs match the audited build. What does **not** fail closed: shader rewrites
+whose anchors survive but whose meaning moved (draws wrong), native state-bit or struct-layout reuse, and any
+game code that starts reading the shared mesh buffers or mesh colliders differently (GPU reads of garbage, device
+loss). The riskiest seam is the shared mesh buffers: runtime growth (`src/Rendering/NativeMeshGrowth*`) and every
+native consumer of `DeviceMeshInterleaved` (raster, RT, thumbnails, and since 6005 the aero voxelizer).
+
+Durable data: generated fragments live in `Generated/Slices` under the user's game data and are referenced by
+saves by id. Never delete or regenerate them in an upgrade; normalise old XML in memory (`FragmentContentSource`).
+
+# Fast path
+
+```sh
+dotnet build mods/purr2d2/Purr2D2.slnx -c Release
+export KSA_DLL_DIR=../ksa-game-assemblies/current/dll
+export KSA_DEPENDENCY_DIR="<installed game folder>"   # snapshot lacks Microsoft.Extensions.Logging.Abstractions (6067)
+python mods/purr2d2/tools/check_fragment_templates.py   # frame/input/save hooks, water ABI, env lights, fragment XML vs real KSA
+python mods/purr2d2/tools/check_mesh_growth_host.py     # growth contract + MVID gate + shared-buffer readers (real IL)
+python mods/purr2d2/tools/check_force_host.py           # clutter/Bepu private fields, contact callbacks
+python mods/purr2d2/tools/check_clutter_coverage_hooks.py
+python mods/purr2d2/tools/check_clutter_tint.py <Content/Core>   # tint/foliage rewrites of the real shaders (needs glslangValidator)
+python mods/purr2d2/tools/check_saber_shaders.py        # needs glslangValidator
+dotnet run --file mods/purr2d2/tools/inspect_host.cs -- "$KSA_DLL_DIR/KSA.dll" mods/purr2d2/bin/Release/net10.0/Purr2D2.dll   # render/frame/save call orders
+python mods/purr2d2/tools/check_cape_cloth.py
+python mods/purr2d2/tools/check_clutter_slices.py "<installed>/Content/Core"   # needs the game's GLBs
+python mods/purr2d2/tools/check_stock_slices.py --structural "<installed>/Content/Core"
+python mods/purr2d2/tools/validate.py --run-tests --stage artifacts/stage/purr2d2
+python tools/release/validate-stage.py artifacts/stage/purr2d2 --mod-id purr2d2 --project mods/purr2d2/Purr2D2.csproj
+harness/ksa-agent --mod purr2d2 launch --build && harness/ksa-agent --mod purr2d2 run smoke
+```
+
+The CI `checks:` block in `.github/workflows/purr2d2.yml` runs the same set. Without glslangValidator, the game's
+own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record).
+
+# Touchpoints
+
+## Loader, content and lifecycle
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Mod.cs` | StarMap `BeforeMain` / `AllModsLoaded` / unload attributes | lifecycle | StarMap.API | patch-install | medium |
+| `src/Rendering/FragmentContentSource.cs` | `ContentLoader.ReadSource` postfix (before `PrepareAll`), private `_bootSource`; `ModLibrary.LoadAll` no-arg postfix | harmony-postfix, reflection-string | `KSA/ContentLoader.cs`, `KSA/ModLibrary.cs` | silent-inert (saved fragments missing) | high |
+| `src/Rendering/FragmentTemplateLoader.cs`, `FragmentAssetWriter.cs` | Part/SubPart/PartModel/Collider/`ConvexHull`/`CustomMass` XML, `DataReference<T>` Ref/Value, `TransformDataReference<SubPartTemplate>`, wrapped Components/Colliders/SubParts/InertMasses, `TagTable` | xml-schema | `KSA/PartTemplate.cs`, `SubPartTemplate.cs`, `ColliderModule.cs`, `Content/Core/Core*Assets.xml` | save-format, crash on load | high |
+| `src/Rendering/FragmentAssetRegistration.cs` | runtime `ModLibrary` registration of mesh/part/subpart rows, `OnDataLoad` order | typed-call | `KSA/ModLibrary.cs`, `AssetBundle.cs` | silent-inert | medium |
+| `src/Runtime/GameHooks.cs` | `Part` public constructors (postfix on every chain; 5801 added the save-root ctor) | harmony-postfix | `KSA/Part.cs` | silent-inert (repair picker) | medium |
+| `src/Runtime/GameHooks.cs` | `Program.OnGameLoaded` postfix, `Universe.DeserializeSave` prefix (`Priority.Last`), `Program.Dispose` prefix, `SaveSystemRestart.RestartInto` prefix | harmony-prefix/postfix | `KSA/Program.cs`, `Universe.cs`, `SaveSystemRestart.cs` | silent-inert | medium |
+| `src/Runtime/DroppedSaberBody.cs` | `ModLibrary.Get<PartTemplate>("Purr2D2_DroppedHilt")`, private `Vehicle._threadWorkerUpdateState`, `AdoptSeparatedVehicle` | content-id, reflection-string | `KSA/Vehicle.cs`, `Assets/purr2d2.xml` | crash on drop | high |
+| `src/Runtime/DroppedHiltArrivals.cs` | private `ArrivalService.Check(Tracked,double,long)` prefix | harmony-prefix, reflection-string | `KSA/ArrivalService.cs` | silent-inert (hilt in visit log) | medium |
+| `src/Slicing/SliceJitWarmup.cs` | nested `IsolationBulkChanges`, `Dispose` lookups; warm-up graph of native bodies | reflection-string | `KSA/PartTree*.cs`, `Vehicle.cs` | silent-inert (first-cut hitch) | medium |
+
+## Frame lifecycle and input
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Runtime/GameHooks.cs` | `Program.PrepareFrame(double,double)` transpiler (sim-point after `MeowSci.Unscience`; needs order of `KfsIntegration.BeforeInputEvents`, cloth dispatch, `Editor?.UpdateAerodynamics`, `FlushDirtyDerived`) | transpiler | `KSA/Program.cs` | patch-install (refuses) | high |
+| `src/Runtime/GameHooks.cs` | `Program.OnFrameEditor`, `OnDrawUiThreadSafe`, `DrawProgramMenusHook` postfixes; `PartTree.FlushDirtyResourceManagers` delegate | harmony-postfix, reflection-string | `KSA/Program.cs`, `PartTree.cs` | silent-inert | medium |
+| `src/Runtime/GameHooks.cs` | `Program.OnMouseButton/OnCursorPos/OnScroll/OnFocus/OnKey`, `KittenEva.OnKey`, `ImGuiBackendGlfwImpl.OnMouseButton/OnScroll/OnCursorPos/OnKey` prefixes; native `PartPicking` runs after; `OnKey` reads `ConsoleWindow.IsOpen`/`KfsTextBoxWidget.IsTyping` early since 5972 | harmony-prefix | `KSA/Program.cs`, `KittenEva.cs`, `ImGuiBackendGlfwImpl.cs`, `KSA.Kfs/KfsTextBoxWidget.cs` | silent-inert (keys swallowed or leak) | medium |
+| `src/Runtime/*Menu*`, overlays | `ImGuiHelper.BeginMenu`, ImGui windows | imgui | `KSA/ImGuiHelper.cs`, `Brutal.ImGui*` | wrong-draw | low |
+
+## Part instance rendering and native PartModel shaders
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Rendering/ClutterTintShader.cs` | `ShaderModuleUtils.FromFile` prefix for `Shaders/Mesh/MeshIndirect.frag`, `MeshIndirectRaytraced.frag`, `MeshNormalIndirect.frag` (deferred g-buffer pre-pass), `ShadowPassNoPushCSM.vert`, `ShadowPassNoPush.vert` | harmony-prefix, shader-anchor | `RenderCore/ShaderModuleUtils.cs`, `Content/Core/Shaders/Mesh/*` | wrong-draw (fails closed to native look on anchor loss) | high |
+| `src/Rendering/ClutterSurfaceTint.cs` | anchor `vec3 sampledColor = gammaToLinear(texture(sampler2D(globalTextures[drawData.diffuseTextureIndex], textureSampler), inUv).xyz);`, `inStateFlags`, `inEmissiveColor`; PartModel state bits 0-13 native (13 = `RECEIVES_REFLECTION_PROBE`, 6016), tint marker bit 14, luminosity in bits 15-31 + RGB10 alpha | shader-anchor, struct-layout | `KSA/PartTreeRenderData.cs` (`StateBit`, `GetSharedBitFlags`), `Shaders/Mesh/MeshIndirect*.frag`, `PartHighlight.glsl` | wrong-draw (a new native bit at 14+ collides) | high |
+| `src/Rendering/ClutterFoliageSurface.cs` | anchors `PerDrawData drawData = perDrawStorageBuffer.Data[inDrawIndex];`, `layout(set = 2, binding = 1) uniform sampler textureSampler;`, the five `int *TextureIndex;` fields, `drawData.tfiTextureIndex >= 0`, pre-pass `rough = SpecularAaRoughness(worldNormal, rough);` + `outColor[GBUFFER_NORMAL_TARGET] = EncodeNormal(worldNormal);`, forward `return lightColor;` and the native sun cloud-shadow term | shader-anchor | `Shaders/Mesh/MeshIndirect.frag`, `MeshNormalIndirect.frag`, `Common/GBuffer.glsl` | wrong-draw | high |
+| `src/Rendering/ClutterFoliageMaterial.cs` | `PartModel.WriteInstancesToGpu(IViewport,int)` and `PartModelRaytracingData.WriteInstancesToGpu(PartModel,int,int)` transpilers; `PartModel.PerInstanceData.packing1` (80-byte struct, offset 72) | transpiler, struct-layout | `KSA/PartModel.cs`, `KSA.Rendering.Raytracing/PartModelRaytracingData.cs` | wrong-draw | high |
+| `src/Rendering/RuntimeFragmentAssets.cs` | `PartModel.WriteInstancesToGpu(IViewport,int)` prefix (rewrites `ViewportData.InstanceList` filled by `PartTreeRenderData.Compose`) and private `PartModel.AddInstance(PerInstanceData,PerInstanceDent,IViewport,int)` prefix (RT IVA); state bits 6 (no emissive) / 7 (add emissive color) on caps | harmony-prefix, struct-layout | `KSA/PartModel.cs`, `PartTreeRenderData.cs`, `MeshNormalIndirect.frag` `addEmissiveColor` | wrong-draw (caps cold) | high |
+
+## Shared mesh buffers, runtime growth and aero voxels
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Rendering/RuntimeFragmentAssets.cs:MakeDeviceMesh` | `DeviceMeshInterleaved` plain fields `HostMesh, HasNormal, HasUV, VertexStride, VerticesOffset, VerticesSize, IndexCount, IndexType, IndicesStride, IndicesOffset, IndicesSize` (32-byte pos/normal/uv, u32 indices); `DeviceMeshInterleaved.Shared` startup counters, `Build`/`Bind`/`Rebuild` | struct-layout, native | `KSA/DeviceMeshInterleaved.cs` (Planet.Render.Core assembly) | crash, GPU garbage | high |
+| `src/Rendering/RuntimeFragmentAssets.Async.cs:ColliderUploads` | `ColliderModule.Template.OnDataLoad` → `MeshReference.AddToInterleavedBuffers` (6005; no-op when `DeviceMeshesInterleaved != null`), `MeshColliderTemplate.Mesh` | lifecycle, typed-call | `KSA/ColliderModule.cs`, `MeshReference.cs` | crash, GPU garbage (counters advance, never uploaded) | high |
+| `src/Core/SliceMeshArena.cs`, `SliceMeshGrowth.cs`, `RuntimeFragmentAssets.Growth.cs` | arena reserved before `Shared.Build`; growth after settled frames | lifecycle | `KSA/Program.cs` startup, `ModLibrary.PrepareAll` | silent-inert (no growth) | high |
+| `src/Rendering/NativeMeshGrowthHost.cs` | MVID gate: KSA (both 6067 builds), Brutal.Vulkan, Brutal.Vulkan.Abstractions, Planet.Render.Core, Planet.Core; private `Device._queues`, `Queue._lock`, `RaytracePipeline._createInfo`, `_descriptorSet` | reflection-string, native | `Brutal.VulkanApi/Device.cs`, `Queue.cs`, `KSA.Rendering.Raytracing/RaytracePipeline.cs` | silent-inert (growth refused, message) | high |
+| `src/Rendering/NativeMeshGrowthBackend.cs`, `DedicatedMeshBufferAllocator.cs` | `RaytraceAllocator` device-address flag via `AllocationInfo.CreateInfo.Next`; usage: `StorageBufferBit` always (6005), device-address/AS-input only with RT; storage-buffer range limit | native | `KSA.Rendering.Raytracing/RaytraceAllocator.cs`, `DeviceMeshInterleaved.Shared.BuildBuffers` | crash, validation-error | high |
+| `tests/MeshGrowthHostChecks.cs` (contract) | every reader of the shared handles: raster draws, RT descriptors bindings 3/4, BLAS, `ThumbnailDynamic.Render`/`ThumbnailCreator.PreparePartThumbnails` (`KSA.Rendering.Thumbnails/`), `AeroVoxelizer.AreMeshBuffersReplaced` → `PrepareBuffers` → `ReplaceDescriptorSet`, `AeroVoxelSources.AddMesh` offsets | native | `KSA/AeroVoxel*.cs`, `KSA.Rendering.Raytracing/*`, `KSA.Rendering.Thumbnails/*` | crash (stale VkBuffer) | high |
+
+## Saber, water and light render passes
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Rendering/SaberRenderer.cs` | `SuperMeshRenderSystem.ClearBuckets` and `RenderTranslucencyPass` postfixes; `Program.UpdateRenderingResources` prefix; `Program.Dispose` | harmony-postfix/prefix, lifecycle | `KSA/SuperMeshRenderSystem.cs`, `Program.cs` (`RenderGame`, `RenderViewport`, `RenderEditor`) | wrong-draw | high |
+| `src/Rendering/SaberRenderer.cs` | live `RenderTarget` color/depth formats and samples (`B10G11R11UfloatPack32`, D32S8 since 6035, stencil attached when `HasStencil`), `ViewportType` Main/Secondary only (ReflectionProbe 6016 excluded), 128-byte push constants | pipeline-format | `KSA.Rendering/RenderTarget.cs`, `RenderImage.cs`, `ViewportRegistry.cs` | validation-error, wrong-draw | high |
+| `src/Rendering/SaberRenderer.Water.cs` | `OceanRenderer.PerformScreenCopy(CommandBuffer,IViewport)` postfix, `SunbloomRenderer.Render` prefix; private `_target`, `_depthCopyTarget` (R32SFloat), `_sharedOceanDataDescriptorSetLayout`, `_oceanDataDescriptorSetLayout`, `_sharedDataDescriptorSet`; `ModLibrary.Get<ShaderReference>("UnderwaterPostProcessCompute")` | harmony-postfix/prefix, reflection-string, descriptor-layout, content-id | `KSA.Rendering.Water.Rendering/OceanRenderer.cs`, `KSA/SunbloomRenderer.cs` | wrong-draw | high |
+| `Assets/Shaders/Content/Purr2D2/SaberWaterFragment.glsl` | includes native `Shared.glsl`, `Camera.glsl`, `Global.glsl` (6056 inserted `inverseViewProjection`; members read by name), `OceanFunctions.glsl`; native Global set bindings 0-2, ocean sets | shader-include | `Content/Core/Shaders/Common/*`, `Shaders/Ocean*` | validation-error (compile at load) | high |
+| `src/Rendering/SaberRenderer.cs` | `LightSystem.CreateLightInstance` after `ClearLights`, before uploads | typed-call | `Program.LightSystem` (`KSA/Program.cs`), `KSA.Rendering.Lighting/*` | silent-inert | medium |
+| `src/Rendering/EnvironmentLightingPatch.cs` | `ClusteredLightSystem.WriteForwardLights(IViewport, ref UboLightingData)` transpiler, private `_forwardCandidates`, `UboLightingData.MAX_FORWARD_LIGHTS` 8/16, `IViewport` getter; deferred resolve reads forward lights via `SampleMeshForwardLights` | transpiler, struct-layout | `KSA.Rendering.Lighting/ClusteredLightSystem.cs`, `KSA/UboLightingData.cs`, `PbrMaterial.frag` | patch-install (refuses, option off) | high |
+| `src/Rendering/SaberVfx.cs`, `DarkSaberSparks.cs`, `ForceCaptureBubble.cs` | own pipelines in the same pass | pipeline-format | as above | wrong-draw | medium |
+
+## Ground clutter
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Runtime/SliceClutterCoverageHooks.cs` | transpilers on `GroundClutterRenderer.OnFrame` and `BubbleClutterStatics.Update(…, double stepSeconds)`; `MultiCubeCellGrid.GetSweptCellsLoaded(double3,double3,double)`, `InstanceBounds` (6012; was `InstanceReach`/`GetOverlappingCellsLoaded`), mirrored `GatherKernel` point-sweep test; `ClutterEcotypePhysicalData.ReadbackGroundClutter` postfix + private `_idsGeneratedThisFrame`; `UnloadGroundClutter`/`InvalidateGeneratedClutter`/`Reallocate`/`ProcessPendingReallocations`/`Dispose` prefixes; `Universe.SyncGroundClutter(double)` | transpiler, reflection-string | `KSA/MultiCubeCellGrid.cs`, `BubbleClutterStatics.cs`, `GroundClutterRenderer.cs`, `ClutterEcotypePhysicalData.cs`, `ClutterSparseTextures.cs` | compile, silent-inert (sliced clutter reappears) | high |
+| `src/Force/ClutterForceNative.cs` | private `BubbleClutterStatics._statics, _dynamicBodies, _displacedBodyHandles, _pendingExclusions, _describedOriginPositionBub, _describedCelestial, _describedEcotypes, _instanceData`; nested `CellKey`, `ClutterPhysicalInstance`, `PendingHit`; `ClutterInstanceKey.EcotypeIndex/Cell`; `TryDisplaceInstance`; `Clear(ConstraintSim)` prefix; emitted delegates | reflection-string, field-injector | `KSA/BubbleClutterStatics.cs` | silent-inert (Furce/clutter cut off) | high |
+| `src/Force/ClutterForceTargets.cs` | `NarrowPhaseCallbacks.AllowContactGeneration` prefix with `ConstraintSim ___Sim` | field-injector | `KSA/NarrowPhaseCallbacks.cs` | patch-install | high |
+| `src/Cutting/ClutterSliceSourceCapture.cs`, `ClutterSliceNative.cs` | native clutter rows `PackedColor`, `PackedModifierColor`, GroundClutter `ClutterObject/LODs/LOD/Meshes/Mesh Ref`, `GroundClutterMaterial` Opacity/Thickness/DoubleSided | content-id, struct-layout | `Content/Core/GroundClutter/*.xml`, `KSA/ClutterEcotype*.cs` | wrong-draw | medium |
+
+## Vehicles, physics and workers
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Force/ForcePhysicsPatches.cs`, `src/Runtime/SomersaultMotionController.cs` | `Universe.PrepareVehicleWorkers(SimStep)` transpilers (both compose in either order), `Vehicle._threadWorkerUpdateState`, `Vehicle.PrepareWorker`, `PrepareCharacterWorkerState`, `KittenEva.UpdateLadderDetection`, `ManualControlInputs` | transpiler, reflection-string | `KSA/Universe.cs`, `Vehicle.cs`, `KittenEva.cs`, `VehicleUpdateState.cs` | silent-inert / wrong motion | high |
+| `src/Slicing/NativeSlicePhysics*.cs`, `NativeSliceIsolation.cs` | `Vehicle.Split`, `Part.Connection`/`PartTree.CreateFromNewPartTree`, `Vehicle.CreateVehicle`, `AdoptSeparatedVehicle`, `MarkAsDebris`, `ConvexHullColliderTemplate`, `CustomMass`, private `BodyRates` setter, incremental `PartTreeRenderData` (5939) | typed-call, reflection-string | `KSA/Vehicle.cs`, `PartTree*.cs`, `PartTreeRenderData.cs` | crash, wrong physics | high |
+| `src/Slicing/QuietSliceQuiescence.cs` | nested `UpdateModulesJob`, three `UpdateModules` call sites (transpilers), `PhysicsBubble.ApplySingleVehicleMotion`, `PartFailureEvent.Apply`, `PartFailure.Detect`, `PhysicsBubble.DetectStructuralFailure` prefixes | transpiler, reflection-string | `KSA/PhysicsBubble.cs`, `PartFailure*.cs`, `Vehicle.cs` | silent-inert (debris breaks up) | high |
+| `src/Runtime/SliceWorkerHooks.cs` | `JobScheduler.ExecuteJobs` prefix; `BepuWorkerDispatcher._pool`; `PhysicsBubble.BeginBubbleTerrainStep/UpdateBubbleTerrainBlocks/SnapOriginToLeader/FullPhysics(Un)ConstrainedStep`; `VehicleUpdateTask.TrimBubbles/AssignOrphanVehicles/MergeBubbles/BuildContactIslands/CommitIslandClearances/ReassignDivergentVehicles/SplitBubbles` | harmony-prefix, reflection-string | `Brutal.Concurrency.Jobs/JobScheduler.cs`, `KSA.Concurrency/BepuWorkerDispatcher.cs`, `KSA/VehicleUpdateTask.cs` | silent-inert (diagnostics) | medium |
+| `src/Force/ForceDebrisDeformation.cs` | `FxDeformation.CreateComponents` postfix | harmony-postfix | `KSA/FxDeformation.cs` | silent-inert | low |
+| `src/Capes/CapeCloth.cs` | native `ChuteBepuClothSolver` | typed-call | `KSA/ChuteBepuClothSolver.cs` | crash | medium |
+
+## Kittens, animation and capes
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Capes/CapeController.cs`, `src/Pose/*`, `src/Runtime/SaberRuntime.Kittens.cs` | private `KittenRenderable._characterAvatar` (field type checked in every consumer), `CharacterAvatar`, `CharacterModel.AnimProcessors`, `IAnimProcessor` order; `KittenRenderable.UpdateRenderData` postfix | reflection-string, harmony-postfix | `KSA/KittenRenderable.cs`, `CharacterAvatar.cs`, `AnimatedRenderable.cs` | silent-inert (no poses/cape) | high |
+| `src/Pose/SaberPoseMath.cs`, `SaberPoseController.Clash.cs` | rig bones `Shoulder_R`, `Elbow_R`, `Wrist_R`, `Chest_M`/`Spine1_M`, fingers; angry expression catalog | content-id | character GLBs (installed game), `KSA/CharacterExpressionsReference.cs`, `CatExpressionAnim.cs` | wrong-draw | medium |
+
+## Saves, audio and UI
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Runtime/KittenSaveHooks.cs` | `GameSave.Populate`, bool `UncompressedSave.Write`, private `UncompressedSave.ApplyLoaded`, `Universe.DeserializeSave(UniverseData)`, `Universe.LoadSystem(string)` (boot only), `Program.SwapSystem(SystemTemplate)` passive prefix | harmony-prefix/postfix, reflection-string | `KSA/GameSave.cs`, `UncompressedSave.cs`, `SaveSystemSwap.cs`, `Universe.cs` | save-format (sidecar mismatch) | high |
+| `src/Runtime/SaberDropHooks.cs` | `GameSave.Populate` prefix | harmony-prefix | `KSA/GameSave.cs` | save-format | medium |
+| `src/Audio/*`, `src/Rendering/SaberRenderer.cs` | `GameAudio.UpdateAudio(double)`/`Release` prefixes, `SoundBehavior`, `IChannel`, `SpatialAudio`; `Assets/Sounds.xml` ids | harmony-prefix, content-id | `KSA/GameAudio.cs`, `SpatialAudio.cs` | silent-inert, crash at shutdown | medium |
+
+# Watch signals
+
+* Changelog words: shared mesh buffers, interleaved, `AddToInterleavedBuffers`, collider, voxel, aero, BLAS,
+  raytracing, storage buffer, allocator, g-buffer, deferred, pre-pass, `PbrMaterial`, state flags / StateBit,
+  reflection probe, highlight, viewport count, depth/stencil format, MSAA, resolve, translucency, ocean, sunbloom,
+  global UBO, forward lights, clutter (cells, sweep, lookahead, sparse), Bepu, contact callbacks, split, debris,
+  structural failure, worker, `PrepareWorker`, EVA, avatar, animation processor, expression, save, system swap,
+  arrival, input/OnKey, kFS text box.
+* Decomp folders: `KSA/DeviceMeshInterleaved.cs`, `KSA/MeshReference.cs`, `KSA/AeroVoxel*.cs`,
+  `KSA.Rendering.Raytracing/`, `KSA/PartModel*.cs`, `KSA/PartTreeRenderData.cs`, `KSA/SuperMeshRenderSystem.cs`,
+  `KSA.Rendering/RenderTarget.cs`, `TargetImage.cs`, `KSA.Rendering.Water.Rendering/`,
+  `KSA.Rendering.Lighting/`, `KSA/BubbleClutterStatics.cs`, `KSA/MultiCubeCellGrid.cs`, `KSA/Universe.cs`,
+  `KSA/Vehicle.cs`, `KSA/PhysicsBubble.cs`, `KSA/Kitten*.cs`, `KSA/Character*.cs`, `KSA/UncompressedSave.cs`.
+* Shaders: `Shaders/Mesh/MeshIndirect.frag`, `MeshIndirectRaytraced.frag`, `MeshNormalIndirect.frag`,
+  `ShadowPassNoPush*.vert`, `Common/Global.glsl`, `GBuffer.glsl`, `PartHighlight.glsl`, ocean includes.
+* Modules: any MVID change of the five growth modules means the growth contract must be re-audited before
+  `NativeMeshGrowthHost.cs` is re-pinned (both shipped KSA.dll builds of 6067 differ only in compiler-generated
+  names; compare IL, not bytes).
+
+# In-game acceptance
+
+No purr2d2 scenario exists yet beyond `harness/scenarios/smoke.json`; slicing needs mouse gestures. Check by hand
+on Earth near trees and rocks, with Vulkan validation on when possible:
+
+1. Startup log has no `[purr2d2] ... unavailable` lines and no `requires the audited KSA` growth message.
+2. Slice a stock tank and a strut: fragments separate, carry native mass, and are debris; the aero-effects
+   overlay (voxelization) shows no garbage and no device loss while the fragments fly.
+3. Slice enough to force arena growth (settings shows growth), with RT off and on; thumbnails and the editor
+   still draw; no validation errors.
+4. Cut rocks and trees: sliced pieces keep the ground object's color in the main view and in a secondary view;
+   foliage cards are opaque-clipped and double-sided; the vessel reflection-probe option on does not tint them.
+5. Blades draw over water and atmosphere, glow under water, light the scene; extended lights option on/off.
+6. Furce lift/throw of clutter and vessels; somersault; clash pose; cape follows.
+7. Save, reload, switch system: choices, dropped hilts and generated fragments return; `Generated/Slices` intact.
+
+# Upgrade history
+
+* **2026.12.7.6067** (from 5949; record `../builds/2026.12.7.6067.md`): compile break in clutter coverage
+  (6012 swept cells, `InstanceBounds`, `stepSeconds`) fixed; clutter tint marker moved to bit 14 because 6016
+  took bit 13 for reflection probes; tint and foliage now also rewrite the deferred g-buffer pre-pass (6006/6041);
+  runtime collider meshes uploaded into the slice arena because 6005 put mesh colliders into the shared buffers
+  for the aero voxelizer; growth no longer refuses the always-present storage usage; growth re-pinned to the 6067
+  modules after re-auditing. Host checks updated (OnKey order, `SyncGroundClutter(double)`, 6056 camera UBO
+  offsets, resolve modes moved to attachments). Verified: Release build, host/managed checks, real 6067 clutter
+  and structural stock meshes, shaders compiled with the game's shaderc. Not run in game.
+* **2026.11.25.5949**: save window moved to `ApplyLoaded`/`SwapSystem`, arrival filter, ocean/Global set
+  bindings, incremental part-tree render data; managed/host checks only (mod's own `docs/ACCEPTANCE.md`).
+* **2026.11.16.5901**, **2026.11.10.5801**, **2026.10.25.5707**: see the mod's `docs/ACCEPTANCE.md` and
+  `docs/COMPATIBILITY.md` (content wrappers, `PrepareFrame` order, inverted mesh atlases, allocation flags).
