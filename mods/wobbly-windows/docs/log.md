@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-11 (console style)
+* **Update**: [Overview](overview.md) describes the settings window, now in the game's console style (`ConsoleStyle` shell, `MSC-WOB` signature, WOBBLE / WINDOWS / DIAGNOSTICS tabs). [Testing Wobbly Windows in the game](game-tests.md) adds the `settings-window` scenario, `wobble.state` `settingsUi`, `wobble.settings` `tab`, the window's new ImGui name `##WobblyWindows.Settings`, and the run where all nine scenarios pass.
+
 ## 2026-12-11 (Mods menu)
 * **Update**: The menu moved from its own top-level "Wobbly Windows" menu into StarMap's Mods menu (Mods > Wobbly Windows > Enabled, Settings) through `shared/ModsMenu`. [Testing Wobbly Windows in the game](game-tests.md) documents the new `wobble.state` menu fields (`modsHeader`, `modsOpen`) and the `menu` scenario's Mods-first path (not yet run live).
 

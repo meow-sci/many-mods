@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Wobbly Windows in the game
-description: The wobble.* bridge commands, what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all passing in game on KSA 2026.12.7.6067; menu rewritten for Mods > Wobbly Windows, not yet run live), and what a screenshot cannot show.
+description: The wobble.* bridge commands, what the smoke, settings-window, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all nine passing in game on KSA 2026.12.7.6067 with the console-style settings window), and what a screenshot cannot show.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T15:00:00Z }
@@ -32,13 +32,13 @@ ImGui's desktop coordinates, so scenarios pass them straight through with `${...
 
 | Command | Params | Result |
 | --- | --- | --- |
-| `wobble.state` | `resetCounters` | `loaded`, `attached` (main ImGui context hooked), `patches` (`PrepareImGui`, `DrawProgramMenusHook`, `Shutdown`, `OnKeyAll`: asked of Harmony now), `allPatched`, `faulted`, `fault`, `mode` (`waiting`, `ready`, `disabled`, `idle`, `wobbling`, `identity`, `fallback`), `status` (the Diagnostics text), `referenceGameBuild`, settings (`enabled`, `strength`, `frequency`, `damping`, `excludedWindows`, `identityOutput`, `settingsWindow`), last frame (`activeWindows`, `trackedWindows`, `eligibleWindows`, `outputLists`, `outputVertices`, `processingMs`, `published`), `peakOffset`, `counters` (`framesProcessed`, `framesPublished`, `framesWobbling`, `framesIdentity`, `framesFallback`, `guardCalls`, `guardConsumed`, `menuDraws`), `menu` (Mods > Wobbly Windows, from `shared/ModsMenu`: `drawn`, `modsHeader` (the Mods header in the menu bar), `modsOpen`, while Mods is open `header` (its Wobbly Windows entry), `open`, and while the submenu is open `enabledItem`, `settingsItem` centres) and `coverageMask` (`setting`, `activeThisFrame`, `builtFromPublished`). |
+| `wobble.state` | `resetCounters` | `loaded`, `attached` (main ImGui context hooked), `patches` (`PrepareImGui`, `DrawProgramMenusHook`, `Shutdown`, `OnKeyAll`: asked of Harmony now), `allPatched`, `faulted`, `fault`, `mode` (`waiting`, `ready`, `disabled`, `idle`, `wobbling`, `identity`, `fallback`), `status` (the Diagnostics text), `referenceGameBuild`, settings (`enabled`, `strength`, `frequency`, `damping`, `excludedWindows`, `identityOutput`, `settingsWindow`), `settingsUi` (while the settings window is shown: `frames` drawn since it opened, `tab` (`WOBBLE`, `WINDOWS`, `DIAGNOSTICS`), `preset` (`SUBTLE`, `CLASSIC`, `PLAYFUL`, or null when fine-tuned) and `items`, the centres of the open tab's controls: `tab0`..`tab2`, `preset0`..`preset2`, `enabled`, `reset`, `identity`, `close`), last frame (`activeWindows`, `trackedWindows`, `eligibleWindows`, `outputLists`, `outputVertices`, `processingMs`, `published`), `peakOffset`, `counters` (`framesProcessed`, `framesPublished`, `framesWobbling`, `framesIdentity`, `framesFallback`, `guardCalls`, `guardConsumed`, `menuDraws`), `menu` (Mods > Wobbly Windows, from `shared/ModsMenu`: `drawn`, `modsHeader` (the Mods header in the menu bar), `modsOpen`, while Mods is open `header` (its Wobbly Windows entry), `open`, and while the submenu is open `enabledItem`, `settingsItem` centres) and `coverageMask` (`setting`, `activeThisFrame`, `builtFromPublished`). |
 | `wobble.windows` | | Every root window seen last frame, as `wobble.window` describes it. |
 | `wobble.window` | `name`, `dx`, `dy`, `mark`, `resetPeak`, `placeX`, `placeY`, `exclude` | One window by part of its ImGui name: `id`, `name`, `eligible`, `blocked`, `excluded`, `dragging`, `active`, `offset` (largest displacement now, px), `peak` (largest since `resetPeak`), `pos`, `size`, `grab` (a title-bar point), `center`, `step1`..`step4` (a drag from `grab` by `dx`, `dy`, default 160, 80) and `moved` since `mark`. `placeX`/`placeY` move the window on the next frame; `exclude` edits the saved exclusion list as the settings window does. |
-| `wobble.settings` | `enabled`, `strength`, `frequency`, `damping`, `identityOutput`, `window`, `reset`, `save` | Changes settings as the Mods > Wobbly Windows menu and settings window do (saved half a second later), then returns `wobble.state`. `identityOutput` is the Diagnostics check box and is not saved. |
+| `wobble.settings` | `enabled`, `strength`, `frequency`, `damping`, `identityOutput`, `window`, `tab`, `reset`, `save` | Changes settings as the Mods > Wobbly Windows menu and settings window do (saved half a second later), then returns `wobble.state`. `identityOutput` is the Diagnostics tab's Identity Output toggle and is not saved; `tab` opens `wobble`, `windows` or `diagnostics`. |
 | `wobble.keyguard` | | Sends a release of the unbound key F25 through the patched `GameSettings.OnKeyAll` (the first step of the game's key dispatch) and returns `wantTextInput`, `consoleOpen`, `guardExpected`, `guardRan`, `guardConsumed`, `consumed`. |
 
-Window names: this mod's settings window is `WobblyWindows.Settings`. KSA's `ImGuiWindow` subclasses are named
+Window names: this mod's settings window is `##WobblyWindows.Settings` (a `ConsoleStyle` window: its name is `##` + its id; find it by `WobblyWindows.Settings`). KSA's `ImGuiWindow` subclasses are named
 `##<full type name>_<n>` (`VehicleMissionPlannerWindow`, `DestinationBrowserWindow`, `KfsEditorWindow`). Celestial
 and vehicle info windows are `##<id>Celestial`.
 
@@ -59,6 +59,7 @@ method=Toggle`) when that assertion fails.
 | Scenario | Takes | Proves |
 | --- | --- | --- |
 | `smoke` | ~2 s | The shared smoke steps, plus: the mod attached, each of the four Harmony patches installed (asked of Harmony), no fault, `referenceGameBuild` 2026.12.7.6067, frames processed, the Mods menu drawn in the menu bar. |
+| `settings-window` | ~8 s | The console-style settings window: opened by `wobble.settings` and placed at (200, 30), it draws (`settingsUi.frames` at least 5), opens on WOBBLE showing PLAYFUL (the defaults), is eligible and not blocked. Then, clicking at the centres in `settingsUi.items`: SUBTLE sets 0.55 / 0.7 and the strip shows SUBTLE; the Wobble toggle turns the effect off (mode `disabled`) and on; WINDOWS opens with at least one eligible window; DIAGNOSTICS opens and its Identity Output toggle turns the check on and off; Reset Preferences on WOBBLE restores 1.5 (PLAYFUL); the title strip's X closes the window. Pictures `console-wobble-tab`, `console-wobble-off`, `console-windows-tab`, `console-diagnostics-tab`. |
 | `drag` | ~16 s | Opens the settings window at (240, 40) and drags its title bar in four steps with the button held. Mid-drag: `dragging`, `peak` over 2 px, mode `wobbling`, lists substituted, `published` and `coverageMask.builtFromPublished`; picture `mid-drag`. After release and 3 s: not active, offset under 0.1 px, moved over 20 px, mode `idle`, nothing published, no fallback. Then Subtle (0.55, 4 Hz, 0.7) and Classic (1, 3.2 Hz, 0.48) drags; the defaults are Playful's (1.5, 2.7 Hz, 0.36). |
 | `controls` | ~13 s | Effect disabled: a drag moves the window but nothing is published and the peak stays 0. Excluded window: not eligible, no wobble, then included again. Screen edge (x = 0): not eligible. Paused (`time.set 0`): a drag still wobbles (UI clock). |
 | `identity` | ~3 s | Identity output check with the vessel in view and the simulation paused: mode `identity`, lists copied, frames published, no fallback, the mask built from the published lists. Compare `identity-on` with `identity-off-after` using `harness/ksa-agent image diff`. `identity-off-before` is taken while the camera is still settling after `camera.orbit`, so it differs everywhere. |
@@ -69,7 +70,12 @@ method=Toggle`) when that assertion fails.
 
 # Last live run
 
-2026-12-11, Windows 11, KSA 2026.12.7.6067, harness profile `low`, after a fresh launch. The table is the full run
+2026-12-11 (console style), Windows 11, KSA 2026.12.7.6067, profile `low` at 1920x1080, fresh launch: all nine
+scenarios passed with the console-style settings window: `smoke` 35/35, `settings-window` 102/102, `controls`
+138/138, `drag` 134/134, `identity` 44/44, `menu` 98/98, `collapse` 150/150, `typing` 56/56, `themed-windows`
+153/153. The mid-drag pictures show the console shell (bezel, title strip, body, footer) skewing as one piece.
+
+Earlier, 2026-12-11, Windows 11, KSA 2026.12.7.6067, harness profile `low`, after a fresh launch. The table is the full run
 before the move into StarMap's Mods menu. After the move, the same day, `smoke` (35/35), `menu` (98/98, through
 Mods > Wobbly Windows) and `drag` (134/134) passed again on a fresh launch.
 
