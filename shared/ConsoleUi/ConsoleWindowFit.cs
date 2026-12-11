@@ -25,8 +25,13 @@ internal sealed class ConsoleWindowFit
     /// <summary>The smallest fitted height, in font heights.</summary>
     public float MinHeightEm { get; init; } = 16f;
 
-    /// <summary>Fit the window to its content on the next frame that has a measurement.</summary>
-    public void Request() => _pending = true;
+    /// <summary>Fit the window to its content once the body has been measured again. The measurement taken before the
+    /// request is dropped: called at the top of a frame (a tab change noticed late), it was of the old tab.</summary>
+    public void Request()
+    {
+        _pending = true;
+        _content = 0f;
+    }
 
     /// <summary>The size and condition to hand <c>ConsoleStyle.BeginWindow</c>: the fitted size once (with
     /// <see cref="ImGuiCond.Always"/>) after a request, otherwise <paramref name="initial"/> on first use.</summary>
