@@ -20,6 +20,8 @@
     <UseStarMapApi>true</UseStarMapApi>
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/Harness/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Logging;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Brutal.Memory;Brutal.Interop;Brutal.Concurrency;Brutal.Render.Common;Brutal.ShaderC;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core" />

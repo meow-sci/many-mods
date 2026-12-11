@@ -12,3 +12,7 @@ Read the root `AGENTS.md` first. Then `docs/index.md` (this mod's bundle).
   the touchpoint map `docs/upgrade-ksa/mods/blasto.md` (repository root), which replaces the standalone repository's
   `upgrade-ksa` skill; then `docs/INTEGRATION.md` and the latest `docs/ksa-*-compatibility.md`.
 - No glslc on Windows: see that map's Fast path for compiling the shader transforms with the game's own shaderc.
+- In game: `harness/ksa-agent --mod blasto launch --build`, then `run smoke` and the scenarios in
+  `tests/game/scenarios/` (`reflections` needs `--profile blasto-reflections`); `docs/game-tests.md`. A player-facing
+  change extends the scenario that proves it and, when a picture cannot show it, `blasto.state` (`src/Mod.Agent.cs`).
+  Window buttons go through `Mod` methods shared with the `blasto.*` commands; keep them shared.

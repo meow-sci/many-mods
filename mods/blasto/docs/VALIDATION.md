@@ -43,7 +43,9 @@ Version **0.1.3** changes appearance and tuning. The defaults now use 3× displa
 
 ## In-game acceptance
 
-Use the pinned build (`build/ksa-game-assemblies.env`), a known working StarMap installation and a test save. Record screenshots and frame-time comparisons before calling this release visually validated.
+Scripted first: the harness scenarios in [game-tests.md](game-tests.md) cover the Luna test mark, exhaust marks and
+dust, pipeline rebuilds with tessellation and wireframe, live tuning, save/load, reflection probes and the window;
+that page also lists which rows below are still by eye or not scripted. Use the pinned build (`build/ksa-game-assemblies.env`), a known working StarMap installation and a test save. Record screenshots and frame-time comparisons before calling this release visually validated.
 
 | Check | Expected result |
 | --- | --- |

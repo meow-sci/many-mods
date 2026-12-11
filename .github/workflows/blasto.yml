@@ -9,6 +9,7 @@ on:
       - 'mods/blasto/**'
       - '!mods/blasto/docs/**'
       - '!mods/blasto/CHANGELOG.md'
+      - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

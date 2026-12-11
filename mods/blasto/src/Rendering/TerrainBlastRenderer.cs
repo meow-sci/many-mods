@@ -49,6 +49,8 @@ public sealed class TerrainBlastRenderer : IDisposable
     public long BuildFailures { get; private set; }
     public long RenderCalls { get; private set; }
     public long DescriptorBinds { get; private set; }
+    /// <summary>Renders that ran with Blasto's pipelines and set; each must reach the one patched bind (diagnostics, test harness).</summary>
+    public long SwappedRenders { get; private set; }
     public string Status { get; private set; } = "Waiting for terrain renderer";
     public string GpuCapabilitiesSummary { get; private set; } = "Waiting for terrain device limits";
 
@@ -193,6 +195,7 @@ public sealed class TerrainBlastRenderer : IDisposable
         var diagnostics = owner._views[inViewport.ShaderSlot];
         diagnostics.RenderCalls++;
         diagnostics.IsMain = inViewport.IsMain();
+        diagnostics.ViewportType = inViewport.Type.ToString();
         diagnostics.BodyId = "";
         diagnostics.ResetSelection();
         if (!owner.Enabled) { diagnostics.Status = "Effects disabled"; return; }
@@ -218,6 +221,7 @@ public sealed class TerrainBlastRenderer : IDisposable
             TerrainAccess.WritePipelines(__instance, native.WithForward(resources.Pipelines));
             TerrainAccess.Layout(__instance) = resources.Layout;
             _active = __state = swap;
+            owner.SwappedRenders++;
         }
         catch (Exception ex)
         {

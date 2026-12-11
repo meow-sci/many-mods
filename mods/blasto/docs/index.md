@@ -22,6 +22,7 @@ Blasto adds persistent rocket-exhaust blast marks and landing dust to KSA terrai
 ## Validation
 
 * [Validation](VALIDATION.md) - Automated results per KSA build and the in-game acceptance checklist.
+* [Testing Blasto in the game](game-tests.md) - How Blasto is tested in the running game through the repository harness - its layer and reflection-probe profile, its blasto.* bridge commands, its eight scenarios and what each proves, and what is still checked by eye or not scripted.
 
 ## Research
 

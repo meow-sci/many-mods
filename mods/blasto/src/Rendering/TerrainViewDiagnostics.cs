@@ -5,6 +5,8 @@ public sealed class TerrainViewDiagnostics
 {
     public int Slot { get; }
     public bool IsMain { get; internal set; }
+    /// <summary>The game's <c>ViewportType</c> of the last view drawn in this slot (Main, ReflectionProbe, ...).</summary>
+    public string ViewportType { get; internal set; } = "";
     public string BodyId { get; internal set; } = "";
     public string Status { get; internal set; } = "Waiting for terrain view";
     public int SelectedMarkCount { get; internal set; }

@@ -57,8 +57,12 @@ for d in Brutal.Vulkan Brutal.Vulkan.Abstractions Brutal.ShaderC Brutal.ImGui; d
 
 # in game (one game at a time)
 harness/ksa-agent --mod blasto launch --build
-harness/ksa-agent --mod blasto run smoke
+for s in smoke test-mark exhaust rebuild tuning saves window; do harness/ksa-agent --mod blasto run $s; done
 harness/ksa-agent logs          # [Blasto] lines, Vulkan validation errors
+harness/ksa-agent stop
+harness/ksa-agent --mod blasto launch --build --profile blasto-reflections
+harness/ksa-agent --mod blasto run reflections
+harness/ksa-agent stop
 ```
 
 `inspect_host.cs` reads KSA.dll metadata and IL only: every Harmony target signature, the argument names
@@ -215,6 +219,23 @@ Persistence patches use `Priority.Last` and only observe; they must coexist with
 | `src/Mod.Ui.cs`, `src/Mod.Tuning.cs` | `Brutal.ImGuiApi` `BeginMenu/MenuItem/EndMenu/Begin/End/SetNextWindowSize/Checkbox/DragFloat(..., ImGuiSliderFlags)/SetItemTooltip/CollapsingHeader/TextWrapped/TextColored/SetClipboardText`; relies on `ImGuiSliderFlags.None` **not** clamping typed values (no `AlwaysClamp`) | imgui | `Brutal.ImGuiApi/ImGui.cs`, `Brutal.ImGuiApi/ImGuiSliderFlags.cs` | silent-inert | low |
 | `Blasto.csproj` | `HostAssembly`: `KSA`, `BepuPhysics`, `BepuUtilities`, `Brutal.Core/Logging/Numerics/Strings/Collections/Memory/Interop/Concurrency/Render.Common/ShaderC/Vulkan/Vulkan.Abstractions/Vulkan.Vma/ImGui/ImGui.Abstractions`, `Planet.Core`, `Planet.Render.Core`; `UseStarMapApi`, `UseHarmony` (compile-only, never shipped) | typed-call | `current/dll/` (renamed or split assemblies; 5638 renamed `Brutal.Core.*` -> `Brutal.*`) | compile | low |
 
+## Test harness (bridge commands and scenarios)
+
+The `blasto.*` commands and the scenarios are described in `mods/blasto/docs/game-tests.md`. They ship in
+`Blasto.dll` but run only under the harness; a break here fails a scenario, never a player's game.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Harness/AgentCommands.cs` | `[AgentCommand]` from `harness/sdk/AgentHooks.props` (compiled in, nothing shipped); logic in `src/Mod.Agent.cs` calls the window's own methods | lifecycle | `harness/docs/BRIDGE.md` | compile | low |
+| `src/Mod.Agent.cs:AgentRebuild` (`blasto.rebuild`) | `Program.ScheduleRendererRebuild()`: sets `RendererRebuildNeeded`, so the next frame's `RebuildRenderer` calls `PlanetRenderer.RebuildFrameResources` -> `BuildRenderPipeline` (Blasto's postfix builds again). If the rebuild stops reaching the planet pipelines, `rebuild.json` fails on `builds` | typed-call | `KSA/Program.cs` (`ScheduleRendererRebuild`, `PrepareFrame`, `RebuildRenderer`), `KSA/PlanetRenderer.cs` (`RebuildFrameResources`) | silent-inert | medium |
+| `src/Rendering/TerrainBlastRenderer.cs:BeforeRender`, `src/Mod.Agent.cs:RendererJson` | `IViewport.Type` (`ViewportType`) stored per view; `"ReflectionProbe"` compared as a string for `probeViews` | typed-call | `KSA/IViewport.cs`, `KSA/ViewportType.cs`, `KSA/Program.cs` (probe viewports created at start when `VesselCubemapReflections`) | silent-inert | medium |
+| `src/Mod.Agent.cs:BuildAgentState` | `Program.Instance.IsVesselReflectionProbeActive`, `GameSettings.Current.Graphics.TerrainTessellation` / `.Particles`, `Program.GetPlanetRenderer().Wireframe`, `Program.ControlledVehicle`, `Vehicle.GetPositionCce`, `Celestial.GetCce2Ccf` | typed-call | `KSA/Program.cs`, `KSA/GameSettings.cs`, `KSA/PlanetRenderer.cs` | compile | low |
+| `src/Mod.Ui.cs:RecordItem`, `src/Mod.Agent.cs:AgentWindow` | `ImGui.GetItemRectMin/Max`, `IsItemVisible`, `GetMainViewport().Pos/WorkPos/WorkSize`, `SetScrollHereY`, `SetNextItemOpen`, `SetNextWindowPos`: control points for the harness pointer | imgui | `Brutal.ImGuiApi/ImGui.cs`, `Brutal.ImGuiApi/ImGuiViewportPtr.cs` | compile | low |
+| `tests/game/scenarios/rebuild.json` | `reflect.set KSA.GameSettings.Current.Graphics.TerrainTessellation` (read live each frame by `PlanetRenderer`, no rebuild); `reflect.set KSA.Program.GetPlanetRenderer().Wireframe` (selects `_wire` / `_wireTess`) | reflection-string | `KSA/GameSettings.cs` (`ShowTerrainTessellation`), `KSA/PlanetRenderer.cs` (`Wireframe`, `Render` pipeline choice) | silent-inert | high |
+| `tests/game/scenarios/window.json` | `reflect.set KSA.GameSettings.Current.Interface.AutoHideMenuBar` | reflection-string | `KSA/GameSettings.cs` | silent-inert | high |
+| `ksa-agent.json` (profile `blasto-reflections`) | `settings.toml` key `graphics.vesselCubemapReflections`; the game creates the six `ReflectionProbe` viewports only at start | content-id | `KSA/GameSettings.cs` (`VesselCubemapReflections`), `KSA/Program.cs` (viewport creation) | silent-inert | medium |
+| `tests/game/scenarios/*.json` | the startup vehicle `Rocket` (stock `defaultvehicles/Rocket`, main engines on `MainEngineStartup`) and body id `Luna`; persistence status texts `Saved N blast marks.` / `Restored N blast marks.` | content-id | `Content/Core/defaultvehicles/Rocket/vehicle.xml`, `Content/Core/*System*.xml` | silent-inert | medium |
+
 # Watch signals
 
 Open this map when the changelog or diff shows any of:
@@ -240,35 +261,35 @@ Open this map when the changelog or diff shows any of:
 
 # In-game acceptance
 
-No Blasto scenario exists yet (`mods/blasto/tests/game/scenarios/` is absent); `run smoke` proves the entry
-assembly loads in flight. Then by hand (or harness `call`/`shot`) on Luna. Harness recipe that worked on 6067
-(1920x1080, `pixelsPerUnit` 1; from Git Bash, `cmd //c "harness\ksa-agent.cmd ..."`):
-`call vehicle.land body=Luna latitude=5 longitude=100`, `call ui.set visible=true`, menu bar `Blasto` at
-x=278 y=12, `Landing effects...` at x=330 y=45, `Diagnostics` header at x=150 y=797, then scroll the window
-(`wheel`) to "Place test mark below vehicle" and read the coordinates from a `shot --ui --hud` picture.
-`call reflect.set path=KSA.Program.RendererRebuildNeeded value=true` runs the same `RebuildRenderer` path a
-graphics-settings change schedules (`Program.ScheduleRendererRebuild`), which calls
-`PlanetRenderer.RebuildFrameResources` -> `BuildRenderPipeline`; each one logs another `Terrain material
-renderer ready` line and raises the diagnostics `builds=` count. The harness does not enable Vulkan validation
-layers, so "no validation errors" only covers what reaches the stdout log.
+Scenarios in `mods/blasto/tests/game/scenarios/` (details and the run commands in the mod's `docs/game-tests.md`):
+`run smoke`, `test-mark`, `exhaust`, `rebuild`, `tuning`, `saves`, `window` with the default profile, then a launch
+with `--profile blasto-reflections` and `run reflections`. Each item below names its scenario. The harness does not
+enable Vulkan validation layers, so "no validation errors" only covers what reaches the stdout log
+(`harness/ksa-agent logs` after the runs).
 
 * Log: `[Blasto] Terrain hooks installed: private set2 binding13, six sets, 128-byte push constants, six forward
   pipelines.`, `[Blasto] Initialized for KSA 2026.12.7.6067.`, then on the first terrain build `[Blasto] Terrain
   material renderer ready (64 marks per view; tessellated and untessellated pipelines); ...`. No `Initialization
   failed`, `Private terrain build failed`, `Terrain upload failed`, no Vulkan validation errors (layout,
-  descriptor, pipeline-handle or destroyed-object messages) and no device loss.
-* Blasto > Landing effects > Diagnostics > Copy diagnostics: `Pipelines=1`, `failures=0`, `render calls` and
-  `private binds` both rising; main view status `Private terrain bound with marks` once marks exist.
+  descriptor, pipeline-handle or destroyed-object messages) and no device loss. (`smoke` checks the state behind
+  them; read the log by hand.)
+* Diagnostics: one pipeline set, `failures=0`, every swapped render reaching the patched bind
+  (`unboundSwaps` 0); main view `Private terrain bound with marks` once marks exist. (`smoke`, and every
+  scenario after its actions.)
 * "Place test mark below vehicle" over Luna: a magenta projected highlight, then a dark feathered mark that
-  sits on terrain without swimming as the camera moves; tessellation on and off; wireframe toggle draws.
+  sits on terrain without swimming as the camera moves, and keeps its anchor when the vehicle leaves
+  (`test-mark`; the look is read from its pictures); the button itself (`window`); tessellation on and off and
+  the wireframe view (`rebuild`); live size, visibility and effects switch (`tuning`).
 * Terrain is complete (no holes, z-fighting or flicker from the depth-equal pipeline) and native shadows stay
-  coherent on and around marks at low sun (6067 shadow pre-pass).
-* Graphics settings change that rebuilds pipelines (e.g. shadow filter, tessellation): marks return, no
-  validation errors, no leak warnings; quit the game cleanly.
-* With vessel cubemap reflections on (6016): no errors from reflection-probe viewports (shader slots 8-13);
-  marks may appear in reflections.
-* Land and lift off on Luna and Mars: marks build up, dust puffs on soil, none on water; save, reload, load a
-  save from another star system: marks and settings restore, no stale marks after `SwapSystem`.
+  coherent on and around marks at low sun (6067 shadow pre-pass). By eye from the `test-mark` and `rebuild`
+  pictures; low sun is not scripted.
+* A renderer rebuild (what a graphics-settings change schedules): pipelines build again, marks return, no
+  failures (`rebuild`); quit the game cleanly (`harness/ksa-agent stop`, then the log).
+* With vessel cubemap reflections on (6016): all six reflection-probe viewports (shader slots 8-13) bind the
+  private terrain with the mark, also after a rebuild (`reflections`, profile `blasto-reflections`).
+* A burn over Luna builds marks and dust (`exhaust`). Mars, dry soil and water are not scripted. Save and
+  reload restore marks and settings exactly, and a bare save clears them (`saves`). A save from another star
+  system (`SwapSystem`) is not scripted.
 
 # Upgrade history
 
@@ -289,6 +310,8 @@ layers, so "no validation errors" only covers what reaches the stdout log.
   `CreateRenderPipelines` stored-field check. Verified: Release build, 33/33 tests, `inspect_host.cs` (fails the
   5949 KSA.dll as expected), shader transforms compiled and SPIR-V-validated with the game's shaderc and
   SPIRV-Tools (both variants; glslc/glslangValidator link step not available), stage and archive validation.
+  Harness coverage added the same day: `blasto.*` bridge commands and eight scenarios (smoke, test-mark, exhaust,
+  rebuild, tuning, saves, reflections, window) encoding these checks; format-checked offline, not yet run in game.
   In game (harness, Windows, `low` profile, 2026-12-11): all three `[Blasto]` init lines, `run smoke` 12/12, no
   error/exception lines in stdout (validation layers off), clean quit twice; on Luna diagnostics `Pipelines=1;
   failures=0` with render calls = private binds; test mark drew the magenta highlight, then a streaked mark

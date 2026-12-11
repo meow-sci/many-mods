@@ -53,14 +53,19 @@ public sealed partial class Mod
                     "Velocity multiplier for newly emitted dust. Existing particles finish their current lifetimes."u8, out double speed))
                 TryApplyTuning(_settings with { DustSpeed = speed });
         }
-        if (ImGui.Button("Reset tuning defaults"u8))
-        {
-            if (TryApplyTuning(new BlastSettings(Enabled: _settings.Enabled, DustEnabled: _settings.DustEnabled)))
-                _message = "Tuning defaults restored.";
-        }
+        if (ImGui.Button("Reset tuning defaults"u8)) ResetTuning();
+        RecordItem("ResetTuning");
         ImGui.SetItemTooltip("Restores appearance, buildup and dust tuning. Keeps both enable switches as they are."u8);
         if (_tuningError.Length > 0)
             ImGui.TextColored(new float4(1f, .45f, .35f, 1f), _tuningError);
+    }
+
+    /// <summary>The "Reset tuning defaults" button: appearance, buildup and dust back to defaults, switches kept.</summary>
+    private bool ResetTuning()
+    {
+        if (!TryApplyTuning(new BlastSettings(Enabled: _settings.Enabled, DustEnabled: _settings.DustEnabled))) return false;
+        _message = "Tuning defaults restored.";
+        return true;
     }
 
     private bool TryApplyTuning(BlastSettings settings)

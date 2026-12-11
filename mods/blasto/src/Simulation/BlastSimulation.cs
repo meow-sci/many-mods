@@ -34,6 +34,9 @@ public sealed class BlastSimulation : IDisposable
     public double DustOpacity { get => _dust.OpacityMultiplier; set => _dust.OpacityMultiplier = value; }
     public double DustSize { get => _dust.SizeMultiplier; set => _dust.SizeMultiplier = value; }
     public double DustSpeed { get => _dust.SpeedMultiplier; set => _dust.SpeedMultiplier = value; }
+    public int DustActiveEmitters => _dust.ActiveEmitters;
+    public long DustEmitted => _dust.EmittedTotal;
+    public bool DustFailed => _dust.Failed;
     public double MaxRange { get => _probe.MaxRange; set => _probe.MaxRange = Math.Clamp(value, 20, 600); }
     public long CapturedSamples { get; private set; }
     public long AppliedSamples { get; private set; }

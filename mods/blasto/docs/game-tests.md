@@ -1,0 +1,127 @@
+---
+type: Validation Guide
+title: Testing Blasto in the game
+description: How Blasto is tested in the running game through the repository harness - its layer and reflection-probe profile, its blasto.* bridge commands, its eight scenarios and what each proves, and what is still checked by eye or not scripted.
+tags: [blasto, testing, harness, scenarios, ksa-agent, validation]
+resource: ../tests/game/
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T18:00:00Z }
+status: stable
+---
+
+# The harness for Blasto
+
+Blasto's harness layer is `mods/blasto/ksa-agent.json`. It builds `Blasto.slnx` in Release, deploys
+`artifacts/stage/Blasto`, and adds the launch profile `blasto-reflections`: the base `low` profile with
+`graphics.vesselCubemapReflections` on. The game creates its six reflection-probe viewports only at start, so this
+profile is the only way to test them. No test designs or saves are installed. The scenarios fly the startup
+"Rocket", stand it on Luna with `vehicle.land` and make their own saves.
+
+```sh
+harness/ksa-agent --mod blasto launch --build                  # low profile: every scenario but reflections
+harness/ksa-agent --mod blasto run smoke
+harness/ksa-agent --mod blasto run test-mark                   # ... exhaust, rebuild, tuning, saves, window
+harness/ksa-agent stop
+harness/ksa-agent --mod blasto launch --build --profile blasto-reflections
+harness/ksa-agent --mod blasto run reflections
+harness/ksa-agent stop
+```
+
+How to use the harness is in [HARNESS.md](../../../harness/docs/HARNESS.md); the commands that run inside the game
+are in [BRIDGE.md](../../../harness/docs/BRIDGE.md). Run commands from the repository root. From Git Bash on
+Windows, use `cmd //c "harness\ksa-agent.cmd --mod blasto ..."`. `run <name> --check` validates a scenario without a
+game.
+
+# Rules
+
+- Wait inside the game (a scenario's `sleep`, `bridge.wait`), never in the shell.
+- Blasto queues its actions to the next simulation apply, after the physics workers join. That covers the test mark,
+  "Clear marks" and exhaust samples. Call, wait about a second, then read `blasto.state`, and keep the simulation
+  running (`time.set speed=1`; every scenario's prelude does this).
+- Each Luna scenario starts the same way:
+  - release any hold, turn on `vehicle.protect`, and stand the Rocket at 5 N 100 E (the sun is about 50 degrees up
+    on the startup clock);
+  - clear the marks, then reset the tuning with effects and dust on, the highlight off and the window closed;
+  - check that the renderer is ready with one pipeline set and no failures.
+
+  So the scenarios run in any order, any number of times.
+- `blasto.state` is the evidence, and a picture is for what state cannot show: how the mark looks, flicker, terrain
+  holes. When a change adds something a picture cannot show, add it to `blasto.state` (`src/Mod.Agent.cs`).
+- `renderer.unboundSwaps` is the Render seam's signal. It counts terrain renders that ran with Blasto's pipelines
+  and set but never reached the one patched `BindDescriptorSets` (`TerrainBlastRenderer.ReplaceForwardBinding`). It
+  is 0 while the seam holds. Renders that Blasto leaves stock are not swapped, so they do not count: effects off, no
+  nearby body, distant rendering.
+- The ranges in the scenarios come from the first in-game run, with margin. They catch a change; they do not define
+  correct behaviour.
+
+# Bridge commands
+
+`src/Harness/AgentCommands.cs` holds thin wrappers. The logic is in `src/Mod.Agent.cs`, and every action calls the
+method the window's own control uses: `PlaceTestMark`, `RequestClearMarks`, `ResetTuning`, `TryApplyTuning`. The
+attribute comes from `harness/sdk/AgentHooks.props`: it is compiled in, adds nothing to the payload, and the
+commands never run without the harness.
+
+| Command | What it does |
+| --- | --- |
+| `blasto.state` | Reports everything below. A failed initialization reports `running: false` and the message instead of an error. |
+| `blasto.settings` | Applies any of the thirteen settings, as the window's controls do. Invalid values are refused and the old settings kept. `reset` is the window's Reset tuning defaults. `highlight` and `window` last only for the session. Returns `blasto.state`. |
+| `blasto.testMark` | The "Place test mark below vehicle" button. `highlight=false` turns the highlight back off at once. |
+| `blasto.clear` | The confirmed "Clear marks" button. |
+| `blasto.rebuild` | `Program.ScheduleRendererRebuild`, the rebuild a graphics-settings change triggers. Returns `expectBuildsAtLeast` for the next state. |
+| `blasto.window` | `visible`; `diagnostics` (opens the header); `fit` (the whole window inside the game window); `scrollTo` (a recorded control). |
+| `blasto.diagnostics` | The "Copy diagnostics" report as text. `log=true` also writes it to the game log. The clipboard is not touched. |
+
+What `blasto.state` reports:
+
+- **Mod:** `running`, the message, the version, and the settings.
+- **Store and marks:** the store's counts; `marksByBody`; up to 32 marks with body, profile, radius, exposure,
+  strength, rounded `centerCcf` (compared exactly to prove a mark did not move) and `distanceToVehicle`.
+- **Renderer:**
+  - status, `ready`, `pipelines`, `builds`, `failures`;
+  - `renderCalls`, `swappedRenders`, `privateBinds`, `unboundSwaps`;
+  - `mainView`, and every view that drew, with its game `ViewportType`;
+  - `probeViews` and `probeViewsWithMarks`, counting reflection-probe views.
+- **Simulation:** the capture, surface, deposit and error counters, the last surface result, the test placement
+  status, and dust (`active`, `emitted`, `failed`).
+- **Saves:** the persistence status.
+- **Game switches Blasto depends on:** reflection probes, terrain tessellation, particles, wireframe.
+- **Window controls:** `ui`, with the centre of each recorded control in window pixels and whether it is visible.
+  The controls are `Menu`, `MenuLandingEffects`, `Enable`, `Dust`, `ResetTuning`, `Diagnostics`, `Highlight`,
+  `PlaceTestMark`, `CopyDiagnostics`, `ClearMarks`, `ClearConfirm` and `ClearCancel`.
+
+# Scenarios
+
+All are in `tests/game/scenarios/`. Times are estimates until the first live run.
+
+| Scenario | Proves | Pictures | Time |
+| --- | --- | --- | --- |
+| `smoke` | The shared smoke steps, plus: Blasto initialized; one private pipeline set, built with no failures; `unboundSwaps` 0; 14 view slots (KSA 6016+); no simulation errors; a save status. Runs anywhere. | start | <1 s |
+| `test-mark` | The test mark lands under the vehicle (20 m, exposure 3) with the highlight on. With the highlight off the main view binds the mark at 60 m (20 m x size 3). The mark keeps its exact `centerCcf` and id after the vehicle is stood 76 m away, and the main view stays bound. The diagnostics report and clear also work. | highlight, mark from above, two low frames 3 frames apart (flicker), after the move | ~25 s |
+| `exhaust` | A real burn: the Rocket is held upright 40 m above Luna with its main engines at 25 % throttle for 5 s. Nozzle samples are captured, the probe hits the terrain, exposure builds at least one Luna mark under the vehicle, dust bursts start, and there are no errors. After shutdown and landing, the mark keeps its id and exposure. | burn, after | ~25 s |
+| `rebuild` | Two renderer rebuilds each raise `builds` with no failures and keep the mark bound. Terrain tessellation off and on (`GameSettings.Current.Graphics.TerrainTessellation`) and the wireframe view (`PlanetRenderer.Wireframe`) keep every swapped render on the patched bind. | after each rebuild, tessellation off/on, wireframe | ~30 s |
+| `tuning` | Size 1 draws the mark at 20 m without changing the stored 20 m; visibility 0 is applied. Effects off leaves the main view stock ("Effects disabled"); on binds the mark again. An invalid size is refused (that call fails on purpose and is `optional`) and the settings kept. Reset restores defaults and keeps the switches. | size 1, size 3, visibility 0, effects off | ~20 s |
+| `saves` | Mark plus size 4 / darkness 2: "Saved 1 blast marks." After clearing, a bare save: "Saved 0 blast marks." Loading the first restores the same mark (id and anchor) and settings, bound in the main view. Loading the bare one leaves no marks and default settings. Leaves `blasto-test-marked` and `blasto-test-bare` in the test instance; the next run overwrites them. | restored | ~20 s |
+| `reflections` | Needs `--profile blasto-reflections`; otherwise it fails its first check. Probes are active; all six reflection-probe views (slots 8-13, beyond the eight of KSA 5949) draw and bind the mark; the main view too; a rebuild keeps all six. | probes, after the rebuild | ~20 s |
+| `window` | The window clicked by the harness pointer at the recorded points: Blasto > Landing effects... opens it. Place test mark (in Diagnostics) places the mark and turns the highlight on. The highlight checkbox turns it off. Reset tuning defaults restores a changed size. Clear this scene's marks... then Clear marks removes the mark. | window with highlight, window with mark | ~25 s |
+
+# Not scripted, and why
+
+- **Vulkan validation layers.** The harness does not turn them on, so a scenario cannot catch a validation message
+  that never reaches stdout. `harness/ksa-agent logs` shows the `[Blasto]` lines and errors after a run. Turning
+  the layers on is a harness feature (a profile `launch.env`), not a Blasto one.
+- **How a mark looks:** feathering, streaks, no swimming, native shadows on and around it at low sun, terrain
+  without holes. The pictures are read by eye. The harness has `image diff`, but no scenario step compares two
+  pictures, so the flicker pair in `test-mark` is also read by eye.
+- **Mars, Earth soil, shoreline and water profiles.** Possible with `vehicle.land body=Mars` and the `exhaust` steps.
+  This is left for a follow-up because the right sites (dry soil, shore) still have to be found by hand.
+- **Loading a save from another star system** (`SwapSystem`, "New scene; blast marks cleared."). The bridge has no
+  new-game or system-switch command, and making such a save needs the main menu.
+- **Malformed sidecar and unknown schema.** This needs a broken `blasto.json` in a save folder. A test save under
+  `tests/game/saves` with a deliberately invalid sidecar would do it through the layer's `content`. Not added yet.
+- **Frame-time cost at 1, 16 and 64 sites.** `bridge.frameTimes` could measure it, but there is no command that
+  places many marks. A `count` on `blasto.testMark` would be the next addition.
+
+# History
+
+- 2026-12-11: commands and scenarios added on KSA 2026.12.7.6067, validated offline (`--check`). The checks they
+  encode were done by hand in game the same day ([ksa-6067-compatibility.md](ksa-6067-compatibility.md)). The
+  scenarios themselves have not been run in game yet.
