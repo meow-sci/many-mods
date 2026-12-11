@@ -18,6 +18,9 @@
   </PropertyGroup>
 
   <Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" />
+  <!-- [AgentCommand] for the harness's unscience.* commands (unscience/AgentCommands*.cs, docs/game-tests.md):
+       compiled in as an internal attribute; no harness DLL is referenced or shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
 
   <ItemGroup>
     <Compile Include="unscience/**/*.cs" />

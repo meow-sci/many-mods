@@ -42,12 +42,19 @@ internal static class Patcher
     public static Action? MenuBarToggle { get; set; }
     public static Action? BeforeGameDispose { get; set; }
 
+    /// <summary>The suite's Harmony id: every unscience patch is installed under it.</summary>
+    internal const string HarmonyId = "MeowSci.Unscience";
+
+    /// <summary>The last startup's per-group results, for the harness's unscience.state.</summary>
+    internal static PatchApplicationReport? LastReport { get; private set; }
+
     public static void Patch()
     {
         var report = new PatchApplicationReport();
+        LastReport = report;
         try
         {
-            _harmony = new Harmony("MeowSci.Unscience");
+            _harmony = new Harmony(HarmonyId);
         }
         catch (Exception ex)
         {

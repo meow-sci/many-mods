@@ -163,6 +163,27 @@ public sealed partial class FreeFallinSubmod : ISubmod
         else ImGui.TextColored(new float4(.45f, .85f, .55f, 1f), _message);
     }
 
+    /// <summary>The panel's status line.</summary>
+    internal string Message => _message;
+
+    /// <summary>The panel's texture-mode radio, texture list, tint and Apply button in one call (harness
+    /// <c>unscience.freeFallin</c>): rescans the PNG library, selects <paramref name="texture"/> when given,
+    /// then applies exactly as the button does. Returns the status line.</summary>
+    internal string ApplyFromAgent(CanopyTextureMode mode, string? texture, float4? tint)
+    {
+        Rescan();
+        _textureMode = (int)mode;
+        if (texture != null)
+        {
+            _selectedTexture = Array.IndexOf(_textures, texture);
+            if (_selectedTexture < 0)
+                throw new ArgumentException($"no PNG '{texture}' in {PngLibrary.PngsDir} (have: {string.Join(", ", _textures)})");
+        }
+        if (tint is { } t) _tint = t;
+        Apply();
+        return _message;
+    }
+
     private void Apply()
     {
         try

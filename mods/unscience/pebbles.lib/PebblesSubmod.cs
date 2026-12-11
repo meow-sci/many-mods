@@ -16,6 +16,8 @@ public sealed partial class PebblesSubmod : ISubmod
     private string _bodyId = "", _message = "";
     private double _refreshTime, _libraryRefreshTime;
     public PebblesSubmod() { _controller = new ClutterController(_assets); }
+    /// <summary>The mesh registry the panel picks from (harness <c>unscience.pebbles</c>).</summary>
+    internal ClutterAssets Assets => _assets;
     public void Initialize() => Console.WriteLine("pebbles: initialized");
     public void Update(double dt)
     {

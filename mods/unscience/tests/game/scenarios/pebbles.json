@@ -1,0 +1,35 @@
+{
+  "name": "pebbles",
+  "description": "Pebbles' source-colour clutter on KSA 6067 (6033 caches clutter shaders by ShaderKey; Pebbles now gives its source-colour variant its own key) and 5919/6067 sparse clutter textures: the small capsule on the pad, the camera low over the ground; a stock mesh with the panel's source-colour material replaces every clutter type on Earth through the panel's Apply path. Asserts the replacement went live with source-colour materials, at least one shader key got Pebbles' own id and the source-colour shader compiled, and no faults; then Restore removes it. Pictures stock clutter, replaced clutter and restored clutter from the same camera. About 30 s.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "ui.set", "params": { "visible": false } },
+    { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true }, "save": "capsule" },
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 200, "elevation": 8, "distance": 40 } },
+    { "sleep": 3 },
+    { "call": "unscience.pebbles", "save": "before" },
+    { "log": "planets ${before.bodies}; ${before.meshes} meshes, e.g. ${before.someMeshes}; status ${before.status}" },
+    { "expect": { "path": "before.faults.0", "exists": false } },
+    { "shot": "stock-clutter" },
+
+    { "call": "unscience.pebbles", "params": { "body": "${capsule.parent}", "apply": true }, "save": "queued" },
+    { "log": "queued: ${queued.status}" },
+    { "sleep": 5 },
+    { "call": "unscience.pebbles", "save": "live" },
+    { "log": "live: ${live.live}; source-colour keys ${live.sourceColorKeys}, compiles ${live.sourceColorCompiles}; faults ${live.faults}" },
+    { "expect": { "path": "live.faults.0", "exists": false } },
+    { "expect": { "path": "live.live.0.body", "equals": "${capsule.parent}" } },
+    { "expect": { "path": "live.live.0.sourceColorMaterials", "min": 1 } },
+    { "expect": { "path": "live.sourceColorKeys", "min": 1 } },
+    { "expect": { "path": "live.sourceColorCompiles", "min": 1 } },
+    { "shot": "source-colour-clutter" },
+
+    { "call": "unscience.pebbles", "params": { "body": "${capsule.parent}", "restore": true } },
+    { "sleep": 5 },
+    { "call": "unscience.pebbles", "save": "restored" },
+    { "log": "restored: ${restored.status}; live ${restored.live}" },
+    { "expect": { "path": "restored.live.0", "exists": false } },
+    { "expect": { "path": "restored.faults.0", "exists": false } },
+    { "shot": "restored-clutter" }
+  ]
+}

@@ -85,6 +85,17 @@ public sealed partial class IronManSubmod : ISubmod
         Console.WriteLine($"iron-man: rocket mode {kitten.Id}");
     }
 
+    /// <summary>The panel's status line.</summary>
+    internal string Status => _status;
+
+    /// <summary>Queues the panel's "iron man" (<paramref name="rocket"/> true) or "eva mode" button for
+    /// <paramref name="kitten"/>, exactly as a click does (harness <c>unscience.ironMan</c>).</summary>
+    internal void RequestMode(KittenEva kitten, bool rocket)
+    {
+        if (rocket) Queue(kitten, () => Enable(kitten));
+        else Queue(kitten, () => Disable(kitten));
+    }
+
     private static void CheckCanEnter(KittenEva kitten)
     {
         if (!IronManPatches.Ready)

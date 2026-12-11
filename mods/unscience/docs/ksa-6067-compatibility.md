@@ -115,5 +115,6 @@ Sidecar ids, versions and payloads are unchanged. Paint bits are render-only and
 | Native game / editor / Vulkan | **NOT RUN** |
 
 Native acceptance still required: see the in-game list in
-[`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md#in-game-acceptance). Every
+[`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md#in-game-acceptance), which
+names the harness scenario ([game-tests](game-tests.md)) covering each scripted item. Every
 item that was pending at 5949 and earlier is still open.

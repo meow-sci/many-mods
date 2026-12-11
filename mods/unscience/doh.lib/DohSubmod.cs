@@ -23,6 +23,8 @@ public sealed partial class DohSubmod : ISubmod, MeowSci.KsaAbstractions.Persist
     // Core systems
     private SpawnedKittenRegistry? _registry;
     private KittenSpawner? _spawner;
+    /// <summary>The panel's spawner (harness <c>unscience.doh</c> spawns kittens through it).</summary>
+    internal KittenSpawner? Spawner => _spawner;
 
     // UI state — vehicle selection. Held by object, never by list index: the game's vehicle list
     // swap-removes on deregister (and debris is filtered out), so indices shift under a selection.

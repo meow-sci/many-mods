@@ -116,7 +116,16 @@ internal static class ClutterHooks
         if (replaced != 1) throw new InvalidOperationException($"Pebbles expected one clutter shader cache key, found {replaced}. Game build is incompatible.");
     }
     private static string ShaderKeyId(string id)
-        => _context is { } c && c.Graph.SourceColorMaterials.Count != 0 && id == "ClutterSolidFrag" ? SourceColorShaderKey : id;
+    {
+        if (_context is not { } c || c.Graph.SourceColorMaterials.Count == 0 || id != "ClutterSolidFrag") return id;
+        SourceColorKeys++;
+        return SourceColorShaderKey;
+    }
+
+    /// <summary>Diagnostics (harness <c>unscience.pebbles</c>): shader cache keys given Pebbles' own source-color
+    /// id (KSA 6033 cache), and source-color fragment shaders compiled.</summary>
+    internal static int SourceColorKeys { get; private set; }
+    internal static int SourceColorCompiles { get; private set; }
     private static GroundClutterRenderer.ShaderKey NewShaderKey(string id, GroundClutterMaterialReference.PipelineFlags flags, bool alphaToCoverage, bool prePassNormals)
         => new(ShaderKeyId(id), flags, alphaToCoverage, prePassNormals);
     private static void InitShaderKey(ref GroundClutterRenderer.ShaderKey key, string id, GroundClutterMaterialReference.PipelineFlags flags, bool alphaToCoverage, bool prePassNormals)
@@ -131,6 +140,7 @@ internal static class ClutterHooks
         source = source.Replace(marker, marker + "\n    if ((materialData.flags & 0x80000000u) != 0u) diffuseSample.rgb = pow(texture(sampler2D(globalTextures[materialData.diffuseTextureId], textureSampler), inUv).rgb, vec3((materialData.flags & 0x40000000u) != 0u ? 1.0 : 2.2));", StringComparison.Ordinal);
         ShaderCompilerResolve.SetIncludeCallback(__0);
         __result = ShaderModuleUtils.FromString(Program.GetRenderer().Device, Encoding.UTF8.GetBytes(source), VkShaderStageFlags.FragmentBit, __0, Encoding.UTF8.GetBytes(__instance.ModPath + "\0"));
+        SourceColorCompiles++;
         return false;
     }
 }

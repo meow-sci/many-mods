@@ -261,10 +261,15 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
         if (camera == null) return;
         // KSA 6067 (6016): vessel cubemap reflections render six ReflectionProbe viewports from inside the
         // followed vessel and leave that vessel out (VesselReflectionProbe.Excludes); do the same for its quads.
-        if (Program.RenderedViewport.Is(ViewportType.ReflectionProbe) && ReferenceEquals(camera.Following, entry.Vehicle)) return;
+        if (Program.RenderedViewport.Is(ViewportType.ReflectionProbe) && ReferenceEquals(camera.Following, entry.Vehicle))
+        {
+            ProbeSkips++;
+            return;
+        }
         var target = Program.RenderedViewport.OffscreenTarget;
         if (target.Samples != _builtSamples || target.DepthFormat != _builtDepthFormat)
         {
+            TargetMismatches++;
             if (!_targetMismatchLogged)
                 Console.WriteLine($"thug-life: render target changed ({target.Samples}/{target.DepthFormat}, pipeline built for "
                     + $"{_builtSamples}/{_builtDepthFormat}); sunglasses hidden until KSA restarts");
@@ -291,7 +296,14 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
             new ReadOnlySpan<ByteSize64>(ref vbOff));
         cmd.BindIndexBuffer(_ib.VkBuffer, (ByteSize64)_ib.BindOffset, VkIndexType.UInt16);
         cmd.DrawIndexed(_indexCount, 1, 0, 0, 0);
+        Draws++;
     }
+
+    // Diagnostics (harness unscience.thugLife): quads drawn, skipped inside the wearer's own reflection
+    // probe (KSA 6016), and skipped because the pass's target no longer matches the pipeline (MSAA change).
+    public static long Draws { get; private set; }
+    public static long ProbeSkips { get; private set; }
+    public static long TargetMismatches { get; private set; }
 
     private static bool TryComputeModelEgo(ThugLifeEntry entry, Camera camera, out float4x4 model)
     {

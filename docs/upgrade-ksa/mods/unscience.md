@@ -6,7 +6,7 @@ tags: [ksa, upgrade, unscience, renderer, shaders, parts, vehicles, celestials, 
 resource: ../../../mods/unscience/
 verified_build: 2026.12.7.6067
 verified_how: [compile, host-checks]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T18:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
 status: stable
 ---
 
@@ -52,9 +52,19 @@ for f in KSA/PartTreeRenderData.cs KSA/PartModelRenderer.cs KSA/PartModel.cs KSA
 git diff --no-index --stat ../ksa-game-assemblies_prev/current/Content/Core/Shaders/Mesh ../ksa-game-assemblies/current/Content/Core/Shaders/Mesh
 ```
 
-In game: `ksa-agent --mod unscience run smoke` (the shared `harness/scenarios/smoke.json`; unscience has no
-scenarios of its own yet), then the checks in *In-game acceptance*. Open the unscience window (**F11**): a submod
-whose patches rolled back shows its error there and in the log.
+In game (scenarios in `mods/unscience/tests/game/scenarios/`, reference in
+[game-tests](../../../mods/unscience/docs/game-tests.md)):
+
+```sh
+harness/ksa-agent --mod unscience launch --build
+harness/ksa-agent --mod unscience run smoke      # suite readiness: 32 submods, 38/38 patch groups, seams
+for s in panels paint render-filter iron-man free-fallin thug-life hot-pursuit pebbles cooler; do
+  harness/ksa-agent --mod unscience run $s; done
+harness/ksa-agent logs                           # no "incompatible", "rolled back", "render target changed"
+```
+
+then the manual checks left in *In-game acceptance*. Open the unscience window (**F11**): a submod whose patches
+rolled back shows its error there and in the log.
 
 # Procedure notes (from the former unscience `upgrade-ksa` skill)
 
@@ -119,7 +129,22 @@ whose patches rolled back shows its error there and in the log.
 | `ksa-abstractions.lib/Persistence/NativeSaveHooks.cs` | `UncompressedSave.Load` / `ApplyLoaded` / `Make`; `SaveSystemSwap.RequestLoad(string saveName, string savedSystemId, Action apply)` (argument names bound); `Program.SwapSystem` prefix (runs before `StreamingUploader.CancelAndDrain` since 6037); `GameSaves.UniverseSerializer`, `VehicleSaves.VehicleSerializer`, `VehicleSaveData.Create` | harmony-prefix | `KSA/UncompressedSave.cs`, `KSA/SaveSystemSwap.cs`, `KSA/Program.cs`, `KSA/GameSaves.cs` | save-format | high |
 | `ksa-abstractions.lib` providers | `Universe.CurrentSystem`, `CelestialSystem.All`, `LookupCollection.UnsafeAsList()` | typed-call | `KSA/Universe.cs`, `KSA/CelestialSystem.cs` | compile | medium |
 | `ksa-abstractions.lib` (IvaRendering, KsaAbstractions, MediaLibrary sources) | see [shared map](shared.md) | - | - | - | - |
+| `ksa-abstractions.lib/KsaPaths.cs` | `Constants.DocumentsFolderPath` (static property; StarMap patches its getter for `-InstancePath`) as the root of `.unscience` (window state, presets, PNG library, Pebbles meshes) | typed-call | `KSA/Constants.cs`, `repos/starmap` `DocumentsPathOverride` | compile | low |
 | `save-yourself.lib` via `ksa-abstractions.lib/GameSaveProvider.cs` | `SaveName.TryAccept`, `UncompressedSave.Make` (no patches) | typed-call | `KSA/SaveName.cs`, `KSA/UncompressedSave.cs` | compile | low |
+
+## Test harness bridge ([game-tests](../../../mods/unscience/docs/game-tests.md))
+
+The `unscience.*` commands only run under the harness; a break here fails a scenario, never a player's game, but
+an upgrade must keep them compiling and reading the right member.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 14 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
+| `AgentCommands.World.cs` (`unscience.ironMan`) | `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` called with `EVA` / `Vehicle` (the method Iron Man transpiles) | typed-call | `KSA/GaugeCanvas.cs` | compile | low |
+| `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.AttitudeOnly`/`UploadedBurnsOnly`), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
+| `AgentCommands.Render.cs` (`unscience.freeFallin`) | `Parachute.Deploy()`, `Parachute.State` via `vehicle.Parts.Modules.Get<Parachute>()` | typed-call | `KSA/Parachute.cs` | compile | low |
+| `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against) | typed-call | `KSA/ViewportRegistry.cs` | compile | low |
+| `AgentCommands.World.cs` (`unscience.cooler`) | `HabitatTemplate.MaxMeals`, `PassesSurfaceAttachments`; `Habitat.ComputeFullLoad(out int, out int)`; `ModuleBase.Parent.FullPart.Template.Id` | typed-call | `KSA/Habitat.cs`, `KSA/HabitatTemplate.cs` | compile | low |
 
 ## Renderer: part instances, state bits, viewports ([pixel-grids-and-render](../../../mods/unscience/docs/scope/pixel-grids-and-render.md), [character-and-materials](../../../mods/unscience/docs/scope/character-and-materials.md), [camera](../../../mods/unscience/docs/scope/camera.md))
 
@@ -279,24 +304,34 @@ Open this map when the changelog or diff shows any of:
 
 # In-game acceptance
 
-No unscience-specific harness scenario exists yet; run `ksa-agent --mod unscience run smoke` (shared smoke), then:
+Scripted (scenario in `mods/unscience/tests/game/scenarios/`, written 2026-12-11, not yet run in the game):
 
-* Log: `ksa-abstractions: PartRenderFilter patches applied`, `iron-man: flight patches applied`, no
-  `... Game build is incompatible`, no `patches rolled back`, no `thug-life: render target changed`.
-* Render filter: Blinky grid and Its So Shiny pixels hide/show; Kitchen Sink capsule glass exterior windows;
-  editor selection outlines land on the right parts with some parts hidden.
-* Vehicle Paint: painted parts in the main view, a camera window and a crew portrait; unpainted parts on a vessel
-  with cubemap reflections enabled are not darkened; Engine Emissive glow.
-* Free Fallin: Full Canopy projection in the main view and in a camera window.
-* Iron Man: flight-computer gauges on an enabled kitten only; equipment visible, not inside its own reflections.
-* Thug Life: sunglasses in main view and portraits, not reflected in the wearer's hull; toggling MSAA hides them
-  with one log line instead of a validation error.
-* Hot Pursuit: a 2048 px feed in a smaller game window fits, keeps its aspect, no crash.
-* Pebbles: source-colour clutter coloured correctly and stock clutter on the same planet unchanged; replace,
-  retire and reload on two planets; system switch.
-* Blinky: grid ignites; with Require Signal on and no signal the grid stays dark (no flicker); grid behind a
-  decoupler still fed after save/reload (RISK-A).
-* Beverage Cooler: 12 meals and 2 CO2 canisters at full load.
+* Log: `PartRenderFilter` and Iron Man flight patches applied, nothing incompatible, nothing rolled back →
+  `smoke` (38/38 patch groups, filter owners, paint seams, Iron Man and Thug Life ready), then `ksa-agent logs`
+  for the log lines themselves; every submod's panel and Update without an exception → `panels`.
+* Render filter: Blinky grid and Its So Shiny pixels hide/show; Kitchen Sink capsule glass exterior windows →
+  `render-filter`.
+* Vehicle Paint: painted parts in the main view and a camera window; unpainted parts not darkened after Disable →
+  `paint` (pictures; with cubemap reflections on, look at `stock-again`).
+* Free Fallin: Full Canopy projection in the main view and in a camera window → `free-fallin`.
+* Iron Man: flight-computer gauges on an enabled kitten only → `iron-man`.
+* Thug Life: sunglasses in the main view and the UI, no render-target mismatch → `thug-life`.
+* Hot Pursuit: a 2048 px feed in a smaller game window fits, keeps its aspect, no crash → `hot-pursuit`.
+* Pebbles: source-colour clutter live with its own shader key, Restore removes it → `pebbles`.
+* Beverage Cooler: MaxMeals 12 on both variants → `cooler` (full load in a vessel optional until a design carries
+  a cooler).
+* Blinky: with Require Signal on and no signal the grid stays dark (no flicker) → `blinky-signal`, which needs a
+  probe-core vessel out of signal as the controlled vehicle (no such test design yet).
+
+Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/game-tests.md)):
+
+* Editor selection outlines land on the right parts with some parts hidden.
+* Vehicle Paint in a crew portrait; Engine Emissive glow.
+* Iron Man equipment visible, not inside its own reflections; Thug Life not reflected in the wearer's hull and
+  toggling MSAA hides the glasses with one log line instead of a validation error.
+* Pebbles stock clutter on the same planet unchanged; replace, retire and reload on two planets; system switch.
+* Blinky grid behind a decoupler still fed after save/reload (RISK-A).
+* Beverage Cooler 12 meals and 2 CO2 canisters at full load in a vessel.
 * Saves: save, load, star-system switch with every participant (RISK-C); an old save with uncrewed probes (RISK-D).
 * You Didn't See Anything: F2 with Mission Planner, Destinations and Comms windows open.
 

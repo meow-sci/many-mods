@@ -12,6 +12,10 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 * [unscience maintenance rules](maintenance-rules.md) - The full unscience engineering rules: discovery docs, game integration scope, scene-save obligations, HotkeyGuard and code conventions.
 * [unscience repository index](REPOSITORY_INDEX.md) - Discovery guide to every unscience submod, library and test project: what each does, its saves and KSA compatibility notes.
 
+## Testing in the game
+
+* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, panels, paint, render-filter, blinky-signal, iron-man, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
+
 ## Known issues and backlog
 
 * [unscience known issues](ISSUES.md) - Known gaps, regressions and pending in-game acceptance for unscience, newest KSA review first.

@@ -104,4 +104,6 @@ bash mods/unscience/tools/run-game-free-tests.sh
 ```
 
 CI runs the same three checks (`.github/workflows/unscience.yml`). In-game acceptance uses the repository's harness
-([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/unscience/ksa-agent.json`.
+([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/unscience/ksa-agent.json`, the
+`unscience.*` bridge commands in `unscience/AgentCommands*.cs` and the scenarios in `tests/game/scenarios/`
+([game-tests](game-tests.md)).

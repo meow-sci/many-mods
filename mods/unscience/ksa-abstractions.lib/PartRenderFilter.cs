@@ -33,6 +33,22 @@ public static partial class PartRenderFilter
     /// <summary>True while the shared compaction patches are attached.</summary>
     public static bool IsInstalled => Installed.Count > 0;
     public static bool IsOperational => IsInstalled && !_faulted;
+    public static bool IsFaulted => _faulted;
+
+    /// <summary>Registered owners (full-part and static-model predicates), for diagnostics.</summary>
+    public static IReadOnlyCollection<string> OwnerNames => Owners.Keys.Concat(StaticModelOwners.Keys).ToArray();
+
+    // Diagnostics read by the harness (unscience.filter). Main thread only, like the filter itself.
+    /// <summary>Static <c>Compose</c> calls the filter took part in since the last <see cref="ResetCounters"/>.</summary>
+    public static long FilteredComposes { get; private set; }
+    /// <summary>Instances dropped because an owner's full-part predicate hid the part (Blinky, Its So Shiny).</summary>
+    public static long HiddenPartInstances { get; private set; }
+    /// <summary>Instances dropped because a static-model predicate hid the model (Kitchen Sink capsule glass).</summary>
+    public static long HiddenModelInstances { get; private set; }
+    /// <summary>Compacted ranges whose editor selection list had to be remapped (KSA 5955 selection indices).</summary>
+    public static long SelectionRemaps { get; private set; }
+
+    public static void ResetCounters() => FilteredComposes = HiddenPartInstances = HiddenModelInstances = SelectionRemaps = 0;
 
     /// <summary>
     /// Adds or replaces an owner's predicate. <paramref name="shouldHide"/> receives each full part

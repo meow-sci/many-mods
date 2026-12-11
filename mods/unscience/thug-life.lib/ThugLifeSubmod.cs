@@ -252,6 +252,14 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
         _pendingRotation = new float3(0f, 0f, 0f);
     }
 
+    /// <summary>The panel's "Thug Life a kitten" button for <paramref name="kitten"/> (harness
+    /// <c>unscience.thugLife</c>); returns the panel's error, or null.</summary>
+    internal string? WearKittenGlasses(Vehicle kitten)
+    {
+        AnimateKittenGlasses(kitten);
+        return _createError;
+    }
+
     /// <summary>
     /// One-click kitten glasses: anchors the tuned preset and slides it onto the face.
     /// The create form's position/rotation/size fields are deliberately ignored — the whole

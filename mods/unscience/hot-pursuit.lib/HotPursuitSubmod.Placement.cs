@@ -54,23 +54,8 @@ public sealed partial class HotPursuitSubmod
         {
             if (HotPursuitPicker.TryPick(_placementRange, out var pick))
             {
-                var tangent = PickTangent(pick.Normal);
-                if (tangent.LengthSquared() > 0)
+                if (Mount(pick.Vehicle, pick.Part, pick.Position, pick.Normal) is { } entry)
                 {
-                    var entry = new HotPursuitCamera
-                    {
-                        VehicleId = pick.Vehicle.Id,
-                        PartInstanceId = pick.Part.InstanceId,
-                        Vehicle = pick.Vehicle,
-                        Part = pick.Part,
-                        SaveTarget = MeowSci.KsaAbstractions.Persistence.SavedPartReference.Capture(pick.Vehicle, pick.Part),
-                        MountPoint = pick.Position + pick.Normal * 0.15,
-                        SurfaceNormal = pick.Normal,
-                        MountTangent = tangent,
-                        Visible = true,
-                    };
-                    _cameras.Add(entry);
-                    TryOpenViewport(entry);
                     _armed = false;
                     _placeStatus = $"Placed camera #{entry.Id} on {entry.TargetDescription}.";
                     _placeStatusIsError = false;
@@ -94,6 +79,43 @@ public sealed partial class HotPursuitSubmod
         _placeStatus = message;
         _placeStatusIsError = true;
     }
+
+    /// <summary>Mounts a camera 15 cm off <paramref name="position"/> on <paramref name="part"/>'s surface
+    /// (both in the part's local assembly frame, as <see cref="HotPursuitPicker"/> returns them) and opens its
+    /// viewport; null when the normal has no tangent basis. The placement click and the harness's
+    /// <c>unscience.hotPursuit</c> both come here.</summary>
+    internal HotPursuitCamera? Mount(Vehicle vehicle, Part part, double3 position, double3 normal)
+    {
+        var tangent = PickTangent(normal);
+        if (tangent.LengthSquared() <= 0) return null;
+        var entry = new HotPursuitCamera
+        {
+            VehicleId = vehicle.Id,
+            PartInstanceId = part.InstanceId,
+            Vehicle = vehicle,
+            Part = part,
+            SaveTarget = MeowSci.KsaAbstractions.Persistence.SavedPartReference.Capture(vehicle, part),
+            MountPoint = position + normal * 0.15,
+            SurfaceNormal = normal,
+            MountTangent = tangent,
+            Visible = true,
+        };
+        _cameras.Add(entry);
+        TryOpenViewport(entry);
+        return entry;
+    }
+
+    /// <summary>The panel's size fields and Resize button: clamps the requested feed size as the fields do, then
+    /// asks the leased viewport for it, fitted to the game window.</summary>
+    internal static void Resize(HotPursuitCamera entry, int width, int height)
+    {
+        entry.Width = ClampDimension(width);
+        entry.Height = ClampDimension(height);
+        ApplyResize(entry);
+    }
+
+    /// <summary>The size a feed of <paramref name="entry"/>'s requested size is given in this game window.</summary>
+    internal static int2 FittedSize(HotPursuitCamera entry) => FitToGame(entry);
 
     private static double3 PickTangent(double3 normal)
     {

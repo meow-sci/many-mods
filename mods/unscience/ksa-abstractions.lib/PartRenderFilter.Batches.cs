@@ -79,6 +79,7 @@ public static partial class PartRenderFilter
     private static void ComposePostfix(PartTreeRenderData __instance, IViewport inViewport, bool __state)
     {
         if (!__state) return;
+        FilteredComposes++;
         try
         {
             IList batches = _staticBatches!(__instance);
@@ -196,6 +197,11 @@ public static partial class PartRenderFilter
             bool hide = hideModel || ShouldHide(parts[j]);
             _hidden[j] = hide;
             any |= hide;
+            if (hide)
+            {
+                if (hideModel) HiddenModelInstances++;
+                else HiddenPartInstances++;
+            }
         }
         return any;
     }
@@ -219,6 +225,7 @@ public static partial class PartRenderFilter
     /// kept ones down so the outline still lands on the right instance (and never past the list).</summary>
     private static void RemapSelected(List<int> selected, int start, int count)
     {
+        if (selected.Count != 0) SelectionRemaps++;
         int write = 0;
         for (int read = 0; read < selected.Count; read++)
         {

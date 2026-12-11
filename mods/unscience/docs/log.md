@@ -1,6 +1,8 @@
 # Update log
 
 ## 2026-12-11
+* **Create**: [Testing unscience in the game](game-tests.md): the `unscience.*` harness bridge commands and eleven scenarios in `tests/game/scenarios/`, one per KSA 6067 acceptance item plus suite readiness and every panel; not yet run in the game.
+* **Update**: [Architecture scope](scope/00-architecture-and-abstractions.md): `KsaPaths.UserDataDir` follows `Constants.DocumentsFolderPath` (StarMap `-InstancePath`), and the entry project carries the harness bridge commands.
 * **Create**: [KSA 6067 compatibility review](ksa-6067-compatibility.md) at the bundle root; it is now the current compatibility concept and the 5949 review moves to Historical.
 * **Move**: The old repository's `upgrade-ksa` skill is replaced by the repository-root touchpoint map `docs/upgrade-ksa/mods/unscience.md`; [AGENTS.md](../AGENTS.md), [maintenance rules](maintenance-rules.md) and [FULL_SCOPE](scope/FULL_SCOPE.md) point at it.
 * **Update**: Every scope area, ISSUES, REPOSITORY_INDEX, saves acceptance and the affected library READMEs re-checked against KSA 6067; [decals](scope/decals.md) now points at the shared ProjectedDecals rows instead of restating them.

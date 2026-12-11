@@ -1,0 +1,44 @@
+{
+  "name": "iron-man",
+  "description": "Iron Man's flight-computer gauges on KSA 6067 (the EVA/Vehicle context check moved into GaugeCanvas.IsVisibleInAll): the small capsule on the pad, a kitten spawned beside it with DOH and controlled. As a plain EVA kitten the game's own IsVisibleInAll shows EVA gauges and hides vessel ones; after the panel's 'iron man' button the same kitten gets the vessel's gauges (EVA hidden, Vehicle shown) and pictures show the flight-computer gauges; 'eva mode' puts the EVA gauges back. Logs the equipment submissions and reflection-probe skips (a kitten without equipment has none). About 20 s.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
+    { "sleep": 2 },
+    { "call": "unscience.doh", "params": { "vehicle": "Capsule", "count": 1, "name": "IronKitten", "offset": [2, 2, -1] }, "save": "doh" },
+    { "log": "spawned: ${doh.spawned}" },
+    { "expect": { "path": "doh.spawned.success", "equals": true } },
+    { "call": "vehicle.control", "params": { "id": "${doh.spawned.first}" } },
+    { "sleep": 2 },
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 150, "elevation": 15, "distance": 6 } },
+
+    { "call": "unscience.ironMan", "save": "eva" },
+    { "log": "EVA kitten: ${eva}" },
+    { "expect": { "path": "eva.ready", "equals": true } },
+    { "expect": { "path": "eva.isKitten", "equals": true } },
+    { "expect": { "path": "eva.enabled", "equals": false } },
+    { "expect": { "path": "eva.gauges.eva", "equals": true } },
+    { "expect": { "path": "eva.gauges.vehicle", "equals": false } },
+    { "shot": "eva-gauges", "ui": true },
+
+    { "log": "the panel's 'iron man' button: queued to the next physics step" },
+    { "call": "unscience.ironMan", "params": { "vehicle": "${doh.spawned.first}", "rocket": true } },
+    { "sleep": 1 },
+    { "call": "unscience.ironMan", "save": "rocket" },
+    { "log": "iron man: ${rocket.status}" },
+    { "expect": { "path": "rocket.enabled", "equals": true } },
+    { "expect": { "path": "rocket.gauges.eva", "equals": false } },
+    { "expect": { "path": "rocket.gauges.vehicle", "equals": true } },
+    { "shot": "iron-man-gauges", "ui": true },
+
+    { "call": "unscience.ironMan", "params": { "vehicle": "${doh.spawned.first}", "rocket": false } },
+    { "sleep": 1 },
+    { "call": "unscience.ironMan", "save": "back" },
+    { "log": "equipment submissions ${back.equipmentSubmissions}, reflection-probe skips ${back.probeSkips}" },
+    { "expect": { "path": "back.enabled", "equals": false } },
+    { "expect": { "path": "back.gauges.eva", "equals": true } },
+    { "call": "vehicle.control", "params": { "id": "Capsule" } },
+    { "call": "vehicle.destroy", "params": { "id": "${doh.spawned.first}" } }
+  ]
+}

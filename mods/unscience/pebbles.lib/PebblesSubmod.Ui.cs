@@ -98,6 +98,20 @@ public sealed partial class PebblesSubmod
         finally { SubmodUI.EndContentArea(); }
     }
 
+    /// <summary>The panel's planet, mesh and "Apply to planet" in one call (harness <c>unscience.pebbles</c>):
+    /// selects <paramref name="mesh"/> as the replacement (a stock mesh gets the panel's source-color material),
+    /// then queues it over <paramref name="targets"/> (every clutter type when empty) exactly as the button does.</summary>
+    internal void ReplaceFromAgent(string bodyId, string mesh, IReadOnlyCollection<string> targets)
+    {
+        _bodyId = bodyId;
+        RefreshTargets();
+        SelectMesh(mesh);
+        var current = _controller.Capture(bodyId);
+        IEnumerable<string> names = targets.Count != 0 ? targets : current.Ecotypes.Select(e => e.Name);
+        _controller.QueueApply(bodyId, ClutterAuthoring.Replace(current, _replacement, names));
+        _message = "Replacement queued. Restore applied clutter below.";
+    }
+
     private void RefreshTargets()
     {
         _controller.Refresh();

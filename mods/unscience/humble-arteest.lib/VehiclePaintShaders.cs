@@ -159,7 +159,20 @@ public static class VehiclePaintShaders
     }
 
     /// <summary>Counts a successful patched compile, for the UI's diagnostics line.</summary>
-    internal static void NoteCompiled() => CompileCount++;
+    internal static void NoteCompiled(string filePath)
+    {
+        CompileCount++;
+        CompiledFiles.Add(Path.GetFileName(filePath));
+    }
+
+    /// <summary>Diagnostic (harness <c>unscience.paint</c>): file names of the target shaders that have been
+    /// compiled with the paint snippet since start, so a test can tell the deferred main-view pre-pass
+    /// (<c>MeshNormalIndirect.frag</c>) from the forward secondary-view shader (<c>MeshIndirect.frag</c>).</summary>
+    public static readonly HashSet<string> CompiledFiles = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The shader files the paint snippet targets; the first <see cref="RequiredTargetCount"/> are required.</summary>
+    public static IReadOnlyList<string> TargetFiles => TargetFileNames;
+    public static int RequiredTargetCount => RequiredTargets;
 
     /// <summary>Records a compile failure and falls back to the stock shader.</summary>
     internal static void NoteCompileFailed(string filePath, Exception ex)

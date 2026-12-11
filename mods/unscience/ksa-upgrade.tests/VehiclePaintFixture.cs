@@ -76,7 +76,7 @@ public static class VehiclePaintShaders
     public static byte[]? FixtureSource;
     public static int Compiled, Failed;
     public static byte[]? TryGetPatchedSource(string filePath) => Installed ? FixtureSource : null;
-    public static void NoteCompiled() { Compiled++; }
+    public static void NoteCompiled(string filePath) { Compiled++; }
     public static void NoteCompileFailed(string filePath, Exception ex) { Failed++; }
 }
 }

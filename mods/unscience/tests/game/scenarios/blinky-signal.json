@@ -1,0 +1,32 @@
+{
+  "name": "blinky-signal",
+  "description": "Blinky's no-signal hold (KSA 6054): with Require Signal on, an uncrewed probe without signal is held to AttitudeOnly or UploadedBurnsOnly and the game shuts its engines down every control update, so a lit grid must stay dark rather than re-ignite every frame (flicker). PRECONDITION: the controlled vehicle is an uncrewed probe-core vessel out of signal (no stock design in tests/game is one yet; see docs/game-tests.md). The scenario checks the precondition first and fails there, naming the vehicle's authority and signal, when it does not hold. About 15 s.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "reflect.set", "params": { "path": "KSA.Universe.Rules.RequireSignal", "value": true } },
+    { "call": "bridge.wait", "params": { "frames": 10 } },
+    { "call": "unscience.blinky", "save": "pre" },
+    { "log": "controlled vehicle: ${pre.vehicle}" },
+    { "expect": { "path": "pre.vehicle.requireSignal", "equals": true } },
+    { "expect": { "path": "pre.vehicle.noSignalHold", "equals": true } },
+
+    { "call": "unscience.blinky", "params": { "grid": "nosignal", "build": true, "cols": 4, "rows": 4 }, "save": "built" },
+    { "expect": { "path": "built.error", "equals": null } },
+    { "call": "unscience.blinky", "params": { "grid": "nosignal", "pattern": "allOn" }, "save": "lit" },
+    { "expect": { "path": "lit.grids.0.lit", "equals": 16 } },
+    { "expect": { "path": "lit.ignitionsHeldWithoutSignal", "min": 1 } },
+    { "sleep": 2 },
+    { "call": "unscience.blinky", "params": { "grid": "nosignal", "pattern": "checkerboard" } },
+    { "sleep": 1 },
+    { "call": "unscience.blinky", "save": "held" },
+    { "log": "held: ignitions ${held.ignitions}, held back ${held.ignitionsHeldWithoutSignal}, vehicle ${held.vehicle}" },
+    { "expect": { "path": "held.vehicle.ignited", "equals": false } },
+    { "expect": { "path": "held.ignitionsHeldWithoutSignal", "min": 2 } },
+    { "shot": "grid-dark-without-signal" },
+
+    { "call": "unscience.blinky", "params": { "grid": "nosignal", "off": true } },
+    { "sleep": 2 },
+    { "call": "unscience.blinky", "params": { "grid": "nosignal", "destroy": true }, "save": "gone" },
+    { "expect": { "path": "gone.error", "equals": null } }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "cooler",
+  "description": "The Beverage Cooler part as KSA 6067 loads it (5991 added Habitat MaxMeals; without it a cooler's storage volume would hold far more than 12 meals): both variants' Habitat template has MaxMeals 12 and still passes surface attachments. When a vessel carrying a cooler is in the scene, each cooler's full load (computed by the game) is logged and its 12 meals checked (optional steps); no stock test design carries one yet (docs/game-tests.md). Under 2 s.",
+  "steps": [
+    { "call": "unscience.cooler", "save": "cooler" },
+    { "log": "templates ${cooler.templates}; live ${cooler.live}" },
+    { "expect": { "path": "cooler.templates.Unscience_Cooler_Red.maxMeals", "equals": 12 } },
+    { "expect": { "path": "cooler.templates.Unscience_Cooler_StainlessSteel.maxMeals", "equals": 12 } },
+    { "expect": { "path": "cooler.templates.Unscience_Cooler_Red.passesSurfaceAttachments", "equals": true } },
+    { "expect": { "path": "cooler.live.0.maxMeals", "equals": 12 }, "optional": true },
+    { "expect": { "path": "cooler.live.0.fullLoadMeals", "equals": 12 }, "optional": true }
+  ]
+}

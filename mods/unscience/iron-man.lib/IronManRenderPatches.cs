@@ -51,6 +51,11 @@ internal static class IronManRenderPatches
         !_applied || ReferenceEquals(_earlyVehicle, __instance) || Program.Editor != null || __instance is not KittenEva kitten ||
         !HasEquipmentData(kitten);
 
+    /// <summary>Diagnostics (harness <c>unscience.ironMan</c>): equipment submissions per viewport, and those
+    /// skipped because a reflection probe followed the kitten itself (KSA 6016).</summary>
+    internal static long EquipmentSubmissions { get; private set; }
+    internal static long ProbeSkips { get; private set; }
+
     private static void BeforePartUpload(IViewport viewport, int frameIndex)
     {
         if (!_applied || Program.Editor != null) return;
@@ -59,10 +64,15 @@ internal static class IronManRenderPatches
             if (vehicle is not KittenEva kitten || !HasEquipmentData(kitten)) continue;
             // KSA 6067 (6016): vessel reflection probes render from inside the followed vehicle and skip it
             // (Program.ExcludedFromViewport -> VesselReflectionProbe.Excludes); keep its equipment out too.
-            if (viewport.Is(ViewportType.ReflectionProbe) && ReferenceEquals(viewport.GetCamera().Following, kitten)) continue;
+            if (viewport.Is(ViewportType.ReflectionProbe) && ReferenceEquals(viewport.GetCamera().Following, kitten))
+            {
+                ProbeSkips++;
+                continue;
+            }
             var previous = _earlyVehicle;
             try
             {
+                EquipmentSubmissions++;
                 // Program omits every KittenEva from this early submission phase. Its later
                 // virtual UpdateRenderData also draws the character into SuperMesh buckets;
                 // invoking only the Vehicle method here avoids advancing animation twice.

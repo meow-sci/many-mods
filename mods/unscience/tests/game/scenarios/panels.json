@@ -1,0 +1,26 @@
+{
+  "name": "panels",
+  "description": "The cheap per-submod smoke for all 32: opens the Unscience Toolbox window (F11) with View > Show All and Expand, so every submod's panel renders against the live game for a second and every submod's Update runs; asserts each panel rendered with no exception caught in Update, panel or floating-window code (a moved game member read by a panel shows up here), then collapses and closes the window. Pictures of the top of the open window. About 10 s.",
+  "steps": [
+    { "call": "game.state", "save": "game" },
+    { "expect": { "path": "game.scene", "equals": "flight" } },
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "unscience.window", "params": { "clearErrors": true, "visible": true, "showAll": true, "expand": true } },
+    { "call": "bridge.wait", "params": { "frames": 60 } },
+    { "call": "unscience.state", "save": "open" },
+    { "log": "panels rendered: ${open.panelsRendered}/${open.submodCount}; update errors ${open.updateErrors}, render errors ${open.renderErrors}; problems: ${open.problems}" },
+    { "expect": { "path": "open.windowVisible", "equals": true } },
+    { "expect": { "path": "open.panelsRendered", "equals": 32 } },
+    { "expect": { "path": "open.updateErrors", "equals": 0 } },
+    { "expect": { "path": "open.renderErrors", "equals": 0 } },
+    { "shot": "window-expanded", "ui": true, "warmFrames": 4 },
+
+    { "log": "collapsed: the headers alone, then closed" },
+    { "call": "unscience.window", "params": { "collapse": true } },
+    { "call": "bridge.wait", "params": { "frames": 10 } },
+    { "shot": "window-collapsed", "ui": true },
+    { "call": "unscience.window", "params": { "visible": false }, "save": "closed" },
+    { "expect": { "path": "closed.windowVisible", "equals": false } },
+    { "expect": { "path": "closed.renderErrors", "equals": 0 } }
+  ]
+}

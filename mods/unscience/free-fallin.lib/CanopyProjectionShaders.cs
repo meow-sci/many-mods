@@ -52,6 +52,10 @@ internal static class CanopyProjectionShaders
 
     internal static bool Available { get; private set; }
     internal static string? LastError { get; private set; }
+    /// <summary>Which of the projected shaders reached the flight renderer (harness <c>unscience.freeFallin</c>):
+    /// skinned vertex, forward <c>ModelPbr.frag</c> and the 6067 deferred pre-pass <c>ModelNormal.frag</c>.</summary>
+    internal static (bool SkinnedVertex, bool PbrFragment, bool NormalFragment) Compiled =>
+        (_skinnedVertexCompiled, _pbrFragmentCompiled, _normalFragmentCompiled);
 
     internal static void Apply(Harmony harmony)
     {

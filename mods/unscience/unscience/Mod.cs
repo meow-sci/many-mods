@@ -1,6 +1,7 @@
 using System;
 using MeowSci.ModRuntime;
 using System.Collections.Generic;
+using System.Linq;
 using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
@@ -53,6 +54,7 @@ public class Mod
     private bool _windowVisible = false;
 
     private readonly List<ISubmod> _submods = new();
+    private readonly Dictionary<string, SubmodErrors> _errors = new();
     private readonly Dictionary<string, bool> _submodVisibility = new();
     private readonly Dictionary<string, bool> _headerOpen = new();
     private bool _collapseAll;
@@ -61,12 +63,37 @@ public class Mod
     private bool _autoSaveEnabled = true;
     private bool _showModTooltips = true;
 
+    /// <summary>The loaded suite, for the harness commands (AgentCommands.cs); null until StarMap constructs it.</summary>
+    internal static Mod? Current { get; private set; }
+
+    internal IReadOnlyList<ISubmod> Submods => _submods;
+    internal bool IsInitialized => _isInitialized;
+    internal bool IsDisposed => _isDisposed;
+    internal bool WindowVisible => _windowVisible;
+    internal bool IsSubmodVisible(ISubmod submod) => _submodVisibility.GetValueOrDefault(submod.Name, false);
+    internal SubmodErrors ErrorsOf(ISubmod submod) => _errors.TryGetValue(submod.Name, out var errors) ? errors : SubmodErrors.None;
+    internal T? Find<T>() where T : class, ISubmod => _submods.OfType<T>().FirstOrDefault();
+
+    /// <summary>What F11, the View menu and the Expand/Collapse items do, for the harness's unscience.window.</summary>
+    internal void SetWindow(bool? visible, bool? showAll, bool expandAll, bool collapseAll)
+    {
+        if (visible is { } v) _windowVisible = v;
+        if (showAll is { } all)
+            foreach (var submod in _submods)
+                _submodVisibility[submod.Name] = all;
+        _expandAll |= expandAll;
+        _collapseAll |= collapseAll;
+    }
+
+    internal void ClearErrors() => _errors.Clear();
+
     [StarMapImmediateLoad]
-    public void OnImmediateLoad() { }
+    public void OnImmediateLoad() => Current = this;
 
     [StarMapAllModsLoaded]
     public void OnFullyLoaded()
     {
+        Current = this;
         RuntimeBootstrap.Report("unscience");
         try
         {
@@ -165,7 +192,11 @@ public class Mod
         foreach (var submod in _submods)
         {
             try { submod.Update(dt); }
-            catch (Exception ex) { Console.WriteLine($"unscience/{submod.Name}: Update error: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                Note(submod, ex, update: true);
+                Console.WriteLine($"unscience/{submod.Name}: Update error: {ex.Message}");
+            }
         }
     }
 
@@ -199,7 +230,11 @@ public class Mod
             foreach (var submod in _submods)
             {
                 try { submod.RenderFloatingWindows(); }
-                catch (Exception ex) { Console.WriteLine($"unscience/{submod.Name}: RenderFloatingWindows error: {ex.Message}"); }
+                catch (Exception ex)
+                {
+                    Note(submod, ex, update: false);
+                    Console.WriteLine($"unscience/{submod.Name}: RenderFloatingWindows error: {ex.Message}");
+                }
             }
         }
         catch (Exception ex)
@@ -321,8 +356,16 @@ public class Mod
 
                 if (isOpen)
                 {
-                    try { submod.RenderContent(); }
-                    catch (Exception ex) { ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f), $"Error: {ex.Message}"); }
+                    try
+                    {
+                        submod.RenderContent();
+                        _errors[submod.Name] = ErrorsOf(submod) with { PanelsRendered = ErrorsOf(submod).PanelsRendered + 1 };
+                    }
+                    catch (Exception ex)
+                    {
+                        Note(submod, ex, update: false);
+                        ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f), $"Error: {ex.Message}");
+                    }
                 }
                 ImGui.Separator();
             }
@@ -335,6 +378,21 @@ public class Mod
                 _windowVisible = false;
         }
         ImGui.End();
+    }
+
+    private void Note(ISubmod submod, Exception error, bool update)
+    {
+        var errors = ErrorsOf(submod);
+        _errors[submod.Name] = update
+            ? errors with { UpdateErrors = errors.UpdateErrors + 1, Last = error.Message }
+            : errors with { RenderErrors = errors.RenderErrors + 1, Last = error.Message };
+    }
+
+    /// <summary>Per-submod counts of exceptions the host caught (Update, panel and floating-window rendering)
+    /// and of panel renders, since start or the last <see cref="ClearErrors"/>.</summary>
+    internal readonly record struct SubmodErrors(int UpdateErrors, int RenderErrors, int PanelsRendered, string? Last)
+    {
+        public static SubmodErrors None => default;
     }
 
     private void SaveAll()

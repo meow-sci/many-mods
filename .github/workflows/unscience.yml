@@ -15,6 +15,7 @@ on:
       - 'shared/ProjectedDecals/**'
       - 'shared/IvaRendering/**'
       - 'shared/IvaCamera/**'
+      - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'
