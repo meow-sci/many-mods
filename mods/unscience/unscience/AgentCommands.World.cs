@@ -7,13 +7,12 @@ using KSA;
 using MeowSci.DohLib;
 using MeowSci.DohLib.Spawning;
 using MeowSci.HotPursuitLib;
-using MeowSci.IronManLib;
 using MeowSci.KsaAbstractions;
 using MeowSci.PebblesLib;
 
 namespace MeowSci.Unscience;
 
-// Kittens, cameras, clutter and content: DOH (kittens for the other tests), Iron Man, Hot Pursuit, Pebbles and the
+// Kittens, cameras, clutter and content: DOH (kittens for the other tests), Hot Pursuit, Pebbles and the
 // Beverage Cooler. See AgentCommands.cs for how the harness calls these.
 internal static partial class AgentCommands
 {
@@ -50,35 +49,6 @@ internal static partial class AgentCommands
         {
             ["spawned"] = result,
             ["kittens"] = Strings(VehicleProvider.GetAllVehicles(includeDebris: true).OfType<KittenEva>().Select(k => k.Id)),
-        }.ToJsonString();
-    }
-
-    [AgentCommand("unscience.ironMan",
-        Summary = "Iron Man, driven as its panel's 'iron man' / 'eva mode' buttons do (queued to the next physics step). Returns readiness, the panel's status, the kitten's mode, and what the game's own GaugeCanvas.IsVisibleInAll answers for the controlled vehicle's EVA and Vehicle gauge contexts (an enabled kitten answers like a vessel: KSA 6067 moved this check there), plus equipment submissions and those skipped inside the kitten's own reflection probe (KSA 6016).",
-        Params = ["vehicle:string - the kitten (default: the controlled vehicle)", "rocket:bool - iron man (true) or eva mode (false)"])]
-    internal static string IronMan(string parameters)
-    {
-        var args = Parse(parameters);
-        var submod = IronManSubmod.Instance ?? throw new InvalidOperationException("Iron Man is not initialized");
-        var vehicle = Text(args, "vehicle") != null || Bool(args, "rocket") != null ? FindVehicle(args) : Program.ControlledVehicle;
-        var kitten = vehicle as KittenEva;
-        if (Bool(args, "rocket") is { } rocket)
-            submod.RequestMode(kitten ?? throw new ArgumentException($"'{vehicle?.Id}' is not a kitten"), rocket);
-        return new JsonObject
-        {
-            ["ready"] = IronManPatches.Ready,
-            ["status"] = submod.Status,
-            ["vehicle"] = vehicle?.Id,
-            ["isKitten"] = kitten != null,
-            ["enabled"] = kitten != null && submod.IsEnabled(kitten),
-            ["controlled"] = Program.ControlledVehicle?.Id,
-            ["gauges"] = new JsonObject
-            {
-                ["eva"] = GaugeCanvas.IsVisibleInAll(new List<GaugeVisibilityFlag> { GaugeVisibilityFlag.EVA }),
-                ["vehicle"] = GaugeCanvas.IsVisibleInAll(new List<GaugeVisibilityFlag> { GaugeVisibilityFlag.Vehicle }),
-            },
-            ["equipmentSubmissions"] = IronManRenderPatches.EquipmentSubmissions,
-            ["probeSkips"] = IronManRenderPatches.ProbeSkips,
         }.ToJsonString();
     }
 

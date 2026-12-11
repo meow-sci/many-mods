@@ -45,7 +45,7 @@ No code change. `Camera`, `OrbitController`, `FlyController`, `FixedController`,
 `ViewportRegistry` are byte-identical, so every camera seam holds: Glass (`Camera._fovRadians`,
 `ChangeFieldOfView`, `UpdateProjection`), camera-controller-override (`OnFrame` prefixes and injectors),
 Hot Pursuit (`FixedController.OnFrame`), Kitchen Sink (`GameViewport.IvaController` setter, IVA camera restore
-does not need an occupied seat) and the Iron Man `OrbitController` targets (`GetFrame2Ecl`, `EditorOnScroll`).
+does not need an occupied seat).
 `GameSettings` changed only by the shadow cascade count and borderless windowing (5909/5917), and `HotkeyGuard`'s
 `GameSettings.OnKeyAll` target is unchanged. The camera-saves/world-saves adapter targets have no native type
 changes.

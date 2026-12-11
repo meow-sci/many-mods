@@ -46,6 +46,10 @@ from the working kitten coloring path. [Investigation](docs/plans/HUMBLE_ARTEEST
 mod, [`wing-walker`](../wing-walker/README.md), released as `wing-walker-1.N.0`. Install it next to
 unscience to keep those parts; existing vessels keep working because the part IDs are unchanged.
 
+**Iron Man** (EVA kitten flies as a rigid rocket; attachment anchors on the kitten) is no longer part
+of unscience either: it is now its own mod, [`spacecat-spiff`](../spacecat-spiff/) (Spacecat Spiff).
+Install it next to unscience to keep kittens' Iron Man anchors and attached parts when loading older saves.
+
 **[Beverage Cooler](beverage-cooler/README.md)** adds a surface-mounted supplies cooler with Red and
 Stainless Steel variants and a native **Actuate** lid control. Its 30 L native locker holds 12 meals
 and 2 CO₂ scrubber canisters; find it under **Unscience Supplies**, **Life Support** or **Structural**.
@@ -63,20 +67,17 @@ closed lid edges address see-through surfaces; culling-aware ray tests protect t
 
 The current checkout targets **KSA 2026.11.25.5949**, upgraded from 2026.11.16.5901.
 The whole solution and all 22 managed suites pass; native game acceptance remains pending.
-This upgrade makes Iron Man install again (a changed internal serializer signature had disabled it),
-carries Unscience scene saves across KSA's new in-game star-system switching, compiles Pebbles
+This upgrade carries Unscience scene saves across KSA's new in-game star-system switching, compiles Pebbles
 against the new clutter API (and makes it refuse collider-less replacements on bodies where KSA no
 longer builds the mesh structure they need), and aligns Blinky's feed diagnostics with gas-generator
 engines. A long-standing BYO Music vessel-audio bug is also fixed. Sidecar IDs and versions are
 unchanged. See [KSA_5949_UPGRADE](docs/plans/KSA_5949_UPGRADE.md) and
 [player compatibility](unscience/README.md#ksa-compatibility).
 
-The previous (5901) upgrade fixed Blinky's engine/rocket compile, Pebbles viewport slots, Iron Man
-anchors through native stale-connector cleanup and RCS after mode toggles, and the Crew Clock under
-F2. [KSA_5901_UPGRADE](docs/plans/KSA_5901_UPGRADE.md).
+The previous (5901) upgrade fixed Blinky's engine/rocket compile, Pebbles viewport slots and the Crew Clock
+under F2. [KSA_5901_UPGRADE](docs/plans/KSA_5901_UPGRADE.md).
 
-The previous (5801) upgrade migrated the data-reference/key schema, preserved Iron Man anchors with
-legacy-save migration, fixed DOH material resolution and Vehicle Paint/native-highlight collisions,
+The previous (5801) upgrade migrated the data-reference/key schema, fixed DOH material resolution and Vehicle Paint/native-highlight collisions,
 preserved Pebbles curvature/terrain blending and updated Pyro for runtime SI atmospheres.
 See [ISSUES.md](docs/ISSUES.md) for known gaps. Prior upgrade evidence: [5801](docs/plans/KSA_5801_UPGRADE.md),
 [5707](docs/plans/KSA_5707_UPGRADE.md).
@@ -89,7 +90,7 @@ failures and restores welding. The updated build still needs testing with purr2d
 See the [startup follow-up](docs/plans/KSA_5638_UPGRADE.md#startup-follow-up-2026-10-25).
 
 The Purr2D2 source audit also adds a companion deferred-load cleanup correction and same-kitten
-input ownership: Iron Man rocket mode owns Space, and Purr2D2 cancels somersaults before changing a
+input ownership: Purr2D2 cancels somersaults before changing a
 vessel-mode worker. The paired source tests are separate from native co-loaded acceptance.
 
 Kitchen Sink includes **Unlock IVA Camera**: enter IVA, enable the toggle, and use free cam

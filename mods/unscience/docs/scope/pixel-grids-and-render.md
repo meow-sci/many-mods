@@ -168,8 +168,7 @@ Line numbers in this section are @5707.
 - ℹ️ **Pixel part construction (rev 5643; blinky #6/#11/#13, shiny #6/#10).** The public 4-arg ctor
   (`KSA/Part.cs:1551`) now chains to a private 10-arg ctor (`:1566`). That ctor still runs
   `RefreshScale` + `NotifyModulesOfFullPartCreation` when `parent == null` (`:1633-1637`), so pixel
-  engines' `RocketCore.FeedConnectors` are bound (`RocketCore.cs` byte-identical). Iron Man's new
-  private-ctor prefix is a no-op here (`inInstance == null`).
+  engines' `RocketCore.FeedConnectors` are bound (`RocketCore.cs` byte-identical).
   - `Part.Connections` is now a getter over a lazy list with a shared empty fallback (`:650,1183`;
     adds go through `EnsureConnections`, `:414-418,2310`). Both builders only read it and copy it with
     `ToArray()` before `Disconnect` (`LcdGridBuilder.cs:219`, `ShinyGridBuilder.cs:131`), so the

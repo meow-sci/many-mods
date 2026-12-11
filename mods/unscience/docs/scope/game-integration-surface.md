@@ -46,6 +46,11 @@ coverage and a closed shell/foil seam protect against backface-culling holes. Na
 Wing Walker is the top-level mod `mods/wing-walker` (left unscience in 6c35ecf); its game surface is in
 [its scope](../../../wing-walker/docs/scope/wing-walker.md).
 
+## Iron Man (moved out)
+
+Iron Man moved to its own mod, Spacecat Spiff (`mods/spacecat-spiff`); its game surface is mapped in its docs
+and in `docs/upgrade-ksa/mods/spacecat-spiff.md`.
+
 ## You Didn't See Anything — F2 window retention (5801)
 
 | Surface | Owner | Contract |
@@ -190,31 +195,6 @@ Solution build and managed launch checks pass. Native picking/EVA/collision acce
 pending. No new string reflection, shader, asset or byte-layout dependency.
 
 # Game Integration Surface — master index (unscience KSA mod suite)
-
-## Current Iron Man integration (2026-09-07, 5402)
-
-Default-off `IronManSubmod` is bundled in Unscience; the standalone StarMap host remains a
-development project. Complete signatures, direct APIs, save format and native acceptance are in
-[iron-man.md](iron-man.md).
-
-| Game surface | Owner / behavior | Validation / risk |
-|---|---|---|
-| `IronManSubmod.IsConfigured/IsEnabled`; `KittenEva.ControlMode/SetControlMode`; `Vehicle.SetControlPart` | Full EVA/Iron Man mode switching; editor support independent of flight, valid EVA control-selection restoration | Actual production submod lifecycle fixture; queued transitions and native mode restrictions. See [flight modes](../plans/iron-man/FLIGHT_MODES.md). |
-| `Vehicle.TeleportToLocation`; static `GetInitialKinematicStateForLocation`; `Vehicle.InitialKinematicState` | One guarded call-site adapter: active Iron Man kittens receive head-up surface placement with transformed full bounds, preserving native terrain/launchpad/orbit/event logic | Exact signatures and one-call IL guard; managed bounds/frame/rates/queue/isolation checks. General teleport and other helper callers untouched. See [surface teleport](../plans/iron-man/SURFACE_TELEPORT.md). |
-| `Vehicle.Helm2Body` (was `Ctrl2Body` before 5638); private `Vehicle.UpdateNavBallMarkers` + field `_navBallMarkerData`; private `OrbitController.GetFrame2Ecl/EditorOnScroll`; `ThrusterController.RecomputeDynamicData/ManualControlMap`; `ThrusterControllerGlobalState` | Enabled Iron Man rocket helm (flight computer derives Tnm/Ctrl from it @5638), navball thrust marker in the live helm for enabled kittens, upright editor view/pan, geometric root-backpack RCS maps | Getter/camera/navball postfixes and guarded pan/map transpilers; explicit control choices preserved. Authority cache reset to all-zero `default` at joined membership changes (5638 frame-change gate). Navball hook logs and skips if missing. See [orientation](../plans/iron-man/ORIENTATION.md). |
-| static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (6067; was `GaugeCanvas.IsContextVisible`, which now delegates to it, as does `GaugeComponent.IsContextVisible`); `GaugeButtonFlightComputer.IsDisabled/PackData`; closed base `Vehicle.IsFlightComputerDisabled<Enum>` | Three guarded transpilers select vessel gauges + native policy for enabled kittens, preserve remaining context/target/burn/engine gates. Since 6067 the EVA context rule also reaches per-component gauge visibility (same per-context rule) | Actual Harmony fixture checks; no generic-method patch or saved UI changes. **6067:** the old target had 0 `isinst KittenEva` anchors and rolled back the whole submod; the transpiler targets `IsVisibleInAll` (`KSA/GaugeCanvas.cs:243` @6067) and still requires exactly 2 replacements. See [flight-computer research](../plans/iron-man/FLIGHT_COMPUTER.md). |
-| `FlightComputer.AttitudeFrame/AttitudeTrackTarget/CustomAttitudeTarget/RollMode/AngleDeadband/RateLimit`; `ActiveControlSystem.X/Y/Z` | Expanded disable/unload settings restoration and native actuator readout | Typed, managed snapshot checks; burn progress/telemetry untouched. |
-| `VehicleUpdateState.PrepareFromVehicle`; `ReadOnlyVehicle`, `IsKitten` | Per-instance ordinary-vessel worker routing | Managed gating passes; character servos, collision/failure branches and flight require native acceptance. |
-| `KittenEva.OnKey/ProcessInput`; original `Vehicle.OnKey/ProcessInput` | Conditional prefixes + reverse base dispatch; enabled Iron Man keyboard prefix at `Priority.First` before EVA action prefixes | Actual Harmony dispatch/coexistence checks; inactive kittens pass through. Purr2D2's companion worker guard respects `VehicleUpdateState.IsKitten == false`. |
-| `Vehicle.UpdateRenderData`; `PartModelRenderer.UpdateRenderData`; `Program.VehiclesInFrame` | Early equipment upload / suppress late duplicate base; live nonvirtual base call preserves other mods. **6067:** skipped for a `ViewportType.ReflectionProbe` viewport whose camera `Following` is that kitten (6016 probes exclude the followed vessel) | Actual Harmony render-order/coexistence checks plus the probe-skip fixture/check in iron-man-flight.tests; native multi-viewport acceptance pending. |
-| `SuperMeshRenderSystem.ClearBuckets(IViewport)` (per-view since 5482); `KittenEva.Renderable`; editor assembly matrix | Existing character inserted into editor render phase | Bucket-clear/prepass ordering is load-bearing; no shader or allocation changes. |
-| `VehicleEditor.OnFrame/OnMouseButton/OnKey/UpdateSelected/DeletePart/SetFocusedTree`; private `DuplicateHighlightedPart/RequestNewVehicle/FinalizeNewVehicle` | Protect EVA root while preserving accessory editing | String-method watchlist, entry/exit behavior and UI native checks. |
-| `VehicleSaveData.Create(string,PartTree)`; `Character` | Preserve authored live kitten blueprint metadata | Empty-editor spawning still creates plain Vehicle. |
-| `Part.GetReferenceWithChildren(ref uint,PartInstance,bool,EditorSnapshot.PreviousTransforms)` (4-param since 5939; nested type via `AccessTools.Inner`); `Part(string,PartTemplate,PartInstance,Part)` | Versioned instance-Id metadata and pre-index node reconstruction | Managed real Harmony + XML/index roundtrip; marked saves require mod. **5949:** the old 3-type lookup returned null and rolled back all Iron Man patches; `FindSerialize` + real-DLL `Ksa5949Checks`. |
-| `Part.Connector.TemplateBase`, `TransformReference`, `Connectors`, `Connection`; `ScaleFactors`; `PartTree` dirty/recompute | Private up/down/custom nodes, bulk fuel links, transactional surface-link unload | Math/occupancy/unload/rollback checks; native snapping and resource flow pending. |
-| `KittenBackPackPart`; `Content/Core/PartGameData.xml` feet origin / -Z-up | Supported asset identity and coordinate convention | Shared stock template unchanged. |
-| `PhysicsFrameHook.Enqueue`; `VehicleProvider`; flight-computer/engine APIs; StarMap/ISubmod | Safe queued mutation, explicit session activation and restoration | Shared handoff from architecture scope; no saved activation. |
-
 
 ## Current Zippo Disco integration (backported 2026-09-06)
 
@@ -363,14 +343,13 @@ presets. Constructor rollback remains isolated; no live custom teardown remains.
 | `PartTreeRenderData.StateBit.RECEIVES_REFLECTION_PROBE = 8192` (bit 13, 6016, ORed by `GetSharedBitFlags`) | Humble Arteest Vehicle Paint | Paint in bits 13..30 decoded unpainted parts on a probed vessel as near-black; `PaintBitShift = 14` (bits 14..31) (F3) |
 | Deferred main view (6041/6042): part albedo from pre-pass `MeshNormalIndirect.frag` (`PrePassIndirectFrag`) into the g-buffer, lit by `PbrMaterial.frag`; forward `MeshIndirect.frag` only for secondary/portrait/probe views | Vehicle Paint | Paint invisible in the main view; targets are now `MeshNormalIndirect.frag` + `MeshIndirect.frag` (required) + `MeshIndirectRaytraced.frag` (optional) (F4) |
 | Kittens/parachute main-view pre-pass `ModelNormal.frag` (`ModelNormalFrag`, 6042) | Free Fallin Full Canopy | Projection lost in the main view; fourth required target (F6) |
-| `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (shared with `GaugeComponent.IsContextVisible`) | Iron Man flight computer | 0 anchors in `IsContextVisible` rolled back all Iron Man patches; retargeted, still exactly 2 replacements (F5) |
 | `ClutterEcotypePhysicalData` ctor + `ClutterSparseTextures` (5973-5977); `GroundClutterRenderer.PlanetSparseTextures` | Pebbles `ClutterResources` | Compile break; borrows the renderer's per-planet instance, throws if missing (F1) |
 | Clutter shader cache `ClutterEcotypeRenderData.SetCachedShader`/`ShaderKey` (6033) | Pebbles `ClutterHooks` | Source-colour prefix would be skipped or its module shared with stock; `ShaderKeys` transpiler gives it a private key (F7) |
-| Up to 6 `ViewportType.ReflectionProbe` viewports from inside the followed vessel (`VesselReflectionProbe.Excludes`, `Program.ExcludedFromViewport`, 6016); `RenderTarget.Samples/DepthFormat` | Thug Life (F8), Iron Man equipment (F10) | Sunglasses/equipment drew into the vessel's own probe; skipped when `RenderedViewport.Is(ReflectionProbe)` and `camera.Following` is the target. Thug Life also stops drawing (logs once) if sample count/depth format change after its pipeline build (pre-existing MSAA risk; depth D32S8 since 6035) |
+| Up to 6 `ViewportType.ReflectionProbe` viewports from inside the followed vessel (`VesselReflectionProbe.Excludes`, `Program.ExcludedFromViewport`, 6016); `RenderTarget.Samples/DepthFormat` | Thug Life (F8) | Sunglasses drew into the vessel's own probe; skipped when `RenderedViewport.Is(ReflectionProbe)` and `camera.Following` is the target. Thug Life also stops drawing (logs once) if sample count/depth format change after its pipeline build (pre-existing MSAA risk; depth D32S8 since 6035) |
 | `GameViewport.FitToMain` → `ViewportEx.FitWithin(int2, int2)` (6021) | Hot Pursuit | Own-size requests bypassed the fit; `FitToGame(entry)` in `ConfigureViewport`/`ApplyResize` (aspect kept; oversize feeds shrink) (F9) |
 | `HabitatTemplate.MaxMeals` / `Habitat.ComputeFullLoad` (5991) | Beverage Cooler XML | 30 L would hold 128 meals; `MaxMeals="12"` (F11) |
 | `Vehicle.Authority : ControlAuthority { None, UploadedBurnsOnly, AttitudeOnly, Full }`, `IsControllable => Authority == Full`, `HoldWithoutSignal` (6054) | Blinky `EnsureVehicleIgnited` | No re-ignite while AttitudeOnly/UploadedBurnsOnly (grid goes dark instead of flickering); None unchanged (B) |
-| `IParentBody.Children : CopyOnWriteList<IOrbiter>` (6036); `CelestialTerrain` split and atmosphere on `Celestial` (5999/6000) | kiwis-marbles, doh, rings, godzilla, sphinx, dent-wizard, graffiti, iron-man, providers, pyro | No code change: `Add`/`Remove`/`Contains`/enumeration keep their call shapes |
+| `IParentBody.Children : CopyOnWriteList<IOrbiter>` (6036); `CelestialTerrain` split and atmosphere on `Celestial` (5999/6000) | kiwis-marbles, doh, rings, godzilla, sphinx, dent-wizard, graffiti, providers, pyro | No code change: `Add`/`Remove`/`Contains`/enumeration keep their call shapes |
 
 Verification that ran: Release build of `Unscience.slnx` against the pinned 6067 DLLs (0 warnings,
 0 errors); all 22 game-free suites, including `ksa-upgrade.tests` `Ksa6067Checks` (which fail at the
@@ -387,7 +366,6 @@ old saves @6054, War Paint partial alpha and new non-gauge windows under F2) are
 | `ClutterEcotypeRenderData.ReleaseViewport(int slot)` (5919, was `IViewport`); lazily allocated per-planet resources `AllocatePlanetResources`/`DisposePlanetResources`/`HasPlanetResources` | Pebbles `ClutterResidency` | Compile break fixed (slot resolved behind `HasViewportSlot`, like native); detached originals now free their per-planet VRAM (user decision) |
 | `GroundClutterGpuResources` (5919; buffers/maps/pools moved off `ClutterCubeCellGrid`); `GroundClutterTerrainData.CurvatureBuffer` freed by `DisposePlanetResources` only | Pebbles `ClutterRetirement`/`ClutterHooks` | Interrupted builds leaked them; retirement and the constructor tracker now cover the new type and the curvature buffer |
 | Planet-mesh BVH/TLAS only for stock snap-to-mesh clutter, sized to its reach (5903: `PlanetMeshLibrary.GenerateInUse`, `CubeMesh.Generate`, `GroundClutterGpuResources` throws without it) | Pebbles collider-less (snap-to-mesh) replacements; disabled ecotypes | Apply threw on Luna/Mars and Earth trees were cut to ≈80 m; **refused with a clear message** before allocation (user decision); disabled types keep stock collision |
-| internal `Part.GetReferenceWithChildren(ref uint, PartInstance, bool, EditorSnapshot.PreviousTransforms)` (5939) | Iron Man anchor serializer | Exact 3-type lookup returned null and **rolled back every Iron Man patch**; `FindSerialize` resolves the 4-param overload |
 | `UncompressedSave.Load → SaveSystemSwap.RequestLoad(Id, SystemId, ApplyLoaded)`; `SaveSystemSwap.OnFrame → Program.SwapSystem → ApplyLoaded`; `RequestJoin` (5916) | `NativeSaveHooks`, `NativeSavePreflight`, `SceneSaveCoordinator` | `LoadIntoRunning` was refused; queued switches reported "could not read", dropped the sidecar, reset after teardown and deferred deserialization past `OnGameLoaded`. Now (user decision): preflight mirrors `PlanLoad`, transaction stays open across the switch, reset in the `SwapSystem` prefix, immediate continuation, one restore, NotInstalled named; join switches reset first |
 | `GasGeneratorRocket` (5925/5936): both cores must have propellant | Blinky feed diagnostics | `RocketFeedCheck` mirrors the rule; logs/README no longer call a starved gas generator harmless |
 | `ModLibrary.Get<ChannelGroupReference>("SfxChannel")` (pre-existing `"Sfx"` miss) | BYO Music vessel playback | Fixed (user decision); not a 5949 change |
@@ -404,12 +382,9 @@ reach no mod. Native acceptance remains open. [Evidence](../plans/KSA_5949_UPGRA
 |---|---|---|
 | `EngineController.Rockets : Rocket[]` (was `Cores`); `Rocket.Core`/`Rocket.Cores` | Blinky diagnostics | Compile break fixed; feed/ignition `SubtreeModules.Get<RocketCore>()` unchanged |
 | `ClutterEcotypeRenderData.ReleaseViewport` → `GroundClutterRenderer.ResolveViewportSlot`/`HasViewportSlot` (5875, 5 Main/Secondary slots) | Pebbles `ClutterResidency` | Every Apply/replay threw on thumbnail/portrait viewports; release now guarded like native `OnViewportUnregistered` |
-| `PartInstance.DropStaleConnectors()` on world (`CelestialSystem.DeserializeSave`) and blueprint (`UncompressedVehicleSave.Load`) load (5866) | Iron Man `IronManStaleConnectorGuard` (new Harmony prefix/postfix) | Owned anchor connection indices were dropped; the validated owned range is now kept |
-| `PartTree.RecomputeRocketControls` resets `ThrusterControllerGlobalState` to `Zero`; `EnsureDerived`/`FlushDirtyDerived` (5807) | Iron Man `IronManRcsOrientationPatches.InvalidateCache` | Pending flush overwrote the invalidation; it now runs `EnsureDerived(RocketControls)` first |
 | `CrewClock` window `##crewClock` from `Program.OnDrawUiFrame`, anchored by the GameTime gauge (5863) | You Didn't See Anything | Hidden with GameTime under Hide Gauges |
 | `AnimatedRenderable`/`BoneAnimRuntime.PlayAnimation/SetAnimation(..., bool loop = true)` (5810) | Kitten Animations, Free Fallin | Typed calls bind `loop: true`; native harness assertion updated |
 | `StaticObjectRenderer.PipelineLayout` 10 → 9 sets (cloud shadows removed) | Sphinx | Binds only sets 2/3; comment/scope corrected |
-| `KittenEva.IsControllable => !_incapacitated` (5804; since 6054 the `KittenEva.Authority` override returns `Full`/`None` and `IsControllable` is `Authority == Full`); Auto release (5823) | Iron Man Auto modes | **Decision pending** — see [5901 report](../plans/KSA_5901_UPGRADE.md#decisions-recorded-not-changed) |
 
 Real-DLL `Ksa5901Checks` pin each seam (the 5801 DLL fails them). Shader anchors, paint bits 13–30
 vs native highlight bits 0/10/11/12, MaterialData/PerInstanceData layouts and the §4 watchlist are
@@ -420,8 +395,7 @@ unchanged. Native acceptance remains open.
 | Current surface | Consumers / owner | Status (5707 → 5801) |
 |---|---|---|
 | `DataReference<T>.{Ref,Value}` | shared `GameDataReference`, DOH, Pebbles, Rocky/Bloomin | Migrated typed graphs and silent reflective Get dereferences; unresolved links remain null |
-| Keyed module/template identity | Iron Man connectors, capsule window filter, Disco, clutter/biomes/colliders | Id/Name/Alias → Key while recipe field names stay compatible |
-| Private 11-argument `Part` ctor; `PartInstance.Components`; `GameSaves.UniverseSerializer`/`VehicleSaves.VehicleSerializer` getters | IronManConnectorPatches, IronManAnchorModule, IronManAnchorSerializers | New native XML envelope for existing v1 anchors; legacy Id migration; restore before native index reconnection |
+| Keyed module/template identity | Capsule window filter, Disco, clutter/biomes/colliders | Id/Name/Alias → Key while recipe field names stay compatible |
 | `PartTreeRenderData.StateBit` native flags 0–12; live paint shader transform | Humble Arteest | Paint relocated from bits 11–31 to 13–30 (6:6:6); persistent float colors unchanged |
 | `GroundClutterLodReference.BuildMaterialIndirection(string)`; terrain curvature/fade and `GroundClutterTerrainData` ownership | Pebbles | New argument, resolved lists, additive optional recipe fields, interrupted-build terrain/LUT retirement |
 | `ModLibrary.AllExhaustTemplates`, `VolumetricExhaustInstance(template)`, runtime `PhysicalAtmosphere`/`Camera.ComputeAtmosphericPressure` | Pyro | Moved registry, removed wrapper/Get, SI pressure/density migration |
@@ -441,8 +415,7 @@ older row statuses.
 | Game surface | Consumers | Change in 5638 → 5707 and resolution |
 |---|---|---|
 | `RenderCore.SimpleVkTexture.Image/ImageView` → `VkImage/VkImageView` (rev 5652); RenderCore descriptor/image interfaces → `Brutal.VulkanApi.Abstractions` | graffiti, pebbles, thug-life | Compile break; one-line renames. No repo use of the removed `Utils.BindDescriptorSet` or `DescriptorDynamicOffset`. |
-| `Part.Connectors` `List` → `Connector[]`; `Connections`/`SubtreeModules` lazy getters (shared empty list) (rev 5643) | iron-man (compile); blinky, its-so-shiny, doh, dont-stifle-me (read-only, clear) | Iron Man grows/removes anchors by array replacement. No mod mutates `Connections`. |
-| Every `Part` constructor (save load `Part(PartInstance, Part)`, public 4-arg, template sub-parts, new copy `Part(Part, Part)`) chains to a private 10-arg constructor (`Part.cs:1566`) | iron-man | **Silent break**: the 4-arg patch never saw loads (marker leaked into `Id`, anchors lost, connected anchors threw). Patch moved to the private seam; copy-constructor postfix re-adds anchors for `PartCloner`. Real-KSA.dll probe proves every constructor reaches the seam. |
+| `Part.Connectors` `List` → `Connector[]`; `Connections`/`SubtreeModules` lazy getters (shared empty list) (rev 5643) | blinky, its-so-shiny, doh, dont-stifle-me (read-only, clear) | No mod mutates `Connections`. |
 | `StaticObjectRenderer` skips null pipelines (10 descriptor sets; rev 5640) | sphinx | **Silent break** on low-end GPUs: the color postfix drew with no pipeline bound. Now returns when the pipeline is null. |
 | `ClutterEcotypeRenderData.CreateDepthNormalPrePassRenderer` (rev 5677/5678) | pebbles | **Missed caller**: stock material buffer used for owned ids (AO/silhouettes). Added to the dependency-free `ClutterMaterialBindings` list; probe compares it with every binding method in KSA.dll. |
 | `GroundClutterMaterialReference.UsesCustomNormals` (`PipelineFlags` 0x200, rev 5689) | pebbles | Dropped flag; optional recipe field inherits stock by `SourceId` (additive payload). |
@@ -469,11 +442,10 @@ Verified 2026-10-22 against **2026.10.19.5638**, diffed from 5482. Full evidence
 | Game surface | Consumers | Change in 5482 → 5638 and resolution |
 |---|---|---|
 | Brutal assemblies renamed (rev 5618, open source): `Brutal.Core.Common`→`Brutal.Core`, `Brutal.Core.{Numerics,Strings,Memory,Collections}`→`Brutal.{…}` | every project | Toolchain compile break: `Exists()`-guarded HintPaths silently dropped (CS0246 flood). All csproj references renamed; namespaces unchanged; no assembly-qualified strings in code. StarMap loader needs its 5638 rebuild. |
-| `Vehicle.Ctrl2Body` → `Helm2Body`; `FlightComputer.Helm2Asmb/Tnm2Asmb/Ctrl2Asmb`, `ActiveControlFrame` (unlogged) | iron-man | Compile break; retarget sufficient (Tnm/Ctrl derive from helm). New: navball `ThrustDirHelm` postfix for enabled kittens (stock `CopyFrom` never copies `Helm2Asmb`); RCS cache reset writes `default` so the new `IsCtrl2BodyCurrent` gate recomputes. |
 | `PhysicsBubble.DetectStructuralFailure(VehicleUpdateState, SimStep)` + kitten-only `DetectKittenImpact` (unlogged) | the-tick, kitchen-sink G-load | Silent reflection miss — both inert. Lookups fixed; Kitchen Sink masks the kitten-impact result for protected kittens; The Tick's postfix covers it. Fixtures now mirror 5638; `KsaAssemblyProbe` checks real KSA.dll metadata. |
 | Mesh descriptor sets renumbered (rev 5530): `SET_TEXTURE` 1→5, `SET_MATERIAL` 2→1, CSM 2, lighting 3, global 4 | free-fallin | Silent shader break in the shared skinned vertex shader (material SSBO bound at the CSM UBO slot). Defines now parsed from live `ModelPbr.frag` (cross-checked with ModelNormal/ModelTranslucent); fails closed. spirv-cross proof recorded. |
 | Windows CRLF shader text (October 25 startup) | free-fallin | Define regex now consumes the carriage return before the multiline end anchor. LF/CRLF/mixed, unterminated and malformed define checks plus real shader transforms cover the fix. Descriptor indices/anchors and save payload remain unchanged. |
-| `Program.PrepareFrame(double,double)` combined Harmony transpilers (October 25 startup) | scene saves, garrys-torch, dent-wizard, godzilla, iron-man | Purr2D2's `PrepareAndDispatchVehicles` wrapper replaces the direct dispatch anchor. Unscience validates first; companion Purr2D2 explicitly orders after its owner. Actual-source tests cover both orders, wrappers and real save hooks; native updated-build coexistence remains pending. |
+| `Program.PrepareFrame(double,double)` combined Harmony transpilers (October 25 startup) | scene saves, garrys-torch, dent-wizard, godzilla | Purr2D2's `PrepareAndDispatchVehicles` wrapper replaces the direct dispatch anchor. Unscience validates first; companion Purr2D2 explicitly orders after its owner. Actual-source tests cover both orders, wrappers and real save hooks; native updated-build coexistence remains pending. |
 | `CelestialSystem.DeserializeSave(…, ISet<string>)` skips missing-part/character vehicles (5632/5633); `Universe.DeserializeSave` → `JobSystems.WaitAll()` | native save preflight | Preflight now warns (via `NativeSaveHooks.LoadWarning`) instead of refusing; structural checks KSA still cannot survive remain. Reset join is `WaitAll()`; `PlumeTrailLodBuilder` removed (5505). |
 | `OrbitingStar : StellarBody, IOrbiter` (5512/5515) | kiwis-marbles | Star-target welds restore by exact id among offered orbiters (were dropped). Payload unchanged. |
 | `Universe.DestroyVehicle` gains `ReleasePortraitCamera`/`HandOffEmitters`; boarding uses it (5486/5607) | doh | Despawn/orphan removal use `DestroyVehicle(kitten, CrewDisposition.Boarded)` (no roster change). |
@@ -502,13 +474,13 @@ approvals and native acceptance: [KSA_5482_UPGRADE](../plans/KSA_5482_UPGRADE.md
 |---|---|---|
 | `JobSystems.ConcurrentWorkers` → `NearestOrbitAndPerformanceWorker` | saves reset join; `PhysicsFrameHook` | Rename (compile break, root). New once-per-frame `JoinOrbitReaders()` also closes a teleport/orbit-point race for Torch/Dent Wizard. |
 | `*Module.UpdateRenderData` removed → cached `PartTreeRenderData` | blinky, its-so-shiny, humble-arteest paint, IvaForceRender | New shared `PartRenderFilter` (Compose* range compaction); paint via private `WriteState/WriteDynamicState` + `EnsureBuilt` invalidation; IVA editor reveal via `Compose` prefix/finalizer. Static `AddInstance` no longer sees raster parts. |
-| `StaticMeshRenderable.Draw(ViewHandle)`, `ClearBuckets(IViewport)`, `RenderMainPass(IViewport, CommandBuffer)`, `ChuteRenderable.Draw(ViewHandle, …)` (rev 5474 per-view buckets) | humble-arteest visor (fixed); iron-man, thug-life, free-fallin (compatible) | Per-view bucket capacity is now 1024 instances / 256 draws per (view, pass); overflow throws — live check with mass kitten spawns. |
-| `Part.Tree` nullable; ctor no longer builds a tree | doh (real NRE, fixed with `CreateOwnTree`), iron-man, dont-stifle-me | Lazy derived data (`EnsureDerived`, flush before `ExecuteNextVehicleSolvers`); blinky forces resource groups for its feed check. |
+| `StaticMeshRenderable.Draw(ViewHandle)`, `ClearBuckets(IViewport)`, `RenderMainPass(IViewport, CommandBuffer)`, `ChuteRenderable.Draw(ViewHandle, …)` (rev 5474 per-view buckets) | humble-arteest visor (fixed); thug-life, free-fallin (compatible) | Per-view bucket capacity is now 1024 instances / 256 draws per (view, pass); overflow throws — live check with mass kitten spawns. |
+| `Part.Tree` nullable; ctor no longer builds a tree | doh (real NRE, fixed with `CreateOwnTree`), dont-stifle-me | Lazy derived data (`EnsureDerived`, flush before `ExecuteNextVehicleSolvers`); blinky forces resource groups for its feed check. |
 | `Vehicle.IsLargeEnoughToRender(Camera)` | godzilla visual scale | Cull moved out of `UpdateRenderData`; transpiler retargeted (old one threw and rolled back all visual-scale patches). |
 | `UncompressedSave.Write() : bool`; caught universe read in `Load()`; `SaveDirectory` | native save hooks | Sidecar only on successful write (`WriteFailed` otherwise); unread saves reported as load failures. |
 | `DistantSphereMaterialData` / `_material`; atmosphere ring shadows (5470) | bloomin-onion (fixed), rocky-mcrock-face | Distant-sphere ring shadow sync rewritten; ring data now also drives atmosphere shadows (no rebuild needed). |
 | Clutter displacement / native clutter save (5447/5459/5473) | pebbles, sphinx | Drain mirrors `SyncGroundClutter`; hull volume + `AngularDamping` + `KeepBackfaceNormals` parity; displaced records carried per grid; `SerializeSave` postfix keeps native saves stock-grid; override grids in new `pebbles.clutter-state` record — see [ground clutter](ground-clutter.md). |
-| Input bindings (5449), `OnKeyAll` | HotkeyGuard (all mods), iron-man | Keyboard path intact; user mouse-button bindings bypass the guard (optional hardening, not done). |
+| Input bindings (5449), `OnKeyAll` | HotkeyGuard (all mods) | Keyboard path intact; user mouse-button bindings bypass the guard (optional hardening, not done). |
 | Worker refills (pre-existing) | eternal-flame | Fuel refill moved into the `ExecuteNextVehicleSolvers` prefix; rev 5478 tank flag relights dry engines. |
 
 Unchanged and re-verified: StarMap hooks, PhysicsFrameHook's seven PrepareFrame seams, Kitchen Sink
@@ -531,10 +503,10 @@ kiwis-marbles weld window, zippo, glass. Static/managed verification only; nativ
 | `Program.PrepareFrame`, HotkeyGuard, native save hooks | Whole suite | Ordered solver seams and hotkey body retained; input polling moved earlier without moving ownership boundary. |
 | `PhysicsBubble.DetectStructuralFailure`, `StructuralLoad.GLoadFraction` | Kitchen Sink local G-load protection | Detector and FullPhysicsEndFrame caller are source-identical. No patch or saved-record migration; retired Flexo solver/reflection consumers stay removed. See [reconciliation](../plans/KSA_5438_RECONCILIATION.md). |
 | MaterialData, static/dynamic PerInstanceData, paint flag bits | DOH, Humble Arteest, Free Fallin | Layouts unchanged; paint bits 11–31 remain free. New dents use separate buffers. |
-| Native clutter/statics/rings/character contracts | Pebbles, Sphinx, ring mods, DOH, kitten animations, Iron Man | Source-compatible; full reflection and shader details in the upgrade report. |
+| Native clutter/statics/rings/character contracts | Pebbles, Sphinx, ring mods, DOH, kitten animations | Source-compatible; full reflection and shader details in the upgrade report. |
 
 All current string-watchlist entries were checked in both supplied trees, including the supplemental
-Iron Man, Godzilla, Pebbles, Sphinx and save-adapter entries. Overloaded AddInstance and Pyro's
+Godzilla, Pebbles, Sphinx and save-adapter entries. Overloaded AddInstance and Pyro's
 semantically ineffective private shader write are the new silent patch/reflection failures.
 Retired Controller.Transform and LightModule.Color lookups remain retired. The old blinky graph-field
 row is historical: diagnostics now use the typed FlowOrder API. Shader anchors and asset checks
@@ -595,7 +567,7 @@ are recorded separately from native visual acceptance.
 | `GetFieldOfView() : float` (RADIANS) | direct API | `KSA/Camera.cs:785` | glass | `glass.lib/FovController.cs:42` | OK @5402 | getter returns radians; setter takes degrees (asymmetry) |
 | `SetFieldOfView(float fovDegrees) : void` | direct API | `KSA/Camera.cs:412` | glass, hot-pursuit | `glass.lib/FovController.cs`; `hot-pursuit.lib/HotPursuitSubmod.cs`, `HotPursuitPose.cs` | OK @5402 | setter takes degrees; Hot Pursuit clamps UI to KSA's 15–120 range |
 | `GetPositionEgo(IPosition) : double3` | direct API | `KSA/Camera.cs:213` | i-feel-seen | `i-feel-seen.lib/IFeelSeenPatches.cs:57` | OK | |
-| `Following : IFollowable? { get; }` · `SetFollow(IFollowable,bool,bool,bool)` | direct API | `KSA/Camera.cs:160,613` @6067 | camera-controller-override, hot-pursuit, thug-life, iron-man | `AnimationHelpers.cs`; `hot-pursuit.lib/HotPursuitSubmod.cs`, `HotPursuitPose.cs`; `thug-life.lib/ThugLifeQuadRenderer.cs` (`RenderMainPass`); `iron-man.lib/IronManRenderPatches.cs` | OK @6067 | Hot Pursuit must pass `changeControl:false`; otherwise camera setup changes `Program.ControlledVehicle`. 6067: Thug Life and Iron Man compare a `ReflectionProbe` viewport camera's `Following` with their target to mirror `VesselReflectionProbe.Excludes` (the probe renders from inside the followed vessel). |
+| `Following : IFollowable? { get; }` · `SetFollow(IFollowable,bool,bool,bool)` | direct API | `KSA/Camera.cs:160,613` @6067 | camera-controller-override, hot-pursuit, thug-life | `AnimationHelpers.cs`; `hot-pursuit.lib/HotPursuitSubmod.cs`, `HotPursuitPose.cs`; `thug-life.lib/ThugLifeQuadRenderer.cs` (`RenderMainPass`) | OK @6067 | Hot Pursuit must pass `changeControl:false`; otherwise camera setup changes `Program.ControlledVehicle`. 6067: Thug Life compares a `ReflectionProbe` viewport camera's `Following` with its target to mirror `VesselReflectionProbe.Excludes` (the probe renders from inside the followed vessel). |
 | `LookAtRotation(double3 fwdEcl, double3 upEcl) : doubleQuat` (static) | direct API | `KSA/Camera.cs:198` | camera-controller-override, hot-pursuit | `AnimationHelpers.cs`; `Animation/Animations/Spiral*Animation.cs`; `hot-pursuit.lib/HotPursuitPose.cs` | OK @5402 | Hot Pursuit writes the result to `WorldRotation`. |
 | `PositionEcl` / `WorldRotation` overrides · `EgoToEcl(double3)` | direct API (write/read) | `KSA/Camera.cs:110,134,145` | hot-pursuit | `hot-pursuit.lib/HotPursuitPose.cs` | OK @5402 | Same-frame mounted pose. `Camera.OnFrame` subsequently terrain-clamps to 0.5 m AGL and bakes view/frustum state. |
 | `MVP.viewProjection` | direct (render) | `KSA/Camera.cs` (used `Program.cs:2394`) | thug-life | `thug-life.lib/ThugLifeQuadRenderer.cs:256` | OK | per-frame quad MVP, from the **rendered** viewport's camera |
@@ -746,7 +718,6 @@ are recorded separately from native visual acceptance.
 ### KSA.GaugeCanvas
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `IsVisibleInAll(List<GaugeVisibilityFlag>) : static bool` (6067; `IsContextVisible()` :238 and `GaugeComponent.IsContextVisible` :91 delegate to it) | Harmony transpiler (exactly 2 `isinst KittenEva` replacements) | `KSA/GaugeCanvas.cs:243` @6067 | iron-man | `iron-man.lib/IronManFlightComputerPatches.cs` (`ReplaceEvaContext`) | CHANGED @6067 | Retargeted from `IsContextVisible`, whose anchors moved here; the 0-anchor miss rolled back the whole Iron Man submod. Now also governs per-component gauge visibility (same per-context rule). See [iron-man.md](iron-man.md). |
 
 ### KSA.GenericGizmo
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -983,7 +954,7 @@ are recorded separately from native visual acceptance.
 | `TreeChildren : List<Part>` (field) | direct API | `KSA/Part.cs:387` | blinky, its-so-shiny | `LcdGridBuilder.cs:228-230`` | OK | sub-tree collection |
 | `SetStage(int)` / `Stage` (get) | direct API | `KSA/Part.cs:731,517` | blinky, its-so-shiny | `LcdGridBuilder.cs:124,127`; `ShinyGridBuilder.cs:87` | OK | |
 | ~~`_matrixAsmb` / `_matrixAsmb2Parent` : private double4x4~~ | reflection-field (string) | `KSA/Part.cs:536,552` | *(none)* | — | ⚠️ **sentinel changed @5117 (rev 5112)** | uncached sentinel went `double4x4.Identity` → all-NaN `UncachedMatrix` |
-| `Tree : PartTree?` → `.ReinitializeDerivedValues/.RefillConsumables`; `CreateOwnTree()` | direct API | NEW `KSA/Part.cs:662,1456` | doh, iron-man, dont-stifle-me | `KittenSpawner.Catalog.cs:12-32`; `IronManConnectorUnload.cs:51,65`; `IronManRcsOrientationPatches.cs:53`; `PerAxisScaleDrag.cs:75` | **CHANGED @5482** | nullable; the ctor no longer creates a tree (rev 5456/5464). doh now calls `CreateOwnTree()` (mirrors `EVADoor.GetBackPackPart`); others null-guard |
+| `Tree : PartTree?` → `.ReinitializeDerivedValues/.RefillConsumables`; `CreateOwnTree()` | direct API | NEW `KSA/Part.cs:662,1456` | doh, dont-stifle-me | `KittenSpawner.Catalog.cs:12-32`; `PerAxisScaleDrag.cs:75` | **CHANGED @5482** | nullable; the ctor no longer creates a tree (rev 5456/5464). doh now calls `CreateOwnTree()` (mirrors `EVADoor.GetBackPackPart`); others null-guard |
 
 ### KSA.PartModel (+ nested PerInstanceData, ViewportData)
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -1040,7 +1011,7 @@ are recorded separately from native visual acceptance.
 | `EnsureBuilt(PartTree, ulong)`; `InvalidateStates()` | Harmony prefix; direct API | `KSA/PartTreeRenderData.cs:693,557` @6067 | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs:57-59,197-210` | NEW | Cached states rewrite only when dirty; paint changes bump `VehiclePaint.RenderStateVersion` and the prefix invalidates each tree once. |
 | private `WriteState(Batch, int, Part)` / `WriteDynamicState(DynamicBatch, int, PartModelDynamicModule)` | **Harmony postfix (string names, private nested param types bound as `object`)** | `KSA/PartTreeRenderData.cs:2269,2161` @6067 | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs:52-56,114-124,179-189` | OK @6067 | Only writers of cached static/dynamic `StateBitFlags`; the postfix ORs paint bits 14..31 (6067; 13..30 @5801). Covers raster and raytraced IVA. Glass is not painted (as before). |
 | private `_batches` / `_dynamicBatches` / `_glassBatches`; nested private `Batch`/`DynamicBatch`/`GlassBatch` `.Model/.Parts/.Count/.StateBitFlags` | **reflection (string, FieldRefAccess)** | `KSA/PartTreeRenderData.cs:24-190,255-261` @6067 | PartRenderFilter; VehiclePaint (`StateBitFlags`) | `PartRenderFilter.Batches.cs:35-52`; `VehiclePaintPatches.cs:114-124` | NEW | Resolved once at install and fail loudly; see §4. |
-| Instance-list lifetime: cleared in `PartModelRenderer.ClearFrameData`, re-read by shadow culling after `WriteInstancesToGpu` | behavioral invariant | NEW `KSA/PartModelRenderer.cs:844-857`; `PartModel.cs:533-544` | PartRenderFilter, iron-man | — | 🔶 NEW | Never mutate part instance lists between upload and `ClearFrameData`. |
+| Instance-list lifetime: cleared in `PartModelRenderer.ClearFrameData`, re-read by shadow culling after `WriteInstancesToGpu` | behavioral invariant | NEW `KSA/PartModelRenderer.cs:844-857`; `PartModel.cs:533-544` | PartRenderFilter | — | 🔶 NEW | Never mutate part instance lists between upload and `ClearFrameData`. |
 
 ### KSA.PartTree
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -1052,7 +1023,7 @@ are recorded separately from native visual acceptance.
 | `CreateFromNewPartTree(Part rootPart)` | direct API | NEW `KSA/PartTree.cs:291` | blinky, its-so-shiny | `LcdGridBuilder.cs:148,242`; `ShinyGridBuilder.cs:94,147` | OK | core build path; **5482: derived data (resource groups/managers) is lazy** — blinky calls `EnsureDerived(DerivedData.ResourceGroups)` before its feed check (`LcdGridBuilder.cs:170`) |
 | `UpdateRenderData(ref readonly double4x4, bool isEditedVehicle, Viewport, int)` | direct API | `KSA/PartTree.cs:435` | i-feel-seen | `IFeelSeenPatches.cs:70` | OK | mod passes `in` → `ref readonly` |
 | `RenderData : PartTreeRenderData` (field) → `EnsureBuilt` + `Compose`/`ComposeDynamic`/`ComposeGlass` | behavior (render order) | `KSA/PartTree.cs:38,1555-1598` @6067 | PartRenderFilter, VehiclePaint, godzilla (prefix/finalizer on `UpdateRenderData`) | see `KSA.PartTreeRenderData` | **NEW @5482** | `UpdateRenderData` signature unchanged; ego matrix still applied per frame inside `Compose*`; since 6016 it passes the vessel's `inReceivesReflectionProbe` |
-| `EnsureDerived(DerivedData)`; `RecomputeAllDerivedData()` (now only marks dirty); static `FlushDirtyDerived/FlushDirtyResourceManagers` | direct API / behavior | NEW `KSA/PartTree.cs:475,499,521,816`; flushed at `Program.cs:2209-2210` just before `ExecuteNextVehicleSolvers` | blinky, iron-man, godzilla, kitchen-sink | `LcdGridBuilder.cs:170`; see area files | **CHANGED @5482** (rev 5464) | edits made at the physics handoff flush the same frame; edits made inside an `ExecuteNextVehicleSolvers` prefix flush lazily (possibly on the worker) |
+| `EnsureDerived(DerivedData)`; `RecomputeAllDerivedData()` (now only marks dirty); static `FlushDirtyDerived/FlushDirtyResourceManagers` | direct API / behavior | NEW `KSA/PartTree.cs:475,499,521,816`; flushed at `Program.cs:2209-2210` just before `ExecuteNextVehicleSolvers` | blinky, godzilla, kitchen-sink | `LcdGridBuilder.cs:170`; see area files | **CHANGED @5482** (rev 5464) | edits made at the physics handoff flush the same frame; edits made inside an `ExecuteNextVehicleSolvers` prefix flush lazily (possibly on the worker) |
 | `States : ModuleStateList` (field) | direct API | `KSA/PartTree.cs:25` | kitchen-sink | `KitchenSinkLib.cs (editor refresh)` | OK | passed as `oldStates` |
 | `ReinitializeDerivedValues(ModuleStateList oldStates) : void` | direct API | `KSA/PartTree.cs:189` | kitchen-sink, doh | `KitchenSinkLib.cs (editor refresh)`; `KittenSpawner.Catalog.cs:20` | OK | also a 0-arg overload |
 | `Controls : Module<Control>.List` (rev 4699; backs `Vehicle.HasControlModule` → `Authority`/`IsControllable` @6054) | direct API | `KSA/PartTree.cs:110` @6067 | (informational) | — | ADDITIVE | new in 4750; not consumed |
@@ -1091,8 +1062,8 @@ are recorded separately from native visual acceptance.
 | `GetRenderer() : Renderer` (→ `.Device`/`.Allocator`/`.Graphics`) | direct (render) | `KSA/Program.cs:486` (cited `:450` at the 4750 baseline) | thug-life | `ThugLifeRenderManager.cs:81` | OK | Vulkan device. humble-arteest no longer needs it — the patched `FromFile` receives the device as an argument |
 | `OffscreenTarget : RenderTarget` (→ `.SetupGraphicsPipeline(ref VkGraphicsPipelineCreateInfo)`, `.Samples`, `.DepthFormat`) | direct (render-pass) | `KSA/Program.cs:536` @6067 (was :457) | thug-life | `ThugLifeQuadRenderer.cs:152` | OK @6067 | 6067: the pipeline records `Samples`/`DepthFormat` at build and stops drawing (logs once) if the rendered target no longer matches (MSAA change rebuilds game targets, not this pipeline). Main depth is D32S8 since 6035; `SetupGraphicsPipeline` already supplies the stencil format. Replaced `OffScreenPass`/`RenderPassState` @5261 (dynamic rendering). ⚠ **null until `BuildRenderTargets()` (`Program.cs:970` @5402), which runs after `ModLibrary.LoadAll()` (`:942`) — i.e. after `[StarMapAllModsLoaded]`; the mod's pipeline build is lazy for exactly this reason** |
 | `SetViewport(CommandBuffer)` | direct (render) | `KSA/Program.cs:4293` | thug-life | `ThugLifeQuadRenderer.cs:264` | OK | sizes to `RenderedViewport` |
-| `RenderedViewport.Is(ViewportType.ReflectionProbe)` + `RenderedViewport.OffscreenTarget`; private `ExcludedFromViewport(IViewport, Vehicle)` → `VesselReflectionProbe.Excludes` (6016) | behavior mirror (no patch) | `KSA/Program.cs:590,735-737,1077-1081` @6067; `KSA.Rendering/VesselReflectionProbe.cs:380` | thug-life, iron-man | `ThugLifeQuadRenderer.cs` (`RenderMainPass`); `iron-man.lib/IronManRenderPatches.cs` | NEW @6067 | Six 128 px probe viewports render the followed vessel's cubemap from inside it and skip that vessel; `RenderMainPass` and early equipment upload run per viewport, so both mods skip a probe whose camera `Following` is their target (F8/F10). In-game check pending. |
-| `PrepareFrame(double currentPlayerTime, double dtPlayer)` (private instance method) | **Harmony transpiler** | `KSA/Program.cs:2275` @5638 | scene saves, garrys-torch, dent-wizard, godzilla, iron-man | `PhysicsFrameHook.cs:50` (installation), `:132` (validation) | Ordering corrected in October 25 follow-up; native retest pending | Wraps one GetJobSimStep call after ApplyOrbit/Vehicle/ClothSolvers and before ExecuteNextCloth/Vehicle/OrbitSolvers; unique ordered calls required. Validates before preexisting foreign call wrappers; failed installation removes only our transpiler. Preserves labels/exception blocks and returned step. |
+| `RenderedViewport.Is(ViewportType.ReflectionProbe)` + `RenderedViewport.OffscreenTarget`; private `ExcludedFromViewport(IViewport, Vehicle)` → `VesselReflectionProbe.Excludes` (6016) | behavior mirror (no patch) | `KSA/Program.cs:590,735-737,1077-1081` @6067; `KSA.Rendering/VesselReflectionProbe.cs:380` | thug-life | `ThugLifeQuadRenderer.cs` (`RenderMainPass`) | NEW @6067 | Six 128 px probe viewports render the followed vessel's cubemap from inside it and skip that vessel; `RenderMainPass` runs per viewport, so Thug Life skips a probe whose camera `Following` is its target (F8). In-game check pending. |
+| `PrepareFrame(double currentPlayerTime, double dtPlayer)` (private instance method) | **Harmony transpiler** | `KSA/Program.cs:2275` @5638 | scene saves, garrys-torch, dent-wizard, godzilla | `PhysicsFrameHook.cs:50` (installation), `:132` (validation) | Ordering corrected in October 25 follow-up; native retest pending | Wraps one GetJobSimStep call after ApplyOrbit/Vehicle/ClothSolvers and before ExecuteNextCloth/Vehicle/OrbitSolvers; unique ordered calls required. Validates before preexisting foreign call wrappers; failed installation removes only our transpiler. Preserves labels/exception blocks and returned step. |
 | `Instance : static (singleton)` | reflection (private) | `KSA/Program.cs:371` | war-paint (DOH/Humble migrate) | `MaterialSystemAccessor.cs:54,57`; `war-paint.lib/Materials/MaterialSystemAccessor.cs` | OK | render-systems root |
 | `MaterialSystem : GpuMaterialSystem` (field) | reflection-field | `KSA/Program.cs:94` | war-paint | `MaterialSystemAccessor.cs:64`; `war-paint.lib/Materials/MaterialSystemAccessor.cs` | OK | |
 | `SuperMeshRenderSystem` (field) → `.TextureSystem : GpuTextureSystem` | reflection-field | `KSA/Program.cs:96`; `KSA/SuperMeshRenderSystem.cs:39` | doh | `MaterialSystemAccessor.cs:88,91,94` | OK | |
@@ -1215,7 +1186,7 @@ are recorded separately from native visual acceptance.
 ### KSA.VehicleEditor
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `Selected`, `Highlighted`, `GizmoGrabbed`, `ExistingVehicle`, `EditingSpace`, `UnattachedPartTrees` | direct fields | `KSA/VehicleEditor.cs:656-664,694,810` @6067 | dont-stifle-me, humble-arteest, iron-man (kitchen-sink: `EditingSpace`, row below) | `dont-stifle-me.lib/PerAxisScaleDrag.cs:32`, `EditorScalePatches.cs:117`; `humble-arteest.lib/PaintTargets.cs:135`; `iron-man.lib/IronManEditorPatches.cs:69,85-90`, `IronManEditorOrientationPatches.cs:55` | OK @6067 | Editor selection/grab state, existing EVA vehicle and unattached trees; read in place, no retained references. |
+| `Selected`, `Highlighted`, `GizmoGrabbed`, `EditingSpace`, `UnattachedPartTrees` | direct fields | `KSA/VehicleEditor.cs:656-664,694,810` @6067 | dont-stifle-me, humble-arteest (kitchen-sink: `EditingSpace`, row below) | `dont-stifle-me.lib/PerAxisScaleDrag.cs:32`, `EditorScalePatches.cs:117`; `humble-arteest.lib/PaintTargets.cs:135` | OK @6067 | Editor selection/grab state and unattached trees; read in place, no retained references. |
 | `EditingSpace : VehicleEditingSpace` (field) | direct API | `KSA/VehicleEditor.cs:407` (cited `:334` at the 4750 baseline) | kitchen-sink | `KitchenSinkLib.cs (editor refresh)` | OK | |
 | `ScaleBoundsFor(Part) : private static (double Min, double Max)` | Harmony postfix (by-name) | `KSA/VehicleEditor.cs:3877` | dont-stifle-me | `EditorScalePatches.cs:56,89` | OK (**new @5348**) | rewrites `__result` to `(1e-6, +inf)` when clamp removal is on; the only place the 0.5x–2x clamp is expressed |
 | `UpdateSelectedScale(ref readonly double4x4, Viewport) : private void` | Harmony prefix (by-name) | `KSA/VehicleEditor.cs:3841` | dont-stifle-me | `EditorScalePatches.cs:58,124` | OK (**new @5348**) | skipped (returns false) when per-axis scaling is on; prefix binds `matrixVehicleAsmb2Ego` by name |
@@ -1364,20 +1335,13 @@ are recorded separately from native visual acceptance.
 
 ## 4. String-based reflection watchlist (highest silent-break risk)
 
-**6067 additions:** two exact-signature lookups broke while the build stayed green, the same class of
-failure as 5949. `PartRenderFilter`'s `Compose*` overload array (6016 added `bool inReceivesReflectionProbe`)
-is now 5 types, and Iron Man's flight-computer transpiler moved to `GaugeCanvas.IsVisibleInAll` because
-`IsContextVisible` kept its name but lost its anchors. New string/IL targets: Pebbles' transpiler on private
+**6067 additions:** an exact-signature lookup broke while the build stayed green:
+`PartRenderFilter`'s `Compose*` overload array (6016 added `bool inReceivesReflectionProbe`) is now 5 types. New string/IL targets: Pebbles' transpiler on private
 `ClutterEcotypeRenderData.SetCachedShader` (exactly one `GroundClutterRenderer.ShaderKey` ctor site, 6033).
 Shader anchors (not compile-checked): Vehicle Paint's `vec3 sampledColor` line in the new pre-pass
 `MeshNormalIndirect.frag` and Free Fallin's anchors in `ModelNormal.frag`. `Ksa6067Checks` pins these seams.
 
-**5949 additions:** Iron Man's anchor serializer is an **explicit overload array** on an internal
-method; 5939 appended an optional internal parameter, which made the lookup return null and rolled
-back every Iron Man patch while the build stayed green. It now resolves
-`Part.GetReferenceWithChildren(ref uint, PartInstance, bool, EditorSnapshot.PreviousTransforms)` with
-the nested type from `AccessTools.Inner` — recheck the full parameter list on every update (optional
-tails break exact lookups). Pebbles retirement walks seven native types by reflection, now including
+**5949 additions:** Pebbles retirement walks seven native types by reflection, now including
 `GroundClutterGpuResources` (5919 moved the clutter buffers/maps there; its borrowed `Bvh` is not
 walked), and cleans `GroundClutterTerrainData.CurvatureBuffer` (no longer freed by `Dispose`).
 Pebbles' `SnapToMeshPolicy` mirrors native behaviour rather than a name — the 5903 planet-mesh
@@ -1385,9 +1349,7 @@ structure gate (`GroundClutterGpuResources.BuildFrameResources`/`CreateRayQuerie
 patch formula (`PlanetMeshLibrary.GetEcotypeRangeMeters`, `CubeMesh.Generate`); recheck it whenever
 those change. `Ksa5949Checks` verifies these seams.
 
-**5901 additions:** Iron Man patches `PartInstance.DropStaleConnectors()` (exact empty-parameter
-lookup; it must keep running before construction on both load paths and keep deleting by
-`Index >= template.Connectors.Count`). You Didn't See Anything finds the Crew Clock by the ImGui
+**5901 additions:** You Didn't See Anything finds the Crew Clock by the ImGui
 window name `"##crewClock"` (`CrewClock.cs:154`; its `##crewClockEvents` child and tooltips follow that owner); a rename leaves it visible during F2 with gauges
 hidden. Pebbles' residency release depends on `GroundClutterRenderer.HasViewportSlot` matching the
 slot set `ResolveViewportSlot` accepts. `Ksa5901Checks` verifies the call sites.
@@ -1415,23 +1377,6 @@ IvaForceRender's `PartModel.AddInstance` postfix; `DistantSphereRenderer._data` 
 remain static void with exactly one `StructuralLoad.GLoadFraction` getter and one `DetectKittenImpact` call. The guarded transpiler
 gates only that comparison input. Flexo's `PartTree.RecomputeStaticMass` reflection and Kitchen
 Sink's `Universe.ExecuteNextVehicleSolvers` patch were removed. See [current surface](#kitchen-sink-g-load-protection-2026-09-13-5402).
-
-**Iron Man additions:** recheck every exact target/signature in [its Harmony table](iron-man.md#harmony-and-reflection-watchlist),
-including the 5901 `PartInstance.DropStaleConnectors()` guard and the `RecomputeRocketControls` Zero reset that
-`InvalidateCache` pre-empts with `EnsureDerived(DerivedData.RocketControls)`,
-especially private `VehicleEditor.DuplicateHighlightedPart`, `RequestNewVehicle`, `FinalizeNewVehicle`,
-the internal three-argument Part serializer, the **private 11-argument Part constructor** (`Part.cs:1601`
-@5801; every constructor, including save load, chains to it — the former four-argument target missed
-loads) and the `Part(Part, Part)` copy-constructor postfix used by `PartCloner`. The flight-computer
-follow-up also requires exactly two EVA type checks in `GaugeCanvas.IsVisibleInAll` (6067; was `IsContextVisible`) and one closed
-`IsFlightComputerDisabled<Enum>` call each in gauge-button `IsDisabled`/`PackData`. Preserve constructor
-restoration before connection-index regeneration and Program render upload/bucket ordering.
-The orientation follow-up adds the `Vehicle.Ctrl2Body` getter, private orbit-camera frame/scroll
-methods, exactly two editor pan axes/bounds and one `ThrusterController.ManualControlMap` read;
-preserve common control-frame use by navball/navigation/module updates and native authority invalidation.
-The surface-teleport follow-up requires exactly one eight-argument static placement helper call inside
-`Vehicle.TeleportToLocation(Celestial,double,double)`. Preserve mass-centered bounds, +X-up placement,
-mutable initial state fields and native queued application; eligibility is active Iron Man at request time.
 
 NOT compile-checked — a game rename breaks these at runtime with no build error. Re-verify each name
 on every game update FIRST.
@@ -1475,7 +1420,7 @@ on every game update FIRST.
 | ~~`ResourceManagerBase.NearestToFurtherestNode(SameStage)`~~ | blinky | retired diagnostics reflection | Typed `ConsumptionOrder : FlowOrder<Tank>` is current; 5438 removed array traversal assumptions. |
 | `GameSettings.OnKeyAll` | all mods (HotkeyGuard) | `AccessTools.Method(…, nameof(OnKeyAll))` | OK |
 | `Program.OnDrawUiConsole` (private) | unscience (HiddenUiFrameHook) | `AccessTools.Method(typeof(Program), "OnDrawUiConsole")` — `HiddenUiFrameHook.cs:44`. Miss throws at `Patch()` → logged/skipped; symptom is mods freezing on F2 again. Must remain an every-frame call *after* the `if (DrawUI)` block and *before* `ImGui.Render()` (`Program.cs:2103` @5348) | OK |
-| `Program.PrepareFrame(double,double)` → seven ordered Universe call seams | scene saves, garrys-torch, dent-wizard, godzilla, iron-man | private method + transpiler call matching | Seven seams retained @5638; October 25 installer orders validation before preexisting foreign wrappers and rejects missing/duplicate/reordered calls. Full failure/owner diagnostics; native combined-mod retest pending. See vehicle-physics standing timing invariant |
+| `Program.PrepareFrame(double,double)` → seven ordered Universe call seams | scene saves, garrys-torch, dent-wizard, godzilla | private method + transpiler call matching | Seven seams retained @5638; October 25 installer orders validation before preexisting foreign wrappers and rejects missing/duplicate/reordered calls. Full failure/owner diagnostics; native combined-mod retest pending. See vehicle-physics standing timing invariant |
 | `Universe.ExecuteNextVehicleSolvers` | eternal-flame, kiwis-marbles | `AccessTools.Method` by name (no param array) | OK (single overload) |
 
 ---
@@ -1518,25 +1463,23 @@ unconditional editor reveal hook is removed. Existing native glass and shadow-pr
 
 **6067 upgrade:** Pebbles compile break (`ClutterSparseTextures` ctor arg) and source-colour clutter
 lost to the new shader cache; the shared render filter failed to install (5-param `Compose*`), taking
-down Blinky, It's So Shiny and capsule glass; Iron Man's whole patch set rolled back (`IsVisibleInAll`);
+down Blinky, It's So Shiny and capsule glass;
 Vehicle Paint near-black on probed vessels (bit 13) and invisible in the deferred main view; Free
-Fallin projection lost in the main view; Thug Life sunglasses and Iron Man equipment drawn into the
+Fallin projection lost in the main view; Thug Life sunglasses drawn into the
 vessel's own reflection probe; Hot Pursuit bypassed the new secondary-viewport fit; Beverage Cooler
 would hold 128 meals; Blinky grids would flicker without comms signal. All fixed with build/game-free
 regressions (`Ksa6067Checks`); in-game acceptance pending. [Review](../ksa-6067-compatibility.md) ·
 [6067 summary](#6067-verification-summary).
 
-**5949 upgrade:** Pebbles `ReleaseViewport(int)` compile break; Iron Man's whole patch set failed to
-install (5939 serializer parameter); Unscience scene saves lost on 5916 cross-system loads and
+**5949 upgrade:** Pebbles `ReleaseViewport(int)` compile break; Unscience scene saves lost on 5916 cross-system loads and
 contained-system loads refused; Pebbles collider-less replacements unsupported where the 5903 planet
 mesh has no structure (now refused with a message) and retirement missing the 5919 GPU resources;
 Blinky feed diagnostics wrong for gas-generator rockets. All fixed with managed/real-DLL regressions.
 Pre-existing BYO Music `"Sfx"` channel id fixed. [Evidence](../plans/KSA_5949_UPGRADE.md).
 
 **5901 upgrade:** Blinky `EngineController.Cores` compile break; Pebbles residency release threw for
-non-clutter viewports; Iron Man anchors lost on load (`DropStaleConnectors`) and RCS invalidation
-overwritten by the new Zero reset; You Didn't See Anything retained the new Crew Clock. All fixed with
-managed/real-DLL regressions. Iron Man incapacitated Auto modes await a decision. [Evidence](../plans/KSA_5901_UPGRADE.md).
+non-clutter viewports; You Didn't See Anything retained the new Crew Clock. All fixed with
+managed/real-DLL regressions. [Evidence](../plans/KSA_5901_UPGRADE.md).
 
 **5801 IVA follow-up:** removed unconditional editor reveal. Both editor and flight now require
 Kitchen Sink's independent IVA switch or capsule-glass experiment for forced interiors. Managed
@@ -1705,8 +1648,7 @@ See [saves.md](saves.md) for the authoritative lifecycle and cross-feature persi
 `PhysicsFrameHook` for deferred world replacement. Save-local part addresses traverse
 `Vehicle.Parts.Root`, `Part.TreeChildren`, `Part.SubParts` and verify `Part.Template.Id`.
 Reset waits `JobSystems.OrbitSolvers/VehicleSolver/ClothSolvers/NearestOrbitAndPerformanceWorker` (renamed from `ConcurrentWorkers` @5480) and clears queued old-world edits. Since 5482 `UncompressedSave.Write()` returns `bool`: the sidecar is written only on `true` (`WriteFailed` otherwise), and a file load that never reaches `Universe.DeserializeSave` (KSA now catches unreadable universe files) is reported as a load failure.
-The existing single Unscience Harmony owner installs/removes these hooks. Native constructor
-metadata reconstruction (Iron Man) remains active before late feature replay. No new shader or
+The existing single Unscience Harmony owner installs/removes these hooks. No new shader or
 asset ID is introduced by the persistence foundation.
 
 

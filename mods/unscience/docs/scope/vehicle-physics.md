@@ -22,8 +22,7 @@ the game-free suites pass, nothing has run in game). Line numbers are 6067. Over
   vehicle every update. No unscience code in this area reads either member; the watch item below (rev 4699) now
   reads "an uncrewed probe without signal is not fully controllable either". Blinky's re-ignite guard reads
   `Authority` (see [blinky](../../blinky.lib/README.md)). Live risk RISK-D (compatibility review): the
-  `RequireSignal` default on old saves may lock uncrewed probes that mods drive; Iron Man teleports are
-  unaffected. Needs an in-game check.
+  `RequireSignal` default on old saves may lock uncrewed probes that mods drive. Needs an in-game check.
 - **Anchors hold.** `PhysicsBubble` differs only by `SyncGroundClutterStatics(double stepSeconds)` and a
   Mission Planner recompute; `DetectKittenImpact :1202` and `DetectStructuralFailure :1221` are byte-identical
   (one `GLoadFraction` getter `:1251`, one `DetectKittenImpact` call `:1227`). `ConstraintSim`
@@ -50,7 +49,7 @@ code calls `PhysicsStates.RecomputePositionalEnvironmentValues`/`ComputeDerivati
   and Pebbles-owned hulls alike). Garry's Torch `SetShape(default)` and Godzilla's `Box` use are unaffected. The
   5911 friction fix (up to 4x) is behavioural only: needs live re-verification of contact, sliding and stacking
   with Garry's Torch welds and Godzilla-scaled colliders.
-- **5936 Rocket refactor.** Only blinky, iron-man and pyro reference rocket types, and no Harmony patch targets
+- **5936 Rocket refactor.** Only blinky and pyro reference rocket types, and no Harmony patch targets
   `Rocket`, `RocketCore`, `EngineController` or `RocketNozzle`; the devirtualized/removed members are unused by
   production code. Eternal Flame's seams (`Vehicle.RefillConsumables`, `PartTree.RefillConsumables`, `Battery`) are
   unchanged. 5931's fuel-line tank
@@ -85,14 +84,14 @@ code calls `PhysicsStates.RecomputePositionalEnvironmentValues`/`ComputeDerivati
   (NEW `CelestialSystem.cs:366`) for every non-debris vehicle (every 0.25 s off rails, on situation or parent
   change) and records visit-log entries, kitten firsts (`KittenRosterEntryData.RecordArrival`) and Life Support
   mission progress (`MissionProgress.Record` moved from OLD `Vehicle.UpdatePerFrameData` `Vehicle.cs:2925-2929` to
-  NEW `ArrivalService.cs:260`). DOH spawns on another body, Iron Man surface teleports, Garry's Torch per-frame
+  NEW `ArrivalService.cs:260`). DOH spawns on another body, Garry's Torch per-frame
   teleports and Dent Wizard launches therefore now produce arrival/"first kitten" records and can end mission
   legs; Garry's Torch's extra `Vehicle.UpdatePerFrameData()` calls no longer re-record mission progress. It is
   null-safe for unrostered kittens and `DestroyVehicle`/`Deregister` call `Arrivals.Remove` (NEW `Universe.cs:2173`,
   `CelestialSystem.cs:116`); gameplay-record drift only. Check frame time with a large DOH batch spawn.
 - **5916 system switching.** `Program.SwapSystem` runs `DestroyAllVehicles()` and `DestroyAllPhysicsBubbles()`
   (NEW `Program.cs:1926-1927`) with no seam any mod hooks, then `Universe.CreateSystem` (bypassing the patched
-  `Universe.LoadSystem`); mods holding vehicle references through `PhysicsFrameHook` (Iron Man, Garry's Torch,
+  `Universe.LoadSystem`); mods holding vehicle references through `PhysicsFrameHook` (Garry's Torch,
   Dent Wizard, Godzilla, The Tick) are exposed until their reset runs. Unscience's cross-system load handling:
   see [saves](saves.md).
 - Checked clean: 5908/5914 thermo tables (no thermal destruction cause exists, so The Tick's coverage statement
@@ -947,8 +946,7 @@ Managed checks cover planet-scale multipliers, no physics refresh, both cull pat
 exception restoration, mode transitions, kitten scalar isolation, external render prefix coexistence
 and patch reload. Since 5482 the fixture mirrors the `UpdateRenderData` → `IsLargeEnoughToRender`
 shape (`godzilla.tests/Fixture.cs:75-89`), so the call-site transpiler is exercised against the
-current layout. Native bubbles, planet-scale clipping/shadows/LOD, terrain overlap, Iron Man early
-part submission and restoration still require an in-game acceptance pass.
+current layout. Native bubbles, planet-scale clipping/shadows/LOD, terrain overlap and restoration still require an in-game acceptance pass.
 
 ### Godzilla independent collider scaling (@5402)
 

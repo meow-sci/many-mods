@@ -7,7 +7,6 @@ using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.HumbleArteestLib;
-using MeowSci.IronManLib;
 using MeowSci.KsaAbstractions;
 using MeowSci.ThugLifeLib;
 
@@ -23,7 +22,7 @@ namespace MeowSci.Unscience;
 internal static partial class AgentCommands
 {
     [AgentCommand("unscience.state",
-        Summary = "The suite's readiness: initialized, every submod (name, panel visible, panels rendered, caught Update/render errors, last error), the Harmony startup report (attempted, completed, failed groups with their errors), how many game methods carry an unscience patch, and the shared seams' flags: PartRenderFilter installed/operational/owners, Vehicle Paint seams, Iron Man and Free Fallin readiness, Thug Life renderer. ready is true when all of those are healthy; problems lists what is not.")]
+        Summary = "The suite's readiness: initialized, every submod (name, panel visible, panels rendered, caught Update/render errors, last error), the Harmony startup report (attempted, completed, failed groups with their errors), how many game methods carry an unscience patch, and the shared seams' flags: PartRenderFilter installed/operational/owners, Vehicle Paint seams, Free Fallin readiness, Thug Life renderer. ready is true when all of those are healthy; problems lists what is not.")]
     internal static string State()
     {
         var mod = RequireMod();
@@ -66,13 +65,11 @@ internal static partial class AgentCommands
                 ["patches"] = VehiclePaintPatches.AppliedPatchCount,
                 ["requiredPatches"] = VehiclePaintPatches.RequiredPatchCount,
             },
-            ["ironMan"] = IronManPatches.Ready,
             ["thugLife"] = ThugLifeRenderManager.Instance is { IsReady: true },
         };
         if (!PartRenderFilter.IsOperational) problems.Add("PartRenderFilter is not operational");
         if (VehiclePaintPatches.AppliedPatchCount != VehiclePaintPatches.RequiredPatchCount)
             problems.Add($"Vehicle Paint seams {VehiclePaintPatches.AppliedPatchCount}/{VehiclePaintPatches.RequiredPatchCount}");
-        if (!IronManPatches.Ready) problems.Add("Iron Man patches are not ready");
         if (ThugLifeRenderManager.Instance is not { IsReady: true }) problems.Add("Thug Life renderer is not ready");
         if (updateErrors + renderErrors > 0) problems.Add($"{updateErrors} Update and {renderErrors} render errors caught");
 

@@ -16,7 +16,8 @@ submod (`ISubmod`). Feature-by-feature player documentation: [../README.md](../R
 [REPOSITORY_INDEX.md](REPOSITORY_INDEX.md).
 
 Wing Walker used to be a submod; since the move into many-mods it is the separate mod
-[`mods/wing-walker`](../../wing-walker/README.md) and nothing of it remains here.
+[`mods/wing-walker`](../../wing-walker/README.md) and nothing of it remains here. Iron Man likewise moved out
+into its own mod, Spacecat Spiff ([`mods/spacecat-spiff`](../../spacecat-spiff/)).
 
 # Project map
 
@@ -51,7 +52,6 @@ scene-save sidecar and toolbox state). Solution: `Unscience.slnx`.
 | hot-pursuit | [`hot-pursuit/`](../hot-pursuit/README.md) | [`hot-pursuit.lib/`](../hot-pursuit.lib/README.md) `MeowSci.HotPursuitLib.dll` | - | yes |
 | humble-arteest | [`humble-arteest/`](../humble-arteest/README.md) | [`humble-arteest.lib/`](../humble-arteest.lib/README.md) `MeowSci.HumbleArteestLib.dll` | - | yes |
 | i-feel-seen | [`i-feel-seen/`](../i-feel-seen/README.md) | [`i-feel-seen.lib/`](../i-feel-seen.lib/README.md) `MeowSci.IFeelSeenLib.dll` | - | yes |
-| iron-man | [`iron-man/`](../iron-man/README.md) | [`iron-man.lib/`](../iron-man.lib/README.md) `MeowSci.IronManLib.dll` | [`iron-man.tests/`](../iron-man.tests/README.md), [`iron-man-flight.tests/`](../iron-man-flight.tests/README.md), [`iron-man-mode.tests/`](../iron-man-mode.tests/README.md) | yes |
 | its-so-shiny | [`its-so-shiny/`](../its-so-shiny/README.md) | [`its-so-shiny.lib/`](../its-so-shiny.lib/README.md) `MeowSci.ItsSoShinyLib.dll` | - | yes |
 | kitchen-sink | [`kitchen-sink/`](../kitchen-sink/README.md) | [`kitchen-sink.lib/`](../kitchen-sink.lib/README.md) `MeowSci.KitchenSinkLib.dll` | [`kitchen-sink.tests/`](../kitchen-sink.tests/README.md) | yes |
 | kitten-animations | [`kitten-animations/`](../kitten-animations/README.md) | [`kitten-animations.lib/`](../kitten-animations.lib/README.md) `MeowSci.KittenAnimationsLib.dll` | [`kitten-animations.tests/`](../kitten-animations.tests/README.md) | yes |
@@ -86,7 +86,7 @@ Other projects and folders:
 # Payload
 
 `artifacts/stage/unscience/`: `mod.toml` (`assets = [ "BeverageCooler.xml" ]`), `LICENSE`, `MeowSci.Unscience.dll`
-and `.deps.json`, 32 submod libraries `MeowSci.*Lib.dll` plus `MeowSci.KsaAbstractions.dll`, `Tomlyn.dll`,
+and `.deps.json`, 31 submod libraries `MeowSci.*Lib.dll` plus `MeowSci.KsaAbstractions.dll`, `Tomlyn.dll`,
 `BeverageCooler.xml`, `Meshes/BeverageCooler.glb`, `Animations/BeverageCooler_Lid.glb`, nine
 `Textures/BeverageCooler_*.png`, `third-party-licenses/LICENSE.{harmony,tomlyn}`. `tools/check-dist.py` enforces it.
 Player data lives outside the mod folder (`Documents/My Games/Kitten Space Agency/.unscience/` and the

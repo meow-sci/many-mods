@@ -70,7 +70,7 @@ Validation: full solution build, `dotnet run --project godzilla.tests` and Garry
 Managed fixtures exercise production Harmony hooks, physical/visual/collider transitions, all four
 channel combinations, XYZ/COM centers, animation, readonly inputs, nominal bounds, broad-phase
 flags, exceptions, restoration and reload. Native terrain/vessel contacts, bubble boundaries,
-planet-scale clipping/shadows/LOD and Iron Man equipment still need an in-game acceptance pass.
+and planet-scale clipping/shadows/LOD still need an in-game acceptance pass.
 See [integration scope](../docs/scope/vehicle-physics.md).
 
 Normal KSA saves made with Unscience preserve active sizing and original geometry, so repeated

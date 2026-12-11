@@ -57,6 +57,13 @@ completed native pose/motion save/load still requires in-game acceptance.
 
 Wing Walker is its own mod; its save notes live in `mods/wing-walker/docs`.
 
+## Iron Man (moved out)
+
+Iron Man moved to its own mod, Spacecat Spiff; its save notes live in `mods/spacecat-spiff/docs`. Its anchor save
+records (`unscience.iron-man.anchors`) are read by Spacecat Spiff, so kittens with Iron Man anchors and attached
+parts still load when it is installed. Unscience has no owner for the old scene-sidecar `iron-man` mode record: a
+load reports it as an unsupported feature and retains it, and those kittens load in plain EVA mode.
+
 ## You Didn't See Anything
 
 `YouDidntSeeAnythingSubmod` exposes a version-1 `you-didnt-see-anything` participant through the
@@ -198,22 +205,12 @@ Managed checks: `saves.tests` (`SystemSwapChecks.cs`). Native acceptance:
 
 ## KSA 5801 → 5901 verification (2026-11-20)
 
-Native world and blueprint load now run `PartInstance.DropStaleConnectors()` before construction
-(5866), which would delete Iron Man's owned anchor connection references. `IronManStaleConnectorGuard`
-keeps exactly the decodable owned range; the v1 envelope, sidecar IDs and versions are unchanged.
-Connections already lost by a 5901 load-and-save without the guard cannot be reconstructed. Pebbles'
+Sidecar IDs and versions are unchanged. Pebbles'
 `ApplyForSaveLoad` replay works again after the clutter-slot residency fix. 5862 stores native life-
 support/mission times as `UniverseTimeReference`; these remain native-owned. Native acceptance pending.
 See [KSA 5901 upgrade review](../plans/KSA_5901_UPGRADE.md).
 
 ## KSA 5707 → 5801 verification (2026-11-08)
-
-Iron Man's v1 native anchor payload moves from removed `PartInstance.Id` to
-`PartInstance.Components` (`IronManAnchorModule.SaveData`, XML tag `UnscienceIronManAnchors`). Cached
-world/blueprint serializers add isolated mappings; UnknownAttribute migrates legacy Id markers.
-The 11-argument private Part constructor restores anchors before native connector indexing, and the
-passive module claims the already-restored record during module replay. Managed tests cover both
-native getter hooks, old/new XML, repeat construction, duplicate/invalid records, copies and unload.
 
 Pebbles recipes add optional curvature and terrain fade fields; absent legacy fields inherit stock.
 Paint still stores floating RGB, then encodes it into the new transient GPU format. All existing
@@ -231,7 +228,7 @@ Networking preload/diagnostic results are process startup state only. The source
 
 Verified against `2026.10.25.5707` (revs 5639–5703), diffed from `2026.10.19.5638`. Static/managed
 only: the solution builds with 0 warnings and the managed suites (including `saves.tests`,
-`pebbles.tests`, `iron-man.tests`, `doh.tests`) pass; no native save or load was run. Line numbers are
+`pebbles.tests`, `doh.tests`) pass; no native save or load was run. Line numbers are
 NEW (`decomp/KSA/`). **No participant ID, record version or existing payload changed.**
 
 - ✅ **Hook targets unchanged.** `UncompressedSave.cs`, `GameSave.cs`, `SaveName.cs`, `GameSaves.cs`,
@@ -255,17 +252,13 @@ NEW (`decomp/KSA/`). **No participant ID, record version or existing payload cha
   `DeserializeSave` does not reset the new `_stepLimitTime` (game-owned; at most one truncated step).
   DOH reserves names held by the roster so its kittens do not inherit roster doses; current naming
   automatically advances their suffix (`doh.lib/Spawning/KittenSpawner.Naming.cs`); no save change.
-- ✅ **Iron Man marker load (fix, new in 5707).** Save loads now reach `Part` through a private 10-arg
-  constructor (`Part.cs:1566`), so the connector marker is decoded there
-  (`iron-man.lib/IronManConnectorPatches.cs:14-30`) instead of the removed 4-arg patch. The saved marker
-  format and Iron Man records are unchanged. See [iron-man](iron-man.md).
 - ✅ **Pebbles `UsesCustomNormals` (additive, rev 5689).** `MaterialRecipe.UsesCustomNormals` (`bool?`,
   `pebbles.lib/Models/PebblesRecipe.cs:68,73`) is an optional payload field: absent or null inherits the
   stock material, like `KeepBackfaceNormals`. The record ID and version are unchanged and legacy
   records load unchanged (covered by `pebbles.tests`). See [ground-clutter](ground-clutter.md).
 - **Native acceptance pending:** save/load with a radiation-killed EVA kitten or a retired kitten
   (unresolved targets reported, no stale-reference errors); a load while a radiation step limit is
-  active during warp; Iron Man connector round trip; Pebbles material with custom normals round trip.
+  active during warp; Pebbles material with custom normals round trip.
 
 ## KSA 5638 shared handoff startup follow-up
 

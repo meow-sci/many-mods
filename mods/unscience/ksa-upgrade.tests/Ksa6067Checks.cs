@@ -12,7 +12,7 @@ internal static class Ksa6067Checks
 {
     internal static void Run()
     {
-        using var probe = KsaAssemblyProbe.TryOpen("6067 render-filter, paint, gauge, clutter and comms checks");
+        using var probe = KsaAssemblyProbe.TryOpen("6067 render-filter, paint, clutter and comms checks");
         if (probe == null) return;
 
         // PartRenderFilter (6016): the three compose methods gained inReceivesReflectionProbe, so the exact
@@ -62,15 +62,6 @@ internal static class Ksa6067Checks
             Require(forward.Contains("(1u << 13u)", StringComparison.Ordinal), "forward MeshIndirect.frag reads bit 13 as the probe flag");
         }
 
-        // Iron Man vessel gauges (6067 gauge refactor): the EVA/Vehicle switch lives in the static
-        // GaugeCanvas.IsVisibleInAll, shared by canvases and components.
-        Require(probe.ParameterTypes("KSA.GaugeCanvas", "IsVisibleInAll").Single()
-                .SequenceEqual(["System.Collections.Generic.List`1[KSA.GaugeVisibilityFlag]"]),
-            "GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>) exists once");
-        Require(probe.CallsOf("KSA.GaugeCanvas", "IsContextVisible").Single().SequenceEqual(["KSA.GaugeCanvas::IsVisibleInAll"])
-                && probe.CallsOf("KSA.GaugeComponent", "IsContextVisible").Single().Contains("KSA.GaugeCanvas::IsVisibleInAll"),
-            "canvas and component context checks both delegate to IsVisibleInAll");
-
         // Pebbles (5973-5977, 6033): physical data borrows the per-planet sparse textures; shaders are cached.
         Require(probe.Constructors("KSA.ClutterEcotypePhysicalData").Single().Parameters.Last() == "KSA.ClutterSparseTextures",
             "ClutterEcotypePhysicalData's constructor ends with ClutterSparseTextures");
@@ -105,7 +96,7 @@ internal static class Ksa6067Checks
         Require(probe.Fields("KSA.HabitatTemplate").Any(f => f.Name == "MaxMeals" && f.Type == "System.Int32"),
             "HabitatTemplate.MaxMeals caps meal capacity");
 
-        Console.WriteLine("PASS: 6067 compose signatures and selection lists, paint bits and deferred pre-pass, gauge contexts, clutter sparse textures and shader cache, probes/camera windows/comms authority and meal caps");
+        Console.WriteLine("PASS: 6067 compose signatures and selection lists, paint bits and deferred pre-pass, clutter sparse textures and shader cache, probes/camera windows/comms authority and meal caps");
     }
 
     private static string? ContentDir()

@@ -10,19 +10,8 @@ internal static class Ksa5949Checks
 {
     internal static void Run()
     {
-        using var probe = KsaAssemblyProbe.TryOpen("5949 serializer, rocket-feed and clutter checks");
+        using var probe = KsaAssemblyProbe.TryOpen("5949 rocket-feed and clutter checks");
         if (probe == null) return;
-
-        // Iron Man anchors (5939): the internal recursive serializer gained an optional
-        // EditorSnapshot.PreviousTransforms; IronManConnectorPatches resolves exactly this overload.
-        string[] serialize = ["System.UInt32&", "KSA.PartInstance", "System.Boolean", "KSA.EditorSnapshot+PreviousTransforms"];
-        var overloads = probe.ParameterTypes("KSA.Part", "GetReferenceWithChildren");
-        Require(overloads.Count == 2 && overloads.Any(p => p.SequenceEqual(serialize)) && overloads.Any(p => p.SequenceEqual(["System.UInt32&"])),
-            "Part.GetReferenceWithChildren has the public (ref uint) and internal (ref uint, PartInstance, bool, PreviousTransforms) overloads");
-        Require(probe.CallsOf("KSA.Part", "GetReferenceWithChildren").Count(calls => calls.Contains("KSA.Part::GetReferenceWithChildren")) == 2,
-            "both overloads reach the internal serializer (public wrapper and per-child recursion), so the postfix runs once per node");
-        Require(probe.MethodsCalling("KSA.PartTree", "KSA.Part::GetReferenceWithChildren").Contains("Serialize"),
-            "PartTree.Serialize (saves, copies, editor snapshots) serializes through the patched overload");
 
         // Blinky feed diagnostics (5925/5936): a gas-generator rocket fires only when both cores have
         // propellant, which RocketFeedCheck mirrors. Every other rocket type checks its single core.
@@ -76,7 +65,7 @@ internal static class Ksa5949Checks
                 .Contains("KSA.Universe::CreateSystem"),
             "SwapSystem joins workers, destroys the old vehicles, then creates the new system (reset prefix runs first)");
 
-        Console.WriteLine("PASS: 5949 serializer overload, gas-generator feed rule, clutter slot release, GPU resource ownership and system-switch save seams");
+        Console.WriteLine("PASS: 5949 gas-generator feed rule, clutter slot release, GPU resource ownership and system-switch save seams");
     }
 
     private static void Require(bool condition, string message)

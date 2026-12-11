@@ -1,7 +1,7 @@
 ---
 type: Touchpoint Map
 title: unscience game touchpoints
-description: Condensed per-submod index of where the 32 bundled unscience features meet KSA (Harmony targets, string reflection, IL anchors, GLSL text edits, render passes, state bits, content ids), linking to the mod's scope/ area files for row-level detail; the riskiest surfaces are the shared part render filter, Vehicle Paint's shader edits and state-bit encoding, and the ~40 exact-name lookups no compiler checks.
+description: Condensed per-submod index of where the 31 bundled unscience features meet KSA (Harmony targets, string reflection, IL anchors, GLSL text edits, render passes, state bits, content ids), linking to the mod's scope/ area files for row-level detail; the riskiest surfaces are the shared part render filter, Vehicle Paint's shader edits and state-bit encoding, and the ~40 exact-name lookups no compiler checks.
 tags: [ksa, upgrade, unscience, renderer, shaders, parts, vehicles, celestials, clutter, iva, camera, ui, input, lifecycle, saves, content]
 resource: ../../../mods/unscience/
 verified_build: 2026.12.7.6067
@@ -12,7 +12,7 @@ status: stable
 
 # Summary
 
-unscience ships one StarMap mod (`MeowSci.Unscience`) that loads 32 feature libraries through one Harmony
+unscience ships one StarMap mod (`MeowSci.Unscience`) that loads 31 feature libraries through one Harmony
 instance; there is no firewall, so every library binds KSA types, private members and shader text directly.
 Most failures are **loud at patch install** (a missing exact-signature target throws, the submod's patches roll
 back and the unscience window shows the error), but the expensive ones are **silent**: a shader anchor that still
@@ -27,6 +27,8 @@ Row-level detail (game line numbers, per-build history) lives in the mod's bundl
 game type; section 4 string watchlist; section 5 shaders and assets) and the area files linked per section below.
 The latest compatibility review is
 [`ksa-6067-compatibility.md`](../../../mods/unscience/docs/ksa-6067-compatibility.md).
+
+Iron Man moved to Spacecat Spiff: its touchpoints are in [spacecat-spiff.md](spacecat-spiff.md).
 
 # Fast path
 
@@ -57,8 +59,8 @@ In game (scenarios in `mods/unscience/tests/game/scenarios/`, reference in
 
 ```sh
 harness/ksa-agent --mod unscience launch --build
-harness/ksa-agent --mod unscience run smoke      # suite readiness: 32 submods, 38/38 patch groups, seams
-for s in panels paint render-filter iron-man free-fallin thug-life hot-pursuit pebbles cooler; do
+harness/ksa-agent --mod unscience run smoke      # suite readiness: 31 submods, 37/37 patch groups, seams
+for s in panels paint render-filter free-fallin thug-life hot-pursuit pebbles cooler; do
   harness/ksa-agent --mod unscience run $s; done
 harness/ksa-agent logs                           # no "incompatible", "rolled back", "render target changed"
 ```
@@ -108,7 +110,7 @@ rolled back shows its error there and in the log.
 | `GameSettings.OnKeyAll` via `HotkeyGuard` ([shared map](shared.md)) | text-input protection for every submod and standalone host |
 | `PartTreeRenderData.Compose` / `ComposeDynamic` / `ComposeGlass` via `PartRenderFilter` | blinky, its-so-shiny, kitchen-sink capsule glass; standalone blinky/kitchen-sink hosts lose HotkeyGuard, G-load and IVA camera after it |
 | `Universe.ExecuteNextVehicleSolvers` prefix | eternal-flame, kiwis-marbles (+ hot-pursuit, garrys-torch timing via `JobSystems.VehicleSolver.Wait()`) |
-| `Program.PrepareFrame` transpiler (`PhysicsFrameHook`, seven ordered `Universe` seams) | scene saves, garrys-torch, dent-wizard, godzilla, iron-man |
+| `Program.PrepareFrame` transpiler (`PhysicsFrameHook`, seven ordered `Universe` seams) | scene saves, garrys-torch, dent-wizard, godzilla |
 | `ShaderModuleUtils.FromFile` prefixes (text edit by file name) | humble-arteest Vehicle Paint, free-fallin |
 | `Universe.CurrentSystem` -> `CelestialSystem.All` (`VehicleProvider` / `CelestialProvider`) | nearly every submod UI |
 | `NativeSaveHooks` on `UncompressedSave` / `SaveSystemSwap` / `Program.SwapSystem` | every save participant (`unscience.json` sidecar) |
@@ -139,8 +141,7 @@ an upgrade must keep them compiling and reading the right member.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 14 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
-| `AgentCommands.World.cs` (`unscience.ironMan`) | `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` called with `EVA` / `Vehicle` (the method Iron Man transpiles) | typed-call | `KSA/GaugeCanvas.cs` | compile | low |
+| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 13 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
 | `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.AttitudeOnly`/`UploadedBurnsOnly`), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
 | `AgentCommands.Render.cs` (`unscience.freeFallin`) | `Parachute.Deploy()`, `Parachute.State` via `vehicle.Parts.Modules.Get<Parachute>()` | typed-call | `KSA/Parachute.cs` | compile | low |
 | `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against) | typed-call | `KSA/ViewportRegistry.cs` | compile | low |
@@ -155,7 +156,6 @@ an upgrade must keep them compiling and reading the right member.
 | `humble-arteest.lib/VehiclePaintPatches.cs` | private `PartTreeRenderData.WriteState(Batch,int,Part)` / `WriteDynamicState(DynamicBatch,int,PartModelDynamicModule)` postfixes; `Batch.StateBitFlags`; `PartTreeRenderData.EnsureBuilt` prefix | reflection-string | `KSA/PartTreeRenderData.cs` | silent-inert | high |
 | `humble-arteest.lib/VehiclePaint.cs:PaintBitShift` | `PartTreeRenderData.StateBit` (game uses bits 0..13; `RECEIVES_REFLECTION_PROBE` = 8192 since 6016); paint occupies bits 14..31 | struct-layout | `KSA/PartTreeRenderData.cs` (`StateBit`, `GetSharedBitFlags`) | wrong-draw | high |
 | `humble-arteest.lib/EngineEmissivePatches.cs` | `PartModelDynamic.AddInstance(..., PerInstanceDent, ...)` prefix; `PartModelDynamic.PerInstanceData` | harmony-prefix | `KSA/PartModelDynamic.cs` | patch-install | medium |
-| `iron-man.lib/IronManRenderPatches.cs` | `Vehicle.UpdateRenderData` (declared, priority First, nonvirtual DynamicMethod call), `PartModelRenderer.UpdateRenderData` prefix; skips `ViewportType.ReflectionProbe` viewports whose `Camera.Following` is the kitten (6016) | harmony-prefix | `KSA/Vehicle.cs`, `KSA/PartModelRenderer.cs`, `KSA/Program.cs` (`ExcludedFromViewport`), `KSA.Rendering/VesselReflectionProbe.cs` | wrong-draw | medium |
 | `i-feel-seen.lib/IFeelSeenPatches.cs` | `Vehicle.GetWorldMatrix`, `Vehicle.UpdateRenderData` by string | reflection-string | `KSA/Vehicle.cs` | silent-inert | high |
 | `godzilla.lib/VisualScalePatches.cs` | `Vehicle.UpdateRenderData` transpiler (one `Vehicle.IsLargeEnoughToRender(Camera)` call); `Vehicle.IsLargeEnoughToRender` | transpiler | `KSA/Vehicle.cs` | patch-install | high |
 | `thug-life.lib/ThugLifeRenderPatches.cs` | `SuperMeshRenderSystem.RenderMainPass` postfix (runs per viewport) | harmony-postfix | `KSA/SuperMeshRenderSystem.cs`, `KSA/Program.cs` | patch-install | medium |
@@ -205,10 +205,10 @@ an upgrade must keep them compiling and reading the right member.
 | `kiwis-marbles.lib/KiwisMarblesPatches.cs` | `Universe.ExecuteNextVehicleSolvers` prefix; `Celestial.SetOrbit`, `UpdatePerFrameData`, `IParentBody.Children` (a `CopyOnWriteList` since 6036; `CelestialWeldEngine.Reparent` writes it); `IOrbiter` CCI reads | harmony-prefix | `KSA/Universe.cs`, `KSA/Celestial.cs`, `KSA/IParentBody.cs` | wrong-draw | medium |
 | `zippo.lib/LightController.cs` | `"KSA.LightModule+TemplateData"`, `PartTemplate.Components`, `TemplateData.Intensity` -> `FloatReference.Value`, `ColorRgbReference.{R,G,B,OnDataLoad}`; `KeyframeAnimationModule.TimeGoal` | reflection-string | `KSA/LightModule.cs`, `KSA/ColorRgbReference.cs` | silent-inert | high |
 | `rocky-mcrock-face.lib`, `bloomin-onion.lib` | `PlanetaryRingsReference` tree, `Program.RebuildRenderer()`; `Program._planetTransparenciesRenderer` -> `PlanetTransparenciesRenderer.{_ringsRenderer, _ringRendererCreated, _anyRings}`; `MeshReference.<HostPrimitives>k__BackingField`; `TextureReference.<TextureAsset>k__BackingField`; `StaticCelestial._distantRenderer` -> `DistantSphereRenderer._material` (`DistantSphereMaterialData` ring fields); `ModLibrary.{AllMeshes, AllFiles, AllGltfs}` | reflection-string | `KSA/PlanetTransparenciesRenderer.cs`, `KSA/DistantSphereRenderer.cs`, `KSA/MeshReference.cs`, `KSA/PlanetaryRings*.cs` | silent-inert | high |
-| `godzilla.lib`, `sphinx.lib`, `dent-wizard.lib`, `doh.lib`, `iron-man.lib` teleport | `Celestial` terrain queries now forwarded to `CelestialTerrain` (5999/6000), atmosphere on `Celestial` | typed-call | `KSA/Celestial.cs`, `KSA/CelestialTerrain.cs` | compile | low |
+| `godzilla.lib`, `sphinx.lib`, `dent-wizard.lib`, `doh.lib` | `Celestial` terrain queries now forwarded to `CelestialTerrain` (5999/6000), atmosphere on `Celestial` | typed-call | `KSA/Celestial.cs`, `KSA/CelestialTerrain.cs` | compile | low |
 | `sphinx.lib/SphinxPhysicsPatches.cs` | internal `NarrowPhaseCallbacks.AllowContactGeneration(int, CollidableReference, CollidableReference, ref float)` / `Sim`; transpiler needs one `BepuHandles.IsGroundSurface` call | transpiler | `KSA/NarrowPhaseCallbacks.cs`, `KSA/BepuHandles.cs` | patch-install | high |
 
-## Vehicles, parts, editor and content ([vehicle-physics](../../../mods/unscience/docs/scope/vehicle-physics.md), [part-editor-and-robotics](../../../mods/unscience/docs/scope/part-editor-and-robotics.md), [iron-man](../../../mods/unscience/docs/scope/iron-man.md), [beverage-cooler](../../../mods/unscience/docs/scope/beverage-cooler.md))
+## Vehicles, parts, editor and content ([vehicle-physics](../../../mods/unscience/docs/scope/vehicle-physics.md), [part-editor-and-robotics](../../../mods/unscience/docs/scope/part-editor-and-robotics.md), [beverage-cooler](../../../mods/unscience/docs/scope/beverage-cooler.md))
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
@@ -218,9 +218,6 @@ an upgrade must keep them compiling and reading the right member.
 | `the-tick.lib/TheTickPatches.cs` | `Part.CrashTolerancePascals` getter prefix; private static `PhysicsBubble.DetectStructuralFailure(VehicleUpdateState, SimStep)` prefix/postfix | reflection-string | `KSA/Part.cs`, `KSA/PhysicsBubble.cs` | silent-inert | high |
 | `kitchen-sink.lib/GLoadProtectionPatches.cs` | same `DetectStructuralFailure`: one `StructuralLoad.GLoadFraction` getter and one `DetectKittenImpact(VehicleUpdateState, SimStep)` call | transpiler | `KSA/PhysicsBubble.cs`, `KSA/StructuralLoad.cs` | patch-install | high |
 | `blinky.lib`, `its-so-shiny.lib` | `PartTree.CreateFromNewPartTree`, `Connection.Connect`, `RocketCore.FeedConnectors` (engine `_connector3` `BulkFluid` + `FeedsFrom`), `EngineController.SetIsActive`, `Vehicle.SetEnum(VehicleEngine.MainIgnite)` gated on `Vehicle.Authority` (6054); `ResourceGroupList` stage groups (6022 splits at decouplers) | typed-call | `KSA/PartTree.cs`, `KSA/RocketCore.cs`, `KSA/Vehicle.cs`, `KSA/ResourceGroupList.cs`, `Content/Core/CorePropulsionAGameData.xml` | silent-inert | medium |
-| `iron-man.lib/IronManConnectorPatches.cs`, `IronManAnchorSerializers.cs`, `IronManStaleConnectorGuard.cs` | private 11-argument `Part` constructor and `Part(Part, Part)`; internal `Part.GetReferenceWithChildren(ref uint, PartInstance, bool, EditorSnapshot.PreviousTransforms)` (exact array, `AccessTools.Inner`); `PartInstance.DropStaleConnectors()` | reflection-string | `KSA/Part.cs`, `KSA/PartInstance.cs`, `KSA/EditorSnapshot.cs` | patch-install | high |
-| `iron-man.lib/IronManFlightComputerPatches.cs` | static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` transpiler: exactly two `isinst KittenEva` (6067; also governs `GaugeComponent`); `Vehicle.IsFlightComputerDisabled<Enum>` in gauge-button `IsDisabled` / `PackData` | transpiler | `KSA/GaugeCanvas.cs`, `KSA/GaugeComponent.cs`, `KSA/Vehicle.cs` | patch-install | high |
-| `iron-man.lib` flight, editor, RCS, navball, teleport patches | `Vehicle.OnKey` / `ProcessInput` / `UpdateRenderData`, `VehicleUpdateState.PrepareFromVehicle`, private `VehicleEditor.DuplicateHighlightedPart` / `RequestNewVehicle` / `FinalizeNewVehicle`, `OrbitController.GetFrame2Ecl` / `EditorOnScroll`, `VehicleEditor.CameraOffset`, `ThrusterController.ManualControlMap` / `RecomputeDynamicData`, `Vehicle.Helm2Body`, `Vehicle.TeleportToLocation(Celestial,double,double)` (one 8-arg placement call), `Vehicle.GetInitialKinematicStateForLocation` | reflection-string | `KSA/Vehicle.cs`, `KSA/VehicleEditor.cs`, `KSA/OrbitController.cs`, `KSA/ThrusterController.cs` | patch-install | high |
 | `dont-stifle-me.lib/EditorScalePatches.cs`, `EditorValueLimitPatches.cs` | `VehicleEditor.ScaleBoundsFor` / `UpdateSelectedScale` / `UpdateScaleGizmo` / `QuantizeScale` / `ForEachPartWithSymmetry` / `DrawParachuteSection`; `Parachute.SetDiameter` | reflection-string | `KSA/VehicleEditor.cs`, `KSA/Parachute.cs` | patch-install | high |
 | `doh.lib/Placement/PlacementInputPatches.cs` | `Program.OnMouseButton`, `Program.OnKey` prefixes (main viewport) | harmony-prefix | `KSA/Program.cs` | patch-install | medium |
 | `doh.lib/Spawning/KittenSpawner.Catalog.cs` | `ModLibrary.AllParts` / `AllCharacters` + `SerializedCollection.{GetList, Find}`; `"KittenBackPackPart"`; reaction `"MMH_NTO"` (legacy `"MMH_NTO_1.6"`); `KittenEva` ctor; `IParentBody.Children` (CopyOnWriteList) | reflection-string | `KSA/ModLibrary.cs`, `Content/Core/Reactions.xml` | silent-inert | high |
@@ -246,23 +243,21 @@ Re-verify every name on every build before anything else (`rg -n '<name>' ../ksa
 and the same in `_prev` to tell new misses from old). `Ksa*Checks` in `ksa-upgrade.tests` pin most of them.
 
 * Exact overload arrays: `PartTreeRenderData.Compose` / `ComposeDynamic` / `ComposeGlass` (5 params @6067);
-  `Part.GetReferenceWithChildren(ref uint, PartInstance, bool, EditorSnapshot.PreviousTransforms)`; private
-  11-argument `Part` ctor; `PhysicsBubble.DetectStructuralFailure(VehicleUpdateState, SimStep)`;
+  `PhysicsBubble.DetectStructuralFailure(VehicleUpdateState, SimStep)`;
   `NarrowPhaseCallbacks.AllowContactGeneration(int, CollidableReference, CollidableReference, ref float)`;
-  `PartInstance.DropStaleConnectors()`; `Program.PrepareFrame(double, double)`.
+  `Program.PrepareFrame(double, double)`.
 * Argument names Harmony binds: `SaveSystemSwap.RequestLoad(saveName, savedSystemId, apply)`;
   `Compose*` `inViewport`; `RenderTarget.ResolveAttachments(inCmdBuffer, inResolveDepth)`.
-* IL anchors: `GaugeCanvas.IsVisibleInAll` (two `isinst KittenEva`); `ClutterEcotypeRenderData.SetCachedShader`
+* IL anchors: `ClutterEcotypeRenderData.SetCachedShader`
   (one `ShaderKey` ctor); `DetectStructuralFailure` (one `GLoadFraction`, one `DetectKittenImpact`);
   `KittenRenderable.UpdateRenderData` visor (`ldfld VisorMesh; ldloc; call Draw(ViewHandle)`);
   `Vehicle.UpdateRenderData` (one `IsLargeEnoughToRender(Camera)`); `AllowContactGeneration` (one
-  `IsGroundSurface`); `Vehicle.TeleportToLocation` (one 8-arg placement call); `Program.PrepareFrame` (seven
-  ordered `Universe` calls); `OrbitController.EditorOnScroll`; YDSA `Program.DrawUI` reads.
+  `IsGroundSurface`); `Program.PrepareFrame` (seven ordered `Universe` calls); YDSA `Program.DrawUI` reads.
 * Private members by name: `PartTreeRenderData._batches` / `_dynamicBatches` / `_glassBatches`, nested
   `Batch` / `DynamicBatch` / `GlassBatch` (`Model`, `Parts`, `Count`, `StateBitFlags`), `WriteState`,
   `WriteDynamicState`; `Camera._fovRadians`; `Camera.ChangeFieldOfView` / `UpdateProjection`;
   `Vehicle.GetWorldMatrix` / `UpdateRenderData` / `UpdateCollisionGeometry`; `OrbitController.OnFrame` /
-  `FlyController.OnFrame` / `GetFrame2Ecl` / `EditorOnScroll`; `Program.OnDrawUiConsole`, `PrepareFrame`,
+  `FlyController.OnFrame`; `Program.OnDrawUiConsole`, `PrepareFrame`,
   `DrawMenuBar`, `OnDrawUi*`, `PrepareImGui`; `StaticObjectRenderer.WriteCommandsColor`;
   `KittenRenderable.ModelToBodyMatrix`, `_characterAvatar`, the 17 animation fields, `_cat*Anim`;
   `CharacterAvatar.Core` -> `CharacterCore.Scale`; `CatExpressionAnim._expressionPose`;
@@ -279,8 +274,7 @@ and the same in `_prev` to tell new misses from old). `Ksa*Checks` in `ksa-upgra
   `PlanetRenderer._groundClutterRendererCreated`, `_planetClutterMaxBoundingRadius`;
   `Universe._vehicleUpdateTask`; `bodyTemplate`; `GroundClutterLodReference.BuildMaterialIndirection`;
   Pebbles' retirement walk types; `VehicleEditor.{ScaleBoundsFor, UpdateSelectedScale, UpdateScaleGizmo,
-  QuantizeScale, ForEachPartWithSymmetry, DrawParachuteSection, DuplicateHighlightedPart, RequestNewVehicle,
-  FinalizeNewVehicle}`; `RenderCore.ShaderModuleUtils.FromFile`; ImGui id `"##crewClock"`.
+  QuantizeScale, ForEachPartWithSymmetry, DrawParachuteSection}`; `RenderCore.ShaderModuleUtils.FromFile`; ImGui id `"##crewClock"`.
 
 # Watch signals
 
@@ -306,15 +300,14 @@ Open this map when the changelog or diff shows any of:
 
 Scripted (scenario in `mods/unscience/tests/game/scenarios/`, written 2026-12-11, not yet run in the game):
 
-* Log: `PartRenderFilter` and Iron Man flight patches applied, nothing incompatible, nothing rolled back →
-  `smoke` (38/38 patch groups, filter owners, paint seams, Iron Man and Thug Life ready), then `ksa-agent logs`
+* Log: `PartRenderFilter` applied, nothing incompatible, nothing rolled back →
+  `smoke` (37/37 patch groups, filter owners, paint seams, Thug Life ready), then `ksa-agent logs`
   for the log lines themselves; every submod's panel and Update without an exception → `panels`.
 * Render filter: Blinky grid and Its So Shiny pixels hide/show; Kitchen Sink capsule glass exterior windows →
   `render-filter`.
 * Vehicle Paint: painted parts in the main view and a camera window; unpainted parts not darkened after Disable →
   `paint` (pictures; with cubemap reflections on, look at `stock-again`).
 * Free Fallin: Full Canopy projection in the main view and in a camera window → `free-fallin`.
-* Iron Man: flight-computer gauges on an enabled kitten only → `iron-man`.
 * Thug Life: sunglasses in the main view and the UI, no render-target mismatch → `thug-life`.
 * Hot Pursuit: a 2048 px feed in a smaller game window fits, keeps its aspect, no crash → `hot-pursuit`.
 * Pebbles: source-colour clutter live with its own shader key, Restore removes it → `pebbles`.
@@ -327,7 +320,7 @@ Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/gam
 
 * Editor selection outlines land on the right parts with some parts hidden.
 * Vehicle Paint in a crew portrait; Engine Emissive glow.
-* Iron Man equipment visible, not inside its own reflections; Thug Life not reflected in the wearer's hull and
+* Thug Life not reflected in the wearer's hull and
   toggling MSAA hides the glasses with one log line instead of a validation error.
 * Pebbles stock clutter on the same planet unchanged; replace, retire and reload on two planets; system switch.
 * Blinky grid behind a decoupler still fed after save/reload (RISK-A).
@@ -341,16 +334,15 @@ Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/gam
   [review](../../../mods/unscience/docs/ksa-6067-compatibility.md)): one compile break (Pebbles
   `ClutterEcotypePhysicalData` gained `ClutterSparseTextures`). Silent breaks fixed: `PartRenderFilter`'s exact
   `Compose*` array (6016 reflection-probe bool) plus selection remap (5955); Vehicle Paint bit collision with
-  `RECEIVES_REFLECTION_PROBE` (shift 14) and the deferred main view (`MeshNormalIndirect.frag`); Iron Man gauge
-  transpiler to `GaugeCanvas.IsVisibleInAll`; Free Fallin `ModelNormal.frag`; Pebbles shader-cache key (6033);
-  reflection-probe skips in Thug Life and Iron Man; Thug Life target-format guard; Hot Pursuit `FitWithin`
-  (6021); Beverage Cooler `MaxMeals` (5991); Blinky comms authority (6054). Verified: Release build, 22 managed
+  `RECEIVES_REFLECTION_PROBE` (shift 14) and the deferred main view (`MeshNormalIndirect.frag`); Free Fallin
+  `ModelNormal.frag`; Pebbles shader-cache key (6033); reflection-probe skip in Thug Life; Thug Life
+  target-format guard; Hot Pursuit `FitWithin` (6021); Beverage Cooler `MaxMeals` (5991); Blinky comms authority (6054). Verified: Release build, 22 managed
   suites, `Ksa6067Checks` with negative control, cooler native tests, stage/dist/bootstrap checks. In game: pending.
-* **2026.11.25.5949** (from 5901): Iron Man serializer exact array (5939), scene saves across 5916 system switches,
+* **2026.11.25.5949** (from 5901): scene saves across 5916 system switches,
   Pebbles 5919 GPU resource moves. [Review](../../../mods/unscience/docs/plans/KSA_5949_UPGRADE.md).
-* **5901**: Iron Man `DropStaleConnectors`, YDSA Crew Clock, Pebbles viewport slots.
+* **5901**: YDSA Crew Clock, Pebbles viewport slots.
   [Review](../../../mods/unscience/docs/plans/KSA_5901_UPGRADE.md).
-* **5801**: Part constructor chain, paint flags, clutter material bindings.
+* **5801**: paint flags, clutter material bindings.
   [Review](../../../mods/unscience/docs/plans/KSA_5801_UPGRADE.md).
 * **5707**, **5638**: see [5707](../../../mods/unscience/docs/plans/KSA_5707_UPGRADE.md),
   [5638](../../../mods/unscience/docs/plans/KSA_5638_UPGRADE.md); older builds in the mod's `docs/plans/`.

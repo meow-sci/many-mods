@@ -2,10 +2,7 @@
 
 ## KSA 5949 compatibility
 
-`Ksa5949Checks` reads CURRENT KSA.dll metadata for the 5949 seams the fixes depend on: the internal
-`Part.GetReferenceWithChildren(ref uint, PartInstance, bool, EditorSnapshot.PreviousTransforms)`
-overload Iron Man's anchor serializer resolves (and that the public wrapper, child recursion and
-`PartTree.Serialize` reach it), the gas-generator rocket's two-core propellant rule Blinky's
+`Ksa5949Checks` reads CURRENT KSA.dll metadata for the 5949 seams the fixes depend on: the gas-generator rocket's two-core propellant rule Blinky's
 `RocketFeedCheck` mirrors, slot-based clutter `ReleaseViewport`, and the move of clutter GPU buffers/maps
 to `GroundClutterGpuResources` (with the curvature buffer leaving `TerrainData.Dispose`) that Pebbles
 retirement walks. Running with `KSA_DLL_DIR` pointed at the 5901 DLL fails its first check.
@@ -16,7 +13,7 @@ probe gained `ParameterTypes`/`ReturnTypes` queries. See
 
 ## KSA 5901 compatibility
 
-`Ksa5901Checks` reads CURRENT KSA.dll metadata for every 5901 seam a fix depends on: `EngineController.Rockets`/`Rocket.Core`, `PartInstance.DropStaleConnectors` and its world/blueprint load callers, the `RecomputeRocketControls` Zero reset reached through `EnsureDerived`/`FlushDirtyDerived`, clutter slot resolution and the native `HasViewportSlot` guard, and the Crew Clock draw/anchor calls. Running with `KSA_DLL_DIR` pointed at the 5801 DLL fails it. The free-fallin live shader check now finds Content through the same build-time `KSAFolder` fallback as the probes instead of skipping on a plain run.
+`Ksa5901Checks` reads CURRENT KSA.dll metadata for every 5901 seam a fix depends on: `EngineController.Rockets`/`Rocket.Core`, clutter slot resolution and the native `HasViewportSlot` guard, and the Crew Clock draw/anchor calls. Running with `KSA_DLL_DIR` pointed at the 5801 DLL fails it. The free-fallin live shader check now finds Content through the same build-time `KSAFolder` fallback as the probes instead of skipping on a plain run.
 
 See [upgrade evidence and native acceptance](../docs/plans/KSA_5901_UPGRADE.md).
 
@@ -179,15 +176,17 @@ acceptance checks documented in `scope/`.
 `KsaAssemblyProbe.Members.cs` constructor/overload queries) and the dependency-free
 `pebbles.lib/Runtime/ClutterMaterialBindings.cs`. Against the real `KSA.dll` (never loaded or run) it proves:
 
-- `Part` has the private 11-argument constructor Iron Man patches, the save-load, public 4-argument and
-  `PartCloner` copy constructors exist, and **every** other constructor chains to the private one — the
-  invariant that lets one patch restore anchors on every path (rev 5643);
 - the `ClutterEcotypeRenderData` methods calling `GroundClutterRenderer.get_MaterialBuffer` or
   `GetMaterialIndex` are exactly Pebbles' redirect list (so a future stock pipeline cannot be missed),
   each with one overload and one binding (rev 5677 added the depth-normal pre-pass);
 - `StaticObjectRenderer.WriteCommandsColor` still skips a null pipeline, which Sphinx's postfix mirrors (rev 5640).
 
-The current constructor-chain checks pass on 5801 and reject the prior 5707/5638 seams. Without a resolvable `KSA.dll` they print a WARN and skip.
+Without a resolvable `KSA.dll` they print a WARN and skip.
+
+The Iron Man seam checks (the `Part` constructor chain, `PartInstance.DropStaleConnectors` and its load callers,
+the `RecomputeRocketControls` Zero reset, the internal `GetReferenceWithChildren` overload and the 6067
+`GaugeCanvas.IsVisibleInAll` context) moved with Iron Man to
+`mods/spacecat-spiff/tests/SpacecatSpiff.UpgradeChecks`.
 
 ## War Paint visor ownership
 

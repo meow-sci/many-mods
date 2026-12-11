@@ -1,7 +1,7 @@
 ---
 type: Game Integration Scope
 title: "Part Editor & Robotics — Game Integration Scope"
-description: "Editor/robotics game seams (Don't Stifle Me, Iron Man editor, Godzilla, PartCloner): unchanged at KSA 6067; at 5949 Iron Man's `Part.GetReferenceWithChildren` lookup gained a fourth parameter (see iron-man)."
+description: "Editor/robotics game seams (Don't Stifle Me, Godzilla, PartCloner): unchanged at KSA 6067; the Iron Man editor seams moved to Spacecat Spiff."
 tags: [unscience, scope, game-integration, part, editor, and]
 ---
 
@@ -13,10 +13,7 @@ No code change in this area. `VehicleEditor.cs` changed only in launch-window, t
 engineering-window UI and a root `MarkDerivedDirty(StaticMass)` in the grabbed-pose path (NEW `:4822-4825`);
 every by-name target keeps a single declaration and an unchanged body, moved +30..+40 lines (NEW @6067):
 Don't Stifle Me `ScaleBoundsFor :4713`, `UpdateSelectedScale :4679`, `UpdateScaleGizmo :4461`,
-`QuantizeScale :4742`, `ForEachPartWithSymmetry :4722`, `DrawParachuteSection :2291`; Iron Man `OnFrame :3022`,
-`OnKey :3227`, `UpdateSelected :4490`, `DeletePart :8923`, `SetFocusedTree :8770`, private
-`DuplicateHighlightedPart :7014`, `RequestNewVehicle :2643`, `FinalizeNewVehicle :2684`, field
-`CameraOffset :880`; ghost previews `UpdateGhostRenderData :4902`. `PartCloner.cs`, `PartInstance.cs`,
+`QuantizeScale :4742`, `ForEachPartWithSymmetry :4722`, `DrawParachuteSection :2291`; ghost previews `UpdateGhostRenderData :4902`. `PartCloner.cs`, `PartInstance.cs`,
 `GenericGizmo.cs` and `OrbitController.cs` are byte-identical 5949 → 6067 (`PartCloner.BeginBatch :91`,
 `Batch.CloneInto :33`). Ghost previews and edited vehicles still compose through `PartTreeRenderData.Compose*`,
 whose 6016 signature change and `SelectedInstances` remap are covered in
@@ -24,15 +21,10 @@ whose 6016 signature change and `SelectedInstances` remap are covered in
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
-One code change, in Iron Man: `Part.GetReferenceWithChildren` gained a fourth parameter in 5939 and the
-connector patch now resolves it with `FindSerialize()` (see [iron-man](iron-man.md)). Everything else in the
-editor surface is unchanged.
+The editor surface used by the remaining submods is unchanged.
 - **VehicleEditor targets.** Each by-name target still has a single declaration and an unchanged body; lines
   moved by +18/+78. Don't Stifle Me: `ScaleBoundsFor :4683`, `UpdateSelectedScale :4649`, `UpdateScaleGizmo :4431`,
-  `QuantizeScale :4712`, `ForEachPartWithSymmetry :4692`, `DrawParachuteSection :2274`. Iron Man: `OnFrame :2992`,
-  `OnKey :3197`, `UpdateSelected :4460`, `DeletePart :8883`, `SetFocusedTree :8730`, private
-  `DuplicateHighlightedPart :6979`, `RequestNewVehicle :2613`, `FinalizeNewVehicle :2654`, field
-  `CameraOffset :880`. The only new members are centre-of-mass helpers, so there is no overload ambiguity.
+  `QuantizeScale :4712`, `ForEachPartWithSymmetry :4692`, `DrawParachuteSection :2274`. The only new members are centre-of-mass helpers, so there is no overload ambiguity.
 - **5927 editor MASS toggle and COM markers** (`VehicleEditor.cs:6531-6570,6681-6693`), the camera-chip hover now
   using `IsItemHovered`, and `Rockets[0].Core` → `Cores[0]` (5936): no scale, drag, attach or detach logic
   changed. The markers are on by default and drawn on the main overlay draw list (YDSA gating check is in
@@ -49,15 +41,15 @@ editor surface is unchanged.
   appended at the end of four `CoreServiceModuleA` prefabs and adaptor fuel flags: no mod references those parts
   or connector keys, and the tags mods use (`Structural`, `Life Support`, `Capsules`) are intact.
 
-Native acceptance: a weld or Godzilla/Don't Stifle Me scale change refreshes every part's draw transform;
-symmetric detach, undo/redo and Copy Tree with Iron Man anchors. [5949 review](../plans/KSA_5949_UPGRADE.md).
+Native acceptance: a weld or Godzilla/Don't Stifle Me scale change refreshes every part's draw transform.
+[5949 review](../plans/KSA_5949_UPGRADE.md).
 
 ## KSA 5707 verification (5638 → 5707, 2026-10-29)
 
 Verified against `2026.10.25.5707` (NEW, revs 5639–5703) vs `2026.10.19.5638` (OLD) using both supplied
 decomp/Content trees and the changelog. Static/managed only: the whole solution builds with 0 warnings
 and 0 errors and every managed suite passes. No native KSA run was possible. No code change was needed
-in this area (Iron Man's 5707 constructor and copy fixes are in [iron-man.md](iron-man.md)).
+in this area.
 
 - **Don't Stifle Me targets are unchanged.** Each by-name target still has exactly one declaration,
   the same parameter names and an identical body:
@@ -260,11 +252,9 @@ Legend for *In NEW?*: ✅ present & signature-compatible · ⚠️ present but c
 
 ---
 
-## iron-man
+## iron-man (moved out)
 
-The new EVA editor feature is mapped in [iron-man.md](iron-man.md), including instance connectors,
-save-index reconstruction, body/root guards, character rendering and per-kitten flight activation.
-The existing `KittenEva` object enters/exits the stock editor; no template XML is modified.
+Iron Man moved to its own mod, Spacecat Spiff (`mods/spacecat-spiff`); its editor seams are mapped in its docs.
 
 ## dont-stifle-me
 
@@ -346,8 +336,7 @@ by hand.
 
 **Retired integration points** (no longer verify these on a game update):
 
-- The former flexo `PartModelRenderer.UpdateRenderData` hook was retired. Iron Man now uses a distinct
-  `PartModelRenderer.UpdateRenderData(IViewport,int)` prefix for EVA equipment upload timing; see [scope](iron-man.md).
+- The former flexo `PartModelRenderer.UpdateRenderData` hook was retired.
 - `OrbitLinePass.AddLineVertex` / `.AddLineEnd` — likewise unowned; flexo's editor scene was the last user.
 - The whole hinge rotation surface: `Part.Asmb2ParentAsmb`, `Part.PositionParentAsmb`,
   `Part.BoundingBoxVehicleAsmb` / `ComputeBoundingBoxVehicleAsmb()`, `Part.TreeChildren`, `Part.SubParts`

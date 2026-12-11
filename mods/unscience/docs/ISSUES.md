@@ -10,14 +10,15 @@ tags: [unscience, issues]
 Code upgrade and managed validation: [6067 compatibility review](ksa-6067-compatibility.md). The solution
 builds against 6067 with 0 warnings and all 22 game-free suites pass (including `Ksa6067Checks`, negative-
 controlled against 5949). No native game run was possible; every earlier native acceptance item remains open.
+Iron Man (three of those suites) has since moved to its own mod, Spacecat Spiff; its issues are tracked in
+`mods/spacecat-spiff/docs/`.
 
 Fixed new regressions: the shared part render filter failing to install on the 6016 `Compose*` signatures
 (Blinky, Its So Shiny, Kitchen Sink capsule glass), plus 5955 selection outlines after compaction; Vehicle
 Paint decoding unpainted parts on probed vessels as near-black (6016 `RECEIVES_REFLECTION_PROBE` = bit 13) and
 invisible in the main view under 6041/6042 deferred shading; Free Fallin's canopy projection lost in the main
-view (6042 `ModelNormal.frag` pre-pass); Iron Man's whole submod rolling back because the flight-computer
-transpiler found no anchors after the `GaugeCanvas.IsVisibleInAll` refactor; Thug Life sunglasses and Iron Man
-equipment drawn into the followed vessel's own reflection probe (6016), plus Thug Life's pipeline not rebuilt
+view (6042 `ModelNormal.frag` pre-pass); Thug Life sunglasses drawn into the followed vessel's own reflection
+probe (6016), plus Thug Life's pipeline not rebuilt
 after an MSAA change (pre-existing); Pebbles' compile against the 5973-5977 sparse clutter textures and its
 source-colour variant being shared through the 6033 clutter shader cache; Hot Pursuit bypassing the 6021
 fit-inside-main-window rule; the Beverage Cooler holding 128 meals after 5991; Blinky grids flickering under
@@ -30,7 +31,7 @@ Live risks (documented, not fixed; need an in-game check):
 - **RISK-C Saves:** the `Program.SwapSystem` prefix now runs before `StreamingUploader.CancelAndDrain` (6037);
   harmless on review, confirm on a system switch. [Saves](scope/saves.md#ksa-5949--6067-verification-2026-12-11).
 - **RISK-D Comms:** `RequireSignal` defaults on for old saves (6054) and may lock uncrewed probes that mods
-  drive; Blinky grids, Hot Pursuit drones and Iron Man teleports are unaffected.
+  drive; Blinky grids and Hot Pursuit drones are unaffected.
 - **War Paint:** partial paint alpha becomes opaque in the main view under deferred shading (low, informational).
 - **You Didn't See Anything:** the new Mission Planner, Destinations and Comms windows are not gauges and are not
   hidden; `ApplyTints` runs after the gate (cosmetic).
@@ -40,8 +41,7 @@ Live risks (documented, not fixed; need an in-game check):
 Code upgrade and managed validation: [5949 review](plans/KSA_5949_UPGRADE.md). No native game run
 was possible; every earlier native acceptance item remains open.
 
-Fixed new regressions: Pebbles' compile against slot-based `ReleaseViewport` (5919); Iron Man's whole
-patch set rolling back at startup because the internal serializer gained a parameter (5939); scene
+Fixed new regressions: Pebbles' compile against slot-based `ReleaseViewport` (5919); scene
 saves lost when a load switches star systems, and contained-system loads refused (5916); Pebbles
 retirement missing the moved clutter GPU resources (5919); Blinky diagnostics calling a starved
 gas-generator core harmless (5925/5936).
@@ -62,13 +62,8 @@ Code upgrade and managed validation: [5901 review](plans/KSA_5901_UPGRADE.md). N
 was possible; every earlier native acceptance item remains open.
 
 Fixed new regressions: Blinky's compile against `EngineController.Rockets`; Pebbles Apply/replay
-throwing on part-thumbnail/portrait viewports (5875 clutter slots); Iron Man connected anchors dropped
-by native `DropStaleConnectors` on world/blueprint load (5866) and RCS authority lost when the new
-rocket-control Zero reset overwrote its invalidation (5807); You Didn't See Anything retaining the new
+throwing on part-thumbnail/portrait viewports (5875 clutter slots); You Didn't See Anything retaining the new
 Crew Clock while gauges are hidden (5863).
-
-Open decision: Iron Man rocket-mode kittens keep Auto attitude/burn after incapacitation, while
-player input is locked (native release does not run for kittens).
 
 Not attributed to 5901: Humble Arteest's immediate-white report (paint bits and anchors intact),
 the IVA item below, and the 5801 despawn/shutdown follow-up.
@@ -95,12 +90,11 @@ Managed checks pass; native reproduction/exit checks remain open. [Evidence](pla
 Code upgrade and managed validation: [5801 review](plans/KSA_5801_UPGRADE.md). All earlier native
 acceptance items remain open; no native game run was possible on this host.
 
-Fixed new regressions: resolved material/asset links (including DOH's silent Get miss), Iron Man's
-constructor/native save carrier (legacy anchors migrate), paint collisions with yellow/purple habitat
+Fixed new regressions: resolved material/asset links (including DOH's silent Get miss), paint collisions with yellow/purple habitat
 highlights, Pyro registry/SI atmosphere, Pebbles curvature/blend/resource ownership, keyed Disco and
 capsule models, temporary native pipeline allocations and legacy BYO Music XML.
 
-Native acceptance still required: connected legacy/new anchors and undo/redo, paint/highlights,
+Native acceptance still required: paint/highlights,
 DOH textures/pool recovery, Pebbles curvature/colliders/GPU retirement, rings, plumes at altitude,
 custom Vulkan passes under R11G11B10/HDR, and new life-support/radiation save interactions. Changed
 native part IDs may invalidate old craft/recipe targets; retain existing missing-target diagnostics.
@@ -112,10 +106,6 @@ See [upgrade review](plans/KSA_5707_UPGRADE.md). Upgrade from 5638 (revs 5639–
 code and verified by the full build plus all 18 managed suites (including real-KSA.dll metadata checks)
 on macOS; no native KSA run. **Every item below still needs an in-game pass.**
 
-- **Iron Man anchors on load/copy (critical):** 5707 routes save load through a private `Part`
-  constructor the old patch did not cover — marked kittens lost nodes, kept an `iron-man:v1:` id, or
-  failed to load when a node was connected; editor Copy Tree crashed. Fixed (private-constructor patch +
-  copy-constructor postfix). Live check: load a world save and a blueprint with connected nodes; Copy Tree.
 - **Sphinx on low-end GPUs:** drew statics with no pipeline bound when KSA's 10-set static pipeline fails
   to build (rev 5640). Fixed (skip like stock).
 - **Pebbles AO / foliage:** new depth-normal pre-pass read stock materials for Pebbles ids; the new
@@ -147,10 +137,9 @@ the 5482 notes, it takes precedence.
 - **October 25 Full Canopy Windows parsing:** CRLF shader defines reproduce the exact missing
   `SET_TEXTURE` error. Fixed in code with LF/CRLF/mixed production-parser and real shader regressions;
   Windows shader compilation/rendering acceptance remains pending. No save payload changes.
-- **Purr2D2 direct-load / Iron Man coexistence:** companion Purr2D2 fixes retain session equipment
+- **Purr2D2 direct-load coexistence:** companion Purr2D2 fixes retain session equipment
   when a direct deserialize is deferred/rejected and join workers before actual cleanup; they also
-  cancel somersaults before modifying a non-character worker. Unscience gives enabled Iron Man
-  first keyboard priority. Managed production regressions cover these cases; native acceptance
+  cancel somersaults before modifying a non-character worker. Managed production regressions cover these cases; native acceptance
   with both updated mods remains open. No scene-save payloads changed.
 
 - **The Tick / Kitchen Sink G-load protection were inert on 5638:** fixed in code. The private detector
@@ -164,15 +153,14 @@ the 5482 notes, it takes precedence.
   canopies; console shows `SET_TEXTURE 5, SET_MATERIAL 1`.
 - **Save loading with missing part mods/characters:** no longer refused; KSA skips the vehicle and
   Unscience warns. Live check one save of each.
-- **Kiwi's Marbles star targets**, **DOH despawn teardown**, **Iron Man navball thrust marker / RCS after
-  disable**, **Pebbles viewport residency**, **Hot Pursuit stale celestial**, **camera sequences far from
+- **Kiwi's Marbles star targets**, **DOH despawn teardown**, **Pebbles viewport residency**, **Hot Pursuit stale celestial**, **camera sequences far from
   the origin**, **Blinky magnetic-trap tanks:** fixed in code; live checks listed in the upgrade report.
 - **Stock 5638 bug (not ours):** `Vehicle.UpdateNavBallMarkers` divides by the main-thread
   `FlightComputer.Helm2Asmb`, which `FlightComputer.CopyFrom` never copies, so the thrust marker is wrong
-  for any vessel with a rotated control part. Iron Man corrects only enabled kittens.
+  for any vessel with a rotated control part.
 - **Optimized KSA.dll (rev 5630):** small patch targets could be inlined into callers compiled before a
   mid-session Harmony reapply. Watch: Unscience menu item, typing blocks hotkeys, IVA seat head
-  visibility, Iron Man helm frame — especially after toggling features off and on.
+  visibility — especially after toggling features off and on.
 - **Open (by design / not fixed):** Pebbles bundles are now sized for 8 viewports (~8× clutter VRAM,
   not counted by recipe budgets); Blinky/Shiny hiding still does not apply in raytraced IVA; HotkeyGuard
   mouse-button bypass (5449) unchanged; legacy `parts-now` save records warn on every load.

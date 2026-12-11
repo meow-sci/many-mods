@@ -14,7 +14,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Testing in the game
 
-* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, panels, paint, render-filter, blinky-signal, iron-man, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
+* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
 
 ## Known issues and backlog
 
@@ -38,9 +38,8 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 * [Game Integration Surface — master index (unscience KSA mod suite)](scope/game-integration-surface.md) - Master index of every unscience game integration point (Harmony patches, reflection, game types, shaders, assets).
 * [Ground clutter: imported GLB materials](scope/ground-clutter-glb-materials.md) - The GLB conversion is unchanged through KSA 6067; opacity, diffuse and bindless conventions hold, and imported materials share the 6033 clutter shader cache like stock ones.
 * [Ground clutter: Pebbles](scope/ground-clutter.md) - Checked statically against `2026.12.7.6067` from `2026.11.25.5949`: Pebbles borrows the renderer-owned per-planet `ClutterSparseTextures` (5973-5977) and keys its source-colour shader variant apart in the 6033 clutter...
-* [Iron Man — EVA editor, connectors and vessel physics](scope/iron-man.md) - Iron Man EVA editor, connector, flight and render seams; KSA 6067 moved the flight-computer transpiler to GaugeCanvas.IsVisibleInAll and skips equipment in the kitten's own reflection probes.
 * [Parachutes (free-fallin) — Game Integration Scope](scope/parachutes.md) - Permanent reference for detecting when KSA game updates break free-fallin, the global parachute texture/tint/PBR customizer.
-* [Part Editor & Robotics — Game Integration Scope](scope/part-editor-and-robotics.md) - Editor/robotics game seams (Don't Stifle Me, Iron Man editor, Godzilla, PartCloner): unchanged at KSA 6067; at 5949 Iron Man's `Part.GetReferenceWithChildren` lookup gained a fourth parameter (see iron-man).
+* [Part Editor & Robotics — Game Integration Scope](scope/part-editor-and-robotics.md) - Editor/robotics game seams (Don't Stifle Me, Godzilla, PartCloner): unchanged at KSA 6067; the Iron Man editor seams moved to Spacecat Spiff.
 * [Pixel-Grid & Custom-Render Mods — Game Integration Scope](scope/pixel-grids-and-render.md) - Blinky, Its So Shiny and Thug Life game seams and the shared PartRenderFilter; KSA 6067 fixed the five-parameter Compose* overloads, selection-outline remap, probe skips and the Blinky comms guard.
 * [Planetary rings — rocky-mcrock-face](scope/rings.md) - Rocky McRock Face and Bloomin Onion ring seams; every reflected member and struct is present and unchanged at KSA 6067, and the risks remain 5916 runtime system switching.
 * [Save/load lifecycle integration](scope/saves.md) - The asset-only part creates no sidecar or save participant.
@@ -59,7 +58,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Compatibility (current)
 
-* [KSA 6067 upgrade — impact, remediation and acceptance](ksa-6067-compatibility.md) - Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (statically verified), live risks listed.
+* [KSA 6067 upgrade — impact, remediation and acceptance](ksa-6067-compatibility.md) - Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (statically verified; two were Iron Man's, since moved to Spacecat Spiff), live risks listed.
 * [unscience game touchpoints (repository root)](../../../docs/upgrade-ksa/mods/unscience.md) - Condensed per-submod index of every game touchpoint, the full string-reflection watchlist, render/shader couplings and in-game acceptance; follow it on a KSA upgrade.
 
 ## Research
@@ -96,7 +95,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Sub-folders
 
-* [Iron Man plans](plans/iron-man/index.md) - Flight computer, flight modes, orientation, surface teleport and research for the Iron Man submod.
+* [Iron Man plans](plans/iron-man/index.md) - Historical: flight computer, flight modes, orientation, surface teleport and research for Iron Man, which has since moved to the Spacecat Spiff mod (`mods/spacecat-spiff`).
 * [Pending ideas](plans/pending/index.md) - Unstarted plans and ideas (draft).
 * [Harmony reference](harmony/index.md) - Local copy of the Harmony documentation used while writing patches.
 

@@ -314,11 +314,6 @@ drawn later), so a frame never runs both StarMap's hooks and the fallback. Re-ve
 
 ## Consolidated Harmony patches (cross-reference)
 
-Iron Man adds `IronManPatches.Apply/Remove` on the shared owner, coordinating connector
-constructor/serialization, editor/root/avatar, worker/input and equipment-render hooks. Its
-`IronManSubmod` uses the existing physics handoff; no additional bundled frame hook is installed.
-See [complete inventory and passive-unload fallback](iron-man.md).
-
 `unscience/Patcher.cs` applies/removes the following on its single `Harmony("MeowSci.Unscience")`
 instance. Targets are listed at cross-reference granularity (type+member); per-class decomp deltas
 live in each feature's own `scope/` file. **Two entries are owned by this area** (in **bold**) and
@@ -354,8 +349,7 @@ the named patch groups remain the current lookup anchors.
 
 Also applied on the same instance but catalogued only in their feature scopes: `GarrysTorchPatches` /
 `KittenScalePatches` (77-78 / 128-129), Godzilla `ColliderScalePatches` / `VisualScalePatches` (79-80 /
-130-131), `GLoadProtectionPatches` (87 / 141), `EditorValueLimitPatches` (89 / 136), `IronManPatches`
-(92 / 143), `SphinxPatches` (93 / 144), `FreeFallinPatches` (95 / 147) and Pebbles (96 / 148).
+130-131), `GLoadProtectionPatches` (87 / 141), `EditorValueLimitPatches` (89 / 136), `SphinxPatches` (93 / 144), `FreeFallinPatches` (95 / 147) and Pebbles (96 / 148).
 
 Non-Harmony cleanup also driven by `Patcher.Unload()`: `VehiclePaint.Cleanup()` (line 151) and
 `EngineEmissive.Cleanup()` (line 152), both humble-arteest.lib.
@@ -679,10 +673,10 @@ The entry project imports `harness/sdk/AgentHooks.props` (an internal `[AgentCom
 harness DLL ships) and declares the `unscience.*` bridge commands in `unscience/AgentCommands.cs`,
 `AgentCommands.Render.cs` and `AgentCommands.World.cs`. They live in the entry assembly because it is the one the
 bridge is sure to have loaded when it scans; the feature libraries open their panel internals to it with
-`InternalsVisibleTo("MeowSci.Unscience")` (free-fallin, thug-life, hot-pursuit, iron-man, pebbles, doh). For them
+`InternalsVisibleTo("MeowSci.Unscience")` (free-fallin, thug-life, hot-pursuit, pebbles, doh). For them
 `Mod` keeps `Mod.Current`, per-submod caught-error counts and panels rendered, and window controls; `Patcher`
 keeps the Harmony id and the last `PatchApplicationReport`. Game reads the commands add beyond the features' own:
-`GaugeCanvas.IsVisibleInAll` (Iron Man gauge check), `Vehicle.Authority`/`Signal.Status`/`Universe.Rules`
+`Vehicle.Authority`/`Signal.Status`/`Universe.Rules`
 (Blinky's no-signal hold), `ViewportRegistry.MainViewport` size (Hot Pursuit fit), `Habitat.ComputeFullLoad` and
 `HabitatTemplate.MaxMeals` (cooler), `Parachute.Deploy`/`State` (Free Fallin), all listed in
 `docs/upgrade-ksa/mods/unscience.md`. Scenarios and command reference: [game-tests](../game-tests.md).

@@ -17,11 +17,10 @@ review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
   the capsule windows. The array now lists five parameters (see
   [pixel-grids-and-render](pixel-grids-and-render.md#ksa-5949--6067-verification-2026-12-11)). The window model
   keys are unchanged.
-- **GaugeCanvas refactor (F5).** `GaugeCanvas.IsContextVisible()` (NEW `GaugeCanvas.cs:238`) now returns the
+- **GaugeCanvas refactor.** `GaugeCanvas.IsContextVisible()` (NEW `GaugeCanvas.cs:238`) now returns the
   static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (`:243`), shared with the new per-component
-  `GaugeComponent.IsContextVisible`. YDSA does not patch either; only Iron Man's flight-computer transpiler
-  moved there (see [iron-man](iron-man.md)). YDSA's gauge seams (`OnDrawUi` `:715`, `OnDrawUiFinal` `:1400`,
-  `DebugTitle` window ID `:354`, `AllCanvases` `:181`) and the `Program` `DrawUI` gate counts are unchanged
+  `GaugeComponent.IsContextVisible`. YDSA does not patch either. YDSA's gauge seams (`OnDrawUi` `:715`,
+  `OnDrawUiFinal` `:1400`, `DebugTitle` window ID `:354`, `AllCanvases` `:181`) and the `Program` `DrawUI` gate counts are unchanged
   (table below refreshed @6067).
 - **New non-gauge windows (live note, cosmetic).** The Mission Planner (`VehicleMissionPlannerWindow`),
   Destinations (`DestinationRegistryWindow`, `Program.cs:3661`) and Comms windows are ordinary windows, not

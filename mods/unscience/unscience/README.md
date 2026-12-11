@@ -56,7 +56,6 @@ A unified supermod that consolidates KSA feature libraries into a single ImGui w
 | Hot Pursuit | Mounts live secondary cameras on vehicle parts |
 | Humble Arteest | Engine emissive controls and experimental vehicle part paint |
 | I Feel Seen | Forces vehicle render data updates at any distance |
-| Iron Man | EVA/Iron Man flight-mode buttons, upright editing, configurable nodes, rocket controls and upright surface teleports in Iron Man mode |
 | Its So Shiny | Builds and controls Blinky-style pixel grids from built-in light parts |
 | Kitchen Sink | Editor fixes, IVA visibility, experimental see-through capsule windows, unlocked IVA camera and G-load protection |
 | Kitten Animations | Edits any EVA kitten; independent body/expression holds survive camera/control switches and scene saves |
@@ -109,6 +108,10 @@ IVA and crew portrait rendering; existing scene-save records retain their owners
 [`wing-walker`](../../wing-walker/README.md). Install it alongside unscience to keep those parts;
 craft that use them keep working because the part IDs are unchanged.
 
+**Iron Man** (EVA kitten flies as a rigid rocket; attachment anchors on the kitten) moved out of
+unscience into its own mod, Spacecat Spiff ([`spacecat-spiff`](../../spacecat-spiff/)). Install it
+alongside unscience to keep kittens' Iron Man anchors and attached parts in older saves.
+
 ## Architecture
 
 - **`ISubmod`** interface (from `ksa-abstractions.lib`) defines the submod contract: `Name`, `Initialize()`, `Update(dt)`, `RenderContent()`, `Dispose()`
@@ -142,10 +145,6 @@ See [Godzilla](../godzilla/README.md).
 
 Sphinx is registered as a regular submod; `Patcher.cs` applies/removes its native static-object
 render postfixes. [Sphinx usage](../sphinx/README.md) covers placements and model limits.
-
-Iron Man is registered with `IronManPatches` on the shared Harmony instance. Per-kitten activation
-is off by default; authored connector persistence and equipment rendering remain passive while
-flight mode is disabled. See [usage and save requirements](../iron-man/README.md).
 
 ## Scene saves
 
@@ -188,7 +187,7 @@ PNG/audio references use catalog filenames; GLB identities additionally verify c
 Named preset libraries remain global. Skittles also stores the applied style in scene saves.
 
 Camera sequences restore stopped; audio entries restore paused with **Resume** starting from the
-beginning. Iron Man modes restore with engines disarmed. Weld/light animation queues continue from captured progress; raw GPU/audio/physics execution
+beginning. Weld/light animation queues continue from captured progress; raw GPU/audio/physics execution
 state and transient expression blends are not simulation checkpoints. See each
 feature's README and the [implemented coverage and acceptance checklist](../docs/plans/saves-acceptance.md) for details.
 
@@ -249,15 +248,15 @@ the vehicle editor is open.
 ## KSA compatibility
 
 The current checkout targets **KSA 2026.12.7.6067**, diffed from 5949.
-The build, 22 managed suites, real-DLL upgrade checks and the cooler native checks pass; in-game acceptance
-is pending. See the [6067 compatibility review](../docs/ksa-6067-compatibility.md).
+The build, the 22 managed suites of the time (three of them Iron Man's, now in Spacecat Spiff), real-DLL
+upgrade checks and the cooler native checks pass; in-game acceptance is pending. See the
+[6067 compatibility review](../docs/ksa-6067-compatibility.md). Iron Man's compatibility notes (6067 and
+earlier) moved with it to Spacecat Spiff: see `mods/spacecat-spiff/docs/ksa-6067.md`.
 
 - **Blinky**, **Its So Shiny** and Kitchen Sink **capsule glass** work again: a game change had stopped the shared
   part render filter from installing. Selection outlines stay on the right parts when some are hidden.
 - **Vehicle Paint** shows in the main view again (KSA now shades parts in a deferred pass), and unpainted parts no
   longer turn dark on vessels with cubemap reflections.
-- **Iron Man** installs again (its flight-computer gauge patch found nothing to change), and its equipment no
-  longer shows inside its own reflections.
 - **Free Fallin** Full Canopy projection shows in the main view again.
 - **Pebbles** source-colour clutter keeps its colours next to stock clutter on the same planet.
 - **Thug Life** sunglasses no longer appear in the wearer's own hull reflections; changing anti-aliasing hides
@@ -268,8 +267,6 @@ is pending. See the [6067 compatibility review](../docs/ksa-6067-compatibility.m
 
 Earlier (5949) changes:
 
-- **Iron Man** works again on 5949: a game change had stopped all of its patches from installing,
-  which would also have let a world load drop equipment from custom anchors.
 - **Saves** survive KSA's new in-game star-system switching: loading a save from another system keeps
   every Unscience feature's saved state, and saves from a system contained in the running one (for
   example a Solar System save in Solar System + Interstellar) load in place instead of being refused.
@@ -282,18 +279,11 @@ Earlier (5949) changes:
 
 Earlier (5901) changes:
 
-- **Iron Man** equipment stays on its custom anchors when a world or blueprint loads (5901's new
-  load-time connector cleanup would otherwise detach it and show a yellow alert), and RCS keeps
-  working right after switching between EVA and rocket mode. Anchor links already lost by loading
-  and re-saving on 5901 without this fix cannot be recovered.
 - **Pebbles** Apply, Restore and save-load replay work again on 5901.
 - **You Didn't See Anything** hides the new Crew Clock along with the stock gauges.
-- An incapacitated Iron Man kitten keeps any Auto attitude/burn running and cannot cancel it.
 
 Earlier (5801) changes:
 
-- Existing Iron Man anchor payloads migrate from legacy native Id attributes; new world/blueprint
-  saves use an anchor module record. Native connected-anchor and undo/redo acceptance remains open.
 - Vehicle Paint keeps native habitat highlights intact, using slightly lower transient GPU color
   precision; saved RGB colors are unchanged. DOH follows the new resolved material/texture links.
 - Pebbles retains native curvature and terrain blending; legacy recipes inherit stock defaults.
@@ -303,8 +293,6 @@ Earlier (5801) changes:
 
 Earlier (5707) changes:
 
-- **Iron Man** kittens with custom nodes load correctly again (on 5707 they lost their nodes, kept a
-  garbled name, or failed to load when a node was connected), and editor *Copy Tree* keeps the nodes.
 - **Sphinx** statics are skipped, like KSA's own statics, on GPUs that cannot build KSA's static-object
   pipeline, instead of risking a crash.
 - **Pebbles** clutter feeds KSA's new ambient-occlusion pre-pass correctly and keeps the stock trees'
@@ -325,7 +313,7 @@ Earlier (5638) user-visible changes:
 - Free Fallin's Full Canopy shader uses the new descriptor sets; it disables itself with a log line
   if the game's shader layout can't be read.
 - Kiwi's Marbles welds that target a star now survive save/load; DOH despawn uses KSA's own vehicle
-  teardown; Iron Man's navball thrust marker points along the rocket nose; Hot Pursuit, camera
+  teardown; Hot Pursuit, camera
   sequences far from the origin and Blinky's fuel pairing (magnetic-trap tanks) were adjusted.
 
 Earlier (5482) user-visible changes:
