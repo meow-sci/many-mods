@@ -1,27 +1,54 @@
 ---
 type: Validation Guide
 title: Testing unscience in the game
-description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
+description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
 tags: [testing, harness, scenarios, ksa-agent, validation, ksa-6067]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
-status: draft
+status: verified
 ---
 
 # Status
 
-Written and checked offline on 2026-12-11 (`ksa-agent --mod unscience run <scenario> --check` passes for all
-eleven; Release build, game-free suites, stage and dist checks green). `menu` was added the same day with the move
-of the Unscience menu into StarMap's Mods menu. **None has run in the game yet**: expected ranges
-(`patchedMethods`, counters) and camera poses are first guesses to pin on the first live run, which is also the
-in-game verification of the KSA 2026.12.7.6067 upgrade.
+All eleven scenarios pass in the game on KSA v2026.12.7.6067 (2026-12-11, harness instance `default`, `low`
+profile, 1920 x 1080, launch ready in about 28 s). This run is also the in-game verification of the 6067 upgrade.
+It found and fixed three mod defects (Hot Pursuit windows, Pebbles never applying, a spurious War Paint startup
+error) and one bridge defect (`unscience.paint`), and pinned the guessed expectations and camera poses.
+
+| Scenario | Steps passed | Live readings |
+| --- | --- | --- |
+| `smoke` | 26/26 | 31 submods, 37/37 patch groups, 90 game methods patched, no problems; filter owners Blinky, Its So Shiny, capsule glass; Vehicle Paint seams 4/4; Thug Life ready |
+| `menu` | 77/77 | Mods > Unscience opens; Toolbox opens and closes the window; Don't Stifle Me's submenu opens |
+| `panels` | 19/19 | 31/31 panels rendered, 0 update and 0 render errors |
+| `paint` | 45/45 | 4 compiles: `MeshNormalIndirect.frag` and `MeshIndirect.frag` true, `MeshIndirectRaytraced.frag` false; 383 parts painted; bit shift 14; magenta in the main view and in a camera window, blue Tint, stock after Disable |
+| `render-filter` | 79/79 | Bare capsule 32 composes, nothing hidden; Blinky lit hides 11904 part draws (1 ignition); checkerboard shows 8 of 16 lights, all on 16; capsule glass hides the two window models |
+| `blinky-signal` | 30/30 | `unscience-probe-1` over Luna's far side: authority AttitudeOnly, no-signal hold, signal Lost; ignitions held back, vehicle not ignited |
+| `free-fallin` | 36/36 | 5 canopies seen; skinned vertex, `ModelPbr`, `ModelNormal` compiled; checker canopies in the main view and in a camera window |
+| `thug-life` | 36/36 | 131 draws, 0 probe skips, 0 target mismatches; glasses on the DOH kitten's helmet and on the capsule |
+| `hot-pursuit` | 53/53 | Square feed fitted, sized and shown 720 x 720; 2:1 feed 1280 x 640; 480 x 270 shown 1:1 |
+| `pebbles` | 27/27 | Grass replaced by a source-colour Box on Earth: 4 types, 77 materials, 5 source-colour materials, 7 shader keys, 3 compiles, no faults; Restore clears it |
+| `cooler` | 5/7 | Both templates MaxMeals 12; the two live steps are optional and fail because no test design carries a cooler |
+
+Log: no exception from the mod, no Harmony failure ("37/37 groups completed ... 0 failed"), no validation line.
+Three lines that look alarming but are not mod faults:
+* `war-paint: The kitten material system is not created yet...` (INFO). It was an ERROR before 2026-12-11; see
+  [the 6067 compatibility notes](ksa-6067-compatibility.md#live-run-2026-12-11).
+* `[unscience] Runtime networking: INCOMPATIBLE`. It is a harness artefact: the agent bridge loads the game folder's
+  `System.Net.Sockets` into its own load context, and `RuntimeBootstrap` reports any non-default copy. Unscience
+  itself has no networking consumers, and the report only logs. Players do not see it.
+* `blinky: WARNING - no pixel can light` in `render-filter`: `simple-capsule-1`'s tank is empty, so the pixels
+  ignite (counted) but draw no plume. Filling it in `vehicle.xml` (H2(l)/O2(l) moles) did not load as propellant
+  (the vehicle still reports 38.6 kg), so the scenario asserts hidden draws, not plumes.
 
 # Harness layer
 
 `ksa-agent.json` deploys the mod, the test design in `tests/game/vehicles/` and `tests/game/pngs/` into the
 instance's `.unscience/pngs` (the shared PNG library Free Fallin and Graffiti pick from).
 `simple-capsule-1` is the stock medium capsule with a half-height tank, heat shield and parachute bay (the same
-design sky-fawkes and influenced use); it has no crew, no engines and no probe core. `unscience-canopy-test.png`
+design sky-fawkes and influenced use); it has no crew, no engines and no probe core, and its tank is empty. Its
+long axis is the part's +X, with the parachute bay at X 0.93. `unscience-probe-1` is a lone ProbeCoreSmallA
+with two radial batteries and a truss foil: an uncrewed vessel with a probe core, which loses control to
+AttitudeOnly out of signal (the game's default loss rule). `unscience-canopy-test.png`
 is a 256 px magenta/cyan checkerboard with a yellow X, so a projected canopy is easy to tell from the stock one.
 
 `KsaPaths.UserDataDir` follows the game's `Constants.DocumentsFolderPath`, which StarMap points at the harness
@@ -51,7 +78,7 @@ with a part and a normal instead. Without the harness they are never called.
 | `unscience.freeFallin` | `mode`, `texture`, `tint`, `restore`, `deploy`, `vehicle` | The panel's `message`, `shadersAvailable`, `shaderError`, `compiled` (`skinnedVertex`, `modelPbr`, `modelNormal`), `applied`, `mode`, `texture`, `canopiesSeen`, `chutes` (states), `pngs`. `deploy` calls the game's `Parachute.Deploy` on every chute of the vehicle. |
 | `unscience.thugLife` | `vehicle`, `wear`, `clear` | `error`, `ready`, `gpuReady`, `lastError`, `pairs` (`vehicle`, `part`, `visible`, `sliding`, `position`), `draws`, `probeSkips`, `targetMismatches`. A kitten gets the animated preset; any other vehicle a pair on its root part. |
 | `unscience.doh` | `vehicle`, `count`, `name`, `offset` | `spawned` (`success`, `error`, `warning`, `kittens`, `first`) and every live `kittens` id. Spawned designs have no crew, so the kitten scenarios get their kitten here. |
-| `unscience.hotPursuit` | `mount`, `vehicle`, `point`, `normal`, `rotation`, `translation`, `camera`, `width`, `height`, `remove`, `removeAll` | `error`, `main` (main viewport size), `cameras` (`id`, `vehicle`, `part`, `requested`, `fitted` by `ViewportEx.FitWithin`, `size`, `pending`, `resizePending`, `open`, `visible`, `status`). |
+| `unscience.hotPursuit` | `mount`, `vehicle`, `point`, `normal`, `rotation`, `translation`, `camera`, `width`, `height`, `remove`, `removeAll` | `error`, `main` (main viewport size), `cameras` (`id`, `vehicle`, `part`, `requested`, `fitted` by `ViewportEx.FitWithin`, `size`, `pending`, `shown` (content size of the camera's stock window, which 6067 draws the picture at), `resizePending`, `open`, `visible`, `status`). |
 | `unscience.pebbles` | `body`, `mesh`, `targets`, `apply`, `restore` | `status`, `faults`, `bodies`, `meshes`, `someMeshes`, `live` (`body`, `status`, `types`, `materials`, `sourceColorMaterials`, `vertices`), `sourceColorKeys`, `sourceColorCompiles`. |
 | `unscience.cooler` | `vehicle` | `templates` (both variants: `maxMeals`, `passesSurfaceAttachments`) and `live` cooler habitats (`vehicle`, `part`, `maxMeals`, `fullLoadMeals`, `fullLoadCanisters`). |
 
@@ -67,24 +94,19 @@ reset with `unscience.filter {"reset": true}`.
 | `panels` | Cheap smoke for every submod | Every submod's panel rendered (window open, Show All, Expand) and no exception in any Update, panel or floating window. | ~10 s |
 | `paint` | Vehicle Paint main view + camera window | Paint seams, `MeshNormalIndirect.frag` (deferred main view) and `MeshIndirect.frag` (camera window) compiled with the snippet, parts painted, bit shift 14; pictures stock, painted main view, painted Hot Pursuit window, Paint All in Tint, stock after Disable. | ~40 s |
 | `render-filter` | Render filter: Blinky, Its So Shiny, capsule glass | 6067 `Compose*` filter hides Blinky pixel meshes (and nothing with Render Pixel Parts), Its So Shiny's unlit half of a checkerboard (and nothing all lit), the capsule's two window models; grids build, light and destroy. | ~40 s |
-| `blinky-signal` | Blinky no-signal hold | With Require Signal on and the controlled probe out of signal, a lit grid holds its ignition back and the vehicle stays unignited. **Needs a precondition** (below). | ~15 s |
+| `blinky-signal` | Blinky no-signal hold | Spawns `unscience-probe-1` 30 km over Luna's far side (lat 0, lon 180) with Require Signal on; a lit grid holds its ignition back and the vehicle stays unignited. | ~15 s |
 | `free-fallin` | Free Fallin canopy | Full Canopy applied with the test PNG, the canopy seen drawing, `ModelNormal.frag` (deferred, the 6067 fix), `ModelPbr.frag` and the skinned vertex shader compiled; pictures main view and a camera window. | ~40 s |
 | `thug-life` | Thug Life | Animated pair on a DOH kitten and a pair on the capsule drawn with no target mismatch; pictures face and UI. | ~20 s |
-| `hot-pursuit` | Hot Pursuit feed fit | In a 1280 x 720 window a 2048 x 2048 feed is fitted inside the main viewport, square; 2048 x 1024 fitted; 480 x 270 untouched; the game survives. | ~20 s |
-| `pebbles` | Pebbles colour clutter | A stock mesh with the source-colour material replaces Earth's clutter: live record with source-colour materials, Pebbles' own shader key used and compiled, no faults; Restore removes it. | ~30 s |
+| `hot-pursuit` | Hot Pursuit feed fit | In a 1280 x 720 window a 2048 x 2048 feed is fitted inside the main viewport, square; 2048 x 1024 fitted; 480 x 270 untouched; each window's content (`shown`) is the feed's size, so the picture is not stretched; the game survives. | ~20 s |
+| `pebbles` | Pebbles colour clutter | A stock Box with the source-colour material replaces Earth's Grass (the only Earth ecotype without colliders within the snap-to-mesh reach; Tree, SmallTree and Shrub are refused): live record with source-colour materials, Pebbles' own shader key used and compiled, no faults; Restore removes it. | ~30 s |
 | `cooler` | Cooler 12 meals | Both variants' template MaxMeals 12; a live cooler's full load of 12 meals when one is in the scene (optional steps). | < 2 s |
 
 Iron Man's gauge scenario moved with Iron Man to Spacecat Spiff (`mods/spacecat-spiff/tests/game/`).
 
 # Not scriptable yet, and why
 
-* **Blinky no-signal hold** needs an uncrewed probe-core vessel out of signal (a probe core on the far side of Luna,
-  Require Signal on, the default loss rule AttitudeOnly). No test design has a probe core: a launched design has no
-  crew, and the medium capsule without crew and without a probe core has no control at all (authority None, which
-  Blinky ignites as before). Hand-writing a probe design's `vehicle.xml` (subpart lists, tank and battery data) is
-  not safe offline; build one in the editor during the live run, save it as `unscience-probe-1` in
-  `tests/game/vehicles/`, then add `vehicle.spawn` and `vehicle.place {"body": "Luna", ...}` steps before the
-  precondition check.
+* **Blinky plumes**: `simple-capsule-1` carries no engine propellant, and moles added to its tank's `TankData`
+  did not load (see Status); a fuelled design saved from the editor would let `render-filter` show plumes.
 * **Cooler at full load in a vessel**: same reason (no design carries a cooler); the template check runs, the live
   checks are optional until a `unscience-cooler-1` design exists.
 * **Thug Life in the wearer's own reflection**: needs the vessel cubemap reflections setting on; `probeSkips` is
@@ -98,3 +120,15 @@ Iron Man's gauge scenario moved with Iron Man to Spacecat Spiff (`mods/spacecat-
   "In-game acceptance").
 * **Hot Pursuit placement by click**: the harness pointer does not reliably hover world objects; `mount` replaces
   only the pick.
+
+# History
+
+* **2026-12-11, written offline**: all eleven scenarios checked with `--check`; expectations and camera poses
+  were first guesses.
+* **2026-12-11, first live run on 6067**: all eleven pass. Fixed in the mod: Hot Pursuit windows kept their first
+  size and stretched a resized feed; Pebbles never committed an Apply or Restore; War Paint logged a startup ERROR
+  for an expected boot order. Fixed in the bridge: `unscience.paint` painted only full parts (`paintedNow` 0).
+  Fixed in the scenarios: `panels` counts all submods (31, not 32); `pebbles` targets Grass; `blinky-signal`
+  spawns the new `unscience-probe-1` over Luna instead of needing a hand-made precondition; `hot-pursuit` asserts
+  `shown`; camera poses for Blinky (30 m), capsule glass (Chase az 120, el -70, where the windows are), the Free
+  Fallin camera window (2.5 m past the parachute bay, looking up the axis) and the Thug Life kitten (az 260, its face).

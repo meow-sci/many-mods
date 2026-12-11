@@ -14,7 +14,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Testing in the game
 
-* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
+* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
 
 ## Known issues and backlog
 
@@ -58,7 +58,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Compatibility (current)
 
-* [KSA 6067 upgrade — impact, remediation and acceptance](ksa-6067-compatibility.md) - Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (statically verified; two were Iron Man's, since moved to Spacecat Spiff), live risks listed.
+* [KSA 6067 upgrade — impact, remediation and acceptance](ksa-6067-compatibility.md) - Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (two were Iron Man's, since moved to Spacecat Spiff); the 2026-12-11 live run passed all eleven harness scenarios and fixed Hot Pursuit window sizing, Pebbles never applying and a spurious War Paint startup error; live risks listed.
 * [unscience game touchpoints (repository root)](../../../docs/upgrade-ksa/mods/unscience.md) - Condensed per-submod index of every game touchpoint, the full string-reflection watchlist, render/shader couplings and in-game acceptance; follow it on a KSA upgrade.
 
 ## Research

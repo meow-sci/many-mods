@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-11 (live run on 6067)
+* **Update**: [Testing unscience in the game](game-tests.md): first live run, all eleven scenarios pass on KSA 6067; results table, history, the new `unscience-probe-1` test design, the bridge's `shown` field, and Blinky no-signal no longer listed as unscriptable.
+* **Update**: [KSA 6067 compatibility review](ksa-6067-compatibility.md): live results, and the three defects found and fixed in the game (Hot Pursuit window size, Pebbles commit point, War Paint startup log).
+* **Update**: [Camera scope](scope/camera.md) and [ground clutter scope](scope/ground-clutter.md) for the Hot Pursuit window fit and Pebbles' `BeforePhysics` commit; [architecture scope](scope/00-architecture-and-abstractions.md) Pebbles lifecycle line.
+
 ## 2026-12-11 (Thug Life lift)
 * **Update**: Thug Life's renderer, slide and kitten pose moved to the repository's `shared/ThugLife` module (source-shared, internal) so Spacecat Spiff can put the same sunglasses on its kitten; `thug-life.lib` keeps the panel, the **animate thug** button and the `thug-life` save participant, with no change for players. Updated [REPOSITORY_INDEX](REPOSITORY_INDEX.md), [pixel-grids-and-render scope](scope/pixel-grids-and-render.md) (and its stale "no persistence" note), [integration surface](scope/game-integration-surface.md) paths, and the thug-life READMEs; the touchpoint rows moved to the root `docs/upgrade-ksa/mods/shared.md`.
 

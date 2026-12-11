@@ -1,7 +1,7 @@
 ---
 type: Compatibility Review
 title: "KSA 6067 upgrade — impact, remediation and acceptance"
-description: "Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (statically verified; two were Iron Man's, since moved to Spacecat Spiff), live risks listed."
+description: "Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (two were Iron Man's, since moved to Spacecat Spiff); the 2026-12-11 live run passed all eleven harness scenarios and fixed Hot Pursuit window sizing, Pebbles never applying and a spurious War Paint startup error; live risks listed."
 tags: [unscience, ksa-upgrade, ksa, upgrade, compatibility]
 ---
 
@@ -109,9 +109,26 @@ Sidecar ids, versions and payloads are unchanged. Paint bits are render-only and
 | Negative control `KSA_DLL_DIR=../ksa-game-assemblies_prev/current/dll` on `ksa-upgrade.tests` | **PASS**: every 5707–5949 check passes; `Ksa6067Checks` fails at its first check (`Compose` signature) |
 | `beverage-cooler.native-tests` against the 6067 `KSA.dll` (third-party deps via `KSA_EXTRA_DLL_DIRS`) | **PASS**: native XML, 12 meals + 2 canisters with `MaxMeals`, render cache, save round trip |
 | `validate-stage.py`, `tools/check-dist.py artifacts/stage/unscience`, `check_runtime_bootstrap.py` (19 cases), `check-cooler-assets.py` | **PASS** |
-| Native game / editor / Vulkan | **NOT RUN** |
+| Native game / Vulkan, harness scenarios (2026-12-11) | **PASS**, 11/11 scenarios ([game-tests](game-tests.md) has the per-scenario table); editor not run |
 
-Native acceptance still required: see the in-game list in
-[`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md#in-game-acceptance), which
-names the harness scenario ([game-tests](game-tests.md)) covering each scripted item. Every
-item that was pending at 5949 and earlier is still open.
+The scripted items of the in-game list in
+[`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md#in-game-acceptance) are
+verified; the manual ones there (Pebbles on two planets and across reload, scene saves RISK-C, old saves RISK-D,
+F2 with the new windows, editor selection outlines) and every item that was pending at 5949 and earlier are still
+open.
+
+## Live run (2026-12-11)
+
+KSA v2026.12.7.6067 in the harness instance, Release build, all eleven scenarios in `tests/game/scenarios/`
+passing. Defects found in the game, fixed:
+
+| Submod | Symptom | Cause | Fix |
+|---|---|---|---|
+| Hot Pursuit | After a resolution change (or any feed not of its first size) the camera picture was stretched or squashed to the window's first size | **Behaviour change (6067).** `GameViewport.DrawImGui` now draws the picture at the window's content size (`DisplaySize`); 5949 drew it at the viewport `Size`. The stock window resizes only through `RequestResize`, which refuses while `AllowResize` is false, and Hot Pursuit keeps resizing off (the feed size is the panel's) | `HotPursuitSubmod.Window.cs`: each frame before the stock windows draw, set each open feed window's size so its content region equals the feed (`ImGui.Internal.FindWindowByName`, `ImGui.SetWindowSize`) |
+| Pebbles | Apply and Restore stayed "Waiting for the next safe frame" forever; no clutter replaced | The commit point, a Harmony prefix on `Universe.ExecuteNextClothSolvers`, is never reached under unscience (the transaction committed at once when the prefix body was called by hand). That method is unchanged since 5949 and is called once from `Program.PrepareFrame`, which unscience's `PhysicsFrameHook` recompiles; the JIT most likely inlines it into the new caller, past the detour | `ClutterHooks` also commits from `PhysicsFrameHook.BeforePhysics`, the same point of `PrepareFrame` reached through the replaced `GetJobSimStep` call; the prefix stays for hosts without the handoff hook |
+| War Paint | `ERROR war-paint: ... kitten material system is unavailable` at every start | **Not a 6067 regression, not a harness artefact.** StarMap's `AllModsLoaded` runs inside `ModLibrary.LoadAll` (`Program.cs:1053`; 5949 `:1026`), before `Program.MaterialSystem` is created (`:1126`; 5949 `:1087`), so the first connection attempt always fails; the accessor connects lazily on first use ("MaterialSystemAccessor initialized - 16 materials" logged when painting starts) | Logged as INFO with the reason; painting still reports a real failure |
+
+Also seen, not mod defects: `[unscience] Runtime networking: INCOMPATIBLE` is a harness artefact (the agent
+bridge, in StarMap's mod load context, loads the game folder's `System.Net.Sockets` into a non-default context;
+`RuntimeBootstrap` reports any such copy and only logs; unscience has no networking consumers). Blinky's "no pixel
+can light" comes from the test capsule's empty tank. RISK-A, RISK-C and RISK-D were not exercised.
