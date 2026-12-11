@@ -110,9 +110,8 @@ IVA and crew portrait rendering; existing scene-save records retain their owners
 [`wing-walker`](../../wing-walker/README.md). Install it alongside unscience to keep those parts;
 craft that use them keep working because the part IDs are unchanged.
 
-**Iron Man** (EVA kitten flies as a rigid rocket; attachment anchors on the kitten) moved out of
-unscience into its own mod, Spacecat Spiff ([`spacecat-spiff`](../../spacecat-spiff/)). Install it
-alongside unscience to keep kittens' Iron Man anchors and attached parts in older saves.
+**Iron Man** has been removed. Rocket kittens now come from the separate mod Spacecat Spiff
+([`spacecat-spiff`](../../spacecat-spiff/)), which does not read Iron Man save data.
 
 ## Architecture
 

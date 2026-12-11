@@ -21,7 +21,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [purr2d2](mods/purr2d2.md) - Game touchpoints of purr2d2 (sabers, slicing, force powers).
 * [purrtty](mods/purrtty.md) - Game touchpoints of purrTTY (in-game terminal emulator).
 * [sky-fawkes](mods/sky-fawkes.md) - Game touchpoints of Sky Fawkes (re-entry effects).
-* [spacecat-spiff](mods/spacecat-spiff.md) - Game touchpoints of Spacecat Spiff (an EVA kitten flown as a tiny rocket; formerly unscience's Iron Man).
+* [spacecat-spiff](mods/spacecat-spiff.md) - Game touchpoints of Spacecat Spiff (an EVA kitten flown as a tiny rocket).
 * [unscience](mods/unscience.md) - Game touchpoints of the unscience suite, per submod, with links to its scope/ catalog.
 * [wing-walker](mods/wing-walker.md) - Game touchpoints of Wing Walker (kittens riding outside vehicles).
 * [wobbly-windows](mods/wobbly-windows.md) - Game touchpoints of Wobbly Windows (deformed ImGui windows).

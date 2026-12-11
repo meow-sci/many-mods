@@ -46,9 +46,9 @@ from the working kitten coloring path. [Investigation](docs/plans/HUMBLE_ARTEEST
 mod, [`wing-walker`](../wing-walker/README.md), released as `wing-walker-1.N.0`. Install it next to
 unscience to keep those parts; existing vessels keep working because the part IDs are unchanged.
 
-**Iron Man** (EVA kitten flies as a rigid rocket; attachment anchors on the kitten) is no longer part
-of unscience either: it is now its own mod, [`spacecat-spiff`](../spacecat-spiff/) (Spacecat Spiff).
-Install it next to unscience to keep kittens' Iron Man anchors and attached parts when loading older saves.
+**Iron Man** has been removed from unscience. Rocket kittens now come from a separate mod,
+[Spacecat Spiff](../spacecat-spiff/), which does not read Iron Man save data: kittens saved with Iron Man
+load as plain EVA kittens without their Iron Man parts.
 
 **[Beverage Cooler](beverage-cooler/README.md)** adds a surface-mounted supplies cooler with Red and
 Stainless Steel variants and a native **Actuate** lid control. Its 30 L native locker holds 12 meals

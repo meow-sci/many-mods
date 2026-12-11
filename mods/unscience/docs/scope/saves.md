@@ -59,10 +59,11 @@ Wing Walker is its own mod; its save notes live in `mods/wing-walker/docs`.
 
 ## Iron Man (moved out)
 
-Iron Man moved to its own mod, Spacecat Spiff; its save notes live in `mods/spacecat-spiff/docs`. Its anchor save
-records (`unscience.iron-man.anchors`) are read by Spacecat Spiff, so kittens with Iron Man anchors and attached
-parts still load when it is installed. Unscience has no owner for the old scene-sidecar `iron-man` mode record: a
-load reports it as an unsupported feature and retains it, and those kittens load in plain EVA mode.
+Iron Man has been removed, and nothing in unscience knows about its data any more. An old save's scene-sidecar
+`iron-man` record is handled like any other record without a registered participant (reported once, carried
+forward unchanged; see `RetiredFeatureTests`). Extra backpack connectors in the vehicle save are the game's to drop
+(`PartInstance.DropStaleConnectors` removes connector indices beyond the part template); not tried in game. The separate
+Spacecat Spiff mod has its own save format and does not read Iron Man data.
 
 ## You Didn't See Anything
 
