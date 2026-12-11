@@ -28,9 +28,8 @@ public sealed class ThemeManager
 
     public ThemeManager()
     {
-        var myDocuments = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        var productionConfigRoot = Path.Combine(myDocuments, "My Games", "Kitten Space Agency");
-        _configDirectory = Path.Combine(productionConfigRoot, "skittles");
+        // KsaPaths follows the game's user-data folder, which StarMap's -InstancePath redirects.
+        _configDirectory = Path.Combine(MeowSci.KsaAbstractions.KsaPaths.UserDataDir, "skittles");
         _configFilePath = Path.Combine(_configDirectory, "config.toml");
         _themesDirectory = Path.Combine(_configDirectory, "themes");
     }
