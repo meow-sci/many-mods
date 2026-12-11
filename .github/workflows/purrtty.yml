@@ -25,6 +25,8 @@ on:
       - '!libs/TerminalKit/**/*.md'
       - 'shared/ModsMenu/**'
       - '!shared/ModsMenu/**/*.md'
+      - 'shared/ConsoleUi/**'
+      - '!shared/ConsoleUi/**/*.md'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

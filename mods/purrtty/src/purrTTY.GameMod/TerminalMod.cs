@@ -25,7 +25,6 @@ namespace purrTTY.GameMod;
 [StarMapMod]
 public class TerminalMod
 {
-    private const string ToggleHotkeyPopupId = "purrTTY Hot Key Settings##purrtty_toggle_hotkey_modal";
 
     private GhosttyTerminalController? _controller;
     private InWorldTerminalManager? _inWorld;
@@ -47,6 +46,10 @@ public class TerminalMod
     private ToggleHotkeyBinding? _lastCapturedToggleHotkey;
     private bool _isCapturingToggleHotkey;
     private bool _toggleHotkeyModalOpenRequested;
+    private bool _toggleHotkeyModalOpen;
+    private bool _hotkeyCloseRequested;
+    private float _hotkeyBodyHeight;
+    private readonly Dictionary<string, float2> _hotkeyPoints = new(StringComparer.Ordinal);
     private bool _suppressNextTerminalKeyboardInputFrame;
 
     private ThemeDialog? _themeDialog;
@@ -450,163 +453,195 @@ public class TerminalMod
         _toggleHotkeyModalOpenRequested = true;
     }
 
+    /// <summary>Whether the hot key window showed last frame (<c>purrtty.dialogs</c>).</summary>
+    internal bool HotkeyModalVisible => _toggleHotkeyModalOpen;
+
+    /// <summary>Whether the hot key window is waiting for a key (<c>purrtty.dialogs</c>).</summary>
+    internal bool HotkeyCapturing => _isCapturingToggleHotkey;
+
+    /// <summary>The hot key window's controls drawn last frame, in pixels from the game window's top-left.</summary>
+    internal IReadOnlyDictionary<string, float2> HotkeyPoints => _hotkeyPoints;
+
+    /// <summary>Opens or closes the hot key window from the harness (<c>purrtty.dialogs</c>).</summary>
+    internal void SetHotkeyModal(bool open)
+    {
+        if (open)
+        {
+            RequestOpenToggleHotkeyModal();
+        }
+        else if (_toggleHotkeyModalOpen)
+        {
+            _hotkeyCloseRequested = true; // closed from inside the popup next frame
+        }
+    }
+
+    /// <summary>
+    ///     The toggle hot key window, a console modal (MSC-PHK): the current hot key with Capture and Reset, or while
+    ///     capturing the keys pressed with Use This and Cancel; Save and Cancel in the footer. True while it shows.
+    /// </summary>
     private bool RenderToggleHotkeyModal()
     {
         if (_toggleHotkeyModalOpenRequested)
         {
             _toggleHotkeyModalOpenRequested = false;
-            ImGui.OpenPopup(ToggleHotkeyPopupId);
+            _toggleHotkeyModalOpen = true;
         }
 
-        bool open = true;
-        ImGui.SetNextWindowSize(new float2(760f, 0f), ImGuiCond.Appearing);
-        if (!ImGui.BeginPopupModal(ToggleHotkeyPopupId, ref open, ImGuiWindowFlags.AlwaysAutoResize))
+        _hotkeyPoints.Clear();
+        if (!_toggleHotkeyModalOpen)
         {
             return false;
         }
 
+        // A fixed size each frame: the body measured last frame, between the title strip and the footer.
+        float em = ImGui.GetFontSize();
+        float body = _hotkeyBodyHeight > 0f ? _hotkeyBodyHeight : 9f * em;
+        var size = new float2(28f * em, KSA.ConsoleStyle.TitlebarHeight + KSA.ConsoleStyle.FooterHeight + body);
+        if (!KSA.ConsoleStyle.BeginModal("purrtty-hotkey", "TOGGLE HOT KEY", "MSC-PHK", size))
+        {
+            return true;
+        }
+
+        bool save = false, cancel = _hotkeyCloseRequested;
+        _hotkeyCloseRequested = false;
+        KSA.ConsoleStyle.BeginBody("purrtty-hotkey-body");
+        KSA.ConsoleStyle.PushWidgetStyle();
+        try
+        {
+            if (_isCapturingToggleHotkey)
+            {
+                UpdateToggleHotkeyCapture();
+                RenderCaptureHotkeyModalContent();
+            }
+            else
+            {
+                RenderStandardHotkeyModalContent();
+                cancel = ImGui.IsKeyPressed(ImGuiKey.Escape, false);
+            }
+
+            // The content's height plus a row of breathing room under the buttons.
+            _hotkeyBodyHeight = ImGui.GetCursorPosY() + ImGui.GetStyle().WindowPadding.Y + 1.5f * em;
+        }
+        finally
+        {
+            KSA.ConsoleStyle.PopWidgetStyle();
+            KSA.ConsoleStyle.EndBody();
+        }
+
+        KSA.ConsoleStyle.BeginFooter();
+        float spacing = ImGui.GetStyle().ItemSpacing.X;
+        float cancelWidth = KSA.ConsoleWidgets.ButtonWidth("Cancel");
+        float saveWidth = KSA.ConsoleWidgets.ButtonWidth("Save");
+        KSA.ConsoleStyle.FooterRightAlign(cancelWidth + saveWidth + spacing);
         if (_isCapturingToggleHotkey)
         {
-            UpdateToggleHotkeyCapture();
-            RenderCaptureHotkeyModalContent();
-        }
-        else
-        {
-            RenderStandardHotkeyModalContent();
+            ImGui.BeginDisabled();
         }
 
-        RenderHotkeyModalSaveCancelButtons();
-
-        if (!open)
+        cancel |= MeowSci.Ui.ConsoleUi.Button("Cancel", cancelWidth, id: "purrtty-hotkey-cancel");
+        TrackHotkey("Cancel");
+        MeowSci.Ui.ConsoleUi.SameLine();
+        save = MeowSci.Ui.ConsoleUi.Button("Save", saveWidth, MeowSci.Ui.ConsoleButton.Primary, "purrtty-hotkey-save");
+        TrackHotkey("Save");
+        if (_isCapturingToggleHotkey)
         {
-            _isCapturingToggleHotkey = false;
-            _draftToggleHotkey = _toggleHotkey;
-            _lastCapturedToggleHotkey = _toggleHotkey;
+            ImGui.EndDisabled();
+        }
+
+        KSA.ConsoleStyle.EndFooter();
+
+        if (save)
+        {
+            ApplyToggleHotkeySetting(_draftToggleHotkey);
+            _toggleHotkeyModalOpen = false;
+            ImGui.CloseCurrentPopup();
+        }
+        else if (cancel)
+        {
+            CancelToggleHotkeyModal();
             ImGui.CloseCurrentPopup();
         }
 
-        ImGui.EndPopup();
+        KSA.ConsoleStyle.EndModal();
         return true;
+    }
+
+    private void CancelToggleHotkeyModal()
+    {
+        _draftToggleHotkey = _toggleHotkey;
+        _lastCapturedToggleHotkey = _toggleHotkey;
+        _isCapturingToggleHotkey = false;
+        _toggleHotkeyModalOpen = false;
+    }
+
+    private void TrackHotkey(string key)
+    {
+        var (min, max) = MeowSci.Ui.ConsoleUi.LastControl;
+        _hotkeyPoints[key] = (min + max) * 0.5f - ImGui.GetMainViewport().Pos;
     }
 
     private void RenderStandardHotkeyModalContent()
     {
-        RenderHotkeySummaryTable("Current Hot Key", GetCurrentHotkeyDisplay());
+        KSA.ConsoleWidgets.RegionHeader("Shows and hides purrTTY");
+        MeowSci.Ui.ConsoleUi.Gap();
+        MeowSci.Ui.ConsoleUi.Readout("Hot Key", GetCurrentHotkeyDisplay());
+        MeowSci.Ui.ConsoleUi.Gap();
+        MeowSci.Ui.ConsoleUi.Gap();
 
-        ImGui.Spacing();
-
-        float availW = ImGui.GetContentRegionAvail().X;
-        const float gap = 8f;
-        float buttonWidth = (availW - gap) / 2f;
-
-        if (ImGui.Button(" Capture Now ##purrtty_capture_hotkey", new float2(buttonWidth, 0f)))
+        float half = MeowSci.Ui.ConsoleUi.ButtonColumn(2);
+        if (MeowSci.Ui.ConsoleUi.Button("Capture", half, MeowSci.Ui.ConsoleButton.Primary, "purrtty-capture-hotkey"))
         {
             _isCapturingToggleHotkey = true;
             _lastCapturedToggleHotkey = null;
         }
 
-        ImGui.SameLine(0, gap);
-        if (ImGui.Button(" Reset ##purrtty_reset_hotkey", new float2(buttonWidth, 0f)))
+        TrackHotkey("Capture");
+        KSA.ConsoleWidgets.ItemTooltip("Then press the key, with any modifiers.");
+        MeowSci.Ui.ConsoleUi.SameLine();
+        if (MeowSci.Ui.ConsoleUi.Button("Reset to Default", half, id: "purrtty-reset-hotkey"))
         {
             _draftToggleHotkey = ToggleHotkeyBinding.Default;
             _lastCapturedToggleHotkey = ToggleHotkeyBinding.Default;
         }
+
+        TrackHotkey("Reset");
     }
 
     private void RenderCaptureHotkeyModalContent()
     {
-        ImGui.Text("Press desired hotkey now");
-        RenderHotkeySummaryTable("Hot Key", GetCaptureHotkeyDisplay());
+        KSA.ConsoleWidgets.RegionHeader("Press the new hot key");
+        MeowSci.Ui.ConsoleUi.Gap();
+        MeowSci.Ui.ConsoleUi.Readout("Pressed", GetCaptureHotkeyDisplay());
+        MeowSci.Ui.ConsoleUi.Gap();
+        MeowSci.Ui.ConsoleUi.Gap();
 
-        ImGui.Spacing();
-
-        float availW = ImGui.GetContentRegionAvail().X;
-        const float gap = 8f;
-        float buttonWidth = (availW - gap) / 2f;
-
+        float half = MeowSci.Ui.ConsoleUi.ButtonColumn(2);
         bool hasCapturedHotkey = _lastCapturedToggleHotkey.HasValue;
-
         if (!hasCapturedHotkey)
         {
             ImGui.BeginDisabled();
         }
 
-        if (ImGui.Button(" Use This ##purrtty_use_captured_hotkey", new float2(buttonWidth, 0f)) &&
+        if (MeowSci.Ui.ConsoleUi.Button("Use This", half, MeowSci.Ui.ConsoleButton.Primary, "purrtty-use-captured-hotkey") &&
             _lastCapturedToggleHotkey is ToggleHotkeyBinding capturedHotkey)
         {
             _draftToggleHotkey = capturedHotkey;
-            ApplyToggleHotkeySetting(_draftToggleHotkey);
             _isCapturingToggleHotkey = false;
         }
 
+        TrackHotkey("UseThis");
         if (!hasCapturedHotkey)
         {
             ImGui.EndDisabled();
         }
 
-        ImGui.SameLine(0, gap);
-        if (ImGui.Button(" Cancel ##purrtty_cancel_capture_hotkey", new float2(buttonWidth, 0f)))
+        MeowSci.Ui.ConsoleUi.SameLine();
+        if (MeowSci.Ui.ConsoleUi.Button("Stop", half, id: "purrtty-cancel-capture-hotkey"))
         {
             _isCapturingToggleHotkey = false;
         }
-    }
 
-    private void RenderHotkeyModalSaveCancelButtons()
-    {
-        ImGui.Spacing();
-
-        float availW = ImGui.GetContentRegionAvail().X;
-        const float gap = 8f;
-        float buttonWidth = (availW - gap) / 2f;
-
-        if (_isCapturingToggleHotkey)
-        {
-            ImGui.BeginDisabled();
-        }
-
-        if (ImGui.Button(" Save ##purrtty_save_hotkey", new float2(buttonWidth, 0f)))
-        {
-            ApplyToggleHotkeySetting(_draftToggleHotkey);
-            ImGui.CloseCurrentPopup();
-        }
-
-        ImGui.SameLine(0, gap);
-        if (ImGui.Button(" Cancel ##purrtty_cancel_hotkey", new float2(buttonWidth, 0f)))
-        {
-            _draftToggleHotkey = _toggleHotkey;
-            _lastCapturedToggleHotkey = _toggleHotkey;
-            _isCapturingToggleHotkey = false;
-            ImGui.CloseCurrentPopup();
-        }
-
-        if (_isCapturingToggleHotkey)
-        {
-            ImGui.EndDisabled();
-        }
-    }
-
-    private void RenderHotkeySummaryTable(string label, string value)
-    {
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##purrtty_toggle_hotkey_summary", 2,
-                ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX))
-        {
-            ImGui.TableSetupColumn("##hotkey_label", ImGuiTableColumnFlags.WidthFixed, 260f);
-            ImGui.TableSetupColumn("##hotkey_value", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding();
-            ImGui.Text(label);
-
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding();
-            ImGui.Text(value);
-
-            ImGui.EndTable();
-        }
-
-        ImGui.PopStyleVar();
+        TrackHotkey("Stop");
     }
 
     private string GetCurrentHotkeyDisplay()

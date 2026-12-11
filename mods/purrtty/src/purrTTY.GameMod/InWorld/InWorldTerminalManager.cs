@@ -98,6 +98,12 @@ public sealed class InWorldTerminalManager : IDisposable
     /// <summary>Menu action: open the in-world terminal manager dialog.</summary>
     public void OpenManager() => _ui?.RequestOpen();
 
+    /// <summary>Opens the manager on a tab (0 TERMINALS, 1 NEW); for the harness.</summary>
+    internal void OpenManager(int tab) => _ui?.RequestOpen(tab);
+
+    /// <summary>Opens the configure window of the in-world terminal named <paramref name="name"/>; false if none.</summary>
+    internal bool OpenConfig(string name, int? tab) => _ui?.OpenConfig(name, tab) ?? false;
+
     /// <summary>Opens the Create In-Game Terminal window (a terminal on a purrTTY screen part).</summary>
     public void OpenScreenTerminalCreator() => _ui?.RequestOpenScreenTerminal();
 

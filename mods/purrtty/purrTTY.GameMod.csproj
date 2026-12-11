@@ -70,6 +70,8 @@
   </ItemGroup>
   <!-- Mods > purrTTY: the submenu inside StarMap's Mods menu (after the HostAssembly items above). -->
   <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
+  <!-- The dialogs in the game's console style: rows, wells and window fit (shared/ConsoleUi). -->
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
 
   <!-- Distribution payload beyond the entry DLL, deps.json, mod.toml, LICENSE and ProjectReference DLLs. -->
   <ItemGroup>

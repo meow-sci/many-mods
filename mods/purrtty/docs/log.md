@@ -1,5 +1,14 @@
 # purrTTY bundle log
 
+## 2026-12-11 (console style)
+
+* Every purrTTY dialog is now a window in the game's console style: Theme (LOOK, BEHAVIOUR and MANAGE tabs),
+  Layouts, In-World Terminals (TERMINALS and NEW tabs), each terminal's Configure window (TERMINAL and PLACEMENT
+  tabs), New Screen Terminal and the Toggle Hot Key modal. They use the shared `ConsoleUi` module; `UI/ImGuiWidgets.cs`
+  became `UI/ConsoleForms.cs` and `UI/ConsoleDialog.cs` is new. Added the `purrtty.dialogs` bridge command and the
+  `dialogs` scenario. Updated [Code navigation](code-navigation.md), [Architecture](architecture.md),
+  [Gotchas](gotchas.md) 24 and [Testing in the game](game-tests.md).
+
 ## 2026-12-11 (Mods menu)
 
 * The purrTTY menu now always lives in StarMap's Mods menu (**Mods > purrTTY**, same entries: Toggle
