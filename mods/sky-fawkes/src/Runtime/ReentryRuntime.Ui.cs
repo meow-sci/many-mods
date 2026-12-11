@@ -5,6 +5,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using SkyFawkes.Settings;
 using KSA;
+using MeowSci.ModsMenu;
 
 namespace SkyFawkes.Runtime;
 
@@ -12,9 +13,8 @@ internal sealed partial class ReentryRuntime
 {
     private const string WindowTitle = "Sky Fawkes | Settings";
 
-    /// <summary>The label of the menu StarMap draws for the entries mods register with its menu service.</summary>
-    private const string ModsMenuLabel = "Mods";
-    private const string MenuLabel = "Sky Fawkes";
+    /// <summary>The submenu's label in StarMap's Mods menu: Mods > Sky Fawkes.</summary>
+    internal const string MenuLabel = "Sky Fawkes";
 
     private static readonly float4 ErrorColor = new(1f, 0.3f, 0.3f, 1f);
 
@@ -181,51 +181,20 @@ internal sealed partial class ReentryRuntime
         _diagnostics.MeshError = effect.MeshError;
     }
 
-    // ------------------------------------------------------------------ menu (Program.DrawProgramMenusHook postfix)
-
-    /// <summary>Whether the menu hook is installed. Reported by <c>skyfawkes.state</c> with the two flags below:
-    /// nothing else can tell a hidden menu bar from a missing hook.</summary>
-    internal bool MenuInstalled { get; set; }
-
-    // Whether the hook ran (the game drew its menu bar) and whether the mod's submenu was open, in the interface
-    // pass that has just finished; the "drawn" pair is the pass in progress. DrawUi moves one to the other.
-    private bool _menuBarShown;
-    private bool _menuOpen;
-    private bool _menuBarDrawn;
-    private bool _menuOpenDrawn;
+    // ------------------------------------------------------------------ menu (shared/ModsMenu)
 
     /// <summary>
-    /// Mods > Sky Fawkes > Enabled, Settings. StarMap's menu service can only add a plain item to its Mods menu (no
-    /// submenu, no check mark), so the submenu is drawn here instead. Dear ImGui appends to a menu that was already
-    /// begun this frame under the same label, so it lands in the Mods menu StarMap has drawn for the entries other
-    /// mods registered with it, and makes that menu when StarMap has drawn none.
+    /// The entries of Mods > Sky Fawkes: Enabled, Settings. StarMap's menu service can only add a plain item to its
+    /// Mods menu (no submenu, no check mark), so shared/ModsMenu draws the submenu from a postfix on
+    /// <c>Program.DrawProgramMenusHook()</c> inside StarMap's Mods menu (and keeps an auto-hiding menu bar in use while
+    /// it is open). <c>skyfawkes.state</c> reports its <c>ModsMenu.Installed</c> / <c>LastFrameBarShown</c> /
+    /// <c>LastFrameOpen</c>: nothing else can tell a hidden menu bar from a missing hook.
     /// </summary>
-    internal void DrawMenu()
+    internal void DrawMenuEntries()
     {
         if (_disposed) return;
-        _menuBarDrawn = true;
-        if (!ImGuiHelper.BeginMenu(ModsMenuLabel)) return;
-        try
-        {
-            // What each of the game's own menus does while it is open: without it a menu bar set to hide itself
-            // goes away, and the menu with it, as soon as the pointer moves down onto the entries.
-            if (Program.HoveredViewport is IGameViewportLifecycle viewport) viewport.SetMenuBarInUse(true);
-            if (!ImGuiHelper.BeginMenu(MenuLabel)) return;
-            try
-            {
-                _menuOpenDrawn = true;
-                if (ImGui.MenuItem("Enabled", default(ImString), _settings.Enabled, _ready)) SetEnabled(!_settings.Enabled);
-                if (ImGui.MenuItem("Settings", default(ImString), _windowVisible)) _windowVisible = !_windowVisible;
-            }
-            finally
-            {
-                ImGui.EndMenu();
-            }
-        }
-        finally
-        {
-            ImGui.EndMenu();
-        }
+        if (ImGui.MenuItem("Enabled", default(ImString), _settings.Enabled, _ready)) SetEnabled(!_settings.Enabled);
+        if (ImGui.MenuItem("Settings", default(ImString), _windowVisible)) _windowVisible = !_windowVisible;
     }
 
     private void SetEnabled(bool enabled)
@@ -239,10 +208,7 @@ internal sealed partial class ReentryRuntime
     internal void DrawUi()
     {
         // StarMap calls this once a frame after the game has drawn its interface, the menu bar included.
-        _menuBarShown = _menuBarDrawn;
-        _menuOpen = _menuOpenDrawn;
-        _menuBarDrawn = false;
-        _menuOpenDrawn = false;
+        ModsMenu.EndFrame();
         if (_disposed || !_windowVisible || !Program.DrawUI) return;
         try
         {

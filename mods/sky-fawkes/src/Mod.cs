@@ -1,5 +1,6 @@
 using SkyFawkes.Runtime;
 using HarmonyLib;
+using MeowSci.ModsMenu;
 using StarMap.API;
 
 namespace SkyFawkes;
@@ -60,21 +61,22 @@ public sealed class Mod
         if (_runtime is not null) InstallMenu(_runtime);
     }
 
-    /// <summary>Hooks the mod's menu into the game's menu bar. It is installed even when initialization failed, so
-    /// the settings window that shows the fault can be opened again; "Enabled" is then greyed out.</summary>
+    /// <summary>Adds Mods > Sky Fawkes to StarMap's Mods menu (shared/ModsMenu: a postfix on
+    /// <c>Program.DrawProgramMenusHook()</c>, under a Harmony id of its own). It is installed even when initialization
+    /// failed, so the settings window that shows the fault can be opened again; "Enabled" is then greyed out.</summary>
     private void InstallMenu(ReentryRuntime runtime)
     {
         if (_menuHarmony is not null) return;
         try
         {
             _menuHarmony = new Harmony(MenuHarmonyId);
-            MenuHooks.Install(_menuHarmony);
-            MenuHooks.Runtime = runtime;
-            runtime.MenuInstalled = true;
+            ModsMenu.Install(_menuHarmony, ReentryRuntime.MenuLabel, runtime.DrawMenuEntries,
+                static error => RuntimeLog.ReportOnce("Menu hook", error));
         }
         catch (Exception error)
         {
             RuntimeLog.Report("Could not add the Sky Fawkes menu", error);
+            ModsMenu.Uninstall();
             _menuHarmony?.UnpatchAll(MenuHarmonyId);
         }
     }
@@ -106,7 +108,7 @@ public sealed class Mod
         finally
         {
             GameHooks.Runtime = null;
-            MenuHooks.Runtime = null;
+            ModsMenu.Uninstall();
             _harmony?.UnpatchAll(HarmonyId);
             _menuHarmony?.UnpatchAll(MenuHarmonyId);
             _loadHarmony?.UnpatchAll(LoadHarmonyId);

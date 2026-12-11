@@ -781,11 +781,12 @@ radiance's colour, brightest channel 1), `trailRadiance`, `drawnStandoff`, `stre
   open. A click on either changes it and closes the menu.
   - Mods is the menu StarMap draws for the entries mods register with its menu service
     (`IModMenuService.AddModMenuItem`). That service adds a plain item and nothing else: no submenu, no tick, no
-    greyed-out state. So the mod does not register with it. It draws its submenu itself, from a postfix on
+    greyed-out state. So the mod does not register with it. It draws its submenu through the repository's shared
+    `ModsMenu` module (`shared/ModsMenu/`, also used by the other mods with several entries), from a postfix on
     `Program.DrawProgramMenusHook()`, inside `BeginMenu("Mods")`: Dear ImGui appends to a menu already begun in
     the same frame under the same label, so the submenu lands in StarMap's menu below the other mods' entries
     when there are any, and makes the Mods menu when StarMap has drawn none.
-  - While the Mods menu is open the mod tells the viewport that the menu bar is in use
+  - While the Mods menu is open the module tells the viewport that the menu bar is in use
     (`IGameViewportLifecycle.SetMenuBarInUse`), as each of the game's own menus does. Without it, with the
     game's "Auto-Hide Menu Bar" setting on, the bar and the menu with it go away as soon as the pointer moves
     down onto the entries.

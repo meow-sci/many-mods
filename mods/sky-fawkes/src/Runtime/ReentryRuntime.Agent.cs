@@ -3,6 +3,7 @@ using SkyFawkes.Physics;
 using SkyFawkes.Rendering;
 using SkyFawkes.Settings;
 using KSA;
+using MeowSci.ModsMenu;
 
 namespace SkyFawkes.Runtime;
 
@@ -133,9 +134,9 @@ internal sealed partial class ReentryRuntime
             // (the game drew its menu bar) and whether the submenu was open; then whether the settings window is open.
             ["menu"] = new JsonObject
             {
-                ["installed"] = MenuInstalled,
-                ["barShown"] = _menuBarShown,
-                ["open"] = _menuOpen,
+                ["installed"] = ModsMenu.Installed,
+                ["barShown"] = ModsMenu.LastFrameBarShown,
+                ["open"] = ModsMenu.LastFrameOpen,
             },
             ["settingsWindow"] = _windowVisible,
             // Whether the window's Diagnostics section was open when the window was last drawn.

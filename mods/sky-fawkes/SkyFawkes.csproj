@@ -26,4 +26,6 @@
     <ModContent Include="Assets/**/*.xml;Assets/**/*.png;Assets/**/*.vert;Assets/**/*.frag;Assets/**/*.glsl"
                 ModPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <!-- Mods > Sky Fawkes: the submenu inside StarMap's Mods menu (after the HostAssembly items above). -->
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 </Project>

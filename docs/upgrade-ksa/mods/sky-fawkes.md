@@ -54,7 +54,7 @@ unless it starts with `Content/`.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Runtime/LoadHooks.cs:Install` | `ModLibrary.LoadAll(IContentLoadProgress)` postfix, `__runOriginal` | harmony-postfix | `KSA/ModLibrary.cs` | patch-install | high |
-| `src/Runtime/MenuHooks.cs:Install` | `Program.DrawProgramMenusHook()` postfix (StarMap draws Mods from a prefix on it) | harmony-postfix | `KSA/Program.cs` | patch-install | medium |
+| `src/Mod.cs:InstallMenu` -> `ReentryRuntime.Ui.cs:DrawMenuEntries` | `Program.DrawProgramMenusHook()` postfix via `shared/ModsMenu` under Harmony id `meow-sci.sky-fawkes.menu` (StarMap draws Mods from a prefix on it; headers, `ImGuiHelper.BeginMenu`, `SetMenuBarInUse` in the module, rows in `shared.md`) | harmony-postfix | `KSA/Program.cs` | patch-install | medium |
 | `src/Runtime/GameHooks.cs:Install` | `Program.OnFrameEditor(double dtPlayer)` (private, by string name) postfix: frame update | harmony-postfix | `KSA/Program.cs` (`OnFrame` calls it after `PrepareFrame`) | patch-install | high |
 | `src/Runtime/GameHooks.cs:Install` | `Program.OnGameLoaded()` postfix (from `UncompressedSave.ApplyLoaded`): forget per-world state | harmony-postfix, lifecycle | `KSA/Program.cs`, `KSA/UncompressedSave.cs` | silent-inert | medium |
 | `src/Runtime/GameHooks.cs:Install` | `Program.Dispose()` prefix: GPU teardown while the device lives | harmony-prefix, lifecycle | `KSA/Program.cs` | crash | medium |
@@ -128,7 +128,7 @@ unless it starts with `Content/`.
 | `tests/game/scenarios/game-profiler.json` | `reflect.call KSA.ProfilerUi.ToggleWindow`, `reflect.get KSA.ProfilerUi.IsWindowOpen` | reflection-string | `KSA/ProfilerUi.cs` | silent-inert | high |
 | `tests/game/scenarios/iva.json` | `reflect.set KSA.Program.MainViewport.IvaController.LastFollowing` | reflection-string | `KSA/GameViewport.cs`, `KSA/IVAController.cs` | silent-inert | high |
 | `tests/game/scenarios/mods-menu.json` | `reflect.set KSA.GameSettings.Current.Interface.AutoHideMenuBar`; pointer positions of the flight menu bar; the auto-hidden bar's reveal test in `Program.DrawMenuBar` (`ImGui.GetMousePos().Y > GetTextLineHeightWithSpacing()`, desktop coordinates with multi-viewport on, so the scenario moves the window to desktop y = 0 for that part) | reflection-string, imgui | `KSA/GameSettings.cs`, `KSA/Program.cs` (`DrawMenuBar`) | silent-inert | high |
-| `src/Runtime/ReentryRuntime.Ui.cs` | `ImGuiHelper.BeginMenu`, Brutal.ImGui (`ImGui.*`), `Program.HoveredViewport`, `Program.DrawUI` | imgui | `KSA/ImGuiHelper.cs`, `Brutal.ImGuiApi/*` | compile | low |
+| `src/Runtime/ReentryRuntime.Ui.cs` | Brutal.ImGui (`ImGui.*`, the menu entries and the settings window), `Program.DrawUI` (the Mods menu headers, `ImGuiHelper.BeginMenu` and `Program.HoveredViewport` are in `shared/ModsMenu`) | imgui | `KSA/ImGuiHelper.cs`, `Brutal.ImGuiApi/*` | compile | low |
 
 # Watch signals
 

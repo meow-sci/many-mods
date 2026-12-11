@@ -12,6 +12,8 @@ on:
       - '!mods/sky-fawkes/**/*.md'
       - '!mods/sky-fawkes/tests/game/**'
       - '!mods/sky-fawkes/ksa-agent.json'
+      - 'shared/ModsMenu/**'
+      - '!shared/ModsMenu/**/*.md'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
