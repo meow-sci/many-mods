@@ -2,6 +2,7 @@
   "name": "saves",
   "description": "Marks and settings belong to the game save: with a test mark and size 4 / darkness 2, saving writes the sidecar ('Saved 1 blast marks.'); after clearing, a second save holds none; loading the first restores the same mark (id and anchor) and the settings and binds it again; loading the second leaves no marks and default settings. Leaves two saves in the test instance, blasto-test-marked and blasto-test-bare, which the next run overwrites. Picture: after the restore. About 20 s.",
   "steps": [
+    {"call": "ui.pointer", "params": {"down": false}},
     {"call": "vehicle.release", "optional": true},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "time.set", "params": {"speed": 1}},

@@ -2,6 +2,7 @@
   "name": "exhaust",
   "description": "Marks and dust from a real burn: the startup Rocket is held upright 40 m above Luna (5 N 101 E) with its main engines at 25 % throttle for 5 s. The nozzle capture on the physics workers queues samples, the surface probe hits the terrain, exposure builds at least one mark under the vehicle and native dust bursts start; no capture, surface or tick errors. After shutdown the vehicle is stood down again and the mark keeps its exposure. Pictures: during the burn, after. About 25 s.",
   "steps": [
+    {"call": "ui.pointer", "params": {"down": false}},
     {"call": "vehicle.release", "optional": true},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "time.set", "params": {"speed": 1}},

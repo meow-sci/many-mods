@@ -4,6 +4,7 @@
   "steps": [
     {"call": "blasto.state", "save": "probe"},
     {"expect": {"path": "probe.game.reflectionProbesActive", "equals": true}},
+    {"call": "ui.pointer", "params": {"down": false}},
     {"call": "vehicle.release", "optional": true},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "time.set", "params": {"speed": 1}},

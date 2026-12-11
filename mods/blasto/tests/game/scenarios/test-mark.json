@@ -2,6 +2,7 @@
   "name": "test-mark",
   "description": "Place test mark below vehicle on Luna (the startup Rocket stood at 5 N 100 E): the mark is stored under the vehicle (20 m, exposure 3) and the magenta highlight projects onto the terrain; with the highlight off the main view binds Blasto's private terrain set with the mark (radius 20 m x size 3 = 60 m). The mark keeps its exact anchor through camera moves and after the vehicle is stood 76 m away; two pictures three frames apart show flicker; a picture after the move shows it on the ground where it was placed. Pictures: highlight, mark from above, two low frames, moved. About 25 s.",
   "steps": [
+    {"call": "ui.pointer", "params": {"down": false}},
     {"call": "vehicle.release", "optional": true},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "time.set", "params": {"speed": 1}},

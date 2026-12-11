@@ -38,7 +38,8 @@ game.
   "Clear marks" and exhaust samples. Call, wait about a second, then read `blasto.state`, and keep the simulation
   running (`time.set speed=1`; every scenario's prelude does this).
 - Each Luna scenario starts the same way:
-  - release any hold, turn on `vehicle.protect`, and stand the Rocket at 5 N 100 E (the sun is about 50 degrees up
+  - release the bridge's pointer button (`ui.pointer down=false`; a failed run can leave it held), release any
+    hold, turn on `vehicle.protect`, and stand the Rocket at 5 N 100 E (the sun is about 50 degrees up
     on the startup clock);
   - clear the marks, then reset the tuning with effects and dust on, the highlight off and the window closed;
   - check that the renderer is ready with one pipeline set and no failures.
@@ -72,7 +73,8 @@ commands never run without the harness.
 
 What `blasto.state` reports:
 
-- **Mod:** `running`, the message, the version, and the settings.
+- **Mod:** `running`, the message, the version, the settings, and `menu` (StarMap's Mods > Blasto entry:
+  `registered`, `label`, and `clicks`, the times it toggled the window).
 - **Store and marks:** the store's counts; `marksByBody`; up to 32 marks with body, profile, radius, exposure,
   strength, rounded `centerCcf` (compared exactly to prove a mark did not move) and `distanceToVehicle`.
 - **Renderer:**
@@ -85,23 +87,23 @@ What `blasto.state` reports:
 - **Saves:** the persistence status.
 - **Game switches Blasto depends on:** reflection probes, terrain tessellation, particles, wireframe.
 - **Window controls:** `ui`, with the centre of each recorded control in window pixels and whether it is visible.
-  The controls are `Menu`, `MenuLandingEffects`, `Enable`, `Dust`, `ResetTuning`, `Diagnostics`, `Highlight`,
+  The controls are `Enable`, `Dust`, `ResetTuning`, `Diagnostics`, `Highlight`,
   `PlaceTestMark`, `CopyDiagnostics`, `ClearMarks`, `ClearConfirm` and `ClearCancel`.
 
 # Scenarios
 
-All are in `tests/game/scenarios/`. Times are estimates until the first live run.
+All are in `tests/game/scenarios/`. Times are from the run of 2026-12-11 (Windows, 1920x1080), without launch.
 
 | Scenario | Proves | Pictures | Time |
 | --- | --- | --- | --- |
 | `smoke` | The shared smoke steps, plus: Blasto initialized; one private pipeline set, built with no failures; `unboundSwaps` 0; 14 view slots (KSA 6016+); no simulation errors; a save status. Runs anywhere. | start | <1 s |
-| `test-mark` | The test mark lands under the vehicle (20 m, exposure 3) with the highlight on. With the highlight off the main view binds the mark at 60 m (20 m x size 3). The mark keeps its exact `centerCcf` and id after the vehicle is stood 76 m away, and the main view stays bound. The diagnostics report and clear also work. | highlight, mark from above, two low frames 3 frames apart (flicker), after the move | ~25 s |
-| `exhaust` | A real burn: the Rocket is held upright 40 m above Luna with its main engines at 25 % throttle for 5 s. Nozzle samples are captured, the probe hits the terrain, exposure builds at least one Luna mark under the vehicle, dust bursts start, and there are no errors. After shutdown and landing, the mark keeps its id and exposure. | burn, after | ~25 s |
-| `rebuild` | Two renderer rebuilds each raise `builds` with no failures and keep the mark bound. Terrain tessellation off and on (`GameSettings.Current.Graphics.TerrainTessellation`) and the wireframe view (`PlanetRenderer.Wireframe`) keep every swapped render on the patched bind. | after each rebuild, tessellation off/on, wireframe | ~30 s |
-| `tuning` | Size 1 draws the mark at 20 m without changing the stored 20 m; visibility 0 is applied. Effects off leaves the main view stock ("Effects disabled"); on binds the mark again. An invalid size is refused (that call fails on purpose and is `optional`) and the settings kept. Reset restores defaults and keeps the switches. | size 1, size 3, visibility 0, effects off | ~20 s |
-| `saves` | Mark plus size 4 / darkness 2: "Saved 1 blast marks." After clearing, a bare save: "Saved 0 blast marks." Loading the first restores the same mark (id and anchor) and settings, bound in the main view. Loading the bare one leaves no marks and default settings. Leaves `blasto-test-marked` and `blasto-test-bare` in the test instance; the next run overwrites them. | restored | ~20 s |
-| `reflections` | Needs `--profile blasto-reflections`; otherwise it fails its first check. Probes are active; all six reflection-probe views (slots 8-13, beyond the eight of KSA 5949) draw and bind the mark; the main view too; a rebuild keeps all six. | probes, after the rebuild | ~20 s |
-| `window` | The window clicked by the harness pointer at the recorded points: Blasto > Landing effects... opens it. Place test mark (in Diagnostics) places the mark and turns the highlight on. The highlight checkbox turns it off. Reset tuning defaults restores a changed size. Clear this scene's marks... then Clear marks removes the mark. | window with highlight, window with mark | ~25 s |
+| `test-mark` | The test mark lands under the vehicle (20 m, exposure 3) with the highlight on. With the highlight off the main view binds the mark at 60 m (20 m x size 3). The mark keeps its exact `centerCcf` and id after the vehicle is stood 76 m away, and the main view stays bound. The diagnostics report and clear also work. | highlight, mark from above, two low frames 3 frames apart (flicker), after the move | 17 s |
+| `exhaust` | A real burn: the Rocket is held upright 40 m above Luna with its main engines at 25 % throttle for 5 s. Nozzle samples are captured, the probe hits the terrain, exposure builds at least one Luna mark under the vehicle, dust bursts start, and there are no errors. After shutdown and landing, the mark keeps its id and exposure. | burn, after | 16 s |
+| `rebuild` | Two renderer rebuilds each raise `builds` with no failures and keep the mark bound. Terrain tessellation off and on (`GameSettings.Current.Graphics.TerrainTessellation`) and the wireframe view (`PlanetRenderer.Wireframe`) keep every swapped render on the patched bind. | after each rebuild, tessellation off/on, wireframe | 21 s |
+| `tuning` | Size 1 draws the mark at 20 m without changing the stored 20 m; visibility 0 is applied. Effects off leaves the main view stock ("Effects disabled"); on binds the mark again. An invalid size is refused with its `tuningError` and the settings kept; that call fails on purpose and is `optional`, so the report counts one failed step while the run passes. Reset restores defaults and keeps the switches. | size 1, size 3, visibility 0, effects off | 13 s |
+| `saves` | Mark plus size 4 / darkness 2: "Saved 1 blast marks." After clearing, a bare save: "Saved 0 blast marks." Loading the first restores the same mark (id and anchor) and settings, bound in the main view. Loading the bare one leaves no marks and default settings. Leaves `blasto-test-marked` and `blasto-test-bare` in the test instance; the next run overwrites them. | restored | 16 s |
+| `reflections` | Needs `--profile blasto-reflections`; otherwise it fails its first check. Probes are active; all six reflection-probe views (slots 8-13, beyond the eight of KSA 5949) draw and bind the mark; the main view too; a rebuild keeps all six. | probes, after the rebuild | 11 s |
+| `window` | Mods > Blasto in StarMap's Mods menu opens the window (clicked at fixed points read from a 1920x1080 picture, because StarMap draws that menu and Blasto cannot record it). The rest is clicked by the harness pointer at the recorded points. Place test mark (in Diagnostics) places the mark and turns the highlight on. The highlight checkbox turns it off. Reset tuning defaults restores a changed size. Clear this scene's marks... then Clear marks removes the mark. Mods > Blasto again closes the window. | the Mods menu, window with highlight, window with mark | 18 s |
 
 # Not scripted, and why
 
@@ -122,6 +124,13 @@ All are in `tests/game/scenarios/`. Times are estimates until the first live run
 
 # History
 
+- 2026-12-11, last live run (KSA 2026.12.7.6067, Windows, 1920x1080): every scenario passed. On the `low` profile:
+  smoke 27/27, test-mark 74/74, exhaust 58/58, rebuild 86/86, tuning 70 checks (plus the refused call), saves
+  65/65, window 108/108. On `blasto-reflections`: reflections 51/51 (six probe views bound with the mark, also
+  after a rebuild) and smoke 27/27. Both logs had the three `[Blasto]` init lines and no error lines. The
+  guessed expectations held: engine ignition with `vehicle.engine` on the startup Rocket, `unboundSwaps` 0, six
+  probe views, the recorded pointer points and the message texts. Changes from that run: each scenario first
+  releases the bridge pointer, tuning asserts the refusal through `tuningError`, and window opens and closes
+  the window through Mods > Blasto after the menu moved into StarMap's Mods menu.
 - 2026-12-11: commands and scenarios added on KSA 2026.12.7.6067, validated offline (`--check`). The checks they
-  encode were done by hand in game the same day ([ksa-6067-compatibility.md](ksa-6067-compatibility.md)). The
-  scenarios themselves have not been run in game yet.
+  encode were done by hand in game the same day ([ksa-6067-compatibility.md](ksa-6067-compatibility.md)).

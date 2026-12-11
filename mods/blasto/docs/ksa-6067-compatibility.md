@@ -136,11 +136,32 @@ with `vehicle.land` (sun 50 degrees up); window driven with `ui.pointer` and che
   to binds. Before the fix these slots were outside the eight-entry array. One more rebuild with the probes on,
   then a clean quit. The setting was set back to false afterwards.
 
+## Harness scenarios (Windows, 2026-12-11)
+
+The eight scenarios of [game-tests.md](game-tests.md) then ran in game, all passing. On the `low` profile: smoke
+27/27, test-mark 74/74, exhaust 58/58, rebuild 86/86, tuning 70 checks (plus its deliberately refused call),
+saves 65/65 and window 108/108. On `blasto-reflections`: reflections 51/51 and smoke 27/27. Both stdout logs had
+the three `[Blasto]` init lines and no error lines; both sessions quit cleanly. This adds to the hand-run above:
+
+- A 5 s burn at 25 % throttle, held 40 m above Luna, captured 2198 nozzle samples, all terrain hits and all
+  applied, built 14 persistent sites, and started dust bursts (24 emitted, none failed). The mark kept its id and
+  exposure after shutdown and landing.
+- Terrain tessellation off and on (`GameSettings.Current.Graphics.TerrainTessellation`) and the wireframe view
+  (`PlanetRenderer.Wireframe`) kept every swapped render on the patched bind (`unboundSwaps` 0).
+- Live tuning: size 1 and 3, visibility 0, effects off and on, invalid input refused, reset.
+- Two saves (`blasto-test-marked`, `blasto-test-bare`) and their reloads: "Saved 1 blast marks.", "Saved 0 blast
+  marks.", "Restored 1 blast marks." with the same mark and settings, "Restored 0 blast marks." with defaults.
+- The window driven through the pointer, opened and closed with Mods > Blasto.
+
+The menu moved the same day: Blasto no longer patches `Program.DrawProgramMenusHook()` to draw its own top-level
+"Blasto" menu. It registers one entry, `Blasto`, in StarMap's Mods menu with `IModMenuService.AddModMenuItem`,
+and a click shows or hides the window. The `window` scenario checks it.
+
 ## Not yet tested in game on 6067
 
-1. Marks built by real engine exhaust (burns on Luna and Mars) and dust on soil, none on water.
-2. Tessellation on and off and the wireframe toggle (depth-equal invariance of Blasto's recompiled stages), and
-   a graphics change made through the settings window rather than the rebuild flag.
+1. Marks built by engine exhaust on Mars and Earth soil, and none on water (Luna is covered by `exhaust`).
+2. A graphics change made through the settings window rather than `Program.ScheduleRendererRebuild` (tessellation
+   and wireframe are covered by `rebuild`).
 3. Native shadows across marks at low sun.
 4. Loading a save from another star system (`SwapSystem`).
 5. A run with Vulkan validation layers enabled.

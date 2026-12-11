@@ -2,6 +2,7 @@
   "name": "tuning",
   "description": "The window's tuning applied through the same path, with a test mark on Luna: size multiplier 1 draws the 20 m mark at 20 m without changing what is stored; visibility 0 hides it; effects off leaves the terrain stock (main view 'Effects disabled', nothing swapped) and on binds the mark again; an invalid size is refused and the settings kept; Reset tuning defaults restores the defaults and keeps the switches. Pictures: size 1, size 3, visibility 0, effects off. About 20 s.",
   "steps": [
+    {"call": "ui.pointer", "params": {"down": false}},
     {"call": "vehicle.release", "optional": true},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "time.set", "params": {"speed": 1}},
@@ -60,14 +61,16 @@
     {"expect": {"path": "on.renderer.failures", "equals": 0}},
     {"expect": {"path": "on.renderer.pipelines", "equals": 1}},
     {"expect": {"path": "on.renderer.unboundSwaps", "equals": 0}},
-    {"log": "an invalid size is refused (this call fails on purpose) and the settings are kept"},
+    {"log": "an invalid size is refused (this optional call fails on purpose, so the report counts one failed step) and the settings are kept"},
     {"call": "blasto.settings", "params": {"sizeMultiplier": -1}, "optional": true},
     {"call": "blasto.state", "save": "kept"},
     {"expect": {"path": "kept.settings.sizeMultiplier", "equals": 3}},
+    {"expect": {"path": "kept.tuningError", "equals": "Tuning rejected: Invalid effect settings. The previous settings are retained."}},
     {"call": "blasto.settings", "params": {"darkness": 5, "dustEnabled": false}},
     {"call": "blasto.settings", "params": {"reset": true}, "save": "reset"},
     {"expect": {"path": "reset.settings.darkness", "equals": 3}},
     {"expect": {"path": "reset.settings.dustEnabled", "equals": false}},
+    {"expect": {"path": "reset.tuningError", "equals": ""}},
     {"call": "blasto.settings", "params": {"dustEnabled": true}},
     {"call": "blasto.clear"}
   ]

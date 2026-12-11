@@ -2,6 +2,7 @@
   "name": "rebuild",
   "description": "Blasto through the game's pipeline rebuilds and terrain modes, with a test mark on Luna: two renderer rebuilds (the one a graphics-settings change schedules) each rebuild Blasto's private pipelines (builds rises, no failures, one pipeline set) and the mark stays bound; terrain tessellation off and on again, and the wireframe view, keep every swapped render on the patched bind. Pictures: after each rebuild, tessellation off, tessellation on, wireframe. About 30 s.",
   "steps": [
+    {"call": "ui.pointer", "params": {"down": false}},
     {"call": "vehicle.release", "optional": true},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "time.set", "params": {"speed": 1}},
