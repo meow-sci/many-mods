@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Assets>
-  <EditorTagDef Id="External Crew" />
+  <!-- The parts' own editor category, and only that one. FaceSnapBlacklist keeps the editor from face-snapping a
+       grabbed mount (it attaches to surfaces), as the Capsules tag it used to carry did. -->
+  <EditorTagDef Id="Wing Walker" FaceSnapBlacklist="true" />
 
   <MeshAtlas Id="Unscience_WingWalker_StandingAtlas" Path="Meshes/WingWalker_StandingMount.glb" />
   <Texture Id="Unscience_WingWalker_LeatherDiffuse" Path="Textures/WingWalker_Leather_Diffuse.png" Category="Vessel" />
@@ -63,8 +65,7 @@
 
   <Part Id="Unscience_WingWalker_Seated" DisplayName="External Seat">
     <EditorTags>
-      <EditorTag Ref="External Crew" />
-      <EditorTag Ref="Capsules" />
+      <EditorTag Ref="Wing Walker" />
     </EditorTags>
     <SubParts>
       <SubPart Key="Chair" Ref="Unscience_WingWalker_Chair" />
