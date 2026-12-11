@@ -13,7 +13,7 @@ depth and samples the image where that position falls inside the cube. Compiled 
 | `DecalTextureCache.cs` | image upload and bindless registration by file path, with a retire queue; `UploadImage` for one-off textures (UI thumbnails; a GIF's first frame). By default a PNG is decoded on the main thread, downscaled to `maxDimension` (2048 by default; `NativeSize` keeps it as it is). `UseBuiltImages(cacheDirectory)` switches to background builds: `Resolve` answers `Loading` until the image is built (or read from the disk cache), and `AtlasOf` gives an animation's frame layout (Influenced uses this) |
 | `DecalImageBuilder.cs` | off the game thread: decode with stb (every GIF frame, `stbi_load_gif_from_memory`), lay frames out in an atlas, build alpha-weighted mips on the CPU, encode UASTC with the game's `Ktx` library and transcode to BC7 (a quarter of RGBA8); `DecalImageDiskCache` keeps the KTX2 and its layout per file version (bump `DecalImageBuilder.Version` when the output changes), pruning entries unused for 30 days |
 | `DecalAtlas.cs` | game-free: where each animation frame sits (4 px edge-extended gutters, 4-px-aligned cells, shrunk to fit a size limit), its `UvRect`, GIF delay normalisation (10 ms or less plays at 100) and the allocation-free frame lookup by time; unit-tested in Influenced's tests |
-| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport, at the resolve before the sun bloom; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
+| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport, at the resolve before the sun bloom; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft). Graffiti does not use it (below) |
 | `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel, any vessel, or any span of parts in a given frame (the editor's craft), and a part's lookup by instance id |
 
 Consumers import `ProjectedDecals.props` **after** their own `HostAssembly` items (it adds the game assemblies it
@@ -23,8 +23,11 @@ needs, skipping those already listed):
 - `mods/influenced` (brand logos on vessels)
 
 The types are `internal` (namespace `MeowSci.ProjectedDecals`); each consumer passes a tag (`"graffiti"`,
-`"influenced"`) that names its shader modules, GPU buffers and log lines. Each mod applies its own copy of the
-render hook under its own Harmony id, so with both installed both passes run, each drawing its own decals.
+`"influenced"`) that names its shader modules, GPU buffers and log lines. Each mod patches
+`RenderTarget.ResolveAttachments` under its own Harmony id, so with both installed both passes run, each drawing its
+own decals. Influenced uses `DecalPassHook`; graffiti has its own postfix (`GraffitiPatches`) that records only at
+the resolve **with** depth: in flight the final one, after the blooms, orbit lines and gizmos and just before
+`GridPass`, so the sun's glare does not lie over graffiti as it does over Influenced's logos.
 
 Rules the pass relies on, worth keeping when changing it:
 

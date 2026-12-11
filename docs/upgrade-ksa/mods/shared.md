@@ -1,11 +1,11 @@
 ---
 type: Touchpoint Map
 title: shared game touchpoints
-description: Game touchpoints of every source-shared module under shared/ and which mods compile each; the riskiest seam is ProjectedDecals' screen-space decal pass, which samples the g-buffer normals and the D32S8 scene depth after the colour-only resolve and compiles its GLSL against the game's live shader includes.
+description: Game touchpoints of every source-shared module under shared/ and which mods compile each; the riskiest seam is ProjectedDecals' screen-space decal pass, which samples the g-buffer normals and the D32S8 scene depth after a scene resolve (Influenced: colour-only, before the blooms; graffiti: the final one, with depth) and compiles its GLSL against the game's live shader includes.
 tags: [ksa, upgrade, shared, renderer, shaders, parts, iva, camera, ui, input, profiler, lifecycle, runtime]
 resource: ../../../shared/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
 ---
@@ -76,6 +76,7 @@ It is not in the repository yet.
 |---|---|---|---|---|---|
 | `ProjectedDecals/DecalPassHook.cs:Apply` | `RenderTarget.ResolveAttachments(CommandBuffer inCmdBuffer, bool inResolveDepth)` postfix; parameter names are Harmony dependencies | harmony-postfix | `KSA.Rendering/RenderTarget.cs` | patch-install | high |
 | `ProjectedDecals/DecalPassHook.cs` (filters) | Runs when `inResolveDepth != Program.EditorFlag`, `__instance == Program.OffscreenTarget`, `Program.RenderedViewport == Program.MainViewport`: flight's colour-only resolve after the translucent passes and before underwater and `_sunbloomRenderer`/overall bloom; the editor's single resolve with depth before its blooms | lifecycle | `KSA/Program.cs` (`RenderGame`, `RenderEditor`, `RenderViewport`) | wrong-draw | high |
+| `mods/unscience/graffiti.lib/GraffitiPatches.cs` (not `DecalPassHook`) | Graffiti's own `ResolveAttachments` postfix records only when `inResolveDepth`: in flight the final resolve after the blooms, `SingleToMultisamplePass`, orbit lines and gizmos, just before `GridPass.Run`; never in the editor. Same `DecalRenderer`, so every other row here applies to graffiti too | lifecycle | `KSA/Program.cs` (`RenderGame`), `KSA/GridPass.cs` | wrong-draw | high |
 | `ProjectedDecals/DecalRenderer.cs:RecordPass` | `PrePassRenderer.OpaquePrePassData.NormalTextureForSampling` (g-buffer normals since 6006/6035: the opaque pre-pass's own target 0, A2R10G10B10, single-sample resolve, left `SampledReadVfc`); read every frame because `PrePassRenderer.Rebuild` replaces it | typed-call | `KSA/PrePassRenderer.cs`, `KSA/PrePassData.cs`, `KSA/OpaquePrePassData.cs` (`_opaqueColorFormats`) | compile | high |
 | `ProjectedDecals/DecalRenderer.cs:RecordPass`, `UpdateDepthDescriptor` | `Program.OffscreenTarget.DepthImage` (`D32SFloatS8UInt` since 6035, default `ImageView` depth-only), `ColorImage` (`Program.Instance.ColorFormat`, B10G11R11), `Extent`; `ImageBarrierInfo.Presets.DepthSampledReadF` (normalised to `DepthStencilReadOnlyOptimal` with stencil), `SampledReadF`, `ColorAttachmentReadWrite`; `BarrierBatch` | pipeline-format | `KSA/Program.cs` (renderer ctor depth format), `KSA.Rendering/RenderImage.cs` (`CreateTexture`, `NormalizeState`), `KSA.Rendering/ImageBarrierInfo.cs`, `KSA/GridPass.cs` (same pattern) | validation-error | high |
 | `ProjectedDecals/DecalRenderer.cs` (pipeline) | Dynamic rendering, one colour attachment, no depth attachment; `Presets.Rasterization.Fill.CullFront`, `RenderingPresets.ReverseZDepthStencil.NoDepthTest`, `BlendColorAlphaOver`; reverse-Z (depth 0 = far, stars at 0 since 6040) | pipeline-format | `KSA/RenderingPresets.cs`, `Brutal.VulkanApi.Abstractions/Presets.cs` | wrong-draw | medium |
@@ -178,4 +179,10 @@ No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
   no change. Verified: Release builds of influenced, unscience (graffiti, ksa-abstractions, kitchen-sink,
   Unscience), floaty-mcfloatface, wing-walker lib, purr2d2; decal GLSL compiled offline against the new
   includes (ad hoc); Influenced.Tests 22/22; kitchen-sink.tests (47 IVA camera checks); runtime bootstrap 19
-  cases. In game: pending.
+  cases. In game (Windows, 2026-12-11), ProjectedDecals through Influenced only: harness profile `low` (no MSAA,
+  no SSAO) smoke 12/12, branding 104/104, lighting 48/48, backlit 25/25, editor 153/153, editor-place 104/104, scaled-parts 23/23, saves 37/37, window 46/46, game-profiler 74/74; profile `high` (MSAA x2, SSAO) with `vesselCubemapReflections = true`: branding,
+  lighting, backlit, scaled-parts, editor all passed. Pictures match the 5949 runs of 2026-12-09: logos smooth
+  and with panel ribs on curved parts, dark with the hull at dusk and night and when backlit, under the glare;
+  no error lines in the game log or stdout (the game runs without Vulkan validation layers). Graffiti's hook is
+  its own (`GraffitiPatches`, final resolve with depth), a pre-existing difference now recorded in a row.
+  Not run in game: graffiti, IvaRendering, IvaCamera (their consumers' lanes).
