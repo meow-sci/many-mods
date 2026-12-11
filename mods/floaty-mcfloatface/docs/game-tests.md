@@ -84,12 +84,15 @@ of 164, sardines 77 of 77, cabin 94 of 94.
 RCS and the hooks are in; sets the player's flight computer to RCS off and Pulse (`reflect.set`); puffs forward for
 1 s and checks, while firing, `TranslateForward` in the physics step's inputs with RCS on and Direct, then after,
 nothing firing and RCS off and Pulse back, and a still teddy (spawned at -0.05, 0, -0.5) drifted aft (x below -0.15);
-then back, up, down, left and right each for 0.6 s, checking the flag and that the teddy drifts the opposite way;
-then shows the window, holds the mouse button down on UP (`ui.pointer` at `floaty.state`'s `ui.PuffUp`) and checks
+then back, up, down, left and right each for 0.6 s, checking the flag and that the teddy drifts the opposite way
+(for back it is released at x = -0.4 and must pass -0.25: the instrument panel is only about 20 cm ahead of -0.05,
+and on KSA 6067 a teddy released there reaches it within the check's 1.5 s and bounces back); then shows the window, holds the mouse button down on UP (`ui.pointer` at `floaty.state`'s `ui.PuffUp`) and checks
 `TranslateUp` fires, takes `puff-window`, lets go and checks it stopped and the settings are back.
 
 First run (2026-12-10, KSA 2026.11.25.5949): 134 of 134 steps passed; a 1 s forward puff moved the teddy 0.65 m aft
-at 0.12 m/s. Sardines 77 of 77, indicators 188 of 188 and cabin 94 of 94 with the puff hooks in.
+at 0.12 m/s. Sardines 77 of 77, indicators 188 of 188 and cabin 94 of 94 with the puff hooks in. On KSA
+2026.12.7.6067 (2026-12-11): 134 of 134 with the back teddy moved aft; the uncrewed craft reports `authority`
+`None` and still puffs ([KSA 6067 review](ksa-6067-compatibility.md)).
 
 # The cabin-view scenario
 

@@ -5,8 +5,8 @@ description: Floaty McFloatface inherits the stock Mk1 pod and interior in XML w
 tags: [ksa, upgrade, floaty-mcfloatface, lifecycle, parts, content, physics, vehicles, crew, iva, flight-control, comms, viewports, camera, rendering, lights, ui, save]
 resource: ../../../mods/floaty-mcfloatface/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
+verified_how: [compile, host-checks, in-game]
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T19:15:00Z }
 status: stable
 ---
 
@@ -197,7 +197,9 @@ Scenarios in `mods/floaty-mcfloatface/tests/game/scenarios/` (details in the mod
 * `sardines`: tins release at the spawn point, drift, stay inside the hull, Clear All removes them.
 * `indicators`: every indicator part loads and releases; judge the art from the `closeup-*` shots (deferred PBR).
 * `cabin`: cabin light on/off, brightness, colour (`floaty.light` modules), Place Camera in IVA, free camera.
-* `puff`: each direction fires its translate flag, the player's RCS/thrust mode come back, the teddy drifts the other way.
+* `puff`: each direction fires its translate flag, the player's RCS/thrust mode come back, the teddy drifts the other way
+  (for the back puff it is released at x = -0.4: the instrument panel is only about 20 cm ahead of the usual spot).
+  Not covered by a scenario: the no-signal refusal (needs a powered probe core out of range with Require Signal on).
 * `cabin-view`: the leased viewport opens, ten vantage points, drag-to-look, picture size settles.
 * `swap`: stock to Floaty and back, same kittens in the same seats, controlled, refused with the engine on.
 * `messages`: sixteen releases in a row stay inside the hull; footer messages.
@@ -215,4 +217,18 @@ Scenarios in `mods/floaty-mcfloatface/tests/game/scenarios/` (details in the mod
   `AddToInterleavedBuffers` on the hull meshes (indices present, stride matches), inherited Mk1 content (antenna and
   meal cap added), `LightModule` (unchanged). Colliders regenerated from the 6067 content into a scratch copy: XML
   and GLB identical. Verified: compile, `check_assets.py --stage`, `validate-stage.py`, `check-release-archive.py`.
-  Not run in game.
+  In game (harness, the installed 6067, `low` profile at 1920x1080): `smoke` 12/12, `sardines` 80/80, `indicators`
+  194/194, `cabin` 94/94, `cabin-view` 123/123, `swap` 79/79, `messages` 93/93, and `puff` 134/134 after one scenario
+  fix. `puff` first failed at its back check (teddy at x = 0.006, wanted at least 0.05) in three runs: the puff fired
+  `TranslateBackward` and the teddy left at about 0.28 m/s, but from the usual spot (x = -0.05) it reaches the
+  instrument panel within about 0.6 s and bounces back (probed: x 0.144 at 0.6 s, then -0.16 by 2.8 s); the pod
+  does not turn (body rates under 1e-4 rad/s). The thruster code and the test craft are unchanged since 5949, where
+  the check passed, so why the teddy now reaches the panel sooner is not known. The back check now releases the
+  teddy at x = -0.4 and wants it past -0.25 (got 0.052). The uncrewed craft reports `authority` `None` and still
+  puffs. By eye: the cabin shows through both windows under deferred shading, the room light lights it (stock,
+  default, bright, pink, off), the indicators' PBR art and the cabin view picture look right, and swap and the
+  window behave as before. Then a relaunch with `vesselCubemapReflections = true` (set back to false after):
+  `sardines` 80/80 and `cabin` 94/94, the interior still drawn through the windows. The game log had
+  `floaty-mcfloatface: IVA camera unlock available` and no `_ColMesh`, duplicate-id, convex hull, Vulkan or exception
+  lines: the whole second launch, and the first up to the start of `puff` (the relaunch overwrote the rest). Not
+  checked in game: the no-signal puff refusal (no scenario has a powered probe out of range).

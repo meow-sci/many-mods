@@ -1,16 +1,17 @@
 ---
 type: Compatibility Review
 title: KSA 2026.12.7.6067 compatibility review
-description: What the KSA 5949 to 6067 upgrade changed for Floaty McFloatface (the RCS puff now follows the comms signal rule; colliders, cabin view, pod swap, spawning and lights re-verified from source), what was checked offline and what still needs the game.
+description: What the KSA 5949 to 6067 upgrade changed for Floaty McFloatface (the RCS puff now follows the comms signal rule; colliders, cabin view, pod swap, spawning and lights re-verified from source), what was checked offline and in game, and what is still unchecked.
 tags: [compatibility, ksa-upgrade, floaty-mcfloatface, rcs, comms, colliders, viewports]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T19:15:00Z }
 status: stable
 ---
 
 # KSA 2026.12.7.6067 compatibility review (December 11, 2026)
 
 **Outcome: the mod compiled unchanged; one behaviour fix (the RCS puff follows the new comms rule); everything else
-re-verified from the decompiled sources and content. Not yet run in game.** Every game touchpoint, and where to
+re-verified from the decompiled sources and content, and every game scenario passes on 6067 (the `puff` scenario
+after moving its back-puff teddy, see below).** Every game touchpoint, and where to
 look when it changes, is in the repository's upgrade corpus:
 [docs/upgrade-ksa/mods/floaty-mcfloatface.md](../../../docs/upgrade-ksa/mods/floaty-mcfloatface.md). This mod was
 born in this repository, so there was no older per-mod upgrade skill to carry over.
@@ -68,11 +69,29 @@ in 6067. Their audit is in `docs/upgrade-ksa/mods/shared.md`. Worth knowing ther
 reflection probe on (off by default), the followed vessel's parts receive the probe outside IVA, the forced-visible
 interior included, and loose indicators (other vehicles) show in the probe's capture.
 
+## In game (December 11, 2026)
+
+Harness, the installed 6067, `low` profile at 1920x1080 ([game tests](game-tests.md)):
+
+* `smoke` 12/12, `sardines` 80/80, `indicators` 194/194, `cabin` 94/94, `cabin-view` 123/123, `swap` 79/79,
+  `messages` 93/93.
+* `puff` failed at one step in three runs: after the 0.6 s back puff the teddy, released at the usual spot
+  (x = -0.05), was at x = 0.006 to 0.021 instead of past 0.05. The puff itself worked (`TranslateBackward` in the
+  physics step's inputs, RCS and Pulse back after, the teddy leaving at about 0.28 m/s), but the instrument panel is
+  only about 20 cm ahead of that spot: a probe run had the teddy at x = 0.144 after 0.6 s, then bouncing back to
+  -0.16 by 2.8 s, while the pod did not turn (body rates under 1e-4 rad/s). Up, down, left and right all passed.
+  The thruster code and `floaty-pod-rcs` are unchanged since 5949, where the check passed, so why the teddy reaches
+  the panel sooner now is not known. Fix: the back check releases the teddy at x = -0.4 and wants it past -0.25;
+  134/134 (it reached 0.052). The uncrewed test craft reports `authority` `None` and still puffs, as decided.
+* By eye: the cabin shows through both windows under deferred shading, the room light lights it at every setting
+  (stock, default, bright, pink, off), the indicators' PBR close-ups and the cabin view picture look as before.
+* A relaunch with `vesselCubemapReflections = true` (set back to `false` after): `sardines` 80/80 and `cabin`
+  94/94, the interior still drawn through the windows.
+* Game log: `floaty-mcfloatface: IVA camera unlock available`, and no `_ColMesh`, duplicate-id, convex hull, Vulkan
+  or exception lines in the whole second launch or in the first up to the start of `puff` (the relaunch overwrote
+  the rest).
+
 ## Still to check in game
 
-Run the `sardines`, `indicators`, `cabin`, `puff`, `cabin-view`, `swap` and `messages` scenarios
-([game tests](game-tests.md)) and look by eye at the cabin through the windows in the main view under deferred
-shading (interior visible, room light lights it, indicators' PBR art), the cabin view picture, and the log for
-`floaty-mcfloatface:` lines, content errors (`_ColMesh`, duplicate ids, convex hull warnings) and Vulkan validation
-errors. The no-signal puff refusal needs a probe-flown Floaty vessel out of range with Require Signal on: no
-scenario covers it yet.
+The no-signal puff refusal: it needs a Floaty vessel flown by a powered probe core, out of range, with Require
+Signal on. No test craft has a probe core, so no scenario covers it yet.
