@@ -10,6 +10,7 @@ on:
       - '!mods/wing-walker/docs/**'
       - '!mods/wing-walker/CHANGELOG.md'
       - 'shared/KsaAbstractions/**'
+      - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

@@ -23,6 +23,7 @@ on:
       - 'natives/fontstack/FontStack.props'
       - 'libs/TerminalKit/**'
       - '!libs/TerminalKit/**/*.md'
+      - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

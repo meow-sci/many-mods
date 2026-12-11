@@ -57,6 +57,8 @@ the harness without changing anything in `harness/`.
    ([BRIDGE.md](BRIDGE.md#commands-from-other-mods)). The attribute is compiled in as an internal type, so the mod
    references no harness DLL and its payload does not change; players without the harness never see the commands
    run. Example: `mods/sky-fawkes/src/Runtime/AgentCommands.cs`.
+   Add `'harness/sdk/**'` to the trigger paths of `.github/workflows/<mod>.yml`, since the mod now compiles
+   that source.
 
    A mod that must keep test code out of its shipped assembly can instead put the commands in a test-only
    companion mod in `mods/<name>/tests/game/hooks/`: an `IsKsaMod` project with its own `mod.toml`

@@ -9,6 +9,7 @@ on:
       - 'mods/wobbly-windows/**'
       - '!mods/wobbly-windows/docs/**'
       - '!mods/wobbly-windows/CHANGELOG.md'
+      - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'
