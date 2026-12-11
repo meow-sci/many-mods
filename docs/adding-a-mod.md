@@ -21,12 +21,16 @@ status: stable
    `.slnx`.
 5. Add `.github/workflows/<id>.yml` from an existing mod's workflow ([CI workflows](ci-workflows.md)), with
    its game-free checks.
-6. Add a `mods/<id>/ksa-agent.json` so the [game test harness](test-harness.md) can deploy and launch it.
+6. Add a `mods/<id>/ksa-agent.json` so the [game test harness](test-harness.md) can deploy and launch it, then
+   give the mod scripted in-game coverage from the start: `<prefix>.*` bridge commands (a `<prefix>.state` plus one
+   per feature action), one scenario per feature area in `mods/<id>/tests/game/scenarios/`, `'harness/sdk/**'`
+   in the workflow's trigger paths, and `mods/<id>/docs/game-tests.md` listing every command and scenario and
+   what it proves ([how](test-harness.md#scripted-coverage)).
 7. Write the mod's game touchpoint map, `docs/upgrade-ksa/mods/<id>.md`, from the
    [touchpoint map format](upgrade-ksa/touchpoint-map-format.md), and list it in
    [the upgrade corpus index](upgrade-ksa/index.md) and [game subsystems](upgrade-ksa/game-subsystems.md).
 8. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
-   ([Releases](releases.md)), run the checks.
+   ([Releases](releases.md)), run the checks, and run every scenario in the game.
 9. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
 10. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
 

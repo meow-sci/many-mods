@@ -1,10 +1,10 @@
 ---
 type: Pointer
 title: Game test harness
-description: Where the shared ksa-agent in-game test harness lives and how a mod adopts it; details live in harness/docs.
+description: Where the shared ksa-agent in-game test harness lives, how a mod adopts it, and the scripted coverage (bridge commands, scenarios) every mod keeps; details live in harness/docs.
 tags: [harness, testing, mcp, agents]
 resource: ../harness/
-generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T15:20:00Z }
 status: stable
 ---
 
@@ -30,3 +30,28 @@ Details live with the code in the harness bundle, [harness/docs/index.md](../har
 [adopting.md](../harness/docs/adopting.md).
 
 It needs a local KSA installation to launch the game; building and its own checks do not.
+
+# Scripted coverage
+
+Every mod keeps its in-game verification scripted, so a KSA upgrade or a change is checked by running scenarios
+rather than by hand (AGENTS.md article 8, [agent maintenance](agent-maintenance.md) duty 9).
+
+* **Bridge commands** (`[AgentCommand("<prefix>.<verb>")]`, [adopting.md](../harness/docs/adopting.md) step 4):
+  a `<prefix>.state` that reports readiness (patches installed, shaders compiled, faults) and the counters a
+  test asserts on, and one command per player action that calls the same method the mod's own button or key
+  calls. Drive features through the mod, not the OS mouse: the harness pointer does not reliably hover world
+  objects, and `reflect.call` cannot build struct arguments. Keep commands thin and allocation-free on hot
+  paths; they ship in the mod but only run under the bridge.
+* **Scenarios** (`mods/<id>/tests/game/scenarios/*.json`, [HARNESS.md](../harness/docs/HARNESS.md#scenarios)):
+  one per feature area, each starting from a known state (spawn or land a test vehicle from
+  `mods/<id>/tests/game/vehicles/`, reset the mod's settings) so they run in any order; assert on state, and take
+  `shot` steps where the proof is visual. Leave the shared instance as found (settings, saves, crew).
+  Validate offline with `ksa-agent --mod <id> run <scenario> --check`, then live.
+* **Index**: `mods/<id>/docs/game-tests.md` lists each command and scenario, what it proves, what is still
+  manual and why, and the last live run (build, platform, result). The touchpoint map's "In-game acceptance"
+  names the scenario per item; bridge commands that read game state are touchpoints too.
+* **Upkeep**: a new or changed feature adds or extends its scenario in the same change; a check done by hand
+  that could be scripted is a missing scenario; a scenario that breaks on a new game build is triaged as a mod
+  break or a scenario that leaned on changed game behaviour ([upgrade procedure](upgrade-ksa/procedure.md)
+  step 6). Only one game runs per instance: author scenarios in parallel offline, run them live one mod after
+  another.
