@@ -57,6 +57,10 @@ for key, value in {"OutputType": "Exe", "TargetFramework": "net10.0", "ImplicitU
                    "Nullable": "enable", "EnableDefaultCompileItems": "false"}.items():
     ET.SubElement(properties, key).text = value
 items = ET.SubElement(project, "ItemGroup")
+# KSA.dll logs through Microsoft.Extensions.Logging, which the game ships from the ASP.NET Core shared framework and
+# the DLL snapshot leaves out; referencing that framework lets CI resolve it without an installed game.
+ET.SubElement(items, "FrameworkReference", Include="Microsoft.AspNetCore.App")
+ET.SubElement(properties, "MSBuildWarningsAsMessages").text = "MSB3277"
 for source in [
     "src/Capes/CapeGeometry.cs",
     "src/Capes/CapePoseCache.cs",
