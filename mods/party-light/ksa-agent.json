@@ -1,0 +1,8 @@
+// party-light's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod").
+// ksa-agent --mod party-light launch --build, then ksa-agent --mod party-light run party-light.
+{
+  "mods": [
+    { "id": "party-light", "solution": "PartyLight.slnx" }
+  ],
+  "vehicles": ["tests/game/vehicles"]
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A stock medium radial battery with one Party Light on its face. -->
+<VehicleSaveData Id="party-light-test" ActiveSequence="0">
+  <RootPartRef InstanceOf="CoreElectricalA_Prefab_RadialBatteryMediumV1A" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <PartRef InstanceOf="PartyLight" LocalInstanceId="2" Stage="0">
+      <Transform>
+        <Position X="0" Y="0" Z="-0.309" />
+        <Rotation X="0" Y="1.5708" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+    </PartRef>
+  </RootPartRef>
+</VehicleSaveData>

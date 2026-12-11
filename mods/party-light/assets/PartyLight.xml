@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <!-- The stock floodlight lamp's mesh and material, without the stock <Light> the game patches onto
+       CoreElectricalA_Subpart_FloodlightA: PartyLight is the only light this part has. -->
+  <SubPart Id="PartyLight_Lamp">
+    <Components>
+      <PartModel Key="Lamp">
+        <Mesh Ref="CoreElectricalA_Subpart_FloodlightA" />
+        <Material Ref="CoreElectricalA_Material" />
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="CoreElectricalA_Subpart_FloodlightA_VM" />
+      </MeshView>
+    </Components>
+  </SubPart>
+
+  <Part Id="PartyLight" DisplayName="Party Light">
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Lamp" Ref="PartyLight_Lamp" />
+    </SubParts>
+    <Connectors>
+      <!-- The back of the lamp; the lens faces +X. -->
+      <Connector Key="Back">
+        <Transform>
+          <Position X="-0.169" />
+          <Rotation Y="3.1416" />
+          <Scale X="0.5" Y="0.5" Z="0.5" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <SolidCuboidMass>
+        <Mass Kg="5" />
+        <LengthX M="0.337" />
+        <LengthY M="0.767" />
+        <LengthZ M="0.429" />
+      </SolidCuboidMass>
+    </InertMasses>
+    <Components>
+      <PartyLight R="255" G="0" B="200" Watts="100" />
+    </Components>
+  </Part>
+</Assets>

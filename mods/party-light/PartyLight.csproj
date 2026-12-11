@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.PartyLight</AssemblyName>
+    <RootNamespace>MeowSci.PartyLight</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Party Light: a coloured light part run by its own XML-defined part module.</Description>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>party-light</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan.Abstractions;Planet.Render.Core;BepuUtilities" />
+    <ModContent Include="assets/PartyLight.xml" />
+  </ItemGroup>
+</Project>

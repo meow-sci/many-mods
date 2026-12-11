@@ -1,0 +1,8 @@
+name = "party-light"
+description = "A coloured light part run by its own XML-defined part module"
+version = "0.1.0"
+author = "meow sci"
+assets = [ "PartyLight.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.PartyLight"
