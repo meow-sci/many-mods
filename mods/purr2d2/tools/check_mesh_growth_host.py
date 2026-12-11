@@ -63,8 +63,17 @@ for source in ["src/Rendering/NativeMeshGrowthHost.cs", "src/Rendering/NativeMes
                "src/Rendering/DedicatedMeshBufferAllocator.cs",
                "src/Core/SliceMeshArena.cs", "src/Core/SliceMeshGrowth.cs", "tests/MeshGrowthHostChecks.cs"]:
     ET.SubElement(items, "Compile", Include=str(root / source))
-for dll in host.glob("*.dll"):
-    if dll.stem.startswith(("System.", "Microsoft.")) or dll.stem in ("mscorlib", "netstandard"):
+# KSA 6067's thumbnail/frame paths resolve Microsoft.Extensions.Logging.Abstractions while Harmony
+# reads their IL; the reference snapshot omits it. KSA_DEPENDENCY_DIR (e.g. an installed game)
+# supplies only such non-framework Microsoft.Extensions assemblies missing from the snapshot.
+extra = Path(os.environ["KSA_DEPENDENCY_DIR"]).resolve() if os.environ.get("KSA_DEPENDENCY_DIR") else None
+candidates = list(host.glob("*.dll"))
+if extra is not None:
+    present = {dll.name for dll in candidates}
+    candidates += [dll for dll in extra.glob("Microsoft.Extensions.*.dll") if dll.name not in present]
+for dll in candidates:
+    if (dll.stem.startswith(("System.", "Microsoft.")) and not dll.stem.startswith("Microsoft.Extensions.")) \
+            or dll.stem in ("mscorlib", "netstandard"):
         continue
     dll = managed_reference(dll)
     if dll is None:
