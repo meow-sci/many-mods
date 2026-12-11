@@ -118,6 +118,10 @@ Logs, both sessions:
 - The only purr2d2 lines are the known networking report (see `ksa-6067-compatibility.md`) and "Quiet separation
   still overlapping" notes for touching fragments.
 
+After the menu moved into StarMap's Mods menu (same day, fresh launch): `smoke` 17/17, and Mods > purr2d2 opened by
+pointer shows Enabled, Kitten List, The Furce HUD, Big Fucking Laster 9000 HUD, Arrange HUD, Reset HUD layout and
+Settings. No scenario opens the menu yet.
+
 Found and fixed while writing these:
 
 - A click on a vessel part was refused with "Slice blocked: Terrain cannot be captured; point at a vessel, debris or

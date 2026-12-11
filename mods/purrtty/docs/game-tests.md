@@ -111,7 +111,9 @@ picture at its natural size from one upload.
 Windows last run on KSA 2026.12.7.6067: 2026-12-11 on Windows 11 (build 26300), harness instance at 1920x1080, profile
 `low`: smoke 12/12, terminal 29/29, world 37/37, kitty 112/112 (end: 0 images, 0 bytes, staging 0, pool 0) and
 profiler 69/69 steps passed; no `Harmony patch ... failed`, `in-world quad draw failed` or Vulkan validation
-line in the log. By hand: `flat-terminals-1` loads (8 parts), "Create In-Game Terminal" lists its 3 screens and
+line in the log. Rerun after the config moved to `KSA.Constants.DocumentsFolderPath` and the menu moved into
+StarMap's Mods menu: the same five pass with the same counts, `.purrTTY/purrtty.toml` is written inside the
+harness instance (the player's Documents copy untouched), and Mods > purrTTY shows the full menu. By hand: `flat-terminals-1` loads (8 parts), "Create In-Game Terminal" lists its 3 screens and
 puts a shell on one; status lights green when on, red with the portrait switched off. kittybrowser and htop were
 not run.
 

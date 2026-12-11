@@ -69,8 +69,9 @@ method=Toggle`) when that assertion fails.
 
 # Last live run
 
-2026-12-11, Windows 11, KSA 2026.12.7.6067, harness profile `low`, after a fresh launch. This run predates the move into
-StarMap's Mods menu: `menu` then worked the old top-level menu, and `smoke` logged that menu's header.
+2026-12-11, Windows 11, KSA 2026.12.7.6067, harness profile `low`, after a fresh launch. The table is the full run
+before the move into StarMap's Mods menu. After the move, the same day, `smoke` (35/35), `menu` (98/98, through
+Mods > Wobbly Windows) and `drag` (134/134) passed again on a fresh launch.
 
 | Scenario | Steps | Key numbers |
 | --- | --- | --- |
