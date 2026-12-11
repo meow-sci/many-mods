@@ -15,5 +15,9 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
   never in a mod-wide file. Influenced has no released players yet (Alex, 2026-12-09): change file layouts and
   settings to the end state wanted, with no shims for older data. Part addresses are `TreeChildren` then
   `SubParts` indices from the root.
+- Game touchpoints (Harmony targets, reflection, the decal pass) are mapped in
+  [docs/upgrade-ksa/mods/influenced.md](../../docs/upgrade-ksa/mods/influenced.md); keep its rows current with
+  every change (root article 10). A KSA upgrade starts there; the last review is
+  [docs/ksa-6067-compatibility.md](docs/ksa-6067-compatibility.md).
 - In-game checks: `ksa-agent --mod influenced launch --build`, then `run branding` (docs/game-tests.md). Game-free
   checks: `dotnet run -c Release --project mods/influenced/tests/Influenced.Tests`.

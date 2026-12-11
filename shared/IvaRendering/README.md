@@ -16,6 +16,14 @@ Game seams: `PartModel(PartModelModule.Template)` constructor (postfix), `PartMo
 `PartTree.UpdateRenderData` and `PartTree.ComposeRenderData` (prefix and finalizer), `PartTree.Modules`,
 `PartModelModule.PartModel.Template.Internal`, read by `PartTreeRenderData.Compose`. Check them on a KSA upgrade.
 
+Other readers of `Template.Internal` see what these classes clear. Since KSA 2026.12.7 (6005) the re-entry
+effects' voxeliser skips internal templates when it voxelises part meshes (`AeroVoxelSourceGatherer.GatherPartMeshes`,
+only when the "Part Meshes" debug source is picked; the default source is colliders), so in that mode, while
+`IvaForceRender` is on, cabin meshes are voxelised with the hull; they sit inside it, so the shape barely changes.
+`VehicleInteriorRender` clears its flags only while a tree composes, so the voxeliser never sees them cleared.
+Since the same build parts are lit by the deferred pass (`PbrMaterialRenderer`); revealed interiors go through
+the g-buffer like any hull part.
+
 In unscience the types are public (kitchen-sink.lib calls `IvaForceRender` across assemblies); in Floaty they are
 inside its own assembly. No assembly name is shipped by both mods, so the copies never meet. Each copy keeps its
 own state: with both mods installed, either one may clear a flag, and each restores only what it cleared.

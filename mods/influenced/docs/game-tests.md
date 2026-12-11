@@ -115,7 +115,9 @@ decal shader lit them with a per-triangle normal. They now take the game's pre-p
 (`shared/ProjectedDecals/README.md`). The same 48 RocketWerkz logos on the small capsule, photographed with the old
 and new build from the same camera, went from banded to smooth, and now also show the hull's panel ribs. Lighting
 48/48, branding 104/104, editor 153/153, window 37/37 and profiler 70/70 (0 bytes a frame) passed after it; the
-first profiler run caught 40 bytes a frame from `NormalTextureForSampling`, now looked up once.
+first profiler run caught 40 bytes a frame from `NormalTextureForSampling`, now looked up once. Since KSA 6067 the
+normals are the g-buffer's and `NormalTextureForSampling` allocates nothing, so it is read every frame
+([6067 review](ksa-6067-compatibility.md)).
 
 `tests/game/scenarios/lighting.json` brands the small capsule at Influencer level and photographs it at noon from
 the sunny and the shaded side, at sunset, at dusk and at night. The logos must take the hull's light: dark with it

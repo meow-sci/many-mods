@@ -96,7 +96,9 @@ building step 1 first loses nothing.
 ## Open questions to settle in the game before building
 
 * Does the editor light parts with the same `MeshIndirect` path (it sits ten sun radii out with its own
-  backdrop)? The decal lighting follows the hull either way, but the harness should compare.
+  backdrop)? The decal lighting follows the hull either way, but the harness should compare. Since KSA 6067
+  parts are lit by the deferred `PbrMaterial.frag` in both, but the editor runs no shadow pre-pass, so compare
+  the logos' shadow with the hull's there ([6067 review](ksa-6067-compatibility.md)).
 * Confirm that the `TreePath` of a design survives save, reload and launch unchanged (a harness test: save,
   load, launch and compare part templates along every path).
 * Which editor method handles the left click on a part. Place mode must take that click before the editor
