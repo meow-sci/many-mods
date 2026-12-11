@@ -6,8 +6,8 @@ depth and samples the image where that position falls inside the cube. Compiled 
 
 | File | What it is |
 | --- | --- |
-| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse, bindless texture id, alpha, brightness, UV scale (negative mirrors), the part of the image to draw (`UvRect`, zero = all of it) and a tint laid over it (`Tint`, w = amount, 0 = none) |
-| `DecalFrame.cs` | composes a `DecalDraw` from a surface point, normal, "up" hint, roll and size in a parent frame (a part, a body) |
+| `DecalDraw.cs` | one decal for one frame: decal-to-ego matrix and its inverse (or, wrapped, the hull cylinder's frame and `DecalWrap`), bindless texture id, alpha, brightness, UV scale (negative mirrors), the part of the image to draw (`UvRect`, zero = all of it) and a tint laid over it (`Tint`, w = amount, 0 = none) |
+| `DecalFrame.cs` | composes a `DecalDraw` from a surface point, normal, "up" hint, roll and size in a parent frame (a part, a body); `TryWrap` lays it round a cylinder instead; `TryCircleThroughOrigin` fits a hull's cross-section |
 | `DecalRenderer.cs` | the Vulkan pipeline and unit-cube buffers; `RecordPass` draws a span of `DecalDraw`s |
 | `DecalShaders.cs` | the GLSL, compiled at run time with the game's shader includes |
 | `DecalTextureCache.cs` | image upload and bindless registration by file path, with a retire queue; `UploadImage` for one-off textures (UI thumbnails; a GIF's first frame). By default a PNG is decoded on the main thread, downscaled to `maxDimension` (2048 by default; `NativeSize` keeps it as it is). `UseBuiltImages(cacheDirectory)` switches to background builds: `Resolve` answers `Loading` until the image is built (or read from the disk cache), and `AtlasOf` gives an animation's frame layout (Influenced uses this) |
@@ -45,6 +45,15 @@ Rules the pass relies on, worth keeping when changing it:
   corners square. `TryComposeOnSurface` with a part matrix lets the part's scale stretch and skew the decal.
 * A decal spans neighbouring parts and meshes freely: it paints whatever depth falls in its box, whatever the
   other meshes' orientation, and only fades surfaces turned more than about 78 degrees from it.
+* A flat decal cannot reach round a curved hull: projected along one normal, a hull turned edge-on to it gets
+  nothing, and a ring of flat panels shows that as a clean cut at a seam (Influenced's face on a 12-sided robot
+  head, 2026-12-10). `DecalFrame.TryWrap` lays the decal round a cylinder instead (a point on its axis and the
+  axis, in ego): `EgoToDecal` then leads to the cylinder's frame in radius units (axis +y, the anchor at +z = 1),
+  the shader unrolls each pixel to (angle from the anchor, height), turns and scales that onto the image with
+  `DecalWrap.Sheet`, keeps pixels within `DecalWrap.Thickness` radii of the cylinder, and judges facing against
+  the way out of the cylinder at that pixel. The image keeps its size in metres along the curve, its turn
+  relative to the axis and its flips; past all the way round it is cut. `DecalToEgo` stays the flat box (for
+  measuring).
 * Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
 * The pass runs before the sun bloom and the overall bloom, which add the sun's glare into the scene colour. In
   flight `Program.RenderGame` resolves twice, colour-only (`inResolveDepth: false`) after the translucent passes
@@ -67,10 +76,14 @@ Rules the pass relies on, worth keeping when changing it:
   lighting, follow it here; `mods/influenced/tests/game/scenarios/lighting.json` photographs noon, sunset, dusk
   and night to compare.
 
-* The push constants fill the 128 bytes Vulkan guarantees: the decal matrix (64), `uint` texture id, alpha,
-  brightness, the tint packed as RGBA8 (`uint`), and the image mapping as `uvMul`/`uvAdd` (flip and `UvRect`
-  folded together on the CPU). Anything more goes in a buffer, not the push block; `NormalCutoff` lives in the
-  shader for that reason.
+* The push constants fill the 128 bytes Vulkan guarantees: the ego → decal (or cylinder) matrix as three columns
+  (48), the box the cube is stretched over in that frame (`boxMin`/`boxMax`, 32; `boxMin.w` = the wrap's
+  thickness, 0 = flat), the wrap's sheet matrix (16), `uint` texture id, alpha, brightness, the tint packed as
+  RGBA8 (`uint`), and the image mapping as `uvMul`/`uvAdd` (flip and `UvRect` folded together on the CPU). The
+  decal → ego matrix is not sent: the vertex shader inverts the ego → decal one in float for the cube's
+  corners, where millimetres do not matter, while every pixel is tested against the matrix inverted in double
+  on the CPU. Anything more goes in a buffer, not the push block; `NormalCutoff` lives in the shader for that
+  reason.
 * The tint is mixed on a copy of the lit colour compressed to the screen's range and gamma (`ShownWhite`), not
   on the HDR value: a sunlit white is many times what the tonemap shows as white, so a plain 25 % mix left it
   white. Unscience never sets a tint.

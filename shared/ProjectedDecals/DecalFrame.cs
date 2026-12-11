@@ -135,6 +135,84 @@ internal static class DecalFrame
         return true;
     }
 
+    // A wrapped decal paints the hull within this many radii of the cylinder (half of it inside, half outside): a
+    // faceted hull's flat panels sit a few percent inside the circle through their corners, and a thin one leaves
+    // room for the radius measured from three points to be a little off.
+    private const double MinWrapThickness = 0.05;
+    private const double MaxWrapThickness = 0.5;
+
+    /// <summary>
+    /// Lays <paramref name="draw"/>, already composed flat (<see cref="TryComposeOnSurface"/>), round the cylinder
+    /// through <paramref name="anchorEgo"/> about the line through <paramref name="centreEgo"/> along
+    /// <paramref name="axisEgo"/>. The decal keeps its size in metres along the curve, its turn relative to the axis
+    /// and its flips; its depth sets how far in and out of the cylinder it reaches. All in ego.
+    /// </summary>
+    /// <returns>False when the cylinder is degenerate; <paramref name="draw"/> is then left flat.</returns>
+    internal static bool TryWrap(ref DecalDraw draw, double3 anchorEgo, double3 centreEgo, double3 axisEgo,
+        double width, double height, double depth)
+    {
+        var axisLength = axisEgo.Length();
+        if (!double.IsFinite(axisLength) || axisLength <= 0 || !(width > 0) || !(height > 0) || !(depth > 0))
+            return false;
+        var axisY = axisEgo / axisLength;
+        var radial = anchorEgo - centreEgo;
+        radial -= axisY * double3.Dot(radial, axisY);
+        var radius = radial.Length();
+        if (!double.IsFinite(radius) || radius <= 1e-6)
+            return false;
+        var axisZ = radial / radius;
+        var axisX = double3.Cross(axisY, axisZ);
+        var onAxis = anchorEgo - axisZ * radius;
+        var frameToEgo = double4x4.CreateScale(radius, radius, radius) * Basis(axisX, axisY, axisZ)
+                         * double4x4.CreateTranslation(onAxis);
+        if (!double4x4.Invert(frameToEgo, out var egoToFrame))
+            return false;
+
+        // The flat decal's right, measured round the cylinder from its tangent: the turn the image keeps.
+        var right = new double3(draw.DecalToEgo.X.X, draw.DecalToEgo.X.Y, draw.DecalToEgo.X.Z);
+        var turn = Math.Atan2(double3.Dot(right, axisY), double3.Dot(right, axisX));
+        if (!double.IsFinite(turn))
+            return false;
+        var cos = Math.Cos(turn);
+        var sin = Math.Sin(turn);
+
+        // The decal's half extents on the unrolled cylinder: round it (radians, at most all the way round) and along it.
+        var halfAngle = Math.Min(Math.PI, 0.5 * (width * Math.Abs(cos) + height * Math.Abs(sin)) / radius);
+        var halfHeight = 0.5 * (width * Math.Abs(sin) + height * Math.Abs(cos)) / radius;
+        var thickness = Math.Clamp(0.5 * depth / radius, MinWrapThickness, MaxWrapThickness);
+        var outer = 1 + thickness;
+        var inner = 1 - thickness;
+        var halfX = outer * Math.Sin(Math.Min(halfAngle, 0.5 * Math.PI));
+        var minZ = Math.Min(inner * Math.Cos(halfAngle), outer * Math.Cos(halfAngle));
+
+        draw.EgoToDecal = float4x4.Pack(in egoToFrame);
+        draw.Wrap = new DecalWrap
+        {
+            On = true,
+            BoxMin = new float4((float)-halfX, (float)-halfHeight, (float)minZ, (float)thickness),
+            BoxMax = new float4((float)halfX, (float)halfHeight, (float)outer, 0f),
+            // Decal x = (angle * cos + height * sin) * radius / width; y = (height * cos - angle * sin) * radius / height.
+            Sheet = new float4((float)(radius * cos / width), (float)(radius * sin / width),
+                (float)(-radius * sin / height), (float)(radius * cos / height)),
+        };
+        return true;
+    }
+
+    /// <summary>
+    /// The centre (<paramref name="cu"/>, <paramref name="cv"/>) of the circle through the origin and two points of a
+    /// plane: the hull's cross-section, from a surface point and two neighbours. False when the three are in a line.
+    /// </summary>
+    internal static bool TryCircleThroughOrigin(double u1, double v1, double u2, double v2, out double cu,
+        out double cv)
+    {
+        var det = 2 * (u1 * v2 - u2 * v1);
+        var a = u1 * u1 + v1 * v1;
+        var b = u2 * u2 + v2 * v2;
+        cu = (a * v2 - b * v1) / det;
+        cv = (u1 * b - u2 * a) / det;
+        return det != 0 && double.IsFinite(cu) && double.IsFinite(cv);
+    }
+
     /// <summary>Projects <paramref name="reference"/> onto the plane perpendicular to <paramref name="axisZ"/>.</summary>
     internal static bool TryTangent(double3 reference, double3 axisZ, out double3 tangent)
     {

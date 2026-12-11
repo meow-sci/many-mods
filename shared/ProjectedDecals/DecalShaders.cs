@@ -9,13 +9,18 @@ internal static class DecalShaders
 {
     /// <summary>
     /// The push block, spelled identically in both stages (Vulkan requires the layouts to match).
-    /// Each vec4 is one COLUMN of the row-vector 3×4 matrix — see <c>DecalRenderer.DecalPush</c>. 128 bytes, the Vulkan minimum: full.
+    /// Each e2d vec4 is one COLUMN of the row-vector 3×4 ego → frame matrix — see <c>DecalRenderer.DecalPush</c>.
+    /// The frame is the decal's unit box, or for a wrapped decal the hull's cylinder in radius units (axis +y, the
+    /// anchor at +z = 1). boxMin/boxMax bound, in that frame, what the decal can paint: the cube drawn. boxMin.w is
+    /// the wrapped decal's radial half-thickness (0 = flat); sheet is the 2×2 from the unrolled cylinder (angle,
+    /// height) to the decal's xy. 128 bytes, the Vulkan minimum: full.
     /// </summary>
     private const string PushBlock =
         """
         layout(push_constant) uniform Decal {
-            vec4 d2e0; vec4 d2e1; vec4 d2e2;
             vec4 e2d0; vec4 e2d1; vec4 e2d2;
+            vec4 boxMin; vec4 boxMax;
+            vec4 sheet;
             uint texId;
             float alpha;
             float brightness;
@@ -30,8 +35,9 @@ internal static class DecalShaders
         """;
 
     /// <summary>
-    /// Transforms the unit cube's corners into ego and projects them. Nothing is interpolated:
-    /// the fragment shader works entirely from the depth buffer and the push constants.
+    /// Stretches the unit cube over the frame's paint bounds, takes it to ego through the inverse of the ego → frame
+    /// matrix and projects it. Nothing is interpolated: the fragment shader works entirely from the depth buffer and
+    /// the push constants.
     /// </summary>
     internal const string Vertex =
         $$"""
@@ -45,9 +51,13 @@ internal static class DecalShaders
 
           void main()
           {
-              // Row-vector 3x4: each d2e row is a COLUMN of DecalToEgo, so this is float3.Transform.
-              vec4 p = vec4(inPos, 1.0);
-              vec3 ego = vec3(dot(dc.d2e0, p), dot(dc.d2e1, p), dot(dc.d2e2, p));
+              // frame = M * ego + c, with the rows of M and c packed in e2d (columns of the row-vector matrix).
+              // Inverted here, in float: only the cube's corners depend on it, and a few millimetres there move
+              // nothing (the fragment shader tests every pixel against the exact matrix the CPU inverted in double).
+              mat3 m = transpose(mat3(dc.e2d0.xyz, dc.e2d1.xyz, dc.e2d2.xyz));
+              vec3 c = vec3(dc.e2d0.w, dc.e2d1.w, dc.e2d2.w);
+              vec3 frame = mix(dc.boxMin.xyz, dc.boxMax.xyz, inPos + 0.5);
+              vec3 ego = inverse(m) * (frame - c);
               gl_Position = global.camera.viewProjection * vec4(ego, 1.0);
           }
           """;
@@ -166,12 +176,30 @@ internal static class DecalShaders
               if (z <= 0.0) discard;
 
               vec4 p4 = vec4(pEgo, 1.0);
-              vec3 pDec = vec3(dot(dc.e2d0, p4), dot(dc.e2d1, p4), dot(dc.e2d2, p4));
-              // Negated form so a NaN coordinate (a degenerate reconstruction) discards too.
-              if (!all(lessThanEqual(abs(pDec), vec3(0.5)))) discard;
-
-              // Decal +z in ego = row 2 of the row-vector matrix = the z of each packed column.
-              vec3 axisZ = normalize(vec3(dc.d2e0.z, dc.d2e1.z, dc.d2e2.z));
+              vec3 f = vec3(dot(dc.e2d0, p4), dot(dc.e2d1, p4), dot(dc.e2d2, p4));
+              // The point on the decal (xy in [-0.5, 0.5] inside it) and the direction the surface there should face.
+              // The tests are in negated form so a NaN coordinate (a degenerate reconstruction) discards too.
+              vec2 pDec;
+              vec3 axisZ;
+              if (dc.boxMin.w > 0.0)
+              {
+                  // Wrapped round the hull: f is in the cylinder's frame, radius units, axis +y, anchor at +z. The
+                  // decal is laid on the unrolled cylinder: (angle from the anchor, height) is the arc in metres
+                  // over the radius, and the sheet matrix turns and scales that onto the decal. Every panel round
+                  // the hull gets its own slice, and is judged against the way out of the cylinder where it is.
+                  if (!(abs(length(f.xz) - 1.0) <= dc.boxMin.w)) discard;
+                  vec2 unrolled = vec2(atan(f.x, f.z), f.y);
+                  pDec = vec2(dot(dc.sheet.xy, unrolled), dot(dc.sheet.zw, unrolled));
+                  axisZ = normalize(f.x * dc.e2d0.xyz + f.z * dc.e2d2.xyz);
+              }
+              else
+              {
+                  if (!(abs(f.z) <= 0.5)) discard;
+                  pDec = f.xy;
+                  // Decal +z in ego: row 2 of the ego -> decal matrix is that axis over the depth.
+                  axisZ = normalize(dc.e2d2.xyz);
+              }
+              if (!all(lessThanEqual(abs(pDec), vec2(0.5)))) discard;
 
               // The winding the derivatives produce is arbitrary, so orient the normal towards the
               // camera (the ego origin): a surface that is seen faces the camera. Then a box deeper
@@ -201,7 +229,7 @@ internal static class DecalShaders
               // reconstruction and the NDC convention without involving any art.
               if (dc.texId == 0xFFFFFFFFu)
               {
-                  vec2 cell = floor(pDec.xy * 8.0);
+                  vec2 cell = floor(pDec * 8.0);
                   float checker = mod(cell.x + cell.y, 2.0);
                   outColor = vec4(1.0, 0.0, 1.0, 0.35 + 0.3 * checker);
                   return;
@@ -209,7 +237,7 @@ internal static class DecalShaders
 
               // Sampler 0 is the bindless table's linear-clamped, full-mip sampler. uvMul and uvAdd carry the
               // image's v flip (row 0 is the top), a mirror (never the box) and the rect drawn (an animation frame).
-              vec4 texel = SAMPLE_TEXTURE(dc.texId, 0, pDec.xy * dc.uvMul + dc.uvAdd);
+              vec4 texel = SAMPLE_TEXTURE(dc.texId, 0, pDec * dc.uvMul + dc.uvAdd);
               if (texel.a < 0.004) discard;
 
               vec3 lit = LightDecal(pow(texel.rgb, vec3(2.2)), pEgo, n) * dc.brightness;
