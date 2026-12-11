@@ -25,9 +25,13 @@ internal static class CanopyProjectionShaders
     private const string StaticVertex = "Model.vert";
     private const string SkinnedVertex = "Model_Skinned.vert";
     private const string PbrFragment = "ModelPbr.frag";
+    // KSA 6067 (6041/6042): in the main viewport an AnimatedRenderable with a pre-pass renderer (the canopy's
+    // MeshRendererSkinnedPrePassTwoSided) is drawn only by the g-buffer pre-pass, ModelNormal.frag, and lit by
+    // PbrMaterial.frag; forward ModelPbr.frag still shades secondary viewports. Both must project.
+    private const string NormalFragment = "ModelNormal.frag";
     private const string LayoutSourceId = "ModelPbrFrag";
 
-    private static readonly string[] ShaderIds = { "ModelVert", "ModelSkinnedVert", LayoutSourceId };
+    private static readonly string[] ShaderIds = { "ModelVert", "ModelSkinnedVert", LayoutSourceId, "ModelNormalFrag" };
     // Fragment shaders that KSA also pairs with ModelSkinnedVert (skinned pre-pass, kitten eyes). The
     // patched vertex shader joins their pipelines, so their declared sets must agree with ModelPbr.frag.
     private static readonly string[] PartnerFragmentIds = { "ModelNormalFrag", "ModelTranslucentFrag" };
@@ -43,6 +47,7 @@ internal static class CanopyProjectionShaders
 
     private static bool _skinnedVertexCompiled;
     private static bool _pbrFragmentCompiled;
+    private static bool _normalFragmentCompiled;
     private static CanopyDescriptorSets _descriptorSets;
 
     internal static bool Available { get; private set; }
@@ -54,6 +59,7 @@ internal static class CanopyProjectionShaders
         LastError = null;
         _skinnedVertexCompiled = false;
         _pbrFragmentCompiled = false;
+        _normalFragmentCompiled = false;
         Available = ValidateSources();
         if (!Available)
         {
@@ -74,6 +80,7 @@ internal static class CanopyProjectionShaders
         SourceCache.Clear();
         _skinnedVertexCompiled = false;
         _pbrFragmentCompiled = false;
+        _normalFragmentCompiled = false;
         harmony.Unpatch(FromFile, FromFilePatch);
         harmony.Unpatch(SetShaderFromMod, SetShaderFromModPatch);
         Program.RendererRebuildNeeded = true;
@@ -84,13 +91,13 @@ internal static class CanopyProjectionShaders
     {
         if (!Available)
             throw new InvalidOperationException(LastError ?? "Full-canopy projection shaders are unavailable on this KSA build.");
-        if (!_skinnedVertexCompiled || !_pbrFragmentCompiled)
+        if (!_skinnedVertexCompiled || !_pbrFragmentCompiled || !_normalFragmentCompiled)
             throw new InvalidOperationException("Full-canopy projection shaders have not reached the active flight renderer. Check the console for shader rebuild errors.");
     }
 
     /// <summary>
     /// Stock model pipelines normally reuse cached ShaderReference modules when rebuilt. Force only
-    /// our three targets through CompileVariantWithCustomOptions so FromFilePrefix can transform them.
+    /// our four targets through CompileVariantWithCustomOptions so FromFilePrefix can transform them.
     /// </summary>
     private static void SetShaderFromModPrefix(string modId, ref bool useCustomOptions)
     {
@@ -116,6 +123,7 @@ internal static class CanopyProjectionShaders
             string name = Path.GetFileName(filePath);
             if (name.Equals(SkinnedVertex, StringComparison.OrdinalIgnoreCase)) _skinnedVertexCompiled = true;
             if (name.Equals(PbrFragment, StringComparison.OrdinalIgnoreCase)) _pbrFragmentCompiled = true;
+            if (name.Equals(NormalFragment, StringComparison.OrdinalIgnoreCase)) _normalFragmentCompiled = true;
             Console.WriteLine($"free-fallin: compiled full-canopy shader {name}");
             return false;
         }
@@ -128,7 +136,7 @@ internal static class CanopyProjectionShaders
     }
 
     /// <summary>
-    /// Derives the texture/material sets from the live ModelPbr.frag and pre-patches all three targets.
+    /// Derives the texture/material sets from the live ModelPbr.frag and pre-patches all four targets.
     /// Any failure leaves Available false, so no prefix is installed and every stock shader is untouched.
     /// </summary>
     private static bool ValidateSources()
@@ -176,7 +184,8 @@ internal static class CanopyProjectionShaders
         string name = Path.GetFileName(path);
         return name.Equals(StaticVertex, StringComparison.OrdinalIgnoreCase)
                || name.Equals(SkinnedVertex, StringComparison.OrdinalIgnoreCase)
-               || name.Equals(PbrFragment, StringComparison.OrdinalIgnoreCase);
+               || name.Equals(PbrFragment, StringComparison.OrdinalIgnoreCase)
+               || name.Equals(NormalFragment, StringComparison.OrdinalIgnoreCase);
     }
 
     private static byte[] GetPatchedSource(string path)
@@ -195,6 +204,7 @@ internal static class CanopyProjectionShaders
             StaticVertex => CanopyShaderSource.PatchStaticVertex(source),
             SkinnedVertex => CanopyShaderSource.PatchSkinnedVertex(source, _descriptorSets),
             PbrFragment => CanopyShaderSource.PatchFragment(source),
+            NormalFragment => CanopyShaderSource.PatchFragment(source, NormalFragment),
             _ => throw new InvalidOperationException($"Unsupported shader target '{name}'.")
         };
         return new UTF8Encoding(false).GetBytes(patched);

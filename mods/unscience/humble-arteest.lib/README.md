@@ -1,8 +1,25 @@
 # Humble Arteest — KSA Part Painting & Visual Effects Mod
 
+## KSA 6067 compatibility
+
+Two Vehicle Paint fixes for KSA 2026.12.7.6067 (verified offline: Release build and the game-free suites; no
+in-game run yet):
+
+- **Paint bits 14–31.** 6016 took `StateBitFlag` bit 13 for `RECEIVES_REFLECTION_PROBE`, so unpainted parts on a
+  vessel with a reflection probe decoded as near-black paint. `PaintBitShift` is now 14; the game uses bits 0–13.
+  Saved colours are floats and their records are unchanged.
+- **Deferred shading.** 6041/6042 take main-viewport part albedo from the opaque pre-pass `MeshNormalIndirect.frag`
+  (`PrePassIndirectFrag`) into the g-buffer, lit by `PbrMaterial.frag`; forward `MeshIndirect.frag` now only draws
+  secondary viewports, crew portraits and reflection probes. Paint was invisible in the main view. The patched
+  targets are `MeshNormalIndirect.frag` and `MeshIndirect.frag` (both required) plus `MeshIndirectRaytraced.frag`
+  (optional), on the same `vec3 sampledColor` anchor.
+
+See [ksa-6067-compatibility.md](../docs/ksa-6067-compatibility.md) and
+[character-and-materials](../docs/scope/character-and-materials.md#ksa-5949--6067-verification-2026-12-11).
+
 ## KSA 5801 compatibility
 
-Vehicle Paint now encodes 6:6:6 sRGB in StateBitFlag bits 13–30, preserving native habitat highlight bits 11/12. VehiclePaintShaderSource is the pure production transform used by both runtime and managed CURRENT-GLSL checks. Saved floating RGB values and record versions stay unchanged; native appearance remains pending.
+Vehicle Paint now encodes 6:6:6 sRGB in StateBitFlag bits 13–30 (14–31 since 6067, see above), preserving native habitat highlight bits 11/12. VehiclePaintShaderSource is the pure production transform used by both runtime and managed CURRENT-GLSL checks. Saved floating RGB values and record versions stay unchanged; native appearance remains pending.
 
 See [upgrade evidence and native acceptance](../docs/plans/KSA_5801_UPGRADE.md).
 
@@ -29,8 +46,8 @@ the approach matched to its rendering path:
 
 | Object Type | Shader Path | Per-instance data | How we color it |
 |---|---|---|---|
-| Vehicle parts (static) | `MeshIndirect.{vert,frag}`, `ENABLE_EMISSIVE`+`ENABLE_THIN_FILM` variant | `PartModel.PerInstanceData` | Free bits of `StateBitFlag` + patched fragment shader |
-| Vehicle parts (dynamic) | `MeshIndirect.{vert,frag}`, `ENABLE_TEMPERATURE`+`ENABLE_THIN_FILM` variant | `PartModelDynamic.PerInstanceData` | Same, plus the game's own `Temperature` for glow |
+| Vehicle parts (static) | `MeshIndirect.vert` + `MeshNormalIndirect.frag` (main-view g-buffer pre-pass since 6067) / `MeshIndirect.frag` (secondary views, portraits, probes), `ENABLE_EMISSIVE`+`ENABLE_THIN_FILM` variant | `PartModel.PerInstanceData` | Free bits of `StateBitFlag` + patched fragment shader |
+| Vehicle parts (dynamic) | as static, `ENABLE_TEMPERATURE`+`ENABLE_THIN_FILM` variant | `PartModelDynamic.PerInstanceData` | Same, plus the game's own `Temperature` for glow |
 
 > **Shader-merge note (KSA rev 4693+).** The separate `DynamicMeshIndirect` shader no longer exists —
 > it was merged into a single, feature-gated `MeshIndirect.{vert,frag}` whose behaviour is selected at
@@ -74,11 +91,11 @@ The swap was inert.
 
 ### How it works now
 
-**Transport: the free bits of `StateBitFlag`.** The game writes only bits **0..12** of that field.
+**Transport: the free bits of `StateBitFlag`.** The game writes only bits **0..13** of that field.
 KSA 5482 defines them in `PartTreeRenderData.StateBit`: highlighted, grabbed, fake-translucent,
 selected, no-celestial-shadows, no-planet-shine, no-emissive, add-emissive-color, selected-connected,
-selected-disconnected and highlight-green. KSA 5801 also uses bits 11/12 for yellow/purple habitat highlights. Bits **13..30** carry 18 bits, which
-carries a 6:6:6 sRGB color. `StateBitFlag` lives at offset 64 in *every* `PerInstanceData` variant
+selected-disconnected and highlight-green. KSA 5801 also uses bits 11/12 for yellow/purple habitat highlights, and KSA 6016 bit 13 for
+`RECEIVES_REFLECTION_PROBE`. Bits **14..31** carry 18 bits, which carries a 6:6:6 sRGB color. `StateBitFlag` lives at offset 64 in *every* `PerInstanceData` variant
 (static, dynamic, glass) and is already forwarded to every part fragment shader as the
 `inStateFlags`@location 4 varying.
 
@@ -90,13 +107,13 @@ That single choice removes almost all the fragility:
 - no varying-location collisions with `outEmissiveColor`/`outTfiThickness`/`outTemperature`/`outWetness` (locations 5–10)
 - the same encoding works for every `ENABLE_*` variant, and survives the raytraced path (`RayTraceInstance.StateFlags` is an `int`)
 
-The cost is color resolution: 7 bits per channel (128 steps, quantized in **sRGB** so the steps are
+The cost is color resolution: 6 bits per channel (64 steps, quantized in **sRGB** so the steps are
 perceptually even; the shader converts to linear).
 
 **Injection: a prefix on `ShaderModuleUtils.FromFile`.** Every shader compile in the game — including
 every per-variant part-pipeline compile — funnels through
 `RenderCore.ShaderModuleUtils.FromFile(Device, string filePath, out VkShaderStageFlags, CompileOptions?)`.
-The prefix checks the file name; for `MeshIndirect.frag` and `MeshIndirectRaytraced.frag` it compiles a
+The prefix checks the file name; for `MeshNormalIndirect.frag`, `MeshIndirect.frag` and `MeshIndirectRaytraced.frag` it compiles a
 patched source **string** via `ShaderModuleUtils.FromString`, passing:
 
 - the caller's own `CompileOptions` untouched — so all `ENABLE_*` defines and the include callback still apply
@@ -122,7 +139,8 @@ PartModelRenderer upload + vkCmdDrawIndexedIndirect   (unmodified)
     ▼
 MeshIndirect.vert                               (unmodified — forwards outStateFlags@4)
     ▼
-MeshIndirect.frag / MeshIndirectRaytraced.frag  ← PATCHED: unpack bits 13..30, blend into sampledColor
+MeshNormalIndirect.frag (main-view g-buffer albedo, 6067+) /
+MeshIndirect.frag / MeshIndirectRaytraced.frag  ← PATCHED: unpack bits 14..31, blend into sampledColor
 ```
 
 KSA 5482 removed `PartModelModule.UpdateRenderData` and `PartModelDynamicModule.UpdateRenderData`.
@@ -149,9 +167,9 @@ Anchored on the albedo sample — matched as *the first line beginning `vec3 sam
 ```glsl
     vec3 sampledColor = gammaToLinear(texture(sampler2D(globalTextures[drawData.diffuseTextureIndex], textureSampler), inUv).xyz);
 
-    // --- humble-arteest: per-instance paint, packed into state-flag bits 13..30 ---
+    // --- humble-arteest: per-instance paint, packed into state-flag bits 14..31 ---
     {
-        uint hbPaintPacked = inStateFlags >> 13u;
+        uint hbPaintPacked = inStateFlags >> 14u;
         if (hbPaintPacked != 0u)
         {
             vec3 hbPaintColor = gammaToLinear(vec3(
@@ -209,7 +227,7 @@ it, so windows stay clear.
   dynamic slots take part identity from `Module<T>.Parent`
 - **`PartTreeRenderData.EnsureBuilt(PartTree, ulong)`** / **`InvalidateStates()`** — cache rewrite after a paint change
 - **`Program.RendererRebuildNeeded`** — deferred renderer rebuild
-- **`ModLibrary.Get<ShaderReference>("MeshIndirectFrag").ModPath`** — pre-flight anchor check only
+- **`ModLibrary.Get<ShaderReference>("PrePassIndirectFrag" / "MeshIndirectFrag" / "MeshIndirectRaytracedFrag").ModPath`** — pre-flight anchor check only (the first two required)
 - **`Program.Editor`**, **`VehicleEditor.EditingSpace.Parts` / `.UnattachedPartTrees`**, **`PartTree.Parts`** — editor paint targets
 
 ### What could break and how to fix it
@@ -269,7 +287,7 @@ We simply override the Temperature value before it reaches the GPU, giving expli
 
 ```
 float4x4 ModelMatrix      64 bytes
-int      StateBitFlag      4 bytes  ← Vehicle Paint uses bits 13..30 here; do not write the low bits
+int      StateBitFlag      4 bytes  ← Vehicle Paint uses bits 14..31 here; do not write the low bits
 float    Temperature       4 bytes  ← we override this
 float    TfiThickness      4 bytes  ← we override this
 float    Wetness           4 bytes  ← game-used (ENABLE_WETNESS); do NOT write
@@ -277,7 +295,8 @@ float    Wetness           4 bytes  ← game-used (ENABLE_WETNESS); do NOT write
 
 ### What Temperature Does in the Shader
 
-The merged `MeshIndirect` shader (`ENABLE_TEMPERATURE` variant) uses Temperature to:
+The merged `MeshIndirect` shader (`ENABLE_TEMPERATURE` variant; since 6067 also the main-view pre-pass
+`MeshNormalIndirect.frag`, which adds the glow to the g-buffer colour target) uses Temperature to:
 1. Sample a color from a temperature lookup table (LUT) texture
 2. Add the LUT color as emissive lighting
 3. Higher Temperature values → more intense glow (cool blue → orange → bright white)
@@ -348,15 +367,16 @@ under `ksa-game-assemblies/current/decomp` and `.../current/Content`. Line numbe
 |------|---------------|
 | `KSA/PartModel.cs` | `PerInstanceData` layout (:383-394), public wrappers and private submission (:459-490) |
 | `KSA/PartModelDynamic.cs` | Dynamic `PerInstanceData` (:393-404), public wrappers and private submission (:463-481; Engine Emissive) |
-| `KSA/PartTreeRenderData.cs` | **`StateBit` bit map** (:196-219), `InvalidateStates` (:323), `EnsureBuilt` (:444), `WriteDynamicState` (:1088), `WriteState` (:1210), `Compose` (:1258) |
+| `KSA/PartTreeRenderData.cs` | **`StateBit` bit map** (:202-231 @6067, bit 13 `RECEIVES_REFLECTION_PROBE`), `InvalidateStates` (:323), `EnsureBuilt` (:444), `WriteDynamicState` (:1088), `WriteState` (:1210), `Compose` (:1258) |
 | `KSA/PartModelDynamicModule.cs` | Dynamic module with Temperature/TFI |
 | `KSA/KittenRenderable.cs` | `VisorMesh.Draw(view)` (:370) — the visor transpiler match |
 | `KSA/PartModelRenderer.cs` | `ColorData.BuildPipelineModel/Dynamic` — which `ENABLE_*` defines each pipeline uses |
 | `KSA/ShaderReference.cs` | `CompileVariantWithCustomOptions()` — why `.Shader` swapping is inert |
 | `RenderCore/ShaderModuleUtils.cs` | `FromFile` (:115) / `FromString` (:77) — the interception seam |
 | `KSA/Program.cs` | `RendererRebuildNeeded` (:430), consumed in `PrepareFrame` (:2141) |
-| `Content/Core/Shaders/Mesh/MeshIndirect.frag` | Paint anchor (:114) and the `inStateFlags` bit tests (:308-353) |
-| `Content/Core/Shaders/Mesh/MeshIndirectRaytraced.frag` | Same anchor (:156) for the IVA raytraced path |
+| `Content/Core/Shaders/Mesh/MeshNormalIndirect.frag` | Main-view paint anchor (:89 @6067; albedo to `GBUFFER_ALBEDO_TARGET` :236) |
+| `Content/Core/Shaders/Mesh/MeshIndirect.frag` | Paint anchor (:109 @6067) and the `inStateFlags` bit tests (bit 13 probe flag :271) |
+| `Content/Core/Shaders/Mesh/MeshIndirectRaytraced.frag` | Same anchor (:158 @6067) for the IVA raytraced path |
 | `Content/Core/Shaders/Common/Shared.glsl` | `gammaToLinear` (:203), `unpackRGB` (:50) |
 
 ---

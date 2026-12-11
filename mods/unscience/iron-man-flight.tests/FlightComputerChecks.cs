@@ -184,7 +184,7 @@ internal static class FlightComputerChecks
             var parameters = method.GetParameters();
             object?[] args = parameters.Select(parameter => parameter.ParameterType == typeof(IEnumerable<CodeInstruction>)
                 ? (object)new[] { new CodeInstruction(OpCodes.Ret) }
-                : parameter.ParameterType == typeof(MethodBase) ? AccessTools.Method(typeof(GaugeCanvas), nameof(GaugeCanvas.IsContextVisible))
+                : parameter.ParameterType == typeof(MethodBase) ? AccessTools.Method(typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleInAll))
                 : null).ToArray();
             bool rejected = false;
             try { ((IEnumerable<CodeInstruction>)method.Invoke(null, args)!).ToArray(); }

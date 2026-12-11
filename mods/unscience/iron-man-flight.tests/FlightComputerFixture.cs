@@ -91,13 +91,17 @@ public class GaugeCanvas
     public List<GaugeVisibilityFlag> VisibleInContext = new();
     public bool Enabled = true;
 
+    // KSA 6067 shape: the instance check delegates to the static IsVisibleInAll, which GaugeComponent shares.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public bool IsContextVisible()
+    public bool IsContextVisible() => IsVisibleInAll(VisibleInContext);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static bool IsVisibleInAll(List<GaugeVisibilityFlag> contexts)
     {
-        if (VisibleInContext.Count == 0) return true;
+        if (contexts.Count == 0) return true;
         Vehicle? controlledVehicle = Program.ControlledVehicle;
         if (controlledVehicle == null) return false;
-        foreach (GaugeVisibilityFlag item in VisibleInContext)
+        foreach (GaugeVisibilityFlag item in contexts)
         {
             bool flag = item switch
             {

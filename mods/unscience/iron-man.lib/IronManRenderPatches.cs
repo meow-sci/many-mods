@@ -57,6 +57,9 @@ internal static class IronManRenderPatches
         foreach (var vehicle in Program.VehiclesInFrame)
         {
             if (vehicle is not KittenEva kitten || !HasEquipmentData(kitten)) continue;
+            // KSA 6067 (6016): vessel reflection probes render from inside the followed vehicle and skip it
+            // (Program.ExcludedFromViewport -> VesselReflectionProbe.Excludes); keep its equipment out too.
+            if (viewport.Is(ViewportType.ReflectionProbe) && ReferenceEquals(viewport.GetCamera().Following, kitten)) continue;
             var previous = _earlyVehicle;
             try
             {

@@ -32,7 +32,9 @@ public static class IronManFlightComputerPatches
             il.Emit(OpCodes.Ret);
             _basePolicy = method.CreateDelegate<Func<Vehicle, Enum, bool>>();
 
-            Patch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsContextVisible), nameof(ReplaceEvaContext));
+            // KSA 6067 moved the EVA/Vehicle context switch from GaugeCanvas.IsContextVisible into the static
+            // IsVisibleInAll, which canvases and (new) per-component GaugeComponent.IsContextVisible share.
+            Patch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleInAll), nameof(ReplaceEvaContext));
             Patch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.IsDisabled), nameof(ReplaceButtonPolicy));
             Patch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.PackData), nameof(ReplaceButtonPolicy));
             _applied = true;
@@ -49,7 +51,7 @@ public static class IronManFlightComputerPatches
     {
         _applied = false;
         _basePolicy = null;
-        Unpatch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsContextVisible), nameof(ReplaceEvaContext));
+        Unpatch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleInAll), nameof(ReplaceEvaContext));
         Unpatch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.IsDisabled), nameof(ReplaceButtonPolicy));
         Unpatch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.PackData), nameof(ReplaceButtonPolicy));
     }

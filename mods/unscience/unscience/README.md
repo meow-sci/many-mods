@@ -248,9 +248,25 @@ the vehicle editor is open.
 
 ## KSA compatibility
 
-The current checkout targets **KSA 2026.11.25.5949**, diffed from 5901.
-The build, 22 managed suites, metadata/source checks and bootstrap harness pass; native acceptance
-is pending. See [5949 upgrade report](../docs/plans/KSA_5949_UPGRADE.md).
+The current checkout targets **KSA 2026.12.7.6067**, diffed from 5949.
+The build, 22 managed suites, real-DLL upgrade checks and the cooler native checks pass; in-game acceptance
+is pending. See the [6067 compatibility review](../docs/ksa-6067-compatibility.md).
+
+- **Blinky**, **Its So Shiny** and Kitchen Sink **capsule glass** work again: a game change had stopped the shared
+  part render filter from installing. Selection outlines stay on the right parts when some are hidden.
+- **Vehicle Paint** shows in the main view again (KSA now shades parts in a deferred pass), and unpainted parts no
+  longer turn dark on vessels with cubemap reflections.
+- **Iron Man** installs again (its flight-computer gauge patch found nothing to change), and its equipment no
+  longer shows inside its own reflections.
+- **Free Fallin** Full Canopy projection shows in the main view again.
+- **Pebbles** source-colour clutter keeps its colours next to stock clutter on the same planet.
+- **Thug Life** sunglasses no longer appear in the wearer's own hull reflections; changing anti-aliasing hides
+  them until KSA restarts instead of drawing into an incompatible pass.
+- **Hot Pursuit** camera feeds larger than the game window are scaled down to fit, keeping their aspect.
+- **Beverage Cooler** still holds 12 meals and 2 CO2 canisters (KSA packs meals more densely now).
+- **Blinky** grids on a probe without signal (Require Signal) stay dark instead of flickering.
+
+Earlier (5949) changes:
 
 - **Iron Man** works again on 5949: a game change had stopped all of its patches from installing,
   which would also have let a world load drop equipment from custom anchors.
@@ -272,8 +288,6 @@ Earlier (5901) changes:
   and re-saving on 5901 without this fix cannot be recovered.
 - **Pebbles** Apply, Restore and save-load replay work again on 5901.
 - **You Didn't See Anything** hides the new Crew Clock along with the stock gauges.
-- **Wing Walker** seats and standing mounts are command points: an able rider can fly the vessel
-  (5901 only counts crew in a control part's own compartment), with "Control from here" in the part menu.
 - An incapacitated Iron Man kitten keeps any Auto attitude/burn running and cannot cancel it.
 
 Earlier (5801) changes:

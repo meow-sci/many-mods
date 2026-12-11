@@ -258,6 +258,11 @@ public static partial class BlinkyGridManager
 
     private static void EnsureVehicleIgnited(Vehicle vehicle)
     {
+        // KSA 6067 (6054): with Require Signal on, an uncrewed probe without signal is limited to
+        // AttitudeOnly/UploadedBurnsOnly and the game posts MainEngineShutdown every control update
+        // (Vehicle.HoldWithoutSignal). Re-igniting would fight it and flicker the grid, so a grid without
+        // signal stays dark like any other engine. Vehicles with no control module (None) are unchanged.
+        if (vehicle.Authority is ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly) return;
         vehicle.SetEnum(VehicleEngine.MainIgnite);
     }
 

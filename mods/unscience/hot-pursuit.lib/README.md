@@ -27,6 +27,12 @@ maximum; they are allocated per slot, not per lease. It still omits the `Particl
 `VolumetricExhaustRenderer`, ocean, part-glass and overall-bloom passes. Engine plumes and generic particles are therefore not available in these feeds; the game-owned
 passes bind main-camera targets/resources and are intentionally not re-injected by this library.
 
+Since KSA 6067 (rev 6021) stock fits every secondary viewport inside the main game window. Hot Pursuit
+sizes its leased viewports itself, so `FitToGame` applies the same `ViewportEx.FitWithin(size,
+ViewportRegistry.MainViewport.Size)` when it configures or resizes a feed: the aspect ratio is kept and a feed
+larger than the game window shrinks (smaller feeds are never enlarged). The registry now also holds up to six
+reflection-probe viewports (`MAX_VIEWPORTS` 14), but there are still four secondary slots to lease.
+
 See [`../hot-pursuit/README.md`](../hot-pursuit/README.md) for features, user controls, limitations,
 and the four-slot shared-pool constraint. Game integration details and update risks are cataloged in
 [`../scope/camera.md`](../docs/scope/camera.md).

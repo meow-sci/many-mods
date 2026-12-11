@@ -46,7 +46,7 @@ public sealed partial class HumbleArteestSubmod : ISubmod, MeowSci.KsaAbstractio
             "Overrides the Temperature field on dynamic engine parts to control\n" +
             "their emissive glow. Uses the game's existing per-instance Temperature\n" +
             "data path — no shader modifications needed.\n\n" +
-            "Temperature drives the ENABLE_TEMPERATURE variant of MeshIndirect.frag\n" +
+            "Temperature drives the ENABLE_TEMPERATURE variant of the part shaders\n" +
             "and its heat lookup table, making engines glow from cool to hot.");
         ImGui.Spacing();
         ImGui.Spacing();

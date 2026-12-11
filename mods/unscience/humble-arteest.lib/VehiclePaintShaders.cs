@@ -24,18 +24,27 @@ namespace MeowSci.HumbleArteestLib;
 public static class VehiclePaintShaders
 {
     /// <summary>Fragment shaders that render vehicle parts and receive the paint snippet.</summary>
+    /// <remarks>KSA 6067 (6041/6042) moved the main viewport to deferred shading: part albedo now comes
+    /// from the opaque pre-pass (<c>MeshNormalIndirect.frag</c> writes <c>GBUFFER_ALBEDO_TARGET</c>) and is
+    /// lit by <c>PbrMaterial.frag</c>. Forward <c>MeshIndirect.frag</c> still draws parts in secondary
+    /// viewports, crew portraits and reflection-probe faces, so both are required.</remarks>
     private static readonly string[] TargetFileNames =
     {
-        "MeshIndirect.frag",          // raster part pipeline (static + dynamic variants)
+        "MeshNormalIndirect.frag",    // opaque pre-pass / g-buffer albedo (main viewport, flight + editor)
+        "MeshIndirect.frag",          // forward raster part pipeline (secondary viewports, probes, portraits)
         "MeshIndirectRaytraced.frag", // IVA raytraced part pipeline
     };
 
     /// <summary>ShaderReference ids matching <see cref="TargetFileNames"/>, used for pre-flight checks.</summary>
     private static readonly string[] TargetShaderIds =
     {
+        "PrePassIndirectFrag",
         "MeshIndirectFrag",
         "MeshIndirectRaytracedFrag",
     };
+
+    /// <summary>Targets before this index are required; the raytraced one is optional.</summary>
+    private const int RequiredTargets = 2;
 
     private static readonly Dictionary<string, byte[]> SourceCache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -70,11 +79,11 @@ public static class VehiclePaintShaders
                 + $"global={VehiclePaint.GlobalEnabled} parts={VehiclePaint.PaintedPartCount} templates={VehiclePaint.PaintedTemplates.Count}");
         VehiclePaintPatches.LogDiagnostics();
 
-        // The raster shader is required; the raytraced one is optional (it only matters in IVA with
-        // raytracing on), so a failure there is logged but does not block painting.
+        // The deferred pre-pass and forward raster shaders are required; the raytraced one is optional
+        // (it only matters in IVA with raytracing on), so a failure there is logged but does not block painting.
         for (int i = 0; i < TargetShaderIds.Length; i++)
         {
-            bool required = i == 0;
+            bool required = i < RequiredTargets;
             var path = TryResolveShaderPath(TargetShaderIds[i]);
 
             if (path != null && BuildPatchedSource(path) != null)

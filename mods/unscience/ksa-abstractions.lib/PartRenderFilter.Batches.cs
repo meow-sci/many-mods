@@ -94,6 +94,7 @@ public static partial class PartRenderFilter
                         ShouldHideStaticModel(_staticModel!(batch)))) continue;
                 Compact(data.InstanceList, start, count);
                 Compact(data.DentInstanceList, start, count);
+                RemapSelected(data.SelectedInstances, start, count);
             }
         }
         catch (Exception ex) { Fault(ex); }
@@ -136,6 +137,7 @@ public static partial class PartRenderFilter
                 if (!MarkHidden(_dynamicParts!(batch), count, data.InstanceList.Count - start)) continue;
                 Compact(data.InstanceList, start, count);
                 Compact(data.DentInstanceList, start, count);
+                RemapSelected(data.SelectedInstances, start, count);
             }
         }
         catch (Exception ex) { Fault(ex); }
@@ -209,6 +211,29 @@ public static partial class PartRenderFilter
             range[write++] = range[read];
         }
         list.RemoveRange(start + write, count - write);
+    }
+
+    /// <summary>KSA 6067 (5955) records selected parts as indices into <c>InstanceList</c>
+    /// (<c>ViewportData.SelectedInstances</c>, read by <c>PartSelectedRenderer.AddMaskDraws</c> for
+    /// <c>MeshSelectedMask.frag</c>). After compaction, drop the hidden slots of this range and shift the
+    /// kept ones down so the outline still lands on the right instance (and never past the list).</summary>
+    private static void RemapSelected(List<int> selected, int start, int count)
+    {
+        int write = 0;
+        for (int read = 0; read < selected.Count; read++)
+        {
+            int index = selected[read];
+            int relative = index - start;
+            if (relative >= 0 && relative < count)
+            {
+                if (_hidden[relative]) continue;
+                int hiddenBefore = 0;
+                for (int j = 0; j < relative; j++) if (_hidden[j]) hiddenBefore++;
+                index -= hiddenBefore;
+            }
+            selected[write++] = index;
+        }
+        selected.RemoveRange(write, selected.Count - write);
     }
 
     /// <summary>A filter bug must never break the render loop: log once and render everything.</summary>

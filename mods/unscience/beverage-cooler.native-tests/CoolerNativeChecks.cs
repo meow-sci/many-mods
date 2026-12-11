@@ -65,6 +65,8 @@ internal static class CoolerNativeChecks
 
         object nativeHabitat = RuntimeHelpers.GetUninitializedObject(Type(ksa, "Habitat"));
         Set(nativeHabitat, "StorageVolume", 0.03f);
+        // KSA 6067 (5991) packs meals 10x denser; the cooler keeps its 12-meal design through MaxMeals.
+        Set(nativeHabitat, "MaxMeals", (int)Get(Component(decoded[Red], "HabitatTemplate"), "MaxMeals")!);
         object?[] capacity = [0, 0];
         nativeHabitat.GetType().GetMethod("ComputeFullLoad")!.Invoke(nativeHabitat, capacity);
         Require((int)capacity[0]! == 12 && (int)capacity[1]! == 2, "native 30 L capacity is 12 meals and 2 CO₂ canisters");

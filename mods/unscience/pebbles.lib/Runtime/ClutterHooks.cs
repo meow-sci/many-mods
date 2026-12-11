@@ -44,6 +44,9 @@ internal static class ClutterHooks
         harmony.Patch(serializeSave, postfix: Method(nameof(AfterSerializeSave)));
         harmony.Patch(Required(typeof(ClutterEcotypeRenderData), nameof(ClutterEcotypeRenderData.RebuildFrameResources)), prefix: Method(nameof(BeforeRebuild)), finalizer: Method(nameof(AfterRebuild)));
         harmony.Patch(Required(typeof(ShaderReference), nameof(ShaderReference.CompileVariantWithCustomOptions)), prefix: Method(nameof(CompileColor)));
+        // KSA 6067 (6033) caches clutter shader modules per (id, flags, a2c, pre-pass normals) and compiles only
+        // on a miss, so CompileColor would be skipped whenever stock clutter compiled the same variant first.
+        harmony.Patch(Required(typeof(ClutterEcotypeRenderData), "SetCachedShader"), transpiler: Method(nameof(ShaderKeys)));
     }
     public static void Remove(Harmony harmony, ClutterController controller)
     {
@@ -89,6 +92,35 @@ internal static class ClutterHooks
     private static void BeforeRebuild(ClutterEcotypeRenderData __instance, out IDisposable? __state)
         => __state = Owned.TryGetValue(__instance, out var resources) ? Enter(resources) : null;
     private static Exception? AfterRebuild(Exception? __exception, IDisposable? __state) { __state?.Dispose(); return __exception; }
+
+    internal const string SourceColorShaderKey = "Pebbles/SourceColor/ClutterSolidFrag";
+
+    /// <summary>Gives Pebbles' source-color variants their own <c>GroundClutterRenderer.ShaderKey</c>, so the
+    /// stock cache can neither hand them the stock module nor hand ours to stock clutter. The real shader id is
+    /// still what <c>SetCachedShader</c> resolves and compiles, so <see cref="CompileColor"/> runs on each miss;
+    /// the renderer's own <c>ClearShaderCache</c> (on dispose) frees these modules too.</summary>
+    private static IEnumerable<CodeInstruction> ShaderKeys(IEnumerable<CodeInstruction> input)
+    {
+        var ctor = AccessTools.Constructor(typeof(GroundClutterRenderer.ShaderKey),
+            [typeof(string), typeof(GroundClutterMaterialReference.PipelineFlags), typeof(bool), typeof(bool)])
+            ?? throw new MissingMethodException(typeof(GroundClutterRenderer.ShaderKey).FullName, ".ctor");
+        var replaced = 0;
+        foreach (var instruction in input)
+        {
+            if (Equals(instruction.operand, ctor) && instruction.opcode == OpCodes.Newobj)
+            { instruction.opcode = OpCodes.Call; instruction.operand = Required(typeof(ClutterHooks), nameof(NewShaderKey)); replaced++; }
+            else if (Equals(instruction.operand, ctor) && instruction.opcode == OpCodes.Call)
+            { instruction.operand = Required(typeof(ClutterHooks), nameof(InitShaderKey)); replaced++; }
+            yield return instruction;
+        }
+        if (replaced != 1) throw new InvalidOperationException($"Pebbles expected one clutter shader cache key, found {replaced}. Game build is incompatible.");
+    }
+    private static string ShaderKeyId(string id)
+        => _context is { } c && c.Graph.SourceColorMaterials.Count != 0 && id == "ClutterSolidFrag" ? SourceColorShaderKey : id;
+    private static GroundClutterRenderer.ShaderKey NewShaderKey(string id, GroundClutterMaterialReference.PipelineFlags flags, bool alphaToCoverage, bool prePassNormals)
+        => new(ShaderKeyId(id), flags, alphaToCoverage, prePassNormals);
+    private static void InitShaderKey(ref GroundClutterRenderer.ShaderKey key, string id, GroundClutterMaterialReference.PipelineFlags flags, bool alphaToCoverage, bool prePassNormals)
+        => key = new(ShaderKeyId(id), flags, alphaToCoverage, prePassNormals);
 
     private static bool CompileColor(ShaderReference __instance, CompileOptions __0, ref VkShaderModule? __result)
     {

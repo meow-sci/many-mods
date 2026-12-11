@@ -8,7 +8,8 @@ Use the part's native **Actuate** slider to open the lid. It turns 100° around 
 1.2 seconds, with a matching moving collider. The cooler surface-mounts from its flat base.
 
 The roughly 65 × 40 × 46 cm cooler weighs 5.5 kg empty. Its 30 L native supplies locker holds
-**12 meals and 2 CO₂ scrubber canisters**, adding 7.8 kg when full. KSA controls loading,
+**12 meals and 2 CO₂ scrubber canisters**, adding 7.8 kg when full. Since KSA 6067 packs meals
+denser, the locker's `Habitat` declares `MaxMeals="12"` to keep that capacity. KSA controls loading,
 consumption and transfers. Crew access follows native habitat passage rules: both ends and any
 intervening parts must support the passage. An arbitrary surface attachment does not guarantee
 access from a cabin. This is native food/scrubber storage; beverage-specific consumption, cooling,

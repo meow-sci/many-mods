@@ -1,5 +1,19 @@
 # IronManLib
 
+## KSA 6067 compatibility
+
+- **Flight computer (F5).** The GaugeCanvas refactor moved the EVA/Vehicle context switch out of
+  `GaugeCanvas.IsContextVisible()` into the static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)`, which
+  canvases and the new per-component `GaugeComponent.IsContextVisible` share. The transpiler found no anchors and
+  rolled back the whole Iron Man submod; it now targets `IsVisibleInAll` and still requires exactly two
+  replacements, so it also governs per-component gauge visibility under the same per-context rule.
+- **Equipment and reflection probes (F10).** 6016 vessel reflection probes render from inside the followed
+  vehicle and leave it out; the early equipment submission now skips a `ReflectionProbe` viewport whose camera
+  follows that kitten, so its equipment no longer appears in its own reflections. Covered by `iron-man-flight.tests`.
+
+Verified offline (Release build, game-free suites); in-game acceptance pending. See
+[iron-man scope](../docs/scope/iron-man.md#ksa-5949--6067-verification-2026-12-11).
+
 ## KSA 5949 compatibility
 
 KSA 5939 (incremental editor snapshots) appended an optional internal `EditorSnapshot.PreviousTransforms`
@@ -58,7 +72,7 @@ Iron Man development host. See [player controls](../iron-man/README.md) and the 
   Purr2D2's matching worker guard releases a queued/active somersault when native preparation
   selects `IsKitten = false`, preserving the vessel mode's prepared physics and inputs.
 - `IronManFlightComputerPatches` changes only enabled kittens' native EVA/Vehicle canvas
-  classification and both gauge button policy call sites. A nonvirtual base-policy call
+  classification (in `GaugeCanvas.IsVisibleInAll` since KSA 6067) and both gauge button policy call sites. A nonvirtual base-policy call
   preserves stock target/burn/engine restrictions and avoids patching shared generic JIT code.
   `IronManFlightSettings` restores mode/frame/target/roll/tuning without rewinding burn progress
   or solver telemetry. The panel displays native per-axis control-system assignments. Composition
@@ -66,7 +80,7 @@ Iron Man development host. See [player controls](../iron-man/README.md) and the 
   [follow-up research](../docs/plans/iron-man/FLIGHT_COMPUTER.md).
 - `IronManRenderPatches` submits authored equipment before the normal part-batch upload while
   leaving the avatar in its original later phase. Rendering remains enabled for authored parts
-  after flight activation is switched off.
+  after flight activation is switched off. Reflection-probe viewports following the kitten are skipped (KSA 6067).
 - `IronManTeleportPatches` replaces only the surface-placement helper call inside
   `Vehicle.TeleportToLocation`. Active Iron Man kittens use headward proxy bounds for native terrain/
   launchpad clearance, then convert orientation/rates back into unchanged body coordinates.

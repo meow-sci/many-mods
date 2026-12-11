@@ -1,5 +1,17 @@
 # Thug Life library
 
+## KSA 6067 compatibility
+
+KSA 6016 renders up to six reflection-probe viewports from inside the followed vessel and leaves that vessel out;
+`RenderMainPass` runs per viewport, so the sunglasses were drawn into the vessel's own reflections. The quad now
+skips a `ReflectionProbe` viewport whose camera follows the anchored vehicle. Separately (pre-existing), the
+pipeline bakes the sample count and depth format and was not rebuilt when MSAA changed: the renderer records
+`OffscreenTarget.Samples`/`DepthFormat` when it builds and, on a mismatch with the rendered viewport's target,
+stops drawing and logs once (sunglasses stay hidden until KSA restarts). Main depth is D32S8 since 6035; the
+pipeline already takes the target's formats through `SetupGraphicsPipeline`. Verified offline (Release build,
+game-free suites); in-game acceptance pending. See
+[pixel-grids-and-render](../docs/scope/pixel-grids-and-render.md#ksa-5949--6067-verification-2026-12-11).
+
 ## KSA 5801 compatibility
 
 Temporary ShaderStages and VertexInput allocations are now explicitly disposed. Stages borrow stock shader modules, which remain owned by KSA. The pipeline already derives R11G11B10/sample compatibility from OffscreenTarget; UnlitMesh shaders and saved quad recipes are unchanged. Native quad/HDR rendering remains pending. See [upgrade evidence](../docs/plans/KSA_5801_UPGRADE.md).

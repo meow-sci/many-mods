@@ -16,7 +16,8 @@ needs the game's matching `System.IO.Hashing` package assembly. Not part of CI f
 
 `CoolerNativeChecks` invokes the actual native cosmetic variant-family validator before strict
 deserialization. It checks inherited gameplay, stable Body/Lid/LidCollider slots, the shared
-mechanical lid, native Actuate module, the 30 L capacity (12 meals+2 CO₂ canisters), and negative
+mechanical lid, native Actuate module, the 30 L capacity (12 meals+2 CO₂ canisters; the meal cap
+comes from the decoded `MaxMeals` since KSA 6067), and negative
 variant metadata, mechanical-subpart and Habitat storage-capacity drift cases. The actual native GLB loader binds both lid slots
 and samples the closed, halfway and 100° open transforms, with a fixed hinge. Native PartInstance XML overrides round-trip both variant IDs,
 different depleted stocks, fractional consumption and partial opening/closing lid state. No live

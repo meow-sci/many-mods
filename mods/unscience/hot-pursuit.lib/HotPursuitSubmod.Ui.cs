@@ -73,7 +73,7 @@ public sealed partial class HotPursuitSubmod
         if (entry.Viewport == null)
             return;
         entry.Viewport.SetResizeAllowed(true);
-        entry.ResizePending = entry.Viewport.RequestResize(new int2(entry.Width, entry.Height));
+        entry.ResizePending = entry.Viewport.RequestResize(FitToGame(entry));
         entry.Viewport.SetResizeAllowed(false);
         if (!entry.ResizePending)
             Console.WriteLine($"hot-pursuit: resize request rejected for camera #{entry.Id}");

@@ -202,12 +202,18 @@ public sealed partial class HotPursuitSubmod : ISubmod
         }
     }
 
+    /// <summary>KSA 6067 (6021) fixed a crash for camera windows larger than the game window by fitting every
+    /// stock secondary viewport inside the main one (<c>ViewportEx.FitWithin</c>). Hot Pursuit sizes its leased
+    /// viewports itself, so it applies the same fit to the requested feed size.</summary>
+    private static int2 FitToGame(HotPursuitCamera entry) =>
+        ViewportEx.FitWithin(new int2(entry.Width, entry.Height), ViewportRegistry.MainViewport.Size);
+
     private void ConfigureViewport(HotPursuitCamera entry, IGameViewport viewport)
     {
         viewport.SetName($"Hot Pursuit Camera {entry.Id}");
         viewport.SetCameraMode(CameraMode.Fixed);
         viewport.SetResizeAllowed(true);
-        viewport.RequestResize(new int2(entry.Width, entry.Height));
+        viewport.RequestResize(FitToGame(entry));
         viewport.SetResizeAllowed(false);
         viewport.BaseCamera.SetFieldOfView(entry.FieldOfView);
         if (entry.IsResolved)

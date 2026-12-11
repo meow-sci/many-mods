@@ -57,7 +57,14 @@ class Checks
             Require(a.BaseRenders==renders+1 && a.AvatarRenders==avatar+1 && PartModelRenderer.Pending==0,"late avatar without duplicate parts");
             Require(_compatibilityCalls == compatibilityCalls + 1,
                 "other render prefix runs once early, regardless of installation order");
-            submod.Enabled.Remove(a); sa.PrepareFromVehicle(false,new()); Require(sa.IsKitten,"disable restores next snapshot");
+            // KSA 6067 (6016): a vessel reflection probe following the kitten leaves its equipment out, as the
+            // game leaves the probed vehicle out; probes following another vehicle still draw it.
+            var probe = new Viewport { Type = ViewportType.ReflectionProbe }; probe.Camera.Following = a;
+            renders=a.BaseRenders; PartModelRenderer.Uploaded=0; PartModelRenderer.UpdateRenderData(probe,0);
+            Require(a.BaseRenders==renders && PartModelRenderer.Uploaded==0,"probe of the kitten itself skips its equipment");
+            probe.Camera.Following = normal; PartModelRenderer.UpdateRenderData(probe,0);
+            Require(a.BaseRenders==renders+1,"probe of another vehicle still draws the equipment");
+                        submod.Enabled.Remove(a); sa.PrepareFromVehicle(false,new()); Require(sa.IsKitten,"disable restores next snapshot");
             renders=a.BaseRenders; PartModelRenderer.UpdateRenderData(viewport,0); a.UpdateRenderData(viewport,0);
             Require(a.BaseRenders==renders+1 && PartModelRenderer.Pending==0,"disabled authored equipment remains visible without duplicate");
             submod.Enabled.Add(a); sa.PrepareFromVehicle(false,new());

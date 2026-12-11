@@ -1,5 +1,21 @@
 # Pebbles
 
+## KSA 6067 compatibility
+
+- **Sparse clutter textures.** KSA 6067 (5973-5977) builds clutter colliders from a per-planet set of sparse
+  terrain textures that the game creates and owns (`GroundClutterRenderer.PlanetSparseTextures`). Replacement
+  clutter borrows the planet's set like the stock types; Apply fails with a message if the game has none for
+  that planet. Pebbles never frees it.
+- **Shader cache key.** KSA 6033 caches clutter shader modules by `(shader id, flags, alpha-to-coverage,
+  pre-pass normals)` and compiles only on a miss, so Pebbles' source-colour shader edit could be skipped or
+  leak onto stock clutter. A transpiler on `SetCachedShader` now gives source-colour variants their own cache
+  key (`Pebbles/SourceColor/ClutterSolidFrag`); it refuses to install unless the game builds exactly one key.
+  The game frees these modules with the rest of its cache.
+- **Needs in-game acceptance:** a source-colour replacement next to visible stock clutter (each keeps its own
+  colour), and colliders on Earth sitting on the terrain.
+
+See [ground-clutter scope](../docs/scope/ground-clutter.md).
+
 ## KSA 5949 compatibility
 
 - **Some replacements now need colliders.** A clutter type replaced without colliders snaps to the planet

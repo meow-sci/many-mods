@@ -34,6 +34,12 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
     private readonly VkDescriptorSet _descriptorSet;
     private readonly VkPipelineLayout _pipelineLayout;
     private readonly VkPipeline _pipeline;
+    // The pipeline bakes the target's sample count and depth/stencil formats (SetupGraphicsPipeline). A later
+    // anti-aliasing change rebuilds the game's targets but not this pipeline, so draws stop instead of recording
+    // into an incompatible pass (KSA 6067 exposes RenderTarget.Samples/DepthFormat publicly).
+    private readonly VkSampleCountFlags _builtSamples;
+    private readonly VkFormat _builtDepthFormat;
+    private bool _targetMismatchLogged;
     private readonly BufferEx _vb;
     private readonly BufferEx _ib;
     private readonly int _indexCount;
@@ -103,6 +109,8 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
             new ReadOnlySpan<VkPushConstantRange>(ref pushRange),
             null);
 
+        _builtSamples = Program.OffscreenTarget.Samples;
+        _builtDepthFormat = Program.OffscreenTarget.DepthFormat;
         _pipeline = BuildPipeline(device, renderer, _pipelineLayout);
         (_vb, _ib, _indexCount) = BuildGeometry(renderer);
     }
@@ -251,6 +259,18 @@ public sealed unsafe class ThugLifeQuadRenderer : IDisposable
 
         var camera = Program.GetRenderCamera();
         if (camera == null) return;
+        // KSA 6067 (6016): vessel cubemap reflections render six ReflectionProbe viewports from inside the
+        // followed vessel and leave that vessel out (VesselReflectionProbe.Excludes); do the same for its quads.
+        if (Program.RenderedViewport.Is(ViewportType.ReflectionProbe) && ReferenceEquals(camera.Following, entry.Vehicle)) return;
+        var target = Program.RenderedViewport.OffscreenTarget;
+        if (target.Samples != _builtSamples || target.DepthFormat != _builtDepthFormat)
+        {
+            if (!_targetMismatchLogged)
+                Console.WriteLine($"thug-life: render target changed ({target.Samples}/{target.DepthFormat}, pipeline built for "
+                    + $"{_builtSamples}/{_builtDepthFormat}); sunglasses hidden until KSA restarts");
+            _targetMismatchLogged = true;
+            return;
+        }
         if (!TryComputeModelEgo(entry, camera, out float4x4 modelEgo)) return;
 
         float4x4 mvp = modelEgo * camera.MVP.viewProjection;

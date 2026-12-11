@@ -8,8 +8,16 @@ namespace RenderCore.Input { public struct GlfwKeyEvent { } }
 namespace KSA
 {
     public enum InputAction { Forward }
-    public interface IViewport { }
-    public class Viewport : IViewport { }
+    public enum ViewportType { Main, ReflectionProbe }
+    public class Camera { public IFollowable? Following; }
+    public interface IViewport { ViewportType Type { get; } Camera GetCamera(); }
+    public static class ViewportEx { public static bool Is(this IViewport viewport, ViewportType type) => viewport.Type == type; }
+    public class Viewport : IViewport
+    {
+        public ViewportType Type { get; init; }
+        public Camera Camera = new();
+        public Camera GetCamera() => Camera;
+    }
     public partial class Vehicle
     {
         public int BaseKeys, BaseInputs, BaseRenders;

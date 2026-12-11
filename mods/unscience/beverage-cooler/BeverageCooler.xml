@@ -88,7 +88,7 @@
       <!-- KSA names this slider Actuate. The first GLB clip is Actuation, 0..1.2 seconds. -->
       <KeyframeAnimationModule Key="LidAnimation" ShowDeployRetract="false"><KeyframeAnimation Ref="Unscience_Cooler_LidAnimation" /></KeyframeAnimationModule>
       <!-- This is a supplies locker, not a crew seat or beverage-specific simulation. -->
-      <Habitat Key="Supplies" PassesSurfaceAttachments="true"><StorageVolume M3="0.03" /><LocationAsmb Z="-0.22" /></Habitat>
+      <Habitat Key="Supplies" PassesSurfaceAttachments="true" MaxMeals="12"><StorageVolume M3="0.03" /><LocationAsmb Z="-0.22" /></Habitat>
       <!-- Fixed hollow shell; the common LidCollider subpart follows the animated hinge. -->
       <Collider Key="BodyCollider">
         <Colliders>

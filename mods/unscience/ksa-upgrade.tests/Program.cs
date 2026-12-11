@@ -14,5 +14,6 @@ Ksa5707Checks.Run();
 Ksa5801Checks.Run();
 Ksa5901Checks.Run();
 Ksa5949Checks.Run();
+Ksa6067Checks.Run();
 DataReferenceChecks.Run();
-Console.WriteLine("PASS: KSA 5438/5482/5638/5707/5801/5901/5949 managed upgrade regressions");
+Console.WriteLine("PASS: KSA 5438/5482/5638/5707/5801/5901/5949/6067 managed upgrade regressions");

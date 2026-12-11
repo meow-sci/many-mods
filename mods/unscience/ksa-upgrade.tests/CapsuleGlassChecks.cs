@@ -162,8 +162,8 @@ internal static class CapsuleGlassChecks
             }
             PartModelGlass.ViewportData.Get(glass, view).InstanceList.Clear();
             double4x4 matrix = default;
-            tree.Compose(in matrix, false, view, 0);
-            tree.ComposeGlass(in matrix, false, view, 0);
+            tree.Compose(in matrix, false, false, view, 0);
+            tree.ComposeGlass(in matrix, false, false, view, 0);
         }
     }
 

@@ -114,12 +114,13 @@ public static partial class PartRenderFilter
     }
 
     /// <summary>All three compose methods share the exact signature
-    /// <c>(ref readonly double4x4, bool, IViewport inViewport, int)</c>.</summary>
+    /// <c>(ref readonly double4x4, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport inViewport, int)</c>
+    /// (KSA 6016 added <c>inReceivesReflectionProbe</c>; an exact overload array must list every parameter).</summary>
     private static void Patch(Harmony harmony, string target, string prefix, string postfix)
     {
         MethodInfo original = AccessTools.Method(typeof(PartTreeRenderData), target, new[]
         {
-            typeof(double4x4).MakeByRefType(), typeof(bool), typeof(IViewport), typeof(int)
+            typeof(double4x4).MakeByRefType(), typeof(bool), typeof(bool), typeof(IViewport), typeof(int)
         }) ?? throw new MissingMethodException(nameof(PartTreeRenderData), target);
         MethodInfo prefixMethod = AccessTools.Method(typeof(PartRenderFilter), prefix);
         MethodInfo postfixMethod = AccessTools.Method(typeof(PartRenderFilter), postfix);
