@@ -63,7 +63,8 @@ internal static class ClutterTintShader
         try
         {
             string rewritten = File.ReadAllText(filePath);
-            if (!prepass && !shadow) rewritten = ClutterSurfaceTint.RewriteShader(rewritten, raytraced);
+            // KSA 6006+: the deferred g-buffer pre-pass owns main-view albedo, so it is tinted too.
+            if (!shadow) rewritten = ClutterSurfaceTint.RewriteShader(rewritten, raytraced);
             if (!_foliageFailed) rewritten = shadow ? ClutterFoliageSurface.RewriteShadowShader(rewritten)
                 : ClutterFoliageSurface.RewriteShader(rewritten, prepass, raytraced);
             shaderStage = shadow ? VkShaderStageFlags.VertexBit : VkShaderStageFlags.FragmentBit;

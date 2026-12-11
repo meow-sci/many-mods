@@ -104,17 +104,20 @@ def check_albedo_contract(content, native, output):
     for alpha, expected in golden:
         near(native_color((.5,) * 3, alpha, Vec3(.1, .2, .05), earth_luminosity) * earth_luminosity, expected, 2e-9)
 
-    for filename in ('MeshIndirect.frag', 'MeshIndirectRaytraced.frag'):
+    # MeshNormalIndirect.frag is the KSA 6006+ deferred g-buffer albedo (main view, no leaf back-light).
+    for filename in ('MeshIndirect.frag', 'MeshIndirectRaytraced.frag', 'MeshNormalIndirect.frag'):
         production = (output / filename).read_text()
         assignments = re.search(r'sampledColor = mix\(pow\(purrDiffuse.*?sampledColor\s*\*=.*?;', production, re.S).group()
         decode_luminosity = re.search(r'float purrLuminosity = (.*?);', production).group(1)
-        transmission = re.search(r'lightColor\s*\+=\s*global\.lighting\.sunColor\.rgb\s*\*\s*(.*?)\n\s*\*\s*vec3\(1\.0, 0\.8, 0\.7\)', production, re.S).group(1)
+        deferred = filename == 'MeshNormalIndirect.frag'
+        transmission = None if deferred else re.search(r'lightColor\s*\+=\s*global\.lighting\.sunColor\.rgb\s*\*\s*(.*?)\n\s*\*\s*vec3\(1\.0, 0\.8, 0\.7\)', production, re.S).group(1)
         for exact_luminosity, alpha, diffuse, rgb10 in cases:
             bits = struct.unpack('<I', struct.pack('<f', exact_luminosity))[0] & 0xfffff000
             luminosity = struct.unpack('<f', struct.pack('<I', bits))[0]
             packed_color = rgb10[0] << 22 | rgb10[1] << 12 | rgb10[2] << 2
             # Evaluate the actual emitted GLSL unpacking with every native flag set.
-            flags = 0x1fff | 0x2000 | (bits & 0xffffc000)
+            # Every native flag (0-13, KSA 6016 bit 13 = reflection probe) set; marker bit 14.
+            flags = 0x3fff | 0x4000 | ((bits << 1) & 0xffff8000)
             emission = packed_color | ((bits >> 12) & 3)
             decoded = shader_expression(decode_luminosity, {'inStateFlags': flags, 'inEmissiveColor': emission})
             if decoded != luminosity:
@@ -130,7 +133,8 @@ def check_albedo_contract(content, native, output):
             near(actual, native_color(diffuse, alpha, color, exact_luminosity) * exact_luminosity, .0005)
             native_leaf = shader_expression(native_transmission, {'sampledColor': SimpleNamespace(rgb=relative),
                                                                   'averageLuminosity': luminosity})
-            near(shader_expression(transmission, values), native_leaf)
+            if transmission is not None:
+                near(shader_expression(transmission, values), native_leaf)
             if alpha == 1:
                 near(actual, Vec3(*diffuse) * 2 * color)
         print(f'PASS: {filename}: {len(cases)} evaluated native/production albedo and transmission cases, alpha0/partial/1, RGB10, durable luminosity quantization')
@@ -187,7 +191,10 @@ if __name__ == '__main__':
         ('frost', 'MeshIndirect.frag', ['ENABLE_EMISSIVE', 'ENABLE_THIN_FILM', 'ENABLE_WETNESS', 'ENABLE_FROST', 'ENABLE_TEMPERATURE']),
         ('dynamic-unmarked', 'MeshIndirect.frag', ['ENABLE_TEMPERATURE', 'ENABLE_THIN_FILM']),
         ('raytraced', 'MeshIndirectRaytraced.frag', ['ENABLE_EMISSIVE', 'ENABLE_THIN_FILM']),
-        ('alpha-prepass', 'MeshNormalIndirect.frag', []),
+        ('deferred-static', 'MeshNormalIndirect.frag', ['ENABLE_EMISSIVE', 'ENABLE_THIN_FILM']),
+        ('deferred-wet-frost', 'MeshNormalIndirect.frag', ['ENABLE_EMISSIVE', 'ENABLE_THIN_FILM', 'ENABLE_WETNESS', 'ENABLE_FROST']),
+        ('deferred-dynamic', 'MeshNormalIndirect.frag', ['ENABLE_TEMPERATURE', 'ENABLE_THIN_FILM', 'ENABLE_WETNESS', 'ENABLE_FROST']),
+        ('translucent-prepass', 'MeshNormalIndirect.frag', ['TRANSLUCENT_PREPASS']),
     ]
     for label, fragment, macros in variants:
         result = subprocess.run([str(compiler), '-V', '--target-env', 'vulkan1.2', '-l',

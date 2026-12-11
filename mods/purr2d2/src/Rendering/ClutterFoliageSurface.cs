@@ -49,29 +49,35 @@ internal static class ClutterFoliageSurface
             """;
         source = source.Replace(sampler, sampler + "\n" + helpers, StringComparison.Ordinal)
             .Replace(draw, draw + "\n    purrClipFoliage(drawData);", StringComparison.Ordinal);
+        const string film = "drawData.tfiTextureIndex >= 0";
+        RequireOnce(source, film);
+        source = source.Replace(film, "drawData.tfiTextureIndex >= 0 && !purrFoliage(drawData)", StringComparison.Ordinal);
         if (prepass)
         {
-            const string normal = "vec3 worldNormal = getNormalFromMap_ShaderX(sampledNormal, inNormal, camPos() - inWorldPosition, inUv);";
-            RequireOnce(source, normal);
-            return source.Replace(normal, normal + "\n" + """
+            // KSA 6006+ deferred g-buffer pre-pass: this normal is the main view's
+            // lighting normal. Insert it after wetness/frost settle worldNormal,
+            // immediately before native specular AA reads it.
+            const string settled = "rough = SpecularAaRoughness(worldNormal, rough);";
+            RequireOnce(source, settled);
+            RequireOnce(source, "outColor[GBUFFER_NORMAL_TARGET] = EncodeNormal(worldNormal);");
+            // The pre-pass pipeline layout has no CSM/lighting sets, so the forward
+            // leaf back-light cannot be evaluated here; deferred leaves use native PBR.
+            return source.Replace(settled, """
                 // Match the native custom-normal foliage pre-pass. Both render
                 // windings are explicit, so no global cull state changes are needed.
                 if (purrFoliage(drawData) && ((purrFoliageData(drawData) >> 20u) & 512u) != 0u) {
                     worldNormal = normalize(cross(dFdx(inWorldPosition), dFdy(inWorldPosition)));
                     worldNormal = dot(worldNormal, inWorldPosition) > 0.0 ? -worldNormal : worldNormal;
                 }
-                """, StringComparison.Ordinal);
+                """ + "\n    " + settled, StringComparison.Ordinal);
         }
-        const string film = "drawData.tfiTextureIndex >= 0";
-        RequireOnce(source, film);
-        source = source.Replace(film, "drawData.tfiTextureIndex >= 0 && !purrFoliage(drawData)", StringComparison.Ordinal);
         const string result = "return lightColor;";
         RequireOnce(source, result);
         string cloudShadow = NativeCloudShadow(source);
         string transmission = """
             // Native leaf thickness uses the same inexpensive back-light term.
             // This remains a part draw, using the source planet's saved luminosity.
-            if (purrFoliage(drawData) && drawData.tfiTextureIndex >= 0 && SHOW_SUN != 0u && (inStateFlags & 0x2000u) != 0u) {
+            if (purrFoliage(drawData) && drawData.tfiTextureIndex >= 0 && SHOW_SUN != 0u && (inStateFlags & 0x4000u) != 0u) {
                 float purrThickness = texture(sampler2D(globalTextures[drawData.tfiTextureIndex], textureSampler), inUv).r;
                 vec3 purrDirection = normalize(sunPos().xyz - inWorldPosition);
                 vec3 purrView = normalize(-inWorldPosition);

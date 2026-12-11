@@ -6,10 +6,14 @@ namespace Purr2D2.Rendering;
 /// <summary>Durable native RGB10 tint, with the top 20 bits of its positive luminosity float.</summary>
 internal static class ClutterSurfaceTint
 {
-    // Keep the durable twenty-bit luminosity unchanged. Native highlight colors
-    // now occupy bits 11/12, so its lowest two bits travel in RGB10's unused alpha.
-    internal const uint NativeStateMask = 0x1fffu, Marker = 1u << 13,
-        LuminosityMask = 0xfffff000u, RuntimeLuminosityMask = 0xffffc000u;
+    // Keep the durable twenty-bit luminosity unchanged. Native PartModel flags
+    // occupy bits 0-13 since KSA 6016 (bit 13: receives the vessel reflection
+    // probe), so the marker is bit 14. Luminosity is positive, so its float sign
+    // bit is always clear: float bits 14-30 ride flag bits 15-31 and float bits
+    // 12/13 ride RGB10's unused alpha bits. Every stored bit still round-trips.
+    internal const int MarkerBit = 14;
+    internal const uint NativeStateMask = (1u << MarkerBit) - 1, Marker = 1u << MarkerBit,
+        LuminosityMask = 0xfffff000u, RuntimeFlagMask = 0xffff8000u;
     private const string MeshMarker = "_ct";
     internal static uint Luminosity(float value)
     {
@@ -34,12 +38,16 @@ internal static class ClutterSurfaceTint
         color = parsedColor; luminosity = parsedLuminosity; return true;
     }
     internal static int Flags(int original, uint luminosity) => unchecked((int)(((uint)original & NativeStateMask)
-        | Marker | (luminosity & RuntimeLuminosityMask)));
+        | Marker | ((luminosity << 1) & RuntimeFlagMask)));
+    // Exact inverse used by the shader: uintBitsToFloat(Decode(flags, emissive)).
+    internal static uint Decode(uint flags, uint emissiveColor) => ((flags & RuntimeFlagMask) >> 1) | ((emissiveColor & 3u) << 12);
     internal static uint Color(uint original, uint luminosity) => (original & ~3u) | ((luminosity >> 12) & 3u);
 
     // Only this single declaration is changed; all unmarked models execute their
     // original material path. Raster has a conditional emission varying, while
     // native raytraced PartModel declares the same varying unconditionally.
+    // KSA 6006+ deferred: the main view's albedo is MeshNormalIndirect.frag's
+    // g-buffer sampledColor; MeshIndirect.frag remains the forward secondary-view path.
     internal static string RewriteShader(string source, bool raytraced)
     {
         const string declaration = "vec3 sampledColor = gammaToLinear(texture(sampler2D(globalTextures[drawData.diffuseTextureIndex], textureSampler), inUv).xyz);";
@@ -47,14 +55,14 @@ internal static class ClutterSurfaceTint
             || !source.Contains("inEmissiveColor", StringComparison.Ordinal) || source.Contains("PURR_CLUTTER_TINT", StringComparison.Ordinal))
             throw new InvalidDataException("Native PartModel diffuse shader contract changed.");
         var flags = Regex.Matches(source, @"inStateFlags\s*&\s*\(1u\s*<<\s*(\d+)u?\)");
-        if (flags.Count == 0 || flags.Any(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) > 12))
+        if (flags.Count == 0 || flags.Any(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) >= MarkerBit))
             throw new InvalidDataException("Native PartModel state flag allocation changed.");
         string tint = """
             // PURR_CLUTTER_TINT: generated exterior meshes only; native low flags stay intact.
-            if ((inStateFlags & 0x2000u) != 0u) {
+            if ((inStateFlags & 0x4000u) != 0u) {
                 vec4 purrDiffuse = texture(sampler2D(globalTextures[drawData.diffuseTextureIndex], textureSampler), inUv);
                 vec3 purrColor = vec3(float((inEmissiveColor >> 22u) & 1023u), float((inEmissiveColor >> 12u) & 1023u), float((inEmissiveColor >> 2u) & 1023u)) / 1023.0;
-                float purrLuminosity = uintBitsToFloat((inStateFlags & 0xffffc000u) | ((inEmissiveColor & 3u) << 12u));
+                float purrLuminosity = uintBitsToFloat(((inStateFlags & 0xffff8000u) >> 1u) | ((inEmissiveColor & 3u) << 12u));
                 sampledColor = mix(pow(purrDiffuse.rgb, vec3(2.2)), purrDiffuse.rgb, purrDiffuse.a) * 2.0;
                 // Ground clutter normalizes its texture by L, then restores L
                 // before ordinary PBR/environment/punctual lighting. PartModel
