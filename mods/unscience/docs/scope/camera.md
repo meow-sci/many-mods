@@ -421,6 +421,13 @@ docking cameras, or another mod.
 - Standalone F11 and unscience both use the stock `GameViewport.DrawImGui` window for each feed.
   Closing that window releases the registry lease; the submod detects that through `TryGetOwned`
   and offers Reopen rather than retaining a stale reference.
+- Since 6067 `DrawImGui` draws the picture at the window's content size (`DisplaySize`), not at the viewport
+  `Size`, and the stock window changes size only through `RequestResize`, which refuses while resizing is off.
+  Hot Pursuit keeps resizing off, so `HotPursuitSubmod.Window.cs` (`FitFeedWindows`, called first in
+  `RenderFloatingWindows`) sets each open, uncollapsed feed window's size every frame so its content region
+  equals the feed (`ImGui.Internal.FindWindowByName(viewport.Name)`, `ContentRegionRect`,
+  `ImGui.SetWindowSize`); without it a resized feed was drawn stretched to the window's first size (seen
+  live 2026-12-11). The bridge's `unscience.hotPursuit` reports that content size as `shown`.
 
 **Placement and coordinate model**
 
@@ -457,6 +464,7 @@ docking cameras, or another mod.
 | 5 | Direct picking API | `HotPursuitPicker.cs:36,41` | `Cursor.GetEgoRay(IViewport)`; `Part.RayCastEgo(...)`; `Vehicle.{BoundingSphereRadiusBody,GetMatrixAsmb2Ego(Camera)}` | `KSA/Cursor.cs:27`; `KSA/Part.cs:2865` @6067; `KSA/Vehicle.cs:680,1609` @6067 | Same-frame main cursor ray. Hit position/normal belong to the returned closest sub-part, not necessarily the top-level part. Terrain is deliberately unsupported. ⚠️ since 5482 `RayCastEgo` rejects rays that miss a bounding sphere (`BoundingBoxPartAsmb` × largest `ScaleTotal` axis, `:2875-2877` @6067) before the sub-part loop; bounds refresh on `UpdateBounds` (sub-part attach, keyframe animation). |
 | 6 | Direct part transform/addressing | `HotPursuitCamera.cs`, `HotPursuitPose.cs`, `HotPursuitSubmod.cs` | `Part.{InstanceId,SubParts,MatrixAsmb2Ego}`; `Vehicle.Id`; `Universe.CurrentSystem` via `VehicleProvider` | `KSA/Part.cs:672,1208,1327` @6067; `KSA/Universe.cs:132` @6067 | Stable id re-resolution makes missing/failed/staged targets dormant rather than dereferencing destroyed objects. Full matrix includes scale and articulated sub-part parents. |
 | 7 | Direct nearby-celestial lookup | `hot-pursuit.lib/HotPursuitCelestialState.cs` | `Program.FindNearbyCelestial(Camera)`; `Camera.GetEffectiveNearbyCelestial()` (stock consumer) | `KSA/Program.cs:5944`, `KSA/Camera.cs:166` @6067 (body identical) | KSA's `OnFrameCelestials` updates only `Program.GetCamera()` (the main/frame camera); Hot Pursuit explicitly performs the equivalent lookup for its owned secondary camera after `PositionEcl`. |
+| 3b | Stock feed window size | `HotPursuitSubmod.Window.cs` | `ImGui.Internal.FindWindowByName(string)`, `ImGuiWindow.{ContentRegionRect,Size,Collapsed}`, `ImGui.SetWindowSize(string, float2)`; window name = `IGameViewport.Name` | `KSA/GameViewport.cs` `DrawImGui` (`DisplaySize`) @6067 | Keeps the stock window's content equal to the feed; breaks silently (stretched picture) if the stock window is renamed or draws at another size. |
 | 8 | Lifecycle/shared input guard | `hot-pursuit/Mod.cs`, `Patcher.cs`; unscience host | StarMap attributes; `HotkeyGuard` | StarMap / abstraction | No game assets or custom shaders. |
 
 **Compatibility and live-test risks**

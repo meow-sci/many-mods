@@ -5,7 +5,7 @@ description: Condensed per-submod index of where the 31 bundled unscience featur
 tags: [ksa, upgrade, unscience, renderer, shaders, parts, vehicles, celestials, clutter, iva, camera, ui, input, lifecycle, saves, content]
 resource: ../../../mods/unscience/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
 status: stable
 ---
@@ -145,7 +145,7 @@ an upgrade must keep them compiling and reading the right member.
 | `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 14 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
 | `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.AttitudeOnly`/`UploadedBurnsOnly`), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
 | `AgentCommands.Render.cs` (`unscience.freeFallin`) | `Parachute.Deploy()`, `Parachute.State` via `vehicle.Parts.Modules.Get<Parachute>()` | typed-call | `KSA/Parachute.cs` | compile | low |
-| `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against) | typed-call | `KSA/ViewportRegistry.cs` | compile | low |
+| `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against); `shown`: `ImGui.Internal.FindWindowByName(IGameViewport.Name).ContentRegionRect` | typed-call | `KSA/ViewportRegistry.cs`, `KSA/GameViewport.cs` | compile | low |
 | `AgentCommands.Menu.cs` (`unscience.menu`) | `ModsMenu` state (`Installed`, `Hook`, `HeaderFrame`, `ModsHeader`, `ModHeader`, `OpenFrame`) plus `UnscienceMenu`'s Toolbox and submenu rects; `Harmony.GetPatchInfo(Program.DrawProgramMenusHook)` postfix owners; `ImGui.GetMainViewport().Pos` as the `ui.pointer` origin | imgui | `shared/ModsMenu/ModsMenu.cs`, `KSA/Program.cs` | silent-inert | low |
 | `AgentCommands.World.cs` (`unscience.cooler`) | `HabitatTemplate.MaxMeals`, `PassesSurfaceAttachments`; `Habitat.ComputeFullLoad(out int, out int)`; `ModuleBase.Parent.FullPart.Template.Id` | typed-call | `KSA/Habitat.cs`, `KSA/HabitatTemplate.cs` | compile | low |
 
@@ -165,7 +165,7 @@ an upgrade must keep them compiling and reading the right member.
 | `war-paint.lib/KittenVisorPatches.cs` | `KittenRenderable.UpdateRenderData` transpiler: `ldfld VisorMesh; ldloc; call Draw(ViewHandle)`; `CharacterAvatar.Helmet.VisorMesh` | transpiler | `KSA/KittenRenderable.cs`, `KSA/CharacterAvatar.cs` | patch-install | high |
 | `war-paint.lib/Materials/*` (DOH / Humble Kitten Color migrate) | `Program.MaterialSystem` / `SuperMeshRenderSystem` / `CharacterRenderSystem`; `GpuObjectSystem.{BigBuffer, DeviceCtx, CreateObject}`; `AssetManager.{AssetMap, GetOrLoad}`; `GpuObjectAssetRef.Handle`; `MaterialData.AlbedoColor` at offset 16, stride 80 | struct-layout | `KSA/GpuMaterialSystem.cs`, `KSA/MaterialData.cs`, `Content/Core/Shaders/Common/MaterialSet.glsl` | wrong-draw | high |
 | `doh.lib` materials | `GpuObjectSystem.BigBufferAllocator` (protected) -> `FreeListIndexPool.Capacity`; `GpuMaterialSystem(..., 512, ...)` capacity in `Program.cs` | reflection-string | `KSA/GpuObjectSystem.cs`, `KSA/Program.cs` | silent-inert | high |
-| `hot-pursuit.lib/HotPursuitPatches.cs`, `HotPursuitSubmod*.cs` | `FixedController.OnFrame(IViewport, double)` prefix; public secondary-viewport leasing (four of 14 `ViewportRegistry` slots; six are reflection probes since 6016); `ViewportEx.FitWithin(int2,int2)` against `ViewportRegistry.MainViewport.Size` (6021) | harmony-prefix | `KSA/FixedController.cs`, `KSA/ViewportRegistry.cs`, `KSA/ViewportEx.cs`, `KSA/GameViewport.cs` | wrong-draw | medium |
+| `hot-pursuit.lib/HotPursuitPatches.cs`, `HotPursuitSubmod*.cs` | `FixedController.OnFrame(IViewport, double)` prefix; public secondary-viewport leasing (four of 14 `ViewportRegistry` slots; six are reflection probes since 6016); `ViewportEx.FitWithin(int2,int2)` against `ViewportRegistry.MainViewport.Size` (6021); `HotPursuitSubmod.Window.cs` sizes the stock feed window (`ImGui.Internal.FindWindowByName(viewport.Name)`, `ContentRegionRect`, `ImGui.SetWindowSize`) because 6067's `GameViewport.DrawImGui` draws the picture at the window's content size (`DisplaySize`) and `RequestResize` refuses with resizing off | harmony-prefix | `KSA/FixedController.cs`, `KSA/ViewportRegistry.cs`, `KSA/ViewportEx.cs`, `KSA/GameViewport.cs` | wrong-draw | medium |
 | `glass.lib/GlassPatches.cs` | `Camera._fovRadians` (private field), `Camera.ChangeFieldOfView`, `Camera.UpdateProjection` by string | reflection-string | `KSA/Camera.cs` | silent-inert | high |
 | `camera-controller-override.lib/CameraControllerOverridePatches.cs` | `OrbitController.OnFrame`, `FlyController.OnFrame` by string; reads public `Controller.Camera` | reflection-string | `RenderCore.Input.Controllers/*`, `KSA/OrbitController.cs` | silent-inert | high |
 | `sphinx.lib/SphinxPatches.cs` | `StaticObjectRenderer.UpdateRenderData`, `WriteCommandsPrePass` (4-attachment g-buffer pre-pass), `"WriteCommandsColor"` (forward `StaticObject.frag`, final colour) postfixes | reflection-string | `KSA/StaticObjectRenderer.cs`, `KSA/StaticObjectModel.cs` | wrong-draw | high |
@@ -191,7 +191,7 @@ an upgrade must keep them compiling and reading the right member.
 |---|---|---|---|---|---|
 | `pebbles.lib/Runtime/ClutterResources.cs:Build` | `ClutterEcotypePhysicalData(Renderer, PlanetRenderer, Celestial, ClutterEcotypeReference, SimpleVkMeshAtlas, float[], double, GroundClutterPlacementData, ClutterSparseTextures)`; borrows `GroundClutterRenderer.PlanetSparseTextures[body.Hash]` (5973-5977, renderer-owned) | typed-call | `KSA/ClutterEcotypePhysicalData.cs`, `KSA/ClutterSparseTextures.cs`, `KSA/GroundClutterRenderer.cs` | compile | medium |
 | `pebbles.lib/Runtime/ClutterHooks.cs:ShaderKeys` | private `ClutterEcotypeRenderData.SetCachedShader`: exactly one `newobj GroundClutterRenderer.ShaderKey(string, PipelineFlags, bool, bool)` replaced so source-colour variants get key id `Pebbles/SourceColor/ClutterSolidFrag` (6033 cache: `TryGetShader` / `AddShader` / `ClearShaderCache`) | transpiler | `KSA/ClutterEcotypeRenderData.cs`, `KSA/GroundClutterRenderer.cs` | patch-install | high |
-| `pebbles.lib/Runtime/ClutterHooks.cs` | `GroundClutterRenderer.{RebuildFrameResources, Dispose, GetMaterialIndex, MaterialBuffer, SerializeSave}`; `ClutterEcotypeRenderData.RebuildFrameResources`; `Universe.ExecuteNextClothSolvers` | harmony-prefix | `KSA/GroundClutterRenderer.cs`, `KSA/ClutterEcotypeRenderData.cs`, `KSA/Universe.cs` | patch-install | medium |
+| `pebbles.lib/Runtime/ClutterHooks.cs` | `GroundClutterRenderer.{RebuildFrameResources, Dispose, GetMaterialIndex, MaterialBuffer, SerializeSave}`; `ClutterEcotypeRenderData.RebuildFrameResources`; `Universe.ExecuteNextClothSolvers` prefix (not reached under unscience on 6067, most likely inlined into the recompiled `Program.PrepareFrame`), so pending transactions also commit from `PhysicsFrameHook.BeforePhysics` | harmony-prefix | `KSA/GroundClutterRenderer.cs`, `KSA/ClutterEcotypeRenderData.cs`, `KSA/Universe.cs` | patch-install | medium |
 | `pebbles.lib/Runtime/ClutterController.cs` | `PlanetRenderer._groundClutterRendererCreated`, `_planetClutterMaxBoundingRadius`; `Universe._vehicleUpdateTask`; `Celestial`/`Astronomical` `bodyTemplate`; `object.MemberwiseClone` | reflection-string | `KSA/PlanetRenderer.cs`, `KSA/Universe.cs`, `KSA/Celestial.cs` | silent-inert | high |
 | `pebbles.lib/Runtime/ClutterGraph.cs` | `GroundClutterLodReference.BuildMaterialIndirection` | reflection-string | `KSA/GroundClutterLodReference.cs` | silent-inert | high |
 | `pebbles.lib` retirement | Field walk over seven native types incl. `GroundClutterGpuResources` (mapped memory before buffers), `GroundClutterTerrainData.CurvatureBuffer`; `ClutterSparseTextures` deliberately not walked | reflection-string | `KSA/GroundClutterGpuResources.cs`, `KSA/GroundClutterTerrainData.cs` | crash | high |
@@ -300,7 +300,7 @@ Open this map when the changelog or diff shows any of:
 
 # In-game acceptance
 
-Scripted (scenario in `mods/unscience/tests/game/scenarios/`, written 2026-12-11, not yet run in the game):
+Scripted (scenario in `mods/unscience/tests/game/scenarios/`; all pass in the game on 6067, 2026-12-11):
 
 * Log: `PartRenderFilter` applied, nothing incompatible, nothing rolled back →
   `smoke` (37/37 patch groups, filter owners, paint seams, Thug Life ready), then `ksa-agent logs`
@@ -311,14 +311,15 @@ Scripted (scenario in `mods/unscience/tests/game/scenarios/`, written 2026-12-11
   `paint` (pictures; with cubemap reflections on, look at `stock-again`).
 * Free Fallin: Full Canopy projection in the main view and in a camera window → `free-fallin`.
 * Thug Life: sunglasses in the main view and the UI, no render-target mismatch → `thug-life`.
-* Hot Pursuit: a 2048 px feed in a smaller game window fits, keeps its aspect, no crash → `hot-pursuit`.
+* Hot Pursuit: a 2048 px feed in a smaller game window fits, keeps its aspect, is shown unstretched (window
+  content equals the feed), no crash → `hot-pursuit`.
 * Pebbles: source-colour clutter live with its own shader key, Restore removes it → `pebbles`.
 * Mods > Unscience in StarMap's Mods menu: Toolbox opens and closes the window, the Don't Stifle Me submenu opens →
   `menu` (written 2026-12-11 with the Mods-menu move).
 * Beverage Cooler: MaxMeals 12 on both variants → `cooler` (full load in a vessel optional until a design carries
   a cooler).
-* Blinky: with Require Signal on and no signal the grid stays dark (no flicker) → `blinky-signal`, which needs a
-  probe-core vessel out of signal as the controlled vehicle (no such test design yet).
+* Blinky: with Require Signal on and no signal the grid stays dark (no flicker) → `blinky-signal` (the
+  `unscience-probe-1` test design over Luna's far side).
 
 Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/game-tests.md)):
 
@@ -341,7 +342,11 @@ Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/gam
   `RECEIVES_REFLECTION_PROBE` (shift 14) and the deferred main view (`MeshNormalIndirect.frag`); Free Fallin
   `ModelNormal.frag`; Pebbles shader-cache key (6033); reflection-probe skip in Thug Life; Thug Life
   target-format guard; Hot Pursuit `FitWithin` (6021); Beverage Cooler `MaxMeals` (5991); Blinky comms authority (6054). Verified: Release build, 22 managed
-  suites, `Ksa6067Checks` with negative control, cooler native tests, stage/dist/bootstrap checks. In game: pending.
+  suites, `Ksa6067Checks` with negative control, cooler native tests, stage/dist/bootstrap checks. In game
+  (2026-12-11): all eleven harness scenarios pass; the run found and fixed Hot Pursuit's stretched feed (6067
+  `DrawImGui` draws at the window's content size), Pebbles never committing (cloth-solver prefix not reached;
+  commits from `PhysicsFrameHook.BeforePhysics`) and War Paint's startup ERROR (boot order, not 6067). The manual
+  items above are still open.
 * **2026.11.25.5949** (from 5901): scene saves across 5916 system switches,
   Pebbles 5919 GPU resource moves. [Review](../../../mods/unscience/docs/plans/KSA_5949_UPGRADE.md).
 * **5901**: YDSA Crew Clock, Pebbles viewport slots.

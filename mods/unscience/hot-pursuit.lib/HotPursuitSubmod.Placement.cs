@@ -29,6 +29,7 @@ public sealed partial class HotPursuitSubmod
 
     public void RenderFloatingWindows()
     {
+        FitFeedWindows();
         if (!_armed)
             return;
 
