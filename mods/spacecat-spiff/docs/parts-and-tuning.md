@@ -33,7 +33,9 @@ material and convex collider) as the subpart `SpacecatSpiff_Subpart_FootBell`, p
 `MinimumThrottle` 0.2) with an authored exit diameter of 0.74 m, which the 6 % subpart scale makes 0.0444 m:
 **2953 N at sea level, 3110 N in vacuum** at part scale 1 (Isp 266 / 280 s; computed with the game's rocket model,
 see `SpiffLayout.EngineThrust*`). Gimbal +-4 degrees on both axes at 40 deg/s. Fed from its `Top` connector; 1.5 kg.
-Plume `EngineACompact`, stock engine sound.
+Plume `EngineACompact`, stock engine sound, and a smoke trail of its own, `SpacecatSpiffTrail`: the stock SRB
+trail (`DefaultPlumeTrail`: white, density 1, 400 m end radius, 420 s) scaled to a kitten, 10 m end radius (about
+20 m across) and 180 s. The game emits a trail only while the nozzle fires, so it follows throttle and shutdown.
 
 **Tummy tank** `SpacecatSpiff_Prefab_TummyTank`: a spherical aluminium (2014) tank, outer radius 0.21 m, 4 mm wall,
 `RoleAffinity` Engine, centred on its `Mount` connector: about **42 kg MMH/NTO** and a 6 kg shell. The game fills it

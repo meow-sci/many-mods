@@ -52,4 +52,7 @@ exit_m = float(nozzle.find("ExitDiameter").get("M")) * bell_scale
 assert abs(exit_m - 0.0444) < 0.0005, f"effective exit diameter {exit_m:.4f} m; SpiffLayout's thrust assumes 0.0444 m"
 min_throttle = float(root.find("SubPart/Rockets/PressureFedRocket/MinimumThrottle").get("Value"))
 assert abs(min_throttle - float(const("MinimumThrottle"))) < 1e-9, "MinimumThrottle differs from SpiffLayout.MinimumThrottle"
+trails = {t.get("Id"): t for t in root.findall("PlumeTrailTemplate")}
+trail_ref = nozzle.find("ReactionPlumes/ReactionPlume/PlumeTrail").get("Ref")
+assert trail_ref in trails, f"the foot rocket's PlumeTrail {trail_ref!r} must be defined in SpacecatSpiff.xml"
 print(f"PASS: spacecat-spiff payload ({len(actual)} files) and part XML consistent with SpiffLayout")

@@ -10,6 +10,14 @@
 -->
 <Assets>
   <EditorTagDef Id="Spacecat Spiff" />
+  <!-- The foot rockets' smoke trail: the stock SRB trail (DefaultPlumeTrail in Core/PlumeTrailAssets.xml: white,
+       density 1, 400 m end radius, 420 s) scaled to a kitten: about 20 m across at full spread, gone after 3 minutes.
+       The game emits it only while a nozzle fires, so it follows throttle and shutdown. -->
+  <PlumeTrailTemplate Id="SpacecatSpiffTrail" DensityMultiplier="1">
+    <Color R="1" G="1" B="1" />
+    <EndRadius M="10" />
+    <Lifetime Seconds="180" />
+  </PlumeTrailTemplate>
 
   <!-- The VTR-10's compact vacuum bell (CorePropulsionA), as its own subpart with a small pressure-fed MMH/NTO
        rocket. Authored at full size: the rocket part scales it to 6 %, which also scales the exit diameter, so
@@ -67,6 +75,7 @@
         <ReactionPlumes>
           <ReactionPlume Default="true">
             <VolumetricExhaust Ref="EngineACompact" />
+            <PlumeTrail Ref="SpacecatSpiffTrail" />
           </ReactionPlume>
         </ReactionPlumes>
         <SoundEvent Ref="DefaultEngineSoundBehavior" Action="On" />
