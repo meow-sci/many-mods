@@ -14,6 +14,8 @@
     <UseHarmony>true</UseHarmony>
     <HostAssemblyPrivate>true</HostAssemblyPrivate>
   </PropertyGroup>
+  <!-- The mod sources include its harness commands, which need the harness attribute to compile. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <Compile Include="../src/**/*.cs" LinkBase="src" />
     <Compile Include="*.cs" />

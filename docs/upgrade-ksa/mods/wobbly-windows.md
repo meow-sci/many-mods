@@ -45,9 +45,11 @@ for f in Program ImGuiBackend ImGuiBackendVulkanImpl ImGuiBackendGlfwImpl ImGuiH
 rg -n 'GetDrawData\(|RenderDrawData\(|AddContextHook\(|ImGui\.Render\(\)|ImGui\.NewFrame\(\)|AddCallback\(|AddOccluder\(' \
    ../ksa-game-assemblies/current/decomp/KSA   # compare call sites with the previous tree
 
-# in game (one game at a time): no mod scenario exists yet, so smoke plus manual or ui.pointer drags
+# in game (one game at a time; nobody touches the mouse over the game window)
 harness/ksa-agent --mod wobbly-windows launch --build
-harness/ksa-agent --mod wobbly-windows run smoke
+for s in smoke drag controls identity menu themed-windows collapse typing; do
+  harness/ksa-agent --mod wobbly-windows run $s; done
+harness/ksa-agent image diff <identity-off-before.png> <identity-on.png>   # identity pictures must match
 harness/ksa-agent logs   # look for [wobbly-windows] lines
 ```
 
@@ -118,6 +120,26 @@ window/context structures).
 | `src/Rendering/DrawPublication.cs` (published geometry) | `ImGuiBackendVulkanImpl.RenderDrawData(CommandBuffer)` over the swapchain / HDR UI image after the final composite; dynamic rendering, `RenderState.ColorFormat`/`DepthFormat` plumbing is irrelevant unless it moves the UI draw or changes what it reads | pipeline-format | `KSA/ImGuiBackendVulkanImpl.cs`, `KSA/Program.cs` (`RenderGame`, `RenderEditor`) | wrong-draw | medium |
 | `src/Runtime/WobbleRuntime.cs:Render` (callback blocking) | `GaugeCanvas` (custom `AddCallback` plus explicit `UiCoverageMaskSystem.AddOccluder` rectangles) and `ImGauge` callbacks: such window families are excluded. A new explicit coverage registration on an otherwise ordinary window needs the same review | imgui | `KSA/GaugeCanvas.cs`, `KSA/ImGauge.cs`, `KSA/UiCoverageMaskSystem.cs:AddOccluder` | wrong-draw | medium |
 
+## Harness (bridge commands and scenarios)
+
+Test-only touchpoints: the `wobble.*` commands (`src/Runtime/AgentCommands.cs`, `WobbleRuntime.Agent.cs`, listed
+in `mods/wobbly-windows/docs/game-tests.md`) run at the bridge's simulation point, before `PrepareImGui`, so
+outside the ImGui frame. A break here fails a scenario, never a player's game, except the counters, which sit on
+the per-frame path and must stay allocation-free.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `WobblyWindows.csproj`, `tests/WobblyWindows.Checks.csproj` | `harness/sdk/AgentHooks.props` (source-shared `[AgentCommand]`, no payload change) | typed-call | `harness/sdk/` | compile | low |
+| `src/Mod.cs:PatchStatus` | `Harmony.GetPatchInfo(method).Owners` for the four patched methods (`wobble.state.patches`) | typed-call | Harmony API | silent-inert | low |
+| `src/Runtime/AgentCommands.cs:KeyGuard` | Direct call of `GameSettings.OnKeyAll(new GlfwKeyEvent(Program.GetWindow(), GlfwKeyAction.Release, GlfwKey.F25, default))`, F25 assumed unbound | typed-call | `KSA/GameSettings.cs` (`OnKeyAll`, default bindings), `RenderCore.Input` / `Brutal.Glfw` (`GlfwKeyEvent`) | silent-inert | low |
+| `src/Runtime/WobbleRuntime.Agent.cs:AgentState` | `Program.Instance.UiCoverageMask.ActiveThisFrame` (false during any screenshot capture), `GameSettings.UiPixelCulling()` | typed-call | `KSA/UiCoverageMaskSystem.cs` (`RecordMaskGeneration`), `KSA/Program.cs` (`IsScreenshotCaptureActive`) | silent-inert | medium |
+| `src/Runtime/WobbleRuntime.Agent.cs:ApplyAgentPlacement` | `ImGui.Internal.SetWindowPos(ImGuiWindowPtr, float2, ImGuiCond.Always)` from `AfterGui` (inside the frame) | imgui | `Brutal.ImGuiApi.Internal/` | compile | low |
+| `src/Runtime/WobbleRuntime.Ui.cs:DrawMenu` (`RecordMenuHeader`, `ItemRect`) | `ImGui.GetItemRectMin/Max` after `ImGuiHelper.BeginMenu` and each `MenuItem`; `ImGui.GetMainViewport().Pos` as the `ui.pointer` origin | imgui | `KSA/ImGuiHelper.cs` (`BeginMenu`) | silent-inert | low |
+| `tests/game/scenarios/themed-windows.json` | `reflect.call KSA.VehicleMissionPlannerWindow.Open/Close`, `KSA.DestinationBrowserWindow.Toggle`, `KSA.Program.ControlledVehicle.OpenWindow/ToggleWindow`; window names `VehicleMissionPlannerWindow`, `DestinationBrowserWindow`, `<vehicle id>Celestial` | reflection-string | `KSA/VehicleMissionPlannerWindow.cs`, `KSA/DestinationBrowserWindow.cs`, `KSA/Astronomical.cs` (`DrawCelestialWindow`, `OpenWindow`), `KSA/ImGuiWindow.cs` (window naming) | silent-inert | medium |
+| `tests/game/scenarios/collapse.json`, `typing.json` | `reflect.call KSA.Kfs.KfsIntegration.ShowEditor/ToggleEditor`; window name `KfsEditorWindow`; title double-click collapses (`ConsoleCollapse`); the editor's centre is its code text box | reflection-string | `KSA/Kfs/KfsIntegration.cs`, `KSA/Kfs/KfsEditorWindow.cs`, `KSA/ConsoleStyle.cs` (`BeginWindowCore` collapse) | silent-inert | medium |
+| `tests/game/scenarios/typing.json` | `reflect.call KSA.Program.ConsoleWindow.Show/Hide` | reflection-string | `Brutal.ImGuiApi.Abstractions/ConsoleWindow.cs`, `KSA/Program.cs` | silent-inert | low |
+| every scenario (setup) | `reflect.set KSA.GameSettings.Current.Interface.AutoHideMenuBar false`, `KSA.GameSettings.Current.Graphics.UiPixelCulling true` | reflection-string | `KSA/GameSettings.cs` | silent-inert | low |
+
 ## Build references
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
@@ -145,26 +167,37 @@ Open this map when the changelog or diff shows any of:
 
 # In-game acceptance
 
-No mod-specific harness scenario exists; `run smoke` proves the entry assembly loads. Then, by hand or with
-`call ui.pointer` (move, `bridge.wait`, `down: true`, moves, `down: false`) and `shot`:
+Every item names the scenario in `mods/wobbly-windows/tests/game/scenarios/` that covers it
+([game-tests.md](../../../mods/wobbly-windows/docs/game-tests.md)); items marked *by hand* are not scriptable yet.
 
-* Log: `[wobbly-windows] Loaded.`, then `Attached to the main ImGui context. Native mouse hitboxes are
+* **smoke**: attached, all four patches installed, no fault, reference build, menu drawn. Log (`ksa-agent logs`):
+  `[wobbly-windows] Loaded.`, then `Attached to the main ImGui context. Native mouse hitboxes are
   unchanged.` and `Using host BRUTAL.ImGui / Dear ImGui <version> ...`. No `Initialization failed:` or
   `Effect disabled:`; no Vulkan validation errors.
-* Wobbly Windows menu in the top bar opens and stays on the bar's viewport; Settings > Diagnostics shows
-  `Reference game build: 2026.12.7.6067`.
-* **Identity output check** in Diagnostics: the UI looks pixel-identical and the world behind windows has no
-  holes (coverage mask parity).
-* Drag and release ordinary themed windows (Flight Plan, Resources, Ground Track, Celestial Info, the new
-  Mission Planner and Destinations windows; the editor's Engineering window is `NoMove` and stays still): live contents, rounded bezels, scrolling
-  children/tables, exact settling, no intermittent fallback in Diagnostics, no world holes at edges.
-* Collapsible console windows (kFS editor's collapse button, KSA's own collapse rather than ImGui's): collapse
-  and expand while at rest and during a wobble. ImGui's `Collapsed` stays false, so the size jump resets the
-  spring (no stretched geometry); a collapsed title strip may then wobble as a short window.
-* Enable/off, per-window exclusions, resize/collapse/close/reopen, docking, popups/tooltips, screen edges, UI
-  scale changes, pause. Gauges and other callback windows stay still.
-* Typing in a UI text field does not trigger game hotkeys; the normal console (`|`) still opens and types.
-* Quit the game normally: no crash or stale-pointer error at `ImGuiBackend.Shutdown`.
+* **menu**: the Wobbly Windows menu in the top bar opens and stays on the bar's viewport; Settings opens and
+  closes the settings window; Enabled turns the effect off and on. The reference build
+  (`Reference game build: 2026.12.7.6067` in Diagnostics) is asserted by **smoke**.
+* **identity**: the **Identity output check** in Diagnostics publishes identity copies with no fallback, and the
+  coverage mask is built from them (`coverageMask.builtFromPublished`). Its pictures, taken with the vessel in
+  view, must match under `ksa-agent image diff`. A screenshot turns the mask off, so world holes behind windows
+  can only be seen on screen (*by hand*) or in a video.
+* **drag**: the settings window wobbles while dragged (`peak` over 2 px, mode `wobbling`, mask built from the
+  published lists) and settles exactly where it was dropped, at default, Subtle and Playful feel.
+* **themed-windows**: Mission Planner, Destinations and the vehicle's Celestial Info window (`AlwaysAutoResize`,
+  with its size stable per the 6053 fix) are eligible, wobble and settle, and no fallback is counted. The
+  editor's Engineering window is `NoMove` and excluded by code. Flight Plan, Resources and Ground Track, and the
+  look of bezels, children and tables in the mid-drag pictures, are checked *by hand*.
+* **collapse**: the kFS editor (KSA's own collapse, not ImGui's) wobbles expanded, collapses and expands on a
+  title double-click with its exact height restored and no fault, and the collapsed strip drags. ImGui's
+  `Collapsed` stays false, so the size jump resets the spring. Collapsing *during* a wobble is checked *by hand*.
+* **controls**: effect off (nothing published), per-window exclusion, the screen edge (not eligible), and pause
+  (still wobbles). *By hand*: resize, close and reopen during a wobble, docking, popups and tooltips, UI scale
+  changes, gauges and other callback windows staying still.
+* **typing**: the patched `OnKeyAll` passes keys through at rest and with the console open, and consumes them
+  while the kFS editor's text box is active (optional steps). An ordinary UI text field is checked *by hand*,
+  because the bridge cannot hold Ctrl to make a slider editable, and so is `|` opening the console.
+* *By hand* (`ksa-agent stop`, then `logs`): quitting the game normally gives no crash or stale-pointer error
+  at `ImGuiBackend.Shutdown`.
 
 # Upgrade history
 

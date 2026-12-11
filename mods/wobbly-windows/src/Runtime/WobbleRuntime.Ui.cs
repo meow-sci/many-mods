@@ -14,13 +14,19 @@ internal unsafe sealed partial class WobbleRuntime
     {
         // Match the host menu bar: KSA's helper keeps the popup on the bar's viewport and
         // within its work area (fixes offset menu highlighting on some Linux desktops).
-        if (_disposed || !ImGuiHelper.BeginMenu("Wobbly Windows"u8)) return;
+        if (_disposed) return;
+        bool open = ImGuiHelper.BeginMenu("Wobbly Windows"u8);
+        RecordMenuHeader(); // ImGui restores the header as the last item even when the menu opens.
+        if (!open) return;
         try
         {
+            _menuOpen = true;
             if (Program.HoveredViewport is IGameViewportLifecycle viewport) viewport.SetMenuBarInUse(true);
             if (ImGui.MenuItem("Enabled"u8, default, _settings.Enabled))
             { _settings.Enabled = !_settings.Enabled; Changed(); }
+            _menuEnabledItem = ItemRect();
             if (ImGui.MenuItem("Settings"u8, default, _settingsVisible)) _settingsVisible = !_settingsVisible;
+            _menuSettingsItem = ItemRect();
         }
         finally { ImGui.EndMenu(); }
     }
@@ -30,6 +36,7 @@ internal unsafe sealed partial class WobbleRuntime
         if (_disposed) return;
         if (DateTime.UtcNow >= _saveAt) SaveSettings();
         if (_settingsVisible) DrawSettings();
+        ApplyAgentPlacement();
     }
 
     private void DrawSettings()

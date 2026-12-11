@@ -67,3 +67,7 @@ deformation itself was not caught in a screenshot, and these build-specific chec
 * Collapse and expand the kFS editor window while it wobbles.
 * Type in the kFS editor and in an ordinary UI text field: no game hotkeys fire, and `|` still opens the
   console when no field is focused.
+
+These are now scripted, except where noted in [game-tests.md](game-tests.md): `identity`, `themed-windows`,
+`collapse` and `typing` in `tests/game/scenarios/`, with `drag` proving the wobble itself by numbers and a
+mid-drag picture.

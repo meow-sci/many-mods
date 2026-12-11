@@ -11,6 +11,10 @@ is in the root bundle, [../../../docs/index.md](../../../docs/index.md).
 
 * [Overview](overview.md) - What the mod does, its projects, payload and how to check it.
 
+## Testing
+
+* [Testing Wobbly Windows in the game](game-tests.md) - The wobble.* bridge commands and what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check, including what a screenshot cannot show.
+
 ## Design and compatibility
 
 * [Implementation research](implementation-research.md) - Feasibility research, architecture, motion model and the running log of KSA compatibility reviews.

@@ -12,6 +12,10 @@ public sealed class Mod
     private Harmony? _harmony;
     private string _directory = Path.GetDirectoryName(typeof(Mod).Assembly.Location)!;
     private static WobbleRuntime? _runtime;
+    private const string HarmonyId = "meow-sci.wobbly-windows";
+    // The patched game methods, kept so the harness can ask Harmony whether each patch is still installed.
+    private static readonly List<(string Name, System.Reflection.MethodBase Method)> Patched = [];
+    internal static WobbleRuntime? Runtime => _runtime;
 
     [StarMapImmediateLoad]
     public void ImmediateLoad(KSA.Mod mod) => _directory = mod.DirectoryPath;
@@ -23,7 +27,8 @@ public sealed class Mod
         try
         {
             _runtime = new WobbleRuntime(_directory);
-            _harmony = new Harmony("meow-sci.wobbly-windows");
+            _harmony = new Harmony(HarmonyId);
+            Patched.Clear();
             Patch(typeof(Program), "PrepareImGui", nameof(PrepareFrame), true, [typeof(double)]);
             Patch(typeof(Program), nameof(Program.DrawProgramMenusHook), nameof(Menu), false, []);
             Patch(typeof(ImGuiBackend), nameof(ImGuiBackend.Shutdown), nameof(BeforeBackendShutdown), true, []);
@@ -44,6 +49,7 @@ public sealed class Mod
             ?? throw new MissingMethodException(type.FullName, name);
         var hook = new HarmonyMethod(typeof(Mod), patch);
         _harmony!.Patch(original, prefix: prefix ? hook : null, postfix: prefix ? null : hook);
+        Patched.Add((name, original)); // Method names are unique here and keep scenario paths dot-free.
     }
 
     private static void PrepareFrame() => _runtime?.PrepareMainFrame();
@@ -60,9 +66,21 @@ public sealed class Mod
     private static bool GuardTextInput(ref bool __result)
     {
         // Preserve the normal console path and only consume keys while a UI text editor is active.
-        if (_runtime?.CanReadInput == true && !(Program.ConsoleWindow?.IsOpen ?? false) && ImGui.GetIO().WantTextInput)
-        { __result = true; return false; }
+        WobbleRuntime? runtime = _runtime;
+        if (runtime == null) return true;
+        ++runtime.GuardCalls;
+        if (ShouldConsumeKeys(runtime)) { ++runtime.GuardConsumed; __result = true; return false; }
         return true;
+    }
+
+    internal static bool ShouldConsumeKeys(WobbleRuntime runtime) =>
+        runtime.CanReadInput && !(Program.ConsoleWindow?.IsOpen ?? false) && ImGui.GetIO().WantTextInput;
+
+    /// <summary>Each patched game method and whether this mod's patch is installed on it now (for the harness).</summary>
+    internal static IEnumerable<(string Name, bool Installed)> PatchStatus()
+    {
+        foreach (var (name, method) in Patched)
+            yield return (name, Harmony.GetPatchInfo(method)?.Owners.Contains(HarmonyId) == true);
     }
 
     [StarMapAfterGui]

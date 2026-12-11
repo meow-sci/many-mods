@@ -25,6 +25,8 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
     private int _activeCount, _outputVertices;
     private double _processingMs;
     private string _frameStatus = "Waiting for the main UI frame.";
+    // A short machine-readable form of _frameStatus for the harness (WobbleRuntime.Agent.cs).
+    private string _mode = "waiting";
     private WobbleSettings _settings;
     internal bool CanReadInput => !_disposed && _context != null && _fault == null;
 
@@ -34,7 +36,9 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
         public required string Name;
         public nint Pointer;
         public int LastSeen;
-        public bool Eligible, Blocked;
+        public bool Eligible, Blocked, Dragging;
+        public Vector2 Pos, Size;
+        public float Peak; // Largest displacement since the harness last cleared it.
         public readonly SpringSurface Surface = new();
     }
 
@@ -65,7 +69,7 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
                 _hookIds[i] = ImGui.Internal.AddContextHook(current, &hook);
                 if (_hookIds[i].Value == 0) throw new InvalidOperationException("ImGui did not register a context hook.");
             }
-            _frameStatus = "Ready";
+            _frameStatus = "Ready"; _mode = "ready";
             Log("Attached to the main ImGui context. Native mouse hitboxes are unchanged.");
         }
         catch (Exception error) { Fail(error); }
@@ -100,9 +104,10 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
         int frame = context.FrameCount;
         if (frame == _lastFrame) return;
         _lastFrame = frame;
-        _activeCount = _outputVertices = 0; _processingMs = 0;
+        ++_framesProcessed;
+        _activeCount = _outputVertices = _outputLists = 0; _processingMs = 0;
         if (!_settings.Enabled || _settings.Strength <= 0)
-        { _windows.Clear(); _owners.Clear(); _frameStatus = "Disabled"; return; }
+        { _windows.Clear(); _owners.Clear(); _frameStatus = "Disabled"; _mode = "disabled"; return; }
         if (_publication.IsPublished) throw new InvalidOperationException("Previous frame was not restored.");
         ImDrawDataPtr data = ImGui.GetDrawData();
         if (data.IsNull() || !data.Valid || data.CmdListsCount != data.CmdLists.Count) return;
@@ -127,6 +132,7 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
                 Vector2 pos = V(window.Pos), size = V(window.Size);
                 if (state.Pointer != (nint)window.Ptr || state.LastSeen < frame - 1) state.Surface.Reset(pos, size);
                 state.Pointer = (nint)window.Ptr; state.LastSeen = frame; state.Blocked = false;
+                state.Pos = pos; state.Size = size; state.Dragging = false;
                 state.Eligible = Eligible(window, viewportId) && !_settings.ExcludedWindows.Contains(id)
                     && pos.X >= viewport.X + 2 && pos.Y >= viewport.Y + 2
                     && pos.X + size.X <= viewport.Z - 2 && pos.Y + size.Y <= viewport.W - 2;
@@ -170,10 +176,13 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
                 ImGuiWindowPtr moving = context.MovingWindow;
                 bool dragging = !moving.IsNull() && moving.RootWindow.Ptr == window.Ptr;
                 state.Surface.Advance(pos, size, V(context.IO.MousePos), dragging, context.IO.DeltaTime, _settings);
+                state.Dragging = dragging;
+                state.Peak = Math.Max(state.Peak, state.Surface.MaximumOffset);
+                _peakOffset = Math.Max(_peakOffset, state.Surface.MaximumOffset);
                 if (state.Surface.IsActive) ++_activeCount;
             }
             foreach (uint id in _expired) _windows.Remove(id);
-            if (_activeCount == 0 && !_identityOutput) { _frameStatus = "Idle — original geometry"; return; }
+            if (_activeCount == 0 && !_identityOutput) { _frameStatus = "Idle — original geometry"; _mode = "idle"; return; }
             _publication.Lists.Reset();
             int outputIndex = 0, vertices = 0, indices = 0, vertexBudget = GeometryProcessor.MaximumVertices, triangleBudget = 120_000;
             foreach (ImDrawListPtr list in data.CmdLists.Span)
@@ -193,15 +202,18 @@ internal unsafe sealed partial class WobbleRuntime : IDisposable
                     else built = GeometryProcessor.Build(list.Ptr, output, state.Surface, viewport,
                         Math.Max(data.FramebufferScale.X, data.FramebufferScale.Y), ref vertexBudget, ref triangleBudget);
                     if (!built)
-                    { _frameStatus = "Geometry budget or unsupported data — original frame retained"; return; }
+                    { _frameStatus = "Geometry budget or unsupported data — original frame retained"; _mode = "fallback"; ++_framesFallback; return; }
                     result = new ImDrawListPtr(output.Pointer);
-                    _outputVertices += output.Vertices.Count;
+                    _outputVertices += output.Vertices.Count; ++_outputLists;
                 }
                 _publication.Lists.Add(result);
                 vertices = checked(vertices + result.VtxBuffer.Count); indices = checked(indices + result.IdxBuffer.Count);
             }
             _publication.Publish(data.Ptr, vertices, indices);
             _frameStatus = _identityOutput ? "Identity output check" : "Wobbling";
+            _mode = _identityOutput ? "identity" : "wobbling";
+            ++_framesPublished;
+            if (_identityOutput) ++_framesIdentity; else ++_framesWobbling;
         }
         finally { _processingMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds; }
     }

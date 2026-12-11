@@ -33,4 +33,5 @@ dotnet run -c Release --no-build --project mods/wobbly-windows/tests/WobblyWindo
 ```
 
 The checks do not launch KSA; in-game acceptance uses the repository's game test harness
-([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/wobbly-windows/ksa-agent.json`.
+([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/wobbly-windows/ksa-agent.json`, the
+`wobble.*` bridge commands and the scenarios in `tests/game/scenarios/` ([game-tests.md](game-tests.md)).
