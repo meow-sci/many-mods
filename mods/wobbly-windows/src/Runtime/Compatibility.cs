@@ -6,7 +6,9 @@ namespace WobblyWindows.Runtime;
 
 internal static class Compatibility
 {
-    public const string ReferenceGameBuild = "2026.11.25.5949";
+    // The last KSA build whose source contracts were audited (docs/upgrade-ksa/mods/wobbly-windows.md).
+    // Diagnostic only, shown in Settings > Diagnostics; it is not a runtime version gate.
+    public const string ReferenceGameBuild = "2026.12.7.6067";
 
     public static void Validate()
     {

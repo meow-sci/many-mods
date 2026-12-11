@@ -1,4 +1,8 @@
 # Update log
 
+## 2026-12-11
+* **Create**: Added [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md); compatibility reviews now get their own concept, and the game touchpoints moved to `docs/upgrade-ksa/mods/wobbly-windows.md` (replacing the former repository's `upgrade-ksa` skill).
+* **Update**: [Release maintenance](releases.md) and [Implementation research](implementation-research.md) point at the 6067 target.
+
 ## 2026-12-06
 * **Create**: Bundle created during the move into many-mods; added [Overview](overview.md).
