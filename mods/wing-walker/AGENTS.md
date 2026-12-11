@@ -9,6 +9,8 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
 - Wing Walker adds no save sidecar; KSA owns part, seat, crew and life-support state. Keep it that way.
 - `ISubmod`, `SubmodUI` and `HotkeyGuard` come from `shared/KsaAbstractions/` (also compiled into unscience);
   never reference unscience projects or ship an unscience assembly name.
-- A change to a game integration point updates `docs/scope/wing-walker.md`; KSA upgrades also re-run the native
-  checks in `tests/WingWalker.NativeTests` locally.
+- A change to a game integration point updates `docs/scope/wing-walker.md` and its row in the touchpoint map
+  [docs/upgrade-ksa/mods/wing-walker.md](../../docs/upgrade-ksa/mods/wing-walker.md). A KSA upgrade follows that map
+  (fast path, high-risk rows, in-game acceptance) and re-runs the native checks in `tests/WingWalker.NativeTests`
+  locally; record the hop in `docs/ksa-<build>-compatibility.md`.
 - After rebuilding art, run `python3 mods/wing-walker/tools/check-chair-assets.py`.

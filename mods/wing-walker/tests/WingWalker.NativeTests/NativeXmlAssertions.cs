@@ -49,9 +49,9 @@ internal static class NativeXmlAssertions
         Type catCondition = RequiredType(ksa, "KSA.CatConditionAnim");
         Type animatedRenderable = RequiredType(ksa, "KSA.AnimatedRenderable");
         Type staticMeshRenderable = RequiredType(ksa, "KSA.StaticMeshRenderable");
-        Type keyHash = vehicle.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-            .Single(method => method.Name == "AddCrew" && method.GetParameters().Length == 3)
-            .GetParameters()[0].ParameterType;
+        Type keyHash = vehicle.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Single(method => method.Name == "SetSeatCrew" && method.GetParameters().Length == 4)
+            .GetParameters()[1].ParameterType;
         Type float3 = RequiredType(numericsAssembly, "Brutal.Numerics.float3");
         Type double3 = RequiredType(numericsAssembly, "Brutal.Numerics.double3");
         Type float4x4 = RequiredType(numericsAssembly, "Brutal.Numerics.float4x4");
@@ -61,8 +61,9 @@ internal static class NativeXmlAssertions
         Type animation = RequiredType(ksa, "KSA.IAnimation");
 
         RequireMethod(typeof(void), renderer, "ClearBuckets", viewport);
+        // KSA 6016 appended the vessel reflection probe flag.
         MethodInfo updateSeat = RequireMethod(typeof(void), seat, "UpdateSeatedRenderable",
-            viewport, typeof(int), typeof(double), double4x4.MakeByRefType());
+            viewport, typeof(int), typeof(double), double4x4.MakeByRefType(), typeof(bool));
         Require(updateSeat.GetParameters()[3].IsIn, "IVASeat.UpdateSeatedRenderable keeps its readonly matrix parameter");
         MethodInfo updateRenderData = RequirePublicMethod(typeof(void), renderable, "UpdateRenderData", viewport,
             typeof(int), typeof(double), float4x4, double3, double3,
@@ -71,8 +72,16 @@ internal static class NativeXmlAssertions
             "KittenRenderable.UpdateRenderData keeps both readonly state parameters");
         MethodInfo origin = RequireMethod(double3, seat, "GetSeatedModelPointAsmb", float3.MakeByRefType(), typeof(double));
         Require(origin.GetParameters()[0].IsIn, "IVASeat.GetSeatedModelPointAsmb keeps its readonly seat-offset parameter");
+        // Wing Walker relies on native exact-seat boarding since KSA 6023 (it no longer patches boarding):
+        // BoardVehicle seats through AddCrew(KeyHash, IVASeat), and the part-ID overload is gone.
         RequireMethod(crewSeatResult, eva, "BoardVehicle", vehicle, door);
-        RequireMethod(crewSeatResult, vehicle, "AddCrew", keyHash, typeof(string), typeof(string));
+        RequirePublicMethod(crewSeatResult, vehicle, "AddCrew", keyHash, seat);
+        Require(!vehicle.GetMethods().Any(method => method.Name == "AddCrew" && method.GetParameters().Length == 3
+            && method.GetParameters()[1].ParameterType == typeof(string)),
+            "the pre-6023 AddCrew(KeyHash, string, string) part-ID lookup is gone");
+        Require(RequiredType(ksa, "KSA.Program").GetMethod("ReceivesVesselReflectionProbe", BindingFlags.Public | BindingFlags.Static,
+            binder: null, [viewport, vehicle], modifiers: null)?.ReturnType == typeof(bool),
+            "Program.ReceivesVesselReflectionProbe(IViewport, Vehicle) supplies the native rider probe flag");
         Type editor = RequiredType(ksa, "KSA.VehicleEditor");
         Type part = RequiredType(ksa, "KSA.Part");
         Assembly glfw = context.LoadFromAssemblyName(new AssemblyName("Brutal.Glfw"));
@@ -174,7 +183,7 @@ internal static class NativeXmlAssertions
             "local Habitat has a finite positive habitable volume");
         Require(double.IsFinite(Number(GetMember(storageVolume, "M3"))) && Number(GetMember(storageVolume, "M3")) > 0,
             "local Habitat has a finite positive storage volume");
-        CheckFoodReserve(ksa, Number(GetMember(storageVolume, "M3")));
+        CheckFoodReserve(ksa, Number(GetMember(storageVolume, "M3")), (int)GetMember(habitat, "MaxMeals")!);
 
         object[] tanks = ComponentsOf(seated, "KSA.Tank+TemplateData");
         Require(tanks.Length == 2, $"seated part has two native Tank templates, got {tanks.Length}");
@@ -252,11 +261,15 @@ internal static class NativeXmlAssertions
         Require(Near(Number(GetMember(up, "Z")), -1), "crew seat up axis points down the KSA model Z axis");
     }
 
-    private static void CheckFoodReserve(Assembly ksa, double storageVolumeM3)
+    // KSA 5991 packs meals ten times denser (0.0105 m3 would hold 45); MaxMeals keeps the seat's
+    // pre-5991 four meals, as stock capped the Mk1 pod and lander at their old days of food.
+    private static void CheckFoodReserve(Assembly ksa, double storageVolumeM3, int maxMeals)
     {
+        Require(maxMeals == 4, $"local Habitat caps its meals at four (MaxMeals={maxMeals})");
         Type habitatType = RequiredType(ksa, "KSA.Habitat");
         object habitat = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(habitatType);
         SetMember(habitat, "StorageVolume", (float)storageVolumeM3);
+        SetMember(habitat, "MaxMeals", maxMeals);
         MethodInfo calculate = habitatType.GetMethod("ComputeFullLoad")!;
         object?[] arguments = [0, 0];
         calculate.Invoke(habitat, arguments);

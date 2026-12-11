@@ -13,6 +13,8 @@ Wing Walker adds native external crew seats (External Seat, Standing Mount) to K
 ## Design and compatibility
 
 * [Wing Walker game integration scope](scope/wing-walker.md) - Every KSA integration point Wing Walker depends on (Harmony targets, reflected fields, native part/seat XML, art bindings) and what each KSA update review found.
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that affects Wing Walker (vessel reflection probe seat flag, native exact-seat boarding, denser meals, deferred shading), how it was fixed, what was verified offline and what needs in-game testing.
+* The upgrade checklist and every game touchpoint: [docs/upgrade-ksa/mods/wing-walker.md](../../../docs/upgrade-ksa/mods/wing-walker.md) (repository corpus).
 
 ## Validation
 

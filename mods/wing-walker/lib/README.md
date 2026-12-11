@@ -20,7 +20,8 @@ Each part has a native `IVASeat` and an aligned, invisible `EVADoor` helper. Its
 oxygen and water tanks, food and LiOH are finite native life-support supplies. There is no radiation
 shielding. Each part has a native Control module (KSA 5901): an able seated rider can fly the vessel,
 and an empty or incapacitated seat gives no control. Their food and scrubber supplies are
-local and isolated by default at the surface mount. Refill or connect appropriate life support for
+local and isolated by default at the surface mount. The habitat caps food at four meals (`MaxMeals`,
+the seat's pre-KSA-5991 load; 5991 packs meals ten times denser). Refill or connect appropriate life support for
 longer missions; a surface mount is not a habitat passage, and passage and fluid connectivity are
 separate concerns.
 
@@ -39,13 +40,17 @@ save data is captured. It uses exact subtree references, active focused/unattach
 new saved flags or selection caches are introduced. `Brutal.Localization` is a compile-only
 reference for the native history label's optional `LString` parameter.
 
-Boarding scopes the exact aligned door and seat, so multiple copies of the same part do not resolve
-to the wrong seat when native runtime IDs coincide. Native crew assignment, suit return, EVA
-teardown and camera/control handoff still perform the actual boarding work.
+Boarding is entirely native. Before KSA 6023 the game resolved the boarding door's seat by part ID,
+so a craft with several copies of the same mount could seat the kitten in the wrong copy; Wing Walker
+patched `KittenEva.BoardVehicle`/`Vehicle.AddCrew` to keep the exact door's seat. KSA 6023 fixed this
+in the game (`Vehicle.AddCrew(KeyHash, IVASeat)` on the door's aligned seat), so that patch was
+removed for 6067.
 
 `WingWalkerPatches` submits external-seat occupants for noncontrolled vehicles and editor focused
 and unattached trees after `SuperMeshRenderSystem.ClearBuckets`; native code continues to render
-the controlled vehicle and character portraits. The scoped `KittenRenderable.UpdateRenderData`
+the controlled vehicle and character portraits. Since KSA 6016 each rider takes the same vessel
+reflection-probe flag as its host's parts (`Program.ReceivesVesselReflectionProbe`), and the probe's
+six capture viewports skip the vessel the probe is centred on, as native rendering does. The scoped `KittenRenderable.UpdateRenderData`
 prefix enables the helmet and helmet-compatible ear
 pose for both parts; native seat ownership keeps the MMU disabled. In the occupant's own IVA view,
 `HideHead` temporarily hides helmet and visor meshes while preserving native head masking and War

@@ -77,9 +77,8 @@ internal static class HarmonyFixtureChecks
         // Warm patched methods before installing Harmony, and prove other owners survive removal.
         renderer.ClearBuckets(viewport);
         var warm = Seat(ExternalCrewParts.StandingPartId);
-        warm.UpdateSeatedRenderable(viewport, 0, 0.01, in Matrix);
+        warm.UpdateSeatedRenderable(viewport, 0, 0.01, in Matrix, false);
         warm.GetSeatedModelPointAsmb(in Zero, 0);
-        BoardingFixtureChecks.Warm();
         foreign.Patch(AccessTools.Method(typeof(SuperMeshRenderSystem), nameof(SuperMeshRenderSystem.ClearBuckets)),
             postfix: new HarmonyMethod(typeof(HarmonyFixtureChecks), nameof(ForeignClearPostfix)));
 
@@ -90,7 +89,6 @@ internal static class HarmonyFixtureChecks
             WingWalkerPatches.Apply(harmony);
             WingWalkerPatches.Apply(harmony);
             Require(WingWalkerPatches.IsApplied && WingWalkerPatches.LastError == null, "Apply is idempotent");
-            BoardingFixtureChecks.Run();
             CheckOriginAdjustment();
 
             var external = Seat(ExternalCrewParts.StandingPartId, renderable: Avatar());
@@ -126,6 +124,7 @@ internal static class HarmonyFixtureChecks
             renderer.ClearBuckets(portrait);
             Require(portraitSeat.RenderCalls == 0, "extension skips portrait viewport; native portrait path owns it");
 
+            CheckReflectionProbe(renderer, viewport);
             CheckEditorTrees(renderer, viewport);
             CheckDisposedAndCulled(renderer, viewport);
             CheckSceneReplacement(renderer, viewport);
@@ -148,6 +147,44 @@ internal static class HarmonyFixtureChecks
         Program.Editor = null;
         Program.VehiclesInFrame = Array.Empty<Vehicle>();
         Program.ControlledVehicle = null;
+    }
+
+    // KSA 6016: riders take the same vessel-probe flag as their host's parts, and the probe's own
+    // capture faces leave out the vessel the probe is centred on.
+    private static void CheckReflectionProbe(SuperMeshRenderSystem renderer, TestViewport viewport)
+    {
+        var targetSeat = Seat(ExternalCrewParts.SeatedPartId, renderable: Avatar());
+        var otherSeat = Seat(ExternalCrewParts.StandingPartId, renderable: Avatar());
+        var target = VehicleWith(targetSeat);
+        var other = VehicleWith(otherSeat);
+        Program.ControlledVehicle = null;
+        Program.ReflectionProbeTarget = target;
+        Program.VehiclesInFrame = [target, other];
+        Program.RenderedViewport = viewport;
+        renderer.ClearBuckets(viewport);
+        Require(targetSeat.LastReceivesReflectionProbe == true && targetSeat.Renderable?.ReceivesReflectionProbe == true,
+            "riders of the probe target receive the vessel reflection probe in the main view");
+        Require(otherSeat.LastReceivesReflectionProbe == false && otherSeat.Renderable?.ReceivesReflectionProbe == false,
+            "riders of other vessels keep the global environment");
+
+        var face = new TestViewport(reflectionProbe: true);
+        face.Camera.Following = target;
+        Program.RenderedViewport = face;
+        int targetBefore = targetSeat.RenderCalls, otherBefore = otherSeat.RenderCalls;
+        renderer.ClearBuckets(face);
+        Require(targetSeat.RenderCalls == targetBefore, "probe capture faces skip the vessel the probe is centred on");
+        Require(otherSeat.RenderCalls == otherBefore + 1 && otherSeat.LastReceivesReflectionProbe == false,
+            "probe capture faces still draw other vessels' riders, without the probe bit");
+
+        var editorSeat = Seat(ExternalCrewParts.SeatedPartId, renderable: Avatar());
+        Program.Editor = new VehicleEditor { EditingSpace = VehicleWith(editorSeat) };
+        Program.ReflectionProbeTarget = Program.Editor.EditingSpace;
+        Program.RenderedViewport = viewport;
+        renderer.ClearBuckets(viewport);
+        Require(editorSeat.LastReceivesReflectionProbe == false, "editor riders never take the vessel probe bit");
+        Program.Editor = null;
+        Program.ReflectionProbeTarget = null;
+        Program.RenderedViewport = viewport;
     }
 
     private static void CheckEditorTrees(SuperMeshRenderSystem renderer, TestViewport viewport)

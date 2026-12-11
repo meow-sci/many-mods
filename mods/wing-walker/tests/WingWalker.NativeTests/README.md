@@ -28,12 +28,14 @@ KSA_EXTRA_DLL_DIRS=/path/to/matching-managed-dependencies \
 next to that `dll/` folder,
 reflected KSA assembly identity, and file version. It invokes native `GameContentTags.Build`,
 `ContentPrePass.Resolve`, and `ContentDeserializer.Deserialize`; checks inherited part rows, module
-values, enum values, connector normal via KSA math, and the eight Harmony target methods plus five
-injected fields. It verifies the appearance patch's typed public surfaces, including animation
+values, enum values, connector normal via KSA math, and the six Harmony target methods plus five
+injected fields (KSA 6067: `IVASeat.UpdateSeatedRenderable` with its `bool inReceivesReflectionProbe`,
+native exact-seat `Vehicle.AddCrew(KeyHash, IVASeat)` that replaced Wing Walker's boarding patch, the
+removed part-ID `AddCrew` overload, and `Program.ReceivesVesselReflectionProbe`). It verifies the appearance patch's typed public surfaces, including animation
 selection, helmet visibility, avatar attachments, and ear state, then rejects an unknown XML
 attribute as a strictness check. A synthetic one-bone `Skeleton` and `IAnimation` run against the
 native `BoneAnimRuntime` reproduces the constructor-selected seated clip's zero-delta crossfade and
-confirms a zero-blend restart applies the standing pose immediately. The executable also exercises native `Habitat.ComputeFullLoad`
+confirms a zero-blend restart applies the standing pose immediately. The executable also exercises native `Habitat.ComputeFullLoad` (with the XML's `MaxMeals="4"` cap: four meals, one canister)
 and round-trips two distinct `IVASeatData` names inside actual `PartInstance` components through
 KSA's XML overrides. It does not initialize a renderer or need GPU access. The parser does not
 resolve asset references or load rows into the live Core library. It calls the empty-seat branch of
@@ -41,6 +43,14 @@ resolve asset references or load rows into the live Core library. It calls the e
 Occupied-seat `GetSaveData` and native unassignment require the game's initialized crew roster.
 The editor checks verify the exact `VehicleEditor.OnMouseButton` and private
 `PartCloner.Gather(Part,uint)` signatures, selection fields and native `Vehicle.SetSeatCrew` API.
+
+On Windows with the game installed, point `KSA_EXTRA_DLL_DIRS` at the game folder (it must be the same build
+as `current/`); KSA 6067 passed this way:
+
+```sh
+KSA_EXTRA_DLL_DIRS="C:/Program Files/Ahwoo/Games/Kitten Space Agency" \
+  dotnet run -c Release --no-build --project mods/wing-walker/tests/WingWalker.NativeTests/WingWalker.NativeTests.csproj
+```
 
 Not part of CI: the game-shipped managed dependencies above are not in `ksa-game-assemblies`. The managed,
 game-free checks in `tests/WingWalker.Tests` run in CI.

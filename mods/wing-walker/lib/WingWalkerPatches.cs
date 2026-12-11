@@ -38,13 +38,12 @@ public static partial class WingWalkerPatches
                     typeof(IViewport), typeof(int), typeof(double), typeof(float4x4), typeof(double3), typeof(double3),
                     typeof(LocomotionState).MakeByRefType(), typeof(KittenAnimInputs).MakeByRefType()),
                 prefix: nameof(BeginExternalAppearance), finalizer: nameof(FinishExternalAppearance));
+            // KSA 6016 appended bool inReceivesReflectionProbe; this exact array must list it.
             Add(harmony, Required(typeof(IVASeat), nameof(IVASeat.UpdateSeatedRenderable),
-                    typeof(IViewport), typeof(int), typeof(double), typeof(double4x4).MakeByRefType()),
+                    typeof(IViewport), typeof(int), typeof(double), typeof(double4x4).MakeByRefType(), typeof(bool)),
                 prefix: nameof(BeginSeat), finalizer: nameof(FinishSeat));
-            Add(harmony, Required(typeof(KittenEva), nameof(KittenEva.BoardVehicle), typeof(Vehicle), typeof(EVADoor)),
-                prefix: nameof(BeginBoarding), finalizer: nameof(FinishBoarding));
-            Add(harmony, Required(typeof(Vehicle), nameof(Vehicle.AddCrew), typeof(KeyHash), typeof(string), typeof(string)),
-                prefix: nameof(AddCrewToBoardingSeat));
+            // No boarding patch: since KSA 6023 KittenEva.BoardVehicle seats the kitten in the exact
+            // aligned IVASeat (Vehicle.AddCrew(KeyHash, IVASeat)), which is what Wing Walker used to add.
             Add(harmony, Required(typeof(VehicleEditor), nameof(VehicleEditor.OnMouseButton),
                     typeof(GlfwWindow), typeof(GlfwMouseButton), typeof(GlfwButtonAction), typeof(GlfwModifier)),
                 prefix: nameof(BeginEditorInteraction), postfix: nameof(FinishEditorInteraction));
@@ -69,7 +68,6 @@ public static partial class WingWalkerPatches
         Patches.Clear();
         _externalSeat = null;
         StandingBodies.Clear();
-        _boardingTarget = null;
         _renderErrorLogged = false;
         _missingIdleLogged = false;
         LastError = null;

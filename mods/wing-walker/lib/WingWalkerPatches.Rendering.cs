@@ -23,6 +23,8 @@ public static partial class WingWalkerPatches
             {
                 double4x4 matrix = editor.EditingSpace.GetMatrixAsmb2Ego(__0.GetCamera());
                 var visited = new HashSet<PartTree>();
+                // The vessel probe has no target while the editor is open (VesselReflectionProbe.Update),
+                // so native editor part trees also compose without the probe bit.
                 DrawEditorTree(editor.EditingSpace.Parts, visited, __0, frame, dt, in matrix);
                 foreach (PartTree tree in editor.UnattachedPartTrees)
                     DrawEditorTree(tree, visited, __0, frame, dt, in matrix);
@@ -35,9 +37,13 @@ public static partial class WingWalkerPatches
                 // Stock submits the controlled craft after this callback; drawing it here too
                 // would double-submit crew. A null controlled craft still draws all other seats.
                 if (vehicle.IsDisposed || ReferenceEquals(vehicle, Program.ControlledVehicle)
-                    || vehicle.Parts.IsDisposed || !vehicle.IsLargeEnoughToRender(__0.GetCamera())) continue;
+                    || vehicle.Parts.IsDisposed || ExcludedFromReflectionProbe(__0, vehicle)
+                    || !vehicle.IsLargeEnoughToRender(__0.GetCamera())) continue;
                 double4x4 matrix = vehicle.GetMatrixAsmb2Ego(__0.GetCamera());
-                DrawSeats(vehicle.Parts, __0, frame, dt, in matrix);
+                // Same flag native Vehicle.UpdateSeatedCrewRenderData and PartTree.UpdateRenderData
+                // pass, so a rider shares its chair's vessel cubemap (KSA 6016).
+                bool receivesProbe = Program.ReceivesVesselReflectionProbe(__0, vehicle);
+                DrawSeats(vehicle.Parts, __0, frame, dt, in matrix, receivesProbe);
             }
         }
         catch (Exception ex) { LogRenderError(ex); }
@@ -47,10 +53,18 @@ public static partial class WingWalkerPatches
         int frame, double dt, in double4x4 matrix)
     {
         if (tree != null && !tree.IsDisposed && visited.Add(tree))
-            DrawSeats(tree, viewport, frame, dt, in matrix);
+            DrawSeats(tree, viewport, frame, dt, in matrix, receivesProbe: false);
     }
 
-    private static void DrawSeats(PartTree tree, IViewport viewport, int frame, double dt, in double4x4 matrix)
+    // KSA 6016 renders six ReflectionProbe viewports around the vessel the main camera follows and
+    // leaves that vessel out of them (private Program.ExcludedFromViewport -> VesselReflectionProbe
+    // .Excludes). A visible probe face always has its camera following the probe target, so the
+    // public camera state reproduces the rule without reflection.
+    private static bool ExcludedFromReflectionProbe(IViewport viewport, Vehicle vehicle) =>
+        viewport.Is(ViewportType.ReflectionProbe) && ReferenceEquals(viewport.GetCamera().Following, vehicle);
+
+    private static void DrawSeats(PartTree tree, IViewport viewport, int frame, double dt, in double4x4 matrix,
+        bool receivesProbe)
     {
         Span<IVASeat> seats = tree.Modules.Get<IVASeat>();
         for (int i = 0; i < seats.Length; i++)
@@ -58,7 +72,7 @@ public static partial class WingWalkerPatches
             IVASeat seat = seats[i];
             if (!ExternalCrewParts.IsExternal(seat)) continue;
             // Unassigned seats must also run: native code releases their former occupant's avatar.
-            try { seat.UpdateSeatedRenderable(viewport, frame, dt, in matrix); }
+            try { seat.UpdateSeatedRenderable(viewport, frame, dt, in matrix, receivesProbe); }
             catch (Exception ex) { LogRenderError(ex); }
         }
     }
