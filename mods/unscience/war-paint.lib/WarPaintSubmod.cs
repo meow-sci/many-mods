@@ -35,7 +35,11 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 
     public void Initialize()
     {
-        if (!_service.Initialize()) LogStatus(_service.LastError ?? "The kitten material system is unavailable.", true);
+        // StarMap's AllModsLoaded runs inside ModLibrary.LoadAll, before the game creates Program.MaterialSystem
+        // (5949 and 6067 alike), so the first attempt cannot succeed. The accessor connects lazily on first use
+        // and logs "MaterialSystemAccessor initialized" then; if it still fails, painting reports why.
+        if (!_service.Initialize())
+            LogStatus("The kitten material system is not created yet; War Paint connects to it on first use.");
         _ = _service.Presets.Names;
         if (_service.Presets.LastError != null) LogStatus(_service.Presets.LastError, true);
     }
