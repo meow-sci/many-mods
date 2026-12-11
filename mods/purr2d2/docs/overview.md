@@ -12,7 +12,7 @@ Purr2D2 is a Star Wars themed KSA mod. EVA kittens carry a BFL9K energy blade (L
 colour, length and deployment) with spatial audio and world lighting. They can swing it to slice vessels,
 trees and rocks into real native fragments, use "the Furce" to grab, throw and break up vessels, do
 somersaults and wear optional cloth capes. Per-kitten choices save alongside native saves. The mod starts
-disabled each session and is enabled from the **Purr2D2** game menu. Player-facing summary:
+disabled each session and is enabled from **Mods > purr2d2** in the game's menu bar (StarMap's Mods menu). Player-facing summary:
 [README](../README.md).
 
 # Projects

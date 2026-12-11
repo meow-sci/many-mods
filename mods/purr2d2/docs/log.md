@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-11 (Mods menu)
+* **Update**: The purr2d2 menu moved from the game's menu bar into StarMap's Mods menu (Mods > purr2d2 > Enabled, Kitten List, The Furce HUD, Big Fucking Laster 9000 HUD, Arrange HUD, Reset HUD layout, Settings) through `shared/ModsMenu`; `overview.md`, `research-saber-overlay.md` and `ACCEPTANCE.md` say so.
+
 ## 2026-12-11
 * **Create**: `game-tests.md`, the harness layer (`purr2d2-pod`, clutter collisions on, `purr2d2-rt` profile), the `purr2d2.*` bridge commands and the smoke, slice-part, slice-clutter, growth and saves scenarios with their 6067 results.
 * **Update**: `overview.md` harness section, `ACCEPTANCE.md` 6067 items ticked from the scenarios plus the clutter click fix, `ksa-6067-compatibility.md` in-game results and test plan.

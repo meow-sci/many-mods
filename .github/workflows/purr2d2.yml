@@ -14,6 +14,8 @@ on:
       - '!mods/purr2d2/**/*.md'
       - 'shared/RuntimeBootstrap/**'
       - '!shared/RuntimeBootstrap/**/*.md'
+      - 'shared/ModsMenu/**'
+      - '!shared/ModsMenu/**/*.md'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

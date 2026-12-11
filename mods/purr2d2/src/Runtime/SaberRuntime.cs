@@ -2,6 +2,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
+using MeowSci.ModsMenu;
 using Purr2D2.Audio;
 using Purr2D2.Capes;
 using Purr2D2.Core;
@@ -61,6 +62,8 @@ internal sealed partial class SaberRuntime : IDisposable
     {
         GameHooks.Runtime = this;
         GameHooks.Install(harmony);
+        // Mods > purr2d2 (shared/ModsMenu: a postfix on Program.DrawProgramMenusHook inside StarMap's Mods menu).
+        ModsMenu.Install(harmony, MenuLabel, DrawMenuEntries, error => Report("Mods menu failed", error));
         KittenSaveHooks.Install(harmony);
         SaberDropHooks.Install(harmony);
         CapeController.Install(harmony);

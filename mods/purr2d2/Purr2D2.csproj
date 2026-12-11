@@ -26,6 +26,8 @@
     <Compile Include="src/**/*.cs" />
     <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Concurrency;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Maths;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Fmod;Brutal.Render.Common;Brutal.Render.Mesh;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Gltf;Brutal.Texture;Brutal.Texture.Abstractions;Planet.Core;Planet.Render.Core" />
   </ItemGroup>
+  <!-- Mods > purr2d2: the submenu inside StarMap's Mods menu (after the HostAssembly items above). -->
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
   <ItemGroup>
     <!-- Payload beyond the entry assembly, deps.json, mod.toml and LICENSE: the asset tree, same layout as before. -->
     <ModContent Include="Assets/**/*.xml;Assets/**/*.glb;Assets/**/*.png;Assets/**/*.wav;Assets/**/*.ogg;Assets/**/*.vert;Assets/**/*.frag;Assets/**/*.glsl"

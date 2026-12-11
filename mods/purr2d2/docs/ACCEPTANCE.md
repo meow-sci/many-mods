@@ -589,7 +589,7 @@ scroll over the Move circle with captured clutter without holding the mouse.
 
 ## Overlay activation and refined layout (2026-10-23)
 
-Purr2D2 starts disabled each session, independently of saved preferences. The native game menu adds **Purr2D2 → Enabled**, which activates the overlay. Disabling hides its UI immediately and releases sabers, Force captures, pending cuts and somersault state at the next settled update. A rapid off/on pair still performs that cleanup before restarting. Persisted fragment registration remains available while disabled.
+Purr2D2 starts disabled each session, independently of saved preferences. StarMap's Mods menu gains **Mods > purr2d2 > Enabled**, which activates the overlay. Disabling hides its UI immediately and releases sabers, Force captures, pending cuts and somersault state at the next settled update. A rapid off/on pair still performs that cleanup before restarting. Persisted fragment registration remains available while disabled.
 
 Settings now opens from a dedicated button below the top-right kitten rows. Its window contains shared blade length, volume, character/grip preferences, saving and diagnostics. Per-kitten controls and appearance stay in the overlay; the F7 action shortcuts and old control-panel actions are removed. Native settings gestures retain their releases and backend input, and foreground controls clip around both Settings and the kitten popup. Ignite/Slice sit below-left of Swing, Force/Angry Force below-right of Move, and the somersault diamond remains below Swing. The white swing indicator and drag normalization share the full circle radius minus the marker radius, replacing the old 62% drawing limit.
 
@@ -1204,7 +1204,7 @@ Use disposable save copies and preserve installed settings.json, every per-save 
 - [ ] Repeated forced mesh-arena growth on 5901 with RT off/on, IVA, resize/rebuild, thumbnails and secondary views, with Vulkan synchronization validation.
 - [ ] Incapacitated EVA kitten: Space falls back to native lockout, an active somersault releases, and observe saber/Furce behaviour for the design decision above.
 - [ ] Furce picker active while Life Support transfer picking is active: Esc/right-click ordering, then normal native picking afterwards.
-- [ ] The purr2d2 menu and detached HUD View menu in windowed mode (Linux), plus the detached HUD through the dynamic-rendering ImGui backend.
+- [ ] Mods > purr2d2 and the detached HUD View menu in windowed mode (Linux), plus the detached HUD through the dynamic-rendering ImGui backend.
 - [ ] Unscience co-load in both orders, plus kFS enabled from the debug menu (new `BeforeInputEvents` hook) with Purr2D2 slicing/Furce active.
 
 ## KSA 2026.11.25.5949 upgrade (2026-11-25)

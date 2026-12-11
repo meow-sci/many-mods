@@ -73,9 +73,10 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 | Mod code | Game target | Kind | Look in | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Runtime/GameHooks.cs` | `Program.PrepareFrame(double,double)` transpiler (sim-point after `MeowSci.Unscience`; needs order of `KfsIntegration.BeforeInputEvents`, cloth dispatch, `Editor?.UpdateAerodynamics`, `FlushDirtyDerived`) | transpiler | `KSA/Program.cs` | patch-install (refuses) | high |
-| `src/Runtime/GameHooks.cs` | `Program.OnFrameEditor`, `OnDrawUiThreadSafe`, `DrawProgramMenusHook` postfixes; `PartTree.FlushDirtyResourceManagers` delegate | harmony-postfix, reflection-string | `KSA/Program.cs`, `PartTree.cs` | silent-inert | medium |
+| `src/Runtime/GameHooks.cs` | `Program.OnFrameEditor`, `OnDrawUiThreadSafe` postfixes; `PartTree.FlushDirtyResourceManagers` delegate | harmony-postfix, reflection-string | `KSA/Program.cs`, `PartTree.cs` | silent-inert | medium |
 | `src/Runtime/GameHooks.cs` | `Program.OnMouseButton/OnCursorPos/OnScroll/OnFocus/OnKey`, `KittenEva.OnKey`, `ImGuiBackendGlfwImpl.OnMouseButton/OnScroll/OnCursorPos/OnKey` prefixes; native `PartPicking` runs after; `OnKey` reads `ConsoleWindow.IsOpen`/`KfsTextBoxWidget.IsTyping` early since 5972 | harmony-prefix | `KSA/Program.cs`, `KittenEva.cs`, `ImGuiBackendGlfwImpl.cs`, `KSA.Kfs/KfsTextBoxWidget.cs` | silent-inert (keys swallowed or leak) | medium |
-| `src/Runtime/*Menu*`, overlays | `ImGuiHelper.BeginMenu`, ImGui windows | imgui | `KSA/ImGuiHelper.cs`, `Brutal.ImGui*` | wrong-draw | low |
+| `src/Runtime/SaberRuntime.cs:Initialize` -> `SaberRuntime.Ui.cs:DrawMenuEntries` | `Program.DrawProgramMenusHook()` postfix via `shared/ModsMenu` (Mods > purr2d2 inside StarMap's Mods menu; headers, `ImGuiHelper.BeginMenu` and `SetMenuBarInUse` in the module, rows in `shared.md`); `ImGui.MenuItem` entries | harmony-postfix, imgui | `KSA/Program.cs` (`DrawMenuBar`, `DrawProgramMenusHook`), `shared/ModsMenu/ModsMenu.cs` | silent-inert | low |
+| overlays, HUD View menu (`SaberRuntime.Hud.cs`) | `ImGuiHelper.BeginMenu`, ImGui windows | imgui | `KSA/ImGuiHelper.cs`, `Brutal.ImGui*` | wrong-draw | low |
 
 ## Part instance rendering and native PartModel shaders
 

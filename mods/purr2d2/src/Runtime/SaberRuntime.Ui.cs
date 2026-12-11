@@ -17,26 +17,28 @@ internal sealed partial class SaberRuntime
         && _settingsWindowBoundsAvailable && pointer.X >= _settingsWindowMin.X && pointer.X <= _settingsWindowMax.X
         && pointer.Y >= _settingsWindowMin.Y && pointer.Y <= _settingsWindowMax.Y;
 
-    internal void DrawMenu()
+    /// <summary>The submenu's label in StarMap's Mods menu: Mods > purr2d2.</summary>
+    internal const string MenuLabel = "purr2d2";
+
+    /// <summary>
+    /// The entries of Mods > purr2d2. shared/ModsMenu draws the Mods and purr2d2 headers (through the game's
+    /// ImGuiHelper.BeginMenu, which pins the popup to the owning viewport and clamps its height) and keeps an
+    /// auto-hiding menu bar in use while the menu is open.
+    /// </summary>
+    internal void DrawMenuEntries()
     {
-        // Native 5901 menus pin their popup to the owning viewport and clamp its height.
-        if (_disposed || !ImGuiHelper.BeginMenu("purr2d2")) return;
-        try
-        {
-            ((IGameViewportLifecycle)Program.HoveredViewport).SetMenuBarInUse(true);
-            if (ImGui.MenuItem("Enabled", default(ImString), _enabled, _ready)) SetEnabled(!_enabled);
-            if (ImGui.MenuItem("Kitten List", default(ImString), _settings.KittenListUiEnabled))
-                SetKittenListUiVisible(!_settings.KittenListUiEnabled);
-            if (ImGui.MenuItem("The Furce HUD", default(ImString), _settings.ForceUiEnabled))
-                SetForceUiVisible(!_settings.ForceUiEnabled);
-            if (ImGui.MenuItem("Big Fucking Laster 9000 HUD", default(ImString), _settings.BFL9KUiEnabled))
-                SetBFL9KUiVisible(!_settings.BFL9KUiEnabled);
-            ImGui.Separator();
-            if (ImGui.MenuItem("Arrange HUD", default(ImString), _arrangeHud, _enabled)) SetArrangeHud(!_arrangeHud);
-            if (ImGui.MenuItem("Reset HUD layout")) ResetHudPlacement();
-            if (ImGui.MenuItem("Settings", default(ImString), _windowVisible, _enabled)) ToggleSettingsWindow();
-        }
-        finally { ImGui.EndMenu(); }
+        if (_disposed) return;
+        if (ImGui.MenuItem("Enabled", default(ImString), _enabled, _ready)) SetEnabled(!_enabled);
+        if (ImGui.MenuItem("Kitten List", default(ImString), _settings.KittenListUiEnabled))
+            SetKittenListUiVisible(!_settings.KittenListUiEnabled);
+        if (ImGui.MenuItem("The Furce HUD", default(ImString), _settings.ForceUiEnabled))
+            SetForceUiVisible(!_settings.ForceUiEnabled);
+        if (ImGui.MenuItem("Big Fucking Laster 9000 HUD", default(ImString), _settings.BFL9KUiEnabled))
+            SetBFL9KUiVisible(!_settings.BFL9KUiEnabled);
+        ImGui.Separator();
+        if (ImGui.MenuItem("Arrange HUD", default(ImString), _arrangeHud, _enabled)) SetArrangeHud(!_arrangeHud);
+        if (ImGui.MenuItem("Reset HUD layout")) ResetHudPlacement();
+        if (ImGui.MenuItem("Settings", default(ImString), _windowVisible, _enabled)) ToggleSettingsWindow();
     }
 
     private void ToggleSettingsWindow()
