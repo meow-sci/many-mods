@@ -183,7 +183,7 @@ internal sealed partial class ReentryRuntime : IDisposable
     }
 
     /// <summary>The simulation time the displayed state advanced by since the last frame, s: 0 while paused or when
-    /// no new solver step was applied. <c>Universe.GetLastSimStep()</c> (KSA/Universe.cs:2522) is set from the step
+    /// no new solver step was applied. <c>Universe.GetLastSimStep()</c> (KSA/Universe.cs:2541 in 6067) is set from the step
     /// applied in <c>ApplyVehicleSolvers</c>; its <c>DeltaTime</c> already includes the warp factor and is 0 at speed 0.</summary>
     private double ConsumeSimulationStep()
     {
@@ -463,8 +463,8 @@ internal sealed partial class ReentryRuntime : IDisposable
 
     /// <summary>
     /// The wake-only stand-in: the vehicle's bounding box as a 12-triangle mesh, rebuilt only when the box changes by
-    /// more than 5 %. Source: <c>Vehicle.BoundingBoxHalfExtentsAsmb</c> (KSA/Vehicle.cs:622, float3 from
-    /// <c>Props.BoundingBoxAsmb</c>) and <c>VehicleProperties.GeometricCenterAsmb</c> (VehicleProperties.cs:21, the box
+    /// more than 5 %. Source: <c>Vehicle.BoundingBoxHalfExtentsAsmb</c> (KSA/Vehicle.cs:682 in 6067, float3 from
+    /// <c>Props.BoundingBoxAsmb</c>) and <c>VehicleProperties.GeometricCenterAsmb</c> (VehicleProperties.cs:22, the box
     /// centre in assembly axes), both main-thread copies published by the solver.
     /// </summary>
     private static PlasmaMeshData? BoundingBoxMesh(VehicleEffect effect, Vehicle vehicle)

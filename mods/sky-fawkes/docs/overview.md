@@ -47,6 +47,10 @@ python3 mods/sky-fawkes/tools/aero_host.py          # the game's aero mesher; no
 mods/sky-fawkes/tools/check_all.sh                  # all of the above plus scenario format checks
 ```
 
+Every game touchpoint, with where to look when the game changes, is in the repository's upgrade corpus,
+[docs/upgrade-ksa/mods/sky-fawkes.md](../../../docs/upgrade-ksa/mods/sky-fawkes.md); the last upgrade's review is
+[ksa-6067-compatibility.md](ksa-6067-compatibility.md).
+
 The CI workflow is `.github/workflows/sky-fawkes.yml`; releases follow the repository's
 [release process](../../../docs/releases.md) (tags `sky-fawkes-2.N.0`).
 

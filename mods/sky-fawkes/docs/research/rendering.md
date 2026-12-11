@@ -8,6 +8,11 @@ status: stable
 
 # Rendering research: custom-shader meshes in KSA's 3D scene
 
+> **Since KSA 2026.12.7.6067** most mesh rendering is deferred (g-buffer, `PbrMaterialRenderer`), the main depth
+> is `D32SFloatS8UInt` with the material id in its stencil, and `RenderImage.ImageView` of that depth is a
+> depth-only view; what this note says about the forward renderer and a D32 depth describes 5949. Current
+> touchpoints: `docs/upgrade-ksa/mods/sky-fawkes.md`; the upgrade review: `../ksa-6067-compatibility.md`.
+
 Target: KSA build **2026.11.25.5949** (`repos/ksa-game-assemblies`, commit `618c2a1370df423099e297b20382aa419a4b04d3`). Worked example: purr2d2 at `f81951d3cd329add26201e5130b0dd4c6eb25d5e` (2026-11-25), which targets the same build.
 
 Path conventions: decomp paths are relative to `repos/ksa-game-assemblies/current/decomp/`, stock GLSL/XML paths are relative to `repos/ksa-game-assemblies/current/Content/`, purr2d2 paths are relative to `repos/purr2d2/`. `file:N` means line N; `file:N-M` is a range.

@@ -29,7 +29,9 @@ What real entries look like, measured from two recordings (how fast the glow cha
 colours), with stills, is in `docs/reference/reentry-footage.md`. The motion of the effect and the debris streaks
 were set against it (2, 4.4).
 
-Target: KSA build 2026.11.25.5949, StarMap.API 0.5.4, Lib.Harmony 2.4.2, .NET 10.
+Target: KSA build 2026.12.7.6067 (compiled and checked offline; every in-game run in 9.1 was on 2026.11.25.5949),
+StarMap.API 0.5.4, Lib.Harmony 2.4.2, .NET 10. Where the code meets the game, and what to check on a new build:
+`docs/upgrade-ksa/mods/sky-fawkes.md` at the repository root; the last upgrade: `ksa-6067-compatibility.md`.
 
 ## 1. Rules
 
@@ -843,7 +845,9 @@ sections 2, 4, 6 and R1 to R8.
   build the mesh-to-clip matrix `Translate(meshCentre) * vehicle.GetMatrixAsmb2Ego(camera) * camera.MVP.viewProjection`
   (row vectors), the camera position in the mesh frame (the camera is the Ego origin), cull with
   `camera.IsSphereOutsideFrustum`, pick layer counts from the projected size, then barrier, `BeginRendering` with
-  Load/Store on the target's colour and depth attachments, `Program.SetViewport`, draw (every sheath, then
+  Load/Store on the target's colour and depth attachments (their render views, `RenderImage.GetRenderView()`, as
+  the game's `RenderTarget.BeginRendering` binds them; since 6067 the main depth is D32S8 and is bound as the
+  stencil attachment too, whose material ids the plasma leaves alone), `Program.SetViewport`, draw (every sheath, then
   every wake column, then every streamer draw, then every spark draw), `EndRendering` in `finally`.
 - **Draws that add nothing are not made.** Every term of the wake column and of a streamer is multiplied by the
   wake colour, and every term of a sheath shell by the shock colour. Both are black while a hull still glows
@@ -1633,6 +1637,11 @@ Seen in those pictures and not yet acted on:
 
 ### 9.2 Open
 
+- **KSA 2026.12.7.6067 has not been run in the game.** Everything in 9.1 was run on 5949. 6067 moved most mesh
+  rendering to deferred shading, made the main depth D32S8 (the plasma's scope now binds it as the stencil
+  attachment too) and added reflection-probe viewports; the checks to run are listed in
+  `ksa-6067-compatibility.md` (needs in-game testing), starting with `smoke`, `entry-conditions` and `iva` with the
+  game log read for Vulkan validation messages.
 - Frame time was measured on one machine (Apple silicon, MoltenVK) at one framebuffer size, with the launcher.
   Not measured: another GPU or driver, the two large craft, a vehicle in motion, more than one glowing vehicle,
   and 1920 x 1080, where the display sets the frame rate.

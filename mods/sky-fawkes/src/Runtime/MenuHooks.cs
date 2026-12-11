@@ -4,7 +4,7 @@ using KSA;
 namespace SkyFawkes.Runtime;
 
 /// <summary>
-/// The mod's menu, drawn from a postfix on <c>Program.DrawProgramMenusHook()</c> (KSA/Program.cs:4479, public
+/// The mod's menu, drawn from a postfix on <c>Program.DrawProgramMenusHook()</c> (KSA/Program.cs:4611 in 6067, public
 /// instance, empty): the game calls it inside its menu bar after its own menus, as the place for mods to add
 /// theirs, and StarMap draws its Mods menu from a prefix on the same method. The hook has a Harmony id of its own,
 /// so it stays when the game hooks are removed after a failed initialization and the settings window that shows

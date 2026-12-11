@@ -72,9 +72,11 @@ internal sealed partial class ReentryRuntime
         return ids;
     }
 
+    /// <remarks>Since KSA 6000 the atmosphere lives on <c>Celestial</c> and is read through <c>IParentBody</c>
+    /// (barycenters and stars answer null there); vehicles, also in <c>CelestialSystem.All</c>, have none.</remarks>
     private static AtmosphericMixture? WithAtmosphere(Astronomical body)
     {
-        PhysicalAtmosphere? atmosphere = body.GetPhysicalAtmosphere();
+        PhysicalAtmosphere? atmosphere = (body as IParentBody)?.GetPhysicalAtmosphere();
         return atmosphere is not null && atmosphere.Height > 0.0 ? atmosphere.Mixture : null;
     }
 }

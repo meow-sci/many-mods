@@ -9,7 +9,7 @@ namespace SkyFawkes.Runtime;
 /// result, or a table that fails its self-test. Allocation-free after construction; never throws.
 /// </summary>
 /// <remarks>
-/// Verified in the 5949 decomp: <c>AtmosphericMixture.ComputeEnthalpy(double T)</c> (KSA/AtmosphericMixture.cs:73)
+/// Verified in the 5949 decomp and unchanged in 6067 (both files byte-identical): <c>AtmosphericMixture.ComputeEnthalpy(double T)</c> (KSA/AtmosphericMixture.cs:73)
 /// interpolates the frozen table's <c>EnthalpyPerKg</c> (J/kg, zero at 0 K) and clamps outside the table's
 /// temperature range (30 to 3000 K for every shipped mixture), so outside it this class extrapolates with the end
 /// row's <c>HeatCapacityPerKgK</c>. <c>ComputeEquilibriumState(double enthalpy, double pressure)</c> (:79) is

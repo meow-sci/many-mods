@@ -219,10 +219,14 @@ internal sealed unsafe partial class PlasmaRenderer
         barriers.Add(depth, ImageBarrierInfo.Presets.DepthStencilAttachmentReadWrite, inForceBarrier: true);
         barriers.SubmitAndFlush(commands);
 
+        // The attachment views are the targets' render views (all aspects of mip 0), as the game's own
+        // RenderTarget.BeginRendering binds them. Since KSA 6035 the main depth is D32S8, whose stencil holds the
+        // deferred material id, and RenderImage.ImageView of a depth+stencil image is a depth-only view meant for
+        // sampling; the stencil attachment below needs the stencil aspect. The pipelines never touch the stencil.
         var colorAttachment = new VkRenderingAttachmentInfo
         {
             ImageLayout = VkImageLayout.ColorAttachmentOptimal,
-            ImageView = color.ImageView,
+            ImageView = color.GetRenderView(),
             ResolveMode = VkResolveModeFlags.None,
             LoadOp = VkAttachmentLoadOp.Load,
             StoreOp = VkAttachmentStoreOp.Store,
@@ -230,7 +234,7 @@ internal sealed unsafe partial class PlasmaRenderer
         var depthAttachment = new VkRenderingAttachmentInfo
         {
             ImageLayout = VkImageLayout.DepthStencilAttachmentOptimal,
-            ImageView = depth.ImageView,
+            ImageView = depth.GetRenderView(),
             ResolveMode = VkResolveModeFlags.None,
             LoadOp = VkAttachmentLoadOp.Load,
             StoreOp = VkAttachmentStoreOp.Store,

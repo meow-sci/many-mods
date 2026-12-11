@@ -10,23 +10,24 @@ namespace SkyFawkes.Runtime;
 /// patched, so a missing or changed target patches nothing and fails initialization with its name. Every hook body
 /// catches its own exceptions and reports once per site; nothing reaches the game loop.
 /// </summary>
-/// <remarks>Targets, all verified against the 2026.11.25.5949 decomp:
+/// <remarks>Targets, all re-verified against the 2026.12.7.6067 decomp:
 /// <list type="bullet">
-/// <item><c>Program.OnFrameEditor(double dtPlayer)</c>, private instance, KSA/Program.cs:2938: runs every frame
+/// <item><c>Program.OnFrameEditor(double dtPlayer)</c>, private instance, KSA/Program.cs:3014: runs every frame
 /// (flight and editor) after the simulation hand-off and before rendering. Postfix: frame update.</item>
-/// <item><c>Program.UpdateRenderingResources(int frameIndex)</c>, public instance, :4769, called from Render (:2840).
+/// <item><c>Program.UpdateRenderingResources(int frameIndex)</c>, public instance, :4886, called from Render (:2916).
 /// Prefix: point lights.</item>
 /// <item><c>PartModelGlass.Shared.WriteCommandsColor(CommandBuffer commandBuffer, IViewport viewport, int
-/// frameIndex)</c>, public static, KSA/PartModelGlass.cs:346, called once a frame from Program.RenderGame (:5403) for
+/// frameIndex)</c>, public static, KSA/PartModelGlass.cs:346, called once a frame from Program.RenderGame (:5546) for
 /// the main view, after the atmosphere, clouds and exhausts and before the window glass. Prefix: the plasma draws of
 /// the main view when it is from inside a vehicle (IVA), so that the glass, which writes depth, covers them instead of
 /// hiding them.</item>
 /// <item><c>SuperMeshRenderSystem.RenderTranslucencyPass(IViewport viewport, CommandBuffer commandBuffer, bool
-/// useCustomRenderPass)</c>, public instance, KSA/SuperMeshRenderSystem.cs:456. Postfix: plasma draws of every view
+/// useCustomRenderPass)</c>, public instance, KSA/SuperMeshRenderSystem.cs:463 (6067 binds the D32S8 depth as its
+/// stencil attachment too). Postfix: plasma draws of every view
 /// but a main view that the glass prefix drew in the same frame.</item>
-/// <item><c>Program.OnGameLoaded()</c>, public static, :2970 (called from UncompressedSave.ApplyLoaded). Postfix:
+/// <item><c>Program.OnGameLoaded()</c>, public static, :3046 (called from UncompressedSave.ApplyLoaded). Postfix:
 /// forget per-world state.</item>
-/// <item><c>Program.Dispose()</c>, public override, :1475. Prefix: GPU teardown while the device still lives.</item>
+/// <item><c>Program.Dispose()</c>, public override, :1529. Prefix: GPU teardown while the device still lives.</item>
 /// <item><c>SaveSystemRestart.RestartInto(string saveName, string systemId)</c>, public static,
 /// KSA/SaveSystemRestart.cs:23 (relaunches through a new process). Prefix: flush settings.</item>
 /// </list></remarks>
