@@ -895,7 +895,8 @@ logged in `version.json`; revisions **5349–5400 are unlogged**, so the source 
 to `Patcher.PebblesController`. The shared Harmony instance applies/removes its hooks through
 `ApplyPatches`/`RemovePatches`. Removal is restricted to Pebbles' patch methods, never the entire
 shared owner. Ordinary updates handle discovery, scene changes and deferred resource release;
-the `Universe.ExecuteNextClothSolvers` prefix commits pending native transactions.
+pending native transactions commit from `PhysicsFrameHook.BeforePhysics` (the `Universe.ExecuteNextClothSolvers`
+prefix, kept for hosts without the handoff, is not reached under unscience on 6067; see ground clutter).
 `RenderContent` includes applied-state restoration, and `RenderFloatingWindows` owns the GLB
 browser and collider editor. Unload retires its resources before patch removal.
 The host's HotkeyGuard and hidden-HUD updates remain unchanged. Exact targets and private

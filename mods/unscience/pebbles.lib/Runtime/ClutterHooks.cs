@@ -14,6 +14,8 @@ using RenderCore;
 using RenderCore.Shaders;
 using RenderCore.Mesh;
 
+using MeowSci.KsaAbstractions;
+
 namespace MeowSci.PebblesLib;
 
 internal static class ClutterHooks
@@ -37,6 +39,15 @@ internal static class ClutterHooks
         foreach (var name in ClutterMaterialBindings.Methods)
             harmony.Patch(Required(typeof(ClutterEcotypeRenderData), name), transpiler: Method(nameof(MaterialCalls)));
         harmony.Patch(Required(typeof(Universe), nameof(Universe.ExecuteNextClothSolvers)), prefix: Method(nameof(BeforeCloth)));
+        // Measured live on KSA 6067: that prefix is never reached under unscience, so an Apply or Restore stayed
+        // "Waiting for the next safe frame" forever (calling the prefix body by hand committed it at once).
+        // ExecuteNextClothSolvers is a small method called once from Program.PrepareFrame, which PhysicsFrameHook
+        // recompiles; the JIT most likely inlines the original body into that new caller, past the detour.
+        // BeforePhysics fires at the same point of PrepareFrame (worker results applied, next solvers not yet
+        // kicked) through the replaced GetJobSimStep call, so pending transactions commit there; the prefix stays
+        // for hosts without the handoff hook. A second Process in one frame finds nothing pending.
+        PhysicsFrameHook.BeforePhysics -= BeforePhysics;
+        PhysicsFrameHook.BeforePhysics += BeforePhysics;
         harmony.Patch(Required(typeof(GroundClutterRenderer), nameof(GroundClutterRenderer.RebuildFrameResources)), postfix: Method(nameof(RebuildOriginals)));
         harmony.Patch(Required(typeof(GroundClutterRenderer), nameof(GroundClutterRenderer.Dispose)), prefix: Method(nameof(BeforeDispose)));
         var serializeSave = AccessTools.Method(typeof(GroundClutterRenderer), nameof(GroundClutterRenderer.SerializeSave), [typeof(List<ClutterEcotypeSaveData>)])
@@ -50,6 +61,7 @@ internal static class ClutterHooks
     }
     public static void Remove(Harmony harmony, ClutterController controller)
     {
+        PhysicsFrameHook.BeforePhysics -= BeforePhysics;
         if (ReferenceEquals(_controller, controller)) { controller.Dispose(); _controller = null; }
         // Main shares one Harmony owner across all submods. Remove only our methods.
         foreach (var original in Harmony.GetAllPatchedMethods().ToArray())
@@ -85,6 +97,7 @@ internal static class ClutterHooks
     private static void BeforeConstruct(object __instance) => _context?.Constructed.Add(__instance);
     private static void BeforeCloth()
     { try { _controller?.Process(); } catch (Exception ex) { _controller?.Report(ex); } }
+    private static void BeforePhysics(double dtPlayer, UniverseTime time) => BeforeCloth();
     private static void RebuildOriginals(GroundClutterRenderer __instance, DeviceEx __0) => _controller?.RebuildOriginals(__instance, __0);
     private static void BeforeDispose(GroundClutterRenderer __instance) => _controller?.RendererDisposing(__instance);
     private static void AfterSerializeSave(GroundClutterRenderer __instance, List<ClutterEcotypeSaveData> __0)
