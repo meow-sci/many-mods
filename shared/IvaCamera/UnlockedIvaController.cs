@@ -5,7 +5,7 @@ using Brutal.Numerics;
 using KSA;
 using RenderCore.Input;
 
-namespace MeowSci.KitchenSinkLib;
+namespace MeowSci.KsaAbstractions;
 
 /// <summary>Retains IVA identity/audio while delegating input to a private native free camera.</summary>
 internal sealed class UnlockedIvaController : IVAController

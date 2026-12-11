@@ -90,6 +90,8 @@ Blinky, It's So Shiny and Kitchen Sink's capsule-glass experiment register their
 
 ### IvaForceRender
 Shared implementation of Kitchen Sink's **Always Render IVA Interiors**. Hosts call `IvaForceRender.Patch(harmony)` / `Unpatch(harmony)`.
+The source lives in [`shared/IvaRendering/`](../../../shared/IvaRendering/README.md) (also compiled into Floaty McFloatface)
+and is compiled into this assembly, public, through `IvaRendering.props`.
 
 - `Enabled` is the independent user preference. `SetRequired(owner, bool)` lets a feature require
   interiors without changing that preference; `EffectiveEnabled` ORs all owners. Effective visibility

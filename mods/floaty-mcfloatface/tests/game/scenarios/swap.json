@@ -1,0 +1,440 @@
+{
+  "name": "swap",
+  "description": "The window's Floaty Pod button on a stock Mk1 pod with the Gemini service module (vehicle stock-pod-rcs, no crew in the file) in a 300 km orbit, two kittens seated: it becomes a Floaty pod, still controlled, the same kittens in the same seats, nobody killed or sent home, the orbit and mass unchanged (logged), and the cabin view opens on it (floaty-after-cabin); a teddy is released, which keeps the pod off rails; swapping back off rails makes it a stock pod again, the same kittens aboard, the teddy cleared. With the engines on and the throttle open it refuses. About 15 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "floaty": true,
+        "every": false,
+        "keepAwake": false,
+        "window": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "stock-pod-rcs",
+        "id": "Swapper",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 300000,
+        "speed": 7726,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 12
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "log": "a stock Mk1 pod with two kittens aboard, coasting"
+    },
+    {
+      "call": "floaty.crew",
+      "params": {
+        "vehicle": "Swapper",
+        "count": 2
+      },
+      "save": "crew"
+    },
+    {
+      "expect": {
+        "path": "crew.seated",
+        "equals": 2
+      }
+    },
+    {
+      "call": "floaty.swap",
+      "save": "s0"
+    },
+    {
+      "log": "${s0}"
+    },
+    {
+      "expect": {
+        "path": "s0.kind",
+        "equals": "Stock"
+      }
+    },
+    {
+      "expect": {
+        "path": "s0.canSwap",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "Swapper"
+      },
+      "save": "i0"
+    },
+    {
+      "shot": "stock-before",
+      "ui": true,
+      "warmFrames": 6
+    },
+    {
+      "log": "swap it to a Floaty pod"
+    },
+    {
+      "call": "floaty.swap",
+      "params": {
+        "swap": true
+      },
+      "save": "r1"
+    },
+    {
+      "expect": {
+        "path": "r1.requested",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.swap",
+      "save": "s1"
+    },
+    {
+      "log": "${s1}"
+    },
+    {
+      "expect": {
+        "path": "s1.vehicle",
+        "equals": "Swapper"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.kind",
+        "equals": "Floaty"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.controlled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.status",
+        "equals": "Swapper now has a Floaty pod."
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.kia",
+        "equals": "${s0.kia}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.onMissions",
+        "equals": "${s0.onMissions}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.seats.0.kia",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.seats.1.kia",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.seats.0.kitten",
+        "equals": "${s0.seats.0.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.seats.1.kitten",
+        "equals": "${s0.seats.1.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.seats.0.part",
+        "equals": "FloatyMcFloatface_Prefab_Interior"
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "Swapper"
+      },
+      "save": "i1"
+    },
+    {
+      "log": "before: alt ${i0.altitude} speed ${i0.speed} mass ${i0.mass}; after: alt ${i1.altitude} speed ${i1.speed} mass ${i1.mass}"
+    },
+    {
+      "call": "floaty.state",
+      "save": "st1"
+    },
+    {
+      "shot": "floaty-after",
+      "ui": true,
+      "warmFrames": 6
+    },
+    {
+      "log": "the cabin view opens on it: a Floaty cabin, the same kittens"
+    },
+    {
+      "call": "floaty.view.cabin",
+      "params": {
+        "show": true,
+        "view": 3
+      },
+      "save": "cv"
+    },
+    {
+      "expect": {
+        "path": "cv.shown",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "shot": "floaty-after-cabin",
+      "ui": true,
+      "warmFrames": 6
+    },
+    {
+      "call": "floaty.view.cabin",
+      "params": {
+        "show": false
+      }
+    },
+    {
+      "log": "something floats in the cabin, then swap back: it is cleared, the kittens stay"
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "keepAwake": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "vehicle": "Swapper",
+        "indicator": "teddy",
+        "at": [
+          -0.05,
+          0,
+          -0.5
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.state",
+      "save": "st2"
+    },
+    {
+      "call": "floaty.swap",
+      "save": "s1b"
+    },
+    {
+      "log": "keepAwake takes the pod off rails each physics step, just before the swap (the harness reads ${s1b.situation} between steps); wakes so far ${st2.wakeCount}"
+    },
+    {
+      "expect": {
+        "path": "s1b.canSwap",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "st2.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "call": "floaty.swap",
+      "params": {
+        "swap": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.swap",
+      "save": "s2"
+    },
+    {
+      "log": "${s2}"
+    },
+    {
+      "expect": {
+        "path": "s2.kind",
+        "equals": "Stock"
+      }
+    },
+    {
+      "expect": {
+        "path": "s2.status",
+        "equals": "Swapper now has a stock Mk1 pod (1 loose indicator(s) cleared)."
+      }
+    },
+    {
+      "expect": {
+        "path": "s2.kia",
+        "equals": "${s0.kia}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s2.onMissions",
+        "equals": "${s0.onMissions}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s2.seats.0.kitten",
+        "equals": "${s0.seats.0.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s2.seats.1.kitten",
+        "equals": "${s0.seats.1.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s2.seats.0.part",
+        "equals": "CoreIVASpaceA_Prefab_MediumCapsuleA"
+      }
+    },
+    {
+      "call": "floaty.state",
+      "save": "st3"
+    },
+    {
+      "expect": {
+        "path": "st3.looseCount",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "Swapper"
+      },
+      "save": "i2"
+    },
+    {
+      "log": "after swapping back: alt ${i2.altitude} speed ${i2.speed}"
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "keepAwake": false
+      }
+    },
+    {
+      "log": "with the engines on and the throttle open it refuses"
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "id": "Swapper",
+        "on": true,
+        "throttle": 1
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "floaty.swap",
+      "params": {
+        "swap": true
+      },
+      "save": "s4"
+    },
+    {
+      "log": "${s4.reason}"
+    },
+    {
+      "expect": {
+        "path": "s4.requested",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "s4.canSwap",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "s4.kind",
+        "equals": "Stock"
+      }
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "id": "Swapper",
+        "on": false,
+        "throttle": 0
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "window": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

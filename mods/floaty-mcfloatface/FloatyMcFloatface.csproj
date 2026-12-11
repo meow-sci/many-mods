@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.FloatyMcFloatface</AssemblyName>
+    <RootNamespace>MeowSci.FloatyMcFloatface</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Floaty McFloatface: a Mk1 pod you can see into, with a solid cabin and loose tins of Dean's sardines floating in it.</Description>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The mod root also holds tools/ and tests/: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>floaty-mcfloatface</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/Game/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <!-- The pod, its interior and the loose tins: Part XML that inherits the stock rows (docs/overview.md). -->
+    <ModContent Include="assets/FloatyMcFloatface.xml" />
+    <!-- The yarn balls and plushies: XML, meshes and textures from art/make_indicators.py (docs/indicators.md). -->
+    <ModContent Include="assets/FloatyIndicators.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core;BepuUtilities" />
+  </ItemGroup>
+  <!-- Shared as source (docs/shared-code.md): drawing IVA interiors from outside, per vehicle or for all. -->
+  <Import Project="$(RepoRoot)shared/IvaRendering/IvaRendering.props" />
+  <!-- Shared as source: the IVA free camera (unscience's Kitchen Sink has the same one). -->
+  <Import Project="$(RepoRoot)shared/IvaCamera/IvaCamera.props" />
+</Project>

@@ -1,0 +1,12 @@
+<Project>
+  <!-- Compiles IVA interior rendering from outside into the importing project, in the MeowSci.KsaAbstractions
+       namespace: IvaForceRender (every vehicle's interior, unscience's Kitchen Sink switch) and VehicleInteriorRender
+       (only chosen vehicles'). Consumers: mods/unscience/ksa-abstractions.lib (public API of
+       MeowSci.KsaAbstractions.dll) and mods/floaty-mcfloatface. The importing project needs UseHarmony and the KSA
+       host assembly.
+       <Import Project="$(RepoRoot)shared/IvaRendering/IvaRendering.props" /> -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)IvaForceRender.cs" Link="Shared/IvaRendering/IvaForceRender.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)VehicleInteriorRender.cs" Link="Shared/IvaRendering/VehicleInteriorRender.cs" />
+  </ItemGroup>
+</Project>

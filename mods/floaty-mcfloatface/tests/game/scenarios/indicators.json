@@ -1,0 +1,1050 @@
+{
+  "name": "indicators",
+  "description": "The zero-g indicators in a 300 km orbit at local noon: their parts load; one press of each (the three yarn balls, the half kiwi, the great white, the kiwi shark, the teddy bear, Wide Dean) spawns one of it inside the cabin as debris of the right mass; the Size slider scales the next one (a teddy at 2x weighs 8 times as much); a mix of them stays inside the hull for 25 s; a still showroom outside the pod gives close-ups of each model and texture in sunlight; the window's picker follows floaty.view. About 70 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "floaty": true,
+        "every": false,
+        "keepAwake": false,
+        "window": false,
+        "indicator": "sardines-a"
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "floaty-pod-1",
+        "id": "Floaty",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 300000,
+        "speed": 7726,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 12
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "floaty.state",
+      "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_YarnBallRed",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_YarnBallYellow",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_YarnBallBlue",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_KiwiHalf",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_Shark",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_KiwiShark",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_TeddyBear",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.partsLoaded.FloatyMcFloatface_Prefab_WideDean",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.windowIndicator",
+        "equals": "sardines-a"
+      }
+    },
+    {
+      "log": "yarn: one press of each colour, one ball each"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-red"
+      }
+    },
+    {
+      "sleep": 3.5
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-yellow"
+      }
+    },
+    {
+      "sleep": 3.5
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-blue"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "yarn"
+    },
+    {
+      "log": "${yarn.status}"
+    },
+    {
+      "expect": {
+        "path": "yarn.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "yarn.looseCount",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "yarn.looseInsideHull",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "yarn.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "yarn.loose.0.mass",
+        "min": 0.039,
+        "max": 0.041
+      }
+    },
+    {
+      "log": "kiwi: one press, one half"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "kiwi"
+    },
+    {
+      "log": "${kiwi.status}"
+    },
+    {
+      "expect": {
+        "path": "kiwi.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwi.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwi.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwi.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwi.loose.0.mass",
+        "min": 0.034,
+        "max": 0.036000000000000004
+      }
+    },
+    {
+      "log": "shark: one press into the cabin"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "shark"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "shark"
+    },
+    {
+      "log": "${shark.status}"
+    },
+    {
+      "expect": {
+        "path": "shark.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "shark.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "shark.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "shark.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "shark.loose.0.mass",
+        "min": 0.079,
+        "max": 0.081
+      }
+    },
+    {
+      "log": "kiwi-shark: one press into the cabin"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi-shark"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "kiwishark"
+    },
+    {
+      "log": "${kiwishark.status}"
+    },
+    {
+      "expect": {
+        "path": "kiwishark.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwishark.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwishark.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwishark.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "kiwishark.loose.0.mass",
+        "min": 0.069,
+        "max": 0.07100000000000001
+      }
+    },
+    {
+      "log": "teddy: one press into the cabin"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "teddy"
+    },
+    {
+      "log": "${teddy.status}"
+    },
+    {
+      "expect": {
+        "path": "teddy.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.loose.0.mass",
+        "min": 0.089,
+        "max": 0.091
+      }
+    },
+    {
+      "expect": {
+        "path": "teddy.loose.0.scale",
+        "equals": 1
+      }
+    },
+    {
+      "log": "wide dean: one press into the cabin"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "wide-dean"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "dean"
+    },
+    {
+      "log": "${dean.status}"
+    },
+    {
+      "expect": {
+        "path": "dean.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.looseCount",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.loose.0.isDebris",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.loose.0.mass",
+        "min": 0.099,
+        "max": 0.101
+      }
+    },
+    {
+      "expect": {
+        "path": "dean.loose.0.scale",
+        "equals": 1
+      }
+    },
+    {
+      "log": "size: the Size slider scales the next one (mesh, colliders, and mass by volume), clamped to 0.1 to 3"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 5.0
+      },
+      "save": "clamped"
+    },
+    {
+      "expect": {
+        "path": "clamped.size",
+        "equals": 3
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 2.0
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "sized"
+    },
+    {
+      "log": "${sized.status}"
+    },
+    {
+      "expect": {
+        "path": "sized.statusIsError",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "sized.loose.0.scale",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "sized.loose.0.mass",
+        "min": 0.71,
+        "max": 0.73
+      }
+    },
+    {
+      "expect": {
+        "path": "sized.looseInsideHull",
+        "equals": 1
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "size": 1.0
+      },
+      "save": "reset"
+    },
+    {
+      "expect": {
+        "path": "reset.size",
+        "equals": 1
+      }
+    },
+    {
+      "log": "one of each plushie and a yarn ball, left to bounce around the cabin for 25 s"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy"
+      }
+    },
+    {
+      "sleep": 3.5
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi-shark"
+      }
+    },
+    {
+      "sleep": 3.5
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "shark"
+      }
+    },
+    {
+      "sleep": 3.5
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi"
+      }
+    },
+    {
+      "sleep": 3.5
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-blue"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "mixed"
+    },
+    {
+      "expect": {
+        "path": "mixed.looseCount",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "mixed.looseInsideHull",
+        "equals": 5
+      }
+    },
+    {
+      "sleep": 25
+    },
+    {
+      "call": "floaty.state",
+      "save": "later"
+    },
+    {
+      "log": "after 25 s: ${later.looseInsideHull} of ${later.looseCount} inside, fastest ${later.maxRelativeSpeed} m/s"
+    },
+    {
+      "expect": {
+        "path": "later.looseCount",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "later.looseInsideHull",
+        "equals": 5
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Chase",
+        "azimuth": 165,
+        "elevation": -55,
+        "distance": 2.2,
+        "fieldOfView": 16
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "through-window",
+      "warmFrames": 4
+    },
+    {
+      "log": "a showroom outside the pod, held still, for close-ups of the models and textures"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-red",
+        "at": [
+          -0.3,
+          -0.3,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-yellow",
+        "at": [
+          -0.3,
+          0.0,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "yarn-blue",
+        "at": [
+          -0.3,
+          0.3,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi",
+        "at": [
+          0.4,
+          -0.15,
+          -1.7
+        ],
+        "still": true,
+        "count": 2
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "shark",
+        "at": [
+          -1.0,
+          0,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "kiwi-shark",
+        "at": [
+          1.1,
+          0,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          0.0,
+          0.45,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "wide-dean",
+        "at": [
+          0.5,
+          0.75,
+          -1.7
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "floaty.state",
+      "save": "show"
+    },
+    {
+      "expect": {
+        "path": "show.looseCount",
+        "equals": 9
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.1.id}",
+        "frame": "Stars",
+        "azimuth": 30,
+        "elevation": 0,
+        "distance": 1.2,
+        "fieldOfView": 4.5
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-yarn",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.4.id}",
+        "frame": "Stars",
+        "azimuth": 90,
+        "elevation": -30,
+        "distance": 1.2,
+        "fieldOfView": 4.5
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-kiwi-face",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.3.id}",
+        "frame": "Stars",
+        "azimuth": 0,
+        "elevation": 40,
+        "distance": 1.2,
+        "fieldOfView": 4.5
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-kiwi-skin",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.5.id}",
+        "frame": "Stars",
+        "azimuth": 60,
+        "elevation": 20,
+        "distance": 1.2,
+        "fieldOfView": 10
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-shark",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.6.id}",
+        "frame": "Stars",
+        "azimuth": 120,
+        "elevation": 30,
+        "distance": 1.2,
+        "fieldOfView": 7
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-kiwi-shark-face",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.6.id}",
+        "frame": "Stars",
+        "azimuth": 0,
+        "elevation": 10,
+        "distance": 1.2,
+        "fieldOfView": 7
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-kiwi-shark-back",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.7.id}",
+        "frame": "Stars",
+        "azimuth": 0,
+        "elevation": 10,
+        "distance": 1.2,
+        "fieldOfView": 8
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-teddy-front",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.7.id}",
+        "frame": "Stars",
+        "azimuth": 180,
+        "elevation": 10,
+        "distance": 1.2,
+        "fieldOfView": 8
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-teddy-back",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.8.id}",
+        "frame": "Stars",
+        "azimuth": 120,
+        "elevation": 50,
+        "distance": 1.2,
+        "fieldOfView": 17
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-wide-dean-front",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.8.id}",
+        "frame": "Stars",
+        "azimuth": 180,
+        "elevation": -55,
+        "distance": 1.2,
+        "fieldOfView": 17
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-wide-dean-34",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${show.loose.8.id}",
+        "frame": "Stars",
+        "azimuth": 0,
+        "elevation": 10,
+        "distance": 1.2,
+        "fieldOfView": 17
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "closeup-wide-dean-back",
+      "warmFrames": 4
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "Floaty",
+        "fieldOfView": 50
+      }
+    },
+    {
+      "log": "the window's indicator picker"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "window": true,
+        "indicator": "kiwi-shark"
+      },
+      "save": "picked"
+    },
+    {
+      "expect": {
+        "path": "picked.windowIndicator",
+        "equals": "kiwi-shark"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "window",
+      "ui": true,
+      "warmFrames": 2
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "cleared"
+    },
+    {
+      "expect": {
+        "path": "cleared.looseCount",
+        "equals": 0
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "window": false,
+        "indicator": "sardines-a"
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

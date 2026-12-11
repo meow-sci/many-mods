@@ -1,0 +1,11 @@
+// floaty-mcfloatface's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod").
+// It is merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod floaty-mcfloatface <command>, or
+// any command run inside mods/floaty-mcfloatface/. Relative paths are relative to this folder.
+// ksa-agent --mod floaty-mcfloatface launch --build, then ksa-agent --mod floaty-mcfloatface run sardines
+// (docs/game-tests.md). Bridge commands: src/Game/AgentCommands.cs. Test design: tests/game/vehicles/floaty-pod-1.
+{
+  "mods": [
+    { "id": "floaty-mcfloatface", "solution": "FloatyMcFloatface.slnx" }
+  ],
+  "vehicles": ["tests/game/vehicles"]
+}

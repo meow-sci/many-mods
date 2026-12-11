@@ -1,0 +1,12 @@
+<Project>
+  <!-- Compiles the IVA free camera into the importing project, in the MeowSci.KsaAbstractions namespace:
+       IvaCameraUnlock (Apply/Remove the Harmony patch, Enable/Disable, Speed, Update every frame) and its
+       UnlockedIvaController. Consumers: mods/unscience/kitchen-sink.lib (which adds its save participant as a
+       partial of IvaCameraUnlock) and mods/floaty-mcfloatface. The importing project needs UseHarmony and the KSA,
+       Brutal.Glfw, Brutal.ImGui and Brutal.Numerics host assemblies.
+       <Import Project="$(RepoRoot)shared/IvaCamera/IvaCamera.props" /> -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)IvaCameraUnlock.cs" Link="Shared/IvaCamera/IvaCameraUnlock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UnlockedIvaController.cs" Link="Shared/IvaCamera/UnlockedIvaController.cs" />
+  </ItemGroup>
+</Project>

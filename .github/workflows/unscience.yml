@@ -13,6 +13,8 @@ on:
       - 'shared/KsaAbstractions/**'
       - 'shared/MediaLibrary/**'
       - 'shared/ProjectedDecals/**'
+      - 'shared/IvaRendering/**'
+      - 'shared/IvaCamera/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

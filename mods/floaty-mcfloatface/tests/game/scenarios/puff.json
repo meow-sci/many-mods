@@ -1,0 +1,662 @@
+{
+  "name": "puff",
+  "description": "The window's RCS puff buttons on a Floaty pod with the Gemini service module's RCS (vehicle floaty-pod-rcs) in a 300 km orbit: the player's RCS off and Pulse mode; a 1 s forward puff fires TranslateForward with RCS on and Direct, puts RCS off and Pulse back, and a still teddy drifts aft; back, up, down, left and right each fire their flag and the teddy drifts the opposite way; holding the UP button in the window fires TranslateUp until the mouse button is let go. About 40 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "floaty": true,
+        "every": false,
+        "keepAwake": false,
+        "window": false,
+        "indicator": "sardines-a"
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "floaty-pod-rcs",
+        "id": "Floaty",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 300000,
+        "speed": 7726,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 12
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "log": "the pod (with the Gemini service module's RCS) has RCS and the puff hooks are in"
+    },
+    {
+      "call": "floaty.puff",
+      "save": "p0"
+    },
+    {
+      "expect": {
+        "path": "p0.available",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p0.hasRcs",
+        "equals": true
+      }
+    },
+    {
+      "log": "the player's own settings: RCS off, pulse mode"
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.FlightComputer.RCSMode",
+        "value": "Disabled"
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.FlightComputer.ManualThrustMode",
+        "value": "Pulse"
+      }
+    },
+    {
+      "call": "floaty.puff",
+      "save": "pre"
+    },
+    {
+      "expect": {
+        "path": "pre.rcsMode",
+        "equals": "Disabled"
+      }
+    },
+    {
+      "expect": {
+        "path": "pre.manualThrustMode",
+        "equals": "Pulse"
+      }
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          -0.05,
+          0,
+          -0.5
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.state",
+      "save": "b"
+    },
+    {
+      "log": "teddy before: ${b.loose.0.positionPod}"
+    },
+    {
+      "log": "forward for 1 s: RCS on and Direct while firing, the player's settings back after, the teddy drifts aft"
+    },
+    {
+      "call": "floaty.puff",
+      "params": {
+        "direction": "forward",
+        "seconds": 1.0
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "call": "floaty.puff",
+      "save": "during"
+    },
+    {
+      "log": "${during}"
+    },
+    {
+      "expect": {
+        "path": "during.firing",
+        "equals": "Floaty"
+      }
+    },
+    {
+      "expect": {
+        "path": "during.flag",
+        "equals": "TranslateForward"
+      }
+    },
+    {
+      "expect": {
+        "path": "during.workerFlags",
+        "equals": "TranslateForward"
+      }
+    },
+    {
+      "expect": {
+        "path": "during.rcsMode",
+        "equals": "Enabled"
+      }
+    },
+    {
+      "expect": {
+        "path": "during.manualThrustMode",
+        "equals": "Direct"
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.puff",
+      "save": "after"
+    },
+    {
+      "log": "${after}"
+    },
+    {
+      "expect": {
+        "path": "after.firing",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "after.workerFlags",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "after.rcsMode",
+        "equals": "Disabled"
+      }
+    },
+    {
+      "expect": {
+        "path": "after.manualThrustMode",
+        "equals": "Pulse"
+      }
+    },
+    {
+      "call": "floaty.state",
+      "save": "m"
+    },
+    {
+      "log": "teddy after forward: ${m.loose.0.positionPod}, ${m.loose.0.relativeSpeed} m/s"
+    },
+    {
+      "expect": {
+        "path": "m.loose.0.positionPod.0",
+        "max": -0.15
+      }
+    },
+    {
+      "log": "back: the teddy drifts the other way"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          -0.05,
+          0,
+          -0.5
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.puff",
+      "params": {
+        "direction": "back",
+        "seconds": 0.6
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.puff",
+      "save": "fback"
+    },
+    {
+      "expect": {
+        "path": "fback.workerFlags",
+        "equals": "TranslateBackward"
+      }
+    },
+    {
+      "sleep": 1.2
+    },
+    {
+      "call": "floaty.state",
+      "save": "sback"
+    },
+    {
+      "log": "back: teddy at ${sback.loose.0.positionPod}"
+    },
+    {
+      "expect": {
+        "path": "sback.loose.0.positionPod.0",
+        "min": 0.05
+      }
+    },
+    {
+      "log": "up: the teddy drifts the other way"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          -0.05,
+          0,
+          -0.5
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.puff",
+      "params": {
+        "direction": "up",
+        "seconds": 0.6
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.puff",
+      "save": "fup"
+    },
+    {
+      "expect": {
+        "path": "fup.workerFlags",
+        "equals": "TranslateUp"
+      }
+    },
+    {
+      "sleep": 1.2
+    },
+    {
+      "call": "floaty.state",
+      "save": "sup"
+    },
+    {
+      "log": "up: teddy at ${sup.loose.0.positionPod}"
+    },
+    {
+      "expect": {
+        "path": "sup.loose.0.positionPod.2",
+        "min": -0.4
+      }
+    },
+    {
+      "log": "down: the teddy drifts the other way"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          -0.05,
+          0,
+          -0.5
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.puff",
+      "params": {
+        "direction": "down",
+        "seconds": 0.6
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.puff",
+      "save": "fdown"
+    },
+    {
+      "expect": {
+        "path": "fdown.workerFlags",
+        "equals": "TranslateDown"
+      }
+    },
+    {
+      "sleep": 1.2
+    },
+    {
+      "call": "floaty.state",
+      "save": "sdown"
+    },
+    {
+      "log": "down: teddy at ${sdown.loose.0.positionPod}"
+    },
+    {
+      "expect": {
+        "path": "sdown.loose.0.positionPod.2",
+        "max": -0.6
+      }
+    },
+    {
+      "log": "left: the teddy drifts the other way"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          -0.05,
+          0,
+          -0.5
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.puff",
+      "params": {
+        "direction": "left",
+        "seconds": 0.6
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.puff",
+      "save": "fleft"
+    },
+    {
+      "expect": {
+        "path": "fleft.workerFlags",
+        "equals": "TranslateLeft"
+      }
+    },
+    {
+      "sleep": 1.2
+    },
+    {
+      "call": "floaty.state",
+      "save": "sleft"
+    },
+    {
+      "log": "left: teddy at ${sleft.loose.0.positionPod}"
+    },
+    {
+      "expect": {
+        "path": "sleft.loose.0.positionPod.1",
+        "min": 0.1
+      }
+    },
+    {
+      "log": "right: the teddy drifts the other way"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.spawn",
+      "params": {
+        "indicator": "teddy",
+        "at": [
+          -0.05,
+          0,
+          -0.5
+        ],
+        "still": true
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "floaty.puff",
+      "params": {
+        "direction": "right",
+        "seconds": 0.6
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "floaty.puff",
+      "save": "fright"
+    },
+    {
+      "expect": {
+        "path": "fright.workerFlags",
+        "equals": "TranslateRight"
+      }
+    },
+    {
+      "sleep": 1.2
+    },
+    {
+      "call": "floaty.state",
+      "save": "sright"
+    },
+    {
+      "log": "right: teddy at ${sright.loose.0.positionPod}"
+    },
+    {
+      "expect": {
+        "path": "sright.loose.0.positionPod.1",
+        "max": -0.1
+      }
+    },
+    {
+      "log": "held in the window: fires while the mouse button is down, stops when it is let go"
+    },
+    {
+      "call": "floaty.clear"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "window": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "floaty.state",
+      "save": "win"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${win.ui.PuffUp.0}",
+        "y": "${win.ui.PuffUp.1}"
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": true
+      }
+    },
+    {
+      "sleep": 1.0
+    },
+    {
+      "call": "floaty.puff",
+      "save": "held"
+    },
+    {
+      "log": "${held}"
+    },
+    {
+      "expect": {
+        "path": "held.firing",
+        "equals": "Floaty"
+      }
+    },
+    {
+      "expect": {
+        "path": "held.direction",
+        "equals": "Up"
+      }
+    },
+    {
+      "expect": {
+        "path": "held.workerFlags",
+        "equals": "TranslateUp"
+      }
+    },
+    {
+      "shot": "puff-window",
+      "ui": true,
+      "warmFrames": 4
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "floaty.puff",
+      "save": "let"
+    },
+    {
+      "expect": {
+        "path": "let.firing",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "let.workerFlags",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "let.rcsMode",
+        "equals": "Disabled"
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 5,
+        "y": 5
+      }
+    },
+    {
+      "call": "floaty.view",
+      "params": {
+        "window": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.FlightComputer.RCSMode",
+        "value": "Enabled"
+      }
+    },
+    {
+      "call": "floaty.clear"
+    }
+  ]
+}

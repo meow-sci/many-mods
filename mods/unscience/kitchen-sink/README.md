@@ -118,8 +118,9 @@ filter and one-shot editor refresh are transient. The defunct Flexo panels and s
 - `KitchenSinkSubmod.Saves.cs`: backward-compatible IVA record and G-load target capture/reset/replay.
 - `CapsuleGlassExperiment.cs`: exact static-model filter and independent IVA visibility ownership; both hosts install/remove it.
 - `ksa-upgrade.tests`: production model filtering and IVA ownership/cleanup checks.
-- `IvaCameraUnlock.cs`, `UnlockedIvaController.cs`: scoped controller replacement, free movement,
-  seat return, focus/input cleanup and the seat head-visibility patch.
+- `shared/IvaCamera/IvaCameraUnlock.cs`, `UnlockedIvaController.cs` (shared source, also in floaty-mcfloatface):
+  scoped controller replacement, free movement, seat return, focus/input cleanup and the seat head-visibility
+  patch. `IvaCameraUnlock.Vehicles.cs` supplies its vehicle lookup.
 - `IvaCameraUnlock.Persistence.cs`: detached capture, validation and exact target replay.
 
 Build the solution with `dotnet build`. Run `dotnet run --project kitchen-sink.tests` for the

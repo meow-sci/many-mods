@@ -46,6 +46,8 @@ Each module documents itself in `shared/<Module>/README.md`. Current modules:
 * `shared/KsaAbstractions` - submod contracts (`ISubmod`, `SubmodUI`, `HotkeyGuard`) used by unscience's submods, wing-walker and influenced.
 * `shared/ProjectedDecals` - the projected (deferred) decal pass, its PNG texture cache, decal framing and part raycasts (unscience's graffiti, influenced).
 * `shared/GameProfiler` - a mod's own rows in KSA's in-game profiler, main thread and GPU (influenced; purrtty and sky-fawkes still carry older copies).
+* `shared/IvaRendering` - drawing IVA interiors from outside: `IvaForceRender` for every vehicle (unscience's Kitchen Sink switch, public in `MeowSci.KsaAbstractions.dll`), `VehicleInteriorRender` for chosen vehicles only (floaty-mcfloatface, which also offers the every-vehicle switch).
+* `shared/IvaCamera` - the IVA free camera (`IvaCameraUnlock`, `UnlockedIvaController`), lifted out of unscience's Kitchen Sink for floaty-mcfloatface; each consumer supplies its vehicle lookup, and Kitchen Sink adds its save participant.
 * `shared/MediaLibrary` - the copy-on-import file catalog and ImGui file browser (unscience's PNG/GLB/sound libraries, influenced's brand folders). Public types: unscience uses them across its own assemblies.
 
 When adding a module, list it here.

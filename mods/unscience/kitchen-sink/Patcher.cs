@@ -19,7 +19,7 @@ internal static class Patcher
                 IvaForceRender.Patch(_harmony);
                 CapsuleGlassExperiment.Apply(_harmony);
                 GLoadProtectionPatches.Apply(_harmony);
-                IvaCameraUnlock.Apply(_harmony);
+                IvaCameraUnlock.Apply(_harmony, "kitchen-sink");
             }
         }
         catch (Exception ex)
