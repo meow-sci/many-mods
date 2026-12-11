@@ -1,7 +1,7 @@
 ---
 type: Compatibility Review
 title: KSA 2026.12.7.6067 compatibility review
-description: Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, first in-game pass on Windows.
+description: Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, all eight harness scenarios pass in game on Windows.
 tags: [compatibility, ksa-upgrade, imgui, rendering]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:30:00Z }
 status: stable
@@ -58,7 +58,8 @@ Validation host: Windows 11 x64, .NET SDK `10.0.404`, from the repository root a
 host BRUTAL.ImGui 1.92.2, and attached; the Mods menu entry and the Settings window open; a window drags; the
 world shows no coverage-mask holes around windows; the game stopped cleanly with no validation or exception
 lines. This proves patch installation, the native internal ABI and live callback timing on 6067. The wobble
-deformation itself was not caught in a screenshot, and these build-specific checks were not run:
+deformation itself was not caught in a screenshot, and these build-specific checks were not run in that
+hand pass (the scripted run below covers them):
 
 * Diagnostics' **Identity output check** with a vessel in view: the new translucent pre-pass stamp must not
   cut holes in translucent parts around windows.
@@ -68,6 +69,23 @@ deformation itself was not caught in a screenshot, and these build-specific chec
 * Type in the kFS editor and in an ordinary UI text field: no game hotkeys fire, and `|` still opens the
   console when no field is focused.
 
-These are now scripted, except where noted in [game-tests.md](game-tests.md): `identity`, `themed-windows`,
-`collapse` and `typing` in `tests/game/scenarios/`, with `drag` proving the wobble itself by numbers and a
-mid-drag picture.
+**In game, scripted (harness, Windows, 2026-12-11).** All eight scenarios in `tests/game/scenarios/` passed
+from a fresh launch ([game-tests.md](game-tests.md) has the numbers). These cover the build-specific checks
+above:
+
+* `identity`: Identity output publishes copies with no fallback, and the coverage mask is built from them.
+  Pictures with it on and off differ only in console text. Holes cannot be seen in a screenshot, because the
+  game turns the mask off for captures, so `coverageMask.builtFromPublished` is the proof. Translucent parts
+  were not separately inspected on screen.
+* `themed-windows`: Mission Planner (peak 54.9 px), Destinations (5.77 px; it fills the viewport less 16 px,
+  so it stays eligible only within about 14 px) and the vehicle's Celestial Info window (44.88 px). The vehicle
+  window's size is stable frame to frame, so the 6053 fix holds, and all three settle.
+* `collapse`: the kFS editor wobbles expanded (41.68 px), collapses to a 42 px strip that still wobbles in
+  small steps (5.04 px), and expands back to its exact height, with no fault.
+* `typing`: the guard consumes keys in an ordinary UI text field (the Destinations registry Filter) and passes
+  them while the console is open and typing. A real hotkey and `|` are still checked by hand.
+* `drag`: the wobble itself, proven by numbers (peak 52.8 px at the default feel, exact settle) and by the
+  mid-drag picture.
+
+No mod change was needed. The live run changed only scenario placements (several 6067 windows open at the
+viewport height less 32 px) and one setup step (releasing the bridge's button first).

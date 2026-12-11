@@ -13,6 +13,8 @@
     {"call": "ui.set", "params": {"visible": true}},
     {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Interface.AutoHideMenuBar", "value": false}},
     {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Graphics.UiPixelCulling", "value": true}},
+    {"call": "ui.pointer", "params": {"down": false}},
+    {"call": "bridge.wait", "params": {"frames": 2}},
     {"call": "ui.pointer", "params": {"x": 8, "y": 300}},
     {"call": "bridge.wait", "params": {"frames": 5}},
     {"call": "wobble.state", "params": {"resetCounters": true}},

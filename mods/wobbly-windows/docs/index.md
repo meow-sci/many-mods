@@ -13,12 +13,12 @@ is in the root bundle, [../../../docs/index.md](../../../docs/index.md).
 
 ## Testing
 
-* [Testing Wobbly Windows in the game](game-tests.md) - The wobble.* bridge commands and what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check, including what a screenshot cannot show.
+* [Testing Wobbly Windows in the game](game-tests.md) - The wobble.* bridge commands, what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all passing in game on KSA 2026.12.7.6067), and what a screenshot cannot show.
 
 ## Design and compatibility
 
 * [Implementation research](implementation-research.md) - Feasibility research, architecture, motion model and the running log of KSA compatibility reviews.
-* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, first in-game pass on Windows.
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - Source audit of Wobbly Windows against KSA 2026.12.7.6067 (from 2026.11.25.5949) - no code fix needed, reference build moved, offline checks passed, all eight harness scenarios pass in game on Windows.
 
 The game touchpoints and upgrade checklist are in the repository's KSA upgrade corpus:
 [../../../docs/upgrade-ksa/mods/wobbly-windows.md](../../../docs/upgrade-ksa/mods/wobbly-windows.md).

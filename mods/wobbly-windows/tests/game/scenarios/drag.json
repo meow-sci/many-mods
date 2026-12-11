@@ -1,6 +1,6 @@
 {
   "name": "drag",
-  "description": "The core feature with numbers: opens the mod's settings window at a known place, grabs its title bar with the bridge's pointer and drags it in four steps. While the button is down the window is being dragged, its spring has displaced it by more than 2 px, the mod substituted draw lists for that frame and the game's UI coverage mask was built from them (mask parity, which pictures cannot show: a screenshot turns the mask off). A picture is taken mid-drag. After release the window settles to exact rest (no displacement, mode idle) where the drag left it. Then the same drag with the defaults' Subtle and Playful feel. Works at the low profile's 960x540. About 25 s.",
+  "description": "The core feature with numbers: opens the mod's settings window at a known place, grabs its title bar with the bridge's pointer and drags it in four steps. While the button is down the window is being dragged, its spring has displaced it by more than 2 px, the mod substituted draw lists for that frame and the game's UI coverage mask was built from them (mask parity, which pictures cannot show: a screenshot turns the mask off). A picture is taken mid-drag. After release the window settles to exact rest (no displacement, mode idle) where the drag left it. Then the same drag with the Subtle and Classic feel (the defaults are Playful's). Works at the low profile's 960x540. About 25 s.",
   "steps": [
     {"call": "game.state", "save": "game"},
     {"expect": {"path": "game.loaded", "equals": true}},
@@ -9,6 +9,8 @@
     {"call": "ui.set", "params": {"visible": true}},
     {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Interface.AutoHideMenuBar", "value": false}},
     {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Graphics.UiPixelCulling", "value": true}},
+    {"call": "ui.pointer", "params": {"down": false}},
+    {"call": "bridge.wait", "params": {"frames": 2}},
     {"call": "ui.pointer", "params": {"x": 8, "y": 300}},
     {"call": "bridge.wait", "params": {"frames": 5}},
     {"call": "wobble.settings", "params": {"reset": true, "window": true}},
@@ -100,8 +102,8 @@
     {"expect": {"path": "d2End.offset", "max": 0.1}},
     {"expect": {"path": "d2End.moved.distance", "min": 20}},
     {"log": "WobblyWindows.Settings moved ${d2End.moved.distance} px and settled"},
-    {"log": "Playful feel (strength 1.5, 2.7 Hz, settling 0.36)"},
-    {"call": "wobble.settings", "params": {"strength": 1.5, "frequency": 2.7, "damping": 0.36}},
+    {"log": "Classic feel (strength 1, 3.2 Hz, settling 0.48); the defaults are Playful's"},
+    {"call": "wobble.settings", "params": {"strength": 1, "frequency": 3.2, "damping": 0.48}},
     {"call": "wobble.window", "params": {"name": "WobblyWindows.Settings", "dx": 200, "dy": 30, "mark": true, "resetPeak": true}, "save": "d3"},
     {"expect": {"path": "d3.found", "equals": true}},
     {"call": "ui.pointer", "params": {"x": "${d3.grab.x}", "y": "${d3.grab.y}"}},
@@ -132,7 +134,7 @@
     {"expect": {"path": "d3End.offset", "max": 0.1}},
     {"expect": {"path": "d3End.moved.distance", "min": 20}},
     {"log": "WobblyWindows.Settings moved ${d3End.moved.distance} px and settled"},
-    {"log": "peaks: subtle ${d2Mid.peak} px, playful ${d3Mid.peak} px"},
+    {"log": "peaks: playful (default) ${d1Mid.peak} px, subtle ${d2Mid.peak} px, classic ${d3Mid.peak} px"},
     {"call": "wobble.settings", "params": {"reset": true, "window": false}}
   ]
 }
