@@ -99,7 +99,7 @@ internal static class AgentCommands
     }
 
     [AgentCommand("floaty.puff",
-        Summary = "Fires a Floaty vessel's RCS as the window's puff buttons do: pushes it one way as the seated kittens see it, for a time, then puts the flight computer's RCS and thrust mode settings back. With no direction, returns the puff state: firing vessel, direction, translate flag, puffs started, steps fired, the problem if the last one could not fire, and the vessel's RCS, RCS mode, manual thrust mode, the player's held thruster flags and the flags its last physics step read.",
+        Summary = "Fires a Floaty vessel's RCS as the window's puff buttons do: pushes it one way as the seated kittens see it, for a time, then puts the flight computer's RCS and thrust mode settings back. With no direction, returns the puff state: firing vessel, direction, translate flag, puffs started, steps fired, the problem if the last one could not fire, whether the game lets it translate now (canTranslate, authority), and the vessel's RCS, RCS mode, manual thrust mode, the player's held thruster flags and the flags its last physics step read.",
         Params = ["vehicle:string - vessel id (default: the window's target)",
             "direction:string - forward, back, up, down, left or right",
             "seconds:float - how long to fire (default 0.5, at most 10)",
@@ -124,6 +124,8 @@ internal static class AgentCommands
             ["available"] = RcsPuffer.IsAvailable,
             ["vehicle"] = pod.Id,
             ["hasRcs"] = RcsPuffer.HasRcs(pod),
+            ["canTranslate"] = RcsPuffer.CanTranslate(pod),
+            ["authority"] = pod.Authority.ToString(),
             ["firing"] = puffer.Firing?.Id,
             ["direction"] = puffer.Firing != null ? puffer.Direction.ToString() : null,
             ["flag"] = puffer.Flag.ToString(),

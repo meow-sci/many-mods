@@ -194,7 +194,8 @@ internal sealed class SpawnerWindow
     {
         Section("RCS Puff");
         var hasRcs = target != null && RcsPuffer.HasRcs(target);
-        var enabled = hasRcs && RcsPuffer.IsAvailable;
+        var canTranslate = target != null && RcsPuffer.CanTranslate(target);
+        var enabled = hasRcs && canTranslate && RcsPuffer.IsAvailable;
         var spacing = ImGui.GetStyle().ItemSpacing.X;
         var width = (ConsoleStyle.ContentAvailWidth() - 2f * spacing) / 3f;
         var size = new float2(MathF.Max(1f, width), ConsoleWidgets.ButtonHeight);
@@ -214,6 +215,8 @@ internal sealed class SpawnerWindow
         if (!enabled) ImGui.EndDisabled();
         if (target != null && !hasRcs)
             ConsoleWidgets.ValueText("This vessel has no RCS thrusters.");
+        else if (target != null && !canTranslate)
+            ConsoleWidgets.ValueText(RcsPuffer.NoControlText(target));
         else if (target != null && !RcsPuffer.IsAvailable)
             ConsoleWidgets.ValueText("RCS puffs are unavailable (see the log).");
     }

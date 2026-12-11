@@ -23,4 +23,6 @@ is in [../../../docs/index.md](../../../docs/index.md).
 
 ## Validation
 
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What the KSA 5949 to 6067 upgrade changed for Floaty McFloatface (the RCS puff now follows the comms signal rule; colliders, cabin view, pod swap, spawning and lights re-verified from source), what was checked offline and what still needs the game.
+
 * [Testing Floaty McFloatface in the game](game-tests.md) - The test vehicles, the floaty.* bridge commands and what the sardines, indicators, cabin, puff, cabin-view, swap and messages scenarios check.

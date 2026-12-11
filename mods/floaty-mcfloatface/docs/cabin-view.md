@@ -88,7 +88,10 @@ light passes (`LightSystem.RenderShadowPass` and its compute passes, the cascade
 terrain sun shadow): inside the cabin, the hull casts no shadow, so the sun lights everything it faces. The tone
 mapping is the same as the main view's (`_compositeRenderer` per viewport, same exposure). KSA's camera windows are
 still being worked on by its developers; a mod cannot add those passes without re-running the main view's frame for
-it, so this is left as it is.
+it, so this is left as it is. Re-checked on KSA 2026.12.7.6067: the main view now shades most meshes deferred
+(g-buffer, ambient occlusion, a shadow pre-pass) but `RenderViewport` still draws secondary viewports forward
+without any of it, and the game's own camera windows now fit within the main view (`GameViewport.FitToMain`); this
+window never exceeds it because `ConsoleStyle.BeginWindow` pins it inside the main viewport.
 
 # Testing
 
