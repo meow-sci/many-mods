@@ -17,7 +17,7 @@ internal static class AgentCommands
 {
     [AgentCommand(
         "wobble.state",
-        Summary = "Whether the mod is attached to the main ImGui context, its Harmony patches (asked of Harmony now), fault, mode (waiting, ready, disabled, idle, wobbling, identity, fallback), settings, what the last frame did (active windows, substituted lists, output vertices, peak offset), counters since the last reset, the Wobbly Windows menu (header and, while open, item centres in ui.pointer coordinates) and the game's UI coverage mask.",
+        Summary = "Whether the mod is attached to the main ImGui context, its Harmony patches (asked of Harmony now), fault, mode (waiting, ready, disabled, idle, wobbling, identity, fallback), settings, what the last frame did (active windows, substituted lists, output vertices, peak offset), counters since the last reset, Mods > Wobbly Windows (the Mods header, while Mods is open its Wobbly Windows entry, while that is open the item centres, in ui.pointer coordinates) and the game's UI coverage mask.",
         Params = ["resetCounters:bool - after reading, zero the counters and every window's peak"])]
     internal static string State(string parameters)
     {

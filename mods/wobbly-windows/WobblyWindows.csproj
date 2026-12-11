@@ -24,4 +24,6 @@
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Memory;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Render.Common;Planet.Core;Planet.Render.Core" />
     <ModContent Include="README.md" />
   </ItemGroup>
+  <!-- Mods > Wobbly Windows: the submenu inside StarMap's Mods menu (after the HostAssembly items above). -->
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 </Project>

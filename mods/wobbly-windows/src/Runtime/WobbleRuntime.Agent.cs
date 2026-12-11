@@ -5,6 +5,7 @@ using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Internal;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.ModsMenu;
 
 namespace WobblyWindows.Runtime;
 
@@ -19,23 +20,17 @@ internal unsafe sealed partial class WobbleRuntime
     private float _peakOffset;
     internal long GuardCalls, GuardConsumed;
 
-    // The Wobbly Windows menu in the main menu bar, as last drawn (ImGui coordinates).
-    private int _menuFrame = -1;
-    private long _menuDraws;
-    private bool _menuOpen;
-    private Vector4 _menuHeader, _menuEnabledItem, _menuSettingsItem;
+    // Mods > Wobbly Windows in the main menu bar: the headers come from shared/ModsMenu, the items as last drawn
+    // (ImGui coordinates). menuDraws counts from the last counter reset.
+    private long _menuDrawsBase;
+    private Vector4 _menuEnabledItem, _menuSettingsItem;
 
     // A window placement queued by the harness, applied in DrawUi (inside the next ImGui frame).
     private string? _placeName;
     private Vector2 _placeAt;
 
-    private void RecordMenuHeader()
-    {
-        int frame = ImGui.GetFrameCount();
-        if (frame == _menuFrame) return; // The main bar is drawn first; camera windows' bars come later.
-        _menuFrame = frame; ++_menuDraws; _menuOpen = false;
-        _menuHeader = ItemRect();
-    }
+    /// <summary>Whether this draw of the submenu is the main window's menu bar (ModsMenu marks it).</summary>
+    private static bool IsMainMenuBar() => ModsMenu.OpenFrame == ImGui.GetFrameCount();
 
     private static Vector4 ItemRect()
     {
@@ -84,7 +79,11 @@ internal unsafe sealed partial class WobbleRuntime
         int eligible = 0, tracked = 0;
         foreach (WindowState state in _windows.Values)
             if (state.LastSeen == _lastFrame) { ++tracked; if (state.Eligible && !state.Blocked) ++eligible; }
-        var menuOpenNow = _menuOpen && _menuFrame >= frame - 2;
+        // The last frame that drew the main menu bar: was the Mods menu open, and the Wobbly Windows submenu in it?
+        int menuFrame = ModsMenu.HeaderFrame;
+        bool menuDrawn = menuFrame >= 0 && menuFrame >= frame - 2;
+        bool modsOpenNow = menuDrawn && ModsMenu.ModHeaderFrame == menuFrame;
+        var menuOpenNow = menuDrawn && ModsMenu.OpenFrame == menuFrame;
         // Read before this frame's NewFrame: the publication and the mask flag both belong to the last rendered frame,
         // whose UiCoverageMaskSystem.RecordMaskGeneration read ImGui.GetDrawData() after RenderPost published.
         bool maskActive = Program.Instance?.UiCoverageMask?.ActiveThisFrame ?? false;
@@ -124,13 +123,15 @@ internal unsafe sealed partial class WobbleRuntime
                 ["framesFallback"] = _framesFallback,
                 ["guardCalls"] = GuardCalls,
                 ["guardConsumed"] = GuardConsumed,
-                ["menuDraws"] = _menuDraws,
+                ["menuDraws"] = ModsMenu.FramesDrawn - _menuDrawsBase,
             },
             ["menu"] = new JsonObject
             {
-                ["drawn"] = _menuFrame >= frame - 2,
+                ["drawn"] = menuDrawn,
+                ["modsHeader"] = Center(ModsMenu.ModsHeader, origin),
+                ["modsOpen"] = modsOpenNow,
+                ["header"] = modsOpenNow ? Center(ModsMenu.ModHeader, origin) : null,
                 ["open"] = menuOpenNow,
-                ["header"] = Center(_menuHeader, origin),
                 ["enabledItem"] = menuOpenNow ? Center(_menuEnabledItem, origin) : null,
                 ["settingsItem"] = menuOpenNow ? Center(_menuSettingsItem, origin) : null,
             },
@@ -145,7 +146,7 @@ internal unsafe sealed partial class WobbleRuntime
         if (args.TryGetPropertyValue("resetCounters", out JsonNode? reset) && reset?.GetValue<bool>() == true)
         {
             _framesProcessed = _framesPublished = _framesWobbling = _framesIdentity = _framesFallback = 0;
-            GuardCalls = GuardConsumed = 0; _menuDraws = 0; _peakOffset = 0;
+            GuardCalls = GuardConsumed = 0; _menuDrawsBase = ModsMenu.FramesDrawn; _peakOffset = 0;
             foreach (WindowState state in _windows.Values) state.Peak = 0;
         }
         return result.ToJsonString();

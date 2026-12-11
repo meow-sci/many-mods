@@ -32,7 +32,7 @@
     {"expect": {"path": "mod.counters.framesProcessed", "min": 5}},
     {"expect": {"path": "mod.menu.drawn", "equals": true}},
     {"expect": {"path": "mod.counters.menuDraws", "min": 5}},
-    {"log": "wobbly-windows: mode ${mod.mode}, ${mod.trackedWindows} windows tracked, menu at ${mod.menu.header.x},${mod.menu.header.y}"},
+    {"log": "wobbly-windows: mode ${mod.mode}, ${mod.trackedWindows} windows tracked, Mods menu at ${mod.menu.modsHeader.x},${mod.menu.modsHeader.y}"},
     {"call": "vehicle.info", "save": "vehicle"},
     {"log": "controlling ${vehicle.id}: ${vehicle.situation} at ${vehicle.altitude} m over ${vehicle.parent}"},
     {"shot": "start", "ui": true, "save": "picture"},

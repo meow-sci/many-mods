@@ -1,6 +1,7 @@
 using Brutal.ImGuiApi;
 using HarmonyLib;
 using KSA;
+using MeowSci.ModsMenu;
 using StarMap.API;
 using WobblyWindows.Runtime;
 
@@ -13,6 +14,7 @@ public sealed class Mod
     private string _directory = Path.GetDirectoryName(typeof(Mod).Assembly.Location)!;
     private static WobbleRuntime? _runtime;
     private const string HarmonyId = "meow-sci.wobbly-windows";
+    internal const string MenuLabel = "Wobbly Windows";
     // The patched game methods, kept so the harness can ask Harmony whether each patch is still installed.
     private static readonly List<(string Name, System.Reflection.MethodBase Method)> Patched = [];
     internal static WobbleRuntime? Runtime => _runtime;
@@ -30,15 +32,18 @@ public sealed class Mod
             _harmony = new Harmony(HarmonyId);
             Patched.Clear();
             Patch(typeof(Program), "PrepareImGui", nameof(PrepareFrame), true, [typeof(double)]);
-            Patch(typeof(Program), nameof(Program.DrawProgramMenusHook), nameof(Menu), false, []);
+            // Mods > Wobbly Windows > Enabled, Settings (shared/ModsMenu: a postfix on Program.DrawProgramMenusHook).
+            ModsMenu.Install(_harmony, MenuLabel, Menu);
+            Patched.Add((nameof(Program.DrawProgramMenusHook), ModsMenu.Hook!));
             Patch(typeof(ImGuiBackend), nameof(ImGuiBackend.Shutdown), nameof(BeforeBackendShutdown), true, []);
             Patch(typeof(GameSettings), nameof(GameSettings.OnKeyAll), nameof(GuardTextInput), true);
-            WobbleRuntime.Log("Loaded. Open the Wobbly Windows menu for settings.");
+            WobbleRuntime.Log("Loaded. Open Mods > Wobbly Windows for settings.");
         }
         catch (Exception error)
         {
             WobbleRuntime.Log("Initialization failed: " + error);
             _runtime?.Dispose(); _runtime = null;
+            ModsMenu.Uninstall();
             _harmony?.UnpatchAll(_harmony.Id); _harmony = null;
         }
     }
@@ -55,7 +60,7 @@ public sealed class Mod
     private static void PrepareFrame() => _runtime?.PrepareMainFrame();
     private static void Menu()
     {
-        try { _runtime?.DrawMenu(); }
+        try { _runtime?.DrawMenuEntries(); }
         catch (Exception error) { _runtime?.Fail(error); }
     }
     private static void BeforeBackendShutdown()
@@ -96,6 +101,7 @@ public sealed class Mod
         try { _runtime?.SaveSettings(); _runtime?.Dispose(); }
         finally
         {
+            ModsMenu.Uninstall();
             _harmony?.UnpatchAll(_harmony.Id);
             _harmony = null; _runtime = null;
         }

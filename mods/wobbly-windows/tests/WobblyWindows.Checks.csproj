@@ -21,4 +21,5 @@
     <Compile Include="*.cs" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Memory;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Render.Common;Planet.Core;Planet.Render.Core" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 </Project>

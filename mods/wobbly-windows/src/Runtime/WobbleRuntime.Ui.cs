@@ -10,25 +10,19 @@ internal unsafe sealed partial class WobbleRuntime
     private string? _saveError;
     private DateTime _saveAt = DateTime.MaxValue;
 
-    public void DrawMenu()
+    /// <summary>
+    /// The entries of Mods &gt; Wobbly Windows, drawn by shared/ModsMenu inside StarMap's Mods menu (which also
+    /// keeps an auto-hiding menu bar in use while the menu is open).
+    /// </summary>
+    public void DrawMenuEntries()
     {
-        // Match the host menu bar: KSA's helper keeps the popup on the bar's viewport and
-        // within its work area (fixes offset menu highlighting on some Linux desktops).
         if (_disposed) return;
-        bool open = ImGuiHelper.BeginMenu("Wobbly Windows"u8);
-        RecordMenuHeader(); // ImGui restores the header as the last item even when the menu opens.
-        if (!open) return;
-        try
-        {
-            _menuOpen = true;
-            if (Program.HoveredViewport is IGameViewportLifecycle viewport) viewport.SetMenuBarInUse(true);
-            if (ImGui.MenuItem("Enabled"u8, default, _settings.Enabled))
-            { _settings.Enabled = !_settings.Enabled; Changed(); }
-            _menuEnabledItem = ItemRect();
-            if (ImGui.MenuItem("Settings"u8, default, _settingsVisible)) _settingsVisible = !_settingsVisible;
-            _menuSettingsItem = ItemRect();
-        }
-        finally { ImGui.EndMenu(); }
+        bool mainBar = IsMainMenuBar(); // Camera windows' menu bars call this too; only the main bar is recorded.
+        if (ImGui.MenuItem("Enabled"u8, default, _settings.Enabled))
+        { _settings.Enabled = !_settings.Enabled; Changed(); }
+        if (mainBar) _menuEnabledItem = ItemRect();
+        if (ImGui.MenuItem("Settings"u8, default, _settingsVisible)) _settingsVisible = !_settingsVisible;
+        if (mainBar) _menuSettingsItem = ItemRect();
     }
 
     public void DrawUi()

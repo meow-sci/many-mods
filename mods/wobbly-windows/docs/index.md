@@ -13,7 +13,7 @@ is in the root bundle, [../../../docs/index.md](../../../docs/index.md).
 
 ## Testing
 
-* [Testing Wobbly Windows in the game](game-tests.md) - The wobble.* bridge commands, what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all passing in game on KSA 2026.12.7.6067), and what a screenshot cannot show.
+* [Testing Wobbly Windows in the game](game-tests.md) - The wobble.* bridge commands, what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all passing in game on KSA 2026.12.7.6067; menu rewritten for Mods > Wobbly Windows, not yet run live), and what a screenshot cannot show.
 
 ## Design and compatibility
 

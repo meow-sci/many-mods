@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Wobbly Windows in the game
-description: The wobble.* bridge commands, what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all passing in game on KSA 2026.12.7.6067), and what a screenshot cannot show.
+description: The wobble.* bridge commands, what the smoke, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all passing in game on KSA 2026.12.7.6067; menu rewritten for Mods > Wobbly Windows, not yet run live), and what a screenshot cannot show.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T15:00:00Z }
@@ -32,10 +32,10 @@ ImGui's desktop coordinates, so scenarios pass them straight through with `${...
 
 | Command | Params | Result |
 | --- | --- | --- |
-| `wobble.state` | `resetCounters` | `loaded`, `attached` (main ImGui context hooked), `patches` (`PrepareImGui`, `DrawProgramMenusHook`, `Shutdown`, `OnKeyAll`: asked of Harmony now), `allPatched`, `faulted`, `fault`, `mode` (`waiting`, `ready`, `disabled`, `idle`, `wobbling`, `identity`, `fallback`), `status` (the Diagnostics text), `referenceGameBuild`, settings (`enabled`, `strength`, `frequency`, `damping`, `excludedWindows`, `identityOutput`, `settingsWindow`), last frame (`activeWindows`, `trackedWindows`, `eligibleWindows`, `outputLists`, `outputVertices`, `processingMs`, `published`), `peakOffset`, `counters` (`framesProcessed`, `framesPublished`, `framesWobbling`, `framesIdentity`, `framesFallback`, `guardCalls`, `guardConsumed`, `menuDraws`), `menu` (`drawn`, `open`, `header`, and while open `enabledItem`, `settingsItem` centres) and `coverageMask` (`setting`, `activeThisFrame`, `builtFromPublished`). |
+| `wobble.state` | `resetCounters` | `loaded`, `attached` (main ImGui context hooked), `patches` (`PrepareImGui`, `DrawProgramMenusHook`, `Shutdown`, `OnKeyAll`: asked of Harmony now), `allPatched`, `faulted`, `fault`, `mode` (`waiting`, `ready`, `disabled`, `idle`, `wobbling`, `identity`, `fallback`), `status` (the Diagnostics text), `referenceGameBuild`, settings (`enabled`, `strength`, `frequency`, `damping`, `excludedWindows`, `identityOutput`, `settingsWindow`), last frame (`activeWindows`, `trackedWindows`, `eligibleWindows`, `outputLists`, `outputVertices`, `processingMs`, `published`), `peakOffset`, `counters` (`framesProcessed`, `framesPublished`, `framesWobbling`, `framesIdentity`, `framesFallback`, `guardCalls`, `guardConsumed`, `menuDraws`), `menu` (Mods > Wobbly Windows, from `shared/ModsMenu`: `drawn`, `modsHeader` (the Mods header in the menu bar), `modsOpen`, while Mods is open `header` (its Wobbly Windows entry), `open`, and while the submenu is open `enabledItem`, `settingsItem` centres) and `coverageMask` (`setting`, `activeThisFrame`, `builtFromPublished`). |
 | `wobble.windows` | | Every root window seen last frame, as `wobble.window` describes it. |
 | `wobble.window` | `name`, `dx`, `dy`, `mark`, `resetPeak`, `placeX`, `placeY`, `exclude` | One window by part of its ImGui name: `id`, `name`, `eligible`, `blocked`, `excluded`, `dragging`, `active`, `offset` (largest displacement now, px), `peak` (largest since `resetPeak`), `pos`, `size`, `grab` (a title-bar point), `center`, `step1`..`step4` (a drag from `grab` by `dx`, `dy`, default 160, 80) and `moved` since `mark`. `placeX`/`placeY` move the window on the next frame; `exclude` edits the saved exclusion list as the settings window does. |
-| `wobble.settings` | `enabled`, `strength`, `frequency`, `damping`, `identityOutput`, `window`, `reset`, `save` | Changes settings as the menu and settings window do (saved half a second later), then returns `wobble.state`. `identityOutput` is the Diagnostics check box and is not saved. |
+| `wobble.settings` | `enabled`, `strength`, `frequency`, `damping`, `identityOutput`, `window`, `reset`, `save` | Changes settings as the Mods > Wobbly Windows menu and settings window do (saved half a second later), then returns `wobble.state`. `identityOutput` is the Diagnostics check box and is not saved. |
 | `wobble.keyguard` | | Sends a release of the unbound key F25 through the patched `GameSettings.OnKeyAll` (the first step of the game's key dispatch) and returns `wantTextInput`, `consoleOpen`, `guardExpected`, `guardRan`, `guardConsumed`, `consumed`. |
 
 Window names: this mod's settings window is `WobblyWindows.Settings`. KSA's `ImGuiWindow` subclasses are named
@@ -58,18 +58,19 @@ method=Toggle`) when that assertion fails.
 
 | Scenario | Takes | Proves |
 | --- | --- | --- |
-| `smoke` | ~2 s | The shared smoke steps, plus: the mod attached, each of the four Harmony patches installed (asked of Harmony), no fault, `referenceGameBuild` 2026.12.7.6067, frames processed, the menu drawn in the menu bar. |
+| `smoke` | ~2 s | The shared smoke steps, plus: the mod attached, each of the four Harmony patches installed (asked of Harmony), no fault, `referenceGameBuild` 2026.12.7.6067, frames processed, the Mods menu drawn in the menu bar. |
 | `drag` | ~16 s | Opens the settings window at (240, 40) and drags its title bar in four steps with the button held. Mid-drag: `dragging`, `peak` over 2 px, mode `wobbling`, lists substituted, `published` and `coverageMask.builtFromPublished`; picture `mid-drag`. After release and 3 s: not active, offset under 0.1 px, moved over 20 px, mode `idle`, nothing published, no fallback. Then Subtle (0.55, 4 Hz, 0.7) and Classic (1, 3.2 Hz, 0.48) drags; the defaults are Playful's (1.5, 2.7 Hz, 0.36). |
 | `controls` | ~13 s | Effect disabled: a drag moves the window but nothing is published and the peak stays 0. Excluded window: not eligible, no wobble, then included again. Screen edge (x = 0): not eligible. Paused (`time.set 0`): a drag still wobbles (UI clock). |
 | `identity` | ~3 s | Identity output check with the vessel in view and the simulation paused: mode `identity`, lists copied, frames published, no fallback, the mask built from the published lists. Compare `identity-on` with `identity-off-after` using `harness/ksa-agent image diff`. `identity-off-before` is taken while the camera is still settling after `camera.orbit`, so it differs everywhere. |
-| `menu` | ~8 s | Works the Wobbly Windows menu with the pointer at the header and item centres the mod reports: the menu opens; Settings opens and closes the settings window; Enabled turns the effect off (mode `disabled`) and on. |
+| `menu` | ~20 s | Works Mods > Wobbly Windows (inside StarMap's Mods menu) with the pointer at the centres the mod reports: a click on the Mods header opens it, hovering its Wobbly Windows entry for 30 frames opens the submenu; Settings opens and closes the settings window; Enabled turns the effect off (mode `disabled`) and on. |
 | `themed-windows` | ~20 s | At 1280x720, each window is opened by the game's own call and checked in turn. The Mission Planner (5969) is placed at (60, 40) and dragged up and right. The Destinations window (6047) fills the viewport less 16 px, so it stays eligible only within about 14 px of where it opens; it gets a 12 px drag and a small wobble (peak at least 0.5 px). The controlled vehicle's info window is an `AlwaysAutoResize` celestial window; its size is stable over 10 frames (the 6053 fix) and held at the viewport height less 32 px, so it is dragged sideways at the top margin. Each wobbles (picture mid-drag) and settles. Restores 960x540. |
 | `collapse` | ~20 s | At 1280x720, the kFS editor (the one window with KSA's own collapse, 5968, also held at full height and dragged sideways at y 16): wobbles expanded, collapses on a title double-click (height at most 80 px, no fault), the 42 px collapsed strip wobbles when dragged in 15 px steps, expands back to its exact height and wobbles again. |
 | `typing` | ~4 s | The text-input guard: with no text field active it runs and passes keys on. With the console open and typing (`wantTextInput`) it passes them on, so the console path is kept. With the Destinations registry's Filter box clicked into (an ordinary ImGui text field) it consumes them, and typed text reaches the field. The click is at a fixed point, which assumes the default interface scale. |
 
 # Last live run
 
-2026-12-11, Windows 11, KSA 2026.12.7.6067, harness profile `low`, after a fresh launch:
+2026-12-11, Windows 11, KSA 2026.12.7.6067, harness profile `low`, after a fresh launch. This run predates the move into
+StarMap's Mods menu: `menu` then worked the old top-level menu, and `smoke` logged that menu's header.
 
 | Scenario | Steps | Key numbers |
 | --- | --- | --- |
