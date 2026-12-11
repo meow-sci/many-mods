@@ -100,7 +100,8 @@
         <Position X="0.01404" Y="0.00495" Z="-0.44326" />
         <ForwardAxis X="1" /><UpAxis Z="-1" />
       </IVASeat>
-      <Habitat Key="OpenSeat">
+      <!-- KSA 5991 packs meals 10x denser; keep the seat's original four meals (about a day). -->
+      <Habitat Key="OpenSeat" MaxMeals="4">
         <HabitableVolume M3="0.1" /><StorageVolume M3="0.0105" />
       </Habitat>
       <!-- KSA 5823+: an able kitten controls the vessel only from a Control part's own habitat zone. -->
