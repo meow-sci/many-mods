@@ -67,7 +67,11 @@
   // unattended: windowed at 1280x720 at (60, 60), vsync, no system picker, no welcome popup, no changelog,
   // no update check, muted. null stops managing a key. Every deploy and launch writes them in place and
   // leaves every other line of the file as the game wrote it.
-  "settings": {},
+  // vesselCubemapReflections is pinned off here so a mod layer that turns it on (wing-walker) does not leave it on
+  // for the next mod launched in the shared instance.
+  "settings": {
+    "graphics.vesselCubemapReflections": false
+  },
 
   // The profile used when none is named: KSA_AGENT_PROFILE or --profile choose another.
   "profile": "low",
