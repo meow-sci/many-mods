@@ -638,7 +638,7 @@ uninstall, and a throwing predicate failing open. Native rendering is not covere
 
 | # | Kind | Mod code | Game target | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|
-| 1 | OS path | `KsaPaths.cs:9,15` | **none** — `MyDocuments\My Games\Kitten Space Agency` plus shared `.unscience` mod-data root | n/a | n/a | No game API. Breaks only if the game changes its user-data folder name. |
+| 1 | Typed read | `KsaPaths.cs:11,14` | `KSA.Constants.DocumentsFolderPath` (static property, `Constants.cs:289`: `Personal\My Games\Kitten Space Agency`) plus the shared `.unscience` mod-data root | yes | since 2026-12-11 (was `MyDocuments` read directly) | StarMap patches the getter for `-InstancePath` (`StarMap.Core/Patches/DocumentsPathOverride.cs`), so harness instances keep their `.unscience` beside their saves; the old direct read wrote harness runs into the player's folder. Breaks if the property is renamed or made an instance member. Read once (static initializer) after StarMap has patched it. |
 
 `KsaPaths.ModDataDir` centralizes the suite's `.unscience` custom-data root. `PngLibrary` owns the
 shared `ModDataDir/pngs` catalog, and `PngFileBrowser` provides the common ImGui import UI used by
@@ -673,11 +673,25 @@ drift if KSA adds refusal conditions that `CanSaveNow` does not mirror.
 
 ---
 
+## Test harness hooks (`unscience/AgentCommands*.cs`, 2026-12-11)
+
+The entry project imports `harness/sdk/AgentHooks.props` (an internal `[AgentCommand]` attribute compiled in; no
+harness DLL ships) and declares the `unscience.*` bridge commands in `unscience/AgentCommands.cs`,
+`AgentCommands.Render.cs` and `AgentCommands.World.cs`. They live in the entry assembly because it is the one the
+bridge is sure to have loaded when it scans; the feature libraries open their panel internals to it with
+`InternalsVisibleTo("MeowSci.Unscience")` (free-fallin, thug-life, hot-pursuit, iron-man, pebbles, doh). For them
+`Mod` keeps `Mod.Current`, per-submod caught-error counts and panels rendered, and window controls; `Patcher`
+keeps the Harmony id and the last `PatchApplicationReport`. Game reads the commands add beyond the features' own:
+`GaugeCanvas.IsVisibleInAll` (Iron Man gauge check), `Vehicle.Authority`/`Signal.Status`/`Universe.Rules`
+(Blinky's no-signal hold), `ViewportRegistry.MainViewport` size (Hot Pursuit fit), `Habitat.ComputeFullLoad` and
+`HabitatTemplate.MaxMeals` (cooler), `Parachute.Deploy`/`State` (Free Fallin), all listed in
+`docs/upgrade-ksa/mods/unscience.md`. Scenarios and command reference: [game-tests](../game-tests.md).
+
 ## `unscience/UnscienceState.cs` — persistence
 
 Persistence only; no KSA game internals beyond `KsaPaths` + the ImGui ini API.
 
-- **State dir:** `KsaPaths.UserDataDir + "\.unscience"` → `…\My Documents\My Games\Kitten Space Agency\.unscience`.
+- **State dir:** `KsaPaths.ModDataDir` (`Constants.DocumentsFolderPath` + `\.unscience`) → `…\My Documents\My Games\Kitten Space Agency\.unscience`, or `<instance>\.unscience` under StarMap `-InstancePath`.
 - **Files:** `window.ini` (ImGui window layout) and `state.toml` (submod header-open + visibility + settings).
 - **ImGui ini round-trip:** load via `ImGui.LoadIniSettingsFromMemory(string)` (`:35`); save via
   `ImGui.SaveIniSettingsToMemory().ToString()` (`:48`), then `FilterIniForUnscienceWindows` keeps only
