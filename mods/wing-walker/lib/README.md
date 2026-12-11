@@ -7,7 +7,8 @@ Standing Mount uses two simple stitched brown leather straps over the boots. The
 intended to display its occupant upright and both parts display helmets.
 Assign a kitten through the part's native
 Crew controls, or approach the entry point in flight (about one metre) and board; use the crew
-portrait's EVA action to leave. The panel is informational and has no feature toggles.
+portrait's EVA action to leave. The info window (console style, opened from the Mods menu) is informational and
+has no feature toggles.
 
 Selecting or picking up an occupied mount in the editor unassigns its kitten through native crew
 controls; starting a gizmo move does the same. Selecting a parent also clears external mounts

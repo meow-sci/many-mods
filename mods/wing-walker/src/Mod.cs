@@ -1,6 +1,5 @@
 using System;
-using Brutal.ImGuiApi;
-using Brutal.Numerics;
+using MeowSci.WingWalker.Ui;
 using MeowSci.WingWalkerLib;
 using StarMap.API;
 using StarMap.API.Services;
@@ -10,8 +9,8 @@ namespace MeowSci.WingWalker;
 /// <summary>
 /// Standalone StarMap entry point. Does what the unscience host did for the Wing Walker submod:
 /// initializes it, applies its Harmony patches (plus the shared hotkey guard) once all mods are loaded,
-/// ticks it every frame, shows its information panel and removes everything on unload.
-/// The panel opens from the shared Mods menu (unscience keeps F11 for its own toolbox window).
+/// ticks it every frame, shows its information window (console style, <see cref="InfoWindow"/>) and removes
+/// everything on unload. The window opens from StarMap's Mods menu (unscience keeps F11 for its own toolbox window).
 /// </summary>
 [StarMapMod]
 public sealed class Mod
@@ -22,10 +21,16 @@ public sealed class Mod
     private readonly IModMenuService _menu;
     private IDisposable? _menuItem;
     private bool _initialized;
-    private bool _visible;
     public bool ImmediateUnload => false;
 
-    public Mod(IModMenuService menu) => _menu = menu;
+    /// <summary>The information window, for the harness's wingwalker.window; null before the mod is built.</summary>
+    internal static InfoWindow? Window { get; private set; }
+
+    public Mod(IModMenuService menu)
+    {
+        _menu = menu;
+        Window = new InfoWindow(_submod);
+    }
 
     [StarMapAllModsLoaded]
     public void OnFullyLoaded()
@@ -35,6 +40,7 @@ public sealed class Mod
             _submod.Initialize();
             Patcher.Patch();
             _initialized = true;
+            if (Window != null) Window.Initialized = true;
         }
         catch (Exception ex)
         {
@@ -43,7 +49,7 @@ public sealed class Mod
             catch (Exception cleanupEx) { Console.WriteLine($"wing-walker: cleanup: {cleanupEx}"); }
         }
 
-        try { _menuItem = _menu.AddModMenuItem(MenuLabel, () => _visible = !_visible); }
+        try { _menuItem = _menu.AddModMenuItem(MenuLabel, () => Window?.Toggle()); }
         catch (Exception ex) { Console.WriteLine($"wing-walker: Mods menu: {ex}"); }
     }
 
@@ -57,19 +63,7 @@ public sealed class Mod
     [StarMapAfterGui]
     public void OnAfterUi(double dt)
     {
-        if (!_visible) return;
-        try
-        {
-            ImGui.SetNextWindowSize(new float2(500, 400), ImGuiCond.FirstUseEver);
-            bool open = ImGui.Begin("Wing Walker###wing-walker"u8, ref _visible);
-            try
-            {
-                if (!open) return;
-                if (_initialized) _submod.RenderContent();
-                else ImGui.TextWrapped("Wing Walker failed to start. Check the game log."u8);
-            }
-            finally { ImGui.End(); }
-        }
+        try { Window?.Draw(); }
         catch (Exception ex) { Console.WriteLine($"wing-walker: UI: {ex}"); }
     }
 
@@ -77,7 +71,11 @@ public sealed class Mod
     public void Unload()
     {
         _initialized = false;
-        _visible = false;
+        if (Window != null)
+        {
+            Window.Visible = false;
+            Window.Initialized = false;
+        }
         try { _menuItem?.Dispose(); }
         catch (Exception ex) { Console.WriteLine($"wing-walker: Mods menu cleanup: {ex}"); }
         _menuItem = null;

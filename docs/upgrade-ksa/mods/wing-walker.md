@@ -21,7 +21,7 @@ KSA owns all saved state; there is no sidecar.
 
 Failure modes: `WingWalkerPatches.Apply` resolves every target with an exact `Type[]` and five private
 `KittenRenderable` fields by name and type, and any miss throws, rolls back every patch and logs the error (the
-Info panel then says "Crew visibility support is unavailable"). So a signature change fails closed for the whole
+info window footer then warns "Crew visibility support is unavailable"). So a signature change fails closed for the whole
 mod, never partially. What fails silently is semantic: render-pass ordering or viewport rules (missing, duplicate
 or wrongly lit riders), animation-selector changes (standing riders sit), seat-data capture order in the editor
 (duplicated crew names) and life-support formulas (seat supplies). Riskiest seam: the `IVASeat.UpdateSeatedRenderable`
@@ -122,11 +122,17 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | `assets/Meshes/*.glb` | atlas reads mesh names and vertices, ignores node transforms (art exported in +X-forward/-Z-up part space); `Part.RayCastEgoSubPart` scans `MeshView` triangles | native | `decomp/KSA/MeshAtlasFileReference.cs`, `decomp/KSA/Part.cs`, `decomp/KSA/Ray.cs` | wrong-draw / picking | medium |
 
 ## Lifecycle
+## UI
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Ui/InfoWindow.cs`, `lib/WingWalkerSubmod.cs:RenderContent/RenderFooter` | `ConsoleStyle.BeginWindow(id, title, signature, ref open, initialSize)`, `BeginBody(id)`, `PushWidgetStyle/PopWidgetStyle`, `EndBody`, `BeginFooter/EndFooter`, `FooterStatus`, `FooterWarning`, `EndWindow`, `TextMuted`, `ContentPaddingPx`; `ConsoleWidgets.RegionHeader`, `BeginRow/ValueText/EndRow` | imgui | `decomp/KSA/ConsoleStyle.cs`, `decomp/KSA/ConsoleWidgets.cs` | compile | low |
+
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Mod.cs` | StarMap `[StarMapAllModsLoaded]` (apply under Harmony id `MeowSci.WingWalker`), `[StarMapBeforeGui]`, `[StarMapAfterGui]`, `[StarMapUnload]`; `IModMenuService.AddModMenuItem` | lifecycle | `repos/starmap` `StarMap.API` | silent-inert | medium |
-| `src/Patcher.cs`, `lib/WingWalkerSubmod.cs` | `HotkeyGuard`, `ISubmod`, `SubmodUI` from `shared/KsaAbstractions/` (see [shared](shared.md)) | lifecycle | `decomp/KSA/Program.cs` (input) | patch-install | medium |
+| `src/Patcher.cs`, `lib/WingWalkerSubmod.cs` | `HotkeyGuard`, `ISubmod` from `shared/KsaAbstractions/` (see [shared](shared.md)) | lifecycle | `decomp/KSA/Program.cs` (input) | patch-install | medium |
 | `lib/WingWalkerPatches.cs:Apply/Remove` | Harmony 2 `Patch`/`Unpatch(target, patch)` per method; rollback on partial install; thread-static scopes cleared on remove | lifecycle | `Directory.Packages.props` (Lib.Harmony) | patch-install | low |
 | `src/Game/AgentCommands.cs`, `lib/WingWalkerStats.cs` | `[AgentCommand]` harness bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped; never called without the harness); counters only the commands read | lifecycle | `harness/docs/BRIDGE.md` | silent-inert | low |
 | `src/Game/AgentCommands.cs:State` | `Universe.CurrentSystem.All`, `KittenEva`, `Program.GetMainCamera().Following`, `Program.MainViewport`, `Program.ReceivesVesselReflectionProbe`, `Program.Instance.IsVesselReflectionProbeActive`, `Vehicle.Authority`, `IVASeat.Renderable/GetSeatedModelPointAsmb`, `KittenRenderable.ReceivesReflectionProbe/HideHead`, `Habitat.CountMeals/CountCanisters/ComputeFullLoad/MaxMeals`, `PartTree.Moles.States`, `PartTree.EVADoors`/`EnsureDerived(DerivedData.EvaSeats)`, `ModLibrary.Get<PartTemplate>` | typed-call | `decomp/KSA/Program.cs`, `decomp/KSA/Habitat.cs`, `decomp/KSA/IVASeat.cs`, `decomp/KSA/KittenRenderable.cs`, `decomp/KSA/PartTree.cs` | compile | low |
