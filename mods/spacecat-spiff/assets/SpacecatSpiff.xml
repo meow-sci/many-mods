@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Spacecat Spiff's parts: a hidden tummy tank and a tiny foot rocket, both made from stock meshes (no art of
+  our own). SpiffFitting puts the tank on the kitten's Torso node and a rocket on each foot node; the player can
+  move them in the editor (editor tag "Spacecat Spiff"). The numbers, and how to tune them, are in
+  docs/parts-and-tuning.md; src/Core/SpiffLayout.cs carries the part ids and the computed rocket thrust.
+
+  Frames: a part's connector points out along its +X. The kitten's foot nodes point down (+Z, towards the
+  ground), so a rocket hung from its Top connector fires its bell towards the ground and pushes head-wards.
+-->
+<Assets>
+  <EditorTagDef Id="Spacecat Spiff" />
+
+  <!-- The VTR-10's compact vacuum bell (CorePropulsionA), as its own subpart with a small pressure-fed MMH/NTO
+       rocket. Authored at full size: the rocket part scales it to 6 %, which also scales the exit diameter, so
+       the effective exit is 0.74 m x 0.06 = 0.0444 m (2953 N at sea level, 3110 N in vacuum per rocket). -->
+  <SubPart Id="SpacecatSpiff_Subpart_FootBell">
+    <Components>
+      <PartModelDynamic Key="SpacecatSpiff_Subpart_FootBell_Model">
+        <Mesh Ref="CorePropulsionA_Subpart_EngineACompactVacAssembly" />
+        <Material Ref="CorePropulsionA_Material" />
+      </PartModelDynamic>
+      <MeshView>
+        <Mesh Ref="CorePropulsionA_Subpart_EngineACompactVacAssembly_VM" />
+      </MeshView>
+      <Collider Key="Collider1">
+        <Colliders>
+          <ConvexHull Key="ConvexHullCollider1">
+            <LocationAsmb X="-0.0699" Y="0" Z="0" />
+            <Collider2Asmb X="0" Y="0" Z="0" />
+            <Mesh Ref="_ColMesh_CorePropulsionA_Subpart_EngineACompactVacAssembly_1" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+    <Rockets>
+      <PressureFedRocket Key="Engine">
+        <Core KeyRef="ThrustChamber" />
+        <Nozzles>
+          <Nozzle KeyRef="Nozzle" />
+        </Nozzles>
+        <!-- Full-throttle TWR is about 3, so 0.2 keeps the lowest setting near TWR 0.6 (docs/parts-and-tuning.md). -->
+        <MinimumThrottle Value="0.2" />
+      </PressureFedRocket>
+    </Rockets>
+    <RocketCores>
+      <Combustor Key="ThrustChamber">
+        <FeedsFroms>
+          <FeedsFrom FromParent="true" />
+        </FeedsFroms>
+        <Reaction Ref="MMH_NTO">
+          <MixtureRatio>1.6</MixtureRatio>
+        </Reaction>
+        <MaxPressure Bar="50" />
+        <ThermalEfficiency Value="1" />
+      </Combustor>
+    </RocketCores>
+    <RocketNozzles>
+      <DeLavalNozzle Key="Nozzle">
+        <ExitDiameter M="0.74" />
+        <FxExitDiameter M="0.97262" />
+        <AreaRatio Value="4" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="-0.783497" Y="0.0" Z="0.0" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="EngineACompact" />
+          </ReactionPlume>
+        </ReactionPlumes>
+        <SoundEvent Ref="DefaultEngineSoundBehavior" Action="On" />
+      </DeLavalNozzle>
+    </RocketNozzles>
+  </SubPart>
+
+  <!-- Foot rocket: the bell at 6 % (about 6 cm long), gimballed, fed through its Top connector. -->
+  <Part Id="SpacecatSpiff_Prefab_FootRocket" DisplayName="Spiff Foot Rocket">
+    <EditorTags>
+      <EditorTag Ref="Spacecat Spiff" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Bell" Ref="SpacecatSpiff_Subpart_FootBell">
+        <Transform>
+          <Position X="-0.005" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <Gimbals>
+      <Gimbal Key="Bell">
+        <SubPart KeyRef="Bell" />
+        <Transform>
+          <Position X="-0.0542" />
+        </Transform>
+        <MaxAngleY Degrees="4" />
+        <MaxAngleZ Degrees="4" />
+        <ConstrainToCircle Value="false" />
+        <MaxSlewRate DegreesPerSecond="40" />
+      </Gimbal>
+    </Gimbals>
+    <RocketEngineControllers>
+      <RocketEngineController Key="FootRocket">
+        <Rockets>
+          <Rocket SubPart="Bell" KeyRef="Engine" />
+        </Rockets>
+      </RocketEngineController>
+    </RocketEngineControllers>
+    <ConsumerFeedWirings>
+      <ConsumerFeedWiring SubPart="Bell" KeyRef="ThrustChamber">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Connector KeyRef="Top" />
+          </FeedsFrom>
+        </FeedsFroms>
+      </ConsumerFeedWiring>
+    </ConsumerFeedWirings>
+    <Connectors>
+      <Connector Key="Top">
+        <Transform>
+          <Position X="0.04" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+        <Capabilities>BulkFluid</Capabilities>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <SolidSphereMass>
+        <Mass Kg="1.5" />
+        <Radius M="0.03" />
+      </SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- Tummy tank: a 0.21 m aluminium sphere (about 42 kg of MMH/NTO, shell 6 kg) centred on its Mount
+       connector, so on the Torso node it sits inside the chest. The visible mesh is the stock quarter-WA radial
+       tank at half size (7.5 cm radius), which the kitten's body hides; the physical tank is larger than the
+       picture so the fuel fits. -->
+  <SubPart Id="SpacecatSpiff_Subpart_TummyTank">
+    <Components>
+      <PartModelDynamic Key="SpacecatSpiff_Subpart_TummyTank_Model">
+        <Mesh Ref="CoreFuelTankA_Subpart_RadialMPQuarterWA" />
+        <Material Ref="CoreFuelTankA_Material" />
+      </PartModelDynamic>
+      <MeshView>
+        <Mesh Ref="CoreFuelTankA_Subpart_RadialMPQuarterWA_VM" />
+      </MeshView>
+    </Components>
+  </SubPart>
+
+  <Part Id="SpacecatSpiff_Prefab_TummyTank" DisplayName="Spiff Tummy Tank">
+    <EditorTags>
+      <EditorTag Ref="Spacecat Spiff" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Tank" Ref="SpacecatSpiff_Subpart_TummyTank">
+        <Transform>
+          <Scale X="0.5" Y="0.5" Z="0.5" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Scale X="0.08" Y="0.08" Z="0.08" />
+        </Transform>
+        <Capabilities>BulkFluid</Capabilities>
+      </Connector>
+    </Connectors>
+    <Components>
+      <Collider Key="Collider1">
+        <Colliders>
+          <Sphere Key="SphereCollider1">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0" Y="0" Z="0" />
+            <Radius M="0.06" />
+          </Sphere>
+        </Colliders>
+      </Collider>
+      <Tank Key="Tank1">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.21" />
+          <WallThickness Mm="4" />
+          <RoleAffinity>Engine</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
+  </Part>
+</Assets>

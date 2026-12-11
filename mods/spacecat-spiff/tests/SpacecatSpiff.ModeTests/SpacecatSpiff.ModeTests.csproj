@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mode-switch checks: queued enable/disable, settings snapshots, editor and teardown paths of SpiffController
+       against a fake KSA (Fixture.cs). Links the mod's own sources; never ships. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/SpiffController.cs" Link="Linked/SpiffController.cs" />
+    <Compile Include="../../src/Core/SpiffFlightSettings.cs" Link="Linked/SpiffFlightSettings.cs" />
+    <Compile Include="../../src/Core/SpiffEvaSettings.cs" Link="Linked/SpiffEvaSettings.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Numerics;Brutal.Core" />
+  </ItemGroup>
+</Project>

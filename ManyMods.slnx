@@ -75,6 +75,15 @@
     <Project Path="mods/sky-fawkes/tools/PreviewData/PreviewData.csproj" />
     <Project Path="mods/sky-fawkes/tools/PreviewScenarios/PreviewScenarios.csproj" />
   </Folder>
+  <Folder Name="/spacecat-spiff/">
+    <Project Path="mods/spacecat-spiff/SpacecatSpiff.csproj" />
+  </Folder>
+  <Folder Name="/spacecat-spiff/tests/">
+    <Project Path="mods/spacecat-spiff/tests/SpacecatSpiff.FlightTests/SpacecatSpiff.FlightTests.csproj" />
+    <Project Path="mods/spacecat-spiff/tests/SpacecatSpiff.ModeTests/SpacecatSpiff.ModeTests.csproj" />
+    <Project Path="mods/spacecat-spiff/tests/SpacecatSpiff.Tests/SpacecatSpiff.Tests.csproj" />
+    <Project Path="mods/spacecat-spiff/tests/SpacecatSpiff.UpgradeChecks/SpacecatSpiff.UpgradeChecks.csproj" />
+  </Folder>
   <Folder Name="/unscience/">
     <Project Path="mods/unscience/Unscience.csproj" />
   </Folder>

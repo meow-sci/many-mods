@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.SpacecatSpiff</AssemblyName>
+    <RootNamespace>MeowSci.SpacecatSpiff</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Spacecat Spiff: turn an EVA kitten into a tiny rocket with a hidden fuel tank and two foot engines.</Description>
+    <!-- The mod root also holds tests/ and tools/: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>spacecat-spiff</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/Game/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <!-- The tank and foot engines: Part XML reusing stock meshes and materials (docs/parts-and-tuning.md). -->
+    <ModContent Include="assets/SpacecatSpiff.xml" />
+    <HostAssembly Include="KSA;BepuUtilities;Brutal.Core;Brutal.Collections;Brutal.Concurrency;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Brutal.Render.Common;Brutal.Vulkan;Planet.Render.Core" />
+  </ItemGroup>
+</Project>

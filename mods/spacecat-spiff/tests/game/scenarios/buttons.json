@@ -1,0 +1,213 @@
+{
+  "name": "buttons",
+  "description": "The window and when its buttons work: opened as the Mods menu item does; with the stock pod flown (not an EVA kitten) both Spacecat Spiff buttons are disabled with the hint 'Go on EVA with a kitten to use these.'; once a kitten is out on EVA and flown they are enabled with no hint, and there is no 'Back to EVA' yet. Pictures of both. About 10 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.window",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "pod"
+    },
+    {
+      "expect": {
+        "path": "pod.window.visible",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "pod.controlledIsKitten",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "pod.canPromote",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "pod.promoteHint",
+        "equals": "Go on EVA with a kitten to use these."
+      }
+    },
+    {
+      "expect": {
+        "path": "pod.window.hint",
+        "equals": "Go on EVA with a kitten to use these."
+      }
+    },
+    {
+      "shot": "buttons-disabled",
+      "ui": true
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "kit.canPromote",
+        "equals": false
+      },
+      "optional": true
+    },
+    {
+      "expect": {
+        "path": "kit.promoteHint",
+        "equals": "Let go of the ladder first."
+      },
+      "optional": true
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": 10,
+        "distance": 4
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.promoteHint",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.kitten.configured",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.canUndo",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.window.ui.Transmogrify",
+        "exists": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.window.ui.LoadEditor",
+        "exists": true
+      }
+    },
+    {
+      "shot": "buttons-enabled",
+      "ui": true
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

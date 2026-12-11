@@ -1,0 +1,193 @@
+{
+  "name": "load-editor",
+  "description": "'Transmogrify in Editor': the kitten gets the default parts and the vehicle editor opens on it (editor.state: open, editing the kitten); the parts carry the 'Spacecat Spiff' editor tag. Leaving the editor (editor.exit) puts the kitten in Spacecat Spiff mode with its engines armed. While the editor is open both buttons are disabled with 'Leave the editor first.'. About 15 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": 10,
+        "distance": 4
+      }
+    },
+    {
+      "call": "spiff.load-editor"
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "editor.state",
+      "save": "editor"
+    },
+    {
+      "log": "editor: ${editor}"
+    },
+    {
+      "expect": {
+        "path": "editor.open",
+        "equals": true
+      }
+    },
+    {
+      "call": "spiff.state",
+      "save": "editing"
+    },
+    {
+      "expect": {
+        "path": "editing.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "editing.kitten.enabled",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "editing.canPromote",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "editing.promoteHint",
+        "equals": "Leave the editor first."
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "after"
+    },
+    {
+      "log": "after the editor: ${after.status}"
+    },
+    {
+      "expect": {
+        "path": "after.editorOpen",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "after.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "after.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "after.kitten.telemetry.activeEngines",
+        "equals": 2
+      }
+    },
+    {
+      "shot": "after-editor",
+      "ui": true
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

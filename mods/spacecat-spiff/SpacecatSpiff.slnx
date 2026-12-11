@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/SpacecatSpiff.Tests/SpacecatSpiff.Tests.csproj" />
+    <Project Path="tests/SpacecatSpiff.ModeTests/SpacecatSpiff.ModeTests.csproj" />
+    <Project Path="tests/SpacecatSpiff.FlightTests/SpacecatSpiff.FlightTests.csproj" />
+    <Project Path="tests/SpacecatSpiff.UpgradeChecks/SpacecatSpiff.UpgradeChecks.csproj" />
+  </Folder>
+  <Project Path="SpacecatSpiff.csproj" />
+</Solution>

@@ -1,0 +1,89 @@
+{
+  "name": "smoke",
+  "description": "Spacecat Spiff's smoke test: the shared smoke steps (in flight, every deployed mod's entry assembly loaded, a picture) plus the mod's own state: started without error, every Harmony patch group and the frame hook installed (KSA 6067 signatures), both parts loaded from SpacecatSpiff.xml. Under 2 s.",
+  "steps": [
+    {
+      "call": "game.state",
+      "save": "game"
+    },
+    {
+      "expect": {
+        "path": "game.loaded",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "game.scene",
+        "equals": "flight"
+      }
+    },
+    {
+      "expect": {
+        "path": "game.controlledVehicle",
+        "exists": true
+      }
+    },
+    {
+      "call": "bridge.mods",
+      "save": "mods"
+    },
+    {
+      "expect": {
+        "path": "mods.allLoaded",
+        "equals": true
+      }
+    },
+    {
+      "call": "spiff.state",
+      "save": "spiff"
+    },
+    {
+      "expect": {
+        "path": "spiff.started",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.startupError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.patchesReady",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.frameHook",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.partsLoaded.SpacecatSpiff_Prefab_TummyTank",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.partsLoaded.SpacecatSpiff_Prefab_FootRocket",
+        "equals": true
+      }
+    },
+    {
+      "shot": "start",
+      "warmFrames": 0,
+      "save": "picture"
+    },
+    {
+      "expect": {
+        "path": "picture.width",
+        "min": 320
+      }
+    }
+  ]
+}

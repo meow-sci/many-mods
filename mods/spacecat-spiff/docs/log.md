@@ -1,0 +1,5 @@
+# Update log
+
+## 2026-12-11
+* **Update**: First in-game run on 6067 ([game tests](game-tests.md) status, [measured numbers](parts-and-tuning.md#measured-in-game-ksa-6067-spiff-pod-at-the-launch-site)); the stability assist is documented as Auto targets with Upright the default ([design](design-ux.md#stability-assist)); [saves](saves.md) describe the mod's own save identifiers (`spacecat-spiff.anchors`, `SpacecatSpiffAnchors`, `spacecat-spiff:v1:`) and node order Neck, Torso, LeftFoot, RightFoot; buttons renamed Transmogrify Now! and Transmogrify in Editor.
+* **Create**: Bundle created with the Spacecat Spiff mod: [overview](overview.md), [window and player flow](design-ux.md), [parts, nodes and tuning](parts-and-tuning.md), [saves](saves.md), [game tests](game-tests.md) and [KSA 6067 notes](ksa-6067.md). Touchpoint map: [docs/upgrade-ksa/mods/spacecat-spiff.md](../../../docs/upgrade-ksa/mods/spacecat-spiff.md).

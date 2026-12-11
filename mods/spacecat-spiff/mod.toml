@@ -1,0 +1,8 @@
+name = "spacecat-spiff"
+description = "Turn an EVA kitten into a tiny rocket with hidden fuel and foot engines"
+version = "0.1.0"
+author = "meow sci"
+assets = [ "SpacecatSpiff.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.SpacecatSpiff"
