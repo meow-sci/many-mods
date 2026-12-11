@@ -20,6 +20,8 @@
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>
   <Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" />
+  <!-- In-game test commands for the harness (src/Runtime/AgentCommands.cs, docs/game-tests.md); compiled-in attribute only. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Concurrency;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Maths;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Fmod;Brutal.Render.Common;Brutal.Render.Mesh;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Gltf;Brutal.Texture;Brutal.Texture.Abstractions;Planet.Core;Planet.Render.Core" />

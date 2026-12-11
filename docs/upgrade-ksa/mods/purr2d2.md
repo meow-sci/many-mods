@@ -145,6 +145,21 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 | `src/Runtime/SaberDropHooks.cs` | `GameSave.Populate` prefix | harmony-prefix | `KSA/GameSave.cs` | save-format | medium |
 | `src/Audio/*`, `src/Rendering/SaberRenderer.cs` | `GameAudio.UpdateAudio(double)`/`Release` prefixes, `SoundBehavior`, `IChannel`, `SpatialAudio`; `Assets/Sounds.xml` ids | harmony-prefix, content-id | `KSA/GameAudio.cs`, `SpatialAudio.cs` | silent-inert, crash at shutdown | medium |
 
+## Harness bridge commands (test-only, compiled in)
+
+The `purr2d2.*` commands drive the in-game scenarios. Their attribute comes from `harness/sdk/AgentHooks.props`, so
+they are in the shipped DLL but inert without the harness, which is the only caller. If one breaks, the scenarios
+fail; players are not affected.
+
+| Mod code | Game target | Kind | Look in | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Runtime/AgentCommands.cs` (`purr2d2.kitten`) | `EVADoor.PerformEvaForSeat(Vehicle, IVASeat)`, `PartTree.EnsureHabitatZones()`, `HabitatZone.Seats`, `IVASeat.AssignedKittenHash`; `Program.ControlledVehicle` set; `Camera.SetFollow(…, tidalLocking, changeControl, alert)` | typed-call | `KSA/EVADoor.cs`, `KSA/HabitatZone.cs`, `KSA/Camera.cs` | compile | low |
+| `src/Runtime/AgentCommands.cs` (`purr2d2.clutter`, `approach`, `slice`) | `ClutterForceTargets.GatherNear` (needs `simulation.groundClutterCollisions`, set in `ksa-agent.json`), `ForceTargeting.TryPick` with `ForcePickRay`; `Celestial.GetCci2Ccf`, `GetLatitudeFromCcf` / `GetLongitudeFromCcf` | typed-call | `KSA/GameSettings.cs`, `KSA/Celestial.cs` | compile | low |
+| `src/Runtime/SaberRuntime.Agent.cs` | ego pick ray from `Camera.GetPositionEgo(owner)` and `Parent.GetCce2Cci().Inverse()`, then the `CutPicked` command as a click | typed-call | `KSA/Camera.cs`, `KSA/Celestial.cs` | silent-inert | low |
+| `src/Runtime/AgentCommands.cs` (`purr2d2.view`) | `ViewportRegistry.TryClaimSecondaryViewport(IViewportOwner, out IGameViewport)`, `ReleaseSecondaryViewport`, `TryGetOwned`; `IGameViewport.SetVisible/RequestResize/SetCameraMode/SetName`, `BaseCamera` | typed-call | `KSA/ViewportRegistry.cs`, docking camera as the stock user | compile | low |
+| `tests/game/scenarios/slice-part.json` | private statics `AerodynamicEffectsRenderer._showVoxels`, `_voxelizeEveryFrame` (`reflect.set`) | reflection-string | `KSA/AerodynamicEffectsRenderer.cs` | silent-inert | medium |
+| `src/Rendering/RuntimeFragmentAssets.Growth.cs` (`RequestAgentGrowth`) | the growth path of a slice upload that does not fit (no new game target) | typed-call | as Shared mesh buffers above | silent-inert | low |
+
 # Watch signals
 
 * Changelog words: shared mesh buffers, interleaved, `AddToInterleavedBuffers`, collider, voxel, aero, BLAS,
@@ -166,11 +181,18 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 
 # In-game acceptance
 
-No purr2d2 scenario exists yet beyond `harness/scenarios/smoke.json`. Check by hand on Earth near trees and
-rocks, with Vulkan validation on when possible. Slicing needs a real mouse. On 6067 a scripted
-`Cursor.SetDesktopPosition` plus a bridge ImGui click starts selection, but neither the mod's search nor the
-game's `PartPicker` hit the Rocket. The bridge cannot pass a `Ray` to `BeginAssistedSlice`. Items 1 and the blade
-part of 5 passed on 6067 in the harness (RT off, and RT on with vessel cubemap reflections). The rest is open.
+Run the scenarios in `mods/purr2d2/tests/game/scenarios/` (`mods/purr2d2/docs/game-tests.md`) with profiles `low`
+and `purr2d2-rt`:
+
+- `smoke` covers item 1;
+- `slice-part` covers item 2 (a stock tank, with the aero voxelizer run every frame);
+- `growth` covers item 3 without thumbnails;
+- `slice-clutter` covers item 4 in the main and a secondary view;
+- `saves` covers the save/reload half of item 7.
+
+The rest is by hand, on Earth near trees and rocks, with Vulkan validation on when possible: a strut, editor
+thumbnails after growth, items 5 and 6, and system switch. On 6067 all five scenarios passed with RT off and on
+(2026-12-11).
 
 1. Startup log has no `[purr2d2] ... unavailable` lines and no `requires the audited KSA` growth message.
 2. Slice a stock tank and a strut: fragments separate, carry native mass, and are debris; the aero-effects
@@ -194,8 +216,13 @@ part of 5 passed on 6067 in the harness (RT off, and RT on with vessel cubemap r
   offsets, resolve modes moved to attachments). Verified: Release build, host/managed checks, real 6067 clutter
   and structural stock meshes, shaders compiled with the game's shaderc. In game (harness, RT off and RT on with vessel cubemap
   reflections): smoke 12/12; clean logs; tint, foliage, growth and light hooks all ready; EVA, overlay and the
-  lit blade drew. Not driven: slicing (no hit from the scripted cursor), so fragments, aero overlay, growth,
-  clutter tint in views, Furce and saves are unverified in game.
+  lit blade drew. Then purr2d2's harness scenarios (bridge commands drive the click) passed with RT off and on:
+  smoke, slice-part (fragments with colliders, aero voxelizer every frame), slice-clutter (tint and foliage in the
+  main and a secondary view), growth (128 to 256 MiB) and saves (fragments restored).
+
+  They found a stale absolute CCI clutter ray after multi-frame part searches, which refused part clicks as
+  terrain. It is fixed (`SnapshotClutterSliceRay` is now kitten-relative). Unverified in game: Furce, water, system
+  switch and editor thumbnails.
 * **2026.11.25.5949**: save window moved to `ApplyLoaded`/`SwapSystem`, arrival filter, ocean/Global set
   bindings, incremental part-tree render data; managed/host checks only (mod's own `docs/ACCEPTANCE.md`).
 * **2026.11.16.5901**, **2026.11.10.5801**, **2026.10.25.5707**: see the mod's `docs/ACCEPTANCE.md` and

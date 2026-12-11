@@ -119,6 +119,7 @@ internal sealed partial class SaberRuntime : IDisposable
             UpdateForceBeforePhysics(playerDt);
             UpdateForcePose(playerDt);
             _slicer.PumpRetired();
+            PumpAgentSlice();
             while (_commands.TryDequeue(out var item))
             {
                 if ((_fault != null && item.Value != Command.CancelSlice) || !ReferenceEquals(item.Owner, _owner) || _owner == null) continue;
@@ -300,5 +301,14 @@ internal sealed partial class SaberRuntime : IDisposable
         try { action(); } catch (Exception ex) { Report(component + " cleanup failed", ex); }
     }
     public void Dispose() => Shutdown();
-    internal static void Report(string context, Exception ex) => Console.WriteLine($"[purr2d2] {context}: {ex}");
+    // Counted for the harness's purr2d2.state, so a scenario can require a run without reported failures.
+    internal static int ReportedErrors => Volatile.Read(ref _reportedErrors);
+    internal static string? LastReportedError { get; private set; }
+    private static int _reportedErrors;
+    internal static void Report(string context, Exception ex)
+    {
+        Interlocked.Increment(ref _reportedErrors);
+        LastReportedError = context + ": " + ex.Message;
+        Console.WriteLine($"[purr2d2] {context}: {ex}");
+    }
 }

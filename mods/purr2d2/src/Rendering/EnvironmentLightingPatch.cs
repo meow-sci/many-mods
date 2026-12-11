@@ -14,6 +14,7 @@ internal static class EnvironmentLightingPatch
     private static Func<bool>? _requested;
     private static bool _compatible;
     internal static string? UnavailableReason { get; private set; }
+    internal static bool Compatible => _compatible;
 
     internal static void Install(Harmony harmony, Func<bool> requested)
     {

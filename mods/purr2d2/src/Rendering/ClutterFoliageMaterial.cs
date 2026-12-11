@@ -13,6 +13,7 @@ internal static class ClutterFoliageMaterial
 {
     private static bool _mainCompatible, _raytracedCompatible;
     internal static bool Ready => Volatile.Read(ref _mainCompatible) && Volatile.Read(ref _raytracedCompatible);
+    internal static (bool Main, bool Raytraced) Compatibility => (Volatile.Read(ref _mainCompatible), Volatile.Read(ref _raytracedCompatible));
 
     internal static void Install(Harmony harmony)
     {

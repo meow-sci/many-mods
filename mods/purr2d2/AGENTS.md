@@ -11,5 +11,9 @@ bundle starts at [docs/index.md](docs/index.md) (read [docs/overview.md](docs/ov
   Document it in [docs/releases.md](docs/releases.md).
 - Run checks from the repository root after a Release build of `mods/purr2d2/Purr2D2.slnx`; the entry point
   is `python3 mods/purr2d2/tools/validate.py --run-tests --stage artifacts/stage/purr2d2`.
+- In-game behaviour has scripted harness scenarios in `tests/game/scenarios/` driven by the `purr2d2.*` bridge
+  commands (`src/Runtime/AgentCommands.cs`, `SaberRuntime.Agent.cs`); see [docs/game-tests.md](docs/game-tests.md).
+  A change to slicing, fragments, growth, clutter rendering or saves updates and reruns them (RT off and
+  `--profile purr2d2-rt`).
 - Managed checks are not in-game acceptance: record native acceptance evidence in
   [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and KSA seam changes in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).

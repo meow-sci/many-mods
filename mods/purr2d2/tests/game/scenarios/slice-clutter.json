@@ -1,0 +1,274 @@
+{
+  "name": "slice-clutter",
+  "description": "A scripted assisted slice of a tree near the launch site (ground clutter collisions on, as this mod's harness layer sets): an EVA kitten (purr2d2.kitten), Purr2D2 on and the saber equipped, the kitten stood 1.1 m from the nearest physical tree north of the pad, a click at its trunk (whatever ground object is in front is what the click cuts, as for a player) 1 m up (a level ray from 1 m above the kitten's origin, over the grass and any rise of the ground) through purr2d2.slice. The tree is cut into generated fragment vessels with native colliders; the crown keeps opaque-clipped, double-sided foliage meshes (the _fol marker the native shaders read). Pictures in the deferred main view from two sides and through a secondary game view (purr2d2.view) with the interface on. No error is reported. About 25 s.",
+  "steps": [
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "log": "kitten: ${k0.action}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 28.6094,
+        "longitude": -80.60413,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s0"
+    },
+    {
+      "call": "purr2d2.clutter",
+      "params": {
+        "radius": 50,
+        "max": 1,
+        "filter": "Tree"
+      },
+      "save": "c"
+    },
+    {
+      "expect": {
+        "path": "c.count",
+        "equals": 1
+      }
+    },
+    {
+      "log": "nearest tree ${c.clutter.0.horizontal} m away along the ground"
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "clutter": 0,
+        "standoff": 1.1
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "purr2d2.slice",
+      "params": {
+        "clutter": 0,
+        "height": 1.0,
+        "dryRun": true,
+        "fromHeight": 1.0
+      },
+      "save": "aim"
+    },
+    {
+      "log": "the tree's axis is ${aim.distance} m away"
+    },
+    {
+      "expect": {
+        "path": "aim.distance",
+        "max": 2.5
+      }
+    },
+    {
+      "log": "the ray first hits ${aim.hit.clutter} at ${aim.hit.distance} m"
+    },
+    {
+      "expect": {
+        "path": "aim.hit.clutter",
+        "exists": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.kitten}",
+        "frame": "Surface",
+        "azimuth": 160,
+        "elevation": 30,
+        "distance": 9
+      }
+    },
+    {
+      "shot": "before"
+    },
+    {
+      "call": "purr2d2.slice",
+      "params": {
+        "clutter": 0,
+        "height": 1.0,
+        "fromHeight": 1.0
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s1"
+    },
+    {
+      "log": "${s1.runtime.sliceStatus}"
+    },
+    {
+      "log": "fragments: ${s1.fragments}"
+    },
+    {
+      "expect": {
+        "path": "s1.runtime.agentSlice",
+        "equals": "clicked"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentVessels",
+        "min": "${s0.fragmentVessels}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentParts",
+        "min": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.foliageMeshes",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.tintedMeshes",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.reportedErrors",
+        "equals": "${s0.reportedErrors}"
+      }
+    },
+    {
+      "shot": "cut-main"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.kitten}",
+        "frame": "Surface",
+        "azimuth": 340,
+        "elevation": 20,
+        "distance": 12
+      }
+    },
+    {
+      "shot": "cut-main-2"
+    },
+    {
+      "log": "the same scene through a secondary game view"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "purr2d2.view",
+      "params": {
+        "open": true,
+        "target": "${k.kitten}",
+        "width": 640,
+        "height": 480
+      },
+      "save": "v"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s2"
+    },
+    {
+      "expect": {
+        "path": "s2.secondaryView.open",
+        "equals": true
+      }
+    },
+    {
+      "log": "secondary view ${s2.secondaryView}"
+    },
+    {
+      "shot": "secondary-view",
+      "ui": true
+    },
+    {
+      "call": "purr2d2.view",
+      "params": {
+        "open": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s3"
+    },
+    {
+      "expect": {
+        "path": "s3.reportedErrors",
+        "equals": "${s0.reportedErrors}"
+      }
+    }
+  ]
+}

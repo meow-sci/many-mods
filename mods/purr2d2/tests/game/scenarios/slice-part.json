@@ -1,0 +1,267 @@
+{
+  "name": "slice-part",
+  "description": "A scripted assisted slice of a stock tank: spawns purr2d2-pod (as \"Pod\", clearing the site of an earlier run's pod and fragments) on the grass north of the launch pad, takes an EVA kitten from the startup Rocket (or the kitten already out), switches Purr2D2 on, equips the saber, stands the kitten 2.6 m south of the service module tank (CoreFuelTankA_Prefab_LF3W3HA, part 3) and clicks it through purr2d2.slice (Slice button, lit blade, pick ray, the mod's own selection, the worker). The cut leaves generated fragment vessels that are debris, carry native colliders and mass, and fall; the game's aero voxelizer, which voxelizes every vessel near a camera from its colliders in the shared mesh buffers (6005), is then shown and run every frame over them for 4 s. No error is reported. About 25 s.",
+  "steps": [
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 28.609,
+        "longitude": -80.60413,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "log": "kitten: ${k0.action}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s0"
+    },
+    {
+      "log": "before: ${s0.fragmentVessels} fragment vessels, ${s0.resources.vertexBytesUsed} arena vertex bytes, ${s0.reportedErrors} reported errors"
+    },
+    {
+      "call": "purr2d2.parts",
+      "params": {
+        "vehicle": "Pod",
+        "filter": "LF3W3HA",
+        "max": 1
+      },
+      "save": "tank"
+    },
+    {
+      "expect": {
+        "path": "tank.parts.0.index",
+        "equals": 3
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.6,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "Pod",
+        "frame": "Surface",
+        "azimuth": 200,
+        "elevation": 20,
+        "distance": 14
+      }
+    },
+    {
+      "shot": "before",
+      "ui": true
+    },
+    {
+      "log": "slice the tank as a click would"
+    },
+    {
+      "call": "purr2d2.slice",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "dryRun": true
+      },
+      "save": "aim"
+    },
+    {
+      "log": "the ray first hits ${aim.hit.vehicle} ${aim.hit.part} at ${aim.hit.distance} m"
+    },
+    {
+      "expect": {
+        "path": "aim.hit.vehicle",
+        "equals": "Pod"
+      }
+    },
+    {
+      "call": "purr2d2.slice",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s1"
+    },
+    {
+      "log": "${s1.runtime.sliceStatus} ${s1.runtime.sliceError}"
+    },
+    {
+      "expect": {
+        "path": "s1.runtime.agentSlice",
+        "equals": "clicked"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.runtime.sliceError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentVessels",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentVesselsWithColliders",
+        "equals": "${s1.fragmentVessels}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentDebrisVessels",
+        "equals": "${s1.fragmentVessels}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragments.0.mass",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.resources.vertexBytesUsed",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.reportedErrors",
+        "equals": "${s0.reportedErrors}"
+      }
+    },
+    {
+      "log": "fragments: ${s1.fragments}"
+    },
+    {
+      "shot": "cut",
+      "ui": true
+    },
+    {
+      "log": "the aero voxelizer over the fragments: shown, every frame"
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.AerodynamicEffectsRenderer._showVoxels",
+        "value": true
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.AerodynamicEffectsRenderer._voxelizeEveryFrame",
+        "value": true
+      }
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "shot": "aero-voxels",
+      "ui": true
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.AerodynamicEffectsRenderer._showVoxels",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.AerodynamicEffectsRenderer._voxelizeEveryFrame",
+        "value": false
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s2"
+    },
+    {
+      "expect": {
+        "path": "s2.reportedErrors",
+        "equals": "${s0.reportedErrors}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s2.fragmentVessels",
+        "equals": "${s1.fragmentVessels}"
+      }
+    },
+    {
+      "log": "after the voxelizer: ${s2.fragmentVessels} fragment vessels, ${s2.resources.activeUploads} uploads"
+    }
+  ]
+}

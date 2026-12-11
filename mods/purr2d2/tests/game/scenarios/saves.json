@@ -1,0 +1,35 @@
+{
+  "name": "saves",
+  "description": "Generated fragments survive a save and a load: cuts the tank of a freshly spawned purr2d2-pod as slice-part does, saves the game as purr2d2-harness-saves, loads it back and checks that the same number of fragment vessels exist with generated parts, colliders and debris status (the mod's generated templates are rebuilt from the save before the vessels are). A picture after the load. Leaves the save in the instance's saves folder; it is overwritten by the next run. About 30 s.",
+  "steps": [
+    { "call": "vehicle.spawn", "params": { "save": "purr2d2-pod", "id": "Pod", "replace": true, "clearSite": true, "latitude": 28.609, "longitude": -80.60413 } },
+    { "call": "bridge.wait", "params": { "frames": 30 } },
+    { "call": "purr2d2.kitten", "params": { "from": "Rocket" } },
+    { "call": "bridge.wait", "params": { "frames": 60 } },
+    { "call": "purr2d2.kitten", "save": "k" },
+    { "expect": { "path": "k.kitten", "exists": true } },
+    { "call": "purr2d2.equip", "params": { "enabled": true, "saber": true } },
+    { "call": "purr2d2.approach", "params": { "vehicle": "Pod", "part": 3, "standoff": 2.6, "bearing": 180 }, "save": "a" },
+    { "call": "vehicle.place", "params": { "id": "${k.kitten}", "latitude": "${a.latitude}", "longitude": "${a.longitude}", "altitude": 0.3, "aboveTerrain": true, "speed": 0, "attitude": "up" } },
+    { "sleep": 2 },
+    { "call": "purr2d2.slice", "params": { "vehicle": "Pod", "part": 3 } },
+    { "sleep": 8 },
+    { "call": "purr2d2.state", "save": "before" },
+    { "log": "${before.runtime.sliceStatus}" },
+    { "expect": { "path": "before.fragmentVessels", "min": 1 } },
+    { "log": "saving ${before.fragmentVessels} fragment vessels (${before.fragmentParts} generated parts)" },
+
+    { "call": "game.save", "params": { "name": "purr2d2-harness-saves" } },
+    { "call": "game.load", "params": { "name": "purr2d2-harness-saves" }, "timeoutMs": 120000 },
+    { "sleep": 3 },
+    { "call": "purr2d2.state", "save": "after" },
+    { "log": "after the load: ${after.fragmentVessels} fragment vessels, ${after.fragmentParts} generated parts, ${after.resources.runtimeTemplates} runtime templates" },
+    { "expect": { "path": "after.fragmentVessels", "equals": "${before.fragmentVessels}" } },
+    { "expect": { "path": "after.fragmentParts", "equals": "${before.fragmentParts}" } },
+    { "expect": { "path": "after.fragmentVesselsWithColliders", "equals": "${before.fragmentVessels}" } },
+    { "expect": { "path": "after.fragmentDebrisVessels", "equals": "${before.fragmentVessels}" } },
+    { "expect": { "path": "after.reportedErrors", "equals": 0 } },
+    { "call": "camera.orbit", "params": { "target": "Pod", "frame": "Surface", "azimuth": 200, "elevation": 20, "distance": 14 } },
+    { "shot": "after-load" }
+  ]
+}
