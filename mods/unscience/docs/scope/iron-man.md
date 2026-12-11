@@ -1,11 +1,26 @@
 ---
 type: Game Integration Scope
 title: "Iron Man — EVA editor, connectors and vessel physics"
-description: "5938/5943 arrival tracking now sees Iron Man surface teleports (native gameplay records only)."
+description: "Iron Man EVA editor, connector, flight and render seams; KSA 6067 moved the flight-computer transpiler to GaugeCanvas.IsVisibleInAll and skips equipment in the kitten's own reflection probes."
 tags: [unscience, scope, game-integration, iron, man]
 ---
 
 # Iron Man — EVA editor, connectors and vessel physics
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
+
+| Integration | 5949 → 6067 and current owner |
+|---|---|
+| `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (**new static**, F5) | The GaugeCanvas refactor moved the context switch out of `GaugeCanvas.IsContextVisible()` (NEW `GaugeCanvas.cs:238-241`, now `return IsVisibleInAll(VisibleInContext)`) into static `IsVisibleInAll` (`:243-261`; `EVA => controlledVehicle is KittenEva` `:260`, `Vehicle => !(controlledVehicle is KittenEva)` `:261`), shared with the new per-component `GaugeComponent.IsContextVisible` (`GaugeComponent.cs:91`, used `:230`). The transpiler on `IsContextVisible` found 0 anchors and rolled back the whole Iron Man submod. **Fixed:** `IronManFlightComputerPatches.cs:37,54` patches `IsVisibleInAll` and still requires exactly 2 replacements (`:82`). It now also applies to `GaugeComponent` visibility, which follows the same per-context rule. `Ksa6067Checks` pins the method and that both `IsContextVisible` callers delegate to it |
+| `PartModelRenderer.UpdateRenderData(IViewport,int)` early equipment prefix (F10) | 6016 vessel reflection probes render up to 6 `ViewportType.ReflectionProbe` viewports from inside the followed vehicle and exclude it (`Program.ExcludedFromViewport`, `Program.cs:735-737`). `BeforePartUpload` drew an enabled kitten's equipment into its own probe. **Fixed:** skip when the viewport is a ReflectionProbe whose camera follows that kitten (`IronManRenderPatches.cs:60-62`); probes following another vehicle still draw it. Fixture + check in `iron-man-flight.tests` (`Program.cs:60-66`) |
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067 (with the
+5949 DLL `Ksa6067Checks` fails at its first check). In-game acceptance pending: Iron Man loads (patch summary
+lists `iron-man`), the autopilot panel appears for an enabled kitten and EVA-only gauges hide, and equipment is
+absent from the kitten's own reflections but present in other views.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -305,12 +320,12 @@ signature/overload changes; private string names must be re-grepped on every gam
 | private `OrbitController.GetFrame2Ecl(IFollowable,CameraReferenceFrame)` | editor-orientation postfix | Own configured EditingSpace + Editor frame only, in either flight mode: camera +Z maps to body -Z; geometry unchanged. |
 | private `OrbitController.EditorOnScroll(GlfwWindow,double2)` | editor-orientation transpiler | Exactly two UnitX getters and two CameraOffset.X field reads become scoped headward pan and projected bounds. |
 | `ThrusterController.RecomputeDynamicData` | RCS orientation transpiler | Exactly one ManualControlMap field read; enabled actual root-backpack uses native geometric mapping, authored field untouched. |
-| `GaugeCanvas.IsContextVisible()` | flight-computer transpiler | Exactly two `isinst KittenEva` sites become a session-gated EVA classifier. Preserve all other context predicates, AND behavior, empty/null cases and saved canvas settings. |
+| static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (since 6067; was `GaugeCanvas.IsContextVisible()`, which now delegates to it, as does `GaugeComponent.IsContextVisible`) | flight-computer transpiler | Exactly two `isinst KittenEva` sites become a session-gated EVA classifier; this also covers per-component gauge visibility. Preserve all other context predicates, AND behavior, empty/null cases and saved canvas settings. |
 | `GaugeButtonFlightComputer.IsDisabled()` / `PackData()` | flight-computer transpilers | Exactly one `Vehicle.IsFlightComputerDisabled<Enum>` call per method routes through the same adapter: enabled kitten uses nonvirtual base policy, all others keep virtual dispatch. Packed disabled/selected state and click eligibility stay consistent. |
 | `VehicleUpdateState.PrepareFromVehicle(bool,ManualControlInputs)` | flight postfix | Stock assigns `IsKitten` from `ReadOnlyVehicle` on main thread before workers; opted-in snapshots become ordinary vessels. |
 | `KittenEva.OnKey(GlfwKeyEvent)` / `ProcessInput(InputAction,GlfwKeyAction,GlfwModifier)` | flight prefixes | Enabled kittens use original base Vehicle input; `OnKey` runs at `Priority.First` before optional effectful EVA action prefixes, while inactive kittens pass through. Reverse patches on `Vehicle.OnKey` / `ProcessInput` must retain nonvirtual dispatch. |
 | `Vehicle.UpdateRenderData(IViewport,int)` | render prefix; nonvirtual early base dispatch | Suppress late equipment submission without suppressing KittenEva's character draw. Early dispatch must retain other mods' base-render patches. |
-| `PartModelRenderer.UpdateRenderData(IViewport,int)` | render prefix | Submit authored EVA equipment before upload. @5482 `Program` skips EVA in the early loop (`Program.cs:4292-4299`), uploads at 4317, then draws the avatar at 4428/4622. Instance lists are cleared at frame start (`PartModelRenderer.ClearFrameData`), so equipment submitted after the upload is discarded, not drawn a frame late. |
+| `PartModelRenderer.UpdateRenderData(IViewport,int)` | render prefix | Submit authored EVA equipment before upload. @5482 `Program` skips EVA in the early loop (`Program.cs:4292-4299`), uploads at 4317, then draws the avatar at 4428/4622. Instance lists are cleared at frame start (`PartModelRenderer.ClearFrameData`), so equipment submitted after the upload is discarded, not drawn a frame late. @6067: skips a `ViewportType.ReflectionProbe` viewport whose camera follows the kitten (`IronManRenderPatches.cs:60-62`), matching the game's probe exclusion (F10). |
 | `SuperMeshRenderSystem.ClearBuckets(IViewport)` | editor postfix | **Signature @5482** (was parameterless; per-view buckets, rev 5474); still one overload, postfix binds only `__instance`. Only matching Program renderer/main viewport/editor: submit avatar after clearing and before prepass (`Program.cs:4901` @5482). Also invoked per viewport from `RenderViewport` (`:4419`) and `RenderGame` (`:4613`), where the editor-kitten gate returns early. |
 | `VehicleEditor.OnFrame`, `OnMouseButton`, `OnKey`, `UpdateSelected` | editor root-selection guards | Clear body selection/grab without interfering with accessory parts. |
 | `VehicleEditor.DeletePart(Part)`, `SetFocusedTree(PartTree)` | editor prefixes | Preserve existing body root and focused tree. |

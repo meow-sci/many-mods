@@ -1,7 +1,7 @@
 ---
 type: Game Integration Scope
 title: "Beverage Cooler"
-description: "Cataloged against KSA 2026.11.10.5801."
+description: "Cataloged against KSA 2026.11.10.5801, re-checked against 2026.12.7.6067: the Habitat now declares `MaxMeals=\"12\"` because 5991 packs meals 10x denser."
 tags: [unscience, scope, game-integration, beverage, cooler]
 ---
 
@@ -23,9 +23,22 @@ there is no new C# project, Harmony patch, ISubmod, participant or runtime refle
 | `TextureReference.BindImage`, `BucketType`, `SimpleVkTexture` | `KSA/TextureReference.cs:207–232`; `KSA/BucketType.cs:29–34`; `RenderCore/SimpleVkTexture.cs:260–328` | Nine 128px PNG sources retain native dimensions. BucketType groups summary statistics; allocation uses the source descriptor and only downsizes over-limit textures. Texture references bind once and are shared across cooler instances. |
 | `PartModel.Get`, `ModuleBase.TemplateDataBase.Hash` | `KSA/PartModel.cs:413–445`; `KSA/ModuleBase.cs:12–26` | Process-wide render-model cache uses component Key/hash alone, ignoring owning row, mesh and material. All twelve models use globally unique `Unscience_Cooler_{Red,Steel}{Body,Lid}{Shell,Trim,Foil}` keys. The original eight stay intact; four stateless foil keys are added. |
 | `KeyframeAnimationModule.Template` / `KeyframeAnimationData.Template` | `KSA/KeyframeAnimationModule.cs`; `KSA/KeyframeAnimationData.cs`; `Animations/BeverageCooler_Lid.glb` | Head module `LidAnimation`; ShowDeployRetract=false exposes native Actuate slider. Loader selects the first GLB clip (`Actuation`), not by name. Animated Hinge ancestor at (−.19,0,−.409), unanimated Lid and LidCollider children; directly animated named child would fail binding. +100°Y over 1.2s raises the front. |
-| `HabitatTemplate`, `Habitat.ComputeFullLoad`, habitat passages | `KSA/HabitatTemplate.cs`; `KSA/Habitat.cs`; `KSA/HabitatZone.Build.cs` | Head module `Supplies`: 0.03m³ storage, zero habitable volume; native 12 meals +2 scrubbers, 7.8kg full consumables. PassesSurfaceAttachments=true permits this side, but both ends/intervening parts must pass. No custom resource, beverage simulation, water or oxygen tank. |
+| `HabitatTemplate` (incl. `MaxMeals` @6067), `Habitat.ComputeFullLoad`, habitat passages | `KSA/HabitatTemplate.cs:27` @6067; `KSA/Habitat.cs:217-237` @6067; `KSA/HabitatZone.Build.cs` | Head module `Supplies`: 0.03m³ storage, `MaxMeals="12"`, zero habitable volume; native 12 meals +2 scrubbers, 7.8kg full consumables. Since 5991 `ComputeFullLoad` = min(MaxMeals, ⌊StorageVolume·0.25714284/6e-5⌋) meals, so 30 L alone would hold 128. PassesSurfaceAttachments=true permits this side, but both ends/intervening parts must pass. No custom resource, beverage simulation, water or oxygen tank. |
 | `ColliderModule.Template`, `Box`, `CustomMass`, surface connector | `KSA/ColliderModule.cs`; `KSA/BoxColliderTemplate.cs`; `KSA/Part.cs` | Root hollow body: base+four walls. Shared lid box moves with animation, same mechanics across variants. SurfaceMount rotates local +X to model +Z. Empty mass 5.5kg; loaded consumable mass native. No pressure/crew passage implied by collider geometry. |
 | `Part.GetSaveData`, native module saves | `KSA/Part.cs`; `KSA/KeyframeAnimationModule.cs:383–427`; `KSA/Habitat.cs:383–417` | KSA owns selected template ID, placement, supplies/debts and animation current/goal. No sidecar/state duplication. Blueprint contents follow native blueprint policy. |
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+- **Meal density (5991, data fix).** Meals pack 10x denser: `Habitat.ComputeFullLoad` now computes
+  `min(MaxMeals, floor(StorageVolume * 0.25714284 / 6e-5))` (`Habitat.cs:234`), so the 30 L locker would hold 128
+  meals. The new `HabitatTemplate.MaxMeals` XML attribute (`HabitatTemplate.cs:27`, default `int.MaxValue`; core
+  pods use `MaxMeals="18"`/`"9"`, `CoreCommandAGameData.xml:57`, `CoreCommandBGameData.xml:27`) caps it.
+  `BeverageCooler.xml` now declares `<Habitat Key="Supplies" ... MaxMeals="12">`; capacity stays 12 meals + 2 CO₂
+  canisters (canisters `floor(0.03 * 26/35 / 0.0078) = 2`, unchanged) and 7.8 kg full consumables.
+- **Verified:** `beverage-cooler.native-tests` against the 6067 `KSA.dll` (third-party deps from
+  `KSA_EXTRA_DLL_DIRS`) passes, including 12 meals with `MaxMeals` read from the decoded template;
+  `check-cooler-assets.py` passes. Existing saves keep their stored supplies (native module state); in-game
+  confirmation of a fresh cooler's load is pending.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -50,8 +63,8 @@ The native checks under "Validation and remaining native checks" below are uncha
 ## Validation and remaining native checks
 
 The foil-lining correction passes the full solution build with zero warnings/errors, source and
-packaged surface/budget checks, distribution validation, the native twelve-model cache/variant/
-animation/save harness and the managed Wing Walker suite (including 32 crew checks). Exported
+packaged surface/budget checks, distribution validation and the native twelve-model cache/variant/
+animation/save harness. Exported
 underside rays face the viewer, and the welded shell/foil lid has 210 paired, oppositely directed
 edges. Core maps are referenced rather than shipped. In-game visual confirmation remains pending.
 
@@ -138,10 +151,11 @@ and `KittenEva.CheckCarry` (life support on, suitable EVA cargo, healthy kitten,
 2 m). Exterior storage can be retrieved by EVA without a cabin passage; no custom access bypass
 is added.
 
-`wing-walker.native-tests` uses the actual 5801 prepass, strict content deserializer and native
-VariantFamilyCheck. It verifies inherited mechanics/stable slot order, rejects a changed variant
-DisplayName, a unique mechanical subpart or different Habitat capacity, computes 12 meals+2
-scrubbers, and round-trips both variant IDs, distinct depleted
+`beverage-cooler.native-tests` ([README](../../beverage-cooler.native-tests/README.md)) uses the actual
+game prepass (last run against 6067), strict content deserializer and native VariantFamilyCheck. It verifies
+inherited mechanics/stable slot order, rejects a changed variant DisplayName, a unique mechanical subpart or
+different Habitat capacity, computes 12 meals+2 scrubbers (with `MaxMeals` read from the decoded template since
+6067), and round-trips both variant IDs, distinct depleted
 supplies, fractional consumption and partially opening/closing lid data through native PartInstance
 XML overrides. It imports the actual animation GLB and samples both lid slots closed, halfway and
 fully open, checking rotation and a fixed hinge. These CPU checks do not initialize a renderer, build a live habitat zone, reconstruct

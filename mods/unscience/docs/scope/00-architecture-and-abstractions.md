@@ -107,6 +107,9 @@ by other areas.
   methods directly without `EnsureBuilt`. The filter and the editor IVA reveal therefore apply to ghosts
   too, consistently with the edited vehicle. Raytraced IVA submissions are still not filtered; rev 5670
   fixed IVA ray tracing on AMD, so that path is now reachable on more hardware.
+  **Superseded @6067:** 6016 added `bool inReceivesReflectionProbe` to all three `Compose*` methods, so
+  the exact 4-type lookup failed and the filter did not install (fixed: 5 types); 5955 added
+  `ViewportData.SelectedInstances`, which compaction now remaps. See [PartRenderFilter.cs](#partrenderfiltercs).
 - ✅ **Providers and helpers.** `Universe.CurrentSystem` (`Universe.cs:124`), `CelestialSystem.All`
   (`:69`), `Vehicle.IsDebris` (`:415`), `Program.IsEditorOpen` (`:538`) are unchanged; `LookupCollection.cs`,
   `KSAColor.cs`, `ConsoleWindow.cs`, `UncompressedSave.cs` and `SaveName.cs` are byte-identical
@@ -332,17 +335,17 @@ the named patch groups remain the current lookup anchors.
 | **`MenuBarPatch`** | **unscience/ (self)** | 61-65 | 122 | `Program.DrawProgramMenusHook()` | postfix | verified ↓ (no delta @5482) |
 | `NativeSaveHooks` | **ksa-abstractions.lib** | 66 | 119 | `GameSave.Populate()`, `UncompressedSave.Write()` (returns `bool` @5482), `UncompressedSave.Load()`, `Universe.DeserializeSave(UniverseData)`, `Universe.LoadSystem(string)`; @5949 `SaveSystemSwap.RequestLoad(string,string,Action)`, `Program.SwapSystem(SystemTemplate)` and a `PhysicsFrameHook.BeforePhysics` subscription | postfix / prefix+finalizer / prefix+postfix (+finalizer on `SwapSystem`) | write-result and unreadable-load handling changed @5482; @5949 star-system switching keeps the transaction open across `SaveSystemSwap`, resets before `SwapSystem` teardown and accepts `LoadIntoRunning` — see saves scope |
 | `PhysicsFrameHook` | ksa-abstractions.lib | 67 (direct) and 77 (via `GarrysTorchPatches`) | 128 (via `GarrysTorchPatches.Remove`) | private `Program.PrepareFrame(double,double)` → `Universe.GetJobSimStep` call | transpiler | after result commits, before next snapshots; `JoinOrbitReaders` added @5482; see vehicle-physics timing invariant |
-| `BlinkyPatches` | blinky.lib | 68 | 123 | via `PartRenderFilter`: `PartTreeRenderData.Compose` / `ComposeDynamic` / `ComposeGlass` | shared prefix + postfix ×3 | **REPLACED @5482** (the three `*Module.UpdateRenderData` targets were removed) — see pixel-grids scope and `PartRenderFilter` ↓ |
+| `BlinkyPatches` | blinky.lib | 68 | 123 | via `PartRenderFilter`: `PartTreeRenderData.Compose` / `ComposeDynamic` / `ComposeGlass` | shared prefix + postfix ×3 | **REPLACED @5482** (the three `*Module.UpdateRenderData` targets were removed); **CHANGED @6067** (5-param `Compose*`, `SelectedInstances` remap) — see pixel-grids scope and `PartRenderFilter` ↓ |
 | `ShinyPatches` | its-so-shiny.lib | 69 | 124 | same shared `PartRenderFilter` set | (shared) | **REPLACED @5482** — registers a second predicate; no extra patches |
 | `CameraControllerOverridePatches` | camera-controller-override.lib | 70-74 | 125 | `OrbitController.OnFrame` / `FlyController.OnFrame` (**string** "OnFrame") | prefix | string-named — see camera scope |
 | **`EternalFlamePatches`** | **unscience/ (INLINE)** | 75 | 126 | `Universe.ExecuteNextVehicleSolvers` | prefix `Priority.First` | verified ↓ @5482; now also carries the fuel refill |
 | `KiwisMarblesPatches` | kiwis-marbles.lib | 76 | 127 | `Universe.ExecuteNextVehicleSolvers` | prefix `Priority.First` | sim-step timing — see celestial-and-lights scope |
 | `GlassPatches` | glass.lib | 81 | 132 | `Camera.ChangeFieldOfView` / `Camera.UpdateProjection` (**string**) + field `Camera._fovRadians` (**string**) | prefix | string-named — see glass scope |
 | `IFeelSeenPatches` | i-feel-seen.lib | 82 | 133 | `Vehicle.GetWorldMatrix` / `Vehicle.UpdateRenderData` (**string**) | prefix | string-named — see i-feel-seen scope |
-| `VehiclePaintPatches` | humble-arteest.lib | 83 | 138 | `ShaderModuleUtils.FromFile`; private `PartTreeRenderData.WriteState` / `WriteDynamicState`; `PartTreeRenderData.EnsureBuilt` | prefix / postfix ×2 / prefix | **REPLACED @5482** (was `*Module.UpdateRenderData` + `AddInstance` prefixes) — see character-and-materials A1–A5 |
+| `VehiclePaintPatches` | humble-arteest.lib | 83 | 138 | `ShaderModuleUtils.FromFile`; private `PartTreeRenderData.WriteState` / `WriteDynamicState`; `PartTreeRenderData.EnsureBuilt` | prefix / postfix ×2 / prefix | **REPLACED @5482** (was `*Module.UpdateRenderData` + `AddInstance` prefixes); **CHANGED @6067**: paint bits 14..31 (bit 13 = `RECEIVES_REFLECTION_PROBE`) and the deferred pre-pass `MeshNormalIndirect.frag` is a required shader target — see character-and-materials A1–A5 |
 | `EngineEmissivePatches` | humble-arteest.lib | 84 | 134 | private `PartModelDynamic.AddInstance` sink | prefix | unchanged @5482 (still reached per slot from `ComposeDynamic`) — see humble-arteest scope |
 | `KittenVisorPatches` | humble-arteest.lib | 85 | 135 | `KittenRenderable.UpdateRenderData` (`VisorMesh.Draw(ViewHandle)` call) | transpiler | **anchor re-pinned @5482** — see character-and-materials visor rows |
-| `IvaForceRender` | **ksa-abstractions.lib** | 86 | 140 | `PartModel..ctor` postfix + `PartTreeRenderData.Compose` prefix/finalizer (see IvaForceRender ↓) | postfix, prefix + finalizer | **REPLACED @5482** (was a postfix on the private `PartModel.AddInstance` sink) |
+| `IvaForceRender` | **ksa-abstractions.lib** | 86 | 140 | `PartModel..ctor` postfix (the `PartTreeRenderData.Compose` prefix/finalizer was retired 2026-11-11; see IvaForceRender ↓) | postfix | **REPLACED @5482** (was a postfix on the private `PartModel.AddInstance` sink) |
 | `EditorScalePatches` | dont-stifle-me.lib | 88 | 137 | `VehicleEditor.ScaleBoundsFor` / `UpdateSelectedScale` / `QuantizeScale` | postfix/prefix | see part-editor-and-robotics scope |
 | `KittenAnimationPatches` | kitten-animations.lib | 90 | 142 | `AnimatedRenderable.UpdateAnimation(double)` (**string** via `AccessTools.Method`) | prefix `(AnimatedRenderable __instance, ref double dt)` | ⚠️ **hot path** — runs for every animated renderable every frame; must stay a reference compare + early return. See character-and-materials scope |
 | `PyroPatches` | pyro.lib | 91 | 145 | `Vehicle.AddVolumetricExhaustInstances` (`nameof`) | postfix | see exhaust-plumes scope |
@@ -541,11 +544,11 @@ patch state remain transient. No save IDs, versions or payloads change.
 
 | # | Kind | Mod code (file:line) | Game target + signature | Decomp path (5801) | In NEW? | Change | Risk/notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Harmony constructor postfix | `IvaForceRender.cs:58-60,97-104` | `PartModel..ctor(PartModelModule.Template)` — protected | `KSA/PartModel.cs:438` | Yes | Retained | Reveals new non-shadow-proxy models only while `EffectiveEnabled`. |
+| 1 | Harmony constructor postfix | `IvaForceRender.cs:58-60,97-104` | `PartModel..ctor(PartModelModule.Template)` — protected | `KSA/PartModel.cs:438` (`:450` @6067) | Yes | Retained | Reveals new non-shadow-proxy models only while `EffectiveEnabled`. |
 | 2 | Direct static field | `IvaForceRender.cs:110` | `PartModel.Instances : List<PartModel>` | `KSA/PartModel.cs:409` | Yes | Retained | Enumerated when effective visibility turns on. |
 | 3 | Direct field | `IvaForceRender.cs:100-104,112-115,123-124` | `PartModel.Template` / `PartModelModule.Template.Internal : bool` | `KSA/PartModel.cs:415`; `PartModelModule.cs:39` | Yes | Retained | Clears Internal for the active switches; restores on final release. |
 | 4 | Direct field / enum | `IvaForceRender.cs:101,112` | `Template.RayTracing` / `RaytracingMode.ShadowProxy` | `KSA/PartModelModule.cs:31,14` | Yes | Retained | Shadow proxies are never revealed. |
-| 5 | Retired Harmony prefix/finalizer | Removed | `PartTreeRenderData.Compose(ref readonly double4x4, bool, IViewport, int)` | `KSA/PartTreeRenderData.cs:1386` (native interior gate) | Yes | Removed 2026-11-11 | The unconditional editor reveal and its cache are gone. Native composition already reads the template changed by the switches. PartRenderFilter keeps its separate Compose patches. |
+| 5 | Retired Harmony prefix/finalizer | Removed | `PartTreeRenderData.Compose(ref readonly double4x4, bool, IViewport, int)` (5801 signature; 5 params since 6016, `Compose` at `:2308` @6067) | `KSA/PartTreeRenderData.cs:1386` @5801 (native interior gate) | Yes | Removed 2026-11-11 | The unconditional editor reveal and its cache are gone. Native composition already reads the template changed by the switches. PartRenderFilter keeps its separate Compose patches. |
 | 6 | Retired editor/viewport reads | Removed | `Program.Editor`, `IViewport.RendersInterior`, `HasAny(RenderPartModels)` | No longer referenced by this helper | n/a | Removed with #5 | Stock IVA and inside-vehicle viewport visibility remains native. |
 
 Update-risk findings (5707 → 5801; visibility follow-up): the legacy editor reveal bypassed both
@@ -598,21 +601,24 @@ Why this seam: rev 5456 removed `PartModelModule` / `PartModelDynamicModule` /
 three public `Compose*` methods append one contiguous, slot-ordered range per model to the per-viewport
 instance lists every frame. The static raster branch appends without `AddInstance`, so no per-part
 method decides submission. The prefix records each batch's list count; the postfix removes hidden slots
-from the appended range in place (`InstanceList` and `DentInstanceList` together) before
-`PartModelRenderer.UpdateRenderData` uploads. Cached render data is never modified, so predicate
+from the appended range in place (`InstanceList` and `DentInstanceList` together, and since 6067
+remaps `SelectedInstances`) before `PartModelRenderer.UpdateRenderData` uploads. Cached render data is never modified, so predicate
 changes take effect on the next frame without invalidation, and draw counts and shadow bounds stay
-consistent.
+consistent. Since 6041/6042 the main view shades parts deferred: the opaque pre-pass
+(`PrePassIndirectFrag` = `MeshNormalIndirect.frag`, `PartModel.Shared.WriteCommandsPrePass`,
+`PartModelRenderer.cs:923-925` @6067) draws from the same per-viewport instance upload and draw
+commands, so one compaction covers the g-buffer pass and the forward secondary/portrait/probe passes.
 
 | # | Kind | Mod code (file:line) | Game target (Type.Member + signature) | Decomp path (NEW) | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Harmony prefix + postfix | `PartRenderFilter.cs:63-78` (install), `:93-104` (exact-signature lookup), `:80-89` (uninstall); `PartRenderFilter.Batches.cs:60-98` | `PartTreeRenderData.Compose(ref readonly double4x4, bool, IViewport inViewport, int)` — public instance | `KSA/PartTreeRenderData.cs:1258` (raster `:1300-1319`, RT-IVA `:1284-1298`) | Yes | **NEW @5482** | Prefix `(PartTreeRenderData __instance, IViewport inViewport, out bool __state)`; postfix `(…, bool __state)`. A range is filtered only when exactly `batch.Count` entries were appended and the dent list grew by the same amount; otherwise (RT-IVA, internal meshes outside IVA, anything unexpected) it is left alone. |
-| 2 | Harmony prefix + postfix | `PartRenderFilter.cs:69`; `Batches.cs:102-140` | `PartTreeRenderData.ComposeDynamic(...)` (same signature) | `KSA/PartTreeRenderData.cs:1152` | Yes | **NEW @5482** | Stock calls `PartModelDynamic.AddInstance` per slot, so Engine Emissive's sink prefix sees every instance before compaction. |
-| 3 | Harmony prefix + postfix | `PartRenderFilter.cs:70`; `Batches.cs:144-180` | `PartTreeRenderData.ComposeGlass(...)` (same signature) | `KSA/PartTreeRenderData.cs:899` | Yes | **NEW @5482** | Instance list only (glass has no dent list). |
-| 4 | Private reflection (fields, **string**) | `Batches.cs:38-40` (`FieldRefAccess<PartTreeRenderData, IList>`) | `PartTreeRenderData._batches` / `_dynamicBatches` / `_glassBatches` — `private readonly List<Batch/DynamicBatch/GlassBatch>` | `KSA/PartTreeRenderData.cs:237,243,239` | Yes | **NEW @5482** | Rename or retype fails loudly at the first `Register`. |
-| 5 | Private nested types (**string**) | `Batches.cs:37,52-53` (`AccessTools.Inner`) | `PartTreeRenderData.Batch` / `DynamicBatch` / `GlassBatch` (private sealed classes) | `KSA/PartTreeRenderData.cs:23,73,162` | Yes | **NEW @5482** | Missing type → `MissingMemberException` at install. |
-| 6 | Private reflection (fields, **string**) | `Batches.cs:41-49` (`FieldRefAccess`) | `Batch/DynamicBatch/GlassBatch.Model` (`PartModel` / `PartModelDynamic` / `PartModelGlass`), `.Parts : Part[]`, `.Count : int` | `Batch` `:25,27,45`; `DynamicBatch` `:75,79,99`; `GlassBatch` `:164,166,172` | Yes | **NEW @5482** | Slot `j` of `Parts` is the module parent for slot `j` of the appended range; the filter relies on that ordering (`Compose` writes `span[j]` from slot `j`). |
-| 7 | Direct API | `Batches.cs:72,89,114,131,156,173` | `PartModel.ViewportData.Get(PartModel, IViewport)`, `PartModelDynamic.ViewportData.Get(...)`, `PartModelGlass.ViewportData.Get(...)` → `InstanceList`, `DentInstanceList` | `KSA/PartModel.cs:364` (lists `:358,:362`); `KSA/PartModelDynamic.cs:364` (`:358,:362`); `KSA/PartModelGlass.cs:446` (`:442`) | Yes | **NEW @5482** | Mutated only inside the `Compose*` postfix, i.e. before upload. **Never mutate these lists between `WriteInstancesToGpu` and `PartModelRenderer.ClearFrameData`** (`PartModelRenderer.cs:844`): since 5482 they are cleared at frame start and shadow culling re-reads them after upload (`PartModel.AppendShadowBounds`, `PartModel.cs:533`). |
-| 8 | Direct API | `Batches.cs:55-56`; `PartRenderFilter.cs:57` | `IViewport.HasAny(ViewportOptionFlags.RenderPartModels)`; `Part.FullPart` | `KSA/ViewportEx.cs:60`; `KSA/Part.cs:1171` | Yes | **NEW @5482** | Same early-out as `Compose*`. |
+| 1 | Harmony prefix + postfix | `PartRenderFilter.cs:88-103` (install), `:119-130` (exact-signature lookup, 5 types), `:105-114` (uninstall); `PartRenderFilter.Batches.cs:61-101` | `PartTreeRenderData.Compose(ref readonly double4x4, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport inViewport, int inFrameIndex)` — public instance | `KSA/PartTreeRenderData.cs:2308` @6067 | Yes | **CHANGED @6067** (NEW @5482) | 6016 added `inReceivesReflectionProbe` (vessel reflection probes, ORed into `StateBit` bit 13 by `GetSharedBitFlags`); the old 4-type array returned null, so Register threw and blinky, its-so-shiny and capsule glass lost their filter while the build stayed green. `Ksa6067Checks` pins the 5 types (fails first against the 5949 DLL). Prefix `(PartTreeRenderData __instance, IViewport inViewport, out bool __state)`; postfix `(…, bool __state)`. A range is filtered only when exactly `batch.Count` entries were appended and the dent list grew by the same amount; otherwise (RT-IVA, internal meshes outside IVA, anything unexpected) it is left alone. |
+| 2 | Harmony prefix + postfix | `PartRenderFilter.cs:94`; `Batches.cs:105-144` | `PartTreeRenderData.ComposeDynamic(...)` (same signature) | `KSA/PartTreeRenderData.cs:2215` @6067 | Yes | **CHANGED @6067** (NEW @5482) | Stock calls `PartModelDynamic.AddInstance` per slot, so Engine Emissive's sink prefix sees every instance before compaction. |
+| 3 | Harmony prefix + postfix | `PartRenderFilter.cs:95`; `Batches.cs:148-185` | `PartTreeRenderData.ComposeGlass(...)` (same signature) | `KSA/PartTreeRenderData.cs:1959` @6067 | Yes | **CHANGED @6067** (NEW @5482) | Instance list only (glass has no dent list and no `SelectedInstances`). |
+| 4 | Private reflection (fields, **string**) | `Batches.cs:38-40` (`FieldRefAccess<PartTreeRenderData, IList>`) | `PartTreeRenderData._batches` / `_dynamicBatches` / `_glassBatches` — `private readonly List<Batch/DynamicBatch/GlassBatch>` | `KSA/PartTreeRenderData.cs:255,261,257` @6067 | Yes | **NEW @5482** | Rename or retype fails loudly at the first `Register`. |
+| 5 | Private nested types (**string**) | `Batches.cs:37,52-53` (`AccessTools.Inner`) | `PartTreeRenderData.Batch` / `DynamicBatch` / `GlassBatch` (private sealed classes) | `KSA/PartTreeRenderData.cs:24,75,167` @6067 | Yes | **NEW @5482** | Missing type → `MissingMemberException` at install. |
+| 6 | Private reflection (fields, **string**) | `Batches.cs:41-49` (`FieldRefAccess`) | `Batch/DynamicBatch/GlassBatch.Model` (`PartModel` / `PartModelDynamic` / `PartModelGlass`), `.Parts : Part[]`, `.Count : int` | `Batch` `:26,28,46`; `DynamicBatch` `:77,81,101`; `GlassBatch` `:169,171,177` @6067 | Yes | **NEW @5482** | Slot `j` of `Parts` is the module parent for slot `j` of the appended range; the filter relies on that ordering (`Compose` writes `span[j]` from slot `j`). |
+| 7 | Direct API | `Batches.cs:73,90,117,134,160,177`; `RemapSelected` `Batches.cs:220-237` | `PartModel.ViewportData.Get(PartModel, IViewport)`, `PartModelDynamic.ViewportData.Get(...)`, `PartModelGlass.ViewportData.Get(...)` → `InstanceList`, `DentInstanceList`, `SelectedInstances : List<int>` (static/dynamic only, 5955) | `KSA/PartModel.cs:375` (lists `:367,:371,:373`); `KSA/PartModelDynamic.cs:375` (`:367,:371,:373`); `KSA/PartModelGlass.cs:438` (`:434`) @6067 | Yes | **CHANGED @6067** (NEW @5482) | `SelectedInstances` indexes `InstanceList` for selection outlines (`PartSelectedRenderer.AddMaskDraws` → `MeshSelectedMask.frag`); after compaction `RemapSelected` drops hidden slots and shifts kept indexes so no outline hits the wrong instance or runs past the list. Mutated only inside the `Compose*` postfix, i.e. before upload. **Never mutate these lists between `WriteInstancesToGpu` and `PartModelRenderer.ClearFrameData`** (`PartModelRenderer.cs:844`, `:988` @6067; `PartModel.ClearInstanceLists` clears all three lists): since 5482 they are cleared at frame start and shadow culling re-reads them after upload (`PartModel.AppendShadowBounds`, `PartModel.cs:533`). |
+| 8 | Direct API | `Batches.cs:55-56`; `PartRenderFilter.cs:57` | `IViewport.HasAny(ViewportOptionFlags.RenderPartModels)`; `Part.FullPart` | `KSA/ViewportEx.cs:61`; `KSA/Part.cs:1261` @6067 | Yes | **NEW @5482** | Same early-out as `Compose*`. |
 
 **Failure behaviour.** Install resolves every member first; a missing method, nested type or field throws
 out of `Register` (the host's `TryApply` logs it and that feature's render-skip is unavailable), and a
@@ -625,7 +631,7 @@ first compaction changes `InstanceList.Count`, so the second would see `appended
 **Tests:** `ksa-upgrade.tests/RenderFilterChecks.cs` links the production files against
 `RenderDataFixture.cs`. It covers the no-owner baseline, two owners sharing one compaction, pre-existing
 entries from other vehicles, full-part judgement of sub-parts, dent alignment, non-raster ranges left
-alone, misaligned dents failing open, the no-`RenderPartModels` skip, unregistering one or all owners,
+alone, misaligned dents failing open, selection-outline index remapping (6067), the no-`RenderPartModels` skip, unregistering one or all owners,
 uninstall, and a throwing predicate failing open. Native rendering is not covered.
 
 ### KsaPaths.cs
@@ -735,7 +741,9 @@ the Brutal.ImGuiApi ini API (see note below); it compiles against 4750.
   IVA surface) is present in 4750 with an identical signature.
 - **Additive only (rev 4699):** `Vehicle.IsControllable` and `PartTree.Controls` are new in 4750
   (absent in 4680). Not consumed by the seam library → no break. Behavioral watch-area only:
-  game control is now gated on a Control Module.
+  game control is now gated on a Control Module. (6054: `IsControllable => Authority == Full` over the
+  new virtual `Vehicle.Authority : ControlAuthority`; still not consumed by the seam library, Blinky
+  reads `Authority` directly — see the [master index](game-integration-surface.md#ksavehicle).)
 - **Secondary watch-area — Brutal packages (rev 4729, "latest Brutal packages, possible ImGui
   nullability/signature shifts"):** the shell's UI (`Mod.cs`), `UnscienceState` ini I/O, `SubmodUI`,
   and `HotkeyGuard.WantTextInput` all ride Brutal.ImGuiApi. The solution **builds clean against the

@@ -5,7 +5,37 @@ description: "Known gaps, regressions and pending in-game acceptance for unscien
 tags: [unscience, issues]
 ---
 
-## Current triage — KSA 2026.11.25.5949
+## Current triage — KSA 2026.12.7.6067
+
+Code upgrade and managed validation: [6067 compatibility review](ksa-6067-compatibility.md). The solution
+builds against 6067 with 0 warnings and all 22 game-free suites pass (including `Ksa6067Checks`, negative-
+controlled against 5949). No native game run was possible; every earlier native acceptance item remains open.
+
+Fixed new regressions: the shared part render filter failing to install on the 6016 `Compose*` signatures
+(Blinky, Its So Shiny, Kitchen Sink capsule glass), plus 5955 selection outlines after compaction; Vehicle
+Paint decoding unpainted parts on probed vessels as near-black (6016 `RECEIVES_REFLECTION_PROBE` = bit 13) and
+invisible in the main view under 6041/6042 deferred shading; Free Fallin's canopy projection lost in the main
+view (6042 `ModelNormal.frag` pre-pass); Iron Man's whole submod rolling back because the flight-computer
+transpiler found no anchors after the `GaugeCanvas.IsVisibleInAll` refactor; Thug Life sunglasses and Iron Man
+equipment drawn into the followed vessel's own reflection probe (6016), plus Thug Life's pipeline not rebuilt
+after an MSAA change (pre-existing); Pebbles' compile against the 5973-5977 sparse clutter textures and its
+source-colour variant being shared through the 6033 clutter shader cache; Hot Pursuit bypassing the 6021
+fit-inside-main-window rule; the Beverage Cooler holding 128 meals after 5991; Blinky grids flickering under
+6054 partial control authority.
+
+Live risks (documented, not fixed; need an in-game check):
+
+- **RISK-A Blinky:** 6022 splits resource groups at decouplers (`ResourceGroupList`); a pixel grid behind a
+  decoupler may starve after reload. Possible fix: prefer the anchor's stage.
+- **RISK-C Saves:** the `Program.SwapSystem` prefix now runs before `StreamingUploader.CancelAndDrain` (6037);
+  harmless on review, confirm on a system switch. [Saves](scope/saves.md#ksa-5949--6067-verification-2026-12-11).
+- **RISK-D Comms:** `RequireSignal` defaults on for old saves (6054) and may lock uncrewed probes that mods
+  drive; Blinky grids, Hot Pursuit drones and Iron Man teleports are unaffected.
+- **War Paint:** partial paint alpha becomes opaque in the main view under deferred shading (low, informational).
+- **You Didn't See Anything:** the new Mission Planner, Destinations and Comms windows are not gauges and are not
+  hidden; `ApplyTints` runs after the gate (cosmetic).
+
+## Previous triage — KSA 2026.11.25.5949
 
 Code upgrade and managed validation: [5949 review](plans/KSA_5949_UPGRADE.md). No native game run
 was possible; every earlier native acceptance item remains open.
@@ -37,21 +67,13 @@ by native `DropStaleConnectors` on world/blueprint load (5866) and RCS authority
 rocket-control Zero reset overwrote its invalidation (5807); You Didn't See Anything retaining the new
 Crew Clock while gauges are hidden (5863).
 
-Wing Walker mounts now carry a native Control module, so an able rider keeps a vessel controllable
-under 5823's per-zone rule (native acceptance pending).
-
 Open decision: Iron Man rocket-mode kittens keep Auto attitude/burn after incapacitation, while
 player input is locked (native release does not run for kittens).
 
 Not attributed to 5901: Humble Arteest's immediate-white report (paint bits and anchors intact),
-the Wing Walker editor crew and IVA items below, and the 5801 despawn/shutdown follow-up.
+the IVA item below, and the 5801 despawn/shutdown follow-up.
 
 ## Previous triage — KSA 2026.11.10.5801
-
-**Wing Walker editor symmetry duplicated crew names:** fixed in code. Selection/pickup/gizmo start
-unassigns affected external crew; the pre-copy guard also catches reassignment after selection.
-32 managed checks, real-DLL signatures/empty-seat save checks and the full build pass; native
-symmetry, roster and undo/redo/save-load acceptance remain pending. [Evidence](../../wing-walker/docs/plans/WING_WALKER.md#editor-crew-duplication-follow-up).
 
 **Unconditional editor IVA reveal:** removed. Editor/flight forcing now requires Kitchen Sink's
 IVA toggle or capsule-glass experiment; both-off views use native visibility. Render ownership,

@@ -51,20 +51,22 @@ including after loads; no counter or additional scene state is saved.
 
 ## Version baseline
 
-- **Cataloged against:** KSA **2026.11.25.5949**, metadata date **2026-11-25**.
-- **Diffed from:** **2026.11.16.5901**, matching PREVIOUS and the prior recorded baseline.
+- **Cataloged against:** KSA **2026.12.7.6067**.
+- **Diffed from:** **2026.11.25.5949**, matching PREVIOUS and the prior recorded baseline.
   Supplied source/Content trees are authoritative; in-repo `decomp/ksa` remains historical.
-- **Build references:** plain `dotnet build`; `KSAFolder` defaults to the adjacent
-  `../ksa-game-assemblies/current/dll/`. No 5949 game installation was used on this macOS ARM64 host.
-- **Changelog coverage:** all 47 revisions **5902–5948** logged; **5949 unlogged**.
-- **Verification:** whole solution builds with 0 warnings/errors; all 23 managed suites, real-DLL
-  5949 seam checks (negative-controlled against 5901), 19 isolated bootstrap cases and distribution
-  validation. **Static/managed only; native acceptance pending.**
+- **Build references:** plain `dotnet build`; game DLLs come from the pinned
+  `../ksa-game-assemblies/current/dll/` snapshot. No 6067 game installation was used.
+- **Verification:** `dotnet build mods/unscience/Unscience.slnx -c Release` with 0 warnings/errors; all 22
+  game-free suites (`tools/run-game-free-tests.sh`), including the real-DLL `Ksa6067Checks` in
+  `ksa-upgrade.tests` (negative-controlled against 5949) and `world-saves.tests`; `beverage-cooler.native-tests`
+  against the 6067 `KSA.dll`; stage, distribution, bootstrap and cooler-asset checks.
+  **Static/managed only; native acceptance pending.**
 - **IVA follow-up:** explicit switch ownership in flight/editor; constructor-only helper. [Checks and acceptance](../plans/IVA_VISIBILITY_SWITCHES.md).
-- **Evidence:** [5949 impact and remediation](../plans/KSA_5949_UPGRADE.md). Dated area tables retain
-  historical citations; current dated sections supersede their compatibility status. Previous reports:
-  [5901](../plans/KSA_5901_UPGRADE.md), [5801](../plans/KSA_5801_UPGRADE.md), [5707](../plans/KSA_5707_UPGRADE.md),
-  [5638](../plans/KSA_5638_UPGRADE.md), [5482](../plans/KSA_5482_UPGRADE.md),
+- **Evidence:** [6067 compatibility review](../ksa-6067-compatibility.md); game touchpoint map
+  [`docs/upgrade-ksa/mods/unscience.md`](../../../../docs/upgrade-ksa/mods/unscience.md). Dated area tables
+  retain historical citations; current dated sections supersede their compatibility status. Previous reports:
+  [5949](../plans/KSA_5949_UPGRADE.md), [5901](../plans/KSA_5901_UPGRADE.md), [5801](../plans/KSA_5801_UPGRADE.md),
+  [5707](../plans/KSA_5707_UPGRADE.md), [5638](../plans/KSA_5638_UPGRADE.md), [5482](../plans/KSA_5482_UPGRADE.md),
   [5438](../plans/KSA_5438_UPGRADE.md).
 
 ## How to use on a game update
@@ -74,7 +76,9 @@ including after loads; no counter or additional scene state is saved.
 3. Compare changed subsystem behavior, including worker handoffs and ownership lifetimes.
 4. Recheck shaders, assets, GPU offsets and free flag bits even when compilation succeeds.
 5. Fix confirmed breaks, update area/master documentation, run managed checks, and record the
-   live flight/editor checks that have not been performed. Follow the upgrade-ksa skill.
+   live flight/editor checks that have not been performed. Follow
+   [`docs/upgrade-ksa/procedure.md`](../../../../docs/upgrade-ksa/procedure.md) and this mod's map
+   [`docs/upgrade-ksa/mods/unscience.md`](../../../../docs/upgrade-ksa/mods/unscience.md) (it replaces the old `upgrade-ksa` skill).
 
 ## Integration model and distribution
 
@@ -90,13 +94,12 @@ Scene-save adapters extend native saves; imported files remain external dependen
 |---|---|---|
 | [`game-integration-surface.md`](game-integration-surface.md) | **Master cross-reference index** — every game type/member touched, merged across mods | Start here for "does the game still have X?"; includes the string-reflection watchlist + shader/asset table |
 | [`doh-placement.md`](doh-placement.md) | DOH click-to-spawn | Main-viewport mouse/key prefixes, physical part/static rays, accurate terrain, borrowed Bepu shape queries, capsule/COM/motion and scene cancellation; native acceptance pending |
-| [`wing-walker.md`](../../../wing-walker/docs/scope/wing-walker.md) | wing-walker | Native surface-mounted crew parts, render submission, standing animation/origin hooks, custom chair/strap assets and native foil; native acceptance pending |
 | [`beverage-cooler.md`](beverage-cooler.md) | beverage-cooler native assets | Native cosmetic variants, GLB/PBR assets, shared moving lid collider/keyframe actuation, Habitat supplies and KSA-owned saves; native acceptance pending |
 | [`saves.md`](saves.md) | Native scene save/load extension across all bundled features; save-yourself timed auto saves | Ordered cleanup/replay, deferred world replacement, native save directory sidecars and stable part references; Save Yourself produces native saves via `GameSaveProvider` (`SaveName.TryAccept` → `UncompressedSave.Make`, no patches) |
 | [`00-architecture-and-abstractions.md`](00-architecture-and-abstractions.md) | unscience supermod shell (`Mod.cs`/`Patcher.cs`/`MenuBarPatch`/`UnscienceState`) + `ksa-abstractions.lib` | StarMap lifecycle map, consolidated-Harmony cross-ref, `HotkeyGuard`, `IvaForceRender`, providers |
 | [`vehicle-physics.md`](vehicle-physics.md) | dent-wizard, eternal-flame, garrys-torch, godzilla, i-feel-seen, the-tick | `Universe.ExecuteNextVehicleSolvers` (Eternal Flame fuel + electricity refills since 5482), `Battery.Refill`, `Vehicle.Teleport` (+ `PhysicsFrameHook.JoinOrbitReaders`), KittenEva reflection, Godzilla's `IsLargeEnoughToRender` cull redirect; **Godzilla separates visual, collider and nominal physics size; garrys-torch preserves actuator results; default-off source collisions use scoped Bepu shape suppression**; The Tick prefixes `Part.CrashTolerancePascals` and prefix/postfixes `PhysicsBubble.DetectStructuralFailure` for per-vessel indestructibility |
 | [`celestial-and-lights.md`](celestial-and-lights.md) | kiwis-marbles, zippo | `Celestial.SetOrbit`, `IParentBody.Children`/`UpdatePerFrameDataTree`, `Universe.ExecuteNextVehicleSolvers` prefix (kiwis-marbles sim-step timing, fixed 2026-08-23), `IOrbiter`, `LightModule`/`LightSwitch`; Zippo Disco's per-instance templates, cone angles and `KeyframeAnimationModule.TimeGoal` ownership |
-| [`camera.md`](camera.md) | camera-controller-override, glass, hot-pursuit, kitchen-sink IVA unlock | `OrbitController/FlyController/FixedController.OnFrame`, `Camera._fovRadians`; Kitchen Sink temporarily replaces `GameViewport.IvaController` and patches seat head visibility; four public secondary-viewport leases under the sealed 8-slot registry; part-raycast camera mounts |
+| [`camera.md`](camera.md) | camera-controller-override, glass, hot-pursuit, kitchen-sink IVA unlock | `OrbitController/FlyController/FixedController.OnFrame`, `Camera._fovRadians`; Kitchen Sink temporarily replaces `GameViewport.IvaController` and patches seat head visibility; four public secondary-viewport leases under the sealed registry (14 slots @6067, 6 of them reflection probes), feed sizes fitted inside the game window; part-raycast camera mounts |
 | [`pixel-grids-and-render.md`](pixel-grids-and-render.md) | blinky, its-so-shiny, thug-life | shared `PartRenderFilter` on `PartTreeRenderData.Compose*` (replaced the removed `*Module.UpdateRenderData` prefixes @5482), `PartTree.CreateFromNewPartTree`, `RocketCore.FeedConnectors` (blinky ignition), `SuperMeshRenderSystem.RenderMainPass`, UnlitMesh shaders |
 | [`character-and-materials.md`](character-and-materials.md) | doh, war-paint, humble-arteest, kitten-animations | DOH exact vehicle names / numbered batch prefixes (scene-saved); `KittenRenderable.UpdateRenderData` visor draw gate (War Paint), `GpuMaterialSystem.BigBuffer`, `KittenEva`/`EVADoor` (spawn joins `JobSystems.VehicleSolver`; Smite uses native destroy input before frame-list refresh), `PerInstanceData` `StateBitFlag` free-bit paint written through private `PartTreeRenderData.WriteState/WriteDynamicState` (5482) + `ShaderModuleUtils.FromFile` shader patch; visor `Draw(ViewHandle)`; **kitten-animations** — filterable selection of any live EVA kitten by `Vehicle.Id`, Harmony prefix on `AnimatedRenderable.UpdateAnimation`, 17 private `KittenRenderable` animation fields, and a mod-owned `CatExpressionAnim` |
 | [`part-editor-and-robotics.md`](part-editor-and-robotics.md) | dont-stifle-me | **dont-stifle-me** scale patches on `VehicleEditor.ScaleBoundsFor` / `UpdateSelectedScale` / `QuantizeScale`, plus configurable editor-limit patches on `DrawParachuteSection` / `Parachute.SetDiameter` (2–1000 m diameter). **flexo removed @5348** — compiled clean, but the robotics approach never worked and will not be reattempted; `OrbitLinePass` remains unowned; `PartModelRenderer.UpdateRenderData` is now used by Iron Man. **parts-now removed @5638** (user decision; its `ModLibrary` reflection and `DeviceMeshInterleaved.Shared` headroom invariant are retired; legacy `parts-now` save records are retained by the coordinator); 5638 notes on the CoreCommandA/Structural/Fairing convex-hull re-import, `PlumbedCore` and the `Interstellar` tag |
@@ -110,14 +113,29 @@ Scene-save adapters extend native saves; imported files remain external dependen
 | [`ui-customization.md`](ui-customization.md) | skittles, kitchen-sink, you-didnt-see-anything | `ImGui` style surface, F2 window/platform filtering, stock gauge exclusion, editor refresh/IVA rendering, **experimental medium-capsule exterior-window reveal** via exact static-model filtering, and selected-vehicle G-load protection via `PhysicsBubble.DetectStructuralFailure`; Flexo diagnostics removed |
 | [`audio.md`](audio.md) | byo-music | Shared sound imports, FMOD stream/channel ownership, vessel-relative 3D playback and repeat/gaps |
 
-Bundled in the unscience supermod (33): blinky, bloomin-onion, byo-music, camera-controller-override, dent-wizard, doh,
+Bundled in the unscience supermod (32): blinky, bloomin-onion, byo-music, camera-controller-override, dent-wizard, doh,
 dont-stifle-me, eternal-flame, free-fallin, garrys-torch, glass, godzilla, graffiti, hot-pursuit, humble-arteest,
 i-feel-seen, iron-man, its-so-shiny, kitchen-sink, kitten-animations, kiwis-marbles, pebbles, pyro,
-rocky-mcrock-face, save-yourself, skittles, sphinx, wing-walker, the-tick, thug-life, war-paint, you-didnt-see-anything, zippo. (jplrepo is a development reference and is not loaded by the supermod.)
+rocky-mcrock-face, save-yourself, skittles, sphinx, the-tick, thug-life, war-paint, you-didnt-see-anything, zippo. (jplrepo is a development reference and is not loaded by the supermod.)
 
 ---
 
-## Current status against 5949
+## Current status against 6067
+
+KSA 6067 fixes (static/managed; nothing has run in game): the shared part render filter installs again
+(6016 added a reflection-probe bool to `PartTreeRenderData.Compose*`), so Blinky, Its So Shiny and Kitchen Sink
+capsule glass work, and it remaps selection outlines (5955); Vehicle Paint moves to bits 14..31 clear of the
+new `RECEIVES_REFLECTION_PROBE` bit and paints the 6041/6042 deferred pre-pass; Free Fallin projects in the
+main view through `ModelNormal.frag`; Iron Man's flight-computer transpiler follows `GaugeCanvas.IsVisibleInAll`
+and early equipment, like Thug Life, skips the followed vessel's own reflection probe; Pebbles borrows the
+per-planet sparse clutter textures and keys its source-colour shader apart in the 6033 shader cache; Hot Pursuit
+fits feeds inside the game window (6021); Beverage Cooler keeps 12 meals via `MaxMeals`; Blinky does not
+re-ignite under 6054 partial control authority. Live risks: Blinky grids behind a decoupler after 6022 resource
+group splits (RISK-A), the swap reset before `StreamingUploader.CancelAndDrain` (RISK-C), `RequireSignal` on old
+saves (RISK-D), War Paint partial alpha in the deferred view, and the new Mission Planner, Destinations and Comms
+windows under You Didn't See Anything. [6067 compatibility review](../ksa-6067-compatibility.md).
+
+## Previous status against 5949
 
 KSA 5949 fixes: Iron Man installs again (5939 added a parameter to the internal serializer its exact
 lookup bound; every Iron Man patch had rolled back); scene saves carry state across 5916 star-system
@@ -127,13 +145,12 @@ resources, frees detached arrays' VRAM and **refuses** collider-less replacement
 planet mesh has no structure (Luna, Mars, Earth trees); Blinky diagnostics follow the two-core
 gas-generator rocket. Pre-existing BYO Music `Sfx` channel id fixed. [5949 evidence and acceptance](../plans/KSA_5949_UPGRADE.md).
 
-## Previous status against 5901
+## Earlier status (5901)
 
 KSA 5901 fixes: Blinky diagnostics follow `EngineController.Rockets`; Pebbles releases only clutter
 viewports (5875 slot compaction had broken every Apply); Iron Man keeps connected anchors through the
 new native stale-connector load pass and survives the 5807 RCS-cache reset; You Didn't See Anything
-hides the new Crew Clock with GameTime; Wing Walker mounts gain a native Control module so riders keep
-5823 crew control. Iron Man Auto modes on an incapacitated kitten await a decision. [5901 evidence and acceptance](../plans/KSA_5901_UPGRADE.md).
+hides the new Crew Clock with GameTime. Iron Man Auto modes on an incapacitated kitten await a decision. [5901 evidence and acceptance](../plans/KSA_5901_UPGRADE.md).
 
 Beverage Cooler adds asset-only Red/Stainless Steel variants, native lid actuation and a 30 L
 food/scrubber locker. Globally unique PartModel keys correct the duplicate-body lid/all-red variant
@@ -146,23 +163,11 @@ Native Core foil now lines the tub/lid underside. Eight meshes/twelve render key
 IDs and gameplay/save slots; one-sided ray coverage and a closed lid seam guard the see-through fix.
 [Integration](beverage-cooler.md) · [acceptance](../plans/saves-acceptance.md#beverage-cooler).
 
-Wing Walker unassigns affected external crew on editor selection/pickup/gizmo start and before
-symmetry/copy capture, preventing duplicate kitten names. Native crew/history/save ownership stays
-intact. Managed checks, real-DLL signature/save checks and the full build pass; in-game acceptance
-is pending. [Evidence](../../../wing-walker/docs/plans/WING_WALKER.md#editor-crew-duplication-follow-up).
-
 IVA forcing now follows Kitchen Sink's independent toggle or capsule-glass experiment in both
 flight and editor views. The unconditional editor hook is removed; save records are unchanged.
 Managed checks/build pass; native acceptance remains pending. [Evidence](../plans/IVA_VISIBILITY_SWITCHES.md).
 
-Wing Walker adds native crew parts, scoped boarding and rendering hooks. Prior checks passed; its
-helmet and standing-pose fix passes focused and full builds, packaging and the native CPU probe; the
-updated production fixture passes; the in-game visual retest remains pending. [Integration and risks](../../../wing-walker/docs/scope/wing-walker.md) · [validation](../../../wing-walker/docs/plans/WING_WALKER.md).
-Standing Mount now uses custom brown leather foot straps with a GLB/picking atlas and PBR textures;
-all legacy subpart slots retain their order for native saved-state matching. External Seat uses
-dingier, heavily weathered rainbow webbing, textured white armrests and a square native gold-foil frame; both parts have
-the Capsules tag. Chair geometry is reduced to 1,028 visible/96 picking triangles; external 256px maps have export
-budgets and foil-UV/flat-normal checks; in-game visual and frame-time acceptance remain pending.
+Wing Walker moved out to its own mod (`mods/wing-walker`).
 
 DOH **Smite / Smite All** replace custom despawning with KSA's native kill input (Kill/Abandoned),
 which runs before the render-list refresh; the former physics handoff ran too late. Private War Paint

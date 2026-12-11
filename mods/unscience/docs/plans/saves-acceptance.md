@@ -11,8 +11,8 @@ tags: [unscience, plans, saves, acceptance]
 
 All durable state is native: selected part variant/placement, Habitat meals/canisters and
 fractional consumption, and KeyframeAnimation current/target times. No sidecar ID/version or
-participant is added. Native 5801 prepass/deserializer/family validation and PartInstance XML
-round trips cover both variants with different depleted stocks and partially opening/closing lids.
+participant is added. Native prepass/deserializer/family validation (last run against 6067, with the new
+`MaxMeals="12"` cap) and PartInstance XML round trips cover both variants with different depleted stocks and partially opening/closing lids.
 They do not replace a running-game acceptance pass. [Contracts](../scope/beverage-cooler.md).
 
 The initial in-game report confirms actuation plays, but exposed a body mesh used as the lid and
@@ -91,45 +91,9 @@ production Harmony input and real-adapter cancellation checks pass alongside exi
 
 [Implementation evidence](DOH_CLICK_TO_SPAWN_RESEARCH.md#implementation) · [scope](../scope/doh-placement.md).
 
-## Wing Walker
+## Wing Walker (moved out)
 
-The chair art update uses a square foil frame, simplified worn webbing, coarse picking proxies and
-three external 256px maps, with no embedded GLB images/materials. XML mechanics, all native part/
-subpart/mesh/material IDs, render/module keys and five placement slots remain unchanged. No saved
-state or migration is added. Export checks protect budgets, foil UVs and proxy bounds; visual and
-frame-time behavior still need native acceptance.
-The later stronger dingy/faded cloth pass changes existing PNG pixels only; verify its appearance
-in native lighting while crew, resources, picking and physics retain the same behavior.
-
-- [ ] Load an existing seated craft with distinct crew and depleted resources, then repeat A→B→A,
-  native undo/redo and copy/symmetry. The new square-frame/worn-cloth appearance replaces the old art
-  while crew/history/resources and duplicate-crew protection retain their existing behavior.
-- [ ] Check native foil/cloth rendering, thumbnails, culling and coarse seat/back/arm/frame picking
-  at several distances. Physical contacts keep the existing collider envelopes; Standing Mount is
-  unchanged. Profile the same scene/settings with zero, one and many chairs before/after the update.
-
-Editor crew duplication guard: 32 managed production-Harmony checks cover selection/pickup/gizmo
-start, copy capture after reassignment, subtree ownership, native-history call order and repeated/
-restored assignments. Real 5801 signature checks and empty-seat `IVASeat.GetSaveData` pass, as does
-the full solution build. Native records and schema are unchanged.
-
-- [ ] Assign distinct kittens, select/move a mount or its parent, change symmetry (2/4/8) and copy.
-  Affected external seats and copies are empty; kittens are available to reassign exactly once.
-  Stock seats and unrelated mounts retain their crew.
-- [ ] Assign after final placement, then save/load repeatedly and A → B → A. Retain exact distinct
-  crew names; edit after load and repeat symmetry/copy without duplicating occupants.
-- [ ] Undo/redo selection unassignment and placement/copy edits, including a previously launched
-  vehicle and unattached subtrees. Crew and roster restore together; redoing or copying again
-  cannot create duplicate names. Hover/right-click Crew controls alone retain assignments.
-
-Native parts, `IVASeatData`, roster, tanks and life support own all durable state; part template
-selects posture. No feature sidecar is required, and appearance scope, weak animation markers and
-diagnostics are transient. The appearance fix adds no settings. The beach chair and standing strap models change
-XML visual references and collider data while preserving both part IDs, all five subpart
-IDs/keys/order, the EvaDoor module and save format. The Capsules tag adds no scene state. The native parser check verifies that order.
-The native XML fixture round-trips two `IVASeatData` crew names and both part IDs within
-`PartInstance` data. It does not call `IVASeat.GetSaveData` or load a running scene. Repeated A–B–A
-in-game save/load and resource/crew acceptance remain pending; see [validation](../../../wing-walker/docs/plans/WING_WALKER.md).
+Wing Walker is its own mod; its save acceptance lives in `mods/wing-walker/docs`.
 
 ## You Didn't See Anything
 
@@ -252,6 +216,20 @@ shares ownership-aware cleanup with Dispose, retaining existing decal capture/re
 and device guards are transient lifecycle state. Production-adapter default/legacy/explicit-offset
 checks and native-input stale-world cases pass. Native scene-load/exit/resource acceptance remains open:
 [follow-up evidence](DOH_DESPAWN_5801_FOLLOWUP.md).
+
+## KSA 6067 upgrade acceptance
+
+No sidecar ID, version or payload changed. Managed: `saves.tests` and `world-saves.tests` pass against the
+6067 DLLs in the game-free run, and `beverage-cooler.native-tests` passes against the 6067 `KSA.dll`. Native
+acceptance (not run); see [ksa-6067-compatibility](../ksa-6067-compatibility.md):
+
+- RISK-C: switch star systems by loading a save (Solar System ↔ Earth-and-Moon) with sidecar state active.
+  Unscience's `SwapSystem` reset now runs before KSA's `StreamingUploader.CancelAndDrain` (6037); expect one
+  reset, one restore and no Vulkan or streaming errors.
+- RISK-D: load a pre-6054 save (where `RequireSignal` now defaults on) with uncrewed vessels that Unscience
+  features drive or follow; confirm they behave as before, and note any control-authority lockout.
+- Beverage Cooler: a freshly placed cooler loads 12 meals + 2 canisters (`MaxMeals`); an existing craft keeps
+  its saved supplies across save/load.
 
 ## KSA 5949 upgrade acceptance
 
@@ -432,7 +410,6 @@ below describes implemented behavior, not an assertion that native acceptance ha
 | [Save Yourself](../../save-yourself.lib/AutoSaveSettingsStore.cs) | Nothing. Prefix, enabled flag and interval are a global Unscience preference (`.unscience/save-yourself.toml`), written through on change. | Intentional exclusion: auto saving is a session preference, not scene state, so loads never change it and the countdown continues across loads. Countdown position, last-save name and counters are transient. The feature produces native saves via `GameSaveProvider` so every other adapter runs as for a manual save. |
 | [Skittles](../../skittles.lib/SkittlesSubmod.Saves.cs) | Effective ImGui theme colors and style values. | A scene can restore its theme; native saves without a sidecar reset to the captured startup-theme baseline. Global theme library/default preference and window layout autosave are separate. |
 | [Sphinx](../../sphinx.lib/SphinxSubmod.Saves.cs) | Applied body-local statics, GLB/PNG identity, anchor position/normal, scale/rotation/offset, UV mapping, visibility/alignment and collision mode. | Recreates render resources and colliders under existing limits (32 statics and aggregate vertex budget). Pending placement actions are cleared. Assets are not bundled; collision behavior requires native verification. |
-| [Wing Walker](../../../wing-walker/lib/README.md) | No sidecar: native part/template, IVASeatData, roster, tanks and life support. | Template selects posture; transient rendering scope and diagnostics are not persisted. Native repeated A–B–A load and crew/resource checks pending. |
 | [The Tick](../../the-tick.lib/TheTickSubmod.Saves.cs) | Indestructible vehicle IDs in a version-1 `the-tick` record (order 20). | Clears old references before reconstruction and rebinds exact IDs through the shared resolver; missing/ambiguous targets warn and retain the record; unavailable patches fail visibly. Vanilla and record-less saves restore nothing; picker/filter are transient; patch installation is global. |
 | [Thug Life](../../thug-life.lib/ThugLifeSubmod.Persistence.cs) | Anchored sunglasses quads, local position/rotation, size and visibility. | An entrance slide saves its current pose and stays stopped after load. Its remaining animation is not replayed. |
 | [Zippo](../../zippo.lib/ZippoSubmod.Persistence.cs) | Edited shared light component originals/current values; per-part default color baselines; Disco draft and active recipes, paused state, phase/seed, switch and actuator originals; active/queued light transitions. | Disco and queued transitions continue from saved phase/elapsed values. Restores actuator ownership using current module ordinals; conflicts/layout changes warn. Shared-template edits retain their original shared scope. GPU light/material objects and live queue keys are never serialized. |

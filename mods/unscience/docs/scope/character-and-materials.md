@@ -1,11 +1,45 @@
 ---
 type: Game Integration Scope
 title: "Character / Material / GPU-Customization Mods — Game Integration Scope"
-description: "No code change for the paint, material and DOH seams."
+description: "Vehicle Paint, Kitten Color, Engine Emissive, DOH and Kitten Animations game seams; at KSA 6067 paint moved to StateBitFlag bits 14..31 and also patches the deferred pre-pass MeshNormalIndirect.frag."
 tags: [unscience, scope, game-integration, character, and, materials]
 ---
 
 # Character / Material / GPU-Customization Mods — Game Integration Scope
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+Two Vehicle Paint fixes; Kitten Color, Engine Emissive, DOH and Kitten Animations need no code change.
+Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
+- **F3, paint bits moved to 14..31.** 6016 added `PartTreeRenderData.StateBit.RECEIVES_REFLECTION_PROBE = 8192`
+  (bit 13, `KSA/PartTreeRenderData.cs:230` @6067), OR-ed into every instance by `GetSharedBitFlags` (`:321`) and
+  read by `MeshIndirect.frag:271` / `MeshGlassIndirect(.Raytraced).frag:152/158` (`1u << 13u`). Paint was in
+  bits 13..30, so unpainted parts on a probed vessel decoded as near-black paint. `VehiclePaint.PaintBitShift`
+  is now 14 (6:6:6 in bits 14..31); the game uses bits 0..13 (row A10).
+- **F4, deferred shading target.** 6041/6042 moved the main viewport to deferred shading: part albedo comes
+  from the opaque pre-pass `MeshNormalIndirect.frag` (asset id `PrePassIndirectFrag`, `DefaultAssets.xml:71`,
+  compiled at `KSA/PartModelRenderer.cs:704,805`) into `GBUFFER_ALBEDO_TARGET` (`:236`) and is lit by
+  `PbrMaterial.frag`. Forward `MeshIndirect.frag` now only draws secondary viewports, portraits and reflection
+  probes, so paint was invisible in the main view. The targets are `MeshNormalIndirect.frag` and
+  `MeshIndirect.frag` (both required) plus `MeshIndirectRaytraced.frag` (optional), on the same
+  `vec3 sampledColor = gammaToLinear(...)` anchor (`:89` / `:109` / `:158`) and `inStateFlags`@loc4 (rows A8/A9).
+- **Engine Emissive unchanged.** `PartModelDynamic.PerInstanceData` keeps `Temperature@68`/`TfiThickness@72`
+  (`KSA/PartModelDynamic.cs:405-416`); the private `AddInstance(PerInstanceData, PerInstanceDent, IViewport, int)`
+  sink is at `:490`. The `ENABLE_TEMPERATURE` LUT now lives in both the pre-pass (`MeshNormalIndirect.frag:220-226`,
+  into `GBUFFER_COLOR_TARGET`) and the forward shader (`MeshIndirect.frag:299-305`), both reading
+  `inTemperature`@loc7 from the same field (row C4).
+- **Kitten Color / War Paint.** In the main view kittens now render through the `ModelNormal.frag` pre-pass,
+  which calls the same `GetMaterialData` (`Common/MaterialSet.glsl:32`, file identical) and writes the tinted
+  albedo to `GBUFFER_ALBEDO_TARGET` (`ModelNormal.frag:57,79`); `ModelPbr.frag` serves secondary views. The
+  `AlbedoColor@16` write still reaches both (row B3). `MaterialData` is unchanged (stride 80).
+- **Live risk (informational).** War Paint partial paint alpha becomes opaque in the main view under deferred
+  shading.
+
+Verified offline: Release build 0 warnings / 0 errors against the 6067 DLLs; all 22 game-free suites pass,
+including `ksa-upgrade.tests` (`Ksa6067Checks` pins bit 13 below the paint shift, the `PrePassIndirectFrag`
+id and, when the Content tree is beside the DLL, the production inject into `MeshNormalIndirect.frag` for
+every blend mode). In-game acceptance (paint in the main view, on a probed vessel, in IVA) is pending.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -432,12 +466,13 @@ Evidence: [KSA_5482_UPGRADE](../plans/KSA_5482_UPGRADE.md).
 
 - `KSA/PartModel.cs` @5018 — `PerInstanceData` (80 B) = `float4x4 ModelMatrix`(0) · `int StateBitFlag`(64) · `uint EmissiveColor`(68) · `int packing1`(72, read as `TfiThickness` by the shader) · `float Wetness`(76).
 - `KSA/PartModelDynamic.cs` @5018 — `PerInstanceData` (80 B) = `float4x4 ModelMatrix`(0) · `int StateBitFlag`(64) · `float Temperature`(68) · `float TfiThickness`(72) · `float Wetness`(76).
-- **`StateBitFlag` bit map** (identical in the static, dynamic and glass structs): game uses bits **0..10** (0 highlighted · 1 grabbed · 2 fake-translucent · 3 selected · 4 edited-vehicle/no-celestial-shadow · 5 IVA/no-planet-shine · 6 no-emissive · 7 add-emissive-color · 8 selected-connected · 9 selected-disconnected · 10 fuel-flow highlight). **Bits 11..31 are free** and are what humble-arteest's Vehicle Paint uses.
+- **`StateBitFlag` bit map** (identical in the static, dynamic and glass structs): game uses bits **0..10** (0 highlighted · 1 grabbed · 2 fake-translucent · 3 selected · 4 edited-vehicle/no-celestial-shadow · 5 IVA/no-planet-shine · 6 no-emissive · 7 add-emissive-color · 8 selected-connected · 9 selected-disconnected · 10 fuel-flow highlight). **Bits 11..31 are free** and are what humble-arteest's Vehicle Paint uses. *(4750 snapshot; superseded: at 6067 the game uses bits **0..13** — 11/12 habitat highlights since 5801, 13 `RECEIVES_REFLECTION_PROBE` since 6016 — and paint uses **14..31**, see the @6067 re-check below.)*
 - **std430 stride is exactly 80 B in every variant** — the maximal enabled combination (static: `EMISSIVE`+`THIN_FILM`+`WETNESS`; dynamic: `TEMPERATURE`+`THIN_FILM`+`WETNESS`) fills it precisely, so there is **no spare trailing space** to append a field to. Any future per-instance mod data must reuse free bits, not new fields.
 - `KSA/MaterialData.cs` — **byte-identical**, `[StructLayout(Sequential, Pack=1)]`: `int AlbedoTexture`(0) `int NormalTexture`(4) `int RoughMetallicAOTexture`(8) `int Sampler`(12) `float4 AlbedoColor`(**16**) `float4 RoughnessMetalScale`(32) `float4 ExtraData`(48) `int EmissiveTexture`(64).
 - `KSA/CharacterAvatar.cs`, `KSA/CatExpressionAnim.cs`, `KSA/CatFurRenderable.cs`, `KSA/StaticMeshRenderable.cs`, `KSA/CharacterReference.cs`, `KSA/CharacterTexturesReference.cs`, `KSA/PbrMaterialReference.cs`, `KSA/GpuTextureSystem.cs`, `KSA/PartModelDynamicModule.cs` — all **byte-identical** OLD↔NEW (4680↔4750).
 - **@5402 re-check:** `MaterialData` still byte-identical (the 80 B stride is `EmissiveTexture`(64) + `Padding0..2`(68-79)); both `PerInstanceData` structs byte-for-byte identical (`PartModel.cs:332-343`, `PartModelDynamic.cs:342-353`); `StateBitFlag` writers still stop at bit 10. `PartModel.AddInstance`/`PartModelDynamic.AddInstance` and the two `*Module.UpdateRenderData` now take `IViewport` (was `Viewport`) and `AddInstance` is gated on `ViewportOptionFlags.RenderPartModels` — see the 5348 → 5402 area summary.
 - **@5482 re-check:** `MaterialData` and both `PerInstanceData` structs byte-identical (`PartModel.cs:383-394`, `PartModelDynamic.cs:393-404`). The `*Module.UpdateRenderData` writers are gone; `StateBitFlag` is now cached per slot and written by private `PartTreeRenderData.WriteState` / `WriteDynamicState` / `WriteGlassState` (bit constants `PartTreeRenderData.StateBit`, `:196-219`, still bits 0..10) plus the shared 0x10/0x20 bits OR-ed in `Compose*`.
+- **@6067 re-check:** `StateBit` now ends at `RECEIVES_REFLECTION_PROBE = 8192` (bit 13, `PartTreeRenderData.cs:202-231`), OR-ed in by `GetSharedBitFlags` (`:321`) from the `Compose*` `inReceivesReflectionProbe` argument, so the game uses bits **0..13** and Vehicle Paint's `PaintBitShift` is 14 (6:6:6 in bits 14..31, F3). `PartModelDynamic.PerInstanceData` is unchanged (`PartModelDynamic.cs:405-416`); `MaterialData` is unchanged (stride 80, `AlbedoColor`@16).
 
 ---
 
@@ -615,8 +650,11 @@ The regular PBR alpha-discard path remains valid for body/helmet; it cannot hide
 **Persistence** — None. In-memory dictionaries keyed by `Part` (per-instance) and part template id;
 global toggle + color; all cleared on unload.
 
-**Vehicle Paint mechanism (updated for 5801)** — The paint color is quantized to 6:6:6 sRGB and
-ORed into `StateBitFlag` **bits 13..30**. Native bits 0..12 include the new yellow/purple highlights.
+**Vehicle Paint mechanism (updated for 6067)** — The paint color is quantized to 6:6:6 sRGB and
+ORed into `StateBitFlag` **bits 14..31**. Native bits 0..13 include the yellow/purple highlights (11/12, 5801)
+and `RECEIVES_REFLECTION_PROBE` (13, 6016). The patched fragment shaders are the deferred pre-pass
+`MeshNormalIndirect.frag` (main viewport albedo since 6041/6042), forward `MeshIndirect.frag` (secondary
+viewports, portraits, reflection probes) and, optionally, `MeshIndirectRaytraced.frag` (IVA).
 That field exists at the same offset in *every* `PerInstanceData` variant and is already forwarded
 to every part fragment shader as the `inStateFlags`@loc4 varying, so **no vertex shader, struct
 layout, stride, descriptor binding, or game-used field is touched** — in particular `EmissiveColor`,
@@ -637,21 +675,21 @@ rebuild, which is what recompiles the part pipelines.
 | A5 | Harmony PREFIX | VehiclePaintPatches.cs:57-59 (apply), :197-210 `EnsureBuiltPrefix`; VehiclePaint.cs:55,66,68 (`_version`, `RenderStateVersion`, `Changed`) | Public `PartTreeRenderData.EnsureBuilt(PartTree inTree, ulong inFrameCount) : void`; public `PartTreeRenderData.InvalidateStates()` | KSA/PartTreeRenderData.cs:444-507, :323 | ✅ | **NEW @5482** (replaces the 5438 prefix on private `PartModel.AddInstance`, which static raster parts no longer reach — `Compose` bulk-appends at :1300-1319) | The cache is rewritten only when dirty, so a paint change must invalidate. `RenderStateVersion` = `(_version << 1) \| Installed`, bumped by every mutator (`GlobalEnabled`, `GlobalColor`, `SetPart`, `ClearPart`, `SetTemplate`, `ClearTemplate`, `ClearAllPaint`, `PruneParts`) and by shader install/uninstall. A per-tree `ConditionalWeakTable` records the last seen version; a new or changed version calls `InvalidateStates()` once (first sighting always invalidates). `EnsureBuilt` runs once per tree per frame from `PartTree.UpdateRenderData` (`KSA/PartTree.cs:1162`). |
 | ~~A6~~ | ~~Harmony PREFIX~~ | — | ~~Private `PartModelDynamic.AddInstance` sink~~ | — | — | **RETIRED @5482** | Vehicle Paint no longer patches the dynamic sink (paint lives in the cached flags). Engine Emissive (C1) still does. |
 | A7 | Typed | VehiclePaintShaders.cs:108 `RequestRendererRebuild` | `Program.RendererRebuildNeeded : bool` (public static) | KSA/Program.cs:430 (consumed at :2141-2145 `PrepareFrame`) @5482 | ✅ | none (line moves) | The game's own deferred-rebuild flag — the same path a Frost/Water graphics-setting change takes, so pipelines are destroyed at a frame boundary, not mid-record |
-| A8 | Typed | VehiclePaintShaders.cs:256-257 `TryResolveShaderPath` | `ModLibrary.Get<ShaderReference>("MeshIndirectFrag")` → `FileReference.ModPath : string` | KSA/PartModelRenderer.cs:110,195; KSA/FileReference.cs:23 | ✅ | none | Pre-flight check only, so a shader change fails visibly at "Enable" instead of silently |
-| A9 | **Shader text edit** (in memory) | VehiclePaintShaders.cs `Inject`/`BuildSnippet` | `MeshIndirect.frag` **and** `MeshIndirectRaytraced.frag` — anchor = first line starting `vec3 sampledColor` and ending `;`; also requires the `inStateFlags` varying | Content/Core/Shaders/Mesh/MeshIndirect.frag:114; MeshIndirectRaytraced.frag:156 | ✅ | n/a (new anchors) | Anchored on the albedo *declaration*, not an exact line, so incidental upstream edits do not break it. Snippet appends after the sample so paint flows through thin film / frost / PBR. Uses `gammaToLinear` (Common/Shared.glsl:203) |
-| A10 | **Per-instance bit budget** | `VehiclePaint.cs` EncodeBits (`PaintBitShift=13`, `ChannelBits=6`); `VehiclePaintShaderSource.cs` decoder | `PerInstanceData.StateBitFlag` bits **13..30** | CURRENT `PartTreeRenderData.cs:223,225` adds native bits 11/12; same cached-state writer seams | ✅ fixed @5801 | Changed vs OLD: previous 7:7:7 encoding overlapped native habitat highlights | Real-DLL flag metadata, CPU isolation and both production shader transformations pass; native raster/IVA appearance pending |
+| A8 | Typed | VehiclePaintShaders.cs:203-208 `TryResolveShaderPath` (ids `:39-44`) | `ModLibrary.Get<ShaderReference>(id)` → `FileReference.ModPath : string` for `PrePassIndirectFrag`, `MeshIndirectFrag` (both required) and `MeshIndirectRaytracedFrag` (optional) | KSA/PartModelRenderer.cs:141,236 (`MeshIndirectFrag`), :704,805 (`PrePassIndirectFrag`) @6067; Content/Core/DefaultAssets.xml:71; KSA/FileReference.cs:23 | ✅ | **CHANGED @6067 (F4)**: `PrePassIndirectFrag` added and required | Pre-flight check only, so a shader change fails visibly at "Enable" instead of silently. A missing required id blocks Enable; a missing raytraced id is logged and skipped. |
+| A9 | **Shader text edit** (in memory) | VehiclePaintShaders.cs `TargetFileNames` (`:31-36`); VehiclePaintShaderSource.cs `Inject`/`BuildSnippet` | `MeshNormalIndirect.frag`, `MeshIndirect.frag` **and** `MeshIndirectRaytraced.frag` — anchor = first line starting `vec3 sampledColor` and ending `;`; also requires the `inStateFlags` varying | Content/Core/Shaders/Mesh/MeshNormalIndirect.frag:89 (albedo → `GBUFFER_ALBEDO_TARGET` :236); MeshIndirect.frag:109; MeshIndirectRaytraced.frag:158 @6067 | ✅ | **CHANGED @6067 (F4)**: 6041/6042 deferred shading takes main-viewport part albedo from the `MeshNormalIndirect.frag` pre-pass, lit by `PbrMaterial.frag`; forward `MeshIndirect.frag` is only secondary viewports, portraits and reflection probes. Without the new target paint was invisible in the main view. | Anchored on the albedo *declaration*, not an exact line, so incidental upstream edits do not break it. Snippet appends after the sample so paint flows through thin film / frost / PBR. Uses `gammaToLinear` (Common/Shared.glsl). Same anchor shape in all three files. |
+| A10 | **Per-instance bit budget** | `VehiclePaint.cs:43` (`PaintBitShift=14`, `ChannelBits=6`); `VehiclePaintShaderSource.cs` decoder (`inStateFlags >> 14u`) | `PerInstanceData.StateBitFlag` bits **14..31** | KSA/PartTreeRenderData.cs:202-231 (`StateBit`, bit 13 `RECEIVES_REFLECTION_PROBE` :230), `GetSharedBitFlags` :321 @6067; readers `MeshIndirect.frag:271`, `MeshGlassIndirect.frag:152`, `MeshGlassIndirectRaytraced.frag:158` | ✅ fixed @6067 (F3) | **CHANGED @6067**: 6016 took bit 13 for the vessel reflection probe; paint in 13..30 made unpainted parts on a probed vessel decode as near-black paint. @5801: 7:7:7 → 6:6:6 for habitat highlights 11/12. | `Ksa6067Checks` asserts every native `StateBit` constant is below `1 << PaintBitShift`; native raster/IVA appearance pending |
 | A11 | Typed | PaintTargets.cs:63,73-74,132-135,144,155 | `Program.Editor : VehicleEditor?`; `VehicleEditor.EditingSpace : VehicleEditingSpace` → `.Parts : PartTree?`; `.UnattachedPartTrees : List<PartTree>`; `PartTree.Parts : ReadOnlySpan<Part>`; `Part.SubParts/Id/DisplayName/Modules` | KSA/Program.cs:226; VehicleEditor.cs:545,689; VehicleEditingSpace.cs:16; PartTree.cs:95; Part.cs:1079,698,700,680 | ✅ | none (line moves) | Enumerates paint targets in both flight (via `VehicleProvider`) and the editor — mirrors the two sources `Program` itself walks |
 | B1 | Reflection | KittenColor.cs:58-73 | `Program.Instance`→`MaterialSystem`→`AssetMap`/`BigBuffer`/`DeviceCtx` (same chain as doh #1-5) | KSA/Program.cs:453,118; GpuObjectSystem.cs:16,18; AssetManager.cs:11 | ✅ | none | |
 | B2 | GPU write (Vulkan) | KittenColor.cs:204-214 | `BigBuffer.VkBuffer` + `VkUtils.StageAndUploadToBuffer` at `handle*ByteSize.Of<MaterialData>() + OffsetOf(AlbedoColor=16)` | KSA/MaterialData.cs:17 | ✅ | none (file byte-identical) | tints fur/body/eyes; span→bytes via BCL `MemoryMarshal.AsBytes` (no `CommunityToolkit.HighPerformance` reference) |
-| B3 | Shader path (read-only) | (effect) KittenColor.cs concept | `ModelPbr.frag` → `MaterialSet.glsl`: `albedo = mat.albedoColor * texture(...)` (`:31`); alpha `discard` (`ModelPbr.frag:67`) | Content/Core/Shaders/Mesh/ModelPbr.frag:65-75; Common/MaterialSet.glsl:31 | ✅ | MaterialSet.glsl **identical**; ModelPbr.frag @5402 adds only `faceNorm = gl_FrontFacing ? inNormal : -inNormal` (`:70-73`, two-sided parachute canopy) — albedo path untouched | tint path intact |
+| B3 | Shader path (read-only) | (effect) KittenColor.cs concept | `ModelPbr.frag` → `MaterialSet.glsl`: `albedo = mat.albedoColor * texture(...)` (`:31`); alpha `discard` (`ModelPbr.frag:67`) | Content/Core/Shaders/Mesh/ModelPbr.frag:65-75; Common/MaterialSet.glsl:31 | ✅ | MaterialSet.glsl **identical**; ModelPbr.frag @5402 adds only `faceNorm = gl_FrontFacing ? inNormal : -inNormal` (`:70-73`, two-sided parachute canopy) — albedo path untouched | tint path intact. **@6067:** in the main view kittens render through the `ModelNormal.frag` pre-pass (`ModelNormalFrag`), which calls the same `GetMaterialData` (`MaterialSet.glsl:32`, identical to 5949) and writes the tinted albedo to `GBUFFER_ALBEDO_TARGET` (`ModelNormal.frag:57,79`); `ModelPbr.frag` (`:66`) now serves secondary views. The buffer write reaches both. |
 | C1 | Harmony PREFIX | EngineEmissivePatches.cs:46-47,76-84 | **Private** `PartModelDynamic.AddInstance(PerInstanceData inInstanceData, KSA.Deformation.PerInstanceDent dentInstance, IViewport viewport, int inFrameIndex) : void` (prefix `ref … inInstanceData`) | KSA/PartModelDynamic.cs:474 (public wrappers :463,:469) @5482 | ✅ | 5438 added a dent-aware public wrapper; the old by-name lookup was ambiguous and could patch only one wrapper. **@5482 still reached per slot per frame per viewport** from `PartTreeRenderData.ComposeDynamic` (`:1183-1190`) | Explicit four-type lookup binds the shared private sink once; `inInstanceData` matches and `dentInstance` is preserved by stock code. Unlike the static sink (retired for Vehicle Paint/IvaForceRender), the dynamic sink still sees every dynamic instance. |
 | C2 | Struct reinterpret (`Unsafe.As`) | EngineEmissivePatches.cs:34-42,83-86 | `PartModelDynamic.PerInstanceData` — writes `Temperature`@**68**, `TfiThickness`@**72** | KSA/PartModelDynamic.cs:342-353 | ✅ | **none** (struct byte-identical; game use of bytes 68–79 unchanged: `MeshIndirect.vert:82 outTemperature = instanceData.Temperature`) | ✅ mirror struct matches **exactly** |
 | C3 | Typed | EngineEmissive.cs:123,129,159 | `Part.Modules.Get<PartModelDynamicModule>()`; `PartModelDynamicModule.PartModelDynamic` (`required`) | KSA/PartModelDynamicModule.cs:32 | ✅ | none | engine discovery via `PartHelpers.GetAllParts` |
-| C4 | Shader path (read-only) | (effect) — no mod edit | Temperature→emissive LUT logic, formerly `DynamicMeshIndirect.frag`, now `MeshIndirect.frag` under `#ifdef ENABLE_TEMPERATURE` | Content/Core/Shaders/Mesh/MeshIndirect.frag:46-48 (decl: `inTemperature`@loc7, `temperatureLut` binding 9), :297-304 (LUT sample); vert:46-47,81-82 | ✅ | **MOVED** (4693): `DynamicMeshIndirect.frag/.vert` files **removed**; dynamic pipeline now compiles `MeshIndirectVert/Frag` with `ENABLE_TEMPERATURE` (PartModelRenderer.cs:197,209). Both shader files byte-identical 5348↔5402 | ✅ feature still works — game still reads `PerInstanceData.Temperature` @5638 the `temperatureLut` set-0 binding is gone; the sample (`MeshIndirect.frag:296-302`) uses bindless `TEMPERATURE_LUT_SAMPLER` (`Common/TextureSet.glsl:53`, `globalConstants.temperatureLutHandle`, revs 5530/5546); `inTemperature` still loc 7 (`:47-48`). |
+| C4 | Shader path (read-only) | (effect) — no mod edit | Temperature→emissive LUT logic, formerly `DynamicMeshIndirect.frag`, now `MeshIndirect.frag` under `#ifdef ENABLE_TEMPERATURE` | Content/Core/Shaders/Mesh/MeshIndirect.frag:46-48 (decl: `inTemperature`@loc7, `temperatureLut` binding 9), :297-304 (LUT sample); vert:46-47,81-82 | ✅ | **MOVED** (4693): `DynamicMeshIndirect.frag/.vert` files **removed**; dynamic pipeline now compiles `MeshIndirectVert/Frag` with `ENABLE_TEMPERATURE` (PartModelRenderer.cs:197,209). Both shader files byte-identical 5348↔5402 | ✅ feature still works — game still reads `PerInstanceData.Temperature` @5638 the `temperatureLut` set-0 binding is gone; the sample (`MeshIndirect.frag:296-302`) uses bindless `TEMPERATURE_LUT_SAMPLER` (`Common/TextureSet.glsl:53`, `globalConstants.temperatureLutHandle`, revs 5530/5546); `inTemperature` still loc 7 (`:47-48`). **@6067:** the `ENABLE_TEMPERATURE` variant is no longer forward-only: the deferred pre-pass `MeshNormalIndirect.frag` declares `inTemperature`@loc7 (`:32-33`) and adds the LUT heat glow to `GBUFFER_COLOR_TARGET` (`:220-226`) for the main view; forward `MeshIndirect.frag:299-305` still does it for secondary viewports and probes. Both read the same `PerInstanceData.Temperature`, so Engine Emissive needs no change. |
 
 ### Game assets referenced
 
-- **Fragment shaders patched in memory (never on disk):** `Content/Core/Shaders/Mesh/MeshIndirect.frag` and `Content/Core/Shaders/Mesh/MeshIndirectRaytraced.frag`. Matched by **file name** at `ShaderModuleUtils.FromFile` time; `"MeshIndirectFrag"` is also resolved by `ModLibrary` id for the pre-flight check. `MeshIndirect.vert` is **no longer touched at all**.
+- **Fragment shaders patched in memory (never on disk):** `Content/Core/Shaders/Mesh/MeshNormalIndirect.frag` (deferred pre-pass, main-viewport albedo, since 6067), `Content/Core/Shaders/Mesh/MeshIndirect.frag` and `Content/Core/Shaders/Mesh/MeshIndirectRaytraced.frag`. Matched by **file name** at `ShaderModuleUtils.FromFile` time; `"PrePassIndirectFrag"`, `"MeshIndirectFrag"` and `"MeshIndirectRaytracedFrag"` are also resolved by `ModLibrary` id for the pre-flight check. `MeshIndirect.vert` is **no longer touched at all**.
 - **Glass parts are deliberately not painted** — `MeshGlassIndirect.frag` declares `inStateFlags` but ignores it, so windows stay clear.
 - **GPU material buffer** (`GpuMaterialSystem.BigBuffer`) for Kitten Color (no asset path).
 - **Removed assets the mod's design once assumed:** `DynamicMeshIndirect.vert/.frag` (gone, 4693), `ModelEye.frag`, `ModelGlass.frag` (gone, 4745). `ModelTranslucent.frag` is **new** (4747). None are referenced by the current implementation.
@@ -677,17 +715,19 @@ rebuild, which is what recompiles the part pipelines.
     of one `Part` share its paint.
   - **Precision:** 7 bits per channel (128 steps, quantized in sRGB). Not a limitation of the design
     — it is the whole free-bit budget in `StateBitFlag`.
-- 🔶 **The one paint invariant to re-check every game update:** `StateBitFlag` bits **13..30** must
-  stay unused by KSA. Writers to audit: `PartModelModule.UpdateRenderData` and
+- 🔶 **The one paint invariant to re-check every game update:** `StateBitFlag` bits **14..31** (since 6067;
+  13..30 before 6016 took bit 13) must stay unused by KSA. Writers to audit: `PartModelModule.UpdateRenderData` and
   `PartModelDynamicModule.UpdateRenderData` (since 5482: private `PartTreeRenderData.WriteState` /
   `WriteDynamicState` / `WriteGlassState` and the per-full-part dynamic state — see A10). Readers to audit: the `inStateFlags` bit tests in
   `MeshIndirect.frag`, `MeshIndirectRaytraced.frag`, `MeshGlassIndirect(.Raytraced).frag` and
-  `Selected.comp`. At 5018 the game uses bits 0,1,2,3,4,5,6,7,8,9,10 only.
-- 🔶 **Secondary paint anchors:** the `vec3 sampledColor = …;` line in `MeshIndirect.frag` (:114) and
-  `MeshIndirectRaytraced.frag` (:156). If either moves or is renamed, `Enable` fails loudly with a UI
+  `Selected.comp`. At 5018 the game uses bits 0,1,2,3,4,5,6,7,8,9,10 only; at 6067 bits 0..13
+  (`MeshNormalIndirect.frag` also reads the `inStateFlags` bits, up to 12).
+- 🔶 **Secondary paint anchors:** the `vec3 sampledColor = …;` line in `MeshNormalIndirect.frag` (:89 @6067),
+  `MeshIndirect.frag` (:109 @6067) and `MeshIndirectRaytraced.frag` (:158 @6067). If a required one moves or is renamed, `Enable` fails loudly with a UI
   message and rendering falls back to stock — it cannot half-apply.
 - ✅ **Engine Emissive's LUT survived.** The `#ifdef ENABLE_TEMPERATURE` block (with
   `temperatureLut` sampler and `inTemperature`@loc7) is still present in `MeshIndirect.frag`.
+  (@6067 the block is also in the deferred pre-pass `MeshNormalIndirect.frag:220-226`; see C4.)
 - ✅ `GpuMaterialSystem.cs` and `MaterialData` are **unchanged** → Kitten Color's staged Vulkan write
   is still correct.
 - ℹ️ **`PerInstanceData` fields the mod must NOT write (4750→5018 change, still true).**

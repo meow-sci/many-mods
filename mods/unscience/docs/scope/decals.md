@@ -1,11 +1,33 @@
 ---
 type: Game Integration Scope
 title: "Decals (graffiti) — Game Integration Scope"
-description: "No code change. The Graffiti seam is textually unchanged: `RenderTarget.cs` is byte-identical (`ResolveAttachments(CommandBuffer, bool = true)`, NEW `:320`), the flight render region from transparencies through early..."
+description: "Graffiti's game touchpoints: the ResolveAttachments postfix, picking and anchors; the shared ProjectedDecals renderer seams are mapped in docs/upgrade-ksa/mods/shared.md."
 tags: [unscience, scope, game-integration, decals]
 ---
 
 # Decals (graffiti) — Game Integration Scope
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No graffiti code change. The decal renderer (pass seam, scene targets and formats, g-buffer normals, pipeline,
+descriptor sets and GLSL) is `shared/ProjectedDecals`, fixed for 6067 by the shared lane (g-buffer normals via
+`PrePassRenderer.OpaquePrePassData.NormalTextureForSampling`, depth descriptor from `HasStencil` for the D32S8
+main depth since 6035). Its current touchpoints are the ProjectedDecals rows in
+[docs/upgrade-ksa/mods/shared.md](../../../../docs/upgrade-ksa/mods/shared.md) (Renderer and Shaders sections);
+they are not restated here, and the renderer rows 2–8 of the table below are historical (pre-`shared/` line
+numbers). Unscience's own map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
+- **Graffiti's own seam.** `GraffitiPatches` still postfixes `RenderTarget.ResolveAttachments(CommandBuffer
+  inCmdBuffer, bool inResolveDepth = true)` (NEW `KSA.Rendering/RenderTarget.cs:322`; the file changed in 6067,
+  the signature did not) and, in this file, returns on `inResolveDepth: false` (`GraffitiPatches.cs:50-59`), so
+  it records after the final resolve (`Program.cs:5584`) and before `GridPass.Run` (`:5587`). The early
+  colour-only resolve is `:5556`; the editor resolve `:5729` is filtered by `EditorFlag`.
+- **Picking and anchors** (rows 9–11) are unaffected: 5999/6000 moved terrain to `CelestialTerrain`, but the
+  the 6067 review found the graffiti CPU march and its `Celestial` terrain calls unchanged; `Program.ColorFormat` is
+  still `B10G11R11UfloatPack32` (`Program.cs:237`) and `GridFrag` is `DefaultAssets.xml:431`.
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067. In-game
+acceptance (hull, kitten, canopy and terrain decals under deferred shading) is pending.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -263,6 +285,10 @@ folder. It is scanned at startup and on demand via the Rescan button; there is n
 or polling loop. These are mod-authored files, not game assets.
 
 ## Touchpoints
+
+Rows 2–8 describe the decal renderer that now lives in `shared/ProjectedDecals`; their line numbers and
+file names are historical. Current renderer touchpoints: the ProjectedDecals rows in
+[docs/upgrade-ksa/mods/shared.md](../../../../docs/upgrade-ksa/mods/shared.md).
 
 | # | Kind | Mod code | Game member | Decomp path (5438 unless `@5482`) | Status | Notes |
 |---|---|---|---|---|---|---|

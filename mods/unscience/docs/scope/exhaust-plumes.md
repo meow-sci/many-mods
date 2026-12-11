@@ -7,6 +7,29 @@ tags: [unscience, scope, game-integration, exhaust, plumes]
 
 # Exhaust Plumes (pyro) — Game Integration Scope
 
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No code change. Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md). `ExhaustInstance`, `PlumeData`,
+`ExhaustTemplateData`, `GasProperties`, `GasConditions`, `ExhaustBendTarget`, `ExhaustAxialFade`,
+`ExhaustDiamondFade`, `ExhaustSubmission`, `VolumetricExhaustInstance` and `VolumetricExhaustTemplate` are
+byte-identical, and `ExhaustAssets.xml`/`PlumeTrailAssets.xml` are unchanged. Line moves (NEW):
+`Vehicle.AddVolumetricExhaustInstances(Camera camera, VolumetricExhaustRenderer renderer, double frameDeltaTime)`
+`Vehicle.cs:7135`; `VolumetricExhaustRenderer.AddInstance(ExhaustInstance,int)` `:791`, `AddInstance(VolumetricExhaustInstance,
+in…)` `:846`, `AddInstanceCore` `:1032`, `Disabled` `:446` (all unchanged from 5949); `ModLibrary.AllExhaustTemplates`
+`ModLibrary.cs:153`; `RocketNozzle.RecomputeVolumetricExhaustLimits` `:227`, `ComputeMinGasVisibilityDensity` `:261`;
+`Program.OnPreRender` grouping `BeginPlumeGrouping`/`EndPlumeGrouping` `Program.cs:2828-2834`.
+- **Render pass and depth formats (game-owned).** 6035 changed the main offscreen depth from D32 to D32S8 and
+  shrank the volumetric exhaust renderer's own depth target and its two pipelines from `_renderer.DepthFormat` to
+  `VkFormat.D16UNorm` (`VolumetricExhaustRenderer.cs:2146,2322,2333`). Pyro supplies no shader, pipeline or
+  attachment, so it inherits both. `VolumetricExhaust.frag` (`getWorldPosition` now takes
+  `inverseViewProjection`) and `ExhaustRefraction.frag` changed; Pyro edits neither.
+- Standing: `_hasRefractionInstances` is still only reset (`:774`) and read (`:1252,1461,1503`); the Refraction
+  slider stays inert. The 5948 sun-tile and 5458 deep-compositing notes below still apply.
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067. In-game
+acceptance (plumes under deferred shading, Rocky/Bloomin Apply without pipeline validation errors) is pending.
+
 ## KSA 5901 → 5949 verification (2026-11-25)
 
 No code change: every typed, struct, Harmony, reflection and GLSL touchpoint pyro uses is byte-identical or moved

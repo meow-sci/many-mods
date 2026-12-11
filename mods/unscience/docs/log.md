@@ -1,5 +1,11 @@
 # Update log
 
+## 2026-12-11
+* **Create**: [KSA 6067 compatibility review](ksa-6067-compatibility.md) at the bundle root; it is now the current compatibility concept and the 5949 review moves to Historical.
+* **Move**: The old repository's `upgrade-ksa` skill is replaced by the repository-root touchpoint map `docs/upgrade-ksa/mods/unscience.md`; [AGENTS.md](../AGENTS.md), [maintenance rules](maintenance-rules.md) and [FULL_SCOPE](scope/FULL_SCOPE.md) point at it.
+* **Update**: Every scope area, ISSUES, REPOSITORY_INDEX, saves acceptance and the affected library READMEs re-checked against KSA 6067; [decals](scope/decals.md) now points at the shared ProjectedDecals rows instead of restating them.
+* **Delete**: Remaining Wing Walker rows and sections removed from scope, ISSUES, REPOSITORY_INDEX and saves acceptance (one-line pointers kept); Wing Walker lives in `mods/wing-walker/docs/`.
+
 ## 2026-12-09
 * **Update**: [Decals scope](scope/decals.md) notes that the shared decal pass now records before sunbloom.
 * **Update**: [Decals scope](scope/decals.md) notes that decal lighting (cloud shadows, ambient) was fixed in `shared/ProjectedDecals`.

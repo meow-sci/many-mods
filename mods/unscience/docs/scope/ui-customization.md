@@ -1,11 +1,34 @@
 ---
 type: Game Integration Scope
 title: "UI / Customization Mods — Game Integration Scope"
-description: "No code change; one risk needs live re-verification."
+description: "You Didn't See Anything, skittles and Kitchen Sink UI/capsule-glass seams; KSA 6067 restored the capsule-glass filter (Compose* signature) and noted the GaugeCanvas.IsVisibleInAll refactor."
 tags: [unscience, scope, game-integration, customization]
 ---
 
 # UI / Customization Mods — Game Integration Scope
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
+- **Capsule glass (kitchen-sink), fixed by F2.** 6016 added `bool inReceivesReflectionProbe` to
+  `PartTreeRenderData.Compose`/`ComposeDynamic`/`ComposeGlass` (NEW `:2308/2215/1959`); the shared
+  `PartRenderFilter` overload array missed, so the filter did not install and See Inside Capsule could not hide
+  the capsule windows. The array now lists five parameters (see
+  [pixel-grids-and-render](pixel-grids-and-render.md#ksa-5949--6067-verification-2026-12-11)). The window model
+  keys are unchanged.
+- **GaugeCanvas refactor (F5).** `GaugeCanvas.IsContextVisible()` (NEW `GaugeCanvas.cs:238`) now returns the
+  static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (`:243`), shared with the new per-component
+  `GaugeComponent.IsContextVisible`. YDSA does not patch either; only Iron Man's flight-computer transpiler
+  moved there (see [iron-man](iron-man.md)). YDSA's gauge seams (`OnDrawUi` `:715`, `OnDrawUiFinal` `:1400`,
+  `DebugTitle` window ID `:354`, `AllCanvases` `:181`) and the `Program` `DrawUI` gate counts are unchanged
+  (table below refreshed @6067).
+- **New non-gauge windows (live note, cosmetic).** The Mission Planner (`VehicleMissionPlannerWindow`),
+  Destinations (`DestinationRegistryWindow`, `Program.cs:3661`) and Comms windows are ordinary windows, not
+  gauges, so Hide Gauges does not hide them; `ApplyTints` runs after the gate.
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067. In-game
+acceptance (See Inside Capsule, F2 with the new windows open) is pending.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -36,6 +59,7 @@ handling: see [saves](saves.md).
 - **Capsule glass (kitchen-sink).** `PartRenderFilter` `Compose*` and the reflected batch fields are unchanged
   under 5939 (`Compose`/`ComposeDynamic`/`ComposeGlass` OLD `:1381/1284/1049` → NEW `:2296/2199/1939`); the
   capsule window model keys are still `CoreCommandAAssets.xml:76,92` (only a connector X position changed).
+  (Superseded @6067: the `Compose*` signatures gained `inReceivesReflectionProbe`, F2, see the 6067 section.)
 
 [5949 review](../plans/KSA_5949_UPGRADE.md).
 
@@ -79,13 +103,13 @@ Menu-bar and native world-overlay generation are excluded from the retained wind
 
 | Integration surface (CURRENT decomp) | Contract / update risk |
 |---|---|
-| `KSA/Program.cs:2503,2508` — `OnFrame` UI gates | Exactly two targeted `get_DrawUI` calls; fail patch installation if the expected shape changes |
-| `KSA/Program.cs:3452` — `OnDrawUiThreadSafe` guard | Exactly one targeted `get_DrawUI`; other game reads keep F2 semantics |
+| `KSA/Program.cs:2710,2715` @6067 — `OnFrame` UI gates | Exactly two targeted `get_DrawUI` calls; fail patch installation if the expected shape changes |
+| `KSA/Program.cs:3691` @6067 — `OnDrawUiThreadSafe` guard | Exactly one targeted `get_DrawUI`; other game reads keep F2 semantics |
 | `KSA/Program.cs` — `PrepareImGui(double)` | Prefix installs native context hooks before `NewFrame`, retrying context readiness; hook failures leave native F2 gates in effect |
-| `KSA/Program.cs:3733` — `DrawMenuBar(IGameViewport,int)` | Suppress native menu bar during hidden-UI retention |
-| `KSA/Universe.cs:1808` — `OnDrawUi(IGameViewport)` | World overlays remain hidden |
-| `KSA/GaugeCanvas.cs:694,1376` — `OnDrawUi`, `OnDrawUiFinal` | Exclude stock gauges on request; prevent gauge edit handles/overlays from reviving |
-| `KSA/GaugeCanvas.cs:342,632` — title / `DebugTitle`; `AllCanvases` | Stable canvas ID resolves runtime `DisplayName###GaugeCanvas_N`; never hardcode runtime numeric IDs |
+| `KSA/Program.cs:3973` @6067 — `DrawMenuBar(IGameViewport,int)` | Suppress native menu bar during hidden-UI retention |
+| `KSA/Universe.cs:1959` @6067 — `OnDrawUi(IGameViewport)` | World overlays remain hidden |
+| `KSA/GaugeCanvas.cs:715,1400` @6067 — `OnDrawUi`, `OnDrawUiFinal` | Exclude stock gauges on request; prevent gauge edit handles/overlays from reviving. 6067's `IsContextVisible` → static `IsVisibleInAll` (`:238-243`) is not patched by YDSA. Non-gauge windows (Mission Planner, Destinations, Comms) are not affected by gauge exclusion |
+| `KSA/GaugeCanvas.cs:354,181` @6067 — title / `DebugTitle`; `AllCanvases` | Stable canvas ID resolves runtime `DisplayName###GaugeCanvas_N`; never hardcode runtime numeric IDs |
 | `Brutal.ImGuiApi.Internal` context/window pointers and context hooks | Match game-shipped ImGui layout/ABI; delegates must remain rooted until hook removal |
 | Actual ImGui `ViewportId`, main viewport ID, window draw lists and viewport draw data | Independent OS window selection; KSA scene-camera `ViewportRegistry` is unrelated |
 | Window input/navigation ownership and per-frame draw-list filtering | Hidden windows must not intercept input; restore only mod-owned suppression on disable/unload |
@@ -334,7 +358,7 @@ opaque medium capsule windows, reveal native interiors, and retain existing nati
 
 | Dependency | Contract |
 |---|---|
-| `PartRenderFilter.RegisterStaticModel` → `PartTreeRenderData.Compose` shared prefix/postfix | OR a model-scoped predicate with existing full-part owners in the same range compaction. Static instance/dent lists compact together; cached batches and native meshes stay unchanged. No extra Harmony target or reflection lookup. |
+| `PartRenderFilter.RegisterStaticModel` → `PartTreeRenderData.Compose` shared prefix/postfix (five-parameter overload since 6067: `(ref readonly double4x4, bool, bool inReceivesReflectionProbe, IViewport, int)`, `PartTreeRenderData.cs:2308`; F2) | OR a model-scoped predicate with existing full-part owners in the same range compaction. Static instance/dent lists compact together; cached batches and native meshes stay unchanged. No extra Harmony target or reflection lookup. |
 | `PartModel.Template.Id` (`TemplateDataBase.Id`) | Exact ordinal IDs `CoreCommandA_Subpart_MediumCapsuleWindowA_Model` and `CoreCommandA_Subpart_MediumCapsuleWindowB_Model`; never match a full-part/instance name or substring. Those are ordinary static models, with `RayTracing.Disabled` default, in `Content/Core/CoreCommandAAssets.xml:55-72` (model IDs at `:56`, `:68` @5638; rev 5542 only swapped the capsule box colliders for a host-only convex-hull collision atlas). Hull/crew doors are distinct model IDs and remain native. |
 | `IvaForceRender.SetRequired(owner, bool)` | Global interior requirement OR-ed with the existing user preference; changes loaded/new `PartModelModule.Template.Internal` flags through existing helper. Final release restores flags; unpatch clears all requirements. `ShadowProxy` templates remain untouched. Editor visibility now follows the same effective switches; the independent per-compose reveal was removed on 5801. |
 | Existing `PartModelGlass` / `ComposeGlass` / main-view glass pass | `CoreIVASpaceA_Subpart_MediumCapsuleAWindowGlass_Model` in `CoreIVASpaceAAssets.xml:20-26` remains submitted natively. Cabin model is `Internal=true`, `RayTracing.Enabled`; native ray blocker is `ShadowProxy` (`:29-44`). No glass material/shader/opacity edits or ray tracing pipeline changes. |

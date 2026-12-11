@@ -53,33 +53,9 @@ Production-adapter cancellation and unchanged legacy/missing record behavior are
 completed native pose/motion save/load still requires in-game acceptance.
 [Integration](doh-placement.md) · [acceptance](../plans/saves-acceptance.md#doh-click-to-spawn).
 
-## Wing Walker
+## Wing Walker (moved out)
 
-Editor duplication follow-up: selecting/picking up an external mount, starting a gizmo move or
-copying a subtree releases its external crew through `Vehicle.SetSeatCrew` with a zero hash and
-the editor's native vehicle ID/launch status. Native history is synchronized before mutation and
-marked afterward. The resulting assignment and roster state remain native-owned; no sidecar,
-schema change or durable guard state is added. Selection state is local to each input callback,
-so reset/load/unload cannot retain a prior scene's targets. Restored native assignments encounter
-the same copy guard. Actual empty `IVASeat.GetSaveData` emits no stale crew record; occupied-seat
-save/load and native undo/redo/mission bookkeeping remain acceptance work.
-
-KSA saves the native part and template ID, `IVASeatData`, crew roster, tanks and life-support
-state. The template selects seated or standing posture; no Wing Walker sidecar or participant is
-needed. The helmet/standing appearance scope, weak animation markers and diagnostics are transient;
-the appearance fix adds no flags or settings. The beach chair and leather strap art replace
-visual references and collider data, retaining both part IDs and all five subpart IDs/keys in the
-same order (including the EvaDoor module). The Capsules tag is static template metadata; native positional module matching and save format remain intact. Repeated A–B–A
-native load, crew, resources and unload acceptance remain pending; see [plan](../../../wing-walker/docs/plans/WING_WALKER.md).
-
-The chair cost/appearance update changes only GLB geometry, coarse picking proxies and the three
-fabric/PBR PNG contents/dimensions. The square foil frame retains the native material/UV patch;
-all part/subpart/mesh/material IDs, native render/module keys, five placement slots, XML mechanics
-and native save records remain stable. No sidecar, reset/replay state or migration is added.
-Old craft resolve the simpler art through the same asset references; native crew, resources and
-history retain ownership. Repeated native scene load remains an acceptance item.
-The stronger dingy chair-fabric pass changes only the existing three PNG pixels; no state, settings,
-native references or migration is introduced.
+Wing Walker is its own mod; its save notes live in `mods/wing-walker/docs`.
 
 ## You Didn't See Anything
 
@@ -171,6 +147,22 @@ IDs/versions change. Graffiti native-save reset uses the ownership-aware GPU cle
 shutdown, with unchanged decal capture/replay. Shutdown hook/device guards are runtime-only.
 
 [Evidence and native acceptance](../plans/DOH_DESPAWN_5801_FOLLOWUP.md).
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No participant ID, version or payload changed, and no save hook target moved: the solution builds against
+6067 and `saves.tests` and `world-saves.tests` pass in the game-free run. Nothing has run in game. Overall
+review: [ksa-6067-compatibility](../ksa-6067-compatibility.md). Two live risks remain open:
+
+- **RISK-C: swap reset order (6037).** `Program.SwapSystem` (`Program.cs:1970`) now runs
+  `JobSystems.WaitAll()` and then `StreamingUploader?.CancelAndDrain()` before the device wait and teardown.
+  Unscience's `SwapSystem` prefix (the joined participant reset) therefore runs before KSA cancels and drains
+  pending streamed uploads. Harmless on review (participants hold no streaming-uploader work), but confirm on a
+  live system switch with a sidecar.
+- **RISK-D: comms `RequireSignal` (6054).** `GameRules.RequireSignal` defaults to `true` (`GameRules.cs:13-14`),
+  so a save written before 6054 loads with signal required. Uncrewed probes without signal lose full control
+  authority (see [vehicle-physics](vehicle-physics.md)). This is native rule state; no unscience sidecar stores
+  or overrides it. Confirm in game that mod-driven uncrewed vessels on old saves behave as before.
 
 ## KSA 5901 → 5949 verification: star-system switching (2026-11-25)
 

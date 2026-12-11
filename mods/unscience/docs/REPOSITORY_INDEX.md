@@ -15,9 +15,32 @@ This document serves as a comprehensive index of all mods and libraries in this 
 
 > **Game integration scope:** for how each feature plugs into KSA (Harmony patches, reflection, game types, shaders, assets) and how to check what a game update breaks, start at [`scope/FULL_SCOPE.md`](scope/FULL_SCOPE.md) and its master index [`scope/game-integration-surface.md`](scope/game-integration-surface.md). Keeping `scope/` current is mandatory — see [`AGENTS.md`](../AGENTS.md).
 
-## KSA 5949 compatibility and discovery
+## KSA 6067 compatibility and discovery
 
-Current baseline: **2026.11.25.5949**, previous **2026.11.16.5901**. Full evidence, old/new game
+Current baseline: **2026.12.7.6067**, previous **2026.11.25.5949**. Review, fixes and live risks:
+[6067 compatibility review](ksa-6067-compatibility.md); game touchpoint map:
+[`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md).
+
+| Projects | Upgrade responsibility |
+|---|---|
+| ksa-abstractions.lib (`PartRenderFilter`) | Exact `Compose*` overload array has five parameters (6016 `inReceivesReflectionProbe`); `RemapSelected` keeps 5955 selection outlines valid after compaction |
+| humble-arteest.lib | Paint bits 14..31 (`PaintBitShift = 14`, above 6016 `RECEIVES_REFLECTION_PROBE` bit 13); paints the 6041/6042 deferred pre-pass `MeshNormalIndirect.frag` plus forward `MeshIndirect.frag` (and optional raytraced) |
+| free-fallin.lib | Fourth, required projection target `ModelNormal.frag` (6042 main-view pre-pass) |
+| iron-man.lib / iron-man-flight.tests | Flight-computer transpiler targets `GaugeCanvas.IsVisibleInAll`; early equipment skips the kitten's own reflection probe |
+| thug-life.lib | Skips the followed vessel's reflection probe; stops drawing (logs once) if MSAA sample count or depth format changes |
+| pebbles.lib | Borrows `GroundClutterRenderer.PlanetSparseTextures[body]` (5973-5977); `ShaderKeys` transpiler gives source-colour variants their own 6033 shader-cache key |
+| hot-pursuit.lib | `FitToGame` fits feed sizes inside the main viewport (`ViewportEx.FitWithin`, 6021) |
+| blinky.lib | No re-ignite while 6054 control authority is `AttitudeOnly`/`UploadedBurnsOnly` |
+| beverage-cooler / beverage-cooler.native-tests | `MaxMeals="12"` keeps 12 meals after the 5991 meal-density change; the native test reads it from the decoded template |
+| ksa-upgrade.tests | `Ksa6067Checks` real-DLL seam pins (fails at the first check against 5949) |
+
+Sidecar IDs/versions are unchanged. The build has 0 warnings and all 22 game-free suites pass; native game
+acceptance is pending. Live risks: Blinky behind decouplers (RISK-A), swap reset order (RISK-C),
+`RequireSignal` on old saves (RISK-D); see [ISSUES](ISSUES.md).
+
+## KSA 5949 compatibility
+
+Previous baseline: **2026.11.25.5949**, from **2026.11.16.5901**. Full evidence, old/new game
 seams, managed checks and native acceptance: [upgrade review](plans/KSA_5949_UPGRADE.md).
 
 | Projects | Upgrade responsibility |
@@ -44,7 +67,6 @@ Previous baseline: **2026.11.16.5901**, from **2026.11.10.5801**: [upgrade revie
 | iron-man.lib / iron-man.tests / iron-man-flight.tests | `IronManStaleConnectorGuard` keeps owned anchor connections through native `DropStaleConnectors`; RCS invalidation runs the pending recompute before the new Zero reset |
 | you-didnt-see-anything.lib / tests | Crew Clock window hidden with the GameTime gauge |
 | ksa-upgrade.tests | `Ksa5901Checks` real-DLL seam pins; free-fallin live shaders found via the build-time KSAFolder |
-| wing-walker / wing-walker.native-tests | Native `<Control />` on both mounts (5823 per-zone crew control); three-argument animation surface with `loop = true` default |
 | sphinx.lib | Comment/scope only: static pipeline now 9 sets |
 
 Sidecar IDs/versions are unchanged. All 23 managed suites and the 19-case startup harness pass;
@@ -139,7 +161,7 @@ Tests do not initialize KSA's native renderer.
 
 ### [ksa-abstractions.lib](../ksa-abstractions.lib)
 Shared library with common abstractions used across multiple mods. Provides utility classes and base functionality.
-`ISubmod`, `SubmodUI` and `HotkeyGuard` are compiled in from [`shared/KsaAbstractions`](../../../shared/KsaAbstractions/README.md) (repository root), which Wing Walker also compiles into its own assembly.
+`ISubmod`, `SubmodUI` and `HotkeyGuard` are compiled in from [`shared/KsaAbstractions`](../../../shared/KsaAbstractions/README.md) (repository root).
 - `VehicleProvider` — get all vehicles or the controlled vehicle from `Universe.CurrentSystem`
 - `GameSaveProvider` — `CanSaveNow` + `TryMakeSave(name)` around KSA's built-in save path (`SaveName.TryAccept` → `UncompressedSave.Make`), so mods write saves exactly like the GAME SAVES window; used by save-yourself
 - `CelestialProvider` — get all celestial bodies (`Celestial`) or all orbiters (`IOrbiter`) from `Universe.CurrentSystem`
@@ -499,8 +521,7 @@ the visible triangle count; no Core textures are copied.
 
 ### Wing Walker (moved out)
 
-Wing Walker (External Seat, Standing Mount) is now its own top-level mod, [`mods/wing-walker`](../../wing-walker/README.md),
-released as `wing-walker-1.N.0`. unscience no longer references or ships it.
+Wing Walker is its own top-level mod, [`mods/wing-walker`](../../wing-walker/README.md); unscience no longer ships it.
 
 ### [beverage-cooler.native-tests](../beverage-cooler.native-tests)
 
@@ -837,7 +858,7 @@ The previous integration baseline was KSA **2026.9.10.5438**, compared with **20
 
 ## KSA 5707 upgrade
 
-The current integration baseline is KSA **2026.10.25.5707**, compared with **2026.10.19.5638**.
+The 5707 integration baseline was KSA **2026.10.25.5707**, compared with **2026.10.19.5638**.
 [Upgrade evidence and native acceptance](plans/KSA_5707_UPGRADE.md) covers the full suite. Build and
 all 19 managed suites pass (including new real-KSA.dll metadata checks); in-game acceptance is pending.
 
@@ -921,3 +942,8 @@ constructor reaches the private seam Iron Man patches, Pebbles' material-binding
 binding method, and the static color pass skips null pipelines.
 The 5801 metadata checks also verify kitten animation phase fields and that the pose hook follows
 native locomotion/condition selection, alongside the per-kitten ownership/save regression suite.
+`Ksa6067Checks` pins the current baseline: the five-parameter `Compose*` overloads and `SelectedInstances`,
+the reflection-probe state bit below the paint shift and the deferred pre-pass shaders, `GaugeCanvas.IsVisibleInAll`,
+Pebbles' sparse-texture constructor and shader-cache key, reflection-probe viewports, `ViewportEx.FitWithin`,
+control authority and `HabitatTemplate.MaxMeals`. Run against the 5949 DLL (`KSA_DLL_DIR`) it fails at the first
+check (negative control).

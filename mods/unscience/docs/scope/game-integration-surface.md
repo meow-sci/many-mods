@@ -24,7 +24,10 @@ mechanics are inherited. Stable `Body`, `Lid`, `LidCollider` slots use custom Me
 MeshView/PbrMaterial content, with a shared identical mechanical lid Ref. `KeyframeAnimationModule`
 binds the first animation clip through an animated Hinge ancestor to unanimated Lid/LidCollider
 nodes; ShowDeployRetract=false exposes Actuate. Root `HabitatTemplate` stores 30 L (12 meals+2
-scrubbers), with native passage/access rules. KSA's PartInstance, HabitatData and
+scrubbers), with native passage/access rules. **6067:** 5991 packs meals 10x denser
+(`Habitat.ComputeFullLoad` = min(`MaxMeals`, floor(StorageVolume*0.25714284/6e-5)), so 30 L would
+hold 128); the `Supplies` habitat now sets the new `HabitatTemplate.MaxMeals="12"` attribute
+(`KSA/HabitatTemplate.cs:27`, `KSA/Habitat.cs:217-234` @6067) to keep 12 meals + 2 CO2 canisters. KSA's PartInstance, HabitatData and
 KeyframeAnimationData own durable state. Native CPU checks cover parser/family/capacity/serialization;
 rendering, contacts and full-world acceptance remain pending. `PartModel.Get` globally caches by
 component Key alone, so all twelve render keys are namespaced and unique, including both finishes and foil.
@@ -38,37 +41,10 @@ coverage and a closed shell/foil seam protect against backface-culling holes. Na
 `BucketType` groups statistics rather than upscaling maps. The reported FPS cause remains unprofiled.
 [Complete asset/type contracts](beverage-cooler.md).
 
-## Wing Walker (5801)
+## Wing Walker (moved out)
 
-Editor crew duplication is guarded by `VehicleEditor.OnMouseButton(GlfwWindow, GlfwMouseButton,
-GlfwButtonAction, GlfwModifier)` prefix/postfix and private static `PartCloner.Gather(Part,uint)`
-prefix. Selection/pickup/gizmo start unassign affected external seats; pre-copy capture also covers
-crew reassigned after selection. `Vehicle.SetSeatCrew` with zero hash plus native history APIs
-preserve roster/save ownership. Exact active-tree/subtree references exclude stock, unrelated,
-stale and disposed targets. Thirty-two production checks, actual 5801 signatures/empty-seat save
-behavior and the full build pass; native symmetry/undo/redo/load acceptance remains pending.
-[Evidence](../../../wing-walker/docs/plans/WING_WALKER.md#editor-crew-duplication-follow-up).
-
-`SuperMeshRenderSystem.ClearBuckets(IViewport)` postfix submits noncontrolled and editor external
-seats; native controlled/portrait paths remain in charge. Exact Harmony targets also include
-`IVASeat.UpdateSeatedRenderable(IViewport, int, double, ref readonly double4x4)`, public
-`KittenRenderable.UpdateRenderData(IViewport, int, double, float4x4, double3, double3, in LocomotionState, in KittenAnimInputs)` and
-`IVASeat.GetSeatedModelPointAsmb(in float3, double)`, `KittenEva.BoardVehicle(Vehicle, EVADoor)`
-and `Vehicle.AddCrew(KeyHash, string, string)`. Boarding scopes the exact aligned seat and uses
-native `Vehicle.SetSeatCrew` after duplicate, stale and occupied checks, avoiding ambiguity from
-repeated part runtime IDs; suit return and the remaining boarding path stay native. The public render
-patch scopes helmet and ear pose for both external parts and an immediate ground idle for standing;
-five private appearance fields are name/type-checked and temporary changes restored. Native head
-masking, War Paint visor gating and seat-owned MMU remain intact. Native part IDs, custom beach chair/strap atlases, native gold foil material, Capsules tags, habitat, tanks,
-`CrewSeat` and `EVADoor` are inventoried in [Wing Walker](../../../wing-walker/docs/scope/wing-walker.md). Earlier solution, fixture, XML and distribution checks passed. The appearance fix passes the focused
-and full solution builds, distribution check and 5801 native signature/CPU animation probe; the
-updated production fixture passes, while in-game visual acceptance remains pending.
-The chair art uses four-sided foil-frame beams, dingier heavily weathered webbing and a separate coarse
-MeshView proxy: 1,028 visible/96 picking triangles, with an 84,160-byte geometry-only GLB.
-`check-chair-assets.py` enforces geometry/vertex/texture budgets, three stable mesh
-IDs, one primitive each, identity nodes, native streams, planar frame normals, native-scale UVs inside the Core
-foil patch and proxy bounds. Three 256px maps remain external; no images/materials are embedded in
-the chair GLB. Native XML, crew/life support, collider and save identities are unchanged.
+Wing Walker is the top-level mod `mods/wing-walker` (left unscience in 6c35ecf); its game surface is in
+[its scope](../../../wing-walker/docs/scope/wing-walker.md).
 
 ## You Didn't See Anything — F2 window retention (5801)
 
@@ -226,11 +202,11 @@ development project. Complete signatures, direct APIs, save format and native ac
 | `IronManSubmod.IsConfigured/IsEnabled`; `KittenEva.ControlMode/SetControlMode`; `Vehicle.SetControlPart` | Full EVA/Iron Man mode switching; editor support independent of flight, valid EVA control-selection restoration | Actual production submod lifecycle fixture; queued transitions and native mode restrictions. See [flight modes](../plans/iron-man/FLIGHT_MODES.md). |
 | `Vehicle.TeleportToLocation`; static `GetInitialKinematicStateForLocation`; `Vehicle.InitialKinematicState` | One guarded call-site adapter: active Iron Man kittens receive head-up surface placement with transformed full bounds, preserving native terrain/launchpad/orbit/event logic | Exact signatures and one-call IL guard; managed bounds/frame/rates/queue/isolation checks. General teleport and other helper callers untouched. See [surface teleport](../plans/iron-man/SURFACE_TELEPORT.md). |
 | `Vehicle.Helm2Body` (was `Ctrl2Body` before 5638); private `Vehicle.UpdateNavBallMarkers` + field `_navBallMarkerData`; private `OrbitController.GetFrame2Ecl/EditorOnScroll`; `ThrusterController.RecomputeDynamicData/ManualControlMap`; `ThrusterControllerGlobalState` | Enabled Iron Man rocket helm (flight computer derives Tnm/Ctrl from it @5638), navball thrust marker in the live helm for enabled kittens, upright editor view/pan, geometric root-backpack RCS maps | Getter/camera/navball postfixes and guarded pan/map transpilers; explicit control choices preserved. Authority cache reset to all-zero `default` at joined membership changes (5638 frame-change gate). Navball hook logs and skips if missing. See [orientation](../plans/iron-man/ORIENTATION.md). |
-| `GaugeCanvas.IsContextVisible`; `GaugeButtonFlightComputer.IsDisabled/PackData`; closed base `Vehicle.IsFlightComputerDisabled<Enum>` | Three guarded transpilers select vessel gauges + native policy for enabled kittens, preserve remaining context/target/burn/engine gates | Actual Harmony fixture checks; no generic-method patch or saved UI changes. See [flight-computer research](../plans/iron-man/FLIGHT_COMPUTER.md). |
+| static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (6067; was `GaugeCanvas.IsContextVisible`, which now delegates to it, as does `GaugeComponent.IsContextVisible`); `GaugeButtonFlightComputer.IsDisabled/PackData`; closed base `Vehicle.IsFlightComputerDisabled<Enum>` | Three guarded transpilers select vessel gauges + native policy for enabled kittens, preserve remaining context/target/burn/engine gates. Since 6067 the EVA context rule also reaches per-component gauge visibility (same per-context rule) | Actual Harmony fixture checks; no generic-method patch or saved UI changes. **6067:** the old target had 0 `isinst KittenEva` anchors and rolled back the whole submod; the transpiler targets `IsVisibleInAll` (`KSA/GaugeCanvas.cs:243` @6067) and still requires exactly 2 replacements. See [flight-computer research](../plans/iron-man/FLIGHT_COMPUTER.md). |
 | `FlightComputer.AttitudeFrame/AttitudeTrackTarget/CustomAttitudeTarget/RollMode/AngleDeadband/RateLimit`; `ActiveControlSystem.X/Y/Z` | Expanded disable/unload settings restoration and native actuator readout | Typed, managed snapshot checks; burn progress/telemetry untouched. |
 | `VehicleUpdateState.PrepareFromVehicle`; `ReadOnlyVehicle`, `IsKitten` | Per-instance ordinary-vessel worker routing | Managed gating passes; character servos, collision/failure branches and flight require native acceptance. |
 | `KittenEva.OnKey/ProcessInput`; original `Vehicle.OnKey/ProcessInput` | Conditional prefixes + reverse base dispatch; enabled Iron Man keyboard prefix at `Priority.First` before EVA action prefixes | Actual Harmony dispatch/coexistence checks; inactive kittens pass through. Purr2D2's companion worker guard respects `VehicleUpdateState.IsKitten == false`. |
-| `Vehicle.UpdateRenderData`; `PartModelRenderer.UpdateRenderData`; `Program.VehiclesInFrame` | Early equipment upload / suppress late duplicate base; live nonvirtual base call preserves other mods | Actual Harmony render-order/coexistence checks; native multi-viewport acceptance pending. |
+| `Vehicle.UpdateRenderData`; `PartModelRenderer.UpdateRenderData`; `Program.VehiclesInFrame` | Early equipment upload / suppress late duplicate base; live nonvirtual base call preserves other mods. **6067:** skipped for a `ViewportType.ReflectionProbe` viewport whose camera `Following` is that kitten (6016 probes exclude the followed vessel) | Actual Harmony render-order/coexistence checks plus the probe-skip fixture/check in iron-man-flight.tests; native multi-viewport acceptance pending. |
 | `SuperMeshRenderSystem.ClearBuckets(IViewport)` (per-view since 5482); `KittenEva.Renderable`; editor assembly matrix | Existing character inserted into editor render phase | Bucket-clear/prepass ordering is load-bearing; no shader or allocation changes. |
 | `VehicleEditor.OnFrame/OnMouseButton/OnKey/UpdateSelected/DeletePart/SetFocusedTree`; private `DuplicateHighlightedPart/RequestNewVehicle/FinalizeNewVehicle` | Protect EVA root while preserving accessory editing | String-method watchlist, entry/exit behavior and UI native checks. |
 | `VehicleSaveData.Create(string,PartTree)`; `Character` | Preserve authored live kitten blueprint metadata | Empty-editor spawning still creates plain Vehicle. |
@@ -257,10 +233,12 @@ Single consolidated lookup of every game-side touchpoint (KSA.* types + risk-bea
 Brutal.*/RenderCore.* members) across all unscience mods, aggregated from the per-area `scope/`
 files. Use it on every KSA update to find which mods a changed game member puts at risk.
 
-**Verification baseline:** KSA **2026.11.25.5949**, compared with **2026.11.16.5901**
-(the supplied PREVIOUS tree and prior recorded baseline). Revisions 5902–5948 are logged; 5949 is not.
-Current evidence and acceptance: [KSA_5949_UPGRADE](../plans/KSA_5949_UPGRADE.md); [IVA switch follow-up](../plans/IVA_VISIBILITY_SWITCHES.md) removes the unconditional editor render hook.
-Prior spans: [KSA_5901_UPGRADE](../plans/KSA_5901_UPGRADE.md), [KSA_5801_UPGRADE](../plans/KSA_5801_UPGRADE.md), [KSA_5707_UPGRADE](../plans/KSA_5707_UPGRADE.md).
+**Verification baseline:** KSA **2026.12.7.6067**, compared with **2026.11.25.5949** (the PREVIOUS
+tree). Current evidence: [6067 compatibility review](../ksa-6067-compatibility.md) and the
+[6067 summary](#6067-verification-summary) below; the repository-wide touchpoint map for this mod is
+[docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md). In-game acceptance of
+the 6067 fixes is pending (nothing ran in the game).
+Prior spans: [KSA_5949_UPGRADE](../plans/KSA_5949_UPGRADE.md), [KSA_5901_UPGRADE](../plans/KSA_5901_UPGRADE.md), [KSA_5801_UPGRADE](../plans/KSA_5801_UPGRADE.md), [KSA_5707_UPGRADE](../plans/KSA_5707_UPGRADE.md).
 Native game acceptance remains pending. Dated historical rows retain their original line citations;
 the current summary and owning area updates below supersede their compatibility status.
 The [October 25 startup follow-up](../plans/KSA_5638_UPGRADE.md#startup-follow-up-2026-10-25)
@@ -288,14 +266,16 @@ Native updated-build coexistence with purr2d2 remains unverified.
   now fails loudly instead of silently if its anchor moves).
 - **Re-verify the 🔶 standing invariants.** These are facts about the game that no symbol lookup and
   no compile can check, and each one fails silently:
-  - `PerInstanceData.StateBitFlag` bits **13..30** must remain unused by KSA (humble-arteest Vehicle
-    Paint) — see `KSA.PartModel` below and [`character-and-materials.md`](character-and-materials.md).
+  - `PerInstanceData.StateBitFlag` bits **14..31** must remain unused by KSA (humble-arteest Vehicle
+    Paint; moved from 13..30 @6067 because 6016 took bit 13 for `RECEIVES_REFLECTION_PROBE`) — see
+    `KSA.PartModel` below and [`character-and-materials.md`](character-and-materials.md).
   - ~~**`[StarMapAllModsLoaded]` still fires before `ModLibrary.Bind()`**~~ — retired @5638 with
     parts-now, which reserved shared mesh-buffer headroom between the two (U1–U7). See the parts-now
     stub in [`part-editor-and-robotics.md`](part-editor-and-robotics.md).
 - **Watch the Harmony keystones** that fan out to many mods: `Universe.ExecuteNextVehicleSolvers`,
   `GameSettings.OnKeyAll` (HotkeyGuard), the shared `PartTreeRenderData.Compose*` render filter
-  (`PartRenderFilter`; replaced the removed `*Module.UpdateRenderData` prefixes @5482), the private
+  (`PartRenderFilter`; replaced the removed `*Module.UpdateRenderData` prefixes @5482; its exact
+  overload array is 5 parameters since 6067; the green 6067 build hid a runtime install failure when 6016 added one), the private
   `PartTreeRenderData.WriteState/WriteDynamicState` paint seams, `PartModelRenderer.UpdateRenderData`, and the `VehicleProvider` enumeration
   chain — one change here breaks several mods at once.
 
@@ -317,8 +297,10 @@ Compiled and managed-checked; native acceptance of the main integration remains 
 | `GroundClutterRenderer.RebuildFrameResources`, `Dispose` | postfix / prefix | Retained-original pipelines and renderer recreation |
 | `ClutterEcotypeRenderData.RebuildFrameResources` | prefix/finalizer | Exact owned material binding context |
 | `ClutterEcotypeRenderData.SortMaterialIds`, `CreateColorRenderer`, `CreateDepthPrePassRenderer`, `CreateDepthNormalPrePassRenderer` (5707), `CreateShadowDepthRenderer` | transpilers (`Runtime/ClutterMaterialBindings.cs`) | Exactly one `GroundClutterRenderer.MaterialBuffer` getter or `GetMaterialIndex` call per method; ksa-upgrade.tests requires this list to equal every binding method in KSA.dll |
-| `ShaderReference.CompileVariantWithCustomOptions` | prefix | Private source-color `ClutterSolidFrag` adaptation only |
+| `ShaderReference.CompileVariantWithCustomOptions` | prefix | Private source-color `ClutterSolidFrag` adaptation only; since 6033 it runs only on a clutter shader-cache miss (next row) |
+| private `ClutterEcotypeRenderData.SetCachedShader(SimpleGraphicsPipeline, Device, string, PipelineFlags, bool, bool)` → `new GroundClutterRenderer.ShaderKey(string, PipelineFlags, bool alphaToCoverage, bool prePassNormals)`; `TryGetShader`/`AddShader`/`ClearShaderCache` (6033) | `Runtime/ClutterHooks.cs` transpiler `ShaderKeys` (6067) | Replaces the single `ShaderKey` ctor site with `NewShaderKey`, keyed `Pebbles/SourceColor/ClutterSolidFrag` while the thread-static context has source-colour materials and id == `ClutterSolidFrag`, so stock and Pebbles variants never share a cached module. Throws unless exactly one ctor site. Stock `ClearShaderCache` (dispose) frees ours. `KSA/ClutterEcotypeRenderData.cs:670`; `KSA/GroundClutterRenderer.cs:197-207,479-489` @6067 |
 | Public constructors of `GroundClutterPlacementData`, `ClutterEcotypeRenderData`, `ClutterEcotypePhysicalData`, `ClutterCubeCellGrid`, `GroundClutterGpuResources` (5919), `ClutterViewResources`, `SimpleVkMeshAtlas` | prefixes | Reachable partial-construction ownership capture |
+| `ClutterEcotypePhysicalData(..., GroundClutterPlacementData, ClutterSparseTextures sparseTextures)` (5973-5977 trailing arg); `GroundClutterRenderer.PlanetSparseTextures : Dictionary<KeyHash, ClutterSparseTextures>` (filled by `PopulatePlanetData`) | `Runtime/ClutterResources.cs` (Build) | Replacement physical data borrows `Owner.PlanetSparseTextures[body.Hash]` like stock ecotypes and throws if absent; renderer-owned, so `ClutterRetirement` does not walk it. `KSA/ClutterEcotypePhysicalData.cs:272`; `KSA/GroundClutterRenderer.cs:381,552-569` @6067 |
 | `CelestialTemplate.GroundClutterReference`, ecotype/object/LOD/material references; renderer `PlanetPlacementData`, `PlanetEcotypeRenderData`, `PlanetPhysicalData` | `Runtime/ClutterCapture.cs`, `ClutterGraph.cs`, `ClutterController.cs` | Private per-body graphs; original arrays retained; five LODs, 51 object slots, 256 candidates/cell, 16 physics scale buckets |
 | `PhysicsBubble`, `ConstraintSim`, `GroundClutterStatics`, Bepu shapes and primitive templates | `Runtime/ClutterController.cs`, `ClutterColliders.cs`, `ClutterRetirement.cs` | Solver completion, static invalidation, exclusion preservation and shape retirement; 5482: `ClutterRemoval`/`ClutterExclusionType`, public `GroundClutterPlacementData.SerializeSave/GetExclusionData/ExcludeCell/Add|Remove|DeserializeDisplacedObject`, `ColliderTemplate.VolumeCubicMetres` (overridden by the private hull), `ClutterObjectTemplate.AngularDamping`, `GroundClutterMaterialReference.KeepBackfaceNormals` |
 | `TextureLoader.LoadFromMemory/Unload`, `ForceRgba8`, `ITexture.Extent/Data` | `Assets/GlbMaterials.cs` | PNG/JPEG native decoding with bounded RGBA8 copy |
@@ -339,13 +321,16 @@ Compiled and managed-checked; native acceptance of the main integration remains 
   glTF named mesh/model indexes and CPU-only `MeshReference.Load`.
 - `StagingPool._submitted`, `_commandBufferIndex`;
   `ClutterEcotypePhysicalData._compoundShapes`, `_primitiveShapes`.
+- (6067) private `ClutterEcotypeRenderData.SetCachedShader` by name, with exactly one
+  `GroundClutterRenderer.ShaderKey(string, PipelineFlags, bool, bool)` constructor site.
 - `TextureReference.Texture`, `ImageView` protected setters and `BindlessHandle` private setter.
 - Direct public/nonpublic resource fields of the six constructor-captured native ownership
   classes: re-audit the [partial retirement rules](ground-clutter.md#reflection-and-binary-dependencies)
   whenever their fields change.
 
 **Shader/asset additions:** `ClutterSolidFrag` / `GroundClutter/Solid.frag` exact terrain-color
-modulation marker; native `GroundClutterGpuMaterial` layout and private flags bits 31/30,
+modulation marker (its source-colour variants are cached under the private key
+`Pebbles/SourceColor/ClutterSolidFrag` since 6067); native `GroundClutterGpuMaterial` layout and private flags bits 31/30,
 `diffuseTextureId`, `globalTextures`, `textureSampler`, `inUv`. Native `SolidDepth.frag` and
 `SolidShadow.frag` opacity uses red-channel coverage. Embedded Workshop GLSL and private
 vertex/push/descriptor layouts must agree. Registry meshes/textures are selected by exact IDs;
@@ -369,6 +354,32 @@ presets. Constructor rollback remains isolated; no live custom teardown remains.
 [Native kill evidence/checks/acceptance](../plans/DOH_NATIVE_KILL_5801.md).
 [Earlier shutdown fix](../plans/DOH_DESPAWN_5801_FOLLOWUP.md).
 
+## 6067 verification summary
+
+| Current surface (6067 rev) | Consumers / owner | Status (5949 → 6067) |
+|---|---|---|
+| `PartTreeRenderData.Compose/ComposeDynamic/ComposeGlass(ref readonly double4x4, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport, int)` (6016) | `PartRenderFilter` → blinky, its-so-shiny, kitchen-sink capsule glass; standalone adapters' HotkeyGuard/G-load/IVA camera | Exact 4-type overload array missed, so the filter failed to install; array updated to 5 params (F2) |
+| `PartModel/PartModelDynamic.ViewportData.SelectedInstances : List<int>` (5955; selection outlines, `MeshSelectedMask.frag`) | `PartRenderFilter.Batches` | Compaction now `RemapSelected`: drops hidden slots, shifts kept indexes (F2b) |
+| `PartTreeRenderData.StateBit.RECEIVES_REFLECTION_PROBE = 8192` (bit 13, 6016, ORed by `GetSharedBitFlags`) | Humble Arteest Vehicle Paint | Paint in bits 13..30 decoded unpainted parts on a probed vessel as near-black; `PaintBitShift = 14` (bits 14..31) (F3) |
+| Deferred main view (6041/6042): part albedo from pre-pass `MeshNormalIndirect.frag` (`PrePassIndirectFrag`) into the g-buffer, lit by `PbrMaterial.frag`; forward `MeshIndirect.frag` only for secondary/portrait/probe views | Vehicle Paint | Paint invisible in the main view; targets are now `MeshNormalIndirect.frag` + `MeshIndirect.frag` (required) + `MeshIndirectRaytraced.frag` (optional) (F4) |
+| Kittens/parachute main-view pre-pass `ModelNormal.frag` (`ModelNormalFrag`, 6042) | Free Fallin Full Canopy | Projection lost in the main view; fourth required target (F6) |
+| `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` (shared with `GaugeComponent.IsContextVisible`) | Iron Man flight computer | 0 anchors in `IsContextVisible` rolled back all Iron Man patches; retargeted, still exactly 2 replacements (F5) |
+| `ClutterEcotypePhysicalData` ctor + `ClutterSparseTextures` (5973-5977); `GroundClutterRenderer.PlanetSparseTextures` | Pebbles `ClutterResources` | Compile break; borrows the renderer's per-planet instance, throws if missing (F1) |
+| Clutter shader cache `ClutterEcotypeRenderData.SetCachedShader`/`ShaderKey` (6033) | Pebbles `ClutterHooks` | Source-colour prefix would be skipped or its module shared with stock; `ShaderKeys` transpiler gives it a private key (F7) |
+| Up to 6 `ViewportType.ReflectionProbe` viewports from inside the followed vessel (`VesselReflectionProbe.Excludes`, `Program.ExcludedFromViewport`, 6016); `RenderTarget.Samples/DepthFormat` | Thug Life (F8), Iron Man equipment (F10) | Sunglasses/equipment drew into the vessel's own probe; skipped when `RenderedViewport.Is(ReflectionProbe)` and `camera.Following` is the target. Thug Life also stops drawing (logs once) if sample count/depth format change after its pipeline build (pre-existing MSAA risk; depth D32S8 since 6035) |
+| `GameViewport.FitToMain` → `ViewportEx.FitWithin(int2, int2)` (6021) | Hot Pursuit | Own-size requests bypassed the fit; `FitToGame(entry)` in `ConfigureViewport`/`ApplyResize` (aspect kept; oversize feeds shrink) (F9) |
+| `HabitatTemplate.MaxMeals` / `Habitat.ComputeFullLoad` (5991) | Beverage Cooler XML | 30 L would hold 128 meals; `MaxMeals="12"` (F11) |
+| `Vehicle.Authority : ControlAuthority { None, UploadedBurnsOnly, AttitudeOnly, Full }`, `IsControllable => Authority == Full`, `HoldWithoutSignal` (6054) | Blinky `EnsureVehicleIgnited` | No re-ignite while AttitudeOnly/UploadedBurnsOnly (grid goes dark instead of flickering); None unchanged (B) |
+| `IParentBody.Children : CopyOnWriteList<IOrbiter>` (6036); `CelestialTerrain` split and atmosphere on `Celestial` (5999/6000) | kiwis-marbles, doh, rings, godzilla, sphinx, dent-wizard, graffiti, iron-man, providers, pyro | No code change: `Add`/`Remove`/`Contains`/enumeration keep their call shapes |
+
+Verification that ran: Release build of `Unscience.slnx` against the pinned 6067 DLLs (0 warnings,
+0 errors); all 22 game-free suites, including `ksa-upgrade.tests` `Ksa6067Checks` (which fail at the
+Compose signature with the 5949 DLL) and the 6067 `beverage-cooler.native-tests` (12 meals via
+`MaxMeals`); stage/dist/bootstrap/cooler-asset checks. **No in-game run**; live risks (Blinky
+resource groups split at decouplers @6022, `SwapSystem` prefix order @6037, comms `RequireSignal` on
+old saves @6054, War Paint partial alpha and new non-gauge windows under F2) are in the
+[6067 review](../ksa-6067-compatibility.md).
+
 ## 5949 verification summary
 
 | Current surface | Consumers / owner | Status (5901 → 5949) |
@@ -380,7 +391,7 @@ presets. Constructor rollback remains isolated; no live custom teardown remains.
 | `UncompressedSave.Load → SaveSystemSwap.RequestLoad(Id, SystemId, ApplyLoaded)`; `SaveSystemSwap.OnFrame → Program.SwapSystem → ApplyLoaded`; `RequestJoin` (5916) | `NativeSaveHooks`, `NativeSavePreflight`, `SceneSaveCoordinator` | `LoadIntoRunning` was refused; queued switches reported "could not read", dropped the sidecar, reset after teardown and deferred deserialization past `OnGameLoaded`. Now (user decision): preflight mirrors `PlanLoad`, transaction stays open across the switch, reset in the `SwapSystem` prefix, immediate continuation, one restore, NotInstalled named; join switches reset first |
 | `GasGeneratorRocket` (5925/5936): both cores must have propellant | Blinky feed diagnostics | `RocketFeedCheck` mirrors the rule; logs/README no longer call a starved gas generator harmless |
 | `ModLibrary.Get<ChannelGroupReference>("SfxChannel")` (pre-existing `"Sfx"` miss) | BYO Music vessel playback | Fixed (user decision); not a 5949 change |
-| `Universe.ClearInvalidSeats` on load (5946) | DOH legacy boarded crew, Wing Walker | No code change; pre-5949 DOH kittens never added to the roster can be unseated on first load (recorded decision); Wing Walker riders unaffected |
+| `Universe.ClearInvalidSeats` on load (5946) | DOH legacy boarded crew | No code change; pre-5949 DOH kittens never added to the roster can be unseated on first load (recorded decision) |
 
 Real-DLL `Ksa5949Checks` pin each seam (the 5901 DLL fails them). Shader anchors, paint bits 13–30,
 `MaterialData`/`PerInstanceData` layouts and the rest of the §4 watchlist are unchanged; the pre-pass
@@ -396,10 +407,9 @@ reach no mod. Native acceptance remains open. [Evidence](../plans/KSA_5949_UPGRA
 | `PartInstance.DropStaleConnectors()` on world (`CelestialSystem.DeserializeSave`) and blueprint (`UncompressedVehicleSave.Load`) load (5866) | Iron Man `IronManStaleConnectorGuard` (new Harmony prefix/postfix) | Owned anchor connection indices were dropped; the validated owned range is now kept |
 | `PartTree.RecomputeRocketControls` resets `ThrusterControllerGlobalState` to `Zero`; `EnsureDerived`/`FlushDirtyDerived` (5807) | Iron Man `IronManRcsOrientationPatches.InvalidateCache` | Pending flush overwrote the invalidation; it now runs `EnsureDerived(RocketControls)` first |
 | `CrewClock` window `##crewClock` from `Program.OnDrawUiFrame`, anchored by the GameTime gauge (5863) | You Didn't See Anything | Hidden with GameTime under Hide Gauges |
-| `AnimatedRenderable`/`BoneAnimRuntime.PlayAnimation/SetAnimation(..., bool loop = true)` (5810) | Kitten Animations, Wing Walker, Free Fallin | Typed calls bind `loop: true`; native harness assertion updated |
+| `AnimatedRenderable`/`BoneAnimRuntime.PlayAnimation/SetAnimation(..., bool loop = true)` (5810) | Kitten Animations, Free Fallin | Typed calls bind `loop: true`; native harness assertion updated |
 | `StaticObjectRenderer.PipelineLayout` 10 → 9 sets (cloud shadows removed) | Sphinx | Binds only sets 2/3; comment/scope corrected |
-| Per-zone `Vehicle` control (`ScanControls` → `HabitatZone.FindZone`, 5823); `Control` module | Wing Walker mounts | Native `<Control />` added so an able rider controls the vessel |
-| `KittenEva.IsControllable => !_incapacitated` (5804); Auto release (5823) | Iron Man Auto modes | **Decision pending** — see [5901 report](../plans/KSA_5901_UPGRADE.md#decisions-recorded-not-changed) |
+| `KittenEva.IsControllable => !_incapacitated` (5804; since 6054 the `KittenEva.Authority` override returns `Full`/`None` and `IsControllable` is `Authority == Full`); Auto release (5823) | Iron Man Auto modes | **Decision pending** — see [5901 report](../plans/KSA_5901_UPGRADE.md#decisions-recorded-not-changed) |
 
 Real-DLL `Ksa5901Checks` pin each seam (the 5801 DLL fails them). Shader anchors, paint bits 13–30
 vs native highlight bits 0/10/11/12, MaterialData/PerInstanceData layouts and the §4 watchlist are
@@ -539,8 +549,8 @@ are recorded separately from native visual acceptance.
 ### KSA.AnimatedRenderable
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `SetAnimation(IAnimation, float blend=0.2f, bool loop=true)` (loop added @5810) | direct API | `KSA/AnimatedRenderable.cs:128` | kitten-animations, wing-walker | `kitten-animations.lib/KittenAnimationDriver.cs`; `WingWalkerPatches.Appearance.cs` | OK @5901 | forced-clip playback binds `loop: true`; no-op when the clip is already current (`BoneAnimRuntime.SetAnimation:107`), which also keeps the current clip's looping flag |
-| `PlayAnimation(IAnimation, float blend=0.2f, bool loop=true)` (loop added @5810) | direct API | `KSA/AnimatedRenderable.cs:133` | kitten-animations, wing-walker | `KittenAnimationDriver.cs`; `WingWalkerPatches.Appearance.cs` | OK @5901 | restart-from-frame-0 for the forced clip; non-looping clips hold their last frame |
+| `SetAnimation(IAnimation, float blend=0.2f, bool loop=true)` (loop added @5810) | direct API | `KSA/AnimatedRenderable.cs:128` | kitten-animations | `kitten-animations.lib/KittenAnimationDriver.cs` | OK @5901 | forced-clip playback binds `loop: true`; no-op when the clip is already current (`BoneAnimRuntime.SetAnimation:107`), which also keeps the current clip's looping flag |
+| `PlayAnimation(IAnimation, float blend=0.2f, bool loop=true)` (loop added @5810) | direct API | `KSA/AnimatedRenderable.cs:133` | kitten-animations | `KittenAnimationDriver.cs` | OK @5901 | restart-from-frame-0 for the forced clip; non-looping clips hold their last frame |
 | `UpdateAnimation(double dt)` | **Harmony prefix** `(AnimatedRenderable __instance, ref double dt)` | `KSA/AnimatedRenderable.cs:123` | kitten-animations | `KittenAnimationPatches.cs` | OK | ⚠️ hot path — reference-keyed driver registry covers all held kittens independently of control/selection; the only point in the frame where an animation override survives `KittenRenderable.UpdateRenderData`. Also scales `dt` for the playback-rate control |
 | `FreezeAnimation : bool` | direct API | `KSA/AnimatedRenderable.cs:53` | kitten-animations | `KittenAnimationDriver.cs` | OK | freeze/pause the forced clip; released back to the game on override off |
 | `AnimProcessors : List<IAnimProcessor>` | direct API | `KSA/AnimatedRenderable.cs:47` | kitten-animations | `KittenExpressionController.cs` | OK | mod **appends** its own `CatExpressionAnim` here (and removes it on unbind) |
@@ -559,7 +569,7 @@ are recorded separately from native visual acceptance.
 ### KSA.Astronomical
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `Id : virtual string { get; protected set; }` (via `IObjectId`) | direct API | `KSA/Astronomical.cs:85` | VehicleProvider (→ most mods), eternal-flame, garrys-torch, i-feel-seen, kitchen-sink, kitten-animations | `ksa-abstractions.lib/VehicleProvider.cs:22`; `kitten-animations.lib/KittenAvatarAccessor.cs`; `Ui/TargetSection.cs`; `eternal-flame.lib/EternalFlameLib.cs:74` | OK | `Vehicle.Id` resolves here (not declared on `Vehicle`); kitten-animations keys every target and saved hold by this exact current-system id; shared lookup rejects ambiguity |
+| `Id : virtual string { get; protected set; }` (via `IObjectId`) | direct API | `KSA/Astronomical.cs:95` @6067 (was :85; 5999/6000 moved terrain to `CelestialTerrain` and atmosphere onto `Celestial`, `Id` unchanged) | VehicleProvider (→ most mods), eternal-flame, garrys-torch, i-feel-seen, kitchen-sink, kitten-animations | `ksa-abstractions.lib/VehicleProvider.cs:22`; `kitten-animations.lib/KittenAvatarAccessor.cs`; `Ui/TargetSection.cs`; `eternal-flame.lib/EternalFlameLib.cs:74` | OK | `Vehicle.Id` resolves here (not declared on `Vehicle`); kitten-animations keys every target and saved hold by this exact current-system id; shared lookup rejects ambiguity |
 
 ### KSA.AtmosphereReference / KSA.PhysicalAtmosphereReference
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -585,7 +595,7 @@ are recorded separately from native visual acceptance.
 | `GetFieldOfView() : float` (RADIANS) | direct API | `KSA/Camera.cs:785` | glass | `glass.lib/FovController.cs:42` | OK @5402 | getter returns radians; setter takes degrees (asymmetry) |
 | `SetFieldOfView(float fovDegrees) : void` | direct API | `KSA/Camera.cs:412` | glass, hot-pursuit | `glass.lib/FovController.cs`; `hot-pursuit.lib/HotPursuitSubmod.cs`, `HotPursuitPose.cs` | OK @5402 | setter takes degrees; Hot Pursuit clamps UI to KSA's 15–120 range |
 | `GetPositionEgo(IPosition) : double3` | direct API | `KSA/Camera.cs:213` | i-feel-seen | `i-feel-seen.lib/IFeelSeenPatches.cs:57` | OK | |
-| `Following : IFollowable? { get; }` · `SetFollow(IFollowable,bool,bool,bool)` | direct API | `KSA/Camera.cs:82,597` | camera-controller-override, hot-pursuit | `AnimationHelpers.cs`; `hot-pursuit.lib/HotPursuitSubmod.cs`, `HotPursuitPose.cs` | OK @5402 | Hot Pursuit must pass `changeControl:false`; otherwise camera setup changes `Program.ControlledVehicle`. |
+| `Following : IFollowable? { get; }` · `SetFollow(IFollowable,bool,bool,bool)` | direct API | `KSA/Camera.cs:160,613` @6067 | camera-controller-override, hot-pursuit, thug-life, iron-man | `AnimationHelpers.cs`; `hot-pursuit.lib/HotPursuitSubmod.cs`, `HotPursuitPose.cs`; `thug-life.lib/ThugLifeQuadRenderer.cs` (`RenderMainPass`); `iron-man.lib/IronManRenderPatches.cs` | OK @6067 | Hot Pursuit must pass `changeControl:false`; otherwise camera setup changes `Program.ControlledVehicle`. 6067: Thug Life and Iron Man compare a `ReflectionProbe` viewport camera's `Following` with their target to mirror `VesselReflectionProbe.Excludes` (the probe renders from inside the followed vessel). |
 | `LookAtRotation(double3 fwdEcl, double3 upEcl) : doubleQuat` (static) | direct API | `KSA/Camera.cs:198` | camera-controller-override, hot-pursuit | `AnimationHelpers.cs`; `Animation/Animations/Spiral*Animation.cs`; `hot-pursuit.lib/HotPursuitPose.cs` | OK @5402 | Hot Pursuit writes the result to `WorldRotation`. |
 | `PositionEcl` / `WorldRotation` overrides · `EgoToEcl(double3)` | direct API (write/read) | `KSA/Camera.cs:110,134,145` | hot-pursuit | `hot-pursuit.lib/HotPursuitPose.cs` | OK @5402 | Same-frame mounted pose. `Camera.OnFrame` subsequently terrain-clamps to 0.5 m AGL and bakes view/frustum state. |
 | `MVP.viewProjection` | direct (render) | `KSA/Camera.cs` (used `Program.cs:2394`) | thug-life | `thug-life.lib/ThugLifeQuadRenderer.cs:256` | OK | per-frame quad MVP, from the **rendered** viewport's camera |
@@ -621,14 +631,14 @@ are recorded separately from native visual acceptance.
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
 | `Celestial : Astronomical, IOrbiter,…` (type) | direct API | `KSA/Celestial.cs:19` | CelestialProvider (→ kiwis-marbles) | `ksa-abstractions.lib/CelestialProvider.cs:12` | OK | `OfType<Celestial>()` |
-| `SetOrbit(Orbit newOrbit)` | direct API | `KSA/Celestial.cs:153` | kiwis-marbles | `kiwis-marbles…/CelestialWeldEngine.cs` (`ApplyOrbit`) | OK | bare `Orbit = newOrbit`; no `Children` re-parent (engine does it) |
-| `Parent : IParentBody` (`=> Orbit.Parent`) | direct API | `KSA/Celestial.cs:73` | kiwis-marbles | `CelestialWeldEngine.cs` (`ApplyOrbit`) | OK | old-parent lookup before swap |
-| `IParentBody.UpdatePerFrameDataTree() : void` (default interface method) | direct API | `KSA/IParentBody.cs:110` | kiwis-marbles | `CelestialWeldEngine.cs` (`ApplyOrbit`) | OK | subtree refresh after SetOrbit (replaced bare `UpdatePerFrameData()`) |
-| `IParentBody.Children : List<IOrbiter>` | direct API | `KSA/IParentBody.cs:27` | kiwis-marbles | `CelestialWeldEngine.cs` (`Reparent`) | OK | Remove/Add across parents on cross-parent weld |
-| `OrbitColor : byte4 { get; protected set; }` (via IOrbiter) | direct API | `KSA/Celestial.cs:63`; `KSA/IOrbiter.cs:24` | kiwis-marbles | `CelestialWeldEngine.cs:36` | OK | orbit line color |
-| `Orbit : Orbit { get; set; }` | direct API | `KSA/Celestial.cs:57` | kiwis-marbles | `KiwisMarblesSubmod.cs:422` | OK | saved for restore |
-| `MeanRadius : double` (override) | direct API | `KSA/Celestial.cs:77` | kiwis-marbles, graffiti | `KiwisMarblesSubmod.cs:146,321,334`; `graffiti.lib/DecalPicker.cs`, `DecalAnchors.cs` | OK | surface placement / terrain radius |
-| `{GetCce2Ccf, GetCcf2Cce, GetCci2Cce} : doubleQuat` · `GetTerrainHeightFromDirCcf(double3, bool accurate) : double` · `GetDirCcfFromLatLon(double, double) : double3` · `static {GetLatitudeFromCcf, GetLongitudeFromCcf}(double3) : double` | direct API | `KSA/Celestial.cs:540,534,522,792,670,708,743` | graffiti | `graffiti.lib/DecalPicker.cs`, `DecalAnchors.cs` | OK @5348 | CPU terrain march + geodetic decal anchors. Height is metres above `MeanRadius` (0 with no heightmap); lat/lon statics return DEGREES. ⚠ **`accurate: true` is load-bearing**: since the 5319–5325 terrain precision rework, only accurate mode evaluates the procedural terrain modifiers (`Celestial.cs:877-880`) the rendered surface includes — an inaccurate radius parks the decal metres off the visible terrain. See `scope/decals.md` #10 |
+| `SetOrbit(Orbit newOrbit)` | direct API | `KSA/Celestial.cs:186` @6067 | kiwis-marbles | `kiwis-marbles…/CelestialWeldEngine.cs` (`ApplyOrbit`) | OK | bare `Orbit = newOrbit`; no `Children` re-parent (engine does it) |
+| `Parent : IParentBody` (`=> Orbit.Parent`) | direct API | `KSA/Celestial.cs:66` @6067 | kiwis-marbles | `CelestialWeldEngine.cs` (`ApplyOrbit`) | OK | old-parent lookup before swap |
+| `IParentBody.UpdatePerFrameDataTree() : void` (default interface method) | direct API | `KSA/IParentBody.cs:115` @6067 | kiwis-marbles | `CelestialWeldEngine.cs` (`ApplyOrbit`) | OK | subtree refresh after SetOrbit (replaced bare `UpdatePerFrameData()`) |
+| `IParentBody.Children : CopyOnWriteList<IOrbiter>` (was `List<IOrbiter>`, 6036) | direct API | `KSA/IParentBody.cs:26` @6067; `KSA/CopyOnWriteList.cs` | kiwis-marbles | `CelestialWeldEngine.cs:90-92` (`Reparent`) | OK @6067 | Remove/Add/Contains across parents on cross-parent weld; same call shapes (`Remove` now returns `ListRemoval`, ignored), each write publishes a new array so concurrent enumeration is safe |
+| `OrbitColor : byte4 { get; protected set; }` (via IOrbiter) | direct API | `KSA/Celestial.cs:70` @6067; `KSA/IOrbiter.cs:24` | kiwis-marbles | `CelestialWeldEngine.cs:36` | OK | orbit line color |
+| `Orbit : Orbit { get; set; }` | direct API | `KSA/Celestial.cs:62` @6067 | kiwis-marbles | `KiwisMarblesSubmod.cs:422` | OK | saved for restore |
+| `MeanRadius : double` (override) | direct API | `KSA/Celestial.cs:84` @6067 | kiwis-marbles, graffiti | `KiwisMarblesSubmod.cs:146,321,334`; `graffiti.lib/DecalPicker.cs`, `DecalAnchors.cs` | OK | surface placement / terrain radius |
+| `{GetCce2Ccf, GetCcf2Cce, GetCci2Cce} : doubleQuat` · `GetTerrainHeightFromDirCcf(double3, bool accurate) : double` · `GetDirCcfFromLatLon(double, double) : double3` · `static {GetLatitudeFromCcf, GetLongitudeFromCcf}(double3) : double` | direct API | `KSA/Celestial.cs:571,565,553,827,710,745,778` @6067 (`GetTerrainHeightFromDirCcf` now forwards to `CelestialTerrain.GetTerrainHeight` :70, 5999/6000) | graffiti | `graffiti.lib/DecalPicker.cs`, `DecalAnchors.cs` | OK @5348 | CPU terrain march + geodetic decal anchors. Height is metres above `MeanRadius` (0 with no heightmap); lat/lon statics return DEGREES. ⚠ **`accurate: true` is load-bearing**: since the 5319–5325 terrain precision rework, only accurate mode evaluates the procedural terrain modifiers (`Celestial.cs:877-880` @5348; `CelestialTerrain.cs:171` @6067) the rendered surface includes — an inaccurate radius parks the decal metres off the visible terrain. See `scope/decals.md` #10 |
 
 ### KSA.CelestialSystem
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -736,6 +746,7 @@ are recorded separately from native visual acceptance.
 ### KSA.GaugeCanvas
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
+| `IsVisibleInAll(List<GaugeVisibilityFlag>) : static bool` (6067; `IsContextVisible()` :238 and `GaugeComponent.IsContextVisible` :91 delegate to it) | Harmony transpiler (exactly 2 `isinst KittenEva` replacements) | `KSA/GaugeCanvas.cs:243` @6067 | iron-man | `iron-man.lib/IronManFlightComputerPatches.cs` (`ReplaceEvaContext`) | CHANGED @6067 | Retargeted from `IsContextVisible`, whose anchors moved here; the 0-anchor miss rolled back the whole Iron Man submod. Now also governs per-component gauge visibility (same per-context rule). See [iron-man.md](iron-man.md). |
 
 ### KSA.GenericGizmo
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -773,6 +784,12 @@ are recorded separately from native visual acceptance.
 | `GetOrLoad`; `{SamplerRepeatHandle, DefaultWhiteTexture, DefaultBlackTexture}` | reflection-field/method | `KSA/GpuTextureSystem.cs:26,32,34` | doh | `MaterialSystemAccessor.cs:88-94`; `MaterialFactory.cs:537-579` | OK | texture bindless lookup; file byte-identical |
 | `TryAddTexture(AssetName, TextureAsset, bool)` + `GetOrLoad` | direct API | `KSA/GpuTextureSystem.cs:85-100` | free-fallin | `free-fallin.lib/CanopyMaterialController.cs` | OK @5402 | uploads replacement/composited albedo and optional 1x1 PBR textures into KSA's bindless system |
 
+### KSA.HabitatTemplate / KSA.Habitat
+| Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 6067 | Notes |
+|---|---|---|---|---|---|---|
+| `HabitatTemplate.MaxMeals : int = int.MaxValue` (XML attribute `MaxMeals`, 5991) | game-data XML | `KSA/HabitatTemplate.cs:27` @6067; core pods `MaxMeals="18"`/`"9"` (`Content/Core/CoreCommand{A,B}GameData.xml`) | beverage-cooler | `beverage-cooler/BeverageCooler.xml` (`<Habitat Key="Supplies" ... MaxMeals="12">`); `beverage-cooler.native-tests/CoolerNativeChecks.cs` | NEW @6067 | Caps the 10x denser meal packing; without it 30 L would hold 128 meals. |
+| `Habitat.ComputeFullLoad(out int meals, out int canisters)` = min(`MaxMeals`, floor(StorageVolume*0.25714284/6e-5)) | behavior (no call) | `KSA/Habitat.cs:217-234` @6067 | beverage-cooler | native test reads `MaxMeals` from the decoded template | NEW @6067 | Capacity stays 12 meals + 2 CO2 canisters (native test PASS against the 6067 KSA.dll). |
+
 ### KSA.IFollowable
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
@@ -789,8 +806,8 @@ are recorded separately from native visual acceptance.
 ### KSA.IParentBody
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `GetCci2Cce() : doubleQuat` | direct API | `KSA/IParentBody.cs:47` | garrys-torch | `garrys-torch.lib/WeldEngine.cs:75` | OK | called on `Vehicle.Parent` |
-| `Children` (add/enumerate) | direct API | `KSA/IParentBody.cs` | doh | `KittenSpawner.cs:224` | OK | spawn parent |
+| `GetCci2Cce() : doubleQuat` | direct API | `KSA/IParentBody.cs:50` @6067 | garrys-torch | `garrys-torch.lib/WeldEngine.cs:75` | OK | called on `Vehicle.Parent` |
+| `Children : CopyOnWriteList<IOrbiter>` (add/enumerate; was `List`, 6036) | direct API | `KSA/IParentBody.cs:26` @6067 | doh | `KittenSpawner.cs:193` | OK @6067 | spawn parent; `Add` keeps its call shape |
 
 ### KSA.IPosition
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -828,7 +845,7 @@ are recorded separately from native visual acceptance.
 | `AnimPlaybackRate / AnimJumpChainStage / AnimJumpChainCountdown` (public properties) | direct API | `KSA/KittenEva.cs:53,55,57` | kitten-animations | `Ui/PlaybackSection.cs` | OK | forwarded from `KittenRenderable` |
 | `new KittenEva(CelestialSystem, string, doubleQuat, double3, IParentBody, string, Part, Orbit)` | direct API (ctor) | `KSA/KittenEva.cs:27` | doh | `KittenSpawner.cs:200` | OK | 8-arg ctor; the base ctor registers the kitten in `system.All` before `_renderable` exists, so a throw leaves an orphan that doh removes (`KittenSpawner.cs:298-311`) |
 | `Teleport(Orbit?, doubleQuat?, double3?)` (inherited Vehicle) | direct API | `KSA/Vehicle.cs:1594` | doh | `KittenSpawner.cs:221` | OK | (shared with `Vehicle.Teleport`) |
-| `IsControllable => true` (override) | enum/behavioral | `KSA/KittenEva.cs:15` | (informational) | — | ADDITIVE | new rev 4699; spawned/controlled kittens now controllable |
+| `Authority : ControlAuthority` (override; `Full` unless incapacitated, else `None`); inherited `IsControllable => Authority == Full` | enum/behavioral | `KSA/KittenEva.cs:69` @6067 (was `IsControllable` override, rev 4699; 5804 made it `!_incapacitated`) | (informational) | — | CHANGED @6067 (6054) | kittens bypass comms signal limits; see `KSA.Vehicle` `Authority` |
 
 ### KSA.KittenRenderable
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -968,28 +985,22 @@ are recorded separately from native visual acceptance.
 | ~~`_matrixAsmb` / `_matrixAsmb2Parent` : private double4x4~~ | reflection-field (string) | `KSA/Part.cs:536,552` | *(none)* | — | ⚠️ **sentinel changed @5117 (rev 5112)** | uncached sentinel went `double4x4.Identity` → all-NaN `UncachedMatrix` |
 | `Tree : PartTree?` → `.ReinitializeDerivedValues/.RefillConsumables`; `CreateOwnTree()` | direct API | NEW `KSA/Part.cs:662,1456` | doh, iron-man, dont-stifle-me | `KittenSpawner.Catalog.cs:12-32`; `IronManConnectorUnload.cs:51,65`; `IronManRcsOrientationPatches.cs:53`; `PerAxisScaleDrag.cs:75` | **CHANGED @5482** | nullable; the ctor no longer creates a tree (rev 5456/5464). doh now calls `CreateOwnTree()` (mirrors `EVADoor.GetBackPackPart`); others null-guard |
 
-### KSA.PartCloner (Wing Walker editor guard, 5801)
-
-| Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 5801 | Notes |
-|---|---|---|---|---|---|---|
-| `Gather(Part source, uint firstLocalId): private static void` | Harmony prefix (exact name/types) | `KSA/PartCloner.cs:134-139` | wing-walker | `WingWalkerPatches.cs:51-52`; `WingWalkerPatches.Editor.cs:27-32` | NEW consumer | Clear affected external crew before GatherSaveData captures assignments for symmetry/Alt-copy/Copy Tree. Only active editor trees qualify. |
-
 ### KSA.PartModel (+ nested PerInstanceData, ViewportData)
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `AddInstance(PerInstanceData, PerInstanceDent, IViewport, int) : private void` | ~~Harmony pre + post~~ | `KSA/PartModel.cs:470` | — (was humble-arteest VehiclePaint, IvaForceRender) | — | **RETIRED @5482** | Static raster parts no longer reach this sink: `PartTreeRenderData.Compose` bulk-appends (NEW `PartTreeRenderData.cs:1300-1319`); only raytraced IVA and thumbnails call it. Paint moved to `WriteState`, IVA reveal to a `Compose` prefix/finalizer. |
-| `..ctor(PartModelModule.Template) : protected` | Harmony post (ctor, `AccessTools.Constructor`) | `KSA/PartModel.cs:438` @5801 | IvaForceRender (kitchen-sink, capsule glass) | `IvaForceRender.cs:58-60,97-104` | OK @5801 | Explicit parameter types; new models reveal only while EffectiveEnabled. |
-| `PerInstanceData` (struct: `ModelMatrix`@0 · `StateBitFlag`@64 · `EmissiveColor`@68 · `packing1`@72 · `Wetness`@76; 80 B) | direct API | `KSA/PartModel.cs:299-310` | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs` (`AddInstancePrefix`) | OK | 5801: humble writes **only `StateBitFlag` bits 13..30** (no struct reinterpret and no game field clobbering) |
-| `PerInstanceData.StateBitFlag` **bits 13..30** (5801) | free-bit reuse (per-instance mod payload) | writers NEW `KSA/PartTreeRenderData.cs` `WriteState` :1210 / `WriteDynamicState` :1088 / `WriteGlassState` :877 (+ shared 0x10/0x20 in `Compose*`); stock bits `StateBit` :196-219; readers `MeshIndirect.frag:308-353` | humble-arteest (VehiclePaint) | `VehiclePaint.cs` (`EncodeBits`, `PaintBitShift`) | OK | 🔶 **audit every game update.** Game uses bits 0..10 only; 21 free bits carry a 7:7:7 sRGB paint color. `RayTraceInstance.StateFlags` is `int`, so the bits survive the RT path |
-| `ViewportData.Get(PartModel, IViewport)` → `InstanceList` + `DentInstanceList` | direct API (read/compact) | `KSA/PartModel.cs:356-379` | PartRenderFilter (blinky, its-so-shiny) | `ksa-abstractions.lib/PartRenderFilter.Batches.cs` | **CHANGED @5482** | IvaForceRender no longer appends. The filter compacts only the range a `Compose` call appended, both lists together; lists are now cleared in `PartModelRenderer.ClearFrameData` and re-read by shadow culling — never mutate between `WriteInstancesToGpu` and `ClearFrameData`. |
+| `AddInstance(PerInstanceData, PerInstanceDent, IViewport, int) : private void` | ~~Harmony pre + post~~ | `KSA/PartModel.cs:486` @6067 | — (was humble-arteest VehiclePaint, IvaForceRender) | — | **RETIRED @5482** | Static raster parts no longer reach this sink: `PartTreeRenderData.Compose` bulk-appends (`PartTreeRenderData.cs:2308` @6067); only raytraced IVA and thumbnails call it. Paint moved to `WriteState`, IVA reveal to a `Compose` prefix/finalizer. |
+| `..ctor(PartModelModule.Template) : protected` | Harmony post (ctor, `AccessTools.Constructor`) | `KSA/PartModel.cs:450` @6067 | IvaForceRender (kitchen-sink, capsule glass) | `IvaForceRender.cs:58-60,97-104` | OK @6067 | Explicit parameter types; new models reveal only while EffectiveEnabled. |
+| `PerInstanceData` (struct: `ModelMatrix`@0 · `StateBitFlag`@64 · `EmissiveColor`@68 · `packing1`@72 · `Wetness`@76; 80 B) | direct API | `KSA/PartModel.cs:395-399` @6067 | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs` (`WriteState` postfix) | OK @6067 | humble writes **only `StateBitFlag` bits 14..31** since 6067 (13..30 @5801); no struct reinterpret and no game field clobbering |
+| `PerInstanceData.StateBitFlag` **bits 14..31** (6067; 13..30 @5801) | free-bit reuse (per-instance mod payload) | writers `KSA/PartTreeRenderData.cs` `WriteState` :2269 / `WriteDynamicState` :2161 / `WriteGlassState` :1941 (+ shared bits from `GetSharedBitFlags` :321 in `Compose*`) @6067; stock bits `StateBit` :202-231 (0..13; `RECEIVES_REFLECTION_PROBE = 8192` is bit 13, 6016); readers `MeshIndirect.frag` (bit 13 at :271, bits 4-6 at :314-323) and `MeshGlassIndirect.frag` | humble-arteest (VehiclePaint) | `VehiclePaint.cs` (`EncodeBits`, `PaintBitShift = 14`) | CHANGED @6067 | 🔶 **audit every game update.** Game uses bits 0..13; the 18 free bits carry a 6:6:6 paint color. With paint at 13..30, every unpainted part on a probed vessel decoded as near-black paint. `RayTraceInstance.StateFlags` is `int`, so the bits survive the RT path |
+| `ViewportData.Get(PartModel, IViewport)` → `InstanceList` + `DentInstanceList` + `SelectedInstances : List<int>` (5955) | direct API (read/compact) | `KSA/PartModel.cs:365-391` @6067 (same shape in `PartModelDynamic.cs:365-391`) | PartRenderFilter (blinky, its-so-shiny, capsule glass) | `ksa-abstractions.lib/PartRenderFilter.Batches.cs` (`Compact`, `RemapSelected` :220) | **CHANGED @6067** | 6067: `SelectedInstances` holds indexes into `InstanceList` for selection outlines (`PartSelectedRenderer.AddMaskDraws`, `MeshSelectedMask.frag`, `PartModel.cs:526-528`); after compaction `RemapSelected` drops hidden slots and shifts kept indexes, so no outline lands on the wrong instance or past the list. @5482: IvaForceRender no longer appends. The filter compacts only the range a `Compose` call appended, both lists together; lists are now cleared in `PartModelRenderer.ClearFrameData` and re-read by shadow culling — never mutate between `WriteInstancesToGpu` and `ClearFrameData`. |
 | `Instances : static List<PartModel>` | direct API | `KSA/PartModel.cs:409` @5801 | IvaForceRender (kitchen-sink, capsule glass) | `IvaForceRender.cs:110` | OK @5801 | Enumerated on effective visibility enable. |
 | `Template : PartModelModule.Template` (field) | direct API | `KSA/PartModel.cs:415` @5801 | IvaForceRender (kitchen-sink, capsule glass) | `IvaForceRender.cs:100-104,112-115` | OK @5801 | Only explicit switches change visibility. |
 
 ### KSA.PartModelDynamic (+ nested PerInstanceData)
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `AddInstance(PerInstanceData, PerInstanceDent, IViewport, int) : private void` | Harmony pre | `KSA/PartModelDynamic.cs:474` | humble-arteest (EngineEmissive) | `EngineEmissivePatches.cs:75` | OK @5482 | Exact common sink; dynamic argument `inInstanceData`; preserves dent payload. Still called per slot per frame by `ComposeDynamic` (5482); VehiclePaint no longer patches it. |
-| `PerInstanceData` (struct: `ModelMatrix`@0 · `StateBitFlag`@64 · `Temperature`@68 · `TfiThickness`@72 · `Wetness`@76; 80 B) | direct API (struct reinterpret for EngineEmissive) | `KSA/PartModelDynamic.cs:309-320` | humble-arteest (EngineEmissive, VehiclePaint) | `EngineEmissivePatches.cs:29-36`; `VehiclePaintPatches.cs` (`AddInstanceDynamicPrefix`) | OK | mirror struct matches exactly (`Temperature`@68, `TfiThickness`@72). VehiclePaint touches only `StateBitFlag` bits 13..30 (since 5801), so the two features compose |
+| `AddInstance(PerInstanceData, PerInstanceDent, IViewport, int) : private void` | Harmony pre | `KSA/PartModelDynamic.cs:490` @6067 | humble-arteest (EngineEmissive) | `EngineEmissivePatches.cs:75` | OK @5482 | Exact common sink; dynamic argument `inInstanceData`; preserves dent payload. Still called per slot per frame by `ComposeDynamic` (5482); VehiclePaint no longer patches it. |
+| `PerInstanceData` (struct: `ModelMatrix`@0 · `StateBitFlag`@64 · `Temperature`@68 · `TfiThickness`@72 · `Wetness`@76; 80 B) | direct API (struct reinterpret for EngineEmissive) | `KSA/PartModelDynamic.cs:405` @6067 | humble-arteest (EngineEmissive, VehiclePaint) | `EngineEmissivePatches.cs:29-36`; `VehiclePaintPatches.cs` (`WriteDynamicState` postfix) | OK | mirror struct matches exactly (`Temperature`@68, `TfiThickness`@72). VehiclePaint touches only `StateBitFlag` bits 14..31 (since 6067; 13..30 @5801), so the two features compose |
 
 ### KSA.PartModelDynamicModule
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -1013,7 +1024,8 @@ are recorded separately from native visual acceptance.
 ### KSA.PartModelRenderer (+ nested ColorData)
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `ColorData.BuildPipelineModel` / `BuildPipelineDynamic` (→ `ShaderReference.CompileVariantWithCustomOptions`) | behavior dependency (no patch) | `KSA/PartModelRenderer.cs:104,193` | humble-arteest (VehiclePaint) | — | OK | Part color pipelines recompile MeshIndirect **from disk per `ENABLE_*` variant** and destroy the module right after, which is why swapping `ShaderReference.Shader` cannot work and interception happens at `ShaderModuleUtils.FromFile` |
+| `ColorData.BuildPipelineModel` / `BuildPipelineDynamic` (→ `ShaderReference.CompileVariantWithCustomOptions`) | behavior dependency (no patch) | `KSA/PartModelRenderer.cs:136,231` @6067 | humble-arteest (VehiclePaint) | — | OK | Part color pipelines recompile MeshIndirect **from disk per `ENABLE_*` variant** and destroy the module right after, which is why swapping `ShaderReference.Shader` cannot work and interception happens at `ShaderModuleUtils.FromFile`. Since 6041/6042 this forward pipeline draws parts only in secondary viewports, crew portraits and reflection probes |
+| `PrePassData.BuildPipelineModel/BuildPipelineDynamic(out VkPipeline)` → `MeshIndirectVert` + `PrePassIndirectFrag` (`Mesh/MeshNormalIndirect.frag`), `OpaquePrePassData.SetupGraphicsPipeline` | behavior dependency (no patch) | `KSA/PartModelRenderer.cs:649-704,794` @6067 | humble-arteest (VehiclePaint) | `VehiclePaintShaders.cs` (target list) | NEW @6067 | Deferred main view (6041/6042): this opaque pre-pass writes part albedo to the g-buffer (`GBUFFER_ALBEDO_TARGET`), lit by `PbrMaterial.frag` (`PbrMaterialRenderer`). Paint must be injected here or it is invisible in the main view (F4). |
 
 ### KSA.PartTemplate (+ component template types)
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -1023,11 +1035,11 @@ are recorded separately from native visual acceptance.
 ### KSA.PartTreeRenderData (new @5482, rev 5456)
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 5482 | Notes |
 |---|---|---|---|---|---|---|
-| `Compose` / `ComposeDynamic` / `ComposeGlass(ref readonly double4x4, bool, IViewport inViewport, int)` | Harmony prefix + postfix (shared) | NEW `KSA/PartTreeRenderData.cs:1258,1152,899` | blinky, its-so-shiny via `PartRenderFilter` | `ksa-abstractions.lib/PartRenderFilter.cs:65-105`; `PartRenderFilter.Batches.cs` | NEW | Replaces the removed per-module render-skip prefixes. Static raster path appends one contiguous slot-ordered range per model without `AddInstance`; dynamic/glass call `AddInstance` per slot. The postfix compacts hidden slots only when exactly `Count` entries were appended (fails open otherwise). One shared patch set for all owners. Raytraced IVA not filtered. |
-| `Compose(...)` | Retired Harmony prefix + finalizer | `KSA/PartTreeRenderData.cs:1386` @5801 (native gate) | — (was IvaForceRender) | Removed | RETIRED @5801 | Removed unconditional editor reveal; explicit switches already mutate templates before native composition. PartRenderFilter retains its separate patches. |
-| `EnsureBuilt(PartTree, ulong)`; `InvalidateStates()` | Harmony prefix; direct API | NEW `KSA/PartTreeRenderData.cs:444,323` | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs:57-59,197-210` | NEW | Cached states rewrite only when dirty; paint changes bump `VehiclePaint.RenderStateVersion` and the prefix invalidates each tree once. |
-| private `WriteState(Batch, int, Part)` / `WriteDynamicState(DynamicBatch, int, PartModelDynamicModule)` | **Harmony postfix (string names, private nested param types bound as `object`)** | NEW `KSA/PartTreeRenderData.cs:1210,1088` | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs:52-56,114-124,179-189` | NEW | Only writers of cached static/dynamic `StateBitFlags`; 5801 postfix ORs paint bits 13..30. Covers raster and raytraced IVA. Glass is not painted (as before). |
-| private `_batches` / `_dynamicBatches` / `_glassBatches`; nested private `Batch`/`DynamicBatch`/`GlassBatch` `.Model/.Parts/.Count/.StateBitFlags` | **reflection (string, FieldRefAccess)** | NEW `KSA/PartTreeRenderData.cs:23-190,237-243` | PartRenderFilter; VehiclePaint (`StateBitFlags`) | `PartRenderFilter.Batches.cs:35-52`; `VehiclePaintPatches.cs:114-124` | NEW | Resolved once at install and fail loudly; see §4. |
+| `Compose` / `ComposeDynamic` / `ComposeGlass(ref readonly double4x4, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport inViewport, int inFrameIndex)` (3rd param added 6016) | Harmony prefix + postfix (shared, exact 5-type overload array) | `KSA/PartTreeRenderData.cs:2308,2215,1959` @6067 | blinky, its-so-shiny, kitchen-sink capsule glass via `PartRenderFilter` | `ksa-abstractions.lib/PartRenderFilter.cs:93-95,119-130`; `PartRenderFilter.Batches.cs` | CHANGED @6067 | **6067:** the 4-type array missed, so the filter failed to install at runtime (build stayed green); now 5 types, pinned by `Ksa6067Checks` (fails first against the 5949 DLL). Replaces the removed per-module render-skip prefixes. Static raster path appends one contiguous slot-ordered range per model without `AddInstance`; dynamic/glass call `AddInstance` per slot. The postfix compacts hidden slots only when exactly `Count` entries were appended (fails open otherwise). One shared patch set for all owners. Raytraced IVA not filtered. |
+| `Compose(...)` | Retired Harmony prefix + finalizer | `KSA/PartTreeRenderData.cs:1386` @5801 (native gate; `Compose` is :2308 @6067) | — (was IvaForceRender) | Removed | RETIRED @5801 | Removed unconditional editor reveal; explicit switches already mutate templates before native composition. PartRenderFilter retains its separate patches. |
+| `EnsureBuilt(PartTree, ulong)`; `InvalidateStates()` | Harmony prefix; direct API | `KSA/PartTreeRenderData.cs:693,557` @6067 | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs:57-59,197-210` | NEW | Cached states rewrite only when dirty; paint changes bump `VehiclePaint.RenderStateVersion` and the prefix invalidates each tree once. |
+| private `WriteState(Batch, int, Part)` / `WriteDynamicState(DynamicBatch, int, PartModelDynamicModule)` | **Harmony postfix (string names, private nested param types bound as `object`)** | `KSA/PartTreeRenderData.cs:2269,2161` @6067 | humble-arteest (VehiclePaint) | `VehiclePaintPatches.cs:52-56,114-124,179-189` | OK @6067 | Only writers of cached static/dynamic `StateBitFlags`; the postfix ORs paint bits 14..31 (6067; 13..30 @5801). Covers raster and raytraced IVA. Glass is not painted (as before). |
+| private `_batches` / `_dynamicBatches` / `_glassBatches`; nested private `Batch`/`DynamicBatch`/`GlassBatch` `.Model/.Parts/.Count/.StateBitFlags` | **reflection (string, FieldRefAccess)** | `KSA/PartTreeRenderData.cs:24-190,255-261` @6067 | PartRenderFilter; VehiclePaint (`StateBitFlags`) | `PartRenderFilter.Batches.cs:35-52`; `VehiclePaintPatches.cs:114-124` | NEW | Resolved once at install and fail loudly; see §4. |
 | Instance-list lifetime: cleared in `PartModelRenderer.ClearFrameData`, re-read by shadow culling after `WriteInstancesToGpu` | behavioral invariant | NEW `KSA/PartModelRenderer.cs:844-857`; `PartModel.cs:533-544` | PartRenderFilter, iron-man | — | 🔶 NEW | Never mutate part instance lists between upload and `ClearFrameData`. |
 
 ### KSA.PartTree
@@ -1039,22 +1051,14 @@ are recorded separately from native visual acceptance.
 | `Modules.Get<Battery>()` (ModuleList) | direct API | `KSA/PartTree.cs` | its-so-shiny | `ShinyGridBuilder.cs:205` | OK | |
 | `CreateFromNewPartTree(Part rootPart)` | direct API | NEW `KSA/PartTree.cs:291` | blinky, its-so-shiny | `LcdGridBuilder.cs:148,242`; `ShinyGridBuilder.cs:94,147` | OK | core build path; **5482: derived data (resource groups/managers) is lazy** — blinky calls `EnsureDerived(DerivedData.ResourceGroups)` before its feed check (`LcdGridBuilder.cs:170`) |
 | `UpdateRenderData(ref readonly double4x4, bool isEditedVehicle, Viewport, int)` | direct API | `KSA/PartTree.cs:435` | i-feel-seen | `IFeelSeenPatches.cs:70` | OK | mod passes `in` → `ref readonly` |
-| `RenderData : PartTreeRenderData` (field) → `EnsureBuilt` + `Compose`/`ComposeDynamic`/`ComposeGlass` | behavior (render order) | NEW `KSA/PartTree.cs:30,1158-1193` | PartRenderFilter, VehiclePaint, godzilla (prefix/finalizer on `UpdateRenderData`) | see `KSA.PartTreeRenderData` | **NEW @5482** | `UpdateRenderData` signature unchanged; ego matrix still applied per frame inside `Compose*` |
+| `RenderData : PartTreeRenderData` (field) → `EnsureBuilt` + `Compose`/`ComposeDynamic`/`ComposeGlass` | behavior (render order) | `KSA/PartTree.cs:38,1555-1598` @6067 | PartRenderFilter, VehiclePaint, godzilla (prefix/finalizer on `UpdateRenderData`) | see `KSA.PartTreeRenderData` | **NEW @5482** | `UpdateRenderData` signature unchanged; ego matrix still applied per frame inside `Compose*`; since 6016 it passes the vessel's `inReceivesReflectionProbe` |
 | `EnsureDerived(DerivedData)`; `RecomputeAllDerivedData()` (now only marks dirty); static `FlushDirtyDerived/FlushDirtyResourceManagers` | direct API / behavior | NEW `KSA/PartTree.cs:475,499,521,816`; flushed at `Program.cs:2209-2210` just before `ExecuteNextVehicleSolvers` | blinky, iron-man, godzilla, kitchen-sink | `LcdGridBuilder.cs:170`; see area files | **CHANGED @5482** (rev 5464) | edits made at the physics handoff flush the same frame; edits made inside an `ExecuteNextVehicleSolvers` prefix flush lazily (possibly on the worker) |
 | `States : ModuleStateList` (field) | direct API | `KSA/PartTree.cs:25` | kitchen-sink | `KitchenSinkLib.cs (editor refresh)` | OK | passed as `oldStates` |
 | `ReinitializeDerivedValues(ModuleStateList oldStates) : void` | direct API | `KSA/PartTree.cs:189` | kitchen-sink, doh | `KitchenSinkLib.cs (editor refresh)`; `KittenSpawner.Catalog.cs:20` | OK | also a 0-arg overload |
-| `Controls : (control modules)` (rev 4699, backs `Vehicle.IsControllable`) | direct API | `KSA/PartTree.cs:49` | (informational) | — | ADDITIVE | new in 4750; not consumed |
+| `Controls : Module<Control>.List` (rev 4699; backs `Vehicle.HasControlModule` → `Authority`/`IsControllable` @6054) | direct API | `KSA/PartTree.cs:110` @6067 | (informational) | — | ADDITIVE | new in 4750; not consumed |
 
 ### KSA.PbrMaterialReference
 
-Wing Walker declares GLB atlases and diffuse/normal/ORM `Texture` rows for both mounts in
-`WingWalker.xml`. The beach chair has separate webbing/plastic and native `CoreSurfacesB_Material`
-foil-frame meshes with a coarse picking proxy; the frame uses a wrinkled UV region from
-`CoreStructuralA_Prefab_StrutOcto2HB`. Both hosts package custom GLB/PNG art; Core foil is referenced
-without shipping its textures. Vertices bake KSA part space. Legacy subpart IDs/keys/order remain
-stable, and both templates include the native `Capsules` editor tag. [Asset contracts and risks](../../../wing-walker/docs/scope/wing-walker.md).
-The optimized chair uses square frame sections and worn cloth maps at 256px; geometry-only export
-keeps the native foil material/UV island and custom material references authoritative in XML.
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
 | `{DiffuseReference, NormalReference, PBRMap, EmissiveMap} : DataReference<TextureReference>`; `Id` on the direct material | resolved-data/reflection | CURRENT `KSA/PbrMaterialReference.cs:12-21` | doh, free-fallin, rings, pebbles | `GameDataReference.cs`; feature material controllers | Migrated @5801 | Get() removed; follow Value, keeping unresolved links null. TexturePowerReference retired |
@@ -1085,14 +1089,15 @@ keeps the native foil material/UV island and custom material references authorit
 | `GetMainCamera() : static Camera` | direct API | `KSA/Program.cs:632` | glass | `glass.lib/FovController.cs` | OK @5402 | Glass is explicitly main-camera scoped so it does not overwrite Hot Pursuit's independent FOVs. |
 | `GetRenderCamera() : Camera` (= `RenderedViewport.GetCamera()`) | direct (render) | `KSA/Program.cs:642`, `RenderedViewport` `:491` | thug-life | `ThugLifeQuadRenderer.cs:252` | OK | **replaced `GetMainCamera()` (`:584`)** — `RenderMainPass` runs per visible viewport (main + both crew-portrait viewports), and ego space is camera-relative, so the main camera mis-transformed the portrait passes |
 | `GetRenderer() : Renderer` (→ `.Device`/`.Allocator`/`.Graphics`) | direct (render) | `KSA/Program.cs:486` (cited `:450` at the 4750 baseline) | thug-life | `ThugLifeRenderManager.cs:81` | OK | Vulkan device. humble-arteest no longer needs it — the patched `FromFile` receives the device as an argument |
-| `OffscreenTarget : RenderTarget` (→ `.SetupGraphicsPipeline(ref VkGraphicsPipelineCreateInfo)`) | direct (render-pass) | `KSA/Program.cs:457` | thug-life | `ThugLifeQuadRenderer.cs:152` | OK | replaced `OffScreenPass`/`RenderPassState` @5261 (dynamic rendering). ⚠ **null until `BuildRenderTargets()` (`Program.cs:970` @5402), which runs after `ModLibrary.LoadAll()` (`:942`) — i.e. after `[StarMapAllModsLoaded]`; the mod's pipeline build is lazy for exactly this reason** |
+| `OffscreenTarget : RenderTarget` (→ `.SetupGraphicsPipeline(ref VkGraphicsPipelineCreateInfo)`, `.Samples`, `.DepthFormat`) | direct (render-pass) | `KSA/Program.cs:536` @6067 (was :457) | thug-life | `ThugLifeQuadRenderer.cs:152` | OK @6067 | 6067: the pipeline records `Samples`/`DepthFormat` at build and stops drawing (logs once) if the rendered target no longer matches (MSAA change rebuilds game targets, not this pipeline). Main depth is D32S8 since 6035; `SetupGraphicsPipeline` already supplies the stencil format. Replaced `OffScreenPass`/`RenderPassState` @5261 (dynamic rendering). ⚠ **null until `BuildRenderTargets()` (`Program.cs:970` @5402), which runs after `ModLibrary.LoadAll()` (`:942`) — i.e. after `[StarMapAllModsLoaded]`; the mod's pipeline build is lazy for exactly this reason** |
 | `SetViewport(CommandBuffer)` | direct (render) | `KSA/Program.cs:4293` | thug-life | `ThugLifeQuadRenderer.cs:264` | OK | sizes to `RenderedViewport` |
+| `RenderedViewport.Is(ViewportType.ReflectionProbe)` + `RenderedViewport.OffscreenTarget`; private `ExcludedFromViewport(IViewport, Vehicle)` → `VesselReflectionProbe.Excludes` (6016) | behavior mirror (no patch) | `KSA/Program.cs:590,735-737,1077-1081` @6067; `KSA.Rendering/VesselReflectionProbe.cs:380` | thug-life, iron-man | `ThugLifeQuadRenderer.cs` (`RenderMainPass`); `iron-man.lib/IronManRenderPatches.cs` | NEW @6067 | Six 128 px probe viewports render the followed vessel's cubemap from inside it and skip that vessel; `RenderMainPass` and early equipment upload run per viewport, so both mods skip a probe whose camera `Following` is their target (F8/F10). In-game check pending. |
 | `PrepareFrame(double currentPlayerTime, double dtPlayer)` (private instance method) | **Harmony transpiler** | `KSA/Program.cs:2275` @5638 | scene saves, garrys-torch, dent-wizard, godzilla, iron-man | `PhysicsFrameHook.cs:50` (installation), `:132` (validation) | Ordering corrected in October 25 follow-up; native retest pending | Wraps one GetJobSimStep call after ApplyOrbit/Vehicle/ClothSolvers and before ExecuteNextCloth/Vehicle/OrbitSolvers; unique ordered calls required. Validates before preexisting foreign call wrappers; failed installation removes only our transpiler. Preserves labels/exception blocks and returned step. |
 | `Instance : static (singleton)` | reflection (private) | `KSA/Program.cs:371` | war-paint (DOH/Humble migrate) | `MaterialSystemAccessor.cs:54,57`; `war-paint.lib/Materials/MaterialSystemAccessor.cs` | OK | render-systems root |
 | `MaterialSystem : GpuMaterialSystem` (field) | reflection-field | `KSA/Program.cs:94` | war-paint | `MaterialSystemAccessor.cs:64`; `war-paint.lib/Materials/MaterialSystemAccessor.cs` | OK | |
 | `SuperMeshRenderSystem` (field) → `.TextureSystem : GpuTextureSystem` | reflection-field | `KSA/Program.cs:96`; `KSA/SuperMeshRenderSystem.cs:39` | doh | `MaterialSystemAccessor.cs:88,91,94` | OK | |
 | `CharacterRenderSystem` (field) | reflection-field | `KSA/Program.cs` (`KSA/CharacterRenderSystem.cs:7`) | doh | `MaterialFactory.cs:495-528` | OK | |
-| `SwapSystem(SystemTemplate) : SystemSwapResult` (5916) | Harmony PREFIX+POSTFIX+FINALIZER | `KSA/Program.cs:1905` | scene saves (all participants) | `ksa-abstractions.lib/Persistence/NativeSaveHooks.SystemSwap.cs` (`ResetBeforeSwap`/`AfterSwap`/`FinishedSwap`) | OK @5949 | Only caller `SaveSystemSwap.OnFrame` (after `ImGui.Render`). Prefix resets at a `JobSystems.WaitAll` boundary before `DestroyAllVehicles`/`DestroyAllPhysicsBubbles`/renderer disposal; `WontFit` (restart into the save's system) drops the continuation |
+| `SwapSystem(SystemTemplate) : SystemSwapResult` (5916) | Harmony PREFIX+POSTFIX+FINALIZER | `KSA/Program.cs:1970` @6067 (6037: the prefix now runs before `StreamingUploader.CancelAndDrain`; confirm on a live system switch) | scene saves (all participants) | `ksa-abstractions.lib/Persistence/NativeSaveHooks.SystemSwap.cs` (`ResetBeforeSwap`/`AfterSwap`/`FinishedSwap`) | OK @5949 | Only caller `SaveSystemSwap.OnFrame` (after `ImGui.Render`). Prefix resets at a `JobSystems.WaitAll` boundary before `DestroyAllVehicles`/`DestroyAllPhysicsBubbles`/renderer disposal; `WontFit` (restart into the save's system) drops the continuation |
 
 ### KSA.SaveSystemSwap
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -1171,10 +1176,9 @@ keeps the native foil material/UV island and custom material references authorit
 ### KSA.Vehicle
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `SetSeatCrew(IVASeat,KeyHash,string,bool): static CrewSeatResult` | direct API | `KSA/Vehicle.cs:879-913` @5801 | wing-walker | `WingWalkerPatches.Editor.cs:49-50`; `WingWalkerPatches.Boarding.cs` | OK @5801 | Editor guard clears with zero hash through native roster/mission release; boarding retains exact-seat assignment. |
 | `Vehicle` (type) | direct API | `KSA/Vehicle.cs:28` | VehicleProvider (→ ~all) | `VehicleProvider.cs:11` | OK | `OfType<Vehicle>()` |
 | `Parts : PartTree` (field) | direct API | `KSA/Vehicle.cs:264` | PartHelpers (→ many), eternal-flame, blinky, its-so-shiny | `PartHelpers.cs:13`; `EternalFlameLib.cs:128`; `LcdGridBuilder.cs:37` | OK | get+set (blinky swaps tree) |
-| `Id` (inherited Astronomical.Id) | direct API | `KSA/Astronomical.cs:85` | (see KSA.Astronomical) | — | OK | |
+| `Id` (inherited Astronomical.Id) | direct API | `KSA/Astronomical.cs:95` @6067 | (see KSA.Astronomical) | — | OK | |
 | `RefillConsumables() : void` | direct API | `KSA/Vehicle.cs:2300` | eternal-flame | `EternalFlameLib.cs:80` | OK | fuel/resource refill |
 | `AddVolumetricExhaustInstances(Camera, VolumetricExhaustRenderer, double frameDeltaTime) : void` | **Harmony postfix** `(Vehicle __instance, Camera camera, VolumetricExhaustRenderer renderer, double frameDeltaTime)` | `KSA/Vehicle.cs:5518` | pyro | `pyro.lib/PyroPatches.cs` | Migrated @5438 | Exact three-parameter binding. Pyro directly submits standalone plumes while native engine plumes retain their pending hierarchy grouping. |
 | `PosAsmbToBody(double3) : double3` · `Body2Cce : doubleQuat` | direct API | `KSA/Vehicle.cs:1218,374` | pyro | `pyro.lib/PlumeEmitter.cs:73-74` | OK @5348 | same chain as `RocketNozzleState.AddExhaustInstance` |
@@ -1201,7 +1205,7 @@ keeps the native foil material/UV island and custom material references authorit
 | `GetManualThrottle()` | direct API (debug) | `KSA/Vehicle.cs:822` | blinky | `BlinkySubmod.cs:586-587` | OK | diagnose button only |
 | `SetEnum(Enum?) : void` | direct API | `KSA/Vehicle.cs:4838` | blinky | `BlinkyGridManager.cs:258` | OK | `VehicleEngine` branch → private `SetAction` (`Vehicle.cs:4912`) |
 | `Dispose(bool endMission)` | indirect native lifecycle | CURRENT `KSA/Vehicle.cs:4459` | doh | `KittenSpawner.Lifetime.cs:20` (native input) | Native-owned @5801 | KSA calls disposal before refreshing the frame list; DOH no longer disposes live kittens or deletes them on unload |
-| `IsControllable : virtual bool` (rev 4699) | direct API | `KSA/Vehicle.cs:526` | (informational — not consumed) | — | ADDITIVE | new; gates control on a Control Module |
+| `Authority : virtual ControlAuthority` (`None`/`UploadedBurnsOnly`/`AttitudeOnly`/`Full`, 6054); `IsControllable => Authority == Full` (no longer virtual); `HasControlModule`; private `HoldWithoutSignal(bool)` | direct API + behavior | `KSA/Vehicle.cs:753-780,3934` @6067; `KSA/ControlAuthority.cs` | blinky | `blinky.lib/BlinkyGridManager.cs` (`EnsureVehicleIgnited`) | NEW consumer @6067 | With Require Signal on, a probe without signal is AttitudeOnly/UploadedBurnsOnly and `HoldWithoutSignal` posts `MainEngineShutdown` every update; Blinky skips re-ignite then (grid goes dark instead of flickering). `None` (no control module) unchanged. Old saves may now default `RequireSignal` on (RISK-D, in-game check pending). |
 
 ### KSA.VehicleEditingSpace
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -1211,9 +1215,7 @@ keeps the native foil material/UV island and custom material references authorit
 ### KSA.VehicleEditor
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
-| `OnMouseButton(GlfwWindow,GlfwMouseButton,GlfwButtonAction,GlfwModifier): bool` | Harmony prefix/postfix | `KSA/VehicleEditor.cs:3981` @5801 | wing-walker | `WingWalkerPatches.cs:48-50`; `WingWalkerPatches.Editor.cs:8-25` | NEW consumer @5801 | Compare actual selection/grab/gizmo transitions; hovered/ignored events keep crew. No retained selection state. |
-| `Selected`, `Highlighted`, `GizmoGrabbed`, `ExistingVehicle`, `EditingSpace`, `UnattachedPartTrees` | direct fields | `KSA/VehicleEditor.cs:654-662,692,806` @5801 | wing-walker (also existing editor consumers below) | `WingWalkerPatches.Editor.cs:10-24,38-50` | NEW consumer @5801 | Resolve exact subtree/tree ownership and existing vehicle ID/launch status; never use controlled vehicle fallback. |
-| `SyncHistoryBeforeEditFor(PartTree)` / `MarkHistoryStepFor(PartTree,EditorHistoryAction,LString?)` | direct static APIs | `KSA/VehicleEditor.cs:8001-8031` @5801 | wing-walker | `WingWalkerPatches.Editor.cs:48,53` | NEW consumer @5801 | Capture baseline before unassignment and mark PartSettings afterward. Native commits defer while grabbed. Compile-only Brutal.Localization label dependency. |
+| `Selected`, `Highlighted`, `GizmoGrabbed`, `ExistingVehicle`, `EditingSpace`, `UnattachedPartTrees` | direct fields | `KSA/VehicleEditor.cs:656-664,694,810` @6067 | dont-stifle-me, humble-arteest, iron-man (kitchen-sink: `EditingSpace`, row below) | `dont-stifle-me.lib/PerAxisScaleDrag.cs:32`, `EditorScalePatches.cs:117`; `humble-arteest.lib/PaintTargets.cs:135`; `iron-man.lib/IronManEditorPatches.cs:69,85-90`, `IronManEditorOrientationPatches.cs:55` | OK @6067 | Editor selection/grab state, existing EVA vehicle and unattached trees; read in place, no retained references. |
 | `EditingSpace : VehicleEditingSpace` (field) | direct API | `KSA/VehicleEditor.cs:407` (cited `:334` at the 4750 baseline) | kitchen-sink | `KitchenSinkLib.cs (editor refresh)` | OK | |
 | `ScaleBoundsFor(Part) : private static (double Min, double Max)` | Harmony postfix (by-name) | `KSA/VehicleEditor.cs:3877` | dont-stifle-me | `EditorScalePatches.cs:56,89` | OK (**new @5348**) | rewrites `__result` to `(1e-6, +inf)` when clamp removal is on; the only place the 0.5x–2x clamp is expressed |
 | `UpdateSelectedScale(ref readonly double4x4, Viewport) : private void` | Harmony prefix (by-name) | `KSA/VehicleEditor.cs:3841` | dont-stifle-me | `EditorScalePatches.cs:58,124` | OK (**new @5348**) | skipped (returns false) when per-axis scaling is on; prefix binds `matrixVehicleAsmb2Ego` by name |
@@ -1246,9 +1248,10 @@ keeps the native foil material/UV island and custom material references authorit
 ### KSA.ViewportRegistry / KSA.IGameViewport / KSA.IViewportOwner
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 5402 | Notes |
 |---|---|---|---|---|---|---|
-| `MAX_VIEWPORTS = 8`; allocation sealed after boot; four `ViewportType.Secondary` instances | direct API + standing capacity invariant | `KSA/ViewportRegistry.cs:18,72-94`; `KSA/Program.cs:948-962` | hot-pursuit | `hot-pursuit.lib/HotPursuitSubmod.cs` | OK @5402 | Main + thumbnail + 4 secondary + 2 portraits fill all slots. New allocation is impossible after `SealAllocation`; leases are the supported surface. |
+| `MAX_VIEWPORTS = 14` (was 8); allocation sealed after boot; four `ViewportType.Secondary` instances; six `ViewportType.ReflectionProbe` (6016) | direct API + standing capacity invariant | `KSA/ViewportRegistry.cs:18,72-96`; `KSA/Program.cs:1061-1087` @6067 | hot-pursuit | `hot-pursuit.lib/HotPursuitSubmod.cs` | OK @6067 | Main + thumbnail + 4 secondary + 2 portraits + 6 reflection probes fill all slots; Hot Pursuit still leases the same 4 secondaries. New allocation is impossible after `SealAllocation`; leases are the supported surface. |
 | `AvailableSecondaryCount`; `TryClaimSecondaryViewport(IViewportOwner,out IGameViewport)`; `TryGetOwned`; `ReleaseSecondaryViewport(IViewportOwner)` | direct API | `KSA/ViewportRegistry.cs:54,181,213,246` | hot-pursuit | `HotPursuitSubmod.cs` | OK @5402 | Shared with Add Camera and docking cameras. Claim/release resets viewport defaults; closing stock `DrawImGui` releases the lease. |
 | `IGameViewport.{BaseCamera,SetName,SetCameraMode,DrawImGui}` + inherited visibility/resize APIs | direct API | `KSA/IGameViewport.cs`; `KSA/IViewport.cs`; `KSA/GameViewport.cs:193` | hot-pursuit | `HotPursuitSubmod.cs`, `.Ui.cs` | OK @5402 | Uses KSA-owned targets, texture, window and renderer; no custom GPU resources. |
+| `ViewportEx.FitWithin(int2 inSize, int2 inLimit) : static int2`; `ViewportRegistry.MainViewport.Size`; stock private `GameViewport.FitToMain` (6021) | direct API | `KSA/ViewportEx.cs:108`; `KSA/GameViewport.cs:307-318`; `KSA/ViewportRegistry.cs:50` @6067 | hot-pursuit | `HotPursuitSubmod.cs` (`FitToGame`, `ConfigureViewport`); `HotPursuitSubmod.Ui.cs` (`ApplyResize`) | NEW @6067 | Stock secondaries are fitted inside the main viewport to stop oversized camera windows; Hot Pursuit requests its own size, so it applies the same fit (aspect kept; feeds larger than the game window shrink). In-game check pending. |
 | `IViewportOwner` empty marker | direct API | `KSA/IViewportOwner.cs` | hot-pursuit | `HotPursuitCamera.cs` | OK @5402 | One stable owner object per camera entry keys the registry ownership map by reference identity. |
 
 ### KSA.FixedController
@@ -1296,6 +1299,7 @@ keeps the native foil material/UV island and custom material references authorit
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
 | `RenderTarget.ResolveAttachments(CommandBuffer inCmdBuffer, bool inResolveDepth) : void` | **Harmony postfix** `(RenderTarget __instance, CommandBuffer inCmdBuffer, bool inResolveDepth)` | `KSA.Rendering/RenderTarget.cs` | graffiti | `graffiti.lib/GraffitiPatches.cs` | Migrated @5438 | Exact two-parameter binding. Skip the early color-only resolve; draw after final depth resolve before GridPass, retaining flight/main-viewport gates. Both argument names are Harmony-bound. |
+| `RenderTarget.Samples : VkSampleCountFlags`, `RenderTarget.DepthFormat : VkFormat` (public @6067) | direct API (render) | `KSA.Rendering/RenderTarget.cs:63,67` @6067 | thug-life | `thug-life.lib/ThugLifeQuadRenderer.cs` (ctor, `RenderMainPass`) | NEW @6067 | Recorded when the quad pipeline is built; a mismatch on the rendered viewport's `OffscreenTarget` (MSAA change) stops drawing and logs once instead of recording into an incompatible pass. Depth is D32S8 since 6035. |
 | `RenderTarget.{DepthImage, ColorImage : RenderImage?, Extent}` | direct API (render) | `KSA.Rendering/RenderTarget.cs:36,38,48` | graffiti | `graffiti.lib/DecalRenderer.cs` (`RecordPass`) | OK @5348 | resolved single-sample scene depth (reverse-Z, sampled per fragment) + the colour attachment the pass draws into |
 | `BarrierBatch` (span ctor, `Add`, `SubmitAndFlush`) · `ImageBarrierInfo.Presets.{DepthSampledReadF, ColorAttachmentReadWrite}` | direct API (render) | `KSA.Rendering/BarrierBatch.cs`; `KSA.Rendering/ImageBarrierInfo.cs` | graffiti | `graffiti.lib/DecalRenderer.cs` | OK @5348 | depth is moved to sampled-read and LEFT there, exactly as `GridPass` leaves it — the engine's tracked-state barriers tolerate that |
 | `RenderingPresets.{ReverseZDepthStencil.NoDepthTest, BlendState.BlendColorAlphaOver}` | direct API (render) | `KSA/RenderingPresets.cs` | graffiti | `graffiti.lib/DecalRenderer.cs` | OK @5348 | no depth attachment at all — occlusion is per-fragment from the sampled depth; alpha-over composite |
@@ -1304,8 +1308,8 @@ keeps the native foil material/UV island and custom material references authorit
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
 |---|---|---|---|---|---|---|
 | `RenderTechnique.CreateShaderStages(Device, Span<ShaderReference>, Span<VkSpecializationInfo>=default)` | direct (render) | `RenderCore/RenderTechnique.cs:37` | thug-life | `ThugLifeQuadRenderer.cs:117` | OK | |
-| `ShaderModuleUtils.FromFile(Device, string filePath, out VkShaderStageFlags shaderStage, CompileOptions? options)` | **Harmony pre** (humble-arteest, free-fallin) | `RenderCore/ShaderModuleUtils.cs:115` | humble-arteest (VehiclePaint), free-fallin (Full Canopy) | `VehiclePaintPatches.cs` / `CanopyProjectionShaders.cs` (`FromFilePrefix`) | OK | Shared in-memory shader seam. Humble targets two part fragments; free-fallin targets `Model.vert`, `Model_Skinned.vert`, and `ModelPbr.frag`; both pass through all other paths and fall back to stock on error. Param names `device`/`filePath`/`shaderStage`/`options` are load-bearing for Harmony binding. |
-| `KSA.Rendering.Utils.SetShaderFromMod(SimpleShaderStages, Device, string modId, bool useCustomOptions)` | **Harmony prefix** | `KSA.Rendering/Utils.cs:589` | free-fallin (Full Canopy) | `CanopyProjectionShaders.cs` (`SetShaderFromModPrefix`) | OK @5402 | Ordinary model rebuilds reuse cached `ShaderReference` modules and otherwise bypass `FromFile`. For the three projection shader ids only, the prefix sets `useCustomOptions=true`, routing compilation through `CompileVariantWithCustomOptions` → the `FromFile` transform. |
+| `ShaderModuleUtils.FromFile(Device, string filePath, out VkShaderStageFlags shaderStage, CompileOptions? options)` | **Harmony pre** (humble-arteest, free-fallin) | `RenderCore/ShaderModuleUtils.cs:115` | humble-arteest (VehiclePaint), free-fallin (Full Canopy) | `VehiclePaintPatches.cs` / `CanopyProjectionShaders.cs` (`FromFilePrefix`) | OK @6067 | Shared in-memory shader seam. Humble targets three part fragments (`MeshNormalIndirect.frag` and `MeshIndirect.frag` required since 6067, `MeshIndirectRaytraced.frag` optional); free-fallin targets `Model.vert`, `Model_Skinned.vert`, `ModelPbr.frag` and (6067) `ModelNormal.frag`; both pass through all other paths and fall back to stock on error. Param names `device`/`filePath`/`shaderStage`/`options` are load-bearing for Harmony binding. |
+| `KSA.Rendering.Utils.SetShaderFromMod(SimpleShaderStages, Device, string modId, bool useCustomOptions)` | **Harmony prefix** | `KSA.Rendering/Utils.cs:589` | free-fallin (Full Canopy) | `CanopyProjectionShaders.cs` (`SetShaderFromModPrefix`) | OK @5402 | Ordinary model rebuilds reuse cached `ShaderReference` modules and otherwise bypass `FromFile`. For the four projection shader ids only (`ModelVert`, `ModelSkinnedVert`, `ModelPbrFrag` and, since 6067, `ModelNormalFrag`), the prefix sets `useCustomOptions=true`, routing compilation through `CompileVariantWithCustomOptions` → the `FromFile` transform. |
 | `ShaderModuleUtils.FromString(Device, ReadOnlySpan<byte> shaderCode, VkShaderStageFlags, CompileOptions?, ReadOnlySpan<byte> debugName)` | direct (render) | `RenderCore/ShaderModuleUtils.cs:79` (was :77) | humble-arteest (VehiclePaint), free-fallin (Full Canopy), graffiti | `VehiclePaintPatches.cs` / `CanopyProjectionShaders.cs` (`FromFilePrefix`); `graffiti.lib/DecalRenderer.cs` (`Compile`) | OK | `debugName` becomes shaderc's input-file name → relative `#include` resolution. Shader patchers pass a NUL-terminated real path; graffiti passes a fake filename next to shipped `GridFrag` so `Common/*.glsl` resolves. |
 | `BindlessTextureLibrary.{DescriptorSetLayout, DescriptorSet, AddTexture(VkImageView) : int, FreeTexture(int)}` | direct API (render) | `RenderCore.Systems/BindlessTextureLibrary.cs:38,155,198` | graffiti | `graffiti.lib/DecalRenderer.cs`, `DecalTextures.cs` | OK @5348 | decal-texture slots + set 2 of the decal pipeline. UpdateAfterBind\|PartiallyBound layout makes live slot writes legal; `FreeTexture` rewrites the slot to the empty texture, so only the image needs deferred destroy. |
 | `TextureLoader.LoadFromMemory(bytes, FormatType.Png, LoadOptions)` · `TextureAsset(.LoadOptions(R8G8B8A8UNorm, KtxTranscodeFmt.Rgba32))` · `new SimpleVkTexture(Allocator, StagingPool, TextureAsset, CreateOptions)` · `Stb/Ktx/GliTexture.Destroy()` | direct API (texture upload) | `Brutal.TextureApi/TextureLoader.cs:130`; `RenderCore/TextureAsset.cs:35`; `RenderCore/SimpleVkTexture.cs:245` | graffiti | `graffiti.lib/DecalTextures.cs` (`Upload`) | OK @5348 | the exact decode/upload pair `TextureReference.DoLoad` uses. `ITexture` is not IDisposable — `Destroy()` must be called or the native decode buffer leaks. Max edge 2048, downsampled, full mip chain |
@@ -1360,6 +1364,14 @@ keeps the native foil material/UV island and custom material references authorit
 
 ## 4. String-based reflection watchlist (highest silent-break risk)
 
+**6067 additions:** two exact-signature lookups broke while the build stayed green, the same class of
+failure as 5949. `PartRenderFilter`'s `Compose*` overload array (6016 added `bool inReceivesReflectionProbe`)
+is now 5 types, and Iron Man's flight-computer transpiler moved to `GaugeCanvas.IsVisibleInAll` because
+`IsContextVisible` kept its name but lost its anchors. New string/IL targets: Pebbles' transpiler on private
+`ClutterEcotypeRenderData.SetCachedShader` (exactly one `GroundClutterRenderer.ShaderKey` ctor site, 6033).
+Shader anchors (not compile-checked): Vehicle Paint's `vec3 sampledColor` line in the new pre-pass
+`MeshNormalIndirect.frag` and Free Fallin's anchors in `ModelNormal.frag`. `Ksa6067Checks` pins these seams.
+
 **5949 additions:** Iron Man's anchor serializer is an **explicit overload array** on an internal
 method; 5939 appended an optional internal parameter, which made the lookup return null and rolled
 back every Iron Man patch while the build stayed green. It now resolves
@@ -1384,9 +1396,6 @@ Scene saves bind `SaveSystemSwap.RequestLoad`'s parameters **by name** (`ref Act
 `string savedSystemId`); a rename makes Harmony refuse the patch and the save hooks fail to install
 loudly. `Ksa5949Checks` pins the names, the `Load → RequestLoad`/`ApplyLoaded` order and
 `SwapSystem`'s single caller.
-
-Wing Walker adds the private exact-signature `PartCloner.Gather(Part,uint)` lookup. Native DLL
-signature checks pass; recheck that it still precedes module save-data capture on upgrades.
 
 IVA follow-up: the helper retains only the explicitly typed PartModel constructor lookup; the
 Compose lookup and editor/viewport reads are removed.
@@ -1414,7 +1423,7 @@ especially private `VehicleEditor.DuplicateHighlightedPart`, `RequestNewVehicle`
 the internal three-argument Part serializer, the **private 11-argument Part constructor** (`Part.cs:1601`
 @5801; every constructor, including save load, chains to it — the former four-argument target missed
 loads) and the `Part(Part, Part)` copy-constructor postfix used by `PartCloner`. The flight-computer
-follow-up also requires exactly two EVA type checks in `GaugeCanvas.IsContextVisible` and one closed
+follow-up also requires exactly two EVA type checks in `GaugeCanvas.IsVisibleInAll` (6067; was `IsContextVisible`) and one closed
 `IsFlightComputerDisabled<Enum>` call each in gauge-button `IsDisabled`/`PackData`. Preserve constructor
 restoration before connection-index regeneration and Program render upload/bucket ordering.
 The orientation follow-up adds the `Vehicle.Ctrl2Body` getter, private orbit-camera frame/scroll
@@ -1444,7 +1453,6 @@ on every game update FIRST.
 | `ChuteRenderable._renderable` → `AnimatedRenderable.MaterialIndices` | free-fallin | private/protected field chain used immediately before `ChuteRenderable.Draw`; writes material slot zero and weakly tracks the renderable for restore | OK @5402 — new game surface and new consumer; both exact names are load-bearing |
 | `CharacterAvatar.Core.{CharacterModel,Fur,Attachments}…MaterialIndices` (AnimatedRenderable/CatFurRenderable/StaticMeshRenderable) | doh | private field-path + `protected int[]` | OK |
 | `CatExpressionAnim._expressionPose` | kitten-animations | private field by name (cache bust) | OK |
-| `KittenRenderable.UpdateRenderData(IViewport, int, double, float4x4, double3, double3, in LocomotionState, in KittenAnimInputs)` / `_seatedIdleAnim`, `_groundIdleAnim`, `_characterAvatar`, `_catEarAnim`, `_catConditionAnim` | wing-walker | Exact public render target and five private fields validated by name/type at install; scoped helmet/ear appearance and standing clip; finalizer restores temporary fields and visibility | 5801 public signature, five fields and helmet surfaces pass native probe; production fixture passes; native visual acceptance pending. Missing ground idle logs and keeps native seated animation. |
 | `KittenRenderable._ground{Idle,Walk,Run}Anim`, `_ladderAnim`, `_jumpIntroAnim`, `_flailAnim`, `_jumpLandAnim`, `_moon{Walk,Run}Anim`, `_swimAnim`, `_swimIdleAnim`, `_seatedIdleAnim`, `_seatedIdleActionAnims`, `_walk/_run/_swimPairSampler`, `_blendSampler` | kitten-animations | 17 private fields by name — the only route to the ground animation set | OK — degrades per field into a UI warning, never a crash |
 | `KittenRenderable._catPersonalityExpressionAnim / _catExpressionAnim / _catEyeAnim / _catEarAnim` | kitten-animations | private fields by name; distinguishes the two same-typed expression processors | OK |
 | `AnimatedRenderable.UpdateAnimation` | kitten-animations | `AccessTools.Method` by name (Harmony prefix) | OK — loud `MissingMethodException` at `Apply` if renamed |
@@ -1486,12 +1494,12 @@ unconditional editor reveal hook is removed. Existing native glass and shadow-pr
 
 | Asset / shader | Kind | Referenced as | Content path (NEW) | Consumer | 5348 |
 |---|---|---|---|---|---|
-| `CoreSurfacesB_Material` and its diffuse/normal/PBR texture atlas | native gold foil | beach chair frame in `WingWalker.xml`; cooler tub/lid underside in `BeverageCooler.xml`; GLB UV U=0.495–0.605/V=0.39–0.49 samples the wrinkled `TrussFFoilA` island | `Content/Core/CoreSurfacesBAssets.xml`; `CoreStructuralA_Prefab_StrutOcto2HB` | wing-walker, beverage-cooler | Only custom GLB/PNG payloads ship; Core foil is referenced. Cooler winding/ray/seam checks protect underside coverage; chair cloth is more dingy. Gameplay/save identities remain stable. Native visual acceptance pending. |
+| `CoreSurfacesB_Material` and its diffuse/normal/PBR texture atlas | native gold foil | cooler tub/lid underside in `BeverageCooler.xml`; GLB UV U=0.495–0.605/V=0.39–0.49 samples the wrinkled `TrussFFoilA` island | `Content/Core/CoreSurfacesBAssets.xml`; `CoreStructuralA_Prefab_StrutOcto2HB` | beverage-cooler | Only custom GLB/PNG payloads ship; Core foil is referenced. Cooler winding/ray/seam checks protect underside coverage. Gameplay/save identities remain stable. Native visual acceptance pending. |
 | `UnlitMesh.vert` / `UnlitMesh.frag` | shader | `ModLibrary.Get<ShaderReference>("UnlitMeshVert"/"UnlitMeshFrag")` | `Core/DefaultAssets.xml:66,67` → `Core/Shaders/Mesh/UnlitMesh.*` | thug-life | OK (**byte-identical 4750→5018**; also untouched by 4693/4745) |
 | `GridFrag` (path anchor only) + `Common/Camera.glsl` / `Common/TextureSet.glsl` (headers, `#include`d) | shader include root + headers | `ModLibrary.Get<ShaderReference>("GridFrag").ModPath` → its **directory** is the `#include` root for graffiti's two runtime-compiled decal shaders | `Content/Core/DefaultAssets.xml:373` → `Core/Shaders/Grid.frag`; `Core/Shaders/Common/*.glsl` | graffiti | OK @5348 — a `global.camera`/`global.lighting` struct or `SAMPLE_TEXTURE`/`SET_TEXTURE` macro change fails at shaderc compile (loud console line; decals self-disable) |
-| `MeshIndirect.frag` + `MeshIndirectRaytraced.frag` (paint injection) | shader text-edit (in memory, via the `FromFile` prefix) | matched by **file name**; anchor = first `vec3 sampledColor …;` line; requires `inStateFlags` varying and `gammaToLinear` (`Common/Shared.glsl:203`) | `Content/Core/Shaders/Mesh/MeshIndirect.frag:114`; `MeshIndirectRaytraced.frag:156` | humble-arteest (VehiclePaint) | OK (rebuilt for 5018) — if the anchor moves, `Enable` fails with a UI message and rendering stays stock |
-| `MeshIndirect.frag` (Temperature LUT, `#ifdef ENABLE_TEMPERATURE`) | shader (read-only, no edit) | — | `Content/Core/Shaders/Mesh/MeshIndirect.frag:214-219` | humble-arteest (EngineEmissive) | OK (MOVED from `DynamicMeshIndirect.frag` rev 4693; feature still works) |
-| `Model.vert` + `Model_Skinned.vert` + `ModelPbr.frag` → `TextureSet.glsl` / `MaterialSet.glsl` | shader text-edit (in memory, via the `FromFile` prefix) | exact declaration/assignment/call anchors; added location-3 `vec2`; Full Canopy marker in `Material.extraData.w` | `Content/Core/Shaders/Mesh/Model{,_Skinned}.vert`; `Mesh/ModelPbr.frag`; `Common/{TextureSet,MaterialSet}.glsl` | free-fallin; existing read-only albedo effect also used by war-paint | OK @5402 — transformed shaders compile to valid SPIR-V; static vertex supplies pass-through varying, skinned vertex derives bind-pose X/Z projection, fragment substitutes only marked albedo sampling |
+| `MeshNormalIndirect.frag` (`PrePassIndirectFrag`, 6041/6042 deferred main view) + `MeshIndirect.frag` + `MeshIndirectRaytraced.frag` (paint injection) | shader text-edit (in memory, via the `FromFile` prefix) | matched by **file name**; anchor = first `vec3 sampledColor = gammaToLinear(...)` line; requires `inStateFlags` varying and `gammaToLinear` (`Common/Shared.glsl:211` @6067) | `Content/Core/Shaders/Mesh/MeshNormalIndirect.frag:89`; `MeshIndirect.frag:109`; `MeshIndirectRaytraced.frag:158` @6067; ids `DefaultAssets.xml:65,71` | humble-arteest (VehiclePaint) | CHANGED @6067 (F4) — the pre-pass writes main-view albedo to the g-buffer (lit by `PbrMaterial.frag`); forward `MeshIndirect.frag` now covers only secondary views, portraits and probes. The first two are required, the raytraced one optional; if a required anchor moves, `Enable` fails with a UI message and rendering stays stock. In-game check pending |
+| `MeshIndirect.frag` / `MeshNormalIndirect.frag` (Temperature LUT, `#ifdef ENABLE_TEMPERATURE`) | shader (read-only, no edit) | — | `Content/Core/Shaders/Mesh/MeshIndirect.frag:299-305`; `MeshNormalIndirect.frag:220-225` @6067 | humble-arteest (EngineEmissive) | OK @6067 (MOVED from `DynamicMeshIndirect.frag` rev 4693; the deferred pre-pass carries the same variant since 6041/6042) |
+| `Model.vert` + `Model_Skinned.vert` + `ModelPbr.frag` + `ModelNormal.frag` (`ModelNormalFrag`, 6067) → `TextureSet.glsl` / `MaterialSet.glsl` | shader text-edit (in memory, via the `FromFile` prefix) | exact declaration/assignment/call anchors (`GetMaterialData`, `ModelNormal.frag:57` @6067); added location-3 `vec2`; Full Canopy marker in `Material.extraData.w` | `Content/Core/Shaders/Mesh/Model{,_Skinned}.vert`; `Mesh/ModelPbr.frag`; `Mesh/ModelNormal.frag`; `Common/{TextureSet,MaterialSet}.glsl`; ids `DefaultAssets.xml:91,92` | free-fallin; existing read-only albedo effect also used by war-paint | CHANGED @6067 (F6) — kittens and the parachute render in the main view via the `ModelNormal.frag` g-buffer pre-pass (`ModelPbr.frag` only in secondary views), so it is a fourth required target; in-game check pending. @5402: transformed shaders compile to valid SPIR-V; static vertex supplies pass-through varying, skinned vertex derives bind-pose X/Z projection, fragment substitutes only marked albedo sampling |
 | `ParachuteCanopyGlb` + `ParachuteCanopy_Material_CheckerLongOrange` | skinned GLTF + baseline PBR assets | verified native orange-checker source | `Core/ParachuteAssets.xml`; `Core/CoreUtilityAGameData.xml` | free-fallin | Migrated @5438: old ParachuteCanopy_Material removed; restore each canopy's own selected native handle. |
 | `ModelTranslucent.frag` + `CharacterRenderResources.GlassRenderer` | shader/pipeline research (no edits) | `ModelTranslucentFrag` + `ModelVert` in stock glass pipeline | `Content/Core/Shaders/Mesh/ModelTranslucent.frag:81,182`; `KSA/CharacterRenderResources.cs:77,189` | war-paint (visor visibility) | @5402 — fixed opacity 0.75 plus Fresnel ignores material alpha; transparent pass with depth writes. The visor draw gate avoids both this color pass and its prepass. |
 | `DynamicMeshIndirect.vert/.frag`, `ModelEye.frag`, `ModelGlass.frag` | shader (removed) | (design assumption only) | — | humble-arteest (narrative), blinky/its-so-shiny GlassModule (C# only) | n/a (removed 4693/4745; `ModelTranslucent.frag` new 4747 — not referenced by id) |
@@ -1508,6 +1516,16 @@ unconditional editor reveal hook is removed. Existing native glass and shadow-pr
 
 ## 6. Confirmed-broken / changed summary
 
+**6067 upgrade:** Pebbles compile break (`ClutterSparseTextures` ctor arg) and source-colour clutter
+lost to the new shader cache; the shared render filter failed to install (5-param `Compose*`), taking
+down Blinky, It's So Shiny and capsule glass; Iron Man's whole patch set rolled back (`IsVisibleInAll`);
+Vehicle Paint near-black on probed vessels (bit 13) and invisible in the deferred main view; Free
+Fallin projection lost in the main view; Thug Life sunglasses and Iron Man equipment drawn into the
+vessel's own reflection probe; Hot Pursuit bypassed the new secondary-viewport fit; Beverage Cooler
+would hold 128 meals; Blinky grids would flicker without comms signal. All fixed with build/game-free
+regressions (`Ksa6067Checks`); in-game acceptance pending. [Review](../ksa-6067-compatibility.md) ·
+[6067 summary](#6067-verification-summary).
+
 **5949 upgrade:** Pebbles `ReleaseViewport(int)` compile break; Iron Man's whole patch set failed to
 install (5939 serializer parameter); Unscience scene saves lost on 5916 cross-system loads and
 contained-system loads refused; Pebbles collider-less replacements unsupported where the 5903 planet
@@ -1518,13 +1536,7 @@ Pre-existing BYO Music `"Sfx"` channel id fixed. [Evidence](../plans/KSA_5949_UP
 **5901 upgrade:** Blinky `EngineController.Cores` compile break; Pebbles residency release threw for
 non-clutter viewports; Iron Man anchors lost on load (`DropStaleConnectors`) and RCS invalidation
 overwritten by the new Zero reset; You Didn't See Anything retained the new Crew Clock. All fixed with
-managed/real-DLL regressions. Wing Walker mounts gained a native Control module (5823 per-zone
-control). Iron Man incapacitated Auto modes await a decision. [Evidence](../plans/KSA_5901_UPGRADE.md).
-
-**5801 Wing Walker editor crew:** occupied external seats were cloned with the same kitten name.
-Selection/move and pre-copy guards now unassign affected seats through native crew/history APIs.
-Managed/native-DLL/build checks pass; real symmetry/roster/undo/load acceptance remains pending.
-[Evidence](../../../wing-walker/docs/plans/WING_WALKER.md#editor-crew-duplication-follow-up).
+managed/real-DLL regressions. Iron Man incapacitated Auto modes await a decision. [Evidence](../plans/KSA_5901_UPGRADE.md).
 
 **5801 IVA follow-up:** removed unconditional editor reveal. Both editor and flight now require
 Kitchen Sink's independent IVA switch or capsule-glass experiment for forced interiors. Managed
