@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Assets>
-  <EditorTagDef Id="External Crew" />
+  <!-- The parts' own editor category, and only that one. FaceSnapBlacklist keeps the editor from face-snapping a
+       grabbed mount (it attaches to surfaces), as the Capsules tag it used to carry did. -->
+  <EditorTagDef Id="Wing Walker" FaceSnapBlacklist="true" />
 
   <MeshAtlas Id="Unscience_WingWalker_StandingAtlas" Path="Meshes/WingWalker_StandingMount.glb" />
   <Texture Id="Unscience_WingWalker_LeatherDiffuse" Path="Textures/WingWalker_Leather_Diffuse.png" Category="Vessel" />
@@ -42,6 +44,13 @@
         <Material Ref="Unscience_WingWalker_BeachChairMaterial" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
+      <MeshView><Mesh Ref="Unscience_WingWalker_BeachChair_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <!-- The gold frame is its own sub-part: the editor's part icon (ThumbnailPart) draws only the last PartModel of
+       each sub-part, so a frame model beside the cloth hid the cloth in the icon. One PartModel per sub-part. -->
+  <SubPart Id="Unscience_WingWalker_ChairFrame">
+    <Components>
       <PartModel Key="ChairFrameModel">
         <Internal>false</Internal>
         <Mesh Ref="Unscience_WingWalker_BeachChair_Frame" />
@@ -49,7 +58,6 @@
         <Material Ref="CoreSurfacesB_Material" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
-      <MeshView><Mesh Ref="Unscience_WingWalker_BeachChair_VM" /></MeshView>
     </Components>
   </SubPart>
   <!-- Legacy IDs and positional save slots remain, with no old chair geometry. -->
@@ -63,9 +71,12 @@
 
   <Part Id="Unscience_WingWalker_Seated" DisplayName="External Seat">
     <EditorTags>
-      <EditorTag Ref="External Crew" />
-      <EditorTag Ref="Capsules" />
+      <EditorTag Ref="Wing Walker" />
     </EditorTags>
+    <!-- Part space is +X forward, -Z up, and the part icon shows +X up: this turn (XYZ radians, X applied first) is
+         "spin 35 degrees about the part's up axis, then turn -Z onto +X", so the icon shows the mount upright and
+         three-quarters on instead of lying on its side. Standing Mount sets its own (45 degrees). -->
+    <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
     <SubParts>
       <SubPart Key="Chair" Ref="Unscience_WingWalker_Chair" />
       <SubPart Key="Headrest" Ref="Unscience_WingWalker_Headrest">
@@ -80,6 +91,9 @@
       <SubPart Key="EvaDoor" Ref="Unscience_WingWalker_Door">
         <Transform><Position X="0.40" Z="-0.25" /></Transform>
       </SubPart>
+      <!-- Appended after the five legacy slots: saves apply sub-part module data by position, so older craft
+           (five sub-parts) still line up and this slot takes its defaults. -->
+      <SubPart Key="ChairFrame" Ref="Unscience_WingWalker_ChairFrame" />
     </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount">
@@ -151,11 +165,15 @@
   </Part>
 
   <Part Id="Unscience_WingWalker_Standing" Parent="Unscience_WingWalker_Seated" DisplayName="Standing Mount">
+    <!-- Its own icon turn: upright like the seat, spun 45 degrees about the part's up axis and tipped 25 degrees
+         toward eye level, so the two boot straps read as open loops rather than flat arcs. -->
+    <ThumbnailRotation X="-1.5708" Y="-0.7854" Z="1.1345" />
     <SubParts Modify="Extend">
       <SubPart Key="Chair" Ref="Unscience_WingWalker_FootStraps" Modify="Patch" />
       <SubPart Key="Headrest" Ref="Unscience_WingWalker_Empty" Modify="Patch" />
       <SubPart Key="Runners" Ref="Unscience_WingWalker_Empty" Modify="Patch" />
       <SubPart Key="Base" Ref="Unscience_WingWalker_Empty" Modify="Patch" />
+      <SubPart Key="ChairFrame" Ref="Unscience_WingWalker_Empty" Modify="Patch" />
     </SubParts>
     <Connectors Modify="Extend">
       <Connector Key="SurfaceMount" Modify="Patch">

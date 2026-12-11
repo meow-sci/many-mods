@@ -20,10 +20,10 @@ mod, and unscience no longer contains it. What changes for players:
 
 ## Use
 
-In the editor, find **External Seat** or **Standing Mount** under **External Crew** or
-**Capsules**, then assign a kitten with the native Crew controls. In flight, a kitten can board near the
-entry point and leave using the crew portrait's EVA action. Supplies are finite, the mounts have no
-radiation shielding, and their surface connections are not habitat passages. Each mount is a command
+In the editor, find **External Seat** or **Standing Mount** in their own **Wing Walker** category
+(they no longer appear under Capsules; the category opens once the craft has a part to mount on),
+then assign a kitten with the native Crew controls. In flight, a kitten can board near the entry point
+and leave using the crew portrait's EVA action. Supplies are finite, the mounts have no radiation shielding, and their surface connections are not habitat passages. Each mount is a command
 point (KSA 5901): an able kitten in it can fly the vessel, so a craft crewed only by riders stays
 controllable. The part menu offers "Control from here". Food
 and scrubber supplies are local and isolated by default. There are no feature

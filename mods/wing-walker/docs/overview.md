@@ -1,7 +1,7 @@
 ---
 type: Mod Overview
 title: Wing Walker overview
-description: What Wing Walker does, its project map, payload, how it starts up under StarMap, and how to build and check it from the repository root.
+description: What Wing Walker does, its project map, payload, how it starts up under StarMap, its console-style info window, its editor category and part icons, and how to build and check it from the repository root.
 tags: [overview, wing-walker]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
 status: stable
@@ -21,8 +21,8 @@ release major `1`); the part IDs keep their historical `Unscience_WingWalker_*` 
 
 | Project | Role |
 |---|---|
-| `WingWalker.csproj` | Entry assembly `MeowSci.WingWalker` (`src/Mod.cs`, `src/Patcher.cs`, and `src/Game/AgentCommands.cs`: the `wingwalker.*` harness commands, compiled in through `harness/sdk/AgentHooks.props`); owns the payload (`IsKsaMod`) |
-| `lib/WingWalker.Lib.csproj` | `MeowSci.WingWalkerLib.dll`: the Harmony patches (`WingWalkerPatches*.cs`), `ExternalCrewParts`, the info panel (`WingWalkerSubmod`), the counters the harness reads (`WingWalkerStats`); also compiles `ISubmod`, `SubmodUI` and `HotkeyGuard` from the repository's `shared/KsaAbstractions/` |
+| `WingWalker.csproj` | Entry assembly `MeowSci.WingWalker` (`src/Mod.cs`, `src/Patcher.cs`, `src/Ui/InfoWindow.cs`, and `src/Game/AgentCommands.cs`: the `wingwalker.*` harness commands, compiled in through `harness/sdk/AgentHooks.props`); owns the payload (`IsKsaMod`) |
+| `lib/WingWalker.Lib.csproj` | `MeowSci.WingWalkerLib.dll`: the Harmony patches (`WingWalkerPatches*.cs`), `ExternalCrewParts`, the info window's content and footer (`WingWalkerSubmod`, drawn with the game's `ConsoleStyle`/`ConsoleWidgets`), the counters the harness reads (`WingWalkerStats`); also compiles `ISubmod` and `HotkeyGuard` from the repository's `shared/KsaAbstractions/` |
 | `tests/WingWalker.Tests` | Game-free Harmony fixture against KSA stubs (links the lib sources); runs in CI |
 | `tests/WingWalker.NativeTests` | Loads the real `KSA.dll` and checks `WingWalker.xml` with the native content pipeline; local only (needs game-shipped dependencies, see its README) |
 | `assets/` | `WingWalker.xml`, `Meshes/`, `Textures/` (shipped) and `Art/` (Blender sources and scripts, not shipped) |
@@ -35,6 +35,30 @@ applies `HotkeyGuard` and `WingWalkerPatches` under the Harmony id `MeowSci.Wing
 is logged) and adds the **Mods > Wing Walker: Info** item. `[StarMapBeforeGui]` ticks the submod,
 `[StarMapAfterGui]` draws the info window when open, `[StarMapUnload]` removes the menu item and every patch.
 This replaces unscience's registration (toolbox section on F11, patch group "wing-walker").
+
+# Info window
+
+`src/Ui/InfoWindow.cs` draws the window in the game's console style, the look Spacecat Spiff and Influenced share:
+the public `KSA.ConsoleStyle` shell (`BeginWindow` with the `MSC-WWK` signature and close X, `BeginBody` +
+`PushWidgetStyle`, `BeginFooter`) around `WingWalkerSubmod.RenderContent`, which writes three sections (Parts, Crew,
+Supplies) with `ConsoleWidgets.RegionHeader` and `BeginRow`/`ValueText` rows. The footer shows the patch error with
+the warning mark, else "Ready". The window is centred on first open and drawn only while the interface is shown.
+
+# Editor category and part icons
+
+Both parts carry only the mod's own `EditorTagDef Id="Wing Walker"` (no `Capsules`), so the editor lists them in a
+**Wing Walker** category and nowhere else. The tag sets `FaceSnapBlacklist` because the `Capsules` tag used to: a
+grabbed mount attaches to surfaces and does not face-snap. Like RCS or Lights, the category is greyed on an empty
+craft (`VehicleEditor.CategoryHasRootPart`; a mount's `ToSurface` connector never allows it as the root anyway).
+
+The editor's part icon (`ThumbnailCreator.AddPart`) builds one `ThumbnailPart` per sub-part and keeps only the
+**last** `PartModel` of each, so every sub-part has at most one model: the chair cloth (`Chair`) and its gold frame
+(`ChairFrame`, appended after the five legacy slots) are separate sub-parts. Saves apply sub-part module data by
+position and build the sub-part list from the template, so older five-slot craft load unchanged and gain the frame
+slot. `ThumbnailRotation` (X=-1.5708, Y=-0.9599, Z=1.5708: spin 35 degrees about the part's up axis, then turn its
+-Z up onto the icon's +X up) stands the seat upright and three-quarters on. Standing Mount sets its own
+(X=-1.5708, Y=-0.7854, Z=1.1345: 45 degrees about its up axis, then tipped 25 degrees toward eye level, the last Z
+term being that tilt) so the two boot straps read as open loops.
 
 # Payload
 

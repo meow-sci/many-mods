@@ -5,7 +5,9 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
 
 - Commit scope: `wing-walker`.
 - Never rename the part IDs (`Unscience_WingWalker_*`), mesh/texture paths or subpart order in
-  `assets/WingWalker.xml`: saved craft reference them. The `Unscience_` prefix is historical.
+  `assets/WingWalker.xml`: saved craft reference them, and sub-part module data loads by position. New sub-parts
+  go at the end (as `ChairFrame` did). The `Unscience_` prefix is historical.
+- One `PartModel` per sub-part: the editor's part icon draws only the last one of each (docs/overview.md).
 - Wing Walker adds no save sidecar; KSA owns part, seat, crew and life-support state. Keep it that way.
 - `ISubmod`, `SubmodUI` and `HotkeyGuard` come from `shared/KsaAbstractions/` (also compiled into unscience);
   never reference unscience projects or ship an unscience assembly name.

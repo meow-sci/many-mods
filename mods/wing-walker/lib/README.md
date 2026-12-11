@@ -1,13 +1,14 @@
 # Wing Walker library
 
 Wing Walker adds **External Seat** and **Standing Mount** as regular surface-mounted
-vehicle parts in the editor's **External Crew** category and **Capsules** filter. External Seat is a
+vehicle parts in the editor's own **Wing Walker** category (and only there). External Seat is a
 dingy, heavily weathered rainbow webbed beach chair with a square gold-foil frame and textured white plastic armrests.
 Standing Mount uses two simple stitched brown leather straps over the boots. The stand is
 intended to display its occupant upright and both parts display helmets.
 Assign a kitten through the part's native
 Crew controls, or approach the entry point in flight (about one metre) and board; use the crew
-portrait's EVA action to leave. The panel is informational and has no feature toggles.
+portrait's EVA action to leave. The info window (console style, opened from the Mods menu) is informational and
+has no feature toggles.
 
 Selecting or picking up an occupied mount in the editor unassigns its kitten through native crew
 controls; starting a gizmo move does the same. Selecting a parent also clears external mounts

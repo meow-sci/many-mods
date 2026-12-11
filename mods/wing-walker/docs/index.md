@@ -8,7 +8,7 @@ Wing Walker adds native external crew seats (External Seat, Standing Mount) to K
 
 ## Orientation
 
-* [Wing Walker overview](overview.md) - What Wing Walker does, its project map, payload, how it starts up under StarMap, and how to build and check it from the repository root.
+* [Wing Walker overview](overview.md) - What Wing Walker does, its project map, payload, how it starts up under StarMap, its console-style info window, its editor category and part icons, and how to build and check it from the repository root.
 
 ## Design and compatibility
 
