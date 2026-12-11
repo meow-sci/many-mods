@@ -106,7 +106,14 @@ Kitty last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949: all 112 steps p
 (earlier versions without the soak passed twice before that); the soak ended at working set -0.1 MB, GC heap +0.5 MB, device +0; `chafa -f kitty` in an OS shell drew its
 picture at its natural size from one upload.
 
-Windows last run: 2026-12-08 on Windows 11 (build 26300), the installed KSA v2026.11.25.5949, PowerShell 5.1 as the
+Windows last run on KSA 2026.12.7.6067: 2026-12-11 on Windows 11 (build 26300), harness instance at 1920x1080, profile
+`low`: smoke 12/12, terminal 29/29, world 37/37, kitty 112/112 (end: 0 images, 0 bytes, staging 0, pool 0) and
+profiler 69/69 steps passed; no `Harmony patch ... failed`, `in-world quad draw failed` or Vulkan validation
+line in the log. By hand: `flat-terminals-1` loads (8 parts), "Create In-Game Terminal" lists its 3 screens and
+puts a shell on one; status lights green when on, red with the portrait switched off. kittybrowser and htop were
+not run.
+
+Windows run before that: 2026-12-08 on Windows 11 (build 26300), the installed KSA v2026.11.25.5949, PowerShell 5.1 as the
 default shell, kb 0.4.0: kittybrowser 62/62 with every page painted whole (Google's doodle included), terminal
 29/29, kitty 112/112, world 37/37. kb also drew google.com from a WSL2 shell (`wsl.exe` typed into the PowerShell
 window). htop and profiler were not run there.

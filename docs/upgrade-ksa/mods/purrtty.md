@@ -5,7 +5,7 @@ description: purrTTY gates KSA's keyboard and mouse dispatch while a terminal ha
 tags: [ksa, upgrade, purrtty, input, ui, imgui, renderer, parts, content, lifecycle, profiler]
 resource: ../../../mods/purrtty/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:20:00Z }
 status: stable
 ---
@@ -169,7 +169,7 @@ underwater -> sun bloom -> overall bloom -> `PartSelectedRenderer` -> `SingleToM
 |---|---|---|---|---|---|
 | `parts/flat-terminal/FlatTerminal.xml` (staged as `FlatTerminal.xml`, `mod.toml` `assets`) | `EditorTagDef`, `MeshAtlas` (GLB mesh names `purrTTY_FlatTerminal_{Bezel,Bezel_VM,Marker,Screen,StatusLight}`; since 6043 names starting `_Col` are skipped by render atlases), `Texture Category="Vessel"`, `PbrMaterial` (`Diffuse`, `Normal`, `AoRoughMetal`, `Emissive`) | xml-schema | `KSA/MeshAtlasFileReference.cs`, `KSA/TextureReference.cs`, `KSA/PbrMaterialReference.cs`, stock `Content/Core/*.xml` | silent-inert (part missing from the editor) | medium |
 | same | `SubPart` + `PartModel Key` (process-wide cached keys; one per mesh/material pair), `RayTracing`, `MeshView`; `Part` with `Variants`, `SubParts` (ordered keys `Bezel`/`Screen`/`Marker`/`StatusLight`; append only, saved craft), `Connectors` (`ToSurface`), `InertMasses/CustomMass`, `Collider/Box`, `PowerConsumer PowerSwitch HasStatusLight Consumed W`; `Parent` + `Modify="Extend"/"Patch"` | xml-schema | `KSA/PartTemplate.cs`, `KSA/SubPartTemplate.cs`, `KSA/ColliderModule.cs`, `KSA/PowerConsumer.cs` (template fields), `KSA/ModuleList.cs` | silent-inert (part missing); save-format | medium |
-| `tests/game/vehicles/flat-terminals-1/` | Harness test craft (saved on 5949, `meta.toml` version) loaded by `ksa-agent.json` `vehicles` | content-id | `KSA/VehicleSaveData.cs`, `KSA/UncompressedVehicleSave.cs` | save-format | medium |
+| `tests/game/vehicles/flat-terminals-1/` | Harness test craft (saved on 5949, `meta.toml` version) loaded by `ksa-agent.json` `vehicles`; the portrait terminal is switched off by `PowerConsumerData Mode="Off"` (`Active` is only the last power draw, and `On` is never written: a save without `Mode` loads switched on) | content-id | `KSA/VehicleSaveData.cs`, `KSA/UncompressedVehicleSave.cs` | save-format | medium |
 
 ## Lifecycle and profiler
 
@@ -221,10 +221,14 @@ Open this map when the changelog or diff shows any of:
 * By hand: with a terminal focused, typing letters, F-keys and `|` does nothing in the game (no UI toggles, no
   console); Shift+F7 (Mission Planner, 6067) does not open; releasing a key held before focusing still stops the
   control; clicking a player-bound mouse button over the game does not fire its action.
-* By hand: Settings > Graphics > "Cubemap Reflections (Experimental)" on, a Flat Terminal panel near a reflective vessel: the reflection
-  shows no terminal ghosts; the panel itself still draws.
-* By hand: a Flat Terminal part switched off shows a red status light, on shows green; Create In-Game Terminal fills
-  the screen of each `flat-terminals-1` terminal.
+* By hand: Settings > Graphics > "Cubemap Reflections (Experimental)" on (`vesselCubemapReflections = true` in the
+  harness instance's `settings.toml` before launch; set it back after), a panel near the vessel: the panel still
+  draws and the log stays clean. The vessel's diffuse paint shows reflections too weakly for a screenshot to show
+  ghost panels either way (6067: an A/B with the skip removed was not distinguishable), so the skip itself
+  rests on the code path.
+* By hand: `vehicle.spawn save=flat-terminals-1`: the switched-off portrait terminal shows a red status light, the
+  other two green; Create In-Game Terminal (`reflect.call path=purrTTY.GameMod.TerminalMod.Current._inWorld
+  method=OpenScreenTerminalCreator`, then the button) lists 3 screens and puts a shell on the chosen one.
 
 # Upgrade history
 
@@ -239,7 +243,11 @@ Open this map when the changelog or diff shows any of:
   now read by the g-buffer pre-pass `MeshNormalIndirect.frag`, `ComputeOwnerDynamicState` unchanged, no `_Col`
   mesh names in the Flat Terminal GLB, Brutal DLLs byte-identical, no new process exits. Rev 6040 (star depth at +infinity, was ~19.5 m) stops stars from cutting pixels out of depth-tested panels farther than that. Verified: Release build
   0 warnings, tests (553: 537 passed, 16 Unix-only skips, 0 failed; one earlier run hit a transient file lock in `TerminalKit.Text.Tests`), offline Harmony probe 10/10 against 6067, stage
-  validation. In game: pending. Mod record: `mods/purrtty/docs/ksa-6067-compatibility.md`.
+  validation. In game (Windows 11, 1920x1080, profile `low`): smoke 12/12, terminal 29/29, world 37/37, kitty
+  112/112, profiler 69/69, log clean; `flat-terminals-1` loads, status lights red/green in the deferred path,
+  a screen terminal attaches to a Flat Terminal; with cubemap reflections on the game ran clean, but ghosts
+  could not be shown either way (see In-game acceptance). The fixture's portrait terminal gained
+  `Mode="Off"`, since `Active="false"` never loaded it switched off. Mod record: `mods/purrtty/docs/ksa-6067-compatibility.md`.
 * **2026.11.25.5949** (from 5901): close-on-exec Unix pty master so a KSA self-restart (rev 5916,
   `SaveSystemRestart.RestartInto`) does not orphan shells; everything else compatible. Offline probe 6/6 on
   macOS arm64. `mods/purrtty/docs/ksa-5949-compatibility.md`.

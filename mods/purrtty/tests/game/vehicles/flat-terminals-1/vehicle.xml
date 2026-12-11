@@ -438,7 +438,7 @@
       <SubPartRef InstanceOf="purrTTY_Screen_SubPart" LocalInstanceId="9012" Stage="0" />
       <SubPartRef InstanceOf="purrTTY_FlatTerminal_Marker" LocalInstanceId="9013" Stage="0" />
       <SubPartRef InstanceOf="purrTTY_FlatTerminal_StatusLight" LocalInstanceId="9014" Stage="0" />
-      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="9015" Active="false" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="9015" Active="false" Mode="Off" />
     </PartRef>
     <PartRef InstanceOf="purrTTY_FlatTerminal_Charcoal" LocalInstanceId="9020" Stage="0">
       <Transform>

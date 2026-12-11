@@ -8,6 +8,7 @@
   "mods": [
     { "id": "purrTTY", "solution": "purrTTY.slnx" }
   ],
-  // flat-terminals-1: a capsule with three Flat Terminals (landscape, portrait off, landscape turned and scaled 2x).
+  // flat-terminals-1: a capsule with three Flat Terminals (landscape, portrait switched off (Mode="Off": red status
+  // light), landscape turned and scaled 2x).
   "vehicles": ["tests/game/vehicles"]
 }

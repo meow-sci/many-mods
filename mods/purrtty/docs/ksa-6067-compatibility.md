@@ -138,9 +138,23 @@ KSA paths below are relative to `current/decomp/` in the assemblies checkout; as
   patch classes applied, to ten distinct targets**.
 - `python tools/release/validate-stage.py artifacts/stage/purrTTY --mod-id purrTTY --project mods/purrtty/purrTTY.GameMod.csproj`:
   **PASS** (no host DLLs in the stage).
-- **Not exercised:** no game was launched. Vulkan validation of the D32S8 panel scope, the reflection-probe
-  skip, input isolation with the kFS editor open, and the status light in the deferred path are unverified
-  in a running game. The in-game plan is in the touchpoint map's "In-game acceptance".
+- **In game** (2026-12-11, Windows 11, harness instance at 1920x1080, profile `low`, KSA v2026.12.7.6067):
+  - Scenarios: smoke 12/12, terminal 29/29, world 37/37 (panel depth-tested behind the vessel, no bloom
+    smear), kitty 112/112 (GPU image memory back to 0) and profiler 69/69 steps passed.
+  - The log had no `Harmony patch ... failed`, `in-world quad draw failed`, `before bloom` or Vulkan
+    validation line, also with cubemap reflections on.
+  - `flat-terminals-1` loads (8 parts). Its status lights are green when on and red when the portrait
+    terminal is saved with `Mode="Off"`, so the light works in the deferred g-buffer path. The fixture
+    itself had `Active="false"` only, which loads switched on (as on 5949: `Active` records the last
+    power draw and `On` is never written), so it now carries `Mode="Off"`.
+  - "Create In-Game Terminal" lists the craft's 3 screens and put a PowerShell session on one.
+  - With cubemap reflections on (`vesselCubemapReflections = true` in the instance's `settings.toml`), a
+    billboard panel by the rocket drew normally. An A/B launch with the skip removed gave no visible
+    difference: the rocket's diffuse paint shows the probe too faintly, and the light changed between
+    launches. The skip rests on the code path (six `ReflectionProbe` viewports calling the hooked pass).
+- **Not exercised:** typing into the kFS editor and Shift+F7 with a terminal focused (no harness command
+  types into the kFS editor), Vulkan validation layers (the harness runs without them), kittybrowser and
+  htop.
 
 | Touchpoint | Severity | Change needed |
 |---|---|---|

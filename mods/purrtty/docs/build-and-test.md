@@ -30,7 +30,9 @@ repository's `upgrade-ksa` skill):
 - Release solution build: **0 warnings, 0 errors**. NUnit suite on Windows 11: **537 passed,
   16 Unix-only skips, 0 failed**. All **ten Harmony patches** applied offline against 6067. Stage
   validation passed.
-- No game was launched for this review; the in-game checks are listed in the touchpoint map.
+- In game on Windows 11: smoke, terminal, world, kitty and profiler scenarios passed with a clean log;
+  `flat-terminals-1` loads and its status lights and screen terminal work. The kFS-editor key isolation was
+  not exercised (see [Testing in the game](game-tests.md) and the review).
 
 See [the full per-touchpoint review](ksa-6067-compatibility.md) for source references; older reviews:
 [5949](ksa-5949-compatibility.md), [5901](ksa-5901-compatibility.md), [5801](ksa-5801-compatibility.md).

@@ -6,7 +6,9 @@
   In-world panels no longer draw into the new vessel reflection-probe viewports. The KSA upgrade checklist
   now lives in the repository's touchpoint map, `docs/upgrade-ksa/mods/purrtty.md`, which replaces the
   standalone repository's `upgrade-ksa` skill. Updated [Build and test](build-and-test.md) (baseline),
-  [Code navigation](code-navigation.md) and [Gotchas](gotchas.md) 32.
+  [Code navigation](code-navigation.md), [Gotchas](gotchas.md) 32 and [Testing in the game](game-tests.md)
+  (Windows run on 6067). The `flat-terminals-1` test craft's portrait terminal is now really switched off
+  (`Mode="Off"`).
 
 ## 2026-12-07
 
