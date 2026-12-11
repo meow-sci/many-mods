@@ -100,8 +100,11 @@ internal static class SaberWaterHostChecks
             (nameof(DynamicOceanData.FrameNormalAndTime), 128), (nameof(DynamicOceanData.FrameTangent), 144),
             (nameof(DynamicOceanData.FrameBitangent), 160), (nameof(DynamicOceanData.CascadeData), 176)),
             "native dynamic ocean matrices, frame axes and cascade offsets match the shader include ABI");
-        Check(Offsets<UboCameraData>((nameof(UboCameraData.InverseView), 192), (nameof(UboCameraData.InverseProjection), 256),
-            (nameof(UboCameraData.NearPlane), 336), (nameof(UboCameraData.ScreenWidth), 348), (nameof(UboCameraData.ScreenHeight), 352)),
+        // KSA 6056 inserted InverseViewProjection at 192 (C# and Global.glsl alike); the water
+        // fragment reads these members through the native include, so both sides moved together.
+        Check(Offsets<UboCameraData>((nameof(UboCameraData.InverseViewProjection), 192), (nameof(UboCameraData.InverseView), 256),
+            (nameof(UboCameraData.InverseProjection), 320), (nameof(UboCameraData.NearPlane), 400),
+            (nameof(UboCameraData.ScreenWidth), 412), (nameof(UboCameraData.ScreenHeight), 416)),
             "native Global camera inverse transforms, near plane and framebuffer dimensions retain their shader ABI");
         var initializer = PatchProcessor.GetOriginalInstructions(typeof(OceanRenderer).TypeInitializer!);
         int size = initializer.FindIndex(c => c.operand is MethodInfo method && method.Name == nameof(ByteSize.Of)
@@ -177,11 +180,21 @@ internal static class SaberWaterHostChecks
             && destroy.Any(c => Calls(c, nameof(RenderTarget), nameof(RenderTarget.Dispose)))
             && Code(typeof(OceanRenderer), "Build").Any(c => Calls(c, nameof(OceanRenderer), "BuildScreenCopyResources")),
             "native rebuild invalidates borrowed shared sets/layouts and opaque-depth image views");
-        var targets = typeof(RenderTarget).GetConstructors().SelectMany(constructor => PatchProcessor.GetOriginalInstructions(constructor)).ToList();
-        var resolves = targets.Select((instruction, index) => (instruction, index)).Where(item => item.instruction.opcode == OpCodes.Newobj
-            && item.instruction.operand is ConstructorInfo constructor && constructor.DeclaringType == typeof(TargetImage))
-            .Select(item => Integer(targets, item.index - 1).Value).ToArray();
-        Check(resolves.SequenceEqual([(long)VkResolveModeFlags.AverageBit, (long)VkResolveModeFlags.MaxBit]),
+        // Since KSA 6067 the resolve mode is no longer stored by the TargetImage constructor; RenderTarget
+        // passes it to AsColorAttachment/AsDepthAttachment in BeginRendering and ResolveAttachments.
+        var colorResolves = new List<long>(); var depthResolves = new List<long>();
+        foreach (var method in typeof(RenderTarget).GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                     .Where(method => method.GetMethodBody() != null))
+        {
+            var body = PatchProcessor.GetOriginalInstructions(method);
+            for (int index = 1; index < body.Count; index++)
+            {
+                if (Calls(body[index], nameof(TargetImage), nameof(TargetImage.AsColorAttachment))) colorResolves.Add(Integer(body, index - 1).Value);
+                if (Calls(body[index], nameof(TargetImage), nameof(TargetImage.AsDepthAttachment))) depthResolves.Add(Integer(body, index - 1).Value);
+            }
+        }
+        Check(colorResolves.Count >= 2 && colorResolves.All(mode => mode == (long)VkResolveModeFlags.AverageBit)
+            && depthResolves.Count >= 2 && depthResolves.All(mode => mode == (long)VkResolveModeFlags.MaxBit),
             "native MSAA color resolves by average while reverse-Z depth resolves the nearest sample by maximum");
         var targetCtor = PatchProcessor.GetOriginalInstructions(typeof(TargetImage).GetConstructors().Single());
         Check(targetCtor.Any(c => c.operand is string message && message.Contains("output image must be single-sampled", StringComparison.OrdinalIgnoreCase)),

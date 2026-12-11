@@ -65,8 +65,17 @@ for source in [
     "tests/capes/AssetHostChecks.cs",
 ]:
     ET.SubElement(items, "Compile", Include=str(root / source))
-for dll in host.glob("*.dll"):
-    if dll.stem.startswith(("System.", "Microsoft.")) or dll.stem in ("mscorlib", "netstandard"):
+# KSA 6067 loads Microsoft.Extensions.Logging.Abstractions (not in the shared framework) on the
+# native cloth path; the reference snapshot omits it. KSA_DEPENDENCY_DIR (e.g. an installed game)
+# supplies only such non-framework Microsoft.Extensions assemblies missing from the snapshot.
+extra = Path(os.environ["KSA_DEPENDENCY_DIR"]).resolve() if os.environ.get("KSA_DEPENDENCY_DIR") else None
+candidates = list(host.glob("*.dll"))
+if extra is not None:
+    present = {dll.name for dll in candidates}
+    candidates += [dll for dll in extra.glob("Microsoft.Extensions.*.dll") if dll.name not in present]
+for dll in candidates:
+    if (dll.stem.startswith(("System.", "Microsoft.")) and not dll.stem.startswith("Microsoft.Extensions.")) \
+            or dll.stem in ("mscorlib", "netstandard"):
         continue
     dll = managed_reference(dll)
     if dll is None:

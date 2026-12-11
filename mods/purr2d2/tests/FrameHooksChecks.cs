@@ -131,7 +131,9 @@ internal static class FrameHooksChecks
         int previous = -1;
         foreach (MethodInfo control in controls)
         {
-            int index = programKeyCalls.FindIndex(control.Equals);
+            // Search forward: 6067 (kFS text boxes) also reads ConsoleWindow.IsOpen
+            // before ConsoleWindow.OnKey; the guarded order still has to hold.
+            int index = programKeyCalls.FindIndex(previous + 1, control.Equals);
             Require(index > previous, $"Program.OnKey no longer applies native guard/routing {control.DeclaringType?.Name}.{control.Name} in order.");
             previous = index;
         }
