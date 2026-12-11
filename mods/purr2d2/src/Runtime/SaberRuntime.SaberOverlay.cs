@@ -887,61 +887,81 @@ internal sealed partial class SaberRuntime
         }
         else ImGui.SetNextWindowViewport(viewport.ID);
         ImGui.SetNextWindowPos(position, external ? ImGuiCond.Appearing : ImGuiCond.FirstUseEver);
-        ImGui.SetNextWindowSize(new float2(width, height), ImGuiCond.FirstUseEver);
         ImGui.SetNextWindowSizeConstraints(new float2(Math.Min(320 * scale, width), Math.Min(240 * scale, height)),
             new float2(float.MaxValue));
-        bool draw = ImGui.Begin($"Purr2D2 | {KittenLabel(_kittenColorPickerOwner!)} saber###Purr2D2KittenSaber",
-            ref _kittenColorPickerOpen);
+        bool open = _kittenColorPickerOpen;
+        if (!ConsoleStyle.BeginWindow("purr2d2-kitten-saber", KittenLabel(_kittenColorPickerOwner!).ToUpperInvariant(),
+                SettingsSignature, ref open, new float2(width, height),
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, ImGuiCond.FirstUseEver, pinToMainViewport: !external))
+        {
+            _kittenColorPickerOpen = open;
+            if (!_kittenColorPickerOpen) DismissKittenColorPicker();
+            return; // it has already ended the window
+        }
         try
         {
-            _kittenColorPickerMin = ImGui.GetWindowPos();
-            _kittenColorPickerMax = _kittenColorPickerMin + ImGui.GetWindowSize();
-            _kittenColorPickerBoundsAvailable = _kittenColorPickerOpen;
-            if (!draw) return;
-            var owner = _kittenColorPickerOwner!;
-            var type = SaberTypeFor(owner);
-            ImGui.Text("Saber type");
-            if (ImGui.RadioButton("Light", type == SaberType.Light))
+            var layout = ConsoleStyle.CurrentLayout;
+            _kittenColorPickerMin = layout.WindowPos;
+            _kittenColorPickerMax = layout.WindowPos + layout.WindowSize;
+            _kittenColorPickerBoundsAvailable = true;
+            ConsoleStyle.BeginBody("purr2d2-kitten-body");
+            ConsoleStyle.PushWidgetStyle();
+            try { DrawKittenSaberBody(_kittenColorPickerOwner!); }
+            finally
             {
-                SetKittenSaberType(owner, SaberType.Light);
-                type = SaberType.Light;
+                ConsoleStyle.PopWidgetStyle();
+                ConsoleStyle.EndBody();
             }
-            ImGui.SameLine();
-            if (ImGui.RadioButton("Dark", type == SaberType.Dark))
-            {
-                SetKittenSaberType(owner, SaberType.Dark);
-                type = SaberType.Dark;
-            }
-            bool capeEnabled = CapeEnabledFor(owner);
-            if (ImGui.Checkbox("Cape", ref capeEnabled))
-                SetKittenCapeEnabled(owner, capeEnabled);
-            ImGui.TextWrapped("This kitten's appearance and blade length are saved with the current game.");
-            ImGui.TextDisabled("Drag values to adjust; Ctrl+click to type.");
-            if (CapeStatusFor(owner) is { } capeStatus)
-                ImGui.TextWrapped(capeStatus);
-            ImGui.Text("Blade length");
-            float length = SaberLengthFor(owner);
-            ImGui.SetNextItemWidth(Math.Min(220 * scale, Math.Max(100 * scale, ImGui.GetContentRegionAvail().X - 96 * scale)));
-            if (ImGui.DragFloat("##KittenBladeLength", ref length, .01f, .25f, SaberLimits.MaximumBladeLength, "%.2f m", ImGuiSliderFlags.AlwaysClamp))
-                SetKittenSaberLength(owner, length);
-            ImGui.SameLine();
-            if (ImGui.Button("Use default")) UseDefaultKittenSaberLength(owner);
-            if (SaberLengthOverrideFor(owner) is null)
-                ImGui.TextWrapped($"Using default blade length: {_settings.BladeLength:F2} m.");
-            ImGui.Text("Color");
-            ImGui.SetNextItemWidth(Math.Min(220 * scale, ImGui.GetContentRegionAvail().X));
-            float3 color = SaberColorFor(owner);
-            if (ImGui.ColorPicker3("##SaberColor", ref color, ImGuiColorEditFlags.NoAlpha | ImGuiColorEditFlags.NoOptions
-                | ImGuiColorEditFlags.PickerHueWheel | ImGuiColorEditFlags.DisplayRGB | ImGuiColorEditFlags.InputRGB
-                | ImGuiColorEditFlags.Uint8))
-                SetKittenSaberColor(owner, color);
-            DrawSaberEffectsSettings(type);
-            ImGui.Separator();
+            ConsoleStyle.BeginFooter();
+            if (CapeStatusFor(_kittenColorPickerOwner!) is { } capeStatus) ConsoleStyle.FooterStatus(capeStatus, pending: false);
+            ConsoleStyle.EndFooter();
         }
         finally
         {
-            ImGui.End();
+            ConsoleStyle.EndWindow();
+            _kittenColorPickerOpen &= open;
             if (!_kittenColorPickerOpen) DismissKittenColorPicker();
         }
+    }
+
+    private static readonly string[] SaberTypeLabels = ["LIGHT", "DARK"];
+
+    /// <summary>The kitten saber window's rows: type, cape, blade length, colour, then its type's shared effects.</summary>
+    private void DrawKittenSaberBody(KittenEva owner)
+    {
+        var type = SaberTypeFor(owner);
+        Section("Saber", first: true);
+        ConsoleWidgets.BeginRow("Type");
+        int picked = ConsoleWidgets.Segmented("purr2d2-saber-type", SaberTypeLabels, type == SaberType.Dark ? 1 : 0);
+        ConsoleWidgets.EndRow();
+        if (picked >= 0 && (picked == 1) != (type == SaberType.Dark))
+        {
+            type = picked == 1 ? SaberType.Dark : SaberType.Light;
+            SetKittenSaberType(owner, type);
+        }
+        bool capeEnabled = CapeEnabledFor(owner);
+        if (CheckboxRow("Cape", "KittenCape", ref capeEnabled)) SetKittenCapeEnabled(owner, capeEnabled);
+        float length = SaberLengthFor(owner);
+        bool usesDefault = SaberLengthOverrideFor(owner) is null;
+        if (DragFloatRow(usesDefault ? "Length (default)" : "Length", "KittenBladeLength", ref length, .25f,
+                SaberLimits.MaximumBladeLength, .01f, 2, " m", "Saved with this game."))
+            SetKittenSaberLength(owner, length);
+        if (!usesDefault)
+        {
+            Gap();
+            if (ConsoleButton($"Use default length ({_settings.BladeLength:F2} m)", ButtonColumn(1)))
+                UseDefaultKittenSaberLength(owner);
+        }
+
+        Section("Color");
+        ImGui.SetNextItemWidth(MathF.Min(ConsoleStyle.ContentAvailWidth(), ImGui.GetFontSize() * 13));
+        float3 color = SaberColorFor(owner);
+        if (ImGui.ColorPicker3("##SaberColor", ref color, ImGuiColorEditFlags.NoAlpha | ImGuiColorEditFlags.NoOptions
+            | ImGuiColorEditFlags.PickerHueWheel | ImGuiColorEditFlags.DisplayRGB | ImGuiColorEditFlags.InputRGB
+            | ImGuiColorEditFlags.Uint8))
+            SetKittenSaberColor(owner, color);
+
+        DrawSaberEffectsSettings(type);
+        Gap();
     }
 }

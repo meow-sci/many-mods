@@ -15,6 +15,7 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 ## Design
 
 * [Saber overlay and multiple EVA kittens](research-saber-overlay.md) - How the Purr2D2 menu, enable toggle, overlay controls and per-kitten rows behave.
+* [Settings windows](settings-window.md) - The console-style settings and kitten saber windows: sections, layout and spacing rules, what text they may carry, and their harness coverage.
 * [HUD layout controls](hud-layout.md) - How players arrange, detach, reattach and reset the Saber, Furce and kitten HUD panels.
 * [Cutting architecture](research-cutting.md) - How Swing and Select part to slice divide responsibilities between animation, background preparation and the native commit.
 * [Furce expansion breakup](force-breakup.md) - How outward Shift+scroll tension in Move Furce prepares and commits a multi-chunk breakup of captured vessels.

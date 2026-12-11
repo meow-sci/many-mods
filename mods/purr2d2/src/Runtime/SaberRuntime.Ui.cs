@@ -9,9 +9,16 @@ namespace Purr2D2.Runtime;
 
 internal sealed partial class SaberRuntime
 {
+    private const string SettingsSignature = "MSC-P2D";
+
+    private enum SettingsTab { Blade, Furce, Kitten, Hud, Slicing, Memory, Debug }
+
+    private static readonly string[] SettingsTabLabels = ["BLADE", "FURCE", "KITTEN", "HUD", "SLICING", "MEMORY", "DEBUG"];
+
     private string? _preferencesSaveError;
-    private bool _settingsWindowBoundsAvailable;
+    private bool _settingsWindowBoundsAvailable, _confirmResetAll;
     private float2 _settingsWindowMin, _settingsWindowMax;
+    private int _settingsTab;
 
     private bool SettingsContainsPointer(float2 pointer) => _enabled && _windowVisible && Program.DrawUI
         && _settingsWindowBoundsAvailable && pointer.X >= _settingsWindowMin.X && pointer.X <= _settingsWindowMax.X
@@ -45,6 +52,7 @@ internal sealed partial class SaberRuntime
     {
         _windowVisible = !_windowVisible;
         _settingsWindowBoundsAvailable = false;
+        _confirmResetAll = false;
         if (!_windowVisible) return;
         ResetOverlaySwing();
         ResetForceGestures();
@@ -68,83 +76,102 @@ internal sealed partial class SaberRuntime
         Cleanup(_pose.Dispose, "Pose");
     }
 
+    /// <summary>
+    /// The settings window, in the game's console style like its own Settings window: a section rail on the left,
+    /// the section's rows on the right, and a footer with the first error and Reset all.
+    /// </summary>
     internal void DrawUi()
     {
         _settingsWindowBoundsAvailable = false;
         ObserveSettingsAutosave();
         if (!_enabled || !_windowVisible || _disposed || !Program.DrawUI)
-        { _confirmSliceDebrisRemoval = false; return; }
+        { _confirmSliceDebrisRemoval = false; _confirmResetAll = false; return; }
         try
         {
-            ImGui.SetNextWindowViewport(ImGui.GetMainViewport().ID);
-            ImGui.SetNextWindowSize(new float2(480, 440), ImGuiCond.FirstUseEver);
-            ImGui.SetNextWindowSizeConstraints(new float2(390, 260), new float2(float.MaxValue));
-            bool draw = ImGui.Begin("Purr2D2 | Settings", ref _windowVisible);
+            var viewport = ImGui.GetMainViewport();
+            float em = ImGui.GetFontSize();
+            var workSize = viewport.WorkSize;
+            ImGui.SetNextWindowSizeConstraints(new float2(MathF.Min(30 * em, workSize.X), MathF.Min(22 * em, workSize.Y)), workSize);
+            ImGui.SetNextWindowPos(viewport.WorkPos + workSize * .5f, ImGuiCond.FirstUseEver, new float2(.5f, .5f));
+            var initial = new float2(MathF.Min(38 * em, workSize.X), MathF.Min(36 * em, workSize.Y * .85f));
+            bool open = _windowVisible;
+            if (!ConsoleStyle.BeginWindow("purr2d2-settings", "PURR2D2", SettingsSignature, ref open, initial,
+                    ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
+            {
+                if (!open) _windowVisible = false;
+                return; // it has already ended the window
+            }
             try
             {
-                _settingsWindowMin = ImGui.GetWindowPos();
-                _settingsWindowMax = _settingsWindowMin + ImGui.GetWindowSize();
-                _settingsWindowBoundsAvailable = _windowVisible;
-                if (!draw) return;
-                if (_fault != null) ImGui.TextWrapped(_fault);
-                if (_renderer.LastError != null) ImGui.TextWrapped(_renderer.LastError);
-                if (_audio.LastError != null) ImGui.TextWrapped(_audio.LastError);
-                if (_preferencesSaveError != null) ImGui.TextWrapped(_preferencesSaveError);
-                ImGui.TextDisabled("Drag values to adjust; Ctrl+click to type.");
-                if (ImGui.CollapsingHeader("Global Big Fuckig Laser 9000 Settings")) DrawSaberAppearanceSettings();
-                if (ImGui.CollapsingHeader("The Furce Settings")) DrawForceSettings();
-                if (ImGui.CollapsingHeader("HUD Overlay Positions")) DrawControlPositionSettings();
-                if (ImGui.CollapsingHeader("Cape Settings")) DrawCapeSettings();
-                if (ImGui.CollapsingHeader("Character & Grip")) DrawSaberCharacterSettings();
-                if (ImGui.CollapsingHeader("Clutter Slicing")) DrawClutterSliceSettings();
-                if (ImGui.CollapsingHeader("Slicing methods")) DrawSliceMethodSettings();
-                if (ImGui.CollapsingHeader("Slicing Resources")) DrawSliceResourceSettings();
-                else _confirmSliceDebrisRemoval = false;
-                if (ImGui.CollapsingHeader("Slicing Diagnostics"))
-                {
-                    bool debugTimings = _settings.DebugTimingsEnabled;
-                    if (ImGui.Checkbox("Debug timing stats and console logging", ref debugTimings))
-                        _settings.DebugTimingsEnabled = debugTimings;
-                    ShowSaberControlTip("Collects detailed slice, frame and physics-worker timings and prints them to the console. Off by default; enabling adds diagnostic overhead. Applies on the next simulation update and saves automatically.");
-                    string diagnostics = $"Purr2D2 {typeof(SaberRuntime).Assembly.GetName().Version}; KSA {typeof(Vehicle).Assembly.GetName().Version}\n"
-                        + $"Equipped: {_blade.Equipped}; fresh pose: {_freshPoseThisTick}; pose age: {_pose.FreshnessFrames}\n"
-                        + $"Slice active: {SliceWorkActive}; parts sliced: {_targeting.SlicedParts}\n{_sliceStatus}\n";
-                    diagnostics += DebugTimings.Enabled ? _slicer.Diagnostics + "\n"
-                        + $"Manual contact: {_manualProbe.LastUpdateMilliseconds:F3} ms last / {_manualProbe.MaximumUpdateMilliseconds:F3} ms maximum; "
-                        + $"discovery {_manualProbe.DiscoveryUnits}, frames {_manualProbe.FrameReads}, primitives {_manualProbe.PrimitiveReads}, triangles {_manualProbe.TestedTriangles}; "
-                        + $"budget stops {_manualProbe.Saturations}, expired queries {_manualProbe.ExpiredQueries}"
-                        : "Debug timing collection and console logging are off.";
-                    diagnostics += $"\nMethods: vessel {_activeVesselDetector}, ground {_activeClutterDetector}, plane {_settings.EffectiveContactPlaneStrategy}"
-                        + $"\nQueued targets: {_vesselQueue?.Count ?? 0} vessel / {_clutterQueue?.Count ?? 0} ground; "
-                        + $"geometry workers configured {_clutterQueue?.WorkerCount ?? 0}; loader slots {(_vesselQueue?.LoadSlots ?? 0) + (_clutterQueue?.LoadSlots ?? 0)}; "
-                        + $"tracked memory {((_vesselQueue?.ChargedBytes ?? 0) + (_clutterQueue?.ChargedBytes ?? 0)) / (1024d * 1024d):F1} MiB"
-                        + $"\nCached vessel: {_manualProbe.CacheHits} hits, {_manualProbe.CacheFallbacks} cold fallbacks, {_manualProbe.CacheIncomplete} unfinished, {_manualProbe.CacheUnsupported} unsupported."
-                        + $"\nVessel contact: {_cosmeticVesselContacts} cosmetic spark events, {_confirmedVesselContacts} confirmed cutting contacts, "
-                        + $"{_admittedVesselCuts} cuts started, {_declinedVesselContacts} declined or invalidated."
-                        + $"\nLast cutting-contact outcome: {_lastVesselContactOutcome}"
-                        + "\nDetector timing is per call, not cut completion; the last 256 timed calls are retained.";
-                    foreach (SliceDetectorKind kind in Enum.GetValues<SliceDetectorKind>())
-                        diagnostics += "\n" + SliceDetectionDiagnostics.Describe(kind);
-                    if (_clutterQueue?.Scheduler is Purr2D2.Slicing.SliceWorkerPool pool)
-                        diagnostics += $"\nGeometry workers active {pool.ActiveCount}/{pool.WorkerCount}, scheduled {pool.PendingCount}.";
-                    diagnostics += "\n" + SliceJobDiagnostics.Describe();
-                    ImGui.TextWrapped(diagnostics);
-                    if (ImGui.Button("Copy slice diagnostics")) ImGui.SetClipboardText(diagnostics);
-                    if (ImGui.Button("Reset detector counters")) { SliceDetectionDiagnostics.Reset(); SliceJobDiagnostics.Reset(); ResetVesselContactDiagnostics(); }
-                    ImGui.Separator();
-                    if (ImGui.Button("Capture next confirmed vessel hit for SliceReplay")) ArmSliceReplayCapture();
-                    ShowSaberControlTip("One-shot developer capture. Copies only the confirmed hit mesh and its target-local blade interval, with a 40,000-triangle cap and a 0.25 ms copy budget per settled update. The background writer is capped at 16 MiB. This does not change cut behavior; the capture is disabled until armed.");
-                    ImGui.TextWrapped(_sliceReplayCapture.Status);
-                    if (_sliceReplayCapture.OutputPath is { } replayPath) ImGui.TextWrapped("Replay fixture: " + replayPath);
-                }
-                ImGui.Separator();
-                if (ImGui.Button("Reset all settings")) ResetAllSettings();
-                ShowSaberControlTip("Restores all Purr2D2 settings to their defaults and deletes saved preferences.\n\nStartup graphics reservations update after restarting KSA.");
+                var layout = ConsoleStyle.CurrentLayout;
+                _settingsWindowMin = layout.WindowPos;
+                _settingsWindowMax = layout.WindowPos + layout.WindowSize;
+                _settingsWindowBoundsAvailable = true;
+                DrawSettingsBody(layout);
+                DrawSettingsFooter();
             }
-            finally { ImGui.End(); }
+            finally { ConsoleStyle.EndWindow(); }
+            if (!open) { _windowVisible = false; _confirmResetAll = false; }
         }
         catch (Exception ex) { Report("Settings window failed", ex); }
         finally { ObserveSettingsAutosave(); }
+    }
+
+    private void DrawSettingsBody(ConsoleLayout layout)
+    {
+        ConsoleStyle.PushWidgetStyle();
+        try
+        {
+            float padding = ConsoleStyle.ContentPaddingPx;
+            var pos = layout.BodyPos + new float2(padding);
+            var size = new float2(MathF.Max(0, layout.BodySize.X - padding * 2), MathF.Max(0, layout.BodySize.Y - padding * 2));
+            float rail = ConsoleWidgets.NavRailWidth(SettingsTabLabels) + ConsoleStyle.WindowBorderThicknessPx;
+            ConsoleStyle.BeginBody("purr2d2-rail", pos, new float2(rail, size.Y), ImGuiWindowFlags.NoScrollbar);
+            int active = _settingsTab;
+            if (ConsoleWidgets.NavRail("purr2d2-nav", SettingsTabLabels, ref active, ReadOnlySpan<bool>.Empty, size.Y, out _))
+                _settingsTab = active;
+            ConsoleStyle.EndBody();
+            ConsoleStyle.BeginBody("purr2d2-section", new float2(pos.X + rail + padding, pos.Y),
+                new float2(ConsoleStyle.BodyContentWidth(rail) - padding, size.Y));
+            var tab = (SettingsTab)_settingsTab;
+            if (tab != SettingsTab.Memory) _confirmSliceDebrisRemoval = false;
+            switch (tab)
+            {
+                case SettingsTab.Blade: DrawSaberAppearanceSettings(); break;
+                case SettingsTab.Furce: DrawForceSettings(); break;
+                case SettingsTab.Kitten: DrawSaberCharacterSettings(); DrawCapeSettings(); break;
+                case SettingsTab.Hud: DrawControlPositionSettings(); break;
+                case SettingsTab.Slicing: DrawSliceMethodSettings(); DrawClutterSliceSettings(); break;
+                case SettingsTab.Memory: DrawSliceResourceSettings(); break;
+                default: DrawDiagnosticsSettings(); break;
+            }
+            Gap();
+            ConsoleStyle.EndBody();
+        }
+        finally { ConsoleStyle.PopWidgetStyle(); }
+    }
+
+    /// <summary>The first problem there is, else nothing; Reset all (with a confirm step) on the right.</summary>
+    private void DrawSettingsFooter()
+    {
+        ConsoleStyle.BeginFooter();
+        string? error = _fault ?? _renderer.LastError ?? _audio.LastError ?? _preferencesSaveError;
+        if (error != null) ConsoleStyle.FooterWarning(error);
+        float spacing = ImGui.GetStyle().ItemSpacing.X;
+        if (!_confirmResetAll)
+        {
+            ConsoleStyle.FooterRightAlign(ConsoleWidgets.ButtonWidth("RESET ALL"));
+            if (ConsoleWidgets.DangerButton("RESET ALL")) _confirmResetAll = true;
+            ConsoleWidgets.ItemTooltip("Every Purr2D2 setting back to its default.");
+        }
+        else
+        {
+            ConsoleStyle.FooterRightAlign(ConsoleWidgets.ButtonWidth("CONFIRM RESET") + spacing + ConsoleWidgets.ButtonWidth("CANCEL"));
+            if (ConsoleWidgets.DangerButton("CONFIRM RESET")) { ResetAllSettings(); _confirmResetAll = false; }
+            ImGui.SameLine(0, spacing);
+            if (ConsoleWidgets.Button("CANCEL")) _confirmResetAll = false;
+        }
+        ConsoleStyle.EndFooter();
     }
 
     private void ObserveSettingsAutosave()
@@ -171,34 +198,33 @@ internal sealed partial class SaberRuntime
 
     private void DrawSaberAppearanceSettings()
     {
-        if (!BeginSaberSettingsTable("##SaberAppearance", "Extended environment lighting")) return;
         bool changed = false;
         bool extendedLighting = _settings.ExtendedEnvironmentLighting;
         float length = _settings.BladeLength, volume = _settings.Volume, sliceReach = _settings.SliceReachMultiplier;
+
+        Section("Blade", first: true);
+        changed |= DragFloatRow("Default length", "BladeLength", ref length, .25f, SaberLimits.MaximumBladeLength, .01f, 2, " m");
+        changed |= DragFloatRow("Slice reach", "SliceReachMultiplier", ref sliceReach,
+            SaberLimits.MinimumSliceReachMultiplier, SaberLimits.MaximumSliceReachMultiplier, .01f, 2, "x",
+            "How far past the blade tip a part still counts as hit.");
+        float effectiveLength = _activeSaber?.BladeLengthOverride ?? length;
+        double visibleLength = _pose.ClashHeld ? _pose.ClashHeldBladeLength : _blade.Deployment * effectiveLength;
+        double bladeScale = _pose.TryGetBodyFrame(out var frame) ? frame.Z.XYZ.Length() : 1;
+        if (!double.IsFinite(bladeScale) || bladeScale <= 0) bladeScale = 1;
+        Readout("Reach now", $"{SaberLimits.SliceSelectionReach(visibleLength * bladeScale, sliceReach):F2} m"
+            + $" / {SaberLimits.SliceSelectionReach(effectiveLength * bladeScale, sliceReach):F2} m lit");
+
+        Section("Sound and Light");
+        changed |= DragFloatRow("Volume", "SoundVolume", ref volume, 0, 1, .01f, 2);
+        ImGui.BeginDisabled(EnvironmentLightingPatch.UnavailableReason != null);
         try
         {
-            SaberSettingsRow("Default blade length");
-            changed |= ImGui.DragFloat("##BladeLength", ref length, .01f, .25f, SaberLimits.MaximumBladeLength, "%.2f m", ImGuiSliderFlags.AlwaysClamp);
-            SaberSettingsRow("Slice grace / reach");
-            changed |= ImGui.DragFloat("##SliceReachMultiplier", ref sliceReach, .01f,
-                SaberLimits.MinimumSliceReachMultiplier, SaberLimits.MaximumSliceReachMultiplier, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("The blade length multiplier fudge factor for how far away a part slice is detected");
-            float effectiveLength = _activeSaber?.BladeLengthOverride ?? length;
-            double visibleLength = _pose.ClashHeld ? _pose.ClashHeldBladeLength : _blade.Deployment * effectiveLength;
-            double bladeScale = _pose.TryGetBodyFrame(out var frame) ? frame.Z.XYZ.Length() : 1;
-            if (!double.IsFinite(bladeScale) || bladeScale <= 0) bladeScale = 1;
-            ImGui.TextWrapped($"Maximum selection: {SaberLimits.SliceSelectionReach(visibleLength * bladeScale, sliceReach):F2} m now; {SaberLimits.SliceSelectionReach(effectiveLength * bladeScale, sliceReach):F2} m fully extended.");
-            SaberSettingsRow("Sound volume");
-            changed |= ImGui.DragFloat("##SoundVolume", ref volume, .01f, 0, 1, "%.2f", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Overall volume for BFL9K sound effects and hum.");
-            SaberSettingsRow("Extended environment lighting");
-            ImGui.BeginDisabled(EnvironmentLightingPatch.UnavailableReason != null);
-            try { changed |= ImGui.Checkbox("##ExtendedEnvironmentLighting", ref extendedLighting); }
-            finally { ImGui.EndDisabled(); }
-            ShowSaberControlTip("Lets more nearby sabers light the ground: raises the main view's environment-light limit from 8 to 16. Each ordinary saber uses two lights, and other scene lamps share the limit.\n\nOff by default. Applies immediately; extra graphics work occurs only when more than eight lights are selected.");
-            if (EnvironmentLightingPatch.UnavailableReason is { } reason) ImGui.TextWrapped(reason);
+            changed |= CheckboxRow("More ground lights", "ExtendedEnvironmentLighting", ref extendedLighting,
+                "Raises the game's limit of 8 lights on the ground to 16. Each saber uses two.");
         }
-        finally { ImGui.EndTable(); }
+        finally { ImGui.EndDisabled(); }
+        if (EnvironmentLightingPatch.UnavailableReason is { } reason) Hint(reason);
+
         if (!changed) return;
         _settings.BladeLength = length;
         _settings.SliceReachMultiplier = sliceReach;
@@ -209,46 +235,30 @@ internal sealed partial class SaberRuntime
 
     private void DrawClutterSliceSettings()
     {
-        if (!BeginSaberSettingsTable("##ClutterSlicing", "Tree cut fire duration")) return;
         float fireSeconds = _settings.TreeCutFireSeconds;
-        bool changed = false;
-        try
-        {
-            SaberSettingsRow("Tree cut fire duration");
-            changed = ImGui.DragFloat("##TreeCutFireSeconds", ref fireSeconds, .1f, 0, 60, "%.1f s", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("How long flames linger on freshly cut tree ends. Set to 0 to disable cut fire. Default: 10 seconds.");
-        }
-        finally { ImGui.EndTable(); }
-        if (!changed) return;
+        Section("Trees");
+        if (!DragFloatRow("Cut fire", "TreeCutFireSeconds", ref fireSeconds, 0, 60, .1f, 1, " s",
+                "How long cut tree ends burn. 0 turns it off.")) return;
         _settings.TreeCutFireSeconds = fireSeconds;
         _settings.Validate();
     }
 
     private void DrawCapeSettings()
     {
-        if (!BeginSaberSettingsTable("##CapeSettings", "Maximum simulated capes")) return;
         int simulationLimit = _settings.CapeSimulationLimit;
-        bool changed = false;
-        try
-        {
-            SaberSettingsRow("Maximum simulated capes");
-            changed |= ImGui.DragInt("##CapeSimulationLimit", ref simulationLimit, 1,
-                SaberSettings.MinimumCapeSimulationLimit, SaberSettings.MaximumCapeSimulationLimit, "%d", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Among enabled capes visible within 25 m, the nearest up to this many receive cloth simulation. A value of 0 keeps the cape visible with cloth motion off. Default: 4.\n\nAt most two capes update per frame, so higher limits share the same update budget and refresh motion less often.");
-        }
-        finally { ImGui.EndTable(); }
-        if (!changed) return;
+        Section("Capes");
+        if (!DragIntRow("Simulated capes", "CapeSimulationLimit", ref simulationLimit,
+                SaberSettings.MinimumCapeSimulationLimit, SaberSettings.MaximumCapeSimulationLimit, .1f,
+                tip: "The nearest capes within 25 m get cloth motion. 0 keeps capes still.")) return;
         _settings.CapeSimulationLimit = simulationLimit;
         _settings.Validate();
     }
 
+    /// <summary>The Light or Dark effects every saber of that type shares (drawn in the kitten saber window).</summary>
     private void DrawSaberEffectsSettings(SaberType type)
     {
         string typeName = type == SaberType.Dark ? "Dark" : "Light";
-        ImGui.Separator();
-        ImGui.TextWrapped($"{typeName} effects — shared by all {typeName} sabers");
         var effects = _settings.EffectsFor(type);
-        if (!BeginSaberSettingsTable("##SaberEffects", type == SaberType.Dark ? "Spark spray speed" : "Shimmer amount")) return;
         float shimmerAmount = effects.ShimmerAmount, shimmerSpeed = effects.ShimmerSpeed;
         int arcCount = effects.ArcCount;
         float arcFrequency = effects.ArcFrequency, arcAmplitude = effects.ArcAmplitude;
@@ -257,49 +267,28 @@ internal sealed partial class SaberRuntime
         float sparkFrequency = effects.SparkFrequency, sparkSize = effects.SparkSize;
         float sparkBrightness = effects.SparkBrightness, sparkLifetime = effects.SparkLifetime, sparkSpeed = effects.SparkSpeed;
         bool changed = false;
-        try
+
+        Section(typeName + " Effects");
+        Hint($"Shared by every {typeName} saber.");
+        Gap();
+        changed |= DragFloatRow("Shimmer", "ShimmerAmount", ref shimmerAmount, 0, 4, .01f, 2, "x");
+        changed |= DragFloatRow("Shimmer speed", "ShimmerSpeed", ref shimmerSpeed, 0, 4, .01f, 2, "x");
+        changed |= DragIntRow("Arcs", "ArcCount", ref arcCount, 0, SaberSettings.MaximumArcCount, .1f);
+        changed |= DragFloatRow("Arc rate", "ArcFrequency", ref arcFrequency, .1f, SaberSettings.MaximumArcFrequency, .01f, 2, "x",
+            "1x is one burst every two seconds.");
+        changed |= DragFloatRow("Arc spread", "ArcAmplitude", ref arcAmplitude, 0, 3, .01f, 2, "x");
+        changed |= DragFloatRow("Arc brightness", "ArcBrightness", ref arcBrightness, 0, SaberSettings.MaximumArcBrightness, .01f, 2, "x");
+        changed |= DragFloatRow("Arc width", "ArcWidth", ref arcWidth, .25f, SaberSettings.MaximumArcWidth, .01f, 2, "x");
+        if (type == SaberType.Dark)
         {
-            SaberSettingsRow("Shimmer amount");
-            changed |= ImGui.DragFloat("##ShimmerAmount", ref shimmerAmount, .01f, 0, 4, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Shimmer strength; 0 keeps the halo steady.");
-            SaberSettingsRow("Shimmer speed");
-            changed |= ImGui.DragFloat("##ShimmerSpeed", ref shimmerSpeed, .01f, 0, 4, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Shimmer speed; 0 freezes the motion.");
-            SaberSettingsRow("Arc count");
-            changed |= ImGui.DragInt("##ArcCount", ref arcCount, 1, 0, SaberSettings.MaximumArcCount, "%d", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Maximum arcs per saber; 0 disables them.\n\nDistance may reduce the visible count.");
-            SaberSettingsRow("Arc frequency");
-            changed |= ImGui.DragFloat("##ArcFrequency", ref arcFrequency, .01f, .1f, SaberSettings.MaximumArcFrequency, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Burst rate per arc; 1× gives one burst every two seconds.\n\nHigher rates create shorter, more frequent bursts.");
-            SaberSettingsRow("Arc amplitude");
-            changed |= ImGui.DragFloat("##ArcAmplitude", ref arcAmplitude, .01f, 0, 3, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Arc spread from the blade; 0 removes outward spread.");
-            SaberSettingsRow("Arc brightness");
-            changed |= ImGui.DragFloat("##ArcBrightness", ref arcBrightness, .01f, 0, SaberSettings.MaximumArcBrightness, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Arc brightness; 0 hides them.");
-            SaberSettingsRow("Arc width");
-            changed |= ImGui.DragFloat("##ArcWidth", ref arcWidth, .01f, .25f, SaberSettings.MaximumArcWidth, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Arc width; 1× is the baseline.");
-            if (type == SaberType.Dark)
-            {
-                SaberSettingsRow("Spark amount");
-                changed |= ImGui.DragInt("##SparkCount", ref sparkCount, 1, 0, SaberSettings.MaximumSparkCount, "%d", ImGuiSliderFlags.AlwaysClamp);
-                ShowSaberControlTip("Colored welding sparks per burst; 0 disables them. Sparks fade as they fall away.");
-                SaberSettingsRow("Spark frequency");
-                changed |= ImGui.DragFloat("##SparkFrequency", ref sparkFrequency, .1f, 0, SaberSettings.MaximumSparkFrequency, "%.1f bursts/s", ImGuiSliderFlags.AlwaysClamp);
-                ShowSaberControlTip("Spark bursts per second; 0 disables emission.");
-                SaberSettingsRow("Spark size");
-                changed |= ImGui.DragFloat("##SparkSize", ref sparkSize, .01f, .25f, 3, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-                SaberSettingsRow("Spark brightness");
-                changed |= ImGui.DragFloat("##SparkBrightness", ref sparkBrightness, .01f, 0, 4, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-                ShowSaberControlTip("Spark intensity in this kitten's saber color; 0 hides new sparks.");
-                SaberSettingsRow("Spark lifetime");
-                changed |= ImGui.DragFloat("##SparkLifetime", ref sparkLifetime, .01f, .1f, .8f, "%.2f s", ImGuiSliderFlags.AlwaysClamp);
-                SaberSettingsRow("Spark spray speed");
-                changed |= ImGui.DragFloat("##SparkSpeed", ref sparkSpeed, .01f, .25f, 3, "%.2fx", ImGuiSliderFlags.AlwaysClamp);
-            }
+            changed |= DragIntRow("Sparks", "SparkCount", ref sparkCount, 0, SaberSettings.MaximumSparkCount, .1f,
+                tip: "Welding sparks per burst.");
+            changed |= DragFloatRow("Spark rate", "SparkFrequency", ref sparkFrequency, 0, SaberSettings.MaximumSparkFrequency, .1f, 1, " /s");
+            changed |= DragFloatRow("Spark size", "SparkSize", ref sparkSize, .25f, 3, .01f, 2, "x");
+            changed |= DragFloatRow("Spark brightness", "SparkBrightness", ref sparkBrightness, 0, 4, .01f, 2, "x");
+            changed |= DragFloatRow("Spark lifetime", "SparkLifetime", ref sparkLifetime, .1f, .8f, .01f, 2, " s");
+            changed |= DragFloatRow("Spark speed", "SparkSpeed", ref sparkSpeed, .25f, 3, .01f, 2, "x");
         }
-        finally { ImGui.EndTable(); }
         if (changed)
         {
             effects.ShimmerAmount = shimmerAmount; effects.ShimmerSpeed = shimmerSpeed;
@@ -310,50 +299,36 @@ internal sealed partial class SaberRuntime
             effects.SparkBrightness = sparkBrightness; effects.SparkLifetime = sparkLifetime; effects.SparkSpeed = sparkSpeed;
             effects.Validate(type);
         }
-        if (ImGui.Button($"Reset {typeName} effects"))
-        {
-            effects.Reset(type);
-        }
-        ShowSaberControlTip($"Restores shared {typeName} effects for all sabers of that type.");
+        Gap();
+        if (ConsoleButton($"Reset {typeName} effects", ButtonColumn(1))) effects.Reset(type);
     }
 
     private void DrawForceSettings()
     {
-        if (!BeginSaberSettingsTable("##ForceSettings", "Radius bubble line length")) return;
         float tolerance = _settings.ClutterPickTolerance;
         float bubbleLineLength = _settings.ForceBubbleLineLengthPercent;
         float maximumSpread = _settings.ForceMaximumSpread;
         float breakupGroan = _settings.ForceBreakupGroanPixels, breakupSplit = _settings.ForceBreakupSplitPixels;
         int captureLimit = _settings.ForceCaptureLimit, breakupPieceLimit = _settings.ForceBreakupPieceLimit;
-        bool changed;
-        try
-        {
-            SaberSettingsRow("Furce capture limit");
-            changed = ImGui.DragInt("##ForceCaptureLimit", ref captureLimit, 1, ForceCaptureLimits.Minimum, ForceCaptureLimits.Maximum, "%d", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip($"Maximum vessels, debris, and ground objects per Angry Furce capture (default {ForceCaptureLimits.Default}); applies next capture.\n\nThe selected target is included first, then nearest objects fill remaining slots.");
-            SaberSettingsRow("Radius bubble line length");
-            changed |= ImGui.DragFloat("##ForceBubbleLineLengthPercent", ref bubbleLineLength, 1, 0, 100,
-                "%.0f%%", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Length of each Angry Furce radius bubble dash: 0% is 3 pixels, 100% is the original length (the maximum and default).\n\nShorter projected dashes keep their original length. Saves automatically and applies immediately.");
-            SaberSettingsRow("Clutter aim tolerance");
-            changed |= ImGui.DragFloat("##ClutterPickTolerance", ref tolerance, .01f, 0, .5f, "%.2f m", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("After an exact miss, this radius catches nearby physical clutter.\n\nExact hits take priority; 0 allows exact hits only.");
-            SaberSettingsRow("Maximum Furce spread");
-            changed |= ImGui.DragFloat("##ForceMaximumSpread", ref maximumSpread, .1f,
-                ForceSpreadLimits.MinimumMaximum, ForceSpreadLimits.Maximum, "%.1fx", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip($"Caps shared Shift+wheel Furce group spacing; individual object sizes are unchanged. Default: {ForceSpreadLimits.DefaultMaximum:0.0}x. Larger spreads move objects farther from the group center. Saves automatically; changes apply immediately, and lowering the cap eases a held group back within it.");
-            SaberSettingsRow("Furce breakup groan (px)");
-            changed |= ImGui.DragFloat("##ForceBreakupGroanPixels", ref breakupGroan, .1f, 1, 64, "%.1f px", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Continuous outward Shift+scroll distance normalized to pixels before the Furce creak plays; inward Shift+scroll unwinds.");
-            SaberSettingsRow("Furce breakup split (px)");
-            changed |= ImGui.DragFloat("##ForceBreakupSplitPixels", ref breakupSplit, .1f, 2, 128, "%.1f px", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Continuous outward Shift+scroll distance normalized to pixels before Furce breakup occurs; inward Shift+scroll unwinds.");
-            SaberSettingsRow("Breakup debris limit");
-            changed |= ImGui.DragInt("##ForceBreakupPieceLimit", ref breakupPieceLimit, 1,
-                ForceBreakupLimits.Minimum, ForceBreakupLimits.Maximum, "%d", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip($"Maximum new debris pieces across all vehicles in one breakup (default {ForceBreakupLimits.Default}); applies to the next breakup.\n\nLarger limits create more physics objects. Smaller and deeper geometry stays grouped into fewer pieces.");
-        }
-        finally { ImGui.EndTable(); }
+        bool changed = false;
+
+        Section("Capture", first: true);
+        changed |= DragIntRow("Capture limit", "ForceCaptureLimit", ref captureLimit,
+            ForceCaptureLimits.Minimum, ForceCaptureLimits.Maximum, tip: "Most objects one capture can hold.");
+        changed |= DragFloatRow("Aim tolerance", "ClutterPickTolerance", ref tolerance, 0, .5f, .01f, 2, " m",
+            "After a near miss, ground objects this close are still picked.");
+        changed |= DragFloatRow("Bubble dashes", "ForceBubbleLineLengthPercent", ref bubbleLineLength, 0, 100, 1, 0, "%");
+
+        Section("Spread and Breakup");
+        changed |= DragFloatRow("Maximum spread", "ForceMaximumSpread", ref maximumSpread,
+            ForceSpreadLimits.MinimumMaximum, ForceSpreadLimits.Maximum, .1f, 1, "x", "Caps how far Shift+wheel spreads a group.");
+        changed |= DragFloatRow("Groan at", "ForceBreakupGroanPixels", ref breakupGroan, 1, 64, .1f, 1, " px",
+            "Outward Shift+scroll before the creak.");
+        changed |= DragFloatRow("Break at", "ForceBreakupSplitPixels", ref breakupSplit, 2, 128, .1f, 1, " px",
+            "Outward Shift+scroll before vessels break apart.");
+        changed |= DragIntRow("Debris limit", "ForceBreakupPieceLimit", ref breakupPieceLimit,
+            ForceBreakupLimits.Minimum, ForceBreakupLimits.Maximum, tip: "Most new pieces one breakup makes.");
+
         if (!changed) return;
         _settings.ForceCaptureLimit = captureLimit;
         _settings.ForceBubbleLineLengthPercent = bubbleLineLength;
@@ -367,33 +342,27 @@ internal sealed partial class SaberRuntime
 
     private void DrawControlPositionSettings()
     {
+        Section("Layout", first: true);
         bool arrange = _arrangeHud;
-        if (ImGui.Checkbox("Arrange HUD", ref arrange)) SetArrangeHud(arrange);
-        ImGui.TextWrapped("Drag panel title bars to place the HUD. Detach opens a standalone window; Reattach or its close button returns it to the HUD. Done locks the layout.");
-        if (!HudDetachmentAvailable) ImGui.TextWrapped("Standalone HUD windows require KSA multiple-window support. Saved detached panels remain attached while it is unavailable.");
-        if (ImGui.Button("Reset HUD layout")) ResetHudPlacement();
-        ImGui.TextWrapped("Offsets from the default positions, as fractions of screen width and height. Positive X moves right; positive Y moves down.");
-        if (!BeginSaberSettingsTable("##ControlPositions", "Saber (right) X")) return;
+        if (CheckboxRow("Arrange HUD", "ArrangeHud", ref arrange)) SetArrangeHud(arrange);
+        Hint("Drag panel titles to move them; Done locks the layout.");
+        if (!HudDetachmentAvailable) Hint("Detached panels need KSA multi-window support.");
+        Gap();
+        if (ConsoleButton("Reset HUD layout", ButtonColumn(1))) ResetHudPlacement();
+
         float forceX = _settings.ForceControlsOffsetX, forceY = _settings.ForceControlsOffsetY;
         float saberX = _settings.SaberControlsOffsetX, saberY = _settings.SaberControlsOffsetY;
         float kittenX = _settings.KittenListOffsetX, kittenY = _settings.KittenListOffsetY;
         bool changed = false;
-        try
-        {
-            SaberSettingsRow("Furce (left) X");
-            changed |= ImGui.DragFloat("##ForceControlsOffsetX", ref forceX, .01f, -1, 1, "%.2f width", ImGuiSliderFlags.AlwaysClamp);
-            SaberSettingsRow("Furce (left) Y");
-            changed |= ImGui.DragFloat("##ForceControlsOffsetY", ref forceY, .01f, -1, 1, "%.2f height", ImGuiSliderFlags.AlwaysClamp);
-            SaberSettingsRow("Saber (right) X");
-            changed |= ImGui.DragFloat("##SaberControlsOffsetX", ref saberX, .01f, -1, 1, "%.2f width", ImGuiSliderFlags.AlwaysClamp);
-            SaberSettingsRow("Saber (right) Y");
-            changed |= ImGui.DragFloat("##SaberControlsOffsetY", ref saberY, .01f, -1, 1, "%.2f height", ImGuiSliderFlags.AlwaysClamp);
-            SaberSettingsRow("Kitten list X");
-            changed |= ImGui.DragFloat("##KittenListOffsetX", ref kittenX, .01f, -1, 1, "%.2f width", ImGuiSliderFlags.AlwaysClamp);
-            SaberSettingsRow("Kitten list Y");
-            changed |= ImGui.DragFloat("##KittenListOffsetY", ref kittenY, .01f, -1, 1, "%.2f height", ImGuiSliderFlags.AlwaysClamp);
-        }
-        finally { ImGui.EndTable(); }
+        Section("Offsets");
+        Hint("Fractions of the screen; positive moves right and down.");
+        Gap();
+        changed |= DragFloatRow("Furce X", "ForceControlsOffsetX", ref forceX, -1, 1, .01f, 2);
+        changed |= DragFloatRow("Furce Y", "ForceControlsOffsetY", ref forceY, -1, 1, .01f, 2);
+        changed |= DragFloatRow("Saber X", "SaberControlsOffsetX", ref saberX, -1, 1, .01f, 2);
+        changed |= DragFloatRow("Saber Y", "SaberControlsOffsetY", ref saberY, -1, 1, .01f, 2);
+        changed |= DragFloatRow("Kitten list X", "KittenListOffsetX", ref kittenX, -1, 1, .01f, 2);
+        changed |= DragFloatRow("Kitten list Y", "KittenListOffsetY", ref kittenY, -1, 1, .01f, 2);
         if (changed)
         {
             _settings.ForceControlsOffsetX = forceX; _settings.ForceControlsOffsetY = forceY;
@@ -402,7 +371,8 @@ internal sealed partial class SaberRuntime
             _settings.Validate();
             foreach (var host in _hudHosts) host.Restore = true;
         }
-        if (ImGui.Button("Reset control positions"))
+        Gap();
+        if (ConsoleButton("Reset offsets", ButtonColumn(1)))
         {
             _settings.ForceControlsOffsetX = _settings.ForceControlsOffsetY = 0;
             _settings.SaberControlsOffsetX = _settings.SaberControlsOffsetY = 0;
@@ -413,62 +383,79 @@ internal sealed partial class SaberRuntime
 
     private void DrawSaberCharacterSettings()
     {
-        if (!BeginSaberSettingsTable("##SaberCharacter", "Space-bar somersaults")) return;
-        var grip = new float3(_settings.GripX, _settings.GripY, _settings.GripZ);
-        var aim = new float3(_settings.AimX, _settings.AimY, _settings.AimZ);
+        float gripX = _settings.GripX, gripY = _settings.GripY, gripZ = _settings.GripZ;
+        float aimX = _settings.AimX, aimY = _settings.AimY, aimZ = _settings.AimZ;
         float curl = _settings.FingerCurl, jumpComboInterval = _settings.JumpComboIntervalSeconds;
         bool spaceSomersaultEnabled = _settings.SpaceSomersaultEnabled;
         bool changed = false;
-        try
-        {
-            SaberSettingsRow("Grip position");
-            changed |= ImGui.DragFloat3("##GripOffset", ref grip, .1f, -40, 40, "%.1f", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Chest-relative X, Y and Z offsets in centimetres.");
-            SaberSettingsRow("Blade direction");
-            changed |= ImGui.DragFloat3("##BladeDirection", ref aim, .01f, -1, 1, "%.2f", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("X, Y and Z direction in kitten model space.");
-            SaberSettingsRow("Finger curl");
-            changed |= ImGui.DragFloat("##FingerCurl", ref curl, .01f, 0, .5f, "%.2f rad", ImGuiSliderFlags.AlwaysClamp);
-            SaberSettingsRow("Jump combo interval");
-            changed |= ImGui.DragFloat("##JumpComboIntervalSeconds", ref jumpComboInterval, .01f, .1f, 1.5f, "%.2f s", ImGuiSliderFlags.AlwaysClamp);
-            ShowSaberControlTip("Maximum time between jump presses for a somersault combo.");
-            SaberSettingsRow("Space-bar somersaults");
-            changed |= ImGui.Checkbox("##SpaceSomersaultEnabled", ref spaceSomersaultEnabled);
-            ShowSaberControlTip("Bare Space starts a forward somersault; arrow keys choose the direction. Turn this off to keep Space's usual jump behavior.");
-        }
-        finally { ImGui.EndTable(); }
+
+        Section("Grip", first: true);
+        changed |= DragFloatRow("Grip X", "GripX", ref gripX, -40, 40, .1f, 1, " cm", "Offset from the chest.");
+        changed |= DragFloatRow("Grip Y", "GripY", ref gripY, -40, 40, .1f, 1, " cm", "Offset from the chest.");
+        changed |= DragFloatRow("Grip Z", "GripZ", ref gripZ, -40, 40, .1f, 1, " cm", "Offset from the chest.");
+        changed |= DragFloatRow("Blade X", "AimX", ref aimX, -1, 1, .01f, 2, tip: "Blade direction in the kitten's frame.");
+        changed |= DragFloatRow("Blade Y", "AimY", ref aimY, -1, 1, .01f, 2, tip: "Blade direction in the kitten's frame.");
+        changed |= DragFloatRow("Blade Z", "AimZ", ref aimZ, -1, 1, .01f, 2, tip: "Blade direction in the kitten's frame.");
+        changed |= DragFloatRow("Finger curl", "FingerCurl", ref curl, 0, .5f, .01f, 2, " rad");
+
+        Section("Moves");
+        changed |= DragFloatRow("Combo window", "JumpComboIntervalSeconds", ref jumpComboInterval, .1f, 1.5f, .01f, 2, " s",
+            "Most time between jump presses for a somersault.");
+        changed |= CheckboxRow("Space somersaults", "SpaceSomersaultEnabled", ref spaceSomersaultEnabled,
+            "Space flips forward; arrow keys pick the direction. Off keeps the normal jump.");
+
         if (!changed) return;
-        _settings.GripX = grip.X; _settings.GripY = grip.Y; _settings.GripZ = grip.Z;
-        _settings.AimX = aim.X; _settings.AimY = aim.Y; _settings.AimZ = aim.Z;
+        _settings.GripX = gripX; _settings.GripY = gripY; _settings.GripZ = gripZ;
+        _settings.AimX = aimX; _settings.AimY = aimY; _settings.AimZ = aimZ;
         _settings.FingerCurl = curl; _settings.JumpComboIntervalSeconds = jumpComboInterval;
         _settings.SpaceSomersaultEnabled = spaceSomersaultEnabled;
         _settings.Validate();
     }
 
-    private static bool BeginSaberSettingsTable(string id, string? widestLabel = null)
+    private void DrawDiagnosticsSettings()
     {
-        if (!ImGui.BeginTable(id, 2, ImGuiTableFlags.NoPadOuterX)) return false;
-        float labelWidth = Math.Max(ImGui.CalcTextSize("Blade direction").X, ImGui.CalcTextSize("Color preference").X);
-        if (widestLabel != null) labelWidth = Math.Max(labelWidth, ImGui.CalcTextSize(widestLabel).X);
-        ImGui.TableSetupColumn("Label", ImGuiTableColumnFlags.WidthFixed,
-            labelWidth);
-        ImGui.TableSetupColumn("Control", ImGuiTableColumnFlags.WidthStretch);
-        return true;
-    }
+        Section("Diagnostics", first: true);
+        bool debugTimings = _settings.DebugTimingsEnabled;
+        if (CheckboxRow("Timing stats", "DebugTimingsEnabled", ref debugTimings,
+                "Collects slice, frame and worker timings and logs them. Adds overhead."))
+            _settings.DebugTimingsEnabled = debugTimings;
+        string diagnostics = $"Purr2D2 {typeof(SaberRuntime).Assembly.GetName().Version}; KSA {typeof(Vehicle).Assembly.GetName().Version}\n"
+            + $"Equipped: {_blade.Equipped}; fresh pose: {_freshPoseThisTick}; pose age: {_pose.FreshnessFrames}\n"
+            + $"Slice active: {SliceWorkActive}; parts sliced: {_targeting.SlicedParts}\n{_sliceStatus}\n";
+        diagnostics += DebugTimings.Enabled ? _slicer.Diagnostics + "\n"
+            + $"Manual contact: {_manualProbe.LastUpdateMilliseconds:F3} ms last / {_manualProbe.MaximumUpdateMilliseconds:F3} ms maximum; "
+            + $"discovery {_manualProbe.DiscoveryUnits}, frames {_manualProbe.FrameReads}, primitives {_manualProbe.PrimitiveReads}, triangles {_manualProbe.TestedTriangles}; "
+            + $"budget stops {_manualProbe.Saturations}, expired queries {_manualProbe.ExpiredQueries}"
+            : "Timing stats are off.";
+        diagnostics += $"\nMethods: vessel {_activeVesselDetector}, ground {_activeClutterDetector}, plane {_settings.EffectiveContactPlaneStrategy}"
+            + $"\nQueued targets: {_vesselQueue?.Count ?? 0} vessel / {_clutterQueue?.Count ?? 0} ground; "
+            + $"geometry workers configured {_clutterQueue?.WorkerCount ?? 0}; loader slots {(_vesselQueue?.LoadSlots ?? 0) + (_clutterQueue?.LoadSlots ?? 0)}; "
+            + $"tracked memory {((_vesselQueue?.ChargedBytes ?? 0) + (_clutterQueue?.ChargedBytes ?? 0)) / (1024d * 1024d):F1} MiB"
+            + $"\nCached vessel: {_manualProbe.CacheHits} hits, {_manualProbe.CacheFallbacks} cold fallbacks, {_manualProbe.CacheIncomplete} unfinished, {_manualProbe.CacheUnsupported} unsupported."
+            + $"\nVessel contact: {_cosmeticVesselContacts} cosmetic spark events, {_confirmedVesselContacts} confirmed cutting contacts, "
+            + $"{_admittedVesselCuts} cuts started, {_declinedVesselContacts} declined or invalidated."
+            + $"\nLast cutting-contact outcome: {_lastVesselContactOutcome}";
+        foreach (SliceDetectorKind kind in Enum.GetValues<SliceDetectorKind>())
+            diagnostics += "\n" + SliceDetectionDiagnostics.Describe(kind);
+        if (_clutterQueue?.Scheduler is Purr2D2.Slicing.SliceWorkerPool pool)
+            diagnostics += $"\nGeometry workers active {pool.ActiveCount}/{pool.WorkerCount}, scheduled {pool.PendingCount}.";
+        diagnostics += "\n" + SliceJobDiagnostics.Describe();
+        Gap();
+        float half = ButtonColumn(2);
+        if (ConsoleButton("Copy report", half)) ImGui.SetClipboardText(diagnostics);
+        ButtonGap();
+        if (ConsoleButton("Reset counters", half))
+        { SliceDetectionDiagnostics.Reset(); SliceJobDiagnostics.Reset(); ResetVesselContactDiagnostics(); }
 
-    private static void SaberSettingsRow(string label)
-    {
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn();
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text(label);
-        ImGui.TableNextColumn();
-        ImGui.SetNextItemWidth(-1);
-    }
+        Section("Slice Replay");
+        if (ConsoleButton("Capture next vessel hit", ButtonColumn(1))) ArmSliceReplayCapture();
+        ConsoleWidgets.ItemTooltip("Saves the next confirmed hit's mesh and blade path as a SliceReplay fixture.");
+        Gap();
+        Hint(_sliceReplayCapture.Status);
+        if (_sliceReplayCapture.OutputPath is { } replayPath) Hint(replayPath);
 
-    private void ShowSaberControlTip(string text)
-    {
-        if (!_autoSwingDrag.Held && !_dropSpinDrag.Held && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ShowSaberTooltip(text);
+        Section("Report");
+        Hint(diagnostics);
     }
 
     private static void ShowSaberTooltip(string text)

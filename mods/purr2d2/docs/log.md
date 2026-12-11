@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-11 (console-style windows)
+* **Create**: `settings-window.md`, the settings and kitten saber windows in the game's console style (section rail, region headers with gaps, short text only) and their `windows` scenario.
+* **Update**: `game-tests.md` (`purr2d2.window`, the `windows` scenario and its results), `research-saber-overlay.md` and `hud-layout.md` (where the windows' controls now live), `ACCEPTANCE.md`.
+
 ## 2026-12-11 (Mods menu)
 * **Update**: The purr2d2 menu moved from the game's menu bar into StarMap's Mods menu (Mods > purr2d2 > Enabled, Kitten List, The Furce HUD, Big Fucking Laster 9000 HUD, Arrange HUD, Reset HUD layout, Settings) through `shared/ModsMenu`; `overview.md`, `research-saber-overlay.md` and `ACCEPTANCE.md` say so.
 

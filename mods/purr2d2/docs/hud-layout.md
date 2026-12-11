@@ -7,7 +7,7 @@ tags: [hud, ui, imgui]
 
 # HUD layout controls
 
-Choose **purr2d2 → Arrange HUD**, or enable **Arrange HUD** under **Settings → HUD Overlay Positions**. The Saber controls, Furce controls and kitten list each get a title bar. Drag their title bars to place them. Their gameplay actions are suspended while arranging. Choose **Done**, or turn off **Arrange HUD**, to lock the layout and restore the normal HUD appearance. Empty space between the circular controls remains available to the game when the HUD is locked.
+Choose **purr2d2 → Arrange HUD**, or enable **Arrange HUD** in the **HUD** section of Settings. The Saber controls, Furce controls and kitten list each get a title bar. Drag their title bars to place them. Their gameplay actions are suspended while arranging. Choose **Done**, or turn off **Arrange HUD**, to lock the layout and restore the normal HUD appearance. Empty space between the circular controls remains available to the game when the HUD is locked.
 
 Choose **Detach** on a panel to open it in a standalone window. Move it to another monitor using its title bar. Detached controls work normally after leaving arrangement mode, including held drags, wheel controls, Shift modifiers and Escape cancellation. The window keeps a title bar and offers **View → Always on top**. Detached panels size themselves to fit their controls, temporary slider labels and status text, using the monitor's font size. Targeting markers and Furce capture previews stay over the game scene.
 

@@ -7,6 +7,19 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Console-style settings and kitten saber windows (2026-12-11)
+
+The settings window and the kitten saber window now use the game's console style (`ConsoleStyle`/`ConsoleWidgets`):
+a section rail (BLADE, FURCE, KITTEN, HUD, SLICING, MEMORY, DEBUG) instead of collapsing headers, region headers with
+a two-line gap above and one below, label/value rows, and one-sentence tooltips only where a control is not obvious.
+Reset all moved to the footer with a confirm step. See [settings windows](settings-window.md).
+
+Managed: every `validate.py --run-tests` managed project passes, including the reworked `SliceResourceUiChecks`
+(the local shader compile check needs glslangValidator, which this PC lacks). In game (KSA 2026.12.7.6067, harness,
+profile `low`): `smoke` 17/17, `windows` 44/44 on two runs, with a picture of each section and of the kitten saber
+window. Not yet checked by hand: dragging every value at 1x and 2x interface scale, the kitten saber window beside a
+detached kitten list, and Reset all followed by a restart.
+
 ## Manual vessel contact reliability follow-up (2026-11-04)
 
 Follow-up to `af568ea`, compared against `e24b00b`: click-dragging SWING could still lose rendered crossings between physics steps, cancel unfinished serial queries on release, repeatedly restart discovery/cache copying, or evict a nearby source in favor of distant vessel meshes. A 150 ms query deadline also expired before the unchanged 4,096-triangle budget could reach the last triangle of a cold 40,000-triangle mesh at 30 Hz.
