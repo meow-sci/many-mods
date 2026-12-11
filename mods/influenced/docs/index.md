@@ -23,4 +23,4 @@ repository-wide knowledge (build layer, releases, commits, harness) is in [../..
 
 Where Influenced meets the game, and where to look when KSA changes: [the Influenced touchpoint map](../../../docs/upgrade-ksa/mods/influenced.md) (and the ProjectedDecals rows of [the shared map](../../../docs/upgrade-ksa/mods/shared.md)).
 
-* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that affects Influenced (the pre-pass became a g-buffer pass, deferred part lighting, D32S8 depth), the fix in the shared decal pass, what was verified offline and what the game must still show.
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that affects Influenced (the pre-pass became a g-buffer pass, deferred part lighting, D32S8 depth), the fix in the shared decal pass, and what was verified offline and in the game.

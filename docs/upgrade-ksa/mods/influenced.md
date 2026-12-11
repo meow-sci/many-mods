@@ -5,7 +5,7 @@ description: Influenced projects brand logos onto vessels through the shared Pro
 tags: [ksa, upgrade, influenced, renderer, shaders, parts, vehicle-editor, saves, input, ui, profiler, lifecycle]
 resource: ../../../mods/influenced/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
 ---
@@ -131,7 +131,10 @@ Open this map when the changelog or diff shows any of:
 * `run editor`, `run editor-place`: logos in the vehicle editor, placing by click, kept through launch; compare
   the logos' shadow with the hull's (the editor runs no shadow pre-pass for the hull).
 * `run saves`, `run scaled-parts`, `run window`, `run vessel-tab`, `run game-profiler`.
-* By hand: logos never paint stars or sky; MSAA on and off.
+* By hand: logos never paint stars or sky; MSAA on and off (profile `high` has MSAA x2 and SSAO); once with
+  `vesselCubemapReflections = true` in the instance's `settings.toml` (set it back after).
+* The vehicle editor takes no screenshots: grab the game window with `PrintWindow` (game-tests.md) to see logos
+  there. The game runs without Vulkan validation layers, so a clean log does not prove a layout is right.
 
 # Upgrade history
 
@@ -142,5 +145,8 @@ Open this map when the changelog or diff shows any of:
   `CreateVehicleData.Apply`, `VehicleEditor.Dispose`, save and design hooks all present with the same shapes;
   `ConsoleStyle.BeginWindowCore` gained collapse and a pre-`Begin` clamp that keeps Influenced's own size
   constraints. Verified: Release build, Influenced.Tests 22/22, stage and archive validation, decal GLSL
-  compiled offline against the new includes (ad hoc). In game: pending. Details:
+  compiled offline against the new includes (ad hoc). In game (Windows, 2026-12-11): profile `low`
+  smoke 12/12, branding 104/104, lighting 48/48, backlit 25/25, editor 153/153, editor-place 104/104, scaled-parts 23/23, saves 37/37, window 46/46, game-profiler 74/74; profile `high` (MSAA x2, SSAO) with vessel cubemap reflections on: branding 104/104,
+  lighting 48/48, backlit 25/25, scaled-parts 23/23, editor 153/153. Pictures match the 5949 runs; a
+  `PrintWindow` grab showed logos on the craft in the editor; no error lines in the logs. Details:
   `mods/influenced/docs/ksa-6067-compatibility.md`.

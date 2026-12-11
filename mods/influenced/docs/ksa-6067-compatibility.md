@@ -1,7 +1,7 @@
 ---
 type: Compatibility Review
 title: KSA 2026.12.7.6067 compatibility review
-description: What changed in KSA from 5949 to 6067 that affects Influenced (the pre-pass became a g-buffer pass, deferred part lighting, D32S8 depth), the fix in the shared decal pass, what was verified offline and what the game must still show.
+description: What changed in KSA from 5949 to 6067 that affects Influenced (the pre-pass became a g-buffer pass, deferred part lighting, D32S8 depth), the fix in the shared decal pass, and what was verified offline and in the game.
 tags: [influenced, ksa-upgrade, compatibility]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
@@ -64,11 +64,42 @@ status: stable
   against the new `Content/Core/Shaders` (and the old, as a baseline): passed (an ad hoc tool, not in the
   repository).
 
-## In-game checks still needed
+## Verified in game (Windows, 2026-12-11, KSA 2026.12.7.6067)
 
-`harness/ksa-agent --mod influenced launch --build`, then `run branding`, `lighting`, `backlit`, `editor`,
-`editor-place`, `scaled-parts`, `saves`, `window`. Look for: logos shaded like the hull and smooth on curved
-parts (the g-buffer normals are bound); logos dark with the hull after sunset and under the glare when backlit;
-no logo on stars or sky; MSAA on and off; in the editor, the logos' shadow against the hull's. In the log: no
-`influenced: decal pass error`, no decal shader compile line, no Harmony failure, no Vulkan validation error
-about an image layout or aspect.
+`harness/ksa-agent --mod influenced launch --build` (profile `low`: 1920x1080, no MSAA, no SSAO):
+
+| Scenario | Steps passed |
+| --- | --- |
+| smoke | 12/12 |
+| branding | 104/104 |
+| lighting | 48/48 |
+| backlit | 25/25 |
+| editor | 153/153 |
+| editor-place | 104/104 |
+| scaled-parts | 23/23 |
+| saves | 37/37 |
+| window | 46/46 |
+| game-profiler | 74/74 |
+
+Then `launch --profile high` (the game's default graphics: MSAA x2, SSAO on) with `vesselCubemapReflections = true`
+in the instance's `settings.toml` (set back to false afterwards): branding 104/104, lighting 48/48, backlit 25/25,
+scaled-parts 23/23, editor 153/153.
+
+What the pictures showed, compared with the 5949 runs of 2026-12-09:
+
+- Logos drawn on the hulls in the deferred main view at every level, on the capsule, Flexo and the launched designs;
+  smooth across curved parts and carrying the hull's panel ribs, so the g-buffer normals are bound and decoded right.
+  Same with MSAA x2: no fringes at silhouettes.
+- Lighting: noon (sunny and shaded side) bright like the hull, sunset, dusk and night dark with it; the same as on 5949.
+- Backlit on the Moon: the logos are as dim as the backlit hull and the sun's glare lies over them, as on 5949.
+- Depth: every logo sits on its hull (no logo floating off a surface, no shift between MSAA off and on), and no
+  logo pixels on sky or stars in any picture.
+- Vehicle editor (a `PrintWindow` grab, the game takes no editor screenshots): Tacky logos drawn on the loaded
+  craft. The craft was not in shadow there, so the editor shadow difference stays unobserved.
+- Logs (`.harness/runs/default.stdout.log` and the game log): only Influenced's normal lines (`logo renderer
+  initialized`, auto-brand, design and save lines); no error, exception, `decal pass error` or shader compile
+  line in either profile.
+
+Not checked: Vulkan validation (the game runs without validation layers, so a clean log does not prove the depth
+layout); MSAA x4 and x8; whether the vessel reflection probe visibly changes a shiny hull next to a logo (decals do
+not sample the probe; nothing stood out on the test craft); graffiti, which uses its own hook (unscience lane).
