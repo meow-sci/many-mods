@@ -66,6 +66,10 @@
     <PackageReference Include="Tomlyn" />
     <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Brutal.Vulkan.Abstractions;KSA;Brutal.Vulkan" />
   </ItemGroup>
+  <!-- Mods > Unscience: the suite's one entry in StarMap's Mods menu (unscience/UnscienceMenu.cs). Compiled into this
+       host assembly only, so one copy owns ModsMenu's static state; submods add submenus through IModsMenuEntries.
+       After the HostAssembly items above. -->
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 
   <!-- Payload beyond the DLLs: the Beverage Cooler part assets (mod.toml `assets`) and third-party licenses. -->
   <ItemGroup>

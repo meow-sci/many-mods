@@ -3,15 +3,17 @@ using Brutal.ImGuiApi;
 namespace MeowSci.DontStifleMeLib;
 
 /// <summary>
-/// Top-level "Don't Stifle Me" menu for the game's main menu bar. Call from inside the menu bar
-/// (e.g. a postfix on <c>Program.DrawProgramMenusHook</c>).
+/// The entries of the "Don't Stifle Me" submenu in StarMap's Mods menu: <c>Mods &gt; Unscience &gt; Don't Stifle Me</c>
+/// inside unscience (through <see cref="DontStifleMeSubmod"/>), <c>Mods &gt; Don't Stifle Me</c> from the standalone
+/// development host. The caller begins and ends the submenu.
 /// </summary>
 public static class DontStifleMeMenu
 {
-    public static void Draw()
-    {
-        if (!ImGui.BeginMenu("Don't Stifle Me")) return;
+    /// <summary>The submenu's label.</summary>
+    public const string Label = "Don't Stifle Me";
 
+    public static void DrawEntries()
+    {
         ImGui.MenuItem("Enabled", "", ref EditorScaleSettings.Enabled);
         ImGui.SetItemTooltip("Lift the 0.5x-2x part scale clamp and scale per axis (X/Y/Z) with the gizmo.\nOff = stock editor.");
 
@@ -32,7 +34,5 @@ public static class DontStifleMeMenu
             ImGui.Separator();
             ImGui.TextColored(new Brutal.Numerics.float4(1f, 0.3f, 0.3f, 1f), "Patches not applied - check log");
         }
-
-        ImGui.EndMenu();
     }
 }

@@ -60,7 +60,7 @@ In game (scenarios in `mods/unscience/tests/game/scenarios/`, reference in
 ```sh
 harness/ksa-agent --mod unscience launch --build
 harness/ksa-agent --mod unscience run smoke      # suite readiness: 31 submods, 37/37 patch groups, seams
-for s in panels paint render-filter free-fallin thug-life hot-pursuit pebbles cooler; do
+for s in menu panels paint render-filter free-fallin thug-life hot-pursuit pebbles cooler; do
   harness/ksa-agent --mod unscience run $s; done
 harness/ksa-agent logs                           # no "incompatible", "rolled back", "render target changed"
 ```
@@ -124,7 +124,8 @@ rolled back shows its error there and in the log.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `unscience/Mod.cs`, `Patcher.cs` | StarMap.API lifecycle attributes; one consolidated Harmony instance | lifecycle | `repos/starmap`, `KSA/Program.cs` | silent-inert | medium |
-| `unscience/MenuBarPatch.cs` | `Program.DrawProgramMenusHook` postfix ("Unscience" menu) | harmony-postfix | `KSA/Program.cs` | patch-install | medium |
+| `unscience/UnscienceMenu.cs` (patch group `mods-menu`) | `Program.DrawProgramMenusHook()` postfix via `shared/ModsMenu` (`ModsMenu.Install` on the suite's Harmony id; compiled into the host assembly only, the one owner of its static state): Mods > Unscience > Toolbox (window, as F11), then one submenu per submod implementing `ksa-abstractions.lib/IModsMenuEntries.cs` in submod order (today Don't Stifle Me); merges into StarMap's Mods menu (rows in [shared](shared.md)) | harmony-postfix | `KSA/Program.cs` (`DrawMenuBar`, the `DrawProgramMenusHook()` call site), `KSA/ImGuiHelper.cs` (`BeginMenu` for the submod submenus) | patch-install | medium |
+| `dont-stifle-me/Patcher.cs`, `jplrepo/Patcher.cs` (development hosts, not shipped) | the same postfix through their own `shared/ModsMenu` copy: Mods > Don't Stifle Me, Mods > JPL Repo (jplrepo's former `Program.DrawMenuBar` transpiler on its `SetCursorPosY` anchor and cursor-restoring hook prefix are gone) | harmony-postfix | `KSA/Program.cs` | patch-install | low |
 | `unscience/GameShutdownPatches.cs` | `Program.Dispose` (declared) prefix | harmony-prefix | `KSA/Program.cs` | patch-install | low |
 | `ksa-abstractions.lib/HiddenUiFrameHook.cs` | private `Program.OnDrawUiConsole` (every frame after `if (DrawUI)`, before `ImGui.Render`) | reflection-string | `KSA/Program.cs` | silent-inert | high |
 | `ksa-abstractions.lib/PhysicsFrameHook.cs:Transpile` | private `Program.PrepareFrame(double,double)`: seven ordered `Universe` call seams; `GetStepAndDispatch` | transpiler | `KSA/Program.cs`, `KSA/Universe.cs` | patch-install | high |
@@ -141,10 +142,11 @@ an upgrade must keep them compiling and reading the right member.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 13 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
+| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 14 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
 | `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.AttitudeOnly`/`UploadedBurnsOnly`), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
 | `AgentCommands.Render.cs` (`unscience.freeFallin`) | `Parachute.Deploy()`, `Parachute.State` via `vehicle.Parts.Modules.Get<Parachute>()` | typed-call | `KSA/Parachute.cs` | compile | low |
 | `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against) | typed-call | `KSA/ViewportRegistry.cs` | compile | low |
+| `AgentCommands.Menu.cs` (`unscience.menu`) | `ModsMenu` state (`Installed`, `Hook`, `HeaderFrame`, `ModsHeader`, `ModHeader`, `OpenFrame`) plus `UnscienceMenu`'s Toolbox and submenu rects; `Harmony.GetPatchInfo(Program.DrawProgramMenusHook)` postfix owners; `ImGui.GetMainViewport().Pos` as the `ui.pointer` origin | imgui | `shared/ModsMenu/ModsMenu.cs`, `KSA/Program.cs` | silent-inert | low |
 | `AgentCommands.World.cs` (`unscience.cooler`) | `HabitatTemplate.MaxMeals`, `PassesSurfaceAttachments`; `Habitat.ComputeFullLoad(out int, out int)`; `ModuleBase.Parent.FullPart.Template.Id` | typed-call | `KSA/Habitat.cs`, `KSA/HabitatTemplate.cs` | compile | low |
 
 ## Renderer: part instances, state bits, viewports ([pixel-grids-and-render](../../../mods/unscience/docs/scope/pixel-grids-and-render.md), [character-and-materials](../../../mods/unscience/docs/scope/character-and-materials.md), [camera](../../../mods/unscience/docs/scope/camera.md))
@@ -218,6 +220,7 @@ an upgrade must keep them compiling and reading the right member.
 | `the-tick.lib/TheTickPatches.cs` | `Part.CrashTolerancePascals` getter prefix; private static `PhysicsBubble.DetectStructuralFailure(VehicleUpdateState, SimStep)` prefix/postfix | reflection-string | `KSA/Part.cs`, `KSA/PhysicsBubble.cs` | silent-inert | high |
 | `kitchen-sink.lib/GLoadProtectionPatches.cs` | same `DetectStructuralFailure`: one `StructuralLoad.GLoadFraction` getter and one `DetectKittenImpact(VehicleUpdateState, SimStep)` call | transpiler | `KSA/PhysicsBubble.cs`, `KSA/StructuralLoad.cs` | patch-install | high |
 | `blinky.lib`, `its-so-shiny.lib` | `PartTree.CreateFromNewPartTree`, `Connection.Connect`, `RocketCore.FeedConnectors` (engine `_connector3` `BulkFluid` + `FeedsFrom`), `EngineController.SetIsActive`, `Vehicle.SetEnum(VehicleEngine.MainIgnite)` gated on `Vehicle.Authority` (6054); `ResourceGroupList` stage groups (6022 splits at decouplers) | typed-call | `KSA/PartTree.cs`, `KSA/RocketCore.cs`, `KSA/Vehicle.cs`, `KSA/ResourceGroupList.cs`, `Content/Core/CorePropulsionAGameData.xml` | silent-inert | medium |
+| `dont-stifle-me.lib/DontStifleMeMenu.cs` | `ImGui.MenuItem` entries of Mods > Unscience > Don't Stifle Me (Enabled, Snap scaling, jpl said no clamps); headers drawn by the host / `shared/ModsMenu` | imgui | `Brutal.ImGuiApi/ImGui.cs` | compile | low |
 | `dont-stifle-me.lib/EditorScalePatches.cs`, `EditorValueLimitPatches.cs` | `VehicleEditor.ScaleBoundsFor` / `UpdateSelectedScale` / `UpdateScaleGizmo` / `QuantizeScale` / `ForEachPartWithSymmetry` / `DrawParachuteSection`; `Parachute.SetDiameter` | reflection-string | `KSA/VehicleEditor.cs`, `KSA/Parachute.cs` | patch-install | high |
 | `doh.lib/Placement/PlacementInputPatches.cs` | `Program.OnMouseButton`, `Program.OnKey` prefixes (main viewport) | harmony-prefix | `KSA/Program.cs` | patch-install | medium |
 | `doh.lib/Spawning/KittenSpawner.Catalog.cs` | `ModLibrary.AllParts` / `AllCharacters` + `SerializedCollection.{GetList, Find}`; `"KittenBackPackPart"`; reaction `"MMH_NTO"` (legacy `"MMH_NTO_1.6"`); `KittenEva` ctor; `IParentBody.Children` (CopyOnWriteList) | reflection-string | `KSA/ModLibrary.cs`, `Content/Core/Reactions.xml` | silent-inert | high |
@@ -311,6 +314,8 @@ Scripted (scenario in `mods/unscience/tests/game/scenarios/`, written 2026-12-11
 * Thug Life: sunglasses in the main view and the UI, no render-target mismatch → `thug-life`.
 * Hot Pursuit: a 2048 px feed in a smaller game window fits, keeps its aspect, no crash → `hot-pursuit`.
 * Pebbles: source-colour clutter live with its own shader key, Restore removes it → `pebbles`.
+* Mods > Unscience in StarMap's Mods menu: Toolbox opens and closes the window, the Don't Stifle Me submenu opens →
+  `menu` (written 2026-12-11 with the Mods-menu move).
 * Beverage Cooler: MaxMeals 12 on both variants → `cooler` (full load in a vessel optional until a design carries
   a cooler).
 * Blinky: with Require Signal on and no signal the grid stays dark (no flicker) → `blinky-signal`, which needs a

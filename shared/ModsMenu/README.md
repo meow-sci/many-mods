@@ -12,6 +12,11 @@ for the retired ModMenu companion mod or its `[ModMenuEntry]` attribute.
   StarMap draws its own Mods menu from a prefix) and relies on Dear ImGui appending to a menu already begun
   this frame under the same label. The menu therefore merges with StarMap's, and exists even when no mod
   registered a plain item.
+* **A mod of several assemblies** imports the module into its entry assembly only and installs it once there:
+  each compiled copy keeps its own static state and would draw its own `Mods > <Mod>` entry. The other assemblies
+  hand the entry their submenus (unscience: submods implement `IModsMenuEntries` from `ksa-abstractions.lib`, and
+  the host draws `Mods > Unscience > <submod> > entries` in submod order). Inside a `MeowSci.*` namespace write
+  `ModsMenu.ModsMenu`: the bare name binds to the namespace `MeowSci.ModsMenu`.
 
 ```xml
 <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />

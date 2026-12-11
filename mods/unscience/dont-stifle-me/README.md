@@ -17,9 +17,9 @@ limits (currently 20–50 m) to **2–1000 m**.
 
 ## Controls
 
-Standalone: a **"Don't Stifle Me"** top-level menu in the game's main menu bar. Inside the
-**unscience** supermod the same controls appear as the **"Don't Stifle Me - Editor Limits"**
-section (no menu is added there).
+Inside the **unscience** mod: **Mods > Unscience > Don't Stifle Me** in StarMap's Mods menu, and the
+**"Don't Stifle Me - Editor Limits"** section of the Unscience Toolbox (same switches). The standalone
+development host shows the same entries as **Mods > Don't Stifle Me**.
 
 | Control | Default | Effect |
 |---|---|---|
@@ -39,8 +39,8 @@ section (no menu is added there).
 
 Core logic lives in [`dont-stifle-me.lib`](../dont-stifle-me.lib/README.md). This project is the
 standalone StarMap entry: `Patcher.cs` applies `HotkeyGuard`, `EditorScalePatches`, `EditorValueLimitPatches` and
-`MenuBarPatch` (a postfix on `Program.DrawProgramMenusHook` that draws `DontStifleMeMenu`). There is
-no floating window.
+installs `shared/ModsMenu` (a postfix on `Program.DrawProgramMenusHook`) to draw `DontStifleMeMenu.DrawEntries`
+as Mods > Don't Stifle Me. There is no floating window.
 
 ## Scene saves
 

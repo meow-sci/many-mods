@@ -4,12 +4,16 @@ using MeowSci.KsaAbstractions;
 namespace MeowSci.DontStifleMeLib;
 
 /// <summary>
-/// ImGui surface for dont-stifle-me's scale and editor value-limit controls.
+/// ImGui surface for dont-stifle-me's scale and editor value-limit controls: the panel in the Unscience Toolbox and
+/// the <c>Mods &gt; Unscience &gt; Don't Stifle Me</c> submenu (<see cref="DontStifleMeMenu"/>).
 /// </summary>
-public sealed partial class DontStifleMeSubmod : ISubmod
+public sealed partial class DontStifleMeSubmod : ISubmod, IModsMenuEntries
 {
     public string Name => "Don't Stifle Me - Editor Limits";
     public string Tooltip => "Removes restrictive vehicle-editor scale and configurable-value limits.";
+
+    public string MenuLabel => DontStifleMeMenu.Label;
+    public void DrawMenuEntries() => DontStifleMeMenu.DrawEntries();
 
     public void Initialize() { }
     public void Update(double dt) { }

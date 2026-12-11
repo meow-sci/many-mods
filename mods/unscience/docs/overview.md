@@ -10,8 +10,10 @@ status: stable
 # What it is
 
 unscience is one released mod (mod id `unscience`, entry assembly `MeowSci.Unscience`) that bundles a suite of
-playful *submods*. In game, **F11** (or the menu bar entry) opens the Unscience Toolbox: one collapsible section per
-submod (`ISubmod`). Feature-by-feature player documentation: [../README.md](../README.md) and
+playful *submods*. In game, **F11** (or **Mods > Unscience > Toolbox** in StarMap's Mods menu) opens the Unscience
+Toolbox: one collapsible section per submod (`ISubmod`). Unscience has exactly one entry in the Mods menu, and
+submods with menu entries of their own appear as submenus below it (**Mods > Unscience > Don't Stifle Me**); no
+submod draws a menu-bar menu of its own. Feature-by-feature player documentation: [../README.md](../README.md) and
 [../unscience/README.md](../unscience/README.md); a discovery guide to every project:
 [REPOSITORY_INDEX.md](REPOSITORY_INDEX.md).
 

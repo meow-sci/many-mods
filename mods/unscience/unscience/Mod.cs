@@ -156,7 +156,9 @@ public class Mod
             Patcher.PebblesController = pebbles.Controller;
             Patcher.IFeelSeenTracker = iFeelSeen.Tracker;
             Patcher.CameraSequencePlayer = cameraOverride.SequencePlayer;
-            Patcher.MenuBarToggle = () => _windowVisible = !_windowVisible;
+            Patcher.MenuWindowVisible = () => _windowVisible;
+            Patcher.MenuToggleWindow = () => _windowVisible = !_windowVisible;
+            Patcher.MenuSubmenus = _submods.OfType<IModsMenuEntries>().ToArray();
             Patcher.BeforeGameDispose = Unload;
 
             // While F2 hides the game UI, run non-UI updates from the fallback hook unless

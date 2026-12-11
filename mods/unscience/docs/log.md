@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-11 (Mods menu)
+* **Update**: Unscience's menu moved into StarMap's Mods menu: one entry, Mods > Unscience, with Toolbox (the window, as F11) and the Don't Stifle Me submenu below it, drawn by the host through `shared/ModsMenu` (`unscience/UnscienceMenu.cs`; submods add submenus through `ksa-abstractions.lib/IModsMenuEntries.cs`). The standalone dont-stifle-me and jplrepo development hosts draw Mods > Don't Stifle Me and Mods > JPL Repo; jplrepo's `DrawMenuBar` transpiler is gone. Updated [overview](overview.md), [REPOSITORY_INDEX](REPOSITORY_INDEX.md), [architecture scope](scope/00-architecture-and-abstractions.md), [part editor scope](scope/part-editor-and-robotics.md), [integration surface](scope/game-integration-surface.md), [FULL_SCOPE](scope/FULL_SCOPE.md) and [game-tests](game-tests.md) (the `unscience.menu` command and `menu` scenario, not yet run in the game).
+
 ## 2026-12-11
 * **Move**: Iron Man left unscience for its own mod, Spacecat Spiff (`mods/spacecat-spiff/docs/`); `scope/iron-man.md` deleted and Iron Man rows and sections removed from the READMEs, [overview](overview.md), [game-tests](game-tests.md) (the `iron-man` scenario and `unscience.ironMan` command), scope, ISSUES, REPOSITORY_INDEX, TODOs and the [6067 review](ksa-6067-compatibility.md) (one-line pointers and save-compatibility notes kept); 31 submods. `plans/iron-man/` stays as history.
 * **Create**: [Testing unscience in the game](game-tests.md): the `unscience.*` harness bridge commands and eleven scenarios in `tests/game/scenarios/`, one per KSA 6067 acceptance item plus suite readiness and every panel; not yet run in the game.

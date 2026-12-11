@@ -14,7 +14,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Testing in the game
 
-* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
+* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
 
 ## Known issues and backlog
 

@@ -34,14 +34,14 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | GameProfiler | `mods/influenced` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
-| ModsMenu | `mods/purr2d2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/wobbly-windows` | `mods/wobbly-windows/tests/WobblyWindows.Checks.csproj` (compiles the mod sources) |
+| ModsMenu | `mods/purr2d2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/unscience` (`Unscience.csproj`; development hosts `dont-stifle-me/`, `jplrepo/`), `mods/wobbly-windows` | `mods/wobbly-windows/tests/WobblyWindows.Checks.csproj` (compiles the mod sources) |
 
 # Fast path
 
 ```sh
 # from the repository root: every consumer of shared/ (never ManyMods.slnx in a parallel upgrade)
 dotnet build mods/influenced/Influenced.slnx -c Release
-dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, tests
+dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, ModsMenu, tests
 dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
 dotnet build mods/wing-walker/WingWalker.slnx -c Release
 dotnet build mods/purr2d2/Purr2D2.slnx -c Release
@@ -139,7 +139,7 @@ wing-walker) use the service instead and are not listed here.
 | `ModsMenu/ModsMenu.cs:Install` | `Program.DrawProgramMenusHook()` (public, instance, empty; `AccessTools.Method(..., Type.EmptyTypes)`, throws `MissingMethodException` if gone or static) postfix under the consumer's Harmony id; called inside every menu bar after the game's own menus (main window first, then camera windows) | harmony-postfix | `KSA/Program.cs` (`DrawMenuBar`, the `DrawProgramMenusHook()` call site) | patch-install | medium |
 | `ModsMenu/ModsMenu.cs:AfterProgramMenus` | Merges into StarMap's `Mods` menu (`ImGui.BeginMenu(new ImString("Mods"))` from a prefix on the same hook, drawn only when an item is registered): Dear ImGui appends to a menu begun under the same label in the same window; the label must stay `"Mods"` | lifecycle | `repos/starmap` `StarMap.Core/UI/ModMenu.cs` | wrong-draw (a second Mods menu) | medium |
 | `ModsMenu/ModsMenu.cs:AfterProgramMenus` | `ImGuiHelper.BeginMenu(ImString, bool)` for the Mods and mod headers (pins the popup to the bar's viewport, caps its height); `Program.HoveredViewport` as `IGameViewportLifecycle.SetMenuBarInUse(true)` while Mods is open (what the game's own menus do; else an auto-hiding bar closes under the pointer) | typed-call | `KSA/ImGuiHelper.cs`, `KSA/IGameViewportLifecycle.cs`, `KSA/Program.cs` (`HoveredViewport`, `DrawMenuBar`) | silent-inert | low |
-| `ModsMenu/ModsMenu.cs` (test state) | `ImGui.GetFrameCount()`, `ImGui.GetItemRectMin/Max()` after each header (`ModsHeader`, `ModHeader`, `HeaderFrame`, `OpenFrame`, read by wobbly-windows' `wobble.state`) | imgui | `Brutal.ImGuiApi/ImGui.cs` | silent-inert | low |
+| `ModsMenu/ModsMenu.cs` (test state) | `ImGui.GetFrameCount()`, `ImGui.GetItemRectMin/Max()` after each header (`ModsHeader`, `ModHeader`, `HeaderFrame`, `OpenFrame`, read by wobbly-windows' `wobble.state` and unscience's `unscience.menu`) | imgui | `Brutal.ImGuiApi/ImGui.cs` | silent-inert | low |
 
 ## Profiler (GameProfiler)
 
@@ -186,8 +186,8 @@ No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
 * KsaAbstractions: typing in a mod text field fires no game hotkey; the console still opens.
 * GameProfiler: Influenced `game-profiler` scenario rows appear with the profiler open.
 * RuntimeBootstrap: purr2d2 and unscience log `Runtime networking: ready`.
-* ModsMenu: wobbly-windows `menu` (reads the header rects the module records), sky-fawkes `mods-menu` (also
-  with the menu bar set to hide itself); by hand, Mods > purr2d2 and Mods > purrTTY open and their entries work.
+* ModsMenu: wobbly-windows `menu` and unscience `menu` (read the header rects the module records), sky-fawkes
+  `mods-menu` (also with the menu bar set to hide itself); by hand, Mods > purr2d2 and Mods > purrTTY open and their entries work.
 
 # Upgrade history
 

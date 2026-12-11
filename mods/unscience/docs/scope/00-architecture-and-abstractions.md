@@ -317,7 +317,7 @@ drawn later), so a frame never runs both StarMap's hooks and the fallback. Re-ve
 `unscience/Patcher.cs` applies/removes the following on its single `Harmony("MeowSci.Unscience")`
 instance. Targets are listed at cross-reference granularity (type+member); per-class decomp deltas
 live in each feature's own `scope/` file. **Two entries are owned by this area** (in **bold**) and
-are fully verified below: the inlined `EternalFlamePatches` and `MenuBarPatch`.
+are fully verified below: the inlined `EternalFlamePatches` and `UnscienceMenu` (formerly `MenuBarPatch`).
 
 Apply/Remove line numbers below are historical `unscience/Patcher.cs` citations (re-read @5482);
 the named patch groups remain the current lookup anchors.
@@ -327,7 +327,7 @@ the named patch groups remain the current lookup anchors.
 | `HotkeyGuard` | **ksa-abstractions.lib** | 55 | 120 | `GameSettings.OnKeyAll(GlfwKeyEvent)` | prefix | verified ↓ @5482 (`:3407`; keyboard path intact, user mouse bindings bypass it) |
 | `HiddenUiFrameHook` | **ksa-abstractions.lib** | 59 | 121 | `Program.OnDrawUiConsole(double)` (**string** "OnDrawUiConsole") | prefix (no-op while `Program.DrawUI`) | string-named — verified ↓ @5482 |
 | `ThugLifeRenderPatches` | thug-life.lib | 60 | 139 | `SuperMeshRenderSystem.RenderMainPass(IViewport, CommandBuffer)` | postfix | leading `IViewport` added @5482 (compatible) — see pixel-grids scope |
-| **`MenuBarPatch`** | **unscience/ (self)** | 61-65 | 122 | `Program.DrawProgramMenusHook()` | postfix | verified ↓ (no delta @5482) |
+| **`UnscienceMenu`** (group `mods-menu`; was `MenuBarPatch`) | **unscience/ (self)** | `mods-menu` | `mods-menu` | `Program.DrawProgramMenusHook()` via `shared/ModsMenu` | postfix | 2026-12-11: Mods > Unscience inside StarMap's Mods menu ↓ |
 | `NativeSaveHooks` | **ksa-abstractions.lib** | 66 | 119 | `GameSave.Populate()`, `UncompressedSave.Write()` (returns `bool` @5482), `UncompressedSave.Load()`, `Universe.DeserializeSave(UniverseData)`, `Universe.LoadSystem(string)`; @5949 `SaveSystemSwap.RequestLoad(string,string,Action)`, `Program.SwapSystem(SystemTemplate)` and a `PhysicsFrameHook.BeforePhysics` subscription | postfix / prefix+finalizer / prefix+postfix (+finalizer on `SwapSystem`) | write-result and unreadable-load handling changed @5482; @5949 star-system switching keeps the transaction open across `SaveSystemSwap`, resets before `SwapSystem` teardown and accepts `LoadIntoRunning` — see saves scope |
 | `PhysicsFrameHook` | ksa-abstractions.lib | 67 (direct) and 77 (via `GarrysTorchPatches`) | 128 (via `GarrysTorchPatches.Remove`) | private `Program.PrepareFrame(double,double)` → `Universe.GetJobSimStep` call | transpiler | after result commits, before next snapshots; `JoinOrbitReaders` added @5482; see vehicle-physics timing invariant |
 | `BlinkyPatches` | blinky.lib | 68 | 123 | via `PartRenderFilter`: `PartTreeRenderData.Compose` / `ComposeDynamic` / `ComposeGlass` | shared prefix + postfix ×3 | **REPLACED @5482** (the three `*Module.UpdateRenderData` targets were removed); **CHANGED @6067** (5-param `Compose*`, `SelectedInstances` remap) — see pixel-grids scope and `PartRenderFilter` ↓ |
@@ -360,19 +360,27 @@ Notes:
   application and before the next cloth/vehicle/orbit snapshots. `SimStep.PreviousTime` stamps
   teleports. No `OnAfterUi` or hidden-HUD weld callback remains. See vehicle-physics scope.
 - `IFeelSeenPatches.Apply` takes a second argument (`IFeelSeenTracker`, wired at `Mod.cs:124`).
-- `CameraControllerOverridePatches.SequencePlayer` and `MenuBarPatch.ToggleWindow` are wired before
-  Apply (Patcher.cs:72, 63).
+- `CameraControllerOverridePatches.SequencePlayer` and the menu's `MenuWindowVisible` / `MenuToggleWindow` /
+  `MenuSubmenus` are wired before Apply (`Mod.OnFullyLoaded` sets them on `Patcher` before `Patcher.Patch()`).
 - Blinky, its-so-shiny and Kitchen Sink capsule glass share one `PartRenderFilter` patch set; the first `Register` installs it and
   the last `Unregister` removes it, so their Apply/Remove order does not matter.
 - `KittenAnimationPatches.Driver` is wired **after** Apply, from `KittenAnimationsSubmod.Initialize()`
   (`Mod.cs` initialises submods after `Patcher.Patch()`). The prefix null-checks it, so the ordering
   is safe; before the submod initialises the patch is simply inert.
 
-### `MenuBarPatch` (unscience/MenuBarPatch.cs) — owned by this area
+### `UnscienceMenu` (unscience/UnscienceMenu.cs) — owned by this area
+
+Since 2026-12-11 unscience has no menu-bar menu of its own. Its one entry is **Mods > Unscience** inside StarMap's
+Mods menu: **Toolbox** (the window, as F11), a separator, then one submenu per submod implementing
+`ksa-abstractions.lib/IModsMenuEntries.cs`, in the host's submod order (today **Don't Stifle Me**). The drawing is
+`shared/ModsMenu`, compiled into `MeowSci.Unscience` only, so its static state has one owner; submods never install
+it. Group `mods-menu` replaced `menu-bar`, so the startup report still has 37 groups and the hook still carries one
+`MeowSci.Unscience` postfix. Harness: `unscience.menu` and the `menu` scenario.
 
 | # | Kind | Mod code (file:line) | Game target (Type.Member + signature) | Decomp path (NEW) | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Harmony postfix | `MenuBarPatch.cs:8` (`[HarmonyPatch]`), applied `:15`, removed `:21-24` | `Program.DrawProgramMenusHook()` — `public void DrawProgramMenusHook()` (empty hook) | `KSA/Program.cs:3961` @5482 (called from `DrawMenuBar` at `:3948`) | Yes | None @5482 — identical empty instance method | Game ships this as a deliberate no-op modding hook. Postfix appends an "Unscience" `ImGui.MenuItem`. Low risk. |
+| 1 | Harmony postfix (via `ModsMenu.Install`) | `UnscienceMenu.Apply` / `Remove` (unpatches the postfix on `ModsMenu.Hook` under the suite's id) | `Program.DrawProgramMenusHook()` — `public void DrawProgramMenusHook()` (empty hook) | `KSA/Program.cs:4611` @6067 (called from `DrawMenuBar` at `:4598`, before the version string) | Yes | None @6067 | Game ships this as a deliberate no-op modding hook; StarMap draws its Mods menu from a prefix on it and the submenu merges into that (rows in `docs/upgrade-ksa/mods/shared.md`). Low risk. |
+| 2 | typed call | `UnscienceMenu.DrawEntries` | `ImGuiHelper.BeginMenu(ImString, bool)` for each submod submenu | `KSA/ImGuiHelper.cs:1659` @6067 | Yes | None | Same helper ModsMenu uses for its headers. Low risk. |
 
 ### `EternalFlamePatches` (inlined in unscience/Patcher.cs) — owned by this area
 

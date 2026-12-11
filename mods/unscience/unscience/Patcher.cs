@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using KSA;
 using MeowSci.BlinkyLib;
@@ -38,7 +39,11 @@ internal static class Patcher
     public static VehicleTracker? IFeelSeenTracker { private get; set; }
     public static KeyframeSequencePlayer? CameraSequencePlayer { private get; set; }
     public static ClutterController? PebblesController { private get; set; }
-    public static Action? MenuBarToggle { get; set; }
+    /// <summary>Mods &gt; Unscience wiring, set by Mod.OnFullyLoaded before Patch(): the Toolbox window's state and
+    /// toggle, and the submods with a submenu there (in submod order).</summary>
+    public static Func<bool>? MenuWindowVisible { private get; set; }
+    public static Action? MenuToggleWindow { private get; set; }
+    public static IReadOnlyList<IModsMenuEntries>? MenuSubmenus { private get; set; }
     public static Action? BeforeGameDispose { get; set; }
 
     /// <summary>The suite's Harmony id: every unscience patch is installed under it.</summary>
@@ -74,11 +79,11 @@ internal static class Patcher
         report.TryApply("hidden-ui-frame-hook", () => HiddenUiFrameHook.Patch(_harmony!));
         report.TryApply("you-didnt-see-anything", () => HiddenUiVisibilityPatches.Apply(_harmony!));
         report.TryApply("thug-life", () => ThugLifeRenderPatches.Apply(_harmony!));
-        report.TryApply("menu-bar", () =>
-        {
-            MenuBarPatch.ToggleWindow = MenuBarToggle;
-            MenuBarPatch.Apply(_harmony!);
-        });
+        // Mods > Unscience in StarMap's Mods menu (shared/ModsMenu, a postfix on Program.DrawProgramMenusHook).
+        report.TryApply("mods-menu", () => UnscienceMenu.Apply(_harmony!,
+            MenuWindowVisible ?? throw new InvalidOperationException("Menu window state is missing."),
+            MenuToggleWindow ?? throw new InvalidOperationException("Menu window toggle is missing."),
+            MenuSubmenus ?? Array.Empty<IModsMenuEntries>()));
         report.TryApply("scene saves", () => NativeSaveHooks.Apply(_harmony!));
         report.TryApply("dent-wizard physics handoff", () => PhysicsFrameHook.Apply(_harmony!));
         report.TryApply("doh surface placement input", () => PlacementInputPatches.Apply(_harmony!));
@@ -128,7 +133,7 @@ internal static class Patcher
                 TryRemove("doh surface placement input", () => PlacementInputPatches.Remove(_harmony!));
                 TryRemove("you-didnt-see-anything", () => HiddenUiVisibilityPatches.Remove(_harmony!));
                 TryRemove("hidden-ui-frame-hook", () => HiddenUiFrameHook.Unpatch(_harmony!));
-                TryRemove("menu-bar", () => MenuBarPatch.Remove(_harmony!));
+                TryRemove("mods-menu", () => UnscienceMenu.Remove(_harmony!));
                 TryRemove("blinky", () => BlinkyPatches.Remove(_harmony!));
                 TryRemove("its-so-shiny", () => ShinyPatches.Remove(_harmony!));
                 TryRemove("camera-controller-override", () => CameraControllerOverridePatches.Remove(_harmony!));
@@ -167,6 +172,9 @@ internal static class Patcher
             CameraSequencePlayer = null;
             PebblesController = null;
             BeforeGameDispose = null;
+            MenuWindowVisible = null;
+            MenuToggleWindow = null;
+            MenuSubmenus = null;
         }
         catch (Exception ex)
         {

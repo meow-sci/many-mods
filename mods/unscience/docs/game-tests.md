@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing unscience in the game
-description: The harness layer, the unscience.* bridge commands and what the smoke, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
+description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers and what is still not scriptable.
 tags: [testing, harness, scenarios, ksa-agent, validation, ksa-6067]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
@@ -10,8 +10,9 @@ status: draft
 
 # Status
 
-Written and checked offline on 2026-12-11 (`ksa-agent --mod unscience run <scenario> --check` passes for all ten;
-Release build, game-free suites, stage and dist checks green). **None has run in the game yet**: expected ranges
+Written and checked offline on 2026-12-11 (`ksa-agent --mod unscience run <scenario> --check` passes for all
+eleven; Release build, game-free suites, stage and dist checks green). `menu` was added the same day with the move
+of the Unscience menu into StarMap's Mods menu. **None has run in the game yet**: expected ranges
 (`patchedMethods`, counters) and camera poses are first guesses to pin on the first live run, which is also the
 in-game verification of the KSA 2026.12.7.6067 upgrade.
 
@@ -40,6 +41,7 @@ with a part and a normal instead. Without the harness they are never called.
 | Command | Params | Result |
 | --- | --- | --- |
 | `unscience.state` | | `ready` and `problems`; `initialized`, `submodCount`, per submod `name`, `type`, `visible`, `panelsRendered`, `updateErrors`, `renderErrors`, `lastError`; `patches` (`attempted`, `completed`, `failed`, `failures` with errors, `patchedMethods`: game methods carrying a `MeowSci.Unscience` patch); `seams` (`partRenderFilter` installed/operational/owners, `vehiclePaint` patches/required, `thugLife`). |
+| `unscience.menu` | | Mods > Unscience (`unscience/UnscienceMenu.cs` over `shared/ModsMenu`): `installed`, `hookPatched` (the suite's postfix still on `Program.DrawProgramMenusHook`), `label`; from the last frame that drew the main menu bar `drawn`, `modsOpen`, `open` and the centres (`ui.pointer` coordinates) `modsHeader`, `header` (the Unscience entry), `toolboxItem`, and `submenus` (`label`, `header`, `open`) in submod order; `windowVisible`. |
 | `unscience.window` | `visible`, `showAll`, `expand`, `collapse`, `clearErrors` | F11, View > Show/Hide All, Expand, Collapse; returns `unscience.state`. |
 | `unscience.filter` | `reset` | The shared part render filter: `installed`, `operational`, `faulted`, `owners`, and since the reset `composes`, `hiddenParts` (part predicates: Blinky, Its So Shiny), `hiddenModels` (model predicates: capsule glass), `selectionRemaps`. |
 | `unscience.paint` | `enable`, `blend`, `all`, `allColor`, `paintVehicle`, `vehicle`, `clear` | Vehicle Paint: `active`, `enableError`, `lastError`, `patches`/`requiredPatches`, `compileCount`, `compiled` per target file, `mainViewCompiled` (`MeshNormalIndirect.frag`), `forwardCompiled` (`MeshIndirect.frag`), `requiredTargetsCompiled`, `blend`, `all`, `allColor`, `paintedNow`, `paintedParts`, `paintedTypes`, `bitShift`. |
@@ -61,6 +63,7 @@ reset with `unscience.filter {"reset": true}`.
 | Scenario | 6067 acceptance item | What it proves | Time |
 | --- | --- | --- | --- |
 | `smoke` | Log: PartRenderFilter, nothing incompatible | The shared smoke plus suite readiness: 31 submods, 37/37 Harmony groups (a transpiler that finds the build incompatible throws and fails its group), at least 30 patched game methods, the filter's three owners, Vehicle Paint's four seams, Thug Life ready, no Update errors. | < 5 s |
+| `menu` | Mods > Unscience in StarMap's Mods menu | The suite's postfix on the hook; with the bridge pointer at the reported rects, Mods opens, Unscience opens, Toolbox opens the window, Don't Stifle Me's submenu opens, Toolbox again closes the window. No real mouse over the game window. | ~20 s |
 | `panels` | Cheap smoke for every submod | Every submod's panel rendered (window open, Show All, Expand) and no exception in any Update, panel or floating window. | ~10 s |
 | `paint` | Vehicle Paint main view + camera window | Paint seams, `MeshNormalIndirect.frag` (deferred main view) and `MeshIndirect.frag` (camera window) compiled with the snippet, parts painted, bit shift 14; pictures stock, painted main view, painted Hot Pursuit window, Paint All in Tint, stock after Disable. | ~40 s |
 | `render-filter` | Render filter: Blinky, Its So Shiny, capsule glass | 6067 `Compose*` filter hides Blinky pixel meshes (and nothing with Render Pixel Parts), Its So Shiny's unlit half of a checkerboard (and nothing all lit), the capsule's two window models; grids build, light and destroy. | ~40 s |

@@ -708,7 +708,7 @@ Vehicle editor un-limiter. Restores free part scaling and provides an extensible
 - Postfix on `VehicleEditor.ScaleBoundsFor` widens bounds to `(1e-6, +inf)`; prefix on `UpdateSelectedScale` applies the drag to the dragged axis only; prefix on `QuantizeScale` bypasses snapping when off
 - Prefixes on `VehicleEditor.DrawParachuteSection` and `Parachute.SetDiameter` widen both the displayed slider and the stock setter clamp, including symmetry counterparts
 - Reuses the game's private `QuantizeScale` / `ForEachPartWithSymmetry` delegates so snapping (when on) and symmetry match stock
-- Standalone: "Don't Stifle Me" top-level menu via `Program.DrawProgramMenusHook` postfix; bundled in unscience as a submod section
+- Menu: **Mods > Unscience > Don't Stifle Me** in StarMap's Mods menu (the submod implements `IModsMenuEntries`; the host draws it), plus its submod section; the standalone development host shows the same entries as **Mods > Don't Stifle Me** (`shared/ModsMenu`)
 - Known limit: connectors/mass follow the largest axis (game's `ScaleFactors`), so non-uniform parts may have off-surface connectors
 
 ---

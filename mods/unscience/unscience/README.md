@@ -74,7 +74,9 @@ A unified supermod that consolidates KSA feature libraries into a single ImGui w
 
 ## Usage
 
-- **F11** — Toggle the unscience window
+- **F11** or **Mods > Unscience > Toolbox** (StarMap's Mods menu) — Toggle the unscience window
+- **Mods > Unscience > Don't Stifle Me** — the Don't Stifle Me editor switches (Enabled, Snap scaling, jpl said
+  no clamps), the same ones as its toolbox section
 - **Gear icon (⚙)** — Opens a popup to show/hide individual submods
 - Each submod has a **collapsible header** that can be expanded or collapsed
 - **DOH** — edit **Vehicle name** / **Name prefix** before either spawn button. The field defaults

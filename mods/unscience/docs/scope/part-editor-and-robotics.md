@@ -269,17 +269,18 @@ bypass the 0.25 m diameter **snapping** (`QuantizeScale`). Runtime toggles in `E
 from each chute's authored bounds (20–50 m in current stock content) to **2–1000 m**.
 
 ### Unscience integration
-- `DontStifleMeSubmod : ISubmod` (`dont-stifle-me.lib/DontStifleMeSubmod.cs`).
+- `DontStifleMeSubmod : ISubmod, IModsMenuEntries` (`dont-stifle-me.lib/DontStifleMeSubmod.cs`): the unscience
+  host draws its entries as **Mods > Unscience > Don't Stifle Me** (`unscience/UnscienceMenu.cs`).
 - `dont-stifle-me/Patcher.cs` applies `HotkeyGuard.Patch`, `EditorScalePatches.Apply(_harmony)` and
-  `EditorValueLimitPatches.Apply(_harmony)`, then `MenuBarPatch.Apply(_harmony)`;
+  `EditorValueLimitPatches.Apply(_harmony)`, then installs `shared/ModsMenu` (Mods > Don't Stifle Me);
   `unscience/Patcher.cs` applies both patch groups under isolated `TryApply` / `TryRemove` calls (the
-  supermod has its own menu entry).
+  suite's menu is its own `mods-menu` group).
 
 ### UI / hotkeys
-- Standalone: **"Don't Stifle Me"** top-level menu (`Enabled`, `Snap scaling`, and **jpl said no
-  clamps** checkboxes) drawn
-  from a postfix on `Program.DrawProgramMenusHook` — the same hook unscience's `MenuBarPatch` uses.
-  No window, no hotkey.
+- **Mods > Unscience > Don't Stifle Me** in StarMap's Mods menu (`Enabled`, `Snap scaling`, and **jpl said no
+  clamps** checkboxes, `DontStifleMeMenu.DrawEntries`), plus the toolbox section. The standalone development
+  host draws the same entries as **Mods > Don't Stifle Me** through its own `shared/ModsMenu` postfix on
+  `Program.DrawProgramMenusHook`. No menu-bar menu, no window, no hotkey.
 
 ### Persistence
 - None (in-memory toggles; scale controls default on, **jpl said no clamps** defaults off).
@@ -306,7 +307,7 @@ red notice in the UI), not at compile time. Every one is also listed in
 | 8b | Harmony (prefix, typed signature) | `EditorValueLimitPatches.cs:31-37,85-92` | `Parachute.SetDiameter(float diameterM) : public void` | `KSA/Parachute.cs:395` @5482 | ✅ | new dont-stifle-me consumer @5402; body identical @5482 (Parachute only gained `DrawsUi`/`DrawCanopy(ViewHandle,…)`) | Expands all chute modules on the receiving part before the stock method calls `Tuning.ClampDiameter`; required because `VehicleEditor.ForEachModuleWithSymmetry` invokes `SetDiameter` on counterparts whose slider was not drawn. Original per-instance min/max pairs are tracked and restored on toggle-off/unload. |
 | 8c | Typed API (runtime bounds) | `EditorValueLimitPatches.cs:63-70,94-106` | `Parachute.Tuning : ChuteTuning`; `ChuteTuning.{MinDiameterM, MaxDiameterM, DiameterM, ClampDiameter(float)}`; `Part.SubtreeModules` / `Part.Modules` | `KSA/Parachute.cs:140,369-378`; `KSA/ChuteTuning.cs:5,33-35,61`; `KSA/Part.cs` | ✅ | new dont-stifle-me consumer @5402 | Only the bounds are changed; stock `SetDiameter`, symmetry propagation, inert-mass refresh, save data, drag physics, cloth and rendering continue to consume `Tuning.DiameterM`. Disabling does not retroactively clamp a value already chosen, matching the scale feature's non-destructive toggle behavior. |
 
-| 9 | Harmony (postfix, `nameof`) — standalone only | `dont-stifle-me/MenuBarPatch.cs:15,20` | `Program.DrawProgramMenusHook() : public void` (empty hook called inside the main menu bar) | `KSA/Program.cs:3961` (call site `:3948`) @5482 | ✅ | none | Same target as unscience's `MenuBarPatch`; draws `ImGui.BeginMenu("Don't Stifle Me")`. |
+| 9 | Harmony (postfix via `shared/ModsMenu`) — standalone only | `dont-stifle-me/Patcher.cs` (`ModsMenu.Install`) | `Program.DrawProgramMenusHook() : public void` (empty hook called inside every menu bar) | `KSA/Program.cs:4611` (call site `:4598`) @6067 | ✅ | none | Same target as unscience's `UnscienceMenu`; draws Mods > Don't Stifle Me inside StarMap's Mods menu (2026-12-11; was a top-level `BeginMenu("Don't Stifle Me")`). |
 
 ### Watch items
 - `MINIMUM_SCALE`/`MAXIMUM_SCALE` are **consts inlined** into `ScaleBoundsFor`; if a later build

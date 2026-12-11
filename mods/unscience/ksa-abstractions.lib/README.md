@@ -144,6 +144,12 @@ HiddenUiFrameHook.Patch(_harmony);    // in Patch(), next to HotkeyGuard.Patch
 HiddenUiFrameHook.Unpatch(_harmony);  // in Unload()
 ```
 
+### IModsMenuEntries
+A submod's submenu in StarMap's Mods menu. The unscience host owns the suite's one entry, **Mods > Unscience**
+(`unscience/UnscienceMenu.cs`, the only assembly that compiles `shared/ModsMenu`), and draws every submod that
+implements this as `Mods > Unscience > MenuLabel > entries`, in submod order. `DrawMenuEntries()` emits only the
+entries; the caller begins and ends the submenu. No submod draws a menu-bar menu or installs ModsMenu itself.
+
 ## Architecture Notes
 
 - **Reflection-Based**: Relies on reflection rather than HarmonyLib patching, making it stateless and non-invasive
