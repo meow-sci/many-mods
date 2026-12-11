@@ -56,6 +56,11 @@ game upper-cases them), short hints only where something is not obvious, message
 `EndWindow`. Pitfalls: the ImGui window name becomes `##<id>`; `BeginWindow` forces `NoSavedSettings` and clamps to
 the screen; `ConsoleStyle.PushDisabled` only dims, use `ImGui.BeginDisabled`.
 
+A window with tabs of different lengths keeps a `ConsoleWindowFit`: `Next(initial)` gives `BeginWindow` its size
+and condition, `MeasureWindow()` goes right after `BeginWindow`, `MeasureBody()` after the body's last control, and
+`Request()` when the window opens or the tab changes. The window then takes the open tab's height on the next frame
+(capped to the screen) and the player's own resize stands until the next request.
+
 Spacecat Spiff, Influenced, Floaty McFloatface, Wing Walker, Wobbly Windows and purr2d2 draw the same look with
 local copies of these helpers (written before the module); new and converted windows import the module
 (blasto, sky-fawkes, purrtty).
