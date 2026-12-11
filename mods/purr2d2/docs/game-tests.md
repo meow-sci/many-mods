@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Purr2D2 in the game
-description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-clutter, growth and saves scenarios check, with their 6067 results.
+description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-clutter, growth, saves and windows scenarios check, with their 6067 results.
 tags: [testing, harness, scenarios, ksa-agent, validation, slicing]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T10:10:00Z }
@@ -12,7 +12,7 @@ status: stable
 
 ```sh
 harness/ksa-agent --mod purr2d2 launch --build          # or --deploy after a Release build
-harness/ksa-agent --mod purr2d2 run smoke               # then slice-part, slice-clutter, growth, saves
+harness/ksa-agent --mod purr2d2 run smoke               # then slice-part, slice-clutter, growth, saves, windows
 harness/ksa-agent --mod purr2d2 launch --deploy --profile purr2d2-rt   # the same with ray tracing on
 harness/ksa-agent stop
 ```
@@ -54,6 +54,7 @@ mod's own code paths, not the OS mouse. A scripted cursor does not hover parts, 
 | `purr2d2.approach` | `vehicle`+`part` or `clutter`, `standoff`, `bearing` | The latitude and longitude `standoff` metres from the target along the ground, on the kitten's side or from a compass `bearing`, for `vehicle.place`. |
 | `purr2d2.slice` | `vehicle`+`part` (`offset`) or `clutter` (`height`), `fromHeight`, `dryRun` | Clicks the target as a player would. Presses Slice if needed, waits until the lit blade is fully out and in reach, then sends the click with a pick ray from `fromHeight` above the kitten through the part's origin or the object's axis. The mod's own selection, reach checks, clutter or part path and worker do the cut. `hit` reports what the game's picker (`ForceTargeting.TryPick`) finds first along that ray; with `dryRun` nothing is clicked. Read the outcome from `purr2d2.state` (`runtime.agentSlice` `clicked`, `sliceStatus`, `fragments`). |
 | `purr2d2.growth` | | Forces one growth of the shared mesh buffers. It asks for a vertex range just above the arena's largest free one, which the next audited frame boundary grows as it would for a slice upload that does not fit. Returns the counts before and `nextGrowthCount` / `nextVertexBytesCapacity` for a `min`. Needs the mod on. |
+| `purr2d2.window` | `settings`, `section`, `kittenSaber` | Shows or hides the settings window (as Mods > purr2d2 > Settings does) on a rail section (BLADE, FURCE, KITTEN, HUD, SLICING, MEMORY, DEBUG) and the kitten saber window for the controlled kitten (as clicking its kitten list row does). Needs the mod on. `purr2d2.state` `runtime.windows` reports both: shown, section, drawn, window rect, and `focused` (the kitten saber window closes whenever the game loses focus). |
 | `purr2d2.view` | `open`, `target`, `width`, `height` | Opens or closes a secondary game view: a `ViewportRegistry` secondary viewport, the kind the docking camera uses, as an orbit camera on a vessel or kitten. It shows in pictures taken with `ui`. |
 
 The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._showVoxels true`. Set
@@ -112,6 +113,11 @@ Fresh launch, profile `purr2d2-rt` (RT and vessel reflections on):
 - slice-clutter passed twice. It failed once at 1.3 m standoff with the ray 0.6 m up, where it hit a rise in the
   ground ("Terrain cannot be captured"); after that it was changed to 1.1 m and 1 m.
 
+- **windows** (44 steps, about 10 s): takes a kitten, switches the mod on, equips the saber, then opens the
+  settings window on each of its seven sections and the kitten saber window. Checks the settings window draws and no
+  error was reported; the kitten saber checks are optional because that window closes when the game loses focus (the
+  log line says whether it had focus). Pictures: `settings-blade` ... `settings-debug`, `kitten-saber`.
+
 Logs, both sessions:
 
 - No Vulkan or validation lines, no purr2d2 exception, no game-log errors.
@@ -121,6 +127,10 @@ Logs, both sessions:
 After the menu moved into StarMap's Mods menu (same day, fresh launch): `smoke` 17/17, and Mods > purr2d2 opened by
 pointer shows Enabled, Kitten List, The Furce HUD, Big Fucking Laster 9000 HUD, Arrange HUD, Reset HUD layout and
 Settings. No scenario opens the menu yet.
+
+After the settings and kitten saber windows moved to the game's console style (2026-12-11, fresh launch): `smoke`
+17/17 and `windows` 44/44 twice, the game focused both times. A first run on another fresh launch found the kitten
+saber window closed because the game had lost focus to another window, which is why those checks are optional.
 
 Found and fixed while writing these:
 

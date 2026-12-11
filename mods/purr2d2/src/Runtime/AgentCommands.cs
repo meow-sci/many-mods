@@ -173,6 +173,21 @@ internal static class AgentCommands
         return runtime.AgentRuntimeState().ToJsonString();
     }
 
+    [AgentCommand("purr2d2.window",
+        Summary = "Shows or hides Purr2D2's console-style windows: the settings window (as Mods > purr2d2 > Settings does) on one of its rail sections, and the kitten saber window for the controlled EVA kitten (as clicking its kitten list row does). Needs Purr2D2 on (purr2d2.equip). Returns purr2d2.state's runtime (windows: shown, section, drawn and window rects).",
+        Params = ["settings:bool - the settings window (default true)",
+            "section:string - BLADE, FURCE, KITTEN, HUD, SLICING, MEMORY or DEBUG (default: unchanged)",
+            "kittenSaber:bool - the kitten saber window for the controlled kitten (default false)"])]
+    internal static string Window(string parameters)
+    {
+        var args = Parse(parameters);
+        var runtime = Runtime();
+        string? error = runtime.AgentWindows(Bool(args, "settings", true), args["section"]?.GetValue<string>(),
+            Bool(args, "kittenSaber", false));
+        if (error != null) throw new ArgumentException(error);
+        return runtime.AgentRuntimeState().ToJsonString();
+    }
+
     [AgentCommand("purr2d2.parts",
         Summary = "The parts of a vessel, nearest the controlled kitten first: index (for purr2d2.approach and purr2d2.slice), template id, name, distance from the kitten and height above it.",
         Params = ["vehicle:string! - vessel id", "filter:string - only parts whose template id or name contains this (case-insensitive)", "max:int - at most this many (default 20)"])]
