@@ -6,6 +6,9 @@ using System.Text.Json.Nodes;
 using Brutal.GlfwApi;
 using Brutal.Numerics;
 using KSA;
+using KSA.Rendering;
+using KSA.Rendering.Thumbnails;
+using MeowSci.WingWalker.Ui;
 using MeowSci.WingWalkerLib;
 
 namespace MeowSci.WingWalker.Game;
@@ -24,7 +27,7 @@ namespace MeowSci.WingWalker.Game;
 internal static class AgentCommands
 {
     [AgentCommand("wingwalker.state",
-        Summary = "Wing Walker's state: patches applied and the last error, both part templates loaded, the stats counters (flight, probe and editor seat submits, probe-face skips, helmeted and standing draws, standing pose starts, editor crew releases), the vessel probe (active, followed and controlled vessel), every vessel with a Wing Walker mount and its seats (part, standing, kitten, renderable, probe flag last drawn and now, hidden head, model drop below the eye, door, meals and canisters now and full, the vessel's control authority), the editor's mounts when it is open, and every EVA kitten with its nearest board target.",
+        Summary = "Wing Walker's state: patches applied and the last error, both part templates loaded and per template its editor tags, sub-part count, icon turn (ThumbnailRotation) and the meshes the editor's part icon draws (the game's own ThumbnailCreator.AddPart), the editor categories and whether Wing Walker's is listed, the info window (visible, console signature, frames drawn), the stats counters (flight, probe and editor seat submits, probe-face skips, helmeted and standing draws, standing pose starts, editor crew releases), the vessel probe (active, followed and controlled vessel), every vessel with a Wing Walker mount and its seats (part, standing, kitten, renderable, probe flag last drawn and now, hidden head, model drop below the eye, door, meals and canisters now and full, the vessel's control authority), the editor's mounts when it is open, and every EVA kitten with its nearest board target.",
         Params = ["reset:bool - set the stats counters to zero first",
             "vehicle:string - only this vessel"])]
     internal static string State(string parameters)
@@ -32,6 +35,18 @@ internal static class AgentCommands
         var args = Parse(parameters);
         if (args["reset"]?.GetValue<bool>() == true) WingWalkerStats.Reset();
         return Describe(args["vehicle"]?.GetValue<string>()).ToJsonString();
+    }
+
+    [AgentCommand("wingwalker.window",
+        Summary = "Shows or hides the Wing Walker information window, as its Mods menu item does; showing it sets window.drawnFrames (frames the console-style shell was drawn) back to zero. Returns wingwalker.state.",
+        Params = ["visible:bool - show (default true) or hide"])]
+    internal static string Window(string parameters)
+    {
+        var args = Parse(parameters);
+        var window = Mod.Window ?? throw new InvalidOperationException("Wing Walker did not start.");
+        window.Visible = args["visible"]?.GetValue<bool>() ?? true;
+        if (window.Visible) InfoWindow.ResetDrawnFrames();
+        return Describe(null).ToJsonString();
     }
 
     [AgentCommand("wingwalker.assign",
@@ -274,6 +289,18 @@ internal static class AgentCommands
                 ["seated"] = Loaded(ExternalCrewParts.SeatedPartId),
                 ["standing"] = Loaded(ExternalCrewParts.StandingPartId),
             },
+            ["parts"] = new JsonObject
+            {
+                ["seated"] = DescribeTemplate(ExternalCrewParts.SeatedPartId),
+                ["standing"] = DescribeTemplate(ExternalCrewParts.StandingPartId),
+            },
+            ["editorCategory"] = EditorCategory(),
+            ["window"] = new JsonObject
+            {
+                ["visible"] = Mod.Window?.Visible ?? false,
+                ["signature"] = InfoWindow.Signature,
+                ["drawnFrames"] = InfoWindow.DrawnFrames,
+            },
             ["stats"] = Stats(),
             ["probe"] = new JsonObject
             {
@@ -406,6 +433,55 @@ internal static class AgentCommands
 
     private static string? KittenName(KeyHash hash) =>
         hash == KeyHash.Zero ? null : Universe.KittenRoster.Find(hash)?.Name ?? $"(not on roster: {hash})";
+
+    /// <summary>
+    /// A part template's editor tags and what the editor's part icon draws for it: the game's own thumbnail
+    /// builder (ThumbnailCreator.AddPart, one ThumbnailPart per sub-part, keeping one PartModel each) lists the
+    /// meshes, and the icon's extra turn (ThumbnailRotation, XYZ radians as given in the XML).
+    /// </summary>
+    private static JsonObject? DescribeTemplate(string id)
+    {
+        PartTemplate template;
+        try { template = ModLibrary.Get<PartTemplate>(id); }
+        catch (Exception) { return null; }
+        var tags = new JsonArray(template.EditorTags.Select(t => (JsonNode)JsonValue.Create(t.Tag)!).ToArray());
+        var meshes = new JsonArray();
+        var root = new ThumbnailPart();
+        try
+        {
+            ThumbnailCreator.AddPart(root, template);
+            foreach (ThumbnailPart child in root.Children ?? [])
+            {
+                if (child.Model?.Template.Mesh?.Ref is string mesh) meshes.Add(mesh);
+                if (child.ModelDynamic?.Template.Mesh?.Ref is string dynamicMesh) meshes.Add(dynamicMesh);
+            }
+        }
+        finally { root.Dispose(); }
+        double3? turn = template._thumbnailRotationRaw?.ToDouble3();
+        return new JsonObject
+        {
+            ["editorTags"] = tags,
+            ["thumbnailMeshes"] = meshes,
+            ["thumbnailRotation"] = turn is { } t ? new JsonArray(t.X, t.Y, t.Z) : null,
+            ["subParts"] = template.SubPartInstances.Count,
+        };
+    }
+
+    /// <summary>
+    /// The categories down the editor's parts column, as it lists them (EditorTagDefinition.FillCategories), and
+    /// whether Wing Walker's own is among them.
+    /// </summary>
+    private static JsonObject EditorCategory()
+    {
+        var categories = new List<EditorTag>();
+        EditorTagDefinition.FillCategories(categories);
+        return new JsonObject
+        {
+            ["name"] = WingWalkerSubmod.EditorCategory,
+            ["listed"] = categories.Any(c => c.Tag == WingWalkerSubmod.EditorCategory),
+            ["all"] = new JsonArray(categories.Select(c => (JsonNode)JsonValue.Create(c.Tag)!).ToArray()),
+        };
+    }
 
     private static bool Loaded(string id)
     {

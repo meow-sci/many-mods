@@ -1,6 +1,6 @@
 {
   "name": "smoke",
-  "description": "Wing Walker's smoke test: the shared smoke steps (in flight, every deployed mod's entry assembly loaded, a picture) plus the mod's own state: all six patch targets installed (KSA 6067 signatures, e.g. UpdateSeatedRenderable with the reflection-probe bool), no error, both part templates loaded. Under 2 s.",
+  "description": "Wing Walker's smoke test: the shared smoke steps (in flight, every deployed mod's entry assembly loaded, a picture) plus the mod's own state: all six patch targets installed (KSA 6067 signatures, e.g. UpdateSeatedRenderable with the reflection-probe bool), no error, both part templates loaded, listed only under the editor's own Wing Walker category with an upright icon turn, the part icons drawing every chair mesh (cloth and gold frame), and the Mods-menu info window drawn in the console style (the interface is shown for it, then hidden again). Under 3 s.",
   "steps": [
     {
       "call": "ui.pointer",
@@ -75,6 +75,137 @@
       "expect": {
         "path": "ww.partsLoaded.standing",
         "equals": true
+      }
+    },
+    {
+      "log": "the parts live only in their own editor category (not Capsules), and the icons draw every mesh"
+    },
+    {
+      "expect": {
+        "path": "ww.editorCategory.listed",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.seated.editorTags",
+        "equals": [
+          "Wing Walker"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.standing.editorTags",
+        "equals": [
+          "Wing Walker"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.seated.thumbnailMeshes",
+        "equals": [
+          "Unscience_WingWalker_BeachChair",
+          "Unscience_WingWalker_BeachChair_Frame"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.standing.thumbnailMeshes",
+        "equals": [
+          "Unscience_WingWalker_FootStraps"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.seated.thumbnailRotation",
+        "equals": [
+          -1.5708,
+          -0.9599,
+          1.5708
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.standing.thumbnailRotation",
+        "equals": [
+          -1.5708,
+          -0.9599,
+          1.5708
+        ]
+      }
+    },
+    {
+      "log": "the info window, as the Mods menu item opens it, draws in the console style"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "wingwalker.window",
+      "params": {
+        "visible": true
+      },
+      "save": "shown"
+    },
+    {
+      "expect": {
+        "path": "shown.window.visible",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "shown.window.signature",
+        "equals": "MSC-WWK"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "drawn"
+    },
+    {
+      "expect": {
+        "path": "drawn.window.drawnFrames",
+        "min": 3
+      }
+    },
+    {
+      "shot": "info-window",
+      "ui": true,
+      "warmFrames": 0,
+      "save": "windowPicture"
+    },
+    {
+      "call": "wingwalker.window",
+      "params": {
+        "visible": false
+      },
+      "save": "hidden"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "expect": {
+        "path": "hidden.window.visible",
+        "equals": false
       }
     },
     {

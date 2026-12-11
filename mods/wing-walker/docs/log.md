@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-11
+* **Update**: [Overview](overview.md) gains the console-style info window and the Wing Walker editor category and part icons (one `PartModel` per sub-part, the appended `ChairFrame` slot, `ThumbnailRotation`); [game tests](game-tests.md) add `wingwalker.window`, the parts/category/window state and the smoke checks; [scope](scope/wing-walker.md) records the new tag and sixth slot.
 * **Add**: [Testing Wing Walker in the game](game-tests.md): `wingwalker.*` harness commands, seven scenarios and the `ww-pair` design; the test designs no longer carry crew. All seven scenarios ran in the game the same day; the [compatibility review](ksa-6067-compatibility.md) records the scripted run.
 * **Update**: [KSA 6067 compatibility review](ksa-6067-compatibility.md) records the in-game harness run; rider test designs added under `tests/game/vehicles/`.
 * **Add**: [KSA 6067 compatibility review](ksa-6067-compatibility.md). The game touchpoints and upgrade checklist now live in the repository corpus, [docs/upgrade-ksa/mods/wing-walker.md](../../../docs/upgrade-ksa/mods/wing-walker.md); [scope](scope/wing-walker.md) links to it and records the 6067 verification.

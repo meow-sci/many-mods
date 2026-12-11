@@ -136,7 +136,7 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | `src/Patcher.cs`, `lib/WingWalkerSubmod.cs` | `HotkeyGuard`, `ISubmod` from `shared/KsaAbstractions/` (see [shared](shared.md)) | lifecycle | `decomp/KSA/Program.cs` (input) | patch-install | medium |
 | `lib/WingWalkerPatches.cs:Apply/Remove` | Harmony 2 `Patch`/`Unpatch(target, patch)` per method; rollback on partial install; thread-static scopes cleared on remove | lifecycle | `Directory.Packages.props` (Lib.Harmony) | patch-install | low |
 | `src/Game/AgentCommands.cs`, `lib/WingWalkerStats.cs` | `[AgentCommand]` harness bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped; never called without the harness); counters only the commands read | lifecycle | `harness/docs/BRIDGE.md` | silent-inert | low |
-| `src/Game/AgentCommands.cs:State` | `Universe.CurrentSystem.All`, `KittenEva`, `Program.GetMainCamera().Following`, `Program.MainViewport`, `Program.ReceivesVesselReflectionProbe`, `Program.Instance.IsVesselReflectionProbeActive`, `Vehicle.Authority`, `IVASeat.Renderable/GetSeatedModelPointAsmb`, `KittenRenderable.ReceivesReflectionProbe/HideHead`, `Habitat.CountMeals/CountCanisters/ComputeFullLoad/MaxMeals`, `PartTree.Moles.States`, `PartTree.EVADoors`/`EnsureDerived(DerivedData.EvaSeats)`, `ModLibrary.Get<PartTemplate>` | typed-call | `decomp/KSA/Program.cs`, `decomp/KSA/Habitat.cs`, `decomp/KSA/IVASeat.cs`, `decomp/KSA/KittenRenderable.cs`, `decomp/KSA/PartTree.cs` | compile | low |
+| `src/Game/AgentCommands.cs:State` | `ThumbnailCreator.AddPart(new ThumbnailPart(), template)` (children's `Model/ModelDynamic.Template.Mesh.Ref`), `PartTemplate.EditorTags/_thumbnailRotationRaw/SubPartInstances`, `EditorTagDefinition.FillCategories`; `Universe.CurrentSystem.All`, `KittenEva`, `Program.GetMainCamera().Following`, `Program.MainViewport`, `Program.ReceivesVesselReflectionProbe`, `Program.Instance.IsVesselReflectionProbeActive`, `Vehicle.Authority`, `IVASeat.Renderable/GetSeatedModelPointAsmb`, `KittenRenderable.ReceivesReflectionProbe/HideHead`, `Habitat.CountMeals/CountCanisters/ComputeFullLoad/MaxMeals`, `PartTree.Moles.States`, `PartTree.EVADoors`/`EnsureDerived(DerivedData.EvaSeats)`, `ModLibrary.Get<PartTemplate>` | typed-call | `decomp/KSA/Program.cs`, `decomp/KSA/Habitat.cs`, `decomp/KSA/IVASeat.cs`, `decomp/KSA/KittenRenderable.cs`, `decomp/KSA/PartTree.cs` | compile | low |
 
 
 # Watch signals
@@ -167,6 +167,12 @@ for the probe items. All seven passed on 6067 (2026-12-11).
     `KittenRenderable.<name> has an unsupported type`.
   * Smoke reads `wingwalker.state` (`applied`, `lastError`, `partsLoaded`); the log line itself is still read by hand
     (`harness/ksa-agent logs`).
+* **Editor category and part icons** — **smoke** (`parts.*.editorTags` only `Wing Walker`, `editorCategory.listed`,
+  `parts.*.thumbnailMeshes` from the game's thumbnail builder, `thumbnailRotation`). How the icon looks (upright,
+  three-quarters on, cloth and frame) is judged from a window grab of the editor (the game takes no screenshots
+  there); last checked 2026-12-11.
+* **Info window** in the console style — **smoke** (`wingwalker.window`, `drawnFrames`, a picture with the
+  interface shown).
 * **Riders on both mounts** — **riders** (stats, seat state, pictures).
   * Helmeted on non-controlled craft and on the controlled craft (native).
   * The standing rider stands, also paused, with its model origin 0.7552 m below the eye.
