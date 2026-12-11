@@ -1,6 +1,8 @@
 # Update log
 
 ## 2026-12-11
+* **Create**: `game-tests.md`, the harness layer (`purr2d2-pod`, clutter collisions on, `purr2d2-rt` profile), the `purr2d2.*` bridge commands and the smoke, slice-part, slice-clutter, growth and saves scenarios with their 6067 results.
+* **Update**: `overview.md` harness section, `ACCEPTANCE.md` 6067 items ticked from the scenarios plus the clutter click fix, `ksa-6067-compatibility.md` in-game results and test plan.
 * **Create**: `ksa-6067-compatibility.md`, the KSA 5949 → 6067 review (clutter sweep API, tint marker bit 14, deferred pre-pass tint and foliage, arena-backed collider meshes, mesh-growth storage usage and re-pin).
 * **Update**: `COMPATIBILITY.md` rows for 6067 and its "Updating the game" step now point at the repository touchpoint map `docs/upgrade-ksa/mods/purr2d2.md`, which replaces the old `upgrade-ksa` skill; `research-rendering.md` gained the 6067 bit/deferred/collider section; `ACCEPTANCE.md` links the 6067 record.
 

@@ -30,6 +30,7 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 
 * [Purr2D2 checks and release specifics](releases.md) - Which checks gate a Purr2D2 release, how to run them from the repository root, and what is specific to Purr2D2's releases and updates.
 * [Host metadata and frame-loop inspection](host-validation.md) - How tools/inspect_host.cs checks hook signatures, private members and render order against the real KSA DLL without loading it.
+* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-clutter, growth and saves scenarios check, with their 6067 results.
 * [Acceptance record](ACCEPTANCE.md) - Dated record of each feature and compatibility revision with its managed, host and native acceptance evidence.
 * [Slice performance measurements and preparation](slice-performance.md) - Measured costs of the first and later slices and the JIT warmup and export changes that reduce them.
 

@@ -1304,11 +1304,20 @@ Use disposable save copies and preserve installed settings.json, every per-save 
 
 ## KSA 2026.12.7.6067 upgrade (2026-12-11)
 
-Upgrade from 5949. Findings, fixes and the exact offline verification are in the [KSA 6067 compatibility review](ksa-6067-compatibility.md); the touchpoint catalog is the repository map `docs/upgrade-ksa/mods/purr2d2.md`. Release build, all managed and host checks, real 6067 clutter and structural stock meshes, and shader compiles with the game's shaderc passed. glslangValidator was not available. Two harness sessions on 6067 (RT off; RT on with vessel cubemap reflections): smoke 12/12. The logs had no purr2d2 `unavailable`, growth-gate, Vulkan or exception lines. Every native hook reported ready (tint, foliage main/RT, growth `Ready`, environment lights). EVA, overlay and the ignited blade drew in the main view. **Slicing was not driven**: the scripted cursor made no part or clutter hit (the game's own picker also missed the Rocket), so the items below remain open and need a real mouse.
+Upgrade from 5949. Findings, fixes and the exact offline verification are in the [KSA 6067 compatibility review](ksa-6067-compatibility.md); the touchpoint catalog is the repository map `docs/upgrade-ksa/mods/purr2d2.md`. Release build, all managed and host checks, real 6067 clutter and structural stock meshes, and shader compiles with the game's shaderc passed. glslangValidator was not available. Two harness sessions on 6067 (RT off; RT on with vessel cubemap reflections): smoke 12/12. The logs had no purr2d2 `unavailable`, growth-gate, Vulkan or exception lines. Every native hook reported ready (tint, foliage main/RT, growth `Ready`, environment lights). EVA, overlay and the ignited blade drew in the main view. Slicing was not driven in those first sessions, because the scripted cursor makes no part or clutter hit. The harness scenarios below drive it, and the items they cover are ticked.
 
 - [x] Startup and readiness on 6067 with RT off and on, and vessel reflections on: no `unavailable` or `requires the audited KSA` lines, all native hooks ready.
-- [ ] Aero-effects overlay over flying fragments (collider meshes in the shared buffers), with Vulkan validation.
-- [ ] Forced mesh-arena growth with RT off/on, thumbnails and secondary views.
-- [ ] Sliced clutter tint and foliage in the deferred main view, a secondary view and with vessel reflections enabled.
-- [ ] Blades/water/lights on D32S8 targets; save, reload and system switch.
+- [x] Aero-effects overlay over fresh fragments (collider meshes in the shared buffers): `slice-part`, shown and voxelized every frame for 4 s, RT off and on; no error. Not run under the Vulkan validation layer.
+- [x] Forced mesh-arena growth with RT off and on (`growth`: 128 to 256 MiB of vertices, one step, success status). Secondary view drawn after growth (`slice-clutter` ran after `growth` in one session). Editor thumbnails not checked.
+- [x] Sliced clutter tint and foliage in the deferred main view and a secondary view, RT off and on with vessel reflections enabled (`slice-clutter`).
+- [x] Save and reload restore fragment vessels with colliders (`saves`, RT off and on).
+- [ ] Blades/water/lights on D32S8 targets underwater; system switch; Furce lift/throw and Swing cuts.
+
+### Harness scenarios and clutter click fix (2026-12-11)
+
+The scripted scenarios in [Testing Purr2D2 in the game](game-tests.md) (`smoke`, `slice-part`, `slice-clutter`, `growth`, `saves`) drive the real slice path through `purr2d2.*` bridge commands compiled in from `harness/sdk/AgentHooks.props`. The stage still holds only the mod's own files (`validate-stage.py` passes; no harness assembly in the ZIP). On a fresh 6067 launch with profile `low` all five passed. With `purr2d2-rt` all five passed; `slice-clutter` also had one failure before its aim was raised from 0.6 m to 1 m over rising ground.
+
+Writing them found a real fault. A click on a vessel part was refused with "Slice blocked: Terrain cannot be captured; point at a vessel, debris or physical ground object." This happened whenever the CPU part search took more than one frame. On completion the click checks for a nearer tree or rock along the pick ray. `SnapshotClutterSliceRay` had kept that ray as an absolute CCI ray, and the planet's rotation (about 400 m/s at the launch site) had moved the kitten frames away from it, so the check picked terrain somewhere else. The ray is now kept relative to the kitten, as `ForceTargeting` snapshots it.
+
+Before the fix the scripted tank click was refused this way; after it, it cut every time (RT off and on). Tree clicks, whose search had no vessel to scan, were not affected.
 

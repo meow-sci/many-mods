@@ -58,7 +58,7 @@ missing `Microsoft.Extensions.Logging.Abstractions` (`KSA_DEPENDENCY_DIR`):
 - Real 6067 meshes: `check_clutter_slices.py` (rocks and nine tree types, 23 PASS) and
   `check_stock_slices.py --structural` (19 PASS).
 - `tools/release/validate-stage.py` on the staged mod passes.
-- No offline check covers the collider upload path (finding 4); it needs a slice in game (not yet done, see below).
+- No offline check covers the collider upload path (finding 4). The in-game `slice-part` scenario covers it (see below).
 
 ### In-game run (2026-12-11, harness)
 
@@ -94,9 +94,32 @@ bridge commands and `reflect.*`; no human mouse.
   sliced clutter tint and foliage in any view, secondary or camera-window views, Furce lift/throw, water, save,
   reload and system switch.
 
+### Harness scenarios (2026-12-11, later)
+
+Purr2D2's scripted scenarios ([Testing Purr2D2 in the game](game-tests.md)) drive slices through the mod's own
+code paths with `purr2d2.*` bridge commands, so the "Not driven" items above are now covered.
+
+Fresh launches with profiles `low` and `purr2d2-rt` (RT and vessel reflections on):
+
+- `smoke`, `slice-part`, `slice-clutter`, `growth` and `saves` all pass.
+- A stock tank is cut into fragments with colliders. The aero voxelizer runs over them every frame without error.
+- A tree is cut. Its pieces keep the tint and foliage meshes, drawn in the main view and in a secondary game view.
+- The arena grows from 128 to 256 MiB of vertices.
+- Fragments come back after a save and a load.
+- The logs have no Vulkan, validation or exception lines.
+
+They found one mod fault, now fixed: the clutter check at the end of a multi-frame part search used a stale
+absolute ray and refused part clicks as "Terrain cannot be captured". Details are in `ACCEPTANCE.md`.
+
 ## In-game test plan
 
-Item 1 passed in the harness run above (RT off and on). Items 2-5 still need a hand-driven session.
+Items 1 to 4 and the save/reload half of item 5 pass in the harness (the scenarios above, RT off and on). Still
+needed:
+
+- a Vulkan validation-layer run;
+- editor thumbnails after growth;
+- water and D32S8 blade targets;
+- system switch.
 Run `harness/ksa-agent --mod purr2d2 launch --build` and `run smoke`, then by hand (with Vulkan validation when
 possible), following the touchpoint map's in-game acceptance list. The checks most at risk from this upgrade:
 
