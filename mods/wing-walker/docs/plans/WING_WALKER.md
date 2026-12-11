@@ -52,7 +52,7 @@ Validation:
 Native acceptance remains: reproduce 2/4/8-fold symmetry with each mount and a selected parent,
 reassign after placement, Alt-copy/Copy Tree, gizmo moves, undo/redo and save/load across scenes
 and an existing launched vehicle. Affected seats/copies should be empty and the kitten available
-exactly once; stock/unrelated crew remain assigned. See [save acceptance](../../../unscience/docs/plans/saves-acceptance.md#wing-walker).
+exactly once; stock/unrelated crew remain assigned. See [native acceptance](#native-acceptance-pending).
 
 ## Seated beach chair and editor tags
 

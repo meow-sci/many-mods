@@ -100,10 +100,10 @@ the editor targets (`VehicleEditor.OnMouseButton :4111`, `SyncHistoryBeforeEditF
   `AddCrew` → `SetSeatCrew` on the exact external `IVASeat`, and `KittenEva.BoardVehicle` destroys the EVA kitten
   (`CrewDisposition.Boarded`, NEW `KittenEva.cs:1071-1105`); native EVA exit calls `RemoveCrew` before creating
   the `KittenEva` (`EVADoor.cs:262-266`). A rider is therefore neither "on EVA" nor seated elsewhere. Only
-  pre-existing bad data is cleaned: saves carrying the old symmetry-duplicated riders (ISSUES.md "Wing Walker
-  editor symmetry duplicated crew names") keep the first seat and have the duplicates emptied with a warning on
-  load, since the pass runs inside native `DeserializeSave` (NEW `Universe.cs:2617`) before sidecar restore.
-  See [vehicle-physics](../../../unscience/docs/scope/vehicle-physics.md) for the full 5946 account.
+  pre-existing bad data is cleaned: saves carrying the old symmetry-duplicated riders (the
+  [editor crew duplication follow-up](../plans/WING_WALKER.md#editor-crew-duplication-follow-up)) keep the first
+  seat and have the duplicates emptied with a warning on load, since the pass runs inside native `DeserializeSave`
+  (NEW `Universe.cs:2617`) before sidecar restore.
 - **XML and content.** All external references resolve (`CoreSurfacesB_Material` `WingWalker.xml:49`, EditorTag
   `Capsules` `:67`, `Aluminum.2014` Solid `:110,116`) and every schema class behind the XML is byte-identical.
   5908/5914 regenerated `Materials.xml`: `Aluminum.2014` still has a solid phase, density 2800 → 2796 and melt
