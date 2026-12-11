@@ -1,3 +1,4 @@
+using Brutal.ImGuiApi;
 using System.Text.Json.Nodes;
 using Brutal.Numerics;
 using KSA;
@@ -64,6 +65,49 @@ internal sealed partial class SaberRuntime
         _agentSliceState = "clicked";
     }
 
+    /// <summary>
+    /// The settings window (shown or hidden as Mods > purr2d2 > Settings does, on one of its rail sections) and the
+    /// kitten saber window for the controlled kitten (as clicking its row in the kitten list does).
+    /// </summary>
+    internal string? AgentWindows(bool settings, string? section, bool kittenSaber)
+    {
+        if (!_enabled) return "Purr2D2 is not enabled; call purr2d2.equip first.";
+        if (settings != _windowVisible) ToggleSettingsWindow();
+        if (section != null)
+        {
+            int index = Array.FindIndex(SettingsTabLabels, label => label.Equals(section, StringComparison.OrdinalIgnoreCase));
+            if (index < 0) return $"Unknown section '{section}'; one of {string.Join(", ", SettingsTabLabels)}.";
+            _settingsTab = index;
+        }
+        if (!kittenSaber) { DismissKittenColorPicker(); return null; }
+        if (!KittenListVisible) return "The kitten list is hidden (Mods > purr2d2 > Kitten List).";
+        RefreshOverlayKittens();
+        if (Program.ControlledVehicle is not KittenEva kitten || !_currentKittens.Contains(kitten))
+            return "The controlled vessel is not a listed EVA kitten.";
+        var viewport = ImGui.GetMainViewport();
+        _kittenColorPickerOwner = kitten;
+        _kittenColorPickerAnchor = viewport.WorkPos + new float2(viewport.WorkSize.X * .97f, viewport.WorkSize.Y * .08f);
+        _kittenColorPickerRequested = true;
+        return null;
+    }
+
+    internal JsonObject AgentWindowState() => new()
+    {
+        ["settings"] = _windowVisible,
+        ["section"] = SettingsTabLabels[_settingsTab],
+        ["settingsDrawn"] = _settingsWindowBoundsAvailable,
+        ["settingsRect"] = _settingsWindowBoundsAvailable ? Rect(_settingsWindowMin, _settingsWindowMax) : null,
+        // The kitten saber window closes whenever the game loses focus, as it does for a player.
+        ["focused"] = HudApplicationHasFocus,
+        ["kittenSaber"] = _kittenColorPickerOpen || _kittenColorPickerRequested,
+        ["kittenSaberOwner"] = _kittenColorPickerOwner?.Id,
+        ["kittenSaberDrawn"] = _kittenColorPickerBoundsAvailable,
+        ["kittenSaberRect"] = _kittenColorPickerBoundsAvailable ? Rect(_kittenColorPickerMin, _kittenColorPickerMax) : null,
+    };
+
+    private static JsonArray Rect(float2 min, float2 max) =>
+        [Math.Round(min.X), Math.Round(min.Y), Math.Round(max.X - min.X), Math.Round(max.Y - min.Y)];
+
     internal JsonObject AgentRuntimeState()
     {
         bool reach = TrySliceReach(out _, out double sliceReach, out string reachReason);
@@ -87,6 +131,7 @@ internal sealed partial class SaberRuntime
             ["slicerBusy"] = _slicer.Busy,
             ["pendingCommands"] = _commands.Count,
             ["agentSlice"] = _agentSliceState,
+            ["windows"] = AgentWindowState(),
             ["settings"] = new JsonObject
             {
                 ["sliceReachMultiplier"] = _settings.SliceReachMultiplier,

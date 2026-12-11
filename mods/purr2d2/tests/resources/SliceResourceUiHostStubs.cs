@@ -1,3 +1,4 @@
+using Brutal.ImGuiApi;
 using Purr2D2.Core;
 using Purr2D2.Rendering;
 
@@ -62,8 +63,18 @@ namespace Purr2D2.Runtime
         private void ApplySliceResourceSettings() => _appliedSettings++;
         private void QueueSliceCacheClear() => _cacheClears++;
         private void QueueSliceDebrisClear() => _debrisClears++;
-        private static bool BeginSaberSettingsTable(string id, string? widestLabel = null) => true;
-        private static void SaberSettingsRow(string label) { }
-        private static void ShowSaberControlTip(string text) { }
+        // Stand-ins for SaberRuntime.ConsoleUi.cs: rows feed the stub ImGui under their "##id", text lands in Text.
+        private enum UiButton { Normal, Primary, Positive, Danger }
+        private static void Gap() { }
+        private static void Section(string title, bool first = false) => ImGui.Text.Add("# " + title);
+        private static void Hint(string text) => ImGui.TextWrapped(text);
+        private static void Readout(string label, string value, string? tip = null) => ImGui.Text.Add(label + ": " + value);
+        private static bool DragIntRow(string label, string id, ref int value, int min, int max, float speed = 1,
+            string unit = "", string? tip = null) => ImGui.DragInt("##" + id, ref value, speed, min, max);
+        private static bool CheckboxRow(string label, string id, ref bool value, string? tip = null) =>
+            ImGui.Checkbox("##" + id, ref value);
+        private static float ButtonColumn(int columns) => 1;
+        private static bool ConsoleButton(string label, float width, UiButton kind = UiButton.Normal) => ImGui.Button(label);
+        private static void ButtonGap() { }
     }
 }

@@ -21,12 +21,13 @@ internal sealed partial class SaberRuntime
             Check(ImGui.Balanced, "resource controls balance disabled scopes");
         }
         Draw();
-        Check(ImGui.Text.Any(text => text.Contains("32 MiB / 128 MiB") && text.Contains("8 MiB / 64 MiB"))
-            && ImGui.Text.Any(text => text.Contains("42 / 128") && text.Contains("24 / 8192"))
+        Check(ImGui.Text.Contains("Vertices: 32 MiB / 128 MiB") && ImGui.Text.Contains("Indices: 8 MiB / 64 MiB")
+            && ImGui.Text.Contains("Physics vehicles: 42 / 128") && ImGui.Text.Contains("Asset entries: 24 / 8192")
+            && ImGui.Text.Contains("Slice debris: 7")
             && ImGui.Text.Contains("Resource snapshot ready.") && runtime._cacheClears == 0 && runtime._debrisClears == 0,
             "resource UI displays the immutable memory, disk, physics and status snapshots without maintenance");
-        Check(ImGui.Text.Any(text => text.Contains("vertex limit 512 MiB") && text.Contains("index limit 256 MiB")
-                && text.Contains("2 (waiting)") && text.Contains("900 MiB vertices / 300 MiB indices"))
+        Check(ImGui.Text.Contains("Growth limits: 512 MiB / 256 MiB") && ImGui.Text.Contains("Growth: on, grown 2x (waiting)")
+            && ImGui.Text.Contains("Game buffers: 900 MiB / 300 MiB")
             && ImGui.Text.Contains("Waiting for uploads."),
             "growth status and actual shared game allocations are shown separately from slice capacity");
 
@@ -35,7 +36,7 @@ internal sealed partial class SaberRuntime
         runtime.DrawSliceResourceSettings();
         Check(runtime._settings.SliceVertexArenaMiB == 256 && runtime._settings.SliceIndexArenaMiB == 128
             && runtime._appliedSettings == 1
-            && ImGui.Text.Any(text => text.Contains("Startup graphics reservations take effect after restarting KSA")),
+            && ImGui.Text.Any(text => text.Contains("Initial memory applies after restarting KSA")),
             "initial memory sliders explain restart and synchronize ceilings without resizing the initial reservation");
         ImGui.Reset(); ImGui.SliderChanges["##SliceAssetDiskMiB"] = 4096;
         ImGui.SliderChanges["##SliceAssetEntryLimit"] = 12000; ImGui.SliderChanges["##SlicePhysicsVehicleLimit"] = 256;
@@ -62,10 +63,8 @@ internal sealed partial class SaberRuntime
         runtime.DrawSliceResourceSettings();
         Check(runtime._settings.SliceSolidLimit == 4096 && runtime._settings.SliceTriangleLimit == 240_000
             && runtime._appliedSettings == applied + 1
-            && ImGui.Text.Any(text => text.Contains("4,096 solids") && text.Contains("240,000 source triangles")
-                && text.Contains("480,000 combined output") && text.Contains("400,000 triangles per fragment"))
-            && ImGui.Text.Any(text => text.Contains("Geometry limits apply to the next cut")),
-            "geometry controls apply together and display the derived output allowances and next-cut timing");
+            && ImGui.Text.Contains("Output triangles: 480,000, 400,000 per piece"),
+            "geometry controls apply together and display the derived output allowances");
         ImGui.Reset(); ImGui.SliderChanges["##SliceSolidLimit"] = int.MaxValue;
         ImGui.SliderChanges["##SliceTriangleLimit"] = int.MinValue;
         runtime.DrawSliceResourceSettings();
@@ -73,28 +72,28 @@ internal sealed partial class SaberRuntime
             && runtime._settings.SliceTriangleLimit == Purr2D2.Core.SliceResourceLimits.MinimumTriangleLimit,
             "geometry controls clamp out-of-range edits to supported ceilings and floors");
 
-        Draw("Clear unused slice caches");
+        Draw("Clear unused caches");
         Check(runtime._cacheClears == 1 && runtime._debrisClears == 0,
             "cache clearing queues only cache maintenance");
-        Draw("Remove generated slice debris");
+        Draw("Remove slice debris");
         Check(runtime._confirmSliceDebrisRemoval && runtime._debrisClears == 0
             && ImGui.Text.Any(text => text.Contains("Remove 7") && text.Contains("Saved fragment files stay")),
             "debris removal first displays a count and file-preservation confirmation without removing anything");
         Draw("Keep debris");
         Check(!runtime._confirmSliceDebrisRemoval && runtime._debrisClears == 0,
             "declining confirmation keeps debris and dismisses the prompt");
-        Draw("Remove generated slice debris"); Draw("Confirm debris removal");
+        Draw("Remove slice debris"); Draw("Confirm removal");
         Check(!runtime._confirmSliceDebrisRemoval && runtime._debrisClears == 1,
             "explicit confirmation queues one debris removal and clears its confirmation state");
-        Draw("Confirm debris removal");
+        Draw("Confirm removal");
         Check(runtime._debrisClears == 1, "a later click cannot repeat a completed removal confirmation");
 
-        Draw("Remove generated slice debris"); runtime.CanMaintainSliceResources = false;
-        Draw("Clear unused slice caches", "Remove generated slice debris", "Confirm debris removal");
+        Draw("Remove slice debris"); runtime.CanMaintainSliceResources = false;
+        Draw("Clear unused caches", "Remove slice debris", "Confirm removal");
         Check(!runtime._confirmSliceDebrisRemoval && runtime._cacheClears == 1 && runtime._debrisClears == 1,
             "a busy or unavailable world disables maintenance and discards an older confirmation");
         runtime.CanMaintainSliceResources = true; runtime._sliceResourceDebrisCount = 0;
-        Draw("Remove generated slice debris", "Confirm debris removal");
+        Draw("Remove slice debris", "Confirm removal");
         Check(!runtime._confirmSliceDebrisRemoval && runtime._debrisClears == 1,
             "zero eligible debris cannot open or accept a removal confirmation");
         Console.WriteLine("Slice resource UI checks passed (snapshot usage, initial memory, bounded live growth, cleanup confirmation and availability).");
