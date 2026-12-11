@@ -87,9 +87,14 @@ def write_project(host):
         "EnableDefaultCompileItems": "false",
         "IsPackable": "false",
         "ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch": "None",
+        # The game's DLLs were built against newer Microsoft.Extensions packages than this SDK's shared framework.
+        "MSBuildWarningsAsMessages": "MSB3277",
     }.items():
         ET.SubElement(properties, key).text = value
     items = ET.SubElement(project, "ItemGroup")
+    # KSA.dll logs through Microsoft.Extensions.Logging, which the game ships from the ASP.NET Core shared framework
+    # and the DLL snapshot leaves out; the mesher's error path needs it to report why a build failed.
+    ET.SubElement(items, "FrameworkReference", Include="Microsoft.AspNetCore.App")
     for pattern in SOURCES:
         ET.SubElement(items, "Compile", Include=str(ROOT / pattern))
     for dll in sorted(host.glob("*.dll")):
