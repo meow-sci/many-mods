@@ -2,12 +2,17 @@
 // merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod wing-walker <command>, or any command run
 // inside mods/wing-walker/. Relative paths are relative to this folder. "id" is the mod.toml name (the installed folder);
 // the Release build of "solution" must stage the mod in artifacts/stage/<id>.
-// Smoke test: ksa-agent --mod wing-walker launch --build, then ksa-agent --mod wing-walker run smoke.
-// Test designs (tests/game/vehicles): ww-seated (External Seat, Boreed) and ww-standing (Standing Mount, Mawyn), one
-// part each with the rider in the saved seat; spawn with vehicle.spawn save=ww-seated (docs/scope/wing-walker.md).
+// ksa-agent --mod wing-walker launch --build, then ksa-agent --mod wing-walker run <scenario> (docs/game-tests.md).
+// Bridge commands: src/Game/AgentCommands.cs. Test designs (tests/game/vehicles, no crew in the files):
+// ww-seated, ww-standing, ww-pair; scenarios seat roster kittens with wingwalker.assign.
 {
   "mods": [
     { "id": "wing-walker", "solution": "WingWalker.slnx" }
   ],
-  "vehicles": ["tests/game/vehicles"]
+  "vehicles": ["tests/game/vehicles"],
+  // The probe scenario needs KSA 6016's vessel cubemap reflections, which exist only when on at startup
+  // (Program.IsVesselReflectionProbeActive); the game's default is off.
+  "settings": {
+    "graphics.vesselCubemapReflections": true
+  }
 }

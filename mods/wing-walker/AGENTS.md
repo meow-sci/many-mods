@@ -13,4 +13,7 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
   [docs/upgrade-ksa/mods/wing-walker.md](../../docs/upgrade-ksa/mods/wing-walker.md). A KSA upgrade follows that map
   (fast path, high-risk rows, in-game acceptance) and re-runs the native checks in `tests/WingWalker.NativeTests`
   locally; record the hop in `docs/ksa-<build>-compatibility.md`.
+- A feature change updates its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md);
+  test designs carry no crew (removing a crewed vessel kills its kittens), scenarios seat kittens with
+  `wingwalker.assign kitten=auto` and empty the seats again.
 - After rebuilding art, run `python3 mods/wing-walker/tools/check-chair-assets.py`.

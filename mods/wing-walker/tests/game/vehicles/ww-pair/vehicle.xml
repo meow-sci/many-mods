@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two identical External Seats on one vessel (the second hangs off the first by a surface connection, 1.2 m to
+     the side), the case KSA 6023's exact-seat boarding fixed: a kitten boarding through the second door must land
+     in the second seat even when the first is empty. No crew in the file: scenarios assign it (wingwalker.assign). -->
+<VehicleSaveData Id="ww-pair" ActiveSequence="0">
+  <RootPartRef InstanceOf="Unscience_WingWalker_Seated" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="Unscience_WingWalker_Chair" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Headrest" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Runners" LocalInstanceId="4" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Base" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Door" LocalInstanceId="6" Stage="0" />
+    <PartRef InstanceOf="Unscience_WingWalker_Seated" LocalInstanceId="11" Stage="0">
+      <Transform>
+        <Position X="0" Y="1.2" Z="0" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="Unscience_WingWalker_Chair" LocalInstanceId="12" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_WingWalker_Headrest" LocalInstanceId="13" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_WingWalker_Runners" LocalInstanceId="14" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_WingWalker_Base" LocalInstanceId="15" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_WingWalker_Door" LocalInstanceId="16" Stage="0" />
+    </PartRef>
+  </RootPartRef>
+</VehicleSaveData>

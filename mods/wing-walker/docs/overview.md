@@ -21,8 +21,8 @@ release major `1`); the part IDs keep their historical `Unscience_WingWalker_*` 
 
 | Project | Role |
 |---|---|
-| `WingWalker.csproj` | Entry assembly `MeowSci.WingWalker` (`src/Mod.cs`, `src/Patcher.cs`); owns the payload (`IsKsaMod`) |
-| `lib/WingWalker.Lib.csproj` | `MeowSci.WingWalkerLib.dll`: the Harmony patches (`WingWalkerPatches*.cs`), `ExternalCrewParts`, the info panel (`WingWalkerSubmod`); also compiles `ISubmod`, `SubmodUI` and `HotkeyGuard` from the repository's `shared/KsaAbstractions/` |
+| `WingWalker.csproj` | Entry assembly `MeowSci.WingWalker` (`src/Mod.cs`, `src/Patcher.cs`, and `src/Game/AgentCommands.cs`: the `wingwalker.*` harness commands, compiled in through `harness/sdk/AgentHooks.props`); owns the payload (`IsKsaMod`) |
+| `lib/WingWalker.Lib.csproj` | `MeowSci.WingWalkerLib.dll`: the Harmony patches (`WingWalkerPatches*.cs`), `ExternalCrewParts`, the info panel (`WingWalkerSubmod`), the counters the harness reads (`WingWalkerStats`); also compiles `ISubmod`, `SubmodUI` and `HotkeyGuard` from the repository's `shared/KsaAbstractions/` |
 | `tests/WingWalker.Tests` | Game-free Harmony fixture against KSA stubs (links the lib sources); runs in CI |
 | `tests/WingWalker.NativeTests` | Loads the real `KSA.dll` and checks `WingWalker.xml` with the native content pipeline; local only (needs game-shipped dependencies, see its README) |
 | `assets/` | `WingWalker.xml`, `Meshes/`, `Textures/` (shipped) and `Art/` (Blender sources and scripts, not shipped) |
@@ -53,4 +53,5 @@ python3 mods/wing-walker/tools/check-stage.py artifacts/stage/wing-walker
 ```
 
 CI runs the same (`.github/workflows/wing-walker.yml`). In-game acceptance uses the repository's harness
-([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/wing-walker/ksa-agent.json`.
+([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/wing-walker/ksa-agent.json`: the
+scenarios, test designs and `wingwalker.*` commands are in [game-tests.md](game-tests.md).

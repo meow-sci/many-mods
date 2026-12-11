@@ -1,0 +1,390 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Brutal.GlfwApi;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.WingWalkerLib;
+
+namespace MeowSci.WingWalker.Game;
+
+// [AgentCommand] is the harness's source-shared attribute (harness/sdk/AgentHooks.props): the mod references no
+// harness. A harness that is present finds these by the attribute's name and calls them on the main thread, passing
+// the call's parameters as JSON text and taking JSON text back. Without a harness they are never called.
+
+/// <summary>
+/// What a test run can ask and tell Wing Walker (docs/game-tests.md). Every action goes through the game call the
+/// player's own control makes: the Crew controls (Vehicle.SetSeatCrew), the crew portrait's EVA button
+/// (EVADoor.PerformEvaForSeat), the board key (KittenEva.FindBoardTarget + BoardVehicle) and an editor mouse click
+/// (VehicleEditor.OnMouseButton on the highlighted part). Seats are numbered per vessel (or across the editor's
+/// part trees, craft first) in the order of the tree's IVASeat modules, counting only Wing Walker's mounts.
+/// </summary>
+internal static class AgentCommands
+{
+    [AgentCommand("wingwalker.state",
+        Summary = "Wing Walker's state: patches applied and the last error, both part templates loaded, the stats counters (flight, probe and editor seat submits, probe-face skips, helmeted and standing draws, standing pose starts, editor crew releases), the vessel probe (active, followed and controlled vessel), every vessel with a Wing Walker mount and its seats (part, standing, kitten, renderable, probe flag last drawn and now, hidden head, model drop below the eye, door, meals and canisters now and full, the vessel's control authority), the editor's mounts when it is open, and every EVA kitten with its nearest board target.",
+        Params = ["reset:bool - set the stats counters to zero first",
+            "vehicle:string - only this vessel"])]
+    internal static string State(string parameters)
+    {
+        var args = Parse(parameters);
+        if (args["reset"]?.GetValue<bool>() == true) WingWalkerStats.Reset();
+        return Describe(args["vehicle"]?.GetValue<string>()).ToJsonString();
+    }
+
+    [AgentCommand("wingwalker.assign",
+        Summary = "Puts a roster kitten in a Wing Walker seat, or empties it, as the part's Crew controls do (Vehicle.SetSeatCrew); in the editor it works on the editor's mounts. auto picks the first roster kitten that is alive, not retired and in no vessel, so repeated runs never need a named kitten (removing a vessel with crew kills them). all empties every Wing Walker seat of every vessel, which a scenario does first. Returns the seat's kitten, the game's result and wingwalker.state.",
+        Params = ["vehicle:string - vessel id (flight; default: the controlled vessel; ignored in the editor)",
+            "seat:int - Wing Walker seat number on that vessel or in the editor (default 0)",
+            "kitten:string - roster name, auto, or empty to unassign (default auto)",
+            "all:bool - empty every Wing Walker seat of every vessel instead"])]
+    internal static string Assign(string parameters)
+    {
+        var args = Parse(parameters);
+        if (args["all"]?.GetValue<bool>() == true)
+        {
+            int emptied = 0;
+            if (Universe.CurrentSystem is { } system && Program.Editor == null)
+            {
+                var all = system.All.AsSpan();
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i] is not Vehicle { IsDisposed: false } vehicle || vehicle is KittenEva) continue;
+                    foreach (IVASeat seat in Seats(vehicle.Parts))
+                    {
+                        if (seat.AssignedKittenHash == KeyHash.Zero) continue;
+                        Vehicle.SetSeatCrew(seat, KeyHash.Zero, vehicle.Id, vehicle.HasLaunched);
+                        emptied++;
+                    }
+                }
+            }
+            var cleared = Describe(null);
+            cleared["emptied"] = emptied;
+            return cleared.ToJsonString();
+        }
+        string kitten = args["kitten"]?.GetValue<string>() ?? "auto";
+        KeyHash hash;
+        if (kitten == "auto")
+        {
+            KittenRosterEntryData free = Universe.KittenRoster.Kittens.FirstOrDefault(k =>
+                    !k.Kia && !k.Retired && !k.AssignedToVehicle)
+                ?? throw new ArgumentException("no free kitten on the roster");
+            kitten = free.Name;
+            hash = free.NameHash;
+        }
+        else
+        {
+            hash = kitten.Length == 0 ? KeyHash.Zero : KeyHash.Make(kitten);
+            if (hash != KeyHash.Zero && Universe.KittenRoster.Find(hash) == null)
+                throw new ArgumentException($"no kitten '{kitten}' on the roster");
+        }
+        CrewSeatResult result;
+        if (Program.Editor is VehicleEditor editor)
+        {
+            IVASeat seat = Pick(EditorSeats(editor), args, "the editor");
+            result = Vehicle.SetSeatCrew(seat, hash, editor.ExistingVehicle?.Id ?? editor.EditingSpace.Id,
+                editor.ExistingVehicle?.HasLaunched ?? false);
+        }
+        else
+        {
+            Vehicle vehicle = FindVehicle(args);
+            IVASeat seat = Pick(Seats(vehicle.Parts), args, vehicle.Id);
+            result = Vehicle.SetSeatCrew(seat, hash, vehicle.Id, vehicle.HasLaunched);
+        }
+        var state = Describe(null);
+        state["kitten"] = kitten.Length == 0 ? null : kitten;
+        state["result"] = result.ToString();
+        return state.ToJsonString();
+    }
+
+    [AgentCommand("wingwalker.eva",
+        Summary = "Sends the kitten in a Wing Walker seat out on EVA, as the crew portrait's EVA button does (EVADoor.PerformEvaForSeat); the kitten appears, controlled and followed, on the next frame. Returns the game's request result (Queued, EmptySeat, NotOnRoster, NoDoor).",
+        Params = ["vehicle:string - vessel id (default: the controlled vessel)", "seat:int - seat number (default 0)"])]
+    internal static string Eva(string parameters)
+    {
+        var args = Parse(parameters);
+        Vehicle vehicle = FindVehicle(args);
+        IVASeat seat = Pick(Seats(vehicle.Parts), args, vehicle.Id);
+        string kitten = KittenName(seat.AssignedKittenHash) ?? string.Empty;
+        EvaRequest request = EVADoor.PerformEvaForSeat(vehicle, seat);
+        return new JsonObject
+        {
+            ["vehicle"] = vehicle.Id,
+            ["kitten"] = kitten,
+            ["request"] = request.ToString(),
+        }.ToJsonString();
+    }
+
+    [AgentCommand("wingwalker.board",
+        Summary = "Boards an EVA kitten. Without vehicle it does what the board key does: the nearest door in range (KittenEva.FindBoardTarget) and BoardVehicle, which since KSA 6023 seats the kitten in that door's own seat. With vehicle and seat it boards through the door aligned with that seat only if KittenEva.CheckBoarding says Ready, as the board prompt does. Returns the target, the check, the game's result and wingwalker.state.",
+        Params = ["kitten:string - EVA kitten id (default: the controlled vessel when it is a kitten)",
+            "vehicle:string - vessel to board through one chosen door", "seat:int - seat number whose door to use (default 0)"])]
+    internal static string Board(string parameters)
+    {
+        var args = Parse(parameters);
+        KittenEva kitten = (args["kitten"]?.GetValue<string>() is { } id
+                ? Universe.CurrentSystem?.Get(id) as KittenEva
+                : Program.ControlledVehicle as KittenEva)
+            ?? throw new ArgumentException("no EVA kitten (pass kitten, or control one)");
+        var reply = new JsonObject { ["kitten"] = kitten.Id };
+        Vehicle? host;
+        EVADoor? door;
+        if (args["vehicle"] != null)
+        {
+            host = FindVehicle(args);
+            IVASeat seat = Pick(Seats(host.Parts), args, host.Id);
+            host.Parts.EnsureDerived(DerivedData.EvaSeats);
+            door = null;
+            foreach (EVADoor candidate in host.Parts.EVADoors.Modules)
+                if (ReferenceEquals(candidate.AlignedSeat, seat)) { door = candidate; break; }
+            if (door == null) throw new ArgumentException($"seat {SeatNumber(args)} of '{host.Id}' has no aligned door");
+            BoardingCheck check = kitten.CheckBoarding(host, door);
+            reply["check"] = check.ToString();
+            if (check != BoardingCheck.Ready) door = null;
+        }
+        else
+        {
+            BoardTarget target = kitten.FindBoardTarget();
+            reply["check"] = target.Status.ToString();
+            host = target.Host;
+            door = target.Door;
+        }
+        reply["target"] = host?.Id;
+        reply["targetSeat"] = host != null && door?.AlignedSeat is { } aligned ? SeatIndex(host.Parts, aligned) : null;
+        reply["result"] = host != null && door != null ? kitten.BoardVehicle(host, door).ToString() : null;
+        reply["state"] = Describe(null);
+        return reply.ToJsonString();
+    }
+
+    [AgentCommand("wingwalker.editor",
+        Summary = "An editor mouse click on a Wing Walker mount, as the player makes it: the mount becomes the editor's highlighted part and VehicleEditor.OnMouseButton gets a left-button release. click picks the mount up or puts it down (or selects it when a gizmo tool is on); copy is the Alt-click that duplicates it into the hand. Returns the editor's mounts before and after, and wingwalker.state's stats.",
+        Params = ["action:string! - click or copy", "seat:int - the mount's seat number in the editor (default 0)",
+            "gizmo:bool - first turn the move tool on (a click selects) or every tool off (a click picks up or puts down)"])]
+    internal static string Editor(string parameters)
+    {
+        var args = Parse(parameters);
+        VehicleEditor editor = Program.Editor ?? throw new ArgumentException("the editor is not open (editor.open)");
+        string action = args["action"]?.GetValue<string>() ?? throw new ArgumentException("action is required");
+        GlfwModifier mods = action switch
+        {
+            "click" => 0,
+            "copy" => GlfwModifier.Alt,
+            _ => throw new ArgumentException($"no action '{action}' (click, copy)"),
+        };
+        IVASeat seat = Pick(EditorSeats(editor), args, "the editor");
+        var before = EditorDescribe(editor);
+        if (args["gizmo"]?.GetValue<bool>() is bool gizmo)
+        {
+            // The TRANS tool: with a tool on, a click selects; with every tool off, it picks up or puts down.
+            editor.TranslateGizmoEnabled = gizmo;
+            editor.RotationGizmoEnabled = false;
+            editor.ScaleGizmoEnabled = false;
+        }
+        editor.Highlighted = seat.Parent.FullPart;
+        bool handled = editor.OnMouseButton(Program.GetWindow(), GlfwMouseButton.Number1, GlfwButtonAction.Release, mods);
+        return new JsonObject
+        {
+            ["action"] = action,
+            ["handled"] = handled,
+            ["before"] = before,
+            ["after"] = EditorDescribe(editor),
+            ["stats"] = Stats(),
+        }.ToJsonString();
+    }
+
+    private static JsonObject Describe(string? only)
+    {
+        var vehicles = new JsonArray();
+        var kittens = new JsonArray();
+        if (Universe.CurrentSystem is { } system && Program.Editor == null)
+        {
+            var all = system.All.AsSpan();
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] is not Vehicle { IsDisposed: false } vehicle || vehicle.Parts is not { IsDisposed: false } tree)
+                    continue;
+                if (only != null && vehicle.Id != only) continue;
+                if (vehicle is KittenEva kitten)
+                {
+                    BoardTarget target = kitten.FindBoardTarget();
+                    kittens.Add(new JsonObject
+                    {
+                        ["id"] = kitten.Id,
+                        ["controlled"] = ReferenceEquals(kitten, Program.ControlledVehicle),
+                        ["boardTarget"] = target.Host?.Id,
+                        ["boardSeat"] = target.Host != null && target.Door?.AlignedSeat is { } s
+                            ? SeatIndex(target.Host.Parts, s) : null,
+                    });
+                    continue;
+                }
+                var seats = Seats(tree);
+                if (seats.Count == 0) continue;
+                vehicles.Add(new JsonObject
+                {
+                    ["id"] = vehicle.Id,
+                    ["controlled"] = ReferenceEquals(vehicle, Program.ControlledVehicle),
+                    ["followed"] = ReferenceEquals(vehicle, Program.GetMainCamera().Following),
+                    ["authority"] = vehicle.Authority.ToString(),
+                    ["receivesProbeNow"] = Program.ReceivesVesselReflectionProbe(Program.MainViewport, vehicle),
+                    ["seats"] = new JsonArray(seats.Select((seat, n) => (JsonNode)DescribeSeat(seat, n, tree)).ToArray()),
+                });
+            }
+        }
+        var state = new JsonObject
+        {
+            ["applied"] = WingWalkerPatches.IsApplied,
+            ["lastError"] = WingWalkerPatches.LastError,
+            ["partsLoaded"] = new JsonObject
+            {
+                ["seated"] = Loaded(ExternalCrewParts.SeatedPartId),
+                ["standing"] = Loaded(ExternalCrewParts.StandingPartId),
+            },
+            ["stats"] = Stats(),
+            ["probe"] = new JsonObject
+            {
+                ["active"] = Program.Instance?.IsVesselReflectionProbeActive ?? false,
+                ["followed"] = (Program.GetMainCamera().Following as Vehicle)?.Id,
+                ["controlled"] = Program.ControlledVehicle?.Id,
+            },
+            ["editorOpen"] = Program.Editor != null,
+            ["vehicles"] = vehicles,
+            ["riders"] = vehicles.Sum(v => v!["seats"]!.AsArray().Count(s => s!["kitten"] != null)),
+            ["evaKittens"] = kittens,
+        };
+        if (Program.Editor is VehicleEditor editor) state["editor"] = EditorDescribe(editor);
+        return state;
+    }
+
+    private static JsonObject DescribeSeat(IVASeat seat, int index, PartTree tree)
+    {
+        KittenRenderable? renderable = seat.Renderable;
+        double3 modelPoint = seat.GetSeatedModelPointAsmb(float3.Zero, 0);
+        var seatJson = new JsonObject
+        {
+            ["index"] = index,
+            ["instanceId"] = seat.InstanceId,
+            ["part"] = seat.Parent.FullPart.Template.Id,
+            ["standing"] = ExternalCrewParts.IsStanding(seat),
+            ["kitten"] = KittenName(seat.AssignedKittenHash),
+            ["assigned"] = seat.AssignedKittenHash != KeyHash.Zero,
+            ["renderable"] = renderable != null,
+            ["receivesProbe"] = renderable?.ReceivesReflectionProbe,
+            ["hideHead"] = renderable?.HideHead,
+            // Distance from the seat's eye to the model origin: 0 seated, the standing eye height when standing.
+            ["modelDrop"] = Math.Round((seat.PositionAsmb - modelPoint).Length(), 4),
+            ["door"] = HasDoor(tree, seat),
+        };
+        foreach (Habitat habitat in tree.Modules.Get<Habitat>())
+        {
+            if (!ReferenceEquals(habitat.FullPart, seat.Parent.FullPart)) continue;
+            habitat.ComputeFullLoad(out int fullMeals, out int fullCanisters);
+            var moles = tree.Moles.States;
+            seatJson["meals"] = habitat.CountMeals(moles);
+            seatJson["canisters"] = habitat.CountCanisters(moles);
+            seatJson["fullMeals"] = fullMeals;
+            seatJson["fullCanisters"] = fullCanisters;
+            seatJson["maxMeals"] = habitat.MaxMeals;
+            break;
+        }
+        return seatJson;
+    }
+
+    private static JsonObject EditorDescribe(VehicleEditor editor)
+    {
+        var seats = EditorSeats(editor);
+        return new JsonObject
+        {
+            ["unattachedTrees"] = editor.UnattachedPartTrees.Count,
+            ["highlighted"] = editor.Highlighted?.Template.Id,
+            ["highlightedGrabbed"] = editor.Highlighted?.Grabbed ?? false,
+            ["selected"] = editor.Selected?.Template.Id,
+            ["seats"] = new JsonArray(seats.Select((seat, n) => (JsonNode)new JsonObject
+            {
+                ["index"] = n,
+                ["part"] = seat.Parent.FullPart.Template.Id,
+                ["inCraft"] = ReferenceEquals(seat.Parent.FullPart.Tree, editor.EditingSpace.Parts),
+                ["kitten"] = KittenName(seat.AssignedKittenHash),
+                ["assigned"] = seat.AssignedKittenHash != KeyHash.Zero,
+                ["renderable"] = seat.Renderable != null,
+            }).ToArray()),
+        };
+    }
+
+    private static JsonObject Stats() => new()
+    {
+        ["flightSeatSubmits"] = WingWalkerStats.FlightSeatSubmits,
+        ["probeSeatSubmits"] = WingWalkerStats.ProbeSeatSubmits,
+        ["probeFaceSkips"] = WingWalkerStats.ProbeFaceSkips,
+        ["editorSeatSubmits"] = WingWalkerStats.EditorSeatSubmits,
+        ["externalAppearances"] = WingWalkerStats.ExternalAppearances,
+        ["standingAppearances"] = WingWalkerStats.StandingAppearances,
+        ["standingPoseStarts"] = WingWalkerStats.StandingPoseStarts,
+        ["editorCrewReleased"] = WingWalkerStats.EditorCrewReleased,
+    };
+
+    private static List<IVASeat> Seats(PartTree? tree)
+    {
+        var list = new List<IVASeat>();
+        if (tree == null || tree.IsDisposed) return list;
+        foreach (IVASeat seat in tree.Modules.Get<IVASeat>())
+            if (ExternalCrewParts.IsExternal(seat)) list.Add(seat);
+        return list;
+    }
+
+    private static List<IVASeat> EditorSeats(VehicleEditor editor)
+    {
+        var list = Seats(editor.EditingSpace.Parts);
+        foreach (PartTree tree in editor.UnattachedPartTrees) list.AddRange(Seats(tree));
+        return list;
+    }
+
+    private static int? SeatIndex(PartTree tree, IVASeat seat)
+    {
+        int index = Seats(tree).IndexOf(seat);
+        return index < 0 ? null : index;
+    }
+
+    private static bool HasDoor(PartTree tree, IVASeat seat)
+    {
+        tree.EnsureDerived(DerivedData.EvaSeats);
+        foreach (EVADoor door in tree.EVADoors.Modules)
+            if (ReferenceEquals(door.AlignedSeat, seat)) return true;
+        return false;
+    }
+
+    private static int SeatNumber(JsonObject args) => args["seat"]?.GetValue<int>() ?? 0;
+
+    private static IVASeat Pick(List<IVASeat> seats, JsonObject args, string where)
+    {
+        int n = SeatNumber(args);
+        if (n < 0 || n >= seats.Count)
+            throw new ArgumentException($"{where} has {seats.Count} Wing Walker seat(s); no seat {n}");
+        return seats[n];
+    }
+
+    private static Vehicle FindVehicle(JsonObject args)
+    {
+        if (args["vehicle"]?.GetValue<string>() is { } id)
+            return Universe.CurrentSystem?.Get(id) as Vehicle ?? throw new ArgumentException($"no vehicle '{id}'");
+        return Program.ControlledVehicle ?? throw new ArgumentException("no controlled vehicle (pass vehicle)");
+    }
+
+    private static string? KittenName(KeyHash hash) =>
+        hash == KeyHash.Zero ? null : Universe.KittenRoster.Find(hash)?.Name ?? $"(not on roster: {hash})";
+
+    private static bool Loaded(string id)
+    {
+        // ModLibrary.TryGet has no case for part templates; Get throws for an id that is not loaded.
+        try { return ModLibrary.Get<PartTemplate>(id) != null; }
+        catch (Exception) { return false; }
+    }
+
+    private static JsonObject Parse(string parameters)
+    {
+        if (string.IsNullOrWhiteSpace(parameters)) return new JsonObject();
+        try { return JsonNode.Parse(parameters) as JsonObject ?? new JsonObject(); }
+        catch (JsonException ex) { throw new ArgumentException($"parameters are not JSON: {ex.Message}"); }
+    }
+}

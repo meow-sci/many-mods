@@ -1,0 +1,230 @@
+{
+  "name": "saves",
+  "description": "Save and load keep riders natively (no sidecar): with a kitten on each mount, game.save, empty both seats, game.load: each seat has its kitten back, the standing mount still stands, the seat's supplies are restored and the riders are drawn again. About 15 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "empty every Wing Walker seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.applied",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.lastError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.seated",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.standing",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "WWSeat",
+        "replace": true,
+        "clearSite": true
+      },
+      "save": "ww-seated"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWSeat",
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "seatCrew"
+    },
+    {
+      "expect": {
+        "path": "seatCrew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed 4 m from it); it becomes the controlled vessel"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "WWStand",
+        "replace": true,
+        "latitude": 28.6103,
+        "longitude": -80.60413
+      },
+      "save": "ww-standing"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "WWStand",
+        "latitude": 28.60834,
+        "longitude": -80.60413,
+        "altitude": 1.5,
+        "aboveTerrain": true,
+        "attitude": "up",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWStand",
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "standCrew"
+    },
+    {
+      "expect": {
+        "path": "standCrew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "wing-walker-test"
+      }
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      },
+      "save": "emptied"
+    },
+    {
+      "expect": {
+        "path": "emptied.riders",
+        "equals": 0
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "wing-walker-test"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "seat"
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.kitten",
+        "equals": "${seatCrew.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.renderable",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.meals",
+        "equals": 4
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWStand"
+      },
+      "save": "stand"
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.seats.0.kitten",
+        "equals": "${standCrew.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.seats.0.standing",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.seats.0.renderable",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWSeat",
+        "frame": "Chase",
+        "azimuth": 150,
+        "elevation": 25,
+        "distance": 6
+      }
+    },
+    {
+      "shot": "after-load",
+      "warmFrames": 5
+    },
+    {
+      "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

@@ -16,12 +16,14 @@
     <UseStarMapApi>true</UseStarMapApi>
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/Game/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
 
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <!-- MeowSci.WingWalkerLib.dll ships automatically (owned ProjectReference). -->
     <ProjectReference Include="lib/WingWalker.Lib.csproj" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core" />
   </ItemGroup>
 
   <!-- Part definitions (mod.toml `assets`) and the art they reference, at the same paths as before. -->

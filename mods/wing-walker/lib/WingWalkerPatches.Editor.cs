@@ -49,6 +49,7 @@ public static partial class WingWalkerPatches
             Vehicle.SetSeatCrew(seat, KeyHash.Zero, editor.ExistingVehicle?.Id ?? editor.EditingSpace.Id,
                 editor.ExistingVehicle?.HasLaunched ?? false);
             changed = true;
+            WingWalkerStats.Add(ref WingWalkerStats.EditorCrewReleased);
         }
         if (changed) VehicleEditor.MarkHistoryStepFor(tree, EditorHistoryAction.PartSettings);
     }

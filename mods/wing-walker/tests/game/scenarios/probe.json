@@ -1,0 +1,334 @@
+{
+  "name": "probe",
+  "description": "KSA 6016 vessel cubemap reflections with riders (needs graphics.vesselCubemapReflections, which the wing-walker harness layer turns on): the rider of the vessel the camera follows takes the probe flag whether or not it is controlled, the other vessel's rider does not; the probe's own capture faces leave the followed vessel out (probeFaceSkips); a picture of the Vessel Reflection Cubemap debug window shows no rider in the faces. About 20 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "empty every Wing Walker seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.applied",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.lastError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.seated",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.standing",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.probe.active",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "WWSeat",
+        "replace": true,
+        "clearSite": true
+      },
+      "save": "ww-seated"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWSeat",
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "seatCrew"
+    },
+    {
+      "expect": {
+        "path": "seatCrew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed 4 m from it); it becomes the controlled vessel"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "WWStand",
+        "replace": true,
+        "latitude": 28.6103,
+        "longitude": -80.60413
+      },
+      "save": "ww-standing"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "WWStand",
+        "latitude": 28.60834,
+        "longitude": -80.60413,
+        "altitude": 1.5,
+        "aboveTerrain": true,
+        "attitude": "up",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWStand",
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "standCrew"
+    },
+    {
+      "expect": {
+        "path": "standCrew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "log": "follow the non-controlled seat"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWSeat",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 20,
+        "distance": 2.2
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "f"
+    },
+    {
+      "log": "stats: ${f.stats}"
+    },
+    {
+      "expect": {
+        "path": "f.probe.followed",
+        "equals": "WWSeat"
+      }
+    },
+    {
+      "expect": {
+        "path": "f.probe.controlled",
+        "equals": "WWStand"
+      }
+    },
+    {
+      "expect": {
+        "path": "f.stats.probeSeatSubmits",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "f.stats.probeFaceSkips",
+        "min": 1
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "fSeat"
+    },
+    {
+      "expect": {
+        "path": "fSeat.vehicles.0.receivesProbeNow",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "fSeat.vehicles.0.seats.0.receivesProbe",
+        "equals": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWStand"
+      },
+      "save": "fStand"
+    },
+    {
+      "expect": {
+        "path": "fStand.vehicles.0.receivesProbeNow",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "fStand.vehicles.0.seats.0.receivesProbe",
+        "equals": false
+      }
+    },
+    {
+      "shot": "seated-followed-probe",
+      "warmFrames": 5
+    },
+    {
+      "log": "the cubemap faces around WWSeat: sky and ground, no kitten or chair"
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Rendering.VesselReflectionProbe.ShowDebugWindow",
+        "value": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "probe-faces",
+      "warmFrames": 10,
+      "ui": true
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Rendering.VesselReflectionProbe.ShowDebugWindow",
+        "value": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "follow the controlled standing mount: the flag moves with the camera"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWStand",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 20,
+        "distance": 2.5
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWStand"
+      },
+      "save": "gStand"
+    },
+    {
+      "expect": {
+        "path": "gStand.vehicles.0.receivesProbeNow",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "gStand.vehicles.0.seats.0.receivesProbe",
+        "equals": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "gSeat"
+    },
+    {
+      "expect": {
+        "path": "gSeat.vehicles.0.receivesProbeNow",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "gSeat.vehicles.0.seats.0.receivesProbe",
+        "equals": false
+      }
+    },
+    {
+      "shot": "standing-followed-probe",
+      "warmFrames": 5
+    },
+    {
+      "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

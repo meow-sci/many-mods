@@ -161,7 +161,10 @@ internal static class HarmonyFixtureChecks
         Program.ReflectionProbeTarget = target;
         Program.VehiclesInFrame = [target, other];
         Program.RenderedViewport = viewport;
+        WingWalkerStats.Reset();
         renderer.ClearBuckets(viewport);
+        Require(WingWalkerStats.FlightSeatSubmits == 2 && WingWalkerStats.ProbeSeatSubmits == 1,
+            "stats count both riders' submits and the one with the probe flag");
         Require(targetSeat.LastReceivesReflectionProbe == true && targetSeat.Renderable?.ReceivesReflectionProbe == true,
             "riders of the probe target receive the vessel reflection probe in the main view");
         Require(otherSeat.LastReceivesReflectionProbe == false && otherSeat.Renderable?.ReceivesReflectionProbe == false,
@@ -173,6 +176,7 @@ internal static class HarmonyFixtureChecks
         int targetBefore = targetSeat.RenderCalls, otherBefore = otherSeat.RenderCalls;
         renderer.ClearBuckets(face);
         Require(targetSeat.RenderCalls == targetBefore, "probe capture faces skip the vessel the probe is centred on");
+        Require(WingWalkerStats.ProbeFaceSkips == 1, "stats count the probe face's skipped vessel");
         Require(otherSeat.RenderCalls == otherBefore + 1 && otherSeat.LastReceivesReflectionProbe == false,
             "probe capture faces still draw other vessels' riders, without the probe bit");
 
@@ -182,6 +186,8 @@ internal static class HarmonyFixtureChecks
         Program.RenderedViewport = viewport;
         renderer.ClearBuckets(viewport);
         Require(editorSeat.LastReceivesReflectionProbe == false, "editor riders never take the vessel probe bit");
+        Require(WingWalkerStats.EditorSeatSubmits == 1 && WingWalkerStats.ProbeSeatSubmits == 1,
+            "stats count editor submits apart from flight and never as probe submits");
         Program.Editor = null;
         Program.ReflectionProbeTarget = null;
         Program.RenderedViewport = viewport;

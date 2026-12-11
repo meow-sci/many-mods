@@ -1,0 +1,302 @@
+{
+  "name": "editor",
+  "description": "Wing Walker in the vehicle editor (ww-seated loaded as the craft, a roster kitten assigned through the Crew controls' call): the editor rider is drawn (editorSeatSubmits); a click that selects the mount with the move tool on releases its kitten once, recorded for undo (Undo brings the kitten back); a click with every tool off picks the mount up and releases the kitten; an Alt-click copy releases the kitten before cloning, so neither mount carries a kitten. The game takes no pictures in the editor. About 10 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "empty every Wing Walker seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.applied",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.lastError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.seated",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.standing",
+        "equals": true
+      }
+    },
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.load",
+      "params": {
+        "name": "ww-seated"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "crew"
+    },
+    {
+      "expect": {
+        "path": "crew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "expect": {
+        "path": "crew.editor.seats.0.assigned",
+        "equals": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "drawn"
+    },
+    {
+      "expect": {
+        "path": "drawn.editorOpen",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "drawn.stats.editorSeatSubmits",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "drawn.stats.externalAppearances",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "drawn.editor.seats.0.renderable",
+        "equals": true
+      }
+    },
+    {
+      "log": "select with the move tool on"
+    },
+    {
+      "call": "wingwalker.editor",
+      "params": {
+        "action": "click",
+        "seat": 0,
+        "gizmo": true
+      },
+      "save": "sel"
+    },
+    {
+      "expect": {
+        "path": "sel.before.seats.0.assigned",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "sel.after.selected",
+        "equals": "Unscience_WingWalker_Seated"
+      }
+    },
+    {
+      "expect": {
+        "path": "sel.after.seats.0.assigned",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "sel.stats.editorCrewReleased",
+        "min": 1
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.Program.Editor",
+        "method": "Undo"
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "undone"
+    },
+    {
+      "log": "after undo the seat's kitten is ${undone.editor.seats.0.kitten}"
+    },
+    {
+      "expect": {
+        "path": "undone.editor.seats.0.kitten",
+        "equals": "${crew.kitten}"
+      },
+      "optional": true
+    },
+    {
+      "log": "pick up with every tool off"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "seat": 0,
+        "kitten": "${crew.kitten}"
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "wingwalker.editor",
+      "params": {
+        "action": "click",
+        "seat": 0,
+        "gizmo": false
+      },
+      "save": "grab"
+    },
+    {
+      "expect": {
+        "path": "grab.after.highlightedGrabbed",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "grab.after.seats.0.assigned",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "grab.stats.editorCrewReleased",
+        "min": 1
+      }
+    },
+    {
+      "call": "wingwalker.editor",
+      "params": {
+        "action": "click",
+        "seat": 0
+      },
+      "save": "drop"
+    },
+    {
+      "log": "put down: grabbed ${drop.after.highlightedGrabbed}"
+    },
+    {
+      "log": "Alt-click copy"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "seat": 0,
+        "kitten": "${crew.kitten}"
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "wingwalker.editor",
+      "params": {
+        "action": "copy",
+        "seat": 0
+      },
+      "save": "copy"
+    },
+    {
+      "expect": {
+        "path": "copy.after.unattachedTrees",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "copy.after.seats.0.assigned",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "copy.after.seats.1.assigned",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "copy.stats.editorCrewReleased",
+        "min": 1
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

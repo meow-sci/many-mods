@@ -91,8 +91,9 @@ KSA v2026.12.7.6067 under StarMap 0.5.4, harness `low` profile (1920x1080), `ksa
 
 * Patch install: the log has `wing-walker: helmeted external crew and immediate standing posture ready` and no
   `Missing*Exception` or Wing Walker error lines. `run smoke`: 12 passed, 0 failed.
-* Riders: the test designs `tests/game/vehicles/ww-seated` (Boreed) and `ww-standing` (Mawyn) spawn crewed on
-  LC-39A. Screenshots showed the seated rider in the chair and the standing rider upright, both with helmet and
+* Riders: the test designs `tests/game/vehicles/ww-seated` (Boreed) and `ww-standing` (Mawyn) spawned crewed on
+  LC-39A (they carried those names then; they now carry no crew, and the scenarios in
+  [game-tests.md](game-tests.md) seat roster kittens). Screenshots showed the seated rider in the chair and the standing rider upright, both with helmet and
   visor, on whichever craft was **not** controlled (both cases seen), and the standing rider on the controlled
   craft. The lighting looked like the chair's under deferred shading, with no smear or missing body parts.
 * Food: a freshly spawned External Seat saved `Meals="4" Canisters="1"` (both craft), so `MaxMeals="4"` holds.

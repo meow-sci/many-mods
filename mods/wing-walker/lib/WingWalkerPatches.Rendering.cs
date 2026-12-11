@@ -37,8 +37,13 @@ public static partial class WingWalkerPatches
                 // Stock submits the controlled craft after this callback; drawing it here too
                 // would double-submit crew. A null controlled craft still draws all other seats.
                 if (vehicle.IsDisposed || ReferenceEquals(vehicle, Program.ControlledVehicle)
-                    || vehicle.Parts.IsDisposed || ExcludedFromReflectionProbe(__0, vehicle)
-                    || !vehicle.IsLargeEnoughToRender(__0.GetCamera())) continue;
+                    || vehicle.Parts.IsDisposed) continue;
+                if (ExcludedFromReflectionProbe(__0, vehicle))
+                {
+                    WingWalkerStats.Add(ref WingWalkerStats.ProbeFaceSkips);
+                    continue;
+                }
+                if (!vehicle.IsLargeEnoughToRender(__0.GetCamera())) continue;
                 double4x4 matrix = vehicle.GetMatrixAsmb2Ego(__0.GetCamera());
                 // Same flag native Vehicle.UpdateSeatedCrewRenderData and PartTree.UpdateRenderData
                 // pass, so a rider shares its chair's vessel cubemap (KSA 6016).
@@ -72,6 +77,9 @@ public static partial class WingWalkerPatches
             IVASeat seat = seats[i];
             if (!ExternalCrewParts.IsExternal(seat)) continue;
             // Unassigned seats must also run: native code releases their former occupant's avatar.
+            if (Program.Editor != null) WingWalkerStats.Add(ref WingWalkerStats.EditorSeatSubmits);
+            else WingWalkerStats.Add(ref WingWalkerStats.FlightSeatSubmits);
+            if (receivesProbe) WingWalkerStats.Add(ref WingWalkerStats.ProbeSeatSubmits);
             try { seat.UpdateSeatedRenderable(viewport, frame, dt, in matrix, receivesProbe); }
             catch (Exception ex) { LogRenderError(ex); }
         }

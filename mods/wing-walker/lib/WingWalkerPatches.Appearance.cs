@@ -36,6 +36,7 @@ public static partial class WingWalkerPatches
             ____catEarAnim.ExpressionWeight, ____catConditionAnim.PoseEars,
             standing, ____seatedIdleAnim, model.FreezeAnimation);
 
+        WingWalkerStats.Add(ref WingWalkerStats.ExternalAppearances);
         // Keep helmet-compatible ears in every viewport: native body poses are cached per frame.
         // Mesh visibility hides the own-seat helmet in first person without changing that pose.
         avatar.Attachments.Helmet.Enabled = true;
@@ -47,6 +48,7 @@ public static partial class WingWalkerPatches
         if (standing)
         {
             AnimationAssetRef clip = ____groundIdleAnim!;
+            WingWalkerStats.Add(ref WingWalkerStats.StandingAppearances);
             ____seatedIdleAnim = null;
             model.FreezeAnimation = false;
             if (!StandingBodies.TryGetValue(__instance, out StandingBody? initialized)
@@ -55,6 +57,7 @@ public static partial class WingWalkerPatches
                 // A timed crossfade from the constructor's seated pose never finishes at dt=0.
                 // Restart once with zero blend; later views/frames retain the native idle clock.
                 model.PlayAnimation(clip, 0f);
+                WingWalkerStats.Add(ref WingWalkerStats.StandingPoseStarts);
                 StandingBodies.Remove(__instance);
                 StandingBodies.Add(__instance, new StandingBody(model, clip));
             }

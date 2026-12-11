@@ -1,0 +1,218 @@
+{
+  "name": "supplies",
+  "description": "Life support and control on an External Seat: a fresh seat holds four meals and one scrubber canister (MaxMeals=4 keeps KSA 5991's denser meals from filling it with 45), which is also its full load; a rider-only craft has Full control authority, also with Require Signal on and no antenna (the seat's own Control module). About 5 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "empty every Wing Walker seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.applied",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.lastError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.seated",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.standing",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "WWSeat",
+        "replace": true,
+        "clearSite": true
+      },
+      "save": "ww-seated"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWSeat",
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "seatCrew"
+    },
+    {
+      "expect": {
+        "path": "seatCrew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "m"
+    },
+    {
+      "log": "seat supplies: ${m.vehicles.0.seats.0.meals} meals, ${m.vehicles.0.seats.0.canisters} canisters (full: ${m.vehicles.0.seats.0.fullMeals}, ${m.vehicles.0.seats.0.fullCanisters})"
+    },
+    {
+      "expect": {
+        "path": "m.vehicles.0.seats.0.maxMeals",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "m.vehicles.0.seats.0.meals",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "m.vehicles.0.seats.0.fullMeals",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "m.vehicles.0.seats.0.canisters",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "m.vehicles.0.seats.0.fullCanisters",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "m.vehicles.0.controlled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "m.vehicles.0.authority",
+        "equals": "Full"
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Universe.Rules.RequireSignal"
+      },
+      "save": "signal"
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Universe.Rules.RequireSignal",
+        "value": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "sig"
+    },
+    {
+      "expect": {
+        "path": "sig.vehicles.0.authority",
+        "equals": "Full"
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Universe.Rules.RequireSignal",
+        "value": "${signal.value}"
+      }
+    },
+    {
+      "log": "an empty seat: no able kitten, no control"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWSeat",
+        "seat": 0,
+        "kitten": ""
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "empty"
+    },
+    {
+      "log": "authority without a rider: ${empty.vehicles.0.authority}"
+    },
+    {
+      "expect": {
+        "path": "empty.vehicles.0.authority",
+        "equals": "Full"
+      },
+      "optional": true
+    },
+    {
+      "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

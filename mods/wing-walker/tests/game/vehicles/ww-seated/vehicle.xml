@@ -11,6 +11,6 @@
     <SubPartRef InstanceOf="Unscience_WingWalker_Runners" LocalInstanceId="4" Stage="0" />
     <SubPartRef InstanceOf="Unscience_WingWalker_Base" LocalInstanceId="5" Stage="0" />
     <SubPartRef InstanceOf="Unscience_WingWalker_Door" LocalInstanceId="6" Stage="0" />
-    <IVASeatData InstanceOf="CrewSeat" LocalInstanceId="7" AssignedKittenName="Boreed" />
+    <IVASeatData InstanceOf="CrewSeat" LocalInstanceId="7" />
   </RootPartRef>
 </VehicleSaveData>

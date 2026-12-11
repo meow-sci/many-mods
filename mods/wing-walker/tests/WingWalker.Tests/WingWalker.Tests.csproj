@@ -13,5 +13,6 @@
     <Compile Include="../../lib/WingWalkerPatches.Appearance.cs" Link="WingWalkerPatches.Appearance.cs" />
     <Compile Include="../../lib/WingWalkerPatches.Rendering.cs" Link="WingWalkerPatches.Rendering.cs" />
     <Compile Include="../../lib/WingWalkerPatches.Editor.cs" Link="WingWalkerPatches.Editor.cs" />
+    <Compile Include="../../lib/WingWalkerStats.cs" Link="WingWalkerStats.cs" />
   </ItemGroup>
 </Project>

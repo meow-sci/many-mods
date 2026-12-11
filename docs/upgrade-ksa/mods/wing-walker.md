@@ -6,7 +6,7 @@ tags: [ksa, upgrade, wing-walker, renderer, iva, crew, eva, parts, editor, conte
 resource: ../../../mods/wing-walker/
 verified_build: 2026.12.7.6067
 verified_how: [compile, host-checks, in-game]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T14:30:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
 ---
 
@@ -53,16 +53,10 @@ for f in IVASeat KittenRenderable AnimatedRenderable StaticMeshRenderable Charac
 rg -n 'UpdateSeatedRenderable|UpdateSeatedCrewRenderData|ExcludedFromViewport|ClearBuckets\(' $N/Program.cs $N/Vehicle.cs
 diff ../ksa-game-assemblies_prev/current/Content/Core/CoreSurfacesBAssets.xml ../ksa-game-assemblies/current/Content/Core/CoreSurfacesBAssets.xml
 
-# in game (one game at a time); no Wing Walker scenario exists yet
+# in game (one game at a time): mods/wing-walker/docs/game-tests.md
 harness/ksa-agent --mod wing-walker launch --build
-harness/ksa-agent --mod wing-walker run smoke
+for s in smoke riders probe supplies boarding editor saves; do harness/ksa-agent --mod wing-walker run $s; done
 harness/ksa-agent logs   # want "wing-walker: helmeted external crew and immediate standing posture ready"
-# riders: tests/game/vehicles/ww-seated|ww-standing carry Boreed / Mawyn (unassigned in the harness save)
-harness/ksa-agent call vehicle.spawn save=ww-seated id=WWSeat clearSite=true
-harness/ksa-agent call vehicle.spawn save=ww-standing id=WWStand latitude=28.6103 longitude=-80.60413  # becomes controlled
-harness/ksa-agent call vehicle.place id=WWStand latitude=28.60834 longitude=-80.60413 altitude=1.5 aboveTerrain=true attitude=up hold=state
-harness/ksa-agent call camera.orbit target=WWSeat frame=Chase azimuth=180 elevation=20 distance=2.2
-harness/ksa-agent shot --out <png>
 ```
 
 # Touchpoints
@@ -95,6 +89,8 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | `lib/ExternalCrewParts.cs` | `IVASeat.TemplateId == "CrewSeat"`, `IVASeat.Parent.FullPart.Template.Id`, `IVASeat.Renderable` | typed-call | `decomp/KSA/IVASeat.cs`, `decomp/KSA/Part.cs` | silent-inert | medium |
 | (none since 6067) | boarding: `KittenEva.BoardVehicle(Vehicle, EVADoor)` → `Vehicle.AddCrew(KeyHash, IVASeat)` on `EVADoor.AlignedSeat` (6023 exact-seat fix; replaced Wing Walker's 5801-5949 boarding patch); EVA exit `EVADoor` → `RemoveCrew` | lifecycle | `decomp/KSA/KittenEva.cs`, `decomp/KSA/Vehicle.cs`, `decomp/KSA/EVADoor.cs` | silent-inert (kitten seated in another copy of the part) | medium |
 | (none) | `Universe.ClearInvalidSeats()` during `DeserializeSave` (5946): riders are seated natively, so only pre-existing duplicated-crew saves are emptied, with a native warning | lifecycle | `decomp/KSA/Universe.cs` | save-format | low |
+| `src/Game/AgentCommands.cs:Assign` | `Vehicle.SetSeatCrew(IVASeat, KeyHash, string, bool)` (what `CrewAssignmentWindow` calls); `KittenRosterData.Kittens/Find`, `KittenRosterEntryData.Kia/Retired/AssignedToVehicle/NameHash` | typed-call | `decomp/KSA/Vehicle.cs`, `decomp/KSA/CrewAssignmentWindow.cs`, `decomp/KSA/KittenRosterEntryData.cs` | silent-inert | low |
+| `src/Game/AgentCommands.cs:Eva` / `Board` | `EVADoor.PerformEvaForSeat(Vehicle, IVASeat)` (crew portrait EVA), `KittenEva.FindBoardTarget()` + `BoardVehicle(Vehicle, EVADoor)` (the private `TryBoardNearest`), `CheckBoarding` (`InputEvents.KittenBoardData`) | typed-call | `decomp/KSA/EVADoor.cs`, `decomp/KSA/KittenEva.cs`, `decomp/KSA/InputEvents.cs` | silent-inert | low |
 
 ## Parts and vehicles
 
@@ -114,6 +110,7 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | `lib/WingWalkerPatches.Editor.cs:BeginEditorInteraction` / `FinishEditorInteraction` | `VehicleEditor.OnMouseButton(GlfwWindow, GlfwMouseButton, GlfwButtonAction, GlfwModifier): bool` prefix + postfix; `Selected`, `Highlighted` (`Part.Grabbed`), `GizmoGrabbed` transitions | harmony-prefix | `decomp/KSA/VehicleEditor.cs` | patch-install / silent-inert (duplicated crew) | high |
 | `lib/WingWalkerPatches.Editor.cs:BeforeEditorClone` | private static `PartCloner.Gather(Part, uint)` prefix by string name; must run before module save data (`IVASeat.GetSaveData`) is captured for symmetry and copies | reflection-string | `decomp/KSA/PartCloner.cs` | patch-install / silent-inert | high |
 | `lib/WingWalkerPatches.Editor.cs:UnassignEditorSubtree` | `Vehicle.SetSeatCrew(IVASeat, KeyHash.Zero, string, bool)`; `VehicleEditor.SyncHistoryBeforeEditFor(PartTree)`, `MarkHistoryStepFor(PartTree, EditorHistoryAction.PartSettings, LString?)`; `ExistingVehicle?.Id/HasLaunched` or `EditingSpace.Id`; `Part.FullPart/Tree/TreeParent` | typed-call | `decomp/KSA/Vehicle.cs`, `decomp/KSA/VehicleEditor.cs`, `decomp/KSA/Part.cs` | compile / silent-inert | medium |
+| `src/Game/AgentCommands.cs:Editor` | `VehicleEditor.Highlighted`, `Selected`, `TranslateGizmoEnabled/RotationGizmoEnabled/ScaleGizmoEnabled`, `OnMouseButton(Program.GetWindow(), Number1, Release, Alt)` (`DuplicateHighlightedPart`) | typed-call | `decomp/KSA/VehicleEditor.cs` | silent-inert | low |
 
 ## Content
 
@@ -131,6 +128,9 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | `src/Mod.cs` | StarMap `[StarMapAllModsLoaded]` (apply under Harmony id `MeowSci.WingWalker`), `[StarMapBeforeGui]`, `[StarMapAfterGui]`, `[StarMapUnload]`; `IModMenuService.AddModMenuItem` | lifecycle | `repos/starmap` `StarMap.API` | silent-inert | medium |
 | `src/Patcher.cs`, `lib/WingWalkerSubmod.cs` | `HotkeyGuard`, `ISubmod`, `SubmodUI` from `shared/KsaAbstractions/` (see [shared](shared.md)) | lifecycle | `decomp/KSA/Program.cs` (input) | patch-install | medium |
 | `lib/WingWalkerPatches.cs:Apply/Remove` | Harmony 2 `Patch`/`Unpatch(target, patch)` per method; rollback on partial install; thread-static scopes cleared on remove | lifecycle | `Directory.Packages.props` (Lib.Harmony) | patch-install | low |
+| `src/Game/AgentCommands.cs`, `lib/WingWalkerStats.cs` | `[AgentCommand]` harness bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped; never called without the harness); counters only the commands read | lifecycle | `harness/docs/BRIDGE.md` | silent-inert | low |
+| `src/Game/AgentCommands.cs:State` | `Universe.CurrentSystem.All`, `KittenEva`, `Program.GetMainCamera().Following`, `Program.MainViewport`, `Program.ReceivesVesselReflectionProbe`, `Program.Instance.IsVesselReflectionProbeActive`, `Vehicle.Authority`, `IVASeat.Renderable/GetSeatedModelPointAsmb`, `KittenRenderable.ReceivesReflectionProbe/HideHead`, `Habitat.CountMeals/CountCanisters/ComputeFullLoad/MaxMeals`, `PartTree.Moles.States`, `PartTree.EVADoors`/`EnsureDerived(DerivedData.EvaSeats)`, `ModLibrary.Get<PartTemplate>` | typed-call | `decomp/KSA/Program.cs`, `decomp/KSA/Habitat.cs`, `decomp/KSA/IVASeat.cs`, `decomp/KSA/KittenRenderable.cs`, `decomp/KSA/PartTree.cs` | compile | low |
+
 
 # Watch signals
 
@@ -148,26 +148,33 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 
 # In-game acceptance
 
-No `mods/wing-walker/tests/game/scenarios/` exist yet; run `harness/scenarios/smoke.json` and check by hand with
-the two one-part designs in `mods/wing-walker/tests/game/vehicles/` (`ww-seated`, `ww-standing`; each saves its rider
-by name, so the spawned seat is crewed). The probe items need `vesselCubemapReflections = true` in the instance's
-`settings.toml` before launch (`low` has it off; `Program.IsVesselReflectionProbeActive` is fixed at startup).
+Scenarios in `mods/wing-walker/tests/game/scenarios/`, the test designs and the `wingwalker.*` commands are described
+in `mods/wing-walker/docs/game-tests.md`. The wing-walker harness layer turns on `graphics.vesselCubemapReflections`
+for the probe items.
 
 * Log: `wing-walker: helmeted external crew and immediate standing posture ready`; no `wing-walker: crew rendering
   failed`, no `MissingMethodException` / `MissingFieldException`, no `KittenRenderable.<name> has an unsupported type`.
-  Mods > Wing Walker: Info shows no "unavailable" line.
-* Riders of both mounts render with helmets and helmet ears on non-controlled craft, the controlled craft (native) and
-  in the editor (focused and unattached trees); no missing or doubled kittens; standing rider stands, also paused.
-* With vessel cubemap reflections on: riders on the camera's vessel are lit like their chair; no kitten smear in the
-  vessel's reflections when the camera follows a non-controlled vessel with riders.
-* Own IVA view from a mount hides helmet/visor; IVA eye position and portrait height are right for standing.
-* Board two identical mounts on one craft through each door: each kitten lands in the door's seat; occupied and
-  duplicate cases refused; EVA exit and reboard work (native 6023 path).
-* Editor: select / pick up / gizmo / symmetry / Alt-copy an occupied mount: crew released once, no duplicated names;
-  undo / redo; stock seats untouched.
-* A fresh External Seat holds four meals and one scrubber canister (Life Support window); rider-only craft is
-  controllable, also with Require Signal on and no antenna.
-* Save A, load B, back to A: seats, posture, crew and consumables restored natively.
+  Covered by **smoke** (`wingwalker.state` `applied`, `lastError`, `partsLoaded`). The log line itself is still read by
+  hand (`harness/ksa-agent logs`).
+* Riders of both mounts are drawn with helmets on non-controlled craft and on the controlled craft (native); the
+  standing rider stands, also paused, and its model origin sits 0.7552 m below the eye: **riders** (stats, seat
+  state, pictures). Helmet ears and a doubled kitten are judged from its pictures.
+* Riders in the editor, on the focused tree: **editor** (`editorSeatSubmits`). Riders in unattached trees are not
+  checked separately.
+* With vessel cubemap reflections on, the followed vessel's riders take the probe flag and the probe faces leave that
+  vessel out: **probe** (flag per vessel, `probeFaceSkips`, a picture of the debug faces). Whether the rider looks lit
+  like its chair is judged from the pictures.
+* Own IVA view from a mount hides the head (helmet and visor follow it): **riders** (optional `hideHead`, pictures from
+  both seats). The standing portrait height is not checked.
+* Boarding two identical mounts on one craft lands the kitten in the door's own seat even when the other seat is
+  empty, and a taken seat refuses: **boarding** (`ww-pair`, native 6023 path). The `AlreadyAboard` and `NoFreeSeat`
+  refusals have no scenario.
+* Editor: a select click, a pick-up and an Alt-copy of an occupied mount each release its crew, with no duplicated
+  names; undo of a select restores the kitten: **editor** (undo optional). The gizmo-drag and symmetry paths are not
+  driven. Stock seats are left alone by construction (`ExternalCrewParts.IsExternal`); the fixture tests that.
+* A fresh External Seat holds four meals and one scrubber canister; a rider-only craft has Full control authority,
+  also with Require Signal on: **supplies**.
+* A save and load restore seats, posture, crew and consumables natively: **saves**.
 
 # Upgrade history
 

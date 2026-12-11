@@ -85,3 +85,8 @@ Until the move into many-mods this library was also bundled in unscience; it now
 standalone `wing-walker` mod (entry `src/Mod.cs`), which loads the same asset and installs the same patches. See the [integration inventory](../docs/scope/wing-walker.md)
 and [validation plan](../docs/plans/WING_WALKER.md). Focused and full builds, packaging and the native
 CPU pose probe and updated production fixture pass; the in-game visual retest remains pending.
+
+`WingWalkerStats` counts what the patches did (seats drawn in flight, with the probe flag and in the editor, probe
+faces skipped, helmeted and standing draws, standing pose restarts, editor crew releases). Nothing in the mod reads
+the counters; the harness command `wingwalker.state` reports them ([game-tests](../docs/game-tests.md)) and the managed
+fixture checks the flight, probe and editor counts.

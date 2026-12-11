@@ -1,0 +1,96 @@
+{
+  "name": "smoke",
+  "description": "Wing Walker's smoke test: the shared smoke steps (in flight, every deployed mod's entry assembly loaded, a picture) plus the mod's own state: all six patch targets installed (KSA 6067 signatures, e.g. UpdateSeatedRenderable with the reflection-probe bool), no error, both part templates loaded. Under 2 s.",
+  "steps": [
+    {
+      "call": "game.state",
+      "save": "game"
+    },
+    {
+      "expect": {
+        "path": "game.loaded",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "game.scene",
+        "equals": "flight"
+      }
+    },
+    {
+      "expect": {
+        "path": "game.hooks.simPoint",
+        "equals": "installed"
+      }
+    },
+    {
+      "expect": {
+        "path": "game.controlledVehicle",
+        "exists": true
+      }
+    },
+    {
+      "call": "bridge.mods",
+      "save": "mods"
+    },
+    {
+      "log": "mods beside the bridge: ${mods.count}"
+    },
+    {
+      "expect": {
+        "path": "mods.allLoaded",
+        "equals": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ww"
+    },
+    {
+      "expect": {
+        "path": "ww.applied",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.lastError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.partsLoaded.seated",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.partsLoaded.standing",
+        "equals": true
+      }
+    },
+    {
+      "log": "vessel probe active: ${ww.probe.active}; Wing Walker riders in the universe: ${ww.riders}"
+    },
+    {
+      "call": "vehicle.info",
+      "save": "vehicle"
+    },
+    {
+      "log": "controlling ${vehicle.id}: ${vehicle.situation} at ${vehicle.altitude} m over ${vehicle.parent}"
+    },
+    {
+      "shot": "start",
+      "warmFrames": 0,
+      "save": "picture"
+    },
+    {
+      "expect": {
+        "path": "picture.width",
+        "min": 320
+      }
+    }
+  ]
+}
