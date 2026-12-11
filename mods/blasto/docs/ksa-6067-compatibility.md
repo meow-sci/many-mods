@@ -1,7 +1,7 @@
 ---
 type: Compatibility Review
 title: KSA 2026.12.7.6067 compatibility review
-description: What changed in KSA from 5949 to 6067 that affects Blasto (terrain shadow pre-pass pipelines, moved terrain sampling, 14 viewports), how it was fixed, what was verified and what needs in-game testing.
+description: What changed in KSA from 5949 to 6067 that affects Blasto (terrain shadow pre-pass pipelines, moved terrain sampling, 14 viewports), how it was fixed, what was verified offline and in game, and what is still untested.
 tags: [blasto, ksa-upgrade, compatibility]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
@@ -108,13 +108,39 @@ and that `CreateRenderPipelines` stores exactly the ten fields `TerrainPipelines
 - `validate-stage.py` (`--mod-id Blasto`) and `check-release-archive.py`: pass; the ZIP holds only `Blasto.dll`,
   `Blasto.deps.json`, `mod.toml`, `LICENSE`.
 
-## Needs in-game testing on 6067
+## Verified in game (harness, Windows, 2026-12-11)
 
-1. Log shows `Terrain material renderer ready`; Diagnostics: `Pipelines=1`, `failures=0`, private binds equal to
-   main-view render calls; no Vulkan validation errors, especially around the shadow pre-pass pipelines.
-2. Graphics rebuild (shadow filter, tessellation, resolution) and clean exit: no destroyed-handle or leak
-   validation errors (the shadow-pipeline restore path).
-3. Terrain complete with tessellation on and off (depth-equal invariance of Blasto's recompiled stages) and
-   native shadows coherent across marks at low sun.
-4. Test mark on Luna, burns on Luna and Mars, dust on soil; save, reload and cross-system load restore marks.
-5. Vessel cubemap reflections on: probe viewports (slots 8-13) render without errors.
+`harness/ksa-agent --mod blasto launch --build`, `low` profile, 1920x1080; vehicle stood on Luna at 5 N 100 E
+with `vehicle.land` (sun 50 degrees up); window driven with `ui.pointer` and checked with screenshots.
+
+- Log: `Terrain hooks installed: private set2 binding13, six sets, 128-byte push constants, six forward
+  pipelines.`, `Initialized for KSA 2026.12.7.6067.` and `Terrain material renderer ready (...)`; no error,
+  exception, `failed` or validation line in stdout across two sessions, both of which quit cleanly (exit code 0,
+  pipeline cache saved). The harness does not enable Vulkan validation layers, so a layer-level message would not
+  have been produced.
+- `run smoke`: 12/12.
+- Diagnostics: `Pipelines=1; builds=1; failures=0`, `render calls` equal to `private binds` and rising; GPU limits
+  read correctly (32 sets, 256-byte push constants).
+- "Place test mark below vehicle": `radius 20.0 m, exposure 3.00, strength 95; ground 7.80 m below vehicle`; the
+  magenta highlight covered the terrain under the vehicle, and with the highlight off a dark streaked mark sat on
+  the ground. It held its place through camera orbits, after the vehicle was moved about 76 m away and two
+  minutes passed. Two pictures three frames apart were identical (no flicker); no terrain holes; the vessel's
+  shadow was drawn on terrain through the private pipelines (the 6067 shadow pre-pass texture is read).
+- Renderer rebuild: `reflect.set KSA.Program.RendererRebuildNeeded = true` (the flag
+  `Program.ScheduleRendererRebuild` sets when a graphics setting changes) twice: two more `Terrain material
+  renderer ready` lines, diagnostics `builds=3; failures=0`, mark unchanged, no errors.
+- Save and load: `game.save` wrote `blasto.json` beside `universe.xml` with `GameBuild` 2026.12.7.6067 and the
+  mark; `game.load` reported `Restored 1 blast marks` and the mark rendered in the same place.
+- `vesselCubemapReflections = true` (relaunch): terrain, mark and vessel shadow render; diagnostics list views 8,
+  9, 10, 11, 12 and 13 (the reflection-probe faces), each `Private terrain bound with marks` with renders equal
+  to binds. Before the fix these slots were outside the eight-entry array. One more rebuild with the probes on,
+  then a clean quit. The setting was set back to false afterwards.
+
+## Not yet tested in game on 6067
+
+1. Marks built by real engine exhaust (burns on Luna and Mars) and dust on soil, none on water.
+2. Tessellation on and off and the wireframe toggle (depth-equal invariance of Blasto's recompiled stages), and
+   a graphics change made through the settings window rather than the rebuild flag.
+3. Native shadows across marks at low sun.
+4. Loading a save from another star system (`SwapSystem`).
+5. A run with Vulkan validation layers enabled.

@@ -5,7 +5,7 @@ description: Blasto swaps KSA's forward terrain pipelines for private ones built
 tags: [ksa, upgrade, blasto, renderer, shaders, celestials, terrain, particles, vehicles, saves, lifecycle, ui, imgui]
 resource: ../../../mods/blasto/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
 ---
@@ -241,7 +241,16 @@ Open this map when the changelog or diff shows any of:
 # In-game acceptance
 
 No Blasto scenario exists yet (`mods/blasto/tests/game/scenarios/` is absent); `run smoke` proves the entry
-assembly loads in flight. Then by hand (or harness `call`/`shot`) on a test save near Luna:
+assembly loads in flight. Then by hand (or harness `call`/`shot`) on Luna. Harness recipe that worked on 6067
+(1920x1080, `pixelsPerUnit` 1; from Git Bash, `cmd //c "harness\ksa-agent.cmd ..."`):
+`call vehicle.land body=Luna latitude=5 longitude=100`, `call ui.set visible=true`, menu bar `Blasto` at
+x=278 y=12, `Landing effects...` at x=330 y=45, `Diagnostics` header at x=150 y=797, then scroll the window
+(`wheel`) to "Place test mark below vehicle" and read the coordinates from a `shot --ui --hud` picture.
+`call reflect.set path=KSA.Program.RendererRebuildNeeded value=true` runs the same `RebuildRenderer` path a
+graphics-settings change schedules (`Program.ScheduleRendererRebuild`), which calls
+`PlanetRenderer.RebuildFrameResources` -> `BuildRenderPipeline`; each one logs another `Terrain material
+renderer ready` line and raises the diagnostics `builds=` count. The harness does not enable Vulkan validation
+layers, so "no validation errors" only covers what reaches the stdout log.
 
 * Log: `[Blasto] Terrain hooks installed: private set2 binding13, six sets, 128-byte push constants, six forward
   pipelines.`, `[Blasto] Initialized for KSA 2026.12.7.6067.`, then on the first terrain build `[Blasto] Terrain
@@ -280,7 +289,15 @@ assembly loads in flight. Then by hand (or harness `call`/`shot`) on a test save
   `CreateRenderPipelines` stored-field check. Verified: Release build, 33/33 tests, `inspect_host.cs` (fails the
   5949 KSA.dll as expected), shader transforms compiled and SPIR-V-validated with the game's shaderc and
   SPIRV-Tools (both variants; glslc/glslangValidator link step not available), stage and archive validation.
-  In game: pending. Details: `mods/blasto/docs/ksa-6067-compatibility.md`.
+  In game (harness, Windows, `low` profile, 2026-12-11): all three `[Blasto]` init lines, `run smoke` 12/12, no
+  error/exception lines in stdout (validation layers off), clean quit twice; on Luna diagnostics `Pipelines=1;
+  failures=0` with render calls = private binds; test mark drew the magenta highlight, then a streaked mark
+  that stayed on the ground through camera orbits, a 76 m vehicle move and two renderer rebuilds (`builds=3`);
+  identical frames three frames apart, no terrain holes, vessel shadow drawn on terrain through the private
+  pipelines (sun 50 degrees); save wrote `blasto.json` (GameBuild 6067), reload restored the mark; with
+  `vesselCubemapReflections = true` diagnostics listed views 8-13 (probe faces) each binding private terrain
+  with the mark, plus a rebuild and clean quit. Not run: engine exhaust buildup and dust, tessellation/wireframe
+  toggles, low-sun shadows, Mars/water, cross-system load. Details: `mods/blasto/docs/ksa-6067-compatibility.md`.
 * **2026.11.25.5949** (from 5638, monorepo move): renderer rewritten for eight pipelines and the depth pre-pass
   (`_cloudShadowsRenderer` gone, AO set 5), sidecar load scoped to `UncompressedSave.ApplyLoaded` and scene reset
   to `Universe.CreateSystem` (5916 queued system swap), biome key via `KeyReference<BiomeReference>`, particle

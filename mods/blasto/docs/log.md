@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-11
+* **Update**: ksa-6067-compatibility.md and VALIDATION.md record the in-game harness run on 6067 (what passed and what is still untested).
 * **Create**: ksa-6067-compatibility.md (KSA 2026.11.25.5949 -> 2026.12.7.6067 review). INTEGRATION.md, VALIDATION.md and overview.md updated for 6067; the coupling catalog of the standalone repository's `upgrade-ksa` skill now lives in the root touchpoint map `docs/upgrade-ksa/mods/blasto.md`.
 
 ## 2026-12-06

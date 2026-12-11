@@ -16,7 +16,7 @@ Blasto adds persistent rocket-exhaust blast marks and landing dust to KSA terrai
 
 ## Compatibility
 
-* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that affects Blasto (terrain shadow pre-pass pipelines, moved terrain sampling, 14 viewports), how it was fixed, what was verified and what needs in-game testing.
+* [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) - What changed in KSA from 5949 to 6067 that affects Blasto (terrain shadow pre-pass pipelines, moved terrain sampling, 14 viewports), how it was fixed, what was verified offline and in game, and what is still untested.
 * [KSA 2026.11.25.5949 compatibility review](ksa-5949-compatibility.md) - What changed in KSA since 5638 that affects Blasto, how it was fixed, what was verified and what needs in-game testing.
 
 ## Validation
