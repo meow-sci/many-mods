@@ -5,8 +5,8 @@ description: Wing Walker adds two native external crew parts (XML) and six Harmo
 tags: [ksa, upgrade, wing-walker, renderer, iva, crew, eva, parts, editor, content, lifecycle]
 resource: ../../../mods/wing-walker/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:45:00Z }
+verified_how: [compile, host-checks, in-game]
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T14:30:00Z }
 status: stable
 ---
 
@@ -57,6 +57,12 @@ diff ../ksa-game-assemblies_prev/current/Content/Core/CoreSurfacesBAssets.xml ..
 harness/ksa-agent --mod wing-walker launch --build
 harness/ksa-agent --mod wing-walker run smoke
 harness/ksa-agent logs   # want "wing-walker: helmeted external crew and immediate standing posture ready"
+# riders: tests/game/vehicles/ww-seated|ww-standing carry Boreed / Mawyn (unassigned in the harness save)
+harness/ksa-agent call vehicle.spawn save=ww-seated id=WWSeat clearSite=true
+harness/ksa-agent call vehicle.spawn save=ww-standing id=WWStand latitude=28.6103 longitude=-80.60413  # becomes controlled
+harness/ksa-agent call vehicle.place id=WWStand latitude=28.60834 longitude=-80.60413 altitude=1.5 aboveTerrain=true attitude=up hold=state
+harness/ksa-agent call camera.orbit target=WWSeat frame=Chase azimuth=180 elevation=20 distance=2.2
+harness/ksa-agent shot --out <png>
 ```
 
 # Touchpoints
@@ -142,7 +148,10 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 
 # In-game acceptance
 
-No `mods/wing-walker/tests/game/scenarios/` exist yet; run `harness/scenarios/smoke.json` and check by hand.
+No `mods/wing-walker/tests/game/scenarios/` exist yet; run `harness/scenarios/smoke.json` and check by hand with
+the two one-part designs in `mods/wing-walker/tests/game/vehicles/` (`ww-seated`, `ww-standing`; each saves its rider
+by name, so the spawned seat is crewed). The probe items need `vesselCubemapReflections = true` in the instance's
+`settings.toml` before launch (`low` has it off; `Program.IsVesselReflectionProbeActive` is fixed at startup).
 
 * Log: `wing-walker: helmeted external crew and immediate standing posture ready`; no `wing-walker: crew rendering
   failed`, no `MissingMethodException` / `MissingFieldException`, no `KittenRenderable.<name> has an unsupported type`.
@@ -169,7 +178,11 @@ No `mods/wing-walker/tests/game/scenarios/` exist yet; run `harness/scenarios/sm
   (second install-time miss) and made boarding exact-seat natively, so Wing Walker's boarding patch was deleted.
   5991 denser meals: `MaxMeals="4"` keeps the seat's four meals (would have been 45). Deferred shading needed no
   change. Verified: Release build, managed fixture, native tests against the real 6067 `KSA.dll`, stage and asset
-  checks; in-game not run.
+  checks. In game (harness, `low` profile, 2026-12-11): patch install log line, smoke 12/12; seated and standing
+  riders drawn with helmets when not controlled; a fresh seat saves `Meals="4" Canisters="1"`; with cubemaps on,
+  `KittenRenderable.ReceivesReflectionProbe` is true only for the followed vessel's rider (controlled or not) and
+  false for the other, and the probe debug faces of a followed rider craft show no rider. Not run in game: editor,
+  native boarding, IVA view, save/load round trip, signal control.
 * **2026.11.25.5949** (from 5901): no code change; targets, five fields and editor seams unchanged; 5946
   `ClearInvalidSeats` does not evict riders; XML references resolve. Native XML harness could not run then.
 * **2026.11.20.5901** (from 5801): 5810 `PlayAnimation/SetAnimation` gained `bool loop = true` (typed calls kept);

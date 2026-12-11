@@ -70,6 +70,10 @@ remain unchanged; active-scene-only export removes stray scene/node metadata.
 
 Upgrade checklist and per-touchpoint rows: [docs/upgrade-ksa/mods/wing-walker.md](../../../../docs/upgrade-ksa/mods/wing-walker.md);
 review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
+- **In game (harness, 2026-12-11).** Patches install; smoke 12/12; seated and standing riders render helmeted on
+  non-controlled and controlled craft; a fresh seat holds four meals; with vessel cubemaps on, only the followed
+  vessel's rider gets the probe flag and probe faces show no rider. Test designs: `tests/game/vehicles/ww-seated`,
+  `ww-standing` (named in `ksa-agent.json`).
 - **6016 `IVASeat.UpdateSeatedRenderable(..., bool inReceivesReflectionProbe)`.** Compile break in the render call and,
   invisibly, in the exact Harmony overload array (`Required(...)` returned null, so every patch would have rolled back).
   Both now include the flag. Riders pass `Program.ReceivesVesselReflectionProbe(viewport, vehicle)`, the value native

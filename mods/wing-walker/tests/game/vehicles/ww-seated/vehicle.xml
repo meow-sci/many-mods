@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="ww-seated" ActiveSequence="0">
+  <RootPartRef InstanceOf="Unscience_WingWalker_Seated" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="Unscience_WingWalker_Chair" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Headrest" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Runners" LocalInstanceId="4" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Base" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Door" LocalInstanceId="6" Stage="0" />
+    <IVASeatData InstanceOf="CrewSeat" LocalInstanceId="7" AssignedKittenName="Boreed" />
+  </RootPartRef>
+</VehicleSaveData>

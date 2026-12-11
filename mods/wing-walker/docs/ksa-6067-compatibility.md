@@ -1,9 +1,9 @@
 ---
 type: Compatibility Review
 title: KSA 2026.12.7.6067 compatibility review
-description: What changed in KSA from 5949 to 6067 that affects Wing Walker (vessel reflection probe seat flag, native exact-seat boarding, denser meals, deferred shading), how it was fixed, what was verified offline and what needs in-game testing.
+description: What changed in KSA from 5949 to 6067 that affects Wing Walker (vessel reflection probe seat flag, native exact-seat boarding, denser meals, deferred shading), how it was fixed, and what was verified offline and in game.
 tags: [wing-walker, ksa-upgrade, compatibility, rendering, crew, life-support]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:45:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-11T14:30:00Z }
 status: stable
 ---
 
@@ -84,8 +84,30 @@ life-support drift. All fixed; offline checks pass; in-game acceptance pending.*
   mods/wing-walker/WingWalker.csproj`, `python mods/wing-walker/tools/check-stage.py artifacts/stage/wing-walker`,
   `python mods/wing-walker/tools/check-chair-assets.py`: PASS.
 
-## Not verified (needs the game)
+## Verified (in game, harness, 2026-12-11)
 
-Patch install on 6067 (`wing-walker: helmeted external crew and immediate standing posture ready` in the log), rider
-lighting/reflections under deferred shading, probe-face exclusion, native boarding of two identical mounts, the
-four-meal load, and the carried-forward acceptance list in the touchpoint map.
+KSA v2026.12.7.6067 under StarMap 0.5.4, harness `low` profile (1920x1080), `ksa-agent --mod wing-walker launch
+--build` with only agent-bridge and wing-walker deployed.
+
+* Patch install: the log has `wing-walker: helmeted external crew and immediate standing posture ready` and no
+  `Missing*Exception` or Wing Walker error lines. `run smoke`: 12 passed, 0 failed.
+* Riders: the test designs `tests/game/vehicles/ww-seated` (Boreed) and `ww-standing` (Mawyn) spawn crewed on
+  LC-39A. Screenshots showed the seated rider in the chair and the standing rider upright, both with helmet and
+  visor, on whichever craft was **not** controlled (both cases seen), and the standing rider on the controlled
+  craft. The lighting looked like the chair's under deferred shading, with no smear or missing body parts.
+* Food: a freshly spawned External Seat saved `Meals="4" Canisters="1"` (both craft), so `MaxMeals="4"` holds.
+* Reflection probe: with `vesselCubemapReflections = true` set in the instance settings before launch
+  (`Program.IsVesselReflectionProbeActive` true), the probe `Target` follows the camera. When it followed the
+  non-controlled WWSeat, its rider's `KittenRenderable.ReceivesReflectionProbe` was true and the controlled WWStand
+  rider's was false. When it followed WWStand, that rider was true and WWSeat's was false. That is native
+  `ReceivesVesselReflectionProbe` reaching riders the mod draws. The Vessel Reflection Cubemap debug window
+  (target WWSeat) showed sky and ground in all six faces and no kitten or chair, so the probe-face exclusion works.
+  The probe setting was put back to off afterwards.
+
+## Not verified
+
+* The editor (occupied-mount select, grab, gizmo, copy and undo).
+* Native boarding of two identical mounts through their doors (needs an EVA kitten).
+* Own IVA view from a mount, and the standing eye and portrait height.
+* The save A / load B / back round trip and signal-free control.
+* Whether reflections visibly brighten the rider (only the flag was read; the image difference was not judged).
