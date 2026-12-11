@@ -23,7 +23,7 @@
     "path": "",
     // Written to settings.toml as system.lastVersion (a different value opens the changelog window at
     // start) and into the meta.toml of vehicle designs. Empty: read from KSA.dll.
-    "version": "v2026.11.25.5949"
+    "version": "v2026.12.7.6067"
   },
 
   // The mod loader. A pinned version with its sha256 needs no GitHub API call; "latest" asks GitHub.
