@@ -13,10 +13,12 @@ One part, **Party Light** (Lights category): the stock floodlight lamp on its ow
 its back. It carries one module of a type KSA does not have, `PartyLight`, written in XML as
 
 ```xml
-<PartyLight R="255" G="0" B="200" Watts="100" />
+<PartyLight R="255" G="0" B="200">
+  <Consumed Watts="100" />
+</PartyLight>
 ```
 
-While any battery on its circuit has charge it draws `Watts` from the batteries and shines a spot light of colour
+While any battery on its circuit has charge it draws `Consumed Watts` from the batteries and shines a spot light of colour
 `R G B` (0 to 255) out of the lens; with empty batteries it goes dark and draws nothing. Brightness follows the
 stock floodlight (100 W, intensity 10, range 3 m): intensity = W / 10, range = 0.3 x sqrt(W) metres.
 
@@ -79,7 +81,7 @@ On AlexPC, KSA v2026.11.25.5949, StarMap 0.5.4, harness (2026-12-11):
 
 - `party-light-test` spawned with 2 parts and 57 kg (52 kg battery + 5 kg lamp); the vehicle's state lists held
   a `StateList<PartyLight, ...>`.
-- Lit, consuming 100 W; battery charge fell 354 J over 3.54 s of simulation. Once the battery was empty: unlit,
+- Lit, consuming 100 W (and 250 W with `<Consumed Watts="250" />`, read from the element); battery charge fell 354 J over 3.54 s of simulation. Once the battery was empty: unlit,
   0 W.
 - At night the lamp threw a magenta (255, 0, 200) cone across the ground out of its lens, facing away from the
   battery (connector orientation right).

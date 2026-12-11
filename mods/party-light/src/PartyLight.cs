@@ -20,13 +20,23 @@ public struct PartyLightState
 /// </summary>
 public sealed class PartyLight : ModuleStateful<PartyLight, PartyLightState, EmptyStruct, EmptyStruct>
 {
-    /// <summary>&lt;PartyLight R="255" G="0" B="255" Watts="100" /&gt; inside a part's &lt;Components&gt;.</summary>
+    /// <summary>
+    /// Inside a part's &lt;Components&gt;:
+    /// &lt;PartyLight R="255" G="0" B="200"&gt;&lt;Consumed Watts="100" /&gt;&lt;/PartyLight&gt;
+    /// </summary>
     [XmlType(TypeName = "PartyLight")]
     public sealed class Template : TemplateDataBase
     {
         [XmlAttribute] public byte R = 255;
         [XmlAttribute] public byte G = 255;
         [XmlAttribute] public byte B = 255;
+        [XmlElement] public ConsumedPower Consumed = new();
+    }
+
+    /// <summary>&lt;Consumed Watts="100" /&gt;: what the light draws while lit.</summary>
+    [XmlType(TypeName = "PartyLightConsumed")]
+    public sealed class ConsumedPower
+    {
         [XmlAttribute] public float Watts = 100f;
     }
 
@@ -46,7 +56,7 @@ public sealed class PartyLight : ModuleStateful<PartyLight, PartyLightState, Emp
         foreach (TemplateDataBase component in template.Components)
         {
             if (component is not Template t) continue;
-            float watts = Math.Max(0f, t.Watts);
+            float watts = Math.Max(0f, t.Consumed.Watts);
             part.Modules.Add(new PartyLight(t.Key)
             {
                 Parent = part,

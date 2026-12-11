@@ -41,7 +41,9 @@
       </SolidCuboidMass>
     </InertMasses>
     <Components>
-      <PartyLight R="255" G="0" B="200" Watts="100" />
+      <PartyLight R="255" G="0" B="200">
+        <Consumed Watts="100" />
+      </PartyLight>
     </Components>
   </Part>
 </Assets>
