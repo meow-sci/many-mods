@@ -36,6 +36,9 @@ see `SpiffLayout.EngineThrust*`). Gimbal +-4 degrees on both axes at 40 deg/s. F
 Plume `EngineACompact`, stock engine sound, and a smoke trail of its own, `SpacecatSpiffTrail`: the stock SRB
 trail (`DefaultPlumeTrail`: white, density 1, 400 m end radius, 420 s) scaled to a kitten, 10 m end radius (about
 20 m across) and 180 s. The game emits a trail only while the nozzle fires, so it follows throttle and shutdown.
+Seen in game on 6067 (2026-12-11, Earth, harness profile `low`): a dense white column under a climbing kitten that
+stays narrow (about kitten width near the feet, widening slowly), still standing after shutdown; 30 fps held, no log
+lines.
 
 **Tummy tank** `SpacecatSpiff_Prefab_TummyTank`: a spherical aluminium (2014) tank, outer radius 0.21 m, 4 mm wall,
 `RoleAffinity` Engine, centred on its `Mount` connector: about **42 kg MMH/NTO** and a 6 kg shell. The game fills it
