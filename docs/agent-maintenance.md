@@ -31,6 +31,10 @@ status: stable
    [Keeping the upgrade corpus current](upgrade-ksa/maintenance.md).
 8. **Verify before claiming.** Build what you touched in Release, run its checks, and say plainly what was
    not verified (in-game behaviour, other platforms).
+9. **Keep in-game verification scripted.** Every mod has `<prefix>.*` bridge commands and scenarios in
+   `mods/<id>/tests/game/scenarios/` ([adopting the harness](../harness/docs/adopting.md)). A new or changed
+   player-facing feature adds or extends the scenario that proves it, in the same change, and the mod's
+   `docs/game-tests.md` lists it; an in-game check done by hand that could be scripted is a missing scenario.
 
 # Where to write what
 

@@ -39,7 +39,8 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
    newest-first; every concept has frontmatter with `type` and `description`.
 8. **Verify, then say exactly what was verified.** Build what you touched in Release and run its checks.
    In-game behaviour needs the harness (`harness/`, `docs/test-harness.md`) and a local game; if you could not
-   run it, say so.
+   run it, say so. Every mod keeps scripted scenarios for its features, and a feature change updates them.
+   → `docs/agent-maintenance.md`
 9. **Ask before outward actions.** Pushing, publishing releases, changing repository settings or secrets, and
    registering mods in Borea need the owner's go-ahead. Pushing any branch publishes beta releases.
 10. **Every change keeps the KSA upgrade corpus current.** `docs/upgrade-ksa/` maps, per mod and per `shared/`

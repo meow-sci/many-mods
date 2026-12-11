@@ -94,8 +94,10 @@ Render internals churn fastest and are rarely complete in the changelog. For eve
   to the new build, not just bumped.
 * Build each mod in Release, run its checks (`tests/`, host-contract tools), then
   `python3 tools/release/validate-stage.py` on its stage: release ZIPs never contain game or StarMap DLLs.
-* In game: `harness/ksa-agent --mod <id> launch --build`, then `run smoke` and the mod's scenarios
-  (listed in its touchpoint map). Read the game log for patch-install failures and Vulkan validation
+* In game: `harness/ksa-agent --mod <id> launch --build`, then `run smoke` and every one of the mod's scenarios
+  (`mods/<id>/docs/game-tests.md`; the touchpoint map's "In-game acceptance" names the scenario per item).
+  A scenario that fails on the new build is either a mod break or a scenario that leaned on game behaviour
+  that changed; fix whichever it is, and turn any check you had to do by hand into a scenario step. Read the game log for patch-install failures and Vulkan validation
   errors. One game per harness instance; run mods one after another.
 
 ## 7. Record
