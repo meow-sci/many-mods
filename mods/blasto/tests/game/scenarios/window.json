@@ -39,7 +39,7 @@
     {"expect": {"path": "opened.menu.clicks", "min": 1}},
     {"expect": {"path": "opened.windowVisible", "equals": true}},
     {"log": "The console-style window: one picture per tab"},
-    {"call": "blasto.window", "params": {"fit": true, "tab": "effects"}},
+    {"call": "blasto.window", "params": {"tab": "effects"}},
     {"sleep": 0.5},
     {"shot": "window-effects", "ui": true, "hud": true},
     {"call": "blasto.window", "params": {"tab": "tuning"}},
