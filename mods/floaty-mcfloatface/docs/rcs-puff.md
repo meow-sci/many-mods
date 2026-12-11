@@ -26,7 +26,7 @@ its signal while the Require Signal rule is on keeps attitude control or only it
 buttons are greyed out then with "... has no signal ..." (`RcsPuffer.CanTranslate`), and a puff stops if the signal
 goes while it fires. A crewed Floaty pod always has full control. A vessel with no control at all
 (`ControlAuthority.None`: no crew able to fly and no powered probe core) still puffs, as before that build, because
-the harness's test vehicles spawn uncrewed.
+the harness's test vehicles spawn uncrewed; Alex confirmed on 2026-12-11 that this is intended.
 
 # Directions
 
