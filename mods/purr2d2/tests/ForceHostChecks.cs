@@ -85,7 +85,7 @@ internal static class ForceHostChecks
         MethodInfo execute = Require(typeof(Universe), nameof(Universe.ExecuteNextVehicleSolvers), typeof(double), typeof(SimStep));
         var dispatch = PatchProcessor.GetOriginalInstructions(execute);
         int prepare = dispatch.FindIndex(c => c.Calls(Require(typeof(Universe), nameof(Universe.PrepareVehicleWorkers), typeof(SimStep))));
-        int sync = dispatch.FindIndex(c => c.Calls(Require(typeof(Universe), "SyncGroundClutter")));
+        int sync = dispatch.FindIndex(c => c.Calls(Require(typeof(Universe), "SyncGroundClutter", typeof(double))));
         Check(prepare >= 0 && sync > prepare && dispatch.FindIndex(sync + 1,
             c => c.operand is MethodInfo m && m.Name == "Queue") > sync,
             "the existing settled handoff precedes native clutter synchronization and the next physics dispatch");

@@ -113,7 +113,7 @@ internal sealed partial class SaberRuntime
             || (uint)target.Key.EcotypeIndex >= (uint)ecotypes.Length) return false;
         var grid = ecotypes[target.Key.EcotypeIndex].VesselGrid;
         var center = grid.GetCellBoundingSphere(target.Key.Cell, out double cellRadius);
-        return reach.Include(center, cellRadius + grid.InstanceReach);
+        return reach.Include(center, cellRadius + grid.InstanceBounds);
     }
 
     private void ResetClutterCoverage()
