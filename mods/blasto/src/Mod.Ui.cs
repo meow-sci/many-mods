@@ -11,6 +11,10 @@ public sealed partial class Mod
     // Test-harness requests (blasto.window): open the Diagnostics header and scroll one recorded item into view on
     // the next frame the window draws.
     private bool _openDiagnostics, _fitWindow;
+
+    /// <summary>Fits the window's height to the open tab when it opens and when the tab changes.</summary>
+    private readonly ConsoleWindowFit _fit = new();
+    private int _fittedTab = -1;
     private string? _scrollTo;
 
     /// <summary>
@@ -58,24 +62,25 @@ public sealed partial class Mod
     /// </summary>
     private void DrawWindow()
     {
+        if (!_windowVisible) _fittedTab = -1; // refit when it opens again
         if (!_windowVisible || _disposed) return;
         try
         {
-            var size = ConsoleUi.InitialSize(27f, 31f);
-            var condition = ImGuiCond.FirstUseEver;
+            if (_openDiagnostics) { _tab = 2; _openDiagnostics = false; }
+            if (_requestedTab is { } requested) { _tab = requested; _requestedTab = null; }
+            if (_scrollTo != null && ControlTab.TryGetValue(_scrollTo, out int tab)) _tab = tab;
+            if (_fittedTab != _tab) { _fit.Request(); _fittedTab = _tab; }
+            var (size, condition) = _fit.Next(ConsoleUi.InitialSize(30f, 40f));
             if (_fitWindow)
             {
                 // blasto.window fit=true: the whole window inside the game window, whatever its size.
                 var viewport = ImGui.GetMainViewport();
                 ImGui.SetNextWindowPos(viewport.WorkPos + new float2(20, 20), ImGuiCond.Always);
-                size = new float2(size.X, Math.Max(300, viewport.WorkSize.Y - 40));
+                size = new float2(ConsoleUi.InitialSize(30f, 40f).X, Math.Max(300, viewport.WorkSize.Y - 40));
                 condition = ImGuiCond.Always;
                 _fitWindow = false;
             }
             else ConsoleUi.PlaceFirstUse(0.03f, 0.08f, new float2(0f, 0f));
-            if (_openDiagnostics) { _tab = 2; _openDiagnostics = false; }
-            if (_requestedTab is { } requested) { _tab = requested; _requestedTab = null; }
-            if (_scrollTo != null && ControlTab.TryGetValue(_scrollTo, out int tab)) _tab = tab;
             bool open = _windowVisible;
             if (!ConsoleStyle.BeginWindow(WindowId, "BLASTO", Signature, ref open, size,
                     ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
@@ -85,6 +90,7 @@ public sealed partial class Mod
             }
             try
             {
+                _fit.MeasureWindow();
                 ConsoleStyle.BeginBody("blasto-body");
                 ConsoleStyle.PushWidgetStyle();
                 try
@@ -104,6 +110,8 @@ public sealed partial class Mod
                         case 2: DrawDiagnostics(); break;
                         default: DrawEffects(); break;
                     }
+
+                    _fit.MeasureBody();
                 }
                 finally
                 {
