@@ -23,7 +23,7 @@
          context-pointer identity checks that require unsafe blocks. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <!-- Package runtime DLLs (Tomlyn, ModMenu.Attributes, ...) land in the output so they can be staged. -->
+    <!-- Package runtime DLLs (Tomlyn, StbImageSharp, ...) land in the output so they can be staged. -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <!-- Sources live under src/purrTTY.GameMod/; the other projects' folders sit beside this file. -->
     <EnableDefaultItems>false</EnableDefaultItems>
@@ -55,7 +55,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ModMenu.Attributes" />
     <!-- In-world terminal settings persistence (TOML), mirroring ThemeConfiguration. -->
     <!-- purrTTY ships Tomlyn 2.x in its own folder (its config API); unscience still uses the central 0.19. -->
     <PackageReference Include="Tomlyn" VersionOverride="2.3.0" />
@@ -69,11 +68,12 @@
          runtime-compiles the quad's fragment shader. All game-provided, compile-only. -->
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Logging;Brutal.Numerics;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Memory;Brutal.Collections;Brutal.ShaderC;Planet.Render.Core" />
   </ItemGroup>
+  <!-- Mods > purrTTY: the submenu inside StarMap's Mods menu (after the HostAssembly items above). -->
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 
   <!-- Distribution payload beyond the entry DLL, deps.json, mod.toml, LICENSE and ProjectReference DLLs. -->
   <ItemGroup>
     <!-- NuGet runtime dependencies shipped beside the mod (not loader-supplied). -->
-    <ModContent Include="$(TargetDir)ModMenu.Attributes.dll" />
     <ModContent Include="$(TargetDir)Tomlyn.dll" />
     <ModContent Include="$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll" />
     <!-- Managed PNG/JPEG decoder for kitty-graphics image payloads. -->

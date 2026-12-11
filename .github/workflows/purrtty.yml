@@ -23,6 +23,8 @@ on:
       - 'natives/fontstack/FontStack.props'
       - 'libs/TerminalKit/**'
       - '!libs/TerminalKit/**/*.md'
+      - 'shared/ModsMenu/**'
+      - '!shared/ModsMenu/**/*.md'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

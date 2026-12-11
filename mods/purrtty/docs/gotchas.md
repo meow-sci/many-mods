@@ -263,11 +263,13 @@ tags: [gotchas, design, threading, rendering]
     flag `true` after hiding a focused terminal — a total game-keyboard black hole until the terminal
     was shown again. `Patcher.patch()` applies each Harmony patch with its own try/catch
     (`CreateClassProcessor(type).Patch()`) and classifies them required vs optional, so one drifted
-    target can never abort the mod or block `InitializeTerminal()`; the menu fallback is a **postfix
-    on `Program.DrawProgramMenusHook()`** (KSA's empty public menu-bar extension point — called once
-    per frame for `MainViewport` right after the View menu) rather than an IL transpiler. The
+    target can never abort the mod or block `InitializeTerminal()`; the menu (Mods > purrTTY, inside
+    StarMap's Mods menu) is the shared `ModsMenu` module's **postfix on `Program.DrawProgramMenusHook()`**
+    (KSA's empty public menu-bar extension point — called inside every menu bar after the game's own
+    menus, where StarMap draws its Mods menu from a prefix), installed by `Patcher.InstallMenu` with
+    its own try/catch, rather than an IL transpiler. The
     `Harmony` instance is created lazily so a StarMap reload after `unload()` re-patches, and
-    `unload()` also resets `Patch02`'s cached ModMenu-presence probe, `Patch01`'s held-key model and
+    `unload()` also forgets the menu callback (`ModsMenu.Uninstall`), resets `Patch01`'s held-key model and
     `Patch04_MouseBindingGate`'s swallowed-button model
     (statics survive a reload without an ALC unload — any cached environment probe must be
     re-evaluated). `Patch01` gates `Program.OnKey` while a terminal is active but **must forward a

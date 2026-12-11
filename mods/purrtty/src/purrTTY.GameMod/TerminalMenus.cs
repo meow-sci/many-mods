@@ -8,10 +8,10 @@ using PurrTTY.Terminal.Ghostty;
 namespace purrTTY.GameMod;
 
 /// <summary>
-///     The purrTTY game-menu content, drawn two ways with identical results: via
-///     the <c>[ModMenuEntry]</c> attribute when the ModMenu companion mod is
-///     present (<see cref="TerminalMod.DrawMenu"/>), and via <c>Patch02</c>'s
-///     postfix on KSA's <c>Program.DrawProgramMenusHook()</c> otherwise. The
+///     The purrTTY game-menu content: the entries of Mods > purrTTY inside StarMap's
+///     Mods menu, drawn by shared/ModsMenu's postfix on KSA's
+///     <c>Program.DrawProgramMenusHook()</c> (installed by <c>Patcher.InstallMenu</c>,
+///     which also keeps an auto-hiding menu bar in use while it is open). The
 ///     static hook fields are the seam to the live <see cref="TerminalMod"/>
 ///     instance: set in <c>InitializeTerminal</c>, cleared in
 ///     <c>DisposeResources</c>, and read here every frame a menu is open.
@@ -82,7 +82,7 @@ internal static class TerminalMenus
     };
 
     /// <summary>
-    ///     Draws the shared menu content used by both ModMenu and the fallback injected menu.
+    ///     Draws the entries of Mods > purrTTY (the submenu header is drawn by shared/ModsMenu).
     /// </summary>
     internal static void DrawMenuContent()
     {

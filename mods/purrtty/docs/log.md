@@ -1,5 +1,14 @@
 # purrTTY bundle log
 
+## 2026-12-11 (Mods menu)
+
+* The purrTTY menu now always lives in StarMap's Mods menu (**Mods > purrTTY**, same entries: Toggle
+  Terminal, Toggle Hotkey, Create In-Game Terminal…, In-World Terminals…, Layouts…, New Tab, New Window,
+  Theme…, Window), drawn by the shared `ModsMenu` module. The ModMenu companion-mod integration
+  (`[ModMenuEntry]`, the `ModMenu.Attributes` package and DLL, the `ModLibrary.Find("ModMenu")` probe) and the
+  fallback top-level "purrTTY" menu (`Patch02`) are gone. Updated [Code navigation](code-navigation.md),
+  [Gotchas](gotchas.md) 21, [How-to](how-to.md) and [Overview](overview.md).
+
 ## 2026-12-11
 
 * Reviewed purrTTY against KSA 2026.12.7.6067: added [KSA 6067 compatibility review](ksa-6067-compatibility.md).

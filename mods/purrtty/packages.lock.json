@@ -14,12 +14,6 @@
         "resolved": "1.25.261109001",
         "contentHash": "FH1MRt/Tp3fbu+9qKs02YPZC5I7x5gx/1MmARdiHHAmkjklDdpIDgfwW1A3d70LbeIgx5KgMcLjzipwbquKViw=="
       },
-      "ModMenu.Attributes": {
-        "type": "Direct",
-        "requested": "[1.0.1, )",
-        "resolved": "1.0.1",
-        "contentHash": "s0ND4wIZDav1QKDdoXx+AqB90BCn4S+zvLCznkRv/KztiitNw8hNSHzBteYQiSaYGxqFJB7UX26qn0aBwqUX3Q=="
-      },
       "StarMap.API": {
         "type": "Direct",
         "requested": "[0.5.4, )",

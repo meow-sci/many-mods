@@ -2,8 +2,8 @@
 
 The final mod assembly for purrTTY — a terminal emulator mod for Kitten Space
 Agency. This project wires the terminal into the game: StarMap lifecycle hooks,
-Harmony patches (input gating, menu fallback, console capture), the top-level
-game menus, and the bundled themes/fonts.
+Harmony patches (input gating, console capture), the Mods > purrTTY menu
+(shared/ModsMenu, inside StarMap's Mods menu), and the bundled themes/fonts.
 
 Terminal emulation itself is delegated to **libghostty-vt** via the vendored
 `Ghostty.Vt` binding; the mod runs on Windows, macOS, and Linux (ConPTY /

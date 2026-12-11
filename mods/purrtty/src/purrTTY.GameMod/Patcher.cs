@@ -2,6 +2,7 @@ using HarmonyLib;
 using Brutal.GlfwApi;
 using Brutal.ImGuiApi;
 using KSA;
+using MeowSci.ModsMenu;
 using purrTTY.Display.Ghostty;
 using purrTTY.GameMod;
 using purrTTY.GameMod.InWorld;
@@ -19,7 +20,8 @@ internal static class Patcher
   // the whole mod — the old PatchAll path threw on the first failure and took
   // InitializeTerminal() down with it. Patches are classified by impact:
   //   required — input gating / typing guard; a failure degrades core function.
-  //   optional — menu fallback + console capture; a failure leaves the mod usable.
+  //   optional — console capture, in-world hooks; a failure leaves the mod usable.
+  // The menu (Mods > purrTTY) is installed separately through shared/ModsMenu, also optional.
   private static readonly Type[] s_requiredPatches =
   {
     typeof(Patch01),
@@ -29,7 +31,6 @@ internal static class Patcher
 
   private static readonly Type[] s_optionalPatches =
   {
-    typeof(Patch02),
     typeof(ConsoleWindowPrintPatch),
     // In-world quad draw injection (no-op unless the in-world feature is active).
     typeof(RenderTranslucencyPassPatch),
@@ -58,6 +59,33 @@ internal static class Patcher
     foreach (var type in s_optionalPatches)
     {
       ApplyPatch(harmony, type, required: false);
+    }
+
+    InstallMenu(harmony);
+  }
+
+  /// <summary>
+  /// Mods > purrTTY > the menu tree in <see cref="TerminalMenus.DrawMenuContent"/>, inside StarMap's Mods menu:
+  /// shared/ModsMenu postfixes KSA's empty public <c>Program.DrawProgramMenusHook()</c> (called inside each menu
+  /// bar after the game's own menus, where StarMap draws its Mods menu from a prefix). Optional like the patches
+  /// above: a failure is logged and the terminal still works from its hotkey.
+  /// </summary>
+  private static void InstallMenu(Harmony harmony)
+  {
+    if (ModsMenu.Installed)
+    {
+      return;
+    }
+
+    try
+    {
+      ModsMenu.Install(harmony, "purrTTY", TerminalMenus.DrawMenuContent,
+        static error => ModLog.Log.Error($"purrTTY: the Mods > purrTTY menu failed: {error}"));
+    }
+    catch (Exception ex)
+    {
+      ModLog.Log.Error(
+        $"purrTTY: optional Mods > purrTTY menu failed to install (the mod remains usable without it): {ex.Message}");
     }
   }
 
@@ -104,55 +132,14 @@ internal static class Patcher
     // Statics survive a StarMap reload without an ALC unload (same reason
     // m_harmony is recreated lazily above), so cached environment probes must
     // be re-evaluated by the next patch() — the mod set may have changed — and
-    // the held-key model must not carry stale entries across a reload.
-    Patch02.Reset();
+    // the held-key model must not carry stale entries across a reload. The menu
+    // forgets its callback; its postfix went with UnpatchAll above.
+    ModsMenu.Uninstall();
     Patch01.Reset();
     Patch04_MouseBindingGate.Reset();
     GizmoPassPatch.Reset();
     InWorldInputPatch.Reset();
     purrTTY.GameMod.InWorld.Display.KsaSceneOutput.Reset();
-  }
-}
-
-/// <summary>
-/// Draws the fallback "purrTTY" game menu via the <c>DrawProgramMenusHook()</c>
-/// extension point KSA calls at the end of its menu bar (right after the View
-/// menu), used only when the ModMenu companion mod is absent. A postfix on that
-/// empty public hook replaces the previous fragile IL transpiler — no opcode
-/// pattern matching to drift.
-/// </summary>
-[HarmonyPatch(typeof(KSA.Program), nameof(KSA.Program.DrawProgramMenusHook))]
-static class Patch02
-{
-  private static bool? s_isModMenuEnabled;
-
-  /// <summary>Drops the cached ModMenu-presence probe (called on unload; see Patcher.unload).</summary>
-  internal static void Reset() => s_isModMenuEnabled = null;
-
-  [HarmonyPostfix]
-  public static void Postfix()
-  {
-    if (IsModMenuEnabled())
-    {
-      return;
-    }
-
-    if (ImGuiHelper.BeginMenu("purrTTY"))
-    {
-      // Keep the (possibly auto-hidden) menu bar shown while our menu is open.
-      // KSA 5402 made IGameViewport.MenuBarInUse read-only; the setter lives on the
-      // public IGameViewportLifecycle interface (same call KSA's DrawMenuBar makes).
-      ((IGameViewportLifecycle)Program.MainViewport).SetMenuBarInUse(true);
-
-      TerminalMenus.DrawMenuContent();
-
-      ImGui.EndMenu();
-    }
-  }
-
-  private static bool IsModMenuEnabled()
-  {
-    return s_isModMenuEnabled ??= ModLibrary.Find("ModMenu") is not null;
   }
 }
 

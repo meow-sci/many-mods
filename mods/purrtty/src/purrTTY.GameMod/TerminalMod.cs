@@ -10,7 +10,6 @@ using purrTTY.GameMod.InWorld;
 using purrTTY.GameMod.Layouts;
 using purrTTY.GameMod.Layouts.UI;
 using purrTTY.GameMod.UI;
-using ModMenu;
 using float2 = Brutal.Numerics.float2;
 using float4 = Brutal.Numerics.float4;
 
@@ -19,8 +18,8 @@ namespace purrTTY.GameMod;
 /// <summary>
 ///     KSA game mod for purrTTY terminal emulator.
 ///     Provides multi-window, multi-tab terminal sessions toggled with a
-///     configurable hotkey and driven from the top-level game menus
-///     (menu content lives in <see cref="TerminalMenus"/>; this class owns
+///     configurable hotkey and driven from Mods > purrTTY in StarMap's Mods menu
+///     (menu content lives in <see cref="TerminalMenus"/>, installed by <c>Patcher</c>; this class owns
 ///     lifecycle, the toggle hotkey, and the settings modals).
 /// </summary>
 [StarMapMod]
@@ -61,12 +60,6 @@ public class TerminalMod
     ///     Gets a value indicating whether the mod should be unloaded immediately.
     /// </summary>
     public bool ImmediateUnload => false;
-
-    [ModMenuEntry("purrTTY")]
-    public static void DrawMenu()
-    {
-        TerminalMenus.DrawMenuContent();
-    }
 
     /// <summary>
     ///     Called after every game frame, also while the game UI is hidden (F2), when
