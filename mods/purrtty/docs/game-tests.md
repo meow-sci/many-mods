@@ -98,8 +98,10 @@ the text and suggestions after typing, the focus ring moved after the Tabs, and 
 Without kb on the PATH the placement checks fail. On Windows kb draws only on the bundled ConPTY ([gotchas](gotchas.md),
 45): on the system's, `kb doctor` finds neither kitty graphics nor sixel.
 
-The harness game reads your real purrTTY config (`~/Documents/My Games/Kitten Space Agency/.purrTTY/`): with
-a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later
+Since 2026-12-11 the config is read from the game's user-data folder (`Constants.DocumentsFolderPath`), which
+StarMap's `-InstancePath` moves into the harness instance (`.harness/instances/<name>/.purrTTY/`), so harness runs
+start from default settings and never touch the player's own `Documents/My Games/Kitten Space Agency/.purrTTY/`.
+With a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later
 pictures. That is the theme, not a drawing fault.
 
 Kitty last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949: all 112 steps passed in two consecutive runs in one game

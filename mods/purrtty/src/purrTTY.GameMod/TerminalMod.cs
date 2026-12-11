@@ -314,8 +314,9 @@ public class TerminalMod
     {
         try
         {
-            var myDocuments = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            var productionConfigRoot = Path.Combine(myDocuments, "My Games", "Kitten Space Agency");
+            // The game's own user-data folder: StarMap's -InstancePath (the test harness's separate instance)
+            // redirects it, so harness runs keep their config out of the player's Documents folder.
+            var productionConfigRoot = KSA.Constants.DocumentsFolderPath;
 
             ThemeConfiguration.OverrideConfigDirectory = productionConfigRoot;
 
