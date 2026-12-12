@@ -83,37 +83,71 @@ internal static class DishPartMenu
         return true;
     }
 
+    /// <summary>The game's own two-column rows, so that the controls line up with the Power Switch below them.</summary>
     private static void Draw(DishController controller, Dish dish)
     {
         DrawnFrames++;
+        ReserveWidth();
+        ImGuiHelper.BeginColumns(2);
+        try
+        {
+            ModeRow(controller, dish);
+            if (dish.Mode == DishMode.Manual) ManualRows(controller, dish);
+            ImGuiHelper.Draw2ColumnTextWidget("Dish:"u8, DishWindow.Doing(dish));
+        }
+        finally
+        {
+            ImGuiHelper.EndColumns();
+        }
+    }
+
+    /// <summary>
+    /// Menu and window are as wide as their contents, and columns only share that width out. An empty item makes room
+    /// for the mode switch in half of it; without one its three labels touch and the game's own rows are cut short.
+    /// </summary>
+    private static void ReserveWidth()
+    {
+        float2 corner = ImGui.GetCursorScreenPos();
+        float spacing = ImGui.GetStyle().ItemSpacing.X;
+        float segment = ImGui.CalcTextSize("Manual"u8).X + 2f * ConsoleWidgets.ComboTextPaddingPx;
+        ImGui.Dummy(new float2(2f * (DishWindow.ModeLabels.Length * segment + 2f * spacing), 0f));
+        ImGui.SetCursorScreenPos(corner);
+    }
+
+    private static void ModeRow(DishController controller, Dish dish)
+    {
+        ImGui.Text("Mode"u8);
+        ImGui.NextColumn();
         float2 corner = ImGui.GetCursorScreenPos();
         float width = ConsoleStyle.ContentAvailWidth(), height = ConsoleStyle.FrameHeightPx;
         int picked = ConsoleWidgets.Segmented("the-dish-part-mode", DishWindow.ModeLabels, (int)dish.Mode);
+        // The switch takes back the spacing under it; the rows around it have theirs.
+        ImGui.SetCursorScreenPos(corner);
+        ImGui.Dummy(new float2(width, height));
+        ImGui.NextColumn();
         for (int i = 0; i < DishWindow.ModeLabels.Length; i++)
             Track(DishWindow.ModeLabels[i],
                 corner + new float2(width * (i + 0.5f) / DishWindow.ModeLabels.Length, height * 0.5f));
         if (picked >= 0 && picked != (int)dish.Mode) controller.SetMode(dish, (DishMode)picked);
-
-        if (dish.Mode == DishMode.Manual)
-        {
-            float azimuth = (float)(dish.Manual.Azimuth / DishPointing.DegreesToRadians);
-            float zenith = (float)(dish.Manual.Zenith / DishPointing.DegreesToRadians);
-            bool changed = ImGui.SliderFloat("Azimuth"u8, ref azimuth, 0f, 360f, "%.0f deg"u8, ImGuiSliderFlags.AlwaysClamp);
-            TrackItem("Azimuth");
-            changed |= ImGui.SliderFloat("Zenith angle"u8, ref zenith, 0f, (float)DishPointing.MaxZenithDegrees,
-                "%.0f deg"u8, ImGuiSliderFlags.AlwaysClamp);
-            TrackItem("Zenith");
-            if (changed)
-                controller.PointAt(dish, new DishAngles(Math.Min(azimuth, 359.999f) * DishPointing.DegreesToRadians,
-                    zenith * DishPointing.DegreesToRadians));
-        }
-        ImGui.Text(DishWindow.Doing(dish));
     }
 
-    /// <summary>A slider's middle; its item also covers the label behind it.</summary>
-    private static void TrackItem(string key)
-        => Track(key, ImGui.GetItemRectMin()
-            + new float2(ImGui.CalcItemWidth(), ImGui.GetItemRectSize().Y) * 0.5f);
+    private static void ManualRows(DishController controller, Dish dish)
+    {
+        float azimuth = (float)(dish.Manual.Azimuth / DishPointing.DegreesToRadians);
+        float zenith = (float)(dish.Manual.Zenith / DishPointing.DegreesToRadians);
+        bool changed = ImGuiHelper.DrawSliderFloat("Azimuth"u8, ref azimuth, false, 0f, 360f, "%.0f deg", "",
+            ImGuiSliderFlags.AlwaysClamp);
+        TrackItem("Azimuth");
+        changed |= ImGuiHelper.DrawSliderFloat("Zenith angle"u8, ref zenith, false, 0f,
+            (float)DishPointing.MaxZenithDegrees, "%.0f deg", "", ImGuiSliderFlags.AlwaysClamp);
+        TrackItem("Zenith");
+        if (changed)
+            controller.PointAt(dish, new DishAngles(Math.Min(azimuth, 359.999f) * DishPointing.DegreesToRadians,
+                zenith * DishPointing.DegreesToRadians));
+    }
+
+    /// <summary>The middle of the slider just drawn: the label is an item of its own.</summary>
+    private static void TrackItem(string key) => Track(key, (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * 0.5f);
 
     private static void Track(string key, float2 center) => UiPoints[key] = center - ImGui.GetMainViewport().Pos;
 }

@@ -3,7 +3,7 @@ type: Design
 title: Steering
 description: What a dish points at, the modes, the limit, the motors, the flight stow rule, when poses and colliders are refreshed, the editor, and what a save keeps.
 tags: [steering, comms, saves, the-dish]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T23:00:00Z }
+generated: { by: claude-code, at: 2026-12-11T23:00:00Z }
 status: stable
 ---
 
@@ -33,9 +33,10 @@ The range stays the game's, the same in every direction: pointing is for show.
 # Where the player sets it
 
 On the part, as a stock deployable does: its right-click menu and its details window show Track, Stow and Manual (with
-the azimuth and zenith sliders) right after "Control From Here", where stock Deploy and Retract are drawn. The Mods
-window has the same controls for any dish, plus the link and the speed option. Both call the same two methods of
-`DishController`, and neither asks for signal or power, as stock deployables do not.
+the azimuth and zenith sliders) right after "Control From Here", where stock Deploy and Retract are drawn, in the
+game's own two columns so that they line up with the Power Switch. The Mods window has the same controls for any dish,
+plus the link and the speed option; its rows are the same in every mode, so nothing jumps. Both call the same two
+methods of `DishController`, and neither asks for signal or power, as stock deployables do not.
 
 # Flight stow
 

@@ -6,7 +6,7 @@ tags: [ksa, upgrade, the-dish, parts, comms, vehicles, physics, editor, saves, u
 resource: ../../../mods/the-dish/
 verified_build: 2026.12.7.6067
 verified_how: [compile, host-checks, in-game]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T23:30:00Z }
+generated: { by: claude-code, at: 2026-12-11T23:30:00Z }
 status: stable
 ---
 
@@ -34,7 +34,7 @@ python3 mods/the-dish/tools/check-stage.py artifacts/stage/the-dish
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
 for f in Universe Vehicle VehicleProperties Part PartTree Antenna CommsNetwork CommsSignal CommsHop ColliderModule \
          ConstraintSim PhysicsBubble KeyframeAnimationModule SolarTracker LightModule PowerConsumer Battery \
-         UncompressedSave VehicleEditor ConsoleStyle ConsoleWidgets; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
+         UncompressedSave VehicleEditor ConsoleStyle ConsoleWidgets ImGuiHelper; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 rg -n 'TotalVolume' $N                                  # written only by VehicleProperties.RecomputeAerodynamicProperties?
 rg -n 'RecomputeAerodynamicProperties\(' $N             # called only under Vehicle.UpdateAfterPartTreeModification?
 rg -n 'ShowControlFromHereItem\(|\.ShowContextMenu\(' $N/Part.cs   # still just before the KeyframeAnimationModule loop
@@ -78,6 +78,7 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `assets/TheDish.xml` | `MeshAtlas` (render and host-only collision glb, `_VM` and `_ColMesh_` naming), `Texture`, `PbrMaterial`, `PartModel`, `MeshView`, `Collider` / `ConvexHull`, `EditorTagDef` (`RootPartWhitelist`, `FaceSnapBlacklist`), `Connector`, `ThumbnailRotation`, `CustomMass` / `MassSpecificInertia`, `CrashTolerance`, `Battery`, `PowerConsumer` (`LightSwitch`), `RadiationShield` | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `SubPartTemplate.cs`, `MeshAtlasFileReference.cs`, `Content/Core/*GameData.xml` | content errors at load, part missing | high |
+| `assets/TheDish.xml` (`Emissive`) | `PbrMaterial` emissive map, added while `Part.IsLightSwitchedOff` is false; a `HasStatusLight` consumer on the part would recolour it | xml-schema, shader | `decomp/KSA/PartTreeRenderData.cs` (`ComputeOwnerDynamicState`), `Content/Core/Shaders/Mesh/MeshIndirect.frag` | windows dark, tinted or always lit | low |
 | `assets/TheDish.xml` (`Light`) | `LightModule` point lights on the `FocusCabin` sub-part | xml-schema | `decomp/KSA/LightModule.cs` | wrong-draw | low |
 
 ## Part menu and details window
@@ -86,6 +87,7 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 |---|---|---|---|---|---|
 | `src/Ui/DishPartMenu.cs:AfterControlFromHere` | `Part.ShowControlFromHereItem(Vehicle, Part, Connector)` (arguments `part`, `connector` by name): the item just before the stock Deploy / Retract buttons | harmony-postfix | `decomp/KSA/Part.cs` (`ShowContextMenu`), `KeyframeAnimationModule.cs` | patch-install (logged, optional) | medium |
 | `src/Ui/DishPartMenu.cs:AfterMenu` | `Part.ShowContextMenu(Vehicle, Vehicle)`: called for the right-click menu and the details window alike, inside the console widget style; fallback for craft that are not flown | harmony-postfix | `decomp/KSA/Part.cs` (`OnDrawUi`) | patch-install (logged, optional) | medium |
+| `src/Ui/DishPartMenu.cs:Draw` | `ImGuiHelper.BeginColumns` / `EndColumns`, `DrawSliderFloat` (label, next column, full-width slider as the last item), `Draw2ColumnTextWidget`, `ConsoleWidgets.Segmented` (fills the column, takes back the spacing under it); has to line up with `PowerConsumer.DrawSwitchControls`. Menu and window size themselves to their contents, so `ReserveWidth` widens them | imgui | `decomp/KSA/ImGuiHelper.cs`, `ConsoleWidgets.cs`, `PowerConsumer.cs`, `Part.cs` (`OnDrawUi`) | compile, controls out of line or cut short, harness click points off | low |
 
 ## Vehicle editor
 
@@ -104,7 +106,7 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `src/Ui/DishWindow.cs` | `ConsoleStyle`, `ConsoleWidgets.Segmented` / `SliderFloat` / `BeginRow`, `DistanceReference.ToNearest`, through [shared ConsoleUi](shared.md) | imgui | `decomp/KSA/ConsoleStyle.cs`, `ConsoleWidgets.cs` | compile, wrong-draw | low |
+| `src/Ui/DishWindow.cs` | `ConsoleStyle`, `ConsoleWidgets.Segmented` / `SliderFloat` / `BeginRow` / `RowMin` (slider and switch leave the cursor higher than `ValueText`; `EndControlRow` evens the rows out), `DistanceReference.ToNearest`, through [shared ConsoleUi](shared.md) | imgui | `decomp/KSA/ConsoleStyle.cs`, `ConsoleWidgets.cs` | compile, wrong-draw | low |
 | `src/Game/DishProfiler.cs` | [shared GameProfiler](shared.md) rows `TheDish.Update`, `TheDish.Window` | typed-call | `decomp/KSA/Profiler.cs` | silent-inert | low |
 | `src/Mod.cs` | StarMap `[StarMapAllModsLoaded]`, `[StarMapAfterGui]`, `[StarMapUnload]`, `IModMenuService` | lifecycle | `repos/starmap` | compile | low |
 
@@ -119,7 +121,7 @@ deploy, robotics or hinge (a stock rotating part would replace the posing), ligh
 * `steering`: it turns, keeps its pivot, obeys the part's own controls, survives a save and the editor.
 * `bowl`: a craft lying in it follows when it tips. `pair`: two on a craft, one scaled.
 * `comms`: it tracks a station and a relayed craft. `launch`: it rides the default rocket and stows itself.
-* By eye: the editor icon is upright, the red lights show at night (`beauty`, last picture).
+* By eye: the editor icon is upright, the red lights and the tower's windows show at night (`beauty`, last picture).
 
 # Upgrade history
 

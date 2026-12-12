@@ -27,7 +27,6 @@ internal sealed class DishWindow
     private Dish? _selected;
     private Vehicle? _flown;
     private bool _hadDish;
-    private DishMode _shownMode;
     private long _textAt;
     private string _azimuth = "", _zenith = "", _target = "", _status = "", _via = "", _hops = "", _range = "",
         _relaying = "", _battery = "", _footer = "";
@@ -113,9 +112,8 @@ internal sealed class DishWindow
         _flown = flown;
         if (!ReferenceEquals(before, _selected)) _textAt = 0;
         bool has = _selected != null;
-        if (has != _hadDish || (_selected != null && _selected.Mode != _shownMode)) _fit.Request();
+        if (has != _hadDish) _fit.Request();
         _hadDish = has;
-        if (_selected != null) _shownMode = _selected.Mode;
     }
 
     private void DrawDish(Dish dish)
@@ -143,25 +141,27 @@ internal sealed class DishWindow
         }
         else ConsoleUi.Readout("Vessel", dish.Vehicle.Id);
 
+        ConsoleWidgets.BeginRow("Mode");
         float2 corner = ImGui.GetCursorScreenPos();
         float width = ConsoleStyle.ContentAvailWidth(), height = ConsoleStyle.FrameHeightPx;
         int picked = ConsoleWidgets.Segmented("the-dish-mode", ModeLabels, (int)dish.Mode);
         for (int i = 0; i < ModeLabels.Length; i++)
             Track(ModeLabels[i], corner + new float2(width * (i + 0.5f) / ModeLabels.Length, height * 0.5f));
+        EndControlRow();
         if (picked >= 0 && picked != (int)dish.Mode)
         {
             _controller.SetMode(dish, (DishMode)picked);
             _textAt = 0;
         }
-        ConsoleUi.Gap();
 
+        // The same rows in every mode, so nothing below them moves when the mode changes.
         if (dish.Mode == DishMode.Manual) DrawManual(dish);
         else
         {
             ConsoleUi.Readout("Azimuth", _azimuth);
             ConsoleUi.Readout("Zenith angle", _zenith);
-            if (dish.Mode == DishMode.Track) ConsoleUi.Readout("Target", _target);
         }
+        ConsoleUi.Readout("Target", dish.Mode == DishMode.Track ? _target : "-");
         bool real = _controller.RealParkesSpeed;
         if (ConsoleUi.CheckboxRow("Real Parkes speed", "the-dish-real", ref real, "24 deg/min round, 10 deg/min tilt."))
             _controller.RealParkesSpeed = real;
@@ -184,15 +184,26 @@ internal sealed class DishWindow
         bool changed = ConsoleWidgets.SliderFloat("the-dish-az", ref azimuth, 0f, 360f, _azimuth, "360.0 deg",
             pending: dish.Drive.IsMoving);
         Track("Azimuth");
-        ConsoleWidgets.EndRow();
+        EndControlRow();
         ConsoleWidgets.BeginRow("Zenith angle");
         changed |= ConsoleWidgets.SliderFloat("the-dish-ze", ref zenith, 0f, (float)DishPointing.MaxZenithDegrees, _zenith,
             "360.0 deg", pending: dish.Drive.IsMoving);
         Track("Zenith");
-        ConsoleWidgets.EndRow();
+        EndControlRow();
         if (!changed) return;
         _controller.PointAt(dish, new DishAngles(Math.Min(azimuth, 359.999f) * DishPointing.DegreesToRadians,
             zenith * DishPointing.DegreesToRadians));
+    }
+
+    /// <summary>
+    /// Ends a row as high as a readout. The game's slider and its segmented switch leave the cursor higher than its value
+    /// text does, which would make their rows shorter.
+    /// </summary>
+    private static void EndControlRow()
+    {
+        ImGui.SetCursorScreenPos(ConsoleWidgets.RowMin);
+        ImGui.Dummy(new float2(0f, ConsoleStyle.FrameHeightPx));
+        ConsoleWidgets.EndRow();
     }
 
     private void BuildTexts(Dish dish)
