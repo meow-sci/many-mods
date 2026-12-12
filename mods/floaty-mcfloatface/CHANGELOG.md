@@ -2,6 +2,14 @@
 
 Stable releases of `floaty-mcfloatface`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.48.0 (2026-12-12)
+
+Changes since [`floaty-mcfloatface-1.35.0`](https://github.com/meow-sci/many-mods/compare/floaty-mcfloatface-1.35.0...floaty-mcfloatface-1.48.0).
+
+### Fixes
+
+- RCS puff buttons respect the comms signal rule on KSA 2026.12.7.6067 (3a1dc20)
+
 ## 1.35.0 (2026-12-11)
 
 First release of this mod from the many-mods repository.
