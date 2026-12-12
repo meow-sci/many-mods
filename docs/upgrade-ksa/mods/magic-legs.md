@@ -12,7 +12,7 @@ status: stable
 
 # Summary
 
-Magic Legs has no code. `assets/MagicLegs.xml` patches `CrashTolerance` onto the stock part
+Magic Legs has no code and does not need StarMap. `assets/MagicLegs.xml` patches `CrashTolerance` onto the stock part
 `CoreLandingA_Prefab_MediumLandingLegA` (65 MPa; the game derives 13.65 MPa when the attribute is absent). If the part's id
 changes the mod goes inert and the game logs a content error. If the game changes how contact load is computed, nothing
 errors: the legs become too strong or too weak. That is the riskiest seam, and only drop tests show it.
