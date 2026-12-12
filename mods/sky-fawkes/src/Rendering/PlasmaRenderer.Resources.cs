@@ -25,7 +25,7 @@ internal sealed unsafe partial class PlasmaRenderer
     /// <summary>The compute passes, in the order of their shaders in <see cref="ShaderIds"/>.</summary>
     private enum Pass
     {
-        Noise, Seed, Solid, Walls, Step, Field, Bricks, Pick, Emitters, Passes,
+        Noise, Seed, Solid, Walls, Step, Field, Bricks, Pick, Emitters, Streams, Passes,
     }
 
     private enum Draws
@@ -38,7 +38,7 @@ internal sealed unsafe partial class PlasmaRenderer
     [
         "SkyFawkes_GasNoise_Comp", "SkyFawkes_GasSeed_Comp", "SkyFawkes_GasSolid_Comp", "SkyFawkes_GasWalls_Comp",
         "SkyFawkes_GasStep_Comp", "SkyFawkes_GasField_Comp", "SkyFawkes_GasBricks_Comp", "SkyFawkes_GasPick_Comp",
-        "SkyFawkes_GasEmitters_Comp",
+        "SkyFawkes_GasEmitters_Comp", "SkyFawkes_GasStreams_Comp",
         "SkyFawkes_Glow_Vert", "SkyFawkes_Glow_Frag", "SkyFawkes_GlowJoin_Vert", "SkyFawkes_GlowJoin_Frag",
         "SkyFawkes_Streamer_Vert", "SkyFawkes_Streamer_Frag", "SkyFawkes_Spark_Vert", "SkyFawkes_Spark_Frag",
     ];

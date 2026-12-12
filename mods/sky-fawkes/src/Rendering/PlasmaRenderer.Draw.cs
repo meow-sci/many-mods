@@ -28,7 +28,7 @@ internal sealed unsafe partial class PlasmaRenderer
     private const float SparkFullPixels = 60f;
 
     /// <summary>Vertices of one streamer, one spark and the box round the gas.</summary>
-    private const int StreamerVertices = 72, SparkVertices = 6, BoxVertices = 36;
+    private const int StreamerVertices = 144, SparkVertices = 6, BoxVertices = 36;
 
     /// <summary>One craft that is in sight of the view being recorded.</summary>
     private struct ViewCraft

@@ -5,6 +5,7 @@
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "skyfawkes.settings", "params": { "reset": true } },
     { "call": "time.set", "params": { "speed": 1 } },
+    { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
 
     { "log": "above the atmosphere: nothing glows" },
     { "call": "vehicle.place", "params": { "body": "Earth", "latitude": 0, "localSolarTime": 0, "altitude": 300000, "speed": 7700, "flightPathAngle": 0, "attitude": "retrograde", "hold": "state" } },

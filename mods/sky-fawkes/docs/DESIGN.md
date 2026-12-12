@@ -40,7 +40,7 @@ recordings, is in [reference/reentry-footage.md](reference/reentry-footage.md).
 | Shock layer | The hot, dense gas the solver piles up where the craft meets the air. White-hot at its core, the gas's colour toward its edge | `Glow.frag` |
 | Trail | Gas that was ionised at the hull, still glowing as the flow carries it back, broken into filaments by noise. Behind the box it runs on downstream as long as the trail setting says | `Glow.frag` |
 | Hull glow | The scene's surfaces inside the box, tinted where the hot layer presses on them | `Glow.frag` |
-| Streamers | Ribbons from points on the hull where it turns away from the flow, far back along the trail | `Streamer.vert/.frag` |
+| Streamers | Ribbons that leave the craft where the gas does, follow it round the craft and run far back along the trail | `Streamer.vert/.frag` |
 | Sparks | Burning specks shed from the hottest parts | `Spark.vert/.frag` |
 | Glare | A soft glow round a craft too small to make out | first instance of the sparks |
 
@@ -59,6 +59,12 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   27 cells round each cell, the nearer the more, over gas cells only.
 - **The layer runs into the trail without a seam.** Trail gas takes the layer's colour while it is nearly as hot, and
   each streamer rises out of the gas over its own distance.
+- **Streamers go where the gas goes.** `GasStreams.comp` starts at hull points that meet the airflow, at random depths
+  of the hot layer, and follows the gas along the hull until its pressure has dropped to 0.4 of the highest on the way:
+  the rim of a heat shield, the edge of a booster or of a torn-off part. That is where a ribbon begins; its path goes on
+  through the solved velocities for a box's length (24 places), out with the glow's edge and in again. Nothing starts on
+  the lee side. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's ribbons to 0.55 of
+  their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it.
 - **Deep gas rolls off** toward `MOST_GLOW` instead of burning out, and keeps its hue.
 - **Glow and opacity are apart.** What the gas hides of the scene is a depth of its own (`clear`), so a trail can be made
   to cover clouds without getting brighter.
@@ -86,6 +92,7 @@ Entry stages are `Assets/Shaders/*.comp|vert|frag`, declared in `Assets/sky-fawk
 | `GasPick.comp`, `GasEmitters.comp` | A new shape: 512 points on the hull, in assembly axes |
 | `GasSolid.comp`, `GasWalls.comp` | Which cells the craft fills, and for each cell which neighbours are walls |
 | `GasStep.comp` | One step of the solver |
+| `GasStreams.comp` | The paths of the streamers, whenever the gas was solved |
 | `GasField.comp`, `GasBricks.comp` | What the drawing samples, and the maximum over 4x4x4 cells for skipping empty air |
 | `Glow.vert/.frag` | Marches a craft's box at half resolution |
 | `GlowJoin.vert/.frag` | Lays that over the view |
@@ -452,6 +459,8 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
 
 - At 2.2 radii quality Low takes 0.10 and High 0.24. The whole frame (about 3 ms) grew by 0.04 to 0.23 ms with the
   plasma on, medians of two or three alternations; it drifts by about 0.2 by itself.
+- Streamers alone, `low` profile, 2.2 radii: the launcher 0.016, the capsule 0.039 (0.007 and 0.015 while they started
+  all over the lee side). Solving with their paths took 0.54 and 0.59 ms in that run.
 - Solving a box of 96 takes 0.66 ms a frame while it lasts, four or five seconds after a craft starts to glow, changes
   shape or turns far. Three pieces at once, just apart: 0.18 glow, 0.35 to 0.42 gas. The station: 0.12 to 0.18 settled.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600

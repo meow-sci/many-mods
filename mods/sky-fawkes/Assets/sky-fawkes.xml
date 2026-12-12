@@ -8,6 +8,7 @@
   <Shader Id="SkyFawkes_GasBricks_Comp" Path="Assets/Shaders/GasBricks.comp" />
   <Shader Id="SkyFawkes_GasPick_Comp" Path="Assets/Shaders/GasPick.comp" />
   <Shader Id="SkyFawkes_GasEmitters_Comp" Path="Assets/Shaders/GasEmitters.comp" />
+  <Shader Id="SkyFawkes_GasStreams_Comp" Path="Assets/Shaders/GasStreams.comp" />
   <Shader Id="SkyFawkes_Glow_Vert" Path="Assets/Shaders/Glow.vert" />
   <Shader Id="SkyFawkes_Glow_Frag" Path="Assets/Shaders/Glow.frag" />
   <Shader Id="SkyFawkes_GlowJoin_Vert" Path="Assets/Shaders/GlowJoin.vert" />

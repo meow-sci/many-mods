@@ -166,6 +166,9 @@ public static class LookTuning
     /// <summary>Points on the hull that streamers and sparks start from.</summary>
     public const int SurfacePoints = 512;
 
+    /// <summary>Places along the path of a streamer. Sync with STREAM_POINTS in Content/SkyFawkes/Streams.glsl.</summary>
+    public const int StreamPoints = 24;
+
     // How much of those radiances the gas gives off over its depth, per body radius of it: the box's cells differ in
     // size from craft to craft and with the distance, and the glow must not.
 
@@ -174,7 +177,7 @@ public static class LookTuning
     public const float TrailGlow = 0.18f;
 
     /// <summary>Radiance of a streamer's root over the shock layer's, and of a spark's head.</summary>
-    public const float StreamerGlow = 0.15f;
+    public const float StreamerGlow = 0.075f;
 
     public const float SparkGlow = 0.5f;
 

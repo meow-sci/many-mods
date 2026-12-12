@@ -1,6 +1,8 @@
 #ifndef SKY_FAWKES_GAS_GLSL
 #define SKY_FAWKES_GAS_GLSL
 
+#extension GL_GOOGLE_include_directive : require
+
 // Sky Fawkes - the gas round one craft, as the compute passes see it.
 // A box of cubic cells aligned with the airflow (+z is downstream) holds the state of a compressible gas. Lengths are
 // in cells, velocities in flight speeds and densities in free-stream densities, so the state survives a change of
@@ -10,7 +12,7 @@
 layout(push_constant) uniform GasPush
 {
     // Rows of a transform from this box's cells (dot(row, vec4(cell, 1))): to the voxel grid for the solid pass, to
-    // the cells of another box for the seed pass. The emitter passes read the first as the voxel grid's origin and cell size.
+    // the cells of another box for the seed pass; for the streams pass from assembly axes (m) to this box's cells. The emitter passes read the first as the voxel grid's origin and cell size.
     vec4 fromCellX;
     vec4 fromCellY;
     vec4 fromCellZ;
@@ -55,6 +57,11 @@ layout(std430, set = 0, binding = 6) buffer StatsBuffer
     uint emitterCount;
     uint quietCells;        // cells of undisturbed air, which a step skips
 } stats;
+
+// The paths of the streamers: STREAM_POINTS places a path, in cells; the w of the first is how strongly it is shed.
+layout(std430, set = 0, binding = 7) buffer StreamBuffer { vec4 streams[]; };
+
+#include "Streams.glsl"
 
 struct Gas
 {

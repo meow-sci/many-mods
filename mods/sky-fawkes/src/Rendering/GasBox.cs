@@ -11,7 +11,7 @@ using SkyFawkes.Physics;
 namespace SkyFawkes.Rendering;
 
 /// <summary>The GPU memory of one box of gas: the solver's state, which cells are solid, the field the drawing samples,
-/// the surface points, and the descriptor sets of both sides.</summary>
+/// the surface points, the streamers' paths, and the descriptor sets of both sides.</summary>
 internal sealed class GasBox : IDisposable
 {
     /// <summary>Bytes a cell: two halves of 16 of state, 4 of solid flags, 8 of field, and the bricks.</summary>
@@ -20,7 +20,7 @@ internal sealed class GasBox : IDisposable
     private const int StatisticsWords = 8;
 
     private readonly RenderImage _field, _bricks;
-    private readonly BufferEx _state, _solid, _picks, _emitters, _statistics;
+    private readonly BufferEx _state, _solid, _picks, _emitters, _streams, _statistics;
     private readonly MappedMemory _statisticsMemory;
     private readonly DescriptorPoolEx _computePool, _drawPool;
 
@@ -37,6 +37,7 @@ internal sealed class GasBox : IDisposable
         _solid = Storage(renderer, "Sky Fawkes gas walls", ByteSize.Of<uint>(count));
         _picks = Storage(renderer, "Sky Fawkes surface picks", ByteSize.Of<uint>(LookTuning.SurfacePoints), VkBufferUsageFlags.TransferDstBit);
         _emitters = Storage(renderer, "Sky Fawkes surface points", ByteSize.Of<Vector4>(2 * LookTuning.SurfacePoints));
+        _streams = Storage(renderer, "Sky Fawkes streamer paths", ByteSize.Of<Vector4>(LookTuning.StreamPoints * LookTuning.SurfacePoints));
         _statistics = renderer.Allocator.CreateBuffer(new BufferEx.CreateInfo
         {
             Name = "Sky Fawkes gas statistics",
@@ -52,17 +53,19 @@ internal sealed class GasBox : IDisposable
         Span<VkDescriptorImageInfo> images = stackalloc VkDescriptorImageInfo[2];
         images[0] = new VkDescriptorImageInfo { ImageView = _field.ImageView, ImageLayout = VkImageLayout.General };
         images[1] = new VkDescriptorImageInfo { ImageView = _bricks.ImageView, ImageLayout = VkImageLayout.General };
-        Span<VkDescriptorBufferInfo> buffers = stackalloc VkDescriptorBufferInfo[5];
+        Span<VkDescriptorBufferInfo> buffers = stackalloc VkDescriptorBufferInfo[6];
         buffers[0] = Whole(_state);
         buffers[1] = Whole(_solid);
         buffers[2] = Whole(_picks);
         buffers[3] = Whole(_emitters);
         buffers[4] = Whole(_statistics);
+        buffers[5] = Whole(_streams);
         Utils.WriteDescriptorSets(ComputeSet, images, default, default, default, buffers, renderer);
 
         counts = DrawBindings;
         _drawPool = Utils.CreateDescriptorPool(renderer, new Span<Utils.BindingCounts>(ref counts));
         DrawSet = renderer.Device.AllocateDescriptorSet(_drawPool, drawLayout);
+        (buffers[0], buffers[1]) = (Whole(_emitters), Whole(_streams));
         images[0] = new VkDescriptorImageInfo
         {
             ImageView = _field.ImageView, ImageLayout = VkImageLayout.ShaderReadOnlyOptimal, Sampler = Program.LinearClampedSampler,
@@ -71,13 +74,13 @@ internal sealed class GasBox : IDisposable
         {
             ImageView = _bricks.ImageView, ImageLayout = VkImageLayout.ShaderReadOnlyOptimal, Sampler = Program.PointClampedSampler,
         };
-        Utils.WriteDescriptorSets(DrawSet, default, images, default, default, buffers.Slice(3, 1), renderer);
+        Utils.WriteDescriptorSets(DrawSet, default, images, default, default, buffers[..2], renderer);
     }
 
     /// <summary>Set 0 of the compute passes (Gas.glsl) and set 1 of the draws (GlowBox.glsl).</summary>
-    internal static Utils.BindingCounts ComputeBindings => new() { StorageImages = 2, StorageBuffers = 5 };
+    internal static Utils.BindingCounts ComputeBindings => new() { StorageImages = 2, StorageBuffers = 6 };
 
-    internal static Utils.BindingCounts DrawBindings => new() { ImageSamplers = 2, StorageBuffers = 1 };
+    internal static Utils.BindingCounts DrawBindings => new() { ImageSamplers = 2, StorageBuffers = 2 };
 
     internal int Cells { get; }
 
@@ -127,6 +130,7 @@ internal sealed class GasBox : IDisposable
         _solid.Dispose();
         _picks.Dispose();
         _emitters.Dispose();
+        _streams.Dispose();
         _statistics.Dispose();
         _computePool.Dispose();
         _drawPool.Dispose();

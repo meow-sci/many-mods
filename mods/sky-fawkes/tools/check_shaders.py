@@ -779,7 +779,8 @@ def check_structs(root: Path, report: Reporter) -> dict[str, list[GlslMember]]:
 def check_shared_values(root: Path, report: Reporter) -> None:
     sources = {path.name: strip_c_comments(path.read_text(encoding="utf-8")) for path in (root / SHADER_DIR).rglob("*.*")}
     push, box, resources, draw = (cs_constants(read_code(root / file)) for file in (PUSH_CS, BOX_CS, RESOURCES_CS, DRAW_CS))
-    points = cs_constants(read_code(root / TUNING_CS)).get("SurfacePoints", 0)
+    tuning = cs_constants(read_code(root / TUNING_CS))
+    points = tuning.get("SurfacePoints", 0)
     gas = glsl_constants(sources["Gas.glsl"])
     for name in ("Fresh", "Count"):
         report.check(gas.get(f"GAS_{name.upper()}") == push.get(name) is not None, f"GAS_{name.upper()} == GasPush.{name} ({push.get(name)})",
@@ -793,14 +794,17 @@ def check_shared_values(root: Path, report: Reporter) -> None:
         count = int(match.group(1)) if match else 0
         report.check(0 < count == draw.get(constant), f"{file}: corners[{count}] == {constant}", f"C# {draw.get(constant)}")
 
+    places = glsl_constants(sources["Streams.glsl"]).get("STREAM_POINTS", 0)
+    report.check(0 < places == tuning.get("StreamPoints"), f"STREAM_POINTS == LookTuning.StreamPoints ({places})", f"C# {tuning.get('StreamPoints')}")
+
     stats = re.search(r"\bbuffer\s+StatsBuffer\s*\{([^}]*)\}", sources["Gas.glsl"])
     words = len(re.findall(r"\buint\s+\w+\s*;", stats.group(1))) if stats else 0
     report.check(0 < words <= box.get("StatisticsWords", 0), f"StatsBuffer: {words} counters fit GasBox.StatisticsWords ({box.get('StatisticsWords')})")
 
     # The group counts in PlasmaRenderer.Compute.cs divide by these.
     groups = {name: tuple(int(n) for n in re.findall(r"\blocal_size_[xyz]\s*=\s*(\d+)", text)) for name, text in sources.items() if name.endswith(".comp")}
-    wrong = {name: size for name, size in groups.items() if size != ((64,) if name == "GasEmitters.comp" else (4, 4, 4))}
-    report.check(not wrong, f"{len(groups)} compute shaders: groups of 4 x 4 x 4 cells, the emitters' of 64 points", f"{wrong}")
+    wrong = {name: size for name, size in groups.items() if size != ((64,) if name in ("GasEmitters.comp", "GasStreams.comp") else (4, 4, 4))}
+    report.check(not wrong, f"{len(groups)} compute shaders: groups of 4 x 4 x 4 cells, the emitters' and the streams' of 64 points", f"{wrong}")
     report.check(points > 0 and points % 64 == 0, f"LookTuning.SurfacePoints ({points}) fills whole groups of 64")
     noise = resources.get("NoiseCells", 0)
     finest = max((int(period) for period in re.findall(r"\bNoise\(at, (\d+)", sources["GasNoise.comp"])), default=0)

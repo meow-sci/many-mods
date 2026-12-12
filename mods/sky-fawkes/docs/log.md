@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (streamers along the flow)
+* **Update**: DESIGN.md: streamers leave the craft where the gas does and follow the solved flow (`GasStreams.comp`). game-tests.md gains `planet-colours`; `hook-cost` launches its own craft.
+
 ## 2026-12-12 (GPU renderer)
 * **Update**: DESIGN.md is rewritten for the volumetric GPU renderer, which replaced the mesh renderer: the gas solver and its boxes, distance and opacity settings, the five settings tabs. Its records of runs of the old renderer are gone (git has them); 9.1 starts anew. overview.md, game-tests.md (scenarios `distance`, `break-up` and `second-view`, twenty now; `skyfawkes.gas`) and experiments/gpu-volumetric.md (now historical) follow.
 

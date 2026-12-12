@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing sky-fawkes in the game
-description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty scenarios.
+description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-one scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
@@ -63,8 +63,8 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   no mod but this one and the harness's bridge.
 - `simple-capsule-1` (five stock parts) is the capsule: a heat shield with a side wall leaning 20 degrees behind
   it. `tests/game/scenarios/capsule.json` holds it heat shield first and takes the pictures from the side that
-  show whether streamers start afresh along that wall; run it after a change to where streamers shed
-  (`Streamer.vert`).
+  show that streamers leave at the shield's rim and none starts along that wall; run it after a change to where they
+  shed (`GasStreams.comp`).
 - `skyfawkes.gas` lists every craft's box (cells, steps left, where its gas came from), how many craft glow, and the
   profiler's rows. `{"profile": true}` has the profiler record without its window, `{"profile": false}` stops it; wait
   a few seconds between that and reading, or the averages are of nothing. `{"count": true}` has the next frame count
@@ -109,6 +109,7 @@ there unless a step launches one.
 | `distance.json` | One large craft against the night sky from 3, 12, 40 and 110 of its radii: its box must shrink, the trail stays a streak; from 3000 it has no box, and gets one again. GPU time at each. | 64, 46 s |
 | `break-up.json` | A stock Gemini 7 let go at 62 km and 7 km/s and staged four times: at least three pieces must glow. Pictures of them from close, far and very far, with the GPU time of all together. | 63, 38 s |
 | `second-view.json` | Opens one of the game's spare camera windows beside the main view: of the solar system, where nothing may be drawn for a craft that small, then following the capsule, where both views draw it. | 29, 12 s |
+| `planet-colours.json` | The capsule held in a usual entry at every body with an atmosphere (Io's own air is too thin to glow: its gas is shown over Earth): the mixture and the channel that leads the colour are checked, with a picture from close and one of the trail. | 200, 110 s |
 | `trail-length.json` | Holds the controlled vehicle at one entry condition with the trail at 1, 0.25 and 2, then the streamers at 2 and 0, and checks that each setting acts on its own part alone. A picture at each. | 45, 18 s |
 | `hook-cost.json` | Holds the controlled vehicle above the atmosphere and then at an entry condition and reads what the mod's hooks cost the main thread in each (time, and bytes allocated, which must be 0). | 48, 44 s |
 | `game-profiler.json` | Holds the controlled vehicle glowing, opens the game's Profiler window (`reflect.call KSA.ProfilerUi ToggleWindow`) and checks that the mod's main-thread and GPU rows record time, that `skyfawkes.state` reads them back, and that nothing is recorded with the window closed. | 46, 14 s |

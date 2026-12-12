@@ -231,10 +231,15 @@ internal sealed unsafe partial class PlasmaRenderer
             // Four bricks a group, four cells a brick.
             int across = (gas.Box!.Cells + 15) / 16;
             Dispatch(commands, Pass.Bricks, gas, PushOf(gas), new int3(across, across, (2 * gas.Box.Cells + 15) / 16));
+            GasPush push = PushOf(gas);
+            GasPlacement p = gas.Placement;
+            (push.FromCellX, push.FromCellY, push.FromCellZ) = (p.CellRow(p.AxisX), p.CellRow(p.AxisY), p.CellRow(p.Flow));
+            Dispatch(commands, Pass.Streams, gas, in push, new int3(LookTuning.SurfacePoints / 64, 1, 1));
             gas.Box.HasField = true;
             gas.ShapeIsNew = false;
         }
 
+        Barrier(commands);
         batch = new BarrierBatch(images);
         foreach (CraftGas gas in _solving) gas.Box!.Transition(ref batch, write: false);
         batch.SubmitAndFlush(commands);

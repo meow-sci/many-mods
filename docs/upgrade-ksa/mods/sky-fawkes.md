@@ -109,7 +109,7 @@ unless it starts with `Content/`.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `Assets/sky-fawkes.xml`, `src/Rendering/PlasmaRenderer.Resources.cs` | 17 `<Shader Id Path>` assets `SkyFawkes_*` (nine compute, eight graphics stages); `ModLibrary.TryGet<ShaderReference>` and `ShaderReference.Shader` (the module is replaced on recompile: pipelines are then rebuilt) | content-id, xml-schema | `KSA/ShaderReference.cs`, `KSA/ModLibrary.cs` | silent-inert | medium |
+| `Assets/sky-fawkes.xml`, `src/Rendering/PlasmaRenderer.Resources.cs` | 18 `<Shader Id Path>` assets `SkyFawkes_*` (ten compute, eight graphics stages); `ModLibrary.TryGet<ShaderReference>` and `ShaderReference.Shader` (the module is replaced on recompile: pipelines are then rebuilt) | content-id, xml-schema | `KSA/ShaderReference.cs`, `KSA/ModLibrary.cs` | silent-inert | medium |
 | `Assets/Shaders/**` | the game's shader compiler (shaderc, includes resolved relative to the including file, no include path); no game include | shader-include | `KSA/ShaderReference.cs` | validation-error | low |
 
 ## Lighting
