@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.TheDish.Core;
+using MeowSci.TheDish.Ui;
 
 namespace MeowSci.TheDish.Game;
 
@@ -16,7 +17,7 @@ namespace MeowSci.TheDish.Game;
 internal static class AgentCommands
 {
     [AgentCommand("thedish.state",
-        Summary = "The Dish's state: whether it started, its patches, the window (visible, the dish shown, control centres), the speed option, and per dish: vessel, index, mode, azimuth and zenith (deg), moving, target (None, Home, Relayed) with its name, angles and belowLimit, onTarget, flightStow, pointingError (deg between the drawn boresight and the target direction, through the game's own matrices), the sub-parts' drawn positions in the vessel frame, the link (status, hops, via, station, range used, relaying count) and the battery.",
+        Summary = "The Dish's state: whether it started, its patches, the window (visible, the dish shown, control centres), the controls on the part itself (partMenu), the speed option, and per dish: vessel, index, mode, azimuth and zenith (deg), moving, target (None, Home, Relayed) with its name, angles and belowLimit, onTarget, flightStow, pointingError (deg between the drawn boresight and the target direction, through the game's own matrices), the sub-parts' drawn positions in the vessel frame, the link (status, hops, via, station, range used, relaying count) and the battery.",
         Params = ["vehicle:string - only this vessel's dishes"])]
     internal static string State(string parameters)
     {
@@ -37,15 +38,20 @@ internal static class AgentCommands
             ["frameError"] = FrameHook.Error,
             ["saveHooks"] = SaveHooks.Applied,
             ["buoyancyHook"] = BuoyancyHook.IsApplied,
+            ["partMenu"] = new JsonObject
+            {
+                ["hook"] = DishPartMenu.IsApplied,
+                ["error"] = DishPartMenu.Error,
+                ["drawnFrames"] = DishPartMenu.DrawnFrames,
+                ["ui"] = Points(DishPartMenu.UiPoints),
+            },
             ["realParkesSpeed"] = controller?.RealParkesSpeed ?? false,
             ["window"] = new JsonObject
             {
                 ["visible"] = window?.Visible ?? false,
                 ["drawnFrames"] = window?.DrawnFrames ?? 0,
                 ["vessel"] = window?.Selected?.Vehicle?.Id,
-                ["ui"] = window == null ? null : new JsonObject(window.UiPoints.Select(kv =>
-                    new System.Collections.Generic.KeyValuePair<string, JsonNode?>(kv.Key,
-                        new JsonArray(Math.Round(kv.Value.X), Math.Round(kv.Value.Y))))),
+                ["ui"] = window == null ? null : Points(window.UiPoints),
             },
             ["count"] = dishes.Count,
             ["dishes"] = dishes,
@@ -92,6 +98,10 @@ internal static class AgentCommands
     [AgentCommand("thedish.profiler", Summary = "The mod's rows in the game's profiler (shared/GameProfiler): "
         + "cpu.update and cpu.window with allocBytesPerFrame. The game records only while its Profiler window is open.")]
     internal static string Profiler() => DishProfiler.Report().ToJsonString();
+
+    private static JsonObject Points(System.Collections.Generic.Dictionary<string, float2> points)
+        => new(points.Select(kv => new System.Collections.Generic.KeyValuePair<string, JsonNode?>(kv.Key,
+            new JsonArray(Math.Round(kv.Value.X), Math.Round(kv.Value.Y)))));
 
     private static JsonObject Describe(Dish dish)
     {

@@ -67,7 +67,8 @@
       </MeshView>
       <Collider Key="TheDish_Tower_Collider">
         <Colliders>
-          <ConvexHull Key="Tower_0"><Mesh Ref="_ColMesh_TheDish_Tower_0" /></ConvexHull>
+          <ConvexHull Key="Tower_1"><Mesh Ref="_ColMesh_TheDish_Tower_1" /></ConvexHull>
+          <ConvexHull Key="Tower_2"><Mesh Ref="_ColMesh_TheDish_Tower_2" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -85,7 +86,9 @@
       </MeshView>
       <Collider Key="TheDish_Turret_Collider">
         <Colliders>
-          <ConvexHull Key="Turret_0"><Mesh Ref="_ColMesh_TheDish_Turret_0" /></ConvexHull>
+          <ConvexHull Key="Turret_1"><Mesh Ref="_ColMesh_TheDish_Turret_1" /></ConvexHull>
+          <ConvexHull Key="Turret_2"><Mesh Ref="_ColMesh_TheDish_Turret_2" /></ConvexHull>
+          <ConvexHull Key="Turret_3"><Mesh Ref="_ColMesh_TheDish_Turret_3" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -103,7 +106,8 @@
       </MeshView>
       <Collider Key="TheDish_Hub_Collider">
         <Colliders>
-          <ConvexHull Key="Hub_0"><Mesh Ref="_ColMesh_TheDish_Hub_0" /></ConvexHull>
+          <ConvexHull Key="Hub_1"><Mesh Ref="_ColMesh_TheDish_Hub_1" /></ConvexHull>
+          <ConvexHull Key="Hub_2"><Mesh Ref="_ColMesh_TheDish_Hub_2" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -121,7 +125,6 @@
       </MeshView>
       <Collider Key="TheDish_Reflector_Collider">
         <Colliders>
-          <ConvexHull Key="Reflector_0"><Mesh Ref="_ColMesh_TheDish_Reflector_0" /></ConvexHull>
           <ConvexHull Key="Reflector_1"><Mesh Ref="_ColMesh_TheDish_Reflector_1" /></ConvexHull>
           <ConvexHull Key="Reflector_2"><Mesh Ref="_ColMesh_TheDish_Reflector_2" /></ConvexHull>
           <ConvexHull Key="Reflector_3"><Mesh Ref="_ColMesh_TheDish_Reflector_3" /></ConvexHull>
@@ -133,6 +136,19 @@
           <ConvexHull Key="Reflector_9"><Mesh Ref="_ColMesh_TheDish_Reflector_9" /></ConvexHull>
           <ConvexHull Key="Reflector_10"><Mesh Ref="_ColMesh_TheDish_Reflector_10" /></ConvexHull>
           <ConvexHull Key="Reflector_11"><Mesh Ref="_ColMesh_TheDish_Reflector_11" /></ConvexHull>
+          <ConvexHull Key="Reflector_12"><Mesh Ref="_ColMesh_TheDish_Reflector_12" /></ConvexHull>
+          <ConvexHull Key="Reflector_13"><Mesh Ref="_ColMesh_TheDish_Reflector_13" /></ConvexHull>
+          <ConvexHull Key="Reflector_14"><Mesh Ref="_ColMesh_TheDish_Reflector_14" /></ConvexHull>
+          <ConvexHull Key="Reflector_15"><Mesh Ref="_ColMesh_TheDish_Reflector_15" /></ConvexHull>
+          <ConvexHull Key="Reflector_16"><Mesh Ref="_ColMesh_TheDish_Reflector_16" /></ConvexHull>
+          <ConvexHull Key="Reflector_17"><Mesh Ref="_ColMesh_TheDish_Reflector_17" /></ConvexHull>
+          <ConvexHull Key="Reflector_18"><Mesh Ref="_ColMesh_TheDish_Reflector_18" /></ConvexHull>
+          <ConvexHull Key="Reflector_19"><Mesh Ref="_ColMesh_TheDish_Reflector_19" /></ConvexHull>
+          <ConvexHull Key="Reflector_20"><Mesh Ref="_ColMesh_TheDish_Reflector_20" /></ConvexHull>
+          <ConvexHull Key="Reflector_21"><Mesh Ref="_ColMesh_TheDish_Reflector_21" /></ConvexHull>
+          <ConvexHull Key="Reflector_22"><Mesh Ref="_ColMesh_TheDish_Reflector_22" /></ConvexHull>
+          <ConvexHull Key="Reflector_23"><Mesh Ref="_ColMesh_TheDish_Reflector_23" /></ConvexHull>
+          <ConvexHull Key="Reflector_24"><Mesh Ref="_ColMesh_TheDish_Reflector_24" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -150,7 +166,30 @@
       </MeshView>
       <Collider Key="TheDish_BackStructure_Collider">
         <Colliders>
-          <ConvexHull Key="BackStructure_0"><Mesh Ref="_ColMesh_TheDish_BackStructure_0" /></ConvexHull>
+          <ConvexHull Key="BackStructure_1"><Mesh Ref="_ColMesh_TheDish_BackStructure_1" /></ConvexHull>
+          <ConvexHull Key="BackStructure_2"><Mesh Ref="_ColMesh_TheDish_BackStructure_2" /></ConvexHull>
+          <ConvexHull Key="BackStructure_3"><Mesh Ref="_ColMesh_TheDish_BackStructure_3" /></ConvexHull>
+          <ConvexHull Key="BackStructure_4"><Mesh Ref="_ColMesh_TheDish_BackStructure_4" /></ConvexHull>
+          <ConvexHull Key="BackStructure_5"><Mesh Ref="_ColMesh_TheDish_BackStructure_5" /></ConvexHull>
+          <ConvexHull Key="BackStructure_6"><Mesh Ref="_ColMesh_TheDish_BackStructure_6" /></ConvexHull>
+          <ConvexHull Key="BackStructure_7"><Mesh Ref="_ColMesh_TheDish_BackStructure_7" /></ConvexHull>
+          <ConvexHull Key="BackStructure_8"><Mesh Ref="_ColMesh_TheDish_BackStructure_8" /></ConvexHull>
+          <ConvexHull Key="BackStructure_9"><Mesh Ref="_ColMesh_TheDish_BackStructure_9" /></ConvexHull>
+          <ConvexHull Key="BackStructure_10"><Mesh Ref="_ColMesh_TheDish_BackStructure_10" /></ConvexHull>
+          <ConvexHull Key="BackStructure_11"><Mesh Ref="_ColMesh_TheDish_BackStructure_11" /></ConvexHull>
+          <ConvexHull Key="BackStructure_12"><Mesh Ref="_ColMesh_TheDish_BackStructure_12" /></ConvexHull>
+          <ConvexHull Key="BackStructure_13"><Mesh Ref="_ColMesh_TheDish_BackStructure_13" /></ConvexHull>
+          <ConvexHull Key="BackStructure_14"><Mesh Ref="_ColMesh_TheDish_BackStructure_14" /></ConvexHull>
+          <ConvexHull Key="BackStructure_15"><Mesh Ref="_ColMesh_TheDish_BackStructure_15" /></ConvexHull>
+          <ConvexHull Key="BackStructure_16"><Mesh Ref="_ColMesh_TheDish_BackStructure_16" /></ConvexHull>
+          <ConvexHull Key="BackStructure_17"><Mesh Ref="_ColMesh_TheDish_BackStructure_17" /></ConvexHull>
+          <ConvexHull Key="BackStructure_18"><Mesh Ref="_ColMesh_TheDish_BackStructure_18" /></ConvexHull>
+          <ConvexHull Key="BackStructure_19"><Mesh Ref="_ColMesh_TheDish_BackStructure_19" /></ConvexHull>
+          <ConvexHull Key="BackStructure_20"><Mesh Ref="_ColMesh_TheDish_BackStructure_20" /></ConvexHull>
+          <ConvexHull Key="BackStructure_21"><Mesh Ref="_ColMesh_TheDish_BackStructure_21" /></ConvexHull>
+          <ConvexHull Key="BackStructure_22"><Mesh Ref="_ColMesh_TheDish_BackStructure_22" /></ConvexHull>
+          <ConvexHull Key="BackStructure_23"><Mesh Ref="_ColMesh_TheDish_BackStructure_23" /></ConvexHull>
+          <ConvexHull Key="BackStructure_24"><Mesh Ref="_ColMesh_TheDish_BackStructure_24" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -168,22 +207,25 @@
       </MeshView>
       <Collider Key="TheDish_FocusCabin_Collider">
         <Colliders>
-          <ConvexHull Key="FocusCabin_0"><Mesh Ref="_ColMesh_TheDish_FocusCabin_0" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_1"><Mesh Ref="_ColMesh_TheDish_FocusCabin_1" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_2"><Mesh Ref="_ColMesh_TheDish_FocusCabin_2" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_3"><Mesh Ref="_ColMesh_TheDish_FocusCabin_3" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_4"><Mesh Ref="_ColMesh_TheDish_FocusCabin_4" /></ConvexHull>
         </Colliders>
       </Collider>
       <!-- Aviation lights on the roof: they tilt with the dish. -->
       <Light Key="Aviation0">
         <Type>Point</Type>
         <Transform><Position X="35.2" Y="2.2" Z="0" /></Transform>
-        <Range Value="9" />
-        <Intensity Value="6" />
+        <Range Value="14" />
+        <Intensity Value="90" />
         <Color R="1.0" G="0.04" B="0.02" />
       </Light>
       <Light Key="Aviation1">
         <Type>Point</Type>
         <Transform><Position X="35.2" Y="-2.2" Z="0" /></Transform>
-        <Range Value="9" />
-        <Intensity Value="6" />
+        <Range Value="14" />
+        <Intensity Value="90" />
         <Color R="1.0" G="0.04" B="0.02" />
       </Light>
     </Components>
@@ -194,10 +236,11 @@
     <EditorTags>
       <EditorTag Ref="The Dish" />
     </EditorTags>
-    <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
+    <!-- The icon is drawn with +X up, seen from 25 degrees above. -->
+    <ThumbnailRotation X="0.5" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Tower" Ref="TheDish_Subpart_Tower"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Turret" Ref="TheDish_Subpart_Turret"><Transform><Position X="10.7" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Turret" Ref="TheDish_Subpart_Turret"><Transform><Position X="10.95" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Hub" Ref="TheDish_Subpart_Hub"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Reflector" Ref="TheDish_Subpart_Reflector"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="BackStructure" Ref="TheDish_Subpart_BackStructure"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>

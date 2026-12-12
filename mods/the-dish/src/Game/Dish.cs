@@ -40,7 +40,11 @@ internal sealed class Dish
     private double3 _pivot;
     private DishAngles _posed;
     private DishAngles _shaped;
+    private DishAngles _woke;
     private double _shapeAge;
+
+    /// <summary>A craft parked on or against the dish is woken after this much turning (5 cm at the rim).</summary>
+    private const double WakeAngle = 0.1 * DishPointing.DegreesToRadians;
 
     public Dish(Part part) => Part = part;
 
@@ -114,15 +118,15 @@ internal sealed class Dish
             }
         }
         // A freshly built part is drawn in the template's pose, the zenith.
-        _posed = _shaped = default;
+        _posed = _shaped = _woke = default;
         return _turret != null && elevated == _elevated.Length;
     }
 
     /// <summary>
     /// Turns the sub-parts to the motors' angles when they moved enough to see; <paramref name="dtPlayer"/> paces the
-    /// slower refresh of colliders and bounds.
+    /// slower refresh of colliders and bounds. True when the colliders moved enough for a craft resting on them to notice.
     /// </summary>
-    public void ApplyPose(double dtPlayer)
+    public bool ApplyPose(double dtPlayer)
     {
         _shapeAge += dtPlayer;
         DishAngles wanted = Drive.Angles;
@@ -132,11 +136,15 @@ internal sealed class Dish
             || (!Drive.IsMoving && _posed != wanted))
             Pose(wanted);
 
-        if (_shaped == _posed) return;
+        if (_shaped == _posed) return false;
         if (!Drive.IsMoving || (_shapeAge >= ShapeSeconds
                 && (DishPointing.Separation(_shaped, _posed) > ShapeAngle
                     || Math.Abs(DishPointing.ShortestTurn(_shaped.Azimuth, _posed.Azimuth)) > ShapeAngle)))
             RefreshShape();
+        if (DishPointing.Separation(_woke, _shaped) < WakeAngle
+            && Math.Abs(DishPointing.ShortestTurn(_woke.Azimuth, _shaped.Azimuth)) < WakeAngle) return false;
+        _woke = _shaped;
+        return true;
     }
 
     /// <summary>Back to the template's pose at once (the vehicle editor edits and measures that one).</summary>

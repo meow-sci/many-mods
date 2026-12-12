@@ -94,9 +94,30 @@ internal sealed class DishController
             double seconds = double.IsNaN(dish.UpdatedAt) ? 0.0 : now - dish.UpdatedAt;
             dish.UpdatedAt = now;
             Turn(dish, system, seconds);
-            if (double3.Distance(dish.Vehicle.GetPositionEcl(), camera) < PoseDistance) dish.ApplyPose(dtPlayer);
+            if (double3.Distance(dish.Vehicle.GetPositionEcl(), camera) < PoseDistance && dish.ApplyPose(dtPlayer))
+                WakeNeighbours(dish, system);
         }
         if (_frame % SweepFrames == 0) Sweep();
+    }
+
+    /// <summary>
+    /// The game parks a craft at rest ("on rails") and wakes it only for its own moving parts: one lying in the bowl
+    /// would hang in the air when the dish tips. Nothing in reach, nothing woken: a dish alone stays parked.
+    /// </summary>
+    private static void WakeNeighbours(Dish dish, CelestialSystem system)
+    {
+        Vehicle vehicle = dish.Vehicle;
+        double3 at = vehicle.GetPositionEcl();
+        ReadOnlySpan<Astronomical> all = system.All.AsSpan();
+        bool any = false;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i] is not Vehicle { IsDisposed: false } other || ReferenceEquals(other, vehicle)) continue;
+            if (double3.Distance(other.GetPositionEcl(), at) > vehicle.BoundingSphereRadiusBody + other.BoundingSphereRadiusBody) continue;
+            other.TakeOffRails();
+            any = true;
+        }
+        if (any) vehicle.TakeOffRails();
     }
 
     private void Turn(Dish dish, CelestialSystem system, double seconds)
@@ -220,6 +241,10 @@ internal sealed class DishController
     }
 
     // ------------------------------------------------------------------ player actions
+
+    /// <summary>The dish of a part in the world as of the last frame; null in the editor and for every other part.</summary>
+    public Dish? Find(Part part)
+        => _byPart.TryGetValue(part, out Dish? dish) && dish.Seen == _frame ? dish : null;
 
     public void SetMode(Dish dish, DishMode mode)
     {

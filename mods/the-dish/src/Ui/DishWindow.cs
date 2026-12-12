@@ -19,7 +19,7 @@ internal sealed class DishWindow
     internal const string Signature = "MSC-DSH";
     private const long TextMilliseconds = 250;
 
-    private static readonly string[] ModeLabels = ["Track", "Stow", "Manual"];
+    internal static readonly string[] ModeLabels = ["Track", "Stow", "Manual"];
 
     private readonly DishController _controller;
     private readonly ConsoleWindowFit _fit = new() { MinHeightEm = 14f };
@@ -217,14 +217,18 @@ internal sealed class DishWindow
 
         bool moving = dish.Drive.IsMoving;
         _footerBusy = moving;
-        _footer = dish.Stow.Active ? "Stowed for flight"
-            : moving ? "Slewing"
+        _footer = Doing(dish);
+    }
+
+    /// <summary>What the dish is up to, in two words.</summary>
+    internal static string Doing(Dish dish)
+        => dish.Stow.Active ? "Stowed for flight"
+            : dish.Drive.IsMoving ? "Slewing"
             : dish.Mode == DishMode.Stow ? "Stowed"
             : dish.Mode == DishMode.Manual ? "Holding"
             : dish.Target == DishTarget.None ? "Listening"
             : dish.BelowLimit ? "Target below limit"
             : "On target";
-    }
 
     private static string StatusText(CommsSignal signal)
     {
