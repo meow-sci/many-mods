@@ -153,6 +153,9 @@ internal static class FreeFallinShaderChecks
             CanopyShaderSource.PatchStaticVertex(Read("Model.vert"));
             string skinned = CanopyShaderSource.PatchSkinnedVertex(Read("Model_Skinned.vert"), live);
             CanopyShaderSource.PatchFragment(Read("ModelPbr.frag"));
+            // KSA 6067: the main viewport shades the canopy from the deferred pre-pass ModelNormal.frag.
+            string normal = CanopyShaderSource.PatchFragment(Read("ModelNormal.frag"), "ModelNormal.frag");
+            Require(normal.Contains("inFreeFallinUv", StringComparison.Ordinal), $"{lineEndings}: deferred pre-pass fragment projects the canopy");
             Require(skinned.Contains($"#define SET_MATERIAL {live.Material}", StringComparison.Ordinal), $"{lineEndings}: live skinned vertex uses the live material set");
             Console.WriteLine($"free-fallin: live {lineEndings} {mesh} -> {live}");
         }

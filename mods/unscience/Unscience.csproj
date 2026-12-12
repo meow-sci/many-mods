@@ -18,6 +18,9 @@
   </PropertyGroup>
 
   <Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" />
+  <!-- [AgentCommand] for the harness's unscience.* commands (unscience/AgentCommands*.cs, docs/game-tests.md):
+       compiled in as an internal attribute; no harness DLL is referenced or shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
 
   <ItemGroup>
     <Compile Include="unscience/**/*.cs" />
@@ -34,7 +37,6 @@
     <ProjectReference Include="garrys-torch.lib/garrys-torch.lib.csproj" />
     <ProjectReference Include="godzilla.lib/godzilla.lib.csproj" />
     <ProjectReference Include="sphinx.lib/sphinx.lib.csproj" />
-    <ProjectReference Include="iron-man.lib/iron-man.lib.csproj" />
     <ProjectReference Include="graffiti.lib/graffiti.lib.csproj" />
     <ProjectReference Include="free-fallin.lib/free-fallin.lib.csproj" />
     <ProjectReference Include="hot-pursuit.lib/hot-pursuit.lib.csproj" />
@@ -64,13 +66,13 @@
     <PackageReference Include="Tomlyn" />
     <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Brutal.Vulkan.Abstractions;KSA;Brutal.Vulkan" />
   </ItemGroup>
+  <!-- Mods > Unscience: the suite's one entry in StarMap's Mods menu (unscience/UnscienceMenu.cs). Compiled into this
+       host assembly only, so one copy owns ModsMenu's static state; submods add submenus through IModsMenuEntries.
+       After the HostAssembly items above. -->
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 
-  <!-- Payload beyond the DLLs: the Beverage Cooler part assets (mod.toml `assets`) and third-party licenses. -->
+  <!-- Payload beyond the DLLs: third-party licenses. -->
   <ItemGroup>
-    <ModContent Include="beverage-cooler/BeverageCooler.xml" />
-    <ModContent Include="beverage-cooler/Meshes/**/*.glb" ModPath="Meshes/%(RecursiveDir)%(Filename)%(Extension)" />
-    <ModContent Include="beverage-cooler/Animations/**/*.glb" ModPath="Animations/%(RecursiveDir)%(Filename)%(Extension)" />
-    <ModContent Include="beverage-cooler/Textures/**/*.png" ModPath="Textures/%(RecursiveDir)%(Filename)%(Extension)" />
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
   </ItemGroup>
 

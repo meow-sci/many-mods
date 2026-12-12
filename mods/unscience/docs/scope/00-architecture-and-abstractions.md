@@ -107,6 +107,9 @@ by other areas.
   methods directly without `EnsureBuilt`. The filter and the editor IVA reveal therefore apply to ghosts
   too, consistently with the edited vehicle. Raytraced IVA submissions are still not filtered; rev 5670
   fixed IVA ray tracing on AMD, so that path is now reachable on more hardware.
+  **Superseded @6067:** 6016 added `bool inReceivesReflectionProbe` to all three `Compose*` methods, so
+  the exact 4-type lookup failed and the filter did not install (fixed: 5 types); 5955 added
+  `ViewportData.SelectedInstances`, which compaction now remaps. See [PartRenderFilter.cs](#partrenderfiltercs).
 - ✅ **Providers and helpers.** `Universe.CurrentSystem` (`Universe.cs:124`), `CelestialSystem.All`
   (`:69`), `Vehicle.IsDebris` (`:415`), `Program.IsEditorOpen` (`:538`) are unchanged; `LookupCollection.cs`,
   `KSAColor.cs`, `ConsoleWindow.cs`, `UncompressedSave.cs` and `SaveName.cs` are byte-identical
@@ -241,8 +244,9 @@ Verification baseline:
   shell never references the game's frame loop directly; it rides StarMap's hooks.
 - **Submod aggregation.** The host instantiates 29 `ISubmod` implementations (one per feature
   lib), stores them in a list, and drives them uniformly: `Initialize()` once, `Update(dt)` every
-  frame (even hidden), `RenderContent()` inside a `CollapsingHeader`, `RenderFloatingWindows()`
-  always, `Dispose()` on unload. The same `ISubmod` classes are reused by each feature's own
+  frame (even hidden), `RenderContent()` of the open page (`unscience/ToolboxWindow.cs` through
+  `ksa-abstractions.lib/Ui/SubmodPage.cs`), `RenderFloatingWindows()` always (dialogs belong there: a console modal
+  cannot start inside a console window), `Dispose()` on unload. The same `ISubmod` classes are reused by each feature's own
   standalone mod host.
 - **Single consolidated Harmony instance.** `unscience/Patcher.cs` owns exactly one
   `new Harmony("MeowSci.Unscience")`. Each feature lib exposes a static `Apply(Harmony)`/`Remove(Harmony)`
@@ -264,7 +268,7 @@ Verification baseline:
   through small static helpers here (`VehicleProvider`, `CelestialProvider`, `SimTimeProvider`,
   `PartHelpers`, `XkcdColorHelper`, `HotkeyGuard`, `HiddenUiFrameHook`, `IvaForceRender`, `PartRenderFilter` (5482),
   `PhysicsFrameHook`, `Persistence/NativeSaveHooks`, `KsaPaths`) plus pure-C#
-  utilities (`ISubmod`, `EasingHelper`, `ReflectionHelpers`, `SubmodUI`). Concentrating game touchpoints here means a
+  utilities (`ISubmod`, `EasingHelper`, `ReflectionHelpers`, the panel UI in `Ui/`). Concentrating game touchpoints here means a
   game update's blast radius is mostly this one library.
 
 ### StarMap lifecycle attributes used by `Mod.cs`
@@ -311,15 +315,10 @@ drawn later), so a frame never runs both StarMap's hooks and the fallback. Re-ve
 
 ## Consolidated Harmony patches (cross-reference)
 
-Iron Man adds `IronManPatches.Apply/Remove` on the shared owner, coordinating connector
-constructor/serialization, editor/root/avatar, worker/input and equipment-render hooks. Its
-`IronManSubmod` uses the existing physics handoff; no additional bundled frame hook is installed.
-See [complete inventory and passive-unload fallback](iron-man.md).
-
 `unscience/Patcher.cs` applies/removes the following on its single `Harmony("MeowSci.Unscience")`
 instance. Targets are listed at cross-reference granularity (type+member); per-class decomp deltas
 live in each feature's own `scope/` file. **Two entries are owned by this area** (in **bold**) and
-are fully verified below: the inlined `EternalFlamePatches` and `MenuBarPatch`.
+are fully verified below: the inlined `EternalFlamePatches` and `UnscienceMenu` (formerly `MenuBarPatch`).
 
 Apply/Remove line numbers below are historical `unscience/Patcher.cs` citations (re-read @5482);
 the named patch groups remain the current lookup anchors.
@@ -329,20 +328,20 @@ the named patch groups remain the current lookup anchors.
 | `HotkeyGuard` | **ksa-abstractions.lib** | 55 | 120 | `GameSettings.OnKeyAll(GlfwKeyEvent)` | prefix | verified ↓ @5482 (`:3407`; keyboard path intact, user mouse bindings bypass it) |
 | `HiddenUiFrameHook` | **ksa-abstractions.lib** | 59 | 121 | `Program.OnDrawUiConsole(double)` (**string** "OnDrawUiConsole") | prefix (no-op while `Program.DrawUI`) | string-named — verified ↓ @5482 |
 | `ThugLifeRenderPatches` | thug-life.lib | 60 | 139 | `SuperMeshRenderSystem.RenderMainPass(IViewport, CommandBuffer)` | postfix | leading `IViewport` added @5482 (compatible) — see pixel-grids scope |
-| **`MenuBarPatch`** | **unscience/ (self)** | 61-65 | 122 | `Program.DrawProgramMenusHook()` | postfix | verified ↓ (no delta @5482) |
+| **`UnscienceMenu`** (group `mods-menu`; was `MenuBarPatch`) | **unscience/ (self)** | `mods-menu` | `mods-menu` | `Program.DrawProgramMenusHook()` via `shared/ModsMenu` | postfix | 2026-12-11: Mods > Unscience inside StarMap's Mods menu ↓ |
 | `NativeSaveHooks` | **ksa-abstractions.lib** | 66 | 119 | `GameSave.Populate()`, `UncompressedSave.Write()` (returns `bool` @5482), `UncompressedSave.Load()`, `Universe.DeserializeSave(UniverseData)`, `Universe.LoadSystem(string)`; @5949 `SaveSystemSwap.RequestLoad(string,string,Action)`, `Program.SwapSystem(SystemTemplate)` and a `PhysicsFrameHook.BeforePhysics` subscription | postfix / prefix+finalizer / prefix+postfix (+finalizer on `SwapSystem`) | write-result and unreadable-load handling changed @5482; @5949 star-system switching keeps the transaction open across `SaveSystemSwap`, resets before `SwapSystem` teardown and accepts `LoadIntoRunning` — see saves scope |
 | `PhysicsFrameHook` | ksa-abstractions.lib | 67 (direct) and 77 (via `GarrysTorchPatches`) | 128 (via `GarrysTorchPatches.Remove`) | private `Program.PrepareFrame(double,double)` → `Universe.GetJobSimStep` call | transpiler | after result commits, before next snapshots; `JoinOrbitReaders` added @5482; see vehicle-physics timing invariant |
-| `BlinkyPatches` | blinky.lib | 68 | 123 | via `PartRenderFilter`: `PartTreeRenderData.Compose` / `ComposeDynamic` / `ComposeGlass` | shared prefix + postfix ×3 | **REPLACED @5482** (the three `*Module.UpdateRenderData` targets were removed) — see pixel-grids scope and `PartRenderFilter` ↓ |
+| `BlinkyPatches` | blinky.lib | 68 | 123 | via `PartRenderFilter`: `PartTreeRenderData.Compose` / `ComposeDynamic` / `ComposeGlass` | shared prefix + postfix ×3 | **REPLACED @5482** (the three `*Module.UpdateRenderData` targets were removed); **CHANGED @6067** (5-param `Compose*`, `SelectedInstances` remap) — see pixel-grids scope and `PartRenderFilter` ↓ |
 | `ShinyPatches` | its-so-shiny.lib | 69 | 124 | same shared `PartRenderFilter` set | (shared) | **REPLACED @5482** — registers a second predicate; no extra patches |
 | `CameraControllerOverridePatches` | camera-controller-override.lib | 70-74 | 125 | `OrbitController.OnFrame` / `FlyController.OnFrame` (**string** "OnFrame") | prefix | string-named — see camera scope |
 | **`EternalFlamePatches`** | **unscience/ (INLINE)** | 75 | 126 | `Universe.ExecuteNextVehicleSolvers` | prefix `Priority.First` | verified ↓ @5482; now also carries the fuel refill |
 | `KiwisMarblesPatches` | kiwis-marbles.lib | 76 | 127 | `Universe.ExecuteNextVehicleSolvers` | prefix `Priority.First` | sim-step timing — see celestial-and-lights scope |
 | `GlassPatches` | glass.lib | 81 | 132 | `Camera.ChangeFieldOfView` / `Camera.UpdateProjection` (**string**) + field `Camera._fovRadians` (**string**) | prefix | string-named — see glass scope |
 | `IFeelSeenPatches` | i-feel-seen.lib | 82 | 133 | `Vehicle.GetWorldMatrix` / `Vehicle.UpdateRenderData` (**string**) | prefix | string-named — see i-feel-seen scope |
-| `VehiclePaintPatches` | humble-arteest.lib | 83 | 138 | `ShaderModuleUtils.FromFile`; private `PartTreeRenderData.WriteState` / `WriteDynamicState`; `PartTreeRenderData.EnsureBuilt` | prefix / postfix ×2 / prefix | **REPLACED @5482** (was `*Module.UpdateRenderData` + `AddInstance` prefixes) — see character-and-materials A1–A5 |
+| `VehiclePaintPatches` | humble-arteest.lib | 83 | 138 | `ShaderModuleUtils.FromFile`; private `PartTreeRenderData.WriteState` / `WriteDynamicState`; `PartTreeRenderData.EnsureBuilt` | prefix / postfix ×2 / prefix | **REPLACED @5482** (was `*Module.UpdateRenderData` + `AddInstance` prefixes); **CHANGED @6067**: paint bits 14..31 (bit 13 = `RECEIVES_REFLECTION_PROBE`) and the deferred pre-pass `MeshNormalIndirect.frag` is a required shader target — see character-and-materials A1–A5 |
 | `EngineEmissivePatches` | humble-arteest.lib | 84 | 134 | private `PartModelDynamic.AddInstance` sink | prefix | unchanged @5482 (still reached per slot from `ComposeDynamic`) — see humble-arteest scope |
 | `KittenVisorPatches` | humble-arteest.lib | 85 | 135 | `KittenRenderable.UpdateRenderData` (`VisorMesh.Draw(ViewHandle)` call) | transpiler | **anchor re-pinned @5482** — see character-and-materials visor rows |
-| `IvaForceRender` | **ksa-abstractions.lib** | 86 | 140 | `PartModel..ctor` postfix + `PartTreeRenderData.Compose` prefix/finalizer (see IvaForceRender ↓) | postfix, prefix + finalizer | **REPLACED @5482** (was a postfix on the private `PartModel.AddInstance` sink) |
+| `IvaForceRender` | **ksa-abstractions.lib** | 86 | 140 | `PartModel..ctor` postfix (the `PartTreeRenderData.Compose` prefix/finalizer was retired 2026-11-11; see IvaForceRender ↓) | postfix | **REPLACED @5482** (was a postfix on the private `PartModel.AddInstance` sink) |
 | `EditorScalePatches` | dont-stifle-me.lib | 88 | 137 | `VehicleEditor.ScaleBoundsFor` / `UpdateSelectedScale` / `QuantizeScale` | postfix/prefix | see part-editor-and-robotics scope |
 | `KittenAnimationPatches` | kitten-animations.lib | 90 | 142 | `AnimatedRenderable.UpdateAnimation(double)` (**string** via `AccessTools.Method`) | prefix `(AnimatedRenderable __instance, ref double dt)` | ⚠️ **hot path** — runs for every animated renderable every frame; must stay a reference compare + early return. See character-and-materials scope |
 | `PyroPatches` | pyro.lib | 91 | 145 | `Vehicle.AddVolumetricExhaustInstances` (`nameof`) | postfix | see exhaust-plumes scope |
@@ -351,8 +350,7 @@ the named patch groups remain the current lookup anchors.
 
 Also applied on the same instance but catalogued only in their feature scopes: `GarrysTorchPatches` /
 `KittenScalePatches` (77-78 / 128-129), Godzilla `ColliderScalePatches` / `VisualScalePatches` (79-80 /
-130-131), `GLoadProtectionPatches` (87 / 141), `EditorValueLimitPatches` (89 / 136), `IronManPatches`
-(92 / 143), `SphinxPatches` (93 / 144), `FreeFallinPatches` (95 / 147) and Pebbles (96 / 148).
+130-131), `GLoadProtectionPatches` (87 / 141), `EditorValueLimitPatches` (89 / 136), `SphinxPatches` (93 / 144), `FreeFallinPatches` (95 / 147) and Pebbles (96 / 148).
 
 Non-Harmony cleanup also driven by `Patcher.Unload()`: `VehiclePaint.Cleanup()` (line 151) and
 `EngineEmissive.Cleanup()` (line 152), both humble-arteest.lib.
@@ -363,19 +361,27 @@ Notes:
   application and before the next cloth/vehicle/orbit snapshots. `SimStep.PreviousTime` stamps
   teleports. No `OnAfterUi` or hidden-HUD weld callback remains. See vehicle-physics scope.
 - `IFeelSeenPatches.Apply` takes a second argument (`IFeelSeenTracker`, wired at `Mod.cs:124`).
-- `CameraControllerOverridePatches.SequencePlayer` and `MenuBarPatch.ToggleWindow` are wired before
-  Apply (Patcher.cs:72, 63).
+- `CameraControllerOverridePatches.SequencePlayer` and the menu's `MenuWindowVisible` / `MenuToggleWindow` /
+  `MenuSubmenus` are wired before Apply (`Mod.OnFullyLoaded` sets them on `Patcher` before `Patcher.Patch()`).
 - Blinky, its-so-shiny and Kitchen Sink capsule glass share one `PartRenderFilter` patch set; the first `Register` installs it and
   the last `Unregister` removes it, so their Apply/Remove order does not matter.
 - `KittenAnimationPatches.Driver` is wired **after** Apply, from `KittenAnimationsSubmod.Initialize()`
   (`Mod.cs` initialises submods after `Patcher.Patch()`). The prefix null-checks it, so the ordering
   is safe; before the submod initialises the patch is simply inert.
 
-### `MenuBarPatch` (unscience/MenuBarPatch.cs) — owned by this area
+### `UnscienceMenu` (unscience/UnscienceMenu.cs) — owned by this area
+
+Since 2026-12-11 unscience has no menu-bar menu of its own. Its one entry is **Mods > Unscience** inside StarMap's
+Mods menu: **Toolbox** (the window, as F11), a separator, then one submenu per submod implementing
+`ksa-abstractions.lib/IModsMenuEntries.cs`, in the host's submod order (today **Don't Stifle Me**). The drawing is
+`shared/ModsMenu`, compiled into `MeowSci.Unscience` only, so its static state has one owner; submods never install
+it. Group `mods-menu` replaced `menu-bar`, so the startup report still has 37 groups and the hook still carries one
+`MeowSci.Unscience` postfix. Harness: `unscience.menu` and the `menu` scenario.
 
 | # | Kind | Mod code (file:line) | Game target (Type.Member + signature) | Decomp path (NEW) | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Harmony postfix | `MenuBarPatch.cs:8` (`[HarmonyPatch]`), applied `:15`, removed `:21-24` | `Program.DrawProgramMenusHook()` — `public void DrawProgramMenusHook()` (empty hook) | `KSA/Program.cs:3961` @5482 (called from `DrawMenuBar` at `:3948`) | Yes | None @5482 — identical empty instance method | Game ships this as a deliberate no-op modding hook. Postfix appends an "Unscience" `ImGui.MenuItem`. Low risk. |
+| 1 | Harmony postfix (via `ModsMenu.Install`) | `UnscienceMenu.Apply` / `Remove` (unpatches the postfix on `ModsMenu.Hook` under the suite's id) | `Program.DrawProgramMenusHook()` — `public void DrawProgramMenusHook()` (empty hook) | `KSA/Program.cs:4611` @6067 (called from `DrawMenuBar` at `:4598`, before the version string) | Yes | None @6067 | Game ships this as a deliberate no-op modding hook; StarMap draws its Mods menu from a prefix on it and the submenu merges into that (rows in `docs/upgrade-ksa/mods/shared.md`). Low risk. |
+| 2 | typed call | `UnscienceMenu.DrawEntries` | `ImGuiHelper.BeginMenu(ImString, bool)` for each submod submenu | `KSA/ImGuiHelper.cs:1659` @6067 | Yes | None | Same helper ModsMenu uses for its headers. Low risk. |
 
 ### `EternalFlamePatches` (inlined in unscience/Patcher.cs) — owned by this area
 
@@ -541,11 +547,11 @@ patch state remain transient. No save IDs, versions or payloads change.
 
 | # | Kind | Mod code (file:line) | Game target + signature | Decomp path (5801) | In NEW? | Change | Risk/notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Harmony constructor postfix | `IvaForceRender.cs:58-60,97-104` | `PartModel..ctor(PartModelModule.Template)` — protected | `KSA/PartModel.cs:438` | Yes | Retained | Reveals new non-shadow-proxy models only while `EffectiveEnabled`. |
+| 1 | Harmony constructor postfix | `IvaForceRender.cs:58-60,97-104` | `PartModel..ctor(PartModelModule.Template)` — protected | `KSA/PartModel.cs:438` (`:450` @6067) | Yes | Retained | Reveals new non-shadow-proxy models only while `EffectiveEnabled`. |
 | 2 | Direct static field | `IvaForceRender.cs:110` | `PartModel.Instances : List<PartModel>` | `KSA/PartModel.cs:409` | Yes | Retained | Enumerated when effective visibility turns on. |
 | 3 | Direct field | `IvaForceRender.cs:100-104,112-115,123-124` | `PartModel.Template` / `PartModelModule.Template.Internal : bool` | `KSA/PartModel.cs:415`; `PartModelModule.cs:39` | Yes | Retained | Clears Internal for the active switches; restores on final release. |
 | 4 | Direct field / enum | `IvaForceRender.cs:101,112` | `Template.RayTracing` / `RaytracingMode.ShadowProxy` | `KSA/PartModelModule.cs:31,14` | Yes | Retained | Shadow proxies are never revealed. |
-| 5 | Retired Harmony prefix/finalizer | Removed | `PartTreeRenderData.Compose(ref readonly double4x4, bool, IViewport, int)` | `KSA/PartTreeRenderData.cs:1386` (native interior gate) | Yes | Removed 2026-11-11 | The unconditional editor reveal and its cache are gone. Native composition already reads the template changed by the switches. PartRenderFilter keeps its separate Compose patches. |
+| 5 | Retired Harmony prefix/finalizer | Removed | `PartTreeRenderData.Compose(ref readonly double4x4, bool, IViewport, int)` (5801 signature; 5 params since 6016, `Compose` at `:2308` @6067) | `KSA/PartTreeRenderData.cs:1386` @5801 (native interior gate) | Yes | Removed 2026-11-11 | The unconditional editor reveal and its cache are gone. Native composition already reads the template changed by the switches. PartRenderFilter keeps its separate Compose patches. |
 | 6 | Retired editor/viewport reads | Removed | `Program.Editor`, `IViewport.RendersInterior`, `HasAny(RenderPartModels)` | No longer referenced by this helper | n/a | Removed with #5 | Stock IVA and inside-vehicle viewport visibility remains native. |
 
 Update-risk findings (5707 → 5801; visibility follow-up): the legacy editor reveal bypassed both
@@ -598,21 +604,24 @@ Why this seam: rev 5456 removed `PartModelModule` / `PartModelDynamicModule` /
 three public `Compose*` methods append one contiguous, slot-ordered range per model to the per-viewport
 instance lists every frame. The static raster branch appends without `AddInstance`, so no per-part
 method decides submission. The prefix records each batch's list count; the postfix removes hidden slots
-from the appended range in place (`InstanceList` and `DentInstanceList` together) before
-`PartModelRenderer.UpdateRenderData` uploads. Cached render data is never modified, so predicate
+from the appended range in place (`InstanceList` and `DentInstanceList` together, and since 6067
+remaps `SelectedInstances`) before `PartModelRenderer.UpdateRenderData` uploads. Cached render data is never modified, so predicate
 changes take effect on the next frame without invalidation, and draw counts and shadow bounds stay
-consistent.
+consistent. Since 6041/6042 the main view shades parts deferred: the opaque pre-pass
+(`PrePassIndirectFrag` = `MeshNormalIndirect.frag`, `PartModel.Shared.WriteCommandsPrePass`,
+`PartModelRenderer.cs:923-925` @6067) draws from the same per-viewport instance upload and draw
+commands, so one compaction covers the g-buffer pass and the forward secondary/portrait/probe passes.
 
 | # | Kind | Mod code (file:line) | Game target (Type.Member + signature) | Decomp path (NEW) | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|---|
-| 1 | Harmony prefix + postfix | `PartRenderFilter.cs:63-78` (install), `:93-104` (exact-signature lookup), `:80-89` (uninstall); `PartRenderFilter.Batches.cs:60-98` | `PartTreeRenderData.Compose(ref readonly double4x4, bool, IViewport inViewport, int)` — public instance | `KSA/PartTreeRenderData.cs:1258` (raster `:1300-1319`, RT-IVA `:1284-1298`) | Yes | **NEW @5482** | Prefix `(PartTreeRenderData __instance, IViewport inViewport, out bool __state)`; postfix `(…, bool __state)`. A range is filtered only when exactly `batch.Count` entries were appended and the dent list grew by the same amount; otherwise (RT-IVA, internal meshes outside IVA, anything unexpected) it is left alone. |
-| 2 | Harmony prefix + postfix | `PartRenderFilter.cs:69`; `Batches.cs:102-140` | `PartTreeRenderData.ComposeDynamic(...)` (same signature) | `KSA/PartTreeRenderData.cs:1152` | Yes | **NEW @5482** | Stock calls `PartModelDynamic.AddInstance` per slot, so Engine Emissive's sink prefix sees every instance before compaction. |
-| 3 | Harmony prefix + postfix | `PartRenderFilter.cs:70`; `Batches.cs:144-180` | `PartTreeRenderData.ComposeGlass(...)` (same signature) | `KSA/PartTreeRenderData.cs:899` | Yes | **NEW @5482** | Instance list only (glass has no dent list). |
-| 4 | Private reflection (fields, **string**) | `Batches.cs:38-40` (`FieldRefAccess<PartTreeRenderData, IList>`) | `PartTreeRenderData._batches` / `_dynamicBatches` / `_glassBatches` — `private readonly List<Batch/DynamicBatch/GlassBatch>` | `KSA/PartTreeRenderData.cs:237,243,239` | Yes | **NEW @5482** | Rename or retype fails loudly at the first `Register`. |
-| 5 | Private nested types (**string**) | `Batches.cs:37,52-53` (`AccessTools.Inner`) | `PartTreeRenderData.Batch` / `DynamicBatch` / `GlassBatch` (private sealed classes) | `KSA/PartTreeRenderData.cs:23,73,162` | Yes | **NEW @5482** | Missing type → `MissingMemberException` at install. |
-| 6 | Private reflection (fields, **string**) | `Batches.cs:41-49` (`FieldRefAccess`) | `Batch/DynamicBatch/GlassBatch.Model` (`PartModel` / `PartModelDynamic` / `PartModelGlass`), `.Parts : Part[]`, `.Count : int` | `Batch` `:25,27,45`; `DynamicBatch` `:75,79,99`; `GlassBatch` `:164,166,172` | Yes | **NEW @5482** | Slot `j` of `Parts` is the module parent for slot `j` of the appended range; the filter relies on that ordering (`Compose` writes `span[j]` from slot `j`). |
-| 7 | Direct API | `Batches.cs:72,89,114,131,156,173` | `PartModel.ViewportData.Get(PartModel, IViewport)`, `PartModelDynamic.ViewportData.Get(...)`, `PartModelGlass.ViewportData.Get(...)` → `InstanceList`, `DentInstanceList` | `KSA/PartModel.cs:364` (lists `:358,:362`); `KSA/PartModelDynamic.cs:364` (`:358,:362`); `KSA/PartModelGlass.cs:446` (`:442`) | Yes | **NEW @5482** | Mutated only inside the `Compose*` postfix, i.e. before upload. **Never mutate these lists between `WriteInstancesToGpu` and `PartModelRenderer.ClearFrameData`** (`PartModelRenderer.cs:844`): since 5482 they are cleared at frame start and shadow culling re-reads them after upload (`PartModel.AppendShadowBounds`, `PartModel.cs:533`). |
-| 8 | Direct API | `Batches.cs:55-56`; `PartRenderFilter.cs:57` | `IViewport.HasAny(ViewportOptionFlags.RenderPartModels)`; `Part.FullPart` | `KSA/ViewportEx.cs:60`; `KSA/Part.cs:1171` | Yes | **NEW @5482** | Same early-out as `Compose*`. |
+| 1 | Harmony prefix + postfix | `PartRenderFilter.cs:88-103` (install), `:119-130` (exact-signature lookup, 5 types), `:105-114` (uninstall); `PartRenderFilter.Batches.cs:61-101` | `PartTreeRenderData.Compose(ref readonly double4x4, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport inViewport, int inFrameIndex)` — public instance | `KSA/PartTreeRenderData.cs:2308` @6067 | Yes | **CHANGED @6067** (NEW @5482) | 6016 added `inReceivesReflectionProbe` (vessel reflection probes, ORed into `StateBit` bit 13 by `GetSharedBitFlags`); the old 4-type array returned null, so Register threw and blinky, its-so-shiny and capsule glass lost their filter while the build stayed green. `Ksa6067Checks` pins the 5 types (fails first against the 5949 DLL). Prefix `(PartTreeRenderData __instance, IViewport inViewport, out bool __state)`; postfix `(…, bool __state)`. A range is filtered only when exactly `batch.Count` entries were appended and the dent list grew by the same amount; otherwise (RT-IVA, internal meshes outside IVA, anything unexpected) it is left alone. |
+| 2 | Harmony prefix + postfix | `PartRenderFilter.cs:94`; `Batches.cs:105-144` | `PartTreeRenderData.ComposeDynamic(...)` (same signature) | `KSA/PartTreeRenderData.cs:2215` @6067 | Yes | **CHANGED @6067** (NEW @5482) | Stock calls `PartModelDynamic.AddInstance` per slot, so Engine Emissive's sink prefix sees every instance before compaction. |
+| 3 | Harmony prefix + postfix | `PartRenderFilter.cs:95`; `Batches.cs:148-185` | `PartTreeRenderData.ComposeGlass(...)` (same signature) | `KSA/PartTreeRenderData.cs:1959` @6067 | Yes | **CHANGED @6067** (NEW @5482) | Instance list only (glass has no dent list and no `SelectedInstances`). |
+| 4 | Private reflection (fields, **string**) | `Batches.cs:38-40` (`FieldRefAccess<PartTreeRenderData, IList>`) | `PartTreeRenderData._batches` / `_dynamicBatches` / `_glassBatches` — `private readonly List<Batch/DynamicBatch/GlassBatch>` | `KSA/PartTreeRenderData.cs:255,261,257` @6067 | Yes | **NEW @5482** | Rename or retype fails loudly at the first `Register`. |
+| 5 | Private nested types (**string**) | `Batches.cs:37,52-53` (`AccessTools.Inner`) | `PartTreeRenderData.Batch` / `DynamicBatch` / `GlassBatch` (private sealed classes) | `KSA/PartTreeRenderData.cs:24,75,167` @6067 | Yes | **NEW @5482** | Missing type → `MissingMemberException` at install. |
+| 6 | Private reflection (fields, **string**) | `Batches.cs:41-49` (`FieldRefAccess`) | `Batch/DynamicBatch/GlassBatch.Model` (`PartModel` / `PartModelDynamic` / `PartModelGlass`), `.Parts : Part[]`, `.Count : int` | `Batch` `:26,28,46`; `DynamicBatch` `:77,81,101`; `GlassBatch` `:169,171,177` @6067 | Yes | **NEW @5482** | Slot `j` of `Parts` is the module parent for slot `j` of the appended range; the filter relies on that ordering (`Compose` writes `span[j]` from slot `j`). |
+| 7 | Direct API | `Batches.cs:73,90,117,134,160,177`; `RemapSelected` `Batches.cs:220-237` | `PartModel.ViewportData.Get(PartModel, IViewport)`, `PartModelDynamic.ViewportData.Get(...)`, `PartModelGlass.ViewportData.Get(...)` → `InstanceList`, `DentInstanceList`, `SelectedInstances : List<int>` (static/dynamic only, 5955) | `KSA/PartModel.cs:375` (lists `:367,:371,:373`); `KSA/PartModelDynamic.cs:375` (`:367,:371,:373`); `KSA/PartModelGlass.cs:438` (`:434`) @6067 | Yes | **CHANGED @6067** (NEW @5482) | `SelectedInstances` indexes `InstanceList` for selection outlines (`PartSelectedRenderer.AddMaskDraws` → `MeshSelectedMask.frag`); after compaction `RemapSelected` drops hidden slots and shifts kept indexes so no outline hits the wrong instance or runs past the list. Mutated only inside the `Compose*` postfix, i.e. before upload. **Never mutate these lists between `WriteInstancesToGpu` and `PartModelRenderer.ClearFrameData`** (`PartModelRenderer.cs:844`, `:988` @6067; `PartModel.ClearInstanceLists` clears all three lists): since 5482 they are cleared at frame start and shadow culling re-reads them after upload (`PartModel.AppendShadowBounds`, `PartModel.cs:533`). |
+| 8 | Direct API | `Batches.cs:55-56`; `PartRenderFilter.cs:57` | `IViewport.HasAny(ViewportOptionFlags.RenderPartModels)`; `Part.FullPart` | `KSA/ViewportEx.cs:61`; `KSA/Part.cs:1261` @6067 | Yes | **NEW @5482** | Same early-out as `Compose*`. |
 
 **Failure behaviour.** Install resolves every member first; a missing method, nested type or field throws
 out of `Register` (the host's `TryApply` logs it and that feature's render-skip is unavailable), and a
@@ -625,14 +634,14 @@ first compaction changes `InstanceList.Count`, so the second would see `appended
 **Tests:** `ksa-upgrade.tests/RenderFilterChecks.cs` links the production files against
 `RenderDataFixture.cs`. It covers the no-owner baseline, two owners sharing one compaction, pre-existing
 entries from other vehicles, full-part judgement of sub-parts, dent alignment, non-raster ranges left
-alone, misaligned dents failing open, the no-`RenderPartModels` skip, unregistering one or all owners,
+alone, misaligned dents failing open, selection-outline index remapping (6067), the no-`RenderPartModels` skip, unregistering one or all owners,
 uninstall, and a throwing predicate failing open. Native rendering is not covered.
 
 ### KsaPaths.cs
 
 | # | Kind | Mod code | Game target | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|
-| 1 | OS path | `KsaPaths.cs:9,15` | **none** — `MyDocuments\My Games\Kitten Space Agency` plus shared `.unscience` mod-data root | n/a | n/a | No game API. Breaks only if the game changes its user-data folder name. |
+| 1 | Typed read | `KsaPaths.cs:11,14` | `KSA.Constants.DocumentsFolderPath` (static property, `Constants.cs:289`: `Personal\My Games\Kitten Space Agency`) plus the shared `.unscience` mod-data root | yes | since 2026-12-11 (was `MyDocuments` read directly) | StarMap patches the getter for `-InstancePath` (`StarMap.Core/Patches/DocumentsPathOverride.cs`), so harness instances keep their `.unscience` beside their saves; the old direct read wrote harness runs into the player's folder. Breaks if the property is renamed or made an instance member. Read once (static initializer) after StarMap has patched it. |
 
 `KsaPaths.ModDataDir` centralizes the suite's `.unscience` custom-data root. `PngLibrary` owns the
 shared `ModDataDir/pngs` catalog, and `PngFileBrowser` provides the common ImGui import UI used by
@@ -642,7 +651,16 @@ surface.
 
 Update-risk findings (4680→4750): **No breaking deltas detected.**
 
-### SubmodUI.cs
+### Panel UI (`ksa-abstractions.lib/Ui/`, 2026-12-11)
+
+Every panel is drawn in the game's console style with the repository's `shared/ConsoleUi` (compiled into this library,
+internal; a new feature library needs an `InternalsVisibleTo` line in `ksa-abstractions.lib.csproj`). `SubmodPage` is
+the page frame with error recovery (`ImGui.Internal.ErrorRecoveryStoreState` / `ErrorRecoveryTryToRecoverState`),
+`SubmodWindow` a development host's window, `Pickers` the vessel, id and colour rows over `ConsoleFilterCombo`,
+`AnchorPicker` vessel > part > subpart, `PresetDialogs` the name and delete dialogs. Game targets are in the
+[shared map](../../../../docs/upgrade-ksa/mods/shared.md).
+
+### SubmodUI.cs (compiled for Wing Walker and Influenced; no unscience panel uses it since 2026-12-11)
 
 | # | Kind | Mod code | Game target | Decomp path | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|---|
@@ -667,11 +685,24 @@ drift if KSA adds refusal conditions that `CanSaveNow` does not mirror.
 
 ---
 
+## Test harness hooks (`unscience/AgentCommands*.cs`, 2026-12-11)
+
+The entry project imports `harness/sdk/AgentHooks.props` (an internal `[AgentCommand]` attribute compiled in; no
+harness DLL ships) and declares the `unscience.*` bridge commands in `unscience/AgentCommands.cs`,
+`AgentCommands.Render.cs` and `AgentCommands.World.cs`. They live in the entry assembly because it is the one the
+bridge is sure to have loaded when it scans; the feature libraries open their panel internals to it with
+`InternalsVisibleTo("MeowSci.Unscience")` (free-fallin, thug-life, hot-pursuit, pebbles, doh). For them
+`Mod` keeps `Mod.Current`, per-submod caught-error counts and panels rendered, and window controls; `Patcher`
+keeps the Harmony id and the last `PatchApplicationReport`. Game reads the commands add beyond the features' own:
+`Vehicle.Authority`/`Signal.Status`/`Universe.Rules`
+(Blinky's no-signal hold), `ViewportRegistry.MainViewport` size (Hot Pursuit fit), `Parachute.Deploy`/`State` (Free Fallin), all listed in
+`docs/upgrade-ksa/mods/unscience.md`. Scenarios and command reference: [game-tests](../game-tests.md).
+
 ## `unscience/UnscienceState.cs` — persistence
 
 Persistence only; no KSA game internals beyond `KsaPaths` + the ImGui ini API.
 
-- **State dir:** `KsaPaths.UserDataDir + "\.unscience"` → `…\My Documents\My Games\Kitten Space Agency\.unscience`.
+- **State dir:** `KsaPaths.ModDataDir` (`Constants.DocumentsFolderPath` + `\.unscience`) → `…\My Documents\My Games\Kitten Space Agency\.unscience`, or `<instance>\.unscience` under StarMap `-InstancePath`.
 - **Files:** `window.ini` (ImGui window layout) and `state.toml` (submod header-open + visibility + settings).
 - **ImGui ini round-trip:** load via `ImGui.LoadIniSettingsFromMemory(string)` (`:35`); save via
   `ImGui.SaveIniSettingsToMemory().ToString()` (`:48`), then `FilterIniForUnscienceWindows` keeps only
@@ -735,7 +766,9 @@ the Brutal.ImGuiApi ini API (see note below); it compiles against 4750.
   IVA surface) is present in 4750 with an identical signature.
 - **Additive only (rev 4699):** `Vehicle.IsControllable` and `PartTree.Controls` are new in 4750
   (absent in 4680). Not consumed by the seam library → no break. Behavioral watch-area only:
-  game control is now gated on a Control Module.
+  game control is now gated on a Control Module. (6054: `IsControllable => Authority == Full` over the
+  new virtual `Vehicle.Authority : ControlAuthority`; still not consumed by the seam library, Blinky
+  reads `Authority` directly — see the [master index](game-integration-surface.md#ksavehicle).)
 - **Secondary watch-area — Brutal packages (rev 4729, "latest Brutal packages, possible ImGui
   nullability/signature shifts"):** the shell's UI (`Mod.cs`), `UnscienceState` ini I/O, `SubmodUI`,
   and `HotkeyGuard.WantTextInput` all ride Brutal.ImGuiApi. The solution **builds clean against the
@@ -871,7 +904,8 @@ logged in `version.json`; revisions **5349–5400 are unlogged**, so the source 
 to `Patcher.PebblesController`. The shared Harmony instance applies/removes its hooks through
 `ApplyPatches`/`RemovePatches`. Removal is restricted to Pebbles' patch methods, never the entire
 shared owner. Ordinary updates handle discovery, scene changes and deferred resource release;
-the `Universe.ExecuteNextClothSolvers` prefix commits pending native transactions.
+pending native transactions commit from `PhysicsFrameHook.BeforePhysics` (the `Universe.ExecuteNextClothSolvers`
+prefix, kept for hosts without the handoff, is not reached under unscience on 6067; see ground clutter).
 `RenderContent` includes applied-state restoration, and `RenderFloatingWindows` owns the GLB
 browser and collider editor. Unload retires its resources before patch removal.
 The host's HotkeyGuard and hidden-HUD updates remain unchanged. Exact targets and private

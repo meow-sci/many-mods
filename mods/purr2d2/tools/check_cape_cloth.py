@@ -57,6 +57,10 @@ for key, value in {"OutputType": "Exe", "TargetFramework": "net10.0", "ImplicitU
                    "Nullable": "enable", "EnableDefaultCompileItems": "false"}.items():
     ET.SubElement(properties, key).text = value
 items = ET.SubElement(project, "ItemGroup")
+# KSA.dll logs through Microsoft.Extensions.Logging, which the game ships from the ASP.NET Core shared framework and
+# the DLL snapshot leaves out; referencing that framework lets CI resolve it without an installed game.
+ET.SubElement(items, "FrameworkReference", Include="Microsoft.AspNetCore.App")
+ET.SubElement(properties, "MSBuildWarningsAsMessages").text = "MSB3277"
 for source in [
     "src/Capes/CapeGeometry.cs",
     "src/Capes/CapePoseCache.cs",
@@ -65,8 +69,17 @@ for source in [
     "tests/capes/AssetHostChecks.cs",
 ]:
     ET.SubElement(items, "Compile", Include=str(root / source))
-for dll in host.glob("*.dll"):
-    if dll.stem.startswith(("System.", "Microsoft.")) or dll.stem in ("mscorlib", "netstandard"):
+# KSA 6067 loads Microsoft.Extensions.Logging.Abstractions (not in the shared framework) on the
+# native cloth path; the reference snapshot omits it. KSA_DEPENDENCY_DIR (e.g. an installed game)
+# supplies only such non-framework Microsoft.Extensions assemblies missing from the snapshot.
+extra = Path(os.environ["KSA_DEPENDENCY_DIR"]).resolve() if os.environ.get("KSA_DEPENDENCY_DIR") else None
+candidates = list(host.glob("*.dll"))
+if extra is not None:
+    present = {dll.name for dll in candidates}
+    candidates += [dll for dll in extra.glob("Microsoft.Extensions.*.dll") if dll.name not in present]
+for dll in candidates:
+    if (dll.stem.startswith(("System.", "Microsoft.")) and not dll.stem.startswith("Microsoft.Extensions.")) \
+            or dll.stem in ("mscorlib", "netstandard"):
         continue
     dll = managed_reference(dll)
     if dll is None:

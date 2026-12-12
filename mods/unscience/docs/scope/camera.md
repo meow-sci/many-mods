@@ -1,11 +1,43 @@
 ---
 type: Game Integration Scope
 title: "Camera / View Mods — Game Integration Scope"
-description: "No code change. `Camera`, `OrbitController`, `FlyController`, `FixedController`, `IvaController`, `GameViewport` and `ViewportRegistry` are byte-identical, so every camera seam holds: Glass (`Camera._fovRadians`,..."
+description: "KSA 6067: Hot Pursuit fits its feed size inside the main viewport (`ViewportEx.FitWithin`, rev 6021); `ViewportRegistry.MAX_VIEWPORTS` is 14 (6 reflection-probe viewports, rev 6016) with still four secondaries; glass, camera-controller-override and the IVA camera seams hold."
 tags: [unscience, scope, game-integration, camera]
 ---
 
 # Camera / View Mods — Game Integration Scope
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+Static/managed only: the solution builds against the 6067 DLLs with 0 warnings and the game-free suites pass;
+no in-game run. Line numbers in this section are @6067. Overall review:
+[ksa-6067-compatibility](../ksa-6067-compatibility.md).
+
+- 🔧 **hot-pursuit: feed size fitted inside the game window (rev 6021, code change).** Stock secondary
+  viewports are now fitted inside the main viewport (`GameViewport.FitToMain` `KSA/GameViewport.cs:307-314` →
+  `ViewportEx.FitWithin(int2, int2)` `KSA/ViewportEx.cs:108`, also called for every game view from
+  `Program.cs:5824`). Hot Pursuit requests its own size, so `HotPursuitSubmod.FitToGame(entry)` =
+  `ViewportEx.FitWithin(new int2(Width, Height), ViewportRegistry.MainViewport.Size)` is used in
+  `ConfigureViewport` and `ApplyResize`. Aspect is preserved; a feed larger than the game window shrinks
+  (`FitWithin` never enlarges). `GameViewport` also gained a separate `DisplaySize` for the ImGui image; Hot
+  Pursuit does not read it.
+- ℹ️ **Reflection-probe viewports (rev 6016).** `ViewportRegistry.MAX_VIEWPORTS` is now 14 (`:18`, was 8):
+  boot adds up to 6 `ViewportType.ReflectionProbe` viewports (128², `Program.cs:1075-1079`, only with the
+  `VesselCubemapReflections` graphics setting) before `SealAllocation` (`:1087`). The four `Secondary` slots
+  (`:1065`) are unchanged, so Hot Pursuit still has at most four leases. Lease APIs keep their shapes
+  (`AvailableSecondaryCount :54`, `TryClaimSecondaryViewport :193`, `ReleaseSecondaryViewport :225`,
+  `TryGetOwned :258`, `IsMainCamera :101`). `FixedController.OnFrame` (`:22`) now also skips
+  `ReflectionProbe` viewports (`:25`); Hot Pursuit only owns `Secondary` slots, so its prefix seam is unchanged.
+- ✅ **glass.** `Camera.cs` changes only by extracting the view-matrix/frustum update from `OnFrame` into a
+  private `UpdateViewMatrices` (also called by the constructor). `_fovRadians :55`, `SetFieldOfView :431`,
+  `ChangeFieldOfView :466`, `UpdateProjection :483`, `GetFieldOfView :783`, `Program.GetMainCamera :745`.
+- ✅ **camera-controller-override and Kitchen Sink IVA camera.** `OrbitController`, `FlyController`,
+  `Controller`, `IvaController`/`IVAController`, `IGameViewport`, `IViewport` and `Cursor` are byte-identical.
+  `IVASeat.IsCameraInThisSeat(IViewport)` (`:115`) is unchanged; `UpdateSeatedRenderable` only gained the
+  `inReceivesReflectionProbe` bool. The `GameViewport.IvaController` protected setter is `:48`.
+  `GameSettings.OnKeyAll` (HotkeyGuard) is `:3890`. `Program.FindNearbyCelestial(Camera)` is `:5944`.
+- **Live checks pending (native):** a Hot Pursuit feed requested larger than the game window (shrinks, keeps
+  aspect, no crash); four feeds with vessel reflections on (no lease lost to probes).
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -13,7 +45,7 @@ No code change. `Camera`, `OrbitController`, `FlyController`, `FixedController`,
 `ViewportRegistry` are byte-identical, so every camera seam holds: Glass (`Camera._fovRadians`,
 `ChangeFieldOfView`, `UpdateProjection`), camera-controller-override (`OnFrame` prefixes and injectors),
 Hot Pursuit (`FixedController.OnFrame`), Kitchen Sink (`GameViewport.IvaController` setter, IVA camera restore
-does not need an occupied seat) and the Iron Man `OrbitController` targets (`GetFrame2Ecl`, `EditorOnScroll`).
+does not need an occupied seat).
 `GameSettings` changed only by the shadow cascade count and borderless windowing (5909/5917), and `HotkeyGuard`'s
 `GameSettings.OnKeyAll` target is unchanged. The camera-saves/world-saves adapter targets have no native type
 changes.
@@ -241,7 +273,7 @@ enumerated and verified against decompiled sources.
 
 **Verified game versions**
 
-- Current: NEW `2026.9.22.5482` / OLD `2026.9.10.5438` (top section). Catalog baseline below:
+- Current: NEW `2026.12.7.6067` / OLD `2026.11.25.5949` (top section). Catalog baseline below:
 - NEW decomp `2026.9.7.5402` root: `~/repos/meow-sci/ksa-game-assemblies/current/decomp`
 - OLD decomp `2026.8.22.5348` root: `~/repos/meow-sci/ksa-game-assemblies_prev/current/decomp`
 
@@ -293,7 +325,7 @@ itself instead of letting the game position the camera.
   for driving sequences programmatically.
 
 **UI/hotkeys** — Standalone window toggled with **F11** (`camera-controller-override/Mod.cs:51`),
-rendered in `OnAfterUi`. Embedded copy renders as a collapsible section inside the unscience window.
+rendered in `OnAfterUi`. Embedded copy renders as a page of the Unscience Toolbox.
 No game hotkeys are rebound; `HotkeyGuard` is applied to block game keys while typing in ImGui.
 
 **Persistence** — Scene saves store the authored recipes (see the
@@ -373,7 +405,8 @@ Each entry leases one of KSA's four preallocated secondary viewports and exposes
 translation, mount-relative pitch/yaw/roll, FOV, resolution, visibility and lease controls.
 
 **Feasibility boundary** — KSA creates main + thumbnail + four secondary + two portrait viewports
-at boot, exhausting `ViewportRegistry.MAX_VIEWPORTS == 8`, then seals allocation. Hot Pursuit does
+(plus up to six reflection-probe viewports since 6016) at boot, within `ViewportRegistry.MAX_VIEWPORTS == 14`
+(8 before 6067), then seals allocation. Hot Pursuit does
 not reflect into allocation or create GPU resources: it uses the supported public secondary-lease
 API. Therefore at most four Hot Pursuit cameras can render, less any slots held by stock Add Camera,
 docking cameras, or another mod.
@@ -388,6 +421,13 @@ docking cameras, or another mod.
 - Standalone F11 and unscience both use the stock `GameViewport.DrawImGui` window for each feed.
   Closing that window releases the registry lease; the submod detects that through `TryGetOwned`
   and offers Reopen rather than retaining a stale reference.
+- Since 6067 `DrawImGui` draws the picture at the window's content size (`DisplaySize`), not at the viewport
+  `Size`, and the stock window changes size only through `RequestResize`, which refuses while resizing is off.
+  Hot Pursuit keeps resizing off, so `HotPursuitSubmod.Window.cs` (`FitFeedWindows`, called first in
+  `RenderFloatingWindows`) sets each open, uncollapsed feed window's size every frame so its content region
+  equals the feed (`ImGui.Internal.FindWindowByName(viewport.Name)`, `ContentRegionRect`,
+  `ImGui.SetWindowSize`); without it a resized feed was drawn stretched to the window's first size (seen
+  live 2026-12-11). The bridge's `unscience.hotPursuit` reports that content size as `shown`.
 
 **Placement and coordinate model**
 
@@ -417,13 +457,14 @@ docking cameras, or another mod.
 
 | # | Kind | Mod code | Game target (Type.Member + signature) | Decomp path (NEW) | Risk/notes |
 |---|------|----------|----------------------------------------|-------------------|------------|
-| 1 | Harmony selective prefix (explicit signature; typed arg) | `hot-pursuit.lib/HotPursuitPatches.cs` | `FixedController.OnFrame(IViewport,double)` | `KSA/FixedController.cs:22` | Keystone timing seam. Returns false only for a registry-confirmed owned viewport; missing/stale leases run stock. Caller still invokes `Camera.OnFrame` immediately afterward. |
-| 2 | Direct viewport lease API | `HotPursuitSubmod.cs` | `ViewportRegistry.{AvailableSecondaryCount,TryClaimSecondaryViewport(IViewportOwner,out IGameViewport),TryGetOwned,ReleaseSecondaryViewport(IViewportOwner)}` | `KSA/ViewportRegistry.cs:54,181,213,246` | Four shared leases; reset-on-claim/release means all settings are reapplied. Allocation is sealed and capped at 8. |
-| 3 | Direct viewport configuration | `HotPursuitSubmod.cs`, `.Ui.cs` | `IGameViewport.{SetName,SetCameraMode,SetResizeAllowed,RequestResize,SetVisible,BaseCamera}`; `CameraMode.Fixed` | `KSA/IGameViewport.cs`; `KSA/IViewport.cs`; `KSA/CameraMode.cs` | Stock render targets and ImGui window. Closing `DrawImGui` releases the lease. |
-| 4 | Direct camera API | `HotPursuitSubmod.cs`, `HotPursuitPose.cs`, `HotPursuitCelestialState.cs` | `Camera.{SetFollow(...changeControl:false),SetFieldOfView(float),PositionEcl,WorldRotation,LookAtRotation,ClampCamera,NearbyCelestial,DistanceToNearbyCelestialKm,DistanceToNearbyCelestialSurfaceMeanKm,NearbyCelestialTerrainHeight,CurrentAltitudeKm}` | `KSA/Camera.cs:31-37,71,110,134,198,412,597,628` | `changeControl:false` is load-bearing: true would change the controlled vehicle. Hot Pursuit applies the public 0.5 m AGL terrain clamp before synchronizing celestial metrics; `Camera.OnFrame` repeats the now-idempotent clamp immediately afterward. |
-| 5 | Direct picking API | `HotPursuitPicker.cs:36,41` | `Cursor.GetEgoRay(IViewport)`; `Part.RayCastEgo(...)`; `Vehicle.{BoundingSphereRadiusBody,GetMatrixAsmb2Ego(Camera)}` | `KSA/Cursor.cs:27`; `KSA/Part.cs:2534` @5482; `KSA/Vehicle.cs:527,1270` @5482 | Same-frame main cursor ray. Hit position/normal belong to the returned closest sub-part, not necessarily the top-level part. Terrain is deliberately unsupported. ⚠️ @5482 `RayCastEgo` rejects rays that miss a bounding sphere (`BoundingBoxPartAsmb` × largest `ScaleTotal` axis, `:2544-2549`) before the sub-part loop; bounds refresh on `UpdateBounds` (sub-part attach, keyframe animation). |
-| 6 | Direct part transform/addressing | `HotPursuitCamera.cs`, `HotPursuitPose.cs`, `HotPursuitSubmod.cs` | `Part.{InstanceId,SubParts,MatrixAsmb2Ego}`; `Vehicle.Id`; `Universe.CurrentSystem` via `VehicleProvider` | `KSA/Part.cs:574,1127,1213` @5482; `KSA/Astronomical.cs:85` | Stable id re-resolution makes missing/failed/staged targets dormant rather than dereferencing destroyed objects. Full matrix includes scale and articulated sub-part parents. |
-| 7 | Direct nearby-celestial lookup | `hot-pursuit.lib/HotPursuitCelestialState.cs` | `Program.FindNearbyCelestial(Camera)`; `Camera.GetEffectiveNearbyCelestial()` (stock consumer) | `KSA/Program.cs:5427`, `KSA/Camera.cs:164` @5638 (body identical) | KSA's `OnFrameCelestials` updates only `Program.GetCamera()` (the main/frame camera); Hot Pursuit explicitly performs the equivalent lookup for its owned secondary camera after `PositionEcl`. |
+| 1 | Harmony selective prefix (explicit signature; typed arg) | `hot-pursuit.lib/HotPursuitPatches.cs` | `FixedController.OnFrame(IViewport,double)` | `KSA/FixedController.cs:22` @6067 | Keystone timing seam. Stock now also skips `ReflectionProbe` viewports (`:25` @6067). Returns false only for a registry-confirmed owned viewport; missing/stale leases run stock. Caller still invokes `Camera.OnFrame` immediately afterward. |
+| 2 | Direct viewport lease API | `HotPursuitSubmod.cs` | `ViewportRegistry.{AvailableSecondaryCount,TryClaimSecondaryViewport(IViewportOwner,out IGameViewport),TryGetOwned,ReleaseSecondaryViewport(IViewportOwner)}` | `KSA/ViewportRegistry.cs:54,193,225,258` @6067 | Four shared leases; reset-on-claim/release means all settings are reapplied. Allocation is sealed; `MAX_VIEWPORTS` is 14 @6067 (6 are reflection probes), still four secondaries. |
+| 3 | Direct viewport configuration | `HotPursuitSubmod.cs`, `.Ui.cs` | `IGameViewport.{SetName,SetCameraMode,SetResizeAllowed,RequestResize,SetVisible,BaseCamera}`; `CameraMode.Fixed`; `ViewportEx.FitWithin(int2,int2)` + `ViewportRegistry.MainViewport.Size` (`FitToGame`, since 6067) | `KSA/IGameViewport.cs`; `KSA/IViewport.cs`; `KSA/CameraMode.cs`; `KSA/ViewportEx.cs:108` @6067 | Stock render targets and ImGui window. Closing `DrawImGui` releases the lease. Requested sizes are fitted inside the main viewport like stock `GameViewport.FitToMain` (rev 6021); aspect kept, never enlarged. |
+| 4 | Direct camera API | `HotPursuitSubmod.cs`, `HotPursuitPose.cs`, `HotPursuitCelestialState.cs` | `Camera.{SetFollow(...changeControl:false),SetFieldOfView(float),PositionEcl,WorldRotation,LookAtRotation,ClampCamera,NearbyCelestial,DistanceToNearbyCelestialKm,DistanceToNearbyCelestialSurfaceMeanKm,NearbyCelestialTerrainHeight,CurrentAltitudeKm}` | `KSA/Camera.cs:21-27,73,112,135,222,431,613,644` @6067 | `changeControl:false` is load-bearing: true would change the controlled vehicle. Hot Pursuit applies the public 0.5 m AGL terrain clamp before synchronizing celestial metrics; `Camera.OnFrame` repeats the now-idempotent clamp immediately afterward. |
+| 5 | Direct picking API | `HotPursuitPicker.cs:36,41` | `Cursor.GetEgoRay(IViewport)`; `Part.RayCastEgo(...)`; `Vehicle.{BoundingSphereRadiusBody,GetMatrixAsmb2Ego(Camera)}` | `KSA/Cursor.cs:27`; `KSA/Part.cs:2865` @6067; `KSA/Vehicle.cs:680,1609` @6067 | Same-frame main cursor ray. Hit position/normal belong to the returned closest sub-part, not necessarily the top-level part. Terrain is deliberately unsupported. ⚠️ since 5482 `RayCastEgo` rejects rays that miss a bounding sphere (`BoundingBoxPartAsmb` × largest `ScaleTotal` axis, `:2875-2877` @6067) before the sub-part loop; bounds refresh on `UpdateBounds` (sub-part attach, keyframe animation). |
+| 6 | Direct part transform/addressing | `HotPursuitCamera.cs`, `HotPursuitPose.cs`, `HotPursuitSubmod.cs` | `Part.{InstanceId,SubParts,MatrixAsmb2Ego}`; `Vehicle.Id`; `Universe.CurrentSystem` via `VehicleProvider` | `KSA/Part.cs:672,1208,1327` @6067; `KSA/Universe.cs:132` @6067 | Stable id re-resolution makes missing/failed/staged targets dormant rather than dereferencing destroyed objects. Full matrix includes scale and articulated sub-part parents. |
+| 7 | Direct nearby-celestial lookup | `hot-pursuit.lib/HotPursuitCelestialState.cs` | `Program.FindNearbyCelestial(Camera)`; `Camera.GetEffectiveNearbyCelestial()` (stock consumer) | `KSA/Program.cs:5944`, `KSA/Camera.cs:166` @6067 (body identical) | KSA's `OnFrameCelestials` updates only `Program.GetCamera()` (the main/frame camera); Hot Pursuit explicitly performs the equivalent lookup for its owned secondary camera after `PositionEcl`. |
+| 3b | Stock feed window size | `HotPursuitSubmod.Window.cs` | `ImGui.Internal.FindWindowByName(string)`, `ImGuiWindow.{ContentRegionRect,Size,Collapsed}`, `ImGui.SetWindowSize(string, float2)`; window name = `IGameViewport.Name` | `KSA/GameViewport.cs` `DrawImGui` (`DisplaySize`) @6067 | Keeps the stock window's content equal to the feed; breaks silently (stretched picture) if the stock window is renamed or draws at another size. |
 | 8 | Lifecycle/shared input guard | `hot-pursuit/Mod.cs`, `Patcher.cs`; unscience host | StarMap attributes; `HotkeyGuard` | StarMap / abstraction | No game assets or custom shaders. |
 
 **Compatibility and live-test risks**
@@ -465,7 +506,7 @@ game's own FOV input.
 - `glass.lib` exposes `FovController` as a reusable programmatic control surface.
 
 **UI/hotkeys** — Standalone window toggled with **F9** (`glass/Mod.cs:51`). Embedded copy is a
-collapsible section in the unscience window. `HotkeyGuard` applied. The game's own +/- FOV keys (which
+page of the Unscience Toolbox. `HotkeyGuard` applied. The game's own +/- FOV keys (which
 call `Camera.ChangeFieldOfView`, `KSA/Camera.cs:859,864` @5482, from `OnKey`) are suppressed by the prefix while override is active.
 
 **Persistence** — Scene saves reapply the enabled flag and degrees to the reconstructed main camera

@@ -1,0 +1,243 @@
+{
+  "name": "render",
+  "description": "How a Spacecat Spiff looks (needs vessel cubemap reflections on: ksa-agent.json): pictures with the window open before and after Transmogrify and with the engines firing at minimum throttle on the pad, from the front, the side and below, so a reviewer can check that the tank is invisible and the rockets barely show at the heels. Logs the equipment draws and reflection-probe skips (KSA 6016). About 15 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": 10,
+        "distance": 4
+      }
+    },
+    {
+      "call": "spiff.window",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "shot": "window-eva",
+      "ui": true
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "spiff"
+    },
+    {
+      "log": "Spacecat Spiff: ${spiff.status}; telemetry ${spiff.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "shot": "window-spiff",
+      "ui": true
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 0,
+        "elevation": 5,
+        "distance": 2
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "front",
+      "ui": true
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 90,
+        "elevation": 5,
+        "distance": 2
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "side",
+      "ui": true
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 0,
+        "elevation": -30,
+        "distance": 2
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "below",
+      "ui": true
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": true
+      }
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 0.2
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 120,
+        "elevation": 0,
+        "distance": 3
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "firing",
+      "ui": true
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "spiff.state",
+      "save": "drawn"
+    },
+    {
+      "log": "equipment submissions ${drawn.kitten.equipmentSubmissions}, reflection-probe skips ${drawn.kitten.probeSkips}"
+    },
+    {
+      "expect": {
+        "path": "drawn.kitten.equipmentSubmissions",
+        "min": 1
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

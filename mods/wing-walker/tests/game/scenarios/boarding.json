@@ -1,0 +1,402 @@
+{
+  "name": "boarding",
+  "description": "Native exact-seat boarding (KSA 6023) on two identical External Seats of one vessel (ww-pair, 200 km orbit): the second seat's kitten goes out on EVA through the crew portrait's path (the game puts it out of the 1 m boarding range, so it is moved 0.5 m outside the second door, standing in for the jetpack flight back), and the board key's path (nearest door in range) puts it back in the second seat while the first stays empty (before 6023 the game took the first free seat); a door whose seat is taken refuses (SeatTaken) and nothing boards. About 15 s.",
+  "steps": [
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "empty every Wing Walker seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.applied",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.lastError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.seated",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.standing",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "ww-pair",
+        "id": "WWPair",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 200000,
+        "speed": 7784,
+        "flightPathAngle": 0,
+        "heading": 90,
+        "localSolarTime": 12
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWPair"
+      },
+      "save": "p0"
+    },
+    {
+      "expect": {
+        "path": "p0.vehicles.0.seats.0.door",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p0.vehicles.0.seats.1.door",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p0.vehicles.0.seats.1.part",
+        "equals": "${p0.vehicles.0.seats.0.part}"
+      }
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWPair",
+        "seat": 1,
+        "kitten": "auto"
+      },
+      "save": "crew"
+    },
+    {
+      "expect": {
+        "path": "crew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "log": "${crew.kitten} goes out from the second seat"
+    },
+    {
+      "call": "wingwalker.eva",
+      "params": {
+        "vehicle": "WWPair",
+        "seat": 1
+      },
+      "save": "eva"
+    },
+    {
+      "expect": {
+        "path": "eva.request",
+        "equals": "Queued"
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "out"
+    },
+    {
+      "expect": {
+        "path": "out.evaKittens.0.id",
+        "equals": "${crew.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "out.evaKittens.0.controlled",
+        "equals": true
+      }
+    },
+    {
+      "log": "the game puts an EVA kitten out of its 1 m boarding range: nearest board target ${out.evaKittens.0.boardTarget}"
+    },
+    {
+      "expect": {
+        "path": "out.evaKittens.0.boardTarget",
+        "equals": null
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWPair"
+      },
+      "save": "p1"
+    },
+    {
+      "expect": {
+        "path": "p1.vehicles.0.seats.0.assigned",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "p1.vehicles.0.seats.1.assigned",
+        "equals": false
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWPair",
+        "frame": "Chase",
+        "azimuth": 200,
+        "elevation": 20,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "kitten-out",
+      "warmFrames": 5
+    },
+    {
+      "log": "bring the kitten 0.5 m outside the second door (the jetpack flight back), then the board key: nearest door, BoardVehicle"
+    },
+    {
+      "call": "wingwalker.board",
+      "params": {
+        "vehicle": "WWPair",
+        "seat": 1,
+        "approach": 0.5,
+        "board": false
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "near"
+    },
+    {
+      "expect": {
+        "path": "near.evaKittens.0.boardTarget",
+        "equals": "WWPair"
+      }
+    },
+    {
+      "expect": {
+        "path": "near.evaKittens.0.boardSeat",
+        "equals": 1
+      }
+    },
+    {
+      "call": "wingwalker.board",
+      "save": "b"
+    },
+    {
+      "log": "board: ${b.check} ${b.target} seat ${b.targetSeat}: ${b.result}"
+    },
+    {
+      "expect": {
+        "path": "b.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "expect": {
+        "path": "b.targetSeat",
+        "equals": 1
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWPair"
+      },
+      "save": "p2"
+    },
+    {
+      "expect": {
+        "path": "p2.vehicles.0.seats.1.kitten",
+        "equals": "${crew.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "p2.vehicles.0.seats.0.assigned",
+        "equals": false
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWPair",
+        "frame": "Chase",
+        "azimuth": 200,
+        "elevation": 20,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "kitten-back-in-second-seat",
+      "warmFrames": 5
+    },
+    {
+      "log": "a taken seat refuses: out again, another kitten takes the seat, boarding through its door is refused"
+    },
+    {
+      "call": "wingwalker.eva",
+      "params": {
+        "vehicle": "WWPair",
+        "seat": 1
+      },
+      "save": "eva2"
+    },
+    {
+      "expect": {
+        "path": "eva2.request",
+        "equals": "Queued"
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWPair",
+        "seat": 1,
+        "kitten": "auto"
+      },
+      "save": "taker"
+    },
+    {
+      "expect": {
+        "path": "taker.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "call": "wingwalker.board",
+      "params": {
+        "kitten": "${crew.kitten}",
+        "vehicle": "WWPair",
+        "seat": 1,
+        "approach": 0.5,
+        "board": false
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "wingwalker.board",
+      "params": {
+        "kitten": "${crew.kitten}",
+        "vehicle": "WWPair",
+        "seat": 1
+      },
+      "save": "refused"
+    },
+    {
+      "expect": {
+        "path": "refused.check",
+        "equals": "SeatTaken"
+      }
+    },
+    {
+      "expect": {
+        "path": "refused.result",
+        "equals": null
+      }
+    },
+    {
+      "log": "free the seat again and board, so the kitten ends inside"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWPair",
+        "seat": 1,
+        "kitten": ""
+      }
+    },
+    {
+      "call": "wingwalker.board",
+      "params": {
+        "kitten": "${crew.kitten}"
+      },
+      "save": "back"
+    },
+    {
+      "expect": {
+        "path": "back.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "expect": {
+        "path": "back.targetSeat",
+        "equals": 1
+      }
+    },
+    {
+      "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

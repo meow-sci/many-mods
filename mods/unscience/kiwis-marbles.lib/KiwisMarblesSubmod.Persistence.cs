@@ -99,7 +99,7 @@ public sealed partial class KiwisMarblesSubmod : ISaveParticipantSource
                 IOrbiter? target = w.TargetIsVehicle ? VehicleProvider.FindVehicle(w.Target) : FindBodyTarget(w.Target);
                 var parent = Universe.CurrentSystem?.All.UnsafeAsList().OfType<IParentBody>()
                     .FirstOrDefault(body => ((Astronomical)body).Id == w.OriginalParent);
-                context.Require(source != null && target != null && parent != null, $"Unresolved celestial weld {w.Source} → {w.Target}.");
+                context.Require(source != null && target != null && parent != null, $"Unresolved celestial weld {w.Source} to {w.Target}.");
                 context.Require(target!.Parent != null, "Cannot weld relative to an orbiter without a parent.");
                 // A body cannot orbit itself or a descendant after reparenting.
                 for (IParentBody? ancestor = target.Parent; ancestor is IOrbiter orbiter; ancestor = orbiter.Parent)

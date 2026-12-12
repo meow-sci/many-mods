@@ -40,7 +40,6 @@ static class HostInspection
             // Every Harmony target Blasto resolves by name (Mod, BlastSimulation, BlastPersistence, TerrainBlastRenderer).
             Expected[] targets =
             [
-                new("KSA.Program", "DrawProgramMenusHook", "System.Void", false),
                 new("KSA.Program", "OnDrawUiConsole", "System.Void", false, "System.Double"),
                 new("KSA.Program", "Dispose", "System.Void", false),
                 new("KSA.GameSettings", "OnKeyAll", "System.Boolean", true, "RenderCore.Input.GlfwKeyEvent"),
@@ -52,8 +51,10 @@ static class HostInspection
                 new("KSA.Universe", "DeserializeSave", "System.Void", true, "KSA.UniverseData"),
                 new("KSA.Universe", "CreateSystem", "System.Void", true, "System.String"),
                 new("KSA.PlanetRenderer", "BuildRenderPipeline", "System.Void", false),
+                // KSA 5967+: forward, depth pre-pass and shadow pre-pass stage sets.
                 new("KSA.PlanetRenderer", "CreateRenderPipelines", "System.Void", false,
-                    "Brutal.VulkanApi.Abstractions.ShaderStages", "Brutal.VulkanApi.Abstractions.ShaderStages", "System.Boolean"),
+                    "Brutal.VulkanApi.Abstractions.ShaderStages", "Brutal.VulkanApi.Abstractions.ShaderStages",
+                    "Brutal.VulkanApi.Abstractions.ShaderStages", "System.Boolean"),
                 new("KSA.PlanetRenderer", "Render", "System.Void", false,
                     "Brutal.VulkanApi.CommandBuffer", "KSA.IViewport", "System.Int32"),
                 new("KSA.PlanetRenderer", "Dispose", "System.Void", false),
@@ -75,12 +76,15 @@ static class HostInspection
                 ("_tessellationRenderShaderStages", "Brutal.VulkanApi.Abstractions.ShaderStages"),
                 ("_prePassShaderStages", "Brutal.VulkanApi.Abstractions.ShaderStages"),
                 ("_tessellationPrePassShaderStages", "Brutal.VulkanApi.Abstractions.ShaderStages"),
+                ("_shadowPrePassShaderStages", "Brutal.VulkanApi.Abstractions.ShaderStages"),
+                ("_tessellationShadowPrePassShaderStages", "Brutal.VulkanApi.Abstractions.ShaderStages"),
                 ("_renderDescriptorSetLayout", "Brutal.VulkanApi.Abstractions.DescriptorSetLayoutEx"),
                 ("_planetViewportData", "KSA.Rendering.Planet.PlanetViewportData[]"),
                 ("_solid", "Brutal.VulkanApi.VkPipeline"), ("_wire", "Brutal.VulkanApi.VkPipeline"),
                 ("_solidEqual", "Brutal.VulkanApi.VkPipeline"), ("_prePass", "Brutal.VulkanApi.VkPipeline"),
                 ("_solidTess", "Brutal.VulkanApi.VkPipeline"), ("_wireTess", "Brutal.VulkanApi.VkPipeline"),
                 ("_solidTessEqual", "Brutal.VulkanApi.VkPipeline"), ("_prePassTess", "Brutal.VulkanApi.VkPipeline"),
+                ("_shadowPrePass", "Brutal.VulkanApi.VkPipeline"), ("_shadowPrePassTess", "Brutal.VulkanApi.VkPipeline"),
             ];
             foreach (var (name, type) in fields) CheckField(host, "KSA.PlanetRenderer", name, type);
 
@@ -98,9 +102,24 @@ static class HostInspection
                 var missing = forward.Where(f => !body.FieldLoads.Contains("KSA.PlanetRenderer." + f)).ToArray();
                 Check(missing.Length == 0, "PlanetRenderer.Render selects among the six forward pipelines Blasto swaps",
                     "Render no longer reads: " + string.Join(", ", missing) + ". Review TerrainPipelines.WithForward.");
-                var prePass = new[] { "_prePass", "_prePassTess" }.Where(f => body.FieldLoads.Contains("KSA.PlanetRenderer." + f)).ToArray();
-                Check(prePass.Length == 0, "PlanetRenderer.Render does not draw with the depth pre-pass pipelines",
+                var prePass = new[] { "_prePass", "_prePassTess", "_shadowPrePass", "_shadowPrePassTess" }.Where(f => body.FieldLoads.Contains("KSA.PlanetRenderer." + f)).ToArray();
+                Check(prePass.Length == 0, "PlanetRenderer.Render does not draw with the depth or shadow pre-pass pipelines",
                     "Render reads " + string.Join(", ", prePass) + "; Blasto leaves pre-pass pipelines native.");
+            }
+            if (Handle(handles, "KSA.PlanetRenderer.CreateRenderPipelines") is { } create)
+            {
+                // TerrainPipelines snapshots, adopts and restores exactly these fields around the private build. A new
+                // pipeline field written here would be overwritten by a private handle and leak the native one (6067
+                // added the shadow pre-pass pair this way).
+                string[] owned = ["_solid", "_wire", "_solidEqual", "_prePass", "_solidTess", "_wireTess", "_solidTessEqual",
+                    "_prePassTess", "_shadowPrePass", "_shadowPrePassTess"];
+                var stores = host.Body(create).FieldStores.Where(f => f.StartsWith("KSA.PlanetRenderer.", StringComparison.Ordinal))
+                    .Select(f => f["KSA.PlanetRenderer.".Length..]).ToHashSet();
+                Check(stores.SetEquals(owned), "PlanetRenderer.CreateRenderPipelines writes exactly the ten pipeline fields TerrainPipelines owns",
+                    "Found stores to: " + string.Join(", ", stores.Order()) + ". Update TerrainPipelines.FieldNames and BuildPrivate.");
+                Check(host.Body(create).FieldLoads.Contains("KSA.PlanetRenderer._renderPipelineLayout"),
+                    "PlanetRenderer.CreateRenderPipelines builds with _renderPipelineLayout (private layout swap)",
+                    "BuildPrivate swaps _renderPipelineLayout before calling it; find the new layout source.");
             }
             if (Handle(handles, "KSA.PlanetRenderer.BuildRenderPipeline") is { } build)
                 Check(host.Body(build).Calls.Count(c => c.StartsWith(pipelines + "(", StringComparison.Ordinal)) == 2,
@@ -186,7 +205,7 @@ static class HostInspection
             $"Instance field {typeName}.{fieldName} : {fieldType}", $"Found {found}.");
     }
 
-    private sealed record MethodBody(List<string> Calls, HashSet<string> FieldLoads);
+    private sealed record MethodBody(List<string> Calls, HashSet<string> FieldLoads, HashSet<string> FieldStores);
 
     private sealed class Image : IDisposable
     {
@@ -267,7 +286,7 @@ static class HostInspection
             var method = Reader.GetMethodDefinition(h);
             if (method.RelativeVirtualAddress == 0) throw new BadImageFormatException($"{MethodKey(h)} has no IL body");
             var il = Pe.GetMethodBody(method.RelativeVirtualAddress).GetILBytes() ?? throw new BadImageFormatException("empty IL");
-            var body = new MethodBody([], []);
+            var body = new MethodBody([], [], []);
             for (var position = 0; position < il.Length;)
             {
                 var offset = position;
@@ -278,6 +297,8 @@ static class HostInspection
                     body.Calls.Add(MethodKey(MetadataTokens.EntityHandle(BitConverter.ToInt32(il, position))));
                 else if (opcode == OpCodes.Ldfld || opcode == OpCodes.Ldflda)
                     body.FieldLoads.Add(FieldKey(MetadataTokens.EntityHandle(BitConverter.ToInt32(il, position))));
+                else if (opcode == OpCodes.Stfld)
+                    body.FieldStores.Add(FieldKey(MetadataTokens.EntityHandle(BitConverter.ToInt32(il, position))));
                 var size = opcode.OperandType switch
                 {
                     OperandType.InlineNone => 0,

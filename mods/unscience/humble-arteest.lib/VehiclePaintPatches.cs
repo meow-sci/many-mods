@@ -164,7 +164,7 @@ public static class VehiclePaintPatches
             var stage = ShaderModuleUtils.ShaderStageFromFileExtension(filePath);
             __result = ShaderModuleUtils.FromString(device, source, stage, options, NullTerminated(filePath));
             shaderStage = stage;
-            VehiclePaintShaders.NoteCompiled();
+            VehiclePaintShaders.NoteCompiled(filePath);
             return false;
         }
         catch (Exception ex)

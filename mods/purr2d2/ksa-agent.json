@@ -2,10 +2,32 @@
 // merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod purr2d2 <command>, or any command run
 // inside mods/purr2d2/. Relative paths are relative to this folder. "id" is the mod.toml name (the installed folder);
 // the Release build of "solution" must stage the mod in artifacts/stage/<id>.
-// Smoke test: ksa-agent --mod purr2d2 launch --build, then ksa-agent --mod purr2d2 run smoke.
-// Add "vehicles": ["tests/game/vehicles"] and scenarios under tests/game/scenarios/ as the mod grows tests.
+// ksa-agent --mod purr2d2 launch --build, then ksa-agent --mod purr2d2 run <scenario> (tests/game/scenarios/,
+// docs/game-tests.md). Bridge commands: src/Runtime/AgentCommands.cs. Test design: tests/game/vehicles/purr2d2-pod
+// (a stock capsule with a service module, a tank and RCS); the kitten comes from the startup "Rocket".
 {
   "mods": [
     { "id": "purr2d2", "solution": "Purr2D2.slnx" }
-  ]
+  ],
+  "vehicles": ["tests/game/vehicles"],
+  // Rocks and trees are physical (and so can be sliced or lifted) only with the game's ground clutter collisions,
+  // which are off by default.
+  "settings": {
+    "simulation.groundClutterCollisions": true
+  },
+  "profiles": {
+    // The deferred and ray-traced paths with the experimental vessel cubemap reflections (whose probe viewports
+    // exist only when the setting is on at startup): ksa-agent --mod purr2d2 launch --build --profile purr2d2-rt.
+    // It is the base "high-rt" profile plus the setting; a later launch with another profile removes the key again.
+    "purr2d2-rt": {
+      "description": "high-rt (1280x720, the game's default graphics, IVA ray tracing) with vessel cubemap reflections",
+      "settings": {
+        "display.width": 1280,
+        "display.height": 720,
+        "graphics.IVARayTracing": true,
+        "graphics.vesselCubemapReflections": true
+      },
+      "env": { "KSA_AGENT_FPS": "60", "KSA_AGENT_IDLE_FPS": "4" }
+    }
+  }
 }

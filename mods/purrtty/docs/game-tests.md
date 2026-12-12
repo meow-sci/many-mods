@@ -40,6 +40,7 @@ terminal surface.
 | `purrtty.point` | Where to point (`x`, `y`, ImGui units for `ui.pointer`) to reach a fraction `fx`, `fy` (0..1) of a window's grid, its `cols` and `rows`, and how many kitty `placements` the frame holds. For programs that draw their UI as images, where `purrtty.column` finds no text. |
 | `purrtty.focus` | Gives a window keyboard and mouse focus, as a click on it would. |
 | `purrtty.column` | Finds a column `header` (such as `MEM%`) in a window's frame and returns its cell (`row`, `col`), the point to give `ui.pointer` (`x`, `y`: the grid's origin plus the cell, in ImGui units), the numbers below it (`values`, `count`) and whether they are `sortedDescending`. A click lands only if the grid is drawn where the window's cell geometry says. |
+| `purrtty.dialogs` | Opens (`open`: `theme`, `layouts`, `inworld`, `screen`, `hotkey`, or `config` with the in-world terminal's `name`; `tab` from 0) or closes (`close`: a dialog key, `hotkey` or `all`) purrTTY's console-style dialogs, and reports each one (`dialogs.<key>`: `visible`, `drawn` last frame, `tab`, `context`, and under `items` the centre of each control drawn last frame, in `ui.pointer` coordinates) plus the hot key modal (`hotkey`: `visible`, `capturing`, `items`). Layout rows are keyed by index (`Load0`, `Delete0`) and by the layout name's letters and digits (`Load_harnesslayout`). |
 | `purrtty.world` | Places an in-world terminal as a camera billboard: `shell`, `distance`, `width`, `height` (metres), `yaw` (degrees, to see it at an angle), `cols`, `rows`, `depth` (depth-test against the scene instead of drawing on top), `brightness` (display brightness, default 1 = the theme's colours). Replaces the panel of the same `name` (default `Harness`); `remove` removes every in-world terminal. |
 | `purrtty.worldScreen` | An in-world terminal's screen text, `found` for `contains`, its grid size in pixels, and optionally types `send` first. |
 | `purrtty.render` | The text renderer's state: font engine and native versions, families, GPU renderer and hb-gpu, GPU bytes, pending buffer releases, the ImGui bridge's error and missing-context counts, the atlas sizes, glyph-store texels and in-world glyphs; kitty image textures (`imageCount`, `imageBytes`, `imageUploads`, `imageEvictions`, `imageStagingBytes`, `imagePoolBytes`, `imageBudgetBytes`); the device's memory (`deviceMemoryBytes`, `deviceBudgetBytes`, from VMA) and the process's (`workingSetBytes`, `gcHeapBytes`, `gcCommittedBytes`). `collect` runs a full GC first; `mark` remembers the memory figures, and later calls report their growth since then in `sinceMark`, so a scenario can bound it with a plain `max`. |
@@ -56,6 +57,14 @@ the newest. `purrtty.state` also gives each window its grid origin, cell size an
 line; this assumes a POSIX shell, so it is written for macOS and Linux). Then opens a Game Console window, finds its
 banner, runs the game's `help` and finds the line of help text that ends in "semicolon". It takes a picture of each
 with the game UI shown. There is no mod `smoke.json`; the shared smoke test applies.
+
+`tests/game/scenarios/dialogs.json`: works every purrTTY dialog with the bridge's pointer at the control centres
+`purrtty.dialogs` reports, over a Game Console window: Theme's LOOK, BEHAVIOUR and MANAGE tabs and its close X;
+Layouts, saving the open terminals as `harnesslayout` (typed with `ui.keys`) and deleting it; New Screen Terminal on
+the spawned `flat-terminals-1` craft, whose Create Terminal button puts a terminal on its first screen; In-World
+Terminals' two tabs; that terminal's Configure window, opened from the list, both tabs, closed by its X; the Toggle
+Hot Key modal, Capture, Stop and Cancel. A picture of each (eleven). About 30 s. Do not move a real mouse over the
+game window while it runs.
 
 `tests/game/scenarios/htop.json`: runs htop in an OS shell, focuses the window, and sorts the process list by
 clicking the `MEM%` and then the `CPU%` header with `ui.pointer`, at the point `purrtty.column` computes from the
@@ -98,15 +107,27 @@ the text and suggestions after typing, the focus ring moved after the Tabs, and 
 Without kb on the PATH the placement checks fail. On Windows kb draws only on the bundled ConPTY ([gotchas](gotchas.md),
 45): on the system's, `kb doctor` finds neither kitty graphics nor sixel.
 
-The harness game reads your real purrTTY config (`~/Documents/My Games/Kitten Space Agency/.purrTTY/`): with
-a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later
+Since 2026-12-11 the config is read from the game's user-data folder (`Constants.DocumentsFolderPath`), which
+StarMap's `-InstancePath` moves into the harness instance (`.harness/instances/<name>/.purrTTY/`), so harness runs
+start from default settings and never touch the player's own `Documents/My Games/Kitten Space Agency/.purrTTY/`.
+With a translucent theme (`BackgroundOpacity` < 1), windows left open by an earlier scenario show through later
 pictures. That is the theme, not a drawing fault.
 
 Kitty last run: 2026-12-06 on macOS arm64, KSA v2026.11.25.5949: all 112 steps passed in two consecutive runs in one game
 (earlier versions without the soak passed twice before that); the soak ended at working set -0.1 MB, GC heap +0.5 MB, device +0; `chafa -f kitty` in an OS shell drew its
 picture at its natural size from one upload.
 
-Windows last run: 2026-12-08 on Windows 11 (build 26300), the installed KSA v2026.11.25.5949, PowerShell 5.1 as the
+Windows last run on KSA 2026.12.7.6067: 2026-12-11 on Windows 11 (build 26300), harness instance at 1920x1080, profile
+`low`: smoke 12/12, terminal 29/29, world 37/37, kitty 112/112 (end: 0 images, 0 bytes, staging 0, pool 0) and
+profiler 69/69 steps passed; no `Harmony patch ... failed`, `in-world quad draw failed` or Vulkan validation
+line in the log. Rerun after the config moved to `KSA.Constants.DocumentsFolderPath` and the menu moved into
+StarMap's Mods menu: the same five pass with the same counts, `.purrTTY/purrtty.toml` is written inside the
+harness instance (the player's Documents copy untouched), and Mods > purrTTY shows the full menu. By hand: `flat-terminals-1` loads (8 parts), "Create In-Game Terminal" lists its 3 screens and
+puts a shell on one; status lights green when on, red with the portrait switched off. kittybrowser and htop were
+not run. Rerun after every dialog moved to the game's console style: dialogs 179/179 (30 s), terminal 29/29 and
+world 37/37.
+
+Windows run before that: 2026-12-08 on Windows 11 (build 26300), the installed KSA v2026.11.25.5949, PowerShell 5.1 as the
 default shell, kb 0.4.0: kittybrowser 62/62 with every page painted whole (Google's doodle included), terminal
 29/29, kitty 112/112, world 37/37. kb also drew google.com from a WSL2 shell (`wsl.exe` typed into the PowerShell
 window). htop and profiler were not run there.

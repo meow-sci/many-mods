@@ -10,9 +10,11 @@ status: stable
 
 Historical research baseline: November 4, 2026. Target: Kitten Space Agency build **2026.10.25.5707**.
 
-Current reviewed target: **2026.11.25.5949**. See the
-[November 25 compatibility review](#ksa-202611255949-compatibility-review-november-25-2026)
-for the upgrade evidence and remaining in-game acceptance; the
+Current reviewed target: **2026.12.7.6067**. See the
+[KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) for the upgrade evidence and
+remaining in-game acceptance; reviews from 6067 on are separate concepts, and the game touchpoints are in
+[docs/upgrade-ksa/mods/wobbly-windows.md](../../../docs/upgrade-ksa/mods/wobbly-windows.md). The
+[November 25 review](#ksa-202611255949-compatibility-review-november-25-2026),
 [November 20 review](#ksa-202611165901-compatibility-review-november-20-2026)
 and [November 8 review](#ksa-202611105801-compatibility-review-november-8-2026)
 cover earlier targets. The original research and native fingerprints below

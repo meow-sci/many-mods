@@ -1,0 +1,5 @@
+name = "magic-legs"
+description = "Landing legs that survive a soft touchdown"
+version = "0.1.0"
+author = "meow sci"
+assets = [ "MagicLegs.xml" ]

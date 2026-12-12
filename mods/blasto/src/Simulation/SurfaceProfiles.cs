@@ -13,8 +13,10 @@ internal static class SurfaceProfiles
         var materials = body.BodyTemplate.TerrainReference?.BiomeMaterials?.Materials;
         if (materials is not null && materials.Count > 0)
         {
-            var ids = body.SampleBiomeIdMap(SurfaceProbe.ToNative(direction));
-            var weights = body.SampleBiomeControlMap(SurfaceProbe.ToNative(direction));
+            // KSA 5999+: terrain sampling moved from Celestial to Celestial.Terrain (CelestialTerrain); same CCF
+            // direction input, same 4-wide id/weight cubemap lookups.
+            var ids = body.Terrain.SampleBiomeIdMap(SurfaceProbe.ToNative(direction));
+            var weights = body.Terrain.SampleBiomeControlMap(SurfaceProbe.ToNative(direction));
             int id = ids.X; float weight = weights.X;
             if (weights.Y > weight) { id = ids.Y; weight = weights.Y; }
             if (weights.Z > weight) { id = ids.Z; weight = weights.Z; }

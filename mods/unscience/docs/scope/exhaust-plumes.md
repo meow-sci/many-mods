@@ -7,6 +7,29 @@ tags: [unscience, scope, game-integration, exhaust, plumes]
 
 # Exhaust Plumes (pyro) — Game Integration Scope
 
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No code change. Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md). `ExhaustInstance`, `PlumeData`,
+`ExhaustTemplateData`, `GasProperties`, `GasConditions`, `ExhaustBendTarget`, `ExhaustAxialFade`,
+`ExhaustDiamondFade`, `ExhaustSubmission`, `VolumetricExhaustInstance` and `VolumetricExhaustTemplate` are
+byte-identical, and `ExhaustAssets.xml`/`PlumeTrailAssets.xml` are unchanged. Line moves (NEW):
+`Vehicle.AddVolumetricExhaustInstances(Camera camera, VolumetricExhaustRenderer renderer, double frameDeltaTime)`
+`Vehicle.cs:7135`; `VolumetricExhaustRenderer.AddInstance(ExhaustInstance,int)` `:791`, `AddInstance(VolumetricExhaustInstance,
+in…)` `:846`, `AddInstanceCore` `:1032`, `Disabled` `:446` (all unchanged from 5949); `ModLibrary.AllExhaustTemplates`
+`ModLibrary.cs:153`; `RocketNozzle.RecomputeVolumetricExhaustLimits` `:227`, `ComputeMinGasVisibilityDensity` `:261`;
+`Program.OnPreRender` grouping `BeginPlumeGrouping`/`EndPlumeGrouping` `Program.cs:2828-2834`.
+- **Render pass and depth formats (game-owned).** 6035 changed the main offscreen depth from D32 to D32S8 and
+  shrank the volumetric exhaust renderer's own depth target and its two pipelines from `_renderer.DepthFormat` to
+  `VkFormat.D16UNorm` (`VolumetricExhaustRenderer.cs:2146,2322,2333`). Pyro supplies no shader, pipeline or
+  attachment, so it inherits both. `VolumetricExhaust.frag` (`getWorldPosition` now takes
+  `inverseViewProjection`) and `ExhaustRefraction.frag` changed; Pyro edits neither.
+- Standing: `_hasRefractionInstances` is still only reset (`:774`) and read (`:1252,1461,1503`); the Refraction
+  slider stays inert. The 5948 sun-tile and 5458 deep-compositing notes below still apply.
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067. In-game
+acceptance (plumes under deferred shading, Rocky/Bloomin Apply without pipeline validation errors) is pending.
+
 ## KSA 5901 → 5949 verification (2026-11-25)
 
 No code change: every typed, struct, Harmony, reflection and GLSL touchpoint pyro uses is byte-identical or moved
@@ -146,7 +169,7 @@ normalize removed template IDs. See [saves](saves.md) for sidecar identity and l
 | 13 | Direct API | `PlumePhysics.cs` | `RocketNozzle.ComputeMinGasVisibilityDensity(VolumetricExhaustTemplate, double)` | `KSA/RocketNozzle.cs:254` @5482 (file only gained `DrawDesignInfo`) | ✅ **fixed 5438** | Uses KSA's public visibility formula directly. |
 | 14 | Direct API | `PlumeEmitter.cs:69-74` | `Part.MatrixAsmb2VehicleAsmb`, `Part.Asmb2VehicleAsmb`, `Vehicle.PosAsmbToBody(double3)`, `Vehicle.Body2Cce`, `Camera.GetPositionEgo(IPosition)`, `doubleQuat.NormalizedOrZero()` (ext, `KSA/QuaternionEx.cs:280`) | `KSA/Part.cs:740,724`; `KSA/Vehicle.cs:1284,476`; `KSA/Camera.cs:231` | ✅ | line moves only |
 | 15 | Direct API | `PyroSubmod.cs:77-78` | `Universe.GetElapsedSeconds()`, `Universe.GetSimulationSpeed()` | `KSA/Universe.cs:2317,2235` (5438 `:2307,2225`) | ✅ | |
-| 16 | Direct API | `PyroSubmod.CreateUi.cs:135,148`; `PyroSubmod.cs:187-192`; `PyroUi.cs:12` | `Vehicle.Parts.Parts`, `Part.SubParts`, `Part.PartParent`, `Part.Template.Id`, `Part.Id` | `KSA/Part.cs:1127,660,576,702` | ✅ | anchor pick + dead-anchor pruning; `Part.Tree` became nullable @5482 but pyro does not dereference it |
+| 16 | Direct API | `PyroSubmod.CreateUi.cs:135,148`; `PyroSubmod.cs:187-192`; `ksa-abstractions.lib/Ui/AnchorPicker.cs` | `Vehicle.Parts.Parts`, `Part.SubParts`, `Part.PartParent`, `Part.Template.Id`, `Part.Id` | `KSA/Part.cs:1127,660,576,702` | ✅ | anchor pick + dead-anchor pruning; `Part.Tree` became nullable @5482 but pyro does not dereference it |
 | 17 | **Reflection (internal, string)** | `PlumeTemplates.cs:46` (`AccessTools.Field`) | `ModLibrary.AllExhaustTemplates : SerializedCollection<VolumetricExhaustTemplate>` (`internal static readonly`) → `GetList()` | `KSA/ModLibrary.cs:151` (OLD 5901 `:143`); `KSA/SerializedCollection.cs` | ✅ **@5801:** replaces the private `VolumetricExhaustTemplate.References` (absent in both 5901 and 5949); `SerializedCollection` byte-identical 5901↔5949 | Only template cataloging uses reflection; look override's retired `_shaderData` lookup is no longer a dependency. Fallback IDs include current `EngineAAuxiliary`. |
 | 18 | Direct API (read+write) | `PyroSubmod.TemplateUi.cs` | `VolumetricExhaustTemplate.Absorption/Emission/Noise/LengthWeights/Quality` sub-objects; `DoubleReference.Value`, `BoolReference.Value`, `Quality.VolumetricVesselShadows`, `ColorGradient.Color0..3`, `Flow.MachDiamonds.{LeadIn,LeadOut,MiddleRadius}` | `KSA/VolumetricExhaustTemplate.cs:12-27` + sub-type files | ✅ | GPU `ExhaustTemplateData` rebuilt from these each `Render()` via `BuildShaderData` (`VolumetricExhaustRenderer.cs:1183-1195`, `VolumetricExhaustTemplate.cs:123`); all sub-type files byte-identical |
 | 19 | Direct API | `PyroSubmod.TemplateUi.cs:121-129` | `ColorRgbReference.Value.AsFloat3`, `new ColorRgbReference(float3)`, `.OnDataLoad(new Mod())` | `KSA/ColorRgbReference.cs:22,28,35`; `KSA/Mod.cs` | ✅ | identical to the game editor (`VolumetricExhaustRenderer.cs:2595-2619`) |

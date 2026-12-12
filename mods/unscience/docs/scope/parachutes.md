@@ -20,6 +20,30 @@ All logic is in `free-fallin.lib` (`FreeFallinSubmod : ISubmod`,
 transforms live in the game-independent `CanopyShaderSource.cs`; `CanopyProjectionShaders.cs`
 owns the game seams.
 
+## KSA 5949 → 6067 verification (2026-12-11)
+
+Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
+- **F6, Full Canopy lost in the main view (fixed).** 6041/6042 deferred shading: kittens and the parachute
+  (`ChuteRenderable` → `AnimatedRenderable` with `MeshRendererSkinnedPrePassTwoSided`, NEW `ChuteRenderable.cs:26`,
+  `SuperMeshRenderSystem.cs:358`) render in the main view only through the g-buffer pre-pass `ModelNormal.frag`
+  (`ModelNormalFrag`, `DefaultAssets.xml:92`), which now calls `GetMaterialData` (`:57`) and writes albedo to
+  `GBUFFER_ALBEDO_TARGET` (`:79`) for `PbrMaterial.frag` to light. `ModelPbr.frag` only shades secondary views.
+  `ModelNormal.frag` is now a fourth, **required** target (`CanopyProjectionShaders.cs:27-34`): the same
+  `PatchFragment` anchors (`layout (location = 2) in flat ivec4 inInstanceID;` and the `GetMaterialData(...)` call)
+  apply, location 3 is checked free, and it consumes the patched vertex output at location 3 (until 5949 the
+  pre-pass fragment left it unconsumed). Arming waits until the skinned vertex, `ModelPbr.frag` and
+  `ModelNormal.frag` have all compiled (`:94`). `SET_TEXTURE 5` / `SET_MATERIAL 1` still match (`ModelNormal.frag:4,13`).
+- **Other seams.** `ShaderModuleUtils.FromFile` (NEW `RenderCore/ShaderModuleUtils.cs:84`) and
+  `Utils.SetShaderFromMod` (NEW `KSA.Rendering/Utils.cs:634`) keep their signatures. `Model.vert` and
+  `ModelTranslucent.frag` are identical; `Model_Skinned.vert` masks bit 23 (reflection-probe receiver) out of
+  the skin index and `ModelPbr.frag` adds a probe-receiver argument to its lighting call, neither touching an
+  anchor. Shader ids are `DefaultAssets.xml:85,89-92`.
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067;
+`FreeFallinShaderChecks` patches the live `ModelNormal.frag` with the production transform. In-game acceptance
+(Full Canopy in the main view, in secondary views, after a renderer rebuild, no validation errors) is pending.
+
 ## KSA 5901 → 5949 verification (2026-11-25)
 
 No code change. Every file free-fallin text-edits is byte-identical (CRLF-normalized): `Model.vert`,
@@ -60,13 +84,13 @@ view (per-view buckets since 5482), so one substitution keeps every pass consist
 skinned cloth automatically.
 
 Full Canopy additionally prefixes `KSA.Rendering.Utils.SetShaderFromMod` and
-`ShaderModuleUtils.FromFile`, then patches `Model.vert`, `Model_Skinned.vert`, and `ModelPbr.frag` in
-memory during the game's normal renderer rebuild. Before either prefix is installed, the
+`ShaderModuleUtils.FromFile`, then patches `Model.vert`, `Model_Skinned.vert`, `ModelPbr.frag` and (since 6067,
+the main-view g-buffer pre-pass) `ModelNormal.frag` in memory during the game's normal renderer rebuild. Before either prefix is installed, the
 texture/material descriptor-set indices are parsed from the live `ModelPbr.frag` and cross-checked
 against `ModelNormal.frag` and `ModelTranslucent.frag`; any parse, anchor or varying-slot failure
 leaves the feature unavailable and every stock shader untouched. `SetShaderFromMod` ordinarily reuses the cached
 `ShaderReference` module for these pipelines, bypassing `FromFile`; the first prefix forces only the
-three targets through `CompileVariantWithCustomOptions`, allowing the second prefix to transform
+projection targets through `CompileVariantWithCustomOptions`, allowing the second prefix to transform
 their source. A marker plus projection scale/rotation in `MaterialData.ExtraData` gates the path to
 Free Fallin's full-canopy materials. The skinned vertex shader derives a second UV from bind-pose
 X/Z, normalized by `ChuteCanopyBones.MeasureBindHemRadius`; the fragment shader uses it only for
@@ -110,9 +134,9 @@ selections afresh.
 | 6 | Direct asset API | `CanopyMaterialController.cs` | `ModLibrary.Get<PbrMaterialReference>("ParachuteCanopy_Material_CheckerLongOrange")`; diffuse/normal/PBR references | `KSA/ModLibrary.cs`; `KSA/PbrMaterialReference.cs` | The old `ParachuteCanopy_Material` id was removed in 5438. CheckerLongOrange is an authored native entry and the stable source for the custom material's maps. |
 | 7 | Asset + CPU transcode | `CanopyMaterialController.cs` | Native `ParachuteCanopy_Material_*` set, `TextureReference.ModPath`, selected diffuse/normal/PBR textures | `Content/Core/ParachuteAssets.xml:23-57`; `Brutal.TextureApi.Ktx/Loader.cs` | 5438 ships CheckerLongOrange, CheckerExtraLongOrange, CheckerLongRed, StripesRed, Tricolor and White. Center-decal mode reopens the selected source KTX2 and requests `KtxTranscodeFmt.Rgba32`; native/non-transcodable BC7 falls back to a flat tintable base. |
 | 8 | Shader ABI | `CanopyMaterialController.cs` | `MaterialData.{AlbedoTexture,Sampler,AlbedoColor,NormalTexture,RoughMetallicAOTexture,RoughnessMetalScale,ExtraData,EmissiveTexture}` | `KSA/MaterialData.cs`; `Content/Core/Shaders/Common/MaterialSet.glsl:28-41` | Shader defines albedo multiplication and PBR channel order R=AO, G=roughness, B=metallic. Full Canopy owns `ExtraData = (projection scale, cos rotation, sin rotation, 31415 marker)`. Recheck layout and ownership together. |
-| 9 | **Harmony prefix** | `CanopyProjectionShaders.cs` | `ShaderModuleUtils.FromFile(Device, string, out VkShaderStageFlags, CompileOptions?)` | `RenderCore/ShaderModuleUtils.cs:117` (5638 `:84`) | Intercepts only three exact shader filenames, preserves compile options and original path as debug/include root, and falls back to stock compilation on failure. Parameter names/types are Harmony-binding dependencies. |
-| 10 | **Harmony prefix** | `CanopyProjectionShaders.cs` | `KSA.Rendering.Utils.SetShaderFromMod(SimpleShaderStages, Device, string modId, bool useCustomOptions)` | `KSA.Rendering/Utils.cs:589` (5638 `:625`, body unchanged) | Changes `useCustomOptions` to true only for the three projection shader ids. Without this seam, ordinary model pipelines reuse cached stock modules and Full Canopy renders identically to Replace. Parameter name `useCustomOptions` is load-bearing. |
-| 11 | Shader text + assets | `CanopyShaderSource.cs`; `CanopyProjectionShaders.cs` | `Model.vert`, `Model_Skinned.vert`, `ModelPbr.frag` (+ `ModelNormal.frag`, `ModelTranslucent.frag` for the layout cross-check), `TextureSet.glsl`, `MaterialSet.glsl` | `Content/Core/DefaultAssets.xml:74,78-81`; `Content/Core/Shaders/Mesh/Model{,_Skinned}.vert`; `Mesh/Model{Pbr,Normal,Translucent}.frag`; `Common/{TextureSet,MaterialSet}.glsl` | Exact, unique declaration/assignment/call anchors are prevalidated. Varying location 3 must be free in both vertex outputs and the fragment inputs (checked). `SET_TEXTURE`/`SET_MATERIAL` are **parsed from `ModelPbr.frag`** (5638: 5/1; 5482: 1/2) and must match both partner fragments; missing/conflicting/non-numeric defines fail closed. Since 5530 `TextureSet.glsl` `#error`s without `SET_TEXTURE` and `MaterialSet.glsl` includes it, so both defines precede the first include. The material SSBO (`GpuMaterialSystem.cs:33`) and bindless library (`RenderCore.Systems/BindlessTextureLibrary.cs:80`) layouts include `VertexBit`. |
+| 9 | **Harmony prefix** | `CanopyProjectionShaders.cs` | `ShaderModuleUtils.FromFile(Device, string, out VkShaderStageFlags, CompileOptions?)` | `RenderCore/ShaderModuleUtils.cs:84` @6067 (5638 `:84`) | Intercepts only four exact shader filenames since 6067 (`Model.vert`, `Model_Skinned.vert`, `ModelPbr.frag`, `ModelNormal.frag`; three before), preserves compile options and original path as debug/include root, and falls back to stock compilation on failure. Parameter names/types are Harmony-binding dependencies. |
+| 10 | **Harmony prefix** | `CanopyProjectionShaders.cs` | `KSA.Rendering.Utils.SetShaderFromMod(SimpleShaderStages, Device, string modId, bool useCustomOptions)` | `KSA.Rendering/Utils.cs:634` @6067 (5638 `:625`, body unchanged) | Changes `useCustomOptions` to true only for the projection shader ids (`ModelVert`, `ModelSkinnedVert`, `ModelPbrFrag` and, since 6067, `ModelNormalFrag`). Without this seam, ordinary model pipelines reuse cached stock modules and Full Canopy renders identically to Replace. Parameter name `useCustomOptions` is load-bearing. |
+| 11 | Shader text + assets | `CanopyShaderSource.cs`; `CanopyProjectionShaders.cs` | `Model.vert`, `Model_Skinned.vert`, `ModelPbr.frag`, `ModelNormal.frag` (**patched since 6067**, F6: main-view g-buffer pre-pass; also in the layout cross-check with `ModelTranslucent.frag`), `TextureSet.glsl`, `MaterialSet.glsl` | `Content/Core/DefaultAssets.xml:85,89-92` @6067; `Content/Core/Shaders/Mesh/Model{,_Skinned}.vert`; `Mesh/Model{Pbr,Normal,Translucent}.frag`; `Common/{TextureSet,MaterialSet}.glsl` | Exact, unique declaration/assignment/call anchors are prevalidated. Varying location 3 must be free in both vertex outputs and the fragment inputs (checked). `SET_TEXTURE`/`SET_MATERIAL` are **parsed from `ModelPbr.frag`** (5638: 5/1; 5482: 1/2) and must match both partner fragments; missing/conflicting/non-numeric defines fail closed. Since 5530 `TextureSet.glsl` `#error`s without `SET_TEXTURE` and `MaterialSet.glsl` includes it, so both defines precede the first include. The material SSBO (`GpuMaterialSystem.cs:33`) and bindless library (`RenderCore.Systems/BindlessTextureLibrary.cs:80`) layouts include `VertexBit`. |
 | 12 | Direct render API | `CanopyProjectionShaders.cs`; `CanopyMaterialController.cs` | `Program.RendererRebuildNeeded`; `GltfSystemSkinned.GetOrLoad("ParachuteCanopyGlb").Skeleton`; `ChuteCanopyBones.MeasureBindHemRadius` | `KSA/Program.cs:430,2141-2145` (5638 `:443,2277-2278`); `KSA/GltfPbrAssetRef.cs`; `KSA/ChuteCanopyBones.cs:65` | Shader arm/disarm rebuilds pipelines at the game's frame boundary. Full Canopy projection scale depends on the bind skeleton's X/Z hem radius and axis convention. |
 | 13 | Lifecycle | both hosts | StarMap attributes, `ISubmod`, consolidated Harmony, `HotkeyGuard` | `free-fallin/Mod.cs`, `Patcher.cs`; `unscience/Mod.cs`, `Patcher.cs` | Standalone and umbrella hosts must apply/remove exactly once. |
 

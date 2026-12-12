@@ -2,6 +2,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
+using MeowSci.ModsMenu;
 using Purr2D2.Audio;
 using Purr2D2.Capes;
 using Purr2D2.Core;
@@ -61,6 +62,8 @@ internal sealed partial class SaberRuntime : IDisposable
     {
         GameHooks.Runtime = this;
         GameHooks.Install(harmony);
+        // Mods > purr2d2 (shared/ModsMenu: a postfix on Program.DrawProgramMenusHook inside StarMap's Mods menu).
+        ModsMenu.Install(harmony, MenuLabel, DrawMenuEntries, error => Report("Mods menu failed", error));
         KittenSaveHooks.Install(harmony);
         SaberDropHooks.Install(harmony);
         CapeController.Install(harmony);
@@ -119,6 +122,7 @@ internal sealed partial class SaberRuntime : IDisposable
             UpdateForceBeforePhysics(playerDt);
             UpdateForcePose(playerDt);
             _slicer.PumpRetired();
+            PumpAgentSlice();
             while (_commands.TryDequeue(out var item))
             {
                 if ((_fault != null && item.Value != Command.CancelSlice) || !ReferenceEquals(item.Owner, _owner) || _owner == null) continue;
@@ -300,5 +304,14 @@ internal sealed partial class SaberRuntime : IDisposable
         try { action(); } catch (Exception ex) { Report(component + " cleanup failed", ex); }
     }
     public void Dispose() => Shutdown();
-    internal static void Report(string context, Exception ex) => Console.WriteLine($"[purr2d2] {context}: {ex}");
+    // Counted for the harness's purr2d2.state, so a scenario can require a run without reported failures.
+    internal static int ReportedErrors => Volatile.Read(ref _reportedErrors);
+    internal static string? LastReportedError { get; private set; }
+    private static int _reportedErrors;
+    internal static void Report(string context, Exception ex)
+    {
+        Interlocked.Increment(ref _reportedErrors);
+        LastReportedError = context + ": " + ex.Message;
+        Console.WriteLine($"[purr2d2] {context}: {ex}");
+    }
 }

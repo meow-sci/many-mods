@@ -120,14 +120,14 @@ Manages named presets persisted to a TOML file at `My Games/Kitten Space Agency/
 
 `Mod.OnBeforeUi` and `Mod.OnAfterUi` do not advance weld physics. `GarrysTorchPatches` owns that work in the simulation handoff described above; the UI edits weld configuration.
 
-ImGui window with:
-- **Create Weld section** - Collapsible header with filterable source/target vehicle combos
-- **Preset system** - Filterable preset combo with delete button and confirmation modal
+The page has:
+- **New weld** - filterable source, target vessel, target part and preset dropdowns
+- **Presets** - filterable dropdown, delete with a confirmation dialog
 - **Position Controls** - Full-width 3-axis drag float inputs for body-frame offset
 - **Rotation Controls** - Full-width 3-axis drag float inputs for pitch/yaw/roll
 - **XYZ Scale + Lock Rotation** - Three-axis scale editor and rotation lock checkbox
-- **Active Welds list** - Bordered child windows per weld with live-edit controls
-- **Save as preset** - Modal popup to save active weld settings as a named preset
+- **Welds** - one folding section per weld with live-edit controls
+- **Save as preset** - Dialog to save active weld settings as a named preset
 - **Weld Management** - Create/unweld with validation and error messages
 - **Delete All Welds** - Red button to the right of **Create Weld**, disabled when the Active Welds list is empty. Removes every weld, including disabled welds, cancels their animations and restores source scales.
 

@@ -15,6 +15,10 @@ repository root.
 - Hooks are Harmony prefixes and postfixes only, never transpilers. Every hook body is wrapped in `try`/`catch`, so
   no exception reaches the game loop. When a hook target changes, update the target table in
   `tools/inspect_host.cs` in the same change.
+- Every place the mod meets the game (hooks, typed reads, render targets and formats, shaders, lights, content
+  ids, scenario reflection paths) has a row in `docs/upgrade-ksa/mods/sky-fawkes.md` at the repository root; a
+  change that adds, moves or drops one updates its row in the same commit. A KSA upgrade starts from that map and
+  `docs/upgrade-ksa/procedure.md`, and ends with a `docs/ksa-<build>-compatibility.md` review here.
 - The three hooks that run in every frame (frame, lights, draw) allocate nothing once warm, wait for nothing (no
   worker, no GPU fence), and cost about 2 microseconds together while nothing glows. Every vehicle of the star
   system passes through the frame hook, so what a vehicle that will not glow costs is one or two reads.

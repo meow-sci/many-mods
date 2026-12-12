@@ -1,11 +1,36 @@
 ---
 type: Game Integration Scope
 title: "Vehicle Manipulation / Physics Mods — Game Integration Scope"
-description: "No Harmony anchor or reflected member in this area broke."
+description: "KSA 6067: no Harmony anchor or reflected member in this area broke; 6054 replaced `Vehicle.IsControllable` with comms control authority (`Vehicle.Authority`, `IsControllable => Authority == Full`)."
 tags: [unscience, scope, game-integration, vehicle, physics]
 ---
 
 # Vehicle Manipulation / Physics Mods — Game Integration Scope
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No Harmony anchor or reflected member in this area broke; static check only (the solution builds against 6067,
+the game-free suites pass, nothing has run in game). Line numbers are 6067. Overall review:
+[ksa-6067-compatibility](../ksa-6067-compatibility.md).
+
+- **Comms control authority (6054).** `Vehicle.IsControllable` is no longer the virtual "has a control module"
+  rule: `Vehicle.Authority` (`Vehicle.cs:764`, `ControlAuthority { None, UploadedBurnsOnly, AttitudeOnly, Full }`)
+  is `None` without a control module (`HasControlModule :752`), otherwise the cached `ComputeAuthority` result
+  (`:3863-3885`: full with an able crewed pod, with `RequireSignal` off, or with signal; else the
+  `Comms.LossLeaves` rule), and `IsControllable => Authority == Full` (`:780`). `KittenEva` overrides `Authority`
+  (`KittenEva.cs:69`, `Full` unless incapacitated). Without signal `Vehicle.HoldWithoutSignal` (`:3934`) holds the
+  vehicle every update. No unscience code in this area reads either member; the watch item below (rev 4699) now
+  reads "an uncrewed probe without signal is not fully controllable either". Blinky's re-ignite guard reads
+  `Authority` (see [blinky](../../blinky.lib/README.md)). Live risk RISK-D (compatibility review): the
+  `RequireSignal` default on old saves may lock uncrewed probes that mods drive. Needs an in-game check.
+- **Anchors hold.** `PhysicsBubble` differs only by `SyncGroundClutterStatics(double stepSeconds)` and a
+  Mission Planner recompute; `DetectKittenImpact :1202` and `DetectStructuralFailure :1221` are byte-identical
+  (one `GLoadFraction` getter `:1251`, one `DetectKittenImpact` call `:1227`). `ConstraintSim`
+  (`DetectCollisions :854`, `Simulate :871`), `JobSystems`, `StructuralLoad` and `PartStructuralLimits` are
+  byte-identical; `Part.CrashTolerancePascals` is `:918`. `Program.PrepareFrame` is `:2583`
+  (`GetJobSimStep :2659`, vehicle solvers `:2665`). `Vehicle.Teleport :2585`, `RefillConsumables :4652`,
+  `GetWorldMatrix(Camera) :5166`; `Battery.Refill(ref BatteryState)` `:84` keeps its signature.
+  `KittenEva` also gained `ReceivesReflectionProbe` on its renderable.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -24,7 +49,7 @@ code calls `PhysicsStates.RecomputePositionalEnvironmentValues`/`ComputeDerivati
   and Pebbles-owned hulls alike). Garry's Torch `SetShape(default)` and Godzilla's `Box` use are unaffected. The
   5911 friction fix (up to 4x) is behavioural only: needs live re-verification of contact, sliding and stacking
   with Garry's Torch welds and Godzilla-scaled colliders.
-- **5936 Rocket refactor.** Only blinky, iron-man and pyro reference rocket types, and no Harmony patch targets
+- **5936 Rocket refactor.** Only blinky and pyro reference rocket types, and no Harmony patch targets
   `Rocket`, `RocketCore`, `EngineController` or `RocketNozzle`; the devirtualized/removed members are unused by
   production code. Eternal Flame's seams (`Vehicle.RefillConsumables`, `PartTree.RefillConsumables`, `Battery`) are
   unchanged. 5931's fuel-line tank
@@ -52,8 +77,6 @@ code calls `PhysicsStates.RecomputePositionalEnvironmentValues`/`ComputeDerivati
      record to backfill from.
   2. A pre-5669 DOH save whose EVA kitten shares a name with a rostered seated kitten (the "DOH (fixed, rev 5669)"
      collision): the seated crew member is evicted. Live naming and `EnsureRoster` prevent new cases.
-  3. Wing Walker's old symmetry-duplicated riders: the first seat keeps the kitten and duplicates are emptied with a
-     warning, a beneficial cleanup (see [wing-walker](../../../wing-walker/docs/scope/wing-walker.md)).
 
   Verdict: no code change; a known legacy-save behaviour. Native check: load an old DOH save with a boarded DOH
   kitten and look for `'<vehicle>' had a seat for … the seat is left empty`.
@@ -61,14 +84,14 @@ code calls `PhysicsStates.RecomputePositionalEnvironmentValues`/`ComputeDerivati
   (NEW `CelestialSystem.cs:366`) for every non-debris vehicle (every 0.25 s off rails, on situation or parent
   change) and records visit-log entries, kitten firsts (`KittenRosterEntryData.RecordArrival`) and Life Support
   mission progress (`MissionProgress.Record` moved from OLD `Vehicle.UpdatePerFrameData` `Vehicle.cs:2925-2929` to
-  NEW `ArrivalService.cs:260`). DOH spawns on another body, Iron Man surface teleports, Garry's Torch per-frame
+  NEW `ArrivalService.cs:260`). DOH spawns on another body, Garry's Torch per-frame
   teleports and Dent Wizard launches therefore now produce arrival/"first kitten" records and can end mission
   legs; Garry's Torch's extra `Vehicle.UpdatePerFrameData()` calls no longer re-record mission progress. It is
   null-safe for unrostered kittens and `DestroyVehicle`/`Deregister` call `Arrivals.Remove` (NEW `Universe.cs:2173`,
   `CelestialSystem.cs:116`); gameplay-record drift only. Check frame time with a large DOH batch spawn.
 - **5916 system switching.** `Program.SwapSystem` runs `DestroyAllVehicles()` and `DestroyAllPhysicsBubbles()`
   (NEW `Program.cs:1926-1927`) with no seam any mod hooks, then `Universe.CreateSystem` (bypassing the patched
-  `Universe.LoadSystem`); mods holding vehicle references through `PhysicsFrameHook` (Iron Man, Garry's Torch,
+  `Universe.LoadSystem`); mods holding vehicle references through `PhysicsFrameHook` (Garry's Torch,
   Dent Wizard, Godzilla, The Tick) are exposed until their reset runs. Unscience's cross-system load handling:
   see [saves](saves.md).
 - Checked clean: 5908/5914 thermo tables (no thermal destruction cause exists, so The Tick's coverage statement
@@ -344,7 +367,7 @@ root `~/repos/meow-sci/unscience`.
   1. **Standalone** StarMap mod (`<mod>/Mod.cs`) — own ImGui window, F11 toggle, own
      `Patcher`.
   2. **Embedded** in the **unscience** supermod (`unscience/Mod.cs` `OnFullyLoaded`,
-     submods created at `unscience/Mod.cs:60-85`) as collapsible sections, with a single
+     submods created at `unscience/Mod.cs:60-85`) as pages of its Toolbox, with a single
      shared `Harmony("MeowSci.Unscience")` instance (`unscience/Patcher.cs`).
 - Vehicle enumeration is funneled through `ksa-abstractions.lib/VehicleProvider.cs`
   (`GetAllVehicles`/`GetControlledVehicle`), so that helper's game touchpoints are part of
@@ -650,7 +673,8 @@ The following records describe the former UI/drain implementation. The 2026-09-0
   interpolated into an ImGui call without a preceding null-check (`_weldError`/`_savePresetError`
   are guarded by `IsNullOrEmpty` before use). Fix is a null-coalesce / local non-null capture;
   no game-symbol change involved.
-- **Behavioral watch — rev 4699 `Vehicle.IsControllable`** (`KSA/Vehicle.cs:526`,
+- **Behavioral watch — rev 4699 `Vehicle.IsControllable`** (superseded @6067: now
+  `Authority == ControlAuthority.Full`, `Vehicle.cs:780`, see the 6067 section) (`KSA/Vehicle.cs:526`,
   `public virtual bool IsControllable => _overrideIsControllable || Parts.Controls.NumModules > 0`;
   **absent in OLD** — confirmed new). The mod does not read it, but player/Flight-Computer control
   is now gated on it. Welding teleports a *source* vehicle every frame; if that source has **no
@@ -922,8 +946,7 @@ Managed checks cover planet-scale multipliers, no physics refresh, both cull pat
 exception restoration, mode transitions, kitten scalar isolation, external render prefix coexistence
 and patch reload. Since 5482 the fixture mirrors the `UpdateRenderData` → `IsLargeEnoughToRender`
 shape (`godzilla.tests/Fixture.cs:75-89`), so the call-site transpiler is exercised against the
-current layout. Native bubbles, planet-scale clipping/shadows/LOD, terrain overlap, Iron Man early
-part submission and restoration still require an in-game acceptance pass.
+current layout. Native bubbles, planet-scale clipping/shadows/LOD, terrain overlap and restoration still require an in-game acceptance pass.
 
 ### Godzilla independent collider scaling (@5402)
 

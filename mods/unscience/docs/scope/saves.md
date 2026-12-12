@@ -1,45 +1,11 @@
 ---
 type: Game Integration Scope
 title: "Save/load lifecycle integration"
-description: "The asset-only part creates no sidecar or save participant."
+description: "How each unscience feature joins native scene save and load: sidecar records, cleanup and replay order, and what KSA itself saves."
 tags: [unscience, scope, game-integration, saves]
 ---
 
 # Save/load lifecycle integration
-
-## Beverage Cooler
-
-The asset-only part creates no sidecar or save participant. KSA's `Part.GetSaveData` stores the
-selected `Unscience_Cooler_Red`/`Unscience_Cooler_StainlessSteel` template and native placement;
-`HabitatData` stores remaining meals/canisters, MealsOwed/WaterOwed and CanisterUsedKittenDays.
-`KeyframeAnimationData` stores `TimeCurrent`/`TimeGoal`, and native ApplySaveData reapplies the
-partial lid pose. Neither variant owns duplicated gameplay state. Stable root/module keys and
-ordered `Body`, `Lid`, `LidCollider` subparts preserve positional matching. Meshes/materials and
-native animation data are static asset dependencies; no mod-held world references or queued work
-exist to reset, clean up or replay on vanilla/new/repeated loads or unload.
-
-The lid/finish correction renames only stateless PartModel component keys and explicitly authors
-the stainless render subparts. These render modules emit no native save data. Existing part/subpart
-template IDs, ordered placements, Supplies/LidAnimation keys and native serialized state remain
-compatible; no sidecar or migration is added. Restart KSA to clear its process-wide PartModel cache.
-
-The low-poly optimization changes only geometry, coarse MeshView picking proxies and PNG pixels/
-dimensions. All earlier part/mesh/material IDs, eight corrected render keys, placement order and saved
-module keys remain stable; native colliders, capacity and actuation are unchanged. Existing saves
-resolve the smaller art through the same references, with no new record, reset or migration.
-The exported-budget checker does not rewrite native or sidecar saves.
-
-The foil/underside correction adds BodyFoil/LidFoil meshes and four stateless PartModel keys, while
-retaining every earlier key and all three placement slots. PartModel modules emit no native save
-data. Native Core foil references, corrected winding and closed visual lid edges add no participant,
-payload, pressure behavior or replay state. Reconstructed old craft gain the art through their
-existing part templates; supplies, lid current/goal and collider ownership remain native.
-
-The actual 5801 native serializer round-trips both variant IDs, independently depleted supplies,
-fractional consumption and opening/closing animation times in PartInstance records. These are
-module-data/CPU checks; whole-world reconstruction, native blueprint policy, A→B→A/restart and
-physical lid/supply access remain [native acceptance](../plans/saves-acceptance.md#beverage-cooler).
-[Integration](beverage-cooler.md).
 
 ## DOH click-to-spawn
 
@@ -53,33 +19,17 @@ Production-adapter cancellation and unchanged legacy/missing record behavior are
 completed native pose/motion save/load still requires in-game acceptance.
 [Integration](doh-placement.md) · [acceptance](../plans/saves-acceptance.md#doh-click-to-spawn).
 
-## Wing Walker
+## Wing Walker (moved out)
 
-Editor duplication follow-up: selecting/picking up an external mount, starting a gizmo move or
-copying a subtree releases its external crew through `Vehicle.SetSeatCrew` with a zero hash and
-the editor's native vehicle ID/launch status. Native history is synchronized before mutation and
-marked afterward. The resulting assignment and roster state remain native-owned; no sidecar,
-schema change or durable guard state is added. Selection state is local to each input callback,
-so reset/load/unload cannot retain a prior scene's targets. Restored native assignments encounter
-the same copy guard. Actual empty `IVASeat.GetSaveData` emits no stale crew record; occupied-seat
-save/load and native undo/redo/mission bookkeeping remain acceptance work.
+Wing Walker is its own mod; its save notes live in `mods/wing-walker/docs`.
 
-KSA saves the native part and template ID, `IVASeatData`, crew roster, tanks and life-support
-state. The template selects seated or standing posture; no Wing Walker sidecar or participant is
-needed. The helmet/standing appearance scope, weak animation markers and diagnostics are transient;
-the appearance fix adds no flags or settings. The beach chair and leather strap art replace
-visual references and collider data, retaining both part IDs and all five subpart IDs/keys in the
-same order (including the EvaDoor module). The Capsules tag is static template metadata; native positional module matching and save format remain intact. Repeated A–B–A
-native load, crew, resources and unload acceptance remain pending; see [plan](../../../wing-walker/docs/plans/WING_WALKER.md).
+## Iron Man (moved out)
 
-The chair cost/appearance update changes only GLB geometry, coarse picking proxies and the three
-fabric/PBR PNG contents/dimensions. The square foil frame retains the native material/UV patch;
-all part/subpart/mesh/material IDs, native render/module keys, five placement slots, XML mechanics
-and native save records remain stable. No sidecar, reset/replay state or migration is added.
-Old craft resolve the simpler art through the same asset references; native crew, resources and
-history retain ownership. Repeated native scene load remains an acceptance item.
-The stronger dingy chair-fabric pass changes only the existing three PNG pixels; no state, settings,
-native references or migration is introduced.
+Iron Man has been removed, and nothing in unscience knows about its data any more. An old save's scene-sidecar
+`iron-man` record is handled like any other record without a registered participant (reported once, carried
+forward unchanged; see `RetiredFeatureTests`). Extra backpack connectors in the vehicle save are the game's to drop
+(`PartInstance.DropStaleConnectors` removes connector indices beyond the part template); not tried in game. The separate
+Spacecat Spiff mod has its own save format and does not read Iron Man data.
 
 ## You Didn't See Anything
 
@@ -172,6 +122,22 @@ shutdown, with unchanged decal capture/replay. Shutdown hook/device guards are r
 
 [Evidence and native acceptance](../plans/DOH_DESPAWN_5801_FOLLOWUP.md).
 
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No participant ID, version or payload changed, and no save hook target moved: the solution builds against
+6067 and `saves.tests` and `world-saves.tests` pass in the game-free run. Nothing has run in game. Overall
+review: [ksa-6067-compatibility](../ksa-6067-compatibility.md). Two live risks remain open:
+
+- **RISK-C: swap reset order (6037).** `Program.SwapSystem` (`Program.cs:1970`) now runs
+  `JobSystems.WaitAll()` and then `StreamingUploader?.CancelAndDrain()` before the device wait and teardown.
+  Unscience's `SwapSystem` prefix (the joined participant reset) therefore runs before KSA cancels and drains
+  pending streamed uploads. Harmless on review (participants hold no streaming-uploader work), but confirm on a
+  live system switch with a sidecar.
+- **RISK-D: comms `RequireSignal` (6054).** `GameRules.RequireSignal` defaults to `true` (`GameRules.cs:13-14`),
+  so a save written before 6054 loads with signal required. Uncrewed probes without signal lose full control
+  authority (see [vehicle-physics](vehicle-physics.md)). This is native rule state; no unscience sidecar stores
+  or overrides it. Confirm in game that mod-driven uncrewed vessels on old saves behave as before.
+
 ## KSA 5901 → 5949 verification: star-system switching (2026-11-25)
 
 Rev 5916 made `UncompressedSave.Load` (NEW `UncompressedSave.cs:52-104`) call
@@ -206,22 +172,12 @@ Managed checks: `saves.tests` (`SystemSwapChecks.cs`). Native acceptance:
 
 ## KSA 5801 → 5901 verification (2026-11-20)
 
-Native world and blueprint load now run `PartInstance.DropStaleConnectors()` before construction
-(5866), which would delete Iron Man's owned anchor connection references. `IronManStaleConnectorGuard`
-keeps exactly the decodable owned range; the v1 envelope, sidecar IDs and versions are unchanged.
-Connections already lost by a 5901 load-and-save without the guard cannot be reconstructed. Pebbles'
+Sidecar IDs and versions are unchanged. Pebbles'
 `ApplyForSaveLoad` replay works again after the clutter-slot residency fix. 5862 stores native life-
 support/mission times as `UniverseTimeReference`; these remain native-owned. Native acceptance pending.
 See [KSA 5901 upgrade review](../plans/KSA_5901_UPGRADE.md).
 
 ## KSA 5707 → 5801 verification (2026-11-08)
-
-Iron Man's v1 native anchor payload moves from removed `PartInstance.Id` to
-`PartInstance.Components` (`IronManAnchorModule.SaveData`, XML tag `UnscienceIronManAnchors`). Cached
-world/blueprint serializers add isolated mappings; UnknownAttribute migrates legacy Id markers.
-The 11-argument private Part constructor restores anchors before native connector indexing, and the
-passive module claims the already-restored record during module replay. Managed tests cover both
-native getter hooks, old/new XML, repeat construction, duplicate/invalid records, copies and unload.
 
 Pebbles recipes add optional curvature and terrain fade fields; absent legacy fields inherit stock.
 Paint still stores floating RGB, then encodes it into the new transient GPU format. All existing
@@ -239,7 +195,7 @@ Networking preload/diagnostic results are process startup state only. The source
 
 Verified against `2026.10.25.5707` (revs 5639–5703), diffed from `2026.10.19.5638`. Static/managed
 only: the solution builds with 0 warnings and the managed suites (including `saves.tests`,
-`pebbles.tests`, `iron-man.tests`, `doh.tests`) pass; no native save or load was run. Line numbers are
+`pebbles.tests`, `doh.tests`) pass; no native save or load was run. Line numbers are
 NEW (`decomp/KSA/`). **No participant ID, record version or existing payload changed.**
 
 - ✅ **Hook targets unchanged.** `UncompressedSave.cs`, `GameSave.cs`, `SaveName.cs`, `GameSaves.cs`,
@@ -263,17 +219,13 @@ NEW (`decomp/KSA/`). **No participant ID, record version or existing payload cha
   `DeserializeSave` does not reset the new `_stepLimitTime` (game-owned; at most one truncated step).
   DOH reserves names held by the roster so its kittens do not inherit roster doses; current naming
   automatically advances their suffix (`doh.lib/Spawning/KittenSpawner.Naming.cs`); no save change.
-- ✅ **Iron Man marker load (fix, new in 5707).** Save loads now reach `Part` through a private 10-arg
-  constructor (`Part.cs:1566`), so the connector marker is decoded there
-  (`iron-man.lib/IronManConnectorPatches.cs:14-30`) instead of the removed 4-arg patch. The saved marker
-  format and Iron Man records are unchanged. See [iron-man](iron-man.md).
 - ✅ **Pebbles `UsesCustomNormals` (additive, rev 5689).** `MaterialRecipe.UsesCustomNormals` (`bool?`,
   `pebbles.lib/Models/PebblesRecipe.cs:68,73`) is an optional payload field: absent or null inherits the
   stock material, like `KeepBackfaceNormals`. The record ID and version are unchanged and legacy
   records load unchanged (covered by `pebbles.tests`). See [ground-clutter](ground-clutter.md).
 - **Native acceptance pending:** save/load with a radiation-killed EVA kitten or a retired kitten
   (unresolved targets reported, no stale-reference errors); a load while a radiation step limit is
-  active during warp; Iron Man connector round trip; Pebbles material with custom normals round trip.
+  active during warp; Pebbles material with custom normals round trip.
 
 ## KSA 5638 shared handoff startup follow-up
 

@@ -23,7 +23,7 @@
     "path": "",
     // Written to settings.toml as system.lastVersion (a different value opens the changelog window at
     // start) and into the meta.toml of vehicle designs. Empty: read from KSA.dll.
-    "version": "v2026.11.25.5949"
+    "version": "v2026.12.7.6067"
   },
 
   // The mod loader. A pinned version with its sha256 needs no GitHub API call; "latest" asks GitHub.
@@ -67,7 +67,11 @@
   // unattended: windowed at 1280x720 at (60, 60), vsync, no system picker, no welcome popup, no changelog,
   // no update check, muted. null stops managing a key. Every deploy and launch writes them in place and
   // leaves every other line of the file as the game wrote it.
-  "settings": {},
+  // vesselCubemapReflections is pinned off here so a mod layer that turns it on (wing-walker) does not leave it on
+  // for the next mod launched in the shared instance.
+  "settings": {
+    "graphics.vesselCubemapReflections": false
+  },
 
   // The profile used when none is named: KSA_AGENT_PROFILE or --profile choose another.
   "profile": "low",

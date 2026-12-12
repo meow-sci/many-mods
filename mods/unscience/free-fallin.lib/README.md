@@ -1,5 +1,14 @@
 # free-fallin.lib
 
+## KSA 6067 compatibility
+
+KSA 6041/6042 moved the main viewport to deferred shading: kittens and the parachute now render there only through
+the g-buffer pre-pass `ModelNormal.frag` (`ModelNormalFrag`), lit by `PbrMaterial.frag`; `ModelPbr.frag` shades
+secondary views only. Full Canopy's projection was lost in the main view. `ModelNormal.frag` is now a fourth,
+**required** patch target (same anchors, varying location 3 checked free), and arming waits until it has compiled.
+Verified offline (Release build, game-free suites including the live-shader transform); in-game acceptance pending.
+See [parachutes](../docs/scope/parachutes.md#ksa-5949--6067-verification-2026-12-11).
+
 ## KSA 5801 compatibility
 
 Canopy material and texture slots now follow resolved DataReference.Value links; direct material assets no longer call Get(). CURRENT Full Canopy descriptor/anchor transformations pass managed checks. No appearance settings or save IDs/versions change; native shader compilation/rendering remains pending.
@@ -13,7 +22,7 @@ Reusable core for [`../free-fallin`](../free-fallin) and the unscience umbrella 
 | `FreeFallinSubmod.cs` | `ISubmod` lifecycle and ImGui appearance/PBR editor |
 | `FreeFallinPatches.cs` | Prefixes `ChuteRenderable.Draw`, substitutes material handle 0, and restores observed canopies |
 | `CanopyProjectionShaders.cs` | Game seams for Full Canopy: resolves the stock shader files, forces their compile through `FromFile`, and installs the in-memory patch only after every check passes |
-| `CanopyShaderSource.cs` | Game-independent shader text transforms: derives `SET_TEXTURE`/`SET_MATERIAL` from the live `ModelPbr.frag`, checks anchors and varying location 3, and builds the patched sources |
+| `CanopyShaderSource.cs` | Game-independent shader text transforms: derives `SET_TEXTURE`/`SET_MATERIAL` from the live `ModelPbr.frag`, checks anchors and varying location 3, and builds the patched sources (`ModelPbr.frag` and, since 6067, `ModelNormal.frag`) |
 | `CanopyMaterialController.cs` | Transcodes the stock BC7 KTX2 to RGBA8 when compositing a decal, then builds GPU albedo/PBR textures and `MaterialData` objects |
 | `CanopyMaterialSettings.cs` / `CanopyTextureMode.cs` | Public settings model and Stock/Replace/FullCanopy/CenterDecal modes |
 | Shared PNG dependency | Uses `ksa-abstractions.lib`'s `.unscience/pngs` catalog and `PngFileBrowser` |
@@ -26,7 +35,8 @@ normal/PBR data while preserving each canopy's own original slot for restoration
 
 Full Canopy stores projection scale, rotation, and a mode marker in `MaterialData.ExtraData`. The
 patched skinned vertex shader derives a second UV from the canopy's bind-pose X/Z coordinates. The
-patched PBR fragment shader uses that UV only for marked materials' albedo; the authored UV remains
+patched PBR fragment shaders (`ModelPbr.frag`, and since KSA 6067 the main-view g-buffer pre-pass `ModelNormal.frag`)
+use that UV only for marked materials' albedo; the authored UV remains
 in use for the stock normal and AO/roughness/metallic maps. Shader files on disk are never modified.
 
 The skinned vertex shader reads `MaterialBuffer`, so it must declare the same descriptor sets as the

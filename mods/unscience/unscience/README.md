@@ -23,18 +23,10 @@ Unscience is the only distributed mod. `dotnet build` deploys one `unscience/` f
 feature libraries remain separate projects with explicit references. Former standalone hosts are
 retained for development and are not deployed or published. See [distribution](../README.md#distribution).
 
-The release also loads [Beverage Cooler](../beverage-cooler/README.md), asset-only native content:
-Red/Stainless Steel variants, an Actuate lid and a 30 L supplies locker. KSA owns its saved state;
-it adds no toolbox submod or feature assembly. XML, meshes, animation and textures ship together.
-The lid/finish rendering fix needs a KSA restart to clear cached models; existing cooler saves
-retain their template IDs, supplies and actuation state. In-game retesting remains pending.
-The cooler now uses 710 visible triangles, 112 coarse picking triangles and nine 128px maps.
-`tools/check-cooler-assets.py` enforces exported budgets and proxy bounds during distribution
-validation. Saved state and native mechanics are unchanged; frame-time effects still need profiling.
-The tub and lid underside use native Core foil, with corrected one-sided winding and a closed
-shell/foil seam. All twelve model bindings are cache-tested; existing craft/state remain compatible.
+The release ships no part definitions: the Beverage Cooler, its only one, is part of
+[Wing Walker](../../wing-walker/README.md) since 2026-12-11.
 
-A unified supermod that consolidates KSA feature libraries into a single ImGui window with collapsible headers. Each submod's content appears under its own header, and a gear icon context menu lets you toggle individual submod visibility.
+A unified supermod that consolidates KSA feature libraries into one window in the game's console style: a searchable list of features on the left, the open feature's page on the right, and an options page that chooses which features are listed.
 
 ## Included Submods
 
@@ -56,7 +48,6 @@ A unified supermod that consolidates KSA feature libraries into a single ImGui w
 | Hot Pursuit | Mounts live secondary cameras on vehicle parts |
 | Humble Arteest | Engine emissive controls and experimental vehicle part paint |
 | I Feel Seen | Forces vehicle render data updates at any distance |
-| Iron Man | EVA/Iron Man flight-mode buttons, upright editing, configurable nodes, rocket controls and upright surface teleports in Iron Man mode |
 | Its So Shiny | Builds and controls Blinky-style pixel grids from built-in light parts |
 | Kitchen Sink | Editor fixes, IVA visibility, experimental see-through capsule windows, unlocked IVA camera and G-load protection |
 | Kitten Animations | Edits any EVA kitten; independent body/expression holds survive camera/control switches and scene saves |
@@ -75,18 +66,28 @@ A unified supermod that consolidates KSA feature libraries into a single ImGui w
 
 ## Usage
 
-- **F11** — Toggle the unscience window
-- **Gear icon (⚙)** — Opens a popup to show/hide individual submods
-- Each submod has a **collapsible header** that can be expanded or collapsed
+- **F11** or **Mods > Unscience > Toolbox** (StarMap's Mods menu) opens and closes the Unscience Toolbox, a window in
+  the game's console style (`unscience/ToolboxWindow.cs`)
+- **Mods > Unscience > Don't Stifle Me** has the Don't Stifle Me editor switches (Enabled, Snap scaling, jpl said
+  no clamps), the same ones as on its page
+- The list on the left opens one feature's page at a time; the box above it searches names, topics and descriptions
+  ("planet" finds four features). A dot marks a feature that threw an error
+- The button left of the window's title hides the list and makes the window that much narrower; a dropdown above the
+  page then switches features (type part of a name or topic). The choice is kept for the next start
+- **TOOLBOX OPTIONS** under the list: scene saves in detail, descriptions on or off, remembering the window's place,
+  open page and list, and which features the list shows. A feature left out of the list keeps working
+- Every long list (vessels, parts, meshes, pictures, colours) is a dropdown with a filter: open it and type, then
+  Enter, or arrows and Enter, or a click; Escape keeps the choice. The last scene save's result is in the footer
 - **DOH** — edit **Vehicle name** / **Name prefix** before either spawn button. The field defaults
   to `Kitten_doh_`; single spawns use the exact text, batches append numbers, and blank input uses
   automatic naming. **Spawn at...** is immediately right of **Spawn Kitten(s)**: click a ground/part
   surface to place one kitten with a green/red capsule clearance preview; Esc/right-click cancels.
   Count/offset apply to the relative spawn action. Completed kittens save natively, and scene reset
   cancels unexecuted placement input. [Details](../doh/README.md#usage).
-- The **Skittles Theme Editor** opens in a separate window via the "Open Theme Editor" button
+- Windows of their own: the **Skittles** theme editor (EDIT...) with a sample window, Pebbles' **Collider Workshop**,
+  and the file browsers behind every IMPORT button
 
-**You Didn't See Anything** starts disabled. Open its header and enable **Keep ImGui windows
+**You Didn't See Anything** starts disabled. Open its page and enable **Keep ImGui windows
 visible when UI is hidden** before pressing F2. **Detached OS windows only** selects independent
 platform windows; **Hide stock gauges** excludes KSA's built-in flight/EVA/editor gauge canvases.
 The switches are scene-saved. ImGui window layout retains its existing ownership. Native rendering,
@@ -109,6 +110,9 @@ IVA and crew portrait rendering; existing scene-save records retain their owners
 [`wing-walker`](../../wing-walker/README.md). Install it alongside unscience to keep those parts;
 craft that use them keep working because the part IDs are unchanged.
 
+**Iron Man** has been removed. Rocket kittens now come from the separate mod Spacecat Spiff
+([`spacecat-spiff`](../../spacecat-spiff/)), which does not read Iron Man save data.
+
 ## Architecture
 
 - **`ISubmod`** interface (from `ksa-abstractions.lib`) defines the submod contract: `Name`, `Initialize()`, `Update(dt)`, `RenderContent()`, `Dispose()`
@@ -120,7 +124,9 @@ craft that use them keep working because the part IDs are unchanged.
 - **Eternal Flame refill timing**: fuel and battery refills both run in the `Universe.ExecuteNextVehicleSolvers` prefix, before the vehicle worker snapshots module state, so burning engines no longer overwrite fuel refills.
 - Submod implementations live in their respective **`.lib` projects** (for example `BlinkySubmod` + `BlinkyPatchState` in `blinky.lib`, `CameraControllerOverrideSubmod` in `camera-controller-override.lib`, and `KittenAnimationsSubmod` in `kitten-animations.lib`)
 - **`unscience/Submods/`** directory has been removed — no intermediate wrapper layer
-- Each lib submod owns its own ImGui `RenderContent()` — unscience just calls it
+- Each lib submod owns its own `RenderContent()`, drawn with `shared/ConsoleUi` and the pickers and dialogs of
+  `ksa-abstractions.lib/Ui`. `SubmodPage` draws title and description, calls it, and when it throws puts ImGui's stacks
+  back and shows the error on the page, so one broken feature never takes the window with it
 
 ## Dependencies
 
@@ -128,10 +134,10 @@ The supermod references each included feature's `.lib` project plus `ksa-abstrac
 
 ## Pebbles integration
 
-Pebbles uses the existing collapsible submod panel and feature-owned session state. Author a
+Pebbles has a page like every submod and feature-owned session state. Author a
 mesh/GLB and colliders, select a planet and clutter types, then Apply. Applied clutter and import
 counts appear below the form, alongside restore-type, restore-planet and release-all controls.
-The floating collider editor/browser continue rendering when the main panel is collapsed.
+The floating collider editor/browser keep drawing when another page is open or the Toolbox is closed.
 `Patcher.cs` wires its controller into the shared Harmony instance; cleanup removes only
 Pebbles methods. The host's existing HotkeyGuard and hidden-HUD update hook cover Pebbles.
 No newux shell, workspace persistence or Live State framework is included.
@@ -143,18 +149,14 @@ See [Godzilla](../godzilla/README.md).
 Sphinx is registered as a regular submod; `Patcher.cs` applies/removes its native static-object
 render postfixes. [Sphinx usage](../sphinx/README.md) covers placements and model limits.
 
-Iron Man is registered with `IronManPatches` on the shared Harmony instance. Per-kitten activation
-is off by default; authored connector persistence and equipment rendering remain passive while
-flight mode is disabled. See [usage and save requirements](../iron-man/README.md).
-
 ## Scene saves
 
 Use KSA's ordinary **Save**, **Overwrite** and **Load**. Unscience adds `unscience.json` beside
 `universe.xml` in each save directory, and automatically reconstructs scene setups when that save
-is loaded. This is separate from **State → Auto save window layout**. Scene state is saved when
+is loaded. This is separate from **TOOLBOX OPTIONS > Remember layout**. Scene state is saved when
 KSA saves the game; the window-layout timer does not save the game.
 
-The toolbox displays the most recent save/load result and expandable diagnostics. KSA 5482 no
+The Toolbox footer shows the most recent save/load result; TOOLBOX OPTIONS has the diagnostics. KSA 5482 no
 longer throws for a failed native save or an unreadable save, so the host detects and reports them:
 
 - **Failed save** (for example, the old save folder is locked or outside the saves root):
@@ -188,7 +190,7 @@ PNG/audio references use catalog filenames; GLB identities additionally verify c
 Named preset libraries remain global. Skittles also stores the applied style in scene saves.
 
 Camera sequences restore stopped; audio entries restore paused with **Resume** starting from the
-beginning. Iron Man modes restore with engines disarmed. Weld/light animation queues continue from captured progress; raw GPU/audio/physics execution
+beginning. Weld/light animation queues continue from captured progress; raw GPU/audio/physics execution
 state and transient expression blends are not simulation checkpoints. See each
 feature's README and the [implemented coverage and acceptance checklist](../docs/plans/saves-acceptance.md) for details.
 
@@ -248,12 +250,26 @@ the vehicle editor is open.
 
 ## KSA compatibility
 
-The current checkout targets **KSA 2026.11.25.5949**, diffed from 5901.
-The build, 22 managed suites, metadata/source checks and bootstrap harness pass; native acceptance
-is pending. See [5949 upgrade report](../docs/plans/KSA_5949_UPGRADE.md).
+The current checkout targets **KSA 2026.12.7.6067**, diffed from 5949.
+The build, the 22 managed suites of the time (three of them Iron Man's, now in Spacecat Spiff), real-DLL
+upgrade checks and the cooler native checks pass; in-game acceptance is pending. See the
+[6067 compatibility review](../docs/ksa-6067-compatibility.md). Iron Man's compatibility notes (6067 and
+earlier) moved with it to Spacecat Spiff: see `mods/spacecat-spiff/docs/ksa-6067.md`.
 
-- **Iron Man** works again on 5949: a game change had stopped all of its patches from installing,
-  which would also have let a world load drop equipment from custom anchors.
+- **Blinky**, **Its So Shiny** and Kitchen Sink **capsule glass** work again: a game change had stopped the shared
+  part render filter from installing. Selection outlines stay on the right parts when some are hidden.
+- **Vehicle Paint** shows in the main view again (KSA now shades parts in a deferred pass), and unpainted parts no
+  longer turn dark on vessels with cubemap reflections.
+- **Free Fallin** Full Canopy projection shows in the main view again.
+- **Pebbles** source-colour clutter keeps its colours next to stock clutter on the same planet.
+- **Thug Life** sunglasses no longer appear in the wearer's own hull reflections; changing anti-aliasing hides
+  them until KSA restarts instead of drawing into an incompatible pass.
+- **Hot Pursuit** camera feeds larger than the game window are scaled down to fit, keeping their aspect.
+- **Beverage Cooler** (now in Wing Walker) still holds 12 meals and 2 CO2 canisters (KSA packs meals more densely now).
+- **Blinky** grids on a probe without signal (Require Signal) stay dark instead of flickering.
+
+Earlier (5949) changes:
+
 - **Saves** survive KSA's new in-game star-system switching: loading a save from another system keeps
   every Unscience feature's saved state, and saves from a system contained in the running one (for
   example a Solar System save in Solar System + Interstellar) load in place instead of being refused.
@@ -266,20 +282,11 @@ is pending. See [5949 upgrade report](../docs/plans/KSA_5949_UPGRADE.md).
 
 Earlier (5901) changes:
 
-- **Iron Man** equipment stays on its custom anchors when a world or blueprint loads (5901's new
-  load-time connector cleanup would otherwise detach it and show a yellow alert), and RCS keeps
-  working right after switching between EVA and rocket mode. Anchor links already lost by loading
-  and re-saving on 5901 without this fix cannot be recovered.
 - **Pebbles** Apply, Restore and save-load replay work again on 5901.
 - **You Didn't See Anything** hides the new Crew Clock along with the stock gauges.
-- **Wing Walker** seats and standing mounts are command points: an able rider can fly the vessel
-  (5901 only counts crew in a control part's own compartment), with "Control from here" in the part menu.
-- An incapacitated Iron Man kitten keeps any Auto attitude/burn running and cannot cancel it.
 
 Earlier (5801) changes:
 
-- Existing Iron Man anchor payloads migrate from legacy native Id attributes; new world/blueprint
-  saves use an anchor module record. Native connected-anchor and undo/redo acceptance remains open.
 - Vehicle Paint keeps native habitat highlights intact, using slightly lower transient GPU color
   precision; saved RGB colors are unchanged. DOH follows the new resolved material/texture links.
 - Pebbles retains native curvature and terrain blending; legacy recipes inherit stock defaults.
@@ -289,8 +296,6 @@ Earlier (5801) changes:
 
 Earlier (5707) changes:
 
-- **Iron Man** kittens with custom nodes load correctly again (on 5707 they lost their nodes, kept a
-  garbled name, or failed to load when a node was connected), and editor *Copy Tree* keeps the nodes.
 - **Sphinx** statics are skipped, like KSA's own statics, on GPUs that cannot build KSA's static-object
   pipeline, instead of risking a crash.
 - **Pebbles** clutter feeds KSA's new ambient-occlusion pre-pass correctly and keeps the stock trees'
@@ -311,7 +316,7 @@ Earlier (5638) user-visible changes:
 - Free Fallin's Full Canopy shader uses the new descriptor sets; it disables itself with a log line
   if the game's shader layout can't be read.
 - Kiwi's Marbles welds that target a star now survive save/load; DOH despawn uses KSA's own vehicle
-  teardown; Iron Man's navball thrust marker points along the rocket nose; Hot Pursuit, camera
+  teardown; Hot Pursuit, camera
   sequences far from the origin and Blinky's fuel pairing (magnetic-trap tanks) were adjusted.
 
 Earlier (5482) user-visible changes:

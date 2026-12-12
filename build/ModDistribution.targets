@@ -17,6 +17,8 @@
 
     Payload: the entry assembly, its .deps.json (when generated), mod.toml, LICENSE (the mod's own, else the
     repository's), every DLL of the project's ProjectReferences (owned libraries) and @(ModContent).
+    An asset-only mod (no code, no [StarMap] table in mod.toml) sets <ModAssetOnly>true</ModAssetOnly>: the entry
+    assembly, its .deps.json and referenced DLLs stay out, and any DLL in the payload fails the build.
     Host assemblies (KSA, Brutal.*, Planet.*, StarMap, Harmony) fail the build if they reach the payload.
     Set BuildModDistribution=false to skip (checks/test variants of an entry project).
   -->
@@ -26,6 +28,8 @@
     <ModManifest Condition="'$(ModManifest)' == ''">$(MSBuildProjectDirectory)/mod.toml</ModManifest>
     <ModLicense Condition="'$(ModLicense)' == '' and Exists('$(MSBuildProjectDirectory)/LICENSE')">$(MSBuildProjectDirectory)/LICENSE</ModLicense>
     <ModLicense Condition="'$(ModLicense)' == ''">$(RepoRoot)LICENSE</ModLicense>
+    <ModAssetOnly Condition="'$(ModAssetOnly)' == ''">false</ModAssetOnly>
+    <ModIncludeProjectReferences Condition="'$(ModIncludeProjectReferences)' == '' and '$(ModAssetOnly)' == 'true'">false</ModIncludeProjectReferences>
     <ModIncludeProjectReferences Condition="'$(ModIncludeProjectReferences)' == ''">true</ModIncludeProjectReferences>
     <ModStageDir Condition="'$(ModStageDir)' == ''">$(RepoRoot)artifacts/stage/$(ModId)</ModStageDir>
     <ModDistDir Condition="'$(ModDistDir)' == ''">$(RepoRoot)artifacts/dist</ModDistDir>
@@ -37,8 +41,8 @@
           Condition="'$(IsKsaMod)' == 'true' and '$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true' and '$(BuildModDistribution)' == 'true'">
     <Error Condition="'$(ModId)' == ''" Text="$(MSBuildProjectName): IsKsaMod=true needs ModId." />
     <ItemGroup>
-      <_ModFile Include="$(TargetPath)" ModPath="$(TargetFileName)" />
-      <_ModFile Include="$(TargetDir)$(AssemblyName).deps.json" ModPath="$(AssemblyName).deps.json" Condition="'$(GenerateDependencyFile)' != 'false' and Exists('$(TargetDir)$(AssemblyName).deps.json')" />
+      <_ModFile Include="$(TargetPath)" ModPath="$(TargetFileName)" Condition="'$(ModAssetOnly)' != 'true'" />
+      <_ModFile Include="$(TargetDir)$(AssemblyName).deps.json" ModPath="$(AssemblyName).deps.json" Condition="'$(ModAssetOnly)' != 'true' and '$(GenerateDependencyFile)' != 'false' and Exists('$(TargetDir)$(AssemblyName).deps.json')" />
       <_ModFile Include="$(ModManifest)" ModPath="mod.toml" />
       <_ModFile Include="$(ModLicense)" ModPath="LICENSE" />
       <_ModFile Include="@(ReferenceCopyLocalPaths)" ModPath="%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)"
@@ -54,6 +58,7 @@
       <_ModGameDllShipped Include="@(_ModFileName)" Exclude="@(_ModNotGameDll)" />
     </ItemGroup>
     <Error Condition="!Exists('%(_ModFile.Identity)')" Text="$(ModId): required distribution input missing: %(_ModFile.Identity)" />
+    <Error Condition="'$(ModAssetOnly)' == 'true' and '@(_ModFileName)' != ''" Text="$(ModId): ModAssetOnly=true but the payload has assemblies: @(_ModFileName)." />
     <Error Condition="'@(_ModGameDllShipped)' != ''" Text="$(ModId): game-provided assembly in the mod payload: @(_ModGameDllShipped). The game supplies it at runtime." />
     <Error Condition="'@(_ModForbidden)' != ''" Text="$(ModId): host assembly in the mod payload: @(_ModForbidden->'%(ModPath)'). Host references must not be copied." />
     <PropertyGroup>

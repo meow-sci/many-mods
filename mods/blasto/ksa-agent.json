@@ -2,10 +2,49 @@
 // merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod blasto <command>, or any command run
 // inside mods/blasto/. Relative paths are relative to this folder. "id" is the mod.toml name (the installed folder);
 // the Release build of "solution" must stage the mod in artifacts/stage/<id>.
-// Smoke test: ksa-agent --mod blasto launch --build, then ksa-agent --mod blasto run smoke.
-// Add "vehicles": ["tests/game/vehicles"] and scenarios under tests/game/scenarios/ as the mod grows tests.
+// ksa-agent --mod blasto launch --build, then ksa-agent --mod blasto run <scenario> (tests/game/scenarios/,
+// docs/game-tests.md). Bridge commands: src/Harness/AgentCommands.cs. The scenarios fly the startup "Rocket" to
+// Luna, so no test designs or saves are installed.
 {
   "mods": [
     { "id": "Blasto", "solution": "Blasto.slnx" }
-  ]
+  ],
+  "profiles": {
+    // Vessel cubemap reflections create their six reflection-probe viewports only at start, so the scenario that
+    // checks Blasto in them (reflections.json) needs a launch with this profile:
+    //   ksa-agent --mod blasto launch --build --profile blasto-reflections
+    // It is the base "low" profile plus the setting. A later launch with another profile removes the key again.
+    "blasto-reflections": {
+      "description": "low, with vessel cubemap reflections on (six reflection-probe viewports, shader slots 8-13)",
+      "settings": {
+        "display.width": 960,
+        "display.height": 540,
+        "display.antialiasing": "Disabled",
+        "display.vsync": true,
+        "graphics.ambientOcclusion": false,
+        "graphics.cloudUpscale": "Low",
+        "graphics.cloudShadows": "Low",
+        "graphics.terrainShadowMapSize": 2048,
+        "graphics.cascadedShadowMapSize": 2048,
+        "graphics.shadowMapCascadeCount": 4,
+        "graphics.cascadedShadowMapFilter": "Pcf",
+        "graphics.terrainGodrays": false,
+        "graphics.groundClutterShadowCasting": false,
+        "graphics.plumeTrailShadows": false,
+        "graphics.auroraQuality": "Low",
+        "graphics.oceanSimQuality": "Low",
+        "graphics.explosionQuality": "Low",
+        "graphics.exhaustUpscale": "Low",
+        "graphics.kittenFurQuality": "Low",
+        "graphics.IVARayTracing": false,
+        "graphics.vesselCubemapReflections": true,
+        "interface.hudScale": 50,
+        "interface.crewPortraitCameras": false
+      },
+      "env": { "KSA_AGENT_FPS": "30", "KSA_AGENT_IDLE_FPS": "4" },
+      "startup": [
+        { "call": "ui.set", "params": { "visible": false } }
+      ]
+    }
+  }
 }

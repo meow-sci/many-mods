@@ -1,0 +1,202 @@
+{
+  "name": "saves",
+  "description": "Save and load keep a Spacecat Spiff (no sidecar: the mode rides in the kitten's anchor record): after Transmogrify, game.save, undo, game.load; the kitten is back with its four nodes, its parts and Spacecat Spiff mode (engines disarmed after a load, by design), and the save loaded without error. About 20 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": 10,
+        "distance": 4
+      }
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "spiff"
+    },
+    {
+      "log": "Spacecat Spiff: ${spiff.status}; telemetry ${spiff.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "spacecat-spiff-test"
+      }
+    },
+    {
+      "call": "spiff.undo"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "undone"
+    },
+    {
+      "expect": {
+        "path": "undone.kitten.enabled",
+        "equals": false
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "spacecat-spiff-test"
+      }
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "spiff.state",
+      "save": "loaded"
+    },
+    {
+      "log": "loaded: ${loaded.status}; kitten ${loaded.kitten.id}"
+    },
+    {
+      "expect": {
+        "path": "loaded.kitten.configured",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.kitten.nodes.1.part",
+        "equals": "SpacecatSpiff_Prefab_TummyTank"
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.kitten.telemetry.propellantKg",
+        "min": 20
+      }
+    },
+    {
+      "shot": "loaded",
+      "ui": true
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

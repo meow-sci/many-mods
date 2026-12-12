@@ -62,6 +62,7 @@ internal static class RenderFilterChecks
         Require(Static(mixed).Count == 0, "viewports without part models are skipped");
 
         CheckInteriorViews();
+        CheckSelection();
 
         PartRenderFilter.Unregister(harmony, "its-so-shiny");
         Clear(mixed, plainOnly, nonRaster, misaligned, dynamic, glass);
@@ -82,7 +83,7 @@ internal static class RenderFilterChecks
         Require(Static(mixed).SequenceEqual(new[] { 2, 3, 4, 5 }), "a throwing predicate fails open");
         PartRenderFilter.Unregister(harmony, "faulty");
 
-        Console.WriteLine("PartRenderFilter: shared compaction, ordering, dent alignment, owners and fail-open passed.");
+        Console.WriteLine("PartRenderFilter: shared compaction, ordering, dent alignment, selection remap (6067), owners and fail-open passed.");
     }
 
     /// <summary>KSA 5638 composes internal models through the raster path in IVA and crew portraits.</summary>
@@ -105,12 +106,34 @@ internal static class RenderFilterChecks
         }
     }
 
+    /// <summary>KSA 6067 (5955) records selected parts as InstanceList indices for the selection-mask
+    /// draw; compaction must drop hidden ones and shift the rest, leaving earlier vehicles' entries alone.</summary>
+    private static void CheckSelection()
+    {
+        var tree = new PartTreeRenderData();
+        var model = new PartModel();
+        var dynamic = new PartModelDynamic();
+        tree.AddStatic(model, new Part("pixel_s", 20) { Selected = true }, new Part("hull", 21) { Selected = true },
+            new Part("pixel_t", 22), new Part("hull", 23) { Selected = true });
+        tree.AddDynamic(dynamic, new PartModelDynamicModule(new Part("pixel_u", 24) { Selected = true }),
+            new PartModelDynamicModule(new Part("hull", 25) { Selected = true }));
+        var data = PartModel.ViewportData.Get(model, View);
+        data.InstanceList.Add(900); data.DentInstanceList.Add(1900); data.SelectedInstances.Add(0);
+        Frame(tree, View);
+        Require(data.InstanceList.SequenceEqual(new[] { 900, 21, 23 }), "selection test compacts the static range");
+        Require(data.SelectedInstances.SequenceEqual(new[] { 0, 1, 2 }),
+            "selected static instances are remapped past hidden slots and earlier entries are kept");
+        var dyn = PartModelDynamic.ViewportData.Get(dynamic, View);
+        Require(dyn.InstanceList.SequenceEqual(new[] { 25 }) && dyn.SelectedInstances.SequenceEqual(new[] { 0 }),
+            "selected dynamic instances are remapped past hidden slots");
+    }
+
     private static void Frame(PartTreeRenderData tree, IViewport viewport)
     {
         double4x4 matrix = default;
-        tree.Compose(in matrix, false, viewport, 0);
-        tree.ComposeDynamic(in matrix, false, viewport, 0);
-        tree.ComposeGlass(in matrix, false, viewport, 0);
+        tree.Compose(in matrix, false, false, viewport, 0);
+        tree.ComposeDynamic(in matrix, false, false, viewport, 0);
+        tree.ComposeGlass(in matrix, false, false, viewport, 0);
     }
 
     private static void Clear(PartModel a, PartModel b, PartModel c, PartModel d, PartModelDynamic dynamic, PartModelGlass glass)

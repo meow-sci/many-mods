@@ -52,7 +52,7 @@ Validation:
 Native acceptance remains: reproduce 2/4/8-fold symmetry with each mount and a selected parent,
 reassign after placement, Alt-copy/Copy Tree, gizmo moves, undo/redo and save/load across scenes
 and an existing launched vehicle. Affected seats/copies should be empty and the kitten available
-exactly once; stock/unrelated crew remain assigned. See [save acceptance](../../../unscience/docs/plans/saves-acceptance.md#wing-walker).
+exactly once; stock/unrelated crew remain assigned. See [native acceptance](#native-acceptance-pending).
 
 ## Seated beach chair and editor tags
 
@@ -215,6 +215,7 @@ Graphics, physics, boarding and scene save/load still require the in-game accept
 - Board near the entry point and use portrait EVA on the ground and in space; check occupancy,
   roster and reboarding. Put two identical part IDs on the same craft, board each exact door, and
   check duplicate, occupied and stale targets as well as native suit return and control handoff.
+  (KSA 6067: boarding is native exact-seat since 6023; the Wing Walker boarding patch was removed.)
 - Save scene A, load B, return to A and repeat: posture, seat assignment, crew and consumables must
   restore through native data without duplication or a Wing Walker sidecar.
 - Exercise editor undo, copy, symmetry, focused and unattached part trees and seat reassignment.

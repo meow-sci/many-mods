@@ -14,3 +14,15 @@ The retained `byo-music.lib/MusicPlayer` helper directly uses `ModLibrary.Get<Mu
 and `MusicPlayList.PlayMusic(out ChannelWrapper?, ulong delaySamples=0)` (KSA 5402:
 `KSA/ModLibrary.cs`, `KSA/MusicPlayList.cs:21`). Both files are byte-identical at 5707
 (2026-10-29). It is available to callers but the new panel uses owned FMOD streams. The old SabotageMusic demonstration assets do not drive the distributed UI.
+
+## KSA 5949 → 6067 note (2026-12-11)
+
+The template-based development hosts (not shipped) install the shared `PartRenderFilter`
+(`ksa-abstractions.lib`) from their `Patcher.cs`. On 6067 its exact `Compose*` overload lookup missed the new
+`bool inReceivesReflectionProbe` parameter (6016), so the install threw and every later call in the same
+`Patch()` was skipped: `blinky/Patcher.cs:14-15` lost `HotkeyGuard`, and `kitchen-sink/Patcher.cs` (after
+`CapsuleGlassExperiment.Apply`) lost the G-load protection and IVA camera patches. Fixed with the
+five-parameter overload array (F2, see
+[pixel-grids-and-render](pixel-grids-and-render.md#ksa-5949--6067-verification-2026-12-11)); no host change.
+Verified by the Release build and the game-free
+suites only; no host was run in game.

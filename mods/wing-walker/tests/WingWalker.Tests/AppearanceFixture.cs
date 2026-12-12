@@ -141,6 +141,7 @@ public sealed class KittenRenderable
     private AnimationAssetRef? _groundIdleAnim;
     private bool _seated;
     public bool HideHead;
+    public bool ReceivesReflectionProbe;
     public bool IsDisposed { get; private set; }
     public CharacterAvatar Avatar => _characterAvatar;
     public CatEarAnim Ear => _catEarAnim;

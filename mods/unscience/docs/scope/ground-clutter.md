@@ -1,11 +1,60 @@
 ---
 type: Game Integration Scope
 title: "Ground clutter: Pebbles"
-description: "Checked statically against `2026.11.25.5949` (revs 5902–5948) from `2026.11.16.5901`."
+description: "Checked statically against `2026.12.7.6067` from `2026.11.25.5949`: Pebbles borrows the renderer-owned per-planet `ClutterSparseTextures` (5973-5977) and keys its source-colour shader variant apart in the 6033 clutter shader cache."
 tags: [unscience, scope, game-integration, ground, clutter]
 ---
 
 # Ground clutter: Pebbles
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+Checked statically against `2026.12.7.6067` from `2026.11.25.5949`. The solution builds with 0 warnings and
+`pebbles.tests` passes in the game-free run. Nothing has run in game. Line numbers are 6067. Overall review:
+[ksa-6067-compatibility](../ksa-6067-compatibility.md).
+
+- 🔧 **Sparse clutter textures (5973-5977, compile fix).** `ClutterEcotypePhysicalData`'s constructor gained a
+  trailing `ClutterSparseTextures sparseTextures` (`ClutterEcotypePhysicalData.cs:272`, stored in
+  `_sparseTextures :114`; collider generation batches cells into it and binds its descriptor sets,
+  `:1208-1279`). The renderer creates one per planet in `PopulatePlanetData` and owns it
+  (`GroundClutterRenderer.PlanetSparseTextures :381`, filled at `:568-569`, `BeginFrame :1629`, cleared on
+  `Dispose :2667-2671`).
+  - `ClutterResources` borrows `Owner.PlanetSparseTextures[body.Hash]` for every replacement physical ecotype
+    and throws (before any allocation) if the body has none.
+  - `ClutterRetirement` does not walk it: `ClutterSparseTextures` is not one of the listed ownership classes,
+    so the borrowed `_sparseTextures` field is skipped like the borrowed `Bvh`.
+- 🔧 **Clutter shader cache (6033).** Private `ClutterEcotypeRenderData.SetCachedShader`
+  (`ClutterEcotypeRenderData.cs:670-693`) builds `GroundClutterRenderer.ShaderKey(shaderId, flags,
+  alphaToCoverage, prePassNormals)` (`GroundClutterRenderer.cs:197-213`) and calls
+  `ShaderReference.CompileVariantWithCustomOptions` (`ShaderReference.cs:109`) only on a miss
+  (`TryGetShader :479`, `AddShader :484`). `ClearShaderCache` (`:489-496`) destroys every cached module on
+  renderer `Dispose` (`:2649`). Pebbles' `CompileColor` prefix would have been skipped whenever stock clutter
+  compiled the same variant first, or its source-colour module would have been handed to stock clutter.
+  - New transpiler `ClutterHooks.ShaderKeys` on `SetCachedShader` replaces the single
+    `newobj ShaderKey::.ctor(string, PipelineFlags, bool, bool)` with `NewShaderKey`, which uses key id
+    `Pebbles/SourceColor/ClutterSolidFrag` when the thread-static context has source-colour materials and the
+    id is `ClutterSolidFrag`. The real id is still what `SetCachedShader` resolves and compiles, so
+    `CompileColor` runs on each miss.
+  - Fails closed: it throws unless it rewrites exactly one constructor site.
+  - The cached modules are freed by the stock `ClearShaderCache`; Pebbles frees none itself.
+- ✅ **Unchanged contracts (re-verified @6067).**
+  - Material transpilers (`ClutterMaterialBindings.Methods`): `SortMaterialIds :536`, `CreateColorRenderer :695`,
+    `CreateDepthPrePassRenderer :739`, `CreateDepthNormalPrePassRenderer :788` and `CreateShadowDepthRenderer :836`
+    each read `MaterialBuffer` once (`:707, 753, 801, 848`).
+  - Reflection names: `_renderPassInfo` (`GroundClutterRenderer.cs:235`), `_planetClutterMaxBoundingRadius`
+    (`:367`), `PlanetRenderer._groundClutterRendererCreated` (`:345`), `Universe._vehicleUpdateTask` (`:52`),
+    physical `_primitiveShapes`/`_compoundShapes` (`:98,100`).
+  - Hook targets: `GroundClutterRenderer.RebuildFrameResources(DeviceEx)` (`:2453`),
+    `SerializeSave(List<ClutterEcotypeSaveData>)` (`:2616`), `Dispose` (`:2638`), ecotype
+    `RebuildFrameResources(DeviceEx)` (`ClutterEcotypeRenderData.cs:1436`), `ReleaseViewport(int)` (`:1159`),
+    `ResolvePendingReleases` (`:1177`), `AllocatePlanetResources`/`DisposePlanetResources` (`:378, 409`).
+    `Universe.SyncGroundClutter` is `:2327`.
+  - `Solid.frag` is unchanged; the source-colour marker is at `:321`. `GroundClutterMaterialData` and the C#
+    `GroundClutterGpuMaterial` (`GroundClutterRenderer.cs:159`) keep their layout. `GroundClutterCommon.glsl`
+    only raises `MAX_LAUNCH_PAD_EXCLUSION_ZONES` to 6 and adds `MATERIAL_WEIGHT_CUTOFF`.
+- **Native acceptance pending:** apply a source-colour recipe while stock clutter is visible on another body,
+  restore, and reapply (stock keeps its colour, Pebbles keeps its tint); apply an override with colliders on
+  Earth and check the generated colliders sit on the terrain (sparse heights).
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -312,7 +361,7 @@ The main form owns one detached replacement recipe and exact planet/type selecti
 
 ## Runtime behavior and ownership
 
-Pebbles queues per-celestial recipe application and restoration. The prefix of `Universe.ExecuteNextClothSolvers` runs after the prior frame's solver completion/application and before the next cloth and vehicle work is scheduled. It waits vehicle/cloth jobs and the graphics device, verifies the vehicle task's sync window, constructs a private reference graph/material table/placement/render/physical bundle, drains old collision exclusions, clears matching physics-bubble statics, and replaces the three arrays for the exact celestial hash. Visible geometry and collider proxies have independent bounds; the physics constructor receives the maximum of visual and proxy reach both per object and per ecotype. `_planetClutterMaxBoundingRadius` remains the visual radius used for shadow-frustum extension.
+Pebbles queues per-celestial recipe application and restoration. The commit runs from `PhysicsFrameHook.BeforePhysics` (unscience's validated `PrepareFrame` handoff) and from the prefix of `Universe.ExecuteNextClothSolvers`, whichever is reached first; both run after the prior frame's solver completion/application and before the next cloth and vehicle work is scheduled. It waits vehicle/cloth jobs and the graphics device, verifies the vehicle task's sync window, constructs a private reference graph/material table/placement/render/physical bundle, drains old collision exclusions, clears matching physics-bubble statics, and replaces the three arrays for the exact celestial hash. Visible geometry and collider proxies have independent bounds; the physics constructor receives the maximum of visual and proxy reach both per object and per ecotype. `_planetClutterMaxBoundingRadius` remains the visual radius used for shadow-frustum extension.
 
 The original body template, placement/render/physical arrays and shadow bound remain retained for exact body restore. Both `Celestial.BodyTemplate` and `Astronomical.bodyTemplate` are rebound to a shallow private template whose clutter graph is wholly private. Shared mesh primitives, materials, texture references, and collider templates are never edited. Keep-original colliders are rebuilt privately; stock convex-hull behavior retains the native first-primitive rule. Custom hulls combine the selected mesh's primitives. Hull points, shapes and offsets belong to Pebbles; native physical data owns the registered scaled Bepu shapes.
 
@@ -339,7 +388,7 @@ covers all Pebbles text inputs. There is no workspace/live-state framework depen
 
 Targets:
 
-- `Universe.ExecuteNextClothSolvers`: prefix applies/restores pending transactions.
+- `Universe.ExecuteNextClothSolvers`: prefix applies/restores pending transactions. Measured on 6067 (2026-12-11): under unscience this prefix is never reached, most likely because `PhysicsFrameHook` recompiles `Program.PrepareFrame` and the JIT inlines this small method into it; `ClutterHooks` therefore also subscribes `PhysicsFrameHook.BeforePhysics`, which fires at the same point of the frame. Keep both.
 - `GroundClutterRenderer.RebuildFrameResources`: postfix rebuilds the retained original render pipelines alongside the active overrides so restoring after graphics settings changes is compatible.
 - `GroundClutterRenderer.Dispose`: prefix restores native ownership before native destruction.
 - `GroundClutterRenderer.SerializeSave(List<ClutterEcotypeSaveData>)` (KSA 5482): postfix rewrites entries of this renderer's override ecotypes whose grid differs from stock, or that are disabled, with the remembered stock-grid state; per-record failures clear those entries rather than leave override-grid cells.

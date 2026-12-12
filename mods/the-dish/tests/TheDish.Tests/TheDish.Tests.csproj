@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game-free checks of src/Core: no KSA, StarMap or Harmony, so it runs on any host.
+       Run: dotnet run -c Release (project mods/the-dish/tests/TheDish.Tests/TheDish.Tests.csproj) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>TheDish.Tests</AssemblyName>
+    <RootNamespace>TheDish.Tests</RootNamespace>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../../src/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

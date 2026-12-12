@@ -1,0 +1,319 @@
+{
+  "name": "thug-life",
+  "description": "The Thug Life toggle on a kitten standing beside the pod: on, the shared sunglasses slide in from off-screen (sliding, then at rest at the unscience pose 0.251, 0, -0.761 in the backpack's frame, drawn, no render-target mismatch); Transmogrify keeps them on; off, they slide away and the pair is removed when it lands. Pictures mid-slide in and out and at rest. About 20 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "spiff.window",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 330,
+        "elevation": 5,
+        "distance": 2.5
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "before"
+    },
+    {
+      "expect": {
+        "path": "before.thugLife.on",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "before.thugLife.pairs",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "before.window.ui.ThugLife",
+        "exists": true
+      }
+    },
+    {
+      "log": "Thug Life on: the glasses slide in from off-screen (1.2 s ease-out)."
+    },
+    {
+      "call": "spiff.thugLife",
+      "params": {
+        "on": true
+      },
+      "save": "on"
+    },
+    {
+      "expect": {
+        "path": "on.thugLife.on",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "on.thugLife.slidingOn",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "on.thugLife.lastError",
+        "equals": null
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "shot": "sliding-on",
+      "ui": true
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "spiff.state",
+      "save": "rest"
+    },
+    {
+      "log": "at rest: ${rest.thugLife}"
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.slidingOn",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.wearer",
+        "exists": true
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.position.0",
+        "min": 0.25,
+        "max": 0.252
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.position.1",
+        "min": -0.001,
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.position.2",
+        "min": -0.762,
+        "max": -0.76
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.gpuReady",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.draws",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.thugLife.targetMismatches",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "on",
+      "ui": true
+    },
+    {
+      "log": "Transmogrify keeps the glasses on (same kitten, in place)."
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "spiff.state",
+      "save": "spiff"
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.thugLife.on",
+        "equals": true
+      }
+    },
+    {
+      "shot": "spiff-thug",
+      "ui": true
+    },
+    {
+      "log": "Thug Life off: the glasses slide away off-screen and the pair is removed when they land."
+    },
+    {
+      "call": "spiff.thugLife",
+      "params": {
+        "on": false
+      },
+      "save": "off"
+    },
+    {
+      "expect": {
+        "path": "off.thugLife.on",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "off.thugLife.slidingOff",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "shot": "sliding-off",
+      "ui": true
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "spiff.state",
+      "save": "gone"
+    },
+    {
+      "expect": {
+        "path": "gone.thugLife.slidingOff",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "gone.thugLife.pairs",
+        "equals": 0
+      }
+    },
+    {
+      "call": "spiff.undo"
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

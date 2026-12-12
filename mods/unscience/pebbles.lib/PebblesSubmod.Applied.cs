@@ -1,26 +1,32 @@
+using System.Linq;
 using Brutal.ImGuiApi;
+using MeowSci.Ui;
 
 namespace MeowSci.PebblesLib;
 
 public sealed partial class PebblesSubmod
 {
+    private static readonly string[] RestoreButton = { "RESTORE" };
+
     private void RenderAppliedClutter()
     {
-        ImGui.Spacing();
-        ImGui.SeparatorText("Applied clutter"u8);
-        if (_controller.Live.Count == 0) ImGui.TextDisabled("No planet overrides applied.");
-        foreach (var live in _controller.Live)
+        ConsoleUi.Section($"Changed planets ({_controller.Live.Count})");
+        if (_controller.Live.Count == 0) ConsoleUi.Hint("Every planet has its own clutter.");
+        foreach (var live in _controller.Live.ToArray())
         {
             ImGui.PushID(live.BodyId);
-            try
+            if (ConsoleUi.Fold(live.BodyId, "pebbles-live", defaultOpen: true, note: $"{live.EcotypeCount} types", first: true))
             {
-                ImGui.SeparatorText(live.BodyId);
-                ImGui.TextWrapped(live.Status);
-                ImGui.TextDisabled($"{live.EcotypeCount} clutter types · {live.VertexCount:N0} private vertices · {live.MaterialCount} materials");
-                foreach (var ecotype in live.Recipe.Ecotypes)
-                    if (ImGui.Button($"Restore type: {ecotype.Name}"))
-                        Try(() => _controller.RestoreEcotype(live.BodyId, ecotype.Name));
-                if (ImGui.Button("Select this planet"))
+                ConsoleUi.Hint(live.Status);
+                for (int i = 0; i < live.Recipe.Ecotypes.Count; i++)
+                {
+                    string name = live.Recipe.Ecotypes[i].Name;
+                    ImGui.PushID(i);
+                    if (ConsoleUi.ActionRow(name, "", "pebbles-restore", RestoreButton) == 0) Try(() => _controller.RestoreEcotype(live.BodyId, name));
+                    ImGui.PopID();
+                }
+                float column = ConsoleUi.ButtonColumn(2);
+                if (ConsoleUi.Button("SELECT THIS PLANET", column, id: "pebbles-select", enabled: !_workshop.IsOpen))
                 {
                     _bodyId = live.BodyId;
                     _recipeBody = live.BodyId;
@@ -28,15 +34,15 @@ public sealed partial class PebblesSubmod
                     _targetTypes.Clear();
                     _allTypes = false;
                 }
-                ImGui.SameLine();
-                if (ImGui.Button("Restore original clutter"))
+                ConsoleUi.SameLine();
+                if (ConsoleUi.Button("RESTORE PLANET", column, ConsoleButton.Danger, "pebbles-restore-planet"))
                     Try(() => _controller.QueueRestore(live.BodyId));
+                ConsoleUi.Gap();
             }
-            finally { ImGui.PopID(); }
+            ImGui.PopID();
         }
-
-        if (_assets.ImportedGlbCount > 0)
-            ImGui.TextWrapped($"{_assets.ImportedGlbCount} imported GLB versions retained for previews and applied clutter.");
-        if (ImGui.Button("Restore all and release resources")) Try(ReleaseAll);
+        if (_controller.Live.Count == 0 && _assets.ImportedGlbCount == 0) return;
+        if (ConsoleUi.Button("RESTORE EVERYTHING", ConsoleUi.ButtonColumn(2), ConsoleButton.Danger, "pebbles-release", !_workshop.IsOpen,
+                $"Gives every planet its own clutter back and unloads {_assets.ImportedGlbCount} imported models.")) Try(ReleaseAll);
     }
 }

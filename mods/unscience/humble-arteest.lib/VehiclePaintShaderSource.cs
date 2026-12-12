@@ -32,7 +32,7 @@ internal static class VehiclePaintShaderSource
 
         if (anchor < 0)
         {
-            error = "the 'vec3 sampledColor = ...;' albedo anchor was not found — the shader changed shape.";
+            error = "the 'vec3 sampledColor = ...;' albedo anchor was not found: the shader changed shape.";
             return null;
         }
 
@@ -66,7 +66,7 @@ internal static class VehiclePaintShaderSource
         return
             "\n" +
             "    // --- humble-arteest: per-instance paint, packed into state-flag bits " +
-            VehiclePaint.PaintBitShift + "..30 ---\n" +
+            VehiclePaint.PaintBitShift + "..31 ---\n" +
             "    {\n" +
             "        uint hbPaintPacked = inStateFlags >> " + VehiclePaint.PaintBitShift + "u;\n" +
             "        if (hbPaintPacked != 0u)\n" +

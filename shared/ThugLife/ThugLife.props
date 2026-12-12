@@ -1,0 +1,16 @@
+<Project>
+  <!-- Compiles the Thug Life sunglasses (pixel pattern and texture, world-space quad renderer, render manager and
+       its RenderMainPass postfix, the slide, the kitten preset and on/off toggle) into the importing project, as
+       internal types in the MeowSci.ThugLife namespace. See README.md. The importing project needs UseHarmony.
+       The props turns on unsafe code and adds the host assemblies it compiles against, skipping any the project
+       already lists, so import it AFTER the project's own HostAssembly items. Nothing to embed: the texture is
+       built from ThugLifeTexturePattern.cs at run time (img/ holds the reference art only).
+       <Import Project="$(RepoRoot)shared/ThugLife/ThugLife.props" /> -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared/ThugLife/%(Filename)%(Extension)" />
+    <HostAssembly Exclude="@(HostAssembly)" Include="Brutal.Core;Brutal.Numerics;Brutal.Memory;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Render.Core;KSA" />
+  </ItemGroup>
+</Project>

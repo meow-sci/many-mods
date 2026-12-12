@@ -1,94 +1,47 @@
 using System;
-using Brutal.Numerics;
-using Brutal.ImGuiApi;
+using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.PyroLib;
 
-/// <summary>Preset UI: create-form preset combo with delete, save-as-preset entry point and both modals.</summary>
+/// <summary>Presets: the create form's picker, and the dialogs that save and delete one.</summary>
 public sealed partial class PyroSubmod
 {
     private readonly PlumePresetManager _presetManager = new();
+    private readonly ConsoleFilterCombo _presetPicker = new("pyro-preset");
+    private readonly PresetDialogs _dialogs = new("pyro");
 
-    // Create-form preset selection. The stashed preset carries the fields the create form
-    // doesn't show (throttle, nozzle, look) and is applied when Create Plume is clicked.
-    private int _selectedPresetIndex = -1;
-    private readonly ImInputString _presetFilter = new(128);
+    // The stashed preset carries the fields the create form doesn't show (throttle, nozzle, look) and is applied when
+    // the plume is created.
+    private string? _presetName;
     private PlumePreset? _pendingPreset;
 
-    // Deferred modal open flags (popups must be opened at matching ID scope)
-    private bool _openDeleteModal;
-    private bool _openSaveModal;
-
-    // Delete preset modal state
-    private string? _deleteConfirmName;
-
-    // Save preset modal state
-    private readonly ImInputString _savePresetName = new(128);
-    private string? _savePresetError;
-    private PlumePreset? _pendingSavePreset;
-
-    // ---- Create form row ----
-
-    /// <summary>Renders the "Preset" row (filterable combo + delete button) inside the create-form table.</summary>
-    private void RenderPresetFormRow(string[] templateIds)
+    private void RenderPresetRow(string[] templates)
     {
-        var presetNames = _presetManager.GetPresetNames();
-        if (_selectedPresetIndex >= presetNames.Length) _selectedPresetIndex = -1;
-
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Preset");
-        ImGui.TableNextColumn();
-
-        var style = ImGui.GetStyle();
-        float delW = ImGui.CalcTextSize(" del ").X + style.FramePadding.X * 2f;
-        ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - delW - style.ItemSpacing.X);
-        RenderPresetCombo(presetNames, templateIds);
-
-        ImGui.SameLine();
-        bool hasSelection = _selectedPresetIndex >= 0 && _selectedPresetIndex < presetNames.Length;
-        if (!hasSelection) ImGui.BeginDisabled();
-        if (ImGui.Button(" del ##pyro_preset_del"))
+        var names = _presetManager.GetPresetNames();
+        int current = _presetName == null ? -1 : Array.IndexOf(names, _presetName);
+        if (_presetPicker.Row("Preset", names, current, out int index, "Select a preset...",
+                tip: "Sets the template and offsets below, and the plume's throttle, nozzle and look. Save one from a plume."))
         {
-            _deleteConfirmName = presetNames[_selectedPresetIndex];
-            _openDeleteModal = true;
+            _presetName = names[index];
+            ApplyPresetToCreateForm(names[index], templates);
         }
-        if (!hasSelection) ImGui.EndDisabled();
-    }
-
-    private void RenderPresetCombo(string[] presetNames, string[] templateIds)
-    {
-        string preview = _selectedPresetIndex >= 0 && _selectedPresetIndex < presetNames.Length
-            ? presetNames[_selectedPresetIndex] : "Select...";
-
-        if (!ImGui.BeginCombo("##pyro_preset", preview))
-            return;
-
-        if (ImGui.IsWindowAppearing())
+        if (current < 0) return;
+        if (ConsoleUi.Button("DELETE PRESET", ConsoleUi.ButtonColumn(2), id: "pyro-preset-delete"))
         {
-            ImGui.SetKeyboardFocusHere();
-            _presetFilter.Clear();
-        }
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.InputTextWithHint("##pyro_preset_filter", "filter..."u8, _presetFilter);
-        string filterText = _presetFilter.ToString().Trim();
-
-        for (int i = 0; i < presetNames.Length; i++)
-        {
-            if (filterText.Length > 0 && !presetNames[i].Contains(filterText, StringComparison.OrdinalIgnoreCase)) continue;
-            bool sel = _selectedPresetIndex == i;
-            if (ImGui.Selectable(presetNames[i], sel))
+            string name = names[current];
+            _dialogs.AskDelete("DELETE PRESET", name, () =>
             {
-                _selectedPresetIndex = i;
-                ApplyPresetToCreateForm(presetNames[i], templateIds);
-            }
-            if (sel) ImGui.SetItemDefaultFocus();
+                _presetManager.DeletePreset(name);
+                _presetName = null;
+                return null;
+            });
         }
-        ImGui.EndCombo();
     }
 
     /// <summary>Loads a preset into the create form: template and offsets go into the visible
     /// fields; throttle/nozzle/look ride along in <see cref="_pendingPreset"/> until create.</summary>
-    private void ApplyPresetToCreateForm(string name, string[] templateIds)
+    private void ApplyPresetToCreateForm(string name, string[] templates)
     {
         var preset = _presetManager.GetPreset(name);
         if (preset == null) return;
@@ -97,103 +50,14 @@ public sealed partial class PyroSubmod
         _pendingPreset = preset;
         _pendingPosition = preset.Position;
         _pendingRotation = preset.Rotation;
-        int templateIndex = Array.IndexOf(templateIds, preset.TemplateId);
-        if (templateIndex >= 0) _pendingTemplateIndex = templateIndex;
+        int template = Array.IndexOf(templates, preset.TemplateId);
+        if (template >= 0) _pendingTemplateIndex = template;
     }
 
-    // ---- Save entry point (per-plume section) ----
-
-    /// <summary>Snapshots a plume's settings and opens the save-as-preset modal.</summary>
-    private void OpenSavePresetModal(PlumeEntry plume)
+    private void AskSavePreset(PlumeEntry plume)
     {
-        _pendingSavePreset = PlumePreset.FromPlume(plume);
-        _savePresetName.Clear();
-        _savePresetError = null;
-        _openSaveModal = true;
-    }
-
-    // ---- Modals ----
-
-    /// <summary>Opens deferred popups and renders both preset modals at content-area ID scope.</summary>
-    private void RenderPresetModals()
-    {
-        if (_openDeleteModal)
-        {
-            ImGui.OpenPopup("Delete preset##pyro");
-            _openDeleteModal = false;
-        }
-        if (_openSaveModal)
-        {
-            ImGui.OpenPopup("Save as preset##pyro");
-            _openSaveModal = false;
-        }
-        RenderDeletePresetModal();
-        RenderSavePresetModal();
-    }
-
-    private void RenderDeletePresetModal()
-    {
-        bool open = true;
-        if (!ImGui.BeginPopupModal("Delete preset##pyro", ref open, ImGuiWindowFlags.AlwaysAutoResize))
-            return;
-
-        ImGui.Text($"Are you sure you want to delete\npreset '{_deleteConfirmName ?? string.Empty}'?");
-        ImGui.Spacing();
-        if (ImGui.Button(" You bet ##pyro_delyes"))
-        {
-            if (_deleteConfirmName != null)
-                _presetManager.DeletePreset(_deleteConfirmName);
-            _selectedPresetIndex = -1;
-            _deleteConfirmName = null;
-            ImGui.CloseCurrentPopup();
-        }
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button(" Cancel ##pyro_delno"))
-        {
-            _deleteConfirmName = null;
-            ImGui.CloseCurrentPopup();
-        }
-        ImGui.EndPopup();
-    }
-
-    private void RenderSavePresetModal()
-    {
-        bool open = true;
-        if (!ImGui.BeginPopupModal("Save as preset##pyro", ref open, ImGuiWindowFlags.AlwaysAutoResize))
-            return;
-
-        ImGui.InputText("##pyro_savename", _savePresetName);
-        ImGui.Spacing();
-        if (ImGui.Button(" Save ##pyro_savebtn"))
-        {
-            var name = _savePresetName.ToString().Trim();
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                _savePresetError = "Name is required";
-            }
-            else if (_presetManager.PresetExists(name))
-            {
-                _savePresetError = "A preset with this name already exists";
-            }
-            else if (_pendingSavePreset != null)
-            {
-                _presetManager.SavePreset(name, _pendingSavePreset);
-                _pendingSavePreset = null;
-                _savePresetError = null;
-                ImGui.CloseCurrentPopup();
-            }
-        }
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button(" Cancel ##pyro_savecancel"))
-        {
-            _savePresetError = null;
-            ImGui.CloseCurrentPopup();
-        }
-        if (!string.IsNullOrEmpty(_savePresetError))
-        {
-            ImGui.Spacing();
-            ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f), _savePresetError);
-        }
-        ImGui.EndPopup();
+        var preset = PlumePreset.FromPlume(plume);
+        _dialogs.AskName("SAVE PLUME PRESET", "SAVE", _presetManager.PresetExists,
+            name => _presetManager.SavePreset(name, preset) ? null : "Could not save the preset.");
     }
 }

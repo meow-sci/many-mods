@@ -15,17 +15,27 @@ status: stable
    `.csproj` per the [distribution contract](distribution-contract.md), `mod.toml`, `release-major.txt`
    (`1` for a brand-new mod), `README.md`, `AGENTS.md`, and `docs/` as an OKF bundle with
    `index.md`, `log.md` and an `overview.md` concept.
+   A mod with no code sets `ModAssetOnly` ([asset-only mods](distribution-contract.md#asset-only-mods));
+   `mods/magic-legs/` is the template. Steps about host references, bridge commands and `harness/sdk/**` do
+   not apply to it, since it has no assembly to hold them.
 3. Use `HostAssembly`, `UseStarMapApi`, `UseHarmony`; no package versions in the project. Import any
    [shared code](shared-code.md) modules rather than copying them.
 4. Add every project to `ManyMods.slnx` (in a solution folder named after the mod) and to the mod's own
    `.slnx`.
 5. Add `.github/workflows/<id>.yml` from an existing mod's workflow ([CI workflows](ci-workflows.md)), with
    its game-free checks.
-6. Add a `mods/<id>/ksa-agent.json` so the [game test harness](test-harness.md) can deploy and launch it.
-7. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
-   ([Releases](releases.md)), run the checks.
-8. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
-9. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
+6. Add a `mods/<id>/ksa-agent.json` so the [game test harness](test-harness.md) can deploy and launch it, then
+   give the mod scripted in-game coverage from the start: `<prefix>.*` bridge commands (a `<prefix>.state` plus one
+   per feature action), one scenario per feature area in `mods/<id>/tests/game/scenarios/`, `'harness/sdk/**'`
+   in the workflow's trigger paths, and `mods/<id>/docs/game-tests.md` listing every command and scenario and
+   what it proves ([how](test-harness.md#scripted-coverage)).
+7. Write the mod's game touchpoint map, `docs/upgrade-ksa/mods/<id>.md`, from the
+   [touchpoint map format](upgrade-ksa/touchpoint-map-format.md), and list it in
+   [the upgrade corpus index](upgrade-ksa/index.md) and [game subsystems](upgrade-ksa/game-subsystems.md).
+8. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
+   ([Releases](releases.md)), run the checks, and run every scenario in the game.
+9. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
+10. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
 
 # Lifting a submod out of a mod
 

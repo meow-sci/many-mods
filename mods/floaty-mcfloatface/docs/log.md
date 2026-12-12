@@ -1,5 +1,11 @@
 # Update log
 
+## 2026-12-11
+* **Update**: [KSA 6067 compatibility review](ksa-6067-compatibility.md), [game tests](game-tests.md): in-game results on 6067; the `puff` scenario releases its back-puff teddy further aft.
+* **Create**: [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md); the game touchpoints moved to the repository's `docs/upgrade-ksa/mods/floaty-mcfloatface.md` ([overview](overview.md) and `AGENTS.md` point there).
+* **Update**: [RCS puff](rcs-puff.md), [game tests](game-tests.md): the puff follows the comms rule (no translation for a probe-flown vessel without signal); `floaty.puff` returns `canTranslate` and `authority`.
+* **Update**: [colliders](colliders.md), [cabin view](cabin-view.md): re-checked against KSA 2026.12.7.6067 (host-only `_Col` meshes, mesh colliders in the GPU mesh buffers; secondary viewports still forward-shaded).
+
 ## 2026-12-10
 * **Update**: [indicators](indicators.md): art/save_blend.py and models/kiwi-shark.blend.
 * **Update**: [indicators](indicators.md): the kiwi shark reshaped (shark tail for legs, a flatter kiwi face swelling into a green muzzle with a painted grin, a smaller dorsal further back); its hulls are now body, tail and dorsal.

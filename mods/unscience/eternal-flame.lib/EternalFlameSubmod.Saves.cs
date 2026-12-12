@@ -14,7 +14,7 @@ public sealed partial class EternalFlameSubmod : ISaveParticipantSource
     {
         new SaveParticipant<SavedFuel>("eternal-flame", () => new(_fuelManager.RefillIntervalMs,
             _fuelManager.MonitoredVehicles.Select(v => new SavedMonitor(v.VehicleId, v.RefillFuel, v.RefillElectricity)).ToArray()),
-            () => { _fuelManager = new(); _refillIntervalMs = 100; _selectedVehicleIndex = -1; },
+            () => { _fuelManager = new(); _refillIntervalMs = 100; _selectedId = null; },
             (state, context) =>
             {
                 _refillIntervalMs = _fuelManager.RefillIntervalMs = state.Interval;

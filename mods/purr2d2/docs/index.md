@@ -15,6 +15,7 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 ## Design
 
 * [Saber overlay and multiple EVA kittens](research-saber-overlay.md) - How the Purr2D2 menu, enable toggle, overlay controls and per-kitten rows behave.
+* [Settings windows](settings-window.md) - The console-style settings and kitten saber windows: sections, layout and spacing rules, what text they may carry, and their harness coverage.
 * [HUD layout controls](hud-layout.md) - How players arrange, detach, reattach and reset the Saber, Furce and kitten HUD panels.
 * [Cutting architecture](research-cutting.md) - How Swing and Select part to slice divide responsibilities between animation, background preparation and the native commit.
 * [Furce expansion breakup](force-breakup.md) - How outward Shift+scroll tension in Move Furce prepares and commits a multi-chunk breakup of captured vessels.
@@ -23,12 +24,14 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 
 ## Compatibility
 
-* [Compatibility and integration map](COMPATIBILITY.md) - Every KSA, StarMap and Harmony seam Purr2D2 depends on, audited against the pinned KSA 2026.11.25.5949 snapshot.
+* [Compatibility and integration map](COMPATIBILITY.md) - Every KSA, StarMap and Harmony seam Purr2D2 depends on, audited against the pinned KSA 2026.12.7.6067 snapshot.
+* [KSA 6067 compatibility review](ksa-6067-compatibility.md) - What KSA 2026.11.25.5949 → 2026.12.7.6067 changed for Purr2D2 (deferred g-buffer, reflection-probe state bit, collider meshes in the shared buffers, clutter sweeps), the fixes, and what was verified offline.
 
 ## Validation
 
 * [Purr2D2 checks and release specifics](releases.md) - Which checks gate a Purr2D2 release, how to run them from the repository root, and what is specific to Purr2D2's releases and updates.
 * [Host metadata and frame-loop inspection](host-validation.md) - How tools/inspect_host.cs checks hook signatures, private members and render order against the real KSA DLL without loading it.
+* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-clutter, growth and saves scenarios check, with their 6067 results.
 * [Acceptance record](ACCEPTANCE.md) - Dated record of each feature and compatibility revision with its managed, host and native acceptance evidence.
 * [Slice performance measurements and preparation](slice-performance.md) - Measured costs of the first and later slices and the JIT warmup and export changes that reduce them.
 

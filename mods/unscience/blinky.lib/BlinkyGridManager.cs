@@ -21,6 +21,7 @@ public class GridState
     /// Tracks which pixels are currently "on" for intelligent static display diffing.
     /// </summary>
     internal HashSet<(int row, int col)> ActivePixels { get; } = new();
+    public int ActivePixelCount => ActivePixels.Count;
 
     public GridState(string vehicleId, string gridName, Vehicle vehicle, BlinkyPixelGrid grid)
     {
@@ -258,8 +259,23 @@ public static partial class BlinkyGridManager
 
     private static void EnsureVehicleIgnited(Vehicle vehicle)
     {
+        // KSA 6067 (6054): with Require Signal on, an uncrewed probe without signal is limited to
+        // AttitudeOnly/UploadedBurnsOnly and the game posts MainEngineShutdown every control update
+        // (Vehicle.HoldWithoutSignal). Re-igniting would fight it and flicker the grid, so a grid without
+        // signal stays dark like any other engine. Vehicles with no control module (None) are unchanged.
+        if (vehicle.Authority is ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly)
+        {
+            IgnitionsHeldWithoutSignal++;
+            return;
+        }
+        Ignitions++;
         vehicle.SetEnum(VehicleEngine.MainIgnite);
     }
+
+    /// <summary>Diagnostics (harness <c>unscience.blinky</c>): ignitions requested for a lit grid, and those
+    /// held back because the vehicle had no signal (KSA 6054 <c>ControlAuthority</c>).</summary>
+    public static int Ignitions { get; private set; }
+    public static int IgnitionsHeldWithoutSignal { get; private set; }
 
     private static void TurnOffAllPixels(GridState state)
     {

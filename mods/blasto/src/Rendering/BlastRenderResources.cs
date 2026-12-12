@@ -48,7 +48,7 @@ internal sealed unsafe class BlastRenderResources : IDisposable
         {
             var bindings = BlastDescriptorLayout.CreateBindings(TerrainAccess.SetLayout(planet));
             _setLayout = _owner.Device.CreateDescriptorSetLayout(new DescriptorSetLayoutEx.CreateInfo { Bindings = bindings }, null);
-            // Mirrors the native forward layout (KSA 5801+): 0 global, 1 bindless textures, 2 terrain (private clone),
+            // Mirrors the native forward layout (KSA 5801+, re-verified unchanged on 6067): 0 global, 1 bindless textures, 2 terrain (private clone),
             // 3 terrain sun shadow, 4 cascaded shadows, 5 ambient occlusion. Cloud shadows are no longer a terrain set.
             var ambientOcclusion = AmbientOcclusionRenderer.DescriptorSetLayout
                 ?? throw new InvalidOperationException("Ambient occlusion descriptor layout is not created yet.");

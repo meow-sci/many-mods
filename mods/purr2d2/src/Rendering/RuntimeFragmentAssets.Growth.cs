@@ -12,6 +12,27 @@ internal static partial class RuntimeFragmentAssets
     private static ulong _globalVertexBytes, _globalIndexBytes;
     private static int _growthCount;
     private static string _growthStatus = "Ready";
+    // A harness-made demand (purr2d2.growth), pumped like an upload's.
+    private static SliceMeshGrowthDemand? _agentGrowthDemand;
+
+    internal static (bool Installed, bool Initialized, bool GrowthUnsafe, bool AgentGrowthPending) AgentStatus
+        => (_installed, _initialized, _growthUnsafe, _agentGrowthDemand is { IsActive: true });
+
+    /// <summary>
+    /// Harness only: asks for one vertex range just larger than the largest free one, so the next audited frame
+    /// boundary grows the shared buffers exactly as a slice upload that does not fit would.
+    /// </summary>
+    internal static string? RequestAgentGrowth()
+    {
+        if (!Program.IsMainThread()) return "Growth requests must come from the main thread.";
+        if (!_initialized || _arena == null) return "The runtime fragment arena is not initialized.";
+        if (_agentGrowthDemand is { IsActive: true }) return "A requested growth is still pending.";
+        uint vertices = checked((_arena.LargestVertexRange + 32u) & ~31u);
+        var demand = new SliceMeshGrowthDemand(vertices, 4);
+        if (!RequestGrowth(demand, out string reason)) return reason;
+        _agentGrowthDemand = demand;
+        return null;
+    }
 
     internal static void ConfigureGrowth(bool enabled, int maximumVertexMiB, int maximumIndexMiB)
     {
@@ -48,9 +69,10 @@ internal static partial class RuntimeFragmentAssets
         _globalVertexBytes = (ulong)DeviceMeshInterleaved.Shared.VertexAllocation.BufferSize;
         _globalIndexBytes = (ulong)DeviceMeshInterleaved.Shared.IndexAllocation.BufferSize;
         if (!_growthPending) return;
-        if (!SliceMeshGrowth.TryGetDemand(UploadJobs.Select(j => j.GrowthDemand), out uint vertexRequest, out uint indexRequest))
+        var agentDemand = _agentGrowthDemand;
+        if (!SliceMeshGrowth.TryGetDemand(UploadJobs.Select(j => j.GrowthDemand).Append(agentDemand), out uint vertexRequest, out uint indexRequest))
         {
-            _growthPending = false;
+            _growthPending = false; _agentGrowthDemand = null;
             _growthStatus = "Mesh growth request was cancelled";
             return;
         }
@@ -83,6 +105,6 @@ internal static partial class RuntimeFragmentAssets
             foreach (var job in UploadJobs)
                 if (job.GrowthDemand is { IsActive: true } demand) demand.Fail(_growthStatus);
         }
-        _growthPending = false;
+        _growthPending = false; _agentGrowthDemand = null;
     }
 }

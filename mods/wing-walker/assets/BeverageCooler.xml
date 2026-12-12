@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <!-- The Unscience_Cooler_* ids are historical (the cooler shipped in unscience before); saved craft use them. Its
+       editor category, "Wing Walker", is defined in WingWalker.xml. -->
+  <MeshAtlas Id="Unscience_Cooler_Atlas" Path="Meshes/BeverageCooler.glb" />
+  <KeyframeAnimation Id="Unscience_Cooler_LidAnimation" Path="Animations/BeverageCooler_Lid.glb" />
+
+  <Texture Id="Unscience_Cooler_RedDiffuse" Path="Textures/BeverageCooler_Red_Diffuse.png" Category="Vessel" />
+  <Texture Id="Unscience_Cooler_RedNormal" Path="Textures/BeverageCooler_Red_Normal.png" Category="Vessel" />
+  <Texture Id="Unscience_Cooler_RedORM" Path="Textures/BeverageCooler_Red_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Unscience_Cooler_RedMaterial">
+    <Diffuse Ref="Unscience_Cooler_RedDiffuse" /><Normal Ref="Unscience_Cooler_RedNormal" />
+    <AoRoughMetal Ref="Unscience_Cooler_RedORM" />
+  </PbrMaterial>
+  <Texture Id="Unscience_Cooler_SteelDiffuse" Path="Textures/BeverageCooler_Steel_Diffuse.png" Category="Vessel" />
+  <Texture Id="Unscience_Cooler_SteelNormal" Path="Textures/BeverageCooler_Steel_Normal.png" Category="Vessel" />
+  <Texture Id="Unscience_Cooler_SteelORM" Path="Textures/BeverageCooler_Steel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Unscience_Cooler_SteelMaterial">
+    <Diffuse Ref="Unscience_Cooler_SteelDiffuse" /><Normal Ref="Unscience_Cooler_SteelNormal" />
+    <AoRoughMetal Ref="Unscience_Cooler_SteelORM" />
+  </PbrMaterial>
+  <Texture Id="Unscience_Cooler_CommonDiffuse" Path="Textures/BeverageCooler_Common_Diffuse.png" Category="Vessel" />
+  <Texture Id="Unscience_Cooler_CommonNormal" Path="Textures/BeverageCooler_Common_Normal.png" Category="Vessel" />
+  <Texture Id="Unscience_Cooler_CommonORM" Path="Textures/BeverageCooler_Common_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Unscience_Cooler_CommonMaterial">
+    <Diffuse Ref="Unscience_Cooler_CommonDiffuse" /><Normal Ref="Unscience_Cooler_CommonNormal" />
+    <AoRoughMetal Ref="Unscience_Cooler_CommonORM" />
+  </PbrMaterial>
+  <!-- Only for the editor's part icon, whose lighting has no reflections and so draws polished metal almost black: the same
+       colours with the red enamel's non-metal surface. -->
+  <PbrMaterial Id="Unscience_Cooler_SteelIconMaterial">
+    <Diffuse Ref="Unscience_Cooler_SteelDiffuse" /><Normal Ref="Unscience_Cooler_SteelNormal" />
+    <AoRoughMetal Ref="Unscience_Cooler_RedORM" />
+  </PbrMaterial>
+  <PbrMaterial Id="Unscience_Cooler_FoilIconMaterial">
+    <Diffuse Ref="CoreSurfacesB_TextureAtlas_Diffuse" /><Normal Ref="CoreSurfacesB_TextureAtlas_Normal" />
+    <AoRoughMetal Ref="Unscience_Cooler_RedORM" />
+  </PbrMaterial>
+
+  <!-- The part icon (ThumbnailPart) draws only the last PartModel of each sub-part, so shell, trim and foil are a sub-part
+       each. The polished ones end with an "Icon" copy in the materials above: the icon draws it, and the game never
+       draws a ShadowProxy model on a craft. -->
+  <!-- PartModel keys are globally cached by KSA: every mesh/material pair needs its own key. -->
+  <!-- Cosmetic subparts contain only render/picking modules: gameplay belongs to the head. The finishes differ only in
+       their shells, which also carry the picking meshes. -->
+  <SubPart Id="Unscience_Cooler_RedBody">
+    <Components>
+      <PartModel Key="Unscience_Cooler_RedBodyShell"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_BodyShell" /><Material Ref="Unscience_Cooler_RedMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="Unscience_Cooler_Body_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="Unscience_Cooler_RedLid">
+    <Components>
+      <PartModel Key="Unscience_Cooler_RedLidShell"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_LidShell" /><Material Ref="Unscience_Cooler_RedMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="Unscience_Cooler_Lid_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="Unscience_Cooler_SteelBody">
+    <Components>
+      <PartModel Key="Unscience_Cooler_SteelBodyShell"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_BodyShell" /><Material Ref="Unscience_Cooler_SteelMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+      <PartModel Key="Unscience_Cooler_SteelBodyShellIcon"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_BodyShell" /><Material Ref="Unscience_Cooler_SteelIconMaterial" /><RayTracing>ShadowProxy</RayTracing></PartModel>
+      <MeshView><Mesh Ref="Unscience_Cooler_Body_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="Unscience_Cooler_SteelLid">
+    <Components>
+      <PartModel Key="Unscience_Cooler_SteelLidShell"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_LidShell" /><Material Ref="Unscience_Cooler_SteelMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+      <PartModel Key="Unscience_Cooler_SteelLidShellIcon"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_LidShell" /><Material Ref="Unscience_Cooler_SteelIconMaterial" /><RayTracing>ShadowProxy</RayTracing></PartModel>
+      <MeshView><Mesh Ref="Unscience_Cooler_Lid_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <!-- Black trim, handles and latches, and the native foil lining: the same on every finish. -->
+  <SubPart Id="Unscience_Cooler_BodyTrim">
+    <Components>
+      <PartModel Key="Unscience_Cooler_BodyTrim"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_BodyTrim" /><Material Ref="Unscience_Cooler_CommonMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Unscience_Cooler_BodyFoil">
+    <Components>
+      <PartModel Key="Unscience_Cooler_BodyFoil"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_BodyFoil" /><Material Ref="CoreSurfacesB_Material" /><RayTracing>Enabled</RayTracing></PartModel>
+      <PartModel Key="Unscience_Cooler_BodyFoilIcon"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_BodyFoil" /><Material Ref="Unscience_Cooler_FoilIconMaterial" /><RayTracing>ShadowProxy</RayTracing></PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Unscience_Cooler_LidTrim">
+    <Components>
+      <PartModel Key="Unscience_Cooler_LidTrim"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_LidTrim" /><Material Ref="Unscience_Cooler_CommonMaterial" /><RayTracing>Enabled</RayTracing></PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Unscience_Cooler_LidFoil">
+    <Components>
+      <PartModel Key="Unscience_Cooler_LidFoil"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_LidFoil" /><Material Ref="CoreSurfacesB_Material" /><RayTracing>Enabled</RayTracing></PartModel>
+      <PartModel Key="Unscience_Cooler_LidFoilIcon"><Internal>false</Internal><Mesh Ref="Unscience_Cooler_LidFoil" /><Material Ref="Unscience_Cooler_FoilIconMaterial" /><RayTracing>ShadowProxy</RayTracing></PartModel>
+    </Components>
+  </SubPart>
+  <!-- The identical mechanical slot is shared by every member, separately from cosmetic lids. -->
+  <SubPart Id="Unscience_Cooler_LidCollision">
+    <Components>
+      <Collider Key="LidCollider"><Colliders>
+        <Box Key="Lid"><LocationAsmb X="0.19" Z="-0.025" /><LengthX M="0.4" /><LengthY M="0.65" /><LengthZ M="0.058" /></Box>
+      </Colliders></Collider>
+    </Components>
+  </SubPart>
+
+  <Part Id="Unscience_Cooler_Red" DisplayName="Beverage Cooler">
+    <EditorTags><EditorTag Ref="Wing Walker" /></EditorTags>
+    <Variants><Part Ref="Unscience_Cooler_Red" /><Part Ref="Unscience_Cooler_StainlessSteel" /></Variants>
+    <!-- The part icon: upright and three-quarters on like the seats' (WingWalker.xml explains the turn), spun 42 degrees and
+         seen from 10 degrees higher, into the open cooler. -->
+    <ThumbnailRotation X="-1.5708" Y="-0.8378" Z="1.7453" />
+    <!-- These stable immediate-child keys are the animation binding and native save slots. The three visible lid pieces
+         rest 70 degrees open for the icon alone: creating the part poses them from LidAnimation, so it starts shut. -->
+    <SubParts>
+      <SubPart Key="Body" Ref="Unscience_Cooler_RedBody" />
+      <SubPart Key="Lid" Ref="Unscience_Cooler_RedLid"><Transform><Position X="-0.19" Z="-0.409" /><Rotation Y="1.2217" /></Transform></SubPart>
+      <SubPart Key="LidCollider" Ref="Unscience_Cooler_LidCollision"><Transform><Position X="-0.19" Z="-0.409" /></Transform></SubPart>
+      <!-- Appended after the three original slots: saves apply sub-part data by position, so older craft still line up.
+           The animation GLB has a node for LidTrim and LidFoil too, or they would stay behind when the lid opens. -->
+      <SubPart Key="BodyTrim" Ref="Unscience_Cooler_BodyTrim" />
+      <SubPart Key="BodyFoil" Ref="Unscience_Cooler_BodyFoil" />
+      <SubPart Key="LidTrim" Ref="Unscience_Cooler_LidTrim"><Transform><Position X="-0.19" Z="-0.409" /><Rotation Y="1.2217" /></Transform></SubPart>
+      <SubPart Key="LidFoil" Ref="Unscience_Cooler_LidFoil"><Transform><Position X="-0.19" Z="-0.409" /><Rotation Y="1.2217" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount"><Transform><Rotation Y="-1.57079632679" /></Transform><Flags>ToSurface</Flags></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb Z="-0.22" /><Mass Kg="5.5" /><MassSpecificInertia Ixx="0.053073" Iyy="0.031198" Izz="0.048542" /></CustomMass>
+    </InertMasses>
+    <Components>
+      <!-- KSA names this slider Actuate. The first GLB clip is Actuation, 0..1.2 seconds. -->
+      <KeyframeAnimationModule Key="LidAnimation" ShowDeployRetract="false"><KeyframeAnimation Ref="Unscience_Cooler_LidAnimation" /></KeyframeAnimationModule>
+      <!-- This is a supplies locker, not a crew seat or beverage-specific simulation. -->
+      <Habitat Key="Supplies" PassesSurfaceAttachments="true" MaxMeals="12"><StorageVolume M3="0.03" /><LocationAsmb Z="-0.22" /></Habitat>
+      <!-- Fixed hollow shell; the common LidCollider subpart follows the animated hinge. -->
+      <Collider Key="BodyCollider">
+        <Colliders>
+          <Box Key="Floor"><LocationAsmb Z="-0.056" /><LengthX M="0.4" /><LengthY M="0.65" /><LengthZ M="0.112" /></Box>
+          <Box Key="Front"><LocationAsmb X="0.1825" Z="-0.22" /><LengthX M="0.035" /><LengthY M="0.65" /><LengthZ M="0.37" /></Box>
+          <Box Key="Back"><LocationAsmb X="-0.1825" Z="-0.22" /><LengthX M="0.035" /><LengthY M="0.65" /><LengthZ M="0.37" /></Box>
+          <Box Key="Left"><LocationAsmb Y="-0.3075" Z="-0.22" /><LengthX M="0.33" /><LengthY M="0.035" /><LengthZ M="0.37" /></Box>
+          <Box Key="Right"><LocationAsmb Y="0.3075" Z="-0.22" /><LengthX M="0.33" /><LengthY M="0.035" /><LengthZ M="0.37" /></Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+  <Part Id="Unscience_Cooler_StainlessSteel" Parent="Unscience_Cooler_Red">
+    <SubParts Modify="Extend">
+      <SubPart Key="Body" Ref="Unscience_Cooler_SteelBody" Modify="Patch" />
+      <SubPart Key="Lid" Ref="Unscience_Cooler_SteelLid" Modify="Patch" />
+    </SubParts>
+  </Part>
+</Assets>

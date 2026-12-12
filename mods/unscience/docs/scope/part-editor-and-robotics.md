@@ -1,24 +1,30 @@
 ---
 type: Game Integration Scope
 title: "Part Editor & Robotics — Game Integration Scope"
-description: "One code change, in Iron Man: `Part.GetReferenceWithChildren` gained a fourth parameter in 5939 and the connector patch now resolves it with `FindSerialize()` (see iron-man)."
+description: "Editor/robotics game seams (Don't Stifle Me, Godzilla, PartCloner): unchanged at KSA 6067; the Iron Man editor seams moved to Spacecat Spiff."
 tags: [unscience, scope, game-integration, part, editor, and]
 ---
 
 # Part Editor & Robotics — Game Integration Scope
 
+## KSA 5949 → 6067 verification (2026-12-07)
+
+No code change in this area. `VehicleEditor.cs` changed only in launch-window, tank-role and
+engineering-window UI and a root `MarkDerivedDirty(StaticMass)` in the grabbed-pose path (NEW `:4822-4825`);
+every by-name target keeps a single declaration and an unchanged body, moved +30..+40 lines (NEW @6067):
+Don't Stifle Me `ScaleBoundsFor :4713`, `UpdateSelectedScale :4679`, `UpdateScaleGizmo :4461`,
+`QuantizeScale :4742`, `ForEachPartWithSymmetry :4722`, `DrawParachuteSection :2291`; ghost previews `UpdateGhostRenderData :4902`. `PartCloner.cs`, `PartInstance.cs`,
+`GenericGizmo.cs` and `OrbitController.cs` are byte-identical 5949 → 6067 (`PartCloner.BeginBatch :91`,
+`Batch.CloneInto :33`). Ghost previews and edited vehicles still compose through `PartTreeRenderData.Compose*`,
+whose 6016 signature change and `SelectedInstances` remap are covered in
+[architecture](00-architecture-and-abstractions.md#partrenderfiltercs). In-game acceptance pending; evidence: [6067 review](../ksa-6067-compatibility.md).
+
 ## KSA 5901 → 5949 verification (2026-11-25)
 
-One code change, in Iron Man: `Part.GetReferenceWithChildren` gained a fourth parameter in 5939 and the
-connector patch now resolves it with `FindSerialize()` (see [iron-man](iron-man.md)). Everything else in the
-editor surface is unchanged.
+The editor surface used by the remaining submods is unchanged.
 - **VehicleEditor targets.** Each by-name target still has a single declaration and an unchanged body; lines
   moved by +18/+78. Don't Stifle Me: `ScaleBoundsFor :4683`, `UpdateSelectedScale :4649`, `UpdateScaleGizmo :4431`,
-  `QuantizeScale :4712`, `ForEachPartWithSymmetry :4692`, `DrawParachuteSection :2274`. Iron Man: `OnFrame :2992`,
-  `OnKey :3197`, `UpdateSelected :4460`, `DeletePart :8883`, `SetFocusedTree :8730`, private
-  `DuplicateHighlightedPart :6979`, `RequestNewVehicle :2613`, `FinalizeNewVehicle :2654`, field
-  `CameraOffset :880`. Wing Walker: `OnMouseButton :4111`, `SyncHistoryBeforeEditFor :8246`,
-  `MarkHistoryStepFor :8234`. The only new members are centre-of-mass helpers, so there is no overload ambiguity.
+  `QuantizeScale :4712`, `ForEachPartWithSymmetry :4692`, `DrawParachuteSection :2274`. The only new members are centre-of-mass helpers, so there is no overload ambiguity.
 - **5927 editor MASS toggle and COM markers** (`VehicleEditor.cs:6531-6570,6681-6693`), the camera-chip hover now
   using `IsItemHovered`, and `Rockets[0].Core` → `Cores[0]` (5936): no scale, drag, attach or detach logic
   changed. The markers are on by default and drawn on the main overlay draw list (YDSA gating check is in
@@ -26,8 +32,8 @@ editor surface is unchanged.
 - **5939 editing paths.** `Part.Disconnect` now wraps the symmetric detach in `Begin/EndTransferOutBatch` (NEW
   `Part.cs:2320-2328`) and `TransferPartSubtreeTo` defers compaction of the source tree while the batch is open
   (NEW `PartTree.cs:1945-1949,1968-2006`); incremental render data appends and removes slots instead of
-  rebuilding. No mod patches `Disconnect`, `RemoveChild`, `Split`, `Merge`, `TransferPart*` or `PartTree.Dispose`
-  (Wing Walker's `PartCloner.Gather` prefix and `OnMouseButton` postfix run outside `Disconnect`), and no mod uses
+  rebuilding. No mod patches `Disconnect`, `RemoveChild`, `Split`, `Merge`, `TransferPart*` or `PartTree.Dispose`,
+  and no mod uses
   the new sibling-cursor tree iterators. Don't Stifle Me's per-axis scale writes (`PerAxisScaleDrag`) go through
   the public setters, which now queue a targeted transform rewrite (large batches fall back to a whole-tree
   rewrite). `PartCloner.cs`, `PartInstance.cs`, `GenericGizmo.cs` and `OrbitController.cs` are unchanged.
@@ -35,15 +41,15 @@ editor surface is unchanged.
   appended at the end of four `CoreServiceModuleA` prefabs and adaptor fuel flags: no mod references those parts
   or connector keys, and the tags mods use (`Structural`, `Life Support`, `Capsules`) are intact.
 
-Native acceptance: a weld or Godzilla/Don't Stifle Me scale change refreshes every part's draw transform;
-symmetric detach, undo/redo and Copy Tree with Iron Man anchors. [5949 review](../plans/KSA_5949_UPGRADE.md).
+Native acceptance: a weld or Godzilla/Don't Stifle Me scale change refreshes every part's draw transform.
+[5949 review](../plans/KSA_5949_UPGRADE.md).
 
 ## KSA 5707 verification (5638 → 5707, 2026-10-29)
 
 Verified against `2026.10.25.5707` (NEW, revs 5639–5703) vs `2026.10.19.5638` (OLD) using both supplied
 decomp/Content trees and the changelog. Static/managed only: the whole solution builds with 0 warnings
 and 0 errors and every managed suite passes. No native KSA run was possible. No code change was needed
-in this area (Iron Man's 5707 constructor and copy fixes are in [iron-man.md](iron-man.md)).
+in this area.
 
 - **Don't Stifle Me targets are unchanged.** Each by-name target still has exactly one declaration,
   the same parameter names and an identical body:
@@ -246,11 +252,9 @@ Legend for *In NEW?*: ✅ present & signature-compatible · ⚠️ present but c
 
 ---
 
-## iron-man
+## iron-man (moved out)
 
-The new EVA editor feature is mapped in [iron-man.md](iron-man.md), including instance connectors,
-save-index reconstruction, body/root guards, character rendering and per-kitten flight activation.
-The existing `KittenEva` object enters/exits the stock editor; no template XML is modified.
+Iron Man moved to its own mod, Spacecat Spiff (`mods/spacecat-spiff`); its editor seams are mapped in its docs.
 
 ## dont-stifle-me
 
@@ -265,17 +269,18 @@ bypass the 0.25 m diameter **snapping** (`QuantizeScale`). Runtime toggles in `E
 from each chute's authored bounds (20–50 m in current stock content) to **2–1000 m**.
 
 ### Unscience integration
-- `DontStifleMeSubmod : ISubmod` (`dont-stifle-me.lib/DontStifleMeSubmod.cs`).
+- `DontStifleMeSubmod : ISubmod, IModsMenuEntries` (`dont-stifle-me.lib/DontStifleMeSubmod.cs`): the unscience
+  host draws its entries as **Mods > Unscience > Don't Stifle Me** (`unscience/UnscienceMenu.cs`).
 - `dont-stifle-me/Patcher.cs` applies `HotkeyGuard.Patch`, `EditorScalePatches.Apply(_harmony)` and
-  `EditorValueLimitPatches.Apply(_harmony)`, then `MenuBarPatch.Apply(_harmony)`;
+  `EditorValueLimitPatches.Apply(_harmony)`, then installs `shared/ModsMenu` (Mods > Don't Stifle Me);
   `unscience/Patcher.cs` applies both patch groups under isolated `TryApply` / `TryRemove` calls (the
-  supermod has its own menu entry).
+  suite's menu is its own `mods-menu` group).
 
 ### UI / hotkeys
-- Standalone: **"Don't Stifle Me"** top-level menu (`Enabled`, `Snap scaling`, and **jpl said no
-  clamps** checkboxes) drawn
-  from a postfix on `Program.DrawProgramMenusHook` — the same hook unscience's `MenuBarPatch` uses.
-  No window, no hotkey.
+- **Mods > Unscience > Don't Stifle Me** in StarMap's Mods menu (`Enabled`, `Snap scaling`, and **jpl said no
+  clamps** checkboxes, `DontStifleMeMenu.DrawEntries`), plus the toolbox section. The standalone development
+  host draws the same entries as **Mods > Don't Stifle Me** through its own `shared/ModsMenu` postfix on
+  `Program.DrawProgramMenusHook`. No menu-bar menu, no window, no hotkey.
 
 ### Persistence
 - None (in-memory toggles; scale controls default on, **jpl said no clamps** defaults off).
@@ -289,20 +294,20 @@ red notice in the UI), not at compile time. Every one is also listed in
 
 | # | Kind | Mod code (file:line) | Game target (Type.Member + signature) | Decomp path (NEW) | In NEW? | Δ vs OLD | Risk/notes |
 |---|------|----------------------|----------------------------------------|-------------------|---------|----------|------------|
-| 1 | Harmony (postfix, by-name) | `EditorScalePatches.cs:56,89` | `VehicleEditor.ScaleBoundsFor(Part)` **private static `(double Min, double Max)`** | `KSA/VehicleEditor.cs:4009` @5482 | ✅ | none (body identical 5402→5482; **single overload**) | Postfix rewrites `__result` to `(1e-6, +inf)`. Return type is `ValueTuple<double,double>` — a change to a struct/record breaks the `ref __result` binding at patch time. Consumers: `UpdateSelectedScale`, `QuantizeScale`. |
-| 2 | Harmony (prefix, by-name) | `EditorScalePatches.cs:58,124` | `VehicleEditor.UpdateSelectedScale(ref readonly double4x4 matrixVehicleAsmb2Ego, IViewport inViewport)` **private void** | `KSA/VehicleEditor.cs:3973` @5482 | ✅ | ⚠️ **signature @5402** — `Viewport` → `IViewport` (param names unchanged; body line-identical to 5348; **single overload**, so the by-name `AccessTools.Method` cannot hit `AmbiguousMatchException`). Compile break fixed in `EditorScalePatches.cs:124` / `PerAxisScaleDrag.cs:28`. | Prefix param `ref double4x4 matrixVehicleAsmb2Ego` binds to the `ref readonly` original **by name** — parameter rename = patch failure. Returns `false` to skip stock. |
-| 3 | Harmony (postfix, by-name) | `EditorScalePatches.cs:60,113` | `VehicleEditor.UpdateScaleGizmo(ref readonly double4x4, doubleQuat, IViewport, double)` **public void** | `KSA/VehicleEditor.cs:3746` @5482 | ✅ | ⚠️ signature @5402 (`Viewport` → `IViewport`; body identical; single overload) | Only `__instance` injected; reads `GizmoGrabbed` to end the per-axis drag session. Single overload assumed. |
-| 4 | Harmony (prefix, by-name) **+** delegate | `EditorScalePatches.cs:48,52,62,103` | `VehicleEditor.QuantizeScale(Part, double rawScale) : private static double` | `KSA/VehicleEditor.cs:4039` @5482 | ✅ | none (body identical through 5482; single overload; still `0.25 / FindLargestDiameter()`) | Prefix: when `Snap` is off, `__result = Clamp(rawScale, ScaleBoundsFor(part))`, return false — param `rawScale` bound **by name**. Delegate (`MethodDelegate<Func<Part,double,double>>`) is what the per-axis drag calls, so it sees the prefix too. Snap-on path keeps the 0.25 m step (`SCALE_DIAMETER_INCREMENT_M` / `PartTemplate.FindLargestDiameter`). |
-| 4b | Reflection (private static → delegate) | `EditorScalePatches.cs:53` | `VehicleEditor.ScaleBoundsFor(Part)` (same target as #1) | `KSA/VehicleEditor.cs:4009` @5482 | ✅ | none | `MethodDelegate<Func<Part,(double,double)>>` used by the snap-off prefix to clamp; goes through the patched body, so it returns the widened bounds. |
-| 5 | Reflection (private static → delegate) | `EditorScalePatches.cs:50,54` | `VehicleEditor.ForEachPartWithSymmetry(Part, Action<Part>)` | `KSA/VehicleEditor.cs:4014` @5482 | ✅ | none (body identical through 5482; single overload — the new generic `ForEachModuleWithSymmetry<TModule>` at `:1363` is a different name) | `AccessTools.MethodDelegate<Action<Part,Action<Part>>>`; propagates the axis scale to symmetry siblings exactly like stock. |
-| 6 | Typed API (editor state) | `PerAxisScaleDrag.cs:32-43` | `VehicleEditor.{Selected, HighlightedGizmoSegmentIndex, ScaleGizmo, CursorPositionScreen, CursorPositionScreenLastFrame, GizmoGrabbed}` (public fields) | `KSA/VehicleEditor.cs:551,579,573,681,683,581` | ✅ | none | Segment index → axis `0=X,1=Y,2=Z` is an **invariant of `ScaleGizmo`'s 3-segment construction** (`:1179`), not checkable by grep. |
+| 1 | Harmony (postfix, by-name) | `EditorScalePatches.cs:56,89` | `VehicleEditor.ScaleBoundsFor(Part)` **private static `(double Min, double Max)`** | `KSA/VehicleEditor.cs:4713` @6067 (`:4009` @5482) | ✅ | none (body identical 5402→5482; **single overload**) | Postfix rewrites `__result` to `(1e-6, +inf)`. Return type is `ValueTuple<double,double>` — a change to a struct/record breaks the `ref __result` binding at patch time. Consumers: `UpdateSelectedScale`, `QuantizeScale`. |
+| 2 | Harmony (prefix, by-name) | `EditorScalePatches.cs:58,124` | `VehicleEditor.UpdateSelectedScale(ref readonly double4x4 matrixVehicleAsmb2Ego, IViewport inViewport)` **private void** | `KSA/VehicleEditor.cs:4679` @6067 (`:3973` @5482) | ✅ | ⚠️ **signature @5402** — `Viewport` → `IViewport` (param names unchanged; body line-identical to 5348; **single overload**, so the by-name `AccessTools.Method` cannot hit `AmbiguousMatchException`). Compile break fixed in `EditorScalePatches.cs:124` / `PerAxisScaleDrag.cs:28`. | Prefix param `ref double4x4 matrixVehicleAsmb2Ego` binds to the `ref readonly` original **by name** — parameter rename = patch failure. Returns `false` to skip stock. |
+| 3 | Harmony (postfix, by-name) | `EditorScalePatches.cs:60,113` | `VehicleEditor.UpdateScaleGizmo(ref readonly double4x4, doubleQuat, IViewport, double)` **public void** | `KSA/VehicleEditor.cs:4461` @6067 (`:3746` @5482) | ✅ | ⚠️ signature @5402 (`Viewport` → `IViewport`; body identical; single overload) | Only `__instance` injected; reads `GizmoGrabbed` to end the per-axis drag session. Single overload assumed. |
+| 4 | Harmony (prefix, by-name) **+** delegate | `EditorScalePatches.cs:48,52,62,103` | `VehicleEditor.QuantizeScale(Part, double rawScale) : private static double` | `KSA/VehicleEditor.cs:4742` @6067 (`:4039` @5482) | ✅ | none (body identical through 5482; single overload; still `0.25 / FindLargestDiameter()`) | Prefix: when `Snap` is off, `__result = Clamp(rawScale, ScaleBoundsFor(part))`, return false — param `rawScale` bound **by name**. Delegate (`MethodDelegate<Func<Part,double,double>>`) is what the per-axis drag calls, so it sees the prefix too. Snap-on path keeps the 0.25 m step (`SCALE_DIAMETER_INCREMENT_M` / `PartTemplate.FindLargestDiameter`). |
+| 4b | Reflection (private static → delegate) | `EditorScalePatches.cs:53` | `VehicleEditor.ScaleBoundsFor(Part)` (same target as #1) | `KSA/VehicleEditor.cs:4713` @6067 | ✅ | none | `MethodDelegate<Func<Part,(double,double)>>` used by the snap-off prefix to clamp; goes through the patched body, so it returns the widened bounds. |
+| 5 | Reflection (private static → delegate) | `EditorScalePatches.cs:50,54` | `VehicleEditor.ForEachPartWithSymmetry(Part, Action<Part>)` | `KSA/VehicleEditor.cs:4722` @6067 (`:4014` @5482) | ✅ | none (body identical through 5482; single overload — the new generic `ForEachModuleWithSymmetry<TModule>` at `:1363` is a different name) | `AccessTools.MethodDelegate<Action<Part,Action<Part>>>`; propagates the axis scale to symmetry siblings exactly like stock. |
+| 6 | Typed API (editor state) | `PerAxisScaleDrag.cs:32-43` | `VehicleEditor.{Selected, HighlightedGizmoSegmentIndex, ScaleGizmo, CursorPositionScreen, CursorPositionScreenLastFrame, GizmoGrabbed}` (public fields) | `KSA/VehicleEditor.cs:664,692,686,802,804,694` @6067 | ✅ | none | Segment index → axis `0=X,1=Y,2=Z` is an **invariant of `ScaleGizmo`'s 3-segment construction** (`:1179`), not checkable by grep. |
 | 7 | Typed API (math) | `PerAxisScaleDrag.cs:36-49` | `IViewport.GetCamera()`, `Camera.ScreenToEgoNearPlane(double2)`, `GenericGizmo.GetSegmentDataByViewport(IViewport)` / `PerSegmentData.Body2Cce`, `Part.PositionEgo(in double4x4)` | `KSA/IViewport.cs:51`, `KSA/Camera.cs:684`, `KSA/GenericGizmo.cs:277,176`, `KSA/Part.cs:1155` | ✅ | ⚠️ @5402: `KSA.Viewport` deleted → `IViewport`; `GetSegmentDataByViewport` now keys its lookup by `ViewportId` (`GenericGizmo.cs:206,279,298` use `inViewport.Id`) — transparent to the caller | Mirrors stock `UpdateSelectedScale` math line-for-line; **semantic drift** in the stock routine (e.g. a different depth heuristic) would leave per-axis drags feeling different from uniform ones without any symbol change. |
 | 8 | Typed API (apply) | `PerAxisScaleDrag.cs:69-75` | `Part.Scale { get; set; }` (`double3`), `Part.RefreshScaleAndReposition()`, `Part.Tree` (**`PartTree?` @5482**), `PartTree.RefreshStaticMass()` | `KSA/Part.cs:819,1695,662`, `KSA/PartTree.cs:1019` @5482 | ✅ | ⚠️ @5482 `Part.Tree` nullable (rev 5456/5464; ctor no longer builds a tree) → call is `selected.Tree?.RefreshStaticMass()` (`:75`); `RefreshScale :1674` body untouched; `RefreshScaleAndReposition` now also refreshes bounds | 🔶 **Standing limitation:** `Part.RefreshScale` collapses `double3` to `new ScaleFactors(max axis)` for connectors, `IRescale` modules and mass. Non-uniform parts keep a non-uniform *mesh* but uniform connector offsets. If the game ever re-derives `Part.Scale` from `ScaleFactors` (uniformizes on load/refresh), per-axis scaling silently stops sticking. |
-| 8a | Harmony (prefix, by-name) | `EditorValueLimitPatches.cs:29-35,73-83` | `VehicleEditor.DrawParachuteSection(Part, ReadOnlySpan<Parachute>) : private void` | `KSA/VehicleEditor.cs:1933` @5482 | ✅ | new dont-stifle-me consumer @5402; body identical @5482 | Before the stock diameter slider reads `parachute.Tuning.MinDiameterM` / `MaxDiameterM` (`:1977-1985`), expands every chute in the selected subtree to 2 / 1000 while the toggle is on. The prefix intentionally binds only `part`, avoiding a Harmony patch parameter for the byref-like `ReadOnlySpan`. |
+| 8a | Harmony (prefix, by-name) | `EditorValueLimitPatches.cs:29-35,73-83` | `VehicleEditor.DrawParachuteSection(Part, ReadOnlySpan<Parachute>) : private void` | `KSA/VehicleEditor.cs:2291` @6067 (`:1933` @5482) | ✅ | new dont-stifle-me consumer @5402; body identical @5482 | Before the stock diameter slider reads `parachute.Tuning.MinDiameterM` / `MaxDiameterM` (`:1977-1985`), expands every chute in the selected subtree to 2 / 1000 while the toggle is on. The prefix intentionally binds only `part`, avoiding a Harmony patch parameter for the byref-like `ReadOnlySpan`. |
 | 8b | Harmony (prefix, typed signature) | `EditorValueLimitPatches.cs:31-37,85-92` | `Parachute.SetDiameter(float diameterM) : public void` | `KSA/Parachute.cs:395` @5482 | ✅ | new dont-stifle-me consumer @5402; body identical @5482 (Parachute only gained `DrawsUi`/`DrawCanopy(ViewHandle,…)`) | Expands all chute modules on the receiving part before the stock method calls `Tuning.ClampDiameter`; required because `VehicleEditor.ForEachModuleWithSymmetry` invokes `SetDiameter` on counterparts whose slider was not drawn. Original per-instance min/max pairs are tracked and restored on toggle-off/unload. |
 | 8c | Typed API (runtime bounds) | `EditorValueLimitPatches.cs:63-70,94-106` | `Parachute.Tuning : ChuteTuning`; `ChuteTuning.{MinDiameterM, MaxDiameterM, DiameterM, ClampDiameter(float)}`; `Part.SubtreeModules` / `Part.Modules` | `KSA/Parachute.cs:140,369-378`; `KSA/ChuteTuning.cs:5,33-35,61`; `KSA/Part.cs` | ✅ | new dont-stifle-me consumer @5402 | Only the bounds are changed; stock `SetDiameter`, symmetry propagation, inert-mass refresh, save data, drag physics, cloth and rendering continue to consume `Tuning.DiameterM`. Disabling does not retroactively clamp a value already chosen, matching the scale feature's non-destructive toggle behavior. |
 
-| 9 | Harmony (postfix, `nameof`) — standalone only | `dont-stifle-me/MenuBarPatch.cs:15,20` | `Program.DrawProgramMenusHook() : public void` (empty hook called inside the main menu bar) | `KSA/Program.cs:3961` (call site `:3948`) @5482 | ✅ | none | Same target as unscience's `MenuBarPatch`; draws `ImGui.BeginMenu("Don't Stifle Me")`. |
+| 9 | Harmony (postfix via `shared/ModsMenu`) — standalone only | `dont-stifle-me/Patcher.cs` (`ModsMenu.Install`) | `Program.DrawProgramMenusHook() : public void` (empty hook called inside every menu bar) | `KSA/Program.cs:4611` (call site `:4598`) @6067 | ✅ | none | Same target as unscience's `UnscienceMenu`; draws Mods > Don't Stifle Me inside StarMap's Mods menu (2026-12-11; was a top-level `BeginMenu("Don't Stifle Me")`). |
 
 ### Watch items
 - `MINIMUM_SCALE`/`MAXIMUM_SCALE` are **consts inlined** into `ScaleBoundsFor`; if a later build
@@ -332,8 +337,7 @@ by hand.
 
 **Retired integration points** (no longer verify these on a game update):
 
-- The former flexo `PartModelRenderer.UpdateRenderData` hook was retired. Iron Man now uses a distinct
-  `PartModelRenderer.UpdateRenderData(IViewport,int)` prefix for EVA equipment upload timing; see [scope](iron-man.md).
+- The former flexo `PartModelRenderer.UpdateRenderData` hook was retired.
 - `OrbitLinePass.AddLineVertex` / `.AddLineEnd` — likewise unowned; flexo's editor scene was the last user.
 - The whole hinge rotation surface: `Part.Asmb2ParentAsmb`, `Part.PositionParentAsmb`,
   `Part.BoundingBoxVehicleAsmb` / `ComputeBoundingBoxVehicleAsmb()`, `Part.TreeChildren`, `Part.SubParts`

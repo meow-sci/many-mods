@@ -12,7 +12,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 
 * [purrTTY overview](overview.md) - What purrTTY does, how its projects fit together, what it ships, and how to build, test and run it from the repository root.
 * [Build and test](build-and-test.md) - purrTTY-specific build facts, the current KSA compatibility baseline, the three-OS CI test matrix, test-writing rules and where the native libghostty-vt and fontstack libraries come from.
-* [Testing purrTTY in the game](game-tests.md) - The harness bridge commands (open a terminal, type, read the screen, kitty images, renderer and memory figures, profiler rows, pointing into the grid) and the terminal, htop, world, profiler, kitty and kittybrowser scenarios.
+* [Testing purrTTY in the game](game-tests.md) - The harness bridge commands (open a terminal, type, read the screen, kitty images, renderer and memory figures, profiler rows, pointing into the grid) and the terminal, dialogs, htop, world, profiler, kitty and kittybrowser scenarios.
 * [Code navigation](code-navigation.md) - File-by-file map of the binding, backend, frontend, text renderer (TerminalKit), PTY layer, game mod, custom shells, in-world subsystem and layouts.
 * [How-to recipes](how-to.md) - Recipes for changing rendering, adding themes, extending the binding, adding shells, in-world terminals, terminals on the Flat Terminal part, theming, layouts, startup commands and deploying.
 
@@ -25,6 +25,7 @@ Start with [purrTTY overview](overview.md); the mod's working rules are in [../A
 
 ## Compatibility
 
+* [KSA 6067 compatibility review](ksa-6067-compatibility.md) - Per-touchpoint review of purrTTY against KSA 2026.12.7.6067 (deferred shading, D32S8 depth, vessel reflection probes), including the reflection-probe skip for in-world panels.
 * [KSA 5949 compatibility review](ksa-5949-compatibility.md) - Per-touchpoint review of purrTTY against KSA 2026.11.25.5949, including the close-on-exec pty fix for KSA self-restarts.
 * [KSA 5901 compatibility review](ksa-5901-compatibility.md) - Per-touchpoint review of purrTTY against KSA 2026.11.16.5901, including the off-screen ImGui dynamic-rendering change.
 * [KSA 5801 compatibility review](ksa-5801-compatibility.md) - Per-touchpoint review of purrTTY against KSA 5801 and the offline Harmony patch-probe methodology.

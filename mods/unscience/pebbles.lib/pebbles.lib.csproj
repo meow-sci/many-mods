@@ -20,4 +20,9 @@
     <HostAssembly Include="BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.Memory;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Gltf;Brutal.Render.Common;Brutal.Render.Mesh;Planet.Core;Planet.Render.Core;KSA;Brutal.Concurrency;Brutal.ShaderC;Brutal.Collections" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The harness commands in the shipped entry assembly (unscience/AgentCommands*.cs) drive this panel's internals. -->
+    <InternalsVisibleTo Include="MeowSci.Unscience" />
+  </ItemGroup>
+
 </Project>

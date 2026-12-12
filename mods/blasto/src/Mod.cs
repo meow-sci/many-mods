@@ -8,6 +8,7 @@ using Blasto.Simulation;
 using HarmonyLib;
 using KSA;
 using StarMap.API;
+using StarMap.API.Services;
 
 namespace Blasto;
 
@@ -15,6 +16,8 @@ namespace Blasto;
 public sealed partial class Mod
 {
     private const string HarmonyId = "meowsci.blasto";
+    /// <summary>The entry in StarMap's Mods menu; a click shows or hides the Blasto window.</summary>
+    internal const string MenuLabel = "Blasto";
     private static Mod? _instance;
     private readonly BlastSiteStore _store = new();
     private readonly ConcurrentQueue<Action> _commands = new();
@@ -27,7 +30,13 @@ public sealed partial class Mod
     private long _snapshotVersion = -1;
     private bool _disposed, _initialized, _windowVisible;
     private string _message = "Initializing";
+    private readonly IModMenuService _menu;
+    private IDisposable? _menuItem;
+    private int _menuClicks;
     public bool ImmediateUnload => false;
+
+    /// <summary>StarMap creates the entry with its services; Blasto takes the Mods menu service.</summary>
+    public Mod(IModMenuService menu) => _menu = menu;
 
     [StarMapBeforeMain]
     public void BeforeMain()
@@ -43,7 +52,6 @@ public sealed partial class Mod
             _renderer.Install(_harmony);
             _simulation.Install(_harmony);
             _persistence.Install(_harmony);
-            Patch(typeof(KSA.Program), "DrawProgramMenusHook", nameof(DrawMenu), false);
             Patch(typeof(KSA.Program), "OnDrawUiConsole", nameof(DrawHiddenUi), true);
             Patch(typeof(KSA.Program), nameof(KSA.Program.Dispose), nameof(BeforeGameDispose), true);
             Patch(typeof(GameSettings), nameof(GameSettings.OnKeyAll), nameof(GuardTextInput), true);
@@ -51,7 +59,7 @@ public sealed partial class Mod
                 prefix: new HarmonyMethod(typeof(Mod), nameof(DrainCommands)) { priority = Priority.First });
             ApplySettings(_settings);
             _initialized = true;
-            _message = "Ready. Launch, land or hover over dry terrain to create blast marks.";
+            _message = "Ready. Exhaust marks dry ground.";
             Log($"Initialized for KSA {typeof(KSA.Program).Assembly.GetName().Version}.");
         }
         catch (Exception ex)
@@ -61,6 +69,16 @@ public sealed partial class Mod
             ReleaseResources();
             _harmony.UnpatchAll(HarmonyId);
         }
+
+        // Registered even after a failed start, so the window can show the failure.
+        try { _menuItem ??= _menu.AddModMenuItem(MenuLabel, ToggleWindow); }
+        catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+    }
+
+    private void ToggleWindow()
+    {
+        _menuClicks++;
+        _windowVisible = !_windowVisible;
     }
 
     [StarMapAfterGui]
@@ -73,6 +91,9 @@ public sealed partial class Mod
     public void Unload()
     {
         if (!_disposed) ReleaseResources();
+        try { _menuItem?.Dispose(); }
+        catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+        _menuItem = null;
         _harmony?.UnpatchAll(HarmonyId);
         _harmony = null;
         if (ReferenceEquals(_instance, this)) _instance = null;

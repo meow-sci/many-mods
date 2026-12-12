@@ -13,7 +13,7 @@ status: stable
 Atmospheric-entry plasma for KSA vessels: a glowing shock layer, streamers spilling off the hull, a long ragged
 wake, debris streaks, sparks and a hot hull, driven by the atmosphere the vessel flies through. Mod id
 `sky-fawkes`; assembly and namespace `SkyFawkes`; Harmony prefixes and postfixes into the game's frame, light and
-draw paths, custom Vulkan shaders, an ImGui settings window under Mods > Sky Fawkes. The specification is
+draw paths, custom Vulkan shaders, a settings window in the game's console style under Mods > Sky Fawkes. The specification is
 [DESIGN.md](DESIGN.md).
 
 # Projects
@@ -46,6 +46,10 @@ python3 mods/sky-fawkes/tools/check_shaders.py      # needs the Vulkan SDK (glsl
 python3 mods/sky-fawkes/tools/aero_host.py          # the game's aero mesher; not in CI
 mods/sky-fawkes/tools/check_all.sh                  # all of the above plus scenario format checks
 ```
+
+Every game touchpoint, with where to look when the game changes, is in the repository's upgrade corpus,
+[docs/upgrade-ksa/mods/sky-fawkes.md](../../../docs/upgrade-ksa/mods/sky-fawkes.md); the last upgrade's review is
+[ksa-6067-compatibility.md](ksa-6067-compatibility.md).
 
 The CI workflow is `.github/workflows/sky-fawkes.yml`; releases follow the repository's
 [release process](../../../docs/releases.md) (tags `sky-fawkes-2.N.0`).

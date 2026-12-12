@@ -28,14 +28,14 @@ Each vehicle can have multiple grids, distinguished by a user-chosen **grid name
 
 | Section | Description |
 |---------|-------------|
-| **Menu Bar** | Debug menu with global "Scan for blinky grids" across all vehicles |
+| **Scan** | SCAN VESSELS FOR GRIDS finds existing blinky grids on every vessel |
 | **Create Blinky Grid** | Collapsible 4-column table: grid size, spacing, engine scale, position, layout, engine preset, grid name, vehicle selector, and Create button |
 | **Per-Grid Sections** | Collapsible header per registered grid with info table, pattern buttons, and destroy |
 
 ## Features
 
 ### Multi-Grid Support
-Each vehicle can host multiple independent named grids. Grids are keyed by `(vehicleId, gridName)` throughout the system. The UI shows collapsible sections for each registered grid.
+Each vehicle can host multiple independent named grids. Grids are keyed by `(vehicleId, gridName)` throughout the system. The page shows a folding section for each registered grid.
 
 ### Pattern Presets
 Built-in pattern buttons per grid: All On, Off, Alternating Rows, Alternating Cols, Checkerboard.

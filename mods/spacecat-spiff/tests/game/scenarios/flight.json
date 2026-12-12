@@ -1,0 +1,437 @@
+{
+  "name": "flight",
+  "description": "Flies like a rocket and stays controllable (the owner's end goal): after Transmogrify (Upright assist by default), ignite and climb at 60 % throttle (upright within 10 degrees), then hover at 37 % (tilt and rates small); a short pitch input (Forward, the W key, 20 frames) tilts the kitten by more than 3 degrees without tumbling (rates under 90 deg/s) and, released, it stands back up (tilt and rates under 10) within 3 s; the same for Left (A). With the Hold assist a short pitch input is stopped (rates under 20 deg/s); back on Upright it stands up within 4 s. Throttle to minimum to sink, engines off. Logs mass, centre of mass and thrust, inertia, gimbal angle, rates and tilt at each stage; pictures while firing. About 50 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": 10,
+        "distance": 4
+      }
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "spiff"
+    },
+    {
+      "log": "Spacecat Spiff: ${spiff.status}; telemetry ${spiff.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.assist",
+        "equals": "Upright"
+      }
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": true
+      }
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 0.6
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "climb"
+    },
+    {
+      "log": "climb: ${climb.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "climb.kitten.telemetry.liveThrustN",
+        "min": 1000
+      }
+    },
+    {
+      "expect": {
+        "path": "climb.kitten.telemetry.radarAltitude",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "climb.kitten.telemetry.maxRateDeg",
+        "max": 20
+      }
+    },
+    {
+      "expect": {
+        "path": "climb.kitten.telemetry.tiltDeg",
+        "max": 10
+      }
+    },
+    {
+      "shot": "climbing",
+      "ui": true
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "throttle": 0.37
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "hover"
+    },
+    {
+      "log": "hover: ${hover.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "hover.kitten.telemetry.maxRateDeg",
+        "max": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "hover.kitten.telemetry.tiltDeg",
+        "max": 5
+      }
+    },
+    {
+      "log": "Upright: a short pitch input (W) tilts the kitten; released, it stands back up."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "Forward",
+        "state": "tap",
+        "frames": 20
+      }
+    },
+    {
+      "call": "spiff.state",
+      "save": "pitched"
+    },
+    {
+      "log": "pitched: ${pitched.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "pitched.kitten.telemetry.tiltDeg",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "pitched.kitten.telemetry.maxRateDeg",
+        "max": 90
+      }
+    },
+    {
+      "shot": "pitched",
+      "ui": true
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "held"
+    },
+    {
+      "log": "held: ${held.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "held.kitten.telemetry.maxRateDeg",
+        "max": 10
+      }
+    },
+    {
+      "expect": {
+        "path": "held.kitten.telemetry.tiltDeg",
+        "max": 10
+      }
+    },
+    {
+      "expect": {
+        "path": "held.steering",
+        "equals": false
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "Left",
+        "state": "tap",
+        "frames": 20
+      }
+    },
+    {
+      "call": "spiff.state",
+      "save": "yawed"
+    },
+    {
+      "log": "yawed: ${yawed.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "yawed.kitten.telemetry.tiltDeg",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "yawed.kitten.telemetry.maxRateDeg",
+        "max": 90
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "yawheld"
+    },
+    {
+      "log": "yawheld: ${yawheld.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "yawheld.kitten.telemetry.maxRateDeg",
+        "max": 10
+      }
+    },
+    {
+      "expect": {
+        "path": "yawheld.kitten.telemetry.tiltDeg",
+        "max": 10
+      }
+    },
+    {
+      "log": "Hold: the same pitch input, released, stops the turn (the tilt stays)."
+    },
+    {
+      "call": "spiff.assist",
+      "params": {
+        "mode": "Hold"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "Forward",
+        "state": "tap",
+        "frames": 10
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "spiff.state",
+      "save": "rateheld"
+    },
+    {
+      "log": "rate held: ${rateheld.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "rateheld.assist",
+        "equals": "Hold"
+      }
+    },
+    {
+      "expect": {
+        "path": "rateheld.kitten.telemetry.maxRateDeg",
+        "max": 20
+      }
+    },
+    {
+      "expect": {
+        "path": "rateheld.kitten.telemetry.tiltDeg",
+        "max": 45
+      }
+    },
+    {
+      "call": "spiff.assist",
+      "params": {
+        "mode": "Upright"
+      }
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "spiff.state",
+      "save": "upright"
+    },
+    {
+      "log": "upright: ${upright.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "upright.kitten.telemetry.tiltDeg",
+        "max": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "upright.kitten.telemetry.maxRateDeg",
+        "max": 5
+      }
+    },
+    {
+      "shot": "upright",
+      "ui": true
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "throttle": 0.2
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "landed"
+    },
+    {
+      "log": "after cut-off: ${landed.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "landed.kitten.telemetry.liveThrustN",
+        "max": 1
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

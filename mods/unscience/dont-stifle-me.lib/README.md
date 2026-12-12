@@ -11,9 +11,9 @@ limit patches gated by runtime toggles. Consumed by the standalone mod and by th
 | `EditorLimitSettings.cs` | Static `JplSaidNoClamps` toggle (default off) for the extensible configurable-value limit feature. |
 | `EditorScalePatches.cs` | `Apply(Harmony)` / `Remove(Harmony)`. Resolves the private targets by name and installs the four patches below. |
 | `EditorValueLimitPatches.cs` | Expands parachute diameter bounds to 2–1000 m while enabled, tracks the original per-instance bounds, and restores them when disabled or unloaded. |
-| `DontStifleMeMenu.cs` | `Draw()` — the "Don't Stifle Me" top-level menu body; the standalone mod calls it from a `Program.DrawProgramMenusHook` postfix. |
+| `DontStifleMeMenu.cs` | `Label` and `DrawEntries()` — the entries of the "Don't Stifle Me" submenu in StarMap's Mods menu: Mods > Unscience > Don't Stifle Me (through the submod) or Mods > Don't Stifle Me (standalone host, `shared/ModsMenu`). |
 | `PerAxisScaleDrag.cs` | The per-axis replacement for the stock drag routine; owns the raw (un-snapped) accumulator for the current drag session. |
-| `DontStifleMeSubmod.cs` | `ISubmod` ImGui surface for unscience (same controls + patch-status warning). |
+| `DontStifleMeSubmod.cs` | `ISubmod` ImGui surface for unscience (same controls + patch-status warning) and `IModsMenuEntries` (its Mods > Unscience submenu). |
 
 ## Patches
 

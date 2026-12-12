@@ -3,18 +3,19 @@ using System.Collections.Generic;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.HumbleArteestLib;
 
 /// <summary>
-/// ImGui panel for the vehicle paint feature: arm the patched part shaders, pick a blend mode,
+/// Panel for the vehicle paint feature: arm the patched part shaders, pick a blend mode,
 /// and assign colors per part instance, per part type, or to everything at once.
 /// </summary>
 public sealed partial class VehiclePaintSubmod : ISubmod
 {
     private const double RefreshIntervalSeconds = 0.5;
 
-    private static readonly string[] BlendModeNames = { "Multiply", "Tint", "Replace" };
+    private static readonly string[] BlendModeNames = { "MULTIPLY", "TINT", "REPLACE" };
 
     private float3 _brush = new(1f, 0.25f, 0.2f);
     private int _tab;
@@ -23,15 +24,16 @@ public sealed partial class VehiclePaintSubmod : ISubmod
     private List<PaintTargets.Group> _groups = new();
     private double _timeSinceRefresh = double.MaxValue;
 
-    private ImGuiTextFilter _partFilter = new();
-    private ImGuiTextFilter _typeFilter = new();
+    private readonly ImInputString _partFilter = new(64);
+    private readonly ImInputString _typeFilter = new(64);
+    private readonly ConsoleFilterCombo _groupCombo = new("vp-group");
 
     private string? _status;
     private bool _statusIsError;
 
     public string Name => "Vehicle Paint";
 
-    public string Tooltip => "Paints individual vehicle parts by injecting a tint into the part shaders.";
+    public string Tooltip => "Paints the parts of vessels, one by one or by type.";
 
     public void Initialize() { }
 
@@ -43,168 +45,75 @@ public sealed partial class VehiclePaintSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##vp_content");
-
-        bool headerOpen = ImGui.CollapsingHeader("Vehicle Paint (?)", ImGuiTreeNodeFlags.DefaultOpen);
-        ImGui.SetItemTooltip(HeaderTooltip);
-        if (headerOpen)
-            RenderBody();
-
-        SubmodUI.EndContentArea();
-    }
-
-    /// <summary>Renders the panel contents without the collapsing header, for the combined submod.</summary>
-    internal void RenderBody()
-    {
         RefreshIfStale();
-
-        RenderShaderRow();
-        ImGui.Spacing();
-        RenderBrushRow();
-        ImGui.Spacing();
-        RenderTargetTabs();
-        RenderStatus();
+        RenderShader();
+        RenderBrush();
+        RenderTargets();
     }
 
     public void Dispose() => VehiclePaint.Cleanup();
 
-    internal const string HeaderTooltip =
-        "Packs a per-part color into the unused high bits of the part instance state flags and\n" +
-        "applies it to the albedo in a runtime-patched copy of the part fragment shaders.\n\n" +
-        "Enabling or changing the blend mode triggers a renderer rebuild (a brief hitch),\n" +
-        "the same one the game performs when you change a graphics setting.";
+    // ---- Shader and brush ----
 
-    // ---- Header rows ----
-
-    private void RenderShaderRow()
+    private void RenderShader()
     {
         bool enabled = VehiclePaint.Active;
-        if (ImGui.Checkbox("Enable painting##vp", ref enabled))
+        if (ConsoleUi.CheckboxRow("Show paint", "vp-enable", ref enabled,
+                "Paint shows only while this is on. Switching it, or the blend, rebuilds the renderer: expect a short hitch."))
         {
-            if (enabled)
-            {
-                if (VehiclePaint.Enable())
-                    SetStatus("Paint shaders armed — rebuilding renderer.", false);
-                else
-                    SetStatus(VehiclePaint.LastError ?? "Could not arm the paint shaders.", true);
-            }
-            else
+            if (!enabled)
             {
                 VehiclePaint.Disable();
-                SetStatus("Paint shaders removed — rebuilding renderer.", false);
+                SetStatus(null, false);
             }
-        }
-        ImGui.SetItemTooltip(
-            "Installs a patched copy of the part fragment shaders.\n" +
-            "Paint has no visible effect while this is off.");
-
-        ImGui.SameLine(0, 12);
-        if (VehiclePaint.Active)
-            ImGui.TextColored(new float4(0.4f, 1f, 0.4f, 1f), $"Active ({VehiclePaintShaders.CompileCount} compiles)");
-        else
-            ImGui.TextColored(new float4(1f, 1f, 0.4f, 1f), "Inactive");
-
-        ImGui.SameLine(0, 12);
-        if (ImGui.Button(" Clear all paint ##vp"))
-        {
-            VehiclePaint.ClearAllPaint();
-            SetStatus("All paint cleared.", false);
+            else if (VehiclePaint.Enable()) SetStatus(null, false);
+            else SetStatus(VehiclePaint.LastError ?? "Could not arm the paint shaders.", true);
         }
 
-        if (VehiclePaint.Active && VehiclePaintShaders.LastError != null)
-            ImGui.TextColored(new float4(1f, 0.55f, 0.2f, 1f), VehiclePaintShaders.LastError);
-
+        if (VehiclePaint.Active && VehiclePaintShaders.LastError != null) ConsoleUi.Error(VehiclePaintShaders.LastError);
         int applied = VehiclePaintPatches.AppliedPatchCount;
         if (applied < VehiclePaintPatches.RequiredPatchCount)
-        {
-            ImGui.TextColored(new float4(1f, 0.55f, 0.2f, 1f),
-                $"Only {applied}/{VehiclePaintPatches.RequiredPatchCount} game hooks attached — " +
-                "this KSA build moved something. See the log for which one.");
-        }
+            ConsoleUi.Warning($"Only {applied} of {VehiclePaintPatches.RequiredPatchCount} game hooks attached: this KSA build moved something. The log says which.");
     }
 
-    private void RenderBrushRow()
+    private void RenderBrush()
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##vp_brush", 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX))
-        {
-            ImGui.TableSetupColumn("##vp_lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##vp_widget", ImGuiTableColumnFlags.WidthStretch, 3f);
+        ConsoleUi.Section("Brush");
+        ConsoleUi.ColorRow("Colour", "vp-brush", ref _brush, "The colour a part gets when you switch it on below.");
+        int blend = (int)VehiclePaint.BlendMode;
+        if (ConsoleUi.ChoiceRow("Blend", "vp-blend", BlendModeNames, ref blend,
+                "Multiply keeps every texture detail and can only darken.\nTint recolours by brightness and can brighten.\nReplace is a flat colour."))
+            VehiclePaint.BlendMode = (PaintBlendMode)blend;
 
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Brush color");
-            ImGui.TableNextColumn();
-            ImGui.ColorEdit3("##vp_brush_color", ref _brush, ImGuiColorEditFlags.NoInputs);
-            ImGui.SameLine(0, 8);
-            ImGui.TextDisabled("(?)");
-            ImGui.SetItemTooltip(
-                "Color applied when you tick a part or part type below.\n" +
-                "Colors are stored at 7 bits per channel.");
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Blend");
-            ImGui.TableNextColumn();
-            int blend = (int)VehiclePaint.BlendMode;
-            ImGui.SetNextItemWidth(-1f);
-            if (ImGui.Combo("##vp_blend", ref blend, BlendModeNames, BlendModeNames.Length))
-            {
-                VehiclePaint.BlendMode = (PaintBlendMode)blend;
-                SetStatus($"Blend mode set to {BlendModeNames[blend]} — rebuilding renderer.", false);
-            }
-            ImGui.SetItemTooltip(
-                "Multiply — albedo x color. Keeps every texture detail, can only darken.\n" +
-                "Tint — recolors by luminance. Keeps shading, can brighten.\n" +
-                "Replace — flat color; shape still comes from the normal and PBR maps.");
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Paint everything");
-            ImGui.TableNextColumn();
-            bool paintAll = VehiclePaint.GlobalEnabled;
-            if (ImGui.Checkbox("##vp_all", ref paintAll))
-                VehiclePaint.GlobalEnabled = paintAll;
-            ImGui.SameLine(0, 8);
-            var globalColor = VehiclePaint.GlobalColor;
-            if (ImGui.ColorEdit3("##vp_all_color", ref globalColor, ImGuiColorEditFlags.NoInputs))
-                VehiclePaint.GlobalColor = globalColor;
-            ImGui.SameLine(0, 8);
-            ImGui.TextDisabled("fallback for parts with no other paint");
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
+        bool paintAll = VehiclePaint.GlobalEnabled;
+        if (ConsoleUi.CheckboxRow("Paint everything else", "vp-all", ref paintAll, "Gives every part that has no paint of its own one colour."))
+            VehiclePaint.GlobalEnabled = paintAll;
+        if (!paintAll) return;
+        var color = VehiclePaint.GlobalColor;
+        if (ConsoleUi.ColorRow("Everything else", "vp-all-color", ref color)) VehiclePaint.GlobalColor = color;
     }
 
     // ---- Target selection ----
 
-    private void RenderTargetTabs()
+    private static readonly string[] TabNames = { "PARTS", "PART TYPES" };
+
+    private void RenderTargets()
     {
-        if (ImGui.RadioButton("Parts##vp_tab", _tab == 0)) _tab = 0;
-        ImGui.SameLine(0, 12);
-        if (ImGui.RadioButton("Part types##vp_tab", _tab == 1)) _tab = 1;
-        ImGui.SameLine(0, 16);
-        if (ImGui.Button(" Refresh ##vp"))
-            Refresh();
-        ImGui.SameLine(0, 8);
-        ImGui.TextDisabled($"{VehiclePaint.PaintedPartCount} parts / {VehiclePaint.PaintedTemplates.Count} types painted");
+        int parts = VehiclePaint.PaintedPartCount, types = VehiclePaint.PaintedTemplates.Count;
+        ConsoleUi.Section("Paint");
+        ConsoleUi.Tabs("vp-tabs", TabNames, ref _tab);
+        ConsoleUi.Gap();
+        if (_tab == 0) RenderParts();
+        else RenderTypes();
 
-        ImGui.Spacing();
-
-        if (_tab == 0)
-            RenderPartsTab();
-        else
-            RenderTypesTab();
+        ConsoleUi.Gap();
+        ConsoleUi.Readout("Painted", $"{parts} parts, {types} types");
+        if (ConsoleUi.Button("CLEAR ALL PAINT", ConsoleUi.ButtonColumn(2), ConsoleButton.Danger, "vp-clear", parts + types > 0))
+            VehiclePaint.ClearAllPaint();
+        if (_statusIsError) ConsoleUi.Message(_status, isError: true);
     }
 
-    private void RenderStatus()
-    {
-        if (string.IsNullOrEmpty(_status)) return;
-        ImGui.Spacing();
-        ImGui.TextWrapped(_status);
-        if (_statusIsError)
-            ImGui.TextColored(new float4(1f, 0.35f, 0.35f, 1f), "^ paint could not be applied");
-    }
-
-    private void SetStatus(string message, bool isError)
+    private void SetStatus(string? message, bool isError)
     {
         _status = message;
         _statusIsError = isError;
@@ -234,23 +143,4 @@ public sealed partial class VehiclePaintSubmod : ISubmod
 
     private PaintTargets.Group? CurrentGroup =>
         _groupIndex >= 0 && _groupIndex < _groups.Count ? _groups[_groupIndex] : null;
-
-    private void RenderGroupSelector()
-    {
-        if (_groups.Count == 0)
-        {
-            ImGui.TextDisabled("No vehicles or editor parts to paint.");
-            return;
-        }
-
-        var labels = new string[_groups.Count];
-        for (int i = 0; i < _groups.Count; i++)
-            labels[i] = _groups[i].Label;
-
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text("Target");
-        ImGui.SameLine(0, 8);
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.Combo("##vp_group", ref _groupIndex, labels, labels.Length);
-    }
 }

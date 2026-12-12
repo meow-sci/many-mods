@@ -194,7 +194,7 @@ New Window menus automatically (live registry enumeration, no purrTTY change nee
    folder at `artifacts/stage/purrTTY/` (recreated from scratch each build) and zips it to
    `artifacts/dist/purrTTY-<version>.zip`. The payload is declared in `purrTTY.GameMod.csproj`:
    every purrTTY DLL + `Ghostty.Vt` (project references), the shipped package DLLs (`Tomlyn`,
-   `ModMenu.Attributes`, `Microsoft.Extensions.Logging.Abstractions`, `StbImageSharp` — the
+   `Microsoft.Extensions.Logging.Abstractions`, `StbImageSharp` — the
    kitty-graphics image decoder), the `TerminalKit.*` DLLs, and the native libghostty-vt and fontstack
    (FreeType + HarfBuzz, downloaded from the release pinned in `natives/fontstack/FontStack.props`)
    for all three RIDs as `ModContent`.

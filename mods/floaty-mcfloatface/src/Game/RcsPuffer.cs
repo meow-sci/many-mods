@@ -106,6 +106,20 @@ internal sealed class RcsPuffer
     /// <summary>Whether this vessel has RCS thrusters at all.</summary>
     public static bool HasRcs(Vehicle vehicle) => vehicle.FlightComputer?.VehicleConfig?.HasRcs == true;
 
+    /// <summary>False while the comms rules lock the vessel's translation out: since KSA 2026.12.7.6067 a vessel
+    /// flown by a probe (no kitten able to fly) that has lost its signal, with the Require Signal rule on, keeps
+    /// attitude control or only its uploaded burns (<c>Vehicle.Authority</c> <c>AttitudeOnly</c> or
+    /// <c>UploadedBurnsOnly</c>), and the game refuses the translation keys
+    /// (<c>Vehicle.ControlsLockout.AlertIfTranslateThrusterLockedOut</c>). The puff follows that rule. A vessel with
+    /// no control at all (<c>ControlAuthority.None</c>, such as an uncrewed pod without a probe core) still puffs,
+    /// as before that build: the harness's test vehicles spawn uncrewed.</summary>
+    public static bool CanTranslate(Vehicle vehicle) =>
+        vehicle.Authority is not (ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly);
+
+    /// <summary>Why <see cref="CanTranslate"/> is false, for the window and the harness.</summary>
+    public static string NoControlText(Vehicle vehicle) =>
+        $"{vehicle.Id} has no signal: its probe keeps attitude control only, so it cannot translate.";
+
     /// <summary>Keep <paramref name="pod"/> puffing <paramref name="direction"/> for <paramref name="seconds"/> more
     /// (the window calls this every frame its button is held).</summary>
     public void Hold(Vehicle pod, PuffDirection direction, double seconds = UiHoldSeconds)
@@ -162,15 +176,18 @@ internal sealed class RcsPuffer
             Stop();
         if (pod == null)
             return;
-        var computer = pod.FlightComputer;
-        if (computer == null || !HasRcs(pod))
+        string? refusal = null;
+        if (pod.FlightComputer == null || !HasRcs(pod))
+            refusal = $"{pod.Id} has no RCS thrusters.";
+        else if (!CanTranslate(pod))
+            refusal = NoControlText(pod);
+        if (refusal != null || pod.FlightComputer is not { } computer || Pods.FindPod(pod) is not { } podPart)
         {
-            Problem = $"{pod.Id} has no RCS thrusters.";
-            _until = 0;
-            return;
-        }
-        if (Pods.FindPod(pod) is not { } podPart)
-        {
+            // The signal can go mid-puff: stop at once.
+            if (_firing != null)
+                Stop();
+            if (refusal != null)
+                Problem = refusal;
             _until = 0;
             return;
         }

@@ -1,0 +1,211 @@
+{
+  "name": "undo",
+  "description": "'Back to EVA': after Transmogrify, undo leaves Spacecat Spiff mode, takes the tank, both rockets and all four nodes off the kitten (it is a plain EVA kitten again: EVA gauges, no Spiff parts), and the two Spacecat Spiff buttons are enabled again. A second Transmogrify works after the undo. About 15 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": 10,
+        "distance": 4
+      }
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "spiff"
+    },
+    {
+      "log": "Spacecat Spiff: ${spiff.status}; telemetry ${spiff.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "call": "spiff.undo"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "undone"
+    },
+    {
+      "log": "undone: ${undone.status}"
+    },
+    {
+      "expect": {
+        "path": "undone.kitten.enabled",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "undone.kitten.configured",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "undone.kitten.nodes.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "undone.kitten.telemetry.engines",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "undone.kitten.gauges.eva",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "undone.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "shot": "back-to-eva",
+      "ui": true
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "again"
+    },
+    {
+      "expect": {
+        "path": "again.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "again.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "call": "spiff.undo"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

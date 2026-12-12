@@ -24,7 +24,7 @@ public struct float3
 
 namespace KSA
 {
-// KSA 5482+ part render data, gates as of 5638. The stock types are native-backed; these fixtures
+// KSA 5482+ part render data, gates as of 5638, compose signatures and selection lists as of 6067. The stock types are native-backed; these fixtures
 // keep only the members PartRenderFilter, IvaForceRender and VehiclePaintPatches reflect, patch or
 // call. Instance lists hold part tags (dent lists hold tag + 1000) so compaction order and dent
 // alignment are observable.
@@ -83,6 +83,8 @@ public class Part(string id, int tag, Part? fullPart = null)
     public string Id { get; } = id;
     public int Tag { get; } = tag;
     public Part FullPart => fullPart ?? this;
+    /// <summary>KSA 6067 (5955): selected parts are recorded in <c>ViewportData.SelectedInstances</c>.</summary>
+    public bool Selected { get; init; }
 }
 
 public sealed class PartTree
@@ -119,6 +121,7 @@ public sealed class PartModel
     {
         public readonly List<int> InstanceList = new();
         public readonly List<int> DentInstanceList = new();
+        public readonly List<int> SelectedInstances = new();
 
         public static ViewportData Get(PartModel partModel, IViewport viewport) =>
             partModel._views.TryGetValue(viewport, out var data) ? data : partModel._views[viewport] = new ViewportData();
@@ -145,6 +148,7 @@ public sealed class PartModelDynamic
     {
         public readonly List<int> InstanceList = new();
         public readonly List<int> DentInstanceList = new();
+        public readonly List<int> SelectedInstances = new();
 
         public static ViewportData Get(PartModelDynamic partModelDynamic, IViewport viewport) =>
             partModelDynamic._views.TryGetValue(viewport, out var data) ? data : partModelDynamic._views[viewport] = new ViewportData();
@@ -248,7 +252,7 @@ public sealed class PartTreeRenderData
         inBatch.StateBitFlags[inSlot] = 0b11;
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public void Compose(ref readonly double4x4 inMatrixVehicleAsmb2Ego, bool inIsEditedVehicle, IViewport inViewport, int inFrameIndex)
+    public void Compose(ref readonly double4x4 inMatrixVehicleAsmb2Ego, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport inViewport, int inFrameIndex)
     {
         if (!inViewport.HasAny(ViewportOptionFlags.RenderPartModels)) return;
         foreach (Batch batch in _batches)
@@ -259,6 +263,7 @@ public sealed class PartTreeRenderData
             var data = PartModel.ViewportData.Get(batch.Model, inViewport);
             for (int j = 0; j < batch.Count; j++)
             {
+                if (batch.Parts[j].Selected) data.SelectedInstances.Add(data.InstanceList.Count);
                 data.InstanceList.Add(batch.Parts[j].Tag);
                 data.DentInstanceList.Add(batch.Parts[j].Tag + 1000);
             }
@@ -266,7 +271,7 @@ public sealed class PartTreeRenderData
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public void ComposeDynamic(ref readonly double4x4 inMatrixVehicleAsmb2Ego, bool inIsEditedVehicle, IViewport inViewport, int inFrameIndex)
+    public void ComposeDynamic(ref readonly double4x4 inMatrixVehicleAsmb2Ego, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport inViewport, int inFrameIndex)
     {
         if (!inViewport.HasAny(ViewportOptionFlags.RenderPartModels)) return;
         foreach (DynamicBatch batch in _dynamicBatches)
@@ -274,6 +279,7 @@ public sealed class PartTreeRenderData
             var data = PartModelDynamic.ViewportData.Get(batch.Model, inViewport);
             for (int j = 0; j < batch.Count; j++)
             {
+                if (batch.Parts[j].Selected) data.SelectedInstances.Add(data.InstanceList.Count);
                 data.InstanceList.Add(batch.Parts[j].Tag);
                 data.DentInstanceList.Add(batch.Parts[j].Tag + 1000);
             }
@@ -281,7 +287,7 @@ public sealed class PartTreeRenderData
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public void ComposeGlass(ref readonly double4x4 inMatrixVehicleAsmb2Ego, bool inIsEditedVehicle, IViewport inViewport, int inFrameIndex)
+    public void ComposeGlass(ref readonly double4x4 inMatrixVehicleAsmb2Ego, bool inIsEditedVehicle, bool inReceivesReflectionProbe, IViewport inViewport, int inFrameIndex)
     {
         if (!inViewport.HasAny(ViewportOptionFlags.RenderPartModels)) return;
         foreach (GlassBatch batch in _glassBatches)

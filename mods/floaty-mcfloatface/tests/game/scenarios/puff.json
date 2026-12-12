@@ -225,7 +225,7 @@
       }
     },
     {
-      "log": "back: the teddy drifts the other way"
+      "log": "back: the teddy, released further aft (the instrument panel is only 20 cm ahead of the usual spot), drifts forward"
     },
     {
       "call": "floaty.clear"
@@ -238,7 +238,7 @@
       "params": {
         "indicator": "teddy",
         "at": [
-          -0.05,
+          -0.4,
           0,
           -0.5
         ],
@@ -281,7 +281,7 @@
     {
       "expect": {
         "path": "sback.loose.0.positionPod.0",
-        "min": 0.05
+        "min": -0.25
       }
     },
     {

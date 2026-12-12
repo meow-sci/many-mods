@@ -4,6 +4,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.HotPursuitLib;
 
@@ -15,7 +16,7 @@ namespace MeowSci.HotPursuitLib;
 public sealed partial class HotPursuitSubmod : ISubmod
 {
     public string Name => "Hot Pursuit - Extra Cameras";
-    public string Tooltip => "Place live, part-mounted cameras in KSA's stock secondary viewports.";
+    public string Tooltip => "Cameras on your vessels, each with its own live window.";
 
     public static HotPursuitSubmod? Instance { get; private set; }
 
@@ -60,46 +61,32 @@ public sealed partial class HotPursuitSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##hot_pursuit_content");
-        ImGui.Text("Place cameras on visible vehicle parts. Each camera uses one of KSA's finite");
-        ImGui.Text("preallocated secondary viewport slots; closing its stock viewport releases the slot.");
-        ImGui.TextDisabled($"Free shared secondary slots: {ViewportRegistry.AvailableSecondaryCount} / 4");
-
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.DragFloat("Placement range (m)##hp_range", ref _placementRange, 10f, 10f, 100000f, "%.0f");
+        ConsoleUi.Section("New camera", first: true);
+        ConsoleUi.Readout("Free camera slots", $"{ViewportRegistry.AvailableSecondaryCount} of 4",
+            "The game has four for everything. Closing a camera's window frees its slot.");
+        ConsoleUi.DragRow("Place within", "pursuit-range", ref _placementRange, 10f, 100000f, 10f, 0, " m");
+        ConsoleUi.Gap();
         if (_armed)
         {
-            ImGui.TextColored(new float4(1f, 0.85f, 0.2f, 1f),
-                "Waiting for a world click... (Esc/right-click cancels)");
-            if (ImGui.Button("Cancel placement##hp_cancel"))
+            ConsoleUi.Warning("Click a vessel part to mount the camera.");
+            ConsoleUi.Gap();
+            if (ConsoleUi.Button("CANCEL", ConsoleUi.FullWidth, ConsoleButton.Danger, "pursuit-cancel", tip: "Esc or a right click does the same."))
                 Disarm("Placement cancelled.");
         }
-        else if (ImGui.Button("Arm camera placement##hp_arm"))
-        {
-            Arm();
-        }
-
-        if (!string.IsNullOrEmpty(_placeStatus))
-            ImGui.TextColored(_placeStatusIsError
-                    ? new float4(1f, 0.3f, 0.3f, 1f)
-                    : new float4(0.4f, 1f, 0.4f, 1f), _placeStatus);
-
-        ImGui.Spacing();
-        ImGui.SeparatorText($"Mounted cameras ( {_cameras.Count} )");
-        for (var i = 0; i < _cameras.Count; i++)
-        {
-            var entry = _cameras[i];
-            var remove = RenderCamera(entry, i);
-            if (remove)
-            {
-                RemoveCamera(entry);
-                i--;
-            }
-        }
+        else if (ConsoleUi.Button("MOUNT WHERE I CLICK", ConsoleUi.FullWidth, ConsoleButton.Primary, "pursuit-arm")) Arm();
+        ConsoleUi.Message(_placeStatus, _placeStatusIsError);
 
         if (_cameras.Count == 0)
-            ImGui.TextDisabled("No cameras placed yet.");
-        SubmodUI.EndContentArea();
+        {
+            ConsoleUi.Section("Cameras");
+            ConsoleUi.Hint("None yet.");
+        }
+        for (var i = 0; i < _cameras.Count; i++)
+        {
+            if (!RenderCamera(_cameras[i])) continue;
+            RemoveCamera(_cameras[i]);
+            i--;
+        }
     }
 
     public void Dispose()
@@ -202,12 +189,18 @@ public sealed partial class HotPursuitSubmod : ISubmod
         }
     }
 
+    /// <summary>KSA 6067 (6021) fixed a crash for camera windows larger than the game window by fitting every
+    /// stock secondary viewport inside the main one (<c>ViewportEx.FitWithin</c>). Hot Pursuit sizes its leased
+    /// viewports itself, so it applies the same fit to the requested feed size.</summary>
+    private static int2 FitToGame(HotPursuitCamera entry) =>
+        ViewportEx.FitWithin(new int2(entry.Width, entry.Height), ViewportRegistry.MainViewport.Size);
+
     private void ConfigureViewport(HotPursuitCamera entry, IGameViewport viewport)
     {
         viewport.SetName($"Hot Pursuit Camera {entry.Id}");
         viewport.SetCameraMode(CameraMode.Fixed);
         viewport.SetResizeAllowed(true);
-        viewport.RequestResize(new int2(entry.Width, entry.Height));
+        viewport.RequestResize(FitToGame(entry));
         viewport.SetResizeAllowed(false);
         viewport.BaseCamera.SetFieldOfView(entry.FieldOfView);
         if (entry.IsResolved)

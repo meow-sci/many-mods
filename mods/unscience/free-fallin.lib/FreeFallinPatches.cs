@@ -32,6 +32,9 @@ public static class FreeFallinPatches
         }
     }
 
+    /// <summary>Deployed canopies seen drawing since start (harness <c>unscience.freeFallin</c>).</summary>
+    internal static int ObservedCount => Observed.Count;
+
     public static void Apply(Harmony harmony)
     {
         CanopyProjectionShaders.Apply(harmony);

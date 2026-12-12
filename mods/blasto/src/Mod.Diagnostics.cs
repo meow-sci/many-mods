@@ -14,7 +14,7 @@ public sealed partial class Mod
         if (_renderer is { } renderer)
         {
             text.AppendLine($"Renderer: {renderer.Status}; enabled={renderer.Enabled}; highlight={renderer.DiagnosticHighlight}");
-            text.AppendLine($"Pipelines={renderer.ActivePipelineCount}; builds={renderer.BuildAttempts}; failures={renderer.BuildFailures}; render calls={renderer.RenderCalls}; private binds={renderer.DescriptorBinds}");
+            text.AppendLine($"Pipelines={renderer.ActivePipelineCount}; builds={renderer.BuildAttempts}; failures={renderer.BuildFailures}; render calls={renderer.RenderCalls}; swapped={renderer.SwappedRenders}; private binds={renderer.DescriptorBinds}");
             text.AppendLine($"GPU limits: {renderer.GpuCapabilitiesSummary}");
             foreach (var view in renderer.Views.Where(view => view.RenderCalls > 0))
             {

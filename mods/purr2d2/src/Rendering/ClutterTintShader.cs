@@ -13,6 +13,10 @@ internal static class ClutterTintShader
     private static bool _failed, _ready, _foliageFailed, _foliageColorReady, _foliagePrepassReady,
         _foliageCsmReady, _foliagePointShadowReady;
     internal static bool Ready => Volatile.Read(ref _ready);
+    // Read by the harness's purr2d2.state (Runtime/AgentCommands.cs).
+    internal static (bool Failed, bool FoliageFailed, bool FoliageColor, bool FoliagePrepass, bool FoliageCsm, bool FoliagePointShadow) Status
+        => (_failed, _foliageFailed, Volatile.Read(ref _foliageColorReady), Volatile.Read(ref _foliagePrepassReady),
+            Volatile.Read(ref _foliageCsmReady), Volatile.Read(ref _foliagePointShadowReady));
     internal static bool FoliageReady => Ready && !_failed && !_foliageFailed && ClutterFoliageMaterial.Ready
         && Volatile.Read(ref _foliageColorReady) && Volatile.Read(ref _foliagePrepassReady)
         && Volatile.Read(ref _foliageCsmReady) && Volatile.Read(ref _foliagePointShadowReady);
@@ -63,7 +67,8 @@ internal static class ClutterTintShader
         try
         {
             string rewritten = File.ReadAllText(filePath);
-            if (!prepass && !shadow) rewritten = ClutterSurfaceTint.RewriteShader(rewritten, raytraced);
+            // KSA 6006+: the deferred g-buffer pre-pass owns main-view albedo, so it is tinted too.
+            if (!shadow) rewritten = ClutterSurfaceTint.RewriteShader(rewritten, raytraced);
             if (!_foliageFailed) rewritten = shadow ? ClutterFoliageSurface.RewriteShadowShader(rewritten)
                 : ClutterFoliageSurface.RewriteShader(rewritten, prepass, raytraced);
             shaderStage = shadow ? VkShaderStageFlags.VertexBit : VkShaderStageFlags.FragmentBit;

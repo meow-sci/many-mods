@@ -15,27 +15,27 @@ see [Build system](../../../docs/build-system.md) and
 
 ## KSA compatibility baseline
 
-Reviewed on **2026-11-25** with the `upgrade-ksa` skill:
+Reviewed on **2026-12-11** against the touchpoint map
+[`docs/upgrade-ksa/mods/purrtty.md`](../../../docs/upgrade-ksa/mods/purrtty.md), which lists every place
+purrTTY meets the game, where to look in the decomp and the upgrade fast path (it replaces the standalone
+repository's `upgrade-ksa` skill):
 
-- Last validated baseline: **2026.11.16.5901**, assemblies commit `8d2ad13`.
-- Target: **2026.11.25.5949**, snapshot commit `618c2a1` (snapshot date 2026-11-25).
-  The supplied previous snapshot was the validated 5901 build, and the changelogs chain (5901 → 5949).
+- Last validated baseline: **2026.11.25.5949**, assemblies commit `618c2a1`.
+- Target: **2026.12.7.6067**, assemblies commit `c3f0927`; the changelogs chain (5949 → 6067).
 - **Verdict: one mechanical fix, now implemented; no KSA API change required one.** The build
   compiled cleanly before any change.
-  - KSA rev 5916 can restart the game (`Process.Start` + `Environment.Exit`) when a star-system
-    switch would not fit in VRAM. That exit skips `StarMapUnload`.
-  - The Unix pty master is now close-on-exec, so shells still get their hangup instead of being
-    orphaned (gotcha 16).
-- Debug and Release solution builds: **0 warnings, 0 errors**. Full NUnit suite in each
-  configuration on macOS arm64: **383 passed, 2 platform skips, 0 failed**. All **six
-  Harmony patches** applied offline. Release-policy checks: **10 passed**.
-- (Former standalone repository.) Builds were directed to the workspace's `dist/`; no live game
-  installation was deployed to. No live GPU session, system switch or StarMap load/unload was
-  exercised.
+  - KSA rev 6016 renders experimental vessel cubemap reflections through six `ReflectionProbe`
+    viewports that run the translucency pass; in-world panels now skip them.
+  - The main depth is `D32SFloatS8UInt` since rev 6035; the panel scope binds depth only and is valid.
+- Release solution build: **0 warnings, 0 errors**. NUnit suite on Windows 11: **537 passed,
+  16 Unix-only skips, 0 failed**. All **ten Harmony patches** applied offline against 6067. Stage
+  validation passed.
+- In game on Windows 11: smoke, terminal, world, kitty and profiler scenarios passed with a clean log;
+  `flat-terminals-1` loads and its status lights and screen terminal work. The kFS-editor key isolation was
+  not exercised (see [Testing in the game](game-tests.md) and the review).
 
-See [the full per-touchpoint review](ksa-5949-compatibility.md) for source references,
-render-order/input/identity checks and remaining in-game smoke checks; the
-[5801 review](ksa-5801-compatibility.md) documents the patch-probe methodology.
+See [the full per-touchpoint review](ksa-6067-compatibility.md) for source references; older reviews:
+[5949](ksa-5949-compatibility.md), [5901](ksa-5901-compatibility.md), [5801](ksa-5801-compatibility.md).
 
 To revalidate against a supplied assembly snapshot (from the repository root):
 

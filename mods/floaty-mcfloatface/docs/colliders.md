@@ -53,6 +53,11 @@ at x = 1.036 (`capsule_geometry.r_out`, `CabinLayout.HullX0..HullR1`).
    them (and 1 cm inside the outer hull), written as a mesh `_ColMesh_FloatyMcFloatface_Cabin_<key>` into
    `assets/Meshes/FloatyCabin_Collision.glb`, loaded host-only (`HostOnly="true"`: the game reads the points, never
    draws it). A `ConvexHull` collider takes only the mesh's points.
+   Two KSA 2026.12.7.6067 changes touch these meshes and leave them working: render atlases now drop meshes whose
+   names start `_Col`, but only when the atlas is not host-only (`MeshAtlasFileReference.GetMeshId`), so keep the
+   collision atlases `HostOnly="true"`; and every mesh collider's mesh is now also uploaded to the shared GPU mesh
+   buffers for the game's vessel voxelization (`ColliderModule` calls `MeshReference.AddToInterleavedBuffers`),
+   which needs an index buffer, as the generated hulls have (32-bit; missing normals and UVs are filled in).
 
 So the pieces sit on the covers' bumps and bridge the dips: a plushie can rest up to 8 cm proud of a seam or a window
 well (20 cm on the aft wall, behind the seats), but nothing sinks in. That is on purpose: the owner preferred fewer

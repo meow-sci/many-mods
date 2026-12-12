@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Attachment-node checks: runtime nodes, Harmony constructor/serializer patches and save round-trips against a
+       fake KSA (Fixture.cs). Links the mod's own sources; never ships. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" />
+    <Compile Include="../../src/Core/SpiffConnectors.cs" Link="Linked/SpiffConnectors.cs" />
+    <Compile Include="../../src/Core/SpiffLayout.cs" Link="Linked/SpiffLayout.cs" />
+    <Compile Include="../../src/Core/SpiffModeStore.cs" Link="Linked/SpiffModeStore.cs" />
+    <Compile Include="../../src/Core/SpiffAnchorModule.cs" Link="Linked/SpiffAnchorModule.cs" />
+    <Compile Include="../../src/Core/SpiffConnectorData.cs" Link="Linked/SpiffConnectorData.cs" />
+    <Compile Include="../../src/Core/SpiffConnectorUnload.cs" Link="Linked/SpiffConnectorUnload.cs" />
+    <Compile Include="../../src/Patches/SpiffAnchorSerializers.cs" Link="Linked/SpiffAnchorSerializers.cs" />
+    <Compile Include="../../src/Patches/SpiffConnectorPatches.cs" Link="Linked/SpiffConnectorPatches.cs" />
+    <Compile Include="../../src/Patches/SpiffStaleConnectorGuard.cs" Link="Linked/SpiffStaleConnectorGuard.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Numerics;Brutal.Core" />
+  </ItemGroup>
+</Project>

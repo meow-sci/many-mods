@@ -1,0 +1,45 @@
+{
+  "name": "free-fallin",
+  "description": "Free Fallin's Full Canopy projection on KSA 6067, where the main view draws canopies through the deferred pre-pass (ModelNormal.frag) and secondary views through forward ModelPbr.frag: the test checkerboard PNG (tests/game/pngs, deployed into the instance's PNG library) applied as Full Canopy with a tint; the small capsule placed descending at 3 km in daylight with its attitude held and its parachute deployed through the game's own Deploy. Asserts the material applied, the canopy seen drawing and all three projected shaders compiled (ModelNormal.frag being the 6067 fix); pictures the canopy in the main view and in a Hot Pursuit camera window; Restore Stock at the end. About 40 s.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "ui.set", "params": { "visible": false } },
+    { "call": "unscience.freeFallin", "save": "before" },
+    { "log": "PNG library: ${before.pngs}" },
+    { "expect": { "path": "before.shadersAvailable", "equals": true } },
+    { "call": "unscience.freeFallin", "params": { "mode": "FullCanopy", "texture": "unscience-canopy-test.png", "tint": [1.0, 0.9, 0.9] }, "save": "applied" },
+    { "log": "${applied.message}" },
+    { "expect": { "path": "applied.applied", "equals": true } },
+    { "expect": { "path": "applied.mode", "equals": "FullCanopy" } },
+
+    { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
+    { "call": "vehicle.place", "params": { "altitude": 3000, "speed": 80, "flightPathAngle": -80, "heading": 90, "localSolarTime": 10, "attitude": "retrograde", "hold": "attitude" } },
+    { "call": "unscience.freeFallin", "params": { "deploy": true }, "save": "deployed" },
+    { "log": "chutes: ${deployed.chutes}" },
+    { "call": "camera.orbit", "params": { "frame": "Surface", "azimuth": 90, "elevation": 25, "distance": 45 } },
+    { "sleep": 8 },
+    { "call": "unscience.freeFallin", "save": "open" },
+    { "log": "canopies seen ${open.canopiesSeen}, compiled ${open.compiled}, chutes ${open.chutes}" },
+    { "expect": { "path": "open.canopiesSeen", "min": 1 } },
+    { "expect": { "path": "open.compiled.modelNormal", "equals": true } },
+    { "expect": { "path": "open.compiled.modelPbr", "equals": true } },
+    { "expect": { "path": "open.compiled.skinnedVertex", "equals": true } },
+    { "expect": { "path": "open.shaderError", "equals": null } },
+    { "call": "time.set", "params": { "speed": 0 } },
+    { "shot": "full-canopy-main-view", "warmFrames": 10 },
+
+    { "log": "the same canopy in a camera window (forward ModelPbr.frag)" },
+    { "call": "unscience.hotPursuit", "params": { "removeAll": true, "mount": true, "normal": [1, 0, 0], "translation": [2.5, 0, 0], "width": 640, "height": 400 }, "save": "feed" },
+    { "expect": { "path": "feed.cameras.0.open", "equals": true } },
+    { "call": "ui.set", "params": { "visible": true } },
+    { "call": "bridge.wait", "params": { "frames": 20 } },
+    { "shot": "full-canopy-camera-window", "ui": true },
+    { "call": "unscience.hotPursuit", "params": { "removeAll": true } },
+    { "call": "ui.set", "params": { "visible": false } },
+    { "call": "time.set", "params": { "speed": 1 } },
+
+    { "call": "unscience.freeFallin", "params": { "restore": true }, "save": "stock" },
+    { "expect": { "path": "stock.applied", "equals": false } },
+    { "call": "vehicle.release" }
+  ]
+}

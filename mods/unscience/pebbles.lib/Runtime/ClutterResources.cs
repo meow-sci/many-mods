@@ -34,6 +34,11 @@ internal sealed class ClutterResources : IDisposable
         var renderer = Program.GetRenderer();
         var planet = Program.GetPlanetRenderer();
         var pass = (IRenderPassInfo)ClutterController.Field(typeof(GroundClutterRenderer), "_renderPassInfo").GetValue(Owner)!;
+        // KSA 6067 (5973-5977): collider generation samples the body's terrain through one per-planet
+        // ClutterSparseTextures that PopulatePlanetData creates and the renderer owns (BeginFrame, frame
+        // resources, disposal). Replacement physical data borrows it exactly like the stock ecotypes.
+        if (!Owner.PlanetSparseTextures.TryGetValue(body.Hash, out var sparse))
+            throw new InvalidOperationException($"KSA has no sparse clutter textures for {body.Id}; Pebbles cannot replace its clutter.");
         var count = Graph.Reference.Ecotypes.Count;
         Placement = new GroundClutterPlacementData[count]; Render = new ClutterEcotypeRenderData[count]; Physical = new ClutterEcotypePhysicalData[count];
         using var pool = renderer.Allocator.CreateStagingPool(renderer.GraphicsAndCompute, 1);
@@ -72,7 +77,7 @@ internal sealed class ClutterResources : IDisposable
                 var radius = Render[i].GetMaxBoundingSphereRadius(applyScale: true);
                 MaximumRadius = Math.Max(MaximumRadius, (float)radius);
                 Physical[i] = new ClutterEcotypePhysicalData(renderer, planet, body, e, Render[i].EcotypeMeshAtlas,
-                    PhysicalObjectRadii(i), Math.Max(radius, Graph.PhysicalRadii[i]), Placement[i]);
+                    PhysicalObjectRadii(i), Math.Max(radius, Graph.PhysicalRadii[i]), Placement[i], sparse);
                 Physical[i].BuildFrameResources(pool, command);
             }
         }

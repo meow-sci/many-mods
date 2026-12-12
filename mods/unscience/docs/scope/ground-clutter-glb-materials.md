@@ -1,11 +1,26 @@
 ---
 type: Game Integration Scope
 title: "Ground clutter: imported GLB materials"
-description: "The GLB conversion is unchanged."
+description: "The GLB conversion is unchanged through KSA 6067; opacity, diffuse and bindless conventions hold, and imported materials share the 6033 clutter shader cache like stock ones."
 tags: [unscience, scope, game-integration, ground, clutter, glb]
 ---
 
 # Ground clutter: imported GLB materials
+
+## KSA 6067 verification (5949 → 6067, 2026-12-11)
+
+The GLB conversion is unchanged; static check only, nothing has run in game. Line numbers are 6067.
+
+- `SimpleVkTexture`, `BindlessTextureLibrary` and `KSA.GlbImport/ClutterAssetBundler.cs` are byte-identical.
+  `TextureReference` only adds a static `EmptyZeroCubemap`; the `Texture`/`ImageView`/`BindlessHandle` setters
+  are at `:74,77,80`.
+- `Solid.frag` is unchanged. `SolidDepth.frag` still reads opacity from the red channel (`:69`); its
+  depth-normal pre-pass now writes the g-buffer targets (`GBuffer.glsl`) instead of normal + roughness, which
+  Pebbles builds natively.
+- Every clutter pipeline still binds bindless textures at set 2 (`ClutterEcotypeRenderData.cs:700,744,793,841`).
+- Imported materials go through the stock shader cache (6033) under the stock key; only a source-colour
+  recipe gets the Pebbles key. GLB replacements borrow the planet's sparse clutter textures like every
+  replacement. See [ground clutter](ground-clutter.md).
 
 ## KSA 5949 verification (5901 → 5949, 2026-11-25)
 

@@ -10,6 +10,14 @@ status: stable
 
 ## Automated results
 
+### KSA 2026.12.7.6067 (monorepo, Windows)
+
+- Release build of `mods/blasto/Blasto.slnx` against the pinned 6067 references: zero warnings, zero errors; `validate-stage.py` (`--mod-id Blasto`) and `check-release-archive.py` pass.
+- `Blasto.Tests`: 33/33 checks.
+- `tools/inspect_host.cs` against the 6067 `KSA.dll`: all host-contract checks pass, including the new shadow pre-pass fields and the `CreateRenderPipelines` stored-field check (against the 5949 `KSA.dll` it fails the 4-parameter signature and the four shadow fields).
+- `tools/validate-shaders.sh` was not run: glslc, spirv-val and glslangValidator are not installed on this machine. Instead the exported transforms (`--export-shaders` against the 6067 shaders, every anchor applied) and the stock stages were compiled with the game's own `Brutal.ShaderC`/shaderc at its runtime options (Vulkan 1.4, SPIR-V 1.6), standard and `RAY_QUERIES_SUPPORTED`, and each binary passed SPIR-V validation through the game's `SPIRV-Tools-shared.dll` (recipe in the touchpoint map). The four-stage link check was not run.
+- In game through the harness (2026-12-11, Luna): init log lines, `run smoke` 12/12, `Pipelines=1; failures=0` with render calls equal to private binds, the test mark (highlight and mark, stable under camera moves, a vehicle move and two renderer rebuilds), save and reload of the mark, and reflection-probe views 8-13 binding private terrain with `vesselCubemapReflections` on; clean quits, no error lines (Vulkan validation layers were not enabled). Then every harness scenario passed (2026-12-11): smoke 27/27, test-mark 74/74, exhaust 58/58 (Luna burn: marks and dust), rebuild 86/86 (two rebuilds, tessellation and wireframe), tuning 70 checks plus its deliberately refused call, saves 65/65, window 108/108 (opened through Mods > Blasto) on the `low` profile; reflections 51/51 and smoke 27/27 on `blasto-reflections`. Mars and water exhaust, low sun, cross-system loads and Vulkan validation layers were not run; details in [ksa-6067-compatibility.md](ksa-6067-compatibility.md) and [game-tests.md](game-tests.md).
+
 ### KSA 2026.11.25.5949 (monorepo)
 
 - Release build of `mods/blasto/Blasto.slnx` against the pinned 5949 references: zero warnings, zero errors; `validate-stage.py` and `check-release-archive.py` pass.
@@ -35,14 +43,16 @@ Version **0.1.3** changes appearance and tuning. The defaults now use 3× displa
 
 ## In-game acceptance
 
-Use the pinned build (`build/ksa-game-assemblies.env`), a known working StarMap installation and a test save. Record screenshots and frame-time comparisons before calling this release visually validated.
+Scripted first: the harness scenarios in [game-tests.md](game-tests.md) cover the Luna test mark, exhaust marks and
+dust, pipeline rebuilds with tessellation and wireframe, live tuning, save/load, reflection probes and the window;
+that page also lists which rows below are still by eye or not scripted. Use the pinned build (`build/ksa-game-assemblies.env`), a known working StarMap installation and a test save. Record screenshots and frame-time comparisons before calling this release visually validated.
 
 | Check | Expected result |
 | --- | --- |
 | Luna test mark, tessellation on/off | Feathered radial marks sit on terrain without floating, swimming or changing native lighting. |
 | Launch, hover, land, depart and return | Every active ground-facing nozzle adds pressure/time exposure regardless of vertical velocity; marks remain after departure. |
 | Old save and live appearance controls | Existing sites visibly resize and darken immediately without new burns; stored geometry/exposure stays unchanged. |
-| Drag and double-click/Ctrl-click tuning | Drag uses suggested bounds; typed values beyond them apply and survive save/load. Invalid input reports an inline error without closing the window. |
+| Drag and double-click/Ctrl-click tuning | Drag uses suggested bounds; typed values beyond them apply and survive save/load. Invalid input shows a warning in the window's footer without closing the window. |
 | Buildup, threshold and dust controls | Buildup affects future marks independently of dust; zero buildup preserves existing sites. Lower threshold admits weaker burns; particle size/speed affect new dust. |
 | Pause, resume, throttle cutoff, multi-engine vehicle | Pause adds no exposure; burns follow actual output; engines contribute independently. |
 | Tilted engine and sloping terrain | Footprints follow the surface and extend with oblique incidence; no mark on a vessel or rock mesh. |

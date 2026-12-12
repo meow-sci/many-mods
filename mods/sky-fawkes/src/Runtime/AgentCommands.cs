@@ -31,6 +31,7 @@ internal static class AgentCommands
             "previewFlow:string - Velocity, TailFirst, NoseFirst or BellyFirst",
             "reset:bool - restore every setting to its default first",
             "window:bool - show or hide the settings window (not a setting, so not saved; skyfawkes.state reports it)",
+            "tab:string - open a tab of the settings window: effect, look, preview or diagnostics (skyfawkes.state settingsUi reports it)",
         ])]
     internal static string Settings(string parameters) => Runtime().AgentSettings(parameters);
 

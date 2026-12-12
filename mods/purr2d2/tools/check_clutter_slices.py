@@ -52,8 +52,9 @@ def fixtures(content):
         objects = root.findall('ClutterObject')
         for obj in (objects[:3] if not tree else [o for o in objects if o.get('Id') in active_trees]):
             lod = obj.find('LODs/LOD')
-            mesh_ids = [m.get('Id') for m in lod.findall('Mesh')]
-            material_names = [m.get('Id') for m in lod.findall('Material')]
+            # 5801+ wraps LOD rows (<Meshes><Mesh Ref=.../>); older content used bare <Mesh Id=.../>.
+            mesh_ids = [m.get('Ref') or m.get('Id') for m in lod.findall('Meshes/Mesh') + lod.findall('Mesh')]
+            material_names = [m.get('Ref') or m.get('Id') for m in lod.findall('Materials/Material') + lod.findall('Material')]
             atlas_ids = sorted({material for name in mesh_ids for material, _ in meshes[name]})
             indirection = dict(zip(atlas_ids, material_names))
             groups, foliage = [], []
@@ -96,7 +97,9 @@ if __name__ == '__main__':
         'src/Rendering/ClutterFoliageSurface.cs',
         'src/Slicing/SliceGeometryWork.cs', 'src/Slicing/QuietSubpartBreakup.cs', 'src/Slicing/SliceColliderGeometry.cs',
         'src/Cutting/SliceShellBuilder.cs', 'src/Cutting/AssistedSliceGeometry.cs', 'src/Slicing/SlicePrincipalFrame.cs',
-        'src/Slicing/SliceMeshPrecision.cs', 'tests/ClutterStockSliceChecks.cs')]
+        'src/Slicing/SliceMeshPrecision.cs', 'src/Slicing/Planes/ISlicePlaneStrategy.cs',
+        'src/Slicing/Planes/SliceSweepSamples.cs', 'src/Slicing/Planes/LegacyContactPlaneStrategy.cs',
+        'src/Slicing/Planes/BladePlaneStrategies.cs', 'tests/ClutterStockSliceChecks.cs')]
     code, log = _run_managed_project(DEFAULT_SOURCE, 'ClutterStockSliceChecks', required,
         'internal static class Program { static void Main() => ClutterStockSliceChecks.Run(' + json.dumps(str(output)) + '); }')
     print(log)

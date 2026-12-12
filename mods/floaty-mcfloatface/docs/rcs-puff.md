@@ -20,6 +20,14 @@ a short puff. Greyed out with "This vessel has no RCS thrusters." when the targe
 (`FlightComputer.VehicleConfig.HasRcs`). The pod itself has no RCS: a vessel needs RCS parts (the stock service
 modules carry them).
 
+It follows KSA's comms rule (2026.12.7.6067): a vessel flown by a probe, with no kitten able to fly it, that has lost
+its signal while the Require Signal rule is on keeps attitude control or only its uploaded burns
+(`Vehicle.Authority` `AttitudeOnly` or `UploadedBurnsOnly`), and the game refuses its translation keys; the puff
+buttons are greyed out then with "... has no signal ..." (`RcsPuffer.CanTranslate`), and a puff stops if the signal
+goes while it fires. A crewed Floaty pod always has full control. A vessel with no control at all
+(`ControlAuthority.None`: no crew able to fly and no powered probe core) still puffs, as before that build, because
+the harness's test vehicles spawn uncrewed; Alex confirmed on 2026-12-11 that this is intended.
+
 # Directions
 
 As the seated kittens see it. Their seats face the nose (+X of the pod frame) with up towards the windows (-Z), so

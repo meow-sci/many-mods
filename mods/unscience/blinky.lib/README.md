@@ -1,5 +1,20 @@
 # Blinky library
 
+## KSA 6067 compatibility
+
+- **Render filter.** The shared `PartRenderFilter` failed to install on 6067 because 6016 added a
+  reflection-probe bool to `PartTreeRenderData.Compose*`, so "render pixel parts" off had no effect. The
+  filter's overload array now has five parameters (ksa-abstractions); nothing changed in this library.
+- **Comms guard.** 6054 added comms control authority: with Require Signal on, an uncrewed probe without
+  signal has `Vehicle.Authority` `AttitudeOnly` or `UploadedBurnsOnly`, and `Vehicle.HoldWithoutSignal` posts
+  `MainEngineShutdown` every control update. `EnsureVehicleIgnited` no longer re-ignites in those states, so the
+  grid goes dark instead of flickering. A vehicle with no control module (`None`) is unchanged.
+- **Live risk (RISK-A).** 6022 splits resource groups at decouplers (`ResourceGroupList`). A pixel grid behind a
+  decoupler may starve after a reload; a possible fix is to prefer anchors in the grid's own stage. Not fixed;
+  needs an in-game check.
+
+Static/managed only; nothing has run in game. See [6067 review](../docs/ksa-6067-compatibility.md).
+
 ## KSA 5901 compatibility
 
 KSA 5889 replaced `EngineController.Cores` with `Rockets`; the diagnose output now lists the cores of every rocket a pixel controller drives (`Rocket.Cores`). Feed repair and ignition are unchanged. Diagnose output on liquid and solid engines still needs an in-game check.

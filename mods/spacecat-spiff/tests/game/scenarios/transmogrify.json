@@ -1,0 +1,285 @@
+{
+  "name": "transmogrify",
+  "description": "'Transmogrify Now!' on a kitten standing beside the pod: in place (same kitten, same vessel), at the next physics step it gains the four nodes (Neck, Torso, LeftFoot, RightFoot), the tummy tank on Torso and a foot rocket on each foot, full tank, engines armed, Spacecat Spiff mode on with the Upright stability assist, the vessel's gauges instead of the EVA ones (KSA 6067 GaugeCanvas.IsVisibleInAll). Telemetry: two engines, engine scale about 1.05 on Earth, full-throttle TWR about 3, centre of mass above the thrust line. Pictures from the side and from below (the parts should be all but invisible). About 15 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "log": "EVA: ${eva.kitten} from ${eva.seat}: ${eva.result}"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "kit"
+    },
+    {
+      "expect": {
+        "path": "kit.controlledIsKitten",
+        "equals": true
+      }
+    },
+    {
+      "log": "The stock EVA puts the kitten on the hatch ladder: jump off (TranslateUp, the space bar) and land."
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "ground"
+    },
+    {
+      "expect": {
+        "path": "ground.canPromote",
+        "equals": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": 10,
+        "distance": 4
+      }
+    },
+    {
+      "call": "spiff.state",
+      "save": "before"
+    },
+    {
+      "expect": {
+        "path": "before.kitten.gauges.eva",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "before.kitten.gauges.vehicle",
+        "equals": false
+      }
+    },
+    {
+      "shot": "before",
+      "ui": true
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "spiff"
+    },
+    {
+      "log": "Spacecat Spiff: ${spiff.status}; telemetry ${spiff.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.enabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.fitted",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.nodes.0.name",
+        "equals": "Neck"
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.nodes.1.name",
+        "equals": "Torso"
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.nodes.1.part",
+        "equals": "SpacecatSpiff_Prefab_TummyTank"
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.nodes.2.part",
+        "equals": "SpacecatSpiff_Prefab_FootRocket"
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.nodes.3.part",
+        "equals": "SpacecatSpiff_Prefab_FootRocket"
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.nodes.0.part",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.telemetry.engines",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.telemetry.activeEngines",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.telemetry.engineScale",
+        "min": 1.0,
+        "max": 1.1
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.telemetry.twrAtMax",
+        "min": 2.5,
+        "max": 3.5
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.telemetry.twrAtMin",
+        "min": 0.4,
+        "max": 0.8
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.telemetry.comAboveThrust",
+        "min": 0.15
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.telemetry.propellantKg",
+        "min": 40
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.gauges.vehicle",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.kitten.gauges.eva",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "spiff.assist",
+        "equals": "Upright"
+      }
+    },
+    {
+      "shot": "transmogrified",
+      "ui": true
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 150,
+        "elevation": -25,
+        "distance": 2.5
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "from-below",
+      "ui": true
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": 5,
+        "distance": 2
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "shot": "side-close",
+      "ui": true
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

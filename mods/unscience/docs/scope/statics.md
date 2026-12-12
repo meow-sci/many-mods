@@ -1,11 +1,35 @@
 ---
 type: Game Integration Scope
 title: "Sphinx — body-fixed imported GLB statics"
-description: "No code change. Hooks are unchanged: `StaticObjectRenderer.UpdateRenderData(IViewport,int)` OLD `:290` / NEW `:312`, private `WriteCommandsColor(CommandBuffer,IViewport,int,VkPipeline,DrawBucket)` OLD `:320` / NEW..."
+description: "Sphinx body-fixed GLB statics: StaticObjectRenderer hooks and physics seams; at KSA 6067 the pre-pass writes the full g-buffer but static colour still comes from forward StaticObject.frag."
 tags: [unscience, scope, game-integration, statics]
 ---
 
 # Sphinx — body-fixed imported GLB statics
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No code change. Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md).
+- **Hooks unchanged.** `StaticObjectRenderer.UpdateRenderData(IViewport,int)` NEW `:314`, private
+  `WriteCommandsColor(CommandBuffer,IViewport,int,VkPipeline,DrawBucket)` `:347` (still exactly one
+  `pipeline.IsNull()` call, `:356`) and `WriteCommandsPrePass(CommandBuffer,IViewport,int)` `:399` keep their
+  signatures and parameter names. The colour layout is still nine sets (`InlineArray9`, `:99`), the pre-pass
+  four (`:112`); `StaticObject.vert` is identical and `StaticObject.frag` changed only comments (`#pragma unroll`).
+- **Deferred pre-pass (6041/6042).** The static pre-pass pipeline now has four colour attachments
+  (`:268` `AttachmentCount = 4`), and `StaticObjectNormalIndirect.frag` writes the full g-buffer
+  (`GBUFFER_COLOR_TARGET` 0, normal, PBR, and `GBUFFER_ALBEDO_TARGET` from its own `sampledColor`, `:75-78`).
+  Sphinx builds no pipeline, so its pre-pass draws run under the native `PrePassPipeline` and inherit the
+  4-attachment layout like stock statics.
+- **Final static colour is still forward.** Unlike part models (whose forward `PartModelRenderer.ColorData` pass
+  is skipped in the main view), `Program.RenderGame` still calls `StaticObjectRenderer.WriteCommands` after
+  `PbrMaterialRenderer.Render` (`Program.cs:5462,5481`; editor `:5719`; secondary viewports `:5164`), so
+  `StaticObject.frag` (`StaticObjectFrag`) draws the visible colour on top of the lit g-buffer and Sphinx's
+  `WriteCommandsColor` postfix still decides what statics look like. No static colour hook moved.
+- **Main depth D32 → D32S8 (6035).** Sphinx binds no depth format of its own.
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067. In-game
+acceptance pending: Sphinx statics in the main view under deferred shading (colour, SSAO, light pre-pass).
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -177,9 +201,9 @@ They receive native lighting/shadows, are occluded by depth and write native opa
 
 | Integration | Current source / use | Update requirement |
 |---|---|---|
-| `StaticObjectRenderer.UpdateRenderData(IViewport,int)` postfix | `KSA/StaticObjectRenderer.cs:275`; Sphinx prepares camera-relative matrix slices | Must run before recording each viewport for the same resource frame. |
-| **Private string lookup** `StaticObjectRenderer.WriteCommandsColor(CommandBuffer,IViewport,int,VkPipeline,StaticObjectModel.DrawBucket)` postfix | `:306`; hooks opaque/blended calls while stock pipeline and globals remain bound | Exact overload and parameter names `commandBuffer`, `viewport`, `frameIndex`, `pipeline` (5707), `bucket` are Harmony dependencies. Nonterrain buckets must always bind full state when NearbyCelestial exists, even with zero stock draws. From 5640 on, stock binds nothing when that bucket's pipeline is null, so Sphinx returns too. |
-| `StaticObjectRenderer.WriteCommandsPrePass(CommandBuffer,IViewport,int)` postfix | `:367`; opaque Sphinx normal/depth draw | Must bind native prepass and globals before return. Do not emit alpha primitives: stock normal shader ignores alpha. |
+| `StaticObjectRenderer.UpdateRenderData(IViewport,int)` postfix | `KSA/StaticObjectRenderer.cs:314` @6067; Sphinx prepares camera-relative matrix slices | Must run before recording each viewport for the same resource frame. |
+| **Private string lookup** `StaticObjectRenderer.WriteCommandsColor(CommandBuffer,IViewport,int,VkPipeline,StaticObjectModel.DrawBucket)` postfix | `:347` @6067; hooks opaque/blended calls while stock pipeline and globals remain bound | Exact overload and parameter names `commandBuffer`, `viewport`, `frameIndex`, `pipeline` (5707), `bucket` are Harmony dependencies. Nonterrain buckets must always bind full state when NearbyCelestial exists, even with zero stock draws. From 5640 on, stock binds nothing when that bucket's pipeline is null, so Sphinx returns too. |
+| `StaticObjectRenderer.WriteCommandsPrePass(CommandBuffer,IViewport,int)` postfix | `:399` @6067; opaque Sphinx g-buffer/depth draw (four attachments since 6067; final colour still comes from the forward `WriteCommandsColor` pass) | Must bind native prepass and globals before return. Do not emit alpha primitives: stock normal shader ignores alpha. |
 | `StaticObjectRenderer.{PerDrawDataDescriptorSetLayout,PerInstanceDataDescriptorSetLayout,PipelineLayout,PrePassPipelineLayout}` | `KSA/StaticObjectRenderer.cs`; private descriptor allocation/binds | Set layouts and lifetime must stay compatible. Current Rebuild replaces pipelines while retaining these layouts and the native sampler. |
 | `StaticObjectModel.PerDrawData` / `DrawBucket` | `KSA/StaticObjectModel.cs:16,28` | Six int fields and Opaque/Blended semantics; skip OpaqueTerrain entirely. |
 | `Program.GetRenderer`, `Renderer.{Device,Allocator,Graphics,MaxFramesInFlight,FrameCount}` | `KSA/Program.cs`, `Core/Renderer.cs` | Private buffers, uploads, disposal; frame count must remain unchanged from prepare through command recording, then advance on submit. Owner-device mismatch hides the model until replaced. |

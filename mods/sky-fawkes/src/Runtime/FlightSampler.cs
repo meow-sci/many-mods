@@ -49,15 +49,16 @@ internal struct FlightSample
 /// glowing, so it is laid out for them: <see cref="NotFlyingInAir"/> turns away a landed craft and a craft in space
 /// before anything is sampled, and the rotation into assembly axes is left until a vehicle has passed the speed test
 /// (<see cref="AirVelocityAsmb"/>).</remarks>
-/// <remarks>Members used (KSA 5949): <c>Vehicle.Parent</c> (Vehicle.cs:438, = Orbit.Parent),
-/// <c>IParentBody.GetPhysicalAtmosphere()</c> (IParentBody.cs:59), <c>PhysicalAtmosphere.Height</c> (:20) and
+/// <remarks>Members used (re-verified on KSA 6067; since 6000 the atmosphere lives on <c>Celestial</c>, reached
+/// through <c>IParentBody</c> as before): <c>Vehicle.Parent</c> (Vehicle.cs:498, = Orbit.Parent),
+/// <c>IParentBody.GetPhysicalAtmosphere()</c> (IParentBody.cs:58; Celestial.cs:878), <c>PhysicalAtmosphere.Height</c> (:20) and
 /// <c>ComputeConditionsAtAltitude(double)</c> (:91, immutable, no clamp above Height), <c>Vehicle.GetBarometricAltitude()</c>
-/// (:4259), <c>ref readonly PhysicsEnvironment Vehicle.PhysicsEnvironment</c> (:636; <c>ClosestParent</c>,
+/// (:4513), <c>ref readonly PhysicsEnvironment Vehicle.PhysicsEnvironment</c> (:696; <c>ClosestParent</c>,
 /// <c>AtmosphericDensity/Pressure/Temperature</c>, <c>SpeedOfSound</c> are fields, floats),
-/// <c>AtmosphericMixture.ComputeSpeedOfSound(double)</c> (:43), <c>Vehicle.GetSurfaceVelocityCci()</c> (:3202, co-rotating
-/// air), <c>Celestial.GetCci2Cce()</c> via IParentBody (:51), <c>Vehicle.Body2Cce</c> (:569, Body and Asmb share axes),
+/// <c>AtmosphericMixture.ComputeSpeedOfSound(double)</c> (:43), <c>Vehicle.GetSurfaceVelocityCci()</c> (:3273, co-rotating
+/// air), <c>Celestial.GetCci2Cce()</c> via IParentBody (:50), <c>Vehicle.Body2Cce</c> (:629, Body and Asmb share axes),
 /// Brutal.Numerics <c>double3.Transform(double3, doubleQuat)</c> and <c>doubleQuat.Inverse</c>,
-/// <c>Vehicle.Situation</c> (:642) with <c>SituationEx.HasAnyContact</c>.</remarks>
+/// <c>Vehicle.Situation</c> (:702) with <c>SituationEx.HasAnyContact</c>.</remarks>
 internal static class FlightSampler
 {
     /// <summary>

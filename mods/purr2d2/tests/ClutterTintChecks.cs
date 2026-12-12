@@ -24,19 +24,22 @@ internal static class ClutterTintChecks
             for (uint low = 0; low < 4; low++)
             {
                 uint bits = (encoded & 0xffffc000u) | (low << 12);
-                int flags = ClutterSurfaceTint.Flags(0x1fff, bits);
+                int flags = ClutterSurfaceTint.Flags(0x3fff, bits);
                 uint packedColor = ClutterSurfaceTint.Color(source | (3u - low), bits);
-                if (((uint)flags & 0x1fffu) != 0x1fffu || ((uint)flags & ClutterSurfaceTint.Marker) == 0
-                    || (((uint)flags & 0xffffc000u) | ((packedColor & 3u) << 12)) != bits
+                // Independent of Decode: flag bits 15-31 carry float bits 14-30 (sign is always clear).
+                if (((uint)flags & 0x3fffu) != 0x3fffu || ((uint)flags & ClutterSurfaceTint.Marker) != 0x4000u
+                    || ((((uint)flags & 0xffff8000u) >> 1) | ((packedColor & 3u) << 12)) != bits
+                    || ClutterSurfaceTint.Decode((uint)flags, packedColor) != bits
                     || (packedColor & ~3u) != source)
                     throw new Exception("Tint payload changed native highlight flags, RGB10 color or durable luminosity precision.");
             }
             if (ClutterSurfaceTint.TryRead(id + "_cap", out _, out _) || ClutterSurfaceTint.TryRead("Ordinary" + id, out _, out _))
                 throw new Exception("Tint leaked into cap or ordinary model IDs.");
         }
-        for (uint flags = 0; flags <= 0x1fffu; flags++)
+        // KSA 6016 added native bit 13 (receives the vessel reflection probe); all fourteen native bits survive.
+        for (uint flags = 0; flags <= 0x3fffu; flags++)
             if ((flags & ClutterSurfaceTint.Marker) != 0
-                || ((uint)ClutterSurfaceTint.Flags((int)flags, restoredLuminosity) & 0x1fffu) != flags)
+                || ((uint)ClutterSurfaceTint.Flags((int)flags, restoredLuminosity) & 0x3fffu) != flags)
                 throw new Exception("Tint encoding changed a native highlight state or marked an ordinary state.");
         foreach (float invalid in new[] { 0f, -1, float.NaN, float.PositiveInfinity })
         {
@@ -67,7 +70,7 @@ internal static class ClutterTintChecks
             int added = rewritten.Length - sourceCode.Length;
             if (insertion < declaration.Length || added <= 0 || rewritten[..insertion] != sourceCode[..insertion]
                 || rewritten[(insertion + added)..] != sourceCode[insertion..]
-                || !rewritten.AsSpan(insertion, added).Contains("if ((inStateFlags & 0x2000u) != 0u)", StringComparison.Ordinal))
+                || !rewritten.AsSpan(insertion, added).Contains("if ((inStateFlags & 0x4000u) != 0u)", StringComparison.Ordinal))
                 throw new Exception("The clutter correction changed ordinary material, AORM, direct/ambient/punctual, frost or cap paths.");
             if (filename == "MeshIndirect.frag" && rewritten.IndexOf("// PURR_CLUTTER_TINT", StringComparison.Ordinal)
                 > rewritten.IndexOf("sampledColor = mix(sampledColor, frostDiffuse, frostStrength)", StringComparison.Ordinal))
@@ -98,12 +101,28 @@ internal static class ClutterTintChecks
             }
             File.WriteAllText(Path.Combine(output, filename), EnableIncludes(rewritten));
             bool refused = false;
-            try { ClutterSurfaceTint.RewriteShader(sourceCode.Replace("inStateFlags & (1u << 4)", "inStateFlags & (1u << 13)"), false); }
+            try { ClutterSurfaceTint.RewriteShader(sourceCode.Replace("inStateFlags & (1u << 4)", "inStateFlags & (1u << 14)"), false); }
             catch (InvalidDataException) { refused = true; }
             if (!refused) throw new Exception("Changed native state allocation did not fail closed.");
         }
         string prepass = File.ReadAllText(Path.Combine(nativeShaders, "Mesh", "MeshNormalIndirect.frag"));
-        File.WriteAllText(Path.Combine(output, "MeshNormalIndirect.frag"), EnableIncludes(ClutterFoliageSurface.RewriteShader(prepass, prepass: true)));
+        // KSA 6006+ deferred: the g-buffer pre-pass owns main-view albedo and lighting normal.
+        string tintedPrepass = ClutterSurfaceTint.RewriteShader(prepass, raytraced: false);
+        const string albedo = "vec3 sampledColor = gammaToLinear(texture(sampler2D(globalTextures[drawData.diffuseTextureIndex], textureSampler), inUv).xyz);";
+        if (!tintedPrepass.Contains(albedo + "\n\n#ifdef ENABLE_EMISSIVE", StringComparison.Ordinal)
+            || tintedPrepass.IndexOf("// PURR_CLUTTER_TINT", StringComparison.Ordinal)
+                > tintedPrepass.IndexOf("sampledColor = mix(sampledColor, frostDiffuse, frostStrength)", StringComparison.Ordinal)
+            || tintedPrepass.IndexOf("// PURR_CLUTTER_TINT", StringComparison.Ordinal)
+                > tintedPrepass.IndexOf("outColor[GBUFFER_ALBEDO_TARGET] = vec4(sampledColor, 1.0);", StringComparison.Ordinal))
+            throw new Exception("Clutter tint does not reach the deferred g-buffer albedo before native frost.");
+        string foliagePrepass = ClutterFoliageSurface.RewriteShader(tintedPrepass, prepass: true);
+        int customNormal = foliagePrepass.IndexOf("cross(dFdx(inWorldPosition), dFdy(inWorldPosition))", StringComparison.Ordinal);
+        if (customNormal < 0 || customNormal < foliagePrepass.LastIndexOf("worldNormal = getNormalFromMap_ShaderX", StringComparison.Ordinal)
+            || customNormal > foliagePrepass.IndexOf("rough = SpecularAaRoughness(worldNormal, rough);", StringComparison.Ordinal)
+            || !foliagePrepass.Contains("drawData.tfiTextureIndex >= 0 && !purrFoliage(drawData)", StringComparison.Ordinal)
+            || !foliagePrepass.Contains("purrClipFoliage(drawData)", StringComparison.Ordinal))
+            throw new Exception("Deferred foliage normal, opacity or native thin-film isolation was lost.");
+        File.WriteAllText(Path.Combine(output, "MeshNormalIndirect.frag"), EnableIncludes(foliagePrepass));
         bool changedPrepassRefused = false;
         try { ClutterFoliageSurface.RewriteShader(prepass.Replace("emissiveTextureIndex", "changedTextureIndex"), prepass: true); }
         catch (InvalidDataException) { changedPrepassRefused = true; }
@@ -123,7 +142,7 @@ internal static class ClutterTintChecks
             if (!refused) throw new Exception("Changed shadow instance flags did not fail closed.");
         }
         File.WriteAllText(Path.Combine(output, "MeshIndirect.vert"), EnableIncludes(File.ReadAllText(Path.Combine(nativeShaders, "Mesh", "MeshIndirect.vert"))));
-        Console.WriteLine("PASS: exact native RGB10 tint, all thirteen native flags/caps preserved, 1000 durable luminosities within 0.05% and all split payload bits exact, foliage opacity/thickness descriptor round trips, fail-closed native color/pre-pass rewrites.");
+        Console.WriteLine("PASS: exact native RGB10 tint, all fourteen native flags/caps preserved, 1000 durable luminosities within 0.05% and all split payload bits exact, foliage opacity/thickness descriptor round trips, tinted deferred g-buffer albedo, fail-closed native color/pre-pass rewrites.");
     }
     private static string EnableIncludes(string source) => System.Text.RegularExpressions.Regex.Replace(source,
         @"#version (\d+)", "#version $1\n#extension GL_GOOGLE_include_directive : require");

@@ -1,11 +1,35 @@
 ---
 type: Game Integration Scope
 title: "Planetary rings — rocky-mcrock-face"
-description: "All reflected members, struct layouts and shaders Rocky/Bloomin depend on are present and unchanged, so there is no compile or reflection break; the risks come from 5916 runtime system switching."
+description: "Rocky McRock Face and Bloomin Onion ring seams; every reflected member and struct is present and unchanged at KSA 6067, and the risks remain 5916 runtime system switching."
 tags: [unscience, scope, game-integration, rings]
 ---
 
 # Planetary rings — rocky-mcrock-face
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No code change. Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
+review: [ksa-6067-compatibility.md](../ksa-6067-compatibility.md). Every reflected member is present with the
+same type (NEW): `ModLibrary.AllFiles/AllMaterials/AllGltfs/AllMeshes` (`ModLibrary.cs:71,73,77,79`),
+`TextureReference.TextureAsset` auto-prop (`TextureReference.cs:71`), `MeshReference.HostPrimitives` auto-prop
+(`MeshReference.cs:44`), `DistantSphereRenderer._material` (`:29`; ring bake `:120-125`),
+`PlanetTransparenciesRenderer._ringsRenderer/_ringRendererCreated/_anyRings` (`:41,47,71`; ctor `_anyRings =
+PopulatePlanets()` `:133`), `Program._planetTransparenciesRenderer` (`Program.cs:187`) and
+`StaticCelestial._distantRenderer` (`StaticCelestial.cs:8`). `Ksa5801Checks` pins this set and passes against
+the 6067 `KSA.dll`. `DistantSphereRenderer.cs`, `DistantSphereMaterialData.cs`, `PlanetTransparenciesRenderer.cs`
+and `PlanetaryRingsReference.cs` are byte-identical.
+- **Changed, compatible.** `MeshReference` split device-mesh creation into `CreateDeviceMeshes()` and added
+  `AddToInterleavedBuffers()`; Rocky's clone (`RingMeshFactory`) sets `Interleaved = false` and uploads through
+  `Bind`, so neither path runs for it. `TextureReference` only gained `EmptyZeroCubemap`.
+  `PlanetaryRingsRenderer` adds an impostor-count push-constant field and one more uint in its counter buffer,
+  both inside the native rings pass. `AstronomicalTemplate.RingsReference` is now `AstronomicalTemplate.cs:16`.
+- **5999/6000 terrain and atmosphere moves and 6036 `CopyOnWriteList` orbiting-children lists** do not touch
+  Rocky/Bloomin: they enumerate `Universe.CurrentSystem.All` and never mutate those lists. The 5916
+  cross-system risks (F2/F3 below) are unchanged.
+
+Verified offline: Release build 0 warnings / 0 errors and all 22 game-free suites pass against 6067. In-game
+acceptance (Rocky swap and Bloomin bands, including the distant-sphere band) is pending.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -221,8 +245,9 @@ See [upgrade evidence and acceptance](../plans/KSA_5438_UPGRADE.md). Older table
 
 Scope for **rocky-mcrock-face** (`rocky-mcrock-face.lib`, bundled in the unscience supermod), which
 swaps the meshes and textures of KSA's planetary ring system (Saturn's rock field + 2D band) at
-runtime. Written against KSA build **2026.8.22.5348**; re-verified against **2026.9.7.5402**, **2026.9.10.5438**
-and **2026.9.22.5482** (see the top sections).
+runtime. Written against KSA build **2026.8.22.5348**; re-verified against **2026.9.7.5402**, **2026.9.10.5438**,
+**2026.9.22.5482** and, most recently, **2026.12.7.6067** (see the top sections; the 6067 section carries
+6067 line numbers for the reflected members).
 
 **Versions compared**
 - Current: NEW = `2026.9.22.5482`, OLD = `2026.9.10.5438` (top section). Catalog baseline below:
@@ -344,7 +369,7 @@ Decomp paths relative to `~/repos/meow-sci/ksa-game-assemblies/current/decomp` (
 | 5 | `MeshFileReference.{Get() : MeshFileReference, Mesh : MeshReference?}` — **`Mesh` is the swap slot** | direct API | `KSA/MeshFileReference.cs:15,28` | `RingSwapController.{Apply,Restore}` | OK |
 | 6 | `PbrMaterialReference.{DiffuseReference : TextureReference?, NormalReference : TexturePowerReference?, PBRMap : TextureReference?}` (public fields) | direct API | `KSA/PbrMaterialReference.cs:10-17` | `RingSwapController` | OK |
 | 7 | `MeshReference` — public `Id/Simple/Interleaved/PrimitiveCount/BoundingSphereRadius` fields, `HostPrimitives`/`DevicePrimitives` get-only props, `DeviceMesh => DevicePrimitives[0]`, `Bind(Renderer, StagingPool)`, `Dispose()` | direct API | `KSA/MeshReference.cs:17-58,120,145` | `RingMeshFactory`, `RingAssetCatalog` | OK — **multi-primitive shape is new @5348** (`DevicePrimitives[]` replaced the old single `DeviceMesh` field) |
-| 8 | `MeshReference.<HostPrimitives>k__BackingField : MeshAsset[]` (auto-prop backing field) | **reflection (string)** | `KSA/MeshReference.cs:40` | `RingMeshFactory` static field lookup — null-checked; Apply fails with a UI error, never crashes | OK |
+| 8 | `MeshReference.<HostPrimitives>k__BackingField : MeshAsset[]` (auto-prop backing field) | **reflection (string)** | `KSA/MeshReference.cs:44` @6067 (`:40` @5402) | `RingMeshFactory` static field lookup — null-checked; Apply fails with a UI error, never crashes | OK |
 | 9 | `ModLibrary.AllMeshes : SerializedCollection<MeshReference>` / `ModLibrary.AllFiles : SerializedCollection<FileReference>` / `ModLibrary.AllGltfs : SerializedCollection<Gltf2Reference>` (internal static fields) | **reflection (string)** | `KSA/ModLibrary.cs:80,68,76` | `RingAssetCatalog.Collection<T>` — AllMeshes/AllFiles/AllGltfs by name string (on the string-reflection watchlist; pebbles `ClutterAssets` reflects the same three names) | OK |
 | 9b | `Gltf2Reference.{Id, Source : FileReference?}` + `FileReference.ModPath` · `GltfUtility.LoadModel(string) : Gltf` + `Gltf.Meshes[].Name` (JSON-only parse for the catalog) · `GltfLoader(string)` ctor + `MeshReference.Load(GltfLoader, int mesh, createDeviceMesh: false)` (conversion — the exact import `MeshFileReference.DoLoad` runs for the stock ring rocks; skinned meshes import in bind pose) | direct API | `KSA/Gltf2Reference.cs:10`; `KSA/FileReference.cs:24`; `Brutal.GltfApi/GltfUtility.cs:38`, `GltfLoader.cs:23`; `KSA/MeshReference.cs:76` | `RingAssetCatalog.RefreshGltfMeshes`, `RingMeshFactory.GetRingUsableFromGltf` — makes character/MMU/helmet meshes (the glTF-file pipeline, never in `AllMeshes`) selectable | OK |
 | 9c | `DeviceMeshInterleaved.IndexCount` (public field) · `SimpleVkMesh.IndexCount` | direct API | `KSA/DeviceMeshInterleaved.cs:117`; `RenderCore.Mesh/SimpleVkMesh.cs:26` | `RingAssetCatalog.GetMeshIndexCount`, `RingMeshFactory.GetConvertedIndexCount` — UI triangle-cost readout only | OK |
@@ -367,7 +392,7 @@ are deliberately not persisted; a game restart is back to stock).
 Scope for **bloomin-onion** (`bloomin-onion.lib`, bundled in the unscience supermod), which builds
 brand-new `PlanetaryRingsReference` trees at runtime and puts them on any celestial. Written against
 KSA build **2026.8.22.5348**, re-verified against **2026.9.7.5402** (same NEW/OLD roots as above), then
-**5438** and **5482** (top sections; the 5482 distant-sphere `_material` fix and atmosphere consumer).
+**5438**, **5482** and **6067** (top sections; the 5482 distant-sphere `_material` fix and atmosphere consumer).
 Shares rocky-mcrock-face's catalog + mesh conversion (touchpoints #7-#11
 above apply unchanged; bloomin-onion's own rows are numbered B1+ below).
 

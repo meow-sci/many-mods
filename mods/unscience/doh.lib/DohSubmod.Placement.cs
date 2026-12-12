@@ -100,7 +100,7 @@ public sealed partial class DohSubmod
             _placementPreview = target;
             _placementValid = target.IsClear();
             _placementHint = _placementValid
-                ? $"Spawn on {target.Description} — left-click (Esc/right-click cancels)."
+                ? $"Click to spawn on {target.Description}. Esc or right-click cancels."
                 : "Blocked: the kitten capsule would collide. Choose a clearer spot.";
             return target;
         }

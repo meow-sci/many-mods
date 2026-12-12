@@ -84,8 +84,6 @@ internal sealed unsafe class DecalRenderer : IDisposable
     private readonly DescriptorSetLayoutEx _depthSetLayout;
     private readonly DescriptorPoolEx _depthPool;
     private readonly VkDescriptorSet[] _depthSets;
-    private MultiRenderTarget? _normalSource;
-    private RenderImage? _normalImage;
     private readonly VkPipelineLayout _pipelineLayout;
     private readonly VkPipeline _pipeline;
     private readonly BufferEx _vertexBuffer;
@@ -397,16 +395,14 @@ internal sealed unsafe class DecalRenderer : IDisposable
         if (target.DepthImage is not { } depthImage || target.ColorImage is not { } colorImage)
             return;
 
-        if (Program.Instance?.PrePassRenderer?.OpaquePrePassData.Target is not { } prePass)
+        // The opaque pre-pass is the g-buffer pass since KSA 6006/6035: its own targets are normals, PBR and albedo
+        // (PrePassRenderer._opaqueColorFormats), and NormalTextureForSampling is the first, the single-sample normal
+        // image (the MSAA attachment's in-pass resolve). A cheap property read since 5990; PrePassRenderer.Rebuild
+        // (a resize) replaces the image, so it is read every frame, never kept.
+        if (Program.Instance?.PrePassRenderer?.OpaquePrePassData is not { } prePass)
             return;
-        // NormalTextureForSampling builds a new array on every call (MultiRenderTarget.ColorImage), so the image is
-        // looked up once per pre-pass target (the game rebuilds the target on a resize).
-        if (!ReferenceEquals(prePass, _normalSource) || _normalImage is null)
-        {
-            _normalImage = Program.Instance.PrePassRenderer.OpaquePrePassData.NormalTextureForSampling;
-            _normalSource = prePass;
-        }
-        var normalImage = _normalImage;
+        if (prePass.NormalTextureForSampling is not { } normalImage)
+            return;
 
         UpdateDepthDescriptor(depthImage, normalImage, out var depthSet);
 
@@ -454,7 +450,8 @@ internal sealed unsafe class DecalRenderer : IDisposable
                     new ReadOnlySpan<VkDescriptorSet>(ref bindlessSet), default(Span<ByteSize32>));
             }
 
-            // The sets KSA lights its parts with in the main viewport (PartModelRenderer does the same).
+            // The sets KSA lights its parts with in the main viewport (PbrMaterialRenderer, the deferred pass since
+            // KSA 6042, binds the same CSM, AO and light-system sets).
             var shadows = Program.GetCSMSystem();
             var shadowSet = shadows.DescriptorSet;
             var shadowOffset = (ByteSize32)(shadows.DescriptorDynamicOffset ?? ByteSize.Zero);
@@ -548,9 +545,15 @@ internal sealed unsafe class DecalRenderer : IDisposable
             : 0u;
         set = _depthSets[slot];
 
+        // The main depth is D32S8 since KSA 6035. Its default ImageView is depth-only (RenderImage strips the stencil
+        // aspect from the view since 6035; a combined view cannot be sampled), and the DepthSampledReadF barrier in
+        // RecordPass leaves it in the layout RenderImage normalises that preset to: DepthStencilReadOnlyOptimal with a
+        // stencil aspect, DepthReadOnlyOptimal without. Name exactly that layout rather than lean on layout matching.
         var imageInfo = new VkDescriptorImageInfo
         {
-            ImageLayout = VkImageLayout.DepthReadOnlyOptimal,
+            ImageLayout = depthImage.HasStencil
+                ? VkImageLayout.DepthStencilReadOnlyOptimal
+                : VkImageLayout.DepthReadOnlyOptimal,
             ImageView = depthImage.ImageView,
             Sampler = Program.PointClampedSampler,
         };

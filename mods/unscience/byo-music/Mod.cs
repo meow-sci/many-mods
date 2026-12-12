@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.ByoMusicLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.ByoMusic;
 
@@ -49,8 +49,7 @@ public class Mod
         {
             if (!_isInitialized || _isDisposed) return;
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _windowVisible = !_windowVisible;
-            if (_windowVisible) RenderWindow();
-            _submod.RenderFloatingWindows();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -71,13 +70,5 @@ public class Mod
         {
             Console.WriteLine($"byo-music: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(450, 500), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("BYO Music###byo-music", ref _windowVisible))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }

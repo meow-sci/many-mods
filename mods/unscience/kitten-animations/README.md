@@ -143,7 +143,7 @@ references while retaining settings; the exact ID returning or an avatar replace
 |---|---|
 | `TargetSection` | filterable live-EVA-kitten selector; automatic controlled-kitten mode or stable explicit id |
 | `PlaybackSection` | live locomotion readout; override on/off, restart, freeze, clear; blend time and playback-rate multiplier |
-| `AnimationLibrarySection` | one collapsible group per catalog group, one button per clip, active clip highlighted, tooltip shows asset id + length |
+| `AnimationLibrarySection` | one folding section per catalog group, one button per clip, active clip highlighted, tooltip shows asset id + length |
 | `ExpressionSection` | variant selector, five triggers + clear, strength/ease-in/hold/ease-out drag fields (type-to-exceed), latch, live status |
 | `StrengthSection` | per-processor override checkbox + slider, plus a live weight readout |
 | `TuningSection` | animation-facing `KittenLocomotionTuning.Current` fields, scoped reset, live and derived blend weights |
@@ -151,7 +151,7 @@ references while retaining settings; the exact ID returning or an avatar replace
 ## UI (`Mod.cs`)
 
 Standalone: **F11** toggles a `Kitten Animations` window that hosts the submod content. Embedded in
-unscience under its own collapsible header. Selecting a target never changes game control or moves
+unscience as a page with four tabs. Selecting a target never changes game control or moves
 the camera. If an explicit target boards or despawns, its id remains selected and is shown as
 unavailable until it returns to EVA or another target is chosen.
 
@@ -195,7 +195,7 @@ Vanilla saves/new scenes and unload release all old processors and overrides. Se
 
 ## Dependencies
 
-- **MeowSci.KsaAbstractions** — `VehicleProvider`, `ReflectionHelpers`, `ISubmod`, `SubmodUI`,
+- **MeowSci.KsaAbstractions** — `VehicleProvider`, `ReflectionHelpers`, `ISubmod`, `SubmodPage`,
   `HotkeyGuard`
 - **Lib.Harmony** — the `UpdateAnimation` prefix
 - **KSA game** — `KittenEva`, `KittenRenderable`, `CharacterAvatar`, `AnimatedRenderable`,

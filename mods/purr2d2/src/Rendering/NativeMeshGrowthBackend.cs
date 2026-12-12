@@ -33,7 +33,8 @@ internal sealed class NativeMeshGrowthBackend : IMeshGrowthBackend<BufferEx>, ID
         ValidateBuffer(Vertex, plan.Vertices.OldBytes, DeviceMeshInterleaved.Shared.RunningVertexBufferSize, false);
         ValidateBuffer(Index, plan.Indices.OldBytes, DeviceMeshInterleaved.Shared.RunningIndexBufferSize, true);
         _raytrace = RaytraceBindings.Capture(Vertex, Index);
-        ValidateDeviceLimits(plan, _raytrace != null);
+        ValidateDeviceLimits(plan, (Vertex.Usage & VkBufferUsageFlags.StorageBufferBit) != 0
+            || (Index.Usage & VkBufferUsageFlags.StorageBufferBit) != 0);
         UncertainBuffers.EnsureCapacity(UncertainBuffers.Count + 2);
         _queues = new(_renderer);
         try { _renderer.Device.WaitIdle(); }
@@ -47,13 +48,15 @@ internal sealed class NativeMeshGrowthBackend : IMeshGrowthBackend<BufferEx>, ID
         if (buffer.IsNull() || (ulong)buffer.BufferSize != bytes || highWater != bytes
             || buffer.BindOffset != ByteSize.Zero || (buffer.Usage & required) != required)
             throw new NotSupportedException("Shared native mesh buffer sizes, offsets or allocation counters changed; existing meshes were retained.");
-        var rt = VkBufferUsageFlags.StorageBufferBit | VkBufferUsageFlags.ShaderDeviceAddressBit
-            | VkBufferUsageFlags.AccelerationStructureBuildInputReadOnlyBitKHR;
+        // KSA 6005+ creates both shared buffers with StorageBufferBit even without
+        // raytracing (AeroVoxelizer binds them as storage buffers); only the
+        // device-address/AS-input flags identify the RaytraceAllocator path.
+        var rt = VkBufferUsageFlags.ShaderDeviceAddressBit | VkBufferUsageFlags.AccelerationStructureBuildInputReadOnlyBitKHR;
         if ((buffer.Usage & rt) != 0 && buffer.Allocator is not RaytraceAllocator)
             throw new NotSupportedException("The shared raytracing buffer allocator changed; its device-address allocation flags cannot be preserved safely.");
     }
 
-    private unsafe void ValidateDeviceLimits(SliceMeshGrowthPlan plan, bool raytracing)
+    private unsafe void ValidateDeviceLimits(SliceMeshGrowthPlan plan, bool storage)
     {
         var properties = _renderer.PhysicalDevice.GetProperties();
         var allocation = new VkPhysicalDeviceMaintenance3Properties();
@@ -67,10 +70,11 @@ internal sealed class NativeMeshGrowthBackend : IMeshGrowthBackend<BufferEx>, ID
         if (allocation.MaxMemoryAllocationSize.Value == 0 || largest > allocation.MaxMemoryAllocationSize.Value
             || (hasMaintenance4 && (buffer.MaxBufferSize.Value == 0 || largest > buffer.MaxBufferSize.Value)))
             throw new NotSupportedException("The requested shared mesh buffers exceed this device's buffer/allocation size limit.");
-        // The native RT descriptors bind the complete shared buffers with WHOLE_SIZE.
+        // Native RT descriptors and (KSA 6005+) the AeroVoxelizer descriptor bind the
+        // complete shared buffers as storage buffers with WHOLE_SIZE.
         uint storageLimit = unchecked((uint)properties.Limits.MaxStorageBufferRange);
-        if (raytracing && largest > storageLimit)
-            throw new NotSupportedException("The requested shared mesh buffers exceed this device's raytracing storage-buffer range limit.");
+        if (storage && largest > storageLimit)
+            throw new NotSupportedException("The requested shared mesh buffers exceed this device's storage-buffer range limit.");
     }
 
     public BufferEx Allocate(bool index, uint bytes)

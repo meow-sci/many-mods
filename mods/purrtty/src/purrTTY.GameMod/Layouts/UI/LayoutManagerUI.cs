@@ -1,34 +1,28 @@
 using Brutal.ImGuiApi;
+using KSA;
+using MeowSci.Ui;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Layouts;
 using purrTTY.GameMod.UI;
-using float2 = Brutal.Numerics.float2;
 
 namespace purrTTY.GameMod.Layouts.UI;
 
 /// <summary>
-///     The "Layouts…" dialog: a non-modal, movable window listing saved layouts
-///     (Load / Edit / Tear down / Delete), a "Save current as…" form that captures the
-///     live terminals, and an editor for a saved layout (rename it, and per terminal:
-///     rename, retheme, set the startup command, grid/anchor/geometry, or remove). All
-///     actions are user-initiated; nothing is applied automatically. Mirrors the
-///     conventions of <see cref="InWorld.UI.InWorldManagerUI"/>.
+///     The Layouts window in the game's console style (MSC-PLY): the saved layouts, each with Load, Edit, Tear Down
+///     and Delete; "Save Current" to capture the live terminals; and an editor for a saved layout (rename it, and per
+///     terminal: rename, retheme, set the startup command, grid, anchor or geometry, or remove it). Nothing is applied
+///     until the player asks; results show in the footer.
 /// </summary>
 public sealed class LayoutManagerUI
 {
-    private const string WindowId = "Layouts##purrtty_layout_manager";
-    private const float DialogWidth = 580f;
-
     private readonly LayoutManager _manager;
-
-    private bool _visible;
-    private bool _requestFocus;
+    private readonly ConsoleDialog _dialog = new("layouts", "purrTTY.Layouts", "LAYOUTS", "MSC-PLY", 30f, 36f, 0.34f, 0.12f);
 
     // "Save current as…" form.
     private readonly ImInputString _saveName = new(64);
     private readonly ImInputString _saveDescription = new(256);
 
-    // Result banner after a load/save.
+    // Result line in the footer after a load, save or delete.
     private string? _banner;
     private bool _bannerWarn;
 
@@ -49,11 +43,13 @@ public sealed class LayoutManagerUI
 
     public LayoutManagerUI(LayoutManager manager) => _manager = manager;
 
+    /// <summary>The dialog's shell (for <c>purrtty.dialogs</c>).</summary>
+    internal ConsoleDialog Dialog => _dialog;
+
     /// <summary>Shows (and brings to front) the dialog from the menu.</summary>
     public void RequestOpen()
     {
-        _visible = true;
-        _requestFocus = true;
+        _dialog.Open();
         _editLayout = null;
         _editingEntryIndex = -1;
         _editError = null;
@@ -62,45 +58,30 @@ public sealed class LayoutManagerUI
     /// <summary>Draws the dialog every frame from the main context; a no-op while hidden.</summary>
     public void Draw()
     {
-        if (!_visible)
+        _dialog.ContextTag = _editLayout != null ? _editOriginalName : null;
+        if (!_dialog.Begin())
         {
             return;
         }
 
-        if (_requestFocus)
+        try
         {
-            _requestFocus = false;
-            ImGui.SetNextWindowFocus();
+            if (_editLayout != null)
+            {
+                DrawEditView();
+            }
+            else
+            {
+                DrawListView();
+            }
+        }
+        finally
+        {
+            _dialog.EndBody();
         }
 
-        ImGui.SetNextWindowSize(new float2(DialogWidth, 560f), ImGuiCond.FirstUseEver);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(16f, 16f));
-        bool open = ImGui.Begin(WindowId, ref _visible, ImGuiWindowFlags.None);
-        ImGui.PopStyleVar();
-
-        if (!open)
-        {
-            ImGui.End();
-            return;
-        }
-
-        if (_editLayout != null)
-        {
-            DrawEditView();
-        }
-        else
-        {
-            DrawListView();
-        }
-
-        ImGui.Spacing();
-        ImGui.Separator();
-        if (ImGui.Button(" Close ##layout_close", new float2(-1f, 0f)))
-        {
-            _visible = false;
-        }
-
-        ImGui.End();
+        _dialog.Footer(_banner ?? (_editLayout != null ? "Edits the saved file only" : null), _bannerWarn);
+        _dialog.End();
     }
 
     // ---- List view: saved layouts + save-current ----
@@ -108,90 +89,88 @@ public sealed class LayoutManagerUI
     private void DrawListView()
     {
         var names = _manager.Catalog.All();
-        ImGui.SeparatorText($"Saved Layouts ( {names.Count} )");
+        ConsoleUi.Section($"Saved Layouts ({names.Count})", first: true);
 
         if (names.Count == 0)
         {
-            ImGui.TextDisabled("None yet — set up some terminals and use \"Save current as…\" below.");
+            ConsoleUi.Hint("None yet. Set up some terminals, then save them below.");
         }
 
         for (int i = 0; i < names.Count; i++)
         {
             string name = names[i];
             bool loaded = _manager.IsLoaded(name);
+            if (i > 0)
+            {
+                ConsoleUi.Gap();
+            }
 
-            ImGui.Text(loaded ? $"{name}   [loaded]" : name);
-
-            if (ImGui.Button($" Load ##layout_load_{i}"))
+            ConsoleUi.Readout(name, loaded ? "loaded" : "saved");
+            float column = ConsoleUi.ButtonColumn(4);
+            if (ConsoleUi.Button("Load", column, ConsoleButton.Primary, $"layout-load-{i}"))
             {
                 SetBanner(_manager.Apply(name));
             }
 
-            ImGui.SameLine(0, 8);
-            if (ImGui.Button($" Edit ##layout_editbtn_{i}"))
+            _dialog.TrackLast($"Load{i}");
+            _dialog.TrackLast("Load_" + PointKey(name)); // by name too, for scenarios
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("Edit", column, id: $"layout-edit-{i}"))
             {
                 BeginEdit(name);
                 return; // switched to edit view
             }
 
-            ImGui.SameLine(0, 8);
-            if (loaded)
-            {
-                if (ImGuiWidgets.DestructiveButton($" Tear down ##layout_td_{i}"))
-                {
-                    int removed = _manager.TeardownSet(name);
-                    _banner = $"Tore down {removed} terminal(s) from '{name}'.";
-                    _bannerWarn = false;
-                }
-            }
-            else
+            _dialog.TrackLast($"Edit{i}");
+            ConsoleUi.SameLine();
+            if (!loaded)
             {
                 ImGui.BeginDisabled();
-                ImGui.Button($" Tear down ##layout_td_{i}");
+            }
+
+            if (ConsoleUi.Button("Tear Down", column, ConsoleButton.Danger, $"layout-teardown-{i}") && loaded)
+            {
+                int removed = _manager.TeardownSet(name);
+                _banner = $"Closed {removed} terminal(s) of '{name}'.";
+                _bannerWarn = false;
+            }
+
+            _dialog.TrackLast($"TearDown{i}");
+            ConsoleWidgets.ItemTooltip("Closes the terminals this layout opened.");
+            if (!loaded)
+            {
                 ImGui.EndDisabled();
             }
 
-            ImGui.SameLine(0, 8);
-            if (ImGuiWidgets.DestructiveButton($" Delete ##layout_del_{i}"))
+            ConsoleUi.SameLine();
+            bool delete = ConsoleUi.Button("Delete", column, ConsoleButton.Danger, $"layout-delete-{i}");
+            _dialog.TrackLast($"Delete{i}");
+            _dialog.TrackLast("Delete_" + PointKey(name));
+            if (delete)
             {
                 _manager.Catalog.Delete(name);
-                _banner = $"Deleted layout '{name}'." + (loaded ? " (its live terminals were left running.)" : string.Empty);
+                _banner = $"Deleted layout '{name}'." + (loaded ? " Its terminals stay open." : string.Empty);
                 _bannerWarn = false;
                 break; // names list changed
             }
 
-            ImGui.Spacing();
+            ConsoleWidgets.ItemTooltip("Deletes the saved file. Open terminals stay open.");
         }
 
-        if (_banner != null)
-        {
-            ImGui.Spacing();
-            ImGui.TextColored(_bannerWarn ? ImGuiWidgets.WarningColor : ImGuiWidgets.SuccessColor, _banner);
-        }
-
-        ImGui.Spacing();
-        ImGui.SeparatorText("Save current as…");
-
-        if (ImGuiWidgets.BeginFormTable("##layout_save"))
-        {
-            ImGuiWidgets.FormRow("Name");
-            ImGui.InputText("##layout_save_name", _saveName, ImGuiInputTextFlags.None);
-            _saveName.EvaluateLength();
-
-            ImGuiWidgets.FormRow("Description");
-            ImGui.InputText("##layout_save_desc", _saveDescription, ImGuiInputTextFlags.None);
-
-            ImGuiWidgets.EndFormTable();
-        }
+        ConsoleUi.Section("Save Current");
+        ConsoleUi.TextRow("Name", "layout-save-name", _saveName);
+        _dialog.TrackLast("SaveName");
+        ConsoleUi.TextRow("Description", "layout-save-desc", _saveDescription);
 
         string saveName = _saveName.ToString().Trim();
         bool canSave = saveName.Length > 0;
+        ConsoleUi.Gap();
         if (!canSave)
         {
             ImGui.BeginDisabled();
         }
 
-        if (ImGui.Button(" Save current terminals ##layout_savebtn", new float2(-1f, 0f)) && canSave)
+        if (ConsoleUi.Button("Save Open Terminals", ConsoleUi.FullWidth, ConsoleButton.Primary, "layout-save") && canSave)
         {
             bool overwrite = _manager.Catalog.Exists(saveName);
             _manager.CaptureCurrentAs(saveName, _saveDescription.ToString());
@@ -199,8 +178,10 @@ public sealed class LayoutManagerUI
             _bannerWarn = false;
             _saveName.Clear();
             _saveDescription.Clear();
+            _dialog.Refit();
         }
 
+        _dialog.TrackLast("Save");
         if (!canSave)
         {
             ImGui.EndDisabled();
@@ -208,8 +189,8 @@ public sealed class LayoutManagerUI
 
         if (canSave && _manager.Catalog.Exists(saveName))
         {
-            ImGui.Spacing();
-            ImGui.TextColored(ImGuiWidgets.WarningColor, $"A layout named '{saveName}' exists — saving overwrites it.");
+            ConsoleUi.Gap();
+            ConsoleUi.Warning($"Overwrites the layout '{saveName}'.");
         }
     }
 
@@ -217,8 +198,8 @@ public sealed class LayoutManagerUI
     {
         _bannerWarn = result.Skipped.Count > 0;
         _banner = result.Skipped.Count > 0
-            ? $"Loaded {result.Created}, skipped {result.Skipped.Count} (name collisions / failures) — see log."
-            : $"Loaded {result.Created} terminal(s).";
+            ? $"Opened {result.Created}, skipped {result.Skipped.Count} (see log)."
+            : $"Opened {result.Created} terminal(s).";
     }
 
     // ---- Edit view: a saved layout's header + entries ----
@@ -239,46 +220,51 @@ public sealed class LayoutManagerUI
         _editLayoutDesc.SetValue(layout.Header.Description ?? string.Empty);
         _editingEntryIndex = -1;
         _editError = null;
+        _dialog.Refit();
     }
 
     private void DrawEditView()
     {
         var layout = _editLayout!;
-        ImGui.SeparatorText($"Editing layout: {_editOriginalName}");
-        ImGui.TextDisabled("Edits the saved file only; live terminals are untouched until the layout is loaded again.");
+        ConsoleUi.Section("Layout", first: true);
+        ConsoleUi.TextRow("Name", "layout-edit-name", _editLayoutName);
+        ConsoleUi.TextRow("Description", "layout-edit-desc", _editLayoutDesc);
 
-        if (ImGuiWidgets.BeginFormTable("##layout_edit_hdr"))
-        {
-            ImGuiWidgets.FormRow("Layout name");
-            ImGui.InputText("##layout_edit_name", _editLayoutName, ImGuiInputTextFlags.None);
-            _editLayoutName.EvaluateLength();
-
-            ImGuiWidgets.FormRow("Description");
-            ImGui.InputText("##layout_edit_desc", _editLayoutDesc, ImGuiInputTextFlags.None);
-
-            ImGuiWidgets.EndFormTable();
-        }
-
-        ImGui.Spacing();
-        ImGui.SeparatorText($"Terminals ( {layout.Terminals.Count} )");
-
+        ConsoleUi.Section($"Terminals ({layout.Terminals.Count})");
         for (int i = 0; i < layout.Terminals.Count; i++)
         {
             var entry = layout.Terminals[i];
-            string kind = entry.Kind == TerminalKind.InWorld ? "in-world" : "window";
-            ImGui.Text($"{entry.Name}  ({kind})");
-
-            if (ImGui.Button($" Edit ##entry_edit_{i}"))
+            if (i > 0)
             {
-                BeginEntryEdit(i);
+                ConsoleUi.Gap();
             }
 
-            ImGui.SameLine(0, 8);
-            if (ImGuiWidgets.DestructiveButton($" Remove ##entry_rm_{i}"))
+            string kind = entry.Kind == TerminalKind.InWorld ? "in-world" : "window";
+            ConsoleUi.Readout(entry.Name, kind);
+            float column = ConsoleUi.ButtonColumn(2);
+            bool editing = _editingEntryIndex == i;
+            if (ConsoleUi.Button(editing ? "Done" : "Edit", column, editing ? ConsoleButton.Primary : ConsoleButton.Normal,
+                    $"layout-entry-edit-{i}"))
+            {
+                if (editing)
+                {
+                    ApplyEntryEdit(entry);
+                }
+                else
+                {
+                    BeginEntryEdit(i);
+                }
+
+                _dialog.Refit();
+            }
+
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("Remove", column, ConsoleButton.Danger, $"layout-entry-remove-{i}"))
             {
                 layout.Terminals.RemoveAt(i);
                 _editingEntryIndex = -1;
                 _editError = null;
+                _dialog.Refit();
                 break; // list changed
             }
 
@@ -286,31 +272,30 @@ public sealed class LayoutManagerUI
             {
                 DrawEntryForm(entry);
             }
-
-            ImGui.Spacing();
         }
 
         if (_editError != null)
         {
-            ImGui.TextColored(ImGuiWidgets.ErrorColor, _editError);
-            ImGui.Spacing();
+            ConsoleUi.Gap();
+            ConsoleUi.Error(_editError);
         }
 
-        float avail = ImGui.GetContentRegionAvail().X;
-        const float gap = 8f;
-        float buttonWidth = (avail - gap) / 2f;
-
-        if (ImGui.Button(" Save ##layout_edit_save", new float2(buttonWidth, 0f)))
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        float half = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("Save Layout", half, ConsoleButton.Primary, "layout-edit-save"))
         {
             SaveEdit();
         }
 
-        ImGui.SameLine(0, gap);
-        if (ImGui.Button(" Cancel ##layout_edit_cancel", new float2(buttonWidth, 0f)))
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("Cancel", half, id: "layout-edit-cancel"))
         {
             _editLayout = null;
             _editingEntryIndex = -1;
             _editError = null;
+            _dialog.Refit();
         }
     }
 
@@ -328,68 +313,46 @@ public sealed class LayoutManagerUI
 
     private void DrawEntryForm(TerminalEntry e)
     {
-        ImGui.Indent();
-        if (ImGuiWidgets.BeginFormTable($"##entry_form_{_editingEntryIndex}"))
+        ConsoleUi.Gap();
+        ConsoleUi.TextRow("Name", "layout-entry-name", _entryName);
+
+        string? theme = e.Theme;
+        if (DrawThemePicker("layout-entry-theme", ref theme))
         {
-            ImGuiWidgets.FormRow("Name");
-            ImGui.InputText("##entry_name", _entryName, ImGuiInputTextFlags.None);
-            _entryName.EvaluateLength();
-
-            ImGuiWidgets.FormRow("Theme");
-            string? theme = e.Theme;
-            if (DrawThemePicker("##entry_theme", ref theme))
-            {
-                e.Theme = theme;
-            }
-
-            ImGuiWidgets.FormRow("Startup command");
-            ImGui.InputText("##entry_startup", _entryStartup, ImGuiInputTextFlags.None);
-
-            if (e.Kind == TerminalKind.InWorld)
-            {
-                int cols = e.Cols ?? 100;
-                ImGuiWidgets.FormRow("Columns");
-                if (ImGui.DragInt("##entry_cols", ref cols, 0.5f, 8, 400, "%d"))
-                {
-                    e.Cols = cols;
-                }
-
-                int rows = e.Rows ?? 30;
-                ImGuiWidgets.FormRow("Rows");
-                if (ImGui.DragInt("##entry_rows", ref rows, 0.5f, 4, 200, "%d"))
-                {
-                    e.Rows = rows;
-                }
-
-                ImGuiWidgets.FormRow("Vehicle id");
-                ImGui.InputText("##entry_veh", _entryVehicle, ImGuiInputTextFlags.None);
-                ImGuiWidgets.FormRow("Part id");
-                ImGui.InputText("##entry_part", _entryPart, ImGuiInputTextFlags.None);
-                ImGuiWidgets.FormRow("Sub-part id");
-                ImGui.InputText("##entry_subpart", _entrySubPart, ImGuiInputTextFlags.None);
-            }
-            else
-            {
-                DragRow("Pos X (px)", "##entry_px", e.PosX ?? 0f, v => e.PosX = v, 1f, 0f, 8000f, "%.0f");
-                DragRow("Pos Y (px)", "##entry_py", e.PosY ?? 0f, v => e.PosY = v, 1f, 0f, 8000f, "%.0f");
-                DragRow("Width (px)", "##entry_w", e.Width ?? 880f, v => e.Width = v, 1f, 80f, 8000f, "%.0f");
-                DragRow("Height (px)", "##entry_h", e.Height ?? 520f, v => e.Height = v, 1f, 60f, 8000f, "%.0f");
-            }
-
-            ImGuiWidgets.EndFormTable();
+            e.Theme = theme;
         }
+
+        ConsoleUi.TextRow("Startup Command", "layout-entry-startup", _entryStartup, "Typed into the shell once it starts.");
 
         if (e.Kind == TerminalKind.InWorld)
         {
-            ImGui.TextDisabled("Tip: tune offset/rotation/size live in \"In-World Terminals…\", then re-save.");
-        }
+            int cols = e.Cols ?? 100;
+            if (ConsoleUi.DragIntRow("Columns", "layout-entry-cols", ref cols, 8, 400, 0.5f))
+            {
+                e.Cols = cols;
+            }
 
-        if (ImGui.Button(" Done ##entry_done", new float2(-1f, 0f)))
+            int rows = e.Rows ?? 30;
+            if (ConsoleUi.DragIntRow("Rows", "layout-entry-rows", ref rows, 4, 200, 0.5f))
+            {
+                e.Rows = rows;
+            }
+
+            ConsoleUi.TextRow("Vehicle", "layout-entry-vehicle", _entryVehicle, "Empty: the controlled vehicle.");
+            ConsoleUi.TextRow("Part", "layout-entry-part", _entryPart);
+            ConsoleUi.TextRow("Sub-Part", "layout-entry-subpart", _entrySubPart);
+            ConsoleUi.Gap();
+            ConsoleUi.Hint("Tune offset, rotation and size live in In-World Terminals, then save the layout again.");
+        }
+        else
         {
-            ApplyEntryEdit(e);
+            DragRow("Left", "layout-entry-x", e.PosX ?? 0f, v => e.PosX = v, 0f, 8000f);
+            DragRow("Top", "layout-entry-y", e.PosY ?? 0f, v => e.PosY = v, 0f, 8000f);
+            DragRow("Width", "layout-entry-w", e.Width ?? 880f, v => e.Width = v, 80f, 8000f);
+            DragRow("Height", "layout-entry-h", e.Height ?? 520f, v => e.Height = v, 60f, 8000f);
         }
 
-        ImGui.Unindent();
+        ConsoleUi.Gap();
     }
 
     private void ApplyEntryEdit(TerminalEntry e)
@@ -453,6 +416,7 @@ public sealed class LayoutManagerUI
 
         _banner = $"Saved layout '{newName}'.";
         _bannerWarn = false;
+        _dialog.Refit();
         _editLayout = null;
         _editingEntryIndex = -1;
         _editError = null;
@@ -471,7 +435,7 @@ public sealed class LayoutManagerUI
             items.Add((theme.Name, theme.Name));
         }
 
-        if (ImGuiWidgets.FilterCombo(id, selected ?? "(default)", _themeFilter, items, out string? picked) && picked != null)
+        if (ConsoleForms.FilterComboRow("Theme", id, selected ?? "(default)", _themeFilter, items, out string? picked) && picked != null)
         {
             selected = picked;
             return true;
@@ -480,11 +444,10 @@ public sealed class LayoutManagerUI
         return false;
     }
 
-    private static void DragRow(string label, string id, float value, Action<float> set, float speed, float min, float max, string format)
+    private static void DragRow(string label, string id, float value, Action<float> set, float min, float max)
     {
-        ImGuiWidgets.FormRow(label);
         float v = value;
-        if (ImGui.DragFloat(id, ref v, speed, min, max, format))
+        if (ConsoleUi.DragFloatRow(label, id, ref v, min, max, 1f, "%.0f", v.ToString("0") + " px"))
         {
             set(v);
         }
@@ -495,4 +458,7 @@ public sealed class LayoutManagerUI
         value = value.Trim();
         return value.Length == 0 ? null : value;
     }
+
+    // A layout name as a harness path member: letters and digits only.
+    private static string PointKey(string name) => new(name.Where(char.IsLetterOrDigit).ToArray());
 }

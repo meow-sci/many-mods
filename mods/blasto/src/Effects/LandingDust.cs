@@ -24,6 +24,9 @@ public sealed class LandingDust : IDisposable
     public double SizeMultiplier { get; set; } = 1;
     public double SpeedMultiplier { get; set; } = 1;
     public int ActiveEmitters => _owned.Count;
+    /// <summary>Dust bursts started since the mod loaded (diagnostics and the test harness).</summary>
+    public long EmittedTotal { get; private set; }
+    public bool Failed => _failed;
     public LandingDust(Action<string> log) => _log = log;
     public static void ValidateTuning(BlastSettings settings)
     {
@@ -87,6 +90,7 @@ public sealed class LandingDust : IDisposable
             var handle = emitter.CreateHandle();
             body.AddEmitter(handle);
             _owned.Add(new Owned(body, handle, epoch + 3.5, baseOpacity));
+            EmittedTotal++;
             _lastEmission[key] = epoch;
         }
         catch (Exception ex)

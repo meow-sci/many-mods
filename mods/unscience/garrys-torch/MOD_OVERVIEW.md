@@ -19,7 +19,7 @@ Per-weld pitch/yaw/roll (degrees) layered on top of the orientation captured at 
 Per-weld X/Y/Z scale factors applied to all parts (and sub-parts) of the source vehicle. KittenEva characters retain X in `CharacterAvatar.Core.Scale`; a narrow Harmony postfix corrects the private model-to-body matrix for independent Y and Z scaling.
 
 ### 5. ImGui Control Panel
-F11-toggled window listing all active welds with collapsible sections, plus an "Add New Weld" combo-box UI.
+F11-toggled window with the new-weld form (filterable dropdowns) and one folding section per active weld.
 
 ### 6. Auto-Unweld on Parent Mismatch
 If the source and target end up orbiting different parent bodies the weld is automatically removed to avoid nonsensical state.
@@ -34,7 +34,7 @@ If the source and target end up orbiting different parent bodies the weld is aut
 | `OnFullyLoaded()` | Initialises Harmony patches |
 | `OnAfterUi(dt)` | Per-frame loop: toggle window on F11 and render UI; weld physics uses the PrepareFrame hook |
 | `Unload()` | Unpatches Harmony, marks disposed |
-| `RenderWindow()` | Draws the ImGui window — active weld editors + new-weld combo UI |
+| `SubmodWindow.Render` | Draws the page of `GarrysTorchSubmod.RenderContent()` (new weld, welds) in a console window |
 | `InitiateWeld(source, target)` | Captures rotation offset and creates a `WeldEntry` |
 | `UpdateWeld(entry, stateTime)` → `bool` | Per-frame: computes new orbit + orientation for source from target + offsets, calls `Teleport`. Returns `false` on parent mismatch to trigger removal |
 | `RemoveWeld(entry)` | Resets source scale to `(1,1,1)` and removes the weld |

@@ -1,0 +1,17 @@
+// spacecat-spiff's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod").
+// It is merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod spacecat-spiff <command>, or any
+// command run inside mods/spacecat-spiff/. Relative paths are relative to this folder.
+// ksa-agent --mod spacecat-spiff launch --build, then ksa-agent --mod spacecat-spiff run <scenario> (docs/game-tests.md).
+// Bridge commands: src/Game/AgentCommands.cs. Test design: tests/game/vehicles/spiff-pod (no crew in the file;
+// spiff.eva seats a roster kitten and sends it out on EVA).
+{
+  "mods": [
+    { "id": "spacecat-spiff", "solution": "SpacecatSpiff.slnx" }
+  ],
+  "vehicles": ["tests/game/vehicles"],
+  // The render scenario counts draws skipped inside the kitten's own reflection probe (KSA 6016), which exist
+  // only when vessel cubemap reflections are on at startup; the game's default is off.
+  "settings": {
+    "graphics.vesselCubemapReflections": true
+  }
+}

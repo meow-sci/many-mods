@@ -5,6 +5,7 @@ using Purr2D2.Slicing;
 using Purr2D2.Core;
 using StarMap.API;
 using MeowSci.ModRuntime;
+using MeowSci.ModsMenu;
 
 namespace Purr2D2;
 
@@ -50,13 +51,14 @@ public sealed class Mod
             _runtime = new SaberRuntime(_directory);
             _runtime.Initialize(_harmony);
             SliceJitWarmup.Start(); // Patches are installed; compile the cold native path off-thread.
-            Console.WriteLine("[purr2d2] Ready. Enable from the Purr2D2 game menu to show the overlay.");
+            Console.WriteLine("[purr2d2] Ready. Enable from Mods > purr2d2 to show the overlay.");
         }
         catch (Exception ex)
         {
             SaberRuntime.Report("Initialization failed", ex);
             _runtime?.SetInitializationFault(ex.Message);
             SliceWorkerHooks.Uninstall();
+            ModsMenu.Uninstall();
             _harmony?.UnpatchAll(_harmony.Id);
         }
     }
@@ -76,6 +78,7 @@ public sealed class Mod
             ClutterTintShader.Remove();
             GameHooks.Runtime = null;
             SliceWorkerHooks.Uninstall();
+            ModsMenu.Uninstall();
             _harmony?.UnpatchAll(_harmony.Id);
             _runtime = null;
             _harmony = null;

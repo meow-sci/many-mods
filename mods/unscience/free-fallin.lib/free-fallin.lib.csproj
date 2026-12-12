@@ -17,4 +17,9 @@
     <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Ktx;Brutal.ShaderC;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Planet.Core;Planet.Render.Core;KSA" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The harness commands in the shipped entry assembly (unscience/AgentCommands*.cs) drive this panel's internals. -->
+    <InternalsVisibleTo Include="MeowSci.Unscience" />
+  </ItemGroup>
+
 </Project>

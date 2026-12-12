@@ -28,7 +28,7 @@ killed by any `vehicle.spawn replace` of a crewed vessel in an earlier run), for
 | `floaty.view` | `floaty`, `every`, `keepAwake`, `window`, `indicator`, `size` | Sets the switches, the window's indicator, its Size slider (clamped to 0.1 to 3) and its visibility. |
 | `floaty.light` | `on`, `intensity`, `color`, `reset` | Sets the Floaty cabins' light and returns `on`, `intensity`, `color`, `lights` (room lights following it) and `modules`: every light module of every Floaty vessel (part, type, active, intensity, range, color, disableInIva). Also in `floaty.state` as `light`. |
 | `floaty.crew` | `vehicle`, `count` | Seats roster kittens (or new ones) in the empty seats of the vessel named (any vessel, a stock pod too) or the window's Floaty pod, as the game's crew assignment does, and returns `seated`, `results` and each seat's kitten. `vehicle.spawn` makes the pod uncrewed; the kitten colliders are there whether or not anyone sits in them. |
-| `floaty.puff` | `vehicle`, `direction`, `seconds`, `stop` | Fires the vessel's RCS as a held puff button does (`forward`, `back`, `up`, `down`, `left`, `right`; `seconds` default 0.5, at most 10), or stops it; returns `available`, `hasRcs`, `firing`, `direction`, `flag`, `puffs`, `firedSteps`, `problem`, the flight computer's `rcsMode` and `manualThrustMode`, the player's `heldFlags` and `workerFlags` (what the last physics step read). |
+| `floaty.puff` | `vehicle`, `direction`, `seconds`, `stop` | Fires the vessel's RCS as a held puff button does (`forward`, `back`, `up`, `down`, `left`, `right`; `seconds` default 0.5, at most 10), or stops it; returns `available`, `hasRcs`, `canTranslate` (false while the comms rules lock translation out), `authority` (`Vehicle.Authority`), `firing`, `direction`, `flag`, `puffs`, `firedSteps`, `problem`, the flight computer's `rcsMode` and `manualThrustMode`, the player's `heldFlags` and `workerFlags` (what the last physics step read). |
 | `floaty.view.cabin` | `vehicle`, `show`, `view`, `next`, `previous`, `at`, `look`, `up` | Opens (`show` true, on `vehicle` or the window's target) or closes the cabin view window, picks a vantage point (1 to 10) or steps through them, or looks from `at` at `look` (pod frame, until the next pick) to try a new one, or sets the drag-to-look turn (`yaw` right, `pitch` up, degrees); returns `available`, `shown`, `vehicle`, `view`, `name`, `size`, `yaw`, `pitch`, `dragging` (a drag on the picture is turning it), `problem`. |
 | `floaty.swap` | `vehicle`, `swap` | Reports on the vessel (default the controlled one) or, with `swap`, queues the Floaty Pod button's swap; returns `vehicle`, `kind` (Stock, Floaty, None), `situation`, `controlled`, `requested`, `canSwap`, `reason`, `pending`, `status`, `statusIsError`, `swapCount`, `lastBuilt`, `seats` (seat, part, kitten, kia) and the roster's `kia` and `onMissions` counts. |
 | `floaty.camera` | `unlock`, `speed`, `place`, `vehicle`, `at`, `look`, `up` | Unlocks or locks the IVA free camera (fails with the reason outside IVA), or with `place` does what **Place Camera in IVA** does for that vessel (default the window's target; `at`, `look` and `up`, pod-frame `[x, y, z]`, aim it elsewhere), and returns `available`, `enabled`, `canEnable`, `reason`, `speed`, `lastError`. Also in `floaty.state` as `camera`. |
@@ -84,12 +84,15 @@ of 164, sardines 77 of 77, cabin 94 of 94.
 RCS and the hooks are in; sets the player's flight computer to RCS off and Pulse (`reflect.set`); puffs forward for
 1 s and checks, while firing, `TranslateForward` in the physics step's inputs with RCS on and Direct, then after,
 nothing firing and RCS off and Pulse back, and a still teddy (spawned at -0.05, 0, -0.5) drifted aft (x below -0.15);
-then back, up, down, left and right each for 0.6 s, checking the flag and that the teddy drifts the opposite way;
-then shows the window, holds the mouse button down on UP (`ui.pointer` at `floaty.state`'s `ui.PuffUp`) and checks
+then back, up, down, left and right each for 0.6 s, checking the flag and that the teddy drifts the opposite way
+(for back it is released at x = -0.4 and must pass -0.25: the instrument panel is only about 20 cm ahead of -0.05,
+and on KSA 6067 a teddy released there reaches it within the check's 1.5 s and bounces back); then shows the window, holds the mouse button down on UP (`ui.pointer` at `floaty.state`'s `ui.PuffUp`) and checks
 `TranslateUp` fires, takes `puff-window`, lets go and checks it stopped and the settings are back.
 
 First run (2026-12-10, KSA 2026.11.25.5949): 134 of 134 steps passed; a 1 s forward puff moved the teddy 0.65 m aft
-at 0.12 m/s. Sardines 77 of 77, indicators 188 of 188 and cabin 94 of 94 with the puff hooks in.
+at 0.12 m/s. Sardines 77 of 77, indicators 188 of 188 and cabin 94 of 94 with the puff hooks in. On KSA
+2026.12.7.6067 (2026-12-11): 134 of 134 with the back teddy moved aft; the uncrewed craft reports `authority`
+`None` and still puffs ([KSA 6067 review](ksa-6067-compatibility.md)).
 
 # The cabin-view scenario
 

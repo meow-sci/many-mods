@@ -7,6 +7,19 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Console-style settings and kitten saber windows (2026-12-11)
+
+The settings window and the kitten saber window now use the game's console style (`ConsoleStyle`/`ConsoleWidgets`):
+a section rail (BLADE, FURCE, KITTEN, HUD, SLICING, MEMORY, DEBUG) instead of collapsing headers, region headers with
+a two-line gap above and one below, label/value rows, and one-sentence tooltips only where a control is not obvious.
+Reset all moved to the footer with a confirm step. See [settings windows](settings-window.md).
+
+Managed: every `validate.py --run-tests` managed project passes, including the reworked `SliceResourceUiChecks`
+(the local shader compile check needs glslangValidator, which this PC lacks). In game (KSA 2026.12.7.6067, harness,
+profile `low`): `smoke` 17/17, `windows` 44/44 on two runs, with a picture of each section and of the kitten saber
+window. Not yet checked by hand: dragging every value at 1x and 2x interface scale, the kitten saber window beside a
+detached kitten list, and Reset all followed by a restart.
+
 ## Manual vessel contact reliability follow-up (2026-11-04)
 
 Follow-up to `af568ea`, compared against `e24b00b`: click-dragging SWING could still lose rendered crossings between physics steps, cancel unfinished serial queries on release, repeatedly restart discovery/cache copying, or evict a nearby source in favor of distant vessel meshes. A 150 ms query deadline also expired before the unchanged 4,096-triangle budget could reach the last triangle of a cold 40,000-triangle mesh at 30 Hz.
@@ -589,7 +602,7 @@ scroll over the Move circle with captured clutter without holding the mouse.
 
 ## Overlay activation and refined layout (2026-10-23)
 
-Purr2D2 starts disabled each session, independently of saved preferences. The native game menu adds **Purr2D2 → Enabled**, which activates the overlay. Disabling hides its UI immediately and releases sabers, Force captures, pending cuts and somersault state at the next settled update. A rapid off/on pair still performs that cleanup before restarting. Persisted fragment registration remains available while disabled.
+Purr2D2 starts disabled each session, independently of saved preferences. StarMap's Mods menu gains **Mods > purr2d2 > Enabled**, which activates the overlay. Disabling hides its UI immediately and releases sabers, Force captures, pending cuts and somersault state at the next settled update. A rapid off/on pair still performs that cleanup before restarting. Persisted fragment registration remains available while disabled.
 
 Settings now opens from a dedicated button below the top-right kitten rows. Its window contains shared blade length, volume, character/grip preferences, saving and diagnostics. Per-kitten controls and appearance stay in the overlay; the F7 action shortcuts and old control-panel actions are removed. Native settings gestures retain their releases and backend input, and foreground controls clip around both Settings and the kitten popup. Ignite/Slice sit below-left of Swing, Force/Angry Force below-right of Move, and the somersault diamond remains below Swing. The white swing indicator and drag normalization share the full circle radius minus the marker radius, replacing the old 62% drawing limit.
 
@@ -1204,7 +1217,7 @@ Use disposable save copies and preserve installed settings.json, every per-save 
 - [ ] Repeated forced mesh-arena growth on 5901 with RT off/on, IVA, resize/rebuild, thumbnails and secondary views, with Vulkan synchronization validation.
 - [ ] Incapacitated EVA kitten: Space falls back to native lockout, an active somersault releases, and observe saber/Furce behaviour for the design decision above.
 - [ ] Furce picker active while Life Support transfer picking is active: Esc/right-click ordering, then normal native picking afterwards.
-- [ ] The purr2d2 menu and detached HUD View menu in windowed mode (Linux), plus the detached HUD through the dynamic-rendering ImGui backend.
+- [ ] Mods > purr2d2 and the detached HUD View menu in windowed mode (Linux), plus the detached HUD through the dynamic-rendering ImGui backend.
 - [ ] Unscience co-load in both orders, plus kFS enabled from the debug menu (new `BeforeInputEvents` hook) with Purr2D2 slicing/Furce active.
 
 ## KSA 2026.11.25.5949 upgrade (2026-11-25)
@@ -1301,3 +1314,23 @@ Use disposable save copies and preserve installed settings.json, every per-save 
 - [ ] Sabers in water, under clouds, rings and exhaust plumes near the sun: the sun disc/flare still dims for native transparencies, and the additive blade does not dim it.
 - [ ] Repeated forced mesh-arena growth on 5949 with RT off/on, IVA, resize/rebuild, thumbnails and secondary views, with Vulkan synchronization validation and debug utils enabled.
 - [ ] Unscience co-load in both orders with same-system and swap loads.
+
+## KSA 2026.12.7.6067 upgrade (2026-12-11)
+
+Upgrade from 5949. Findings, fixes and the exact offline verification are in the [KSA 6067 compatibility review](ksa-6067-compatibility.md); the touchpoint catalog is the repository map `docs/upgrade-ksa/mods/purr2d2.md`. Release build, all managed and host checks, real 6067 clutter and structural stock meshes, and shader compiles with the game's shaderc passed. glslangValidator was not available. Two harness sessions on 6067 (RT off; RT on with vessel cubemap reflections): smoke 12/12. The logs had no purr2d2 `unavailable`, growth-gate, Vulkan or exception lines. Every native hook reported ready (tint, foliage main/RT, growth `Ready`, environment lights). EVA, overlay and the ignited blade drew in the main view. Slicing was not driven in those first sessions, because the scripted cursor makes no part or clutter hit. The harness scenarios below drive it, and the items they cover are ticked.
+
+- [x] Startup and readiness on 6067 with RT off and on, and vessel reflections on: no `unavailable` or `requires the audited KSA` lines, all native hooks ready.
+- [x] Aero-effects overlay over fresh fragments (collider meshes in the shared buffers): `slice-part`, shown and voxelized every frame for 4 s, RT off and on; no error. Not run under the Vulkan validation layer.
+- [x] Forced mesh-arena growth with RT off and on (`growth`: 128 to 256 MiB of vertices, one step, success status). Secondary view drawn after growth (`slice-clutter` ran after `growth` in one session). Editor thumbnails not checked.
+- [x] Sliced clutter tint and foliage in the deferred main view and a secondary view, RT off and on with vessel reflections enabled (`slice-clutter`).
+- [x] Save and reload restore fragment vessels with colliders (`saves`, RT off and on).
+- [ ] Blades/water/lights on D32S8 targets underwater; system switch; Furce lift/throw and Swing cuts.
+
+### Harness scenarios and clutter click fix (2026-12-11)
+
+The scripted scenarios in [Testing Purr2D2 in the game](game-tests.md) (`smoke`, `slice-part`, `slice-clutter`, `growth`, `saves`) drive the real slice path through `purr2d2.*` bridge commands compiled in from `harness/sdk/AgentHooks.props`. The stage still holds only the mod's own files (`validate-stage.py` passes; no harness assembly in the ZIP). On a fresh 6067 launch with profile `low` all five passed. With `purr2d2-rt` all five passed; `slice-clutter` also had one failure before its aim was raised from 0.6 m to 1 m over rising ground.
+
+Writing them found a real fault. A click on a vessel part was refused with "Slice blocked: Terrain cannot be captured; point at a vessel, debris or physical ground object." This happened whenever the CPU part search took more than one frame. On completion the click checks for a nearer tree or rock along the pick ray. `SnapshotClutterSliceRay` had kept that ray as an absolute CCI ray, and the planet's rotation (about 400 m/s at the launch site) had moved the kitten frames away from it, so the check picked terrain somewhere else. The ray is now kept relative to the kitten, as `ForceTargeting` snapshots it.
+
+Before the fix the scripted tank click was refused this way; after it, it cut every time (RT off and on). Tree clicks, whose search had no vessel to scan, were not affected.
+

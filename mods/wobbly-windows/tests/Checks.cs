@@ -28,6 +28,7 @@ internal static unsafe class Checks
             Run("callbacks, malformed input and budget fallback", Rejection);
             Run("tile work cap and locally folded geometry fallback", WorkAndFolds);
             Run("warm solver and mesh path allocate no managed memory", Allocation);
+            Run("exclusion list labels hide ImGui ids", Labels);
             Console.WriteLine($"PASS: {_passed} check groups. Native ImGui and KSA were not launched.");
             return 0;
         }
@@ -383,6 +384,15 @@ internal static unsafe class Checks
         corner.Indices.Add(0); corner.Indices.Add(1); corner.Indices.Add(2);
         corner.Commands.Add(new ImDrawCmd { ClipRect = new float4(0, 0, 400, 400), ElemCount = 3 }); corner.Complete(default);
         Require(!Build(corner, output, surface), "Locally flipped output was accepted");
+    }
+
+    private static void Labels()
+    {
+        Require(WindowNames.Label("VehicleMissionPlannerWindow") == "VehicleMissionPlannerWindow", "Plain name changed");
+        Require(WindowNames.Label("Wobbly Windows###WobblyWindows.Settings") == "Wobbly Windows", "### id shown");
+        Require(WindowNames.Label("Flight Plan##fp") == "Flight Plan", "## id shown");
+        Require(WindowNames.Label("##WobblyWindows.Settings") == "WobblyWindows.Settings", "Id-only name not shown by id");
+        Require(WindowNames.Label("###") == "###", "Empty id lost its name");
     }
 
     private static void Allocation()

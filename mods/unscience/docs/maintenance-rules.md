@@ -23,6 +23,7 @@ Moved here from the pre-monorepo `AGENTS.md`/`CLAUDE.md` (paths updated for many
 - MUST add new mods/features to the correct `docs/scope/` area file, the master index `docs/scope/game-integration-surface.md`, and the ToC + status summary in `docs/scope/FULL_SCOPE.md`
 - MUST start from `docs/scope/FULL_SCOPE.md` before changing anything that touches the game, and follow its game-update workflow when a new KSA build lands
 - MUST keep `docs/scope/FULL_SCOPE.md` concise (entrypoint/ToC + high-level status); push depth into the adjacent area files
+- MUST keep the condensed game touchpoint map [`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md) (repository root) in step with `docs/scope/` in the same change; a KSA upgrade follows it and the root `docs/upgrade-ksa/procedure.md`, and records a `docs/ksa-<build>-compatibility.md` review
 
 # scene save/restore maintenance (required for every feature)
 

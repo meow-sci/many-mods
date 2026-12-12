@@ -5,8 +5,8 @@ using MeowSci.DontStifleMeLib;
 namespace MeowSci.DontStifleMe;
 
 /// <summary>
-/// Standalone entry. All UI is the "Don't Stifle Me" top-level menu registered by
-/// <see cref="MenuBarPatch"/>; there is no separate window.
+/// Standalone development entry. All UI is Mods &gt; Don't Stifle Me in StarMap's Mods menu, installed by
+/// <see cref="Patcher"/> through shared/ModsMenu; there is no separate window.
 /// </summary>
 [StarMapMod]
 public class Mod

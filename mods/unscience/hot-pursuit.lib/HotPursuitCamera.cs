@@ -49,10 +49,10 @@ public sealed class HotPursuitCamera
         get
         {
             if (!IsResolved)
-                return "Dormant — target vehicle or part is not loaded";
+                return "Waiting: its vessel or part is not loaded";
             if (Viewport == null)
-                return LeaseLost ? "Viewport closed — reopen to reclaim a secondary slot" : "No viewport lease";
-            return Visible ? "Live" : "Hidden (viewport lease retained)";
+                return LeaseLost ? "Its window is closed" : "No free camera slot";
+            return Visible ? "Live" : "Hidden";
         }
     }
 }

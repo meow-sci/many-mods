@@ -1,11 +1,36 @@
 ---
 type: Game Integration Scope
 title: "Scope: Celestial Welding & Lights (kiwis-marbles, zippo)"
-description: "No code change. Kiwi's Marbles: `Celestial.SetOrbit`, `UpdatePerFrameData`, `UpdatePerFrameDataTree`, `GetPositionCci` and `GetVelocityCci` are identical; `Celestial`'s diff is additive (`SphereOfInfluenceRadius`..."
+description: "KSA 6067: no code change. Kiwi's Marbles weld seams hold across the 5999/6000 `CelestialTerrain`/atmosphere moves; `IParentBody.Children` is a `CopyOnWriteList` (6036) whose `Remove`/`Contains`/`Add` the re-parent uses unchanged. Zippo's reflected light-template members are unchanged."
 tags: [unscience, scope, game-integration, celestial, and, lights]
 ---
 
 # Scope: Celestial Welding & Lights (kiwis-marbles, zippo)
+
+## KSA 5949 → 6067 verification (2026-12-11)
+
+No code change; static check only (the solution builds against 6067, the game-free suites pass, nothing has
+run in game). Line numbers are 6067. Overall review: [ksa-6067-compatibility](../ksa-6067-compatibility.md).
+
+- **Kiwi's Marbles.** `Celestial.cs` churned (5999/6000 moved terrain into a `CelestialTerrain Terrain`
+  object, `:86, 273`, and the atmosphere onto `Celestial`, `GetPhysicalAtmosphere :878`), but nothing Kiwi's
+  binds moved: `Orbit { get; set; } :62`, `Parent :66`, `OrbitColor :70`, `SetOrbit :186` (still a bare
+  `Orbit = newOrbit`). `IOrbiter`, `Orbit` (`CreateFromStateCci :1581`), `LookupCollection` and `IRadius` are
+  byte-identical. `Universe.ExecuteNextVehicleSolvers(double, SimStep)` is `:2296` (only `SyncGroundClutter`
+  now takes the step time) and still sits between `ExecuteNextClothSolvers` and `ExecuteNextOrbitSolvers`
+  (`Program.cs:2660-2666`). `GetElapsedTime :2559`, `CurrentSystem :132`,
+  `CelestialSystem.UpdatePerFrameData :355`.
+- **`IParentBody.Children` is `CopyOnWriteList<IOrbiter>` (6036, `IParentBody.cs:26`).** The game enumerates a
+  snapshot array, so a write during a walk is safe. `CelestialWeldEngine.Reparent` (`:90-92`) is Kiwi's writer;
+  it compiles unchanged against `Remove` (now returns `ListRemoval`, discarded), `Contains` and `Add`, which
+  take the list's write lock. (The only other unscience writer is doh's `KittenSpawner`, an `Add`.)
+  `UpdatePerFrameDataTree` is `:115`. Rows #2/#2b below: the type is now `CopyOnWriteList<IOrbiter>`.
+- **Zippo.** `LightModule`, `PartTemplate` (`Components :130`), `FloatReference`, `ColorRgbReference` and
+  `KSAColor` are byte-identical. `Part.Template :674`, `LightSwitch :734`, `Id/DisplayName :750,752`,
+  `FullPart :1261`, `IsLightSwitchedOff :1587`; `PowerConsumer.LightIsActive` is unchanged (`:78`); 6054 only
+  adds comms-relay consumers (`RelaySwitch`, `IsRelaying`, `AddRelay`). `GameSettings.OnKeyAll` is `:3890`.
+- **Live checks pending:** a weld and restore across a cross-parent re-parent (orbit tree and per-frame
+  order), as before.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 

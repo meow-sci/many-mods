@@ -13,7 +13,7 @@ depth and samples the image where that position falls inside the cube. Compiled 
 | `DecalTextureCache.cs` | image upload and bindless registration by file path, with a retire queue; `UploadImage` for one-off textures (UI thumbnails; a GIF's first frame). By default a PNG is decoded on the main thread, downscaled to `maxDimension` (2048 by default; `NativeSize` keeps it as it is). `UseBuiltImages(cacheDirectory)` switches to background builds: `Resolve` answers `Loading` until the image is built (or read from the disk cache), and `AtlasOf` gives an animation's frame layout (Influenced uses this) |
 | `DecalImageBuilder.cs` | off the game thread: decode with stb (every GIF frame, `stbi_load_gif_from_memory`), lay frames out in an atlas, build alpha-weighted mips on the CPU, encode UASTC with the game's `Ktx` library and transcode to BC7 (a quarter of RGBA8); `DecalImageDiskCache` keeps the KTX2 and its layout per file version (bump `DecalImageBuilder.Version` when the output changes), pruning entries unused for 30 days |
 | `DecalAtlas.cs` | game-free: where each animation frame sits (4 px edge-extended gutters, 4-px-aligned cells, shrunk to fit a size limit), its `UvRect`, GIF delay normalisation (10 ms or less plays at 100) and the allocation-free frame lookup by time; unit-tested in Influenced's tests |
-| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport, at the resolve before the sun bloom; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft) |
+| `DecalPassHook.cs` | the Harmony postfix on `RenderTarget.ResolveAttachments` that calls the consumer's recorder in the main viewport, at the resolve before the sun bloom; not in the vehicle editor unless the consumer sets `DrawInEditor` (Influenced does, for decals on the editor's craft). Graffiti does not use it (below) |
 | `PartRaycast.cs` | the closest part (sub-part) a ray hits, on one vessel, any vessel, or any span of parts in a given frame (the editor's craft), and a part's lookup by instance id |
 
 Consumers import `ProjectedDecals.props` **after** their own `HostAssembly` items (it adds the game assemblies it
@@ -23,20 +23,27 @@ needs, skipping those already listed):
 - `mods/influenced` (brand logos on vessels)
 
 The types are `internal` (namespace `MeowSci.ProjectedDecals`); each consumer passes a tag (`"graffiti"`,
-`"influenced"`) that names its shader modules, GPU buffers and log lines. Each mod applies its own copy of the
-render hook under its own Harmony id, so with both installed both passes run, each drawing its own decals.
+`"influenced"`) that names its shader modules, GPU buffers and log lines. Each mod patches
+`RenderTarget.ResolveAttachments` under its own Harmony id, so with both installed both passes run, each drawing its
+own decals. Influenced uses `DecalPassHook`; graffiti has its own postfix (`GraffitiPatches`) that records only at
+the resolve **with** depth: in flight the final one, after the blooms, orbit lines and gizmos and just before
+`GridPass`, so the sun's glare does not lie over graffiti as it does over Influenced's logos.
 
 Rules the pass relies on, worth keeping when changing it:
 
 * A flip is a negative `UvScale`, never a mirrored box: a negative determinant would turn the cube inside out for
   the front-face culling the pass uses.
-* The surface normal is the game's own: the opaque pre-pass's normal buffer
-  (`PrePassRenderer.OpaquePrePassData.NormalTextureForSampling`, ego space, the mesh's interpolated normal with its
-  normal map, packed to unsigned), bound beside the depth in set 1. That is what parts are lit with, so a decal
-  shades like the hull under it, smooth across a curved part and with its panel detail. Screen-space derivatives
-  of the reconstructed position are the fallback where the buffer holds its clear value; they are flat per
-  triangle, so lighting with them showed a curved hull's facets. `NormalTextureForSampling` allocates an array on
-  every call, so the renderer looks the image up once per pre-pass target. Either normal is turned to face the
+* The surface normal is the game's own: the g-buffer's normal target
+  (`PrePassRenderer.OpaquePrePassData.NormalTextureForSampling`, the single-sample resolve of the opaque
+  pre-pass's first own target: A2R10G10B10, ego space, the mesh's interpolated normal with its normal map,
+  packed as (1 + n) / 2 by `EncodeNormal`, cleared to 0.5 so an empty pixel decodes to zero), bound beside the
+  depth in set 1. That is what the deferred pass (`PbrMaterial.frag`) lights parts with, so a decal shades like
+  the hull under it, smooth across a curved part and with its panel detail. Screen-space derivatives of the
+  reconstructed position are the fallback where the buffer holds its clear value; they are flat per triangle, so
+  lighting with them showed a curved hull's facets. Since KSA 2026.12.7 (6006/6035, the pre-pass became the
+  g-buffer pass) `NormalTextureForSampling` is a cheap property and `OpaquePrePassData.Target` is gone; the
+  renderer reads the image every frame and never keeps it, because a resize (`PrePassRenderer.Rebuild`)
+  replaces it. Either normal is turned to face the
   camera; a pixel is painted only where it faces the decal's +z (within the shader's `NormalCutoff`). A box deeper than the
   hull therefore paints only the side it was put on, not the far wall behind it.
 * A part's (or sub-part's) matrix carries its `Scale`, often non-uniform (stretched tanks) and possibly
@@ -54,7 +61,13 @@ Rules the pass relies on, worth keeping when changing it:
   the way out of the cylinder at that pixel. The image keeps its size in metres along the curve, its turn
   relative to the axis and its flips; past all the way round it is cut. `DecalToEgo` stays the flat box (for
   measuring).
-* Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted.
+* Reverse-Z: depth 0 is the far plane and the cleared background, which is never painted. Since KSA 6040 the
+  stars are drawn at infinity too (depth 0), so they are never painted either.
+* The depth is the main `OffscreenTarget.DepthImage`, `D32SFloatS8UInt` since KSA 2026.12.7 (the opaque pre-pass
+  renders straight into it and keeps the material id in stencil). Its default `ImageView` is depth-only
+  (`RenderImage` strips the stencil aspect from the view; a combined view cannot be sampled), and the
+  `DepthSampledReadF` barrier leaves it in `DepthStencilReadOnlyOptimal` (only a stencil-less image is normalised to
+  `DepthReadOnlyOptimal`). The descriptor names the layout from `HasStencil` so it always matches.
 * The pass runs before the sun bloom and the overall bloom, which add the sun's glare into the scene colour. In
   flight `Program.RenderGame` resolves twice, colour-only (`inResolveDepth: false`) after the translucent passes
   and before underwater composition and the blooms, then with depth after the blooms, orbit lines and gizmos;
@@ -64,14 +77,19 @@ Rules the pass relies on, worth keeping when changing it:
   unbloomed colour over the glare: with the sun beside or behind a vessel every logo stood out of the glow the
   hull sat in. After a KSA upgrade, check that the colour-only resolve still comes before `_sunbloomRenderer`;
   `mods/influenced/tests/game/scenarios/backlit.json` photographs it.
-* A decal is lit the way KSA lights a vessel part (`Content/Core/Shaders/Mesh/MeshIndirect.frag`), as a matte
+* A decal is lit the way KSA lights a vessel part (the deferred `Content/Core/Shaders/PbrMaterial.frag` since KSA
+  2026.12.7, `Mesh/MeshIndirect.frag` before), as a matte
   print (metallic 0, roughness 0.7): the sun times `global.lighting.occlusionColor` (its transmittance through
   the atmosphere, zero once it has set) and the screen cloud shadows, shadowed by the cascaded shadow maps and
   celestial shadows; planet shine; the clustered lights' screen-space pre-pass; the sky's ambient light
   (`getPBRLightingAmbient`) with SSAO. The pipeline therefore binds, besides the global set (0), the depth
   sampler (1) and the bindless table (2), the game's CSM set (3, with its dynamic offset), light-system set (4)
   and SSAO set (5), and sets the CSM filter specialization constant (id 10) from the game's setting, as
-  `PartModelRenderer` does. Until 2026-12-09 decals took the raw sun colour with a small constant ambient, so
+  `PbrMaterialRenderer` does. The deferred pass reads its sun shadow from the shadow pre-pass
+  (`PbrMaterialShadowPrePass.frag`: CSM times screen cloud shadows times celestial shadow); the decal computes the
+  same product inline, because the editor does not run that pre-pass and forward-lit buildings are not in it.
+  Differences that remain: the deferred pass multiplies the material's AO into SSAO and draws part highlights,
+  the decal does neither. Until 2026-12-09 decals took the raw sun colour with a small constant ambient, so
   after sunset or in shadow they glowed far brighter than the hull. When a KSA upgrade changes the part
   lighting, follow it here; `mods/influenced/tests/game/scenarios/lighting.json` photographs noon, sunset, dusk
   and night to compare.

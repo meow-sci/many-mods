@@ -19,7 +19,8 @@ public sealed class TerrainBlastRenderer : IDisposable
     private readonly Func<IReadOnlyList<BlastMark>> _marks;
     private readonly Dictionary<PlanetRenderer, BlastRenderResources> _resources = new();
     private readonly List<MethodBase> _patched = new();
-    private readonly TerrainViewDiagnostics[] _views = Enumerable.Range(0, 8).Select(slot => new TerrainViewDiagnostics(slot)).ToArray();
+    // One per native viewport shader slot (KSA 6016+: 14, including six vessel reflection-probe faces).
+    private readonly TerrainViewDiagnostics[] _views = Enumerable.Range(0, ViewportRegistry.MAX_VIEWPORTS).Select(slot => new TerrainViewDiagnostics(slot)).ToArray();
     private Harmony? _harmony;
     private bool _disposed;
     private static TerrainBlastRenderer? _current;
@@ -48,6 +49,8 @@ public sealed class TerrainBlastRenderer : IDisposable
     public long BuildFailures { get; private set; }
     public long RenderCalls { get; private set; }
     public long DescriptorBinds { get; private set; }
+    /// <summary>Renders that ran with Blasto's pipelines and set; each must reach the one patched bind (diagnostics, test harness).</summary>
+    public long SwappedRenders { get; private set; }
     public string Status { get; private set; } = "Waiting for terrain renderer";
     public string GpuCapabilitiesSummary { get; private set; } = "Waiting for terrain device limits";
 
@@ -99,16 +102,19 @@ public sealed class TerrainBlastRenderer : IDisposable
         BuildAttempts++;
         if (_resources.Remove(planet, out var previous)) previous.Dispose();
         BlastRenderResources? resources = null;
-        // KSA 5801+ builds eight terrain pipelines in CreateRenderPipelines: solid, wire, depth-equal solid and
-        // depth pre-pass, each for the two-stage and the hardware-tessellation stage sets. Snapshot all of them so
-        // every native field is restored however the private build ends.
+        // KSA 6067 builds ten terrain pipelines in CreateRenderPipelines: solid, wire, depth-equal solid, depth
+        // pre-pass and shadow pre-pass, each for the two-stage and the hardware-tessellation stage sets. Snapshot
+        // all of them so every native field is restored however the private build ends.
         TerrainPipelines native = TerrainAccess.ReadPipelines(planet);
         var layout = TerrainAccess.Layout(planet);
         ShaderStages stages = TerrainAccess.Stages(planet);
         ShaderStages? tessellation = TerrainAccess.TessellationStages(planet);
         ShaderStages prePass = TerrainAccess.PrePassStages(planet);
         ShaderStages? tessellationPrePass = TerrainAccess.TessellationPrePassStages(planet);
-        bool buildTessellation = tessellation != null && tessellationPrePass != null;
+        ShaderStages shadowPrePass = TerrainAccess.ShadowPrePassStages(planet);
+        ShaderStages? tessellationShadowPrePass = TerrainAccess.TessellationShadowPrePassStages(planet);
+        // Mirrors the native BuildRenderPipeline condition for the tessellated set.
+        bool buildTessellation = tessellation != null && tessellationPrePass != null && tessellationShadowPrePass != null;
         VkPipelineShaderStageCreateInfo[] originals = stages.Slice(0).ToArray();
         VkPipelineShaderStageCreateInfo[]? tessellationOriginals = tessellation?.Slice(0).ToArray();
         try
@@ -127,8 +133,10 @@ public sealed class TerrainBlastRenderer : IDisposable
             TerrainAccess.Layout(planet) = resources.Layout;
             try
             {
-                TerrainAccess.CreatePipelines.Invoke(planet, [stages, prePass, false]);
-                if (buildTessellation) TerrainAccess.CreatePipelines.Invoke(planet, [tessellation, tessellationPrePass, true]);
+                // Depth and shadow pre-pass stage sets stay native; their private pipelines are adopted and never bound.
+                TerrainAccess.CreatePipelines.Invoke(planet, [stages, prePass, shadowPrePass, false]);
+                if (buildTessellation)
+                    TerrainAccess.CreatePipelines.Invoke(planet, [tessellation, tessellationPrePass, tessellationShadowPrePass, true]);
             }
             finally
             {
@@ -187,6 +195,7 @@ public sealed class TerrainBlastRenderer : IDisposable
         var diagnostics = owner._views[inViewport.ShaderSlot];
         diagnostics.RenderCalls++;
         diagnostics.IsMain = inViewport.IsMain();
+        diagnostics.ViewportType = inViewport.Type.ToString();
         diagnostics.BodyId = "";
         diagnostics.ResetSelection();
         if (!owner.Enabled) { diagnostics.Status = "Effects disabled"; return; }
@@ -212,6 +221,7 @@ public sealed class TerrainBlastRenderer : IDisposable
             TerrainAccess.WritePipelines(__instance, native.WithForward(resources.Pipelines));
             TerrainAccess.Layout(__instance) = resources.Layout;
             _active = __state = swap;
+            owner.SwappedRenders++;
         }
         catch (Exception ex)
         {

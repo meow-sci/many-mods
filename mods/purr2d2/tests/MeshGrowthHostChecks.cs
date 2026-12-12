@@ -68,6 +68,26 @@ internal static class MeshGrowthHostChecks
             Check(draw.Any(c => Loads(c, vertex)) && draw.Any(c => Loads(c, index)),
                 $"Native {type.Name}.{name} must bind both current shared handles.");
         }
+        // KSA 6005+: the aero voxelizer binds both whole shared buffers as storage buffers in a
+        // cached descriptor set. Growth is safe only while it compares the current handles every
+        // Voxelize and rebuilds that descriptor set (retiring the old one) when they changed.
+        Check(Il(Method(typeof(AeroVoxelizer), "AreMeshBuffersReplaced")).Count(c => Loads(c, vertex) || Loads(c, index)) == 2
+            && Il(Method(typeof(AeroVoxelizer), "CreateDescriptorSet")).Any(c => Loads(c, vertex))
+            && Il(Method(typeof(AeroVoxelizer), "CreateDescriptorSet")).Any(c => Loads(c, index)),
+            "Native AeroVoxelizer must detect replaced shared handles and rebind both current buffers.");
+        var prepare = Il(Method(typeof(AeroVoxelizer), "PrepareBuffers"));
+        int replaced = prepare.FindIndex(c => c.operand is MethodInfo m && m.Name == "AreMeshBuffersReplaced");
+        Check(replaced >= 0 && prepare.FindIndex(replaced, c => c.operand is MethodInfo m && m.Name == "ReplaceDescriptorSet") > replaced
+            && Il(Method(typeof(AeroVoxelizer), "Voxelize")).Any(c => c.operand is MethodInfo m && m.Name == "PrepareBuffers"),
+            "Native AeroVoxelizer.Voxelize must rebuild its descriptor set after shared buffer replacement.");
+        // KSA 6005+: collider OnDataLoad creates native device meshes (advancing the fixed
+        // high-water counters) unless one already exists. Runtime fragments pre-bind arena meshes.
+        var devices = Field(typeof(MeshReference), "DeviceMeshesInterleaved", typeof(DeviceMeshInterleaved[]), false);
+        var add = Il(Method(typeof(MeshReference), "AddToInterleavedBuffers"));
+        Check(add.Count > 2 && Loads(add[1], devices) && add[2].opcode.FlowControl == FlowControl.Cond_Branch,
+            "MeshReference.AddToInterleavedBuffers must first skip meshes that already have device meshes.");
+        Check(Il(Method(typeof(ColliderModule.Template), "OnDataLoad")).Any(c => c.operand is MethodInfo m && m.Name == "AddToInterleavedBuffers"),
+            "Collider registration contract changed; re-audit generated collider mesh uploads.");
     }
 
     private static void RaytraceReferences()
@@ -265,6 +285,15 @@ internal static class MeshGrowthHostChecks
             throw new Exception("The production adapter accepted an unsupported module combination.");
         }
         // No earlier audited module set is covered by the current audit.
+        try
+        {
+            NativeMeshGrowthHost.ValidateBuild(new("1e1e0a8c-ba04-4f83-bfc4-663993881b08"), new("52acb320-b412-4d37-82d8-0f5036a87c3f"),
+                new("64b0e253-f675-44c8-83ea-94a473555e8f"), new("1cabda1d-6d7c-481a-b592-d12396de3c21"), new("c3840f09-0347-4d95-89c2-c1f30da86c34"));
+            throw new Exception("The production adapter accepted the previous audited 5949 host build.");
+        }
+        catch (NotSupportedException) { }
+        foreach (var ksa in NativeMeshGrowthHost.AuditedKsaModules)
+            NativeMeshGrowthHost.ValidateBuild(ksa, modules[1], modules[2], modules[3], modules[4]);
         try
         {
             NativeMeshGrowthHost.ValidateBuild(new("ded30488-a614-431f-ab2e-8c395b14bb59"), new("2edf3fc0-2178-449e-ad38-08f06406147d"),

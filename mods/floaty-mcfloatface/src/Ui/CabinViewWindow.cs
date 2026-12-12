@@ -184,6 +184,9 @@ internal sealed class CabinViewWindow
 
     /// <summary>Rebuilds the viewport at the picture's size once that has held for a few frames (rebuilding waits
     /// for the GPU, so not every frame of a window resize).</summary>
+    /// <remarks>KSA 2026.12.7.6067 fits its own camera windows within the main view (<c>GameViewport.FitToMain</c>;
+    /// a bigger one crashed before). This picture never needs it: <c>ConsoleStyle.BeginWindow</c> pins the window
+    /// inside the main viewport, so the picture is always smaller than it.</remarks>
     private void Settle(IGameViewport viewport, int2 size)
     {
         if (size == viewport.Size)

@@ -12,7 +12,7 @@ Purr2D2 is a Star Wars themed KSA mod. EVA kittens carry a BFL9K energy blade (L
 colour, length and deployment) with spatial audio and world lighting. They can swing it to slice vessels,
 trees and rocks into real native fragments, use "the Furce" to grab, throw and break up vessels, do
 somersaults and wear optional cloth capes. Per-kitten choices save alongside native saves. The mod starts
-disabled each session and is enabled from the **Purr2D2** game menu. Player-facing summary:
+disabled each session and is enabled from **Mods > purr2d2** in the game's menu bar (StarMap's Mods menu). Player-facing summary:
 [README](../README.md).
 
 # Projects
@@ -61,6 +61,15 @@ the production files they exercise.
 # In-game harness
 
 `ksa-agent.json` in the mod folder registers Purr2D2 with the shared harness
-(`ksa-agent --mod purr2d2 launch --build`, then `ksa-agent --mod purr2d2 run smoke`). There are no
-Purr2D2-specific scenarios yet; native acceptance is still manual, recorded in
+(`ksa-agent --mod purr2d2 launch --build`, then `ksa-agent --mod purr2d2 run smoke`). Its scenarios in
+`tests/game/scenarios/` cover the following:
+- readiness;
+- a stock-part slice with the aero voxelizer;
+- a tree slice in the main and a secondary view;
+- arena growth;
+- save and reload.
+
+They use the `purr2d2.*` bridge commands in `src/Runtime/AgentCommands.cs` and `SaberRuntime.Agent.cs`, which are
+compiled in from `harness/sdk/AgentHooks.props` and ship no harness assembly. See
+[Testing Purr2D2 in the game](game-tests.md). Other native acceptance is still manual, recorded in
 [Acceptance record](ACCEPTANCE.md).

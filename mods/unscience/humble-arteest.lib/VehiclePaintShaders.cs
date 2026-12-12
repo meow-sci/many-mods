@@ -24,18 +24,27 @@ namespace MeowSci.HumbleArteestLib;
 public static class VehiclePaintShaders
 {
     /// <summary>Fragment shaders that render vehicle parts and receive the paint snippet.</summary>
+    /// <remarks>KSA 6067 (6041/6042) moved the main viewport to deferred shading: part albedo now comes
+    /// from the opaque pre-pass (<c>MeshNormalIndirect.frag</c> writes <c>GBUFFER_ALBEDO_TARGET</c>) and is
+    /// lit by <c>PbrMaterial.frag</c>. Forward <c>MeshIndirect.frag</c> still draws parts in secondary
+    /// viewports, crew portraits and reflection-probe faces, so both are required.</remarks>
     private static readonly string[] TargetFileNames =
     {
-        "MeshIndirect.frag",          // raster part pipeline (static + dynamic variants)
+        "MeshNormalIndirect.frag",    // opaque pre-pass / g-buffer albedo (main viewport, flight + editor)
+        "MeshIndirect.frag",          // forward raster part pipeline (secondary viewports, probes, portraits)
         "MeshIndirectRaytraced.frag", // IVA raytraced part pipeline
     };
 
     /// <summary>ShaderReference ids matching <see cref="TargetFileNames"/>, used for pre-flight checks.</summary>
     private static readonly string[] TargetShaderIds =
     {
+        "PrePassIndirectFrag",
         "MeshIndirectFrag",
         "MeshIndirectRaytracedFrag",
     };
+
+    /// <summary>Targets before this index are required; the raytraced one is optional.</summary>
+    private const int RequiredTargets = 2;
 
     private static readonly Dictionary<string, byte[]> SourceCache = new(StringComparer.OrdinalIgnoreCase);
 
@@ -70,17 +79,17 @@ public static class VehiclePaintShaders
                 + $"global={VehiclePaint.GlobalEnabled} parts={VehiclePaint.PaintedPartCount} templates={VehiclePaint.PaintedTemplates.Count}");
         VehiclePaintPatches.LogDiagnostics();
 
-        // The raster shader is required; the raytraced one is optional (it only matters in IVA with
-        // raytracing on), so a failure there is logged but does not block painting.
+        // The deferred pre-pass and forward raster shaders are required; the raytraced one is optional
+        // (it only matters in IVA with raytracing on), so a failure there is logged but does not block painting.
         for (int i = 0; i < TargetShaderIds.Length; i++)
         {
-            bool required = i == 0;
+            bool required = i < RequiredTargets;
             var path = TryResolveShaderPath(TargetShaderIds[i]);
 
             if (path != null && BuildPatchedSource(path) != null)
                 continue;
 
-            LastError ??= $"Could not locate {TargetFileNames[i]} — is this a supported KSA build?";
+            LastError ??= $"Could not locate {TargetFileNames[i]}. Is this a supported KSA build?";
             Console.WriteLine($"humble-arteest: {LastError}");
             if (required) return false;
             LastError = null;
@@ -150,7 +159,20 @@ public static class VehiclePaintShaders
     }
 
     /// <summary>Counts a successful patched compile, for the UI's diagnostics line.</summary>
-    internal static void NoteCompiled() => CompileCount++;
+    internal static void NoteCompiled(string filePath)
+    {
+        CompileCount++;
+        CompiledFiles.Add(Path.GetFileName(filePath));
+    }
+
+    /// <summary>Diagnostic (harness <c>unscience.paint</c>): file names of the target shaders that have been
+    /// compiled with the paint snippet since start, so a test can tell the deferred main-view pre-pass
+    /// (<c>MeshNormalIndirect.frag</c>) from the forward secondary-view shader (<c>MeshIndirect.frag</c>).</summary>
+    public static readonly HashSet<string> CompiledFiles = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The shader files the paint snippet targets; the first <see cref="RequiredTargetCount"/> are required.</summary>
+    public static IReadOnlyList<string> TargetFiles => TargetFileNames;
+    public static int RequiredTargetCount => RequiredTargets;
 
     /// <summary>Records a compile failure and falls back to the stock shader.</summary>
     internal static void NoteCompileFailed(string filePath, Exception ex)

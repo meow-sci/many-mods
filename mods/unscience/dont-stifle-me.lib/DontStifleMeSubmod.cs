@@ -1,15 +1,20 @@
 using Brutal.ImGuiApi;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.DontStifleMeLib;
 
 /// <summary>
-/// ImGui surface for dont-stifle-me's scale and editor value-limit controls.
+/// ImGui surface for dont-stifle-me's scale and editor value-limit controls: the panel in the Unscience Toolbox and
+/// the <c>Mods &gt; Unscience &gt; Don't Stifle Me</c> submenu (<see cref="DontStifleMeMenu"/>).
 /// </summary>
-public sealed partial class DontStifleMeSubmod : ISubmod
+public sealed partial class DontStifleMeSubmod : ISubmod, IModsMenuEntries
 {
     public string Name => "Don't Stifle Me - Editor Limits";
-    public string Tooltip => "Removes restrictive vehicle-editor scale and configurable-value limits.";
+    public string Tooltip => "Lifts the scale and value limits of the vehicle editor.";
+
+    public string MenuLabel => DontStifleMeMenu.Label;
+    public void DrawMenuEntries() => DontStifleMeMenu.DrawEntries();
 
     public void Initialize() { }
     public void Update(double dt) { }
@@ -17,29 +22,23 @@ public sealed partial class DontStifleMeSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##dsm_content");
-
-        ImGui.Checkbox("Enabled", ref EditorScaleSettings.Enabled);
-        ImGui.SetItemTooltip("Lift the 0.5x-2x part scale clamp and scale per axis (X/Y/Z) with the gizmo.\nOff = stock editor.");
-
+        ConsoleUi.Section("Part scale", first: true);
+        ConsoleUi.CheckboxRow("No scale limits", "stifle-enabled", ref EditorScaleSettings.Enabled,
+            "Scales parts past 0.5x to 2x, and per axis with the gizmo. Off is the stock editor.");
         ImGui.BeginDisabled(!EditorScaleSettings.Enabled);
-        ImGui.Checkbox("Snap scaling", ref EditorScaleSettings.Snap);
-        ImGui.SetItemTooltip("Snap scale drags to 0.25 m diameter increments (game default).\nOff = free, continuous scaling.");
+        ConsoleUi.CheckboxRow("Snap", "stifle-snap", ref EditorScaleSettings.Snap, "Drags stop every 0.25 m of diameter, as in the stock editor.");
         ImGui.EndDisabled();
 
-        if (ImGui.Checkbox("jpl said no clamps", ref EditorLimitSettings.JplSaidNoClamps) &&
+        ConsoleUi.Section("Part values");
+        if (ConsoleUi.CheckboxRow("jpl said no clamps", "stifle-no-clamps", ref EditorLimitSettings.JplSaidNoClamps,
+                "Wider ranges for values in the editor. Now: parachute diameter from 2 to 1000 m.") &&
             !EditorLimitSettings.JplSaidNoClamps)
-        {
             EditorValueLimitPatches.RestoreTrackedBounds();
-        }
-        ImGui.SetItemTooltip("Expand selected vehicle-editor value ranges.\nCurrently: parachute diameter 2-1000 m.");
 
         if (!EditorScalePatches.IsApplied || !EditorValueLimitPatches.IsApplied)
         {
-            ImGui.Spacing();
-            ImGui.TextColored(new Brutal.Numerics.float4(1f, 0.3f, 0.3f, 1f), "Editor patches are not applied - check the log.");
+            ConsoleUi.Gap();
+            ConsoleUi.Error("The editor patches did not load. See the game log.");
         }
-
-        SubmodUI.EndContentArea();
     }
 }

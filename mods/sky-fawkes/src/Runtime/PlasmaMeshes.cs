@@ -13,7 +13,7 @@ namespace SkyFawkes.Runtime;
 /// the GPU has copied it, and retires replaced GPU meshes. Nothing here waits for a worker or for the GPU.
 /// </summary>
 /// <remarks>
-/// The aero mesh is reached through <c>PartTree.Aerodynamics</c> (KSA/PartTree.cs:231, Volatile.Read, never blocks)
+/// The aero mesh is reached through <c>PartTree.Aerodynamics</c> (KSA/PartTree.cs:235 in 6067, Volatile.Read, never blocks)
 /// and <c>Aerodynamics.Mesh</c> (KSA.Aero/Aerodynamics.cs:15, null after Clear and during in-flight rebuilds), then
 /// read by <see cref="AeroMeshExtractor"/>. <c>Aerodynamics.GetSurfaceFlow()</c> and <c>AwaitAerodynamics()</c> are
 /// never touched.

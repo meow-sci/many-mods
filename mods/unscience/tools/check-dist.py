@@ -4,11 +4,10 @@
     check-dist.py <artifacts/stage/unscience>
 
 The generic identity/host checks are tools/release/validate-stage.py; this adds what is specific to
-unscience: the Beverage Cooler assets, Tomlyn, the third-party licenses and exactly the feature
-assemblies that Unscience.csproj references (and nothing of Wing Walker, which is its own mod).
+unscience: Tomlyn, the third-party licenses and exactly the feature
+assemblies that Unscience.csproj references (and nothing of Wing Walker or its Beverage Cooler, which are their own mod).
 """
 from pathlib import Path
-import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -18,21 +17,13 @@ assert package.name == "unscience", "Expected the staged unscience folder"
 assert list(package.rglob("mod.toml")) == [package / "mod.toml"], "Expected one StarMap manifest"
 manifest = (package / "mod.toml").read_text()
 assert 'EntryAssembly = "MeowSci.Unscience"' in manifest
-assert 'assets = [ "BeverageCooler.xml" ]' in manifest
-for name in ("MeowSci.Unscience.dll", "MeowSci.Unscience.deps.json", "Tomlyn.dll", "LICENSE", "BeverageCooler.xml",
+assert "assets" not in manifest, "unscience ships no part definitions"
+for name in ("MeowSci.Unscience.dll", "MeowSci.Unscience.deps.json", "Tomlyn.dll", "LICENSE",
              "third-party-licenses/LICENSE.harmony", "third-party-licenses/LICENSE.tomlyn"):
     assert (package / name).is_file(), f"Missing runtime file: {name}"
-source = mod / "beverage-cooler"
-assert (package / "BeverageCooler.xml").read_bytes() == (source / "BeverageCooler.xml").read_bytes(), "BeverageCooler.xml differs from source"
-for asset in ET.parse(source / "BeverageCooler.xml").getroot():
-    if "Path" in asset.attrib:
-        relative = asset.attrib["Path"]
-        assert (package / relative).is_file(), f"Missing beverage-cooler art: {relative}"
-        assert (package / relative).read_bytes() == (source / relative).read_bytes(), f"Stale beverage-cooler art: {relative}"
 assert not (package / "Art").exists(), "Editable Blender art must not be distributed"
-wing_walker = [p.relative_to(package).as_posix() for p in package.rglob("*") if "WingWalker" in p.name]
-assert not wing_walker, f"Wing Walker is a separate mod; found {wing_walker}"
-subprocess.run([sys.executable, str(mod / "tools/check-cooler-assets.py"), str(package)], check=True)
+wing_walker = [p.relative_to(package).as_posix() for p in package.rglob("*") if "WingWalker" in p.name or "BeverageCooler" in p.name]
+assert not wing_walker, f"Wing Walker (with the Beverage Cooler) is a separate mod; found {wing_walker}"
 
 expected = set()
 pending = [mod / "Unscience.csproj"]

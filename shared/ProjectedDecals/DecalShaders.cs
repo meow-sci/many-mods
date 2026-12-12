@@ -65,7 +65,8 @@ internal static class DecalShaders
     /// <summary>
     /// Reconstructs the scene position under the pixel from the resolved reverse-Z depth, rejects it if it falls
     /// outside the decal box or the surface faces the wrong way, and lights the sampled texel the way KSA lights a
-    /// vessel part (<c>Mesh/MeshIndirect.frag</c>): the sun through the atmosphere (<c>occlusionColor</c>), screen
+    /// vessel part (the deferred <c>PbrMaterial.frag</c> since KSA 6042, its shadow term from
+    /// <c>PbrMaterialShadowPrePass.frag</c>): the sun through the atmosphere (<c>occlusionColor</c>), screen
     /// cloud shadows, cascaded shadow maps and celestial shadows; planet shine; the clustered lights' pre-pass; the
     /// sky's ambient light with SSAO. The decal is a matte print: no metal, fairly rough.
     /// </summary>
@@ -88,8 +89,9 @@ internal static class DecalShaders
           #include "Common/CelestialShadows.glsl"
 
           layout(set = 1, binding = 0) uniform sampler2D sceneDepth;
-          // The opaque pre-pass's normals (PrePassData.NormalTextureForSampling): ego-space, the mesh's interpolated
-          // normal with its normal map applied, packed to unsigned (A2B10G10R10). What the game lights parts with.
+          // The g-buffer normals (OpaquePrePassData.NormalTextureForSampling, GBUFFER_NORMAL_TARGET): ego-space, the
+          // mesh's interpolated normal with its normal map applied, Common/GBuffer.glsl EncodeNormal ((1 + n) / 2,
+          // A2R10G10B10), cleared to 0.5 so an empty texel decodes to zero. What PbrMaterial.frag lights parts with.
           layout(set = 1, binding = 1) uniform sampler2D sceneNormal;
           layout(set = SET_AO, binding = 0) uniform sampler2D aoTexture;
 
@@ -101,8 +103,10 @@ internal static class DecalShaders
           const float DecalRoughness = 0.7;
           const float DecalMetallic = 0.0;
 
-          // The lit colour of an albedo at pEgo with normal N, as Mesh/MeshIndirect.frag computes it for a part with
-          // celestial shadows and planet shine on.
+          // The lit colour of an albedo at pEgo with normal N, as PbrMaterial.frag computes it for a part with
+          // celestial shadows and planet shine on. Its shadow factor is what PbrMaterialShadowPrePass.frag writes into
+          // the shadow pre-pass (cascades x screen cloud shadows x celestial shadows), computed here inline: the
+          // editor frame does not run the shadow pre-pass, and stock forward-lit surfaces (buildings) are not in it.
           vec3 LightDecal(vec3 albedo, vec3 pEgo, vec3 N)
           {
               vec3 V = normalize(-pEgo);

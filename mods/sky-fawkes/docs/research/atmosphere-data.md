@@ -8,6 +8,10 @@ status: stable
 
 # Atmosphere and flight-state data for sky-fawkes
 
+> **Since KSA 2026.12.7.6067 (revision 6000)** the atmosphere, ocean and cloud data live on `Celestial`, not
+> `Astronomical`; read them through `IParentBody.GetPhysicalAtmosphere()` (`Barycenter` and `StellarBody` answer
+> null). The `Astronomical.cs` locations below describe 5949.
+
 This note covers game build **2026.11.25.5949**. Decompiled paths are relative to `repos/ksa-game-assemblies/current/decomp/`. Content paths are relative to `repos/ksa-game-assemblies/current/Content/`.
 
 Each statement carries a tag:

@@ -22,8 +22,8 @@ public enum PaintBlendMode
 /// Per-part-instance paint for KSA vehicle parts.
 ///
 /// The color travels to the GPU inside the <b>unused high bits of the per-instance
-/// <c>StateBitFlag</c></b> (see <see cref="PaintBitShift"/>). The game only uses bits 0..12 of that
-/// field, and the field exists at the same offset in every <c>PerInstanceData</c> variant
+/// <c>StateBitFlag</c></b> (see <see cref="PaintBitShift"/>). The game only uses bits 0..13 of that
+/// field (KSA 6067 added bit 13, <c>StateBit.RECEIVES_REFLECTION_PROBE</c>), and the field exists at the same offset in every <c>PerInstanceData</c> variant
 /// (static / dynamic / glass), so nothing else in the render pipeline has to change: no struct
 /// stride change, no new descriptor binding, no clobbering of EmissiveColor / Temperature /
 /// TfiThickness / Wetness.
@@ -37,10 +37,12 @@ public enum PaintBlendMode
 /// </summary>
 public static class VehiclePaint
 {
-    /// <summary>First state-flag bit used to carry paint. The game uses bits 0..12.</summary>
-    public const int PaintBitShift = 13;
+    /// <summary>First state-flag bit used to carry paint. The game uses bits 0..13: KSA 6067 (6016) added
+    /// bit 13 (<c>RECEIVES_REFLECTION_PROBE</c>, ORed into every slot of a probed vessel and read by
+    /// <c>MeshIndirect.frag</c>/<c>MeshGlassIndirect.frag</c>), so paint moved from 13..30 to 14..31.</summary>
+    public const int PaintBitShift = 14;
 
-    /// <summary>Bits per color channel (6:6:6 across 18 of the 19 free state-flag bits).</summary>
+    /// <summary>Bits per color channel (6:6:6 across all 18 free state-flag bits 14..31).</summary>
     public const int ChannelBits = 6;
 
     /// <summary>Largest quantized channel value.</summary>

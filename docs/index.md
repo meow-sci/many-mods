@@ -22,8 +22,9 @@ internals. Start with the concept for the task at hand; each one links onward.
 ## Changing the repository
 
 * [Adding a mod](adding-a-mod.md) - Checklist for a new top-level mod or a submod lifted out of another mod.
-* [KSA game upgrades](ksa-upgrades.md) - Moving every mod to a new KSA build from one pin.
-* [Game test harness](test-harness.md) - Where the shared in-game harness lives and how a mod adopts it.
+* [KSA upgrade corpus](upgrade-ksa/index.md) - How to move every mod to a new KSA build, and per mod every place it touches the game and where to look when the game changes; kept current by every change.
+* [KSA game upgrades (moved)](ksa-upgrades.md) - Superseded by the KSA upgrade corpus in docs/upgrade-ksa; kept one release as a redirect.
+* [Game test harness](test-harness.md) - Where the shared ksa-agent in-game test harness lives, how a mod adopts it, and the scripted coverage (bridge commands, scenarios) every mod keeps; details live in harness/docs.
 
 ## Shipping
 

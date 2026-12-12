@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing sky-fawkes in the game
-description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its sixteen scenarios.
+description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its seventeen scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
@@ -68,7 +68,8 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
 - A menu or a window is worked with `ui.pointer` (pointer events to the game's ImGui, "Menus and windows without a
   mouse" in BRIDGE.md; `ui.keys` types into a field) and checked by the mod's state and a picture
   taken with `ui`. `tests/game/scenarios/mods-menu.json` does this for the mod's own menu and
-  `tests/game/scenarios/settings-fields.json` for its settings window; run the one for what was changed.
+  `tests/game/scenarios/settings-window.json` and `settings-fields.json` for its settings window, clicking at the
+  control centres in `skyfawkes.state settingsUi`; run the one for what was changed.
 - A new scenario is checked without the game by `harness/ksa-agent --mod sky-fawkes run <file> --check`, then run once with
   `--continue-on-error` to see every expectation's actual value; set the ranges from those.
 - What the effect costs is judged by the game's frame time. Make the GPU the limit (`call window.set width=2560
@@ -102,11 +103,12 @@ there unless a step launches one.
 | `hook-cost.json` | Holds the controlled vehicle above the atmosphere and then at an entry condition and reads what the mod's hooks cost the main thread in each (time, and bytes allocated, which must be 0); then switches the plasma off under a hot hull and checks that one draw is left. | 50, 65 s |
 | `game-profiler.json` | Holds the controlled vehicle glowing, opens the game's Profiler window (`reflect.call KSA.ProfilerUi ToggleWindow`) and checks that the mod's main-thread and GPU rows record time, that `skyfawkes.state` reads them back, and that nothing is recorded with the window closed. | 44, 20 s |
 | `animation-speed.json` | Holds the controlled vehicle glowing and sets the game to 1x, 0.25x, 4x, 10x, 50x, 1000x and paused in turn; checks that the effect's motion runs at the game's speed, held at 10x above that, and that the effect stays drawn. A picture at 10x. | 78, 27 s |
-| `settings-fields.json` | Opens the mod's settings window over the glowing launcher and works its fields with the pointer and `ui.keys`: a value double-clicked and typed, one typed above the field's range, one dragged, one typed and left with Escape; then scrolls to Diagnostics, opens it and picks a body from Gas from; then opens Advanced look, types two of its values and resets them. Checks every value in the mod's settings and state. Needs a game started for the run, and nobody at the mouse. | 175, 33 s |
+| `settings-window.json` | Opens the mod's settings window over the glowing launcher and clicks through it at the control centres in `skyfawkes.state settingsUi`: the Plasma switch off and on, each tab with a picture, the Preview switch on (footer "Preview on") and off, the title strip's X. Nobody at the mouse. | 91, 16 s |
+| `settings-fields.json` | Opens the mod's settings window over the glowing launcher and works its fields with the pointer (at the control centres in `skyfawkes.state settingsUi`) and `ui.keys`: a value double-clicked and typed, one typed above the field's range, one dragged, one typed and left with Escape; then the DIAGNOSTICS tab, where a body is picked from Gas From; then the LOOK tab, where two values are typed and reset. Checks every value in the mod's settings and state. Nobody at the mouse. | 166, 30 s |
 | `advanced-look.json` | Holds the launcher glowing and paused, and sets each of the nine advanced look settings low and high in turn (`skyfawkes.settings`), checking that the state shows what each changes and nothing else, with a picture of each; then resets them and checks the state is the calibrated one exactly, and runs the flow speed at 0 and 4. | 161, 21 s |
 | `gas-body.json` | Holds the launcher glowing over Earth and has every effect take its gas from each body with an atmosphere in turn (`skyfawkes.settings gasBody`), with a picture of each, then from its own body again. | 145, 47 s |
 | `iva.json` | Launches the capsule kept under `tests/game/vehicles`, holds it heat shield first at an entry condition and checks that from outside no plasma is drawn before the window glass and that from its seat (IVA) all of the main view's draws are, as many as from outside; a picture of each, and one from the seat with the effect off. | 46, 7 s |
-| `mods-menu.json` | Opens Mods > Sky Fawkes in the menu bar with `ui.pointer`, clicks Enabled and Settings twice each and checks the mod's state after every click; then again with the game's menu bar set to hide itself. The pattern for testing a menu. Its pointer positions are those of this game build's menu bar in flight, and nobody may move a real mouse over the window while it runs. | 104, 18 s |
+| `mods-menu.json` | Opens Mods > Sky Fawkes in the menu bar with `ui.pointer`, clicks Enabled and Settings twice each and checks the mod's state after every click; then again with the game's menu bar set to hide itself. The pattern for testing a menu. Its pointer positions are those of this game build's menu bar in flight, and nobody may move a real mouse over the window while it runs. For the auto-hide part it moves the game window to the top of the desktop and back, because the game reveals an auto-hidden bar by the pointer's desktop position (multi-viewport), and the harness's window starts 72 px down. | 108, 18 s |
 
 The expected ranges were set from what the game gave when they were first run, with margin; they are there to
 catch a change, not to say what is physically right. What has been run and what has not is in

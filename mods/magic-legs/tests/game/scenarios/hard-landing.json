@@ -1,0 +1,288 @@
+{
+  "name": "hard-landing",
+  "description": "A bad landing still breaks legs. The same lander as soft-landing starts 15 m up falling at 8 m/s, so it hits Luna at about 10 m/s, at three sites with breakage on. Each lander is dropped twice, because about one such hit in twelve leaves every part on by chance; after the second, parts must be missing. If this fails the legs have become too strong. About 35 s.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.PartContactLoadDebug.ShowDebugWindow",
+        "value": false
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false,
+        "clear": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "leg-lander",
+        "id": "magic-legs-test",
+        "replace": true,
+        "clearSite": true,
+        "body": "Luna",
+        "latitude": 0.60763,
+        "longitude": 23.26298
+      },
+      "save": "lander"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 15,
+        "aboveTerrain": true,
+        "velocityEnu": [
+          0,
+          0,
+          -8
+        ],
+        "attitude": "up",
+        "id": "magic-legs-test"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "magic-legs-test"
+      },
+      "save": "first1"
+    },
+    {
+      "log": "site 1, first hit: ${first1.parts} of 31 parts still on the lander"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 15,
+        "aboveTerrain": true,
+        "velocityEnu": [
+          0,
+          0,
+          -8
+        ],
+        "attitude": "up",
+        "id": "magic-legs-test"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "magic-legs-test"
+      },
+      "save": "after1"
+    },
+    {
+      "expect": {
+        "path": "after1.parts",
+        "max": 30
+      }
+    },
+    {
+      "log": "site 1, second hit: ${after1.parts} of 31 parts still on the lander"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "leg-lander",
+        "id": "magic-legs-test",
+        "replace": true,
+        "clearSite": true,
+        "body": "Luna",
+        "latitude": 0.69201,
+        "longitude": 23.33601
+      },
+      "save": "lander"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 15,
+        "aboveTerrain": true,
+        "velocityEnu": [
+          0,
+          0,
+          -8
+        ],
+        "attitude": "up",
+        "id": "magic-legs-test"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "magic-legs-test"
+      },
+      "save": "first2"
+    },
+    {
+      "log": "site 2, first hit: ${first2.parts} of 31 parts still on the lander"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 15,
+        "aboveTerrain": true,
+        "velocityEnu": [
+          0,
+          0,
+          -8
+        ],
+        "attitude": "up",
+        "id": "magic-legs-test"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "magic-legs-test"
+      },
+      "save": "after2"
+    },
+    {
+      "expect": {
+        "path": "after2.parts",
+        "max": 30
+      }
+    },
+    {
+      "log": "site 2, second hit: ${after2.parts} of 31 parts still on the lander"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "leg-lander",
+        "id": "magic-legs-test",
+        "replace": true,
+        "clearSite": true,
+        "body": "Luna",
+        "latitude": 0.49864,
+        "longitude": 23.72649
+      },
+      "save": "lander"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 15,
+        "aboveTerrain": true,
+        "velocityEnu": [
+          0,
+          0,
+          -8
+        ],
+        "attitude": "up",
+        "id": "magic-legs-test"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "magic-legs-test"
+      },
+      "save": "first3"
+    },
+    {
+      "log": "site 3, first hit: ${first3.parts} of 31 parts still on the lander"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "altitude": 15,
+        "aboveTerrain": true,
+        "velocityEnu": [
+          0,
+          0,
+          -8
+        ],
+        "attitude": "up",
+        "id": "magic-legs-test"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "magic-legs-test"
+      },
+      "save": "after3"
+    },
+    {
+      "expect": {
+        "path": "after3.parts",
+        "max": 30
+      }
+    },
+    {
+      "log": "site 3, second hit: ${after3.parts} of 31 parts still on the lander"
+    },
+    {
+      "shot": "broken"
+    },
+    {
+      "log": "a whole lander again, which clears the wreck off the site"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "leg-lander",
+        "id": "magic-legs-test",
+        "replace": true,
+        "clearSite": true,
+        "body": "Luna",
+        "latitude": 0.49864,
+        "longitude": 23.72649
+      },
+      "save": "lander"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      }
+    }
+  ]
+}

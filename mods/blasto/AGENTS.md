@@ -8,5 +8,11 @@ Read the root `AGENTS.md` first. Then `docs/index.md` (this mod's bundle).
   `bash mods/blasto/tools/validate-shaders.sh` (needs glslc, spirv-val; glslangValidator optional).
 - The installed name is `Blasto` (capital B) while the mod id is `blasto`; keep both.
 - The terrain renderer swaps native `PlanetRenderer` pipelines and recompiles the stock terrain shaders. After a KSA
-  upgrade, a passing build proves little: run `inspect_host.cs` and `validate-shaders.sh`, and re-read
-  `docs/INTEGRATION.md` and the latest `docs/ksa-*-compatibility.md`.
+  upgrade, a passing build proves little: run `inspect_host.cs` and `validate-shaders.sh`, and work through
+  the touchpoint map `docs/upgrade-ksa/mods/blasto.md` (repository root), which replaces the standalone repository's
+  `upgrade-ksa` skill; then `docs/INTEGRATION.md` and the latest `docs/ksa-*-compatibility.md`.
+- No glslc on Windows: see that map's Fast path for compiling the shader transforms with the game's own shaderc.
+- In game: `harness/ksa-agent --mod blasto launch --build`, then `run smoke` and the scenarios in
+  `tests/game/scenarios/` (`reflections` needs `--profile blasto-reflections`); `docs/game-tests.md`. A player-facing
+  change extends the scenario that proves it and, when a picture cannot show it, `blasto.state` (`src/Mod.Agent.cs`).
+  Window buttons go through `Mod` methods shared with the `blasto.*` commands; keep them shared.

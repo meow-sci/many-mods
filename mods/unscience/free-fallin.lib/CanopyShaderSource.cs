@@ -96,9 +96,12 @@ internal static class CanopyShaderSource
             "        ffMaterial.extraData.z * ffSource.x + ffMaterial.extraData.y * ffSource.y) + vec2(0.5);");
     }
 
-    internal static string PatchFragment(string source)
+    /// <summary>Patches a mesh fragment shader that reads <c>GetMaterialData</c>: forward <c>ModelPbr.frag</c>
+    /// and, since KSA 6067 moved the main viewport to deferred shading (6041/6042), the g-buffer pre-pass
+    /// <c>ModelNormal.frag</c>, whose albedo <c>PbrMaterial.frag</c> lights.</summary>
+    internal static string PatchFragment(string source, string shaderName = "ModelPbr.frag")
     {
-        RequireFreeLocation(source, "in", "ModelPbr.frag");
+        RequireFreeLocation(source, "in", shaderName);
         string marker = MaterialMarker.ToString("0.0", CultureInfo.InvariantCulture);
         source = InsertAfter(source,
             "layout (location = 2) in flat ivec4 inInstanceID;",

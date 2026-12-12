@@ -6,6 +6,7 @@
 - the folder is named after the mod id; no symlinks; no empty files
 - mod.toml is the source manifest byte for byte; its name is the mod id; its version is the
   project's <Version>; [StarMap].EntryAssembly names a DLL in the folder
+- a mod without a [StarMap] table is asset-only: it ships no DLL and every file of its `assets` list
 - no host assembly is shipped and the entry .deps.json lists no host library: the loader's
   (StarMap*, 0Harmony) and every assembly the game itself provides - KSA, Brutal.*, Planet.*, and any
   other DLL name found in --host-dir (default: $KSA_DLL_DIR, the pinned game snapshot)
@@ -42,6 +43,10 @@ def read_manifest(text):
         match = re.match(r'([A-Za-z0-9_]+)\s*=\s*"([^"]*)"', line)
         if match:
             current[match.group(1)] = match.group(2)
+            continue
+        match = re.match(r'([A-Za-z0-9_]+)\s*=\s*\[(.*)\]\s*$', line)
+        if match:
+            current[match.group(1)] = re.findall(r'"([^"]*)"', match.group(2))
     return data
 
 
@@ -68,6 +73,18 @@ def host_names(host_dir):
 def is_host(name, game):
     stem = name[:-4] if name.lower().endswith('.dll') else name
     return HOST.match(stem) is not None or stem.lower() in game
+
+
+def check_asset_only(stage, files, data):
+    dlls = [path.relative_to(stage).as_posix() for path in files if path.suffix.lower() == '.dll']
+    if dlls:
+        raise ValueError(f'mod.toml has no [StarMap] table, so nothing loads these DLLs: {dlls}')
+    assets = data.get('assets') or []
+    if not assets:
+        raise ValueError('mod.toml has neither a [StarMap] table nor assets')
+    missing = [name for name in assets if not (stage / name).is_file()]
+    if missing:
+        raise ValueError(f'mod.toml assets missing from the stage: {missing}')
 
 
 def check(stage, mod_id, project, manifest, host_dir=None):
@@ -98,7 +115,10 @@ def check(stage, mod_id, project, manifest, host_dir=None):
         raise ValueError(f"mod.toml name {data.get('name')!r} is not {mod_id!r}")
     if data.get('version') != version:
         raise ValueError(f"mod.toml version {data.get('version')!r} differs from project Version {version!r}")
-    entry = data.get('StarMap', {}).get('EntryAssembly')
+    if 'StarMap' not in data:
+        check_asset_only(stage, files, data)
+        return
+    entry = data['StarMap'].get('EntryAssembly')
     if not entry or not (stage / f'{entry}.dll').is_file():
         raise ValueError(f'[StarMap].EntryAssembly {entry!r} has no DLL in the stage')
 

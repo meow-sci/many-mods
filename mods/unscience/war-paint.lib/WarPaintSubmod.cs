@@ -6,6 +6,7 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
 using MeowSci.KsaAbstractions.Persistence;
+using MeowSci.Ui;
 
 namespace MeowSci.WarPaintLib;
 
@@ -13,18 +14,17 @@ namespace MeowSci.WarPaintLib;
 public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 {
     public string Name => "War Paint";
-    public string Tooltip => "Create kitten paint presets, preview their colors live, and apply them to EVA kittens.";
+    public string Tooltip => "Paint jobs for kittens on EVA.";
 
     private readonly WarPaintService _service = WarPaintService.Shared;
     private readonly PaintPresetEditor _editor = new(WarPaintService.Shared);
-    private readonly ImInputString _presetFilter = new(128);
+    private readonly ConsoleFilterCombo _presetPicker = new("wp-preset");
+    private readonly ConsoleModal _dialog = new("wp-dialog", SubmodWindow.Signature);
     private readonly ImInputString _presetName = new(512);
     private readonly HashSet<KittenEva> _applySelection = new();
     private readonly ImInputString _materialFilter = new(256);
     private float4 _brushColor = float4.One;
-    private string? _dialogError;
     private int _sceneRevision;
-    private bool _closeDialogs;
     private long _nextMaterialDiscoveryAt;
     private string? _lastPreviewError;
 
@@ -35,7 +35,11 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 
     public void Initialize()
     {
-        if (!_service.Initialize()) LogStatus(_service.LastError ?? "The kitten material system is unavailable.", true);
+        // StarMap's AllModsLoaded runs inside ModLibrary.LoadAll, before the game creates Program.MaterialSystem
+        // (5949 and 6067 alike), so the first attempt cannot succeed. The accessor connects lazily on first use
+        // and logs "MaterialSystemAccessor initialized" then; if it still fails, painting reports why.
+        if (!_service.Initialize())
+            LogStatus("The kitten material system is not created yet; War Paint connects to it on first use.");
         _ = _service.Presets.Names;
         if (_service.Presets.LastError != null) LogStatus(_service.Presets.LastError, true);
     }
@@ -49,12 +53,10 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
             _editor.Clear();
             _applySelection.Clear();
             _presetName.Clear();
-            _presetFilter.Clear();
             _materialFilter.Clear();
             _brushColor = float4.One;
-            _dialogError = null;
             _lastPreviewError = null;
-            _closeDialogs = true;
+            _dialog.Close();
             _nextMaterialDiscoveryAt = 0;
         }
         _applySelection.RemoveWhere(k => k.IsDisposed || !ReferenceEquals(VehicleProvider.FindVehicle(k.Id), k));
@@ -70,23 +72,13 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##wp_content");
-        try
-        {
-            RenderPresets();
-            ImGui.Spacing();
-            RenderPresetColors();
-            ImGui.Spacing();
-            RenderVisorControl();
-            ImGui.Spacing();
-            RenderActivePaints();
-            RenderNewPresetDialog();
-            RenderDeletePresetDialog();
-            RenderApplyDialog();
-            _closeDialogs = false;
-        }
-        finally { SubmodUI.EndContentArea(); }
+        RenderPresets();
+        RenderPresetColors();
+        RenderActivePaints();
+        RenderVisorControl();
     }
+
+    public void RenderFloatingWindows() => _dialog.Render();
 
     public void Dispose()
     {
@@ -121,10 +113,10 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 
     private static void RenderVisorControl()
     {
-        ImGui.SeparatorText("Kitten Visors"u8);
+        ConsoleUi.Section("Visors");
         bool showGlass = !KittenVisorPatches.Hidden;
         ImGui.BeginDisabled(!KittenVisorPatches.IsApplied);
-        if (ImGui.Checkbox("Show visor glass (global setting)##wp_visor"u8, ref showGlass))
+        if (ConsoleUi.CheckboxRow("Show visor glass", "wp-visor", ref showGlass, "For every kitten."))
             KittenVisorPatches.Hidden = !showGlass;
         ImGui.EndDisabled();
     }

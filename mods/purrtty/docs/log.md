@@ -1,5 +1,33 @@
 # purrTTY bundle log
 
+## 2026-12-11 (console style)
+
+* Every purrTTY dialog is now a window in the game's console style: Theme (LOOK, BEHAVIOUR and MANAGE tabs),
+  Layouts, In-World Terminals (TERMINALS and NEW tabs), each terminal's Configure window (TERMINAL and PLACEMENT
+  tabs), New Screen Terminal and the Toggle Hot Key modal. They use the shared `ConsoleUi` module; `UI/ImGuiWidgets.cs`
+  became `UI/ConsoleForms.cs` and `UI/ConsoleDialog.cs` is new. Added the `purrtty.dialogs` bridge command and the
+  `dialogs` scenario. Updated [Code navigation](code-navigation.md), [Architecture](architecture.md),
+  [Gotchas](gotchas.md) 24 and [Testing in the game](game-tests.md).
+
+## 2026-12-11 (Mods menu)
+
+* The purrTTY menu now always lives in StarMap's Mods menu (**Mods > purrTTY**, same entries: Toggle
+  Terminal, Toggle Hotkey, Create In-Game Terminal…, In-World Terminals…, Layouts…, New Tab, New Window,
+  Theme…, Window), drawn by the shared `ModsMenu` module. The ModMenu companion-mod integration
+  (`[ModMenuEntry]`, the `ModMenu.Attributes` package and DLL, the `ModLibrary.Find("ModMenu")` probe) and the
+  fallback top-level "purrTTY" menu (`Patch02`) are gone. Updated [Code navigation](code-navigation.md),
+  [Gotchas](gotchas.md) 21, [How-to](how-to.md) and [Overview](overview.md).
+
+## 2026-12-11
+
+* Reviewed purrTTY against KSA 2026.12.7.6067: added [KSA 6067 compatibility review](ksa-6067-compatibility.md).
+  In-world panels no longer draw into the new vessel reflection-probe viewports. The KSA upgrade checklist
+  now lives in the repository's touchpoint map, `docs/upgrade-ksa/mods/purrtty.md`, which replaces the
+  standalone repository's `upgrade-ksa` skill. Updated [Build and test](build-and-test.md) (baseline),
+  [Code navigation](code-navigation.md), [Gotchas](gotchas.md) 32 and [Testing in the game](game-tests.md)
+  (Windows run on 6067). The `flat-terminals-1` test craft's portrait terminal is now really switched off
+  (`Mode="Off"`).
+
 ## 2026-12-07
 
 * purrTTY shows its cost in the game's own profiler (View > Profiler): main-thread rows for the 2D

@@ -57,7 +57,9 @@ internal static class Ksa5801Checks
         Require(locomotion >= 0 && condition > locomotion && pose > condition,
             "kitten pose prefix runs after native locomotion and condition selection for all rendered kittens");
         var nativeBits = probe.Fields("KSA.PartTreeRenderData+StateBit");
-        Require(nativeBits.Count > 0 && nativeBits.All(f => f.Constant is { } bit && (bit & ~0x1fff) == 0),
+        // KSA 6067 (6016) added RECEIVES_REFLECTION_PROBE = bit 13; paint moved to bits 14..31.
+        Require(nativeBits.Count > 0 && nativeBits.All(f => f.Constant is { } bit
+                && (bit & ~((1 << VehiclePaint.PaintBitShift) - 1)) == 0),
             "all native state flags fit below the paint encoding");
         Require(nativeBits.Any(f => f.Name == "HIGHLIGHT_YELLOW" && f.Constant == 2048) &&
                 nativeBits.Any(f => f.Name == "HIGHLIGHT_PURPLE" && f.Constant == 4096), "5801 habitat highlight flags exist");
@@ -105,7 +107,7 @@ internal static class Ksa5801Checks
                 {
                     string? patched = VehiclePaintShaderSource.Inject(input, out var error);
                     Require(patched != null, $"{name}/{mode}: {error}");
-                    Require(patched!.Contains("inStateFlags >> 13u") && patched.Contains("0x3Fu"), "shader decodes the CPU paint format");
+                    Require(patched!.Contains($"inStateFlags >> {VehiclePaint.PaintBitShift}u") && patched.Contains("0x3Fu"), "shader decodes the CPU paint format");
                 }
             }
         }

@@ -1,13 +1,14 @@
 # Wing Walker library
 
 Wing Walker adds **External Seat** and **Standing Mount** as regular surface-mounted
-vehicle parts in the editor's **External Crew** category and **Capsules** filter. External Seat is a
+vehicle parts in the editor's own **Wing Walker** category (and only there). External Seat is a
 dingy, heavily weathered rainbow webbed beach chair with a square gold-foil frame and textured white plastic armrests.
 Standing Mount uses two simple stitched brown leather straps over the boots. The stand is
 intended to display its occupant upright and both parts display helmets.
 Assign a kitten through the part's native
 Crew controls, or approach the entry point in flight (about one metre) and board; use the crew
-portrait's EVA action to leave. The panel is informational and has no feature toggles.
+portrait's EVA action to leave. The info window (console style, opened from the Mods menu) is informational and
+has no feature toggles.
 
 Selecting or picking up an occupied mount in the editor unassigns its kitten through native crew
 controls; starting a gizmo move does the same. Selecting a parent also clears external mounts
@@ -20,7 +21,8 @@ Each part has a native `IVASeat` and an aligned, invisible `EVADoor` helper. Its
 oxygen and water tanks, food and LiOH are finite native life-support supplies. There is no radiation
 shielding. Each part has a native Control module (KSA 5901): an able seated rider can fly the vessel,
 and an empty or incapacitated seat gives no control. Their food and scrubber supplies are
-local and isolated by default at the surface mount. Refill or connect appropriate life support for
+local and isolated by default at the surface mount. The habitat caps food at four meals (`MaxMeals`,
+the seat's pre-KSA-5991 load; 5991 packs meals ten times denser). Refill or connect appropriate life support for
 longer missions; a surface mount is not a habitat passage, and passage and fluid connectivity are
 separate concerns.
 
@@ -39,13 +41,17 @@ save data is captured. It uses exact subtree references, active focused/unattach
 new saved flags or selection caches are introduced. `Brutal.Localization` is a compile-only
 reference for the native history label's optional `LString` parameter.
 
-Boarding scopes the exact aligned door and seat, so multiple copies of the same part do not resolve
-to the wrong seat when native runtime IDs coincide. Native crew assignment, suit return, EVA
-teardown and camera/control handoff still perform the actual boarding work.
+Boarding is entirely native. Before KSA 6023 the game resolved the boarding door's seat by part ID,
+so a craft with several copies of the same mount could seat the kitten in the wrong copy; Wing Walker
+patched `KittenEva.BoardVehicle`/`Vehicle.AddCrew` to keep the exact door's seat. KSA 6023 fixed this
+in the game (`Vehicle.AddCrew(KeyHash, IVASeat)` on the door's aligned seat), so that patch was
+removed for 6067.
 
 `WingWalkerPatches` submits external-seat occupants for noncontrolled vehicles and editor focused
 and unattached trees after `SuperMeshRenderSystem.ClearBuckets`; native code continues to render
-the controlled vehicle and character portraits. The scoped `KittenRenderable.UpdateRenderData`
+the controlled vehicle and character portraits. Since KSA 6016 each rider takes the same vessel
+reflection-probe flag as its host's parts (`Program.ReceivesVesselReflectionProbe`), and the probe's
+six capture viewports skip the vessel the probe is centred on, as native rendering does. The scoped `KittenRenderable.UpdateRenderData`
 prefix enables the helmet and helmet-compatible ear
 pose for both parts; native seat ownership keeps the MMU disabled. In the occupant's own IVA view,
 `HideHead` temporarily hides helmet and visor meshes while preserving native head masking and War
@@ -80,3 +86,8 @@ Until the move into many-mods this library was also bundled in unscience; it now
 standalone `wing-walker` mod (entry `src/Mod.cs`), which loads the same asset and installs the same patches. See the [integration inventory](../docs/scope/wing-walker.md)
 and [validation plan](../docs/plans/WING_WALKER.md). Focused and full builds, packaging and the native
 CPU pose probe and updated production fixture pass; the in-game visual retest remains pending.
+
+`WingWalkerStats` counts what the patches did (seats drawn in flight, with the probe flag and in the editor, probe
+faces skipped, helmeted and standing draws, standing pose restarts, editor crew releases). Nothing in the mod reads
+the counters; the harness command `wingwalker.state` reports them ([game-tests](../docs/game-tests.md)) and the managed
+fixture checks the flight, probe and editor counts.

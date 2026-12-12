@@ -19,4 +19,9 @@
     <HostAssembly Include="BepuPhysics;Brutal.Glfw;Brutal.Logging;BepuUtilities;Brutal.Core;Brutal.Numerics;KSA;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Planet.Render.Core;Brutal.Strings;Planet.Core;Brutal.Concurrency" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The harness commands in the shipped entry assembly (unscience/AgentCommands*.cs) drive this panel's internals. -->
+    <InternalsVisibleTo Include="MeowSci.Unscience" />
+  </ItemGroup>
+
 </Project>

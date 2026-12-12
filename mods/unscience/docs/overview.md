@@ -10,13 +10,18 @@ status: stable
 # What it is
 
 unscience is one released mod (mod id `unscience`, entry assembly `MeowSci.Unscience`) that bundles a suite of
-playful *submods*. In game, **F11** (or the menu bar entry) opens the Unscience Toolbox: one collapsible section per
-submod (`ISubmod`). Feature-by-feature player documentation: [../README.md](../README.md) and
+playful *submods*. In game, **F11** (or **Mods > Unscience > Toolbox** in StarMap's Mods menu) opens the Unscience
+Toolbox, a console-style window: a searchable list of features, one page per submod (`ISubmod`). The button at the left of
+its title hides the list: the window gets narrower by it and a filterable dropdown above the page switches features
+(`unscience/ToolboxWindow.cs`; remembered in `state.toml` as `feature_list`). Unscience has exactly one entry in the Mods menu, and
+submods with menu entries of their own appear as submenus below it (**Mods > Unscience > Don't Stifle Me**); no
+submod draws a menu-bar menu of its own. Feature-by-feature player documentation: [../README.md](../README.md) and
 [../unscience/README.md](../unscience/README.md); a discovery guide to every project:
 [REPOSITORY_INDEX.md](REPOSITORY_INDEX.md).
 
 Wing Walker used to be a submod; since the move into many-mods it is the separate mod
-[`mods/wing-walker`](../../wing-walker/README.md) and nothing of it remains here.
+[`mods/wing-walker`](../../wing-walker/README.md) and nothing of it remains here. Iron Man likewise moved out
+into its own mod, Spacecat Spiff ([`mods/spacecat-spiff`](../../spacecat-spiff/)).
 
 # Project map
 
@@ -51,7 +56,6 @@ scene-save sidecar and toolbox state). Solution: `Unscience.slnx`.
 | hot-pursuit | [`hot-pursuit/`](../hot-pursuit/README.md) | [`hot-pursuit.lib/`](../hot-pursuit.lib/README.md) `MeowSci.HotPursuitLib.dll` | - | yes |
 | humble-arteest | [`humble-arteest/`](../humble-arteest/README.md) | [`humble-arteest.lib/`](../humble-arteest.lib/README.md) `MeowSci.HumbleArteestLib.dll` | - | yes |
 | i-feel-seen | [`i-feel-seen/`](../i-feel-seen/README.md) | [`i-feel-seen.lib/`](../i-feel-seen.lib/README.md) `MeowSci.IFeelSeenLib.dll` | - | yes |
-| iron-man | [`iron-man/`](../iron-man/README.md) | [`iron-man.lib/`](../iron-man.lib/README.md) `MeowSci.IronManLib.dll` | [`iron-man.tests/`](../iron-man.tests/README.md), [`iron-man-flight.tests/`](../iron-man-flight.tests/README.md), [`iron-man-mode.tests/`](../iron-man-mode.tests/README.md) | yes |
 | its-so-shiny | [`its-so-shiny/`](../its-so-shiny/README.md) | [`its-so-shiny.lib/`](../its-so-shiny.lib/README.md) `MeowSci.ItsSoShinyLib.dll` | - | yes |
 | kitchen-sink | [`kitchen-sink/`](../kitchen-sink/README.md) | [`kitchen-sink.lib/`](../kitchen-sink.lib/README.md) `MeowSci.KitchenSinkLib.dll` | [`kitchen-sink.tests/`](../kitchen-sink.tests/README.md) | yes |
 | kitten-animations | [`kitten-animations/`](../kitten-animations/README.md) | [`kitten-animations.lib/`](../kitten-animations.lib/README.md) `MeowSci.KittenAnimationsLib.dll` | [`kitten-animations.tests/`](../kitten-animations.tests/README.md) | yes |
@@ -72,12 +76,10 @@ Other projects and folders:
 
 | Path | Role |
 |---|---|
-| [`ksa-abstractions.lib/`](../ksa-abstractions.lib/README.md) | `MeowSci.KsaAbstractions.dll`, shared by every submod library: providers, persistence/scene saves, render filters, frame hooks. `ISubmod`, `SubmodUI`, `HotkeyGuard` are compiled in from the repository's `shared/KsaAbstractions/` (Wing Walker compiles its own copy). |
-| [`beverage-cooler/`](../beverage-cooler/README.md) | Asset-only part (XML, GLB, PNG; Blender sources in `Art/`, not shipped); no assembly. |
-| [`beverage-cooler.native-tests/`](../beverage-cooler.native-tests/README.md) | Native KSA content checks for the cooler (local only: needs game-shipped dependencies). |
+| [`ksa-abstractions.lib/`](../ksa-abstractions.lib/README.md) | `MeowSci.KsaAbstractions.dll`, shared by every submod library: providers, persistence/scene saves, render filters, frame hooks. `ISubmod`, `HotkeyGuard` come from the repository's `shared/KsaAbstractions/`, the console-style controls from `shared/ConsoleUi/`; `Ui/` holds the page frame, pickers and dialogs every panel uses. |
 | `saves.tests/`, `camera-saves.tests/`, `world-saves.tests/`, `ksa-upgrade.tests/` | Cross-feature game-free suites: scene saves, KSA upgrade regressions. |
 | [`tests/runtime-bootstrap/`](../tests/runtime-bootstrap/README.md) + `tools/check_runtime_bootstrap.py` | Regressions for the repository's `shared/RuntimeBootstrap` networking preload compiled into `MeowSci.Unscience`. |
-| `tools/` | `check-dist.py` (payload inventory), `check-cooler-assets.py` / `check-cooler-surfaces.py` (art budgets), `run-game-free-tests.sh`. |
+| `tools/` | `check-dist.py` (payload inventory), `run-game-free-tests.sh`. |
 | [`fixme-mod-name/`](../fixme-mod-name/README.md), `fixme-mod-name.lib/`, `mkmod.ts` | Template submod; `bun run mkmod.ts <kebab-name> <PascalName>` (run in `mods/unscience/`) copies it. Add the new library to `Unscience.csproj` and the projects to `Unscience.slnx` and the repository's `ManyMods.slnx`. |
 | [`jplrepo/`](../jplrepo/README.md) | Experimental standalone host; built by the solution, not shipped. |
 | [`decomp/`](../decomp/README.md), `dotnet-tools.json` | Bun + ilspycmd helper for decompiling game assemblies (the pinned decompilation is in `ksa-game-assemblies/current/decomp`). |
@@ -85,10 +87,10 @@ Other projects and folders:
 
 # Payload
 
-`artifacts/stage/unscience/`: `mod.toml` (`assets = [ "BeverageCooler.xml" ]`), `LICENSE`, `MeowSci.Unscience.dll`
-and `.deps.json`, 32 submod libraries `MeowSci.*Lib.dll` plus `MeowSci.KsaAbstractions.dll`, `Tomlyn.dll`,
-`BeverageCooler.xml`, `Meshes/BeverageCooler.glb`, `Animations/BeverageCooler_Lid.glb`, nine
-`Textures/BeverageCooler_*.png`, `third-party-licenses/LICENSE.{harmony,tomlyn}`. `tools/check-dist.py` enforces it.
+`artifacts/stage/unscience/`: `mod.toml`, `LICENSE`, `MeowSci.Unscience.dll`
+and `.deps.json`, 31 submod libraries `MeowSci.*Lib.dll` plus `MeowSci.KsaAbstractions.dll`, `Tomlyn.dll`,
+`third-party-licenses/LICENSE.{harmony,tomlyn}`. `tools/check-dist.py` enforces it.
+There are no part definitions: Wing Walker and the Beverage Cooler are in `mods/wing-walker`.
 Player data lives outside the mod folder (`Documents/My Games/Kitten Space Agency/.unscience/` and the
 `unscience.json` scene-save sidecar beside each native save).
 
@@ -104,4 +106,6 @@ bash mods/unscience/tools/run-game-free-tests.sh
 ```
 
 CI runs the same three checks (`.github/workflows/unscience.yml`). In-game acceptance uses the repository's harness
-([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/unscience/ksa-agent.json`.
+([../../../docs/test-harness.md](../../../docs/test-harness.md)) with `mods/unscience/ksa-agent.json`, the
+`unscience.*` bridge commands in `unscience/AgentCommands*.cs` and the scenarios in `tests/game/scenarios/`
+([game-tests](game-tests.md)).

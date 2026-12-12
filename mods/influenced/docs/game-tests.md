@@ -89,7 +89,7 @@ tasteful and influencer, then checks `influenced.state`'s `shape`. It reports th
 worst corner away from 90 degrees over every live logo; both must be 0. Before the fix they were 2.46 (a logo
 drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps passed.
 
-Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner).
+Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner). On build 6067 (2026-12-11) every scenario in the [6067 review](ksa-6067-compatibility.md) passed, with MSAA off and with MSAA x2.
 
 Built-in brand, checked 2026-12-09 by hand: a new instance (`--instance influenced-fresh`, then removed) started
 with RocketWerkz as its only brand, all 56 logos listed and `InstalledBuiltInBrands` saved; after deleting it
@@ -115,7 +115,9 @@ decal shader lit them with a per-triangle normal. They now take the game's pre-p
 (`shared/ProjectedDecals/README.md`). The same 48 RocketWerkz logos on the small capsule, photographed with the old
 and new build from the same camera, went from banded to smooth, and now also show the hull's panel ribs. Lighting
 48/48, branding 104/104, editor 153/153, window 37/37 and profiler 70/70 (0 bytes a frame) passed after it; the
-first profiler run caught 40 bytes a frame from `NormalTextureForSampling`, now looked up once.
+first profiler run caught 40 bytes a frame from `NormalTextureForSampling`, now looked up once. Since KSA 6067 the
+normals are the g-buffer's and `NormalTextureForSampling` allocates nothing, so it is read every frame
+([6067 review](ksa-6067-compatibility.md)).
 
 `tests/game/scenarios/lighting.json` brands the small capsule at Influencer level and photographs it at noon from
 the sunny and the shaded side, at sunset, at dusk and at night. The logos must take the hull's light: dark with it

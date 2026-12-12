@@ -10,8 +10,11 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 * [unscience overview](overview.md) - What unscience is, its project map (entry, submod adapters, libraries, tests, tools), payload, and how to build and check it from the repository root.
 * [unscience maintenance rules](maintenance-rules.md) - The full unscience engineering rules: discovery docs, game integration scope, scene-save obligations, HotkeyGuard and code conventions.
-* [unscience maintenance rules](maintenance-rules.md) - The full unscience engineering rules: discovery docs, game integration scope, scene-save obligations, HotkeyGuard and code conventions.
 * [unscience repository index](REPOSITORY_INDEX.md) - Discovery guide to every unscience submod, library and test project: what each does, its saves and KSA compatibility notes.
+
+## Testing in the game
+
+* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
 
 ## Known issues and backlog
 
@@ -25,26 +28,24 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 * [00 — Unscience supermod shell + `ksa-abstractions.lib` game-integration scope](scope/00-architecture-and-abstractions.md) - Shell entry points (`Program.OnDrawUiFrame`/`OnFrame`/`OnDrawUiConsole`/`Dispose`, `DrawProgramMenusHook`), `GameSettings.OnKeyAll` (still first in `Program.OnKey`) and the `PrepareFrame` handoff order are unchanged;...
 * [Unscience — Full Game-Integration Scope](scope/FULL_SCOPE.md) - Entry point to the game integration scope: table of contents and status of every area, and the KSA update workflow.
 * [Audio — BYO Music integration](scope/audio.md) - No 5949 audio change: `GameAudio`, `SpatialAudio`, `ChannelGroupReference`, `ChannelWrapper`, `AudioBindings` and `Content/Core/Sounds.xml` are identical; `ModLibrary`/`Vehicle` changed only outside the members BYO...
-* [Beverage Cooler](scope/beverage-cooler.md) - Cataloged against KSA 2026.11.10.5801.
-* [Camera / View Mods — Game Integration Scope](scope/camera.md) - No code change. `Camera`, `OrbitController`, `FlyController`, `FixedController`, `IvaController`, `GameViewport` and `ViewportRegistry` are byte-identical, so every camera seam holds: Glass (`Camera._fovRadians`,...
-* [Scope: Celestial Welding & Lights (kiwis-marbles, zippo)](scope/celestial-and-lights.md) - No code change. Kiwi's Marbles: `Celestial.SetOrbit`, `UpdatePerFrameData`, `UpdatePerFrameDataTree`, `GetPositionCci` and `GetVelocityCci` are identical; `Celestial`'s diff is additive (`SphereOfInfluenceRadius`...
-* [Character / Material / GPU-Customization Mods — Game Integration Scope](scope/character-and-materials.md) - No code change for the paint, material and DOH seams.
-* [Decals (graffiti) — Game Integration Scope](scope/decals.md) - No code change. The Graffiti seam is textually unchanged: `RenderTarget.cs` is byte-identical (`ResolveAttachments(CommandBuffer, bool = true)`, NEW `:320`), the flight render region from transparencies through early...
+* [Camera / View Mods — Game Integration Scope](scope/camera.md) - KSA 6067: Hot Pursuit fits its feed size inside the main viewport (`ViewportEx.FitWithin`, rev 6021); `ViewportRegistry.MAX_VIEWPORTS` is 14 (6 reflection-probe viewports, rev 6016) with still four secondaries; glass,...
+* [Scope: Celestial Welding & Lights (kiwis-marbles, zippo)](scope/celestial-and-lights.md) - KSA 6067: no code change. Kiwi's Marbles weld seams hold across the 5999/6000 `CelestialTerrain`/atmosphere moves; `IParentBody.Children` is a `CopyOnWriteList` (6036) whose `Remove`/`Contains`/`Add` the re-parent use...
+* [Character / Material / GPU-Customization Mods — Game Integration Scope](scope/character-and-materials.md) - Vehicle Paint, Kitten Color, Engine Emissive, DOH and Kitten Animations game seams; at KSA 6067 paint moved to StateBitFlag bits 14..31 and also patches the deferred pre-pass MeshNormalIndirect.frag.
+* [Decals (graffiti) — Game Integration Scope](scope/decals.md) - Graffiti's game touchpoints: the ResolveAttachments postfix, picking and anchors; the shared ProjectedDecals renderer seams are mapped in docs/upgrade-ksa/mods/shared.md.
 * [DOH click-to-spawn — KSA 5801 integration](scope/doh-placement.md) - Spawn at... sits immediately right of Spawn Kitten(s); refresh moves below.
 * [Exhaust Plumes (pyro) — Game Integration Scope](scope/exhaust-plumes.md) - No code change: every typed, struct, Harmony, reflection and GLSL touchpoint pyro uses is byte-identical or moved only by line number.
 * [Game Integration Surface — master index (unscience KSA mod suite)](scope/game-integration-surface.md) - Master index of every unscience game integration point (Harmony patches, reflection, game types, shaders, assets).
-* [Ground clutter: imported GLB materials](scope/ground-clutter-glb-materials.md) - The GLB conversion is unchanged.
-* [Ground clutter: Pebbles](scope/ground-clutter.md) - Checked statically against `2026.11.25.5949` (revs 5902–5948) from `2026.11.16.5901`.
-* [Iron Man — EVA editor, connectors and vessel physics](scope/iron-man.md) - 5938/5943 arrival tracking now sees Iron Man surface teleports (native gameplay records only).
+* [Ground clutter: imported GLB materials](scope/ground-clutter-glb-materials.md) - The GLB conversion is unchanged through KSA 6067; opacity, diffuse and bindless conventions hold, and imported materials share the 6033 clutter shader cache like stock ones.
+* [Ground clutter: Pebbles](scope/ground-clutter.md) - Checked statically against `2026.12.7.6067` from `2026.11.25.5949`: Pebbles borrows the renderer-owned per-planet `ClutterSparseTextures` (5973-5977) and keys its source-colour shader variant apart in the 6033 clutter...
 * [Parachutes (free-fallin) — Game Integration Scope](scope/parachutes.md) - Permanent reference for detecting when KSA game updates break free-fallin, the global parachute texture/tint/PBR customizer.
-* [Part Editor & Robotics — Game Integration Scope](scope/part-editor-and-robotics.md) - One code change, in Iron Man: `Part.GetReferenceWithChildren` gained a fourth parameter in 5939 and the connector patch now resolves it with `FindSerialize()` (see iron-man).
-* [Pixel-Grid & Custom-Render Mods — Game Integration Scope](scope/pixel-grids-and-render.md) - into one `GasGeneratorRocket Key="Engine"` per part (NEW `CorePropulsionAGameData.xml:239,311,517,604`) whose `Cores` are `[Combustor Core, GasGeneratorCore GasGenerator]` (NEW `GasGeneratorRocket.cs:30-44`);...
-* [Planetary rings — rocky-mcrock-face](scope/rings.md) - All reflected members, struct layouts and shaders Rocky/Bloomin depend on are present and unchanged, so there is no compile or reflection break; the risks come from 5916 runtime system switching.
+* [Part Editor & Robotics — Game Integration Scope](scope/part-editor-and-robotics.md) - Editor/robotics game seams (Don't Stifle Me, Godzilla, PartCloner): unchanged at KSA 6067; the Iron Man editor seams moved to Spacecat Spiff.
+* [Pixel-Grid & Custom-Render Mods — Game Integration Scope](scope/pixel-grids-and-render.md) - Blinky, Its So Shiny and Thug Life game seams and the shared PartRenderFilter; KSA 6067 fixed the five-parameter Compose* overloads, selection-outline remap, probe skips and the Blinky comms guard.
+* [Planetary rings — rocky-mcrock-face](scope/rings.md) - Rocky McRock Face and Bloomin Onion ring seams; every reflected member and struct is present and unchanged at KSA 6067, and the risks remain 5916 runtime system switching.
 * [Save/load lifecycle integration](scope/saves.md) - The asset-only part creates no sidecar or save participant.
 * [Legacy standalone references](scope/standalone-mods.md) - Only Unscience is distributed.
-* [Sphinx — body-fixed imported GLB statics](scope/statics.md) - No code change. Hooks are unchanged: `StaticObjectRenderer.UpdateRenderData(IViewport,int)` OLD `:290` / NEW `:312`, private `WriteCommandsColor(CommandBuffer,IViewport,int,VkPipeline,DrawBucket)` OLD `:320` / NEW...
-* [UI / Customization Mods — Game Integration Scope](scope/ui-customization.md) - No code change; one risk needs live re-verification.
-* [Vehicle Manipulation / Physics Mods — Game Integration Scope](scope/vehicle-physics.md) - No Harmony anchor or reflected member in this area broke.
+* [Sphinx — body-fixed imported GLB statics](scope/statics.md) - Sphinx body-fixed GLB statics: StaticObjectRenderer hooks and physics seams; at KSA 6067 the pre-pass writes the full g-buffer but static colour still comes from forward StaticObject.frag.
+* [UI / Customization Mods — Game Integration Scope](scope/ui-customization.md) - You Didn't See Anything, skittles and Kitchen Sink UI/capsule-glass seams; KSA 6067 restored the capsule-glass filter (Compose* signature) and noted the GaugeCanvas.IsVisibleInAll refactor.
+* [Vehicle Manipulation / Physics Mods — Game Integration Scope](scope/vehicle-physics.md) - KSA 6067: no Harmony anchor or reflected member in this area broke; 6054 replaced `Vehicle.IsControllable` with comms control authority (`Vehicle.Authority`, `IsControllable => Authority == Full`).
 
 ## Saves design and validation
 
@@ -56,7 +57,8 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Compatibility (current)
 
-* [KSA 5949 upgrade — impact, remediation and acceptance](plans/KSA_5949_UPGRADE.md) - Upgraded the suite to the supplied 2026.11.25.5949 build.
+* [KSA 6067 upgrade — impact, remediation and acceptance](ksa-6067-compatibility.md) - Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (two were Iron Man's, since moved to Spacecat Spiff); the 2026-12-11 live run passed all eleven harness scenarios and fixed Hot Pursuit window sizing, Pebbles never applying and a spurious War Paint startup error; live risks listed.
+* [unscience game touchpoints (repository root)](../../../docs/upgrade-ksa/mods/unscience.md) - Condensed per-submod index of every game touchpoint, the full string-reflection watchlist, render/shader couplings and in-game acceptance; follow it on a KSA upgrade.
 
 ## Research
 
@@ -92,7 +94,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Sub-folders
 
-* [Iron Man plans](plans/iron-man/index.md) - Flight computer, flight modes, orientation, surface teleport and research for the Iron Man submod.
+* [Iron Man plans](plans/iron-man/index.md) - Historical: flight computer, flight modes, orientation, surface teleport and research for Iron Man, which has since moved to the Spacecat Spiff mod (`mods/spacecat-spiff`).
 * [Pending ideas](plans/pending/index.md) - Unstarted plans and ideas (draft).
 * [Harmony reference](harmony/index.md) - Local copy of the Harmony documentation used while writing patches.
 
@@ -111,4 +113,5 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 * [KSA 5707 upgrade — impact, remediation and acceptance](plans/KSA_5707_UPGRADE.md) - KSA 5707 breaks compilation in two places and silently breaks four features that still compile (Iron Man save load and copies, Sphinx on low-end GPUs, Pebbles' new pre-pass) plus one DOH naming edge case and one...
 * [KSA 5801 upgrade — impact, remediation and acceptance](plans/KSA_5801_UPGRADE.md) - Upgraded the suite to the supplied 2026.11.10.5801 build.
 * [KSA 5901 upgrade — impact, remediation and acceptance](plans/KSA_5901_UPGRADE.md) - Upgraded the suite to the supplied 2026.11.16.5901 build.
+* [KSA 5949 upgrade — impact, remediation and acceptance](plans/KSA_5949_UPGRADE.md) - Upgraded the suite to the supplied 2026.11.25.5949 build.
 * [Primitive subtraction and hollow colliders in KSA](plans/KSA_COLLIDER_SUBTRACTION_RESEARCH.md) - KSA can represent collision geometry with holes, but the inspected build does not expose primitive subtraction, and its bundled Bepu implementation has no built-in subtractive shape.

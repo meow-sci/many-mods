@@ -5,7 +5,7 @@ using Brutal.Numerics;
 
 namespace KSA;
 
-public enum ViewportType { CharacterPortrait }
+public enum ViewportType { CharacterPortrait, ReflectionProbe }
 public enum CameraMode { Exterior, IVA }
 public sealed class IvaController { public IVASeat? Seat; }
 
@@ -17,18 +17,26 @@ public interface IViewport
     CameraMode Mode { get; }
 }
 
-public sealed class Camera { }
+public sealed class Camera { public object? Following { get; set; } }
 
 public interface IGameViewport : IViewport { IvaController IvaController { get; } }
 
-public sealed class TestViewport(bool visible = true, bool portrait = false, bool iva = false) : IGameViewport
+public sealed class TestViewport(bool visible = true, bool portrait = false, bool iva = false,
+    bool reflectionProbe = false) : IGameViewport
 {
     public bool Visible { get; set; } = visible;
     public bool Portrait { get; set; } = portrait;
+    public bool ReflectionProbe { get; set; } = reflectionProbe;
     public CameraMode Mode { get; set; } = iva ? CameraMode.IVA : CameraMode.Exterior;
     public IvaController IvaController { get; } = new();
-    public Camera GetCamera() => new();
-    public bool Is(ViewportType type) => type == ViewportType.CharacterPortrait && Portrait;
+    public Camera Camera { get; } = new();
+    public Camera GetCamera() => Camera;
+    public bool Is(ViewportType type) => type switch
+    {
+        ViewportType.CharacterPortrait => Portrait,
+        ViewportType.ReflectionProbe => ReflectionProbe,
+        _ => false
+    };
 }
 
 public sealed class SuperMeshRenderSystem
@@ -66,11 +74,6 @@ public readonly struct KeyHash(string value) : IEquatable<KeyHash>
 
 public enum CrewSeatResult { Seated, AlreadyAboard, NoSuchSeat, SeatTaken, NoFreeSeat, Emptied }
 
-public sealed class EVADoor(IVASeat? alignedSeat)
-{
-    public IVASeat? AlignedSeat { get; set; } = alignedSeat;
-}
-
 public sealed class IVASeat(string partId, string templateId = "CrewSeat")
 {
     private KeyHash _renderedKittenHash;
@@ -82,6 +85,7 @@ public sealed class IVASeat(string partId, string templateId = "CrewSeat")
     public KittenRenderable? Renderable { get; set; }
     public Func<KittenRenderable> RenderableFactory { get; set; } = () => new KittenRenderable(DefaultSeatedIdle, DefaultGroundIdle);
     public int RenderCalls { get; private set; }
+    public bool? LastReceivesReflectionProbe { get; private set; }
     public bool ThrowOnRender { get; set; }
     public Action? DuringRender { get; set; }
     public double3 PositionAsmb = new(4, 5, 6);
@@ -89,9 +93,11 @@ public sealed class IVASeat(string partId, string templateId = "CrewSeat")
     public double3 UpAxisAsmb = new(0, 0, -1);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public void UpdateSeatedRenderable(IViewport viewport, int inFrameIndex, double dt, in double4x4 matrixAsmb2Ego)
+    public void UpdateSeatedRenderable(IViewport viewport, int inFrameIndex, double dt, in double4x4 matrixAsmb2Ego,
+        bool inReceivesReflectionProbe)
     {
         RenderCalls++;
+        LastReceivesReflectionProbe = inReceivesReflectionProbe;
         DuringRender?.Invoke();
         if (AssignedKittenHash == KeyHash.Zero)
         {
@@ -109,6 +115,7 @@ public sealed class IVASeat(string partId, string templateId = "CrewSeat")
         }
         Renderable.HideHead = viewport.Mode == CameraMode.IVA && viewport is IGameViewport gameViewport
             && ReferenceEquals(gameViewport.IvaController.Seat, this);
+        Renderable.ReceivesReflectionProbe = inReceivesReflectionProbe;
         LocomotionState locomotionState = default;
         KittenAnimInputs animInputs = default;
         Renderable.UpdateRenderData(viewport, inFrameIndex, dt, float4x4.Identity,
@@ -156,28 +163,15 @@ public class Vehicle(PartTree? parts = null)
     public void UpdateSeatedCrewRenderData(IViewport viewport, int inFrameIndex, double dt)
     {
         double4x4 matrix = GetMatrixAsmb2Ego(viewport.GetCamera());
+        bool receivesProbe = Program.ReceivesVesselReflectionProbe(viewport, this);
         ReadOnlySpan<IVASeat> crew = Crew;
         for (int i = 0; i < crew.Length; i++)
         {
             SeatRenders++;
-            crew[i].UpdateSeatedRenderable(viewport, inFrameIndex, dt, in matrix);
+            crew[i].UpdateSeatedRenderable(viewport, inFrameIndex, dt, in matrix, receivesProbe);
         }
     }
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public CrewSeatResult AddCrew(KeyHash kittenHash, string partId, string seatId)
-    {
-        ReadOnlySpan<IVASeat> seats = Crew;
-        for (int i = 0; i < seats.Length; i++)
-        {
-            IVASeat seat = seats[i];
-            if (!string.Equals(seat.Parent.FullPart.Id, partId, StringComparison.Ordinal)
-                || !string.Equals(seat.TemplateId, seatId, StringComparison.Ordinal)) continue;
-            if (seat.AssignedKittenHash != KeyHash.Zero) return CrewSeatResult.SeatTaken;
-            return SetSeatCrew(seat, kittenHash, Id, HasLaunched);
-        }
-        return CrewSeatResult.NoSuchSeat;
-    }
 
     public static CrewSeatResult SetSeatCrew(IVASeat targetSeat, KeyHash kittenHash, string vehicleId, bool hasLaunched)
     {
@@ -190,28 +184,6 @@ public class Vehicle(PartTree? parts = null)
         if (targetSeat.AssignedKittenHash != KeyHash.Zero) return CrewSeatResult.SeatTaken;
         targetSeat.AssignedKittenHash = kittenHash;
         return CrewSeatResult.Seated;
-    }
-
-    public CrewSeatResult AddCrewToFirstAvailableSeat(KeyHash kittenHash) => CrewSeatResult.NoFreeSeat;
-}
-
-public sealed class KittenEva(string id)
-{
-    public string Id { get; } = id;
-    public bool IsDisposed { get; set; }
-    public Action? AfterAddCrew { get; set; }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public CrewSeatResult BoardVehicle(Vehicle host, EVADoor door)
-    {
-        IVASeat? seat = door.AlignedSeat;
-        CrewSeatResult result = seat == null
-            ? host.AddCrewToFirstAvailableSeat(KeyHash.Make(Id))
-            : host.AddCrew(KeyHash.Make(Id), seat.Parent.FullPart.Id, seat.TemplateId);
-        Action? callback = AfterAddCrew;
-        AfterAddCrew = null;
-        callback?.Invoke();
-        return result;
     }
 }
 
@@ -235,5 +207,9 @@ public static class Program
     public static Vehicle[] VehiclesInFrame = Array.Empty<Vehicle>();
     public static Vehicle? ControlledVehicle;
     public static ulong FrameNumber;
+    // Models VesselReflectionProbe.Receives: only the probe target, never inside a probe face.
+    public static Vehicle? ReflectionProbeTarget;
     public static double GetPlayerDeltaTime() => 0.016;
+    public static bool ReceivesVesselReflectionProbe(IViewport viewport, Vehicle? vehicle) =>
+        vehicle != null && ReferenceEquals(vehicle, ReflectionProbeTarget) && !viewport.Is(ViewportType.ReflectionProbe);
 }

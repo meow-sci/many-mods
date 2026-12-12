@@ -4,7 +4,7 @@
     <OutputType>Library</OutputType>
     <AssemblyName>MeowSci.ThugLifeLib</AssemblyName>
     <RootNamespace>MeowSci.ThugLifeLib</RootNamespace>
-    <Description>Thug-Life mod core — programmatic sunglasses texture and world-space quad renderer anchored to vehicle parts/subparts.</Description>
+    <Description>Thug-Life submod — the panel and save participant over the shared sunglasses renderer (shared/ThugLife).</Description>
     <PackageId>MeowSci.ThugLifeLib</PackageId>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <UseStarMapApi>true</UseStarMapApi>
@@ -17,6 +17,16 @@
 
   <ItemGroup>
     <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Memory;Planet.Render.Core;KSA" />
+  </ItemGroup>
+
+  <!-- The sunglasses renderer, slide and kitten preset (internal, MeowSci.ThugLife), shared with Spacecat Spiff. -->
+  <Import Project="$(RepoRoot)shared/ThugLife/ThugLife.props" />
+
+  <ItemGroup>
+    <!-- The shipped entry assembly (unscience/Patcher.cs, AgentCommands*.cs) installs the render patch and drives this
+         panel's internals; the standalone thug-life development host does the same. -->
+    <InternalsVisibleTo Include="MeowSci.Unscience" />
+    <InternalsVisibleTo Include="MeowSci.ThugLife" />
   </ItemGroup>
 
 </Project>

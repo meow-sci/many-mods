@@ -246,7 +246,10 @@ internal static class SliceClutterCoverageHooks
             throw new InvalidOperationException("Unsupported bubble clutter cell operations.");
         var update = BubbleTarget();
         var addCell = AccessTools.Method(bubble, "AddCell");
-        var overlapping = AccessTools.Method(typeof(MultiCubeCellGrid), nameof(MultiCubeCellGrid.GetOverlappingCellsLoaded), [typeof(double3), typeof(double)]);
+        // KSA 6012 replaced the point query with a swept lookahead query (start
+        // direction, predicted end direction, bound); the bound is still the
+        // vehicle radius this transpiler widens.
+        var overlapping = AccessTools.Method(typeof(MultiCubeCellGrid), nameof(MultiCubeCellGrid.GetSweptCellsLoaded), [typeof(double3), typeof(double3), typeof(double)]);
         var instanceContains = instances.FieldType.GetMethod("ContainsKey", [key]);
         var codes = PatchProcessor.GetOriginalInstructions(update);
         if (addCell == null || overlapping == null || instanceContains == null || codes.Count(c => c.Calls(addCell)) != 1
@@ -324,7 +327,7 @@ internal static class SliceClutterCoverageHooks
         ?? throw new MissingMethodException("GroundClutterRenderer.OnFrame");
 
     private static MethodInfo BubbleTarget() => AccessTools.Method(typeof(BubbleClutterStatics), nameof(BubbleClutterStatics.Update),
-        [typeof(ConstraintSim), typeof(Celestial), typeof(ClutterEcotypePhysicalData[]), typeof(List<VehicleUpdateState>), typeof(BubbleOrigin).MakeByRefType()])
+        [typeof(ConstraintSim), typeof(Celestial), typeof(ClutterEcotypePhysicalData[]), typeof(List<VehicleUpdateState>), typeof(BubbleOrigin).MakeByRefType(), typeof(double)])
         ?? throw new MissingMethodException("BubbleClutterStatics.Update");
 
     internal static IEnumerable<CodeInstruction> ReplaceBound(IEnumerable<CodeInstruction> instructions)
@@ -363,10 +366,13 @@ internal static class SliceClutterCoverageHooks
         return true;
     }
 
-    /// <summary>Bounded copy of the cell enumeration in MultiCubeCellGrid.Update.
-    /// The caller supplies the exact ecotypes for the owner's celestial, its native
-    /// normalized CCF direction, and a radius already including current, recent and
-    /// pending endpoints. Never call during a concurrent grid mutation.</summary>
+    /// <summary>Bounded copy of the native cell selection for a resting owner: the
+    /// cells MultiCubeCellGrid.GatherSweep loads (KSA 6012+, start == end) that the
+    /// bubble's GetSweptCellsLoaded enumerator also accepts. A moving owner's native
+    /// sweep is a superset. The caller supplies the exact ecotypes for the owner's
+    /// celestial, its native normalized CCF direction, and a radius already including
+    /// current, recent and pending endpoints. Never call during a concurrent grid
+    /// mutation.</summary>
     internal static bool TryPublish(Vehicle owner, long epoch, double3 direction,
         IReadOnlyList<ClutterEcotypePhysicalData> ecotypes, double radius, out string diagnostic)
     {
@@ -442,7 +448,7 @@ internal static class SliceClutterCoverageHooks
     {
         expected = [];
         if (grid.GridResolution <= 0 || grid.GridResolution > int.MaxValue - 31 || !double.IsFinite(grid.SphereRadius) || grid.SphereRadius <= 0
-            || !double.IsFinite(grid.InstanceReach) || grid.InstanceReach < 0) return false;
+            || !double.IsFinite(grid.InstanceBounds) || grid.InstanceBounds < 0) return false;
         int kernel = grid.GetKernelSize(extended);
         // Check before multiplying or entering a loop: pathological native values
         // must never turn this preview into unbounded work or allocation.
@@ -466,6 +472,10 @@ internal static class SliceClutterCoverageHooks
                 if (!CubeCellGrid.ResolveAdjacentCell(cell, grid.GridResolution, out var adjacent)) continue;
                 cell = adjacent;
             }
+            // In-face cells load only through the native fast-tangent gather test;
+            // adjacent-face cells load through CellInRange, which the bubble applies
+            // to every cell. Expect only cells both stages accept.
+            else if (!NativeGathers(grid, cell, position, extended)) continue;
             if (!seen.Add(cell) || !grid.CellInRange(cell, position, extended)) continue;
             inRange.Add(cell);
             if (!grid.CellInRange(cell, position, original) && ++additional > MaximumAdditionalCells) return false;
@@ -473,4 +483,45 @@ internal static class SliceClutterCoverageHooks
         expected = inRange.ToArray();
         return true;
     }
+
+    // Mirror of the private MultiCubeCellGrid.GatherKernel per-cell test for a
+    // point sweep (KSA 2026.12.7.6067): cone rejection, then fast-tangent cell
+    // centre against the farthest corner plus InstanceBounds and the bound.
+    internal static bool NativeGathers(MultiCubeCellGrid grid, CubeCellGrid.Cell cell, double3 position, double bound)
+    {
+        double r = grid.SphereRadius, step = 1.0 / grid.GridResolution;
+        double reach = grid.InstanceBounds + bound;
+        double maxCellRadius = r * (Math.PI / 2.0) / grid.GridResolution;
+        double cone = maxCellRadius + reach;
+        double c = r * r + position.LengthSquared() - cone * cone;
+        double3 centre = QscFaceVector(cell.FaceId, QscTan((cell.X + 0.5) * step), QscTan((cell.Y + 0.5) * step));
+        if (c > 0)
+        {
+            double dot = double3.Dot(centre, position);
+            if (dot <= 0 || 4.0 * r * r * dot * dot < c * c * centre.LengthSquared()) return false;
+        }
+        double3 surface = double3.Normalize(centre) * r;
+        double tanU0 = QscTan(cell.X * step), tanU1 = QscTan((cell.X + 1) * step);
+        double tanV0 = QscTan(cell.Y * step), tanV1 = QscTan((cell.Y + 1) * step);
+        double corner = Math.Max(
+            Math.Max((double3.Normalize(QscFaceVector(cell.FaceId, tanU0, tanV0)) * r - surface).LengthSquared(),
+                (double3.Normalize(QscFaceVector(cell.FaceId, tanU1, tanV0)) * r - surface).LengthSquared()),
+            Math.Max((double3.Normalize(QscFaceVector(cell.FaceId, tanU0, tanV1)) * r - surface).LengthSquared(),
+                (double3.Normalize(QscFaceVector(cell.FaceId, tanU1, tanV1)) * r - surface).LengthSquared()));
+        double limit = Math.Sqrt(corner) + reach;
+        return (surface - position).LengthSquared() <= limit * limit;
+    }
+
+    private static double QscTan(double uv) => FastMath.TanQuarterPi(uv * 2.0 - 1.0);
+
+    private static double3 QscFaceVector(int face, double tanU, double tanV) => face switch
+    {
+        0 => new double3(1.0, tanV, tanU),
+        1 => new double3(-1.0, -tanV, tanU),
+        2 => new double3(tanU, 1.0, -tanV),
+        3 => new double3(-tanU, -1.0, -tanV),
+        4 => new double3(tanU, tanV, 1.0),
+        5 => new double3(tanU, -tanV, -1.0),
+        _ => new double3(0.0, 0.0, 0.0)
+    };
 }

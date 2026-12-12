@@ -9,8 +9,8 @@ purrTTY is an in-game terminal emulator mod for Kitten Space Agency (KSA).
 It runs real shell sessions inside an in-game terminal window — ConPTY shells on Windows,
 POSIX-pty shells on Linux/macOS, plus a cross-platform in-game Game Console shell — and
 renders them with the ImGui framework KSA provides. Toggle it with the configured hotkey
-(default F12); multiple windows and tabs, themes, and fonts are configurable from the
-in-game menu.
+(default F12); multiple windows and tabs, themes, and fonts are configurable from
+**Mods > purrTTY** in the game's menu bar (StarMap's Mods menu).
 
 ## What powers the terminal emulation?
 

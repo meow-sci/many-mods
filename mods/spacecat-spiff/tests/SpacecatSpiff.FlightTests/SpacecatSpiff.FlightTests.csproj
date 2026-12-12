@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Flight checks: rigid-rocket physics routing, render skips, flight computer, control frame, navball, editor
+       and RCS orientation, surface placement and the flight-settings save shape, against a fake KSA. Links the
+       mod's own sources; never ships. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" />
+    <Compile Include="../../src/Patches/SpiffFlightPatches.cs" Link="Linked/SpiffFlightPatches.cs" />
+    <Compile Include="../../src/Patches/SpiffRenderPatches.cs" Link="Linked/SpiffRenderPatches.cs" />
+    <Compile Include="../../src/Patches/SpiffFlightComputerPatches.cs" Link="Linked/SpiffFlightComputerPatches.cs" />
+    <Compile Include="../../src/Core/SpiffFlightSettings.cs" Link="Linked/SpiffFlightSettings.cs" />
+    <Compile Include="../../src/Core/SpiffFlightSettings.Saves.cs" Link="Linked/SpiffFlightSettings.Saves.cs" />
+    <Compile Include="../../src/Core/SpiffOrientation.cs" Link="Linked/SpiffOrientation.cs" />
+    <Compile Include="../../src/Patches/SpiffControlFramePatches.cs" Link="Linked/SpiffControlFramePatches.cs" />
+    <Compile Include="../../src/Patches/SpiffNavballPatches.cs" Link="Linked/SpiffNavballPatches.cs" />
+    <Compile Include="../../src/Patches/SpiffEditorOrientationPatches.cs" Link="Linked/SpiffEditorOrientationPatches.cs" />
+    <Compile Include="../../src/Patches/SpiffRcsOrientationPatches.cs" Link="Linked/SpiffRcsOrientationPatches.cs" />
+    <Compile Include="../../src/Patches/SpiffTeleportPatches.cs" Link="Linked/SpiffTeleportPatches.cs" />
+    <Compile Include="../../src/Core/SaveJson.cs" Link="Linked/SaveJson.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Numerics;Brutal.Core" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,473 @@
+{
+  "name": "riders",
+  "description": "Riders drawn on both mounts (ww-seated, ww-standing on the pad): a non-controlled vessel's rider is submitted by Wing Walker, every rider takes the helmeted appearance, the standing rider takes the ground idle (also paused) and its model origin sits a standing eye height (0.7552 m) below the eye, the seated one at the eye; pictures of each mount controlled and not controlled, paused, and from each seat in IVA (first-person hides the rider's own head). About 30 s.",
+  "steps": [
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "empty every Wing Walker seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.applied",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.lastError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.seated",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.standing",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "ww-seated",
+        "id": "WWSeat",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWSeat",
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "seatCrew"
+    },
+    {
+      "expect": {
+        "path": "seatCrew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "log": "the Standing Mount goes up beside the seat (spawned off the pad, then placed on open ground 17 m east of it); it becomes the controlled vessel"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "ww-standing",
+        "id": "WWStand",
+        "replace": true,
+        "latitude": 28.6103,
+        "longitude": -80.60413
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "WWStand",
+        "latitude": 28.6083,
+        "longitude": -80.60395,
+        "altitude": 1.5,
+        "aboveTerrain": true,
+        "attitude": "up",
+        "hold": "state"
+      }
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "vehicle": "WWStand",
+        "seat": 0,
+        "kitten": "auto"
+      },
+      "save": "standCrew"
+    },
+    {
+      "expect": {
+        "path": "standCrew.result",
+        "equals": "Seated"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "log": "the standing body restarted the ground idle on its first draw (counted since the mod loaded)"
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "first"
+    },
+    {
+      "expect": {
+        "path": "first.stats.standingPoseStarts",
+        "min": 1
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "s"
+    },
+    {
+      "log": "stats over 2 s: ${s.stats}"
+    },
+    {
+      "expect": {
+        "path": "s.stats.flightSeatSubmits",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "s.stats.externalAppearances",
+        "min": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "s.stats.standingAppearances",
+        "min": 1
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "seat"
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.controlled",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.standing",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.kitten",
+        "equals": "${seatCrew.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.renderable",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.modelDrop",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "seat.vehicles.0.seats.0.door",
+        "equals": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWStand"
+      },
+      "save": "stand"
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.controlled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.seats.0.standing",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.seats.0.kitten",
+        "equals": "${standCrew.kitten}"
+      }
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.seats.0.renderable",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "stand.vehicles.0.seats.0.modelDrop",
+        "min": 0.74,
+        "max": 0.77
+      }
+    },
+    {
+      "log": "pictures: helmet and visor on both riders, seated in the chair, standing upright in the straps"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWSeat",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 20,
+        "distance": 2.2
+      }
+    },
+    {
+      "shot": "seated-not-controlled",
+      "warmFrames": 5
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWStand",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 20,
+        "distance": 2.5
+      }
+    },
+    {
+      "shot": "standing-controlled",
+      "warmFrames": 5
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "WWSeat"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWStand",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 20,
+        "distance": 2.5
+      }
+    },
+    {
+      "shot": "standing-not-controlled",
+      "warmFrames": 5
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWSeat",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 20,
+        "distance": 2.2
+      }
+    },
+    {
+      "shot": "seated-controlled",
+      "warmFrames": 5
+    },
+    {
+      "log": "paused: the standing rider keeps the ground idle at zero delta time"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "paused"
+    },
+    {
+      "expect": {
+        "path": "paused.stats.standingAppearances",
+        "min": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWStand",
+        "frame": "Chase",
+        "azimuth": 200,
+        "elevation": 25,
+        "distance": 2.5
+      }
+    },
+    {
+      "shot": "standing-paused",
+      "warmFrames": 5
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "WWSeat"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "log": "IVA from each seat: the game hides the seat's own kitten head (helmet and visor follow it)"
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "IVA"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWSeat"
+      },
+      "save": "ivaSeat"
+    },
+    {
+      "expect": {
+        "path": "ivaSeat.vehicles.0.seats.0.hideHead",
+        "equals": true
+      }
+    },
+    {
+      "shot": "iva-seated",
+      "warmFrames": 5
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "Orbit"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "WWStand"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "IVA"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "wingwalker.state",
+      "params": {
+        "vehicle": "WWStand"
+      },
+      "save": "ivaStand"
+    },
+    {
+      "expect": {
+        "path": "ivaStand.vehicles.0.seats.0.hideHead",
+        "equals": true
+      }
+    },
+    {
+      "shot": "iva-standing",
+      "warmFrames": 5
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "Orbit"
+      }
+    },
+    {
+      "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

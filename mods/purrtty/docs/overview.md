@@ -50,7 +50,7 @@ The Release build stages `artifacts/stage/purrTTY/`, as described in the reposit
 
 - every purrTTY DLL plus `Ghostty.Vt.dll` and `TerminalKit.Model.dll`, `TerminalKit.Text.dll`,
   `TerminalKit.Brutal.dll`;
-- `Tomlyn`, `ModMenu.Attributes`, `Microsoft.Extensions.Logging.Abstractions` and `StbImageSharp`;
+- `Tomlyn`, `Microsoft.Extensions.Logging.Abstractions` and `StbImageSharp`;
 - all three native libs, flat: `libghostty-vt.dylib`, `libghostty-vt.so`, `ghostty-vt.dll`, and the
   fontstack (FreeType + HarfBuzz) builds `libfontstack.dylib`, `libfontstack.so`, `fontstack.dll`;
 - the Flat Terminal part: `FlatTerminal.xml` (listed in `mod.toml` `assets`), `Meshes/` and

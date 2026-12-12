@@ -1,74 +1,14 @@
 ---
 type: Validation Guide
 title: "Scene save implementation coverage and native acceptance"
-description: "All durable state is native: selected part variant/placement, Habitat meals/canisters and fractional consumption, and KeyframeAnimation current/target times."
+description: "Per-feature save/load coverage of unscience and the native (in-game) acceptance checks still to run."
 tags: [unscience, plans, saves, acceptance]
 ---
 
 # Scene save implementation coverage and native acceptance
 
-## Beverage Cooler
-
-All durable state is native: selected part variant/placement, Habitat meals/canisters and
-fractional consumption, and KeyframeAnimation current/target times. No sidecar ID/version or
-participant is added. Native 5801 prepass/deserializer/family validation and PartInstance XML
-round trips cover both variants with different depleted stocks and partially opening/closing lids.
-They do not replace a running-game acceptance pass. [Contracts](../scope/beverage-cooler.md).
-
-The initial in-game report confirms actuation plays, but exposed a body mesh used as the lid and
-both finishes red. Native PartModel cache aliasing caused both defects. The fix uses unique render
-keys without changing saved part/module identities; restart KSA before retesting the update.
-
-The low-poly update retains XML mechanics, the earlier six mesh IDs/eight render keys and durable
-save/module identities. Runtime art has 710 visible/112 picking triangles and nine 128px maps.
-Coarse open-tub/lid proxies omit exact microhardware/bevel geometry while preserving outer bounds.
-`scripts/check-cooler-assets.py` enforces export budgets and bounds, also through package validation.
-This measured workload reduction does not establish the cause of the reported FPS issue; native
-frame-time profiling remains pending.
-
-The underside correction adds two foil meshes/four stateless model keys, for eight meshes/twelve
-render keys overall. All older IDs, Body/Lid/LidCollider slots and native gameplay/save keys remain.
-The native Core material is referenced without copied textures. Front-facing ray coverage and a
-closed visual lid seam are export-checked; native colliders/pressure behavior are unchanged.
-Focused temporary fixtures reject flipped cap winding even with matching flipped normals, a
-removed annular rim triangle and an incorrect native foil material binding. The twelve-model
-native cache fixture preserves exact template/mesh/material identity and restores its test caches.
-
-- [ ] Restart and load an older cooler scene. Look into the tub and below the open lid/bottom in
-  both finishes: foil surfaces must be solid with no sky through the center or edge annulus. Check
-  partial/closed lids, lighting/shadows and retained supplies/current/target after repeated A→B→A.
-
-- [ ] Restart KSA and compare the same scene/camera, resolution, lighting and mod stack before/after
-  the art change, with no cooler, one cooler and many coolers. Record CPU/GPU frame times and
-  renderer memory where available; distinguish a measured improvement from an unproven cause.
-- [ ] Load an existing craft with depleted supplies and a partial lid. Confirm stable native
-  stock/state, animation and physical contacts. Select body/lid/cavity in both finishes; picking
-  follows coarse proxies rather than every hardware/bevel detail. Check thumbnails, shadows and
-  native bounds/culling at several distances and lid positions.
-
-- [ ] Load a craft saved with the first cooler build. Confirm one body plus an actual thin lid,
-  matching lid/body finish in both variants, retained supply depletion and partial lid state. Repeat
-  variant switching after other coolers have rendered to exercise the populated global model cache.
-- [ ] In the editor find Beverage Cooler under Unscience Supplies/Life Support/Structural. Cycle Red/Stainless
-  Steel before placement, while grabbed and on a placed part; mass/supplies/connectors remain equal,
-  appearance changes, and no VariantDrift or missing asset warning occurs. Copy/symmetry/undo/redo
-  preserve native state without duplicated resources.
-- [ ] Open/close and stop the native Actuate slider midway. Inspect lid picking/contact debug
-  geometry: shell and shared collider rotate together about the rear hinge, the front rises, the
-  body/cavity stay fixed, and open/closed/midway thumbnails and shadows remain sensible.
-- [ ] Verify full storage is 12 meals+2 CO₂ scrubbers; consume or transfer different amounts from
-  two coolers and observe native mass changes. Check a compatible habitat passage and a blocked
-  surface attachment independently; blocked cabins must not gain access. No water/oxygen tank or
-  occupied crew habitat is expected from this supplies-only part.
-- [ ] With life support enabled, use a healthy EVA kitten with cargo space to retrieve/return
-  supplies inside 2 m; repeat outside range and without cargo space. In-zone transfers require an
-  able crew carrier. Verify native availability checks and remaining supplies/mass.
-- [ ] Save A with both variants, unequal depleted stock and one partly opening/one partly closing
-  lid. Reload twice, A→B→A, restart and reload: exact variants, placement, supplies/debts, current
-  lid pose and continuation restore without refill, duplication or compounding transforms.
-- [ ] Save/reopen blueprints with both variants and partial lids; record native blueprint resource
-  policy. Load a vanilla save/new system and return to A; no previous scene state remains. Test a
-  throwaway save with cooler assets missing, then reinstall and load the untouched original.
+The Beverage Cooler's checks moved with the part to Wing Walker
+([plan](../../../wing-walker/docs/plans/BEVERAGE_COOLER.md)).
 
 ## DOH click-to-spawn
 
@@ -91,45 +31,9 @@ production Harmony input and real-adapter cancellation checks pass alongside exi
 
 [Implementation evidence](DOH_CLICK_TO_SPAWN_RESEARCH.md#implementation) · [scope](../scope/doh-placement.md).
 
-## Wing Walker
+## Wing Walker (moved out)
 
-The chair art update uses a square foil frame, simplified worn webbing, coarse picking proxies and
-three external 256px maps, with no embedded GLB images/materials. XML mechanics, all native part/
-subpart/mesh/material IDs, render/module keys and five placement slots remain unchanged. No saved
-state or migration is added. Export checks protect budgets, foil UVs and proxy bounds; visual and
-frame-time behavior still need native acceptance.
-The later stronger dingy/faded cloth pass changes existing PNG pixels only; verify its appearance
-in native lighting while crew, resources, picking and physics retain the same behavior.
-
-- [ ] Load an existing seated craft with distinct crew and depleted resources, then repeat A→B→A,
-  native undo/redo and copy/symmetry. The new square-frame/worn-cloth appearance replaces the old art
-  while crew/history/resources and duplicate-crew protection retain their existing behavior.
-- [ ] Check native foil/cloth rendering, thumbnails, culling and coarse seat/back/arm/frame picking
-  at several distances. Physical contacts keep the existing collider envelopes; Standing Mount is
-  unchanged. Profile the same scene/settings with zero, one and many chairs before/after the update.
-
-Editor crew duplication guard: 32 managed production-Harmony checks cover selection/pickup/gizmo
-start, copy capture after reassignment, subtree ownership, native-history call order and repeated/
-restored assignments. Real 5801 signature checks and empty-seat `IVASeat.GetSaveData` pass, as does
-the full solution build. Native records and schema are unchanged.
-
-- [ ] Assign distinct kittens, select/move a mount or its parent, change symmetry (2/4/8) and copy.
-  Affected external seats and copies are empty; kittens are available to reassign exactly once.
-  Stock seats and unrelated mounts retain their crew.
-- [ ] Assign after final placement, then save/load repeatedly and A → B → A. Retain exact distinct
-  crew names; edit after load and repeat symmetry/copy without duplicating occupants.
-- [ ] Undo/redo selection unassignment and placement/copy edits, including a previously launched
-  vehicle and unattached subtrees. Crew and roster restore together; redoing or copying again
-  cannot create duplicate names. Hover/right-click Crew controls alone retain assignments.
-
-Native parts, `IVASeatData`, roster, tanks and life support own all durable state; part template
-selects posture. No feature sidecar is required, and appearance scope, weak animation markers and
-diagnostics are transient. The appearance fix adds no settings. The beach chair and standing strap models change
-XML visual references and collider data while preserving both part IDs, all five subpart
-IDs/keys/order, the EvaDoor module and save format. The Capsules tag adds no scene state. The native parser check verifies that order.
-The native XML fixture round-trips two `IVASeatData` crew names and both part IDs within
-`PartInstance` data. It does not call `IVASeat.GetSaveData` or load a running scene. Repeated A–B–A
-in-game save/load and resource/crew acceptance remain pending; see [validation](../../../wing-walker/docs/plans/WING_WALKER.md).
+Wing Walker is its own mod; its save acceptance lives in `mods/wing-walker/docs`.
 
 ## You Didn't See Anything
 
@@ -252,6 +156,20 @@ shares ownership-aware cleanup with Dispose, retaining existing decal capture/re
 and device guards are transient lifecycle state. Production-adapter default/legacy/explicit-offset
 checks and native-input stale-world cases pass. Native scene-load/exit/resource acceptance remains open:
 [follow-up evidence](DOH_DESPAWN_5801_FOLLOWUP.md).
+
+## KSA 6067 upgrade acceptance
+
+No sidecar ID, version or payload changed. Managed: `saves.tests` and `world-saves.tests` pass against the
+6067 DLLs in the game-free run, and `beverage-cooler.native-tests` passes against the 6067 `KSA.dll`. Native
+acceptance (not run); see [ksa-6067-compatibility](../ksa-6067-compatibility.md):
+
+- RISK-C: switch star systems by loading a save (Solar System ↔ Earth-and-Moon) with sidecar state active.
+  Unscience's `SwapSystem` reset now runs before KSA's `StreamingUploader.CancelAndDrain` (6037); expect one
+  reset, one restore and no Vulkan or streaming errors.
+- RISK-D: load a pre-6054 save (where `RequireSignal` now defaults on) with uncrewed vessels that Unscience
+  features drive or follow; confirm they behave as before, and note any control-authority lockout.
+- Beverage Cooler: a freshly placed cooler loads 12 meals + 2 canisters (`MaxMeals`); an existing craft keeps
+  its saved supplies across save/load.
 
 ## KSA 5949 upgrade acceptance
 
@@ -432,7 +350,6 @@ below describes implemented behavior, not an assertion that native acceptance ha
 | [Save Yourself](../../save-yourself.lib/AutoSaveSettingsStore.cs) | Nothing. Prefix, enabled flag and interval are a global Unscience preference (`.unscience/save-yourself.toml`), written through on change. | Intentional exclusion: auto saving is a session preference, not scene state, so loads never change it and the countdown continues across loads. Countdown position, last-save name and counters are transient. The feature produces native saves via `GameSaveProvider` so every other adapter runs as for a manual save. |
 | [Skittles](../../skittles.lib/SkittlesSubmod.Saves.cs) | Effective ImGui theme colors and style values. | A scene can restore its theme; native saves without a sidecar reset to the captured startup-theme baseline. Global theme library/default preference and window layout autosave are separate. |
 | [Sphinx](../../sphinx.lib/SphinxSubmod.Saves.cs) | Applied body-local statics, GLB/PNG identity, anchor position/normal, scale/rotation/offset, UV mapping, visibility/alignment and collision mode. | Recreates render resources and colliders under existing limits (32 statics and aggregate vertex budget). Pending placement actions are cleared. Assets are not bundled; collision behavior requires native verification. |
-| [Wing Walker](../../../wing-walker/lib/README.md) | No sidecar: native part/template, IVASeatData, roster, tanks and life support. | Template selects posture; transient rendering scope and diagnostics are not persisted. Native repeated A–B–A load and crew/resource checks pending. |
 | [The Tick](../../the-tick.lib/TheTickSubmod.Saves.cs) | Indestructible vehicle IDs in a version-1 `the-tick` record (order 20). | Clears old references before reconstruction and rebinds exact IDs through the shared resolver; missing/ambiguous targets warn and retain the record; unavailable patches fail visibly. Vanilla and record-less saves restore nothing; picker/filter are transient; patch installation is global. |
 | [Thug Life](../../thug-life.lib/ThugLifeSubmod.Persistence.cs) | Anchored sunglasses quads, local position/rotation, size and visibility. | An entrance slide saves its current pose and stays stopped after load. Its remaining animation is not replayed. |
 | [Zippo](../../zippo.lib/ZippoSubmod.Persistence.cs) | Edited shared light component originals/current values; per-part default color baselines; Disco draft and active recipes, paused state, phase/seed, switch and actuator originals; active/queued light transitions. | Disco and queued transitions continue from saved phase/elapsed values. Restores actuator ownership using current module ordinals; conflicts/layout changes warn. Shared-template edits retain their original shared scope. GPU light/material objects and live queue keys are never serialized. |

@@ -6,8 +6,8 @@ using KSA;
 namespace MeowSci.JplRepo;
 
 /// <summary>
-/// Animates three cheer sequences as top-level menu bar items, cycling through
-/// hold → slide-left → hold → ... with per-sequence text colours.
+/// Animates three cheer sequences as the rows of the Mods &gt; JPL Repo submenu, cycling through
+/// hold → scroll → hold → ... with per-sequence text colours. The caller begins and ends the submenu.
 /// </summary>
 internal static class MenuBarAnimation
 {
@@ -37,7 +37,7 @@ internal static class MenuBarAnimation
     ];
 
     private const double HoldSeconds     = 2.0;
-    private const double SlideStepSeconds = 0.05; // 50 ms per word shift
+    private const double SlideStepSeconds = 0.05; // 50 ms per word shift (one row)
 
     private static int      _currentSeq  = 0;
     private static bool     _isSliding   = false;
@@ -61,7 +61,7 @@ internal static class MenuBarAnimation
             elapsed     = 0.0;
         }
 
-        // --- Slide phase ---
+        // --- Slide phase (rows scroll up) ---
         int slideStep  = (int)(elapsed / SlideStepSeconds);
         int currentLen = Sequences[_currentSeq].Length;
 
@@ -78,7 +78,7 @@ internal static class MenuBarAnimation
         // Tail of current sequence (words that haven't slid off yet)
         DrawWords(Sequences[_currentSeq], slideStep, currentLen - 1, _currentSeq);
 
-        // Head of next sequence filling in from the right
+        // Head of next sequence filling in from below
         int fillCount = Math.Min(slideStep, Sequences[nextSeq].Length);
         if (fillCount > 0)
             DrawWords(Sequences[nextSeq], 0, fillCount - 1, nextSeq);
@@ -94,7 +94,7 @@ internal static class MenuBarAnimation
         float padX     = style.FramePadding.X;
         float itemH    = ImGui.GetTextLineHeightWithSpacing();
 
-        // Header/Hovered/Active all match so the bg stays consistent when opened/hovered.
+        // Header/Hovered/Active all match so the bg stays consistent when hovered or clicked.
         ImGui.PushStyleColor(ImGuiCol.Header,        bgColor);
         ImGui.PushStyleColor(ImGuiCol.HeaderHovered, bgColor);
         ImGui.PushStyleColor(ImGuiCol.HeaderActive,  bgColor);
@@ -102,14 +102,13 @@ internal static class MenuBarAnimation
 
         for (int i = from; i <= to; i++)
         {
-            // Draw the background rect before BeginMenu so it sits behind the text.
+            // Draw the background rect before the item so it sits behind the text.
             float2 pos   = ImGui.GetCursorScreenPos();
             float  itemW = ImGui.CalcTextSize(words[i]).X + padX * 2f;
             float2 pMax  = pos + new float2(itemW, itemH);
             drawList.AddRectFilled(in pos, in pMax, bgColor);
 
-            if (ImGui.BeginMenu(words[i]))
-                ImGui.EndMenu();
+            ImGui.MenuItem(words[i]);
         }
 
         ImGui.PopStyleColor(4);

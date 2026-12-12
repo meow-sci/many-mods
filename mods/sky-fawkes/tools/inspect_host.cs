@@ -24,7 +24,7 @@ static class HostInspection
         public string Signature => $"{Type}.{Name}({string.Join(", ", Parameters.Select(p => $"{p.Type} {p.Name}"))})";
     }
 
-    // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.11.25.5949.
+    // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.7.6067 (unchanged since 5949).
     private static readonly Target[] Targets =
     [
         new("KSA.ModLibrary", "LoadAll", true, MethodAttributes.Public, "System.Void",

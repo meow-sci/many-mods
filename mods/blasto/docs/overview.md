@@ -16,7 +16,7 @@ Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One S
   `Blasto` (kept from the standalone repository; the workflow passes `mod-name: Blasto`).
 - Payload: `Blasto.dll`, `Blasto.deps.json`, `mod.toml`, `LICENSE` (Blasto's own MIT licence).
 - Projects: `Blasto.csproj` is the entry (the only shipped assembly, sources in `src/`: `Core`, `Persistence`,
-  `Simulation`, `Effects`, `Rendering`); `tests/Blasto.Tests.csproj` is a game-free console check program that links
+  `Simulation`, `Effects`, `Rendering`, `Harness`); `tests/Blasto.Tests.csproj` is a game-free console check program that links
   only the portable sources. No libraries.
 - Tools: `tools/inspect_host.cs` (KSA host contract from KSA.dll metadata/IL) and `tools/validate-shaders.sh`
   (Blasto's shader transforms compiled, validated and linked against the game's terrain shaders).
@@ -28,8 +28,12 @@ Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One S
   dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/Blasto/Blasto.dll
   bash mods/blasto/tools/validate-shaders.sh   # needs glslc, spirv-val; glslangValidator optional
   ```
-- In-game harness: `ksa-agent.json` registers the mod (`id` `Blasto`); no scripted scenarios yet. The in-game
-  acceptance list is in [Validation](VALIDATION.md). Repository-wide build, release and harness rules:
-  [../../../docs/index.md](../../../docs/index.md).
-- Upgrading KSA: rebuild, run the three checks, then read [the 5949 review](ksa-5949-compatibility.md) for the
-  seams that do not fail compilation (terrain pipelines, save/system hooks).
+- In-game harness: `ksa-agent.json` registers the mod (`id` `Blasto`) and the `blasto-reflections` profile;
+  `blasto.*` bridge commands (`src/Harness/AgentCommands.cs`, logic in `src/Mod.Agent.cs`) and eight scenarios in
+  `tests/game/scenarios/` cover the test mark, exhaust and dust, rebuilds, tuning, saves, reflection probes and the
+  window: [Testing Blasto in the game](game-tests.md). The wider acceptance list is in [Validation](VALIDATION.md).
+  Repository-wide build, release and harness rules: [../../../docs/index.md](../../../docs/index.md).
+- Upgrading KSA: follow the touchpoint map [docs/upgrade-ksa/mods/blasto.md](../../../docs/upgrade-ksa/mods/blasto.md)
+  (fast path, every game touchpoint, watch signals, acceptance); the latest review is
+  [ksa-6067-compatibility.md](ksa-6067-compatibility.md). A passing build proves little: the terrain pipeline
+  seams do not fail compilation.

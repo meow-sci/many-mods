@@ -1,0 +1,23 @@
+{
+  "name": "growth",
+  "description": "One forced growth of the shared mesh buffers, the path a slice upload takes when the slice arena has no free range large enough: Purr2D2 is switched on, purr2d2.growth asks for a vertex range just above the largest free one, and the next audited frame boundary moves the game's global vertex and index buffers to larger ones (geometric growth, within the configured maximum). Afterwards the growth count and capacity are larger, the status reports success, nothing waits and no error was reported; a picture shows the scene still rendering. Ray tracing as the profile sets it (run it with --profile purr2d2-rt for the acceleration-structure path). Needs a kitten for purr2d2.equip. About 5 s.",
+  "steps": [
+    { "call": "purr2d2.kitten", "params": { "from": "Rocket" } },
+    { "call": "bridge.wait", "params": { "frames": 60 } },
+    { "call": "purr2d2.kitten", "save": "k" },
+    { "expect": { "path": "k.kitten", "exists": true } },
+    { "call": "purr2d2.equip", "params": { "enabled": true, "saber": false } },
+    { "call": "purr2d2.state", "save": "s0" },
+    { "call": "purr2d2.growth", "save": "g" },
+    { "log": "before: ${g.vertexBytesCapacity} vertex bytes in a ${g.globalVertexBufferBytes}-byte global buffer, ${g.growthCount} growths" },
+    { "sleep": 3 },
+    { "call": "purr2d2.state", "save": "s1" },
+    { "log": "after: ${s1.resources.vertexBytesCapacity} vertex bytes, ${s1.resources.indexBytesCapacity} index bytes, ${s1.resources.growthCount} growths: ${s1.resources.growthStatus}" },
+    { "expect": { "path": "s1.resources.growthCount", "min": "${g.nextGrowthCount}" } },
+    { "expect": { "path": "s1.resources.vertexBytesCapacity", "min": "${g.nextVertexBytesCapacity}" } },
+    { "expect": { "path": "s1.resources.growthPending", "equals": false } },
+    { "expect": { "path": "s1.hooks.growthUnsafe", "equals": false } },
+    { "expect": { "path": "s1.reportedErrors", "equals": "${s0.reportedErrors}" } },
+    { "shot": "after-growth" }
+  ]
+}

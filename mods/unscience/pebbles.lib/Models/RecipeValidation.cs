@@ -16,7 +16,7 @@ public static class RecipeValidation
         {
             Require(e != null && !string.IsNullOrWhiteSpace(e.Name) && names.Add(e.Name), "Ecotype names must be unique.");
             Require(e!.Signature != null && Enum.IsDefined(e.CollisionMode), "Invalid ecotype identity or collision mode.");
-            Require(e.Objects != null && e.Objects.Count is > 0 and <= 51, "Each ecotype needs 1–51 variants (five LODs each).");
+            Require(e.Objects != null && e.Objects.Count is > 0 and <= 51, "Each ecotype needs 1-51 variants (five LODs each).");
             Placement(e.Placement, e.CollisionMode != ClutterCollisionMode.None);
             foreach (var o in e.Objects!) Object(o);
         }

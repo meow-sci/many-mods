@@ -25,7 +25,7 @@ public sealed class VesselSound : IDisposable
     public float Volume = 0.5f;
     public float RangeMetres = 1000;
     public bool Finished { get; private set; }
-    public string Status { get; private set; } = "Loading…";
+    public string Status { get; private set; } = "Loading...";
 
     public VesselSound(Vehicle target, string fileName, bool repeat, float gap, float volume, float range, bool paused = false)
     {
@@ -34,7 +34,7 @@ public sealed class VesselSound : IDisposable
         if (!SoundLibrary.Files.Supports(path) || !File.Exists(path)) throw new IOException("Choose an available OGG, WAV or MP3 file.");
         if (GameAudio.System.IsNull()) throw new InvalidOperationException("The game's audio system is not ready.");
         Paused = paused;
-        Status = paused ? "Restored — paused; press Resume to play from the beginning." : "Loading…";
+        Status = paused ? "Restored and paused. Resume plays it from the beginning." : "Loading...";
         Target = target;
         FileName = fileName;
         Repeat = repeat;

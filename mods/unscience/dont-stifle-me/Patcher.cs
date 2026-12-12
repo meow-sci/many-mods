@@ -17,7 +17,10 @@ internal static class Patcher
             HotkeyGuard.Patch(_harmony);
             EditorScalePatches.Apply(_harmony);
             EditorValueLimitPatches.Apply(_harmony);
-            MenuBarPatch.Apply(_harmony);
+            // Mods > Don't Stifle Me (shared/ModsMenu); inside unscience the same entries are
+            // Mods > Unscience > Don't Stifle Me, drawn by the host.
+            ModsMenu.ModsMenu.Install(_harmony, DontStifleMeMenu.Label, DontStifleMeMenu.DrawEntries,
+                error => Console.WriteLine($"dont-stifle-me: menu draw failed: {error.Message}"));
         }
         catch (Exception ex)
         {
@@ -32,7 +35,9 @@ internal static class Patcher
             if (_harmony != null)
             {
                 HotkeyGuard.Unpatch(_harmony);
-                MenuBarPatch.Remove(_harmony);
+                var hook = ModsMenu.ModsMenu.Hook;
+                ModsMenu.ModsMenu.Uninstall();
+                if (hook != null) _harmony.Unpatch(hook, HarmonyPatchType.Postfix, _harmony.Id);
                 EditorValueLimitPatches.Remove(_harmony);
                 EditorScalePatches.Remove(_harmony);
             }

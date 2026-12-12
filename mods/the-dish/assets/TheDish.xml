@@ -1,0 +1,294 @@
+<Assets>
+  <!-- The Dish: the 64 m Parkes radio telescope at true size, as one antenna part. docs/part.md explains the axes, the
+       mass, the power and the hulls; src/Game/Dish.cs turns the sub-parts. Part +X is up the stack, part Y the
+       elevation axis. The pose here is the stowed one, pointing at the zenith. -->
+
+  <!-- RootPartWhitelist: the dish has a command point of its own, so it can be the first part of a craft. -->
+  <EditorTagDef Id="The Dish" RootPartWhitelist="true" FaceSnapBlacklist="true" />
+
+  <MeshAtlas Id="TheDish_Atlas" Path="Meshes/TheDish.glb" />
+  <!-- Host only: the hulls are read by the physics engine and never drawn. -->
+  <MeshAtlas Id="TheDish_CollisionAtlas" Path="Meshes/TheDish_Collision.glb" HostOnly="true" />
+
+  <Texture Id="TheDish_Tower_Diffuse" Path="Textures/Tower_Diffuse.png" Category="Vessel" />
+  <Texture Id="TheDish_Tower_Normal" Path="Textures/Tower_Normal.png" Category="Vessel" />
+  <Texture Id="TheDish_Tower_ORM" Path="Textures/Tower_ORM.png" Category="Vessel" />
+  <!-- Lit windows and lamps. The game draws emissive maps while the part's light switch is on, as on the stock pods. -->
+  <Texture Id="TheDish_Tower_Emissive" Path="Textures/Tower_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="TheDish_Tower_Material">
+    <Diffuse Ref="TheDish_Tower_Diffuse" />
+    <Normal Ref="TheDish_Tower_Normal" />
+    <AoRoughMetal Ref="TheDish_Tower_ORM" />
+    <Emissive Ref="TheDish_Tower_Emissive" />
+  </PbrMaterial>
+
+  <Texture Id="TheDish_Machinery_Diffuse" Path="Textures/Machinery_Diffuse.png" Category="Vessel" />
+  <Texture Id="TheDish_Machinery_Normal" Path="Textures/Machinery_Normal.png" Category="Vessel" />
+  <Texture Id="TheDish_Machinery_ORM" Path="Textures/Machinery_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="TheDish_Machinery_Material">
+    <Diffuse Ref="TheDish_Machinery_Diffuse" />
+    <Normal Ref="TheDish_Machinery_Normal" />
+    <AoRoughMetal Ref="TheDish_Machinery_ORM" />
+  </PbrMaterial>
+
+  <Texture Id="TheDish_Reflector_Diffuse" Path="Textures/Reflector_Diffuse.png" Category="Vessel" />
+  <Texture Id="TheDish_Reflector_Normal" Path="Textures/Reflector_Normal.png" Category="Vessel" />
+  <Texture Id="TheDish_Reflector_ORM" Path="Textures/Reflector_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="TheDish_Reflector_Material">
+    <Diffuse Ref="TheDish_Reflector_Diffuse" />
+    <Normal Ref="TheDish_Reflector_Normal" />
+    <AoRoughMetal Ref="TheDish_Reflector_ORM" />
+  </PbrMaterial>
+
+  <Texture Id="TheDish_Steel_Diffuse" Path="Textures/Steel_Diffuse.png" Category="Vessel" />
+  <Texture Id="TheDish_Steel_Normal" Path="Textures/Steel_Normal.png" Category="Vessel" />
+  <Texture Id="TheDish_Steel_ORM" Path="Textures/Steel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="TheDish_Steel_Material">
+    <Diffuse Ref="TheDish_Steel_Diffuse" />
+    <Normal Ref="TheDish_Steel_Normal" />
+    <AoRoughMetal Ref="TheDish_Steel_ORM" />
+  </PbrMaterial>
+
+  <Texture Id="TheDish_Cabin_Diffuse" Path="Textures/Cabin_Diffuse.png" Category="Vessel" />
+  <Texture Id="TheDish_Cabin_Normal" Path="Textures/Cabin_Normal.png" Category="Vessel" />
+  <Texture Id="TheDish_Cabin_ORM" Path="Textures/Cabin_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="TheDish_Cabin_Material">
+    <Diffuse Ref="TheDish_Cabin_Diffuse" />
+    <Normal Ref="TheDish_Cabin_Normal" />
+    <AoRoughMetal Ref="TheDish_Cabin_ORM" />
+  </PbrMaterial>
+
+  <SubPart Id="TheDish_Subpart_Tower">
+    <Components>
+      <PartModel Key="TheDish_Subpart_Tower_Model">
+        <Mesh Ref="TheDish_Tower" />
+        <Material Ref="TheDish_Tower_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TheDish_Tower_VM" />
+      </MeshView>
+      <Collider Key="TheDish_Tower_Collider">
+        <Colliders>
+          <ConvexHull Key="Tower_1"><Mesh Ref="_ColMesh_TheDish_Tower_1" /></ConvexHull>
+          <ConvexHull Key="Tower_2"><Mesh Ref="_ColMesh_TheDish_Tower_2" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+
+  <SubPart Id="TheDish_Subpart_Turret">
+    <Components>
+      <PartModel Key="TheDish_Subpart_Turret_Model">
+        <Mesh Ref="TheDish_Turret" />
+        <Material Ref="TheDish_Machinery_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TheDish_Turret_VM" />
+      </MeshView>
+      <Collider Key="TheDish_Turret_Collider">
+        <Colliders>
+          <ConvexHull Key="Turret_1"><Mesh Ref="_ColMesh_TheDish_Turret_1" /></ConvexHull>
+          <ConvexHull Key="Turret_2"><Mesh Ref="_ColMesh_TheDish_Turret_2" /></ConvexHull>
+          <ConvexHull Key="Turret_3"><Mesh Ref="_ColMesh_TheDish_Turret_3" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+
+  <SubPart Id="TheDish_Subpart_Hub">
+    <Components>
+      <PartModel Key="TheDish_Subpart_Hub_Model">
+        <Mesh Ref="TheDish_Hub" />
+        <Material Ref="TheDish_Machinery_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TheDish_Hub_VM" />
+      </MeshView>
+      <Collider Key="TheDish_Hub_Collider">
+        <Colliders>
+          <ConvexHull Key="Hub_1"><Mesh Ref="_ColMesh_TheDish_Hub_1" /></ConvexHull>
+          <ConvexHull Key="Hub_2"><Mesh Ref="_ColMesh_TheDish_Hub_2" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+
+  <SubPart Id="TheDish_Subpart_Reflector">
+    <Components>
+      <PartModel Key="TheDish_Subpart_Reflector_Model">
+        <Mesh Ref="TheDish_Reflector" />
+        <Material Ref="TheDish_Reflector_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TheDish_Reflector_VM" />
+      </MeshView>
+      <Collider Key="TheDish_Reflector_Collider">
+        <Colliders>
+          <ConvexHull Key="Reflector_1"><Mesh Ref="_ColMesh_TheDish_Reflector_1" /></ConvexHull>
+          <ConvexHull Key="Reflector_2"><Mesh Ref="_ColMesh_TheDish_Reflector_2" /></ConvexHull>
+          <ConvexHull Key="Reflector_3"><Mesh Ref="_ColMesh_TheDish_Reflector_3" /></ConvexHull>
+          <ConvexHull Key="Reflector_4"><Mesh Ref="_ColMesh_TheDish_Reflector_4" /></ConvexHull>
+          <ConvexHull Key="Reflector_5"><Mesh Ref="_ColMesh_TheDish_Reflector_5" /></ConvexHull>
+          <ConvexHull Key="Reflector_6"><Mesh Ref="_ColMesh_TheDish_Reflector_6" /></ConvexHull>
+          <ConvexHull Key="Reflector_7"><Mesh Ref="_ColMesh_TheDish_Reflector_7" /></ConvexHull>
+          <ConvexHull Key="Reflector_8"><Mesh Ref="_ColMesh_TheDish_Reflector_8" /></ConvexHull>
+          <ConvexHull Key="Reflector_9"><Mesh Ref="_ColMesh_TheDish_Reflector_9" /></ConvexHull>
+          <ConvexHull Key="Reflector_10"><Mesh Ref="_ColMesh_TheDish_Reflector_10" /></ConvexHull>
+          <ConvexHull Key="Reflector_11"><Mesh Ref="_ColMesh_TheDish_Reflector_11" /></ConvexHull>
+          <ConvexHull Key="Reflector_12"><Mesh Ref="_ColMesh_TheDish_Reflector_12" /></ConvexHull>
+          <ConvexHull Key="Reflector_13"><Mesh Ref="_ColMesh_TheDish_Reflector_13" /></ConvexHull>
+          <ConvexHull Key="Reflector_14"><Mesh Ref="_ColMesh_TheDish_Reflector_14" /></ConvexHull>
+          <ConvexHull Key="Reflector_15"><Mesh Ref="_ColMesh_TheDish_Reflector_15" /></ConvexHull>
+          <ConvexHull Key="Reflector_16"><Mesh Ref="_ColMesh_TheDish_Reflector_16" /></ConvexHull>
+          <ConvexHull Key="Reflector_17"><Mesh Ref="_ColMesh_TheDish_Reflector_17" /></ConvexHull>
+          <ConvexHull Key="Reflector_18"><Mesh Ref="_ColMesh_TheDish_Reflector_18" /></ConvexHull>
+          <ConvexHull Key="Reflector_19"><Mesh Ref="_ColMesh_TheDish_Reflector_19" /></ConvexHull>
+          <ConvexHull Key="Reflector_20"><Mesh Ref="_ColMesh_TheDish_Reflector_20" /></ConvexHull>
+          <ConvexHull Key="Reflector_21"><Mesh Ref="_ColMesh_TheDish_Reflector_21" /></ConvexHull>
+          <ConvexHull Key="Reflector_22"><Mesh Ref="_ColMesh_TheDish_Reflector_22" /></ConvexHull>
+          <ConvexHull Key="Reflector_23"><Mesh Ref="_ColMesh_TheDish_Reflector_23" /></ConvexHull>
+          <ConvexHull Key="Reflector_24"><Mesh Ref="_ColMesh_TheDish_Reflector_24" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+
+  <SubPart Id="TheDish_Subpart_BackStructure">
+    <Components>
+      <PartModel Key="TheDish_Subpart_BackStructure_Model">
+        <Mesh Ref="TheDish_BackStructure" />
+        <Material Ref="TheDish_Steel_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TheDish_BackStructure_VM" />
+      </MeshView>
+      <Collider Key="TheDish_BackStructure_Collider">
+        <Colliders>
+          <ConvexHull Key="BackStructure_1"><Mesh Ref="_ColMesh_TheDish_BackStructure_1" /></ConvexHull>
+          <ConvexHull Key="BackStructure_2"><Mesh Ref="_ColMesh_TheDish_BackStructure_2" /></ConvexHull>
+          <ConvexHull Key="BackStructure_3"><Mesh Ref="_ColMesh_TheDish_BackStructure_3" /></ConvexHull>
+          <ConvexHull Key="BackStructure_4"><Mesh Ref="_ColMesh_TheDish_BackStructure_4" /></ConvexHull>
+          <ConvexHull Key="BackStructure_5"><Mesh Ref="_ColMesh_TheDish_BackStructure_5" /></ConvexHull>
+          <ConvexHull Key="BackStructure_6"><Mesh Ref="_ColMesh_TheDish_BackStructure_6" /></ConvexHull>
+          <ConvexHull Key="BackStructure_7"><Mesh Ref="_ColMesh_TheDish_BackStructure_7" /></ConvexHull>
+          <ConvexHull Key="BackStructure_8"><Mesh Ref="_ColMesh_TheDish_BackStructure_8" /></ConvexHull>
+          <ConvexHull Key="BackStructure_9"><Mesh Ref="_ColMesh_TheDish_BackStructure_9" /></ConvexHull>
+          <ConvexHull Key="BackStructure_10"><Mesh Ref="_ColMesh_TheDish_BackStructure_10" /></ConvexHull>
+          <ConvexHull Key="BackStructure_11"><Mesh Ref="_ColMesh_TheDish_BackStructure_11" /></ConvexHull>
+          <ConvexHull Key="BackStructure_12"><Mesh Ref="_ColMesh_TheDish_BackStructure_12" /></ConvexHull>
+          <ConvexHull Key="BackStructure_13"><Mesh Ref="_ColMesh_TheDish_BackStructure_13" /></ConvexHull>
+          <ConvexHull Key="BackStructure_14"><Mesh Ref="_ColMesh_TheDish_BackStructure_14" /></ConvexHull>
+          <ConvexHull Key="BackStructure_15"><Mesh Ref="_ColMesh_TheDish_BackStructure_15" /></ConvexHull>
+          <ConvexHull Key="BackStructure_16"><Mesh Ref="_ColMesh_TheDish_BackStructure_16" /></ConvexHull>
+          <ConvexHull Key="BackStructure_17"><Mesh Ref="_ColMesh_TheDish_BackStructure_17" /></ConvexHull>
+          <ConvexHull Key="BackStructure_18"><Mesh Ref="_ColMesh_TheDish_BackStructure_18" /></ConvexHull>
+          <ConvexHull Key="BackStructure_19"><Mesh Ref="_ColMesh_TheDish_BackStructure_19" /></ConvexHull>
+          <ConvexHull Key="BackStructure_20"><Mesh Ref="_ColMesh_TheDish_BackStructure_20" /></ConvexHull>
+          <ConvexHull Key="BackStructure_21"><Mesh Ref="_ColMesh_TheDish_BackStructure_21" /></ConvexHull>
+          <ConvexHull Key="BackStructure_22"><Mesh Ref="_ColMesh_TheDish_BackStructure_22" /></ConvexHull>
+          <ConvexHull Key="BackStructure_23"><Mesh Ref="_ColMesh_TheDish_BackStructure_23" /></ConvexHull>
+          <ConvexHull Key="BackStructure_24"><Mesh Ref="_ColMesh_TheDish_BackStructure_24" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+
+  <SubPart Id="TheDish_Subpart_FocusCabin">
+    <Components>
+      <PartModel Key="TheDish_Subpart_FocusCabin_Model">
+        <Mesh Ref="TheDish_FocusCabin" />
+        <Material Ref="TheDish_Cabin_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TheDish_FocusCabin_VM" />
+      </MeshView>
+      <Collider Key="TheDish_FocusCabin_Collider">
+        <Colliders>
+          <ConvexHull Key="FocusCabin_1"><Mesh Ref="_ColMesh_TheDish_FocusCabin_1" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_2"><Mesh Ref="_ColMesh_TheDish_FocusCabin_2" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_3"><Mesh Ref="_ColMesh_TheDish_FocusCabin_3" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_4"><Mesh Ref="_ColMesh_TheDish_FocusCabin_4" /></ConvexHull>
+        </Colliders>
+      </Collider>
+      <!-- Aviation lights on the roof: they tilt with the dish. -->
+      <Light Key="Aviation0">
+        <Type>Point</Type>
+        <Transform><Position X="35.2" Y="2.2" Z="0" /></Transform>
+        <Range Value="14" />
+        <Intensity Value="90" />
+        <Color R="1.0" G="0.04" B="0.02" />
+      </Light>
+      <Light Key="Aviation1">
+        <Type>Point</Type>
+        <Transform><Position X="35.2" Y="-2.2" Z="0" /></Transform>
+        <Range Value="14" />
+        <Intensity Value="90" />
+        <Color R="1.0" G="0.04" B="0.02" />
+      </Light>
+    </Components>
+  </SubPart>
+
+  <!-- 64 m across and 30 t: the real one weighs a thousand tonnes before its tower. CrashTolerance is contact pressure. -->
+  <Part Id="TheDish_Prefab_ParkesTelescope" DisplayName="The Dish" CrashTolerance="3000000">
+    <EditorTags>
+      <EditorTag Ref="The Dish" />
+    </EditorTags>
+    <!-- The icon is drawn with +X up, seen from 25 degrees above. -->
+    <ThumbnailRotation X="0.5" Y="0" Z="0" />
+    <SubParts>
+      <SubPart Key="Tower" Ref="TheDish_Subpart_Tower"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Turret" Ref="TheDish_Subpart_Turret"><Transform><Position X="10.95" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Hub" Ref="TheDish_Subpart_Hub"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Reflector" Ref="TheDish_Subpart_Reflector"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="BackStructure" Ref="TheDish_Subpart_BackStructure"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="FocusCabin" Ref="TheDish_Subpart_FocusCabin"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <!-- The tower's foot, the size of the tower. It stacks on any bottom or top connector. -->
+      <Connector Key="Bottom">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="13.2" Y="13.2" Z="13.2" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <!-- On the azimuth axis, and it stays there when the dish tips. Inertia per kg, from
+           tools/mass-model.py. -->
+      <CustomMass>
+        <LocationAsmb X="16.2" Y="0" Z="0" />
+        <Mass Kg="30000" />
+        <MassSpecificInertia Ixx="137" Iyy="222" Izz="222" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <!-- The control room in the tower: an uncrewed command point, like a probe core's. -->
+      <Control />
+      <Avionics ToleranceGy="1000" UpsetDoseMSv="900" />
+      <RadiationShield Key="ControlRoom" HullGPerCm2="1" />
+      <!-- A stock ground station's power: 1.67 AU to a station or to another Dish. -->
+      <Antenna Key="PrimeFocus">
+        <RangePower Km="250000000" />
+        <RelayConsumed W="20000" />
+      </Antenna>
+      <!-- Six hours of relaying. -->
+      <Battery Key="ControlRoomBattery">
+        <MaximumCapacity KWh="120" />
+      </Battery>
+      <PowerConsumer Key="ControlRoomPower" PowerSwitch="true">
+        <Consumed W="12" />
+      </PowerConsumer>
+      <!-- Off until the player wants them: lit windows glow as brightly at noon as at night. -->
+      <PowerConsumer Key="AviationLights" LightSwitch="true">
+        <Consumed W="20" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+</Assets>

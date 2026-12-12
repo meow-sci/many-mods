@@ -1,0 +1,50 @@
+name: spacecat-spiff
+
+# Keep this file name: its run number is spacecat-spiff's build counter (spacecat-spiff-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/spacecat-spiff/**'
+      - '!mods/spacecat-spiff/docs/**'
+      - '!mods/spacecat-spiff/CHANGELOG.md'
+      - 'harness/sdk/**'
+      - 'shared/ThugLife/**'
+      - '!shared/ThugLife/**/*.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/spacecat-spiff.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: spacecat-spiff
+      title: Spacecat Spiff
+      solution: mods/spacecat-spiff/SpacecatSpiff.slnx
+      project: mods/spacecat-spiff/SpacecatSpiff.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/spacecat-spiff/tests/SpacecatSpiff.Tests/SpacecatSpiff.Tests.csproj
+        dotnet run -c Release --no-build --project mods/spacecat-spiff/tests/SpacecatSpiff.ModeTests/SpacecatSpiff.ModeTests.csproj
+        dotnet run -c Release --no-build --project mods/spacecat-spiff/tests/SpacecatSpiff.FlightTests/SpacecatSpiff.FlightTests.csproj
+        dotnet run -c Release --no-build --project mods/spacecat-spiff/tests/SpacecatSpiff.UpgradeChecks/SpacecatSpiff.UpgradeChecks.csproj
+        python3 mods/spacecat-spiff/tools/check-stage.py artifacts/stage/spacecat-spiff
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

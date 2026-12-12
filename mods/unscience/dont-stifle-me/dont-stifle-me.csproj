@@ -22,4 +22,7 @@
     <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
   </ItemGroup>
 
+  <!-- Mods > Don't Stifle Me (standalone development host only; Patcher.cs). After the HostAssembly items above. -->
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
+
 </Project>

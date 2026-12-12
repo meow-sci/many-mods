@@ -38,7 +38,7 @@ root layer silently disappears for that folder.
 
 `KSAFolder` resolves, first match wins: `-p:KSAFolder` or `Local.Build.props`; `KSA_DLL_DIR`;
 `../ksa-game-assemblies/current/dll` beside the repository. There is deliberately no fallback to an
-installed game: mods compile against a pinned snapshot ([KSA game upgrades](ksa-upgrades.md)).
+installed game: mods compile against a pinned snapshot ([KSA upgrade corpus](upgrade-ksa/index.md)).
 
 Declare what a project compiles against:
 

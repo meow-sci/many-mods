@@ -8,14 +8,56 @@
     <PackageId>MeowSci.KsaAbstractions</PackageId>
     <UseStarMapApi>true</UseStarMapApi>
     <UseHarmony>true</UseHarmony>
+    <!-- ImGui's error recovery takes a pointer (Ui/SubmodPage.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <Import Project="$(RepoRoot)shared/KsaAbstractions/KsaAbstractions.props" />
   <Import Project="$(RepoRoot)shared/MediaLibrary/MediaLibrary.props" />
   <Import Project="$(RepoRoot)shared/IvaRendering/IvaRendering.props" />
 
+  <!-- The console-style window helpers, compiled once here (shared/ConsoleUi types are internal) and opened to the
+       submod libraries and the host, so the whole suite draws with one copy. A new submod library goes in this list. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="MeowSci.BlinkyLib" />
+    <InternalsVisibleTo Include="MeowSci.BloominOnionLib" />
+    <InternalsVisibleTo Include="MeowSci.ByoMusicLib" />
+    <InternalsVisibleTo Include="MeowSci.CameraControllerOverrideLib" />
+    <InternalsVisibleTo Include="MeowSci.DentWizardLib" />
+    <InternalsVisibleTo Include="MeowSci.DohLib" />
+    <InternalsVisibleTo Include="MeowSci.DontStifleMeLib" />
+    <InternalsVisibleTo Include="MeowSci.EternalFlameLib" />
+    <InternalsVisibleTo Include="MeowSci.FixmeModNameLib" />
+    <InternalsVisibleTo Include="MeowSci.FreeFallinLib" />
+    <InternalsVisibleTo Include="MeowSci.GarrysTorchLib" />
+    <InternalsVisibleTo Include="MeowSci.GlassLib" />
+    <InternalsVisibleTo Include="MeowSci.GodzillaLib" />
+    <InternalsVisibleTo Include="MeowSci.GraffitiLib" />
+    <InternalsVisibleTo Include="MeowSci.HotPursuitLib" />
+    <InternalsVisibleTo Include="MeowSci.HumbleArteestLib" />
+    <InternalsVisibleTo Include="MeowSci.IFeelSeenLib" />
+    <InternalsVisibleTo Include="MeowSci.ItsSoShinyLib" />
+    <InternalsVisibleTo Include="MeowSci.KitchenSinkLib" />
+    <InternalsVisibleTo Include="MeowSci.KittenAnimationsLib" />
+    <InternalsVisibleTo Include="MeowSci.KiwisMarblesLib" />
+    <InternalsVisibleTo Include="MeowSci.PebblesLib" />
+    <InternalsVisibleTo Include="MeowSci.PyroLib" />
+    <InternalsVisibleTo Include="MeowSci.RockyMcRockFaceLib" />
+    <InternalsVisibleTo Include="MeowSci.SaveYourselfLib" />
+    <InternalsVisibleTo Include="MeowSci.SkittlesLib" />
+    <InternalsVisibleTo Include="MeowSci.SphinxLib" />
+    <InternalsVisibleTo Include="MeowSci.TheTickLib" />
+    <InternalsVisibleTo Include="MeowSci.ThugLifeLib" />
+    <InternalsVisibleTo Include="MeowSci.WarPaintLib" />
+    <InternalsVisibleTo Include="MeowSci.YouDidntSeeAnythingLib" />
+    <InternalsVisibleTo Include="MeowSci.ZippoLib" />
+    <InternalsVisibleTo Include="MeowSci.Unscience" />
+  </ItemGroup>
+
   <ItemGroup>
     <HostAssembly Include="Planet.Render.Core;Brutal.Concurrency;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;KSA" />
   </ItemGroup>
+
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
 
 </Project>

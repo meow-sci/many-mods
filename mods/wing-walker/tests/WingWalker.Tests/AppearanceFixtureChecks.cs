@@ -42,7 +42,7 @@ internal static class AppearanceFixtureChecks
                 constructorPlayCalls = created.Avatar.Core.CharacterModel.PlayAnimationCalls;
                 return created;
             });
-        seat.UpdateSeatedRenderable(new TestViewport(), 1, 0, in Matrix);
+        seat.UpdateSeatedRenderable(new TestViewport(), 1, 0, in Matrix, false);
         KittenRenderable avatar = created ?? throw new Exception("standing avatar was not lazily created");
         AnimatedRenderable model = avatar.Avatar.Core.CharacterModel;
         Require(ReferenceEquals(avatar.InitialAnimation, Seated), "native construction begins with the seated clip");
@@ -57,7 +57,7 @@ internal static class AppearanceFixtureChecks
             "helmet and ear-mask fields return to native seated values");
 
         Program.FrameNumber++;
-        seat.UpdateSeatedRenderable(new TestViewport(), 2, 0, in Matrix);
+        seat.UpdateSeatedRenderable(new TestViewport(), 2, 0, in Matrix, false);
         Require(ReferenceEquals(model.EffectiveAnimation, Ground) && model.PlayAnimationCalls == constructorPlayCalls + 1,
             "later zero-delta renders retain the first standing animation phase");
     }
@@ -91,7 +91,7 @@ internal static class AppearanceFixtureChecks
             return created;
         });
 
-        seat.UpdateSeatedRenderable(new TestViewport(), 20, 0, in Matrix);
+        seat.UpdateSeatedRenderable(new TestViewport(), 20, 0, in Matrix, false);
 
         KittenRenderable avatar = created!;
         AnimatedRenderable model = avatar.Avatar.Core.CharacterModel;
@@ -111,9 +111,9 @@ internal static class AppearanceFixtureChecks
         var seated = ExternalSeat(ExternalCrewParts.SeatedPartId, "seat-posture");
         var native = ExternalSeat("CoreCommandSeat", "stock-posture");
         var viewport = new TestViewport();
-        standing.UpdateSeatedRenderable(viewport, 3, 0, in Matrix);
-        seated.UpdateSeatedRenderable(viewport, 3, 0, in Matrix);
-        native.UpdateSeatedRenderable(viewport, 3, 0, in Matrix);
+        standing.UpdateSeatedRenderable(viewport, 3, 0, in Matrix, false);
+        seated.UpdateSeatedRenderable(viewport, 3, 0, in Matrix, false);
+        native.UpdateSeatedRenderable(viewport, 3, 0, in Matrix, false);
 
         AnimatedRenderable standingModel = standing.Renderable!.Avatar.Core.CharacterModel;
         AnimatedRenderable seatedModel = seated.Renderable!.Avatar.Core.CharacterModel;
@@ -142,7 +142,7 @@ internal static class AppearanceFixtureChecks
             () => created = new KittenRenderable(Seated, Ground));
         var iva = new TestViewport(iva: true);
         iva.IvaController.Seat = seat;
-        seat.UpdateSeatedRenderable(iva, 4, 0, in Matrix);
+        seat.UpdateSeatedRenderable(iva, 4, 0, in Matrix, false);
 
         KittenRenderable avatar = created!;
         AnimatedRenderable model = avatar.Avatar.Core.CharacterModel;
@@ -158,7 +158,7 @@ internal static class AppearanceFixtureChecks
             "finalizer restores helmet enablement and mesh visibility");
 
         var exterior = new TestViewport();
-        seat.UpdateSeatedRenderable(exterior, 5, 0, in Matrix);
+        seat.UpdateSeatedRenderable(exterior, 5, 0, in Matrix, false);
         Require(!avatar.HideHead && model.AtDraw is { HideMaskedMeshes: false },
             "next exterior view unhides head meshes for the same avatar");
         Require(model.AnimationAdvanceCalls == 1 && ReferenceEquals(model.EffectiveAnimation, Ground),
@@ -181,7 +181,7 @@ internal static class AppearanceFixtureChecks
             latestConstructorPlayCalls = latest.Avatar.Core.CharacterModel.PlayAnimationCalls;
             return latest;
         });
-        seat.UpdateSeatedRenderable(new TestViewport(), 6, 0, in Matrix);
+        seat.UpdateSeatedRenderable(new TestViewport(), 6, 0, in Matrix, false);
         KittenRenderable oldAvatar = latest!;
         Require(ReferenceEquals(oldAvatar.Avatar.Core.CharacterModel.EffectiveAnimation, Ground)
             && oldAvatar.Avatar.Core.CharacterModel.PlayAnimationCalls == latestConstructorPlayCalls + 1,
@@ -189,7 +189,7 @@ internal static class AppearanceFixtureChecks
 
         Program.FrameNumber++;
         seat.AssignedKittenHash = KeyHash.Make("crew-b");
-        seat.UpdateSeatedRenderable(new TestViewport(), 7, 0, in Matrix);
+        seat.UpdateSeatedRenderable(new TestViewport(), 7, 0, in Matrix, false);
         KittenRenderable newAvatar = latest!;
         Require(creations == 2 && !ReferenceEquals(oldAvatar, newAvatar) && oldAvatar.IsDisposed && oldAvatar.Avatar.IsDisposed,
             "crew reassignment disposes and replaces the lazy native renderable");
@@ -202,7 +202,7 @@ internal static class AppearanceFixtureChecks
         KittenRenderable? missing = null;
         IVASeat noGroundSeat = ExternalSeat(ExternalCrewParts.StandingPartId, "no-ground",
             () => missing = new KittenRenderable(Seated, null));
-        noGroundSeat.UpdateSeatedRenderable(new TestViewport(), 8, 0, in Matrix);
+        noGroundSeat.UpdateSeatedRenderable(new TestViewport(), 8, 0, in Matrix, false);
         Require(ReferenceEquals(missing!.Avatar.Core.CharacterModel.EffectiveAnimation, Seated),
             "missing ground clip retains native seated pose");
         Require(missing.Avatar.Core.CharacterModel.AtUpdateAnimation?.HelmetEnabled == true
@@ -224,7 +224,7 @@ internal static class AppearanceFixtureChecks
         outerModel.BeforeUpdateAnimation = () =>
         {
             outerModel.BeforeUpdateAnimation = null;
-            inner.UpdateSeatedRenderable(new TestViewport(), 9, 0, in Matrix);
+            inner.UpdateSeatedRenderable(new TestViewport(), 9, 0, in Matrix, false);
             outerAvatar.Avatar.Attachments.Helmet.Enabled = false;
             outerAvatar.Avatar.Attachments.Helmet.HelmetMesh!.Visible = true;
             outerAvatar.Avatar.Attachments.Helmet.VisorMesh!.Visible = true;
@@ -232,7 +232,7 @@ internal static class AppearanceFixtureChecks
             outerAvatar.Condition.PoseEars = true;
             RenderDirect(outerAvatar, new TestViewport(), 0);
         };
-        outer.UpdateSeatedRenderable(new TestViewport(), 9, 0, in Matrix);
+        outer.UpdateSeatedRenderable(new TestViewport(), 9, 0, in Matrix, false);
         Require(outerModel.AtUpdateAnimation is { HelmetEnabled: true, EarWeight: 1f, PoseEars: false },
             "nested seat render restores the outer external scope before its public render call");
         Require(!outerAvatar.Avatar.Attachments.Helmet.Enabled && outerAvatar.Ear.ExpressionWeight == 0f
@@ -251,7 +251,7 @@ internal static class AppearanceFixtureChecks
             return broken;
         });
         bool threw = false;
-        try { throwingSeat.UpdateSeatedRenderable(new TestViewport(), 10, 0, in Matrix); }
+        try { throwingSeat.UpdateSeatedRenderable(new TestViewport(), 10, 0, in Matrix, false); }
         catch (InvalidOperationException) { threw = true; }
         KittenRenderable brokenAvatar = broken!;
         Require(threw && brokenAvatar.Avatar.Core.CharacterModel.AtUpdateAnimation is
@@ -283,7 +283,7 @@ internal static class AppearanceFixtureChecks
                 constructorPlayCalls = avatar.Avatar.Core.CharacterModel.PlayAnimationCalls;
                 return avatar;
             });
-        seat.UpdateSeatedRenderable(new TestViewport(), 11, 0, in Matrix);
+        seat.UpdateSeatedRenderable(new TestViewport(), 11, 0, in Matrix, false);
         AnimatedRenderable model = avatar!.Avatar.Core.CharacterModel;
         int initializedPlayCalls = constructorPlayCalls + 1;
         Require(model.PlayAnimationCalls == initializedPlayCalls,
@@ -291,7 +291,7 @@ internal static class AppearanceFixtureChecks
         WingWalkerPatches.Remove(harmony);
         WingWalkerPatches.Apply(harmony);
         Program.FrameNumber++;
-        seat.UpdateSeatedRenderable(new TestViewport(), 12, 0, in Matrix);
+        seat.UpdateSeatedRenderable(new TestViewport(), 12, 0, in Matrix, false);
         Require(model.PlayAnimationCalls == initializedPlayCalls + 1 && ReferenceEquals(model.EffectiveAnimation, Ground),
             "reapply clears the weak first-pose marker and initializes the existing avatar again");
     }

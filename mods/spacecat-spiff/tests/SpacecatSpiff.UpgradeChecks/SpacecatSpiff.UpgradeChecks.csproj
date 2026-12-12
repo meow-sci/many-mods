@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Metadata-only checks of the KSA seams Spacecat Spiff depends on, against the real KSA.dll of the pinned
+       snapshot (never loaded or run). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SpacecatSpiff.UpgradeChecks</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="KSAFolder" Value="$(KSAFolder)" />
+  </ItemGroup>
+</Project>

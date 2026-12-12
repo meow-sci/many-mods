@@ -5,7 +5,7 @@ namespace SkyFawkes.Runtime;
 
 /// <summary>
 /// The "all mods loaded" moment, taken from our own postfix on <c>ModLibrary.LoadAll(IContentLoadProgress?)</c>
-/// (KSA/ModLibrary.cs:553, public static) because StarMap up to 0.5.2 cannot forward AllModsLoaded on this build.
+/// (KSA/ModLibrary.cs:555 in 6067, public static) because StarMap up to 0.5.2 cannot forward AllModsLoaded on this build.
 /// </summary>
 internal static class LoadHooks
 {

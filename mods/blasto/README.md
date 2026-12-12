@@ -2,7 +2,7 @@
 
 Persistent rocket-exhaust blast marks and dust for Kitten Space Agency. One StarMap mod, one shipping DLL, with no dependency on Unscience, gatOS or purrTTY.
 
-The implementation targets **KSA 2026.11.25.5949** (the build pinned in `build/ksa-game-assemblies.env`) and compiles against StarMap API **0.5.4**. User diagnostics and screenshots confirmed working Lunar marks in 0.1.2 on KSA 2026.10.10.5554. **Version 0.1.3 makes those marks substantially larger and darker and adds eleven live tuning controls.** The upgrade to 5949 rebuilt the terrain integration for the game's new depth pre-pass and pipeline set; it builds and passes offline validation, and still needs in-game confirmation. See [docs/VALIDATION.md](docs/VALIDATION.md) and [docs/ksa-5949-compatibility.md](docs/ksa-5949-compatibility.md).
+The implementation targets **KSA 2026.12.7.6067** (the build pinned in `build/ksa-game-assemblies.env`) and compiles against StarMap API **0.5.4**. User diagnostics and screenshots confirmed working Lunar marks in 0.1.2 on KSA 2026.10.10.5554. **Version 0.1.3 makes those marks substantially larger and darker and adds eleven live tuning controls.** The upgrade to 5949 rebuilt the terrain integration for the game's new depth pre-pass and pipeline set; the upgrade to 6067 follows the game's new terrain shadow pre-pass and moved terrain sampling. Both build and pass offline validation and still need in-game confirmation. See [docs/VALIDATION.md](docs/VALIDATION.md), [docs/ksa-6067-compatibility.md](docs/ksa-6067-compatibility.md) and [docs/ksa-5949-compatibility.md](docs/ksa-5949-compatibility.md).
 
 ## Effects
 
@@ -11,7 +11,7 @@ The implementation targets **KSA 2026.11.25.5949** (the build pinned in `build/k
 - Double-precision positions keep marks fixed to a rotating body. Stable pattern seeds survive saving and loading.
 - Lunar regolith, Martian dust and dry-soil profiles; conservative response on unknown atmospheric surfaces. Water is excluded. Earth soil classification uses the dominant terrain biome's name and is intentionally approximate.
 - Short outward dust bursts use KSA's native volumetric particle renderer. Dust requires the game's particle setting; ground marks do not.
-- The **Blasto → Landing effects…** menu controls effects, surface appearance, exposure buildup and dust. Its collapsed Diagnostics section offers a test mark beneath the controlled vehicle and a copyable report. Scene clearing requires confirmation.
+- **Mods → Blasto** (StarMap's Mods menu) opens and closes the Blasto window, drawn in the game's own console style. **EFFECTS** has the two switches, the saved-site count and clearing the scene (with confirmation); **TUNING** has surface appearance, exposure buildup and dust; **DIAGNOSTICS** offers a test mark beneath the controlled vehicle and a copyable report.
 
 The visual model is artistic rather than a fluid or erosion simulation. It does not excavate terrain, remove clutter, shelter streaks behind individual rocks, weather old marks or emit water spray. Other mods that replace the same terrain shaders or pipeline may need a compatibility patch.
 
@@ -35,7 +35,7 @@ All eleven controls use DragFloat with suggested mouse-drag ranges. Double-click
 
 **Liftoff, hovering and landing use the same exhaust calculation.** There is no ascending/descending velocity gate. Surface exposure depends on actual nozzle thrust, ground incidence, footprint area and burn duration: `response × max(thrust × incidence / area − threshold, 0) × burnSeconds / 1800 × buildupRate`. The default threshold is now zero rather than 15 Pa. Rapid departure spends less time close to the surface than a hover or slow descent, so it can leave less exposure. Exhaust must still reach dry terrain within the sampling range.
 
-Size and visibility apply immediately to old sites without multiplying their saved radius or exposure. Old saves receive the new visual defaults and retain their explicitly saved surface-response value as the buildup rate. **Reset tuning defaults** also sets buildup to 3 while preserving enable switches. Dust has separate controls and can continue when buildup is zero; its small emission threshold and particle budgets still apply.
+Size and visibility apply immediately to old sites without multiplying their saved radius or exposure. Old saves receive the new visual defaults and retain their explicitly saved surface-response value as the buildup rate. **Reset Tuning** also sets buildup to 3 while preserving enable switches. Dust has separate controls and can continue when buildup is zero; its small emission threshold and particle budgets still apply.
 
 ## Build and install
 
@@ -49,7 +49,7 @@ The Release build alone produces the installable folder `artifacts/stage/Blasto/
 
 1. Close KSA and place the **Blasto** folder in the active instance's `My Games/Kitten Space Agency/mods/` directory under Documents. `Content/Blasto/` is also supported by the loader.
 2. Enable `Blasto` in that instance's mod manifest, then launch through StarMap. Avoid keeping a stale second copy under `Content/`, which takes precedence.
-3. Open **Blasto → Landing effects…** and confirm the window says **0.1.3**. Start close to dry terrain on Luna or Mars; launch, hover or descend with an active downward engine.
+3. Open **Mods → Blasto** and confirm the EFFECTS tab shows version **0.1.3**. Start close to dry terrain on Luna or Mars; launch, hover or descend with an active downward engine.
 
 For a rendering check, expand **Diagnostics** and click **Place test mark below vehicle**. It creates a strong site with a stored radius of 20 m (60 m displayed at the default size multiplier) and enables **Highlight marks (diagnostic)**: a bright magenta terrain projection that ignores darkness and the normal height tolerance. The placement result updates after the next apply. Turn highlight off to inspect the natural streaks. If there is still no visible projection, **Copy diagnostics** captures the active pipelines, actual private descriptor binds, body, uploaded site count, distance, strength and exact GPU limits for troubleshooting. Highlight is temporary and is not saved.
 

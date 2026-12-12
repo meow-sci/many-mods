@@ -1,7 +1,6 @@
 using System;
 using HarmonyLib;
 using MeowSci.KsaAbstractions;
-using MeowSci.ThugLifeLib;
 
 namespace MeowSci.ThugLife;
 

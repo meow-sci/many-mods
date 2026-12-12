@@ -3,6 +3,12 @@
 > Distribution: only the `unscience` mod is shipped. This project is retained as a development
 > boundary; build artifacts stay in `bin/`. See [distribution](../README.md#distribution).
 
+What it does today: a cheer ("JPLRepo! he's our man, ...") that plays in colour inside **Mods > JPL Repo** in
+StarMap's Mods menu (`MenuBarAnimation.cs`, installed by `Patcher.cs` through `shared/ModsMenu`). It used to draw
+the words as top-level menu-bar headers, with a `Program.DrawMenuBar` transpiler and a cursor-restoring
+`DrawProgramMenusHook` prefix to place them beside the game's menus; both went with the move into the Mods menu.
+Not loaded by the unscience mod.
+
 A placeholder/template mod demonstrating the basic structure and lifecycle of a KSA mod. Use this as a starting point for developing new mods—rename and implement documentation as needed.
 
 ## Overview

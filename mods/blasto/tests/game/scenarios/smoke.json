@@ -1,0 +1,33 @@
+{
+  "name": "smoke",
+  "description": "The shared smoke steps (in flight, every mod's entry assembly loaded, a picture) plus Blasto's own: it initialized, its terrain hooks built exactly one private pipeline set with no failures, every swapped terrain render reached the patched descriptor bind, and the exhaust simulation and save hook have reported no errors. Under 1 s; runs anywhere.",
+  "steps": [
+    {"call": "game.state", "save": "game"},
+    {"expect": {"path": "game.loaded", "equals": true}},
+    {"expect": {"path": "game.scene", "equals": "flight"}},
+    {"expect": {"path": "game.hooks.simPoint", "equals": "installed"}},
+    {"expect": {"path": "game.controlledVehicle", "exists": true}},
+    {"call": "bridge.mods", "save": "mods"},
+    {"log": "mods beside the bridge: ${mods.count}"},
+    {"expect": {"path": "mods.allLoaded", "equals": true}},
+    {"call": "vehicle.info", "save": "vehicle"},
+    {"log": "controlling ${vehicle.id}: ${vehicle.situation} at ${vehicle.altitude} m over ${vehicle.parent}"},
+    {"call": "blasto.state", "save": "blasto"},
+    {"log": "Blasto ${blasto.version} on KSA ${blasto.gameVersion}: ${blasto.message}"},
+    {"log": "renderer: ${blasto.renderer.status}; builds ${blasto.renderer.builds}, render calls ${blasto.renderer.renderCalls}, swapped ${blasto.renderer.swappedRenders}, binds ${blasto.renderer.privateBinds}"},
+    {"expect": {"path": "blasto.running", "equals": true}},
+    {"expect": {"path": "blasto.initialized", "equals": true}},
+    {"expect": {"path": "blasto.renderer.ready", "equals": true}},
+    {"expect": {"path": "blasto.renderer.failures", "equals": 0}},
+    {"expect": {"path": "blasto.renderer.pipelines", "equals": 1}},
+    {"expect": {"path": "blasto.renderer.unboundSwaps", "equals": 0}},
+    {"expect": {"path": "blasto.renderer.builds", "min": 1}},
+    {"expect": {"path": "blasto.renderer.viewSlots", "equals": 14}},
+    {"expect": {"path": "blasto.simulation.captureErrors", "equals": 0}},
+    {"expect": {"path": "blasto.simulation.surfaceErrors", "equals": 0}},
+    {"expect": {"path": "blasto.simulation.tickErrors", "equals": 0}},
+    {"expect": {"path": "blasto.persistence.status", "exists": true}},
+    {"shot": "start", "save": "picture"},
+    {"expect": {"path": "picture.width", "min": 320}}
+  ]
+}

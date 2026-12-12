@@ -11,7 +11,8 @@ using Purr2D2.Slicing;
 
 namespace Purr2D2.Rendering;
 
-internal sealed record LoadedFragment(CpuFragmentAsset Data, MeshReference[] Meshes, AssetBundle Bundle);
+internal sealed record LoadedFragment(CpuFragmentAsset Data, MeshReference[] Meshes, AssetBundle Bundle,
+    (int Mesh, CpuMeshUpload Upload)[] ColliderUploads);
 internal sealed record LoadedSlice(CpuSlice Data, LoadedFragment[] Fragments);
 
 internal static partial class RuntimeFragmentAssets
@@ -59,9 +60,58 @@ internal static partial class RuntimeFragmentAssets
             var bundle = FragmentTemplateLoader.Read(serializer, fragment.Xml, fragment.Id, fragment.Uploads.Length);
             FragmentTopology.Remember(XDocument.Parse(Encoding.UTF8.GetString(fragment.Xml)));
             // Bytes are durable; stop retaining large duplicate GLB/XML buffers in the handoff.
-            loaded[i] = new(fragment with { Glb = [], Xml = [] }, meshes, bundle);
+            loaded[i] = new(fragment with { Glb = [], Xml = [] }, meshes, bundle,
+                ColliderUploads(bundle, meshes, fragment.Uploads.Length));
         }
         return new(data with { Fragments = loaded.Select(f => f.Data).ToArray() }, loaded);
+    }
+
+    // KSA 6005+: ColliderModule.Template.OnDataLoad calls MeshReference.AddToInterleavedBuffers
+    // for every mesh collider. Its native DeviceMeshInterleaved constructor would advance the
+    // fixed shared-buffer high-water counters after Shared.Build (refusing all later growth) and
+    // is never uploaded, while AeroVoxelizer reads collider meshes from the shared buffers every
+    // frame. Collider meshes therefore get arena-backed, uploaded device meshes before template
+    // initialization, which makes the native call a no-op. Worker-only, pure CPU data.
+    internal static (int Mesh, CpuMeshUpload Upload)[] ColliderUploads(AssetBundle bundle, MeshReference[] meshes, int renderMeshes)
+    {
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var part in bundle.Assets.OfType<PartTemplate>())
+            foreach (var colliders in part.Components.OfType<ColliderModule.Template>())
+                foreach (var collider in colliders.Colliders.OfType<MeshColliderTemplate>())
+                    if (!string.IsNullOrEmpty(collider.Mesh?.Ref)) ids.Add(collider.Mesh.Ref);
+        var result = new List<(int, CpuMeshUpload)>();
+        for (int m = 0; m < meshes.Length; m++)
+        {
+            if (!ids.Remove(meshes[m].Id)) continue;
+            if (m < renderMeshes) throw new InvalidDataException("A generated collider mesh is also a render surface.");
+            result.Add((m, InterleaveCollider(meshes[m])));
+        }
+        if (ids.Count != 0) throw new InvalidDataException("A generated mesh collider names a mesh outside its fragment.");
+        return result.ToArray();
+    }
+
+    // The exact byte layout DeviceMeshInterleaved.Bind writes for position/normal/UV0 + u32 indices.
+    private static CpuMeshUpload InterleaveCollider(MeshReference mesh)
+    {
+        var host = mesh.HostMesh;
+        var positions = host.GetVertexSpan<Brutal.Numerics.float3>(RenderCore.MeshAttribute.Position);
+        var normals = host.GetVertexSpan<Brutal.Numerics.float3>(RenderCore.MeshAttribute.Normal);
+        var uvs = host.GetVertexSpan<Brutal.Numerics.float2>(RenderCore.MeshAttribute.Uv0);
+        var indices = host.IndexBuffer;
+        if (positions.Length == 0 || normals.Length != positions.Length || uvs.Length != positions.Length
+            || indices == null || indices.IsEmpty || indices.Stride != 4)
+            throw new InvalidDataException("Generated collider mesh does not meet the native position/normal/UV/u32 contract.");
+        int vertexBytes = checked(positions.Length * 32), indexBytes = checked(indices.Count * 4);
+        var bytes = new byte[vertexBytes + indexBytes];
+        for (int v = 0; v < positions.Length; v++)
+        {
+            var target = bytes.AsSpan(v * 32, 32);
+            System.Runtime.InteropServices.MemoryMarshal.Write(target, in positions[v]);
+            System.Runtime.InteropServices.MemoryMarshal.Write(target[12..], in normals[v]);
+            System.Runtime.InteropServices.MemoryMarshal.Write(target[24..], in uvs[v]);
+        }
+        indices.AsSpan<byte>().CopyTo(bytes.AsSpan(vertexBytes));
+        return new(mesh.Id, vertexBytes, indexBytes, bytes);
     }
 
     private static void WriteImmutable(string path, byte[] bytes)
@@ -143,8 +193,10 @@ internal static partial class RuntimeFragmentAssets
                 if (FragmentAssetRegistration.TryGetAsset<PartTemplate>(data.Id, out var restored)) template = restored;
                 if (template == null)
                 {
-                    uint vertexBytes = checked((uint)data.Uploads.Sum(u => (long)u.VertexBytes));
-                    uint indexBytes = checked((uint)data.Uploads.Sum(u => (long)u.IndexBytes));
+                    uint vertexBytes = checked((uint)(data.Uploads.Sum(u => (long)u.VertexBytes)
+                        + loaded.ColliderUploads.Sum(c => (long)c.Upload.VertexBytes)));
+                    uint indexBytes = checked((uint)(data.Uploads.Sum(u => (long)u.IndexBytes)
+                        + loaded.ColliderUploads.Sum(c => (long)c.Upload.IndexBytes)));
                     if (_arena == null) throw new InvalidOperationException("The runtime slice mesh arena is unavailable.");
                     while (!_arena.TryAllocate(vertexBytes, indexBytes, out _allocation) || _allocation == null)
                     {
@@ -162,9 +214,10 @@ internal static partial class RuntimeFragmentAssets
                         if (_cancelled) yield break;
                         _step = "mesh binding";
                         var mesh = loaded.Meshes[i];
-                        if (i < data.Uploads.Length)
+                        var upload = i < data.Uploads.Length ? data.Uploads[i]
+                            : Array.Find(loaded.ColliderUploads, c => c.Mesh == i).Upload;
+                        if (upload != null)
                         {
-                            var upload = data.Uploads[i];
                             var device = MakeDeviceMesh(mesh.HostMesh, vertex, index);
                             if ((uint)device.VerticesSize != upload.VertexBytes || (uint)device.IndicesSize != upload.IndexBytes)
                                 throw new InvalidDataException("Prepared mesh and upload sizes disagree.");

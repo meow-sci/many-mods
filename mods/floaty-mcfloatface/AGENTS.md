@@ -17,6 +17,9 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
 - Game state is written only from the prefixes on `Universe.ExecuteNextVehicleSolvers` (`IndicatorSpawner.Step`,
   `PodSwapper.Swap`).
 - `ModLibrary.TryGet<PartTemplate>` always returns false in this KSA build; use `Pods.Template(id)`.
+- KSA upgrades: follow the repository's `docs/upgrade-ksa/procedure.md`; this mod's game touchpoints are in
+  [docs/upgrade-ksa/mods/floaty-mcfloatface.md](../../docs/upgrade-ksa/mods/floaty-mcfloatface.md) (update its rows
+  with any change that moves a touchpoint); the last review is docs/ksa-6067-compatibility.md.
 - In-game checks: `ksa-agent --mod floaty-mcfloatface launch --build`, then
   `run mods/floaty-mcfloatface/tests/game/scenarios/sardines.json` and `indicators.json` (docs/game-tests.md; judge
   art from the `closeup-*` shots). Game-free:

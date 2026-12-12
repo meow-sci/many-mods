@@ -1,4 +1,17 @@
 # Update log
 
+## 2026-12-11 (console-style windows)
+* **Create**: `settings-window.md`, the settings and kitten saber windows in the game's console style (section rail, region headers with gaps, short text only) and their `windows` scenario.
+* **Update**: `game-tests.md` (`purr2d2.window`, the `windows` scenario and its results), `research-saber-overlay.md` and `hud-layout.md` (where the windows' controls now live), `ACCEPTANCE.md`.
+
+## 2026-12-11 (Mods menu)
+* **Update**: The purr2d2 menu moved from the game's menu bar into StarMap's Mods menu (Mods > purr2d2 > Enabled, Kitten List, The Furce HUD, Big Fucking Laster 9000 HUD, Arrange HUD, Reset HUD layout, Settings) through `shared/ModsMenu`; `overview.md`, `research-saber-overlay.md` and `ACCEPTANCE.md` say so.
+
+## 2026-12-11
+* **Create**: `game-tests.md`, the harness layer (`purr2d2-pod`, clutter collisions on, `purr2d2-rt` profile), the `purr2d2.*` bridge commands and the smoke, slice-part, slice-clutter, growth and saves scenarios with their 6067 results.
+* **Update**: `overview.md` harness section, `ACCEPTANCE.md` 6067 items ticked from the scenarios plus the clutter click fix, `ksa-6067-compatibility.md` in-game results and test plan.
+* **Create**: `ksa-6067-compatibility.md`, the KSA 5949 → 6067 review (clutter sweep API, tint marker bit 14, deferred pre-pass tint and foliage, arena-backed collider meshes, mesh-growth storage usage and re-pin).
+* **Update**: `COMPATIBILITY.md` rows for 6067 and its "Updating the game" step now point at the repository touchpoint map `docs/upgrade-ksa/mods/purr2d2.md`, which replaces the old `upgrade-ksa` skill; `research-rendering.md` gained the 6067 bit/deferred/collider section; `ACCEPTANCE.md` links the 6067 record.
+
 ## 2026-12-06
 * **Create**: Bundle created during the move into many-mods: frontmatter added to every existing document, `overview.md` and `index.md` added, `releases.md` rewritten as Purr2D2's checks and release specifics (repository-wide release facts now live in `../../../docs/releases.md`), and the three implemented plans marked deprecated.

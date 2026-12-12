@@ -1,0 +1,103 @@
+{
+  "name": "smoke",
+  "description": "Purr2D2's readiness on top of the shared smoke steps: the mod's entry ran, every native contract the mod checks at load was found (clutter tint and foliage shader variants, environment lighting, the generated fragment template hook and its mesh arena), mesh growth is ready and nothing was reported. Mod off, no kitten needed. Under 2 s. Ground-clutter coverage hooks install on first use; slice-clutter checks them.",
+  "steps": [
+    {
+      "call": "purr2d2.state",
+      "save": "p"
+    },
+    {
+      "log": "KSA ${p.game}; arena ${p.resources.vertexBytesCapacity} vertex bytes, growth: ${p.resources.growthStatus}"
+    },
+    {
+      "expect": {
+        "path": "p.runtime.ready",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.runtime.fault",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.clutterTintReady",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.clutterTintFailed",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.foliageReady",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.foliageFailed",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.foliageMainCompatible",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.fragmentAssetsInstalled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.fragmentArenaInitialized",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.growthUnsafe",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "p.hooks.environmentLightsCompatible",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.resources.growthEnabled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "p.resources.vertexBytesCapacity",
+        "min": 134217728
+      }
+    },
+    {
+      "expect": {
+        "path": "p.resources.failedPreparations",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "p.reportedErrors",
+        "equals": 0
+      }
+    }
+  ]
+}

@@ -49,9 +49,9 @@ internal static class NativeXmlAssertions
         Type catCondition = RequiredType(ksa, "KSA.CatConditionAnim");
         Type animatedRenderable = RequiredType(ksa, "KSA.AnimatedRenderable");
         Type staticMeshRenderable = RequiredType(ksa, "KSA.StaticMeshRenderable");
-        Type keyHash = vehicle.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-            .Single(method => method.Name == "AddCrew" && method.GetParameters().Length == 3)
-            .GetParameters()[0].ParameterType;
+        Type keyHash = vehicle.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Single(method => method.Name == "SetSeatCrew" && method.GetParameters().Length == 4)
+            .GetParameters()[1].ParameterType;
         Type float3 = RequiredType(numericsAssembly, "Brutal.Numerics.float3");
         Type double3 = RequiredType(numericsAssembly, "Brutal.Numerics.double3");
         Type float4x4 = RequiredType(numericsAssembly, "Brutal.Numerics.float4x4");
@@ -61,8 +61,9 @@ internal static class NativeXmlAssertions
         Type animation = RequiredType(ksa, "KSA.IAnimation");
 
         RequireMethod(typeof(void), renderer, "ClearBuckets", viewport);
+        // KSA 6016 appended the vessel reflection probe flag.
         MethodInfo updateSeat = RequireMethod(typeof(void), seat, "UpdateSeatedRenderable",
-            viewport, typeof(int), typeof(double), double4x4.MakeByRefType());
+            viewport, typeof(int), typeof(double), double4x4.MakeByRefType(), typeof(bool));
         Require(updateSeat.GetParameters()[3].IsIn, "IVASeat.UpdateSeatedRenderable keeps its readonly matrix parameter");
         MethodInfo updateRenderData = RequirePublicMethod(typeof(void), renderable, "UpdateRenderData", viewport,
             typeof(int), typeof(double), float4x4, double3, double3,
@@ -71,8 +72,16 @@ internal static class NativeXmlAssertions
             "KittenRenderable.UpdateRenderData keeps both readonly state parameters");
         MethodInfo origin = RequireMethod(double3, seat, "GetSeatedModelPointAsmb", float3.MakeByRefType(), typeof(double));
         Require(origin.GetParameters()[0].IsIn, "IVASeat.GetSeatedModelPointAsmb keeps its readonly seat-offset parameter");
+        // Wing Walker relies on native exact-seat boarding since KSA 6023 (it no longer patches boarding):
+        // BoardVehicle seats through AddCrew(KeyHash, IVASeat), and the part-ID overload is gone.
         RequireMethod(crewSeatResult, eva, "BoardVehicle", vehicle, door);
-        RequireMethod(crewSeatResult, vehicle, "AddCrew", keyHash, typeof(string), typeof(string));
+        RequirePublicMethod(crewSeatResult, vehicle, "AddCrew", keyHash, seat);
+        Require(!vehicle.GetMethods().Any(method => method.Name == "AddCrew" && method.GetParameters().Length == 3
+            && method.GetParameters()[1].ParameterType == typeof(string)),
+            "the pre-6023 AddCrew(KeyHash, string, string) part-ID lookup is gone");
+        Require(RequiredType(ksa, "KSA.Program").GetMethod("ReceivesVesselReflectionProbe", BindingFlags.Public | BindingFlags.Static,
+            binder: null, [viewport, vehicle], modifiers: null)?.ReturnType == typeof(bool),
+            "Program.ReceivesVesselReflectionProbe(IViewport, Vehicle) supplies the native rider probe flag");
         Type editor = RequiredType(ksa, "KSA.VehicleEditor");
         Type part = RequiredType(ksa, "KSA.Part");
         Assembly glfw = context.LoadFromAssemblyName(new AssemblyName("Brutal.Glfw"));
@@ -133,27 +142,38 @@ internal static class NativeXmlAssertions
         foreach (object part in new[] { seated, standing })
             Require(Items(GetMember(part, "EditorTagRefs"))
                 .Select(tag => (string)GetMember(tag, "Ref")!).ToHashSet(StringComparer.Ordinal)
-                .SetEquals(new[] { "External Crew", "Capsules" }),
-                "both parts appear under External Crew and the native Capsules filter");
+                .SetEquals(new[] { "Wing Walker" }),
+                "both parts appear only under their own Wing Walker editor category (not Capsules)");
+        object wingWalkerTag = decoded.Single(item => item.Tag == "EditorTagDef" && item.Id == "Wing Walker").Value;
+        Require((bool)GetMember(wingWalkerTag, "FaceSnapBlacklist")! && !(bool)GetMember(wingWalkerTag, "NotaCategory")!,
+            "the Wing Walker tag is a listed editor category that keeps a grabbed mount from face-snapping");
+        foreach (var (part, y, z, what) in new[] { (seated, -0.9599, 1.5708, "the seat, 35 degrees off side-on"),
+                     (standing, -0.7854, 1.1345, "the straps, 45 degrees off and tipped toward eye level") })
+        {
+            object? turn = GetMember(part, "_thumbnailRotationRaw");
+            Require(turn != null && Near(Number(GetMember(turn, "X")), -1.5708)
+                && Near(Number(GetMember(turn, "Y")), y) && Near(Number(GetMember(turn, "Z")), z),
+                $"the part icon stands {what} upright (ThumbnailRotation)");
+        }
 
         object[] seatedSubParts = Items(GetMember(seated, "SubPartInstances")).ToArray();
         object[] standingSubParts = Items(GetMember(standing, "SubPartInstances")).ToArray();
-        string[] expectedKeys = ["Base", "Chair", "EvaDoor", "Headrest", "Runners"];
+        string[] expectedKeys = ["Base", "Chair", "ChairFrame", "EvaDoor", "Headrest", "Runners"];
         string[] seatedKeys = seatedSubParts.Select(item => (string)GetMember(item, "Key")!).Order(StringComparer.Ordinal).ToArray();
         string[] standingKeys = standingSubParts.Select(item => (string)GetMember(item, "Key")!).Order(StringComparer.Ordinal).ToArray();
-        Require(seatedSubParts.Length == 5 && seatedKeys.SequenceEqual(expectedKeys), "seated part has the five authored keyed subparts");
+        Require(seatedSubParts.Length == 6 && seatedKeys.SequenceEqual(expectedKeys), "seated part has the six authored keyed subparts");
         Require(seatedSubParts.Select(item => (string)GetMember(item, "Ref")!).SequenceEqual(new[]
             { "Unscience_WingWalker_Chair", "Unscience_WingWalker_Headrest", "Unscience_WingWalker_Runners",
-              "Unscience_WingWalker_Base", "Unscience_WingWalker_Door" }),
-            "beach chair retains all original seated subpart references and order for saved modules");
-        Require(standingSubParts.Length == 5 && standingKeys.SequenceEqual(expectedKeys), "native pre-pass flattened all five parent subparts into the standing part");
+              "Unscience_WingWalker_Base", "Unscience_WingWalker_Door", "Unscience_WingWalker_ChairFrame" }),
+            "beach chair retains the five original seated subpart references and order for saved modules, frame appended last");
+        Require(standingSubParts.Length == 6 && standingKeys.SequenceEqual(expectedKeys), "native pre-pass flattened all six parent subparts into the standing part");
         Require(seatedSubParts.Select(item => (string)GetMember(item, "Key")!)
             .SequenceEqual(standingSubParts.Select(item => (string)GetMember(item, "Key")!)),
             "standing art retains the parent subpart order for positional save-data matching");
         Require(standingSubParts.Select(item => (string)GetMember(item, "Ref")!).SequenceEqual(new[]
             { "Unscience_WingWalker_FootStraps", "Unscience_WingWalker_Empty", "Unscience_WingWalker_Empty",
-              "Unscience_WingWalker_Empty", "Unscience_WingWalker_Door" }),
-            "standing mount replaces only the four chair visual slots and retains the EVA helper");
+              "Unscience_WingWalker_Empty", "Unscience_WingWalker_Door", "Unscience_WingWalker_Empty" }),
+            "standing mount replaces only the five chair visual slots and retains the EVA helper");
 
         object[] seatedSeats = ComponentsOf(seated, "KSA.IVASeat+IVASeatTemplate");
         object[] standingSeats = ComponentsOf(standing, "KSA.IVASeat+IVASeatTemplate");
@@ -174,7 +194,7 @@ internal static class NativeXmlAssertions
             "local Habitat has a finite positive habitable volume");
         Require(double.IsFinite(Number(GetMember(storageVolume, "M3"))) && Number(GetMember(storageVolume, "M3")) > 0,
             "local Habitat has a finite positive storage volume");
-        CheckFoodReserve(ksa, Number(GetMember(storageVolume, "M3")));
+        CheckFoodReserve(ksa, Number(GetMember(storageVolume, "M3")), (int)GetMember(habitat, "MaxMeals")!);
 
         object[] tanks = ComponentsOf(seated, "KSA.Tank+TemplateData");
         Require(tanks.Length == 2, $"seated part has two native Tank templates, got {tanks.Length}");
@@ -203,20 +223,23 @@ internal static class NativeXmlAssertions
 
         var subparts = decoded.Where(item => item.Tag == "SubPart")
             .ToDictionary(item => item.Id, item => item.Value, StringComparer.Ordinal);
-        foreach (string id in new[]
+        // The editor's part icon (ThumbnailPart) keeps only the last PartModel of a sub-part, so every sub-part has
+        // at most one: the chair cloth and its foil frame are separate sub-parts.
+        foreach (var (id, subpart) in subparts)
+            Require(ComponentsOf(subpart, "KSA.PartModelModule+Template").Length <= 1,
+                $"{id} has at most one PartModel, so the part icon draws all of it");
+        var expectedMeshes = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            "Unscience_WingWalker_Chair", "Unscience_WingWalker_FootStraps"
-        })
+            ["Unscience_WingWalker_Chair"] = "Unscience_WingWalker_BeachChair",
+            ["Unscience_WingWalker_ChairFrame"] = "Unscience_WingWalker_BeachChair_Frame",
+            ["Unscience_WingWalker_FootStraps"] = "Unscience_WingWalker_FootStraps",
+        };
+        foreach (var (id, expectedMesh) in expectedMeshes)
         {
             object subpart = subparts[id];
             object[] models = ComponentsOf(subpart, "KSA.PartModelModule+Template");
-            Require(models.Length == (id == "Unscience_WingWalker_Chair" ? 2 : 1),
-                $"{id} has the expected independently materialed model meshes");
-            if (id == "Unscience_WingWalker_Chair")
-                Require(models.Select(model => (string)GetMember(GetMember(model, "Mesh")!, "Ref")!)
-                    .Order(StringComparer.Ordinal).SequenceEqual(new[]
-                        { "Unscience_WingWalker_BeachChair", "Unscience_WingWalker_BeachChair_Frame" }),
-                    "seated part renders custom webbing/plastic and a separate foil frame");
+            Require(models.Length == 1 && (string)GetMember(GetMember(models[0], "Mesh")!, "Ref")! == expectedMesh,
+                $"{id} renders {expectedMesh} (custom webbing/plastic and the foil frame are separately materialed)");
             foreach (object model in models)
             {
                 Require(!(bool)GetMember(model, "Internal")!, $"{id} PartModel is external");
@@ -225,6 +248,12 @@ internal static class NativeXmlAssertions
                 if ((string)GetMember(modelMesh, "Ref")! == "Unscience_WingWalker_BeachChair_Frame")
                     Require((string)GetMember(GetMember(model, "Material")!, "Ref")! == "CoreSurfacesB_Material",
                         "the chair frame references native gold foil, separately from webbing/plastic");
+            }
+            if (id == "Unscience_WingWalker_ChairFrame")
+            {
+                Require(!ComponentsOf(subpart, "KSA.MeshViewModule+Template").Any(),
+                    "the frame sub-part has no picking mesh of its own: the chair's _VM covers the whole chair");
+                continue;
             }
             object view = ComponentsOf(subpart, "KSA.MeshViewModule+Template").Single();
             string viewRef = (string)GetMember(GetMember(view, "MeshView")!, "Ref")!;
@@ -252,11 +281,15 @@ internal static class NativeXmlAssertions
         Require(Near(Number(GetMember(up, "Z")), -1), "crew seat up axis points down the KSA model Z axis");
     }
 
-    private static void CheckFoodReserve(Assembly ksa, double storageVolumeM3)
+    // KSA 5991 packs meals ten times denser (0.0105 m3 would hold 45); MaxMeals keeps the seat's
+    // pre-5991 four meals, as stock capped the Mk1 pod and lander at their old days of food.
+    private static void CheckFoodReserve(Assembly ksa, double storageVolumeM3, int maxMeals)
     {
+        Require(maxMeals == 4, $"local Habitat caps its meals at four (MaxMeals={maxMeals})");
         Type habitatType = RequiredType(ksa, "KSA.Habitat");
         object habitat = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(habitatType);
         SetMember(habitat, "StorageVolume", (float)storageVolumeM3);
+        SetMember(habitat, "MaxMeals", maxMeals);
         MethodInfo calculate = habitatType.GetMethod("ComputeFullLoad")!;
         object?[] arguments = [0, 0];
         calculate.Invoke(habitat, arguments);

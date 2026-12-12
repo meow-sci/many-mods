@@ -263,11 +263,13 @@ tags: [gotchas, design, threading, rendering]
     flag `true` after hiding a focused terminal — a total game-keyboard black hole until the terminal
     was shown again. `Patcher.patch()` applies each Harmony patch with its own try/catch
     (`CreateClassProcessor(type).Patch()`) and classifies them required vs optional, so one drifted
-    target can never abort the mod or block `InitializeTerminal()`; the menu fallback is a **postfix
-    on `Program.DrawProgramMenusHook()`** (KSA's empty public menu-bar extension point — called once
-    per frame for `MainViewport` right after the View menu) rather than an IL transpiler. The
+    target can never abort the mod or block `InitializeTerminal()`; the menu (Mods > purrTTY, inside
+    StarMap's Mods menu) is the shared `ModsMenu` module's **postfix on `Program.DrawProgramMenusHook()`**
+    (KSA's empty public menu-bar extension point — called inside every menu bar after the game's own
+    menus, where StarMap draws its Mods menu from a prefix), installed by `Patcher.InstallMenu` with
+    its own try/catch, rather than an IL transpiler. The
     `Harmony` instance is created lazily so a StarMap reload after `unload()` re-patches, and
-    `unload()` also resets `Patch02`'s cached ModMenu-presence probe, `Patch01`'s held-key model and
+    `unload()` also forgets the menu callback (`ModsMenu.Uninstall`), resets `Patch01`'s held-key model and
     `Patch04_MouseBindingGate`'s swallowed-button model
     (statics survive a reload without an ALC unload — any cached environment probe must be
     re-evaluated). `Patch01` gates `Program.OnKey` while a terminal is active but **must forward a
@@ -371,8 +373,8 @@ tags: [gotchas, design, threading, rendering]
 24. **`FilterCombo`/required-name fields must `EvaluateLength()` every frame.** The BRUTAL
     `ImInputString` only refreshes its `.Length` on a **true** `InputText` return, so a live read of
     the typed text reads empty while the user types unless you (a) do **not** pass `EnterReturnsTrue`
-    **and** (b) call `filter.EvaluateLength()` each frame before `.ToString()`. `ImGuiWidgets.FilterCombo`
-    (`src/purrTTY.GameMod/UI/ImGuiWidgets.cs`) does both; the in-world manager's name field and the theme
+    **and** (b) call `filter.EvaluateLength()` each frame before `.ToString()`. `ConsoleForms.FilterCombo`
+    (`src/purrTTY.GameMod/UI/ConsoleForms.cs`) does both; the in-world manager's name field and the theme
     dialog's rename/save fields follow the same rule. Skip it and the filter never narrows / the name
     validation never sees the typed text. Memory `iminputstring-enterreturns-true`. Selectable rows are
     id-disambiguated with `##{index}` so duplicate labels (parts sharing a template id) never collide.
@@ -502,7 +504,12 @@ tags: [gotchas, design, threading, rendering]
     secondary viewports; their `RenderAtmosphereOnly` call also precedes translucency, so the
     same injection point remains valid. The postfix still draws with the **main camera** in every
     viewport; secondary-camera placement is an existing limitation, not validated by the offline
-    upgrade checks. None of those later passes re-derive colour from depth, so gotcha 32's cutout can't
+    upgrade checks. **KSA 6067 (rev 6016)** added six `ViewportType.ReflectionProbe` viewports (the
+    experimental vessel cubemap reflections) that run this pass too; the postfix skips them, or every
+    vessel would reflect main-camera ghost panels. Review every new `ViewportType` the same way. Since
+    6067 (rev 6035) the scene depth is `D32SFloatS8UInt` with the g-buffer material id in the stencil;
+    the panel scope attaches it as depth only and the grid pipelines declare no stencil format, which is
+    valid only while no stencil attachment is bound. None of those later passes re-derive colour from depth, so gotcha 32's cutout can't
     return through them. Three consequences baked into the fix:
     - **The pipelines are built for dynamic rendering, not a classic `VkRenderPass`.**
       `RenderTranslucencyPass(useCustomRenderPass:true)` uses `vkCmdBeginRendering`/`EndRendering`, not

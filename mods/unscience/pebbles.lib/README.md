@@ -1,5 +1,21 @@
 # Pebbles
 
+## KSA 6067 compatibility
+
+- **Sparse clutter textures.** KSA 6067 (5973-5977) builds clutter colliders from a per-planet set of sparse
+  terrain textures that the game creates and owns (`GroundClutterRenderer.PlanetSparseTextures`). Replacement
+  clutter borrows the planet's set like the stock types; Apply fails with a message if the game has none for
+  that planet. Pebbles never frees it.
+- **Shader cache key.** KSA 6033 caches clutter shader modules by `(shader id, flags, alpha-to-coverage,
+  pre-pass normals)` and compiles only on a miss, so Pebbles' source-colour shader edit could be skipped or
+  leak onto stock clutter. A transpiler on `SetCachedShader` now gives source-colour variants their own cache
+  key (`Pebbles/SourceColor/ClutterSolidFrag`); it refuses to install unless the game builds exactly one key.
+  The game frees these modules with the rest of its cache.
+- **Needs in-game acceptance:** a source-colour replacement next to visible stock clutter (each keeps its own
+  colour), and colliders on Earth sitting on the terrain.
+
+See [ground-clutter scope](../docs/scope/ground-clutter.md).
+
 ## KSA 5949 compatibility
 
 - **Some replacements now need colliders.** A clutter type replaced without colliders snaps to the planet
@@ -48,14 +64,14 @@ Pebbles is an independent bundled feature library in the Unscience supermod. It 
 
 The form does not expose placement, LOD, resource-budget or material-channel tuning. Native placement locations and LOD distances are retained. Selected types use a fixed instance multiplier of one, so the authored mesh/collider size matches the preview. Custom colliders automatically enable native primitive-list collision; smooth-normal orientation becomes surface-normal orientation when collision requires it. Mesh selection clears old colliders; scale is retained. Registry meshes use a neutral material; imported GLBs automatically use their own supported materials, including base-color textures as diffuse with source colors preserved, through both import and the regular mesh picker.
 
-The collider editor retains orbit/pan/zoom, framing, grounding, fitted primitives, numeric and handle editing, duplicate/mirror/delete, snapping and undo/redo. It no longer exposes separate LOD meshes or texture channels. **Done** keeps the detached recipe; **Cancel** discards the edit. Finish the editor before changing the main mesh or applying. Neither editing nor Done changes a planet.
+The collider editor retains orbit/pan/zoom, framing, grounding, fitted primitives, numeric and handle editing, duplicate/mirror/delete, snapping and undo/redo. It no longer exposes separate LOD meshes or texture channels. **KEEP COLLIDERS** keeps the detached recipe; **CANCEL** discards the edit. Finish the editor before changing the main mesh or applying. Neither editing nor keeping changes a planet.
 
 Planet and clutter-type identities are exact. Refresh discovers targets without applying anything; missing types stay unresolved and changed target signatures block Apply until refreshed. Authoring selections, unapplied collider edits and loaded GPU/CPU caches are session-only; applied overrides travel with native KSA saves and copied GLB files persist in the shared library. Main's existing window/header visibility persistence still applies; no workspace or Live State abstraction is required.
 
 
 ## Loading your own GLB
 
-Use **Import GLB…** to browse for a self-contained GLB, or expand **GLB file path** to paste an absolute path and press **Load file**. The file is copied into `My Games/Kitten Space Agency/.unscience/glbs` before loading. Import selects the complete scene and automatically assigns embedded base-color/diffuse, normal, PBR and opacity maps where supported. Choosing a different imported scene/mesh also refreshes its materials automatically; there is no separate texture-assignment step.
+Use **IMPORT GLB...** to browse for a self-contained GLB. The file is copied into `My Games/Kitten Space Agency/.unscience/glbs` before loading. Import selects the complete scene and automatically assigns embedded base-color/diffuse, normal, PBR and opacity maps where supported. Choosing a different imported scene/mesh also refreshes its materials automatically; there is no separate texture-assignment step.
 
 Import supports self-contained **GLB 2.0**, static triangle primitives, indexed or non-indexed geometry, float positions/normals and float or normalized unsigned byte/short UV streams. Missing normals are generated. The main texture selects its UV set (including secondary sets); its KHR_texture_transform offset, rotation and scale are baked into the imported UVs. Missing required UV data remains an error. Scene hierarchy transforms and mirrored instances are baked; animation is not played, and individual meshes use raw local geometry. Imported meshes share the scale and collider controls.
 
@@ -65,7 +81,7 @@ Limits: 128 MiB file, 512 meshes, 4096 scene nodes, 2 million vertices/12 millio
 
 Imported selections use absolute paths and SHA-256 file identities. Cached versions remain immutable snapshots if the source file changes; importing a changed file creates a distinct version. Applied recipes persist with native KSA saves; GLB contents stay in the copied shared library.
 
-Import counts and per-planet restoration controls appear under **Applied clutter**. **Restore all and release resources** first retires planet overrides and the Workshop preview, then releases imported CPU/GPU resources before GUI rendering. Hiding the feature does not purge its cache. A newly selected mesh cancels a pending cache purge; failed native body retirement retains imports for safety.
+Import counts and per-planet restoration controls appear under **Changed planets**. **RESTORE EVERYTHING** first retires planet overrides and the Workshop preview, then releases imported CPU/GPU resources before GUI rendering. Hiding the feature does not purge its cache. A newly selected mesh cancels a pending cache purge; failed native body retirement retains imports for safety.
 
 
 ## Existing Blender materials

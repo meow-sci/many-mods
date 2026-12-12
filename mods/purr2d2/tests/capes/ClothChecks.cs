@@ -36,7 +36,7 @@ internal static class ClothChecks
         long start = Stopwatch.GetTimestamp();
         firstEverCape.Step(UpdateDt, new float3(0, 0, 5));
         double firstEverMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        Check(firstEverCape.Failure is null, "the first native cape setup and step succeeds");
+        Check(firstEverCape.Failure is null, "the first native cape setup and step succeeds: " + firstEverCape.Failure);
         firstEverCape.Dispose();
 
         var jittedCape = new CapeCloth();

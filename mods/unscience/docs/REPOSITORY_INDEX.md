@@ -15,14 +15,35 @@ This document serves as a comprehensive index of all mods and libraries in this 
 
 > **Game integration scope:** for how each feature plugs into KSA (Harmony patches, reflection, game types, shaders, assets) and how to check what a game update breaks, start at [`scope/FULL_SCOPE.md`](scope/FULL_SCOPE.md) and its master index [`scope/game-integration-surface.md`](scope/game-integration-surface.md). Keeping `scope/` current is mandatory — see [`AGENTS.md`](../AGENTS.md).
 
-## KSA 5949 compatibility and discovery
+## KSA 6067 compatibility and discovery
 
-Current baseline: **2026.11.25.5949**, previous **2026.11.16.5901**. Full evidence, old/new game
+Current baseline: **2026.12.7.6067**, previous **2026.11.25.5949**. Review, fixes and live risks:
+[6067 compatibility review](ksa-6067-compatibility.md); game touchpoint map:
+[`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md).
+
+| Projects | Upgrade responsibility |
+|---|---|
+| ksa-abstractions.lib (`PartRenderFilter`) | Exact `Compose*` overload array has five parameters (6016 `inReceivesReflectionProbe`); `RemapSelected` keeps 5955 selection outlines valid after compaction |
+| humble-arteest.lib | Paint bits 14..31 (`PaintBitShift = 14`, above 6016 `RECEIVES_REFLECTION_PROBE` bit 13); paints the 6041/6042 deferred pre-pass `MeshNormalIndirect.frag` plus forward `MeshIndirect.frag` (and optional raytraced) |
+| free-fallin.lib | Fourth, required projection target `ModelNormal.frag` (6042 main-view pre-pass) |
+| thug-life.lib | Skips the followed vessel's reflection probe; stops drawing (logs once) if MSAA sample count or depth format changes |
+| pebbles.lib | Borrows `GroundClutterRenderer.PlanetSparseTextures[body]` (5973-5977); `ShaderKeys` transpiler gives source-colour variants their own 6033 shader-cache key |
+| hot-pursuit.lib | `FitToGame` fits feed sizes inside the main viewport (`ViewportEx.FitWithin`, 6021) |
+| blinky.lib | No re-ignite while 6054 control authority is `AttitudeOnly`/`UploadedBurnsOnly` |
+| Beverage Cooler (since moved to Wing Walker) | `MaxMeals="12"` keeps 12 meals after the 5991 meal-density change; the native test reads it from the decoded template |
+| ksa-upgrade.tests | `Ksa6067Checks` real-DLL seam pins (fails at the first check against 5949) |
+
+Sidecar IDs/versions are unchanged. The build has 0 warnings and all 22 game-free suites of the time passed
+(three were Iron Man's, since moved to Spacecat Spiff); native game acceptance is pending. Live risks: Blinky
+behind decouplers (RISK-A), swap reset order (RISK-C), `RequireSignal` on old saves (RISK-D); see [ISSUES](ISSUES.md).
+
+## KSA 5949 compatibility
+
+Previous baseline: **2026.11.25.5949**, from **2026.11.16.5901**. Full evidence, old/new game
 seams, managed checks and native acceptance: [upgrade review](plans/KSA_5949_UPGRADE.md).
 
 | Projects | Upgrade responsibility |
 |---|---|
-| iron-man.lib / iron-man.tests | `FindSerialize` binds the 4-parameter internal `Part.GetReferenceWithChildren` (5939); the old exact lookup rolled back every Iron Man patch |
 | ksa-abstractions.lib (Persistence) / saves.tests | `NativeSaveHooks` carries scene state across KSA star-system switches (`SaveSystemSwap.RequestLoad` / `Program.SwapSystem`) and accepts contained-system loads (`PlanLoad`) |
 | pebbles.lib / pebbles.tests | Slot-based `ReleaseViewport`; retirement covers `GroundClutterGpuResources` + terrain curvature; detached arrays free per-planet VRAM; collider-less replacements refused where the 5903 planet mesh has no structure (Luna, Mars, Earth trees); disabled types keep stock collision |
 | blinky.lib | `RocketFeedCheck`: diagnostics require every core of a gas-generator rocket to reach a tank |
@@ -41,15 +62,12 @@ Previous baseline: **2026.11.16.5901**, from **2026.11.10.5801**: [upgrade revie
 |---|---|
 | blinky.lib | Diagnostics follow `EngineController.Rockets` → `Rocket.Cores` (replaced `Cores`) |
 | pebbles.lib / pebbles.tests | Residency release skips viewports without a clutter slot (5875 compaction; Apply/replay had thrown) |
-| iron-man.lib / iron-man.tests / iron-man-flight.tests | `IronManStaleConnectorGuard` keeps owned anchor connections through native `DropStaleConnectors`; RCS invalidation runs the pending recompute before the new Zero reset |
 | you-didnt-see-anything.lib / tests | Crew Clock window hidden with the GameTime gauge |
 | ksa-upgrade.tests | `Ksa5901Checks` real-DLL seam pins; free-fallin live shaders found via the build-time KSAFolder |
-| wing-walker / wing-walker.native-tests | Native `<Control />` on both mounts (5823 per-zone crew control); three-argument animation surface with `loop = true` default |
 | sphinx.lib | Comment/scope only: static pipeline now 9 sets |
 
 Sidecar IDs/versions are unchanged. All 23 managed suites and the 19-case startup harness pass;
-native game acceptance is pending. One decision is open: Iron Man Auto modes on an incapacitated
-kitten.
+native game acceptance is pending.
 
 ## KSA 5801 compatibility
 
@@ -58,7 +76,6 @@ Previous baseline: **2026.11.10.5801**, from **2026.10.25.5707**: [upgrade revie
 | Projects | Upgrade responsibility |
 |---|---|
 | ksa-abstractions.lib | GameDataReference resolved graph construction/material unwrapping; no scene state |
-| iron-man.lib / iron-man.tests | 11-argument Part seam; native anchor module envelope, isolated world/blueprint serializers and legacy Id migration; same v1 payload |
 | humble-arteest.lib / ksa-upgrade.tests | Paint bits 13–30, 6:6:6, native highlight isolation; pure production shader source transform and real-DLL probes |
 | war-paint.lib (extracted from DOH) | Follow resolved character/material/texture links instead of removed reflective Get |
 | pebbles.lib / pebbles.tests | Native keys/lists, optional curvature and terrain-fade capture/replay, native stride-buffer and terrain-resource ownership |
@@ -70,7 +87,7 @@ Previous baseline: **2026.11.10.5801**, from **2026.10.25.5707**: [upgrade revie
 | thug-life.lib / graffiti.lib / pebbles preview | Explicit native pipeline input/stage disposal; live target color formats retained |
 | byo-music legacy host | Strict Ref/array sound XML, same public asset IDs |
 
-Sidecar IDs/versions are unchanged; Iron Man's native XML carrier changes with legacy migration.
+Sidecar IDs/versions are unchanged.
 All 19 managed suites and the 19-case startup harness pass; native game acceptance is pending.
 
 ## 5801 despawn / shutdown follow-up
@@ -139,7 +156,8 @@ Tests do not initialize KSA's native renderer.
 
 ### [ksa-abstractions.lib](../ksa-abstractions.lib)
 Shared library with common abstractions used across multiple mods. Provides utility classes and base functionality.
-`ISubmod`, `SubmodUI` and `HotkeyGuard` are compiled in from [`shared/KsaAbstractions`](../../../shared/KsaAbstractions/README.md) (repository root), which Wing Walker also compiles into its own assembly.
+`ISubmod`, `SubmodUI` and `HotkeyGuard` are compiled in from [`shared/KsaAbstractions`](../../../shared/KsaAbstractions/README.md) (repository root), the console-style controls from [`shared/ConsoleUi`](../../../shared/ConsoleUi/README.md).
+- `Ui/` — every panel's frame and shared rows: `SubmodPage` (title, description, error recovery), `SubmodWindow` (a development host's window), `Pickers` (vessel, id and colour rows on the filterable dropdown), `AnchorPicker` (vessel > part > subpart), `PresetDialogs` (name and delete dialogs)
 - `VehicleProvider` — get all vehicles or the controlled vehicle from `Universe.CurrentSystem`
 - `GameSaveProvider` — `CanSaveNow` + `TryMakeSave(name)` around KSA's built-in save path (`SaveName.TryAccept` → `UncompressedSave.Make`), so mods write saves exactly like the GAME SAVES window; used by save-yourself
 - `CelestialProvider` — get all celestial bodies (`Celestial`) or all orbiters (`IOrbiter`) from `Universe.CurrentSystem`
@@ -233,7 +251,7 @@ Vehicle welding system. Attaches one vehicle to another with support for positio
 - Red **Delete All Welds** button beside **Create Weld** removes every weld through normal cleanup; disabled when no welds exist
 - User-defined presets persisted to TOML (`~/.unscience/garrys-torch-presets.toml`)
 - Save weld settings as named presets, load presets into create form
-- ImGui control panel with filterable combos (vehicle → part → preset) and bordered weld sections
+- Page with filterable dropdowns (vehicle → part → preset) and one folding section per weld
 - **Animation system**: Smooth interpolation of weld position/rotation and each XYZ scale axis with configurable easing (Linear, EaseIn, EaseOut, EaseInOut) and per-power control. Queued animations per weld.
 - **Public API**: `GarrysTorchSubmod.Instance` singleton, `CreateWeld`, `ModifyWeld`, `RemoveWeld`, `AnimateWeld`, `FindWeld`, and preset pass-throughs for reuse by other mods
 - **Host integration**: install/remove `GarrysTorchPatches` through the host Harmony instance; UI callbacks do not advance welds. The old public `UpdateWelds(dt)` / `UpdateBeforeVehicleSolvers(dt)` entry points were removed to prevent unsafe scheduling.
@@ -387,8 +405,8 @@ Dynamic LCD pixel grid builder. Builds NxM engine pixel grids at runtime by dyna
 - Pattern presets: All On, Checkerboard, Alt Rows, Alt Cols
 - Render engine meshes toggle for performance boost (shared `PartRenderFilter` since KSA 5482; not applied in raytraced IVA)
 - Build/Destroy individual grids at any time; vehicle combo selector with filter
-- Per-grid collapsible UI sections with info table, pattern buttons, and destroy
-- Menu bar with Debug menu for global grid scanning
+- A folding section per grid with info table, pattern buttons, and destroy
+- SCAN VESSELS FOR GRIDS finds existing grids on every vessel
 - **blinky.lib**: `BlinkyGridManager` (compound-key scroll/static/off/pattern APIs, `ScanAllVehicles`), `ScrollAnimation`, `PixelGrid` (single-grid + `ScanAllFromVehicle` auto-discovery), `PixelPatterns`, `LcdGridConfig`, `LcdGridBuilder` (`BuildGrid`, `DestroyGrid`, `ScanExistingGrid`, `RepairFuelFeeds`), `FuelAnchorFinder`, `RocketFeedCheck` (KSA 5949: a rocket counts as fed only when every tank-fed core reaches a tank), `BlinkyPixelGrid`.
 
 ### [its-so-shiny](../its-so-shiny) / [its-so-shiny.lib](../its-so-shiny.lib)
@@ -434,7 +452,7 @@ playlist helper remains for API compatibility. No new Harmony target. See projec
 
 ### [thug-life](../thug-life) / [thug-life.lib](../thug-life.lib)
 Apply the "thug life" pixel-art sunglasses meme as a 2D textured quad anchored to any vehicle's part or subpart in 3D space.
-- Programmatic 15x4 R8G8B8A8UNorm texture (no PNG asset shipped) built from an ASCII pattern in `ThugLifeTexturePattern.cs`
+- Programmatic 26x5 R8G8B8A8UNorm texture (no PNG asset shipped) built from an ASCII pattern in `ThugLifeTexturePattern.cs`
 - Quad drawn in the offscreen MSAA pass via a Harmony postfix on `SuperMeshRenderSystem.RenderMainPass` using KSA's stock `UnlitMeshVert`/`UnlitMeshFrag` shaders
 - GPU pipeline/texture/buffers are created **lazily on the first entry** — `Program.OffscreenTarget` does not exist yet at `[StarMapAllModsLoaded]` time
 - Per-frame MVP uses `Program.GetRenderCamera()` so the quad is correct in every rendered viewport, crew portraits included
@@ -443,7 +461,7 @@ Apply the "thug life" pixel-art sunglasses meme as a 2D textured quad anchored t
 - Multiple simultaneous sunglasses; visible toggle and remove per entry
 - **animate thug**: one-click button shown when the selected target is an EVA kitten (`KittenEva`) — anchors a pre-tuned pose (rot `-90,0,90`, `0.975` x `0.2` m) and slides it from `0.251,0,-2` onto the face at `0.251,0,-0.761` over 1.2 s (ease-out); no part selection needed
 - F12 toggle for the standalone window; **also bundled into the unscience supermod**
-- **thug-life.lib**: `ThugLifeSubmod` (ISubmod UI), `ThugLifeRenderManager` (static `Active`/`Instance` for the render postfix, owns entry list + lazily-created GPU resources), `ThugLifeQuadRenderer` (pipeline + descriptor + VB/IB + per-frame ego-space MVP draw), `ThugLifeTextureFactory` (`SimpleVkTexture` + sampler upload), `ThugLifeRenderPatches` (shared `Apply`/`Remove` Harmony postfix used by both standalone Patcher and unscience Patcher), `ThugLifeEntry`, `ThugLifeSlide` (ease-out position animation), `KittenGlassesPreset` (the animate-thug pose + `IsKitten`), `ThugLifeTexturePattern`
+- **thug-life.lib**: `ThugLifeSubmod` (ISubmod UI) and its `thug-life` save participant; imports [`shared/ThugLife`](../../../shared/ThugLife/README.md) (internal, `MeowSci.ThugLife`, lifted out so Spacecat Spiff can use it): `ThugLifeRenderManager` (static `Active`/`Instance` for the render postfix, owns entry list + lazily-created GPU resources), `ThugLifeQuadRenderer` (pipeline + descriptor + VB/IB + per-frame ego-space MVP draw), `ThugLifeTextureFactory` (`SimpleVkTexture` + sampler upload), `ThugLifeRenderPatches` (`Apply`/`Remove` Harmony postfix used by both standalone Patcher and unscience Patcher), `ThugLifeEntry`, `ThugLifeSlide` (ease-out position animation), `KittenGlassesPreset` (the animate-thug pose + `IsKitten`), `KittenGlassesToggle` (not used here), `ThugLifeTexturePattern`
 
 ---
 
@@ -465,49 +483,20 @@ Standalone volumetric engine plumes — the game's exhaust effect with no engine
 
 ### [skittles](../skittles) / [skittles.lib](../skittles.lib)
 Global ImGui theme manager. Provides a theme picker and a full style editor that affect every window and control across the entire application, using `ImGui.GetStyle()` — no Harmony patching required.
-- Theme picker with filterable combobox (F11 toggle)
+- Theme dropdown with a filter; a theme shows on plain ImGui windows, not on the game's console-style ones
 - Built-in themes: Game Default, Dark, Light, Classic, Inanimate Carbon Rod
-- Full theme editor wrapping `ImGui.ShowStyleEditor()` — 60 color slots + all style vars
+- Own theme editor (`ThemeEditor.cs`): 60 colours and every size, a filter, and a sample window
 - Save/load custom themes as TOML files to/from disk
 - Persistent theme selection across game sessions; restores game default on unload
 - **skittles.lib**: `ThemeDefinition` (60-color + style POCO), `ThemeSerializer` (Tomlyn TOML I/O), `ThemeManager` (load/save/apply/list), `BuiltInThemes` (Inanimate Carbon Rod preset)
 
 ## Kitten Spawning & Customization Mods
 
-### [beverage-cooler](../beverage-cooler) — bundled native assets
+### Wing Walker and Beverage Cooler (moved out)
 
-Asset-only Beverage Cooler part with Red/Stainless Steel cosmetic variants, custom GLB/PBR art,
-native Actuate lid animation and a shared moving lid collider. A 30 L native Habitat locker holds
-12 meals+2 CO₂ scrubber canisters; editor tags are Unscience Supplies, Life Support and Structural.
-Native passage rules determine crew access. KSA owns the selected
-variant, consumables, fractional consumption and lid current/goal in normal saves; no C# host,
-ISubmod or sidecar. Unscience packages XML, mesh, animation and textures; editable Art stays in source.
-[Integration](scope/beverage-cooler.md) · [save acceptance](plans/saves-acceptance.md#beverage-cooler).
-Globally unique native PartModel keys prevent body/lid and Red/Stainless mesh/material aliasing;
-the native cache regression covers model identity and exact render-template bindings.
-Runtime art uses 710 visible triangles/1,360 exported vertices, 112 picking triangles/192 vertices
-and nine 128px maps. The standard-library [`check-cooler-assets.py`](../tools/check-cooler-assets.py)
-validates actual GLB index/vertex data, eight single-primitive meshes, identity nodes, visible
-attributes, proxy bounds, twelve cache keys, PNG dimensions and native Core foil bindings. Its
-surface helper checks actual front-facing ray coverage and the closed lid seam. Budgets:
-1,000 visible triangles/2,000 vertices, 120 picking triangles/192 vertices and 128px texture edges;
-`check-dist.py` runs it on packaged assets. Native frame-time effects still require profiling;
-all durable identities and mechanics are unchanged.
-Tub and lid-underside foil use two new mesh IDs/four stateless render keys while preserving every
-existing identity. The 82,236-byte GLB fixes reversed/missing underside coverage without increasing
-the visible triangle count; no Core textures are copied.
-
-### Wing Walker (moved out)
-
-Wing Walker (External Seat, Standing Mount) is now its own top-level mod, [`mods/wing-walker`](../../wing-walker/README.md),
-released as `wing-walker-1.N.0`. unscience no longer references or ships it.
-
-### [beverage-cooler.native-tests](../beverage-cooler.native-tests)
-
-Runs the supplied KSA XML prepass/deserializer on `BeverageCooler.xml`: native variant-family rules,
-inherited mechanics/stable animation slots, supply capacities, native PartInstance module-state
-serialization for both variants and the `PartModel.Get` cache regression. Split out of Wing Walker's
-former native harness; needs game-shipped managed dependencies, so it is not in CI.
+Wing Walker is its own top-level mod, [`mods/wing-walker`](../../wing-walker/README.md); unscience no longer ships it.
+The Beverage Cooler part followed on 2026-12-11, with its art, native checks and scenario
+([page](../../wing-walker/docs/beverage-cooler.md)). unscience ships no part definitions of its own.
 
 ### [doh](../doh) / [doh.lib](../doh.lib)
 Programmatic kitten spawning, preferred single names or numbered batch prefixes, character selection,
@@ -548,9 +537,9 @@ cancellation and production Harmony input fixtures. Native game rendering/physic
 See its [README](../doh.tests/README.md).
 
 ### [war-paint](../war-paint) / [war-paint.lib](../war-paint.lib)
-Preset-based coloring for all live EVA kittens: full-width filterable combo, name/confirmation
-modals, multi-kitten checkbox application, dirty-only Save Changes, non-collapsible Preset Colors
-and Live War Paint sections, RGBA whole-material action, and compact material swatches. Both color
+Preset-based coloring for all live EVA kittens: filterable dropdown, name/confirmation
+dialogs, multi-kitten application, dirty-only Save Changes, preset colour and painted kitten
+sections, RGBA whole-material action, and compact material swatches. Both color
 pickers expose alpha inputs/sliders and half-transparent previews. Width-aware
 action tables wrap in narrow panels. Dialogs enforce 20 px outer padding; the kitten picker is
 660 px wide and at least 400 px tall with a filling table; delete confirmation is 880 px wide.
@@ -641,7 +630,7 @@ Swap the **meshes and textures of KSA's planetary ring system** (Saturn's instan
 - **Asset catalog** via reflection over `ModLibrary.AllMeshes`/`AllFiles` (internal static fields looked up by name — on the string-reflection watchlist); textures filtered to bound bindless handles, normal maps to `TexturePowerReference`
 - Overrides are session-only (deliberately not persisted — a game restart is back to the stock ring); Restore Defaults reverts within a session
 - F11 window toggle (standalone mode); unscience supermod integration via `ISubmod`
-- **rocky-mcrock-face.lib**: `RockyMcRockFaceSubmod` (+ `.Ui` partial), `RingSwapController` (snapshot/apply/restore/rebuild), `RingAssetCatalog`, `RingMeshFactory` (interleaved→Simple clone cache), `RingSelection`, `RockyUi` (public form/grid/combo helpers, reused by bloomin-onion)
+- **rocky-mcrock-face.lib**: `RockyMcRockFaceSubmod` (+ `.Ui` partial), `RingSwapController` (snapshot/apply/restore/rebuild), `RingAssetCatalog`, `RingMeshFactory` (interleaved→Simple clone cache), `RingSelection`
 
 ### [bloomin-onion](../bloomin-onion) / [bloomin-onion.lib](../bloomin-onion.lib)
 Define **brand-new planetary rings at runtime** and apply them to **any celestial body** (a moon, Earth, a ringless gas giant). Every parameter KSA's ring XML exposes is editable in an ImGui panel: geometry (frame, inclination, ascending node, inner/outer radius with a *Fit to Body* helper, detail scale), the 2D ring band — either **painted** (base color + colored stripes/gaps with softness, ringlet noise, live preview strip) or any game texture plus a control strip — volumetric dust (thickness/render-distance/raymarch step ranges, fade-to-meshes), and the instanced rock field (size, thickness, draw distance, density with a per-chunk instance estimate, 1–5 LODs with per-LOD mesh from the whole game mesh catalog, PBR material).
@@ -659,9 +648,9 @@ Define **brand-new planetary rings at runtime** and apply them to **any celestia
 ## Unified Supermod
 
 ### [unscience](../unscience)
-Unified supermod that consolidates the standalone feature mods into a single ImGui window with collapsible headers and a gear icon (⚙) context menu for per-submod visibility toggles. All submod logic lives directly in the respective `.lib` projects — unscience instantiates these lib submods and orchestrates them via the `ISubmod` interface from `ksa-abstractions.lib`. A single Harmony instance consolidates their patches. Standalone mods continue to work independently.
-- F11 window toggle with unified panel for all core submods
-- Submods: You Didn't See Anything, War Paint, Blinky, Bloomin' Onion, BYO Music, Camera Controller Override, Dent Wizard, Doh, Don't Stifle Me, Eternal Flame, Free Fallin, Garry's Torch, Glass, Godzilla, Graffiti, Hot Pursuit, Humble Arteest (Vehicle Paint, Kitten Color, Engine Emissive), I Feel Seen, Iron Man, Its So Shiny, Kitchen Sink, Kitten Animations, Kiwi's Marbles, Pebbles, Pyro, Rocky McRock Face, Save Yourself, Skittles, Sphinx, The Tick, Thug Life, Zippo (32 total; Parts Now was removed at KSA 5638; Wing Walker became its own mod in many-mods)
+Unified supermod that consolidates the standalone feature mods into one console-style window, the Unscience Toolbox (`ToolboxWindow.cs`): a searchable list of features, one page each, and an options page that chooses which are listed. All submod logic lives directly in the respective `.lib` projects — unscience instantiates these lib submods and orchestrates them via the `ISubmod` interface from `ksa-abstractions.lib`. A single Harmony instance consolidates their patches. Standalone mods continue to work independently.
+- F11 window toggle with a page per submod
+- Submods: You Didn't See Anything, War Paint, Blinky, Bloomin' Onion, BYO Music, Camera Controller Override, Dent Wizard, Doh, Don't Stifle Me, Eternal Flame, Free Fallin, Garry's Torch, Glass, Godzilla, Graffiti, Hot Pursuit, Humble Arteest (Vehicle Paint, Kitten Color, Engine Emissive), I Feel Seen, Its So Shiny, Kitchen Sink, Kitten Animations, Kiwi's Marbles, Pebbles, Pyro, Rocky McRock Face, Save Yourself, Skittles, Sphinx, The Tick, Thug Life, Zippo (31 total; Parts Now was removed at KSA 5638; Wing Walker became its own mod in many-mods, and Iron Man became the Spacecat Spiff mod)
 - Uses `ISubmod` interface (from `ksa-abstractions.lib`): `Name`, `Initialize()`, `Update(dt)`, `RenderContent()`, `Dispose()`
 - Each submod class lives in its `.lib` project (for example `BlinkySubmod` in `blinky.lib`)
 - `unscience/Submods/` directory removed — no thin UI wrapper layer; submod classes own their own ImGui rendering
@@ -692,7 +681,7 @@ Vehicle editor un-limiter. Restores free part scaling and provides an extensible
 - Postfix on `VehicleEditor.ScaleBoundsFor` widens bounds to `(1e-6, +inf)`; prefix on `UpdateSelectedScale` applies the drag to the dragged axis only; prefix on `QuantizeScale` bypasses snapping when off
 - Prefixes on `VehicleEditor.DrawParachuteSection` and `Parachute.SetDiameter` widen both the displayed slider and the stock setter clamp, including symmetry counterparts
 - Reuses the game's private `QuantizeScale` / `ForEachPartWithSymmetry` delegates so snapping (when on) and symmetry match stock
-- Standalone: "Don't Stifle Me" top-level menu via `Program.DrawProgramMenusHook` postfix; bundled in unscience as a submod section
+- Menu: **Mods > Unscience > Don't Stifle Me** in StarMap's Mods menu (the submod implements `IModsMenuEntries`; the host draws it), plus its submod section; the standalone development host shows the same entries as **Mods > Don't Stifle Me** (`shared/ModsMenu`)
 - Known limit: connectors/mass follow the largest axis (game's `ScaleFactors`), so non-uniform parts may have off-surface connectors
 
 ---
@@ -781,46 +770,11 @@ repeatability, source isolation and nonfinite/overflow rejection. Links producti
 and TextureMapping without loading the game runtime. CollisionGeometry checks cover conservative
 box detection, openings, degenerates, triangle budgets and 200 collider/render alignment cases.
 
-### [iron-man](../iron-man) / [iron-man.lib](../iron-man.lib)
+### Iron Man (moved out)
 
-Opt-in existing EVA kitten vehicle editing and rocket flight. Keeps the `KittenEva` identity and
-avatar, adds private up/down or editable body nodes, preserves connector indices in saves/copies (KSA 5707: restored
-at the private `Part` constructor every load path uses, and re-created on editor `PartCloner` copies),
-uses ordinary vessel physics/input only after explicit per-kitten activation, and submits attached
-equipment at the correct render phase. Full-width EVA/Iron Man mode buttons separate native kitten
-behavior from rocket flight; editing remains available in both modes. Starts in EVA after save load. Body parts
-are protected in the editor; activated kittens use native vessel flight-computer gauges and stock
-action eligibility, upright whole-scene editor view, headward default rocket controls and geometric
-backpack RCS mapping, with quick engine/RCS and per-axis actuator readouts in the mod panel.
-Surface debug teleport placement is corrected only for active Iron Man kittens, including terrain
-clearance for their equipment. Rigid body attachments,
-not animated foot bones. Saves with connected custom nodes require the mod. Ships within Unscience;
-the standalone host is development-only. See [usage](../iron-man/README.md),
-[library](../iron-man.lib/README.md), [research](plans/iron-man/RESEARCH.md) and [scope](scope/iron-man.md).
-
-### [iron-man.tests](../iron-man.tests)
-
-Managed production connector/codec/Harmony-construction checks with real Brutal numerics: private
-node isolation, coordinate/scale validation, occupied-node guards, XML and connection-index round
-trips, malformed metadata, transactional unload and rollback. The fixture models KSA 5707 constructor
-chaining (load, 4-argument and copy constructors reach one private constructor) with load and copy checks.
-No native KSA initialization.
-
-### [iron-man-flight.tests](../iron-man-flight.tests)
-
-Managed production Harmony flight/render checks: default-off and per-instance routing, base input
-dispatch, early equipment/late avatar rendering, visible disabled equipment, coexistence with another
-render prefix installed in either order, native gauge context/button dispatch and control-settings
-restoration, rocket/editor orientation, scoped backpack RCS mapping, surface-teleport bounds/frame/
-rate conversion and request-time mode isolation, and unload/reapply.
-Native flight-computer acceptance remains open.
-
-### [iron-man-mode.tests](../iron-man-mode.tests)
-
-Managed checks linking the production submod and EVA/flight-settings snapshots against lifecycle
-fixtures. Covers deferred mode changes, manual/disarmed entry, native settings/control restoration,
-editor access in either mode, guards, repeated cycles, per-kitten isolation and disposal/pruning.
-No native physics or GUI initialization; see [test details](../iron-man-mode.tests/README.md).
+Iron Man (`iron-man`, `iron-man.lib` and its three test projects) moved to its own top-level mod, Spacecat Spiff
+([`mods/spacecat-spiff`](../../spacecat-spiff/)); unscience no longer ships it. Its anchor save records still load
+when Spacecat Spiff is installed.
 
 ## KSA 5438 upgrade
 
@@ -837,14 +791,11 @@ The previous integration baseline was KSA **2026.9.10.5438**, compared with **20
 
 ## KSA 5707 upgrade
 
-The current integration baseline is KSA **2026.10.25.5707**, compared with **2026.10.19.5638**.
+The 5707 integration baseline was KSA **2026.10.25.5707**, compared with **2026.10.19.5638**.
 [Upgrade evidence and native acceptance](plans/KSA_5707_UPGRADE.md) covers the full suite. Build and
 all 19 managed suites pass (including new real-KSA.dll metadata checks); in-game acceptance is pending.
 
 - `graffiti.lib`, `pebbles.lib`, `thug-life.lib`: `SimpleVkTexture.VkImageView` rename.
-- `iron-man.lib`: `Part.Connectors` is an array; anchor save/restore now patches the private `Part`
-  constructor every load path reaches (anchors were lost on load), and a copy-constructor postfix keeps
-  anchors on editor `PartCloner` copies (Copy Tree crashed).
 - `sphinx.lib`: skips static color draws when KSA's 10-set pipeline failed to build (low-end GPUs).
 - `pebbles.lib`: redirects the new depth-normal pre-pass (`ClutterMaterialBindings`) and keeps the stock
   `UsesCustomNormals` foliage flag (optional recipe field).
@@ -867,13 +818,11 @@ coexistence with purr2d2 remains unverified. Save payloads are unchanged.
 
 The subsequent source audit identifies Purr2D2's `PrepareAndDispatchVehicles` replacement of
 `ExecuteNextVehicleSolvers` as the exact shared anchor conflict. Its companion fix explicitly orders
-after Unscience and preserves skipped direct-load setup until actual reconstruction. Iron Man now
-owns rocket-mode keyboard input before EVA-action prefixes; Purr2D2 leaves non-character prepared
+after Unscience and preserves skipped direct-load setup until actual reconstruction. Purr2D2 leaves non-character prepared
 workers unchanged. Source-linked and feature regressions cover these policies; native acceptance
 with both updated mods remains pending.
 
 - All projects: Brutal's open-source assembly renames (`Brutal.Core`, `Brutal.Numerics`, `Brutal.Strings`, …).
-- `iron-man.lib`: `Helm2Body` retarget, new `IronManNavballPatches` (thrust marker for enabled kittens), RCS cache gate.
 - `the-tick.lib` / `kitchen-sink.lib`: `DetectStructuralFailure(…, SimStep)` lookup (both were inert); kitten hard-landing coverage.
 - `free-fallin.lib`: Full Canopy descriptor sets derived from the live shader (`CanopyShaderSource`), fail closed.
 - `ksa-abstractions.lib`: save preflight warns for natively skipped vehicles; `WaitAll()` reset join; `IvaForceRender` uses `RendersInterior()`.
@@ -903,7 +852,6 @@ native session was run. In-game acceptance is pending.
 - `garrys-torch.lib` / `dent-wizard.lib`: join the nearest-orbit job before teleports/launches.
 - `bloomin-onion.lib`: distant-sphere ring-shadow sync targets `DistantSphereRenderer._material`.
 - `doh.lib`: backpack part creates its own tree (`Part.CreateOwnTree`).
-- `iron-man.lib`, `dont-stifle-me.lib`: nullable `Part.Tree` handling.
 
 ### [ksa-upgrade.tests](../ksa-upgrade.tests)
 
@@ -916,8 +864,12 @@ gating, new kittens, default visible state and targeted removal/reset.
 Managed Harmony fixtures avoid native game and GPU initialization; see [README](../ksa-upgrade.tests/README.md).
 Additional startup regressions exercise the production patch-group report and LF/CRLF/mixed shader
 parsing, including malformed definitions and real game shader transforms. KSA 5707 adds metadata-only
-checks on the real KSA.dll (`Ksa5707Checks`, via the shared `KsaAssemblyProbe`): every `Part`
-constructor reaches the private seam Iron Man patches, Pebbles' material-binding list equals every stock
+checks on the real KSA.dll (`Ksa5707Checks`, via the shared `KsaAssemblyProbe`): Pebbles' material-binding list equals every stock
 binding method, and the static color pass skips null pipelines.
 The 5801 metadata checks also verify kitten animation phase fields and that the pose hook follows
 native locomotion/condition selection, alongside the per-kitten ownership/save regression suite.
+`Ksa6067Checks` pins the current baseline: the five-parameter `Compose*` overloads and `SelectedInstances`,
+the reflection-probe state bit below the paint shift and the deferred pre-pass shaders,
+Pebbles' sparse-texture constructor and shader-cache key, reflection-probe viewports, `ViewportEx.FitWithin`,
+control authority and `HabitatTemplate.MaxMeals`. Run against the 5949 DLL (`KSA_DLL_DIR`) it fails at the first
+check (negative control).

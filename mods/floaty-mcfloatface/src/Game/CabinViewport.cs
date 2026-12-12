@@ -19,7 +19,9 @@ namespace MeowSci.FloatyMcFloatface.Game;
 /// </summary>
 /// <remarks>KSA renders secondary viewports without the main view's light and shadow passes
 /// (<c>Program.RenderViewport</c> against the main frame's cascaded shadows, light compute and cloud shadows), so
-/// the cabin is lit as if the hull let all the sun in. Nothing a mod can sensibly change.</remarks>
+/// the cabin is lit as if the hull let all the sun in. Nothing a mod can sensibly change. Re-checked on KSA
+/// 2026.12.7.6067: secondary viewports still draw forward (<c>Program.RenderViewport</c>), without the main view's
+/// deferred g-buffer, ambient occlusion or shadow pre-pass.</remarks>
 internal sealed class CabinViewport : IDisposable
 {
     public const string WindowName = "Floaty Cabin View";
