@@ -114,6 +114,7 @@ static class HostInspection
             CheckParameterNames(host, "KSA.PartModel", "WriteInstancesToGpu", "viewport", "frameIndex");
             CheckAvatarField(host);
             CheckPrivateField(host, "KSA.Vehicle", "_threadWorkerUpdateState", "KSA.VehicleUpdateState");
+            CheckBodyCapacity(host);
             CheckDeviceMeshFields(host);
             if (!prepare.IsNil) CheckFrameSeam(host, prepare);
             CheckRenderSeams(host);
@@ -207,6 +208,16 @@ static class HostInspection
         }
         Check(valid, $"Private instance {typeName}.{fieldName} : {fieldType}",
             "The native fragment adoption seam changed; inspect it before enabling slicing.");
+    }
+
+    private static void CheckBodyCapacity(Image image)
+    {
+        var add = CheckMethod(image, new("KSA.ConstraintSim", "AddVehicle", "System.Void", false, MethodAttributes.Public, "KSA.VehicleUpdateState"));
+        if (add.IsNil) return;
+        var calls = image.Calls(add).Where(c => c.Key.Contains("CollidableProperty", StringComparison.Ordinal)).ToArray();
+        Check(calls.Length == 1 && calls[0].Key.Contains("get_Item", StringComparison.Ordinal),
+            "ConstraintSim.AddVehicle still writes its per-body buffer without growing it",
+            "The game may have fixed its 128-body overflow; if it calls Allocate or EnsureBodyCapacity, remove PhysicsBodyCapacity.");
     }
 
     private static void CheckDeviceMeshFields(Image image)

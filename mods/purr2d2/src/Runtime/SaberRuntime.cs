@@ -75,6 +75,8 @@ internal sealed partial class SaberRuntime : IDisposable
             () => _enabled && _ready && !_disposed && _settings.ExtendedEnvironmentLighting);
         RuntimeFragmentAssets.Install(harmony);
         QuietSliceQuiescence.Install(harmony);
+        try { PhysicsBodyCapacity.Install(harmony); }
+        catch (Exception error) { Report("Physics room for more than 128 bodies", error); }
         _audio.Initialize();
         _debugTimingHarmony = harmony;
         ApplyDebugTimingSettings();
