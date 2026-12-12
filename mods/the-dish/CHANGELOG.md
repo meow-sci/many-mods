@@ -1,0 +1,20 @@
+# Changelog
+
+Stable releases of `the-dish`, generated from Conventional Commits (see AGENTS.md).
+
+## 1.6.0 (2026-12-12)
+
+First release of this mod from the many-mods repository.
+
+### Features
+
+- the full-size Parkes model: textured tower, turret, hub, dish, lattice and focus cabin (8b4611a)
+- the tower's windows light up with the part's light switch (95594c4)
+- scripts that build the Parkes model, its textures, meshes and hulls (88218c4)
+- Track, Stow and Manual on the part itself, real collision shapes, brighter beacons (7bff889)
+- a full-size Parkes telescope as a steerable antenna part (78cc9cc)
+
+### Fixes
+
+- every value and control in the part's window starts on one line (7eb0daa)
+- controls line up in the part's window and menu, and rows stay put when the mode changes (3440b1c)
