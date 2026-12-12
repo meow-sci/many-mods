@@ -1,6 +1,6 @@
 {
   "name": "planet-colours",
-  "description": "The colour of the plasma at every body with an atmosphere: the capsule held heat shield first on the night side of each, at an entry speed that is usual there and where the air is about as dense as at 60 km over Earth (Triton and Pluto: near the ground, their air is thinner). The state must name the body's own mixture and the channel that leads its colour; a picture from close and one of the trail. Io's own air is too thin to glow, which is checked; its gas is then shown over Earth. The colours follow from the mixtures (SpeciesTable), there is no palette by name.",
+  "description": "The colour of the plasma at every body with an atmosphere: the capsule held heat shield first on the night side of each, at an entry speed that is usual there and where the air is about as dense as at 60 km over Earth (Triton and Pluto: near the ground, their air is thinner). The state must name the body's own mixture and the channel that leads its colour; a picture from close and one of the trail. Io's own air is too thin to glow, which is checked; its gas is then shown over Earth. Ganymede has a mixture in the game's data and no air to fly through. The colours follow from the mixtures (SpeciesTable), there is no palette by name.",
   "steps": [
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "skyfawkes.settings", "params": {"reset": true, "window": false}},
@@ -177,6 +177,7 @@
     {"sleep": 2},
     {"shot": "pluto-trail"},
     {"log": "Io: its own air is far too thin to glow, so its gas is shown over Earth"},
+    {"call": "skyfawkes.settings", "params": {"gasBody": ""}},
     {"call": "vehicle.place", "params": {"body": "Io", "latitude": 0, "localSolarTime": 0, "altitude": 1500, "speed": 6000, "flightPathAngle": -2, "attitude": "retrograde", "hold": "state"}},
     {"sleep": 3},
     {"call": "skyfawkes.state", "save": "ioair"},
@@ -197,6 +198,12 @@
     {"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 105, "elevation": 14, "distanceRadii": 13}},
     {"sleep": 2},
     {"shot": "io-trail"},
+    {"log": "Ganymede: only an airglow to look at, the game gives its air no height"},
+    {"call": "skyfawkes.settings", "params": {"gasBody": ""}},
+    {"call": "vehicle.place", "params": {"body": "Ganymede", "latitude": 0, "localSolarTime": 0, "altitude": 1500, "speed": 6000, "flightPathAngle": -2, "attitude": "retrograde", "hold": "state"}},
+    {"sleep": 3},
+    {"call": "skyfawkes.state", "save": "ganymede"},
+    {"expect": {"path": "ganymede.controlled.flight", "equals": "NoAtmosphere"}},
     {"call": "skyfawkes.settings", "params": {"reset": true}},
     {"call": "vehicle.release", "params": {"all": true}},
     {"call": "skyfawkes.state", "save": "end"},
