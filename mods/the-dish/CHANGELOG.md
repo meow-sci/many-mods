@@ -2,6 +2,14 @@
 
 Stable releases of `the-dish`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.9.0 (2026-12-12)
+
+Changes since [`the-dish-1.6.0`](https://github.com/meow-sci/many-mods/compare/the-dish-1.6.0...the-dish-1.9.0).
+
+### Features
+
+- a second, 2 m wide Dish for craft of a sensible size (5f94ee6)
+
 ## 1.6.0 (2026-12-12)
 
 First release of this mod from the many-mods repository.
