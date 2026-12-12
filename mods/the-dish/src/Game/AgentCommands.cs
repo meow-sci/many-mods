@@ -121,11 +121,12 @@ internal static class AgentCommands
         var subParts = new JsonObject();
         if (dish.Turret is { } turret) subParts["Turret"] = Vector(turret.PositionVehicleAsmb);
         foreach (Part? sub in dish.Elevated)
-            if (sub != null) subParts[sub.Template.Id["TheDish_Subpart_".Length..]] = Vector(sub.PositionVehicleAsmb);
+            if (sub != null) subParts[sub.Template.Id[Dish.SubPartPrefix.Length..]] = Vector(sub.PositionVehicleAsmb);
         return new JsonObject
         {
             ["vehicle"] = dish.Vehicle.Id,
             ["index"] = dish.Index,
+            ["part"] = dish.Part.Template.Id,
             ["mode"] = dish.Mode.ToString(),
             ["azimuth"] = Round(dish.Drive.Azimuth / deg),
             ["zenith"] = Round(dish.Drive.Zenith / deg),
@@ -142,7 +143,8 @@ internal static class AgentCommands
             ["pointingError"] = error,
             ["boresight"] = Vector(drawn),
             ["subParts"] = subParts,
-            ["scale"] = Round(dish.Part.Scale.X),
+            ["scale"] = Math.Round(Dish.SizeOf(dish.Part), 5),
+            ["bounds"] = Vector(dish.Part.BoundingBoxPartAsmb.Max - dish.Part.BoundingBoxPartAsmb.Min),
             ["displacedVolume"] = Round(dish.Vehicle.GetPhysicsStatesMutable().Props.TotalVolume),
             ["link"] = new JsonObject
             {
@@ -180,7 +182,7 @@ internal static class AgentCommands
     private static bool PartLoaded()
     {
         // ModLibrary.TryGet has no case for part templates; Get throws for an id that is not loaded.
-        try { return ModLibrary.Get<PartTemplate>(Dish.PartId) != null; }
+        try { return ModLibrary.Get<PartTemplate>(Dish.PartId) != null && ModLibrary.Get<PartTemplate>(Dish.SmallPartId) != null; }
         catch (Exception) { return false; }
     }
 

@@ -1,11 +1,12 @@
 # The Dish
 
 The 64 m CSIRO Parkes radio telescope, full size, as a vehicle part. It is bigger than your rocket. It is bigger than
-any rocket. Mod id `the-dish`; releases are tagged `the-dish-1.N.0`. Requires StarMap 0.5 or later.
+any rocket. There is a 2 m one too, for rockets. Mod id `the-dish`; releases are tagged `the-dish-1.N.0`. Requires StarMap 0.5 or later.
 
 ## Use
 
-1. In the vehicle editor open the **The Dish** category and stack it on something. It snaps on by its tower's foot, or
+1. In the vehicle editor open the **The Dish** category, pick **The Dish** (64 m, 30 t) or **The Dish (2 m)** (120 kg)
+   and stack it on something. It snaps on by its tower's foot, or
    start a craft with it: the tower has a control room, so a dish flies alone.
 2. It is a real antenna: as strong as a ground station, 1.67 AU to a station or to another dish, and it relays for your
    other craft.
@@ -17,11 +18,13 @@ Right-click the dish (or open its details) for **Track**, **Stow** (straight up)
 
 ## Good to know
 
+- The 2 m one is the same telescope, shrunk: same model, range, relay, battery, control room, lights and controls. The
+  next three points are about the big one.
 - True size, not true weight: 30 t, because the real thing is over a thousand. The game's default rocket lifts it off, not far:
   at 45 m/s the drag eats the spare thrust, and the boosters burn out 2 km up.
 - 64 metres of drag at the wrong end of a rocket will flip it. Keep the attitude hold on, and bring more rocket.
-- Under power in the air it stows itself, whatever its mode.
 - A craft this wide breaks at 5 g, as any craft that size does.
+- Under power in the air a dish stows itself, whatever its mode.
 - The pointing is for show: the game's antennas reach the same in every direction.
 - Relaying takes 20 kW. The battery holds 120 kWh, six hours of it; no stock solar panel comes close, so bring power for
   more.

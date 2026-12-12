@@ -1,5 +1,5 @@
 name = "the-dish"
-description = "A full-size 64 m radio telescope as a vehicle part, and a real antenna"
+description = "The 64 m Parkes radio telescope as a vehicle part, full size or 2 m wide, and a real antenna"
 version = "0.1.0"
 author = "meow sci"
 assets = [ "TheDish.xml" ]

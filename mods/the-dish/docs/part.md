@@ -1,7 +1,7 @@
 ---
 type: Design
 title: The part
-description: Axes, names and pivots shared with the art, size against weight, buoyancy, colliders, connector, control, antenna and power numbers, lights and the icon.
+description: Axes, names and pivots shared with the art, size against weight, the 2 m part, buoyancy, colliders, connector, control, antenna and power numbers, lights and the icon.
 tags: [part, xml, art, physics, comms, the-dish]
 generated: { by: claude-code, at: 2026-12-11T23:00:00Z }
 status: stable
@@ -37,12 +37,34 @@ real limit: that rocket, holding its attitude, levels off at 45 m/s and runs out
 (`tools/mass-model.py`). It does not move when the dish turns, so turning pushes nothing. `CrashTolerance` is
 3 MPa of contact pressure, like the game's big drives.
 
+# The 2 m part
+
+`TheDish_Prefab_ParkesTelescopeSmall`, **The Dish (2 m)**, is the same telescope for practical craft. The widest point
+of the model is the rim at 64.66 m across its corners, so the scale is 2 / 64.66 = 0.03093; it stands 1.82 m tall. It
+places the same sub-parts with that `<Scale>` (the game's own boosters and panels scale sub-parts this way), so it
+adds no mesh, texture or hull, and drawing, hulls, bounds and the pivots the code reads all follow. What the game does
+not scale is written out:
+
+| | Full size | 2 m | Why |
+|---|---|---|---|
+| Sub-part places, centre of mass | | times 0.03093 | They are in the part's metres |
+| Mass | 30 t | 120 kg | A large probe core's, whose avionics it has |
+| Inertia per kg | 137, 222, 222 | 0.131, 0.213, 0.213 | Times the scale squared (`tools/mass-model.py`) |
+| Connector | 13.2 m | 0.41 m | The tower's foot |
+| Beacons | range 14 m, intensity 90 | 0.433 m, 0.0861 | A light's range and intensity ignore scale; intensity goes with distance squared. The one reason for a second cabin sub-part, `FocusCabinSmall`, made of the same meshes |
+
+Everything in `<Components>` is the same on purpose: it has to do what the big one does, and a battery in scale would
+relay for under a second. `tools/check-stage.py` holds the two together: sub-parts, one scale, components, and 2 m
+across.
+
+It costs the GPU as many triangles as the big one (205,000).
+
 # Buoyancy
 
 The game takes a craft's displaced volume from its bounding box: the cylinder inside it, along X. For this part that is
 some 170,000 cubic metres, and 200 t of air lift 30 t off the pad: the first dish ever spawned floated away at 27 m/s.
 `src/Game/BuoyancyHook.cs` corrects it for craft with a dish: the game's estimate for the other parts plus 1,700 cubic
-metres for the dish (the tower building is most of it). Drag is the game's own, from its surface flow.
+metres times the cube of its size for each dish (the tower building is most of it; 0.05 for the 2 m part). Drag is the game's own, from its surface flow.
 
 # Colliders
 

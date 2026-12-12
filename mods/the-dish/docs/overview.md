@@ -9,14 +9,14 @@ status: stable
 
 # What it does
 
-One part: the 64 m CSIRO Parkes telescope at true size. The XML alone makes it a working antenna of KSA's comms system;
-the code turns it toward its signal and adds a window. Player documentation: [../README.md](../README.md).
+Two parts: the 64 m CSIRO Parkes telescope at true size, and the same one 2 m wide. The XML alone makes each a working antenna of KSA's comms system;
+the code turns them toward their signal and adds a window. Player documentation: [../README.md](../README.md).
 
 # Source map
 
 | Path | What |
 |---|---|
-| `assets/TheDish.xml` | The part, its six sub-parts, materials, hulls, antenna, battery, control, lights ([the part](part.md)) |
+| `assets/TheDish.xml` | Both parts, their sub-parts, materials, hulls, antenna, battery, control, lights ([the part](part.md)) |
 | `assets/Meshes`, `assets/Textures` | Exported from `art/`; not edited by hand |
 | `src/Core/DishPointing.cs` | Direction to azimuth and zenith angle and back, the 60 degree limit |
 | `src/Core/DishDrive.cs` | The two motors: top speed, soft start and stop, any time step |

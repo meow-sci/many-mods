@@ -63,7 +63,7 @@ internal static class DishPartRows
 
     // The editor's part window has its own layout, and no controls of ours to line up with.
     private static void BeforePart(Part __instance)
-        => _active = __instance.Template.Id == Dish.PartId && Program.Editor == null;
+        => _active = Dish.Is(__instance) && Program.Editor == null;
 
     private static void AfterPart() => _active = false;
 
