@@ -28,6 +28,7 @@ The sources are named in the [touchpoint map](../../../docs/upgrade-ksa/mods/mag
 
 # How the patch applies
 
+StarMap is not involved: the game loads the XML files a mod's `mod.toml` lists in `assets` by itself.
 `Modify="Patch"` merges the row's attributes into the earlier row with the same tag and `Id`, before any part is
 built. The game's own `CoreLandingAGameData.xml` patches this part the same way. So the value reaches every
 craft, old or new, and nothing is stored in saves. If the game renames the part, the row has no target: the game logs a content error

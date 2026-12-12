@@ -41,10 +41,10 @@ are listed as `ModContent`.
 ## Asset-only mods
 
 A mod that is only game XML and assets (the first is `mods/magic-legs/`) has no `[StarMap]` table in `mod.toml`,
-lists its XML in `assets`, and sets `<ModAssetOnly>true</ModAssetOnly>` in its entry project. The project
-then compiles nothing that ships: the payload is `mod.toml`, `LICENSE` and the `ModContent` items, and the build
-fails if any DLL reaches it. Everything else (version stamp, stage, ZIP, checksum, workflow) is the same as
-for a code mod, which is why it still has a `.csproj`.
+so the game loads it without StarMap. It lists its XML in `assets` and sets `<ModAssetOnly>true</ModAssetOnly>`
+in its entry project. The project then compiles nothing that ships: the payload is `mod.toml`, `LICENSE` and the
+`ModContent` items, and the build fails if any DLL reaches it. Everything else (version stamp, stage, ZIP,
+checksum, workflow) is the same as for a code mod, which is why it still has a `.csproj`.
 
 ## Failures
 
