@@ -227,7 +227,7 @@ an upgrade must keep them compiling and reading the right member.
 | `beverage-cooler/BeverageCooler.xml` | `Habitat` (`StorageVolume` 0.03 m3, `MaxMeals="12"` since 5991 packs meals 10x denser), cosmetic variant families, `KeyframeAnimationModule`, `CoreSurfacesB_Material` foil | xml-schema | `KSA/HabitatTemplate.cs`, `KSA/Habitat.cs` (`ComputeFullLoad`), `Content/Core/CoreCommandAGameData.xml` | validation-error | medium |
 | `blinky.lib` presets | `CorePropulsionA_Prefab_EngineA2..A6` (`A1` is gone) | content-id | `Content/Core/CorePropulsionAGameData.xml` | crash | low |
 | `its-so-shiny.lib` | `LightPart` template | content-id | `Content/Core/PartAssets.xml` | crash | low |
-| `pyro.lib/PlumeTemplates.cs` | exhaust templates `EngineALarge`, `EngineAMed`, `EngineACompact`, `EngineAAuxiliary`, `RCS`, `MmuRcsVac` | content-id | `Content/Core/ExhaustAssets.xml` | silent-inert | medium |
+| `pyro.lib/PlumeTemplates.cs` | exhaust templates `EngineALarge`, `EngineAMed`, `EngineACompact`, `EngineAAuxiliary`, `RCS`, `MmuRcsVac`, found in `ModLibrary.AllExhaustTemplates` (not with `ModLibrary.TryGet<T>`, whose fixed type list lacks them) | content-id | `Content/Core/ExhaustAssets.xml`, `KSA/ModLibrary.cs` (`TryGet`) | silent-inert | medium |
 
 ## UI and input ([ui-customization](../../../mods/unscience/docs/scope/ui-customization.md), [audio](../../../mods/unscience/docs/scope/audio.md))
 
