@@ -2,6 +2,21 @@
 
 Stable releases of `purrtty`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.71.0 (2026-12-12)
+
+Changes since [`purrtty-2.52.0`](https://github.com/meow-sci/many-mods/compare/purrtty-2.52.0...purrtty-2.71.0).
+
+### Features
+
+- dialogs in the game's console style (3211495)
+- always show the purrTTY menu in StarMap's Mods menu (1f03a0c)
+- **blasto:** move the Blasto menu into StarMap's Mods menu (1da4c29)
+
+### Fixes
+
+- keep settings in the game's user-data folder so test instances never touch the player's config (15a37ef)
+- keep in-world terminals out of vessel reflections on KSA 2026.12.7.6067 (76fccee)
+
 ## 2.52.0 (2026-12-08)
 
 Changes since [`purrtty-2.13.0`](https://github.com/meow-sci/many-mods/compare/purrtty-2.13.0...purrtty-2.52.0).
