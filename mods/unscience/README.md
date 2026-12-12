@@ -50,18 +50,9 @@ unscience to keep those parts; existing vessels keep working because the part ID
 [Spacecat Spiff](../spacecat-spiff/), which does not read Iron Man save data: kittens saved with Iron Man
 load as plain EVA kittens without their Iron Man parts.
 
-**[Beverage Cooler](beverage-cooler/README.md)** adds a surface-mounted supplies cooler with Red and
-Stainless Steel variants and a native **Actuate** lid control. Its 30 L native locker holds 12 meals
-and 2 CO₂ scrubber canisters; find it under **Unscience Supplies**, **Life Support** or **Structural**.
-Crew access follows native habitat passage rules. KSA saves the variant,
-supplies and lid state. The asset-only feature has editable Blender art and no separate toolbox panel.
-The lid mesh and finish mapping have been corrected; an in-game retest, collision and save/load
-acceptance remain pending.
-Runtime art now has **710 visible triangles**, **112 picking triangles** and nine **128px** maps.
-Coarse body/lid picking proxies replace duplicated detailed geometry. These exported reductions
-are verified; their effect on the reported FPS problem still needs an in-game frame-time comparison.
-The cooler's tub and lid underside now use native Core gold foil. Corrected triangle winding and
-closed lid edges address see-through surfaces; culling-aware ray tests protect the interior and underside.
+**Beverage Cooler** has moved to [Wing Walker](../wing-walker/README.md), with the external seats. Install or update
+`wing-walker` together with this version: craft that carry a cooler need it, and an older Wing Walker does not have the
+cooler yet. Existing craft, supplies and lid positions load unchanged.
 
 # game compatibility
 

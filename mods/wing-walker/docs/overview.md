@@ -1,7 +1,7 @@
 ---
 type: Mod Overview
 title: Wing Walker overview
-description: What Wing Walker does, its project map, payload, how it starts up under StarMap, its console-style info window, its editor category and part icons, and how to build and check it from the repository root.
+description: What Wing Walker does, its project map, payload, how it starts up under StarMap, the Beverage Cooler part, its console-style info window, its editor category and part icons, and how to build and check it from the repository root.
 tags: [overview, wing-walker]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
 status: stable
@@ -11,11 +11,13 @@ status: stable
 
 Adds two native surface-mounted crew parts, **External Seat** (a weathered rainbow beach chair) and **Standing
 Mount** (leather boot straps). Kittens are assigned with KSA's own crew controls or board in flight; KSA saves
-everything (part, seat, crew, life support). Player documentation: [../README.md](../README.md); patch details:
+everything (part, seat, crew, life support). It also ships the **Beverage
+Cooler**, an asset-only supplies locker ([its page](beverage-cooler.md)). Player documentation: [../README.md](../README.md); patch details:
 [../lib/README.md](../lib/README.md).
 
 Until the move into many-mods it was a submod of unscience. It is now a standalone mod (mod id `wing-walker`,
-release major `1`); the part IDs keep their historical `Unscience_WingWalker_*` names so existing craft load.
+release major `1`); the part IDs keep their historical `Unscience_WingWalker_*` names so existing craft load. The Beverage Cooler
+followed on 2026-12-11 the same way (`Unscience_Cooler_*`).
 
 # Projects
 
@@ -24,9 +26,9 @@ release major `1`); the part IDs keep their historical `Unscience_WingWalker_*` 
 | `WingWalker.csproj` | Entry assembly `MeowSci.WingWalker` (`src/Mod.cs`, `src/Patcher.cs`, `src/Ui/InfoWindow.cs`, and `src/Game/AgentCommands.cs`: the `wingwalker.*` harness commands, compiled in through `harness/sdk/AgentHooks.props`); owns the payload (`IsKsaMod`) |
 | `lib/WingWalker.Lib.csproj` | `MeowSci.WingWalkerLib.dll`: the Harmony patches (`WingWalkerPatches*.cs`), `ExternalCrewParts`, the info window's content and footer (`WingWalkerSubmod`, drawn with the game's `ConsoleStyle`/`ConsoleWidgets`), the counters the harness reads (`WingWalkerStats`); also compiles `ISubmod` and `HotkeyGuard` from the repository's `shared/KsaAbstractions/` |
 | `tests/WingWalker.Tests` | Game-free Harmony fixture against KSA stubs (links the lib sources); runs in CI |
-| `tests/WingWalker.NativeTests` | Loads the real `KSA.dll` and checks `WingWalker.xml` with the native content pipeline; local only (needs game-shipped dependencies, see its README) |
-| `assets/` | `WingWalker.xml`, `Meshes/`, `Textures/` (shipped) and `Art/` (Blender sources and scripts, not shipped) |
-| `tools/` | `check-stage.py` (payload inventory), `check-chair-assets.py` + `glb_helpers.py` (art budgets) |
+| `tests/WingWalker.NativeTests` | Loads the real `KSA.dll` and checks `WingWalker.xml` and `BeverageCooler.xml` with the native content pipeline; local only (needs game-shipped dependencies, see its README) |
+| `assets/` | `WingWalker.xml`, `BeverageCooler.xml`, `Meshes/`, `Animations/`, `Textures/` (shipped) and `Art/` (Blender sources and scripts, not shipped) |
+| `tools/` | `check-stage.py` (payload inventory), `check-chair-assets.py`, `check-cooler-assets.py` + `check-cooler-surfaces.py` (art budgets), `glb_helpers.py` |
 
 # Startup (StarMap 0.5+)
 
@@ -46,7 +48,7 @@ the warning mark, else "Ready". The window is centred on first open and drawn on
 
 # Editor category and part icons
 
-Both parts carry only the mod's own `EditorTagDef Id="Wing Walker"` (no `Capsules`), so the editor lists them in a
+Every part, the cooler included, carries only the mod's own `EditorTagDef Id="Wing Walker"` (no `Capsules`), so the editor lists it in a
 **Wing Walker** category and nowhere else. The tag sets `FaceSnapBlacklist` because the `Capsules` tag used to: a
 grabbed mount attaches to surfaces and does not face-snap. Like RCS or Lights, the category is greyed on an empty
 craft (`VehicleEditor.CategoryHasRootPart`; a mount's `ToSurface` connector never allows it as the root anyway).
@@ -60,11 +62,16 @@ slot. `ThumbnailRotation` (X=-1.5708, Y=-0.9599, Z=1.5708: spin 35 degrees about
 (X=-1.5708, Y=-0.7854, Z=1.1345: 45 degrees about its up axis, then tipped 25 degrees toward eye level, the last Z
 term being that tilt) so the two boot straps read as open loops.
 
+The cooler keeps three `PartModel`s per sub-part (its variant and model-cache checks fix them), so its icon draws only
+the gold lining (`wingwalker.state` `parts.cooler.thumbnailMeshes`). Giving it a whole icon needs appended sub-parts,
+as the chair frame got.
+
 # Payload
 
-`artifacts/stage/wing-walker/`: `mod.toml` (`assets = [ "WingWalker.xml" ]`), `LICENSE`, `MeowSci.WingWalker.dll`
-and `.deps.json`, `MeowSci.WingWalkerLib.dll`, `WingWalker.xml`, `Meshes/WingWalker_{BeachChair,StandingMount}.glb`,
-six `Textures/WingWalker_*.png`.
+`artifacts/stage/wing-walker/`: `mod.toml` (`assets = [ "WingWalker.xml", "BeverageCooler.xml" ]`), `LICENSE`, `MeowSci.WingWalker.dll`
+and `.deps.json`, `MeowSci.WingWalkerLib.dll`, `WingWalker.xml`, `BeverageCooler.xml`,
+`Meshes/WingWalker_{BeachChair,StandingMount}.glb`, `Meshes/BeverageCooler.glb`, `Animations/BeverageCooler_Lid.glb`,
+six `Textures/WingWalker_*.png` and nine `Textures/BeverageCooler_*.png`.
 
 # Build and check
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Assets>
-  <EditorTagDef Id="Unscience Supplies" />
+  <!-- The Unscience_Cooler_* ids are historical (the cooler shipped in unscience before); saved craft use them. Its
+       editor category, "Wing Walker", is defined in WingWalker.xml. -->
   <MeshAtlas Id="Unscience_Cooler_Atlas" Path="Meshes/BeverageCooler.glb" />
   <KeyframeAnimation Id="Unscience_Cooler_LidAnimation" Path="Animations/BeverageCooler_Lid.glb" />
 
@@ -70,7 +71,7 @@
   </SubPart>
 
   <Part Id="Unscience_Cooler_Red" DisplayName="Beverage Cooler">
-    <EditorTags><EditorTag Ref="Unscience Supplies" /><EditorTag Ref="Structural" /><EditorTag Ref="Life Support" /></EditorTags>
+    <EditorTags><EditorTag Ref="Wing Walker" /></EditorTags>
     <Variants><Part Ref="Unscience_Cooler_Red" /><Part Ref="Unscience_Cooler_StainlessSteel" /></Variants>
     <!-- These stable immediate-child keys are the animation binding and native save slots. -->
     <SubParts>

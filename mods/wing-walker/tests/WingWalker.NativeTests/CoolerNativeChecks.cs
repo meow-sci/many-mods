@@ -15,7 +15,7 @@ internal static class CoolerNativeChecks
 
     public static void Run(Assembly ksa, object tagTable, string repoRoot)
     {
-        string path = Path.Combine(repoRoot, "beverage-cooler", "BeverageCooler.xml");
+        string path = Path.Combine(repoRoot, "assets", "BeverageCooler.xml");
         List<XElement> source = XDocument.Load(path).Root!.Elements().ToList();
         object errors = Activator.CreateInstance(Type(ksa, "ContentErrors"))!;
         object flats = Flatten(ksa, source, errors);
@@ -30,8 +30,8 @@ internal static class CoolerNativeChecks
         {
             Require((string)Get(part, "DisplayName")! == "Beverage Cooler", "cosmetic variants inherit one display name");
             Require(Items(Get(part, "EditorTagRefs")).Select(item => (string)Get(item, "Ref")!)
-                .ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "Unscience Supplies", "Structural", "Life Support" }),
-                "both variants inherit native life-support/structural and custom supplies editor filters");
+                .SequenceEqual(new[] { "Wing Walker" }),
+                "both variants inherit the mod's own editor category as their only filter");
             Require(Items(Get(part, "VariantRefs")).Select(item => (string)Get(item, "Ref")!)
                 .SequenceEqual(new[] { Red, Steel }), "both variants inherit the same native head-first family");
             object[] subparts = Items(Get(part, "SubPartInstances")).ToArray();
@@ -81,7 +81,7 @@ internal static class CoolerNativeChecks
     {
         MethodInfo stamp = Type(ksa, "ContentStamps").GetMethod("Stamp", BindingFlags.Static | BindingFlags.Public)!;
         for (int index = 0; index < rows.Count; index++)
-            stamp.Invoke(null, [rows[index], "unscience", 0, "BeverageCooler.xml", 0, index]);
+            stamp.Invoke(null, [rows[index], "wing-walker", 0, "BeverageCooler.xml", 0, index]);
         return Type(ksa, "ContentPrePass").GetMethod("Resolve", BindingFlags.Static | BindingFlags.Public,
             null, [typeof(List<XElement>), errors.GetType()], null)!.Invoke(null, [rows, errors])!;
     }
@@ -202,7 +202,7 @@ internal static class CoolerNativeChecks
 
     private static void CheckImportedAnimation(Assembly ksa, string repoRoot)
     {
-        string animationPath = Path.Combine(repoRoot, "beverage-cooler", "Animations", "BeverageCooler_Lid.glb");
+        string animationPath = Path.Combine(repoRoot, "assets", "Animations", "BeverageCooler_Lid.glb");
         Require(File.Exists(animationPath), "runtime cooler animation GLB is present");
         object mod = Activator.CreateInstance(Type(ksa, "Mod"))!;
         Set(mod, "DirectoryPath", Path.GetDirectoryName(animationPath)!);

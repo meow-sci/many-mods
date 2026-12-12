@@ -71,12 +71,8 @@
        After the HostAssembly items above. -->
   <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 
-  <!-- Payload beyond the DLLs: the Beverage Cooler part assets (mod.toml `assets`) and third-party licenses. -->
+  <!-- Payload beyond the DLLs: third-party licenses. -->
   <ItemGroup>
-    <ModContent Include="beverage-cooler/BeverageCooler.xml" />
-    <ModContent Include="beverage-cooler/Meshes/**/*.glb" ModPath="Meshes/%(RecursiveDir)%(Filename)%(Extension)" />
-    <ModContent Include="beverage-cooler/Animations/**/*.glb" ModPath="Animations/%(RecursiveDir)%(Filename)%(Extension)" />
-    <ModContent Include="beverage-cooler/Textures/**/*.png" ModPath="Textures/%(RecursiveDir)%(Filename)%(Extension)" />
     <ModContent Include="third-party-licenses/*" ModPath="third-party-licenses/%(Filename)%(Extension)" />
   </ItemGroup>
 

@@ -27,7 +27,7 @@ namespace MeowSci.WingWalker.Game;
 internal static class AgentCommands
 {
     [AgentCommand("wingwalker.state",
-        Summary = "Wing Walker's state: patches applied and the last error, both part templates loaded and per template its editor tags, sub-part count, icon turn (ThumbnailRotation) and the meshes the editor's part icon draws (the game's own ThumbnailCreator.AddPart), the editor categories and whether Wing Walker's is listed, the info window (visible, console signature, frames drawn), the stats counters (flight, probe and editor seat submits, probe-face skips, helmeted and standing draws, standing pose starts, editor crew releases), the vessel probe (active, followed and controlled vessel), every vessel with a Wing Walker mount and its seats (part, standing, kitten, renderable, probe flag last drawn and now, hidden head, model drop below the eye, door, meals and canisters now and full, the vessel's control authority), the editor's mounts when it is open, and every EVA kitten with its nearest board target.",
+        Summary = "Wing Walker's state: patches applied and the last error, the part templates loaded (seated, standing, cooler) and per template its editor tags, sub-part count, icon turn (ThumbnailRotation) and the meshes the editor's part icon draws (the game's own ThumbnailCreator.AddPart), the editor categories and whether Wing Walker's is listed, the info window (visible, console signature, frames drawn), the stats counters (flight, probe and editor seat submits, probe-face skips, helmeted and standing draws, standing pose starts, editor crew releases), the vessel probe (active, followed and controlled vessel), every vessel with a Wing Walker mount and its seats (part, standing, kitten, renderable, probe flag last drawn and now, hidden head, model drop below the eye, door, meals and canisters now and full, the vessel's control authority), the editor's mounts when it is open, and every EVA kitten with its nearest board target.",
         Params = ["reset:bool - set the stats counters to zero first",
             "vehicle:string - only this vessel"])]
     internal static string State(string parameters)
@@ -35,6 +35,50 @@ internal static class AgentCommands
         var args = Parse(parameters);
         if (args["reset"]?.GetValue<bool>() == true) WingWalkerStats.Reset();
         return Describe(args["vehicle"]?.GetValue<string>()).ToJsonString();
+    }
+
+    private const string CoolerRedId = "Unscience_Cooler_Red";
+    private const string CoolerSteelId = "Unscience_Cooler_StainlessSteel";
+
+    [AgentCommand("wingwalker.cooler",
+        Summary = "The Beverage Cooler as the game loaded it: each variant's Habitat MaxMeals from its template (12, since KSA 5991 packs meals denser), and for every cooler on a vessel its stores now, the full load the game computes (meals, CO2 canisters) and its lid (time and goal in seconds, deployment state). lid sets the lid's goal as the part's Actuate slider does.",
+        Params = ["vehicle:string - only this vessel's coolers (default: every vessel)",
+            "lid:float - first move every listed cooler's lid: 0 closed to 1 fully open"])]
+    internal static string Cooler(string parameters)
+    {
+        var args = Parse(parameters);
+        var templates = new JsonObject();
+        foreach (string id in new[] { CoolerRedId, CoolerSteelId })
+        {
+            HabitatTemplate? habitat = Loaded(id)
+                ? ModLibrary.Get<PartTemplate>(id).Components.OfType<HabitatTemplate>().FirstOrDefault() : null;
+            templates[id] = habitat == null ? null : new JsonObject
+            {
+                ["maxMeals"] = habitat.MaxMeals,
+                ["passesSurfaceAttachments"] = habitat.PassesSurfaceAttachments,
+            };
+        }
+        double? lid = args["lid"]?.GetValue<double>();
+        string? only = args["vehicle"]?.GetValue<string>();
+        if (only != null) FindVehicle(args); // an unknown vessel is an error, not an empty list
+        var live = new JsonArray();
+        if (Universe.CurrentSystem is { } system && Program.Editor == null)
+        {
+            var all = system.All.AsSpan();
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] is not Vehicle { IsDisposed: false } vehicle || vehicle.Parts is not { IsDisposed: false } tree)
+                    continue;
+                if (only != null && vehicle.Id != only) continue;
+                foreach (Habitat habitat in tree.Modules.Get<Habitat>())
+                {
+                    Part part = habitat.Parent.FullPart;
+                    if (part.Template.Id is not (CoolerRedId or CoolerSteelId)) continue;
+                    live.Add(DescribeCooler(vehicle, tree, part, habitat, lid));
+                }
+            }
+        }
+        return new JsonObject { ["templates"] = templates, ["live"] = live }.ToJsonString();
     }
 
     [AgentCommand("wingwalker.window",
@@ -288,11 +332,14 @@ internal static class AgentCommands
             {
                 ["seated"] = Loaded(ExternalCrewParts.SeatedPartId),
                 ["standing"] = Loaded(ExternalCrewParts.StandingPartId),
+                ["cooler"] = Loaded(CoolerRedId) && Loaded(CoolerSteelId),
             },
             ["parts"] = new JsonObject
             {
                 ["seated"] = DescribeTemplate(ExternalCrewParts.SeatedPartId),
                 ["standing"] = DescribeTemplate(ExternalCrewParts.StandingPartId),
+                ["cooler"] = DescribeTemplate(CoolerRedId),
+                ["coolerSteel"] = DescribeTemplate(CoolerSteelId),
             },
             ["editorCategory"] = EditorCategory(),
             ["window"] = new JsonObject
@@ -349,6 +396,38 @@ internal static class AgentCommands
             break;
         }
         return seatJson;
+    }
+
+    private static JsonObject DescribeCooler(Vehicle vehicle, PartTree tree, Part part, Habitat habitat, double? lid)
+    {
+        habitat.ComputeFullLoad(out int fullMeals, out int fullCanisters);
+        var moles = tree.Moles.States;
+        var json = new JsonObject
+        {
+            ["vehicle"] = vehicle.Id,
+            ["part"] = part.Template.Id,
+            ["meals"] = habitat.CountMeals(moles),
+            ["canisters"] = habitat.CountCanisters(moles),
+            ["maxMeals"] = habitat.MaxMeals,
+            ["fullLoadMeals"] = fullMeals,
+            ["fullLoadCanisters"] = fullCanisters,
+        };
+        foreach (KeyframeAnimationModule animation in tree.Modules.Get<KeyframeAnimationModule>())
+        {
+            if (!ReferenceEquals(animation.Parent.FullPart, part)) continue;
+            // What the part menu's Actuate slider writes (KeyframeAnimationModule.ShowContextMenu).
+            if (lid is { } open) animation.TimeGoal = (float)Math.Clamp(open, 0, 1) * (float)animation.Shared.Duration;
+            tree.States.TryGetTypeList(out KeyframeAnimationModule.StateList states);
+            var state = states.GetModuleAndState(animation).State;
+            json["lid"] = new JsonObject
+            {
+                ["time"] = Math.Round(state.TimeCurrent, 4),
+                ["goal"] = Math.Round(animation.TimeGoal, 4),
+                ["state"] = state.DeploymentState.ToString(),
+            };
+            break;
+        }
+        return json;
     }
 
     private static JsonObject EditorDescribe(VehicleEditor editor)

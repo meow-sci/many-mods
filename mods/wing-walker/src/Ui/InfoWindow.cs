@@ -39,7 +39,7 @@ internal sealed class InfoWindow
         float em = ImGui.GetFontSize();
         ImGui.SetNextWindowPos(viewport.WorkPos + workSize * 0.5f, ImGuiCond.FirstUseEver, new float2(0.5f, 0.5f));
         bool open = Visible;
-        var initial = new float2(MathF.Min(28f * em, workSize.X), MathF.Min(30f * em, workSize.Y));
+        var initial = new float2(MathF.Min(28f * em, workSize.X), MathF.Min(34f * em, workSize.Y));
         if (!ConsoleStyle.BeginWindow("wing-walker", "WING WALKER", Signature, ref open, initial))
             return; // it has already ended the window
         try

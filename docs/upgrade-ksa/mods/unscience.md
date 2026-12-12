@@ -39,12 +39,9 @@ bash mods/unscience/tools/run-game-free-tests.sh                      # 22 manag
 dotnet run -c Release --no-build --project mods/unscience/ksa-upgrade.tests/ksa-upgrade.tests.csproj   # real-DLL KsaNNNNChecks
 KSA_DLL_DIR=../ksa-game-assemblies_prev/current/dll \
   dotnet run -c Release --no-build --project mods/unscience/ksa-upgrade.tests/ksa-upgrade.tests.csproj # negative control: newest checks must fail
-KSA_EXTRA_DLL_DIRS="<dir with Tomlet, MemoryPack.Core, Microsoft.Extensions.Logging.Console, System.IO.Hashing>" \
-  dotnet run -c Release --no-build --project mods/unscience/beverage-cooler.native-tests/beverage-cooler.native-tests.csproj
 python tools/release/validate-stage.py artifacts/stage/unscience --mod-id unscience --project mods/unscience/Unscience.csproj
 python mods/unscience/tools/check-dist.py artifacts/stage/unscience
 python mods/unscience/tools/check_runtime_bootstrap.py
-python mods/unscience/tools/check-cooler-assets.py
 
 # what moved under the hottest seams (OLD vs NEW)
 for f in KSA/PartTreeRenderData.cs KSA/PartModelRenderer.cs KSA/PartModel.cs KSA/GaugeCanvas.cs \
@@ -60,7 +57,7 @@ In game (scenarios in `mods/unscience/tests/game/scenarios/`, reference in
 ```sh
 harness/ksa-agent --mod unscience launch --build
 harness/ksa-agent --mod unscience run smoke      # suite readiness: 31 submods, 37/37 patch groups, seams
-for s in menu panels dropdowns pages paint render-filter free-fallin thug-life hot-pursuit pebbles cooler; do
+for s in menu panels dropdowns pages paint render-filter free-fallin thug-life hot-pursuit pebbles; do
   harness/ksa-agent --mod unscience run $s; done
 harness/ksa-agent logs                           # no "incompatible", "rolled back", "render target changed"
 ```
@@ -142,13 +139,12 @@ an upgrade must keep them compiling and reading the right member.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 15 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
+| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 14 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
 | `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.AttitudeOnly`/`UploadedBurnsOnly`), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
 | `AgentCommands.Render.cs` (`unscience.freeFallin`) | `Parachute.Deploy()`, `Parachute.State` via `vehicle.Parts.Modules.Get<Parachute>()` | typed-call | `KSA/Parachute.cs` | compile | low |
 | `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against); `shown`: `ImGui.Internal.FindWindowByName(IGameViewport.Name).ContentRegionRect` | typed-call | `KSA/ViewportRegistry.cs`, `KSA/GameViewport.cs` | compile | low |
 | `AgentCommands.Menu.cs` (`unscience.menu`) | `ModsMenu` state (`Installed`, `Hook`, `HeaderFrame`, `ModsHeader`, `ModHeader`, `OpenFrame`) plus `UnscienceMenu`'s Toolbox and submenu rects; `Harmony.GetPatchInfo(Program.DrawProgramMenusHook)` postfix owners; `ImGui.GetMainViewport().Pos` as the `ui.pointer` origin | imgui | `shared/ModsMenu/ModsMenu.cs`, `KSA/Program.cs` | silent-inert | low |
 | `AgentCommands.Ui.cs` (`unscience.ui`) | `ImGui.GetMainViewport().Pos`/`Size` as the `ui.pointer` origin and the bounds a popup must stay in, over `shared/ConsoleUi/ConsoleTrace.cs` | imgui | `Brutal.ImGuiApi/` | compile | low |
-| `AgentCommands.World.cs` (`unscience.cooler`) | `HabitatTemplate.MaxMeals`, `PassesSurfaceAttachments`; `Habitat.ComputeFullLoad(out int, out int)`; `ModuleBase.Parent.FullPart.Template.Id` | typed-call | `KSA/Habitat.cs`, `KSA/HabitatTemplate.cs` | compile | low |
 
 ## Renderer: part instances, state bits, viewports ([pixel-grids-and-render](../../../mods/unscience/docs/scope/pixel-grids-and-render.md), [character-and-materials](../../../mods/unscience/docs/scope/character-and-materials.md), [camera](../../../mods/unscience/docs/scope/camera.md))
 
@@ -210,7 +206,7 @@ an upgrade must keep them compiling and reading the right member.
 | `godzilla.lib`, `sphinx.lib`, `dent-wizard.lib`, `doh.lib` | `Celestial` terrain queries now forwarded to `CelestialTerrain` (5999/6000), atmosphere on `Celestial` | typed-call | `KSA/Celestial.cs`, `KSA/CelestialTerrain.cs` | compile | low |
 | `sphinx.lib/SphinxPhysicsPatches.cs` | internal `NarrowPhaseCallbacks.AllowContactGeneration(int, CollidableReference, CollidableReference, ref float)` / `Sim`; transpiler needs one `BepuHandles.IsGroundSurface` call | transpiler | `KSA/NarrowPhaseCallbacks.cs`, `KSA/BepuHandles.cs` | patch-install | high |
 
-## Vehicles, parts, editor and content ([vehicle-physics](../../../mods/unscience/docs/scope/vehicle-physics.md), [part-editor-and-robotics](../../../mods/unscience/docs/scope/part-editor-and-robotics.md), [beverage-cooler](../../../mods/unscience/docs/scope/beverage-cooler.md))
+## Vehicles, parts, editor and content ([vehicle-physics](../../../mods/unscience/docs/scope/vehicle-physics.md), [part-editor-and-robotics](../../../mods/unscience/docs/scope/part-editor-and-robotics.md))
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
@@ -225,7 +221,6 @@ an upgrade must keep them compiling and reading the right member.
 | `doh.lib/Placement/PlacementInputPatches.cs` | `Program.OnMouseButton`, `Program.OnKey` prefixes (main viewport) | harmony-prefix | `KSA/Program.cs` | patch-install | medium |
 | `doh.lib/Spawning/KittenSpawner.Catalog.cs` | `ModLibrary.AllParts` / `AllCharacters` + `SerializedCollection.{GetList, Find}`; `"KittenBackPackPart"`; reaction `"MMH_NTO"` (legacy `"MMH_NTO_1.6"`); `KittenEva` ctor; `IParentBody.Children` (CopyOnWriteList) | reflection-string | `KSA/ModLibrary.cs`, `Content/Core/Reactions.xml` | silent-inert | high |
 | `kitten-animations.lib/KittenAnimationPatches.cs` | `AnimatedRenderable.UpdateAnimation` prefix; 17 private `KittenRenderable` animation fields; `_cat*ExpressionAnim`; `CatExpressionAnim._expressionPose`; `SetAnimation` / `PlayAnimation(..., bool loop = true)` | reflection-string | `KSA/KittenRenderable.cs`, `KSA/AnimatedRenderable.cs`, `KSA/CatExpressionAnim.cs` | silent-inert | high |
-| `beverage-cooler/BeverageCooler.xml` | `Habitat` (`StorageVolume` 0.03 m3, `MaxMeals="12"` since 5991 packs meals 10x denser), cosmetic variant families, `KeyframeAnimationModule`, `CoreSurfacesB_Material` foil | xml-schema | `KSA/HabitatTemplate.cs`, `KSA/Habitat.cs` (`ComputeFullLoad`), `Content/Core/CoreCommandAGameData.xml` | validation-error | medium |
 | `blinky.lib` presets | `CorePropulsionA_Prefab_EngineA2..A6` (`A1` is gone) | content-id | `Content/Core/CorePropulsionAGameData.xml` | crash | low |
 | `its-so-shiny.lib` | `LightPart` template | content-id | `Content/Core/PartAssets.xml` | crash | low |
 | `pyro.lib/PlumeTemplates.cs` | exhaust templates `EngineALarge`, `EngineAMed`, `EngineACompact`, `EngineAAuxiliary`, `RCS`, `MmuRcsVac`, found in `ModLibrary.AllExhaustTemplates` (not with `ModLibrary.TryGet<T>`, whose fixed type list lacks them) | content-id | `Content/Core/ExhaustAssets.xml`, `KSA/ModLibrary.cs` (`TryGet`) | silent-inert | medium |
@@ -321,8 +316,6 @@ Scripted (scenario in `mods/unscience/tests/game/scenarios/`; all pass in the ga
 * Pebbles: source-colour clutter live with its own shader key, Restore removes it → `pebbles`.
 * Mods > Unscience in StarMap's Mods menu: Toolbox opens and closes the window, the Don't Stifle Me submenu opens →
   `menu` (written 2026-12-11 with the Mods-menu move).
-* Beverage Cooler: MaxMeals 12 on both variants → `cooler` (full load in a vessel optional until a design carries
-  a cooler).
 * Blinky: with Require Signal on and no signal the grid stays dark (no flicker) → `blinky-signal` (the
   `unscience-probe-1` test design over Luna's far side).
 
@@ -334,7 +327,6 @@ Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/gam
   toggling MSAA hides the glasses with one log line instead of a validation error.
 * Pebbles stock clutter on the same planet unchanged; replace, retire and reload on two planets; system switch.
 * Blinky grid behind a decoupler still fed after save/reload (RISK-A).
-* Beverage Cooler 12 meals and 2 CO2 canisters at full load in a vessel.
 * Saves: save, load, star-system switch with every participant (RISK-C); an old save with uncrewed probes (RISK-D).
 * You Didn't See Anything: F2 with Mission Planner, Destinations and Comms windows open.
 
@@ -346,7 +338,7 @@ Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/gam
   `Compose*` array (6016 reflection-probe bool) plus selection remap (5955); Vehicle Paint bit collision with
   `RECEIVES_REFLECTION_PROBE` (shift 14) and the deferred main view (`MeshNormalIndirect.frag`); Free Fallin
   `ModelNormal.frag`; Pebbles shader-cache key (6033); reflection-probe skip in Thug Life; Thug Life
-  target-format guard; Hot Pursuit `FitWithin` (6021); Beverage Cooler `MaxMeals` (5991); Blinky comms authority (6054). Verified: Release build, 22 managed
+  target-format guard; Hot Pursuit `FitWithin` (6021); Beverage Cooler `MaxMeals` (5991; the part is [wing-walker](wing-walker.md)'s since 2026-12-11); Blinky comms authority (6054). Verified: Release build, 22 managed
   suites, `Ksa6067Checks` with negative control, cooler native tests, stage/dist/bootstrap checks. In game
   (2026-12-11): all eleven harness scenarios pass; the run found and fixed Hot Pursuit's stretched feed (6067
   `DrawImGui` draws at the window's content size), Pebbles never committing (cloth-solver prefix not reached;

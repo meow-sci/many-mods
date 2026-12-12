@@ -695,8 +695,7 @@ bridge is sure to have loaded when it scans; the feature libraries open their pa
 `Mod` keeps `Mod.Current`, per-submod caught-error counts and panels rendered, and window controls; `Patcher`
 keeps the Harmony id and the last `PatchApplicationReport`. Game reads the commands add beyond the features' own:
 `Vehicle.Authority`/`Signal.Status`/`Universe.Rules`
-(Blinky's no-signal hold), `ViewportRegistry.MainViewport` size (Hot Pursuit fit), `Habitat.ComputeFullLoad` and
-`HabitatTemplate.MaxMeals` (cooler), `Parachute.Deploy`/`State` (Free Fallin), all listed in
+(Blinky's no-signal hold), `ViewportRegistry.MainViewport` size (Hot Pursuit fit), `Parachute.Deploy`/`State` (Free Fallin), all listed in
 `docs/upgrade-ksa/mods/unscience.md`. Scenarios and command reference: [game-tests](../game-tests.md).
 
 ## `unscience/UnscienceState.cs` — persistence

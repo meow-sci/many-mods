@@ -1,7 +1,17 @@
+---
+type: Part Guide
+title: Beverage Cooler
+description: The Beverage Cooler part for players and maintainers - where to find it, its two finishes, what it stores, how KSA saves it, what its art costs, and the move from unscience.
+tags: [wing-walker, parts, beverage-cooler, life-support]
+resource: ../assets/BeverageCooler.xml
+status: stable
+---
+
 # Beverage Cooler
 
-An asset-only part bundled with Unscience. Find **Beverage Cooler** under **Unscience Supplies**
-or **Life Support**/**Structural** in the vehicle editor. The native variant control chooses **Red**
+An asset-only part shipped by Wing Walker. Find **Beverage Cooler** in the editor's **Wing Walker** category.
+It shipped with unscience until 2026-12-11 (under Unscience Supplies, Life Support and Structural); the part IDs
+kept their `Unscience_Cooler_*` names, so craft and saves made then load unchanged with Wing Walker installed. The native variant control chooses **Red**
 (`Unscience_Cooler_Red`) or **Stainless Steel** (`Unscience_Cooler_StainlessSteel`). Both use the
 same mass, mounting, supplies and animation; KSA displays the native variant IDs in its selector.
 Use the part's native **Actuate** slider to open the lid. It turns 100° around the rear hinge over
@@ -21,19 +31,18 @@ the locker, even when the locker is outside the cabin's habitat zone.
 
 KSA saves the selected variant, remaining supplies and fractional consumption, lid position and
 target, and part placement in its normal scene saves. Blueprints follow KSA's native resource policy.
-No Unscience sidecar record or runtime
-feature host is needed. Keep the part IDs, module keys and ordered `Body`, `Lid`, `LidCollider`
+No sidecar record or runtime feature code is needed. Keep the part IDs, module keys and ordered `Body`, `Lid`, `LidCollider`
 placements stable for existing craft. Removing the assets makes their craft dependency unavailable.
-Native save/load and blueprint acceptance are listed in [the save plan](../docs/plans/saves-acceptance.md#beverage-cooler).
+Native save/load and blueprint acceptance are listed in [the acceptance plan](plans/BEVERAGE_COOLER.md).
 
 The exterior and trim use custom GLB meshes and three diffuse/normal/ORM material sets. The inner
 tub and lid underside have separate meshes referencing native `CoreSurfacesB_Material` gold foil;
 no Core texture payload is copied. Correct winding makes those surfaces visible from inside/below.
 Editable Blender
-source, previews and rebuild instructions live in [Art](Art/README.md). Only XML, runtime meshes,
+source, previews and rebuild instructions live in [Art](../assets/Art/BeverageCooler.md). Only XML, runtime meshes,
 animation and PNG textures ship. Both visual variants share the same collider-only lid subpart;
 their differing body/lid subparts contain only rendering and picking modules, as KSA's cosmetic
-variant validator requires. [Integration details](../docs/scope/beverage-cooler.md).
+variant validator requires. [Integration details](scope/beverage-cooler.md).
 There are six visible meshes and two picking proxies. All twelve render-model keys are globally
 unique; the original eight remain, with four new stateless foil-model keys. Durable gameplay keys
 and native save slots are unchanged.
@@ -45,13 +54,15 @@ Physical colliders, mass, supplies, variants and lid motion are unchanged. The e
 reduction is verified; an in-game frame-time comparison is still needed to establish its effect
 on the reported FPS problem.
 
-Restart KSA after installing the lid/finish fix to clear its process-wide model cache. The update
-keeps existing cooler part IDs, supplies and saved lid state. In-game retesting remains pending.
+The [native checks](../tests/WingWalker.NativeTests/README.md) cover inheritance, the native variant validator,
+supplies capacity, the render-model cache and module-data serialization. The `cooler` scenario
+([game-tests.md](game-tests.md)) covers it in the game: a fresh cooler's full load, the lid opening and closing, and
+a half-open lid and the stores surviving a save and load.
 
-The [native XML test harness](../beverage-cooler.native-tests/README.md) checks inheritance, the native
-variant validator, supplies capacities and native module-data serialization. Renderer, physical
-contacts and a complete in-game save/load still need native acceptance.
-
-Run `python3 scripts/check-cooler-assets.py` from the repository root to check exported geometry,
+Run `python3 mods/wing-walker/tools/check-cooler-assets.py` from the repository root to check exported geometry,
 proxy bounds, texture budgets and one-sided surface coverage; add `--json` for measured counts and
-ray hits. The checker also verifies the closed lid shell/foil seam. Release packages run the same check.
+ray hits. The checker also verifies the closed lid shell/foil seam. `tools/check-stage.py` runs the same check on
+the release package.
+
+The editor's part icon shows only the gold lining: KSA's icon keeps the last `PartModel` of each sub-part, and the
+cooler has three per sub-part (shell, trim, foil). See [overview](overview.md), "Editor category and part icons".

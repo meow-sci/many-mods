@@ -30,7 +30,7 @@ Current baseline: **2026.12.7.6067**, previous **2026.11.25.5949**. Review, fixe
 | pebbles.lib | Borrows `GroundClutterRenderer.PlanetSparseTextures[body]` (5973-5977); `ShaderKeys` transpiler gives source-colour variants their own 6033 shader-cache key |
 | hot-pursuit.lib | `FitToGame` fits feed sizes inside the main viewport (`ViewportEx.FitWithin`, 6021) |
 | blinky.lib | No re-ignite while 6054 control authority is `AttitudeOnly`/`UploadedBurnsOnly` |
-| beverage-cooler / beverage-cooler.native-tests | `MaxMeals="12"` keeps 12 meals after the 5991 meal-density change; the native test reads it from the decoded template |
+| Beverage Cooler (since moved to Wing Walker) | `MaxMeals="12"` keeps 12 meals after the 5991 meal-density change; the native test reads it from the decoded template |
 | ksa-upgrade.tests | `Ksa6067Checks` real-DLL seam pins (fails at the first check against 5949) |
 
 Sidecar IDs/versions are unchanged. The build has 0 warnings and all 22 game-free suites of the time passed
@@ -492,39 +492,11 @@ Global ImGui theme manager. Provides a theme picker and a full style editor that
 
 ## Kitten Spawning & Customization Mods
 
-### [beverage-cooler](../beverage-cooler) — bundled native assets
-
-Asset-only Beverage Cooler part with Red/Stainless Steel cosmetic variants, custom GLB/PBR art,
-native Actuate lid animation and a shared moving lid collider. A 30 L native Habitat locker holds
-12 meals+2 CO₂ scrubber canisters; editor tags are Unscience Supplies, Life Support and Structural.
-Native passage rules determine crew access. KSA owns the selected
-variant, consumables, fractional consumption and lid current/goal in normal saves; no C# host,
-ISubmod or sidecar. Unscience packages XML, mesh, animation and textures; editable Art stays in source.
-[Integration](scope/beverage-cooler.md) · [save acceptance](plans/saves-acceptance.md#beverage-cooler).
-Globally unique native PartModel keys prevent body/lid and Red/Stainless mesh/material aliasing;
-the native cache regression covers model identity and exact render-template bindings.
-Runtime art uses 710 visible triangles/1,360 exported vertices, 112 picking triangles/192 vertices
-and nine 128px maps. The standard-library [`check-cooler-assets.py`](../tools/check-cooler-assets.py)
-validates actual GLB index/vertex data, eight single-primitive meshes, identity nodes, visible
-attributes, proxy bounds, twelve cache keys, PNG dimensions and native Core foil bindings. Its
-surface helper checks actual front-facing ray coverage and the closed lid seam. Budgets:
-1,000 visible triangles/2,000 vertices, 120 picking triangles/192 vertices and 128px texture edges;
-`check-dist.py` runs it on packaged assets. Native frame-time effects still require profiling;
-all durable identities and mechanics are unchanged.
-Tub and lid-underside foil use two new mesh IDs/four stateless render keys while preserving every
-existing identity. The 82,236-byte GLB fixes reversed/missing underside coverage without increasing
-the visible triangle count; no Core textures are copied.
-
-### Wing Walker (moved out)
+### Wing Walker and Beverage Cooler (moved out)
 
 Wing Walker is its own top-level mod, [`mods/wing-walker`](../../wing-walker/README.md); unscience no longer ships it.
-
-### [beverage-cooler.native-tests](../beverage-cooler.native-tests)
-
-Runs the supplied KSA XML prepass/deserializer on `BeverageCooler.xml`: native variant-family rules,
-inherited mechanics/stable animation slots, supply capacities, native PartInstance module-state
-serialization for both variants and the `PartModel.Get` cache regression. Split out of Wing Walker's
-former native harness; needs game-shipped managed dependencies, so it is not in CI.
+The Beverage Cooler part followed on 2026-12-11, with its art, native checks and scenario
+([page](../../wing-walker/docs/beverage-cooler.md)). unscience ships no part definitions of its own.
 
 ### [doh](../doh) / [doh.lib](../doh.lib)
 Programmatic kitten spawning, preferred single names or numbered batch prefixes, character selection,

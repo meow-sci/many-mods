@@ -1,7 +1,7 @@
 ---
 type: Touchpoint Map
 title: wing-walker game touchpoints
-description: Wing Walker adds two native external crew parts (XML) and six Harmony patches that render riders of non-controlled and editor craft, pose them (helmet, standing idle) and keep editor copies from duplicating crew; its riskiest seam is the exact-signature patch set on IVASeat/KittenRenderable, where one missing overload rolls back every patch.
+description: Wing Walker adds two native external crew parts and the Beverage Cooler supplies part (XML) and six Harmony patches that render riders of non-controlled and editor craft, pose them (helmet, standing idle) and keep editor copies from duplicating crew; its riskiest seam is the exact-signature patch set on IVASeat/KittenRenderable, where one missing overload rolls back every patch.
 tags: [ksa, upgrade, wing-walker, renderer, iva, crew, eva, parts, editor, content, lifecycle]
 resource: ../../../mods/wing-walker/
 verified_build: 2026.12.7.6067
@@ -17,7 +17,8 @@ Wing Walker ships `WingWalker.xml` (parts `Unscience_WingWalker_Seated` / `_Stan
 Harmony patches submit native `KittenRenderable`s for external seats on vessels the game does not draw crew for
 (non-controlled craft, editor trees), force helmet and helmet ears, swap the standing mount to the ground idle,
 raise the standing model origin, and unassign external crew before editor selection, grab, gizmo and copy.
-KSA owns all saved state; there is no sidecar.
+It also ships `BeverageCooler.xml` (`Unscience_Cooler_Red` / `_StainlessSteel`, from unscience since 2026-12-11), an
+asset-only supplies locker with an animated lid. KSA owns all saved state; there is no sidecar.
 
 Failure modes: `WingWalkerPatches.Apply` resolves every target with an exact `Type[]` and five private
 `KittenRenderable` fields by name and type, and any miss throws, rolls back every patch and logs the error (the
@@ -38,24 +39,25 @@ game's own avatar routing.
 dotnet build mods/wing-walker/WingWalker.slnx -c Release
 dotnet run -c Release --no-build --project mods/wing-walker/tests/WingWalker.Tests/WingWalker.Tests.csproj
 # real KSA.dll signatures, five fields, XML through the native content pipeline, Habitat.ComputeFullLoad,
-# BoneAnimRuntime; needs the game-shipped managed deps (same build as current/)
+# BoneAnimRuntime, the cooler's variants, animation, model cache and saves; needs the game-shipped managed deps (same build as current/)
 KSA_EXTRA_DLL_DIRS="C:/Program Files/Ahwoo/Games/Kitten Space Agency" \
   dotnet run -c Release --no-build --project mods/wing-walker/tests/WingWalker.NativeTests/WingWalker.NativeTests.csproj
 python tools/release/validate-stage.py artifacts/stage/wing-walker --mod-id wing-walker --project mods/wing-walker/WingWalker.csproj
 python mods/wing-walker/tools/check-stage.py artifacts/stage/wing-walker
 python mods/wing-walker/tools/check-chair-assets.py
+python mods/wing-walker/tools/check-cooler-assets.py
 
 # which coupled game files moved
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
 for f in IVASeat KittenRenderable AnimatedRenderable StaticMeshRenderable CharacterAvatar CatEarAnim CatConditionAnim \
          KittenEva EVADoor Vehicle PartCloner VehicleEditor SuperMeshRenderSystem Program Habitat HabitatTemplate \
-         ViewportType ViewportEx Universe; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
+         ViewportType ViewportEx Universe KeyframeAnimationModule KeyframeAnimationData VariantFamilyCheck PartModel; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 rg -n 'UpdateSeatedRenderable|UpdateSeatedCrewRenderData|ExcludedFromViewport|ClearBuckets\(' $N/Program.cs $N/Vehicle.cs
 diff ../ksa-game-assemblies_prev/current/Content/Core/CoreSurfacesBAssets.xml ../ksa-game-assemblies/current/Content/Core/CoreSurfacesBAssets.xml
 
 # in game (one game at a time): mods/wing-walker/docs/game-tests.md
 harness/ksa-agent --mod wing-walker launch --build
-for s in smoke riders probe supplies boarding editor saves; do harness/ksa-agent --mod wing-walker run $s; done
+for s in smoke riders probe supplies boarding editor saves cooler; do harness/ksa-agent --mod wing-walker run $s; done
 harness/ksa-agent logs   # want "wing-walker: helmeted external crew and immediate standing posture ready"
 ```
 
@@ -102,6 +104,11 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | `assets/WingWalker.xml` (`Tank` `SphericalTank`, `RoleAffinity` `Air` / `Water`, `Material Ref="Aluminum.2014" Phase="Solid"`) | `Tank` template, `ConsumerRole` enum, `Content/Core/Materials.xml` | xml-schema / content-id | `decomp/KSA/Tank.cs`, `decomp/KSA/TankGeometry.cs`, `decomp/KSA/ConsumerRole.cs` | crash (content error) / silent-inert | medium |
 | `assets/WingWalker.xml` (`Collider` boxes, `InertMasses CustomMass`, `Connector SurfaceMount ToSurface`, Standing `Modify="Extend/Patch/Replace"`) | collider, mass and connector templates; `Modify` inheritance | xml-schema | `decomp/KSA/ColliderModule.cs`, `decomp/KSA/Part.cs`, content pre-pass | crash (content error) | medium |
 | `assets/WingWalker.xml` part and subpart ids | `Unscience_WingWalker_Seated/_Standing`, six subpart keys in order (Chair, Headrest, Runners, Base, EvaDoor, then the appended ChairFrame); the sub-part list is built from the template and saved module data is applied by position (`PartTree` deserialize, `Math.Min` of saved and template counts), so new slots go last | content-id | saved craft and scenes; `decomp/KSA/PartTree.cs` (deserialize), `decomp/KSA/Part.cs` (ctor builds `SubPartInstances`) | save-format | high |
+| `assets/BeverageCooler.xml` (`Habitat Key="Supplies" MaxMeals="12"`, `StorageVolume 0.03`, `PassesSurfaceAttachments`) | `HabitatTemplate`, `Habitat.ComputeFullLoad` (5991 packs meals 10x denser: 128 without the cap) | xml-schema | `decomp/KSA/HabitatTemplate.cs`, `decomp/KSA/Habitat.cs`, `decomp/KSA/HabitatZone.Build.cs` | silent-inert (supplies, wet mass) | medium |
+| `assets/BeverageCooler.xml` (`Variants`, the steel part's `Modify="Extend/Patch"` sub-parts) | `PartTemplate.VariantRefs`, `VariantFamilyCheck.Run`: finishes may differ only in render sub-parts and share `Unscience_Cooler_LidCollision` | xml-schema | `decomp/KSA/PartTemplate.cs`, `decomp/KSA/VariantFamilyCheck.cs` | crash (content error) | medium |
+| `assets/BeverageCooler.xml` (`KeyframeAnimationModule Key="LidAnimation" ShowDeployRetract="false"`) + `assets/Animations/BeverageCooler_Lid.glb` | first GLB clip; animated `Hinge` ancestor of the unanimated `Lid` and `LidCollider` nodes, bound by sub-part key; `ShowContextMenu`'s Actuate slider writes `TimeGoal` | xml-schema / native | `decomp/KSA/KeyframeAnimationModule.cs`, `decomp/KSA/KeyframeAnimationData.cs` | silent-inert (lid does not move) | medium |
+| `assets/BeverageCooler.xml` part ids, `Supplies` / `LidAnimation` keys, sub-part order `Body`, `Lid`, `LidCollider` | native `HabitatData` / `KeyframeAnimationData` save records, sub-part data by position | content-id | saved craft and scenes; `decomp/KSA/Part.cs`, `decomp/KSA/PartTree.cs` | save-format | high |
+| `src/Game/AgentCommands.cs:Cooler` | `Habitat.ComputeFullLoad/CountMeals/CountCanisters`, `KeyframeAnimationModule.TimeGoal`, `Shared.Duration`, `State.TimeCurrent/DeploymentState` through `PartTree.States.TryGetTypeList` | typed-call | `decomp/KSA/Habitat.cs`, `decomp/KSA/KeyframeAnimationModule.cs` | compile | low |
 
 ## Editor
 
@@ -117,7 +124,8 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `assets/WingWalker.xml` (`ChairFrameModel` in sub-part `Unscience_WingWalker_ChairFrame`) + `assets/Meshes/WingWalker_BeachChair.glb` UVs U=0.495-0.605 / V=0.39-0.49 | `CoreSurfacesB_Material` and its atlas island (wrinkled foil of `CoreSurfacesB_Subpart_TrussFFoilA`) | content-id | `Content/Core/CoreSurfacesBAssets.xml`, CoreSurfacesB atlas textures | wrong-draw (frame samples the wrong atlas region) | high |
-| `assets/WingWalker.xml` (own `EditorTagDef Id="Wing Walker" FaceSnapBlacklist="true"`, the parts' only tag; no `Capsules` since 2026-12-11) | `EditorTagDefinition` attributes/flags, `FillCategories` (every tag without `NotaCategory` is a category, sorted), `VehicleEditor` parts column (`CategoryHasRootPart` greys it on an empty craft), `FaceSnapping` (`FaceSnapBlacklist`) | xml-schema | `decomp/KSA/EditorTagDefinition.cs`, `decomp/KSA/VehicleEditor.cs`, `Content/Core/CoreEditorTagsGameData.xml` (stock flags to compare) | crash (content error) / parts missing from the editor / mount face-snaps | low |
+| `assets/BeverageCooler.xml` (twelve `PartModel` keys, `CoreSurfacesB_Material` lining, same atlas island) | `PartModel.Get` caches process-wide by component key alone, so every mesh/material pair has its own key; CCW back-face culling decides what of the tub and lid is seen | content-id / native | `decomp/KSA/PartModel.cs`, `decomp/KSA/PartModelRenderer.cs`, `Content/Core/CoreSurfacesBAssets.xml` | wrong-draw (wrong finish, see-through lid) | high |
+| `assets/WingWalker.xml` (own `EditorTagDef Id="Wing Walker" FaceSnapBlacklist="true"`, the only tag of every part, `BeverageCooler.xml`'s too; no `Capsules` since 2026-12-11) | `EditorTagDefinition` attributes/flags, `FillCategories` (every tag without `NotaCategory` is a category, sorted), `VehicleEditor` parts column (`CategoryHasRootPart` greys it on an empty craft), `FaceSnapping` (`FaceSnapBlacklist`) | xml-schema | `decomp/KSA/EditorTagDefinition.cs`, `decomp/KSA/VehicleEditor.cs`, `Content/Core/CoreEditorTagsGameData.xml` (stock flags to compare) | crash (content error) / parts missing from the editor / mount face-snaps | low |
 | `assets/WingWalker.xml` (`ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708"`, Standing its own `Y="-0.7854" Z="1.1345"`; one `PartModel` per sub-part) | part icon: `ThumbnailCreator.AddPart` makes one `ThumbnailPart` per sub-part whose ctor keeps only the **last** `PartModelModule` (a second model hides the first); `MoveRootPart` turns by `ThumbnailRotation` (`QuaternionEx.CreateFromXyzRadians`, X first) then `BaseRotation`, `ViewRotation`; `ThumbnailDynamic` spins the same | xml-schema / native | `decomp/KSA.Rendering/ThumbnailCreator.cs`, `decomp/KSA.Rendering.Thumbnails/ThumbnailPart.cs`, `ThumbnailDynamic.cs`, `decomp/KSA/PartTemplate.cs` (`ThumbnailRotation`), `decomp/KSA/QuaternionEx.cs` | wrong-draw (icon lies on its side or misses the cloth) | medium |
 | `assets/WingWalker.xml` (`MeshAtlas`, `Texture Category="Vessel"`, `PbrMaterial` Diffuse/Normal/AoRoughMetal, `PartModel` Internal/RayTracing, `MeshView`) | mesh atlas loader (6043 skips `_Col*` names; Wing Walker meshes are `Unscience_WingWalker_*`, picking twins `_VM`), texture and PBR material schema | xml-schema | `decomp/KSA/MeshAtlasFileReference.cs`, `decomp/KSA/TextureReference.cs`, `decomp/KSA/PartModel.cs` | crash / wrong-draw | medium |
 | `assets/Meshes/*.glb` | atlas reads mesh names and vertices, ignores node transforms (art exported in +X-forward/-Z-up part space); `Part.RayCastEgoSubPart` scans `MeshView` triangles | native | `decomp/KSA/MeshAtlasFileReference.cs`, `decomp/KSA/Part.cs`, `decomp/KSA/Ray.cs` | wrong-draw / picking | medium |
@@ -159,7 +167,7 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 
 Scenarios in `mods/wing-walker/tests/game/scenarios/`, the test designs and the `wingwalker.*` commands are described
 in `mods/wing-walker/docs/game-tests.md`. The wing-walker harness layer turns on `graphics.vesselCubemapReflections`
-for the probe items. All seven passed on 6067 (2026-12-11).
+for the probe items. All eight passed on 6067 (2026-12-11).
 
 * **Log and patch install** — **smoke**.
   * Want: `wing-walker: helmeted external crew and immediate standing posture ready`.
@@ -197,6 +205,12 @@ for the probe items. All seven passed on 6067 (2026-12-11).
   * A fresh External Seat holds four meals and one scrubber canister.
   * A rider-only craft has Full control authority, also with Require Signal on; the empty craft has None.
 * **Save and load** restore seats, posture, crew and consumables natively — **saves**.
+* **Beverage Cooler** — **cooler** (`ww-cooler`, both finishes).
+  * A fresh cooler holds 12 meals and 2 canisters, its computed full load.
+  * The lid opens in 1.2 s; half open, it survives a save and load with the stores.
+  * Matching finishes and a solid foil lining are judged from the pictures.
+  * Choosing a finish in the editor, EVA and cabin access to the stores have no scenario
+    (`mods/wing-walker/docs/plans/BEVERAGE_COOLER.md`).
 
 # Upgrade history
 
@@ -215,6 +229,7 @@ for the probe items. All seven passed on 6067 (2026-12-11).
   and saves 37 steps. They cover editor release and undo, native exact-seat boarding on `ww-pair`, IVA head
   hiding, the save and load round trip, and signal-free control. Still not driven: gizmo-drag, symmetry copy, and
   the `AlreadyAboard` / `NoFreeSeat` refusals.
+  The Beverage Cooler, in unscience at the time, got `MaxMeals="12"` for the same reason.
 * **2026.11.25.5949** (from 5901): no code change; targets, five fields and editor seams unchanged; 5946
   `ClearInvalidSeats` does not evict riders; XML references resolve. Native XML harness could not run then.
 * **2026.11.20.5901** (from 5801): 5810 `PlayAnimation/SetAnimation` gained `bool loop = true` (typed calls kept);

@@ -23,16 +23,8 @@ Unscience is the only distributed mod. `dotnet build` deploys one `unscience/` f
 feature libraries remain separate projects with explicit references. Former standalone hosts are
 retained for development and are not deployed or published. See [distribution](../README.md#distribution).
 
-The release also loads [Beverage Cooler](../beverage-cooler/README.md), asset-only native content:
-Red/Stainless Steel variants, an Actuate lid and a 30 L supplies locker. KSA owns its saved state;
-it adds no toolbox submod or feature assembly. XML, meshes, animation and textures ship together.
-The lid/finish rendering fix needs a KSA restart to clear cached models; existing cooler saves
-retain their template IDs, supplies and actuation state. In-game retesting remains pending.
-The cooler now uses 710 visible triangles, 112 coarse picking triangles and nine 128px maps.
-`tools/check-cooler-assets.py` enforces exported budgets and proxy bounds during distribution
-validation. Saved state and native mechanics are unchanged; frame-time effects still need profiling.
-The tub and lid underside use native Core foil, with corrected one-sided winding and a closed
-shell/foil seam. All twelve model bindings are cache-tested; existing craft/state remain compatible.
+The release ships no part definitions: the Beverage Cooler, its only one, is part of
+[Wing Walker](../../wing-walker/README.md) since 2026-12-11.
 
 A unified supermod that consolidates KSA feature libraries into one window in the game's console style: a searchable list of features on the left, the open feature's page on the right, and an options page that chooses which features are listed.
 
@@ -271,7 +263,7 @@ earlier) moved with it to Spacecat Spiff: see `mods/spacecat-spiff/docs/ksa-6067
 - **Thug Life** sunglasses no longer appear in the wearer's own hull reflections; changing anti-aliasing hides
   them until KSA restarts instead of drawing into an incompatible pass.
 - **Hot Pursuit** camera feeds larger than the game window are scaled down to fit, keeping their aspect.
-- **Beverage Cooler** still holds 12 meals and 2 CO2 canisters (KSA packs meals more densely now).
+- **Beverage Cooler** (now in Wing Walker) still holds 12 meals and 2 CO2 canisters (KSA packs meals more densely now).
 - **Blinky** grids on a probe without signal (Require Signal) stay dark instead of flickering.
 
 Earlier (5949) changes:

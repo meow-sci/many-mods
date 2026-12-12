@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One External Seat with a Beverage Cooler on each side (Red, then Stainless Steel), each hung off the seat by its
+     surface mount. Saved supplies and lids are left out, so both coolers spawn full and closed. No crew in the file. -->
+<VehicleSaveData Id="ww-cooler" ActiveSequence="0">
+  <RootPartRef InstanceOf="Unscience_WingWalker_Seated" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="Unscience_WingWalker_Chair" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Headrest" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Runners" LocalInstanceId="4" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Base" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="Unscience_WingWalker_Door" LocalInstanceId="6" Stage="0" />
+    <PartRef InstanceOf="Unscience_Cooler_Red" LocalInstanceId="11" Stage="0">
+      <Transform>
+        <Position X="0" Y="0.8" Z="0" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="Unscience_Cooler_RedBody" LocalInstanceId="12" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_Cooler_RedLid" LocalInstanceId="13" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_Cooler_LidCollision" LocalInstanceId="14" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="Unscience_Cooler_StainlessSteel" LocalInstanceId="21" Stage="0">
+      <Transform>
+        <Position X="0" Y="-0.8" Z="0" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="Unscience_Cooler_SteelBody" LocalInstanceId="22" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_Cooler_SteelLid" LocalInstanceId="23" Stage="0" />
+      <SubPartRef InstanceOf="Unscience_Cooler_LidCollision" LocalInstanceId="24" Stage="0" />
+    </PartRef>
+  </RootPartRef>
+</VehicleSaveData>

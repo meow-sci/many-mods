@@ -1,7 +1,7 @@
 # Wing Walker
 
 Native **External Seat** and **Standing Mount** parts for Kitten Space Agency: put kittens on the outside
-of any vessel. Mod id `wing-walker`; releases are tagged `wing-walker-1.N.0`. Requires StarMap 0.5 or later.
+of any vessel, with a **Beverage Cooler** for their supplies. Mod id `wing-walker`; releases are tagged `wing-walker-1.N.0`. Requires StarMap 0.5 or later.
 
 ## Moved out of unscience
 
@@ -16,6 +16,10 @@ mod, and unscience no longer contains it. What changes for players:
   under unscience's folder, so there is nothing to migrate.
 - **The information panel moved** from a section of the Unscience Toolbox (F11) to its own window, opened from
   the game's **Mods** menu (**Wing Walker: Info**). F11 still opens the unscience toolbox only.
+- **The Beverage Cooler moved here too** (2026-12-11, after the seats). The same rule applies: update unscience and
+  Wing Walker together. An older unscience beside this version defines the cooler twice, and a newer unscience
+  without Wing Walker leaves craft with a cooler missing that part. Its part IDs (`Unscience_Cooler_Red`,
+  `Unscience_Cooler_StainlessSteel`), supplies and lid state are unchanged.
 - unscience's saved toolbox layout may keep a harmless, unused "Wing Walker" header entry.
 
 ## Use
@@ -34,6 +38,13 @@ gizmo move unassigns its kitten; selecting a parent includes external mounts bel
 and copying clear external-seat crew before cloning, so kitten names are never duplicated by
 those operations. Reassign each kitten after placement. Stock seats and unrelated mounts are
 unchanged; the native editor records the crew change for history and saves.
+
+### Beverage Cooler
+
+A surface-mounted supplies locker in **Red** or **Stainless Steel** (the editor's variant control), also in the
+**Wing Walker** category. It holds 12 meals and 2 CO₂ scrubber canisters, and the part's **Actuate** slider opens the
+lid. A cabin reaches it only through a habitat passage; a kitten on EVA can take supplies within 2 m. KSA saves the
+finish, the supplies and the lid. [More](docs/beverage-cooler.md).
 
 ## Parts and art
 
@@ -67,6 +78,6 @@ python3 mods/wing-walker/tools/check-stage.py artifacts/stage/wing-walker
 ```
 
 The Release build writes `artifacts/stage/wing-walker/` and `artifacts/dist/wing-walker-<version>.zip`.
-Run `python3 mods/wing-walker/tools/check-chair-assets.py` after rebuilding the art (`--json` reports
-measurements). The native content checks (`tests/WingWalker.NativeTests`) need game-shipped dependencies
+Run `python3 mods/wing-walker/tools/check-chair-assets.py` or `check-cooler-assets.py` after rebuilding the
+art (`--json` reports measurements). The native content checks (`tests/WingWalker.NativeTests`) need game-shipped dependencies
 and run locally only; see their [README](tests/WingWalker.NativeTests/README.md).

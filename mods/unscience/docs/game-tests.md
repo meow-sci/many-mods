@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing unscience in the game
-description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
+description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
 tags: [testing, harness, scenarios, ksa-agent, validation, ksa-6067]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
@@ -10,7 +10,7 @@ status: verified
 
 # Status
 
-All thirteen scenarios pass in the game on KSA v2026.12.7.6067 (2026-12-11, harness instance `default`, `low`
+All twelve scenarios pass in the game on KSA v2026.12.7.6067 (2026-12-11, harness instance `default`, `low`
 profile, 1920 x 1080, launch ready in about 28 s), the last time with the console-style Toolbox. The first run was
 also the in-game verification of the 6067 upgrade. It found and fixed three mod defects (Hot Pursuit windows, Pebbles never applying, a spurious War Paint startup
 error) and one bridge defect (`unscience.paint`), and pinned the guessed expectations and camera poses.
@@ -29,7 +29,6 @@ error) and one bridge defect (`unscience.paint`), and pinned the guessed expecta
 | `thug-life` | 36/36 | 131 draws, 0 probe skips, 0 target mismatches; glasses on the DOH kitten's helmet and on the capsule |
 | `hot-pursuit` | 53/53 | Square feed fitted, sized and shown 720 x 720; 2:1 feed 1280 x 640; 480 x 270 shown 1:1 |
 | `pebbles` | 27/27 | Grass replaced by a source-colour Box on Earth: 4 types, 77 materials, 5 source-colour materials, 7 shader keys, 3 compiles, no faults; Restore clears it |
-| `cooler` | 5/7 | Both templates MaxMeals 12; the two live steps are optional and fail because no test design carries a cooler |
 
 Log: no exception from the mod, no Harmony failure ("37/37 groups completed ... 0 failed"), no validation line.
 Three lines that look alarming but are not mod faults:
@@ -83,7 +82,6 @@ with a part and a normal instead. Without the harness they are never called.
 | `unscience.doh` | `vehicle`, `count`, `name`, `offset` | `spawned` (`success`, `error`, `warning`, `kittens`, `first`) and every live `kittens` id. Spawned designs have no crew, so the kitten scenarios get their kitten here. |
 | `unscience.hotPursuit` | `mount`, `vehicle`, `point`, `normal`, `rotation`, `translation`, `camera`, `width`, `height`, `remove`, `removeAll` | `error`, `main` (main viewport size), `cameras` (`id`, `vehicle`, `part`, `requested`, `fitted` by `ViewportEx.FitWithin`, `size`, `pending`, `shown` (content size of the camera's stock window, which 6067 draws the picture at), `resizePending`, `open`, `visible`, `status`). |
 | `unscience.pebbles` | `body`, `mesh`, `targets`, `apply`, `restore` | `status`, `faults`, `bodies`, `meshes`, `someMeshes`, `live` (`body`, `status`, `types`, `materials`, `sourceColorMaterials`, `vertices`), `sourceColorKeys`, `sourceColorCompiles`. |
-| `unscience.cooler` | `vehicle` | `templates` (both variants: `maxMeals`, `passesSurfaceAttachments`) and `live` cooler habitats (`vehicle`, `part`, `maxMeals`, `fullLoadMeals`, `fullLoadCanisters`). |
 
 Counters (`ignitions`, `draws`, `probeSkips`, `sourceColorKeys`, compiled files) count since game start; the filter's
 reset with `unscience.filter {"reset": true}`.
@@ -104,16 +102,14 @@ reset with `unscience.filter {"reset": true}`.
 | `thug-life` | Thug Life | Animated pair on a DOH kitten and a pair on the capsule drawn with no target mismatch; pictures face and UI. | ~20 s |
 | `hot-pursuit` | Hot Pursuit feed fit | In a 1280 x 720 window a 2048 x 2048 feed is fitted inside the main viewport, square; 2048 x 1024 fitted; 480 x 270 untouched; each window's content (`shown`) is the feed's size, so the picture is not stretched; the game survives. | ~20 s |
 | `pebbles` | Pebbles colour clutter | A stock Box with the source-colour material replaces Earth's Grass (the only Earth ecotype without colliders within the snap-to-mesh reach; Tree, SmallTree and Shrub are refused): live record with source-colour materials, Pebbles' own shader key used and compiled, no faults; Restore removes it. | ~30 s |
-| `cooler` | Cooler 12 meals | Both variants' template MaxMeals 12; a live cooler's full load of 12 meals when one is in the scene (optional steps). | < 2 s |
 
 Iron Man's gauge scenario moved with Iron Man to Spacecat Spiff (`mods/spacecat-spiff/tests/game/`).
+The `cooler` scenario moved with the Beverage Cooler to Wing Walker (`mods/wing-walker/tests/game/`).
 
 # Not scriptable yet, and why
 
 * **Blinky plumes**: `simple-capsule-1` carries no engine propellant, and moles added to its tank's `TankData`
   did not load (see Status); a fuelled design saved from the editor would let `render-filter` show plumes.
-* **Cooler at full load in a vessel**: same reason (no design carries a cooler); the template check runs, the live
-  checks are optional until a `unscience-cooler-1` design exists.
 * **Thug Life in the wearer's own reflection**: needs the vessel cubemap reflections setting on; `probeSkips` is
   logged, not asserted.
 * **Thug Life MSAA toggle** (one log line, no validation error): changing MSAA rebuilds the renderer through the
@@ -128,7 +124,8 @@ Iron Man's gauge scenario moved with Iron Man to Spacecat Spiff (`mods/spacecat-
 
 # History
 
-* **2026-12-11, console-style Toolbox**: new `dropdowns` and `pages`, `panels` on the page tour; all thirteen pass.
+* **2026-12-11, console-style Toolbox**: new `dropdowns` and `pages`, `panels` on the page tour; all thirteen passed.
+* **2026-12-11, Beverage Cooler**: `cooler` left with the part for Wing Walker; twelve scenarios remain.
   `dropdowns` found a list low in the window leaving the game window (an OS window of its own with ImGui viewports);
   the list is now shortened to fit. Looking through the pages found Pyro refusing every plume (unknown template).
   A scenario may leave the interface hidden: `ui.set {"visible": true}` before working one by hand.
