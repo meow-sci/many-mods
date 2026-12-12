@@ -15,6 +15,7 @@ harness) is in [../../../docs/index.md](../../../docs/index.md); agent rules for
 ## Design
 
 * [The part](part.md) - Axes, names and pivots shared with the art, size against weight, buoyancy, colliders, connector, control, antenna and power numbers, lights and the icon.
+* [The model and its textures](art.md) - Where the shape comes from, how the scripts build the model, textures, meshes and hulls, the rules KSA sets for them, and how to check a change.
 * [Steering](steering.md) - What a dish points at, the modes, the limit, the motors, the flight stow rule, when poses and colliders are refreshed, the editor, and what a save keeps.
 
 ## Validation and upgrades

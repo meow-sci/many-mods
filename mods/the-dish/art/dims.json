@@ -1,0 +1,399 @@
+{
+ "units": "metres, +Z up, tower base centre at origin, dish at zenith",
+ "trackHeight": 10.95,
+ "elevationAxisHeight": 21.4,
+ "azimuthAxis": {
+  "object": "TheDish_AzimuthAxis",
+  "position": [
+   0,
+   0,
+   10.95
+  ],
+  "axis": [
+   0,
+   0,
+   1
+  ]
+ },
+ "elevationAxis": {
+  "object": "TheDish_ElevationAxis",
+  "position": [
+   0,
+   0,
+   21.4
+  ],
+  "axis": [
+   1,
+   0,
+   0
+  ],
+  "note": "positive rotation tips the dish toward -Y; zenith angle 0..60 deg"
+ },
+ "key": {
+  "dishDiameter": 64.0,
+  "focalLength": 26.24,
+  "dishDepth": 9.756,
+  "vertexHeight": 27.4,
+  "solidSurfaceRadius": 27.0,
+  "panelZoneRadii": [
+   8.5,
+   22.5,
+   27.0
+  ],
+  "towerHeight": 10.7,
+  "azimuthTrackRadius": 5.6896,
+  "hubRadius": 3.45,
+  "elevationRackRadius": 8.3,
+  "tripodFootRadius": 23.0,
+  "tripodLegAnglesDeg": [
+   -90.0,
+   30.0,
+   150.0
+  ],
+  "focusHeight": 53.64,
+  "cabinTop": 56.3,
+  "derrickTip": 58.599999999999994,
+  "ribs": 30,
+  "reflectorUvSpan": 54.8
+ },
+ "extentsRelativeToElevationAxis": {
+  "hubCylinder": {
+   "radius": 3.45,
+   "zMin": 0.55,
+   "zMax": 5.65,
+   "axis": "Z (dish axis) through the elevation axis centre"
+  },
+  "hubCone": {
+   "r0": 3.45,
+   "z0": 3.9,
+   "r1": 8.5,
+   "z1": 6.268
+  },
+  "counterweight": {
+   "shape": "annular sector about the elevation axis (X), extruded along X",
+   "xMin": -2.5,
+   "xMax": 2.5,
+   "radiusInner": 0.9,
+   "radiusOuter": 8.31,
+   "angleFromDownDeg": [
+    -47.0,
+    47.0
+   ],
+   "angleNote": "measured from -Z toward +Y at zenith",
+   "slot": {
+    "xMin": -1.8,
+    "xMax": 1.8,
+    "openAnglesDeg": [
+     -47.0,
+     20.0
+    ]
+   },
+   "boundsMin": [
+    -2.5,
+    -5.997,
+    -8.31
+   ],
+   "boundsMax": [
+    2.5,
+    5.997,
+    -0.614
+   ]
+  },
+  "cabin": {
+   "shape": "hexagonal prism about the dish axis (wide faces 4.30 m, narrow 2.00 m)",
+   "cornersXY": [
+    [
+     2.15,
+     2.396
+    ],
+    [
+     -2.15,
+     2.396
+    ],
+    [
+     -3.15,
+     0.664
+    ],
+    [
+     -1.0,
+     -3.06
+    ],
+    [
+     1.0,
+     -3.06
+    ],
+    [
+     3.15,
+     0.664
+    ]
+   ],
+   "zMin": 30.24,
+   "zMax": 34.9,
+   "derrickTipZ": 37.2,
+   "centreToWideFace": 2.396,
+   "centreToNarrowFace": 3.06
+  },
+  "legs": [
+   {
+    "azimuthDeg": -90.0,
+    "foot": [
+     0.0,
+     -23.0,
+     11.59
+    ],
+    "top": [
+     0.0,
+     -3.11,
+     31.7
+    ],
+    "sectionDepth": 1.7,
+    "sectionWidth": 1.15,
+    "lift": true
+   },
+   {
+    "azimuthDeg": 30.0,
+    "foot": [
+     19.919,
+     11.5,
+     11.59
+    ],
+    "top": [
+     2.693,
+     1.555,
+     31.7
+    ],
+    "sectionDepth": 1.7,
+    "sectionWidth": 1.15,
+    "lift": false
+   },
+   {
+    "azimuthDeg": 150.0,
+    "foot": [
+     -19.919,
+     11.5,
+     11.59
+    ],
+    "top": [
+     -2.693,
+     1.555,
+     31.7
+    ],
+    "sectionDepth": 1.7,
+    "sectionWidth": 1.15,
+    "lift": false
+   }
+  ]
+ },
+ "totalTriangles": 204686,
+ "meshes": {
+  "TheDish_Tower": {
+   "triangles": 15278,
+   "vertices": 17669,
+   "degenerateFaces": 0,
+   "boundsMin": [
+    -7.2,
+    -8.25,
+    -0.103
+   ],
+   "boundsMax": [
+    7.2,
+    9.972,
+    20.45
+   ],
+   "uvMin": [
+    0.0008,
+    0.0008
+   ],
+   "uvMax": [
+    0.9992,
+    0.9214
+   ],
+   "uvMetresToUnit": 0.02207,
+   "materials": [
+    "Tower_Render",
+    "Tower_Concrete",
+    "Tower_Track",
+    "Tower_WindowReveal",
+    "Tower_Door",
+    "Tower_Glass",
+    "Tower_GreySteel",
+    "Tower_Blind",
+    "Tower_RedPaint",
+    "Tower_Lamp"
+   ]
+  },
+  "TheDish_Turret": {
+   "triangles": 11060,
+   "vertices": 12010,
+   "degenerateFaces": 0,
+   "boundsMin": [
+    -8.4,
+    -6.962,
+    10.689
+   ],
+   "boundsMax": [
+    8.4,
+    6.78,
+    21.892
+   ],
+   "uvMin": [
+    0.0008,
+    0.0008
+   ],
+   "uvMax": [
+    0.9987,
+    0.4992
+   ],
+   "uvMetresToUnit": 0.0162,
+   "materials": [
+    "Machinery_GreyPlate",
+    "Machinery_Deck",
+    "Machinery_DarkGrey",
+    "Machinery_GearSteel",
+    "Machinery_RedPaint",
+    "Machinery_Lamp",
+    "Machinery_WhiteDoor",
+    "Machinery_DarkRubber"
+   ]
+  },
+  "TheDish_Hub": {
+   "triangles": 7176,
+   "vertices": 10342,
+   "degenerateFaces": 0,
+   "boundsMin": [
+    -8.5,
+    -8.5,
+    13.09
+   ],
+   "boundsMax": [
+    8.5,
+    8.5,
+    27.968
+   ],
+   "uvMin": [
+    0.0008,
+    0.5008
+   ],
+   "uvMax": [
+    0.9931,
+    0.9992
+   ],
+   "uvMetresToUnit": 0.01896,
+   "materials": [
+    "Machinery_GreyPlate",
+    "Machinery_WhiteDoor",
+    "Machinery_GearSteel",
+    "Machinery_SlotDark",
+    "Machinery_DarkRubber",
+    "Machinery_CreamPlate",
+    "Machinery_DarkGrey",
+    "Machinery_Deck",
+    "Machinery_RedPaint"
+   ]
+  },
+  "TheDish_Reflector": {
+   "triangles": 69924,
+   "vertices": 63562,
+   "degenerateFaces": 0,
+   "boundsMin": [
+    -27.016,
+    -27.016,
+    27.35
+   ],
+   "boundsMax": [
+    27.016,
+    27.016,
+    34.381
+   ],
+   "uvMin": [
+    0.0046,
+    0.0046
+   ],
+   "uvMax": [
+    0.9928,
+    0.9928
+   ],
+   "uvMetresToUnit": 0.02292,
+   "materials": [
+    "Reflector_SolidPanel",
+    "Reflector_BackSolid",
+    "Reflector_Perforated70s",
+    "Reflector_Back70s",
+    "Reflector_Perforated2003",
+    "Reflector_Back2003",
+    "Reflector_Stiffener",
+    "Reflector_Hatch",
+    "Reflector_Equipment",
+    "Reflector_Mat"
+   ]
+  },
+  "TheDish_BackStructure": {
+   "triangles": 90100,
+   "vertices": 68186,
+   "degenerateFaces": 0,
+   "boundsMin": [
+    -32.147,
+    -32.147,
+    21.856
+   ],
+   "boundsMax": [
+    32.147,
+    32.147,
+    39.756
+   ],
+   "uvMin": [
+    0.0001,
+    -8.02
+   ],
+   "uvMax": [
+    50.819,
+    9.464
+   ],
+   "uvMetresToUnit": null,
+   "materials": [
+    "Steel_Tube",
+    "Steel_Plate",
+    "Steel_Mesh",
+    "Steel_WhiteTray",
+    "Steel_DarkCable",
+    "Steel_Grating",
+    "Steel_Lamp"
+   ]
+  },
+  "TheDish_FocusCabin": {
+   "triangles": 11148,
+   "vertices": 9943,
+   "degenerateFaces": 0,
+   "boundsMin": [
+    -20.501,
+    -23.412,
+    31.395
+   ],
+   "boundsMax": [
+    20.501,
+    12.096,
+    58.8
+   ],
+   "uvMin": [
+    0.0008,
+    0.0008
+   ],
+   "uvMax": [
+    0.9963,
+    0.4172
+   ],
+   "uvMetresToUnit": 0.03328,
+   "materials": [
+    "Cabin_WhitePaint",
+    "Cabin_Seam",
+    "Cabin_FeedWindow",
+    "Cabin_GreySteel",
+    "Cabin_RedLight",
+    "Cabin_Lattice",
+    "Cabin_DarkTray",
+    "Cabin_DarkGlass",
+    "Cabin_Grating"
+   ]
+  }
+ }
+}
