@@ -1,6 +1,6 @@
 {
   "name": "comms",
-  "description": "The Dish as an antenna: a stock ground station's range (1.67 AU to a station), connected on the pad with nothing to point at, connected and tracking the station from 36,000 km up, pointed as low as the mount goes when the station is below its limit, and relaying: a probe behind Luna links home through the dish, which points at it, and the relay draws 20 kW from its battery. About 2 minutes.",
+  "description": "The Dish as an antenna: four times the 2 m one's range (6.68 AU to a station), connected on the pad with nothing to point at, connected and tracking the station from 36,000 km up, pointed as low as the mount goes when the station is below its limit, and relaying: a probe behind Luna links home through the dish, which points at it, and the relay draws 20 kW from its battery. About 2 minutes.",
   "steps": [
     {"call": "ui.pointer", "params": {"down": false}},
     {"call": "time.set", "params": {"speed": 1}},
@@ -14,7 +14,7 @@
     {"call": "thedish.state", "params": {"vehicle": "dish-alone"}, "save": "d"},
     {"expect": {"path": "d.dishes.0.link.status", "equals": "Connected"}},
     {"expect": {"path": "d.dishes.0.link.hops", "equals": 1}},
-    {"expect": {"path": "d.dishes.0.link.range", "min": 249000000000.0, "max": 251000000000.0}},
+    {"expect": {"path": "d.dishes.0.link.range", "min": 999000000000.0, "max": 1001000000000.0}},
     {"log": "36,000 km up, nose down: the station is overhead for the dish"},
     {"call": "vehicle.place", "params": {"id": "dish-alone", "body": "Earth", "latitude": 10, "longitude": -70, "altitude": 36000000.0, "attitude": "down", "hold": "state"}},
     {"call": "time.advance", "params": {"seconds": 35, "speed": 5}},
@@ -60,6 +60,8 @@
     {"expect": {"path": "e.dishes.0.battery.fraction", "min": 0.97, "max": 0.9999}},
     {"call": "vehicle.release", "params": {"all": true}},
     {"call": "vehicle.destroy", "params": {"id": "relay-probe"}},
+    {"log": "left there it would relay for small's probe too"},
+    {"call": "vehicle.destroy", "params": {"id": "dish-alone"}},
     {"call": "vehicle.protect", "params": {"enabled": false}},
     {"call": "time.set", "params": {"speed": 1}}
   ]

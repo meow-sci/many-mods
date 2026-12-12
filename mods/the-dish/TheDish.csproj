@@ -25,6 +25,8 @@
     <ModContent Include="assets/TheDish.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
+    <!-- The craft behind the window's editor button is the very one the game tests fly (tools/make-test-vehicles.py). -->
+    <ModContent Include="tests/game/vehicles/parkes-flyer/vehicle.xml" ModPath="Vehicles/OrbitalParkes.xml" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core;BepuUtilities" />
   </ItemGroup>
   <!-- Shared as source (docs/shared-code.md): the console-style window helpers and the rows in the game's profiler. -->

@@ -17,6 +17,11 @@ namespace MeowSci.TheDish.Ui;
 internal sealed class DishWindow
 {
     internal const string Signature = "MSC-DSH";
+    internal const string EditorButton = "Make a Orbital Parkes in Editor";
+
+    private const string EditorTip = "The big one with engines and solar panels, ready to launch. Straight up at 70 m/s, "
+        + "lean over from 25 km, second sequence at 45 km, the four Sea engines off at 125 t.";
+
     private const long TextMilliseconds = 250;
 
     internal static readonly string[] ModeLabels = ["Track", "Stow", "Manual"];
@@ -75,7 +80,8 @@ internal sealed class DishWindow
             try
             {
                 if (_selected is { } dish) DrawDish(dish);
-                else ConsoleUi.Hint("No dish in this universe. Sad.");
+                else ConsoleUi.Hint(Program.IsEditorOpen ? "Dishes wake up on the launch pad." : "No dish in this universe. Sad.");
+                DrawEditorButton();
                 _fit.MeasureBody();
             }
             finally
@@ -174,6 +180,15 @@ internal sealed class DishWindow
         ConsoleUi.Readout("Range used", _range);
         ConsoleUi.Readout("Relaying for", _relaying);
         ConsoleUi.Readout("Battery", _battery);
+    }
+
+    private void DrawEditorButton()
+    {
+        ConsoleUi.Section("Space program");
+        if (ConsoleUi.Button(EditorButton, ConsoleUi.FullWidth, id: "the-dish-orbital", enabled: OrbitalParkes.CanOpen,
+                tip: EditorTip) && OrbitalParkes.OpenInEditor())
+            Visible = false; // it would hang in front of the craft
+        Track("OrbitalParkes");
     }
 
     private void DrawManual(Dish dish)

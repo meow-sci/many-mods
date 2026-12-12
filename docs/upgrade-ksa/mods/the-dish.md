@@ -43,7 +43,8 @@ rg -n -A9 'void DrawTextWidget\(string' $N/ImGuiHelper.cs  # still one SameLine;
 rg -n 'TakeOffRails|AnyAnimating' $N                    # how parked craft are woken
 
 harness/ksa-agent --mod the-dish launch --build
-for s in smoke steering pair bowl comms launch small profiler; do harness/ksa-agent --mod the-dish run $s; done
+for s in smoke steering pair bowl comms launch flyer editor small profiler; do harness/ksa-agent --mod the-dish run $s; done
+python3 mods/the-dish/tools/fly-to-orbit.py .harness/instances/the-dish
 ```
 
 # Touchpoints
@@ -73,13 +74,16 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Game/DishController.cs:ChooseTarget`, `LinkReadout.cs` | `Vehicle.Signal` (`Status`, `Hops`, `Via`, `Occluder`), `CommsNetwork.PathHome` / `RelayingFor` / `Explain`, `CommsHop` (`FromEcl`, `ToEcl`, `Distance`, `Range`, `ToVehicle`, `ToStation`), `Antenna.RangePowerMeters` / `RelayConsumed`, `Universe.Rules.RequireSignal` | typed-call | `decomp/KSA/CommsNetwork.cs`, `CommsSignal.cs`, `Antenna.cs` | compile | medium |
-| `assets/TheDish.xml` (`Antenna`, `Avionics`, `Control`) | `RangePower Km="250000000"` is the stock ground station's value | xml-schema | `Content/Core/CommsRules.xml` and the stock antenna parts | range text and balance drift | low |
+| `assets/TheDish.xml` (`Antenna`, `Avionics`, `Control`) | `RangePower Km="250000000"` on the 2 m part is the stock ground station's value, the full-size part's is 16 times it; link range is the root of the product (`Antenna.ComputeRange`) | xml-schema | `Content/Core/CommsRules.xml` and the stock antenna parts | range text and balance drift | low |
 
 ## Part content and inheritance
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `assets/TheDish.xml` | `MeshAtlas` (render and host-only collision glb, `_VM` and `_ColMesh_` naming), `Texture`, `PbrMaterial`, `PartModel`, `MeshView`, `Collider` / `ConvexHull`, `EditorTagDef` (`RootPartWhitelist`, `FaceSnapBlacklist`), `Connector`, `ThumbnailRotation`, `CustomMass` / `MassSpecificInertia`, `CrashTolerance`, `Battery`, `PowerConsumer` (`LightSwitch`), `RadiationShield` | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `SubPartTemplate.cs`, `MeshAtlasFileReference.cs`, `Content/Core/*GameData.xml` | content errors at load, part missing | high |
+| `assets/TheDish.xml` (the full-size part's `Tank`, connector `Capabilities` and `Capsules` tag) | `ConicalTank` / `TankGeometry.ComputeConicalTank` (adds its walls' mass to the part's; `tools/mass-model.py` repeats it), Core's doubled radii, `BulkFluid` connectors, contents chosen by the engines that reach the tank, `EditorTagDef` `FaceSnapTargetWhitelist` | xml-schema, content-id | `decomp/KSA/ConicalTankTemplate.cs`, `TankGeometry.cs`, `MassGeometry.cs`, `Tank.cs`, `Content/Core/CoreFuelTankAGameData.xml` (if its "true geometric radius" doubling goes, ours goes) | part too heavy or light, tank empty or off scale, no solar panels on the tower | medium |
+| `src/Game/OrbitalParkes.cs` | The steps of `VehicleLaunchMenu.OpenInEditor` (`Program.Editor`, `EditorFlag`, `LaunchMenuFlag`, `ControlledVehicle`, `new VehicleEditor(..., newVehicle: true)`, `VehicleEditor.LoadVehicle`, `EditingSpace.Id`) and of `UncompressedVehicleSave.Load` (`VehicleSaves.VehicleSerializer`, `VehicleSaveData.OnDataLoad`, `PartInstance.FindMissingParts` / `DropStaleConnectors`, `PartTree.Deserialize`, `ResourceGroupList.RepairCollapsedStages`) | typed-call | `decomp/KSA/VehicleLaunchMenu.cs`, `UncompressedVehicleSave.cs`, `VehicleEditor.cs`, `Program.cs` (`OnFrameEditor`) | compile; alert "could not be loaded" if a stock part or the craft format changes (make the craft again with `tools/make-test-vehicles.py`) | medium |
+| `tools/make-test-vehicles.py` (`parkes-flyer`), `tools/fly-to-orbit.py` | `CoreStructuralA_Prefab_EnginePlate1WDouble3WA` (connector order), `CorePropulsionA_Prefab_EngineA2` / `EngineA3` (thrust, lowest throttle), `CoreElectricalA_Prefab_SolarPanelTrackerMediumV1A`; `FlightComputer.AttitudeFrame` / `AttitudeMode` / `AttitudeTrackTarget` / `CustomAttitudeTarget`, `EngineController.SetIsActive`, `VehicleStructuralLimits` (5 g); tests only | content-id, reflection-string | `Content/Core/CoreStructuralAAssets.xml`, `CorePropulsionAGameData.xml`, `decomp/KSA/FlightComputer.cs`, `VehicleStructuralLimits.cs` | `flyer` or the ascent fails | low |
 | `assets/TheDish.xml` (the 2 m part), `src/Game/Dish.cs:SizeOf` | `<Scale>` on a `SubPart` placement: `Part.ScaleTotal`, `RefreshScale` (colliders, connectors), `MatrixAsmb2ParentAsmb`, bounds. A `CustomMass`, a light's range and intensity and the places are not scaled, so they are written out | xml-schema, typed-call | `decomp/KSA/Part.cs`, `ScaleFactors.cs`, `ColliderModule.cs`, `LightModule.cs` | a 64 m dish with a 2 m part's weight, or lights scaled twice | medium |
 | `assets/TheDish.xml` (`Emissive`) | `PbrMaterial` emissive map, added while `Part.IsLightSwitchedOff` is false; a `HasStatusLight` consumer on the part would recolour it | xml-schema, shader | `decomp/KSA/PartTreeRenderData.cs` (`ComputeOwnerDynamicState`), `Content/Core/Shaders/Mesh/MeshIndirect.frag` | windows dark, tinted or always lit | low |
 | `assets/TheDish.xml` (`Light`) | `LightModule` point lights on the `FocusCabin` and `FocusCabinSmall` sub-parts | xml-schema | `decomp/KSA/LightModule.cs` | wrong-draw | low |
@@ -127,6 +131,8 @@ deploy, robotics or hinge (a stock rotating part would replace the posing), ligh
 * `bowl`: a craft lying in it follows when it tips. `pair`: two on a craft, one scaled.
 * `small`: the 2 m part is 2 m wide, weighs 120 kg and does all of it too.
 * `comms`: it tracks a station and a relayed craft. `launch`: it rides the default rocket and stows itself.
+* `flyer` and `tools/fly-to-orbit.py`: the full-size part flies on its own tank, all the way to orbit with fuel left.
+* `editor`: the button opens the flying Parkes in the vehicle editor and it launches from there.
 * By eye: the editor icon is upright, the red lights and the tower's windows show at night (`beauty`, last picture).
 
 # Upgrade history

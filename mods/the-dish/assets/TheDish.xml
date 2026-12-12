@@ -271,10 +271,12 @@
     </Components>
   </SubPart>
 
-  <!-- 64 m across and 30 t: the real one weighs a thousand tonnes before its tower. CrashTolerance is contact pressure. -->
-  <Part Id="TheDish_Prefab_ParkesTelescope" DisplayName="The Dish" CrashTolerance="3000000">
+  <!-- 64 m across and 20 t: the real one weighs a thousand tonnes before its tower. CrashTolerance is contact pressure. -->
+  <Part Id="TheDish_Prefab_ParkesTelescope" DisplayName="Parkes" CrashTolerance="3000000">
     <EditorTags>
       <EditorTag Ref="The Dish" />
+      <!-- A craft of its own: among the capsules and probe cores too, which are also what solar panels can be stuck on. -->
+      <EditorTag Ref="Capsules" />
     </EditorTags>
     <!-- The icon is drawn with +X up, seen from 25 degrees above. -->
     <ThumbnailRotation X="0.5" Y="0" Z="0" />
@@ -287,22 +289,24 @@
       <SubPart Key="FocusCabin" Ref="TheDish_Subpart_FocusCabin"><Transform><Position X="21.4" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
     <Connectors>
-      <!-- The tower's foot, the size of the tower. It stacks on any bottom or top connector. -->
+      <!-- The tower's foot, the size of the tower. It stacks on any bottom or top connector, and feeds engines below it
+           from the tank. -->
       <Connector Key="Bottom">
         <Transform>
           <Position X="0" Y="0" Z="0" />
           <Rotation X="0" Y="0" Z="3.1416" />
           <Scale X="13.2" Y="13.2" Z="13.2" />
         </Transform>
+        <Capabilities>BulkFluid</Capabilities>
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- On the azimuth axis, and it stays there when the dish tips. Inertia per kg, from
-           tools/mass-model.py. -->
+      <!-- On the azimuth axis, and it stays there when the dish tips. Inertia per kg, from tools/mass-model.py. The tank's
+           walls add 8.8 t in the tower: 20 t and X 16.2 together. -->
       <CustomMass>
-        <LocationAsmb X="16.2" Y="0" Z="0" />
-        <Mass Kg="30000" />
-        <MassSpecificInertia Ixx="137" Iyy="222" Izz="222" />
+        <LocationAsmb X="24.85" Y="0" Z="0" />
+        <Mass Kg="11196" />
+        <MassSpecificInertia Ixx="173" Iyy="177" Izz="177" />
       </CustomMass>
     </InertMasses>
     <Components>
@@ -310,9 +314,25 @@
       <Control />
       <Avionics ToleranceGy="1000" UpsetDoseMSv="900" />
       <RadiationShield Key="ControlRoom" HullGPerCm2="1" />
-      <!-- A stock ground station's power: 1.67 AU to a station or to another Dish. -->
+      <!-- The whole inside of the tower. Core gives its tanks twice the radius they are drawn with, so they hold four
+           times their shape, and so does this one: 4,334 m3, 1,428 t of hydrolox. As on the stock tanks, the engines that
+           reach it decide what is in it; without any it stays empty. -->
+      <Tank Key="Tower">
+        <ConicalTank>
+          <LocationAsmb X="5.375" Y="0" Z="0" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <Length M="10.45" />
+          <DomeHeightFraction>0.025</DomeHeightFraction>
+          <!-- true geometric radii: base 5.95, top 5.65 -->
+          <RadiusBase M="11.9" />
+          <RadiusTop M="11.3" />
+          <WallThickness Mm="2" />
+        </ConicalTank>
+      </Tank>
+      <!-- 6.68 AU to a ground station, four times the 2 m one's reach: range goes with the root of the power, so this is 16
+           times a station's own. -->
       <Antenna Key="PrimeFocus">
-        <RangePower Km="250000000" />
+        <RangePower Km="4000000000" />
         <RelayConsumed W="20000" />
       </Antenna>
       <!-- Six hours of relaying. -->
@@ -331,7 +351,7 @@
 
   <!-- The same telescope, 2 m across its widest point (the rim, 64.66 m on the model) instead: every sub-part placed at
        0.03093 of its size. The meshes, textures and hulls are the full-size part's. -->
-  <Part Id="TheDish_Prefab_ParkesTelescopeSmall" DisplayName="The Dish (2 m)" CrashTolerance="3000000">
+  <Part Id="TheDish_Prefab_ParkesTelescopeSmall" DisplayName="Parkes (2m)" CrashTolerance="3000000">
     <EditorTags>
       <EditorTag Ref="The Dish" />
     </EditorTags>
@@ -362,10 +382,11 @@
       </CustomMass>
     </InertMasses>
     <Components>
-      <!-- The same components with the same numbers as the full-size one: it does everything that one does. -->
+      <!-- The same components with the same numbers as the full-size one, but for the range and the tank. -->
       <Control />
       <Avionics ToleranceGy="1000" UpsetDoseMSv="900" />
       <RadiationShield Key="ControlRoom" HullGPerCm2="1" />
+      <!-- A stock ground station's power: 1.67 AU to a station. -->
       <Antenna Key="PrimeFocus">
         <RangePower Km="250000000" />
         <RelayConsumed W="20000" />

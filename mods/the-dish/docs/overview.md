@@ -9,14 +9,15 @@ status: stable
 
 # What it does
 
-Two parts: the 64 m CSIRO Parkes telescope at true size, and the same one 2 m wide. The XML alone makes each a working antenna of KSA's comms system;
+Two parts: the 64 m CSIRO Parkes telescope at true size, and the same one 2 m wide. The full-size one is
+also a craft of its own, with a tank for a tower. The XML alone makes each a working antenna of KSA's comms system;
 the code turns them toward their signal and adds a window. Player documentation: [../README.md](../README.md).
 
 # Source map
 
 | Path | What |
 |---|---|
-| `assets/TheDish.xml` | Both parts, their sub-parts, materials, hulls, antenna, battery, control, lights ([the part](part.md)) |
+| `assets/TheDish.xml` | Both parts, their sub-parts, materials, hulls, tank, antenna, battery, control, lights ([the part](part.md)) |
 | `assets/Meshes`, `assets/Textures` | Exported from `art/`; not edited by hand |
 | `src/Core/DishPointing.cs` | Direction to azimuth and zenith angle and back, the 60 degree limit |
 | `src/Core/DishDrive.cs` | The two motors: top speed, soft start and stop, any time step |
@@ -25,6 +26,7 @@ the code turns them toward their signal and adds a window. Player documentation:
 | `src/Game/DishController.cs` | Once a frame: finds the dishes, picks targets, runs the motors; saves and loads |
 | `src/Game/Dish.cs` | One dish: its choices, and posing its sub-parts, colliders and bounds |
 | `src/Game/FrameHook.cs`, `SaveHooks.cs`, `BuoyancyHook.cs` | The Harmony patches, installed by `src/Patcher.cs` |
+| `src/Game/OrbitalParkes.cs` | The flying Parkes (`Vehicles/OrbitalParkes.xml` in the payload, the test craft `parkes-flyer`) opened in the vehicle editor |
 | `src/Game/LinkReadout.cs` | The comms numbers the window and the harness show |
 | `src/Game/AgentCommands.cs` | The harness's `thedish.*` commands |
 | `src/Ui/DishPartMenu.cs` | The controls on the part itself: two postfixes on the part's menu |
@@ -33,7 +35,7 @@ the code turns them toward their signal and adds a window. Player documentation:
 | `src/Mod.cs` | StarMap entry point |
 | `tests/TheDish.Tests` | Game-free checks of `src/Core` |
 | `tests/game` | Test craft and scenarios ([game tests](game-tests.md)) |
-| `tools/` | `check-stage.py` (payload and part), `mass-model.py` (centre of mass, inertia), `make-test-vehicles.py` (the test craft) |
+| `tools/` | `check-stage.py` (payload and part), `mass-model.py` (centre of mass, inertia), `make-test-vehicles.py` (the test craft), `fly-to-orbit.py` (an ascent in the running game) |
 
 # Startup
 
