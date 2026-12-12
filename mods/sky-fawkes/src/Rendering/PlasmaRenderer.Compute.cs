@@ -97,7 +97,7 @@ internal sealed unsafe partial class PlasmaRenderer
             if (gas.WantedCells == 0) continue;
 
             Vector3 flow = FlowOrDefault(item.Frame.FlowDirection);
-            bool ready = gas.TryGetBounds(out Vector3 centre, out Vector3 half) && gas.Volume is { NeedsVoxelizing: false };
+            bool ready = gas.TryGetBounds(out Vector3 centre, out Vector3 half) && gas.HasVoxels;
             GasPlacement before = gas.Solved;
             GasBox? old = gas.Box;
             bool fresh = ready && old?.Cells != gas.WantedCells && made < MaxNewBoxes;

@@ -49,16 +49,27 @@ internal sealed class CraftGas(Vehicle vehicle)
 
     internal void ShapeChanged() => ShapeIsNew = true;
 
+    private Vector3 _centre, _half;
+
+    /// <summary>Its present voxels are made. Not so for a few frames after it changed to another voxelizer.</summary>
+    internal bool HasVoxels => Volume is { CellSize: > 0f, NeedsVoxelizing: false };
+
     /// <summary>The box the craft's parts fill, from its voxels. False before the first voxelization.</summary>
+    /// <remarks>While it changes to voxels of another size this stays the box of the last ones. The size of the box on
+    /// the screen decides which voxels it gets: going back to the game's bounding box meanwhile, which can be half
+    /// as large again, had a craft near the limit change to and fro without end, and its trail with it.</remarks>
     internal bool TryGetBounds(out Vector3 centre, out Vector3 half)
     {
-        centre = half = default;
-        if (Volume is not { CellSize: > 0f } volume) return false;
-        float3 origin = volume.GridOriginAsmb;
-        int3 cells = volume.Cells;
-        half = new Vector3(cells.X, cells.Y, cells.Z) * (0.5f * volume.CellSize);
-        centre = new Vector3(origin.X, origin.Y, origin.Z) + half;
-        return true;
+        if (Volume is { CellSize: > 0f } volume)
+        {
+            float3 origin = volume.GridOriginAsmb;
+            int3 cells = volume.Cells;
+            _half = new Vector3(cells.X, cells.Y, cells.Z) * (0.5f * volume.CellSize);
+            _centre = new Vector3(origin.X, origin.Y, origin.Z) + _half;
+        }
+
+        (centre, half) = (_centre, _half);
+        return half != default;
     }
 
     // ---- box

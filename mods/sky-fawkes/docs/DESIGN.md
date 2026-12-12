@@ -262,6 +262,11 @@ scales a part's colliders by its largest axis, which gives stretched parts large
 again when the game rebuilds its aero mesh, and otherwise every half second or more, one craft a frame, so that moving
 parts are followed. A cell less than 60% open is solid.
 
+A craft's size comes from these voxels, and its size on the screen decides which of the two instances it is in. So it
+keeps its last measured box while it changes from one to the other (`CraftGas.TryGetBounds`). It used to go back to the
+game's bounding box for those frames, half as large again for the launcher: at some attitudes and distances each change
+then called for the other one, two or three times a second, and the trail's size jumped with it (`steady-shape`).
+
 **The kittens** (`CrewShapes`). A kitten on a seat is an animated character and no part model, so the game's gatherer
 passes it over, and one that rides outside (Wing Walker's External Seat and Standing Mount) would have the gas flow
 through it. It is given twenty balls, the game's `SphereLowPoly` mesh, round its bones in the pose it is drawn in: the

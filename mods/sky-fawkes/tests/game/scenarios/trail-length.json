@@ -1,11 +1,12 @@
 {
   "name": "trail-length",
-  "description": "The controlled vehicle held at 60 km and 7.0 km/s over the night side of Earth, at 25 degrees of pitch and 30 of roll, with the trail length at 1, 0.25 and 2 and then the streamers' length at 2 and 0. Each setting acts on its own part alone: the streamers are as long whatever the trail's length, and at streamer length 0 none is drawn. The lengths in metres are logged; the pictures are looked at.",
+  "description": "The capsule held at 60 km and 7.0 km/s over the night side of Earth, at 25 degrees of pitch and 30 of roll, with the trail length at 1, 0.25 and 2 and then the streamers' length at 2 and 0. Each setting acts on its own part alone: the streamers are as long whatever the trail's length, and at streamer length 0 none is drawn. The lengths in metres are logged; the pictures are looked at.",
   "steps": [
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "skyfawkes.settings", "params": {"reset": true, "window": false}},
     {"call": "ui.set", "params": {"visible": false}},
     {"call": "time.set", "params": {"speed": 1}},
+    {"call": "vehicle.spawn", "params": {"save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true}},
     {"call": "vehicle.place", "params": {"body": "Earth", "latitude": 0, "localSolarTime": 0, "altitude": 60000, "speed": 7000, "flightPathAngle": -2, "attitude": "retrograde", "pitch": 25, "hold": "state", "roll": 30}},
     {"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 90, "elevation": 10, "distanceRadii": 5}},
     {"sleep": 6},

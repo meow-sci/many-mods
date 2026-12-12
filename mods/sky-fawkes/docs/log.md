@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-12 (steady craft size)
+* **Update**: DESIGN.md 5.1 "Its shape": a craft keeps its measured box while it changes voxels. game-tests.md: new
+  `steady-shape`; `trail-length` launches its own capsule.
+
 ## 2026-12-12 (far-away glare)
 * **Update**: DESIGN.md 2.2: where the glare of a craft far away sits and why its peak is held down.
 
