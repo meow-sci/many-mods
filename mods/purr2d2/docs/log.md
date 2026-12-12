@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-12 (sliced pieces in saves)
+* **Create**: `saved-pieces.md`, where the meshes of sliced pieces live now: in memory, and beside a save only when the player turns that on; loading without them, deleting them, and the workaround for more than 128 physics bodies.
+* **Update**: `persistence.md`, `research-slicing.md`, `slice-performance.md` and `force-breakup.md` lose the files in `Generated/Slices` and the disk budget; `settings-window.md` has the Saved Games part; `COMPATIBILITY.md` has its two new rows; `game-tests.md` has `purr2d2.pieces` and the `saves-restored` and `saves-cleaned` scenarios; `ACCEPTANCE.md` has the results.
+
 ## 2026-12-12 (reliable swings)
 * **Update**: `research-slicing-physics.md` describes the new swing detection and several cuts at once in "Cuts by touch" in place of the budgeted probe; `research-slicing.md` has how the cut plane follows the swing, with measurements; `game-tests.md` has the `swing-contact` scenario and the `purr2d2.face`, `purr2d2.swing` and `purr2d2.swings` commands; `ACCEPTANCE.md` has the before and after numbers. `IMPLEMENTATION_PLAN.md`, `research-cutting.md`, `COMPATIBILITY.md`, `overview.md`, `releases.md` and `settings-window.md` lose the selectable detectors, cut planes and processing modes, Clutter Coverage, the cached ribbon and the replay tool; the two plans that proposed them say they are superseded.
 

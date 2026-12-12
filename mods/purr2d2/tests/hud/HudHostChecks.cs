@@ -15,7 +15,7 @@ internal sealed partial class SaberRuntime
     private SaberOverlayLayout _overlayLayout;
     private ForceOverlayLayout _forceLayout;
     private readonly List<KittenEva> OverlayKittens = [new(), new()];
-    private bool _selectingSlice = false, OverlayVisible = true;
+    private bool _selectingSlice = false, OverlayVisible = true, AgentSwinging = false;
     private bool BFL9KUiVisible => true;
     private bool KittenListVisible => true;
     private bool ShowSomersaultButtons => false;
@@ -100,6 +100,10 @@ internal sealed partial class SaberRuntime
         Check(r.HudApplicationHasFocus, "moving focus from main into a HUD window preserves application focus");
         host.Window.Focused = false;
         Check(!r.HudApplicationHasFocus, "leaving every application window releases input");
+        var alone = new SaberRuntime();
+        Check(!alone.DeferHudFocusLoss, "without a detached panel, a lost focus ends a hand's swing at once");
+        alone.AgentSwinging = true;
+        Check(alone.DeferHudFocusLoss, "a scripted swing outlives the window's focus");
         host.Window.Focused = true;
 
         float oldWidth = host.Max.X - host.Min.X;

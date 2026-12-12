@@ -42,8 +42,7 @@ namespace Purr2D2.Rendering
     // The UI consumes immutable snapshots; no live rendering or native-world access enters this harness.
     internal readonly record struct SliceResourceUsage(uint VertexBytesUsed, uint VertexBytesCapacity,
         uint IndexBytesUsed, uint IndexBytesCapacity, int RuntimeTemplateCount, int PreparedCacheCount,
-        int FailedPreparationCount, int HotCapCount, int ActiveUploadJobs, long DiskBytes, long DiskByteCapacity,
-        int DiskEntries, int DiskEntryCapacity, uint ReclaimableVertexBytes, uint ReclaimableIndexBytes,
+        int FailedPreparationCount, int HotCapCount, int ActiveUploadJobs, uint ReclaimableVertexBytes, uint ReclaimableIndexBytes,
         long ReclaimedVertexBytes, long ReclaimedIndexBytes, bool GrowthEnabled = true,
         uint VertexBytesMaximum = 0, uint IndexBytesMaximum = 0, ulong GlobalVertexBufferBytes = 0,
         ulong GlobalIndexBufferBytes = 0, int GrowthCount = 0, bool GrowthPending = false,
@@ -59,7 +58,12 @@ namespace Purr2D2.Runtime
         private int _sliceResourceVehicleCount, _sliceResourceDebrisCount;
         private string _sliceResourceStatus = "";
         private bool CanMaintainSliceResources = true;
-        private int _appliedSettings, _cacheClears, _debrisClears;
+        private int _appliedSettings, _cacheClears, _debrisClears, _pieceDeletions;
+        private bool _confirmPieceDeletion;
+        private string _savedPieceStatus = "";
+        private Purr2D2.Persistence.SlicePieceUsage _pieces;
+        private Purr2D2.Persistence.SlicePieceUsage SavedPieceUsage() => _pieces;
+        private void DeleteSavedPieces() { _pieceDeletions++; _pieces = default; }
         private void ApplySliceResourceSettings() => _appliedSettings++;
         private void QueueSliceCacheClear() => _cacheClears++;
         private void QueueSliceDebrisClear() => _debrisClears++;

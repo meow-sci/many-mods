@@ -854,6 +854,7 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
             source / "tests/resources/SliceResourceMaintenanceHostStubs.cs",
             source / "tests/resources/SliceResourceMaintenanceChecks.cs"], None),
         ("SliceResourceUiChecks", [source / "src/Runtime/SaberRuntime.SliceResourceUi.cs",
+            source / "src/Runtime/SaberRuntime.SavedPiecesUi.cs", source / "src/Persistence/SlicePieceFiles.cs",
             source / "src/Core/SaberSettings.cs", source / "tests/resources/SliceResourceUiHostStubs.cs",
             source / "tests/resources/SliceResourceUiChecks.cs"], None),
         ("SliceMeshArenaChecks", [source / "src/Core/SliceMeshArena.cs", source / "tests/SliceMeshArenaChecks.cs"], None),

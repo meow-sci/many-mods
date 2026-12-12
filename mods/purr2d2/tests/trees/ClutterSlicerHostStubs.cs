@@ -161,8 +161,8 @@ namespace Purr2D2.Rendering
     internal sealed record LoadedSlice(CpuSlice Data, LoadedFragment[] Fragments);
     internal static class RuntimeFragmentAssets
     {
-        internal static (string Directory, object Mod) CaptureWorkerContext() => ("", new());
-        internal static LoadedSlice LoadDetached(CpuSlice calculated, string directory, object mod, CancellationToken cancel)
+        internal static object CaptureWorkerContext() => new();
+        internal static LoadedSlice LoadDetached(CpuSlice calculated, object mod, CancellationToken cancel)
         {
             ClutterScenario.TimedBoundary?.Invoke();
             int running = Interlocked.Increment(ref ClutterScenario.LoadersRunning);

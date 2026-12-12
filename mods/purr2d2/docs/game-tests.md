@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Purr2D2 in the game
-description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, windows and game-profiler scenarios check, with their 6067 results.
+description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, windows and game-profiler scenarios check, with their 6067 results.
 tags: [testing, harness, scenarios, ksa-agent, validation, slicing]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T10:10:00Z }
@@ -20,8 +20,9 @@ harness/ksa-agent stop
 Each scenario starts from whatever the game shows after launch (the default Rocket in orbit, or a kitten already out)
 and sets up what it needs, so they run in any order in one session. `slice-clutter` cuts the nearest tree to a fixed
 point north of the pad; after four or five runs in one session no physical tree is left within 50 m and the scenario
-fails at `c.count`: relaunch. `saves` leaves the save `purr2d2-harness-saves` in the harness instance; delete it when
-done.
+fails at `c.count`: relaunch. Two scenarios are the exception: `saves-restored` and `saves-cleaned` test what a restart
+leaves, so each needs a fresh launch and must run first in it, after `saves` and `saves-restored` in the launch before.
+They leave the save `purr2d2-harness-saves` in the harness instance; delete it when done.
 
 # Harness layer
 
@@ -58,6 +59,7 @@ mod's own code paths, not the OS mouse. A scripted cursor does not hover parts, 
 | `purr2d2.swing` | `path` `[[seconds, x, y], ...]`, `mouseHz`, `tail` | A manual swing without the mouse: holds the SWING circle and drags along the path (centre 0, 0; edge at length 1; y down), through the same press, drag, pose, contact and cut code as a hand. Needs `KSA.Program.DrawUI` on. Returns at once. |
 | `purr2d2.swings` | `trace`, `totals`, `reset` | The result of the last swing (`done` is false while it runs): frame times, events, and the truth to compare with: every triangle near the blade is tested afterwards, with 40 steps per frame, for which strokes really went through something (`strokes`) and which of them the mod did not see (`missedStrokes`). `totals` sums all swings whose result was read: `strokesThrough`, `strokesSeen`, `strokesMissed`, `cuts`, `waitSeconds` (first touch to start of the cut: median, worst), `cutDegrees` and `cutCentimetres` (how far the cuts lie from the plane that fits the blade's whole way through the part: median, 90 %, for degrees also the worst), `detectMs` (median, 99 %, worst). |
 | `purr2d2.growth` | | Forces one growth of the shared mesh buffers. It asks for a vertex range just above the arena's largest free one, which the next audited frame boundary grows as it would for a slice upload that does not fit. Returns the counts before and `nextGrowthCount` / `nextVertexBytesCapacity` for a `min`. Needs the mod on. |
+| `purr2d2.pieces` | `save`, `delete` | [Sliced pieces on disk](saved-pieces.md): `save` (the setting; the parameter sets it), `saves` with a piece file, `libraryFiles` of older versions, `bytes`; `loadNeeded`, `loadRestored` (read from disk) and `loadMissing` of the last loaded save; `status`, the window's message. `delete` does what the window's button does, in the saves folder of this instance. |
 | `purr2d2.window` | `settings`, `section`, `kittenSaber` | Shows or hides the settings window (as Mods > purr2d2 > Settings does) on a rail section (BLADE, FURCE, KITTEN, HUD, SLICING, MEMORY, DEBUG) and the kitten saber window for the controlled kitten (as clicking its kitten list row does). Needs the mod on. `purr2d2.state` `runtime.windows` reports both: shown, section, drawn, window rect, and `focused` (the kitten saber window closes whenever the game loses focus). |
 | `purr2d2.view` | `open`, `target`, `width`, `height` | Opens or closes a secondary game view: a `ViewportRegistry` secondary viewport, the kind the docking camera uses, as an orbit camera on a vessel or kitten. It shows in pictures taken with `ui`. |
 
@@ -85,7 +87,7 @@ The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._sh
   the kitten 1.5 m from the tank, turns on ordinary-movement cuts and the saber's automatic swing for 8 s, then turns both
   off. Checks that the newest cut in `purr2d2.perf` is a `contact`, that at least two fragment vessels exist, all debris
   with colliders, and that no error was reported. Picture: `swung`.
-- **swing-contact** (188 steps, about 170 s): manual swings. Spawns the pod, stands the kitten before the tank at several
+- **swing-contact** (200 steps, about 170 s): manual swings. Spawns the pod, stands the kitten before the tank at several
   angles, and drags SWING in short and long strokes at 20, 30 and 60 frames a second, to and fro without a pause, and at a
   tree. Checks that no stroke that really went through something was missed, that at least 12 went through and at least 12
   cuts began, that half of the cuts lie within 15° of the blade's way, and that no error was reported. The frame rate is set with `bridge.pacing` and put back at the end.
@@ -106,15 +108,32 @@ The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._sh
   - no error was reported.
 
   Picture: `after-growth`, which shows the scene still drawing.
-- **saves** (28 steps, about 18 s): cuts the pod's tank as in slice-part, then saves as `purr2d2-harness-saves` and
-  loads that save. After the load it checks the same number of fragment vessels and generated parts, all with
-  colliders and debris status, and no reported error. Picture: `after-load`.
+- **saves** (39 steps, about 18 s): cuts the pod's tank as in slice-part, then saves as `purr2d2-harness-saves` with "Save
+  sliced pieces" off and checks that no piece is on disk. Loads that save in the same session and checks the same number of fragment vessels and
+  generated parts, all with colliders and debris status, and no reported error. Then saves again with the setting on and checks that
+  the pieces are beside the save. Picture: `after-load`.
+- **saves-restored** (26 steps, about 6 s; first in a fresh launch, after saves): no piece is loaded at the start; loading
+  the save reads all its pieces from disk, as vessels with colliders. Deletes all saved pieces and checks that the disk is
+  clean and the pieces in the world stay. Picture: `restored`.
+- **saves-cleaned** (22 steps, about 8 s; first in a fresh launch, after saves-restored): the same save loads twice without its
+  pieces, with the pod complete and no reported error. Picture: `without-pieces`.
 
-`slice-swing`, `game-profiler` and `slice-clutter` place the kitten twice. After a jump of some tens of metres the ground
+`slice-swing`, `swing-contact`, `game-profiler` and `slice-clutter` place the kitten twice. After a jump of some tens of metres the ground
 and its colliders load around it and can push it a few metres off, and they also replace the ground objects, so an index
 from `purr2d2.clutter` listed before a placement is refused ("no longer resident"). `slice-clutter` failed for this on a
 fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a few seconds to roll to rest before asking
 `purr2d2.approach` for a spot beside it.
+
+# Results on KSA 2026.12.7.6067 (2026-12-12, sliced pieces in saves)
+
+AlexPC, with a fresh launch before the nine scenarios in the usual order (windows before game-profiler) and one each before `saves-restored` and `saves-cleaned`. All eleven pass on
+`low` and on `purr2d2-rt`: smoke 17 checks, slice-part 46, slice-swing 44, swing-contact 200, slice-clutter 56, growth 17, saves 39,
+windows 44, game-profiler 77, saves-restored 26, saves-cleaned 22.
+
+`swing-contact` first failed in two of three runs on `low`. Both causes were in the test and older than this change: the kitten was placed once,
+so the loading ground pushed it to 2.9 to 3.0 m from the tank, the edge of the blade's reach, and a scripted swing ended when
+the game's window lost the focus. It is now placed twice (2.4 to 2.6 m) and a scripted swing ignores the focus. After that it passed
+three times on `low` and once on `purr2d2-rt`: 94 strokes went through something, none was missed.
 
 # Results on KSA 2026.12.7.6067 (2026-12-12, reliable swings)
 

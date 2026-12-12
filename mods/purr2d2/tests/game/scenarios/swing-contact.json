@@ -164,6 +164,34 @@
       }
     },
     {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
       "call": "purr2d2.face",
       "params": {
         "vehicle": "Pod",
@@ -494,6 +522,34 @@
       "params": {
         "enabled": true,
         "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.2,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
       }
     },
     {
@@ -886,6 +942,34 @@
       }
     },
     {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.4,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
       "call": "purr2d2.face",
       "params": {
         "vehicle": "Pod",
@@ -1216,6 +1300,34 @@
       "params": {
         "enabled": true,
         "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
       }
     },
     {

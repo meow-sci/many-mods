@@ -51,6 +51,7 @@ internal sealed partial class SaberRuntime
     private void ToggleSettingsWindow()
     {
         _windowVisible = !_windowVisible;
+        _savedPieceUsage = null; _confirmPieceDeletion = false;
         _settingsWindowBoundsAvailable = false;
         _confirmResetAll = false;
         if (!_windowVisible) return;
@@ -142,7 +143,7 @@ internal sealed partial class SaberRuntime
                 case SettingsTab.Furce: DrawForceSettings(); break;
                 case SettingsTab.Kitten: DrawSaberCharacterSettings(); DrawCapeSettings(); break;
                 case SettingsTab.Hud: DrawControlPositionSettings(); break;
-                case SettingsTab.Slicing: DrawCuttingSettings(); DrawClutterSliceSettings(); break;
+                case SettingsTab.Slicing: DrawCuttingSettings(); DrawClutterSliceSettings(); DrawSavedPieceSettings(); break;
                 case SettingsTab.Memory: DrawSliceResourceSettings(); break;
                 default: DrawDiagnosticsSettings(); break;
             }

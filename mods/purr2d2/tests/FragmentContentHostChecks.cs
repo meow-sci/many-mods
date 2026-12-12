@@ -3,6 +3,7 @@ using System.Text;
 using System.Xml.Linq;
 using HarmonyLib;
 using KSA;
+using Purr2D2.Persistence;
 using Purr2D2.Rendering;
 
 /// <summary>Real 5801 collections, native source loader and production runtime registration; no GPU/FMOD/Bepu calls.</summary>
@@ -13,7 +14,7 @@ internal static class FragmentContentHostChecks
     internal static void Run()
     {
         CheckShippedSource();
-        CheckPersistedSource();
+        CheckSavedPieces();
         CheckRuntimeRegistration();
         CheckLifecycleHooks();
         ModLibrary.TagTable.ClearCollections();
@@ -74,83 +75,162 @@ internal static class FragmentContentHostChecks
         Console.WriteLine($"PASS: all {files.Length} shipped XML manifests decode/register/resolve through actual KSA ContentLoader, with names-only atlases; only native shader initialization is isolated");
     }
 
-    private static void CheckPersistedSource()
+    /// <summary>Pieces written beside a save, or by an older version, come back as the meshes and templates they were.</summary>
+    private static void CheckSavedPieces()
     {
         ModLibrary.TagTable.ClearCollections();
-        string directory = Path.GetFullPath(Path.Combine("artifacts/checks", "fragment-content-" + Guid.NewGuid().ToString("N")));
-        Directory.CreateDirectory(Path.Combine(directory, "Generated", "Slices"));
+        string directory = Path.GetFullPath(Path.Combine("artifacts/checks", "saved-pieces-" + Guid.NewGuid().ToString("N")));
+        string saves = Path.Combine(directory, "saves"), save = Path.Combine(saves, "one"), library = Path.Combine(directory, "library");
+        Directory.CreateDirectory(save); Directory.CreateDirectory(library);
+        var mod = new KSA.Mod { Id = "FixtureSaved" };
         try
         {
-            var mod = new KSA.Mod { Id = "FixtureGenerated", DirectoryPath = directory };
-            var source = Source(mod);
-            Add(source, mod, "fixture-core.xml", """
-                <Assets><EditorTagDef Id="Hidden"/><PbrMaterial Id="FixtureMetal"/><PbrMaterial Id="FixtureCopper"/>
-                <PbrMaterial Id="Purr2D2_CutSurface"/><Mesh Id="FixtureAuthoredMesh"/></Assets>
-                """);
-            var coreRows = source.Rows.Select(row => new XElement(row)).ToArray();
-            var frozen = File.ReadAllBytes("tests/fixtures/fragment-v3.xml");
-            var oldDocument = XDocument.Parse(Encoding.UTF8.GetString(frozen));
-            string oldId = (string)oldDocument.Root!.Element("Part")!.Attribute("Id")!;
-            Write(oldId, frozen, File.ReadAllBytes("tests/fixtures/fragment-v3.glb"));
+            byte[] oldXml = File.ReadAllBytes("tests/fixtures/fragment-v3.xml"), oldGlb = File.ReadAllBytes("tests/fixtures/fragment-v3.glb");
+            string oldId = (string)XDocument.Parse(Encoding.UTF8.GetString(oldXml)).Root!.Element("Part")!.Attribute("Id")!;
+            File.WriteAllBytes(Path.Combine(library, oldId + ".xml"), oldXml); File.WriteAllBytes(Path.Combine(library, oldId + ".glb"), oldGlb);
             var current = SliceSample.Fragment();
-            Write(current.Id, current.Xml, current.Glb);
-            var (authoredId, authoredXml) = AuthoredDebrisAssets.Build(new(
+            var (debrisId, debrisXml) = AuthoredDebrisAssets.Build(new(
                 [new("FixtureAuthoredMesh", "FixtureMetal", false)], default, new(1, 2, 3), 1, 12));
-            Write(authoredId, authoredXml);
-            string oldPath = Path.Combine(directory, "Generated", "Slices", oldId + ".xml");
-            string[] ids = FragmentContentSource.AppendPersistedAssets(source, mod);
-            Check(ids.Length == 6 && source.Rows.All(r => r.Name != "Purr2D2SliceTopology"),
-                "old, current and authored generated parts join the source without mod-only topology rows");
-            Load(source);
-            foreach (string id in ids)
-                Check(ModLibrary.Get<PartTemplate>(id) is { LoadFailed: false, IsHidden: true }, "all immutable generated roots and subparts load hidden");
-            var old = ModLibrary.Get<PartTemplate>(oldId);
-            var latest = ModLibrary.Get<PartTemplate>(current.Id);
-            Check(old.Id != latest.Id && old.SubPartInstances[0].Key == oldId + "_visual"
-                && old.SubPartInstances[0].Value?.Id == oldId + "_visual"
-                && latest.SubPartInstances[0].Value?.Components.OfType<PartModelGlassModule.Template>().Count() == 1,
-                "historical saved placement identities and current glass geometry coexist after native resolution");
-            Check(old.InertMasses.Single() is CustomMassTemplate { Mass.Kg: 3 }
-                && old.Components.OfType<ColliderModule.Template>().Single().Colliders.OfType<ConvexHullColliderTemplate>().Single().Mesh?.Value != null,
-                "historical custom mass and collider mesh resolve without cooking native shapes");
-            Check(File.ReadAllBytes(oldPath).SequenceEqual(frozen) && oldDocument.ToString() == XDocument.Parse(Encoding.UTF8.GetString(frozen)).ToString(),
-                "normalization never rewrites durable XML or original document");
-            var missing = XDocument.Parse(Encoding.UTF8.GetString(frozen));
-            missing.Root!.Element("MeshAtlas")!.SetAttributeValue("Path", "Generated/Slices/missing.glb");
-            File.WriteAllText(oldPath, missing.ToString());
-            string slices = Path.GetDirectoryName(oldPath)!;
-            File.WriteAllText(Path.Combine(slices, "000-malformed.xml"), "<Assets><Part");
-            var unknown = XDocument.Parse(Encoding.UTF8.GetString(frozen));
-            unknown.Root!.Element("Part")!.Add(new XElement("UnexpectedGeneratedComponent"));
-            File.WriteAllText(Path.Combine(slices, "001-unknown.xml"), unknown.ToString());
-            var topology = XDocument.Parse(Encoding.UTF8.GetString(current.Xml));
-            topology.Root!.Element("Purr2D2SliceTopology")!.SetAttributeValue("Version", 99);
-            File.WriteAllText(Path.Combine(slices, "002-topology.xml"), topology.ToString());
-            File.WriteAllText(Path.Combine(slices, "zzz-malformed.xml"), "not XML");
-            var originals = Directory.GetFiles(slices).ToDictionary(path => path, File.ReadAllBytes);
-            var partial = Source(mod); partial.Rows.AddRange(coreRows);
-            string[] surviving = [];
-            string warnings = CaptureWarnings(() => surviving = FragmentContentSource.AppendPersistedAssets(partial, mod));
-            Check(surviving.SequenceEqual(ids.Where(id => id != oldId && id != oldId + "_visual")),
-                "bad files before, between and after valid entries cannot discard other fragments or publish partial IDs");
-            foreach (string path in new[] { oldPath, "000-malformed.xml", "001-unknown.xml", "002-topology.xml", "zzz-malformed.xml" })
-                Check(warnings.Contains(path, StringComparison.Ordinal), "each skipped generated file is identified in the log");
-            ModLibrary.TagTable.ClearCollections();
-            Load(partial);
-            foreach (string id in surviving)
-                Check(ModLibrary.Get<PartTemplate>(id) is { LoadFailed: false }, "remaining generated assets still load through KSA");
-            Check(Directory.GetFiles(slices).Length == originals.Count
-                && originals.All(entry => File.ReadAllBytes(entry.Key).SequenceEqual(entry.Value)),
-                "best-effort restore never rewrites, deletes or renames generated files");
-            Console.WriteLine("PASS: native source restores historical/current/authored assets and skips malformed XML, unknown components, invalid topology and missing GLBs without changing files or leaking partial rows");
-
-            void Write(string id, byte[] xml, byte[]? glb = null)
+            using (var writer = new SlicePieceFiles.Writer(save))
             {
-                File.WriteAllBytes(Path.Combine(directory, "Generated", "Slices", id + ".xml"), xml);
-                if (glb != null) File.WriteAllBytes(Path.Combine(directory, "Generated", "Slices", id + ".glb"), glb);
+                writer.Add(current.Id, SlicePieceFiles.Writer.Pack(current.Xml), SlicePieceFiles.Writer.Pack(current.Glb));
+                writer.Add(debrisId, SlicePieceFiles.Writer.Pack(debrisXml), null);
+                Check(!File.Exists(Path.Combine(save, SlicePieceFiles.FileName)), "an unfinished piece file is not visible as one");
+                writer.Commit();
             }
+            Check(Directory.GetFiles(save).Single().EndsWith(SlicePieceFiles.FileName, StringComparison.Ordinal), "one file beside the save holds its pieces");
+            using (var reader = new SlicePieceFiles.Reader(save, library))
+            {
+                var piece = reader.Read(current.Id)!;
+                Check(piece.Xml.SequenceEqual(current.Xml) && piece.Glb!.SequenceEqual(current.Glb), "a saved piece keeps every byte");
+                var loaded = FragmentLoader.LoadSaved(piece.Id, piece.Xml, piece.Glb!, mod);
+                Check(loaded.Uploads.Length == current.Uploads.Length && loaded.Uploads.Zip(current.Uploads)
+                        .All(pair => pair.First.Name == pair.Second.Name && pair.First.Bytes.AsSpan().SequenceEqual(pair.Second.Bytes)),
+                    "a restored piece uploads exactly what the cut uploaded");
+                Check(loaded.Colliders.Length == 1 && loaded.Meshes[loaded.Colliders[0].Mesh].Id == current.Id + "_collision",
+                    "a restored piece keeps its collision mesh");
+                Check(loaded.Bundle.Assets.OfType<PartTemplate>().All(part => part.IsHidden), "restored pieces stay out of the vehicle editor");
+                CheckExport(current.Id, current.Xml, loaded, current.Glb.Length);
+
+                var old = reader.Read(oldId)!;
+                var legacy = FragmentLoader.LoadSaved(old.Id, old.Xml, old.Glb!, mod);
+                Check(legacy.Uploads.Length == 4 && legacy.Colliders.Length == 1 && legacy.Bundle.Assets.OfType<PartTemplate>().Any(part => part.Id == oldId),
+                    "a piece an older version left in the mod's folder still loads");
+                CheckExport(oldId, oldXml, legacy, int.MaxValue);
+
+                var debris = reader.Read(debrisId)!;
+                var bundle = FragmentLoader.LoadSavedDebris(debrisId, debris.Xml);
+                Check(debris.Glb == null && FragmentLoader.ExportedMeshes(debris.Xml).Length == 0
+                    && FragmentLoader.MissingReference(bundle, []) == "FixtureAuthoredMesh",
+                    "Furce debris has no meshes of its own and is refused when the part it came from is gone");
+                var mesh = new MeshReference { Id = "FixtureAuthoredMesh" }; mesh.OnDataLoad(mod); FragmentAssetRegistration.Register(mesh);
+                Check(FragmentLoader.MissingReference(bundle, []) == "FixtureMetal", "a missing material is found before anything is registered");
+                var metal = new PbrMaterialReference { Id = "FixtureMetal" }; metal.OnDataLoad(mod); FragmentAssetRegistration.Register(metal);
+                Check(FragmentLoader.MissingReference(bundle, []) == null, "debris loads while its source meshes and materials exist");
+                Check(reader.Read("Purr2D2_Fragment_unknown") == null && reader.Read("../one/universe") == null && reader.Read("") == null,
+                    "unknown pieces are absent, and a name from a save cannot lead out of the folder");
+            }
+
+            // The fallback for a game that changed its loader, and the normal way, read the same.
+            Check(MemoryGltf.Supported, "this game version's glTF loader can read from memory");
+            using (var memory = MemoryGltf.Open(current.Glb)) using (var file = MemoryGltf.FromTemporaryFile(current.Glb))
+                for (int i = 0; i < current.MeshNames.Length; i++)
+                    Check(FragmentLoader.Interleave(FragmentLoader.LoadMesh(memory, i, "m", mod)).Bytes.AsSpan()
+                        .SequenceEqual(FragmentLoader.Interleave(FragmentLoader.LoadMesh(file, i, "m", mod)).Bytes), "meshes are the same from memory and from a file");
+
+            // Whatever is wrong with a piece, reading it ends in an exception the caller can turn into "left out".
+            var unknown = XDocument.Parse(Encoding.UTF8.GetString(current.Xml)); unknown.Root!.Element("Part")!.Add(new XElement("UnexpectedGeneratedComponent"));
+            var topology = XDocument.Parse(Encoding.UTF8.GetString(current.Xml)); topology.Root!.Element("Purr2D2SliceTopology")!.SetAttributeValue("Version", 99);
+            foreach (var (what, xml) in new[] { ("cut-off XML", "<Assets><Part"), ("no XML", "nothing"), ("an unknown component", unknown.ToString()), ("a future topology", topology.ToString()) })
+                Fails(() => FragmentLoader.LoadSaved(current.Id, Encoding.UTF8.GetBytes(xml), current.Glb, mod), what);
+            Fails(() => FragmentLoader.LoadSaved("Purr2D2_Fragment_other", current.Xml, current.Glb, mod), "another piece's description");
+            Fails(() => FragmentLoader.LoadSaved(current.Id, current.Xml, oldGlb, mod), "another piece's meshes");
+            foreach (int length in new[] { 0, 3, 11, 27, 200, current.Glb.Length / 2, current.Glb.Length - 4 })
+                Fails(() => FragmentLoader.LoadSaved(current.Id, current.Xml, current.Glb[..length], mod), $"a mesh file of {length} bytes");
+            var wild = (byte[])current.Glb.Clone(); wild.AsSpan(wild.Length - 4).Fill(0x7f);
+            Fails(() => FragmentLoader.LoadSaved(current.Id, current.Xml, wild, mod), "an index outside the mesh");
+
+            CheckDamagedFiles(save, current, debrisId);
+            CheckDeletion(saves, save, library);
+            CheckPruning();
+            Console.WriteLine("PASS: saved, older and Furce pieces load through the real KSA loader and export again; damaged ones are refused; missing ones are taken out of a save's data; deletion leaves the saves");
         }
         finally { Directory.Delete(directory, recursive: true); }
+
+        void CheckExport(string id, byte[] xml, FragmentLoader.SavedFragment loaded, int atMost)
+        {
+            string[] names = FragmentLoader.ExportedMeshes(xml);
+            byte[] glb = FragmentLoader.Export(names.Select(name => loaded.Meshes.Single(mesh => mesh.Id == name)).ToArray());
+            Check(glb.Length <= atMost, "an exported piece is no larger than the cut's own file");
+            var again = FragmentLoader.LoadSaved(id, xml, glb, mod);
+            Check(again.Meshes.Zip(loaded.Meshes).All(pair => pair.First.Id == pair.Second.Id
+                && FragmentLoader.Interleave(pair.First).Bytes.AsSpan().SequenceEqual(FragmentLoader.Interleave(pair.Second).Bytes)),
+                "a piece exported from the game's meshes and loaded again is unchanged");
+        }
+    }
+
+    private static void CheckDamagedFiles(string save, CpuFragmentAsset current, string debrisId)
+    {
+        string path = Path.Combine(save, SlicePieceFiles.FileName); byte[] good = File.ReadAllBytes(path);
+        File.WriteAllBytes(path, good[..(good.Length / 2)]);
+        using (var reader = new SlicePieceFiles.Reader(save, null))
+            Check(reader.Problem != null && reader.Read(current.Id) == null, "a piece file that was cut short holds no pieces and says why");
+        // Anywhere in a piece's packed data: gzip's checksum notices, and the other pieces are untouched.
+        int refused = 0;
+        for (int at = 200; at < current.Glb.Length / 4; at += 997)
+        {
+            var damaged = (byte[])good.Clone(); damaged[at] ^= 0x55; File.WriteAllBytes(path, damaged);
+            using var reader = new SlicePieceFiles.Reader(save, null);
+            try { _ = reader.Read(current.Id); } catch (Exception error) when (error is InvalidDataException or IOException) { refused++; }
+            if (reader.Problem == null) Check(reader.Read(debrisId) != null, "one damaged piece does not take the others with it");
+        }
+        Check(refused > 0, "damaged pieces are refused");
+        File.Delete(path);
+        using (var reader = new SlicePieceFiles.Reader(save, null)) Check(reader.Problem == null && reader.Read(current.Id) == null, "a save without pieces is ordinary");
+        File.WriteAllBytes(path, good);
+        using (var empty = new SlicePieceFiles.Writer(save)) empty.Commit();
+        Check(!File.Exists(path), "a save that has no pieces any more keeps no file");
+        File.WriteAllBytes(path, good);
+        using (var abandoned = new SlicePieceFiles.Writer(save)) abandoned.Add(debrisId, [1], null);
+        Check(File.ReadAllBytes(path).SequenceEqual(good) && Directory.GetFiles(save).Length == 1, "a failed write leaves the earlier file and nothing else");
+    }
+
+    private static void CheckDeletion(string saves, string save, string library)
+    {
+        File.WriteAllText(Path.Combine(save, "universe.xml"), "the save"); File.WriteAllText(Path.Combine(save, "purr2d2.json"), "kittens");
+        File.WriteAllText(Path.Combine(save, ".purr2d2-pieces-left.tmp"), "left by a crash"); File.WriteAllText(Path.Combine(library, "note.txt"), "not a piece");
+        Directory.CreateDirectory(Path.Combine(saves, "two"));
+        var usage = SlicePieceFiles.Measure(saves, library);
+        Check(usage is { Saves: 2, LibraryFiles: 2, Bytes: > 0 }, "the window shows what pieces take on disk");
+        File.SetAttributes(Path.Combine(save, SlicePieceFiles.FileName), FileAttributes.ReadOnly);
+        var (deleted, failed) = SlicePieceFiles.DeleteAll(saves, library);
+        Check(deleted == usage && failed == 0 && !SlicePieceFiles.Measure(saves, library).Any, "deletion removes every piece file");
+        Check(Directory.GetFiles(save).Select(Path.GetFileName).Order().SequenceEqual(new[] { "purr2d2.json", "universe.xml" })
+            && File.Exists(Path.Combine(library, "note.txt")), "deletion touches nothing but pieces");
+        Check(SlicePieceFiles.DeleteAll(Path.Combine(saves, "none"), null) is { Deleted.Any: false, Failed: 0 }, "deleting nothing is fine");
+    }
+
+    private static void CheckPruning()
+    {
+        const string gone = "Purr2D2_Fragment_gone", here = "Purr2D2_Fragment_here", debris = "Purr2D2_ForceDebris_gone";
+        static PartInstance Part(string id, params PartInstance[] children) => new() { InstanceOf = id, Children = children.ToList() };
+        static VehicleData Vehicle(string id, PartInstance? root) => new() { Id = id, RootPartInstance = root };
+        var data = new UniverseData(); var system = new CelestialSystemData(); data.CelestialSystems.Add(system);
+        system.Vehicles.AddRange([Vehicle("rocket", Part("Tank", Part("Engine"), Part(gone, Part("Fin")), Part("Pod", Part(here)))),
+            Vehicle("piece", Part(here)), Vehicle("lost", Part(gone)), Vehicle("debris", Part(debris)), Vehicle("other mod", Part("Unknown_Part")), Vehicle("empty", null)]);
+        Check(SavedPieceData.Referenced(data).Order().SequenceEqual(new[] { debris, gone, here }.Order()), "every generated piece of a save is found, at any depth");
+        Check(SavedPieceData.Prune(data, id => id == here) == (2, 1), "only unavailable generated pieces are taken out");
+        Check(system.Vehicles.Select(v => v.Id).SequenceEqual(["rocket", "piece", "other mod", "empty"])
+            && system.Vehicles[0].RootPartInstance!.Children!.Select(p => p.InstanceOf).SequenceEqual(["Engine", "Pod"]), "every other vessel and part stays");
+        Check(SavedPieceData.Prune(data, id => id == here) == (0, 0) && SavedPieceData.Prune(null, _ => false) == (0, 0)
+            && SavedPieceData.Referenced(new UniverseData()).Length == 0, "nothing to take out is fine");
+    }
+
+    private static void Fails(Action action, string what)
+    {
+        try { action(); }
+        catch (Exception error) when (error is not (NullReferenceException or AccessViolationException or OutOfMemoryException)) { return; }
+        throw new Exception("A saved piece with " + what + " must be refused.");
     }
 
     private static void CheckRuntimeRegistration()
@@ -217,7 +297,7 @@ internal static class FragmentContentHostChecks
     {
         ModLibrary.TagTable.ClearCollections();
         var harmony = new Harmony("purr2d2.tests.content-lifecycle");
-        int initialized = 0, completed = 0, restored = -1;
+        int initialized = 0, completed = 0;
         string directory = Path.GetFullPath(Path.Combine("artifacts/checks", "fragment-lifecycle-" + Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(Path.Combine(directory, "purr2d2"));
         var bootSource = typeof(ModLibrary).GetField("_bootSource", BindingFlags.NonPublic | BindingFlags.Static)!;
@@ -235,16 +315,9 @@ internal static class FragmentContentHostChecks
             Directory.CreateDirectory(slices);
             var (goodId, goodXml) = AuthoredDebrisAssets.Build(new(
                 [new("FixtureAuthoredMesh", "FixtureMetal", false)], default, new(1, 2, 3), 1, 12));
-            var (failedId, failedXml) = AuthoredDebrisAssets.Build(new(
-                [new("MissingSourceModMesh", "FixtureMetal", false)], default, new(1, 2, 3), 1, 12));
             File.WriteAllBytes(Path.Combine(slices, goodId + ".xml"), goodXml);
-            File.WriteAllBytes(Path.Combine(slices, failedId + ".xml"), failedXml);
             File.WriteAllText(Path.Combine(slices, "bad.xml"), "<Assets>");
-            FragmentContentSource.InstallSourceHook(harmony, _ => initialized++, () =>
-            {
-                restored = FragmentContentSource.VerifyStartupRestore();
-                completed++;
-            });
+            FragmentContentSource.InstallSourceHook(harmony, _ => initialized++, () => completed++);
             FragmentContentSource.InstallSourceHook(harmony, _ => initialized += 100, () => completed += 100);
             Check(Harmony.GetPatchInfo(read)!.Postfixes.Count(p => p.owner == harmony.Id) == 1
                 && Harmony.GetPatchInfo(load)!.Postfixes.Count(p => p.owner == harmony.Id) == 1,
@@ -268,22 +341,12 @@ internal static class FragmentContentHostChecks
             // its console sink while retaining real error collection and propagation.
             harmony.Patch(AccessTools.Method(typeof(ModLibrary), nameof(ModLibrary.PrintContentErrors)),
                 prefix: new HarmonyMethod(typeof(FragmentContentHostChecks), nameof(SkipNativeErrorLogging)));
-            // Authored debris reuses meshes, so the real loader can exercise missing
-            // dependency failures and its completion postfix without GPU payloads.
-            string warnings = CaptureWarnings(() => { ModLibrary.LoadAll(null); ModLibrary.LoadAll(null); });
-            Check(completed == 1 && bootSource.GetValue(null) == null && restored == 2,
-                "native load failures cannot block runtime initialization; only successful templates are counted");
-            var nativeErrors = AccessTools.Property(typeof(ModLibrary), "FullLoadErrors").GetValue(null) as ContentErrors;
-            Check(FragmentAssetRegistration.TryGetAsset<PartTemplate>(goodId, out _)
-                && !FragmentAssetRegistration.TryGetAsset<PartTemplate>(failedId, out _)
-                && nativeErrors is { Count: > 0 }
-                && warnings.Contains(failedId, StringComparison.Ordinal),
-                "native failed templates stay unavailable and are logged without blocking valid templates");
-            ModLibrary.TagTable.ClearCollections();
-            warnings = CaptureWarnings(() => Check(FragmentContentSource.VerifyStartupRestore() == 0,
-                "missing registered templates are tolerated after native loading"));
-            Check(warnings.Contains(goodId, StringComparison.Ordinal), "missing templates are identified in the log");
-            Console.WriteLine("PASS: real startup hooks initialize once despite malformed files and native dependency failures, count successful templates, reject duplicate source reads and ignore skipped loads");
+            ModLibrary.LoadAll(null); ModLibrary.LoadAll(null);
+            Check(completed == 1 && bootSource.GetValue(null) == null, "the runtime starts once, after the game's content");
+            Check(FragmentAssetRegistration.TryGetAsset<PbrMaterialReference>("FixtureMetal", out _)
+                && !FragmentAssetRegistration.TryGetAsset<PartTemplate>(goodId, out _) && File.Exists(Path.Combine(slices, goodId + ".xml")),
+                "pieces an older version left behind are neither loaded at a game start nor deleted");
+            Console.WriteLine("PASS: real startup hooks initialize once, load no pieces, reject duplicate source reads and ignore skipped loads");
         }
         finally
         {
@@ -298,15 +361,6 @@ internal static class FragmentContentHostChecks
 
     private static bool SkipNativeLoad() => false;
     private static bool SkipNativeErrorLogging() => false;
-
-    private static string CaptureWarnings(Action action)
-    {
-        var previous = Console.Out;
-        using var output = new StringWriter();
-        try { Console.SetOut(output); action(); }
-        finally { Console.SetOut(previous); }
-        return output.ToString();
-    }
 
     private static void InvalidOperation(Action action, string message)
     {

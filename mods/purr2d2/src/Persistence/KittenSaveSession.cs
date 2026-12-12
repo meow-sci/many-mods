@@ -6,10 +6,11 @@ namespace Purr2D2.Persistence;
 internal sealed class KittenSaveSession
 {
     private sealed record Capture(object? NativeData, KittenSaveDocument Document);
-    internal sealed class FileLoad(object save, Func<object?> data, KittenSaveDocument? document)
+    internal sealed class FileLoad(object save, Func<object?> data, string directory, KittenSaveDocument? document)
     {
         internal readonly object Save = save;
         internal readonly Func<object?> Data = data;
+        internal readonly string Directory = directory;
         internal readonly KittenSaveDocument? Document = document;
         internal bool Used;
     }
@@ -55,7 +56,7 @@ internal sealed class KittenSaveSession
         KittenSaveDocument? document = null;
         try { document = KittenSaveStorage.Read(directory); }
         catch (Exception error) { Warn("Loading without kitten settings: " + error.Message); }
-        var frame = new FileLoad(save, data, document);
+        var frame = new FileLoad(save, data, directory, document);
         _loads.Add(frame);
         return frame;
     }
@@ -64,6 +65,10 @@ internal sealed class KittenSaveSession
     {
         if (frame is not null) _loads.Remove(frame);
     }
+
+    /// <summary>The folder of the save that is being loaded, when this is its data.</summary>
+    internal string? LoadingDirectory(object nativeData) => _loads.Count != 0 && ReferenceEquals(_loads[^1].Data(), nativeData)
+        ? _loads[^1].Directory : null;
 
     internal Reconstruction BeginReconstruction(object? nativeData, object? currentSystem, bool fileAllowed)
     {

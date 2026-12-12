@@ -21,6 +21,7 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 * [Furce expansion breakup](force-breakup.md) - How outward Shift+scroll tension in Move Furce prepares and commits a multi-chunk breakup of captured vessels.
 * [Grounded somersault controls](somersault.md) - Current behavior of the somersault buttons, jump combo window and their input and physics hooks.
 * [Per-kitten save and restore](persistence.md) - How per-kitten saber, cape and equipment choices are stored in purr2d2.json beside native saves and restored.
+* [Sliced pieces and save games](saved-pieces.md) - Where the meshes of sliced pieces live: in memory only by default, beside each save when the player asks for it; how a save loads them or goes on without them, and how all of them are deleted.
 
 ## Compatibility
 
@@ -31,7 +32,7 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 
 * [Purr2D2 checks and release specifics](releases.md) - Which checks gate a Purr2D2 release, how to run them from the repository root, and what is specific to Purr2D2's releases and updates.
 * [Host metadata and frame-loop inspection](host-validation.md) - How tools/inspect_host.cs checks hook signatures, private members and render order against the real KSA DLL without loading it.
-* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, windows and game-profiler scenarios check, with their 6067 results.
+* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, windows and game-profiler scenarios check, with their 6067 results.
 * [Acceptance record](ACCEPTANCE.md) - Dated record of each feature and compatibility revision with its managed, host and native acceptance evidence.
 * [Slice performance measurements and preparation](slice-performance.md) - Where a slice spends its time, how to measure it (profiler rows, purr2d2.perf), what the 2026-12-12 rewrite saved, and the JIT warmup and export changes.
 

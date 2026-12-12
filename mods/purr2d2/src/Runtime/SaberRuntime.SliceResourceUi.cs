@@ -25,8 +25,6 @@ internal sealed partial class SaberRuntime
         Readout("Templates", $"{usage.RuntimeTemplateCount} loaded, {usage.PreparedCacheCount} prepared");
         Readout("Uploads", $"{usage.ActiveUploadJobs} active, {usage.FailedPreparationCount} failed");
         Readout("Hot cut faces", usage.HotCapCount.ToString());
-        Readout("Saved assets", $"{SliceMemoryLabel(usage.DiskBytes)} / {SliceMemoryLabel(usage.DiskByteCapacity)}");
-        Readout("Asset entries", $"{usage.DiskEntries} / {usage.DiskEntryCapacity}");
         Readout("Physics vehicles", $"{_sliceResourceVehicleCount} / {_settings.SlicePhysicsVehicleLimit}");
         Readout("Slice debris", _sliceResourceDebrisCount.ToString());
 
@@ -34,7 +32,6 @@ internal sealed partial class SaberRuntime
         int vertex = _settings.SliceVertexArenaMiB, index = _settings.SliceIndexArenaMiB;
         bool autoGrow = _settings.SliceAutoGrow;
         int vertexMaximum = _settings.SliceVertexMaximumMiB, indexMaximum = _settings.SliceIndexMaximumMiB;
-        int disk = _settings.SliceAssetDiskMiB, entries = _settings.SliceAssetEntryLimit;
         int vehicles = _settings.SlicePhysicsVehicleLimit;
         int triangles = _settings.SliceTriangleLimit;
         bool changed = false;
@@ -51,10 +48,6 @@ internal sealed partial class SaberRuntime
             vertex, SliceResourceLimits.MaximumVertexArenaMiB, 1, " MiB");
         changed |= DragIntRow("Maximum indices", "SliceIndexMaximumMiB", ref indexMaximum,
             index, SliceResourceLimits.MaximumIndexArenaMiB, 1, " MiB");
-        changed |= DragIntRow("Slice storage", "SliceAssetDiskMiB", ref disk,
-            SliceResourceLimits.MinimumAssetDiskMiB, SliceResourceLimits.MaximumAssetDiskMiB, 16, " MiB");
-        changed |= DragIntRow("Slice entries", "SliceAssetEntryLimit", ref entries,
-            SliceResourceLimits.MinimumAssetEntryLimit, SliceResourceLimits.MaximumAssetEntryLimit, 16);
         changed |= DragIntRow("Physics vehicles", "SlicePhysicsVehicleLimit", ref vehicles,
             SliceResourceLimits.MinimumPhysicsVehicleLimit, SliceResourceLimits.MaximumPhysicsVehicleLimit, 1,
             tip: "No new cuts once the physics bubble holds this many vehicles.");
@@ -63,7 +56,6 @@ internal sealed partial class SaberRuntime
             _settings.SliceVertexArenaMiB = vertex; _settings.SliceIndexArenaMiB = index;
             _settings.SliceAutoGrow = autoGrow;
             _settings.SliceVertexMaximumMiB = vertexMaximum; _settings.SliceIndexMaximumMiB = indexMaximum;
-            _settings.SliceAssetDiskMiB = disk; _settings.SliceAssetEntryLimit = entries;
             _settings.SlicePhysicsVehicleLimit = vehicles;
             _settings.SliceTriangleLimit = triangles;
             _settings.Validate();
@@ -96,7 +88,7 @@ internal sealed partial class SaberRuntime
         if (_confirmSliceDebrisRemoval)
         {
             Gap();
-            Hint($"Remove {_sliceResourceDebrisCount} debris vessel(s)? Saved fragment files stay on disk.");
+            Hint($"Remove {_sliceResourceDebrisCount} debris vessel(s)?");
             Gap();
             if (ConsoleButton("Confirm removal", half, UiButton.Danger))
             {

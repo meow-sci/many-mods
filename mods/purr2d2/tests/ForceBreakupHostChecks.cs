@@ -113,9 +113,9 @@ internal static class ForceBreakupHostChecks
 
         var workerDelegate = typeof(AuthoredDebrisAssets).GetProperty("PrepareOnWorker", BindingFlags.Static | BindingFlags.NonPublic);
         var workerSignature = workerDelegate!.PropertyType.GetMethod("Invoke")!.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
-        Check(workerSignature.SequenceEqual([typeof(AuthoredDebrisShape[]), typeof(string), typeof(CancellationToken)])
+        Check(workerSignature.SequenceEqual([typeof(AuthoredDebrisShape[]), typeof(CancellationToken)])
             && workerSignature.All(type => type != typeof(Vehicle) && type != typeof(Part) && type != typeof(MeshReference)),
-            "worker input contains immutable debris DTOs and a path, with no live vehicle, part or mesh objects");
+            "worker input contains immutable debris DTOs, with no live vehicle, part or mesh objects");
         bool cancellationObserved = false;
         using (var cancelled = new CancellationTokenSource())
         {

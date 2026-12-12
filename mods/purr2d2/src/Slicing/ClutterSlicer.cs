@@ -74,13 +74,13 @@ internal sealed class ClutterSlicer : IDisposable
             if (_work == null)
             {
                 var input = _capture.Input!;
-                var context = RuntimeFragmentAssets.CaptureWorkerContext();
+                var mod = RuntimeFragmentAssets.CaptureWorkerContext();
                 var timeline = _timeline;
                 _work = new((cancel, publish) =>
                 {
                     var calculated = SliceGeometryWork.Calculate(input, cancel, publish);
                     timeline?.Mark(SliceMark.Calculated);
-                    try { return RuntimeFragmentAssets.LoadDetached(calculated, context.Directory, context.Mod, cancel); }
+                    try { return RuntimeFragmentAssets.LoadDetached(calculated, mod, cancel); }
                     finally { timeline?.Mark(SliceMark.Loaded); }
                 });
                 return;

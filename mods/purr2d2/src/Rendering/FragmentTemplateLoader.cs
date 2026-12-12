@@ -46,7 +46,7 @@ internal static class FragmentTemplateLoader
     }
 
     /// <summary>Adapt a copy only. Content-addressed XML/GLBs and their IDs never change on disk.</summary>
-    internal static XDocument NormalizeDocument(XDocument original, bool addHiddenReference = false)
+    internal static XDocument NormalizeDocument(XDocument original)
     {
         var document = new XDocument(original);
         var root = document.Root;
@@ -87,13 +87,6 @@ internal static class FragmentTemplateLoader
             // The generated dialect only uses these nested asset references.
             foreach (var reference in row.Descendants().Where(e => e.Name == "Mesh" || e.Name == "Material" || e.Name == "EditorTag"))
                 ConvertId(reference, "Ref");
-            if (addHiddenReference)
-            {
-                var tags = row.Element("EditorTags");
-                if (tags == null) row.Add(tags = new XElement("EditorTags"));
-                if (!tags.Elements("EditorTag").Any(t => (string?)t.Attribute("Ref") == "Hidden"))
-                    tags.Add(new XElement("EditorTag", new XAttribute("Ref", "Hidden")));
-            }
         }
         return document;
     }

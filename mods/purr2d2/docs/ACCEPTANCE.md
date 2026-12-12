@@ -7,6 +7,31 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Sliced pieces in saves (2026-12-12)
+
+[Sliced pieces](saved-pieces.md) no longer reach the disk with every cut, and a game start loads none. A save takes them along
+only when the player turned that on, loading goes on without pieces it cannot have, and one button deletes all of them.
+
+In game (KSA 2026.12.7.6067, AlexPC, profile `low`, with a game restart before each load):
+
+- A save with two pieces came back complete. With one mesh damaged, one missing, the file replaced by junk, cut short or
+  deleted, the save loaded each time with every other vessel and no reported error.
+- A copy of a real save from 2026.11.10.5801 whose 13 pieces were lost long ago loads without them and without messages.
+- 145 pieces an older version had left in `Generated/Slices`, all in one save with two new ones: loaded in 1.9 s in total, with
+  the normal mesh memory and with a small one that grew three times on the way. With the maximum set too low, 87 came back and 60 were left out.
+- That save crashed KSA's physics about 10 s later, with the version before this as well (there after 18 s); saves with 60, 100 and 120 pieces did
+  not. The cause is the game's [buffer for 128 bodies](saved-pieces.md#more-than-128-pieces-in-one-place). With the
+  workaround it ran through three times, 25 to 57 s each, twice with 20 saves on the way.
+- A piece loaded from a save was cut again, saved, and all three pieces came back after a restart.
+- The window: the switch is stored in both directions, and Delete all saved pieces, then Delete them, removed 180 MiB and left the saves.
+- The [scenarios](game-tests.md): all eleven pass on `low` and `purr2d2-rt`, `swing-contact` after a [correction of the test](game-tests.md).
+
+Managed: `validate.py --run-tests` passes 3,183 checks and stops only at the shader compile step (no glslangValidator on this PC;
+no shader changed). `check_fragment_templates.py` (81), `check_force_host.py` (391), `check_manual_contact_runtime.py` (195), the
+slice, growth, clutter, cape, bootstrap and warmup checks and `inspect_host.cs` pass.
+
+Not tested in game: saves from another star system that carry pieces, and a full disk.
+
 ## Reliable swings (2026-12-12)
 
 A held SWING now cuts everything the blade goes through: [cuts by touch](research-slicing-physics.md#cuts-by-touch-2026-12-12),

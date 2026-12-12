@@ -25,8 +25,9 @@ game code that starts reading the shared mesh buffers or mesh colliders differen
 loss). The riskiest seam is the shared mesh buffers: runtime growth (`src/Rendering/NativeMeshGrowth*`) and every
 native consumer of `DeviceMeshInterleaved` (raster, RT, thumbnails, and since 6005 the aero voxelizer).
 
-Durable data: generated fragments live in `Generated/Slices` under the user's game data and are referenced by
-saves by id. Never delete or regenerate them in an upgrade; normalise old XML in memory (`FragmentContentSource`).
+Durable data: with "Save sliced pieces" on, a save folder holds `purr2d2-pieces.zip` (XML and GLB of its generated
+parts); versions before 2026-12-12 kept all of them in `Generated/Slices` in the mod's folder. Saves refer to pieces by
+id. Never rewrite these files in an upgrade; normalise old XML in memory (`FragmentTemplateLoader`).
 
 # Fast path
 
@@ -57,8 +58,9 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 | Mod code | Game target | Kind | Look in | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Mod.cs` | StarMap `BeforeMain` / `AllModsLoaded` / unload attributes | lifecycle | StarMap.API | patch-install | medium |
-| `src/Rendering/FragmentContentSource.cs` | `ContentLoader.ReadSource` postfix (before `PrepareAll`), private `_bootSource`; `ModLibrary.LoadAll` no-arg postfix | harmony-postfix, reflection-string | `KSA/ContentLoader.cs`, `KSA/ModLibrary.cs` | silent-inert (saved fragments missing) | high |
+| `src/Rendering/FragmentContentSource.cs` | `ContentLoader.ReadSource` postfix (before `PrepareAll`), private `_bootSource`; `ModLibrary.LoadAll` no-arg postfix | harmony-postfix, reflection-string | `KSA/ContentLoader.cs`, `KSA/ModLibrary.cs` | the mod does not start | high |
 | `src/Rendering/FragmentTemplateLoader.cs`, `FragmentAssetWriter.cs` | Part/SubPart/PartModel/Collider/`ConvexHull`/`CustomMass` XML, `DataReference<T>` Ref/Value, `TransformDataReference<SubPartTemplate>`, wrapped Components/Colliders/SubParts/InertMasses, `TagTable` | xml-schema | `KSA/PartTemplate.cs`, `SubPartTemplate.cs`, `ColliderModule.cs`, `Content/Core/Core*Assets.xml` | save-format, crash on load | high |
+| `src/Rendering/MemoryGltf.cs` | `GltfLoader` built without its constructor (which takes only a path) through the backing fields of `GltfJson`, `LoadedBuffers`, `LoadedImages`; `GltfUtility.LoadModel(Stream)`; `MeshReference.Load(gltf, i, createDeviceMesh: false)` | reflection-string | `Brutal.GltfApi/GltfLoader.cs`, `KSA/MeshReference.cs` (`check_fragment_templates.py` fails when the fields changed) | slower (falls back to a temporary file) | medium |
 | `src/Rendering/FragmentAssetRegistration.cs` | runtime `ModLibrary` registration of mesh/part/subpart rows, `OnDataLoad` order | typed-call | `KSA/ModLibrary.cs`, `AssetBundle.cs` | silent-inert | medium |
 | `src/Runtime/GameHooks.cs` | `Part` public constructors (postfix on every chain; 5801 added the save-root ctor) | harmony-postfix | `KSA/Part.cs` | silent-inert (repair picker) | medium |
 | `src/Runtime/GameHooks.cs` | `Program.OnGameLoaded` postfix, `Universe.DeserializeSave` prefix (`Priority.Last`), `Program.Dispose` prefix, `SaveSystemRestart.RestartInto` prefix | harmony-prefix/postfix | `KSA/Program.cs`, `Universe.cs`, `SaveSystemRestart.cs` | silent-inert | medium |
@@ -93,7 +95,7 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 | Mod code | Game target | Kind | Look in | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Rendering/RuntimeFragmentAssets.cs:MakeDeviceMesh` | `DeviceMeshInterleaved` plain fields `HostMesh, HasNormal, HasUV, VertexStride, VerticesOffset, VerticesSize, IndexCount, IndexType, IndicesStride, IndicesOffset, IndicesSize` (32-byte pos/normal/uv, u32 indices); `DeviceMeshInterleaved.Shared` startup counters, `Build`/`Bind`/`Rebuild` | struct-layout, native | `KSA/DeviceMeshInterleaved.cs` (Planet.Render.Core assembly) | crash, GPU garbage | high |
-| `src/Rendering/RuntimeFragmentAssets.Async.cs:ColliderUploads` | `ColliderModule.Template.OnDataLoad` → `MeshReference.AddToInterleavedBuffers` (6005; no-op when `DeviceMeshesInterleaved != null`), `MeshColliderTemplate.Mesh` | lifecycle, typed-call | `KSA/ColliderModule.cs`, `MeshReference.cs` | crash, GPU garbage (counters advance, never uploaded) | high |
+| `src/Rendering/FragmentLoader.cs:ColliderUploads` | `ColliderModule.Template.OnDataLoad` → `MeshReference.AddToInterleavedBuffers` (6005; no-op when `DeviceMeshesInterleaved != null`), `MeshColliderTemplate.Mesh` | lifecycle, typed-call | `KSA/ColliderModule.cs`, `MeshReference.cs` | crash, GPU garbage (counters advance, never uploaded) | high |
 | `src/Core/SliceMeshArena.cs`, `SliceMeshGrowth.cs`, `RuntimeFragmentAssets.Growth.cs` | arena reserved before `Shared.Build`; growth after settled frames | lifecycle | `KSA/Program.cs` startup, `ModLibrary.PrepareAll` | silent-inert (no growth) | high |
 | `src/Rendering/NativeMeshGrowthHost.cs` | MVID gate: KSA (both 6067 builds), Brutal.Vulkan, Brutal.Vulkan.Abstractions, Planet.Render.Core, Planet.Core; private `Device._queues`, `Queue._lock`, `RaytracePipeline._createInfo`, `_descriptorSet` | reflection-string, native | `Brutal.VulkanApi/Device.cs`, `Queue.cs`, `KSA.Rendering.Raytracing/RaytracePipeline.cs` | silent-inert (growth refused, message) | high |
 | `src/Rendering/NativeMeshGrowthBackend.cs`, `DedicatedMeshBufferAllocator.cs` | `RaytraceAllocator` device-address flag via `AllocationInfo.CreateInfo.Next`; usage: `StorageBufferBit` always (6005), device-address/AS-input only with RT; storage-buffer range limit | native | `KSA.Rendering.Raytracing/RaytraceAllocator.cs`, `DeviceMeshInterleaved.Shared.BuildBuffers` | crash, validation-error | high |
@@ -147,6 +149,7 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 | Mod code | Game target | Kind | Look in | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Runtime/KittenSaveHooks.cs` | `GameSave.Populate`, bool `UncompressedSave.Write`, private `UncompressedSave.ApplyLoaded`, `Universe.DeserializeSave(UniverseData)`, `Universe.LoadSystem(string)` (boot only), `Program.SwapSystem(SystemTemplate)` passive prefix | harmony-prefix/postfix, reflection-string | `KSA/GameSave.cs`, `UncompressedSave.cs`, `SaveSystemSwap.cs`, `Universe.cs` | save-format (sidecar mismatch) | high |
+| `src/Rendering/SavedPieceData.cs`, `src/Runtime/SaberRuntime.SavedPieces.cs` | `UniverseData.CelestialSystems[].Vehicles`, `VehicleData.RootPartInstance`, `PartInstance.InstanceOf`/`Children`, changed in the `DeserializeSave` prefix before vehicles are built; `GameSaves.SaveFolderPath` (folders below it are deleted from); that replacing or deleting a save removes its whole folder (`SaveDirectory`) | typed-call, semantic | `KSA/UniverseData.cs`, `PartInstance.cs`, `CelestialSystem.cs:DeserializeSave`, `GameSaves.cs`, `SaveDirectory.cs` | red message per vessel with a missing piece | medium |
 | `src/Runtime/SaberDropHooks.cs` | `GameSave.Populate` prefix | harmony-prefix | `KSA/GameSave.cs` | save-format | medium |
 | `src/Audio/*`, `src/Rendering/SaberRenderer.cs` | `GameAudio.UpdateAudio(double)`/`Release` prefixes, `SoundBehavior`, `IChannel`, `SpatialAudio`; `Assets/Sounds.xml` ids | harmony-prefix, content-id | `KSA/GameAudio.cs`, `SpatialAudio.cs` | silent-inert, crash at shutdown | medium |
 
@@ -210,7 +213,7 @@ thumbnails after growth, items 5 and 6, and system switch. On 6067 all five scen
    foliage cards are opaque-clipped and double-sided; the vessel reflection-probe option on does not tint them.
 5. Blades draw over water and atmosphere, glow under water, light the scene; extended lights option on/off.
 6. Furce lift/throw of clutter and vessels; somersault; clash pose; cape follows.
-7. Save, reload, switch system: choices, dropped hilts and generated fragments return; `Generated/Slices` intact.
+7. Save, reload, switch system: choices, dropped hilts and generated fragments return (the `saves`, `saves-restored` and `saves-cleaned` scenarios).
 
 # Upgrade history
 

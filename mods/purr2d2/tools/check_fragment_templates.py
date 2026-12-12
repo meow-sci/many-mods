@@ -67,7 +67,8 @@ ET.SubElement(items, 'PackageReference', Include='Microsoft.Extensions.Logging.C
 # The reference snapshot omits the native EditorTag/KeyHash hashing dependency.
 ET.SubElement(items, 'PackageReference', Include='System.IO.Hashing', Version='10.0.2')
 for source in ['src/Rendering/FragmentTemplateLoader.cs', 'src/Rendering/FragmentAssetRegistration.cs',
-               'src/Rendering/FragmentContentSource.cs', 'src/Rendering/AuthoredDebrisAssets.cs',
+               'src/Persistence/SlicePieceFiles.cs', 'src/Rendering/SavedPieceData.cs', 'src/Rendering/MemoryGltf.cs',
+               'src/Rendering/FragmentLoader.cs', 'src/Slicing/Detection/TriangleTree.cs', 'src/Cutting/BladeSweep.cs', 'src/Rendering/FragmentContentSource.cs', 'src/Rendering/AuthoredDebrisAssets.cs',
                'tests/FragmentContentHostChecks.cs', 'src/Rendering/FragmentAssetWriter.cs',
                'src/Rendering/ClutterSurfaceTint.cs',
                'src/Rendering/ClutterFoliageSurface.cs', 'src/Rendering/ClutterFoliageMaterial.cs', 'tests/ClutterFoliageHostChecks.cs',

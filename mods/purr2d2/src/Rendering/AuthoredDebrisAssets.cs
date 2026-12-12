@@ -38,10 +38,9 @@ internal interface IAuthoredDebrisRegistration
 internal static class AuthoredDebrisAssets
 {
     internal const string Prefix = "Purr2D2_ForceDebris_";
-    // Installed by RuntimeFragmentAssets.Initialize. The context callback is called on
-    // the main thread; PrepareOnWorker receives only detached DTOs, a path string and a token.
-    internal static Func<string>? CaptureDirectory { get; set; }
-    internal static Func<AuthoredDebrisShape[], string, CancellationToken, PreparedAuthoredDebrisAsset[]>? PrepareOnWorker { get; set; }
+    // Installed by RuntimeFragmentAssets.Initialize. PrepareOnWorker receives only
+    // detached DTOs and a token.
+    internal static Func<AuthoredDebrisShape[], CancellationToken, PreparedAuthoredDebrisAsset[]>? PrepareOnWorker { get; set; }
     internal static Func<PreparedAuthoredDebrisAsset, IAuthoredDebrisRegistration>? BeginRegistration { get; set; }
 
     internal static (string Id, byte[] Xml) Build(AuthoredDebrisShape shape, CancellationToken cancel = default)

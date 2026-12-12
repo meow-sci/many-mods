@@ -59,7 +59,6 @@ internal sealed class ForceVehicleBreakup : IDisposable
     private bool _disposed;
     private PreparationState _state = PreparationState.Capture;
     private Exception? _failure;
-    private string? _assetDirectory;
     private Task<BackgroundPreparation>? _workerTask;
     private PreparedAuthoredDebrisAsset[]? _preparedAssets;
     private SiblingPair[]? _candidatePairs;
@@ -432,8 +431,6 @@ internal sealed class ForceVehicleBreakup : IDisposable
     private void CompleteCapture()
     {
         if (!IsCapturedSourceCurrent()) throw new InvalidOperationException("The source topology or local assembly transforms changed during breakup capture.");
-        _assetDirectory = (AuthoredDebrisAssets.CaptureDirectory
-            ?? throw new InvalidOperationException("Persistent Furce debris assets are unavailable."))();
         _rawSnapshotComplete = true;
         _state = PreparationState.Worker;
     }
@@ -445,14 +442,13 @@ internal sealed class ForceVehicleBreakup : IDisposable
         {
             if (!_rawSnapshotComplete) throw new InvalidOperationException("Debris planning began before source capture completed.");
             var prepare = AuthoredDebrisAssets.PrepareOnWorker
-                ?? throw new InvalidOperationException("Persistent Furce debris preparation is unavailable.");
+                ?? throw new InvalidOperationException("Furce debris preparation is unavailable.");
             if (Interlocked.CompareExchange(ref _backgroundWorkerActive, 1, 0) != 0) return true;
             var sourceNodes = _sourceNodes;
             int maximumPieces = _maximumPieces;
             double dryMass = _dryMass;
-            string directory = _assetDirectory!;
             var token = _cancellation.Token;
-            try { _workerTask = RunWorker(prepare, sourceNodes, maximumPieces, dryMass, directory, token); }
+            try { _workerTask = RunWorker(prepare, sourceNodes, maximumPieces, dryMass, token); }
             catch
             {
                 Volatile.Write(ref _backgroundWorkerActive, 0);
@@ -480,9 +476,9 @@ internal sealed class ForceVehicleBreakup : IDisposable
     }
 
     private static Task<BackgroundPreparation> RunWorker(
-        Func<AuthoredDebrisShape[], string, CancellationToken, PreparedAuthoredDebrisAsset[]> prepare,
+        Func<AuthoredDebrisShape[], CancellationToken, PreparedAuthoredDebrisAsset[]> prepare,
         IReadOnlyList<ForceBreakupSourceNode> sourceNodes, int maximumPieces, double dryMass,
-        string directory, CancellationToken cancel) => Task.Run(() =>
+        CancellationToken cancel) => Task.Run(() =>
     {
         try
         {
@@ -495,7 +491,7 @@ internal sealed class ForceVehicleBreakup : IDisposable
             var bounds = pieces.Select(piece => new SiblingBounds(piece.Position, piece.Shape.Extents.Length() * .5)).ToArray();
             var candidatePairs = BuildSiblingCandidates(bounds, cancel);
             cancel.ThrowIfCancellationRequested();
-            var assets = prepare(shapes, directory, cancel);
+            var assets = prepare(shapes, cancel);
             return new BackgroundPreparation(pieces, assets, candidatePairs);
         }
         finally { Volatile.Write(ref _backgroundWorkerActive, 0); }
@@ -513,7 +509,7 @@ internal sealed class ForceVehicleBreakup : IDisposable
         if (_registration == null)
         {
             _registration = (AuthoredDebrisAssets.BeginRegistration
-                ?? throw new InvalidOperationException("Persistent Furce debris registration is unavailable."))(_preparedAssets[_assetIndex]);
+                ?? throw new InvalidOperationException("Furce debris registration is unavailable."))(_preparedAssets[_assetIndex]);
             return;
         }
         if (!_registration.Done)

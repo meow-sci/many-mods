@@ -1,8 +1,8 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
 using System.Xml.Linq;
 using Brutal;
-using Brutal.GltfApi;
 using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 using KSA;
@@ -17,116 +17,39 @@ internal sealed record LoadedSlice(CpuSlice Data, LoadedFragment[] Fragments);
 
 internal static partial class RuntimeFragmentAssets
 {
-    internal static (string Directory, KSA.Mod Mod) CaptureWorkerContext()
-    {
-        if (!_initialized || _mod == null) throw new InvalidOperationException("Runtime slice assets are unavailable.");
-        return (Path.Combine(_mod.DirectoryPath, "Generated", "Slices"), _mod);
-    }
+    // What a save needs to describe a piece, a few KB each; meshes are exported from the game's own copies.
+    private static readonly ConcurrentDictionary<string, byte[]> Descriptions = new(StringComparer.Ordinal);
 
-    /// <summary>Worker-only CPU loading. The native loader reads private GLB buffers and
-    /// creates detached meshes, exactly as MeshAtlasFileReference.Load does at startup.
-    /// OnDataLoad on MeshReference only sets its own identity/mod pointer; no registry,
-    /// renderer, shared mesh allocator, world, or global shape pool is accessed here, so several cuts may load at once:
-    /// files are written under StorageGate, and the serializer and the topology cache may be used by any thread.</summary>
-    internal static LoadedSlice LoadDetached(CpuSlice data, string directory, KSA.Mod mod, CancellationToken cancel)
+    internal static KSA.Mod CaptureWorkerContext() =>
+        _initialized && _mod != null ? _mod : throw new InvalidOperationException("Runtime slice assets are unavailable.");
+
+    /// <summary>Worker-only CPU loading from the memory the cut was written to; nothing touches the disk. The native
+    /// loader creates detached meshes, exactly as MeshAtlasFileReference.Load does at startup. No registry, renderer,
+    /// shared mesh allocator, world, or global shape pool is accessed here, so several cuts may load at once: the
+    /// serializer and the topology cache may be used by any thread.</summary>
+    internal static LoadedSlice LoadDetached(CpuSlice data, KSA.Mod mod, CancellationToken cancel)
     {
-        Directory.CreateDirectory(directory);
         var serializer = FragmentTemplateLoader.CreateSerializer();
         var loaded = new LoadedFragment[data.Fragments.Length];
         for (int i = 0; i < loaded.Length; i++)
         {
             cancel.ThrowIfCancellationRequested();
             var fragment = data.Fragments[i];
-            string glbPath = Path.Combine(directory, fragment.Id + ".glb"), xmlPath = Path.Combine(directory, fragment.Id + ".xml");
-            lock (StorageGate)
-            {
-                RefreshDiskUsage(directory);
-                long additional = (File.Exists(glbPath) ? 0 : fragment.Glb.Length) + (File.Exists(xmlPath) ? 0 : fragment.Xml.Length);
-                if ((additional > 0 && _diskBytes + additional > Volatile.Read(ref _diskCapacity))
-                    || (!File.Exists(xmlPath) && _diskEntries >= Volatile.Read(ref _entryCapacity)))
-                    throw new InvalidDataException("Persistent slice asset budget is full. Increase the disk or entry limit in Settings; existing save assets are retained.");
-                try { WriteImmutable(glbPath, fragment.Glb); WriteImmutable(xmlPath, fragment.Xml); }
-                finally { RefreshDiskUsage(directory); }
-            }
             var meshes = new MeshReference[fragment.MeshNames.Length];
-            using (var gltf = new GltfLoader(glbPath))
+            using (var gltf = MemoryGltf.Open(fragment.Glb))
                 for (int m = 0; m < meshes.Length; m++)
                 {
                     cancel.ThrowIfCancellationRequested();
-                    var mesh = new MeshReference { Id = fragment.MeshNames[m], Simple = false, Interleaved = true };
-                    mesh.OnDataLoad(mod);
-                    mesh.Load(gltf, m, createDeviceMesh: false); // CPU only; never invokes Bind/Shared.Build.
-                    meshes[m] = mesh;
-                    // Fragments are often hit again as soon as they appear.
-                    Purr2D2.Slicing.Detection.TriangleTree.Prepare(mesh.PositionsCompare);
+                    meshes[m] = FragmentLoader.LoadMesh(gltf, m, fragment.MeshNames[m], mod);
                 }
             var bundle = FragmentTemplateLoader.Read(serializer, fragment.Xml, fragment.Id, fragment.Uploads.Length);
             FragmentTopology.Remember(XDocument.Parse(Encoding.UTF8.GetString(fragment.Xml)));
-            // Bytes are durable; stop retaining large duplicate GLB/XML buffers in the handoff.
+            Descriptions[fragment.Id] = fragment.Xml;
+            // The meshes are loaded; stop retaining large duplicate buffers in the handoff.
             loaded[i] = new(fragment with { Glb = [], Xml = [] }, meshes, bundle,
-                ColliderUploads(bundle, meshes, fragment.Uploads.Length));
+                FragmentLoader.ColliderUploads(bundle, meshes, fragment.Uploads.Length));
         }
         return new(data with { Fragments = loaded.Select(f => f.Data).ToArray() }, loaded);
-    }
-
-    // KSA 6005+: ColliderModule.Template.OnDataLoad calls MeshReference.AddToInterleavedBuffers
-    // for every mesh collider. Its native DeviceMeshInterleaved constructor would advance the
-    // fixed shared-buffer high-water counters after Shared.Build (refusing all later growth) and
-    // is never uploaded, while AeroVoxelizer reads collider meshes from the shared buffers every
-    // frame. Collider meshes therefore get arena-backed, uploaded device meshes before template
-    // initialization, which makes the native call a no-op. Worker-only, pure CPU data.
-    internal static (int Mesh, CpuMeshUpload Upload)[] ColliderUploads(AssetBundle bundle, MeshReference[] meshes, int renderMeshes)
-    {
-        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var part in bundle.Assets.OfType<PartTemplate>())
-            foreach (var colliders in part.Components.OfType<ColliderModule.Template>())
-                foreach (var collider in colliders.Colliders.OfType<MeshColliderTemplate>())
-                    if (!string.IsNullOrEmpty(collider.Mesh?.Ref)) ids.Add(collider.Mesh.Ref);
-        var result = new List<(int, CpuMeshUpload)>();
-        for (int m = 0; m < meshes.Length; m++)
-        {
-            if (!ids.Remove(meshes[m].Id)) continue;
-            if (m < renderMeshes) throw new InvalidDataException("A generated collider mesh is also a render surface.");
-            result.Add((m, InterleaveCollider(meshes[m])));
-        }
-        if (ids.Count != 0) throw new InvalidDataException("A generated mesh collider names a mesh outside its fragment.");
-        return result.ToArray();
-    }
-
-    // The exact byte layout DeviceMeshInterleaved.Bind writes for position/normal/UV0 + u32 indices.
-    private static CpuMeshUpload InterleaveCollider(MeshReference mesh)
-    {
-        var host = mesh.HostMesh;
-        var positions = host.GetVertexSpan<Brutal.Numerics.float3>(RenderCore.MeshAttribute.Position);
-        var normals = host.GetVertexSpan<Brutal.Numerics.float3>(RenderCore.MeshAttribute.Normal);
-        var uvs = host.GetVertexSpan<Brutal.Numerics.float2>(RenderCore.MeshAttribute.Uv0);
-        var indices = host.IndexBuffer;
-        if (positions.Length == 0 || normals.Length != positions.Length || uvs.Length != positions.Length
-            || indices == null || indices.IsEmpty || indices.Stride != 4)
-            throw new InvalidDataException("Generated collider mesh does not meet the native position/normal/UV/u32 contract.");
-        int vertexBytes = checked(positions.Length * 32), indexBytes = checked(indices.Count * 4);
-        var bytes = new byte[vertexBytes + indexBytes];
-        for (int v = 0; v < positions.Length; v++)
-        {
-            var target = bytes.AsSpan(v * 32, 32);
-            System.Runtime.InteropServices.MemoryMarshal.Write(target, in positions[v]);
-            System.Runtime.InteropServices.MemoryMarshal.Write(target[12..], in normals[v]);
-            System.Runtime.InteropServices.MemoryMarshal.Write(target[24..], in uvs[v]);
-        }
-        indices.AsSpan<byte>().CopyTo(bytes.AsSpan(vertexBytes));
-        return new(mesh.Id, vertexBytes, indexBytes, bytes);
-    }
-
-    private static void WriteImmutable(string path, byte[] bytes)
-    {
-        if (File.Exists(path))
-        {
-            if (!File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes)) throw new InvalidDataException("Persistent slice asset was modified: " + path);
-            return;
-        }
-        string temporary = path + ".tmp-" + Guid.NewGuid().ToString("N");
-        try { File.WriteAllBytes(temporary, bytes); File.Move(temporary, path); }
-        finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
     /// <summary>Main-thread-only, bounded registration/upload/preflight. No synchronous GPU fence wait.</summary>
@@ -153,9 +76,11 @@ internal static partial class RuntimeFragmentAssets
         // because the next one could be just as long and no step can be interrupted.
         private const double FrameBudgetMs = 2, LongStepMs = .5;
         private enum Pace { Step, EndFrame }
-        internal UploadJob(LoadedSlice source)
+        private readonly bool _assetsOnly;
+        /// <param name="assetsOnly">Only register the pieces, as for a save that is about to build its own vehicles of them.</param>
+        internal UploadJob(LoadedSlice source, bool assetsOnly = false)
         {
-            _source = source; _steps = Prepare().GetEnumerator(); _activeUploadJobs++; UploadJobs.Add(this);
+            _source = source; _assetsOnly = assetsOnly; _steps = Prepare().GetEnumerator(); _activeUploadJobs++; UploadJobs.Add(this);
         }
         internal void Advance()
         {
@@ -182,7 +107,7 @@ internal static partial class RuntimeFragmentAssets
             {
                 Error = error.Message; Done = true;
                 _growthDemand?.Cancel();
-                if (_registering != null) FailedPreparations[_registering] = Error + " Asset registration was interrupted; restart to reload it.";
+                if (_registering != null) FailedPreparations[_registering] = Error + " Asset registration was interrupted; restart to use it again.";
                 _steps.Dispose();
             }
         }
@@ -283,7 +208,7 @@ internal static partial class RuntimeFragmentAssets
                     _registeredTemplates++;
                     _registering = null; // A preflight failure can retry a completely registered template.
                 }
-                if (_cancelled) continue;
+                if (_cancelled || _assetsOnly) continue;
                 var prepared = new PreparedFragment(template, data.Id, data.Frame.SourceToFragment, data.Extents, data.MassKg);
                 // These native global shape pools must never be touched by the CPU worker.
                 foreach (var component in template.Components.OfType<ColliderModule.Template>())

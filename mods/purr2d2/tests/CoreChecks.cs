@@ -464,8 +464,9 @@ internal static class CoreChecks
                 "reset deletes saved preferences and clears the autosave baseline");
             Check(!autosaver.Observe(defaults, 20) && !File.Exists(path),
                 "observing reset defaults does not recreate the deleted preferences file");
-            defaults.SliceAssetEntryLimit = 9000;
-            Check(autosaver.Flush(defaults) && SaberSettings.Load(path).SliceAssetEntryLimit == 9000,
+            Check(!defaults.SaveSlicedPieces, "sliced pieces are not saved unless the player asks for it");
+            defaults.SaveSlicedPieces = true;
+            Check(autosaver.Flush(defaults) && SaberSettings.Load(path).SaveSlicedPieces,
                 "shutdown flush writes a pending setting immediately");
 
             string blockedParent = Path.Combine(directory, "file-parent");
@@ -490,10 +491,10 @@ internal static class CoreChecks
 
     private static void SliceResourcePreferences()
     {
-        static (int, int, int, int, int) Values(SaberSettings settings) => (settings.SliceVertexArenaMiB,
-            settings.SliceIndexArenaMiB, settings.SliceAssetDiskMiB, settings.SliceAssetEntryLimit, settings.SlicePhysicsVehicleLimit);
-        Check(Values(new()) == (128, 64, 2048, 8192, 128),
-            "new slice preferences reserve larger graphics arenas, bounded storage and a larger physics vehicle limit");
+        static (int, int, int) Values(SaberSettings settings) => (settings.SliceVertexArenaMiB,
+            settings.SliceIndexArenaMiB, settings.SlicePhysicsVehicleLimit);
+        Check(Values(new()) == (128, 64, 128),
+            "new slice preferences reserve larger graphics arenas and a larger physics vehicle limit");
         var growthDefaults = new SaberSettings();
         Check(growthDefaults.SliceTriangleLimit == 120_000,
             "cuts keep 120,000 source triangles of detail by default");
@@ -501,12 +502,12 @@ internal static class CoreChecks
             "automatic mesh growth defaults to bounded 512/256 MiB ceilings");
         foreach (var (value, expected) in new[]
         {
-            (int.MinValue, (32, 16, 128, 128, 30)),
-            (int.MaxValue, (1024, 512, 16384, 65536, 512))
+            (int.MinValue, (32, 16, 30)),
+            (int.MaxValue, (1024, 512, 512))
         })
         {
             var settings = new SaberSettings { SliceVertexArenaMiB = value, SliceIndexArenaMiB = value,
-                SliceAssetDiskMiB = value, SliceAssetEntryLimit = value, SlicePhysicsVehicleLimit = value,
+                SlicePhysicsVehicleLimit = value,
                 SliceTriangleLimit = value };
             settings.Validate();
             Check(Values(settings) == expected, "slice resource preferences clamp extreme integers to each supported limit");
@@ -525,24 +526,24 @@ internal static class CoreChecks
         try
         {
             Directory.CreateDirectory(directory);
-            Check(Values(SaberSettings.Load(path)) == (128, 64, 2048, 8192, 128),
+            Check(Values(SaberSettings.Load(path)) == (128, 64, 128),
                 "a missing preferences file acquires all slice resource defaults");
             File.WriteAllText(path, "{\"BladeLength\":2.5,\"AngryForceRadius\":18}");
             var loaded = SaberSettings.Load(path);
-            Check(Values(loaded) == (128, 64, 2048, 8192, 128) && loaded.BladeLength == 2.5f && loaded.AngryForceRadius == 18,
+            Check(Values(loaded) == (128, 64, 128) && loaded.BladeLength == 2.5f && loaded.AngryForceRadius == 18,
                 "legacy preferences acquire resource defaults while preserving existing saber and Force choices");
             Check(loaded.SliceAutoGrow && loaded.SliceVertexMaximumMiB == 512 && loaded.SliceIndexMaximumMiB == 256,
                 "legacy preferences acquire automatic growth and its bounded ceilings");
             Check(loaded.SliceTriangleLimit == 120_000,
                 "legacy preferences acquire geometry defaults without migration");
             loaded.SliceVertexArenaMiB = 384; loaded.SliceIndexArenaMiB = 192;
-            loaded.SliceAssetDiskMiB = 4096; loaded.SliceAssetEntryLimit = 20000; loaded.SlicePhysicsVehicleLimit = 256;
+            loaded.SlicePhysicsVehicleLimit = 256;
             loaded.SliceAutoGrow = false; loaded.SliceVertexMaximumMiB = 768; loaded.SliceIndexMaximumMiB = 320;
             loaded.SliceTriangleLimit = 240_000;
             loaded.Save(path);
             var saved = SaberSettings.Load(path);
-            Check(Values(saved) == (384, 192, 4096, 20000, 256) && saved.BladeLength == 2.5f && saved.AngryForceRadius == 18,
-                "all five resource limits survive saving and loading alongside existing preferences");
+            Check(Values(saved) == (384, 192, 256) && saved.BladeLength == 2.5f && saved.AngryForceRadius == 18,
+                "all resource limits survive saving and loading alongside existing preferences");
             Check(!saved.SliceAutoGrow && saved.SliceVertexMaximumMiB == 768 && saved.SliceIndexMaximumMiB == 320,
                 "growth opt-out and custom ceilings survive saving and loading");
             Check(saved.SliceTriangleLimit == 240_000,
@@ -552,7 +553,7 @@ internal static class CoreChecks
             Check(largeLegacy.SliceVertexMaximumMiB == 768 && largeLegacy.SliceIndexMaximumMiB == 384,
                 "legacy large startup reservations raise growth ceilings instead of becoming invalid");
             File.WriteAllText(path, "{\"SliceVertexArenaMiB\":0,\"SliceIndexArenaMiB\":2147483647,\"SliceAssetDiskMiB\":-1,\"SliceAssetEntryLimit\":2147483647,\"SlicePhysicsVehicleLimit\":0}");
-            Check(Values(SaberSettings.Load(path)) == (32, 512, 128, 65536, 30),
+            Check(Values(SaberSettings.Load(path)) == (32, 512, 30),
                 "loading edited resource preferences validates every limit before runtime allocation");
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }

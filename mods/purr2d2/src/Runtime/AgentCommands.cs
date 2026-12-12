@@ -22,6 +22,15 @@ internal static class AgentCommands
     private static readonly List<ClutterForceTarget> ListedClutter = [];
     private static readonly AgentViewOwner ViewOwner = new();
 
+    [AgentCommand("purr2d2.pieces",
+        Summary = "What sliced pieces take on disk (saves with a piece file, files left by older versions, bytes), the setting that saves them, how many pieces the last loaded save needed, read from disk and went without, and the last message of the settings window's Saved Games section.",
+        Params = ["save:bool - set 'Save sliced pieces' first", "delete:bool - delete every saved piece first, as the window's button does"])]
+    internal static string Pieces(string parameters)
+    {
+        var args = Parse(parameters);
+        return Runtime().AgentPieces(args["save"]?.GetValue<bool>(), Bool(args, "delete", false)).ToJsonString();
+    }
+
     [AgentCommand("purr2d2.state",
         Summary = "Purr2D2's state: native hook readiness (clutter tint and foliage shaders, foliage material, mesh growth, environment lights, clutter coverage), the runtime (enabled, controlled kitten, blade, slice reach, selection, slice status and errors, workers), the slice resources (arena use and capacity, growth count and status, fragment templates, uploads) and every vessel made of generated fragments in the current system (parts, debris, situation, mass, distance and speed from the kitten, collider modules, tinted and foliage meshes), with totals.")]
     internal static string State()

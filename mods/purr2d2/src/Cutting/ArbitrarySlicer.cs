@@ -87,14 +87,14 @@ internal sealed class ArbitrarySlicer : IDisposable
             if (_work == null && _loaded == null)
             {
                 var input = _capture.Input!;
-                var context = RuntimeFragmentAssets.CaptureWorkerContext();
+                var mod = RuntimeFragmentAssets.CaptureWorkerContext();
                 _workerStarted = DebugTimings.Enabled ? Stopwatch.GetTimestamp() : 0;
                 var timeline = _timeline;
                 _work = new((cancel, publish) =>
                 {
                     var calculated = SliceGeometryWork.Calculate(input, cancel, publish);
                     timeline?.Mark(SliceMark.Calculated);
-                    try { return RuntimeFragmentAssets.LoadDetached(calculated, context.Directory, context.Mod, cancel); }
+                    try { return RuntimeFragmentAssets.LoadDetached(calculated, mod, cancel); }
                     finally { timeline?.Mark(SliceMark.Loaded); }
                 });
                 return;

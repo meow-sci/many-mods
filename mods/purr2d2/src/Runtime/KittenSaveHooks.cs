@@ -49,8 +49,13 @@ internal static class KittenSaveHooks
 
     private static void Written(UncompressedSave __instance, bool __result, bool __runOriginal)
     {
-        if (__runOriginal) Observe(() => Runtime?.SceneSaves.WriteSave(__instance, __instance.UniverseData,
-            __instance.Directory.FullName, __result), "KSA saved, but kitten settings could not be written");
+        if (__runOriginal)
+        {
+            Observe(() => Runtime?.SceneSaves.WriteSave(__instance, __instance.UniverseData,
+                __instance.Directory.FullName, __result), "KSA saved, but kitten settings could not be written");
+            if (__result) Observe(() => Runtime?.SavePieces(__instance.UniverseData, __instance.Directory.FullName),
+                "KSA saved, but sliced pieces could not be written");
+        }
         else Runtime?.SceneSaves.InvalidateCapture(__instance);
     }
 
@@ -84,6 +89,8 @@ internal static class KittenSaveHooks
         if (!__runOriginal || Runtime is not { } runtime || Universe.CurrentSystem is null) return;
         // GameHooks' earlier prefix joins native jobs and releases old bindings first.
         __state = runtime.SceneSaves.BeginReconstruction(universeData, Universe.CurrentSystem, fileAllowed: universeData is not null);
+        // The game refuses a vehicle with an unknown part, so its pieces have to be there, or be taken out, before it looks.
+        if (universeData is not null) Observe(() => runtime.RestorePieces(universeData, runtime.SceneSaves.LoadingDirectory(universeData)));
     }
 
     private static Exception? Reconstructed(KittenSaveSession.Reconstruction? __state, Exception? __exception, bool __runOriginal)

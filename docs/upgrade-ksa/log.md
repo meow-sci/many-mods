@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12
+* **Update**: [purr2d2](mods/purr2d2.md) gains rows for glTF loading from memory, taking missing sliced pieces out of a loading save, and the workaround for the game's 128-body buffer in `ConstraintSim.AddVehicle`; its durable data moved from `Generated/Slices` into the save folders.
+
 ## 2026-12-11
 * **Create**: [magic-legs](mods/magic-legs.md) touchpoint map; [game subsystems](game-subsystems.md) gains a structural strength and crash loads row.
 * **Create**: [the-dish](mods/the-dish.md) touchpoint map; [game subsystems](game-subsystems.md) gains the part menu and details window row.

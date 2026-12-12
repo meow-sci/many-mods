@@ -19,25 +19,54 @@ internal static class FragmentGlbWriter
         if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("GLB export needs a little-endian machine.");
         int surfaceVertices = surfaces.Sum(s => s.VertexBytes / VertexBytes), vertices = surfaceVertices + collision.Vertices.Length / VertexFloats;
         int indices = surfaces.Sum(s => s.IndexBytes / 4) + picker.Length + collision.Indices.Length;
-        int payload = checked(vertices * VertexBytes + indices * 4), normalsAt = vertices * 12, uvsAt = vertices * 24, indicesAt = vertices * VertexBytes;
+        int payload = checked(vertices * VertexBytes + indices * 4), indicesAt = vertices * VertexBytes;
         var bytes = new byte[payload]; var words = MemoryMarshal.Cast<byte, float>(bytes);
+        var meshes = new List<Placed>(); int vertex = 0, index = 0;
+        foreach (var surface in surfaces)
+        {
+            int count = surface.VertexBytes / VertexBytes, length = surface.IndexBytes / 4;
+            Deinterleave(MemoryMarshal.Cast<byte, float>(surface.Bytes.AsSpan(0, surface.VertexBytes)), words, vertex, vertices);
+            surface.Bytes.AsSpan(surface.VertexBytes, surface.IndexBytes).CopyTo(bytes.AsSpan(indicesAt + index * 4));
+            meshes.Add(new(surface.Name, vertex, count, index, length)); vertex += count; index += length;
+        }
+        MemoryMarshal.AsBytes(picker.AsSpan()).CopyTo(bytes.AsSpan(indicesAt + index * 4));
+        meshes.Add(new(pickerName, 0, surfaceVertices, index, picker.Length)); index += picker.Length;
+        Deinterleave(collision.Vertices, words, vertex, vertices);
+        MemoryMarshal.AsBytes(collision.Indices.AsSpan()).CopyTo(bytes.AsSpan(indicesAt + index * 4));
+        meshes.Add(new(collision.Name, vertex, collision.Vertices.Length / VertexFloats, index, collision.Indices.Length));
+        return Assemble(bytes, vertices, meshes);
+    }
+
+    /// <summary>The same file from finished meshes. One that repeats the vertices before it, as the picking mesh does, shares them.</summary>
+    internal static byte[] Write(IReadOnlyList<Mesh> source)
+    {
+        if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("GLB export needs a little-endian machine.");
+        var stored = new List<float>(); var meshes = new List<Placed>(); int index = 0;
+        foreach (var mesh in source)
+        {
+            bool repeats = mesh.Vertices.Length <= stored.Count && MemoryMarshal.AsBytes(mesh.Vertices.AsSpan())
+                .SequenceEqual(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(stored)[..mesh.Vertices.Length]));
+            meshes.Add(new(mesh.Name, repeats ? 0 : stored.Count / VertexFloats, mesh.Vertices.Length / VertexFloats, index, mesh.Indices.Length));
+            if (!repeats) stored.AddRange(mesh.Vertices);
+            index += mesh.Indices.Length;
+        }
+        int vertices = stored.Count / VertexFloats;
+        var bytes = new byte[checked(vertices * VertexBytes + index * 4)];
+        Deinterleave(CollectionsMarshal.AsSpan(stored), MemoryMarshal.Cast<byte, float>(bytes), 0, vertices);
+        for (int i = 0; i < source.Count; i++)
+            MemoryMarshal.AsBytes(source[i].Indices.AsSpan()).CopyTo(bytes.AsSpan(vertices * VertexBytes + meshes[i].Index * 4));
+        return Assemble(bytes, vertices, meshes);
+    }
+
+    private readonly record struct Placed(string Name, int First, int Count, int Index, int Indices);
+
+    private static byte[] Assemble(byte[] bytes, int vertices, List<Placed> meshes)
+    {
+        int payload = bytes.Length, normalsAt = vertices * 12, uvsAt = vertices * 24, indicesAt = vertices * VertexBytes;
+        var words = MemoryMarshal.Cast<byte, float>(bytes);
         var json = new MemoryStream();
         using (var w = new Utf8JsonWriter(json))
         {
-            var meshes = new List<(string Name, int First, int Count, int Index, int Indices)>(); int vertex = 0, index = 0;
-            foreach (var surface in surfaces)
-            {
-                int count = surface.VertexBytes / VertexBytes, length = surface.IndexBytes / 4;
-                Deinterleave(MemoryMarshal.Cast<byte, float>(surface.Bytes.AsSpan(0, surface.VertexBytes)), words, vertex, vertices);
-                surface.Bytes.AsSpan(surface.VertexBytes, surface.IndexBytes).CopyTo(bytes.AsSpan(indicesAt + index * 4));
-                meshes.Add((surface.Name, vertex, count, index, length)); vertex += count; index += length;
-            }
-            MemoryMarshal.AsBytes(picker.AsSpan()).CopyTo(bytes.AsSpan(indicesAt + index * 4));
-            meshes.Add((pickerName, 0, surfaceVertices, index, picker.Length)); index += picker.Length;
-            Deinterleave(collision.Vertices, words, vertex, vertices);
-            MemoryMarshal.AsBytes(collision.Indices.AsSpan()).CopyTo(bytes.AsSpan(indicesAt + index * 4));
-            meshes.Add((collision.Name, vertex, collision.Vertices.Length / VertexFloats, index, collision.Indices.Length));
-
             w.WriteStartObject();
             w.WriteStartObject("asset"); w.WriteString("version", "2.0"); w.WriteString("generator", "Purr2D2 plane slicer"); w.WriteEndObject();
             w.WriteNumber("scene", 0);

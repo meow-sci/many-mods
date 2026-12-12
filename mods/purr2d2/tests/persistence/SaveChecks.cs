@@ -74,6 +74,7 @@ internal static class SaveChecks
         Run("vanilla, corrupt and future sidecars clear old scene on native success", VanillaLoad);
         Run("a save from another system restores its choices after the deferred live swap", SwappedSystemLoad);
         Run("uninstalled-system and over-budget swaps never apply the save", RefusedSystemLoad);
+        Run("sliced pieces follow successful saves and are there before the game rebuilds a save", SlicedPieces);
     }
 
     private static void Run(string name, Action test)
@@ -120,6 +121,28 @@ internal static class SaveChecks
         return new(directory) { ReadData = () => new UniverseData("loaded-" + id) };
     }
     private static bool HasSidecar(UncompressedSave save) => File.Exists(Path.Combine(save.Directory.FullName, KittenSaveStorage.FileName));
+
+    private static void SlicedPieces()
+    {
+        var runtime = GameHooks.Runtime!;
+        var save = new UncompressedSave(DirectoryFor("pieces"));
+        save.Populate();
+        Check(save.Write() && runtime.SavedPieces.Single() == (save.UniverseData, save.Directory.FullName),
+            "a finished save hands over its own data and folder");
+        save.FailWrite = true; save.Populate();
+        Check(!save.Write() && runtime.SavedPieces.Count == 1, "a failed save writes no pieces");
+        save.FailWrite = false; runtime.FailPieces = true; save.Populate();
+        Check(save.Write() && runtime.SavedPieces.Count == 2 && HasSidecar(save), "a failure to save pieces leaves a good save");
+
+        HostTrace.Events.Clear();
+        var load = FileSave("pieces-load"); load.Load();
+        Check(runtime.RestoredPieces.Single() == (load.UniverseData, load.Directory.FullName), "a load looks for pieces in the folder of that save");
+        int restored = HostTrace.Events.IndexOf("restore pieces"), rebuilt = HostTrace.Events.FindIndex(e => e.StartsWith("native reconstruct", StringComparison.Ordinal));
+        Check(restored >= 0 && rebuilt > restored, "pieces are settled before the game builds vehicles [" + string.Join(", ", HostTrace.Events) + "]");
+        ExpectNames("pieces-load");
+        var direct = new UniverseData("direct"); Universe.DeserializeSave(direct);
+        Check(runtime.RestoredPieces.Count == 2 && runtime.RestoredPieces[1] == (direct, null), "data that is not from a save file has no folder");
+    }
 
     private static void StorageRoundTrip()
     {

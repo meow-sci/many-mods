@@ -146,8 +146,8 @@ public sealed class SaberSettings
     public bool SliceAutoGrow { get; set; } = true;
     public int SliceVertexMaximumMiB { get; set; } = SliceResourceLimits.DefaultVertexMaximumMiB;
     public int SliceIndexMaximumMiB { get; set; } = SliceResourceLimits.DefaultIndexMaximumMiB;
-    public int SliceAssetDiskMiB { get; set; } = SliceResourceLimits.DefaultAssetDiskMiB;
-    public int SliceAssetEntryLimit { get; set; } = SliceResourceLimits.DefaultAssetEntryLimit;
+    /// <summary>Saves of the game then take their sliced pieces along. Otherwise pieces last until the game closes.</summary>
+    public bool SaveSlicedPieces { get; set; }
     public int SlicePhysicsVehicleLimit { get; set; } = SliceResourceLimits.DefaultPhysicsVehicleLimit;
     public int SliceTriangleLimit { get; set; } = SliceResourceLimits.DefaultTriangleLimit;
     public int CapeSimulationLimit { get; set; } = DefaultCapeSimulationLimit;
@@ -200,8 +200,6 @@ public sealed class SaberSettings
         SliceIndexArenaMiB = Math.Clamp(SliceIndexArenaMiB, SliceResourceLimits.MinimumIndexArenaMiB, SliceResourceLimits.MaximumIndexArenaMiB);
         SliceVertexMaximumMiB = Math.Clamp(SliceVertexMaximumMiB, SliceVertexArenaMiB, SliceResourceLimits.MaximumVertexArenaMiB);
         SliceIndexMaximumMiB = Math.Clamp(SliceIndexMaximumMiB, SliceIndexArenaMiB, SliceResourceLimits.MaximumIndexArenaMiB);
-        SliceAssetDiskMiB = Math.Clamp(SliceAssetDiskMiB, SliceResourceLimits.MinimumAssetDiskMiB, SliceResourceLimits.MaximumAssetDiskMiB);
-        SliceAssetEntryLimit = Math.Clamp(SliceAssetEntryLimit, SliceResourceLimits.MinimumAssetEntryLimit, SliceResourceLimits.MaximumAssetEntryLimit);
         SlicePhysicsVehicleLimit = Math.Clamp(SlicePhysicsVehicleLimit, SliceResourceLimits.MinimumPhysicsVehicleLimit, SliceResourceLimits.MaximumPhysicsVehicleLimit);
         SliceTriangleLimit = Math.Clamp(SliceTriangleLimit, SliceResourceLimits.MinimumTriangleLimit, SliceResourceLimits.MaximumTriangleLimit);
         CapeSimulationLimit = Math.Clamp(CapeSimulationLimit, MinimumCapeSimulationLimit, MaximumCapeSimulationLimit);

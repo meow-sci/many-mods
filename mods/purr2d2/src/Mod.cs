@@ -29,7 +29,7 @@ public sealed class Mod
     {
         _directory = mod.DirectoryPath;
         ClutterTintShader.Install();
-        // Reserve native mesh space before payload loading; the source hook appends persisted rows.
+        // Reserve native mesh space before payload loading.
         SaberSettings settings;
         try { settings = SaberSettings.Load(Path.Combine(_directory, "settings.json")); }
         catch (Exception error)
@@ -37,8 +37,7 @@ public sealed class Mod
             settings = new();
             Console.WriteLine($"[purr2d2] Could not read slice resource preferences; using defaults: {error.Message}");
         }
-        RuntimeFragmentAssets.Initialize(mod, settings.SliceVertexArenaMiB, settings.SliceIndexArenaMiB,
-            settings.SliceAssetDiskMiB, settings.SliceAssetEntryLimit);
+        RuntimeFragmentAssets.Initialize(mod, settings.SliceVertexArenaMiB, settings.SliceIndexArenaMiB);
     }
 
     public void AllModsLoaded()
@@ -47,7 +46,6 @@ public sealed class Mod
         try
         {
             Purr2D2Profiler.Rows.Register();
-            RuntimeFragmentAssets.CompleteStartupRestore(FragmentContentSource.VerifyStartupRestore());
             _harmony = new Harmony("meow-sci.purr2d2");
             _runtime = new SaberRuntime(_directory);
             _runtime.Initialize(_harmony);
