@@ -160,15 +160,14 @@ void main()
         }
     }
 
-    // The hull glows where the hot layer lies on it.
+    // The hull glows where the hot layer presses on it: the gas in its lee is hot as well, but far too thin to heat it.
     if (hit < whole.y && !cabin)
     {
         vec3 p = origin + hit * ray;
         if (p.z < box.z && p.z > 0.0)
         {
             vec4 f = textureLod(field, p / box, 0.0);
-            float skin = 1.0 - smoothstep(0.75, 1.0, f.w);
-            glow += through * c.hull.rgb * skin * clamp(f.z * 1.2, 0.0, 1.0);
+            glow += through * c.hull.rgb * clamp(0.8 * sqrt(f.x) + 0.02 * f.z, 0.0, 0.8);
         }
     }
 
