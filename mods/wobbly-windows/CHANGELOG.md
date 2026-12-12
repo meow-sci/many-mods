@@ -2,6 +2,19 @@
 
 Stable releases of `wobbly-windows`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.34.0 (2026-12-12)
+
+Changes since [`wobbly-windows-2.19.0`](https://github.com/meow-sci/many-mods/compare/wobbly-windows-2.19.0...wobbly-windows-2.34.0).
+
+### Features
+
+- settings window in the game's console style (722fde3)
+- move the Wobbly Windows menu into StarMap's Mods menu (746e265)
+
+### Fixes
+
+- support KSA 2026.12.7.6067 (881b82f)
+
 ## 2.19.0 (2026-12-08)
 
 Changes since [`wobbly-windows-2.13.0`](https://github.com/meow-sci/many-mods/compare/wobbly-windows-2.13.0...wobbly-windows-2.19.0).
