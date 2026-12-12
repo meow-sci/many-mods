@@ -4,6 +4,7 @@ using KSA;
 using Purr2D2.Core;
 using Purr2D2.Cutting;
 using Purr2D2.Pose;
+using Purr2D2.Slicing.Planes;
 
 namespace Purr2D2.Runtime;
 
@@ -17,7 +18,8 @@ internal sealed partial class SaberRuntime
     private Ray? _sliceClutterRay;
     private bool _selectingSlice, _sliceStarted;
     private string? _sliceError;
-    private float3 _sliceAim = float3.UnitZ;
+    private float3 _sliceAim = float3.UnitZ, _sliceSwingNormal = float3.UnitY;
+    private double3 _sliceNormalAssembly; // Of the plane being cut, in the target's assembly coordinates.
     private double _sliceNextSpark;
     private double _sliceMessageUntil;
     private double _sliceObservationTime;
@@ -84,7 +86,7 @@ internal sealed partial class SaberRuntime
         if (target == null && _sliceSelection == null) return;
         _sliceStarted = false; _sliceError = null;
         _sliceObservationTime = _playerTime;
-        _sliceSequence.Start(); _sliceNextSpark = .2;
+        _sliceSequence.Start(); _sliceNextSpark = .42;
         _sliceStatus = "Slicing the selected part...";
     }
 
@@ -112,7 +114,7 @@ internal sealed partial class SaberRuntime
         CancelClutterSlice();
         _slicer.Cancel();
         _sliceTarget = null; _sliceStarted = false; _sliceError = null;
-        _pose.ClearSliceSwing();
+        _pose.ReleaseSliceSwing();
         _sliceStatus = reason;
         _sliceMessageUntil = reason.Length > 0 ? _playerTime + 5 : 0;
     }
@@ -159,7 +161,9 @@ internal sealed partial class SaberRuntime
             if (!_targeting.CheckSliceTarget(_owner, _sliceTarget, baseBody, reach, out reason))
             { CancelAssistedSlice(reason); _selectingSlice = true; return; }
             _sliceStarted = true;
-            try { _slicer.Begin(_sliceTarget.Part, diagnosticDetector: "assisted-selection", diagnosticTime: _sliceObservationTime); }
+            var request = ClickedSlicePlane(_sliceTarget, baseBody); var plane = SlicePlaneStrategies.Select(request);
+            _sliceNormalAssembly = new(plane.Normal.X, plane.Normal.Y, plane.Normal.Z);
+            try { _slicer.Begin(_sliceTarget.Part, request, "assisted-selection", _sliceObservationTime); }
             catch (Exception error) { _sliceError = error.Message; }
         }
         _slicer.Advance();
@@ -169,40 +173,34 @@ internal sealed partial class SaberRuntime
         double speed = Universe.GetSimulationSpeed();
         if (!SaberLimits.SupportsSpeed(speed)) return;
         double3 bladeBaseBody = default;
-        if (!_sliceSequence.EndPresented && (!_freshPoseThisTick || !_pose.TryGetBladeSegment(Length, out bladeBaseBody, out _))) return;
+        if (!_sliceSequence.CrossingPresented && (!_freshPoseThisTick || !_pose.TryGetBladeSegment(Length, out bladeBaseBody, out _))) return;
         // Ignition or fallback picking may span frames: validate again at the start of the stroke.
         if (!_sliceSequence.Swinging && _sliceSequence.Progress == 0
             && !_targeting.CheckSliceTarget(_owner, _sliceTarget, bladeBaseBody, SliceReach, out refusal))
         { _slicer.FinishSerialDiagnostic(SliceJobOutcome.Stale, _playerTime); CancelAssistedSlice(refusal); _selectingSlice = true; return; }
 
-        if (!_sliceSequence.EndPresented && !_sliceTarget.Vehicle.IsDisposed && Program.GetMainCamera() is { } camera)
+        if (!_sliceSequence.CrossingPresented && TryAssemblyToBody(_sliceTarget.Vehicle, out var assemblyToBody)
+            && double4x4.Invert(SaberPoseMath.ModelToBody(1, float3.Zero), out var bodyToModel))
         {
-            var hitEgo = _sliceTarget.HitAssembly.Transform(_sliceTarget.Vehicle.GetMatrixAsmb2Ego(camera));
-            var bodyToEgo = double4x4.CreateFromQuaternion(_owner.Body2Ego)
-                * double4x4.CreateTranslation(camera.GetPositionEgo(_owner));
-            if (double4x4.Invert(bodyToEgo, out var egoToBody)
-                && double4x4.Invert(SaberPoseMath.ModelToBody(1, float3.Zero), out var bodyToModel))
-            {
-                var direction = hitEgo.Transform(egoToBody) - bladeBaseBody;
-                double length = direction.Length();
-                if (double.IsFinite(length) && length > .02)
-                {
-                    var modelDirection = double3.TransformNormal(direction, bodyToModel).NormalizeOrZero();
-                    _sliceAim = new((float)modelDirection.X, (float)modelDirection.Y, (float)modelDirection.Z);
-                }
-            }
+            var direction = _sliceTarget.HitAssembly.Transform(assemblyToBody) - bladeBaseBody;
+            double length = direction.Length();
+            if (double.IsFinite(length) && length > .02) _sliceAim = ToModel(direction);
+            // The blade swings in the plane that is being cut, even when the target turns meanwhile.
+            _sliceSwingNormal = ToModel(double3.TransformNormal(_sliceNormalAssembly, assemblyToBody));
+
+            float3 ToModel(double3 body) => float3.Pack(double3.TransformNormal(body, bodyToModel).NormalizeOrZero());
         }
-        var cue = _sliceSequence.Advance(dtPlayer, _blade.Deployment >= .99f, _freshPoseThisTick || _sliceSequence.EndPresented,
+        var cue = _sliceSequence.Advance(dtPlayer, _blade.Deployment >= .99f, _freshPoseThisTick || _sliceSequence.CrossingPresented,
             _slicer.Ready || _sliceError != null);
-        if (!_sliceSequence.EndPresented) _pose.SetSliceSwing(_sliceAim, float3.UnitY, _sliceSequence.Progress);
+        if (_sliceSequence.Progress < 1) _pose.SetSliceSwing(_sliceAim, _sliceSwingNormal, _sliceSequence.Progress);
         else _pose.ClearSliceSwing();
-        if (_sliceSequence.Progress >= _sliceNextSpark && _sliceNextSpark <= .7
+        if (_sliceSequence.Progress >= _sliceNextSpark && _sliceNextSpark <= .6
             && !_sliceTarget.Vehicle.IsDisposed && double4x4.Invert(_sliceTarget.PartTransform, out var assemblyToPart))
         {
             _renderer.AddCutSparks(_sliceTarget.Part, _sliceTarget.HitAssembly.Transform(assemblyToPart), double3.UnitY, _playerTime);
-            _sliceNextSpark += .25;
+            _sliceNextSpark += .06;
         }
-        _sliceStatus = !_sliceSequence.EndPresented ? "Slicing " + _sliceTarget.Part.DisplayName + "..." : _slicer.Phase;
+        _sliceStatus = _sliceSequence.Stroking ? "Slicing " + _sliceTarget.Part.DisplayName + "..." : _slicer.Phase;
         if (cue == SliceCue.Isolate)
         {
             if (_sliceError != null) { _slicer.FinishSerialDiagnostic(SliceJobOutcome.Failed, _playerTime); CancelAssistedSlice("Cannot slice: " + _sliceError); return; }
@@ -219,6 +217,28 @@ internal sealed partial class SaberRuntime
             if (!result.Success) _slicer.FinishSerialDiagnostic(SliceJobOutcome.Failed, _playerTime);
             CancelAssistedSlice((result.Success ? "Slice complete: " : "Slice failed: ") + result.Message);
         }
+    }
+
+    private bool TryAssemblyToBody(Vehicle vehicle, out double4x4 assemblyToBody)
+    {
+        assemblyToBody = default;
+        if (_owner == null || vehicle.IsDisposed || Program.GetMainCamera() is not { } camera) return false;
+        var bodyToEgo = double4x4.CreateFromQuaternion(_owner.Body2Ego) * double4x4.CreateTranslation(camera.GetPositionEgo(_owner));
+        if (!double4x4.Invert(bodyToEgo, out var egoToBody)) return false;
+        assemblyToBody = vehicle.GetMatrixAsmb2Ego(camera) * egoToBody;
+        return true;
+    }
+
+    /// <summary>The plane of the swing that follows a click: from the hilt through the clicked point, turning about the kitten's upright axis.</summary>
+    private SlicePlaneRequest ClickedSlicePlane(SliceTarget target, double3 hiltBody)
+    {
+        var blade = double3.UnitZ; var motion = double3.Zero;
+        if (TryAssemblyToBody(target.Vehicle, out var assemblyToBody) && double4x4.Invert(assemblyToBody, out var bodyToAssembly))
+        {
+            blade = target.HitAssembly - hiltBody.Transform(bodyToAssembly);
+            motion = double3.Cross(double3.TransformNormal(SaberPoseMath.ModelDirectionToBody(float3.UnitY), bodyToAssembly), blade);
+        }
+        return new(SlicePlaneStrategies.Blade, ArbitrarySlicer.AssistedTrigger, "Vessel", Point(target.HitAssembly), Point(blade), Point(motion));
     }
 
     private void HandleSlicePointer()

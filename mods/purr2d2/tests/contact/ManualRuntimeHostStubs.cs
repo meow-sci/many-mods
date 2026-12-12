@@ -18,14 +18,13 @@ internal sealed class ArbitrarySlicer
     internal string? BeginError;
     internal string Phase => "Preparing";
     internal Purr2D2.Slicing.IsolatedSliceSource? Isolation;
-    internal ContactSlice? LastContact;
+    internal Purr2D2.Slicing.Planes.SlicePlaneRequest? LastRequest;
     internal Part? LastPart;
     internal bool NeedsCapture { get; private set; }
     internal bool EstimateDone { get; private set; }
     internal bool CanAcquireUpload => _captured && !OwnsUpload;
     internal bool OwnsUpload { get; private set; }
     internal bool HoldsLoadSlot { get; private set; }
-    internal bool UsedAuthoredFallback => false;
     internal SliceJobTrace? Trace { get; set; }
     internal long RequestedAt { get; set; }
     internal int ExpectedFragments => 2;
@@ -45,12 +44,11 @@ internal sealed class ArbitrarySlicer
     }
     internal Action<Part, double3, double3, double>? CutSparks;
 
-    internal void Begin(Part part, ContactSlice? contact = null,
-        Purr2D2.Slicing.Planes.SlicePlaneRequest? planeRequest = null, SliceGeometryBudget? geometry = null,
+    internal void Begin(Part part, Purr2D2.Slicing.Planes.SlicePlaneRequest plane,
         string? diagnosticDetector = null, double diagnosticTime = double.NaN)
     {
         if (BeginError != null) throw new InvalidOperationException(BeginError);
-        Begins++; LastPart = part; LastContact = contact; Ready = false; NeedsCapture = true; EstimateDone = false;
+        Begins++; LastPart = part; LastRequest = plane; Ready = false; NeedsCapture = true; EstimateDone = false;
     }
     internal void FinishSerialDiagnostic(SliceJobOutcome outcome, double now) { }
     internal void Advance() => Advances++;

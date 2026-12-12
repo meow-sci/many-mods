@@ -26,7 +26,6 @@ internal sealed class ClutterSlicer : IDisposable
     private KittenEva? _owner;
     private string? _failure;
     private double3 _motion;
-    private bool _allowLegacyFallback;
     private long _inputBytes, _outputBytes;
     private int _expectedFragments;
     internal int ExpectedFragments => Volatile.Read(ref _expectedFragments);
@@ -70,7 +69,7 @@ internal sealed class ClutterSlicer : IDisposable
     { _scheduler = scheduler; _loaderScheduler = loaderScheduler; }
 
     internal bool Begin(KittenEva owner, ClutterForceTarget target, double3 contactCci, double3 bladeCci, double3 motionCci,
-        string? planeStrategy = null, string trigger = "ManualContact", SliceSweepSamples? sweepCci = null,
+        string planeStrategy = SlicePlaneStrategies.Blade, string trigger = "ManualContact", SliceSweepSamples? sweepCci = null,
         string? diagnosticDetector = null, double diagnosticTime = double.NaN)
     {
         if (Active || Busy || !target.IsLocalTo(owner) || !ClutterForceNative.TryDescribeSlice(target, out var source)
@@ -79,20 +78,16 @@ internal sealed class ClutterSlicer : IDisposable
         var inverse = frame.Object2Cci.Inverse();
         var point = (contactCci - frame.PositionCci).Transform(inverse);
         var blade = Point(bladeCci.Transform(inverse)); var motion = Point(motionCci.Transform(inverse));
-        if (!ContactSliceGeometry.TryCreate(Point(point), blade, motion,
-            out var contact, out _))
-        { if (_scheduler == null && diagnosticDetector != null) SliceJobDiagnostics.Count(SliceJobOutcome.Rejected, "serial"); return false; }
         SliceSweepSamples? sweepLocal = sweepCci?.Map(p => Point((new double3(p.X, p.Y, p.Z) - frame.PositionCci).Transform(inverse)));
-        SlicePlaneRequest? request = planeStrategy == null ? null : new(planeStrategy, trigger,
+        var request = new SlicePlaneRequest(planeStrategy, trigger,
             source!.Tree ? "Tree" : "Rock", Point(point), blade, motion, Samples: sweepLocal);
-        _allowLegacyFallback = request?.AllowsLegacyFallbacks ?? true;
         _source = source; _owner = owner; _motion = motionCci;
-        _capture = new(source!, contact, request); Status = "Preparing ground-object cut...";
+        _capture = new(source!, request); Status = "Preparing ground-object cut...";
         _timeline = SliceTimeline.Start(source!.Tree ? "tree" : "rock", source.Tree ? "Tree" : "Rock");
         if (_scheduler == null && diagnosticDetector != null)
         {
             _queuedDiagnostics = true;
-            Trace = SliceJobDiagnostics.Start("clutter", diagnosticDetector, planeStrategy ?? "legacy-contact", diagnosticTime, "serial");
+            Trace = SliceJobDiagnostics.Start("clutter", diagnosticDetector, planeStrategy, diagnosticTime, "serial");
             SliceJobDiagnostics.Count(SliceJobOutcome.SerialStarted, "serial");
         }
         return true;
@@ -133,14 +128,13 @@ internal sealed class ClutterSlicer : IDisposable
             {
                 var input = _capture.Input!;
                 _inputBytes = _capture.RetainedBytes;
-                bool tree = _source.Tree;
                 var context = RuntimeFragmentAssets.CaptureWorkerContext();
                 var trace = Trace; var timeline = _timeline;
                 _work = new((cancel, publish) =>
                 {
                     long geometryStarted = trace?.Start() ?? 0;
                     CpuSlice calculated;
-                    try { calculated = ClutterSliceGeometry.Calculate(input, tree, cancel, publish); }
+                    try { calculated = SliceGeometryWork.Calculate(input, cancel, publish); }
                     finally { trace?.Add(SliceJobStage.Geometry, geometryStarted); timeline?.Mark(SliceMark.Calculated); }
                     Interlocked.Exchange(ref _outputBytes, RetainedOutputBytes(calculated));
                     Volatile.Write(ref _expectedFragments, calculated.Fragments.Length);
@@ -236,14 +230,14 @@ internal sealed class ClutterSlicer : IDisposable
         if (!_geometryStarted)
         {
             _geometryStarted = true;
-            var input = _capture!.Input!; _inputBytes = _capture.RetainedBytes; bool tree = _source!.Tree;
+            var input = _capture!.Input!; _inputBytes = _capture.RetainedBytes;
             var trace = Trace; var timeline = _timeline;
             _geometryWork = new((cancel, publish) =>
             {
                 long started = trace?.Start() ?? 0;
                 try
                 {
-                    var result = ClutterSliceGeometry.Calculate(input, tree, cancel, publish);
+                    var result = SliceGeometryWork.Calculate(input, cancel, publish);
                     Interlocked.Exchange(ref _outputBytes, RetainedOutputBytes(result));
                     Volatile.Write(ref _expectedFragments, result.Fragments.Length);
                     return result;
@@ -288,13 +282,6 @@ internal sealed class ClutterSlicer : IDisposable
     {
         if (_source != null && ClutterForceHold.IsHeld(_source.Target))
         { Status = "Ground-object cut cancelled: the object is held by Furce."; FinishDiagnostic(SliceJobOutcome.Stale); Cancel(); return; }
-        if (!_allowLegacyFallback)
-        {
-            Status = "Ground mesh cut failed: " + reason;
-            FinishDiagnostic(SliceJobOutcome.Failed);
-            Cancel();
-            return;
-        }
         // Pause can still drain CPU/GPU preparation, but cannot wake/change native bodies.
         if (!permitCommit) { Status = "Waiting to finish the ground-object interaction..."; _failure = reason; return; }
         Console.WriteLine("[purr2d2] Ground mesh cut unavailable; trying native displacement: " + reason);

@@ -63,7 +63,7 @@ internal static class SliceDetectionDiagnostics
     internal static void Reset() { Array.Clear(Counts); Array.Clear(Events); _next = _count = 0; }
 }
 
-internal enum SliceJobOutcome { Queued, Deduplicated, QueueFull, Rejected, Stale, MeshCut, AuthoredFallback, Toppled, Failed, Cancelled, SerialStarted }
+internal enum SliceJobOutcome { Queued, Deduplicated, QueueFull, Rejected, Stale, MeshCut, Toppled, Failed, Cancelled, SerialStarted }
 internal enum SliceJobStage { Capture, Geometry, Loader, Upload, Commit, Count }
 internal readonly record struct SliceJobSample(long Id, string Domain, string Detector, string Plane, string Mode,
     SliceJobOutcome Outcome, double PlayerLatencyMs, double WallMs, double QueueMs,

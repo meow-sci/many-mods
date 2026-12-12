@@ -23,6 +23,12 @@ import check_wood_cut_assets
 
 
 DEFAULT_SOURCE = Path(__file__).resolve().parents[1]
+# The whole calculation of a cut, without the game.
+SLICE_SOURCES = ('src/Cutting/CutGeometry.cs', 'src/Cutting/SliceMesh.cs', 'src/Cutting/SliceBody.cs', 'src/Cutting/SliceSection.cs',
+                 'src/Cutting/SectionTriangulator.cs', 'src/Cutting/SliceWork.cs', 'src/Slicing/SliceGeometryWork.cs',
+                 'src/Slicing/SlicePrincipalFrame.cs', 'src/Slicing/SliceColliderGeometry.cs', 'src/Rendering/FragmentGlbWriter.cs',
+                 'src/Rendering/FragmentAssetWriter.cs', 'src/Rendering/FragmentTopology.cs',
+                 'src/Slicing/Planes/SliceSweepSamples.cs', 'src/Slicing/Planes/SlicePlaneStrategies.cs')
 SEMVER = re.compile(r"\A(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?\Z")
 GLB_JSON_CHUNK = 0x4E4F534A
 GLB_BIN_CHUNK = 0x004E4942
@@ -605,25 +611,16 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
         source / "src/Slicing/SliceCommitTimings.cs",
         source / "tests/SliceDiagnosticsChecks.cs",
         source / "tests/SliceWorkerDiagnosticsChecks.cs",
-        source / "src/Cutting/AssistedSliceGeometry.cs",
-        source / "tests/AssistedSliceChecks.cs",
         source / "src/Core/SaberSettings.cs",
         source / "src/Core/SaberSettingsAutosaver.cs",
         source / "src/Core/ForceOffsetSmoother.cs",
         source / "src/Cutting/CutGeometry.cs",
-        source / "src/Cutting/PlaneSlicer.cs",
-        source / "src/Cutting/SliceTopology.cs",
         source / "src/Cutting/SliceWork.cs",
-        source / "src/Cutting/ClosedMeshPreparation.cs",
-        source / "src/Cutting/SliceShellBuilder.cs",
-        source / "src/Slicing/SliceMeshPrecision.cs",
         source / "src/Pose/SaberPoseMath.cs",
-        source / "src/Rendering/FragmentGlbWriter.cs",
+        source / "src/Cutting/SliceMesh.cs",
         source / "src/Slicing/SlicePrincipalFrame.cs",
         source / "src/Slicing/SliceSourceFrame.cs",
         source / "src/Slicing/QuietSliceMotion.cs",
-        source / "tests/PlaneSliceChecks.cs",
-        source / "tests/ShellSliceChecks.cs",
         source / "tests/CoreChecks.cs",
         source / "tests/TreeCutFireSettingsChecks.cs",
         source / "tests/PoseChecks.cs",
@@ -634,16 +631,13 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
         source / "src/Core/SliceCapEmission.cs",
         source / "tests/SliceCapEmissionChecks.cs",
     ]
+    plane_sources = [source / path for path in SLICE_SOURCES if path.startswith(("src/Cutting/", "src/Slicing/Planes/"))]
     target_sources = [
+        *plane_sources,
         source / "src/Cutting/PartSliceTargeting.cs",
         source / "src/Cutting/PartSliceTargeting.Selection.cs",
         source / "src/Cutting/CutGeometry.cs",
-        source / "src/Cutting/PlaneSlicer.cs",
-        source / "src/Cutting/SliceTopology.cs",
         source / "src/Cutting/SliceWork.cs",
-        source / "src/Cutting/ClosedMeshPreparation.cs",
-        source / "src/Cutting/AssistedSliceGeometry.cs",
-        source / "src/Cutting/ContactSliceGeometry.cs",
         source / "tests/contact/GameStubs.cs",
         source / "tests/contact/TargetSelectionChecks.cs",
         source / "tests/contact/ContactEffectsChecks.cs",
@@ -659,8 +653,6 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
     ]
     manual_runtime_sources = [
         *[path for path in target_sources if path.name not in ("TargetSelectionChecks.cs", "ContactEffectsChecks.cs", "ManualContactChecks.cs", "SaberContactProbe.cs")],
-        source / "src/Slicing/Planes/ISlicePlaneStrategy.cs",
-        source / "src/Slicing/Planes/SliceSweepSamples.cs",
         source / "src/Slicing/SliceSourceFrame.cs",
         source / "src/Slicing/SliceStrokeProvenance.cs",
         source / "src/Slicing/VesselSliceQueue.cs",
@@ -672,7 +664,7 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
         source / "tests/contact/ManualRuntimeQueueHostStubs.cs"]
     core_program = (
         "using System;\n"
-        "internal static class Program { private static void Main() { CoreChecks.Run(); HudPlacementChecks.Run(); TreeCutFireSettingsChecks.Run(); SaberDropChecks.Run(); SaberDropSpinDragChecks.Run(); Purr2D2.Runtime.SaberRuntime.RunActivationChecks(); OverlayDragChecks.Run(); ForceOverlayChecks.Run(); AssistedSliceChecks.Run(); BackgroundSliceChecks.Run(); BackgroundJitWarmupChecks.Run(); SliceJitCallGraphChecks.Run(); SliceDiagnosticsChecks.Run(); SliceWorkerDiagnosticsChecks.Run(); PlaneSliceChecks.Run(); ShellSliceChecks.Run(); PoseChecks.Run(); SlicingPhysicsChecks.Run(); SomersaultMotionChecks.Run(); SliceCapEmissionChecks.Run(); } }\n"
+        "internal static class Program { private static void Main() { CoreChecks.Run(); HudPlacementChecks.Run(); TreeCutFireSettingsChecks.Run(); SaberDropChecks.Run(); SaberDropSpinDragChecks.Run(); Purr2D2.Runtime.SaberRuntime.RunActivationChecks(); OverlayDragChecks.Run(); ForceOverlayChecks.Run(); BackgroundSliceChecks.Run(); BackgroundJitWarmupChecks.Run(); SliceJitCallGraphChecks.Run(); SliceDiagnosticsChecks.Run(); SliceWorkerDiagnosticsChecks.Run(); PoseChecks.Run(); SlicingPhysicsChecks.Run(); SomersaultMotionChecks.Run(); SliceCapEmissionChecks.Run(); } }\n"
     )
     kitten_sources = [
         source / "src/Runtime/SaberRuntime.Kittens.cs",
@@ -711,35 +703,6 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
         source / "src/Slicing/SliceWorkerDiagnostics.cs",
         source / "tests/slicing/IsolationHostStubs.cs",
         source / "tests/slicing/IsolationChecks.cs",
-    ]
-    fragment_asset_sources = [
-        source / "src/Rendering/FragmentTopology.cs",
-        source / "src/Cutting/CutGeometry.cs",
-        source / "src/Cutting/PlaneSlicer.cs",
-        source / "src/Cutting/SliceTopology.cs",
-        source / "src/Cutting/SliceWork.cs",
-        source / "src/Cutting/ClosedMeshPreparation.cs",
-        source / "src/Cutting/SliceShellBuilder.cs",
-        source / "src/Cutting/AssistedSliceGeometry.cs",
-        source / "src/Cutting/TreeSolidPreparation.cs",
-        source / "src/Cutting/WoodCapGeometry.cs",
-        source / "src/Slicing/SlicePrincipalFrame.cs",
-        source / "src/Slicing/SliceMeshPrecision.cs",
-        source / "src/Slicing/SliceColliderGeometry.cs",
-        source / "src/Cutting/ContactSliceGeometry.cs",
-        source / "src/Slicing/SliceGeometryWork.cs",
-        source / "src/Slicing/Planes/ISlicePlaneStrategy.cs",
-        source / "src/Slicing/Planes/SliceSweepSamples.cs",
-        source / "src/Slicing/Planes/LegacyContactPlaneStrategy.cs",
-        source / "src/Slicing/Planes/BladePlaneStrategies.cs",
-        source / "src/Cutting/ClutterSliceGeometry.cs",
-        source / "src/Slicing/QuietSubpartBreakup.cs",
-        source / "src/Rendering/FragmentGlbWriter.cs",
-        source / "src/Rendering/FragmentAssetWriter.cs",
-        source / "tests/FragmentAssetChecks.cs",
-        source / "tests/QuietBreakupAssetChecks.cs",
-        source / "tests/ContactSliceChecks.cs",
-        source / "tests/SliceGeometryBudgetChecks.cs",
     ]
     somersault_runtime_sources = [
         source / "src/Core/SomersaultMotion.cs",
@@ -876,10 +839,6 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
             source / "src/Slicing/VesselIntentQueue.cs", source / "tests/vessel-intents/Program.cs"], None),
         ("QuietContactChecks", [source / "src/Slicing/QuietSliceContacts.cs", source / "tests/slicing/QuietContactChecks.cs"], None),
         ("QuietQuiescenceChecks", [source / "src/Slicing/QuietSliceQuiescence.cs", source / "tests/slicing/QuietQuiescenceChecks.cs"], None),
-        ("FragmentAssetChecks", fragment_asset_sources,
-         "internal static class Program { static void Main() { FragmentAssetChecks.Run(); QuietBreakupAssetChecks.Run(); ContactSliceChecks.Run(); SliceGeometryBudgetChecks.Run(); } }"),
-        ("FoliageSliceChecks", [*fragment_asset_sources, source / "tests/FoliageSliceChecks.cs"],
-            "internal static class FoliageSliceEntry { static void Main() { FoliageSliceChecks.Run(); } }"),
         ("SomersaultRuntimeChecks", somersault_runtime_sources, None),
         ("SomersaultWorkerChecks", somersault_worker_sources, None),
         ("SomersaultPoseChecks", somersault_pose_sources, None),
@@ -930,7 +889,7 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
             source / "tests/clash/SaberClashRuntimeChecks.cs"],
             "internal static class Program { static void Main() { SaberClashRuntimeChecks.Run(); } }"),
         ("AssistedSliceClashChecks", [source / "src/Core/AssistedSliceSequence.cs", source / "src/Core/SaberSwing.cs",
-            source / "src/Runtime/SaberRuntime.AssistedSlice.cs", source / "tests/clash/AssistedSliceHostStubs.cs",
+            *plane_sources, source / "src/Pose/SaberPoseMath.cs", source / "src/Runtime/SaberRuntime.AssistedSlice.cs", source / "tests/clash/AssistedSliceHostStubs.cs",
             source / "tests/clash/AssistedSliceClashChecks.cs"],
             "namespace Purr2D2.Checks { internal static class Program { static void Main() { Purr2D2.Core.DebugTimings.Enabled = false; AssistedSliceClashChecks.Run(); } } }"),
     ):

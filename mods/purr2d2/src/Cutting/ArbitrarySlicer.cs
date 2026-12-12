@@ -15,6 +15,8 @@ internal readonly record struct SliceAttempt(bool Success, string Message);
 /// then commit only after the runtime authorizes the accepted trigger.</summary>
 internal sealed class ArbitrarySlicer : IDisposable
 {
+    /// <summary>The player pointed at a part instead of touching it with the blade.</summary>
+    internal const string AssistedTrigger = "Assisted";
     private readonly TaskScheduler? _scheduler;
     private readonly TaskScheduler? _loaderScheduler;
     private long _inputBytes, _outputBytes;
@@ -40,7 +42,6 @@ internal sealed class ArbitrarySlicer : IDisposable
         if (!_serialDiagnostics) return;
         SliceJobDiagnostics.Finish(Trace, outcome, now, "serial"); Trace = null; _serialDiagnostics = false;
     }
-    internal bool UsedAuthoredFallback => _loaded?.Data.AuthoredSubpartFallback ?? false;
     internal void AdvanceEstimate()
     {
         using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCapture);
@@ -82,7 +83,8 @@ internal sealed class ArbitrarySlicer : IDisposable
         : _capture is { Done: false } ? "Reading nearby part..."
         : _upload != null ? "Preparing the pieces..." : "Preparing the cut...";
 
-    internal void Begin(Part part, ContactSlice? contact = null, SlicePlaneRequest? planeRequest = null, SliceGeometryBudget? geometry = null,
+    /// <param name="plane">In the coordinates of the part's vehicle assembly.</param>
+    internal void Begin(Part part, SlicePlaneRequest plane,
         string? diagnosticDetector = null, double diagnosticTime = double.NaN)
     {
         if (Busy || _capture != null) throw new InvalidOperationException("The previous slice is finishing cleanup; try again shortly.");
@@ -91,12 +93,12 @@ internal sealed class ArbitrarySlicer : IDisposable
         _isolationPhases = ""; _isolatedAtHandoff = -1;
         _slowestStep = "none"; _slowestStepMs = 0; _commitPhases = "";
         SliceJitWarmup.Start(); // Fallback if startup was bypassed; never waits for compilation.
-        _capture = new(part, contact, planeRequest, geometry);
-        _timeline = SliceTimeline.Start(contact == null && planeRequest == null ? "assisted" : "contact", part.StructuralPart.Template.Id, RequestedAt);
+        _capture = new(part, plane);
+        _timeline = SliceTimeline.Start(plane.Trigger == AssistedTrigger ? "assisted" : "contact", part.StructuralPart.Template.Id, RequestedAt);
         if (_scheduler == null && diagnosticDetector != null)
         {
             _serialDiagnostics = true;
-            Trace = SliceJobDiagnostics.Start("vessel", diagnosticDetector, planeRequest?.StrategyId ?? "assisted", diagnosticTime, "serial");
+            Trace = SliceJobDiagnostics.Start("vessel", diagnosticDetector, plane.StrategyId, diagnosticTime, "serial");
             SliceJobDiagnostics.Count(SliceJobOutcome.SerialStarted, "serial");
         }
         if (_scheduler == null) SliceFrameDiagnostics.Arm();
@@ -121,7 +123,7 @@ internal sealed class ArbitrarySlicer : IDisposable
                     if (_capture.Done && _timeline != null)
                     {
                         _timeline.Mark(SliceMark.Captured);
-                        _timeline.SourceTriangles = _capture.Input!.Groups.Sum(g => g.Length);
+                        _timeline.SourceTriangles = _capture.Input!.FaceCount;
                     }
                 }
                 return;
@@ -269,7 +271,7 @@ internal sealed class ArbitrarySlicer : IDisposable
                 new(plane.Normal.X, plane.Normal.Y, plane.Normal.Z), out var created, out var reason, timings);
             timings.Stop();
             if (!replaced) return Failed(reason);
-            _timeline?.Mark(SliceMark.Committed); _timeline?.Finish(_loaded.Data.AuthoredSubpartFallback ? "authored" : "cut");
+            _timeline?.Mark(SliceMark.Committed); _timeline?.Finish("cut");
             CreatedParts = created.Select(v => v.Parts.Root.StructuralPart).ToArray();
             for (int i = 0; i < created.Count; i++)
             {
@@ -279,12 +281,8 @@ internal sealed class ArbitrarySlicer : IDisposable
                     try { CutSparks?.Invoke(created[i].Parts.Root, spark.Point, spark.Normal, now); }
                     catch (Exception effect) { Console.WriteLine("[purr2d2] Slice completed; spark effect: " + effect.Message); }
             }
-            serialOutcome = _loaded.Data.AuthoredSubpartFallback ? SliceJobOutcome.AuthoredFallback : SliceJobOutcome.MeshCut;
-            return new(true, reason + (_loaded.Data.AuthoredSubpartFallback
-                ? " Used authored subpart boundaries because mesh cutting failed."
-                : _loaded.Data.ContactDirectionFallback
-                    ? " Adjusted the cut angle to fit the contact geometry. Cut faces are cooling."
-                    : " Cut faces are cooling."));
+            serialOutcome = SliceJobOutcome.MeshCut;
+            return new(true, reason + " Cut faces are cooling.");
         }
         catch (Exception error) { return Failed("Slice commit failed: " + error.Message); }
         finally

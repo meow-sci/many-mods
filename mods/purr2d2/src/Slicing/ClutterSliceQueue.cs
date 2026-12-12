@@ -58,7 +58,7 @@ internal sealed class ClutterSliceQueue : IDisposable
     }
 
     internal bool Begin(KittenEva owner, ClutterForceTarget target, double3 point, double3 blade, double3 motion,
-        string? planeStrategy = null, string trigger = "ManualContact", SliceSweepSamples? sweepCci = null, ulong stroke = 0,
+        string planeStrategy = SlicePlaneStrategies.Blade, string trigger = "ManualContact", SliceSweepSamples? sweepCci = null, ulong stroke = 0,
         string detector = "unknown", double detectionTime = double.NaN)
     {
         var key = target.StableKey;
@@ -68,7 +68,7 @@ internal sealed class ClutterSliceQueue : IDisposable
             FragmentCreated = part => FragmentCreated?.Invoke(part, stroke) };
         if (!slicer.Begin(owner, target, point, blade, motion, planeStrategy, trigger, sweepCci))
         { slicer.Dispose(); SliceJobDiagnostics.Count(SliceJobOutcome.Rejected); return false; }
-        slicer.SetQueuedTrace(SliceJobDiagnostics.Start("clutter", detector, planeStrategy ?? "legacy-contact", detectionTime));
+        slicer.SetQueuedTrace(SliceJobDiagnostics.Start("clutter", detector, planeStrategy, detectionTime));
         SliceJobDiagnostics.Count(SliceJobOutcome.Queued);
         _pending.Add(key);
         _entries.Add(new(key, slicer));

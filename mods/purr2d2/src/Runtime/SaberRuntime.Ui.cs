@@ -428,7 +428,7 @@ internal sealed partial class SaberRuntime
             + $"discovery {_manualProbe.DiscoveryUnits}, frames {_manualProbe.FrameReads}, primitives {_manualProbe.PrimitiveReads}, triangles {_manualProbe.TestedTriangles}; "
             + $"budget stops {_manualProbe.Saturations}, expired queries {_manualProbe.ExpiredQueries}"
             : "Timing stats are off.";
-        diagnostics += $"\nMethods: vessel {_activeVesselDetector}, ground {_activeClutterDetector}, plane {_settings.EffectiveContactPlaneStrategy}"
+        diagnostics += $"\nMethods: vessel {_activeVesselDetector}, ground {_activeClutterDetector}, plane {_settings.ContactPlaneStrategy}"
             + $"\nQueued targets: {_vesselQueue?.Count ?? 0} vessel / {_clutterQueue?.Count ?? 0} ground; "
             + $"geometry workers configured {_clutterQueue?.WorkerCount ?? 0}; loader slots {(_vesselQueue?.LoadSlots ?? 0) + (_clutterQueue?.LoadSlots ?? 0)}; "
             + $"tracked memory {((_vesselQueue?.ChargedBytes ?? 0) + (_clutterQueue?.ChargedBytes ?? 0)) / (1024d * 1024d):F1} MiB"

@@ -164,7 +164,7 @@ internal sealed partial class SaberRuntime
             foreach (var old in _clutterContacts.Where(p => p.Value <= _playerTime).Select(p => p.Key).ToArray()) _clutterContacts.Remove(old);
             if (_clutterContacts.Count >= 128) return;
         }
-        var sweep = _settings.EffectiveContactPlaneStrategy == "sweep-fit"
+        var sweep = _settings.ContactPlaneStrategy == SlicePlaneStrategies.SweepFit
             ? new SliceRibbonMotion(Point(previousBase.Transform(ccf2Cci)), Point(previousTip.Transform(ccf2Cci)),
                 Point(bladeBase.Transform(ccf2Cci)), Point(bladeTip.Transform(ccf2Cci)), 0, 0)
             : (SliceRibbonMotion?)null;
@@ -187,11 +187,11 @@ internal sealed partial class SaberRuntime
                 if (_clutterContacts.TryGetValue(hit.Target.StableKey, out double until) && _playerTime < until) continue;
                 bool accepted = queued
                     ? _clutterQueue!.Begin(_owner, hit.Target, hit.PointCci, hit.BladeCci, hit.MotionCci,
-                        _settings.EffectiveContactPlaneStrategy, _sliceActivation.Kind.ToString(),
+                        _settings.ContactPlaneStrategy, _sliceActivation.Kind.ToString(),
                         sweep is { } ribbon ? (ribbon with { HitTime01 = hit.HitTime01, AlongBlade01 = hit.AlongBlade01 }).ToSamples() : null,
                         _sliceActivation.Epoch, "all-hit-rays", _playerTime)
                     : _clutterSlicer.Begin(_owner, hit.Target, hit.PointCci, hit.BladeCci, hit.MotionCci,
-                        _settings.EffectiveContactPlaneStrategy, _sliceActivation.Kind.ToString(),
+                        _settings.ContactPlaneStrategy, _sliceActivation.Kind.ToString(),
                         sweep is { } ribbon2 ? (ribbon2 with { HitTime01 = hit.HitTime01, AlongBlade01 = hit.AlongBlade01 }).ToSamples() : null,
                         "all-hit-rays", _playerTime);
                 if (accepted) _clutterContacts[hit.Target.StableKey] = _playerTime + 10;
@@ -255,9 +255,9 @@ internal sealed partial class SaberRuntime
             }
             bool accepted = queued
                 ? _clutterQueue!.Begin(_owner, target, hit.PointCci, hit.BladeCci, hit.MotionCci,
-                    _settings.EffectiveContactPlaneStrategy, trigger.ToString(), hit.SamplesCci, hit.Stroke, "capsule-sweep", hit.DetectionTime)
+                    _settings.ContactPlaneStrategy, trigger.ToString(), hit.SamplesCci, hit.Stroke, "capsule-sweep", hit.DetectionTime)
                 : _clutterSlicer.Begin(_owner, target, hit.PointCci, hit.BladeCci, hit.MotionCci,
-                    _settings.EffectiveContactPlaneStrategy, trigger.ToString(), hit.SamplesCci, "capsule-sweep", hit.DetectionTime);
+                    _settings.ContactPlaneStrategy, trigger.ToString(), hit.SamplesCci, "capsule-sweep", hit.DetectionTime);
             if (accepted) _clutterContacts[target.StableKey] = _playerTime + 10;
             if (!accepted && _clutterQueue is { Full: true })
             { _sliceStatus = "Ground cut queue is full; some contacts were not queued."; _sliceMessageUntil = _playerTime + 5; break; }
@@ -302,9 +302,9 @@ internal sealed partial class SaberRuntime
         SliceSweepSamples? samples = sweep is { } ribbon ? (ribbon with
         { HitTime01 = bladeSegment ? 1 : fraction, AlongBlade01 = bladeSegment ? fraction : bladeAlong }).ToSamples() : null;
         bool accepted = queued ? _clutterQueue!.Begin(_owner!, target, contact, blade, motion,
-                _settings.EffectiveContactPlaneStrategy, _sliceActivation.Kind.ToString(), samples, _sliceActivation.Epoch, "legacy-rays", _playerTime)
+                _settings.ContactPlaneStrategy, _sliceActivation.Kind.ToString(), samples, _sliceActivation.Epoch, "legacy-rays", _playerTime)
             : _clutterSlicer.Begin(_owner!, target, contact, blade, motion,
-                _settings.EffectiveContactPlaneStrategy, _sliceActivation.Kind.ToString(), samples, "legacy-rays", _playerTime);
+                _settings.ContactPlaneStrategy, _sliceActivation.Kind.ToString(), samples, "legacy-rays", _playerTime);
         _clutterContacts[target.StableKey] = _playerTime + (accepted ? 10 : .25);
         if (!queued) _clutterNextAttempt = _playerTime + .25;
         if (accepted) { _sliceStatus = "Preparing " + target.DisplayName + " cut..."; _sliceMessageUntil = _playerTime + 5; }
@@ -345,8 +345,8 @@ internal sealed partial class SaberRuntime
         var emitter = _owner.GetPositionCci() + baseBody.Transform(rotation);
         if ((contact - emitter).Length() > reach)
             return BlockAssistedClutter("The foreground ground object is beyond saber reach.");
-        if (!_pose.TryGetBladeSegment(Length, out var a, out var b)) return BlockAssistedClutter("The current saber pose is unavailable.");
-        var blade = (b - a).Transform(rotation);
+        // The saber reaches from the hilt to the clicked point and sweeps level with the ground.
+        var blade = contact - emitter;
         var motion = double3.Cross(blade, _owner.GetPositionCci().NormalizeOrZero());
         if (motion.LengthSquared() < 1e-12) motion = double3.Cross(blade, double3.UnitX);
         if (!_clutterSlicer.Begin(_owner, target, contact, blade, motion,

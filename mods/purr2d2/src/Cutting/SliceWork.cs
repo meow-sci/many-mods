@@ -7,18 +7,7 @@ internal static class SliceWork
 {
     // Leaves most of the machine to the game's own simulation and render jobs.
     internal static readonly int MaximumWorkers = Math.Clamp(Environment.ProcessorCount / 3, 1, 8);
-    private const long TrianglesPerWorker = 1_500;
-
-    /// <summary>Keeps the lowest value offered by any worker.</summary>
-    internal static void Lower(ref int lowest, int value)
-    {
-        for (int seen = Volatile.Read(ref lowest); value < seen;)
-        {
-            int previous = Interlocked.CompareExchange(ref lowest, value, seen);
-            if (previous == seen) return;
-            seen = previous;
-        }
-    }
+    private const long TrianglesPerWorker = 4_000;
 
     internal static void For(int count, long triangles, CancellationToken cancellation, Action<int> body)
     {

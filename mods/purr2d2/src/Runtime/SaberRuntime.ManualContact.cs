@@ -393,13 +393,10 @@ internal sealed partial class SaberRuntime
         var confirmedTarget = target!;
         var assemblyBlade = double3.TransformNormal(contact.BladeDirectionLocal, contact.PartTransform);
         var assemblyMotion = double3.TransformNormal(contact.MotionLocal, contact.PartTransform);
-        if (!ContactSliceGeometry.TryCreate(Point(confirmedTarget.HitAssembly), Point(assemblyBlade), Point(assemblyMotion),
-            out var contactSlice, out reason))
-        { DeclineVesselContact("Contact plane refused: " + reason); if (!queueConfigured) CancelAssistedSlice("Cannot contact slice: " + reason, manualAttemptCompleted: true); continue; }
         var ribbon = new SliceRibbonMotion(Point(contact.PreviousBaseLocal.Transform(contact.PartTransform)),
             Point(contact.PreviousTipLocal.Transform(contact.PartTransform)), Point(contact.CurrentBaseLocal.Transform(contact.PartTransform)),
             Point(contact.CurrentTipLocal.Transform(contact.PartTransform)), contact.HitTime01, contact.AlongBlade01);
-        var planeRequest = new SlicePlaneRequest(_settings.EffectiveContactPlaneStrategy,
+        var planeRequest = new SlicePlaneRequest(_settings.ContactPlaneStrategy,
             accepted.Manual ? "ManualContact" : "PassiveContact", "Vessel", Point(confirmedTarget.HitAssembly),
             Point(assemblyBlade), Point(assemblyMotion), ribbon);
         OfferSliceReplayContact(contact, accepted.Detector);
@@ -432,7 +429,7 @@ internal sealed partial class SaberRuntime
         bool began = false;
         try
         {
-            _slicer.Begin(confirmedTarget.Part, contactSlice, planeRequest,
+            _slicer.Begin(confirmedTarget.Part, planeRequest,
                 diagnosticDetector: accepted.Detector, diagnosticTime: contact.SampleTime);
             began = true; _admittedVesselCuts++; _lastVesselContactOutcome = "Serial vessel contact admitted to the cutter.";
             _audio.PlaySlice(_owner!, emitter, _settings.Volume);

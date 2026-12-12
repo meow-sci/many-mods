@@ -1,6 +1,8 @@
+using Brutal.Numerics;
 using Purr2D2.Core;
 using Purr2D2.Cutting;
 using Purr2D2.Rendering;
+using Purr2D2.Slicing.Planes;
 
 namespace Purr2D2.Slicing;
 
@@ -18,61 +20,67 @@ internal static class SliceWorkerWarmup
 
     private static string Prepare(CancellationToken cancel)
     {
-        const int rounds = 4;
+        const int rounds = 8;
         var input = Sample(); int fragments = 0;
         for (int round = 0; round < rounds; round++)
         {
-            // A clicked cut (bent section first), a blade contact, and a recut of a generated piece.
-            var assisted = SliceGeometryWork.Calculate(input with { Seed = (uint)round + 1 }, cancel, _ => { });
-            var contact = SliceGeometryWork.Calculate(input with { Contact = new(new(.5, .1, 0), new(.1, 1, .05)) }, cancel, _ => { });
-            fragments += assisted.Fragments.Length + contact.Fragments.Length;
-            foreach (var fragment in contact.Fragments)
+            var cut = SliceGeometryWork.Calculate(input, cancel, _ => { });
+            fragments += cut.Fragments.Length;
+            foreach (var fragment in cut.Fragments)
             {
                 cancel.ThrowIfCancellationRequested();
                 FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), fragment.Xml, fragment.Id, fragment.Uploads.Length);
             }
         }
-        return $"cut a sample part {rounds * 2} times into {fragments} fragments";
+        return $"cut a sample part {rounds} times into {fragments} fragments";
     }
 
     /// <summary>A closed drum, a second closed drum inside it and an open single-sided panel: the three kinds of stock hull mesh.</summary>
     internal static SliceInput Sample()
     {
-        var outer = Drum(.5, 1.2, 48, 0); var inner = Drum(.3, .8, 32, 1);
-        var panel = new List<SliceFace>();
-        for (int i = 0; i < 12; i++)
-        {
-            var normal = new CutPoint(0, 0, 1); double x = -.6 + i * .1;
-            SliceVertex At(double px, double py) => new(new(px, py, .7), normal, px, py);
-            panel.Add(new(At(x, -.5), At(x + .1, -.5), At(x + .1, .5), 0)); panel.Add(new(At(x, -.5), At(x + .1, .5), At(x, .5), 0));
-        }
-        return new([outer, inner, panel.ToArray()], [new(1, 0, 0), new(0, 1, 0), new(0, 0, 1)],
+        var plane = SlicePlaneStrategies.Select(new(SlicePlaneStrategies.Blade, "Warmup", "Vessel", new(.05, .1, 0), new(1, .1, .05), new(0, .1, 1)));
+        return new([Drum(.5f, 1.2f, 48, 0), Drum(.3f, .8f, 32, 1), Panel()], plane,
             new Dictionary<int, SliceMaterialData> { [0] = new("Purr2D2WarmupHull", false), [1] = new("Purr2D2WarmupGlass", true) }, 100);
     }
 
-    private static SliceFace[] Drum(double radius, double height, int sides, int material)
+    private static SliceSource Panel()
     {
-        const int rings = 6; var faces = new List<SliceFace>();
-        SliceVertex Side(int side, int ring)
-        {
-            double angle = side % sides * Math.Tau / sides; var normal = new CutPoint(Math.Cos(angle), 0, Math.Sin(angle));
-            return new(new(normal.X * radius, height * ((double)ring / rings - .5), normal.Z * radius), normal, (double)side / sides, (double)ring / rings);
-        }
-        for (int side = 0; side < sides; side++)
-        {
-            for (int ring = 0; ring < rings; ring++)
+        const int strips = 12;
+        var positions = new List<float3>(); var normals = new List<float3>(); var uvs = new List<float2>(); var indices = new List<int>();
+        for (int i = 0; i <= strips; i++)
+            foreach (float y in (ReadOnlySpan<float>)[-.5f, .5f])
+            { positions.Add(new(-.6f + i * .1f, y, .7f)); normals.Add(new(0, 0, 1)); uvs.Add(new(i, y)); }
+        for (int i = 0; i < strips; i++) indices.AddRange([i * 2, i * 2 + 2, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 1]);
+        return new([new(positions.ToArray(), normals.ToArray(), uvs.ToArray(), indices.ToArray(), 0)], double4x4.Identity);
+    }
+
+    private static SliceSource Drum(float radius, float height, int sides, int material)
+    {
+        const int rings = 6;
+        var positions = new List<float3>(); var normals = new List<float3>(); var uvs = new List<float2>(); var indices = new List<int>();
+        for (int ring = 0; ring <= rings; ring++)
+            for (int side = 0; side <= sides; side++)
             {
-                var a = Side(side, ring); var b = Side(side, ring + 1); var c = Side(side + 1, ring + 1); var d = Side(side + 1, ring);
-                faces.Add(new(a, b, c, material)); faces.Add(new(a, c, d, material));
+                var (z, x) = MathF.SinCos(side % sides * MathF.Tau / sides);
+                positions.Add(new(x * radius, height * ((float)ring / rings - .5f), z * radius));
+                normals.Add(new(x, 0, z)); uvs.Add(new((float)side / sides, (float)ring / rings));
             }
-            Cap(0, -1, side + 1, side); Cap(rings, 1, side, side + 1);
-        }
-        return faces.ToArray();
-        void Cap(int ring, double direction, int first, int second)
+        for (int ring = 0; ring < rings; ring++)
+            for (int side = 0; side < sides; side++)
+            {
+                int a = ring * (sides + 1) + side, b = a + sides + 1;
+                indices.AddRange([a, b, b + 1, a, b + 1, a + 1]);
+            }
+        foreach (int ring in (ReadOnlySpan<int>)[0, rings])
         {
-            var normal = new CutPoint(0, direction, 0);
-            var center = new SliceVertex(new(0, height * ((double)ring / rings - .5), 0), normal, .5, .5);
-            faces.Add(new(center, Side(second, ring) with { Normal = normal }, Side(first, ring) with { Normal = normal }, material));
+            int center = positions.Count; float y = height * ((float)ring / rings - .5f);
+            positions.Add(new(0, y, 0)); normals.Add(new(0, ring == 0 ? -1 : 1, 0)); uvs.Add(default);
+            for (int side = 0; side < sides; side++)
+            {
+                int a = ring * (sides + 1) + side;
+                indices.AddRange(ring == 0 ? [center, a, a + 1] : [center, a + 1, a]);
+            }
         }
+        return new([new(positions.ToArray(), normals.ToArray(), uvs.ToArray(), indices.ToArray(), material)], double4x4.Identity);
     }
 }

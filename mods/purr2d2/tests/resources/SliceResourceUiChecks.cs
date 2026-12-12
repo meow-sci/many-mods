@@ -58,19 +58,15 @@ internal sealed partial class SaberRuntime
             "growth controls cannot set ceilings below the selected startup reservation");
 
         int applied = runtime._appliedSettings;
-        ImGui.Reset(); ImGui.SliderChanges["##SliceSolidLimit"] = 4096;
-        ImGui.SliderChanges["##SliceTriangleLimit"] = 240_000;
+        ImGui.Reset(); ImGui.SliderChanges["##SliceTriangleLimit"] = 240_000;
         runtime.DrawSliceResourceSettings();
-        Check(runtime._settings.SliceSolidLimit == 4096 && runtime._settings.SliceTriangleLimit == 240_000
-            && runtime._appliedSettings == applied + 1
-            && ImGui.Text.Contains("Output triangles: 480,000, 400,000 per piece"),
-            "geometry controls apply together and display the derived output allowances");
-        ImGui.Reset(); ImGui.SliderChanges["##SliceSolidLimit"] = int.MaxValue;
-        ImGui.SliderChanges["##SliceTriangleLimit"] = int.MinValue;
+        Check(runtime._settings.SliceTriangleLimit == 240_000
+            && runtime._appliedSettings == applied + 1,
+            "the detail control applies at once");
+        ImGui.Reset(); ImGui.SliderChanges["##SliceTriangleLimit"] = int.MinValue;
         runtime.DrawSliceResourceSettings();
-        Check(runtime._settings.SliceSolidLimit == Purr2D2.Core.SliceResourceLimits.MaximumSolidLimit
-            && runtime._settings.SliceTriangleLimit == Purr2D2.Core.SliceResourceLimits.MinimumTriangleLimit,
-            "geometry controls clamp out-of-range edits to supported ceilings and floors");
+        Check(runtime._settings.SliceTriangleLimit == Purr2D2.Core.SliceResourceLimits.MinimumTriangleLimit,
+            "the detail control clamps out-of-range edits to supported ceilings and floors");
 
         Draw("Clear unused caches");
         Check(runtime._cacheClears == 1 && runtime._debrisClears == 0,

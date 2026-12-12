@@ -2,15 +2,14 @@
 """Run production manual-contact runtime and vessel queue checks in host fixtures."""
 import sys
 
-from validate import DEFAULT_SOURCE, _run_managed_project
+from validate import DEFAULT_SOURCE, SLICE_SOURCES, _run_managed_project
 
 
 if __name__ == '__main__':
     base = [DEFAULT_SOURCE / path for path in (
+        *(path for path in SLICE_SOURCES if path.startswith(('src/Cutting/', 'src/Slicing/Planes/'))),
         'src/Cutting/PartSliceTargeting.cs', 'src/Cutting/PartSliceTargeting.Selection.cs',
-        'src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs', 'src/Cutting/SliceTopology.cs', 'src/Cutting/SliceWork.cs',
-        'src/Cutting/ClosedMeshPreparation.cs', 'src/Cutting/AssistedSliceGeometry.cs',
-        'src/Cutting/ContactSliceGeometry.cs', 'tests/contact/GameStubs.cs',
+        'tests/contact/GameStubs.cs',
         'src/Rendering/ManualContactProbe.cs', 'src/Cutting/BladeSweep.cs',
         'src/Slicing/Detection/CachedRibbonGeometry.cs', 'src/Slicing/Detection/CachedRibbonCapture.cs',
         'src/Slicing/Detection/CachedRibbonStore.cs', 'src/Core/ManualContactGesture.cs',
@@ -18,7 +17,6 @@ if __name__ == '__main__':
     required = [path for path in base if path.name not in (
         'TargetSelectionChecks.cs', 'ContactEffectsChecks.cs', 'ManualContactChecks.cs', 'SaberContactProbe.cs')]
     required += [DEFAULT_SOURCE / path for path in (
-        'src/Slicing/Planes/ISlicePlaneStrategy.cs', 'src/Slicing/Planes/SliceSweepSamples.cs',
         'src/Slicing/SliceSourceFrame.cs', 'src/Slicing/SliceStrokeProvenance.cs',
         'src/Slicing/VesselSliceQueue.cs', 'src/Core/SaberOverlayDrag.cs',
         'src/Core/ManualSwingSwooshGate.cs', 'src/Core/AssistedSliceSequence.cs',

@@ -69,8 +69,7 @@ internal static class FragmentTemplateChecks
         picker.Remove();
         document.Root.Add(new XElement("SubPart", new XAttribute("Id", "orphan"), picker));
         Reject(document, "An unattached template cannot supply the picking geometry.");
-        var (fixture, materials) = FragmentAssetChecks.Fixture();
-        var generated = FragmentAssetWriter.Build(fixture, materials, CancellationToken.None);
+        var generated = SliceSample.Fragment();
         var merged = FragmentTemplateLoader.Read(serializer, generated.Xml, generated.Id, generated.Uploads.Length);
         var mergedRoot = merged.Assets.OfType<PartTemplate>().Single(p => p.Id == generated.Id);
         var mergedVisual = merged.Assets.OfType<SubPartTemplate>().Single();
@@ -82,7 +81,7 @@ internal static class FragmentTemplateChecks
             || mergedVisual.Components.OfType<MeshViewModule.Template>().Single().MeshView.Ref != generated.Id + "_hull")
             throw new Exception("Actual KSA XML loader lost merged fragment material/glass/picking modules.");
         FragmentTopology.Remember(XDocument.Parse(Encoding.UTF8.GetString(generated.Xml)));
-        if (FragmentTopology.Find(generated.Id) == null) throw new Exception("Generated XML did not restore its durable closed-solid metadata.");
+        if (FragmentTopology.Find(generated.Id) == null) throw new Exception("Generated XML did not restore its durable topology.");
         var savedXml = File.ReadAllBytes("tests/fixtures/fragment-v3.xml");
         var saved = XDocument.Parse(Encoding.UTF8.GetString(savedXml));
         string savedId = (string)saved.Root!.Element("Part")!.Attribute("Id")!;
@@ -132,8 +131,7 @@ internal static class FragmentTemplateChecks
             || wood.PBRMap?.Ref != "Purr2D2_WoodCutSurface_AoRoughMetal"
             || wood.EmissiveMap != null || wood.AlphaMap != null || metal.EmissiveMap?.Ref != "EmptyWhite")
             throw new Exception("Native asset XML lost opaque nonemissive wood maps or changed the generic metal material.");
-        var (fixture, materials) = FragmentAssetChecks.Fixture();
-        var generated = FragmentAssetWriter.Build(fixture with { CutKind = SliceCutKind.Wood }, materials, default);
+        var generated = SliceSample.Fragment(wood: true);
         var decoded = FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), generated.Xml, generated.Id, generated.Uploads.Length);
         var woodModel = decoded.Assets.OfType<PartTemplate>().SelectMany(p => p.Components).OfType<PartModelModule.Template>()
             .Single(p => p.Material?.Ref == FragmentAssetWriter.WoodCapMaterial);

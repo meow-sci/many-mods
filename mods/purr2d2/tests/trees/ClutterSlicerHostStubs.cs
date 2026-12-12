@@ -82,14 +82,7 @@ namespace Purr2D2.Force
 namespace Purr2D2.Cutting
 {
     internal readonly record struct CutPoint(double X, double Y, double Z);
-    internal sealed class ContactSlice;
     internal readonly record struct SlicePlane;
-    internal static class ContactSliceGeometry
-    {
-        internal static bool TryCreate(CutPoint point, CutPoint blade, CutPoint motion,
-            out ContactSlice contact, out string reason)
-        { contact = new(); reason = ""; return true; }
-    }
     internal sealed class ClutterSliceSourceCapture : IDisposable
     {
         internal bool Done { get; private set; }
@@ -99,7 +92,7 @@ namespace Purr2D2.Cutting
         private readonly ClutterSliceDescription _source;
         internal void AdvanceEstimate() => EstimateDone = true;
         internal SliceInput? Input { get; private set; }
-        internal ClutterSliceSourceCapture(ClutterSliceDescription source, ContactSlice contact, SlicePlaneRequest? request = null) { _source = source; }
+        internal ClutterSliceSourceCapture(ClutterSliceDescription source, SlicePlaneRequest request) { _source = source; }
         internal void Advance()
         {
             ClutterScenario.TimedBoundary?.Invoke();
@@ -109,9 +102,26 @@ namespace Purr2D2.Cutting
         }
         public void Dispose() => ClutterScenario.CaptureDisposals++;
     }
-    internal static class ClutterSliceGeometry
+}
+
+namespace Purr2D2.Slicing.Planes
+{
+    internal readonly record struct SliceSweepSamples
     {
-        internal static CpuSlice Calculate(SliceInput input, bool tree, CancellationToken cancel, Action<SlicePlan> publish)
+        internal SliceSweepSamples Map(Func<CutPoint, CutPoint> transform) => this;
+    }
+    internal sealed record SlicePlaneRequest(string StrategyId, string Trigger, string TargetKind,
+        CutPoint Anchor, CutPoint BladeAtHit, CutPoint MotionAtHit, SliceRibbonMotion? Ribbon = null, SliceSweepSamples? Samples = null);
+    internal readonly record struct SliceRibbonMotion;
+    internal static class SlicePlaneStrategies { internal const string Blade = "blade"; }
+}
+
+namespace Purr2D2.Slicing
+{
+    internal sealed class SliceInput;
+    internal static class SliceGeometryWork
+    {
+        internal static CpuSlice Calculate(SliceInput input, CancellationToken cancel, Action<SlicePlan> publish)
         {
             ClutterScenario.TimedBoundary?.Invoke();
             ClutterScenario.WorkerThread = Environment.CurrentManagedThreadId;
@@ -129,24 +139,6 @@ namespace Purr2D2.Cutting
             finally { Interlocked.Decrement(ref ClutterScenario.WorkersRunning); }
         }
     }
-}
-
-namespace Purr2D2.Slicing.Planes
-{
-    internal readonly record struct SliceSweepSamples
-    {
-        internal SliceSweepSamples Map(Func<CutPoint, CutPoint> transform) => this;
-    }
-    internal sealed record SlicePlaneRequest(string StrategyId, string Trigger, string TargetKind,
-        CutPoint Anchor, CutPoint BladeAtHit, CutPoint MotionAtHit, SliceSweepSamples? Samples = null)
-    {
-        internal bool AllowsLegacyFallbacks => StrategyId == "legacy-contact";
-    }
-}
-
-namespace Purr2D2.Slicing
-{
-    internal sealed class SliceInput;
     internal sealed class SlicePlan;
     internal sealed record CpuSlice(SlicePlane Plane, CpuFragmentAsset[] Fragments);
     internal sealed class CpuFragmentAsset

@@ -166,7 +166,7 @@ internal sealed partial class SaberRuntime : IDisposable
                 UpdateClutterCoverage();
                 UpdateClutterSlicing(simulationDt > 0);
             }
-            if (!_overlayDrag.Held && !_manualSliceActive && (!_sliceSequence.Active || _sliceSequence.EndPresented)
+            if (!_overlayDrag.Held && !_manualSliceActive && !_sliceSequence.Stroking
                 && SaberHeldForActions && _owner != null && _blade.Equipped && !_pose.ClashHeld && simulationDt > 0 && _freshPoseThisTick
                 && _pose.TryGetBladeSegment(Length, out var contactBase, out var contactTip)
                 && _contactProbe.TrySample(_owner, contactBase, contactTip, _playerTime, out var contact))

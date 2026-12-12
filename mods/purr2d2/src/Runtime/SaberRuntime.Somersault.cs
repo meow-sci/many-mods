@@ -43,7 +43,7 @@ internal sealed partial class SaberRuntime
         { reason = "Control an EVA kitten."; return false; }
         if (_somersaultRequest.HasValue)
         { reason = "Jump press pending."; return false; }
-        if (_sliceSequence.Active && !_sliceSequence.EndPresented)
+        if (_sliceSequence.Stroking)
         { reason = "Finishing slice stroke."; return false; }
         if (_pose.Swinging)
         { reason = "Finishing saber swing."; return false; }

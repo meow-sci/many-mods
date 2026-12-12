@@ -9,19 +9,13 @@ internal readonly record struct PrincipalFragment(double4x4 SourceToFragment, do
 /// <summary>Rigid principal-axis authoring makes a full inertia tensor durable in native CustomMass XML.</summary>
 internal static class SlicePrincipalFrame
 {
-    internal static bool TryCreate(SlicePiece piece, out PrincipalFragment frame, out string reason)
+    /// <param name="piece">At density one, with a positive volume.</param>
+    internal static PrincipalFragment Create(in SliceMassProperties piece)
     {
-        frame = default;
-        reason = "Invalid fragment volume or inertia.";
-        if (!(piece.Volume > 1e-12) || !double.IsFinite(piece.Volume) || !piece.Centroid.Finite) return false;
         var t = piece.Inertia;
         double[,] matrix = { { t.XX, t.XY, t.XZ }, { t.XY, t.YY, t.YZ }, { t.XZ, t.YZ, t.ZZ } };
         var axes = new double[3, 3];
-        for (int i = 0; i < 3; i++)
-        {
-            axes[i, i] = 1;
-            for (int j = 0; j < 3; j++) if (!double.IsFinite(matrix[i, j])) return false;
-        }
+        for (int i = 0; i < 3; i++) axes[i, i] = 1;
         // Symmetric Jacobi rotations; eigenvectors are columns in source coordinates.
         for (int iteration = 0; iteration < 48; iteration++)
         {
@@ -50,9 +44,11 @@ internal static class SlicePrincipalFrame
             }
         }
         int[] order = Enumerable.Range(0, 3).OrderBy(i => matrix[i, i]).ToArray();
-        var moments = new double3(matrix[order[0], order[0]], matrix[order[1], order[1]], matrix[order[2], order[2]]) / piece.Volume;
-        if (!(moments.X > 1e-10 && moments.Y > 1e-10 && moments.Z > 1e-10)
-            || !double.IsFinite(moments.X + moments.Y + moments.Z)) return false;
+        double large = matrix[order[2], order[2]] / piece.Volume, middle = matrix[order[1], order[1]] / piece.Volume;
+        // Overlapping surfaces can give moments that no solid has: keep them positive and within the triangle inequality.
+        double least = Math.Max(1e-9, large * 1e-5), small = Math.Max(least, matrix[order[0], order[0]] / piece.Volume);
+        middle = Math.Max(least, middle);
+        var moments = new double3(small, middle, Math.Clamp(large, middle, small + middle));
         double3 x = Column(order[0]), y = Column(order[1]);
         x = double3.Normalize(x);
         y = double3.Normalize(y - x * double3.Dot(x, y));
@@ -60,10 +56,8 @@ internal static class SlicePrincipalFrame
         var rotation = new double4x4(x.X, x.Y, x.Z, 0, y.X, y.Y, y.Z, 0, z.X, z.Y, z.Z, 0, 0, 0, 0, 1);
         doubleQuat quaternion = doubleQuat.Normalize(doubleQuat.CreateFromRotationMatrix(rotation));
         var center = new double3(piece.Centroid.X, piece.Centroid.Y, piece.Centroid.Z);
-        frame = new PrincipalFragment(double4x4.CreateTranslation(-center) * double4x4.Transpose(rotation), quaternion,
+        return new PrincipalFragment(double4x4.CreateTranslation(-center) * double4x4.Transpose(rotation), quaternion,
             piece.Centroid, moments);
-        reason = "";
-        return true;
 
         double3 Column(int i) => new(axes[0, i], axes[1, i], axes[2, i]);
     }

@@ -92,8 +92,7 @@ internal static class FragmentContentHostChecks
             var oldDocument = XDocument.Parse(Encoding.UTF8.GetString(frozen));
             string oldId = (string)oldDocument.Root!.Element("Part")!.Attribute("Id")!;
             Write(oldId, frozen, File.ReadAllBytes("tests/fixtures/fragment-v3.glb"));
-            var (fixture, materials) = FragmentAssetChecks.Fixture();
-            var current = FragmentAssetWriter.Build(fixture, materials, default);
+            var current = SliceSample.Fragment();
             Write(current.Id, current.Xml, current.Glb);
             var (authoredId, authoredXml) = AuthoredDebrisAssets.Build(new(
                 [new("FixtureAuthoredMesh", "FixtureMetal", false)], default, new(1, 2, 3), 1, 12));
@@ -158,11 +157,10 @@ internal static class FragmentContentHostChecks
     {
         ModLibrary.TagTable.ClearCollections();
         var mod = new KSA.Mod { Id = "FixtureRuntime" };
-        var (fixture, materials) = FragmentAssetChecks.Fixture();
-        var current = FragmentAssetWriter.Build(fixture, materials, default);
+        var current = SliceSample.Fragment();
         var bundle = FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), current.Xml, current.Id, current.Uploads.Length);
         foreach (string mesh in current.MeshNames) Register(new MeshReference { Id = mesh });
-        foreach (string material in materials.Values.Select(m => m.Id).Append(FragmentAssetWriter.CapMaterial).Distinct())
+        foreach (string material in SliceSample.Materials.Values.Select(m => m.Id).Append(FragmentAssetWriter.CapMaterial).Distinct())
             Register(new PbrMaterialReference { Id = material });
         var registration = new FragmentAssetRegistration(bundle, mod);
         var root = bundle.Assets.OfType<PartTemplate>().Single(p => p.Id == current.Id);

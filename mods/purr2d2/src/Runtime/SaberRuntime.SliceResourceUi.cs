@@ -36,14 +36,11 @@ internal sealed partial class SaberRuntime
         int vertexMaximum = _settings.SliceVertexMaximumMiB, indexMaximum = _settings.SliceIndexMaximumMiB;
         int disk = _settings.SliceAssetDiskMiB, entries = _settings.SliceAssetEntryLimit;
         int vehicles = _settings.SlicePhysicsVehicleLimit;
-        int solids = _settings.SliceSolidLimit, triangles = _settings.SliceTriangleLimit;
+        int triangles = _settings.SliceTriangleLimit;
         bool changed = false;
-        changed |= DragIntRow("Closed solids", "SliceSolidLimit", ref solids,
-            SliceResourceLimits.MinimumSolidLimit, SliceResourceLimits.MaximumSolidLimit, 16,
-            tip: "Most separate solids in a sliced part and in each piece.");
-        changed |= DragIntRow("Source triangles", "SliceTriangleLimit", ref triangles,
+        changed |= DragIntRow("Detail", "SliceTriangleLimit", ref triangles,
             SliceResourceLimits.MinimumTriangleLimit, SliceResourceLimits.MaximumTriangleLimit, 1000,
-            tip: "Most triangles in a part being sliced.");
+            tip: "Triangles kept of a part being sliced. Parts with more are simplified.");
         changed |= DragIntRow("Initial vertices", "SliceVertexArenaMiB", ref vertex,
             SliceResourceLimits.MinimumVertexArenaMiB, SliceResourceLimits.MaximumVertexArenaMiB, 1, " MiB");
         changed |= DragIntRow("Initial indices", "SliceIndexArenaMiB", ref index,
@@ -68,14 +65,12 @@ internal sealed partial class SaberRuntime
             _settings.SliceVertexMaximumMiB = vertexMaximum; _settings.SliceIndexMaximumMiB = indexMaximum;
             _settings.SliceAssetDiskMiB = disk; _settings.SliceAssetEntryLimit = entries;
             _settings.SlicePhysicsVehicleLimit = vehicles;
-            _settings.SliceSolidLimit = solids; _settings.SliceTriangleLimit = triangles;
+            _settings.SliceTriangleLimit = triangles;
             _settings.Validate();
             // Validation can raise a maximum to match an edited startup size;
             // only growth limits apply live, never the startup reservation.
             ApplySliceResourceSettings();
         }
-        var geometry = new SliceGeometryBudget(_settings.SliceSolidLimit, _settings.SliceTriangleLimit);
-        Readout("Output triangles", $"{geometry.OutputTriangles:N0}, {geometry.FragmentTriangles:N0} per piece");
         Hint("Initial memory applies after restarting KSA.");
 
         Section("Cleanup");

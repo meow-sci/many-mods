@@ -56,7 +56,7 @@ namespace Purr2D2.Cutting
     using KSA;
 
     internal sealed record SliceTarget(Part Part, Vehicle Vehicle, double3 HitAssembly, double4x4 PartTransform);
-    internal readonly record struct SlicePlane(double3 Normal, double Distance);
+    internal static class ArbitrarySlicer { internal const string AssistedTrigger = "Assisted"; }
     internal readonly record struct SliceAttempt(bool Success, string Message);
     internal sealed partial class PartSliceTargeting
     {
@@ -97,8 +97,8 @@ namespace Purr2D2.Pose
         { baseBody = double3.Zero; tipBody = new(0, length, 0); return true; }
         internal void SetSliceSwing(float3 direction, float3 normal, double progress) { }
         internal void ClearSliceSwing() { }
+        internal void ReleaseSliceSwing() { }
     }
-    internal static class SaberPoseMath { internal static double4x4 ModelToBody(float scale, float3 center) => double4x4.Identity; }
 }
 
 namespace Purr2D2.Runtime
@@ -158,12 +158,14 @@ namespace Purr2D2.Runtime
             internal string? Error;
             internal string Phase = "Preparing";
             internal TestIsolation? Isolation;
-            internal void Begin(Part part, string? diagnosticDetector = null, double diagnosticTime = double.NaN) => BeginCount++;
+            internal Purr2D2.Slicing.Planes.SlicePlaneRequest? Plane;
+            internal void Begin(Part part, Purr2D2.Slicing.Planes.SlicePlaneRequest plane, string? diagnosticDetector = null, double diagnosticTime = double.NaN) { BeginCount++; Plane = plane; }
             internal void FinishSerialDiagnostic(Purr2D2.Core.SliceJobOutcome outcome, double now) { }
             internal void Advance() => AdvanceCount++;
             internal void Cancel() => CancelCount++;
         }
 
+        private static CutPoint Point(double3 value) => new(value.X, value.Y, value.Z);
         private void CancelForcePicker() { }
         private void EnsureBlade() { }
         private void FinishManualContactAttempt(bool attempted) { }
@@ -201,6 +203,7 @@ namespace Purr2D2.Runtime
         internal void HandleSlicePointerForTest() => HandleSlicePointer();
         internal bool SliceSequenceActiveForTest => _sliceSequence.Active;
         internal bool SliceStartedForTest => _sliceStarted;
+        internal Purr2D2.Slicing.Planes.SlicePlaneRequest? SlicePlaneForTest => _slicer.Plane;
         internal int SliceBeginCountForTest => _slicer.BeginCount;
         internal int SliceAdvanceCountForTest => _slicer.AdvanceCount;
         internal int SliceCommitCountForTest => _targeting.CommitCount;

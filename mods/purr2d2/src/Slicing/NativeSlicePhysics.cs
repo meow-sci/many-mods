@@ -63,12 +63,6 @@ internal static partial class NativeSlicePhysics
     {
         foreach (var module in part.Modules.GetUsing<ModuleBase>())
         {
-            if (module is FxDeformation deformation)
-            {
-                if (part.Tree is { } tree && FxDeformation.TryGetFrom(tree.States, out var states) && states.GetState(deformation).Count > 0)
-                { reason = "Dented geometry cannot be sliced until the actual deformed surface can be baked."; return false; }
-                continue;
-            }
             // Modules are intentionally destroyed with the original part. The
             // replacement is wreckage, so tanks, controls, batteries, engines and
             // seats do not need functional equivalents in the fragments.

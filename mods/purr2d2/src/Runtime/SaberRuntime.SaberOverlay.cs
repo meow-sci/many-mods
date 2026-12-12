@@ -53,7 +53,7 @@ internal sealed partial class SaberRuntime
     private bool ForceUiVisible => OverlayVisible && _settings.ForceUiEnabled;
     private bool OverlayCanSwing => _fault == null && _owner is { IsDisposed: false }
         && ReferenceEquals(_owner, Program.ControlledVehicle) && _blade.Equipped && _pose.Eligible
-        && SaberHeldForActions && !_selectingSlice && (!_sliceSequence.Active || _sliceSequence.EndPresented);
+        && SaberHeldForActions && !_selectingSlice && !_sliceSequence.Stroking;
     private bool OverlayCanStartSwing => OverlayCanSwing && SaberLimits.SupportsSpeed(Universe.GetSimulationSpeed());
 
     // The picker runs after this overlay; retain consumption for quick press/release pairs too.

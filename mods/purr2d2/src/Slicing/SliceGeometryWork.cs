@@ -1,311 +1,130 @@
-using System.Runtime.ExceptionServices;
-using Brutal.Numerics;
 using Purr2D2.Core;
 using Purr2D2.Cutting;
 using Purr2D2.Rendering;
-using Purr2D2.Slicing.Planes;
 
 namespace Purr2D2.Slicing;
 
 // Worker inputs contain copied values only: never Part, Vehicle, MeshReference or a native material.
 internal sealed record SliceMaterialData(string Id, bool Glass, uint ClutterColor = 0, uint ClutterLuminosity = 0,
     bool Foliage = false, bool DoubleSided = false, bool KeepBackfaceNormals = false);
-internal sealed record SliceInput(SliceFace[][] Groups, CutPoint[] Axes,
-    IReadOnlyDictionary<int, SliceMaterialData> Materials, float MassKg, uint Seed = 0)
+
+/// <param name="Groups">The surfaces of each subpart, in the same coordinates as the plane.</param>
+internal sealed record SliceInput(SliceSource[] Groups, SlicePlane Plane,
+    IReadOnlyDictionary<int, SliceMaterialData> Materials, float MassKg)
 {
-    internal SliceGeometryBudget Geometry { get; init; } = SliceGeometryBudget.Current;
-    internal bool GeneratedClosedGeometry { get; init; }
-    internal bool SourceSolidWood { get; init; }
+    /// <summary>Finer detail than fits in this many source triangles is merged.</summary>
+    internal int TriangleLimit { get; init; } = SliceGeometryBudget.SourceTriangles;
+    internal bool SolidWood { get; init; }
     internal SliceCutKind CutKind { get; init; }
-    internal ContactSlice? Contact { get; init; }
-    internal SlicePlaneRequest? PlaneRequest { get; init; }
-    // Open visual cards never enter closed-solid preparation, mass or collision.
-    internal SliceFace[] Foliage { get; init; } = [];
+    /// <summary>Open visual cards. They are cut too, but have no mass and no collision.</summary>
+    internal SliceSource? Foliage { get; init; }
+    internal int FaceCount => Groups.Sum(g => g.FaceCount) + (Foliage?.FaceCount ?? 0);
+    internal long Bytes => Groups.Sum(g => g.Bytes) + (Foliage?.Bytes ?? 0);
 }
 internal sealed record SlicePlan(SlicePlane Plane);
-internal sealed record CpuFragment(SlicePiece Piece, PrincipalFragment Frame, SliceFace[][] Solids, double3 Extents, float MassKg)
-{
-    // Canonical faces only. The exporter adds any render-only reversed faces.
-    internal SliceFace[] Foliage { get; init; } = [];
-    internal SliceCutKind CutKind { get; init; }
-    /// <summary>All closed faces then all foliage, and their distinct positions, when already known to the caller.</summary>
-    internal SliceFace[]? Faces { get; init; }
-    internal SlicePoints? Points { get; init; }
-}
+/// <param name="Plane">The plane that was cut, with a unit normal.</param>
 internal sealed record CpuSlice(SlicePlane Plane, CpuFragmentAsset[] Fragments)
 {
-    internal bool Faceted { get; init; }
-    internal int Attempts { get; init; }
-    internal string FacetFallback { get; init; } = "";
-    internal bool AuthoredSubpartFallback { get; init; }
-    internal bool ContactDirectionFallback { get; init; }
-    internal SlicePlane? RequestedPlane { get; init; }
-    internal SlicePlaneFallback PlaneFallback { get; init; }
-    internal double? FitResidualMetres { get; init; }
-    internal double? AnchorResidualMetres { get; init; }
-    internal double? PlaneDeviationRadians { get; init; }
+    /// <summary>How far the plane moved along its normal to leave something on both sides: zero for nearly every cut.</summary>
+    internal double MovedMetres { get; init; }
 }
 
+/// <summary>
+/// The whole calculation of one cut: exactly one plane, two fragments, no retries. Every step accepts whatever the
+/// previous one can produce, so the only input without a result is one without any surface.
+/// </summary>
 internal static class SliceGeometryWork
 {
+    // A plane that only grazes the part still takes this share of its length off.
+    internal const double MinimumSlice = .005;
+
     internal static CpuSlice Calculate(SliceInput input, CancellationToken cancel, Action<SlicePlan> publish)
     {
         cancel.ThrowIfCancellationRequested();
-        var geometry = input.Geometry;
-        bool contactCut = input.Contact is not null || input.PlaneRequest is not null;
-        if (input.SourceSolidWood && input.GeneratedClosedGeometry)
-            throw new InvalidDataException("Generated closed fragments cannot be reinterpreted as native tree tubes.");
-        if (!geometry.AllowsSource(input.Groups.Length, input.Groups.Sum(g => (long)g.Length) + input.Foliage.LongLength))
-            throw new InvalidDataException("The source wood and foliage exceed the configured triangle budget.");
-        PlaneSlicer.SliceAudit[]? audits = null;
-        bool preparedSource = input.SourceSolidWood
-            ? TreeSolidPreparation.TryPrepare(input.Groups, out var source, out string reason, cancel, geometry)
-            : SliceShellBuilder.TryPrepare(input.Groups, out source, out audits, out reason, cancel, input.GeneratedClosedGeometry, geometry);
-        if (!preparedSource)
-        {
-            if (contactCut) throw new InvalidDataException("Cannot slice at contact: " + reason);
-            if (input.Foliage.Length != 0 || input.CutKind == SliceCutKind.Wood) throw new InvalidDataException(reason);
-            if (QuietSubpartBreakup.TryBuild(input, out var authored, out var authoredFailure, cancel))
-            { publish(new(authored!.Plane)); return authored with { FacetFallback = reason }; }
-            throw new InvalidDataException(reason + " Authored-subpart fallback: " + authoredFailure);
-        }
-        // Plane-independent preparation is shared by every attempt below.
-        var compound = new PlaneSlicer.Compound(source, geometry, audits);
-        FacetedSliceGeometry.Source? facetedSource = null;
-        IEnumerable<(SlicePlane Plane, bool Faceted, int Index, SlicePlaneFallback Fallback)> attemptsToTry;
-        double? fitResidual = null;
-        if (contactCut)
-        {
-            SlicePlaneSelection selection;
-            string contactReason;
-            bool selected = input.PlaneRequest is { } request
-                ? SlicePlaneStrategies.TrySelect(request, input.Axes, out selection, out contactReason)
-                : LegacyContactPlaneStrategy.TrySelect(input.Contact!.Value, input.Axes, out selection, out contactReason);
-            if (!selected)
-                throw new InvalidDataException("Cannot slice at contact: " + contactReason);
-            fitResidual = selection.FitResidualMetres;
-            attemptsToTry = selection.Candidates.Select(candidate =>
-                (candidate.Plane, Faceted: false, candidate.Index, candidate.Fallback));
-        }
-        else
-        {
-            var positions = AssistedSliceGeometry.Positions(source);
-            facetedSource = new(source, positions, audits);
-            var candidates = AssistedSliceGeometry.Candidates(positions, input.Axes, input.Seed).ToArray();
-            // A faceted section has no single plane along which to clip open cards.
-            attemptsToTry = candidates.Take(input.Foliage.Length == 0 && input.CutKind != SliceCutKind.Wood ? 3 : 0).Select((plane, i) => (Plane: plane, Faceted: true, Index: i, Fallback: SlicePlaneFallback.None))
-                .Concat(candidates.Select((plane, i) => (Plane: plane, Faceted: false, Index: i, Fallback: SlicePlaneFallback.None)));
-        }
+        var normal = input.Plane.Normal; double length = normal.Length;
+        if (!(length > 0) || !double.IsFinite(length) || !double.IsFinite(input.Plane.Offset))
+            throw new InvalidDataException("The cut has no direction.");
+        var plane = new SlicePlane(normal / length, input.Plane.Offset / length);
 
-        string failure = !contactCut ? "No broad section could be found." : "No valid section passed through the contact point.";
-        string facetFailure = ""; int attempts = 0;
-        // Manual cuts use only the bounded anchored planes; assisted cuts retain
-        // their existing three faceted attempts followed by the oblique/axis fallbacks.
-        foreach (var attempt in attemptsToTry)
+        long faces = input.Groups.Sum(g => (long)g.FaceCount);
+        double kept = faces > input.TriangleLimit ? (double)input.TriangleLimit / faces : 1;
+        var bodies = new SliceBody[input.Groups.Length];
+        SliceWork.For(bodies.Length, faces, cancel, i =>
         {
-            var candidate = attempt.Plane; attempts++;
-            cancel.ThrowIfCancellationRequested();
-            PlaneSliceResult? result;
-            bool sliced = attempt.Faceted
-                ? FacetedSliceGeometry.TrySlice(facetedSource!, candidate, input.Seed + (uint)attempt.Index * 0x9e3779b9u, out result, out failure, cancel, geometry)
-                : compound.TrySlice(candidate, out result, out failure, cancellation: cancel);
-            if (!sliced) { if (attempt.Faceted) facetFailure = failure; continue; }
-            double? anchorResidual = null;
-            if (input.PlaneRequest is { AllowsLegacyFallbacks: false } bounded)
+            var group = input.Groups[i];
+            int limit = kept < 1 ? Math.Max(64, (int)(group.FaceCount * kept)) : int.MaxValue;
+            bodies[i] = SliceBody.Prepare(group.Load(), input.SolidWood, limit, cancel);
+        });
+        double low = double.PositiveInfinity, high = double.NegativeInfinity;
+        var min = new CutPoint(low, low, low); var max = min * -1;
+        foreach (var body in bodies)
+            foreach (int corner in body.Corners)
             {
-                if (!AcceptEffectivePlane(result!.EffectivePlane, bounded.Anchor, out double measuredResidual))
-                { failure = "The effective plane moved more than 1 mm from the contact."; continue; }
-                anchorResidual = measuredResidual;
+                var point = body.Points[body.PointOf[corner]]; double along = CutPoint.Dot(plane.Normal, point);
+                low = Math.Min(low, along); high = Math.Max(high, along); min = CutPoint.Min(min, point); max = CutPoint.Max(max, point);
             }
-            double volume = result!.Pieces.Sum(p => p.Volume);
-            if (result.Pieces.Length is < 2 or > 8 || !double.IsFinite(volume) || volume <= 0)
-            {
-                if (contactCut) failure = "The anchored plane did not produce two valid fragments.";
-                continue;
-            }
-            SliceFace[] positiveFoliage = [], negativeFoliage = [];
-            if (input.Foliage.Length != 0)
-            {
-                if (result.Pieces.Count(p => p.PositiveSide) != 1 || result.Pieces.Count(p => !p.PositiveSide) != 1)
-                    throw new InvalidDataException("Foliage requires one structural aggregate on each side of the cut.");
-                FoliageSliceGeometry.Split(input.Foliage, result.EffectivePlane, out positiveFoliage, out negativeFoliage, cancel);
-                long output = result.Pieces.Sum(p => (long)p.Faces.Length)
-                    + FoliageSliceGeometry.RenderTriangles(positiveFoliage, input.Materials)
-                    + FoliageSliceGeometry.RenderTriangles(negativeFoliage, input.Materials);
-                if (output > geometry.OutputTriangles)
-                { failure = "The cut wood and foliage exceed the configured output triangle budget."; continue; }
-            }
-            var pieces = result.Pieces; long cutTriangles = pieces.Sum(p => (long)p.Faces.Length);
-            var prepared = new CpuFragment?[pieces.Length]; var refusals = new string[pieces.Length]; var errors = new Exception?[pieces.Length];
-            SliceWork.For(pieces.Length, cutTriangles, cancel, i =>
-            {
-                try { prepared[i] = PrepareFragment(pieces[i], out refusals[i]); }
-                catch (Exception error) when (error is not OperationCanceledException) { errors[i] = error; }
-            });
-            bool complete = true;
-            for (int i = 0; i < pieces.Length && complete; i++)
-            {
-                if (errors[i] is { } error) ExceptionDispatchInfo.Throw(error);
-                if (prepared[i] == null) { failure = refusals[i]; complete = false; }
-            }
-            if (!complete) { if (attempt.Faceted) facetFailure = failure; continue; }
-            var assets = new CpuFragmentAsset[pieces.Length];
-            SliceWork.For(pieces.Length, cutTriangles, cancel, i =>
-            {
-                try { assets[i] = FragmentAssetWriter.Build(prepared[i]!, input.Materials, cancel, geometry); }
-                catch (Exception error) when (error is not OperationCanceledException) { errors[i] = error; }
-            });
-            if (errors.FirstOrDefault(e => e != null) is { } exportError)
-            {
-                if (exportError is not InvalidDataException) ExceptionDispatchInfo.Throw(exportError);
-                failure = "Fragment export/collider: " + exportError.Message;
-                if (attempt.Faceted) facetFailure = failure;
-                continue;
-            }
+        if (!(high > low)) throw new InvalidDataException("This has no surface that can be cut.");
+        double margin = (high - low) * MinimumSlice, offset = Math.Clamp(plane.Offset, low + margin, high - margin);
+        double moved = Math.Abs(offset - plane.Offset); plane = plane with { Offset = offset };
 
-            // One side of the cut: its durable frame, float32 surfaces, foliage and mass.
-            CpuFragment? PrepareFragment(SlicePiece rawPiece, out string refusal)
-            {
-                var piece = input.CutKind == SliceCutKind.Wood ? WoodCapGeometry.Map(rawPiece, result.EffectivePlane, cancel) : rawPiece;
-                if (!SlicePrincipalFrame.TryCreate(piece, out var frame, out refusal)
-                    || !SliceMeshPrecision.TryPrepare(piece, frame.SourceToFragment, out var solids, out var extents, out refusal, cancel, geometry)) return null;
-                var foliage = FoliageSliceGeometry.Prepare(piece.PositiveSide ? positiveFoliage : negativeFoliage,
-                    frame.SourceToFragment, cancel);
-                long triangles = solids.Sum(s => (long)s.Length);
-                if (!geometry.AllowsFragment(solids.Length, triangles + FoliageSliceGeometry.RenderTriangles(foliage, input.Materials)))
-                { refusal = "The fragment wood and foliage exceed the configured export triangle budget."; return null; }
-                var visualGroups = foliage.Length == 0 ? solids : solids.Append(foliage).ToArray();
-                if (foliage.Length != 0) extents = FoliageSliceGeometry.Extents(visualGroups);
-                var faces = PlaneSlicer.Join(visualGroups, triangles + foliage.Length);
-                var points = SlicePoints.FirstSeen(faces);
-                int groups = FragmentAssetWriter.CountRenderSurfaces(visualGroups, input.Materials, cutKind: input.CutKind);
-                if (groups > SliceResourceLimits.MaximumRenderSurfaces || points.Count > SliceResourceLimits.MaximumFragmentVertices)
-                { refusal = $"This cut exceeds the fragment export budget ({groups:N0} / {SliceResourceLimits.MaximumRenderSurfaces:N0} render surfaces; {points.Count:N0} / {SliceResourceLimits.MaximumFragmentVertices:N0} unique positions)."; return null; }
-                float mass = (float)(input.MassKg * piece.Volume / volume);
-                if (!float.IsFinite(mass) || mass <= .0001f) { refusal = "Slice fragment mass is invalid."; return null; }
-                return new(piece, frame, solids, extents, mass) { Foliage = foliage, CutKind = input.CutKind, Faces = faces, Points = points };
-            }
-            // Publish only a fully exportable section. The visible swing starts
-            // independently, while hull cooking and serialization stay on this worker.
-            publish(new(result.EffectivePlane));
-            return new(result.EffectivePlane, assets)
-            {
-                Faceted = attempt.Faceted, Attempts = attempts, FacetFallback = attempt.Faceted ? "" : facetFailure,
-                ContactDirectionFallback = contactCut && attempt.Fallback == SlicePlaneFallback.AxisFallback,
-                RequestedPlane = candidate, PlaneFallback = attempt.Fallback,
-                FitResidualMetres = fitResidual, AnchorResidualMetres = anchorResidual,
-                PlaneDeviationRadians = Math.Acos(Math.Clamp(CutPoint.Dot(candidate.Normal.Normalized,
-                    result.EffectivePlane.Normal.Normalized), -1, 1))
-            };
-        }
-        if (!contactCut)
+        var origin = (min + max) / 2; var sections = new SliceSection[bodies.Length]; SliceSection? leaves = null;
+        SliceWork.For(bodies.Length + 1, faces, cancel, i =>
         {
-            if (input.Foliage.Length != 0 || input.CutKind == SliceCutKind.Wood) throw new InvalidDataException("This tree could not be sliced: " + failure);
-            if (QuietSubpartBreakup.TryBuild(input, out var fallback, out var fallbackFailure, cancel))
-            {
-                publish(new(fallback!.Plane));
-                return fallback with { Attempts = attempts, FacetFallback = failure };
-            }
-            throw new InvalidDataException("This part could not be sliced: " + failure + " Authored-subpart fallback: " + fallbackFailure);
-        }
-        if (string.IsNullOrWhiteSpace(failure)) failure = "The anchored plane did not produce exportable fragments.";
-        throw new InvalidDataException("Cannot slice at contact: " + failure);
-    }
+            if (i < bodies.Length) sections[i] = SliceSection.Cut(bodies[i], plane, origin, input.CutKind, cancel);
+            else if (input.Foliage != null) leaves = SliceSection.CutCards(input.Foliage.Load(), plane);
+        });
+        publish(new(plane));
 
-    internal static bool AcceptEffectivePlane(SlicePlane plane, CutPoint anchor, out double residual)
-    {
-        residual = Math.Abs(CutPoint.Dot(plane.Normal, anchor) - plane.Offset);
-        return double.IsFinite(residual) && residual <= .001;
+        var aboveVolume = new SliceVolume(origin); var belowVolume = new SliceVolume(origin);
+        foreach (var section in sections) { aboveVolume.Add(section.AboveVolume); belowVolume.Add(section.BelowVolume); }
+        var above = new FragmentSource(Chunks(s => s.Above), leaves?.Above, aboveVolume.Properties(), true, input.CutKind);
+        var below = new FragmentSource(Chunks(s => s.Below), leaves?.Below, belowVolume.Properties(), false, input.CutKind);
+        // Surfaces that turn inside out or overlap can leave a side without a meaningful volume: use its bounding box.
+        if (!above.Plausible || !below.Plausible) { above = above.AsBox(); below = below.AsBox(); }
+        double share = above.Mass.Volume / (above.Mass.Volume + below.Mass.Volume);
+        // The game needs some mass in every vehicle.
+        double least = Math.Min(.5, Math.Max(1e-4, 2e-4 / input.MassKg));
+        share = double.IsFinite(share) ? Math.Clamp(share, least, 1 - least) : .5;
+        FragmentSource[] sides = [above with { MassKg = (float)(input.MassKg * share) }, below with { MassKg = (float)(input.MassKg * (1 - share)) }];
+        var assets = new CpuFragmentAsset[2];
+        SliceWork.For(2, faces, cancel, i => assets[i] = FragmentAssetWriter.Build(sides[i], input.Materials, cancel));
+        return new(plane, assets) { MovedMetres = moved };
+
+        SliceChunk[] Chunks(Func<SliceSection, SliceChunk?> side) => sections.Select(side).OfType<SliceChunk>().ToArray();
     }
 }
 
-/// <summary>Open-card clipping, preserving canonical UVs and normals independently of rigid wood.</summary>
-internal static class FoliageSliceGeometry
+/// <summary>One side of a cut, ready for export.</summary>
+/// <param name="Mass">Of the side at density one.</param>
+internal sealed record FragmentSource(SliceChunk[] Solids, SliceChunk? Foliage, SliceMassProperties Mass, bool PositiveSide, SliceCutKind CutKind)
 {
-    internal static void Split(IReadOnlyList<SliceFace> source, SlicePlane plane, out SliceFace[] positive,
-        out SliceFace[] negative, CancellationToken cancel = default)
-    {
-        if (!plane.Normal.Finite || !double.IsFinite(plane.Offset) || plane.Normal.LengthSquared < 1e-20)
-            throw new InvalidDataException("Foliage cutting plane is invalid.");
-        var above = new List<SliceFace>(); var below = new List<SliceFace>();
-        foreach (var face in source)
-        {
-            cancel.ThrowIfCancellationRequested();
-            SliceVertex[] vertices = [face.A, face.B, face.C];
-            if (vertices.Any(v => !v.Position.Finite || !v.Normal.Finite || !double.IsFinite(v.U) || !double.IsFinite(v.V)))
-                throw new InvalidDataException("Foliage contains nonfinite vertex attributes.");
-            var distances = vertices.Select(v => CutPoint.Dot(plane.Normal, v.Position) - plane.Offset).ToArray();
-            if (distances.All(d => d >= 0)) { above.Add(face); continue; }
-            if (distances.All(d => d <= 0)) { below.Add(face); continue; }
-            Clip(true, above); Clip(false, below);
-            void Clip(bool side, List<SliceFace> output)
-            {
-                var polygon = new List<SliceVertex>(4);
-                for (int i = 0; i < 3; i++)
-                {
-                    int next = (i + 1) % 3;
-                    bool inside = side ? distances[i] >= 0 : distances[i] <= 0;
-                    bool nextInside = side ? distances[next] >= 0 : distances[next] <= 0;
-                    if (inside) polygon.Add(vertices[i]);
-                    if (inside != nextInside && distances[i] != 0 && distances[next] != 0)
-                    {
-                        var intersection = SliceVertex.Lerp(vertices[i], vertices[next], distances[i] / (distances[i] - distances[next]));
-                        // Both halves use exactly the same point even for non-unit planes.
-                        double residual = CutPoint.Dot(plane.Normal, intersection.Position) - plane.Offset;
-                        polygon.Add(intersection with { Position = intersection.Position - plane.Normal * (residual / plane.Normal.LengthSquared) });
-                    }
-                }
-                for (int i = 1; i + 1 < polygon.Count; i++)
-                    if (CutPoint.Cross(polygon[i].Position - polygon[0].Position, polygon[i + 1].Position - polygon[0].Position).LengthSquared > 0)
-                        output.Add(new(polygon[0], polygon[i], polygon[i + 1], face.Material));
-            }
-        }
-        positive = above.ToArray(); negative = below.ToArray();
-    }
+    internal float MassKg { get; init; }
 
-    internal static SliceFace[] Prepare(IReadOnlyList<SliceFace> faces, double4x4 transform, CancellationToken cancel = default)
+    internal bool Plausible
     {
-        var result = new List<SliceFace>(faces.Count);
-        foreach (var face in faces)
+        get
         {
-            cancel.ThrowIfCancellationRequested();
-            var converted = new SliceFace(Convert(face.A), Convert(face.B), Convert(face.C), face.Material);
-            if (CutPoint.Cross(converted.B.Position - converted.A.Position, converted.C.Position - converted.A.Position).LengthSquared > 0)
-                result.Add(converted);
-        }
-        return result.ToArray();
-        SliceVertex Convert(SliceVertex vertex)
-        {
-            var p = double3.Transform(new(vertex.Position.X, vertex.Position.Y, vertex.Position.Z), transform);
-            var n = double3.TransformNormal(new(vertex.Normal.X, vertex.Normal.Y, vertex.Normal.Z), transform);
-            var result = new SliceVertex(new((float)p.X, (float)p.Y, (float)p.Z), new CutPoint(n.X, n.Y, n.Z).Normalized, vertex.U, vertex.V);
-            if (!result.Position.Finite || !result.Normal.Finite || !float.IsFinite((float)result.U) || !float.IsFinite((float)result.V))
-                throw new InvalidDataException("Foliage cannot be represented at native float precision.");
-            return result;
+            var c = Mass.Centroid; var inertia = Mass.Inertia;
+            if (!(Mass.Volume > 0) || !double.IsFinite(Mass.Volume) || !c.Finite) return false;
+            Bounds(out var min, out var max);
+            return c.X >= min.X && c.Y >= min.Y && c.Z >= min.Z && c.X <= max.X && c.Y <= max.Y && c.Z <= max.Z
+                && inertia.XX > 0 && inertia.YY > 0 && inertia.ZZ > 0 && double.IsFinite(inertia.XX + inertia.YY + inertia.ZZ);
         }
     }
 
-    internal static long RenderTriangles(IEnumerable<SliceFace> faces, IReadOnlyDictionary<int, SliceMaterialData> materials)
+    internal FragmentSource AsBox()
     {
-        long triangles = 0;
-        foreach (var face in faces)
-        {
-            if (!materials.TryGetValue(face.Material, out var material) || !material.Foliage)
-                throw new InvalidDataException("An open foliage card has no durable foliage material.");
-            triangles += material.DoubleSided ? 2 : 1;
-        }
-        return triangles;
+        Bounds(out var min, out var max); var size = max - min;
+        double least = Math.Max(1e-6, size.Length * 1e-3), x = Math.Max(size.X, least), y = Math.Max(size.Y, least), z = Math.Max(size.Z, least);
+        double volume = x * y * z;
+        return this with { Mass = new(volume, (min + max) / 2, new(volume * (y * y + z * z) / 12, volume * (x * x + z * z) / 12, volume * (x * x + y * y) / 12, 0, 0, 0)) };
     }
 
-    internal static double3 Extents(IEnumerable<SliceFace[]> groups)
+    private void Bounds(out CutPoint min, out CutPoint max)
     {
-        var min = new double3(double.PositiveInfinity); var max = new double3(double.NegativeInfinity);
-        foreach (var face in groups.SelectMany(g => g))
-            foreach (var vertex in new[] { face.A, face.B, face.C })
-            {
-                var p = new double3(vertex.Position.X, vertex.Position.Y, vertex.Position.Z);
-                min = double3.Min(min, p); max = double3.Max(max, p);
-            }
-        return max - min;
+        min = new(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity); max = min * -1;
+        foreach (var chunk in Solids)
+            foreach (int corner in chunk.Corners)
+            { var p = chunk.Points[chunk.PointOf[corner]]; min = CutPoint.Min(min, p); max = CutPoint.Max(max, p); }
     }
 }

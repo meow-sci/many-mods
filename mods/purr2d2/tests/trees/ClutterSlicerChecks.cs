@@ -15,7 +15,7 @@ internal static class ClutterSlicerChecks
             NativeFailureReportsItsOwnReason();
             FailedPreparationRoutesToActualFallback();
             HeldTargetNeverCommitsOrTopples();
-            AlternativeFailureNeverTopples();
+            EveryFailureTopples();
             CommittedCutSurvivesEffectFaults();
             UnexpectedPostCommitFaultRetainsSuccess();
             OwnerAndTargetChangesCancel();
@@ -112,16 +112,16 @@ internal static class ClutterSlicerChecks
         finally { DebugTimings.Enabled = false; SliceJobDiagnostics.Reset(); }
     }
 
-    private static void AlternativeFailureNeverTopples()
+    private static void EveryFailureTopples()
     {
-        foreach (string mode in new[] { "blade-strict", "blade-limited", "sweep-fit" })
+        foreach (string mode in new[] { "blade", "sweep-fit" })
         {
             ClutterScenario.Reset(); ClutterScenario.CaptureError = "fixture failure";
             using var slicer = new ClutterSlicer(); var owner = new KittenEva();
             Check(slicer.Begin(owner, new(), default, double3.UnitY, double3.UnitX, mode), "alternative cut starts");
             slicer.Update(owner, true, 1, 0);
-            Check(!slicer.Active && ClutterScenario.Topples == 0 && ClutterScenario.Replacements == 0
-                && slicer.Status.Contains("fixture failure"), "alternative failure reports rejection without toppling");
+            Check(!slicer.Active && ClutterScenario.Topples == 1 && ClutterScenario.Replacements == 0,
+                "a tree or rock that cannot be cut falls over, whatever the plane");
         }
     }
 

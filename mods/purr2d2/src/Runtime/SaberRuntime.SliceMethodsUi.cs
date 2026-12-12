@@ -17,8 +17,7 @@ internal sealed partial class SaberRuntime
         _settings.ClutterContactDetector = SliceMethod("Tree and rock contact", "ClutterContactDetector", _settings.ClutterContactDetector,
             ("legacy-rays", "Sampled rays"), ("all-hit-rays", "All-hit rays"), ("capsule-sweep", "Capsule sweep (experimental)"));
         _settings.ContactPlaneStrategy = SliceMethod("Cut plane", "ContactPlaneStrategy", _settings.ContactPlaneStrategy,
-            ("legacy-contact", "Legacy contact"), ("blade-strict", "Strict blade plane"),
-            ("blade-limited", "Limited blade plane"), ("sweep-fit", "Sweep fit"));
+            ("blade", "Blade at contact"), ("sweep-fit", "Whole swing"));
 
         Section("Processing");
         _settings.SliceExecutionMode = SliceMethod("Mode", "SliceExecutionMode", _settings.SliceExecutionMode,

@@ -56,7 +56,10 @@ public sealed partial class SaberPoseController : IDisposable
     private double4x4 _emitterToBody;
     private string? _failure;
     private float3? _sliceDirection;
+    private float3 _sliceAim, _sliceNormal;
     private float _sliceAngle;
+    private double _sliceProgress;
+    private bool _sliceReleased;
     private float4x4 _visualRootTransform = float4x4.Identity;
     private double _swingTime = SaberSwing.Duration;
     internal bool PalmDown { get; set; }
@@ -146,6 +149,12 @@ public sealed partial class SaberPoseController : IDisposable
         Blend = MoveTowards(Blend, target, dt / 0.18f);
         PalmDownBlend = MoveTowards(PalmDownBlend, PalmDown ? 1 : 0, dt / .28f);
         _swingTime = Math.Min(SaberSwing.Duration, _swingTime + dt);
+        if (_sliceReleased)
+        {
+            double progress = _sliceProgress + dt / SaberSwing.Duration;
+            if (progress >= 1) ClearSliceSwing();
+            else { SetSliceSwing(_sliceAim, _sliceNormal, progress); _sliceReleased = true; }
+        }
         if ((!equipped && Blend == 0) || !Eligible) _hasBodyFrame = false;
         if (_avatar is not null)
         {
@@ -160,19 +169,27 @@ public sealed partial class SaberPoseController : IDisposable
         }
     }
 
+    /// <summary>The blade starts along the direction and swings around the normal.</summary>
     internal void SetSliceSwing(float3 direction, float3 normal, double progress)
     {
         float angle = SaberSwing.Angle(progress);
-        _sliceAngle = angle;
+        (_sliceAim, _sliceNormal, _sliceProgress, _sliceReleased, _sliceAngle) = (direction, normal, progress, false, angle);
         _sliceDirection = Unit(float3.Transform(Unit(direction, float3.UnitZ),
             floatQuat.CreateFromAxisAngle(Unit(normal, float3.UnitY), angle)), float3.UnitZ);
     }
 
-    internal void ClearSliceSwing() { _sliceDirection = null; _sliceAngle = 0; }
+    /// <summary>The cut has landed: the arm finishes the rest of the stroke by itself.</summary>
+    internal void ReleaseSliceSwing() => _sliceReleased = _sliceDirection.HasValue;
+
+    internal void ClearSliceSwing() { _sliceDirection = null; _sliceAngle = 0; _sliceReleased = false; }
 
     public void Swing()
     {
-        if (Active && _equipped && _swingTime >= SaberSwing.Duration * .75) _swingTime = 0;
+        if (Active && _equipped && _swingTime >= SaberSwing.Duration * .75)
+        {
+            if (_sliceReleased) ClearSliceSwing();
+            _swingTime = 0;
+        }
     }
 
     /// <summary>

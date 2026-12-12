@@ -114,9 +114,8 @@ internal sealed partial class SaberRuntime
         Check(!runtime._somersaultRequest.HasValue && !runtime.CanStartSomersault(out _),
             "an unfinished slice stroke blocks movement");
         runtime._sliceSequence.Advance(.1, true, true, false);
-        for (int i = 0; i < 100; i++) runtime._sliceSequence.Advance(.1, true, true, false);
-        runtime._sliceSequence.NotifyRendered();
-        Check(runtime._sliceSequence.EndPresented, "fixture has a completed stroke with pending cut work");
+        for (int i = 0; i < 100; i++) { runtime._sliceSequence.Advance(.1, true, true, false); runtime._sliceSequence.NotifyRendered(); }
+        Check(runtime._sliceSequence is { Active: true, Stroking: false }, "fixture has a completed stroke with pending cut work");
         runtime.QueueSomersault(SomersaultDirection.Left);
         runtime.UpdateSomersault();
         Check(runtime._somersaultMotion.Active && runtime._sliceSequence.Active && runtime._cancelledSlices == 0,

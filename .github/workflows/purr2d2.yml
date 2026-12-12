@@ -48,12 +48,13 @@ jobs:
       solution: mods/purr2d2/Purr2D2.slnx
       project: mods/purr2d2/Purr2D2.csproj
       # Game-free checks against the pinned KSA DLLs/Content ($KSA_DLL_DIR). Local-only checks that need
-      # game GLBs or MathNet (check_stock_slices, check_clutter_slices, check_slice_warmup) are in
+      # game GLBs or MathNet (check_slices with Content/Core, check_slice_warmup) are in
       # mods/purr2d2/docs/releases.md.
       checks: |
         sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
         P=mods/purr2d2; DLL=$P/bin/Release/net10.0/Purr2D2.dll; STAGE=artifacts/stage/purr2d2
         python3 $P/tools/validate.py --run-tests --stage $STAGE
+        python3 $P/tools/check_slices.py
         python3 $P/tools/check_cape_assets.py
         python3 $P/tools/check_cape_assets.py --root $STAGE
         python3 $P/tools/check_wood_cut_assets.py

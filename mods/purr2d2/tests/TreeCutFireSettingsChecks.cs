@@ -6,10 +6,11 @@ internal static class TreeCutFireSettingsChecks
     {
         var settings = new SaberSettings();
         Check(!settings.PassiveContactCutsEnabled, "new and reset settings default to intentional cuts");
-        settings.ContactPlaneStrategy = "sweep-fit";
-        Check(settings.EffectiveContactPlaneStrategy == "sweep-fit", "fit plane preference is active");
-        settings.ContactPlaneStrategy = "blade-strict";
-        Check(settings.EffectiveContactPlaneStrategy == "blade-strict", "available plane preferences are active");
+        foreach (var (saved, used) in new[] { ("blade", "blade"), ("sweep-fit", "sweep-fit"), ("legacy-contact", "blade"), ("blade-strict", "blade"), ("blade-limited", "blade") })
+        {
+            settings.ContactPlaneStrategy = saved; settings.Validate();
+            Check(settings.ContactPlaneStrategy == used, "cut planes of older versions become the blade plane");
+        }
         Check(settings.TreeCutFireSeconds == 10, "new settings use ten seconds of tree fire");
         foreach (float value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
         {
@@ -38,7 +39,7 @@ internal static class TreeCutFireSettingsChecks
             File.WriteAllText(path, "{\"VesselContactDetector\":\"unknown\",\"ClutterContactDetector\":null,\"ContactPlaneStrategy\":\"bad\",\"SliceExecutionMode\":\"invalid\",\"SliceWorkerCount\":99}");
             migrated = SaberSettings.Load(path);
             Check(migrated.VesselContactDetector == "legacy-ribbon" && migrated.ClutterContactDetector == "legacy-rays"
-                && migrated.ContactPlaneStrategy == "blade-limited" && migrated.SliceExecutionMode == "legacy-serial"
+                && migrated.ContactPlaneStrategy == "blade" && migrated.SliceExecutionMode == "legacy-serial"
                 && migrated.SliceWorkerCount == 4, "invalid methods and numeric limits are validated on load");
             foreach (float seconds in new[] { 0f, 7.5f, 60f })
             {

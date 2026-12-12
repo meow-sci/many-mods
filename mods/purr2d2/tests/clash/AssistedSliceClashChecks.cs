@@ -1,6 +1,7 @@
 using Brutal.ImGuiApi;
 using KSA;
 using Brutal.Numerics;
+using Purr2D2.Core;
 using Purr2D2.Runtime;
 
 internal static class AssistedSliceClashChecks
@@ -101,9 +102,40 @@ internal static class AssistedSliceClashChecks
         runtime.BeginDeferredPointerSliceForTest(target, clutterDistance: 20, snapshotUnavailable: true);
         Check(runtime.ClutterAttemptsForTest == 0 && runtime.SliceBeginCountForTest == 0 && !runtime.SliceSequenceActiveForTest,
             "failed deferred ray snapshot cannot bypass native occlusion validation");
+        runtime = new SaberRuntime();
+        runtime.BeginSliceForTest(target); runtime.PumpSliceForTest(.016);
+        var plane = Purr2D2.Slicing.Planes.SlicePlaneStrategies.Select(runtime.SlicePlaneForTest!);
+        Check(Math.Abs(plane.Distance(new(0, 10, 0))) < 1e-9 && Math.Abs(plane.Distance(default)) < 1e-6,
+            "a clicked cut goes through the hilt and the clicked point");
         Program.ActiveCamera = null;
 
+        CutLandsAtTheCrossing();
         Console.WriteLine("PASS: assisted slicing clash gates and accepted worker pumping");
+    }
+
+    private static void CutLandsAtTheCrossing()
+    {
+        foreach (double dt in new[] { .004, .0166, .05, .1 })
+        foreach (bool late in new[] { false, true })
+        {
+            var sequence = new AssistedSliceSequence(); sequence.Start();
+            double time = 0, crossed = double.NaN, landed = double.NaN; bool isolated = false, wentPast = false, earlyCut = false;
+            for (int frame = 0; frame < 1000 && double.IsNaN(landed); frame++, time += dt)
+            {
+                bool shown = sequence.CrossingPresented;
+                var cue = sequence.Advance(dt, true, true, !late || time > 2);
+                if (cue == SliceCue.Isolate) { isolated = true; earlyCut |= !shown; }
+                if (cue == SliceCue.Commit) { landed = time; earlyCut |= !isolated; }
+                wentPast |= double.IsNaN(crossed) && sequence.Progress > AssistedSliceSequence.Crossing;
+                if (double.IsNaN(crossed) && sequence.Progress == AssistedSliceSequence.Crossing) crossed = time;
+                sequence.NotifyRendered();
+            }
+            Check(!wentPast && !earlyCut && (late ? landed > 2 && landed < 2 + 3 * dt : landed <= crossed + 2.01 * dt),
+                $"at {dt * 1000:0} ms a frame a {(late ? "late" : "ready")} cut lands {(late ? "as soon as it is ready" : "while the blade is in the part")}");
+        }
+        var paused = new AssistedSliceSequence(); paused.Start();
+        for (int i = 0; i < 100; i++) paused.Advance(.1, true, true, true);
+        Check(paused.Progress == AssistedSliceSequence.Crossing && paused.Active, "no cut lands before the main view has shown the crossing");
     }
 
     private static void Check(bool condition, string message)

@@ -26,7 +26,6 @@ internal sealed class VesselSliceQueue : IDisposable
         internal required object HitPrimitives;
         internal required Func<bool> EvidenceCurrent;
         internal required SlicePlaneRequest LocalRequest;
-        internal required SliceGeometryBudget Geometry;
         internal ulong Stroke;
         internal readonly long Requested = System.Diagnostics.Stopwatch.GetTimestamp();
         internal ArbitrarySlicer? Slicer;
@@ -80,7 +79,7 @@ internal sealed class VesselSliceQueue : IDisposable
         _entries.Add(new() { Actor = actor, Target = target, Group = target.Vehicle,
             SourceTemplate = target.Part.Template, SubpartCount = target.Part.SubParts.Length,
             HitMesh = hitMesh, HitPrimitives = hitPrimitives, EvidenceCurrent = evidenceCurrent,
-            LocalRequest = TransformRequest(request, toLocal), Geometry = SliceGeometryBudget.Current, Stroke = stroke,
+            LocalRequest = TransformRequest(request, toLocal), Stroke = stroke,
             Trace = SliceJobDiagnostics.Start("vessel", detector, request.StrategyId, detectionTime) });
         SliceJobDiagnostics.Count(SliceJobOutcome.Queued);
         return true;
@@ -137,10 +136,8 @@ internal sealed class VesselSliceQueue : IDisposable
                 {
                 if (!BasicCurrent(start) || !start.EvidenceCurrent()) throw new InvalidDataException("Source geometry changed before capture.");
                 var request = TransformRequest(start.LocalRequest, start.Target.Part.MatrixAsmb2VehicleAsmb);
-                if (!ContactSliceGeometry.TryCreate(request.Anchor, request.BladeAtHit, request.MotionAtHit, out var contact, out var reason))
-                    throw new InvalidDataException(reason);
                 start.Slicer = new ArbitrarySlicer(_scheduler, _loaderScheduler) { CutSparks = CutSparks, Trace = start.Trace, RequestedAt = start.Requested };
-                start.Slicer.Begin(start.Target.Part, contact, request, start.Geometry);
+                start.Slicer.Begin(start.Target.Part, request);
                 }
             }
             catch (Exception error) { Reject(start, "Vessel cut rejected: " + error.Message); }
@@ -208,7 +205,7 @@ internal sealed class VesselSliceQueue : IDisposable
                 continue;
             }
             var committed = s.Commit(e.Target.Part, now); permitCommit = false;
-            FinishDiagnostic(e, committed.Success ? (s.UsedAuthoredFallback ? SliceJobOutcome.AuthoredFallback : SliceJobOutcome.MeshCut) : SliceJobOutcome.Failed);
+            FinishDiagnostic(e, committed.Success ? SliceJobOutcome.MeshCut : SliceJobOutcome.Failed);
             // Replacement can succeed before optional post-commit effects report an error.
             foreach (var part in s.CreatedParts) MarkGenerated(part, e.Stroke);
             Status = (committed.Success ? "Vessel cut complete: " : "Vessel cut failed: ") + committed.Message

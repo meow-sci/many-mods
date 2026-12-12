@@ -29,7 +29,7 @@ internal sealed partial class SaberRuntime
     {
         internal float Volume = .6f;
         internal bool PassiveContactCutsEnabled;
-        internal string EffectiveContactPlaneStrategy = "legacy-contact";
+        internal string ContactPlaneStrategy = "blade";
         internal string SliceExecutionMode = "legacy-serial", VesselContactDetector = "legacy-ribbon";
         internal int SliceWorkerCount = 2, SlicePendingTargetLimit = 128, SliceWorkingMemoryMiB = 256;
     }
@@ -80,7 +80,7 @@ internal sealed partial class SaberRuntime
     private FakePose? _overlayDragPose;
     private bool OverlayCanSwing => OverlayVisible && _owner != null && _fault == null
         && ReferenceEquals(_owner, Program.ControlledVehicle) && _blade.Equipped && _pose.Eligible
-        && !_selectingSlice && (!_sliceSequence.Active || _sliceSequence.EndPresented);
+        && !_selectingSlice && !_sliceSequence.Stroking;
     private float Length => _blade.Deployment;
     private void CancelAssistedSlice(string reason, bool manualAttemptCompleted = false)
     {
@@ -272,15 +272,15 @@ internal sealed partial class SaberRuntime
         var tip1 = new double3(.1, .6, .25).Transform(contactTransform);
         r.TickPose(base0, tip0, 9.1, pointerX: 20);
         r.TickPose(base1, tip1, 9.12, pointerX: 24);
-        Check(r._slicer.Begins == 1 && r._slicer.LastPart == contactRoot && r._slicer.LastContact.HasValue,
+        Check(r._slicer.Begins == 1 && r._slicer.LastPart == contactRoot && r._slicer.LastRequest != null,
             "manual runtime sends its confirmed subpart hit to the slicer as a contact cut");
-        var forwarded = r._slicer.LastContact!.Value;
+        var forwarded = r._slicer.LastRequest!; var plane = SlicePlaneStrategies.Select(forwarded);
         var assemblyHit = r._renderer.LastPoint.Transform(contactTransform);
-        var forwardedHit = new double3(forwarded.Point.X, forwarded.Point.Y, forwarded.Point.Z);
+        var forwardedHit = new double3(forwarded.Anchor.X, forwarded.Anchor.Y, forwarded.Anchor.Z);
         var expectedBlade = double3.TransformNormal(new(0, 1, .2), contactTransform).NormalizeOrZero();
         var expectedMotion = double3.TransformNormal(new(.2, .1, .1), contactTransform).NormalizeOrZero();
         var expectedNormal = double3.NormalizeOrZero(double3.Cross(expectedBlade, expectedMotion));
-        var forwardedNormal = double3.NormalizeOrZero(new(forwarded.Normal.X, forwarded.Normal.Y, forwarded.Normal.Z));
+        var forwardedNormal = double3.NormalizeOrZero(new(plane.Normal.X, plane.Normal.Y, plane.Normal.Z));
         Check((forwardedHit - assemblyHit).Length() < 1e-8,
             "manual slicer receives the actual hit point transformed from the rotated reflected subpart");
         Check(Math.Abs(double3.Dot(forwardedNormal, expectedNormal)) > .99999,
@@ -674,10 +674,8 @@ internal sealed partial class SaberRuntime
             var accepted = r._acceptedManualContacts[0];
             r._acceptedManualContacts[0] = accepted with { Contact = accepted.Contact with { MotionLocal = default } };
             r.ReleaseContactHandoff(1.02, fresh: false);
-            Check(r._admittedVesselCuts == 0 && r._declinedVesselContacts == 1
-                && r._lastVesselContactOutcome.Contains("plane refused", StringComparison.OrdinalIgnoreCase)
-                && r._lastVesselContactOutcome.Contains("direction is invalid", StringComparison.OrdinalIgnoreCase),
-                mode + " diagnostics retain the concrete plane refusal reason");
+            Check(r._admittedVesselCuts == 1 && r._declinedVesselContacts == 0,
+                mode + " cuts along the blade when its movement is unknown");
 
             r = NoStepContactScene(queued, detector);
             ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].PositionParentAsmb = new(.02, 0, 0);
@@ -729,7 +727,7 @@ internal sealed partial class SaberRuntime
     }
     private static void Enqueue(VesselSliceQueue queue, KittenEva actor, (Part Part, SliceTarget Target, MeshReference Mesh) item)
     {
-        var request = new SlicePlaneRequest("legacy-contact", "ManualContact", "Vessel", default, new(0, 1, 0), new(1, 0, 0));
+        var request = new SlicePlaneRequest(SlicePlaneStrategies.Blade, "ManualContact", "Vessel", default, new(0, 1, 0), new(1, 0, 0));
         Check(queue.Begin(actor, item.Target, request, 0, 1, 0, item.Mesh, item.Mesh.PositionsCompare, () => true), "vessel test intent admitted");
     }
     private static void TickQueue(VesselSliceQueue queue, KittenEva actor, bool commit = false) =>
@@ -803,7 +801,7 @@ internal sealed partial class SaberRuntime
         using (var first = new VesselSliceQueue(TaskScheduler.Default, TaskScheduler.Default, 2, 16, 64, provenance))
             first.MarkGenerated(item.Part, 44);
         using var replacement = new VesselSliceQueue(TaskScheduler.Default, TaskScheduler.Default, 2, 16, 64, provenance);
-        var request = new SlicePlaneRequest("legacy-contact", "ManualContact", "Vessel", default, new(0, 1, 0), new(1, 0, 0));
+        var request = new SlicePlaneRequest(SlicePlaneStrategies.Blade, "ManualContact", "Vessel", default, new(0, 1, 0), new(1, 0, 0));
         Check(!replacement.Begin(actor, item.Target, request, 0, 44, 0, item.Mesh, item.Mesh.PositionsCompare, () => true),
             "queue replacement retains same-stroke fragment suppression");
         provenance.Observe(45);

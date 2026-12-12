@@ -50,7 +50,7 @@ namespace Purr2D2.Runtime
             internal bool TryGetBladeSegment(double length, out double3 emitter, out double3 tip)
             { emitter = double3.Zero; tip = double3.UnitY; return true; }
         }
-        private sealed class FixtureSlice { internal bool Active => false; internal bool EndPresented => false; }
+        private sealed class FixtureSlice { internal bool Active => false; internal bool Stroking => false; }
         private void CancelAssistedSlice(string reason) => _selectingSlice = false;
         private SaberRuntime(SomersaultMotionController motion) => _somersaultMotion = motion;
 
