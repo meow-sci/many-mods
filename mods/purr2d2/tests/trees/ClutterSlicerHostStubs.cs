@@ -206,6 +206,7 @@ namespace Purr2D2.Rendering
         {
             internal readonly List<PreparedPhysicsFragment> Fragments = [new(new()), new(new())];
             internal bool Done { get; private set; }
+            internal readonly Dictionary<string, (int Count, double TotalMs, double MaximumMs)> Steps = new();
             internal string? Error { get; private set; }
             internal UploadJob(LoadedSlice source)
             { ClutterScenario.UploadsLive++; ClutterScenario.MaximumUploads = Math.Max(ClutterScenario.MaximumUploads, ClutterScenario.UploadsLive); }
@@ -214,4 +215,12 @@ namespace Purr2D2.Rendering
             public void Dispose() { ClutterScenario.UploadDisposals++; ClutterScenario.UploadsLive--; }
         }
     }
+}
+
+namespace Purr2D2.Runtime
+{
+    // Profiler rows need the game profiler; timing is outside these checks.
+    internal enum CpuRow { SliceCapture, SliceUpload, SliceCommit }
+    internal readonly struct NoZone : IDisposable { public void Dispose() { } }
+    internal static class Purr2D2Profiler { internal static NoZone Cpu(CpuRow row) => default; }
 }

@@ -7,6 +7,21 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Game profiler rows and faster slicing (2026-12-12)
+
+The mod has rows in the game's CPU and GPU profilers, and a part is ready to swap in about a tenth to a quarter of the
+old time. What changed, the timings and how to measure them: [slice performance](slice-performance.md).
+
+Managed: every fragment of 1,330 stock part cuts and 192 tree and rock cuts is byte-identical to the old code's.
+`validate.py --run-tests` passes 3,712 checks and stops only at the shader compile step (no glslangValidator on this PC;
+no shader changed). The host, growth, template, cape, contact and clutter checks, `inspect_host.cs`, and the stock and
+clutter slice checks against the installed game's content pass. `check_clutter_tint.py` (glslangValidator) and
+`check_slice_warmup.py` (MathNet) were not run. `StockSliceChecks` runs its service-module recut and contact cases
+again: they were keyed on part names that KSA 6067 renamed.
+
+In game: see [the scenario results](game-tests.md). Not yet checked by hand: dragging SWING through several parts, queued
+processing with several workers, and cancelling a cut during its upload.
+
 ## Console-style settings and kitten saber windows (2026-12-11)
 
 The settings window and the kitten saber window now use the game's console style (`ConsoleStyle`/`ConsoleWidgets`):

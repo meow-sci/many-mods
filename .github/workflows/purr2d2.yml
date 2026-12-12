@@ -16,6 +16,8 @@ on:
       - '!shared/RuntimeBootstrap/**/*.md'
       - 'shared/ModsMenu/**'
       - '!shared/ModsMenu/**/*.md'
+      - 'shared/GameProfiler/**'
+      - '!shared/GameProfiler/**/*.md'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

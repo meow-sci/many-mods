@@ -4,6 +4,7 @@ using Purr2D2.Core;
 using Purr2D2.Cutting;
 using Purr2D2.Force;
 using Purr2D2.Rendering;
+using Purr2D2.Runtime;
 using Purr2D2.Slicing.Planes;
 
 namespace Purr2D2.Slicing;
@@ -33,6 +34,7 @@ internal sealed class ClutterSlicer : IDisposable
     internal long EstimatedBytes => _capture?.EstimatedBytes ?? 0;
     internal long RetainedBytes => checked(Math.Max(_inputBytes, _capture?.RetainedBytes ?? 0) + Interlocked.Read(ref _outputBytes));
     internal SliceJobTrace? Trace;
+    private SliceTimeline? _timeline;
     private bool _queuedDiagnostics;
     private double _diagnosticNow = double.NaN;
     internal void SetQueuedTrace(SliceJobTrace? trace) { Trace = trace; _queuedDiagnostics = true; }
@@ -43,6 +45,7 @@ internal sealed class ClutterSlicer : IDisposable
     }
     internal void AdvanceEstimate()
     {
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCapture);
         Trace?.MarkCapture(); long started = Trace?.Start() ?? 0;
         try { _capture?.AdvanceEstimate(); }
         finally { Trace?.Add(SliceJobStage.Capture, started); }
@@ -85,6 +88,7 @@ internal sealed class ClutterSlicer : IDisposable
         _allowLegacyFallback = request?.AllowsLegacyFallbacks ?? true;
         _source = source; _owner = owner; _motion = motionCci;
         _capture = new(source!, contact, request); Status = "Preparing ground-object cut...";
+        _timeline = SliceTimeline.Start(source!.Tree ? "tree" : "rock", source.Tree ? "Tree" : "Rock");
         if (_scheduler == null && diagnosticDetector != null)
         {
             _queuedDiagnostics = true;
@@ -100,6 +104,7 @@ internal sealed class ClutterSlicer : IDisposable
         _diagnosticNow = now;
         PumpRetired(permitUpload);
         if (_source == null) return;
+        _timeline?.Tick();
         if (!ReferenceEquals(owner, _owner) || owner == null || !_source.Target.IsLocalTo(owner) || !_source.Target.IsValid)
         { Status = "Ground-object cut cancelled: its owner or scene changed."; FinishDiagnostic(SliceJobOutcome.Stale); Cancel(); return; }
         if (ClutterForceHold.IsHeld(_source.Target))
@@ -112,8 +117,10 @@ internal sealed class ClutterSlicer : IDisposable
             {
                 if (permitCapture)
                 {
+                    using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCapture);
                     Trace?.MarkCapture(); long captureStarted = Trace?.Start() ?? 0;
                     try { _capture.Advance(); } finally { Trace?.Add(SliceJobStage.Capture, captureStarted); }
+                    if (_capture.Done) _timeline?.Mark(SliceMark.Captured);
                 }
                 return;
             }
@@ -128,13 +135,13 @@ internal sealed class ClutterSlicer : IDisposable
                 _inputBytes = _capture.RetainedBytes;
                 bool tree = _source.Tree;
                 var context = RuntimeFragmentAssets.CaptureWorkerContext();
-                var trace = Trace;
+                var trace = Trace; var timeline = _timeline;
                 _work = new((cancel, publish) =>
                 {
                     long geometryStarted = trace?.Start() ?? 0;
                     CpuSlice calculated;
                     try { calculated = ClutterSliceGeometry.Calculate(input, tree, cancel, publish); }
-                    finally { trace?.Add(SliceJobStage.Geometry, geometryStarted); }
+                    finally { trace?.Add(SliceJobStage.Geometry, geometryStarted); timeline?.Mark(SliceMark.Calculated); }
                     Interlocked.Exchange(ref _outputBytes, RetainedOutputBytes(calculated));
                     Volatile.Write(ref _expectedFragments, calculated.Fragments.Length);
                     LoadedSlice result;
@@ -148,7 +155,7 @@ internal sealed class ClutterSlicer : IDisposable
                             result = RuntimeFragmentAssets.LoadDetached(calculated, context.Directory, context.Mod, cancel);
                         }
                     }
-                    finally { trace?.Add(SliceJobStage.Loader, loaderStarted); }
+                    finally { trace?.Add(SliceJobStage.Loader, loaderStarted); timeline?.Mark(SliceMark.Loaded); }
                     Interlocked.Exchange(ref _outputBytes, RetainedOutputBytes(result.Data));
                     return result;
                 }, _scheduler);
@@ -164,15 +171,32 @@ internal sealed class ClutterSlicer : IDisposable
             Status = "Preparing ground fragments...";
             if (!permitUpload) return;
             long uploadStarted = Trace?.Start() ?? 0;
-            try { _upload!.Advance(); } finally { Trace?.Add(SliceJobStage.Upload, uploadStarted); }
+            if (_timeline is { Fragments: 0 } uploading)
+            {
+                uploading.Mark(SliceMark.UploadStarted);
+                uploading.Fragments = _loaded!.Fragments.Length;
+                uploading.UploadBytes = RetainedOutputBytes(_loaded.Data);
+            }
+            using (Purr2D2Profiler.Cpu(CpuRow.SliceUpload))
+                try { _upload!.Advance(); } finally { Trace?.Add(SliceJobStage.Upload, uploadStarted); }
+            if (_upload.Done && _timeline is { } prepared)
+            {
+                prepared.UploadSteps = _upload.Steps;
+                if (_upload.Error == null) prepared.Mark(SliceMark.Prepared);
+            }
             if (_upload.Error != null) { Fallback(_upload.Error, permitCommit); return; }
             if (!_upload.Done || !permitCommit) return;
             long commitStarted = Trace?.Start() ?? 0;
             bool replaced; IReadOnlyList<Vehicle> created; string reason;
-            try { replaced = NativeSlicePhysics.TryReplaceClutter(owner, _source, _upload.Fragments, _loaded!.Data.Plane, out created, out reason); }
+            try
+            {
+                using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCommit);
+                replaced = NativeSlicePhysics.TryReplaceClutter(owner, _source, _upload.Fragments, _loaded!.Data.Plane, out created, out reason);
+            }
             finally { Trace?.Add(SliceJobStage.Commit, commitStarted); }
             if (!replaced) { Fallback(reason, permitCommit); return; }
             committed = true;
+            _timeline?.Mark(SliceMark.Committed); _timeline?.Finish("cut");
             FinishDiagnostic(SliceJobOutcome.MeshCut);
             Status = (_source.Tree ? "Tree" : "Rock") + " cut into " + created.Count + " separating fragments. " + reason;
             for (int i = 0; i < created.Count; i++)
@@ -213,7 +237,7 @@ internal sealed class ClutterSlicer : IDisposable
         {
             _geometryStarted = true;
             var input = _capture!.Input!; _inputBytes = _capture.RetainedBytes; bool tree = _source!.Tree;
-            var trace = Trace;
+            var trace = Trace; var timeline = _timeline;
             _geometryWork = new((cancel, publish) =>
             {
                 long started = trace?.Start() ?? 0;
@@ -224,7 +248,7 @@ internal sealed class ClutterSlicer : IDisposable
                     Volatile.Write(ref _expectedFragments, result.Fragments.Length);
                     return result;
                 }
-                finally { trace?.Add(SliceJobStage.Geometry, started); }
+                finally { trace?.Add(SliceJobStage.Geometry, started); timeline?.Mark(SliceMark.Calculated); }
             }, _scheduler);
             return false;
         }
@@ -240,12 +264,12 @@ internal sealed class ClutterSlicer : IDisposable
             if (!permitLoad) return false;
             var data = _calculated; _calculated = null;
             var context = RuntimeFragmentAssets.CaptureWorkerContext();
-            var trace = Trace;
+            var trace = Trace; var timeline = _timeline;
             _loadWork = new((cancel, _) =>
             {
                 long started = trace?.Start() ?? 0;
                 try { return RuntimeFragmentAssets.LoadDetached(data, context.Directory, context.Mod, cancel); }
-                finally { trace?.Add(SliceJobStage.Loader, started); }
+                finally { trace?.Add(SliceJobStage.Loader, started); timeline?.Mark(SliceMark.Loaded); }
             },
                 _loaderScheduler ?? throw new InvalidOperationException("Queued loading lane is unavailable."));
             return false;
@@ -274,6 +298,7 @@ internal sealed class ClutterSlicer : IDisposable
         // Pause can still drain CPU/GPU preparation, but cannot wake/change native bodies.
         if (!permitCommit) { Status = "Waiting to finish the ground-object interaction..."; _failure = reason; return; }
         Console.WriteLine("[purr2d2] Ground mesh cut unavailable; trying native displacement: " + reason);
+        _timeline?.Finish("displaced: " + reason);
         try
         {
             if (_source == null) return;
@@ -291,6 +316,7 @@ internal sealed class ClutterSlicer : IDisposable
     internal void Cancel()
     {
         FinishDiagnostic(SliceJobOutcome.Cancelled);
+        _timeline?.Finish("cancelled"); _timeline = null;
         _capture?.Dispose(); _capture = null;
         if (_work != null) { _work.Cancel(); _retiredWork = _work; _work = null; }
         if (_geometryWork != null) { _geometryWork.Cancel(); _retiredGeometry = _geometryWork; _geometryWork = null; }

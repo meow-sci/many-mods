@@ -46,6 +46,7 @@ public sealed class Mod
         RuntimeBootstrap.Report("purr2d2");
         try
         {
+            Purr2D2Profiler.Rows.Register();
             RuntimeFragmentAssets.CompleteStartupRestore(FragmentContentSource.VerifyStartupRestore());
             _harmony = new Harmony("meow-sci.purr2d2");
             _runtime = new SaberRuntime(_directory);
@@ -87,6 +88,7 @@ public sealed class Mod
             _contentHarmony?.UnpatchAll(_contentHarmony.Id);
             _contentHarmony = null;
             FragmentContentSource.RemoveSourceHook();
+            Purr2D2Profiler.Rows.Unregister();
         }
     }
 }

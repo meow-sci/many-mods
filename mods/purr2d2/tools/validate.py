@@ -862,7 +862,7 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
             source / "src/Core/SomersaultMotion.cs", source / "src/Core/SomersaultKeyboardDirection.cs",
             source / "tests/SpaceSomersaultSettingsChecks.cs"], None),
         ("DetachedSliceChecks", fragment_sources, None),
-        ("ClutterSlicerChecks", [source / "src/Core/BackgroundSliceWork.cs", source / "src/Slicing/ClutterSlicer.cs",
+        ("ClutterSlicerChecks", [source / "src/Core/BackgroundSliceWork.cs", source / "src/Core/SliceTimeline.cs", source / "src/Slicing/ClutterSlicer.cs",
             source / "src/Slicing/ClutterSliceQueue.cs", source / "src/Slicing/SliceWorkerPool.cs",
             source / "src/Slicing/SliceStrokeProvenance.cs", source / "tests/trees/StrokeProvenanceChecks.cs",
             source / "tests/trees/ClutterSlicerHostStubs.cs", source / "tests/trees/ClutterSlicerChecks.cs"],

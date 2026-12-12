@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (profiler rows, faster slicing)
+* **Update**: `slice-performance.md` starts with where a slice spends its time now, how to measure it and what the slicing rework saved; `research-slicing.md` (worker threads, upload pacing), `game-tests.md` (`purr2d2.perf`, the `game-profiler` and `slice-swing` scenarios, steadier `slice-clutter`), `COMPATIBILITY.md` (profiler row), `ACCEPTANCE.md`.
+
 ## 2026-12-11 (console-style windows)
 * **Create**: `settings-window.md`, the settings and kitten saber windows in the game's console style (section rail, region headers with gaps, short text only) and their `windows` scenario.
 * **Update**: `game-tests.md` (`purr2d2.window`, the `windows` scenario and its results), `research-saber-overlay.md` and `hud-layout.md` (where the windows' controls now live), `ACCEPTANCE.md`.

@@ -12,6 +12,8 @@ Consumers import `GameProfiler.props` **after** their own `HostAssembly` items:
 - `mods/the-dish` (`src/Game/DishProfiler.cs`: `TheDish.Update`, `TheDish.Window`)
 - `mods/influenced` (`src/Game/InfluencedProfiler.cs`: `Influenced.Frame`, `Influenced.Logos`, `Influenced.Window`,
   `Influenced.Draw`, GPU `Influenced Logos`)
+- `mods/purr2d2` (`src/Runtime/Purr2D2Profiler.cs`: eleven `Purr2D2.*` rows from `Purr2D2.Update` to `Purr2D2.Draw`,
+  GPU `Purr2D2 Effects` and `Purr2D2 Water Blades`)
 
 purrTTY (`mods/purrtty/src/purrTTY.Display/Diagnostics/GameProfiler.cs`) and Sky Fawkes
 (`mods/sky-fawkes/src/Rendering/GameProfiler.cs`) carry older copies of the same code from before this module;

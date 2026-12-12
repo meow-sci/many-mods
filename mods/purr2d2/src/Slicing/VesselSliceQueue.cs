@@ -28,6 +28,7 @@ internal sealed class VesselSliceQueue : IDisposable
         internal required SlicePlaneRequest LocalRequest;
         internal required SliceGeometryBudget Geometry;
         internal ulong Stroke;
+        internal readonly long Requested = System.Diagnostics.Stopwatch.GetTimestamp();
         internal ArbitrarySlicer? Slicer;
         internal long Reservation;
         internal int NativeReservation;
@@ -138,7 +139,7 @@ internal sealed class VesselSliceQueue : IDisposable
                 var request = TransformRequest(start.LocalRequest, start.Target.Part.MatrixAsmb2VehicleAsmb);
                 if (!ContactSliceGeometry.TryCreate(request.Anchor, request.BladeAtHit, request.MotionAtHit, out var contact, out var reason))
                     throw new InvalidDataException(reason);
-                start.Slicer = new ArbitrarySlicer(_scheduler, _loaderScheduler) { CutSparks = CutSparks, Trace = start.Trace };
+                start.Slicer = new ArbitrarySlicer(_scheduler, _loaderScheduler) { CutSparks = CutSparks, Trace = start.Trace, RequestedAt = start.Requested };
                 start.Slicer.Begin(start.Target.Part, contact, request, start.Geometry);
                 }
             }

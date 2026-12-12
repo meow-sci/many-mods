@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Brutal.Numerics;
 using KSA;
+using Purr2D2.Core;
 using Purr2D2.Force;
 using Purr2D2.Rendering;
 using Purr2D2.Slicing;
@@ -131,6 +132,38 @@ internal static class AgentCommands
             ["secondaryView"] = ViewOwner.Describe(),
         };
         return state.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.perf",
+        Summary = "Where slice time goes and purr2d2's game-profiler rows. slices: the last cuts, newest first, each with its kind (assisted, contact, tree, rock), target, outcome, fragments, source triangles, upload bytes, and per step (captured, calculated, loaded, uploadStarted, prepared, isolated, committed) the ms since the player asked and the settled updates since it started; calculated and loaded happen on a worker. gameProfiler: the mod's rows in View > Profiler, recorded only while that window is open.",
+        Params = ["max:int - slices to return, newest first (default 8, at most 32)", "reset:bool - forget the kept slices after reading"])]
+    internal static string Perf(string parameters)
+    {
+        var args = Parse(parameters);
+        int max = Math.Clamp((int)(args["max"]?.GetValue<double>() ?? 8), 1, 32);
+        var slices = new JsonArray();
+        foreach (var timeline in SliceTimeline.Latest().Take(max))
+        {
+            var ms = new JsonObject(); var frames = new JsonObject();
+            for (var mark = SliceMark.Begun; mark < SliceMark.Count; mark++)
+            {
+                double at = timeline.Ms(mark);
+                if (double.IsNaN(at)) continue;
+                string name = JsonNamingPolicy.CamelCase.ConvertName(mark.ToString());
+                ms[name] = Math.Round(at, 2); frames[name] = timeline.Frame(mark);
+            }
+            var steps = new JsonObject();
+            foreach (var (name, step) in timeline.UploadSteps ?? new Dictionary<string, (int, double, double)>())
+                steps[name] = new JsonObject { ["count"] = step.Count, ["totalMs"] = Math.Round(step.TotalMs, 3), ["maxMs"] = Math.Round(step.MaximumMs, 3) };
+            slices.Add(new JsonObject
+            {
+                ["kind"] = timeline.Kind, ["target"] = timeline.Target, ["outcome"] = timeline.Outcome,
+                ["fragments"] = timeline.Fragments, ["sourceTriangles"] = timeline.SourceTriangles,
+                ["uploadBytes"] = timeline.UploadBytes, ["ms"] = ms, ["frames"] = frames, ["uploadSteps"] = steps,
+            });
+        }
+        if (Bool(args, "reset", false)) SliceTimeline.Reset();
+        return new JsonObject { ["slices"] = slices, ["gameProfiler"] = Purr2D2Profiler.Report() }.ToJsonString();
     }
 
     [AgentCommand("purr2d2.kitten",

@@ -11,6 +11,7 @@ using KSA;
 using KSA.Rendering;
 using KSA.Rendering.Lighting;
 using Purr2D2.Core;
+using Purr2D2.Runtime;
 
 namespace Purr2D2.Rendering;
 
@@ -269,6 +270,7 @@ public sealed unsafe partial class SaberRenderer : IDisposable
             && (!_blades.TryGetValue(viewport.ShaderSlot, out var blades) || blades.Count == 0)) return;
 
         bool deferBlades = TryDeferWaterBlades(viewport,commands);
+        using var gpu = Purr2D2Profiler.Gpu(GpuRow.Effects, commands);
         // The blade has no depth writes. Drawing before atmosphere/cloud composition makes
         // those passes attenuate its light using the distant planet's depth instead of the blade's.
         // KSA normally closes its custom translucency scope before this postfix runs; callers
@@ -582,7 +584,11 @@ public sealed unsafe partial class SaberRenderer : IDisposable
     private static void AfterTranslucencyPass(IViewport viewport, CommandBuffer commandBuffer, bool useCustomRenderPass)
     {
         if (_instance is not { } self) return;
-        try { self.DrawPass(viewport, commandBuffer, useCustomRenderPass); }
+        try
+        {
+            using var cpu = Purr2D2Profiler.Cpu(CpuRow.Draw);
+            self.DrawPass(viewport, commandBuffer, useCustomRenderPass);
+        }
         catch (Exception ex) { self._gpuFailed = true; self.Report("glow rendering", ex); }
     }
 

@@ -86,6 +86,7 @@ internal sealed partial class SaberRuntime
         ObserveSettingsAutosave();
         if (!_enabled || !_windowVisible || _disposed || !Program.DrawUI)
         { _confirmSliceDebrisRemoval = false; _confirmResetAll = false; return; }
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.Window);
         try
         {
             var viewport = ImGui.GetMainViewport();

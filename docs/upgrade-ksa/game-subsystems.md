@@ -88,5 +88,5 @@ not to format and pass changes. Validate mod shaders with the game's own shaderc
 | Input | `Program.OnKey` dispatch order, `DispatchKeyEvent`, `GameSettings.OnKeyAll`, `InputAction`, `KfsTextBoxWidget.IsTyping` (5972), `Program.OnMouseButton` / `OnCursorPos` | shared (KsaAbstractions HotkeyGuard: influenced, unscience, wing-walker), purrtty, wobbly-windows, blasto, spacecat-spiff (`KittenEva.OnKey` / `ProcessInput` prefixes, `Vehicle` reverse patches) |
 | Frame lifecycle | `Program.OnFrame` order, `PrepareImGui`, `PostRender`, `OnDrawUiConsole`, `ImGui.Render` / `NewFrame` call sites | wobbly-windows, purrtty, sky-fawkes, blasto |
 | Shutdown and process | `Program.Dispose` order, `ImGuiBackend.Shutdown`, `Environment.Exit` / `Process.Start` sites (the game relaunches itself) | blasto (GPU cleanup), wobbly-windows, purrtty (pty shells) |
-| Profiler | `Profiler.cs`, `CpuProfiler.cs` (6007 gating), `GpuProfiler.cs`, `ProfilerUi` | shared (GameProfiler: influenced, the-dish), sky-fawkes, purrtty |
+| Profiler | `Profiler.cs`, `CpuProfiler.cs` (6007 gating), `GpuProfiler.cs`, `ProfilerUi` | shared (GameProfiler: influenced, purr2d2, the-dish), sky-fawkes, purrtty |
 | Loader and runtime | StarMap load contexts and lifecycle attributes, the .NET runtime shipped with the game | shared (RuntimeBootstrap: purr2d2, unscience), all mods |

@@ -3,6 +3,7 @@ using Brutal.Numerics;
 using KSA;
 using Purr2D2.Core;
 using Purr2D2.Rendering;
+using Purr2D2.Runtime;
 using Purr2D2.Slicing;
 using Purr2D2.Slicing.Planes;
 
@@ -30,6 +31,9 @@ internal sealed class ArbitrarySlicer : IDisposable
         && (_scheduler == null ? _work is { Finished: true } : _loadWork is { Finished: true });
     internal bool HoldsLoadSlot => _loadWork != null || _retiredLoad != null || _loaded != null || OwnsUpload;
     internal SliceJobTrace? Trace;
+    /// <summary>When the player asked for this cut (Stopwatch ticks), if that was before Begin.</summary>
+    internal long RequestedAt;
+    private SliceTimeline? _timeline;
     private bool _serialDiagnostics;
     internal void FinishSerialDiagnostic(SliceJobOutcome outcome, double now)
     {
@@ -39,6 +43,8 @@ internal sealed class ArbitrarySlicer : IDisposable
     internal bool UsedAuthoredFallback => _loaded?.Data.AuthoredSubpartFallback ?? false;
     internal void AdvanceEstimate()
     {
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCapture);
+        _timeline?.Tick();
         Trace?.MarkCapture(); long started = Trace?.Start() ?? 0;
         try { _capture?.AdvanceEstimate(); }
         finally { Trace?.Add(SliceJobStage.Capture, started); }
@@ -86,6 +92,7 @@ internal sealed class ArbitrarySlicer : IDisposable
         _slowestStep = "none"; _slowestStepMs = 0; _commitPhases = "";
         SliceJitWarmup.Start(); // Fallback if startup was bypassed; never waits for compilation.
         _capture = new(part, contact, planeRequest, geometry);
+        _timeline = SliceTimeline.Start(contact == null && planeRequest == null ? "assisted" : "contact", part.StructuralPart.Template.Id, RequestedAt);
         if (_scheduler == null && diagnosticDetector != null)
         {
             _serialDiagnostics = true;
@@ -99,6 +106,7 @@ internal sealed class ArbitrarySlicer : IDisposable
         // Called once by the active assisted/manual coordinator at the joined physics hook.
         // Player/simulation time can stay unchanged on pause; use hook progress.
         _handoff++;
+        _timeline?.Tick();
         long started = DebugTimings.Enabled ? Stopwatch.GetTimestamp() : 0;
         try
         {
@@ -107,8 +115,14 @@ internal sealed class ArbitrarySlicer : IDisposable
             {
                 if (permitCapture)
                 {
+                    using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCapture);
                     Trace?.MarkCapture(); long captureStarted = Trace?.Start() ?? 0;
                     try { _capture.Advance(); } finally { Trace?.Add(SliceJobStage.Capture, captureStarted); }
+                    if (_capture.Done && _timeline != null)
+                    {
+                        _timeline.Mark(SliceMark.Captured);
+                        _timeline.SourceTriangles = _capture.Input!.Groups.Sum(g => g.Length);
+                    }
                 }
                 return;
             }
@@ -123,13 +137,14 @@ internal sealed class ArbitrarySlicer : IDisposable
                 _inputBytes = _capture.RetainedBytes;
                 var context = RuntimeFragmentAssets.CaptureWorkerContext();
                 _workerStarted = DebugTimings.Enabled ? Stopwatch.GetTimestamp() : 0;
-                var trace = Trace;
+                var trace = Trace; var timeline = _timeline;
                 _work = new((cancel, publish) =>
                 {
                     long geometryStarted = trace?.Start() ?? 0;
                     CpuSlice calculated;
                     try { calculated = SliceGeometryWork.Calculate(input, cancel, publish); }
                     finally { trace?.Add(SliceJobStage.Geometry, geometryStarted); }
+                    timeline?.Mark(SliceMark.Calculated);
                     Interlocked.Exchange(ref _outputBytes, RetainedOutputBytes(calculated));
                     Volatile.Write(ref _expectedFragments, calculated.Fragments.Length);
                     long loaderStarted = trace?.Start() ?? 0;
@@ -142,7 +157,7 @@ internal sealed class ArbitrarySlicer : IDisposable
                             return RuntimeFragmentAssets.LoadDetached(calculated, context.Directory, context.Mod, cancel);
                         }
                     }
-                    finally { trace?.Add(SliceJobStage.Loader, loaderStarted); }
+                    finally { trace?.Add(SliceJobStage.Loader, loaderStarted); timeline?.Mark(SliceMark.Loaded); }
                 }, _scheduler);
                 return;
             }
@@ -156,8 +171,15 @@ internal sealed class ArbitrarySlicer : IDisposable
                 _loaded = result!; _upload = new(result!);
             }
             if (!permitUpload) return;
+            if (_timeline is { Fragments: 0 } uploading) Describe(uploading, _loaded!.Data);
             long uploadStarted = Trace?.Start() ?? 0;
-            try { _upload!.Advance(); } finally { Trace?.Add(SliceJobStage.Upload, uploadStarted); }
+            using (Purr2D2Profiler.Cpu(CpuRow.SliceUpload))
+                try { _upload!.Advance(); } finally { Trace?.Add(SliceJobStage.Upload, uploadStarted); }
+            if (_upload.Done && _timeline is { } prepared)
+            {
+                prepared.UploadSteps = _upload.Steps;
+                if (_upload.Error == null) prepared.Mark(SliceMark.Prepared);
+            }
             if (DebugTimings.Enabled)
             { _slowestStep = _upload.SlowestStep; _slowestStepMs = _upload.SlowestStepMs; }
             if (_upload.Error != null) Error = _upload.Error;
@@ -178,7 +200,7 @@ internal sealed class ArbitrarySlicer : IDisposable
             _geometryStarted = true;
             var input = _capture!.Input!; _inputBytes = _capture.RetainedBytes;
             _workerStarted = DebugTimings.Enabled ? Stopwatch.GetTimestamp() : 0;
-            var trace = Trace;
+            var trace = Trace; var timeline = _timeline;
             _geometryWork = new((cancel, publish) =>
             {
                 long started = trace?.Start() ?? 0;
@@ -189,7 +211,7 @@ internal sealed class ArbitrarySlicer : IDisposable
                     Volatile.Write(ref _expectedFragments, result.Fragments.Length);
                     return result;
                 }
-                finally { trace?.Add(SliceJobStage.Geometry, started); }
+                finally { trace?.Add(SliceJobStage.Geometry, started); timeline?.Mark(SliceMark.Calculated); }
             }, _scheduler);
             return false;
         }
@@ -206,12 +228,12 @@ internal sealed class ArbitrarySlicer : IDisposable
             if (!permitLoad) return false;
             var data = _calculated; _calculated = null;
             var context = RuntimeFragmentAssets.CaptureWorkerContext();
-            var trace = Trace;
+            var trace = Trace; var timeline = _timeline;
             _loadWork = new((cancel, _) =>
             {
                 long started = trace?.Start() ?? 0;
                 try { return RuntimeFragmentAssets.LoadDetached(data, context.Directory, context.Mod, cancel); }
-                finally { trace?.Add(SliceJobStage.Loader, started); }
+                finally { trace?.Add(SliceJobStage.Loader, started); timeline?.Mark(SliceMark.Loaded); }
             },
                 _loaderScheduler ?? throw new InvalidOperationException("Queued loading lane is unavailable."));
             return false;
@@ -231,6 +253,7 @@ internal sealed class ArbitrarySlicer : IDisposable
         SliceAttempt Failed(string message) { serialOutcome = SliceJobOutcome.Failed; return new(false, message); }
         if (!Ready || _loaded == null || _capture == null)
         { FinishSerialDiagnostic(SliceJobOutcome.Failed, now); return new(false, "Slice preparation is not ready."); }
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCommit);
         SliceFrameDiagnostics.BeginOperation("swap", part.StructuralPart.Template.Id,
             part.Tree?.Count ?? 0, Isolation?.Parts.Length ?? -1, boundaryConnections: 0);
         long started = DebugTimings.Enabled ? Stopwatch.GetTimestamp() : 0;
@@ -246,6 +269,7 @@ internal sealed class ArbitrarySlicer : IDisposable
                 new(plane.Normal.X, plane.Normal.Y, plane.Normal.Z), out var created, out var reason, timings);
             timings.Stop();
             if (!replaced) return Failed(reason);
+            _timeline?.Mark(SliceMark.Committed); _timeline?.Finish(_loaded.Data.AuthoredSubpartFallback ? "authored" : "cut");
             CreatedParts = created.Select(v => v.Parts.Root.StructuralPart).ToArray();
             for (int i = 0; i < created.Count; i++)
             {
@@ -280,6 +304,7 @@ internal sealed class ArbitrarySlicer : IDisposable
     {
         if (!Ready || _loaded == null || _capture == null || Isolation != null)
             return new(false, "Slice preparation is not ready for native isolation.");
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.SliceCommit);
         SliceFrameDiagnostics.BeginOperation("isolation", part.StructuralPart.Template.Id, part.Tree?.Count ?? 0);
         var timings = SliceCommitTimings.Start();
         long started = DebugTimings.Enabled ? Stopwatch.GetTimestamp() : 0;
@@ -289,7 +314,7 @@ internal sealed class ArbitrarySlicer : IDisposable
             if (!_capture.IsCurrent(part)) return new(false, "The source geometry changed during preparation. Try again.");
             bool success = NativeSlicePhysics.TryIsolate(part, _upload!.Fragments, out var isolated, out string reason, timings);
             Isolation = isolated;
-            if (isolated != null) _isolatedAtHandoff = _handoff;
+            if (isolated != null) { _isolatedAtHandoff = _handoff; _timeline?.Mark(SliceMark.Isolated); }
             if (success && !_capture.IsCurrent(part, isolated))
                 return new(false, "Native isolation changed the captured geometry; the separated source is retained.");
             return new(success, reason);
@@ -309,6 +334,7 @@ internal sealed class ArbitrarySlicer : IDisposable
     internal void Cancel()
     {
         FinishSerialDiagnostic(Error != null ? SliceJobOutcome.Failed : SliceJobOutcome.Cancelled, double.NaN);
+        _timeline?.Finish(Error != null ? "failed: " + Error : "cancelled"); _timeline = null;
         if (_scheduler == null) SliceFrameDiagnostics.Disarm(); // Already captured frame windows still finish.
         _capture?.Dispose(); _capture = null;
         if (_work != null) { _work.Cancel(); _retiredWork = _work; _work = null; }
@@ -334,6 +360,15 @@ internal sealed class ArbitrarySlicer : IDisposable
     {
         Cancel(); // Never join a CPU task, including at shutdown.
         _retiredUpload?.Dispose(); _retiredUpload = null; // GPU teardown is allowed to wait at shutdown.
+    }
+    private static void Describe(SliceTimeline timeline, CpuSlice slice)
+    {
+        timeline.Mark(SliceMark.UploadStarted);
+        long bytes = 0;
+        foreach (var fragment in slice.Fragments)
+            foreach (var upload in fragment.Uploads) bytes += upload.Bytes.LongLength;
+        timeline.UploadBytes = bytes;
+        timeline.Fragments = slice.Fragments.Length;
     }
     private static long RetainedOutputBytes(CpuSlice slice)
     {

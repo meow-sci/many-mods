@@ -65,9 +65,12 @@ the production files they exercise.
 `tests/game/scenarios/` cover the following:
 - readiness;
 - a stock-part slice with the aero voxelizer;
+- a swung cut from a blade contact;
 - a tree slice in the main and a secondary view;
 - arena growth;
-- save and reload.
+- save and reload;
+- the settings windows;
+- the rows in the game's profiler, around a cut.
 
 They use the `purr2d2.*` bridge commands in `src/Runtime/AgentCommands.cs` and `SaberRuntime.Agent.cs`, which are
 compiled in from `harness/sdk/AgentHooks.props` and ship no harness assembly. See

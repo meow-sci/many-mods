@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Purr2D2 in the game
-description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-clutter, growth, saves and windows scenarios check, with their 6067 results.
+description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, slice-clutter, growth, saves, windows and game-profiler scenarios check, with their 6067 results.
 tags: [testing, harness, scenarios, ksa-agent, validation, slicing]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T10:10:00Z }
@@ -12,7 +12,7 @@ status: stable
 
 ```sh
 harness/ksa-agent --mod purr2d2 launch --build          # or --deploy after a Release build
-harness/ksa-agent --mod purr2d2 run smoke               # then slice-part, slice-clutter, growth, saves, windows
+harness/ksa-agent --mod purr2d2 run smoke               # then the others below, in any order
 harness/ksa-agent --mod purr2d2 launch --deploy --profile purr2d2-rt   # the same with ray tracing on
 harness/ksa-agent stop
 ```
@@ -47,6 +47,7 @@ mod's own code paths, not the OS mouse. A scripted cursor does not hover parts, 
 | Command | Params | Result |
 | --- | --- | --- |
 | `purr2d2.state` | | `game` (KSA version); `kitten`; `hooks` (readiness of clutter tint and foliage shaders, foliage material for main and ray-traced pipelines, fragment templates and arena, growth unsafe, environment lights, clutter coverage); `resources` (arena used and capacity, global buffer, runtime templates, prepared and failed preparations, uploads, growth enabled/count/pending/status); `reportedErrors` and `lastReportedError` (every `SaberRuntime.Report` since load); `runtime` (enabled, fault, owner, blade equipped/lit/deployment, held, slice reach and reason, selection and slice status, error, busy, the pending agent slice, settings); `fragments` (one per vessel with generated parts: parts, generated parts, collider modules, tinted and foliage meshes, mesh ids, debris, situation, mass, distance and speed relative to the kitten) and their totals; `secondaryView`. |
+| `purr2d2.perf` | `max`, `reset` | `slices`: the last cuts, newest first (32 are kept): `kind` (assisted, contact, tree, rock), `target`, `outcome`, `fragments`, `sourceTriangles`, `uploadBytes`; `ms` and `frames` from the request to each step (`captured`, `calculated`, `loaded`, `uploadStarted`, `prepared`, `isolated`, `committed`); `uploadSteps` (count, total and longest of each kind of main-thread step). `gameProfiler`: the mod's rows in View > Profiler. See [slice performance](slice-performance.md). |
 | `purr2d2.kitten` | `from` | Gets an EVA kitten: the controlled one, else the first one in the system (taking control of it), else it sends one out through the game's own `EVADoor.PerformEvaForSeat` from the first occupied seat (`action: eva`). That kitten arrives a few frames later, so call the command again for its id. |
 | `purr2d2.equip` | `enabled`, `saber` | Switches the mod on or off and equips or stows the saber of the controlled kitten, as the menu and the row button do. |
 | `purr2d2.parts` | `vehicle`, `filter`, `max` | The parts of a vessel, nearest to the kitten first: index, template, name, distance, height above the kitten. |
@@ -78,7 +79,15 @@ The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._sh
 
   It then shows the aero voxelizer and runs it every frame for 4 s over the fragments, and checks that no error was
   reported and the fragments are still there. Pictures: `before`, `cut`, `aero-voxels`.
-- **slice-clutter** (48 steps, about 18 s): stands the kitten 1.1 m from the nearest tree to 28.6094, -80.60413 and
+- **slice-swing** (44 steps, about 21 s): a cut from a blade contact, with no click and no animation to wait for. Stands
+  the kitten 1.5 m from the tank, turns on ordinary-movement cuts and the saber's automatic swing for 8 s, then turns both
+  off. Checks that the newest cut in `purr2d2.perf` is a `contact`, that at least two fragment vessels exist, all debris
+  with colliders, and that no error was reported. Picture: `swung`.
+- **game-profiler** (77 steps, about 26 s): the mod's rows in View > Profiler around a clicked cut of the tank. Checks that
+  nothing records while the window is closed; that with it open every CPU row except Furce and capes (not in use here) and
+  the GPU effects row took time; that 600 frames later `Purr2D2.Slicing` costs under 0.1 ms and 1 KiB a frame; and that
+  closing the window stops the recording. Picture: `profiler-window`.
+- **slice-clutter** (56 steps, about 19 s): stands the kitten 1.1 m from the nearest tree to 28.6094, -80.60413 and
   clicks its trunk 1 m up. Whatever ground object the picker finds first is what gets cut, as for a player. Checks
   that the ray hits a ground object within 2.5 m, the slice was clicked, at least two generated fragment parts
   exist, at least one fragment mesh carries the ground tint (`_ct`) and one the foliage marker (`_fol`), and no
@@ -94,6 +103,18 @@ The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._sh
 - **saves** (28 steps, about 18 s): cuts the pod's tank as in slice-part, then saves as `purr2d2-harness-saves` and
   loads that save. After the load it checks the same number of fragment vessels and generated parts, all with
   colliders and debris status, and no reported error. Picture: `after-load`.
+
+`slice-swing`, `game-profiler` and `slice-clutter` place the kitten twice. After a jump of some tens of metres the ground
+and its colliders load around it and can push it a few metres off, and they also replace the ground objects, so an index
+from `purr2d2.clutter` listed before a placement is refused ("no longer resident"). `slice-clutter` failed for this on a
+fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a few seconds to roll to rest before asking
+`purr2d2.approach` for a spot beside it.
+
+# Results on KSA 2026.12.7.6067 (2026-12-12, profiler rows and faster slicing)
+
+Fresh launches on AlexPC, profile `low` (RT off) and profile `purr2d2-rt`, in the order smoke, slice-part, slice-swing,
+slice-clutter, growth, saves, windows, game-profiler: all pass on both (17, 46, 44, 56, 17, 28, 44 and 77 steps), with no
+reported error and no purr2d2 exception in the game log.
 
 # Results on KSA 2026.12.7.6067 (2026-12-11)
 
@@ -148,7 +169,8 @@ Found and fixed while writing these:
 Not covered by a scenario:
 
 - Furce lift and throw.
-- Swing (manual) slices.
+- Swing slices made by dragging SWING (`slice-swing` covers automatic swings).
+- Queued processing.
 - Water.
 - System switch.
 - Cape and somersault.

@@ -94,6 +94,7 @@ internal sealed partial class SaberRuntime : IDisposable
     internal void BeforePhysics(double dtPlayer)
     {
         if (!_ready || _disposed) return;
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.Update);
         try
         {
             // Apply at the existing joined handoff, while no physics worker is running.
@@ -119,8 +120,11 @@ internal sealed partial class SaberRuntime : IDisposable
             ApplyKittenSaberRequests();
             ApplySaberDropRequests();
             UpdateSomersault();
-            UpdateForceBeforePhysics(playerDt);
-            UpdateForcePose(playerDt);
+            using (Purr2D2Profiler.Cpu(CpuRow.Force))
+            {
+                UpdateForceBeforePhysics(playerDt);
+                UpdateForcePose(playerDt);
+            }
             _slicer.PumpRetired();
             PumpAgentSlice();
             while (_commands.TryDequeue(out var item))
@@ -154,11 +158,14 @@ internal sealed partial class SaberRuntime : IDisposable
             _consumedPoseGeneration = activeSaber.ConsumedPoseGeneration;
             if (SaberHeldForActions) UpdateManualSwingSwoosh(Environment.TickCount64);
             // Assisted and intentional manual contact share the settled slice worker.
-            if (_sliceSequence.Active) UpdateAssistedSlice(_pose.ClashHeld ? 0 : playerDt);
-            UpdateManualContact(simulationDt > 0);
-            AdvanceSliceReplayCapture();
-            UpdateClutterCoverage();
-            UpdateClutterSlicing(simulationDt > 0);
+            using (Purr2D2Profiler.Cpu(CpuRow.Slicing))
+            {
+                if (_sliceSequence.Active) UpdateAssistedSlice(_pose.ClashHeld ? 0 : playerDt);
+                UpdateManualContact(simulationDt > 0);
+                AdvanceSliceReplayCapture();
+                UpdateClutterCoverage();
+                UpdateClutterSlicing(simulationDt > 0);
+            }
             if (!_overlayDrag.Held && !_manualSliceActive && (!_sliceSequence.Active || _sliceSequence.EndPresented)
                 && SaberHeldForActions && _owner != null && _blade.Equipped && !_pose.ClashHeld && simulationDt > 0 && _freshPoseThisTick
                 && _pose.TryGetBladeSegment(Length, out var contactBase, out var contactTip)
@@ -179,7 +186,8 @@ internal sealed partial class SaberRuntime : IDisposable
                 if (_owner != null && _blade.Equipped) _audio.Suspend(); else _audio.Stop();
             }
             UpdateOtherSabers(supportedSpeed ? playerDt : 0);
-            if (HasCapeWork) UpdateCapes(playerDt);
+            if (HasCapeWork)
+                using (Purr2D2Profiler.Cpu(CpuRow.Capes)) UpdateCapes(playerDt);
             UpdateSliceResources();
         }
         catch (Exception ex)
@@ -194,6 +202,7 @@ internal sealed partial class SaberRuntime : IDisposable
     internal void Frame(double dtPlayer)
     {
         if (!_enabled || !_ready || _disposed) return;
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.Frame);
         try
         {
             if (!KittenListVisible) DismissKittenColorPicker();

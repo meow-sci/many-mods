@@ -10,6 +10,7 @@ internal sealed partial class SaberRuntime
     internal void DrawSliceOverlay()
     {
         if (!_enabled || !_ready || _disposed || Program.EditorFlag) return;
+        using var zone = Purr2D2Profiler.Cpu(CpuRow.Overlay);
         try
         {
             UpdateForceFrame();

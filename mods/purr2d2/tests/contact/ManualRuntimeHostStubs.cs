@@ -27,6 +27,7 @@ internal sealed class ArbitrarySlicer
     internal bool HoldsLoadSlot { get; private set; }
     internal bool UsedAuthoredFallback => false;
     internal SliceJobTrace? Trace { get; set; }
+    internal long RequestedAt { get; set; }
     internal int ExpectedFragments => 2;
     internal long EstimatedBytes => 1024;
     internal long RetainedBytes => _captured ? 1024 : 0;
