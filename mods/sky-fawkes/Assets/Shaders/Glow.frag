@@ -11,6 +11,7 @@ layout(location = 0) out vec4 outColor;
 
 const float LEAST_GLOW = 0.004;     // dimmer gas is skipped
 const float MOST_GLOW = 12.0;        // radiance that ever deeper gas tends to
+const float THIN_GLOW = 0.45;       // radiance below which gas fades faster than its depth
 const float SIDE_FADE = 7.0;        // cells over which the gas fades out at the sides of the box
 
 CraftDraw c;
@@ -171,7 +172,9 @@ void main()
         }
     }
 
-    // Deep gas rolls off instead of burning out to white, and keeps its hue.
+    // Deep gas rolls off instead of burning out to white, and keeps its hue. Thin gas fades early: the depth of a round
+    // body of gas grows steeply from its edge, which would end the glow in a line against the sky.
     float peak = max(glow.r, max(glow.g, glow.b));
-    outColor = vec4(glow * (MOST_GLOW / (MOST_GLOW + peak)), 1.0 - through);
+    float level = peak / (peak + THIN_GLOW) * MOST_GLOW / (MOST_GLOW + peak);
+    outColor = vec4(glow * level, (1.0 - through) * level);
 }

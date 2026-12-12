@@ -68,6 +68,8 @@ Flux Hlle(Gas l, Gas r, int axis)
     return f;
 }
 
+const float IONISING = 10.0;        // how much faster gas lights up than it fades
+
 void main()
 {
     ivec3 cell = ivec3(gl_GlobalInvocationID);
@@ -170,8 +172,10 @@ void main()
         next.u *= 1.1 / speed;
     float stagnation = StagnationTemperature();
     next.t = clamp(next.t, 0.02 * FreeTemperature(), 1.2 * stagnation);
-    // Hot gas is ionised and glows on downstream after it has cooled by expansion.
+    // Hot gas is ionised and glows on downstream after it has cooled by expansion. Ionising takes time: the gas that
+    // piles up on the hull gets there, the gas that skims the outer shock hardly does, so the glow has no edge there.
     float hot = smoothstep(0.66, 0.97, next.t / stagnation);
-    next.s = max(clamp(next.s, 0.0, 1.0) * exp(-push.afterglowDecay * k), hot);
+    float s = clamp(next.s, 0.0, 1.0) * exp(-push.afterglowDecay * k);
+    next.s = s + max(hot - s, 0.0) * (1.0 - exp(-IONISING * push.afterglowDecay * k));
     state[target] = Pack(next);
 }

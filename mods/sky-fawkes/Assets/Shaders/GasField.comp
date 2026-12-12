@@ -14,7 +14,7 @@ vec3 Glow(Gas g)
     hot *= hot;             // radiance rises steeply with temperature
     // Pressure over the flight's own: 1 where the craft meets the air head on, falling with the square of the angle.
     float pressure = min(g.rho * g.t / 0.92, 1.2);
-    float layer = hot * pressure * pressure;
+    float layer = hot * pressure * pressure * mix(0.25, 1.0, g.s);
     float after = g.s * g.s * sqrt(sqrt(clamp(g.rho, 0.0, 4.0))) * (1.0 - min(hot, 1.0));
     return vec3(layer, after, hot);
 }

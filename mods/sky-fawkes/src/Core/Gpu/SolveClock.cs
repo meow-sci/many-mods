@@ -8,12 +8,12 @@ namespace SkyFawkes.Gpu;
 /// </summary>
 public struct SolveClock
 {
-    /// <summary>Steps that settle new gas, per cell across the box: about one and a quarter crossings of the box at a
-    /// quarter of a cell a step.</summary>
-    public const float SettlePerCell = 10f;
+    /// <summary>Steps that settle new gas, per cell across the box: about two crossings of the box at a quarter of a
+    /// cell a step, which also blows away what an earlier attitude left behind the craft.</summary>
+    public const float SettlePerCell = 16f;
 
     /// <summary>A turn this large (as |difference| of unit vectors, 6 degrees) settles anew; a smaller one needs
-    /// fewer steps, down to <see cref="LeastShare"/>.</summary>
+    /// fewer steps, down to <see cref="LeastShare"/>. Turns add up: a large one arrives over several frames.</summary>
     public const float FullTurn = 0.105f;
 
     public const float LeastShare = 0.15f;
@@ -45,7 +45,7 @@ public struct SolveClock
         if (turn < LeastTurn && MathF.Abs(mach - _mach) < LeastMachChange * mach) return false;
         (_flow, _mach) = (flow, mach);
         float share = Math.Clamp(turn / FullTurn, LeastShare, 1f);
-        Remaining = MathF.Max(Remaining, SettlePerCell * cells * share);
+        Remaining = MathF.Min(Remaining + SettlePerCell * cells * share, SettlePerCell * cells);
         return true;
     }
 
