@@ -138,6 +138,8 @@ internal sealed class SliceSourceCapture : IDisposable
         if (part.Tree is not { } tree || !FxDeformation.TryGetDentsForTree(tree, ulong.MaxValue - 1, out var all)) return null;
         var matrix = part.ComputeMatrixAsmb2VehicleAsmb(); var near = new Dent[FxDeformation.MaxDents];
         int count = FxDeformation.GatherForSubPart(all, in matrix, mesh.BoundsCenter, mesh.BoundsRadius, near);
+        // Gathering packs each radius as the shader wants it, 1 / r^2. The field on the CPU takes the radius.
+        for (int i = 0; i < count; i++) near[i].Radius = 1 / MathF.Sqrt(near[i].Radius);
         return count > 0 ? near[..count] : null;
     }
 
