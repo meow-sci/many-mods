@@ -109,7 +109,10 @@ def build():
     lathe_sharp(b, [(1.0, P.TOWER_H), (1.0, 12.6), (0.8, 13.2), (0.8, 19.3), (1.0, 19.5), (1.0, 20.25), (0.0, 20.45)],
                 'Tower_Concrete', segs=20)
     # plinth at the ground
-    lathe_sharp(b, [(R_BASE + 0.06, 0.0), (R_BASE + 0.06, 0.22), (R_BASE - 0.005, 0.25)], 'Tower_Concrete', segs=96)
+    lathe_sharp(b, [(R_BASE + 0.06, -0.01), (R_BASE + 0.06, 0.22), (R_BASE - 0.005, 0.25)], 'Tower_Concrete', segs=96)
+
+    # solid underside in the wall's finish: on a rocket the tower is seen from below
+    lathe(b, [(0.0, -0.01), (R_BASE + 0.06, -0.01)], 'Tower_Render', segs=96, planar=True)
 
     # --- openings ----------------------------------------------------------------------------------------------
     rng = np.random.RandomState(7)
@@ -167,8 +170,10 @@ def opening(b, a, h, z0, z1, kind, rng):
         out = unit(np.cross(e, n))          # in-plane, pointing away from the opening centre
         if np.dot(out, (oc[i] + oc[j]) / 2 - cen) < 0:
             out = -out
-        p0 = oc[i] - e * fw + out * fw / 2
-        p1 = oc[j] + e * fw + out * fw / 2
+        # a door's side bars stop at the floor
+        foot = min(p[2] for p in oc) if kind != 'window' else -1.0
+        p0 = oc[i] - e * (0 if abs(oc[i][2] - foot) < 1e-6 else fw) + out * fw / 2
+        p1 = oc[j] + e * (0 if abs(oc[j][2] - foot) < 1e-6 else fw) + out * fw / 2
         # push the bar out to the wall surface at its own height
         beam(b, p0 + n * (proud - 0.06), p1 + n * (proud - 0.06), fw, 0.12 + 0.0, 'Tower_WindowReveal', up=n,
              uv=('stack', 'surround', (2.2, 0.3)))

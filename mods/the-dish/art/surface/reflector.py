@@ -70,7 +70,7 @@ def build(size):
     wear_amount = np.clip((panel2 - .45) * 1.5, 0, 1) * wear_zone + .10 * (1 - centre) * (broad > .5)
     wear = smooth(.585, .67, worn * .72 + grain * .28 + .17 * wear_amount + .10 * (mottle - .5))
     wear *= np.clip(wear_amount * 1.5, 0, 1)
-    col = col * (1 - .55 * wear[..., None]) + tan * (.55 * wear[..., None])
+    col = col * (1 - .42 * wear[..., None]) + tan * (.42 * wear[..., None])
 
     # Centre panels: peeled to bare metal in a few places and around the hub.
     peel_mask = smooth(.66, .72, mottle * .55 + fine * .25 + broad * .25 + .17 * (1 - smooth(1.2, 2.2, r)))
@@ -106,6 +106,11 @@ def build(size):
     dv = (v - .5) * (rings[ring + 1] - rings[ring]) / 6
     screw = (np.hypot(du, dv) < max(.016, px * .75)) & centre & (panel > .25)
     col = np.where((clip | screw)[..., None], col * .62, col)
+
+    # The colours above come from sunlit photos. As a surface colour in the game's sunlight they burn out, so they go in
+    # darker and a little greyer.
+    tone = col @ np.array([.3, .59, .11], np.float32)
+    col = (.68 * col + .32 * tone[..., None]) * .78
 
     height = -.006 * joint - .0025 * plank_line + .0015 * (panel - .5) + .0012 * (mottle - .5) + .002 * screw
     rough = .62 + .10 * (grain - .5) + .16 * wear + .10 * stain[..., 0] - .22 * peel

@@ -184,16 +184,16 @@
    }
   ]
  },
- "totalTriangles": 204686,
+ "totalTriangles": 204782,
  "meshes": {
   "TheDish_Tower": {
-   "triangles": 15278,
-   "vertices": 17669,
+   "triangles": 15374,
+   "vertices": 17863,
    "degenerateFaces": 0,
    "boundsMin": [
     -7.2,
     -8.25,
-    -0.103
+    -0.01
    ],
    "boundsMax": [
     7.2,
@@ -206,7 +206,7 @@
    ],
    "uvMax": [
     0.9992,
-    0.9214
+    0.9156
    ],
    "uvMetresToUnit": 0.02207,
    "materials": [

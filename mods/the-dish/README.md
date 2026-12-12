@@ -27,4 +27,6 @@ Right-click the dish (or open its details) for **Track**, **Stow** (straight up)
   more.
 - Modes and angles are kept in game saves. Saved craft need the mod to load.
 
+A fan-made model, built from scratch from public figures and photos. Not affiliated with CSIRO.
+
 Developer docs: [docs/index.md](docs/index.md).
