@@ -13,6 +13,12 @@ void main()
     if (gl_FragCoord.z < texelFetch(sceneDepth, ivec2(gl_FragCoord.xy), 0).x)
         discard;
     CraftDraw c = crafts[push.craft];
+    if (vShape.x < 0.0)
+    {
+        float away = length(vPlace.xy), rest = max(1.0 - away / 4.0, 0.0);
+        outColor = vec4(c.hot.rgb * (vPlace.z * (2.5 * exp(-1.5 * away * away) + 0.25 * rest * rest * rest)), 0.0);
+        return;
+    }
     float along = clamp(vPlace.x / max(vShape.x, 1.0), -1.0, 1.0);
     float beyond = max(abs(vPlace.x) - vShape.x, 0.0);
     float apart = length(vec2(beyond, vPlace.y));

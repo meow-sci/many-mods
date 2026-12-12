@@ -16,7 +16,7 @@
     { "expect": { "path": "hot.controlled.brightness", "min": 0.5 } },
     { "expect": { "path": "hot.controlled.sparkRate", "min": 0.5 } },
     { "expect": { "path": "hot.controlled.sparks", "min": 1 } },
-    { "expect": { "path": "hot.renderer.drawsLastFrame", "min": 3 } },
+    { "expect": { "path": "hot.renderer.marched", "min": 3 } },
 
     { "shot": "t000ms" },
     { "call": "skyfawkes.animate", "params": { "seconds": 0.0333 }, "save": "step" },

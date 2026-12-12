@@ -13,7 +13,7 @@
     { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 150, "elevation": 10, "distanceRadii": 2 } },
     { "sleep": 8 },
     { "call": "skyfawkes.state", "save": "closed" },
-    { "expect": { "path": "closed.controlled.meshState", "equals": "Ready" } },
+    { "expect": { "path": "closed.controlled.gas.cells", "min": 32 } },
     { "expect": { "path": "closed.controlled.submitted", "equals": true } },
     { "expect": { "path": "closed.gameProfiler.registered", "equals": true } },
     { "expect": { "path": "closed.gameProfiler.recordingMainThread", "equals": false } },

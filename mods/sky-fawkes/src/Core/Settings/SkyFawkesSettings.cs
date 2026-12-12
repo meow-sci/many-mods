@@ -75,6 +75,11 @@ public sealed class SkyFawkesSettings
     public const float MaxSparkBrightness = MaxLookMultiplier;
     public const float MaxSparkLength = MaxLookMultiplier;
     public const float MaxSparkSize = MaxLookMultiplier;
+    public const float MaxOpacity = LookSettings.MaxOpacity;
+    public const float MaxFarGlow = LookSettings.MaxFarGlow;
+    public const float MinFarStart = LookSettings.MinFarStart;
+    public const float MaxFarStart = LookSettings.MaxFarStart;
+    public const float DefaultFarStart = LookSettings.DefaultFarStart;
     public const float MinPreviewSpeedKms = 0.5f;
     public const float MaxPreviewSpeedKms = 50f;
     public const float MinPreviewDensity = 1e-7f;
@@ -145,6 +150,18 @@ public sealed class SkyFawkesSettings
     /// <summary>Width of the debris streaks, 0..10 (never thinner than about a pixel).</summary>
     public float SparkSize { get; set; } = DefaultAdvancedLook;
 
+    /// <summary>How much of the scene the hot layer hides, whatever its brightness. 0 hides nothing.</summary>
+    public float FrontOpacity { get; set; } = DefaultAdvancedLook;
+
+    /// <summary>How much of the scene the trail and the streamers hide, whatever their brightness.</summary>
+    public float TrailOpacity { get; set; } = DefaultAdvancedLook;
+
+    /// <summary>How much brighter the glow gets as the vehicle gets smaller in the view. 0 turns that off.</summary>
+    public float FarGlow { get; set; } = DefaultAdvancedLook;
+
+    /// <summary>How many of the vehicle's radii away that begins.</summary>
+    public float FarStart { get; set; } = DefaultFarStart;
+
     public PlasmaQuality Quality { get; set; } = DefaultQuality;
 
     // The gas itself, for looking into its cost and its shape.
@@ -196,7 +213,8 @@ public sealed class SkyFawkesSettings
     /// <summary>The look values, as the look solver takes them.</summary>
     [JsonIgnore]
     public LookSettings Look => new(Intensity, TrailLength, HullGlow, Debris, Saturation, TrailBrightness, ShockBrightness,
-        Streakiness, FlowSpeed, LightStrength, SparkBrightness, SparkLength, SparkSize, StreamerLength, StreamerBrightness);
+        Streakiness, FlowSpeed, LightStrength, SparkBrightness, SparkLength, SparkSize, StreamerLength, StreamerBrightness,
+        FrontOpacity, TrailOpacity, FarGlow, FarStart);
 
     /// <summary>True when every advanced look setting is at its default.</summary>
     [JsonIgnore]
@@ -204,6 +222,8 @@ public sealed class SkyFawkesSettings
         Same(Saturation, DefaultAdvancedLook) && Same(TrailBrightness, DefaultAdvancedLook) && Same(ShockBrightness, DefaultAdvancedLook)
         && Same(Streakiness, DefaultAdvancedLook) && Same(FlowSpeed, DefaultAdvancedLook) && Same(LightStrength, DefaultAdvancedLook)
         && Same(SparkBrightness, DefaultAdvancedLook) && Same(SparkLength, DefaultAdvancedLook) && Same(SparkSize, DefaultAdvancedLook)
+        && Same(FrontOpacity, DefaultAdvancedLook) && Same(TrailOpacity, DefaultAdvancedLook)
+        && Same(FarGlow, DefaultAdvancedLook) && Same(FarStart, DefaultFarStart)
         && Same(StreamerLength, DefaultAdvancedLook) && Same(StreamerBrightness, DefaultAdvancedLook);
 
     /// <summary>Clamps every value into range; NaN and infinities fall back to the default, unknown enum
@@ -228,6 +248,10 @@ public sealed class SkyFawkesSettings
         SparkBrightness = Clamp(SparkBrightness, 0f, MaxSparkBrightness, DefaultAdvancedLook);
         SparkLength = Clamp(SparkLength, 0f, MaxSparkLength, DefaultAdvancedLook);
         SparkSize = Clamp(SparkSize, 0f, MaxSparkSize, DefaultAdvancedLook);
+        FrontOpacity = Clamp(FrontOpacity, 0f, MaxOpacity, DefaultAdvancedLook);
+        TrailOpacity = Clamp(TrailOpacity, 0f, MaxOpacity, DefaultAdvancedLook);
+        FarGlow = Clamp(FarGlow, 0f, MaxFarGlow, DefaultAdvancedLook);
+        FarStart = Clamp(FarStart, MinFarStart, MaxFarStart, DefaultFarStart);
         PreviewSpeedKms = Clamp(PreviewSpeedKms, MinPreviewSpeedKms, MaxPreviewSpeedKms, DefaultPreviewSpeedKms);
         PreviewDensity = Clamp(PreviewDensity, MinPreviewDensity, MaxPreviewDensity, DefaultPreviewDensity);
         if (!Enum.IsDefined(Quality)) Quality = DefaultQuality;
@@ -253,6 +277,10 @@ public sealed class SkyFawkesSettings
         SparkBrightness = DefaultAdvancedLook;
         SparkLength = DefaultAdvancedLook;
         SparkSize = DefaultAdvancedLook;
+        FrontOpacity = DefaultAdvancedLook;
+        TrailOpacity = DefaultAdvancedLook;
+        FarGlow = DefaultAdvancedLook;
+        FarStart = DefaultFarStart;
     }
 
     /// <summary>Copies every value, including the session-only preview switch and gas body.</summary>
@@ -279,6 +307,10 @@ public sealed class SkyFawkesSettings
         SparkBrightness = other.SparkBrightness;
         SparkLength = other.SparkLength;
         SparkSize = other.SparkSize;
+        FrontOpacity = other.FrontOpacity;
+        TrailOpacity = other.TrailOpacity;
+        FarGlow = other.FarGlow;
+        FarStart = other.FarStart;
         Quality = other.Quality;
         CastLight = other.CastLight;
         DebugTimings = other.DebugTimings;
@@ -318,6 +350,10 @@ public sealed class SkyFawkesSettings
             && Same(SparkBrightness, other.SparkBrightness)
             && Same(SparkLength, other.SparkLength)
             && Same(SparkSize, other.SparkSize)
+            && Same(FrontOpacity, other.FrontOpacity)
+            && Same(TrailOpacity, other.TrailOpacity)
+            && Same(FarGlow, other.FarGlow)
+            && Same(FarStart, other.FarStart)
             && Quality == other.Quality
             && CastLight == other.CastLight
             && DebugTimings == other.DebugTimings

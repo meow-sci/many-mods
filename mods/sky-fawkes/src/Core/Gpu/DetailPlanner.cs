@@ -39,7 +39,7 @@ public static class DetailPlanner
     public const float Reluctance = 1.4f;
 
     /// <summary>A craft smaller than this on the screen gets nothing.</summary>
-    public const float LeastPixels = 0.4f;
+    public const float LeastPixels = 0.2f;
 
     /// <summary>The cost of solving a box, in those of a <see cref="UnitCells"/> box.</summary>
     public static float Cost(int cells)

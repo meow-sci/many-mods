@@ -349,6 +349,8 @@ internal sealed partial class ReentryRuntime
         float trail = _settings.TrailBrightness, light = _settings.LightStrength;
         float streamerBrightness = _settings.StreamerBrightness, streamerLength = _settings.StreamerLength;
         float sparkBrightness = _settings.SparkBrightness, sparkLength = _settings.SparkLength, sparkSize = _settings.SparkSize;
+        float frontOpacity = _settings.FrontOpacity, trailOpacity = _settings.TrailOpacity;
+        float farGlow = _settings.FarGlow, farStart = _settings.FarStart;
 
         ConsoleUi.Section("Glow", first: true);
         bool changed = LookRow("Front", "ShockBrightness", ref shock, SkyFawkesSettings.MaxShockBrightness,
@@ -359,6 +361,18 @@ internal sealed partial class ReentryRuntime
             "0 is white, 1 the gas's own colour.");
         changed |= LookRow("Light", "LightStrength", ref light, SkyFawkesSettings.MaxLightStrength,
             "How strongly the plasma lights its surroundings.");
+
+        ConsoleUi.Section("Opacity");
+        changed |= LookRow("Front", "FrontOpacity", ref frontOpacity, SkyFawkesSettings.MaxOpacity,
+            "How much the hot layer hides what is behind it.");
+        changed |= LookRow("Trail", "TrailOpacity", ref trailOpacity, SkyFawkesSettings.MaxOpacity,
+            "How much the trail and streamers hide what is behind them.");
+
+        ConsoleUi.Section("Distance");
+        changed |= LookRow("Boost", "FarGlow", ref farGlow, SkyFawkesSettings.MaxFarGlow,
+            "Brighter when far away. 0 turns it off.");
+        changed |= RangeRow("Start", "FarStart", ref farStart, SkyFawkesSettings.MinFarStart, SkyFawkesSettings.MaxFarStart,
+            "Where it begins, in sizes of the vehicle.");
 
         ConsoleUi.Section("Motion");
         changed |= LookRow("Speed", "FlowSpeed", ref flowSpeed, SkyFawkesSettings.MaxFlowSpeed, "Pace of everything that moves. 0 stops it.");
@@ -390,6 +404,10 @@ internal sealed partial class ReentryRuntime
             _settings.SparkBrightness = sparkBrightness;
             _settings.SparkLength = sparkLength;
             _settings.SparkSize = sparkSize;
+            _settings.FrontOpacity = frontOpacity;
+            _settings.TrailOpacity = trailOpacity;
+            _settings.FarGlow = farGlow;
+            _settings.FarStart = farStart;
             _settings.Validate();
         }
 

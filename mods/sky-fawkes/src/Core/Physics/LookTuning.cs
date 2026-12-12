@@ -6,7 +6,7 @@ namespace SkyFawkes.Physics;
 /// The user's look settings (DESIGN 5.3), each 1 for the calibrated look and 1 when not given: intensity, trail
 /// length, hull glow and debris streaks 0..10; then the advanced ones, colour saturation 0..3, trail brightness
 /// 0..10, shock brightness 0..10, streakiness 0..2, flow speed 0..4, light strength 0..10, and spark brightness,
-/// length and size 0..10. <see cref="PlasmaLookSolver.Solve"/> holds each to its range.
+/// length and size 0..10, the two opacities 0..5, far glow 0..2 and far start 5..200. <see cref="PlasmaLookSolver.Solve"/> holds each to its range.
 /// </summary>
 public readonly record struct LookSettings(
     float Intensity,
@@ -23,7 +23,11 @@ public readonly record struct LookSettings(
     float SparkLength = 1f,
     float SparkSize = 1f,
     float StreamerLength = 1f,
-    float StreamerBrightness = 1f)
+    float StreamerBrightness = 1f,
+    float FrontOpacity = 1f,
+    float TrailOpacity = 1f,
+    float FarGlow = 1f,
+    float FarStart = LookSettings.DefaultFarStart)
 {
     /// <summary>The most a plain multiplier among them can be: intensity, trail length, hull glow, debris, trail
     /// brightness, light strength and the three spark settings.</summary>
@@ -39,7 +43,13 @@ public readonly record struct LookSettings(
     /// the calibrated one.</summary>
     public const float MaxFlowSpeed = 4f;
 
-    /// <summary>All at 1.</summary>
+    /// <summary>Denser gas than this hides more than its own glow replaces, and turns into dark ribbons by day.</summary>
+    public const float MaxOpacity = 5f;
+
+    /// <summary>How strongly the glow rises with distance, and from how many body radii away.</summary>
+    public const float MaxFarGlow = 2f, MinFarStart = 5f, MaxFarStart = 200f, DefaultFarStart = 15f;
+
+    /// <summary>All at 1, the far start at its default.</summary>
     public static LookSettings Default => new(1f, 1f, 1f, 1f);
 }
 
@@ -167,6 +177,13 @@ public static class LookTuning
     public const float StreamerGlow = 0.15f;
 
     public const float SparkGlow = 0.5f;
+
+    /// <summary>Optical depth, against the scene behind, of one body radius of the hottest layer and of fresh trail gas:
+    /// how much they hide at opacity 1. A streamer's is per its own radiance scale.</summary>
+    public const float LayerDepth = 12f;
+
+    public const float TrailDepth = 7f;
+    public const float StreamerDepth = 8f;
 
     /// <summary>Half-width of a streamer at its root over the body's radius, when all points shed one.</summary>
     public const float StreamerWidth = 0.05f;

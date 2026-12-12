@@ -1,315 +1,499 @@
 using System.Numerics;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+using SkyFawkes.Geometry;
 using SkyFawkes.Gpu;
+using SkyFawkes.Physics;
+using SkyFawkes.Settings;
 
 namespace SkyFawkes.CoreChecks;
 
-/// <summary>
-/// Checks for src/Core/Gpu: the push-constant layout (DESIGN 2.2), shared-exponent radiance packing, tuning bits
-/// and the push builders.
-/// </summary>
+/// <summary>Checks for src/Core/Gpu: the sizes and places of the boxes of gas, when they are solved, and what the
+/// heating and the lights know of a craft's shape.</summary>
 public static class GpuChecks
 {
     public static void Run(CheckRunner checks)
     {
-        Layout(checks);
-        Radiance(checks);
-        Tune(checks);
-        Builders(checks);
+        checks.Group("detail: one craft's box", () => Wanted(checks));
+        checks.Group("detail: all boxes within the budget", () => Plan(checks));
+        checks.Group("gas box: where it lies", () => Placement(checks));
+        checks.Group("gas box: turned without solving", () => Turned(checks));
+        checks.Group("solve clock: settling", () => Settling(checks));
+        checks.Group("solve clock: what stirs it", () => Stirring(checks));
+        checks.Group("craft shape", () => Shape(checks));
+        checks.Group("plasma frame", () => Frame(checks));
+        checks.Group("far away: brighter and longer", () => Far(checks));
     }
 
-    private static void Layout(CheckRunner checks)
+    private static void Far(CheckRunner checks)
     {
-        checks.Group("gpu: push-constant layout");
-        checks.Check(Unsafe.SizeOf<PlasmaPush>() == 128 && Marshal.SizeOf<PlasmaPush>() == 128 && PlasmaPush.ByteSize == 128, "PlasmaPush is 128 bytes");
-        foreach ((string field, int offset) in new[]
-                 {
-                     (nameof(PlasmaPush.ModelToClip), 0), (nameof(PlasmaPush.CamPhase), 64), (nameof(PlasmaPush.FlowTrail), 80),
-                     (nameof(PlasmaPush.Body), 96), (nameof(PlasmaPush.Shock), 112), (nameof(PlasmaPush.Wake), 116),
-                     (nameof(PlasmaPush.Hull), 120), (nameof(PlasmaPush.Tune), 124),
-                 })
+        const float start = LookSettings.DefaultFarStart;
+        checks.Check(FarLook.Boost(0.5f * start, start, 1f) < 1.02f, "nothing changes nearer than the start");
+        checks.Check(FarLook.Boost(1000f, start, 0f) == 1f && FarLook.Glare(1f, 1080f, 1f) == 0f, "off at strength 0: no boost and no glare");
+        bool rises = true, smooth = true;
+        for (float d = 1f; d < 5000f; d *= 1.02f)
         {
-            checks.Check((int)Marshal.OffsetOf<PlasmaPush>(field) == offset, $"{field} at offset {offset}");
+            float a = FarLook.Boost(d, start, 1f), b = FarLook.Boost(1.02f * d, start, 1f);
+            rises &= b >= a;
+            smooth &= b <= 1.02f * a;
         }
 
-        // Unmanaged layout equals the managed one (what the renderer uploads).
-        var push = new PlasmaPush { Shock = 0x11111111u, Wake = 0x22222222u, Hull = 0x33333333u, Tune = 0x44444444u };
-        push.Body = new Vector4(1, 2, 3, 4);
-        Span<byte> bytes = MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref push, 1));
-        checks.Check(BitConverter.ToUInt32(bytes[112..]) == 0x11111111u && BitConverter.ToUInt32(bytes[124..]) == 0x44444444u &&
-                     BitConverter.ToSingle(bytes[96..]) == 1f && BitConverter.ToSingle(bytes[108..]) == 4f, "bytes land at the documented offsets");
+        checks.Check(rises, "it rises with distance");
+        checks.Check(smooth, "and never faster than the distance, so nothing jumps");
+        checks.Check(FarLook.Boost(1e9f, 5f, 2f) == FarLook.MostBoost && FarLook.Boost(float.NaN, start, 1f) == 1f, "it has a limit, and no distance is no boost");
+        checks.Check(FarLook.Presence(DetailPlanner.LeastPixels, DetailPlanner.LeastPixels) == 0f && FarLook.Presence(1f, DetailPlanner.LeastPixels) == 1f,
+            "a craft has faded out before its box is taken away");
+        checks.Check(MathF.Abs(FarLook.Distance(10f, 1080f) - FarLook.Distance(20f, 2160f)) < 1e-3f, "the window's resolution does not matter");
     }
 
-    private static void Radiance(CheckRunner checks)
+    // ---------------------------------------------------------------------------------------------------------
+    // DetailPlanner
+
+    private static void Wanted(CheckRunner checks)
     {
-        checks.Group("gpu: radiance packing");
-        Vector3[] hues = [new(1f, 0.22f, 0.32f), new(0.2f, 0.45f, 1f), Vector3.One, new(0f, 0f, 1f), new(0.5f, 1f, 0f), new(1f, 0.001f, 0.6f)];
-        bool roundTrip = true;
-        float worst = 0f;
-        for (double log = -3.0; log <= Math.Log10(6.0e4) + 1e-9; log += 0.05)
+        int[] tiers = DetailPlanner.Tiers.ToArray();
+        checks.Check(tiers.Length > 0 && tiers[0] > 0 && tiers.Zip(tiers.Skip(1)).All(p => p.First < p.Second), "the sizes grow");
+        // The solver halves a box for its coarser grids and groups cells by eight.
+        checks.Check(tiers.All(t => t % 16 == 0), "every size is a multiple of 16 cells");
+
+        bool least = true, enough = true, capped = true, grows = true;
+        foreach (int most in tiers)
         {
-            float magnitude = (float)Math.Pow(10.0, log);
-            foreach (Vector3 hue in hues)
+            int before = 0;
+            for (float pixels = DetailPlanner.LeastPixels; pixels < 4000f; pixels *= 1.03f)
             {
-                Vector3 input = hue * magnitude;
-                Vector3 output = PlasmaPacking.UnpackRadiance(PlasmaPacking.PackRadiance(input));
-                float peak = MathF.Max(input.X, MathF.Max(input.Y, input.Z));
-                float error = MathF.Max(MathF.Abs(output.X - input.X), MathF.Max(MathF.Abs(output.Y - input.Y), MathF.Abs(output.Z - input.Z))) / peak;
-                worst = MathF.Max(worst, error);
-                roundTrip &= error <= 0.005f;
+                int cells = DetailPlanner.Wanted(pixels, 0, most, 1f);
+                float needed = pixels * DetailPlanner.CellsPerPixel;
+                enough &= cells >= needed || cells == most;
+                least &= cells == tiers[0] || DetailPlanner.Below(cells) < needed;
+                capped &= cells <= most && tiers.Contains(cells);
+                grows &= cells >= before;
+                before = cells;
             }
         }
 
-        checks.Check(roundTrip, $"round trip within 0.5 % of the peak channel for 1e-3..6e4 (worst {worst:P2})");
-        checks.Check(PlasmaPacking.PackRadiance(Vector3.Zero) == 0u && PlasmaPacking.UnpackRadiance(0u) == Vector3.Zero, "zero packs to zero");
-        Vector3 invalid = PlasmaPacking.UnpackRadiance(PlasmaPacking.PackRadiance(new Vector3(float.NaN, -1f, float.PositiveInfinity)));
-        checks.Check(invalid == Vector3.Zero, "NaN, negative and infinite channels pack as 0");
-        Vector3 mixed = PlasmaPacking.UnpackRadiance(PlasmaPacking.PackRadiance(new Vector3(2f, float.NaN, -3f)));
-        checks.Check(MathF.Abs(mixed.X - 2f) < 0.01f && mixed.Y == 0f && mixed.Z == 0f, "invalid channels zeroed, valid ones kept");
-        Vector3 huge = PlasmaPacking.UnpackRadiance(PlasmaPacking.PackRadiance(new Vector3(1e9f, 1f, 0f)));
-        checks.Check(float.IsFinite(huge.X) && huge.X <= PlasmaPacking.MaxRadiance && huge.X > 0.99f * PlasmaPacking.MaxRadiance, "values above the maximum clamp to it");
-        uint packed = PlasmaPacking.PackRadiance(new Vector3(1f, 0.5f, 0.25f));
-        checks.Check(packed >> 27 is > 0 and <= 31 && (packed & 511u) >= 256u, "exponent in the top 5 bits, red mantissa normalised");
+        checks.Check(enough, "a new box has the cells its pixels ask for, or is the largest allowed");
+        checks.Check(least, "and is the smallest that has");
+        checks.Check(capped, "never above the quality's largest, always one of the sizes");
+        checks.Check(grows, "a craft larger on the screen never gets a smaller box");
 
-        // A draw is left out when a colour every term of it is multiplied by is black, so the test must agree with
-        // what the shader unpacks: black exactly when all three channels are 0.
-        bool blackAgrees = PlasmaPacking.IsBlack(0u) && PlasmaPacking.IsBlack(31u << 27) && !PlasmaPacking.IsBlack(1u) && !PlasmaPacking.IsBlack(1u << 26);
-        for (double log = -9.0; log <= 5.0; log += 0.01)
+        checks.Check(DetailPlanner.Wanted(0.99f * DetailPlanner.LeastPixels, 0, 128, 1f) == 0 && DetailPlanner.Wanted(0f, 96, 128, 4f) == 0 && DetailPlanner.Wanted(-5f, 0, 128, 1f) == 0
+                     && DetailPlanner.Wanted(float.NaN, 64, 128, 1f) == 0, "below the threshold, or no size at all: nothing, even with a box now");
+        checks.Check(DetailPlanner.Wanted(DetailPlanner.LeastPixels, 0, 128, 1f) == 32, "at the threshold the smallest box");
+        checks.Check(DetailPlanner.Wanted(float.PositiveInfinity, 0, 96, 1f) == 96, "an endless size gets the largest allowed");
+
+        checks.Check(DetailPlanner.Wanted(50f, 0, 128, 1f) == 48 && DetailPlanner.Wanted(50f, 0, 128, 2f) == 96 && DetailPlanner.Wanted(50f, 0, 128, 0.25f) == 32
+                     && DetailPlanner.Wanted(50f, 0, 128, 4f) == 128, "detail scales the cells asked for");
+
+        // 64 cells are right down to 60 pixels; a craft shrinking keeps them until 48 would do for one 1.4 times larger.
+        float leaves = 48f / DetailPlanner.CellsPerPixel / DetailPlanner.Reluctance;
+        checks.Check(DetailPlanner.Wanted(59f, 0, 128, 1f) == 48 && DetailPlanner.Wanted(59f, 64, 128, 1f) == 64
+                     && DetailPlanner.Wanted(leaves * 1.01f, 64, 128, 1f) == 64 && DetailPlanner.Wanted(leaves * 0.99f, 64, 128, 1f) == 48,
+            "a box is given up only once it is clearly too large");
+        checks.Check(DetailPlanner.Wanted(61f, 48, 128, 1f) == 64, "a box too small is replaced at once");
+        checks.Check(DetailPlanner.Wanted(59f, 128, 96, 1f) == 48, "a box above the quality's largest is not kept");
+        bool calm = true;
+        for (float pixels = 1f; pixels < 400f; pixels *= 1.02f)
         {
-            foreach (Vector3 hue in hues)
+            // Whatever box a size of 10% more or less left behind, the answer at this size is then kept.
+            int now = DetailPlanner.Wanted(pixels, 0, 128, 1f);
+            int wobbled = DetailPlanner.Wanted(pixels * 1.1f, now, 128, 1f);
+            calm &= DetailPlanner.Wanted(pixels, wobbled, 128, 1f) == wobbled && DetailPlanner.Wanted(pixels * 1.1f, wobbled, 128, 1f) == wobbled;
+        }
+
+        checks.Check(calm, "a size that wobbles by 10% does not make the box switch back and forth");
+
+        checks.Check(DetailPlanner.Below(128) == 96 && DetailPlanner.Below(48) == 32 && DetailPlanner.Below(32) == 32 && DetailPlanner.Below(0) == 32,
+            "the next smaller size, down to the smallest");
+        checks.Check(DetailPlanner.Cost(DetailPlanner.UnitCells) == 1f && MathF.Abs(DetailPlanner.Cost(128) - 3.1605f) < 1e-3f
+                     && DetailPlanner.Cost(32) < 0.0124f, "the cost goes with the fourth power of the cells");
+        bool same = true;
+        foreach (int t in tiers) same &= MathF.Abs(DetailPlanner.StepsPerFrame(t) / t - DetailPlanner.StepsPerFrame(96) / 96f) < 1e-6f;
+        checks.Check(same && DetailPlanner.StepsPerFrame(96) == 6f, "the gas crosses every box in the same time");
+    }
+
+    private static void Plan(CheckRunner checks)
+    {
+        QualityProfile medium = QualityProfile.For(PlasmaQuality.Medium);
+        checks.Check(Cells(medium, 1f).Length == 0, "no craft, no boxes");
+        checks.Check(Cells(medium, 1f, 0.1f, float.NaN, 0f).All(c => c == 0), "craft too small to see get nothing");
+
+        // Medium has a budget of two 96-cell boxes.
+        checks.Check(Cells(medium, 1f, 500f, 500f).SequenceEqual([96, 96]), "two large craft fit Medium's budget");
+        int[] three = Cells(medium, 1f, 200f, 400f, 300f);
+        checks.Check(three.SequenceEqual([32, 96, 96]), $"the largest on the screen are served first, whatever the order ({string.Join(", ", three)})");
+        // After one 96 (1) and one 64 (0.2), a craft that wants 96 fits into the 0.8 left only at 64.
+        checks.Check(Cells(medium, 1f, 500f, 70f, 499f, 69f).SequenceEqual([96, 32, 96, 32]), "with the budget gone the others get the smallest box, not none");
+        QualityProfile tight = medium with { Budget = 1.5f };
+        checks.Check(Cells(tight, 1f, 500f, 400f, 300f).SequenceEqual([96, 64, 64]), "a box that does not fit steps down to one that does");
+
+        QualityProfile broke = medium with { Budget = 0f };
+        checks.Check(Cells(broke, 1f, 10f, 500f, 400f).SequenceEqual([32, 96, 32]), "the largest craft always gets its box, whatever the budget");
+
+        var random = new Random(42);
+        bool within = true, ordered = true, sorted = true, seen = true;
+        foreach (PlasmaQuality q in new[] { PlasmaQuality.Low, PlasmaQuality.Medium, PlasmaQuality.High })
+        {
+            QualityProfile quality = QualityProfile.For(q);
+            for (int round = 0; round < 400; round++)
             {
-                uint word = PlasmaPacking.PackRadiance(hue * (float)Math.Pow(10.0, log));
-                blackAgrees &= PlasmaPacking.IsBlack(word) == (PlasmaPacking.UnpackRadiance(word) == Vector3.Zero);
+                int count = random.Next(1, 90);
+                var requests = new DetailRequest[count];
+                var order = new int[count];
+                for (int i = 0; i < count; i++) requests[i].Pixels = MathF.Pow(10f, random.NextSingle() * 4f - 1f);
+                DetailPlanner.Plan(requests, order, quality, 1f);
+                float beyond = 0f;
+                int boxes = 0, before = int.MaxValue;
+                for (int k = 0; k < count; k++)
+                {
+                    DetailRequest r = requests[order[k]];
+                    sorted &= k == 0 || requests[order[k - 1]].Pixels >= r.Pixels;
+                    seen &= r.Cells > 0 == (r.Pixels >= DetailPlanner.LeastPixels && k < DetailPlanner.MaxCraft);
+                    ordered &= r.Cells <= before;
+                    before = r.Cells;
+                    if (r.Cells > 0) boxes++;
+                    if (r.Cells > DetailPlanner.Tiers[0]) beyond += DetailPlanner.Cost(r.Cells);
+                }
+
+                within &= beyond <= quality.Budget + 1e-4f && order.Order().SequenceEqual(Enumerable.Range(0, count)) && boxes <= DetailPlanner.MaxCraft;
             }
         }
 
-        checks.Check(blackAgrees, "IsBlack is true exactly for the words that unpack to (0, 0, 0), whatever their exponent");
+        checks.Check(within, "1200 random scenes: all boxes above the smallest size fit the budget");
+        checks.Check(sorted, "the order lists every craft once, largest on the screen first");
+        checks.Check(ordered, "a smaller craft never gets a larger box when none has one yet");
+        checks.Check(seen, $"every craft that shows has a box, up to {DetailPlanner.MaxCraft}");
+
+        var many = new float[100];
+        for (int i = 0; i < many.Length; i++) many[i] = 5f + i;
+        int[] crowd = Cells(medium, 1f, many);
+        checks.Check(crowd.Take(36).All(c => c == 0) && crowd.Skip(36).All(c => c > 0), "of 100 craft the 64 largest on the screen get a box");
+
+        // The plan of one frame is the next one's start: nothing may change then.
+        var kept = new DetailRequest[5];
+        var scratch = new int[5];
+        float[] sizes = [300f, 120f, 80f, 61f, 20f];
+        for (int i = 0; i < 5; i++) kept[i].Pixels = sizes[i];
+        DetailPlanner.Plan(kept, scratch, medium, 1f);
+        int[] first = [.. kept.Select(r => r.Cells)];
+        bool steady = true;
+        for (int round = 0; round < 10; round++)
+        {
+            for (int i = 0; i < 5; i++) kept[i].Current = kept[i].Cells;
+            DetailPlanner.Plan(kept, scratch, medium, 1f);
+            steady &= kept.Select(r => r.Cells).SequenceEqual(first);
+        }
+
+        checks.Check(steady, $"the same scene keeps its boxes from frame to frame ({string.Join(", ", first)})");
+
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++) DetailPlanner.Plan(kept, scratch, medium, 1f);
+        checks.Check(GC.GetAllocatedBytesForCurrentThread() - bytes == 0, "planning allocates nothing");
     }
 
-    private static void Tune(CheckRunner checks)
+    private static int[] Cells(in QualityProfile quality, float detail, params float[] pixels)
     {
-        checks.Group("gpu: tuning bits");
-        checks.Check(PlasmaPacking.PackTune(5, 0f, 0f, 0f, 0) == 5u, "layers in bits 0-3");
-        checks.Check(PlasmaPacking.PackTune(2, 1f, 0f, 0f, 0) == (2u | (63u << 4)), "raggedness in bits 4-9");
-        checks.Check(PlasmaPacking.PackTune(2, 0f, 1f, 0f, 0) == (2u | (63u << 10)), "contrast in bits 10-15");
-        checks.Check(PlasmaPacking.PackTune(2, 0f, 0f, 1f, 0) == (2u | (255u << 16)), "share of the trail cut off in bits 16-23");
-        checks.Check(PlasmaPacking.PackTune(2, 0f, 0f, 0.5f, 0) == (2u | (128u << 16)), "trail cut in steps of 1/255");
-        checks.Check(PlasmaPacking.PackTune(2, 0f, 0f, 0f, 255) == (2u | (255u << 24)), "seed in bits 24-31");
-        checks.Check(PlasmaPacking.PackTune(15, 1f, 1f, 1f, 255) == uint.MaxValue, "every bit of the word is in use");
-        checks.Check((PlasmaPacking.PackTune(0, 0f, 0f, 0f, 0) & 15u) == 2u && (PlasmaPacking.PackTune(99, 0f, 0f, 0f, 0) & 15u) == 15u, "layers clamped to 2..15");
-        checks.Check(PlasmaPacking.PackTune(4, float.NaN, -1f, float.PositiveInfinity, 256) == 4u, "invalid fields pack as 0, seed wraps");
-        checks.Check(PlasmaPacking.PackTune(2, 0f, 0f, 7f, 0) == (2u | (255u << 16)) && PlasmaPacking.PackTune(2, 0f, 0f, -3f, 0) == 2u, "trail cut clamped to 0..1");
+        var requests = new DetailRequest[pixels.Length];
+        for (int i = 0; i < pixels.Length; i++) requests[i].Pixels = pixels[i];
+        DetailPlanner.Plan(requests, new int[pixels.Length], quality, detail);
+        return [.. requests.Select(r => r.Cells)];
+    }
 
-        bool roundTrip = true;
-        for (int layers = 2; layers <= 15; layers++)
+    // ---------------------------------------------------------------------------------------------------------
+    // GasPlacement
+
+    private static void Placement(CheckRunner checks)
+    {
+        var random = new Random(7);
+        float worstAxes = 0f, worstTrip = 0f, worstBack = 0f, leastSide = float.MaxValue, leastAhead = float.MaxValue, leastBehind = float.MaxValue;
+        bool handed = true, downstream = true, tight = true;
+        for (int i = 0; i < 3000; i++)
         {
-            for (int k = 0; k <= 20; k++)
+            Vector3 centre = 20f * Direction(random), flow = Direction(random);
+            var half = new Vector3(Size(random), Size(random), Size(random));
+            int cells = DetailPlanner.Tiers[random.Next(DetailPlanner.Tiers.Length)];
+            GasPlacement box = GasPlacement.Around(centre, half, flow, cells);
+            worstAxes = MathF.Max(worstAxes, MathF.Max(MathF.Abs(box.AxisX.Length() - 1f), MathF.Max(MathF.Abs(box.AxisY.Length() - 1f),
+                MathF.Max(MathF.Abs(Vector3.Dot(box.AxisX, box.AxisY)), MathF.Abs(box.Flow.Length() - 1f)))));
+            handed &= Vector3.Dot(Vector3.Cross(box.AxisX, box.AxisY), box.Flow) > 0.9999f;
+            downstream &= Vector3.Dot(box.Flow, flow) > 0.9999f;
+
+            // Every corner of the craft, in cells.
+            Vector3 low = new(float.MaxValue), high = new(float.MinValue);
+            for (int c = 0; c < 8; c++)
             {
-                float r = k / 20f, c = 1f - k / 20f, cut = k / 20f;
-                int seed = (k * 37 + layers) & 255;
-                var tune = PlasmaPacking.UnpackTune(PlasmaPacking.PackTune(layers, r, c, cut, seed));
-                roundTrip &= tune.Layers == layers && MathF.Abs(tune.Raggedness - r) <= 0.5f / 63f + 1e-6f &&
-                             MathF.Abs(tune.Contrast - c) <= 0.5f / 63f + 1e-6f && MathF.Abs(tune.TrailCut - cut) <= 0.5f / 255f + 1e-6f && tune.Seed == seed;
+                Vector3 corner = centre + half * new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c & 4) / 2 - 1);
+                Vector3 p = ToCells(box, corner);
+                (low, high) = (Vector3.Min(low, p), Vector3.Max(high, p));
+                Vector3 back = box.Origin + (box.AxisX * p.X + box.AxisY * p.Y + box.Flow * p.Z) * box.CellSize;
+                worstTrip = MathF.Max(worstTrip, Vector3.Distance(back, corner) / (1f + centre.Length() + half.Length()));
+            }
+
+            float across = 0.5f * MathF.Max(high.X - low.X, high.Y - low.Y), along = high.Z - low.Z;
+            leastSide = MathF.Min(leastSide, MathF.Min(MathF.Min(low.X, low.Y), cells - MathF.Max(high.X, high.Y)) / across);
+            leastAhead = MathF.Min(leastAhead, (low.Z - GasPlacement.AheadCells) / across);
+            leastBehind = MathF.Min(leastBehind, (box.Length - high.Z) / along);
+            worstBack = MathF.Max(worstBack, MathF.Abs(box.BackStation - high.Z));
+            // No larger than one of the two rules asks for.
+            float width = cells / (2f * across), room = box.Length / (GasPlacement.AheadOverCraft * across + 1.5f * along);
+            tight &= MathF.Abs(width - 0.5f * GasPlacement.WidthOverCraft) < 1e-2f || MathF.Abs(room - 1f) < 1e-2f;
+        }
+
+        checks.Check(worstAxes < 1e-5f && handed, $"the axes are orthonormal and right-handed (worst {worstAxes:E1})");
+        checks.Check(downstream, "+z runs downstream");
+        checks.Check(worstTrip < 1e-5f, $"the rows turn a point into cells and the axes turn it back (worst {worstTrip:E1})");
+        float side = GasPlacement.WidthOverCraft - 2f;
+        checks.Check(leastSide > 0.5f * side - 1e-2f, $"beside the craft {0.5f * side:F2} of its half-width stays free for the shock (least {leastSide:F3})");
+        checks.Check(leastAhead > GasPlacement.AheadOverCraft - 1e-2f, $"ahead of it {GasPlacement.AheadOverCraft} and 4 cells (least {leastAhead:F3})");
+        checks.Check(leastBehind > 0.3f, $"the craft's back is inside, with wake behind it (least {leastBehind:F2} of its length)");
+        checks.Check(worstBack < 2e-3f * 128, $"the back station is where the craft ends, in cells (worst {worstBack:E1})");
+        checks.Check(tight, "and the cells are no larger than that needs");
+
+        GasPlacement capsule = GasPlacement.Around(Vector3.Zero, new Vector3(2f, 2f, 1f), Vector3.UnitZ, 64);
+        checks.Check(capsule.Length == 128 && capsule.Cells == 64, "a box is twice as long as it is wide");
+        GasPlacement finer = GasPlacement.Around(Vector3.Zero, new Vector3(2f, 2f, 1f), Vector3.UnitZ, 128);
+        checks.Near(finer.CellSize, capsule.CellSize / 2, 1e-6, "twice the cells are half the size");
+        checks.Check(Vector3.Distance(GasPlacement.Around(new Vector3(3, 4, 5), new Vector3(2f, 2f, 1f), Vector3.UnitZ, 64).Origin - capsule.Origin, new Vector3(3, 4, 5)) < 1e-5f,
+            "the box moves with the craft's middle");
+
+        GasPlacement nothing = GasPlacement.Around(Vector3.Zero, Vector3.Zero, Vector3.Zero, 32);
+        checks.Check(nothing.CellSize > 0f && Finite(nothing.Origin) && Finite(nothing.Flow) && float.IsFinite(nothing.BackStation) && Finite(ToCells(nothing, Vector3.One)),
+            "a craft without size or airflow still gives a finite box");
+        checks.Check(GasPlacement.Reach(new Vector3(-0.6f, 0f, 0.8f), new Vector3(1f, 9f, 2f)) == 0.6f + 1.6f, "reach counts both ways of an axis alike");
+    }
+
+    private static void Turned(CheckRunner checks)
+    {
+        var random = new Random(8);
+        bool kept = true, middle = true, inside = true, followed = true;
+        for (int i = 0; i < 1000; i++)
+        {
+            Vector3 centre = 5f * Direction(random), flow = Direction(random);
+            var half = new Vector3(Size(random), Size(random), Size(random));
+            GasPlacement box = GasPlacement.Around(centre, half, flow, 64);
+            // As far as the clock lets the airflow turn without solving. The renderer passes the middle last solved for.
+            Vector3 turned = Vector3.Normalize(flow + Direction(random) * SolveClock.LeastTurn);
+            GasPlacement now = box.Turned(centre, turned);
+            kept &= now.Cells == box.Cells && now.CellSize == box.CellSize && MathF.Abs(now.BackStation - box.BackStation) < 1e-3f;
+            followed &= Vector3.Dot(now.Flow, turned) > 0.99999f && Vector3.Dot(Vector3.Cross(now.AxisX, now.AxisY), now.Flow) > 0.9999f;
+            middle &= Vector3.Distance(ToCells(now, centre), ToCells(box, centre)) < 2e-2f;
+            for (int c = 0; c < 8; c++)
+            {
+                Vector3 p = ToCells(now, centre + half * new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c & 4) / 2 - 1));
+                inside &= p.X > 2f && p.Y > 2f && p.Z > 2f && p.X < now.Cells - 2f && p.Y < now.Cells - 2f && p.Z < now.Length;
             }
         }
 
-        checks.Check(roundTrip, "PackTune / UnpackTune round trip");
+        checks.Check(kept, "cells, cell size and back station stay");
+        checks.Check(followed, "the axes follow the airflow, right-handed");
+        checks.Check(middle, "the craft's middle stays in its cell");
+        checks.Check(inside, "the craft is still inside");
+
+        GasPlacement start = GasPlacement.Around(Vector3.Zero, new Vector3(2f, 1f, 3f), Vector3.UnitX, 96), drift = start;
+        for (int i = 0; i < 1000; i++) drift = drift.Turned(Vector3.Zero, Vector3.UnitX);
+        checks.Check(Vector3.Distance(drift.Origin, start.Origin) < 1e-2f * start.CellSize * 96 && drift.CellSize == start.CellSize, "a thousand frames of it do not make the box drift");
     }
 
-    private static void Builders(CheckRunner checks)
+    // ---------------------------------------------------------------------------------------------------------
+    // SolveClock
+
+    private static void Settling(CheckRunner checks)
     {
-        checks.Group("gpu: push builders");
-        var frame = new PlasmaFrameParams
+        const double frame = 1.0 / 60.0;
+        foreach (int cells in DetailPlanner.Tiers)
         {
-            FlowDirection = new Vector3(0f, 3f, 4f),
-            Phase = 17.25f,
-            ReferenceRadius = 2.05f,
-            FrontExtent = 1.2f,
-            Standoff = 0.18f,
-            WakeMajor = 2.05f,
-            WakeMinor = 1.6f,
-            WakeAngle = 0.4f,
-            WakeStation = -0.7f,
-            Gather = 0.8f,
-            WakeSlopeMajor = 0.7f,
-            WakeSlopeMinor = -0.25f,
-            WakeRise = 4.1f,
-            WakeLength = 41f,
-            ShockRadiance = new Vector3(2.3f, 0.5f, 0.74f),
-            WakeRadiance = new Vector3(2.7f, 1.2f, 0.9f),
-            HullRadiance = new Vector3(1f, 0.21f, 0f),
-            Raggedness = 0.45f,
-            StreakContrast = 0.6f,
-            TrailCut = 0.4f,
-            Seed = 9,
-            SparkRate = 0.35f,
-            SparkCount = 64,
-            StreamerLength = 12.5f,
-            StreamerCount = 200,
-        };
-        Matrix4x4 matrix = Matrix4x4.CreateScale(2f) * Matrix4x4.CreateTranslation(1f, 2f, 3f);
-        Vector3 camera = new(5f, 6f, 7f);
+            var clock = new SolveClock();
+            checks.Check(clock.Settled && clock.Take(cells, frame, 1f, false) == 0, $"{cells} cells: a clock never started sleeps");
+            clock.Restart(cells);
+            int total = 0, frames = 0;
+            while (!clock.Settled && frames < 10000)
+            {
+                total += clock.Take(cells, frame, 1f, false);
+                frames++;
+            }
 
-        PlasmaPush sheath = PlasmaPushBuilder.Sheath(frame, matrix, camera, 2f, 6);
-        Vector3 flow = new(sheath.FlowTrail.X, sheath.FlowTrail.Y, sheath.FlowTrail.Z);
-        checks.Check(Vector3.Distance(flow, new Vector3(0f, 0.6f, 0.8f)) < 1e-6f, "sheath flow direction normalised");
-        checks.Check(sheath.FlowTrail.W == 0f, "sheath FlowTrail.W is 0: the sheath has no trail");
-        checks.Check(sheath.Body == new Vector4(2.05f, 1.2f, 0.18f, 0f), "sheath Body: reference radius, front extent, standoff, 0");
-        checks.Check(sheath.ModelToClip == matrix && sheath.CamPhase == new Vector4(camera, 17.25f), "matrix, camera and phase passed through");
-        checks.Check(Near(PlasmaPacking.UnpackRadiance(sheath.Shock), frame.ShockRadiance * 2f) && Near(PlasmaPacking.UnpackRadiance(sheath.Wake), frame.WakeRadiance * 2f) &&
-                     Near(PlasmaPacking.UnpackRadiance(sheath.Hull), frame.HullRadiance * 2f), "radiance scaled by the brightness factor");
-        var sheathTune = PlasmaPacking.UnpackTune(sheath.Tune);
-        checks.Check(sheathTune.Layers == 6 && sheathTune.Seed == 9 && MathF.Abs(sheathTune.TrailCut - 0.4f) < 1e-6f && MathF.Abs(sheathTune.Contrast - 0.6f) < 0.01f,
-            "sheath tuning: layer count, seed, trail cut, contrast");
-
-        PlasmaPush wake = PlasmaPushBuilder.Wake(frame, matrix, camera, 1f, 4);
-        checks.Check(wake.FlowTrail.W == 41f, "wake FlowTrail.W is the wake length");
-        checks.Check(wake.Body == new Vector4(2.05f, 1.6f, 0.4f, -0.7f), "wake Body: major, minor, angle, station");
-        (float leaveMajor, float leaveMinor, float leaveRise) = PlasmaPacking.UnpackWakeLeave(wake.Hull);
-        checks.Check(MathF.Abs(leaveMajor - 0.7f) < 0.005f && MathF.Abs(leaveMinor + 0.25f) < 0.005f && MathF.Abs(leaveRise - 2f) < 0.002f,
-            $"wake: the hull colour's place carries where the wake leaves the body (slopes {leaveMajor:F4}, {leaveMinor:F4}, rise {leaveRise:F4} major radii)");
-        checks.Check(PlasmaPacking.PackWakeLeave(0f, 0f, 0f) == (511u | (511u << 10)) && PlasmaPacking.UnpackWakeLeave(511u | (511u << 10)) == (0f, 0f, 0f),
-            "wake leave: a level start packs to 511, 511, 0 and unpacks to exactly zero");
-        checks.Check(PlasmaPacking.PackWakeLeave(float.NaN, float.PositiveInfinity, float.NaN) == (511u | (511u << 10)),
-            "wake leave: values that are not finite pack as a level start");
-        (float steep, float steepBack, float far) = PlasmaPacking.UnpackWakeLeave(PlasmaPacking.PackWakeLeave(9f, -9f, 99f));
-        checks.Check(steep == PlasmaPacking.WakeSlopeMax && steepBack == -PlasmaPacking.WakeSlopeMax && far == PlasmaPacking.WakeRiseMax,
-            $"wake leave: slopes clamp to +-{PlasmaPacking.WakeSlopeMax} and the rise to {PlasmaPacking.WakeRiseMax} ({steep}, {steepBack}, {far})");
-        checks.Check(sheath.Hull == PlasmaPacking.PackRadiance(frame.HullRadiance * 2f), "sheath: the hull colour stays the hull colour");
-        checks.Check(PlasmaPacking.UnpackTune(wake.Tune).Layers == 5, "wake encodes tubes + 1 in the layer bits");
-        checks.Check(Near(PlasmaPacking.UnpackRadiance(wake.Shock), frame.ShockRadiance), "wake radiance unscaled at factor 1");
-
-        PlasmaFrameParams degenerate = frame with { FlowDirection = Vector3.Zero, ReferenceRadius = 0f, Standoff = -1f, WakeMajor = 0f, WakeMinor = -2f, WakeLength = -5f };
-        PlasmaPush s2 = PlasmaPushBuilder.Sheath(degenerate, matrix, camera, float.NaN, 6);
-        PlasmaPush w2 = PlasmaPushBuilder.Wake(degenerate, matrix, camera, -1f, 3);
-        checks.Check(s2.FlowTrail.X == 0f && s2.FlowTrail.Y == 0f && s2.FlowTrail.Z == 1f, "zero flow falls back to +Z");
-        checks.Check(s2.FlowTrail.W == 0f && s2.Body.X == 1e-3f && s2.Body.Z == 0f, "negative standoff clamps, radius floored at 1 mm");
-        checks.Check(w2.FlowTrail.W == 0f && w2.Body.X == 1e-3f && w2.Body.Y == 1e-3f, "wake lengths and axes clamp");
-        checks.Check(s2.Shock == 0u && w2.Shock == 0u, "NaN or negative brightness factor gives no radiance");
-
-        // Seen from the vehicle's own cabin the trail's length is carried as a negative number, and only that changes.
-        PlasmaPush wakeInside = PlasmaPushBuilder.Wake(frame, matrix, camera, 1f, 4, fromInside: true);
-        PlasmaPush streamersOutside = PlasmaPushBuilder.Streamers(frame, matrix, camera, 1f, 0.5f);
-        PlasmaPush streamersInside = PlasmaPushBuilder.Streamers(frame, matrix, camera, 1f, 0.5f, fromInside: true);
-        checks.Check(wakeInside.FlowTrail.W == -41f && (wakeInside with { FlowTrail = wake.FlowTrail }).Equals(wake),
-            $"wake from inside: the length is negative ({wakeInside.FlowTrail.W}) and the rest as from outside");
-        checks.Check(streamersOutside.FlowTrail.W > 0f && streamersInside.FlowTrail.W == -streamersOutside.FlowTrail.W
-                     && (streamersInside with { FlowTrail = streamersOutside.FlowTrail }).Equals(streamersOutside),
-            $"streamers from inside: the length is negative ({streamersInside.FlowTrail.W}) and the rest as from outside");
-        checks.Check(PlasmaPushBuilder.Wake(degenerate, matrix, camera, 1f, 3, fromInside: true).FlowTrail.W == -PlasmaPushBuilder.LeastTrailFromInside
-                     && PlasmaPushBuilder.TrailLength(0f, fromInside: true) < 0f && PlasmaPushBuilder.TrailLength(float.NaN, fromInside: false) == 0f
-                     && PlasmaPushBuilder.TrailLength(float.NaN, fromInside: true) == -PlasmaPushBuilder.LeastTrailFromInside,
-            "trail length from inside: still negative at length 0 or NaN, so the sign says so; NaN from outside is 0");
-
-        PlasmaPush sparks = PlasmaPushBuilder.Sparks(frame, matrix, camera, 2f, 0.00125f);
-        Vector3 sparkFlow = new(sparks.FlowTrail.X, sparks.FlowTrail.Y, sparks.FlowTrail.Z);
-        checks.Check(Vector3.Distance(sparkFlow, new Vector3(0f, 0.6f, 0.8f)) < 1e-6f && sparks.FlowTrail.W == 1f,
-            "sparks: flow direction normalised, FlowTrail.W is the spark-length setting (1)");
-        checks.Check(BitConverter.UInt32BitsToSingle(sparks.Hull) == 1f, "sparks: the hull colour's place holds the spark-size setting (1) as a float");
-        checks.Check(sparks.Body == new Vector4(2.05f, 0.00125f, 0.18f, 0.35f), "sparks Body: reference radius, pixel size, standoff, spark rate");
-        checks.Check(sparks.ModelToClip == matrix && sparks.CamPhase == new Vector4(camera, 17.25f), "sparks: matrix, camera and phase passed through");
-        checks.Check(Near(PlasmaPacking.UnpackRadiance(sparks.Shock), frame.ShockRadiance * 2f) && Near(PlasmaPacking.UnpackRadiance(sparks.Wake), frame.WakeRadiance * 2f),
-            "sparks: radiance scaled by the brightness factor");
-        checks.Check(PlasmaPacking.UnpackTune(sparks.Tune).Seed == 9, "sparks: the vehicle seed is in the tuning bits");
-        checks.Check(PlasmaPushBuilder.SparkVertexCount == 18, "a spark instance is eighteen vertices (three quads)");
-        PlasmaPush s3 = PlasmaPushBuilder.Sparks(degenerate with { SparkRate = 40f }, matrix, camera, 1f, float.NaN);
-        PlasmaPush s4 = PlasmaPushBuilder.Sparks(frame with { SparkRate = float.NaN }, matrix, camera, 1f, -3f);
-        PlasmaPush s5 = PlasmaPushBuilder.Sparks(frame with { SparkRate = -1f }, matrix, camera, 1f, 7f);
-        PlasmaPush sMid = PlasmaPushBuilder.Sparks(frame with { SparkRate = 4f }, matrix, camera, 1f, 0.5f);
-        checks.Check(s3.Body.W == 10f && s4.Body.W == 0f && s5.Body.W == 0f && sMid.Body.W == 4f,
-            "spark rate passes through up to 10 (LookTuning.MaxSparkRate) and clamps outside 0..10, NaN gives 0");
-        checks.Check(s3.Body.Y == 0f && s4.Body.Y == 0f && s5.Body.Y == 1f, "spark pixel size clamps to 0..1, NaN gives 0");
-        checks.Check(s3.FlowTrail.W == 1f && s3.Body.X == 1e-3f && s3.Body.Z == 0f && s3.FlowTrail.Z == 1f,
-            "sparks: negative lengths clamp, radius floored, zero flow falls back to +Z");
-
-        // The advanced look: each multiplier reaches its own draws and no other.
-        PlasmaFrameParams bright = frame with { TrailBrightness = 2.5f, ShockThickness = 1.5f, SparkBrightness = 3f, SparkLength = 4f, SparkSize = 0.5f };
-        checks.Check(Near(PlasmaPacking.UnpackRadiance(PlasmaPushBuilder.Wake(bright, matrix, camera, 1f, 4).Wake), frame.WakeRadiance * 2.5f)
-                     && Near(PlasmaPacking.UnpackRadiance(PlasmaPushBuilder.Streamers(bright, matrix, camera, 1f, 0.5f).Wake),
-                         PlasmaPacking.UnpackRadiance(PlasmaPushBuilder.Streamers(frame, matrix, camera, 1f, 0.5f).Wake) * 2.5f),
-            "trail brightness scales the wake column's and the streamers' radiance");
-        checks.Check(PlasmaPushBuilder.Sparks(bright with { SparkBrightness = 1f }, matrix, camera, 1f, 0.5f).Wake == PlasmaPushBuilder.Sparks(frame, matrix, camera, 1f, 0.5f).Wake
-                     && PlasmaPushBuilder.Sheath(bright, matrix, camera, 1f, 6).Shock == PlasmaPushBuilder.Sheath(frame, matrix, camera, 1f, 6).Shock,
-            "trail brightness leaves the sparks and the sheath alone");
-        checks.Check(PlasmaPacking.IsBlack(PlasmaPushBuilder.Wake(frame with { TrailBrightness = 0f }, matrix, camera, 1f, 4).Wake)
-                     && PlasmaPacking.IsBlack(PlasmaPushBuilder.Streamers(frame with { TrailBrightness = 0f }, matrix, camera, 1f, 0.5f).Wake)
-                     && !PlasmaPacking.IsBlack(PlasmaPushBuilder.Sparks(frame with { TrailBrightness = 0f }, matrix, camera, 1f, 0.5f).Wake),
-            "trail brightness 0 blacks out the wake column and the streamers (their draws are left out), not the sparks");
-        checks.Check(PlasmaPushBuilder.Sheath(bright, matrix, camera, 1f, 6).Body.Z == 0.18f * 1.5f && PlasmaPushBuilder.Sparks(bright, matrix, camera, 1f, 0.5f).Body.Z == 0.18f,
-            "shock thickness scales the sheath's standoff; the sparks still start at the standoff itself");
-        checks.Check(PlasmaPushBuilder.DrawnStandoff(frame with { ShockThickness = 0.1f }) == 0.09f
-                     && PlasmaPushBuilder.DrawnStandoff(frame with { ShockThickness = 9f }) == 0.36f
-                     && PlasmaPushBuilder.DrawnStandoff(frame with { ShockThickness = float.NaN }) == 0.18f,
-            "shock thickness is held to 0.5..2 in the builder, and not finite it is 1");
-        PlasmaPush brightSparks = PlasmaPushBuilder.Sparks(bright, matrix, camera, 2f, 0.5f);
-        checks.Check(Near(PlasmaPacking.UnpackRadiance(brightSparks.Shock), frame.ShockRadiance * 6f) && Near(PlasmaPacking.UnpackRadiance(brightSparks.Wake), frame.WakeRadiance * 6f)
-                     && brightSparks.FlowTrail.W == 4f && BitConverter.UInt32BitsToSingle(brightSparks.Hull) == 0.5f,
-            "sparks: brightness scales their radiance, length and size go in FlowTrail.W and the hull colour's place");
-        PlasmaPush wildSparks = PlasmaPushBuilder.Sparks(frame with { SparkLength = 25f, SparkSize = float.NaN, SparkBrightness = -3f }, matrix, camera, 1f, 0.5f);
-        checks.Check(wildSparks.FlowTrail.W == 10f && BitConverter.UInt32BitsToSingle(wildSparks.Hull) == 1f && PlasmaPacking.IsBlack(wildSparks.Shock),
-            "sparks: length and size held to 0..10 (not finite: 1), a negative brightness gives none");
-        checks.Check(new PlasmaFrameParams().TrailBrightness == 1f && new PlasmaFrameParams().ShockThickness == 1f
-                     && new PlasmaFrameParams().SparkBrightness == 1f && new PlasmaFrameParams().SparkLength == 1f && new PlasmaFrameParams().SparkSize == 1f,
-            "a new frame's look multipliers are 1");
-
-        PlasmaPush streamers = PlasmaPushBuilder.Streamers(frame, matrix, camera, 2f, 0.5f);
-        Vector3 streamerFlow = new(streamers.FlowTrail.X, streamers.FlowTrail.Y, streamers.FlowTrail.Z);
-        checks.Check(Vector3.Distance(streamerFlow, new Vector3(0f, 0.6f, 0.8f)) < 1e-6f && streamers.FlowTrail.W == 12.5f,
-            "streamers: flow direction normalised, FlowTrail.W is the streamer length");
-        checks.Check(streamers.Body == new Vector4(2.05f, 0.5f, 0.5f * PlasmaPushBuilder.StreamerLift, 0.8f),
-            "streamers Body: wake major semi-axis, root half-width, root height, gather");
-        checks.Check(streamers.ModelToClip == matrix && streamers.CamPhase == new Vector4(camera, 17.25f), "streamers: matrix, camera and phase passed through");
-        float streamerAcross = MathF.Sqrt(2.05f * 1.6f);
-        checks.Check(Near(PlasmaPacking.UnpackRadiance(streamers.Wake), frame.WakeRadiance * (2f * 0.5f / (PlasmaPushBuilder.StreamerWidthShare * streamerAcross))),
-            "streamers: wake radiance scaled by the brightness factor and by the root half-width over its share of the wake's width");
-        checks.Check(streamers.Hull == 0u && PlasmaPacking.UnpackTune(streamers.Tune).Seed == 9 && MathF.Abs(PlasmaPacking.UnpackTune(streamers.Tune).TrailCut - 0.4f) < 1e-6f,
-            "streamers: no hull colour; seed and trail cut in the tuning bits");
-        PlasmaPush thin = PlasmaPushBuilder.Streamers(frame, matrix, camera, 1f, 0.01f);
-        PlasmaPush thick = PlasmaPushBuilder.Streamers(frame, matrix, camera, 1f, 50f);
-        checks.Check(Near(PlasmaPacking.UnpackRadiance(thin.Wake), frame.WakeRadiance * PlasmaPushBuilder.StreamerThinnest)
-                     && Near(PlasmaPacking.UnpackRadiance(thick.Wake), frame.WakeRadiance * PlasmaPushBuilder.StreamerThickest),
-            $"streamers: the thickness factor stays within {PlasmaPushBuilder.StreamerThinnest} and {PlasmaPushBuilder.StreamerThickest}");
-        PlasmaPush s6 = PlasmaPushBuilder.Streamers(degenerate with { StreamerLength = -4f, Gather = float.NaN }, matrix, camera, 1f, float.NaN);
-        checks.Check(s6.FlowTrail.W == 0f && s6.Body.X == 1e-3f && s6.Body.Y == 1e-3f && s6.Body.W == 0f && s6.FlowTrail.Z == 1f,
-            "streamers: negative length clamps, axis and width floored, NaN gather gives 0, zero flow falls back to +Z");
-        checks.Check(PlasmaPushBuilder.StreamerVertexCount == 48, "a streamer instance is forty-eight vertices (eight quads)");
-
-        // The wake lattice, indexed: the corner the shader's sfWakeVertex makes of vertex k without an index buffer
-        // (PlasmaCore.glsl) must be the lattice point index k names, so the triangles are the same either way.
-        int[] lattice = PlasmaPushBuilder.WakeLatticeIndices();
-        bool sameCorners = lattice.Length == PlasmaPushBuilder.WakeVertexCount;
-        var used = new bool[PlasmaPushBuilder.WakePointCount];
-        for (int k = 0; sameCorners && k < lattice.Length; k++)
-        {
-            int quad = k / 6, corner = k - quad * 6;
-            int ring = quad / PlasmaPushBuilder.WakeSegments, segment = quad - ring * PlasmaPushBuilder.WakeSegments;
-            int du = corner is 1 or 4 or 5 ? 1 : 0, dv = corner is 2 or 3 or 5 ? 1 : 0;
-            int line = (segment + du) % PlasmaPushBuilder.WakeSegments;
-            int point = (ring + dv) * PlasmaPushBuilder.WakeSegments + line;
-            sameCorners = lattice[k] == point && point < used.Length;
-            if (sameCorners) used[point] = true;
+            int needed = (int)(SolveClock.SettlePerCell * cells);
+            checks.Check(total >= needed && total < needed + SolveClock.MaxSteps, $"{cells} cells: new gas settles after {needed} steps ({total})");
+            checks.Check(Math.Abs(frames - 256) <= 2, $"{cells} cells: in 4.3 s at 60 frames a second ({frames} frames)");
+            checks.Check(clock.Take(cells, frame, 1f, false) == 0 && clock.Take(cells, 5.0, 2f, false) == 0, $"{cells} cells: then it sleeps");
         }
 
-        checks.Check(sameCorners && Array.TrueForAll(used, u => u),
-            $"wake lattice: {lattice.Length} indices name the corners sfWakeVertex generates, and use every one of the {used.Length} points");
-        checks.Check(PlasmaPushBuilder.WakeVertexCount == 9216 && PlasmaPushBuilder.WakePointCount == 1568,
-            "wake lattice: 32 streamlines by 48 quads is 9216 corners over 1568 points");
+        checks.Check(Steps(96, 60, 1.0 / 60.0, 1f) == 360 && Math.Abs(Steps(96, 120, 1.0 / 120.0, 1f) - 360) <= 1 && Math.Abs(Steps(96, 30, 1.0 / 30.0, 1f) - 360) <= 1,
+            "a second of 30, 60 or 120 frames makes the same steps");
+        checks.Check(Math.Abs(Steps(32, 600, 1.0 / 240.0, 0.25f) - 75) <= 1, "parts of a step carry over to the next frame");
+        checks.Check(Math.Abs(Steps(96, 60, 1.0 / 60.0, 0.5f) - 180) <= 1, "solver speed scales the steps");
 
-        // A hull still glowing after the plasma has gone: the gas colours are black, and the draws that only add
-        // multiples of them are left out (PlasmaRenderer.Record).
-        PlasmaFrameParams afterglow = frame with { ShockRadiance = Vector3.Zero, WakeRadiance = Vector3.Zero };
-        checks.Check(PlasmaPacking.IsBlack(PlasmaPushBuilder.Sheath(afterglow, matrix, camera, 1f, 6).Shock)
-                     && PlasmaPacking.IsBlack(PlasmaPushBuilder.Wake(afterglow, matrix, camera, 1f, 4).Wake)
-                     && PlasmaPacking.IsBlack(PlasmaPushBuilder.Streamers(afterglow, matrix, camera, 1f, 0.5f).Wake)
-                     && !PlasmaPacking.IsBlack(PlasmaPushBuilder.Sheath(afterglow, matrix, camera, 1f, 6).Hull)
-                     && !PlasmaPacking.IsBlack(sheath.Shock) && !PlasmaPacking.IsBlack(wake.Wake) && !PlasmaPacking.IsBlack(streamers.Wake),
-            "without plasma the shock and wake colours of every draw are black and the hull's is not; with it none is");
+        var slow = new SolveClock();
+        slow.Restart(128);
+        checks.Check(slow.Take(128, 3.0, 2f, false) == SolveClock.MaxSteps && slow.Take(128, frame, 1f, false) <= 9, "a frame that hung makes 16 steps at most, and none are left over");
+        checks.Check(slow.Take(128, -1.0, 1f, false) == 0 && slow.Take(128, 0.0, 1f, false) == 0, "no time, no steps");
+
+        var always = new SolveClock();
+        int made = 0;
+        for (int i = 0; i < 100; i++) made += always.Take(96, frame, 1f, true);
+        checks.Check(made is >= 599 and <= 600 && always.Settled, "with always solve, settled gas is solved on");
+        always.Take(32, 0.02, 1f, true);
+        always.Take(32, frame, 1f, false);
+        checks.Check(always.Take(32, 0.001, 1f, true) == 0, "asleep it forgets the step it was part way through");
     }
 
-    private static bool Near(Vector3 actual, Vector3 expected)
+    private static int Steps(int cells, int frames, double seconds, float speed)
     {
-        float peak = MathF.Max(expected.X, MathF.Max(expected.Y, expected.Z));
-        return Vector3.Distance(actual, expected) <= 0.005f * peak + 1e-6f;
+        var clock = new SolveClock();
+        clock.Restart(cells);
+        int total = 0;
+        for (int i = 0; i < frames; i++) total += clock.Take(cells, seconds, speed, false);
+        return total;
     }
+
+    private static void Stirring(CheckRunner checks)
+    {
+        const int cells = 64;
+        const float full = SolveClock.SettlePerCell * cells;
+        SolveClock clock = Settled(cells, Vector3.UnitZ, 20f);
+        checks.Check(!clock.Observe(Vector3.UnitZ, 20f, cells) && !clock.Observe(Tilt(0.19f), 20.5f, cells) && clock.Settled,
+            "a turn under 0.2 degrees or a Mach change under 3% is ignored");
+        checks.Check(clock.Observe(Tilt(0.25f), 20f, cells) && MathF.Abs(clock.Remaining - SolveClock.LeastShare * full) < 1e-2f, "a turn just over it takes the least share of a full settling");
+
+        clock = Settled(cells, Vector3.UnitZ, 20f);
+        checks.Check(clock.Observe(Vector3.UnitZ, 21f, cells) && MathF.Abs(clock.Remaining - SolveClock.LeastShare * full) < 1e-2f, "so does a change of speed");
+        clock = Settled(cells, Vector3.UnitZ, 20f);
+        clock.Observe(Tilt(3f), 20f, cells);
+        checks.Check(MathF.Abs(clock.Remaining / full - 0.4987f) < 2e-3f, "3 degrees take half");
+        clock = Settled(cells, Vector3.UnitZ, 20f);
+        clock.Observe(Tilt(90f), 20f, cells);
+        checks.Check(clock.Remaining == full, "90 degrees take all, and no more");
+
+        // Slow creep: each frame's turn is too small to see, but it is measured from the airflow last solved for.
+        clock = Settled(cells, Vector3.UnitZ, 20f);
+        int noticed = 0;
+        for (int i = 1; i <= 100; i++) if (clock.Observe(Tilt(0.05f * i), 20f, cells)) noticed++;
+        checks.Check(noticed is >= 19 and <= 25, $"a creep of 0.05 degrees a frame is followed every 0.2 degrees or so ({noticed} times in 5)");
+        clock = Settled(cells, Vector3.UnitZ, 20f);
+        noticed = 0;
+        for (int i = 1; i <= 100; i++) if (clock.Observe(Vector3.UnitZ, 20f * MathF.Pow(1.002f, i), cells)) noticed++;
+        checks.Check(noticed is >= 5 and <= 7, $"and a slow change of speed every 3% ({noticed} times in 22%)");
+
+        // A large turn arrives over several frames while the gas is being solved.
+        bool adds = true;
+        foreach (int frames in new[] { 1, 5, 10, 30 })
+        {
+            clock = Settled(cells, Vector3.UnitZ, 20f);
+            int taken = 0;
+            for (int i = 1; i <= frames; i++)
+            {
+                clock.Observe(Tilt(30f * i / frames), 20f, cells);
+                taken += clock.Take(cells, 1.0 / 60.0, 1f, false);
+            }
+
+            adds &= clock.Remaining + taken >= full && clock.Remaining <= full && clock.Remaining > 0.85f * full;
+        }
+
+        checks.Check(adds, "30 degrees settle the gas anew, in one frame or spread over 30");
+
+        clock = Settled(cells, Vector3.UnitZ, 20f);
+        clock.Observe(Tilt(40f), 20f, cells);
+        int after = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            clock.Observe(Tilt(40f), 20f, cells);
+            after += clock.Take(cells, 1.0 / 60.0, 1f, false);
+        }
+
+        checks.Check(clock.Settled && after >= full && after < full + SolveClock.MaxSteps, "once the airflow holds still the gas settles and sleeps again");
+    }
+
+    /// <summary>A clock whose gas has settled in this airflow.</summary>
+    private static SolveClock Settled(int cells, Vector3 flow, float mach)
+    {
+        var clock = new SolveClock();
+        clock.Observe(flow, mach, cells);
+        while (!clock.Settled) clock.Take(cells, 1.0 / 60.0, 1f, false);
+        return clock;
+    }
+
+    private static Vector3 Tilt(float degrees) => new(MathF.Sin(degrees * MathF.PI / 180f), 0f, MathF.Cos(degrees * MathF.PI / 180f));
+
+    // ---------------------------------------------------------------------------------------------------------
+    // CraftShape
+
+    private static void Shape(CheckRunner checks)
+    {
+        CraftShape end = CraftShape.FromBox(new Vector3(2f, 1f, 5f), Vector3.UnitZ);
+        checks.Check(MathF.Abs(end.FrontExtent - 5f) < 1e-5f && MathF.Abs(end.MajorRadius - 2f) < 1e-5f && MathF.Abs(end.MinorRadius - 1f) < 1e-5f,
+            "end-on, a box gives back its half-extents");
+        checks.Near(end.BodyRadius, Math.Sqrt(2 * 1 * CraftShape.Fill), 1e-5, "the body's disc has 0.8 of the box's ellipse");
+        CraftShape side = CraftShape.FromBox(new Vector3(2f, 1f, 5f), Vector3.UnitX);
+        checks.Check(MathF.Abs(side.FrontExtent - 2f) < 1e-5f && MathF.Abs(side.MajorRadius - 5f) < 1e-5f && MathF.Abs(side.MinorRadius - 1f) < 1e-5f, "side-on it is long across the flow");
+
+        CraftShape capsule = CraftShape.FromBox(new Vector3(2f, 2f, 1.2f), Vector3.UnitZ), rocket = CraftShape.FromBox(new Vector3(2f, 2f, 40f), Vector3.UnitZ);
+        checks.Check(capsule.Bluntness == CraftShape.MostBluntness && rocket.Bluntness == CraftShape.LeastBluntness
+                     && CraftShape.FromBox(new Vector3(2f, 2f, 4f), Vector3.UnitZ).Bluntness is > CraftShape.LeastBluntness and < CraftShape.MostBluntness,
+            "a capsule is blunt, a rocket nose first is sharp, others in between");
+
+        var random = new Random(11);
+        bool sane = true, symmetric = true, scales = true, smooth = true;
+        for (int i = 0; i < 2000; i++)
+        {
+            var half = new Vector3(Size(random), Size(random), Size(random));
+            Vector3 flow = Direction(random);
+            CraftShape s = CraftShape.FromBox(half, flow);
+            float longest = half.Length();
+            sane &= s.MajorRadius >= s.MinorRadius && s.MinorRadius >= 0f && s.MajorRadius <= longest * 1.0001f && s.FrontExtent <= longest * 1.0001f
+                    && s.BodyRadius <= s.MajorRadius && s.BodyRadius > 0f && s.Bluntness is >= CraftShape.LeastBluntness and <= CraftShape.MostBluntness;
+            symmetric &= Close(s, CraftShape.FromBox(half, -flow)) && Close(s, CraftShape.FromBox(-half, flow));
+            CraftShape twice = CraftShape.FromBox(2f * half, flow);
+            scales &= MathF.Abs(twice.BodyRadius / s.BodyRadius - 2f) < 2e-2f && MathF.Abs(twice.Bluntness - s.Bluntness) < 2e-3f;
+            CraftShape near = CraftShape.FromBox(half, Vector3.Normalize(flow + 1e-3f * Direction(random)));
+            smooth &= MathF.Abs(near.MajorRadius - s.MajorRadius) < 1e-2f * longest && MathF.Abs(near.FrontExtent - s.FrontExtent) < 1e-2f * longest;
+        }
+
+        checks.Check(sane, "2000 boxes: major at least minor, none wider than the box, bluntness 0.45..0.9");
+        checks.Check(symmetric, "the same from behind");
+        checks.Check(scales, "twice the box is twice the shape, as blunt");
+        checks.Check(smooth, "a small turn changes it little");
+        checks.Check(CraftShape.FromBox(new Vector3(float.NaN, 1f, 1f), Vector3.UnitZ) == default && CraftShape.FromBox(new Vector3(1f, float.PositiveInfinity, 1f), Vector3.UnitZ) == default,
+            "a box that is not finite gives no shape");
+        CraftShape none = CraftShape.FromBox(Vector3.Zero, Vector3.Zero);
+        checks.Check(none.BodyRadius == 0f && float.IsFinite(none.Bluntness), "an empty box gives an empty shape");
+    }
+
+    private static bool Close(in CraftShape a, in CraftShape b)
+    {
+        float e = 2e-3f * (a.MajorRadius + a.FrontExtent);
+        return MathF.Abs(a.FrontExtent - b.FrontExtent) < e && MathF.Abs(a.MajorRadius - b.MajorRadius) < e && MathF.Abs(a.MinorRadius - b.MinorRadius) < e;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------
+    // PlasmaFrame
+
+    private static void Frame(CheckRunner checks)
+    {
+        var fresh = new PlasmaFrame();
+        checks.Check(fresh.ShockBrightness == 1f && fresh.TrailBrightness == 1f && fresh.StreamerBrightness == 1f
+                     && fresh.SparkBrightness == 1f && fresh.SparkLength == 1f && fresh.SparkSize == 1f
+                     && fresh.FrontOpacity == 1f && fresh.TrailOpacity == 1f, "a new frame's multipliers are 1");
+        checks.Check(fresh.ShockRadiance == Vector3.Zero && fresh.WakeRadiance == Vector3.Zero && fresh.HullRadiance == Vector3.Zero
+                     && fresh.TrailLength == 0f && fresh.StreamerLength == 0f && fresh.SparkRate == 0f, "and it shows nothing");
+    }
+
+    // ---------------------------------------------------------------------------------------------------------
+
+    private static Vector3 ToCells(in GasPlacement box, Vector3 p)
+    {
+        var point = new Vector4(p, 1f);
+        return new Vector3(Vector4.Dot(box.CellRow(box.AxisX), point), Vector4.Dot(box.CellRow(box.AxisY), point), Vector4.Dot(box.CellRow(box.Flow), point));
+    }
+
+    private static Vector3 Direction(Random random)
+    {
+        while (true)
+        {
+            Vector3 v = new(random.NextSingle() * 2f - 1f, random.NextSingle() * 2f - 1f, random.NextSingle() * 2f - 1f);
+            if (v.LengthSquared() is > 0.01f and < 1f) return Vector3.Normalize(v);
+        }
+    }
+
+    /// <summary>Half-extents from a strut to a large station.</summary>
+    private static float Size(Random random) => 0.3f * MathF.Pow(100f, random.NextSingle());
+
+    private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
 }

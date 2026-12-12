@@ -1,28 +1,33 @@
 #!/usr/bin/env python3
-"""Compile, validate and reflect the sky-fawkes shaders, and compare their ABI with the C# side.
+"""Check the sky-fawkes shaders, and compare what they share with the C# side.
 
-KSA compiles mod shaders at boot with shaderc (RenderCore/ShaderModuleUtils.cs): target environment Vulkan 1.4,
-SPIR-V 1.6, `RAY_QUERIES_SUPPORTED` defined when the device supports ray queries, stage taken from the file
-extension. Includes go through ShaderC.Callbacks.Resolve (Brutal.ShaderCApi/ShaderC.cs), which opens
-Path.Combine(directory of the including file, include name) and nothing else: there is no search path. glslc
-without -I resolves quoted includes the same way, so no -I is passed here. ShaderReference then records each
-resolved include by the part of its full path that starts at "Content" (ShaderReloader.GetModPath), which is
-why shared GLSL lives under Assets/Shaders/Content/SkyFawkes/.
+From the sources alone: the shader manifest against the renderer's list, the include rule, the structs both sides
+declare (GasPush, CraftDraw, DrawPush in src/Rendering/GasPush.cs against Gas.glsl and Glow.glsl: names, types and
+std430 offsets), the constants and counts they share, the descriptor bindings against the set layouts, the formats of
+storage images, and the values handed from vertex to fragment shaders. Those drawn into the game's multisampled target
+must be `centroid` or `flat`: a value taken outside its triangle shows as a bright dot at the triangle's edge.
 
-Checks (one PASS/FAIL line each): the shader manifest, the include rule, glslc + spirv-val for both macro
-variants, the push-constant block of every stage against src/Core/Gpu/PlasmaPush.cs, the sheath, spark and streamer
-vertex inputs against src/Core/Geometry/PlasmaVertex.cs, the stage interfaces, and the constants shared between
-PlasmaCore.glsl / PlasmaSparks.glsl / PlasmaStreamers.glsl and C#. SPIR-V and reflection JSON go to artifacts/spv/.
+Compiled with shaderc, the library KSA compiles mod shaders with at boot (RenderCore/ShaderModuleUtils.cs: Vulkan 1.4,
+SPIR-V 1.6, `RAY_QUERIES_SUPPORTED` defined when the device supports ray queries, stage from the file extension):
+every shader compiles without a warning, and the SPIR-V has the struct offsets worked out from the source and only
+bindings the layouts have. spirv-val checks it as well when it is installed.
 
-Usage: python3 tools/check_shaders.py [--root <repo root>]
-Needs glslc, spirv-val and spirv-cross from the Vulkan SDK ($VULKAN_SDK/bin, PATH or ~/VulkanSDK/*/<os>/bin).
+Includes go through ShaderC.Callbacks.Resolve (Brutal.ShaderCApi/ShaderC.cs), which opens Path.Combine(directory of
+the including file, include name) and nothing else: there is no search path. ShaderReference then records each resolved
+include by the part of its full path that starts at "Content" (ShaderReloader.GetModPath), which is why shared GLSL
+lives under Assets/Shaders/Content/SkyFawkes/.
+
+Usage: python3 tools/check_shaders.py [--root <mod folder>] [--shaderc <library>]
+shaderc is looked for in $SHADERC_LIBRARY, the Vulkan SDK ($VULKAN_SDK or ~/VulkanSDK) and an installed KSA
+($KSA_GAME_DIR or its default folder). SPIR-V goes to artifacts/spv/.
 """
 
 from __future__ import annotations
 
 import argparse
 import ast
-import json
+import ctypes
+import ctypes.util
 import os
 import re
 import shutil
@@ -37,54 +42,48 @@ SHADER_MANIFEST = "Assets/sky-fawkes.xml"
 SHADER_DIR = "Assets/Shaders"
 INCLUDE_DIR = "Assets/Shaders/Content/SkyFawkes"
 INCLUDE_PREFIX = "Content/SkyFawkes/"
-CORE_GLSL = "Assets/Shaders/Content/SkyFawkes/PlasmaCore.glsl"
-SPARKS_GLSL = "Assets/Shaders/Content/SkyFawkes/PlasmaSparks.glsl"
-STREAMERS_GLSL = "Assets/Shaders/Content/SkyFawkes/PlasmaStreamers.glsl"
-PUSH_CS = "src/Core/Gpu/PlasmaPush.cs"
-VERTEX_CS = "src/Core/Geometry/PlasmaVertex.cs"
-PUSH_BUILDER_CS = "src/Core/Gpu/PlasmaPushBuilder.cs"
-FLOW_FRAME_CS = "src/Core/Geometry/FlowFrame.cs"
-STREAMER_ROOTS_CS = "src/Core/Geometry/StreamerRoots.cs"
+GAS_GLSL = INCLUDE_DIR + "/Gas.glsl"
+GLOW_GLSL = INCLUDE_DIR + "/Glow.glsl"
+PUSH_CS = "src/Rendering/GasPush.cs"
+BOX_CS = "src/Rendering/GasBox.cs"
+RESOURCES_CS = "src/Rendering/PlasmaRenderer.Resources.cs"
+DRAW_CS = "src/Rendering/PlasmaRenderer.Draw.cs"
+TUNING_CS = "src/Core/Physics/LookTuning.cs"
+PLANNER_CS = "src/Core/Gpu/DetailPlanner.cs"
 
-SHEATH_VERT = "Plasma.vert"
-WAKE_VERT = "PlasmaWake.vert"
-PLASMA_FRAG = "Plasma.frag"
-SPARK_VERT = "PlasmaSparks.vert"
-SPARK_FRAG = "PlasmaSparks.frag"
-STREAMER_VERT = "PlasmaStreamers.vert"
-STREAMER_FRAG = "PlasmaStreamers.frag"
-# The draws with their own pair of stages, bound to the sheath's vertex stream at instance rate.
-INSTANCED_PAIRS = ((SPARK_VERT, SPARK_FRAG), (STREAMER_VERT, STREAMER_FRAG))
-REQUIRED_STAGES = (SHEATH_VERT, WAKE_VERT, PLASMA_FRAG, SPARK_VERT, SPARK_FRAG, STREAMER_VERT, STREAMER_FRAG)
+# (GLSL name, kind, GLSL file, C# struct). All three are in PUSH_CS.
+SHARED_STRUCTS = (("GasPush", "push", GAS_GLSL), ("CraftDraw", "struct", GLOW_GLSL), ("DrawPush", "push", GLOW_GLSL))
+# What every Vulkan 1.4 device takes is 256; 128 is what KSA's other passes keep to.
+MAX_PUSH_SIZE = 128
+# Draws into a target of one sample a pixel, where a value is always taken inside the triangle.
+SINGLE_SAMPLE_DRAWS = {"Glow"}
+# Sets of the compute passes after their own: the C# property or game class that lays them out.
+SECOND_SETS = {"GasSeed": "box", "GasSolid": "voxels", "GasPick": "voxels", "GasEmitters": "voxels"}
+# KSA's AeroVoxelizer: ten storage buffers; the open fractions are the ninth.
+VOXEL_BUFFERS = 10
+VOXEL_FRACTIONS_BINDING = 8
+IMAGE_FORMATS = {"rgba16f": "R16G16B16A16SFloat", "r32f": "R32SFloat", "rgba8": "R8G8B8A8UNorm"}
 
-VARIANTS = (("default", []), ("RAY_QUERIES_SUPPORTED", ["-DRAY_QUERIES_SUPPORTED"]))
-PUSH_SIZE = 128
-EXPECTED_PUSH = (("mat4", 0), ("vec4", 64), ("vec4", 80), ("vec4", 96), ("uvec4", 112))
-EXPECTED_SHEATH_INPUTS = ((0, "vec3"), (1, "vec3"), (2, "vec4"), (3, "vec4"))
-VERTEX_SIZE = 32
+VARIANTS = (("default", ()), ("RAY_QUERIES_SUPPORTED", ("RAY_QUERIES_SUPPORTED",)))
 INCLUDE_EXTENSION = re.compile(r"^[ \t]*#[ \t]*extension[ \t]+GL_GOOGLE_include_directive[ \t]*:[ \t]*require[ \t]*$",
                                re.MULTILINE)
 INCLUDE_DIRECTIVE = re.compile(r"^[ \t]*#[ \t]*include\b[ \t]*(.*?)[ \t]*$", re.MULTILINE)
 STRING_START = re.compile(r'([@$]{0,4})"')
-DESCRIPTOR_KEYS = ("ubos", "ssbos", "textures", "separate_images", "separate_samplers", "images",
-                   "acceleration_structures", "subpass_inputs")
+STAGES = {".vert": "Vert", ".frag": "Frag", ".comp": "Comp"}
 
-# GLSL type -> (scalar kind, component count, columns). Matrices are column-major: columns * matrix_stride bytes.
+# GLSL type -> (scalar kind, components, std430 alignment, size).
 GLSL_TYPES = {
-    "float": ("f", 1, 0), "vec2": ("f", 2, 0), "vec3": ("f", 3, 0), "vec4": ("f", 4, 0),
-    "int": ("i", 1, 0), "ivec2": ("i", 2, 0), "ivec3": ("i", 3, 0), "ivec4": ("i", 4, 0),
-    "uint": ("u", 1, 0), "uvec2": ("u", 2, 0), "uvec3": ("u", 3, 0), "uvec4": ("u", 4, 0),
-    "mat2": ("f", 4, 2), "mat3": ("f", 9, 3), "mat4": ("f", 16, 4),
+    "float": ("f", 1, 4, 4), "vec2": ("f", 2, 8, 8), "vec3": ("f", 3, 16, 12), "vec4": ("f", 4, 16, 16),
+    "int": ("i", 1, 4, 4), "ivec2": ("i", 2, 8, 8), "ivec3": ("i", 3, 16, 12), "ivec4": ("i", 4, 16, 16),
+    "uint": ("u", 1, 4, 4), "uvec2": ("u", 2, 8, 8), "uvec3": ("u", 3, 16, 12), "uvec4": ("u", 4, 16, 16),
+    "mat4": ("f", 16, 16, 64),
 }
 
-# C# field type -> (size, natural alignment, scalar kind, components).
+# C# field type -> (size, alignment, scalar kind, components).
 CS_TYPES = {
-    "Matrix4x4": (64, 4, "f", 16), "Vector4": (16, 4, "f", 4), "Vector3": (12, 4, "f", 3),
-    "Vector2": (8, 4, "f", 2), "float": (4, 4, "f", 1), "Single": (4, 4, "f", 1),
-    "uint": (4, 4, "u", 1), "UInt32": (4, 4, "u", 1), "int": (4, 4, "i", 1), "Int32": (4, 4, "i", 1),
-    "byte": (1, 1, "b", 1), "Byte": (1, 1, "b", 1),
+    "float4x4": (64, 4, "f", 16), "Matrix4x4": (64, 4, "f", 16), "Vector4": (16, 4, "f", 4), "Vector3": (12, 4, "f", 3),
+    "Vector2": (8, 4, "f", 2), "float": (4, 4, "f", 1), "uint": (4, 4, "u", 1), "int": (4, 4, "i", 1),
 }
-FLOAT_VECTORS = {1: "float", 2: "vec2", 3: "vec3", 4: "vec4"}
 
 
 class CheckError(Exception):
@@ -245,21 +244,6 @@ def evaluate_int(expression: str, constants: dict[str, int] | None = None) -> in
     return walk(tree)
 
 
-def float32(value: float) -> float:
-    return struct.unpack("<f", struct.pack("<f", value))[0]
-
-
-def parse_float_list(raw: str, context: str) -> tuple[float, ...]:
-    values = []
-    for item in raw.split(","):
-        item = item.strip()
-        match = re.fullmatch(r"([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)[fFdDmM]?", item)
-        if not match:
-            raise CheckError(f"{context}: cannot read float literal {item!r}")
-        values.append(float32(float(match.group(1))))
-    return tuple(values)
-
-
 # ---------------------------------------------------------------------------------------------------------------
 # C# struct layout
 # ---------------------------------------------------------------------------------------------------------------
@@ -281,7 +265,7 @@ class CsField:
 
 class CsStruct:
     def __init__(self, name: str, fields: list[CsField], constants: dict[str, int], layout: str,
-                 pack: int, declared_size: int | None, size: int, constant_order: list[str]):
+                 pack: int, declared_size: int | None, size: int):
         self.name = name
         self.fields = fields
         self.constants = constants
@@ -289,7 +273,6 @@ class CsStruct:
         self.pack = pack
         self.declared_size = declared_size
         self.size = size
-        self.constant_order = constant_order
 
 
 def _matching_brace(text: str, start: int) -> int:
@@ -339,20 +322,13 @@ def parse_cs_struct(path: Path, name: str) -> CsStruct:
         raise CheckError(f"{path.name}: struct {name} has no body")
     body = text[open_brace + 1:_matching_brace(text, open_brace)]
 
-    constants: dict[str, int] = {}
-    constant_order: list[str] = []
+    constants = cs_constants(body)
     declarations: list[tuple[str, str]] = []
     for member in _members(body):
         member = re.sub(r"^\s*(\[[^\]]*\]\s*)+", "", member).strip().rstrip(";").strip()
         if re.search(r"\{\s*(get|set|init)\b", member):
             raise CheckError(f"{path.name}: {name} has an auto-property ({member.split('{')[0].strip()}); "
                              "properties add hidden fields, use plain fields")
-        constant = re.match(r"^(?:(?:public|internal|private|protected|new)\s+)*const\s+(?:int|uint)\s+(\w+)\s*=\s*(.+)$",
-                            member, re.DOTALL)
-        if constant:
-            constants[constant.group(1)] = evaluate_int(constant.group(2), constants)
-            constant_order.append(constant.group(1))
-            continue
         if re.search(r"\bstatic\b|\bconst\b|\(|=>|\{", member):
             continue  # static members, methods, constructors, expression-bodied members
         field = re.match(r"^((?:(?:public|internal|private|protected|readonly|volatile|new)\s+)*)"
@@ -391,84 +367,71 @@ def parse_cs_struct(path: Path, name: str) -> CsStruct:
     size = (offset + max_align - 1) // max_align * max_align
     if declared_size is not None:
         size = max(size, declared_size)
-    return CsStruct(name, fields, constants, layout, pack, declared_size, size, constant_order)
+    return CsStruct(name, fields, constants, layout, pack, declared_size, size)
 
 
-def cs_const(path: Path, class_name: str, constant: str) -> int:
+# ---------------------------------------------------------------------------------------------------------------
+# Constants and GLSL blocks
+# ---------------------------------------------------------------------------------------------------------------
+
+def read_code(path: Path) -> str:
+    """A C# file without comments and string contents."""
     if not path.is_file():
         raise CheckError(f"{path} not found")
-    text = strip_csharp(path.read_text(encoding="utf-8"))
-    match = re.search(r"\b(?:class|struct)\s+" + re.escape(class_name) + r"\b", text)
-    if not match:
-        raise CheckError(f"{path.name}: no type {class_name}")
-    open_brace = text.find("{", match.end())
-    body = text[open_brace + 1:_matching_brace(text, open_brace)]
+    return strip_csharp(path.read_text(encoding="utf-8"))
+
+
+def cs_constants(text: str) -> dict[str, int]:
+    """Every integer constant in C# code that a later one or a literal defines."""
     constants: dict[str, int] = {}
-    for name, expression in re.findall(r"\bconst\s+(?:int|uint)\s+(\w+)\s*=\s*([^;]+);", body):
-        constants[name] = evaluate_int(expression, constants)
-    if constant not in constants:
-        raise CheckError(f"{path.name}: {class_name}.{constant} is not an integer constant")
-    return constants[constant]
+    for declaration in re.findall(r"\bconst\s+(?:int|uint)\s+([^;]+);", text):
+        for name, expression in re.findall(r"(\w+)\s*=\s*([^,]+)", declaration):
+            try:
+                constants[name] = evaluate_int(expression, constants)
+            except CheckError:
+                continue  # made from something this reader does not know
+    return constants
 
 
-def cs_vector3(path: Path, class_name: str, member: str) -> tuple[float, ...]:
-    if not path.is_file():
-        raise CheckError(f"{path} not found")
-    text = strip_csharp(path.read_text(encoding="utf-8"))
-    match = re.search(r"\b" + re.escape(member) + r"\s*(?:=>|=)\s*new\s*(?:(?:System\.Numerics\.)?Vector3)?\s*\(([^()]*)\)",
-                      text)
-    if not match:
-        raise CheckError(f"{path.name}: cannot find {class_name}.{member} as 'new Vector3(x, y, z)'")
-    values = parse_float_list(match.group(1), f"{class_name}.{member}")
-    if len(values) != 3:
-        raise CheckError(f"{class_name}.{member} has {len(values)} components")
-    return values
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# GLSL helpers
-# ---------------------------------------------------------------------------------------------------------------
-
-def glsl_constants(path: Path) -> tuple[dict[str, int], dict[str, tuple[float, ...]], dict[str, str]]:
-    if not path.is_file():
-        raise CheckError(f"{path} not found")
-    text = strip_c_comments(path.read_text(encoding="utf-8"))
-    ints: dict[str, int] = {}
-    expressions: dict[str, str] = {}
+def glsl_constants(text: str) -> dict[str, int]:
+    constants: dict[str, int] = {}
     for name, expression in re.findall(r"\bconst\s+(?:int|uint)\s+(\w+)\s*=\s*([^;]+);", text):
-        expressions[name] = expression.strip()
-        ints[name] = evaluate_int(expression, ints)
-    vectors: dict[str, tuple[float, ...]] = {}
-    for name, raw in re.findall(r"\bconst\s+vec[234]\s+(\w+)\s*=\s*vec[234]\s*\(([^()]*)\)\s*;", text):
-        vectors[name] = parse_float_list(raw, name)
-    return ints, vectors, expressions
+        constants[name] = evaluate_int(expression, constants)
+    return constants
 
 
-def glsl_member_size(member: dict) -> int:
-    kind = GLSL_TYPES.get(member.get("type", ""))
-    if kind is None:
-        raise CheckError(f"unsupported push-constant member type {member.get('type')!r}")
-    _, components, columns = kind
-    size = columns * int(member.get("matrix_stride", 16)) if columns else components * 4
-    for count in member.get("array", []):
-        size = int(member.get("array_stride", size)) * int(count)
-    return size
+class GlslMember:
+    def __init__(self, name: str, type_name: str, offset: int):
+        self.name, self.type_name, self.offset = name, type_name, offset
+        self.kind, self.components, _, self.size = GLSL_TYPES[type_name]
 
 
-def describe_members(members: list[dict]) -> str:
-    parts = []
-    for member in members:
-        text = f"{member.get('type')}@{member.get('offset')}"
-        if member.get("array"):
-            text += f"[{','.join(str(a) for a in member['array'])}]"
-        if member.get("row_major"):
-            text += " row_major"
-        parts.append(text)
-    return " ".join(parts)
+def glsl_members(text: str, name: str, kind: str) -> tuple[list[GlslMember], int]:
+    """The members of a push-constant block or a struct with their std430 offsets, and its size."""
+    pattern = rf"layout\s*\(\s*push_constant\s*\)\s*uniform\s+{name}\s*\{{" if kind == "push" else rf"\bstruct\s+{name}\s*\{{"
+    match = re.search(pattern, text)
+    if not match:
+        raise CheckError(f"no {'push-constant block' if kind == 'push' else 'struct'} {name}")
+    body = text[match.end():_matching_brace(text, match.end() - 1)]
+    members: list[GlslMember] = []
+    offset, widest = 0, 4
+    for declaration in (piece.strip() for piece in body.split(";")):
+        if not declaration:
+            continue
+        parts = re.fullmatch(r"(\w+)\s+(\w+(?:\s*,\s*\w+)*)", declaration)
+        if not parts or parts.group(1) not in GLSL_TYPES:
+            raise CheckError(f"{name}: cannot read member {declaration!r}")
+        for member in re.split(r"\s*,\s*", parts.group(2)):
+            _, _, align, size = GLSL_TYPES[parts.group(1)]
+            offset = (offset + align - 1) // align * align
+            members.append(GlslMember(member, parts.group(1), offset))
+            offset += size
+            widest = max(widest, align)
+    return members, (offset + widest - 1) // widest * widest
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Tools
+# Compiling, and reading SPIR-V
 # ---------------------------------------------------------------------------------------------------------------
 
 def find_tool(name: str) -> Path | None:
@@ -486,6 +449,158 @@ def find_tool(name: str) -> Path | None:
                         f"*/bin/{executable}"):
             candidates += sorted(home_sdk.glob(pattern), reverse=True)
     return next((path for path in candidates if path.is_file() and os.access(path, os.X_OK)), None)
+
+
+def find_shaderc(given: Path | None) -> Path | None:
+    if given is not None:
+        return given if given.is_file() else None
+    names = ("shaderc_shared.dll", "libshaderc_shared.so", "libshaderc_shared.so.1", "libshaderc_shared.dylib")
+    candidates: list[Path] = []
+    if os.environ.get("SHADERC_LIBRARY"):
+        candidates.append(Path(os.environ["SHADERC_LIBRARY"]))
+    folders: list[Path] = []
+    if os.environ.get("VULKAN_SDK"):
+        folders += [Path(os.environ["VULKAN_SDK"]) / folder for folder in ("Bin", "bin", "lib")]
+    home_sdk = Path.home() / "VulkanSDK"
+    if home_sdk.is_dir():
+        for pattern in ("*/macOS/lib", "*/x86_64/lib", "*/Bin", "*/lib"):
+            folders += sorted(home_sdk.glob(pattern), reverse=True)
+    if os.environ.get("KSA_GAME_DIR"):
+        folders.append(Path(os.environ["KSA_GAME_DIR"]))
+    if os.environ.get("ProgramFiles"):
+        folders.append(Path(os.environ["ProgramFiles"]) / "Ahwoo" / "Games" / "Kitten Space Agency")
+    candidates += [folder / name for folder in folders for name in names]
+    found = next((path for path in candidates if path.is_file()), None)
+    if found is None and os.name != "nt" and (located := ctypes.util.find_library("shaderc_shared")):
+        return Path(located)  # a name the loader resolves
+    return found
+
+
+class IncludeResult(ctypes.Structure):
+    _fields_ = [("source_name", ctypes.c_char_p), ("source_name_length", ctypes.c_size_t),
+                ("content", ctypes.c_char_p), ("content_length", ctypes.c_size_t), ("user_data", ctypes.c_void_p)]
+
+
+RESOLVE = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t)
+RELEASE = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.POINTER(IncludeResult))
+
+
+class Compiler:
+    """shaderc through its C API, set up as KSA sets it up."""
+
+    KINDS = {".vert": 0, ".frag": 1, ".comp": 2}
+
+    def __init__(self, library: Path):
+        self.path = library
+        self.lib = lib = ctypes.CDLL(str(library))
+        for name, result, arguments in (
+                ("shaderc_compiler_initialize", ctypes.c_void_p, []),
+                ("shaderc_compile_options_initialize", ctypes.c_void_p, []),
+                ("shaderc_compile_options_release", None, [ctypes.c_void_p]),
+                ("shaderc_compile_options_set_target_env", None, [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32]),
+                ("shaderc_compile_options_set_target_spirv", None, [ctypes.c_void_p, ctypes.c_int]),
+                ("shaderc_compile_options_add_macro_definition", None,
+                 [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.c_size_t]),
+                ("shaderc_compile_options_set_include_callbacks", None, [ctypes.c_void_p, RESOLVE, RELEASE, ctypes.c_void_p]),
+                ("shaderc_compile_into_spv", ctypes.c_void_p,
+                 [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p]),
+                ("shaderc_result_get_compilation_status", ctypes.c_int, [ctypes.c_void_p]),
+                ("shaderc_result_get_num_warnings", ctypes.c_size_t, [ctypes.c_void_p]),
+                ("shaderc_result_get_error_message", ctypes.c_char_p, [ctypes.c_void_p]),
+                ("shaderc_result_get_length", ctypes.c_size_t, [ctypes.c_void_p]),
+                ("shaderc_result_get_bytes", ctypes.c_void_p, [ctypes.c_void_p]),
+                ("shaderc_result_release", None, [ctypes.c_void_p])):
+            function = getattr(lib, name)
+            function.restype, function.argtypes = result, arguments
+        self.handle = lib.shaderc_compiler_initialize()
+        self.held: dict[int, IncludeResult] = {}
+        self.resolve, self.release = RESOLVE(self._resolve), RELEASE(self._release)
+
+    def _resolve(self, _user, requested, _kind, requesting, _depth) -> int:
+        target = Path(requesting.decode()).parent / requested.decode()
+        try:
+            name, content = str(target).encode(), target.read_bytes()
+        except OSError as exc:
+            name, content = b"", str(exc).encode()  # an empty name tells shaderc that this is an error message
+        result = IncludeResult(name, len(name), content, len(content), None)
+        address = ctypes.addressof(result)
+        self.held[address] = result
+        return address
+
+    def _release(self, _user, result) -> None:
+        self.held.pop(ctypes.addressof(result.contents), None)
+
+    def compile(self, path: Path, defines: tuple[str, ...]) -> tuple[bytes | None, str]:
+        """The SPIR-V, or None, and shaderc's errors and warnings."""
+        lib, source = self.lib, path.read_bytes()
+        options = lib.shaderc_compile_options_initialize()
+        lib.shaderc_compile_options_set_target_env(options, 0, (1 << 22) | (4 << 12))  # Vulkan 1.4
+        lib.shaderc_compile_options_set_target_spirv(options, 0x010600)
+        lib.shaderc_compile_options_set_include_callbacks(options, self.resolve, self.release, None)
+        for define in defines:
+            lib.shaderc_compile_options_add_macro_definition(options, define.encode(), len(define), None, 0)
+        result = lib.shaderc_compile_into_spv(self.handle, source, len(source), self.KINDS[path.suffix], str(path).encode(), b"main", options)
+        try:
+            message = (lib.shaderc_result_get_error_message(result) or b"").decode("utf-8", "replace").strip()
+            if lib.shaderc_result_get_compilation_status(result) != 0:
+                return None, message
+            return ctypes.string_at(lib.shaderc_result_get_bytes(result), lib.shaderc_result_get_length(result)), message
+        finally:
+            lib.shaderc_result_release(result)
+            lib.shaderc_compile_options_release(options)
+
+
+class Spirv:
+    """What the checks need of a module: member names and offsets of its structs, array strides, and its resources."""
+
+    def __init__(self, code: bytes):
+        words = struct.unpack(f"<{len(code) // 4}I", code)
+        if words[0] != 0x07230203:
+            raise CheckError("not SPIR-V")
+        names: dict[int, str] = {}
+        member_names: dict[int, dict[int, str]] = {}
+        offsets: dict[int, dict[int, int]] = {}
+        decorations: dict[int, dict[int, int]] = {}
+        pointers: dict[int, int] = {}
+        arrays: dict[int, int] = {}
+        kinds: dict[int, str] = {}
+        variables: list[tuple[int, int, int]] = []
+        at = 5
+        while at < len(words):
+            opcode, count = words[at] & 0xFFFF, words[at] >> 16
+            a = words[at + 1:at + count]
+            at += count
+            if opcode == 5:
+                names[a[0]] = self._text(a[1:])
+            elif opcode == 6:
+                member_names.setdefault(a[0], {})[a[1]] = self._text(a[2:])
+            elif opcode == 71:
+                decorations.setdefault(a[0], {})[a[1]] = a[2] if len(a) > 2 else 1
+            elif opcode == 72 and a[2] == 35:
+                offsets.setdefault(a[0], {})[a[1]] = a[3]
+            elif opcode == 25:
+                kinds[a[0]] = "storage image" if a[6] == 2 else "image"
+            elif opcode == 27:
+                kinds[a[0]] = "sampled image"
+            elif opcode == 30:
+                kinds[a[0]] = "struct"
+            elif opcode in (28, 29):
+                arrays[a[0]] = a[1]
+            elif opcode == 32:
+                pointers[a[0]] = a[2]
+            elif opcode == 59:
+                variables.append((a[0], a[1], a[2]))
+        # glslang gives a struct used under two layouts two types of one name; only one of them has offsets.
+        self.structs = {names.get(i, ""): [(member_names.get(i, {}).get(k, ""), offset) for k, offset in sorted(members.items())]
+                        for i, members in offsets.items()}
+        self.strides = {names.get(element, ""): decorations.get(array, {}).get(6) for array, element in arrays.items()
+                        if 6 in decorations.get(array, {}) and element in offsets}
+        self.resources = {(d.get(34, 0), d[33]): "storage buffer" if storage == 12 else kinds.get(pointers.get(pointer, 0), "?")
+                          for pointer, variable, storage in variables if 33 in (d := decorations.get(variable, {}))}
+
+    @staticmethod
+    def _text(words: tuple[int, ...]) -> str:
+        return struct.pack(f"<{len(words)}I", *words).split(b"\0", 1)[0].decode("utf-8", "replace")
 
 
 def run(command: list[str], cwd: Path) -> tuple[int, str]:
@@ -519,28 +634,55 @@ def check_manifest(root: Path, report: Reporter) -> list[Path]:
                  f"Ids: {ids}")
     paths: list[Path] = []
     for element in shaders:
-        raw = element.get("Path") or ""
+        raw, name = element.get("Path") or "", element.get("Id")
         posix = PurePosixPath(raw)
         target = (root / raw).resolve() if raw else root
-        description = f"<Shader Id={element.get('Id')!r} Path={raw!r}>"
+        description = f"<Shader Id={name!r} Path={raw!r}>"
         if not raw or "\\" in raw or posix.is_absolute() or ".." in posix.parts:
             report.fail(f"{description}: path is relative and uses forward slashes", "fix the Path attribute")
-            continue
-        if not target.is_relative_to(root.resolve()) or not target.is_file():
+        elif not target.is_relative_to(root.resolve()) or not target.is_file():
             report.fail(f"{description}: file exists", f"missing {raw}")
-            continue
-        if posix.suffix not in (".vert", ".frag", ".comp"):
+        elif posix.suffix not in STAGES:
             report.fail(f"{description}: extension is .vert, .frag or .comp",
                         "KSA picks the stage from the extension (ShaderModuleUtils.ShaderStageFromFileExtension)")
-            continue
-        report.check(True, f"{description}: exists, stage {posix.suffix[1:]}")
-        paths.append(root / raw)
-    names = {path.name for path in paths}
-    for required in REQUIRED_STAGES:
-        if required not in names:
-            report.fail(f"{SHADER_MANIFEST} declares {SHADER_DIR}/{required}",
-                        f"the renderer needs all {len(REQUIRED_STAGES)} stages")
+        else:
+            expected = f"SkyFawkes_{posix.stem}_{STAGES[posix.suffix]}"
+            report.check(name == expected, f"{description}: exists, and its Id names file and stage", f"expected {expected}")
+            paths.append(root / raw)
+    files = {path for path in (root / SHADER_DIR).glob("*.*") if path.suffix in STAGES}
+    report.check(files == set(paths), f"every one of the {len(files)} shaders in {SHADER_DIR}/ is declared",
+                 f"not declared: {sorted(path.name for path in files - set(paths))}")
     return paths
+
+
+def check_renderer_list(root: Path, entries: list[Path], report: Reporter) -> None:
+    """PlasmaRenderer.ShaderIds is indexed by its enums: compute passes in order, then two shaders for every draw."""
+    code = read_code(root / RESOURCES_CS)
+    raw = strip_c_comments((root / RESOURCES_CS).read_text(encoding="utf-8"))
+    block = re.search(r"\bShaderIds\s*=\s*\[(.*?)\]", raw, re.DOTALL)
+    listed = re.findall(r'"([^"]+)"', block.group(1)) if block else []
+    enums = {name: [item.strip() for item in body.split(",") if item.strip()]
+             for name, body in re.findall(r"\benum\s+(\w+)\s*\{([^}]*)\}", code)}
+    passes, draws = enums.get("Pass", [])[:-1], enums.get("Draws", [])[:-1]  # the last of each is its count
+    declared = {f"SkyFawkes_{path.stem}_{STAGES[path.suffix]}" for path in entries}
+    report.check(bool(listed) and set(listed) == declared and len(listed) == len(declared),
+                 f"PlasmaRenderer.ShaderIds lists exactly the {len(declared)} shaders of the manifest",
+                 f"only in C#: {sorted(set(listed) - declared)}; only in the manifest: {sorted(declared - set(listed))}")
+    problems = []
+    if len(listed) != len(passes) + 2 * len(draws):
+        problems.append(f"{len(listed)} ids for {len(passes)} passes and {len(draws)} draws")
+    for name, shader in zip(passes, listed):
+        if shader != f"SkyFawkes_Gas{name}_Comp":
+            problems.append(f"Pass.{name} would run {shader}")
+    for i, name in enumerate(draws):
+        pair = listed[len(passes) + 2 * i:len(passes) + 2 * i + 2]
+        stem = pair[0].removesuffix("_Vert").removeprefix("SkyFawkes_") if pair else "?"
+        if len(pair) != 2 or pair[1] != f"SkyFawkes_{stem}_Frag" or not pair[0].endswith("_Vert") \
+                or name.rstrip("s") not in stem:
+            problems.append(f"Draws.{name} would use {pair}")
+    report.check(bool(passes) and bool(draws) and not problems,
+                 f"ShaderIds are in the order of Pass ({', '.join(passes)}) and Draws ({', '.join(draws)})",
+                 "\n      ".join(problems))
 
 
 def check_includes(root: Path, entries: list[Path], report: Reporter) -> None:
@@ -591,344 +733,244 @@ def check_includes(root: Path, entries: list[Path], report: Reporter) -> None:
         report.check(not problems, f"{relative}: include rule ({summary})", "\n      ".join(problems))
 
 
-def compile_all(root: Path, entries: list[Path], out: Path, tools: dict[str, Path],
-                report: Reporter) -> dict[tuple[str, str], dict]:
-    reflections: dict[tuple[str, str], dict] = {}
-    for path in entries:
-        relative = path.relative_to(root).as_posix()
-        for variant, defines in VARIANTS:
-            suffix = "" if variant == "default" else ".rq"
-            spv = out / f"{path.name}{suffix}.spv"
-            for stale in (spv, spv.with_suffix(".json")):
-                if stale.exists():
-                    stale.unlink()
-            code, output = run([str(tools["glslc"]), "--target-env=vulkan1.4", "--target-spv=spv1.6", "-Werror",
-                                *defines, "-o", str(spv), str(path.resolve())], cwd=out)
-            if not report.check(code == 0 and spv.is_file(), f"{relative} [{variant}]: glslc (Vulkan 1.4, "
-                                f"SPIR-V 1.6, -Werror, no include path)", indent(output)):
-                continue
-            code, output = run([str(tools["spirv-val"]), "--target-env", "vulkan1.4", str(spv)], cwd=out)
-            if not report.check(code == 0, f"{relative} [{variant}]: spirv-val --target-env vulkan1.4",
-                                indent(output)):
-                continue
-            code, output = run([str(tools["spirv-cross"]), str(spv), "--reflect"], cwd=out)
-            try:
-                if code != 0:
-                    raise ValueError(output)
-                reflection = json.loads(output)
-            except ValueError as exc:
-                report.fail(f"{relative} [{variant}]: spirv-cross --reflect", indent(str(exc)))
-                continue
-            spv.with_suffix(".json").write_text(json.dumps(reflection, indent=2) + "\n", encoding="utf-8")
-            reflections[(path.name, variant)] = reflection
-    return reflections
+def expand(path: Path, seen: set[Path] | None = None) -> str:
+    """A shader's source with its includes in place, without comments."""
+    seen = set() if seen is None else seen
+    if path in seen or not path.is_file():
+        return ""
+    seen.add(path)
+    text = strip_c_comments(path.read_text(encoding="utf-8"))
+    return INCLUDE_DIRECTIVE.sub(lambda m: expand((path.parent / m.group(1).strip('"<>')).resolve(), seen), text)
 
 
-def push_block(reflection: dict) -> tuple[list[dict], str]:
-    blocks = reflection.get("push_constants", [])
-    if len(blocks) != 1:
-        raise CheckError(f"expected exactly one push-constant block, found {len(blocks)}")
-    type_id = blocks[0].get("type")
-    block_type = reflection.get("types", {}).get(type_id)
-    if not block_type:
-        raise CheckError(f"push-constant block type {type_id!r} missing from reflection")
-    return block_type.get("members", []), block_type.get("name", "?")
-
-
-def check_push_constants(reflections: dict[tuple[str, str], dict], entries: list[Path],
-                         push: CsStruct | None, report: Reporter) -> None:
-    layouts: dict[str, tuple] = {}
-    reference_members: list[dict] | None = None  # compared with C#; the expected layout if any stage has it
-    reference_ok = False
-    for path in entries:
-        stage = path.name
-        problems = []
-        for variant, _ in VARIANTS:
-            reflection = reflections.get((stage, variant))
-            if reflection is None:
-                problems.append(f"[{variant}] not compiled")
-                continue
-            try:
-                members, block_name = push_block(reflection)
-                size = max((int(m["offset"]) + glsl_member_size(m) for m in members), default=0)
-            except (CheckError, KeyError, ValueError, TypeError) as exc:
-                problems.append(f"[{variant}] {exc}")
-                continue
-            actual = tuple((m.get("type"), m.get("offset")) for m in members)
-            shape_ok = actual == EXPECTED_PUSH and size == PUSH_SIZE and all(
-                not m.get("array") and not m.get("row_major") and
-                (m.get("type") != "mat4" or m.get("matrix_stride") == 16) for m in members)
-            if not shape_ok:
-                problems.append(f"[{variant}] block {block_name}: {describe_members(members)}, size {size}; expected "
-                                + " ".join(f"{t}@{o}" for t, o in EXPECTED_PUSH)
-                                + f" (column-major, matrix stride 16), size {PUSH_SIZE}")
-            layouts[f"{stage} [{variant}]"] = (block_name, tuple(
-                (m.get("name"), m.get("type"), m.get("offset"), m.get("matrix_stride"), tuple(m.get("array", [])),
-                 bool(m.get("row_major"))) for m in members))
-            if reference_members is None or (shape_ok and not reference_ok):
-                reference_members, reference_ok = members, shape_ok
-        report.check(not problems, f"{stage}: one push-constant block, {PUSH_SIZE} bytes, "
-                     + " ".join(f"{t}@{o}" for t, o in EXPECTED_PUSH) + " (both variants)",
-                     "\n      ".join(problems))
-    distinct = set(layouts.values())
-    report.check(len(layouts) == len(entries) * len(VARIANTS) and len(distinct) == 1,
-                 "push-constant block (name, members, types, offsets) is identical in every stage and variant",
-                 "\n      ".join(f"{key}: {value}" for key, value in layouts.items()))
-
-    if push is None:
-        return
-    problems = []
-    if push.layout != "Sequential":
-        problems.append(f"StructLayout is {push.layout}, expected LayoutKind.Sequential")
-    byte_size = push.constants.get("ByteSize")
-    field_bytes = push.fields[-1].end if push.fields else 0
-    if byte_size != PUSH_SIZE:
-        problems.append(f"ByteSize = {byte_size}, expected {PUSH_SIZE}")
-    if push.declared_size != byte_size:
-        problems.append(f"[StructLayout(Size = ...)] is {push.declared_size}, expected ByteSize ({byte_size})")
-    if field_bytes != PUSH_SIZE or push.size != PUSH_SIZE:
-        problems.append(f"fields end at byte {field_bytes} (struct size {push.size}), expected {PUSH_SIZE}")
-    report.check(not problems, f"C# PlasmaPush ({PUSH_CS}): Sequential, ByteSize = Size = {PUSH_SIZE}, fields fill "
-                 f"{PUSH_SIZE} bytes", "\n      ".join(problems))
-
-    if reference_members is None:
-        report.fail("C# PlasmaPush fields match the GLSL block member by member", "no stage was reflected")
-        return
-    covered: set[str] = set()
-    for member in reference_members:
-        if member.get("type") not in GLSL_TYPES:
-            report.fail(f"GLSL {member.get('type')} {member.get('name')} has a C# counterpart", "unsupported GLSL type")
-            continue
-        start, size = int(member["offset"]), glsl_member_size(member)
-        kind, components, _ = GLSL_TYPES[member["type"]]
-        fields = [f for f in push.fields if start <= f.offset < start + size]
-        covered.update(f.name for f in fields)
-        contiguous = all(a.end == b.offset for a, b in zip(fields, fields[1:]))
-        ok = bool(fields) and fields[0].offset == start and fields[-1].end == start + size and contiguous \
-            and all(f.kind == kind for f in fields) and sum(f.components for f in fields) == components
-        description = f"GLSL {member['type']} {member.get('name')} @{start} == C# " + (
-            ", ".join(f"{f.type_name} {f.name}" for f in fields) or "nothing") + (f" @{fields[0].offset}" if fields else "")
-        report.check(ok, description, f"C# fields over bytes {start}..{start + size - 1}: {fields or 'none'}; expected "
-                     f"{components} {'float' if kind == 'f' else 'uint' if kind == 'u' else 'int'} component(s)")
-    leftover = [f for f in push.fields if f.name not in covered]
-    if leftover:
-        report.fail("every C# PlasmaPush field lies inside a GLSL block member", f"outside the block: {leftover}")
-
-
-def cs_vertex_attributes(vertex: CsStruct) -> list[tuple[int, str, str]]:
-    """Group C# fields into vertex attributes: VectorN -> vecN (SFLOAT), four bytes -> vec4 (UNORM)."""
-    attributes: list[tuple[int, str, str]] = []
-    pending: list[CsField] = []
-    for field in vertex.fields:
-        if field.kind == "b":
-            pending.append(field)
-            if len(pending) == 4:
-                attributes.append((pending[0].offset, "vec4", "R8G8B8A8_UNORM " + "/".join(f.name for f in pending)))
-                pending = []
-            continue
-        if pending:
-            raise CheckError(f"{len(pending)} byte field(s) before {field.name} do not form a 4-byte attribute")
-        if field.kind != "f" or field.components not in FLOAT_VECTORS:
-            raise CheckError(f"{field.name} ({field.type_name}) is not a float vector attribute")
-        attributes.append((field.offset, FLOAT_VECTORS[field.components], f"R32G32B32_SFLOAT {field.name}"
-                           if field.components == 3 else f"{field.type_name} {field.name}"))
-    if pending:
-        raise CheckError(f"{len(pending)} trailing byte field(s) do not form a 4-byte attribute")
-    return attributes
-
-
-def interface(reflection: dict, key: str) -> list[tuple[int, str, tuple]]:
-    return sorted((int(item.get("location", -1)), item.get("type"), tuple(item.get("array", [])))
-                  for item in reflection.get(key, []))
-
-
-def show(items: list[tuple[int, str, tuple]]) -> str:
-    return "[" + ", ".join(f"loc{location} {glsl_type}" + (f"[{','.join(map(str, array))}]" if array else "")
-                           for location, glsl_type, array in items) + "]"
-
-
-def check_interfaces(reflections: dict[tuple[str, str], dict], vertex: CsStruct | None, report: Reporter) -> None:
-    def each_variant(stage: str, test) -> list[str]:
-        problems = []
-        for variant, _ in VARIANTS:
-            reflection = reflections.get((stage, variant))
-            if reflection is None:
-                problems.append(f"[{variant}] not compiled")
-                continue
-            problem = test(reflection)
-            if problem:
-                problems.append(f"[{variant}] {problem}")
-        return problems
-
-    expected = [(location, glsl_type, ()) for location, glsl_type in EXPECTED_SHEATH_INPUTS]
-    problems = each_variant(SHEATH_VERT, lambda r: None if interface(r, "inputs") == expected
-                            else f"inputs {show(interface(r, 'inputs'))}")
-    report.check(not problems, f"{SHEATH_VERT}: vertex inputs are locations 0..3 = "
-                 + ", ".join(t for _, t in EXPECTED_SHEATH_INPUTS) + " (both variants)", "\n      ".join(problems))
-    # The spark and streamer draws bind the same PlasmaVertex stream, at instance rate: one emitter or root vertex
-    # per instance.
-    for instanced_vert, _ in INSTANCED_PAIRS:
-        problems = each_variant(instanced_vert, lambda r: None if interface(r, "inputs") == expected
-                                else f"inputs {show(interface(r, 'inputs'))}")
-        report.check(not problems, f"{instanced_vert}: vertex inputs are the sheath's, locations 0..3 = "
-                     + ", ".join(t for _, t in EXPECTED_SHEATH_INPUTS) + " (both variants)", "\n      ".join(problems))
-
-    if vertex is not None:
-        problems = []
+def check_structs(root: Path, report: Reporter) -> dict[str, list[GlslMember]]:
+    layouts: dict[str, list[GlslMember]] = {}
+    for name, kind, file in SHARED_STRUCTS:
         try:
-            attributes = cs_vertex_attributes(vertex)
-        except CheckError as exc:
-            attributes = []
-            problems.append(str(exc))
-        size_constant = vertex.constants.get("SizeInBytes")
-        if vertex.size != VERTEX_SIZE or size_constant != VERTEX_SIZE:
-            problems.append(f"struct size {vertex.size}, SizeInBytes {size_constant}; expected {VERTEX_SIZE}")
-        if attributes and [(i, t) for i, (_, t, _) in enumerate(attributes)] != list(EXPECTED_SHEATH_INPUTS):
-            problems.append("C# fields give " + ", ".join(f"loc{i} {t}" for i, (_, t, _) in enumerate(attributes))
-                            + "; expected " + ", ".join(f"loc{i} {t}" for i, t in EXPECTED_SHEATH_INPUTS))
-        offsets = [vertex.constants[name] for name in vertex.constant_order if name.endswith("Offset")]
-        if offsets and offsets != [offset for offset, _, _ in attributes]:
-            problems.append(f"*Offset constants {offsets} differ from the field offsets "
-                            f"{[offset for offset, _, _ in attributes]}")
-        report.check(not problems, f"C# PlasmaVertex ({VERTEX_CS}) is {VERTEX_SIZE} bytes, its *Offset constants "
-                     f"match its fields, and the fields give {SHEATH_VERT}'s inputs: "
-                     + "; ".join(f"loc{i} {t} @{o} ({what})" for i, (o, t, what) in enumerate(attributes)),
-                     "\n      ".join(problems))
-
-    problems = each_variant(WAKE_VERT, lambda r: None if not r.get("inputs") else f"inputs {show(interface(r, 'inputs'))}")
-    report.check(not problems, f"{WAKE_VERT}: no vertex inputs (lattice generated from gl_VertexIndex)",
-                 "\n      ".join(problems))
-
-    fragment_inputs = {variant: interface(reflections[(PLASMA_FRAG, variant)], "inputs")
-                       for variant, _ in VARIANTS if (PLASMA_FRAG, variant) in reflections}
-    for stage in (SHEATH_VERT, WAKE_VERT):
-        problems = each_variant(stage, lambda r: (
-            "Plasma.frag not compiled" if not fragment_inputs else
-            None if all(interface(r, "outputs") == inputs for inputs in fragment_inputs.values())
-            else f"outputs {show(interface(r, 'outputs'))} vs {PLASMA_FRAG} inputs {show(next(iter(fragment_inputs.values())))}"))
-        shown = next(iter(fragment_inputs.values()), [])
-        report.check(not problems and bool(shown), f"{stage} outputs == {PLASMA_FRAG} inputs by location and type: "
-                     + ", ".join(f"loc{location} {glsl_type}" for location, glsl_type, _ in shown),
-                     "\n      ".join(problems))
-
-    for pair_vert, pair_frag in INSTANCED_PAIRS:
-        pair_inputs = {variant: interface(reflections[(pair_frag, variant)], "inputs")
-                       for variant, _ in VARIANTS if (pair_frag, variant) in reflections}
-        problems = each_variant(pair_vert, lambda r, pair_frag=pair_frag, pair_inputs=pair_inputs: (
-            f"{pair_frag} not compiled" if not pair_inputs else
-            None if all(interface(r, "outputs") == inputs for inputs in pair_inputs.values())
-            else f"outputs {show(interface(r, 'outputs'))} vs {pair_frag} inputs {show(next(iter(pair_inputs.values())))}"))
-        shown = next(iter(pair_inputs.values()), [])
-        report.check(not problems and bool(shown), f"{pair_vert} outputs == {pair_frag} inputs by location and type: "
-                     + ", ".join(f"loc{location} {glsl_type}" for location, glsl_type, _ in shown),
-                     "\n      ".join(problems))
-
-    for stage in (PLASMA_FRAG, SPARK_FRAG, STREAMER_FRAG):
-        problems = each_variant(stage, lambda r: None if interface(r, "outputs") == [(0, "vec4", ())]
-                                else f"outputs {show(interface(r, 'outputs'))}")
-        report.check(not problems, f"{stage}: one colour output, location 0 vec4 (both variants)",
-                     "\n      ".join(problems))
-
-
-def check_no_descriptors(reflections: dict[tuple[str, str], dict], report: Reporter) -> None:
-    used = [f"{stage} [{variant}]: {key} {[item.get('name') for item in reflection[key]]}"
-            for (stage, variant), reflection in sorted(reflections.items())
-            for key in DESCRIPTOR_KEYS if reflection.get(key)]
-    report.check(bool(reflections) and not used, "no stage uses descriptor-set resources (the pipeline layout has "
-                 "only the push-constant range)", "\n      ".join(used) or "nothing was reflected")
-
-
-def check_constants(root: Path, report: Reporter) -> None:
-    try:
-        ints, vectors, expressions = glsl_constants(root / CORE_GLSL)
-    except (CheckError, OSError, UnicodeDecodeError) as exc:
-        report.fail(f"{CORE_GLSL}: constants readable", str(exc))
-        return
-    try:
-        segments, rings = ints["SF_WAKE_SEGMENTS"], ints["SF_WAKE_RINGS"]
-        glsl_count = segments * rings * 6
-        cs_count = cs_const(root / PUSH_BUILDER_CS, "PlasmaPushBuilder", "WakeVertexCount")
-        problems = [] if glsl_count == cs_count else [f"GLSL {segments} * {rings} * 6 = {glsl_count}, C# {cs_count}"]
-        if "SF_WAKE_VERTEX_COUNT" in ints and ints["SF_WAKE_VERTEX_COUNT"] != glsl_count:
-            problems.append(f"SF_WAKE_VERTEX_COUNT = {expressions['SF_WAKE_VERTEX_COUNT']} = "
-                            f"{ints['SF_WAKE_VERTEX_COUNT']}, not SF_WAKE_SEGMENTS * SF_WAKE_RINGS * 6")
-        report.check(not problems, f"SF_WAKE_SEGMENTS * SF_WAKE_RINGS * 6 = {segments} * {rings} * 6 = {glsl_count} "
-                     f"== PlasmaPushBuilder.WakeVertexCount ({cs_count})", "\n      ".join(problems))
-        # The wake draw is indexed: the vertex stage is handed a lattice point, the C# side builds the index buffer.
-        glsl_points = segments * (rings + 1)
-        cs_points = cs_const(root / PUSH_BUILDER_CS, "PlasmaPushBuilder", "WakePointCount")
-        problems = [] if glsl_points == cs_points else [f"GLSL {segments} * ({rings} + 1) = {glsl_points}, C# {cs_points}"]
-        if ints.get("SF_WAKE_POINT_COUNT") != glsl_points:
-            problems.append(f"SF_WAKE_POINT_COUNT = {expressions.get('SF_WAKE_POINT_COUNT')} = "
-                            f"{ints.get('SF_WAKE_POINT_COUNT')}, not SF_WAKE_SEGMENTS * (SF_WAKE_RINGS + 1)")
-        for cs_name, glsl_value in (("WakeSegments", segments), ("WakeRings", rings)):
-            cs_value = cs_const(root / PUSH_BUILDER_CS, "PlasmaPushBuilder", cs_name)
-            if cs_value != glsl_value:
-                problems.append(f"PlasmaPushBuilder.{cs_name} = {cs_value}, GLSL {glsl_value}")
-        report.check(not problems, f"SF_WAKE_POINT_COUNT = {segments} * ({rings} + 1) = {glsl_points} "
-                     f"== PlasmaPushBuilder.WakePointCount ({cs_points}); WakeSegments and WakeRings agree",
-                     "\n      ".join(problems))
-    except KeyError as exc:
-        report.fail(f"{CORE_GLSL} defines SF_WAKE_SEGMENTS and SF_WAKE_RINGS", f"missing {exc}")
-    except (CheckError, OSError, UnicodeDecodeError) as exc:
-        report.fail("wake vertex count agrees between GLSL and C#", str(exc))
-    for glsl_name, cs_name in (("SF_FRAME_A", "ReferenceA"), ("SF_FRAME_B", "ReferenceB")):
-        try:
-            glsl_value = vectors[glsl_name]
-            cs_value = cs_vector3(root / FLOW_FRAME_CS, "FlowFrame", cs_name)
-            shown = "(" + ", ".join(f"{value:.7g}" for value in glsl_value) + ")"
-            report.check(glsl_value == cs_value, f"{glsl_name} {shown} == FlowFrame.{cs_name} (as float32)",
-                         f"C# has ({', '.join(f'{value:.7g}' for value in cs_value)}): the CPU and GPU flow frames "
-                         "would disagree")
-        except KeyError:
-            report.fail(f"{CORE_GLSL} defines {glsl_name} as 'const vec3 {glsl_name} = vec3(...)'")
+            members, size = glsl_members(strip_c_comments((root / file).read_text(encoding="utf-8")), name, kind)
+            other = parse_cs_struct(root / PUSH_CS, name)
         except (CheckError, OSError, UnicodeDecodeError) as exc:
-            report.fail(f"{glsl_name} agrees with FlowFrame.{cs_name}", str(exc))
+            report.fail(f"{name} readable from {PUSH_CS} and {file}", str(exc))
+            continue
+        layouts[name] = members
+        problems, covered = [], set()
+        for member in members:
+            start, end = member.offset, member.offset + member.size
+            fields = [f for f in other.fields if start <= f.offset < end]
+            covered.update(f.name for f in fields)
+            stem = member.name.rstrip("s").lower()  # otherCells is OtherCellsX, OtherCellsY, OtherCellsZ; dims DimX...
+            if not fields or fields[0].offset != start or fields[-1].end != end \
+                    or any(a.end != b.offset for a, b in zip(fields, fields[1:])) \
+                    or any(f.kind != member.kind or not f.name.lower().startswith(stem) for f in fields) \
+                    or sum(f.components for f in fields) != member.components:
+                problems.append(f"{member.type_name} {member.name} at {start}: C# has {fields or 'nothing'} there")
+        problems += [f"C# {f} is in no GLSL member" for f in other.fields if f.name not in covered]
+        if other.layout != "Sequential":
+            problems.append(f"StructLayout is {other.layout}, not Sequential")
+        if other.size != size:
+            problems.append(f"C# has {other.size} bytes, GLSL {size}")
+        report.check(not problems, f"{name}: C# and GLSL agree on its {len(members)} members, their names, types and "
+                     f"offsets, and its {size} bytes", "\n      ".join(problems))
+        if kind == "push":
+            report.check(size <= MAX_PUSH_SIZE, f"{name}: no larger than {MAX_PUSH_SIZE} bytes of push constants", f"{size}")
+    return layouts
+
+
+def check_shared_values(root: Path, report: Reporter) -> None:
+    sources = {path.name: strip_c_comments(path.read_text(encoding="utf-8")) for path in (root / SHADER_DIR).rglob("*.*")}
+    push, box, resources, draw = (cs_constants(read_code(root / file)) for file in (PUSH_CS, BOX_CS, RESOURCES_CS, DRAW_CS))
+    points = cs_constants(read_code(root / TUNING_CS)).get("SurfacePoints", 0)
+    gas = glsl_constants(sources["Gas.glsl"])
+    for name in ("Fresh", "Count"):
+        report.check(gas.get(f"GAS_{name.upper()}") == push.get(name) is not None, f"GAS_{name.upper()} == GasPush.{name} ({push.get(name)})",
+                     f"GLSL {gas.get(f'GAS_{name.upper()}')}")
+
+    segments = glsl_constants(sources["Streamer.vert"]).get("SEGMENTS", 0)
+    report.check(0 < 6 * segments == draw.get("StreamerVertices"), f"Streamer.vert: {segments} quads of 6 vertices == StreamerVertices",
+                 f"C# {draw.get('StreamerVertices')}")
+    for file, constant in (("Spark.vert", "SparkVertices"), ("Glow.vert", "BoxVertices")):
+        match = re.search(r"\bcorners\[(\d+)\]", sources[file])
+        count = int(match.group(1)) if match else 0
+        report.check(0 < count == draw.get(constant), f"{file}: corners[{count}] == {constant}", f"C# {draw.get(constant)}")
+
+    stats = re.search(r"\bbuffer\s+StatsBuffer\s*\{([^}]*)\}", sources["Gas.glsl"])
+    words = len(re.findall(r"\buint\s+\w+\s*;", stats.group(1))) if stats else 0
+    report.check(0 < words <= box.get("StatisticsWords", 0), f"StatsBuffer: {words} counters fit GasBox.StatisticsWords ({box.get('StatisticsWords')})")
+
+    # The group counts in PlasmaRenderer.Compute.cs divide by these.
+    groups = {name: tuple(int(n) for n in re.findall(r"\blocal_size_[xyz]\s*=\s*(\d+)", text)) for name, text in sources.items() if name.endswith(".comp")}
+    wrong = {name: size for name, size in groups.items() if size != ((64,) if name == "GasEmitters.comp" else (4, 4, 4))}
+    report.check(not wrong, f"{len(groups)} compute shaders: groups of 4 x 4 x 4 cells, the emitters' of 64 points", f"{wrong}")
+    report.check(points > 0 and points % 64 == 0, f"LookTuning.SurfacePoints ({points}) fills whole groups of 64")
+    noise = resources.get("NoiseCells", 0)
+    finest = max((int(period) for period in re.findall(r"\bNoise\(at, (\d+)", sources["GasNoise.comp"])), default=0)
+    report.check(noise % 4 == 0 and 0 < 2 * finest <= noise, f"the noise block ({noise} cells) fills whole groups and has 2 cells for each of its {finest} finest features")
+    tiers = re.search(r"\bTiers\s*=>\s*\[([^\]]*)\]", read_code(root / PLANNER_CS))
+    sizes = [int(n) for n in tiers.group(1).split(",")] if tiers else []
+    report.check(bool(sizes) and all(n % 16 == 0 for n in sizes), f"every box size ({', '.join(map(str, sizes))}) fills whole groups of cells and of bricks")
+
+
+BINDING = re.compile(r"layout\s*\(([^)]*\bbinding\s*=\s*\d+[^)]*)\)\s*([^;{]*)")
+
+
+def layout_kinds(code: str, name: str) -> dict[int, str]:
+    """The bindings KSA's Utils.BuildDescriptorSetLayout makes of `new Utils.BindingCounts { ... }`: storage images
+    first, then sampled images, then storage buffers."""
+    match = re.search(rf"\b{name}\s*(?:=>|=)\s*new(?:\s+Utils\.BindingCounts)?\s*\(\s*\)\s*\{{([^}}]*)\}}", code)
+    if not match:
+        raise CheckError(f"cannot find the binding counts {name}")
+    counts = {key: int(value) for key, value in re.findall(r"(\w+)\s*=\s*(\d+)", match.group(1))}
+    unknown = set(counts) - {"StorageImages", "ImageSamplers", "StorageBuffers"}
+    if unknown:
+        raise CheckError(f"{name}: this checker does not know {sorted(unknown)}")
+    kinds = ["storage image"] * counts.get("StorageImages", 0) + ["sampled image"] * counts.get("ImageSamplers", 0) \
+        + ["storage buffer"] * counts.get("StorageBuffers", 0)
+    return dict(enumerate(kinds))
+
+
+def expected_bindings(root: Path) -> dict[str, dict[tuple[int, int], str]]:
+    """Set and binding -> kind, for every shader by its file's stem."""
+    box, resources = read_code(root / BOX_CS), read_code(root / RESOURCES_CS)
+    sets = {"box": layout_kinds(box, "ComputeBindings"), "draw": layout_kinds(box, "DrawBindings"),
+            "view": layout_kinds(resources, "ViewBindings"), "noise": {0: "storage image"},
+            "voxels": {i: "storage buffer" for i in range(VOXEL_BUFFERS)}}
+    result = {}
+    for path in (root / SHADER_DIR).glob("*.*"):
+        if path.suffix == ".comp":
+            used = ["noise"] if path.stem == "GasNoise" else ["box"] + ([SECOND_SETS[path.stem]] if path.stem in SECOND_SETS else [])
+        else:
+            used = ["view", "draw"]
+        result[path.name] = {(s, binding): kind for s, name in enumerate(used) for binding, kind in sets[name].items()}
+    return result
+
+
+def check_bindings(root: Path, entries: list[Path], expected: dict, report: Reporter) -> None:
+    box, resources = read_code(root / BOX_CS), read_code(root / RESOURCES_CS)
+    problems, count = [], 0
+    for path in entries:
+        seen: dict[tuple[int, int], str] = {}
+        for qualifiers, rest in BINDING.findall(expand(path.resolve())):
+            numbers = {key: int(value) for key, value in re.findall(r"\b(set|binding)\s*=\s*(\d+)", qualifiers)}
+            key = (numbers.get("set", 0), numbers["binding"])
+            kind = "storage buffer" if re.search(r"\bbuffer\b", rest) else "sampled image" if "sampler" in rest else "storage image" if "image" in rest else "?"
+            count += 1
+            where = f"{path.name}: set {key[0]} binding {key[1]} ({rest.strip()})"
+            if key in seen:
+                problems.append(f"{where} is declared twice")
+            seen[key] = kind
+            if expected[path.name].get(key) != kind:
+                problems.append(f"{where}: the layout has {expected[path.name].get(key, 'nothing')} there")
+            if kind == "storage image":
+                image_format = next((IMAGE_FORMATS[q.strip()] for q in qualifiers.split(",") if q.strip() in IMAGE_FORMATS), None)
+                if image_format is None or f"VkFormat.{image_format}" not in (resources if path.stem == "GasNoise" else box):
+                    problems.append(f"{where}: no image of its format is made in C#")
+            if "fractions" in rest.lower() and key != (1, VOXEL_FRACTIONS_BINDING):
+                problems.append(f"{where}: the voxelizer's open fractions are binding {VOXEL_FRACTIONS_BINDING}")
+    report.check(count > 0 and not problems, f"{count} descriptor bindings of {len(entries)} shaders are of the kind their set layouts have, "
+                 "and the images of the format C# makes", "\n      ".join(problems))
+
+
+def check_voxelizer(root: Path, report: Reporter) -> None:
+    """The binding and cell order of the game's own voxels, where a copy of its shaders is at hand."""
+    places = [root.parents[2] / "ksa-game-assemblies" / "current" / "Content"] if len(root.parents) > 2 else []
+    if os.environ.get("KSA_DLL_DIR"):
+        places.insert(0, Path(os.environ["KSA_DLL_DIR"]).parent / "Content")
+    folder = next((p / "Core/Shaders/Aero/Voxelization" for p in places if (p / "Core/Shaders/Aero/Voxelization").is_dir()), None)
+    if folder is None:
+        print("INFO: no copy of the game's shaders; its voxel layout is not compared")
+        return
+    text = "\n".join(strip_c_comments(path.read_text(encoding="utf-8")) for path in sorted(folder.glob("*.glsl")))
+    binding = re.search(r"\bAERO_VOXEL_FRACTIONS_BINDING\s*=?\s*(\d+)", text)
+    flat = re.sub(r"\s+", " ", text)
+    report.check(binding is not None and int(binding.group(1)) == VOXEL_FRACTIONS_BINDING
+                 and "(cell.z * volume.cells.y + cell.y) * volume.cells.x + cell.x" in flat,
+                 f"KSA's voxelizer: open fractions at binding {VOXEL_FRACTIONS_BINDING}, cells numbered along x, then y, then z",
+                 f"binding {binding.group(1) if binding else 'not found'}, or AeroVoxelCellIndex changed ({folder})")
+
+
+VARYING = re.compile(r"layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*((?:(?:flat|centroid|smooth|noperspective|sample)\s+)*)(in|out)\s+"
+                     r"((?:(?:flat|centroid|highp|mediump)\s+)*)(\w+)\s+(\w+)\s*;")
+
+
+def varyings(text: str, direction: str) -> dict[int, tuple[str, str, set[str]]]:
+    return {int(location): (kind, name, set((before + after).split()))
+            for location, before, way, after, kind, name in VARYING.findall(text) if way == direction}
+
+
+def check_varyings(root: Path, entries: list[Path], report: Reporter) -> None:
+    stems = sorted({path.stem for path in entries if path.suffix == ".vert"})
+    fragments = sorted({path.stem for path in entries if path.suffix == ".frag"})
+    report.check(bool(stems) and stems == fragments, f"every draw has both stages ({', '.join(stems)})", f".vert {stems}, .frag {fragments}")
+    resources = read_code(root / RESOURCES_CS)
+    for stem in (s for s in stems if s in fragments):
+        vert, frag = (expand((root / SHADER_DIR / (stem + suffix)).resolve()) for suffix in (".vert", ".frag"))
+        out, into = varyings(vert, "out"), varyings(frag, "in")
+        shown = ", ".join(f"{location} {kind} {name}" for location, (kind, name, _) in sorted(into.items())) or "nothing"
+        report.check({k: v[:2] for k, v in out.items()} == {k: v[:2] for k, v in into.items()},
+                     f"{stem}: the vertex shader hands over what the fragment shader takes ({shown})", f".vert {out}; .frag {into}")
+        loose = [name for kind, name, how in into.values() if not how & {"flat", "centroid"}]
+        if stem in SINGLE_SAMPLE_DRAWS:
+            report.check(re.search(rf"BuildDraw\(renderer, Draws\.{stem}, \w+, VkSampleCountFlags\._1Bit\)", resources) is not None,
+                         f"{stem}: drawn into a target of one sample a pixel, so its values need no `centroid`", "its pipeline has another sample count")
+        else:
+            report.check(not loose, f"{stem}: every value is `centroid` or `flat`", f"plain: {', '.join(loose)}")
+        whole = [name for kind, name, how in into.values() if kind.startswith(("i", "u")) and "flat" not in how]
+        report.check(not whole and not varyings(vert, "in") and {k: v[0] for k, v in varyings(frag, "out").items()} == {0: "vec4"},
+                     f"{stem}: no vertex input, one colour output at location 0, integers flat",
+                     f"inputs {varyings(vert, 'in')}, outputs {varyings(frag, 'out')}, integers not flat {whole}")
+
+
+def check_compiled(root: Path, entries: list[Path], expected: dict, layouts: dict[str, list[GlslMember]], compiler: Compiler,
+                   report: Reporter) -> None:
+    out = root / "artifacts" / "spv"
     try:
-        spark_ints, _, _ = glsl_constants(root / SPARKS_GLSL)
-        glsl_count = spark_ints["SF_SPARK_VERTEX_COUNT"]
-        cs_count = cs_const(root / PUSH_BUILDER_CS, "PlasmaPushBuilder", "SparkVertexCount")
-        quads = spark_ints["SF_SPARK_QUADS"]
-        report.check(glsl_count == cs_count == 6 * quads, f"SF_SPARK_VERTEX_COUNT ({glsl_count}) == PlasmaPushBuilder."
-                     f"SparkVertexCount ({cs_count}) == 6 * SF_SPARK_QUADS ({quads} quads of two triangles)",
-                     "the spark vertex stage builds its quads from gl_VertexIndex, six vertices each")
-    except KeyError:
-        report.fail(f"{SPARKS_GLSL} defines 'const int SF_SPARK_VERTEX_COUNT'")
-    except (CheckError, OSError, UnicodeDecodeError) as exc:
-        report.fail("spark vertex count agrees between GLSL and C#", str(exc))
-    try:
-        streamer_ints, _, _ = glsl_constants(root / STREAMERS_GLSL)
-        glsl_count = streamer_ints["SF_STREAMER_VERTEX_COUNT"]
-        cs_count = cs_const(root / PUSH_BUILDER_CS, "PlasmaPushBuilder", "StreamerVertexCount")
-        segments = streamer_ints["SF_STREAMER_SEGMENTS"]
-        report.check(glsl_count == cs_count == 6 * segments, f"SF_STREAMER_VERTEX_COUNT ({glsl_count}) == "
-                     f"PlasmaPushBuilder.StreamerVertexCount ({cs_count}) == 6 * SF_STREAMER_SEGMENTS ({segments} quads "
-                     "of two triangles)",
-                     "the streamer vertex stage builds its ribbon from gl_VertexIndex, six vertices per quad")
-    except KeyError:
-        report.fail(f"{STREAMERS_GLSL} defines 'const int SF_STREAMER_VERTEX_COUNT' and 'SF_STREAMER_SEGMENTS'")
-    except (CheckError, OSError, UnicodeDecodeError) as exc:
-        report.fail("streamer vertex count agrees between GLSL and C#", str(exc))
-    # Which surfaces shed at all: the bake decides which roots lie on a wall with the same two cosines.
-    try:
-        glsl_text = strip_c_comments((root / STREAMERS_GLSL).read_text(encoding="utf-8"))
-        cs_text = strip_csharp((root / STREAMER_ROOTS_CS).read_text(encoding="utf-8"))
-        for glsl_name, cs_name in (("SF_STREAMER_FACE_MIN", "WallFrom"), ("SF_STREAMER_FACE_FULL", "WallFull")):
-            glsl_match = re.search(rf"\bconst\s+float\s+{glsl_name}\s*=\s*([-+0-9.eE]+)\s*;", glsl_text)
-            cs_match = re.search(rf"\bconst\s+float\s+{cs_name}\s*=\s*([-+0-9.eE]+)f\s*;", cs_text)
-            if glsl_match is None or cs_match is None:
-                report.fail(f"{glsl_name} ({STREAMERS_GLSL}) and StreamerRoots.{cs_name} are plain float constants")
+        out.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        report.fail(f"create {out}", str(exc))
+        return
+    validator = find_tool("spirv-val")
+    if validator is None:
+        print("INFO: spirv-val is not installed; the SPIR-V is not validated")
+    offsets, bindings, seen = [], [], set()
+    for path in entries:
+        for variant, defines in VARIANTS:
+            label = f"{path.name} [{variant}]"
+            code, message = compiler.compile(path.resolve(), defines)
+            if not report.check(code is not None and not message, f"{label}: compiles without a warning", indent(message)):
+                if code is None:
+                    continue
+            spv = out / f"{path.name}{'' if variant == 'default' else '.rq'}.spv"
+            spv.write_bytes(code)
+            if validator is not None:
+                status, output = run([str(validator), "--target-env", "vulkan1.4", str(spv)], cwd=out)
+                report.check(status == 0, f"{label}: spirv-val --target-env vulkan1.4", indent(output))
+            try:
+                module = Spirv(code)
+            except (CheckError, struct.error, IndexError) as exc:
+                report.fail(f"{label}: SPIR-V readable", str(exc))
                 continue
-            glsl_value, cs_value = float32(float(glsl_match.group(1))), float32(float(cs_match.group(1)))
-            report.check(glsl_value == cs_value, f"{glsl_name} ({glsl_value:.7g}) == StreamerRoots.{cs_name} ({cs_value:.7g})",
-                         "the bake would call a surface a wall that the streamer stage treats differently")
-    except (OSError, UnicodeDecodeError) as exc:
-        report.fail("the streamers' facing limits agree between GLSL and C#", str(exc))
+            for name, members in layouts.items():
+                if name not in module.structs:
+                    continue
+                seen.add(name)
+                wanted = [(m.name, m.offset) for m in members]
+                if module.structs[name] != wanted:
+                    offsets.append(f"{label}: {name} has {module.structs[name]}, the source reads as {wanted}")
+                size = members[-1].offset + members[-1].size
+                if module.strides.get(name) not in (None, size):
+                    offsets.append(f"{label}: an array of {name} has a stride of {module.strides[name]}, C# {size}")
+            for key, kind in module.resources.items():
+                if expected[path.name].get(key) != kind:
+                    bindings.append(f"{label}: set {key[0]} binding {key[1]} is a {kind}, the layout has {expected[path.name].get(key, 'nothing')}")
+    report.check(seen == set(layouts) and not offsets, f"SPIR-V: {', '.join(sorted(seen))} have the offsets worked out from the source",
+                 "\n      ".join(offsets) or f"not found in any shader: {sorted(set(layouts) - seen)}")
+    report.check(not bindings, "SPIR-V: every resource is in its set layout, of the same kind", "\n      ".join(bindings))
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="mod repository root (default: this checkout)")
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="the mod folder (default: this checkout)")
+    parser.add_argument("--shaderc", type=Path, default=None, help="the shaderc_shared library to compile with")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     report = Reporter("check_shaders")
@@ -936,41 +978,30 @@ def main(argv: list[str] | None = None) -> int:
 
     entries = check_manifest(root, report)
     check_includes(root, entries, report)
-
-    push = vertex = None
-    try:
-        push = parse_cs_struct(root / PUSH_CS, "PlasmaPush")
-    except (CheckError, OSError, UnicodeDecodeError) as exc:
-        report.fail(f"C# PlasmaPush readable from {PUSH_CS}", str(exc))
-    try:
-        vertex = parse_cs_struct(root / VERTEX_CS, "PlasmaVertex")
-    except (CheckError, OSError, UnicodeDecodeError) as exc:
-        report.fail(f"C# PlasmaVertex readable from {VERTEX_CS}", str(exc))
-
-    tools = {name: find_tool(name) for name in ("glslc", "spirv-val", "spirv-cross")}
-    missing = [name for name, path in tools.items() if path is None]
-    if missing:
-        report.fail("Vulkan SDK tools found", f"missing {', '.join(missing)}: install the Vulkan SDK and set "
-                    "VULKAN_SDK (or put its bin directory on PATH); compilation and reflection checks skipped")
-    elif entries:
-        report.check(True, "Vulkan SDK tools: " + ", ".join(str(path) for path in tools.values()))
-        out = root / "artifacts" / "spv"
+    layouts = check_structs(root, report)
+    expected: dict[str, dict[tuple[int, int], str]] = {}
+    for name, check in (("the renderer's shader list", lambda: check_renderer_list(root, entries, report)),
+                        ("shared constants", lambda: check_shared_values(root, report)),
+                        ("set layouts", lambda: expected.update(expected_bindings(root))),
+                        ("descriptor bindings", lambda: check_bindings(root, entries, expected, report)),
+                        ("the game's voxel layout", lambda: check_voxelizer(root, report)),
+                        ("stage interfaces", lambda: check_varyings(root, entries, report))):
         try:
-            out.mkdir(parents=True, exist_ok=True)
-        except OSError as exc:
-            report.fail(f"create {out}", str(exc))
+            check()
+        except (CheckError, KeyError, OSError, UnicodeDecodeError) as exc:
+            report.fail(f"{name} readable", f"{type(exc).__name__}: {exc}")
+
+    library = find_shaderc(args.shaderc)
+    if library is None:
+        report.fail("shaderc found", "nothing was compiled: install the Vulkan SDK or KSA, or name the library with --shaderc or $SHADERC_LIBRARY")
+    elif entries and expected:
+        try:
+            compiler = Compiler(library)
+        except (OSError, AttributeError) as exc:
+            report.fail(f"shaderc loads from {library}", str(exc))
             return report.summary()
-        reflections = compile_all(root, entries, out, tools, report)  # type: ignore[arg-type]
-        missing_stages = [f"{path.name} [{variant}]" for path in entries for variant, _ in VARIANTS
-                          if (path.name, variant) not in reflections]
-        if missing_stages:
-            report.fail("push-constant, vertex-input, interface and descriptor checks",
-                        "skipped: not compiled and reflected: " + ", ".join(missing_stages))
-        else:
-            check_push_constants(reflections, entries, push, report)
-            check_interfaces(reflections, vertex, report)
-            check_no_descriptors(reflections, report)
-    check_constants(root, report)
+        print(f"INFO: compiling with {library}")
+        check_compiled(root, entries, expected, layouts, compiler, report)
     return report.summary()
 
 

@@ -53,4 +53,10 @@ public struct PlasmaFrame
     public float SparkBrightness = 1f;
     public float SparkLength = 1f;
     public float SparkSize = 1f;
+
+    /// <summary>How much of the scene the hot layer, and the trail with its streamers, hide: 1 as calibrated.</summary>
+    public float FrontOpacity = 1f, TrailOpacity = 1f;
+
+    /// <summary>Strength and start of the rise in brightness with distance.</summary>
+    public float FarGlow = 1f, FarStart = Physics.LookSettings.DefaultFarStart;
 }

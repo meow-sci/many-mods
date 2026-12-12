@@ -282,6 +282,7 @@ internal sealed partial class ReentryRuntime
         return new JsonObject
         {
             ["craft"] = craft,
+            ["glowing"] = craft.Count(c => (int?)c?["cells"] > 0),
             ["counts"] = counts is null ? null : new JsonObject
             {
                 ["solidCells"] = counts[0],
@@ -352,6 +353,10 @@ internal sealed partial class ReentryRuntime
                     case "sparkBrightness": next.SparkBrightness = value.GetValue<float>(); break;
                     case "sparkLength": next.SparkLength = value.GetValue<float>(); break;
                     case "sparkSize": next.SparkSize = value.GetValue<float>(); break;
+                    case "frontOpacity": next.FrontOpacity = value.GetValue<float>(); break;
+                    case "trailOpacity": next.TrailOpacity = value.GetValue<float>(); break;
+                    case "farGlow": next.FarGlow = value.GetValue<float>(); break;
+                    case "farStart": next.FarStart = value.GetValue<float>(); break;
                     case "resetAdvancedLook": break;
                     case "quality": next.Quality = ParseEnum<PlasmaQuality>(key, value); break;
                     case "castLight": next.CastLight = value.GetValue<bool>(); break;
@@ -397,6 +402,10 @@ internal sealed partial class ReentryRuntime
             ["sparkBrightness"] = _settings.SparkBrightness,
             ["sparkLength"] = _settings.SparkLength,
             ["sparkSize"] = _settings.SparkSize,
+            ["frontOpacity"] = _settings.FrontOpacity,
+            ["trailOpacity"] = _settings.TrailOpacity,
+            ["farGlow"] = _settings.FarGlow,
+            ["farStart"] = _settings.FarStart,
             ["quality"] = _settings.Quality.ToString(),
             ["detail"] = _settings.Detail,
             ["solverSpeed"] = _settings.SolverSpeed,

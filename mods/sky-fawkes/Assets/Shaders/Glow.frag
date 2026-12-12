@@ -24,7 +24,7 @@ vec2 Span(vec3 origin, vec3 inverse_, vec3 low, vec3 high)
     return vec2(max(max(lo.x, lo.y), max(lo.z, 0.0)), min(hi.x, min(hi.y, hi.z)));
 }
 
-void Add(vec3 p, vec4 f, float stride, inout vec3 glow, inout float through)
+void Add(vec3 p, vec4 f, float stride, inout vec3 glow, inout float through, inout float clear)
 {
     float radius = c.size.z;
     // Streaks: noise drawn out along the flow and carried with it. The phase wraps at 32768 radii, a whole number of
@@ -51,6 +51,8 @@ void Add(vec3 p, vec4 f, float stride, inout vec3 glow, inout float through)
     float extinction = (0.10 * layerGlow + 0.03 * after) * (3.0 / max(radius * 0.1, 1.0));
     glow += through * emission * stride;
     through *= exp(-extinction * stride);
+    // What the gas hides of the scene is set apart from its glow, so it can be made denser without a change of light.
+    clear *= exp(-(c.trail.z * layerGlow + c.trail.w * after) * stride);
 }
 
 vec3 Heat(float t)
@@ -101,7 +103,7 @@ void main()
     }
 
     vec3 glow = vec3(0.0);
-    float through = 1.0;
+    float through = 1.0, clear = 1.0;
     float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     bool cabin = c.hull.w > 0.5;
 
@@ -138,7 +140,7 @@ void main()
                 f.xy *= smoothstep(0.5, 1.0, f.w);
             if (f.x + f.y > LEAST_GLOW)
             {
-                Add(p, f, stride, glow, through);
+                Add(p, f, stride, glow, through, clear);
                 if (through < 0.02)
                     break;
             }
@@ -174,6 +176,6 @@ void main()
     // Deep gas rolls off instead of burning out to white, and keeps its hue. Thin gas fades early: the depth of a round
     // body of gas grows steeply from its edge, which would end the glow in a line against the sky.
     float peak = max(glow.r, max(glow.g, glow.b));
-    float level = peak / (peak + THIN_GLOW) * MOST_GLOW / (MOST_GLOW + peak);
-    outColor = vec4(glow * level, (1.0 - through) * level);
+    float thin = peak / (peak + THIN_GLOW);
+    outColor = vec4(glow * (thin * MOST_GLOW / (MOST_GLOW + peak)), (1.0 - clear) * thin);
 }

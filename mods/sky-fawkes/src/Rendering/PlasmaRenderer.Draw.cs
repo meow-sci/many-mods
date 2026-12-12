@@ -19,7 +19,7 @@ internal sealed unsafe partial class PlasmaRenderer
 {
     /// <summary>No streamers while the body's radius covers fewer pixels than this, and all of them from
     /// <see cref="StreamerFullPixels"/> on; in between their number follows the size and the fewer are wider.</summary>
-    private const float StreamerMinPixels = 5f;
+    private const float StreamerMinPixels = DetailPlanner.LeastPixels;
 
     private const float StreamerFullPixels = 60f;
     private const int MinStreamers = 24;
@@ -221,37 +221,44 @@ internal sealed unsafe partial class PlasmaRenderer
             PlasmaFrame frame = item.Frame;
             float radius = MathF.Max(frame.BodyRadius / h, 1f);
             float trail = MathF.Max(frame.TrailLength / h, 1f);
-            float longest = NonNegative(frame.StreamerLength / h);
             float4x4 cellToClip = float4x4.Pack(in cellToEgo) * viewProjection;
             float end = MathF.Max(box.Cells * 2f, place.BackStation + trail);
             var craft = new ViewCraft { Box = box.DrawSet, Distance = Vector3.Distance(cameraCell, new Vector3(0.5f * box.Cells, 0.5f * box.Cells, box.Cells)) * (double)h };
+            float pixels = focal * frame.BodyRadius / (float)Math.Max(craft.Distance, frame.BodyRadius);
+            float boost = FarLook.Boost(FarLook.Distance(pixels, height), frame.FarStart, frame.FarGlow);
+            float presence = FarLook.Presence(pixels, DetailPlanner.LeastPixels), far = boost * presence;
+            float glare = _sliceView == 0 ? FarLook.Glare(pixels, height, boost) : 0f;
+            float longest = NonNegative(frame.StreamerLength / h) * FarLook.Stretch(boost);
             bool gas = Cover(in cellToClip, box.Cells, 0f, end, width, height, ref craft);
             // Streamers can run on behind the trail.
             bool ribbons = gas || (longest > 0f && Cover(in cellToClip, box.Cells, 0f, place.BackStation + longest, width, height, ref craft));
             if (!ribbons) continue;
 
-            float pixels = focal * frame.BodyRadius / (float)Math.Max(craft.Distance, frame.BodyRadius);
             craft.Streamers = longest > 0f && frame.StreamerBrightness > 0f && _sliceView == 0 ? Few(frame.StreamerCount, MinStreamers, pixels, StreamerMinPixels, StreamerFullPixels) : 0;
             craft.Sparks = frame.SparkRate > 0f && frame.SparkBrightness > 0f && _sliceView == 0 ? Few(frame.SparkCount, 1, pixels, SparkMinPixels, SparkFullPixels) : 0;
+            // The first of the sparks is the glare (Spark.vert).
+            if (glare > 0f) craft.Sparks++;
             float wider = MathF.Sqrt(MathF.Min(LookTuning.SurfacePoints / (float)Math.Max(craft.Streamers, 1), 6f));
 
             draws[_written] = new CraftDraw
             {
                 CellToClip = cellToClip,
                 Camera = new Vector4(cameraCell, frame.Phase),
-                Layer = new Vector4(frame.ShockRadiance * (NonNegative(frame.ShockBrightness) * LookTuning.LayerGlow / radius), _sliceView),
-                Wake = new Vector4(frame.WakeRadiance * (NonNegative(frame.TrailBrightness) * LookTuning.TrailGlow / radius), trail),
-                Hull = new Vector4(frame.HullRadiance, ReferenceEquals(vehicle, inside) ? 1f : 0f),
+                Layer = new Vector4(frame.ShockRadiance * (NonNegative(frame.ShockBrightness) * LookTuning.LayerGlow * far / radius), _sliceView),
+                Wake = new Vector4(frame.WakeRadiance * (NonNegative(frame.TrailBrightness) * LookTuning.TrailGlow * far / radius), trail),
+                Hull = new Vector4(frame.HullRadiance * far, ReferenceEquals(vehicle, inside) ? 1f : 0f),
                 Size = new Vector4(box.Cells, 2f * box.Cells, radius, place.BackStation),
                 Streak = new Vector4(frame.StreakContrast, (frame.Seed & 0xFF) / 255f, _quality.StepCells, _quality.MaxSteps),
-                Trail = new Vector4(frame.Raggedness, focal * h, 0f, 0f),
+                Trail = new Vector4(frame.Raggedness, focal * h,
+                    LookTuning.LayerDepth * NonNegative(frame.FrontOpacity) / radius, LookTuning.TrailDepth * NonNegative(frame.TrailOpacity) / radius),
                 CellFromAsmbX = place.CellRow(place.AxisX),
                 CellFromAsmbY = place.CellRow(place.AxisY),
                 CellFromAsmbZ = place.CellRow(place.Flow),
-                Streamer = new Vector4(longest, LookTuning.StreamerWidth * radius * wider, LookTuning.StreamerGlow * NonNegative(frame.StreamerBrightness) * wider, 0f),
-                Spark = new Vector4(frame.SparkRate, LookTuning.SparkGlow * NonNegative(frame.SparkBrightness), frame.SparkLength, frame.SparkSize),
-                Hot = new Vector4(frame.ShockRadiance, 0f),
-                Cool = new Vector4(frame.WakeRadiance, 0f),
+                Streamer = new Vector4(longest, LookTuning.StreamerWidth * radius * wider, LookTuning.StreamerGlow * NonNegative(frame.StreamerBrightness) * wider * far,
+                    LookTuning.StreamerDepth * NonNegative(frame.TrailOpacity)),
+                Spark = new Vector4(frame.SparkRate, LookTuning.SparkGlow * NonNegative(frame.SparkBrightness) * presence, frame.SparkLength, frame.SparkSize),
+                Hot = new Vector4(frame.ShockRadiance, boost),
+                Cool = new Vector4(frame.WakeRadiance, glare),
             };
             craft.Push = new DrawPush { Craft = _frameIndex * MaxDraws + (uint)_written, Pixel = new Vector2(1f / width, 1f / height) };
             _written++;

@@ -2,13 +2,15 @@
 #extension GL_GOOGLE_include_directive : require
 
 // Sky Fawkes - sparks: burning specks shed from the hottest parts of the hull and swept back with the gas. One quad an
-// instance: a comet along its path in front of a faint halo. Stateless, like the streamers.
+// instance: a comet along its path in front of a faint halo. Stateless, like the streamers. Where the craft is far
+// away the first instance is the glare round it instead.
 #include "Content/SkyFawkes/Glow.glsl"
 #include "Content/SkyFawkes/GlowBox.glsl"
 
 layout(location = 0) out vec3 vPlace;       // along -1..1 (head at 1), across -1..1, brightness
-layout(location = 1) flat out vec2 vShape;  // half-length over half-width, how far it has cooled
+layout(location = 1) flat out vec2 vShape;  // half-length over half-width (-1 for the glare), how far it has cooled
 
+const float GLARE = 4.0;
 const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
 
 void main()
@@ -17,6 +19,21 @@ void main()
     vPlace = vec3(0.0);
     vShape = vec2(1.0, 0.0);
     gl_Position = NOWHERE;
+
+    const vec2 corners[6] = vec2[6](vec2(-1, -1), vec2(1, -1), vec2(-1, 1), vec2(-1, 1), vec2(1, -1), vec2(1, 1));
+    vec2 corner = corners[gl_VertexIndex % 6];
+    if (c.cool.w > 0.0 && gl_InstanceIndex == 0)
+    {
+        vec3 middle = vec3(0.5 * c.size.xx, max(c.size.w - c.size.z, 0.0));
+        middle += normalize(c.camera.xyz - middle) * c.size.z * 1.5;
+        gl_Position = c.cellToClip * vec4(middle, 1.0);
+        gl_Position.xy += corner * GLARE * c.cool.w * 2.0 * push.pixel * gl_Position.w;
+        // It takes over only once the craft itself can hardly be made out.
+        float tall = c.size.z * c.trail.y / max(gl_Position.w, 1.0e-6) * push.pixel.y;
+        vPlace = vec3(corner * GLARE, (1.0 - 1.0 / c.hot.w) * (1.0 - smoothstep(0.004, 0.022, tall)));
+        vShape = vec2(-1.0, 0.0);
+        return;
+    }
 
     int count = emitters.length() / 2;
     int index = gl_InstanceIndex % count;
@@ -61,8 +78,6 @@ void main()
 
     // The quad is wide enough for the halo.
     const float HALO = 5.0;
-    const vec2 corners[6] = vec2[6](vec2(-1, -1), vec2(1, -1), vec2(-1, 1), vec2(-1, 1), vec2(1, -1), vec2(1, 1));
-    vec2 corner = corners[gl_VertexIndex % 6];
     vec3 toCamera = c.camera.xyz - at;
     float distance_ = max(length(toCamera), 1.0e-3);
     vec3 side = cross(velocity, toCamera);

@@ -77,7 +77,7 @@
     {"expect": {"path": "high.controlled.sparkRate", "min": 1.01}},
     {"expect": {"path": "high.controlled.sparks", "min": "${base.controlled.sparks}"}},
     {"expect": {"path": "high.renderer.failed", "equals": false}},
-    {"log": "debris 10: rate ${high.controlled.sparkRate}, ${high.controlled.sparks} spark slots; wake ${base.controlled.wake.length} m at trail 1, ${high.controlled.wake.length} m at 10"},
+    {"log": "debris 10: rate ${high.controlled.sparkRate}, ${high.controlled.sparks} spark slots; wake ${base.controlled.trailLength} m at trail 1, ${high.controlled.trailLength} m at 10"},
     {"shot": "fields", "ui": true},
     {"log": "Escape leaves a value as it was"},
     {"call": "ui.pointer", "params": {"x": "${ui.settingsUi.items.Debris.x}", "y": "${ui.settingsUi.items.Debris.y}"}},

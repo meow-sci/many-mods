@@ -14,14 +14,14 @@ struct CraftDraw
     vec4 hull;          // rgb glow of the hull at its hottest, w 1 when the camera sits inside the craft
     vec4 size;          // xy cells across and along the box, z body radius in cells, w cell station of the craft's back
     vec4 streak;        // x contrast 0..1, y seed, z step length in cells, w most steps a ray
-    vec4 trail;         // x raggedness toward the end, y pixels of the view a cell covers at clip w = 1, zw unused
+    vec4 trail;         // x raggedness toward the end, y pixels of the view a cell covers at clip w = 1, zw share of the scene hidden a cell of layer and of trail
     vec4 cellFromAsmbX; // rows of assembly axes (m) -> cells
     vec4 cellFromAsmbY;
     vec4 cellFromAsmbZ;
-    vec4 streamer;      // x longest in cells, y half-width at the root in cells, z brightness, w unused
+    vec4 streamer;      // x longest in cells, y half-width at the root in cells, z brightness, w how much it hides of the scene
     vec4 spark;         // x shedding rate, y brightness, z length, w width
-    vec4 hot;           // rgb radiance of gas and sparks fresh off the hull, w unused
-    vec4 cool;          // rgb radiance they cool to, w unused
+    vec4 hot;           // rgb radiance of gas and sparks fresh off the hull, w how much brighter the craft is drawn for being far away
+    vec4 cool;          // rgb radiance they cool to, w half-width in pixels of the glare round a craft far away, 0 for none
 };
 
 layout(push_constant) uniform DrawPush

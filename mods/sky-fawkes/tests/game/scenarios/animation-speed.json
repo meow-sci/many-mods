@@ -11,7 +11,7 @@
     { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 150, "elevation": 10, "distanceRadii": 2 } },
     { "sleep": 8 },
     { "call": "skyfawkes.state", "save": "x1" },
-    { "expect": { "path": "x1.controlled.meshState", "equals": "Ready" } },
+    { "expect": { "path": "x1.controlled.gas.cells", "min": 32 } },
     { "expect": { "path": "x1.controlled.submitted", "equals": true } },
     { "expect": { "path": "x1.animation.maxSpeed", "equals": 10 } },
     { "expect": { "path": "x1.animation.simulationSpeed", "equals": 1 } },

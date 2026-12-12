@@ -58,8 +58,10 @@ void main()
     // Behind the craft the flow closes in on the axis, then runs straight; a wave travels down the ribbon.
     float behind = run / radius;
     float close_ = 1.0 - 0.42 * smoothstep(0.0, 7.0, behind) * (1.0 - smoothstep(1.6, 3.2, length(place)));
-    vec3 drift = vec3(place * 0.22 + own * 0.05, (behind - phase) * (3.0 / 256.0));
-    vec2 wander = (textureLod(noiseBlock, drift, 0.0).ra - 0.5) * (0.12 + 0.10 * behind) * radius * smoothstep(0.0, 0.3, t);
+    // A trail drawn longer for being far away has longer, flatter waves: FarLook.Stretch.
+    float stretch = pow(max(c.hot.w, 1.0), 0.8);
+    vec3 drift = vec3(place * 0.22 + own * 0.05, (behind / stretch - phase) * (3.0 / 256.0));
+    vec2 wander = (textureLod(noiseBlock, drift, 0.0).ra - 0.5) * (0.12 + 0.10 * behind / sqrt(stretch)) * radius * smoothstep(0.0, 0.3, t);
     vec3 axis = vec3(0.5 * c.size.xx, 0.0);
     vec3 world = vec3(axis.xy + (root.xy - axis.xy) * close_ + wander, root.z + run);
 
@@ -70,9 +72,10 @@ void main()
     side = sine > 1.0e-4 ? side / (sine * distance_) : vec3(1.0, 0.0, 0.0);
     float halfWidth = c.streamer.y * mix(0.6, 2.4, pow(u, 0.6)) * mix(0.6, 1.5, fatness * fatness);
     vec4 clip = c.cellToClip * vec4(world, 1.0);
-    // Never thinner than a pixel and a half: thinner ones get dimmer instead.
-    float leastWidth = 0.75 * max(clip.w, 0.0) / max(c.trail.y, 1.0e-6);
-    float dim = min(halfWidth / max(leastWidth, 1.0e-6), 1.0);
+    // Never thinner than a pixel and a half, and wider still far away: thinner ones get dimmer instead, though less
+    // than by their width, or the trail of a craft far away would be lost.
+    float leastWidth = (0.75 + 0.25 * log2(max(c.hot.w, 1.0))) * max(clip.w, 0.0) / max(c.trail.y, 1.0e-6);
+    float dim = sqrt(min(halfWidth / max(leastWidth, 1.0e-6), 1.0));
     float across = float(corner.x) * 2.0 - 1.0;
     world += side * across * max(halfWidth, leastWidth);
 

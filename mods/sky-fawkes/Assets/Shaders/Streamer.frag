@@ -25,11 +25,14 @@ void main()
     float pattern = mix(1.0, smoothstep(0.2, 0.75, filament * 0.6 + n.r * 0.5) * 1.9, c.streak.x * smoothstep(0.0, 0.12, t));
     // It frays toward its end.
     pattern *= smoothstep(0.75 * t * t, 0.75 * t * t + 0.3, n.b * 0.5 + n.r * 0.5);
+    // Far away the filaments are finer than a pixel and would break the trail up into dashes.
+    pattern = mix(0.7, pattern, 1.0 / max(c.hot.w, 1.0));
 
     // Nothing starts at the hull: each comes out of the gas there over its own distance, from the gas's own colour, so
     // that the roots never line up into an edge.
     float rise = vPlace.x / min(mix(1.2, 4.5, vPlace.y), 0.45 * vPlace.z);
     float fade = smoothstep(0.0, 1.0, rise) * exp(-2.2 * t) * (1.0 - t);
     vec3 color = mix(c.hot.rgb, c.cool.rgb, smoothstep(0.0, 1.0, 0.7 * rise));
-    outColor = vec4(Cooled(color, t * 0.9) * (soft * pattern * fade * max(vRibbon.z, 0.0)), 0.0);
+    float glow = soft * pattern * fade * max(vRibbon.z, 0.0);
+    outColor = vec4(Cooled(color, t * 0.9) * glow, 1.0 - exp(-c.streamer.w * glow));
 }

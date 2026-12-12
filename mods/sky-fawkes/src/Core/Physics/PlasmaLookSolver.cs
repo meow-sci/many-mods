@@ -127,6 +127,10 @@ public static class PlasmaLookSolver
         frame.SparkBrightness = Scale(settings.SparkBrightness, 0f, LookSettings.MaxMultiplier);
         frame.SparkLength = Scale(settings.SparkLength, 0f, LookSettings.MaxMultiplier);
         frame.SparkSize = Scale(settings.SparkSize, 0f, LookSettings.MaxMultiplier);
+        frame.FrontOpacity = Scale(settings.FrontOpacity, 0f, LookSettings.MaxOpacity);
+        frame.TrailOpacity = Scale(settings.TrailOpacity, 0f, LookSettings.MaxOpacity);
+        frame.FarGlow = Scale(settings.FarGlow, 0f, LookSettings.MaxFarGlow);
+        frame.FarStart = Scale(settings.FarStart, LookSettings.MinFarStart, LookSettings.MaxFarStart);
 
         bool visible = plasma || ColorMath.Peak(hull) > LookTuning.VisibleHullRadiance;
         float light = visible

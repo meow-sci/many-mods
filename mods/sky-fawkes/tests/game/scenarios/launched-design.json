@@ -24,7 +24,7 @@
     { "sleep": 4 },
     { "call": "skyfawkes.state", "save": "entry" },
     { "expect": { "path": "entry.controlled.vehicle", "equals": "TestArticle" } },
-    { "expect": { "path": "entry.controlled.meshState", "equals": "Ready" } },
+    { "expect": { "path": "entry.controlled.gas.cells", "min": 32 } },
     { "expect": { "path": "entry.controlled.mach", "min": 21, "max": 24 } },
     { "expect": { "path": "entry.controlled.brightness", "min": 0.3 } },
     { "expect": { "path": "entry.controlled.submitted", "equals": true } },
