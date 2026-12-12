@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.TheDish</AssemblyName>
+    <RootNamespace>MeowSci.TheDish</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>The Dish: a full-size 64 m radio telescope as a vehicle part, and a real antenna that follows its signal.</Description>
+    <!-- The mod root also holds art/, tests/ and tools/: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>the-dish</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/Game/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <!-- The part: Part XML, and the meshes and textures made from art/ (docs/part.md). -->
+    <ModContent Include="assets/TheDish.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Glfw;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Core;Planet.Render.Core;BepuUtilities" />
+  </ItemGroup>
+  <!-- Shared as source (docs/shared-code.md): the console-style window helpers and the rows in the game's profiler. -->
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+  <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
+</Project>

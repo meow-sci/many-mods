@@ -85,4 +85,4 @@ and condition, `MeasureWindow()` goes right after `BeginWindow`, `MeasureBody()`
 
 Spacecat Spiff, Influenced, Floaty McFloatface, Wing Walker, Wobbly Windows and purr2d2 draw the same look with
 local copies of these helpers (written before the module); new and converted windows import the module
-(blasto, sky-fawkes, purrtty, unscience).
+(blasto, sky-fawkes, purrtty, the-dish, unscience).

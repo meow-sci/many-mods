@@ -33,10 +33,10 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | IvaRendering | `mods/floaty-mcfloatface`, `mods/unscience/ksa-abstractions.lib` | `mods/unscience/ksa-upgrade.tests` (`IvaForceRender.cs`) |
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
-| GameProfiler | `mods/influenced` | - |
+| GameProfiler | `mods/influenced`, `mods/the-dish` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
-| ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
+| ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
 | ModsMenu | `mods/purr2d2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/unscience` (`Unscience.csproj`; development hosts `dont-stifle-me/`, `jplrepo/`), `mods/wobbly-windows` | `mods/wobbly-windows/tests/WobblyWindows.Checks.csproj` (compiles the mod sources) |
 
 # Fast path
