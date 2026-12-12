@@ -2,6 +2,14 @@
 
 Stable releases of `influenced`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.31.0 (2026-12-12)
+
+Changes since [`influenced-1.14.0`](https://github.com/meow-sci/many-mods/compare/influenced-1.14.0...influenced-1.31.0).
+
+### Fixes
+
+- **influenced,unscience:** show logos and graffiti again on KSA 2026.12.7.6067 (f4d7bf8)
+
 ## 1.14.0 (2026-12-11)
 
 Changes since [`influenced-1.11.0`](https://github.com/meow-sci/many-mods/compare/influenced-1.11.0...influenced-1.14.0).
