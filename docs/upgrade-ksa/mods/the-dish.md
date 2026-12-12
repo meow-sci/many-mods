@@ -1,7 +1,7 @@
 ---
 type: Touchpoint Map
 title: the-dish game touchpoints
-description: The Dish is one antenna part made in XML plus nine Harmony patches that turn its sub-parts, correct its buoyancy, put controls on the part's own menu and keep its modes in saves; the riskiest seams are the silent ones, the buoyancy correction and the point of the frame where the sub-parts are posed.
+description: The Dish is one antenna part in two sizes made in XML plus nine Harmony patches that turn its sub-parts, correct its buoyancy, put controls on the part's own menu and keep its modes in saves; the riskiest seams are the silent ones, the buoyancy correction and the point of the frame where the sub-parts are posed.
 tags: [ksa, upgrade, the-dish, parts, comms, vehicles, physics, editor, saves, ui, lights, content, profiler, lifecycle]
 resource: ../../../mods/the-dish/
 verified_build: 2026.12.7.6067
@@ -13,7 +13,8 @@ status: stable
 # Summary
 
 The Dish (`MeowSci.TheDish`) adds the part `TheDish_Prefab_ParkesTelescope`, a 64 m radio telescope that is an ordinary
-antenna of the game's comms system. Code poses five of its six sub-parts between physics steps, reads the comms network
+antenna of the game's comms system, and `TheDish_Prefab_ParkesTelescopeSmall`, the same one placed at 0.03093 of its
+size (2 m). Code poses five of its six sub-parts between physics steps, reads the comms network
 to choose what to look at, corrects the craft's displaced volume, and draws its controls in a window and on the part.
 
 Failure modes: the part is XML, so a schema change shows as content errors at load and no part. If the frame, save or
@@ -42,7 +43,7 @@ rg -n -A9 'void DrawTextWidget\(string' $N/ImGuiHelper.cs  # still one SameLine;
 rg -n 'TakeOffRails|AnyAnimating' $N                    # how parked craft are woken
 
 harness/ksa-agent --mod the-dish launch --build
-for s in smoke steering pair bowl comms launch profiler; do harness/ksa-agent --mod the-dish run $s; done
+for s in smoke steering pair bowl comms launch small profiler; do harness/ksa-agent --mod the-dish run $s; done
 ```
 
 # Touchpoints
@@ -79,8 +80,9 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `assets/TheDish.xml` | `MeshAtlas` (render and host-only collision glb, `_VM` and `_ColMesh_` naming), `Texture`, `PbrMaterial`, `PartModel`, `MeshView`, `Collider` / `ConvexHull`, `EditorTagDef` (`RootPartWhitelist`, `FaceSnapBlacklist`), `Connector`, `ThumbnailRotation`, `CustomMass` / `MassSpecificInertia`, `CrashTolerance`, `Battery`, `PowerConsumer` (`LightSwitch`), `RadiationShield` | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `SubPartTemplate.cs`, `MeshAtlasFileReference.cs`, `Content/Core/*GameData.xml` | content errors at load, part missing | high |
+| `assets/TheDish.xml` (the 2 m part), `src/Game/Dish.cs:SizeOf` | `<Scale>` on a `SubPart` placement: `Part.ScaleTotal`, `RefreshScale` (colliders, connectors), `MatrixAsmb2ParentAsmb`, bounds. A `CustomMass`, a light's range and intensity and the places are not scaled, so they are written out | xml-schema, typed-call | `decomp/KSA/Part.cs`, `ScaleFactors.cs`, `ColliderModule.cs`, `LightModule.cs` | a 64 m dish with a 2 m part's weight, or lights scaled twice | medium |
 | `assets/TheDish.xml` (`Emissive`) | `PbrMaterial` emissive map, added while `Part.IsLightSwitchedOff` is false; a `HasStatusLight` consumer on the part would recolour it | xml-schema, shader | `decomp/KSA/PartTreeRenderData.cs` (`ComputeOwnerDynamicState`), `Content/Core/Shaders/Mesh/MeshIndirect.frag` | windows dark, tinted or always lit | low |
-| `assets/TheDish.xml` (`Light`) | `LightModule` point lights on the `FocusCabin` sub-part | xml-schema | `decomp/KSA/LightModule.cs` | wrong-draw | low |
+| `assets/TheDish.xml` (`Light`) | `LightModule` point lights on the `FocusCabin` and `FocusCabinSmall` sub-parts | xml-schema | `decomp/KSA/LightModule.cs` | wrong-draw | low |
 
 ## Part menu and details window
 
@@ -123,6 +125,7 @@ deploy, robotics or hinge (a stock rotating part would replace the posing), ligh
 * `smoke`: the dish stands on the pad with a displaced volume of 1,700 cubic metres and is linked.
 * `steering`: it turns, keeps its pivot, obeys the part's own controls, survives a save and the editor.
 * `bowl`: a craft lying in it follows when it tips. `pair`: two on a craft, one scaled.
+* `small`: the 2 m part is 2 m wide, weighs 120 kg and does all of it too.
 * `comms`: it tracks a station and a relayed craft. `launch`: it rides the default rocket and stows itself.
 * By eye: the editor icon is upright, the red lights and the tower's windows show at night (`beauty`, last picture).
 

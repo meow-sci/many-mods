@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="small-alone" ActiveSequence="0">
+  <RootPartRef InstanceOf="TheDish_Prefab_ParkesTelescopeSmall" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="TheDish_Subpart_Tower" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="TheDish_Subpart_Turret" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="TheDish_Subpart_Hub" LocalInstanceId="4" Stage="0" />
+    <SubPartRef InstanceOf="TheDish_Subpart_Reflector" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="TheDish_Subpart_BackStructure" LocalInstanceId="6" Stage="0" />
+    <SubPartRef InstanceOf="TheDish_Subpart_FocusCabinSmall" LocalInstanceId="7" Stage="0" />
+  </RootPartRef>
+</VehicleSaveData>

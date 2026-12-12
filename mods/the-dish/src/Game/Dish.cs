@@ -24,8 +24,10 @@ internal enum DishTarget
 /// </summary>
 internal sealed class Dish
 {
+    /// <summary>The full-size telescope, and the same one 2 m across.</summary>
     public const string PartId = "TheDish_Prefab_ParkesTelescope";
-    private const string SubPartPrefix = "TheDish_Subpart_";
+    public const string SmallPartId = "TheDish_Prefab_ParkesTelescopeSmall";
+    public const string SubPartPrefix = "TheDish_Subpart_";
 
     /// <summary>Below this much turning the drawn pose is left alone (the game's solar trackers use the same).</summary>
     private const double RepairAngle = 0.0005;
@@ -49,6 +51,15 @@ internal sealed class Dish
     public Dish(Part part) => Part = part;
 
     public Part Part { get; }
+
+    /// <summary>Whether a part is a Dish of either size.</summary>
+    public static bool Is(Part part) => part.Template.Id is PartId or SmallPartId;
+
+    /// <summary>
+    /// A Dish part's size against the full-size one. The small part places its sub-parts scaled, and a saved part may
+    /// have a scale of its own; the first sub-part, the tower, has both.
+    /// </summary>
+    public static double SizeOf(Part part) => new ScaleFactors(part.SubParts[0].ScaleTotal).Scale;
 
     /// <summary>The vessel it is on, as of the last update.</summary>
     public Vehicle Vehicle = null!;
@@ -114,7 +125,7 @@ internal sealed class Dish
                     _pivot = sub.PositionParentAsmbSafe;
                     _elevated[elevated++] = sub;
                     break;
-                case "Reflector" or "BackStructure" or "FocusCabin": _elevated[elevated++] = sub; break;
+                case "Reflector" or "BackStructure" or "FocusCabin" or "FocusCabinSmall": _elevated[elevated++] = sub; break;
             }
         }
         // A freshly built part is drawn in the template's pose, the zenith.

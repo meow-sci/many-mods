@@ -63,13 +63,13 @@ internal static class DishPartMenu
     /// <param name="__result">True when the player picked the item: the game ends the menu there.</param>
     private static void AfterControlFromHere(Part part, Part.Connector? connector, bool __result)
     {
-        if (part.Template.Id != Dish.PartId || connector != null || __result) return;
+        if (!Dish.Is(part) || connector != null || __result) return;
         if (TryDraw(part)) _drawn = part;
     }
 
     private static void AfterMenu(Part __instance, bool __result)
     {
-        if (__instance.Template.Id != Dish.PartId) return;
+        if (!Dish.Is(__instance)) return;
         if (!__result && !ReferenceEquals(_drawn, __instance)) TryDraw(__instance);
         _drawn = null;
     }

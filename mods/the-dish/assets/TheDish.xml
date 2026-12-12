@@ -1,7 +1,7 @@
 <Assets>
-  <!-- The Dish: the 64 m Parkes radio telescope at true size, as one antenna part. docs/part.md explains the axes, the
-       mass, the power and the hulls; src/Game/Dish.cs turns the sub-parts. Part +X is up the stack, part Y the
-       elevation axis. The pose here is the stowed one, pointing at the zenith. -->
+  <!-- The Dish: the 64 m Parkes radio telescope as an antenna part, at true size and 2 m wide. docs/part.md explains the
+       axes, the mass, the power and the hulls; src/Game/Dish.cs turns the sub-parts. Part +X is up the stack, part Y
+       the elevation axis. The pose here is the stowed one, pointing at the zenith. -->
 
   <!-- RootPartWhitelist: the dish has a command point of its own, so it can be the first part of a craft. -->
   <EditorTagDef Id="The Dish" RootPartWhitelist="true" FaceSnapBlacklist="true" />
@@ -234,6 +234,43 @@
     </Components>
   </SubPart>
 
+  <!-- The cabin of the 2 m dish: the same one, but the game does not scale a light's range and intensity. -->
+  <SubPart Id="TheDish_Subpart_FocusCabinSmall">
+    <Components>
+      <PartModel Key="TheDish_Subpart_FocusCabinSmall_Model">
+        <Mesh Ref="TheDish_FocusCabin" />
+        <Material Ref="TheDish_Cabin_Material" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TheDish_FocusCabin_VM" />
+      </MeshView>
+      <Collider Key="TheDish_FocusCabinSmall_Collider">
+        <Colliders>
+          <ConvexHull Key="FocusCabin_1"><Mesh Ref="_ColMesh_TheDish_FocusCabin_1" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_2"><Mesh Ref="_ColMesh_TheDish_FocusCabin_2" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_3"><Mesh Ref="_ColMesh_TheDish_FocusCabin_3" /></ConvexHull>
+          <ConvexHull Key="FocusCabin_4"><Mesh Ref="_ColMesh_TheDish_FocusCabin_4" /></ConvexHull>
+        </Colliders>
+      </Collider>
+      <!-- Placed in full-size metres, like the mesh; range times the scale, intensity times its square. -->
+      <Light Key="Aviation0">
+        <Type>Point</Type>
+        <Transform><Position X="35.2" Y="2.2" Z="0" /></Transform>
+        <Range Value="0.43302" />
+        <Intensity Value="0.0861" />
+        <Color R="1.0" G="0.04" B="0.02" />
+      </Light>
+      <Light Key="Aviation1">
+        <Type>Point</Type>
+        <Transform><Position X="35.2" Y="-2.2" Z="0" /></Transform>
+        <Range Value="0.43302" />
+        <Intensity Value="0.0861" />
+        <Color R="1.0" G="0.04" B="0.02" />
+      </Light>
+    </Components>
+  </SubPart>
+
   <!-- 64 m across and 30 t: the real one weighs a thousand tonnes before its tower. CrashTolerance is contact pressure. -->
   <Part Id="TheDish_Prefab_ParkesTelescope" DisplayName="The Dish" CrashTolerance="3000000">
     <EditorTags>
@@ -286,6 +323,59 @@
         <Consumed W="12" />
       </PowerConsumer>
       <!-- Off until the player wants them: lit windows glow as brightly at noon as at night. -->
+      <PowerConsumer Key="AviationLights" LightSwitch="true">
+        <Consumed W="20" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+
+  <!-- The same telescope, 2 m across its widest point (the rim, 64.66 m on the model) instead: every sub-part placed at
+       0.03093 of its size. The meshes, textures and hulls are the full-size part's. -->
+  <Part Id="TheDish_Prefab_ParkesTelescopeSmall" DisplayName="The Dish (2 m)" CrashTolerance="3000000">
+    <EditorTags>
+      <EditorTag Ref="The Dish" />
+    </EditorTags>
+    <ThumbnailRotation X="0.5" Y="0" Z="0" />
+    <SubParts>
+      <SubPart Key="Tower" Ref="TheDish_Subpart_Tower"><Transform><Position X="0" Y="0" Z="0" /><Scale X="0.03093" Y="0.03093" Z="0.03093" /></Transform></SubPart>
+      <SubPart Key="Turret" Ref="TheDish_Subpart_Turret"><Transform><Position X="0.338683" Y="0" Z="0" /><Scale X="0.03093" Y="0.03093" Z="0.03093" /></Transform></SubPart>
+      <SubPart Key="Hub" Ref="TheDish_Subpart_Hub"><Transform><Position X="0.661902" Y="0" Z="0" /><Scale X="0.03093" Y="0.03093" Z="0.03093" /></Transform></SubPart>
+      <SubPart Key="Reflector" Ref="TheDish_Subpart_Reflector"><Transform><Position X="0.661902" Y="0" Z="0" /><Scale X="0.03093" Y="0.03093" Z="0.03093" /></Transform></SubPart>
+      <SubPart Key="BackStructure" Ref="TheDish_Subpart_BackStructure"><Transform><Position X="0.661902" Y="0" Z="0" /><Scale X="0.03093" Y="0.03093" Z="0.03093" /></Transform></SubPart>
+      <SubPart Key="FocusCabin" Ref="TheDish_Subpart_FocusCabinSmall"><Transform><Position X="0.661902" Y="0" Z="0" /><Scale X="0.03093" Y="0.03093" Z="0.03093" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bottom">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.41" Y="0.41" Z="0.41" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <!-- As the full-size one, times the scale (tools/mass-model.py). A large probe core's weight. -->
+      <CustomMass>
+        <LocationAsmb X="0.501" Y="0" Z="0" />
+        <Mass Kg="120" />
+        <MassSpecificInertia Ixx="0.131" Iyy="0.213" Izz="0.213" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <!-- The same components with the same numbers as the full-size one: it does everything that one does. -->
+      <Control />
+      <Avionics ToleranceGy="1000" UpsetDoseMSv="900" />
+      <RadiationShield Key="ControlRoom" HullGPerCm2="1" />
+      <Antenna Key="PrimeFocus">
+        <RangePower Km="250000000" />
+        <RelayConsumed W="20000" />
+      </Antenna>
+      <Battery Key="ControlRoomBattery">
+        <MaximumCapacity KWh="120" />
+      </Battery>
+      <PowerConsumer Key="ControlRoomPower" PowerSwitch="true">
+        <Consumed W="12" />
+      </PowerConsumer>
       <PowerConsumer Key="AviationLights" LightSwitch="true">
         <Consumed W="20" />
       </PowerConsumer>

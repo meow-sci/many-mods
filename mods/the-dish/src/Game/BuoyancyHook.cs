@@ -10,11 +10,11 @@ namespace MeowSci.TheDish.Game;
 /// Keeps the dish on the ground. The game takes a craft's displaced volume from its bounding box (the cylinder inside
 /// it): fine for a rocket, but a 64 m bowl on a tower comes to some 170,000 cubic metres, whose 200 t of air lift a
 /// 30 t part off the pad like a balloon. This gives a craft with a dish the game's estimate for its other parts plus
-/// what the dish really displaces. Set when the game sets it: whenever a craft's parts change.
+/// what the dish really displaces, at its size. Set when the game sets it: whenever a craft's parts change.
 /// </summary>
 internal static class BuoyancyHook
 {
-    /// <summary>Cubic metres at scale 1: the tower building (about 1,300), the turret and hub, the cabin, the steel.</summary>
+    /// <summary>Cubic metres at full size: the tower building (about 1,300), the turret and hub, the cabin, the steel.</summary>
     public const double DishVolume = 1700.0;
 
     private static MethodInfo? _target;
@@ -54,10 +54,11 @@ internal static class BuoyancyHook
         for (int i = 0; i < parts.Length; i++)
         {
             Part part = parts[i];
-            if (part.Template.Id == Dish.PartId)
+            if (Dish.Is(part))
             {
                 any = true;
-                volume += DishVolume * Math.Abs(part.Scale.X * part.Scale.Y * part.Scale.Z);
+                double size = Dish.SizeOf(part);
+                volume += DishVolume * size * size * size;
                 continue;
             }
             var (partMin, partMax) = part.BoundingBoxVehicleAsmb;
@@ -66,10 +67,10 @@ internal static class BuoyancyHook
             others = true;
         }
         if (!any) return false;
-        double3 size = max - min;
+        double3 box = max - min;
         // VehicleProperties.RecomputeAerodynamicProperties: the cylinder along X inside the box.
-        if (others && size.X > 0.0 && size.Y > 0.0 && size.Z > 0.0)
-            volume += Math.PI / 4.0 * size.X * size.Y * size.Z;
+        if (others && box.X > 0.0 && box.Y > 0.0 && box.Z > 0.0)
+            volume += Math.PI / 4.0 * box.X * box.Y * box.Z;
         return true;
     }
 }

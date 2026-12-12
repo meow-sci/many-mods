@@ -6,6 +6,8 @@
                   stacked on the crew capsule instead.
   dish-pair       two of them foot to foot, the second at half size and upside down.
   relay-probe     a stock large probe core, to be relayed for.
+  small-alone     the 2 m Dish as the root part, nothing else.
+  small-on-rocket the 2 m Dish on the default Rocket, where dish-on-rocket has the full-size one.
 
 Run: python make-test-vehicles.py <KSA>/Content/Core   (the game's content folder; only the Rocket design is read)
 """
@@ -19,6 +21,8 @@ OUT = pathlib.Path(__file__).resolve().parents[1] / "tests" / "game" / "vehicles
 DISH = "TheDish_Prefab_ParkesTelescope"
 DISH_SUBPARTS = ["TheDish_Subpart_" + s
                  for s in ("Tower", "Turret", "Hub", "Reflector", "BackStructure", "FocusCabin")]
+SMALL = "TheDish_Prefab_ParkesTelescopeSmall"
+SMALL_SUBPARTS = DISH_SUBPARTS[:-1] + ["TheDish_Subpart_FocusCabinSmall"]
 PROBE = "CoreCommandC_Prefab_ProbeCoreLargeA"
 PROBE_SUBPARTS = ["CoreSurfacesB_Subpart_TrussEFoilA", "CoreElectricalA_Subpart_RadialBatteryACaseA",
                   "CoreElectricalA_Subpart_RadialBatteryACaseA"]
@@ -60,6 +64,10 @@ def main():
     dish.extend(subs)
     write("dish-alone", dish)
 
+    dish, subs = part("RootPartRef", SMALL, 1, (0, 0, 0), SMALL_SUBPARTS)
+    dish.extend(subs)
+    write("small-alone", dish)
+
     dish, subs = part("RootPartRef", DISH, 1, (0, 0, 0), DISH_SUBPARTS)
     other, other_subs = part("PartRef", DISH, 8, (0, 0, 0), DISH_SUBPARTS, rotation=(0, 0, 3.14159265), scale=0.5)
     other.append(ET.Element("PartConnectorRef", Index="0", ConnectedLocalInstanceId="1"))
@@ -73,6 +81,11 @@ def main():
     probe.extend(subs)
     write("relay-probe", probe)
 
+    for name, dish_id, sub_parts in (("dish-on-rocket", DISH, DISH_SUBPARTS), ("small-on-rocket", SMALL, SMALL_SUBPARTS)):
+        on_rocket(name, rocket, dish_id, sub_parts)
+
+
+def on_rocket(name, rocket, dish_id, sub_parts):
     pod = copy.deepcopy(rocket.find("RootPartRef"))
     pod_id = pod.get("LocalInstanceId")
     link = next(c for c in pod.findall("PartConnectorRef") if c.get("Index") == "0")
@@ -82,12 +95,12 @@ def main():
     first = 1 + max(int(e.get("LocalInstanceId")) for e in rocket.iter() if e.get("LocalInstanceId"))
     link.set("ConnectedLocalInstanceId", str(first))
     p = pod.find("Transform/Position")
-    dish, subs = part("PartRef", DISH, first, (float(p.get("X")) + POD_TOP, float(p.get("Y")), float(p.get("Z"))),
-                      DISH_SUBPARTS)
+    dish, subs = part("PartRef", dish_id, first, (float(p.get("X")) + POD_TOP, float(p.get("Y")), float(p.get("Z"))),
+                      sub_parts)
     dish.append(ET.Element("PartConnectorRef", Index="0", ConnectedLocalInstanceId=pod_id))
     dish.extend(subs)
     pod.insert(at, dish)
-    write("dish-on-rocket", pod, [copy.deepcopy(e) for e in rocket if e.tag != "RootPartRef"])
+    write(name, pod, [copy.deepcopy(e) for e in rocket if e.tag != "RootPartRef"])
 
 
 if __name__ == "__main__":

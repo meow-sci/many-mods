@@ -73,7 +73,7 @@ internal sealed class DishController
             for (int j = 0; j < antennas.Length; j++)
             {
                 Part part = antennas[j].Parent;
-                if (part.Template.Id != Dish.PartId) continue;
+                if (!Dish.Is(part)) continue;
                 if (!_byPart.TryGetValue(part, out Dish? dish))
                 {
                     dish = new Dish(part);
