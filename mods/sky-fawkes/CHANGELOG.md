@@ -2,6 +2,34 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.43.0 (2026-12-12)
+
+Changes since [`sky-fawkes-2.40.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.40.0...sky-fawkes-2.43.0).
+
+### Breaking changes
+
+- draw re-entry plasma as gas simulated on the graphics card (3ea42c5)
+
+### Features
+
+- a glowing plume with the streamers as bright strands in it (f81bace)
+- fewer, thicker streamers that taper on their way back (8ddf13b)
+- kittens riding outside get their own plasma and shape the airflow (c631713)
+- streamers leave the hull at its edges and follow the airflow (9bfe409)
+- see a re-entry from far away as a bright streak, and set how opaque the plasma is (f98412b)
+- try out re-entry plasma made entirely on the GPU (f23920f)
+
+### Fixes
+
+- trails no longer flicker in size at some angles (f853410)
+- no more hard white disc on a craft seen from far away (96d9f3c)
+- keep the hull's own look and tint only the faces that take the heat (ab839f5)
+- soften the outer edge of the plasma and clear old gas after a turn (565c38a)
+
+### Performance
+
+- skip plasma in camera windows where the craft is too small to see (651f90f)
+
 ## 2.40.0 (2026-12-12)
 
 Changes since [`sky-fawkes-2.21.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.21.0...sky-fawkes-2.40.0).
