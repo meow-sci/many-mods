@@ -1,7 +1,7 @@
 // sky-fawkes's layer of the harness configuration (harness/docs/HARNESS.md, "Configuration"). It is merged over
 // harness/ksa-agent.json when sky-fawkes is selected: ksa-agent --mod sky-fawkes <command>, or any command run
 // inside mods/sky-fawkes/. Relative paths are relative to this folder. The mod's own bridge commands
-// (skyfawkes.state, skyfawkes.settings, skyfawkes.animate) are in src/Runtime/AgentCommands.cs.
+// (skyfawkes.state, skyfawkes.settings, skyfawkes.animate, skyfawkes.gas) are in src/Runtime/AgentCommands.cs.
 {
   "mods": [
     { "id": "sky-fawkes", "solution": "SkyFawkes.slnx" }

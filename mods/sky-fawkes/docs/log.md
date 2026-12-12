@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (GPU renderer)
+* **Update**: DESIGN.md is rewritten for the volumetric GPU renderer, which replaced the mesh renderer: the gas solver and its boxes, distance and opacity settings, the five settings tabs. Its records of runs of the old renderer are gone (git has them); 9.1 starts anew. overview.md, game-tests.md (scenarios `distance`, `break-up` and `second-view`, twenty now; `skyfawkes.gas`) and experiments/gpu-volumetric.md (now historical) follow.
+
 ## 2026-12-12
 * **Add**: experiments/gpu-volumetric.md, the write-up of the GPU-only plasma spike (`skyfawkes.gpu`, off by default), with its pictures in experiments/gpu-volumetric/. It also records that colliders of unevenly scaled parts put today's plasma on discs the craft does not have.
 

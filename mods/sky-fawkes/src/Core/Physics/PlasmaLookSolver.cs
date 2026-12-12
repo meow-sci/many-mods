@@ -29,12 +29,8 @@ public static class PlasmaLookSolver
     }
 
     /// <summary>
-    /// Fills the appearance and geometric fields of <paramref name="frame"/>: ReferenceRadius, FrontExtent, Standoff,
-    /// WakeMajor, WakeMinor, WakeAngle, WakeStation, WakeLength, StreamerLength, TrailCut, ShockRadiance,
-    /// WakeRadiance, HullRadiance, Raggedness, StreakContrast, SparkRate and the look multipliers the push builder
-    /// applies (TrailBrightness, ShockThickness, SparkBrightness, SparkLength, SparkSize). FlowDirection, Phase,
-    /// SheathLayers, WakeTubes, StreamerCount, SparkCount and Seed are left to the caller. At the default settings
-    /// every output is exactly what it was before the advanced settings existed.
+    /// Fills in <paramref name="frame"/>, apart from FlowDirection, Phase, StreamerCount, SparkCount and Seed, which are
+    /// the caller's.
     /// </summary>
     /// <param name="state">Entry state of this frame.</param>
     /// <param name="atmosphere">Mixture (for the afterglow colour); null uses a white afterglow.</param>

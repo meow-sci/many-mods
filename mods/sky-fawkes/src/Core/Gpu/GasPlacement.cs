@@ -32,8 +32,8 @@ public readonly record struct GasPlacement(int Cells, float CellSize, Vector3 Or
         return At(centre, e1, e2, f, cells, size, along + ahead + AheadCells * size, 2f * along + ahead + AheadCells * size);
     }
 
-    /// <summary>The same box turned to another airflow and moved with the craft's middle: what is drawn while the
-    /// gas is not being solved, for turns too small to solve again.</summary>
+    /// <summary>The same box turned to another airflow about the middle it was solved round: what is drawn while the gas
+    /// is not being solved, for turns too small to solve again.</summary>
     public GasPlacement Turned(Vector3 centre, Vector3 flow)
     {
         FlowFrame.Compute(flow, out Vector3 e1, out Vector3 e2);

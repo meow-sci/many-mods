@@ -9,6 +9,9 @@ status: stable
 
 # KSA 2026.12.7.6067 compatibility review
 
+> This is the review of the mesh renderer, which the volumetric one has since replaced ([DESIGN.md](DESIGN.md) 6). What
+> it says of the game still holds; the mod's render pass, pipelines and hook count are now different.
+
 - Run in game on: **KSA 2026.12.7.6067** (below, "In game on 6067"); before that, 2026.11.25.5949 (DESIGN 9.1).
 - Target: **KSA 2026.12.7.6067** (`ksa-game-assemblies/current`, game revisions 5950-6067), diffed against the
   5949 snapshot in `ksa-game-assemblies_prev`.

@@ -1,7 +1,7 @@
 ---
 type: Research
 title: "KSA aero mesh deep dive"
-description: "The game's aero mesh from the decompiled source - data, access, threading and frames - as read by AeroMeshExtractor."
+description: "The game's aero mesh from the decompiled source - data, access, threading and frames - as the mesh renderer, since replaced, read it."
 tags: [research, aero-mesh, ksa-aero, ksa-2026.11.25.5949]
 status: stable
 ---

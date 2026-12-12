@@ -1,12 +1,17 @@
 ---
 type: Research
 title: "GPU-only volumetric re-entry plasma: experiment and verdict"
-description: "A working spike that voxelizes the craft with KSA's AeroVoxelizer, solves the gas flow in compute and raymarches it - what it proves, what it costs, what blocks shipping it, and whether a rewrite is worth it."
+description: "The spike that the renderer grew out of - what it proved, what it cost, how it compared with the mesh renderer it replaced, and the pictures of the rewrite's progress."
 tags: [research, experiment, gpu, compute, volumetric, voxelizer, ksa-2026.12.7.6067]
-status: draft
+status: historical
 ---
 
 # GPU-only volumetric re-entry plasma
+
+> **What became of it.** The whole effect was then rewritten this way, without the hybrid recommended below, and the mesh
+> renderer is gone: [DESIGN.md](../DESIGN.md) describes what there is now. This page is kept as the record of the
+> spike. "Today's plasma" in it is the old mesh renderer, and the files, `skyfawkes.gpu` and the costs it names are the
+> spike's. Pictures of the rewrite's progress are in `gpu-volumetric/progress/`.
 
 **Question.** KSA's developer will probably make re-entry plasma entirely on the GPU and volumetric, like the clouds
 and trails. Can Sky Fawkes do that too, even as a rewrite?
