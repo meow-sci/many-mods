@@ -96,6 +96,59 @@
       "sleep": 3
     },
     {
+      "log": "standing there the ground and its objects load in full, which can move the kitten: list the tree again and take the place again"
+    },
+    {
+      "call": "purr2d2.clutter",
+      "params": {
+        "radius": 50,
+        "max": 1,
+        "filter": "Tree"
+      },
+      "save": "c"
+    },
+    {
+      "expect": {
+        "path": "c.count",
+        "equals": 1
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "clutter": 0,
+        "standoff": 1.1
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "log": "a placement reloads the ground objects, so the one to cut is listed last, from where the kitten stands"
+    },
+    {
+      "call": "purr2d2.clutter",
+      "params": {
+        "radius": 50,
+        "max": 1,
+        "filter": "Tree"
+      },
+      "save": "c"
+    },
+    {
       "call": "purr2d2.slice",
       "params": {
         "clutter": 0,
