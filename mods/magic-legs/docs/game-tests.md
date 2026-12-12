@@ -38,7 +38,23 @@ diagnosis.
 
 * Other masses, sideways or tilted touchdowns at 65 MPa, and bodies other than Luna ([tuning](tuning.md) has the mass
   runs done by hand).
-* The game started without StarMap. The mod uses only the game's own content loading, but every run here went through StarMap.
+* The game without StarMap, below. The harness always starts the game through StarMap, because its bridge is a StarMap mod.
+
+# Without StarMap
+
+The mod needs only the game. To check that, start `KSA.exe` itself on a throwaway user folder: the game finds its
+Documents folder through `USERPROFILE`, so pointing that variable elsewhere for the one process keeps the player's
+saves out of it (Windows).
+
+1. Make `<temp>/Documents/My Games/Kitten Space Agency/` with the release ZIP unpacked into `mods/` and a
+   `manifest.toml` that enables `Core`, then `magic-legs`. For a mod the manifest does not
+   list, the game stops at a "MOD FOUND" popup and leaves it disabled until someone chooses Enable.
+2. Start the game with `USERPROFILE=<temp>` and its install folder as the working directory.
+3. The game log must say `found mod 'magic-legs'` and no content error.
+4. Control: put a wrong part id in the installed `MagicLegs.xml`. The log must then say
+   `missing target: Modify="Patch" has no earlier row`.
+
+Passed on 6067, 2026-12-11, both the real file and the control. Landings were not flown this way.
 
 # Last live run
 

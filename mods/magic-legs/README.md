@@ -6,7 +6,13 @@ The stock landing legs break at walking pace. Magic Legs makes the stock medium 
 It works on every craft, including ones you have already built, saved or launched. There is nothing to set up, and
 removing the mod puts the stock strength back.
 
-Mod id `magic-legs`; releases are tagged `magic-legs-1.N.0`. It is game XML only, with no code.
+Mod id `magic-legs`; releases are tagged `magic-legs-1.N.0`. It is game XML only, with no code, and
+does not need StarMap.
+
+## Install
+
+Put the `magic-legs` folder from the ZIP in `Documents/My Games/Kitten Space Agency/mods/` and start the game. It asks
+about the new mod once: choose **Enable**.
 
 ## How hard can I land?
 
