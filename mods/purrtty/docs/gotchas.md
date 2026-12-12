@@ -373,8 +373,8 @@ tags: [gotchas, design, threading, rendering]
 24. **`FilterCombo`/required-name fields must `EvaluateLength()` every frame.** The BRUTAL
     `ImInputString` only refreshes its `.Length` on a **true** `InputText` return, so a live read of
     the typed text reads empty while the user types unless you (a) do **not** pass `EnterReturnsTrue`
-    **and** (b) call `filter.EvaluateLength()` each frame before `.ToString()`. `ImGuiWidgets.FilterCombo`
-    (`src/purrTTY.GameMod/UI/ImGuiWidgets.cs`) does both; the in-world manager's name field and the theme
+    **and** (b) call `filter.EvaluateLength()` each frame before `.ToString()`. `ConsoleForms.FilterCombo`
+    (`src/purrTTY.GameMod/UI/ConsoleForms.cs`) does both; the in-world manager's name field and the theme
     dialog's rename/save fields follow the same rule. Skip it and the filter never narrows / the name
     validation never sees the typed text. Memory `iminputstring-enterreturns-true`. Selectable rows are
     id-disambiguated with `##{index}` so duplicate labels (parts sharing a template id) never collide.

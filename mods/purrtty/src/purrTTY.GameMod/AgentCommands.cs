@@ -397,6 +397,115 @@ internal static class AgentCommands
     }
 
     [AgentCommand(
+        "purrtty.dialogs",
+        Summary = "Opens or closes purrTTY's dialogs (console-style windows) and reports each one: visible, drawn last frame, open tab, and the centre of each control drawn last frame (ui.pointer coordinates), for clicking them with ui.pointer.",
+        Params =
+        [
+            "open:string - theme, layouts, inworld, screen, hotkey or config (the configure window of the in-world terminal named by 'name')",
+            "name:string - for open=config, the in-world terminal's name",
+            "tab:number - the tab to open on, from 0",
+            "close:string - a dialog's key from this command's result, 'hotkey', or 'all'",
+        ])]
+    internal static string Dialogs(string parameters)
+    {
+        var mod = TerminalMod.Current ?? throw new InvalidOperationException("purrTTY is not running");
+        int? tab = ReadNumber(parameters, "tab") is { } t ? (int)t : null;
+        if (ReadString(parameters, "close") is { } close)
+        {
+            foreach (var dialog in UI.ConsoleDialog.All())
+            {
+                if (close == "all" || dialog.Key == close)
+                {
+                    dialog.Close();
+                }
+            }
+
+            if (close is "all" or "hotkey")
+            {
+                mod.SetHotkeyModal(false);
+            }
+        }
+
+        switch (ReadString(parameters, "open"))
+        {
+            case null:
+                break;
+            case "theme":
+                TerminalMenus.OpenThemeDialog?.Invoke();
+                break;
+            case "layouts":
+                TerminalMenus.OpenLayoutManager?.Invoke();
+                break;
+            case "inworld":
+                (InWorldTerminalManager.Instance ?? throw new InvalidOperationException("the in-world terminal manager is not running"))
+                    .OpenManager(tab ?? 0);
+                break;
+            case "screen":
+                TerminalMenus.OpenScreenTerminalCreator?.Invoke();
+                break;
+            case "hotkey":
+                mod.SetHotkeyModal(true);
+                break;
+            case "config":
+                var name = ReadString(parameters, "name") ?? throw new ArgumentException("open=config needs 'name'");
+                if (!(InWorldTerminalManager.Instance?.OpenConfig(name, tab) ?? false))
+                {
+                    throw new ArgumentException($"no in-world terminal is named '{name}'");
+                }
+
+                break;
+            case var other:
+                throw new ArgumentException($"open must be theme, layouts, inworld, screen, hotkey or config, not '{other}'");
+        }
+
+        if (tab is { } open && ReadString(parameters, "open") is "theme" or "layouts" or "screen")
+        {
+            foreach (var dialog in UI.ConsoleDialog.All())
+            {
+                if (dialog.Key == ReadString(parameters, "open"))
+                {
+                    dialog.Tab = open;
+                }
+            }
+        }
+
+        var dialogs = new JsonObject();
+        foreach (var dialog in UI.ConsoleDialog.All())
+        {
+            dialogs[dialog.Key] = new JsonObject
+            {
+                ["visible"] = dialog.Visible,
+                ["drawn"] = dialog.Drawn,
+                ["tab"] = dialog.Tabs.Count > 0 ? dialog.Tabs[Math.Clamp(dialog.Tab, 0, dialog.Tabs.Count - 1)] : null,
+                ["context"] = dialog.ContextTag,
+                ["items"] = Points(dialog.Points),
+            };
+        }
+
+        return new JsonObject
+        {
+            ["dialogs"] = dialogs,
+            ["hotkey"] = new JsonObject
+            {
+                ["visible"] = mod.HotkeyModalVisible,
+                ["capturing"] = mod.HotkeyCapturing,
+                ["items"] = Points(mod.HotkeyPoints),
+            },
+        }.ToJsonString();
+
+        static JsonObject Points(IReadOnlyDictionary<string, float2> points)
+        {
+            var items = new JsonObject();
+            foreach (var (key, point) in points.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+            {
+                items[key] = new JsonObject { ["x"] = MathF.Round(point.X), ["y"] = MathF.Round(point.Y) };
+            }
+
+            return items;
+        }
+    }
+
+    [AgentCommand(
         "purrtty.world",
         Summary = "Creates an in-world terminal as a camera billboard (in front of the camera, always on top unless depth is asked for), replacing one of the same name, or removes them all. Returns its name; purrtty.worldScreen reads it.",
         Params =

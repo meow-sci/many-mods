@@ -1,5 +1,7 @@
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
+using KSA;
+using MeowSci.Ui;
 
 namespace Blasto;
 
@@ -9,6 +11,10 @@ public sealed partial class Mod
     // Test-harness requests (blasto.window): open the Diagnostics header and scroll one recorded item into view on
     // the next frame the window draws.
     private bool _openDiagnostics, _fitWindow;
+
+    /// <summary>Fits the window's height to the open tab when it opens and when the tab changes.</summary>
+    private readonly ConsoleWindowFit _fit = new();
+    private int _fittedTab = -1;
     private string? _scrollTo;
 
     /// <summary>
@@ -18,19 +24,13 @@ public sealed partial class Mod
     /// </summary>
     internal static Dictionary<string, (float2 Point, bool Visible)> UiPoints { get; } = new();
 
-    private void RecordItem(string key)
-    {
-        UiPoints[key] = ((ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - ImGui.GetMainViewport().Pos, ImGui.IsItemVisible());
-        if (_scrollTo == key) { ImGui.SetScrollHereY(.5f); _scrollTo = null; }
-    }
-
     /// <summary>The "Place test mark below vehicle" button: queue a diagnostic mark and turn the highlight on.</summary>
     private bool PlaceTestMark()
     {
         if (_simulation is not { } sim || !sim.TryPlaceDebugMark(out _)) return false;
         ApplySettings(_settings with { Enabled = true });
         if (_renderer is { } testRenderer) testRenderer.DiagnosticHighlight = true;
-        _message = "Projection highlight enabled. Turn it off to inspect the normal surface effect.";
+        _message = "Test mark placed, highlight on.";
         return true;
     }
 
@@ -38,103 +38,207 @@ public sealed partial class Mod
     private void RequestClearMarks() =>
         _commands.Enqueue(() => { ResetSimulation(); _store.Clear(); _message = "Scene marks cleared."; });
 
+    private const string WindowId = "Blasto.Window";
+    private const string Signature = "MSC-BLS";
+    private static readonly string[] TabNames = ["EFFECTS", "TUNING", "DIAGNOSTICS"];
+    private int _tab;
+    private int? _requestedTab; // blasto.window tab
+
+    /// <summary>The tab names blasto.window's tab takes (case-insensitive), in order.</summary>
+    internal static IReadOnlyList<string> Tabs => TabNames;
+
+    // Which tab draws each recorded control: blasto.window scrollTo opens that tab first.
+    private static readonly Dictionary<string, int> ControlTab = new(StringComparer.Ordinal)
+    {
+        ["Enable"] = 0, ["Dust"] = 0, ["ClearMarks"] = 0, ["ClearConfirm"] = 0, ["ClearCancel"] = 0,
+        ["ResetTuning"] = 1,
+        ["Highlight"] = 2, ["PlaceTestMark"] = 2, ["CopyDiagnostics"] = 2,
+    };
+
+    /// <summary>
+    /// The Blasto window in the game's console style (MSC-BLS): EFFECTS (the two switches, saved sites, clearing the
+    /// scene), TUNING (surface, buildup and dust multipliers) and DIAGNOSTICS tabs over a scrolling body, and the last
+    /// message in the footer.
+    /// </summary>
     private void DrawWindow()
     {
+        if (!_windowVisible) _fittedTab = -1; // refit when it opens again
         if (!_windowVisible || _disposed) return;
         try
         {
+            if (_openDiagnostics) { _tab = 2; _openDiagnostics = false; }
+            if (_requestedTab is { } requested) { _tab = requested; _requestedTab = null; }
+            if (_scrollTo != null && ControlTab.TryGetValue(_scrollTo, out int tab)) _tab = tab;
+            if (_fittedTab != _tab) { _fit.Request(); _fittedTab = _tab; }
+            var (size, condition) = _fit.Next(ConsoleUi.InitialSize(30f, 40f));
             if (_fitWindow)
             {
                 // blasto.window fit=true: the whole window inside the game window, whatever its size.
                 var viewport = ImGui.GetMainViewport();
                 ImGui.SetNextWindowPos(viewport.WorkPos + new float2(20, 20), ImGuiCond.Always);
-                ImGui.SetNextWindowSize(new float2(600, Math.Max(300, viewport.WorkSize.Y - 40)), ImGuiCond.Always);
+                size = new float2(ConsoleUi.InitialSize(30f, 40f).X, Math.Max(300, viewport.WorkSize.Y - 40));
+                condition = ImGuiCond.Always;
                 _fitWindow = false;
             }
-            else ImGui.SetNextWindowSize(new float2(600, 780), ImGuiCond.FirstUseEver);
-            bool contents = ImGui.Begin("Blasto — landing effects", ref _windowVisible);
+            else ConsoleUi.PlaceFirstUse(0.03f, 0.08f, new float2(0f, 0f));
+            bool open = _windowVisible;
+            if (!ConsoleStyle.BeginWindow(WindowId, "BLASTO", Signature, ref open, size,
+                    ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
+            {
+                if (!open) _windowVisible = false;
+                return; // it has already ended the window
+            }
             try
             {
-                if (!contents) return;
-                ImGui.Text($"Blasto {typeof(Mod).Assembly.GetName().Version?.ToString(3) ?? "unknown"}");
-                bool enabled = _settings.Enabled;
-                bool dust = _settings.DustEnabled;
-                if (ImGui.Checkbox("Enable landing effects", ref enabled))
-                    ApplySettings(_settings with { Enabled = enabled });
-                RecordItem("Enable");
-                if (ImGui.Checkbox("Landing dust", ref dust))
-                    ApplySettings(_settings with { DustEnabled = dust });
-                RecordItem("Dust");
-                ImGui.TextWrapped("Marks build up with exhaust pressure and time during launch, landing and hovering. They stay with the surface after the vehicle leaves. Effects and settings are stored with KSA saves.");
-                DrawTuning();
-                ImGui.Separator();
-                ImGui.Text($"Saved sites: {_store.Count} / {_store.Capacity}");
-                if (_openDiagnostics) { ImGui.SetNextItemOpen(true, ImGuiCond.Always); _openDiagnostics = false; }
-                bool diagnosticsOpen = ImGui.CollapsingHeader("Diagnostics"u8);
-                RecordItem("Diagnostics");
-                if (diagnosticsOpen)
+                _fit.MeasureWindow();
+                ConsoleStyle.BeginBody("blasto-body");
+                ConsoleStyle.PushWidgetStyle();
+                try
                 {
-                    if (_renderer is { } renderer)
+                    var tabsMin = ImGui.GetCursorScreenPos();
+                    float each = ConsoleStyle.ContentAvailWidth() / TabNames.Length;
+                    int picked = ConsoleWidgets.Segmented("blasto-tabs", TabNames, _tab);
+                    if (picked >= 0) _tab = picked;
+                    // The DIAGNOSTICS segment stands where the Diagnostics header used to.
+                    var origin = ImGui.GetMainViewport().Pos;
+                    UiPoints["Diagnostics"] = (tabsMin + new float2(each * 2.5f, ConsoleStyle.FrameHeightPx * 0.5f) - origin, true);
+                    ConsoleUi.Gap();
+                    ConsoleUi.Gap();
+                    switch (_tab)
                     {
-                        ImGui.TextWrapped(renderer.Status);
-                        foreach (var view in renderer.Views.Where(view => view.IsMain && view.RenderCalls > 0))
-                            ImGui.TextWrapped($"Viewing {view.BodyId}: {view.SelectedMarkCount} marks sent to terrain. {view.Status}");
-                        bool highlight = renderer.DiagnosticHighlight;
-                        if (ImGui.Checkbox("Highlight marks (diagnostic)", ref highlight))
-                            renderer.DiagnosticHighlight = highlight;
-                        RecordItem("Highlight");
+                        case 1: DrawTuning(); break;
+                        case 2: DrawDiagnostics(); break;
+                        default: DrawEffects(); break;
                     }
-                    if (_simulation is { } simulation)
-                    {
-                        ImGui.TextWrapped(simulation.Status);
-                        if (simulation.WarpSkipped > 0)
-                            ImGui.TextWrapped($"Skipped {simulation.WarpSkipped} long physics steps. Existing marks remain intact.");
-                        if (simulation.QueueRejected > 0)
-                            ImGui.TextWrapped($"Exposure budget reached: {simulation.QueueRejected} samples skipped.");
-                    }
-                    if (_store.CapacityRejected > 0)
-                        ImGui.TextWrapped("Site limit reached. Existing marks are preserved; new locations are skipped.");
-                    if (_persistence is { } persistence) ImGui.TextWrapped(persistence.Status);
-                    ImGui.Separator();
-                    if (ImGui.Button("Place test mark below vehicle")) PlaceTestMark();
-                    RecordItem("PlaceTestMark");
-                    if (_simulation is { } placement) ImGui.TextWrapped(placement.DebugPlacementStatus);
-                    ImGui.TextWrapped("Creates a strong, persistent test mark within 350 m of dry terrain and enables a bright magenta projection highlight. Appearance uses the current size tuning. Highlight is temporary and ignores lighting and height tolerance.");
-                    if (ImGui.Button("Copy diagnostics"))
-                    {
-                        string report = GetDiagnostics();
-                        ImGui.SetClipboardText(report);
-                        Log(report);
-                        _message = "Diagnostics copied to clipboard and written to the game log.";
-                    }
-                    RecordItem("CopyDiagnostics");
-                    ImGui.TextWrapped(GetDiagnostics());
+
+                    _fit.MeasureBody();
                 }
-                if (!_confirmClear)
+                finally
                 {
-                    if (ImGui.Button("Clear this scene's marks...")) _confirmClear = true;
-                    RecordItem("ClearMarks");
+                    ConsoleStyle.PopWidgetStyle();
+                    ConsoleStyle.EndBody();
                 }
-                else
-                {
-                    ImGui.TextWrapped("Remove all marks in the current scene? Existing disk saves change only when saved again.");
-                    if (ImGui.Button("Clear marks"))
-                    {
-                        RequestClearMarks();
-                        _confirmClear = false;
-                    }
-                    RecordItem("ClearConfirm");
-                    ImGui.SameLine();
-                    if (ImGui.Button("Cancel")) _confirmClear = false;
-                    RecordItem("ClearCancel");
-                }
-                ImGui.Separator();
-                ImGui.TextWrapped(_message);
+                ConsoleStyle.BeginFooter();
+                if (_tuningError.Length > 0) ConsoleStyle.FooterWarning(_tuningError);
+                else ConsoleStyle.FooterStatus(_message, pending: false);
+                ConsoleStyle.EndFooter();
             }
-            finally { ImGui.End(); }
+            finally
+            {
+                ConsoleStyle.EndWindow();
+            }
+            if (!open) _windowVisible = false;
         }
         catch (Exception ex)
         { _windowVisible = false; Log($"Controls closed after UI error: {ex.Message}"); }
+    }
+
+    private void DrawEffects()
+    {
+        ConsoleUi.Section("Effects", first: true);
+        bool enabled = _settings.Enabled;
+        if (ConsoleUi.CheckboxRow("Landing Effects", "blasto-enabled", ref enabled,
+                "Scorch marks from exhaust during launch, landing and hovering."))
+            ApplySettings(_settings with { Enabled = enabled });
+        RecordControl("Enable");
+        bool dust = _settings.DustEnabled;
+        if (ConsoleUi.CheckboxRow("Landing Dust", "blasto-dust", ref dust, "Dust kicked up by exhaust near the ground."))
+            ApplySettings(_settings with { DustEnabled = dust });
+        RecordControl("Dust");
+        ConsoleUi.Gap();
+        ConsoleUi.Hint("Marks stay on the surface after you leave, and are saved with the game.");
+
+        ConsoleUi.Section("This Scene");
+        ConsoleUi.Readout("Saved Sites", $"{_store.Count} / {_store.Capacity}");
+        if (_store.CapacityRejected > 0) ConsoleUi.Warning("Site limit reached: new locations are skipped.");
+        ConsoleUi.Gap();
+        if (!_confirmClear)
+        {
+            if (ConsoleUi.Button("Clear Marks...", ConsoleUi.FullWidth, id: "blasto-clear")) _confirmClear = true;
+            RecordControl("ClearMarks");
+        }
+        else
+        {
+            ConsoleUi.Hint("Remove every mark in this scene? Saves on disk change only when you save again.");
+            ConsoleUi.Gap();
+            float half = ConsoleUi.ButtonColumn(2);
+            if (ConsoleUi.Button("Clear Marks", half, ConsoleButton.Danger, "blasto-clear-confirm"))
+            {
+                RequestClearMarks();
+                _confirmClear = false;
+            }
+            RecordControl("ClearConfirm");
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("Cancel", half, id: "blasto-clear-cancel")) _confirmClear = false;
+            RecordControl("ClearCancel");
+        }
+        ConsoleUi.Gap();
+        ConsoleUi.Readout("Version", typeof(Mod).Assembly.GetName().Version?.ToString(3) ?? "unknown");
+    }
+
+    private void DrawDiagnostics()
+    {
+        ConsoleUi.Section("Projection", first: true);
+        if (_renderer is { } renderer)
+        {
+            bool highlight = renderer.DiagnosticHighlight;
+            if (ConsoleUi.CheckboxRow("Highlight Marks", "blasto-highlight", ref highlight,
+                    "Bright magenta projection that ignores lighting and height tolerance. Not saved."))
+                renderer.DiagnosticHighlight = highlight;
+            RecordControl("Highlight");
+            ConsoleUi.Gap();
+            ConsoleUi.Hint(renderer.Status);
+            foreach (var view in renderer.Views.Where(view => view.IsMain && view.RenderCalls > 0))
+                ConsoleUi.Hint($"Viewing {view.BodyId}: {view.SelectedMarkCount} marks sent to terrain. {view.Status}");
+        }
+
+        ConsoleUi.Section("Test Mark");
+        if (ConsoleUi.Button("Place Test Mark Below Vehicle", ConsoleUi.FullWidth, id: "blasto-test-mark")) PlaceTestMark();
+        RecordControl("PlaceTestMark");
+        ConsoleWidgets.ItemTooltip("A strong, saved mark within 350 m of dry terrain, at the current size tuning. Turns the highlight on.");
+        if (_simulation is { } placement && placement.DebugPlacementStatus.Length > 0
+            && placement.DebugPlacementStatus != placement.Status)
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Hint(placement.DebugPlacementStatus);
+        }
+
+        ConsoleUi.Section("Status");
+        if (_simulation is { } simulation)
+        {
+            ConsoleUi.Hint(simulation.Status);
+            if (simulation.WarpSkipped > 0)
+                ConsoleUi.Hint($"Skipped {simulation.WarpSkipped} long physics steps. Existing marks remain intact.");
+            if (simulation.QueueRejected > 0)
+                ConsoleUi.Warning($"Exposure budget reached: {simulation.QueueRejected} samples skipped.");
+        }
+        if (_persistence is { } persistence) ConsoleUi.Hint(persistence.Status);
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("Copy Diagnostics", ConsoleUi.FullWidth, id: "blasto-copy"))
+        {
+            string report = GetDiagnostics();
+            ImGui.SetClipboardText(report);
+            Log(report);
+            _message = "Diagnostics copied and logged.";
+        }
+        RecordControl("CopyDiagnostics");
+
+        ConsoleUi.Section("Report");
+        ConsoleUi.Hint(GetDiagnostics());
+    }
+
+    /// <summary>Records the last row's or button's control (see <see cref="ConsoleUi.LastControl"/>) under
+    /// <paramref name="key"/>, and scrolls it into view when the harness asked for it.</summary>
+    private void RecordControl(string key)
+    {
+        var (min, max) = ConsoleUi.LastControl;
+        bool visible = ImGui.IsRectVisible(min, max);
+        UiPoints[key] = ((min + max) * .5f - ImGui.GetMainViewport().Pos, visible);
+        if (_scrollTo == key)
+        {
+            ImGui.SetScrollFromPosY((min.Y + max.Y) * .5f - ImGui.GetWindowPos().Y, .5f);
+            _scrollTo = null;
+        }
     }
 
     private static bool GuardTextInput(ref bool __result)

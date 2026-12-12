@@ -59,7 +59,7 @@ public sealed partial class Mod
                 prefix: new HarmonyMethod(typeof(Mod), nameof(DrainCommands)) { priority = Priority.First });
             ApplySettings(_settings);
             _initialized = true;
-            _message = "Ready. Launch, land or hover over dry terrain to create blast marks.";
+            _message = "Ready. Exhaust marks dry ground.";
             Log($"Initialized for KSA {typeof(KSA.Program).Assembly.GetName().Version}.");
         }
         catch (Exception ex)

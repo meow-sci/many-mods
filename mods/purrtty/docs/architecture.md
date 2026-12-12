@@ -60,7 +60,8 @@ purrTTY.GameMod                # final mod DLL: refs Display + CustomShells; Sta
 
 Every terminal — a 2D `TerminalWindow` **or** an in-world instance — is an
 `INamedTerminal` (`src/purrTTY.Display/Ghostty/TerminalTargetRegistry.cs`) with a unique, case-insensitive
-name in one process-wide `TerminalTargetRegistry`. Names are how the UI addresses terminals:
+name in one process-wide `TerminalTargetRegistry`. Names are how the UI addresses terminals. Every dialog below is a window in the game's console style
+(`KSA.ConsoleStyle`), built on the repository's `shared/ConsoleUi` module through `UI/ConsoleDialog.cs`:
 
 - **Theme dialog** (`src/purrTTY.GameMod/UI/ThemeDialog.cs`, menu **"Theme…"**) — a filtering target
   picker (defaulting to the focused terminal) selects which terminal each appearance edit applies to.

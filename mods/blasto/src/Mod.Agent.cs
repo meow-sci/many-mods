@@ -97,15 +97,23 @@ public sealed partial class Mod
     internal static string AgentWindow(string? parameters)
     {
         var self = Running();
-        var p = Parameters(parameters, "visible", "diagnostics", "scrollTo", "fit");
+        var p = Parameters(parameters, "visible", "diagnostics", "scrollTo", "fit", "tab");
         if (Bool(p, "visible") is { } visible) self._windowVisible = visible;
         if (Bool(p, "diagnostics") == true) self._openDiagnostics = true;
         if (Bool(p, "fit") == true) self._fitWindow = true;
+        if (p.TryGetPropertyValue("tab", out var tab) && tab is not null)
+        {
+            string name = tab.GetValue<string>();
+            int index = Tabs.ToList().FindIndex(t => string.Equals(t, name, StringComparison.OrdinalIgnoreCase));
+            if (index < 0) throw new ArgumentException($"tab must be one of {string.Join(", ", Tabs)}");
+            self._requestedTab = index;
+        }
         if (p.TryGetPropertyValue("scrollTo", out var scroll) && scroll is not null)
             self._scrollTo = scroll.GetValue<string>();
         return new JsonObject
         {
             ["windowVisible"] = self._windowVisible,
+            ["tab"] = Tabs[self._requestedTab ?? self._tab],
             ["note"] = "Takes effect the next time the window draws; blasto.state's ui then has the controls' points.",
         }.ToJsonString();
     }

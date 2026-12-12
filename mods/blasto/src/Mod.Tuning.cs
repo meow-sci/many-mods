@@ -1,6 +1,7 @@
 using Blasto.Persistence;
-using Brutal.ImGuiApi;
-using Brutal.Numerics;
+using System.Globalization;
+using KSA;
+using MeowSci.Ui;
 
 namespace Blasto;
 
@@ -10,54 +11,52 @@ public sealed partial class Mod
 
     private void DrawTuning()
     {
-        ImGui.TextWrapped("Drag to adjust. Double-click or Ctrl-click a value to type beyond the drag range.");
-        if (ImGui.CollapsingHeader("Surface appearance (live)"u8, ImGuiTreeNodeFlags.DefaultOpen))
-        {
-            if (DrawTuningControl("Size multiplier"u8, _settings.SizeMultiplier, .05f, .1f, 10f, true,
-                    "Multiplier of each mark's stored radius. Updates existing and future marks immediately."u8, out double size))
-                TryApplyTuning(_settings with { SizeMultiplier = size });
-            if (DrawTuningControl("Visibility"u8, _settings.Visibility, .1f, 0f, 30f, false,
-                    "Amplifies surface visibility to bring weak saved exposure into view. Updates existing and future marks immediately; zero hides their normal appearance."u8, out double visibility))
-                TryApplyTuning(_settings with { Visibility = visibility });
-            if (DrawTuningControl("Darkness"u8, _settings.Darkness, .05f, 0f, 10f, false,
-                    "Surface darkening multiplier. Updates existing and future marks immediately."u8, out double darkness))
-                TryApplyTuning(_settings with { Darkness = darkness });
-            if (DrawTuningControl("Streak strength"u8, _settings.StreakStrength, .05f, 0f, 8f, false,
-                    "Radial streak contrast multiplier. Updates existing and future marks immediately."u8, out double streak))
-                TryApplyTuning(_settings with { StreakStrength = streak });
-            if (DrawTuningControl("Center strength"u8, _settings.CenterStrength, .02f, 0f, 4f, false,
-                    "Central surface response multiplier. Updates existing and future marks immediately."u8, out double center))
-                TryApplyTuning(_settings with { CenterStrength = center });
-            if (DrawTuningControl("Edge softness"u8, _settings.EdgeSoftness, .02f, .05f, 3f, true,
-                    "Edge falloff multiplier; larger values soften the boundary. Updates existing and future marks immediately."u8, out double edge))
-                TryApplyTuning(_settings with { EdgeSoftness = edge });
-        }
-        if (ImGui.CollapsingHeader("Mark buildup (future exposure)"u8, ImGuiTreeNodeFlags.DefaultOpen))
-        {
-            if (DrawTuningControl("Buildup rate"u8, _settings.Intensity, .1f, 0f, 20f, false,
-                    "Exposure buildup multiplier. Changes future engine exposure; stored mark exposure is preserved. Zero stops new buildup."u8, out double intensity))
-                TryApplyTuning(_settings with { Intensity = intensity });
-            if (DrawTuningControl("Erosion threshold (Pa)"u8, _settings.ErosionThreshold, .5f, 0f, 100f, false,
-                    "Minimum exhaust pressure in pascals for future surface buildup and dust emission. Zero accepts all positive pressure."u8, out double threshold))
-                TryApplyTuning(_settings with { ErosionThreshold = threshold });
-        }
-        if (ImGui.CollapsingHeader("Dust"u8, ImGuiTreeNodeFlags.DefaultOpen))
-        {
-            if (DrawTuningControl("Dust opacity"u8, _settings.DustOpacity, .02f, 0f, 5f, false,
-                    "Opacity multiplier for dust. Updates currently active emitters and future dust emission immediately."u8, out double opacity))
-                TryApplyTuning(_settings with { DustOpacity = opacity });
-            if (DrawTuningControl("Dust size"u8, _settings.DustSize, .02f, .1f, 5f, true,
-                    "Particle size multiplier for newly emitted dust. Existing particles finish their current lifetimes."u8, out double dustSize))
-                TryApplyTuning(_settings with { DustSize = dustSize });
-            if (DrawTuningControl("Dust speed"u8, _settings.DustSpeed, .02f, 0f, 5f, false,
-                    "Velocity multiplier for newly emitted dust. Existing particles finish their current lifetimes."u8, out double speed))
-                TryApplyTuning(_settings with { DustSpeed = speed });
-        }
-        if (ImGui.Button("Reset tuning defaults"u8)) ResetTuning();
-        RecordItem("ResetTuning");
-        ImGui.SetItemTooltip("Restores appearance, buildup and dust tuning. Keeps both enable switches as they are."u8);
-        if (_tuningError.Length > 0)
-            ImGui.TextColored(new float4(1f, .45f, .35f, 1f), _tuningError);
+        ConsoleUi.Hint("Drag a value, or double-click it to type one beyond the drag range.");
+
+        ConsoleUi.Section("Surface");
+        if (DrawTuningControl("Size", "blasto-size", _settings.SizeMultiplier, .05f, .1f, 10f, true,
+                "Multiplies each mark's radius. Applies to every mark.", out double size))
+            TryApplyTuning(_settings with { SizeMultiplier = size });
+        if (DrawTuningControl("Visibility", "blasto-visibility", _settings.Visibility, .1f, 0f, 30f, false,
+                "Brings faint marks into view. 0 hides them.", out double visibility))
+            TryApplyTuning(_settings with { Visibility = visibility });
+        if (DrawTuningControl("Darkness", "blasto-darkness", _settings.Darkness, .05f, 0f, 10f, false,
+                "How much a mark darkens the ground.", out double darkness))
+            TryApplyTuning(_settings with { Darkness = darkness });
+        if (DrawTuningControl("Streaks", "blasto-streaks", _settings.StreakStrength, .05f, 0f, 8f, false,
+                "Contrast of the radial streaks.", out double streak))
+            TryApplyTuning(_settings with { StreakStrength = streak });
+        if (DrawTuningControl("Centre", "blasto-centre", _settings.CenterStrength, .02f, 0f, 4f, false,
+                "Strength of the scorched centre.", out double center))
+            TryApplyTuning(_settings with { CenterStrength = center });
+        if (DrawTuningControl("Edge Softness", "blasto-edge", _settings.EdgeSoftness, .02f, .05f, 3f, true,
+                "Larger values soften a mark's edge.", out double edge))
+            TryApplyTuning(_settings with { EdgeSoftness = edge });
+
+        ConsoleUi.Section("Buildup");
+        if (DrawTuningControl("Rate", "blasto-rate", _settings.Intensity, .1f, 0f, 20f, false,
+                "How fast exhaust builds marks from now on. Existing marks keep theirs; 0 stops buildup.", out double intensity))
+            TryApplyTuning(_settings with { Intensity = intensity });
+        if (DrawTuningControl("Threshold", "blasto-threshold", _settings.ErosionThreshold, .5f, 0f, 100f, false,
+                "Least exhaust pressure that marks the ground or raises dust, in Pa. 0 takes any.", out double threshold, " Pa"))
+            TryApplyTuning(_settings with { ErosionThreshold = threshold });
+
+        ConsoleUi.Section("Dust");
+        if (DrawTuningControl("Opacity", "blasto-dust-opacity", _settings.DustOpacity, .02f, 0f, 5f, false,
+                "Applies to dust already in the air too.", out double opacity))
+            TryApplyTuning(_settings with { DustOpacity = opacity });
+        if (DrawTuningControl("Size", "blasto-dust-size", _settings.DustSize, .02f, .1f, 5f, true,
+                "Size of newly raised dust.", out double dustSize))
+            TryApplyTuning(_settings with { DustSize = dustSize });
+        if (DrawTuningControl("Speed", "blasto-dust-speed", _settings.DustSpeed, .02f, 0f, 5f, false,
+                "Speed of newly raised dust.", out double speed))
+            TryApplyTuning(_settings with { DustSpeed = speed });
+
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("Reset Tuning", ConsoleUi.FullWidth, id: "blasto-reset-tuning")) ResetTuning();
+        RecordControl("ResetTuning");
+        ConsoleWidgets.ItemTooltip("Every value on this tab back to its default. The switches stay as they are.");
     }
 
     /// <summary>The "Reset tuning defaults" button: appearance, buildup and dust back to defaults, switches kept.</summary>
@@ -78,23 +77,23 @@ public sealed partial class Mod
         }
         catch (ArgumentException ex)
         {
-            _tuningError = $"Tuning rejected: {ex.Message} The previous settings are retained.";
+            _tuningError = $"Tuning rejected: {ex.Message}";
             return false;
         }
     }
 
-    private bool DrawTuningControl(ImString label, double current, float speed, float minimum,
-        float maximum, bool positive, ImString tooltip, out double updated)
+    private bool DrawTuningControl(string label, string id, double current, float speed, float minimum,
+        float maximum, bool positive, string tooltip, out double updated, string unit = "x")
     {
         float value = (float)current;
-        // None intentionally leaves manual text entry free of the drag range.
-        bool changed = ImGui.DragFloat(label, ref value, speed, minimum, maximum, "%.3g"u8, ImGuiSliderFlags.None);
-        ImGui.SetItemTooltip(tooltip);
+        // Unclamped: a typed value may leave the drag range; it is validated here instead.
+        bool changed = ConsoleUi.DragFloatRow(label, id, ref value, minimum, maximum, speed, "%.3g",
+            ((float)current).ToString("0.###", CultureInfo.InvariantCulture) + unit, tooltip, clamp: false);
         updated = value;
         if (!changed) return false;
         if (!float.IsFinite(value) || (positive ? value <= 0 : value < 0))
         {
-            _tuningError = $"{label.ToString()}: enter a finite {(positive ? "positive" : "nonnegative")} number. The previous value is retained.";
+            _tuningError = $"{label}: needs a {(positive ? "positive" : "nonnegative")} number.";
             return false;
         }
         _tuningError = "";

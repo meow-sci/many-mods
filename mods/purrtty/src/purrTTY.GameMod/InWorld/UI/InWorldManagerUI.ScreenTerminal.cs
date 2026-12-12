@@ -1,16 +1,16 @@
 using Brutal.ImGuiApi;
 using KSA;
+using MeowSci.Ui;
 using purrTTY.Core.Terminal;
 using purrTTY.Display.Ghostty;
 using purrTTY.Display.Rendering;
 using purrTTY.GameMod.InWorld.Settings;
 using purrTTY.GameMod.UI;
-using float2 = Brutal.Numerics.float2;
 
 namespace purrTTY.GameMod.InWorld.UI;
 
 /// <summary>
-///     The "Create In-Game Terminal" window: puts a terminal on one of purrTTY's screen parts
+///     The "Create In-Game Terminal" window in the game's console style (MSC-PSC): puts a terminal on one of purrTTY's screen parts
 ///     (the Flat Terminal) in a few picks. Choose the craft, one of its screens, the kind of
 ///     terminal (any shell or game shell the New Tab menu offers, plus an optional startup
 ///     command), the theme and the grid size. The terminal fills the screen exactly and keeps
@@ -20,13 +20,10 @@ namespace purrTTY.GameMod.InWorld.UI;
 /// </summary>
 public sealed partial class InWorldManagerUI
 {
-    private const string ScreenWindowId = "Create In-Game Terminal##purrtty_screen_terminal";
     private const string ScreenBaseName = "Screen";
 
-    private static readonly string[] ScreenLabels =
-    {
-        "Name", "Craft", "Screen", "Terminal", "Startup command", "Theme", "Columns", "Rows",
-    };
+    private readonly ConsoleDialog _screenDialog =
+        new("screen", "purrTTY.ScreenTerminal", "NEW SCREEN TERMINAL", "MSC-PSC", 30f, 34f, 0.42f, 0.14f);
 
     private readonly ImInputString _screenNameInput = new(64);
     private readonly ImInputString _screenStartupInput = new(512);
@@ -36,8 +33,6 @@ public sealed partial class InWorldManagerUI
     private readonly ImInputString _screenCraftFilter = new(64);
     private readonly ImInputString _screenPartFilter = new(64);
 
-    private bool _screenVisible;
-    private bool _screenRequestFocus;
     private string? _screenVehicleId;
     private string? _screenPartId;
     private int _screenPartIndex;
@@ -51,8 +46,7 @@ public sealed partial class InWorldManagerUI
     /// <summary>Shows (and brings to front) the Create In-Game Terminal window (from the menu).</summary>
     public void RequestOpenScreenTerminal()
     {
-        _screenVisible = true;
-        _screenRequestFocus = true;
+        _screenDialog.Open();
         _screenError = null;
         if (_screenNameInput.ToString().Trim().Length == 0)
         {
@@ -67,34 +61,32 @@ public sealed partial class InWorldManagerUI
         }
     }
 
+    /// <summary>The Create In-Game Terminal window's shell (for <c>purrtty.dialogs</c>).</summary>
+    internal ConsoleDialog ScreenDialog => _screenDialog;
+
     private void DrawScreenTerminalWindow()
     {
-        if (!_screenVisible)
+        if (!_screenDialog.Begin())
         {
             return;
         }
 
-        if (_screenRequestFocus)
+        string? warning = null;
+        try
         {
-            _screenRequestFocus = false;
-            ImGui.SetNextWindowFocus();
+            warning = DrawScreenTerminalForm();
+        }
+        finally
+        {
+            _screenDialog.EndBody();
         }
 
-        ImGui.SetNextWindowSize(new float2(520f, 0f), ImGuiCond.FirstUseEver);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(16f, 16f));
-        bool visible = ImGui.Begin(ScreenWindowId, ref _screenVisible, ImGuiWindowFlags.AlwaysAutoResize);
-        ImGui.PopStyleVar();
-        if (!visible)
-        {
-            ImGui.End();
-            return;
-        }
-
-        DrawScreenTerminalForm();
-        ImGui.End();
+        _screenDialog.Footer(warning ?? "The terminal's top is the red marker", warning != null);
+        _screenDialog.End();
     }
 
-    private void DrawScreenTerminalForm()
+    // Returns a warning for the footer, or null.
+    private string? DrawScreenTerminalForm()
     {
         // Crafts that carry at least one purrTTY screen; the controlled craft first.
         var crafts = new List<(Vehicle Vehicle, List<TerminalScreen.Placement> Screens)>();
@@ -110,9 +102,10 @@ public sealed partial class InWorldManagerUI
 
         if (crafts.Count == 0)
         {
-            ImGui.TextWrapped("No craft has a screen part yet. Add a Flat Terminal (Landscape or Portrait) "
-                + "to a craft in the vehicle editor, then come back here.");
-            return;
+            ConsoleUi.Section("No Screens", first: true);
+            ConsoleUi.Hint("No craft has a screen part yet. Add a Flat Terminal (Landscape or Portrait) to a craft in "
+                + "the vehicle editor, then come back here.");
+            return null;
         }
 
         // Resolve the current pick, defaulting to the first craft's first free screen.
@@ -137,119 +130,110 @@ public sealed partial class InWorldManagerUI
         float screenWidth = (float)screenSize.X;
         float screenHeight = (float)screenSize.Y;
 
-        var shells = BuildShellList();
-        float labelWidth = ImGuiWidgets.MeasureLabelWidth(ScreenLabels);
-        if (ImGuiWidgets.BeginFormTableFixed("##st_form", labelWidth))
+        ConsoleUi.Section("Where", first: true);
+        var craftItems = new List<(string Key, string Label)>(crafts.Count);
+        foreach (var (vehicle, screens) in crafts)
         {
-            ImGuiWidgets.FormRow("Name");
-            ImGui.InputText("##st_name", _screenNameInput, ImGuiInputTextFlags.None);
-            _screenNameInput.EvaluateLength();
-
-            ImGuiWidgets.FormRow("Craft");
-            var craftItems = new List<(string Key, string Label)>(crafts.Count);
-            foreach (var (vehicle, screens) in crafts)
-            {
-                craftItems.Add((vehicle.Id, CraftLabel(vehicle, screens.Count, controlled)));
-            }
-
-            if (ImGuiWidgets.FilterCombo("##st_craft", CraftLabel(craft.Vehicle, craft.Screens.Count, controlled),
-                    _screenCraftFilter, craftItems, out string? pickedCraft) && pickedCraft != null)
-            {
-                _screenVehicleId = pickedCraft;
-                _screenPartId = null; // the next frame picks that craft's first free screen
-            }
-
-            ImGuiWidgets.FormRow("Screen");
-            var screenItems = new List<(string Key, string Label)>(craft.Screens.Count);
-            for (int i = 0; i < craft.Screens.Count; i++)
-            {
-                screenItems.Add((i.ToString(), ScreenLabel(craft.Vehicle, craft.Screens[i], i)));
-            }
-
-            if (ImGuiWidgets.FilterCombo("##st_screen", ScreenLabel(craft.Vehicle, placement, screenIndex),
-                    _screenPartFilter, screenItems, out string? pickedScreen)
-                && int.TryParse(pickedScreen, out int pickedIndex) && pickedIndex >= 0 && pickedIndex < craft.Screens.Count)
-            {
-                SelectScreen(craft.Screens[pickedIndex]);
-            }
-
-            ImGuiWidgets.FormRow("Terminal");
-            var shellItems = new List<(string Key, string Label)>(shells.Count);
-            for (int i = 0; i < shells.Count; i++)
-            {
-                shellItems.Add((i.ToString(), shells[i].Label));
-            }
-
-            if (ImGuiWidgets.FilterCombo("##st_shell", _screenShell?.Label ?? "Default Shell", _screenShellFilter, shellItems, out string? shellKey)
-                && int.TryParse(shellKey, out int shellIdx) && shellIdx >= 0 && shellIdx < shells.Count)
-            {
-                _screenShell = shells[shellIdx];
-            }
-
-            DrawStartupCommandInput(_screenStartupInput, _screenStartupFilter, "##st_startup");
-
-            ImGuiWidgets.FormRow("Theme");
-            DrawThemePicker("##st_theme", ref _screenThemeName, _screenThemeFilter);
-
-            ImGuiWidgets.FormRow("Columns");
-            ImGui.DragInt("##st_cols", ref _screenCols, 0.5f, 8, 400, "%d");
-            _screenCols = Math.Clamp(_screenCols, 8, 400);
-
-            ImGuiWidgets.FormRow("Rows");
-            if (_screenRowsFollow)
-            {
-                _screenRows = MatchingRows(_screenCols, screenWidth, screenHeight);
-                ImGui.BeginDisabled();
-            }
-
-            ImGui.DragInt("##st_rows", ref _screenRows, 0.5f, 4, 200, "%d");
-            _screenRows = Math.Clamp(_screenRows, 4, 200);
-            if (_screenRowsFollow)
-            {
-                ImGui.EndDisabled();
-            }
-
-            ImGuiWidgets.FormRow(string.Empty);
-            ImGui.Checkbox("Rows follow the screen's shape##st_rows_follow", ref _screenRowsFollow);
-
-            ImGuiWidgets.EndFormTable();
+            craftItems.Add((vehicle.Id, CraftLabel(vehicle, screens.Count, controlled)));
         }
 
-        ImGui.Spacing();
-        ImGui.TextDisabled($"Fills the {screenWidth:0.###} x {screenHeight:0.###} m screen; its top is the red marker.");
-        if (ScreenUser(craft.Vehicle, placement) is { } user)
+        if (ConsoleForms.FilterComboRow("Craft", "st-craft", CraftLabel(craft.Vehicle, craft.Screens.Count, controlled),
+                _screenCraftFilter, craftItems, out string? pickedCraft) && pickedCraft != null)
         {
-            ImGui.TextColored(ImGuiWidgets.WarningColor, $"'{user}' already shows on this screen; the new terminal will cover it.");
+            _screenVehicleId = pickedCraft;
+            _screenPartId = null; // the next frame picks that craft's first free screen
+        }
+
+        _screenDialog.Track("Craft", ConsoleForms.LastControl.Min, ConsoleForms.LastControl.Max);
+        var screenItems = new List<(string Key, string Label)>(craft.Screens.Count);
+        for (int i = 0; i < craft.Screens.Count; i++)
+        {
+            screenItems.Add((i.ToString(), ScreenLabel(craft.Vehicle, craft.Screens[i], i)));
+        }
+
+        if (ConsoleForms.FilterComboRow("Screen", "st-screen", ScreenLabel(craft.Vehicle, placement, screenIndex),
+                _screenPartFilter, screenItems, out string? pickedScreen)
+            && int.TryParse(pickedScreen, out int pickedIndex) && pickedIndex >= 0 && pickedIndex < craft.Screens.Count)
+        {
+            SelectScreen(craft.Screens[pickedIndex]);
+        }
+
+        _screenDialog.Track("Screen", ConsoleForms.LastControl.Min, ConsoleForms.LastControl.Max);
+        ConsoleUi.Readout("Screen Size", $"{screenWidth:0.###} x {screenHeight:0.###} m");
+
+        ConsoleUi.Section("Terminal");
+        ConsoleUi.TextRow("Name", "st-name", _screenNameInput);
+        _screenDialog.TrackLast("Name");
+        var shells = BuildShellList();
+        var shellItems = new List<(string Key, string Label)>(shells.Count);
+        for (int i = 0; i < shells.Count; i++)
+        {
+            shellItems.Add((i.ToString(), shells[i].Label));
+        }
+
+        if (ConsoleForms.FilterComboRow("Shell", "st-shell", _screenShell?.Label ?? "Default Shell", _screenShellFilter,
+                shellItems, out string? shellKey)
+            && int.TryParse(shellKey, out int shellIdx) && shellIdx >= 0 && shellIdx < shells.Count)
+        {
+            _screenShell = shells[shellIdx];
+        }
+
+        DrawStartupCommandInput(_screenStartupInput, _screenStartupFilter, "st-startup");
+        DrawThemePicker("st-theme", ref _screenThemeName, _screenThemeFilter);
+
+        ConsoleUi.Section("Grid");
+        ConsoleUi.DragIntRow("Columns", "st-cols", ref _screenCols, 8, 400, 0.5f);
+        _screenCols = Math.Clamp(_screenCols, 8, 400);
+        ConsoleUi.CheckboxRow("Rows Follow Shape", "st-rows-follow", ref _screenRowsFollow,
+            "Picks the rows that give the grid the screen's proportions, so there are no bars.");
+        _screenDialog.TrackLast("RowsFollow");
+        if (_screenRowsFollow)
+        {
+            _screenRows = MatchingRows(_screenCols, screenWidth, screenHeight);
+            ImGui.BeginDisabled();
+        }
+
+        ConsoleUi.DragIntRow("Rows", "st-rows", ref _screenRows, 4, 200, 0.5f);
+        _screenRows = Math.Clamp(_screenRows, 4, 200);
+        if (_screenRowsFollow)
+        {
+            ImGui.EndDisabled();
         }
 
         string name = _screenNameInput.ToString().Trim();
         bool nameFree = name.Length > 0 && TerminalTargetRegistry.IsNameAvailable(name);
 
-        ImGui.Spacing();
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
         if (!nameFree)
         {
             ImGui.BeginDisabled();
         }
 
-        if (ImGui.Button(" Create terminal ##st_create", new float2(-1f, 0f)) && nameFree)
+        if (ConsoleUi.Button("Create Terminal", ConsoleUi.FullWidth, ConsoleButton.Primary, "st-create") && nameFree)
         {
             CreateOnScreen(name, craft.Vehicle, placement);
         }
 
+        _screenDialog.TrackLast("Create");
         if (!nameFree)
         {
             ImGui.EndDisabled();
         }
 
-        if (name.Length > 0 && !TerminalTargetRegistry.IsNameAvailable(name))
-        {
-            ImGui.TextColored(ImGuiWidgets.WarningColor, $"A terminal named '{name}' already exists.");
-        }
-
         if (!string.IsNullOrEmpty(_screenError))
         {
-            ImGui.TextColored(ImGuiWidgets.ErrorColor, _screenError);
+            ConsoleUi.Gap();
+            ConsoleUi.Error(_screenError);
         }
+
+        if (name.Length > 0 && !TerminalTargetRegistry.IsNameAvailable(name))
+        {
+            return $"A terminal named '{name}' already exists";
+        }
+
+        return ScreenUser(craft.Vehicle, placement) is { } user ? $"Covers '{user}', already on this screen" : null;
     }
 
     private void CreateOnScreen(string name, Vehicle vehicle, TerminalScreen.Placement placement)
@@ -293,7 +277,7 @@ public sealed partial class InWorldManagerUI
         _screenNameInput.SetValue(TerminalTargetRegistry.SuggestUniqueName(ScreenBaseName));
         _screenPartId = null;
         _screenError = null;
-        _screenVisible = false;
+        _screenDialog.Close();
     }
 
     // The selected craft + screen while both still exist, else null.
@@ -358,8 +342,7 @@ public sealed partial class InWorldManagerUI
 
     private string ScreenLabel(Vehicle vehicle, TerminalScreen.Placement placement, int index)
     {
-        var size = placement.Screen.ScaleTotal;
-        string label = $"{index + 1}. {placement.Part.DisplayName}  {size.X:0.###} x {size.Y:0.###} m";
+        string label = $"{index + 1}. {placement.Part.DisplayName}";
         return ScreenUser(vehicle, placement) is { } user ? $"{label}  (shows '{user}')" : label;
     }
 }

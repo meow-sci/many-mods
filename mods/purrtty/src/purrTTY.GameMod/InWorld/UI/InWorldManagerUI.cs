@@ -1,59 +1,32 @@
 using Brutal.ImGuiApi;
 using KSA;
+using MeowSci.Ui;
 using purrTTY.Core.Terminal;
 using purrTTY.CustomShells;
 using purrTTY.Display.Configuration;
 using purrTTY.Display.Ghostty;
 using purrTTY.GameMod.InWorld.Settings;
 using purrTTY.GameMod.UI;
-using float2 = Brutal.Numerics.float2;
 
 namespace purrTTY.GameMod.InWorld.UI;
 
 /// <summary>
-///     The in-world terminal manager: a movable window listing the live in-world
-///     terminals in a table (name / size / Focus / Config / Destroy) under a
-///     collapsible header, plus a collapsible create form (name, shell, grid size,
-///     anchor, theme). "Config" opens a <b>separate</b> per-terminal window (so several
-///     can be edited at once) carrying the live theme/opacity edits, a live in-place
-///     grid resize, a rename, and the live placement form. Renders in the <b>main</b>
-///     ImGui context; placement, theme, opacity, and rename edits are live, and a
-///     size change resizes the grid in place — the shell reflows via
-///     a PTY resize (no restart). Table-based
-///     label/widget layout per the KSA mod conventions.
+///     The in-world terminal windows in the game's console style. The manager (MSC-PIW) has two tabs: TERMINALS lists
+///     the live in-world terminals (Focus, Configure, Destroy) and NEW creates one (name, shell, startup command, grid,
+///     theme, anchor). Configure opens a <b>separate</b> window per terminal (MSC-PCF; several can be open) with a
+///     TERMINAL tab (rename, theme, live grid resize, the three opacities) and a PLACEMENT tab (anchor geometry). Theme,
+///     opacity, placement and rename edits are live, and a size change resizes the grid in place: the shell reflows
+///     through a PTY resize, no restart. Renders in the <b>main</b> ImGui context.
 /// </summary>
 public sealed partial class InWorldManagerUI
 {
-    private const string PopupId = "In-World Terminals##purrtty_inworld_manager";
-    private const float DialogWidth = 600f;
-
-    // Label sets used to size each window's fixed label column so sections share one
-    // content-fitted gutter (see ImGuiWidgets.MeasureLabelWidth / BeginFormTableFixed).
-    private static readonly string[] CreateLabels =
-    {
-        "Name", "Shell", "Startup command", "Columns", "Rows", "Theme", "Anchor",
-        "Vehicle", "Part", "Sub-part",
-    };
-
-    private static readonly string[] ConfigureLabels =
-    {
-        "Name", "Theme", "Columns", "Rows", "Background", "Foreground", "Cell background",
-    };
-
-    private static readonly string[] PartPlacementLabels =
-    {
-        "Vehicle", "Part", "Sub-part", "Offset X (m)", "Offset Y (m)", "Offset Z (m)",
-        "Rotation X (deg)", "Rotation Y (deg)", "Rotation Z (deg)", "Width (m)", "Height (m)",
-    };
-
-    private static readonly string[] BillboardPlacementLabels =
-    {
-        "Distance (m)", "Screen Offset X (m)", "Screen Offset Y (m)", "Width (m)", "Height (m)",
-        "Rotation X (deg)", "Rotation Y (deg)", "Rotation Z (deg)",
-    };
+    private static readonly string[] ManagerTabs = ["TERMINALS", "NEW"];
+    private static readonly string[] ConfigTabs = ["TERMINAL", "PLACEMENT"];
+    private static readonly string[] AnchorModes = ["PART", "CAMERA"];
 
     private readonly InWorldTerminalManager _manager;
     private readonly StartupCommandHistory _startupHistory = new();
+    private readonly ConsoleDialog _dialog = new("inworld", "purrTTY.InWorld", "IN-WORLD TERMINALS", "MSC-PIW", 30f, 30f, 0.38f, 0.10f, 10f);
 
     private readonly ImInputString _nameInput = new(64);
     private readonly ImInputString _startupCommandInput = new(512);
@@ -64,8 +37,6 @@ public sealed partial class InWorldManagerUI
     private readonly ImInputString _partFilter = new(64);
     private readonly ImInputString _subPartFilter = new(64);
 
-    private bool _visible;
-    private bool _requestFocus;
     private int _draftCols = 100;
     private int _draftRows = 30;
     private string _draftMode = InWorldTerminalRecord.ModePart;
@@ -76,6 +47,7 @@ public sealed partial class InWorldManagerUI
     private (string Label, ProcessLaunchOptions Options)? _draftShell;
     private string? _draftThemeName;
     private string? _createError;
+    private string? _status;
 
     // One open configure window per terminal (multiple can be edited simultaneously).
     private readonly List<ConfigWindow> _configWindows = new();
@@ -83,13 +55,39 @@ public sealed partial class InWorldManagerUI
 
     public InWorldManagerUI(InWorldTerminalManager manager) => _manager = manager;
 
-    /// <summary>Shows (and brings to front) the manager window (from the menu).</summary>
-    public void RequestOpen()
+    /// <summary>The manager's shell (for <c>purrtty.dialogs</c>).</summary>
+    internal ConsoleDialog Dialog => _dialog;
+
+    /// <summary>Shows (and brings to front) the manager window (from the menu), on TERMINALS when there are any.</summary>
+    public void RequestOpen(int? tab = null)
     {
-        _visible = true;
-        _requestFocus = true;
+        _dialog.Open(tab ?? (_manager.Instances.Count > 0 ? 0 : 1));
         _createError = null;
+        _status = null;
     }
+
+    /// <summary>Opens the configure window of the in-world terminal named <paramref name="name"/>; false if none.</summary>
+    internal bool OpenConfig(string name, int? tab = null)
+    {
+        foreach (var instance in _manager.Instances)
+        {
+            if (instance.Name == name)
+            {
+                var w = OpenConfig(instance);
+                if (tab is { } t)
+                {
+                    w.Dialog.Open(t);
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The configure windows' shells (for <c>purrtty.dialogs</c>).</summary>
+    internal IEnumerable<ConsoleDialog> ConfigDialogs => _configWindows.Select(w => w.Dialog);
 
     /// <summary>
     ///     Draws the manager (a non-modal, movable window) and any open per-terminal
@@ -105,113 +103,83 @@ public sealed partial class InWorldManagerUI
 
     private void DrawManagerWindow()
     {
-        if (!_visible)
+        if (!_dialog.Begin())
         {
             return;
         }
 
-        if (_requestFocus)
+        try
         {
-            _requestFocus = false;
-            ImGui.SetNextWindowFocus();
+            _dialog.DrawTabs(ManagerTabs);
+            if (_dialog.Tab == 1)
+            {
+                DrawCreateForm();
+            }
+            else
+            {
+                DrawInstanceList();
+            }
+        }
+        finally
+        {
+            _dialog.EndBody();
         }
 
-        ImGui.SetNextWindowSize(new float2(DialogWidth, 560f), ImGuiCond.FirstUseEver);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(16f, 16f));
-        bool visible = ImGui.Begin(PopupId, ref _visible, ImGuiWindowFlags.None);
-        ImGui.PopStyleVar();
-
-        if (!visible)
-        {
-            ImGui.End();
-            return;
-        }
-
-        var instances = _manager.Instances;
-        if (ImGui.CollapsingHeader($"In-World Terminals ( {instances.Count} )##iw_list_hdr", ImGuiTreeNodeFlags.DefaultOpen))
-        {
-            DrawInstanceList();
-        }
-
-        ImGui.Spacing();
-
-        if (ImGui.CollapsingHeader("New Terminal##iw_new_hdr", ImGuiTreeNodeFlags.DefaultOpen))
-        {
-            DrawCreateForm();
-        }
-
-        ImGui.Spacing();
-        ImGui.Separator();
-        if (ImGui.Button(" Close ##iw_close", new float2(-1f, 0f)))
-        {
-            _visible = false;
-        }
-
-        ImGui.End();
+        _dialog.Footer(_status);
+        _dialog.End();
     }
 
     private void DrawInstanceList()
     {
         var instances = _manager.Instances;
+        ConsoleUi.Section($"In-World Terminals ({instances.Count})", first: true);
         if (instances.Count == 0)
         {
-            ImGui.TextDisabled("None yet — create one below.");
+            ConsoleUi.Hint("None yet. Create one on the NEW tab.");
             return;
         }
 
-        // Destroying mutates the live instance list; capture and apply after EndTable.
+        // Destroying mutates the live instance list; apply after the loop.
         InWorldTerminalInstance? destroy = null;
-
-        var flags = ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoPadOuterX;
-        if (ImGui.BeginTable("##iw_list", 5, flags))
+        for (int i = 0; i < instances.Count; i++)
         {
-            ImGui.TableSetupColumn("##name", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##size", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("##focus", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("##config", ImGuiTableColumnFlags.WidthFixed);
-            ImGui.TableSetupColumn("##destroy", ImGuiTableColumnFlags.WidthFixed);
-
-            for (int i = 0; i < instances.Count; i++)
+            var instance = instances[i];
+            var r = instance.Record;
+            if (i > 0)
             {
-                var instance = instances[i];
-                var r = instance.Record;
-                ImGui.TableNextRow();
-
-                // Name (a trailing "*" marks the focused terminal).
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding();
-                ImGui.Text(instance.HasFocus ? $"{instance.Name} *" : instance.Name);
-
-                // Grid size, e.g. "80 x 24".
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding();
-                ImGui.Text($"{r.Cols} x {r.Rows}");
-
-                ImGui.TableNextColumn();
-                if (ImGui.Button($" Focus ##iw_focus_{i}"))
-                {
-                    _manager.Focus(instance);
-                }
-
-                ImGui.TableNextColumn();
-                if (ImGui.Button($" Config ##iw_cfg_{i}"))
-                {
-                    OpenConfig(instance);
-                }
-
-                ImGui.TableNextColumn();
-                if (ImGuiWidgets.DestructiveButton($" Destroy ##iw_remove_{i}"))
-                {
-                    destroy = instance;
-                }
+                ConsoleUi.Gap();
             }
 
-            ImGui.EndTable();
+            string where = r.IsBillboard ? "camera" : "part";
+            ConsoleUi.Readout(instance.HasFocus ? $"{instance.Name}  (focused)" : instance.Name, $"{r.Cols} x {r.Rows}, {where}");
+            float column = ConsoleUi.ButtonColumn(3);
+            if (ConsoleUi.Button("Focus", column, id: $"iw-focus-{i}"))
+            {
+                _manager.Focus(instance);
+            }
+
+            _dialog.TrackLast($"Focus{i}");
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("Configure", column, ConsoleButton.Primary, $"iw-config-{i}"))
+            {
+                OpenConfig(instance);
+            }
+
+            _dialog.TrackLast($"Configure{i}");
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("Destroy", column, ConsoleButton.Danger, $"iw-destroy-{i}"))
+            {
+                destroy = instance;
+            }
+
+            _dialog.TrackLast($"Destroy{i}");
         }
 
         if (destroy != null)
         {
+            _status = $"Destroyed '{destroy.Name}'.";
             _manager.Remove(destroy);
+            _dialog.Refit();
         }
     }
 
@@ -224,73 +192,65 @@ public sealed partial class InWorldManagerUI
             shellItems.Add((i.ToString(), shells[i].Label));
         }
 
-        float labelWidth = ImGuiWidgets.MeasureLabelWidth(CreateLabels);
+        ConsoleUi.Section("Terminal", first: true);
+        ConsoleUi.TextRow("Name", "iw-name", _nameInput);
+        _dialog.TrackLast("Name");
 
-        if (ImGuiWidgets.BeginFormTableFixed("##iw_create", labelWidth))
+        if (ConsoleForms.FilterComboRow("Shell", "iw-shell", _draftShell?.Label ?? "Default Shell", _shellFilter, shellItems,
+                out string? shellKey)
+            && shellKey != null && int.TryParse(shellKey, out int shellIdx) && shellIdx < shells.Count)
         {
-            ImGuiWidgets.FormRow("Name");
-            ImGui.InputText("##iw_name", _nameInput, ImGuiInputTextFlags.None);
-            _nameInput.EvaluateLength();
+            _draftShell = shells[shellIdx];
+        }
 
-            ImGuiWidgets.FormRow("Shell");
-            if (ImGuiWidgets.FilterCombo("##iw_shell", _draftShell?.Label ?? "Default Shell", _shellFilter, shellItems, out string? shellKey)
-                && shellKey != null && int.TryParse(shellKey, out int shellIdx) && shellIdx < shells.Count)
-            {
-                _draftShell = shells[shellIdx];
-            }
+        // Optional command typed into the shell once it starts (e.g. a gatOS flight-computer TUI).
+        DrawStartupCommandInput(_startupCommandInput, _startupHistoryFilter, "iw-startup");
+        DrawThemePicker("iw-create-theme", ref _draftThemeName, _themeFilter);
+        ConsoleUi.DragIntRow("Columns", "iw-cols", ref _draftCols, 8, 400, 0.5f);
+        ConsoleUi.DragIntRow("Rows", "iw-rows", ref _draftRows, 4, 200, 0.5f);
 
-            // Optional command auto-run as stdin once the shell starts (e.g. a gatOS flight-computer TUI).
-            // Draws its own two rows: the input, then a blank-label row for the History combo.
-            DrawStartupCommandInput(_startupCommandInput, _startupHistoryFilter, "##iw_startup");
+        ConsoleUi.Section("Anchor");
+        int mode = _draftMode == InWorldTerminalRecord.ModeBillboard ? 1 : 0;
+        int pickedMode = ConsoleForms.SegmentedRow("Follows", "iw-mode", AnchorModes, mode);
+        if (pickedMode != mode)
+        {
+            _draftMode = pickedMode == 1 ? InWorldTerminalRecord.ModeBillboard : InWorldTerminalRecord.ModePart;
+            _dialog.Refit();
+        }
 
-            ImGuiWidgets.FormRow("Columns");
-            ImGui.DragInt("##iw_cols", ref _draftCols, 0.5f, 8, 400, "%d");
+        _dialog.Track("Mode", ConsoleForms.LastControl.Min, ConsoleForms.LastControl.Max);
+        ConsoleUi.Gap();
 
-            ImGuiWidgets.FormRow("Rows");
-            ImGui.DragInt("##iw_rows", ref _draftRows, 0.5f, 4, 200, "%d");
-
-            ImGuiWidgets.FormRow("Theme");
-            DrawThemePicker("##iw_create_theme", ref _draftThemeName, _themeFilter);
-
-            // Anchor radios live in the widget column to share the section's label gutter.
-            ImGuiWidgets.FormRow("Anchor");
-            if (ImGui.RadioButton("Part##iw_mode_part", _draftMode == InWorldTerminalRecord.ModePart))
-            {
-                _draftMode = InWorldTerminalRecord.ModePart;
-            }
-
-            ImGui.SameLine(0, 16);
-            if (ImGui.RadioButton("Screen##iw_mode_bb", _draftMode == InWorldTerminalRecord.ModeBillboard))
-            {
-                _draftMode = InWorldTerminalRecord.ModeBillboard;
-            }
-
-            // Part mode: pick the anchor vehicle + part at creation time (same table → same gutter).
-            if (_draftMode == InWorldTerminalRecord.ModePart)
-            {
-                DrawVehiclePartPicker(_draftVehicleId, _draftPartId, _draftPartIndex, _draftSubPartId,
-                    v => _draftVehicleId = v, (p, i) => (_draftPartId, _draftPartIndex) = (p, i),
-                    sp => _draftSubPartId = sp, onScreen: null);
-            }
-
-            ImGuiWidgets.EndFormTable();
+        // Part mode: pick the anchor vehicle + part at creation time.
+        if (_draftMode == InWorldTerminalRecord.ModePart)
+        {
+            DrawVehiclePartPicker(_draftVehicleId, _draftPartId, _draftPartIndex, _draftSubPartId,
+                v => _draftVehicleId = v, (p, i) => (_draftPartId, _draftPartIndex) = (p, i),
+                sp => _draftSubPartId = sp, onScreen: null);
+        }
+        else
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Hint("Floats in front of the camera. Place it in Configure once it exists.");
         }
 
         string name = _nameInput.ToString().Trim();
-
-        ImGui.Spacing();
-
         bool canCreate = name.Length > 0 && TerminalTargetRegistry.IsNameAvailable(name);
+
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
         if (!canCreate)
         {
             ImGui.BeginDisabled();
         }
 
-        if (ImGui.Button(" Create terminal ##iw_createbtn", new float2(-1f, 0f)) && canCreate)
+        if (ConsoleUi.Button("Create Terminal", ConsoleUi.FullWidth, ConsoleButton.Primary, "iw-create") && canCreate)
         {
             CreateFromDraft(name);
         }
 
+        _dialog.TrackLast("Create");
         if (!canCreate)
         {
             ImGui.EndDisabled();
@@ -298,42 +258,45 @@ public sealed partial class InWorldManagerUI
 
         if (name.Length > 0 && !TerminalTargetRegistry.IsNameAvailable(name))
         {
-            ImGui.Spacing();
-            ImGui.TextColored(ImGuiWidgets.WarningColor, $"A terminal named '{name}' already exists.");
+            ConsoleUi.Gap();
+            ConsoleUi.Warning($"A terminal named '{name}' already exists.");
         }
 
         if (!string.IsNullOrEmpty(_createError))
         {
-            ImGui.Spacing();
-            ImGui.TextColored(ImGuiWidgets.ErrorColor, _createError);
+            ConsoleUi.Gap();
+            ConsoleUi.Error(_createError);
         }
     }
 
     // ---- Per-terminal configure windows ----
 
     /// <summary>Opens (or re-focuses) the configure window for an instance.</summary>
-    private void OpenConfig(InWorldTerminalInstance instance)
+    private ConfigWindow OpenConfig(InWorldTerminalInstance instance)
     {
         for (int i = 0; i < _configWindows.Count; i++)
         {
             if (ReferenceEquals(_configWindows[i].Instance, instance))
             {
-                _configWindows[i].RequestFocus = true;
-                return;
+                _configWindows[i].Dialog.Open();
+                return _configWindows[i];
             }
         }
 
-        _configWindows.Add(new ConfigWindow(instance, _nextConfigId++));
+        var window = new ConfigWindow(instance, _nextConfigId++);
+        _configWindows.Add(window);
+        return window;
     }
 
     private void DrawConfigWindows()
     {
-        // Drop windows the user closed, or whose instance was destroyed/retired.
+        // Drop windows the player closed, or whose instance was destroyed/retired.
         for (int i = _configWindows.Count - 1; i >= 0; i--)
         {
             var w = _configWindows[i];
-            if (!w.Open || w.Instance.IsFailed || !InstanceIsLive(w.Instance))
+            if (!w.Dialog.Visible || w.Instance.IsFailed || !InstanceIsLive(w.Instance))
             {
+                ConsoleDialog.Forget(w.Dialog);
                 _configWindows.RemoveAt(i);
             }
         }
@@ -347,156 +310,99 @@ public sealed partial class InWorldManagerUI
     private void DrawConfigWindow(ConfigWindow w)
     {
         var instance = w.Instance;
-        var r = instance.Record;
-
-        if (w.RequestFocus)
+        var dialog = w.Dialog;
+        dialog.ContextTag = instance.Name;
+        if (!dialog.Begin())
         {
-            w.RequestFocus = false;
-            ImGui.SetNextWindowFocus();
-        }
-
-        // Cascade new windows so several configure windows don't stack exactly.
-        float cascade = (w.Id % 6) * 28f;
-        ImGui.SetNextWindowPos(new float2(140f + cascade, 120f + cascade), ImGuiCond.FirstUseEver);
-        ImGui.SetNextWindowSize(new float2(420f, 600f), ImGuiCond.FirstUseEver);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(16f, 16f));
-        bool open = ImGui.Begin($"Configure — {instance.Name}##iw_cfg_win_{w.Id}", ref w.Open, ImGuiWindowFlags.None);
-        ImGui.PopStyleVar();
-
-        if (!open)
-        {
-            ImGui.End();
             return;
         }
 
-        // One label gutter shared across both sections (covers the widest label of either).
-        float labelWidth = Math.Max(
-            ImGuiWidgets.MeasureLabelWidth(ConfigureLabels),
-            ImGuiWidgets.MeasureLabelWidth(r.IsBillboard ? BillboardPlacementLabels : PartPlacementLabels));
-
-        if (ImGui.CollapsingHeader("Configure##iw_cfg_cfg_hdr", ImGuiTreeNodeFlags.DefaultOpen))
+        bool destroy = false;
+        try
         {
-            DrawConfigureSection(w, labelWidth);
-        }
-
-        ImGui.Spacing();
-
-        if (ImGui.CollapsingHeader("Placement##iw_cfg_place_hdr", ImGuiTreeNodeFlags.DefaultOpen))
-        {
-            if (r.IsBillboard)
+            dialog.DrawTabs(ConfigTabs);
+            if (dialog.Tab == 1)
             {
-                DrawBillboardForm(r, labelWidth);
+                if (instance.Record.IsBillboard)
+                {
+                    DrawBillboardForm(instance.Record, dialog);
+                }
+                else
+                {
+                    DrawPartForm(instance.Record, dialog);
+                }
             }
             else
             {
-                DrawPartForm(r, labelWidth);
+                DrawConfigureSection(w);
             }
+
+            ConsoleUi.Gap();
+            ConsoleUi.Gap();
+            ConsoleUi.Gap();
+            if (ConsoleUi.Button("Destroy Terminal", ConsoleUi.FullWidth, ConsoleButton.Danger, $"iw-cfg-destroy-{w.Id}"))
+            {
+                destroy = true;
+            }
+
+            dialog.TrackLast("Destroy");
+            ConsoleWidgets.ItemTooltip("Closes its shell and removes it.");
         }
-
-        // Footer: Done | Destroy, half-width each (the destroy is red).
-        ImGui.Spacing();
-        ImGui.Separator();
-        float avail = ImGui.GetContentRegionAvail().X;
-        const float gap = 8f;
-        float buttonWidth = (avail - gap) / 2f;
-
-        if (ImGui.Button($" Done ##iw_cfg_done_{w.Id}", new float2(buttonWidth, 0f)))
+        finally
         {
-            w.Open = false;
+            dialog.EndBody();
         }
 
-        ImGui.SameLine(0, gap);
-        if (ImGuiWidgets.DestructiveButton($" Destroy ##iw_cfg_destroy_{w.Id}", new float2(buttonWidth, 0f)))
+        dialog.Footer(w.NameError ?? "Changes apply live", w.NameError != null);
+        dialog.End();
+        if (destroy)
         {
             _manager.Remove(instance);
-            w.Open = false;
+            dialog.Close();
         }
-
-        ImGui.End();
     }
 
-    // Configure section: rename + theme + grid size + the three live opacities, plus the
-    // recreate-based "Apply size" action (size is fixed at build time).
-    private void DrawConfigureSection(ConfigWindow w, float labelWidth)
+    // TERMINAL tab: rename + theme + live grid size + the three live opacities.
+    private void DrawConfigureSection(ConfigWindow w)
     {
         var instance = w.Instance;
         var r = instance.Record;
+        var dialog = w.Dialog;
 
-        if (ImGuiWidgets.BeginFormTableFixed($"##iw_cfg_form_{w.Id}", labelWidth))
+        ConsoleUi.Section("Terminal", first: true);
+
+        // Name: applied on commit (Enter / focus loss); reverts on collision.
+        ConsoleUi.TextRow("Name", $"iw-cfg-name-{w.Id}", w.NameInput, "Applied when you press Enter or click away.");
+        if (ConsoleUi.LastReleased)
         {
-            // Name: applied on commit (Enter / focus loss); reverts on collision.
-            ImGuiWidgets.FormRow("Name");
-            ImGui.InputText($"##iw_cfg_name_{w.Id}", w.NameInput, ImGuiInputTextFlags.None);
-            w.NameInput.EvaluateLength();
-            if (ImGui.IsItemDeactivatedAfterEdit())
-            {
-                CommitRename(w);
-            }
-
-            // Theme: applied live (colours and font; the grid rebuilds).
-            ImGuiWidgets.FormRow("Theme");
-            string? themeName = r.ThemeName;
-            if (DrawThemePicker($"##iw_cfg_theme_{w.Id}", ref themeName, _themeFilter) && themeName != null
-                && _manager.Catalog?.Find(themeName) is { } def)
-            {
-                instance.ApplyTheme(def);
-            }
-
-            // Grid size: a draft; "Apply size" below resizes the grid in place
-            // (the shell reflows via a PTY resize — no restart).
-            ImGuiWidgets.FormRow("Columns");
-            ImGui.DragInt($"##iw_cfg_cols_{w.Id}", ref w.ResizeCols, 0.5f, 8, 400, "%d");
-
-            ImGuiWidgets.FormRow("Rows");
-            ImGui.DragInt($"##iw_cfg_rows_{w.Id}", ref w.ResizeRows, 0.5f, 4, 200, "%d");
-
-            // Opacity: live; the grid is blended over the 3D scene with these alphas. Reuses the theme's three opacities
-            // (Background drives the see-through; Foreground/Cell dim text/cell backgrounds).
-            // Session-only — not persisted unless captured into a named theme via "Theme…".
-            float bg = instance.BackgroundOpacity;
-            float fg = instance.ForegroundOpacity;
-            float cell = instance.CellBackgroundOpacity;
-            bool changed = false;
-
-            ImGuiWidgets.FormRow("Background");
-            int bgPct = (int)MathF.Round(bg * 100f);
-            if (ImGui.SliderInt($"##iw_cfg_op_bg_{w.Id}", ref bgPct, 0, 100, "%d%%"))
-            {
-                bg = Math.Clamp(bgPct, 0, 100) / 100f;
-                changed = true;
-            }
-
-            ImGuiWidgets.FormRow("Foreground");
-            int fgPct = (int)MathF.Round(fg * 100f);
-            if (ImGui.SliderInt($"##iw_cfg_op_fg_{w.Id}", ref fgPct, 0, 100, "%d%%"))
-            {
-                fg = Math.Clamp(fgPct, 0, 100) / 100f;
-                changed = true;
-            }
-
-            ImGuiWidgets.FormRow("Cell background");
-            int cellPct = (int)MathF.Round(cell * 100f);
-            if (ImGui.SliderInt($"##iw_cfg_op_cell_{w.Id}", ref cellPct, 0, 100, "%d%%"))
-            {
-                cell = Math.Clamp(cellPct, 0, 100) / 100f;
-                changed = true;
-            }
-
-            if (changed)
-            {
-                instance.SetOpacities(bg, fg, cell);
-            }
-
-            ImGuiWidgets.EndFormTable();
+            CommitRename(w);
         }
 
+        dialog.TrackLast("Name");
+
+        // Theme: applied live (colours and font; the grid rebuilds).
+        string? themeName = r.ThemeName;
+        if (DrawThemePicker($"iw-cfg-theme-{w.Id}", ref themeName, _themeFilter) && themeName != null
+            && _manager.Catalog?.Find(themeName) is { } def)
+        {
+            instance.ApplyTheme(def);
+        }
+
+        ConsoleUi.Section("Grid");
+        ConsoleUi.DragIntRow("Columns", $"iw-cfg-cols-{w.Id}", ref w.ResizeCols, 8, 400, 0.5f);
+        dialog.TrackLast("Columns");
+        ConsoleUi.DragIntRow("Rows", $"iw-cfg-rows-{w.Id}", ref w.ResizeRows, 4, 200, 0.5f);
+        dialog.TrackLast("Rows");
+
         bool sizeChanged = w.ResizeCols != r.Cols || w.ResizeRows != r.Rows;
+        ConsoleUi.Gap();
         if (!sizeChanged)
         {
             ImGui.BeginDisabled();
         }
 
-        if (ImGui.Button($" Apply size ##iw_cfg_resize_{w.Id}") && sizeChanged)
+        if (ConsoleUi.Button(sizeChanged ? $"Resize to {w.ResizeCols} x {w.ResizeRows}" : "Resize",
+                ConsoleUi.FullWidth, ConsoleButton.Primary, $"iw-cfg-resize-{w.Id}") && sizeChanged)
         {
             if (instance.TrySetGridSize(w.ResizeCols, w.ResizeRows))
             {
@@ -519,15 +425,24 @@ public sealed partial class InWorldManagerUI
             }
         }
 
+        dialog.TrackLast("Resize");
         if (!sizeChanged)
         {
             ImGui.EndDisabled();
         }
 
-        if (w.NameError != null)
+        // Opacity: live; the grid is blended over the 3D scene with these alphas (Background is the see-through,
+        // Text and Cell Background dim the characters and cell backgrounds). Not saved unless captured into a theme.
+        ConsoleUi.Section("Opacity");
+        float bg = instance.BackgroundOpacity;
+        float fg = instance.ForegroundOpacity;
+        float cell = instance.CellBackgroundOpacity;
+        bool changed = ConsoleUi.PercentRow("Background", $"iw-cfg-op-bg-{w.Id}", ref bg, "Lower shows the world through the panel.");
+        changed |= ConsoleUi.PercentRow("Text", $"iw-cfg-op-fg-{w.Id}", ref fg);
+        changed |= ConsoleUi.PercentRow("Cell Background", $"iw-cfg-op-cell-{w.Id}", ref cell);
+        if (changed)
         {
-            ImGui.Spacing();
-            ImGui.TextColored(ImGuiWidgets.WarningColor, w.NameError);
+            instance.SetOpacities(bg, fg, cell);
         }
     }
 
@@ -619,92 +534,96 @@ public sealed partial class InWorldManagerUI
         _createError = null;
     }
 
-    private void DrawPartForm(InWorldTerminalRecord s, float labelWidth)
+    private void DrawPartForm(InWorldTerminalRecord s, ConsoleDialog dialog)
     {
         Part? screen = VehicleLookup.FindSubPart(
             VehicleLookup.FindPart(VehicleLookup.Resolve(s.TargetVehicleId), s.TargetPartId, s.TargetPartIndex), s.TargetSubPartId);
         bool fitted = s.FitScreen && TerminalScreen.IsScreen(screen);
 
-        if (ImGuiWidgets.BeginFormTableFixed("##iw_part_form", labelWidth))
-        {
-            DrawVehiclePartPicker(s.TargetVehicleId, s.TargetPartId, s.TargetPartIndex, s.TargetSubPartId,
-                v => s.TargetVehicleId = v, (p, i) => (s.TargetPartId, s.TargetPartIndex) = (p, i),
-                sp => s.TargetSubPartId = sp,
-                onScreen: picked =>
-                {
-                    TerminalScreen.Fit(s, picked);
-                    s.FitScreen = true;
-                });
-
-            // Fitted to a screen, the placement just mirrors it (re-seated every frame).
-            if (fitted)
+        ConsoleUi.Section("Anchor", first: true);
+        DrawVehiclePartPicker(s.TargetVehicleId, s.TargetPartId, s.TargetPartIndex, s.TargetSubPartId,
+            v => s.TargetVehicleId = v, (p, i) => (s.TargetPartId, s.TargetPartIndex) = (p, i),
+            sp => s.TargetSubPartId = sp,
+            onScreen: picked =>
             {
-                ImGui.BeginDisabled();
-            }
-
-            DragRow("Offset X (m)", "##px", s.PartOffsetX, 0.05f, -200f, 200f, v => s.PartOffsetX = v);
-            DragRow("Offset Y (m)", "##py", s.PartOffsetY, 0.05f, -200f, 200f, v => s.PartOffsetY = v);
-            DragRow("Offset Z (m)", "##pz", s.PartOffsetZ, 0.05f, -200f, 200f, v => s.PartOffsetZ = v);
-            DragRow("Rotation X (deg)", "##prx", s.PartRotationX, 0.5f, -180f, 180f, v => s.PartRotationX = v);
-            DragRow("Rotation Y (deg)", "##pry", s.PartRotationY, 0.5f, -180f, 180f, v => s.PartRotationY = v);
-            DragRow("Rotation Z (deg)", "##prz", s.PartRotationZ, 0.5f, -180f, 180f, v => s.PartRotationZ = v);
-            DragRow("Width (m)", "##pw", s.PartWidthMeters, 0.02f, 0.05f, 100f, v => s.PartWidthMeters = v);
-            DragRow("Height (m)", "##ph", s.PartHeightMeters, 0.02f, 0.05f, 100f, v => s.PartHeightMeters = v);
-
-            if (fitted)
-            {
-                ImGui.EndDisabled();
-            }
-
-            ImGuiWidgets.EndFormTable();
-        }
+                TerminalScreen.Fit(s, picked);
+                s.FitScreen = true;
+            });
 
         // On a purrTTY screen: fill it (following the part's scale) or place the panel freely.
         if (TerminalScreen.IsScreen(screen))
         {
             bool fit = s.FitScreen;
-            if (ImGui.Checkbox("Fill the screen##iw_fit_screen", ref fit))
+            if (ConsoleUi.CheckboxRow("Fill the Screen", "iw-fit-screen", ref fit,
+                    "Covers the screen part exactly and follows its scale. Off: place the panel yourself."))
             {
                 s.FitScreen = fit;
                 if (fit)
                 {
                     TerminalScreen.Fit(s, screen!);
                 }
+
+                dialog.Refit();
             }
+
+            dialog.TrackLast("FitScreen");
+        }
+
+        ConsoleUi.Section("Placement");
+
+        // Fitted to a screen, the placement just mirrors it (re-seated every frame).
+        if (fitted)
+        {
+            ImGui.BeginDisabled();
+        }
+
+        MetresRow("Offset X", "iw-px", s.PartOffsetX, -200f, 200f, v => s.PartOffsetX = v);
+        MetresRow("Offset Y", "iw-py", s.PartOffsetY, -200f, 200f, v => s.PartOffsetY = v);
+        MetresRow("Offset Z", "iw-pz", s.PartOffsetZ, -200f, 200f, v => s.PartOffsetZ = v);
+        DegreesRow("Pitch", "iw-prx", s.PartRotationX, v => s.PartRotationX = v);
+        DegreesRow("Yaw", "iw-pry", s.PartRotationY, v => s.PartRotationY = v);
+        DegreesRow("Roll", "iw-prz", s.PartRotationZ, v => s.PartRotationZ = v);
+        MetresRow("Width", "iw-pw", s.PartWidthMeters, 0.05f, 100f, v => s.PartWidthMeters = v, 0.02f);
+        MetresRow("Height", "iw-ph", s.PartHeightMeters, 0.05f, 100f, v => s.PartHeightMeters = v, 0.02f);
+
+        if (fitted)
+        {
+            ImGui.EndDisabled();
+            ConsoleUi.Gap();
+            ConsoleUi.Hint("Follows the screen part. Turn off Fill the Screen to place it yourself.");
         }
     }
 
-    private void DrawBillboardForm(InWorldTerminalRecord s, float labelWidth)
+    private static void DrawBillboardForm(InWorldTerminalRecord s, ConsoleDialog dialog)
     {
-        if (ImGuiWidgets.BeginFormTableFixed("##iw_bb_form", labelWidth))
-        {
-            DragRow("Distance (m)", "##bd", s.BillboardDistance, 0.05f, 0.2f, 200f, v => s.BillboardDistance = v);
-            DragRow("Screen Offset X (m)", "##bx", s.BillboardOffsetX, 0.02f, -100f, 100f, v => s.BillboardOffsetX = v);
-            DragRow("Screen Offset Y (m)", "##by", s.BillboardOffsetY, 0.02f, -100f, 100f, v => s.BillboardOffsetY = v);
-            DragRow("Width (m)", "##bw", s.BillboardWidthMeters, 0.02f, 0.05f, 100f, v => s.BillboardWidthMeters = v);
-            DragRow("Height (m)", "##bh", s.BillboardHeightMeters, 0.02f, 0.05f, 100f, v => s.BillboardHeightMeters = v);
-            DragRow("Rotation X (deg)", "##brx", s.BillboardRotationX, 0.5f, -180f, 180f, v => s.BillboardRotationX = v);
-            DragRow("Rotation Y (deg)", "##bry", s.BillboardRotationY, 0.5f, -180f, 180f, v => s.BillboardRotationY = v);
-            DragRow("Rotation Z (deg)", "##brz", s.BillboardRotationZ, 0.5f, -180f, 180f, v => s.BillboardRotationZ = v);
-            ImGuiWidgets.EndFormTable();
-        }
+        ConsoleUi.Section("Placement", first: true);
+        MetresRow("Distance", "iw-bd", s.BillboardDistance, 0.2f, 200f, v => s.BillboardDistance = v);
+        MetresRow("Offset X", "iw-bx", s.BillboardOffsetX, -100f, 100f, v => s.BillboardOffsetX = v, 0.02f);
+        MetresRow("Offset Y", "iw-by", s.BillboardOffsetY, -100f, 100f, v => s.BillboardOffsetY = v, 0.02f);
+        MetresRow("Width", "iw-bw", s.BillboardWidthMeters, 0.05f, 100f, v => s.BillboardWidthMeters = v, 0.02f);
+        MetresRow("Height", "iw-bh", s.BillboardHeightMeters, 0.05f, 100f, v => s.BillboardHeightMeters = v, 0.02f);
+        DegreesRow("Pitch", "iw-brx", s.BillboardRotationX, v => s.BillboardRotationX = v);
+        DegreesRow("Yaw", "iw-bry", s.BillboardRotationY, v => s.BillboardRotationY = v);
+        DegreesRow("Roll", "iw-brz", s.BillboardRotationZ, v => s.BillboardRotationZ = v);
 
+        ConsoleUi.Section("Behaviour");
         bool alwaysOnTop = s.BillboardAlwaysOnTop;
-        if (ImGui.Checkbox("Always on top (ignore depth)", ref alwaysOnTop))
+        if (ConsoleUi.CheckboxRow("Always on Top", "iw-bb-top", ref alwaysOnTop, "Drawn over the world, ignoring depth."))
         {
             s.BillboardAlwaysOnTop = alwaysOnTop;
         }
 
+        dialog.TrackLast("AlwaysOnTop");
+
         // Opt a billboard into ego-space click-to-focus (it is menu-only by default).
         bool clickToFocus = s.BillboardClickToFocus;
-        if (ImGui.Checkbox("Click to focus (ray-pick)", ref clickToFocus))
+        if (ConsoleUi.CheckboxRow("Click to Focus", "iw-bb-click", ref clickToFocus, "A click on the panel focuses it."))
         {
             s.BillboardClickToFocus = clickToFocus;
         }
     }
 
-    // Tiered Vehicle → Part → Sub-part selection (all filtered combos). Assumes it
-    // runs inside a BeginFormTable. Changing the vehicle resets part + sub-part;
+    // Tiered Vehicle → Part → Sub-part selection (all filtered combo rows). Changing the vehicle resets part + sub-part;
     // changing the part resets the sub-part. The Part combo lists only top-level parts;
     // selecting a part is enough to anchor to it, and its sub-parts populate the
     // separate Sub-part combo — picking "(none)" there de-selects (anchors to the part).
@@ -726,9 +645,9 @@ public sealed partial class InWorldManagerUI
             vItems.Add((v.Id, v.Id));
         }
 
-        ImGuiWidgets.FormRow("Vehicle");
         string vPreview = string.IsNullOrEmpty(vehicleId) ? "(controlled vehicle)" : vehicleId;
-        if (ImGuiWidgets.FilterCombo("##iw_vehicle", vPreview, _vehicleFilter, vItems, out string? pickedV) && pickedV != null)
+        if (ConsoleForms.FilterComboRow("Vehicle", "iw-vehicle", vPreview, _vehicleFilter, vItems, out string? pickedV,
+                "The controlled vehicle follows whichever craft you fly.") && pickedV != null)
         {
             setVehicle(pickedV);
             setPart(string.Empty, 0);
@@ -748,9 +667,8 @@ public sealed partial class InWorldManagerUI
             }
         }
 
-        ImGuiWidgets.FormRow("Part");
         string pPreview = string.IsNullOrEmpty(partId) ? "(auto: first part)" : PartIdLabel(partId, partIndex);
-        if (ImGuiWidgets.FilterCombo("##iw_part", pPreview, _partFilter, pItems, out string? pickedP) && pickedP != null)
+        if (ConsoleForms.FilterComboRow("Part", "iw-part", pPreview, _partFilter, pItems, out string? pickedP) && pickedP != null)
         {
             int colon = pickedP.IndexOf(':');
             int pickedIndex = colon > 0 && int.TryParse(pickedP.AsSpan(0, colon), out int n) ? n : 0;
@@ -781,7 +699,6 @@ public sealed partial class InWorldManagerUI
             }
         }
 
-        ImGuiWidgets.FormRow("Sub-part");
         bool noPart = selectedPart == null;
         if (noPart)
         {
@@ -789,7 +706,7 @@ public sealed partial class InWorldManagerUI
         }
 
         string spPreview = string.IsNullOrEmpty(subPartId) ? "(none: the part itself)" : subPartId;
-        if (ImGuiWidgets.FilterCombo("##iw_subpart", spPreview, _subPartFilter, spItems, out string? pickedSP) && pickedSP != null)
+        if (ConsoleForms.FilterComboRow("Sub-Part", "iw-subpart", spPreview, _subPartFilter, spItems, out string? pickedSP) && pickedSP != null)
         {
             setSubPart(pickedSP);
             Part? pickedSub = VehicleLookup.FindSubPart(selectedPart, pickedSP);
@@ -812,10 +729,7 @@ public sealed partial class InWorldManagerUI
     // to history only on a successful create (CreateFromDraft).
     private void DrawStartupCommandInput(ImInputString input, ImInputString historyFilter, string id)
     {
-        ImGuiWidgets.FormRow("Startup command");
-        ImGui.InputText(id, input, ImGuiInputTextFlags.None);
-
-        ImGuiWidgets.FormRow(string.Empty);
+        ConsoleUi.TextRow("Startup Command", id, input, "Typed into the shell once it starts.");
 
         var history = _startupHistory.Entries;
         bool hasHistory = history.Count > 0;
@@ -830,7 +744,8 @@ public sealed partial class InWorldManagerUI
             items.Add((cmd, cmd));
         }
 
-        if (ImGuiWidgets.FilterCombo(id + "_history", "History", historyFilter, items, out string? picked) && picked != null)
+        if (ConsoleForms.FilterComboRow("Recent", id + "-history", hasHistory ? "Pick a recent command..." : "None yet",
+                historyFilter, items, out string? picked) && picked != null)
         {
             input.SetValue(picked);
         }
@@ -859,7 +774,7 @@ public sealed partial class InWorldManagerUI
             }
         }
 
-        if (ImGuiWidgets.FilterCombo(id, selected ?? "(default)", filter, items, out string? picked) && picked != null)
+        if (ConsoleForms.FilterComboRow("Theme", id, selected ?? "(default)", filter, items, out string? picked) && picked != null)
         {
             selected = picked;
             return true;
@@ -958,19 +873,31 @@ public sealed partial class InWorldManagerUI
     private static string PartIdLabel(string partId, int index)
         => index == 0 ? partId : $"{partId} #{index + 1}";
 
-    // Drag row: assumes it runs inside a BeginFormTable; emits a FormRow then a DragFloat.
-    private static void DragRow(string label, string id, float value, float speed, float min, float max, Action<float> set)
+    // A length in metres in a console well, 0.05 m a pixel unless given.
+    private static void MetresRow(string label, string id, float value, float min, float max, Action<float> set,
+        float speed = 0.05f)
     {
-        ImGuiWidgets.FormRow(label);
         float v = value;
-        if (ImGui.DragFloat(id, ref v, speed, min, max, "%.2f"))
+        if (ConsoleUi.DragFloatRow(label, id, ref v, min, max, speed, "%.2f",
+                v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " m"))
         {
             set(v);
         }
     }
 
-    // One open configure window: its target instance, a stable id (for ImGui window
-    // identity + position cascade), and the per-window edit buffers (name + draft grid
+    // An angle in degrees, -180 to 180, half a degree a pixel.
+    private static void DegreesRow(string label, string id, float value, Action<float> set)
+    {
+        float v = value;
+        if (ConsoleUi.DragFloatRow(label, id, ref v, -180f, 180f, 0.5f, "%.1f",
+                v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " deg"))
+        {
+            set(v);
+        }
+    }
+
+    // One open configure window: its target instance, a stable id (for the window's
+    // identity + position cascade), its console shell, and the per-window edit buffers (name + draft grid
     // size). Re-pointed at the rebuilt instance after an "Apply size" recreate.
     private sealed class ConfigWindow
     {
@@ -978,6 +905,11 @@ public sealed partial class InWorldManagerUI
         {
             Instance = instance;
             Id = id;
+            // Cascade new windows so several configure windows don't stack exactly.
+            float cascade = (id % 6) * 0.015f;
+            Dialog = new ConsoleDialog("config" + id, "purrTTY.InWorld.Configure." + id, "CONFIGURE", "MSC-PCF",
+                28f, 30f, 0.10f + cascade, 0.14f + cascade);
+            Dialog.Open();
             NameInput.SetValue(instance.Name);
             ResizeCols = instance.Record.Cols;
             ResizeRows = instance.Record.Rows;
@@ -985,13 +917,12 @@ public sealed partial class InWorldManagerUI
 
         public InWorldTerminalInstance Instance { get; private set; }
         public int Id { get; }
+        public ConsoleDialog Dialog { get; }
         public ImInputString NameInput { get; } = new(64);
 
         // Fields (not properties): passed by ref to ImGui widgets.
         public int ResizeCols;
         public int ResizeRows;
-        public bool Open = true;
-        public bool RequestFocus = true;
         public string? NameError;
 
         // Re-target this window at the rebuilt instance after a grid-size recreate.

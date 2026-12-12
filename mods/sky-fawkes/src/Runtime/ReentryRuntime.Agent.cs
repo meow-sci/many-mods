@@ -139,10 +139,12 @@ internal sealed partial class ReentryRuntime
                 ["open"] = ModsMenu.LastFrameOpen,
             },
             ["settingsWindow"] = _windowVisible,
-            // Whether the window's Diagnostics section was open when the window was last drawn.
+            // Whether the window's DIAGNOSTICS tab was the one open when the window was last drawn.
             ["diagnosticsOpen"] = _diagnosticsOpen,
-            // The same for its Advanced look section.
+            // The same for its LOOK tab (the advanced look).
             ["advancedLookOpen"] = _advancedLookOpen,
+            // The open tab and the centre of each control it drew last frame (ui.pointer coordinates).
+            ["settingsUi"] = SettingsUiJson(),
             ["inEditor"] = InEditor,
             // Values of the frame that was last drawn.
             ["drawsSubmitted"] = _submittedThisFrame,
@@ -293,6 +295,7 @@ internal sealed partial class ReentryRuntime
             // Read everything first, so a bad value changes nothing.
             SkyFawkesSettings next = _settings.Clone();
             bool? window = null;
+            string? tab = null;
             if (changes["reset"] is { } reset && reset.GetValue<bool>()) next.ResetToDefaults();
             if (changes["resetAdvancedLook"] is { } resetLook && resetLook.GetValue<bool>()) next.ResetAdvancedLook();
             foreach ((string key, JsonNode? value) in changes)
@@ -302,6 +305,7 @@ internal sealed partial class ReentryRuntime
                 {
                     case "reset": break;
                     case "window": window = value.GetValue<bool>(); break;
+                    case "tab": tab = value.GetValue<string>(); if (Array.FindIndex(TabNames, t => string.Equals(t, tab, StringComparison.OrdinalIgnoreCase)) < 0) throw new ArgumentException($"'tab' must be one of {string.Join(", ", TabNames)}."); break;
                     case "enabled": next.Enabled = value.GetValue<bool>(); break;
                     case "intensity": next.Intensity = value.GetValue<float>(); break;
                     case "trailLength": next.TrailLength = value.GetValue<float>(); break;
@@ -340,6 +344,7 @@ internal sealed partial class ReentryRuntime
 
             _settings.CopyFrom(next);
             if (window is { } visible) _windowVisible = visible;
+            if (tab is not null) SelectTab(tab);
         }
 
         return new JsonObject

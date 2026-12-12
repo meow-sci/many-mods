@@ -65,7 +65,7 @@
     {"call": "blasto.settings", "params": {"sizeMultiplier": -1}, "optional": true},
     {"call": "blasto.state", "save": "kept"},
     {"expect": {"path": "kept.settings.sizeMultiplier", "equals": 3}},
-    {"expect": {"path": "kept.tuningError", "equals": "Tuning rejected: Invalid effect settings. The previous settings are retained."}},
+    {"expect": {"path": "kept.tuningError", "equals": "Tuning rejected: Invalid effect settings."}},
     {"call": "blasto.settings", "params": {"darkness": 5, "dustEnabled": false}},
     {"call": "blasto.settings", "params": {"reset": true}, "save": "reset"},
     {"expect": {"path": "reset.settings.darkness", "equals": 3}},

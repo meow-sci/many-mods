@@ -64,11 +64,11 @@ commands never run without the harness.
 | Command | What it does |
 | --- | --- |
 | `blasto.state` | Reports everything below. A failed initialization reports `running: false` and the message instead of an error. |
-| `blasto.settings` | Applies any of the thirteen settings, as the window's controls do. Invalid values are refused and the old settings kept. `reset` is the window's Reset tuning defaults. `highlight` and `window` last only for the session. Returns `blasto.state`. |
+| `blasto.settings` | Applies any of the thirteen settings, as the window's controls do. Invalid values are refused and the old settings kept. `reset` is the window's Reset Tuning. `highlight` and `window` last only for the session. Returns `blasto.state`. |
 | `blasto.testMark` | The "Place test mark below vehicle" button. `highlight=false` turns the highlight back off at once. |
 | `blasto.clear` | The confirmed "Clear marks" button. |
 | `blasto.rebuild` | `Program.ScheduleRendererRebuild`, the rebuild a graphics-settings change triggers. Returns `expectBuildsAtLeast` for the next state. |
-| `blasto.window` | `visible`; `diagnostics` (opens the header); `fit` (the whole window inside the game window); `scrollTo` (a recorded control). |
+| `blasto.window` | `visible`; `tab` (`effects`, `tuning` or `diagnostics`); `diagnostics` (same as `tab: diagnostics`); `fit` (the whole window inside the game window); `scrollTo` (a recorded control: opens its tab and scrolls it into view). |
 | `blasto.diagnostics` | The "Copy diagnostics" report as text. `log=true` also writes it to the game log. The clipboard is not touched. |
 
 What `blasto.state` reports:
@@ -86,7 +86,8 @@ What `blasto.state` reports:
   status, and dust (`active`, `emitted`, `failed`).
 - **Saves:** the persistence status.
 - **Game switches Blasto depends on:** reflection probes, terrain tessellation, particles, wireframe.
-- **Window controls:** `ui`, with the centre of each recorded control in window pixels and whether it is visible.
+- **Window controls:** `ui`, with the centre of each recorded control in window pixels and whether it is visible
+  (`Diagnostics` is the DIAGNOSTICS tab segment).
   The controls are `Enable`, `Dust`, `ResetTuning`, `Diagnostics`, `Highlight`,
   `PlaceTestMark`, `CopyDiagnostics`, `ClearMarks`, `ClearConfirm` and `ClearCancel`.
 
@@ -103,7 +104,7 @@ All are in `tests/game/scenarios/`. Times are from the run of 2026-12-11 (Window
 | `tuning` | Size 1 draws the mark at 20 m without changing the stored 20 m; visibility 0 is applied. Effects off leaves the main view stock ("Effects disabled"); on binds the mark again. An invalid size is refused with its `tuningError` and the settings kept; that call fails on purpose and is `optional`, so the report counts one failed step while the run passes. Reset restores defaults and keeps the switches. | size 1, size 3, visibility 0, effects off | 13 s |
 | `saves` | Mark plus size 4 / darkness 2: "Saved 1 blast marks." After clearing, a bare save: "Saved 0 blast marks." Loading the first restores the same mark (id and anchor) and settings, bound in the main view. Loading the bare one leaves no marks and default settings. Leaves `blasto-test-marked` and `blasto-test-bare` in the test instance; the next run overwrites them. | restored | 16 s |
 | `reflections` | Needs `--profile blasto-reflections`; otherwise it fails its first check. Probes are active; all six reflection-probe views (slots 8-13, beyond the eight of KSA 5949) draw and bind the mark; the main view too; a rebuild keeps all six. | probes, after the rebuild | 11 s |
-| `window` | Mods > Blasto in StarMap's Mods menu opens the window (clicked at fixed points read from a 1920x1080 picture, because StarMap draws that menu and Blasto cannot record it). The rest is clicked by the harness pointer at the recorded points. Place test mark (in Diagnostics) places the mark and turns the highlight on. The highlight checkbox turns it off. Reset tuning defaults restores a changed size. Clear this scene's marks... then Clear marks removes the mark. Mods > Blasto again closes the window. | the Mods menu, window with highlight, window with mark | 18 s |
+| `window` | Mods > Blasto in StarMap's Mods menu opens the window (clicked at fixed points read from a 1920x1080 picture, because StarMap draws that menu and Blasto cannot record it). The rest is clicked by the harness pointer at the recorded points. Place Test Mark Below Vehicle (DIAGNOSTICS tab) places the mark and turns the highlight on. The Highlight Marks toggle turns it off. Reset Tuning (TUNING tab) restores a changed size. Clear Marks... then Clear Marks (EFFECTS tab) removes the mark. Mods > Blasto again closes the window. The pictures are the check on the console look. | the Mods menu, the EFFECTS and TUNING tabs, window with highlight, window with mark | 19 s |
 
 # Not scripted, and why
 
@@ -124,6 +125,9 @@ All are in `tests/game/scenarios/`. Times are from the run of 2026-12-11 (Window
 
 # History
 
+- 2026-12-11, console-style window (KSA 2026.12.7.6067, Windows, 1920x1080, `low`): window 115/115 (two new
+  tab pictures), tuning 70 checks plus the refused call. The footer messages were shortened to fit it
+  (`Test mark placed, highlight on.`, `Tuning rejected: <reason>`), and the scenarios expect the new texts.
 - 2026-12-11, last live run (KSA 2026.12.7.6067, Windows, 1920x1080): every scenario passed. On the `low` profile:
   smoke 27/27, test-mark 74/74, exhaust 58/58, rebuild 86/86, tuning 70 checks (plus the refused call), saves
   65/65, window 108/108. On `blasto-reflections`: reflections 51/51 (six probe views bound with the mark, also

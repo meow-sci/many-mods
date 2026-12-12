@@ -1,0 +1,11 @@
+<Project>
+  <!-- Compiles the console-style window helpers (rows, sections, drag wells, wide text/picker rows, buttons over
+       KSA.ConsoleStyle and KSA.ConsoleWidgets) into the importing project, as the internal type
+       MeowSci.Ui.ConsoleUi. See README.md. The props adds the host assemblies it compiles against, skipping any the
+       project already lists, so import it AFTER the project's own HostAssembly items.
+       <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" /> -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared/ConsoleUi/%(Filename)%(Extension)" />
+    <HostAssembly Exclude="@(HostAssembly)" Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions" />
+  </ItemGroup>
+</Project>

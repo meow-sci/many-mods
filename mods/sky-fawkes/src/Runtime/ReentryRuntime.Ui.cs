@@ -1,22 +1,20 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.Json.Nodes;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using SkyFawkes.Settings;
 using KSA;
 using MeowSci.ModsMenu;
+using MeowSci.Ui;
 
 namespace SkyFawkes.Runtime;
 
 internal sealed partial class ReentryRuntime
 {
-    private const string WindowTitle = "Sky Fawkes | Settings";
-
     /// <summary>The submenu's label in StarMap's Mods menu: Mods > Sky Fawkes.</summary>
     internal const string MenuLabel = "Sky Fawkes";
-
-    private static readonly float4 ErrorColor = new(1f, 0.3f, 0.3f, 1f);
 
     private bool _windowVisible;
     private bool _diagnosticsOpen;
@@ -205,25 +203,35 @@ internal sealed partial class ReentryRuntime
 
     // ------------------------------------------------------------------ settings window ([StarMapAfterGui])
 
+    /// <summary>The settings window's ImGui id: its ImGui name is "##" + this.</summary>
+    internal const string WindowId = "SkyFawkes.Settings";
+    private const string Signature = "MSC-SFX";
+
+    /// <summary>The window's tabs, in order (skyfawkes.settings tab takes these names, case-insensitive).</summary>
+    internal static readonly string[] TabNames = ["EFFECT", "LOOK", "PREVIEW", "DIAGNOSTICS"];
+    private static readonly string[] TabKeys = ["tab0", "tab1", "tab2", "tab3"];
+    private static readonly string[] QualityNames = ["Low", "Medium", "High"];
+    private static readonly string[] FlowNames = ["Along velocity", "Tail first", "Nose first", "Belly first"];
+
+    private int _tab;
+
+    /// <summary>Fits the window's height to the open tab when it opens and when the tab changes.</summary>
+    private readonly ConsoleWindowFit _fit = new();
+    private int _fittedTab = -1;
+
+    /// <summary>The centre of each control the window drew last frame, in pixels from the game window's top-left
+    /// (what ui.pointer takes): skyfawkes.state settingsUi. Only the open tab's controls are there.</summary>
+    private readonly Dictionary<string, float2> _settingsUi = new(StringComparer.Ordinal);
+
     internal void DrawUi()
     {
         // StarMap calls this once a frame after the game has drawn its interface, the menu bar included.
         ModsMenu.EndFrame();
+        if (!_windowVisible) _fittedTab = -1; // refit when it opens again
         if (_disposed || !_windowVisible || !Program.DrawUI) return;
         try
         {
-            ImGui.SetNextWindowViewport(ImGui.GetMainViewport().ID);
-            ImGui.SetNextWindowSize(new float2(430, 520), ImGuiCond.FirstUseEver);
-            ImGui.SetNextWindowSizeConstraints(new float2(360, 240), new float2(float.MaxValue));
-            bool draw = ImGui.Begin(WindowTitle, ref _windowVisible);
-            try
-            {
-                if (draw) DrawWindowContents();
-            }
-            finally
-            {
-                ImGui.End();
-            }
+            DrawSettingsWindow();
         }
         catch (Exception error)
         {
@@ -231,312 +239,343 @@ internal sealed partial class ReentryRuntime
         }
     }
 
-    private void DrawWindowContents()
+    /// <summary>
+    /// The settings window in the game's console style (MSC-SFX): EFFECT (switches, quality, the four look values and
+    /// Reset All), LOOK (the advanced look), PREVIEW and DIAGNOSTICS tabs over a scrolling body; faults and save
+    /// errors in the footer.
+    /// </summary>
+    private void DrawSettingsWindow()
     {
-        if (_fault is not null) ImGui.TextColored(ErrorColor, _fault);
-        if (_renderer.Failed) ImGui.TextColored(ErrorColor, "Rendering stopped: " + (_renderer.LastError ?? "unknown error"));
-        if (_autosaver.LastError is { } saveError) ImGui.TextColored(ErrorColor, "Could not save settings: " + saveError);
+        ConsoleUi.PlaceFirstUse(0.03f, 0.08f, new float2(0f, 0f));
+        if (_fittedTab != _tab) { _fit.Request(); _fittedTab = _tab; }
+        var (size, sizeCond) = _fit.Next(ConsoleUi.InitialSize(30f, 40f));
+        bool open = _windowVisible;
+        if (!ConsoleStyle.BeginWindow(WindowId, "SKY FAWKES", Signature, ref open, size,
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, sizeCond))
+        {
+            if (!open) _windowVisible = false;
+            return; // it has already ended the window
+        }
 
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6, 6));
         try
         {
-            DrawEffectSettings();
-            DrawAdvancedLook();
-            DrawPreviewSettings();
-            DrawDiagnostics();
+            _fit.MeasureWindow();
+            _settingsUi.Clear();
+            var close = ConsoleUi.CloseButton();
+            Track("close", close.Min, close.Max);
+            ConsoleStyle.BeginBody("sky-fawkes-body");
+            ConsoleStyle.PushWidgetStyle();
+            try
+            {
+                var tabsMin = ImGui.GetCursorScreenPos();
+                float each = ConsoleStyle.ContentAvailWidth() / TabNames.Length;
+                int picked = ConsoleWidgets.Segmented("sky-fawkes-tabs", TabNames, _tab);
+                if (picked >= 0) _tab = picked;
+                for (int i = 0; i < TabNames.Length; ++i)
+                    Track(TabKeys[i], tabsMin + new float2(each * i, 0f), tabsMin + new float2(each * (i + 1), ConsoleStyle.FrameHeightPx));
+                ConsoleUi.Gap();
+                ConsoleUi.Gap();
+                switch (_tab)
+                {
+                    case 1: DrawAdvancedLook(); break;
+                    case 2: DrawPreviewSettings(); break;
+                    case 3: DrawDiagnostics(); break;
+                    default: DrawEffectSettings(); break;
+                }
+
+                _fit.MeasureBody();
+            }
+            finally
+            {
+                ConsoleStyle.PopWidgetStyle();
+                ConsoleStyle.EndBody();
+            }
+
+            ConsoleStyle.BeginFooter();
+            if (_fault is not null) ConsoleStyle.FooterWarning("Effect stopped: see Diagnostics");
+            else if (_renderer.Failed) ConsoleStyle.FooterWarning("Rendering stopped: see Diagnostics");
+            else if (_autosaver.LastError is not null) ConsoleStyle.FooterWarning("Could not save settings");
+            else if (_settings.PreviewEnabled) ConsoleStyle.FooterStatus("Preview on", pending: true);
+            else ConsoleStyle.FooterStatus("Settings save automatically", pending: false);
+            ConsoleStyle.EndFooter();
         }
         finally
         {
-            ImGui.PopStyleVar();
+            ConsoleStyle.EndWindow();
         }
 
-        ImGui.Separator();
-        if (ImGui.Button("  Reset to defaults  ")) ResetSettings();
-        ImGui.SetItemTooltip("Restores every Sky Fawkes setting to its default; saved automatically.");
+        _advancedLookOpen = _tab == 1;
+        _diagnosticsOpen = _tab == 3;
+        if (!open) _windowVisible = false;
     }
 
     private void DrawEffectSettings()
     {
-        ImGui.SeparatorText("Effect");
-        ImGui.TextDisabled("Drag a value, or double-click it to type one.");
-        if (!BeginSettingsTable("##effect")) return;
-        try
+        ConsoleUi.Section("Effect", first: true);
+        bool enabled = _settings.Enabled;
+        if (ConsoleUi.CheckboxRow("Plasma", "sky-fawkes-enabled", ref enabled,
+                "Re-entry plasma on vehicles flying through an atmosphere.")) SetEnabled(enabled);
+        TrackLast("Enabled");
+        bool castLight = _settings.CastLight;
+        if (ConsoleUi.CheckboxRow("Cast Light", "sky-fawkes-cast-light", ref castLight,
+                "Lets the plasma light up the vehicle and its surroundings."))
         {
-            bool enabled = _settings.Enabled;
-            float intensity = _settings.Intensity;
-            float trail = _settings.TrailLength;
-            float hullGlow = _settings.HullGlow;
-            float debris = _settings.Debris;
-            int quality = (int)_settings.Quality;
-            bool castLight = _settings.CastLight;
-            bool changed = false;
-
-            Row("Enabled", "Draw re-entry plasma on vehicles flying through an atmosphere.");
-            if (ImGui.Checkbox("##Enabled", ref enabled)) { SetEnabled(enabled); }
-
-            Row("Intensity", "Brightness of the shock layer and trail. 1 is the calibrated look; 0 to 10.");
-            changed |= LookDrag("##Intensity", ref intensity, SkyFawkesSettings.MaxIntensity);
-
-            Row("Trail length", "Length of the glowing wake behind the vehicle. 1 is the calibrated look; 0 to 10.");
-            changed |= LookDrag("##TrailLength", ref trail, SkyFawkesSettings.MaxTrailLength);
-
-            Row("Hull glow", "Incandescence of the heated hull. 0 turns it off; 1 is the calibrated look; up to 10.");
-            changed |= LookDrag("##HullGlow", ref hullGlow, SkyFawkesSettings.MaxHullGlow);
-
-            Row("Debris streaks", "Bits breaking off the hot windward surfaces and streaking away. 0 turns them off; 1 is the calibrated look; above 1 cooler places shed too and more streaks are drawn, up to 10.");
-            changed |= LookDrag("##Debris", ref debris, SkyFawkesSettings.MaxDebris);
-
-            Row("Quality", "Sheath layers, wake tubes, debris streaks and the resolution of the flow-exposure bake. Changing it rebakes vehicle shapes.");
-            changed |= ImGui.Combo("##Quality", ref quality, "Low\0Medium\0High\0\0");
-
-            Row("Cast light", "Lets the plasma light up the vehicle and its surroundings.");
-            changed |= ImGui.Checkbox("##CastLight", ref castLight);
-
-            if (changed)
-            {
-                _settings.Intensity = intensity;
-                _settings.TrailLength = trail;
-                _settings.HullGlow = hullGlow;
-                _settings.Debris = debris;
-                _settings.Quality = (PlasmaQuality)quality;
-                _settings.CastLight = castLight;
-                _settings.Validate();
-            }
+            _settings.CastLight = castLight;
+            _settings.Validate();
         }
-        finally
+        TrackLast("CastLight");
+        int quality = (int)_settings.Quality;
+        if (ConsoleUi.ComboRow("Quality", "sky-fawkes-quality", QualityNames, ref quality,
+                "Sheath layers, wake tubes, debris streaks and bake resolution. Changing it rebakes vehicle shapes."))
         {
-            ImGui.EndTable();
+            _settings.Quality = (PlasmaQuality)quality;
+            _settings.Validate();
         }
+        TrackLast("Quality");
+
+        ConsoleUi.Section("Look");
+        float intensity = _settings.Intensity, trail = _settings.TrailLength;
+        float hullGlow = _settings.HullGlow, debris = _settings.Debris;
+        bool changed = LookRow("Intensity", "Intensity", ref intensity, SkyFawkesSettings.MaxIntensity,
+            "Brightness of the shock layer and trail.");
+        changed |= LookRow("Trail Length", "TrailLength", ref trail, SkyFawkesSettings.MaxTrailLength,
+            "Length of the glowing wake behind the vehicle.");
+        changed |= LookRow("Hull Glow", "HullGlow", ref hullGlow, SkyFawkesSettings.MaxHullGlow,
+            "Glow of the heated hull. 0 turns it off.");
+        changed |= LookRow("Debris Streaks", "Debris", ref debris, SkyFawkesSettings.MaxDebris,
+            "Bits breaking off hot surfaces. 0 turns them off; above 1 cooler places shed too.");
+        if (changed)
+        {
+            _settings.Intensity = intensity;
+            _settings.TrailLength = trail;
+            _settings.HullGlow = hullGlow;
+            _settings.Debris = debris;
+            _settings.Validate();
+        }
+
+        ConsoleUi.Gap();
+        ConsoleUi.Hint("1 is the calibrated look. Drag a value, or double-click it to type one.");
+
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("Reset All Settings", ConsoleUi.FullWidth, id: "sky-fawkes-reset")) ResetSettings();
+        TrackLast("Reset");
+        ConsoleWidgets.ItemTooltip("Every Sky Fawkes setting back to its default. Saved automatically.");
     }
 
-    /// <summary>The advanced look settings (DESIGN 5.3), collapsed until opened. Each is 1 for the calibrated look.</summary>
+    /// <summary>The advanced look (DESIGN 5.3). Each is 1 for the calibrated look.</summary>
     private void DrawAdvancedLook()
     {
-        bool open = ImGui.CollapsingHeader("Advanced look");
-        _advancedLookOpen = open;
-        if (!open) return;
-        ImGui.TextDisabled("Each is 1 for the calibrated look.");
-        if (BeginSettingsTable("##advancedLook"))
+        float saturation = _settings.Saturation, trailBrightness = _settings.TrailBrightness;
+        float shockThickness = _settings.ShockThickness, streakiness = _settings.Streakiness;
+        float flowSpeed = _settings.FlowSpeed, lightStrength = _settings.LightStrength;
+        float sparkBrightness = _settings.SparkBrightness, sparkLength = _settings.SparkLength;
+        float sparkSize = _settings.SparkSize;
+
+        ConsoleUi.Section("Shock Layer", first: true);
+        bool changed = RangeRow("Saturation", "Saturation", ref saturation, 0f, SkyFawkesSettings.MaxSaturation,
+            "0 is white, 1 the gas's own colour, up to 3 more vivid.");
+        changed |= RangeRow("Thickness", "ShockThickness", ref shockThickness, SkyFawkesSettings.MinShockThickness,
+            SkyFawkesSettings.MaxShockThickness, "How far the shock layer stands off the hull: 0.5 hugs it, 2 is a thick halo.");
+        changed |= RangeRow("Streakiness", "Streakiness", ref streakiness, 0f, SkyFawkesSettings.MaxStreakiness,
+            "0 is an even glow, 1 the streaks the air gives, 2 fully streaked.");
+        changed |= RangeRow("Flow Speed", "FlowSpeed", ref flowSpeed, 0f, SkyFawkesSettings.MaxFlowSpeed,
+            "The pace of every motion of the effect. 0 stops it.");
+
+        ConsoleUi.Section("Trail and Light");
+        changed |= LookRow("Trail Brightness", "TrailBrightness", ref trailBrightness, SkyFawkesSettings.MaxTrailBrightness,
+            "The wake and streamers against the glow at the front. 0 turns them off.");
+        changed |= LookRow("Light Strength", "LightStrength", ref lightStrength, SkyFawkesSettings.MaxLightStrength,
+            "How strongly the plasma lights its surroundings, with Cast Light on.");
+
+        ConsoleUi.Section("Debris Streaks");
+        changed |= LookRow("Brightness", "SparkBrightness", ref sparkBrightness, SkyFawkesSettings.MaxSparkBrightness,
+            "0 hides them.");
+        changed |= LookRow("Length", "SparkLength", ref sparkLength, SkyFawkesSettings.MaxSparkLength,
+            "Length of their tails. 0 makes them dots.");
+        changed |= LookRow("Size", "SparkSize", ref sparkSize, SkyFawkesSettings.MaxSparkSize,
+            "Width, never thinner than about a pixel.");
+
+        if (changed)
         {
-            try
-            {
-                float saturation = _settings.Saturation;
-                float trailBrightness = _settings.TrailBrightness;
-                float shockThickness = _settings.ShockThickness;
-                float streakiness = _settings.Streakiness;
-                float flowSpeed = _settings.FlowSpeed;
-                float lightStrength = _settings.LightStrength;
-                float sparkBrightness = _settings.SparkBrightness;
-                float sparkLength = _settings.SparkLength;
-                float sparkSize = _settings.SparkSize;
-                bool changed = false;
-
-                Row("Colour saturation", "Colour of the shock layer, the trail and the light: 0 is white at the same brightness, 1 the gas's own colour, up to 3 more vivid.");
-                changed |= RangeDrag("##Saturation", ref saturation, 0f, SkyFawkesSettings.MaxSaturation);
-
-                Row("Trail brightness", "Brightness of the wake and the streamers behind the vehicle against the glow at its front. 0 turns them off; up to 10.");
-                changed |= LookDrag("##TrailBrightness", ref trailBrightness, SkyFawkesSettings.MaxTrailBrightness);
-
-                Row("Shock layer", "How far the glowing shock layer stands off the hull: 0.5 hugs it, up to 2 is a thick halo.");
-                changed |= RangeDrag("##ShockThickness", ref shockThickness, SkyFawkesSettings.MinShockThickness, SkyFawkesSettings.MaxShockThickness);
-
-                Row("Streakiness", "0 is an even glow, 1 the streaks the air gives, 2 fully streaked, with dark gaps, in any air.");
-                changed |= RangeDrag("##Streakiness", ref streakiness, 0f, SkyFawkesSettings.MaxStreakiness);
-
-                Row("Flow speed", "How fast the gas streams past, and so the pace of every motion of the effect, debris streaks included. 0 stops it; up to 4.");
-                changed |= RangeDrag("##FlowSpeed", ref flowSpeed, 0f, SkyFawkesSettings.MaxFlowSpeed);
-
-                Row("Light strength", "How strongly the plasma lights the vehicle and its surroundings, with Cast light on. 0 to 10.");
-                changed |= LookDrag("##LightStrength", ref lightStrength, SkyFawkesSettings.MaxLightStrength);
-
-                Row("Spark brightness", "Brightness of the debris streaks. 0 hides them; up to 10.");
-                changed |= LookDrag("##SparkBrightness", ref sparkBrightness, SkyFawkesSettings.MaxSparkBrightness);
-
-                Row("Spark length", "Length of the debris streaks' tails. 0 makes them dots; up to 10.");
-                changed |= LookDrag("##SparkLength", ref sparkLength, SkyFawkesSettings.MaxSparkLength);
-
-                Row("Spark size", "Width of the debris streaks, never thinner than about a pixel. Up to 10.");
-                changed |= LookDrag("##SparkSize", ref sparkSize, SkyFawkesSettings.MaxSparkSize);
-
-                if (changed)
-                {
-                    _settings.Saturation = saturation;
-                    _settings.TrailBrightness = trailBrightness;
-                    _settings.ShockThickness = shockThickness;
-                    _settings.Streakiness = streakiness;
-                    _settings.FlowSpeed = flowSpeed;
-                    _settings.LightStrength = lightStrength;
-                    _settings.SparkBrightness = sparkBrightness;
-                    _settings.SparkLength = sparkLength;
-                    _settings.SparkSize = sparkSize;
-                    _settings.Validate();
-                }
-            }
-            finally
-            {
-                ImGui.EndTable();
-            }
+            _settings.Saturation = saturation;
+            _settings.TrailBrightness = trailBrightness;
+            _settings.ShockThickness = shockThickness;
+            _settings.Streakiness = streakiness;
+            _settings.FlowSpeed = flowSpeed;
+            _settings.LightStrength = lightStrength;
+            _settings.SparkBrightness = sparkBrightness;
+            _settings.SparkLength = sparkLength;
+            _settings.SparkSize = sparkSize;
+            _settings.Validate();
         }
 
-        ImGui.BeginDisabled(_settings.AdvancedLookIsDefault);
-        if (ImGui.Button("  Reset advanced look  ")) _settings.ResetAdvancedLook();
-        ImGui.EndDisabled();
-        ImGui.SetItemTooltip("Puts these back to the calibrated look; the settings above stay as they are.");
+        ConsoleUi.Gap();
+        ConsoleUi.Hint("Each is 1 for the calibrated look.");
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        bool calibrated = _settings.AdvancedLookIsDefault;
+        if (calibrated) ImGui.BeginDisabled();
+        if (ConsoleUi.Button("Reset Look", ConsoleUi.FullWidth, id: "sky-fawkes-reset-look") && !calibrated)
+            _settings.ResetAdvancedLook();
+        TrackLast("ResetAdvancedLook");
+        if (calibrated) ImGui.EndDisabled();
+        ConsoleWidgets.ItemTooltip("This tab back to the calibrated look. The EFFECT tab stays as it is.");
     }
 
     private void DrawPreviewSettings()
     {
-        ImGui.SeparatorText("Preview");
-        ImGui.TextDisabled("Shows the plasma on the controlled vehicle as if it were entering at the speed and air density below. Never saved as on.");
-        if (!BeginSettingsTable("##preview")) return;
-        try
+        ConsoleUi.Hint("Shows the plasma on the controlled vehicle as if it were entering at this speed and air density. Never saved as on.");
+
+        ConsoleUi.Section("Preview");
+        bool preview = _settings.PreviewEnabled;
+        float speed = _settings.PreviewSpeedKms;
+        float density = _settings.PreviewDensity;
+        int flow = (int)_settings.PreviewFlow;
+        if (!_settings.Enabled) ImGui.BeginDisabled();
+        bool changed = ConsoleUi.CheckboxRow("Preview", "sky-fawkes-preview", ref preview,
+            "Uses the current body's air, or Earth air where there is none; the hull at its steady temperature.");
+        TrackLast("Preview");
+        if (!_settings.Enabled) ImGui.EndDisabled();
+
+        changed |= ConsoleUi.DragFloatRow("Speed", "sky-fawkes-preview-speed", ref speed,
+            SkyFawkesSettings.MinPreviewSpeedKms, SkyFawkesSettings.MaxPreviewSpeedKms,
+            (SkyFawkesSettings.MaxPreviewSpeedKms - SkyFawkesSettings.MinPreviewSpeedKms) / 500f, "%.1f",
+            speed.ToString("0.0", CultureInfo.InvariantCulture) + " km/s",
+            "LEO return about 7.8, lunar return about 11, Galileo at Jupiter about 47.", ImGuiSliderFlags.Logarithmic);
+        TrackLast("PreviewSpeed");
+        changed |= ConsoleUi.DragFloatRow("Air Density", "sky-fawkes-preview-density", ref density,
+            SkyFawkesSettings.MinPreviewDensity, SkyFawkesSettings.MaxPreviewDensity,
+            (SkyFawkesSettings.MaxPreviewDensity - SkyFawkesSettings.MinPreviewDensity) / 500f, "%.2e",
+            density.ToString("0.00e+0", CultureInfo.InvariantCulture) + " kg/m^3",
+            "Earth: about 1e-6 at 100 km, 1e-4 at 65 km, 1.2 at sea level.", ImGuiSliderFlags.Logarithmic);
+        TrackLast("PreviewDensity");
+        changed |= ConsoleUi.ComboRow("Direction", "sky-fawkes-preview-flow", FlowNames, ref flow,
+            "Where the air comes from: +X is the nose, +Z the belly. Along velocity is nose first below 5 m/s.");
+        TrackLast("PreviewFlow");
+
+        if (changed)
         {
-            bool preview = _settings.PreviewEnabled;
-            float speed = _settings.PreviewSpeedKms;
-            float density = _settings.PreviewDensity;
-            int flow = (int)_settings.PreviewFlow;
-            bool changed = false;
-
-            Row("Preview", "Overrides the controlled vehicle's flight state. Uses the current body's air, or Earth air where there is none; the hull is shown at its steady temperature.");
-            ImGui.BeginDisabled(!_settings.Enabled);
-            changed |= ImGui.Checkbox("##Preview", ref preview);
-            ImGui.EndDisabled();
-
-            Row("Speed", "Air speed, km/s (LEO return about 7.8, lunar return about 11, Galileo at Jupiter about 47).");
-            changed |= LogDrag("##PreviewSpeed", ref speed, SkyFawkesSettings.MinPreviewSpeedKms, SkyFawkesSettings.MaxPreviewSpeedKms, "%.1f km/s");
-
-            Row("Air density", "Free-stream density, kg/m^3 (Earth: about 1e-6 at 100 km, 1e-4 at 65 km, 1.2 at sea level).");
-            changed |= LogDrag("##PreviewDensity", ref density, SkyFawkesSettings.MinPreviewDensity, SkyFawkesSettings.MaxPreviewDensity, "%.2e kg/m^3");
-
-            Row("Direction", "Where the air comes from. The vehicle's +X axis is taken as its nose and +Z as its belly. Along velocity falls back to nose first below 5 m/s.");
-            changed |= ImGui.Combo("##PreviewFlow", ref flow, "Along velocity\0Tail first\0Nose first\0Belly first\0\0");
-
-            if (changed)
-            {
-                _settings.PreviewEnabled = preview && _settings.Enabled;
-                _settings.PreviewSpeedKms = speed;
-                _settings.PreviewDensity = density;
-                _settings.PreviewFlow = (PreviewFlow)flow;
-                _settings.Validate();
-            }
+            _settings.PreviewEnabled = preview && _settings.Enabled;
+            _settings.PreviewSpeedKms = speed;
+            _settings.PreviewDensity = density;
+            _settings.PreviewFlow = (PreviewFlow)flow;
+            _settings.Validate();
         }
-        finally
+
+        if (!_settings.Enabled)
         {
-            ImGui.EndTable();
+            ConsoleUi.Gap();
+            ConsoleUi.Hint("Turn the plasma on (EFFECT) to preview it.");
         }
     }
 
     private void DrawDiagnostics()
     {
-        bool open = ImGui.CollapsingHeader("Diagnostics");
-        _diagnosticsOpen = open;
-        ImGui.SameLine();
-        ImGui.TextDisabled("(?)");
-        ImGui.SetItemTooltip("The controlled vehicle's entry state as Sky Fawkes computes it, plus renderer counters.");
-        if (!open) return;
+        if (_fault is not null) ConsoleUi.Error(_fault);
+        if (_renderer.Failed) ConsoleUi.Error("Rendering stopped: " + (_renderer.LastError ?? "unknown error"));
+        if (_autosaver.LastError is { } saveError) ConsoleUi.Error("Could not save settings: " + saveError);
 
+        ConsoleUi.Section("Gas", first: _fault is null && !_renderer.Failed && _autosaver.LastError is null);
+        DrawGasBody();
+
+        ConsoleUi.Section("Controlled Vehicle");
+        ref readonly ControlledDiagnostics d = ref _diagnostics;
+        if (!d.Valid)
+        {
+            ConsoleUi.Hint("No controlled vehicle in view.");
+        }
+        else
+        {
+            ConsoleUi.Readout("Body", d.Body?.Id ?? "none");
+            ConsoleUi.Readout("Atmosphere", d.MixtureId ?? (d.Status == FlightStatus.NoAtmosphere ? "none here" : "not modelled"));
+            ConsoleUi.Readout("State", d.Preview ? "preview" : d.Status == FlightStatus.InAtmosphere ? "free flight in air"
+                : d.Status == FlightStatus.GroundContact ? "touching the ground" : "outside the atmosphere");
+            ConsoleUi.Readout("Altitude", $"{d.Altitude / 1000.0:F2} km");
+            ConsoleUi.Readout("Speed", $"{d.Speed:F0} m/s (Mach {d.Mach:F2})");
+            ConsoleUi.Readout("Density", $"{d.Density:G3} kg/m^3", d.FromPhysics ? "From the flight solver." : "From the atmosphere model.");
+            if (d.Evaluated)
+            {
+                ConsoleUi.Readout("Heating", $"{d.HeatFlux * 1e-4:F1} W/cm^2", "Stagnation-point convective heating.");
+                ConsoleUi.Readout("Shock Temperature", $"{d.ShockTemperature:F0} K");
+                ConsoleUi.Readout("Brightness B", $"{d.Brightness:F3}");
+                ConsoleUi.Readout("Standoff", $"{d.Standoff:G3} m (drawn {d.DrawnStandoff:G3})", "Physical shock standoff, and as drawn.");
+                ConsoleUi.Readout("Nose Radius", $"{d.NoseRadius:F2} m");
+                ConsoleUi.Readout("Drawn", d.Submitted ? (d.WakeOnly ? "wake only (no shape yet)" : "sheath and wake") : "nothing (too faint)");
+                ConsoleUi.Readout("Debris Streaks", $"rate {d.SparkRate:F2}, {d.Sparks} sparks", "Share of spark slots alive, and spark instances submitted.");
+            }
+
+            ConsoleUi.Readout("Wall Temperature", $"{d.WallTemperature:F0} K");
+            ConsoleUi.Readout("Shock Gas", d.GasSource ?? "-", d.GasFault);
+            ConsoleUi.Readout("Mesh", $"{MeshStateName(d.MeshState)}, {d.MeshTriangles} tris, {d.BakeMilliseconds:F0} ms",
+                d.MeshError ?? $"{d.MeshVertices} vertices.");
+        }
+
+        ConsoleUi.Section("Renderer");
+        ConsoleUi.Readout("Effects Tracked", $"{_effects.Count} ({_meshes.Waiting} queued, {_meshes.Running} baking)");
+        ConsoleUi.Readout("Draws Last Frame", $"{_renderer.DrawsLastFrame} ({_submittedThisFrame} submitted)");
+        ConsoleUi.Readout("Pipelines", $"{_renderer.PipelineCount}");
+        string? lastError = _renderer.LastError ?? RuntimeLog.LastError;
+        ConsoleUi.Readout("Last Error", lastError is null ? "none" : "see below");
+        if (lastError is not null) ConsoleUi.Error(lastError);
+
+        ConsoleUi.Section("Timings");
         bool timings = _settings.DebugTimings;
-        if (ImGui.Checkbox("Debug timings", ref timings))
+        if (ConsoleUi.CheckboxRow("Debug Timings", "sky-fawkes-timings", ref timings,
+                "Measures the per-frame update, the light and draw hooks, and what they allocate."))
         {
             _settings.DebugTimings = timings;
             _timings = default;
             _hookCosts = default;
         }
-
-        ImGui.SetItemTooltip("Measures the per-frame update (sampling, physics, mesh upkeep), the hooks that record lights and draws, and what they allocate.");
+        TrackLast("DebugTimings");
         if (_settings.DebugTimings)
         {
-            ImGui.Text($"Frame hook: {_timings.Last:F3} ms last, {_timings.Average:F3} ms average, {_timings.PeakLastSecond:F3} ms peak (1 s)");
-            ImGui.Text($"Render hooks: {_hookCosts.Render.Last:F3} ms last, {_hookCosts.Render.Average:F3} ms average, {_hookCosts.Render.PeakLastSecond:F3} ms peak (1 s)");
-            ImGui.Text($"Allocated by the hooks: {_hookCosts.AllocatedLastFrame} bytes last frame, {_hookCosts.AllocatedTotal} over {_hookCosts.Frames} frames");
+            ConsoleUi.Readout("Frame Hook", $"{_timings.Last:F3} / {_timings.Average:F3} / {_timings.PeakLastSecond:F3} ms",
+                "Last, average, and peak over the last second.");
+            ConsoleUi.Readout("Render Hooks", $"{_hookCosts.Render.Last:F3} / {_hookCosts.Render.Average:F3} / {_hookCosts.Render.PeakLastSecond:F3} ms",
+                "Last, average, and peak over the last second.");
+            ConsoleUi.Readout("Allocated", $"{_hookCosts.AllocatedLastFrame} B last frame",
+                $"{_hookCosts.AllocatedTotal} bytes over {_hookCosts.Frames} frames.");
         }
 
-        DrawGasBody();
-
-        if (!BeginSettingsTable("##diagnostics")) return;
-        try
-        {
-            ref readonly ControlledDiagnostics d = ref _diagnostics;
-            if (!d.Valid)
-            {
-                Value("Vehicle", "no controlled vehicle in view");
-            }
-            else
-            {
-                Value("Body", d.Body?.Id ?? "none");
-                Value("Atmosphere", d.MixtureId ?? (d.Status == FlightStatus.NoAtmosphere ? "none here" : "not modelled"));
-                Value("State", d.Preview ? "preview" : d.Status == FlightStatus.InAtmosphere ? "free flight in air"
-                    : d.Status == FlightStatus.GroundContact ? "touching the ground" : "outside the atmosphere");
-                Row("Altitude", null); ImGui.Text($"{d.Altitude / 1000.0:F2} km");
-                Row("Speed", null); ImGui.Text($"{d.Speed:F0} m/s");
-                Row("Mach", null); ImGui.Text($"{d.Mach:F2}");
-                Row("Density", d.FromPhysics ? "From the flight solver." : "From the atmosphere model.");
-                ImGui.Text($"{d.Density:G3} kg/m^3");
-                if (d.Evaluated)
-                {
-                    Row("Heating", "Stagnation-point convective heating."); ImGui.Text($"{d.HeatFlux * 1e-4:F1} W/cm^2");
-                    Row("Shock temperature", null); ImGui.Text($"{d.ShockTemperature:F0} K");
-                    Row("Brightness B", null); ImGui.Text($"{d.Brightness:F3}");
-                    Row("Standoff", "Physical shock standoff, and as drawn."); ImGui.Text($"{d.Standoff:G3} m (drawn {d.DrawnStandoff:G3} m)");
-                    Row("Nose radius", null); ImGui.Text($"{d.NoseRadius:F2} m");
-                    Value("Drawn", d.Submitted ? (d.WakeOnly ? "wake only (no shape yet)" : "sheath and wake") : "nothing (too faint)");
-                    Row("Debris streaks", "Share of spark slots alive, and spark instances submitted."); ImGui.Text($"rate {d.SparkRate:F2}, {d.Sparks} sparks");
-                }
-
-                Row("Wall temperature", null); ImGui.Text($"{d.WallTemperature:F0} K");
-                Row("Shock gas", d.GasFault); ImGui.Text($"{d.GasSource ?? "-"}");
-                Row("Mesh", d.MeshError); ImGui.Text($"{MeshStateName(d.MeshState)}: {d.MeshVertices} verts, {d.MeshTriangles} tris, bake {d.BakeMilliseconds:F0} ms");
-            }
-
-            Row("Effects tracked", null); ImGui.Text($"{_effects.Count} (bakes: {_meshes.Waiting} queued, {_meshes.Running} running)");
-            Row("Draws last frame", null); ImGui.Text($"{_renderer.DrawsLastFrame} ({_submittedThisFrame} submitted)");
-            Row("Pipelines", null); ImGui.Text($"{_renderer.PipelineCount}");
-            Row("Last error", null);
-            string? lastError = _renderer.LastError ?? RuntimeLog.LastError;
-            if (lastError is null) ImGui.TextDisabled("none");
-            else ImGui.TextWrapped(lastError);
-        }
-        finally
-        {
-            ImGui.EndTable();
-        }
-
-        if (ImGui.Button("  Copy diagnostics  ")) ImGui.SetClipboardText(DiagnosticsText());
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("Copy Diagnostics", ConsoleUi.FullWidth, id: "sky-fawkes-copy"))
+            ImGui.SetClipboardText(DiagnosticsText());
+        TrackLast("CopyDiagnostics");
     }
 
     /// <summary>The gas-body diagnostic: which body's atmosphere every effect takes its gas from. Session only.</summary>
     private void DrawGasBody()
     {
-        if (!BeginSettingsTable("##gas")) return;
-        try
+        string? chosen = _settings.GasBody;
+        ConsoleWidgets.BeginRow("Gas From");
+        bool open = ConsoleUi.BeginCombo("sky-fawkes-gas", chosen ?? OwnGasLabel);
+        TrackLast("GasFrom");
+        if (open)
         {
-            Row("Gas from", "Takes the gas (composition, colour, heating) of every effect from this body's atmosphere instead of the one each vehicle flies through; speed, density and temperature stay the vehicle's own. For trying the looks of other atmospheres. Not saved.");
-            string? chosen = _settings.GasBody;
-            if (ImGui.BeginCombo("##GasBody", chosen ?? OwnGasLabel))
+            if (ImGui.Selectable(OwnGasLabel, chosen is null)) SetGasBody(null);
+            Track("gasOwn", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+            foreach (string id in GasBodies())
             {
-                try
-                {
-                    if (ImGui.Selectable(OwnGasLabel, chosen is null)) SetGasBody(null);
-                    foreach (string id in GasBodies())
-                    {
-                        if (ImGui.Selectable(id, id == chosen)) SetGasBody(id);
-                    }
-                }
-                finally
-                {
-                    ImGui.EndCombo();
-                }
+                if (ImGui.Selectable(id, id == chosen)) SetGasBody(id);
+                Track("gas" + id, ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
             }
-        }
-        finally
-        {
-            ImGui.EndTable();
+
+            ConsoleUi.EndCombo();
         }
 
-        if (_settings.GasBody is not null && _gasBodyFault is not null) ImGui.TextColored(ErrorColor, "Gas from: " + _gasBodyFault);
+        ConsoleUi.RowTip("Every effect takes its gas (composition, colour, heating) from this body's atmosphere; speed, density and temperature stay the vehicle's own. Not saved.");
+        ConsoleWidgets.EndRow();
+        if (_settings.GasBody is not null && _gasBodyFault is not null)
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Warning("Gas from: " + _gasBodyFault);
+        }
     }
 
-    private const string OwnGasLabel = "Each vehicle's own body";
+    private const string OwnGasLabel = "Each vehicle's own";
 
     private void SetGasBody(string? id)
     {
@@ -544,53 +583,50 @@ internal sealed partial class ReentryRuntime
         _settings.Validate();
     }
 
-    /// <summary>A look multiplier: drag it, or double-click (or Ctrl+click) it to type a value, 0 to
-    /// <paramref name="max"/>.</summary>
-    private static bool LookDrag(string id, ref float value, float max) => RangeDrag(id, ref value, 0f, max);
+    /// <summary>A look multiplier from 0 to <paramref name="max"/> (0.01 a pixel), dragged or typed.</summary>
+    private bool LookRow(string label, string key, ref float value, float max, string tip) =>
+        RangeRow(label, key, ref value, 0f, max, tip);
 
-    /// <summary>A look value from <paramref name="min"/> to <paramref name="max"/>, dragged or typed.</summary>
-    private static bool RangeDrag(string id, ref float value, float min, float max) =>
-        ImGui.DragFloat(id, ref value, LookDragSpeed, min, max, "%.2f", ImGuiSliderFlags.AlwaysClamp);
+    /// <summary>A look value from <paramref name="min"/> to <paramref name="max"/> in a console well: 0.01 a pixel
+    /// (0 to 10 over a thousand pixels), double-click or Ctrl+click to type.</summary>
+    private bool RangeRow(string label, string key, ref float value, float min, float max, string tip)
+    {
+        bool changed = ConsoleUi.DragFloatRow(label, "sky-fawkes-" + key, ref value, min, max, LookDragSpeed, "%.2f",
+            value.ToString("0.00", CultureInfo.InvariantCulture), tip);
+        TrackLast(key);
+        // Points 50 and 100 pixels right of the value's centre: a drag of 0.5 and 1.0 (scenario settings-fields).
+        _settingsUi[key + "Drag50"] = _settingsUi[key] + new float2(50f, 0f);
+        _settingsUi[key + "Drag100"] = _settingsUi[key] + new float2(100f, 0f);
+        return changed;
+    }
 
     /// <summary>Change of a look multiplier per pixel dragged: 0 to 10 over a thousand pixels.</summary>
     private const float LookDragSpeed = 0.01f;
 
-    /// <summary>A value over several decades, dragged along a logarithmic scale (500 pixels end to end) or typed.</summary>
-    private static bool LogDrag(string id, ref float value, float min, float max, string format) =>
-        ImGui.DragFloat(id, ref value, (max - min) / 500f, min, max, format, ImGuiSliderFlags.AlwaysClamp | ImGuiSliderFlags.Logarithmic);
-
-    private static bool BeginSettingsTable(string id)
+    private void TrackLast(string key)
     {
-        if (!ImGui.BeginTable(id, 2, ImGuiTableFlags.NoPadOuterX)) return false;
-        ImGui.TableSetupColumn("##label", ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 9f);
-        ImGui.TableSetupColumn("##value", ImGuiTableColumnFlags.WidthStretch);
-        return true;
+        var (min, max) = ConsoleUi.LastControl;
+        Track(key, min, max);
     }
 
-    /// <summary>Starts a table row with a label (and an optional tooltip on it) and moves to the value column.</summary>
-    private static void Row(string label, string? tooltip)
-    {
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn();
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text(label);
-        if (tooltip is not null && ImGui.IsItemHovered())
-        {
-            ImGui.BeginTooltip();
-            ImGui.PushTextWrapPos(ImGui.GetFontSize() * 26f);
-            ImGui.Text(tooltip);
-            ImGui.PopTextWrapPos();
-            ImGui.EndTooltip();
-        }
+    private void Track(string key, float2 min, float2 max) =>
+        _settingsUi[key] = (min + max) * 0.5f - ImGui.GetMainViewport().Pos;
 
-        ImGui.TableNextColumn();
-        ImGui.SetNextItemWidth(-1f);
+    /// <summary>skyfawkes.state settingsUi: the open tab and the centre of each control it drew last frame.</summary>
+    internal JsonObject SettingsUiJson()
+    {
+        var items = new JsonObject();
+        foreach ((string key, float2 point) in _settingsUi.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+            items[key] = new JsonObject { ["x"] = MathF.Round(point.X), ["y"] = MathF.Round(point.Y) };
+        return new JsonObject { ["tab"] = TabNames[_tab], ["items"] = items };
     }
 
-    private static void Value(string label, string value)
+    /// <summary>skyfawkes.settings tab: opens the named tab.</summary>
+    internal void SelectTab(string name)
     {
-        Row(label, null);
-        ImGui.Text(value);
+        int index = Array.FindIndex(TabNames, t => string.Equals(t, name, StringComparison.OrdinalIgnoreCase));
+        if (index < 0) throw new ArgumentException($"tab must be one of {string.Join(", ", TabNames)}.");
+        _tab = index;
     }
 
     private static string MeshStateName(PlasmaMeshState state) => state switch

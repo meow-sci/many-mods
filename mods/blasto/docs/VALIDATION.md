@@ -52,7 +52,7 @@ that page also lists which rows below are still by eye or not scripted. Use the 
 | Luna test mark, tessellation on/off | Feathered radial marks sit on terrain without floating, swimming or changing native lighting. |
 | Launch, hover, land, depart and return | Every active ground-facing nozzle adds pressure/time exposure regardless of vertical velocity; marks remain after departure. |
 | Old save and live appearance controls | Existing sites visibly resize and darken immediately without new burns; stored geometry/exposure stays unchanged. |
-| Drag and double-click/Ctrl-click tuning | Drag uses suggested bounds; typed values beyond them apply and survive save/load. Invalid input reports an inline error without closing the window. |
+| Drag and double-click/Ctrl-click tuning | Drag uses suggested bounds; typed values beyond them apply and survive save/load. Invalid input shows a warning in the window's footer without closing the window. |
 | Buildup, threshold and dust controls | Buildup affects future marks independently of dust; zero buildup preserves existing sites. Lower threshold admits weaker burns; particle size/speed affect new dust. |
 | Pause, resume, throttle cutoff, multi-engine vehicle | Pause adds no exposure; burns follow actual output; engines contribute independently. |
 | Tilted engine and sloping terrain | Footprints follow the surface and extend with oblique incidence; no mark on a vessel or rock mesh. |
