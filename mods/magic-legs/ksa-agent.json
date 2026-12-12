@@ -1,0 +1,11 @@
+// magic-legs' layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod"). It is
+// merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod magic-legs <command>, or any command run
+// inside mods/magic-legs/. Relative paths are relative to this folder.
+// ksa-agent --mod magic-legs launch --build, then ksa-agent --mod magic-legs run soft-landing (docs/game-tests.md).
+// Test design: tests/game/vehicles/leg-lander, a 15.7 t lander of stock parts on four deployed legs.
+{
+  "mods": [
+    { "id": "magic-legs", "solution": "MagicLegs.slnx" }
+  ],
+  "vehicles": ["tests/game/vehicles"]
+}

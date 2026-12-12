@@ -15,6 +15,9 @@ status: stable
    `.csproj` per the [distribution contract](distribution-contract.md), `mod.toml`, `release-major.txt`
    (`1` for a brand-new mod), `README.md`, `AGENTS.md`, and `docs/` as an OKF bundle with
    `index.md`, `log.md` and an `overview.md` concept.
+   A mod with no code sets `ModAssetOnly` ([asset-only mods](distribution-contract.md#asset-only-mods));
+   `mods/magic-legs/` is the template. Steps about host references, bridge commands and `harness/sdk/**` do
+   not apply to it, since it has no assembly to hold them.
 3. Use `HostAssembly`, `UseStarMapApi`, `UseHarmony`; no package versions in the project. Import any
    [shared code](shared-code.md) modules rather than copying them.
 4. Add every project to `ManyMods.slnx` (in a solution folder named after the mod) and to the mod's own

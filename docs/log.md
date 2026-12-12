@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-11
+* **Update**: [Distribution contract](distribution-contract.md) and [Adding a mod](adding-a-mod.md) describe asset-only mods (`ModAssetOnly`, no `[StarMap]` table, no DLL in the payload), first used by magic-legs.
 * **Update**: [Shared code](shared-code.md) lists The Dish as a consumer of `shared/ConsoleUi` and `shared/GameProfiler`.
 * **Update**: The Beverage Cooler moved from unscience to wing-walker: its touchpoints are now in [wing-walker touchpoints](upgrade-ksa/mods/wing-walker.md), and [game subsystems](upgrade-ksa/game-subsystems.md) names the new owner.
 * **Update**: [Shared code](shared-code.md): `shared/ConsoleUi` gains filterable dropdowns, folding sections, vector and slider rows, modal dialogs and a harness trace, and unscience uses it; [shared touchpoints](upgrade-ksa/mods/shared.md) and [unscience touchpoints](upgrade-ksa/mods/unscience.md) have the new rows.

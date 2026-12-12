@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <!-- The stock leg has no CrashTolerance, so the game derives 13.65 MPa from its density, which a 2 m/s touchdown exceeds.
+       65 MPa (in pascals here) was picked from drop tests: docs/tuning.md. -->
+  <Part Id="CoreLandingA_Prefab_MediumLandingLegA" Modify="Patch" CrashTolerance="6.5e7" />
+</Assets>

@@ -166,6 +166,43 @@ class StageAndArchive(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stage_check.check(stage, 'demo-mod', project, source)
 
+    def test_asset_only_stage(self):
+        manifest = b'name = "demo-mod"\nversion = "2.1.0"\nassets = [ "Demo.xml", "Sub/More.xml" ]\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp, 'Demo.csproj')
+            project.write_text('<Project><PropertyGroup><Version>2.1.0</Version></PropertyGroup></Project>')
+            source = Path(tmp, 'mod.toml')
+            source.write_bytes(manifest)
+            stage = self.make(tmp, {'mod.toml': manifest, 'Demo.xml': b'<Assets/>', 'Sub/More.xml': b'<Assets/>'})
+            stage_check.check(stage, 'demo-mod', project, source)
+            # A DLL nobody loads means a code mod that lost its [StarMap] table.
+            Path(stage, 'Demo.dll').write_bytes(b'x')
+            with self.assertRaises(ValueError):
+                stage_check.check(stage, 'demo-mod', project, source)
+            Path(stage, 'Demo.dll').unlink()
+            # An asset the manifest names must ship.
+            Path(stage, 'Sub/More.xml').unlink()
+            with self.assertRaises(ValueError):
+                stage_check.check(stage, 'demo-mod', project, source)
+            # Neither code nor assets is not a mod; a [StarMap] table still needs its EntryAssembly.
+            for broken in (b'name = "demo-mod"\nversion = "2.1.0"\n',
+                           b'name = "demo-mod"\nversion = "2.1.0"\nassets = [ "Demo.xml" ]\n\n[StarMap]\n'):
+                source.write_bytes(broken)
+                Path(stage, 'mod.toml').write_bytes(broken)
+                with self.assertRaises(ValueError):
+                    stage_check.check(stage, 'demo-mod', project, source)
+
+    def test_minimal_manifest_reader(self):
+        """The reader used on Python < 3.11 sees the same keys tomllib does."""
+        text = 'name = "demo-mod"\nassets = [ "A.xml", "B/C.xml" ]\n\n[StarMap]\nEntryAssembly = "Demo"\n'
+        original, stage_check.tomllib = stage_check.tomllib, None
+        try:
+            self.assertEqual(stage_check.read_manifest(text), {
+                'name': 'demo-mod', 'assets': ['A.xml', 'B/C.xml'], 'StarMap': {'EntryAssembly': 'Demo'}})
+        finally:
+            stage_check.tomllib = original
+
+
 
 class ConventionalCommits(unittest.TestCase):
     def test_subjects(self):

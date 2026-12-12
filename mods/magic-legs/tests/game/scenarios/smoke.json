@@ -1,0 +1,220 @@
+{
+  "name": "smoke",
+  "description": "The shared smoke test, then the patch itself: on a Luna lander with four stock medium landing legs, each leg's crash tolerance as the game resolves it is the 65 MPa of MagicLegs.xml (stock derives 13.65 MPa from the leg's density). About 5 s.",
+  "steps": [
+    {
+      "call": "game.state",
+      "save": "game"
+    },
+    {
+      "expect": {
+        "path": "game.loaded",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "game.scene",
+        "equals": "flight"
+      }
+    },
+    {
+      "expect": {
+        "path": "game.hooks.simPoint",
+        "equals": "installed"
+      }
+    },
+    {
+      "expect": {
+        "path": "game.controlledVehicle",
+        "exists": true
+      }
+    },
+    {
+      "call": "bridge.mods",
+      "save": "mods"
+    },
+    {
+      "log": "mods beside the bridge: ${mods.count}"
+    },
+    {
+      "expect": {
+        "path": "mods.allLoaded",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "save": "vehicle"
+    },
+    {
+      "log": "controlling ${vehicle.id}: ${vehicle.situation} at ${vehicle.altitude} m over ${vehicle.parent}"
+    },
+    {
+      "shot": "start",
+      "save": "picture"
+    },
+    {
+      "expect": {
+        "path": "picture.width",
+        "min": 320
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.PartContactLoadDebug.ShowDebugWindow",
+        "value": false
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false,
+        "clear": true
+      }
+    },
+    {
+      "log": "a lander on four stock legs: the game must report the strength MagicLegs.xml gives them"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "leg-lander",
+        "id": "magic-legs-test",
+        "replace": true,
+        "clearSite": true,
+        "body": "Luna",
+        "latitude": 0.60763,
+        "longitude": 23.26298
+      },
+      "save": "lander"
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "magic-legs-test"
+      },
+      "save": "craft"
+    },
+    {
+      "expect": {
+        "path": "craft.parts",
+        "equals": 31
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[22].Template.Id"
+      },
+      "save": "part22"
+    },
+    {
+      "expect": {
+        "path": "part22.value",
+        "equals": "CoreLandingA_Prefab_MediumLandingLegA"
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[22].CrashTolerancePascals"
+      },
+      "save": "strength22"
+    },
+    {
+      "expect": {
+        "path": "strength22.value",
+        "equals": 65000000
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[23].Template.Id"
+      },
+      "save": "part23"
+    },
+    {
+      "expect": {
+        "path": "part23.value",
+        "equals": "CoreLandingA_Prefab_MediumLandingLegA"
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[23].CrashTolerancePascals"
+      },
+      "save": "strength23"
+    },
+    {
+      "expect": {
+        "path": "strength23.value",
+        "equals": 65000000
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[24].Template.Id"
+      },
+      "save": "part24"
+    },
+    {
+      "expect": {
+        "path": "part24.value",
+        "equals": "CoreLandingA_Prefab_MediumLandingLegA"
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[24].CrashTolerancePascals"
+      },
+      "save": "strength24"
+    },
+    {
+      "expect": {
+        "path": "strength24.value",
+        "equals": 65000000
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[25].Template.Id"
+      },
+      "save": "part25"
+    },
+    {
+      "expect": {
+        "path": "part25.value",
+        "equals": "CoreLandingA_Prefab_MediumLandingLegA"
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.Parts._parts[25].CrashTolerancePascals"
+      },
+      "save": "strength25"
+    },
+    {
+      "expect": {
+        "path": "strength25.value",
+        "equals": 65000000
+      }
+    },
+    {
+      "shot": "lander"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [blasto](mods/blasto.md) - Game touchpoints of Blasto (terrain blast marks and landing dust).
 * [floaty-mcfloatface](mods/floaty-mcfloatface.md) - Game touchpoints of Floaty McFloatface (custom capsule, cabin, colliders, pod swap).
 * [influenced](mods/influenced.md) - Game touchpoints of Influenced (branding decals in the vehicle editor and flight).
+* [magic-legs](mods/magic-legs.md) - Game touchpoints of Magic Legs (one XML patch for the stock landing leg's strength).
 * [purr2d2](mods/purr2d2.md) - Game touchpoints of purr2d2 (sabers, slicing, force powers).
 * [purrtty](mods/purrtty.md) - Game touchpoints of purrTTY (in-game terminal emulator).
 * [sky-fawkes](mods/sky-fawkes.md) - Game touchpoints of Sky Fawkes (re-entry effects).
