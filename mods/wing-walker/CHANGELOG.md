@@ -2,6 +2,27 @@
 
 Stable releases of `wing-walker`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.45.0 (2026-12-12)
+
+Changes since [`wing-walker-1.25.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.25.0...wing-walker-1.45.0).
+
+### Breaking changes
+
+- **unscience,wing-walker:** the Beverage Cooler moves from unscience to Wing Walker (c593d7b)
+
+### Features
+
+- list External Seat and Standing Mount only in their own Wing Walker editor category (ddd9874)
+- show the Mods menu info window in the game's console style (edf7e5b)
+
+### Fixes
+
+- show the Beverage Cooler open, gold lining and all, in the editor's part icon (83260cb)
+- show the Standing Mount's boot straps at a 45-degree angle in its part icon (50e44e9)
+- show the whole beach chair, upright, in the editor's part icon (65274c9)
+- support KSA 2026.12.7.6067 (e0aa368)
+- keep the External Seat's food at four meals after KSA's denser meal packing (6907f12)
+
 ## 1.25.0 (2026-12-09)
 
 Changes since [`wing-walker-1.22.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.22.0...wing-walker-1.25.0).
