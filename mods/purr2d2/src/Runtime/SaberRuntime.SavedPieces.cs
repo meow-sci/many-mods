@@ -36,18 +36,19 @@ internal sealed partial class SaberRuntime
     /// Before the game builds the vehicles of a save: loads the pieces it needs and takes out those that are not there,
     /// so the rest loads normally. Never throws.
     /// </summary>
-    /// <param name="directory">The save's folder, or null when the data did not come from a save file.</param>
-    internal void RestorePieces(UniverseData? data, string? directory)
+    /// <param name="load">The save, or null when the data did not come from a save file.</param>
+    internal void RestorePieces(UniverseData? data, KittenSaveSession.FileLoad? load)
     {
         try
         {
-            _lastPieceLoad = default;
+            _lastPieceLoad = default; _savedPieceStatus = "";
             string[] needed = SavedPieceData.Referenced(data);
+            if (load is { State: not SaveDataState.Current }) { IgnorePieces(data, load, needed); return; }
             if (needed.Length == 0) return;
             int restored = 0;
             try
             {
-                (restored, var problems) = RuntimeFragmentAssets.RestorePieces(needed, directory);
+                (restored, var problems) = RuntimeFragmentAssets.RestorePieces(needed, load?.Directory);
                 foreach (string problem in problems.Take(20)) Console.WriteLine("[purr2d2] Leaving out a sliced piece: " + problem);
                 if (problems.Count > 20) Console.WriteLine($"[purr2d2] ... and {problems.Count - 20} more.");
             }
@@ -59,6 +60,22 @@ internal sealed partial class SaberRuntime
             Console.WriteLine($"[purr2d2] {_savedPieceStatus} {restored} read from disk.");
         }
         catch (Exception error) { Report("Checking a save for sliced pieces", error); }
+    }
+
+    /// <summary>A save of another version loads as if the mod had stored nothing. What an older one left on disk goes too.</summary>
+    private void IgnorePieces(UniverseData? data, KittenSaveSession.FileLoad load, string[] needed)
+    {
+        var (vessels, parts) = SavedPieceData.Prune(data, _ => false);
+        _lastPieceLoad = (needed.Length, 0, vessels + parts);
+        var deleted = load.State == SaveDataState.Outdated
+            ? SlicePieceFiles.DeleteSave(load.Directory, RuntimeFragmentAssets.PieceLibrary, needed).Deleted : default;
+        if (deleted.Any) _savedPieceUsage = null;
+        if (needed.Length == 0 && !deleted.Any) return;
+        _savedPieceStatus = load.State == SaveDataState.Outdated
+            ? $"This save is from an older version: left out {PieceCountLabel(vessels + parts)}" + (deleted.Any ? $" and deleted {PieceSizeLabel(deleted)} of old files." : ".")
+            : load.State == SaveDataState.Newer ? $"This save is from a newer version: left out {PieceCountLabel(vessels + parts)}."
+            : $"Loaded a save without {PieceCountLabel(vessels + parts)}: its Purr2D2 data could not be read.";
+        Console.WriteLine("[purr2d2] " + _savedPieceStatus);
     }
 
     internal (SlicePieceUsage Deleted, int Failed) DeleteSavedPieces()
@@ -75,8 +92,9 @@ internal sealed partial class SaberRuntime
         ??= SlicePieceFiles.Measure(GameSaves.SaveFolderPath, RuntimeFragmentAssets.PieceLibrary);
 
     /// <summary>The harness's view of the same setting, figures and button.</summary>
-    internal JsonObject AgentPieces(bool? save, bool delete)
+    internal JsonObject AgentPieces(bool? save, bool delete, string? relabel, int version)
     {
+        if (relabel != null) KittenSaveStorage.Relabel(Path.Combine(GameSaves.SaveFolderPath, Path.GetFileName(relabel)), SaveData.Version + version);
         if (save is { } value) _settings.SaveSlicedPieces = value;
         var result = delete ? DeleteSavedPieces() : default;
         _savedPieceUsage = null;
@@ -86,7 +104,7 @@ internal sealed partial class SaberRuntime
             ["save"] = _settings.SaveSlicedPieces, ["saves"] = usage.Saves, ["libraryFiles"] = usage.LibraryFiles,
             ["bytes"] = usage.Bytes, ["deletedSaves"] = result.Deleted.Saves, ["deletedLibraryFiles"] = result.Deleted.LibraryFiles,
             ["failed"] = result.Failed, ["loadNeeded"] = _lastPieceLoad.Needed, ["loadRestored"] = _lastPieceLoad.Restored,
-            ["loadMissing"] = _lastPieceLoad.Missing, ["status"] = _savedPieceStatus,
+            ["loadMissing"] = _lastPieceLoad.Missing, ["kittenChoices"] = SceneSaves.Profiles.Capture().Kittens.Count, ["status"] = _savedPieceStatus,
         };
     }
 }

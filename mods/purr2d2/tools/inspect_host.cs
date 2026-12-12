@@ -86,9 +86,6 @@ static class HostInspection
                 new("KSA.PartTree", "EndBulkChange", "System.Void", false, MethodAttributes.Public),
                 new("KSA.Part", ".ctor", "System.Void", false, MethodAttributes.Public,
                     "System.String", "KSA.PartTemplate", "KSA.TransformDataReference`1<KSA.SubPartTemplate>", "KSA.Part"),
-                new("KSA.Part", ".ctor", "System.Void", false, MethodAttributes.Public, "KSA.PartInstance"),
-                new("KSA.Part", ".ctor", "System.Void", false, MethodAttributes.Public, "KSA.PartInstance", "KSA.Part"),
-                new("KSA.Part", ".ctor", "System.Void", false, MethodAttributes.Public, "KSA.Part", "KSA.Part"),
                 new("KSA.LookupCollection`1", "Deregister", "System.Void", false, MethodAttributes.Public, "!0"),
                 new("KSA.Part", "get_StructuralPart", "KSA.Part", false, MethodAttributes.Public),
             ];

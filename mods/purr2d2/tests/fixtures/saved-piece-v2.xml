@@ -1,0 +1,63 @@
+<Assets>
+  <SubPart Id="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_visual">
+    <Components>
+      <MeshView Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_pick">
+        <Mesh Ref="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_hull" />
+      </MeshView>
+      <PartModel Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s0_m0_model">
+        <Mesh Ref="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s0_m0" />
+        <Material Ref="FixtureCopper" />
+        <ShadowCaster>true</ShadowCaster>
+      </PartModel>
+      <PartModel Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s1_m1_model">
+        <Mesh Ref="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s1_m1" />
+        <Material Ref="FixtureMetal" />
+        <ShadowCaster>true</ShadowCaster>
+      </PartModel>
+      <PartModelGlass Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s2_m2_model">
+        <Mesh Ref="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s2_m2" />
+        <Material Ref="FixtureMetal" />
+        <ShadowCaster>true</ShadowCaster>
+      </PartModelGlass>
+      <PartModel Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s3_cap_model">
+        <Mesh Ref="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s3_cap" />
+        <Material Ref="Purr2D2_CutSurface" />
+        <ShadowCaster>true</ShadowCaster>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <Part Id="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978" DisplayName="Sliced fragment">
+    <Components>
+      <Collider Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_collider">
+        <Colliders>
+          <ConvexHull Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_hullCollider">
+            <Mesh Ref="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+    <SubParts>
+      <SubPart Ref="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_visual" Key="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_visual" />
+    </SubParts>
+    <InertMasses>
+      <CustomMass>
+        <Mass Kg="7.199999809265137" />
+        <MassSpecificInertia Ixx="0.11333333333333334" Iyy="0.78" Izz="0.8333333333333333" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Purr2D2SliceTopology Solids="1">
+    <Surface Mesh="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s0_m0">
+      <Run Solid="0" Triangles="14" />
+    </Surface>
+    <Surface Mesh="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s1_m1">
+      <Run Solid="0" Triangles="14" />
+    </Surface>
+    <Surface Mesh="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s2_m2">
+      <Run Solid="0" Triangles="14" />
+    </Surface>
+    <Surface Mesh="Purr2D2_Fragment_a0f0a868bf8f3eb5b0417253e1b57cf142280f32447dcc085455489556923978_s3_cap">
+      <Run Solid="0" Triangles="18" />
+    </Surface>
+  </Purr2D2SliceTopology>
+</Assets>

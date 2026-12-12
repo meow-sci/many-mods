@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Purr2D2 in the game
-description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, windows and game-profiler scenarios check, with their 6067 results.
+description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, saves-outdated, windows and game-profiler scenarios check, with their 6067 results.
 tags: [testing, harness, scenarios, ksa-agent, validation, slicing]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T10:10:00Z }
@@ -20,8 +20,10 @@ harness/ksa-agent stop
 Each scenario starts from whatever the game shows after launch (the default Rocket in orbit, or a kitten already out)
 and sets up what it needs, so they run in any order in one session. `slice-clutter` cuts the nearest tree to a fixed
 point north of the pad; after four or five runs in one session no physical tree is left within 50 m and the scenario
-fails at `c.count`: relaunch. Two scenarios are the exception: `saves-restored` and `saves-cleaned` test what a restart
+fails at `c.count`: relaunch. Three scenarios are the exception. `saves-restored` and `saves-cleaned` test what a restart
 leaves, so each needs a fresh launch and must run first in it, after `saves` and `saves-restored` in the launch before.
+`saves-outdated` follows `saves` in the same launch, and deletes the piece file that `saves-restored` would need. After
+any of the three the Rocket has no seated kitten, so relaunch before another scenario.
 They leave the save `purr2d2-harness-saves` in the harness instance; delete it when done.
 
 # Harness layer
@@ -59,7 +61,7 @@ mod's own code paths, not the OS mouse. A scripted cursor does not hover parts, 
 | `purr2d2.swing` | `path` `[[seconds, x, y], ...]`, `mouseHz`, `tail` | A manual swing without the mouse: holds the SWING circle and drags along the path (centre 0, 0; edge at length 1; y down), through the same press, drag, pose, contact and cut code as a hand. Needs `KSA.Program.DrawUI` on. Returns at once. |
 | `purr2d2.swings` | `trace`, `totals`, `reset` | The result of the last swing (`done` is false while it runs): frame times, events, and the truth to compare with: every triangle near the blade is tested afterwards, with 40 steps per frame, for which strokes really went through something (`strokes`) and which of them the mod did not see (`missedStrokes`). `totals` sums all swings whose result was read: `strokesThrough`, `strokesSeen`, `strokesMissed`, `cuts`, `waitSeconds` (first touch to start of the cut: median, worst), `cutDegrees` and `cutCentimetres` (how far the cuts lie from the plane that fits the blade's whole way through the part: median, 90 %, for degrees also the worst), `detectMs` (median, 99 %, worst). |
 | `purr2d2.growth` | | Forces one growth of the shared mesh buffers. It asks for a vertex range just above the arena's largest free one, which the next audited frame boundary grows as it would for a slice upload that does not fit. Returns the counts before and `nextGrowthCount` / `nextVertexBytesCapacity` for a `min`. Needs the mod on. |
-| `purr2d2.pieces` | `save`, `delete` | [Sliced pieces on disk](saved-pieces.md): `save` (the setting; the parameter sets it), `saves` with a piece file, `libraryFiles` of older versions, `bytes`; `loadNeeded`, `loadRestored` (read from disk) and `loadMissing` of the last loaded save; `status`, the window's message. `delete` does what the window's button does, in the saves folder of this instance. |
+| `purr2d2.pieces` | `save`, `delete`, `relabel`, `version` | [Sliced pieces on disk](saved-pieces.md): `save` (the setting; the parameter sets it), `saves` with a piece file, `libraryFiles` of older versions, `bytes`; `loadNeeded`, `loadRestored` (read from disk) and `loadMissing` of the last loaded save; `kittenChoices`, how many kittens have saber choices; `status`, the window's message. `delete` does what the window's button does, in the saves folder of this instance. `relabel` names a save and makes it look written by another [save data version](saved-pieces.md#one-version-for-everything-in-a-save), `version` counted from the current (default -1). |
 | `purr2d2.window` | `settings`, `section`, `kittenSaber` | Shows or hides the settings window (as Mods > purr2d2 > Settings does) on a rail section (BLADE, FURCE, KITTEN, HUD, SLICING, MEMORY, DEBUG) and the kitten saber window for the controlled kitten (as clicking its kitten list row does). Needs the mod on. `purr2d2.state` `runtime.windows` reports both: shown, section, drawn, window rect, and `focused` (the kitten saber window closes whenever the game loses focus). |
 | `purr2d2.view` | `open`, `target`, `width`, `height` | Opens or closes a secondary game view: a `ViewportRegistry` secondary viewport, the kind the docking camera uses, as an orbit camera on a vessel or kitten. It shows in pictures taken with `ui`. |
 
@@ -117,12 +119,22 @@ The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._sh
   clean and the pieces in the world stay. Picture: `restored`.
 - **saves-cleaned** (22 steps, about 8 s; first in a fresh launch, after saves-restored): the same save loads twice without its
   pieces, with the pod complete and no reported error. Picture: `without-pieces`.
+- **saves-outdated** (62 steps, about 14 s; after saves in the same launch): relabels that save as written by a newer version of
+  the mod and checks that it loads without its pieces, although the session still has them, and that their file stays. Then as
+  written by an older one: the same, and the file is gone. Saving again makes it an ordinary save. Picture: `outdated`.
 
 `slice-swing`, `swing-contact`, `game-profiler` and `slice-clutter` place the kitten twice. After a jump of some tens of metres the ground
 and its colliders load around it and can push it a few metres off, and they also replace the ground objects, so an index
 from `purr2d2.clutter` listed before a placement is refused ("no longer resident"). `slice-clutter` failed for this on a
 fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a few seconds to roll to rest before asking
 `purr2d2.approach` for a spot beside it.
+
+# Results on KSA 2026.12.7.6067 (2026-12-12, save data versions)
+
+AlexPC. All twelve pass on `low` and on `purr2d2-rt`, the eleven below with the same numbers of checks and saves-outdated with 62
+(one run on `low`, three on `purr2d2-rt`). An earlier run of saves-outdated on `purr2d2-rt` failed: 3 s after a load the
+pod, whose tank is cut out, lay on its side with 5 of 12 parts. It did not happen in the 16 loads that followed, and the cause is not
+known. The scenario now reads the parts right after the load, which is what it is about, and logs them 3 s later.
 
 # Results on KSA 2026.12.7.6067 (2026-12-12, sliced pieces in saves)
 

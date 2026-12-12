@@ -23,12 +23,14 @@ internal static class AgentCommands
     private static readonly AgentViewOwner ViewOwner = new();
 
     [AgentCommand("purr2d2.pieces",
-        Summary = "What sliced pieces take on disk (saves with a piece file, files left by older versions, bytes), the setting that saves them, how many pieces the last loaded save needed, read from disk and went without, and the last message of the settings window's Saved Games section.",
-        Params = ["save:bool - set 'Save sliced pieces' first", "delete:bool - delete every saved piece first, as the window's button does"])]
+        Summary = "What sliced pieces take on disk (saves with a piece file, files left by older versions, bytes), the setting that saves them, how many pieces the last loaded save needed, read from disk and went without, how many kittens have saber choices, and the last message of the settings window's Saved Games section.",
+        Params = ["save:bool - set 'Save sliced pieces' first", "delete:bool - delete every saved piece first, as the window's button does",
+            "relabel:string - first make this save look written by another version of the mod's save data", "version:int - which one, counted from the current (default -1, the one before)"])]
     internal static string Pieces(string parameters)
     {
         var args = Parse(parameters);
-        return Runtime().AgentPieces(args["save"]?.GetValue<bool>(), Bool(args, "delete", false)).ToJsonString();
+        return Runtime().AgentPieces(args["save"]?.GetValue<bool>(), Bool(args, "delete", false),
+            args["relabel"]?.GetValue<string>(), args["version"]?.GetValue<int>() ?? -1).ToJsonString();
     }
 
     [AgentCommand("purr2d2.state",

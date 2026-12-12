@@ -30,13 +30,12 @@ internal sealed class KittenProfile
 internal sealed class KittenSaveRecord
 {
     public KittenIdentity Identity { get; set; } = new("", "", "");
-    public int Version { get; set; } = 1;
     public JsonElement State { get; set; }
 }
 
 internal sealed class KittenSaveDocument
 {
-    public int SchemaVersion { get; set; } = 1;
+    public int SchemaVersion { get; set; } = SaveData.Version;
     public string UniverseSha256 { get; set; } = "";
     public List<KittenSaveRecord> Kittens { get; set; } = new();
 }
@@ -64,7 +63,6 @@ internal sealed class KittenProfiles
             KittenProfile? profile = null;
             try
             {
-                if (record.Version != 1) throw new InvalidDataException($"unsupported version {record.Version}");
                 profile = record.State.Deserialize<KittenProfile>(KittenSaveStorage.Options)
                     ?? throw new InvalidDataException("missing settings");
                 profile.Validate();
@@ -87,7 +85,7 @@ internal sealed class KittenProfiles
             if (entry.Profile is { } previous)
                 _entries[key] = new(new()
                 {
-                    Identity = entry.Original.Identity, Version = entry.Original.Version,
+                    Identity = entry.Original.Identity,
                     State = JsonSerializer.SerializeToElement(previous, KittenSaveStorage.Options)
                 }, null);
             warn($"Saved character identity changed for '{identity.Id}'; its original settings were preserved.");
@@ -110,7 +108,6 @@ internal sealed class KittenProfiles
             document.Kittens.Add(new()
             {
                 Identity = entry.Original.Identity,
-                Version = entry.Original.Version,
                 State = entry.Profile is { } profile
                     ? JsonSerializer.SerializeToElement(profile, KittenSaveStorage.Options) : entry.Original.State.Clone()
             });

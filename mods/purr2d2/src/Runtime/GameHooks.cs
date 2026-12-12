@@ -58,8 +58,6 @@ internal static class GameHooks
             prefix: new HarmonyMethod(typeof(GameHooks), nameof(OverlayImGuiCursor)));
         harmony.Patch(Require(typeof(ImGuiBackendGlfwImpl), "OnKey", typeof(GlfwWindow), typeof(GlfwKey), typeof(int), typeof(GlfwKeyAction), typeof(GlfwModifier)),
             prefix: new HarmonyMethod(typeof(GameHooks), nameof(OverlayImGuiKey)));
-        foreach (var constructor in PartConstructionHooks())
-            harmony.Patch(constructor, postfix: new HarmonyMethod(typeof(GameHooks), nameof(RepairFragmentPicker)));
         harmony.Patch(Require(typeof(Program), nameof(Program.OnGameLoaded)),
             postfix: new HarmonyMethod(typeof(GameHooks), nameof(WorldChanged)));
         harmony.Patch(Require(typeof(Universe), nameof(Universe.DeserializeSave), typeof(UniverseData)),
@@ -74,21 +72,6 @@ internal static class GameHooks
 
     private static MethodInfo Require(Type type, string name, params Type[] parameters) =>
         AccessTools.Method(type, name, parameters) ?? throw new MissingMethodException(type.FullName, name);
-
-    // Save-load and editor-clone constructors call a private initializer directly.
-    // 5801 also sends the single-argument save constructor straight to that initializer.
-    // Each public constructor must reach exactly one postfix; validation checks host IL.
-    internal static ConstructorInfo[] PartConstructionHooks() =>
-    [
-        RequirePartConstructor(typeof(string), typeof(PartTemplate), typeof(TransformDataReference<SubPartTemplate>), typeof(Part)),
-        RequirePartConstructor(typeof(PartInstance), typeof(Part)),
-        RequirePartConstructor(typeof(Part), typeof(Part)),
-        RequirePartConstructor(typeof(PartInstance)),
-    ];
-
-    private static ConstructorInfo RequirePartConstructor(params Type[] parameters) =>
-        AccessTools.Constructor(typeof(Part), parameters) ?? throw new MissingMethodException(typeof(Part).FullName,
-            $".ctor({string.Join(", ", parameters.Select(p => p.Name))})");
 
     // Kept internal so validation can inspect the exact production transformation using real game IL.
     internal static IEnumerable<CodeInstruction> InsertSettledUpdate(IEnumerable<CodeInstruction> instructions)
@@ -253,11 +236,6 @@ internal static class GameHooks
     private static void OverlayImGuiCursor(GlfwWindow window) => Runtime?.RouteHudBackendCursor(window);
     private static bool OverlayImGuiKey(GlfwWindow window, GlfwKey key, GlfwKeyAction action) =>
         !(Runtime?.RouteHudBackendKey(window, key, action) ?? false);
-    private static void RepairFragmentPicker(Part __instance)
-    {
-        try { PartSliceTargeting.RepairLegacyFragmentPicker(__instance); }
-        catch (Exception ex) { SaberRuntime.Report("Legacy fragment picker repair failed", ex); }
-    }
     private static void BeforeDeserializeSave(bool __runOriginal)
     {
         // Another mod can defer a direct call by skipping its original. A void

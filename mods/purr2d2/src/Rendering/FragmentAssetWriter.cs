@@ -19,8 +19,9 @@ internal sealed record CpuFragmentAsset(string Id, byte[] Glb, byte[] Xml, CpuMe
 internal static class FragmentAssetWriter
 {
     internal const string Prefix = "Purr2D2_Fragment_", CapMaterial = "Purr2D2_CutSurface", WoodCapMaterial = "Purr2D2_WoodCutSurface";
-    // Identities are hashes of what is exported. Change this when the same bytes come to mean something else.
-    private const string Version = "Purr2D2|indexed-surfaces-v8|";
+    // Identities are hashes of what is exported. Change this when the same bytes come to mean something else, and raise
+    // SaveData.Version when pieces that are already saved no longer fit.
+    private const string Version = "Purr2D2|indexed-surfaces-v9|";
     private static readonly SliceMaterialData CutSurface = new(CapMaterial, false);
     private static readonly SliceMaterialData WoodCutSurface = new(WoodCapMaterial, false);
     internal static bool IsCapMaterial(string? id) => id is CapMaterial or WoodCapMaterial;
@@ -191,7 +192,7 @@ internal static class FragmentAssetWriter
         }
         cancel.ThrowIfCancellationRequested();
         var glb = FragmentGlbWriter.Write(uploads, names[^2], picker, new(names[^1], collision, hull.Triangles));
-        var xml = AssetXml(id, "Generated/Slices/" + id + ".glb", names, surfaces, source.MassKg, inertia, source.CutKind);
+        var xml = AssetXml(id, names, surfaces, source.MassKg, inertia, source.CutKind);
         return new(id, glb, Encoding.UTF8.GetBytes(xml.ToString()), uploads, names.ToArray(), frame, extents, source.MassKg,
             source.PositiveSide, Sparks(surfaces));
     }
@@ -217,38 +218,38 @@ internal static class FragmentAssetWriter
         return sparks.ToArray();
     }
 
-    private static XDocument AssetXml(string id, string glbPath, IReadOnlyList<string> names,
+    private static XDocument AssetXml(string id, IReadOnlyList<string> names,
         IReadOnlyList<Surface> surfaces, float mass, double3 inertia, SliceCutKind cutKind)
     {
-        var part = new XElement("Part", new XAttribute("Id", id), new XAttribute("DisplayName", "Sliced fragment"));
         string subpartId = id + "_visual";
-        var subpart = new XElement("SubPart", new XAttribute("Id", subpartId),
-            // Native part raycasts visit visual subparts. The single identity child
-            // owns the complete picker, including every disconnected closed solid.
-            new XElement("MeshView", new XAttribute("Id", id + "_pick"),
-                new XElement("Mesh", new XAttribute("Id", id + "_hull"))));
+        // Native part raycasts visit visual subparts. The single identity child
+        // owns the complete picker, including every disconnected closed solid.
+        var components = new XElement("Components", new XElement("MeshView", new XAttribute("Key", id + "_pick"),
+            new XElement("Mesh", new XAttribute("Ref", id + "_hull"))));
         for (int i = 0; i < surfaces.Count; i++)
         {
             var name = names[i];
             var material = surfaces[i].Material;
-            var model = new XElement(material.Glass ? "PartModelGlass" : "PartModel", new XAttribute("Id", name + "_model"),
-                new XElement("Mesh", new XAttribute("Id", name)),
-                new XElement("Material", new XAttribute("Id", material.Id)),
+            var model = new XElement(material.Glass ? "PartModelGlass" : "PartModel", new XAttribute("Key", name + "_model"),
+                new XElement("Mesh", new XAttribute("Ref", name)),
+                new XElement("Material", new XAttribute("Ref", material.Id)),
                 // Native part shadows are vertex-only and cannot alpha-test leaf
                 // cards. Keep wood/cap shadows without casting opaque rectangles.
                 new XElement("ShadowCaster", !surfaces[i].Foliage));
             // Native RT part geometry is ForceOpaque and ignores ShadowCaster.
             // Cards stay in the ordinary alpha-tested raster path in RT views too.
             if (surfaces[i].Foliage) model.Add(new XElement("RayTracing", "Disabled"));
-            subpart.Add(model);
+            components.Add(model);
         }
-        part.Add(new XElement("SubPart", new XAttribute("InstanceOf", subpartId)));
-        part.Add(new XElement("Collider", new XAttribute("Id", id + "_collider"),
-            new XElement("ConvexHull", new XAttribute("Id", id + "_hullCollider"),
-                new XElement("Mesh", new XAttribute("Id", id + "_collision")))));
-        part.Add(new XElement("CustomMass", new XElement("Mass", new XAttribute("Kg", F(mass))),
-            new XElement("MassSpecificInertia", new XAttribute("Ixx", F(inertia.X)),
-                new XAttribute("Iyy", F(inertia.Y)), new XAttribute("Izz", F(inertia.Z)))));
+        var subpart = new XElement("SubPart", new XAttribute("Id", subpartId), components);
+        var part = new XElement("Part", new XAttribute("Id", id), new XAttribute("DisplayName", "Sliced fragment"),
+            new XElement("Components", new XElement("Collider", new XAttribute("Key", id + "_collider"),
+                new XElement("Colliders", new XElement("ConvexHull", new XAttribute("Key", id + "_hullCollider"),
+                    new XElement("Mesh", new XAttribute("Ref", id + "_collision")))))),
+            new XElement("SubParts", new XElement("SubPart", new XAttribute("Ref", subpartId), new XAttribute("Key", subpartId))),
+            new XElement("InertMasses", new XElement("CustomMass", new XElement("Mass", new XAttribute("Kg", F(mass))),
+                new XElement("MassSpecificInertia", new XAttribute("Ixx", F(inertia.X)),
+                    new XAttribute("Iyy", F(inertia.Y)), new XAttribute("Izz", F(inertia.Z))))));
         // Everything solid is one closed surface to a later cut. Leaf cards have to be told apart from it.
         var topology = new FragmentTopology(1,
             surfaces.Select((s, i) => (Name: names[i], Surface: s)).Where(s => !s.Surface.Foliage)
@@ -256,8 +257,7 @@ internal static class FragmentAssetWriter
             surfaces.Select((s, i) => (Name: names[i], Surface: s)).Where(s => s.Surface.Foliage)
                 .ToDictionary(s => s.Name, s => new FragmentFoliageRun(s.Surface.Faces,
                     s.Surface.Material.DoubleSided, s.Surface.Material.KeepBackfaceNormals), StringComparer.Ordinal), cutKind);
-        return new XDocument(new XElement("Assets", new XElement("MeshAtlas", new XAttribute("Id", id + "_atlas"),
-            new XAttribute("Path", glbPath)), subpart, part, topology.ToXml()));
+        return new XDocument(new XElement("Assets", subpart, part, topology.ToXml()));
     }
 
     private static string F(double number) => number.ToString("R", CultureInfo.InvariantCulture);

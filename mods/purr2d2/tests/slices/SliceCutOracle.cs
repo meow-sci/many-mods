@@ -43,17 +43,17 @@ internal static class SliceCutOracle
     {
         var xml = XDocument.Parse(Encoding.UTF8.GetString(savedXml)); var topology = FragmentTopology.Read(xml); var file = new GlbFile(glb);
         var materials = new Dictionary<int, SliceMaterialData>(); var solid = new List<SlicePrimitive>(); var foliage = new List<SlicePrimitive>();
-        foreach (var model in xml.Root!.Elements("SubPart").Elements().Where(e => e.Name.LocalName is "PartModel" or "PartModelGlass"))
+        foreach (var model in xml.Root!.Elements("SubPart").Elements("Components").Elements().Where(e => e.Name.LocalName is "PartModel" or "PartModelGlass"))
         {
-            string mesh = (string)model.Element("Mesh")!.Attribute("Id")!; int index = materials.Count; FragmentFoliageRun run = default;
-            bool leaf = topology != null && topology.TryFoliage(mesh, out run); ClutterSurfaceTint.TryRead(mesh, out uint color, out uint luminosity);
-            materials.Add(index, new((string)model.Element("Material")!.Attribute("Id")!, model.Name == "PartModelGlass", color, luminosity, leaf, run.DoubleSided, run.KeepBackfaceNormals));
+            string mesh = (string)model.Element("Mesh")!.Attribute("Ref")!; int index = materials.Count; FragmentFoliageRun run = default;
+            bool leaf = topology.TryFoliage(mesh, out run); ClutterSurfaceTint.TryRead(mesh, out uint color, out uint luminosity);
+            materials.Add(index, new((string)model.Element("Material")!.Attribute("Ref")!, model.Name == "PartModelGlass", color, luminosity, leaf, run.DoubleSided, run.KeepBackfaceNormals));
             var primitive = file.Read(mesh, _ => index).Single();
             // The other half of a two-sided leaf repeats the first.
             (leaf ? foliage : solid).Add(leaf ? primitive with { Indices = primitive.Indices[..(run.Triangles * 3)] } : primitive);
         }
         return new([new(solid.ToArray(), double4x4.Identity)], plane, materials, massKg)
-        { CutKind = topology?.CutKind ?? SliceCutKind.Metal, Foliage = foliage.Count > 0 ? new(foliage.ToArray(), double4x4.Identity) : null };
+        { CutKind = topology.CutKind, Foliage = foliage.Count > 0 ? new(foliage.ToArray(), double4x4.Identity) : null };
     }
 
     internal static (float3[] Positions, float3[] Normals, float2[] Uvs, int[] Indices) Decode(CpuMeshUpload upload)
@@ -76,7 +76,7 @@ internal static class SliceCutOracle
             $"no body has the moments of inertia {moments}");
         var extents = asset.Extents; double size = Math.Max(extents.X, Math.Max(extents.Y, extents.Z));
         Require(extents.X > 0 && extents.Y > 0 && extents.Z > 0 && double.IsFinite(size), $"a fragment measures {extents}");
-        var xml = XDocument.Parse(Encoding.UTF8.GetString(asset.Xml)); var topology = FragmentTopology.Read(xml) ?? throw new Exception("the saved fragment has no topology");
+        var xml = XDocument.Parse(Encoding.UTF8.GetString(asset.Xml)); var topology = FragmentTopology.Read(xml);
 
         var points = new List<CutPoint>(); var ids = new Dictionary<float3, int>(); var faces = new List<int>(); var edges = new Dictionary<(int, int), int>();
         double volume = 0, capArea = 0, sign = asset.PositiveSide ? 1 : -1, slack = 4e-7 * size + 1e-6 * .5; var all = new List<float3>();
@@ -142,9 +142,9 @@ internal static class SliceCutOracle
             outside = Math.Max(outside, shape - collider);
         }
         Require(outside < size * .03 + .001, $"the fragment sticks {outside} m out of its collider of {size} m");
-        var surfaces = xml.Root!.Elements("SubPart").Single().Elements().Where(e => e.Name.LocalName is "PartModel" or "PartModelGlass").ToArray();
-        Require(surfaces.Length == asset.Uploads.Length && surfaces.Zip(asset.Uploads).All(p => (string?)p.First.Element("Mesh")?.Attribute("Id") == p.Second.Name
-            && !string.IsNullOrEmpty((string?)p.First.Element("Material")?.Attribute("Id"))), "the XML does not describe the surfaces");
+        var surfaces = xml.Root!.Elements("SubPart").Single().Elements("Components").Elements().Where(e => e.Name.LocalName is "PartModel" or "PartModelGlass").ToArray();
+        Require(surfaces.Length == asset.Uploads.Length && surfaces.Zip(asset.Uploads).All(p => (string?)p.First.Element("Mesh")?.Attribute("Ref") == p.Second.Name
+            && !string.IsNullOrEmpty((string?)p.First.Element("Material")?.Attribute("Ref"))), "the XML does not describe the surfaces");
     }
 
     internal static void Require(bool condition, string message) { if (!condition) throw new Exception(message); }

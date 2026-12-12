@@ -15,5 +15,8 @@ bundle starts at [docs/index.md](docs/index.md) (read [docs/overview.md](docs/ov
   commands (`src/Runtime/AgentCommands.cs`, `SaberRuntime.Agent.cs`); see [docs/game-tests.md](docs/game-tests.md).
   A change to slicing, fragments, growth, clutter rendering or saves updates and reruns them (RT off and
   `--profile purr2d2-rt`).
+- Never support save data of earlier mod versions. Raise `SaveData.Version` with every breaking change to what the mod keeps
+  with a save; other versions are ignored and an older save's piece files deleted
+  ([docs/saved-pieces.md](docs/saved-pieces.md#one-version-for-everything-in-a-save)).
 - Managed checks are not in-game acceptance: record native acceptance evidence in
   [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and KSA seam changes in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).

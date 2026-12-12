@@ -10,7 +10,7 @@ internal static partial class RuntimeFragmentAssets
     private const int SavedBatch = 32; // Bounds the memory one save or load needs for files on their way.
     private static readonly TimeSpan RestoreLimit = TimeSpan.FromSeconds(60);
 
-    /// <summary>Where earlier versions kept every piece ever cut.</summary>
+    /// <summary>Where earlier versions kept every piece ever cut. Only ever deleted.</summary>
     internal static string? PieceLibrary => _mod == null ? null : Path.Combine(_mod.DirectoryPath, "Generated", "Slices");
 
     internal static bool IsAvailable(string id) =>
@@ -50,7 +50,7 @@ internal static partial class RuntimeFragmentAssets
     {
         var problems = new List<string>(); int restored = 0;
         if (!_initialized || _mod == null || !DeviceMeshInterleaved.Shared.IsBuilt) return (0, ["The game's meshes are not ready."]);
-        using var reader = new SlicePieceFiles.Reader(directory, PieceLibrary);
+        using var reader = new SlicePieceFiles.Reader(directory);
         if (reader.Problem != null) problems.Add(reader.Problem);
         long started = Stopwatch.GetTimestamp();
         foreach (var batch in ids.Where(id => !IsAvailable(id)).Chunk(SavedBatch))

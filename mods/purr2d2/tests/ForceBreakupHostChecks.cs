@@ -34,7 +34,7 @@ internal static class ForceBreakupHostChecks
             && AuthoredDebrisAssets.Build(shape with { Center = double3.Zero }).Id != id,
             "mass and mesh placement participate in durable identity");
         var doc = XDocument.Parse(Encoding.UTF8.GetString(xml));
-        Check(!doc.Descendants("MeshAtlas").Any() && doc.Descendants("Mesh").All(m => ((string?)m.Attribute("Id"))?.StartsWith("native_") == true),
+        Check(!doc.Descendants("MeshAtlas").Any() && doc.Descendants("Mesh").All(m => ((string?)m.Attribute("Ref"))?.StartsWith("native_") == true),
             "authored debris references existing meshes without new GLBs or GPU mesh uploads");
         var bundle = FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), xml, id, 2);
         var root = bundle.Assets.OfType<PartTemplate>().Single(p => p.Id == id);

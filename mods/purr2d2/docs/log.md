@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (save data versions)
+* **Update**: `saved-pieces.md` has the one version of everything the mod keeps with a save and what happens to saves of other versions; `persistence.md` points to it. `research-slicing.md` and `slice-performance.md` lose reading older pieces; `COMPATIBILITY.md` loses the hover repair of old fragments and the conversion of old XML; `game-tests.md` has the `saves-outdated` scenario; `ACCEPTANCE.md` has the results. The mod's `AGENTS.md` has the rule to raise the version.
+
 ## 2026-12-12 (sliced pieces in saves)
 * **Create**: `saved-pieces.md`, where the meshes of sliced pieces live now: in memory, and beside a save only when the player turns that on; loading without them, deleting them, and the workaround for more than 128 physics bodies.
 * **Update**: `persistence.md`, `research-slicing.md`, `slice-performance.md` and `force-breakup.md` lose the files in `Generated/Slices` and the disk budget; `settings-window.md` has the Saved Games part; `COMPATIBILITY.md` has its two new rows; `game-tests.md` has `purr2d2.pieces` and the `saves-restored` and `saves-cleaned` scenarios; `ACCEPTANCE.md` has the results.

@@ -72,10 +72,3 @@ namespace Purr2D2.Runtime
         }
     }
 }
-namespace Purr2D2.Cutting
-{
-    internal static class PartSliceTargeting
-    {
-        internal static void RepairLegacyFragmentPicker(Part part) { }
-    }
-}

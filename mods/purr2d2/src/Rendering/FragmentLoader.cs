@@ -26,7 +26,7 @@ internal static class FragmentLoader
         return mesh;
     }
 
-    /// <summary>A piece read back from disk, of this or an earlier version. Throws when anything in it does not fit.</summary>
+    /// <summary>A piece read back from disk. Throws when anything in it does not fit.</summary>
     internal static SavedFragment LoadSaved(string id, byte[] xml, byte[] glb, KSA.Mod mod)
     {
         var document = Parse(xml);
@@ -79,7 +79,7 @@ internal static class FragmentLoader
     internal static string[] ExportedMeshes(byte[] xml)
     {
         var document = Parse(xml);
-        return document.Root?.Element("MeshAtlas") == null ? []
+        return !FragmentTopology.IsIn(document) ? []
             : MeshNames(document, "PartModel", "PartModelGlass").Concat(MeshNames(document, "MeshView", "ConvexHull"))
                 .Distinct(StringComparer.Ordinal).ToArray();
     }
@@ -96,7 +96,7 @@ internal static class FragmentLoader
     // In the order of the file, which is the order the cut stored the meshes in.
     private static string[] MeshNames(XDocument document, params string[] owners) => document.Descendants()
         .Where(element => owners.Contains(element.Name.LocalName)).Elements("Mesh")
-        .Select(mesh => (string?)mesh.Attribute("Id") ?? (string?)mesh.Attribute("Ref") ?? "")
+        .Select(mesh => (string?)mesh.Attribute("Ref") ?? "")
         .Distinct(StringComparer.Ordinal).ToArray();
 
     // KSA 6005+: ColliderModule.Template.OnDataLoad calls MeshReference.AddToInterleavedBuffers

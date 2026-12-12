@@ -101,9 +101,9 @@ On the game thread, `RuntimeFragmentAssets.UploadJob` prepares registration incr
 
 Render surfaces are grouped by durable material ID and glass flag; caps stay separate and keep their heat marker. One
 identity subpart owns all render modules and the picking mesh. Compact XML metadata (`Purr2D2SliceTopology`) records where
-each body starts, for the next cut of a fragment. Versions 1 to 3 are all read; fragments of older versions can be cut
-again. A fragment's ID is a hash of what is exported, and saves refer to it. `FragmentAssetWriter.Version` changes when
-the same bytes come to mean something else. Old files are never rewritten.
+each body starts, for the next cut of a fragment. A fragment's ID is a hash of what is exported, and saves refer to it. `FragmentAssetWriter.Version` changes when
+the same bytes come to mean something else. Pieces of [older save versions](saved-pieces.md#one-version-for-everything-in-a-save)
+are not read.
 
 `AssistedSliceSequence` runs a clicked stroke in the 0.62 seconds of an ordinary swing. The blade passes the clicked point
 half-way. Once the main view has drawn that and the result is ready, the part is isolated, and replaced on the next

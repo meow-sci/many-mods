@@ -200,7 +200,8 @@ namespace Purr2D2.Runtime
         internal bool BindingsAlive = true, FailCapture;
         internal int CaptureCount, ResetCount;
         internal bool FailPieces;
-        internal readonly List<(object Data, string? Directory)> SavedPieces = [], RestoredPieces = [];
+        internal readonly List<(object Data, string? Directory)> SavedPieces = [];
+        internal readonly List<(object Data, string? Directory, SaveDataState? State)> RestoredPieces = [];
 
         internal void SavePieces(KSA.UniverseData data, string directory)
         {
@@ -208,9 +209,9 @@ namespace Purr2D2.Runtime
             if (FailPieces) throw new KSA.HostFailure("piece save failed");
         }
 
-        internal void RestorePieces(KSA.UniverseData? data, string? directory)
+        internal void RestorePieces(KSA.UniverseData? data, KittenSaveSession.FileLoad? load)
         {
-            RestoredPieces.Add((data!, directory));
+            RestoredPieces.Add((data!, load?.Directory, load?.State));
             KSA.HostTrace.Add("restore pieces");
             if (FailPieces) throw new KSA.HostFailure("piece restore failed");
         }

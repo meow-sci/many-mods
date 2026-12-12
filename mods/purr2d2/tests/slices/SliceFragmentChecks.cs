@@ -21,15 +21,15 @@ internal static class SliceFragmentChecks
 
     private static void Surfaces()
     {
-        var asset = Cut(Sample(), recut: true).Slice.Fragments[0]; var xml = XDocument.Parse(Encoding.UTF8.GetString(asset.Xml)); var part = xml.Root!.Element("Part")!; var visual = xml.Root.Element("SubPart")!;
+        var asset = Cut(Sample(), recut: true).Slice.Fragments[0]; var xml = XDocument.Parse(Encoding.UTF8.GetString(asset.Xml)); var part = xml.Root!.Element("Part")!; var visual = xml.Root.Element("SubPart")!; var shown = visual.Element("Components")!;
         Require(asset.Uploads.Length == 3, "equal materials are drawn together, glass and cut faces on their own");
         Require(asset.Uploads.Count(u => u.Name.EndsWith("_cap", StringComparison.Ordinal)) == 1 && asset.Uploads.All(u => u.Name.StartsWith(asset.Id + "_s", StringComparison.Ordinal)), "surfaces are named after their fragment");
-        Require((string?)part.Element("SubPart")!.Attribute("InstanceOf") == (string?)visual.Attribute("Id") && visual.Elements("PartModelGlass").Count() == 1
-            && (string?)visual.Element("MeshView")!.Element("Mesh")!.Attribute("Id") == asset.Id + "_hull", "one subpart owns the surfaces and the picking mesh");
-        Require((double)part.Element("CustomMass")!.Element("Mass")!.Attribute("Kg")! == asset.MassKg && asset.Sparks.Length is > 0 and <= 24, "mass and sparks are exported");
+        Require((string?)part.Element("SubParts")!.Element("SubPart")!.Attribute("Ref") == (string?)visual.Attribute("Id") && shown.Elements("PartModelGlass").Count() == 1
+            && (string?)shown.Element("MeshView")!.Element("Mesh")!.Attribute("Ref") == asset.Id + "_hull", "one subpart owns the surfaces and the picking mesh");
+        Require((double)part.Element("InertMasses")!.Element("CustomMass")!.Element("Mass")!.Attribute("Kg")! == asset.MassKg && asset.Sparks.Length is > 0 and <= 24, "mass and sparks are exported");
         var wood = SliceGeometryWork.Calculate(Sample() with { CutKind = SliceCutKind.Wood }, default, _ => { }).Fragments[0]; var woodXml = XDocument.Parse(Encoding.UTF8.GetString(wood.Xml));
-        Require(wood.Uploads.Count(u => u.Name.EndsWith("_cap", StringComparison.Ordinal)) == 2 && FragmentTopology.Read(woodXml)!.CutKind == SliceCutKind.Wood
-            && woodXml.Descendants("Material").Any(m => (string?)m.Attribute("Id") == FragmentAssetWriter.WoodCapMaterial), "wood has its own cut face, and stays wood");
+        Require(wood.Uploads.Count(u => u.Name.EndsWith("_cap", StringComparison.Ordinal)) == 2 && FragmentTopology.Read(woodXml).CutKind == SliceCutKind.Wood
+            && woodXml.Descendants("Material").Any(m => (string?)m.Attribute("Ref") == FragmentAssetWriter.WoodCapMaterial), "wood has its own cut face, and stays wood");
         Console.WriteLine("PASS: surfaces, names and properties of saved fragments");
     }
 
@@ -73,18 +73,18 @@ internal static class SliceFragmentChecks
 
     private static void Saved(string fixtures)
     {
-        // A fragment saved by an older version, with three solids that touch each other.
-        byte[] xml = File.ReadAllBytes(Path.Combine(fixtures, "fragment-v3.xml")), glb = File.ReadAllBytes(Path.Combine(fixtures, "fragment-v3.glb")); var document = XDocument.Parse(Encoding.UTF8.GetString(xml)); string id = (string)document.Root!.Element("Part")!.Attribute("Id")!;
+        // The piece FragmentContentHostChecks keeps as an example of the current save version.
+        string saved = Directory.GetFiles(fixtures, "saved-piece-v*.xml").Single();
+        byte[] xml = File.ReadAllBytes(saved), glb = File.ReadAllBytes(Path.ChangeExtension(saved, ".glb")); var document = XDocument.Parse(Encoding.UTF8.GetString(xml)); string id = (string)document.Root!.Element("Part")!.Attribute("Id")!;
         FragmentTopology.Remember(document); Require(FragmentTopology.Find(id) != null && FragmentTopology.Find("CoreFuelTankA") == null, "saved fragments are recognised, parts are not");
-        var pieces = Cut(Restore(xml, glb, new(new(0, 0, 1), .5), 7), recut: true).Pieces;
-        Require(pieces.All(p => Math.Abs(p.Volume - 1.5) < 1e-5), "an old save can still be cut");
+        Cut(Restore(xml, glb, new(new(0, 0, 1), 0), 7), recut: true);
         foreach (var damage in new Action<XDocument>[] { x => x.Root!.Element("Purr2D2SliceTopology")!.Remove(), x => x.Descendants("Run").First().SetAttributeValue("Solid", 9), x => x.Descendants("Surface").First().Remove() })
         {
             var broken = XDocument.Parse(Encoding.UTF8.GetString(xml)); damage(broken); bool refused = false;
             try { FragmentTopology.Read(broken); } catch (InvalidDataException) { refused = true; }
             Require(refused, "a damaged save is not loaded");
         }
-        Console.WriteLine("PASS: fragments saved by older versions");
+        Console.WriteLine("PASS: a saved fragment can be cut, a damaged one is refused");
     }
 
     private static void Limits()

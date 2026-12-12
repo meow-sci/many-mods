@@ -10,8 +10,9 @@ internal readonly record struct SlicePieceUsage(int Saves, int LibraryFiles, lon
 
 /// <summary>
 /// The sliced pieces of one save, in one file beside its universe.xml. The game replaces and deletes a save's whole
-/// folder, so pieces never outlive the save they belong to. Versions before this one wrote every piece ever cut into
-/// the mod's own folder, the library; it is only read and deleted now.
+/// folder, so pieces never outlive the save they belong to. They have no version of their own: the save's
+/// (<see cref="SaveData"/>) covers them. Earlier versions wrote every piece ever cut into the mod's own folder, the library;
+/// it is never read, only deleted.
 /// </summary>
 internal static class SlicePieceFiles
 {
@@ -70,16 +71,14 @@ internal static class SlicePieceFiles
         }
     }
 
-    /// <summary>Finds pieces in the save's own file, then in the library. A missing or unreadable file holds no pieces.</summary>
+    /// <summary>Finds pieces in the save's file. A missing or unreadable file holds no pieces.</summary>
     internal sealed class Reader : IDisposable
     {
         private readonly ZipArchive? _archive;
-        private readonly string? _library;
         internal string? Problem { get; }
 
-        internal Reader(string? directory, string? library)
+        internal Reader(string? directory)
         {
-            _library = library;
             if (directory == null) return;
             string path = Path.Combine(directory, FileName);
             if (!File.Exists(path)) return;
@@ -89,20 +88,9 @@ internal static class SlicePieceFiles
             { file?.Dispose(); Problem = $"{path}: {error.Message}"; }
         }
 
-        /// <returns>Null when neither place has the piece. Throws when it is there but damaged.</returns>
-        internal Piece? Read(string id)
-        {
-            if (!IsSafeId(id)) return null;
-            if (_archive?.GetEntry(id + ".xml.gz") is { } xml)
-                return new(id, Unpack(xml), _archive.GetEntry(id + ".glb.gz") is { } glb ? Unpack(glb) : null);
-            if (_library == null) return null;
-            string path = Path.Combine(_library, id + ".xml"), mesh = Path.Combine(_library, id + ".glb");
-            if (!File.Exists(path)) return null;
-            return new(id, Load(path), File.Exists(mesh) ? Load(mesh) : null);
-        }
-
-        private static byte[] Load(string path) => new FileInfo(path).Length > MaximumPieceBytes
-            ? throw new InvalidDataException("The piece is too large.") : File.ReadAllBytes(path);
+        /// <returns>Null when the file does not have the piece. Throws when it is there but damaged.</returns>
+        internal Piece? Read(string id) => IsSafeId(id) && _archive?.GetEntry(id + ".xml.gz") is { } xml
+            ? new(id, Unpack(xml), _archive.GetEntry(id + ".glb.gz") is { } glb ? Unpack(glb) : null) : null;
 
         private static byte[] Unpack(ZipArchiveEntry entry)
         {
@@ -129,14 +117,23 @@ internal static class SlicePieceFiles
     }
 
     /// <summary>Deletes every piece of every save and the whole library. One file that cannot be deleted does not keep the others.</summary>
-    internal static (SlicePieceUsage Deleted, int Failed) DeleteAll(string? saves, string? library)
+    internal static (SlicePieceUsage Deleted, int Failed) DeleteAll(string? saves, string? library) => Delete(InSaves(saves), InLibrary(library));
+
+    /// <summary>Deletes what belongs to one save: its own file, and the library's files of the pieces it names.</summary>
+    internal static (SlicePieceUsage Deleted, int Failed) DeleteSave(string directory, string? library, IEnumerable<string> ids)
+    {
+        var names = ids.Where(IsSafeId).SelectMany(id => new[] { id + ".xml", id + ".glb" }).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return Delete(InSave(new(directory)), names.Count == 0 ? [] : InLibrary(library).Where(file => names.Contains(file.Name)));
+    }
+
+    private static (SlicePieceUsage Deleted, int Failed) Delete(IEnumerable<FileInfo> inSaves, IEnumerable<FileInfo> inLibrary)
     {
         int files = 0, old = 0, failed = 0; long bytes = 0;
-        foreach (var file in InSaves(saves).ToArray()) if (Delete(file)) files++;
-        foreach (var file in InLibrary(library).ToArray()) if (Delete(file)) old++;
+        foreach (var file in inSaves.ToArray()) if (One(file)) files++;
+        foreach (var file in inLibrary.ToArray()) if (One(file)) old++;
         return (new(files, old, bytes), failed);
 
-        bool Delete(FileInfo file)
+        bool One(FileInfo file)
         {
             try
             {
@@ -156,10 +153,11 @@ internal static class SlicePieceFiles
         try { if (Directory.Exists(saves)) folders = new DirectoryInfo(saves).GetDirectories(); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
         foreach (var save in folders)
-            foreach (var file in Files(save))
-                if (file.Name.Equals(FileName, StringComparison.OrdinalIgnoreCase)
-                    || file.Name.StartsWith(TemporaryPrefix, StringComparison.OrdinalIgnoreCase)) yield return file;
+            foreach (var file in InSave(save)) yield return file;
     }
+
+    private static IEnumerable<FileInfo> InSave(DirectoryInfo save) => Files(save).Where(file => file.Name.Equals(FileName, StringComparison.OrdinalIgnoreCase)
+        || file.Name.StartsWith(TemporaryPrefix, StringComparison.OrdinalIgnoreCase));
 
     private static IEnumerable<FileInfo> InLibrary(string? library) => library == null ? []
         : Files(new(library)).Where(file => file.Name.StartsWith("Purr2D2_", StringComparison.OrdinalIgnoreCase));

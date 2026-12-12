@@ -7,6 +7,20 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Save data versions (2026-12-12)
+
+What the mod keeps with a save has [one version](saved-pieces.md#one-version-for-everything-in-a-save), and saves of other versions
+load as if the mod had stored nothing.
+
+In game (KSA 2026.12.7.6067, AlexPC, `low` and `purr2d2-rt`): a save relabelled as older loaded without its two pieces, with the
+pod's 12 parts and no reported error, and its piece file was deleted; relabelled as newer it loaded the same and kept the file. Saved again, it was an
+ordinary save. All twelve [scenarios](game-tests.md) pass on both profiles, after [one failure that did not come back](game-tests.md).
+
+Managed: `validate.py --run-tests` passes 3,179 checks and stops only at the shader compile step (no glslangValidator on this PC;
+no shader changed). The other checks and `inspect_host.cs` pass, `check_fragment_templates.py` with 80.
+
+Not tested in game: a save written by a released version, and deleting its pieces from `Generated/Slices` (both are managed checks).
+
 ## Sliced pieces in saves (2026-12-12)
 
 [Sliced pieces](saved-pieces.md) no longer reach the disk with every cut, and a game start loads none. A save takes them along
@@ -73,7 +87,7 @@ Not tested in game: swings at moving vessels, in orbit, and in the rain of a lar
 
 The geometry of a cut was written anew: [arbitrary slicing](research-slicing.md). A cut uses exactly the blade's plane and
 accepts any mesh, a clicked cut lands when the blade passes through the part, and dents, open parachutes and unusual
-connections between parts no longer stop it. Saved fragments of older versions load and can be cut again.
+connections between parts no longer stop it.
 
 Managed:
 

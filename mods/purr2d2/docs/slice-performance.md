@@ -118,7 +118,7 @@ between isolation and replacement, so the swap must still reject stale state.
 A fragment's ID is a hash of exactly what is exported: the vertex block of each surface at float precision, its material,
 where each body starts, the hull, the mass and the inertia, under a format version. The same block is then uploaded and
 packed into the GLB that the game's loader reads from memory, so nothing is computed twice and a cut waits for no disk.
-Pieces reach the disk only [with a save](saved-pieces.md). Files of earlier versions remain readable and are never rewritten.
+Pieces reach the disk only [with a save](saved-pieces.md).
 
 ## Reading the diagnostics
 

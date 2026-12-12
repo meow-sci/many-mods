@@ -27,7 +27,8 @@ native consumer of `DeviceMeshInterleaved` (raster, RT, thumbnails, and since 60
 
 Durable data: with "Save sliced pieces" on, a save folder holds `purr2d2-pieces.zip` (XML and GLB of its generated
 parts); versions before 2026-12-12 kept all of them in `Generated/Slices` in the mod's folder. Saves refer to pieces by
-id. Never rewrite these files in an upgrade; normalise old XML in memory (`FragmentTemplateLoader`).
+id. When an upgrade changes what generated XML or meshes must look like, change the writers (`FragmentAssetWriter`,
+`AuthoredDebrisAssets`) and raise `SaveData.Version`: saves of other versions load without the mod's data, nothing is converted.
 
 # Fast path
 
@@ -62,7 +63,6 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 | `src/Rendering/FragmentTemplateLoader.cs`, `FragmentAssetWriter.cs` | Part/SubPart/PartModel/Collider/`ConvexHull`/`CustomMass` XML, `DataReference<T>` Ref/Value, `TransformDataReference<SubPartTemplate>`, wrapped Components/Colliders/SubParts/InertMasses, `TagTable` | xml-schema | `KSA/PartTemplate.cs`, `SubPartTemplate.cs`, `ColliderModule.cs`, `Content/Core/Core*Assets.xml` | save-format, crash on load | high |
 | `src/Rendering/MemoryGltf.cs` | `GltfLoader` built without its constructor (which takes only a path) through the backing fields of `GltfJson`, `LoadedBuffers`, `LoadedImages`; `GltfUtility.LoadModel(Stream)`; `MeshReference.Load(gltf, i, createDeviceMesh: false)` | reflection-string | `Brutal.GltfApi/GltfLoader.cs`, `KSA/MeshReference.cs` (`check_fragment_templates.py` fails when the fields changed) | slower (falls back to a temporary file) | medium |
 | `src/Rendering/FragmentAssetRegistration.cs` | runtime `ModLibrary` registration of mesh/part/subpart rows, `OnDataLoad` order | typed-call | `KSA/ModLibrary.cs`, `AssetBundle.cs` | silent-inert | medium |
-| `src/Runtime/GameHooks.cs` | `Part` public constructors (postfix on every chain; 5801 added the save-root ctor) | harmony-postfix | `KSA/Part.cs` | silent-inert (repair picker) | medium |
 | `src/Runtime/GameHooks.cs` | `Program.OnGameLoaded` postfix, `Universe.DeserializeSave` prefix (`Priority.Last`), `Program.Dispose` prefix, `SaveSystemRestart.RestartInto` prefix | harmony-prefix/postfix | `KSA/Program.cs`, `Universe.cs`, `SaveSystemRestart.cs` | silent-inert | medium |
 | `src/Runtime/DroppedSaberBody.cs` | `ModLibrary.Get<PartTemplate>("Purr2D2_DroppedHilt")`, private `Vehicle._threadWorkerUpdateState`, `AdoptSeparatedVehicle` | content-id, reflection-string | `KSA/Vehicle.cs`, `Assets/purr2d2.xml` | crash on drop | high |
 | `src/Runtime/DroppedHiltArrivals.cs` | private `ArrivalService.Check(Tracked,double,long)` prefix | harmony-prefix, reflection-string | `KSA/ArrivalService.cs` | silent-inert (hilt in visit log) | medium |
@@ -213,7 +213,7 @@ thumbnails after growth, items 5 and 6, and system switch. On 6067 all five scen
    foliage cards are opaque-clipped and double-sided; the vessel reflection-probe option on does not tint them.
 5. Blades draw over water and atmosphere, glow under water, light the scene; extended lights option on/off.
 6. Furce lift/throw of clutter and vessels; somersault; clash pose; cape follows.
-7. Save, reload, switch system: choices, dropped hilts and generated fragments return (the `saves`, `saves-restored` and `saves-cleaned` scenarios).
+7. Save, reload, switch system: choices, dropped hilts and generated fragments return (the `saves`, `saves-restored`, `saves-cleaned` and `saves-outdated` scenarios).
 
 # Upgrade history
 
