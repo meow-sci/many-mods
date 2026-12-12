@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
-using KSA;
 using MeowSci.KsaAbstractions;
 using MeowSci.CameraControllerOverrideLib.Animation;
 using MeowSci.CameraControllerOverrideLib.Animation.Animations;
 using MeowSci.CameraControllerOverrideLib.UI;
+using MeowSci.Ui;
 
 namespace MeowSci.CameraControllerOverrideLib;
 
@@ -109,7 +108,15 @@ public partial class CameraControllerOverrideSubmod : ISubmod
     private bool _groupMode;
     private readonly List<IKeyframeAnimation> _pendingGroupAnimations = new();
 
-    private static readonly string[] EasingNames = { "Linear", "Ease In", "Ease Out", "Ease In-Out" };
+    private static readonly string[] MoveNames =
+    {
+        "Zoom out", "Zoom in", "Zoom in to offset", "Spiral zoom out", "Spiral zoom in",
+        "Orbit", "Loopy orbit", "Pan", "Rotate", "Shake",
+    };
+    private static readonly string[] Tabs = new string[2];
+    private readonly ConsoleFilterCombo _movePicker = new("cco-move");
+    private int _move;
+    private int _tab;
 
     public void Initialize()
     {
@@ -127,77 +134,6 @@ public partial class CameraControllerOverrideSubmod : ISubmod
             _sequencePlayer.AddKeyframe(animation);
     }
 
-    private bool RenderAddButton(string id)
-    {
-        string label = _groupMode
-            ? $" + Add to Group ##{id}"
-            : $" + Add to Sequence ##{id}";
-        return ImGui.Button(label);
-    }
-
-    private void RenderGroupModeUI()
-    {
-        if (!_groupMode)
-        {
-            if (ImGui.Button(" Start Building Group ##cco_grp"))
-            {
-                _groupMode = true;
-                _pendingGroupAnimations.Clear();
-            }
-            ImGui.SameLine();
-            ImGui.TextColored(new float4(0.6f, 0.6f, 0.6f, 1.0f),
-                "Combine animations to play simultaneously");
-            return;
-        }
-
-        ImGui.TextColored(new float4(1.0f, 0.9f, 0.3f, 1.0f),
-            "GROUP MODE ACTIVE — use Add to Group buttons above");
-        ImGui.Spacing();
-
-        if (_pendingGroupAnimations.Count == 0)
-        {
-            ImGui.TextColored(new float4(0.6f, 0.6f, 0.6f, 1.0f),
-                "No animations added yet.");
-        }
-        else
-        {
-            ImGui.Text($"Pending ({_pendingGroupAnimations.Count}):");
-            for (int i = 0; i < _pendingGroupAnimations.Count; i++)
-            {
-                var anim = _pendingGroupAnimations[i];
-                ImGui.BulletText($"{anim.Name} ({anim.DurationSeconds:F1}s)");
-                ImGui.SameLine();
-                if (ImGui.SmallButton($"x##grp_rm_{i}"))
-                {
-                    _pendingGroupAnimations.RemoveAt(i);
-                    i--;
-                }
-            }
-        }
-
-        ImGui.Spacing();
-
-        bool canFinish = _pendingGroupAnimations.Count >= 2;
-        if (!canFinish) ImGui.BeginDisabled();
-        if (ImGui.Button(" Finish Group ##cco_grp_fin"))
-        {
-            var group = new AnimationGroup();
-            foreach (var anim in _pendingGroupAnimations)
-                group.Add(anim);
-            _sequencePlayer.AddKeyframe(group);
-            _pendingGroupAnimations.Clear();
-            _groupMode = false;
-        }
-        if (!canFinish) ImGui.EndDisabled();
-
-        ImGui.SameLine();
-        if (ImGui.Button(" Cancel ##cco_grp_cancel"))
-        {
-            _pendingGroupAnimations.Clear();
-            _groupMode = false;
-        }
-    }
-
     public void Dispose()
     {
         Console.WriteLine("camera-controller-override.lib: CameraControllerOverrideSubmod disposed");
@@ -206,36 +142,65 @@ public partial class CameraControllerOverrideSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##cco_content");
-
-        ImGui.SeparatorText("Zoom Animations");
-
-        if (ImGui.CollapsingHeader("Zoom Out"))
+        Tabs[0] = "MOVES";
+        Tabs[1] = _sequencePlayer.Keyframes.Count > 0 ? $"SEQUENCE ({_sequencePlayer.Keyframes.Count})" : "SEQUENCE";
+        ConsoleUi.Tabs("cco-tabs", Tabs, ref _tab);
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        if (_tab == 1)
         {
-            if (RenderZoomParamsTable("zoomout", ref _zoomOutSpeed, ref _zoomOutDuration, ref _zoomOutEasing, ref _zoomOutEasingPowerStart, ref _zoomOutEasingPowerEnd))
-                AddAnimation(new ZoomOutAnimation(
+            KeyframeSequencePanel.Render(_sequencePlayer);
+            return;
+        }
+        RenderMove();
+        RenderGroup();
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        KeyframeSequencePanel.RenderPlayback(_sequencePlayer);
+    }
+
+    /// <summary>One camera move: which, its settings, and the button that puts it in the sequence (or the open group).</summary>
+    private void RenderMove()
+    {
+        ConsoleUi.Section("Move", first: true);
+        if (_movePicker.Row("Move", MoveNames, _move, out int picked)) _move = picked;
+        ConsoleUi.Gap();
+        ImGui.PushID(_move);
+        Func<IKeyframeAnimation> create = MoveSettings();
+        ImGui.PopID();
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button(_groupMode ? "ADD TO GROUP" : "ADD TO SEQUENCE", ConsoleUi.FullWidth, ConsoleButton.Primary, "cco-add"))
+            AddAnimation(create());
+    }
+
+    private Func<IKeyframeAnimation> MoveSettings()
+    {
+        switch (_move)
+        {
+            case 0:
+                ZoomRows(ref _zoomOutSpeed, ref _zoomOutDuration);
+                EasingRows(ref _zoomOutEasing, ref _zoomOutEasingPowerStart, ref _zoomOutEasingPowerEnd);
+                return () => new ZoomOutAnimation(
                     speedMetersPerSecond: _zoomOutSpeed,
                     durationSeconds: _zoomOutDuration,
                     easing: (EasingType)_zoomOutEasing,
                     easingPowerStart: _zoomOutEasingPowerStart,
-                    easingPowerEnd: _zoomOutEasingPowerEnd));
-        }
-
-        if (ImGui.CollapsingHeader("Zoom In"))
-        {
-            if (RenderZoomParamsTable("zoomin", ref _zoomInSpeed, ref _zoomInDuration, ref _zoomInEasing, ref _zoomInEasingPowerStart, ref _zoomInEasingPowerEnd))
-                AddAnimation(new ZoomInAnimation(
+                    easingPowerEnd: _zoomOutEasingPowerEnd);
+            case 1:
+                ZoomRows(ref _zoomInSpeed, ref _zoomInDuration);
+                EasingRows(ref _zoomInEasing, ref _zoomInEasingPowerStart, ref _zoomInEasingPowerEnd);
+                return () => new ZoomInAnimation(
                     speedMetersPerSecond: _zoomInSpeed,
                     durationSeconds: _zoomInDuration,
                     easing: (EasingType)_zoomInEasing,
                     easingPowerStart: _zoomInEasingPowerStart,
-                    easingPowerEnd: _zoomInEasingPowerEnd));
-        }
-
-        if (ImGui.CollapsingHeader("Zoom In To Offset"))
-        {
-            if (RenderZoomInToOffsetSection("zoomoffset", ref _zoomInOffsetSpeed, ref _zoomInOffsetDuration, ref _zoomInOffsetEasing, ref _zoomInOffsetEasingPowerStart, ref _zoomInOffsetEasingPowerEnd, ref _zoomInOffsetX, ref _zoomInOffsetY, ref _zoomInOffsetZ))
-                AddAnimation(new ZoomInToOffsetAnimation(
+                    easingPowerEnd: _zoomInEasingPowerEnd);
+            case 2:
+                ZoomRows(ref _zoomInOffsetSpeed, ref _zoomInOffsetDuration);
+                ConsoleUi.Drag3Row("Offset", "cco-offset", ref _zoomInOffsetX, ref _zoomInOffsetY, ref _zoomInOffsetZ, -20f, 20f, 0.1f, 1, " m",
+                    "The point beside the vessel it zooms to.");
+                EasingRows(ref _zoomInOffsetEasing, ref _zoomInOffsetEasingPowerStart, ref _zoomInOffsetEasingPowerEnd);
+                return () => new ZoomInToOffsetAnimation(
                     speedMetersPerSecond: _zoomInOffsetSpeed,
                     durationSeconds: _zoomInOffsetDuration,
                     easing: (EasingType)_zoomInOffsetEasing,
@@ -243,550 +208,146 @@ public partial class CameraControllerOverrideSubmod : ISubmod
                     offsetY: _zoomInOffsetY,
                     offsetZ: _zoomInOffsetZ,
                     easingPowerStart: _zoomInOffsetEasingPowerStart,
-                    easingPowerEnd: _zoomInOffsetEasingPowerEnd));
-        }
-
-        if (ImGui.CollapsingHeader("Spiral Zoom Out"))
-        {
-            if (RenderSpiralZoomParamsTable("spiralout", ref _spiralZoomOutSpeed, ref _spiralZoomOutDuration, ref _spiralZoomOutEasing, ref _spiralZoomOutEasingPowerStart, ref _spiralZoomOutEasingPowerEnd, ref _spiralZoomOutDegrees))
-                AddAnimation(new SpiralZoomOutAnimation(
+                    easingPowerEnd: _zoomInOffsetEasingPowerEnd);
+            case 3:
+                ZoomRows(ref _spiralZoomOutSpeed, ref _spiralZoomOutDuration);
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _spiralZoomOutDegrees, -1080f, 1080f, 1f, 0, " deg");
+                EasingRows(ref _spiralZoomOutEasing, ref _spiralZoomOutEasingPowerStart, ref _spiralZoomOutEasingPowerEnd);
+                return () => new SpiralZoomOutAnimation(
                     speedMetersPerSecond: _spiralZoomOutSpeed,
                     durationSeconds: _spiralZoomOutDuration,
                     easing: (EasingType)_spiralZoomOutEasing,
                     spiralDegrees: _spiralZoomOutDegrees,
                     easingPowerStart: _spiralZoomOutEasingPowerStart,
-                    easingPowerEnd: _spiralZoomOutEasingPowerEnd));
-        }
-
-        if (ImGui.CollapsingHeader("Spiral Zoom In"))
-        {
-            if (RenderSpiralZoomParamsTable("spiralin", ref _spiralZoomInSpeed, ref _spiralZoomInDuration, ref _spiralZoomInEasing, ref _spiralZoomInEasingPowerStart, ref _spiralZoomInEasingPowerEnd, ref _spiralZoomInDegrees))
-                AddAnimation(new SpiralZoomInAnimation(
+                    easingPowerEnd: _spiralZoomOutEasingPowerEnd);
+            case 4:
+                ZoomRows(ref _spiralZoomInSpeed, ref _spiralZoomInDuration);
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _spiralZoomInDegrees, -1080f, 1080f, 1f, 0, " deg");
+                EasingRows(ref _spiralZoomInEasing, ref _spiralZoomInEasingPowerStart, ref _spiralZoomInEasingPowerEnd);
+                return () => new SpiralZoomInAnimation(
                     speedMetersPerSecond: _spiralZoomInSpeed,
                     durationSeconds: _spiralZoomInDuration,
                     easing: (EasingType)_spiralZoomInEasing,
                     spiralDegrees: _spiralZoomInDegrees,
                     easingPowerStart: _spiralZoomInEasingPowerStart,
-                    easingPowerEnd: _spiralZoomInEasingPowerEnd));
-        }
-
-        ImGui.SeparatorText("Orbit Animations");
-
-        if (ImGui.CollapsingHeader("Orbit"))
-        {
-            if (RenderOrbitParamsTable("orbit", ref _orbitDegrees, ref _orbitDuration, ref _orbitEasing, ref _orbitEasingPowerStart, ref _orbitEasingPowerEnd))
-                AddAnimation(new OrbitAnimation(
+                    easingPowerEnd: _spiralZoomInEasingPowerEnd);
+            case 5:
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _orbitDegrees, 90f, 1080f, 1f, 0, " deg");
+                DurationRow(ref _orbitDuration);
+                EasingRows(ref _orbitEasing, ref _orbitEasingPowerStart, ref _orbitEasingPowerEnd);
+                return () => new OrbitAnimation(
                     degrees: _orbitDegrees,
                     durationSeconds: _orbitDuration,
                     easing: (EasingType)_orbitEasing,
                     easingPowerStart: _orbitEasingPowerStart,
-                    easingPowerEnd: _orbitEasingPowerEnd));
-        }
-
-        if (ImGui.CollapsingHeader("Loopy Orbit"))
-        {
-            if (RenderLoopyOrbitParamsTable("loopy", ref _loopyOrbitDegrees, ref _loopyLoopInterval, ref _loopyAmplitude, ref _loopyDuration, ref _loopyEasing, ref _loopyEasingPowerStart, ref _loopyEasingPowerEnd))
-                AddAnimation(new LoopyOrbitAnimation(
+                    easingPowerEnd: _orbitEasingPowerEnd);
+            case 6:
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _loopyOrbitDegrees, 90f, 1080f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Loop every", "cco-loop", ref _loopyLoopInterval, 10f, 180f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Loop size", "cco-amplitude", ref _loopyAmplitude, 10f, 200f, 1f, 0, " m");
+                DurationRow(ref _loopyDuration);
+                EasingRows(ref _loopyEasing, ref _loopyEasingPowerStart, ref _loopyEasingPowerEnd);
+                return () => new LoopyOrbitAnimation(
                     degrees: _loopyOrbitDegrees,
                     loopIntervalDegrees: _loopyLoopInterval,
                     amplitudeMeters: _loopyAmplitude,
                     durationSeconds: _loopyDuration,
                     easing: (EasingType)_loopyEasing,
                     easingPowerStart: _loopyEasingPowerStart,
-                    easingPowerEnd: _loopyEasingPowerEnd));
-        }
-
-        ImGui.SeparatorText("Effects");
-
-        if (ImGui.CollapsingHeader("Shake"))
-        {
-            if (RenderShakeParamsTable("shake", ref _shakeDuration, ref _shakeCount, ref _shakeAmplitude, ref _shakeSpeed, ref _shakeEasing, ref _shakeEasingPowerStart, ref _shakeEasingPowerEnd))
-                AddAnimation(new ShakeAnimation(
-                    durationSeconds: _shakeDuration,
-                    shakeCount: _shakeCount,
-                    amplitudeDegrees: _shakeAmplitude,
-                    shakeSpeed: _shakeSpeed,
-                    easing: (EasingType)_shakeEasing,
-                    easingPowerStart: _shakeEasingPowerStart,
-                    easingPowerEnd: _shakeEasingPowerEnd));
-        }
-
-        ImGui.SeparatorText("Movement Animations");
-
-        if (ImGui.CollapsingHeader("Pan"))
-        {
-            if (RenderPanParamsTable("pan", ref _panOffsetX, ref _panOffsetY, ref _panOffsetZ,
-                ref _panDuration, ref _panEasing, ref _panEasingPowerStart, ref _panEasingPowerEnd))
-                AddAnimation(new PanAnimation(
+                    easingPowerEnd: _loopyEasingPowerEnd);
+            case 7:
+                ConsoleUi.Drag3Row("Offset", "cco-offset", ref _panOffsetX, ref _panOffsetY, ref _panOffsetZ, -500f, 500f, 0.5f, 1, " m");
+                DurationRow(ref _panDuration);
+                EasingRows(ref _panEasing, ref _panEasingPowerStart, ref _panEasingPowerEnd);
+                return () => new PanAnimation(
                     offsetX: _panOffsetX,
                     offsetY: _panOffsetY,
                     offsetZ: _panOffsetZ,
                     durationSeconds: _panDuration,
                     easing: (EasingType)_panEasing,
                     easingPowerStart: _panEasingPowerStart,
-                    easingPowerEnd: _panEasingPowerEnd));
-        }
-
-        if (ImGui.CollapsingHeader("Rotate"))
-        {
-            if (RenderRotateParamsTable("rotate", ref _rotateYaw, ref _rotatePitch,
-                ref _rotateDuration, ref _rotateEasing, ref _rotateEasingPowerStart, ref _rotateEasingPowerEnd))
-                AddAnimation(new RotateAnimation(
+                    easingPowerEnd: _panEasingPowerEnd);
+            case 8:
+                ConsoleUi.DragRow("Yaw", "cco-yaw", ref _rotateYaw, -360f, 360f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Pitch", "cco-pitch", ref _rotatePitch, -90f, 90f, 1f, 0, " deg");
+                DurationRow(ref _rotateDuration);
+                EasingRows(ref _rotateEasing, ref _rotateEasingPowerStart, ref _rotateEasingPowerEnd);
+                return () => new RotateAnimation(
                     yawDegrees: _rotateYaw,
                     pitchDegrees: _rotatePitch,
                     durationSeconds: _rotateDuration,
                     easing: (EasingType)_rotateEasing,
                     easingPowerStart: _rotateEasingPowerStart,
-                    easingPowerEnd: _rotateEasingPowerEnd));
+                    easingPowerEnd: _rotateEasingPowerEnd);
+            default:
+                ConsoleUi.DragIntRow("Shakes", "cco-count", ref _shakeCount, 1, 20, 0.1f);
+                ConsoleUi.DragRow("Strength", "cco-amplitude", ref _shakeAmplitude, 1f, 45f, 0.1f, 1, " deg");
+                ConsoleUi.DragRow("Speed", "cco-speed", ref _shakeSpeed, 0.5f, 3f, 0.05f, 2, " x");
+                DurationRow(ref _shakeDuration, 10f);
+                EasingRows(ref _shakeEasing, ref _shakeEasingPowerStart, ref _shakeEasingPowerEnd);
+                return () => new ShakeAnimation(
+                    durationSeconds: _shakeDuration,
+                    shakeCount: _shakeCount,
+                    amplitudeDegrees: _shakeAmplitude,
+                    shakeSpeed: _shakeSpeed,
+                    easing: (EasingType)_shakeEasing,
+                    easingPowerStart: _shakeEasingPowerStart,
+                    easingPowerEnd: _shakeEasingPowerEnd);
         }
-
-        ImGui.SeparatorText("Animation Group");
-        RenderGroupModeUI();
-
-        ImGui.SeparatorText("Keyframe Sequence");
-        KeyframeSequencePanel.Render(_sequencePlayer);
-
-        SubmodUI.EndContentArea();
     }
 
-    private bool RenderZoomParamsTable(string id, ref float speed, ref float duration, ref int easing, ref float powerStart, ref float powerEnd)
+    private static void ZoomRows(ref float speed, ref float duration)
     {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_zoom_{id}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Speed (m/s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##speed_{id}", ref speed, 1f, 1f, 250f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 30f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
-            }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        ImGui.Spacing();
-        return RenderAddButton(id);
+        ConsoleUi.DragRow("Speed", "cco-speed", ref speed, 1f, 250f, 1f, 0, " m/s");
+        DurationRow(ref duration);
     }
 
-    private bool RenderOrbitParamsTable(string id, ref float degrees, ref float duration, ref int easing, ref float powerStart, ref float powerEnd)
+    private static void DurationRow(ref float duration, float max = 30f) =>
+        ConsoleUi.DragRow("Duration", "cco-duration", ref duration, 1f, max, 0.1f, 1, " s");
+
+    private static void EasingRows(ref int easing, ref float powerStart, ref float powerEnd) =>
+        KeyframeSequencePanel.EasingRows("cco-easing", ref easing, ref powerStart, ref powerEnd);
+
+    /// <summary>Moves that play at the same time: collected here, then added to the sequence as one.</summary>
+    private void RenderGroup()
     {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_orbit_{id}", 2, tableFlags))
+        ConsoleUi.Section("Group");
+        if (!_groupMode)
         {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Degrees");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##deg_{id}", ref degrees, 1f, 90f, 1080f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 30f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
+            ConsoleUi.Hint("Plays several moves at the same time.");
+            ConsoleUi.Gap();
+            if (ConsoleUi.Button("START A GROUP", ConsoleUi.ButtonColumn(2), id: "cco-group-start"))
             {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
+                _groupMode = true;
+                _pendingGroupAnimations.Clear();
             }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.EndTable();
+            return;
         }
-        ImGui.PopStyleVar();
 
-        ImGui.Spacing();
-        return RenderAddButton(id);
+        if (_pendingGroupAnimations.Count == 0) ConsoleUi.Hint("Add two or more moves.");
+        for (int i = 0; i < _pendingGroupAnimations.Count; i++)
+        {
+            var move = _pendingGroupAnimations[i];
+            if (ConsoleUi.ActionRow(move.Name, ConsoleUi.Number(move.DurationSeconds, 1, " s"), $"cco-group-{i}", RemoveButton) == 0)
+                _pendingGroupAnimations.RemoveAt(i--);
+        }
+        ConsoleUi.Gap();
+        float width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("ADD GROUP TO SEQUENCE", width, ConsoleButton.Primary, "cco-group-add", _pendingGroupAnimations.Count >= 2))
+        {
+            var group = new AnimationGroup();
+            foreach (var move in _pendingGroupAnimations) group.Add(move);
+            _sequencePlayer.AddKeyframe(group);
+            _pendingGroupAnimations.Clear();
+            _groupMode = false;
+        }
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("CANCEL", width, id: "cco-group-cancel"))
+        {
+            _pendingGroupAnimations.Clear();
+            _groupMode = false;
+        }
     }
 
-    private bool RenderLoopyOrbitParamsTable(string id, ref float degrees, ref float loopInterval, ref float amplitude, ref float duration, ref int easing, ref float powerStart, ref float powerEnd)
-    {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_loopy_{id}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Degrees");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##deg_{id}", ref degrees, 1f, 90f, 1080f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Loop Interval (°)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##li_{id}", ref loopInterval, 1f, 10f, 180f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Amplitude (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##amp_{id}", ref amplitude, 1f, 10f, 200f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 30f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
-            }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        ImGui.Spacing();
-        return RenderAddButton(id);
-    }
-
-    private bool RenderShakeParamsTable(string id, ref float duration, ref int count, ref float amplitude, ref float speed, ref int easing, ref float powerStart, ref float powerEnd)
-    {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_shake_{id}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 10f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Count");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragInt($"##cnt_{id}", ref count, 1f, 1, 20);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Amplitude (°)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##amp_{id}", ref amplitude, 0.1f, 1f, 45f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Speed");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##spd_{id}", ref speed, 0.05f, 0.5f, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
-            }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        ImGui.Spacing();
-        return RenderAddButton(id);
-    }
-
-    private bool RenderSpiralZoomParamsTable(string id, ref float speed, ref float duration, ref int easing, ref float powerStart, ref float powerEnd, ref float spiralDegrees)
-    {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_spiral_{id}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Speed (m/s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##speed_{id}", ref speed, 1f, 1f, 250f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 30f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
-            }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Spiral Degrees");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##sdeg_{id}", ref spiralDegrees, 1f, -1080f, 1080f);
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        ImGui.Spacing();
-        return RenderAddButton(id);
-    }
-
-    private bool RenderZoomInToOffsetSection(string id, ref float speed, ref float duration, ref int easing, ref float powerStart, ref float powerEnd, ref float offsetX, ref float offsetY, ref float offsetZ)
-    {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_offset_{id}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Speed (m/s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##speed_{id}", ref speed, 1f, 1f, 250f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 30f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
-            }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("X Offset (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##ox_{id}", ref offsetX, 0.1f, -20f, 20f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Y Offset (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##oy_{id}", ref offsetY, 0.1f, -20f, 20f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Z Offset (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##oz_{id}", ref offsetZ, 0.1f, -20f, 20f);
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        ImGui.Spacing();
-        return RenderAddButton(id);
-    }
-
-    private bool RenderPanParamsTable(string id, ref float offsetX, ref float offsetY, ref float offsetZ,
-        ref float duration, ref int easing, ref float powerStart, ref float powerEnd)
-    {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_pan_{id}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Offset X (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##ox_{id}", ref offsetX, 0.5f, -500f, 500f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Offset Y (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##oy_{id}", ref offsetY, 0.5f, -500f, 500f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Offset Z (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##oz_{id}", ref offsetZ, 0.5f, -500f, 500f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 30f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
-            }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        ImGui.Spacing();
-        return RenderAddButton(id);
-    }
-
-    private bool RenderRotateParamsTable(string id, ref float yaw, ref float pitch,
-        ref float duration, ref int easing, ref float powerStart, ref float powerEnd)
-    {
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##cco_rotate_{id}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Yaw (°)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##yaw_{id}", ref yaw, 1f, -360f, 360f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Pitch (°)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##pitch_{id}", ref pitch, 1f, -90f, 90f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat($"##dur_{id}", ref duration, 0.1f, 1f, 30f);
-
-            ImGui.TableNextRow(); ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            ImGui.Combo($"##eas_{id}", ref easing, EasingNames, EasingNames.Length);
-
-            var easingType = (EasingType)easing;
-            if (easingType == EasingType.EaseIn || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (Start)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##ps_{id}", ref powerStart, 0.1f, 1f, 6f);
-            }
-            if (easingType == EasingType.EaseOut || easingType == EasingType.EaseInOut)
-            {
-                ImGui.TableNextRow(); ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Power (End)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat($"##pe_{id}", ref powerEnd, 0.1f, 1f, 6f);
-            }
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        ImGui.Spacing();
-        return RenderAddButton(id);
-    }
+    private static readonly string[] RemoveButton = { "REMOVE" };
 }

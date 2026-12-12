@@ -5,6 +5,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.ZippoLib;
 
@@ -15,68 +16,56 @@ public sealed partial class ZippoSubmod
     private string? _discoError;
     private readonly Dictionary<Part, DiscoLight> _discoLights = new(ReferenceEqualityComparer.Instance);
 
+    private static readonly string[] DiscoEasings = { "Linear", "Ease in", "Ease out", "Ease in and out" };
+    private static readonly string[] DiscoTargets = { "THIS LIGHT", "WHOLE VESSEL" };
+    private static readonly string[] DiscoColors = { "RAINBOW", "MY COLOURS" };
+
     private void RenderDisco(Vehicle? selectedVehicle, Part? selectedPart)
     {
-        ImGui.Spacing();
-        if (ImGui.CollapsingHeader("Disco Party Lights##zp_disco", ImGuiTreeNodeFlags.DefaultOpen))
+        if (ConsoleUi.Fold("Disco", "zippo-disco", defaultOpen: true,
+                note: _discoLights.Count == 0 ? "" : $"{_discoLights.Count} on"))
         {
-            ImGui.Checkbox("All lights on selected vehicle##zp_disco_all", ref _discoAllLights);
-            ImGui.TextWrapped(
-                "Run independent repeating color, mechanism, and spotlight-beam cycles. " +
-                "Light switches must be on; unsupported channels are skipped safely.");
+            int target = _discoAllLights ? 1 : 0;
+            if (ConsoleUi.ChoiceRow("Lights", "zippo-disco-target", DiscoTargets, ref target, "Their switches must be on.")) _discoAllLights = target == 1;
+            DiscoRow("Out of step by", "phase-jitter", ref _disco.PhaseJitter, 0f, 3600f, " s",
+                "Each light starts at a random moment up to this long. 0 keeps them in step.");
 
-            if (BeginDiscoTable("##zp_disco_phase_jitter"))
-            {
-                DiscoFloatRow("Phase jitter", "##zp_disco_phase_jitter_seconds", ref _disco.PhaseJitter,
-                    0f, 3600f, "%.2f s");
-                ImGui.EndTable();
-            }
-            ImGui.TextDisabled(
-                "Each light and channel gets a stable random offset up to this value. Set to 0 for sync.");
-
-            ImGui.Checkbox("Animate color##zp_disco_color", ref _disco.Color);
+            ConsoleUi.Gap();
+            ConsoleUi.CheckboxRow("Change colour", "zippo-disco-colour", ref _disco.Color);
             if (_disco.Color)
             {
-                ImGui.Checkbox("Rainbow / random colors##zp_disco_random", ref _disco.RandomColors);
+                int colors = _disco.RandomColors ? 0 : 1;
+                if (ConsoleUi.ChoiceRow("Colours", "zippo-disco-colours", DiscoColors, ref colors)) _disco.RandomColors = colors == 0;
                 if (!_disco.RandomColors) RenderDiscoPalette();
-                RenderDiscoTiming("Color", _disco.ColorTiming);
+                RenderDiscoTiming("colour", _disco.ColorTiming);
             }
 
-            ImGui.Spacing();
-            ImGui.Checkbox("Animate actuation##zp_disco_act", ref _disco.Actuation);
+            ConsoleUi.Gap();
+            ConsoleUi.CheckboxRow("Move the light", "zippo-disco-move", ref _disco.Actuation, "For lights with a mechanism that moves them.");
             if (_disco.Actuation)
             {
-                if (BeginDiscoTable("##zp_disco_actuation"))
-                {
-                    DiscoFloatRow("Actuation minimum", "##zp_disco_act_min", ref _disco.ActuationMin, 0f, 1f);
-                    DiscoFloatRow("Actuation maximum", "##zp_disco_act_max", ref _disco.ActuationMax, _disco.ActuationMin, 1f);
-                    ImGui.EndTable();
-                }
-                RenderDiscoTiming("Actuation", _disco.ActuationTiming);
+                DiscoRow("From", "move-min", ref _disco.ActuationMin, 0f, 1f);
+                DiscoRow("To", "move-max", ref _disco.ActuationMax, _disco.ActuationMin, 1f);
+                RenderDiscoTiming("move", _disco.ActuationTiming);
             }
 
-            ImGui.Spacing();
-            ImGui.Checkbox("Animate beam spread (spotlights)##zp_disco_spread", ref _disco.Spread);
+            ConsoleUi.Gap();
+            ConsoleUi.CheckboxRow("Change the beam", "zippo-disco-beam", ref _disco.Spread, "Spotlights only. The angles are half the cone.");
             if (_disco.Spread)
             {
-                if (BeginDiscoTable("##zp_disco_spread_angles"))
-                {
-                    DiscoFloatRow("Start inner half-angle", "##zp_disco_inner_min", ref _disco.InnerMin, 0.1f, 89f, "%.1f deg");
-                    DiscoFloatRow("Start outer half-angle", "##zp_disco_outer_min", ref _disco.OuterMin, _disco.InnerMin, 89f, "%.1f deg");
-                    DiscoFloatRow("End inner half-angle", "##zp_disco_inner_max", ref _disco.InnerMax, 0.1f, 89f, "%.1f deg");
-                    DiscoFloatRow("End outer half-angle", "##zp_disco_outer_max", ref _disco.OuterMax, _disco.InnerMax, 89f, "%.1f deg");
-                    ImGui.EndTable();
-                }
-                RenderDiscoTiming("Spread", _disco.SpreadTiming);
+                DiscoRow("Bright part from", "inner-min", ref _disco.InnerMin, 0.1f, 89f, " deg");
+                DiscoRow("Bright part to", "inner-max", ref _disco.InnerMax, 0.1f, 89f, " deg");
+                DiscoRow("Whole beam from", "outer-min", ref _disco.OuterMin, _disco.InnerMin, 89f, " deg");
+                DiscoRow("Whole beam to", "outer-max", ref _disco.OuterMax, _disco.InnerMax, 89f, " deg");
+                RenderDiscoTiming("beam", _disco.SpreadTiming);
             }
 
             var targets = _discoAllLights && selectedVehicle != null
                 ? LightController.GetLightParts(selectedVehicle)
                 : selectedPart != null ? new List<Part> { selectedPart } : new List<Part>();
-            bool canStart = targets.Count > 0 && (_disco.Color || _disco.Actuation || _disco.Spread);
-            ImGui.BeginDisabled(!canStart);
-            string label = _discoAllLights ? " Start Disco on Vehicle ##zp_disco_start" : " Start Disco on Light ##zp_disco_start";
-            if (ImGui.Button(label, new float2(-1f, 0f)))
+            ConsoleUi.Gap();
+            if (ConsoleUi.Button("START DISCO", ConsoleUi.FullWidth, ConsoleButton.Primary, "zippo-disco-start",
+                    targets.Count > 0 && (_disco.Color || _disco.Actuation || _disco.Spread)))
             {
                 try
                 {
@@ -90,10 +79,7 @@ public sealed partial class ZippoSubmod
                     Console.WriteLine("zippo: Disco: " + ex);
                 }
             }
-            ImGui.EndDisabled();
-
-            if (_discoError != null)
-                ImGui.TextColored(new float4(1f, 0.4f, 0.4f, 1f), _discoError);
+            ConsoleUi.Message(_discoError, true);
         }
 
         RenderActiveDiscoLights();
@@ -105,101 +91,63 @@ public sealed partial class ZippoSubmod
         for (int i = 0; i < _disco.Palette.Count; i++)
         {
             ImGui.PushID(i + 20000);
-            var color = _disco.Palette[i];
-            if (ImGui.ColorEdit3($"Color {i + 1}##zp_disco_palette", ref color))
-                _disco.Palette[i] = color;
-            if (_disco.Palette.Count > 1 && ImGui.Button("Remove color##zp_disco_remove", new float2(-1f, 0f)))
-                remove = i;
+            ConsoleUi.BeginWideRow($"Colour {i + 1}");
+            float button = ConsoleWidgets.ButtonHeight;
+            var color = new float4(_disco.Palette[i].X, _disco.Palette[i].Y, _disco.Palette[i].Z, 1f);
+            float width = ConsoleStyle.ContentAvailWidth() - button - ImGui.GetStyle().ItemSpacing.X;
+            if (ConsoleUi.ColorCell("zippo-disco-palette", ref color, width, alpha: false))
+                _disco.Palette[i] = new float3(color.X, color.Y, color.Z);
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("X", button, ConsoleButton.Danger, "zippo-disco-palette-remove", _disco.Palette.Count > 1)) remove = i;
+            ConsoleUi.EndWideRow();
             ImGui.PopID();
         }
-
         if (remove >= 0) _disco.Palette.RemoveAt(remove);
-        ImGui.BeginDisabled(_disco.Palette.Count >= 32);
-        if (ImGui.Button("Add color##zp_disco_add", new float2(-1f, 0f)))
+        if (ConsoleUi.Button("ADD COLOUR", ConsoleUi.ButtonColumn(2), id: "zippo-disco-palette-add", enabled: _disco.Palette.Count < 32))
             _disco.Palette.Add(new float3(1f, 1f, 1f));
-        ImGui.EndDisabled();
+        ConsoleUi.Gap();
     }
 
     private static void RenderDiscoTiming(string channel, DiscoTiming timing)
     {
-        if (!BeginDiscoTable($"##zp_disco_{channel}_timing")) return;
-
-        DiscoFloatRow("Transition", $"##zp_disco_{channel}_transition", ref timing.Transition, 0.01f, 3600f, "%.2f s");
-        DiscoFloatRow("Hold", $"##zp_disco_{channel}_hold", ref timing.Hold, 0f, 3600f, "%.2f s");
-
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn();
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text("Easing");
-        ImGui.TableNextColumn();
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.Combo($"##zp_disco_{channel}_easing", ref timing.Easing,
-            new[] { "Linear", "Ease in", "Ease out", "Smooth in-out" }, 4);
-        ImGui.EndTable();
+        DiscoRow("Change over", channel + "-transition", ref timing.Transition, 0.01f, 3600f, " s");
+        DiscoRow("Then hold", channel + "-hold", ref timing.Hold, 0f, 3600f, " s");
+        ConsoleUi.ComboRow("Easing", $"zippo-disco-{channel}-easing", DiscoEasings, ref timing.Easing);
     }
 
-    private static bool BeginDiscoTable(string id)
-    {
-        bool open = ImGui.BeginTable(id, 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX);
-        if (open)
-        {
-            ImGui.TableSetupColumn("##zp_disco_label", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##zp_disco_value", ImGuiTableColumnFlags.WidthStretch, 2f);
-        }
-        return open;
-    }
-
-    private static void DiscoFloatRow(
-        string label, string id, ref float value, float min, float max, string format = "%.2f")
-    {
-        ImGui.TableNextRow();
-        ImGui.TableNextColumn();
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text(label);
-        ImGui.TableNextColumn();
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.DragFloat(id, ref value, 0.05f, min, max, format);
-    }
+    private static void DiscoRow(string label, string id, ref float value, float min, float max, string unit = "", string? tip = null) =>
+        ConsoleUi.DragRow(label, "zippo-disco-" + id, ref value, min, max, 0.05f, 2, unit, tip);
 
     private void RenderActiveDiscoLights()
     {
-        if (_discoLights.Count == 0) return;
-
-        ImGui.Spacing();
-        ImGui.SeparatorText("Active Disco Lights");
         foreach (var (part, live) in _discoLights.ToArray())
         {
-            string status = !live.OwnsTemplates ? "template replaced externally"
-                : live.Paused ? "paused" : "animating";
-            string name = part.DisplayName ?? part.Id;
-            if (!ImGui.CollapsingHeader($"{name} #{part.InstanceId} ({status})##zp_disco_live_{part.InstanceId}"))
-                continue;
-
-            ImGui.TextWrapped(
-                $"Elapsed {live.Elapsed:F1}s | Color: {live.Recipe.Color} | " +
-                $"Spread: {live.Recipe.Spread} ({live.SpotCount} spots) | " +
-                $"Actuation drivers: {live.Actuators.Count}");
-            if (live.Recipe.Actuation && live.Actuators.Count == 0)
+            string status = !live.OwnsTemplates ? "changed by something else"
+                : live.Paused ? "paused" : "on";
+            ImGui.PushID((int)part.InstanceId);
+            if (ConsoleUi.Fold($"Disco: {part.DisplayName ?? part.Id}", "zippo-disco-live", note: status))
             {
-                ImGui.TextDisabled(
-                    "No actuator is owned by this light: it is unsupported or shared with another Disco light.");
+                ConsoleUi.Readout("Running for", $"{live.Elapsed:F1} s");
+                ConsoleUi.CheckboxRow("Paused", "zippo-disco-pause", ref live.Paused);
+                if (live.HasLightSwitch)
+                {
+                    bool enabled = live.IsEnabled;
+                    if (ConsoleUi.CheckboxRow("Light switch", "zippo-disco-switch", ref enabled)) live.SetEnabled(enabled);
+                }
+                if (live.Recipe.Actuation && live.Actuators.Count == 0)
+                    ConsoleUi.Hint("This light cannot move, or another disco light moves its mechanism.");
+                ConsoleUi.Gap();
+                float width = ConsoleUi.ButtonColumn(2);
+                if (ConsoleUi.Button("COPY TO THE SETTINGS", width, id: "zippo-disco-copy")) _disco = live.Recipe.Clone();
+                ConsoleUi.SameLine();
+                if (ConsoleUi.Button("STOP AND RESTORE", width, ConsoleButton.Danger, "zippo-disco-stop")) StopDisco(part);
             }
-
-            ImGui.Checkbox($"Paused##zp_disco_pause_{part.InstanceId}", ref live.Paused);
-            if (live.HasLightSwitch)
-            {
-                bool enabled = live.IsEnabled;
-                if (ImGui.Checkbox($"Light switch##zp_disco_switch_{part.InstanceId}", ref enabled))
-                    live.SetEnabled(enabled);
-            }
-            if (ImGui.Button($"Copy recipe to controls##zp_disco_copy_{part.InstanceId}", new float2(-1f, 0f)))
-                _disco = live.Recipe.Clone();
-            if (ImGui.Button($"Stop Disco and restore light##zp_disco_stop_{part.InstanceId}", new float2(-1f, 0f)))
-                StopDisco(part);
+            ImGui.PopID();
         }
 
-        if (_discoLights.Count > 1 && ImGui.Button("Stop all Disco lights##zp_disco_stop_all", new float2(-1f, 0f)))
-            StopAllDisco();
+        if (_discoLights.Count <= 1) return;
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("STOP ALL DISCO LIGHTS", ConsoleUi.FullWidth, ConsoleButton.Danger, "zippo-disco-stop-all")) StopAllDisco();
     }
 
     private void StartDisco(IEnumerable<Part> targets)

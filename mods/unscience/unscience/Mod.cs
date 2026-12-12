@@ -2,7 +2,6 @@ using System;
 using MeowSci.ModRuntime;
 using System.Collections.Generic;
 using System.Linq;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using KSA;
@@ -54,13 +53,8 @@ public class Mod
 
     private readonly List<ISubmod> _submods = new();
     private readonly Dictionary<string, SubmodErrors> _errors = new();
-    private readonly Dictionary<string, bool> _submodVisibility = new();
-    private readonly Dictionary<string, bool> _headerOpen = new();
-    private bool _collapseAll;
-    private bool _expandAll;
+    private ToolboxWindow? _toolbox;
     private double _timeSinceLastSave;
-    private bool _autoSaveEnabled = true;
-    private bool _showModTooltips = true;
 
     /// <summary>The loaded suite, for the harness commands (AgentCommands.cs); null until StarMap constructs it.</summary>
     internal static Mod? Current { get; private set; }
@@ -69,20 +63,13 @@ public class Mod
     internal bool IsInitialized => _isInitialized;
     internal bool IsDisposed => _isDisposed;
     internal bool WindowVisible => _windowVisible;
-    internal bool IsSubmodVisible(ISubmod submod) => _submodVisibility.GetValueOrDefault(submod.Name, false);
+    internal ToolboxWindow? Toolbox => _toolbox;
+    internal bool IsSubmodVisible(ISubmod submod) => _toolbox?.IsListed(submod) ?? false;
     internal SubmodErrors ErrorsOf(ISubmod submod) => _errors.TryGetValue(submod.Name, out var errors) ? errors : SubmodErrors.None;
     internal T? Find<T>() where T : class, ISubmod => _submods.OfType<T>().FirstOrDefault();
 
-    /// <summary>What F11, the View menu and the Expand/Collapse items do, for the harness's unscience.window.</summary>
-    internal void SetWindow(bool? visible, bool? showAll, bool expandAll, bool collapseAll)
-    {
-        if (visible is { } v) _windowVisible = v;
-        if (showAll is { } all)
-            foreach (var submod in _submods)
-                _submodVisibility[submod.Name] = all;
-        _expandAll |= expandAll;
-        _collapseAll |= collapseAll;
-    }
+    /// <summary>What F11 does, for the harness's unscience.window.</summary>
+    internal void SetWindow(bool visible) => _windowVisible = visible;
 
     internal void ClearErrors() => _errors.Clear();
 
@@ -136,21 +123,7 @@ public class Mod
 
             // Initialize all submods so Tracker is populated before patching
             foreach (var submod in _submods)
-            {
                 submod.Initialize();
-                _submodVisibility[submod.Name] = true;
-            }
-
-            // Restore persisted state
-            UnscienceState.LoadImGuiWindowState();
-            var (savedHeaders, savedVisibility) = UnscienceState.LoadSubmodState();
-            foreach (var kvp in savedHeaders)
-                _headerOpen[kvp.Key] = kvp.Value;
-            foreach (var kvp in savedVisibility)
-                if (_submodVisibility.ContainsKey(kvp.Key))
-                    _submodVisibility[kvp.Key] = kvp.Value;
-            _autoSaveEnabled = UnscienceState.AutoSaveEnabled;
-            _showModTooltips = UnscienceState.ShowModTooltips;
 
             // Wire up Patcher dependencies and apply patches
             Patcher.PebblesController = pebbles.Controller;
@@ -166,6 +139,8 @@ public class Mod
             HiddenUiFrameHook.BeforeGui = UpdateSubmods;
 
             _sceneSaves = new UnscienceSaves(_submods);
+            var (visibility, page) = UnscienceState.LoadSubmodState();
+            _toolbox = new ToolboxWindow(_submods, _sceneSaves, ErrorsOf, Rendered, SaveAll, visibility, page);
             Patcher.Patch();
 
             _isInitialized = true;
@@ -212,14 +187,13 @@ public class Mod
 
             if (_windowVisible)
             {
-                RenderWindow();
+                _toolbox!.Render(ref _windowVisible);
 
-                if (_autoSaveEnabled)
+                if (UnscienceState.AutoSaveEnabled)
                 {
                     _timeSinceLastSave += dt;
                     if (_timeSinceLastSave >= UnscienceState.SaveIntervalSeconds)
                     {
-                        _timeSinceLastSave = 0;
                         SaveAll();
                     }
                 }
@@ -250,7 +224,7 @@ public class Mod
         _isDisposed = true; // Re-entrant and late StarMap callbacks must not touch freed native handles.
         try
         {
-            if (_autoSaveEnabled)
+            if (UnscienceState.AutoSaveEnabled)
                 SaveAll();
 
             foreach (var submod in _submods)
@@ -269,115 +243,11 @@ public class Mod
         }
     }
 
-    private void RenderWindow()
+    /// <summary>The Toolbox drew a submod's page: without trouble, or the panel threw.</summary>
+    private void Rendered(ISubmod submod, Exception? error)
     {
-        ImGui.SetNextWindowSize(new float2(600, 800), ImGuiCond.FirstUseEver);
-
-        if (ImGui.Begin("Unscience Toolbox", ref _windowVisible, ImGuiWindowFlags.MenuBar))
-        {
-            // Menu bar
-            if (ImGui.BeginMenuBar())
-            {
-                if (ImGui.BeginMenu("View"))
-                {
-                    ImGui.PushItemFlag(ImGuiItemFlags.AutoClosePopups, false);
-
-                    if (ImGui.MenuItem("Show All"))
-                        foreach (var s in _submods)
-                            _submodVisibility[s.Name] = true;
-                    if (ImGui.MenuItem("Hide All"))
-                        foreach (var s in _submods)
-                            _submodVisibility[s.Name] = false;
-                    ImGui.Separator();
-
-                    if (ImGui.MenuItem("Submod Tooltips", "", ref _showModTooltips))
-                        UnscienceState.ShowModTooltips = _showModTooltips;
-                    ImGui.Separator();
-
-                    var sorted = new List<ISubmod>(_submods);
-                    sorted.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-                    foreach (var s in sorted)
-                    {
-                        bool visible = _submodVisibility[s.Name];
-                        if (ImGui.MenuItem(s.Name, "", ref visible))
-                            _submodVisibility[s.Name] = visible;
-                    }
-
-                    ImGui.PopItemFlag();
-                    ImGui.EndMenu();
-                }
-
-                if (ImGui.MenuItem("Collapse"))
-                    _collapseAll = true;
-                if (ImGui.MenuItem("Expand"))
-                    _expandAll = true;
-
-                if (ImGui.BeginMenu("State"))
-                {
-                    if (ImGui.MenuItem("Auto save window layout", "", ref _autoSaveEnabled))
-                        UnscienceState.AutoSaveEnabled = _autoSaveEnabled;
-
-                    ImGui.PushItemWidth(120f);
-                    int interval = UnscienceState.SaveIntervalSeconds;
-                    if (ImGui.DragInt("Auto-save interval (s)", ref interval, 1.0f, 1, 30))
-                        UnscienceState.SaveIntervalSeconds = interval;
-                    ImGui.PopItemWidth();
-
-                    if (ImGui.MenuItem("Save window state now"))
-                    {
-                        _timeSinceLastSave = 0;
-                        SaveAll();
-                    }
-                    ImGui.EndMenu();
-                }
-
-                ImGui.EndMenuBar();
-            }
-
-            _sceneSaves?.RenderStatus();
-
-            // Render visible submods
-            foreach (var submod in _submods)
-            {
-                if (!_submodVisibility[submod.Name]) continue;
-
-                if (_expandAll)
-                    ImGui.SetNextItemOpen(true, ImGuiCond.Always);
-                else if (_collapseAll)
-                    ImGui.SetNextItemOpen(false, ImGuiCond.Always);
-                else
-                    ImGui.SetNextItemOpen(_headerOpen.GetValueOrDefault(submod.Name, false), ImGuiCond.Once);
-
-                var headerLabel = _showModTooltips ? $"{submod.Name}  (?)" : submod.Name;
-                bool isOpen = ImGui.CollapsingHeader(headerLabel, ImGuiTreeNodeFlags.None);
-                _headerOpen[submod.Name] = isOpen;
-                if (_showModTooltips && ImGui.IsItemHovered(ImGuiHoveredFlags.DelayNormal))
-                    ImGui.SetTooltip(submod.Tooltip);
-
-                if (isOpen)
-                {
-                    try
-                    {
-                        submod.RenderContent();
-                        _errors[submod.Name] = ErrorsOf(submod) with { PanelsRendered = ErrorsOf(submod).PanelsRendered + 1 };
-                    }
-                    catch (Exception ex)
-                    {
-                        Note(submod, ex, update: false);
-                        ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f), $"Error: {ex.Message}");
-                    }
-                }
-                ImGui.Separator();
-            }
-            _collapseAll = false;
-            _expandAll = false;
-
-            // Close button
-            ImGui.Spacing();
-            if (ImGui.Button("Close##unscience"))
-                _windowVisible = false;
-        }
-        ImGui.End();
+        if (error == null) _errors[submod.Name] = ErrorsOf(submod) with { PanelsRendered = ErrorsOf(submod).PanelsRendered + 1 };
+        else Note(submod, error, update: false);
     }
 
     private void Note(ISubmod submod, Exception error, bool update)
@@ -397,7 +267,7 @@ public class Mod
 
     private void SaveAll()
     {
-        UnscienceState.SaveImGuiWindowState();
-        UnscienceState.SaveSubmodState(_headerOpen, _submodVisibility);
+        _timeSinceLastSave = 0;
+        if (_toolbox != null) UnscienceState.SaveSubmodState(_toolbox.Visibility, _toolbox.Selected);
     }
 }

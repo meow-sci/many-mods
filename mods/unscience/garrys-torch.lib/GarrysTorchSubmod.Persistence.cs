@@ -44,8 +44,8 @@ public sealed partial class GarrysTorchSubmod : ISaveParticipantSource
     {
         foreach (var weld in _welds.ToArray()) RemoveWeld(weld);
         _animationManager.Clear();
-        _targetParts.Clear(); _targetPartIndex = _prevTargetIndex = -1;
-        _pendingSourceIndex = _pendingTargetIndex = -1; _weldError = null;
+        _target.Clear();
+        _sourceId = null; _weldError = null;
     }
 
     private static void ValidateWelds(List<SavedWeld> saved)

@@ -4,6 +4,7 @@ using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.KiwisMarblesLib;
 
@@ -26,10 +27,11 @@ public sealed partial class KiwisMarblesSubmod : ISubmod
     private string? _weldError;
     private readonly Dictionary<int, (float3 proxy, int scaleIndex)> _weldEditState = new();
     private readonly Dictionary<int, (float lon, float lat, float radialKm, bool surfaceMode)> _weldSurfaceState = new();
-    private readonly ImInputString _sourceFilter = new(128);
-    private readonly ImInputString _targetFilter = new(128);
+    private readonly ConsoleFilterCombo _sourcePicker = new("km-source");
+    private readonly ConsoleFilterCombo _targetPicker = new("km-target");
 
     private static readonly string[] OffsetScaleLabels = { "m", "km", "Mm", "Gm" };
+    private static readonly string[] PlacementNames = { "OFFSET", "SURFACE" };
     private static readonly double[] OffsetScaleFactors = { 1.0, 1_000.0, 1_000_000.0, 1_000_000_000.0 };
 
     public void Initialize()
@@ -87,371 +89,135 @@ public sealed partial class KiwisMarblesSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##km_content");
-
         RenderCreateSection();
 
-        if (_welds.Count > 0)
+        ConsoleUi.Section($"Welds ({_welds.Count})");
+        if (_welds.Count == 0) ConsoleUi.Hint("No welds yet.");
+        CelestialWeldEntry? toRemove = null;
+        for (int i = 0; i < _welds.Count; i++)
         {
-            ImGui.Spacing();
-            ImGui.SeparatorText($"Active Welds ( {_welds.Count} )");
-
-            CelestialWeldEntry? toRemove = null;
-            for (int i = 0; i < _welds.Count; i++)
-                RenderWeldSection(_welds[i], i, ref toRemove);
-            if (toRemove != null)
-                RemoveWeld(toRemove);
+            ImGui.PushID(_welds[i].Source.Id);
+            RenderWeldSection(_welds[i], i, ref toRemove);
+            ImGui.PopID();
         }
-
-        SubmodUI.EndContentArea();
+        if (toRemove != null) RemoveWeld(toRemove);
     }
 
     private void RenderCreateSection()
     {
-        ImGui.SeparatorText("Create Weld");
-
+        ConsoleUi.Section("New weld", first: true);
         var celestials = CelestialProvider.GetAllCelestials();
         var orbiters = CelestialProvider.GetAllOrbiters();
-
-        if (celestials.Count == 0) { ImGui.TextDisabled("No celestial bodies available."); return; }
-        if (orbiters.Count == 0) { ImGui.TextDisabled("No orbiters available."); return; }
-
-        // Source and Target combos in a 2-column SizingStretchProp table
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##km_selectors", 2, tableFlags))
+        if (celestials.Count == 0 || orbiters.Count == 0)
         {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            // Build arrays
-            var celestialIds = new string[celestials.Count];
-            for (int i = 0; i < celestials.Count; i++) celestialIds[i] = celestials[i].Id;
-            var orbiterIds = new string[orbiters.Count];
-            for (int i = 0; i < orbiters.Count; i++) orbiterIds[i] = orbiters[i].Id;
-
-            _pendingSourceIndex = Math.Clamp(_pendingSourceIndex, 0, celestials.Count - 1);
-            _pendingTargetIndex = Math.Clamp(_pendingTargetIndex, 0, orbiters.Count - 1);
-
-            // Source row
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Source");
-            ImGui.TableNextColumn();
-            ImGui.SetNextItemWidth(-1);
-            if (ImGui.BeginCombo("##kmsrc", celestialIds[_pendingSourceIndex]))
-            {
-                if (ImGui.IsWindowAppearing()) { ImGui.SetKeyboardFocusHere(); _sourceFilter.Clear(); }
-                ImGui.SetNextItemWidth(-1f);
-                ImGui.InputTextWithHint("##kmsrcfilter", "filter..."u8, _sourceFilter);
-                string srcFilterText = _sourceFilter.ToString().Trim();
-                for (int i = 0; i < celestials.Count; i++)
-                {
-                    if (srcFilterText.Length == 0 || celestialIds[i].Contains(srcFilterText, StringComparison.OrdinalIgnoreCase))
-                    {
-                        bool sel = _pendingSourceIndex == i;
-                        if (ImGui.Selectable(celestialIds[i], sel)) _pendingSourceIndex = i;
-                        if (sel) ImGui.SetItemDefaultFocus();
-                    }
-                }
-                ImGui.EndCombo();
-            }
-            ImGui.SetItemTooltip("Source: the celestial body (planet or moon) that will be moved and locked\nto the target's position each frame.");
-
-            // Target row
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Target");
-            ImGui.TableNextColumn();
-            ImGui.SetNextItemWidth(-1);
-            if (ImGui.BeginCombo("##kmtgt", orbiterIds[_pendingTargetIndex]))
-            {
-                if (ImGui.IsWindowAppearing()) { ImGui.SetKeyboardFocusHere(); _targetFilter.Clear(); }
-                ImGui.SetNextItemWidth(-1f);
-                ImGui.InputTextWithHint("##kmtgtfilter", "filter..."u8, _targetFilter);
-                string tgtFilterText = _targetFilter.ToString().Trim();
-                for (int i = 0; i < orbiters.Count; i++)
-                {
-                    if (tgtFilterText.Length == 0 || orbiterIds[i].Contains(tgtFilterText, StringComparison.OrdinalIgnoreCase))
-                    {
-                        bool sel = _pendingTargetIndex == i;
-                        if (ImGui.Selectable(orbiterIds[i], sel)) _pendingTargetIndex = i;
-                        if (sel) ImGui.SetItemDefaultFocus();
-                    }
-                }
-                ImGui.EndCombo();
-            }
-            ImGui.SetItemTooltip("Target: any orbiter (vehicle, another planet or moon, or an orbiting star) that the source will follow.");
-
-            ImGui.EndTable();
+            ConsoleUi.Hint("There is nothing to weld in this system.");
+            return;
         }
-        ImGui.PopStyleVar(); // CellPadding
+        _pendingSourceIndex = Math.Clamp(_pendingSourceIndex, 0, celestials.Count - 1);
+        _pendingTargetIndex = Math.Clamp(_pendingTargetIndex, 0, orbiters.Count - 1);
 
-        var selectedSource = celestials[_pendingSourceIndex];
-        var selectedTarget = orbiters[_pendingTargetIndex];
+        if (_sourcePicker.Row("Source", celestials, static c => c.Id, _pendingSourceIndex, out int picked, tip: "The planet or moon that moves."))
+            _pendingSourceIndex = picked;
+        if (_targetPicker.Row("Target", orbiters, static o => o.Id, _pendingTargetIndex, out picked, tip: "What it follows: a vessel, a planet, a moon or an orbiting star."))
+            _pendingTargetIndex = picked;
+        var source = celestials[_pendingSourceIndex];
+        var target = orbiters[_pendingTargetIndex];
+        bool same = (IOrbiter)source == target;
 
-        // Surface placement helper (planets, moons and, since KSA 5638, orbiting stars)
-        if (selectedTarget is not Vehicle && (IOrbiter)selectedSource != selectedTarget)
-        {
-            double tR = selectedTarget.MeanRadius;
-            double sR = selectedSource.MeanRadius;
-            double surfaceDist = tR + sR;
-            ImGui.Spacing();
-            ImGui.TextColored(new float4(0.6f, 0.8f, 0.6f, 1f),
-                $"Target r: {FormatKm(tR)}   Source r: {FormatKm(sR)}");
-            ImGui.TextColored(new float4(0.6f, 0.8f, 0.6f, 1f),
-                $"Surface dist: {FormatKm(surfaceDist)}");
-
-            if (ImGui.Button(" +X ##kmsurfX"))
-            {
-                double s = OffsetScaleFactors[_pendingOffsetScaleIndex];
-                _pendingOffset = new float3((float)(surfaceDist / s), 0f, 0f);
-            }
-            ImGui.SetItemTooltip("Place source on surface of target along X+ axis");
-            ImGui.SameLine(0, 6);
-            if (ImGui.Button(" +Y ##kmsurfY"))
-            {
-                double s = OffsetScaleFactors[_pendingOffsetScaleIndex];
-                _pendingOffset = new float3(0f, (float)(surfaceDist / s), 0f);
-            }
-            ImGui.SetItemTooltip("Place source on surface of target along Y+ axis");
-            ImGui.SameLine(0, 6);
-            if (ImGui.Button(" +Z ##kmsurfZ"))
-            {
-                double s = OffsetScaleFactors[_pendingOffsetScaleIndex];
-                _pendingOffset = new float3(0f, 0f, (float)(surfaceDist / s));
-            }
-            ImGui.SetItemTooltip("Place source on surface of target along Z+ axis");
-        }
-
-        // CCI Offset in a 2-column table row, DragFloat3 + unit combo in widget column
-        ImGui.Spacing();
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##km_offset_row", 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX))
-        {
-            ImGui.TableSetupColumn("##lbl2", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget2", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("CCI Offset");
-            ImGui.SetItemTooltip("CCI (Center-of-Children-Independent) offset: the 3D displacement\nfrom the target's position where the source will be placed, in the chosen unit.");
-            ImGui.TableNextColumn();
-            float unitComboW = ImGui.CalcTextSize("Gm    ").X + ImGui.GetStyle().FramePadding.X * 2 + 20f;
-            ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - unitComboW - ImGui.GetStyle().ItemSpacing.X);
-            ImGui.DragFloat3("##kmoffset", ref _pendingOffset, 1f, 0f, 0f);
-            ImGui.SameLine();
-            ImGui.SetNextItemWidth(unitComboW);
-            ImGui.Combo("##kmunit", ref _pendingOffsetScaleIndex, OffsetScaleLabels, OffsetScaleLabels.Length);
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar(); // CellPadding
-
+        ConsoleUi.Gap();
+        ConsoleUi.Drag3Row("Offset", "km-offset", ref _pendingOffset, 0f, 0f, 1f, 2, tip: "From the target's centre, in the unit below.");
+        ConsoleUi.ChoiceRow("Unit", "km-unit", OffsetScaleLabels, ref _pendingOffsetScaleIndex);
         double scale = OffsetScaleFactors[_pendingOffsetScaleIndex];
-        double3 computedOffset = new(_pendingOffset.X * scale, _pendingOffset.Y * scale, _pendingOffset.Z * scale);
-        ImGui.TextDisabled($"= ({computedOffset.X:G5}, {computedOffset.Y:G5}, {computedOffset.Z:G5}) m");
 
-        ImGui.Spacing();
-
-        if ((IOrbiter)selectedSource == selectedTarget)
+        // Resting on a body's surface (planets, moons and, since KSA 5638, orbiting stars).
+        if (target is not Vehicle && !same)
         {
-            ImGui.TextColored(new float4(1f, 0.4f, 0.4f, 1f), "Source and target must differ.");
+            double distance = target.MeanRadius + source.MeanRadius;
+            float along = (float)(distance / scale);
+            ConsoleUi.BeginWideRow("Touching along");
+            float width = ConsoleUi.ButtonColumn(3);
+            if (ConsoleUi.Button("+X", width, id: "km-surface-x")) _pendingOffset = new float3(along, 0f, 0f);
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("+Y", width, id: "km-surface-y")) _pendingOffset = new float3(0f, along, 0f);
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("+Z", width, id: "km-surface-z")) _pendingOffset = new float3(0f, 0f, along);
+            ConsoleUi.EndWideRow($"Surfaces touch at {FormatKm(distance)}: {FormatKm(target.MeanRadius)} + {FormatKm(source.MeanRadius)}.");
         }
-        else
-        {
-            if (_weldError != null)
-                ImGui.TextColored(new float4(1f, 0.4f, 0.4f, 1f), _weldError);
 
-            if (ImGui.Button(" Create Weld ##kmweld"))
-                InitiateWeld(selectedSource, selectedTarget, computedOffset);
-        }
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("CREATE WELD", ConsoleUi.FullWidth, ConsoleButton.Primary, "km-create", !same))
+            InitiateWeld(source, target, new double3(_pendingOffset.X * scale, _pendingOffset.Y * scale, _pendingOffset.Z * scale));
+        ConsoleUi.Message(same ? "Source and target must differ." : _weldError, true);
     }
 
     private void RenderWeldSection(CelestialWeldEntry weld, int i, ref CelestialWeldEntry? toRemove)
     {
-        ImGui.PushID(i);
+        if (!ConsoleUi.Fold(weld.Source.Id, "km-weld", defaultOpen: true, "to " + weld.Target.Id, first: i == 0)) return;
 
-        string header = $"Weld {i + 1}: {weld.Source.Id} \u2192 {weld.Target.Id}##km_weld_{i}";
-        if (!ImGui.CollapsingHeader(header, ImGuiTreeNodeFlags.DefaultOpen))
+        if (!_weldEditState.TryGetValue(i, out var edit))
+            edit = (InUnit(weld.Offset, OffsetScaleFactors[1]), 1);
+        var (proxy, unit) = edit;
+        bool onBody = weld.Target is not Vehicle;
+        if (!_weldSurfaceState.TryGetValue(i, out var surface))
         {
-            ImGui.PopID();
-            return;
+            var (lon, lat) = OffsetToLonLat(weld.Offset);
+            surface = (lon, lat, 0f, false);
         }
 
-        // Garry's Torch bordered child window pattern
-        var wpadX = ImGui.GetStyle().WindowPadding.X;
-        float childW = ImGui.GetContentRegionAvail().X + wpadX * 2;
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() - wpadX);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(20f, 10f));
-        ImGui.BeginChild($"km_child_{i}", new float2(childW, 0),
-            ImGuiChildFlags.Borders | ImGuiChildFlags.AutoResizeY | ImGuiChildFlags.AlwaysUseWindowPadding,
-            ImGuiWindowFlags.NoScrollbar);
-        ImGui.PopStyleVar(); // WindowPadding
-
-        // Info row
-        string parentName = weld.Source.Parent?.Id ?? "unknown";
-        ImGui.TextDisabled($"Source parent: {parentName}");
-
-        // Ensure edit state exists
-        if (!_weldEditState.ContainsKey(i))
+        ConsoleUi.Readout("Orbits", weld.Source.Parent?.Id ?? "unknown");
+        bool wasOnSurface = surface.surfaceMode;
+        if (onBody)
         {
-            int si = 1;
-            double sf = OffsetScaleFactors[si];
-            _weldEditState[i] = (
-                new float3((float)(weld.Offset.X / sf), (float)(weld.Offset.Y / sf), (float)(weld.Offset.Z / sf)),
-                si
-            );
+            int placement = wasOnSurface ? 1 : 0;
+            if (ConsoleUi.ChoiceRow("Place by", "km-placement", PlacementNames, ref placement,
+                    "Surface holds it on the target's surface at a longitude and latitude."))
+                surface.surfaceMode = placement == 1;
         }
 
-        var (proxy, scaleIdx) = _weldEditState[i];
-        bool targetIsBody = weld.Target is not Vehicle;
-
-        if (targetIsBody && !_weldSurfaceState.ContainsKey(i))
+        if (onBody && surface.surfaceMode)
         {
-            var (initLon, initLat) = OffsetToLonLat(weld.Offset);
-            _weldSurfaceState[i] = (initLon, initLat, 0f, false);
-        }
-
-        bool surfMode = targetIsBody && _weldSurfaceState.ContainsKey(i) && _weldSurfaceState[i].surfaceMode;
-        bool newSurfMode = surfMode;
-
-        // Offset controls section using 2-column table
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##km_weld_tbl_{i}", 2, tableFlags))
-        {
-            ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            if (targetIsBody)
+            double distance = weld.Target.MeanRadius + weld.Source.MeanRadius;
+            if (!wasOnSurface)
             {
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Surface Mode");
-                ImGui.TableNextColumn();
-                ImGui.Checkbox($"##km_surf_chk_{i}", ref newSurfMode);
-                ImGui.SetItemTooltip("Lock source to the surface of the target body (planet, moon or star) using longitude/latitude.");
+                (surface.lon, surface.lat) = OffsetToLonLat(weld.Offset);
+                surface.radialKm = 0f;
             }
-
-            if (!newSurfMode)
+            bool changed = !wasOnSurface;
+            changed |= ConsoleUi.DragRow("Longitude", "km-lon", ref surface.lon, -360f, 360f, 0.3f, 1, " deg");
+            changed |= ConsoleUi.DragRow("Latitude", "km-lat", ref surface.lat, -360f, 360f, 0.3f, 1, " deg");
+            changed |= ConsoleUi.DragRow("Altitude", "km-alt", ref surface.radialKm, 0f, 0f, 1f, 1, " km",
+                $"0 means the surfaces touch, at {FormatKm(distance)}.");
+            if (changed)
             {
-                // Unit selector row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Unit");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                if (ImGui.Combo($"##km_wunit_{i}", ref scaleIdx, OffsetScaleLabels, OffsetScaleLabels.Length))
-                {
-                    double newSf = OffsetScaleFactors[scaleIdx];
-                    proxy = new float3((float)(weld.Offset.X / newSf), (float)(weld.Offset.Y / newSf), (float)(weld.Offset.Z / newSf));
-                }
-
-                // Offset DragFloat3 row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Offset (x/y/z)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                if (ImGui.DragFloat3($"##km_woffset_{i}", ref proxy, 1f, 0f, 0f))
-                {
-                    double sf = OffsetScaleFactors[scaleIdx];
-                    weld.Offset = new double3(proxy.X * sf, proxy.Y * sf, proxy.Z * sf);
-                }
-            }
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar(); // CellPadding
-
-        if (targetIsBody && newSurfMode)
-        {
-            double targetRadius = weld.Target.MeanRadius;
-            double dist = targetRadius + weld.Source.MeanRadius;
-
-            float curLon = _weldSurfaceState.ContainsKey(i) ? _weldSurfaceState[i].lon : 0f;
-            float curLat = _weldSurfaceState.ContainsKey(i) ? _weldSurfaceState[i].lat : 0f;
-            float curRadialKm = _weldSurfaceState.ContainsKey(i) ? _weldSurfaceState[i].radialKm : 0f;
-
-            if (!surfMode)
-            {
-                var (initLon2, initLat2) = OffsetToLonLat(weld.Offset);
-                curLon = initLon2; curLat = initLat2; curRadialKm = 0f;
-            }
-
-            ImGui.TextDisabled($"Surface dist: {FormatKm(dist)}");
-            ImGui.TextDisabled($"  (target r: {FormatKm(targetRadius)} + source r: {FormatKm(weld.Source.MeanRadius)})");
-
-            bool lonChanged = false, latChanged = false, radChanged = false;
-            ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-            if (ImGui.BeginTable($"##km_surf_tbl_{i}", 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX))
-            {
-                ImGui.TableSetupColumn("##lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-                ImGui.TableSetupColumn("##widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Longitude (\u00b0)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                lonChanged = ImGui.DragFloat($"##km_lon_{i}", ref curLon, 0.3f, -360f, 360f, "%.1f");
-
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Latitude (\u00b0)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                latChanged = ImGui.DragFloat($"##km_lat_{i}", ref curLat, 0.3f, -360f, 360f, "%.1f");
-
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Altitude (km)");
-                ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-                radChanged = ImGui.DragFloat($"##km_alt_{i}", ref curRadialKm, 1f, -float.MaxValue, float.MaxValue, "%.1f");
-
-                ImGui.EndTable();
-            }
-            ImGui.PopStyleVar(); // CellPadding
-
-            if (lonChanged || latChanged || radChanged || !surfMode)
-            {
-                double actualDist = dist + curRadialKm * 1_000.0;
-                double lonRad = curLon * Math.PI / 180.0;
-                double latRad = curLat * Math.PI / 180.0;
+                double actual = distance + surface.radialKm * 1_000.0;
+                double lonRad = surface.lon * Math.PI / 180.0, latRad = surface.lat * Math.PI / 180.0;
                 weld.Offset = new double3(
-                    actualDist * Math.Cos(latRad) * Math.Cos(lonRad),
-                    actualDist * Math.Cos(latRad) * Math.Sin(lonRad),
-                    actualDist * Math.Sin(latRad)
-                );
-                double sf2 = OffsetScaleFactors[scaleIdx];
-                proxy = new float3((float)(weld.Offset.X / sf2), (float)(weld.Offset.Y / sf2), (float)(weld.Offset.Z / sf2));
+                    actual * Math.Cos(latRad) * Math.Cos(lonRad),
+                    actual * Math.Cos(latRad) * Math.Sin(lonRad),
+                    actual * Math.Sin(latRad));
+                proxy = InUnit(weld.Offset, OffsetScaleFactors[unit]);
             }
-
-            _weldSurfaceState[i] = (curLon, curLat, curRadialKm, true);
         }
-        else if (targetIsBody)
+        else
         {
-            _weldSurfaceState[i] = (
-                _weldSurfaceState.ContainsKey(i) ? _weldSurfaceState[i].lon : 0f,
-                _weldSurfaceState.ContainsKey(i) ? _weldSurfaceState[i].lat : 0f,
-                _weldSurfaceState.ContainsKey(i) ? _weldSurfaceState[i].radialKm : 0f,
-                false
-            );
+            if (ConsoleUi.ChoiceRow("Unit", "km-weld-unit", OffsetScaleLabels, ref unit))
+                proxy = InUnit(weld.Offset, OffsetScaleFactors[unit]);
+            if (ConsoleUi.Drag3Row("Offset", "km-weld-offset", ref proxy, 0f, 0f, 1f, 2))
+            {
+                double factor = OffsetScaleFactors[unit];
+                weld.Offset = new double3(proxy.X * factor, proxy.Y * factor, proxy.Z * factor);
+            }
         }
+        _weldEditState[i] = (proxy, unit);
+        if (onBody) _weldSurfaceState[i] = surface;
 
-        _weldEditState[i] = (proxy, scaleIdx);
-
-        ImGui.TextDisabled($"= ({weld.Offset.X:G5}, {weld.Offset.Y:G5}, {weld.Offset.Z:G5}) m");
-
-        ImGui.Spacing();
-
-        // Unweld button styled as destructive
-        ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32((float4)KSAColor.Xkcd.Scarlet));
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32((float4)KSAColor.Xkcd.PaleGrey));
-        if (ImGui.Button($" Unweld ##km_{i}"))
-            toRemove = weld;
-        ImGui.PopStyleColor();
-        ImGui.PopStyleColor();
-
-        ImGui.Spacing();
-        ImGui.EndChild();
-
-        ImGui.PopID();
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("UNWELD", ConsoleUi.ButtonColumn(2), ConsoleButton.Danger, "km-unweld",
+                tip: "It returns to its own orbit.")) toRemove = weld;
     }
+
+    private static float3 InUnit(double3 offset, double factor) =>
+        new((float)(offset.X / factor), (float)(offset.Y / factor), (float)(offset.Z / factor));
 
     public void Dispose()
     {

@@ -5,6 +5,7 @@ using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.BlinkyLib;
 
@@ -35,10 +36,10 @@ public sealed partial class BlinkySubmod : ISubmod
     private string _enginePartId = "CorePropulsionA_Prefab_EngineA3";
     private int _configLayoutIndex = 0; // 0=Flat, 1=Cylinder
     private int _enginePresetIndex = 1;
-    private readonly ImInputString _engineFilter = new(128);
+    private readonly ConsoleFilterCombo _enginePicker = new("blinky-engine");
 
     // Vehicle selection for grid creation
-    private readonly ImInputString _vehicleFilter = new(128);
+    private readonly ConsoleFilterCombo _vehiclePicker = new("blinky-vessel");
     private int _selectedVehicleIndex = -1;
 
     // Deferred action runner
@@ -83,98 +84,53 @@ public sealed partial class BlinkySubmod : ISubmod
             _deferredTimer = delaySeconds;
     }
 
-    //  Main Render 
+    //  Panel
+
+    private static readonly string[] Layouts = { "FLAT", "CYLINDER" };
 
     public void RenderContent()
     {
-        RenderMenuBar();
-
-        SubmodUI.BeginContentArea("##bk_content");
-
         RenderCreateSection();
 
-        //  Separator with dynamic counts 
         var grids = BlinkyGridManager.Grids;
-        int vehicleCount = grids.Count > 0
-            ? grids.Values.Select(s => s.VehicleId).Distinct().Count()
-            : 0;
-        ImGui.Spacing();
-        ImGui.SeparatorText($"blinky grids ( {vehicleCount} vehicle(s), {grids.Count} grid(s) )");
-
-        //  Non-LCD engine warning for controlled vehicle 
+        ConsoleUi.Section("Grids");
         RenderNonLcdEngineWarning();
-
-        //  Ignition / throttle warning for controlled vehicle 
         RenderIgnitionWarning();
 
-        //  Render engine meshes checkbox 
         bool renderEngines = BlinkyPatchState.RenderPixelParts;
-        if (ImGui.Checkbox("Render engine meshes", ref renderEngines))
+        if (ConsoleUi.CheckboxRow("Show engine meshes", "blinky-engine-meshes", ref renderEngines,
+                "Off hides the pixels' engine parts, which is much faster. The grid still lights."))
             BlinkyPatchState.RenderPixelParts = renderEngines;
-        ImGui.SameLine(0, 4);
-        ImGui.TextDisabled("(?)");
-        ImGui.SetItemTooltip("Disable for a significant performance boost.\nEngine part meshes are expensive to render — hiding them\nkeeps the pixel grid functional without the GPU cost.");
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("SCAN VESSELS FOR GRIDS", ConsoleUi.ButtonColumn(2), id: "blinky-scan")) DoGlobalScan();
 
-        ImGui.Spacing();
-
-        //  Per-grid sections (all vehicles) 
+        if (grids.Count == 0)
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Hint("No grids yet.");
+        }
         foreach (var gs in grids.Values.ToList())
             RenderGridSection(gs);
-
-        SubmodUI.EndContentArea();
     }
 
-    //  Menu Bar 
-
-    private void RenderMenuBar()
+    private static bool HasGrid(Vehicle vehicle)
     {
-        if (!ImGui.BeginMenuBar()) return;
-
-        if (ImGui.BeginMenu("Debug"))
-        {
-            if (ImGui.MenuItem("Scan for blinky grids"))
-                DoGlobalScan();
-            ImGui.EndMenu();
-        }
-
-        ImGui.EndMenuBar();
+        foreach (var gs in BlinkyGridManager.Grids.Values)
+            if (gs.VehicleId == vehicle.Id) return true;
+        return false;
     }
-
-    //  Non-LCD Engine Warning 
 
     private void RenderNonLcdEngineWarning()
     {
         var vehicle = VehicleProvider.GetControlledVehicle();
-        if (vehicle == null) return;
+        if (vehicle == null || !HasGrid(vehicle) || !NonLcdEngineCache.AnyActive(vehicle)) return;
 
-        // Only check vehicles that have at least one registered blinky grid
-        bool hasGrid = false;
-        foreach (var gs in BlinkyGridManager.Grids.Values)
-        {
-            if (gs.VehicleId == vehicle.Id) { hasGrid = true; break; }
-        }
-        if (!hasGrid) return;
-
-        if (!NonLcdEngineCache.AnyActive(vehicle)) return;
-
-        ImGui.TextColored(KSAColor.Xkcd.CandyPink, $"Vehicle '{vehicle.Id}' has non-LCD engines active");
-        ImGui.SameLine(0, 4);
-        ImGui.TextDisabled("(?)");
-        ImGui.SetItemTooltip($"Typically you don't want any non-LCD engines active\n\nThese will cause the craft to rotate\n\nUnless that's what you want...");
-
-        ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32(KSAColor.Xkcd.BloodOrange));
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32(KSAColor.Xkcd.PaleGrey));
-
-        if (ImGui.SmallButton(" Deactivate ##nonlcd"))
+        ConsoleUi.Warning($"{vehicle.Id} has other engines active. They will push or turn it when the grid lights.");
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("DEACTIVATE THEM", ConsoleUi.ButtonColumn(2), ConsoleButton.Primary, "blinky-deactivate"))
             NonLcdEngineCache.DeactivateAll(vehicle);
-
-        ImGui.PopStyleColor();
-        ImGui.PopStyleColor();
-
-        ImGui.Spacing();
+        ConsoleUi.Gap();
     }
-
-    //  Ignition Warning 
 
     /// <summary>
     /// Pixels are lit by activating real engines, so nothing shows unless the vehicle is
@@ -184,291 +140,91 @@ public sealed partial class BlinkySubmod : ISubmod
     private void RenderIgnitionWarning()
     {
         var vehicle = VehicleProvider.GetControlledVehicle();
-        if (vehicle == null) return;
-
-        bool hasGrid = false;
-        foreach (var gs in BlinkyGridManager.Grids.Values)
-        {
-            if (gs.VehicleId == vehicle.Id) { hasGrid = true; break; }
-        }
-        if (!hasGrid) return;
+        if (vehicle == null || !HasGrid(vehicle)) return;
 
         bool ignited = vehicle.IsSet(VehicleEngine.MainIgnite, false);
         float throttle = vehicle.GetManualThrottle();
         bool autoBurn = vehicle.FlightComputer.BurnMode == FlightComputerBurnMode.Auto;
-
         if (ignited && throttle > 0f && !autoBurn) return;
 
-        string reason = autoBurn
-            ? "burn mode is Auto, which clears ignition every frame"
-            : !ignited ? "the vehicle is not ignited" : "the throttle is at zero";
-
-        ImGui.TextColored(KSAColor.Xkcd.CandyPink, $"Pixels cannot light — {reason}");
-        ImGui.SameLine(0, 4);
-        ImGui.TextDisabled("(?)");
-        ImGui.SetItemTooltip("Each pixel is a real engine.\nIt only fires while the vehicle is ignited and the throttle is above zero.");
-
+        ConsoleUi.Warning(autoBurn ? "Pixels cannot light: burn mode is Auto."
+            : !ignited ? "Pixels cannot light: the vessel is not ignited."
+            : "Pixels cannot light: the throttle is at zero.");
+        ConsoleUi.Gap();
         if (!ignited && !autoBurn)
         {
-            ImGui.SameLine(0, 8);
-            if (ImGui.SmallButton(" Ignite ##bk_ignite"))
+            if (ConsoleUi.Button("IGNITE", ConsoleUi.ButtonColumn(2), ConsoleButton.Primary, "blinky-ignite"))
                 vehicle.SetEnum(VehicleEngine.MainIgnite);
+            ConsoleUi.Gap();
         }
-
-        ImGui.Spacing();
     }
-
-    //  Create Section 
 
     private void RenderCreateSection()
     {
-        if (!ImGui.CollapsingHeader("Create Blinky Grid (?)", ImGuiTreeNodeFlags.DefaultOpen))
-            return;
-        ImGui.SetItemTooltip("Build a dynamic NxN grid of engine parts on a vehicle.\nEach pixel is an a/b engine pair for net zero thrust.\nUse patterns or the RPC API to control individual pixels.");
+        ConsoleUi.Section("New grid", first: true);
+        var vehicles = VehicleProvider.GetAllVehicles();
+        if (_vehiclePicker.Row("Vessel", vehicles, static v => v.Id, _selectedVehicleIndex, out int vehicle, "Select a vessel..."))
+            _selectedVehicleIndex = vehicle;
+        ConsoleUi.TextRow("Name", "blinky-name", _newGridName, hint: "letters, digits and hyphens");
+        ConsoleUi.DragIntRow("Columns", "blinky-cols", ref _configCols, 1, 256, 0.2f);
+        ConsoleUi.DragIntRow("Rows", "blinky-rows", ref _configRows, 1, 256, 0.2f);
+        ConsoleUi.ChoiceRow("Shape", "blinky-layout", Layouts, ref _configLayoutIndex);
 
-        // ---- Grid parameters table (4 even columns) ----
-        var tableFlags = ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##blinky_params", 4, tableFlags))
+        ConsoleUi.Gap();
+        if (_enginePicker.Row("Pixel engine", EnginePresets, _enginePresetIndex, out int engine))
         {
-            // Row: Columns / Rows
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Columns");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragInt("##bk_cols", ref _configCols, 0.5f, 1, 256);
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Rows");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragInt("##bk_rows", ref _configRows, 0.5f, 1, 256);
-
-            // Row: Spacing / Engine Scale
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Spacing (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##bk_space", ref _configSpacing, 0.01f, 0.0f, 100.0f);
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Engine Scale");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##bk_scale", ref _configEngineScale, 0.001f, 0.001f, 1.0f);
-
-            // Row: Position X / Y / Z
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Offset: x,y,z");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##bk_ox", ref _configOffsetX, 0.1f);
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##bk_oy", ref _configOffsetY, 0.1f);
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##bk_oz", ref _configOffsetZ, 0.1f);
-
-            ImGui.EndTable();
+            _enginePresetIndex = engine;
+            _enginePartId = EnginePresets[engine];
         }
-        ImGui.PopStyleVar(); // CellPadding
+        ConsoleUi.DragRow("Pixel size", "blinky-scale", ref _configEngineScale, 0.001f, 1f, 0.001f, 3, " x");
+        ConsoleUi.DragRow("Spacing", "blinky-spacing", ref _configSpacing, 0f, 100f, 0.01f, 2, " m");
+        ConsoleUi.Drag3Row("Offset", "blinky-offset", ref _configOffsetX, ref _configOffsetY, ref _configOffsetZ, 0f, 0f, 0.1f, 1, " m");
 
-        // ---- Layout radio buttons (outside table) ----
-        if (ImGui.RadioButton("Flat##bk", _configLayoutIndex == 0)) _configLayoutIndex = 0;
-        ImGui.SameLine();
-        if (ImGui.RadioButton("Cylinder##bk", _configLayoutIndex == 1)) _configLayoutIndex = 1;
-
-        // ---- Engine / Vehicle / Grid Name table (2 columns: 1/4 label, 3/4 widget) ----
-        var table2Flags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##blinky_select", 2, table2Flags))
-        {
-            ImGui.TableSetupColumn("##bk_lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##bk_widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            // Row: Engine
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Engine");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); RenderEngineCombo();
-
-            // Row: Vehicle
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Vehicle");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); RenderVehicleCombo();
-
-            // Row: Grid Name
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Grid Name");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.InputText("##bk_gridname", _newGridName);
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar(); // CellPadding
-
-        // ---- Create button + total parts ----
-        if (ImGui.Button(" Create ##bk"))
-            DoBuildGrid();
-        ImGui.SameLine(0, 12);
+        ConsoleUi.Gap();
         int totalParts = _configCols * _configRows * 2;
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text($"Total parts: {totalParts}");
-        ImGui.SameLine(0, 4);
-        ImGui.TextDisabled("(?)");
-        ImGui.SetItemTooltip($"{_configCols} cols \u00d7 {_configRows} rows \u00d7 2 = {totalParts} parts.\nEach pixel has an a/b engine pair that thrust in\nopposite directions to have net zero force.");
-
-        ImGui.Spacing();
-
-        // Status message
-        if (!string.IsNullOrEmpty(_createMessage))
-        {
-            var msgColor = _createMessageIsError
-                ? new float4(1f, 0.3f, 0.3f, 1f)
-                : new float4(0.4f, 1f, 0.4f, 1f);
-            ImGui.TextColored(msgColor, _createMessage);
-        }
+        if (ConsoleUi.Button($"CREATE ({totalParts:N0} PARTS)", ConsoleUi.FullWidth, ConsoleButton.Primary, "blinky-create",
+                tip: "Each pixel is two engines that thrust against each other, so the grid does not push the vessel."))
+            DoBuildGrid();
+        ConsoleUi.Message(_createMessage, _createMessageIsError);
     }
-
-    //  Per-Grid Section 
 
     private void RenderGridSection(GridState gs)
     {
         var vehicleId = gs.VehicleId;
         var gridName = gs.GridName;
-        var gridId = $"{vehicleId}_{gridName}";
-        
-
-        if (!ImGui.CollapsingHeader($"LCD Grid: '{gridName}' on '{vehicleId}##grid_{gridId}'"))
-            return;
-
-        var wpadX = ImGui.GetStyle().WindowPadding.X;
-        float childW = ImGui.GetContentRegionAvail().X + wpadX * 2;
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() - wpadX);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(20f, 10f));
-        ImGui.BeginChild($"child_{gridId}", new float2(childW, 0), ImGuiChildFlags.Borders | ImGuiChildFlags.AutoResizeY | ImGuiChildFlags.AlwaysUseWindowPadding, ImGuiWindowFlags.NoScrollbar);
-        ImGui.PopStyleVar(); // WindowPadding
-
-        // Info table
-        var tableFlags = ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##gridinfo_{gridId}", 4, tableFlags))
+        var grid = gs.BlinkyGrid.Grid;
+        ImGui.PushID($"{vehicleId}_{gridName}");
+        if (ConsoleUi.Fold(gridName, "blinky-grid", defaultOpen: true, note: $"{vehicleId}, {grid.Cols} x {grid.Rows}"))
         {
-
-            // Name
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Name");
-            ImGui.TableNextColumn(); ImGui.Text(gridName);
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Rows");
-            ImGui.TableNextColumn(); ImGui.Text($"{gs.BlinkyGrid.Grid.Rows}");
-
-            // Layout + Size
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Discovery");
-            ImGui.TableNextColumn(); ImGui.Text(gs.BlinkyGrid.IsOwned ? "Owned" : "Scanned");
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Columns");
-            ImGui.TableNextColumn(); ImGui.Text($"{gs.BlinkyGrid.Grid.Cols}");
-
-            // Status
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Status");
-            ImGui.TableNextColumn();
             if (_pendingDestroy.Contains((vehicleId, gridName)))
-                ImGui.TextColored(new float4(1f, 0.8f, 0.2f, 1f), "Destroying...");
-            else
-                ImGui.TextDisabled("Ready");
-            ImGui.TableNextColumn(); // skip
-            ImGui.TableNextColumn(); // skip
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar(); // CellPadding
-
-        // Pattern buttons
-        if (ImGui.Button($" Off ##{gridId}"))
-            BlinkyGridManager.TurnOff(vehicleId, gridName);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" All ##{gridId}"))
-            BlinkyGridManager.ApplyPattern(vehicleId, gridName, PixelPatterns.AllOn);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" Rows ##{gridId}"))
-            BlinkyGridManager.ApplyPattern(vehicleId, gridName, PixelPatterns.AlternatingRows);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" Columns ##{gridId}"))
-            BlinkyGridManager.ApplyPattern(vehicleId, gridName, PixelPatterns.AlternatingCols);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" Checkers ##{gridId}"))
-            BlinkyGridManager.ApplyPattern(vehicleId, gridName, PixelPatterns.Checkerboard);
-
-        ImGui.Spacing();
-
-        // Destroy button (red border)
-        ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32(KSAColor.Xkcd.Scarlet));
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32(KSAColor.Xkcd.PaleGrey));
-
-        if (ImGui.Button($"Destroy##{gridId}"))
-            ScheduleDestroy(gs);
-
-        ImGui.PopStyleColor();
-        ImGui.PopStyleColor();
-
-        ImGui.SameLine(0, 12);
-        if (ImGui.Button($"Diagnose##{gridId}"))
-            DiagnoseGrid(gs);
-
-        ImGui.SameLine(0, 12);
-        if (ImGui.Button($"Repair Feed##{gridId}"))
-            RepairGridFeed(gs);
-        ImGui.SameLine(0, 4);
-        ImGui.TextDisabled("(?)");
-        ImGui.SetItemTooltip("Re-wire this grid's engines into the vehicle's propellant network.\nNeeded for grids found by scanning, or built before the feed-wiring fix.\nWithout a declared feed connection an engine can never light.");
-        
-        ImGui.Spacing();
-        ImGui.Spacing();
-
-        ImGui.EndChild();
-    }
-
-    //  Engine Combo 
-
-    private void RenderEngineCombo()
-    {
-        if (!ImGui.BeginCombo("##bk_engine", _enginePartId))
-            return;
-
-        if (ImGui.IsWindowAppearing())
-        {
-            ImGui.SetKeyboardFocusHere();
-            _engineFilter.Clear();
-        }
-        ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##bk_engine_filter", "filter..."u8, _engineFilter);
-        string engineFilterText = _engineFilter.ToString().Trim();
-        for (int i = 0; i < EnginePresets.Length; i++)
-        {
-            if (engineFilterText.Length > 0 && !EnginePresets[i].Contains(engineFilterText, StringComparison.OrdinalIgnoreCase)) continue;
-            bool sel = _enginePresetIndex == i;
-            if (ImGui.Selectable(EnginePresets[i], sel))
             {
-                _enginePresetIndex = i;
-                _enginePartId = EnginePresets[i];
+                ConsoleUi.Warning("Removing its parts...");
+                ConsoleUi.Gap();
             }
-            if (sel) ImGui.SetItemDefaultFocus();
+
+            float width = ConsoleUi.ButtonColumn(5);
+            if (ConsoleUi.Button("OFF", width)) BlinkyGridManager.TurnOff(vehicleId, gridName);
+            PatternButton("ALL", PixelPatterns.AllOn);
+            PatternButton("ROWS", PixelPatterns.AlternatingRows);
+            PatternButton("COLUMNS", PixelPatterns.AlternatingCols);
+            PatternButton("CHECKERS", PixelPatterns.Checkerboard);
+            ConsoleUi.Gap();
+
+            width = ConsoleUi.ButtonColumn(3);
+            if (ConsoleUi.Button("REPAIR FEED", width, tip: "Connects the pixels to the vessel's propellant again. Try it on a scanned grid that stays dark."))
+                RepairGridFeed(gs);
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("LOG DIAGNOSIS", width, tip: "Writes why its pixels light or stay dark to the game log.")) DiagnoseGrid(gs);
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("DESTROY", width, ConsoleButton.Danger)) ScheduleDestroy(gs);
+
+            void PatternButton(string label, Func<(int row, int col), bool> pattern)
+            {
+                ConsoleUi.SameLine();
+                if (ConsoleUi.Button(label, width)) BlinkyGridManager.ApplyPattern(vehicleId, gridName, pattern);
+            }
         }
-        ImGui.EndCombo();
-    }
-
-    //  Vehicle Combo 
-
-    private void RenderVehicleCombo()
-    {
-        var vehicles = VehicleProvider.GetAllVehicles();
-        string preview = _selectedVehicleIndex >= 0 && _selectedVehicleIndex < vehicles.Count
-            ? vehicles[_selectedVehicleIndex].Id
-            : "Select...";
-
-        if (!ImGui.BeginCombo("##bk_vehicle", preview))
-            return;
-
-        if (ImGui.IsWindowAppearing())
-        {
-            ImGui.SetKeyboardFocusHere();
-            _vehicleFilter.Clear();
-        }
-        ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##bk_vehicle_filter", "filter..."u8, _vehicleFilter);
-        string vehicleFilterText = _vehicleFilter.ToString().Trim();
-        for (int i = 0; i < vehicles.Count; i++)
-        {
-            var vid = vehicles[i].Id;
-            if (vehicleFilterText.Length > 0 && !vid.Contains(vehicleFilterText, StringComparison.OrdinalIgnoreCase)) continue;
-            bool sel = _selectedVehicleIndex == i;
-            if (ImGui.Selectable(vid + "##bkv", sel))
-                _selectedVehicleIndex = i;
-            if (sel) ImGui.SetItemDefaultFocus();
-        }
-        ImGui.EndCombo();
+        ImGui.PopID();
     }
 
     /// <summary>Returns the vehicle selected in the vehicle combo, or null.</summary>

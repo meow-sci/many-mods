@@ -64,7 +64,7 @@ public sealed partial class ZippoSubmod : ISaveParticipantSource
     {
         StopAllDisco(); _animationManager.Clear(); LightController.ResetTemplateChanges();
         _originalColors.Clear(); _vehicles.Clear(); ClearLightParts(); _disco = new();
-        _vehicleComboIdx = 0; _vehicleComboItems = new[] { "(none)" };
+        
     }
 
     private static void ValidateLights(ZippoSaveState state)

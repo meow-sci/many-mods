@@ -41,9 +41,7 @@ public sealed partial class SaveYourselfSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##save_yourself_content");
         RenderAutoSavePanel();
-        SubmodUI.EndContentArea();
     }
 
     public void Dispose()

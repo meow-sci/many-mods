@@ -6,6 +6,7 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
 using MeowSci.KsaAbstractions.Persistence;
+using MeowSci.Ui;
 
 namespace MeowSci.WarPaintLib;
 
@@ -17,14 +18,13 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 
     private readonly WarPaintService _service = WarPaintService.Shared;
     private readonly PaintPresetEditor _editor = new(WarPaintService.Shared);
-    private readonly ImInputString _presetFilter = new(128);
+    private readonly ConsoleFilterCombo _presetPicker = new("wp-preset");
+    private readonly ConsoleDialog _dialog = new("wp-dialog", SubmodWindow.Signature);
     private readonly ImInputString _presetName = new(512);
     private readonly HashSet<KittenEva> _applySelection = new();
     private readonly ImInputString _materialFilter = new(256);
     private float4 _brushColor = float4.One;
-    private string? _dialogError;
     private int _sceneRevision;
-    private bool _closeDialogs;
     private long _nextMaterialDiscoveryAt;
     private string? _lastPreviewError;
 
@@ -53,12 +53,10 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
             _editor.Clear();
             _applySelection.Clear();
             _presetName.Clear();
-            _presetFilter.Clear();
             _materialFilter.Clear();
             _brushColor = float4.One;
-            _dialogError = null;
             _lastPreviewError = null;
-            _closeDialogs = true;
+            _dialog.Close();
             _nextMaterialDiscoveryAt = 0;
         }
         _applySelection.RemoveWhere(k => k.IsDisposed || !ReferenceEquals(VehicleProvider.FindVehicle(k.Id), k));
@@ -74,23 +72,13 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##wp_content");
-        try
-        {
-            RenderPresets();
-            ImGui.Spacing();
-            RenderPresetColors();
-            ImGui.Spacing();
-            RenderVisorControl();
-            ImGui.Spacing();
-            RenderActivePaints();
-            RenderNewPresetDialog();
-            RenderDeletePresetDialog();
-            RenderApplyDialog();
-            _closeDialogs = false;
-        }
-        finally { SubmodUI.EndContentArea(); }
+        RenderPresets();
+        RenderPresetColors();
+        RenderActivePaints();
+        RenderVisorControl();
     }
+
+    public void RenderFloatingWindows() => _dialog.Render();
 
     public void Dispose()
     {
@@ -125,10 +113,10 @@ public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 
     private static void RenderVisorControl()
     {
-        ImGui.SeparatorText("Kitten Visors"u8);
+        ConsoleUi.Section("Visors");
         bool showGlass = !KittenVisorPatches.Hidden;
         ImGui.BeginDisabled(!KittenVisorPatches.IsApplied);
-        if (ImGui.Checkbox("Show visor glass (global setting)##wp_visor"u8, ref showGlass))
+        if (ConsoleUi.CheckboxRow("Show visor glass", "wp-visor", ref showGlass, "For every kitten."))
             KittenVisorPatches.Hidden = !showGlass;
         ImGui.EndDisabled();
     }

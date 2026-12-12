@@ -4,20 +4,21 @@ using System.Linq;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.ByoMusicLib;
 
 public sealed partial class ByoMusicSubmod : ISubmod
 {
-    private readonly LibraryFileBrowser _browser = new(SoundLibrary.Files, "byo_music", "Import sound — OGG, WAV, MP3");
-    private readonly ImInputString _soundFilter = new(128), _vesselFilter = new(128);
+    private readonly LibraryFileBrowser _browser = new(SoundLibrary.Files, "byo_music", "IMPORT SOUND") { ConsoleSignature = SubmodWindow.Signature };
+    private readonly ConsoleFilterCombo _soundPicker = new("byo-sound"), _vesselPicker = new("byo-vessel");
     private readonly List<VesselSound> _sounds = new();
     private string[] _files = Array.Empty<string>();
     private string? _file, _targetId;
     private bool _repeat;
     private float _gap, _volume = .5f, _range = 1000;
     private double _scanTimer;
-    private string _status = "Import a sound, choose a vessel, then Play.";
+    private string _status = "";
     public string Name => "BYO Music";
     public string Tooltip => "Attach imported sounds to vessels in 3D, with repeat and gaps.";
     public void Initialize() => _files = SoundLibrary.Files.Scan();
@@ -36,82 +37,75 @@ public sealed partial class ByoMusicSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##byo_music");
-        if (ImGui.Button("Import sound…##byo")) _browser.Open();
-        ImGui.SameLine();
-        if (ImGui.Button("Refresh library##byo")) _files = SoundLibrary.Files.Scan();
-        ImGui.TextDisabled(SoundLibrary.Files.DirectoryPath);
-        if (ImGui.BeginCombo("Sound##byo", _file ?? "Choose a sound"))
-        {
-            ImGui.InputTextWithHint("##byo_sound_filter", "Filter sounds…"u8, _soundFilter);
-            foreach (string file in _files)
-                if (file.Contains(_soundFilter.ToString().Trim(), StringComparison.OrdinalIgnoreCase) &&
-                    ImGui.Selectable(file, file == _file)) _file = file;
-            if (_files.Length == 0) ImGui.TextDisabled("Import an OGG, WAV or MP3 to begin.");
-            ImGui.EndCombo();
-        }
-        var vehicles = VehicleProvider.GetAllVehicles().Where(v => !v.IsDisposed).ToList();
+        ConsoleUi.Section("Play a sound", first: true);
+        int selected = _file == null ? -1 : Array.IndexOf(_files, _file);
+        if (_soundPicker.Row("Sound", _files, selected, out int sound, _files.Length == 0 ? "Import one first" : "Choose a sound..."))
+            _file = _files[sound];
         _targetId ??= VehicleProvider.GetControlledVehicle()?.Id;
-        if (ImGui.BeginCombo("Vessel##byo", _targetId ?? "Choose a vessel"))
-        {
-            ImGui.InputTextWithHint("##byo_vessel_filter", "Filter vessels…"u8, _vesselFilter);
-            foreach (var vehicle in vehicles)
-                if (vehicle.Id.Contains(_vesselFilter.ToString().Trim(), StringComparison.OrdinalIgnoreCase) &&
-                    ImGui.Selectable(vehicle.Id, vehicle.Id == _targetId)) _targetId = vehicle.Id;
-            ImGui.EndCombo();
-        }
-        ImGui.Checkbox("Repeat##byo", ref _repeat);
+        if (_vesselPicker.VehicleRow("Vessel", _targetId, out var picked, tip: "The sound comes from this vessel, also in space and in time warp."))
+            _targetId = picked!.Id;
+        ConsoleUi.PercentRow("Volume", "byo-volume", ref _volume, "Of the game's sound effects volume.");
+        ConsoleUi.DragRow("Heard within", "byo-range", ref _range, 1, 100000, 10, 0, " m");
+        ConsoleUi.CheckboxRow("Repeat", "byo-repeat", ref _repeat);
         ImGui.BeginDisabled(!_repeat);
-        ImGui.DragFloat("Gap between plays (s)##byo", ref _gap, .1f, 0, 3600);
+        ConsoleUi.DragRow("Pause between plays", "byo-gap", ref _gap, 0, 3600, .1f, 1, " s");
         ImGui.EndDisabled();
-        ImGui.DragFloat("Volume##byo", ref _volume, .01f, 0, 1);
-        ImGui.DragFloat("Audible range (m)##byo", ref _range, 10, 1, 100000);
-        ImGui.TextWrapped("Sound follows this vessel relative to the audio camera and uses the game's SFX volume. A zero gap repeats continuously. Plays in real time, including in space and time warp.");
-        var target = vehicles.FirstOrDefault(v => v.Id == _targetId);
-        ImGui.BeginDisabled(target == null || _file == null || !_files.Contains(_file));
-        if (ImGui.Button("Play on vessel##byo") && target != null && _file != null)
+
+        ConsoleUi.Gap();
+        var target = VehicleProvider.GetAllVehicles().FirstOrDefault(v => !v.IsDisposed && v.Id == _targetId);
+        bool ready = target != null && _file != null && _files.Contains(_file);
+        if (ConsoleUi.Button("PLAY ON VESSEL", ConsoleUi.FullWidth, ConsoleButton.Primary, "byo-play", ready))
         {
             try
             {
                 // Replaying the same file on the same vessel replaces it rather than doubling gain.
                 foreach (var old in _sounds.Where(s => s.Target == target && s.FileName == _file)) old.Stop();
                 _sounds.RemoveAll(s => s.Target == target && s.FileName == _file);
-                _sounds.Add(new(target, _file, _repeat, _gap, _volume, _range));
-                _status = $"Loading {_file} on {target.Id}…";
+                _sounds.Add(new(target!, _file!, _repeat, _gap, _volume, _range));
+                _status = $"Loading {_file} on {target!.Id}...";
             }
             catch (Exception ex) { _status = ex.Message; Console.WriteLine($"byo-music: {ex}"); }
         }
-        ImGui.EndDisabled();
-        ImGui.TextWrapped(_status);
-        if (_sounds.Count > 0)
+        float width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("IMPORT SOUND...", width, id: "byo-import", tip: "OGG, WAV or MP3.")) _browser.Open();
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("REFRESH LIBRARY", width, id: "byo-refresh", tip: SoundLibrary.Files.DirectoryPath)) _files = SoundLibrary.Files.Scan();
+        if (_status.Length > 0)
         {
-            ImGui.SeparatorText("Vessel sounds"u8);
-            if (ImGui.Button("Stop all##byo")) foreach (var sound in _sounds) sound.Stop();
-            ImGui.SameLine();
-            if (ImGui.Button("Clear stopped##byo")) _sounds.RemoveAll(s => s.Finished);
-            for (int i = 0; i < _sounds.Count; i++) RenderSound(_sounds[i], i);
+            ConsoleUi.Gap();
+            ConsoleUi.Hint(_status);
         }
-        SubmodUI.EndContentArea();
+
+        if (_sounds.Count == 0) return;
+        ConsoleUi.Section("On vessels");
+        width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("STOP ALL", width, ConsoleButton.Danger, "byo-stop-all")) foreach (var playing in _sounds) playing.Stop();
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("CLEAR STOPPED", width, id: "byo-clear")) _sounds.RemoveAll(s => s.Finished);
+        for (int i = 0; i < _sounds.Count; i++) RenderSound(_sounds[i], i);
     }
 
     private static void RenderSound(VesselSound sound, int index)
     {
         ImGui.PushID(index);
-        ImGui.Text($"{sound.FileName} → {sound.Target.Id}");
-        ImGui.TextWrapped(sound.Status);
-        ImGui.BeginDisabled(sound.Finished);
-        if (ImGui.SmallButton(sound.Paused ? "Resume" : "Pause")) sound.Paused = !sound.Paused;
-        ImGui.SameLine();
-        if (ImGui.SmallButton("Stop"u8)) sound.Stop();
-        ImGui.SameLine();
-        ImGui.Checkbox("Repeat"u8, ref sound.Repeat);
-        ImGui.DragFloat("Gap (s)"u8, ref sound.GapSeconds, .1f, 0, 3600);
-        ImGui.DragFloat("Volume"u8, ref sound.Volume, .01f, 0, 1);
-        ImGui.DragFloat("Range (m)"u8, ref sound.RangeMetres, 10, 1, 100000);
-        ImGui.EndDisabled();
-        ImGui.Separator();
+        if (ConsoleUi.Fold(sound.FileName, "byo-playing", defaultOpen: true, note: sound.Target.Id))
+        {
+            ConsoleUi.Readout("State", sound.Status);
+            ImGui.BeginDisabled(sound.Finished);
+            ConsoleUi.PercentRow("Volume", "byo-playing-volume", ref sound.Volume);
+            ConsoleUi.DragRow("Heard within", "byo-playing-range", ref sound.RangeMetres, 1, 100000, 10, 0, " m");
+            ConsoleUi.CheckboxRow("Repeat", "byo-playing-repeat", ref sound.Repeat);
+            ConsoleUi.DragRow("Pause between plays", "byo-playing-gap", ref sound.GapSeconds, 0, 3600, .1f, 1, " s");
+            ImGui.EndDisabled();
+            ConsoleUi.Gap();
+            float width = ConsoleUi.ButtonColumn(2);
+            if (ConsoleUi.Button(sound.Paused ? "RESUME" : "PAUSE", width, id: "byo-playing-pause", enabled: !sound.Finished)) sound.Paused = !sound.Paused;
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("STOP", width, ConsoleButton.Danger, "byo-playing-stop", !sound.Finished)) sound.Stop();
+        }
         ImGui.PopID();
     }
+
     public void Dispose()
     {
         foreach (var sound in _sounds) sound.Dispose();

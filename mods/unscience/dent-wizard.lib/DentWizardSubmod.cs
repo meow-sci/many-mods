@@ -12,7 +12,6 @@ public sealed partial class DentWizardSubmod : ISubmod, ISaveParticipant
 {
     public string Name => "Dent Wizard";
     public string Tooltip => "Fire any vessel or EVA kitten from the camera at a clicked target, matching its orbital velocity.";
-    private readonly ImInputString _filter = new(128);
     private Vehicle? _source;
     private float _speed = 5f;
     private bool _armed;
@@ -110,7 +109,6 @@ public sealed partial class DentWizardSubmod : ISubmod, ISaveParticipant
         _speed = 5f;
         _status = null;
         _error = false;
-        _filter.Clear();
     }
     public Action PrepareRestore(JsonElement state, SaveRestoreContext context) => () => { };
 }

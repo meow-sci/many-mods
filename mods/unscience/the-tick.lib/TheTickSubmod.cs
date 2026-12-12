@@ -19,9 +19,7 @@ public sealed partial class TheTickSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##tick_content");
         RenderProtectionPanel();
-        SubmodUI.EndContentArea();
     }
 
     public void Dispose()

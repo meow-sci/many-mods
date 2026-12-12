@@ -80,6 +80,8 @@ internal static partial class AgentCommands
             ["initialized"] = mod.IsInitialized,
             ["disposed"] = mod.IsDisposed,
             ["windowVisible"] = mod.WindowVisible,
+            ["page"] = mod.Toolbox?.Selected,
+            ["touring"] = mod.Toolbox?.Touring ?? false,
             ["submodCount"] = mod.Submods.Count,
             ["updateErrors"] = updateErrors,
             ["renderErrors"] = renderErrors,
@@ -100,16 +102,21 @@ internal static partial class AgentCommands
     }
 
     [AgentCommand("unscience.window",
-        Summary = "Opens or closes the Unscience Toolbox window as F11 does, and shows, expands or collapses every submod's panel as its View menu and Expand/Collapse items do, so the next frames render every panel against the live game. Returns unscience.state.",
-        Params = ["visible:bool - open or close the window", "showAll:bool - View > Show All (true) or Hide All (false)",
-            "expand:bool - Expand every panel", "collapse:bool - Collapse every panel",
+        Summary = "Opens or closes the Unscience Toolbox window as F11 does, opens a feature's page as a click in its list does, shows or hides every feature in the list, and tours every listed page (one a frame), so each panel renders against the live game. Returns unscience.state (page: the open page, touring: the tour is still running).",
+        Params = ["visible:bool - open or close the window", "page:string - open this feature's page (start of its name), or Toolbox for the window's own page",
+            "showAll:bool - Toolbox page > Show all (true) or Hide all (false)",
+            "tour:bool - draw every listed page for one frame, then the open one again",
             "clearErrors:bool - forget the caught errors and panel counts first"])]
     internal static string Window(string parameters)
     {
         var args = Parse(parameters);
         var mod = RequireMod();
+        var toolbox = mod.Toolbox ?? throw new InvalidOperationException("the Toolbox window is not there");
         if (Bool(args, "clearErrors") == true) mod.ClearErrors();
-        mod.SetWindow(Bool(args, "visible"), Bool(args, "showAll"), Bool(args, "expand") == true, Bool(args, "collapse") == true);
+        if (Bool(args, "showAll") is { } all) toolbox.ShowAll(all);
+        if (Text(args, "page") is { } page) toolbox.Select(page);
+        if (Bool(args, "visible") is { } visible) mod.SetWindow(visible);
+        if (Bool(args, "tour") == true) toolbox.Tour();
         return State();
     }
 

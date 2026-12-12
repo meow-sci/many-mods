@@ -45,7 +45,7 @@ public sealed partial class GraffitiSubmod
 
         if (Program.EditorFlag)
         {
-            Disarm("Placement cancelled — decals are a flight-scene feature.");
+            Disarm("Placement cancelled: decals cannot be placed in the vehicle editor.");
             return;
         }
         if (ImGui.IsKeyPressed(ImGuiKey.Escape))

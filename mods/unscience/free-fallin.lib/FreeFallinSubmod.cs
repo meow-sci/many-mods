@@ -2,6 +2,7 @@ using System;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.FreeFallinLib;
 
@@ -33,134 +34,75 @@ public sealed partial class FreeFallinSubmod : ISubmod
 
     public void Update(double dt) { }
 
+    private static readonly string[] TextureModes = { "STOCK", "PANELS", "WHOLE CANOPY", "CENTRE" };
+    private static readonly string[] TextureModeHints =
+    {
+        "The stock pattern, tinted.",
+        "The picture repeats on every panel.",
+        "One picture across the whole canopy.",
+        "The picture in the middle of each stock panel pattern.",
+    };
+    private readonly ConsoleFilterCombo _texturePicker = new("fallin-texture");
+
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##free_fallin_content");
-        ImGui.TextWrapped("One material is applied to every deployed canopy, including parachutes that deploy later. " +
-                          "Tint multiplies the stock or custom albedo while preserving the canopy's cloth normal map.");
-        ImGui.Spacing();
+        ConsoleUi.Section("Canopy", first: true);
+        ConsoleUi.ChoiceRow("Pattern", "fallin-mode", TextureModes, ref _textureMode);
+        bool stock = _textureMode == (int)CanopyTextureMode.Stock;
+        ImGui.BeginDisabled(stock);
+        if (_texturePicker.Row("Picture", _textures, _selectedTexture, out int picked,
+                _textures.Length == 0 ? "Import a PNG first" : "Select a picture..."))
+            _selectedTexture = picked;
+        ImGui.EndDisabled();
+        if (_textureMode == (int)CanopyTextureMode.CenterDecal)
+            ConsoleUi.DragRow("Picture size", "fallin-decal-size", ref _decalScale, 0.05f, 1f, 0.01f, tip: "Of the stock pattern's size.");
+        else if (_textureMode == (int)CanopyTextureMode.FullCanopy)
+            ConsoleUi.DragRow("Rotation", "fallin-rotation", ref _fullCanopyRotation, -180f, 180f, 1f, 0, " deg");
+        ConsoleUi.Hint(TextureModeHints[_textureMode]);
 
-        RenderTextureSection();
-        ImGui.Spacing();
+        ConsoleUi.Gap();
+        var tint = new float3(_tint.X, _tint.Y, _tint.Z);
+        if (ConsoleUi.ColorRow("Tint", "fallin-tint", ref tint)) _tint = new float4(tint.X, tint.Y, tint.Z, _tint.W);
+        ConsoleUi.DragRow("Brightness", "fallin-brightness", ref _brightness, 0f, 4f, 0.01f, 2, " x");
+
+        ConsoleUi.Gap();
+        float width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("IMPORT PNG...", width, id: "fallin-import")) _browser.Open();
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("RESCAN PNGS", width, id: "fallin-rescan", tip: PngLibrary.PngsDir)) Rescan();
+
         RenderPbrSection();
-        ImGui.Spacing();
-        RenderActions();
-        SubmodUI.EndContentArea();
+
+        ConsoleUi.Section("Every parachute");
+        width = ConsoleUi.ButtonColumn(3);
+        if (ConsoleUi.Button("RESTORE STOCK", width, ConsoleButton.Danger, "fallin-restore"))
+        {
+            FreeFallinPatches.RestoreStock();
+            _message = "Stock parachute rendering restored.";
+            _messageIsError = false;
+        }
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("RESET THESE SETTINGS", width, id: "fallin-reset")) ResetControls();
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("APPLY", width, ConsoleButton.Primary, "fallin-apply", tip: "To every canopy, also the ones that open later.")) Apply();
+        ConsoleUi.Message(_message, _messageIsError);
     }
 
     public void RenderFloatingWindows() => _browser.Render(Import);
 
     public void Dispose() => FreeFallinPatches.RestoreStock();
 
-    private void RenderTextureSection()
-    {
-        ImGui.SeparatorText("Canopy appearance");
-        if (BeginForm("##ff_texture_mode"))
-        {
-            Label("Texture");
-            ImGui.RadioButton("Stock##ff_stock", ref _textureMode, (int)CanopyTextureMode.Stock);
-            ImGui.SameLine(0f, 10f);
-            ImGui.RadioButton("Replace##ff_replace", ref _textureMode, (int)CanopyTextureMode.Replace);
-            ImGui.SameLine(0f, 10f);
-            ImGui.RadioButton("Full canopy##ff_full", ref _textureMode, (int)CanopyTextureMode.FullCanopy);
-            ImGui.SameLine(0f, 10f);
-            ImGui.RadioButton("Center decal##ff_decal", ref _textureMode, (int)CanopyTextureMode.CenterDecal);
-
-            Label("PNG library");
-            ImGui.SetNextItemWidth(-1f);
-            string preview = _selectedTexture >= 0 && _selectedTexture < _textures.Length ? _textures[_selectedTexture] : "Select a PNG...";
-            if (ImGui.BeginCombo("##ff_texture", preview))
-            {
-                for (int i = 0; i < _textures.Length; i++)
-                {
-                    bool selected = i == _selectedTexture;
-                    if (ImGui.Selectable($"{_textures[i]}##ff_tex_{i}", selected)) _selectedTexture = i;
-                    if (selected) ImGui.SetItemDefaultFocus();
-                }
-                ImGui.EndCombo();
-            }
-            EndForm();
-        }
-
-        if (ImGui.Button(" Import PNG... ##ff_browse")) _browser.Open();
-        ImGui.SameLine(0f, 8f);
-        if (ImGui.Button(" Rescan PNGs ##ff_rescan")) Rescan();
-        ImGui.SameLine(0f, 10f);
-        ImGui.TextDisabled(_textures.Length == 1 ? "1 shared PNG" : $"{_textures.Length} shared PNGs");
-
-        if (BeginForm("##ff_color"))
-        {
-            Label("Tint");
-            ImGui.ColorEdit4("##ff_tint", ref _tint, ImGuiColorEditFlags.Float | ImGuiColorEditFlags.NoAlpha);
-            Label("Brightness");
-            ImGui.SetNextItemWidth(-1f);
-            ImGui.DragFloat("##ff_brightness", ref _brightness, 0.01f, 0f, 4f, "%.2fx");
-            if (_textureMode == (int)CanopyTextureMode.CenterDecal)
-            {
-                Label("Decal size");
-                ImGui.SetNextItemWidth(-1f);
-                ImGui.DragFloat("##ff_decal_scale", ref _decalScale, 0.01f, 0.05f, 1f, "%.2f");
-                ImGui.SetItemTooltip("Fraction of the stock albedo's width/height available to the centered PNG.");
-            }
-            else if (_textureMode == (int)CanopyTextureMode.FullCanopy)
-            {
-                Label("Rotation");
-                ImGui.SetNextItemWidth(-1f);
-                ImGui.DragFloat("##ff_full_rotation", ref _fullCanopyRotation, 1f, -180f, 180f, "%.0f deg");
-                ImGui.SetItemTooltip("Rotates the cohesive image around the canopy apex.");
-            }
-            EndForm();
-        }
-
-        if (_textureMode == (int)CanopyTextureMode.Stock)
-            ImGui.TextDisabled("Stock keeps the original panel pattern; tint recolors it multiplicatively.");
-        else if (_textureMode == (int)CanopyTextureMode.Replace)
-            ImGui.TextDisabled("Replace tiles the PNG through the canopy's authored panel UVs.");
-        else if (_textureMode == (int)CanopyTextureMode.FullCanopy)
-            ImGui.TextDisabled("Full canopy projects the PNG once across the complete circular canopy.");
-        else
-            ImGui.TextDisabled("Center decal alpha-composites the PNG over the stock albedo, then maps it with the cloth UVs.");
-    }
-
     private void RenderPbrSection()
     {
-        ImGui.SeparatorText("Physically based material");
-        ImGui.Checkbox("Preserve stock AO / roughness / metallic map##ff_stock_pbr", ref _useStockPbrMap);
-        ImGui.SetItemTooltip(_useStockPbrMap
-            ? "The values below multiply the stock texture channels, preserving woven/panel variation."
-            : "The values below replace the stock map with uniform physical properties.");
-
+        ConsoleUi.Section("Material");
+        ConsoleUi.CheckboxRow("Keep the stock weave", "fallin-stock-pbr", ref _useStockPbrMap,
+            "On, the values multiply the stock material. Off, they replace it with one even material.");
         float max = _useStockPbrMap ? 4f : 1f;
-        string suffix = _useStockPbrMap ? "%.2fx" : "%.2f";
-        if (BeginGrid("##ff_pbr_grid"))
-        {
-            GridDrag("Ambient occlusion", "##ff_ao", ref _ambientOcclusion, max, suffix);
-            GridDrag("Roughness", "##ff_rough", ref _roughness, max, suffix);
-            GridDrag("Metallic", "##ff_metal", ref _metallic, max, suffix);
-            ImGui.TableNextColumn(); ImGui.TableNextColumn();
-            EndGrid();
-        }
-        ImGui.TextDisabled(_useStockPbrMap
-            ? "Multipliers: 1.00 preserves the authored material. A zero stock metallic channel remains non-metallic."
-            : "Uniform mode allows truly metallic fabric; 0 = dielectric, 1 = fully metallic.");
-    }
-
-    private void RenderActions()
-    {
-        if (ImGui.Button(" Apply to All Parachutes ##ff_apply")) Apply();
-        ImGui.SameLine(0f, 8f);
-        if (ImGui.Button(" Restore Stock ##ff_restore"))
-        {
-            FreeFallinPatches.RestoreStock();
-            _message = "Stock parachute rendering restored.";
-            _messageIsError = false;
-        }
-        ImGui.SameLine(0f, 8f);
-        if (ImGui.Button(" Reset Controls ##ff_reset")) ResetControls();
-
-        ImGui.Spacing();
-        if (_messageIsError) ImGui.TextColored(new float4(1f, .3f, .3f, 1f), _message);
-        else ImGui.TextColored(new float4(.45f, .85f, .55f, 1f), _message);
+        string unit = _useStockPbrMap ? " x" : "";
+        ConsoleUi.DragRow("Ambient occlusion", "fallin-occlusion", ref _ambientOcclusion, 0f, max, .01f, 2, unit);
+        ConsoleUi.DragRow("Roughness", "fallin-roughness", ref _roughness, 0f, max, .01f, 2, unit);
+        ConsoleUi.DragRow("Metallic", "fallin-metallic", ref _metallic, 0f, max, .01f, 2, unit,
+            _useStockPbrMap ? "The stock cloth is not metal at all, so this does nothing unless the weave is off." : null);
     }
 
     /// <summary>The panel's status line.</summary>
@@ -234,26 +176,5 @@ public sealed partial class FreeFallinSubmod : ISubmod
     {
         _textureMode = 0; _tint = float4.One; _brightness = 1f; _decalScale = .45f; _fullCanopyRotation = 0f;
         _useStockPbrMap = true; _ambientOcclusion = 1f; _roughness = 1f; _metallic = 1f;
-    }
-
-    private static bool BeginForm(string id)
-    {
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable(id, 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX)) return true;
-        ImGui.PopStyleVar(); return false;
-    }
-    private static void EndForm() { ImGui.EndTable(); ImGui.PopStyleVar(); }
-    private static void Label(string text) { ImGui.TableNextRow(); ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text(text); ImGui.TableNextColumn(); }
-    private static bool BeginGrid(string id)
-    {
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable(id, 4, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX)) return true;
-        ImGui.PopStyleVar(); return false;
-    }
-    private static void EndGrid() { ImGui.EndTable(); ImGui.PopStyleVar(); }
-    private static void GridDrag(string label, string id, ref float value, float max, string format)
-    {
-        ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text(label);
-        ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f); ImGui.DragFloat(id, ref value, .01f, 0f, max, format);
     }
 }
