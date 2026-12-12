@@ -82,7 +82,7 @@ Gas Unpack(vec4 a, vec4 b)
     Gas g;
     g.rho = max(a.x, RHO_FLOOR);
     g.u = a.yzw / g.rho;
-    g.p = max((push.gamma - 1.0) * (b.x - 0.5 * g.rho * dot(g.u, g.u)), 0.02 * FreePressure());
+    g.p = max((push.gamma - 1.0) * (b.x - 0.5 * g.rho * dot(g.u, g.u)), 0.02 * FreePressure() * g.rho);
     g.s = clamp(b.y / g.rho, 0.0, 1.0);
     return g;
 }

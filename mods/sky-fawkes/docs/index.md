@@ -23,6 +23,7 @@ repository-wide docs (build, distribution, CI, releases, commits) are in [../../
 
 ## Research
 
+* [GPU-only volumetric re-entry plasma](experiments/gpu-volumetric.md) - A working spike that voxelizes the craft with KSA's AeroVoxelizer, solves the gas flow in compute and raymarches it - what it proves, what it costs, what blocks shipping it, and whether a rewrite is worth it.
 * [Entry plasma physics: a real-time model](research/entry-physics.md) - When entry plasma appears, how bright it is, its shape and colour for any atmosphere, computed cheaply from gas composition and state.
 * [Atmosphere and flight-state data](research/atmosphere-data.md) - Atmosphere and mixture data, per-vehicle flight state and equilibrium gas tables available in KSA for the entry model.
 * [KSA aero mesh deep dive](research/aero-mesh.md) - The game's aero mesh from the decompiled source - data, access, threading and frames - as read by AeroMeshExtractor.

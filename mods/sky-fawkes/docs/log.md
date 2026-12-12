@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12
+* **Add**: experiments/gpu-volumetric.md, the write-up of the GPU-only plasma spike (`skyfawkes.gpu`, off by default), with its pictures in experiments/gpu-volumetric/. It also records that colliders of unevenly scaled parts put today's plasma on discs the craft does not have.
+
 ## 2026-12-11 (console style)
 * **Update**: DESIGN.md 5.4 describes the settings window in the game's console style (MSC-SFX; EFFECT, LOOK, PREVIEW and DIAGNOSTICS tabs, fitted to each tab's height; `skyfawkes.settings tab`, `skyfawkes.state settingsUi`), and 9.1 records its in-game run. game-tests.md gains the `settings-window` scenario (seventeen now) and describes `settings-fields` clicking the recorded control points; overview.md says console style.
 
