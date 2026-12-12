@@ -1,7 +1,7 @@
 namespace SkyFawkes.Physics;
 
 /// <summary>
-/// The effect's animation clock (DESIGN 2, Motion): how far a frame moves the motion on. It runs at the speed the
+/// The effect's animation clock (DESIGN 5.2): how far a frame moves the motion on. It runs at the speed the
 /// simulation runs at, so slow motion slows the plasma and time warp quickens it, up to <see cref="MaxSpeed"/> times
 /// real time; faster warps hold it there. Paused, it stands still.
 /// </summary>

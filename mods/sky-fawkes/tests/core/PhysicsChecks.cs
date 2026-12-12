@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Numerics;
-using SkyFawkes.Geometry;
 using SkyFawkes.Gpu;
 using SkyFawkes.Physics;
 using SkyFawkes.TestSupport;
@@ -145,8 +144,8 @@ public static class PhysicsChecks
         {
             AtmosphereModel inert = AtmosphereModel.Create(label, components!);
             EntryState state = EntryModel.Evaluate(Stream(AtmosphereFixtures.Model("Earth"), 11000, 1e-3, 250), inert, inert.Staircase, 1.0, 300);
-            PlasmaFrameParams frame = default;
-            PlasmaLook look = PlasmaLookSolver.Solve(state, inert, Footprint(), Stream(AtmosphereFixtures.Model("Earth"), 11000, 1e-3, 250), 300, LookSettings.Default, ref frame);
+            PlasmaFrame frame = default;
+            PlasmaLook look = PlasmaLookSolver.Solve(state, inert, Shape(), Stream(AtmosphereFixtures.Model("Earth"), 11000, 1e-3, 250), 300, LookSettings.Default, ref frame);
             checks.Check(inert.IsEmpty && !state.HasPlasma && state.Brightness == 0 && AllFinite(state) && !look.Visible && FrameFinite(frame),
                 $"{label} composition is inert");
         }
@@ -218,22 +217,22 @@ public static class PhysicsChecks
     private static void DesignLooks(CheckRunner checks)
     {
         checks.Group("physics: DESIGN 4.5 expected looks");
-        (EntryState peak, double peakWall, PlasmaLook peakLook, PlasmaFrameParams peakFrame) = Look("earth-70km");
+        (EntryState peak, double peakWall, PlasmaLook peakLook, PlasmaFrame peakFrame) = Look("earth-70km");
         checks.Near(peak.Brightness, 0.4, 0.1, "Earth 7.5 km/s at 70 km: B about 0.4");
         checks.Check(IsPink(peak.Tint), $"Earth 70 km tint pink to orange-pink {peak.Tint}");
         checks.Near(peakWall, 1900.0, 0.08 * 1900.0, "Earth 70 km hull about 1900 K");
         checks.Check(peakLook.Visible, "Earth 70 km visible");
 
-        (EntryState onset, _, PlasmaLook onsetLook, PlasmaFrameParams onsetFrame) = Look("earth-100km-onset");
+        (EntryState onset, _, PlasmaLook onsetLook, PlasmaFrame onsetFrame) = Look("earth-100km-onset");
         checks.Near(onset.Brightness, 0.01, 0.1, "Earth 100 km onset: B about 0.01");
         checks.Check(onset.Brightness < 0.05 && onset.Brightness > 0.0 && onsetLook.Visible, "onset is faint but present");
         checks.Check(onset.Rarefaction > 0.5 && onsetFrame.StreakContrast < peakFrame.StreakContrast && onsetFrame.Raggedness < peakFrame.Raggedness,
             "onset is diffuse (rarefied, low contrast)");
 
-        (EntryState lunar, double lunarWall, _, PlasmaFrameParams lunarFrame) = Look("earth-60km-lunar");
+        (EntryState lunar, double lunarWall, _, PlasmaFrame lunarFrame) = Look("earth-60km-lunar");
         checks.Near(lunar.Brightness, 0.8, 0.1, "Earth 10.5 km/s at 60 km (lunar return): B about 0.8");
         checks.Check(lunar.Tint.Z == 1f && lunar.Tint.X >= 0.6f && lunar.Tint.Y >= 0.6f, $"lunar return lavender-white {lunar.Tint}");
-        checks.Check(Peak(lunarFrame.ShockRadiance) > Peak(peakFrame.ShockRadiance) && lunarFrame.WakeLength > peakFrame.WakeLength,
+        checks.Check(Peak(lunarFrame.ShockRadiance) > Peak(peakFrame.ShockRadiance) && lunarFrame.TrailLength > peakFrame.TrailLength,
             "lunar return brighter, longer wake than orbital entry");
         checks.Near(lunarWall, 2398.0, 0.08 * 2398.0, "lunar return hull about 2400 K");
 
@@ -249,12 +248,12 @@ public static class PhysicsChecks
         }
 
         checks.Check(dark, "Earth 2 km/s: no plasma at any altitude or size");
-        (EntryState slow, double slowWall, PlasmaLook slowLook, PlasmaFrameParams slowFrame) = Look("earth-3kms-40km");
+        (EntryState slow, double slowWall, PlasmaLook slowLook, PlasmaFrame slowFrame) = Look("earth-3kms-40km");
         checks.Check(!slow.HasPlasma && slow.Brightness == 0.0 && Peak(slowFrame.ShockRadiance) == 0f, "Earth 3 km/s at 40 km: no plasma");
         checks.Near(slowWall, 1541.0, 0.08 * 1541.0, "3 km/s at 40 km: hot-wall nose about 1540 K");
         checks.Check(slowLook.Visible && Peak(slowFrame.HullRadiance) > 0.02f && Peak(slowFrame.HullRadiance) < 0.5f && IsOrange(slowFrame.HullRadiance),
             $"3 km/s: dull-orange nose once the wall has heated {slowFrame.HullRadiance}");
-        (_, _, PlasmaLook coldLook, PlasmaFrameParams coldFrame) = Look("earth-3kms-40km", wall: 300.0);
+        (_, _, PlasmaLook coldLook, PlasmaFrame coldFrame) = Look("earth-3kms-40km", wall: 300.0);
         checks.Check(!coldLook.Visible && Peak(coldFrame.HullRadiance) < 1e-6f, "3 km/s: nothing before the wall has heated");
 
         (EntryState mars, double marsWall, _, _) = Look("mars-30km");
@@ -266,7 +265,7 @@ public static class PhysicsChecks
         checks.Near(titan.Brightness, 0.8, 0.1, "Titan 5.1 km/s: B about 0.8");
         checks.Check(IsViolet(titan.Tint), $"Titan violet (CN) {titan.Tint}");
 
-        (EntryState jupiterSlow, _, _, PlasmaFrameParams jupiterSlowFrame) = Look("jupiter-15kms");
+        (EntryState jupiterSlow, _, _, PlasmaFrame jupiterSlowFrame) = Look("jupiter-15kms");
         checks.Check(!jupiterSlow.HasPlasma && Peak(jupiterSlowFrame.ShockRadiance) == 0f, $"Jupiter 15 km/s dark (B {jupiterSlow.Brightness:F3})");
         foreach (string name in new[] { "jupiter-galileo-peak", "jupiter-galileo-190km" })
         {
@@ -484,11 +483,11 @@ public static class PhysicsChecks
     {
         evaluations++;
         EntryState state = EntryModel.Evaluate(stream, model, model.Staircase, noseRadius, wall);
-        PlasmaFrameParams frame = default;
-        PlasmaLook look = PlasmaLookSolver.Solve(state, model, Footprint(), stream, wall, new LookSettings((float)noseRadius, (float)wall, (float)noseRadius, (float)wall), ref frame);
+        PlasmaFrame frame = default;
+        PlasmaLook look = PlasmaLookSolver.Solve(state, model, Shape(), stream, wall, new LookSettings((float)noseRadius, (float)wall, (float)noseRadius, (float)wall), ref frame);
         double steady = EntryModel.SteadyWallTemperature(stream, model, model.Staircase, noseRadius);
         return AllFinite(state) && FrameFinite(frame) && float.IsFinite(look.ScrollRate) && float.IsFinite(look.LightIntensity) &&
-               Finite(look.LightColor) && double.IsFinite(steady) && double.IsFinite(PlasmaLookSolver.NoseRadius(Footprint((float)noseRadius, (float)wall)));
+               Finite(look.LightColor) && double.IsFinite(steady) && double.IsFinite(PlasmaLookSolver.NoseRadius(Shape((float)noseRadius, (float)wall)));
     }
 
     // ---------------------------------------------------------------------------------------------------------
@@ -559,20 +558,21 @@ public static class PhysicsChecks
     // ---------------------------------------------------------------------------------------------------------
 
     /// <summary>The advanced look settings (DESIGN 5.3): what each does to the frame, and that at 1 nothing moves.</summary>
-    private static void AdvancedLook(CheckRunner checks, FlowFootprint footprint, FreeStream stream, Vector3 pink)
+    private static void AdvancedLook(CheckRunner checks, CraftShape shape, FreeStream stream, Vector3 pink)
     {
         EntryState state = State(0.5, pink);
-        (PlasmaLook own, PlasmaFrameParams frame) = Solve(state, footprint, stream, 2500, LookSettings.Default);
-        (PlasmaLook ones, PlasmaFrameParams explicitOnes) = Solve(state, footprint, stream, 2500,
-            new LookSettings(1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f));
+        (PlasmaLook own, PlasmaFrame frame) = Solve(state, shape, stream, 2500, LookSettings.Default);
+        (PlasmaLook ones, PlasmaFrame explicitOnes) = Solve(state, shape, stream, 2500,
+            new LookSettings(1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f));
         checks.Check(own == ones && frame.ShockRadiance == explicitOnes.ShockRadiance && frame.WakeRadiance == explicitOnes.WakeRadiance
-                     && frame.StreakContrast == explicitOnes.StreakContrast && frame.Standoff == explicitOnes.Standoff,
+                     && frame.StreakContrast == explicitOnes.StreakContrast && frame.Standoff == explicitOnes.Standoff
+                     && frame.TrailLength == explicitOnes.TrailLength && frame.StreamerLength == explicitOnes.StreamerLength,
             "every advanced setting at 1 is the default look");
-        checks.Check(frame.TrailBrightness == 1f && frame.ShockThickness == 1f && frame.SparkBrightness == 1f && frame.SparkLength == 1f && frame.SparkSize == 1f,
+        checks.Check(frame.TrailBrightness == 1f && frame.ShockBrightness == 1f && frame.StreamerBrightness == 1f && frame.SparkBrightness == 1f && frame.SparkLength == 1f && frame.SparkSize == 1f,
             "at the defaults the frame's look multipliers are 1");
 
         Vector3 luma = new(0.2126f, 0.7152f, 0.0722f);
-        (PlasmaLook grey, PlasmaFrameParams greyFrame) = Solve(state, footprint, stream, 2500, LookSettings.Default with { Saturation = 0f });
+        (PlasmaLook grey, PlasmaFrame greyFrame) = Solve(state, shape, stream, 2500, LookSettings.Default with { Saturation = 0f });
         Vector3 s = greyFrame.ShockRadiance;
         checks.Check(MathF.Abs(s.X - s.Y) < 1e-4f * s.X && MathF.Abs(s.Y - s.Z) < 1e-4f * s.X
                      && MathF.Abs(Vector3.Dot(s, luma) - Vector3.Dot(frame.ShockRadiance, luma)) < 1e-4f * Vector3.Dot(frame.ShockRadiance, luma),
@@ -582,44 +582,71 @@ public static class PhysicsChecks
             "saturation 0: a grey wake at the same luminance");
         checks.Check(Close(grey.LightColor, Vector3.One) && grey.LightIntensity == own.LightIntensity,
             "saturation 0: a white light at the same level");
-        (PlasmaLook vivid, PlasmaFrameParams vividFrame) = Solve(state, footprint, stream, 2500, LookSettings.Default with { Saturation = 2f });
+        (PlasmaLook vivid, PlasmaFrame vividFrame) = Solve(state, shape, stream, 2500, LookSettings.Default with { Saturation = 2f });
         Vector3 v = vividFrame.ShockRadiance / Peak(vividFrame.ShockRadiance);
         Vector3 o = frame.ShockRadiance / Peak(frame.ShockRadiance);
         checks.Check(MathF.Min(v.Y, v.Z) < MathF.Min(o.Y, o.Z) && v.X == 1f && vivid.LightIntensity == own.LightIntensity
                      && v.X >= 0f && v.Y >= 0f && v.Z >= 0f,
             $"saturation 2: further from grey ({o} to {v}), no channel below 0, the light's level kept");
-        checks.Check(Solve(state, footprint, stream, 2500, LookSettings.Default with { Saturation = 9f }).Frame.ShockRadiance
-                     == Solve(state, footprint, stream, 2500, LookSettings.Default with { Saturation = 3f }).Frame.ShockRadiance
-                     && Solve(state, footprint, stream, 2500, LookSettings.Default with { Saturation = float.NaN }).Frame.ShockRadiance == frame.ShockRadiance,
+        checks.Check(Solve(state, shape, stream, 2500, LookSettings.Default with { Saturation = 9f }).Frame.ShockRadiance
+                     == Solve(state, shape, stream, 2500, LookSettings.Default with { Saturation = 3f }).Frame.ShockRadiance
+                     && Solve(state, shape, stream, 2500, LookSettings.Default with { Saturation = float.NaN }).Frame.ShockRadiance == frame.ShockRadiance,
             "saturation is held to 0..3, and not finite it is 1");
         checks.Check(PlasmaLookSolver.Saturated(pink, 1f) == pink, "saturation 1 returns the colour as it is");
 
-        (_, PlasmaFrameParams trail) = Solve(state, footprint, stream, 2500, LookSettings.Default with { TrailBrightness = 2.5f, ShockThickness = 1.5f });
-        checks.Check(trail.TrailBrightness == 2.5f && trail.WakeRadiance == frame.WakeRadiance && trail.ShockThickness == 1.5f && trail.Standoff == frame.Standoff,
-            "trail brightness and shock thickness go to the frame for the push builder; the wake colour and the standoff stay");
-        checks.Check(Solve(state, footprint, stream, 2500, LookSettings.Default with { ShockThickness = 0.1f }).Frame.ShockThickness == 0.5f
-                     && Solve(state, footprint, stream, 2500, LookSettings.Default with { ShockThickness = 7f }).Frame.ShockThickness == 2f,
-            "shock thickness is held to 0.5..2");
+        (_, PlasmaFrame parts) = Solve(state, shape, stream, 2500, LookSettings.Default with { ShockBrightness = 1.5f, TrailBrightness = 2.5f, StreamerBrightness = 3f });
+        checks.Check(parts.ShockBrightness == 1.5f && parts.TrailBrightness == 2.5f && parts.StreamerBrightness == 3f
+                     && parts.ShockRadiance == frame.ShockRadiance && parts.WakeRadiance == frame.WakeRadiance && parts.Standoff == frame.Standoff,
+            "shock, trail and streamer brightness go to the frame for the renderer; the radiances and the standoff stay");
+        (_, PlasmaFrame most) = Solve(state, shape, stream, 2500, LookSettings.Default with { ShockBrightness = 40f, TrailBrightness = -1f, StreamerBrightness = float.NaN });
+        checks.Check(most.ShockBrightness == LookSettings.MaxMultiplier && most.TrailBrightness == 0f && most.StreamerBrightness == 1f,
+            "they are held to 0..10, and not finite they are 1");
+        (_, PlasmaFrame dense) = Solve(state, shape, stream, 2500, LookSettings.Default with { FrontOpacity = 4f, TrailOpacity = 0f });
+        (_, PlasmaFrame odd) = Solve(state, shape, stream, 2500, LookSettings.Default with { FrontOpacity = 99f, TrailOpacity = float.NaN });
+        checks.Check(frame.FrontOpacity == 1f && frame.TrailOpacity == 1f && dense.FrontOpacity == 4f && dense.TrailOpacity == 0f
+                     && odd.FrontOpacity == LookSettings.MaxOpacity && odd.TrailOpacity == 1f
+                     && dense.ShockRadiance == frame.ShockRadiance && dense.WakeRadiance == frame.WakeRadiance,
+            $"the opacities go to the frame, held to 0..{LookSettings.MaxOpacity}, and leave the light as it is");
+        (_, PlasmaFrame far) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerLength = 2f });
+        (_, PlasmaFrame tooFar) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerLength = 99f });
+        checks.Check(far.StreamerLength == 2f * frame.StreamerLength && far.TrailLength == frame.TrailLength
+                     && tooFar.StreamerLength == LookSettings.MaxMultiplier * frame.StreamerLength
+                     && Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerLength = 0f }).Frame.StreamerLength == 0f,
+            "streamer length scales the streamers alone, held to 0..10");
+        (_, PlasmaFrame thick) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 2f, StreamerTaper = 3f, StreamerVariation = 2f, PlumeGlow = 3f });
+        (_, PlasmaFrame wild) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 0f, StreamerTaper = float.NaN, StreamerVariation = 99f, PlumeGlow = -1f });
+        checks.Check(frame.StreamerWidth == 1f && frame.StreamerTaper == 1f && thick.StreamerWidth == 2f && thick.StreamerTaper == 3f
+                     && frame.StreamerVariation == 1f && thick.StreamerVariation == 2f && wild.StreamerVariation == LookSettings.MaxStreamerVariation
+                     && frame.PlumeGlow == 1f && thick.PlumeGlow == 3f && wild.PlumeGlow == 0f
+                     && wild.StreamerWidth == LookSettings.MinStreamerWidth && wild.StreamerTaper == 1f,
+            "the streamers' width and taper go to the frame, held to their ranges");
+        checks.Check(PlasmaLookSolver.StreamerSlots(72, 1f) == 72 && PlasmaLookSolver.StreamerSlots(72, 0.5f) == 36
+                     && PlasmaLookSolver.StreamerSlots(72, float.NaN) == 72 && PlasmaLookSolver.StreamerSlots(72, 1f, 0.5f) == 144
+                     && PlasmaLookSolver.StreamerSlots(96, 4f, 0.3f) == LookTuning.SurfacePoints && PlasmaLookSolver.StreamerSlots(0, 4f) == 0,
+            "streamers: the quality's number times the setting, more for a long craft side-on, at most one a path");
+        checks.Check(new PlasmaFrame { BodyRadius = 2f, MajorRadius = 2f }.Slenderness == 1f && new PlasmaFrame { BodyRadius = 1f, MajorRadius = 2f }.Slenderness == 0.5f
+                     && new PlasmaFrame { BodyRadius = 1f, MajorRadius = 100f }.Slenderness == 0.3f && new PlasmaFrame().Slenderness == 1f,
+            "slenderness: 1 for a round craft, less for a long one, never under 0.3");
 
         float contrast = frame.StreakContrast;
-        checks.Check(Solve(state, footprint, stream, 2500, LookSettings.Default with { Streakiness = 0f }).Frame.StreakContrast == 0f
-                     && MathF.Abs(Solve(state, footprint, stream, 2500, LookSettings.Default with { Streakiness = 0.5f }).Frame.StreakContrast - 0.5f * contrast) < 1e-6f
-                     && Solve(state, footprint, stream, 2500, LookSettings.Default with { Streakiness = 2f }).Frame.StreakContrast == 1f
-                     && MathF.Abs(Solve(state, footprint, stream, 2500, LookSettings.Default with { Streakiness = 1.5f }).Frame.StreakContrast - (contrast + 1f) / 2f) < 1e-6f,
+        checks.Check(Solve(state, shape, stream, 2500, LookSettings.Default with { Streakiness = 0f }).Frame.StreakContrast == 0f
+                     && MathF.Abs(Solve(state, shape, stream, 2500, LookSettings.Default with { Streakiness = 0.5f }).Frame.StreakContrast - 0.5f * contrast) < 1e-6f
+                     && Solve(state, shape, stream, 2500, LookSettings.Default with { Streakiness = 2f }).Frame.StreakContrast == 1f
+                     && MathF.Abs(Solve(state, shape, stream, 2500, LookSettings.Default with { Streakiness = 1.5f }).Frame.StreakContrast - (contrast + 1f) / 2f) < 1e-6f,
             $"streakiness 0, 0.5, 1.5 and 2: no contrast, half the air's ({contrast:F3}), halfway to full, full");
         checks.Check(PlasmaLookSolver.Streaky(0.3f, 1f) == 0.3f && PlasmaLookSolver.Streaky(0.9f, 5f) == 1f && PlasmaLookSolver.Streaky(0.9f, float.NaN) == 0.9f,
             "streakiness 1 is the air's contrast; it is held to 0..2, and not finite it is 1");
 
-        (PlasmaLook fast, _) = Solve(state, footprint, stream, 2500, LookSettings.Default with { FlowSpeed = 2f, LightStrength = 3f });
+        (PlasmaLook fast, _) = Solve(state, shape, stream, 2500, LookSettings.Default with { FlowSpeed = 2f, LightStrength = 3f });
         checks.Check(fast.ScrollRate == own.ScrollRate * 2f && fast.LightIntensity == own.LightIntensity * 3f,
             "flow speed scales the streaming speed, light strength the light");
-        (PlasmaLook still, _) = Solve(state, footprint, stream, 2500, LookSettings.Default with { FlowSpeed = 0f, LightStrength = 0f });
-        (PlasmaLook capped, _) = Solve(state, footprint, stream, 2500, LookSettings.Default with { FlowSpeed = 9f, LightStrength = 25f });
+        (PlasmaLook still, _) = Solve(state, shape, stream, 2500, LookSettings.Default with { FlowSpeed = 0f, LightStrength = 0f });
+        (PlasmaLook capped, _) = Solve(state, shape, stream, 2500, LookSettings.Default with { FlowSpeed = 9f, LightStrength = 25f });
         checks.Check(still.ScrollRate == 0f && still.LightIntensity == 0f && still.Visible
                      && capped.ScrollRate == own.ScrollRate * 4f && capped.LightIntensity == own.LightIntensity * 10f,
             "flow speed 0 stops the motion and light strength 0 the light, the plasma still drawn; held to 4 and 10");
 
-        (_, PlasmaFrameParams sparks) = Solve(state, footprint, stream, 2500, LookSettings.Default with { SparkBrightness = 2f, SparkLength = 30f, SparkSize = float.NaN });
+        (_, PlasmaFrame sparks) = Solve(state, shape, stream, 2500, LookSettings.Default with { SparkBrightness = 2f, SparkLength = 30f, SparkSize = float.NaN });
         checks.Check(sparks.SparkBrightness == 2f && sparks.SparkLength == 10f && sparks.SparkSize == 1f && sparks.SparkRate == frame.SparkRate,
             "the spark settings go to the frame, held to 0..10 (not finite: 1), and leave the spark rate alone");
     }
@@ -627,14 +654,14 @@ public static class PhysicsChecks
     private static void LookMapping(CheckRunner checks)
     {
         checks.Group("physics: look mapping (DESIGN 4.4)");
-        FlowFootprint footprint = Footprint();
+        CraftShape shape = Shape();
         FreeStream stream = AtmosphereFixtures.Flight("earth-70km").Stream;
         AtmosphereModel earth = AtmosphereFixtures.Model("Earth");
         Vector3 pink = new(1f, 0.22f, 0.32f);
 
         foreach ((double b, double expected) in new[] { (0.1, 0.757), (0.42, 4.24), (0.8, 9.18) })
         {
-            (PlasmaLook look, PlasmaFrameParams frame) = Solve(State(b, pink), footprint, stream, 300, LookSettings.Default);
+            (PlasmaLook look, PlasmaFrame frame) = Solve(State(b, pink), shape, stream, 300, LookSettings.Default);
             checks.Near(Peak(frame.ShockRadiance), expected, 0.03 * expected, $"shock radiance magnitude at B {b}");
             checks.Near(Peak(frame.WakeRadiance), 16.0 / 12.0 * Peak(frame.ShockRadiance), 1e-4 * expected, $"wake radiance 16 B^1.2 at B {b}");
             checks.Near(look.LightIntensity, Peak(frame.ShockRadiance), 1e-6, $"light follows shock radiance at B {b}");
@@ -643,38 +670,38 @@ public static class PhysicsChecks
         }
 
         // The onset stays visible: just above the threshold the shock already draws about 0.02.
-        checks.Near(Peak(Solve(State(0.012, pink), footprint, stream, 300, LookSettings.Default).Frame.ShockRadiance), 12 * Math.Pow(0.012, 1.2), 1e-4, "onset B 0.012 draws 0.059");
-        checks.Near(Peak(Solve(State(0.005, pink), footprint, stream, 300, LookSettings.Default).Frame.ShockRadiance), 12 * Math.Pow(0.005, 1.2), 1e-4, "B 0.005 draws 0.021");
-        checks.Check(Peak(Solve(State(0.003, pink), footprint, stream, 300, LookSettings.Default).Frame.ShockRadiance) == 0f, "nothing below the visibility threshold");
+        checks.Near(Peak(Solve(State(0.012, pink), shape, stream, 300, LookSettings.Default).Frame.ShockRadiance), 12 * Math.Pow(0.012, 1.2), 1e-4, "onset B 0.012 draws 0.059");
+        checks.Near(Peak(Solve(State(0.005, pink), shape, stream, 300, LookSettings.Default).Frame.ShockRadiance), 12 * Math.Pow(0.005, 1.2), 1e-4, "B 0.005 draws 0.021");
+        checks.Check(Peak(Solve(State(0.003, pink), shape, stream, 300, LookSettings.Default).Frame.ShockRadiance) == 0f, "nothing below the visibility threshold");
         float previousLevel = 0f;
         bool rising = true;
         for (double b = 0.0; b <= 1.0; b += 0.001)
         {
-            float level = Peak(Solve(State(b, pink), footprint, stream, 300, LookSettings.Default).Frame.ShockRadiance);
+            float level = Peak(Solve(State(b, pink), shape, stream, 300, LookSettings.Default).Frame.ShockRadiance);
             rising &= level >= previousLevel;
             previousLevel = level;
         }
 
         checks.Check(rising, "shock radiance never falls as B rises");
 
-        (_, PlasmaFrameParams doubled) = Solve(State(0.42, pink), footprint, stream, 300, new LookSettings(2f, 1f, 1f));
+        (_, PlasmaFrame doubled) = Solve(State(0.42, pink), shape, stream, 300, new LookSettings(2f, 1f, 1f));
         checks.Near(Peak(doubled.ShockRadiance), 2 * 4.24, 0.1, "intensity setting scales the shock radiance");
 
         // Wake colour lies between the shock tint and the afterglow; soot pulls it orange as the wall heats.
-        (_, PlasmaFrameParams coolWake) = Solve(State(0.5, new Vector3(0.2f, 0.45f, 1f)), footprint, stream, 300, LookSettings.Default, earth);
-        (_, PlasmaFrameParams hotWake) = Solve(State(0.5, new Vector3(0.2f, 0.45f, 1f)), footprint, stream, 3000, LookSettings.Default, earth);
+        (_, PlasmaFrame coolWake) = Solve(State(0.5, new Vector3(0.2f, 0.45f, 1f)), shape, stream, 300, LookSettings.Default, earth);
+        (_, PlasmaFrame hotWake) = Solve(State(0.5, new Vector3(0.2f, 0.45f, 1f)), shape, stream, 3000, LookSettings.Default, earth);
         Vector3 cool = coolWake.WakeRadiance / Peak(coolWake.WakeRadiance);
         Vector3 hot = hotWake.WakeRadiance / Peak(hotWake.WakeRadiance);
         checks.Check(cool.X > 0.2f && cool.X <= 1f, $"wake mixes the blue shock with the orange air afterglow {cool}");
         checks.Check(hot.X / hot.Z > cool.X / cool.Z, "soot term turns the wake more orange on a hot wall");
 
         // Standoff floor, cap and the rule in between.
-        float reference = footprint.BodyRadius;
-        (_, PlasmaFrameParams thin) = Solve(State(0.4, pink, standoff: 1e-6, meanFreePath: 1e-9), footprint, stream, 300, LookSettings.Default);
+        float reference = shape.BodyRadius;
+        (_, PlasmaFrame thin) = Solve(State(0.4, pink, standoff: 1e-6, meanFreePath: 1e-9), shape, stream, 300, LookSettings.Default);
         checks.Near(thin.Standoff, 0.07 * reference, 1e-6, "standoff floor 0.07 R_ref");
-        (_, PlasmaFrameParams thick) = Solve(State(0.4, pink, standoff: 0.1, meanFreePath: 50.0), footprint, stream, 300, LookSettings.Default);
+        (_, PlasmaFrame thick) = Solve(State(0.4, pink, standoff: 0.1, meanFreePath: 50.0), shape, stream, 300, LookSettings.Default);
         checks.Near(thick.Standoff, 0.6 * reference, 1e-6, "standoff cap 0.6 R_ref");
-        (_, PlasmaFrameParams middle) = Solve(State(0.4, pink, standoff: 0.1, meanFreePath: 0.01), footprint, stream, 300, LookSettings.Default);
+        (_, PlasmaFrame middle) = Solve(State(0.4, pink, standoff: 0.1, meanFreePath: 0.01), shape, stream, 300, LookSettings.Default);
         checks.Near(middle.Standoff, 2.5 * 0.1 + 3 * 0.01, 1e-6, "standoff 2.5 delta + 3 lambda");
 
         // Wake length rule.
@@ -683,31 +710,22 @@ public static class PhysicsChecks
             foreach (float trail in new[] { 0f, 1f, 2.5f })
             {
                 FreeStream fast = stream with { Speed = speed };
-                (_, PlasmaFrameParams frame) = Solve(State(0.5, pink), footprint, fast, 300, new LookSettings(1f, trail, 1f));
-                double expected = footprint.MajorRadius * footprint.WakeScale * (6 + 34 * 0.5) * boost * trail;
-                checks.Near(frame.WakeLength, expected, 1e-4 * Math.Max(expected, 1), $"wake length at {speed / 1000} km/s, trail {trail}");
+                (_, PlasmaFrame frame) = Solve(State(0.5, pink), shape, fast, 300, new LookSettings(1f, trail, 1f));
+                double own = Math.Sqrt(shape.MajorRadius * shape.MinorRadius) * (6 + 34 * 0.5) * boost;
+                checks.Near(frame.TrailLength, own * trail, 1e-4 * own, $"trail length at {speed / 1000} km/s, trail {trail}");
+                checks.Near(frame.StreamerLength, own * LookTuning.StreamerReach, 1e-4 * own, $"streamers at {speed / 1000} km/s run as far whatever the trail setting ({trail})");
             }
         }
 
-        // The trail setting stretches above 1 and cuts below it.
-        (_, PlasmaFrameParams whole) = Solve(State(0.5, pink), footprint, stream, 300, new LookSettings(1f, 1f, 1f));
-        foreach ((float trail, float cut) in new[] { (0f, 1f), (0.25f, 0.75f), (0.5f, 0.5f), (1f, 0f), (2.5f, 0f) })
-        {
-            (_, PlasmaFrameParams frame) = Solve(State(0.5, pink), footprint, stream, 300, new LookSettings(1f, trail, 1f));
-            checks.Near(frame.TrailCut, cut, 1e-6, $"trail {trail} cuts {cut} of the trail off");
-            checks.Near(frame.StreamerLength, whole.StreamerLength * trail, 1e-4 * Math.Max(whole.StreamerLength, 1), $"streamer length at trail {trail}");
-            // What the shader lays the look out over: the length drawn over the share kept.
-            if (trail > 0f)
-            {
-                double laidOut = frame.WakeLength / (1.0 - frame.TrailCut);
-                checks.Near(laidOut, whole.WakeLength * Math.Max(trail, 1f), 1e-4 * whole.WakeLength, $"the look at trail {trail} is laid out over the length at {Math.Max(trail, 1f)}");
-            }
-        }
+        // A long hull side-on is wide one way only: its wake goes by the mean of both, not by its length.
+        (_, PlasmaFrame sideOn) = Solve(State(0.5, pink), new CraftShape(1f, 8f, 0.5f, 1.8f, 0.6f), stream, 300, LookSettings.Default);
+        (_, PlasmaFrame round) = Solve(State(0.5, pink), new CraftShape(1f, 2f, 2f, 1.8f, 0.6f), stream, 300, LookSettings.Default);
+        checks.Near(sideOn.TrailLength, round.TrailLength, 1e-4 * round.TrailLength, "a hull 8 by 0.5 m across the flow trails as far as one 2 by 2 m");
 
         // Contrast and raggedness.
-        (_, PlasmaFrameParams dense) = Solve(State(0.5, pink, rarefaction: 0.0), footprint, stream with { Density = 1e-2 }, 300, LookSettings.Default);
+        (_, PlasmaFrame dense) = Solve(State(0.5, pink, rarefaction: 0.0), shape, stream with { Density = 1e-2 }, 300, LookSettings.Default);
         checks.Near(dense.StreakContrast, 0.9, 1e-5, "contrast 0.9 in dense flow");
-        (_, PlasmaFrameParams rare) = Solve(State(0.5, pink, rarefaction: 1.0), footprint, stream with { Density = 1e-9 }, 300, LookSettings.Default);
+        (_, PlasmaFrame rare) = Solve(State(0.5, pink, rarefaction: 1.0), shape, stream with { Density = 1e-9 }, 300, LookSettings.Default);
         checks.Near(rare.StreakContrast, 0.45 * 0.3, 1e-5, "contrast 0.45 x 0.3 in thin rarefied flow");
         checks.Near(rare.Raggedness, 0.25, 1e-6, "raggedness 0.25 when rarefied");
         checks.Near(dense.Raggedness, 0.45, 1e-6, "raggedness 0.45 in continuum");
@@ -716,60 +734,47 @@ public static class PhysicsChecks
         {
             for (double r = 0; r <= 1.0; r += 0.1)
             {
-                (_, PlasmaFrameParams frame) = Solve(State(0.5, pink, rarefaction: r), footprint, stream with { Density = Math.Pow(10, log) }, 300, LookSettings.Default);
+                (_, PlasmaFrame frame) = Solve(State(0.5, pink, rarefaction: r), shape, stream with { Density = Math.Pow(10, log) }, 300, LookSettings.Default);
                 limits &= frame.StreakContrast >= 0.45f * 0.3f - 1e-6f && frame.StreakContrast <= 0.9f + 1e-6f &&
-                          frame.Raggedness >= 0.25f - 1e-6f && frame.Raggedness <= 0.45f + 1e-6f && frame.TrailCut == 0f;
+                          frame.Raggedness >= 0.25f - 1e-6f && frame.Raggedness <= 0.45f + 1e-6f;
             }
         }
 
-        checks.Check(limits, "contrast within 0.135..0.9, raggedness within 0.25..0.45, nothing cut off the trail at the default setting");
+        checks.Check(limits, "contrast within 0.135..0.9, raggedness within 0.25..0.45");
 
-        AdvancedLook(checks, footprint, stream, pink);
+        AdvancedLook(checks, shape, stream, pink);
 
         // Hull: hot-wall behaviour and the hull-glow setting.
-        (PlasmaLook hullOnly, PlasmaFrameParams hullFrame) = Solve(State(0.0, pink), footprint, stream, 2400, LookSettings.Default);
+        (PlasmaLook hullOnly, PlasmaFrame hullFrame) = Solve(State(0.0, pink), shape, stream, 2400, LookSettings.Default);
         checks.Near(Peak(hullFrame.HullRadiance), 3.4, 0.05, "hull radiance 3.4 at 2400 K");
         checks.Check(hullOnly.Visible && hullOnly.LightIntensity == 0f && Peak(hullFrame.ShockRadiance) == 0f, "hull alone is visible, without light or shock");
-        (_, PlasmaFrameParams halfGlow) = Solve(State(0.0, pink), footprint, stream, 2400, new LookSettings(1f, 1f, 0.5f));
+        (_, PlasmaFrame halfGlow) = Solve(State(0.0, pink), shape, stream, 2400, new LookSettings(1f, 1f, 0.5f));
         checks.Near(Peak(halfGlow.HullRadiance), 1.7, 0.03, "hull-glow setting scales the hull");
-        (PlasmaLook coldHull, PlasmaFrameParams coldFrame) = Solve(State(0.0, pink), footprint, stream, 300, LookSettings.Default);
+        (PlasmaLook coldHull, PlasmaFrame coldFrame) = Solve(State(0.0, pink), shape, stream, 300, LookSettings.Default);
         checks.Check(!coldHull.Visible && Peak(coldFrame.HullRadiance) < 1e-9f, "an unheated wall does not glow");
 
         // Visibility threshold.
-        checks.Check(!Solve(State(0.003, pink), footprint, stream, 300, LookSettings.Default).Look.Visible, "B 0.003 is not visible");
-        checks.Check(Solve(State(0.005, pink), footprint, stream, 300, LookSettings.Default).Look.Visible, "B 0.005 is visible");
-        checks.Check(!Solve(State(0.6, pink), footprint, stream, 300, new LookSettings(0f, 1f, 1f)).Look.Visible, "intensity 0 hides the plasma");
+        checks.Check(!Solve(State(0.003, pink), shape, stream, 300, LookSettings.Default).Look.Visible, "B 0.003 is not visible");
+        checks.Check(Solve(State(0.005, pink), shape, stream, 300, LookSettings.Default).Look.Visible, "B 0.005 is visible");
+        checks.Check(!Solve(State(0.6, pink), shape, stream, 300, new LookSettings(0f, 1f, 1f)).Look.Visible, "intensity 0 hides the plasma");
 
         // Geometry pass-through and caller-owned fields.
-        var owned = new PlasmaFrameParams { FlowDirection = new Vector3(0, 0, 1), Phase = 12.5f, SheathLayers = 6, WakeTubes = 4, Seed = 77 };
-        PlasmaLookSolver.Solve(State(0.5, pink), earth, footprint, stream, 300, LookSettings.Default, ref owned);
-        checks.Check(owned.FlowDirection == new Vector3(0, 0, 1) && owned.Phase == 12.5f && owned.SheathLayers == 6 && owned.WakeTubes == 4 && owned.Seed == 77,
-            "flow direction, phase, layers, tubes and seed left alone");
-        checks.Check(owned.ReferenceRadius == footprint.BodyRadius && owned.FrontExtent == footprint.FrontExtent && owned.WakeMajor == footprint.MajorRadius &&
-                     owned.WakeMinor == footprint.MinorRadius && owned.WakeAngle == footprint.MajorAngle && owned.WakeStation == footprint.WakeStation,
-            "footprint geometry copied");
-
-        // A slender body with a wide thin wing: 8 m2 of frontal area inside a 5.5 x 3 m bounding ellipse.
-        var winged = new FlowFootprint(7f, 7f, 5.6f, 5.5f, 3f, 0f, 6.5f, 8f, 0.6f);
-        checks.Near(winged.BodyRadius, Math.Sqrt(8 / Math.PI), 1e-5, "body radius is the frontal-area disc, not the span");
-        checks.Near(winged.WakeScale, Math.Sqrt(8 / (Math.PI * 5.5 * 3)), 1e-5, "wake scale shrinks the bounding ellipse to the frontal area");
-        var wingedFrame = new PlasmaFrameParams();
-        PlasmaLookSolver.Solve(State(0.5, pink), earth, winged, stream, 300, LookSettings.Default, ref wingedFrame);
-        checks.Near(wingedFrame.ReferenceRadius, winged.BodyRadius, 1e-6, "winged body: reference radius is the body radius");
-        checks.Check(MathF.Abs(wingedFrame.WakeMajor - 5.5f * winged.WakeScale) < 1e-5f && MathF.Abs(wingedFrame.WakeMinor - 3f * winged.WakeScale) < 1e-5f,
-            $"winged body: wake column {wingedFrame.WakeMajor:F2} x {wingedFrame.WakeMinor:F2} m keeps the proportions at the frontal area");
-        checks.Near(PlasmaLookSolver.NoseRadius(winged), winged.BodyRadius * Math.Pow(1.5 * 0.6, 2.4), 1e-5, "winged body: nose radius from the body radius");
-        checks.Check(new FlowFootprint(1f, 1f, 4f, 4f, 0.05f, 0f, 0f, 0.001f, 0.1f).BodyRadius == 1f, "body radius never drops below a quarter of the cross radius");
-        checks.Check(new FlowFootprint(1f, 1f, 4f, 4f, 3f, 0f, 0f, 0.01f, 0.1f).WakeScale == 0.35f, "wake scale never drops below 0.35");
-        checks.Check(new FlowFootprint(3f, 3f, 1.1f, 1f, 0.5f, 0f, 0f, 2f, 1f).WakeScale == 1f && new FlowFootprint(0f, 0f, 0f, 1e-3f, 1e-3f, 0f, 0f, 0f, 0f).BodyRadius == 0f,
-            "a box fills more than its ellipse (scale 1); an empty footprint has no body radius");
+        var owned = new PlasmaFrame { FlowDirection = new Vector3(0, 0, 1), Phase = 12.5f, StreamerCount = 256, SparkCount = 96, Seed = 77 };
+        PlasmaLookSolver.Solve(State(0.5, pink), earth, shape, stream, 300, LookSettings.Default, ref owned);
+        checks.Check(owned.FlowDirection == new Vector3(0, 0, 1) && owned.Phase == 12.5f && owned.StreamerCount == 256 && owned.SparkCount == 96 && owned.Seed == 77,
+            "flow direction, phase, counts and seed left alone");
+        checks.Check(owned.BodyRadius == shape.BodyRadius && owned.MajorRadius == shape.MajorRadius && owned.FrontExtent == shape.FrontExtent
+                     && owned.BackExtent == shape.FrontExtent, "the craft's shape copied: a box reaches as far back as ahead");
+        (_, PlasmaFrame swapped) = Solve(State(0.5, pink), new CraftShape(1f, 1f, 5f, 1f, 0.6f), stream, 300, LookSettings.Default);
+        (_, PlasmaFrame sameSize) = Solve(State(0.5, pink), new CraftShape(1f, 1f, 1f, 1f, 0.6f), stream, 300, LookSettings.Default);
+        checks.Check(swapped.TrailLength == sameSize.TrailLength, "a minor radius above the major one counts as the major one");
 
         // Effective nose radius.
-        checks.Near(PlasmaLookSolver.NoseRadius(Footprint(2f, 2f / 3f)), 2.0, 1e-4, "a sphere's nose radius is its radius");
-        checks.Near(PlasmaLookSolver.NoseRadius(Footprint(2f, 0.95f)), 2.0 * Math.Pow(1.5 * 0.95, 2.4), 1e-4, "a blunt shield is about 2.3x its base radius");
-        checks.Near(PlasmaLookSolver.NoseRadius(Footprint(2f, 1f)), 2.0 * Math.Pow(1.5, 2.4), 1e-4, "a flat face");
-        checks.Near(PlasmaLookSolver.NoseRadius(Footprint(2f, 0.05f)), 0.16, 1e-5, "a pointed nose is clamped at 0.08 R");
-        checks.Check(PlasmaLookSolver.NoseRadius(Footprint(float.NaN, 0.5f)) == 0.0 && PlasmaLookSolver.NoseRadius(default) == 0.0, "no cross radius, no nose");
+        checks.Near(PlasmaLookSolver.NoseRadius(Shape(2f, 2f / 3f)), 2.0, 1e-4, "a sphere's nose radius is its radius");
+        checks.Near(PlasmaLookSolver.NoseRadius(Shape(2f, 0.95f)), 2.0 * Math.Pow(1.5 * 0.95, 2.4), 1e-4, "a blunt shield is about 2.3x its base radius");
+        checks.Near(PlasmaLookSolver.NoseRadius(Shape(2f, 1f)), 2.0 * Math.Pow(1.5, 2.4), 1e-4, "a flat face");
+        checks.Near(PlasmaLookSolver.NoseRadius(Shape(2f, 0.05f)), 0.16, 1e-5, "a pointed nose is clamped at 0.08 R");
+        checks.Check(PlasmaLookSolver.NoseRadius(Shape(float.NaN, 0.5f)) == 0.0 && PlasmaLookSolver.NoseRadius(default) == 0.0, "no body radius, no nose");
     }
 
     // ---------------------------------------------------------------------------------------------------------
@@ -806,22 +811,9 @@ public static class PhysicsChecks
             "up to a debris setting of 1 the quality's slot count is drawn");
         checks.Check(PlasmaLookSolver.SparkSlots(48, 2f) == 96 && PlasmaLookSolver.SparkSlots(96, 1.5f) == 144,
             "above 1 the slots grow with the setting");
-        checks.Check(PlasmaLookSolver.SparkSlots(96, 10f) == 960 && PlasmaLookSolver.SparkSlots(192, 10f) == SparkEmitters.MaxCount * LookTuning.MaxSparkCopies
+        checks.Check(PlasmaLookSolver.SparkSlots(96, 10f) == 960 && PlasmaLookSolver.SparkSlots(192, 10f) == 1920 && PlasmaLookSolver.SparkSlots(500, 10f) == LookTuning.MaxSparks
                      && PlasmaLookSolver.SparkSlots(96, float.NaN) == 96 && PlasmaLookSolver.SparkSlots(0, 5f) == 0,
-            $"at most {SparkEmitters.MaxCount * LookTuning.MaxSparkCopies} (the most emitters a mesh has, {LookTuning.MaxSparkCopies} times); nonsense debris draws the quality's count, no slots stay none");
-        checks.Check(PlasmaLookSolver.SparkInstances(96, 256) == 96 && PlasmaLookSolver.SparkInstances(96, 40) == 96 && PlasmaLookSolver.SparkInstances(960, 40) == 160
-                     && PlasmaLookSolver.SparkInstances(960, 256) == 960 && PlasmaLookSolver.SparkInstances(96, 0) == 0 && PlasmaLookSolver.SparkInstances(0, 256) == 0,
-            "instances: the slots, at most the emitters once per copy of the draw");
-        bool seedsDiffer = true;
-        foreach (int seed in new[] { 0, 9, 200, 255 })
-        {
-            var copies = new HashSet<int>();
-            for (int copy = 0; copy < LookTuning.MaxSparkCopies; copy++) copies.Add(PlasmaLookSolver.SparkCopySeed(seed, copy));
-            seedsDiffer &= copies.Count == LookTuning.MaxSparkCopies && PlasmaLookSolver.SparkCopySeed(seed, 0) == seed && copies.All(c => c is >= 0 and <= 255);
-        }
-
-        checks.Check(seedsDiffer, "every copy of the spark draw has its own 8-bit seed, the first the vehicle's");
-
+            $"at most {LookTuning.MaxSparks} (four for every point of the hull); nonsense debris draws the quality's count, no slots stay none");
         bool monotonic = true;
         float last = -1f;
         for (double wall = 300; wall <= 2600; wall += 25)
@@ -864,14 +856,14 @@ public static class PhysicsChecks
 
         checks.Check(safe && PlasmaLookSolver.SparkRate(2000, dense, 0.0, float.NaN) == 0f, "nonsense input gives a rate in 0..1 at debris 1 and in 0..10 above (NaN debris gives 0)");
 
-        FlowFootprint footprint = Footprint();
+        CraftShape shape = Shape();
         FreeStream stream = AtmosphereFixtures.Flight("earth-70km").Stream;
-        (_, PlasmaFrameParams hot) = Solve(State(0.5, pink), footprint, stream, 2400, LookSettings.Default);
+        (_, PlasmaFrame hot) = Solve(State(0.5, pink), shape, stream, 2400, LookSettings.Default);
         checks.Check(hot.SparkRate > 0.5f && hot.SparkRate == PlasmaLookSolver.SparkRate(2400, stream, 0.05, 1f),
             $"Solve sets the rate of a hot entry ({hot.SparkRate:F2} at {0.5 * stream.Density * stream.Speed * stream.Speed:F0} Pa)");
-        (_, PlasmaFrameParams cold) = Solve(State(0.5, pink), footprint, stream, 300, LookSettings.Default);
+        (_, PlasmaFrame cold) = Solve(State(0.5, pink), shape, stream, 300, LookSettings.Default);
         checks.Check(cold.SparkRate == 0f, "Solve: a cold wall under a bright shock sheds nothing");
-        (_, PlasmaFrameParams hullOnly) = Solve(State(0.0, pink), footprint, stream, 2400, LookSettings.Default);
+        (_, PlasmaFrame hullOnly) = Solve(State(0.0, pink), shape, stream, 2400, LookSettings.Default);
         checks.Check(hullOnly.SparkRate == 0f, "Solve: no plasma drawn, no sparks (they take the shock and wake colours)");
         // As the glow goes out with the wall still hot, the sparks go with it: no step where the plasma stops being drawn.
         float full = PlasmaLookSolver.SparkRate(2400, stream, 0.05, 1f);
@@ -880,19 +872,19 @@ public static class PhysicsChecks
         for (int i = 0; i <= 100; i++)
         {
             double b = LookTuning.SparkFullBrightness * 1.2 * i / 100.0;
-            (_, PlasmaFrameParams faint) = Solve(State(b, pink), footprint, stream, 2400, LookSettings.Default);
+            (_, PlasmaFrame faint) = Solve(State(b, pink), shape, stream, 2400, LookSettings.Default);
             rising &= faint.SparkRate >= lastRate - 1e-6f;
             largestStep = MathF.Max(largestStep, faint.SparkRate - lastRate);
             lastRate = faint.SparkRate;
         }
 
-        (_, PlasmaFrameParams justDrawn) = Solve(State(LookTuning.VisibleBrightness * 1.5, pink), footprint, stream, 2400, LookSettings.Default);
+        (_, PlasmaFrame justDrawn) = Solve(State(LookTuning.VisibleBrightness * 1.5, pink), shape, stream, 2400, LookSettings.Default);
         checks.Check(rising && largestStep < 0.03f * full && lastRate == full && justDrawn.SparkRate < 0.01f * full,
             $"Solve: the sparks come in with the plasma (rate {justDrawn.SparkRate:F4} just above the drawing line, full rate {full:F2} from B = {LookTuning.SparkFullBrightness}; largest step {largestStep:F4} per 0.0012 of B)");
-        (_, PlasmaFrameParams off) = Solve(State(0.5, pink), footprint, stream, 2400, LookSettings.Default with { Debris = 0f });
+        (_, PlasmaFrame off) = Solve(State(0.5, pink), shape, stream, 2400, LookSettings.Default with { Debris = 0f });
         checks.Check(off.SparkRate == 0f, "Solve: debris 0 turns sparks off");
-        var owned = new PlasmaFrameParams { SparkCount = 64 };
-        PlasmaLookSolver.Solve(State(0.5, pink), earth, footprint, stream, 2400, LookSettings.Default, ref owned);
+        var owned = new PlasmaFrame { SparkCount = 64 };
+        PlasmaLookSolver.Solve(State(0.5, pink), earth, shape, stream, 2400, LookSettings.Default, ref owned);
         checks.Check(owned.SparkCount == 64, "Solve leaves the spark count to the caller");
     }
 
@@ -1173,9 +1165,9 @@ public static class PhysicsChecks
             AtmosphereFixtures.Flight("titan-huygens").Stream, AtmosphereFixtures.Flight("earth-2kms-30km").Stream,
             new FreeStream(1e-3, 80, 270, 330, 600), new FreeStream(double.NaN, 0, 0, 0, 0),
         ];
-        FlowFootprint footprint = Footprint();
+        CraftShape shape = Shape();
         LookSettings settings = LookSettings.Default;
-        PlasmaFrameParams frame = default;
+        PlasmaFrame frame = default;
         double sink = 0.0;
         void Loop(int count)
         {
@@ -1185,7 +1177,7 @@ public static class PhysicsChecks
                 FreeStream stream = streams[i % streams.Length];
                 IShockGas gas = model.Staircase;
                 EntryState state = EntryModel.Evaluate(stream, model, gas, 1.0 + (i & 3), 1200.0 + (i & 7) * 100.0);
-                PlasmaLook look = PlasmaLookSolver.Solve(state, model, footprint, stream, 1500.0, settings, ref frame);
+                PlasmaLook look = PlasmaLookSolver.Solve(state, model, shape, stream, 1500.0, settings, ref frame);
                 sink += state.Brightness + look.ScrollRate;
             }
         }
@@ -1210,7 +1202,7 @@ public static class PhysicsChecks
         return new FreeStream(density, density * r * temperature, temperature, Math.Sqrt(model.ColdGamma * r * temperature), speed);
     }
 
-    private static (EntryState State, double Wall, PlasmaLook Look, PlasmaFrameParams Frame) Look(string name, double? wall = null)
+    private static (EntryState State, double Wall, PlasmaLook Look, PlasmaFrame Frame) Look(string name, double? wall = null)
     {
         FlightCase flight = AtmosphereFixtures.Flight(name);
         AtmosphereModel model = AtmosphereFixtures.Model(flight.Atmosphere);
@@ -1218,23 +1210,22 @@ public static class PhysicsChecks
         double steady = EntryModel.SteadyWallTemperature(stream, model, model.Staircase, flight.NoseRadius);
         double used = wall ?? steady;
         EntryState state = EntryModel.Evaluate(stream, model, model.Staircase, flight.NoseRadius, used);
-        PlasmaFrameParams frame = default;
-        PlasmaLook look = PlasmaLookSolver.Solve(state, model, Footprint(), stream, used, LookSettings.Default, ref frame);
+        PlasmaFrame frame = default;
+        PlasmaLook look = PlasmaLookSolver.Solve(state, model, Shape(), stream, used, LookSettings.Default, ref frame);
         return (state, steady, look, frame);
     }
 
-    private static (PlasmaLook Look, PlasmaFrameParams Frame) Solve(EntryState state, FlowFootprint footprint, FreeStream stream, double wall, LookSettings settings, AtmosphereModel? atmosphere = null)
+    private static (PlasmaLook Look, PlasmaFrame Frame) Solve(EntryState state, CraftShape shape, FreeStream stream, double wall, LookSettings settings, AtmosphereModel? atmosphere = null)
     {
-        PlasmaFrameParams frame = default;
-        PlasmaLook look = PlasmaLookSolver.Solve(state, atmosphere ?? AtmosphereFixtures.Model("Earth"), footprint, stream, wall, settings, ref frame);
+        PlasmaFrame frame = default;
+        PlasmaLook look = PlasmaLookSolver.Solve(state, atmosphere ?? AtmosphereFixtures.Model("Earth"), shape, stream, wall, settings, ref frame);
         return (look, frame);
     }
 
     private static EntryState State(double brightness, Vector3 tint, double standoff = 0.05, double meanFreePath = 1e-3, double rarefaction = 0.05) =>
         new(25, 6000, 0.06, 5000, -7, tint, -9, brightness, 6e5, 1900, standoff, meanFreePath, rarefaction, brightness > 0);
 
-    private static FlowFootprint Footprint(float cross = 2.05f, float bluntness = 0.9f) =>
-        new(1.2f, 2.6f, cross, 2.05f, 1.9f, 0.3f, -0.4f, 13.2f, bluntness);
+    private static CraftShape Shape(float body = 2.05f, float bluntness = 0.9f) => new(1.2f, 2.05f, 1.9f, body, bluntness);
 
     private static bool IsPink(Vector3 t) => t.X == 1f && t.Z > t.Y && t.Y < 0.5f && t.Z < 0.7f;
 
@@ -1255,12 +1246,12 @@ public static class PhysicsChecks
         double.IsFinite(s.MeanFreePath) && double.IsFinite(s.Rarefaction) && s.Brightness is >= 0 and <= 1 && s.DensityRatio is >= 0 and <= 1 &&
         s.Rarefaction is >= 0 and <= 1 && s.ConvectiveHeatFlux >= 0 && s.WallEquilibriumTemperature >= 0;
 
-    private static bool FrameFinite(in PlasmaFrameParams f) =>
-        float.IsFinite(f.ReferenceRadius) && float.IsFinite(f.FrontExtent) && float.IsFinite(f.Standoff) && float.IsFinite(f.StreamerLength) &&
-        float.IsFinite(f.WakeMajor) && float.IsFinite(f.WakeMinor) && float.IsFinite(f.WakeAngle) && float.IsFinite(f.WakeStation) &&
-        float.IsFinite(f.WakeLength) && Finite(f.ShockRadiance) && Finite(f.WakeRadiance) && Finite(f.HullRadiance) &&
-        float.IsFinite(f.Raggedness) && float.IsFinite(f.StreakContrast) && f.TrailCut is >= 0f and <= 1f &&
-        f.Standoff >= 0 && f.WakeLength >= 0 && f.StreamerLength >= 0 && f.SparkRate >= 0f && f.SparkRate <= LookTuning.MaxSparkRate;
+    private static bool FrameFinite(in PlasmaFrame f) =>
+        float.IsFinite(f.BodyRadius) && float.IsFinite(f.MajorRadius) && float.IsFinite(f.FrontExtent) && float.IsFinite(f.BackExtent) &&
+        float.IsFinite(f.Standoff) && float.IsFinite(f.TrailLength) && float.IsFinite(f.StreamerLength) &&
+        Finite(f.ShockRadiance) && Finite(f.WakeRadiance) && Finite(f.HullRadiance) &&
+        f.Raggedness is >= 0f and <= 1f && f.StreakContrast is >= 0f and <= 1f &&
+        f.Standoff >= 0 && f.TrailLength >= 0 && f.StreamerLength >= 0 && f.SparkRate >= 0f && f.SparkRate <= LookTuning.MaxSparkRate;
 
     /// <summary>A shock gas that returns the same (possibly nonsensical) value for everything.</summary>
     private sealed class BrokenGas(double value) : IShockGas

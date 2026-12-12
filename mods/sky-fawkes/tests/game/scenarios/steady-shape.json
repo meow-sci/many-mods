@@ -1,0 +1,25 @@
+{
+  "name": "steady-shape",
+  "description": "A launcher held still must keep one shape. It is held at 60 km and 7.0 km/s, at 25 degrees of pitch and 30 of roll, seen from 5 radii: the game's bounding box is large enough on screen for the fine voxels and its measured box, a third smaller, is not. A craft that went back to the bounding box whenever its voxels changed resolution swapped between the two a few times a second, and its trail changed size with it. Once it has settled it may not be voxelized again, and its size stays the same.",
+  "steps": [
+    {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
+    {"call": "skyfawkes.settings", "params": {"reset": true, "window": false}},
+    {"call": "time.set", "params": {"speed": 1}},
+    {"call": "vehicle.spawn", "params": {"save": "flexo-1i", "id": "SteadyArticle", "replace": true, "clearSite": true}, "timeoutMs": 300000},
+    {"call": "vehicle.place", "params": {"body": "Earth", "latitude": 0, "localSolarTime": 0, "altitude": 60000, "speed": 7000, "flightPathAngle": -2, "attitude": "retrograde", "pitch": 25, "hold": "state", "roll": 30}},
+    {"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 90, "elevation": 10, "distanceRadii": 5}},
+    {"sleep": 8},
+    {"call": "skyfawkes.state", "save": "before"},
+    {"expect": {"path": "before.controlled.submitted", "equals": true}},
+    {"expect": {"path": "before.controlled.gas.voxelMeshes", "min": 1}},
+    {"sleep": 5},
+    {"call": "skyfawkes.state", "save": "after"},
+    {"log": "radius ${before.controlled.bodyRadius} then ${after.controlled.bodyRadius} m, voxelized ${before.renderer.voxelizations} then ${after.renderer.voxelizations} times"},
+    {"expect": {"path": "after.controlled.bodyRadius", "equals": "${before.controlled.bodyRadius}"}},
+    {"expect": {"path": "after.renderer.voxelizations", "equals": "${before.renderer.voxelizations}"}},
+    {"shot": "steady"},
+    {"call": "vehicle.release", "params": {"all": true}},
+    {"call": "skyfawkes.state", "save": "end"},
+    {"expect": {"path": "end.renderer.failed", "equals": false}}
+  ]
+}

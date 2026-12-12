@@ -14,7 +14,7 @@
     { "call": "skyfawkes.state", "save": "high" },
     { "expect": { "path": "high.controlled.flight", "equals": "InAtmosphere" } },
     { "expect": { "path": "high.controlled.mach", "min": 26, "max": 29 } },
-    { "expect": { "path": "high.controlled.meshState", "equals": "Ready" } },
+    { "expect": { "path": "high.controlled.gas.cells", "min": 32 } },
     { "expect": { "path": "high.controlled.shockTemperature", "min": 4500, "max": 8000 } },
     { "expect": { "path": "high.controlled.submitted", "equals": true } },
     { "shot": "080km-7800" },

@@ -2,13 +2,17 @@
 //
 // Reads PE metadata only (System.Reflection.Metadata); it never loads or executes either assembly. Harmony
 // resolves its targets by name at runtime, so compiling against the game proves nothing about them: this checks
-// every hook target's exact signature in KSA.dll and, given the mod DLL, the StarMap entry contract and the
-// assembly references. Passing here does not prove that the patches apply or that anything works in the game.
+// every hook target's exact signature in KSA.dll, and the members of the game's voxelizer whose meaning the gas
+// depends on. Given the mod DLL it also checks the StarMap entry contract, the assembly references, and that every
+// game member the mod was compiled against is still in the game's DLLs with the same signature; given the csproj, that
+// every method the sources patch is among the targets here. Passing does not prove that the patches apply or that
+// anything works in the game.
 using System.Collections.Immutable;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 return HostInspection.Run(args);
@@ -27,6 +31,11 @@ static class HostInspection
     // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.7.6067 (unchanged since 5949).
     private static readonly Target[] Targets =
     [
+        new("KSA.AeroVoxelSourceGatherer", "Gather", true, MethodAttributes.Public, "System.Void",
+            ("KSA.PartTree", "tree"), ("KSA.AeroVoxelSourceType", "sourceType"), ("KSA.AeroVoxelSources", "sources")),
+        new("KSA.AerodynamicEffectsRenderer", "GatherVoxelSources", false, MethodAttributes.Public, "System.Void"),
+        new("KSA.AerodynamicEffectsRenderer", "Voxelize", false, MethodAttributes.Public, "System.Void",
+            ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"), ("System.Int32", "frameIndex")),
         new("KSA.ModLibrary", "LoadAll", true, MethodAttributes.Public, "System.Void",
             ("KSA.IContentLoadProgress", "progress")),
         new("KSA.PartModelGlass+Shared", "WriteCommandsColor", true, MethodAttributes.Public, "System.Void",
@@ -43,6 +52,29 @@ static class HostInspection
             ("KSA.IViewport", "viewport"), ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"),
             ("System.Boolean", "useCustomRenderPass")),
     ];
+
+    // The game's voxelizer, of which the mod runs instances of its own (src/Rendering/GasVoxels.cs).
+    private static readonly Target[] Voxelizer =
+    [
+        new("KSA.AeroVoxelizer", ".ctor", false, MethodAttributes.Public, "System.Void",
+            ("Core.Renderer", "renderer"), ("System.Int32", "frameCount"), ("System.Int32", "cellsOnLongestAxis")),
+        new("KSA.AeroVoxelizer", "SetResolution", false, MethodAttributes.Public, "System.Void", ("System.Int32", "cellsOnLongestAxis")),
+        new("KSA.AeroVoxelizer", "Voxelize", false, MethodAttributes.Public, "System.Void", ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"),
+            ("System.Int32", "frameIndex"), ("System.ReadOnlySpan`1<KSA.AeroVoxelVolume>", "volumes")),
+        new("KSA.AeroVoxelizer", "ToShaderData", false, MethodAttributes.Public, "KSA.AeroVoxelVolumeGpu", ("KSA.AeroVoxelVolume", "volume")),
+        new("KSA.AeroVoxelizer", "get_DescriptorSet", false, MethodAttributes.Public, "Brutal.VulkanApi.VkDescriptorSet"),
+        new("KSA.AeroVoxelVolume", ".ctor", false, MethodAttributes.Public, "System.Void", ("KSA.Vehicle", "vehicle"), ("System.Int32", "slot")),
+        new("KSA.AeroVoxelVolume", "Gather", false, MethodAttributes.Public, "System.Void",
+            ("KSA.AeroVoxelSourceType", "sourceType"), ("System.Boolean", "force")),
+        new("KSA.AeroVoxelVolume", "get_NeedsVoxelizing", false, MethodAttributes.Public, "System.Boolean"),
+        new("KSA.AeroVoxelVolume", "get_GridOriginAsmb", false, MethodAttributes.Public, "Brutal.Numerics.float3"),
+        new("KSA.AeroVoxelVolume", "get_CellSize", false, MethodAttributes.Public, "System.Single"),
+        new("KSA.AeroVoxelVolume", "get_Cells", false, MethodAttributes.Public, "Brutal.Numerics.int3"),
+        new("KSA.AeroVoxelVolume", "get_MeshCount", false, MethodAttributes.Public, "System.Int32"),
+    ];
+    // Cells along a craft's longest axis: the coarse voxels, and the most a quality asks for. GasPick.comp packs a
+    // voxel's number into 21 bits, which is 128 along each axis.
+    private const int LeastVoxels = 48, MostVoxels = 128;
 
     private const string EntryType = "SkyFawkes.Mod";
     private const string AttributeNamespace = "StarMap.API.";
@@ -83,6 +115,9 @@ static class HostInspection
                 "pass the game's KSA.dll as the first argument");
             ReportBuild(host);
             foreach (var target in Targets) CheckTarget(host, target);
+            foreach (var target in Voxelizer) CheckTarget(host, target);
+            CheckVoxelizerValues(host);
+            if (project != null) CheckPatches(project);
 
             if (positional.Count == 2)
             {
@@ -92,6 +127,7 @@ static class HostInspection
                     "pass the built SkyFawkes.dll as the second argument");
                 CheckEntry(mod);
                 CheckReferences(host, mod, project);
+                CheckMembers(host, mod);
             }
             else
             {
@@ -186,6 +222,107 @@ static class HostInspection
             $"{target.Signature}: {(target.Static ? "static" : "instance")}, {target.Access.ToString().ToLowerInvariant()}, "
             + $"returns {target.Return}, exactly one match" + (overloads > 0 ? $" ({overloads} other overload(s))" : ""),
             string.Join("; ", problems) + $". Found {image.Describe(matches[0])}");
+    }
+
+    /// <summary>Values the compiler copied into the mod, or the shaders count on.</summary>
+    private static void CheckVoxelizerValues(Image host)
+    {
+        int? least = host.Constant("KSA.AeroVoxelizer", "MIN_CELLS_ON_LONGEST_AXIS"), most = host.Constant("KSA.AeroVoxelizer", "MAX_CELLS_ON_LONGEST_AXIS");
+        Check(least <= LeastVoxels && most == MostVoxels, $"KSA.AeroVoxelizer takes {least} to {most} cells: the mod asks for {LeastVoxels} to {MostVoxels}",
+            "src/Rendering/PlasmaRenderer.cs (CoarseVoxels), QualityProfile.VoxelCells and the 21 bits of GasPick.comp go by these limits");
+        Check(host.Constant("KSA.AeroVoxelSourceType", "PartMeshes") == 0, "KSA.AeroVoxelSourceType.PartMeshes == 0",
+            $"found {host.Constant("KSA.AeroVoxelSourceType", "PartMeshes")}; the mod passes the number it was compiled with");
+        string[] fields = host.Fields("KSA.AeroVoxelVolumeGpu");
+        Check(fields.Contains("System.UInt32 FirstFractionsCell"), "KSA.AeroVoxelVolumeGpu has uint FirstFractionsCell", $"found {string.Join(", ", fields)}");
+    }
+
+    /// <summary>The sources of the mod and of the shared modules patch nothing that the targets above do not list.</summary>
+    private static void CheckPatches(string projectPath)
+    {
+        var folder = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(projectPath))!;
+        var sources = Directory.EnumerateFiles(System.IO.Path.Combine(folder, "src"), "*.cs", SearchOption.AllDirectories)
+            .Append(System.IO.Path.Combine(folder, "..", "..", "shared", "ModsMenu", "ModsMenu.cs")).Where(File.Exists).ToArray();
+        var resolved = new Regex(@"(?:AccessTools\.(?:Declared)?Method|\bRequire)\(\s*typeof\(([\w.]+)\)\s*,\s*(?:nameof\([\w.]+?\.(\w+)\)|""(\w+)"")");
+        var patched = new List<string>();
+        var calls = 0;
+        foreach (var file in sources)
+        {
+            var text = File.ReadAllText(file);
+            calls += Regex.Count(text, @"\b\w+\.Patch\(");
+            patched.AddRange(resolved.Matches(text).Select(m => $"{m.Groups[1].Value.Split('.')[^1]}.{m.Groups[2].Value}{m.Groups[3].Value}"));
+        }
+        var listed = Targets.Select(t => $"{t.Type.Split('.', '+')[^1]}.{t.Name}").ToArray();
+        var missing = patched.Except(listed).ToArray();
+        var unused = listed.Except(patched).ToArray();
+        Check(patched.Count == calls && missing.Length == 0 && unused.Length == 0, $"the {calls} methods the sources patch are the {listed.Length} targets above",
+            $"patched but not checked: {string.Join(", ", missing)}; checked but not patched: {string.Join(", ", unused)}; {calls} Patch calls for {patched.Count} resolved methods");
+    }
+
+    /// <summary>Every method and field of the game the mod was compiled against, looked up as the runtime will.</summary>
+    private static void CheckMembers(Image host, Image mod)
+    {
+        var folder = System.IO.Path.GetDirectoryName(host.Path)!;
+        var images = new Dictionary<string, Image?> { [host.AssemblyName] = host };
+        Image? Load(string assembly)
+        {
+            if (images.TryGetValue(assembly, out var known)) return known;
+            var file = System.IO.Path.Combine(folder, assembly + ".dll");
+            return images[assembly] = File.Exists(file) ? new Image(file) : null;
+        }
+
+        var missing = new List<string>();
+        var perAssembly = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var types = 0;
+        try
+        {
+            foreach (var handle in mod.Reader.TypeReferences)
+            {
+                var assembly = mod.AssemblyOf(handle);
+                if (assembly == null || Load(assembly) is not { } image) continue;
+                types++;
+                var name = mod.Types.GetTypeFromReference(mod.Reader, handle, 0);
+                if (image.Find(name) == null) missing.Add($"type {name} ({assembly})");
+            }
+
+            foreach (var handle in mod.Reader.MemberReferences)
+            {
+                var member = mod.Reader.GetMemberReference(handle);
+                if (mod.ReferencedType(member.Parent) is not { } parent || mod.AssemblyOf(parent) is not { } assembly || Load(assembly) is not { } image) continue;
+                perAssembly[assembly] = perAssembly.GetValueOrDefault(assembly) + 1;
+                var type = mod.Types.GetTypeFromReference(mod.Reader, parent, 0);
+                var name = mod.Reader.GetString(member.Name);
+                var wanted = member.GetKind() == MemberReferenceKind.Method
+                    ? Image.Shape(member.DecodeMethodSignature(mod.Types, null))
+                    : "field " + member.DecodeFieldSignature(mod.Types, null);
+                if (!Exists(image, type, name, wanted)) missing.Add($"{type}.{name}: {wanted} ({assembly})");
+            }
+        }
+        finally
+        {
+            foreach (var image in images.Values) if (!ReferenceEquals(image, host)) image?.Dispose();
+        }
+
+        Check(perAssembly.ContainsKey("KSA") && missing.Count == 0,
+            $"all {perAssembly.Values.Sum()} game members and {types} game types the mod uses are there with the same signatures ("
+            + string.Join(", ", perAssembly.Select(p => $"{p.Key} {p.Value}")) + ")", string.Join(Environment.NewLine + "      ", missing));
+
+        bool Exists(Image image, string type, string name, string wanted)
+        {
+            // A member can have moved up to a base class: the runtime finds it there too.
+            for (var depth = 0; depth < 16; depth++)
+            {
+                if (image.Find(type) is not { } definition) return false;
+                if (image.Shapes(definition, name).Contains(wanted)) return true;
+                if (image.Base(definition) is not { } next) return false;
+                type = next.Name;
+                if (next.Assembly != null)
+                {
+                    if (Load(next.Assembly) is not { } other) return false;
+                    image = other;
+                }
+            }
+            return false;
+        }
     }
 
     private static void CheckEntry(Image image)
@@ -322,6 +459,75 @@ static class HostInspection
             _pe = new PEReader(_stream);
             if (!_pe.HasMetadata) throw new BadImageFormatException($"{Path} has no CLI metadata");
             Reader = _pe.GetMetadataReader();
+        }
+
+        private Dictionary<string, TypeDefinitionHandle>? _byName;
+
+        public TypeDefinitionHandle? Find(string name)
+        {
+            if (_byName == null)
+            {
+                _byName = new Dictionary<string, TypeDefinitionHandle>(StringComparer.Ordinal);
+                foreach (var handle in Reader.TypeDefinitions) _byName.TryAdd(TypeName(handle), handle);
+            }
+            return _byName.TryGetValue(name, out var found) ? found : null;
+        }
+
+        /// <summary>The assembly a referenced type lives in, or null for one of this assembly.</summary>
+        public string? AssemblyOf(TypeReferenceHandle handle)
+        {
+            var scope = Reader.GetTypeReference(handle).ResolutionScope;
+            return scope.Kind switch
+            {
+                HandleKind.TypeReference => AssemblyOf((TypeReferenceHandle)scope),
+                HandleKind.AssemblyReference => Reader.GetString(Reader.GetAssemblyReference((AssemblyReferenceHandle)scope).Name),
+                _ => null,
+            };
+        }
+
+        /// <summary>The type itself, or the generic type of an instantiation; null for arrays and types of this assembly.</summary>
+        public TypeReferenceHandle? ReferencedType(EntityHandle parent)
+        {
+            if (parent.Kind == HandleKind.TypeReference) return (TypeReferenceHandle)parent;
+            if (parent.Kind != HandleKind.TypeSpecification) return null;
+            var blob = Reader.GetBlobReader(Reader.GetTypeSpecification((TypeSpecificationHandle)parent).Signature);
+            if (blob.ReadSignatureTypeCode() != SignatureTypeCode.GenericTypeInstance) return null;
+            blob.ReadCompressedInteger(); // class or value type
+            var type = blob.ReadTypeHandle();
+            return type.Kind == HandleKind.TypeReference ? (TypeReferenceHandle)type : null;
+        }
+
+        public (string Name, string? Assembly)? Base(TypeDefinitionHandle handle)
+        {
+            var type = Reader.GetTypeDefinition(handle).BaseType;
+            if (type.IsNil) return null;
+            if (type.Kind == HandleKind.TypeDefinition) return (TypeName((TypeDefinitionHandle)type), null);
+            return ReferencedType(type) is { } reference ? (Types.GetTypeFromReference(Reader, reference, 0), AssemblyOf(reference)) : null;
+        }
+
+        public static string Shape(MethodSignature<string> s) =>
+            $"{(s.Header.IsInstance ? "" : "static ")}{s.ReturnType} {(s.GenericParameterCount > 0 ? $"<{s.GenericParameterCount}>" : "")}({string.Join(", ", s.ParameterTypes)})";
+
+        /// <summary>What the methods and fields of that name look like.</summary>
+        public IEnumerable<string> Shapes(TypeDefinitionHandle type, string name) => Methods(type, name).Select(h => Shape(Signature(h)))
+            .Concat(Reader.GetTypeDefinition(type).GetFields().Select(Reader.GetFieldDefinition).Where(f => Reader.GetString(f.Name) == name)
+                .Select(f => "field " + f.DecodeSignature(Types, null)));
+
+        public string[] Fields(string type) => Find(type) is { } handle
+            ? [.. Reader.GetTypeDefinition(handle).GetFields().Select(Reader.GetFieldDefinition).Select(f => $"{f.DecodeSignature(Types, null)} {Reader.GetString(f.Name)}")]
+            : [];
+
+        /// <summary>The value of an int constant or of an enum's member.</summary>
+        public int? Constant(string type, string name)
+        {
+            if (Find(type) is not { } handle) return null;
+            foreach (var field in Reader.GetTypeDefinition(handle).GetFields().Select(Reader.GetFieldDefinition))
+            {
+                if (Reader.GetString(field.Name) != name || field.GetDefaultValue().IsNil) continue;
+                var constant = Reader.GetConstant(field.GetDefaultValue());
+                if (constant.TypeCode == ConstantTypeCode.Int32) return Reader.GetBlobReader(constant.Value).ReadInt32();
+            }
+            return null;
         }
 
         public string TypeName(TypeDefinitionHandle h) => Types.GetTypeFromDefinition(Reader, h, 0);

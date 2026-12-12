@@ -1,0 +1,43 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - picks the surface voxels that streamers and sparks start from. Every surface voxel falls into one of the
+// buckets by a hash of its place, and each bucket keeps the one with the least second hash: spread evenly over the
+// hull, and the same ones for as long as the craft keeps its shape, whichever way it turns.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+layout(std430, set = 1, binding = 8) readonly buffer FractionsBuffer { uint fractions[]; };
+
+bool Full(ivec3 v)
+{
+    if (any(lessThan(v, ivec3(0))) || any(greaterThanEqual(v, push.otherCells)))
+        return false;
+    uint cell = uint((v.z * push.otherCells.y + v.y) * push.otherCells.x + v.x);
+    return unpackUnorm4x8(fractions[push.otherFirst + cell]).w < push.openThreshold;
+}
+
+uint Scramble(uint h)
+{
+    h ^= h >> 16;
+    h *= 0x7feb352du;
+    h ^= h >> 15;
+    h *= 0x846ca68bu;
+    return h ^ (h >> 16);
+}
+
+void main()
+{
+    ivec3 v = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(v, push.otherCells)) || !Full(v))
+        return;
+    if (Full(v + ivec3(1, 0, 0)) && Full(v - ivec3(1, 0, 0)) && Full(v + ivec3(0, 1, 0)) && Full(v - ivec3(0, 1, 0))
+        && Full(v + ivec3(0, 0, 1)) && Full(v - ivec3(0, 0, 1)))
+        return;
+
+    // At most 128 voxels along each axis: 21 bits of place under 11 bits of chance.
+    uint cell = uint((v.z * push.otherCells.y + v.y) * push.otherCells.x + v.x);
+    uint h = Scramble(cell + 1u);
+    atomicMin(picks[h % uint(picks.length())], ((Scramble(h) & 0x7ffu) << 21) | (cell & 0x1fffffu));
+}

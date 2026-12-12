@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing sky-fawkes in the game
-description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its seventeen scenarios.
+description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-one scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
@@ -12,8 +12,8 @@ status: stable
 
 sky-fawkes's harness layer is `mods/sky-fawkes/ksa-agent.json`: it builds `SkyFawkes.slnx` in Release, deploys
 `artifacts/stage/sky-fawkes`, copies `tests/game/saves` (when present) and installs the designs in
-`tests/game/vehicles`. Its bridge commands are `skyfawkes.state`, `skyfawkes.settings` and `skyfawkes.animate`
-(`src/Runtime/AgentCommands.cs`).
+`tests/game/vehicles`. Its bridge commands are `skyfawkes.state`, `skyfawkes.settings`, `skyfawkes.animate`
+and `skyfawkes.gas` (`src/Runtime/AgentCommands.cs`).
 
 ```sh
 harness/ksa-agent --mod sky-fawkes setup            # once per machine
@@ -41,7 +41,7 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   `skyfawkes.animate seconds=0.0333` before each `shot`. `tests/game/scenarios/entry-motion.json` does this;
   `docs/reference/reentry-footage.md` holds the same kind of strip from recordings of real entries, the measure to
   compare them with (its section G), and what a look change should be checked against. The motion runs at the
-  game's speed, up to ten times real time (`docs/DESIGN.md` 2, Motion), so a look is judged at 1x;
+  game's speed, up to ten times real time (`docs/DESIGN.md` 5.2), so a look is judged at 1x;
   `tests/game/scenarios/animation-speed.json` checks the clock at each speed.
 - Motion at the full frame rate: `harness/ksa-agent video start`, run the scenario, `harness/ksa-agent video stop`,
   then `harness/ksa-agent video frames <file> --at <s> --out <strip.png>` to read consecutive frames as one
@@ -60,11 +60,22 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
 - Two large craft of stock parts are kept there for the shapes the launcher does not have: `flexo-1i` (63 m long
   and 57 m across) and `purrpose-two-1a` (a station of 4310 parts; give its `vehicle.spawn` `--timeout-ms 300000`).
   `tests/game/scenarios/large-craft.json` runs both. A design must use stock parts only: the test instance loads
-  no mod but this one and the harness's bridge.
+  no mod but this one and the harness's bridge. The one exception is `capsule-riders`, the capsule with Wing Walker's
+  External Seat and Standing Mount: `wing-walker-seats.json` needs that mod beside this one, so launch an instance of its
+  own with `--mod sky-fawkes,wing-walker --instance <name>`.
 - `simple-capsule-1` (five stock parts) is the capsule: a heat shield with a side wall leaning 20 degrees behind
   it. `tests/game/scenarios/capsule.json` holds it heat shield first and takes the pictures from the side that
-  show whether streamers start afresh along that wall; run it after a change to where streamers shed
-  (`StreamerRoots`, `sfStreamerLeaving`).
+  show that streamers leave at the shield's rim and none starts along that wall; run it after a change to where they
+  shed (`GasStreams.comp`).
+- `skyfawkes.gas` lists every craft's box (cells, steps left, where its gas came from), how many craft glow, and the
+  profiler's rows. `{"profile": true}` has the profiler record without its window, `{"profile": false}` stops it; wait
+  a few seconds between that and reading, or the averages are of nothing. `{"count": true}` has the next frame count
+  cells, `{"restart": true}` starts all gas over, and `{"crew": false}` leaves the kittens out of the craft's shape until
+  `{"crew": true}`.
+- A scenario that checks that nothing glows (`hook-cost`) fails while a craft of an earlier one still does, held in an
+  entry by `vehicle.place`: release it or start the game anew.
+- The order of craft in that list is not fixed: a scenario reads the controlled one from
+  `skyfawkes.state controlled.gas`, and several from `glowing`.
 - A menu or a window is worked with `ui.pointer` (pointer events to the game's ImGui, "Menus and windows without a
   mouse" in BRIDGE.md; `ui.keys` types into a field) and checked by the mod's state and a picture
   taken with `ui`. `tests/game/scenarios/mods-menu.json` does this for the mod's own menu and
@@ -80,11 +91,11 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   effect against no effect by `skyfawkes.settings enabled=`. The main thread's share is in `skyfawkes.state`
   with `debugTimings` on: `frameHookMilliseconds`, `renderHooksMilliseconds`, `hooksAllocatedBytes`. The game's own
   Profiler window shows the mod's rows (`docs/DESIGN.md` 3.1; `skyfawkes.state` reports them as `gameProfiler`);
-  its GPU row is the effect's GPU time on this driver, but the profiler and its window cost the game time of
+  its GPU rows are the effect's GPU time, also read by `skyfawkes.gas {"profile": true}` without the window, but the profiler and its window cost the game time of
   their own, so compare with it closed. A change
   made for speed is kept only when a measurement of this kind shows it, and must leave the picture as it was:
   compare full-size pictures of the same paused frame pixel for pixel, against the difference two pictures of
-  the same shaders show (`docs/DESIGN.md` 9.1, the performance pass, has the method and the figures).
+  the same shaders show.
 
 # Scenarios
 
@@ -96,18 +107,25 @@ there unless a step launches one.
 | `smoke.json` | The game is in flight with a vehicle, every deployed mod loaded (`bridge.mods`), sky-fawkes healthy with its menu hook installed, a picture can be taken. | 15, under 1 s |
 | `entry-conditions.json` | Holds the controlled vehicle at four fixed entry conditions and checks what the mod computes and draws at each. | 42, 34 s |
 | `entry-flight.json` | Flies a whole entry at 8x with the attitude held, with a picture and a reading at five points. | 33, 62 s |
+| `entry-motion.json` | Holds the controlled vehicle until its hull is hot, pauses, and takes six pictures one thirtieth of a second of animation apart, to judge how the motion looks from frame to frame. | 30, 28 s |
 | `launched-design.json` | Launches a design, checks it stands on the pad in one piece, moves it to an entry condition, checks the mod and takes pictures in two attitudes, removes it. The pattern for testing against a particular vehicle. | 38, 12 s |
-| `large-craft.json` | Launches the two large designs kept under `tests/game/vehicles`, one after the other, holds each at an entry condition in three attitudes, checks the mod's mesh and wake numbers and takes a picture of each, removes it. | 123, 36 s |
-| `capsule.json` | Launches the capsule kept under `tests/game/vehicles`, holds it heat shield first at an entry condition, checks the mod's streamer numbers and takes four pictures from the side; then 30 degrees off the flow and heat shield last, a picture each. | 57, 16 s |
-| `trail-length.json` | Holds the controlled vehicle at one entry condition and reads the wake at trail-length settings of 1, 0.5, 0.25 and 2: the length drawn, and how much of the trail a setting below 1 cuts off. A picture at each. | 49, 13 s |
-| `hook-cost.json` | Holds the controlled vehicle above the atmosphere and then at an entry condition and reads what the mod's hooks cost the main thread in each (time, and bytes allocated, which must be 0); then switches the plasma off under a hot hull and checks that one draw is left. | 50, 65 s |
-| `game-profiler.json` | Holds the controlled vehicle glowing, opens the game's Profiler window (`reflect.call KSA.ProfilerUi ToggleWindow`) and checks that the mod's main-thread and GPU rows record time, that `skyfawkes.state` reads them back, and that nothing is recorded with the window closed. | 44, 20 s |
+| `large-craft.json` | Launches the two large designs kept under `tests/game/vehicles`, one after the other, holds each at an entry condition in three attitudes, reads its box, trail and GPU time and takes a picture of each, removes it. | 102, 85 s |
+| `capsule.json` | Launches the capsule kept under `tests/game/vehicles`, holds it heat shield first at an entry condition and takes four pictures from the side; then 30 degrees off the flow and heat shield last, a picture each. | 54, 16 s |
+| `distance.json` | One large craft against the night sky from 3, 12, 40 and 110 of its radii: its box must shrink, the trail stays a streak; from 3000 it has no box, and gets one again. GPU time at each. | 64, 46 s |
+| `break-up.json` | A stock Gemini 7 let go at 62 km and 7 km/s and staged four times: at least three pieces must glow. Pictures of them from close, far and very far, with the GPU time of all together. | 63, 38 s |
+| `second-view.json` | Opens one of the game's spare camera windows beside the main view: of the solar system, where nothing may be drawn for a craft that small, then following the capsule, where both views draw it. | 29, 12 s |
+| `planet-colours.json` | The capsule held in a usual entry at every body with an atmosphere (Io's own air is too thin to glow: its gas is shown over Earth; Ganymede has a mixture but no air to fly through): the mixture and the channel that leads the colour are checked, with a picture from close and one of the trail. | 207, 110 s |
+| `wing-walker-seats.json` | Needs `--mod sky-fawkes,wing-walker`. The capsule with a kitten on the External Seat and one on the Standing Mount: each must add to the craft's shape and be gone from it when it leaves, and the gas must settle and stay asleep while they move. Pictures with and without their shapes, from among the streamers, and tilted 45 degrees with the standing kitten in the stream and the chair in the lee. | 73, 80 s |
+| `trail-length.json` | Holds the capsule at one entry condition with the trail at 1, 0.25 and 2, then the streamers at 2 and 0, and checks that each setting acts on its own part alone. A picture at each. | 46, 18 s |
+| `steady-shape.json` | Holds the launcher still where its measured box and the game's bounding box call for voxels of different sizes, and checks that its size stays the same and that it is not voxelized again (DESIGN 5, "Its shape"). | 19, 14 s |
+| `hook-cost.json` | Holds the controlled vehicle above the atmosphere and then at an entry condition and reads what the mod's hooks cost the main thread in each (time, and bytes allocated, which must be 0). | 48, 44 s |
+| `game-profiler.json` | Holds the controlled vehicle glowing, opens the game's Profiler window (`reflect.call KSA.ProfilerUi ToggleWindow`) and checks that the mod's main-thread and GPU rows record time, that `skyfawkes.state` reads them back, and that nothing is recorded with the window closed. | 46, 14 s |
 | `animation-speed.json` | Holds the controlled vehicle glowing and sets the game to 1x, 0.25x, 4x, 10x, 50x, 1000x and paused in turn; checks that the effect's motion runs at the game's speed, held at 10x above that, and that the effect stays drawn. A picture at 10x. | 78, 27 s |
-| `settings-window.json` | Opens the mod's settings window over the glowing launcher and clicks through it at the control centres in `skyfawkes.state settingsUi`: the Plasma switch off and on, each tab with a picture, the Preview switch on (footer "Preview on") and off, the title strip's X. Nobody at the mouse. | 91, 16 s |
-| `settings-fields.json` | Opens the mod's settings window over the glowing launcher and works its fields with the pointer (at the control centres in `skyfawkes.state settingsUi`) and `ui.keys`: a value double-clicked and typed, one typed above the field's range, one dragged, one typed and left with Escape; then the DIAGNOSTICS tab, where a body is picked from Gas From; then the LOOK tab, where two values are typed and reset. Checks every value in the mod's settings and state. Nobody at the mouse. | 166, 30 s |
-| `advanced-look.json` | Holds the launcher glowing and paused, and sets each of the nine advanced look settings low and high in turn (`skyfawkes.settings`), checking that the state shows what each changes and nothing else, with a picture of each; then resets them and checks the state is the calibrated one exactly, and runs the flow speed at 0 and 4. | 161, 21 s |
+| `settings-window.json` | Opens the mod's settings window over the glowing launcher and clicks through it at the control centres in `skyfawkes.state settingsUi`: the Plasma switch off and on, each tab with a picture, the Preview switch on (footer "Preview on") and off, the title strip's X. Nobody at the mouse. | 103, 13 s |
+| `settings-fields.json` | Opens the mod's settings window over the glowing launcher and works its fields with the pointer (at the control centres in `skyfawkes.state settingsUi`) and `ui.keys`: a value double-clicked and typed, one typed above the field's range, one dragged, one typed and left with Escape; then the STATUS tab, where a body is picked from Gas From; then the LOOK tab, scrolled with the wheel, where two values are typed and reset. Checks every value in the mod's settings and state. Nobody at the mouse. | 170, 20 s |
+| `advanced-look.json` | Holds the launcher glowing and paused, and sets each setting of the LOOK tab low and high in turn, with a picture of each, the two distance settings from far away; then resets them, and runs the speed at 0 and 4. | 292, 33 s |
 | `gas-body.json` | Holds the launcher glowing over Earth and has every effect take its gas from each body with an atmosphere in turn (`skyfawkes.settings gasBody`), with a picture of each, then from its own body again. | 145, 47 s |
-| `iva.json` | Launches the capsule kept under `tests/game/vehicles`, holds it heat shield first at an entry condition and checks that from outside no plasma is drawn before the window glass and that from its seat (IVA) all of the main view's draws are, as many as from outside; a picture of each, and one from the seat with the effect off. | 46, 7 s |
+| `iva.json` | Launches the capsule kept under `tests/game/vehicles`, holds it heat shield first at an entry condition and checks that from outside no plasma is drawn before the window glass and that from its seat (IVA) all of the main view's draws are, as many as from outside; a picture of each, and one from the seat with the effect off. | 66, 9 s |
 | `mods-menu.json` | Opens Mods > Sky Fawkes in the menu bar with `ui.pointer`, clicks Enabled and Settings twice each and checks the mod's state after every click; then again with the game's menu bar set to hide itself. The pattern for testing a menu. Its pointer positions are those of this game build's menu bar in flight, and nobody may move a real mouse over the window while it runs. For the auto-hide part it moves the game window to the top of the desktop and back, because the game reveals an auto-hidden bar by the pointer's desktop position (multi-viewport), and the harness's window starts 72 px down. | 108, 18 s |
 
 The expected ranges were set from what the game gave when they were first run, with margin; they are there to

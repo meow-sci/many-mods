@@ -1,0 +1,181 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - one explicit finite-volume step of the compressible Euler equations: HLLE fluxes, unsplit, with
+// minmod-limited reconstruction of the primitive variables. A face on the craft is a mirror, so no gas crosses it.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+struct Flux
+{
+    float rho;
+    vec3 m;
+    float e;
+    float s;
+};
+
+Gas Mirror(Gas g, int axis)
+{
+    g.u[axis] = -g.u[axis];
+    return g;
+}
+
+vec3 Minmod(vec3 a, vec3 b)
+{
+    return mix(vec3(0.0), mix(b, a, lessThan(abs(a), abs(b))), greaterThan(a * b, vec3(0.0)));
+}
+
+// The gas at a cell's face, half the limited difference from its centre; toward is 1 for the face toward next.
+Gas AtFace(Gas previous, Gas here, Gas next, float toward)
+{
+    float h = 0.5 * toward;
+    vec3 scalar = Minmod(vec3(here.rho - previous.rho, here.t - previous.t, here.s - previous.s),
+        vec3(next.rho - here.rho, next.t - here.t, next.s - here.s));
+    here.rho += h * scalar.x;
+    here.t += h * scalar.y;
+    here.s += h * scalar.z;
+    here.u += h * Minmod(here.u - previous.u, next.u - here.u);
+    return here;
+}
+
+Flux Hlle(Gas l, Gas r, int axis)
+{
+    float cv = 1.0 / (push.gamma - 1.0);
+    float ul = l.u[axis], ur = r.u[axis];
+    float pl = l.rho * l.t, pr = r.rho * r.t;
+    float el = pl * cv + 0.5 * l.rho * dot(l.u, l.u), er = pr * cv + 0.5 * r.rho * dot(r.u, r.u);
+
+    // Einfeldt's wave speeds, from the Roe average.
+    float wl = sqrt(l.rho), wr = sqrt(r.rho), w = 1.0 / (wl + wr);
+    vec3 u = (wl * l.u + wr * r.u) * w;
+    float enthalpy = (wl * (el + pl) / l.rho + wr * (er + pr) / r.rho) * w;
+    float a = sqrt(max((push.gamma - 1.0) * (enthalpy - 0.5 * dot(u, u)), 1.0e-8));
+    float sl = min(min(ul - sqrt(push.gamma * l.t), u[axis] - a), 0.0);
+    float sr = max(max(ur + sqrt(push.gamma * r.t), u[axis] + a), 0.0);
+
+    float ml = l.rho * ul, mr = r.rho * ur;
+    vec3 fl = ml * l.u, fr = mr * r.u;
+    fl[axis] += pl;
+    fr[axis] += pr;
+
+    float k = 1.0 / max(sr - sl, 1.0e-8), d = sl * sr;
+    Flux f;
+    f.rho = (sr * ml - sl * mr + d * (r.rho - l.rho)) * k;
+    f.m = (sr * fl - sl * fr + d * (r.rho * r.u - l.rho * l.u)) * k;
+    f.e = (sr * (el + pl) * ul - sl * (er + pr) * ur + d * (er - el)) * k;
+    f.s = (sr * ml * l.s - sl * mr * r.s + d * (r.rho * r.s - l.rho * l.s)) * k;
+    return f;
+}
+
+const float IONISING = 10.0;        // how much faster gas lights up than it fades
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(cell, push.dims)))
+        return;
+
+    int index = CellIndex(cell);
+    int target = int(1u - push.readHalf) * CellCount() + index;
+    uint walls = solid[index];
+    if ((walls & 1u) != 0u)
+    {
+        // A solid cell holds still, thin gas: what it starts from when the craft turns away from it.
+        state[target] = Pack(Gas(0.1, vec3(0.0), StagnationTemperature() * 0.2, 0.0));
+        return;
+    }
+
+    uvec4 free_ = Pack(FreeStream());
+    uvec4 wordsHere = LoadWords(cell, free_);
+    uvec4 wordsMinus[3], wordsPlus[3];
+    uvec4 differs = wordsHere ^ free_;
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        ivec3 o = ivec3(0);
+        o[axis] = 1;
+        wordsMinus[axis] = LoadWords(cell - o, free_);
+        wordsPlus[axis] = LoadWords(cell + o, free_);
+        differs |= (wordsMinus[axis] ^ free_) | (wordsPlus[axis] ^ free_);
+    }
+
+    // Undisturbed air among undisturbed air stays what it is: much of the box is upstream of the shock or beside it.
+    if (walls == 0u && differs == uvec4(0u))
+    {
+        state[target] = free_;
+        if ((push.flags & GAS_COUNT) != 0u)
+            atomicAdd(stats.quietCells, 1u);
+        return;
+    }
+
+    Gas here = Unpack(wordsHere);
+    float dRho = 0.0, dE = 0.0, dS = 0.0;
+    vec3 dM = vec3(0.0);
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        ivec3 o = ivec3(0);
+        o[axis] = 1;
+        bool wallMinus = (walls & (2u << (2 * axis))) != 0u, wallPlus = (walls & (4u << (2 * axis))) != 0u;
+        Gas minus = wallMinus ? Mirror(here, axis) : Unpack(wordsMinus[axis]);
+        Gas plus = wallPlus ? Mirror(here, axis) : Unpack(wordsPlus[axis]);
+        bool wall = wallMinus || wallPlus;
+        Gas lowFace = wall ? here : AtFace(minus, here, plus, -1.0);
+        Gas highFace = wall ? here : AtFace(minus, here, plus, 1.0);
+
+        Gas below = Mirror(lowFace, axis), above = Mirror(highFace, axis);
+        if (!wallMinus)
+        {
+            bool wallBeyond = (walls & (128u << (2 * axis))) != 0u;
+            below = wallBeyond ? minus : AtFace(Unpack(LoadWords(cell - 2 * o, free_)), minus, here, 1.0);
+        }
+        if (!wallPlus)
+        {
+            bool wallBeyond = (walls & (256u << (2 * axis))) != 0u;
+            above = wallBeyond ? plus : AtFace(here, plus, Unpack(LoadWords(cell + 2 * o, free_)), -1.0);
+        }
+
+        Flux low = Hlle(below, lowFace, axis), high = Hlle(highFace, above, axis);
+        dRho += high.rho - low.rho;
+        dM += high.m - low.m;
+        dE += high.e - low.e;
+        dS += high.s - low.s;
+    }
+
+    float k = push.dtOverH, g1 = push.gamma - 1.0;
+    float rho = here.rho - k * dRho;
+    vec3 m = here.rho * here.u - k * dM;
+    float e = here.rho * (here.t / g1 + 0.5 * dot(here.u, here.u)) - k * dE;
+    float rs = here.rho * here.s - k * dS;
+
+    Gas next;
+    float sum = rho + e + m.x + m.y + m.z + rs;
+    if (isnan(sum) || isinf(sum) || rho < RHO_FLOOR)
+    {
+        // Almost a vacuum behind the craft: hold the density at its floor and keep the gas as it was.
+        next = Gas(RHO_FLOOR, isnan(sum) || isinf(sum) ? vec3(0.0) : here.u, FreeTemperature(), 0.0);
+        if ((push.flags & GAS_COUNT) != 0u)
+            atomicAdd(stats.repairedCells, 1u);
+    }
+    else
+    {
+        next.rho = rho;
+        next.u = m / rho;
+        next.t = g1 * (e / rho - 0.5 * dot(next.u, next.u));
+        next.s = rs / rho;
+    }
+
+    // Steady flow carries the free stream's total enthalpy everywhere, so no gas outruns the flight by much nor gets
+    // much hotter than the stagnation point. Holding each cell to that keeps the fixed time step valid, with nothing
+    // read back to the CPU; without it a thin cell's momentum over density runs away.
+    float speed = length(next.u);
+    if (speed > 1.1)
+        next.u *= 1.1 / speed;
+    float stagnation = StagnationTemperature();
+    next.t = clamp(next.t, 0.02 * FreeTemperature(), 1.2 * stagnation);
+    // Hot gas is ionised and glows on downstream after it has cooled by expansion. Ionising takes time: the gas that
+    // piles up on the hull gets there, the gas that skims the outer shock hardly does, so the glow has no edge there.
+    float hot = smoothstep(0.66, 0.97, next.t / stagnation);
+    float s = clamp(next.s, 0.0, 1.0) * exp(-push.afterglowDecay * k);
+    next.s = s + max(hot - s, 0.0) * (1.0 - exp(-IONISING * push.afterglowDecay * k));
+    state[target] = Pack(next);
+}

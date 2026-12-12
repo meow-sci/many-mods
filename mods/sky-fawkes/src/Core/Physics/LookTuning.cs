@@ -5,8 +5,8 @@ namespace SkyFawkes.Physics;
 /// <summary>
 /// The user's look settings (DESIGN 5.3), each 1 for the calibrated look and 1 when not given: intensity, trail
 /// length, hull glow and debris streaks 0..10; then the advanced ones, colour saturation 0..3, trail brightness
-/// 0..10, shock layer thickness 0.5..2, streakiness 0..2, flow speed 0..4, light strength 0..10, and spark brightness,
-/// length and size 0..10. <see cref="PlasmaLookSolver.Solve"/> holds each to its range.
+/// 0..10, shock brightness 0..10, streakiness 0..2, flow speed 0..4, light strength 0..10, and spark brightness,
+/// length and size 0..10, the two opacities 0..5, far glow 0..2 and far start 5..200. <see cref="PlasmaLookSolver.Solve"/> holds each to its range.
 /// </summary>
 public readonly record struct LookSettings(
     float Intensity,
@@ -15,28 +15,45 @@ public readonly record struct LookSettings(
     float Debris = 1f,
     float Saturation = 1f,
     float TrailBrightness = 1f,
-    float ShockThickness = 1f,
+    float ShockBrightness = 1f,
     float Streakiness = 1f,
     float FlowSpeed = 1f,
     float LightStrength = 1f,
     float SparkBrightness = 1f,
     float SparkLength = 1f,
-    float SparkSize = 1f)
+    float SparkSize = 1f,
+    float StreamerLength = 1f,
+    float StreamerBrightness = 1f,
+    float FrontOpacity = 1f,
+    float TrailOpacity = 1f,
+    float FarGlow = 1f,
+    float FarStart = LookSettings.DefaultFarStart,
+    float StreamerCount = 1f,
+    float StreamerWidth = 1f,
+    float StreamerTaper = 1f,
+    float StreamerVariation = 1f,
+    float PlumeGlow = 1f)
 {
     /// <summary>The most a plain multiplier among them can be: intensity, trail length, hull glow, debris, trail
     /// brightness, light strength and the three spark settings.</summary>
     public const float MaxMultiplier = 10f;
 
+    /// <summary>The number of streamers over the quality's own, their width at the root, and how much they narrow from
+    /// there: 0 not at all, 1 evenly, above 1 sooner.</summary>
+    public const float MinStreamerCount = 0.25f, MaxStreamerCount = 4f;
+
+    public const float MinStreamerWidth = 0.25f, MaxStreamerWidth = 4f;
+
+    public const float MaxStreamerTaper = 4f;
+
+    /// <summary>0 is even streamers all round the craft, 1 clusters, gaps and a side that leads for a while.</summary>
+    public const float MaxStreamerVariation = 3f;
+
+    /// <summary>0 leaves the streamers apart, with the dark between them.</summary>
+    public const float MaxPlumeGlow = 4f;
+
     /// <summary>0 is white at the same luminance, 1 the gas's own colour, above 1 more vivid than that.</summary>
     public const float MaxSaturation = 3f;
-
-    /// <summary>The shock layer's standoff is never drawn thinner than half or thicker than twice the calibrated
-    /// one. Thinner, its inner shells would sink into the hull; thicker, the shells, pushed out along the hull's
-    /// normals, stand off its large flat faces (the launcher's nose and the ends of its boosters, seen in the game at
-    /// 3 and 4) as flat panels with straight edges.</summary>
-    public const float MinShockThickness = 0.5f;
-
-    public const float MaxShockThickness = 2f;
 
     /// <summary>0 is an even glow, 1 the streak contrast of the air, 2 full contrast in any air.</summary>
     public const float MaxStreakiness = 2f;
@@ -45,7 +62,13 @@ public readonly record struct LookSettings(
     /// the calibrated one.</summary>
     public const float MaxFlowSpeed = 4f;
 
-    /// <summary>All at 1.</summary>
+    /// <summary>Denser gas than this hides more than its own glow replaces, and turns into dark ribbons by day.</summary>
+    public const float MaxOpacity = 5f;
+
+    /// <summary>How strongly the glow rises with distance, and from how many body radii away.</summary>
+    public const float MaxFarGlow = 2f, MinFarStart = 5f, MaxFarStart = 200f, DefaultFarStart = 15f;
+
+    /// <summary>All at 1, the far start at its default.</summary>
     public static LookSettings Default => new(1f, 1f, 1f, 1f);
 }
 
@@ -111,16 +134,6 @@ public static class LookTuning
     /// <summary>... capped at StandoffMax * R_ref.</summary>
     public const float StandoffMax = 0.6f;
 
-    /// <summary>
-    /// How much of its bounding cross-section a body has to fill for its streamers to be drawn together toward
-    /// the flow axis: not at all at <see cref="GatherSprawlScale"/> of
-    /// <c>FlowFootprint.WakeScale</c> and below (a station of trusses and far-flung modules, where gathering would
-    /// stretch sheets of glow between the parts), fully from <see cref="GatherCompactScale"/> (a hull).
-    /// </summary>
-    public const float GatherSprawlScale = 0.45f;
-
-    public const float GatherCompactScale = 0.7f;
-
     // Wake.
 
     /// <summary>Wake radiance = mix(tint, afterglow, WakeAfterglowMix) * WakeGain * B^RadianceExponent * intensity.</summary>
@@ -151,12 +164,12 @@ public static class LookTuning
     public const float SootStrength = 0.35f;
 
     /// <summary>
-    /// Wake length = R_major * (WakeLengthBase + WakeLengthPerBrightness * B) * fast boost * trail setting. A
-    /// setting above 1 stretches the wake; one below 1 cuts it short (<see cref="Gpu.PlasmaFrameParams.TrailCut"/>).
+    /// Trail length = sqrt(R_major * R_minor) * (TrailLengthBase + TrailLengthPerBrightness * B) * fast boost * trail
+    /// setting.
     /// </summary>
-    public const float WakeLengthBase = 6f;
+    public const float TrailLengthBase = 6f;
 
-    public const float WakeLengthPerBrightness = 34f;
+    public const float TrailLengthPerBrightness = 34f;
 
     /// <summary>Fast boost = 1 + WakeFastBoost * saturate((V - WakeFastOnset) / WakeFastRange).</summary>
     public const float WakeFastBoost = 0.8f;
@@ -165,16 +178,41 @@ public static class LookTuning
 
     public const float WakeFastRange = 5000f;
 
-    /// <summary>
-    /// Length of the longest streamers = sqrt(R_major * R_minor) * (StreamerLengthBase + StreamerLengthPerBrightness
-    /// * B) * trail setting: the near wake, a few body widths, where the wake column takes over.
-    /// </summary>
-    public const float StreamerLengthBase = 1.6f;
+    /// <summary>Length of the longest streamers over the trail's at a trail setting of 1: a few run nearly all the way
+    /// back, most end in its first third.</summary>
+    public const float StreamerReach = 0.85f;
 
-    public const float StreamerLengthPerBrightness = 3.6f;
+    /// <summary>Points on the hull that streamers and sparks start from.</summary>
+    public const int SurfacePoints = 512;
 
-    /// <summary>Half-width of a streamer where it leaves the hull, in root spacings: neighbours overlap.</summary>
-    public const float StreamerWidthPerSpacing = 0.9f;
+    /// <summary>Places along the path of a streamer. Sync with STREAM_POINTS in Content/SkyFawkes/Streams.glsl.</summary>
+    public const int StreamPoints = 24;
+
+    // How much of those radiances the gas gives off over its depth, per body radius of it: the box's cells differ in
+    // size from craft to craft and with the distance, and the glow must not.
+
+    public const float LayerGlow = 9f;
+
+    public const float TrailGlow = 0.18f;
+
+    /// <summary>Radiance of a streamer's root over the shock layer's, and of a spark's head.</summary>
+    public const float StreamerGlow = 0.06f;
+
+    public const float SparkGlow = 0.5f;
+
+    /// <summary>Optical depth, against the scene behind, of one body radius of the hottest layer and of fresh trail gas:
+    /// how much they hide at opacity 1. A streamer's is per its own radiance scale.</summary>
+    public const float LayerDepth = 12f;
+
+    public const float TrailDepth = 7f;
+    public const float StreamerDepth = 8f;
+
+    /// <summary>Half-width of a streamer at its root over the body's radius, when all points shed one.</summary>
+    public const float StreamerWidth = 0.11f;
+
+    /// <summary>Most by which fewer streamers make up for it in width, squared: far away there are too few to fill the
+    /// trail, and they would turn into a blob.</summary>
+    public const float StreamerWidening = 12f;
 
     // Streaks.
 
@@ -275,12 +313,8 @@ public static class LookTuning
     /// <summary>The most the spark rate can be: the debris setting's maximum times a rate of 1.</summary>
     public const float MaxSparkRate = 10f;
 
-    /// <summary>The most times the spark draw is made for one vehicle and view. Slots beyond the mesh's emitters are
-    /// further copies of the draw over the same emitters, each with another seed, so their sparks are their own.</summary>
-    public const int MaxSparkCopies = 4;
-
-    /// <summary>What a copy of the spark draw adds to the vehicle's seed (8 bits): odd, so four copies differ.</summary>
-    public const int SparkCopySeedStep = 101;
+    /// <summary>The most sparks drawn for one vehicle and view.</summary>
+    public const int MaxSparks = 4 * SurfacePoints;
 
     /// <summary>Brightness at which the sparks are at their full rate. Below the brightness at which plasma is drawn
     /// there are none, and at the end of an entry the wall is still hot and the air dense when the glow goes out

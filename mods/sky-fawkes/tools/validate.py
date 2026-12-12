@@ -33,7 +33,7 @@ STAGE_DIR = "artifacts/stage/sky-fawkes"  # relative to the many-mods repository
 BUILD_OUTPUT = "bin/Release/net10.0"
 ROOT_STAGE_FILES = {"SkyFawkes.dll", "SkyFawkes.deps.json", "mod.toml", "LICENSE"}
 # The asset types the ModContent items of SkyFawkes.csproj copy into the stage.
-STAGED_ASSET_EXTENSIONS = {".xml", ".vert", ".frag", ".glsl", ".png"}
+STAGED_ASSET_EXTENSIONS = {".xml", ".vert", ".frag", ".comp", ".glsl", ".png"}
 BINARY_SUFFIXES = (".pdb", ".dll", ".so", ".dylib", ".exe")
 # Checked at the stage root, where XML documentation files and copied host assemblies would land.
 FORBIDDEN_IN_STAGE = re.compile(r"\.(pdb|xml|so|dylib|exe)$|^(KSA|Brutal\..*|StarMap.*|0Harmony|Planet\..*)\.dll$",
@@ -171,8 +171,8 @@ def check_asset_xml(root: Path, manifest: dict | None, label: str, report: Repor
             except ValidationError as exc:
                 problems.append(str(exc))
                 continue
-            if element.tag == "Shader" and PurePosixPath(raw).suffix not in (".vert", ".frag"):
-                problems.append(f"<Shader Path={raw!r}>: KSA takes the stage from the extension; use .vert or .frag")
+            if element.tag == "Shader" and PurePosixPath(raw).suffix not in (".vert", ".frag", ".comp"):
+                problems.append(f"<Shader Path={raw!r}>: KSA takes the stage from the extension; use .vert, .frag or .comp")
         report.check(not problems and count > 0, f"{label} {item}: all {count} Path attributes resolve to files",
                      "\n      ".join(problems) or "no Path attributes found")
 

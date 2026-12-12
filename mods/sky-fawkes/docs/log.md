@@ -1,5 +1,32 @@
 # Update log
 
+## 2026-12-12 (plume, streamer variation)
+* **Update**: DESIGN.md: "No two sides alike", "A plume with bright strands in it", "Streamers start by the craft's
+  thickness", the Variation and Plume Glow settings and the costs; game-tests.md: counts of `advanced-look`
+  and `settings-fields`.
+
+## 2026-12-12 (steady craft size)
+* **Update**: DESIGN.md 5.1 "Its shape": a craft keeps its measured box while it changes voxels. game-tests.md: new
+  `steady-shape`; `trail-length` launches its own capsule.
+
+## 2026-12-12 (far-away glare)
+* **Update**: DESIGN.md 2.2: where the glare of a craft far away sits and why its peak is held down.
+
+## 2026-12-12 (fewer, thicker streamers)
+* **Update**: DESIGN.md: streamers are few, wide where they leave the craft and narrow on their way back; three settings (amount, width, taper); 5.1's numbers, 9.1's costs. game-tests.md: `advanced-look` covers the three settings, `settings-fields` scrolls the LOOK tab, which no longer fits a 1080-pixel window.
+
+## 2026-12-12 (kittens outside)
+* **Update**: DESIGN.md: kittens on a craft's seats are part of its shape (`CrewShapes`), streamers keep within 45 degrees of the flow off small things and fade when seen on their end; 9.1 and 9.2 follow. game-tests.md gains `wing-walker-seats` (the one scenario that needs another mod) and its design `capsule-riders`; `planet-colours` covers Ganymede.
+
+## 2026-12-12 (streamers along the flow)
+* **Update**: DESIGN.md: streamers leave the craft where the gas does and follow the solved flow (`GasStreams.comp`). game-tests.md gains `planet-colours`; `hook-cost` launches its own craft.
+
+## 2026-12-12 (GPU renderer)
+* **Update**: DESIGN.md is rewritten for the volumetric GPU renderer, which replaced the mesh renderer: the gas solver and its boxes, distance and opacity settings, the five settings tabs. Its records of runs of the old renderer are gone (git has them); 9.1 starts anew. overview.md, game-tests.md (scenarios `distance`, `break-up` and `second-view`, twenty now; `skyfawkes.gas`) and experiments/gpu-volumetric.md (now historical) follow.
+
+## 2026-12-12
+* **Add**: experiments/gpu-volumetric.md, the write-up of the GPU-only plasma spike (`skyfawkes.gpu`, off by default), with its pictures in experiments/gpu-volumetric/. It also records that colliders of unevenly scaled parts put today's plasma on discs the craft does not have.
+
 ## 2026-12-11 (console style)
 * **Update**: DESIGN.md 5.4 describes the settings window in the game's console style (MSC-SFX; EFFECT, LOOK, PREVIEW and DIAGNOSTICS tabs, fitted to each tab's height; `skyfawkes.settings tab`, `skyfawkes.state settingsUi`), and 9.1 records its in-game run. game-tests.md gains the `settings-window` scenario (seventeen now) and describes `settings-fields` clicking the recorded control points; overview.md says console style.
 

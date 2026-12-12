@@ -1,0 +1,33 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - fills a new box: with undisturbed air, or with the gas of the box that was there before (another level
+// of detail of the same craft, or the craft this one broke off), so that the plasma carries on instead of re-forming.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+layout(std430, set = 1, binding = 2) readonly buffer OtherStateBuffer { uvec4 otherState[]; };
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(cell, push.dims)))
+        return;
+
+    Gas g = FreeStream();
+    if ((push.flags & GAS_FRESH) == 0u)
+    {
+        vec4 centre = vec4(vec3(cell) + 0.5, 1.0);
+        ivec3 from = ivec3(floor(vec3(dot(push.fromCellX, centre), dot(push.fromCellY, centre), dot(push.fromCellZ, centre))));
+        if (all(greaterThanEqual(from, ivec3(0))) && all(lessThan(from, push.otherCells)))
+        {
+            int cells = push.otherCells.x * push.otherCells.y * push.otherCells.z;
+            g = Unpack(otherState[int(push.otherFirst) * cells + (from.z * push.otherCells.y + from.y) * push.otherCells.x + from.x]);
+            mat3 turn = transpose(mat3(normalize(push.fromCellX.xyz), normalize(push.fromCellY.xyz), normalize(push.fromCellZ.xyz)));
+            g.u = g.u * turn;
+        }
+    }
+
+    state[int(push.readHalf) * CellCount() + CellIndex(cell)] = Pack(g);
+}

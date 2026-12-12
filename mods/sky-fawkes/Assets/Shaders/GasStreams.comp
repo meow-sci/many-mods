@@ -1,0 +1,154 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - the paths that streamers run along. From a point on the hull that faces the airflow the gas is followed
+// along the hull to where it leaves it: the rim of a heat shield, the edge of a booster or of a torn-off part. The path
+// starts there and goes on through the solved flow, out round the craft and in again behind it.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 64) in;
+
+// How a point is moved one step: less than a cell, so that no wall is jumped.
+const float STEP = 0.6;
+const int MOST_STEPS = 400;
+
+struct Flow
+{
+    vec3 u;
+    float pressure;     // over the flight's own: 1 where the air is met head on
+    float open;         // share of the cells round the place that are not the craft's
+};
+
+// The gas at a place between cell centres. The craft's cells hold none and are left out.
+Flow At(vec3 p, uvec4 free_)
+{
+    vec3 q = p - 0.5;
+    ivec3 low = ivec3(floor(q));
+    vec3 f = q - vec3(low);
+    vec3 u = vec3(0.0);
+    float pressure = 0.0, open = 0.0;
+    for (int i = 0; i < 8; ++i)
+    {
+        ivec3 o = ivec3(i & 1, (i >> 1) & 1, i >> 2), c = low + o;
+        vec3 w = mix(1.0 - f, f, vec3(o));
+        float weight = w.x * w.y * w.z;
+        if (all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, push.dims)) && (solid[CellIndex(c)] & 1u) != 0u)
+            continue;
+        Gas g = Unpack(LoadWords(c, free_));
+        u += weight * g.u;
+        pressure += weight * g.rho * g.t / 0.92;
+        open += weight;
+    }
+    float k = open > 1.0e-3 ? 1.0 / open : 0.0;
+    return Flow(u * k, pressure * k, open);
+}
+
+// Away from the craft's cells.
+vec3 Outward(vec3 p)
+{
+    vec3 away = vec3(0.0);
+    ivec3 here = ivec3(floor(p));
+    for (int i = 0; i < 27; ++i)
+    {
+        ivec3 o = ivec3(i % 3, (i / 3) % 3, i / 9) - 1, c = here + o;
+        if (all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, push.dims)) && (solid[CellIndex(c)] & 1u) != 0u)
+            away -= vec3(o);
+    }
+    return dot(away, away) > 0.0 ? normalize(away) : vec3(0.0);
+}
+
+// One step along the gas. Away from the hull it never runs back upstream: behind a craft the gas turns over slowly, and
+// what streams off the edge passes round that.
+vec3 Step(vec3 p, inout vec3 heading, Flow flow, float leastForward)
+{
+    vec3 along = flow.u / max(length(flow.u), 1.0e-4);
+    if (leastForward > 0.0)
+        along.z = max(along.z, leastForward);
+    heading = normalize(mix(heading, along, 0.5) + vec3(0.0, 0.0, 1.0e-3));
+    vec3 next = p + heading * STEP;
+    if (flow.open < 0.7)
+        next += Outward(p) * (0.7 - flow.open) * STEP * 1.5;
+    return next;
+}
+
+float Random(uint n)
+{
+    n = (n ^ 61u) ^ (n >> 16);
+    n *= 9u;
+    n ^= n >> 4;
+    n *= 0x27d4eb2du;
+    return float((n ^ (n >> 15)) >> 8) / 16777216.0;
+}
+
+void main()
+{
+    uint count = uint(picks.length()), i = gl_GlobalInvocationID.x;
+    if (i >= count)
+        return;
+    uint first = i * STREAM_POINTS;
+    uvec4 free_ = Pack(FreeStream());
+
+    // Its own point where that meets the airflow, another that does otherwise: none is wasted on the lee side.
+    vec3 p = vec3(0.0), normal = vec3(0.0);
+    float shed = 0.0;
+    for (uint attempt = 0u; attempt < 12u && shed < 0.15; ++attempt)
+    {
+        uint from = attempt == 0u ? i : uint(Random(i * 31u + attempt * 977u) * float(count)) % count;
+        vec4 point = vec4(emitters[2u * from].xyz, 1.0);
+        if (emitters[2u * from].w < 0.5)
+            continue;
+        vec3 n = emitters[2u * from + 1u].xyz;
+        vec3 facing = normalize(vec3(dot(push.fromCellX.xyz, n), dot(push.fromCellY.xyz, n), dot(push.fromCellZ.xyz, n)));
+        vec3 at = vec3(dot(push.fromCellX, point), dot(push.fromCellY, point), dot(push.fromCellZ, point)) + facing;
+        float windward = smoothstep(0.1, -0.2, facing.z) * smoothstep(0.04, 0.2, At(at, free_).pressure);
+        if (windward > shed)
+        {
+            shed = windward;
+            p = at;
+            normal = facing;
+        }
+    }
+    if (shed < 0.03)
+    {
+        streams[first] = vec4(0.0);
+        return;
+    }
+
+    // Anywhere in the depth of the hot layer: gas from further out passes the edge further out.
+    float depth = Random(i * 131u + 17u) * 0.8;
+    vec3 outer = p;
+    for (int k = 0; k < 24 && At(outer, free_).pressure > 0.05; ++k)
+        outer += normal * 0.75;
+    p = mix(p, outer, depth * depth * depth);
+
+    // Along the hull until the pressure drops away: there the gas leaves it.
+    Flow flow = At(p, free_);
+    vec3 heading = normalize(flow.u + normal * 1.0e-3 + vec3(0.0, 0.0, 1.0e-4));
+    float highest = flow.pressure;
+    int steps = 0;
+    for (; steps < MOST_STEPS && p.z < float(push.dims.z) && (flow.pressure > 0.4 * highest || flow.pressure > 0.5); ++steps)
+    {
+        p = Step(p, heading, flow, 0.0);
+        flow = At(p, free_);
+        highest = max(highest, flow.pressure);
+    }
+
+    // Then on through the flow, a point every so many cells. Past the box it straightens.
+    float spacing = StreamSpacing(push.dims.z);
+    int each = int(ceil(spacing / STEP));
+    streams[first] = vec4(p, shed);
+    for (uint k = 1u; k < STREAM_POINTS; ++k)
+    {
+        // Steeply outwards only right at the edge. No shock turns the air by more than about 45 degrees for long, and
+        // off something small, a helmet, the path would run out through its shock.
+        float leastForward = mix(0.35, 1.0, smoothstep(0.0, 3.0, float(k - 1u)));
+        for (int j = 0; j < each; ++j)
+        {
+            vec3 before = p;
+            p = Step(p, heading, flow, leastForward);
+            p = before + normalize(p - before) * (spacing / float(each));
+            flow = At(p, free_);
+        }
+        streams[first + k] = vec4(p, 0.0);
+    }
+}

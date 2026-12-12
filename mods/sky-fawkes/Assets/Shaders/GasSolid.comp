@@ -1,0 +1,46 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - which cells the craft fills, from the open fractions of KSA's vessel voxels (AeroVoxelizer).
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+// Binding 8 of the voxelizer's set: one uint a voxel, unorm8 open fractions of its -X, -Y, -Z faces and its volume.
+layout(std430, set = 1, binding = 8) readonly buffer FractionsBuffer { uint fractions[]; };
+
+float Open(ivec3 v)
+{
+    if (any(lessThan(v, ivec3(0))) || any(greaterThanEqual(v, push.otherCells)))
+        return 1.0;
+    uint cell = uint((v.z * push.otherCells.y + v.y) * push.otherCells.x + v.x);
+    return unpackUnorm4x8(fractions[push.otherFirst + cell]).w;
+}
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(cell, push.dims)))
+        return;
+
+    vec4 centre = vec4(vec3(cell) + 0.5, 1.0);
+    vec3 corner = vec3(dot(push.fromCellX, centre), dot(push.fromCellY, centre), dot(push.fromCellZ, centre)) - 0.5;
+    float open = 1.0;
+    if (all(greaterThan(corner, vec3(-1.0))) && all(lessThan(corner, vec3(push.otherCells))))
+    {
+        ivec3 base = ivec3(floor(corner));
+        vec3 f = corner - vec3(base);
+        open = 0.0;
+        for (int i = 0; i < 8; ++i)
+        {
+            ivec3 o = ivec3(i & 1, (i >> 1) & 1, i >> 2);
+            vec3 w = mix(1.0 - f, f, vec3(o));
+            open += w.x * w.y * w.z * Open(base + o);
+        }
+    }
+
+    bool full = open < push.openThreshold;
+    solid[CellIndex(cell)] = full ? 1u : 0u;
+    if (full && (push.flags & GAS_COUNT) != 0u)
+        atomicAdd(stats.solidCells, 1u);
+}

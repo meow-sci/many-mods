@@ -1,0 +1,38 @@
+{
+  "name": "second-view",
+  "description": "The plasma in one of the game's spare camera windows beside the main view. The capsule is held glowing on the night side and a secondary view opened. It first shows the solar system, in which the capsule is far too small to see: nothing may be marched for it there. Then it follows the capsule, and both views march it. The picture must show the glow in both, with the craft's outline sharp in both.",
+  "steps": [
+    { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
+    { "call": "skyfawkes.settings", "params": { "reset": true } },
+    { "call": "time.set", "params": { "speed": 1 } },
+    { "call": "vehicle.spawn", "params": { "save": "simple-capsule-1", "id": "Capsule", "replace": true, "clearSite": true } },
+    { "call": "vehicle.place", "params": { "body": "Earth", "latitude": 0, "localSolarTime": 22, "altitude": 60000, "speed": 7000, "flightPathAngle": -2, "attitude": "retrograde", "hold": "state" } },
+    { "call": "camera.orbit", "params": { "frame": "Chase", "azimuth": 70, "elevation": 12, "distanceRadii": 4 } },
+    { "sleep": 5 },
+    { "call": "skyfawkes.state", "save": "one" },
+    { "expect": { "path": "one.renderer.marched", "equals": 1 } },
+
+    { "log": "a second view, of the solar system" },
+    { "call": "reflect.call", "params": { "path": "KSA.ViewportRegistry._gameViews[1]", "method": "SetVisible", "args": [true] } },
+    { "call": "bridge.wait", "params": { "frames": 30 } },
+    { "call": "skyfawkes.state", "save": "system" },
+    { "expect": { "path": "system.renderer.marched", "equals": 1 } },
+
+    { "log": "the second view follows the capsule" },
+    { "call": "reflect.call", "params": { "path": "KSA.ViewportRegistry._gameViews[1].GetCamera()", "method": "SetFollow", "args": ["@KSA.Program.ControlledVehicle", false, false, false] } },
+    { "sleep": 3 },
+    { "call": "skyfawkes.state", "save": "two" },
+    { "expect": { "path": "two.renderer.marched", "equals": 2 } },
+    { "expect": { "path": "two.renderer.failed", "equals": false } },
+    { "call": "ui.set", "params": { "visible": true } },
+    { "shot": "two-views", "ui": true },
+    { "call": "ui.set", "params": { "visible": false } },
+
+    { "call": "reflect.call", "params": { "path": "KSA.ViewportRegistry._gameViews[1]", "method": "SetVisible", "args": [false] } },
+    { "call": "bridge.wait", "params": { "frames": 10 } },
+    { "call": "skyfawkes.state", "save": "end" },
+    { "expect": { "path": "end.renderer.marched", "equals": 1 } },
+    { "expect": { "path": "end.renderer.lastError", "equals": null } },
+    { "call": "vehicle.release", "params": { "all": true } }
+  ]
+}

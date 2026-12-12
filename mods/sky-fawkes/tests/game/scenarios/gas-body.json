@@ -1,6 +1,6 @@
 {
   "name": "gas-body",
-  "description": "The gas-body diagnostic (Settings > Diagnostics > Gas from; skyfawkes.settings gasBody): the launcher is held at 60 km and 7 km/s on Earth's night side while every effect takes its gas from each body of the star system that has an atmosphere in turn, then from its own again. The state must name the chosen body's atmosphere with the flight still Earth's; a picture of each shows the colour that gas gives at this speed and density. The brightness each gas reaches here is logged, not expected: hydrogen and helium (the giant planets) need far faster entries to glow.",
+  "description": "The gas-body diagnostic (Settings > STATUS > Gas From; skyfawkes.settings gasBody): the launcher is held at 60 km and 7 km/s on Earth's night side while every effect takes its gas from each body of the star system that has an atmosphere in turn, then from its own again. The state must name the chosen body's atmosphere with the flight still Earth's; a picture of each shows the colour that gas gives at this speed and density. The brightness each gas reaches here is logged, not expected: hydrogen and helium (the giant planets) need far faster entries to glow.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "skyfawkes.settings", "params": { "reset": true, "window": false } },

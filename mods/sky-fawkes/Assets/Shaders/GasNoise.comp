@@ -1,0 +1,44 @@
+#version 450
+
+// Sky Fawkes - a block of noise that repeats on every side, worked out once: the drawing then reads a texture where it
+// would hash lattice points for every step of every ray. Red has 8 features across the block, green 16, blue 32;
+// alpha is red's noise over again with other random numbers.
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+layout(set = 0, binding = 0, rgba8) uniform writeonly image3D noiseImage;
+
+float Lattice(ivec3 p, int period, uint salt)
+{
+    uvec3 q = uvec3((p % period + period) % period);
+    uint h = q.x * 0x8da6b343u + q.y * 0xd8163841u + q.z * 0xcb1ab31fu + salt * 0x9e3779b9u;
+    h ^= h >> 16;
+    h *= 0x7feb352du;
+    h ^= h >> 15;
+    h *= 0x846ca68bu;
+    h ^= h >> 16;
+    return float(h >> 8) / 16777216.0;
+}
+
+float Noise(vec3 at, int period, uint salt)
+{
+    vec3 p = at * float(period), f = fract(p);
+    ivec3 c = ivec3(floor(p));
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float sum = 0.0;
+    for (int i = 0; i < 8; ++i)
+    {
+        ivec3 o = ivec3(i & 1, (i >> 1) & 1, i >> 2);
+        vec3 w = mix(1.0 - f, f, vec3(o));
+        sum += w.x * w.y * w.z * Lattice(c + o, period, salt);
+    }
+    return sum;
+}
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID), size = imageSize(noiseImage);
+    if (any(greaterThanEqual(cell, size)))
+        return;
+    vec3 at = (vec3(cell) + 0.5) / vec3(size);
+    imageStore(noiseImage, cell, vec4(Noise(at, 8, 1u), Noise(at, 16, 2u), Noise(at, 32, 3u), Noise(at, 8, 4u)));
+}

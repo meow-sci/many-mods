@@ -2,6 +2,7 @@ using System.Reflection;
 using Brutal.VulkanApi;
 using HarmonyLib;
 using KSA;
+using SkyFawkes.Rendering;
 
 namespace SkyFawkes.Runtime;
 
@@ -14,6 +15,15 @@ namespace SkyFawkes.Runtime;
 /// <list type="bullet">
 /// <item><c>Program.OnFrameEditor(double dtPlayer)</c>, private instance, KSA/Program.cs:3014: runs every frame
 /// (flight and editor) after the simulation hand-off and before rendering. Postfix: frame update.</item>
+/// <item><c>AeroVoxelSourceGatherer.Gather(PartTree tree, AeroVoxelSourceType sourceType, AeroVoxelSources sources)</c>,
+/// public static: collects a craft's meshes for a voxelizer, the game's or the mod's. Postfix: adds the kittens on its
+/// seats to the mod's (<see cref="CrewShapes"/>).</item>
+/// <item><c>AerodynamicEffectsRenderer.GatherVoxelSources()</c>, public instance, called once a frame before the vehicle
+/// solvers start, after the parts' derived state is flushed: the moment at which the game reads the part meshes for its
+/// own voxels. Postfix: the same for the mod's.</item>
+/// <item><c>AerodynamicEffectsRenderer.Voxelize(CommandBuffer commandBuffer, int frameIndex)</c>, public instance,
+/// called once a frame while the frame's commands are recorded, before any view and outside any render pass. Postfix:
+/// the mod's voxels and the gas solver.</item>
 /// <item><c>Program.UpdateRenderingResources(int frameIndex)</c>, public instance, :4886, called from Render (:2916).
 /// Prefix: point lights.</item>
 /// <item><c>PartModelGlass.Shared.WriteCommandsColor(CommandBuffer commandBuffer, IViewport viewport, int
@@ -49,6 +59,16 @@ internal static class GameHooks
         MethodInfo restart = Require(typeof(SaveSystemRestart), nameof(SaveSystemRestart.RestartInto), isStatic: true,
             typeof(string), typeof(string));
 
+        MethodInfo gather = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.GatherVoxelSources), isStatic: false);
+        MethodInfo voxelize = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.Voxelize), isStatic: false,
+            typeof(CommandBuffer), typeof(int));
+
+        MethodInfo sources = Require(typeof(AeroVoxelSourceGatherer), nameof(AeroVoxelSourceGatherer.Gather), isStatic: true,
+            typeof(PartTree), typeof(AeroVoxelSourceType), typeof(AeroVoxelSources));
+
+        harmony.Patch(sources, postfix: Hook(nameof(AfterGatherSources)));
+        harmony.Patch(gather, postfix: Hook(nameof(AfterGatherVoxels)));
+        harmony.Patch(voxelize, postfix: Hook(nameof(AfterVoxelize)));
         harmony.Patch(frame, postfix: Hook(nameof(AfterFrame)));
         harmony.Patch(resources, prefix: Hook(nameof(BeforeRenderingResources)));
         harmony.Patch(glass, prefix: Hook(nameof(BeforeGlass)));
@@ -70,6 +90,18 @@ internal static class GameHooks
         }
 
         return method;
+    }
+
+    private static void AfterGatherSources(PartTree tree, AeroVoxelSources sources)
+    {
+        try
+        {
+            CrewShapes.Add(tree, sources);
+        }
+        catch (Exception error)
+        {
+            RuntimeLog.ReportOnce("Crew shape hook", error);
+        }
     }
 
     private static void AfterFrame(double dtPlayer)
@@ -117,6 +149,30 @@ internal static class GameHooks
         catch (Exception error)
         {
             RuntimeLog.ReportOnce("Draw hook", error);
+        }
+    }
+
+    private static void AfterGatherVoxels()
+    {
+        try
+        {
+            Runtime?.GatherShapes();
+        }
+        catch (Exception error)
+        {
+            RuntimeLog.ReportOnce("Gather hook", error);
+        }
+    }
+
+    private static void AfterVoxelize(CommandBuffer commandBuffer, int frameIndex)
+    {
+        try
+        {
+            Runtime?.Compute(commandBuffer, frameIndex);
+        }
+        catch (Exception error)
+        {
+            RuntimeLog.ReportOnce("Compute hook", error);
         }
     }
 

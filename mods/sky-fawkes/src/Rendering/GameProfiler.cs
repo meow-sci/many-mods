@@ -5,14 +5,14 @@ using KSA;
 namespace SkyFawkes.Rendering;
 
 /// <summary>
-/// The mod's rows in the game's own profiler (View &gt; Profiler): the main-thread time of the three hooks that run
-/// every frame, and the GPU time of the plasma draws. The game records zones only while that window is open, and so
+/// The mod's rows in the game's own profiler (View &gt; Profiler): the main-thread time of its hooks, and the GPU time of
+/// each stage of the plasma. The game records zones only while that window is open, and so
 /// does the mod: with the window closed a hook reads one flag of the game's profiler, which the game itself reads
 /// many times a frame just before, and no tag of the mod's and nothing in the command buffer is touched.
 /// </summary>
 internal static class GameProfiler
 {
-    /// <summary>The frame hook (<c>Program.OnFrameEditor</c> postfix): sampling, physics, mesh upkeep. A top-level row
+    /// <summary>The frame hook (<c>Program.OnFrameEditor</c> postfix): sampling, physics and planning. A top-level row
     /// of the main thread. Main-thread rows are named as the game names its own, type and step.</summary>
     internal const string FrameName = "SkyFawkes.Frame";
 
@@ -25,14 +25,35 @@ internal static class GameProfiler
     /// recording, under the game's <c>RecordCommandBuffer</c> row.</summary>
     internal const string DrawName = "SkyFawkes.Draw";
 
-    /// <summary>The plasma's draws on the GPU: from before the mod's barrier to after its pass, for every view that
-    /// draws. A top-level row of the GPU, named in words as the game's GPU rows are.</summary>
-    internal const string GpuName = "Sky Fawkes Plasma";
+    /// <summary>Voxelizing and solving: the gather hook (<c>AerodynamicEffectsRenderer.GatherVoxelSources</c> postfix)
+    /// and the compute hook (<c>AerodynamicEffectsRenderer.Voxelize</c> postfix).</summary>
+    internal const string GasName = "SkyFawkes.Gas";
+
+    /// <summary>The stages on the GPU, top-level rows of it named in words as the game's are.</summary>
+    internal enum Gpu
+    {
+        /// <summary>Turning the parts of craft that changed into voxels.</summary>
+        Voxels,
+
+        /// <summary>The gas: solid cells, solver steps, the field the views sample.</summary>
+        Gas,
+
+        /// <summary>Marching the gas in every view and laying it over the scene.</summary>
+        Glow,
+
+        /// <summary>Streamers and sparks.</summary>
+        Streamers,
+    }
+
+    internal static readonly string[] GpuNames =
+        ["Sky Fawkes Voxels", "Sky Fawkes Gas", "Sky Fawkes Glow", "Sky Fawkes Streamers"];
 
     private static ProfilerTag? _frame;
     private static ProfilerTag? _lights;
     private static ProfilerTag? _draw;
-    private static ProfilerTag? _gpu;
+    private static ProfilerTag? _gas;
+    private static readonly ProfilerTag?[] _gpu = new ProfilerTag?[GpuNames.Length];
+    private static bool _gpuOpen;
 
     internal static ProfilerTag? FrameTag => _frame;
 
@@ -40,10 +61,12 @@ internal static class GameProfiler
 
     internal static ProfilerTag? DrawTag => _draw;
 
-    internal static ProfilerTag? GpuTag => _gpu;
+    internal static ProfilerTag? GasTag => _gas;
+
+    internal static ProfilerTag? GpuTag(Gpu row) => _gpu[(int)row];
 
     /// <summary>True once the rows are registered with the game's profiler.</summary>
-    internal static bool Registered => _gpu is not null;
+    internal static bool Registered => _gas is not null;
 
     /// <summary>Why the rows are missing (registration failed, or the profiler refused a zone), or null.</summary>
     internal static string? Error { get; private set; }
@@ -58,8 +81,9 @@ internal static class GameProfiler
             ProfilerTag frame = Profiler.GetOrRegisterTag(FrameName);
             ProfilerTag lights = Profiler.GetOrRegisterTag(LightsName);
             ProfilerTag draw = Profiler.GetOrRegisterTag(DrawName);
-            ProfilerTag gpu = Profiler.GetOrRegisterTag(GpuName);
-            (_frame, _lights, _draw, _gpu) = (frame, lights, draw, gpu);
+            ProfilerTag gas = Profiler.GetOrRegisterTag(GasName);
+            for (int i = 0; i < GpuNames.Length; i++) _gpu[i] = Profiler.GetOrRegisterTag(GpuNames[i]);
+            (_frame, _lights, _draw, _gas) = (frame, lights, draw, gas);
             Error = null;
         }
         catch (Exception error)
@@ -80,6 +104,10 @@ internal static class GameProfiler
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static bool BeginDraw() => Profiler.MainThread.IsActive && BeginCpu(_draw);
 
+    /// <summary>Opens the zone of the gather and compute hooks; see <see cref="BeginFrame"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static bool BeginGas() => Profiler.MainThread.IsActive && BeginCpu(_gas);
+
     /// <summary>Closes a zone that a Begin method opened; call it in a <c>finally</c>, since the game's profiler
     /// throws at the end of its frame when a zone is left open.</summary>
     internal static void EndCpu(bool open)
@@ -95,14 +123,19 @@ internal static class GameProfiler
         }
     }
 
-    /// <summary>Opens the GPU zone in <paramref name="commands"/> (a timestamp) when the profiler records the GPU;
-    /// returns whether <see cref="EndGpu"/> must close it.</summary>
+    /// <summary>Opens a GPU zone in <paramref name="commands"/> (a timestamp) when the profiler records the GPU. One at
+    /// a time; <see cref="EndGpu"/> closes it, and is called once more in a <c>finally</c>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal static bool BeginGpu(CommandBuffer commands) => Profiler.Gpu.IsActive && BeginGpuActive(commands);
-
-    internal static void EndGpu(bool open, CommandBuffer commands)
+    internal static void BeginGpu(Gpu row, CommandBuffer commands)
     {
-        if (!open) return;
+        if (Profiler.Gpu.IsActive) BeginGpuActive(row, commands);
+    }
+
+    /// <summary>Closes the open GPU zone, if there is one.</summary>
+    internal static void EndGpu(CommandBuffer commands)
+    {
+        if (!_gpuOpen) return;
+        _gpuOpen = false;
         try
         {
             Profiler.Gpu.End(commands);
@@ -129,26 +162,26 @@ internal static class GameProfiler
         }
     }
 
-    private static bool BeginGpuActive(CommandBuffer commands)
+    private static void BeginGpuActive(Gpu row, CommandBuffer commands)
     {
-        ProfilerTag? tag = _gpu;
-        if (tag is null) return false;
+        ProfilerTag? tag = _gpu[(int)row];
+        if (tag is null || _gpuOpen) return;
         try
         {
             Profiler.Gpu.Begin(tag, commands);
-            return true;
+            _gpuOpen = true;
         }
         catch (Exception error)
         {
             Disable(error);
-            return false;
         }
     }
 
     private static void Disable(Exception error)
     {
         Error = error.Message;
-        (_frame, _lights, _draw, _gpu) = (null, null, null, null);
+        (_frame, _lights, _draw, _gas) = (null, null, null, null);
+        Array.Clear(_gpu);
     }
 
     /// <summary>What the profiler holds for <paramref name="tag"/>: the time of its zones in the last complete frame

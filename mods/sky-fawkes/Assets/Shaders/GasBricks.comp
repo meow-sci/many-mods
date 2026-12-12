@@ -1,0 +1,27 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - the brightest glow in and around every block of 4 x 4 x 4 cells, so that the march can step over blocks
+// with nothing in them.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+void main()
+{
+    ivec3 brick = ivec3(gl_GlobalInvocationID), size = imageSize(brickImage);
+    if (any(greaterThanEqual(brick, size)))
+        return;
+
+    // One cell more on every side: what filtering reaches from inside the block.
+    ivec3 first = max(brick * 4 - 1, ivec3(0)), last = min(brick * 4 + 4, push.dims - 1);
+    float most = 0.0;
+    for (int z = first.z; z <= last.z; ++z)
+        for (int y = first.y; y <= last.y; ++y)
+            for (int x = first.x; x <= last.x; ++x)
+            {
+                vec4 f = imageLoad(fieldImage, ivec3(x, y, z));
+                most = max(most, f.x + f.y);
+            }
+    imageStore(brickImage, brick, vec4(most));
+}

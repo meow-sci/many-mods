@@ -1,9 +1,20 @@
 <Assets>
-  <Shader Id="SkyFawkes_Plasma_Vert" Path="Assets/Shaders/Plasma.vert" />
-  <Shader Id="SkyFawkes_PlasmaWake_Vert" Path="Assets/Shaders/PlasmaWake.vert" />
-  <Shader Id="SkyFawkes_Plasma_Frag" Path="Assets/Shaders/Plasma.frag" />
-  <Shader Id="SkyFawkes_PlasmaSparks_Vert" Path="Assets/Shaders/PlasmaSparks.vert" />
-  <Shader Id="SkyFawkes_PlasmaSparks_Frag" Path="Assets/Shaders/PlasmaSparks.frag" />
-  <Shader Id="SkyFawkes_PlasmaStreamers_Vert" Path="Assets/Shaders/PlasmaStreamers.vert" />
-  <Shader Id="SkyFawkes_PlasmaStreamers_Frag" Path="Assets/Shaders/PlasmaStreamers.frag" />
+  <Shader Id="SkyFawkes_GasNoise_Comp" Path="Assets/Shaders/GasNoise.comp" />
+  <Shader Id="SkyFawkes_GasSeed_Comp" Path="Assets/Shaders/GasSeed.comp" />
+  <Shader Id="SkyFawkes_GasSolid_Comp" Path="Assets/Shaders/GasSolid.comp" />
+  <Shader Id="SkyFawkes_GasWalls_Comp" Path="Assets/Shaders/GasWalls.comp" />
+  <Shader Id="SkyFawkes_GasStep_Comp" Path="Assets/Shaders/GasStep.comp" />
+  <Shader Id="SkyFawkes_GasField_Comp" Path="Assets/Shaders/GasField.comp" />
+  <Shader Id="SkyFawkes_GasBricks_Comp" Path="Assets/Shaders/GasBricks.comp" />
+  <Shader Id="SkyFawkes_GasPick_Comp" Path="Assets/Shaders/GasPick.comp" />
+  <Shader Id="SkyFawkes_GasEmitters_Comp" Path="Assets/Shaders/GasEmitters.comp" />
+  <Shader Id="SkyFawkes_GasStreams_Comp" Path="Assets/Shaders/GasStreams.comp" />
+  <Shader Id="SkyFawkes_Glow_Vert" Path="Assets/Shaders/Glow.vert" />
+  <Shader Id="SkyFawkes_Glow_Frag" Path="Assets/Shaders/Glow.frag" />
+  <Shader Id="SkyFawkes_GlowJoin_Vert" Path="Assets/Shaders/GlowJoin.vert" />
+  <Shader Id="SkyFawkes_GlowJoin_Frag" Path="Assets/Shaders/GlowJoin.frag" />
+  <Shader Id="SkyFawkes_Streamer_Vert" Path="Assets/Shaders/Streamer.vert" />
+  <Shader Id="SkyFawkes_Streamer_Frag" Path="Assets/Shaders/Streamer.frag" />
+  <Shader Id="SkyFawkes_Spark_Vert" Path="Assets/Shaders/Spark.vert" />
+  <Shader Id="SkyFawkes_Spark_Frag" Path="Assets/Shaders/Spark.frag" />
 </Assets>

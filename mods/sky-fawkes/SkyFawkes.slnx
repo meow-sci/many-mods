@@ -2,9 +2,5 @@
   <Folder Name="/tests/">
     <Project Path="tests/core/SkyFawkes.CoreChecks.csproj" />
   </Folder>
-  <Folder Name="/tools/">
-    <Project Path="tools/PreviewData/PreviewData.csproj" />
-    <Project Path="tools/PreviewScenarios/PreviewScenarios.csproj" />
-  </Folder>
   <Project Path="SkyFawkes.csproj" />
 </Solution>

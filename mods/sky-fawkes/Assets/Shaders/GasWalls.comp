@@ -1,0 +1,34 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - notes at every cell which of its neighbours are solid, so that a step reads one word for all of them.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+uint Solid(ivec3 c)
+{
+    if (any(lessThan(c, ivec3(0))) || any(greaterThanEqual(c, push.dims)))
+        return 0u;
+    return solid[CellIndex(c)] & 1u;
+}
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(cell, push.dims)))
+        return;
+
+    // Every invocation writes its own cell only, and leaves bit 0, the one its neighbours read, as it is.
+    uint bits = Solid(cell);
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        ivec3 o = ivec3(0);
+        o[axis] = 1;
+        bits |= Solid(cell - o) << (1 + 2 * axis);
+        bits |= Solid(cell + o) << (2 + 2 * axis);
+        bits |= Solid(cell - 2 * o) << (7 + 2 * axis);
+        bits |= Solid(cell + 2 * o) << (8 + 2 * axis);
+    }
+    solid[CellIndex(cell)] = bits;
+}

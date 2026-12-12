@@ -1,0 +1,55 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - turns the gas into what the drawing samples: the glow of the hot layer, the afterglow, how near the gas
+// is to the stagnation temperature, and 0 inside the craft.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+vec3 Glow(Gas g)
+{
+    float hot = g.t / StagnationTemperature();
+    hot *= hot;
+    hot *= hot;             // radiance rises steeply with temperature
+    // Pressure over the flight's own: 1 where the craft meets the air head on, falling with the square of the angle.
+    float pressure = min(g.rho * g.t / 0.92, 1.2);
+    float layer = hot * pressure * pressure * mix(0.25, 1.0, g.s);
+    float after = g.s * g.s * sqrt(sqrt(clamp(g.rho, 0.0, 4.0))) * (1.0 - min(hot, 1.0));
+    return vec3(layer, after, hot);
+}
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(cell, push.dims)))
+        return;
+
+    uint walls = solid[CellIndex(cell)];
+    uvec4 free_ = Pack(FreeStream());
+    if ((walls & 1u) == 0u && (push.flags & GAS_COUNT) != 0u)
+    {
+        Gas g = Unpack(LoadWords(cell, free_));
+        atomicMax(stats.maxTemperature, uint(clamp(g.t / StagnationTemperature(), 0.0, 1.0e3) * 1.0e3));
+        atomicMax(stats.maxDensity, uint(clamp(g.rho, 0.0, 1.0e3) * 1.0e3));
+    }
+
+    // Each cell takes the mean of the gas round it, the nearer the more. A hull at an angle to the cells is a staircase
+    // and the layer on it one or two cells thick, so without this its edge would show the steps. A craft's cell takes
+    // the gas's values the same way, so that filtering does not darken the layer on the hull.
+    vec3 sum = vec3(0.0);
+    float n = 0.0;
+    for (int i = 0; i < 27; ++i)
+    {
+        ivec3 o = ivec3(i % 3, (i / 3) % 3, i / 9) - 1;
+        ivec3 c = cell + o;
+        if (any(lessThan(c, ivec3(0))) || any(greaterThanEqual(c, push.dims)) || (solid[CellIndex(c)] & 1u) != 0u)
+            continue;
+        float weight = float(8 >> (abs(o.x) + abs(o.y) + abs(o.z)));
+        n += weight;
+        uvec4 words = LoadWords(c, free_);
+        if (words != free_)
+            sum += weight * Glow(Unpack(words));
+    }
+    imageStore(fieldImage, cell, vec4(n > 0.0 ? sum / n : vec3(0.0), (walls & 1u) == 0u ? 1.0 : 0.0));
+}
