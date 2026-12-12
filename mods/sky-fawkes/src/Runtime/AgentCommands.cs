@@ -32,6 +32,8 @@ internal static class AgentCommands
             "streamerCount:number - how many there are, 0.25 to 4; fewer are wider",
             "streamerWidth:number - their width at the root, 0.25 to 4",
             "streamerTaper:number - how much they narrow on their way back, 0 not at all to 4",
+            "streamerVariation:number - how unlike one another and how restless they are, 0 even to 3",
+            "plumeGlow:number - brightness of the soft glow between the streamers, 0 off to 4",
             "sparkBrightness:number, sparkLength:number, sparkSize:number - 0 to 10",
             "lightStrength:number - light cast on the surroundings, 0 to 10",
             "quality:string - Low, Medium or High",

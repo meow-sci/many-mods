@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-12 (plume, streamer variation)
+* **Update**: DESIGN.md: "No two sides alike", "A plume with bright strands in it", "Streamers start by the craft's
+  thickness", the Variation and Plume Glow settings and the costs; game-tests.md: counts of `advanced-look`
+  and `settings-fields`.
+
 ## 2026-12-12 (steady craft size)
 * **Update**: DESIGN.md 5.1 "Its shape": a craft keeps its measured box while it changes voxels. game-tests.md: new
   `steady-shape`; `trail-length` launches its own capsule.

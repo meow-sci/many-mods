@@ -122,6 +122,8 @@ public static class PlasmaLookSolver
         frame.StreamerBrightness = Scale(settings.StreamerBrightness, 0f, LookSettings.MaxMultiplier);
         frame.StreamerWidth = Scale(settings.StreamerWidth, LookSettings.MinStreamerWidth, LookSettings.MaxStreamerWidth);
         frame.StreamerTaper = Scale(settings.StreamerTaper, 0f, LookSettings.MaxStreamerTaper);
+        frame.StreamerVariation = Scale(settings.StreamerVariation, 0f, LookSettings.MaxStreamerVariation);
+        frame.PlumeGlow = Scale(settings.PlumeGlow, 0f, LookSettings.MaxPlumeGlow);
         frame.SparkBrightness = Scale(settings.SparkBrightness, 0f, LookSettings.MaxMultiplier);
         frame.SparkLength = Scale(settings.SparkLength, 0f, LookSettings.MaxMultiplier);
         frame.SparkSize = Scale(settings.SparkSize, 0f, LookSettings.MaxMultiplier);

@@ -613,9 +613,11 @@ public static class PhysicsChecks
                      && tooFar.StreamerLength == LookSettings.MaxMultiplier * frame.StreamerLength
                      && Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerLength = 0f }).Frame.StreamerLength == 0f,
             "streamer length scales the streamers alone, held to 0..10");
-        (_, PlasmaFrame thick) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 2f, StreamerTaper = 3f });
-        (_, PlasmaFrame wild) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 0f, StreamerTaper = float.NaN });
+        (_, PlasmaFrame thick) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 2f, StreamerTaper = 3f, StreamerVariation = 2f, PlumeGlow = 3f });
+        (_, PlasmaFrame wild) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 0f, StreamerTaper = float.NaN, StreamerVariation = 99f, PlumeGlow = -1f });
         checks.Check(frame.StreamerWidth == 1f && frame.StreamerTaper == 1f && thick.StreamerWidth == 2f && thick.StreamerTaper == 3f
+                     && frame.StreamerVariation == 1f && thick.StreamerVariation == 2f && wild.StreamerVariation == LookSettings.MaxStreamerVariation
+                     && frame.PlumeGlow == 1f && thick.PlumeGlow == 3f && wild.PlumeGlow == 0f
                      && wild.StreamerWidth == LookSettings.MinStreamerWidth && wild.StreamerTaper == 1f,
             "the streamers' width and taper go to the frame, held to their ranges");
         checks.Check(PlasmaLookSolver.StreamerSlots(72, 1f) == 72 && PlasmaLookSolver.StreamerSlots(72, 0.5f) == 36

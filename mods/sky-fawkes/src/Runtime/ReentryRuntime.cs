@@ -450,7 +450,7 @@ internal sealed partial class ReentryRuntime : IDisposable
             + f.WakeRadiance.X + f.WakeRadiance.Y + f.WakeRadiance.Z
             + f.HullRadiance.X + f.HullRadiance.Y + f.HullRadiance.Z
             + f.Raggedness + f.StreakContrast + f.SparkRate + f.ShockBrightness + f.TrailBrightness + f.StreamerBrightness
-            + f.StreamerWidth + f.StreamerTaper
+            + f.StreamerWidth + f.StreamerTaper + f.StreamerVariation + f.PlumeGlow
             + f.SparkBrightness + f.SparkLength + f.SparkSize + f.FrontOpacity + f.TrailOpacity + f.FarGlow + f.FarStart;
         // A sum of finite floats can overflow only for absurd magnitudes, which are rejected as well.
         return float.IsFinite(sum);

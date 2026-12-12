@@ -348,6 +348,8 @@ internal sealed partial class ReentryRuntime
                     case "streamerCount": next.StreamerCount = value.GetValue<float>(); break;
                     case "streamerWidth": next.StreamerWidth = value.GetValue<float>(); break;
                     case "streamerTaper": next.StreamerTaper = value.GetValue<float>(); break;
+                    case "streamerVariation": next.StreamerVariation = value.GetValue<float>(); break;
+                    case "plumeGlow": next.PlumeGlow = value.GetValue<float>(); break;
                     case "detail": next.Detail = value.GetValue<float>(); break;
                     case "solverSpeed": next.SolverSpeed = value.GetValue<float>(); break;
                     case "alwaysSolve": next.AlwaysSolve = value.GetValue<bool>(); break;
@@ -404,6 +406,8 @@ internal sealed partial class ReentryRuntime
             ["streamerCount"] = _settings.StreamerCount,
             ["streamerWidth"] = _settings.StreamerWidth,
             ["streamerTaper"] = _settings.StreamerTaper,
+            ["streamerVariation"] = _settings.StreamerVariation,
+            ["plumeGlow"] = _settings.PlumeGlow,
             ["streakiness"] = _settings.Streakiness,
             ["flowSpeed"] = _settings.FlowSpeed,
             ["lightStrength"] = _settings.LightStrength,

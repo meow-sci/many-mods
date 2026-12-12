@@ -73,6 +73,24 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   root of it, so that together they fill the same volume with the same light; the count setting keeps to that, the width
   setting does not. A long craft side-on gets narrower ones and as many more (`PlasmaFrame.Slenderness`): its frontal
   area says nothing of how thick it is. The strands within a ribbon are sized by the craft, not by the ribbon.
+- **No two sides alike.** Evenly random streamers round an axis look like a machined part. `streamerVariation` (0 for
+  that) spreads their widths, lengths and brightness, and lets slow noise, read at the root's place round the axis,
+  make clusters and let one side lead for some seconds; further back the same kind of noise sways them all together.
+  It moves neighbours apart only a little: pushed far apart they read as so many separate tails. The noise that sets a
+  side's brightness is taken less its value across the axis, or the whole trail would go dim at times. Its rates are
+  powers of two, as the phase repeats after 32768. A ribbon is turned to the camera about the way it really goes, sway
+  included (two more places of it are worked out for that): about the gas's way alone it folds at the rim.
+- **A plume with bright strands in it, not separate tails.** Round each streamer a soft glow spreads out on its way
+  back, to about half a body radius at first and a whole one far back, and runs into the next one's, so there is no
+  dark between them and the plume has the outline of the whole bundle (`plumeGlow`; 0 for strands alone). It is as
+  bright as the mean streamer and thinner by as much as it is wider. From 4 to 14 radii back it gets brighter and the
+  strands fainter: the few that run that far stay a body radius apart, and that part of the trail is most of what is
+  seen of a craft at 10 to 50 radii. Its wisps are read at the root's place plus the offset across, so neighbours show
+  the same ones and they run along the flow. The place across a ribbon goes to the fragments as a length: as a share
+  of a width that changes it bends where the two triangles of a quad meet, and the strands wobble.
+- **Streamers start by the craft's thickness.** The distance over which a ribbon fades in, opens and spreads is in body
+  radii times `Slenderness`. For the launcher side-on the body radius is 22 m and the hull a few metres thick: without
+  that its streamers came up far below the hull, cut off from the glow they leave.
 - **Deep gas rolls off** toward `MOST_GLOW` instead of burning out, and keeps its hue.
 - **Glow and opacity are apart.** What the gas hides of the scene is a depth of its own (`clear`), so a trail can be made
   to cover clouds without getting brighter.
@@ -339,6 +357,8 @@ its camel-case name.
 | | Streamers: Brightness, Length | 1 | 0 to 10 |
 | | Streamers: Amount (`streamerCount`), Width (`streamerWidth`) | 1 | 0.25 to 4; amount times the quality's number, at most 512 |
 | | Streamers: Taper (`streamerTaper`) | 1 | 0 to 4; 0 keeps the width |
+| | Streamers: Variation (`streamerVariation`) | 1 | 0 to 3; 0 is even all round |
+| | Streamers: Plume Glow (`plumeGlow`) | 1 | 0 to 4; 0 leaves the strands alone |
 | | Sparks: Brightness, Length, Size | 1 | 0 to 10 |
 | GAS | Detail (`detail`) | 1 | 0.25 to 4; scales the cells a craft's size asks for |
 | | Speed (`solverSpeed`) | 1 | 0.25 to 2 |
@@ -489,8 +509,9 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   plasma on, medians of two or three alternations; it drifts by about 0.2 by itself.
 - Streamers alone, `low` profile, 2.2 radii, other games running: 0.05 for the launcher and the capsule alike, against
   0.12 for as many as there were before and as even in width (settings switched back and forth in one run, medians of
-  four). The profiler's average is over 300 frames: wait it out after every switch. Solving with their paths took 0.54
-  and 0.59 ms in an earlier, quieter run.
+  four). The profiler's average is over 300 frames: wait it out after every switch. With the plume round them 0.05 to
+  0.07 at 2.2 radii, against 0.02 without, and 0.05 to 0.06 either way at 14 (medians of three). Solving with their
+  paths took 0.54 and 0.59 ms in an earlier, quieter run.
 - Solving a box of 96 takes 0.66 ms a frame while it lasts, four or five seconds after a craft starts to glow, changes
   shape or turns far. Three pieces at once, just apart: 0.18 glow, 0.35 to 0.42 gas. The station: 0.12 to 0.18 settled.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600

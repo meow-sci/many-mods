@@ -56,6 +56,12 @@ public struct PlasmaFrame
     public float StreamerBrightness = 1f;
     public float StreamerWidth = 1f;
     public float StreamerTaper = 1f;
+
+    /// <summary>How unlike one another and how restless the streamers are: 0 for even ones.</summary>
+    public float StreamerVariation = 1f;
+
+    /// <summary>Brightness of the soft glow that the streamers spread out into, over the calibrated one.</summary>
+    public float PlumeGlow = 1f;
     public float SparkBrightness = 1f;
     public float SparkLength = 1f;
     public float SparkSize = 1f;

@@ -30,7 +30,9 @@ public readonly record struct LookSettings(
     float FarStart = LookSettings.DefaultFarStart,
     float StreamerCount = 1f,
     float StreamerWidth = 1f,
-    float StreamerTaper = 1f)
+    float StreamerTaper = 1f,
+    float StreamerVariation = 1f,
+    float PlumeGlow = 1f)
 {
     /// <summary>The most a plain multiplier among them can be: intensity, trail length, hull glow, debris, trail
     /// brightness, light strength and the three spark settings.</summary>
@@ -43,6 +45,12 @@ public readonly record struct LookSettings(
     public const float MinStreamerWidth = 0.25f, MaxStreamerWidth = 4f;
 
     public const float MaxStreamerTaper = 4f;
+
+    /// <summary>0 is even streamers all round the craft, 1 clusters, gaps and a side that leads for a while.</summary>
+    public const float MaxStreamerVariation = 3f;
+
+    /// <summary>0 leaves the streamers apart, with the dark between them.</summary>
+    public const float MaxPlumeGlow = 4f;
 
     /// <summary>0 is white at the same luminance, 1 the gas's own colour, above 1 more vivid than that.</summary>
     public const float MaxSaturation = 3f;

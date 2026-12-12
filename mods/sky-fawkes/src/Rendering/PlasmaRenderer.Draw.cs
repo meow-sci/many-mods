@@ -259,7 +259,7 @@ internal sealed unsafe partial class PlasmaRenderer
                 CellFromAsmbZ = place.CellRow(place.Flow),
                 Streamer = new Vector4(longest, LookTuning.StreamerWidth * frame.StreamerWidth * radius * slender * wider, LookTuning.StreamerGlow * NonNegative(frame.StreamerBrightness) * MathF.Sqrt(slender) * wider * far,
                     LookTuning.StreamerDepth * NonNegative(frame.TrailOpacity)),
-                Ribbon = new Vector4(NonNegative(frame.StreamerTaper), 0f, 0f, 0f),
+                Ribbon = new Vector4(NonNegative(frame.StreamerTaper), NonNegative(frame.StreamerVariation), slender, NonNegative(frame.PlumeGlow)),
                 Spark = new Vector4(frame.SparkRate, LookTuning.SparkGlow * NonNegative(frame.SparkBrightness) * presence, frame.SparkLength, frame.SparkSize),
                 Hot = new Vector4(frame.ShockRadiance, boost),
                 Cool = new Vector4(frame.WakeRadiance, glare),

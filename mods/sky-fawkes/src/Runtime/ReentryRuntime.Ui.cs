@@ -349,6 +349,7 @@ internal sealed partial class ReentryRuntime
         float trail = _settings.TrailBrightness, light = _settings.LightStrength;
         float streamerBrightness = _settings.StreamerBrightness, streamerLength = _settings.StreamerLength;
         float streamerCount = _settings.StreamerCount, streamerWidth = _settings.StreamerWidth, streamerTaper = _settings.StreamerTaper;
+        float streamerVariation = _settings.StreamerVariation, plumeGlow = _settings.PlumeGlow;
         float sparkBrightness = _settings.SparkBrightness, sparkLength = _settings.SparkLength, sparkSize = _settings.SparkSize;
         float frontOpacity = _settings.FrontOpacity, trailOpacity = _settings.TrailOpacity;
         float farGlow = _settings.FarGlow, farStart = _settings.FarStart;
@@ -391,6 +392,10 @@ internal sealed partial class ReentryRuntime
             "How thick they leave the hull.");
         changed |= LookRow("Taper", "StreamerTaper", ref streamerTaper, SkyFawkesSettings.MaxStreamerTaper,
             "How much they narrow on their way back. 0 keeps their width.");
+        changed |= LookRow("Variation", "StreamerVariation", ref streamerVariation, SkyFawkesSettings.MaxStreamerVariation,
+            "0 is even all round, 3 wild.");
+        changed |= LookRow("Plume Glow", "PlumeGlow", ref plumeGlow, SkyFawkesSettings.MaxPlumeGlow,
+            "Soft glow between the streamers. 0 turns it off.");
 
         ConsoleUi.Section("Sparks");
         changed |= LookRow("Brightness", "SparkBrightness", ref sparkBrightness, SkyFawkesSettings.MaxSparkBrightness,
@@ -411,6 +416,8 @@ internal sealed partial class ReentryRuntime
             _settings.StreamerCount = streamerCount;
             _settings.StreamerWidth = streamerWidth;
             _settings.StreamerTaper = streamerTaper;
+            _settings.StreamerVariation = streamerVariation;
+            _settings.PlumeGlow = plumeGlow;
             _settings.SparkBrightness = sparkBrightness;
             _settings.SparkLength = sparkLength;
             _settings.SparkSize = sparkSize;
