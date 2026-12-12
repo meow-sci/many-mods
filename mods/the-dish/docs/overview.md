@@ -3,7 +3,7 @@ type: Mod Overview
 title: The Dish overview
 description: What the mod does, its source map, how it starts under StarMap, and how to build and check it.
 tags: [overview, the-dish]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T23:00:00Z }
+generated: { by: claude-code, at: 2026-12-11T23:00:00Z }
 status: stable
 ---
 

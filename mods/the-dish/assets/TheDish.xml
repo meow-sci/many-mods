@@ -13,10 +13,13 @@
   <Texture Id="TheDish_Tower_Diffuse" Path="Textures/Tower_Diffuse.png" Category="Vessel" />
   <Texture Id="TheDish_Tower_Normal" Path="Textures/Tower_Normal.png" Category="Vessel" />
   <Texture Id="TheDish_Tower_ORM" Path="Textures/Tower_ORM.png" Category="Vessel" />
+  <!-- Lit windows and lamps. The game draws emissive maps while the part's light switch is on, as on the stock pods. -->
+  <Texture Id="TheDish_Tower_Emissive" Path="Textures/Tower_Emissive.png" Category="Vessel" />
   <PbrMaterial Id="TheDish_Tower_Material">
     <Diffuse Ref="TheDish_Tower_Diffuse" />
     <Normal Ref="TheDish_Tower_Normal" />
     <AoRoughMetal Ref="TheDish_Tower_ORM" />
+    <Emissive Ref="TheDish_Tower_Emissive" />
   </PbrMaterial>
 
   <Texture Id="TheDish_Machinery_Diffuse" Path="Textures/Machinery_Diffuse.png" Category="Vessel" />
@@ -279,10 +282,11 @@
       <Battery Key="ControlRoomBattery">
         <MaximumCapacity KWh="120" />
       </Battery>
-      <PowerConsumer Key="ControlRoomPower" PowerSwitch="true" HasStatusLight="true">
+      <PowerConsumer Key="ControlRoomPower" PowerSwitch="true">
         <Consumed W="12" />
       </PowerConsumer>
-      <PowerConsumer Key="AviationLights" LightSwitch="true" LightIsActive="true">
+      <!-- Off until the player wants them: lit windows glow as brightly at noon as at night. -->
+      <PowerConsumer Key="AviationLights" LightSwitch="true">
         <Consumed W="20" />
       </PowerConsumer>
     </Components>

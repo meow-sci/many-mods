@@ -45,6 +45,7 @@
     {"shot": "luna", "warmFrames": 12},
     {"call": "vehicle.place", "params": {"id": "dish-alone", "body": "Earth", "latitude": 15, "localSolarTime": 0, "altitude": 600000, "attitude": "up", "hold": "state"}},
     {"call": "thedish.point", "params": {"azimuth": 60, "zenith": 0, "snap": true}},
+    {"call": "reflect.set", "params": {"path": "KSA.Program.ControlledVehicle.Parts._parts[0].LightSwitch.LightIsActive", "value": true}},
     {"call": "camera.orbit", "params": {"frame": "Surface", "azimuth": 220, "elevation": -40, "distance": 95}},
     {"shot": "night-lights", "warmFrames": 12},
     {"call": "vehicle.release", "params": {"all": true}},

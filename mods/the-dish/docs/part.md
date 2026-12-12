@@ -3,7 +3,7 @@ type: Design
 title: The part
 description: Axes, names and pivots shared with the art, size against weight, buoyancy, colliders, connector, control, antenna and power numbers, lights and the icon.
 tags: [part, xml, art, physics, comms, the-dish]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T23:00:00Z }
+generated: { by: claude-code, at: 2026-12-11T23:00:00Z }
 status: stable
 ---
 
@@ -68,12 +68,16 @@ an uncrewed command point. It obeys the comms rules like any probe, and it is it
 | Range power | 250,000,000 km | A stock ground station's. A link reaches the root of the two ends' product: 1.67 AU to a station or another dish, 5 million km to a large probe core |
 | Relay load | 20 kW | A deep space transmitter; drawn only while another craft's next hop is this one |
 | Battery | 120 kWh | Six hours of relaying. Stock batteries hold up to 30 kJ and stock panels make up to 200 W, so a smaller one would be flat in an orbit |
-| Housekeeping | 12 W | A large probe core's, with a power switch and status light |
-| Aviation lights | 20 W | On the part's light switch |
+| Housekeeping | 12 W | A large probe core's, with a power switch (no status light: the game would tint the lit windows with it) |
+| Lights | 20 W | On the part's light switch, off by default |
 
 The game counts only a craft's strongest antenna, at the craft's position, and the same in every direction.
 
 # Lights and icon
+
+The lit windows and lamps are `Tower_Emissive.png`. The game adds an emissive map at full strength while the part's light
+switch is on, by day too, and reads only its red channel, so lit windows are white. The switch turns them and the beacons
+on together; it starts off, because windows that glow at noon look wrong.
 
 Two red point lights on the cabin's roof tilt with it. Intensity 90 (stock lamps have 2 to 10 at arm's length) is what
 shows as a beacon from 100 m. The game draws icons with part +X up from 25 degrees above;

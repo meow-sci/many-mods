@@ -3,7 +3,7 @@ type: Test Guide
 title: Testing The Dish in the game
 description: The harness layer, the thedish.* bridge commands, the test craft and what each scenario proves.
 tags: [testing, harness, the-dish]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T23:00:00Z }
+generated: { by: claude-code, at: 2026-12-11T23:00:00Z }
 status: stable
 ---
 
@@ -50,4 +50,6 @@ the Mods menu entry (clicked by hand on 6067) and a whole ascent (flown once on 
 
 # Status
 
-KSA 2026.12.7.6067, 2026-12-11: all pass, with the meshes of the day and placeholder textures.
+KSA 2026.12.7.6067, 2026-12-11: all pass with the real art (8.2 MB glb, 16 textures). On an RTX 5090 at 2560x1440 the
+dish adds 0.25 to 0.4 ms of GPU time to a 6.3 to 7.1 ms frame. It adds about 1 s to a 10 s load, 0.55 s of it in the
+game's asset loading (three launches each way, from the game's log).
