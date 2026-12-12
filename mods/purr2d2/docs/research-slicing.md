@@ -14,7 +14,7 @@ demanded proper closed solids, tried up to 25 planes and refused what still fail
 
 | Step | Code | Where it runs |
 |---|---|---|
-| Plane | `Slicing/Planes/SlicePlaneStrategies.cs` | worker |
+| Plane | `Slicing/Detection/SwingWay.cs`, `Slicing/Planes/CutPlane.cs` | game thread |
 | Copy the native buffers | `Cutting/SliceSourceCapture.cs`, `NativeMeshCopy.cs` | game thread, at most 2 ms a frame |
 | Repair and load | `Cutting/SliceMesh.cs` | worker |
 | Make every surface enclose something | `Cutting/SliceBody.cs` | worker |
@@ -27,9 +27,31 @@ demanded proper closed solids, tried up to 25 planes and refused what still fail
 
 # The plane
 
-- `blade` (default): the blade and its direction of movement at the moment of the hit.
-- `sweep-fit`: the plane through the hit closest to the whole recorded stroke, with the blade kept in it.
-- A blade that does not move still cuts along itself.
+There is one way to find it and no setting. `CutPlane` puts the plane through the point that was hit, along the blade and
+along its movement; a blade that does not move still cuts along itself. For a clicked slice both are known. For a swing
+`SwingWay` works them out.
+
+**A swing has mostly yet to happen when the blade touches**, and a swing from the wrist bends: the blade at the first touch
+lies differently from the blade half-way through. So `SwingWay` watches a little longer and then looks ahead:
+
+1. It takes the last 5 cm before the touch and follows the blade for up to 20 cm after it, 50 ms, or half the way through a
+   smaller part, whichever comes first.
+2. The blade's mean position and the way of the touching point give the plane of what was seen.
+3. The planes of the first and the second half differ by the bend. 70% of it is continued to the middle of the part, at most
+   40 cm ahead and 20 degrees further.
+
+The truth to compare with is the plane that fits the whole way of the blade through the part best. Candidates were replayed
+offline over 24 recorded sessions with 900 cuts (hand-like strokes at 20 to 144 frames a second):
+
+| | Angle, median / worst tenth | Distance, median / worst tenth |
+|---|---|---|
+| Blade and direction of the last 10 cm before the touch (before) | 9.4° / 34° | 3.6 / 19.5 cm |
+| `SwingWay` | 3.1° / 17° | 1.4 / 8.8 cm |
+
+In the game, with the same swings at the pod: 13.1° before (92 cuts; worst tenth 56°, 31 cm) and 6.3° now (121 cuts; worst
+tenth 32°, 12.5 cm). Watching costs about 30 ms: from the touch to the pieces it takes 100 ms instead of 68 in the median and
+168 instead of 123 in the worst tenth. What remains far off are strokes that curl right round inside a large part; no flat cut
+fits those. `purr2d2.swings` gives both errors of every cut (`cutErrors`).
 
 The offset is only moved when the plane would leave one side with less than 0.5% of the part's length
 (`MinimumSlice`); `CpuSlice.MovedMetres` says by how much. A point exactly on the plane counts as above it, so no

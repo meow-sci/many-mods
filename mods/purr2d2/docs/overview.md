@@ -20,8 +20,7 @@ disabled each session and is enabled from **Mods > purr2d2** in the game's menu 
 | Project | Role |
 |---|---|
 | `Purr2D2.csproj` | Entry mod (`IsKsaMod`, ModId `purr2d2`, assembly `Purr2D2`). Compiles `src/**` plus `shared/RuntimeBootstrap` |
-| `tests/cached-ribbon`, `tests/slice-diagnostics`, `tests/slice-replay-capture`, `tests/vessel-intents` | Small game-free check executables, built by `Purr2D2.slnx` |
-| `tools/SliceReplay` | Replays copied slice-detection meshes offline |
+| `tests/slice-diagnostics` | A small game-free check executable, built by `Purr2D2.slnx` |
 | (generated) `artifacts/checks/*` | Throwaway check harnesses written by `tools/*.py`; not in any solution |
 
 No owned library DLLs: the payload has exactly one assembly.
@@ -36,7 +35,7 @@ No owned library DLLs: the payload has exactly one assembly.
 | `src/Pose/` | Arm pose overlay, emitter frame, kitten visual scale |
 | `src/Rendering/` | Hilt, HDR blade, lights, sparks, water, fragment GLB export, clutter tint |
 | `src/Audio/` | Saber, breakup and tree-fire audio |
-| `src/Cutting/`, `src/Slicing/` | Target selection, plane clipping, native replacement transaction, detectors and queues |
+| `src/Cutting/`, `src/Slicing/` | Target selection, plane clipping, native replacement transaction; `Slicing/Detection/` finds what a swing goes through |
 | `src/Force/` | Furce capture, follow, throw and breakup |
 | `src/Capes/` | Cape cloth controllers and scheduling |
 | `src/Persistence/` | `purr2d2.json` save sidecar and restore |
@@ -66,6 +65,7 @@ the production files they exercise.
 - readiness;
 - a stock-part slice with the aero voxelizer;
 - a swung cut from a blade contact;
+- manual swings at several frame rates, with a check that none that went through something was missed;
 - a tree slice in the main and a secondary view;
 - arena growth;
 - save and reload;

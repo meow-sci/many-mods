@@ -4,7 +4,6 @@ using Purr2D2.Core;
 using Purr2D2.Force;
 using Purr2D2.Rendering;
 using Purr2D2.Slicing;
-using Purr2D2.Slicing.Planes;
 
 namespace Purr2D2.Cutting;
 
@@ -13,29 +12,16 @@ internal sealed class ClutterSliceSourceCapture : IDisposable
 {
     private const double FrameBudgetMs = 2;
     private readonly ClutterSliceDescription _source;
-    private readonly SlicePlaneRequest _plane;
+    private readonly SlicePlane _plane;
     private readonly IEnumerator<int> _steps;
-    internal long EstimatedBytes { get; private set; }
-    internal bool EstimateDone { get; private set; }
-    internal long RetainedBytes => Input?.Bytes ?? 0;
     internal SliceInput? Input { get; private set; }
     internal bool Done { get; private set; }
 
-    internal ClutterSliceSourceCapture(ClutterSliceDescription source, SlicePlaneRequest plane)
+    internal ClutterSliceSourceCapture(ClutterSliceDescription source, SlicePlane plane)
     { _source = source; _plane = plane; _steps = Copy().GetEnumerator(); }
 
     /// <summary>Open cards that only show leaves are cut, but are not wood.</summary>
     internal static bool IsFoliage(bool opacity, bool transmission, bool doubleSided) => opacity || transmission || doubleSided;
-
-    /// <summary>Reads mesh sizes only.</summary>
-    internal void AdvanceEstimate()
-    {
-        if (EstimateDone) return;
-        long triangles = 0;
-        foreach (var mesh in _source.Object.Lods[0].Meshes)
-            foreach (var primitive in mesh.HostPrimitives ?? []) triangles += NativeMeshCopy.Triangles(primitive);
-        EstimatedBytes = NativeMeshCopy.EstimatedBytes(triangles); EstimateDone = true;
-    }
 
     internal void Advance()
     {
@@ -82,7 +68,7 @@ internal sealed class ClutterSliceSourceCapture : IDisposable
             groups.Add(new(foliage.ToArray(), transform)); foliage.Clear();
             foreach (int index in materials.Keys.ToArray()) materials[index] = materials[index] with { Foliage = false, DoubleSided = false, KeepBackfaceNormals = false };
         }
-        Input = new(groups.ToArray(), SlicePlaneStrategies.Select(_plane), materials, _source.MassKg)
+        Input = new(groups.ToArray(), _plane, materials, _source.MassKg)
         {
             SolidWood = _source.Tree,
             CutKind = _source.Tree ? SliceCutKind.Wood : SliceCutKind.Metal,

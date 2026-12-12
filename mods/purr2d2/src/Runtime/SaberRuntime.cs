@@ -77,7 +77,6 @@ internal sealed partial class SaberRuntime : IDisposable
         QuietSliceQuiescence.Install(harmony);
         _audio.Initialize();
         _debugTimingHarmony = harmony;
-        _coverageHarmony = harmony;
         ApplyDebugTimingSettings();
         _ready = true;
     }
@@ -104,7 +103,7 @@ internal sealed partial class SaberRuntime : IDisposable
             SceneSaves.ObserveSystem(Universe.CurrentSystem);
             ApplyKittenProfileRecovery();
             if (!ApplyActivation() || SceneSaves.Suspended || _fault is not null)
-            { ResetClutterCoverage(); _slicer.PumpRetired(); PumpClutterSliceRetired(); return; }
+            { _slicer.PumpRetired(); PumpRetiredCuts(); return; }
             double playerDt = double.IsFinite(dtPlayer) ? Math.Clamp(dtPlayer, 0, .1) : 0;
             _playerTime += playerDt;
             var selected = !Program.EditorFlag ? Program.ControlledVehicle as KittenEva : null;
@@ -116,7 +115,7 @@ internal sealed partial class SaberRuntime : IDisposable
             RefreshOverlayKittens();
             if (selected != null && !_currentKittens.Contains(selected)) selected = null;
             if (!ReferenceEquals(_owner, selected)) SetControlledKitten(selected);
-            ApplyManualContactReset();
+            PumpAgentSwing(playerDt);
             ApplyKittenSaberRequests();
             ApplySaberDropRequests();
             UpdateSomersault();
@@ -134,7 +133,7 @@ internal sealed partial class SaberRuntime : IDisposable
                 {
                     case Command.SelectSlice: SelectPartToSlice(); break;
                     case Command.CutPicked: BeginAssistedSlice(item.PartTarget, item.PickRay); break;
-                    case Command.CancelSlice: _vesselQueue?.Cancel(); _clutterQueue?.Cancel(); CancelAssistedSlice("Slice cancelled."); break;
+                    case Command.CancelSlice: _pendingContacts.Clear(); CancelCuts(); CancelAssistedSlice("Slice cancelled."); break;
                 }
             }
             // The audited PrepareFrame handoff precedes all new draw recording.
@@ -162,11 +161,9 @@ internal sealed partial class SaberRuntime : IDisposable
             {
                 if (_sliceSequence.Active) UpdateAssistedSlice(_pose.ClashHeld ? 0 : playerDt);
                 UpdateManualContact(simulationDt > 0);
-                AdvanceSliceReplayCapture();
-                UpdateClutterCoverage();
-                UpdateClutterSlicing(simulationDt > 0);
             }
-            if (!_overlayDrag.Held && !_manualSliceActive && !_sliceSequence.Stroking
+            TraceAgentSwing(playerDt);
+            if (!_overlayDrag.Held && _cuts.Count == 0 && !_sliceSequence.Stroking
                 && SaberHeldForActions && _owner != null && _blade.Equipped && !_pose.ClashHeld && simulationDt > 0 && _freshPoseThisTick
                 && _pose.TryGetBladeSegment(Length, out var contactBase, out var contactTip)
                 && _contactProbe.TrySample(_owner, contactBase, contactTip, _playerTime, out var contact))
@@ -245,7 +242,7 @@ internal sealed partial class SaberRuntime : IDisposable
             {
                 _swingSpeed = saber.SwingSpeed;
                 _sliceSequence.NotifyRendered();
-                if (SaberHeldForActions) PublishManualPose(emitter, tip, _pose.VisualScale, Length, _pose.VisualScaleAxes);
+                if (SaberHeldForActions) PublishManualPose(emitter, tip, _pose.VisualScale, Length);
                 _previousTipBody = tip; _previousTipTime = _playerTime; _hasPreviousTip = true;
             }
             saber.Audio.Update(owner, emitter, saber.Blade.Deployment, saber.Blade.TargetOn,
@@ -271,15 +268,14 @@ internal sealed partial class SaberRuntime : IDisposable
 
     internal void ResetWorld()
     {
-        ResetClutterCoverage();
         ResetSliceResourceRequests();
         ResetForce();
-        ResetClutterSlicing();
+        _renderer.ClearTreeFire();
         _forcePose.Unbind();
         ResetSomersault();
         ClearSaberClashes();
         CancelAssistedSlice(""); ResetOverlaySwing(); _manualSwingSwoosh.Reset(); _commands.Clear(); ResetKittenSabers(); _targeting.Reset();
-        _renderer.ClearEffects(); _contactProbe.Reset(); _manualProbe.Reset(); RuntimeFragmentAssets.ClearHeat();
+        _renderer.ClearEffects(); _contactProbe.Reset(); ClearContacts(); RuntimeFragmentAssets.ClearHeat();
         _renderer.ClearEmitters(); _renderer.ClearDetachedSabers();
         _owner = null; _system = null; _hasConsumedTime = _hasPreviousTip = _freshPoseThisTick = false;
         _swingSpeed = 0; _consumedPoseGeneration = _pose.MainPoseGeneration;
@@ -302,10 +298,9 @@ internal sealed partial class SaberRuntime : IDisposable
         FlushSettings();
         _disposed = true; _ready = false;
         JobSystems.WaitAll();
-        SliceClutterCoverageHooks.Uninstall(); _coverageHarmony = null;
         Cleanup(DisposeForce, "Force capture"); Cleanup(_forcePose.Dispose, "Force pose");
         Cleanup(_somersaultMotion.Dispose, "Somersault motion"); Cleanup(_somersaultPose.Dispose, "Somersault pose");
-        Cleanup(ResetWorld, "World"); Cleanup(QuietSliceContacts.RetireToNative, "Quiet slice contacts"); Cleanup(QuietSliceQuiescence.Clear, "Quiet slice modules"); Cleanup(_slicer.Dispose, "Slice worker"); Cleanup(DisposeClutterSlicing, "Clutter slice worker"); Cleanup(_audio.Shutdown, "Audio"); Cleanup(_renderer.Dispose, "Renderer"); Cleanup(_pose.Dispose, "Pose");
+        Cleanup(ResetWorld, "World"); Cleanup(QuietSliceContacts.RetireToNative, "Quiet slice contacts"); Cleanup(QuietSliceQuiescence.Clear, "Quiet slice modules"); Cleanup(_slicer.Dispose, "Slice worker"); Cleanup(DisposeCuts, "Contact cut workers"); Cleanup(_audio.Shutdown, "Audio"); Cleanup(_renderer.Dispose, "Renderer"); Cleanup(_pose.Dispose, "Pose");
         SceneSaves.Clear();
     }
     private static void Cleanup(Action action, string component)

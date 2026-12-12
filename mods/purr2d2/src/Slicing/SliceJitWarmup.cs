@@ -90,6 +90,13 @@ internal static class SliceJitWarmup
             [typeof(Vehicle).GetMethod(nameof(Vehicle.Split), Methods, null,
                 [typeof(Part.Connection), typeof(Part.Connection.IConnector), typeof(double), typeof(PoseChange).MakeByRefType(), typeof(string)], null)
                 ?? throw new MissingMethodException("The native connection-based Vehicle.Split overload is unavailable.")]);
+        // The first movement that comes near something: it took up to 50 ms, in the middle of a swing.
+        foreach (string name in new[] { "ObserveSwing", "QueueContacts", "StartCuts", "CutContact", "CutGround", "BeginVesselCut", "BeginGroundCut", "AdvanceCuts", "CutNatively", "EndCut" }) yield return Named(typeof(SaberRuntime), name);
+        foreach (var type in new[] { typeof(Detection.SwingContactDetector), typeof(Detection.GroundContactDetector) })
+        {
+            yield return Named(type, "Advance");
+            yield return new(type.Name + " helpers", () => type.GetMethods(Methods).Concat(type.GetNestedTypes(BindingFlags.NonPublic).SelectMany(t => t.GetMethods(Methods))));
+        }
         // Resolve/compile measured native phases before optional frame diagnostics.
         foreach (var target in NativeTargets()) yield return target;
         yield return Selected("Purr2D2.Runtime.SliceWorkerHooks", ["DispatchPrefix", "RunPrefix", "RunFinalizer",
@@ -197,7 +204,8 @@ internal static class SliceJitWarmup
         {
             if (name == "Purr2D2.Runtime.SliceWorkerHooks") return method.Name is "DispatchPrefix" or "RunPrefix" or "RunFinalizer"
                 or "ChildPrefix" or "ChildFinalizer" or "EnterStage";
-            return name is "Purr2D2.Slicing.NativeSlicePhysics" or "Purr2D2.Slicing.IsolatedSliceSource"
+            return name.StartsWith("Purr2D2.Slicing.Detection.", StringComparison.Ordinal) || name == "Purr2D2.Cutting.BladeSweep"
+                || name is "Purr2D2.Slicing.NativeSlicePhysics" or "Purr2D2.Slicing.IsolatedSliceSource"
                 or "Purr2D2.Slicing.SliceDebrisClassification" or "Purr2D2.Slicing.SliceSourceMass"
                 or "Purr2D2.Slicing.SliceSourceCapture" or "Purr2D2.Slicing.SliceSourceFrame" or "Purr2D2.Slicing.SlicePrincipalFrame"
                 or "Purr2D2.Slicing.ArbitrarySlicer" or "Purr2D2.Runtime.GameHooks"

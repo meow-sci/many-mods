@@ -20,7 +20,4 @@ internal static class NativeMeshCopy
         return new(positions.ToArray(), primitive.GetVertexSpan<float3>(MeshAttribute.Normal).ToArray(),
             primitive.GetVertexSpan<float2>(MeshAttribute.Uv0).ToArray(), primitive.IndexBuffer!.ToSpan<int>()[..(count * 3)].ToArray(), material);
     }
-
-    /// <summary>What a cut needs at its peak: the copied buffers, the welded bodies and both exported halves.</summary>
-    internal static long EstimatedBytes(long triangles) => Math.Max(4L * 1024 * 1024, checked(triangles * 1024));
 }

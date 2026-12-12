@@ -45,10 +45,10 @@ internal sealed class SliceTimeline
     internal string Kind { get; }
     internal string Outcome { get; private set; } = "running";
     internal int SourceTriangles { get; set; }
-    internal int Fragments;
+    internal int Fragments { get; set; }
     /// <summary>Main-thread upload and preparation time per kind of step; set once they all ran.</summary>
     internal IReadOnlyDictionary<string, (int Count, double TotalMs, double MaximumMs)>? UploadSteps { get; set; }
-    internal long UploadBytes;
+    internal long UploadBytes { get; set; }
 
     private SliceTimeline(string kind, string target) { Kind = kind; Target = target; }
 
@@ -91,6 +91,20 @@ internal sealed class SliceTimeline
     {
         for (int i = 1; i <= Capacity; i++)
             if (Recent[(_next - i + Capacity) % Capacity] is { } timeline) yield return timeline;
+    }
+
+    /// <summary>The steps of the kept cuts: how long after the request each was reached, in the middle and at worst.</summary>
+    internal static string Describe()
+    {
+        var cuts = Latest().Where(t => t.Outcome == "cut").ToArray();
+        string text = $"Last {cuts.Length} finished cuts, ms after the request (middle / worst):";
+        for (var mark = SliceMark.Captured; mark < SliceMark.Count; mark++)
+        {
+            var times = cuts.Select(t => t.Ms(mark)).Where(double.IsFinite).Order().ToArray();
+            if (times.Length != 0) text += $"\n  {mark}: {times[times.Length / 2]:F0} / {times[^1]:F0}";
+        }
+        foreach (var other in Latest().Where(t => t.Outcome is not ("cut" or "running")).Take(5)) text += $"\n  {other.Kind} {other.Target}: {other.Outcome}";
+        return text;
     }
 
     internal static void Reset() { Array.Clear(Recent); _next = 0; }

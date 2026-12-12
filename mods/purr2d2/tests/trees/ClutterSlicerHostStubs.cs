@@ -59,7 +59,6 @@ namespace Purr2D2.Force
         internal ClutterForceIdentity StableKey { get; } = new(Interlocked.Increment(ref _next));
         internal bool IsValid = true, Local = true;
         internal bool Held;
-        internal long EstimateBytes = 4L * 1024 * 1024, RetainedBytes;
         internal bool IsLocalTo(KSA.KittenEva owner) => Local;
     }
     internal static class ClutterForceHold { internal static bool IsHeld(ClutterForceTarget target) => target.Held; }
@@ -86,13 +85,8 @@ namespace Purr2D2.Cutting
     internal sealed class ClutterSliceSourceCapture : IDisposable
     {
         internal bool Done { get; private set; }
-        internal bool EstimateDone { get; private set; }
-        internal long EstimatedBytes => _source.Target.EstimateBytes;
-        internal long RetainedBytes => Done ? _source.Target.RetainedBytes : 0;
-        private readonly ClutterSliceDescription _source;
-        internal void AdvanceEstimate() => EstimateDone = true;
         internal SliceInput? Input { get; private set; }
-        internal ClutterSliceSourceCapture(ClutterSliceDescription source, SlicePlaneRequest request) { _source = source; }
+        internal ClutterSliceSourceCapture(ClutterSliceDescription source, SlicePlane plane) { }
         internal void Advance()
         {
             ClutterScenario.TimedBoundary?.Invoke();
@@ -106,14 +100,7 @@ namespace Purr2D2.Cutting
 
 namespace Purr2D2.Slicing.Planes
 {
-    internal readonly record struct SliceSweepSamples
-    {
-        internal SliceSweepSamples Map(Func<CutPoint, CutPoint> transform) => this;
-    }
-    internal sealed record SlicePlaneRequest(string StrategyId, string Trigger, string TargetKind,
-        CutPoint Anchor, CutPoint BladeAtHit, CutPoint MotionAtHit, SliceRibbonMotion? Ribbon = null, SliceSweepSamples? Samples = null);
-    internal readonly record struct SliceRibbonMotion;
-    internal static class SlicePlaneStrategies { internal const string Blade = "blade"; }
+    internal static class CutPlane { internal static SlicePlane Through(CutPoint anchor, CutPoint blade, CutPoint motion) => default; }
 }
 
 namespace Purr2D2.Slicing

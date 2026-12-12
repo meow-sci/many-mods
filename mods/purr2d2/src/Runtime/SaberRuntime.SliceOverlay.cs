@@ -16,7 +16,10 @@ internal sealed partial class SaberRuntime
             UpdateForceFrame();
             DrawSaberOverlay();
             HandleSlicePointer();
-            var displayedTarget = _manualSliceActive ? _sliceTarget : _sliceHover ?? _sliceTarget;
+            var contactCut = _cuts.Find(cut => cut.Part?.StructuralPart.Tree?.OwningVehicle != null);
+            var displayedTarget = contactCut?.Part is { } struck
+                ? new(struck.StructuralPart, struck.StructuralPart.Tree!.OwningVehicle!, contactCut.PointLocal.Transform(struck.MatrixAsmb2VehicleAsmb), default)
+                : _sliceHover ?? _sliceTarget;
             if (displayedTarget is not { } slice
                 || slice.Vehicle.IsDisposed || slice.Part.Tree?.OwningVehicle != slice.Vehicle
                 || !ReferenceEquals(_owner, Program.ControlledVehicle)) return;
@@ -35,7 +38,7 @@ internal sealed partial class SaberRuntime
             bool allowed = _selectingSlice ? _sliceHoverAllowed : _sliceError == null;
             var color = allowed ? new ImColor8(90, 255, 135, 255) : new ImColor8(255, 80, 80, 255);
             float scale = Math.Clamp(ImGui.GetFontSize() / 16f, 1, 2.5f);
-            bool manualSlicing = _manualSliceActive;
+            bool manualSlicing = contactCut != null;
             float halfExtent = 22 * scale;
             if (manualSlicing && (position.X < ui.Pos.X - halfExtent || position.X > ui.Pos.X + ui.Size.X + halfExtent
                 || position.Y < ui.Pos.Y - halfExtent || position.Y > ui.Pos.Y + ui.Size.Y + halfExtent)) return;

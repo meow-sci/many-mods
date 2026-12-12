@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Brutal.Numerics;
@@ -99,7 +100,6 @@ internal static class AgentCommands
                 ["growthUnsafe"] = assets.GrowthUnsafe,
                 ["environmentLightsCompatible"] = EnvironmentLightingPatch.Compatible,
                 ["environmentLightsUnavailable"] = EnvironmentLightingPatch.UnavailableReason,
-                ["clutterCoverageInstalled"] = SliceClutterCoverageHooks.Installed,
             },
             ["reportedErrors"] = SaberRuntime.ReportedErrors,
             ["lastReportedError"] = SaberRuntime.LastReportedError,
@@ -304,7 +304,7 @@ internal static class AgentCommands
     }
 
     [AgentCommand("purr2d2.approach",
-        Summary = "Where to stand to slice a part or a listed ground object: the latitude and longitude standoff metres from it horizontally, on the side of the controlled kitten, for vehicle.place with aboveTerrain. Also its own latitude, longitude and current distance.",
+        Summary = "Where to stand to slice a part or a listed ground object: the latitude and longitude standoff metres from it horizontally, on the side of the controlled kitten, for vehicle.place with aboveTerrain. Also its own latitude, longitude and current distance, and the compass heading the kitten looks in.",
         Params = ["vehicle:string - vessel id (with part)", "part:int - part index from purr2d2.parts", "clutter:int - index from the last purr2d2.clutter (instead of vehicle and part)", "standoff:number - metres (default 1.6)", "bearing:number - approach from this compass bearing, degrees, instead of the kitten's side"])]
     internal static string Approach(string parameters)
     {
@@ -333,6 +333,12 @@ internal static class AgentCommands
         var stand = targetCci + away.NormalizeOrZero() * standoff;
         (double latitude, double longitude) = LatLon(body, stand);
         (double targetLatitude, double targetLongitude) = LatLon(body, targetCci);
+        // The kitten keeps the direction it last walked in and turns back to it, so a test has to know where it looks.
+        var kittenUp = kitten.GetPositionCci().NormalizeOrZero();
+        var poleCci = double3.UnitZ.Transform(body.GetCci2Ccf().Inverse());
+        var eastCci = double3.Cross(poleCci, kittenUp).NormalizeOrZero();
+        var lookCci = double3.UnitX.Transform(kitten.GetBody2Cci());
+        double heading = Math.Atan2(double3.Dot(lookCci, eastCci), double3.Dot(lookCci, double3.Cross(kittenUp, eastCci))) * 180 / Math.PI;
         return new JsonObject
         {
             ["target"] = description,
@@ -341,7 +347,30 @@ internal static class AgentCommands
             ["targetLatitude"] = Math.Round(targetLatitude, 8),
             ["targetLongitude"] = Math.Round(targetLongitude, 8),
             ["distance"] = Math.Round((targetCci - kitten.GetPositionCci()).Length(), 3),
+            ["kittenHeading"] = Math.Round((heading + 360) % 360, 1),
         }.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.face",
+        Summary = "Turns the controlled kitten on the ground to look at a part or a listed ground object, or past it by some degrees. It turns over the next second and stays so: a kitten keeps the direction it last walked in, so a direction given to vehicle.place does not last.",
+        Params = ["vehicle:string - vessel id (with part)", "part:int - part index from purr2d2.parts", "clutter:int - index from the last purr2d2.clutter (instead of vehicle and part)", "turn:number - degrees to the right of it (default 0)"])]
+    internal static string Face(string parameters)
+    {
+        var args = Parse(parameters);
+        var kitten = ControlledKitten();
+        if (kitten.Parent is not Celestial body) throw new ArgumentException("The kitten is not near a body.");
+        var targetCci = TargetCci(args, kitten, out string description);
+        var up = kitten.GetPositionCci().NormalizeOrZero();
+        var toward = targetCci - kitten.GetPositionCci();
+        toward = (toward - up * double3.Dot(toward, up)).NormalizeOrZero();
+        double turn = Num(args, "turn", 0) * Math.PI / 180;
+        var look = toward * Math.Cos(turn) + double3.Cross(toward, up) * Math.Sin(turn);
+        // The physics worker owns the walking state, with the direction in the body's turning frame; the kitten's own
+        // copy is overwritten by it after every step. Commands run while the worker is idle.
+        if (typeof(Vehicle).GetField("_threadWorkerUpdateState", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(kitten) is not VehicleUpdateState state)
+            throw new ArgumentException("The kitten has no physics state yet, or Vehicle._threadWorkerUpdateState is gone from this game version.");
+        state.LocomotionState.FacingDirPhys = float3.Pack(look.Transform(body.GetCci2Ccf()));
+        return new JsonObject { ["target"] = description, ["turn"] = Num(args, "turn", 0) }.ToJsonString();
     }
 
     [AgentCommand("purr2d2.slice",
@@ -370,6 +399,31 @@ internal static class AgentCommands
             ["hit"] = hit,
             ["runtime"] = runtime.AgentRuntimeState(),
         }.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.swing",
+        Summary = "A player's manual swing without the mouse: holds the overlay's SWING circle and drags along a path, through the same press, drag, pose, contact and cut code as a hand. Returns at once; purr2d2.swings gives the result when it is done.",
+        Params = ["path:array! - [[seconds, x, y], ...]: where the pointer is after that many seconds, from the circle's centre (0, 0) to its edge (length 1), x to the right, y down; released at the last point", "mouseHz:number - pointer events per second (default 0: one each frame)", "tail:number - seconds to go on recording after the release (default 0.5)"])]
+    internal static string Swing(string parameters)
+    {
+        var args = Parse(parameters);
+        if (args["path"] is not JsonArray { Count: > 1 } points) throw new ArgumentException("path needs at least two points.");
+        var path = points.Select(p => (Time: p![0]!.GetValue<double>(), Offset: new float2((float)p[1]!.GetValue<double>(), (float)p[2]!.GetValue<double>()))).ToArray();
+        for (int i = 1; i < path.Length; i++) if (path[i].Time <= path[i - 1].Time) throw new ArgumentException("path times must increase.");
+        double hz = Num(args, "mouseHz", 0);
+        string? error = Runtime().AgentSwing(path, hz > 0 ? 1 / hz : 0, Num(args, "tail", .5));
+        if (error != null) throw new ArgumentException(error);
+        return new JsonObject { ["started"] = true, ["seconds"] = path[^1].Time }.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.swings",
+        Summary = "The result of the last purr2d2.swing, with done false while it runs: frames and their length, events (contact, cut started, declined and why, slice status) and, worked out afterwards triangle by triangle, the frames in which the held blade really went through a vessel's mesh, with what the mod was doing in them (watching, waiting, cutting, ...), and how many strokes went through something (strokes) without being seen (missedStrokes).",
+        Params = ["trace:bool - every frame: seconds, ms, held, x, y, state, part touched, detection ms, meshes tested (default false)", "totals:bool - instead, the sums of every swing whose result was read (default false)", "reset:bool - start those sums anew after this (default false)"])]
+    internal static string Swings(string parameters)
+    {
+        var args = Parse(parameters);
+        bool reset = Bool(args, "reset", false);
+        return (reset || Bool(args, "totals", false) ? Runtime().AgentSwingTotals(reset) : Runtime().AgentSwingResult(Bool(args, "trace", false))).ToJsonString();
     }
 
     [AgentCommand("purr2d2.growth",

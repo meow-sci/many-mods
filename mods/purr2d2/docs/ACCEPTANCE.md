@@ -7,6 +7,43 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Reliable swings (2026-12-12)
+
+A held SWING now cuts everything the blade goes through: [cuts by touch](research-slicing-physics.md#cuts-by-touch-2026-12-12),
+along [the one plane](research-slicing.md#the-plane) that follows the blade's way. There is nothing left to choose: the
+settings for contact detection, cut plane, processing mode, queues and workers and Clutter Coverage are gone, with the code
+behind them and the replay tool. Old settings files load.
+
+In game (KSA 2026.12.7.6067, AlexPC, profile `low`), the same swings at the pod's parts with the old and the new detector.
+"Through" is the truth worked out afterwards over every triangle ([`purr2d2.swings`](game-tests.md#bridge-commands)); the wait is
+from the frame of the first touch to the start of the cut:
+
+| Frame rate | Old: through / cut | Old wait, median / worst | New: through / cut | New wait, median / worst |
+|---|---|---|---|---|
+| 30 | 25 / 17 | 166 / 398 ms | 22 / 22 | 33 / 33 ms |
+| 60 | 28 / 23 | 101 / 533 ms | 24 / 24 | 33 / 37 ms |
+| vsync | 27 / 27 | 83 / 380 ms | 25 / 25 | 27 / 48 ms |
+
+- The two old processing modes at 60 fps: the normal one needed 90 to 150 ms for a cut (worst 524) and cut one thing at a time;
+  the queued one 200 ms up to 2.8 s. Now up to four run at once: 65 to 150 ms from the touch to the pieces, waiting included.
+- Cut plane, same swings: 13.1° from the best plane before (92 cuts, worst tenth 56°), 6.3° now (121 cuts, worst tenth 32°);
+  none of 41 and 46 strokes missed. It costs about 30 ms per cut.
+- The KSACars Eldorado, F1 and buggy, trees, and boulders on Luna: every stroke that went through one was cut, mostly 1 to 10°
+  off. Only two boulders were within reach in these runs; ankle-high rocks are below a normal swing.
+- The first cut after a game start takes 345 ms with a slowest frame of 97 ms (138 to 198 before `SliceJitWarmup` covered the new
+  code); later ones 67 to 158 ms, also of a part that was never cut before.
+- Clutter Coverage: 240 places around five trees and five rocks, 2 to 6.5 m away. All had their collision shapes without it.
+- The [scenarios](game-tests.md): all nine pass on `low` and `purr2d2-rt`, 517 checks each. In
+  `swing-contact` 27 and 30 strokes went through something and none was missed.
+- Cost per frame while swinging: about 0.3 ms median, 3.5 ms worst in the scenario.
+
+Managed: `validate.py --run-tests` passes 3,180 checks and stops only at the shader compile step (no glslangValidator on this
+PC; no shader changed). `check_manual_contact_runtime.py` (195), `check_clutter_runtime.py`, `check_force_host.py`,
+`check_slice_warmup.py`, the fragment, growth and cape checks pass. `check_slices.py --rounds 40` with the
+installed `Content/Core` cuts 61,440 damaged meshes, 640 times the KSACars models and 14,144 times the 884 models of the game.
+
+Not tested in game: swings at moving vessels, in orbit, and in the rain of a large breakup.
+
 ## New slicer (2026-12-12)
 
 The geometry of a cut was written anew: [arbitrary slicing](research-slicing.md). A cut uses exactly the blade's plane and
@@ -30,8 +67,7 @@ In game (KSA 2026.12.7.6067, AlexPC): [the scenario results](game-tests.md), and
 - A parachute bay with its drogue and main canopy out comes apart into two fragments. The canopies come loose, and the mass
   after isolation matches.
 
-Not yet checked: dragging SWING through several parts by hand, queued processing with several workers, cancelling a cut
-during its upload, and the new collision hulls on steep ground.
+Not yet checked: dragging SWING through several parts by hand, cancelling a cut during its upload, and the new collision hulls on steep ground.
 
 ## Game profiler rows and faster slicing (2026-12-12)
 
@@ -45,8 +81,8 @@ clutter slice checks against the installed game's content pass. `check_clutter_t
 `check_slice_warmup.py` (MathNet) were not run. `StockSliceChecks` runs its service-module recut and contact cases
 again: they were keyed on part names that KSA 6067 renamed.
 
-In game: see [the scenario results](game-tests.md). Not yet checked by hand: dragging SWING through several parts, queued
-processing with several workers, and cancelling a cut during its upload.
+In game: see [the scenario results](game-tests.md). Not yet checked by hand: dragging SWING through several parts, and
+cancelling a cut during its upload.
 
 ## Console-style settings and kitten saber windows (2026-12-11)
 
@@ -85,6 +121,8 @@ Contact sparks alone do not prove a cutting contact: the separate current-segmen
 Regression checks cover release/drain cancellation, cadence, bounded pending evidence, stale/replaced/removed source meshes, retained discovery and cache progress, source priority, and dense-query expiry. Focused contact/runtime, cached-ribbon, diagnostic and replay-capture suites pass. Local A/B evidence and source hashes are under `artifacts/checks/contact-reliability-round2/`. Native acceptance remains: compare default and cached modes with short release/regrab strokes, record the new contact counters on a miss, inspect cold discovery and delayed dense-mesh response, and measure game frame times. Centerline-versus-glow thickness, curved trajectories between rendered poses and gimbaled visual transforms remain limitations.
 
 ## Selectable slice detection and queued processing
+
+Replaced on 2026-12-12 by one way of working without choices ([reliable swings](#reliable-swings-2026-12-12)).
 
 The passive-cut setting defaults off. Manual SWING and the Slice control remain available; opting into ordinary-movement cuts applies to vessels and ground clutter. Settings provide detector, contact-plane and processing choices, including queued geometry workers and experimental long-blade clutter coverage. Coverage hooks, capsule sweeps and cached ribbon detection have focused host checks, but native game performance and behavior have not been established.
 
@@ -258,6 +296,8 @@ Asset validation and the Release build pass with zero build warnings/errors. Sou
 
 ## Manual cuts at the blade contact (2026-10-24)
 
+The swing detection described here was replaced on 2026-12-12 ([reliable swings](#reliable-swings-2026-12-12)).
+
 Manual SWING detection retains the earliest confirmed contact on its approximated blade ribbon within the struck mesh, with deterministic ties and a frozen cursor across budgeted updates. Dense meshes use the best confirmed hit after two further updates, 50 ms of refinement, or entry into the final 50 ms of the existing 150 ms query lifetime. Invalidated or expired queries cannot publish. The existing 4,096-triangle, discovery, primitive and frame-read limits and 0.5 ms soft budget remain in force. Detection does not order contacts globally across every nearby mesh.
 
 The contact point and swing-plane normal travel through capture into the worker in the original vehicle assembly frame. Manual clipping tries that plane first, four cardinal tilts at 0.06 radians, then four diagonal tilts at 0.18 radians. All nine planes pass through the same hit. The existing microscopic topology adjustment still applies; an impossible contact cut is refused. Assisted clipping retains its previous candidate policy. A stationary blade pivot and axial thrust have deterministic orientation fallbacks.
@@ -361,6 +401,8 @@ Orbital follow-up checks pass for the production emission frame at 0–100,000 m
 Native ground behavior was confirmed by the user; the orbital follow-up still needs an in-game retest. Compare landed and orbital kittens at high speed, including pauses, time warp, swings and multiple viewports: particles should retain the same small spray/fall around the kitten without orbital streaks. Also inspect saturated red/green/purple sabers for matching-color bright births and complete fading; compare Light/Dark, ignition/retraction, Particles off and world reload. Adjust all six controls, disable each emission control with zero, restart and reset Dark to verify persistence/isolation. Compare frame times at defaults and all maxima with many equipped kittens; the hard budgets are verified structurally, not a measured GPU time guarantee.
 
 ## Repeated manual cuts and Force group spacing (2026-10-24)
+
+The swing detection described here was replaced on 2026-12-12 ([reliable swings](#reliable-swings-2026-12-12)).
 
 An active manual cut uses a green square made from corner brackets. White “slicing...” sits above the white part name, both centered above the marker. Projection, owner/source validity and viewport clipping still apply. The Slice grace / reach tooltip uses the requested blade-length multiplier description.
 

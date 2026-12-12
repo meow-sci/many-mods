@@ -116,7 +116,7 @@ namespace Purr2D2.Runtime
         private readonly TestRenderer _renderer = new();
         private readonly TestSettings _settings = new();
         private readonly Queue<Request> _commands = new();
-        private bool _manualSliceActive, _manualIsolated, _freshPoseThisTick = true;
+        private bool _manualSliceActive, _freshPoseThisTick = true;
         private bool OverlayCapturesPointer;
         private string? _fault;
         private double _playerTime;
@@ -137,12 +137,10 @@ namespace Purr2D2.Runtime
             _testClutterStarts++; return AssistedClutterResult.Started;
         }
         private void CancelClutterSlice() { }
-        private readonly TestManualGesture _manualGesture = new();
 
         private enum Command { CancelSlice, CutPicked }
         private readonly record struct Request(KittenEva Owner, Command Value, SliceTarget? PartTarget = null, Ray? PickRay = null);
         private sealed class TestSettings { internal float SliceReachMultiplier = 1; }
-        private sealed class TestManualGesture { internal bool InFlight; }
         private sealed class TestBlade
         {
             internal bool Equipped = true, TargetOn = true;
@@ -150,7 +148,7 @@ namespace Purr2D2.Runtime
             internal void SetIgnited(bool on) => TargetOn = on;
         }
         private sealed class TestRenderer { internal void AddCutSparks(Part part, double3 point, double3 normal, double now) { } }
-        private sealed class TestIsolation { internal Vehicle Owner = new(); internal bool ContentsReleased; }
+        private sealed class TestIsolation { internal Vehicle Owner = new(); internal bool ContentsReleased; internal double4x4 PartTransform = double4x4.Identity, SourceToIsolated = double4x4.Identity; }
         private sealed class TestSlicer
         {
             internal int BeginCount, AdvanceCount, CancelCount; internal long RequestedAt;
@@ -158,19 +156,17 @@ namespace Purr2D2.Runtime
             internal string? Error;
             internal string Phase = "Preparing";
             internal TestIsolation? Isolation;
-            internal Purr2D2.Slicing.Planes.SlicePlaneRequest? Plane;
-            internal void Begin(Part part, Purr2D2.Slicing.Planes.SlicePlaneRequest plane, string? diagnosticDetector = null, double diagnosticTime = double.NaN) { BeginCount++; Plane = plane; }
-            internal void FinishSerialDiagnostic(Purr2D2.Core.SliceJobOutcome outcome, double now) { }
+            internal SlicePlane Plane;
+            internal void Begin(Part part, SlicePlane plane, bool assisted = false) { BeginCount++; Plane = plane; }
             internal void Advance() => AdvanceCount++;
-            internal void Cancel() => CancelCount++;
+            internal SliceAttempt Isolate(Part part) { Isolation = new(); return new(true, "isolated"); }
+            internal void Cancel() { CancelCount++; Isolation = null; }
         }
 
         private static CutPoint Point(double3 value) => new(value.X, value.Y, value.Z);
         private void CancelForcePicker() { }
         private void EnsureBlade() { }
-        private void FinishManualContactAttempt(bool attempted) { }
         private void Queue(Command command) { if (_owner is { } owner) _commands.Enqueue(new(owner, command)); }
-        private SliceAttempt IsolateSliceTarget() => new(true, "isolated");
 
         internal void BeginSelectionForTest() => SelectPartToSlice();
         internal void BeginSliceForTest(SliceTarget target) => BeginAssistedSlice(target, null);
@@ -203,7 +199,7 @@ namespace Purr2D2.Runtime
         internal void HandleSlicePointerForTest() => HandleSlicePointer();
         internal bool SliceSequenceActiveForTest => _sliceSequence.Active;
         internal bool SliceStartedForTest => _sliceStarted;
-        internal Purr2D2.Slicing.Planes.SlicePlaneRequest? SlicePlaneForTest => _slicer.Plane;
+        internal SlicePlane SlicePlaneForTest => _slicer.Plane;
         internal int SliceBeginCountForTest => _slicer.BeginCount;
         internal int SliceAdvanceCountForTest => _slicer.AdvanceCount;
         internal int SliceCommitCountForTest => _targeting.CommitCount;

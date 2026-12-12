@@ -1,9 +1,5 @@
 namespace Purr2D2.Core;
 
-// Asset loading touches shared mod storage. Geometry may run concurrently, but
-// detached loaders from every target domain must use the same serialization gate.
-internal static class SliceDetachedLoad { internal static readonly object Gate = new(); }
-
 /// <summary>One cancellable worker. Polling and cancellation never join it on the game thread.</summary>
 internal sealed class BackgroundSliceWork<TPlan, TResult> where TPlan : class where TResult : class
 {

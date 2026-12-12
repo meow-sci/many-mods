@@ -26,7 +26,8 @@ internal static partial class RuntimeFragmentAssets
     /// <summary>Worker-only CPU loading. The native loader reads private GLB buffers and
     /// creates detached meshes, exactly as MeshAtlasFileReference.Load does at startup.
     /// OnDataLoad on MeshReference only sets its own identity/mod pointer; no registry,
-    /// renderer, shared mesh allocator, world, or global shape pool is accessed here.</summary>
+    /// renderer, shared mesh allocator, world, or global shape pool is accessed here, so several cuts may load at once:
+    /// files are written under StorageGate, and the serializer and the topology cache may be used by any thread.</summary>
     internal static LoadedSlice LoadDetached(CpuSlice data, string directory, KSA.Mod mod, CancellationToken cancel)
     {
         Directory.CreateDirectory(directory);
@@ -56,6 +57,8 @@ internal static partial class RuntimeFragmentAssets
                     mesh.OnDataLoad(mod);
                     mesh.Load(gltf, m, createDeviceMesh: false); // CPU only; never invokes Bind/Shared.Build.
                     meshes[m] = mesh;
+                    // Fragments are often hit again as soon as they appear.
+                    Purr2D2.Slicing.Detection.TriangleTree.Prepare(mesh.PositionsCompare);
                 }
             var bundle = FragmentTemplateLoader.Read(serializer, fragment.Xml, fragment.Id, fragment.Uploads.Length);
             FragmentTopology.Remember(XDocument.Parse(Encoding.UTF8.GetString(fragment.Xml)));

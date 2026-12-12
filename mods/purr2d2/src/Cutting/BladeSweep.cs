@@ -27,7 +27,7 @@ internal readonly record struct BladeSweep(CutPoint Base0, CutPoint Tip0, CutPoi
     private static int Count(CutPoint a0, CutPoint b0, CutPoint a1, CutPoint b1, double tolerance)
     {
         if (!a0.Finite || !b0.Finite || !a1.Finite || !b1.Finite || !double.IsFinite(tolerance) || tolerance <= 0)
-            return MaximumSubdivisions + 1;
+            return 1;
         var twist = (b1 - b0) - (a1 - a0);
         for (int count = 1; count <= MaximumSubdivisions; count++)
         {
@@ -45,31 +45,8 @@ internal readonly record struct BladeSweep(CutPoint Base0, CutPoint Tip0, CutPoi
             }
             if (acceptable) return count;
         }
-        return MaximumSubdivisions + 1;
-    }
-
-    // Keep large twisted intervals bounded without discarding their motion. Every
-    // consumer uses the same at-most-16 pieces and original interval time mapping.
-    internal bool TrySplit(List<(BladeSweep Sweep, double Start, double End)> intervals)
-    {
-        ArgumentNullException.ThrowIfNull(intervals);
-        intervals.Clear();
-        if (Finite && double.IsFinite(Tolerance) && Tolerance > 0 && Split(this, 0, 1, 0, intervals)) return true;
-        intervals.Clear();
-        return false;
-    }
-
-    private static bool Split(BladeSweep sweep, double start, double end, int depth,
-        List<(BladeSweep Sweep, double Start, double End)> intervals)
-    {
-        if (sweep.Subdivisions <= MaximumSubdivisions)
-        { intervals.Add((sweep, start, end)); return true; }
-        if (depth == 4) return false;
-        var baseMid = (sweep.Base0 + sweep.Base1) * .5;
-        var tipMid = (sweep.Tip0 + sweep.Tip1) * .5;
-        double middle = (start + end) * .5;
-        return Split(new(sweep.Base0, sweep.Tip0, baseMid, tipMid, sweep.Tolerance), start, middle, depth + 1, intervals)
-            && Split(new(baseMid, tipMid, sweep.Base1, sweep.Tip1, sweep.Tolerance), middle, end, depth + 1, intervals);
+        // A movement this twisted is followed less closely, which is still far better than not at all.
+        return MaximumSubdivisions;
     }
 
     // Preserve the original API for callers that only need a confirmed point.
@@ -83,7 +60,7 @@ internal readonly record struct BladeSweep(CutPoint Base0, CutPoint Tip0, CutPoi
         int count = Subdivisions;
         // Most vessel faces miss the ribbon bounds. Reject them before normalizing
         // the surface cross product; bounds remain a rejection, never a hit.
-        if (count > MaximumSubdivisions || !Finite || !surface.A.Finite || !surface.B.Finite || !surface.C.Finite
+        if (!Finite || !surface.A.Finite || !surface.B.Finite || !surface.C.Finite
             || !BoundsOverlap(Min, Max, surface.Min, surface.Max) || surface.Normal.LengthSquared < .5) return false;
 
         Hit best = default;

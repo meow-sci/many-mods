@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (reliable swings)
+* **Update**: `research-slicing-physics.md` describes the new swing detection and several cuts at once in "Cuts by touch" in place of the budgeted probe; `research-slicing.md` has how the cut plane follows the swing, with measurements; `game-tests.md` has the `swing-contact` scenario and the `purr2d2.face`, `purr2d2.swing` and `purr2d2.swings` commands; `ACCEPTANCE.md` has the before and after numbers. `IMPLEMENTATION_PLAN.md`, `research-cutting.md`, `COMPATIBILITY.md`, `overview.md`, `releases.md` and `settings-window.md` lose the selectable detectors, cut planes and processing modes, Clutter Coverage, the cached ribbon and the replay tool; the two plans that proposed them say they are superseded.
+
 ## 2026-12-12 (new slicer)
 * **Update**: `research-slicing.md` is rewritten for the new slicer, which takes any mesh and cuts exactly one plane. `slice-performance.md` has its timings; `research-slicing-physics.md`, `research-cutting.md` and `IMPLEMENTATION_PLAN.md` lose the candidate planes, refusals and the subpart breakup. `releases.md` lists `check_slices.py`, which replaces the stock and clutter slice checks.
 

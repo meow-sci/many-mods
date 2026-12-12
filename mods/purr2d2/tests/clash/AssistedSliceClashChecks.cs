@@ -104,7 +104,7 @@ internal static class AssistedSliceClashChecks
             "failed deferred ray snapshot cannot bypass native occlusion validation");
         runtime = new SaberRuntime();
         runtime.BeginSliceForTest(target); runtime.PumpSliceForTest(.016);
-        var plane = Purr2D2.Slicing.Planes.SlicePlaneStrategies.Select(runtime.SlicePlaneForTest!);
+        var plane = runtime.SlicePlaneForTest;
         Check(Math.Abs(plane.Distance(new(0, 10, 0))) < 1e-9 && Math.Abs(plane.Distance(default)) < 1e-6,
             "a clicked cut goes through the hilt and the clicked point");
         Program.ActiveCamera = null;

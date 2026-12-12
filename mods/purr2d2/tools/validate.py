@@ -28,7 +28,17 @@ SLICE_SOURCES = ('src/Cutting/CutGeometry.cs', 'src/Cutting/SliceMesh.cs', 'src/
                  'src/Cutting/SectionTriangulator.cs', 'src/Cutting/SliceWork.cs', 'src/Slicing/SliceGeometryWork.cs',
                  'src/Slicing/SlicePrincipalFrame.cs', 'src/Slicing/SliceColliderGeometry.cs', 'src/Rendering/FragmentGlbWriter.cs',
                  'src/Rendering/FragmentAssetWriter.cs', 'src/Rendering/FragmentTopology.cs',
-                 'src/Slicing/Planes/SliceSweepSamples.cs', 'src/Slicing/Planes/SlicePlaneStrategies.cs')
+                 'src/Slicing/Planes/CutPlane.cs')
+SWING_SOURCES = (*(path for path in SLICE_SOURCES if path.startswith(('src/Cutting/', 'src/Slicing/Planes/'))),
+                 'tests/contact/GameStubs.cs', 'src/Cutting/BladeSweep.cs', 'src/Slicing/SliceStrokeProvenance.cs', 'src/Slicing/Detection/TriangleTree.cs',
+                 'src/Slicing/Detection/SwingPath.cs', 'src/Slicing/Detection/SwingWay.cs',
+                 'src/Slicing/Detection/SwingContactDetector.cs', 'tests/contact/SwingDetectionChecks.cs')
+SWING_PROGRAM = 'internal static class SwingDetectionEntry { static void Main() { SwingDetectionChecks.Run(); } }'
+MANUAL_RUNTIME_SOURCES = (*SWING_SOURCES[:-1], 'src/Core/SaberOverlayDrag.cs',
+                          'src/Core/ManualSwingSwooshGate.cs', 'src/Core/AssistedSliceSequence.cs', 'src/Core/SaberSwing.cs',
+                          'src/Runtime/SaberRuntime.ManualContact.cs', 'src/Runtime/SaberRuntime.ContactCuts.cs', 'src/Runtime/SaberRuntime.OverlaySwing.cs', 'tests/contact/ManualRuntimeChecks.cs',
+                          'tests/contact/ManualRuntimeHostStubs.cs')
+MANUAL_RUNTIME_PROGRAM = 'internal static class ManualContactRuntimeEntry { static void Main() { Purr2D2.Runtime.SaberRuntime.Run(); } }'
 SEMVER = re.compile(r"\A(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?\Z")
 GLB_JSON_CHUNK = 0x4E4F534A
 GLB_BIN_CHUNK = 0x004E4942
@@ -642,26 +652,9 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
         source / "tests/contact/TargetSelectionChecks.cs",
         source / "tests/contact/ContactEffectsChecks.cs",
         source / "src/Rendering/SaberContactProbe.cs",
-        source / "src/Rendering/ManualContactProbe.cs",
-        source / "src/Cutting/BladeSweep.cs",
-        source / "src/Slicing/Detection/CachedRibbonGeometry.cs",
-        source / "src/Slicing/Detection/CachedRibbonCapture.cs",
-        source / "src/Slicing/Detection/CachedRibbonStore.cs",
-        source / "src/Core/ManualContactGesture.cs",
-        source / "src/Slicing/Detection/SliceActivationPolicy.cs",
-        source / "tests/contact/ManualContactChecks.cs",
     ]
-    manual_runtime_sources = [
-        *[path for path in target_sources if path.name not in ("TargetSelectionChecks.cs", "ContactEffectsChecks.cs", "ManualContactChecks.cs", "SaberContactProbe.cs")],
-        source / "src/Slicing/SliceSourceFrame.cs",
-        source / "src/Slicing/SliceStrokeProvenance.cs",
-        source / "src/Slicing/VesselSliceQueue.cs",
-        source / "src/Core/SaberOverlayDrag.cs",
-        source / "src/Core/ManualSwingSwooshGate.cs",
-        source / "src/Core/AssistedSliceSequence.cs", source / "src/Core/SaberSwing.cs",
-        source / "src/Runtime/SaberRuntime.ManualContact.cs", source / "src/Runtime/SaberRuntime.OverlaySwing.cs",
-        source / "tests/contact/ManualRuntimeChecks.cs", source / "tests/contact/ManualRuntimeHostStubs.cs",
-        source / "tests/contact/ManualRuntimeQueueHostStubs.cs"]
+    swing_sources = [source / path for path in SWING_SOURCES]
+    manual_runtime_sources = [source / path for path in MANUAL_RUNTIME_SOURCES]
     core_program = (
         "using System;\n"
         "internal static class Program { private static void Main() { CoreChecks.Run(); HudPlacementChecks.Run(); TreeCutFireSettingsChecks.Run(); SaberDropChecks.Run(); SaberDropSpinDragChecks.Run(); Purr2D2.Runtime.SaberRuntime.RunActivationChecks(); OverlayDragChecks.Run(); ForceOverlayChecks.Run(); BackgroundSliceChecks.Run(); BackgroundJitWarmupChecks.Run(); SliceJitCallGraphChecks.Run(); SliceDiagnosticsChecks.Run(); SliceWorkerDiagnosticsChecks.Run(); PoseChecks.Run(); SlicingPhysicsChecks.Run(); SomersaultMotionChecks.Run(); SliceCapEmissionChecks.Run(); } }\n"
@@ -794,8 +787,8 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
             source / "src/Core/ForceOverlayLayout.cs", source / "src/Core/SaberOverlayDrag.cs",
             source / "tests/hud/HudHostStubs.cs", source / "tests/hud/HudHostChecks.cs"], None),
         ("TargetSelectionChecks", target_sources, None),
-        ("ManualContactRuntimeChecks", manual_runtime_sources,
-         "internal static class ManualContactRuntimeEntry { static void Main() { Purr2D2.Runtime.SaberRuntime.Run(); } }"),
+        ("SwingDetectionChecks", swing_sources, SWING_PROGRAM),
+        ("ManualContactRuntimeChecks", manual_runtime_sources, MANUAL_RUNTIME_PROGRAM),
         ("KittenSaberChecks", kitten_sources, None),
         ("SaberDropSpinRuntimeChecks", [source / "src/Core/SaberDropSpinDrag.cs",
             source / "src/Core/SaberDropSequence.cs", source / "src/Core/SaberDropMath.cs",
@@ -826,17 +819,10 @@ def run_managed_checks(source: Path, stage: Path | None = None) -> tuple[int, st
             source / "tests/SpaceSomersaultSettingsChecks.cs"], None),
         ("DetachedSliceChecks", fragment_sources, None),
         ("ClutterSlicerChecks", [source / "src/Core/BackgroundSliceWork.cs", source / "src/Core/SliceTimeline.cs", source / "src/Slicing/ClutterSlicer.cs",
-            source / "src/Slicing/ClutterSliceQueue.cs", source / "src/Slicing/SliceWorkerPool.cs",
-            source / "src/Slicing/SliceStrokeProvenance.cs", source / "tests/trees/StrokeProvenanceChecks.cs",
+            source / "src/Slicing/SliceStrokeProvenance.cs",
             source / "tests/trees/ClutterSlicerHostStubs.cs", source / "tests/trees/ClutterSlicerChecks.cs"],
-            "internal static class ClutterSlicerEntry { static void Main() { ClutterSlicerChecks.Run(); StrokeProvenanceChecks.Run(); } }"),
-        ("SliceReplayCaptureChecks", [source / "src/Cutting/CutGeometry.cs", source / "src/Cutting/BladeSweep.cs",
-            source / "src/Slicing/Detection/CachedRibbonGeometry.cs", source / "src/Slicing/Detection/CachedRibbonCapture.cs",
-            source / "src/Slicing/Detection/SliceReplayFixtureCapture.cs",
-            source / "tests/slice-replay-capture/Program.cs"], None),
+            "internal static class ClutterSlicerEntry { static void Main() { ClutterSlicerChecks.Run(); } }"),
         ("IsolationChecks", isolation_sources, None),
-        ("VesselIntentChecks", [source / "src/Cutting/CutGeometry.cs",
-            source / "src/Slicing/VesselIntentQueue.cs", source / "tests/vessel-intents/Program.cs"], None),
         ("QuietContactChecks", [source / "src/Slicing/QuietSliceContacts.cs", source / "tests/slicing/QuietContactChecks.cs"], None),
         ("QuietQuiescenceChecks", [source / "src/Slicing/QuietSliceQuiescence.cs", source / "tests/slicing/QuietQuiescenceChecks.cs"], None),
         ("SomersaultRuntimeChecks", somersault_runtime_sources, None),

@@ -19,6 +19,8 @@ status: stable
 
 ## Findings
 
+Finding 1 is history: the coverage hooks were removed on 2026-12-12.
+
 | # | Touchpoint | Game change (rev) | Class | Severity | Fix |
 |---|---|---|---|---|---|
 | 1 | Sliced ground clutter coverage: `SliceClutterCoverageHooks`, `SaberRuntime.ClutterCoverage` | `MultiCubeCellGrid.InstanceReach` → `InstanceBounds`, `GetOverlappingCellsLoaded` → `GetSweptCellsLoaded(start, end, bound)`, `BubbleClutterStatics.Update(…, double stepSeconds)` and `Universe.SyncGroundClutter(double)` for collider lookahead (6012) | compile | high (build) | Targets the swept-cell query; the coverage filter mirrors the native `GatherKernel` point-sweep test so sliced clutter stays removed from every cell the game sweeps. |

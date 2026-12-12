@@ -142,7 +142,7 @@ internal sealed partial class SaberRuntime
                 case SettingsTab.Furce: DrawForceSettings(); break;
                 case SettingsTab.Kitten: DrawSaberCharacterSettings(); DrawCapeSettings(); break;
                 case SettingsTab.Hud: DrawControlPositionSettings(); break;
-                case SettingsTab.Slicing: DrawSliceMethodSettings(); DrawClutterSliceSettings(); break;
+                case SettingsTab.Slicing: DrawCuttingSettings(); DrawClutterSliceSettings(); break;
                 case SettingsTab.Memory: DrawSliceResourceSettings(); break;
                 default: DrawDiagnosticsSettings(); break;
             }
@@ -424,36 +424,19 @@ internal sealed partial class SaberRuntime
             + $"Equipped: {_blade.Equipped}; fresh pose: {_freshPoseThisTick}; pose age: {_pose.FreshnessFrames}\n"
             + $"Slice active: {SliceWorkActive}; parts sliced: {_targeting.SlicedParts}\n{_sliceStatus}\n";
         diagnostics += DebugTimings.Enabled ? _slicer.Diagnostics + "\n"
-            + $"Manual contact: {_manualProbe.LastUpdateMilliseconds:F3} ms last / {_manualProbe.MaximumUpdateMilliseconds:F3} ms maximum; "
-            + $"discovery {_manualProbe.DiscoveryUnits}, frames {_manualProbe.FrameReads}, primitives {_manualProbe.PrimitiveReads}, triangles {_manualProbe.TestedTriangles}; "
-            + $"budget stops {_manualProbe.Saturations}, expired queries {_manualProbe.ExpiredQueries}"
+            + SwingDiagnostics
             : "Timing stats are off.";
-        diagnostics += $"\nMethods: vessel {_activeVesselDetector}, ground {_activeClutterDetector}, plane {_settings.ContactPlaneStrategy}"
-            + $"\nQueued targets: {_vesselQueue?.Count ?? 0} vessel / {_clutterQueue?.Count ?? 0} ground; "
-            + $"geometry workers configured {_clutterQueue?.WorkerCount ?? 0}; loader slots {(_vesselQueue?.LoadSlots ?? 0) + (_clutterQueue?.LoadSlots ?? 0)}; "
-            + $"tracked memory {((_vesselQueue?.ChargedBytes ?? 0) + (_clutterQueue?.ChargedBytes ?? 0)) / (1024d * 1024d):F1} MiB"
-            + $"\nCached vessel: {_manualProbe.CacheHits} hits, {_manualProbe.CacheFallbacks} cold fallbacks, {_manualProbe.CacheIncomplete} unfinished, {_manualProbe.CacheUnsupported} unsupported."
+        diagnostics += $"\nCuts running: {_cuts.Count} of {MaximumCuts}; contacts waiting: {_pendingContacts.Count}"
             + $"\nVessel contact: {_cosmeticVesselContacts} cosmetic spark events, {_confirmedVesselContacts} confirmed cutting contacts, "
             + $"{_admittedVesselCuts} cuts started, {_declinedVesselContacts} declined or invalidated."
             + $"\nLast cutting-contact outcome: {_lastVesselContactOutcome}";
-        foreach (SliceDetectorKind kind in Enum.GetValues<SliceDetectorKind>())
-            diagnostics += "\n" + SliceDetectionDiagnostics.Describe(kind);
-        if (_clutterQueue?.Scheduler is Purr2D2.Slicing.SliceWorkerPool pool)
-            diagnostics += $"\nGeometry workers active {pool.ActiveCount}/{pool.WorkerCount}, scheduled {pool.PendingCount}.";
-        diagnostics += "\n" + SliceJobDiagnostics.Describe();
+        diagnostics += "\n" + SliceTimeline.Describe();
         Gap();
         float half = ButtonColumn(2);
         if (ConsoleButton("Copy report", half)) ImGui.SetClipboardText(diagnostics);
         ButtonGap();
         if (ConsoleButton("Reset counters", half))
-        { SliceDetectionDiagnostics.Reset(); SliceJobDiagnostics.Reset(); ResetVesselContactDiagnostics(); }
-
-        Section("Slice Replay");
-        if (ConsoleButton("Capture next vessel hit", ButtonColumn(1))) ArmSliceReplayCapture();
-        ConsoleWidgets.ItemTooltip("Saves the next confirmed hit's mesh and blade path as a SliceReplay fixture.");
-        Gap();
-        Hint(_sliceReplayCapture.Status);
-        if (_sliceReplayCapture.OutputPath is { } replayPath) Hint(replayPath);
+        { _swingCost.Clear(); SliceTimeline.Reset(); ResetVesselContactDiagnostics(); }
 
         Section("Report");
         Hint(diagnostics);

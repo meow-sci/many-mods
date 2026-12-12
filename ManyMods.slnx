@@ -38,13 +38,9 @@
     <Project Path="mods/purr2d2/Purr2D2.csproj" />
   </Folder>
   <Folder Name="/purr2d2/tests/">
-    <Project Path="mods/purr2d2/tests/cached-ribbon/CachedRibbonChecks.csproj" />
     <Project Path="mods/purr2d2/tests/slice-diagnostics/SliceDetectionChecks.csproj" />
-    <Project Path="mods/purr2d2/tests/slice-replay-capture/SliceReplayCaptureChecks.csproj" />
-    <Project Path="mods/purr2d2/tests/vessel-intents/VesselIntentChecks.csproj" />
   </Folder>
   <Folder Name="/purr2d2/tools/">
-    <Project Path="mods/purr2d2/tools/SliceReplay/SliceReplay.csproj" />
   </Folder>
   <Folder Name="/purrtty/">
     <Project Path="mods/purrtty/purrTTY.GameMod.csproj" />

@@ -65,15 +65,10 @@ jobs:
         python3 $P/tools/check_mesh_growth.py
         python3 $P/tools/check_mesh_growth_host.py
         python3 $P/tools/check_cape_cloth.py
-        python3 $P/tools/check_clutter_coverage_hooks.py
         python3 $P/tools/check_clutter_runtime.py
         python3 $P/tools/check_manual_contact_runtime.py
         python3 $P/tools/check_clutter_tint.py "$KSA_DLL_DIR/../Content/Core"
         dotnet run --file $P/tools/inspect_host.cs -- "$KSA_DLL_DIR/KSA.dll" $DLL
-        dotnet run -c Release --no-build --project $P/tests/cached-ribbon/CachedRibbonChecks.csproj
         dotnet run -c Release --no-build --project $P/tests/slice-diagnostics/SliceDetectionChecks.csproj
-        dotnet run -c Release --no-build --project $P/tests/vessel-intents/VesselIntentChecks.csproj
-        dotnet run -c Release --no-build --project $P/tests/slice-replay-capture/SliceReplayCaptureChecks.csproj
-        dotnet run -c Release --no-build --project $P/tools/SliceReplay -- $P/tools/SliceReplay/example.json
     secrets:
       KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

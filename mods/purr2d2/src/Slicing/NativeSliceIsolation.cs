@@ -32,7 +32,8 @@ internal sealed record IsolatedSliceSource(Part Source, Part[] Parts, Vehicle Ow
 
 internal static partial class NativeSlicePhysics
 {
-    internal static bool TryIsolate(Part struck, IReadOnlyList<PreparedPhysicsFragment> pieces,
+    /// <param name="prepared">Where the part was in its vehicle's assembly when its fragments were prepared.</param>
+    internal static bool TryIsolate(Part struck, double4x4 prepared, IReadOnlyList<PreparedPhysicsFragment> pieces,
         out IsolatedSliceSource? isolated, out string reason, SliceCommitTimings timings)
     {
         isolated = null;
@@ -49,7 +50,7 @@ internal static partial class NativeSlicePhysics
             foreach (var child in source.TreeChildren)
                 if (!child.IsAttachedInternal) boundaries.Add((source, child));
         SliceFrameDiagnostics.SetSourceDetails(sources.Length, boundaries.Count);
-        if (!double4x4.Invert(full.MatrixAsmb2VehicleAsmb, out var oldAssemblyToPart))
+        if (!double4x4.Invert(prepared, out var oldAssemblyToPart))
         { reason = "Source transformation is singular."; return false; }
         var separatedStates = new HashSet<VehicleUpdateState>();
         var splitVehicles = new HashSet<Vehicle>();

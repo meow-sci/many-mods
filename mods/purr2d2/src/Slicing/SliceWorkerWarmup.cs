@@ -32,13 +32,38 @@ internal static class SliceWorkerWarmup
                 FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), fragment.Xml, fragment.Id, fragment.Uploads.Length);
             }
         }
+        Swing(cancel);
         return $"cut a sample part {rounds} times into {fragments} fragments";
+    }
+
+    // The same for the first swing: a blade goes through a row of triangles and back.
+    private static void Swing(CancellationToken cancel)
+    {
+        var wall = new double3[600];
+        for (int i = 0; i < wall.Length; i++) wall[i] = new(i % 3 * .1 - .1, (i % 3 == 1 ? .3 : 0), i / 3 * .01 - 1);
+        var tree = Detection.TriangleTree.For([wall]);
+        var path = new Detection.SwingPath();
+        var strips = new BladeSweep[26];
+        for (int i = 0; i < 400; i++)
+        {
+            cancel.ThrowIfCancellationRequested();
+            double x = Math.Abs(i % 40 - 20) * .1 - 1;
+            var pose = new Detection.BladePose(i * .016, new(x, .1, -1), new(x + .3, .2, 1));
+            if (path.Observe(pose, pose, true, 1) is not { } step) continue;
+            int count = Detection.BladePose.Strips(step.From, step.To);
+            for (int s = 0; s < count; s++)
+            {
+                var a = Detection.BladePose.Between(step.From, step.To, s / (double)count); var b = Detection.BladePose.Between(step.From, step.To, (s + 1.0) / count);
+                strips[s] = new(new(a.Base.X, a.Base.Y, a.Base.Z), new(a.Tip.X, a.Tip.Y, a.Tip.Z), new(b.Base.X, b.Base.Y, b.Base.Z), new(b.Tip.X, b.Tip.Y, b.Tip.Z));
+            }
+            tree.FirstHit(strips.AsSpan(0, count)); path.Before(step, Detection.SwingWay.Before);
+        }
     }
 
     /// <summary>A closed drum, a second closed drum inside it and an open single-sided panel: the three kinds of stock hull mesh.</summary>
     internal static SliceInput Sample()
     {
-        var plane = SlicePlaneStrategies.Select(new(SlicePlaneStrategies.Blade, "Warmup", "Vessel", new(.05, .1, 0), new(1, .1, .05), new(0, .1, 1)));
+        var plane = CutPlane.Through(new(.05, .1, 0), new(1, .1, .05), new(0, .1, 1));
         return new([Drum(.5f, 1.2f, 48, 0), Drum(.3f, .8f, 32, 1), Panel()], plane,
             new Dictionary<int, SliceMaterialData> { [0] = new("Purr2D2WarmupHull", false), [1] = new("Purr2D2WarmupGlass", true) }, 100);
     }

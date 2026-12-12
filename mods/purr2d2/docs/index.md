@@ -31,7 +31,7 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 
 * [Purr2D2 checks and release specifics](releases.md) - Which checks gate a Purr2D2 release, how to run them from the repository root, and what is specific to Purr2D2's releases and updates.
 * [Host metadata and frame-loop inspection](host-validation.md) - How tools/inspect_host.cs checks hook signatures, private members and render order against the real KSA DLL without loading it.
-* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, slice-clutter, growth, saves, windows and game-profiler scenarios check, with their 6067 results.
+* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, windows and game-profiler scenarios check, with their 6067 results.
 * [Acceptance record](ACCEPTANCE.md) - Dated record of each feature and compatibility revision with its managed, host and native acceptance evidence.
 * [Slice performance measurements and preparation](slice-performance.md) - Where a slice spends its time, how to measure it (profiler rows, purr2d2.perf), what the 2026-12-12 rewrite saved, and the JIT warmup and export changes.
 
@@ -52,4 +52,4 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 
 * [Quiet breakup, repeat slicing, reach settings and manual contact plan](slicing-improvements-plan.md) - Implemented 2026-10-23 plan for quiet breakup, re-sliceable debris, slice grace and manual-swing contact cutting.
 * [Saber clashes, capture radius and per-kitten controls plan](interaction-features-plan.md) - Implemented 2026-10-26 plan for saber clashes, Furce capture radius, per-kitten length and deployment, automatic swing and related UI.
-* [Runtime selectable slice detection and plane strategies](slice-strategies-refactor-plan.md) - Implemented 2026-11-02 specification for selectable slice detectors, plane strategies and queued vessel and clutter processing; native acceptance outstanding.
+* [Runtime selectable slice detection and plane strategies](slice-strategies-refactor-plan.md) - Implemented 2026-11-02 specification for selectable slice detectors, plane strategies and queued vessel and clutter processing; superseded on 2026-12-12 by one way of working without choices.

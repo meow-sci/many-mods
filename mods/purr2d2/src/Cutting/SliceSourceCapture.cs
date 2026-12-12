@@ -5,7 +5,6 @@ using KSA.Deformation;
 using Purr2D2.Core;
 using Purr2D2.Rendering;
 using Purr2D2.Slicing;
-using Purr2D2.Slicing.Planes;
 
 namespace Purr2D2.Cutting;
 
@@ -14,38 +13,30 @@ internal sealed class SliceSourceCapture : IDisposable
 {
     private sealed record Node(Part Part, double4x4 Transform, MeshReference?[] Meshes, SliceMaterialData[] Materials);
     private const double FrameBudgetMs = 2;
-    private readonly SlicePlaneRequest _plane;
+    private readonly SlicePlane _plane;
     private readonly Part _full;
-    private readonly Vehicle _vehicle;
+    private readonly double4x4 _vehicleToPart;
     private readonly float _mass;
     private readonly List<Node> _nodes = new();
     private readonly IEnumerator<int> _steps;
-    internal long EstimatedBytes { get; private set; }
-    internal bool EstimateDone { get; private set; }
-    internal long RetainedBytes => Input?.Bytes ?? 0;
+    /// <summary>
+    /// Where the part was in its vehicle's assembly when the copy started. Everything copied is in those coordinates, so
+    /// the rest of the vessel may be cut up, and the part may get another vehicle, while this cut is prepared.
+    /// </summary>
+    internal double4x4 Frame { get; }
     internal SliceInput? Input { get; private set; }
     internal bool Done { get; private set; }
 
     /// <param name="plane">In the coordinates of the part's vehicle assembly.</param>
-    internal SliceSourceCapture(Part struck, SlicePlaneRequest plane)
+    internal SliceSourceCapture(Part struck, SlicePlane plane)
     {
         _plane = plane;
         _full = struck.StructuralPart;
-        _vehicle = _full.Tree?.OwningVehicle ?? throw new InvalidOperationException("Source vessel is unavailable.");
         if (!NativeSlicePhysics.ValidateSource(_full, out var reason)) throw new InvalidDataException(reason);
+        Frame = _full.MatrixAsmb2VehicleAsmb;
+        if (!double4x4.Invert(Frame, out _vehicleToPart)) throw new InvalidDataException("The part has no usable position.");
         _mass = NativeSlicePhysics.SourceMass(_full);
         _steps = Copy().GetEnumerator();
-    }
-
-    /// <summary>Reads mesh sizes only.</summary>
-    internal void AdvanceEstimate()
-    {
-        if (EstimateDone) return;
-        long triangles = 0;
-        foreach (var part in Parts())
-            foreach (var model in EnumerateModels(part))
-                foreach (var primitive in model.Mesh?.HostPrimitives ?? []) triangles += NativeMeshCopy.Triangles(primitive);
-        EstimatedBytes = NativeMeshCopy.EstimatedBytes(triangles); EstimateDone = true;
     }
 
     internal void Advance()
@@ -61,17 +52,14 @@ internal sealed class SliceSourceCapture : IDisposable
         if (source.StructuralPart != _full || _full.SubParts.Length + 1 != _nodes.Count) return false;
         if (isolated == null)
         {
-            if (_vehicle.IsDisposed || _full.Tree?.OwningVehicle != _vehicle) return false;
+            if (_full.Tree?.OwningVehicle is not { IsDisposed: false }) return false;
         }
         else if (isolated.Source != _full || !isolated.IsCurrent(out _)) return false;
+        var moved = isolated?.SourceToIsolated ?? Moved;
         foreach (var node in _nodes)
         {
-            var expected = isolated == null ? node.Transform : node.Transform * isolated.SourceToIsolated;
             // Split can rotate/rebase an assembly, including docking-port roots.
-            // Compare transformed capture points with numerical tolerance while
-            // retaining the exact owner/tree gate above against later edits.
-            if (node.Part.FullPart != _full || (isolated == null
-                ? !node.Part.MatrixAsmb2VehicleAsmb.Equals(expected) : !SliceSourceFrame.SameTransform(node.Part.MatrixAsmb2VehicleAsmb, expected))) return false;
+            if (node.Part.FullPart != _full || !SliceSourceFrame.SameTransform(node.Part.MatrixAsmb2VehicleAsmb, node.Transform * moved)) return false;
             var models = Models(node.Part);
             if (models.Count != node.Meshes.Length) return false;
             for (int i = 0; i < models.Count; i++)
@@ -80,6 +68,9 @@ internal sealed class SliceSourceCapture : IDisposable
         }
         return Math.Abs(NativeSlicePhysics.SourceMass(_full) - _mass) <= Math.Max(.001, _mass * 2e-5);
     }
+
+    /// <summary>From the copied coordinates to the assembly the part is in now.</summary>
+    private double4x4 Moved => _vehicleToPart * _full.MatrixAsmb2VehicleAsmb;
 
     private Part[] Parts() => [_full, .. _full.SubParts];
 
@@ -90,8 +81,9 @@ internal sealed class SliceSourceCapture : IDisposable
         var topology = FragmentTopology.Find(_full.Template.Id);
         foreach (var part in Parts())
         {
-            if (_vehicle.IsDisposed || part.FullPart.Tree?.OwningVehicle != _vehicle) throw new InvalidOperationException("Source changed during capture.");
-            var transform = part.MatrixAsmb2VehicleAsmb; var models = Models(part);
+            if (_full.Tree?.OwningVehicle is not { IsDisposed: false } || part.FullPart != _full || !double4x4.Invert(Moved, out var back))
+                throw new InvalidOperationException("Source changed during capture.");
+            var transform = part.MatrixAsmb2VehicleAsmb * back; var models = Models(part);
             _nodes.Add(new(part, transform, models.Select(m => m.Mesh).ToArray(),
                 models.Select(m => new SliceMaterialData(m.Material?.Id ?? "", m.Glass)).ToArray()));
             var plain = new List<SlicePrimitive>();
@@ -123,7 +115,7 @@ internal sealed class SliceSourceCapture : IDisposable
             yield return 0;
         }
         if (groups.Count == 0) throw new InvalidDataException("This part has no surface that can be cut.");
-        Input = new(groups.ToArray(), SlicePlaneStrategies.Select(_plane), materials, _mass)
+        Input = new(groups.ToArray(), _plane, materials, _mass)
         {
             CutKind = topology?.CutKind ?? SliceCutKind.Metal,
             Foliage = foliage.Count > 0 ? new(foliage.ToArray(), foliageTransform) : null

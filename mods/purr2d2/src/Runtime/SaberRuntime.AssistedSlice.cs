@@ -22,7 +22,6 @@ internal sealed partial class SaberRuntime
     private double3 _sliceNormalAssembly; // Of the plane being cut, in the target's assembly coordinates.
     private double _sliceNextSpark;
     private double _sliceMessageUntil;
-    private double _sliceObservationTime;
     private string _sliceStatus = "";
     private bool SliceStatusVisible => _sliceStatus.Length > 0
         && (_selectingSlice || SliceWorkActive || _playerTime < _sliceMessageUntil);
@@ -86,7 +85,6 @@ internal sealed partial class SaberRuntime
             _sliceSelection = _targeting.BeginSelection(_owner, pick.Origin, pick.Direction, baseBody, reach);
         if (target == null && _sliceSelection == null) return;
         _sliceStarted = false; _sliceError = null;
-        _sliceObservationTime = _playerTime;
         _sliceSequence.Start(); _sliceNextSpark = .42;
         _sliceStatus = "Slicing the selected part...";
     }
@@ -99,20 +97,16 @@ internal sealed partial class SaberRuntime
         return AssistedClutterResult.Blocked;
     }
 
-    private void CancelAssistedSlice(string reason, bool manualAttemptCompleted = false)
+    private void CancelAssistedSlice(string reason)
     {
-        bool finishManualAttempt = manualAttemptCompleted || _manualGesture.InFlight;
         if (_slicer.Isolation is { Owner.IsDisposed: false } && reason.Length > 0)
             reason += _slicer.Isolation.ContentsReleased
                 ? " Detached parts remain separated; the selected source remains empty and its engines are off."
                 : " Detached parts remain separated.";
         _selectingSlice = false; _sliceHover = null;
         _sliceSequence.Cancel();
-        _manualSliceActive = _manualIsolated = false;
-        FinishManualContactAttempt(finishManualAttempt);
         _sliceSelection?.Dispose(); _sliceSelection = null;
         _sliceClutterRay = null;
-        CancelClutterSlice();
         _slicer.Cancel();
         _sliceTarget = null; _sliceStarted = false; _sliceError = null;
         _pose.ReleaseSliceSwing();
@@ -162,15 +156,15 @@ internal sealed partial class SaberRuntime
             if (!_targeting.CheckSliceTarget(_owner, _sliceTarget, baseBody, reach, out reason))
             { CancelAssistedSlice(reason); _selectingSlice = true; return; }
             _sliceStarted = true;
-            var request = ClickedSlicePlane(_sliceTarget, baseBody); var plane = SlicePlaneStrategies.Select(request);
+            var plane = ClickedSlicePlane(_sliceTarget, baseBody);
             _sliceNormalAssembly = new(plane.Normal.X, plane.Normal.Y, plane.Normal.Z);
-            try { _slicer.Begin(_sliceTarget.Part, request, "assisted-selection", _sliceObservationTime); }
+            try { _slicer.Begin(_sliceTarget.Part, plane, assisted: true); }
             catch (Exception error) { _sliceError = error.Message; }
         }
         _slicer.Advance();
         _sliceError ??= _slicer.Error;
         if (!_targeting.CheckPendingSliceTarget(_owner, _sliceTarget, out var refusal))
-        { _sliceError ??= refusal; _slicer.FinishSerialDiagnostic(SliceJobOutcome.Stale, _playerTime); }
+        { _sliceError ??= refusal; }
         double speed = Universe.GetSimulationSpeed();
         if (!SaberLimits.SupportsSpeed(speed)) return;
         double3 bladeBaseBody = default;
@@ -178,7 +172,7 @@ internal sealed partial class SaberRuntime
         // Ignition or fallback picking may span frames: validate again at the start of the stroke.
         if (!_sliceSequence.Swinging && _sliceSequence.Progress == 0
             && !_targeting.CheckSliceTarget(_owner, _sliceTarget, bladeBaseBody, SliceReach, out refusal))
-        { _slicer.FinishSerialDiagnostic(SliceJobOutcome.Stale, _playerTime); CancelAssistedSlice(refusal); _selectingSlice = true; return; }
+        { CancelAssistedSlice(refusal); _selectingSlice = true; return; }
 
         if (!_sliceSequence.CrossingPresented && TryAssemblyToBody(_sliceTarget.Vehicle, out var assemblyToBody)
             && double4x4.Invert(SaberPoseMath.ModelToBody(1, float3.Zero), out var bodyToModel))
@@ -204,20 +198,30 @@ internal sealed partial class SaberRuntime
         _sliceStatus = _sliceSequence.Stroking ? "Slicing " + _sliceTarget.Part.DisplayName + "..." : _slicer.Phase;
         if (cue == SliceCue.Isolate)
         {
-            if (_sliceError != null) { _slicer.FinishSerialDiagnostic(SliceJobOutcome.Failed, _playerTime); CancelAssistedSlice("Cannot slice: " + _sliceError); return; }
+            if (_sliceError != null) { CancelAssistedSlice("Cannot slice: " + _sliceError); return; }
             var result = IsolateSliceTarget();
-            if (!result.Success) { _slicer.FinishSerialDiagnostic(SliceJobOutcome.Failed, _playerTime); CancelAssistedSlice("Slice failed: " + result.Message); return; }
+            if (!result.Success) { CancelAssistedSlice("Slice failed: " + result.Message); return; }
             _sliceStatus = _slicer.Phase;
             return;
         }
         if (cue == SliceCue.Commit)
         {
-            if (_sliceError != null) { _slicer.FinishSerialDiagnostic(SliceJobOutcome.Failed, _playerTime); CancelAssistedSlice("Cannot slice: " + _sliceError); return; }
+            if (_sliceError != null) { CancelAssistedSlice("Cannot slice: " + _sliceError); return; }
             // Reach was checked at the click and stroke start. Moving afterward does not undo the cut.
             var result = _targeting.CommitAcceptedSlice(_owner, _sliceTarget, default);
-            if (!result.Success) _slicer.FinishSerialDiagnostic(SliceJobOutcome.Failed, _playerTime);
             CancelAssistedSlice((result.Success ? "Slice complete: " : "Slice failed: ") + result.Message);
         }
+    }
+
+    // Only our successful native separation can authorize the captured source's new ownership frame.
+    private SliceAttempt IsolateSliceTarget()
+    {
+        var result = _slicer.Isolate(_sliceTarget!.Part);
+        if (!result.Success) return result;
+        var isolated = _slicer.Isolation!;
+        _sliceTarget = _sliceTarget with { Vehicle = isolated.Owner, PartTransform = isolated.PartTransform,
+            HitAssembly = _sliceTarget.HitAssembly.Transform(isolated.SourceToIsolated) };
+        return result;
     }
 
     private bool TryAssemblyToBody(Vehicle vehicle, out double4x4 assemblyToBody)
@@ -231,7 +235,7 @@ internal sealed partial class SaberRuntime
     }
 
     /// <summary>The plane of the swing that follows a click: from the hilt through the clicked point, turning about the kitten's upright axis.</summary>
-    private SlicePlaneRequest ClickedSlicePlane(SliceTarget target, double3 hiltBody)
+    private SlicePlane ClickedSlicePlane(SliceTarget target, double3 hiltBody)
     {
         var blade = double3.UnitZ; var motion = double3.Zero;
         if (TryAssemblyToBody(target.Vehicle, out var assemblyToBody) && double4x4.Invert(assemblyToBody, out var bodyToAssembly))
@@ -239,7 +243,7 @@ internal sealed partial class SaberRuntime
             blade = target.HitAssembly - hiltBody.Transform(bodyToAssembly);
             motion = double3.Cross(double3.TransformNormal(SaberPoseMath.ModelDirectionToBody(float3.UnitY), bodyToAssembly), blade);
         }
-        return new(SlicePlaneStrategies.Blade, ArbitrarySlicer.AssistedTrigger, "Vessel", Point(target.HitAssembly), Point(blade), Point(motion));
+        return CutPlane.Through(Point(target.HitAssembly), Point(blade), Point(motion));
     }
 
     private void HandleSlicePointer()

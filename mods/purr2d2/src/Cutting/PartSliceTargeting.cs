@@ -12,6 +12,7 @@ internal sealed partial class PartSliceTargeting
     private KittenEva? _wielder;
     internal bool BudgetLimited { get; private set; }
     internal int SlicedParts { get; private set; }
+    internal void CountSlicedPart() => SlicedParts++;
     internal Func<Part, SlicePlane, SliceAttempt>? SliceHandler { get; set; }
     internal string Status { get; private set; } = "Ready";
     internal void Reset()

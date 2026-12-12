@@ -40,7 +40,7 @@ internal sealed partial class SaberRuntime
         if (Program.ControlledVehicle is not KittenEva kitten || !ReferenceEquals(kitten, _owner))
             return "The controlled kitten does not hold the saber yet.";
         if (!SaberHeldForActions) return "The saber is not in the kitten's hand.";
-        if (SliceWorkActive || ClutterSliceWorkActive || _slicer.Busy || _agentSlice != null) return "A previous slice is still running.";
+        if (SliceWorkActive || _slicer.Busy || _agentSlice != null) return "A previous slice is still running.";
         if (_commands.Count > 14) return "The slice request queue is full.";
         if (!_selectingSlice) _commands.Enqueue(new(kitten, Command.SelectSlice));
         _agentSlice = (fromOffsetCci, directionCci, _playerTime + 5);
@@ -127,7 +127,8 @@ internal sealed partial class SaberRuntime
             ["sliceStatus"] = _sliceStatus,
             ["sliceError"] = _sliceError ?? _slicer.Error,
             ["sliceActive"] = SliceWorkActive,
-            ["clutterSliceActive"] = ClutterSliceWorkActive,
+            ["cuts"] = _cuts.Count,
+            ["maximumCuts"] = MaximumCuts,
             ["slicerBusy"] = _slicer.Busy,
             ["pendingCommands"] = _commands.Count,
             ["agentSlice"] = _agentSliceState,
@@ -135,8 +136,6 @@ internal sealed partial class SaberRuntime
             ["settings"] = new JsonObject
             {
                 ["sliceReachMultiplier"] = _settings.SliceReachMultiplier,
-                ["sliceExecutionMode"] = _settings.SliceExecutionMode,
-                ["sliceClutterReachExtension"] = _settings.SliceClutterReachExtension,
                 ["sliceAutoGrow"] = _settings.SliceAutoGrow,
                 ["sliceVertexArenaMiB"] = _settings.SliceVertexArenaMiB,
                 ["sliceIndexArenaMiB"] = _settings.SliceIndexArenaMiB,

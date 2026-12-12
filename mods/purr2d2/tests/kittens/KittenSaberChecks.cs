@@ -60,6 +60,8 @@ internal sealed partial class SaberRuntime
     private void CancelAssistedSlice(string reason) { _sliceSequence.Cancel(); _selectingSlice = false; _pose.ClearSliceSwing(); }
     private void ResetSomersault() { }
     private void ResetOverlaySwing() { _overlayDrag.Reset(); _resetGestureOwner = _pose.Kitten; }
+    private int _contactClears;
+    private void ClearContacts() => _contactClears++;
     private void Queue(Command command) { if (command == Command.CancelSlice) _queuedSliceCancels++; }
     private void DrawSaber(KittenEva owner, IViewport viewport, float4x4 emitter)
     {

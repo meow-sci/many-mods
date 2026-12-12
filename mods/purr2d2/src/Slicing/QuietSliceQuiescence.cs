@@ -38,7 +38,7 @@ internal static class QuietSliceQuiescence
     }
     internal static void Release(VehicleUpdateState state) => Volatile.Write(ref _held, _held.Where(s => s != state).ToArray());
     internal static void BeginSettledUpdate() => Volatile.Write(ref _watched, []);
-    internal static void WatchFirstStep(VehicleUpdateState[] states) => Volatile.Write(ref _watched, states);
+    internal static void WatchFirstStep(VehicleUpdateState[] states) => Volatile.Write(ref _watched, [.. _watched, .. states]);
     internal static void Clear() { Volatile.Write(ref _held, []); Volatile.Write(ref _watched, []); }
 
     private static readonly MethodInfo ModuleTick = Require(typeof(VehicleUpdateState), nameof(VehicleUpdateState.UpdateModules));

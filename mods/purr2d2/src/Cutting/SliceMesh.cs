@@ -48,8 +48,6 @@ internal sealed class SliceSource
     { _primitives = primitives; _transform = transform; _deform = deform; }
 
     internal int FaceCount => _ready?.FaceCount ?? _primitives.Sum(p => p.Indices.Length / 3);
-    internal long Bytes => _ready != null ? _ready.Positions.LongLength * 44 + _ready.Corners.LongLength * 4 + _ready.Materials.LongLength * 4
-        : _primitives.Sum(p => p.Positions.LongLength * 32 + p.Indices.LongLength * 4);
 
     internal SliceMesh Load()
     {

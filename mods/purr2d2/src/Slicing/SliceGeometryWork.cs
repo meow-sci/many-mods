@@ -19,7 +19,6 @@ internal sealed record SliceInput(SliceSource[] Groups, SlicePlane Plane,
     /// <summary>Open visual cards. They are cut too, but have no mass and no collision.</summary>
     internal SliceSource? Foliage { get; init; }
     internal int FaceCount => Groups.Sum(g => g.FaceCount) + (Foliage?.FaceCount ?? 0);
-    internal long Bytes => Groups.Sum(g => g.Bytes) + (Foliage?.Bytes ?? 0);
 }
 internal sealed record SlicePlan(SlicePlane Plane);
 /// <param name="Plane">The plane that was cut, with a unit normal.</param>

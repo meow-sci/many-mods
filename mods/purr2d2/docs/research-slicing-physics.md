@@ -139,16 +139,60 @@ Verified current-source paths under `../ksa-game-assemblies/current/decomp/`:
 
 `tests/SlicingPhysicsChecks.cs` verifies principal-axis reconstruction, centroid transforms, positive-inertia rejection, complete parallel-axis products, boost-invariant relative motion, inherited spin, balanced linear momentum with shifted geometric COM, and bounded opening energy. New managed fixtures cover collision ownership/clearance, isolation drain ordering, stale-nozzle quiescence and parts joined by any kind of connection. `tools/check_fragment_templates.py` also audits, installs and JITs the exact current KSA module caller hooks without invoking physics. Native GPU, collision, structural mutation and save restoration require the documented in-game acceptance pass; they cannot be executed on the current macOS ARM host.
 
-## Intentional manual-contact trigger (2026-10-24)
+## Cuts by touch (2026-12-12)
 
-A controlled kitten's actual overlay SWING press receives a monotonically increasing gesture ID. Main-view rendering only publishes blade endpoints, displayed drag offset, gesture identity and player time. The settled handoff runs discovery and surface confirmation only with a fully deployed lit blade, intentional changing drag offset, nontrivial physical movement, supported simulation speed and fresh main-view pose. Fresh rendered motion is sampled even when that joined handoff applied no physics step, so a fast out-and-back stroke cannot disappear between solver steps. Confirmed contacts wait in a bounded buffer for an advancing physics handoff, with their original authorization and source evidence revalidated before cut admission. Other kittens never enter this structural path.
+Holding SWING, or a lit blade with **Cut while moving** on, cuts every part, tree and rock the blade goes through. These
+pieces do it, one after the other, once per drawn frame:
 
-Each candidate stores previous blade endpoints already transformed into that target's own local coordinates using the corresponding owner/target transforms. The next sample uses the new transforms; this handles common translation, target rotation and nonuniform scale without comparing unrelated body frames. A ribbon joins those samples. Triangle/triangle confirmation includes two-sided, coplanar, edge/vertex and degenerate axial-thrust cases. Nonplanar ribbons subdivide up to 16 times with a conservative 2.5 mm world-space planarization tolerance after scale conversion. This bounds the sampled ribbon approximation, not the unknown curved physical trajectory between rendered samples; highly curved/fast motion can still be missed. Relative hilt displacement above 1 m, endpoint displacement above the greater of 1 m or 1.5× physical blade length, blade-length changes, stale samples over 0.15 s and lifecycle changes discard history.
+| Piece | Does |
+|---|---|
+| `SwingPath` | Keeps two seconds of the blade's way in the kitten's frame and divides it into strokes |
+| `SwingContactDetector` | Vessel parts: exact triangles against the surface the blade swept since the frame before |
+| `GroundContactDetector` | Trees and rocks, which are physics shapes: rays through that surface, about 5 cm apart |
+| `SwingWay` | Follows the blade a little further into each touched thing, for [the plane](research-slicing.md#the-plane) |
+| `SaberRuntime.ManualContact` | Keeps what was touched in order, also after SWING was let go |
+| `SaberRuntime.ContactCuts` | Prepares up to four cuts at once and carries them out |
 
-Discovery yields after individual scene/part/module operations and is capped at 64 units per update. Target-frame reads and retained candidates are capped at 128. Admission prefers meshes potentially near the blade over separated meshes; unknown or multi-primitive bounds remain eligible, and ties rotate. Native single-primitive bounds can reject a sweep, but bounds never accept hits. Primitive reads are capped at 256. Triangle work is capped at 4,096 with a 0.5 ms soft clock checked between units/blocks. A saturated query keeps its exact endpoint ribbon, mesh references and triangle cursor, expiring after 0.35 s; the maximum gap between endpoint samples stays 0.15 s. This lets a cold 40,000-triangle mesh finish ten bounded scan handoffs at 30 Hz. Source/module ownership, source and visual-subpart transforms, geometry revisions and vertex-array identity are revalidated before resuming or accepting. Bounded discovery/cache/history can still miss very short contacts before a candidate is sampled or while saturated; no global earliest-contact ordering or universal frame-time guarantee is claimed. The existing cosmetic probe is skipped during held manual gestures, so its older whole-scene refresh is not an extra manual query.
+**Nothing is skipped to save time.** Every mesh near the blade is looked at in the frame of the movement. That is cheap
+because `TriangleTree` keeps a bounding volume tree per mesh (shared by all parts with that mesh). Trees are built on a
+worker, from the moment a lit blade is near; until one is ready its mesh is tested triangle by triangle. `SwingContactDetector`
+rejects whole meshes by their transformed bounds first.
 
-The probe compares sweep-time fractions, then along-blade position, within each frozen mesh query. It retains the best confirmed triangle across budget yields; a complete scan finds the earliest contact on the approximated ribbon. Dense queries publish the best confirmed point after two further updates, 50 ms of refinement, or once the query is 100 ms old. The longer scan expiry does not delay an already-confirmed hit. An expired or invalidated query cannot publish. This keeps saturated meshes usable without increasing the per-update work caps; unread triangles and other candidate meshes can still contain an earlier contact.
+**The swept surface.** Between two drawn frames the hilt moves straight and the blade turns, so the tip follows its arc and
+not the chord. The surface is cut into strips of at most 0.12 rad, and `BladeSweep` makes up to 16 flat pieces of each. A very
+twisted strip gets 16 pieces too; it is never refused. Both poses are taken in the vessel's own frame, the older one as it was
+a frame ago, so a drifting vessel or a walking kitten is right as well. Trees and rocks use the ground's turning frame: in any
+other the planet's rotation looks like a very fast swing. Frames may be up to 0.5 s apart.
 
-The accepted contact consumes the gesture before policy validation, preventing retry floods and recursive cutting of its newly spawned fragments. Targeting validates the actual ribbon coordinate against physical blade length without assisted reach grace. Completion or refusal applies the existing 0.25-second rearm cooldown. The manual trigger reuses the ordinary capture, copied-data worker, upload and quiet native transaction. Its hit is transformed into the original vehicle assembly frame. Blade direction and contact motion are transformed as vectors before their cross product determines the cut-plane normal, preserving scaled and reflected subpart frames. A stationary pivot uses the moving endpoint to define the sweep plane; a collinear thrust uses a deterministic perpendicular to the blade. Capture carries only the immutable contact point/normal into the worker. The cut uses exactly that plane. Shared isolation rebases the accepted target only after successful native separation; the swap requires another settled update and the existing `SliceSourceCapture.IsCurrent` checks. No assisted auto-aim animation is set.
+**Strokes.** A stroke ends when the blade turns back by 4 cm, has gone round, rests for 0.12 s or stops cutting. A thing is
+cut once in a stroke, so a swipe does not cut the pieces it is still passing through, and the next swipe cuts them however soon
+it comes. There is no waiting time between cuts. A stroke counts once the blade got 8 cm from where it began (both lengths grow
+with the kitten); that is distance, not length of the way, so a trembling hand cuts nothing.
 
-Ordinary release freezes the last unconsumed held pose and lets already-authorized intervals finish within their existing expiry, including in serial mode. Recovery poses cannot create new contacts, and serial mode accepts at most one released attempt. A new gesture or explicit hide/focus loss, stow, disable, owner/world change, unavailable pose, unsupported speed or Force conflict discards pending authorization. Gesture resets discard all endpoint history, frozen queries and held contacts while retaining discovered sources and immutable cache-copy progress. Owner/world changes fully reset discovery. Ordinary no-render handoffs retain bounded evidence and advance accepted preparation without native isolation/swap until a valid step/fresh pose arrives. Resource maintenance sees both manual and assisted work as busy. Failure/cancellation after isolation retains the already separated empty source under the existing quiet-cut contract. Native performance, visual contact coverage and physical outcomes remain acceptance work.
+**Several cuts at once.** Each touched thing gets its own cut, up to four at a time (fewer with less than six
+processors), in the order they were touched. Geometry is worked out on worker threads. The steps that only the game thread can
+do share a budget per frame: 2 ms for copying meshes, 2 ms for uploads, 4 ms for creating native parts; at least one step always
+gets through. Further contacts wait, up to 5 s. A contact is kept in the part's own frame, so the part may turn, fall or change
+vessel meanwhile. It is dropped only when the part is gone, for example because the cut before it replaced it. In that case the
+pieces are tested against every later stroke as soon as they appear, also when SWING was let go by then.
+`SliceStrokeProvenance` remembers which stroke made a piece.
+
+**The plane.** The contact is the first point of the movement that touches the mesh. How the cut lies comes from the blade's way
+into the part, seen from the part, and not from one frame: [the plane](research-slicing.md#the-plane). Blade and direction are
+transformed into the assembly before their cross product is taken, which keeps scaled and mirrored parts right.
+
+SWING cuts while the blade is still coming out, with its length at that moment. The blade does not cut while the Furce holds
+something, a part is being selected, a menu is open, blades clash, or the simulation runs too fast.
+
+### Trees and rocks far from the kitten
+
+The game loads the collision shapes of trees and rocks around a kitten by itself. The old "Clutter Coverage" setting extended
+that for long blades through a patch of the game. On 2026-12-12 240 places around five trees and five rocks, 2 to 6.5 m away and
+from six directions, all had their shapes without it, so the patch and the setting were removed.
+
+### What was wrong before
+
+The first version looked at a few meshes per frame within a time budget and kept one unfinished query. `purr2d2.swings`
+measured it with swings that truly went through a mesh: 13 of 80 cut nothing. The causes were the search being spread over
+frames (a stroke could be over before the part was found), detection being off while a cut was prepared and 0.25 s after,
+movements over 1 m or with much twist being thrown away, and contacts expiring. See [testing](game-tests.md).

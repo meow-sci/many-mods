@@ -6,11 +6,6 @@ internal static class TreeCutFireSettingsChecks
     {
         var settings = new SaberSettings();
         Check(!settings.PassiveContactCutsEnabled, "new and reset settings default to intentional cuts");
-        foreach (var (saved, used) in new[] { ("blade", "blade"), ("sweep-fit", "sweep-fit"), ("legacy-contact", "blade"), ("blade-strict", "blade"), ("blade-limited", "blade") })
-        {
-            settings.ContactPlaneStrategy = saved; settings.Validate();
-            Check(settings.ContactPlaneStrategy == used, "cut planes of older versions become the blade plane");
-        }
         Check(settings.TreeCutFireSeconds == 10, "new settings use ten seconds of tree fire");
         foreach (float value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
         {
@@ -36,11 +31,10 @@ internal static class TreeCutFireSettingsChecks
             settings.PassiveContactCutsEnabled = true;
             settings.Save(path);
             Check(SaberSettings.Load(path).PassiveContactCutsEnabled, "passive contact preference survives save/load");
-            File.WriteAllText(path, "{\"VesselContactDetector\":\"unknown\",\"ClutterContactDetector\":null,\"ContactPlaneStrategy\":\"bad\",\"SliceExecutionMode\":\"invalid\",\"SliceWorkerCount\":99}");
-            migrated = SaberSettings.Load(path);
-            Check(migrated.VesselContactDetector == "legacy-ribbon" && migrated.ClutterContactDetector == "legacy-rays"
-                && migrated.ContactPlaneStrategy == "blade" && migrated.SliceExecutionMode == "legacy-serial"
-                && migrated.SliceWorkerCount == 4, "invalid methods and numeric limits are validated on load");
+            // What older versions saved, with choices that are gone, must not cost the player the other settings.
+            File.WriteAllText(path, "{\"VesselContactDetector\":\"legacy-ribbon\",\"ClutterContactDetector\":null,\"ContactPlaneStrategy\":\"blade-limited\",\"SliceExecutionMode\":\"legacy-serial\",\"SliceWorkerCount\":99,"
+                + "\"SliceWorkingMemoryMiB\":\"x\",\"SliceClutterReachExtension\":true,\"BladeLength\":2.5}");
+            Check(SaberSettings.Load(path).BladeLength == 2.5f, "choices that are gone are ignored and the other settings are kept");
             foreach (float seconds in new[] { 0f, 7.5f, 60f })
             {
                 settings.TreeCutFireSeconds = seconds;

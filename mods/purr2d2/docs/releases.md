@@ -43,10 +43,11 @@ dotnet run --file mods/purr2d2/tools/inspect_host.cs -- ../ksa-game-assemblies/c
 | `tools/validate.py --run-tests` | Source/stage asset and manifest validation, saber shader compile/link and ABI, ~50 isolated managed suites generated from `src/` + `tests/` |
 | `check_runtime_bootstrap.py` | 19 load-context cases built from the shared bootstrap; the built entry module calls it |
 | `check_slices.py` | The slicer on exact shapes, damaged meshes, old saved fragments and the KSACars models ([what it checks](research-slicing.md#tests)) |
-| `check_fragment_templates.py`, `check_force_host.py`, `check_mesh_growth_host.py`, `check_cape_cloth.py`, `check_clutter_coverage_hooks.py` | Production code against the real managed KSA types and IL |
+| `check_fragment_templates.py`, `check_force_host.py`, `check_mesh_growth_host.py`, `check_cape_cloth.py` | Production code against the real managed KSA types and IL |
 | `check_cape_assets.py`, `check_wood_cut_assets.py`, `check_clutter_tint.py` | Generated asset integrity; native clutter shader patches compile |
 | [`inspect_host.cs`](host-validation.md) | Hook signatures, private members and render order from PE metadata |
-| `tests/*/` projects in `Purr2D2.slnx`, `tools/SliceReplay` | Detector, diagnostics, vessel-intent and replay-capture checks |
+| `check_manual_contact_runtime.py` | Swings: random ones through random parts against a slow, dense oracle, crossings at 10 to 500 fps, strokes, pieces that appear later, and the queue of things to cut |
+| `tests/*/` projects in `Purr2D2.slnx` | Slice timeline and diagnostics checks |
 
 Checks that need data the KSA snapshot lacks stay local:
 

@@ -2,23 +2,21 @@ using Brutal.Numerics;
 using KSA;
 using Purr2D2.Core;
 using Purr2D2.Cutting;
-using Purr2D2.Rendering;
+using Purr2D2.Force;
 using Purr2D2.Slicing;
-using Purr2D2.Slicing.Planes;
+using Purr2D2.Slicing.Detection;
 
 namespace Purr2D2.Runtime;
 
-// Native preparation/upload/isolation boundaries are stubbed; the manual trigger,
-// probe, policy, gesture lifetime, rebase and two-update runtime routing are production.
+// The cutters and the tree and rock shapes are stubbed; the pose hand-over, stroke path, vessel detector, waiting
+// contacts and the running of several cuts are production.
 internal sealed partial class SaberRuntime
 {
     private KittenEva? _owner;
     private string? _fault;
-    private bool OverlayVisible = true, SomersaultActive, ForceHolding, ForcePicking, _freshPoseThisTick = true, _selectingSlice;
+    private bool OverlayVisible = true, ForceHolding, ForcePicking, _freshPoseThisTick = true, _selectingSlice;
     private bool _bfl9kUiEnabled = true;
     private bool BFL9KUiVisible => OverlayVisible && _bfl9kUiEnabled;
-    private bool _clutterSliceWorkActive;
-    private bool ClutterSliceWorkActive => _clutterSliceWorkActive;
     private bool SaberHeldForActions => true;
     private readonly FakeBlade _blade = new();
     private readonly FakePose _pose = new();
@@ -29,9 +27,7 @@ internal sealed partial class SaberRuntime
     {
         internal float Volume = .6f;
         internal bool PassiveContactCutsEnabled;
-        internal string ContactPlaneStrategy = "blade";
-        internal string SliceExecutionMode = "legacy-serial", VesselContactDetector = "legacy-ribbon";
-        internal int SliceWorkerCount = 2, SlicePendingTargetLimit = 128, SliceWorkingMemoryMiB = 256;
+        internal float TreeCutFireSeconds = 10;
     }
     private sealed class FakeAudio
     {
@@ -49,21 +45,13 @@ internal sealed partial class SaberRuntime
         internal double3 LastPoint, LastNormal;
         internal void AddCutSparks(Part part, double3 point, double3 normal, double now)
         { Sparks++; LastPoint = point; LastNormal = normal; }
+        internal void AddTreeCutFire(Part part, double3 point, double3 normal, double now, double seconds) { }
     }
     private readonly SaberOverlayDrag _overlayDrag = new();
     private readonly AssistedSliceSequence _sliceSequence = new();
-    private readonly ArbitrarySlicer _slicer = new();
-    private readonly PartSliceTargeting _targeting = new();
-    private ClutterSliceQueue? _clutterQueue = null;
-    private int _clutterQueueWorkers = 2, _clutterQueueLimit = 128, _clutterQueueMemory = 256;
-    private bool _cancelQueuedClutterRequested = false;
-    // Replay capture is exercised in its isolated writer project; the manual runtime
-    // fixture keeps only the production detection/queue transaction boundaries.
-    private void OfferSliceReplayContact(ManualContactProbe.Contact contact, string detector) { }
-    private void AdvanceSliceReplayCapture() { }
-    private SliceTarget? _sliceTarget;
-    private bool _sliceStarted;
-    private string? _sliceError;
+    private readonly FakeTargeting _targeting = new();
+    private sealed class FakeTargeting { internal int SlicedParts; internal void CountSlicedPart() => SlicedParts++; }
+    private static void TraceCut(Part part, SlicePlane plane, ulong stroke, double touched) { }
     private string _sliceStatus = "";
     private double _sliceMessageUntil, _playerTime;
     private sealed class FakeBlade
@@ -82,14 +70,6 @@ internal sealed partial class SaberRuntime
         && ReferenceEquals(_owner, Program.ControlledVehicle) && _blade.Equipped && _pose.Eligible
         && !_selectingSlice && !_sliceSequence.Stroking;
     private float Length => _blade.Deployment;
-    private void CancelAssistedSlice(string reason, bool manualAttemptCompleted = false)
-    {
-        bool finishManualAttempt = manualAttemptCompleted || _manualGesture.InFlight;
-        _sliceSequence.Cancel(); _manualSliceActive = _manualIsolated = false;
-        FinishManualContactAttempt(finishManualAttempt);
-        _slicer.Cancel(); _sliceTarget = null; _sliceStarted = false; _sliceError = null; _sliceStatus = reason;
-        _sliceMessageUntil = reason.Length > 0 ? _playerTime + 5 : 0;
-    }
     private static SaberRuntime Scene(int misses = 0)
     {
         var runtime = new SaberRuntime { _owner = new() };
@@ -101,28 +81,10 @@ internal sealed partial class SaberRuntime
         part.Modules.Add(new MeshViewModule(new() { PositionsCompare = [positions] })); vessel.Parts.Parts.Add(part);
         Universe.CurrentSystem = new(); Universe.CurrentSystem.All.Items = [runtime._owner, vessel];
         KSA.Program.EditorFlag = false; KSA.Program.Camera = new();
-        runtime._manualProbe.SoftBudgetMilliseconds = double.PositiveInfinity;
-        runtime._targeting.SliceHandler = (target, _) => runtime._slicer.Commit(target);
+        ArbitrarySlicer.Reset(); ClutterSlicer.Begins = 0; ClutterSlicer.Refuses = false;
         Program.ControlledVehicle = runtime._owner; Program.ModalOpen = Program.HasMouseInputLatch = false;
         Universe.SimulationSpeed = 1;
         return runtime;
-    }
-    private void Begin()
-    {
-        _overlayDrag.Begin(default, 10, default, new(0, 1, 0)); BeginManualSwing();
-        _overlayDragOwner = _owner; _overlayDragPose = _pose; ApplyManualContactReset();
-    }
-    private void Tick(double x, double time, bool advancing = true, bool fresh = true, bool move = true, float? pointerX = null)
-        => TickPose(new(x, -1, 0), new(x, 1, 0), time, advancing, fresh, move, pointerX);
-    private void TickPose(double3 emitter, double3 tip, double time, bool advancing = true, bool fresh = true,
-        bool move = true, float? pointerX = null)
-    {
-        _playerTime = time; _freshPoseThisTick = fresh;
-        if (move) { MoveManualSwing(new(pointerX ?? (float)(time * 200), 0), (long)(time * 1000)); _overlayDrag.Advance(.02, out _, out _); }
-        ApplyOverlaySwing(.02);
-        UpdateManualSwingSwoosh((long)(time * 1000));
-        if (fresh) PublishManualPose(emitter, tip);
-        ApplyManualContactReset(); UpdateManualContact(advancing);
     }
     private static SaberRuntime SceneWithTransformedSubpart(out Part root, out double4x4 subpartTransform)
     {
@@ -145,732 +107,258 @@ internal sealed partial class SaberRuntime
         subpart.Modules.Add(new MeshViewModule(mesh)); root.SubParts.Add(subpart); vessel.Parts.Parts.Add(root);
         Universe.CurrentSystem = new(); Universe.CurrentSystem.All.Items = [runtime._owner, vessel];
         KSA.Program.EditorFlag = false; KSA.Program.Camera = new();
-        runtime._manualProbe.SoftBudgetMilliseconds = double.PositiveInfinity;
-        runtime._targeting.SliceHandler = (target, _) => runtime._slicer.Commit(target);
+        ArbitrarySlicer.Reset(); ClutterSlicer.Begins = 0; ClutterSlicer.Refuses = false;
         Program.ControlledVehicle = runtime._owner; Program.ModalOpen = Program.HasMouseInputLatch = false;
         Universe.SimulationSpeed = 1;
         return runtime;
     }
+    private void Begin()
+    {
+        _overlayDrag.Begin(default, 10, default, new(0, 1, 0)); BeginManualSwing();
+        _overlayDragOwner = _owner; _overlayDragPose = _pose;
+    }
+    // One frame: the handoff looks at what was drawn last, then the next pose is drawn.
+    private void Handoff(double time, bool advancing = true, bool fresh = true)
+    { _playerTime = time; _freshPoseThisTick = fresh; ApplyOverlaySwing(.02); UpdateManualSwingSwoosh((long)(time * 1000)); UpdateManualContact(advancing); }
+    private void Draw(double x, double time, bool move = true) { _x = x; DrawPose(new(x, -1, 0), new(x, 1, 0), time, move); }
+    private void DrawPose(double3 emitter, double3 tip, double time, bool move = true)
+    {
+        _playerTime = time;
+        if (move) { MoveManualSwing(new((float)(time * 200), 0), (long)(time * 1000)); _overlayDrag.Advance(.02, out _, out _); }
+        PublishManualPose(emitter, tip, 1, (tip - emitter).Length());
+    }
+    private void Tick(double x, double time, bool advancing = true, bool fresh = true, bool move = true)
+    { Draw(x, time, move); Handoff(time, advancing, fresh); }
+    private static Vehicle Vessel => (Vehicle)Universe.CurrentSystem!.All.Items[1];
+    private static Part Target => Vessel.Parts.Parts[0];
+    private double _x;
+    private static void Prepared() { foreach (var cutter in ArbitrarySlicer.All) cutter.Ready = cutter.Active; }
+    private void FinishCut(double time) { Prepared(); Tick(_x, time, move: false); Tick(_x, time + .01, move: false); }
+    private static Part AddWall(Vehicle vessel, double x)
+    {
+        var part = new Part { Tree = vessel.Parts, PositionParentAsmb = new(x, 0, 0) };
+        part.Modules.Add(new MeshViewModule(new() { PositionsCompare = [[new(0, -.2, -.2), new(0, .2, -.2), new(0, 0, .2)]] })); vessel.Parts.Parts.Add(part);
+        return part;
+    }
+
     internal static void Run()
     {
         DebugTimings.Enabled = false;
+        Triggers(); OneCut(); SeveralCuts(); Strokes(); Following(); Release(); Taken(); Waiting(); Ground(); PlaneEvidence(); Diagnostics(); SwooshRuntimeChecks();
+    }
+
+    private static void Triggers()
+    {
         var r = Scene(); r.Tick(-.1, 0); r.Tick(.1, .02);
-        Check(r._slicer.Begins == 0, "runtime idle poses cannot query or cut");
-        r = Scene(); r._settings.PassiveContactCutsEnabled = true;
-        r.Tick(-.1, 0, move: false); r.Tick(.1, .02, move: false);
-        Check(r._manualSliceActive && r._slicer.Begins == 1, "opt-in passive blade motion can contact a vessel without a drag");
+        Check(ArbitrarySlicer.Begins == 0, "a lit blade alone cuts nothing");
+        r = Scene(); r._settings.PassiveContactCutsEnabled = true; r.Tick(-.1, 0, move: false); r.Tick(.1, .02, move: false);
+        Check(r._cuts.Count == 1 && ArbitrarySlicer.Begins == 1, "with cutting while moving on, the moving blade cuts without SWING");
         r._settings.PassiveContactCutsEnabled = false; r.Tick(.1, .03, move: false);
-        Check(r._manualSliceActive, "turning passive off retains an accepted cut");
-        r = Scene(); r.Tick(-.1, 0, move: false); r._settings.PassiveContactCutsEnabled = true;
-        r.Tick(.1, .02, move: false);
-        Check(r._slicer.Begins == 0, "enabling passive detection cannot sweep across the disabled interval");
-        r.Tick(-.1, .04, move: false);
-        Check(r._slicer.Begins == 1, "passive detection starts after a fresh sample pair");
-        r = Scene(); r._settings.PassiveContactCutsEnabled = true; r.Begin();
-        r.Tick(-.1, 0, move: false); r.Tick(.1, .02, move: false);
-        Check(r._slicer.Begins == 0, "stationary SWING takes precedence over passive motion");
-        r.Begin(); r.Tick(-.1, .1, move: false); r.Tick(.1, .12, move: false);
-        Check(r._slicer.Begins == 0, "runtime ignition or held-but-unmoved SWING cannot cut");
-        r = Scene(); r._pose.ClashHeld = true; r.Begin(); r.Tick(-.1, .0); r.Tick(.1, .02);
-        Check(r._slicer.Begins == 0 && !r._manualProbe.Pending,
-            "a clash hold blocks new contact sweeps and clears any pending probe");
-        r = Scene(); r._blade.ManualDeployment = true; r._blade.Deployment = .5f; r.Begin();
-        r.TickPose(new(-.1, -.25, 0), new(-.1, .25, 0), 0);
-        r.TickPose(new(.1, -.25, 0), new(.1, .25, 0), .02);
-        Check(r._manualSliceActive && r._slicer.Begins == 1,
-            "a stable partial manual blade can make contact using its shorter rendered segment");
-        r = Scene(); r.Begin(); r.Tick(-.1, 0); r.Tick(-.1, .01, advancing: false, fresh: false); r.Tick(.1, .02);
-        Check(r._manualSliceActive && r._sliceStarted && r._slicer.Begins == 1 && r._renderer.Sparks == 1 && !r._sliceSequence.Active,
-            "runtime manual contact starts exactly one async cut without assisted animation across a no-step handoff");
-        Check(r._audio.Slices == 1 && r._audio.Emitter == new double3(.1, -1, 0) && r._audio.Volume == .6f,
-            "a confirmed manual hit plays one slice cue at the rendered emitter with the configured volume");
-        int advancesBeforeClash = r._slicer.Advances;
-        r._pose.ClashHeld = true; r.Tick(.1, .025);
-        Check(r._manualSliceActive && r._slicer.Advances > advancesBeforeClash,
-            "an accepted manual slice keeps pumping its worker while a clash holds the pose");
-        r._pose.ClashHeld = false;
-        for (int i = 0; i < 5; i++) r.Tick(.1, .03 + i * .01, advancing: false, fresh: false);
-        Check(r._manualSliceActive && r._slicer.Begins == 1 && r._slicer.Isolations == 0,
-            "accepted worker spans repeated no-step/no-render handoffs without cancellation or native isolation");
-        Check(r._audio.Slices == 1, "repeated asynchronous slice updates do not replay the hit cue");
-        r.ReleaseManualSwing();
-        for (int i = 0; i < 4; i++) r.ApplyOverlaySwing(.1);
-        r.Tick(.1, .3); Check(r._manualSliceActive && !r._overlayDrag.Active, "actual overlay recovery and subsequent idle update preserve accepted transaction"); r._slicer.Ready = true; r.Tick(.1, .32);
-        Check(r._manualSliceActive && r._slicer.Isolations == 1 && r._slicer.Commits == 0 && r._sliceTarget!.Vehicle == r._slicer.Isolation!.Owner,
-            "release and completed return retain accepted work and rebase after isolation");
-        r.Tick(.1, .33, advancing: false, fresh: false);
-        Check(r._slicer.Commits == 0, "no-step handoff cannot commit a prepared isolated source");
-        r.Tick(.1, .34);
-        Check(!r._manualSliceActive && r._slicer.Commits == 1 && r._slicer.Begins == 1,
-            "separate valid settled update commits once without forcing an auto-aim swing");
-        Check(!r._manualPoseAvailable && !r._manualProbe.Pending && Math.Abs(r._manualGesture.CooldownUntil - .59) < 1e-9,
-            "manual completion clears its cached pose and probe before starting the 250 ms cooldown");
-        r.Tick(-.1, .36); r.Tick(.1, .38);
-        Check(r._slicer.Begins == 1, "automatic return and released motion cannot recursively slice spawned debris");
-        r.Begin(); r.Tick(-.1, .4); r.Tick(.1, .42);
-        Check(r._slicer.Begins == 1 && !r._manualPoseAvailable, "a new press cannot bypass the active cooldown");
-        double retryAt = r._manualGesture.CooldownUntil;
-        r.Tick(-.1, retryAt, pointerX: -20); r.Tick(.1, retryAt + .02, pointerX: -20);
-        Check(r._slicer.Begins == 2, "new gesture can cut after the cooldown and a fresh rendered pose");
-        Check(r._audio.Slices == 2, "a successive accepted cut receives its own hit cue");
-        r.InvalidateManualContact(); Check(r._manualSliceActive, "UI cancellation defers native worker cleanup to settled update");
-        r.ApplyManualContactReset(); Check(!r._manualSliceActive && !r._manualProbe.Pending, "settled cancellation clears pending worker and contact history");
-        r = Scene(); r.Begin(); r.Tick(-.1, .0); r.Tick(.1, .02);
-        Check(r._manualSliceActive && r._slicer.Begins == 1, "first stroke starts the held-drag manual transaction");
-        r._slicer.Ready = true; r.Tick(.1, .04); r.Tick(.1, .06);
-        Check(!r._manualSliceActive && r._slicer.Commits == 1 && !r._manualProbe.Pending && !r._manualPoseAvailable,
-            "first held-drag cut completes and discards its frozen contact source");
-        r.Tick(-.1, .309);
-        Check(r._slicer.Begins == 1, "held drag remains paused just before the rearm boundary");
-        r.Tick(-.1, .31, pointerX: -20); r.Tick(.1, .33, pointerX: -20);
-        Check(r._manualSliceActive && r._slicer.Begins == 2,
-            "one held drag starts a second cut only after cooldown and a new contact sweep");
-        r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02);
-        ulong firstGesture = r._manualGesture.Id;
-        r.ReleaseManualSwing();
-        for (int i = 0; i < 4; i++) r.ApplyOverlaySwing(.1);
-        r.Begin(); ulong secondGesture = r._manualGesture.Id;
-        r.Tick(-.1, 1.12); r.Tick(.1, 1.14);
-        Check(r._manualSliceActive && r._slicer.Begins == 1 && secondGesture > firstGesture
-            && r._manualGesture.Id == secondGesture && r._manualGesture.InFlight,
-            "a new held press during old work keeps its monotonic identity without overlapping the slicer");
-        r._slicer.Ready = true; r.Tick(.1, 1.16); r.Tick(.1, 1.18);
-        Check(!r._manualSliceActive && r._manualGesture.Held && r._manualGesture.Id == secondGesture
-            && Math.Abs(r._manualGesture.CooldownUntil - 1.43) < 1e-9,
-            "finishing old work preserves the new held gesture and starts its cooldown");
-        r = Scene(); r.Begin(); r.Tick(-.1, 2); r.Tick(.1, 2.02); r._slicer.Error = "preparation failed"; r.Tick(.1, 2.04);
-        Check(!r._manualSliceActive && r._manualGesture.Held && !r._manualGesture.CanDetectAt(2.289)
-            && r._manualGesture.CanDetectAt(r._manualGesture.CooldownUntil) && !r._manualProbe.Pending,
-            "manual preparation errors clear cached contact and apply the same rearm cooldown");
-        r = Scene(ManualContactProbe.TriangleBudget + 4); r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02);
-        Check(r._manualProbe.Pending && r._slicer.Begins == 0, "runtime preserves a budgeted surface query before acceptance");
-        r.Tick(.3, 1.03, fresh: false); r.Tick(.5, 1.04);
-        Check(r._manualSliceActive && r._slicer.Begins == 1, "no-fresh handoff preserves query cursor and frozen endpoints until confirmation");
-        r = Scene(); r.Begin(); r.Tick(-.1, 2); r.ReleaseManualSwing(); r.Tick(.1, 2.02);
-        Check(r._slicer.Begins == 0 && !r._manualProbe.Pending, "release before a held crossing cannot turn recovery movement into a cut");
-        r = Scene(); r.Begin(); r.Tick(-.1, 3); r.Tick(.1, 3.02); r.ForceHolding = true; r.Tick(.1, 3.04);
-        Check(!r._manualSliceActive && r._slicer.Commits == 0 && !r._manualGesture.Held,
-            "Force capture conflict cancels contact and the held gesture without rearming");
-        r = Scene(); r.Begin(); r.Tick(-.1, 4); r.Tick(.1, 4.02); r.OverlayVisible = false; r.Tick(.1, 4.04);
-        Check(!r._manualSliceActive, "hidden controls cancel pending manual cut");
-        r = Scene(); r.Begin(); r.Tick(-.1, 4); r.Tick(.1, 4.02); r._bfl9kUiEnabled = false; r.Tick(.1, 4.04);
-        Check(r.OverlayVisible && !r._manualSliceActive && !r._manualGesture.Held,
-            "hiding only the BFL9K UI cancels manual slicing while the other overlay controls stay visible");
-        r = Scene(); r.Begin(); r.Tick(-.1, 5); r.Tick(.1, 5.02); r._blade.TargetOn = false; r.Tick(.1, 5.04);
-        Check(!r._manualSliceActive, "retraction cancels pending manual cut");
-        r = Scene(); r.Begin(); r._sliceSequence.Start(); r.Tick(-.1, 6); r.Tick(.1, 6.02);
-        Check(r._slicer.Begins == 0, "assisted sequence owns the shared slicer and blocks manual requests");
-        r = Scene(); r.Begin(); r.Tick(-.1, 7); r.Tick(.1, 7.02); r._sliceTarget!.Part.PositionParentAsmb = new(.2, 0, 0); r.Tick(.1, 7.04);
-        Check(!r._manualSliceActive && r._slicer.Commits == 0, "changed source geometry cancels asynchronous manual completion");
-        r = Scene(); r.Begin(); r.Tick(-.1, 8); r.Tick(.1, 8.02); r._owner!.IsDisposed = true; r.Tick(.1, 8.04);
-        Check(!r._manualSliceActive, "disposed or boarded owner cannot retain an accepted transaction");
-        r = SceneWithTransformedSubpart(out var contactRoot, out var contactTransform);
-        r.Begin();
-        var base0 = new double3(-.1, -.5, -.05).Transform(contactTransform);
-        var tip0 = new double3(-.1, .5, .15).Transform(contactTransform);
-        var base1 = new double3(.1, -.4, .05).Transform(contactTransform);
-        var tip1 = new double3(.1, .6, .25).Transform(contactTransform);
-        r.TickPose(base0, tip0, 9.1, pointerX: 20);
-        r.TickPose(base1, tip1, 9.12, pointerX: 24);
-        Check(r._slicer.Begins == 1 && r._slicer.LastPart == contactRoot && r._slicer.LastRequest != null,
-            "manual runtime sends its confirmed subpart hit to the slicer as a contact cut");
-        var forwarded = r._slicer.LastRequest!; var plane = SlicePlaneStrategies.Select(forwarded);
-        var assemblyHit = r._renderer.LastPoint.Transform(contactTransform);
-        var forwardedHit = new double3(forwarded.Anchor.X, forwarded.Anchor.Y, forwarded.Anchor.Z);
-        var expectedBlade = double3.TransformNormal(new(0, 1, .2), contactTransform).NormalizeOrZero();
-        var expectedMotion = double3.TransformNormal(new(.2, .1, .1), contactTransform).NormalizeOrZero();
-        var expectedNormal = double3.NormalizeOrZero(double3.Cross(expectedBlade, expectedMotion));
-        var forwardedNormal = double3.NormalizeOrZero(new(plane.Normal.X, plane.Normal.Y, plane.Normal.Z));
-        Check((forwardedHit - assemblyHit).Length() < 1e-8,
-            "manual slicer receives the actual hit point transformed from the rotated reflected subpart");
-        Check(Math.Abs(double3.Dot(forwardedNormal, expectedNormal)) > .99999,
-            "manual cut normal comes from blade and motion vectors after nonuniform reflected assembly transforms");
-        r = Scene(); r.Begin(); var vessel = (Vehicle)Universe.CurrentSystem!.All.Items[1]; vessel.HasPhysicsBubble = false;
-        r.Tick(-.1, 9, pointerX: -20); r.Tick(.1, 9.02, pointerX: -20); string refusal = r._sliceStatus;
-        r.Tick(-.1, 9.04, pointerX: -20); r.Tick(.1, 9.06, pointerX: -20);
-        double refusedUntil = r._manualGesture.CooldownUntil;
-        Check(r._slicer.Begins == 0 && r._renderer.Sparks == 1 && r._sliceStatus == refusal
-            && !r._manualGesture.CanDetectAt(refusedUntil - .001) && r._manualGesture.CanDetectAt(refusedUntil)
-            && r._sliceMessageUntil > 9.02 && !r._manualProbe.Pending && !r._manualPoseAvailable,
-            "refused physical contact stays cosmetic, clears its sweep, and throttles retry for exactly 250 ms");
-        Check(r._audio.Slices == 0, "a cosmetic or refused contact plays no slice cue");
-        r = Scene(); r.SomersaultActive = true; r.Begin(); r.Tick(-.1, 9.5); r.Tick(.1, 9.52);
-        Check(r.SomersaultActive && r._manualSliceActive && r._slicer.Begins == 1,
-            "somersault motion permits a live fresh manual blade contact");
-        int advancesDuringJump = r._slicer.Advances;
-        r.Tick(.1, 9.54, fresh: false);
-        Check(r._manualSliceActive && r._slicer.Advances > advancesDuringJump && r._slicer.Isolations == 0,
-            "accepted contact keeps preparing during somersault while stale poses still cannot mutate native geometry");
-        r = Scene(); r.SomersaultActive = true; r.Begin(); r.Tick(-.1, 9.7); r.Tick(.1, 9.9, fresh: false);
-        Check(r._slicer.Begins == 0 && !r._manualProbe.Pending,
-            "somersault cannot bypass the maximum age of a rendered blade sample");
-        foreach (bool moving in new[] { false, true })
-        {
-            r = Scene(); r._owner!.LocomotionState.Mode = LocomotionMode.Swimming;
-            r._owner.LocomotionState.GroundSpeed = moving ? 4 : 0;
-            r._owner.LocomotionState.SwimParked = !moving;
-            r._owner.PositionEgo = new(0, 0, -20);
-            r._owner.HasPhysicsBubble = moving;
-            var submergedTarget = (Vehicle)Universe.CurrentSystem!.All.Items[1];
-            submergedTarget.PositionEgo = r._owner.PositionEgo;
-            r.Begin(); r.Tick(-.1, 9.91); r.Tick(.1, 9.93);
-            Check(r._manualSliceActive && r._slicer.Begins == 1 && r._blade.TargetOn,
-                moving ? "a moving submerged swimmer can swing a live blade through an underwater target"
-                    : "a parked swimmer keeps valid rendered manual contacts without requiring its own physics bubble");
-        }
-        r = Scene(); r._owner!.LocomotionState.Mode = LocomotionMode.Swimming; r.Begin();
-        r.Tick(-.1, 9.94); r.Tick(.1, 10.2, fresh: false);
-        Check(r._slicer.Begins == 0 && !r._manualProbe.Pending,
-            "swimming cannot bypass stale rendered-frame contact refusal");
+        Check(r._cuts.Count == 1, "turning that off keeps the cut that began");
+        r = Scene(); r.Tick(-.1, 0, move: false); r._settings.PassiveContactCutsEnabled = true; r.Tick(.1, .02, move: false);
+        Check(ArbitrarySlicer.Begins == 0, "turning it on does not cut what the blade went through before");
+        r.Tick(-.1, .04, move: false); Check(ArbitrarySlicer.Begins == 1, "and cuts from the next movement on");
+        r = Scene(); r._settings.PassiveContactCutsEnabled = true; r.Begin(); r.Tick(-.1, 0, move: false); r.Tick(.1, .02, move: false);
+        Check(ArbitrarySlicer.Begins == 0, "SWING held still cuts nothing, also with cutting while moving on");
+        r = Scene(); r._settings.PassiveContactCutsEnabled = true;
+        r.DrawPose(new(0, -1, 0), new(0, -.9, 0), 0, false); r.Handoff(0); r.DrawPose(new(0, -1, 0), new(0, 1, 0), .02, false); r.Handoff(.02);
+        Check(ArbitrarySlicer.Begins == 0, "a blade that only comes out cuts nothing by itself");
+        r = Scene(); r._blade.ManualDeployment = true; r._blade.Deployment = .25f; r.Begin();
+        r.DrawPose(new(-.1, -.25, 0), new(-.1, .25, 0), 0); r.Handoff(0); r.DrawPose(new(.1, -.25, 0), new(.1, .3, 0), .02); r.Handoff(.02);
+        Check(ArbitrarySlicer.Begins == 1, "a blade that is partly out, or still coming out, cuts with the length it has");
         foreach (var gate in new (string Name, Action<SaberRuntime> Apply)[] {
-            ("fault", x => x._fault = "test"),
-            ("Force picker", x => x.ForcePicking = true), ("slice picker", x => x._selectingSlice = true),
-            ("ineligible pose", x => x._pose.Eligible = false) })
+            ("a clash", x => x._pose.ClashHeld = true), ("a fault", x => x._fault = "test"), ("the Force picker", x => x.ForcePicking = true),
+            ("a Force hold", x => x.ForceHolding = true), ("the part picker", x => x._selectingSlice = true), ("a pose that does not allow it", x => x._pose.Eligible = false),
+            ("an old body pose", x => x._pose.HasFreshBodyFrame = false), ("a modal window", x => Program.ModalOpen = true), ("a captured mouse", x => Program.HasMouseInputLatch = true),
+            ("high warp", x => Universe.SimulationSpeed = 6), ("a switched off blade", x => x._blade.TargetOn = false), ("the automatic swing", x => x._sliceSequence.Start()),
+            ("another controlled vessel", x => Program.ControlledVehicle = new KittenEva()), ("hidden controls", x => x._bfl9kUiEnabled = false) })
         {
             r = Scene(); r.Begin(); r.Tick(-.1, 10); gate.Apply(r); r.Tick(.1, 10.02);
-            Check(r._slicer.Begins == 0, $"runtime {gate.Name} gate blocks contact detection");
+            Check(ArbitrarySlicer.Begins == 0 && r._pendingContacts.Count == 0, $"{gate.Name} keeps the blade from cutting");
         }
-        QueueSharedLaneChecks();
-        QueueRetiredUploadLane();
-        QueueSplitVehicleLease();
-        QueueReadyValidationPriority();
-        QueueProvenanceSurvivesReplacement();
-        FinalRenderedReleaseChecks();
-        FrozenReleaseDrainChecks();
-        RenderCadenceContactChecks();
-        VesselContactDiagnosticChecks();
-        SwooshRuntimeChecks();
-    }
-
-    // Real frames publish after the handoff; a GLFW release is polled before the
-    // next handoff. Keep these phases separate so tests exercise that final pose.
-    private void RenderHeldContactPose(double x = .1, double time = 1.02)
-    {
-        _playerTime = time;
-        MoveManualSwing(new(24, 0), (long)(time * 1000));
-        ApplyOverlaySwing(.02);
-        PublishManualPose(new(x, -1, 0), new(x, 1, 0));
-    }
-
-    private void ReleaseContactHandoff(double time = 1.03, bool advancing = true, bool fresh = true)
-    {
-        _playerTime = time; _freshPoseThisTick = fresh;
-        ApplyManualContactReset(); ApplyOverlaySwing(.02); UpdateManualContact(advancing);
-    }
-
-    private static SaberRuntime ReleasedScene(bool queued, string detector, int misses = 0)
-    {
-        var r = Scene(misses);
-        r._settings.VesselContactDetector = detector;
-        if (queued) { r._settings.SliceExecutionMode = "queued"; r._clutterQueue = new(); }
-        r.Begin(); r.Tick(-.1, 1);
-        r.RenderHeldContactPose(); r.ReleaseManualSwing();
-        return r;
-    }
-
-    private static void FinalRenderedReleaseChecks()
-    {
-        foreach (bool queued in new[] { false, true })
-        foreach (string detector in new[] { "legacy-ribbon", "cached-ribbon" })
+        foreach (bool moving in new[] { false, true })
         {
-            string mode = (queued ? "queued " : "serial ") + detector;
-            bool Started(SaberRuntime r) => queued ? r._vesselQueue is { Count: > 0 } : r._slicer.Begins > 0;
-            var r = ReleasedScene(queued, detector);
-            Check(r._manualReleasedPosePending && !r._manualGesture.Held,
-                mode + " release retains only its unconsumed rendered held pose");
-            r.ReleaseContactHandoff();
-            Check(Started(r) && r._audio.Slices == 1 && r._audio.Emitter == new double3(.1, -1, 0)
-                && !r._manualReleasedPosePending && r._sliceActivation.Kind.ToString() == "ManualContact",
-                mode + " final rendered crossing starts one manual cut after ordinary release");
-            r.ReleaseContactHandoff(1.04);
-            Check(r._audio.Slices == 1, mode + " final rendered event cannot be submitted twice");
-
-            r = Scene();
-            r._settings.VesselContactDetector = detector;
-            if (queued) { r._settings.SliceExecutionMode = "queued"; r._clutterQueue = new(); }
-            r.Begin(); r.Tick(-.1, 1); r.ReleaseManualSwing();
-            r.ReleaseContactHandoff(); r.Tick(.1, 1.04);
-            Check(!Started(r) && !r._manualProbe.Pending,
-                mode + " an already consumed pose and later automatic return cannot create a released cut");
-
-            foreach (var gate in new (string Name, Action<SaberRuntime> Apply)[] {
-                ("cancel", x => x.InvalidateManualContact()),
-                ("hidden controls", x => x._bfl9kUiEnabled = false),
-                ("ineligible pose", x => x._pose.Eligible = false),
-                ("stale body pose", x => x._pose.HasFreshBodyFrame = false),
-                ("clash", x => x._pose.ClashHeld = true),
-                ("Force hold", x => x.ForceHolding = true),
-                ("busy slicer", x => x._slicer.Busy = true),
-                ("cooldown", x => x._manualGesture.FinishAttempt(1.02)),
-                ("changed owner", x => x._owner = new()),
-                ("changed controls", x => Program.ControlledVehicle = new KittenEva()),
-                ("new gesture", x => x.Begin()),
-                ("paused", x => Universe.SimulationSpeed = 0),
-                ("unsupported warp", x => Universe.SimulationSpeed = 6),
-                ("modal", x => Program.ModalOpen = true),
-                ("mouse latch", x => Program.HasMouseInputLatch = true),
-                ("changed source", x => ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].PositionParentAsmb = new(.02, 0, 0)) })
-            {
-                r = ReleasedScene(queued, detector); gate.Apply(r); r.ReleaseContactHandoff();
-                Check(!Started(r) && !r._manualReleasedPosePending,
-                    mode + " " + gate.Name + " refuses the final release event");
-            }
-
-            foreach (var gap in new[] { "no fresh pose", "expired pose" })
-            {
-                r = ReleasedScene(queued, detector);
-                r.ReleaseContactHandoff(gap == "expired pose" ? 1.2 : 1.03, fresh: gap != "no fresh pose");
-                r.ReleaseContactHandoff(1.21);
-                Check(!Started(r) && !r._manualProbe.Pending && !r._manualReleasedPosePending,
-                    mode + " " + gap + " discards the final event without replaying it later");
-            }
-
-            r = ReleasedScene(queued, detector); r._settings.PassiveContactCutsEnabled = true;
-            // A later passive render cannot replace the held event selected at release.
-            r._playerTime = 1.025; r.PublishManualPose(new(-.3, -1, 0), new(-.3, 1, 0));
-            r.ReleaseContactHandoff();
-            Check(Started(r) && r._audio.Emitter == new double3(.1, -1, 0)
-                && r._sliceActivation.Kind.ToString() == "ManualContact",
-                mode + " passive authorization cannot relabel or overwrite the final manual event");
-
-            r = ReleasedScene(queued, detector); r.ReleaseContactHandoff(advancing: false);
-            Check(!Started(r) && r._acceptedManualContacts.Count == 1 && !r._manualReleasedPosePending
-                && !r._manualGesture.InFlight && r._audio.Slices == 0,
-                mode + " final rendered crossing confirms on a no-step handoff without starting native work");
-            r.ReleaseContactHandoff(1.04, fresh: false);
-            Check(Started(r) && r._audio.Slices == 1 && r._acceptedManualContacts.Count == 0,
-                mode + " an advancing handoff admits the already confirmed final event without another pose");
-
-            r = ReleasedScene(queued, detector, ManualContactProbe.TriangleBudget + 4);
-            r.ReleaseContactHandoff();
-            Check(!Started(r) && r._manualProbe.Pending && r._manualDrainPending,
-                mode + " final dense query defers under the existing shared work budget");
-            r.ReleaseContactHandoff(1.04, fresh: false);
-            Check(Started(r) && !r._manualProbe.Pending,
-                mode + " deferred final query drains its frozen held interval exactly once");
-
-            r = Scene(ManualContactProbe.TriangleBudget + 4);
-            r._settings.VesselContactDetector = detector;
-            if (queued) { r._settings.SliceExecutionMode = "queued"; r._clutterQueue = new(); }
-            r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02);
-            Check(r._manualProbe.Pending, mode + " earlier held query is deferred before release");
-            r.RenderHeldContactPose(.3, 1.03); r.ReleaseManualSwing(); r.ReleaseContactHandoff(1.04);
-            Check(Started(r) && r._audio.Slices == 1,
-                mode + " final rendered handoff preserves and completes an earlier frozen held interval");
+            r = Scene(); r._owner!.LocomotionState.Mode = LocomotionMode.Swimming; r._owner.LocomotionState.GroundSpeed = moving ? 4 : 0;
+            r._owner.PositionEgo = Vessel.PositionEgo = new(0, 0, -20); r._owner.HasPhysicsBubble = moving;
+            r.Begin(); r.Tick(-.1, 9.91); r.Tick(.1, 9.93); r.Tick(.1, 9.99, move: false);
+            Check(ArbitrarySlicer.Begins == 1, moving ? "a swimming kitten cuts" : "a floating kitten cuts");
         }
     }
 
-    private static SaberRuntime FrozenReleasedScene(bool queued, string detector)
+    private static void OneCut()
     {
-        var r = Scene(ManualContactProbe.TriangleBudget * 2 + 4);
-        r._settings.VesselContactDetector = detector;
-        if (queued) { r._settings.SliceExecutionMode = "queued"; r._clutterQueue = new(); }
-        r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02); r.ReleaseManualSwing();
-        return r;
+        var r = Scene(); r.Begin(); r.Tick(-.1, 0); r.Tick(-.1, .01, advancing: false, fresh: false); r.Tick(.1, .02);
+        Check(r._cuts.Count == 1 && ArbitrarySlicer.Begins == 1 && r._renderer.Sparks == 1 && !r._sliceSequence.Active,
+            "a touched part that the blade has left begins one cut in the same frame, without the automatic swing");
+        Check(r._audio.Slices == 1 && r._audio.Emitter == new double3(.1, -1, 0) && r._audio.Volume == .6f, "a cut plays one sound, at the hilt and with the set volume");
+        var part = Target; Prepared();
+        for (int i = 0; i < 5; i++) r.Tick(.1, .03 + i * .01, advancing: false, fresh: false);
+        Check(r._cuts.Count == 1 && ArbitrarySlicer.Isolations == 0 && r._audio.Slices == 1, "while the game stands still the cut is prepared, and the vessel is not touched");
+        var before = Vessel; r.Tick(.1, .32);
+        Check(ArbitrarySlicer.Isolations == 1 && ArbitrarySlicer.Commits == 0 && !ReferenceEquals(part.Tree!.OwningVehicle, before), "a prepared cut first separates its part");
+        r.Tick(.1, .33, advancing: false, fresh: false); Check(ArbitrarySlicer.Commits == 0, "and waits for a physics step");
+        r.Tick(.1, .34); Check(r._cuts.Count == 0 && ArbitrarySlicer.Commits == 1 && ArbitrarySlicer.Begins == 1 && r._targeting.SlicedParts == 1, "before it puts the pieces in place");
+        r = Scene(); r.Begin(); r.Tick(-.1, 2); r.Tick(.1, 2.02); ArbitrarySlicer.All[0].Error = "preparation failed"; r.Tick(.1, 2.04);
+        Check(r._cuts.Count == 0 && r._sliceStatus.Contains("preparation failed"), "a cut that fails says why");
+        r.Tick(-.1, 2.06); Check(ArbitrarySlicer.Begins == 2, "and the next swipe tries again at once");
+        r = Scene(); r.Begin(); r.Tick(-.1, 3); r.Tick(.1, 3.02); r.ClearContacts();
+        Check(r._cuts.Count == 0 && !ArbitrarySlicer.All[0].Active, "cuts end when the kitten is replaced");
+        r.DisposeCuts(); Check(r._vesselCutters.Count == 0, "and nothing is left when the mod goes");
     }
 
-    private static void FrozenReleaseDrainChecks()
+    private static void SeveralCuts()
     {
-        foreach (bool queued in new[] { false, true })
-        foreach (string detector in new[] { "legacy-ribbon", "cached-ribbon" })
+        var r = Scene(); r.Begin(); r.Tick(-.3, 0); r.Tick(.3, .02); var first = Target; AddWall(Vessel, .6);
+        r.Tick(.9, .04);
+        Check(ArbitrarySlicer.Begins == 2 && r._cuts.Count == 2 && ArbitrarySlicer.All.Count == 2, "the next part on the way is cut while the first is still being worked on, also in the same vessel");
+        r.Tick(.9, .05, move: false);
+        Check(ArbitrarySlicer.All.All(c => !c.NeedsCapture && c.UploadTurns > 0), "both get on within their share of the frame");
+        ArbitrarySlicer.All[1].Ready = true; r.Tick(.9, .06, move: false); r.Tick(.9, .08, move: false);
+        Check(ArbitrarySlicer.Commits == 1 && r._cuts.Count == 1 && ReferenceEquals(r._cuts[0].Part!.StructuralPart, first), "the one that is ready first is put in place first");
+        r.FinishCut(.1); Check(ArbitrarySlicer.Commits == 2 && r._cuts.Count == 0, "and the other one when it is ready");
+        r.Tick(.95, .14); r.Tick(-.3, .16); Check(ArbitrarySlicer.Begins == 4 && ArbitrarySlicer.All.Count == 2, "later cuts use the same cutters again");
+        r = Scene(); for (int i = 1; i < MaximumCuts + 3; i++) AddWall(Vessel, i * .1);
+        r.Begin(); r.Tick(-.3, 1); r.Tick(2, 1.02);
+        Check(r._cuts.Count == MaximumCuts && r._pendingContacts.Count == 3, "no more cuts run at once than there are workers, and the others wait");
+        r.Tick(2, 1.04, move: false); Check(r._cuts.Count == MaximumCuts && r._pendingContacts.Count == 3, "for as long as those take");
+        for (int i = 0; i < 12 && r._cuts.Count + r._pendingContacts.Count != 0; i++) r.FinishCut(1.1 + i * .05);
+        Check(ArbitrarySlicer.Commits == MaximumCuts + 3 && r._declinedVesselContacts == 0, "and every one of them is made");
+        Check(ArbitrarySlicer.Isolations == ArbitrarySlicer.Commits, "each part is separated once");
+    }
+
+    // The old detector looked away while it was cutting and for a quarter of a second after it.
+    private static void Strokes()
+    {
+        var r = Scene(); r.Begin(); r.Tick(-.3, 0); r.Tick(.3, .02); r.Tick(-.3, .04);
+        Check(ArbitrarySlicer.Begins == 1 && r._pendingContacts.Count == 1, "a swipe back through a part that is being cut is seen and waits: one thing is cut once at a time");
+        Part Piece(double x)
         {
-            string mode = (queued ? "queued " : "serial ") + detector;
-            bool Started(SaberRuntime r) => queued ? r._vesselQueue is { Count: > 0 } : r._slicer.Begins > 0;
-            var r = FrozenReleasedScene(queued, detector);
-            ulong gesture = r._manualGesture.Id, epoch = r._sliceActivation.Epoch;
-            r.Tick(-.5, 1.03, move: false);
-            Check(!Started(r) && r._manualDrainPending && r._manualProbe.Pending
-                && r._manualProbe.TestedTriangles == ManualContactProbe.TriangleBudget
-                && r._manualProbe.DiscoveryUnits == 0 && r._manualProbe.FrameReads == 0,
-                mode + " release resumes its held cursor within one shared budget without sampling return movement");
-            Check(r._sliceActivation.Epoch != epoch && r._manualDrainEpoch == epoch && r._manualDrainGesture == gesture,
-                mode + " drain retains its originating gesture and epoch after release changes activation");
-            r.ReleaseContactHandoff(1.04, advancing: false, fresh: false);
-            Check(!Started(r) && r._acceptedManualContacts.Count == 1 && r._audio.Slices == 0
-                && !r._manualDrainPending && !r._manualProbe.Pending
-                && r._manualProbe.DiscoveryUnits == 0 && r._manualProbe.FrameReads == 0,
-                mode + " a supported no-step handoff confirms only frozen evidence without requiring another render");
-            r.ReleaseContactHandoff(1.05, fresh: false);
-            Check(Started(r) && r._audio.Slices == 1 && r._acceptedManualContacts.Count == 0,
-                mode + " drained evidence starts only on an advancing handoff");
-            if (!queued)
-            {
-                Check(r._manualGesture.InFlight && r._manualGesture.Spent && r._manualGesture.Id == gesture
-                    && !r._manualGesture.Held && r._slicer.Isolations == 0,
-                    mode + " released serial evidence consumes its own gesture once and keeps native mutation gated");
-                r.ReleaseContactHandoff(1.06, advancing: false, fresh: false);
-                Check(r._slicer.Begins == 1 && r._audio.Slices == 1,
-                    mode + " a drained serial stroke cannot start a second cut");
-            }
-
-            foreach (var gate in new (string Name, Action<SaberRuntime> Apply)[] {
-                ("cancel", x => x.InvalidateManualContact()),
-                ("queue cancel", x => x._cancelQueuedClutterRequested = true),
-                ("hidden controls", x => x._bfl9kUiEnabled = false),
-                ("ineligible pose", x => x._pose.Eligible = false),
-                ("stale body pose", x => x._pose.HasFreshBodyFrame = false),
-                ("clash", x => x._pose.ClashHeld = true),
-                ("Force hold", x => x.ForceHolding = true),
-                ("busy slicer", x => x._slicer.Busy = true),
-                ("cooldown", x => x._manualGesture.FinishAttempt(1.02)),
-                ("changed owner", x => x._owner = new()),
-                ("changed controls", x => Program.ControlledVehicle = new KittenEva()),
-                ("new gesture", x => x.Begin()),
-                ("changed scene", x => Universe.CurrentSystem = new()),
-                ("paused", x => Universe.SimulationSpeed = 0),
-                ("unsupported warp", x => Universe.SimulationSpeed = 6),
-                ("modal", x => Program.ModalOpen = true),
-                ("mouse latch", x => Program.HasMouseInputLatch = true),
-                ("execution mode", x => { x._settings.SliceExecutionMode = queued ? "legacy-serial" : "queued"; x._clutterQueue = new(); }),
-                ("changed source", x => ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].PositionParentAsmb = new(.02, 0, 0)),
-                ("changed geometry", x => ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].Modules.Get<MeshViewModule>()[0].MeshView.PositionsCompare = []) })
-            {
-                r = FrozenReleasedScene(queued, detector); gate.Apply(r); r.ReleaseContactHandoff();
-                Universe.SimulationSpeed = 1; Program.ModalOpen = Program.HasMouseInputLatch = false;
-                r.ReleaseContactHandoff(1.04);
-                Check(!Started(r) && !r._manualDrainPending && !r._manualProbe.Pending,
-                    mode + " " + gate.Name + " cancels a released frozen drain without replay");
-            }
-
-            r = FrozenReleasedScene(queued, detector); r.ReleaseContactHandoff(1.4);
-            Check(!Started(r) && !r._manualProbe.Pending && !r._manualDrainPending,
-                mode + " released intervals retain their original age limit");
-            r = FrozenReleasedScene(queued, detector); r.ReleaseContactHandoff();
-            r.Begin(); ulong nextGesture = r._manualGesture.Id; r.ReleaseContactHandoff(1.04);
-            Check(!Started(r) && nextGesture > gesture && !r._manualProbe.Pending && !r._manualGesture.InFlight,
-                mode + " starting a new stroke cancels an already partially drained older stroke");
-
-            if (!queued && detector == "cached-ribbon")
-            {
-                r = Scene(ManualContactProbe.TriangleBudget + 4);
-                r._settings.VesselContactDetector = detector;
-                var vehicle = (Vehicle)Universe.CurrentSystem!.All.Items[1];
-                var second = new Part { Tree = vehicle.Parts };
-                second.Modules.Add(new MeshViewModule(new() { PositionsCompare = [[new(0, -.2, -.2), new(0, .2, -.2), new(0, 0, .2)]] }));
-                vehicle.Parts.Parts.Add(second);
-                r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02); r.ReleaseManualSwing();
-                long before = SliceDetectionDiagnostics.Snapshot(SliceDetectorKind.ManualDrain).Confirmed;
-                r.ReleaseContactHandoff();
-                Check(SliceDetectionDiagnostics.Snapshot(SliceDetectorKind.ManualDrain).Confirmed == before + 2
-                    && r._slicer.Begins == 1 && r._audio.Slices == 1 && !r._manualProbe.Pending && !r._manualDrainPending,
-                    mode + " multiple confirmed frozen contacts authorize only one serial cut");
-            }
+            var vessel = new Vehicle { Parent = r._owner!.Parent }; var piece = AddWall(vessel, x);
+            Universe.CurrentSystem!.All.Items = [..Universe.CurrentSystem.All.Items, vessel]; return piece;
         }
+        var pieces = new List<Part> { Piece(-.05), Piece(.05) }; ArbitrarySlicer.NextCreatedParts = pieces; var old = Target;
+        Prepared(); r.Tick(-.3, .06, move: false); r.Tick(-.3, .08, move: false); old.IsAttachedInternal = true; r.Tick(-.3, .1, move: false);
+        Check(ArbitrarySlicer.Commits == 1 && ArbitrarySlicer.Begins == 3 && r._cuts.All(c => pieces.Contains(c.Part!)), "and then cuts the pieces it went through");
+        r.FinishCut(.12); r.Tick(-.3, .2, move: false); Check(ArbitrarySlicer.Begins == 3, "once");
+        r = Scene(); r.Begin(); r.Tick(-.3, 0); r.Tick(.3, .02); int advances = ArbitrarySlicer.All[0].Advances; r._pose.ClashHeld = true; r.Tick(.3, .025);
+        Check(r._cuts.Count == 1 && ArbitrarySlicer.All[0].Advances > advances, "a cut goes on during a clash");
+        r = Scene(); r.Begin(); r.Tick(-.03, 1); r.Tick(.01, 1.02); r.Tick(.02, 1.08);
+        Check(ArbitrarySlicer.Begins == 0 && r._pendingContacts.Count == 1, "a touch waits until the movement is a swing");
+        r.Tick(.1, 1.1); Check(ArbitrarySlicer.Begins == 1, "and is cut then, although the blade has left the part");
+        r = Scene(); r.Begin(); for (int i = 0; i < 40; i++) r.Tick(i % 2 == 0 ? -.01 : .01, 1 + i * .02);
+        Check(ArbitrarySlicer.Begins == 0, "a trembling hand cuts nothing");
     }
 
-    private static SaberRuntime NoStepContactScene(bool queued, string detector)
+    // The cut waits a moment to see which way the blade goes on.
+    private static void Following()
     {
-        var r = Scene(); r._settings.VesselContactDetector = detector;
-        if (queued) { r._settings.SliceExecutionMode = "queued"; r._clutterQueue = new(); }
-        r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.01, advancing: false);
-        return r;
-    }
-
-    private static void RenderCadenceContactChecks()
-    {
-        foreach (bool queued in new[] { false, true })
-        foreach (string detector in new[] { "legacy-ribbon", "cached-ribbon" })
+        SaberRuntime Thick()
         {
-            string mode = (queued ? "queued " : "serial ") + detector;
-            bool Started(SaberRuntime r) => queued ? r._vesselQueue is { Count: > 0 } : r._slicer.Begins > 0;
-            var r = NoStepContactScene(queued, detector);
-            Check(!Started(r) && r._acceptedManualContacts.Count == 1 && !r._manualGesture.InFlight
-                && r._renderer.Sparks == 0 && r._audio.Slices == 0,
-                mode + " a fresh rendered no-step crossing retains confirmed evidence without native admission or cues");
-            r.Tick(-.1, 1.02, advancing: false);
-            Check(!Started(r) && r._acceptedManualContacts.Count == 1,
-                mode + " out-and-back rendered movement between solver steps cannot overwrite a confirmed contact");
-            r.Tick(-.1, 1.03, fresh: false, move: false);
-            Check(Started(r) && r._acceptedManualContacts.Count == 0 && r._audio.Slices == 1,
-                mode + " the next solver handoff admits the original crossing exactly once without another pose");
-
-            r = NoStepContactScene(queued, detector); r.ReleaseManualSwing();
-            r.ReleaseContactHandoff(1.02, fresh: false);
-            Check(Started(r) && r._acceptedManualContacts.Count == 0 && r._audio.Slices == 1,
-                mode + " ordinary release preserves already confirmed held evidence until the next solver handoff");
-
-            foreach (var gate in new (string Name, Action<SaberRuntime> Apply)[] {
-                ("cancel", x => x.InvalidateManualContact()),
-                ("gesture cancel", x => x._manualGesture.Cancel()),
-                ("queue cancel", x => x._cancelQueuedClutterRequested = true),
-                ("hidden controls", x => x._bfl9kUiEnabled = false),
-                ("ineligible pose", x => x._pose.Eligible = false),
-                ("stale body pose", x => x._pose.HasFreshBodyFrame = false),
-                ("clash", x => x._pose.ClashHeld = true),
-                ("Force hold", x => x.ForceHolding = true),
-                ("busy slicer", x => x._slicer.Busy = true),
-                ("cooldown", x => x._manualGesture.FinishAttempt(1.02)),
-                ("changed owner", x => x._owner = new()),
-                ("changed controls", x => Program.ControlledVehicle = new KittenEva()),
-                ("new gesture", x => x.Begin()),
-                ("changed scene", x => Universe.CurrentSystem = new()),
-                ("paused", x => Universe.SimulationSpeed = 0),
-                ("unsupported warp", x => Universe.SimulationSpeed = 6),
-                ("modal", x => Program.ModalOpen = true),
-                ("mouse latch", x => Program.HasMouseInputLatch = true),
-                ("execution mode", x => { x._settings.SliceExecutionMode = queued ? "legacy-serial" : "queued"; x._clutterQueue = new(); }),
-                ("changed source", x => ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].PositionParentAsmb = new(.02, 0, 0)),
-                ("changed geometry", x => ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].Modules.Get<MeshViewModule>()[0].MeshView.PositionsCompare = []),
-                ("edited vehicle", x => ((Vehicle)Universe.CurrentSystem!.All.Items[1]).IsEditedVehicle = true),
-                ("internal part", x => ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].IsAttachedInternal = true) })
-            {
-                r = NoStepContactScene(queued, detector); gate.Apply(r); r.ReleaseContactHandoff(1.02, advancing: false, fresh: false);
-                Universe.SimulationSpeed = 1; Program.ModalOpen = Program.HasMouseInputLatch = false;
-                r.ReleaseContactHandoff(1.03, fresh: false);
-                Check(!Started(r) && r._acceptedManualContacts.Count == 0 && !r._manualGesture.InFlight,
-                    mode + " " + gate.Name + " invalidates buffered evidence before native admission");
-            }
-
-            r = NoStepContactScene(queued, detector);
-            r.ReleaseContactHandoff(1.01 + ManualContactProbe.MaximumQueryAge + .01, fresh: false);
-            Check(!Started(r) && r._acceptedManualContacts.Count == 0,
-                mode + " confirmed contacts retain the bounded frozen-evidence age limit");
-
-            if (!queued)
-            {
-                foreach (bool vessel in new[] { false, true })
-                {
-                    r = NoStepContactScene(queued, detector);
-                    if (vessel)
-                    {
-                        r._vesselQueue = new(TaskScheduler.Default, TaskScheduler.Default, 2, 128, 256);
-                        Enqueue(r._vesselQueue, r._owner!, QueueTarget(r._owner!));
-                    }
-                    else r._clutterSliceWorkActive = true;
-                    r.ReleaseContactHandoff(1.02, fresh: false);
-                    Check(!Started(r) && r._acceptedManualContacts.Count == 0,
-                        mode + (vessel ? " active vessel queue" : " active clutter slice")
-                        + " refuses buffered serial admission while the shared cutter lane is occupied");
-                }
-            }
+            var scene = Scene();
+            Target.Modules.Get<MeshViewModule>()[0].MeshView.PositionsCompare = [[new(0, -.2, -.2), new(0, .2, -.2), new(0, 0, .2), new(1, -.2, -.2), new(1, .2, -.2), new(1, 0, .2)]];
+            return scene;
         }
-    }
-
-    private static void VesselContactDiagnosticChecks()
-    {
-        foreach (bool queued in new[] { false, true })
-        foreach (string detector in new[] { "legacy-ribbon", "cached-ribbon" })
+        var r = Thick(); r.Begin(); r.Tick(-.1, 1); r.Tick(.05, 1.02); int waits = r._pendingContacts.Count, begun = ArbitrarySlicer.Begins;
+        r.Tick(.12, 1.03); Check(waits == 1 && begun == 0 && ArbitrarySlicer.Begins == 0, "a thick part waits while the blade is only beginning to go through");
+        r.Tick(.25, 1.04); Check(ArbitrarySlicer.Begins == 1, "until it has gone 20 cm further");
+        r = Thick(); r.Begin(); r.Tick(-.1, 1); r.Tick(.05, 1.02); r.Tick(.06, 1.04); r.Tick(.07, 1.08);
+        Check(ArbitrarySlicer.Begins == 1, "or a twentieth of a second has passed");
+        r = Thick(); r.Begin(); r.Tick(-.1, 1); r.Tick(.05, 1.02); r._blade.TargetOn = false; r.Handoff(1.025, fresh: false);
+        Check(ArbitrarySlicer.Begins == 1, "or the stroke is over");
+        // Across, then also upwards after the touch.
+        r = Thick(); r.Begin();
+        for (int i = 0; i < 12; i++)
         {
-            string mode = (queued ? "queued " : "serial ") + detector;
-            var r = NoStepContactScene(queued, detector);
-            Check(r._confirmedVesselContacts == 1 && r._admittedVesselCuts == 0 && r._declinedVesselContacts == 0
-                && r._lastVesselContactOutcome.Contains("awaiting", StringComparison.OrdinalIgnoreCase)
-                && r._sliceStatus.Length == 0 && r._sliceMessageUntil == 0,
-                mode + " diagnostics distinguish a confirmed waiting contact without adding a HUD message");
-            r.ReleaseContactHandoff(1.02, fresh: false);
-            Check(r._confirmedVesselContacts == 1 && r._admittedVesselCuts == 1 && r._declinedVesselContacts == 0
-                && r._lastVesselContactOutcome.Contains("admitted", StringComparison.OrdinalIgnoreCase),
-                mode + " diagnostics count admission separately from the earlier confirmation");
-
-            r = NoStepContactScene(queued, detector);
-            ((Vehicle)Universe.CurrentSystem!.All.Items[1]).HasPhysicsBubble = false;
-            r.ReleaseContactHandoff(1.02, fresh: false);
-            Check(r._confirmedVesselContacts == 1 && r._admittedVesselCuts == 0 && r._declinedVesselContacts == 1
-                && r._lastVesselContactOutcome.Contains("physics bubble", StringComparison.OrdinalIgnoreCase)
-                && r._audio.Slices == 0,
-                mode + " diagnostics retain the concrete target refusal reason without counting an admitted cut");
-
-            r = NoStepContactScene(queued, detector);
-            var accepted = r._acceptedManualContacts[0];
-            r._acceptedManualContacts[0] = accepted with { Contact = accepted.Contact with { MotionLocal = default } };
-            r.ReleaseContactHandoff(1.02, fresh: false);
-            Check(r._admittedVesselCuts == 1 && r._declinedVesselContacts == 0,
-                mode + " cuts along the blade when its movement is unknown");
-
-            r = NoStepContactScene(queued, detector);
-            ((Vehicle)Universe.CurrentSystem!.All.Items[1]).Parts.Parts[0].PositionParentAsmb = new(.02, 0, 0);
-            r.ReleaseContactHandoff(1.02, fresh: false);
-            Check(r._declinedVesselContacts == 1 && r._admittedVesselCuts == 0
-                && r._lastVesselContactOutcome.Contains("transform changed", StringComparison.OrdinalIgnoreCase),
-                mode + " diagnostics count buffered evidence invalidation with its cause");
-
-            r = NoStepContactScene(queued, detector); r.InvalidateManualContact();
-            r.ReleaseContactHandoff(1.02, fresh: false);
-            Check(r._declinedVesselContacts == 1 && r._admittedVesselCuts == 0
-                && r._lastVesselContactOutcome.Contains("cancelled", StringComparison.OrdinalIgnoreCase)
-                && r._sliceStatus.Length == 0 && r._sliceMessageUntil == 0 && r._audio.Slices == 0,
-                mode + " intentional cancellation is diagnostic only and adds no message or sound");
-            r._cosmeticVesselContacts = 7; r.ResetVesselContactDiagnostics();
-            Check(r._cosmeticVesselContacts == 0 && r._confirmedVesselContacts == 0 && r._admittedVesselCuts == 0
-                && r._declinedVesselContacts == 0 && r._lastVesselContactOutcome.Length == 0,
-                mode + " diagnostic reset clears cosmetic, confirmation, admission, decline and outcome state");
-
-            r = NoStepContactScene(queued, detector);
-            if (queued)
-            {
-                r._clutterQueue!.Count = r._settings.SlicePendingTargetLimit;
-                r.ReleaseContactHandoff(1.02, fresh: false);
-                Check(r._confirmedVesselContacts == 1 && r._admittedVesselCuts == 0 && r._declinedVesselContacts == 1
-                    && r._lastVesselContactOutcome.Contains("queue declined", StringComparison.OrdinalIgnoreCase)
-                    && r._lastVesselContactOutcome.Contains("duplicate, queue limit or source rejection", StringComparison.OrdinalIgnoreCase),
-                    mode + " queue rejection is identified without claiming a geometry failure");
-            }
-            else
-            {
-                r._slicer.BeginError = "fixture source capture refused";
-                r.ReleaseContactHandoff(1.02, fresh: false);
-                Check(r._confirmedVesselContacts == 1 && r._admittedVesselCuts == 0 && r._declinedVesselContacts == 1
-                    && r._lastVesselContactOutcome.Contains("fixture source capture refused", StringComparison.Ordinal)
-                    && r._audio.Slices == 0,
-                    mode + " diagnostics count a Begin exception and retain its concrete reason");
-            }
+            double a = Math.Max(0, i - 3) * .12, x = -.1 + i * .05, t = 1 + i / 60d;
+            r.DrawPose(new(x, -1, a * .4), new(x, 1, a * .4), t); r.Handoff(t);
         }
+        var normal = ArbitrarySlicer.All[0].Plane.Normal; double tilt = Math.Atan2(Math.Abs(normal.X), Math.Abs(normal.Z)) * 180 / Math.PI;
+        Check(tilt is > 10 and < 60, $"a swing that bends gives a cut that leans with it ({tilt:F0} degrees)");
     }
 
-    private static (Part Part, SliceTarget Target, MeshReference Mesh) QueueTarget(KittenEva actor, Vehicle? vehicle = null)
+    private static void Release()
     {
-        vehicle ??= new Vehicle { Parent = actor.Parent };
-        var part = new Part { Tree = vehicle.Parts };
-        var mesh = new MeshReference { PositionsCompare = [[new(0, 0, 0), new(0, 1, 0), new(0, 0, 1)]] };
-        part.Modules.Add(new MeshViewModule(mesh)); vehicle.Parts.Parts.Add(part);
-        return (part, new(part, vehicle, default, part.MatrixAsmb2VehicleAsmb), mesh);
-    }
-    private static void Enqueue(VesselSliceQueue queue, KittenEva actor, (Part Part, SliceTarget Target, MeshReference Mesh) item)
-    {
-        var request = new SlicePlaneRequest(SlicePlaneStrategies.Blade, "ManualContact", "Vessel", default, new(0, 1, 0), new(1, 0, 0));
-        Check(queue.Begin(actor, item.Target, request, 0, 1, 0, item.Mesh, item.Mesh.PositionsCompare, () => true), "vessel test intent admitted");
-    }
-    private static void TickQueue(VesselSliceQueue queue, KittenEva actor, bool commit = false) =>
-        queue.Update(actor, commit, 1, true, true, 0, 0, 0, 0);
-
-    private static void QueueRetiredUploadLane()
-    {
-        var scene = Scene(); var actor = scene._owner!; ArbitrarySlicer.ResetQueueFixture();
-        using var queue = new VesselSliceQueue(TaskScheduler.Default, TaskScheduler.Default, 2, 16, 64);
-        var first = QueueTarget(actor); var second = QueueTarget(actor);
-        Enqueue(queue, actor, first); Enqueue(queue, actor, second);
-        for (int i = 0; i < 80 && (ArbitrarySlicer.CaptureOperations < 2 || ArbitrarySlicer.UploadOperations < 1); i++) TickQueue(queue, actor);
-        Check(ArbitrarySlicer.CaptureOperations == 2 && ArbitrarySlicer.UploadOperations == 1, "two vessel sources reach one shared upload lane");
-        first.Part.PositionParentAsmb = new(1, 0, 0); // stale source cancels the first upload
-        TickQueue(queue, actor);
-        TickQueue(queue, actor);
-        Check(ArbitrarySlicer.UploadRetirements == 1 && ArbitrarySlicer.UploadOperations == 1,
-            "retiring a cancelled vessel upload consumes the entire handoff upload lane");
-        TickQueue(queue, actor);
-        Check(ArbitrarySlicer.UploadOperations == 2, "the next vessel upload starts on a later handoff");
+        // The mouse goes up after the last pose was drawn and before it was looked at.
+        var r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Draw(.1, 1.02); r.ReleaseManualSwing(); r.Handoff(1.03);
+        Check(ArbitrarySlicer.Begins == 1 && r._audio.Emitter == new double3(.1, -1, 0), "the last movement before SWING is let go still cuts");
+        r.Handoff(1.04); Check(r._audio.Slices == 1, "once");
+        r = Scene(); r.Begin(); r.Tick(-.1, 1); r.ReleaseManualSwing(); r.Draw(.1, 1.02, false); r.Handoff(1.03);
+        Check(ArbitrarySlicer.Begins == 0, "the arm going back by itself cuts nothing");
+        r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Draw(.1, 1.02); r.ReleaseManualSwing(); r.Handoff(1.03, advancing: false);
+        Check(ArbitrarySlicer.Begins == 0 && r._pendingContacts.Count == 1, "in a frame without a physics step the touch is kept");
+        r.Handoff(1.04, fresh: false); Check(ArbitrarySlicer.Begins == 1, "and cut in the next one that has one, also after the release");
+        r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02); r.ReleaseManualSwing(); for (int i = 0; i < 4; i++) r.ApplyOverlaySwing(.1);
+        r.FinishCut(1.3); Check(ArbitrarySlicer.Commits == 1, "letting go does not take back a cut");
+        r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02); r.ReleaseManualSwing(); r.Begin(); r.Tick(.1, 1.04); r.Tick(-.1, 1.06);
+        Check(r._pendingContacts.Count == 1, "a new press during a cut is another stroke, which waits its turn");
     }
 
-    private static void QueueSplitVehicleLease()
+    // Something takes SWING away while a touched part waits: what the blade went through is still cut.
+    private static void Taken()
     {
-        var scene = Scene(); var actor = scene._owner!; ArbitrarySlicer.ResetQueueFixture();
-        using var queue = new VesselSliceQueue(TaskScheduler.Default, TaskScheduler.Default, 2, 16, 64);
-        var owner = new Vehicle { Parent = actor.Parent };
-        var first = QueueTarget(actor, owner); var pending = QueueTarget(actor, owner);
-        Enqueue(queue, actor, first); Enqueue(queue, actor, pending);
-        ArbitrarySlicer.NextIsolationMovedPart = pending.Part;
-        for (int i = 0; i < 80 && ArbitrarySlicer.LastIsolationNeighbor == null; i++) TickQueue(queue, actor, true);
-        Check(ArbitrarySlicer.LastIsolationNeighbor != null, "coordinator isolation rebases a pending sibling onto a neighbor vehicle");
-        var later = QueueTarget(actor, ArbitrarySlicer.LastIsolationNeighbor);
-        Enqueue(queue, actor, later);
-        for (int i = 0; i < 80 && ArbitrarySlicer.CommitOperations == 0; i++) TickQueue(queue, actor, true);
-        Check(ArbitrarySlicer.CommitOperations == 1, "the first isolated source commits before its siblings");
-        for (int i = 0; i < 80 && ArbitrarySlicer.Instances < 2; i++) TickQueue(queue, actor);
-        Check(ArbitrarySlicer.Instances == 2 && ReferenceEquals(ArbitrarySlicer.LastInstance?.LastPart, pending.Part),
-            "the original queued sibling acquires the new vehicle lease first");
-        for (int i = 0; i < 20; i++) TickQueue(queue, actor);
-        Check(ArbitrarySlicer.Instances == 2, "a later intent cannot capture concurrently on that same rebased vehicle");
-    }
-
-    private static void QueueReadyValidationPriority()
-    {
-        var scene = Scene(); var actor = scene._owner!; ArbitrarySlicer.ResetQueueFixture();
-        using var queue = new VesselSliceQueue(TaskScheduler.Default, TaskScheduler.Default, 2, 16, 64);
-        var first = QueueTarget(actor); Enqueue(queue, actor, first);
-        for (int i = 0; i < 40 && ArbitrarySlicer.CaptureOperations == 0; i++)
-            queue.Update(actor, false, 1, true, false, 0, 0, 0, 0);
-        for (int i = 0; i < 10 && ArbitrarySlicer.UploadOperations == 0; i++)
-            queue.Update(actor, false, 1, false, true, 0, 0, 0, 0);
-        Check(queue.WantsCapture && !queue.WantsCommit, "ready source awaits incremental validation");
-        Enqueue(queue, actor, QueueTarget(actor));
-        // Validation is time-sliced (8 nodes or 1.5 ms per capture slice); it may span several updates on a
-        // loaded machine. Each capture slice must go to the ready source, never to the newly queued one.
-        bool prioritized = true;
-        for (int i = 0; i < 64 && !queue.WantsCommit; i++)
+        foreach (var gate in new (string Name, Action<SaberRuntime> Apply)[] {
+            ("losing the mouse", x => x.ResetOverlaySwing()), ("hiding the controls", x => x._bfl9kUiEnabled = false), ("a clash", x => x._pose.ClashHeld = true),
+            ("switching the blade off", x => x._blade.TargetOn = false), ("a Force hold", x => x.ForceHolding = true) })
         {
-            queue.Update(actor, false, 1, true, false, 0, 0, 0, 0);
-            prioritized &= ArbitrarySlicer.Instances == 1;
+            var r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02, advancing: false);
+            Check(r._pendingContacts.Count == 1 && ArbitrarySlicer.Begins == 0, "a touched part waits");
+            gate.Apply(r); r.Handoff(1.04, fresh: false);
+            Check(ArbitrarySlicer.Begins == 1, $"{gate.Name} does not take back what the blade went through");
+            r.FinishCut(1.06); Check(ArbitrarySlicer.Commits == 1, $"nor the cut that began before {gate.Name}");
         }
-        Check(queue.WantsCommit && prioritized && ArbitrarySlicer.Instances == 1,
-            "ready source validation takes priority over a newly queued source");
     }
 
-    private static void QueueProvenanceSurvivesReplacement()
+    private static void Waiting()
     {
-        var scene = Scene(); var actor = scene._owner!; var item = QueueTarget(actor);
-        var provenance = new SliceStrokeProvenance<Part>(); provenance.Observe(44);
-        using (var first = new VesselSliceQueue(TaskScheduler.Default, TaskScheduler.Default, 2, 16, 64, provenance))
-            first.MarkGenerated(item.Part, 44);
-        using var replacement = new VesselSliceQueue(TaskScheduler.Default, TaskScheduler.Default, 2, 16, 64, provenance);
-        var request = new SlicePlaneRequest(SlicePlaneStrategies.Blade, "ManualContact", "Vessel", default, new(0, 1, 0), new(1, 0, 0));
-        Check(!replacement.Begin(actor, item.Target, request, 0, 44, 0, item.Mesh, item.Mesh.PositionsCompare, () => true),
-            "queue replacement retains same-stroke fragment suppression");
-        provenance.Observe(45);
-        Check(replacement.Begin(actor, item.Target, request, 0, 45, 0, item.Mesh, item.Mesh.PositionsCompare, () => true),
-            "a later stroke can cut the fragment after queue replacement");
-    }
-
-    private static void QueueSharedLaneChecks()
-    {
-        var r = Scene();
-        r._settings.SliceExecutionMode = "queued";
-        r._clutterQueue = new ClutterSliceQueue { Active = true, ReservationCount = 2, LoadSlots = 2 };
-        r.Begin(); r.Tick(-.1, 0); r.Tick(.1, .02);
-        Check(r._vesselQueue is { Count: 1 }, $"queued manual contact enters the production vessel queue alongside clutter work (count {r._vesselQueue?.Count ?? -1}, status '{r._sliceStatus}', audio {r._audio.Slices})");
-
-        ArbitrarySlicer.ResetQueueFixture();
-        double now = .03;
-        for (int i = 0; i < 40 && (ArbitrarySlicer.LastInstance == null || !ArbitrarySlicer.LastInstance.EstimateDone); i++, now += .01)
-            r.Tick(.1, now, move: false);
-        var slicer = ArbitrarySlicer.LastInstance;
-        Check(slicer != null && slicer.EstimateDone && r._vesselQueue is { ReservationCount: 0 }
-            && ArbitrarySlicer.CaptureOperations == 0,
-            $"vessel capture waits while the shared clutter reservation budget is full (slicer {slicer != null}, estimate {slicer?.EstimateDone}, reservations {r._vesselQueue?.ReservationCount}, captures {ArbitrarySlicer.CaptureOperations}, queue '{r._vesselQueue?.Status}', now {now:F2})");
-
-        r._clutterQueue.ReservationCount = 0;
-        for (int i = 0; i < 20 && ArbitrarySlicer.CaptureOperations == 0; i++, now += .01)
-            r.Tick(.1, now, move: false);
-        Check(ArbitrarySlicer.CaptureOperations == 1 && ArbitrarySlicer.LastAdvanceCapture
-            && !ArbitrarySlicer.LastAdvanceLoadSlot && slicer is { HoldsLoadSlot: false },
-            "vessel source capture proceeds when a reservation frees but respects clutter's saturated loader slots");
-
-        r._clutterQueue.HasUpload = true;
-        r.Tick(.1, now += .01, move: false);
-        Check(!r._vesselUploadLane && !ArbitrarySlicer.LastAdvanceUpload && ArbitrarySlicer.UploadOperations == 0,
-            "clutter's active upload prevents a simultaneous vessel upload");
-
-        r._clutterQueue.HasUpload = false;
-        r._clutterQueue.LoadSlots = 0;
-        r.Tick(.1, now += .01, move: false);
-        Check(r._vesselUploadLane && ArbitrarySlicer.LastAdvanceUpload && ArbitrarySlicer.UploadOperations == 1
-            && ArbitrarySlicer.LastAdvanceLoadSlot && slicer is { HoldsLoadSlot: true },
-            "vessel upload and loader admission resume after clutter releases their shared lanes");
-
-        Check(r._vesselQueue is { WantsCapture: true },
-            "a ready vessel remains capture-lane eligible until its source signature is revalidated");
-        r._clutterQueue.Active = false;
-        // Signature revalidation is time-sliced (at most 8 nodes or 1.5 ms of wall clock per capture slice), so a
-        // descheduled or cold-JIT test process can need more than one handoff. Every no-step handoff must keep the
-        // capture lane open and the commit lane closed until verification completes; count handoffs, not time.
-        bool VerifyWithoutStepping()
+        foreach (var gate in new (string Name, string Says, Action<SaberRuntime> Apply)[] {
+            ("whose surface was replaced", "gone", x => Target.Modules.Get<MeshViewModule>()[0].MeshView.PositionsCompare = []),
+            ("that went into a vessel", "gone", x => Target.IsAttachedInternal = true),
+            ("of a vessel in the editor", "gone", x => Vessel.IsEditedVehicle = true),
+            ("of a vessel that is gone", "gone", x => Vessel.IsDisposed = true),
+            ("that waited too long", "too long", x => x._playerTime += ContactPatience + 1) })
         {
-            for (int i = 0; i < 64; i++)
-            {
-                r.Tick(.1, now += .01, advancing: false, move: false);
-                if (!r._vesselCaptureLane || r._vesselCommitLane) return false;
-                if (r._vesselQueue is { WantsCommit: true }) return true;
-            }
-            return false;
+            var r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.02, advancing: false); gate.Apply(r); r.Handoff(r._playerTime + .02, fresh: false);
+            Check(ArbitrarySlicer.Begins == 0 && r._pendingContacts.Count == 0 && r._declinedVesselContacts == 1 && r._lastContactDecline.Contains(gate.Says), $"a touched part {gate.Name} is not cut, and the reason is noted");
         }
-        Check(VerifyWithoutStepping(),
-            $"ready-but-unverified vessel work uses the capture lane for revalidation while no-step keeps commit closed (capture lane {r._vesselCaptureLane}, wants commit {r._vesselQueue?.WantsCommit}, wants capture {r._vesselQueue?.WantsCapture}, commit lane {r._vesselCommitLane}, queue '{r._vesselQueue?.Status}')");
-        r.Tick(.1, now += .01, advancing: true, move: false);
-        Check(r._vesselCommitLane && slicer is { Isolations: 1, Commits: 0 }
-            && r._vesselQueue is { WantsCapture: true },
-            "a settled vessel handoff isolates once, then returns to capture-lane source verification before commit");
-        Check(VerifyWithoutStepping(), "post-isolation verification preserves the no-step commit barrier");
-        r.Tick(.1, now += .01, advancing: true, move: false);
-        Check(r._vesselCommitLane && ArbitrarySlicer.CommitOperations == 1,
-            "vessel replacement commits on a later permitted settled handoff");
+        var q = Scene(); q.Begin(); q.Tick(-.1, 1); q.Tick(.1, 1.02, advancing: false); Target.PositionParentAsmb = new(.02, 0, 0); q.Handoff(1.04, fresh: false);
+        Check(ArbitrarySlicer.Begins == 1 && Math.Abs(ArbitrarySlicer.All[0].Plane.Distance(new(.02, 0, 0))) < 1e-9, "a touched part that only moved meanwhile is cut where it is now");
+        q = Scene(); q.Begin(); q.Tick(-.1, 1); q.Tick(.1, 1.02, advancing: false); q.ClearContacts(); q.Handoff(1.04, fresh: false);
+        Check(ArbitrarySlicer.Begins == 0, "another kitten starts with nothing waiting");
+    }
+
+    private static void Ground()
+    {
+        var r = Scene(); Vessel.IsDisposed = true; r.Begin(); r.Tick(-.1, 1);
+        r._ground.Touch(1.015, r._swingPath.Stroke); r.Tick(.1, 1.02);
+        Check(ClutterSlicer.Begins == 1 && r._audio.Slices == 1, "a touched tree or rock is cut");
+        ClutterSlicer.Refuses = true; r._ground.Touch(1.03, r._swingPath.Stroke); r.Tick(.2, 1.04);
+        Check(r._declinedVesselContacts == 1 && r._audio.Slices == 1, "one that is refused makes no sound");
+        r = Scene(); r.Begin(); r.Tick(-.1, 1); r._ground.Touch(1.001, r._swingPath.Stroke); r.Tick(.1, 1.02);
+        Check(ClutterSlicer.Begins == 1 && ArbitrarySlicer.Begins == 1, "a tree and a part on one way are both cut");
+    }
+
+    private static void PlaneEvidence()
+    {
+        var r = SceneWithTransformedSubpart(out var root, out var matrix); r.Begin();
+        double3 At(double x, double y, double z) => new double3(x, y, z).Transform(matrix);
+        r.DrawPose(At(-.1, -.5, -.05), At(-.1, .5, .15), 9.1); r.Handoff(9.1);
+        r.DrawPose(At(.1, -.4, .05), At(.1, .6, .25), 9.12); r.Handoff(9.12); r.Handoff(9.2, fresh: false);
+        Check(ArbitrarySlicer.Begins == 1 && r._cuts[0].Thing == root, "a touched inner part cuts the part it belongs to");
+        var plane = ArbitrarySlicer.All[0].Plane; var point = r._renderer.LastPoint.Transform(matrix);
+        Check(Math.Abs(plane.Distance(new(point.X, point.Y, point.Z))) < 1e-8, "the cut goes through the place that was touched");
+        var expected = double3.NormalizeOrZero(double3.Cross(double3.TransformNormal(new(0, 1, .2), matrix), double3.TransformNormal(new(.2, .1, .1), matrix)));
+        Check(Math.Abs(double3.Dot(double3.NormalizeOrZero(new(plane.Normal.X, plane.Normal.Y, plane.Normal.Z)), expected)) > .9999, "and lies along the blade and the way it went, also in a turned, mirrored and stretched part");
+    }
+
+    private static void Diagnostics()
+    {
+        var r = Scene(); r.Begin(); r.Tick(-.1, 1); r.Tick(.1, 1.01, advancing: false);
+        Check(r._confirmedVesselContacts == 1 && r._admittedVesselCuts == 0 && r._declinedVesselContacts == 0 && r._sliceStatus.Length == 0, "a touch that waits is counted without a message");
+        r.Handoff(1.02, fresh: false); Check(r._admittedVesselCuts == 1 && r._declinedVesselContacts == 0, "and counted as a cut when it is one");
+        Check(r.SwingCost.Worst > 0 && r.SwingDiagnostics.Contains("1 vessels"), "the cost of looking is measured");
+        r.ResetVesselContactDiagnostics(); Check(r._confirmedVesselContacts + r._admittedVesselCuts + r._declinedVesselContacts == 0 && r._lastVesselContactOutcome.Length == 0, "the counts can be reset");
+        r = Scene(); r.Begin(); r.Tick(-.1, 1); ArbitrarySlicer.BeginError = "fixture source capture refused"; r.Tick(.1, 1.02);
+        Check(r._cuts.Count == 0 && r._declinedVesselContacts == 1 && r._lastContactDecline.Contains("fixture source capture refused") && r._audio.Slices == 0, "a cutter that cannot begin says why and makes no sound");
     }
 
     private static void SwooshRuntimeChecks()
