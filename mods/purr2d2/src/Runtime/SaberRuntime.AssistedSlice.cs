@@ -79,6 +79,7 @@ internal sealed partial class SaberRuntime
         { _selectingSlice = true; _sliceStatus = reason; return; }
         EnsureBlade(); _blade.SetIgnited(true);
         _selectingSlice = false; _sliceHover = null;
+        if (ray.HasValue) _slicer.RequestedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         _sliceTarget = target;
         _sliceClutterRay = groundRay;
         if (target == null && ray is { } pick)

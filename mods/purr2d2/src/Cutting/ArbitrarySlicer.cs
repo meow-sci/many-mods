@@ -94,7 +94,7 @@ internal sealed class ArbitrarySlicer : IDisposable
         _slowestStep = "none"; _slowestStepMs = 0; _commitPhases = "";
         SliceJitWarmup.Start(); // Fallback if startup was bypassed; never waits for compilation.
         _capture = new(part, plane);
-        _timeline = SliceTimeline.Start(plane.Trigger == AssistedTrigger ? "assisted" : "contact", part.StructuralPart.Template.Id, RequestedAt);
+        _timeline = SliceTimeline.Start(plane.Trigger == AssistedTrigger ? "assisted" : "contact", part.StructuralPart.Template.Id, RequestedAt); RequestedAt = 0;
         if (_scheduler == null && diagnosticDetector != null)
         {
             _serialDiagnostics = true;

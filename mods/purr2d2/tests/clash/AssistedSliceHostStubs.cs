@@ -153,7 +153,7 @@ namespace Purr2D2.Runtime
         private sealed class TestIsolation { internal Vehicle Owner = new(); internal bool ContentsReleased; }
         private sealed class TestSlicer
         {
-            internal int BeginCount, AdvanceCount, CancelCount;
+            internal int BeginCount, AdvanceCount, CancelCount; internal long RequestedAt;
             internal bool Busy, Ready;
             internal string? Error;
             internal string Phase = "Preparing";

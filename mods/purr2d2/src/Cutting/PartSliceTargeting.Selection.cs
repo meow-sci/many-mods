@@ -22,9 +22,8 @@ internal sealed partial class PartSliceTargeting
         {
             if (Done) return;
             long start = System.Diagnostics.Stopwatch.GetTimestamp();
-            int units = 0;
             do { if (!Steps!.MoveNext()) { Done = true; Dispose(); break; } }
-            while (++units < 8 && System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds < 1.5);
+            while (System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds < 2);
         }
         public void Dispose() { Steps?.Dispose(); Steps = null; }
     }
@@ -74,6 +73,10 @@ internal sealed partial class PartSliceTargeting
                     var vehicleMatrix = vehicle.GetMatrixAsmb2Ego(camera);
                     var matrix = part.MatrixAsmb2Ego(in vehicleMatrix);
                     if (!double4x4.Invert(matrix, out var inverse)) continue;
+                    // The ray in mesh coordinates: distances along it stay the same, and no vertex has to be transformed.
+                    var from = ToPoint(rayOrigin.Transform(inverse)); var along = ToPoint(double3.TransformNormal(rayDirection, inverse));
+                    double alongSquared = along.LengthSquared, middle = -CutPoint.Dot(from, along) / alongSquared;
+                    double missSquared = (from + along * middle).LengthSquared;
                     CollectMeshes(part, meshes);
                     foreach (var mesh in meshes)
                     {
@@ -81,24 +84,21 @@ internal sealed partial class PartSliceTargeting
                         // Conservative world-space sphere avoids reading distant triangles.
                         double scale = Math.Max(Math.Abs(part.ScaleTotal.X), Math.Max(Math.Abs(part.ScaleTotal.Y), Math.Abs(part.ScaleTotal.Z)));
                         if ((origin - double3.Zero.Transform(matrix)).Length() > mesh.BoundingSphereRadius * scale + reach) continue;
+                        double radius = mesh.BoundingSphereRadius * (1 + 1e-6);
+                        if (missSquared > radius * radius || middle - radius / Math.Sqrt(alongSquared) > best) continue;
                         foreach (var vertices in primitives)
                         {
                             if (vertices == null) continue;
                             for (int i = 0; i + 2 < vertices.Length; i += 3)
                             {
                                 if (++tests > MaxCachedTriangles) { request.Target = null; request.Reason = "Nearby geometry exceeds the selection budget."; yield break; }
-                                var triangle = new CutTriangle(ToPoint(vertices[i].Transform(matrix)), ToPoint(vertices[i + 1].Transform(matrix)), ToPoint(vertices[i + 2].Transform(matrix)));
-                                if (triangle.A.Finite && triangle.B.Finite && triangle.C.Finite && triangle.Normal.LengthSquared > .5)
+                                if (CutGeometry.TryRayTriangle(from, along, ToPoint(vertices[i]), ToPoint(vertices[i + 1]), ToPoint(vertices[i + 2]), out double distance)
+                                    && (distance < best || (distance == best && (request.Target == null || full.InstanceId < request.Target.Part.InstanceId))))
                                 {
-                                    if (CutGeometry.TryRayTriangle(ToPoint(rayOrigin), ToPoint(rayDirection), triangle, out double distance)
-                                        && (distance < best || (distance == best && (request.Target == null || full.InstanceId < request.Target.Part.InstanceId))))
-                                    {
-                                        best = distance;
-                                        var hit = rayOrigin + rayDirection * distance;
-                                        request.Target = new(full, vehicle, hit.Transform(inverse).Transform(part.MatrixAsmb2VehicleAsmb), full.MatrixAsmb2VehicleAsmb);
-                                    }
+                                    best = distance; var hit = from + along * distance;
+                                    request.Target = new(full, vehicle, new double3(hit.X, hit.Y, hit.Z).Transform(part.MatrixAsmb2VehicleAsmb), full.MatrixAsmb2VehicleAsmb);
                                 }
-                                if (tests % 256 == 0) yield return 0;
+                                if (tests % 4096 == 0) yield return 0;
                             }
                         }
                     }
