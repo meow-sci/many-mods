@@ -4,6 +4,7 @@
   dish-alone      The Dish as the root part, nothing else.
   dish-on-rocket  the game's own default "Rocket" with its nose (tank, parachutes, docking port) taken off and The Dish
                   stacked on the crew capsule instead.
+  dish-pair       two of them foot to foot, the second at half size and upside down.
   relay-probe     a stock large probe core, to be relayed for.
 
 Run: python make-test-vehicles.py <KSA>/Content/Core   (the game's content folder; only the Rocket design is read)
@@ -24,11 +25,11 @@ PROBE_SUBPARTS = ["CoreSurfacesB_Subpart_TrussEFoilA", "CoreElectricalA_Subpart_
 POD_TOP = 1.0325  # the capsule's top connector, above its origin (Core/CoreCommandAAssets.xml)
 
 
-def part(tag, part_id, first_id, position, sub_parts):
+def part(tag, part_id, first_id, position, sub_parts, rotation=(0, 0, 0), scale=1):
     e = ET.Element(tag, InstanceOf=part_id, LocalInstanceId=str(first_id), Stage="0")
     transform = ET.SubElement(e, "Transform")
-    for name, values in (("Position", position), ("Rotation", (0, 0, 0)), ("Scale", (1, 1, 1))):
-        ET.SubElement(transform, name, X=f"{values[0]:g}", Y=f"{values[1]:g}", Z=f"{values[2]:g}")
+    for name, values in (("Position", position), ("Rotation", rotation), ("Scale", (scale,) * 3)):
+        ET.SubElement(transform, name, X=f"{values[0]:.9g}", Y=f"{values[1]:.9g}", Z=f"{values[2]:.9g}")
     subs = [ET.Element("SubPartRef", InstanceOf=s, LocalInstanceId=str(first_id + 1 + i), Stage="0")
             for i, s in enumerate(sub_parts)]
     return e, subs
@@ -58,6 +59,15 @@ def main():
     dish, subs = part("RootPartRef", DISH, 1, (0, 0, 0), DISH_SUBPARTS)
     dish.extend(subs)
     write("dish-alone", dish)
+
+    dish, subs = part("RootPartRef", DISH, 1, (0, 0, 0), DISH_SUBPARTS)
+    other, other_subs = part("PartRef", DISH, 8, (0, 0, 0), DISH_SUBPARTS, rotation=(0, 0, 3.14159265), scale=0.5)
+    other.append(ET.Element("PartConnectorRef", Index="0", ConnectedLocalInstanceId="1"))
+    other.extend(other_subs)
+    dish.append(ET.Element("PartConnectorRef", Index="0", ConnectedLocalInstanceId="8"))
+    dish.append(other)
+    dish.extend(subs)
+    write("dish-pair", dish)
 
     probe, subs = part("RootPartRef", PROBE, 1, (0, 0, 0), PROBE_SUBPARTS)
     probe.extend(subs)
