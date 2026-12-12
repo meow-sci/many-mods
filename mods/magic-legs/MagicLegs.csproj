@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- An asset-only mod: no code is compiled or shipped. This project exists so magic-legs is built, versioned,
+       staged and zipped like every other mod (docs/distribution-contract.md, "Asset-only mods"). -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Description>Magic Legs: landing legs that survive a soft touchdown.</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPublishable>false</IsPublishable>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>magic-legs</ModId>
+    <ModAssetOnly>true</ModAssetOnly>
+  </PropertyGroup>
+  <ItemGroup>
+    <ModContent Include="assets/MagicLegs.xml" />
+  </ItemGroup>
+</Project>

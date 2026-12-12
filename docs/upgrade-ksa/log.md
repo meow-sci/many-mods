@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-11
+* **Create**: [magic-legs](mods/magic-legs.md) touchpoint map; [game subsystems](game-subsystems.md) gains a structural strength and crash loads row.
 * **Update**: [shared](mods/shared.md) gains the ConsoleUi module (UI section, consumers blasto, purrtty and sky-fawkes, acceptance); [blasto](mods/blasto.md), [purrtty](mods/purrtty.md) and [sky-fawkes](mods/sky-fawkes.md) point their window rows at the console style.
 * **Update**: [shared](mods/shared.md) gains the ThugLife module (main-pass quad renderer, kitten preset; consumers, watch signals, acceptance); the Thug Life render, pipeline and shader rows moved there from [unscience](mods/unscience.md), which keeps pointer rows for its panel and patch group.
 * **Update**: [shared](mods/shared.md) gains the ModsMenu module (Menus section, consumers, watch signals, acceptance); the purr2d2, purrtty, sky-fawkes and wobbly-windows maps point their menu rows at it (purrtty's ModMenu companion-mod row is gone).

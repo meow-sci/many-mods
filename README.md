@@ -7,6 +7,7 @@ Kitten Space Agency mods, each built and released on its own.
 | [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |
 | [Floaty McFloatface](mods/floaty-mcfloatface/README.md) | A Mk1 pod you can see into, with sardine tins, yarn balls and plushies floating and bouncing around its cabin. |
 | [Influenced](mods/influenced/README.md) | Brand logos on your vessels: place them with a live preview, or plaster them on at launch. |
+| [Magic Legs](mods/magic-legs/README.md) | Landing legs that survive a soft touchdown but still break on a hard one. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
 | [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |
