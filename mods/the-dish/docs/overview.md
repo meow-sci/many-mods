@@ -28,6 +28,7 @@ the code turns it toward its signal and adds a window. Player documentation: [..
 | `src/Game/LinkReadout.cs` | The comms numbers the window and the harness show |
 | `src/Game/AgentCommands.cs` | The harness's `thedish.*` commands |
 | `src/Ui/DishPartMenu.cs` | The controls on the part itself: two postfixes on the part's menu |
+| `src/Ui/DishPartRows.cs` | One value column for every row of the dish's own window and menu; other parts keep the game's layout |
 | `src/Ui/DishWindow.cs` | The console-style window (`MSC-DSH`, `shared/ConsoleUi`) |
 | `src/Mod.cs` | StarMap entry point |
 | `tests/TheDish.Tests` | Game-free checks of `src/Core` |

@@ -31,6 +31,9 @@ internal static class DishPartMenu
     /// <summary>Frames the controls were drawn, and their centres in game-window pixels (the harness reads them).</summary>
     public static long DrawnFrames { get; private set; }
 
+    /// <summary>Left edge of the controls on screen: the window's value column.</summary>
+    public static float ControlX { get; private set; }
+
     public static Dictionary<string, float2> UiPoints { get; } = new();
 
     public static void Apply(Harmony harmony, DishController controller)
@@ -119,6 +122,8 @@ internal static class DishPartMenu
         ImGui.Text("Mode"u8);
         ImGui.NextColumn();
         float2 corner = ImGui.GetCursorScreenPos();
+        ControlX = corner.X;
+        DishPartRows.Offset = 0f;
         float width = ConsoleStyle.ContentAvailWidth(), height = ConsoleStyle.FrameHeightPx;
         int picked = ConsoleWidgets.Segmented("the-dish-part-mode", DishWindow.ModeLabels, (int)dish.Mode);
         // The switch takes back the spacing under it; the rows around it have theirs.

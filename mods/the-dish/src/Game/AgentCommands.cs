@@ -44,6 +44,9 @@ internal static class AgentCommands
                 ["error"] = DishPartMenu.Error,
                 ["drawnFrames"] = DishPartMenu.DrawnFrames,
                 ["ui"] = Points(DishPartMenu.UiPoints),
+                ["rowsHook"] = DishPartRows.IsApplied,
+                ["rows"] = DishPartRows.Rows,
+                ["rowOffset"] = Math.Round(DishPartRows.Offset, 2),
             },
             ["realParkesSpeed"] = controller?.RealParkesSpeed ?? false,
             ["window"] = new JsonObject

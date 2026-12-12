@@ -24,11 +24,16 @@ internal static class Patcher
         // Only a second place for the window's controls: without it the dishes still turn.
         try { DishPartMenu.Apply(_harmony, controller); }
         catch (Exception ex) { DishPartMenu.Remove(_harmony); Console.WriteLine($"the-dish: no controls on the part: {ex.Message}"); }
+        // Looks only: without it some of the game's rows in the dish's window start left of the others.
+        try { DishPartRows.Apply(_harmony); }
+        catch (Exception ex) { DishPartRows.Remove(_harmony); Console.WriteLine($"the-dish: part rows not aligned: {ex.Message}"); }
     }
 
     public static void Unload()
     {
         if (_harmony == null) return;
+        try { DishPartRows.Remove(_harmony); }
+        catch (Exception ex) { Console.WriteLine($"the-dish: unpatch: {ex}"); }
         try { DishPartMenu.Remove(_harmony); }
         catch (Exception ex) { Console.WriteLine($"the-dish: unpatch: {ex}"); }
         try { BuoyancyHook.Remove(_harmony); }

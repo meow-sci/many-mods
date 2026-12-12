@@ -38,6 +38,7 @@ for f in Universe Vehicle VehicleProperties Part PartTree Antenna CommsNetwork C
 rg -n 'TotalVolume' $N                                  # written only by VehicleProperties.RecomputeAerodynamicProperties?
 rg -n 'RecomputeAerodynamicProperties\(' $N             # called only under Vehicle.UpdateAfterPartTreeModification?
 rg -n 'ShowControlFromHereItem\(|\.ShowContextMenu\(' $N/Part.cs   # still just before the KeyframeAnimationModule loop
+rg -n -A9 'void DrawTextWidget\(string' $N/ImGuiHelper.cs  # still one SameLine; every overload still ends here
 rg -n 'TakeOffRails|AnyAnimating' $N                    # how parked craft are woken
 
 harness/ksa-agent --mod the-dish launch --build
@@ -88,6 +89,8 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 | `src/Ui/DishPartMenu.cs:AfterControlFromHere` | `Part.ShowControlFromHereItem(Vehicle, Part, Connector)` (arguments `part`, `connector` by name): the item just before the stock Deploy / Retract buttons | harmony-postfix | `decomp/KSA/Part.cs` (`ShowContextMenu`), `KeyframeAnimationModule.cs` | patch-install (logged, optional) | medium |
 | `src/Ui/DishPartMenu.cs:AfterMenu` | `Part.ShowContextMenu(Vehicle, Vehicle)`: called for the right-click menu and the details window alike, inside the console widget style; fallback for craft that are not flown | harmony-postfix | `decomp/KSA/Part.cs` (`OnDrawUi`) | patch-install (logged, optional) | medium |
 | `src/Ui/DishPartMenu.cs:Draw` | `ImGuiHelper.BeginColumns` / `EndColumns`, `DrawSliderFloat` (label, next column, full-width slider as the last item), `Draw2ColumnTextWidget`, `ConsoleWidgets.Segmented` (fills the column, takes back the spacing under it); has to line up with `PowerConsumer.DrawSwitchControls`. Menu and window size themselves to their contents, so `ReserveWidth` widens them | imgui | `decomp/KSA/ImGuiHelper.cs`, `ConsoleWidgets.cs`, `PowerConsumer.cs`, `Part.cs` (`OnDrawUi`) | compile, controls out of line or cut short, harness click points off | low |
+| `src/Ui/DishPartRows.cs:MoveValue`, `BeforeRow`, `AfterRow` | `ImGuiHelper.DrawTextWidget(string, ImString, byte4, byte4, int)`, where the other overloads end: its one `ImGui.SameLine(float, float)` call becomes `NextColumn` while a Dish is drawn, inside `BeginColumns(2)` unless columns are already open, so these rows share the value column of `Draw2ColumnTextWidget` and the controls | harmony-transpiler, prefix, finalizer | `decomp/KSA/ImGuiHelper.cs`; callers `Battery.cs`, `PowerConsumer.cs`, `Avionics.cs` | patch-install (logged, optional): the dish's window falls back to the game's two value columns | low |
+| `src/Ui/DishPartRows.cs:BeforePart`, `AfterPart` | `Part.ShowContextMenu(Vehicle, Vehicle)`, `Part.DrawPartInfo()`: mark that a Dish's rows are being drawn (not in the editor) | harmony-prefix, finalizer | `decomp/KSA/Part.cs` | patch-install (logged, optional) | low |
 
 ## Vehicle editor
 
