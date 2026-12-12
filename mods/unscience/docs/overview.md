@@ -11,7 +11,7 @@ status: stable
 
 unscience is one released mod (mod id `unscience`, entry assembly `MeowSci.Unscience`) that bundles a suite of
 playful *submods*. In game, **F11** (or **Mods > Unscience > Toolbox** in StarMap's Mods menu) opens the Unscience
-Toolbox: one collapsible section per submod (`ISubmod`). Unscience has exactly one entry in the Mods menu, and
+Toolbox, a console-style window: a searchable list of features, one page per submod (`ISubmod`). Unscience has exactly one entry in the Mods menu, and
 submods with menu entries of their own appear as submenus below it (**Mods > Unscience > Don't Stifle Me**); no
 submod draws a menu-bar menu of its own. Feature-by-feature player documentation: [../README.md](../README.md) and
 [../unscience/README.md](../unscience/README.md); a discovery guide to every project:
@@ -74,7 +74,7 @@ Other projects and folders:
 
 | Path | Role |
 |---|---|
-| [`ksa-abstractions.lib/`](../ksa-abstractions.lib/README.md) | `MeowSci.KsaAbstractions.dll`, shared by every submod library: providers, persistence/scene saves, render filters, frame hooks. `ISubmod`, `SubmodUI`, `HotkeyGuard` are compiled in from the repository's `shared/KsaAbstractions/` (Wing Walker compiles its own copy). |
+| [`ksa-abstractions.lib/`](../ksa-abstractions.lib/README.md) | `MeowSci.KsaAbstractions.dll`, shared by every submod library: providers, persistence/scene saves, render filters, frame hooks. `ISubmod`, `HotkeyGuard` come from the repository's `shared/KsaAbstractions/`, the console-style controls from `shared/ConsoleUi/`; `Ui/` holds the page frame, pickers and dialogs every panel uses. |
 | [`beverage-cooler/`](../beverage-cooler/README.md) | Asset-only part (XML, GLB, PNG; Blender sources in `Art/`, not shipped); no assembly. |
 | [`beverage-cooler.native-tests/`](../beverage-cooler.native-tests/README.md) | Native KSA content checks for the cooler (local only: needs game-shipped dependencies). |
 | `saves.tests/`, `camera-saves.tests/`, `world-saves.tests/`, `ksa-upgrade.tests/` | Cross-feature game-free suites: scene saves, KSA upgrade regressions. |

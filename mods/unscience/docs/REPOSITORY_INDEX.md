@@ -156,7 +156,8 @@ Tests do not initialize KSA's native renderer.
 
 ### [ksa-abstractions.lib](../ksa-abstractions.lib)
 Shared library with common abstractions used across multiple mods. Provides utility classes and base functionality.
-`ISubmod`, `SubmodUI` and `HotkeyGuard` are compiled in from [`shared/KsaAbstractions`](../../../shared/KsaAbstractions/README.md) (repository root).
+`ISubmod`, `SubmodUI` and `HotkeyGuard` are compiled in from [`shared/KsaAbstractions`](../../../shared/KsaAbstractions/README.md) (repository root), the console-style controls from [`shared/ConsoleUi`](../../../shared/ConsoleUi/README.md).
+- `Ui/` — every panel's frame and shared rows: `SubmodPage` (title, description, error recovery), `SubmodWindow` (a development host's window), `Pickers` (vessel, id and colour rows on the filterable dropdown), `AnchorPicker` (vessel > part > subpart), `PresetDialogs` (name and delete dialogs)
 - `VehicleProvider` — get all vehicles or the controlled vehicle from `Universe.CurrentSystem`
 - `GameSaveProvider` — `CanSaveNow` + `TryMakeSave(name)` around KSA's built-in save path (`SaveName.TryAccept` → `UncompressedSave.Make`), so mods write saves exactly like the GAME SAVES window; used by save-yourself
 - `CelestialProvider` — get all celestial bodies (`Celestial`) or all orbiters (`IOrbiter`) from `Universe.CurrentSystem`
@@ -250,7 +251,7 @@ Vehicle welding system. Attaches one vehicle to another with support for positio
 - Red **Delete All Welds** button beside **Create Weld** removes every weld through normal cleanup; disabled when no welds exist
 - User-defined presets persisted to TOML (`~/.unscience/garrys-torch-presets.toml`)
 - Save weld settings as named presets, load presets into create form
-- ImGui control panel with filterable combos (vehicle → part → preset) and bordered weld sections
+- Page with filterable dropdowns (vehicle → part → preset) and one folding section per weld
 - **Animation system**: Smooth interpolation of weld position/rotation and each XYZ scale axis with configurable easing (Linear, EaseIn, EaseOut, EaseInOut) and per-power control. Queued animations per weld.
 - **Public API**: `GarrysTorchSubmod.Instance` singleton, `CreateWeld`, `ModifyWeld`, `RemoveWeld`, `AnimateWeld`, `FindWeld`, and preset pass-throughs for reuse by other mods
 - **Host integration**: install/remove `GarrysTorchPatches` through the host Harmony instance; UI callbacks do not advance welds. The old public `UpdateWelds(dt)` / `UpdateBeforeVehicleSolvers(dt)` entry points were removed to prevent unsafe scheduling.
@@ -404,8 +405,8 @@ Dynamic LCD pixel grid builder. Builds NxM engine pixel grids at runtime by dyna
 - Pattern presets: All On, Checkerboard, Alt Rows, Alt Cols
 - Render engine meshes toggle for performance boost (shared `PartRenderFilter` since KSA 5482; not applied in raytraced IVA)
 - Build/Destroy individual grids at any time; vehicle combo selector with filter
-- Per-grid collapsible UI sections with info table, pattern buttons, and destroy
-- Menu bar with Debug menu for global grid scanning
+- A folding section per grid with info table, pattern buttons, and destroy
+- SCAN VESSELS FOR GRIDS finds existing grids on every vessel
 - **blinky.lib**: `BlinkyGridManager` (compound-key scroll/static/off/pattern APIs, `ScanAllVehicles`), `ScrollAnimation`, `PixelGrid` (single-grid + `ScanAllFromVehicle` auto-discovery), `PixelPatterns`, `LcdGridConfig`, `LcdGridBuilder` (`BuildGrid`, `DestroyGrid`, `ScanExistingGrid`, `RepairFuelFeeds`), `FuelAnchorFinder`, `RocketFeedCheck` (KSA 5949: a rocket counts as fed only when every tank-fed core reaches a tank), `BlinkyPixelGrid`.
 
 ### [its-so-shiny](../its-so-shiny) / [its-so-shiny.lib](../its-so-shiny.lib)
@@ -482,9 +483,9 @@ Standalone volumetric engine plumes — the game's exhaust effect with no engine
 
 ### [skittles](../skittles) / [skittles.lib](../skittles.lib)
 Global ImGui theme manager. Provides a theme picker and a full style editor that affect every window and control across the entire application, using `ImGui.GetStyle()` — no Harmony patching required.
-- Theme picker with filterable combobox (F11 toggle)
+- Theme dropdown with a filter; a theme shows on plain ImGui windows, not on the game's console-style ones
 - Built-in themes: Game Default, Dark, Light, Classic, Inanimate Carbon Rod
-- Full theme editor wrapping `ImGui.ShowStyleEditor()` — 60 color slots + all style vars
+- Own theme editor (`ThemeEditor.cs`): 60 colours and every size, a filter, and a sample window
 - Save/load custom themes as TOML files to/from disk
 - Persistent theme selection across game sessions; restores game default on unload
 - **skittles.lib**: `ThemeDefinition` (60-color + style POCO), `ThemeSerializer` (Tomlyn TOML I/O), `ThemeManager` (load/save/apply/list), `BuiltInThemes` (Inanimate Carbon Rod preset)
@@ -564,9 +565,9 @@ cancellation and production Harmony input fixtures. Native game rendering/physic
 See its [README](../doh.tests/README.md).
 
 ### [war-paint](../war-paint) / [war-paint.lib](../war-paint.lib)
-Preset-based coloring for all live EVA kittens: full-width filterable combo, name/confirmation
-modals, multi-kitten checkbox application, dirty-only Save Changes, non-collapsible Preset Colors
-and Live War Paint sections, RGBA whole-material action, and compact material swatches. Both color
+Preset-based coloring for all live EVA kittens: filterable dropdown, name/confirmation
+dialogs, multi-kitten application, dirty-only Save Changes, preset colour and painted kitten
+sections, RGBA whole-material action, and compact material swatches. Both color
 pickers expose alpha inputs/sliders and half-transparent previews. Width-aware
 action tables wrap in narrow panels. Dialogs enforce 20 px outer padding; the kitten picker is
 660 px wide and at least 400 px tall with a filling table; delete confirmation is 880 px wide.
@@ -657,7 +658,7 @@ Swap the **meshes and textures of KSA's planetary ring system** (Saturn's instan
 - **Asset catalog** via reflection over `ModLibrary.AllMeshes`/`AllFiles` (internal static fields looked up by name — on the string-reflection watchlist); textures filtered to bound bindless handles, normal maps to `TexturePowerReference`
 - Overrides are session-only (deliberately not persisted — a game restart is back to the stock ring); Restore Defaults reverts within a session
 - F11 window toggle (standalone mode); unscience supermod integration via `ISubmod`
-- **rocky-mcrock-face.lib**: `RockyMcRockFaceSubmod` (+ `.Ui` partial), `RingSwapController` (snapshot/apply/restore/rebuild), `RingAssetCatalog`, `RingMeshFactory` (interleaved→Simple clone cache), `RingSelection`, `RockyUi` (public form/grid/combo helpers, reused by bloomin-onion)
+- **rocky-mcrock-face.lib**: `RockyMcRockFaceSubmod` (+ `.Ui` partial), `RingSwapController` (snapshot/apply/restore/rebuild), `RingAssetCatalog`, `RingMeshFactory` (interleaved→Simple clone cache), `RingSelection`
 
 ### [bloomin-onion](../bloomin-onion) / [bloomin-onion.lib](../bloomin-onion.lib)
 Define **brand-new planetary rings at runtime** and apply them to **any celestial body** (a moon, Earth, a ringless gas giant). Every parameter KSA's ring XML exposes is editable in an ImGui panel: geometry (frame, inclination, ascending node, inner/outer radius with a *Fit to Body* helper, detail scale), the 2D ring band — either **painted** (base color + colored stripes/gaps with softness, ringlet noise, live preview strip) or any game texture plus a control strip — volumetric dust (thickness/render-distance/raymarch step ranges, fade-to-meshes), and the instanced rock field (size, thickness, draw distance, density with a per-chunk instance estimate, 1–5 LODs with per-LOD mesh from the whole game mesh catalog, PBR material).
@@ -675,8 +676,8 @@ Define **brand-new planetary rings at runtime** and apply them to **any celestia
 ## Unified Supermod
 
 ### [unscience](../unscience)
-Unified supermod that consolidates the standalone feature mods into a single ImGui window with collapsible headers and a gear icon (⚙) context menu for per-submod visibility toggles. All submod logic lives directly in the respective `.lib` projects — unscience instantiates these lib submods and orchestrates them via the `ISubmod` interface from `ksa-abstractions.lib`. A single Harmony instance consolidates their patches. Standalone mods continue to work independently.
-- F11 window toggle with unified panel for all core submods
+Unified supermod that consolidates the standalone feature mods into one console-style window, the Unscience Toolbox (`ToolboxWindow.cs`): a searchable list of features, one page each, and an options page that chooses which are listed. All submod logic lives directly in the respective `.lib` projects — unscience instantiates these lib submods and orchestrates them via the `ISubmod` interface from `ksa-abstractions.lib`. A single Harmony instance consolidates their patches. Standalone mods continue to work independently.
+- F11 window toggle with a page per submod
 - Submods: You Didn't See Anything, War Paint, Blinky, Bloomin' Onion, BYO Music, Camera Controller Override, Dent Wizard, Doh, Don't Stifle Me, Eternal Flame, Free Fallin, Garry's Torch, Glass, Godzilla, Graffiti, Hot Pursuit, Humble Arteest (Vehicle Paint, Kitten Color, Engine Emissive), I Feel Seen, Its So Shiny, Kitchen Sink, Kitten Animations, Kiwi's Marbles, Pebbles, Pyro, Rocky McRock Face, Save Yourself, Skittles, Sphinx, The Tick, Thug Life, Zippo (31 total; Parts Now was removed at KSA 5638; Wing Walker became its own mod in many-mods, and Iron Man became the Spacecat Spiff mod)
 - Uses `ISubmod` interface (from `ksa-abstractions.lib`): `Name`, `Initialize()`, `Update(dt)`, `RenderContent()`, `Dispose()`
 - Each submod class lives in its `.lib` project (for example `BlinkySubmod` in `blinky.lib`)

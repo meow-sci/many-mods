@@ -60,7 +60,7 @@ In game (scenarios in `mods/unscience/tests/game/scenarios/`, reference in
 ```sh
 harness/ksa-agent --mod unscience launch --build
 harness/ksa-agent --mod unscience run smoke      # suite readiness: 31 submods, 37/37 patch groups, seams
-for s in menu panels paint render-filter free-fallin thug-life hot-pursuit pebbles cooler; do
+for s in menu panels dropdowns pages paint render-filter free-fallin thug-life hot-pursuit pebbles cooler; do
   harness/ksa-agent --mod unscience run $s; done
 harness/ksa-agent logs                           # no "incompatible", "rolled back", "render target changed"
 ```
@@ -142,11 +142,12 @@ an upgrade must keep them compiling and reading the right member.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 14 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
+| `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 15 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
 | `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.AttitudeOnly`/`UploadedBurnsOnly`), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
 | `AgentCommands.Render.cs` (`unscience.freeFallin`) | `Parachute.Deploy()`, `Parachute.State` via `vehicle.Parts.Modules.Get<Parachute>()` | typed-call | `KSA/Parachute.cs` | compile | low |
 | `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against); `shown`: `ImGui.Internal.FindWindowByName(IGameViewport.Name).ContentRegionRect` | typed-call | `KSA/ViewportRegistry.cs`, `KSA/GameViewport.cs` | compile | low |
 | `AgentCommands.Menu.cs` (`unscience.menu`) | `ModsMenu` state (`Installed`, `Hook`, `HeaderFrame`, `ModsHeader`, `ModHeader`, `OpenFrame`) plus `UnscienceMenu`'s Toolbox and submenu rects; `Harmony.GetPatchInfo(Program.DrawProgramMenusHook)` postfix owners; `ImGui.GetMainViewport().Pos` as the `ui.pointer` origin | imgui | `shared/ModsMenu/ModsMenu.cs`, `KSA/Program.cs` | silent-inert | low |
+| `AgentCommands.Ui.cs` (`unscience.ui`) | `ImGui.GetMainViewport().Pos`/`Size` as the `ui.pointer` origin and the bounds a popup must stay in, over `shared/ConsoleUi/ConsoleTrace.cs` | imgui | `Brutal.ImGuiApi/` | compile | low |
 | `AgentCommands.World.cs` (`unscience.cooler`) | `HabitatTemplate.MaxMeals`, `PassesSurfaceAttachments`; `Habitat.ComputeFullLoad(out int, out int)`; `ModuleBase.Parent.FullPart.Template.Id` | typed-call | `KSA/Habitat.cs`, `KSA/HabitatTemplate.cs` | compile | low |
 
 ## Renderer: part instances, state bits, viewports ([pixel-grids-and-render](../../../mods/unscience/docs/scope/pixel-grids-and-render.md), [character-and-materials](../../../mods/unscience/docs/scope/character-and-materials.md), [camera](../../../mods/unscience/docs/scope/camera.md))
@@ -235,7 +236,10 @@ an upgrade must keep them compiling and reading the right member.
 |---|---|---|---|---|---|
 | `you-didnt-see-anything.lib/HiddenUiVisibilityPatches.cs` | `Program.{DrawMenuBar, OnDrawUi, OnDrawUiFinal, OnDrawUiThreadSafe, OnFrame, PrepareImGui}` (transpilers on `Program.DrawUI` reads), `GaugeCanvas` draw prefixes, `Universe` overlay; ImGui window `"##crewClock"`; new 6067 non-gauge windows (Mission Planner, Destinations, Comms) are not hidden | transpiler | `KSA/Program.cs`, `KSA/GaugeCanvas.cs`, `KSA/CrewClock.cs` | silent-inert | high |
 | `you-didnt-see-anything.lib/Purr2D2UiPatches.cs` | optional purr2d2 types by name (`Purr2D2.Runtime.GameHooks`, `SaberRuntime`, ...) | reflection-string | `mods/purr2d2` | silent-inert | medium |
-| `skittles.lib` | `ImGui.GetStyle()` only | imgui | `Brutal.ImGuiApi/` | compile | low |
+| `unscience/ToolboxWindow.cs`, `ksa-abstractions.lib/Ui/SubmodWindow.cs` | `ConsoleStyle.BeginWindow(id, title, signature, ref open, size, flags)` (size and place kept by the mod: the shell ignores ImGui's settings file), `BeginBody`, `BeginFooter`, `FooterStatus`, `FooterWarning`; `ConsoleWidgets.NavRail`, `NavRailWidth`, `NavRailItemHeight` (draws its own divider; a near-zero `dividerHeight` hides it) | typed-call | `KSA/ConsoleStyle.cs`, `KSA/ConsoleWidgets.cs` (`NavRail`) | compile; wrong-draw (rail or divider off) | medium |
+| every submod's page | the console rows, dropdowns and dialogs of `shared/ConsoleUi` ([shared map](shared.md)) | imgui | `KSA/ConsoleStyle.cs`, `KSA/ConsoleWidgets.cs` | compile; wrong-draw | medium |
+| `ksa-abstractions.lib/Ui/SubmodPage.cs` | `ImGui.Internal.ErrorRecoveryStoreState`/`ErrorRecoveryTryToRecoverState`, `ImGuiIO.ConfigErrorRecoveryEnableAssert`/`EnableTooltip` (a page that throws leaves the window whole) | imgui | `Brutal.ImGuiApi/` | compile | low |
+| `skittles.lib` | `ImGui.GetStyle()` (every `ImGuiCol` and size, by `ThemeEditor.cs`), read and written outside console windows, which push their own style | imgui | `Brutal.ImGuiApi/`, `KSA/ConsoleStyle.cs` | compile; silent-inert (the more of the game that uses the console style, the less a theme shows) | low |
 | `kitchen-sink.lib` IVA camera | see IvaCamera in the [shared map](shared.md) | - | - | - | - |
 | `byo-music.lib` | `ModLibrary.Get<MusicPlayList>`, FMOD channel ids | typed-call | `KSA/ModLibrary.cs`, `KSA/Audio*` | silent-inert | low |
 
@@ -304,7 +308,8 @@ Scripted (scenario in `mods/unscience/tests/game/scenarios/`; all pass in the ga
 
 * Log: `PartRenderFilter` applied, nothing incompatible, nothing rolled back →
   `smoke` (37/37 patch groups, filter owners, paint seams, Thug Life ready), then `ksa-agent logs`
-  for the log lines themselves; every submod's panel and Update without an exception → `panels`.
+  for the log lines themselves; every submod's page and Update without an exception → `panels`; the look of every page → `pages` (pictures);
+  the filterable dropdowns → `dropdowns`.
 * Render filter: Blinky grid and Its So Shiny pixels hide/show; Kitchen Sink capsule glass exterior windows →
   `render-filter`.
 * Vehicle Paint: painted parts in the main view and a camera window; unpainted parts not darkened after Disable →

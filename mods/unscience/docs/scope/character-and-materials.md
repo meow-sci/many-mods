@@ -166,7 +166,7 @@ historical version comparisons; current material ownership and paths are listed 
 | Visor draw gate / global checkbox | `war-paint.lib/KittenVisorPatches.cs`, `WarPaintSubmod.cs` | Existing KittenRenderable.UpdateRenderData → Helmet.VisorMesh.Draw(ViewHandle) | Checked means shown; false omits all visor passes for every kitten/view. Default/reset/unload shown; legacy Humble HideVisor capture/reset/replay unchanged |
 | Native action logging | `war-paint.lib/WarPaintSubmod.cs`, `doh.lib/DohSubmod.cs` | Brutal.Logging.DefaultCategory.Log.Info/Error | Native game logging replaces persistent panel status labels; War Paint dialog validation remains local |
 | Scene lifecycle | `war-paint.lib/WarPaintService.Persistence.cs` | shared ISaveParticipantSource and pre-native-reset/post-native-replay handoff | New `war-paint` v1/order85; DOH60 and Humble80 migrations run first; only detached recipes persist |
-| ImGui / global files | `war-paint.lib/WarPaintSubmod*.cs`, `PaintPresetLibrary.cs` | Existing SubmodUI/pickers and KsaPaths.ModDataDir | Named presets with detached draft/live assignment previews; confirmed deletion unsets matches; source+slot maps compatible character materials without serializing handles |
+| ImGui / global files | `war-paint.lib/WarPaintSubmod*.cs`, `PaintPresetLibrary.cs` | `ConsoleUi`, `ConsoleModal` dialogs and KsaPaths.ModDataDir | Named presets with detached draft/live assignment previews; confirmed deletion unsets matches; source+slot maps compatible character materials without serializing handles |
 
 Unset, native boarding/deletion, vanilla/repeated load, slot recovery and native rendering need
 in-game acceptance. [Implementation and checks](../plans/WAR_PAINT_CONSOLIDATION.md).
@@ -445,7 +445,7 @@ Evidence: [KSA_5482_UPGRADE](../plans/KSA_5482_UPGRADE.md).
   (`MeowSci.KsaAbstractions.ISubmod`) consumed two ways:
   1. **Standalone** StarMap mod (`doh/Mod.cs` **F8**, `humble-arteest/Mod.cs` **F11**,
      `kitten-animations/Mod.cs` **F11**) — own ImGui window + own `Harmony` in its `Patcher.cs`.
-  2. **Embedded** in the **unscience** supermod as collapsible `ISubmod` sections sharing the
+  2. **Embedded** in the **unscience** supermod as `ISubmod` pages sharing the
      single `Harmony("MeowSci.Unscience")` instance.
 - Every top-level mod also applies shared `HotkeyGuard` (`ksa-abstractions.lib/HotkeyGuard.cs`,
   patches `GameSettings.OnKeyAll(GlfwKeyEvent):bool`) — catalogued elsewhere; one row per mod

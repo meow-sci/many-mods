@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-11 (console-style Toolbox)
+* **Update**: The Toolbox and every panel use the game's console style: a searchable list of features with one page each (`unscience/ToolboxWindow.cs`), page frame, pickers and dialogs in `ksa-abstractions.lib/Ui/`, controls from `shared/ConsoleUi`. Skittles has its own theme editor. Updated [overview](overview.md), [REPOSITORY_INDEX](REPOSITORY_INDEX.md), the [architecture](scope/00-architecture-and-abstractions.md) and [UI](scope/ui-customization.md) scopes, the feature READMEs' control names, and the feature template.
+* **Update**: [Testing unscience in the game](game-tests.md): new `dropdowns` and `pages` scenarios, the `unscience.ui` command, `unscience.window` with `page` and `tour`; all thirteen scenarios pass on 6067.
+
 ## 2026-12-11 (live run on 6067)
 * **Update**: [Testing unscience in the game](game-tests.md): first live run, all eleven scenarios pass on KSA 6067; results table, history, the new `unscience-probe-1` test design, the bridge's `shown` field, and Blinky no-signal no longer listed as unscriptable.
 * **Update**: [KSA 6067 compatibility review](ksa-6067-compatibility.md): live results, and the three defects found and fixed in the game (Hot Pursuit window size, Pebbles commit point, War Paint startup log).

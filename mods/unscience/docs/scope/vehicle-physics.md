@@ -367,7 +367,7 @@ root `~/repos/meow-sci/unscience`.
   1. **Standalone** StarMap mod (`<mod>/Mod.cs`) — own ImGui window, F11 toggle, own
      `Patcher`.
   2. **Embedded** in the **unscience** supermod (`unscience/Mod.cs` `OnFullyLoaded`,
-     submods created at `unscience/Mod.cs:60-85`) as collapsible sections, with a single
+     submods created at `unscience/Mod.cs:60-85`) as pages of its Toolbox, with a single
      shared `Harmony("MeowSci.Unscience")` instance (`unscience/Patcher.cs`).
 - Vehicle enumeration is funneled through `ksa-abstractions.lib/VehicleProvider.cs`
   (`GetAllVehicles`/`GetControlledVehicle`), so that helper's game touchpoints are part of

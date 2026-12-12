@@ -10,7 +10,7 @@ A lighting system that lets you select vehicles and their light components, cont
 Zippo lets you:
 - **Select vehicles and individual light parts** - Browse vehicle hierarchy and identify light components
 - **Control light intensity** - Slider from 0.0 (off) to 1.0 (full brightness)
-- **Set light color** - 950+ named XKCD colors via filterable combobox, or custom color picker
+- **Set light color** - 950+ named XKCD colors via a filterable dropdown, or the colour picker
 - **Toggle lights on/off** - Quickly disable/enable selected lights
 - **Animate lights** - Queue single-step animations that interpolate color and intensity with easing
 - **Run Disco party lights** - Independently cycle colors, moving light assemblies, and spotlight beam spread
@@ -20,7 +20,7 @@ Zippo lets you:
 
 - **Reflection-based light access** - Finds and manipulates internal KSA light components
 - **Vehicle/part selection dropdowns** - Easy navigation of vehicle hierarchy
-- **XKCD color palette** - 950+ named colors via filterable combobox (lazy-loaded via reflection)
+- **XKCD color palette** - 950+ named colors via a filterable dropdown (lazy-loaded via reflection)
 - **Custom color picker** - ImGui color picker for precise RGB control
 - **On/off toggle** - Per-part light enable/disable
 - **Recursive part search** - Automatically finds light components nested in part trees
@@ -83,7 +83,7 @@ ImGui window with:
 
 ## Disco Party Lights
 
-Select a vehicle and optionally a light part, then expand **Disco Party Lights**. Choose a single light or enable **All lights on selected vehicle**, select any combination of these channels, and start Disco:
+Select a vehicle and optionally a light part, then open **DISCO**. Choose this light or all lights of the vessel, select any combination of these channels, and start Disco:
 
 - **Color** cycles through an editable palette of 1-32 colors, or through independently seeded random rainbow hues.
 - **Actuation** alternates a matching light assembly's keyframe animation between normalized minimum and maximum positions. Unsupported lights skip this channel. KSA moves toward each goal at the mechanism's own rate, so very short cycles can outpace it.

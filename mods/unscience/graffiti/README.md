@@ -4,7 +4,7 @@
 > boundary; build artifacts stay in `bin/`. See [distribution](../README.md#distribution).
 
 Paint your own PNG images onto **vehicle hulls, deployed parachutes, and terrain** with a single click. Pick a decal,
-press **Place at Click...**, click anywhere in the 3D world — a projected decal is painted onto
+press **PLACE WHERE I CLICK**, click anywhere in the 3D world — a projected decal is painted onto
 whatever surface is under the cursor and stays welded to it (part-local on vehicles, geodetic
 lat/lon on terrain).
 
@@ -23,16 +23,16 @@ Two projects, following the repo's submod pattern:
   double-click a PNG or press Import to pick it). Every import is copied into the shared folder,
   auto-uniquified (`cat.png` → `cat (2).png`), and never overwritten. The same shared browser and
   catalog are used by Free Fallin.
-- The folder is created and scanned when the mod starts. Use **Rescan PNGs** after dropping
+- The folder is created and scanned when the mod starts. Use **RESCAN PNGS** after dropping
   files into it by hand; Rescan also hot-swaps changed files on already placed decals. Graffiti
   does not run a background filesystem watcher or polling loop.
 
 **Placing**
-1. Pick a **Decal** from the filterable dropdown.
-2. Optionally open **Placement settings**: width/height (m), depth (m), roll (deg, relative to
-   the "reads upright from here" default), pick range (m), alpha, brightness, a **max draw
+1. Pick a **Picture** from the filterable dropdown.
+2. Set width, height and roll; width and height are in metres, roll in degrees from
+   "reads upright from here". **More settings** has depth (m), pick range (m), alpha, brightness, a **max draw
    distance** (global for all decals, default 50 km — the camera distance beyond which decals
-   stop rendering), and a debug-checker toggle. **Depth** is how far the image projects through the surface — the visible decal is the
+   stop rendering), and a switch that shows every decal's box. **Depth** is how far the image projects through the surface — the visible decal is the
    surface ∩ projection box. At 0 it is automatic: half the decal's larger side, floored at
    0.3 m on hulls / 2 m on terrain, so wide decals keep wrapping curved hulls instead of getting
    cropped to their centre (which reads as "zoomed in"). Raise it manually for extreme curvature;
@@ -40,7 +40,7 @@ Two projects, following the repo's submod pattern:
    their box automatically with camera distance (1% of distance): the rendered terrain is a LOD
    mesh whose surface drifts vertically from the true height as you zoom out, and a fixed-depth
    box would empty out and vanish long before the draw-distance cull.
-3. Press **Place at Click...** — the mod arms a one-shot placement mode with a hint following the
+3. Press **PLACE WHERE I CLICK** — the mod arms a one-shot placement mode with a hint following the
    cursor. **Click** a vehicle, deployed parachute, kitten, or the ground to place; **Esc** (or the Cancel button)
    backs out.
    A miss ("nothing hit within range") keeps placement armed so a slightly-off click isn't a
@@ -50,7 +50,7 @@ Two projects, following the repo's submod pattern:
 **Placed Decals** — a multi-select listbox of every placed decal
 (`#id  name  →  vehicle/part` or `#id  name  →  body (lat°, lon°)`):
 - Click selects, **Ctrl/Cmd+click** toggles, **Shift+click** selects a range.
-- **Delete Selected** removes the selection; **Clear All** removes everything.
+- **DELETE SELECTED** removes the selection; **DELETE ALL** removes everything.
 - Rows show `[anchor gone]` when the target vehicle despawned (the decal is dormant, not deleted
   — it comes back if the vehicle does) and `[image unavailable]` when the PNG is missing/broken.
 

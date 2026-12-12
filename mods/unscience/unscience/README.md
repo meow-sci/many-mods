@@ -34,7 +34,7 @@ validation. Saved state and native mechanics are unchanged; frame-time effects s
 The tub and lid underside use native Core foil, with corrected one-sided winding and a closed
 shell/foil seam. All twelve model bindings are cache-tested; existing craft/state remain compatible.
 
-A unified supermod that consolidates KSA feature libraries into a single ImGui window with collapsible headers. Each submod's content appears under its own header, and a gear icon context menu lets you toggle individual submod visibility.
+A unified supermod that consolidates KSA feature libraries into one window in the game's console style: a searchable list of features on the left, the open feature's page on the right, and an options page that chooses which features are listed.
 
 ## Included Submods
 
@@ -74,20 +74,26 @@ A unified supermod that consolidates KSA feature libraries into a single ImGui w
 
 ## Usage
 
-- **F11** or **Mods > Unscience > Toolbox** (StarMap's Mods menu) — Toggle the unscience window
-- **Mods > Unscience > Don't Stifle Me** — the Don't Stifle Me editor switches (Enabled, Snap scaling, jpl said
-  no clamps), the same ones as its toolbox section
-- **Gear icon (⚙)** — Opens a popup to show/hide individual submods
-- Each submod has a **collapsible header** that can be expanded or collapsed
+- **F11** or **Mods > Unscience > Toolbox** (StarMap's Mods menu) opens and closes the Unscience Toolbox, a window in
+  the game's console style (`unscience/ToolboxWindow.cs`)
+- **Mods > Unscience > Don't Stifle Me** has the Don't Stifle Me editor switches (Enabled, Snap scaling, jpl said
+  no clamps), the same ones as on its page
+- The list on the left opens one feature's page at a time; the box above it searches names, topics and descriptions
+  ("planet" finds four features). A dot marks a feature that threw an error
+- **TOOLBOX OPTIONS** under the list: scene saves in detail, descriptions on or off, remembering the window's place,
+  open page and list, and which features the list shows. A feature left out of the list keeps working
+- Every long list (vessels, parts, meshes, pictures, colours) is a dropdown with a filter: open it and type, then
+  Enter, or arrows and Enter, or a click; Escape keeps the choice. The last scene save's result is in the footer
 - **DOH** — edit **Vehicle name** / **Name prefix** before either spawn button. The field defaults
   to `Kitten_doh_`; single spawns use the exact text, batches append numbers, and blank input uses
   automatic naming. **Spawn at...** is immediately right of **Spawn Kitten(s)**: click a ground/part
   surface to place one kitten with a green/red capsule clearance preview; Esc/right-click cancels.
   Count/offset apply to the relative spawn action. Completed kittens save natively, and scene reset
   cancels unexecuted placement input. [Details](../doh/README.md#usage).
-- The **Skittles Theme Editor** opens in a separate window via the "Open Theme Editor" button
+- Windows of their own: the **Skittles** theme editor (EDIT...) with a sample window, Pebbles' **Collider Workshop**,
+  and the file browsers behind every IMPORT button
 
-**You Didn't See Anything** starts disabled. Open its header and enable **Keep ImGui windows
+**You Didn't See Anything** starts disabled. Open its page and enable **Keep ImGui windows
 visible when UI is hidden** before pressing F2. **Detached OS windows only** selects independent
 platform windows; **Hide stock gauges** excludes KSA's built-in flight/EVA/editor gauge canvases.
 The switches are scene-saved. ImGui window layout retains its existing ownership. Native rendering,
@@ -124,7 +130,9 @@ craft that use them keep working because the part IDs are unchanged.
 - **Eternal Flame refill timing**: fuel and battery refills both run in the `Universe.ExecuteNextVehicleSolvers` prefix, before the vehicle worker snapshots module state, so burning engines no longer overwrite fuel refills.
 - Submod implementations live in their respective **`.lib` projects** (for example `BlinkySubmod` + `BlinkyPatchState` in `blinky.lib`, `CameraControllerOverrideSubmod` in `camera-controller-override.lib`, and `KittenAnimationsSubmod` in `kitten-animations.lib`)
 - **`unscience/Submods/`** directory has been removed — no intermediate wrapper layer
-- Each lib submod owns its own ImGui `RenderContent()` — unscience just calls it
+- Each lib submod owns its own `RenderContent()`, drawn with `shared/ConsoleUi` and the pickers and dialogs of
+  `ksa-abstractions.lib/Ui`. `SubmodPage` draws title and description, calls it, and when it throws puts ImGui's stacks
+  back and shows the error on the page, so one broken feature never takes the window with it
 
 ## Dependencies
 
@@ -132,10 +140,10 @@ The supermod references each included feature's `.lib` project plus `ksa-abstrac
 
 ## Pebbles integration
 
-Pebbles uses the existing collapsible submod panel and feature-owned session state. Author a
+Pebbles has a page like every submod and feature-owned session state. Author a
 mesh/GLB and colliders, select a planet and clutter types, then Apply. Applied clutter and import
 counts appear below the form, alongside restore-type, restore-planet and release-all controls.
-The floating collider editor/browser continue rendering when the main panel is collapsed.
+The floating collider editor/browser keep drawing when another page is open or the Toolbox is closed.
 `Patcher.cs` wires its controller into the shared Harmony instance; cleanup removes only
 Pebbles methods. The host's existing HotkeyGuard and hidden-HUD update hook cover Pebbles.
 No newux shell, workspace persistence or Live State framework is included.
@@ -151,10 +159,10 @@ render postfixes. [Sphinx usage](../sphinx/README.md) covers placements and mode
 
 Use KSA's ordinary **Save**, **Overwrite** and **Load**. Unscience adds `unscience.json` beside
 `universe.xml` in each save directory, and automatically reconstructs scene setups when that save
-is loaded. This is separate from **State → Auto save window layout**. Scene state is saved when
+is loaded. This is separate from **TOOLBOX OPTIONS > Remember layout**. Scene state is saved when
 KSA saves the game; the window-layout timer does not save the game.
 
-The toolbox displays the most recent save/load result and expandable diagnostics. KSA 5482 no
+The Toolbox footer shows the most recent save/load result; TOOLBOX OPTIONS has the diagnostics. KSA 5482 no
 longer throws for a failed native save or an unreadable save, so the host detects and reports them:
 
 - **Failed save** (for example, the old save folder is locked or outside the saves root):
