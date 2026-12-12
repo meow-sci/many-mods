@@ -49,7 +49,7 @@ internal static partial class ConsoleUi
             low.Length > high.Length ? low : high, pending: false);
         Captured(id);
         RowTip(tip);
-        ConsoleWidgets.EndRow();
+        EndSliderRow();
         return changed;
     }
 

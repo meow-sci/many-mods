@@ -14,12 +14,12 @@ namespace MeowSci.WarPaintLib;
 public sealed partial class WarPaintSubmod : ISubmod, ISaveParticipantSource
 {
     public string Name => "War Paint";
-    public string Tooltip => "Create kitten paint presets, preview their colors live, and apply them to EVA kittens.";
+    public string Tooltip => "Paint jobs for kittens on EVA.";
 
     private readonly WarPaintService _service = WarPaintService.Shared;
     private readonly PaintPresetEditor _editor = new(WarPaintService.Shared);
     private readonly ConsoleFilterCombo _presetPicker = new("wp-preset");
-    private readonly ConsoleDialog _dialog = new("wp-dialog", SubmodWindow.Signature);
+    private readonly ConsoleModal _dialog = new("wp-dialog", SubmodWindow.Signature);
     private readonly ImInputString _presetName = new(512);
     private readonly HashSet<KittenEva> _applySelection = new();
     private readonly ImInputString _materialFilter = new(256);

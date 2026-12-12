@@ -14,7 +14,7 @@ namespace MeowSci.Ui;
 /// _dialog.Open("DELETE PRESET", "DELETE", () => ConsoleUi.Hint("Delete 'x'?"), () => Delete(x) ? null : "Could not delete it.", ConsoleButton.Danger);
 /// </code>
 /// </summary>
-internal sealed class ConsoleDialog
+internal sealed class ConsoleModal
 {
     private readonly string _id;
     private readonly string _signature;
@@ -30,7 +30,7 @@ internal sealed class ConsoleDialog
     private bool _submit;
     private bool _close;
 
-    public ConsoleDialog(string id, string signature, float widthEm = 26f)
+    public ConsoleModal(string id, string signature, float widthEm = 26f)
     {
         _id = id;
         _signature = signature;

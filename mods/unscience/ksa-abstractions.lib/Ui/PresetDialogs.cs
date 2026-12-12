@@ -8,10 +8,10 @@ namespace MeowSci.KsaAbstractions;
 /// Call <see cref="Render"/> from the submod's <see cref="ISubmod.RenderFloatingWindows"/>.</summary>
 internal sealed class PresetDialogs
 {
-    private readonly ConsoleDialog _dialog;
+    private readonly ConsoleModal _dialog;
     private readonly ImInputString _name = new(128);
 
-    public PresetDialogs(string id) => _dialog = new ConsoleDialog(id + "-dialog", SubmodWindow.Signature);
+    public PresetDialogs(string id) => _dialog = new ConsoleModal(id + "-dialog", SubmodWindow.Signature);
 
     public bool IsOpen => _dialog.IsOpen;
     public void Close() => _dialog.Close();

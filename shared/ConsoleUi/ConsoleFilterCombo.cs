@@ -79,18 +79,19 @@ internal sealed class ConsoleFilterCombo
         var trace = ConsoleTrace.BeginCombo(_id, min, min + new float2(width, ConsoleStyle.FrameHeightPx), shown, open);
         if (!open) return false;
 
-        bool result = Popup(items, text, has ? current : None, ref picked, width, none, swatch, trace);
+        bool result = Popup(items, text, has ? current : None, ref picked, width, min.Y + ConsoleStyle.FrameHeightPx, none, swatch, trace);
         ConsoleUi.EndCombo();
         return result;
     }
 
-    private bool Popup<T>(IReadOnlyList<T> items, Func<T, string> text, int current, ref int picked, float comboWidth,
+    private bool Popup<T>(IReadOnlyList<T> items, Func<T, string> text, int current, ref int picked, float comboWidth, float comboBottom,
         string? none, Func<T, float4>? swatch, ConsoleComboTrace? trace)
     {
         bool appearing = ImGui.IsWindowAppearing();
         float row = ConsoleStyle.FrameHeightPx;
         float padding = ConsoleWidgets.ComboTextPaddingPx;
-        var work = ImGui.GetMainViewport().WorkSize;
+        var viewport = ImGui.GetMainViewport();
+        var work = viewport.WorkSize;
         int total = items.Count + (none != null ? 1 : 0);
         if (appearing)
         {
@@ -135,7 +136,12 @@ internal sealed class ConsoleFilterCombo
         }
 
         // The list scrolls under the filter. Its height comes from the whole list, so typing does not move the popup.
+        // Low in the game's window it is made shorter to end inside it: past the edge ImGui would move the popup to a
+        // window of its own, over whatever is behind the game. Too low for a useful list, it is left to ImGui.
         int fit = Math.Max(MinRows, (int)(work.Y * 0.45f / row));
+        int below = (int)((viewport.Pos.Y + viewport.Size.Y - comboBottom - ImGui.GetStyle().WindowPadding.Y * 2f
+            - ImGui.GetStyle().ItemSpacing.Y * 2f - row) / row);
+        if (below >= MinRows) fit = Math.Min(fit, below);
         float height = row * Math.Clamp(total, 1, Math.Min(MaxRows, fit));
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(0f, 0f));
         ImGui.BeginChild("##" + _id + "-list", new float2(_width, height), ImGuiChildFlags.None, ImGuiWindowFlags.NoBackground);

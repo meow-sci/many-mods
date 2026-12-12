@@ -111,12 +111,34 @@ internal static partial class ConsoleUi
         return changed;
     }
 
-    /// <summary>A read-only row: label on the left, muted value on the right.</summary>
+    /// <summary>A read-only row: label on the left, muted value on the right. A value too long for the control column
+    /// takes the wide one.</summary>
     public static void Readout(string label, string value, string? tip = null)
     {
+        ConsoleStyle.PushValueFont();
+        float textWidth = ImGui.CalcTextSize(value).X;
+        ConsoleStyle.PopFont();
+        if (textWidth > ConsoleStyle.FrameHeightPx * ControlColumnFrames)
+        {
+            BeginWideRow(label);
+            ConsoleWidgets.ValueText(value);
+            EndWideRow(tip);
+            return;
+        }
         ConsoleWidgets.BeginRow(label);
         ConsoleWidgets.ValueText(value);
         RowTip(tip);
+        ConsoleWidgets.EndRow();
+    }
+
+    /// <summary>Width of the game's control column in frame heights (<c>ConsoleWidgets.BeginRowCore</c>).</summary>
+    private const float ControlColumnFrames = 7.9166665f;
+
+    /// <summary>Closes the row of a console slider, which leaves the cursor at its bottom edge without the item spacing
+    /// that every other control adds, so the next row would sit closer.</summary>
+    private static void EndSliderRow()
+    {
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ImGui.GetStyle().ItemSpacing.Y);
         ConsoleWidgets.EndRow();
     }
 
@@ -131,7 +153,7 @@ internal static partial class ConsoleUi
         bool changed = ConsoleWidgets.SliderInt(id, ref percent, 0, 100, percent + "%", "100%", pending: false);
         Captured(id);
         RowTip(tip);
-        ConsoleWidgets.EndRow();
+        EndSliderRow();
         if (changed) fraction = Math.Clamp(percent, 0, 100) / 100f;
         return changed;
     }
@@ -245,8 +267,9 @@ internal static partial class ConsoleUi
     /// the row is hovered and nothing is being dragged.</summary>
     public static void EndWideRow(string? tip = null)
     {
-        float used = MathF.Max(_wideHeight, ImGui.GetCursorScreenPos().Y - _wideMin.Y);
+        // Some console widgets (Segmented) leave the cursor right at their bottom edge, without the item spacing.
         float spacing = ImGui.GetStyle().ItemSpacing.Y;
+        float used = MathF.Max(_wideHeight + spacing, ImGui.GetCursorScreenPos().Y - _wideMin.Y);
         ImGui.SetCursorScreenPos(_wideMin);
         ImGui.Dummy(new float2(0f, MathF.Max(0f, used + MathF.Max(0f, ConsoleWidgets.MinRowGapPx - spacing) - spacing)));
         if (tip != null && !ImGui.IsAnyItemActive() && ImGui.IsWindowHovered(ImGuiHoveredFlags.ChildWindows)
