@@ -42,6 +42,7 @@ dotnet run --file mods/purr2d2/tools/inspect_host.cs -- ../ksa-game-assemblies/c
 |---|---|
 | `tools/validate.py --run-tests` | Source/stage asset and manifest validation, saber shader compile/link and ABI, ~50 isolated managed suites generated from `src/` + `tests/` |
 | `check_runtime_bootstrap.py` | 19 load-context cases built from the shared bootstrap; the built entry module calls it |
+| `check_slices.py` | The slicer on exact shapes, damaged meshes, old saved fragments and the KSACars models ([what it checks](research-slicing.md#tests)) |
 | `check_fragment_templates.py`, `check_force_host.py`, `check_mesh_growth_host.py`, `check_cape_cloth.py`, `check_clutter_coverage_hooks.py` | Production code against the real managed KSA types and IL |
 | `check_cape_assets.py`, `check_wood_cut_assets.py`, `check_clutter_tint.py` | Generated asset integrity; native clutter shader patches compile |
 | [`inspect_host.cs`](host-validation.md) | Hook signatures, private members and render order from PE metadata |
@@ -51,8 +52,7 @@ Checks that need data the KSA snapshot lacks stay local:
 
 ```sh
 python3 mods/purr2d2/tools/check_slice_warmup.py --dependency-dir "$HOME/.nuget/packages/mathnet.numerics/5.0.0/lib/net6.0"
-python3 mods/purr2d2/tools/check_stock_slices.py /path/to/Content/Core      # needs the game's mesh GLBs
-python3 mods/purr2d2/tools/check_clutter_slices.py /path/to/Content/Core    # needs the game's clutter GLBs
+python3 mods/purr2d2/tools/check_slices.py --rounds 40 /path/to/Content/Core # every part, tree and rock of the game
 ```
 
 Generated check projects and fixtures go to the ignored `mods/purr2d2/artifacts/checks/`; they pin their own

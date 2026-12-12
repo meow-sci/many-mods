@@ -9,6 +9,7 @@ internal static class IsolationChecks
     {
         RootLeafAndMidStack();
         DockingReroot();
+        AnyConnections();
         RefusalsAndBulkCleanup();
         DebrisClassification();
         Console.WriteLine("PASS: native isolation ordering, changing owners, bulk finalization and stale source guards");
@@ -65,6 +66,26 @@ internal static class IsolationChecks
         Check(Vehicle.SplitOrder.SequenceEqual(["dock", "dock"]) && isolated!.Owner.Parts.Members.SequenceEqual([selected]),
             "snapshot boundaries re-resolve owner even when the second split detaches the source again");
         CheckClosed();
+    }
+    private static void AnyConnections()
+    {
+        foreach (string extra in new[] { "a second link to the parent", "a brace between neighbors", "a link to a subpart", "no link at all", "only a link to a subpart" })
+        {
+            Reset();
+            var root = new Part("rocket", new Part("rocket sub")); var selected = new Part("selected", new Part("selected sub"));
+            var child = new Part("child"); var brace = new Part("brace");
+            Part.Attach(root, selected); Part.Attach(selected, child); Part.Attach(root, brace);
+            _ = new Vehicle("linked", [root, selected, child, brace]);
+            if (extra.StartsWith("no link") || extra.StartsWith("only")) foreach (var edge in selected.Connections.ToArray()) edge.Disconnect();
+            if (extra.StartsWith("a second")) Part.Connection.Connect(root, selected);
+            if (extra.StartsWith("a brace")) { Part.Connection.Connect(brace, child); Part.Connection.Connect(brace, selected); }
+            if (extra.Contains("subpart")) { Part.Connection.Connect(selected.SubParts[0], root); Part.Connection.Connect(root.SubParts[0], child); }
+            bool done = NativeSlicePhysics.TryIsolate(selected, Ready, out var isolated, out string reason, new());
+            Check(done && isolated!.Owner.Parts.Members.SequenceEqual([selected]) && selected.Connections.Count == 0 && selected.SubParts[0].Connections.Count == 0,
+                $"a part separates with {extra} ({reason})");
+            Check(brace.Connections.Count == 1, "connections within a neighboring vessel stay");
+            CheckClosed();
+        }
     }
     private static void RefusalsAndBulkCleanup()
     {

@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (new slicer)
+* **Update**: `research-slicing.md` is rewritten for the new slicer, which takes any mesh and cuts exactly one plane. `slice-performance.md` has its timings; `research-slicing-physics.md`, `research-cutting.md` and `IMPLEMENTATION_PLAN.md` lose the candidate planes, refusals and the subpart breakup. `releases.md` lists `check_slices.py`, which replaces the stock and clutter slice checks.
+
 ## 2026-12-12 (profiler rows, faster slicing)
 * **Update**: `slice-performance.md` starts with where a slice spends its time now, how to measure it and what the slicing rework saved; `research-slicing.md` (worker threads, upload pacing), `game-tests.md` (`purr2d2.perf`, the `game-profiler` and `slice-swing` scenarios, steadier `slice-clutter`), `COMPATIBILITY.md` (profiler row), `ACCEPTANCE.md`.
 

@@ -24,6 +24,7 @@ internal static partial class NativeSlicePhysics
             new InputEvents.IActivateInputData { Operation = InputEvents.ActivateOp.Engine, EngineController = engine, ActivationState = false }.Apply();
         foreach (var thruster in owner.Parts.Modules.Get<ThrusterController>())
             new InputEvents.IActivateInputData { Operation = InputEvents.ActivateOp.Thruster, ThrusterController = thruster, ActivationState = false }.Apply();
+        foreach (var chute in owner.Parts.Modules.Get<Parachute>()) chute.CutAway();
         if (KeyframeAnimationModule.TryGetFrom(owner.Parts.States, out var animations))
             foreach (var animation in owner.Parts.Modules.Get<KeyframeAnimationModule>())
                 animation.TimeGoal = animations.GetState(animation).TimeCurrent;

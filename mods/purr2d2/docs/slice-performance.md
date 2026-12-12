@@ -1,7 +1,7 @@
 ---
 type: Performance Report
 title: "Slice performance measurements and preparation"
-description: "Where a slice spends its time, how to measure it (profiler rows, purr2d2.perf), what the 2026-12-12 rework saved, and the JIT warmup and export changes."
+description: "Where a slice spends its time, how to measure it (profiler rows, purr2d2.perf), what the 2026-12-12 rewrite saved, and the JIT warmup and export changes."
 tags: [performance, slicing, jit]
 ---
 
@@ -22,29 +22,36 @@ code against the rework, in ms. Each figure is a handful of cuts, not a statisti
 | Same, later cuts | 1,101 | 218-338 |
 | Swung recuts of fragments, until the pieces appear | 867-1,226 | 100-335 |
 
-A swung cut appears as soon as it is ready. A clicked cut also waits for its swing and recovery to play
-(`AssistedSliceSequence`, about 1.3 s), so it cannot appear sooner than that however fast the geometry is.
+The "After" column is the first rework of that day, which kept the old geometry rules. The slicer was then written anew
+(see [arbitrary slicing](research-slicing.md)). With it, and with a clicked cut landing when the blade passes through the part
+(profile `low`, clicked cuts of the pod's tank and service module, ms after the click):
 
-Most of the old time was the worker's geometry, followed by frames spent waiting in the upload. What changed:
+| | Old swing | Now |
+|---|---:|---:|
+| Result ready, first cut of a session | 270-600 | about 500 |
+| Result ready, later cuts | 270-600 | 130-235 |
+| Pieces appear | 1,340-1,360 | 430-545 |
 
-- **Topology on integers.** Vertex welding, edge matching, shells and contours used dictionaries keyed by points,
-  built again in every stage. `SliceTopology.cs` welds once into indices and sorts packed keys; later stages reuse them.
-- **Audits done once.** A solid's closedness audit, canonical positions and mass were computed up to several times for
-  each candidate plane. They travel with the solid now, and solids a plane misses skip the clipper.
-- **Both fragments and independent solids in parallel** (`SliceWork`), with results placed by index so the order, and so
-  the output, does not depend on timing.
+The wait that is left is the stroke itself: the blade needs 0.31 s to the clicked point, and the swap takes two frames
+after it. Whole cars (up to 44,000 triangles in one part) take the same time. Offline, the calculation of a part
+of the installed game takes 3 ms in the median, and about 20 ms for a whole car.
+
+What made the difference:
+
+- **No refusals, so no retries.** One plane, one pass. The old slicer audited closedness several times for each of up to 25
+  candidate planes. The new one makes every surface enclose something once, and everything after that cannot fail.
+- **Indices, not points.** Positions are welded once into indices. Untouched triangles are copied without arithmetic.
+- **Both fragments and independent bodies in parallel** (`SliceWork`), with results placed by index so that the output does not
+  depend on timing.
+- **Linear collision hull**: the outermost points in about 500 directions instead of a hull of all vertices.
 - **One vertex block per surface** for the hash, the GPU upload and the GLB, which is written straight to bytes.
+- **Whole buffers.** Capture copies native buffers as they are, for at most 2 ms a frame; the worker does the rest.
 - **Upload pacing.** Fragments upload together, up to 4 MiB a frame without waiting for the last fence, and cheap
-  registration steps share a frame up to 2 ms instead of taking one each. Capture keeps its 1.5 ms a frame but no longer
-  stops after eight units.
+  registration steps share a frame up to 2 ms instead of taking one each.
 - **`SliceWorkerWarmup`** cuts a made-up part in the background at startup, so the first cut does not wait for the mesh
   code to be compiled. It writes, registers and uploads nothing, and no cut waits for it.
-
-The output did not change: 1,330 cuts of 165 stock parts and 192 cuts of trees and rocks gave the same fragments byte
-for byte (ids, XML, GLB, upload buffers, refusal texts) with the old and the new code. Offline, on 16 threads, the first
-set went from 186 s to about 20 s and the second from 13.4 s to 4.8 s of summed time. Keep it that way: a fragment's id
-is a hash of its content and saves refer to it, so a change to the numbers (a different weld order, a different sum
-order) gives existing cuts new ids.
+- **The search under the pointer** (when the game has no hover result) tests triangles in mesh coordinates and skips
+  meshes the ray misses, for at most 2 ms a frame. It needs one or two frames; beside a car it needed about 25.
 
 ## Measuring it
 
@@ -65,7 +72,7 @@ motion and destruction code. The existing `Validation` phase starts before the
 call to `TryReplace`, so its time includes that method's first compilation as well
 as validation and rollback setup. It is not a measurement of validation alone.
 
-The latest cold intact-tank sample had 21 owner parts and 10 isolation boundaries.
+A cold intact-tank sample from October 2026 had 21 owner parts and 10 isolation boundaries.
 Its isolation and swap passes took 13.20 ms and 9.23 ms on separate frames, with
 17.07 ms of main-thread compilation recorded across those passes. The following
 vehicle-solver waits reached 21.24 ms and 43.62 ms. No collections or GC pauses
@@ -108,25 +115,10 @@ between isolation and replacement, so the swap must still reject stale state.
 
 ## Export and persisted identities
 
-The exporter no longer creates a complete temporary GLB just to hash it. It
-incrementally hashes a versioned, deterministic representation of the fragment.
-New identities use a separate format version; existing generated GLBs, XML and
-their save references remain readable and are never rewritten by this change.
-Keep `Generated/Slices/` when updating the mod.
-
-The final GLB writer also avoids copying the entire binary payload and final
-output into additional arrays. Buffer changes preserve the GLB bytes for the
-same input, including every position, normal, UV, material and picking triangle.
-The full picking mesh and existing collider construction are retained.
-
-The canonical identity uses length-delimited UTF-8 and little-endian numbers. It
-includes ordered render attributes at exported float precision, material/glass
-identity, closed-solid provenance, the full picker's original face order, emitted
-collider geometry, mass and principal inertia. Prepared positions must already
-be float32 values, as required by the slicing precision pass, so picker vertex
-deduplication cannot change without changing the identity. Normals and UVs are
-hashed at their exported precision. Non-finite values and invalid Unicode text
-are rejected; cancellation is checked between bounded hash chunks.
+A fragment's ID is a hash of exactly what is exported: the vertex block of each surface at float precision, its material,
+where each body starts, the hull, the mass and the inertia, under a format version. The same block is then uploaded and
+written to the GLB, so nothing is computed twice. Generated files of earlier versions remain readable and are never
+rewritten. Keep `Generated/Slices/` when updating the mod.
 
 ## Reading the diagnostics
 
@@ -236,22 +228,6 @@ ignored pure-IL test copies have their PE machine fields adapted for ARM64.
 Hashes of all 38 original host DLLs remain unchanged. These compilation checks
 do not establish in-game latency or later tiered-compilation behavior.
 
-The previous exporter batch also passed six stock worker/export/collider
-fixtures. Four warmed full-export allocation samples, summing both fragments,
-gave:
-
-| Fixture | Previous exporter | New exporter | Reduction |
-|---|---:|---:|---:|
-| Fuel tank LF3W3HA | 98.221 MB | 68.888 MB | 29.334 MB |
-| Service module SetAHeightB | 483.841 MB | 339.220 MB | 144.621 MB |
-
-MB means 1,000,000 bytes allocated on the worker thread, not retained memory or
-GC pauses. Timings were noisy; these measurements do not establish a latency
-reduction. Stock and authored fixture GLBs match the old writer byte-for-byte
-after substituting only the fixed-width identity names. Frozen authored v3
-fixtures are committed under `tests/fixtures/`; proprietary stock assets stay
-in ignored local artifacts.
-
 Reproduce from the repository root:
 
 ```sh
@@ -259,11 +235,9 @@ dotnet build mods/purr2d2/Purr2D2.slnx -c Release
 python3 mods/purr2d2/tools/validate.py --run-tests --stage artifacts/stage/purr2d2
 python3 mods/purr2d2/tools/check_fragment_templates.py
 python3 mods/purr2d2/tools/check_slice_warmup.py
-python3 mods/purr2d2/tools/check_stock_slices.py --fixture mods/purr2d2/artifacts/checks/stock-slices.json
+python3 mods/purr2d2/tools/check_slices.py --time "<installed>/Content/Core"
 ```
 
-The stock check requires a previously captured local fixture, or an installed
-`Content/Core` directory as described by `tools/check_stock_slices.py --help`.
 The warmup probe uses the built production mod and the configured game snapshot;
 it does not execute simulation methods or measure in-game frame duration.
 If that snapshot omits a host dependency, use the repeatable `--dependency-dir`

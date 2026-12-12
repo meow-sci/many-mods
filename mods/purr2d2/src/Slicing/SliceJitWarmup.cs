@@ -98,7 +98,7 @@ internal static class SliceJitWarmup
             "BeginChild", "EndChild", "Joined", "Reset"], typeof(SliceJitWarmup).Assembly);
 
         string[] physics = ["TryIsolate", "ValidateSource", "ValidatePreparedFragments", "SourceMass", "SourceParts",
-            "ValidateTree", "CanBake", "Pair", "SplitBoundary", "RollBackFragment"];
+            "SplitBoundary", "Crossing", "RollBackFragment"];
         foreach (string name in physics) yield return Named(typeof(NativeSlicePhysics), name);
         yield return Named(typeof(SliceSourceMass), nameof(SliceSourceMass.Resolve));
         yield return Named(typeof(IsolatedSliceSource), "IsCurrent");

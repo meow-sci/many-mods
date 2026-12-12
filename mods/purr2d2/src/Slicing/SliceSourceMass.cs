@@ -8,11 +8,19 @@ namespace Purr2D2.Slicing;
 /// <summary>Resolve dry mass in the assembly frame native isolation will leave behind.</summary>
 internal static class SliceSourceMass
 {
+    // Isolation cuts open parachutes loose, and the game then no longer counts their canopies.
+    private static float OpenCanopies(Part part)
+    {
+        float mass = 0;
+        foreach (var chute in part.SubtreeModules.Get<Parachute>()) if (chute is { Fitted: true, HasCanopy: true }) mass += chute.CanopyMassKg;
+        return mass;
+    }
+
     internal static float Resolve(Part source, IReadOnlyList<Part> sources)
     {
         float authored = sources.Sum(part => part.ComputeSubtreeInertMass());
         // Invalid authored properties must still fail preflight.
-        if (authored != 0) return authored;
+        if (authored != 0) return authored - sources.Sum(OpenCanopies);
         if (source.Tree?.OwningVehicle is { } owner && owner.Parts.Count == sources.Count
             && sources.All(part => part.Tree == owner.Parts)) return owner.InertMass;
 

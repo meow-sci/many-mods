@@ -15,7 +15,7 @@ internal readonly record struct PreparedPhysicsFragment(PreparedFragment Asset, 
 /// </summary>
 internal static partial class NativeSlicePhysics
 {
-    private const int MaximumPieces = 8;
+    private const int MaximumPieces = 2;
     internal static int VehicleLimit { get; private set; } = SliceResourceLimits.DefaultPhysicsVehicleLimit;
     internal static void ConfigureVehicleLimit(int limit) => VehicleLimit = Math.Clamp(limit,
         SliceResourceLimits.MinimumPhysicsVehicleLimit, SliceResourceLimits.MaximumPhysicsVehicleLimit);
@@ -45,73 +45,19 @@ internal static partial class NativeSlicePhysics
         var sources = SourceParts(full);
         float mass = SourceMass(full);
         if (!float.IsFinite(mass) || mass <= .001f) { reason = "The part has no finite positive inert mass."; return false; }
-        if (!CanBake(full, out reason)) return false;
-        foreach (var sub in full.SubParts) if (!CanBake(sub, out reason)) return false;
-        if (owner.Parts.Count > 4096) { reason = "Vehicle exceeds the native-isolation budget (4096 parts)."; return false; }
-        if (!ValidateTree(owner, out reason)) return false;
         int edges = sources.Sum(p => p.TreeChildren.Count(c => !c.IsAttachedInternal)) + (full.TreeParent is null ? 0 : 1);
         // The stock 30-vehicle constant is a debris eviction policy, not a native
         // slot allocation limit: Split/AdoptSeparatedVehicle use dynamic lists.
         // Keep a bounded mod budget and never evict other vessels implicitly.
         if (owner.BubbleVehicleCount + edges + MaximumPieces > VehicleLimit)
-        { reason = $"Slice physics budget is full: {owner.BubbleVehicleCount} local vehicles + {edges} isolation split(s) + up to {MaximumPieces} fragments exceed the {VehicleLimit} vehicle limit. Raise the limit or explicitly remove generated debris in Settings."; return false; }
+        { reason = $"Slice physics budget is full: {owner.BubbleVehicleCount} local vehicles + {edges} isolation split(s) + {MaximumPieces} fragments exceed the {VehicleLimit} vehicle limit. Raise the limit or explicitly remove generated debris in Settings."; return false; }
         reason = "";
         return true;
     }
-
-    private static bool CanBake(Part part, out string reason)
-    {
-        foreach (var module in part.Modules.GetUsing<ModuleBase>())
-        {
-            // Modules are intentionally destroyed with the original part. The
-            // replacement is wreckage, so tanks, controls, batteries, engines and
-            // seats do not need functional equivalents in the fragments.
-            if (module is Parachute chute && chute.State is ChuteState.LineStretch or ChuteState.Reefed or ChuteState.Disreefing or ChuteState.Full)
-            { reason = "Retract or cut away the deployed parachute before slicing its housing."; return false; }
-        }
-        reason = "";
-        return true;
-    }
-
-    private static bool ValidateTree(Vehicle owner, out string reason)
-    {
-        var edges = new HashSet<Part.Connection>();
-        var pairs = new HashSet<(uint, uint)>();
-        foreach (var full in owner.Parts.Parts)
-        {
-            if (!Check(full, out reason)) return false;
-            foreach (var sub in full.SubParts) if (!Check(sub, out reason)) return false;
-        }
-        // Every tree boundary must have an actual unique native connection, not just a parent pointer.
-        foreach (var part in owner.Parts.Parts)
-            if (!part.IsAttachedInternal && part.TreeParent is { } parent && !pairs.Contains(Pair(part, parent)))
-            { reason = "A native tree boundary has no unique separable connection."; return false; }
-        reason = "";
-        return true;
-
-        bool Check(Part part, out string error)
-        {
-            foreach (var edge in part.Connections)
-            {
-                if (!edges.Add(edge)) continue;
-                var a = edge.Connectors[0].ConnectionPart.FullPart;
-                var b = edge.Connectors[1].ConnectionPart.FullPart;
-                if (a == b) continue;
-                if (edge.Connectors[0].ConnectionPart != a || edge.Connectors[1].ConnectionPart != b
-                    || a.Tree != owner.Parts || b.Tree != owner.Parts || !(a.TreeParent == b || b.TreeParent == a)
-                    || !pairs.Add(Pair(a, b)))
-                { error = "Reinforced or non-tree connections prevent safe native isolation."; return false; }
-            }
-            error = "";
-            return true;
-        }
-    }
-
-    private static (uint, uint) Pair(Part a, Part b) => a.InstanceId < b.InstanceId ? (a.InstanceId, b.InstanceId) : (b.InstanceId, a.InstanceId);
 
     internal static bool ValidatePreparedFragments(Part struck, IReadOnlyList<PreparedPhysicsFragment> pieces, out string reason)
     {
-        if (pieces.Count is < 2 or > MaximumPieces) { reason = "A slice must produce two to eight bounded fragments."; return false; }
+        if (pieces.Count != MaximumPieces) { reason = "A cut makes two fragments."; return false; }
         double massSum = 0;
         foreach (var p in pieces)
         {

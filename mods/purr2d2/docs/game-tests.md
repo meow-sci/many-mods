@@ -110,6 +110,17 @@ from `purr2d2.clutter` listed before a placement is refused ("no longer resident
 fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a few seconds to roll to rest before asking
 `purr2d2.approach` for a spot beside it.
 
+# Results on KSA 2026.12.7.6067 (2026-12-12, new slicer)
+
+Fresh launches on AlexPC with the [new slicer](research-slicing.md), in the order smoke, slice-part, slice-swing,
+slice-clutter, growth, saves, windows, game-profiler. Keep that order: some scenarios take the kitten out of the launch
+site's rocket, and later ones use it. All eight pass on
+profile `low` and on `purr2d2-rt`: smoke 17 checks, slice-part 46, slice-swing 44, slice-clutter 56, growth 17, saves 28,
+windows 44, game-profiler 77.
+
+Checked once by script, not by a scenario: whole cars of the KSACars mod, a crushed tank, and a parachute bay with its
+canopy out (see [acceptance](ACCEPTANCE.md)).
+
 # Results on KSA 2026.12.7.6067 (2026-12-12, profiler rows and faster slicing)
 
 Fresh launches on AlexPC, profile `low` (RT off) and profile `purr2d2-rt`, in the order smoke, slice-part, slice-swing,

@@ -70,40 +70,13 @@ Run from the repository with the full stock Content/Core directory, including
 mesh atlases and GameData XML.
 
 ```sh
-python3 mods/purr2d2/tools/check_stock_slices.py --structural /path/to/Content/Core
-python3 mods/purr2d2/tools/check_stock_slices.py --fixture mods/purr2d2/artifacts/checks/structural-slices.json
+python3 mods/purr2d2/tools/check_slices.py /path/to/Content/Core
 ```
 
-The new mode audits all 51 strut/panel templates' missing mass declarations, copies
-rendered meshes with their authored subpart transforms and exercises the
-production worker. Each target gets an assisted cut, a blade-limited manual
-contact cut at a real rendered triangle near 57% of its X extent, and a
-zero-mass worker-input refusal case.
-
-| Fixture suffix after CoreStructuralA_Prefab_ | Coverage |
-|---|---|
-| StrutCubeHalfW1HalfHA | Transformed square truss and mirrored endcaps |
-| StrutHex1HA | Hexagonal truss and diagonal braces |
-| StrutOcto2HA | Large octagonal truss with 36 authored subparts |
-| StrutOcto2HB | Foil variant with replacement subparts and a second mesh atlas |
-| PanelAA | Thin triangular panel |
-| PanelAC | Frame and inset panel from different mesh atlases |
-
-Positive geometry cases use an explicit 100 kg test input to exercise geometry
-beyond the current native preflight refusal. They require two true cut fragments,
-fresh cap meshes, conserved fixture mass, a manual anchor residual of at most
-1 mm, XML/GLB reload with closed topology, and Bepu convex-hull cooking. The
-zero-mass worker cases require rejection without publishing a slice. Cached
-fixtures retain the geometry test mode, and the XML mass audit runs during fresh
-fixture generation. Local fixtures remain in ignored `artifacts/checks/`.
-
-The run passed all 12 positive geometry cases and six zero-mass refusal cases using
-`/Users/asherwin/repos/meow-sci/ksa-linux/Content/Core`. Its sibling KSA.dll
-byte-matches the 5801 reference, and its structural/surfaces XML matches the
-reference XML. CoreStructuralA_MeshAtlas.glb has SHA-256
-`84a2fb0308c67a77c666cd6ecf9887fd6f921e4783052b772e70d727b0119220`.
-Native source capture, isolation, replacement and live physics still need the
-in-game cases recorded in `ACCEPTANCE.md`.
+It cuts every part of the game, struts and panels among them, with a mass that the test supplies
+(see [arbitrary slicing](research-slicing.md#tests)). The audit of the 51 templates' missing mass declarations was a
+one-off and is no longer a tool. Native source capture, isolation, replacement and live physics need the in-game cases in
+`ACCEPTANCE.md`.
 
 `python3 mods/purr2d2/tools/check_fragment_templates.py` also runs
 `SliceSourceMassHostChecks` against real KSA meshes, Part/PartTree instances,
@@ -117,9 +90,9 @@ verify that a post-separation mass mismatch retains the empty source.
 
 The slice geometry is authored in the original vehicle's assembly frame in physical metres. Every source subpart transform, including scale, is baked before clipping. `SlicePrincipalFrame` recentres each closed component on its exact volume centroid, diagonalizes its complete unit-density inertia tensor, and rotates the geometry into a proper right-handed principal frame. Its diagonal specific moments are persisted in native `CustomMass` XML. This preserves offdiagonal inertia through ordinary native save/load without a runtime-only mass override.
 
-`NativeSlicePhysics.ValidateSource` accepts finite positive inert mass on a native-physics vessel, including occupied vessels. Tanks, service modules and capsules can become inert wreckage; their functional modules are discarded. Existing dents and deployed parachutes are refused. External connections must join actual full parts on unique parent-child boundaries; reinforced links, subpart endpoints and non-tree graphs are refused. Work and native fragment counts are bounded.
+`NativeSlicePhysics.ValidateSource` accepts finite positive inert mass on a native-physics vessel, including occupied vessels. Tanks, service modules and capsules can become inert wreckage; their functional modules are discarded. Dents are carried into the fragments. Open parachutes are cut loose with the game's `CutAway` when the part is isolated, and `SliceSourceMass` leaves their canopies out beforehand, as the game does afterwards. Any connections between parts are accepted: isolation releases all that cross a boundary before native Split (`Crossing`).
 
-`TryReplace` is synchronous and must run at the joined simulation handoff after input events, before new workers dispatch. It requires two to eight registered, GPU-ready, durably written fragment templates and their already constructed native Part/PartTree instances. Lazy convex-hull cooking, module construction and detached tree preparation run on separate earlier preparation frames while the source remains intact. Commit checks total mass against the source inert mass, then transfers each single-use instance to its native vehicle.
+`TryReplace` is synchronous and must run at the joined simulation handoff after input events, before new workers dispatch. It requires two registered, GPU-ready, durably written fragment templates and their already constructed native Part/PartTree instances. Lazy convex-hull cooking, module construction and detached tree preparation run on separate earlier preparation frames while the source remains intact. Commit checks total mass against the source inert mass, then transfers each single-use instance to its native vehicle.
 
 After the assisted swing (or confirmed manual contact) and fragment preparation, the source is isolated with stock `Vehicle.Split` calls, preserving attached neighboring branches as their own native vessels. The original external boundaries are captured before mutation: the parent is split first, then children are split from the smaller current owner. Touched owning trees use nested-safe `BeginBulkChange` / `EndBulkChange` scopes that all close before the hook returns. The final replacement occurs on a later settled update, after native derived-data flushing and worker preparation. The source remains a live native shell in that interval, but its contents are already released, its engines/thrusters switched off, and its functional module updates held. Gravity, terrain contact and normal simulation can still move separated vessels. Cancelling retains the separated, empty source with its engines off rather than reconstructing native connections or restoring released stores. The old target transform and its new isolated transform give the original-assembly to isolated-assembly mapping; no source scale is applied twice. Source capture and hit coordinates are rebased for that known isolation, then revalidated before replacement. Final pose and velocity are read from the live isolated owner at the swap, so the intervening physics step is not overwritten with stale motion. `Vehicle.CreateVehicle` adopts each prepared root/tree, and a narrow delegate to native `AdoptSeparatedVehicle` establishes bubble ownership and collision-avoidance links. This follows the native debris path without its repeated Part construction or temporary box-inertia override. Exact durable template inertia is present from construction, so a second full configuration pass is unnecessary. Immediately after isolation, native depletion affects only the selected shell and its internal parts. Native mass/collision refresh preserves its assembly pose and rigid velocity field across an off-center COM shift. Nozzle performance caches are cleared too, so a firing source cannot retain stale thrust. An immutable exact-worker identity hold gates all three module-update call sites in `PhysicsBubble.UpdateModulesJob.ExecuteOnBubble` and `PhysicsBubble.ApplySingleVehicleMotion`; caller transpilers avoid bypass through `AggressiveInlining`. The hold also freezes deployed leg/engine animation for the required intervening solver interval. Cancelling releases the module hold; released stores and disabled engines are not restored.
 
@@ -143,8 +116,6 @@ Only after every fragment exists with valid mass and kinematics is the isolated 
 
 Uniform-density slicing conserves total source dry mass but approximates an authored primitive mass distribution. Visible geometry is held fixed, so its new group COM can differ from the original physical COM. We preserve bulk linear momentum and angular velocity rather than forcing exact angular momentum about a displaced, fixed old COM: the latter previously converted absolute orbital translation into enormous spin. Exact angular-momentum preservation across arbitrary source mass distributions is not claimed.
 
-`QuietSubpartBreakup` is the final worker-side fallback after all mesh cuts fail. It prepares and validates each authored subpart with the existing closed-shell rules, retains all surface attributes, groups small trim with the nearest of at most eight substantial subparts, and builds the same immutable GLB/XML assets, mass/inertia, collider and detached native preflight used for sliced meshes. Mass is volume-weighted and sums to source dry mass. Both side signs are assigned deterministically so even co-centred subparts receive balanced opening motion. Generated closed debris is explicitly ineligible for this authored-sheet fallback. Invalid geometry or too few valid pieces refuses before isolation. No `SpawnSubPartDebris`, `PartFailureEvent.Apply`, `ShedDebris` or `IsolateAndDestroy` is used for fallback creation.
-
 Native collision uses a convex hull of all fragment positions. The visible mesh remains the exact closed clipped surface, including holes and concavities; its exact geometric inertia is retained. The collision proxy fills holes and concavities. This is a stated experimental limitation, not an assertion of exact collision geometry. A hollow cut tube can look hollow while its collision proxy remains solid.
 
 Durability is owned by `RuntimeFragmentAssets`: immutable content-addressed GLB/XML files are written before commit, and native `PartInstance.InstanceOf` records their stable generated template IDs. Startup loads generated XML at `StarMapImmediateLoad`, before ordinary global file loading and binding and before native missing-part validation. Old generated assets must not be removed merely because the current save does not use them; another saved vessel or save can still reference those IDs. Moving a save to another installation requires the corresponding generated assets.
@@ -161,11 +132,12 @@ Verified current-source paths under `../ksa-game-assemblies/current/decomp/`:
 | `KSA/Vehicle.cs`, `Split`, `CreateVehicle`, `AdoptSeparatedVehicle`, `UpdateAfterPartTreeModification` | Native separation, adoption, collision links and mass refresh; checked against the stock debris route. |
 | `KSA/PhysicsStates.cs`, `ReadOnlyPhysicsStates.cs` | CCI state extraction and rotating-frame conversion. |
 | `KSA/VehicleReferenceFrameEx.cs` | Native CCI-to-CCF position/velocity conversion. |
-| `KSA/FxDeformation.cs` | Live dent-state guard. |
+| `KSA/FxDeformation.cs`, `KSA.Deformation/DentField.cs` | Dents near a mesh and their displacement, the CPU twin of `Mesh/DentField.glsl`. `GatherForSubPart` returns `1 / r²` as radius. |
+| `KSA/Parachute.cs` | `HasCanopy`, `CanopyMassKg` and `CutAway` for open parachutes. |
 | `KSA/Universe.cs`, `DestroyVehicle` | Final source removal without native failure/debris/explosion behavior. |
 | `KSA/Mod.cs`, `ModLibrary.cs`, `FileReference.cs`, `XmlLoader.cs` | Early generated asset registration and later native loader/binder lifecycle. |
 
-`tests/SlicingPhysicsChecks.cs` verifies principal-axis reconstruction, centroid transforms, positive-inertia rejection, complete parallel-axis products, boost-invariant relative motion, inherited spin, balanced linear momentum with shifted geometric COM, and bounded opening energy. New managed fixtures cover collision ownership/clearance, isolation drain ordering, stale-nozzle quiescence, deterministic bounded inert fallback and the production worker fallback path. `tools/check_fragment_templates.py` also audits, installs and JITs the exact current KSA module caller hooks without invoking physics. Native GPU, collision, structural mutation and save restoration require the documented in-game acceptance pass; they cannot be executed on the current macOS ARM host.
+`tests/SlicingPhysicsChecks.cs` verifies principal-axis reconstruction, centroid transforms, positive-inertia rejection, complete parallel-axis products, boost-invariant relative motion, inherited spin, balanced linear momentum with shifted geometric COM, and bounded opening energy. New managed fixtures cover collision ownership/clearance, isolation drain ordering, stale-nozzle quiescence and parts joined by any kind of connection. `tools/check_fragment_templates.py` also audits, installs and JITs the exact current KSA module caller hooks without invoking physics. Native GPU, collision, structural mutation and save restoration require the documented in-game acceptance pass; they cannot be executed on the current macOS ARM host.
 
 ## Intentional manual-contact trigger (2026-10-24)
 
@@ -177,6 +149,6 @@ Discovery yields after individual scene/part/module operations and is capped at 
 
 The probe compares sweep-time fractions, then along-blade position, within each frozen mesh query. It retains the best confirmed triangle across budget yields; a complete scan finds the earliest contact on the approximated ribbon. Dense queries publish the best confirmed point after two further updates, 50 ms of refinement, or once the query is 100 ms old. The longer scan expiry does not delay an already-confirmed hit. An expired or invalidated query cannot publish. This keeps saturated meshes usable without increasing the per-update work caps; unread triangles and other candidate meshes can still contain an earlier contact.
 
-The accepted contact consumes the gesture before policy validation, preventing retry floods and recursive cutting of its newly spawned fragments. Targeting validates the actual ribbon coordinate against physical blade length without assisted reach grace. Completion or refusal applies the existing 0.25-second rearm cooldown. The manual trigger reuses the ordinary capture, copied-data worker, upload and quiet native transaction. Its hit is transformed into the original vehicle assembly frame. Blade direction and contact motion are transformed as vectors before their cross product determines the cut-plane normal, preserving scaled and reflected subpart frames. A stationary pivot uses the moving endpoint to define the sweep plane; a collinear thrust uses a deterministic perpendicular to the blade. Capture carries only the immutable contact point/normal into the worker. The preferred plane, four cardinal tilts of 0.06 radians and four diagonal tilts of 0.18 radians all pass through the contact point, subject to the clipper's existing microscopic seam adjustment. Manual cuts use planar clipping and refuse if these anchored candidates fail; assisted cuts retain their faceted/random-section and authored-subpart fallbacks. Shared isolation rebases the accepted target only after successful native separation; the swap requires another settled update and the existing `SliceSourceCapture.IsCurrent` checks. No assisted auto-aim animation is set.
+The accepted contact consumes the gesture before policy validation, preventing retry floods and recursive cutting of its newly spawned fragments. Targeting validates the actual ribbon coordinate against physical blade length without assisted reach grace. Completion or refusal applies the existing 0.25-second rearm cooldown. The manual trigger reuses the ordinary capture, copied-data worker, upload and quiet native transaction. Its hit is transformed into the original vehicle assembly frame. Blade direction and contact motion are transformed as vectors before their cross product determines the cut-plane normal, preserving scaled and reflected subpart frames. A stationary pivot uses the moving endpoint to define the sweep plane; a collinear thrust uses a deterministic perpendicular to the blade. Capture carries only the immutable contact point/normal into the worker. The cut uses exactly that plane. Shared isolation rebases the accepted target only after successful native separation; the swap requires another settled update and the existing `SliceSourceCapture.IsCurrent` checks. No assisted auto-aim animation is set.
 
 Ordinary release freezes the last unconsumed held pose and lets already-authorized intervals finish within their existing expiry, including in serial mode. Recovery poses cannot create new contacts, and serial mode accepts at most one released attempt. A new gesture or explicit hide/focus loss, stow, disable, owner/world change, unavailable pose, unsupported speed or Force conflict discards pending authorization. Gesture resets discard all endpoint history, frozen queries and held contacts while retaining discovered sources and immutable cache-copy progress. Owner/world changes fully reset discovery. Ordinary no-render handoffs retain bounded evidence and advance accepted preparation without native isolation/swap until a valid step/fresh pose arrives. Resource maintenance sees both manual and assisted work as busy. Failure/cancellation after isolation retains the already separated empty source under the existing quiet-cut contract. Native performance, visual contact coverage and physical outcomes remain acceptance work.

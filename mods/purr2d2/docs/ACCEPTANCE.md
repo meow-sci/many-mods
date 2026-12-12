@@ -7,6 +7,32 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## New slicer (2026-12-12)
+
+The geometry of a cut was written anew: [arbitrary slicing](research-slicing.md). A cut uses exactly the blade's plane and
+accepts any mesh, a clicked cut lands when the blade passes through the part, and dents, open parachutes and unusual
+connections between parts no longer stop it. Saved fragments of older versions load and can be cut again.
+
+Managed:
+
+- `validate.py --run-tests` passes 3,642 checks and stops only at the shader compile step (no glslangValidator on this PC; no
+  shader changed).
+- `check_slices.py --rounds 40 <installed Content/Core>`: 61,440 cuts of damaged meshes, 640 of the KSACars models and
+  14,144 of 884 models of the game. None is refused, all fragments are closed.
+- `check_fragment_templates.py`, `check_force_host.py`, `check_manual_contact_runtime.py`, the clutter, growth and bootstrap
+  checks pass. `check_slice_warmup.py` passes with the installed game's folder as `--dependency-dir`; without it the pinned
+  snapshot lacks the logging library and the probe stops.
+
+In game (KSA 2026.12.7.6067, AlexPC): [the scenario results](game-tests.md), and by script with pictures:
+
+- The three whole-car models of the KSACars mod (buggy, Eldorado, F1) come apart into two fragments with filled cut faces.
+- A tank crushed by a fall keeps its shape in both halves.
+- A parachute bay with its drogue and main canopy out comes apart into two fragments. The canopies come loose, and the mass
+  after isolation matches.
+
+Not yet checked: dragging SWING through several parts by hand, queued processing with several workers, cancelling a cut
+during its upload, and the new collision hulls on steep ground.
+
 ## Game profiler rows and faster slicing (2026-12-12)
 
 The mod has rows in the game's CPU and GPU profilers, and a part is ready to swap in about a tenth to a quarter of the
