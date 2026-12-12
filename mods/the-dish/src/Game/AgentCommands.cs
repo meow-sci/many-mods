@@ -60,7 +60,7 @@ internal static class AgentCommands
 
     [AgentCommand("thedish.point", Summary = "Manual mode at these angles, like the window's sliders.",
         Params = ["azimuth:number - degrees", "zenith:number - degrees from the zenith, 0 to 60",
-            "snap:bool - jump there instead of turning", "vehicle:string - vessel id (default: the first dish)",
+            "snap:bool - jump there instead of turning", "vehicle:string - vessel id (default: the flown one, else the first)",
             "index:int - which of its dishes (default 0)"])]
     internal static string Point(string parameters)
     {
@@ -76,7 +76,7 @@ internal static class AgentCommands
 
     [AgentCommand("thedish.mode", Summary = "Sets a dish's mode and the speed option, like the window.",
         Params = ["mode:string - Track, Stow or Manual", "real:bool - real Parkes speed, for every dish",
-            "vehicle:string - vessel id (default: the first dish)", "index:int - which of its dishes (default 0)"])]
+            "vehicle:string - vessel id (default: the flown one, else the first)", "index:int - which of its dishes (default 0)"])]
     internal static string Mode(string parameters)
     {
         using var p = JsonDocument.Parse(parameters);
@@ -169,7 +169,8 @@ internal static class AgentCommands
         var controller = Mod.Controller ?? throw new InvalidOperationException("the mod did not start");
         string? vehicle = Text(p, "vehicle");
         int index = (int)(Number(p, "index") ?? 0);
-        return controller.Dishes.FirstOrDefault(d => (vehicle == null || d.Vehicle.Id == vehicle) && d.Index == index)
+        var dishes = controller.Dishes.Where(d => (vehicle == null || d.Vehicle.Id == vehicle) && d.Index == index).ToList();
+        return dishes.Find(d => ReferenceEquals(d.Vehicle, Program.ControlledVehicle)) ?? dishes.FirstOrDefault()
             ?? throw new ArgumentException($"no dish {index} on {vehicle ?? "any vessel"}");
     }
 
