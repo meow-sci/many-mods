@@ -116,6 +116,10 @@ internal sealed class ToolboxWindow
         }
     }
 
+    /// <summary>The rail draws a rule on its right edge, which moves as a search shortens the list: this window draws its
+    /// own, so the rail's is made too short to see (0 would mean "as high as the rail").</summary>
+    private const float NoDivider = 0.01f;
+
     private void Body()
     {
         var layout = ConsoleStyle.CurrentLayout;
@@ -141,7 +145,7 @@ internal sealed class ToolboxWindow
         }
         TraceRail("feature", _labels.Length, item);
         if (_labels.Length == 0) ConsoleUi.Hint("No matches");
-        else if (ConsoleWidgets.NavRail("unscience-features", _labels, ref active, _marks, out _)) _selected = _listed[active].Name;
+        else if (ConsoleWidgets.NavRail("unscience-features", _labels, ref active, _marks, NoDivider, out _)) _selected = _listed[active].Name;
         ImGui.Dummy(new float2(0f, _labels.Length * item));
         ConsoleStyle.EndBody();
 

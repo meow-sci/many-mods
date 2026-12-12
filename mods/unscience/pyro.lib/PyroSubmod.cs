@@ -17,7 +17,7 @@ namespace MeowSci.PyroLib;
 public sealed partial class PyroSubmod : ISubmod, MeowSci.KsaAbstractions.Persistence.ISaveParticipantSource
 {
     public string Name => "Pyro - Engine Plumes";
-    public string Tooltip => "Place standalone volumetric engine plumes welded to any vehicle part, no engine required.";
+    public string Tooltip => "Engine plumes anywhere on a vessel, no engine needed.";
 
     public static PyroSubmod? Instance { get; private set; }
 

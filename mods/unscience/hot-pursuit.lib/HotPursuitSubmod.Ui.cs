@@ -35,7 +35,7 @@ public sealed partial class HotPursuitSubmod
         var rotation = float3.Pack(in entry.RotationDeg);
         if (ConsoleUi.Drag3Row("Rotation", "pursuit-rotation", ref rotation, -180f, 180f, 0.25f, 1, "", "Degrees from looking straight out.", Angles))
             entry.RotationDeg = double3.Unpack(in rotation);
-        ConsoleUi.DragRow("Field of view", "pursuit-fov", ref entry.FieldOfView, 15f, 120f, 0.5f, 1, " deg");
+        ConsoleUi.DragRow("Field of view", "pursuit-fov", ref entry.FieldOfView, 15f, 120f, 0.5f, 1, "°");
 
         ConsoleUi.Gap();
         ConsoleUi.DragIntRow("Picture width", "pursuit-width", ref entry.Width, 64, 2048, 1f, " px");

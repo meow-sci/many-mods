@@ -27,6 +27,7 @@ public sealed partial class KitchenSinkSubmod
         if (_vehicleCombo.VehicleRow("Vessel", _selectedVehicle?.Id, out var picked,
                 tip: "A protected vessel or kitten survives any G-load, also a kitten's hard landing. Crashes and pressure still destroy it."))
             _selectedVehicle = picked;
+        ConsoleUi.Gap();
         if (ConsoleUi.Button("PROTECT", ConsoleUi.ButtonColumn(2), ConsoleButton.Primary, "ks-gload-add",
                 _selectedVehicle != null && !GLoadProtection.Contains(_selectedVehicle)) && _selectedVehicle != null)
             GLoadProtection.Add(_selectedVehicle);

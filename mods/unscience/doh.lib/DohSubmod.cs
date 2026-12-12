@@ -19,7 +19,7 @@ namespace MeowSci.DohLib;
 public sealed partial class DohSubmod : ISubmod, MeowSci.KsaAbstractions.Persistence.ISaveParticipantSource
 {
     public string Name => "DOH - Clone Kittens";
-    public string Tooltip => "Spawn kittens and optionally apply a saved War Paint preset.";
+    public string Tooltip => "Spawn kittens, painted if you like.";
 
     // Core systems
     private SpawnedKittenRegistry? _registry;
@@ -104,7 +104,7 @@ public sealed partial class DohSubmod : ISubmod, MeowSci.KsaAbstractions.Persist
         int vehicle = _selectedVehicle == null ? -1 : vehicles.IndexOf(_selectedVehicle);
         if (_vehiclePicker.Row("Near vessel", vehicles, static v => v.Id, vehicle, out int pickedVehicle, "Select a vessel..."))
             _selectedVehicle = vehicles[pickedVehicle];
-        ConsoleUi.Drag3Row("Distance from it", "doh-offset", ref _offset, -1000f, 1000f, 1f, 1, " m");
+        ConsoleUi.Drag3Row("Offset", "doh-offset", ref _offset, -1000f, 1000f, 1f, 1, " m");
         ConsoleUi.DragIntRow("Count", "doh-count", ref _spawnCount, 1, 20, 0.1f);
 
         ConsoleUi.Gap();

@@ -43,6 +43,6 @@ public sealed partial class PyroSubmod
     private static void RenderOffsets(string id, ref float3 position, ref float3 rotation)
     {
         ConsoleUi.Drag3Row("Position", id + "-pos", ref position, 0f, 0f, 0.001f, 3, " m");
-        ConsoleUi.Drag3Row("Rotation", id + "-rot", ref rotation, -180f, 180f, 0.1f, 1, " deg");
+        ConsoleUi.Drag3Row("Rotation", id + "-rot", ref rotation, -180f, 180f, 0.1f, 1, "°");
     }
 }

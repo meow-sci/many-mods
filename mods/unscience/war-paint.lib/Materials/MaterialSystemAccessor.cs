@@ -141,7 +141,7 @@ public static partial class MaterialSystemAccessor
             if (success)
                 MeowSci.KsaAbstractions.Persistence.MaterialColorState.Record(GetExistingMaterialHandle(assetName), data.AlbedoColor);
             if (!success)
-                _lastError = $"CreateObject returned false for '{assetName}' — name may already exist.";
+                _lastError = $"CreateObject returned false for '{assetName}': the name may already exist.";
             return success;
         }
         catch (Exception ex)

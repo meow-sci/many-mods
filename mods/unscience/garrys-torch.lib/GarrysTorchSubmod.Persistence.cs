@@ -88,7 +88,7 @@ public sealed partial class GarrysTorchSubmod : ISaveParticipantSource
                 var target = VehicleProvider.FindVehicle(w.Target);
                 var part = w.TargetPart?.Resolve();
                 context.Require(source != null && target != null && (w.TargetPart == null || part != null),
-                    $"Unresolved weld {w.Source} → {w.Target}.");
+                    $"Unresolved weld {w.Source} to {w.Target}.");
                 context.Require(source!.Parent == target!.Parent, "Weld vehicles have different parent bodies.");
                 // Import BEFORE applying a multiplier: native save already contains the effective scale.
                 var (entry, error) = CreateWeld(w.Source, w.Target, w.Position, w.Rotation, new float3(1), w.LockRotation, part, w.Collisions);

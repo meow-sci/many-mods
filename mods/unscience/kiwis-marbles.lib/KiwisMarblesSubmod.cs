@@ -11,7 +11,7 @@ namespace MeowSci.KiwisMarblesLib;
 public sealed partial class KiwisMarblesSubmod : ISubmod
 {
     public string Name => "Kiwi's Marbles - Destroyer of Worlds";
-    public string Tooltip => "Weld celestials onto one another.  For science.";
+    public string Tooltip => "Weld planets and moons together. For science.";
 
     /// <summary>Set by <see cref="Initialize"/>; read by <see cref="KiwisMarblesPatches"/>'s solver prefix.</summary>
     public static KiwisMarblesSubmod? Instance { get; private set; }
@@ -147,7 +147,8 @@ public sealed partial class KiwisMarblesSubmod : ISubmod
         ConsoleUi.Gap();
         if (ConsoleUi.Button("CREATE WELD", ConsoleUi.FullWidth, ConsoleButton.Primary, "km-create", !same))
             InitiateWeld(source, target, new double3(_pendingOffset.X * scale, _pendingOffset.Y * scale, _pendingOffset.Z * scale));
-        ConsoleUi.Message(same ? "Source and target must differ." : _weldError, true);
+        if (same) ConsoleUi.Hint("Pick two different bodies.");
+        else ConsoleUi.Message(_weldError, true);
     }
 
     private void RenderWeldSection(CelestialWeldEntry weld, int i, ref CelestialWeldEntry? toRemove)
@@ -183,8 +184,8 @@ public sealed partial class KiwisMarblesSubmod : ISubmod
                 surface.radialKm = 0f;
             }
             bool changed = !wasOnSurface;
-            changed |= ConsoleUi.DragRow("Longitude", "km-lon", ref surface.lon, -360f, 360f, 0.3f, 1, " deg");
-            changed |= ConsoleUi.DragRow("Latitude", "km-lat", ref surface.lat, -360f, 360f, 0.3f, 1, " deg");
+            changed |= ConsoleUi.DragRow("Longitude", "km-lon", ref surface.lon, -360f, 360f, 0.3f, 1, "°");
+            changed |= ConsoleUi.DragRow("Latitude", "km-lat", ref surface.lat, -360f, 360f, 0.3f, 1, "°");
             changed |= ConsoleUi.DragRow("Altitude", "km-alt", ref surface.radialKm, 0f, 0f, 1f, 1, " km",
                 $"0 means the surfaces touch, at {FormatKm(distance)}.");
             if (changed)

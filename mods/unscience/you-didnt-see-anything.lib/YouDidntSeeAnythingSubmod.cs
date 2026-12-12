@@ -10,7 +10,7 @@ namespace MeowSci.YouDidntSeeAnythingLib;
 public sealed class YouDidntSeeAnythingSubmod : ISubmod, ISaveParticipantSource
 {
     public string Name => "You Didn't See Anything";
-    public string Tooltip => "Keep ImGui windows visible when F2 hides the game UI.";
+    public string Tooltip => "Keeps windows on screen when F2 hides the game's interface.";
 
     public void Initialize() { }
     public void Update(double dt) { }

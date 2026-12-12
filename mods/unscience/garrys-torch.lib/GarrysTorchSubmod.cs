@@ -13,7 +13,7 @@ namespace MeowSci.GarrysTorchLib;
 public sealed partial class GarrysTorchSubmod : ISubmod
 {
     public string Name => "Garry's Torch - Vehicle Welding";
-    public string Tooltip => "Welds vehicle parts together with adjustable position, rotation, and XYZ scale.";
+    public string Tooltip => "Welds a vessel to another one, at any position, angle and scale.";
 
     public static GarrysTorchSubmod? Instance { get; private set; }
 
@@ -205,7 +205,7 @@ public sealed partial class GarrysTorchSubmod : ISubmod
         ref bool lockRotation, ref bool collisions)
     {
         ConsoleUi.Drag3Row("Position", id + "-pos", ref position, 0f, 0f, 0.001f, 3, " m");
-        ConsoleUi.Drag3Row("Rotation", id + "-rot", ref rotation, -180f, 180f, 0.025f, 2, " deg", names: RotationNames);
+        ConsoleUi.Drag3Row("Rotation", id + "-rot", ref rotation, -180f, 180f, 0.025f, 2, "°", names: RotationNames);
         var edited = scale;
         if (ConsoleUi.Drag3Row("Scale", id + "-scale", ref edited, WeldScale.Minimum, WeldScale.Maximum, 0.001f, 3, " x",
                 "Drag from 0.05 to 20; Ctrl-click to type any other size.", clamp: false) && WeldScale.IsValid(edited))

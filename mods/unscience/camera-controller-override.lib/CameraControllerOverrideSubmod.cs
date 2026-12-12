@@ -12,7 +12,7 @@ namespace MeowSci.CameraControllerOverrideLib;
 public partial class CameraControllerOverrideSubmod : ISubmod
 {
     public string Name => "Camera Animations";
-    public string Tooltip => "Animates the flight camera with zoom, orbit, shake, and spiral sequences.";
+    public string Tooltip => "Scripted moves for the flight camera: zoom, orbit, shake and spiral.";
 
     private readonly KeyframeSequencePlayer _sequencePlayer = new();
     public KeyframeSequencePlayer SequencePlayer => _sequencePlayer;
@@ -211,7 +211,7 @@ public partial class CameraControllerOverrideSubmod : ISubmod
                     easingPowerEnd: _zoomInOffsetEasingPowerEnd);
             case 3:
                 ZoomRows(ref _spiralZoomOutSpeed, ref _spiralZoomOutDuration);
-                ConsoleUi.DragRow("Turn", "cco-turn", ref _spiralZoomOutDegrees, -1080f, 1080f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _spiralZoomOutDegrees, -1080f, 1080f, 1f, 0, "°");
                 EasingRows(ref _spiralZoomOutEasing, ref _spiralZoomOutEasingPowerStart, ref _spiralZoomOutEasingPowerEnd);
                 return () => new SpiralZoomOutAnimation(
                     speedMetersPerSecond: _spiralZoomOutSpeed,
@@ -222,7 +222,7 @@ public partial class CameraControllerOverrideSubmod : ISubmod
                     easingPowerEnd: _spiralZoomOutEasingPowerEnd);
             case 4:
                 ZoomRows(ref _spiralZoomInSpeed, ref _spiralZoomInDuration);
-                ConsoleUi.DragRow("Turn", "cco-turn", ref _spiralZoomInDegrees, -1080f, 1080f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _spiralZoomInDegrees, -1080f, 1080f, 1f, 0, "°");
                 EasingRows(ref _spiralZoomInEasing, ref _spiralZoomInEasingPowerStart, ref _spiralZoomInEasingPowerEnd);
                 return () => new SpiralZoomInAnimation(
                     speedMetersPerSecond: _spiralZoomInSpeed,
@@ -232,7 +232,7 @@ public partial class CameraControllerOverrideSubmod : ISubmod
                     easingPowerStart: _spiralZoomInEasingPowerStart,
                     easingPowerEnd: _spiralZoomInEasingPowerEnd);
             case 5:
-                ConsoleUi.DragRow("Turn", "cco-turn", ref _orbitDegrees, 90f, 1080f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _orbitDegrees, 90f, 1080f, 1f, 0, "°");
                 DurationRow(ref _orbitDuration);
                 EasingRows(ref _orbitEasing, ref _orbitEasingPowerStart, ref _orbitEasingPowerEnd);
                 return () => new OrbitAnimation(
@@ -242,8 +242,8 @@ public partial class CameraControllerOverrideSubmod : ISubmod
                     easingPowerStart: _orbitEasingPowerStart,
                     easingPowerEnd: _orbitEasingPowerEnd);
             case 6:
-                ConsoleUi.DragRow("Turn", "cco-turn", ref _loopyOrbitDegrees, 90f, 1080f, 1f, 0, " deg");
-                ConsoleUi.DragRow("Loop every", "cco-loop", ref _loopyLoopInterval, 10f, 180f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Turn", "cco-turn", ref _loopyOrbitDegrees, 90f, 1080f, 1f, 0, "°");
+                ConsoleUi.DragRow("Loop every", "cco-loop", ref _loopyLoopInterval, 10f, 180f, 1f, 0, "°");
                 ConsoleUi.DragRow("Loop size", "cco-amplitude", ref _loopyAmplitude, 10f, 200f, 1f, 0, " m");
                 DurationRow(ref _loopyDuration);
                 EasingRows(ref _loopyEasing, ref _loopyEasingPowerStart, ref _loopyEasingPowerEnd);
@@ -268,8 +268,8 @@ public partial class CameraControllerOverrideSubmod : ISubmod
                     easingPowerStart: _panEasingPowerStart,
                     easingPowerEnd: _panEasingPowerEnd);
             case 8:
-                ConsoleUi.DragRow("Yaw", "cco-yaw", ref _rotateYaw, -360f, 360f, 1f, 0, " deg");
-                ConsoleUi.DragRow("Pitch", "cco-pitch", ref _rotatePitch, -90f, 90f, 1f, 0, " deg");
+                ConsoleUi.DragRow("Yaw", "cco-yaw", ref _rotateYaw, -360f, 360f, 1f, 0, "°");
+                ConsoleUi.DragRow("Pitch", "cco-pitch", ref _rotatePitch, -90f, 90f, 1f, 0, "°");
                 DurationRow(ref _rotateDuration);
                 EasingRows(ref _rotateEasing, ref _rotateEasingPowerStart, ref _rotateEasingPowerEnd);
                 return () => new RotateAnimation(
@@ -281,7 +281,7 @@ public partial class CameraControllerOverrideSubmod : ISubmod
                     easingPowerEnd: _rotateEasingPowerEnd);
             default:
                 ConsoleUi.DragIntRow("Shakes", "cco-count", ref _shakeCount, 1, 20, 0.1f);
-                ConsoleUi.DragRow("Strength", "cco-amplitude", ref _shakeAmplitude, 1f, 45f, 0.1f, 1, " deg");
+                ConsoleUi.DragRow("Strength", "cco-amplitude", ref _shakeAmplitude, 1f, 45f, 0.1f, 1, "°");
                 ConsoleUi.DragRow("Speed", "cco-speed", ref _shakeSpeed, 0.5f, 3f, 0.05f, 2, " x");
                 DurationRow(ref _shakeDuration, 10f);
                 EasingRows(ref _shakeEasing, ref _shakeEasingPowerStart, ref _shakeEasingPowerEnd);

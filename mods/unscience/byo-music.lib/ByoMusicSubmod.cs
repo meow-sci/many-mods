@@ -20,7 +20,7 @@ public sealed partial class ByoMusicSubmod : ISubmod
     private double _scanTimer;
     private string _status = "";
     public string Name => "BYO Music";
-    public string Tooltip => "Attach imported sounds to vessels in 3D, with repeat and gaps.";
+    public string Tooltip => "Play your own sounds from your vessels.";
     public void Initialize() => _files = SoundLibrary.Files.Scan();
     public void Update(double dt)
     {

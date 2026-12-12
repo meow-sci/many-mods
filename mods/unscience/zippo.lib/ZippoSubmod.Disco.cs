@@ -53,10 +53,10 @@ public sealed partial class ZippoSubmod
             ConsoleUi.CheckboxRow("Change the beam", "zippo-disco-beam", ref _disco.Spread, "Spotlights only. The angles are half the cone.");
             if (_disco.Spread)
             {
-                DiscoRow("Bright part from", "inner-min", ref _disco.InnerMin, 0.1f, 89f, " deg");
-                DiscoRow("Bright part to", "inner-max", ref _disco.InnerMax, 0.1f, 89f, " deg");
-                DiscoRow("Whole beam from", "outer-min", ref _disco.OuterMin, _disco.InnerMin, 89f, " deg");
-                DiscoRow("Whole beam to", "outer-max", ref _disco.OuterMax, _disco.InnerMax, 89f, " deg");
+                DiscoRow("Bright part from", "inner-min", ref _disco.InnerMin, 0.1f, 89f, "°");
+                DiscoRow("Bright part to", "inner-max", ref _disco.InnerMax, 0.1f, 89f, "°");
+                DiscoRow("Whole beam from", "outer-min", ref _disco.OuterMin, _disco.InnerMin, 89f, "°");
+                DiscoRow("Whole beam to", "outer-max", ref _disco.OuterMax, _disco.InnerMax, 89f, "°");
                 RenderDiscoTiming("beam", _disco.SpreadTiming);
             }
 

@@ -46,7 +46,9 @@ public sealed partial class SkittlesSubmod : ISubmod
 
         ConsoleUi.Gap();
         float width = ConsoleUi.ButtonColumn(2);
-        if (ConsoleUi.Button("EDIT...", width, ConsoleButton.Primary, "skittles-edit")) _editor.Open();
+        bool editing = _editor.Visible;
+        if (ConsoleUi.Button(editing ? "CLOSE EDITOR" : "EDIT...", width, editing ? ConsoleButton.Normal : ConsoleButton.Primary, "skittles-edit"))
+            _editor.Toggle();
         ConsoleUi.SameLine();
         if (ConsoleUi.Button("DELETE...", width, ConsoleButton.Danger, "skittles-delete", active >= 0 && !themes[active].IsBuiltIn))
         {

@@ -30,7 +30,7 @@ internal sealed class AnchorPicker
     /// <summary>The picked sub-part, else the picked part.</summary>
     public Part? Anchor => SubPart ?? TopPart;
 
-    public static string LabelOf(Part part) => $"{part.Template.Id}  [{part.Id}]";
+    public static string LabelOf(Part part) => part.Id == part.Template.Id ? part.Id : $"{part.Template.Id}  [{part.Id}]";
 
     public void Clear() => (Vehicle, TopPart, SubPart) = (null, null, null);
 

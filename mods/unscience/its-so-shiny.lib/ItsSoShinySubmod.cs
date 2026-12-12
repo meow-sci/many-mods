@@ -14,7 +14,7 @@ public sealed partial class ItsSoShinySubmod : ISubmod
     public static ItsSoShinySubmod? Instance { get; private set; }
 
     public string Name => "Its So Shiny - Light Grids";
-    public string Tooltip => "Dynamic pixel grids built from built-in LightPart parts.";
+    public string Tooltip => "LCD screens on your vessels, with lamps for pixels.";
 
     private readonly HashSet<(string vehicleId, string gridName)> _pendingDestroy = new();
     private readonly Queue<(double delayBefore, Action action)> _deferredActions = new();

@@ -8,7 +8,7 @@ namespace MeowSci.IFeelSeenLib;
 public sealed partial class IFeelSeenSubmod : ISubmod
 {
     public string Name => "I Feel Seen - Always Visible Vehicles";
-    public string Tooltip => "Makes vehicles visible from infinite distance.";
+    public string Tooltip => "Keeps vessels visible from any distance.";
 
     private VehicleTracker _tracker = null!;
     private int _pendingVehicleIndex;

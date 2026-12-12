@@ -28,6 +28,7 @@ public sealed partial class WorkshopEditor
     {
         ConsoleUi.Section("Mesh", first: true);
         ConsoleUi.Hint(_state.Object.Name);
+        ConsoleUi.Gap();
         var before = RecipeCopy.Clone(_state.Object);
         var transform = _state.Object.Transform;
         float scale = transform.Scale.X;

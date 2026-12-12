@@ -13,7 +13,7 @@ public sealed partial class ZippoSubmod : ISubmod
     public static ZippoSubmod? Instance { get; private set; }
 
     public string Name => "Zippo - Lights!";
-    public string Tooltip => "Controls light appearance, queued transitions, and repeating Disco party-light cycles.";
+    public string Tooltip => "Colour, brightness and disco for the lights of a vessel.";
 
     private List<Vehicle> _vehicles = new();
     private int _vehicleComboIdx;

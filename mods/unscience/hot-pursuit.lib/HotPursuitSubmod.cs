@@ -16,7 +16,7 @@ namespace MeowSci.HotPursuitLib;
 public sealed partial class HotPursuitSubmod : ISubmod
 {
     public string Name => "Hot Pursuit - Extra Cameras";
-    public string Tooltip => "Place live, part-mounted cameras in KSA's stock secondary viewports.";
+    public string Tooltip => "Cameras on your vessels, each with its own live window.";
 
     public static HotPursuitSubmod? Instance { get; private set; }
 

@@ -20,5 +20,5 @@ public static class GlbLibrary
         if (!Files.Supports(name)) throw new ArgumentException("Choose a GLB file.", nameof(id));
         return name;
     }
-    public static string Label(string id) => FileName(id) + " · GLB library";
+    public static string Label(string id) => FileName(id) + ", library";
 }

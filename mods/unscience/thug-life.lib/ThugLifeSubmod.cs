@@ -16,7 +16,7 @@ namespace MeowSci.ThugLifeLib;
 public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Persistence.ISaveParticipantSource
 {
     public string Name => "Thug Life - Sunglasses Anchor";
-    public string Tooltip => "Apply the thug-life sunglasses meme as a 2D quad anchored to any part/subpart on a vehicle.";
+    public string Tooltip => "The sunglasses, on any vessel or kitten.";
 
     public static ThugLifeSubmod? Instance { get; private set; }
 
@@ -200,7 +200,7 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
     private static void RenderTransformFields(string id, ref float3 position, ref float3 rotation, ref float width, ref float height)
     {
         ConsoleUi.Drag3Row("Position", id + "-pos", ref position, 0f, 0f, 0.001f, 3, " m", "In the part's own directions.");
-        ConsoleUi.Drag3Row("Rotation", id + "-rot", ref rotation, -180f, 180f, 0.25f, 1, " deg", names: RotationNames);
+        ConsoleUi.Drag3Row("Rotation", id + "-rot", ref rotation, -180f, 180f, 0.25f, 1, "°", names: RotationNames);
         ConsoleUi.DragRow("Width", id + "-width", ref width, 0.001f, 50f, 0.001f, 3, " m");
         ConsoleUi.DragRow("Height", id + "-height", ref height, 0.001f, 50f, 0.001f, 3, " m");
     }

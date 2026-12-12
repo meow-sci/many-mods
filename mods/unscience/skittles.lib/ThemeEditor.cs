@@ -86,9 +86,9 @@ internal sealed class ThemeEditor
 
     public bool Visible => _visible;
 
-    public void Open()
+    public void Toggle()
     {
-        _visible = true;
+        _visible = !_visible;
         _draft = null;
     }
 
@@ -112,7 +112,7 @@ internal sealed class ThemeEditor
 
     private void Window()
     {
-        ConsoleUi.PlaceFirstUse(0.35f, 0.1f, float2.Zero);
+        ConsoleUi.PlaceFirstUse(0.99f, 0.06f, new float2(1f, 0f));
         if (!ConsoleStyle.BeginWindow(Id, "THEME EDITOR", SubmodWindow.Signature, ref _visible, ConsoleUi.InitialSize(36f, 46f), SubmodWindow.Flags)) return;
         try
         {
@@ -217,7 +217,7 @@ internal sealed class ThemeEditor
     /// <summary>On purpose a plain ImGui window: it is drawn with the theme being edited.</summary>
     private void Preview()
     {
-        ConsoleUi.PlaceFirstUse(0.72f, 0.1f, float2.Zero);
+        ConsoleUi.PlaceFirstUse(0.6f, 0.4f, new float2(1f, 0f));
         float em = ImGui.GetFontSize();
         ImGui.SetNextWindowSize(new float2(20f * em, 24f * em), ImGuiCond.FirstUseEver);
         if (ImGui.Begin("Theme sample###skittles_sample", ref _preview))

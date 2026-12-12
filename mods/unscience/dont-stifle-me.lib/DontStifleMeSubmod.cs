@@ -11,7 +11,7 @@ namespace MeowSci.DontStifleMeLib;
 public sealed partial class DontStifleMeSubmod : ISubmod, IModsMenuEntries
 {
     public string Name => "Don't Stifle Me - Editor Limits";
-    public string Tooltip => "Removes restrictive vehicle-editor scale and configurable-value limits.";
+    public string Tooltip => "Lifts the scale and value limits of the vehicle editor.";
 
     public string MenuLabel => DontStifleMeMenu.Label;
     public void DrawMenuEntries() => DontStifleMeMenu.DrawEntries();

@@ -72,11 +72,11 @@ public sealed partial class DentWizardSubmod
     {
         if (!_armed) return;
         if (Program.EditorFlag || _source == null || !PhysicsFrameHook.IsApplied)
-        { Cancel("Launch cancelled — source or flight scene unavailable."); return; }
+        { Cancel("Launch cancelled. The vessel or the flight is gone."); return; }
         if (ImGui.IsKeyPressed(ImGuiKey.Escape) || ImGui.IsMouseClicked(ImGuiMouseButton.Right))
         { Cancel("Launch cancelled."); return; }
         var pos = ImGui.GetMousePos() + new float2(18, 18);
-        ImString hint = $"{(_automatic ? "automatic" : "fire")} {_source.Id} at {_speed:G6} m/s — click target (Esc cancels)";
+        ImString hint = $"{(_automatic ? "automatic" : "fire")} {_source.Id} at {_speed:G6} m/s: click the target. Esc cancels.";
         var draw = ImGui.GetForegroundDrawList();
         draw.AddText(pos + new float2(1, 1), ImColor8.Black, hint);
         draw.AddText(pos, ImColor8.White, hint);

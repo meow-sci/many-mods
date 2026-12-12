@@ -47,7 +47,7 @@ public sealed partial class GraffitiSubmod
             _selectedLibraryIndex = picked;
         ConsoleUi.DragRow("Width", "graffiti-width", ref _width, 0.01f, 1000f, 0.01f, 2, " m");
         ConsoleUi.DragRow("Height", "graffiti-height", ref _height, 0.01f, 1000f, 0.01f, 2, " m");
-        ConsoleUi.DragRow("Roll", "graffiti-roll", ref _rollDeg, -180f, 180f, 0.25f, 1, " deg");
+        ConsoleUi.DragRow("Roll", "graffiti-roll", ref _rollDeg, -180f, 180f, 0.25f, 1, "°");
         ConsoleUi.Gap();
 
         bool hasSelection = _selectedLibraryIndex >= 0 && _selectedLibraryIndex < _libraryNames.Length;

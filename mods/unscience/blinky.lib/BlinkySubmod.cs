@@ -12,7 +12,7 @@ namespace MeowSci.BlinkyLib;
 public sealed partial class BlinkySubmod : ISubmod
 {
     public string Name => "Blinky - LCD Grids";
-    public string Tooltip => "Dynamic LCD grid displays on vehicles using engines.";
+    public string Tooltip => "LCD screens on your vessels, with engine plumes for pixels.";
 
     // Per-grid UI state, keyed by (vehicleId, gridName)
     // Tracks grids pending destroy so we can show status
@@ -284,7 +284,7 @@ public sealed partial class BlinkySubmod : ISubmod
             }
             else
             {
-                SetCreateMessage("Build failed — check console log", true);
+                SetCreateMessage("Build failed. See the log.", true);
             }
         }
         catch (Exception ex)
@@ -389,7 +389,7 @@ public sealed partial class BlinkySubmod : ISubmod
             int total = gs.BlinkyGrid.Grid.Count * 2;
             SetCreateMessage(fed > 0
                 ? $"Grid '{gs.GridName}': {fed}/{total} pixel parts wired to propellant"
-                : $"Grid '{gs.GridName}': could not wire any pixel part to propellant — check console log", fed == 0);
+                : $"Grid '{gs.GridName}': no pixel could be connected to propellant. See the log.", fed == 0);
         }
         catch (Exception ex)
         {

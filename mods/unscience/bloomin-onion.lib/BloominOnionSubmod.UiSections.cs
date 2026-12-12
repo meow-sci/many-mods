@@ -26,8 +26,8 @@ public sealed partial class BloominOnionSubmod
                 "Equatorial tilts from the body's equator, ecliptic from its parent's plane."))
             _editor.UseEclipticFrame = frame == 1;
         ImGui.EndDisabled();
-        ConsoleUi.DragRow("Inclination", "onion-inclination", ref _editor.InclinationDeg, -180, 180, 0.1f, 2, " deg");
-        ConsoleUi.DragRow("Ascending node", "onion-node", ref _editor.LongitudeOfAscendingNodeDeg, 0, 360, 0.5f, 1, " deg");
+        ConsoleUi.DragRow("Inclination", "onion-inclination", ref _editor.InclinationDeg, -180, 180, 0.1f, 2, "°");
+        ConsoleUi.DragRow("Ascending node", "onion-node", ref _editor.LongitudeOfAscendingNodeDeg, 0, 360, 0.5f, 1, "°");
         float radiusSpeed = (float)Math.Max(1.0, bodyRadiusKm * 0.002);
         ConsoleUi.DragRow("Inner radius", "onion-inner", ref _editor.InnerRadiusKm, 1, 10000000, radiusSpeed, 0, " km");
         ConsoleUi.DragRow("Outer radius", "onion-outer", ref _editor.OuterRadiusKm, 1, 10000000, radiusSpeed, 0, " km");

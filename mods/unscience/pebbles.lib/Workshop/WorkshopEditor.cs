@@ -111,6 +111,7 @@ public sealed partial class WorkshopEditor : IDisposable
     {
         int tool = (int)_state.Tool;
         if (ConsoleUi.Tabs(Id + "-tools", ToolNames, ref tool)) { CancelGesture(); _state.Tool = (WorkshopTool)tool; }
+        ConsoleUi.Gap();
         float column = ConsoleUi.ButtonColumn(4);
         if (ConsoleUi.Button("SHOW ALL", column, id: Id + "-frame", tip: "Moves the view back so the whole mesh fits.")) FrameMesh();
         ConsoleUi.SameLine();

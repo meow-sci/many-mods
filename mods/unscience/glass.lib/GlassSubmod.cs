@@ -8,7 +8,7 @@ namespace MeowSci.GlassLib;
 public sealed partial class GlassSubmod : ISubmod
 {
     public string Name => "Glass - Camera Lens";
-    public string Tooltip => "Adjusts camera field of view with preset lens options from telephoto to fisheye.";
+    public string Tooltip => "Camera lenses, from telephoto to fisheye.";
 
     private readonly ConsoleFilterCombo _lens = new("glass-lens");
     private int _fov = 50;
@@ -44,12 +44,12 @@ public sealed partial class GlassSubmod : ISubmod
             _fov = Presets[picked].Fov;
             FovController.SetFov(_fov);
         }
-        if (ConsoleUi.DragIntRow("Field of view", "glass-fov", ref _fov, 10, 200, 1f, " deg"))
+        if (ConsoleUi.DragIntRow("Field of view", "glass-fov", ref _fov, 10, 200, 1f, "°"))
         {
             FovController.SetFov(_fov);
             _selectedPresetIndex = FindPresetIndex(_fov);
         }
-        ConsoleUi.Readout("Camera now", ConsoleUi.Number(FovController.GetCurrentFovDegrees(), 1, " deg"));
+        ConsoleUi.Readout("Camera now", ConsoleUi.Number(FovController.GetCurrentFovDegrees(), 1, "°"));
     }
 
     private int FindPresetIndex(int fov)

@@ -46,7 +46,7 @@ public sealed partial class GodzillaSubmod : ISubmod
     }
 
     public string Name => "Godzilla";
-    public string Tooltip => "Resize vessels and kittens. Smart scaling preserves the craft's layout.";
+    public string Tooltip => "Makes vessels and kittens bigger or smaller.";
     public void Initialize() => PhysicsFrameHook.BeforePhysics += CheckSessions;
     public void Update(double dt) { }
 
@@ -55,7 +55,7 @@ public sealed partial class GodzillaSubmod : ISubmod
     {
         if (!WeldScale.IsValid(factor)) { _status = "Each scale must be positive and finite."; return; }
         if (smart) factor = new float3(factor.X);
-        _status = $"Applying to {vehicle.Id}…";
+        _status = $"Applying to {vehicle.Id}...";
         bool physics = ScalePhysics, colliders = ScaleColliders;
         PhysicsFrameHook.Enqueue(() => ApplyNow(vehicle, smart, factor, physics, colliders));
     }
@@ -108,7 +108,7 @@ public sealed partial class GodzillaSubmod : ISubmod
 
     public void RequestRestore(Vehicle vehicle)
     {
-        _status = $"Restoring {vehicle.Id}…";
+        _status = $"Restoring {vehicle.Id}...";
         PhysicsFrameHook.Enqueue(() => { if (!_disposed) Restore(vehicle); });
     }
 

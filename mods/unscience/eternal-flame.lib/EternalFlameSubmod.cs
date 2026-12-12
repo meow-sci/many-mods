@@ -8,7 +8,7 @@ namespace MeowSci.EternalFlameLib;
 public sealed partial class EternalFlameSubmod : ISubmod
 {
     public string Name => "Eternal Flame - Infinite Fuel";
-    public string Tooltip => "Automatically refills fuel tanks on the selected vehicle at regular intervals.";
+    public string Tooltip => "Keeps the tanks of chosen vessels full.";
 
     public static EternalFlameSubmod? Instance { get; private set; }
 

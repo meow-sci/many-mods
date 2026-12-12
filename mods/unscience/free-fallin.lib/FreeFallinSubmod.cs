@@ -9,7 +9,7 @@ namespace MeowSci.FreeFallinLib;
 public sealed partial class FreeFallinSubmod : ISubmod
 {
     public string Name => "Free Fallin - Parachute Customizer";
-    public string Tooltip => "Customize the texture, tint, roughness, metallicness, and AO of every parachute canopy.";
+    public string Tooltip => "Your own picture and finish on every parachute.";
 
     private readonly PngFileBrowser _browser = new("free_fallin", "Import Parachute PNG");
     private string[] _textures = Array.Empty<string>();
@@ -57,7 +57,7 @@ public sealed partial class FreeFallinSubmod : ISubmod
         if (_textureMode == (int)CanopyTextureMode.CenterDecal)
             ConsoleUi.DragRow("Picture size", "fallin-decal-size", ref _decalScale, 0.05f, 1f, 0.01f, tip: "Of the stock pattern's size.");
         else if (_textureMode == (int)CanopyTextureMode.FullCanopy)
-            ConsoleUi.DragRow("Rotation", "fallin-rotation", ref _fullCanopyRotation, -180f, 180f, 1f, 0, " deg");
+            ConsoleUi.DragRow("Rotation", "fallin-rotation", ref _fullCanopyRotation, -180f, 180f, 1f, 0, "°");
         ConsoleUi.Hint(TextureModeHints[_textureMode]);
 
         ConsoleUi.Gap();
