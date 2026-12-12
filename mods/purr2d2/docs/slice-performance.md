@@ -1,11 +1,64 @@
 ---
 type: Performance Report
 title: "Slice performance measurements and preparation"
-description: "Measured costs of the first and later slices and the JIT warmup and export changes that reduce them."
+description: "Where a slice spends its time, how to measure it (profiler rows, purr2d2.perf), what the 2026-12-12 rework saved, and the JIT warmup and export changes."
 tags: [performance, slicing, jit]
 ---
 
 # Slice performance measurements and preparation
+
+## Where the time goes (2026-12-12)
+
+Time from the request to fragments that are ready to swap in, on AlexPC with KSA 2026.12.7.6067 (profile `high`), old
+code against the rework, in ms. Each figure is a handful of cuts, not a statistic.
+
+| Cut | Before | After |
+|---|---:|---:|
+| Gemini tank LF3W3HA, clicked, first of a session | 2,518 | 375-617 |
+| Same, later cuts | 968-1,033 | 118-219 |
+| Service module SetA2DoubleA, later cuts | 3,610 | 250-502 |
+| Medium capsule | 2,264-2,319 | 185-401 |
+| Tank, swung, first of a session, until the pieces appear | 2,459 | 459 |
+| Same, later cuts | 1,101 | 218-338 |
+| Swung recuts of fragments, until the pieces appear | 867-1,226 | 100-335 |
+
+A swung cut appears as soon as it is ready. A clicked cut also waits for its swing and recovery to play
+(`AssistedSliceSequence`, about 1.3 s), so it cannot appear sooner than that however fast the geometry is.
+
+Most of the old time was the worker's geometry, followed by frames spent waiting in the upload. What changed:
+
+- **Topology on integers.** Vertex welding, edge matching, shells and contours used dictionaries keyed by points,
+  built again in every stage. `SliceTopology.cs` welds once into indices and sorts packed keys; later stages reuse them.
+- **Audits done once.** A solid's closedness audit, canonical positions and mass were computed up to several times for
+  each candidate plane. They travel with the solid now, and solids a plane misses skip the clipper.
+- **Both fragments and independent solids in parallel** (`SliceWork`), with results placed by index so the order, and so
+  the output, does not depend on timing.
+- **One vertex block per surface** for the hash, the GPU upload and the GLB, which is written straight to bytes.
+- **Upload pacing.** Fragments upload together, up to 4 MiB a frame without waiting for the last fence, and cheap
+  registration steps share a frame up to 2 ms instead of taking one each. Capture keeps its 1.5 ms a frame but no longer
+  stops after eight units.
+- **`SliceWorkerWarmup`** cuts a made-up part in the background at startup, so the first cut does not wait for the mesh
+  code to be compiled. It writes, registers and uploads nothing, and no cut waits for it.
+
+The output did not change: 1,330 cuts of 165 stock parts and 192 cuts of trees and rocks gave the same fragments byte
+for byte (ids, XML, GLB, upload buffers, refusal texts) with the old and the new code. Offline, on 16 threads, the first
+set went from 186 s to about 20 s and the second from 13.4 s to 4.8 s of summed time. Keep it that way: a fragment's id
+is a hash of its content and saves refer to it, so a change to the numbers (a different weld order, a different sum
+order) gives existing cuts new ids.
+
+## Measuring it
+
+- **View > Profiler** has the mod's rows while it is open. Main thread: `Purr2D2.Update` (the settled update) with
+  `Purr2D2.Slicing` (and in it `SliceCapture`, `SliceUpload`, `SliceCommit`), `Purr2D2.Force` and `Purr2D2.Capes`;
+  `Purr2D2.Frame`, `Purr2D2.Overlay`, `Purr2D2.Window`, `Purr2D2.Draw`. GPU: `Purr2D2 Effects`, `Purr2D2 Water Blades`.
+  The worker has no row: the game profiles the main thread and the GPU. With the window closed a zone is one flag test.
+- **`purr2d2.perf`** (harness) returns the last 32 cuts with the ms and frames from the request to each step, the cost
+  of every kind of upload step, and the profiler rows. The steps are always recorded.
+- A warm tank cut adds about 7 ms to the main thread in total, spread over its frames. A lit saber with nothing to cut
+  costs 0.003 ms and 72 bytes a frame in `Purr2D2.Slicing`. The profiler keeps about 300 frames, so an average read soon
+  after a cut still contains it.
+
+The rest of this document describes the earlier work on the first slice's compilation and its diagnostics.
 
 The first slice after launch can pay for compiling replacement, native splitting,
 motion and destruction code. The existing `Validation` phase starts before the

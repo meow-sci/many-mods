@@ -70,10 +70,11 @@ internal static partial class RuntimeFragmentAssets
     {
         long bytes = 0; int entries = 0;
         if (Directory.Exists(directory))
-            foreach (var path in Directory.EnumerateFiles(directory))
+            // The listing already carries each length; asking per path would open every kept fragment again.
+            foreach (var file in new DirectoryInfo(directory).EnumerateFiles())
             {
-                bytes = checked(bytes + new FileInfo(path).Length);
-                if (Path.GetExtension(path).Equals(".xml", StringComparison.OrdinalIgnoreCase)) entries++;
+                bytes = checked(bytes + file.Length);
+                if (file.Extension.Equals(".xml", StringComparison.OrdinalIgnoreCase)) entries++;
             }
         Volatile.Write(ref _diskBytes, bytes); Volatile.Write(ref _diskEntries, entries);
     }

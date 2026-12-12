@@ -51,6 +51,7 @@ public sealed class Mod
             _runtime = new SaberRuntime(_directory);
             _runtime.Initialize(_harmony);
             SliceJitWarmup.Start(); // Patches are installed; compile the cold native path off-thread.
+            SliceWorkerWarmup.Start(); // Likewise the mesh worker, by cutting a made-up part.
             Console.WriteLine("[purr2d2] Ready. Enable from Mods > purr2d2 to show the overlay.");
         }
         catch (Exception ex)
@@ -70,6 +71,7 @@ public sealed class Mod
     public void Unload()
     {
         SliceFrameDiagnostics.Reset();
+        SliceWorkerWarmup.Cancel();
         SliceJitWarmup.Cancel(); // Stop between methods; never join an in-progress compilation.
         try { _runtime?.Dispose(); }
         catch (Exception ex) { SaberRuntime.Report("Unload cleanup failed", ex); }

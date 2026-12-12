@@ -45,9 +45,9 @@ internal sealed class SliceSourceCapture : IDisposable
     internal void AdvanceEstimate()
     {
         if (EstimateDone) return;
-        long start = Stopwatch.GetTimestamp(); int units = 0;
+        long start = Stopwatch.GetTimestamp();
         do { if (!_estimateSteps.MoveNext()) { EstimateDone = true; _estimateSteps.Dispose(); return; } }
-        while (++units < 8 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 1.5);
+        while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < 1.5);
     }
     private IEnumerable<int> Estimate()
     {
@@ -74,9 +74,9 @@ internal sealed class SliceSourceCapture : IDisposable
     internal void Advance()
     {
         if (Done) return;
-        long start = Stopwatch.GetTimestamp(); int units = 0;
+        long start = Stopwatch.GetTimestamp(); // Each unit copies at most 256 triangles, so time alone is a fine enough limit.
         do { if (!_steps.MoveNext()) { Done = true; _steps.Dispose(); break; } }
-        while (++units < 8 && Stopwatch.GetElapsedTime(start).TotalMilliseconds < 1.5);
+        while (Stopwatch.GetElapsedTime(start).TotalMilliseconds < 1.5);
     }
     internal bool IsCurrent(Part source, IsolatedSliceSource? isolated = null)
     {

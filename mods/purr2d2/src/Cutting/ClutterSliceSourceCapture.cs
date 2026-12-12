@@ -37,9 +37,9 @@ internal sealed class ClutterSliceSourceCapture : IDisposable
     internal void AdvanceEstimate()
     {
         if (EstimateDone) return;
-        long started = Stopwatch.GetTimestamp(); int units = 0;
+        long started = Stopwatch.GetTimestamp();
         do { if (!_estimateSteps.MoveNext()) { EstimateDone = true; _estimateSteps.Dispose(); return; } }
-        while (++units < 8 && Stopwatch.GetElapsedTime(started).TotalMilliseconds < 1.5);
+        while (Stopwatch.GetElapsedTime(started).TotalMilliseconds < 1.5);
     }
 
     private IEnumerable<int> Estimate()
@@ -67,9 +67,9 @@ internal sealed class ClutterSliceSourceCapture : IDisposable
     internal void Advance()
     {
         if (Done) return;
-        long started = Stopwatch.GetTimestamp(); int units = 0;
+        long started = Stopwatch.GetTimestamp();
         do { if (!_steps.MoveNext()) { Done = true; _steps.Dispose(); return; } }
-        while (++units < 8 && Stopwatch.GetElapsedTime(started).TotalMilliseconds < 1.5);
+        while (Stopwatch.GetElapsedTime(started).TotalMilliseconds < 1.5);
     }
 
     private IEnumerable<int> Copy()
