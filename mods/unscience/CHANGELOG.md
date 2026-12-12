@@ -2,6 +2,36 @@
 
 Stable releases of `unscience`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.49.0 (2026-12-12)
+
+Changes since [`unscience-2.31.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.31.0...unscience-2.49.0).
+
+### Breaking changes
+
+- **unscience,wing-walker:** the Beverage Cooler moves from unscience to Wing Walker (c593d7b)
+- move Iron Man into its own mod, Spacecat Spiff (24fb25a)
+
+### Features
+
+- hide the Toolbox's feature list with a button beside the title, and switch features from a dropdown (ec57112)
+- shorter feature descriptions, degree signs and tidier spacing in every panel (0f8de9f)
+- the last panels and the collider workshop use the KSA console style (8b95e97)
+- the Toolbox is a KSA console window with a searchable list of features (b6ee91c)
+- move all Unscience menus into StarMap's Mods menu (c1074ed)
+
+### Fixes
+
+- **shared:** dropdown lists stay inside the game window at its right edge too (56ab863)
+- **shared:** even row spacing, no cut-off values and dropdown lists that stay inside the game window (464c904)
+- Pyro creates plumes again instead of reporting an unknown exhaust template (e179926)
+- stop War Paint logging a startup error before the game creates its materials (c8c6361)
+- make Pebbles apply and restore ground clutter again (bcfdaa1)
+- show Hot Pursuit camera pictures at their real size on KSA 6067 (2e156e5)
+- keep Skittles themes in the game's user-data folder so test instances never touch the player's config (fdd65d6)
+- keep the suite's data with the game's user-data folder so StarMap instances stay separate (76d2f9d)
+- support KSA 2026.12.7.6067 (587b0f1)
+- **influenced,unscience:** show logos and graffiti again on KSA 2026.12.7.6067 (f4d7bf8)
+
 ## 2.31.0 (2026-12-11)
 
 Changes since [`unscience-2.24.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.24.0...unscience-2.31.0).
