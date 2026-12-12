@@ -2,6 +2,20 @@
 
 Stable releases of `blasto`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.37.0 (2026-12-12)
+
+Changes since [`blasto-1.18.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.18.0...blasto-1.37.0).
+
+### Features
+
+- window fits each tab's height (31821eb)
+- window in the game's console style (f36b925)
+- move the Blasto menu into StarMap's Mods menu (1da4c29)
+
+### Fixes
+
+- support KSA 2026.12.7.6067 (7a9d369)
+
 ## 1.18.0 (2026-12-08)
 
 Changes since [`blasto-1.12.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.12.0...blasto-1.18.0).
