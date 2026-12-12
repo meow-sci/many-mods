@@ -15,8 +15,10 @@ void main()
     CraftDraw c = crafts[push.craft];
     if (vShape.x < 0.0)
     {
-        float away = length(vPlace.xy), rest = max(1.0 - away / 4.0, 0.0);
-        outColor = vec4(c.hot.rgb * (vPlace.z * (2.5 * exp(-1.5 * away * away) + 0.25 * rest * rest * rest)), 0.0);
+        // Falls off all the way from the middle, without a flat top, and ends at nothing.
+        const float GLARE = 7.0;
+        float away = length(vPlace.xy), rest = max(1.0 - away / GLARE, 0.0);
+        outColor = vec4(c.hot.rgb * (max(vPlace.z, 0.0) * exp(-1.3 * (sqrt(away * away + 0.09) - 0.3)) * rest * rest), 0.0);
         return;
     }
     float along = clamp(vPlace.x / max(vShape.x, 1.0), -1.0, 1.0);

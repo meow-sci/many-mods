@@ -10,8 +10,33 @@
 layout(location = 0) out vec3 vPlace;       // along -1..1 (head at 1), across -1..1, brightness
 layout(location = 1) flat out vec2 vShape;  // half-length over half-width (-1 for the glare), how far it has cooled
 
-const float GLARE = 4.0;
+// Sync with GLARE in Spark.frag.
+const float GLARE = 7.0;
 const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
+
+// The middle of the hottest gas on the hull, in cells: before the shield of a capsule, along the belly of a launcher.
+vec3 Hottest(CraftDraw c)
+{
+    const int SAMPLES = 64;
+    vec3 box = vec3(c.size.xx, c.size.y), sum = vec3(0.0);
+    float weights = 0.0;
+    int count = emitters.length() / 2, each = max(count / SAMPLES, 1);
+    for (int i = 0; i < SAMPLES; ++i)
+    {
+        int index = (i * each) % count;
+        vec4 point = emitters[2 * index], surface = emitters[2 * index + 1];
+        if (point.w < 0.5)
+            continue;
+        vec4 p = vec4(point.xyz, 1.0);
+        vec3 at = vec3(dot(c.cellFromAsmbX, p), dot(c.cellFromAsmbY, p), dot(c.cellFromAsmbZ, p));
+        at += normalize(vec3(dot(c.cellFromAsmbX.xyz, surface.xyz), dot(c.cellFromAsmbY.xyz, surface.xyz), dot(c.cellFromAsmbZ.xyz, surface.xyz)));
+        float heat = textureLod(field, at / box, 0.0).z;
+        heat *= heat;
+        sum += at * heat * heat;
+        weights += heat * heat;
+    }
+    return weights > 1.0e-4 ? sum / weights : vec3(0.5 * c.size.xx, max(c.size.w - 2.0 * c.size.z, 0.0));
+}
 
 void main()
 {
@@ -24,13 +49,18 @@ void main()
     vec2 corner = corners[gl_VertexIndex % 6];
     if (c.cool.w > 0.0 && gl_InstanceIndex == 0)
     {
-        vec3 middle = vec3(0.5 * c.size.xx, max(c.size.w - c.size.z, 0.0));
-        middle += normalize(c.camera.xyz - middle) * c.size.z * 1.5;
+        vec3 middle = Hottest(c);
+        float w = (c.cellToClip * vec4(middle, 1.0)).w;
+        float tall = c.size.z * c.trail.y / max(w, 1.0e-6) * push.pixel.y;
+        // While the craft can be made out this is a soft shine round its hot side, which its own hull can hide. It
+        // gathers into a point of light as the craft shrinks to a few pixels.
+        float point = 1.0 - smoothstep(0.0015, 0.007, tall);
+        middle += normalize(c.camera.xyz - middle) * c.size.z * mix(1.0, 4.0, point);
         gl_Position = c.cellToClip * vec4(middle, 1.0);
         gl_Position.xy += corner * GLARE * c.cool.w * 2.0 * push.pixel * gl_Position.w;
-        // It takes over only once the craft itself can hardly be made out.
-        float tall = c.size.z * c.trail.y / max(gl_Position.w, 1.0e-6) * push.pixel.y;
-        vPlace = vec3(corner * GLARE, (1.0 - 1.0 / c.hot.w) * (1.0 - smoothstep(0.004, 0.022, tall)));
+        // Its brightest is held down: what is far above white shows as a flat disc with an edge, however soft it is.
+        float full = max(c.hot.r, max(c.hot.g, c.hot.b)), most = mix(0.8, 8.0, point * point);
+        vPlace = vec3(corner * GLARE, most / (most + full) * (1.0 - 1.0 / c.hot.w) * (1.0 - smoothstep(0.005, 0.022, tall)));
         vShape = vec2(-1.0, 0.0);
         return;
     }

@@ -42,7 +42,7 @@ recordings, is in [reference/reentry-footage.md](reference/reentry-footage.md).
 | Hull glow | The scene's surfaces inside the box, tinted where the hot layer presses on them | `Glow.frag` |
 | Streamers | Ribbons that leave the craft where the gas does, follow it round the craft and run far back along the trail | `Streamer.vert/.frag` |
 | Sparks | Burning specks shed from the hottest parts | `Spark.vert/.frag` |
-| Glare | A soft glow round a craft too small to make out | first instance of the sparks |
+| Glare | A soft shine round the hot side of a craft far away | first instance of the sparks |
 
 The flow is solved until it is steady and then left alone; everything that moves after that is noise carried along by
 the *phase*, a distance in body radii (5.2). So a craft that holds its attitude costs nothing to solve.
@@ -84,7 +84,10 @@ A glow that thins out to a pixel would be lost among the stars, while a real ent
 far. So the radiance is multiplied by `(1 + (d / start)^4)^(0.7 * strength / 4)`, at most 40, with `d` the distance in
 body radii at which a view of 60 degrees would show the craft this large (so a zoomed-in camera counts as a near one)
 and `start` 15. Streamers get longer by that boost to the power 0.8, their waves longer with them, and never thinner
-than a few pixels. From about 2% of the view's height down the glare comes in. It all follows the size in the view,
+than a few pixels. From about 2% of the view's height down the glare comes in (`Spark.vert`): round the middle of the
+hottest gas on the hull, falling off all the way from there, and hidden by the hull where that is in front. Its peak is
+held down while the craft can be made out, as anything far above white is a flat disc with an edge however soft its
+falloff; below about 0.7% of the height it gathers into a point of light. It all follows the size in the view,
 which changes smoothly, and never the size of the box, which changes in steps. Below 0.5 pixels the glow fades, and
 under 0.2 (`DetailPlanner.LeastPixels`) the craft has no box.
 

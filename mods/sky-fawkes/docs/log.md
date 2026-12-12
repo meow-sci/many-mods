@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (far-away glare)
+* **Update**: DESIGN.md 2.2: where the glare of a craft far away sits and why its peak is held down.
+
 ## 2026-12-12 (fewer, thicker streamers)
 * **Update**: DESIGN.md: streamers are few, wide where they leave the craft and narrow on their way back; three settings (amount, width, taper); 5.1's numbers, 9.1's costs. game-tests.md: `advanced-look` covers the three settings, `settings-fields` scrolls the LOOK tab, which no longer fits a 1080-pixel window.
 
