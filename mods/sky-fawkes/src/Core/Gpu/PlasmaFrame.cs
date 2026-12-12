@@ -22,6 +22,10 @@ public struct PlasmaFrame
     /// <summary>Half the craft's width across the flow, the wider way.</summary>
     public float MajorRadius;
 
+    /// <summary>1 for a craft as wide as it is thick across the flow, less for a long one seen side-on: the square root of
+    /// its thickness over its width. Its streamers are that much narrower, and that many more.</summary>
+    public readonly float Slenderness => MajorRadius > 0f && BodyRadius > 0f ? Math.Clamp(BodyRadius / MajorRadius, 0.3f, 1f) : 1f;
+
     /// <summary>How far the craft reaches upstream and downstream of its middle.</summary>
     public float FrontExtent, BackExtent;
 
@@ -50,6 +54,8 @@ public struct PlasmaFrame
     public float ShockBrightness = 1f;
     public float TrailBrightness = 1f;
     public float StreamerBrightness = 1f;
+    public float StreamerWidth = 1f;
+    public float StreamerTaper = 1f;
     public float SparkBrightness = 1f;
     public float SparkLength = 1f;
     public float SparkSize = 1f;

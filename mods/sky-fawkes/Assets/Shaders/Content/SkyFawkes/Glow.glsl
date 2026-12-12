@@ -19,6 +19,7 @@ struct CraftDraw
     vec4 cellFromAsmbY;
     vec4 cellFromAsmbZ;
     vec4 streamer;      // x longest in cells, y half-width at the root in cells, z brightness, w how much it hides of the scene
+    vec4 ribbon;        // x how much a streamer narrows on its way back: 0 not at all, 1 evenly; yzw unused
     vec4 spark;         // x shedding rate, y brightness, z length, w width
     vec4 hot;           // rgb radiance of gas and sparks fresh off the hull, w how much brighter the craft is drawn for being far away
     vec4 cool;          // rgb radiance they cool to, w half-width in pixels of the glare round a craft far away, 0 for none

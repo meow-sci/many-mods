@@ -120,6 +120,8 @@ public static class PlasmaLookSolver
         frame.TrailBrightness = Scale(settings.TrailBrightness, 0f, LookSettings.MaxMultiplier);
         frame.ShockBrightness = Scale(settings.ShockBrightness, 0f, LookSettings.MaxMultiplier);
         frame.StreamerBrightness = Scale(settings.StreamerBrightness, 0f, LookSettings.MaxMultiplier);
+        frame.StreamerWidth = Scale(settings.StreamerWidth, LookSettings.MinStreamerWidth, LookSettings.MaxStreamerWidth);
+        frame.StreamerTaper = Scale(settings.StreamerTaper, 0f, LookSettings.MaxStreamerTaper);
         frame.SparkBrightness = Scale(settings.SparkBrightness, 0f, LookSettings.MaxMultiplier);
         frame.SparkLength = Scale(settings.SparkLength, 0f, LookSettings.MaxMultiplier);
         frame.SparkSize = Scale(settings.SparkSize, 0f, LookSettings.MaxMultiplier);
@@ -206,6 +208,15 @@ public static class PlasmaLookSolver
         if (qualityCount <= 0) return 0;
         float scale = MathF.Max(1f, Setting(debris, LookSettings.MaxMultiplier));
         return (int)MathF.Min(LookTuning.MaxSparks, MathF.Ceiling(qualityCount * scale));
+    }
+
+    /// <summary>How many streamers to draw for a vehicle: the quality's count times the setting, more for a long craft
+    /// side-on (<see cref="PlasmaFrame.Slenderness"/>), at most one a path.</summary>
+    public static int StreamerSlots(int qualityCount, float setting, float slenderness = 1f)
+    {
+        if (qualityCount <= 0) return 0;
+        float scale = Scale(setting, LookSettings.MinStreamerCount, LookSettings.MaxStreamerCount);
+        return Math.Clamp((int)MathF.Round(qualityCount * scale / MathF.Max(slenderness, 0.1f)), 1, LookTuning.SurfacePoints);
     }
 
     private static float SmoothStep(float edge0, float edge1, float x)

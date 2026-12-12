@@ -8,7 +8,7 @@
 #include "Content/SkyFawkes/GlowBox.glsl"
 
 layout(location = 0) out vec4 vRibbon;      // across -1..1, along 0..1, brightness, own random number
-layout(location = 1) out vec3 vPlace;       // distance along the ribbon in body radii, second random number, its length in body radii
+layout(location = 1) out vec4 vPlace;       // distance along the ribbon in body radii, second random number, its length and its half-width in body radii
 
 const int SEGMENTS = 24;
 const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
@@ -40,7 +40,7 @@ void main()
 {
     CraftDraw c = crafts[push.craft];
     vRibbon = vec4(0.0);
-    vPlace = vec3(0.0);
+    vPlace = vec4(0.0);
     gl_Position = NOWHERE;
 
     uint first = uint(gl_InstanceIndex) * STREAM_POINTS;
@@ -81,7 +81,9 @@ void main()
     vec3 side = cross(along, toCamera);
     float sine = length(side) / distance_;
     side = sine > 1.0e-4 ? side / (sine * distance_) : vec3(1.0, 0.0, 0.0);
-    float halfWidth = c.streamer.y * mix(0.6, 2.4, pow(u, 0.6)) * mix(0.6, 1.5, fatness * fatness);
+    // Wide where it leaves the hull and narrower all the way back. It opens over the first of it, while it fades in:
+    // round the tight bend at the edge a wide ribbon would fold over itself.
+    float halfWidth = c.streamer.y * pow(1.0 - 0.9 * u, c.ribbon.x) * mix(0.7, 1.3, fatness) * mix(0.25, 1.0, smoothstep(0.0, 0.9, behind));
     vec4 clip = c.cellToClip * vec4(world, 1.0);
     // Never thinner than a pixel and a half, and wider still far away: thinner ones get dimmer instead, though less
     // than by their width, or the trail of a craft far away would be lost.
@@ -91,10 +93,12 @@ void main()
     world += side * across * max(halfWidth, leastWidth);
 
     // Gone where the camera is right beside one, or looks along one: a flat ribbon seen on its end is a jagged shard.
+    // Sooner in the bend at the edge, where it turns toward the camera and away again.
+    float straight = smoothstep(0.3, 1.5, behind);
     float near = c.hull.w > 0.5 ? 1.0 : smoothstep(0.12 * radius, 1.1 * radius, distance_) * smoothstep(1.5, 6.0, distance_ / halfWidth)
-        * smoothstep(0.04, 0.2, sine);
+        * smoothstep(mix(0.25, 0.04, straight), mix(0.6, 0.2, straight), sine);
     float brightness = root.w * c.streamer.z * mix(0.06, 1.8, chance * chance * chance) / max(sine, 0.5) * near * dim;
     gl_Position = c.cellToClip * vec4(world, 1.0);
     vRibbon = vec4(across, t, brightness, own);
-    vPlace = vec3(behind, other, reach / radius);
+    vPlace = vec4(behind, other, reach / radius, max(halfWidth, leastWidth) / radius);
 }

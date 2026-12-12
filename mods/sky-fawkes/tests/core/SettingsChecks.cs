@@ -55,9 +55,9 @@ public static class SettingsChecks
             "preview density default is in range");
 
         QualityProfile low = QualityProfile.For(PlasmaQuality.Low), medium = QualityProfile.For(PlasmaQuality.Medium), high = QualityProfile.For(PlasmaQuality.High);
-        checks.Check(low == new QualityProfile(64, 64, 0.4f, 48, 128, 1.6f, 64), "Low: boxes to 64 cells, 64 voxels, budget 0.4, 48 sparks, 128 streamers");
-        checks.Check(medium == new QualityProfile(96, 96, 2f, 96, 256, 1.2f, 128), "Medium: boxes to 96 cells, 96 voxels, budget 2, 96 sparks, 256 streamers");
-        checks.Check(high == new QualityProfile(128, 128, 6f, 192, 384, 1f, 192), "High: boxes to 128 cells, 128 voxels, budget 6, 192 sparks, 384 streamers");
+        checks.Check(low == new QualityProfile(64, 64, 0.4f, 48, 56, 1.6f, 64), "Low: boxes to 64 cells, 64 voxels, budget 0.4, 48 sparks, 56 streamers");
+        checks.Check(medium == new QualityProfile(96, 96, 2f, 96, 72, 1.2f, 128), "Medium: boxes to 96 cells, 96 voxels, budget 2, 96 sparks, 72 streamers");
+        checks.Check(high == new QualityProfile(128, 128, 6f, 192, 96, 1f, 192), "High: boxes to 128 cells, 128 voxels, budget 6, 192 sparks, 96 streamers");
         bool sound = true;
         foreach (QualityProfile q in new[] { low, medium, high })
         {
@@ -145,7 +145,8 @@ public static class SettingsChecks
         var s = new SkyFawkesSettings();
         checks.Check(s.Saturation == 1f && s.TrailBrightness == 1f && s.ShockBrightness == 1f && s.Streakiness == 1f && s.FlowSpeed == 1f
                      && s.LightStrength == 1f && s.SparkBrightness == 1f && s.SparkLength == 1f && s.SparkSize == 1f
-                     && s.StreamerLength == 1f && s.StreamerBrightness == 1f && s.FrontOpacity == 1f && s.TrailOpacity == 1f && s.AdvancedLookIsDefault,
+                     && s.StreamerLength == 1f && s.StreamerBrightness == 1f && s.FrontOpacity == 1f && s.TrailOpacity == 1f
+                     && s.StreamerCount == 1f && s.StreamerWidth == 1f && s.StreamerTaper == 1f && s.AdvancedLookIsDefault,
             "every advanced look setting defaults to 1, the calibrated look");
         checks.Check(s.Look == LookSettings.Default, "at the defaults the look the solver gets is LookSettings.Default");
 
@@ -154,29 +155,34 @@ public static class SettingsChecks
             Saturation = 5f, TrailBrightness = 12f, ShockBrightness = 19f, Streakiness = 3f, FlowSpeed = 7f,
             LightStrength = 11f, SparkBrightness = 40f, SparkLength = 10.5f, SparkSize = 100f,
             StreamerLength = 11f, StreamerBrightness = 12f, FrontOpacity = 13f, TrailOpacity = 14f,
+            StreamerCount = 15f, StreamerWidth = 16f, StreamerTaper = 17f,
         };
         high.Validate();
         checks.Check(high.Saturation == 3f && high.TrailBrightness == 10f && high.ShockBrightness == 10f && high.Streakiness == 2f
                      && high.FlowSpeed == 4f && high.LightStrength == 10f && high.SparkBrightness == 10f && high.SparkLength == 10f
                      && high.SparkSize == 10f && high.StreamerLength == 10f && high.StreamerBrightness == 10f
-                     && high.FrontOpacity == 5f && high.TrailOpacity == 5f,
-            "the maximums: saturation 3, streakiness 2, flow speed 4, the opacities 5, the rest 10");
+                     && high.FrontOpacity == 5f && high.TrailOpacity == 5f
+                     && high.StreamerCount == 4f && high.StreamerWidth == 4f && high.StreamerTaper == 4f,
+            "the maximums: saturation 3, streakiness 2, flow speed and the streamers' number, width and taper 4, the opacities 5, the rest 10");
         var low = new SkyFawkesSettings
         {
             Saturation = -1f, TrailBrightness = -1f, ShockBrightness = -1f, Streakiness = -1f, FlowSpeed = -2f,
             LightStrength = -1f, SparkBrightness = -1f, SparkLength = -1f, SparkSize = -1f,
             StreamerLength = -1f, StreamerBrightness = -1f, FrontOpacity = -1f, TrailOpacity = -1f,
+            StreamerCount = -1f, StreamerWidth = -1f, StreamerTaper = -1f,
         };
         low.Validate();
         checks.Check(low.Saturation == 0f && low.TrailBrightness == 0f && low.ShockBrightness == 0f && low.Streakiness == 0f
                      && low.FlowSpeed == 0f && low.LightStrength == 0f && low.SparkBrightness == 0f && low.SparkLength == 0f && low.SparkSize == 0f
-                     && low.StreamerLength == 0f && low.StreamerBrightness == 0f && low.FrontOpacity == 0f && low.TrailOpacity == 0f,
-            "the minimums: all 0");
+                     && low.StreamerLength == 0f && low.StreamerBrightness == 0f && low.FrontOpacity == 0f && low.TrailOpacity == 0f
+                     && low.StreamerCount == 0.25f && low.StreamerWidth == 0.25f && low.StreamerTaper == 0f,
+            "the minimums: the streamers' number and width 0.25, the rest 0");
         var bad = new SkyFawkesSettings
         {
             Saturation = float.NaN, TrailBrightness = float.PositiveInfinity, ShockBrightness = float.NaN, Streakiness = float.NegativeInfinity,
             FlowSpeed = float.NaN, LightStrength = float.NaN, SparkBrightness = float.NaN, SparkLength = float.NaN, SparkSize = float.NaN,
             StreamerLength = float.NaN, StreamerBrightness = float.NegativeInfinity, FrontOpacity = float.NaN, TrailOpacity = float.PositiveInfinity,
+            StreamerCount = float.NaN, StreamerWidth = float.PositiveInfinity, StreamerTaper = float.NaN,
         };
         bad.Validate();
         checks.Check(bad.AdvancedLookIsDefault, "non-finite advanced look values fall back to 1");
@@ -185,9 +191,10 @@ public static class SettingsChecks
         {
             Intensity = 2f, Saturation = 0.5f, TrailBrightness = 2f, ShockBrightness = 1.5f, Streakiness = 1.75f, FlowSpeed = 0.25f,
             LightStrength = 3f, SparkBrightness = 4f, SparkLength = 5f, SparkSize = 6f, StreamerLength = 7f, StreamerBrightness = 8f,
-            FrontOpacity = 4.5f, TrailOpacity = 0.5f,
+            FrontOpacity = 4.5f, TrailOpacity = 0.5f, StreamerCount = 0.5f, StreamerWidth = 1.25f, StreamerTaper = 3f,
         };
-        checks.Check(look.Look == new LookSettings(2f, 1f, 1f, 1f, 0.5f, 2f, 1.5f, 1.75f, 0.25f, 3f, 4f, 5f, 6f, 7f, 8f, 4.5f, 0.5f),
+        checks.Check(look.Look == new LookSettings(2f, 1f, 1f, 1f, 0.5f, 2f, 1.5f, 1.75f, 0.25f, 3f, 4f, 5f, 6f, 7f, 8f, 4.5f, 0.5f,
+                StreamerCount: 0.5f, StreamerWidth: 1.25f, StreamerTaper: 3f),
             "each setting goes to its own place in the look the solver gets");
         checks.Check(!look.AdvancedLookIsDefault, "a changed advanced look is not the default");
 
@@ -201,6 +208,7 @@ public static class SettingsChecks
                      x => x.FlowSpeed = 2f, x => x.LightStrength = 2f, x => x.SparkBrightness = 2f, x => x.SparkLength = 2f,
                      x => x.SparkSize = 2f, x => x.StreamerLength = 2f, x => x.StreamerBrightness = 2f,
                      x => x.FrontOpacity = 2f, x => x.TrailOpacity = 2f,
+                     x => x.StreamerCount = 2f, x => x.StreamerWidth = 2f, x => x.StreamerTaper = 2f,
                  })
         {
             var changed = new SkyFawkesSettings();

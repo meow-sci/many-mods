@@ -22,7 +22,7 @@ internal sealed unsafe partial class PlasmaRenderer
     private const float StreamerMinPixels = DetailPlanner.LeastPixels;
 
     private const float StreamerFullPixels = 60f;
-    private const int MinStreamers = 24;
+    private const int MinStreamers = 36;
 
     private const float SparkMinPixels = 12f;
     private const float SparkFullPixels = 60f;
@@ -240,7 +240,8 @@ internal sealed unsafe partial class PlasmaRenderer
             craft.Sparks = frame.SparkRate > 0f && frame.SparkBrightness > 0f && _sliceView == 0 ? Few(frame.SparkCount, 1, pixels, SparkMinPixels, SparkFullPixels) : 0;
             // The first of the sparks is the glare (Spark.vert).
             if (glare > 0f) craft.Sparks++;
-            float wider = MathF.Sqrt(MathF.Min(LookTuning.SurfacePoints / (float)Math.Max(craft.Streamers, 1), 6f));
+            float slender = frame.Slenderness;
+            float wider = MathF.Sqrt(MathF.Min(LookTuning.SurfacePoints / (Math.Max(craft.Streamers, 1) * slender), LookTuning.StreamerWidening));
 
             draws[_written] = new CraftDraw
             {
@@ -256,8 +257,9 @@ internal sealed unsafe partial class PlasmaRenderer
                 CellFromAsmbX = place.CellRow(place.AxisX),
                 CellFromAsmbY = place.CellRow(place.AxisY),
                 CellFromAsmbZ = place.CellRow(place.Flow),
-                Streamer = new Vector4(longest, LookTuning.StreamerWidth * radius * wider, LookTuning.StreamerGlow * NonNegative(frame.StreamerBrightness) * wider * far,
+                Streamer = new Vector4(longest, LookTuning.StreamerWidth * frame.StreamerWidth * radius * slender * wider, LookTuning.StreamerGlow * NonNegative(frame.StreamerBrightness) * MathF.Sqrt(slender) * wider * far,
                     LookTuning.StreamerDepth * NonNegative(frame.TrailOpacity)),
+                Ribbon = new Vector4(NonNegative(frame.StreamerTaper), 0f, 0f, 0f),
                 Spark = new Vector4(frame.SparkRate, LookTuning.SparkGlow * NonNegative(frame.SparkBrightness) * presence, frame.SparkLength, frame.SparkSize),
                 Hot = new Vector4(frame.ShockRadiance, boost),
                 Cool = new Vector4(frame.WakeRadiance, glare),

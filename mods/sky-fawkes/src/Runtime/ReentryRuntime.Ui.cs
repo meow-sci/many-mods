@@ -348,6 +348,7 @@ internal sealed partial class ReentryRuntime
         float streakiness = _settings.Streakiness, flowSpeed = _settings.FlowSpeed;
         float trail = _settings.TrailBrightness, light = _settings.LightStrength;
         float streamerBrightness = _settings.StreamerBrightness, streamerLength = _settings.StreamerLength;
+        float streamerCount = _settings.StreamerCount, streamerWidth = _settings.StreamerWidth, streamerTaper = _settings.StreamerTaper;
         float sparkBrightness = _settings.SparkBrightness, sparkLength = _settings.SparkLength, sparkSize = _settings.SparkSize;
         float frontOpacity = _settings.FrontOpacity, trailOpacity = _settings.TrailOpacity;
         float farGlow = _settings.FarGlow, farStart = _settings.FarStart;
@@ -384,6 +385,12 @@ internal sealed partial class ReentryRuntime
             "0 turns them off.");
         changed |= LookRow("Length", "StreamerLength", ref streamerLength, SkyFawkesSettings.MaxStreamerLength,
             "How far back the longest run.");
+        changed |= RangeRow("Amount", "StreamerCount", ref streamerCount, SkyFawkesSettings.MinStreamerCount, SkyFawkesSettings.MaxStreamerCount,
+            "How many there are. Fewer are thicker.");
+        changed |= RangeRow("Width", "StreamerWidth", ref streamerWidth, SkyFawkesSettings.MinStreamerWidth, SkyFawkesSettings.MaxStreamerWidth,
+            "How thick they leave the hull.");
+        changed |= LookRow("Taper", "StreamerTaper", ref streamerTaper, SkyFawkesSettings.MaxStreamerTaper,
+            "How much they narrow on their way back. 0 keeps their width.");
 
         ConsoleUi.Section("Sparks");
         changed |= LookRow("Brightness", "SparkBrightness", ref sparkBrightness, SkyFawkesSettings.MaxSparkBrightness,
@@ -401,6 +408,9 @@ internal sealed partial class ReentryRuntime
             _settings.Streakiness = streakiness;
             _settings.StreamerBrightness = streamerBrightness;
             _settings.StreamerLength = streamerLength;
+            _settings.StreamerCount = streamerCount;
+            _settings.StreamerWidth = streamerWidth;
+            _settings.StreamerTaper = streamerTaper;
             _settings.SparkBrightness = sparkBrightness;
             _settings.SparkLength = sparkLength;
             _settings.SparkSize = sparkSize;

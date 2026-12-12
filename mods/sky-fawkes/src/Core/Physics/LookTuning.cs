@@ -27,11 +27,22 @@ public readonly record struct LookSettings(
     float FrontOpacity = 1f,
     float TrailOpacity = 1f,
     float FarGlow = 1f,
-    float FarStart = LookSettings.DefaultFarStart)
+    float FarStart = LookSettings.DefaultFarStart,
+    float StreamerCount = 1f,
+    float StreamerWidth = 1f,
+    float StreamerTaper = 1f)
 {
     /// <summary>The most a plain multiplier among them can be: intensity, trail length, hull glow, debris, trail
     /// brightness, light strength and the three spark settings.</summary>
     public const float MaxMultiplier = 10f;
+
+    /// <summary>The number of streamers over the quality's own, their width at the root, and how much they narrow from
+    /// there: 0 not at all, 1 evenly, above 1 sooner.</summary>
+    public const float MinStreamerCount = 0.25f, MaxStreamerCount = 4f;
+
+    public const float MinStreamerWidth = 0.25f, MaxStreamerWidth = 4f;
+
+    public const float MaxStreamerTaper = 4f;
 
     /// <summary>0 is white at the same luminance, 1 the gas's own colour, above 1 more vivid than that.</summary>
     public const float MaxSaturation = 3f;
@@ -177,7 +188,7 @@ public static class LookTuning
     public const float TrailGlow = 0.18f;
 
     /// <summary>Radiance of a streamer's root over the shock layer's, and of a spark's head.</summary>
-    public const float StreamerGlow = 0.075f;
+    public const float StreamerGlow = 0.06f;
 
     public const float SparkGlow = 0.5f;
 
@@ -189,7 +200,11 @@ public static class LookTuning
     public const float StreamerDepth = 8f;
 
     /// <summary>Half-width of a streamer at its root over the body's radius, when all points shed one.</summary>
-    public const float StreamerWidth = 0.05f;
+    public const float StreamerWidth = 0.11f;
+
+    /// <summary>Most by which fewer streamers make up for it in width, squared: far away there are too few to fill the
+    /// trail, and they would turn into a blob.</summary>
+    public const float StreamerWidening = 12f;
 
     // Streaks.
 

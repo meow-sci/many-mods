@@ -67,6 +67,12 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   strands off something as small as a helmet would run out through its shock. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's ribbons to 0.55 of
   their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it. Outside a cabin a ribbon fades where the camera
   is beside it or looks along it: seen on its end it is a jagged shard.
+- **Few thick streamers, not many thin ones.** A ribbon is wide where it leaves the craft and narrows evenly to a tenth
+  at its end (`streamerTaper` is the power of that). It opens over the first 0.9 body radii, while it fades in: a ribbon
+  as wide as that folds over itself round the bend at the edge. With fewer of them each is wider and brighter by the
+  root of it, so that together they fill the same volume with the same light; the count setting keeps to that, the width
+  setting does not. A long craft side-on gets narrower ones and as many more (`PlasmaFrame.Slenderness`): its frontal
+  area says nothing of how thick it is. The strands within a ribbon are sized by the craft, not by the ribbon.
 - **Deep gas rolls off** toward `MOST_GLOW` instead of burning out, and keeps its hue.
 - **Glow and opacity are apart.** What the gas hides of the scene is a depth of its own (`clear`), so a trail can be made
   to cover clouds without getting brighter.
@@ -239,9 +245,9 @@ that a craft at the edge between two sizes does not switch back and forth. Out o
 
 | Quality | Largest N | Voxels | Budget (boxes of 96) | Sparks | Streamers | March step, most steps |
 | --- | --- | --- | --- | --- | --- | --- |
-| Low | 64 | 64 | 0.4 | 48 | 128 | 1.6 cells, 64 |
-| Medium | 96 | 96 | 2 | 96 | 256 | 1.2, 128 |
-| High | 128 | 128 | 6 | 192 | 384 | 1, 192 |
+| Low | 64 | 64 | 0.4 | 48 | 56 | 1.6 cells, 64 |
+| Medium | 96 | 96 | 2 | 96 | 72 | 1.2, 128 |
+| High | 128 | 128 | 6 | 192 | 96 | 1, 192 |
 
 **Where its gas comes from.** A new box takes over the gas of the craft's old box; a craft that just appeared takes it
 from the glowing craft whose box it lies in, so a piece that breaks off is at once inside the gas it was in; otherwise it
@@ -323,6 +329,8 @@ its camel-case name.
 | | Motion: Speed (`flowSpeed`) | 1 | 0 to 4 |
 | | Motion: Streaks (`streakiness`) | 1 | 0 to 2 |
 | | Streamers: Brightness, Length | 1 | 0 to 10 |
+| | Streamers: Amount (`streamerCount`), Width (`streamerWidth`) | 1 | 0.25 to 4; amount times the quality's number, at most 512 |
+| | Streamers: Taper (`streamerTaper`) | 1 | 0 to 4; 0 keeps the width |
 | | Sparks: Brightness, Length, Size | 1 | 0 to 10 |
 | GAS | Detail (`detail`) | 1 | 0.25 to 4; scales the cells a craft's size asks for |
 | | Speed (`solverSpeed`) | 1 | 0.25 to 2 |
@@ -471,8 +479,10 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
 
 - At 2.2 radii quality Low takes 0.10 and High 0.24. The whole frame (about 3 ms) grew by 0.04 to 0.23 ms with the
   plasma on, medians of two or three alternations; it drifts by about 0.2 by itself.
-- Streamers alone, `low` profile, 2.2 radii: the launcher 0.016, the capsule 0.039 (0.007 and 0.015 while they started
-  all over the lee side). Solving with their paths took 0.54 and 0.59 ms in that run.
+- Streamers alone, `low` profile, 2.2 radii, other games running: 0.05 for the launcher and the capsule alike, against
+  0.12 for as many as there were before and as even in width (settings switched back and forth in one run, medians of
+  four). The profiler's average is over 300 frames: wait it out after every switch. Solving with their paths took 0.54
+  and 0.59 ms in an earlier, quieter run.
 - Solving a box of 96 takes 0.66 ms a frame while it lasts, four or five seconds after a craft starts to glow, changes
   shape or turns far. Three pieces at once, just apart: 0.18 glow, 0.35 to 0.42 gas. The station: 0.12 to 0.18 settled.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600

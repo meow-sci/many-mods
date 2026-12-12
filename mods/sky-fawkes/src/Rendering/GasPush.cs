@@ -27,7 +27,7 @@ internal struct CraftDraw
     public float4x4 CellToClip;
     public Vector4 Camera, Layer, Wake, Hull, Size, Streak, Trail;
     public Vector4 CellFromAsmbX, CellFromAsmbY, CellFromAsmbZ;
-    public Vector4 Streamer, Spark, Hot, Cool;
+    public Vector4 Streamer, Ribbon, Spark, Hot, Cool;
 }
 
 /// <summary>Push constants of the draws. Sync with DrawPush in Content/SkyFawkes/Glow.glsl.</summary>

@@ -613,6 +613,18 @@ public static class PhysicsChecks
                      && tooFar.StreamerLength == LookSettings.MaxMultiplier * frame.StreamerLength
                      && Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerLength = 0f }).Frame.StreamerLength == 0f,
             "streamer length scales the streamers alone, held to 0..10");
+        (_, PlasmaFrame thick) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 2f, StreamerTaper = 3f });
+        (_, PlasmaFrame wild) = Solve(state, shape, stream, 2500, LookSettings.Default with { StreamerWidth = 0f, StreamerTaper = float.NaN });
+        checks.Check(frame.StreamerWidth == 1f && frame.StreamerTaper == 1f && thick.StreamerWidth == 2f && thick.StreamerTaper == 3f
+                     && wild.StreamerWidth == LookSettings.MinStreamerWidth && wild.StreamerTaper == 1f,
+            "the streamers' width and taper go to the frame, held to their ranges");
+        checks.Check(PlasmaLookSolver.StreamerSlots(72, 1f) == 72 && PlasmaLookSolver.StreamerSlots(72, 0.5f) == 36
+                     && PlasmaLookSolver.StreamerSlots(72, float.NaN) == 72 && PlasmaLookSolver.StreamerSlots(72, 1f, 0.5f) == 144
+                     && PlasmaLookSolver.StreamerSlots(96, 4f, 0.3f) == LookTuning.SurfacePoints && PlasmaLookSolver.StreamerSlots(0, 4f) == 0,
+            "streamers: the quality's number times the setting, more for a long craft side-on, at most one a path");
+        checks.Check(new PlasmaFrame { BodyRadius = 2f, MajorRadius = 2f }.Slenderness == 1f && new PlasmaFrame { BodyRadius = 1f, MajorRadius = 2f }.Slenderness == 0.5f
+                     && new PlasmaFrame { BodyRadius = 1f, MajorRadius = 100f }.Slenderness == 0.3f && new PlasmaFrame().Slenderness == 1f,
+            "slenderness: 1 for a round craft, less for a long one, never under 0.3");
 
         float contrast = frame.StreakContrast;
         checks.Check(Solve(state, shape, stream, 2500, LookSettings.Default with { Streakiness = 0f }).Frame.StreakContrast == 0f

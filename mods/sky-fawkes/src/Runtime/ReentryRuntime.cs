@@ -318,11 +318,11 @@ internal sealed partial class ReentryRuntime : IDisposable
             FlowDirection = effect.Flow,
             Phase = effect.Phase,
             SparkCount = PlasmaLookSolver.SparkSlots(quality.SparkCount, _settings.Debris),
-            StreamerCount = quality.StreamerCount,
             Seed = effect.Seed,
         };
         LookSettings look = _settings.Look;
         PlasmaLook result = PlasmaLookSolver.Solve(in state, entry.Model, in shape, in stream, effect.WallTemperature, in look, ref frame);
+        frame.StreamerCount = PlasmaLookSolver.StreamerSlots(quality.StreamerCount, _settings.StreamerCount, frame.Slenderness);
         effect.AdvancePhase(result.ScrollRate, animationDt);
 
         bool submitted = false;
@@ -450,6 +450,7 @@ internal sealed partial class ReentryRuntime : IDisposable
             + f.WakeRadiance.X + f.WakeRadiance.Y + f.WakeRadiance.Z
             + f.HullRadiance.X + f.HullRadiance.Y + f.HullRadiance.Z
             + f.Raggedness + f.StreakContrast + f.SparkRate + f.ShockBrightness + f.TrailBrightness + f.StreamerBrightness
+            + f.StreamerWidth + f.StreamerTaper
             + f.SparkBrightness + f.SparkLength + f.SparkSize + f.FrontOpacity + f.TrailOpacity + f.FarGlow + f.FarStart;
         // A sum of finite floats can overflow only for absurd magnitudes, which are rejected as well.
         return float.IsFinite(sum);

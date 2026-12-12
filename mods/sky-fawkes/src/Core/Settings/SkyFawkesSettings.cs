@@ -32,7 +32,7 @@ public enum PreviewFlow
 /// <param name="VoxelCells">Voxels along the longest side of a craft with a large box.</param>
 /// <param name="Budget">Cost of all boxes that may be solved together, in boxes of 96 cells (<c>DetailPlanner.Cost</c>).</param>
 /// <param name="SparkCount">Sparks drawn per vehicle and view, at most.</param>
-/// <param name="StreamerCount">Streamers drawn per vehicle and view, at most; with fewer, each is wider.</param>
+/// <param name="StreamerCount">Streamers drawn per vehicle and view, at a count setting of 1; with fewer, each is wider.</param>
 /// <param name="StepCells">Length of one step of the march, in cells.</param>
 /// <param name="MaxSteps">Most steps of one ray through the box, and as many again through the trail.</param>
 public readonly record struct QualityProfile(int MaxCells, int VoxelCells, float Budget, int SparkCount, int StreamerCount,
@@ -40,9 +40,9 @@ public readonly record struct QualityProfile(int MaxCells, int VoxelCells, float
 {
     public static QualityProfile For(PlasmaQuality quality) => quality switch
     {
-        PlasmaQuality.Low => new QualityProfile(64, 64, 0.4f, 48, 128, 1.6f, 64),
-        PlasmaQuality.High => new QualityProfile(128, 128, 6f, 192, 384, 1f, 192),
-        _ => new QualityProfile(96, 96, 2f, 96, 256, 1.2f, 128),
+        PlasmaQuality.Low => new QualityProfile(64, 64, 0.4f, 48, 56, 1.6f, 64),
+        PlasmaQuality.High => new QualityProfile(128, 128, 6f, 192, 96, 1f, 192),
+        _ => new QualityProfile(96, 96, 2f, 96, 72, 1.2f, 128),
     };
 }
 
@@ -65,6 +65,11 @@ public sealed class SkyFawkesSettings
     public const float MaxShockBrightness = MaxLookMultiplier;
     public const float MaxStreamerLength = MaxLookMultiplier;
     public const float MaxStreamerBrightness = MaxLookMultiplier;
+    public const float MinStreamerCount = LookSettings.MinStreamerCount;
+    public const float MaxStreamerCount = LookSettings.MaxStreamerCount;
+    public const float MinStreamerWidth = LookSettings.MinStreamerWidth;
+    public const float MaxStreamerWidth = LookSettings.MaxStreamerWidth;
+    public const float MaxStreamerTaper = LookSettings.MaxStreamerTaper;
     public const float MinDetail = 0.25f;
     public const float MaxDetail = 4f;
     public const float MinSolverSpeed = 0.25f;
@@ -141,6 +146,16 @@ public sealed class SkyFawkesSettings
     /// <summary>Brightness of the streamers, 0..10; 0 draws none.</summary>
     public float StreamerBrightness { get; set; } = DefaultAdvancedLook;
 
+    /// <summary>How many streamers there are, 0.25..4 of the quality's own number. Fewer are wider: together they fill
+    /// about the same volume.</summary>
+    public float StreamerCount { get; set; } = DefaultAdvancedLook;
+
+    /// <summary>How wide the streamers are where they leave the hull, 0.25..4.</summary>
+    public float StreamerWidth { get; set; } = DefaultAdvancedLook;
+
+    /// <summary>How much the streamers narrow on their way back, 0..4: 0 keeps their width, 1 narrows them evenly.</summary>
+    public float StreamerTaper { get; set; } = DefaultAdvancedLook;
+
     /// <summary>Brightness of the debris streaks, 0..10.</summary>
     public float SparkBrightness { get; set; } = DefaultAdvancedLook;
 
@@ -214,7 +229,7 @@ public sealed class SkyFawkesSettings
     [JsonIgnore]
     public LookSettings Look => new(Intensity, TrailLength, HullGlow, Debris, Saturation, TrailBrightness, ShockBrightness,
         Streakiness, FlowSpeed, LightStrength, SparkBrightness, SparkLength, SparkSize, StreamerLength, StreamerBrightness,
-        FrontOpacity, TrailOpacity, FarGlow, FarStart);
+        FrontOpacity, TrailOpacity, FarGlow, FarStart, StreamerCount, StreamerWidth, StreamerTaper);
 
     /// <summary>True when every advanced look setting is at its default.</summary>
     [JsonIgnore]
@@ -224,7 +239,8 @@ public sealed class SkyFawkesSettings
         && Same(SparkBrightness, DefaultAdvancedLook) && Same(SparkLength, DefaultAdvancedLook) && Same(SparkSize, DefaultAdvancedLook)
         && Same(FrontOpacity, DefaultAdvancedLook) && Same(TrailOpacity, DefaultAdvancedLook)
         && Same(FarGlow, DefaultAdvancedLook) && Same(FarStart, DefaultFarStart)
-        && Same(StreamerLength, DefaultAdvancedLook) && Same(StreamerBrightness, DefaultAdvancedLook);
+        && Same(StreamerLength, DefaultAdvancedLook) && Same(StreamerBrightness, DefaultAdvancedLook)
+        && Same(StreamerCount, DefaultAdvancedLook) && Same(StreamerWidth, DefaultAdvancedLook) && Same(StreamerTaper, DefaultAdvancedLook);
 
     /// <summary>Clamps every value into range; NaN and infinities fall back to the default, unknown enum
     /// values to their default.</summary>
@@ -239,6 +255,9 @@ public sealed class SkyFawkesSettings
         ShockBrightness = Clamp(ShockBrightness, 0f, MaxShockBrightness, DefaultAdvancedLook);
         StreamerLength = Clamp(StreamerLength, 0f, MaxStreamerLength, DefaultAdvancedLook);
         StreamerBrightness = Clamp(StreamerBrightness, 0f, MaxStreamerBrightness, DefaultAdvancedLook);
+        StreamerCount = Clamp(StreamerCount, MinStreamerCount, MaxStreamerCount, DefaultAdvancedLook);
+        StreamerWidth = Clamp(StreamerWidth, MinStreamerWidth, MaxStreamerWidth, DefaultAdvancedLook);
+        StreamerTaper = Clamp(StreamerTaper, 0f, MaxStreamerTaper, DefaultAdvancedLook);
         Detail = Clamp(Detail, MinDetail, MaxDetail, DefaultAdvancedLook);
         SolverSpeed = Clamp(SolverSpeed, MinSolverSpeed, MaxSolverSpeed, DefaultAdvancedLook);
         if (SliceView is < 0 or > 2) SliceView = 0;
@@ -271,6 +290,9 @@ public sealed class SkyFawkesSettings
         ShockBrightness = DefaultAdvancedLook;
         StreamerLength = DefaultAdvancedLook;
         StreamerBrightness = DefaultAdvancedLook;
+        StreamerCount = DefaultAdvancedLook;
+        StreamerWidth = DefaultAdvancedLook;
+        StreamerTaper = DefaultAdvancedLook;
         Streakiness = DefaultAdvancedLook;
         FlowSpeed = DefaultAdvancedLook;
         LightStrength = DefaultAdvancedLook;
@@ -297,6 +319,9 @@ public sealed class SkyFawkesSettings
         ShockBrightness = other.ShockBrightness;
         StreamerLength = other.StreamerLength;
         StreamerBrightness = other.StreamerBrightness;
+        StreamerCount = other.StreamerCount;
+        StreamerWidth = other.StreamerWidth;
+        StreamerTaper = other.StreamerTaper;
         Detail = other.Detail;
         SolverSpeed = other.SolverSpeed;
         AlwaysSolve = other.AlwaysSolve;
@@ -342,6 +367,9 @@ public sealed class SkyFawkesSettings
             && Same(ShockBrightness, other.ShockBrightness)
             && Same(StreamerLength, other.StreamerLength)
             && Same(StreamerBrightness, other.StreamerBrightness)
+            && Same(StreamerCount, other.StreamerCount)
+            && Same(StreamerWidth, other.StreamerWidth)
+            && Same(StreamerTaper, other.StreamerTaper)
             && Same(Detail, other.Detail)
             && Same(SolverSpeed, other.SolverSpeed)
             && Same(Streakiness, other.Streakiness)

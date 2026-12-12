@@ -6,7 +6,7 @@
 #include "Content/SkyFawkes/Glow.glsl"
 
 layout(location = 0) centroid in vec4 vRibbon;
-layout(location = 1) centroid in vec3 vPlace;
+layout(location = 1) centroid in vec4 vPlace;
 layout(location = 0) out vec4 outColor;
 
 void main()
@@ -20,7 +20,8 @@ void main()
 
     float own = vRibbon.w, along = vPlace.x - c.camera.w * mix(0.95, 1.05, own);
     // Each ribbon has its own speed, so its pattern repeats at its own phase: the block is read at whole repeats only.
-    vec4 n = texture(noiseBlock, vec3(across * 0.07 + own * 3.0, vPlace.y * 5.0, along * (9.0 / 256.0)));
+    // The strands are as fine in a wide ribbon as in a narrow one, and it loses the outer ones as it narrows.
+    vec4 n = texture(noiseBlock, vec3(across * vPlace.w * 0.45 + own * 3.0, vPlace.y * 5.0, along * (9.0 / 256.0)));
     float filament = 1.0 - abs(2.0 * n.g - 1.0);
     float pattern = mix(1.0, smoothstep(0.2, 0.75, filament * 0.6 + n.r * 0.5) * 1.9, c.streak.x * smoothstep(0.0, 0.12, t));
     // It frays toward its end.
