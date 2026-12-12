@@ -83,6 +83,14 @@ internal sealed class SliceTimeline
         return stamp == 0 ? double.NaN : (stamp - _stamps[(int)SliceMark.Requested]) * 1000d / Stopwatch.Frequency;
     }
 
+    /// <summary>The steps of the kept cuts that were reached in a span of time.</summary>
+    internal static IEnumerable<string> Between(long from, long to)
+    {
+        foreach (var timeline in Latest())
+            for (int i = 0; i < (int)SliceMark.Count; i++)
+                if (Interlocked.Read(ref timeline._stamps[i]) is var stamp && stamp >= from && stamp < to) yield return ((SliceMark)i).ToString();
+    }
+
     /// <summary>Settled updates between the start of the copy and a step.</summary>
     internal int Frame(SliceMark mark) => Volatile.Read(ref _frames[(int)mark]);
 

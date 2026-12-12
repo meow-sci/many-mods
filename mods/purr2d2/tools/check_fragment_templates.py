@@ -80,7 +80,7 @@ for source in ['src/Rendering/FragmentTemplateLoader.cs', 'src/Rendering/Fragmen
                'tests/slices/SliceShapes.cs', 'tests/slices/SliceSample.cs',
                'src/Slicing/QuietSliceQuiescence.cs', 'tests/QuietSliceHooksChecks.cs',
                'src/Core/SaberLimits.cs', 'src/Core/SliceResourceLimits.cs',
-               'src/Core/DebugTimings.cs', 'src/Slicing/SliceDiagnosticCounters.cs', 'src/Slicing/SliceFrameDiagnostics.cs',
+               'src/Core/DebugTimings.cs', 'src/Core/FrameRecorder.cs', 'src/Slicing/SliceDiagnosticCounters.cs', 'src/Slicing/SliceFrameDiagnostics.cs',
                'src/Slicing/SliceWorkerDiagnostics.cs', 'src/Runtime/SliceWorkerHooks.cs',
                'src/Slicing/SliceCommitTimings.cs', 'src/Runtime/GameHooks.cs',
                'tests/SliceDiagnosticsChecks.cs', 'tests/FrameHooksChecks.cs', 'tests/FrameHooksHostStubs.cs',

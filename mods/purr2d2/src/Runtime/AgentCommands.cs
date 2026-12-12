@@ -22,6 +22,42 @@ internal static class AgentCommands
     private static readonly List<ClutterForceTarget> ListedClutter = [];
     private static readonly AgentViewOwner ViewOwner = new();
 
+    [AgentCommand("purr2d2.frames",
+        Summary = "Records how long every frame takes, to find hitches: start, play, then read. Returns the number of frames, the median, 99th percentile and longest in ms, how many were over 'over' ms longer than the median, allocations, collections and their pause, the whole main thread's and all threads', and the longest frames with what was in them: the parts of the game's and the mod's update, compilation, pause, allocations, and the steps of cuts reached in them (of the last 32 cuts).",
+        Params = ["start:bool - start a new recording (up to 16,384 frames)", "over:number - ms over the median that count as a hitch (default 4)", "max:int - longest frames to return (default 12)"])]
+    internal static string Frames(string parameters)
+    {
+        var args = Parse(parameters);
+        if (Bool(args, "start", false)) { FrameRecorder.Start(); return new JsonObject { ["recording"] = true }.ToJsonString(); }
+        var frames = FrameRecorder.Stop().ToArray();
+        FrameRecorder.Clear();
+        if (frames.Length == 0) return new JsonObject { ["frames"] = 0 }.ToJsonString();
+        static double Ms(long ticks) => Math.Round(ticks * 1000d / System.Diagnostics.Stopwatch.Frequency, 2);
+        var lengths = frames.Select(f => f.End - f.Start).Order().ToArray();
+        double median = Ms(lengths[lengths.Length / 2]), over = args["over"]?.GetValue<double>() ?? 4;
+        var longest = new JsonArray();
+        foreach (var frame in frames.OrderByDescending(f => f.End - f.Start).Take((int)(args["max"]?.GetValue<double>() ?? 12)))
+        {
+            var steps = new JsonObject();
+            for (int i = 0; i < (int)FrameStep.Count; i++) steps[JsonNamingPolicy.CamelCase.ConvertName(((FrameStep)i).ToString())] = Ms(frame.Steps[i]);
+            longest.Add(new JsonObject
+            {
+                ["at"] = Math.Round(Ms(frame.Start - frames[0].Start) / 1000, 2), ["ms"] = Ms(frame.End - frame.Start), ["steps"] = steps,
+                ["jitMs"] = Math.Round(frame.Jit / 1e4, 2), ["pauseMs"] = Math.Round(frame.Pause / 1e4, 2), ["collections"] = frame.Collections,
+                ["mainKb"] = frame.AllocatedHere / 1024, ["allKb"] = frame.Allocated / 1024,
+                ["cuts"] = string.Join(", ", SliceTimeline.Between(frame.Start, frame.End)),
+            });
+        }
+        return new JsonObject
+        {
+            ["frames"] = frames.Length, ["seconds"] = Math.Round(Ms(frames[^1].End - frames[0].Start) / 1000, 1), ["medianMs"] = median,
+            ["p99Ms"] = Ms(lengths[(int)(lengths.Length * .99)]), ["maxMs"] = Ms(lengths[^1]), ["hitches"] = lengths.Count(l => Ms(l) > median + over),
+            ["settledMaxMs"] = Ms(frames.Max(f => f.Steps[(int)FrameStep.Settled])), ["collections"] = frames.Sum(f => f.Collections),
+            ["pauseMs"] = Math.Round(frames.Sum(f => f.Pause) / 1e4, 1), ["mainMb"] = Math.Round(frames.Sum(f => f.AllocatedHere) / 1048576d, 2),
+            ["allMb"] = Math.Round(frames.Sum(f => f.Allocated) / 1048576d, 2), ["longest"] = longest,
+        }.ToJsonString();
+    }
+
     [AgentCommand("purr2d2.pieces",
         Summary = "What sliced pieces take on disk (saves with a piece file, files left by older versions, bytes), the setting that saves them, how many pieces the last loaded save needed, read from disk and went without, how many kittens have saber choices, and the last message of the settings window's Saved Games section.",
         Params = ["save:bool - set 'Save sliced pieces' first", "delete:bool - delete every saved piece first, as the window's button does",

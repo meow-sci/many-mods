@@ -5,6 +5,7 @@ using Brutal.GlfwApi;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
+using Purr2D2.Core;
 using Purr2D2.Cutting;
 using Purr2D2.Slicing;
 using RenderCore.Input;
@@ -150,8 +151,10 @@ internal static class GameHooks
 
     private static void SettledUpdate(double dtPlayer)
     {
+        FrameRecorder.NextFrame();
+        long entered = FrameRecorder.Enter();
         try { Runtime?.BeforePhysics(dtPlayer); }
-        finally { SliceFrameDiagnostics.HookReturned(); }
+        finally { FrameRecorder.Leave(FrameStep.Settled, entered); SliceFrameDiagnostics.HookReturned(); }
     }
     private static void Frame(double dtPlayer)
     {
@@ -160,6 +163,7 @@ internal static class GameHooks
     }
     private static void WaitVehicleSolver(JobScheduler scheduler)
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         bool pending = SliceWorkerDiagnostics.HasPending;
         long waitStart = Purr2D2.Core.DebugTimings.Enabled && pending ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
@@ -169,25 +173,28 @@ internal static class GameHooks
             if (pending) SliceFrameDiagnostics.WorkerJoined(waitStart,
                 waitStart != 0 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0);
         }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehicleWait, start); }
+        finally { FrameRecorder.Leave(FrameStep.VehicleWait, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehicleWait, start); }
     }
     private static void FlushDirtyDerived()
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         try { PartTree.FlushDirtyDerived(); }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.DirtyDerived, start); }
+        finally { FrameRecorder.Leave(FrameStep.DirtyDerived, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.DirtyDerived, start); }
     }
     private static void FlushDirtyResources()
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         try { _flushDirtyResources(); }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.ResourceFlush, start); }
+        finally { FrameRecorder.Leave(FrameStep.ResourceFlush, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.ResourceFlush, start); }
     }
     private static void PrepareAndDispatchVehicles(double dtPlayer, SimStep simStep)
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         try { Universe.ExecuteNextVehicleSolvers(dtPlayer, simStep); }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehiclePreparationAndDispatch, start); }
+        finally { FrameRecorder.Leave(FrameStep.VehicleDispatch, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehiclePreparationAndDispatch, start); }
     }
     private static void Overlay() { if (Program.DrawUI) Runtime?.DrawSliceOverlay(); }
     // Main-window game callbacks precede the backend's independent subscription.
