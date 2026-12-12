@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Numerics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
+using KSA;
+using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.PebblesLib;
 
@@ -15,30 +18,13 @@ public sealed partial class WorkshopEditor : IDisposable
     private WorkshopPreview _preview = new();
     private Action<ObjectRecipe>? _done;
     private ClutterAssets? _assets;
-    private bool _restoreInspectorScroll;
-    private bool _refreshRequested, _stale = true, _restoreWindow, _releaseRequested;
+    private bool _refreshRequested, _stale = true, _releaseRequested;
     private int _width = 600, _height = 400;
     private string _message = "";
     private ObjectRecipe? _numericBefore;
     private readonly ImInputString _name = new(128);
     private string _nameId = "";
 
-    public WorkshopState State
-    {
-        get => RecipeCopy.Clone(_state);
-        set
-        {
-            CancelGesture();
-            _state = RecipeCopy.Clone(value ?? new WorkshopState());
-            _history.Clear(); _numericBefore = null; _refreshRequested = false;
-            _stale = true; _restoreWindow = true; _restoreInspectorScroll = true; _nameId = "";
-        }
-    }
-    private bool Header(string label)
-    {
-        ImGui.SetNextItemOpen(_state.Sections.GetValueOrDefault(label), ImGuiCond.Always);
-        bool open = ImGui.CollapsingHeader(label); _state.Sections[label] = open; return open;
-    }
     public bool IsOpen => _state.IsOpen;
     public void RebindCompletion(Action<ObjectRecipe> done) => _done = done;
     public void SetCompletion(Action<ObjectRecipe>? done) => _done = done;
@@ -63,7 +49,7 @@ public sealed partial class WorkshopEditor : IDisposable
                 _refreshRequested = false;
                 _preview.Refresh(_state.Object, _assets, _state.PreviewLod);
                 RefreshHullSources();
-                _stale = false;
+                _stale = false; _message = "";
                 if (_frameAfterRefresh) { FrameMesh(); _frameAfterRefresh = false; }
             }
             if (!_stale) _preview.Render(_state.View, _width, _height);
@@ -71,84 +57,84 @@ public sealed partial class WorkshopEditor : IDisposable
         catch (Exception ex) { _stale = true; _message = "Preview: " + ex.Message; Console.WriteLine("pebbles: " + _message); }
     }
 
+    private const string Id = "pebbles-workshop";
+    private static readonly string[] ToolNames = { "MOVE", "ROTATE", "RESIZE" };
+
     public void Draw(ClutterAssets assets)
     {
         _assets = assets;
         if (!IsOpen) return;
-        if (_restoreWindow)
-        {
-            ImGui.SetNextWindowSize(new float2(_state.Width, _state.Height), ImGuiCond.Always);
-            if (_state.WindowX >= 0) ImGui.SetNextWindowPos(new float2(_state.WindowX, _state.WindowY), ImGuiCond.Always);
-            _restoreWindow = false;
-        }
-        else ImGui.SetNextWindowSize(new float2(1000, 720), ImGuiCond.FirstUseEver);
-        ImGui.SetNextWindowSizeConstraints(new float2(560, 450), new float2(float.MaxValue, float.MaxValue));
         bool open = true;
-        bool shown = ImGui.Begin("Pebbles — Collider Workshop###pebbles-workshop"u8, ref open);
+        ConsoleUi.PlaceFirstUse(0.5f, 0.5f, new float2(0.5f, 0.5f));
+        if (!ConsoleStyle.BeginWindow(Id, "COLLIDER WORKSHOP", SubmodWindow.Signature, ref open, ConsoleUi.InitialSize(76f, 50f), SubmodWindow.Flags)) return;
         try
         {
-            var windowSize = ImGui.GetWindowSize(); var windowPosition = ImGui.GetWindowPos();
-            _state.Width = windowSize.X; _state.Height = windowSize.Y;
-            _state.WindowX = windowPosition.X; _state.WindowY = windowPosition.Y;
-            if (shown)
+            ConsoleStyle.PushWidgetStyle();
+            try { Body(); }
+            finally
             {
-                Toolbar();
-                float available = ImGui.GetContentRegionAvail().X;
-                bool wide = available >= 780;
-                ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6, 6));
-                try
-                {
-                    if (wide && ImGui.BeginTable("##workshop-layout"u8, 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX))
-                    {
-                        try
-                        {
-                            ImGui.TableSetupColumn("Preview"u8, ImGuiTableColumnFlags.WidthStretch, 2);
-                            ImGui.TableSetupColumn("Inspector"u8, ImGuiTableColumnFlags.WidthStretch, 1);
-                            ImGui.TableNextRow(); ImGui.TableNextColumn(); Canvas(Math.Max(240, ImGui.GetContentRegionAvail().Y - 95));
-                            ImGui.TableNextColumn(); Inspector();
-                        }
-                        finally { ImGui.EndTable(); }
-                    }
-                    else { Canvas(Math.Clamp(ImGui.GetContentRegionAvail().Y * .55f, 180, 450)); Inspector(); }
-                }
-                finally { ImGui.PopStyleVar(); }
-                Footer();
+                ConsoleStyle.EndBody();
+                ConsoleStyle.PopWidgetStyle();
             }
+            Footer();
         }
-        finally { ImGui.End(); }
+        finally { ConsoleStyle.EndWindow(); }
         if (!open) Close(false);
+    }
+
+    /// <summary>The tools and the view on the left, what can be changed on the right. A narrow window puts the second
+    /// under the first.</summary>
+    private void Body()
+    {
+        var layout = ConsoleStyle.CurrentLayout;
+        float pad = ConsoleStyle.ContentPaddingPx, em = ImGui.GetFontSize();
+        var origin = layout.BodyPos + new float2(pad);
+        var size = layout.BodySize - new float2(pad * 2f);
+        bool wide = size.X >= 52f * em;
+        float inspector = MathF.Min(30f * em, size.X * 0.45f);
+        var view = wide ? new float2(size.X - inspector - pad * 2f, size.Y) : new float2(size.X, size.Y * 0.55f);
+
+        ConsoleStyle.BeginBody(Id + "-view", origin, view, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        Toolbar();
+        ConsoleUi.Gap();
+        Canvas(MathF.Max(1f, view.Y - (ImGui.GetCursorScreenPos().Y - origin.Y)));
+        ConsoleStyle.EndBody();
+
+        var place = wide ? new float2(view.X + pad * 2f, 0f) : new float2(0f, view.Y + pad * 2f);
+        ConsoleStyle.BeginBody(Id + "-inspector", origin + place, size - place);
+        Inspector();
+        ConsoleUi.Gap();
+        ConsoleStyle.EndBody();
     }
 
     private void Toolbar()
     {
-        foreach (var tool in Enum.GetValues<WorkshopTool>())
-        {
-            if (tool != WorkshopTool.Move) ImGui.SameLine(0, 8);
-            if (ImGui.RadioButton(tool.ToString(), _state.Tool == tool)) { CancelGesture(); _state.Tool = tool; }
-        }
-        ImGui.SameLine(0, 16); bool local = _state.LocalAxes;
-        if (ImGui.Checkbox("Local axes"u8, ref local)) _state.LocalAxes = local;
-        ImGui.SameLine(0, 8); bool snap = _state.Snap;
-        if (ImGui.Checkbox("Snap"u8, ref snap)) _state.Snap = snap;
-        if (ImGui.Button(" Frame mesh "u8)) FrameMesh();
-        ImGui.SameLine(0, 8); if (ImGui.Button(" Refresh preview "u8)) _refreshRequested = true;
-        ImGui.SameLine(0, 8); ImGui.BeginDisabled(!_history.CanUndo);
-        if (ImGui.Button(" Undo "u8)) { CancelGesture(); _state.Object = _history.Undo(_state.Object); _refreshRequested = true; _nameId = ""; }
-        ImGui.EndDisabled(); ImGui.SameLine(0, 8); ImGui.BeginDisabled(!_history.CanRedo);
-        if (ImGui.Button(" Redo "u8)) { CancelGesture(); _state.Object = _history.Redo(_state.Object); _refreshRequested = true; _nameId = ""; }
-        ImGui.EndDisabled();
+        int tool = (int)_state.Tool;
+        if (ConsoleUi.Tabs(Id + "-tools", ToolNames, ref tool)) { CancelGesture(); _state.Tool = (WorkshopTool)tool; }
+        float column = ConsoleUi.ButtonColumn(4);
+        if (ConsoleUi.Button("SHOW ALL", column, id: Id + "-frame", tip: "Moves the view back so the whole mesh fits.")) FrameMesh();
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("RELOAD", column, _stale ? ConsoleButton.Primary : ConsoleButton.Normal, Id + "-reload", tip: "Loads the mesh again.")) _refreshRequested = true;
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("UNDO", column, id: Id + "-undo", enabled: _history.CanUndo))
+        { CancelGesture(); _state.Object = _history.Undo(_state.Object); _refreshRequested = true; _nameId = ""; }
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("REDO", column, id: Id + "-redo", enabled: _history.CanRedo))
+        { CancelGesture(); _state.Object = _history.Redo(_state.Object); _refreshRequested = true; _nameId = ""; }
     }
 
     private void Footer()
     {
-        ImGui.Spacing();
-        ImGui.TextDisabled("Left: select / drag handles · right: orbit · middle: pan · wheel: zoom"u8);
-        if (_stale) ImGui.TextDisabled("Preview needs refreshing."u8);
-        else if (!_preview.IsReady) ImGui.TextWrapped(_preview.Status);
-        if (_message.Length > 0) ImGui.TextWrapped(_message);
-        if (ImGui.Button(" Done — keep in authoring form "u8)) Close(true);
-        ImGui.SameLine(0, 8); if (ImGui.Button(" Cancel "u8)) Close(false);
-        ImGui.SameLine(0, 12); ImGui.TextDisabled("Apply the main form to change the planet."u8);
+        ConsoleStyle.BeginFooter();
+        if (_message.Length > 0) ConsoleStyle.FooterWarning(_message);
+        else ConsoleStyle.FooterStatus(_stale ? "Reload to see the mesh" : !_preview.IsReady ? _preview.Status
+            : "Left: select and drag   Right: turn   Middle: pan   Wheel: zoom", pending: false);
+        float cancel = ConsoleWidgets.ButtonWidth("CANCEL"), keep = ConsoleWidgets.ButtonWidth("KEEP COLLIDERS");
+        ConsoleStyle.FooterRightAlign(cancel + keep + ImGui.GetStyle().ItemSpacing.X);
+        if (ConsoleUi.Button("CANCEL", cancel, id: Id + "-cancel")) Close(false);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("KEEP COLLIDERS", keep, ConsoleButton.Primary, Id + "-keep", tip: "The planet changes when you apply on the Pebbles page.")) Close(true);
+        ConsoleStyle.EndFooter();
     }
 
     private void Close(bool accept)
@@ -156,7 +142,7 @@ public sealed partial class WorkshopEditor : IDisposable
         CancelGesture();
         if (accept)
         {
-            if (_done == null) { _message = "Select the original destination before keeping this restored workshop."; return; }
+            if (_done == null) { _message = "Open the workshop from the Pebbles page to keep the colliders."; return; }
             try { RecipeValidation.Object(_state.Object); _done(RecipeCopy.Clone(_state.Object)); }
             catch (Exception ex) { _message = ex.Message; return; }
         }

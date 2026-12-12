@@ -89,7 +89,7 @@ public static class VehiclePaintShaders
             if (path != null && BuildPatchedSource(path) != null)
                 continue;
 
-            LastError ??= $"Could not locate {TargetFileNames[i]} — is this a supported KSA build?";
+            LastError ??= $"Could not locate {TargetFileNames[i]}. Is this a supported KSA build?";
             Console.WriteLine($"humble-arteest: {LastError}");
             if (required) return false;
             LastError = null;

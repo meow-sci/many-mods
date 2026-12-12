@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.BloominOnionLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.BloominOnion;
 
@@ -50,7 +50,7 @@ public class Mod
         {
             if (!_isInitialized || _isDisposed) return;
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _windowVisible = !_windowVisible;
-            if (_windowVisible) RenderWindow();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -71,13 +71,5 @@ public class Mod
         {
             Console.WriteLine($"bloomin-onion: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(620, 760), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("Bloomin Onion###bloominonion", ref _windowVisible))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }

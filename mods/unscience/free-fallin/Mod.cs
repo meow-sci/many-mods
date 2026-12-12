@@ -1,8 +1,8 @@
 using System;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using MeowSci.FreeFallinLib;
 using StarMap.API;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.FreeFallin;
 
@@ -47,13 +47,7 @@ public sealed class Mod
         try
         {
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _windowVisible = !_windowVisible;
-            if (_windowVisible)
-            {
-                ImGui.SetNextWindowSize(new float2(560f, 540f), ImGuiCond.FirstUseEver);
-                if (ImGui.Begin("Free Fallin###free_fallin", ref _windowVisible)) _submod.RenderContent();
-                ImGui.End();
-            }
-            _submod.RenderFloatingWindows();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex) { Console.WriteLine($"free-fallin: UI failed: {ex.Message}"); }
     }

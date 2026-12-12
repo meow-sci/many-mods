@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
-using KSA;
+using MeowSci.FixmeModNameLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.FixmeModName;
 
@@ -14,7 +14,7 @@ public class Mod
   private bool _isInitialized = false;
   private bool _isDisposed = false;
   private bool _windowVisible = false;
-
+  private readonly FixmeModNameSubmod _submod = new();
 
   [StarMapImmediateLoad]
   public void OnImmediateLoad() { }
@@ -25,6 +25,7 @@ public class Mod
     try
     {
       Patcher.Patch();
+      _submod.Initialize();
       _isInitialized = true;
     }
     catch (Exception ex)
@@ -34,7 +35,10 @@ public class Mod
   }
 
   [StarMapBeforeGui]
-  public void OnBeforeUi(double dt) { }
+  public void OnBeforeUi(double dt)
+  {
+    if (_isInitialized && !_isDisposed) _submod.Update(dt);
+  }
 
   [StarMapAfterGui]
   public void OnAfterUi(double dt)
@@ -46,8 +50,7 @@ public class Mod
       if (ImGui.IsKeyPressed(ImGuiKey.F11))
         _windowVisible = !_windowVisible;
 
-      if (_windowVisible)
-        RenderWindow();
+      SubmodWindow.Render(_submod, ref _windowVisible);
     }
     catch (Exception ex)
     {
@@ -60,6 +63,7 @@ public class Mod
   {
     try
     {
+      _submod.Dispose();
       Patcher.Unload();
       _isDisposed = true;
     }
@@ -68,39 +72,4 @@ public class Mod
       Console.WriteLine($"fixme-mod-name: Error during unload: {ex.Message}");
     }
   }
-
-  private void RenderWindow()
-  {
-    // Set initial window size
-    ImGui.SetNextWindowSize(new float2(600, 800), ImGuiCond.FirstUseEver);
-
-    // Begin window
-    if (ImGui.Begin("fixme-mod-name Mod", ref _windowVisible))
-    {
-      // Header
-      ImGui.TextColored(new float4(0.0f, 1.0f, 0.0f, 1.0f), "fixme-mod-name");
-      ImGui.Separator();
-
-      // Zoom Out Animation Configuration
-      if (ImGui.CollapsingHeader("thing", ImGuiTreeNodeFlags.DefaultOpen))
-      {
-        ImGui.Indent();
-        
-        if (ImGui.Button("press me"))
-        {
-          Console.WriteLine("button pressed!");
-        }
-        
-        ImGui.Unindent();
-      }
-      
-      // Close button
-      if (ImGui.Button("Close"))
-      {
-        _windowVisible = false;
-      }
-    }
-    ImGui.End();
-  }
 }
-

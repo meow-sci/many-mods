@@ -1,136 +1,64 @@
-using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using KSA;
+using MeowSci.Ui;
 
 namespace MeowSci.KittenAnimationsLib.Ui;
 
 /// <summary>
-/// The animation-facing slice of KittenLocomotionTuning.Current — clip blend time, playback-rate
+/// The animation-facing slice of KittenLocomotionTuning.Current: clip blend time, playback-rate
 /// clamps, the nominal clip speeds the game divides ground speed by, and the moonwalk/swim blend
 /// ramps. These are global game tuning, not mod state; the game's own Debug menu has the full set.
 /// </summary>
-public static class TuningSection
+internal static class TuningSection
 {
     public static void Render(AnimationUiContext ctx)
     {
-        bool open = ImGui.CollapsingHeader("Locomotion Anim Tuning (?)##ka_tuning");
-        ImGui.SetItemTooltip("Live edits to KittenLocomotionTuning.Current. These change the game's own\n"
-                           + "animation behaviour for every kitten, not just this one. The game exposes the\n"
-                           + "complete set (including physics) under its menu bar: Debug > Kitten Tuning.");
-        if (!open) return;
+        ref var tuning = ref KittenLocomotionTuning.Current;
+        ConsoleUi.Hint("The game's own settings, for every kitten.");
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("RESET TO DEFAULTS", ConsoleUi.ButtonColumn(2), id: "ka-tuning-reset")) ResetAnimationTuning();
 
-        if (ImGui.Button(" Reset Animation Tuning ##ka_tuning_reset"))
-            ResetAnimationTuning();
-        ImGui.SetItemTooltip("Restores only the animation fields below to KittenLocomotionTuning.Default.\n"
-                           + "Physics tuning is left alone.");
+        ConsoleUi.Section("Blending");
+        Field("Blend time", "ka-blend", ref tuning.AnimBlendTime, 0.005f, 0f, 2f, " s", "Between two animations.");
+        Field("Idle below", "ka-idle", ref tuning.IdleSpeedThreshold, 0.005f, 0f, 2f, " m/s", "Slower than this the kitten stands still.");
+        Field("Slowest playback", "ka-ratemin", ref tuning.PlaybackRateMin, 0.01f, 0f, 4f, " x", "The clips speed up and slow down with the kitten, within these limits.");
+        Field("Fastest playback", "ka-ratemax", ref tuning.PlaybackRateMax, 0.01f, 0f, 8f, " x");
 
-        ImGui.Spacing();
-        RenderBlending();
-        RenderClipSpeeds();
-        RenderLowGravity();
-        RenderSwim();
-        RenderJumpAndLadder();
+        ConsoleUi.Section("Clip speeds");
+        Field("Walk", "ka-walkclip", ref tuning.WalkClipNominalSpeed, 0.01f, 0f, 10f, " m/s", "The ground speed each clip was made for. Lower plays it faster.");
+        Field("Run", "ka-runclip", ref tuning.RunClipNominalSpeed, 0.01f, 0f, 15f, " m/s");
+        Field("Ladder", "ka-ladderclip", ref tuning.LadderNominalSpeed, 0.01f, 0f, 5f, " m/s");
+        Field("Tumble playback", "ka-tumbleclip", ref tuning.TumbleNominalSpeed, 0.01f, 0f, 5f, " x");
 
-        ImGui.Spacing();
-        RenderLiveBlendWeights(ctx);
-    }
+        ConsoleUi.Section("Low gravity");
+        Field("Moon walk", "ka-mwalk", ref tuning.MoonwalkWalkNominalSpeed, 0.01f, 0f, 10f, " m/s");
+        Field("Moon run", "ka-mrun", ref tuning.MoonwalkRunNominalSpeed, 0.01f, 0f, 15f, " m/s");
+        Field("Starts below", "ka-mstart", ref tuning.MoonwalkStartGravity, 0.01f, 0f, 30f, " m/s2", "The gravity where the moon walk begins to mix in.");
+        Field("Full below", "ka-mfull", ref tuning.MoonwalkFullGravity, 0.01f, 0f, 30f, " m/s2");
+        Field("Playback", "ka-mscale", ref tuning.MoonwalkPlaybackScale, 0.01f, 0f, 3f, " x", "Below 1 gives the floaty slow-motion look.");
 
-    private static void RenderBlending()
-    {
-        ImGui.SeparatorText("Blending & Rate");
+        ConsoleUi.Section("Swimming");
+        Field("Swim", "ka-swimclip", ref tuning.NominalSwimAnimSpeed, 0.01f, 0f, 10f, " m/s");
+        Field("Full stroke at", "ka-swimfull", ref tuning.SwimBlendFullSpeed, 0.01f, 0f, 10f, " m/s");
+        Field("Stroke change", "ka-swimhl", ref tuning.SwimBlendHalfLife, 0.01f, 0f, 3f, " s", "Higher is lazier.");
+        Field("Eye tilt", "ka-swimeye", ref tuning.SwimEyePitchFactor, 0.01f, 0f, 3f, " x", "How much the eyes follow the tilt of the body.");
 
-        var grid = new FieldGrid("##ka_tune_blend");
-        grid.Field("Blend Time", "##ka_t_blend", ref KittenLocomotionTuning.Current.AnimBlendTime, 0.005f, 0f, 2f,
-            "Cross-fade (s) the game uses whenever it switches clip.");
-        grid.Field("Idle Threshold", "##ka_t_idle", ref KittenLocomotionTuning.Current.IdleSpeedThreshold, 0.005f, 0f, 2f,
-            "Ground speed (m/s) below which the idle clip plays instead of walk/run.");
-        grid.Field("Rate Min", "##ka_t_ratemin", ref KittenLocomotionTuning.Current.PlaybackRateMin, 0.01f, 0f, 4f,
-            "Lower clamp on the speed-matched playback rate.");
-        grid.Field("Rate Max", "##ka_t_ratemax", ref KittenLocomotionTuning.Current.PlaybackRateMax, 0.01f, 0f, 8f,
-            "Upper clamp on the speed-matched playback rate.");
-        grid.End();
-    }
+        ConsoleUi.Section("Jumps and ladders");
+        Field("Landing", "ka-land", ref tuning.JumpLandDuration, 0.01f, 0f, 3f, " s");
+        Field("Ignore bounces", "ka-bounce", ref tuning.JumpLandBounceIgnoreTime, 0.01f, 0f, 3f, " s", "A hop this soon after landing does not start the flail again.");
+        Field("Eye tilt on ladders", "ka-ladeye", ref tuning.LadderEyePitchDeg, 0.5f, -90f, 90f, "°");
 
-    private static void RenderClipSpeeds()
-    {
-        ImGui.SeparatorText("Nominal Clip Speeds");
-
-        var grid = new FieldGrid("##ka_tune_clip");
-        grid.Field("Walk Clip", "##ka_t_walkclip", ref KittenLocomotionTuning.Current.WalkClipNominalSpeed, 0.01f, 0f, 10f,
-            "Ground speed (m/s) the walk clip was authored at. Actual speed divided by this is the playback rate.");
-        grid.Field("Run Clip", "##ka_t_runclip", ref KittenLocomotionTuning.Current.RunClipNominalSpeed, 0.01f, 0f, 15f,
-            "Ground speed (m/s) the run clip was authored at.");
-        grid.Field("Ladder Clip", "##ka_t_ladderclip", ref KittenLocomotionTuning.Current.LadderNominalSpeed, 0.01f, 0f, 5f,
-            "Climb speed the ladder clip was authored at.");
-        grid.Field("Tumble Clip", "##ka_t_tumbleclip", ref KittenLocomotionTuning.Current.TumbleNominalSpeed, 0.01f, 0f, 5f,
-            "Fixed playback rate used for the tumble / flail clip.");
-        grid.End();
-    }
-
-    private static void RenderLowGravity()
-    {
-        ImGui.SeparatorText("Low Gravity");
-
-        var grid = new FieldGrid("##ka_tune_moon");
-        grid.Field("Moon Walk Clip", "##ka_t_mwalk", ref KittenLocomotionTuning.Current.MoonwalkWalkNominalSpeed, 0.01f, 0f, 10f,
-            "Nominal speed of the low-gravity walk clip.");
-        grid.Field("Moon Run Clip", "##ka_t_mrun", ref KittenLocomotionTuning.Current.MoonwalkRunNominalSpeed, 0.01f, 0f, 15f,
-            "Nominal speed of the low-gravity run clip.");
-        grid.Field("Blend Start g", "##ka_t_mstart", ref KittenLocomotionTuning.Current.MoonwalkStartGravity, 0.01f, 0f, 30f,
-            "Gravity (m/s^2) at which the moonwalk blend starts coming in.");
-        grid.Field("Blend Full g", "##ka_t_mfull", ref KittenLocomotionTuning.Current.MoonwalkFullGravity, 0.01f, 0f, 30f,
-            "Gravity (m/s^2) at which the moonwalk blend is fully applied.");
-        grid.Field("Playback Scale", "##ka_t_mscale", ref KittenLocomotionTuning.Current.MoonwalkPlaybackScale, 0.01f, 0f, 3f,
-            "Playback rate multiplier at full moonwalk weight — the floaty slow-motion look.");
-        grid.End();
-    }
-
-    private static void RenderSwim()
-    {
-        ImGui.SeparatorText("Swimming");
-
-        var grid = new FieldGrid("##ka_tune_swim");
-        grid.Field("Swim Clip Speed", "##ka_t_swimclip", ref KittenLocomotionTuning.Current.NominalSwimAnimSpeed, 0.01f, 0f, 10f,
-            "Speed the swim clip was authored at.");
-        grid.Field("Blend Full Speed", "##ka_t_swimfull", ref KittenLocomotionTuning.Current.SwimBlendFullSpeed, 0.01f, 0f, 10f,
-            "Swim speed at which the idle-to-stroke blend reaches 1.");
-        grid.Field("Blend Half Life", "##ka_t_swimhl", ref KittenLocomotionTuning.Current.SwimBlendHalfLife, 0.01f, 0f, 3f,
-            "Damping half-life (s) of that blend — higher is lazier.");
-        grid.Field("Eye Pitch Factor", "##ka_t_swimeye", ref KittenLocomotionTuning.Current.SwimEyePitchFactor, 0.01f, 0f, 3f,
-            "Scales the eye pitch offset taken from body tilt while swimming.");
-        grid.End();
-    }
-
-    private static void RenderJumpAndLadder()
-    {
-        ImGui.SeparatorText("Jump & Ladder");
-
-        var grid = new FieldGrid("##ka_tune_jump");
-        grid.Field("Land Duration", "##ka_t_land", ref KittenLocomotionTuning.Current.JumpLandDuration, 0.01f, 0f, 3f,
-            "How long (s) the landing clip plays before it freezes on its last frame.");
-        grid.Field("Bounce Ignore", "##ka_t_bounce", ref KittenLocomotionTuning.Current.JumpLandBounceIgnoreTime, 0.01f, 0f, 3f,
-            "Grace (s) after landing during which going airborne again does not restart the flail.");
-        grid.Field("Ladder Eye Pitch", "##ka_t_ladeye", ref KittenLocomotionTuning.Current.LadderEyePitchDeg, 0.5f, -90f, 90f,
-            "Eye pitch offset (deg) forced while on a ladder.");
-        grid.End();
-    }
-
-    private static void RenderLiveBlendWeights(AnimationUiContext ctx)
-    {
         var catalog = ctx.Catalog;
-        var state = ctx.Kitten.LocomotionState;
-        var tuning = KittenLocomotionTuning.Current;
-
-        ImGui.TextDisabled(
-            $"Live blends: walk {Weight(catalog.WalkPairSampler?.Weight)}   "
-            + $"run {Weight(catalog.RunPairSampler?.Weight)}   "
-            + $"swim {Weight(catalog.SwimPairSampler?.Weight)}");
-        ImGui.TextDisabled(
-            $"Derived: moonwalk {KittenLocomotion.ComputeMoonwalkWeight(state.GravityMagnitude, in tuning):F2}   "
-            + $"swim target {KittenLocomotion.ResolveSwimBlend(state.GroundSpeed, in tuning):F2}");
+        ConsoleUi.Section("Mixed in now");
+        ConsoleUi.Readout("Moon walk", Weight(catalog.WalkPairSampler?.Weight));
+        ConsoleUi.Readout("Moon run", Weight(catalog.RunPairSampler?.Weight));
+        ConsoleUi.Readout("Swim stroke", Weight(catalog.SwimPairSampler?.Weight));
     }
 
-    private static string Weight(float? value) => value.HasValue ? value.Value.ToString("F2") : "n/a";
+    /// <summary>The range limits dragging only; a typed value may go past it, as in the game's own tuning window.</summary>
+    private static void Field(string label, string id, ref float value, float speed, float min, float max, string unit, string? tip = null) =>
+        ConsoleUi.DragFloatRow(label, id, ref value, min, max, speed, "%.3f", ConsoleUi.Number(value, 2, unit), tip, clamp: false);
+
+    private static string Weight(float? value) => value.HasValue ? ConsoleUi.Number(value.Value * 100.0, 0, "%") : "None";
 
     private static void ResetAnimationTuning()
     {
@@ -157,44 +85,5 @@ public static class TuningSection
         current.JumpLandDuration = defaults.JumpLandDuration;
         current.JumpLandBounceIgnoreTime = defaults.JumpLandBounceIgnoreTime;
         current.LadderEyePitchDeg = defaults.LadderEyePitchDeg;
-    }
-
-    /// <summary>Two label + DragFloat pairs per row across a 4-column stretch table.</summary>
-    private sealed class FieldGrid
-    {
-        private const int PairsPerRow = 2;
-
-        private readonly bool _open;
-        private int _count;
-
-        public FieldGrid(string id)
-        {
-            ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-            _open = ImGui.BeginTable(id, 4, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX);
-        }
-
-        public void Field(string label, string id, ref float value, float speed, float min, float max, string tooltip)
-        {
-            if (!_open) return;
-
-            if (_count % PairsPerRow == 0) ImGui.TableNextRow();
-            _count++;
-
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding();
-            ImGui.Text(label);
-            ImGui.SetItemTooltip(tooltip);
-
-            ImGui.TableNextColumn();
-            ImGui.SetNextItemWidth(-1);
-            ImGui.DragFloat(id, ref value, speed, min, max);
-            ImGui.SetItemTooltip(tooltip);
-        }
-
-        public void End()
-        {
-            if (_open) ImGui.EndTable();
-            ImGui.PopStyleVar(); // CellPadding
-        }
     }
 }

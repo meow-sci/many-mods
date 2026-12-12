@@ -14,14 +14,15 @@ public sealed partial class SphinxSubmod : ISubmod
 {
     public static SphinxSubmod? Instance { get; private set; }
     public string Name => "Sphinx";
-    public string Tooltip => "Place imported textured GLBs as solid statics fixed to a planet's surface.";
+    public string Tooltip => "Put your own 3D models on the ground as solid statics.";
     private readonly ClutterAssets _assets = new();
     private readonly List<SphinxEntry> _entries = new();
     private readonly Queue<Action> _pending = new();
     private int _nextId = 1;
     private double _scanTime;
     private bool _disposed;
-    private string _status = "Choose a GLB, then click the ground or place beside your vessel.";
+    private string _status = "";
+    private bool _statusIsError;
 
     public void Initialize() { Instance = this; RefreshLibrary(); }
     public void Update(double dt)
@@ -40,8 +41,10 @@ public sealed partial class SphinxSubmod : ISubmod
     private void Attempt(Action action)
     {
         try { action(); }
-        catch (Exception ex) { _status = ex.Message; Console.WriteLine($"sphinx: {ex}"); }
+        catch (Exception ex) { Fail(ex.Message); Console.WriteLine($"sphinx: {ex}"); }
     }
+    private void Say(string message) { _status = message; _statusIsError = false; }
+    private void Fail(string message) { _status = message; _statusIsError = true; }
     private void QueuePlacement(GroundAnchor anchor)
     {
         string file = _file ?? "";
@@ -64,7 +67,7 @@ public sealed partial class SphinxSubmod : ISubmod
                 entry.Collision = collision;
                 entry.Collider = BuildCollider(entry, collision, scale, rotation, offset);
                 _entries.Add(entry); Select(entry);
-                _status = $"Placed #{entry.Id} on {anchor.Body.Id}. " + string.Join(" ", _assets.GlbWarnings(meshId));
+                Say($"Placed #{entry.Id} on {anchor.Body.Id}. " + string.Join(" ", _assets.GlbWarnings(meshId)));
             }
             catch { resource.Dispose(); throw; }
         });
@@ -80,7 +83,7 @@ public sealed partial class SphinxSubmod : ISubmod
         _armed = false;
         foreach (var entry in _entries.ToArray()) Remove(entry);
         _assets.ReleaseGlbImports();
-        _status = "Removed all Sphinx statics; shared files are kept.";
+        Say("");
     }
     internal void Prepare(IViewport viewport, int frame)
     {
@@ -90,7 +93,7 @@ public sealed partial class SphinxSubmod : ISubmod
         {
             if (!entry.Visible || !ReferenceEquals(entry.Anchor.Body, camera.NearbyCelestial)) continue;
             try { entry.Model.Prepare(viewport, frame, entry.Matrix(camera)); }
-            catch (Exception ex) { entry.Visible = false; _pending.Enqueue(() => SphinxPhysics.Detach(entry)); _status = $"#{entry.Id} hidden: {ex.Message}"; Console.WriteLine($"sphinx: {ex}"); }
+            catch (Exception ex) { entry.Visible = false; _pending.Enqueue(() => SphinxPhysics.Detach(entry)); Fail($"#{entry.Id} hidden: {ex.Message}"); Console.WriteLine($"sphinx: {ex}"); }
         }
     }
     internal void Record(CommandBuffer command, IViewport viewport, int frame, bool prepass, bool alpha)
@@ -102,7 +105,7 @@ public sealed partial class SphinxSubmod : ISubmod
             (camera.GetPositionEgo(e.Anchor.Body) + e.Anchor.PositionCcf.Transform(e.Anchor.Body.GetCcf2Cce())).LengthSquared());
         foreach (var entry in entries)
             try { entry.Model.Record(command, viewport, frame, prepass, alpha); }
-            catch (Exception ex) { entry.Visible = false; _pending.Enqueue(() => SphinxPhysics.Detach(entry)); _status = $"#{entry.Id} hidden: {ex.Message}"; Console.WriteLine($"sphinx: {ex}"); }
+            catch (Exception ex) { entry.Visible = false; _pending.Enqueue(() => SphinxPhysics.Detach(entry)); Fail($"#{entry.Id} hidden: {ex.Message}"); Console.WriteLine($"sphinx: {ex}"); }
     }
     internal static void WaitForPhysics()
     {
@@ -117,7 +120,7 @@ public sealed partial class SphinxSubmod : ISubmod
             SphinxPhysics.Clear(sim);
             string message = $"Collision unavailable in this physics bubble: {ex.Message}";
             if (_status != message) Console.WriteLine($"sphinx: {message}");
-            _status = message;
+            Fail(message);
         }
     }
     private StaticCollider? BuildCollider(SphinxEntry entry, CollisionMode mode, float3 scale, float3 rotation, float3 offset)

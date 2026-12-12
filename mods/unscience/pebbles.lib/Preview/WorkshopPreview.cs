@@ -42,7 +42,7 @@ public sealed class WorkshopPreview : IDisposable
             BoundsMin = _pending.Min; BoundsMax = _pending.Max;
             _failedRefresh = false;
             _ready = false;
-            Status = "Preparing textured preview…";
+            Status = "Preparing the preview...";
         }
         catch (Exception ex)
         {
@@ -90,7 +90,7 @@ public sealed class WorkshopPreview : IDisposable
             _pending = null;
             _lastMatrix = matrix; _lastEye = eye;
             _ready = true;
-            Status = "Studio preview · terrain lighting and placement are evaluated on Apply.";
+            Status = "Ready";
         }
         catch (Exception ex)
         {

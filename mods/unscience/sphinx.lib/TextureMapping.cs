@@ -16,7 +16,7 @@ internal readonly record struct TextureMapping(Vector2 Scale, Vector2 Offset)
     {
         if (!Finite(Scale) || !Finite(Offset) || Scale.X < .01f || Scale.Y < .01f ||
             Scale.X > 1000 || Scale.Y > 1000)
-            throw new ArgumentException("Texture scale must be 0.01–1000 on both axes; UV offsets must be finite.");
+            throw new ArgumentException("Texture scale must be 0.01-1000 on both axes; UV offsets must be finite.");
     }
 
     public StaticVertex[] Apply(ReadOnlySpan<StaticVertex> original)

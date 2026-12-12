@@ -10,15 +10,12 @@ public enum WorkshopTool { Move, Rotate, Resize }
 public sealed class WorkshopState
 {
     public bool IsOpen { get; set; }
-    public Dictionary<string, bool> Sections { get; set; } = new(StringComparer.Ordinal);
-    public float InspectorScroll { get; set; }
     public ObjectRecipe Object { get; set; } = new();
     public string SelectedColliderId { get; set; } = "";
     public WorkshopTool Tool { get; set; }
     public int NewColliderKind { get; set; }
     public int MirrorAxis { get; set; }
     public int PreviewLod { get; set; }
-    public string AssetFilter { get; set; } = "";
     public WorkshopView View { get; set; } = new();
     public bool ShowMesh { get; set; } = true;
     public bool ShowColliders { get; set; } = true;
@@ -27,24 +24,18 @@ public sealed class WorkshopState
     public float MoveSnap { get; set; } = .1f;
     public float AngleSnap { get; set; } = 15;
     public float SizeSnap { get; set; } = .1f;
-    public float Width { get; set; } = 1000;
-    public float Height { get; set; } = 720;
-    public float WindowX { get; set; } = -1;
-    public float WindowY { get; set; } = -1;
 
     public void Validate()
     {
         RecipeValidation.Object(Object);
-        if (Sections == null || Sections.Count > 1024 || !float.IsFinite(InspectorScroll) || InspectorScroll < 0) throw new InvalidOperationException("Invalid Workshop layout.");
-        if (AssetFilter == null || AssetFilter.Length > 128 || SelectedColliderId == null) throw new InvalidOperationException("Invalid workshop selector.");
+        if (SelectedColliderId == null) throw new InvalidOperationException("Invalid workshop selector.");
         if (View == null || !Enum.IsDefined(Tool) || NewColliderKind is < 0 or > 3 || MirrorAxis is < 0 or > 2 || PreviewLod is < 0 or > 4)
             throw new InvalidOperationException("Invalid workshop view or tool.");
         static void Finite(float value) { if (!float.IsFinite(value)) throw new InvalidOperationException("Workshop values must be finite."); }
         foreach (float value in new[] { View.Target.X, View.Target.Y, View.Target.Z, View.YawRadians, View.PitchRadians,
-            View.Distance, View.FovRadians, MoveSnap, AngleSnap, SizeSnap, Width, Height, WindowX, WindowY }) Finite(value);
+            View.Distance, View.FovRadians, MoveSnap, AngleSnap, SizeSnap }) Finite(value);
         if (View.Distance < .002f || View.Distance > 100000 || Math.Abs(View.PitchRadians) > 1.5f ||
-            View.FovRadians < .1f || View.FovRadians > 2.8f || MoveSnap <= 0 || AngleSnap <= 0 || SizeSnap <= 0 ||
-            Width < 100 || Height < 100) throw new InvalidOperationException("Workshop view or snap steps are out of range.");
+            View.FovRadians < .1f || View.FovRadians > 2.8f || MoveSnap <= 0 || AngleSnap <= 0 || SizeSnap <= 0) throw new InvalidOperationException("Workshop view or snap steps are out of range.");
     }
 }
 

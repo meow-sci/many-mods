@@ -5,14 +5,20 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
 using MeowSci.PebblesLib;
+using MeowSci.Ui;
 
 namespace MeowSci.SphinxLib;
 
 public sealed partial class SphinxSubmod
 {
-    private readonly LibraryFileBrowser _glbBrowser = new(GlbLibrary.Files, "sphinx", "Import GLB");
-    private readonly PngFileBrowser _pngBrowser = new("sphinx", "Import texture override");
-    private readonly ImInputString _glbFilter = new(128), _pngFilter = new(128);
+    private static readonly string[] TabNames = { "NEW", "PLACED" };
+    private static readonly string[] CollisionNames = { "Automatic", "Mesh, keeps openings", "Fitted box", "Off" };
+    private static readonly string[] Uv = { "U", "V" };
+
+    private readonly LibraryFileBrowser _glbBrowser = new(GlbLibrary.Files, "sphinx", "IMPORT GLB") { ConsoleSignature = SubmodWindow.Signature };
+    private readonly PngFileBrowser _pngBrowser = new("sphinx", "Import PNG");
+    private readonly ConsoleFilterCombo _glbCombo = new("sphinx-glb"), _pngCombo = new("sphinx-png");
+    private int _tab;
     private string[] _glbs = [], _pngs = [];
     private string? _file, _png;
     private float3 _scale = new(1), _rotation, _offset;
@@ -23,142 +29,125 @@ public sealed partial class SphinxSubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##sphinx");
-        if (ImGui.Button("Import GLB…##sphinx")) _glbBrowser.Open();
-        ImGui.SameLine();
-        if (ImGui.Button("Import PNG…##sphinx")) _pngBrowser.Open();
-        ImGui.SameLine();
-        if (ImGui.Button("Refresh libraries##sphinx")) RefreshLibrary();
-        ImGui.TextDisabled(GlbLibrary.Files.DirectoryPath);
-        FileCombo("GLB model##sphinx", ref _file, _glbs, _glbFilter, false);
-        FileCombo("Texture##sphinx", ref _png, _pngs, _pngFilter, true);
-        ImGui.TextWrapped("Embedded materials are used automatically. A PNG replaces color and transparency across the model; normal/PBR details stay from the GLB.");
-        TextureFields("sphinx_new_texture", ref _mapping);
-        CollisionFields("sphinx_new_collision", ref _collision);
-        TransformFields("sphinx_new", ref _scale, ref _rotation, ref _offset, ref _align, ref _uniform);
-        ImGui.DragFloat("Pick range (m)##sphinx", ref _range, 10, 10, 100000);
-        ImGui.DragFloat("Beside-vessel distance (m)##sphinx", ref _besideDistance, 1, 1, 100000);
-        bool canPlace = !Program.EditorFlag && _file != null && _glbs.Contains(_file) && SphinxPatches.Ready;
-        ImGui.BeginDisabled(!canPlace);
-        if (ImGui.Button(_armed ? "Cancel placement##sphinx" : "Place on ground…##sphinx"))
-        { _armed = !_armed; _status = _armed ? "Click the ground in the main view. Esc cancels." : "Placement cancelled."; }
-        ImGui.SameLine();
-        if (ImGui.Button("Place beside controlled vessel##sphinx")) Attempt(() =>
+        ConsoleUi.Tabs("sphinx-tabs", TabNames, ref _tab);
+        ConsoleUi.Gap();
+        if (_tab == 0) RenderNew();
+        else RenderPlaced();
+        ConsoleUi.Message(_status, _statusIsError);
+    }
+
+    private void RenderNew()
+    {
+        int glb = Array.IndexOf(_glbs, _file);
+        if (_glbCombo.Row("Model", _glbs, glb, out int picked, "Choose a GLB file...")) _file = _glbs[picked];
+        TextureRow(_pngCombo, ref _png);
+        float column = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("IMPORT GLB...", column, id: "sphinx-import-glb", tip: "Copies a model into " + GlbLibrary.Files.DirectoryPath)) _glbBrowser.Open();
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("IMPORT PNG...", column, id: "sphinx-import-png")) _pngBrowser.Open();
+
+        ConsoleUi.Section("Shape");
+        TransformFields("sphinx-new", ref _scale, ref _rotation, ref _offset, ref _align, ref _uniform);
+        CollisionRow("sphinx-new-collision", ref _collision, null);
+        if (ConsoleUi.Fold("Texture mapping", "sphinx-new-uv", note: _mapping == TextureMapping.Identity ? "As modelled" : "Changed"))
+            TextureFields("sphinx-new-uv", ref _mapping);
+
+        ConsoleUi.Section("Place");
+        ConsoleUi.DragRow("Click range", "sphinx-range", ref _range, 10f, 100000f, 10f, 0, " m", "How far away a click on the ground still counts.");
+        ConsoleUi.DragRow("Distance to vessel", "sphinx-beside", ref _besideDistance, 1f, 100000f, 1f, 0, " m", "For placing beside your vessel.");
+        ConsoleUi.Gap();
+        bool canPlace = !Program.EditorFlag && glb >= 0 && SphinxPatches.Ready;
+        if (ConsoleUi.Button(_armed ? "CANCEL PLACEMENT" : "CLICK ON GROUND", column, _armed ? ConsoleButton.Normal : ConsoleButton.Primary, "sphinx-place", canPlace))
+        {
+            _armed = !_armed;
+            Say("");
+        }
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("BESIDE MY VESSEL", column, id: "sphinx-place-beside", enabled: canPlace)) Attempt(() =>
         {
             double clearance = float.IsFinite(_besideDistance) ? Math.Clamp(_besideDistance, 1, 100000) : 50;
             QueuePlacement(GroundPlacement.BesideControlled(clearance));
         });
-        ImGui.EndDisabled();
-        ImGui.TextWrapped("Models use glTF's Y-up axis. The rotated/scaled bounds are centered on the picked point with their base at ground level. Placements last for this session and stay fixed to their planet. Large models may need extra height on uneven terrain.");
-        if (Program.EditorFlag) ImGui.TextDisabled("Place statics in the flight scene.");
-        if (_entries.Count > 0)
-        {
-            ImGui.SeparatorText("Placed statics"u8);
-            foreach (var entry in _entries.ToArray())
-            {
-                ImGui.PushID(entry.Id);
-                bool visible = entry.Visible;
-                if (ImGui.Checkbox("##visible", ref visible)) _pending.Enqueue(() =>
-                {
-                    if (!_entries.Contains(entry)) return;
-                    entry.Visible = visible;
-                    if (!visible) SphinxPhysics.Detach(entry);
-                });
-                ImGui.SameLine();
-                if (ImGui.Selectable($"#{entry.Id} {GlbIdentity.Label(entry.MeshId)} — {entry.Anchor.Body.Id}", entry.Id == _selectedId)) Select(entry);
-                ImGui.PopID();
-            }
-            var selected = _entries.FirstOrDefault(e => e.Id == _selectedId);
-            if (selected != null) RenderEditing(selected);
-            if (ImGui.Button("Remove all statics##sphinx")) _pending.Enqueue(Clear);
-        }
-        ImGui.TextWrapped(_status);
-        SubmodUI.EndContentArea();
+        if (Program.EditorFlag) ConsoleUi.Hint("Leave the editor to place statics.");
+        else if (!SphinxPatches.Ready) ConsoleUi.Warning("Sphinx does not work with this KSA build. The log says why.");
+        else if (_armed) ConsoleUi.Hint("Click the ground in the game view. Esc cancels.");
     }
 
-    private static bool CollisionFields(string id, ref CollisionMode mode)
+    private static bool CollisionRow(string id, ref CollisionMode mode, string? description)
     {
-        string[] labels = ["Auto", "Mesh (preserves openings)", "Fitted box", "Off"];
-        bool changed = false;
-        if (ImGui.BeginCombo($"Colliders##{id}", labels[(int)mode]))
-        {
-            for (int i = 0; i < labels.Length; i++)
-                if (ImGui.Selectable(labels[i], (int)mode == i)) { mode = (CollisionMode)i; changed = true; }
-            ImGui.EndCombo();
-        }
-        ImGui.TextWrapped("Auto detects closed boxes; other models use their mesh. Over 100,000 triangles falls back to a box. Mesh surfaces collide from both sides; texture transparency does not cut holes.");
+        int index = (int)mode;
+        bool changed = ConsoleUi.ComboRow("Collision", id, CollisionNames, ref index,
+            "Automatic finds closed boxes and uses the mesh for the rest. Above 100,000 triangles it is a box.");
+        mode = (CollisionMode)index;
+        if (description != null) ConsoleUi.Readout("Collider", description);
         return changed;
     }
 
-    private static bool FileCombo(string label, ref string? selected, string[] files, ImInputString filter, bool embeddedOption)
+    private bool TextureRow(ConsoleFilterCombo combo, ref string? selected)
     {
-        if (!ImGui.BeginCombo(label, selected ?? (embeddedOption ? "Embedded GLB materials" : "Choose a GLB"))) return false;
+        if (!combo.Row("Texture", _pngs, selected == null ? -1 : Array.IndexOf(_pngs, selected), out int picked, selected, "From the model",
+                "A PNG replaces colour and transparency on the whole model.")) return false;
         string? previous = selected;
-        ImGui.PushID(label);
-        if (ImGui.IsWindowAppearing()) { filter.Clear(); ImGui.SetKeyboardFocusHere(); }
-        ImGui.InputTextWithHint("##filter", "Filter files…"u8, filter);
-        if (embeddedOption && ImGui.Selectable("Embedded GLB materials"u8, selected == null)) selected = null;
-        foreach (string file in files)
-            if (file.Contains(filter.ToString().Trim(), StringComparison.OrdinalIgnoreCase) && ImGui.Selectable(file, file == selected)) selected = file;
-        if (files.Length == 0) ImGui.TextDisabled("Import a file to begin.");
-        ImGui.PopID();
-        ImGui.EndCombo();
+        selected = picked < 0 ? null : _pngs[picked];
         return selected != previous;
     }
 
     private static bool TransformFields(string id, ref float3 scale, ref float3 rotation, ref float3 offset, ref bool align, ref bool uniform)
     {
-        ImGui.PushID(id);
-        bool changed = ImGui.Checkbox("Align with terrain slope"u8, ref align);
-        if (ImGui.Checkbox("Uniform scale"u8, ref uniform) && uniform)
+        bool changed = ConsoleUi.CheckboxRow("Follow the slope", id + "-align", ref align, "Tilts the model with the terrain.");
+        if (ConsoleUi.CheckboxRow("Same scale on all axes", id + "-uniform", ref uniform) && uniform)
         { scale = new float3(scale.X); changed = true; }
         if (uniform)
         {
             float value = scale.X;
-            if (ImGui.DragFloat("Scale"u8, ref value, .01f, .01f, 1000))
+            if (ConsoleUi.DragRow("Scale", id + "-scale", ref value, .01f, 1000f, .01f, 2, " x"))
             { scale = new float3(value); changed = true; }
         }
-        else changed |= ImGui.DragFloat3("Scale XYZ"u8, ref scale, .01f, .01f, 1000);
-        changed |= ImGui.DragFloat3("Rotation XYZ (degrees)"u8, ref rotation, .5f, -360, 360);
-        changed |= ImGui.DragFloat3("Offset XYZ (m)"u8, ref offset, .1f, 0, 0);
-        ImGui.TextDisabled("Y is up / heading; X and Z move along the ground.");
-        ImGui.PopID();
+        else changed |= ConsoleUi.Drag3Row("Scale", id + "-scale3", ref scale, .01f, 1000f, .01f);
+        changed |= ConsoleUi.Drag3Row("Rotation", id + "-rotation", ref rotation, -360f, 360f, .5f, 1, "°", "Y turns the model on the spot.");
+        changed |= ConsoleUi.Drag3Row("Offset", id + "-offset", ref offset, 0f, 0f, .1f, 2, " m", "Y is up. X and Z move along the ground.");
         return changed;
     }
 
     private static bool TextureFields(string id, ref TextureMapping mapping)
     {
-        ImGui.PushID(id);
-        var scale = new float2(mapping.Scale.X, mapping.Scale.Y);
-        var offset = new float2(mapping.Offset.X, mapping.Offset.Y);
-        bool changed = ImGui.DragFloat2("Texture scale UV"u8, ref scale, .01f, .01f, 1000, "%.3f");
-        ImGui.SetItemTooltip("U and V are the mesh's texture axes. Above 1 repeats the image more; below 1 makes it larger. Ctrl-click a value to type it.");
-        changed |= ImGui.DragFloat2("Texture offset UV"u8, ref offset, .01f, 0, 0, "%.3f");
-        ImGui.SetItemTooltip("Shift the texture along U and V. 1 is a full repeat; 0.5 is half a repeat.");
-        if (changed) mapping = new(new(scale.X, scale.Y), new(offset.X, offset.Y));
-        if (ImGui.Button(" Reset texture mapping ")) { mapping = TextureMapping.Identity; changed = true; }
-        ImGui.TextDisabled("Mapping affects all materials and maps, including PNG overrides.");
-        ImGui.PopID();
+        float scaleU = mapping.Scale.X, scaleV = mapping.Scale.Y, offsetU = mapping.Offset.X, offsetV = mapping.Offset.Y;
+        bool changed = UvRow("Repeat", id + "-scale", ref scaleU, ref scaleV, .01f, 1000f, "Above 1 repeats the image more often, below 1 makes it larger.");
+        changed |= UvRow("Shift", id + "-offset", ref offsetU, ref offsetV, 0f, 0f, "1 is a whole repeat.");
+        if (changed) mapping = new(new(scaleU, scaleV), new(offsetU, offsetV));
+        if (mapping != TextureMapping.Identity && ConsoleUi.Button("RESET MAPPING", ConsoleUi.ButtonColumn(2), id: id + "-reset"))
+        { mapping = TextureMapping.Identity; changed = true; }
+        return changed;
+    }
+
+    private static bool UvRow(string label, string id, ref float u, ref float v, float min, float max, string tip)
+    {
+        ConsoleUi.BeginWideRow(label);
+        float width = (ConsoleUi.FullWidth - ImGui.GetStyle().ItemSpacing.X) * 0.5f;
+        bool changed = ConsoleUi.DragCell(id + "-u", ref u, min, max, .01f, 3, "", Uv[0], width);
+        ConsoleUi.SameLine();
+        changed |= ConsoleUi.DragCell(id + "-v", ref v, min, max, .01f, 3, "", Uv[1], width);
+        ConsoleUi.EndWideRow(tip);
         return changed;
     }
 
     public void RenderFloatingWindows()
     {
-        _glbBrowser.Render(name => { _file = name; RefreshLibrary(); _status = $"Imported {name}."; });
-        _pngBrowser.Render(name => { _png = name; RefreshLibrary(); _status = $"Imported {name}."; });
+        _glbBrowser.Render(name => { _file = name; RefreshLibrary(); Say($"Imported {name}."); });
+        _pngBrowser.Render(name => { _png = name; RefreshLibrary(); Say($"Imported {name}."); });
         if (!_armed) return;
         if (Program.EditorFlag || Universe.CurrentSystem == null || ImGui.IsKeyPressed(ImGuiKey.Escape))
-        { _armed = false; _status = "Placement cancelled."; return; }
+        { _armed = false; return; }
         var drawList = ImGui.GetForegroundDrawList();
         var hintPosition = ImGui.GetMousePos() + new float2(18, 18);
-        ImString hint = $"Place {_file ?? "GLB"} — click terrain (Esc cancels)";
+        ImString hint = $"Click the ground to place {_file ?? "the model"}. Esc cancels.";
         drawList.AddText(hintPosition + new float2(1, 1), ImColor8.Black, hint);
         drawList.AddText(hintPosition, ImColor8.White, hint);
         if (!ImGui.GetIO().WantCaptureMouse && ImGui.IsMouseClicked(ImGuiMouseButton.Left)) Attempt(() =>
         {
             double range = float.IsFinite(_range) ? Math.Clamp(_range,10,100000) : 5000;
             if (GroundPlacement.TryCursor(range, out var anchor)) { QueuePlacement(anchor); _armed = false; }
-            else _status = "No ground within range. Click again or press Esc.";
+            else Fail("No ground within range. Click again or press Esc.");
         });
     }
 }

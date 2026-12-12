@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.ThugLifeLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.ThugLife;
 
@@ -49,7 +49,7 @@ public class Mod
         {
             if (!_isInitialized || _isDisposed) return;
             if (ImGui.IsKeyPressed(ImGuiKey.F12)) _windowVisible = !_windowVisible;
-            if (_windowVisible) RenderWindow();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -70,13 +70,5 @@ public class Mod
         {
             Console.WriteLine($"thug-life: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(500, 600), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("Thug Life###thug-life", ref _windowVisible))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }
