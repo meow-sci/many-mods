@@ -60,6 +60,8 @@
     {"expect": {"path": "e.dishes.0.battery.fraction", "min": 0.97, "max": 0.9999}},
     {"call": "vehicle.release", "params": {"all": true}},
     {"call": "vehicle.destroy", "params": {"id": "relay-probe"}},
+    {"log": "left there it would relay for small's probe too"},
+    {"call": "vehicle.destroy", "params": {"id": "dish-alone"}},
     {"call": "vehicle.protect", "params": {"enabled": false}},
     {"call": "time.set", "params": {"speed": 1}}
   ]

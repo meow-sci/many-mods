@@ -4,11 +4,13 @@
     check-stage.py <artifacts/stage/the-dish>
 
 - exactly one assembly, MeowSci.TheDish.dll (no game, StarMap or shared DLLs), and nothing unexpected beside it
+- the craft the window opens in the editor is the test craft parkes-flyer byte for byte
 - mod.toml lists TheDish.xml; the staged XML is the source XML byte for byte
 - the six sub-parts are there in order; the four that tilt share one origin on part X, above the turret's, which
   src/Game/Dish.cs turns them about
-- the 2 m part is the full-size one scaled: same sub-parts, components and meshes, every placement times one scale, and
-  2 m across the model's widest point
+- the 2 m part is the full-size one scaled: same sub-parts and meshes, every placement times one scale, 2 m across the
+  model's widest point, and the same components but for the range
+- only the full-size part is a rocket: the tank, a foot that passes its fuel on and a wall to stick solar panels on
 - every texture, mesh and hull the XML names is in the payload, and every hull in the collision glb is used: a hull
   left out is a dish you can fly through
 """
@@ -56,9 +58,13 @@ assert dlls == ["MeowSci.TheDish.dll"], f"Unexpected assemblies: {dlls}"
 assert 'assets = [ "TheDish.xml" ]' in (stage / "mod.toml").read_text(), "mod.toml must list TheDish.xml"
 xml = mod / "assets" / "TheDish.xml"
 assert (stage / "TheDish.xml").read_bytes() == xml.read_bytes(), "TheDish.xml differs from its source"
+craft = mod / "tests" / "game" / "vehicles" / "parkes-flyer" / "vehicle.xml"
+assert (stage / "Vehicles" / "OrbitalParkes.xml").read_bytes() == craft.read_bytes(), \
+    "the editor button's craft is not the one the game tests fly"
 
 root = ET.parse(xml).getroot()
-files = {"mod.toml", "LICENSE", "MeowSci.TheDish.dll", "MeowSci.TheDish.deps.json", "TheDish.xml"}
+files = {"mod.toml", "LICENSE", "MeowSci.TheDish.dll", "MeowSci.TheDish.deps.json", "TheDish.xml",
+         "Vehicles/OrbitalParkes.xml"}
 files |= {e.get("Path") for tag in ("MeshAtlas", "Texture") for e in root.findall(tag)}
 actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()}
 assert actual == files, f"Payload drift: missing {sorted(files - actual)}; unexpected {sorted(actual - files)}"
@@ -89,8 +95,15 @@ assert 1.995 < across < 2.0005, f"the 2 m part is {across:.4f} m across"
 power, little_power = (p.find("Components/Antenna/RangePower") for p in parts)
 assert float(power.get("Km")) == 16 * float(little_power.get("Km")), "the full-size one reaches 4 times as far"
 little_power.set("Km", power.get("Km"))
+components = part.find("Components")
+tanks = components.findall("Tank")
+assert [t.get("Key") for t in tanks] == ["Tower"], "the tank's key is in saved craft: never change it"
+assert components[0].tag == "Control", "the full-size part flies itself"
+components.remove(tanks[0])
+for name, path in (("fuel through the foot", "Connectors/Connector/Capabilities"), ("a wall for solar panels", "EditorTags/EditorTag[@Ref='Capsules']")):
+    assert [p.find(path) is not None for p in parts] == [True, False], f"only the full-size part has {name}"
 assert ET.canonicalize(ET.tostring(part.find("Components")), strip_text=True) \
-    == ET.canonicalize(ET.tostring(small.find("Components")), strip_text=True), "apart from range both sizes do the same"
+    == ET.canonicalize(ET.tostring(small.find("Components")), strip_text=True), "apart from the tank and the range both sizes do the same"
 
 visible = mesh_names(stage / "Meshes" / "TheDish.glb")
 hulls = mesh_names(stage / "Meshes" / "TheDish_Collision.glb")
