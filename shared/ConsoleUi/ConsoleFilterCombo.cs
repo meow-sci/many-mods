@@ -10,7 +10,7 @@ namespace MeowSci.Ui;
 /// A console combo box whose popup starts with a text filter: opening it puts the keyboard in the filter, typing
 /// narrows the list (every typed word must occur in the item, in any order and case), Up/Down/PageUp/PageDown move the
 /// highlight, Enter picks it, Escape closes, and the mouse works throughout. The filter stays in place while the list
-/// under it scrolls; the popup is as wide as its longest item (within half the screen), keeps its height while the list
+/// under it scrolls; the popup is as wide as its longest item (within half the screen and the game's window), keeps its height while the list
 /// shrinks, and only the rows on screen are drawn, so lists of thousands of asset ids are fine.
 /// <code>
 /// private readonly ConsoleFilterCombo _vehicle = new("my-mod-vehicle");
@@ -79,12 +79,12 @@ internal sealed class ConsoleFilterCombo
         var trace = ConsoleTrace.BeginCombo(_id, min, min + new float2(width, ConsoleStyle.FrameHeightPx), shown, open);
         if (!open) return false;
 
-        bool result = Popup(items, text, has ? current : None, ref picked, width, min.Y + ConsoleStyle.FrameHeightPx, none, swatch, trace);
+        bool result = Popup(items, text, has ? current : None, ref picked, width, min + new float2(0f, ConsoleStyle.FrameHeightPx), none, swatch, trace);
         ConsoleUi.EndCombo();
         return result;
     }
 
-    private bool Popup<T>(IReadOnlyList<T> items, Func<T, string> text, int current, ref int picked, float comboWidth, float comboBottom,
+    private bool Popup<T>(IReadOnlyList<T> items, Func<T, string> text, int current, ref int picked, float comboWidth, float2 comboCorner,
         string? none, Func<T, float4>? swatch, ConsoleComboTrace? trace)
     {
         bool appearing = ImGui.IsWindowAppearing();
@@ -92,12 +92,15 @@ internal sealed class ConsoleFilterCombo
         float padding = ConsoleWidgets.ComboTextPaddingPx;
         var viewport = ImGui.GetMainViewport();
         var work = viewport.WorkSize;
+        var inset = ImGui.GetCursorStartPos(); // the popup's own padding: the style has the window body's (none) again
         int total = items.Count + (none != null ? 1 : 0);
         if (appearing)
         {
             _filter.Clear();
             _applied = "";
-            _width = MeasureWidth(items, text, none, swatch != null ? row : 0f, comboWidth, work.X * 0.5f);
+            // Near the right edge a list wider than its box is made to end inside the game's window (see the height below).
+            float room = viewport.Pos.X + viewport.Size.X - comboCorner.X - inset.X * 2f;
+            _width = MeasureWidth(items, text, none, swatch != null ? row : 0f, comboWidth, MathF.Min(work.X * 0.5f, room));
         }
 
         // The filter, with the keyboard in it from the first frame.
@@ -139,7 +142,7 @@ internal sealed class ConsoleFilterCombo
         // Low in the game's window it is made shorter to end inside it: past the edge ImGui would move the popup to a
         // window of its own, over whatever is behind the game. Too low for a useful list, it is left to ImGui.
         int fit = Math.Max(MinRows, (int)(work.Y * 0.45f / row));
-        int below = (int)((viewport.Pos.Y + viewport.Size.Y - comboBottom - ImGui.GetStyle().WindowPadding.Y * 2f
+        int below = (int)((viewport.Pos.Y + viewport.Size.Y - comboCorner.Y - inset.Y * 2f
             - ImGui.GetStyle().ItemSpacing.Y * 2f - row) / row);
         if (below >= MinRows) fit = Math.Min(fit, below);
         float height = row * Math.Clamp(total, 1, Math.Min(MaxRows, fit));
