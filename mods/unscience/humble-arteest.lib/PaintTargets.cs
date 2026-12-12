@@ -133,7 +133,7 @@ public static class PaintTargets
 
         int index = 1;
         foreach (var tree in editor.UnattachedPartTrees)
-            AddTree(groups, $"Editor — loose #{index++}", tree);
+            AddTree(groups, $"Editor, loose part {index++}", tree);
     }
 
     private static void AddTree(List<Group> groups, string label, PartTree? tree)

@@ -46,6 +46,8 @@ rather than by hand (AGENTS.md article 8, [agent maintenance](agent-maintenance.
   one per feature area, each starting from a known state (spawn or land a test vehicle from
   `mods/<id>/tests/game/vehicles/`, reset the mod's settings) so they run in any order; assert on state, and take
   `shot` steps where the proof is visual. Leave the shared instance as found (settings, saves, crew).
+  ImGui window places are not part of the instance: the game keeps `imgui.ini` in its install folder, so runs share
+  them with the player's own game, and a changed first-use place does not show for a window opened there before.
   Validate offline with `ksa-agent --mod <id> run <scenario> --check`, then live.
 * **Index**: `mods/<id>/docs/game-tests.md` lists each command and scenario, what it proves, what is still
   manual and why, and the last live run (build, platform, result). The touchpoint map's "In-game acceptance"

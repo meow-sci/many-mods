@@ -18,8 +18,8 @@ Its So Shiny builds Blinky-style pixel grids from KSA's built-in `LightPart` ins
 ## Usage
 
 - Standalone mod: press F11 to open the `its-so-shiny` window
-- In unscience: expand `Its So Shiny - Light Grids`
-- Pick a vehicle, enter a grid name using letters, digits, or hyphens, tune the layout, then press **Create**
+- In unscience: open **Its So Shiny** in the Toolbox
+- Pick a vehicle, enter a grid name using letters, digits, or hyphens, tune the layout, then press **CREATE**
 
 The mod uses the built-in `LightPart` template. Light parts consume electrical power, so grids work best on vehicles with batteries or other available electrical storage.
 

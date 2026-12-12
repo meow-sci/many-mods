@@ -12,7 +12,7 @@ namespace MeowSci.SaveYourselfLib;
 public sealed partial class SaveYourselfSubmod : ISubmod
 {
     public string Name => "Save Yourself";
-    public string Tooltip => "Auto save: every N seconds write a new KSA save named <prefix>_YYYYMMDDTHHMMSS through the game's own save path.";
+    public string Tooltip => "Saves the game for you at regular intervals.";
 
     public static SaveYourselfSubmod? Instance { get; private set; }
 
@@ -41,9 +41,7 @@ public sealed partial class SaveYourselfSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##save_yourself_content");
         RenderAutoSavePanel();
-        SubmodUI.EndContentArea();
     }
 
     public void Dispose()

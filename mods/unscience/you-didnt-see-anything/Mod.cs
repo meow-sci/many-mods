@@ -1,8 +1,8 @@
 using System;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using StarMap.API;
 using MeowSci.YouDidntSeeAnythingLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.YouDidntSeeAnything;
 
@@ -29,16 +29,7 @@ public sealed class Mod
         {
             if (!_initialized) return;
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _visible = !_visible;
-            if (!_visible) return;
-            ImGui.SetNextWindowSize(new float2(470, 220), ImGuiCond.FirstUseEver);
-            bool begun = false;
-            try
-            {
-                bool showContent = ImGui.Begin("You Didn't See Anything", ref _visible);
-                begun = true;
-                if (showContent) _submod.RenderContent();
-            }
-            finally { if (begun) ImGui.End(); }
+            SubmodWindow.Render(_submod, ref _visible);
         }
         catch (Exception ex) { Console.WriteLine($"you-didnt-see-anything: UI error: {ex}"); }
     }

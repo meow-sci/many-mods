@@ -92,11 +92,7 @@ internal static class Ksa6067Checks
         Require(probe.MethodsCalling("KSA.Vehicle", "KSA.Vehicle::HoldWithoutSignal").Count > 0,
             "a signal-less probe is held (engine shutdown posted) by Vehicle.HoldWithoutSignal");
 
-        // Beverage Cooler (5991): meals pack 10x denser; the cooler caps them with HabitatTemplate.MaxMeals.
-        Require(probe.Fields("KSA.HabitatTemplate").Any(f => f.Name == "MaxMeals" && f.Type == "System.Int32"),
-            "HabitatTemplate.MaxMeals caps meal capacity");
-
-        Console.WriteLine("PASS: 6067 compose signatures and selection lists, paint bits and deferred pre-pass, clutter sparse textures and shader cache, probes/camera windows/comms authority and meal caps");
+        Console.WriteLine("PASS: 6067 compose signatures and selection lists, paint bits and deferred pre-pass, clutter sparse textures and shader cache, probes/camera windows and comms authority");
     }
 
     private static string? ContentDir()

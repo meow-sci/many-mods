@@ -1,8 +1,6 @@
-using System;
 using KSA;
-using Brutal.Numerics;
-using Brutal.ImGuiApi;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.KitchenSinkLib;
 
@@ -12,7 +10,7 @@ namespace MeowSci.KitchenSinkLib;
 public sealed partial class KitchenSinkSubmod : ISubmod
 {
     public string Name => "Kitchen Sink";
-    public string Tooltip => "Random collection of one-off hacks and fixes for KSA.";
+    public string Tooltip => "One-off hacks and fixes.";
 
     public static KitchenSinkSubmod? Instance { get; private set; }
 
@@ -26,46 +24,45 @@ public sealed partial class KitchenSinkSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##ks_content");
-        RenderIvaForceRender();
-        RenderCapsuleGlassExperiment();
+        RenderInteriors();
         RenderIvaCamera();
-        RenderFixInvisibleSubparts();
         RenderGLoadProtection();
-        SubmodUI.EndContentArea();
+        RenderEditorFix();
     }
 
-    private void RenderFixInvisibleSubparts()
+    private static void RenderInteriors()
     {
-        ImGui.SeparatorText("Fix Invisible Subparts");
-        ImGui.TextWrapped("Workaround for a KSA bug where subparts become invisible in the editor. Click the button below to reinitialize the vehicle part tree.");
-        ImGui.Spacing();
+        ConsoleUi.Section("Interiors", first: true);
+        bool always = IvaForceRender.Enabled;
+        if (ConsoleUi.CheckboxRow("Always show interiors", "ks-iva", ref always, "Draws cabins in every camera, not only from the seat."))
+            IvaForceRender.Enabled = always;
 
-        if (ImGui.Button("Refresh Vehicle", new float2(334f, 36f)))
+        bool glass = CapsuleGlassExperiment.Enabled, available = CapsuleGlassExperiment.IsAvailable;
+        if (ConsoleUi.CheckboxRow("See-through capsule windows", "ks-glass", ref glass,
+                "Experimental, for the medium (Gemini) capsule: its two front windows show the cabin. The glass is strongly tinted.")
+            && (available || !glass))
+            CapsuleGlassExperiment.SetEnabled(glass);
+        if (!available) ConsoleUi.Warning("See-through windows do not work with this KSA build.");
+    }
+
+    private string? _editorStatus;
+
+    private void RenderEditorFix()
+    {
+        ConsoleUi.Section("Vehicle editor");
+        var parts = Program.Editor?.EditingSpace?.Parts;
+        if (ConsoleUi.Button("REFRESH PARTS", ConsoleUi.ButtonColumn(2), id: "ks-refresh", enabled: parts != null,
+                tip: "Brings back parts that the editor stopped drawing.") && parts != null)
         {
-            var editor = Program.Editor;
-            if (editor?.EditingSpace?.Parts != null)
-            {
-                var oldStates = editor.EditingSpace.Parts.States;
-                editor.EditingSpace.Parts.ReinitializeDerivedValues(oldStates);
-                Console.WriteLine("kitchen-sink: ReinitializeDerivedValues called on editor parts.");
-            }
-            else
-            {
-                Console.WriteLine("kitchen-sink: Editor or parts not available — open the vehicle editor first.");
-            }
+            parts.ReinitializeDerivedValues(parts.States);
+            _editorStatus = "Parts refreshed.";
         }
-    }
-
-    private void RenderIvaForceRender()
-    {
-        ImGui.SeparatorText("Force IVA Rendering");
-        ImGui.TextWrapped("Force interior (IVA) parts to render even when not in IVA camera mode.");
-        ImGui.Spacing();
-
-        var enabled = IvaForceRender.Enabled;
-        if (ImGui.Checkbox("Always Render IVA Interiors", ref enabled))
-            IvaForceRender.Enabled = enabled;
+        if (parts == null)
+        {
+            _editorStatus = null;
+            ConsoleUi.Hint("Open the vehicle editor to use this.");
+        }
+        ConsoleUi.Message(_editorStatus, isError: false);
     }
 
     public void Dispose()
@@ -75,21 +72,5 @@ public sealed partial class KitchenSinkSubmod : ISubmod
         IvaCameraUnlock.Reset();
         ResetGLoadProtection();
         if (Instance == this) Instance = null;
-    }
-
-    private static void RenderCapsuleGlassExperiment()
-    {
-        ImGui.SeparatorText("Capsule Glass Experiment"u8);
-        ImGui.TextWrapped("Try viewing the stock medium (Gemini) capsule interior through its windows. Hides the two opaque exterior window surfaces and renders the cabin using its existing IVA glass."u8);
-        var enabled = CapsuleGlassExperiment.Enabled;
-        ImGui.BeginDisabled(!CapsuleGlassExperiment.IsAvailable && !enabled);
-        if (ImGui.Checkbox("See Inside Capsule (Experimental)"u8, ref enabled))
-            CapsuleGlassExperiment.SetEnabled(enabled);
-        ImGui.EndDisabled();
-        if (!CapsuleGlassExperiment.IsAvailable)
-            ImGui.TextDisabled("Capsule glass rendering patches are unavailable."u8);
-        else if (enabled)
-            ImGui.TextDisabled("IVA interiors are shown while this experiment is on."u8);
-        ImGui.TextWrapped("Experimental: stock glass is strongly tinted. Other exterior windows are unchanged."u8);
     }
 }

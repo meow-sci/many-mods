@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Assets>
-  <!-- The parts' own editor category, and only that one. FaceSnapBlacklist keeps the editor from face-snapping a
+  <!-- The mod's own editor category (also BeverageCooler.xml's), and the parts' only one. FaceSnapBlacklist keeps the editor from face-snapping a
        grabbed mount (it attaches to surfaces), as the Capsules tag it used to carry did. -->
   <EditorTagDef Id="Wing Walker" FaceSnapBlacklist="true" />
 

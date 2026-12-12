@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.GraffitiLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.Graffiti;
 
@@ -50,11 +50,7 @@ public class Mod
         {
             if (!_isInitialized || _isDisposed) return;
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _windowVisible = !_windowVisible;
-            if (_windowVisible) RenderWindow();
-
-            // Always rendered: the click-placement mode and the file browser must keep working
-            // while the main window is hidden or its section collapsed.
-            _submod.RenderFloatingWindows();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -75,13 +71,5 @@ public class Mod
         {
             Console.WriteLine($"graffiti: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(560, 640), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("Graffiti###graffiti", ref _windowVisible))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }

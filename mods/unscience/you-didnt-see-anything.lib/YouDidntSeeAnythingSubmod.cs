@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Brutal.ImGuiApi;
 using MeowSci.KsaAbstractions;
 using MeowSci.KsaAbstractions.Persistence;
+using MeowSci.Ui;
 
 namespace MeowSci.YouDidntSeeAnythingLib;
 
@@ -9,7 +10,7 @@ namespace MeowSci.YouDidntSeeAnythingLib;
 public sealed class YouDidntSeeAnythingSubmod : ISubmod, ISaveParticipantSource
 {
     public string Name => "You Didn't See Anything";
-    public string Tooltip => "Keep ImGui windows visible when F2 hides the game UI.";
+    public string Tooltip => "Keeps windows on screen when F2 hides the game's interface.";
 
     public void Initialize() { }
     public void Update(double dt) { }
@@ -17,18 +18,19 @@ public sealed class YouDidntSeeAnythingSubmod : ISubmod, ISaveParticipantSource
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##ydsa_content");
-        ImGui.Checkbox("Keep ImGui windows visible when UI is hidden", ref VisibilitySettings.Enabled);
-        ImGui.SetItemTooltip("When F2 hides the game UI, continue drawing ImGui windows. Off preserves normal F2 behavior.");
+        ConsoleUi.Section("When F2 hides the game's UI", first: true);
+        ConsoleUi.CheckboxRow("Keep windows visible", "seeing-enabled", ref VisibilitySettings.Enabled,
+            "Goes on drawing the game's and the mods' windows. Off is the normal F2.");
         ImGui.BeginDisabled(!VisibilitySettings.Enabled);
-        ImGui.Checkbox("Detached OS windows only", ref VisibilitySettings.DetachedOnly);
-        ImGui.SetItemTooltip("Show only windows detached from the main game window while the UI is hidden.");
-        ImGui.Checkbox("Hide stock gauges", ref VisibilitySettings.HideGauges);
-        ImGui.SetItemTooltip("Keep KSA's stock gauges hidden while retaining ImGui windows.");
+        ConsoleUi.CheckboxRow("Detached windows only", "seeing-detached", ref VisibilitySettings.DetachedOnly,
+            "Only windows dragged out of the main game window.");
+        ConsoleUi.CheckboxRow("Hide stock gauges", "seeing-gauges", ref VisibilitySettings.HideGauges);
         ImGui.EndDisabled();
         if (!HiddenUiVisibilityPatches.IsApplied || !NativeWindowFilter.IsReady)
-            ImGui.TextColored(new Brutal.Numerics.float4(1f, 0.3f, 0.3f, 1f), "UI visibility unavailable; check the log.");
-        SubmodUI.EndContentArea();
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Error("Unavailable: its patches did not load. See the game log.");
+        }
     }
 
     public IEnumerable<ISaveParticipant> SaveParticipants => new[]

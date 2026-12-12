@@ -21,7 +21,7 @@ view (6042 `ModelNormal.frag` pre-pass); Thug Life sunglasses drawn into the fol
 probe (6016), plus Thug Life's pipeline not rebuilt
 after an MSAA change (pre-existing); Pebbles' compile against the 5973-5977 sparse clutter textures and its
 source-colour variant being shared through the 6033 clutter shader cache; Hot Pursuit bypassing the 6021
-fit-inside-main-window rule; the Beverage Cooler holding 128 meals after 5991; Blinky grids flickering under
+fit-inside-main-window rule; the Beverage Cooler (now in Wing Walker) holding 128 meals after 5991; Blinky grids flickering under
 6054 partial control authority.
 
 Live risks (documented, not fixed; need an in-game check):

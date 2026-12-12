@@ -1,19 +1,20 @@
+using System;
 using System.Collections.Generic;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.HumbleArteestLib;
 
 /// <summary>
 /// ISubmod implementation for the Engine Emissive feature.
-/// Provides an ImGui panel to control Temperature and TFI overrides on dynamic engine parts.
+/// Its panel overrides the Temperature and TFI (thin-film interference) of dynamic engine parts.
 /// </summary>
 public sealed partial class EngineEmissiveSubmod : ISubmod
 {
     public string Name => "Engine Emissive";
-    public string Tooltip => "Overrides engine emissive temperature to control part glow intensity.";
+    public string Tooltip => "Sets how hot engines look, running or not.";
 
     // Active toggle
     private bool _active;
@@ -25,55 +26,25 @@ public sealed partial class EngineEmissiveSubmod : ISubmod
 
     // Per-engine entries
     private List<EngineEntry> _entries = new();
-    private ImGuiTextFilter _engineFilter = new();
-
-    private string? _statusMessage;
-    private bool _statusIsError;
+    private readonly ImInputString _engineFilter = new(64);
 
     public void Initialize() { }
     public void Update(double dt) { }
 
+    private static readonly string[] ScopeNames = { "ALL ENGINES", "CHOSEN ENGINES" };
+
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##ee_content");
-
-        bool headerOpen = ImGui.CollapsingHeader("Engine Emissive (?)", ImGuiTreeNodeFlags.DefaultOpen);
-        ImGui.SetItemTooltip(
-            "Overrides the Temperature field on dynamic engine parts to control\n" +
-            "their emissive glow. Uses the game's existing per-instance Temperature\n" +
-            "data path — no shader modifications needed.\n\n" +
-            "Temperature drives the DynamicMeshIndirect fragment shader's emissive\n" +
-            "color lookup table, making engines glow from cool to hot.");
-        if (!headerOpen)
-        {
-            SubmodUI.EndContentArea();
-            return;
-        }
-
-        RenderBody();
-
-        SubmodUI.EndContentArea();
-    }
-
-    internal void RenderBody()
-    {
-        bool prevActive = _active;
-        ImGui.Checkbox("Active##ee_active", ref _active);
+        if (ConsoleUi.CheckboxRow("Override engine glow", "ee-active", ref _active) && !_active)
+            EngineEmissive.Cleanup();
         if (!_active)
         {
-            if (prevActive)
-                EngineEmissive.Cleanup();
+            ConsoleUi.Hint("Engines glow with their own heat.");
             return;
         }
 
-        ImGui.Spacing();
         RenderControls();
-        RenderStatusMessage();
-        if (!_applyToAll)
-        {
-            ImGui.Spacing();
-            RenderEngineTable();
-        }
+        if (!_applyToAll) RenderEngines();
     }
 
     public void Dispose()
@@ -85,179 +56,105 @@ public sealed partial class EngineEmissiveSubmod : ISubmod
 
     private void RenderControls()
     {
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        var flags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        if (ImGui.BeginTable("##ee_ctrl", 2, flags))
-        {
-            ImGui.TableSetupColumn("##ee_lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##ee_widget", ImGuiTableColumnFlags.WidthStretch, 3f);
+        int scope = _applyToAll ? 0 : 1;
+        if (ConsoleUi.ChoiceRow("Apply to", "ee-scope", ScopeNames, ref scope)) SetApplyToAll(scope == 0);
 
-            // Mode
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Mode");
-            ImGui.TableNextColumn();
-            bool prevAll = _applyToAll;
-            ImGui.Checkbox("Apply to all engines##ee", ref _applyToAll);
-            if (_applyToAll && !prevAll)
-            {
-                // Clear per-engine overrides so global isn't shadowed by stale table entries
-                EngineEmissive.ClearAll();
-                foreach (var e in _entries) e.Enabled = false;
-                EngineEmissive.GlobalEnabled = true;
-                EngineEmissive.GlobalTemperature = _globalTemp;
-                EngineEmissive.GlobalTfi = _globalTfi;
-            }
-            else if (!_applyToAll && prevAll)
-            {
-                EngineEmissive.GlobalEnabled = false;
-            }
-
-            // Temperature
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Temperature");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            if (ImGui.SliderFloat("##ee_temp", ref _globalTemp, 0f, 1f, "%.2f"))
-            {
-                if (_applyToAll)
-                    EngineEmissive.GlobalTemperature = _globalTemp;
-                else
-                    PropagateGlobalToEntries();
-            }
-
-            // TFI
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("TFI");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            if (ImGui.SliderFloat("##ee_tfi", ref _globalTfi, 0f, 1f, "%.2f"))
-            {
-                if (_applyToAll)
-                    EngineEmissive.GlobalTfi = _globalTfi;
-                else
-                    PropagateGlobalToEntries();
-            }
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar(); // CellPadding
+        bool changed = ConsoleUi.SliderRow("Temperature", "ee-temp", ref _globalTemp, 0f, 1f, tip: "From cold (0) to white hot (1).");
+        changed |= ConsoleUi.SliderRow("Heat tint (TFI)", "ee-tfi", ref _globalTfi, 0f, 1f, tip: "The rainbow stain that heated metal keeps.");
+        if (changed && !_applyToAll) PropagateGlobalToEntries();
 
         // Apply-to-all: continuously sync global state
-        if (_applyToAll)
-        {
-            EngineEmissive.GlobalEnabled = true;
-            EngineEmissive.GlobalTemperature = _globalTemp;
-            EngineEmissive.GlobalTfi = _globalTfi;
-        }
+        if (_applyToAll) SyncGlobal();
     }
 
-    // ---- Per-engine table ----
-
-    private void RenderEngineTable()
+    private void SetApplyToAll(bool all)
     {
-        // Toolbar: All / None / Scan / filter
-        if (ImGui.Button(" All ##ee"))
+        _applyToAll = all;
+        if (!all)
         {
-            foreach (var e in _entries)
-            {
-                if (!_engineFilter.PassFilter(e.Label)) continue;
-                e.Enabled = true;
-                EngineEmissive.SetEngine(e.Model, e.Temp, e.Tfi);
-            }
+            EngineEmissive.GlobalEnabled = false;
+            if (_entries.Count == 0) ScanEntries();
+            return;
         }
-        ImGui.SameLine(0, 4);
-        if (ImGui.Button(" None ##ee"))
-        {
-            foreach (var e in _entries)
-            {
-                if (!_engineFilter.PassFilter(e.Label)) continue;
-                e.Enabled = false;
-                EngineEmissive.ClearEngine(e.Model);
-            }
-        }
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button(" Scan "))
-        {
-            ScanEntries();
-            SetStatus($"Found {_entries.Count} engine(s).", false);
-        }
-        ImGui.SameLine(0, 12);
-        ImGui.SetNextItemWidth(-1f);
-        _engineFilter.Draw("##ee_filter");
+        // Clear per-engine overrides so global isn't shadowed by stale table entries
+        EngineEmissive.ClearAll();
+        foreach (var e in _entries) e.Enabled = false;
+        SyncGlobal();
+    }
 
-        ImGui.Spacing();
+    private void SyncGlobal()
+    {
+        EngineEmissive.GlobalEnabled = true;
+        EngineEmissive.GlobalTemperature = _globalTemp;
+        EngineEmissive.GlobalTfi = _globalTfi;
+    }
+
+    // ---- One row per engine model ----
+
+    private void RenderEngines()
+    {
+        ConsoleUi.Section($"Engines ({_entries.Count})");
+        float column = ConsoleUi.ButtonColumn(3);
+        if (ConsoleUi.Button("ALL ON", column, id: "ee-all", enabled: _entries.Count > 0)) SetShown(true);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("ALL OFF", column, id: "ee-none", enabled: _entries.Count > 0)) SetShown(false);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("FIND ENGINES", column, id: "ee-scan", tip: "Look for engines again, after loading or building a vessel.")) ScanEntries();
+        ConsoleUi.Gap();
 
         if (_entries.Count == 0)
         {
-            ImGui.TextDisabled("No engines found. Press Scan to discover dynamic parts.");
+            ConsoleUi.Hint("No engine found. Load a vessel, then find engines.");
             return;
         }
+        ConsoleUi.TextField("ee-filter", _engineFilter, hint: "Filter engines...");
+        ConsoleUi.Gap();
 
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 4f));
-        var tableFlags = ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoPadOuterX
-                       | ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH
-                       | ImGuiTableFlags.ScrollY;
-
-        float maxHeight = ImGui.GetTextLineHeightWithSpacing() * 12;
-        if (ImGui.BeginTable("##ee_parts", 4, tableFlags, new float2(0, maxHeight)))
+        string filter = _engineFilter.ToString().Trim();
+        bool any = false;
+        for (int i = 0; i < _entries.Count; i++)
         {
-            ImGui.TableSetupColumn("##chk", ImGuiTableColumnFlags.WidthFixed, 38f);
-            ImGui.TableSetupColumn("Engine", ImGuiTableColumnFlags.WidthStretch);
-            ImGui.TableSetupColumn("Temp", ImGuiTableColumnFlags.WidthFixed, 110f);
-            ImGui.TableSetupColumn("TFI", ImGuiTableColumnFlags.WidthFixed, 110f);
-            ImGui.TableHeadersRow();
-
-            for (int i = 0; i < _entries.Count; i++)
-            {
-                var entry = _entries[i];
-                if (!_engineFilter.PassFilter(entry.Label)) continue;
-                ImGui.PushID(i);
-
-                ImGui.TableNextRow();
-
-                // Checkbox
-                ImGui.TableNextColumn();
-                bool enabled = entry.Enabled;
-                if (ImGui.Checkbox("##en", ref enabled))
-                {
-                    entry.Enabled = enabled;
-                    if (enabled)
-                        EngineEmissive.SetEngine(entry.Model, entry.Temp, entry.Tfi);
-                    else
-                        EngineEmissive.ClearEngine(entry.Model);
-                }
-
-                // Label
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding();
-                ImGui.Text(entry.Label);
-
-                // Temp slider
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1f);
-                float temp = entry.Temp;
-                if (ImGui.SliderFloat("##t", ref temp, 0f, 1f, "%.2f"))
-                {
-                    entry.Temp = temp;
-                    if (entry.Enabled)
-                        EngineEmissive.SetEngine(entry.Model, entry.Temp, entry.Tfi);
-                }
-
-                // TFI slider
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1f);
-                float tfi = entry.Tfi;
-                if (ImGui.SliderFloat("##f", ref tfi, 0f, 1f, "%.2f"))
-                {
-                    entry.Tfi = tfi;
-                    if (entry.Enabled)
-                        EngineEmissive.SetEngine(entry.Model, entry.Temp, entry.Tfi);
-                }
-
-                ImGui.PopID();
-            }
-
-            ImGui.EndTable();
+            var entry = _entries[i];
+            if (!entry.Label.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
+            any = true;
+            ImGui.PushID(i);
+            EngineRow(entry);
+            ImGui.PopID();
         }
-        ImGui.PopStyleVar(); // CellPadding
+        if (!any) ConsoleUi.Hint("No matches");
+    }
+
+    private static void EngineRow(EngineEntry entry)
+    {
+        bool changed = ConsoleUi.CheckboxRow(entry.Label, "ee-on", ref entry.Enabled);
+        if (entry.Enabled)
+        {
+            ConsoleUi.BeginWideRow("");
+            float width = (ConsoleUi.FullWidth - ImGui.GetStyle().ItemSpacing.X) * 0.5f;
+            changed |= ConsoleUi.DragCell("ee-t", ref entry.Temp, 0f, 1f, 0.005f, 2, "", "Temp", width);
+            ConsoleUi.SameLine();
+            changed |= ConsoleUi.DragCell("ee-f", ref entry.Tfi, 0f, 1f, 0.005f, 2, "", "Tint", width);
+            ConsoleUi.EndWideRow();
+        }
+        if (changed) Apply(entry);
+    }
+
+    private static void Apply(EngineEntry entry)
+    {
+        if (entry.Enabled) EngineEmissive.SetEngine(entry.Model, entry.Temp, entry.Tfi);
+        else EngineEmissive.ClearEngine(entry.Model);
+    }
+
+    /// <summary>Turns every engine the filter lets through on or off.</summary>
+    private void SetShown(bool enabled)
+    {
+        string filter = _engineFilter.ToString().Trim();
+        foreach (var entry in _entries)
+        {
+            if (!entry.Label.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
+            entry.Enabled = enabled;
+            Apply(entry);
+        }
     }
 
     // ---- Helpers ----
@@ -294,24 +191,6 @@ public sealed partial class EngineEmissiveSubmod : ISubmod
             }
         }
         _entries = updated;
-    }
-
-    // ---- Status ----
-
-    private void RenderStatusMessage()
-    {
-        if (string.IsNullOrEmpty(_statusMessage)) return;
-        ImGui.Spacing();
-        if (_statusIsError)
-            ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f), _statusMessage);
-        else
-            ImGui.TextColored(new float4(0.4f, 1f, 0.4f, 1f), _statusMessage);
-    }
-
-    private void SetStatus(string msg, bool isError)
-    {
-        _statusMessage = msg;
-        _statusIsError = isError;
     }
 
     // ---- Engine entry ----

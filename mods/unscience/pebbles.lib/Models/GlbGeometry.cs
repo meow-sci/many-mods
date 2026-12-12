@@ -17,7 +17,7 @@ public sealed partial class GlbDocument
     {
         var mesh = Element(Required(Root, "meshes"), index);
         var primitives = Required(mesh, "primitives");
-        if (primitives.GetArrayLength() is < 1 or > 256) throw new InvalidDataException("A GLB mesh needs 1–256 primitives.");
+        if (primitives.GetArrayLength() is < 1 or > 256) throw new InvalidDataException("A GLB mesh needs 1-256 primitives.");
         var result = new List<GlbPrimitive>();
         foreach (var primitive in primitives.EnumerateArray())
         {

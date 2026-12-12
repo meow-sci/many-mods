@@ -2,7 +2,7 @@
 
 `BeverageCooler.blend` is the portable editable source, with original geometry, packed PBR
 textures, an isolated preview scene and a keyed lid hinge. Nothing from Core is embedded.
-`Red-closed.png`, `Red-open.png`, `Stainless-closed.png` and `Stainless-open.png` show both exterior
+`BeverageCooler-{Red,Stainless}-{closed,open}.png` show both exterior
 finishes and the native gold-foil interior. The references supplied for this task guided the proportions and
 hardware; no pixels or meshes from those photographs are included.
 
@@ -38,7 +38,7 @@ Rebuild in Blender's Python Console or through Blender MCP, supplying the actual
 
 ```python
 from pathlib import Path
-art = Path('/absolute/path/to/beverage-cooler/Art')
+art = Path('/absolute/path/to/mods/wing-walker/assets/Art')
 for name in ('create_cooler', 'create_animation', 'preview_cooler'):
     p = art / (name + '.py')
     exec(compile(p.read_text(), str(p), 'exec'), {'__name__': '__main__', '__file__': str(p)})
@@ -55,7 +55,7 @@ wrinkled atlas patch as the chair, U=.495–.605/V=.39–.49, with per-face proj
 No Core textures are embedded or distributed. Only runtime GLB/PNG/XML files ship; source and
 previews stay in the repository. Export is restricted to selected meshes in the active scene.
 
-Run `python3 scripts/check-cooler-assets.py` from the repository root after rebuilding. It reads
+Run `python3 mods/wing-walker/tools/check-cooler-assets.py` from the repository root after rebuilding. It reads
 the actual GLB indices/attributes and PNG dimensions, enforcing at most 1,000 visible and 120 picking
 triangles and 128px texture edges. One-sided surface rays inspect winding and normal agreement at
 the cavity floor, inside walls, lid center and perimeter. Distribution validation runs these checks.
@@ -86,11 +86,11 @@ hinge uses −100° about authoring X at frames 1–37 (30 fps); this is equival
 `preview_cooler.py` makes an isolated studio, renders four one-sided previews and writes a compressed
 source library with packed original maps and both exterior materials. The source contains procedural
 gold as a portable foil proxy. Set `KSA_CHAIR_PREVIEW_TEXTURES` to decoded transient Core maps (as
-described in the chair's Art README), or call `previews(directory)`, for native foil previews.
+described in the [chair's art notes](README.md)), or call `previews(directory)`, for native foil previews.
 Those maps are removed afterward and are never packed into the source or exported GLB.
 The source animation is for authoring previews; runtime uses the separate native keyframe asset.
 
 Native 5801 CPU checks import and sample the actual animation GLB, validate the variant family
 and supply capacity, and round-trip native save records. Blender renders verify geometry/material
 appearance. In-game lighting, thumbnails, collision contacts, variant switching and repeated
-scene load still need [native acceptance](../../docs/plans/saves-acceptance.md#beverage-cooler).
+scene load still need [native acceptance](../../docs/plans/BEVERAGE_COOLER.md).

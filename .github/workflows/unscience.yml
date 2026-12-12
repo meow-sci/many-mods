@@ -11,6 +11,8 @@ on:
       - '!mods/unscience/CHANGELOG.md'
       - 'shared/RuntimeBootstrap/**'
       - 'shared/KsaAbstractions/**'
+      - 'shared/ConsoleUi/**'
+      - '!shared/ConsoleUi/**/*.md'
       - 'shared/MediaLibrary/**'
       - 'shared/ProjectedDecals/**'
       - 'shared/IvaRendering/**'

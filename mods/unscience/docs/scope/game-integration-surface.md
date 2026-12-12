@@ -16,35 +16,11 @@ Thirty production render/ownership checks, Kitchen Sink save checks and the full
 native appearance/load acceptance remains pending. [Current integration](00-architecture-and-abstractions.md#ivaforcerendercs)
 · [evidence](../plans/IVA_VISIBILITY_SWITCHES.md).
 
-## Beverage Cooler native assets (5801)
-
-`unscience/mod.toml` loads `BeverageCooler.xml`. `PartTemplate.VariantRefs` and native
-`VariantFamilyCheck` constrain Red/Stainless Steel to cosmetic SubPart differences; all root
-mechanics are inherited. Stable `Body`, `Lid`, `LidCollider` slots use custom MeshAtlas/PartModel/
-MeshView/PbrMaterial content, with a shared identical mechanical lid Ref. `KeyframeAnimationModule`
-binds the first animation clip through an animated Hinge ancestor to unanimated Lid/LidCollider
-nodes; ShowDeployRetract=false exposes Actuate. Root `HabitatTemplate` stores 30 L (12 meals+2
-scrubbers), with native passage/access rules. **6067:** 5991 packs meals 10x denser
-(`Habitat.ComputeFullLoad` = min(`MaxMeals`, floor(StorageVolume*0.25714284/6e-5)), so 30 L would
-hold 128); the `Supplies` habitat now sets the new `HabitatTemplate.MaxMeals="12"` attribute
-(`KSA/HabitatTemplate.cs:27`, `KSA/Habitat.cs:217-234` @6067) to keep 12 meals + 2 CO2 canisters. KSA's PartInstance, HabitatData and
-KeyframeAnimationData own durable state. Native CPU checks cover parser/family/capacity/serialization;
-rendering, contacts and full-world acceptance remain pending. `PartModel.Get` globally caches by
-component Key alone, so all twelve render keys are namespaced and unique, including both finishes and foil.
-The former Shell/Trim collisions caused duplicate-body lids and red-only variants; native cache
-regression checks exact returned templates. No patch, runtime reflection or sidecar.
-Low-poly geometry retains the earlier six mesh IDs/eight keys and adds two foil mesh IDs/four
-stateless model keys, with all XML mechanics/save slots unchanged. `check-cooler-assets.py` enforces exported triangle/vertex budgets,
-one primitive per mesh, identity nodes, visible attributes, proxy coverage of visible bounds and
-nine <=128px PNGs before packaging. Core foil lines the tub/lid underside; geometric winding/ray
-coverage and a closed shell/foil seam protect against backface-culling holes. Native texture allocation retains source dimensions;
-`BucketType` groups statistics rather than upscaling maps. The reported FPS cause remains unprofiled.
-[Complete asset/type contracts](beverage-cooler.md).
-
-## Wing Walker (moved out)
+## Wing Walker and Beverage Cooler (moved out)
 
 Wing Walker is the top-level mod `mods/wing-walker` (left unscience in 6c35ecf); its game surface is in
-[its scope](../../../wing-walker/docs/scope/wing-walker.md).
+[its scope](../../../wing-walker/docs/scope/wing-walker.md). The asset-only Beverage Cooler followed on 2026-12-11
+([its scope](../../../wing-walker/docs/scope/beverage-cooler.md)).
 
 ## Iron Man (moved out)
 
@@ -122,7 +98,7 @@ its compatibility capture/reset/replay. DOH selects saved presets and forwards c
 | KittenEva._renderable → _characterAvatar; five renderable MaterialIndices paths | war-paint / NativeKittenPaintBackend | Extracted DOH path, original binding capture and guarded restore |
 | Program material/texture roots, AssetMap, native handles, BigBuffer/DeviceCtx, MaterialData stride80/AlbedoColor offset16 | war-paint / Materials | Existing cloning/upload path; exact native asset identity before reuse/release |
 | KittenEva.Character.Id, Vehicle identity/disposal, VehicleProvider | war-paint / WarPaintService | Exact current target; no ambiguous fallback |
-| ImGui.BeginPopupModal, WindowPadding, ImInputString.EvaluateLength | war-paint / WarPaintSubmod.Dialogs, WarPaintSubmod.Presets | Padding captured at Begin; enlarged dialogs/table; cached input length refreshed per frame despite EnterReturnsTrue; None deselection |
+| `ConsoleStyle.BeginModal` (through `shared/ConsoleUi/ConsoleModal.cs`), `ImInputString.EvaluateLength` | war-paint / WarPaintSubmod and every preset dialog (`ksa-abstractions.lib/Ui/PresetDialogs.cs`) | Modal size is fixed per frame from last frame's body; drawn in `RenderFloatingWindows`, outside console windows; cached input length refreshed per frame |
 | KittenRenderable.UpdateRenderData → Helmet.VisorMesh.Draw(ViewHandle) | war-paint / KittenVisorPatches | Existing single-call gate relocated from Humble; global Show visor glass checkbox, default visible; legacy Humble save field retained |
 | Brutal.Logging.DefaultCategory.Log.Info/Error | war-paint / WarPaintSubmod, KittenVisorPatches; doh / DohSubmod | Native action/error logging replaces panel status text; DOH also removes its redundant count label |
 | ISubmod / ISaveParticipantSource | war-paint / WarPaintSubmod | `war-paint` v1/order85 adds optional PresetName; exact effective scene recipe replay and transient editor reset; no new Harmony target |
@@ -347,7 +323,7 @@ presets. Constructor rollback remains isolated; no live custom teardown remains.
 | Clutter shader cache `ClutterEcotypeRenderData.SetCachedShader`/`ShaderKey` (6033) | Pebbles `ClutterHooks` | Source-colour prefix would be skipped or its module shared with stock; `ShaderKeys` transpiler gives it a private key (F7) |
 | Up to 6 `ViewportType.ReflectionProbe` viewports from inside the followed vessel (`VesselReflectionProbe.Excludes`, `Program.ExcludedFromViewport`, 6016); `RenderTarget.Samples/DepthFormat` | Thug Life (F8) | Sunglasses drew into the vessel's own probe; skipped when `RenderedViewport.Is(ReflectionProbe)` and `camera.Following` is the target. Thug Life also stops drawing (logs once) if sample count/depth format change after its pipeline build (pre-existing MSAA risk; depth D32S8 since 6035) |
 | `GameViewport.FitToMain` → `ViewportEx.FitWithin(int2, int2)` (6021) | Hot Pursuit | Own-size requests bypassed the fit; `FitToGame(entry)` in `ConfigureViewport`/`ApplyResize` (aspect kept; oversize feeds shrink) (F9) |
-| `HabitatTemplate.MaxMeals` / `Habitat.ComputeFullLoad` (5991) | Beverage Cooler XML | 30 L would hold 128 meals; `MaxMeals="12"` (F11) |
+| `HabitatTemplate.MaxMeals` / `Habitat.ComputeFullLoad` (5991) | Beverage Cooler XML (in Wing Walker since 2026-12-11) | 30 L would hold 128 meals; `MaxMeals="12"` (F11) |
 | `Vehicle.Authority : ControlAuthority { None, UploadedBurnsOnly, AttitudeOnly, Full }`, `IsControllable => Authority == Full`, `HoldWithoutSignal` (6054) | Blinky `EnsureVehicleIgnited` | No re-ignite while AttitudeOnly/UploadedBurnsOnly (grid goes dark instead of flickering); None unchanged (B) |
 | `IParentBody.Children : CopyOnWriteList<IOrbiter>` (6036); `CelestialTerrain` split and atmosphere on `Celestial` (5999/6000) | kiwis-marbles, doh, rings, godzilla, sphinx, dent-wizard, graffiti, providers, pyro | No code change: `Add`/`Remove`/`Contains`/enumeration keep their call shapes |
 
@@ -758,8 +734,6 @@ are recorded separately from native visual acceptance.
 ### KSA.HabitatTemplate / KSA.Habitat
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 6067 | Notes |
 |---|---|---|---|---|---|---|
-| `HabitatTemplate.MaxMeals : int = int.MaxValue` (XML attribute `MaxMeals`, 5991) | game-data XML | `KSA/HabitatTemplate.cs:27` @6067; core pods `MaxMeals="18"`/`"9"` (`Content/Core/CoreCommand{A,B}GameData.xml`) | beverage-cooler | `beverage-cooler/BeverageCooler.xml` (`<Habitat Key="Supplies" ... MaxMeals="12">`); `beverage-cooler.native-tests/CoolerNativeChecks.cs` | NEW @6067 | Caps the 10x denser meal packing; without it 30 L would hold 128 meals. |
-| `Habitat.ComputeFullLoad(out int meals, out int canisters)` = min(`MaxMeals`, floor(StorageVolume*0.25714284/6e-5)) | behavior (no call) | `KSA/Habitat.cs:217-234` @6067 | beverage-cooler | native test reads `MaxMeals` from the decoded template | NEW @6067 | Capacity stays 12 meals + 2 CO2 canisters (native test PASS against the 6067 KSA.dll). |
 
 ### KSA.IFollowable
 | Member (signature) | Kind | Decomp path | Used by | Mod code ref(s) | 4750 | Notes |
@@ -1427,19 +1401,11 @@ on every game update FIRST.
 
 ## 5. Shaders & game assets subtable
 
-Beverage Cooler adds `BeverageCooler.xml`, `Meshes/BeverageCooler.glb`,
-`Animations/BeverageCooler_Lid.glb` and nine `BeverageCooler_{Red,Steel,Common}_{Diffuse,Normal,ORM}.png`
-maps. Its native schema/binding and fixed mesh/material IDs are inventoried in
-[beverage-cooler.md](beverage-cooler.md). No stock shader, material bytes or Core payload is modified.
-The maps are 128px; six visible meshes have 710 triangles and independent MeshView proxies have 112.
-`scripts/check-cooler-assets.py` enforces their budgets and bounds; proxies approximate hardware/bevels.
-
 IVA switch follow-up changes no shaders, material bytes or capsule asset keys; only the
 unconditional editor reveal hook is removed. Existing native glass and shadow-proxy behavior stays intact.
 
 | Asset / shader | Kind | Referenced as | Content path (NEW) | Consumer | 5348 |
 |---|---|---|---|---|---|
-| `CoreSurfacesB_Material` and its diffuse/normal/PBR texture atlas | native gold foil | cooler tub/lid underside in `BeverageCooler.xml`; GLB UV U=0.495–0.605/V=0.39–0.49 samples the wrinkled `TrussFFoilA` island | `Content/Core/CoreSurfacesBAssets.xml`; `CoreStructuralA_Prefab_StrutOcto2HB` | beverage-cooler | Only custom GLB/PNG payloads ship; Core foil is referenced. Cooler winding/ray/seam checks protect underside coverage. Gameplay/save identities remain stable. Native visual acceptance pending. |
 | `UnlitMesh.vert` / `UnlitMesh.frag` | shader | `ModLibrary.Get<ShaderReference>("UnlitMeshVert"/"UnlitMeshFrag")` | `Core/DefaultAssets.xml:66,67` → `Core/Shaders/Mesh/UnlitMesh.*` | thug-life | OK (**byte-identical 4750→5018**; also untouched by 4693/4745) |
 | `GridFrag` (path anchor only) + `Common/Camera.glsl` / `Common/TextureSet.glsl` (headers, `#include`d) | shader include root + headers | `ModLibrary.Get<ShaderReference>("GridFrag").ModPath` → its **directory** is the `#include` root for graffiti's two runtime-compiled decal shaders | `Content/Core/DefaultAssets.xml:373` → `Core/Shaders/Grid.frag`; `Core/Shaders/Common/*.glsl` | graffiti | OK @5348 — a `global.camera`/`global.lighting` struct or `SAMPLE_TEXTURE`/`SET_TEXTURE` macro change fails at shaderc compile (loud console line; decals self-disable) |
 | `MeshNormalIndirect.frag` (`PrePassIndirectFrag`, 6041/6042 deferred main view) + `MeshIndirect.frag` + `MeshIndirectRaytraced.frag` (paint injection) | shader text-edit (in memory, via the `FromFile` prefix) | matched by **file name**; anchor = first `vec3 sampledColor = gammaToLinear(...)` line; requires `inStateFlags` varying and `gammaToLinear` (`Common/Shared.glsl:211` @6067) | `Content/Core/Shaders/Mesh/MeshNormalIndirect.frag:89`; `MeshIndirect.frag:109`; `MeshIndirectRaytraced.frag:158` @6067; ids `DefaultAssets.xml:65,71` | humble-arteest (VehiclePaint) | CHANGED @6067 (F4) — the pre-pass writes main-view albedo to the g-buffer (lit by `PbrMaterial.frag`); forward `MeshIndirect.frag` now covers only secondary views, portraits and probes. The first two are required, the raytraced one optional; if a required anchor moves, `Enable` fails with a UI message and rendering stays stock. In-game check pending |

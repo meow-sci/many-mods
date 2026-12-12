@@ -6,19 +6,19 @@ The standalone StarMap host is a development project; only Unscience is distribu
 
 ## Use
 
-1. Expand **Dent Wizard** and choose **Source** from the filterable dropdown. EVA kittens and
+1. Open **Dent Wizard** and choose **Throw** from the filterable dropdown. EVA kittens and
    debris are labelled. Each dropdown entry and the selected-source label show live total mass
    in kilograms (including propellant). You do not have to control the source.
 2. Set **Speed (m/s)**. Default: **5**. Drag between **0.1 and 100**; Ctrl-click to type any finite
    value **0.001 or higher**, including values above 100. Invalid input disables firing without
    silently replacing your value.
-3. Position the main camera, press **Aim and fire**, then left-click a vessel or terrain within
+3. Position the main camera, press **AIM AND FIRE**, then left-click a vessel or terrain within
    **10 km**. The source's centre of mass moves to the camera and receives the launch velocity.
-4. **Aim and fire** disarms after a successful click. Alternatively, toggle **Automatic mode**
+4. **AIM AND FIRE** disarms after a successful click. Alternatively, turn **Fire on every click**
    on to keep raycast firing active: every click re-fires the same source from the current camera
-   toward the newly clicked target at the current speed. Press **Automatic mode** again to stop.
-   Its button stays highlighted and an ON message appears while active. A miss stays armed. **Esc**, **right-click**, or **Cancel**
-   cancels. UI clicks and secondary viewports do not fire; collapsing the panel does not cancel.
+   toward the newly clicked target at the current speed. Turn it off to stop.
+   The page says so while it is active. A miss stays armed. **Esc**, **right-click**, or **CANCEL**
+   cancels. UI clicks and secondary viewports do not fire; opening another page does not cancel.
 
 ## Velocity and physics
 

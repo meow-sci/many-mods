@@ -12,7 +12,7 @@ namespace MeowSci.WingWalkerLib;
 /// </summary>
 public sealed class WingWalkerSubmod : ISubmod
 {
-    /// <summary>The editor category both parts are listed under (<c>EditorTagDef</c> in WingWalker.xml).</summary>
+    /// <summary>The editor category every part is listed under (<c>EditorTagDef</c> in WingWalker.xml).</summary>
     public const string EditorCategory = "Wing Walker";
 
     public string Name => "Wing Walker";
@@ -24,9 +24,10 @@ public sealed class WingWalkerSubmod : ISubmod
     public void RenderContent()
     {
         Section("Parts", first: true);
-        Text("Place External Seat or Standing Mount from the editor's Wing Walker category.");
+        Text("Place the parts from the editor's Wing Walker category.");
         Row("External Seat", "beach chair");
         Row("Standing Mount", "boot straps");
+        Row("Beverage Cooler", "12 meals, 2 scrubbers");
 
         Section("Crew");
         Text("Assign a kitten in the part's Crew controls, or board its entry point during flight. "
@@ -36,7 +37,8 @@ public sealed class WingWalkerSubmod : ISubmod
             + "paused. Both show helmeted crew.");
 
         Section("Supplies");
-        Text("Supplies are finite; refill or connect life support before long missions.");
+        Text("Supplies are finite; refill or connect life support before long missions. The "
+            + "Beverage Cooler is a supplies locker; its Actuate slider opens the lid.");
         Row("Crew rendering", WingWalkerPatches.IsApplied ? "ready" : "unavailable");
     }
 

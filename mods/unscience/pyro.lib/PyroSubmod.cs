@@ -4,6 +4,7 @@ using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.PyroLib;
 
@@ -16,7 +17,7 @@ namespace MeowSci.PyroLib;
 public sealed partial class PyroSubmod : ISubmod, MeowSci.KsaAbstractions.Persistence.ISaveParticipantSource
 {
     public string Name => "Pyro - Engine Plumes";
-    public string Tooltip => "Place standalone volumetric engine plumes welded to any vehicle part, no engine required.";
+    public string Tooltip => "Engine plumes anywhere on a vessel, no engine needed.";
 
     public static PyroSubmod? Instance { get; private set; }
 
@@ -36,32 +37,43 @@ public sealed partial class PyroSubmod : ISubmod, MeowSci.KsaAbstractions.Persis
         foreach (var plume in _plumes) plume.Cycle.Update(now);
     }
 
+    private static readonly string[] TabNames = { "PLUMES", "TEMPLATES" };
+    private int _tab;
+
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##pyro_content");
-
-        RenderCreateSection();
-
-        if (_plumes.Count > 0)
+        ConsoleUi.Tabs("pyro-tabs", TabNames, ref _tab);
+        ConsoleUi.Gap();
+        ConsoleUi.Gap();
+        if (_tab == 1)
         {
-            ImGui.Spacing();
-            ImGui.SeparatorText($"Active Plumes ( {_plumes.Count} )");
-            RenderBulkToggles();
-
-            PlumeEntry? toRemove = null;
-            for (int i = 0; i < _plumes.Count; i++)
-                RenderPlumeSection(_plumes[i], i, ref toRemove);
-            if (toRemove != null)
-                RemovePlume(toRemove);
+            RenderTemplateEditor();
+            return;
         }
 
-        ImGui.Spacing();
-        RenderTemplateEditorSection();
+        RenderCreateSection();
+        ConsoleUi.Section($"Plumes ({_plumes.Count})");
+        if (_plumes.Count == 0)
+        {
+            ConsoleUi.Hint("No plumes yet.");
+            return;
+        }
+        float width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("ALL ON", width, id: "pyro-all-on")) SetAllEnabled(true);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("ALL OFF", width, id: "pyro-all-off")) SetAllEnabled(false);
 
-        RenderPresetModals();
-
-        SubmodUI.EndContentArea();
+        PlumeEntry? toRemove = null;
+        foreach (var plume in _plumes)
+        {
+            ImGui.PushID(plume.Id);
+            RenderPlumeSection(plume, ref toRemove);
+            ImGui.PopID();
+        }
+        if (toRemove != null) RemovePlume(toRemove);
     }
+
+    public void RenderFloatingWindows() => _dialogs.Render();
 
     public void Dispose()
     {

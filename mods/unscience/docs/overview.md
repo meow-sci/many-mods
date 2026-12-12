@@ -11,7 +11,9 @@ status: stable
 
 unscience is one released mod (mod id `unscience`, entry assembly `MeowSci.Unscience`) that bundles a suite of
 playful *submods*. In game, **F11** (or **Mods > Unscience > Toolbox** in StarMap's Mods menu) opens the Unscience
-Toolbox: one collapsible section per submod (`ISubmod`). Unscience has exactly one entry in the Mods menu, and
+Toolbox, a console-style window: a searchable list of features, one page per submod (`ISubmod`). The button at the left of
+its title hides the list: the window gets narrower by it and a filterable dropdown above the page switches features
+(`unscience/ToolboxWindow.cs`; remembered in `state.toml` as `feature_list`). Unscience has exactly one entry in the Mods menu, and
 submods with menu entries of their own appear as submenus below it (**Mods > Unscience > Don't Stifle Me**); no
 submod draws a menu-bar menu of its own. Feature-by-feature player documentation: [../README.md](../README.md) and
 [../unscience/README.md](../unscience/README.md); a discovery guide to every project:
@@ -74,12 +76,10 @@ Other projects and folders:
 
 | Path | Role |
 |---|---|
-| [`ksa-abstractions.lib/`](../ksa-abstractions.lib/README.md) | `MeowSci.KsaAbstractions.dll`, shared by every submod library: providers, persistence/scene saves, render filters, frame hooks. `ISubmod`, `SubmodUI`, `HotkeyGuard` are compiled in from the repository's `shared/KsaAbstractions/` (Wing Walker compiles its own copy). |
-| [`beverage-cooler/`](../beverage-cooler/README.md) | Asset-only part (XML, GLB, PNG; Blender sources in `Art/`, not shipped); no assembly. |
-| [`beverage-cooler.native-tests/`](../beverage-cooler.native-tests/README.md) | Native KSA content checks for the cooler (local only: needs game-shipped dependencies). |
+| [`ksa-abstractions.lib/`](../ksa-abstractions.lib/README.md) | `MeowSci.KsaAbstractions.dll`, shared by every submod library: providers, persistence/scene saves, render filters, frame hooks. `ISubmod`, `HotkeyGuard` come from the repository's `shared/KsaAbstractions/`, the console-style controls from `shared/ConsoleUi/`; `Ui/` holds the page frame, pickers and dialogs every panel uses. |
 | `saves.tests/`, `camera-saves.tests/`, `world-saves.tests/`, `ksa-upgrade.tests/` | Cross-feature game-free suites: scene saves, KSA upgrade regressions. |
 | [`tests/runtime-bootstrap/`](../tests/runtime-bootstrap/README.md) + `tools/check_runtime_bootstrap.py` | Regressions for the repository's `shared/RuntimeBootstrap` networking preload compiled into `MeowSci.Unscience`. |
-| `tools/` | `check-dist.py` (payload inventory), `check-cooler-assets.py` / `check-cooler-surfaces.py` (art budgets), `run-game-free-tests.sh`. |
+| `tools/` | `check-dist.py` (payload inventory), `run-game-free-tests.sh`. |
 | [`fixme-mod-name/`](../fixme-mod-name/README.md), `fixme-mod-name.lib/`, `mkmod.ts` | Template submod; `bun run mkmod.ts <kebab-name> <PascalName>` (run in `mods/unscience/`) copies it. Add the new library to `Unscience.csproj` and the projects to `Unscience.slnx` and the repository's `ManyMods.slnx`. |
 | [`jplrepo/`](../jplrepo/README.md) | Experimental standalone host; built by the solution, not shipped. |
 | [`decomp/`](../decomp/README.md), `dotnet-tools.json` | Bun + ilspycmd helper for decompiling game assemblies (the pinned decompilation is in `ksa-game-assemblies/current/decomp`). |
@@ -87,10 +87,10 @@ Other projects and folders:
 
 # Payload
 
-`artifacts/stage/unscience/`: `mod.toml` (`assets = [ "BeverageCooler.xml" ]`), `LICENSE`, `MeowSci.Unscience.dll`
+`artifacts/stage/unscience/`: `mod.toml`, `LICENSE`, `MeowSci.Unscience.dll`
 and `.deps.json`, 31 submod libraries `MeowSci.*Lib.dll` plus `MeowSci.KsaAbstractions.dll`, `Tomlyn.dll`,
-`BeverageCooler.xml`, `Meshes/BeverageCooler.glb`, `Animations/BeverageCooler_Lid.glb`, nine
-`Textures/BeverageCooler_*.png`, `third-party-licenses/LICENSE.{harmony,tomlyn}`. `tools/check-dist.py` enforces it.
+`third-party-licenses/LICENSE.{harmony,tomlyn}`. `tools/check-dist.py` enforces it.
+There are no part definitions: Wing Walker and the Beverage Cooler are in `mods/wing-walker`.
 Player data lives outside the mod folder (`Documents/My Games/Kitten Space Agency/.unscience/` and the
 `unscience.json` scene-save sidecar beside each native save).
 

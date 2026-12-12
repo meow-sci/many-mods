@@ -66,6 +66,17 @@ Wrapper around the KSA universe's simulation time.
 - `GetElapsedTime()` - Returns elapsed simulation time in seconds
 - `GetDeltaTime()` - Returns delta time since last frame
 
+### Panel UI (`Ui/`)
+What every submod's page is built from, over the repository's [`shared/ConsoleUi`](../../../shared/ConsoleUi/README.md)
+(compiled into this assembly, internal; libraries that use it are listed as `InternalsVisibleTo` in the project file).
+
+- `SubmodPage.Draw(submod, description)` - title, description and `RenderContent()`; on an exception restores ImGui's
+  stacks, shows the error on the page and returns it
+- `SubmodWindow.Render(submod, ref visible)` - a development host's window with the submod's floating windows
+- `Pickers` - `VehicleRow`, `IdRow`, `ColorRow`, `XkcdRow` on a `ConsoleFilterCombo`
+- `AnchorPicker` - vessel, part and subpart dropdowns that follow each other
+- `PresetDialogs` - name and delete dialogs; call `Render()` from `RenderFloatingWindows()`
+
 ### HotkeyGuard
 `ISubmod.cs`, `SubmodUI.cs` and `HotkeyGuard.cs` live in [`shared/KsaAbstractions`](../../../shared/KsaAbstractions/README.md) and are compiled into this assembly (and, separately, into Wing Walker's).
 Mandatory Harmony prefix on `GameSettings.OnKeyAll` that swallows game hotkeys while any ImGui text input has focus (bypassed while the dev console is open). Every top-level mod applies it via `HotkeyGuard.Patch(harmony)` / `HotkeyGuard.Unpatch(harmony)`.

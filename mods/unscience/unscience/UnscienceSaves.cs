@@ -2,11 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
 using MeowSci.KsaAbstractions.Persistence;
+using MeowSci.Ui;
 
 namespace MeowSci.Unscience;
 
@@ -15,7 +14,6 @@ internal sealed class UnscienceSaves : IDisposable
 {
     private readonly SceneSaveCoordinator _coordinator;
     private readonly ConditionalWeakTable<GameSave, SaveDocument> _captures = new();
-    private bool _details;
 
     public UnscienceSaves(IEnumerable<ISubmod> submods)
     {
@@ -78,33 +76,41 @@ internal sealed class UnscienceSaves : IDisposable
         }
     }
 
-    public void RenderStatus()
+    /// <summary>What the footer warns about, or null.</summary>
+    public string? Problem => !NativeSaveHooks.IsApplied ? "Scene saving unavailable; see the game log."
+        : _coordinator.Messages.Count > 0 ? $"{_coordinator.Messages.Count} scene save warnings; see the Toolbox page."
+        : null;
+
+    public string Status => _coordinator.Status;
+
+    /// <summary>The Toolbox page's section on scene saves.</summary>
+    public void RenderDetails()
     {
         if (!NativeSaveHooks.IsApplied)
         {
-            ImGui.TextColored(new float4(1, .4f, .3f, 1), "Scene saving unavailable — see game log."u8);
+            ConsoleUi.Error("Scene saving unavailable; see the game log.");
             return;
         }
-        ImGui.TextWrapped(_coordinator.Status);
-        if (_coordinator.Messages.Count > 0)
-            ImGui.TextColored(new float4(1, .7f, .2f, 1), $"Save/load warnings: {_coordinator.Messages.Count}");
-        if (ImGui.SmallButton(_details ? "Hide save details" : "Scene save details")) _details = !_details;
-        if (!_details) return;
-        ImGui.TextWrapped("Use KSA's Save / Load. Scene setups are stored with each save. Window layout autosave is separate. Sounds and camera sequences restore stopped or paused."u8);
-        ImGui.TextWrapped("Keep imported PNG, GLB and sound libraries installed. Copy those dependencies when moving saves to another computer."u8);
-        ImGui.Text($"Registered state adapters: {_coordinator.ParticipantCount}. Retained incompatible records: {_coordinator.RetainedCount}.");
+        ConsoleUi.Hint("KSA's own Save and Load carry every feature's setup. Keep imported PNG, GLB and sound files installed, and copy them along with a save. Sounds and camera sequences come back stopped.");
+        ConsoleUi.Gap();
+        ConsoleUi.Readout("Features saved", _coordinator.ParticipantCount.ToString());
+        ConsoleUi.Readout("Records not restored", _coordinator.RetainedCount.ToString());
+        ConsoleUi.Gap();
+        ConsoleUi.Hint(_coordinator.Status);
         if (_coordinator.RetainedCount > 0)
         {
-            ImGui.TextWrapped("Unrestored records are kept in future saves, including missing entries. To save your current edits instead, discard those retained feature records below; the original save file is unchanged until you overwrite it."u8);
-            if (ImGui.Button("Use current setup for future saves"u8)) _coordinator.UseCurrentSetup();
+            ConsoleUi.Gap();
+            ConsoleUi.Warning("Records that could not be restored stay in future saves.");
+            ConsoleUi.Gap();
+            if (ConsoleUi.Button("SAVE ONLY THE CURRENT SETUP", ConsoleUi.FullWidth, ConsoleButton.Danger, "unscience-use-current",
+                    tip: "Drops those records from the next save on. Save files already written stay as they are until you overwrite them."))
+                _coordinator.UseCurrentSetup();
         }
-        if (_coordinator.Messages.Count > 0)
+        foreach (string message in _coordinator.Messages)
         {
-            if (ImGui.BeginChild("##scene_save_warnings"u8, new float2(0, 140), ImGuiChildFlags.Borders))
-                foreach (string message in _coordinator.Messages) ImGui.TextWrapped(message);
-            ImGui.EndChild();
+            ConsoleUi.Gap();
+            ConsoleUi.Warning(message);
         }
-        ImGui.Separator();
     }
 
     public void Dispose()

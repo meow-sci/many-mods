@@ -69,7 +69,6 @@
     <Project Path="zippo.lib/zippo.lib.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="beverage-cooler.native-tests/beverage-cooler.native-tests.csproj" />
     <Project Path="byo-music.tests/byo-music.tests.csproj" />
     <Project Path="camera-saves.tests/camera-saves.tests.csproj" />
     <Project Path="dent-wizard.tests/dent-wizard.tests.csproj" />

@@ -1,0 +1,587 @@
+{
+  "name": "cooler",
+  "description": "The Beverage Cooler (ww-cooler: an External Seat with a Red and a Stainless Steel cooler): both variants' Habitat has MaxMeals 12 (KSA 5991 packs meals denser; without it 30 L would hold 128) and passes surface attachments; a fresh cooler holds its full load of 12 meals and 2 CO2 canisters with the lid closed; the Actuate goal opens the lid in 1.2 s; a half-open lid and the stores survive game.save and game.load. Pictures: both closed, both open. About 15 s.",
+  "steps": [
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "log": "empty every Wing Walker seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+    },
+    {
+      "call": "wingwalker.assign",
+      "params": {
+        "all": true
+      }
+    },
+    {
+      "call": "wingwalker.state",
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.partsLoaded.cooler",
+        "equals": true
+      }
+    },
+    {
+      "call": "wingwalker.cooler",
+      "save": "parts"
+    },
+    {
+      "log": "templates ${parts.templates}"
+    },
+    {
+      "expect": {
+        "path": "parts.templates.Unscience_Cooler_Red.maxMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "parts.templates.Unscience_Cooler_Red.passesSurfaceAttachments",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "parts.templates.Unscience_Cooler_StainlessSteel.maxMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "parts.templates.Unscience_Cooler_StainlessSteel.passesSurfaceAttachments",
+        "equals": true
+      }
+    },
+    {
+      "log": "a fresh vessel with a Red and a Stainless Steel cooler: full and closed"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "ww-cooler",
+        "id": "WWCooler",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler"
+      },
+      "save": "fresh"
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.lid.time",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.lid.state",
+        "equals": "Retracted"
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.lid.time",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.lid.state",
+        "equals": "Retracted"
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
+      }
+    },
+    {
+      "log": "coolers ${fresh.live}"
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.part",
+        "equals": "Unscience_Cooler_Red"
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.meals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.canisters",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.maxMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.fullLoadMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.0.fullLoadCanisters",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.part",
+        "equals": "Unscience_Cooler_StainlessSteel"
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.meals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.canisters",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.maxMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.fullLoadMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.fullLoadCanisters",
+        "equals": 2
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWCooler",
+        "frame": "Chase",
+        "azimuth": 150,
+        "elevation": -35,
+        "distance": 2.3
+      }
+    },
+    {
+      "shot": "closed",
+      "warmFrames": 5
+    },
+    {
+      "log": "open both lids with what the Actuate slider sets; the lid takes 1.2 s"
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler",
+        "lid": 1
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler"
+      },
+      "save": "open"
+    },
+    {
+      "expect": {
+        "path": "open.live.0.lid.time",
+        "equals": 1.2
+      }
+    },
+    {
+      "expect": {
+        "path": "open.live.0.lid.state",
+        "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "open.live.0.lid.degrees",
+        "equals": {
+          "Lid": 100,
+          "LidCollider": 100,
+          "LidTrim": 100,
+          "LidFoil": 100
+        }
+      }
+    },
+    {
+      "expect": {
+        "path": "open.live.1.lid.time",
+        "equals": 1.2
+      }
+    },
+    {
+      "expect": {
+        "path": "open.live.1.lid.state",
+        "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "open.live.1.lid.degrees",
+        "equals": {
+          "Lid": 100,
+          "LidCollider": 100,
+          "LidTrim": 100,
+          "LidFoil": 100
+        }
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "WWCooler",
+        "frame": "Chase",
+        "azimuth": 150,
+        "elevation": -35,
+        "distance": 2.3
+      }
+    },
+    {
+      "shot": "open",
+      "warmFrames": 5
+    },
+    {
+      "log": "a half-open lid and the stores survive a save and load"
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler",
+        "lid": 0.5
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler"
+      },
+      "save": "half"
+    },
+    {
+      "expect": {
+        "path": "half.live.0.lid.time",
+        "equals": 0.6
+      }
+    },
+    {
+      "expect": {
+        "path": "half.live.0.lid.state",
+        "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "half.live.0.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
+      }
+    },
+    {
+      "expect": {
+        "path": "half.live.1.lid.time",
+        "equals": 0.6
+      }
+    },
+    {
+      "expect": {
+        "path": "half.live.1.lid.state",
+        "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "half.live.1.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
+      }
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "wing-walker-cooler-test"
+      }
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler",
+        "lid": 0
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler"
+      },
+      "save": "shut"
+    },
+    {
+      "expect": {
+        "path": "shut.live.0.lid.time",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "shut.live.0.lid.state",
+        "equals": "Retracted"
+      }
+    },
+    {
+      "expect": {
+        "path": "shut.live.0.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
+      }
+    },
+    {
+      "expect": {
+        "path": "shut.live.1.lid.time",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "shut.live.1.lid.state",
+        "equals": "Retracted"
+      }
+    },
+    {
+      "expect": {
+        "path": "shut.live.1.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "wing-walker-cooler-test"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "wingwalker.cooler",
+      "params": {
+        "vehicle": "WWCooler"
+      },
+      "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.lid.time",
+        "equals": 0.6
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.lid.state",
+        "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.lid.time",
+        "equals": 0.6
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.lid.state",
+        "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.part",
+        "equals": "Unscience_Cooler_Red"
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.meals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.canisters",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.maxMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.fullLoadMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.0.fullLoadCanisters",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.part",
+        "equals": "Unscience_Cooler_StainlessSteel"
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.meals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.canisters",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.maxMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.fullLoadMeals",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.fullLoadCanisters",
+        "equals": 2
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

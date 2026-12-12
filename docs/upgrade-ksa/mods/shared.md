@@ -36,7 +36,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | GameProfiler | `mods/influenced` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
-| ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes` | - |
+| ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
 | ModsMenu | `mods/purr2d2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/unscience` (`Unscience.csproj`; development hosts `dont-stifle-me/`, `jplrepo/`), `mods/wobbly-windows` | `mods/wobbly-windows/tests/WobblyWindows.Checks.csproj` (compiles the mod sources) |
 
 # Fast path
@@ -44,7 +44,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 ```sh
 # from the repository root: every consumer of shared/ (never ManyMods.slnx in a parallel upgrade)
 dotnet build mods/influenced/Influenced.slnx -c Release
-dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, thug-life.lib, ModsMenu, tests
+dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, thug-life.lib, ModsMenu, ConsoleUi, tests
 dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
 dotnet build mods/wing-walker/WingWalker.slnx -c Release
 dotnet build mods/spacecat-spiff/SpacecatSpiff.slnx -c Release   # ThugLife
@@ -141,7 +141,8 @@ and draws only its own entries.
 
 ## UI (ConsoleUi)
 
-Rows, sections, drag wells, wide text and picker rows and buttons over the game's console style; the consumer
+Rows, sections, drag wells, wide text and picker rows, filterable dropdowns, modal dialogs and buttons over the
+game's console style; the consumer
 draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
@@ -149,6 +150,9 @@ draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
 | `ConsoleUi/ConsoleUi.cs` (rows) | `ConsoleWidgets.BeginRow/EndRow`, `RowHovered`, `RowControlWidth`, `Checkbox`, `ValueText`, `SliderInt` (true while dragged), `BeginComboControl/EndComboControl` (width from `RowControlWidth` or `ContentAvailWidth`), `ColorEdit3`, `RegionHeader`, `WrappedTooltip`, `ItemTooltip`, `Button`/`PrimaryButton`/`PositiveButton`/`DangerButton(label, id, size)`, `ButtonHeight`, `RowLabelInsetPx`, `MinRowGapPx`, `ComboTextPaddingPx` | typed-call | `KSA/ConsoleWidgets.cs` | compile | low |
 | `ConsoleUi/ConsoleUi.cs:BeginWell`, `EndWell`, `TextField` | Copies the private well of `ConsoleWidgets.DragFloat` (`DrawControlWell`, `BeginHostedControl`: inset fill, frame, top highlight; transparent native frame and text) round a native `ImGui.DragFloat/DragInt/InputText` with its own speed; `ImGui.Internal.TempInputIsActive` shows the typed text; colours `ConsoleStyle.InsetU32`, `FrameU32`, `TextMutedU32`, `TopHighlightU32`, `TextPrimaryU32`, `Transparent`; `FrameRoundingPx`, `BezelInsetPx`, `WindowBorderThicknessPx`, `ScaledFramePaddingPx`, `PushValueFont` | imgui | `KSA/ConsoleWidgets.cs` (`DrawControlWell`, `BeginHostedControl`, `DrawHostedValueText`) | wrong-draw (a well that no longer matches the game's) | low |
 | `ConsoleUi/ConsoleUi.cs:BeginWideRow` | Mirrors `ConsoleWidgets.BeginRowCore` (label a third of `ContentAvailWidth`, `RowHoverWashU32`, `PushLabelFont`, `TextLabelU32`) without opening a ConsoleWidgets row, so the next control fills the rest of the line | imgui | `KSA/ConsoleWidgets.cs` (`BeginRowCore`, `EndRow`) | wrong-draw | low |
+| `ConsoleUi/ConsoleUi.Rows.cs` | `ConsoleWidgets.Segmented(id, names, index)` (returns the clicked index or -1; leaves the cursor at its lower edge, no item spacing), `SliderFloat(id, ref v, min, max, text, widest, pending)`, `InputWell(min, size)`, `SwatchInsetPx`, `ButtonWidth`; `ConsoleStyle.PushLabelFont/PushValueFont/PopFont` | typed-call | `KSA/ConsoleWidgets.cs` (`Segmented`, `SliderFloat`, `InputWell`) | compile; wrong-draw (doubled or missing gaps when the cursor rule changes) | low |
+| `ConsoleUi/ConsoleFilterCombo.cs` | `ConsoleWidgets.BeginComboControl/EndComboControl` (a native `BeginCombo` popup under the game's box; skipped when `Style.Alpha` < 1), `RowControlWidth`, `ComboTextPaddingPx`; `ImGui.SetNextWindowSizeConstraints` consumed by that `BeginCombo`; `ImGuiConfigFlags.ViewportsEnable` (a popup past the main viewport becomes an OS window) | imgui | `KSA/ConsoleWidgets.cs` (`BeginComboControl`), `KSA/Program.cs` (ImGui config flags) | wrong-draw (popup narrower than its box), silent-inert (filter without the keyboard) | medium |
+| `ConsoleUi/ConsoleModal.cs` | `ConsoleStyle.BeginModal(id, title, signature, size)`/`EndModal`, `BeginBody/EndBody`, `BeginFooter/EndFooter`, `FooterRightAlign`, `TitlebarHeight`, `FooterHeight` | typed-call | `KSA/ConsoleStyle.cs` (`BeginModal`) | compile | low |
 | `ConsoleUi/ConsoleWindowFit.cs` | The size and `ImGuiCond` passed into `ConsoleStyle.BeginWindow` (which hands them to `SetNextWindowSize` after `ConstrainNextWindowToScreen`); the body child's height from `ImGui.GetWindowHeight` and its content from `GetCursorPosY` (window-local, scroll included) plus `Style.WindowPadding.Y` | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `BeginBody`) | wrong-draw (a window too short or too tall for its tab) | low |
 | `ConsoleUi/ConsoleUi.cs:CloseButton` | The shell's close X from `ConsoleStyle.CurrentLayout` (title strip) less `TitlebarHorizontalPaddingPx` and `CloseButtonSizePx` | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `DrawCloseButton`) | silent-inert (a harness click misses) | low |
 
@@ -207,7 +211,8 @@ Open this map when the changelog or diff shows any of:
 
 No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
 
-* ConsoleUi: blasto `window` (one picture per tab), sky-fawkes `settings-window`, purrtty `dialogs`. Rows line
+* ConsoleUi: blasto `window` (one picture per tab), sky-fawkes `settings-window`, purrtty `dialogs`, unscience
+  `pages` (a picture of every page) and `dropdowns` (the filterable dropdown, asserted step by step). Rows line
   up with the game's Settings window, drag wells show their value right-aligned and type on double-click, the
   wide rows' text boxes take typing.
 

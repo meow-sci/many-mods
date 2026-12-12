@@ -65,7 +65,7 @@ own UV island), paints the textures with numpy and writes:
 
 * `assets/Meshes/FloatyIndicators.glb`: meshes `FloatyMcFloatface_YarnBall`, `_KiwiHalf`, `_Shark`, `_KiwiShark`, `_TeddyBear`, `_WideDean`,
   in metres, centred on their bounding box (so masses and simple colliders sit at the part origin), exported with
-  `export_yup=False`, no materials, tangents on (as unscience's beverage cooler).
+  `export_yup=False`, no materials, tangents on (as Wing Walker's Beverage Cooler).
 * `assets/Meshes/FloatyIndicators_Collision.glb`: `_ColMesh_FloatyMcFloatface_*` convex hulls, low-poly, in the
   same frame as the render meshes.
 * `assets/Textures/Floaty*_{Diffuse,Normal,ORM}.png`: diffuse in sRGB, normal and ORM (R occlusion, G roughness,

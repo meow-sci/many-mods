@@ -5,6 +5,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.ItsSoShinyLib;
 
@@ -13,14 +14,14 @@ public sealed partial class ItsSoShinySubmod : ISubmod
     public static ItsSoShinySubmod? Instance { get; private set; }
 
     public string Name => "Its So Shiny - Light Grids";
-    public string Tooltip => "Dynamic pixel grids built from built-in LightPart parts.";
+    public string Tooltip => "LCD screens on your vessels, with lamps for pixels.";
 
     private readonly HashSet<(string vehicleId, string gridName)> _pendingDestroy = new();
     private readonly Queue<(double delayBefore, Action action)> _deferredActions = new();
     private double _deferredTimer;
 
     private readonly ImInputString _newGridName = new(64);
-    private readonly ImInputString _vehicleFilter = new(128);
+    private readonly ConsoleFilterCombo _vehiclePicker = new("iss-vessel");
     private int _selectedVehicleIndex = -1;
 
     private string _createMessage = "";
@@ -60,27 +61,26 @@ public sealed partial class ItsSoShinySubmod : ISubmod
 
     public void RenderContent()
     {
-        RenderMenuBar();
-        SubmodUI.BeginContentArea("##iss_content");
-
         RenderCreateSection();
 
         var grids = ShinyGridManager.Grids;
-        int vehicleCount = grids.Count > 0 ? grids.Values.Select(s => s.VehicleId).Distinct().Count() : 0;
-        ImGui.Spacing();
-        ImGui.SeparatorText($"shiny grids ( {vehicleCount} vehicle(s), {grids.Count} grid(s) )");
-
+        ConsoleUi.Section("Grids");
         bool renderMeshes = ShinyPatchState.RenderShinyParts;
-        if (ImGui.Checkbox("Render light meshes", ref renderMeshes))
+        if (ConsoleUi.CheckboxRow("Always show lamps", "iss-meshes", ref renderMeshes, "Off shows a lamp only while its light is on."))
             ShinyPatchState.RenderShinyParts = renderMeshes;
-        ImGui.SameLine(0, 4);
-        ImGui.TextDisabled("(?)");
-        ImGui.SetItemTooltip("When off (default): meshes render only while the light is active, so the emissive\nappears and disappears with the light. When on: meshes always render regardless of state.");
-
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("SCAN VESSELS FOR GRIDS", ConsoleUi.ButtonColumn(2), id: "iss-scan")) DoGlobalScan();
+        if (grids.Count == 0)
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Hint("No grids yet.");
+        }
         foreach (var state in grids.Values.ToList())
+        {
+            ImGui.PushID($"{state.VehicleId}_{state.GridName}");
             RenderGridSection(state);
-
-        SubmodUI.EndContentArea();
+            ImGui.PopID();
+        }
     }
 
     public void Dispose()
@@ -91,235 +91,66 @@ public sealed partial class ItsSoShinySubmod : ISubmod
         Instance = null;
     }
 
-    private void RenderMenuBar()
-    {
-        if (!ImGui.BeginMenuBar()) return;
-
-        if (ImGui.BeginMenu("Debug"))
-        {
-            if (ImGui.MenuItem("Scan for shiny grids"))
-                DoGlobalScan();
-            ImGui.EndMenu();
-        }
-
-        ImGui.EndMenuBar();
-    }
+    private static readonly string[] Layouts = { "FLAT", "CYLINDER" };
 
     private void RenderCreateSection()
     {
-        if (!ImGui.CollapsingHeader("Create Shiny Grid (?)", ImGuiTreeNodeFlags.DefaultOpen))
-            return;
-        ImGui.SetItemTooltip("Build a dynamic grid of built-in LightPart parts on a vehicle. Each pixel is one light part, controlled through its light switch.");
+        ConsoleUi.Section("New grid", first: true);
+        if (_vehiclePicker.Row("Vessel", VehicleProvider.GetAllVehicles(), static v => v.Id, _selectedVehicleIndex, out int vehicle, "Select a vessel..."))
+            _selectedVehicleIndex = vehicle;
+        ConsoleUi.TextRow("Name", "iss-name", _newGridName, hint: "letters, digits and hyphens");
+        ConsoleUi.DragIntRow("Columns", "iss-cols", ref _configCols, 1, 256, 0.2f);
+        ConsoleUi.DragIntRow("Rows", "iss-rows", ref _configRows, 1, 256, 0.2f);
+        ConsoleUi.ChoiceRow("Shape", "iss-layout", Layouts, ref _configLayoutIndex);
 
-        var tableFlags = ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##iss_params", 4, tableFlags))
-        {
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Columns");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragInt("##iss_cols", ref _configCols, 0.5f, 1, 256);
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Rows");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragInt("##iss_rows", ref _configRows, 0.5f, 1, 256);
+        ConsoleUi.Gap();
+        ConsoleUi.DragRow("Lamp size", "iss-scale", ref _configLightScale, 0.01f, 10f, 0.01f, 2, " x");
+        ConsoleUi.DragRow("Spacing", "iss-spacing", ref _configSpacing, 0.05f, 100f, 0.01f, 2, " m");
+        ConsoleUi.Drag3Row("Offset", "iss-offset", ref _configOffsetX, ref _configOffsetY, ref _configOffsetZ, 0f, 0f, 0.1f, 1, " m");
 
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Spacing (m)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##iss_space", ref _configSpacing, 0.01f, 0.05f, 100f);
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Light Scale");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##iss_scale", ref _configLightScale, 0.01f, 0.01f, 10f);
+        ConsoleUi.Gap();
+        ConsoleUi.DragRow("Intensity", "iss-intensity", ref _configIntensity, 0f, 25f, 0.1f, 1);
+        ConsoleUi.Color4Row("Colour", "iss-color", ref _configColor);
 
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Offset: x,y,z");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##iss_ox", ref _configOffsetX, 0.1f);
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##iss_oy", ref _configOffsetY, 0.1f);
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##iss_oz", ref _configOffsetZ, 0.1f);
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        if (ImGui.RadioButton("Flat##iss", _configLayoutIndex == 0)) _configLayoutIndex = 0;
-        ImGui.SameLine();
-        if (ImGui.RadioButton("Cylinder##iss", _configLayoutIndex == 1)) _configLayoutIndex = 1;
-
-        var table2Flags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##iss_select", 2, table2Flags))
-        {
-            ImGui.TableSetupColumn("##iss_lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##iss_widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Vehicle");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); RenderVehicleCombo();
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Grid Name");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.InputText("##iss_gridname", _newGridName);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Intensity");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.DragFloat("##iss_intensity", ref _configIntensity, 0.1f, 0f, 25f);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Color");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1); ImGui.ColorEdit4("##iss_color", ref _configColor, ImGuiColorEditFlags.NoLabel);
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        if (ImGui.Button(" Create ##iss"))
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button($"CREATE ({_configCols * _configRows:N0} LIGHTS)", ConsoleUi.FullWidth, ConsoleButton.Primary, "iss-create"))
             DoBuildGrid();
-        ImGui.SameLine(0, 12);
-        ImGui.AlignTextToFramePadding();
-        ImGui.Text($"Total parts: {_configCols * _configRows}");
-
-        if (!string.IsNullOrEmpty(_createMessage))
-        {
-            ImGui.Spacing();
-            var color = _createMessageIsError ? new float4(1f, 0.3f, 0.3f, 1f) : new float4(0.4f, 1f, 0.4f, 1f);
-            ImGui.TextColored(color, _createMessage);
-        }
+        ConsoleUi.Message(_createMessage, _createMessageIsError);
     }
 
     private void RenderGridSection(ShinyGridState state)
     {
-        string gridId = $"{state.VehicleId}_{state.GridName}";
-        if (!ImGui.CollapsingHeader($"Shiny Grid: '{state.GridName}' on '{state.VehicleId}##iss_grid_{gridId}'"))
-            return;
+        var size = state.ShinyGrid.Grid;
+        if (!ConsoleUi.Fold(state.GridName, "iss-grid", defaultOpen: true, note: $"{state.VehicleId}, {size.Cols} x {size.Rows}")) return;
 
-        var wpadX = ImGui.GetStyle().WindowPadding.X;
-        float childW = ImGui.GetContentRegionAvail().X + wpadX * 2;
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() - wpadX);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(20f, 10f));
-        ImGui.BeginChild($"child_{gridId}", new float2(childW, 0), ImGuiChildFlags.Borders | ImGuiChildFlags.AutoResizeY | ImGuiChildFlags.AlwaysUseWindowPadding, ImGuiWindowFlags.NoScrollbar);
-        ImGui.PopStyleVar();
-
-        RenderGridInfoTable(state, gridId);
-        RenderGridAppearanceControls(state, gridId);
-        RenderPatternButtons(state, gridId);
-
-        ImGui.Spacing();
-        ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32(KSAColor.Xkcd.Scarlet));
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32(KSAColor.Xkcd.PaleGrey));
-        if (ImGui.Button($" Destroy ##{gridId}"))
-            ScheduleDestroy(state);
-        ImGui.PopStyleColor();
-        ImGui.PopStyleColor();
-
-        ImGui.Spacing();
-        ImGui.EndChild();
-    }
-
-    private void RenderGridInfoTable(ShinyGridState state, string gridId)
-    {
-        var tableFlags = ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##iss_gridinfo_{gridId}", 4, tableFlags))
+        if (_pendingDestroy.Contains((state.VehicleId, state.GridName)))
         {
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Name");
-            ImGui.TableNextColumn(); ImGui.Text(state.GridName);
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Rows");
-            ImGui.TableNextColumn(); ImGui.Text($"{state.ShinyGrid.Grid.Rows}");
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Discovery");
-            ImGui.TableNextColumn(); ImGui.Text(state.ShinyGrid.IsOwned ? "Owned" : "Scanned");
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Columns");
-            ImGui.TableNextColumn(); ImGui.Text($"{state.ShinyGrid.Grid.Cols}");
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Status");
-            ImGui.TableNextColumn();
-            if (_pendingDestroy.Contains((state.VehicleId, state.GridName)))
-                ImGui.TextColored(new float4(1f, 0.8f, 0.2f, 1f), "Destroying...");
-            else if (state.Scroll.IsActive)
-                ImGui.TextDisabled("Scrolling");
-            else
-                ImGui.TextDisabled("Ready");
-            ImGui.TableNextColumn();
-            ImGui.TableNextColumn();
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-    }
-
-    private static void RenderGridAppearanceControls(ShinyGridState state, string gridId)
-    {
-        var controlsFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        var color4 = new float4(state.Color.X, state.Color.Y, state.Color.Z, 1f);
-        var intensity = state.Intensity;
-
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable($"##iss_grid_controls_{gridId}", 2, controlsFlags))
-        {
-            ImGui.TableSetupColumn("##iss_grid_clbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##iss_grid_cwidget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Intensity");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            if (ImGui.DragFloat($"##iss_grid_intensity_{gridId}", ref intensity, 0.1f, 0f, 25f))
-                ShinyGridManager.SetAppearance(state.VehicleId, state.GridName, state.Color, intensity);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Color");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            if (ImGui.ColorEdit4($"##iss_grid_color_{gridId}", ref color4, ImGuiColorEditFlags.NoLabel))
-                ShinyGridManager.SetAppearance(state.VehicleId, state.GridName, new float3(color4.X, color4.Y, color4.Z), state.Intensity);
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-    }
-
-    private static void RenderPatternButtons(ShinyGridState state, string gridId)
-    {
-        if (ImGui.Button($" Off ##{gridId}"))
-            ShinyGridManager.TurnOff(state.VehicleId, state.GridName);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" All ##{gridId}"))
-            ShinyGridManager.ApplyPattern(state.VehicleId, state.GridName, ShinyPixelPatterns.AllOn);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" Rows ##{gridId}"))
-            ShinyGridManager.ApplyPattern(state.VehicleId, state.GridName, ShinyPixelPatterns.AlternatingRows);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" Columns ##{gridId}"))
-            ShinyGridManager.ApplyPattern(state.VehicleId, state.GridName, ShinyPixelPatterns.AlternatingCols);
-        ImGui.SameLine(0, 8);
-        if (ImGui.Button($" Checkers ##{gridId}"))
-            ShinyGridManager.ApplyPattern(state.VehicleId, state.GridName, ShinyPixelPatterns.Checkerboard);
-    }
-
-    private void RenderVehicleCombo()
-    {
-        var vehicles = VehicleProvider.GetAllVehicles();
-        string preview = _selectedVehicleIndex >= 0 && _selectedVehicleIndex < vehicles.Count ? vehicles[_selectedVehicleIndex].Id : "Select...";
-
-        if (!ImGui.BeginCombo("##iss_vehicle", preview))
-            return;
-
-        if (ImGui.IsWindowAppearing())
-        {
-            ImGui.SetKeyboardFocusHere();
-            _vehicleFilter.Clear();
+            ConsoleUi.Warning("Removing its parts...");
+            ConsoleUi.Gap();
         }
 
-        ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##iss_vehicle_filter", "filter..."u8, _vehicleFilter);
-        string filterText = _vehicleFilter.ToString().Trim();
-        for (int i = 0; i < vehicles.Count; i++)
+        float intensity = state.Intensity;
+        if (ConsoleUi.DragRow("Intensity", "iss-grid-intensity", ref intensity, 0f, 25f, 0.1f, 1))
+            ShinyGridManager.SetAppearance(state.VehicleId, state.GridName, state.Color, intensity);
+        var color = state.Color;
+        if (ConsoleUi.ColorRow("Colour", "iss-grid-color", ref color))
+            ShinyGridManager.SetAppearance(state.VehicleId, state.GridName, color, state.Intensity);
+        ConsoleUi.Gap();
+
+        float width = ConsoleUi.ButtonColumn(5);
+        if (ConsoleUi.Button("OFF", width)) ShinyGridManager.TurnOff(state.VehicleId, state.GridName);
+        PatternButton("ALL", ShinyPixelPatterns.AllOn);
+        PatternButton("ROWS", ShinyPixelPatterns.AlternatingRows);
+        PatternButton("COLUMNS", ShinyPixelPatterns.AlternatingCols);
+        PatternButton("CHECKERS", ShinyPixelPatterns.Checkerboard);
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("DESTROY", ConsoleUi.ButtonColumn(3), ConsoleButton.Danger)) ScheduleDestroy(state);
+
+        void PatternButton(string label, Func<(int row, int col), bool> pattern)
         {
-            var vehicleId = vehicles[i].Id;
-            if (filterText.Length > 0 && !vehicleId.Contains(filterText, StringComparison.OrdinalIgnoreCase)) continue;
-            bool selected = _selectedVehicleIndex == i;
-            if (ImGui.Selectable(vehicleId + "##issv", selected))
-                _selectedVehicleIndex = i;
-            if (selected) ImGui.SetItemDefaultFocus();
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button(label, width)) ShinyGridManager.ApplyPattern(state.VehicleId, state.GridName, pattern);
         }
-        ImGui.EndCombo();
     }
 
     private Vehicle? GetSelectedVehicle()

@@ -35,11 +35,7 @@ public sealed partial class PyroSubmod
     private void ResetPlumes()
     {
         _plumes.Clear();
-        _partsVehicle = null; _subPartsOwner = null;
-        _topParts.Clear(); _subParts.Clear();
-        _topPartLabels = _subPartLabels = Array.Empty<string>();
-        _pendingVehicleIndex = _pendingPartIndex = -1;
-        _pendingSubPartIndex = 0;
+        _anchor.Clear();
     }
 
     private List<SavedPlume> CapturePlumes()

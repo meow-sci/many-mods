@@ -14,7 +14,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Testing in the game
 
-* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
+* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
 
 ## Known issues and backlog
 
@@ -28,7 +28,6 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 * [00 — Unscience supermod shell + `ksa-abstractions.lib` game-integration scope](scope/00-architecture-and-abstractions.md) - Shell entry points (`Program.OnDrawUiFrame`/`OnFrame`/`OnDrawUiConsole`/`Dispose`, `DrawProgramMenusHook`), `GameSettings.OnKeyAll` (still first in `Program.OnKey`) and the `PrepareFrame` handoff order are unchanged;...
 * [Unscience — Full Game-Integration Scope](scope/FULL_SCOPE.md) - Entry point to the game integration scope: table of contents and status of every area, and the KSA update workflow.
 * [Audio — BYO Music integration](scope/audio.md) - No 5949 audio change: `GameAudio`, `SpatialAudio`, `ChannelGroupReference`, `ChannelWrapper`, `AudioBindings` and `Content/Core/Sounds.xml` are identical; `ModLibrary`/`Vehicle` changed only outside the members BYO...
-* [Beverage Cooler](scope/beverage-cooler.md) - Cataloged against KSA 2026.11.10.5801, re-checked against 2026.12.7.6067: the Habitat now declares `MaxMeals="12"` because 5991 packs meals 10x denser.
 * [Camera / View Mods — Game Integration Scope](scope/camera.md) - KSA 6067: Hot Pursuit fits its feed size inside the main viewport (`ViewportEx.FitWithin`, rev 6021); `ViewportRegistry.MAX_VIEWPORTS` is 14 (6 reflection-probe viewports, rev 6016) with still four secondaries; glass,...
 * [Scope: Celestial Welding & Lights (kiwis-marbles, zippo)](scope/celestial-and-lights.md) - KSA 6067: no code change. Kiwi's Marbles weld seams hold across the 5999/6000 `CelestialTerrain`/atmosphere moves; `IParentBody.Children` is a `CopyOnWriteList` (6036) whose `Remove`/`Contains`/`Add` the re-parent use...
 * [Character / Material / GPU-Customization Mods — Game Integration Scope](scope/character-and-materials.md) - Vehicle Paint, Kitten Color, Engine Emissive, DOH and Kitten Animations game seams; at KSA 6067 paint moved to StateBitFlag bits 14..31 and also patches the deferred pre-pass MeshNormalIndirect.frag.

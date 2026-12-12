@@ -1,8 +1,8 @@
 using System;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using StarMap.API;
 using MeowSci.TheTickLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.TheTick;
 
@@ -52,8 +52,7 @@ public class Mod
             if (ImGui.IsKeyPressed(ImGuiKey.F11))
                 _windowVisible = !_windowVisible;
 
-            if (_windowVisible)
-                RenderWindow();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -74,13 +73,5 @@ public class Mod
         {
             Console.WriteLine($"the-tick: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(540, 360), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("The Tick", ref _windowVisible))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }

@@ -22,7 +22,7 @@ internal static class CoolerRenderCacheChecks
         foreach (DictionaryEntry entry in firstByHash) cacheSnapshot.Add(entry);
         DictionaryEntry[] originalCache = cacheSnapshot.ToArray();
         ExpectedModel[] expected = ExpectedModels();
-        object[] templates = expected.Select(item => FindTemplate(decoded[item.Part], item.Mesh)).ToArray();
+        object[] templates = expected.Select(item => FindTemplate(decoded[item.Part], item.Mesh, item.Material)).ToArray();
         try
         {
             // Isolate the real process-global native cache, then restore every original entry below.
@@ -40,8 +40,8 @@ internal static class CoolerRenderCacheChecks
             }
             object Broken(string part, string channel) => brokenModels[Array.FindIndex(expected,
                 item => item.Part == "Unscience_Cooler_" + part && item.OldKey == channel)];
-            Require(brokenModels.Distinct(ReferenceEqualityComparer.Instance).Count() == 3,
-                "generic Shell/Trim/Foil keys alias all twelve authored templates to three native models");
+            Require(brokenModels.Distinct(ReferenceEqualityComparer.Instance).Count() == 5,
+                "generic per-surface keys alias all twelve authored templates to five native models");
             Require(ReferenceEquals(Broken("RedBody", "Shell"), Broken("RedLid", "Shell"))
                 && ReferenceEquals(Broken("RedBody", "Shell"), Broken("SteelBody", "Shell")),
                 "native PartModel.Get reproduces red-body/lid and red/steel shell aliasing");
@@ -49,9 +49,9 @@ internal static class CoolerRenderCacheChecks
                 "old red lid incorrectly receives the red body");
             CheckReferences(Get(Broken("SteelLid", "Shell"), "Template")!, "Unscience_Cooler_BodyShell", "Unscience_Cooler_RedMaterial",
                 "old steel lid incorrectly receives the red body/material");
-            Require(ReferenceEquals(Broken("RedBody", "Foil"), Broken("RedLid", "Foil")),
+            Require(ReferenceEquals(Broken("BodyFoil", "Foil"), Broken("LidFoil", "Foil")),
                 "a generic Foil key also aliases distinct body and lid lining meshes");
-            CheckReferences(Get(Broken("SteelLid", "Foil"), "Template")!, "Unscience_Cooler_BodyFoil", "CoreSurfacesB_Material",
+            CheckReferences(Get(Broken("LidFoil", "Foil"), "Template")!, "Unscience_Cooler_BodyFoil", "CoreSurfacesB_Material",
                 "generic foil incorrectly returns body lining for the lid while retaining the shared Core material");
             ClearProbeModels(instances, rayTraceInstances, firstByHash);
 
@@ -71,7 +71,7 @@ internal static class CoolerRenderCacheChecks
                     "repeat lookup of the same template retains native cache identity");
             }
             Require(correctedModels.Distinct(ReferenceEqualityComparer.Instance).Count() == 12 && instances.Count == 12,
-                "body/lid shell, trim and foil templates resolve to twelve distinct native PartModels");
+                "drawn and icon-only templates resolve to twelve distinct native PartModels");
         }
         finally
         {
@@ -91,26 +91,23 @@ internal static class CoolerRenderCacheChecks
     private static ExpectedModel[] ExpectedModels() =>
     [
         new("Unscience_Cooler_RedBody", "Unscience_Cooler_BodyShell", "Unscience_Cooler_RedMaterial", "Shell"),
-        new("Unscience_Cooler_RedBody", "Unscience_Cooler_BodyTrim", "Unscience_Cooler_CommonMaterial", "Trim"),
-        new("Unscience_Cooler_RedBody", "Unscience_Cooler_BodyFoil", "CoreSurfacesB_Material", "Foil"),
         new("Unscience_Cooler_RedLid", "Unscience_Cooler_LidShell", "Unscience_Cooler_RedMaterial", "Shell"),
-        new("Unscience_Cooler_RedLid", "Unscience_Cooler_LidTrim", "Unscience_Cooler_CommonMaterial", "Trim"),
-        new("Unscience_Cooler_RedLid", "Unscience_Cooler_LidFoil", "CoreSurfacesB_Material", "Foil"),
         new("Unscience_Cooler_SteelBody", "Unscience_Cooler_BodyShell", "Unscience_Cooler_SteelMaterial", "Shell"),
-        new("Unscience_Cooler_SteelBody", "Unscience_Cooler_BodyTrim", "Unscience_Cooler_CommonMaterial", "Trim"),
-        new("Unscience_Cooler_SteelBody", "Unscience_Cooler_BodyFoil", "CoreSurfacesB_Material", "Foil"),
+        new("Unscience_Cooler_SteelBody", "Unscience_Cooler_BodyShell", "Unscience_Cooler_SteelIconMaterial", "ShellIcon"),
         new("Unscience_Cooler_SteelLid", "Unscience_Cooler_LidShell", "Unscience_Cooler_SteelMaterial", "Shell"),
-        new("Unscience_Cooler_SteelLid", "Unscience_Cooler_LidTrim", "Unscience_Cooler_CommonMaterial", "Trim"),
-        new("Unscience_Cooler_SteelLid", "Unscience_Cooler_LidFoil", "CoreSurfacesB_Material", "Foil")
+        new("Unscience_Cooler_SteelLid", "Unscience_Cooler_LidShell", "Unscience_Cooler_SteelIconMaterial", "ShellIcon"),
+        new("Unscience_Cooler_BodyTrim", "Unscience_Cooler_BodyTrim", "Unscience_Cooler_CommonMaterial", "Trim"),
+        new("Unscience_Cooler_BodyFoil", "Unscience_Cooler_BodyFoil", "CoreSurfacesB_Material", "Foil"),
+        new("Unscience_Cooler_BodyFoil", "Unscience_Cooler_BodyFoil", "Unscience_Cooler_FoilIconMaterial", "FoilIcon"),
+        new("Unscience_Cooler_LidTrim", "Unscience_Cooler_LidTrim", "Unscience_Cooler_CommonMaterial", "Trim"),
+        new("Unscience_Cooler_LidFoil", "Unscience_Cooler_LidFoil", "CoreSurfacesB_Material", "Foil"),
+        new("Unscience_Cooler_LidFoil", "Unscience_Cooler_LidFoil", "Unscience_Cooler_FoilIconMaterial", "FoilIcon")
     ];
 
-    private static object FindTemplate(object part, string mesh)
-    {
-        object[] templates = ((IEnumerable)Get(part, "Components")!).Cast<object>()
-            .Where(component => component.GetType().FullName == "KSA.PartModelModule+Template").ToArray();
-        Require(templates.Length == 3, "each cosmetic cooler subpart has exactly shell, trim and foil render templates");
-        return templates.Single(template => (string)Get(Get(template, "Mesh")!, "Ref")! == mesh);
-    }
+    private static object FindTemplate(object part, string mesh, string material) =>
+        ((IEnumerable)Get(part, "Components")!).Cast<object>().Single(component =>
+            component.GetType().FullName == "KSA.PartModelModule+Template"
+            && (string)Get(Get(component, "Mesh")!, "Ref")! == mesh && (string)Get(Get(component, "Material")!, "Ref")! == material);
 
     private static void CheckReferences(object template, string mesh, string material, string reason) =>
         Require((string)Get(Get(template, "Mesh")!, "Ref")! == mesh

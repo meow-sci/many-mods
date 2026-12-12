@@ -17,7 +17,7 @@ namespace MeowSci.GraffitiLib;
 public sealed partial class GraffitiSubmod : ISubmod
 {
     public string Name => "Graffiti - PNG Decals";
-    public string Tooltip => "Paint PNG decals onto vehicles, deployed parachutes, and terrain with a click.";
+    public string Tooltip => "Put pictures on vessels, parachutes and the ground with a click.";
 
     public static GraffitiSubmod? Instance { get; private set; }
 

@@ -9,7 +9,7 @@ namespace MeowSci.TheTickLib;
 public sealed partial class TheTickSubmod : ISubmod
 {
     public string Name => "The Tick";
-    public string Tooltip => "Nigh-invulnerable vessels: parts never break and G-load / aero-pressure destruction is ignored for chosen vehicles.";
+    public string Tooltip => "Chosen vessels never break, whatever the load.";
 
     public static TheTickSubmod? Instance { get; private set; }
 
@@ -19,9 +19,7 @@ public sealed partial class TheTickSubmod : ISubmod
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##tick_content");
         RenderProtectionPanel();
-        SubmodUI.EndContentArea();
     }
 
     public void Dispose()

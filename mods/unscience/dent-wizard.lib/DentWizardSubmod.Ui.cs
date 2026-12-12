@@ -1,93 +1,63 @@
 using System;
+using System.Collections.Generic;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.DentWizardLib;
 
 public sealed partial class DentWizardSubmod
 {
+    private readonly ConsoleFilterCombo _sourcePicker = new("dent-source");
+    private readonly List<Vehicle> _sources = new();
+
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##dent_wizard_content");
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6, 6));
-        if (ImGui.BeginTable("##dent_form", 2, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX))
-        {
-            ImGui.TableSetupColumn("##label", ImGuiTableColumnFlags.WidthStretch, 1);
-            ImGui.TableSetupColumn("##value", ImGuiTableColumnFlags.WidthStretch, 3);
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Source");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            if (_armed || _pending != null) ImGui.BeginDisabled();
-            DrawSourcePicker();
-            if (_armed || _pending != null) ImGui.EndDisabled();
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Speed (m/s)");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1);
-            // No AlwaysClamp flag or post-edit clamp: manual input may exceed drag bounds.
-            ImGui.DragFloat("##dent_speed", ref _speed, 0.1f, 0.1f, 100f, "%.3f");
-            ImGui.SetItemTooltip("Relative to the target. Ctrl-click to type any finite value >= 0.001 m/s; dragging uses 0.1–100.");
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-        ImGui.Spacing();
+        bool busy = _armed || _pending != null;
+        ConsoleUi.Section("Shot", first: true);
+        ImGui.BeginDisabled(busy);
+        DrawSourcePicker();
+        ImGui.EndDisabled();
+        // Not clamped: a typed speed may leave the drag's range.
+        ConsoleUi.DragFloatRow("Speed", "dent-speed", ref _speed, 0.1f, 100f, 0.1f, "%.3f", ConsoleUi.Number(_speed, 2, " m/s"),
+            "Relative to the target. Double-click to type any speed from 0.001 m/s up.", clamp: false);
         bool validSpeed = LaunchMath.IsValidSpeed(_speed);
+        if (!validSpeed) ConsoleUi.Error("Enter a speed of at least 0.001 m/s.");
+
         bool available = _initialized && PhysicsFrameHook.IsApplied && !Program.EditorFlag && _source != null && validSpeed;
-        bool disableAim = !available || _armed || _pending != null;
-        if (disableAim) ImGui.BeginDisabled();
-        if (ImGui.Button(" Aim and fire ")) Arm(automatic: false);
-        if (disableAim) ImGui.EndDisabled();
-        ImGui.SameLine(0, 8);
         // An active toggle must remain usable even if the speed becomes invalid or a shot is queued.
-        bool disableAutomatic = !_automatic && (!available || _pending != null);
-        bool highlightAutomatic = _automatic;
-        if (disableAutomatic) ImGui.BeginDisabled();
-        if (highlightAutomatic) ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32(ImGuiCol.ButtonActive));
-        if (ImGui.Button(" Automatic mode ")) ToggleAutomaticMode();
-        if (highlightAutomatic) ImGui.PopStyleColor();
-        if (disableAutomatic) ImGui.EndDisabled();
-        ImGui.SetItemTooltip("Stay in click-to-fire mode. Each click re-fires the same source; press again to turn off.");
-        if (_automatic)
-            ImGui.TextColored(new float4(.4f, 1, .4f, 1), "Automatic mode ON — each world click re-fires the source.");
-        ImGui.Spacing();
-        if (_armed || _pending != null)
+        ImGui.BeginDisabled(!_automatic && (!available || _pending != null));
+        bool automatic = _automatic;
+        if (ConsoleUi.CheckboxRow("Fire on every click", "dent-automatic", ref automatic, "Stays in aim mode and fires the same vessel again each time you click."))
+            ToggleAutomaticMode();
+        ImGui.EndDisabled();
+
+        ConsoleUi.Gap();
+        ConsoleUi.Hint("Click a vessel or the ground within 10 km. The vessel moves to the camera and flies at what you clicked.");
+        ConsoleUi.Gap();
+        if (busy)
         {
-            if (ImGui.Button(" Cancel ")) Cancel("Launch cancelled.");
+            if (ConsoleUi.Button("CANCEL", ConsoleUi.FullWidth, ConsoleButton.Danger, "dent-cancel", tip: "Esc or a right click does the same."))
+                Cancel("Launch cancelled.");
         }
-        if (!validSpeed) ImGui.TextColored(new float4(1, .3f, .3f, 1), "Enter a finite speed of at least 0.001 m/s.");
-        if (!PhysicsFrameHook.IsApplied) ImGui.TextWrapped("Launch unavailable: the physics handoff hook did not load. See the game log.");
-        ImGui.TextWrapped("Click a vessel or terrain within 10 km. Source moves to the camera; the shot inherits the target's velocity. Esc or right-click cancels.");
-        if (!string.IsNullOrEmpty(_status))
+        else if (ConsoleUi.Button("AIM AND FIRE", ConsoleUi.FullWidth, ConsoleButton.Primary, "dent-aim", available)) Arm(automatic: false);
+        if (!PhysicsFrameHook.IsApplied)
         {
-            ImGui.Spacing();
-            ImGui.TextColored(_error ? new float4(1, .3f, .3f, 1) : new float4(.4f, 1, .4f, 1), _status);
+            ConsoleUi.Gap();
+            ConsoleUi.Error("Launching is unavailable: the physics hook did not load. See the game log.");
         }
-        SubmodUI.EndContentArea();
+        ConsoleUi.Message(_status, _error);
     }
 
     private void DrawSourcePicker()
     {
-        string preview = _source is { IsDisposed: false } source ? SourceLabel(source) : "Select a vessel...";
-        if (!ImGui.BeginCombo("##dent_source", preview)) return;
-        if (ImGui.IsWindowAppearing()) { ImGui.SetKeyboardFocusHere(); _filter.Clear(); }
-        ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##dent_filter", "filter vessels...", _filter);
-        string filter = _filter.ToString().Trim();
-        int index = 0;
+        _sources.Clear();
         foreach (var vehicle in VehicleProvider.GetAllVehicles(includeDebris: true))
-        {
-            if (vehicle.IsDisposed || vehicle.IsEditedVehicle) continue;
-            string label = SourceLabel(vehicle);
-            if (!label.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
-            bool selected = ReferenceEquals(_source, vehicle);
-            ImGui.PushID(index++);
-            // Mass changes as fuel burns; keep the widget identity independent of its live label.
-            if (ImGui.Selectable($"{label}###dent_vehicle", selected)) _source = vehicle;
-            if (selected) ImGui.SetItemDefaultFocus();
-            ImGui.PopID();
-        }
-        ImGui.EndCombo();
+            if (!vehicle.IsDisposed && !vehicle.IsEditedVehicle) _sources.Add(vehicle);
+        int current = _source == null ? -1 : _sources.FindIndex(v => ReferenceEquals(v, _source));
+        if (_sourcePicker.Row("Throw", _sources, SourceLabel, current, out int picked, "Select a vessel...")) _source = _sources[picked];
     }
 
     private static string SourceLabel(Vehicle vehicle)
@@ -95,18 +65,18 @@ public sealed partial class DentWizardSubmod
         float mass = vehicle.TotalMass;
         string massLabel = float.IsFinite(mass) && mass >= 0 ? $"{mass:#,##0.###} kg" : "mass unavailable";
         string kind = vehicle is KittenEva ? " (EVA)" : vehicle.IsDebris ? " (debris)" : "";
-        return $"{vehicle.Id}{kind} — {massLabel}";
+        return $"{vehicle.Id}{kind}, {massLabel}";
     }
 
     public void RenderFloatingWindows()
     {
         if (!_armed) return;
         if (Program.EditorFlag || _source == null || !PhysicsFrameHook.IsApplied)
-        { Cancel("Launch cancelled — source or flight scene unavailable."); return; }
+        { Cancel("Launch cancelled. The vessel or the flight is gone."); return; }
         if (ImGui.IsKeyPressed(ImGuiKey.Escape) || ImGui.IsMouseClicked(ImGuiMouseButton.Right))
         { Cancel("Launch cancelled."); return; }
         var pos = ImGui.GetMousePos() + new float2(18, 18);
-        ImString hint = $"{(_automatic ? "automatic" : "fire")} {_source.Id} at {_speed:G6} m/s — click target (Esc cancels)";
+        ImString hint = $"{(_automatic ? "automatic" : "fire")} {_source.Id} at {_speed:G6} m/s: click the target. Esc cancels.";
         var draw = ImGui.GetForegroundDrawList();
         draw.AddText(pos + new float2(1, 1), ImColor8.Black, hint);
         draw.AddText(pos, ImColor8.White, hint);

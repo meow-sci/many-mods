@@ -4,7 +4,7 @@
     <AssemblyName>MeowSci.WingWalker</AssemblyName>
     <RootNamespace>MeowSci.WingWalker</RootNamespace>
     <Version>0.1.0</Version>
-    <Description>Wing Walker: external seats and standing mounts for EVA kittens.</Description>
+    <Description>Wing Walker: external seats and standing mounts for EVA kittens, and the Beverage Cooler.</Description>
     <!-- The mod root also holds lib/ and tests/ projects: compile only src/. -->
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateDependencyFile>true</GenerateDependencyFile>
@@ -29,7 +29,9 @@
   <!-- Part definitions (mod.toml `assets`) and the art they reference, at the same paths as before. -->
   <ItemGroup>
     <ModContent Include="assets/WingWalker.xml" />
+    <ModContent Include="assets/BeverageCooler.xml" />
     <ModContent Include="assets/Meshes/**/*.glb" ModPath="Meshes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ModContent Include="assets/Animations/**/*.glb" ModPath="Animations/%(RecursiveDir)%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/**/*.png" ModPath="Textures/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

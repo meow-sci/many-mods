@@ -48,8 +48,10 @@ public static class PlumeTemplates
         return collection?.GetList();
     }
 
+    /// <summary>The template with this id, or null. <c>ModLibrary.TryGet</c> knows a fixed list of types and
+    /// answers false for this one, so the collection itself is searched.</summary>
     public static VolumetricExhaustTemplate? Get(string id) =>
-        ModLibrary.TryGet<VolumetricExhaustTemplate>(id, out var template) ? template : null;
+        GetTemplateList()?.Find(template => template.Id == id);
 
     /// <summary>Normalizes data saved against KSA builds that still shipped Vernier/Turbine templates.</summary>
     public static string NormalizeId(string? id)

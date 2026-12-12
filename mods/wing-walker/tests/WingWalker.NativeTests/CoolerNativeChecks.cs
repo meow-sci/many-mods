@@ -15,7 +15,7 @@ internal static class CoolerNativeChecks
 
     public static void Run(Assembly ksa, object tagTable, string repoRoot)
     {
-        string path = Path.Combine(repoRoot, "beverage-cooler", "BeverageCooler.xml");
+        string path = Path.Combine(repoRoot, "assets", "BeverageCooler.xml");
         List<XElement> source = XDocument.Load(path).Root!.Elements().ToList();
         object errors = Activator.CreateInstance(Type(ksa, "ContentErrors"))!;
         object flats = Flatten(ksa, source, errors);
@@ -30,19 +30,23 @@ internal static class CoolerNativeChecks
         {
             Require((string)Get(part, "DisplayName")! == "Beverage Cooler", "cosmetic variants inherit one display name");
             Require(Items(Get(part, "EditorTagRefs")).Select(item => (string)Get(item, "Ref")!)
-                .ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "Unscience Supplies", "Structural", "Life Support" }),
-                "both variants inherit native life-support/structural and custom supplies editor filters");
+                .SequenceEqual(new[] { "Wing Walker" }),
+                "both variants inherit the mod's own editor category as their only filter");
             Require(Items(Get(part, "VariantRefs")).Select(item => (string)Get(item, "Ref")!)
                 .SequenceEqual(new[] { Red, Steel }), "both variants inherit the same native head-first family");
             object[] subparts = Items(Get(part, "SubPartInstances")).ToArray();
-            Require(subparts.Select(item => (string)Get(item, "Key")!).SequenceEqual(new[] { "Body", "Lid", "LidCollider" }),
-                "both variants retain identical ordered animation/save placement keys");
+            Require(subparts.Select(item => (string)Get(item, "Key")!).SequenceEqual(new[] { "Body", "Lid", "LidCollider", "BodyTrim", "BodyFoil", "LidTrim", "LidFoil" }),
+                "both variants keep the three original slots first (saves are positional), then the appended render slots");
             Require((string)Get(subparts[2], "Ref")! == "Unscience_Cooler_LidCollision",
                 "both variants use the same native mechanical lid template");
-            object transform = Get(subparts[1], "Transform")!;
-            transform.GetType().GetMethod("OnDataLoad")!.Invoke(transform, [null]);
-            object position = Get(transform, "PositionValue")!;
-            Require(Near(Get(position, "X"), -0.19) && Near(Get(position, "Z"), -0.409), "lid uses the authored hinge origin");
+            foreach (object lid in subparts.Where(item => ((string)Get(item, "Key")!).StartsWith("Lid", StringComparison.Ordinal)))
+            {
+                object transform = Get(lid, "Transform")!;
+                transform.GetType().GetMethod("OnDataLoad")!.Invoke(transform, [null]);
+                object position = Get(transform, "PositionValue")!;
+                Require(Near(Get(position, "X"), -0.19) && Near(Get(position, "Z"), -0.409), "every lid piece uses the authored hinge origin");
+            }
+            CheckIcon(subparts, decoded);
             object habitat = Component(part, "HabitatTemplate");
             Require((string)Get(habitat, "Key")! == "Supplies" && (bool)Get(habitat, "PassesSurfaceAttachments")!,
                 "locker permits a native habitat passage at its own surface attachments");
@@ -59,7 +63,8 @@ internal static class CoolerNativeChecks
             Require(Near(Get(Get(floor, "LocationAsmb")!, "Z"), -0.056)
                 && Near(Get(Get(floor, "LengthZ")!, "M"), 0.112), "body floor reaches the visible insulated interior bottom at Z=-0.112");
         }
-        foreach (string id in new[] { "Unscience_Cooler_RedBody", "Unscience_Cooler_RedLid", "Unscience_Cooler_SteelBody", "Unscience_Cooler_SteelLid" })
+        foreach (string id in new[] { "Unscience_Cooler_RedBody", "Unscience_Cooler_RedLid", "Unscience_Cooler_SteelBody", "Unscience_Cooler_SteelLid",
+            "Unscience_Cooler_BodyTrim", "Unscience_Cooler_BodyFoil", "Unscience_Cooler_LidTrim", "Unscience_Cooler_LidFoil" })
             Require(Items(Get(decoded[id], "Components")).All(component => component.GetType().FullName
                 is "KSA.PartModelModule+Template" or "KSA.MeshViewModule+Template"), "cosmetic subparts have no gameplay modules");
 
@@ -77,11 +82,26 @@ internal static class CoolerNativeChecks
         Console.WriteLine("PASS: cooler native XML, cosmetic variant family, inherited mechanics, Actuate module, 30 L supplies, and native save-data round trip");
     }
 
+    /// <summary>The editor's part icon (ThumbnailPart) draws the last PartModel of each sub-part: between them the whole
+    /// cooler, with nothing fully metallic, which the icon's reflection-free lighting would leave black.</summary>
+    private static void CheckIcon(object[] subparts, Dictionary<string, object> decoded)
+    {
+        object[] shown = subparts.Select(item => Items(Get(decoded[(string)Get(item, "Ref")!], "Components"))
+            .LastOrDefault(component => component.GetType().FullName == "KSA.PartModelModule+Template")).OfType<object>().ToArray();
+        Require(shown.Select(model => (string)Get(Get(model, "Mesh")!, "Ref")!).Order(StringComparer.Ordinal).SequenceEqual(new[]
+            {
+                "Unscience_Cooler_BodyFoil", "Unscience_Cooler_BodyShell", "Unscience_Cooler_BodyTrim",
+                "Unscience_Cooler_LidFoil", "Unscience_Cooler_LidShell", "Unscience_Cooler_LidTrim"
+            }), "the part icon draws all six visible meshes");
+        Require(shown.All(model => (string)Get(Get(model, "Material")!, "Ref")!
+            is not ("Unscience_Cooler_SteelMaterial" or "CoreSurfacesB_Material")), "the part icon uses no polished-metal material");
+    }
+
     private static object Flatten(Assembly ksa, List<XElement> rows, object errors)
     {
         MethodInfo stamp = Type(ksa, "ContentStamps").GetMethod("Stamp", BindingFlags.Static | BindingFlags.Public)!;
         for (int index = 0; index < rows.Count; index++)
-            stamp.Invoke(null, [rows[index], "unscience", 0, "BeverageCooler.xml", 0, index]);
+            stamp.Invoke(null, [rows[index], "wing-walker", 0, "BeverageCooler.xml", 0, index]);
         return Type(ksa, "ContentPrePass").GetMethod("Resolve", BindingFlags.Static | BindingFlags.Public,
             null, [typeof(List<XElement>), errors.GetType()], null)!.Invoke(null, [rows, errors])!;
     }
@@ -202,7 +222,7 @@ internal static class CoolerNativeChecks
 
     private static void CheckImportedAnimation(Assembly ksa, string repoRoot)
     {
-        string animationPath = Path.Combine(repoRoot, "beverage-cooler", "Animations", "BeverageCooler_Lid.glb");
+        string animationPath = Path.Combine(repoRoot, "assets", "Animations", "BeverageCooler_Lid.glb");
         Require(File.Exists(animationPath), "runtime cooler animation GLB is present");
         object mod = Activator.CreateInstance(Type(ksa, "Mod"))!;
         Set(mod, "DirectoryPath", Path.GetDirectoryName(animationPath)!);
@@ -215,8 +235,8 @@ internal static class CoolerNativeChecks
         object animation = template.GetType().GetMethod("GetInstance")!.Invoke(template, null)!;
         Require(Near(Get(animation, "Duration"), 1.2), "native GLB importer sees the 1.2-second animation");
         var parts = (IDictionary)Get(animation, "PartLookup")!;
-        Require(parts.Keys.Cast<string>().ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "Lid", "LidCollider" }),
-            "native importer binds both unanimated render and collider nodes below their animated hinge");
+        Require(parts.Keys.Cast<string>().ToHashSet(StringComparer.Ordinal).SetEquals(new[] { "Lid", "LidCollider", "LidTrim", "LidFoil" }),
+            "native importer binds every lid sub-part, rendered and collider, below the animated hinge");
         MethodInfo evaluate = animation.GetType().GetMethod("EvaluateWorldMatrix")!;
         foreach (object part in parts.Values)
         {
@@ -229,7 +249,7 @@ internal static class CoolerNativeChecks
                 double frontX = 0.38 * Convert.ToDouble(Get(matrix, "M11")) + Convert.ToDouble(Get(matrix, "M41"));
                 double frontZ = 0.38 * Convert.ToDouble(Get(matrix, "M13")) + Convert.ToDouble(Get(matrix, "M43"));
                 Require(Math.Abs(frontX - expectedX) < 2e-6 && Math.Abs(frontZ - expectedZ) < 2e-6,
-                    "native GLB interpolation raises the front of both lid slots around the rear hinge");
+                    "native GLB interpolation raises the front of every lid slot around the rear hinge");
                 Require(Near(Get(matrix, "M41"), -0.19) && Near(Get(matrix, "M43"), -0.409),
                     "native animation leaves the hinge fixed while the lid turns");
             }

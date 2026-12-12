@@ -32,7 +32,7 @@ internal static class VehiclePaintShaderSource
 
         if (anchor < 0)
         {
-            error = "the 'vec3 sampledColor = ...;' albedo anchor was not found — the shader changed shape.";
+            error = "the 'vec3 sampledColor = ...;' albedo anchor was not found: the shader changed shape.";
             return null;
         }
 

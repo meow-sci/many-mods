@@ -1,5 +1,4 @@
 using System;
-using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KittenAnimationsLib.Ui;
 using MeowSci.KsaAbstractions;
@@ -14,10 +13,9 @@ namespace MeowSci.KittenAnimationsLib;
 public sealed partial class KittenAnimationsSubmod : ISubmod, MeowSci.KsaAbstractions.Persistence.ISaveParticipantSource
 {
     public string Name => "Kitten Animations";
-    public string Tooltip => "Play any kitten animation, trigger expressions, and tune animation strength.";
+    public string Tooltip => "Play any animation or face on a kitten that is on EVA.";
 
     private readonly Random _random = new();
-    private readonly ImInputString _targetFilter = new(128);
 
     private AnimationUiContext? _context;
     private string? _selectedKittenId;
@@ -41,40 +39,6 @@ public sealed partial class KittenAnimationsSubmod : ISubmod, MeowSci.KsaAbstrac
         }
     }
 
-    public void RenderContent()
-    {
-        SubmodUI.BeginContentArea("##ka_content");
-
-        var kittens = KittenAvatarAccessor.GetAllKittens();
-        var controlledKitten = KittenAvatarAccessor.GetControlledKitten();
-        if (TargetSection.Render(kittens, controlledKitten, _selectedKittenId, _targetFilter,
-                out var selectedKittenId))
-        {
-            SelectTarget(selectedKittenId);
-        }
-
-        ImGui.Spacing();
-        var context = _context;
-        if (context == null)
-        {
-            RenderNoTargetMessage(kittens, controlledKitten);
-            SubmodUI.EndContentArea();
-            return;
-        }
-
-        PlaybackSection.Render(context);
-        ImGui.Spacing();
-        AnimationLibrarySection.Render(context);
-        ImGui.Spacing();
-        ExpressionSection.Render(context);
-        ImGui.Spacing();
-        StrengthSection.Render(context);
-        ImGui.Spacing();
-        TuningSection.Render(context);
-
-        SubmodUI.EndContentArea();
-    }
-
     public void Dispose()
     {
         ResetAnimations();
@@ -96,44 +60,5 @@ public sealed partial class KittenAnimationsSubmod : ISubmod, MeowSci.KsaAbstrac
         _context = null;
         _selectedKittenId = kittenId;
         Update(0);
-    }
-
-    private void RenderNoTargetMessage(
-        System.Collections.Generic.IReadOnlyCollection<KittenEva> kittens,
-        KittenEva? controlledKitten)
-    {
-        if (_selectedKittenId != null)
-        {
-            bool available = false;
-            foreach (var kitten in kittens)
-            {
-                if (!string.Equals(kitten.Id, _selectedKittenId, StringComparison.Ordinal)) continue;
-                available = true;
-                break;
-            }
-
-            if (available)
-            {
-                ImGui.TextDisabled($"Binding selected kitten '{_selectedKittenId}'...");
-            }
-            else
-            {
-                ImGui.TextDisabled($"Selected kitten '{_selectedKittenId}' is not currently on EVA.");
-                ImGui.TextDisabled("Choose another target, or wait for this kitten to return to EVA.");
-            }
-        }
-        else if (controlledKitten != null)
-        {
-            ImGui.TextDisabled($"Binding controlled kitten '{controlledKitten.Id}'...");
-        }
-        else if (kittens.Count > 0)
-        {
-            ImGui.TextDisabled("No EVA kitten is currently controlled.");
-            ImGui.TextDisabled("Select a target kitten above, or take control of one.");
-        }
-        else
-        {
-            ImGui.TextDisabled("No EVA kittens are available in the current system.");
-        }
     }
 }

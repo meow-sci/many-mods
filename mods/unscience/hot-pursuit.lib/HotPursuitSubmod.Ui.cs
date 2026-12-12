@@ -2,70 +2,53 @@ using System;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.Ui;
 
 namespace MeowSci.HotPursuitLib;
 
 public sealed partial class HotPursuitSubmod
 {
-    private static bool RenderCamera(HotPursuitCamera entry, int index)
+    private static readonly string[] Angles = { "Pitch", "Yaw", "Roll" };
+
+    /// <summary>One camera's fold; true when it should be removed.</summary>
+    private static bool RenderCamera(HotPursuitCamera entry)
     {
-        var id = $"##hp_camera_{entry.Id}_{index}";
-        var title = $"Camera {entry.Id}: {entry.TargetDescription}##hp_header_{entry.Id}";
-        if (!ImGui.CollapsingHeader(title, ImGuiTreeNodeFlags.DefaultOpen))
-            return false;
+        ImGui.PushID(entry.Id);
+        bool remove = ConsoleUi.Fold($"Camera {entry.Id}", "pursuit-camera", defaultOpen: true, note: entry.TargetDescription)
+            && RenderCameraControls(entry);
+        ImGui.PopID();
+        return remove;
+    }
 
-        ImGui.Text(entry.Status);
-        ImGui.TextDisabled($"Stable target: {entry.VehicleId} / Part.InstanceId {entry.PartInstanceId}");
-
-        if (entry.Viewport == null)
+    private static bool RenderCameraControls(HotPursuitCamera entry)
+    {
+        if (entry.Viewport != null)
         {
-            if (ImGui.Button($"Reopen viewport##hp_reopen_{entry.Id}"))
-                Instance?.TryOpenViewport(entry);
-        }
-        else
-        {
-            if (ImGui.Checkbox($"Visible##hp_visible_{entry.Id}", ref entry.Visible))
+            if (ConsoleUi.CheckboxRow("Show its window", "pursuit-visible", ref entry.Visible))
                 entry.Viewport.SetVisible(entry.Visible && entry.IsResolved);
         }
+        if (entry.Viewport == null || !entry.IsResolved) ConsoleUi.Hint(entry.Status);
 
-        ImGui.Spacing();
-        ImGui.Text("Translation (m), clicked part-local frame");
         var translation = float3.Pack(in entry.Translation);
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.DragFloat3($"##hp_translation_{entry.Id}", ref translation, 0.001f, 0f, 0f))
+        if (ConsoleUi.Drag3Row("Position", "pursuit-position", ref translation, 0f, 0f, 0.001f, 3, " m", "From where you clicked, along the part's own axes."))
             entry.Translation = double3.Unpack(in translation);
-
-        ImGui.Text("Rotation (pitch, yaw, roll), degrees from outward mount basis");
         var rotation = float3.Pack(in entry.RotationDeg);
-        ImGui.SetNextItemWidth(-1f);
-        if (ImGui.DragFloat3($"##hp_rotation_{entry.Id}", ref rotation, 0.25f, -180f, 180f))
+        if (ConsoleUi.Drag3Row("Rotation", "pursuit-rotation", ref rotation, -180f, 180f, 0.25f, 1, "", "Degrees from looking straight out.", Angles))
             entry.RotationDeg = double3.Unpack(in rotation);
+        ConsoleUi.DragRow("Field of view", "pursuit-fov", ref entry.FieldOfView, 15f, 120f, 0.5f, 1, "°");
 
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.DragFloat($"FOV (degrees)##hp_fov_{entry.Id}", ref entry.FieldOfView,
-            0.5f, 15f, 120f, "%.1f");
-
-        var width = entry.Width;
-        var height = entry.Height;
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.InputInt($"Width##hp_width_{entry.Id}", ref width);
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.InputInt($"Height##hp_height_{entry.Id}", ref height);
-        entry.Width = ClampDimension(width);
-        entry.Height = ClampDimension(height);
-        if (ImGui.Button($"Apply resize##hp_resize_{entry.Id}"))
-            ApplyResize(entry);
-
-        ImGui.Spacing();
-        var remove = false;
-        ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32(KSAColor.Xkcd.Scarlet));
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32(KSAColor.Xkcd.PaleGrey));
-        if (ImGui.Button($"Remove##hp_remove_{entry.Id}"))
-            remove = true;
-        ImGui.PopStyleColor();
-        ImGui.PopStyleColor();
-        ImGui.Separator();
-        return remove;
+        ConsoleUi.Gap();
+        ConsoleUi.DragIntRow("Picture width", "pursuit-width", ref entry.Width, 64, 2048, 1f, " px");
+        ConsoleUi.DragIntRow("Picture height", "pursuit-height", ref entry.Height, 64, 2048, 1f, " px");
+        ConsoleUi.Gap();
+        float width = ConsoleUi.ButtonColumn(2);
+        if (entry.Viewport == null)
+        {
+            if (ConsoleUi.Button("REOPEN WINDOW", width, id: "pursuit-reopen")) Instance?.TryOpenViewport(entry);
+        }
+        else if (ConsoleUi.Button("APPLY SIZE", width, id: "pursuit-resize")) ApplyResize(entry);
+        ConsoleUi.SameLine();
+        return ConsoleUi.Button("REMOVE", width, ConsoleButton.Danger, "pursuit-remove");
     }
 
     private static void ApplyResize(HotPursuitCamera entry)

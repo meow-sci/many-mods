@@ -45,7 +45,7 @@ public sealed partial class GraffitiSubmod
 
         if (Program.EditorFlag)
         {
-            Disarm("Placement cancelled — decals are a flight-scene feature.");
+            Disarm("Placement cancelled: decals cannot be placed in the vehicle editor.");
             return;
         }
         if (ImGui.IsKeyPressed(ImGuiKey.Escape))
@@ -83,7 +83,7 @@ public sealed partial class GraffitiSubmod
     {
         var dl = ImGui.GetForegroundDrawList();
         var pos = ImGui.GetMousePos() + new float2(18f, 18f);
-        ImString hint = $"place '{_armedDecalName}' — click a vehicle, parachute, or terrain (Esc cancels)";
+        ImString hint = $"Click a vessel, a parachute or the ground to place '{_armedDecalName}'. Esc cancels.";
         dl.AddText(pos + new float2(1f, 1f), ImColor8.Black, hint);
         dl.AddText(pos, ImColor8.White, hint);
     }

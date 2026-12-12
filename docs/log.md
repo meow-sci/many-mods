@@ -1,6 +1,8 @@
 # Update log
 
 ## 2026-12-11
+* **Update**: The Beverage Cooler moved from unscience to wing-walker: its touchpoints are now in [wing-walker touchpoints](upgrade-ksa/mods/wing-walker.md), and [game subsystems](upgrade-ksa/game-subsystems.md) names the new owner.
+* **Update**: [Shared code](shared-code.md): `shared/ConsoleUi` gains filterable dropdowns, folding sections, vector and slider rows, modal dialogs and a harness trace, and unscience uses it; [shared touchpoints](upgrade-ksa/mods/shared.md) and [unscience touchpoints](upgrade-ksa/mods/unscience.md) have the new rows.
 * **Update**: [Shared code](shared-code.md) lists the new `shared/ConsoleUi` module (console-style window helpers for blasto, purrtty and sky-fawkes).
 * **Update**: [Shared code](shared-code.md) lists the new `shared/ThugLife` module (the Thug Life sunglasses renderer, slide and kitten preset, lifted out of unscience's Thug Life submod), used by unscience.
 * **Update**: [Shared code](shared-code.md) lists the new `shared/ModsMenu` module (a mod's submenu inside StarMap's Mods menu), used by purr2d2, purrtty, sky-fawkes and wobbly-windows; no mod draws a top-level menu or integrates the retired ModMenu companion mod any more.

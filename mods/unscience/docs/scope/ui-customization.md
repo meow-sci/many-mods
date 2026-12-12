@@ -253,7 +253,7 @@ Each mod ships as a thin standalone StarMap host (`<mod>/Mod.cs` + `<mod>/Patche
 whose logic lives in a `*.lib` exposing a `MeowSci.KsaAbstractions.ISubmod`. The same
 submod instances are also embedded in the **unscience** supermod
 (`unscience/Mod.cs` creates `SkittlesSubmod` and `KitchenSinkSubmod`). Both hosts toggle a window with **F11** and call
-`SubmodUI.BeginContentArea` / `EndContentArea` for the body.
+`SubmodPage.Draw` for the body (the standalone hosts through `SubmodWindow.Render`).
 
 Kitchen Sink installs both IvaForceRender and GLoadProtectionPatches in Unscience and the standalone development host. The defunct Flexo solver hook and diagnostic panels were removed on 2026-09-13.
 
@@ -290,8 +290,8 @@ the `PartModel` public API untouched. Details per mod.
 **Purpose** — Global ImGui theme manager. Mutates the shared `ImGuiStyle`
 (`ImGui.GetStyle()`) so every game window/control re-themes live. Ships built-in
 schemes (Game Default captured at startup, Dark/Light/Classic via ImGui presets,
-"Inanimate Carbon Rod") and user `.toml` themes; wraps `ImGui.ShowStyleEditor()` for
-live editing; restores the captured game default on unload. No KSA game types beyond
+"Inanimate Carbon Rod") and user `.toml` themes; has its own editor for every colour and
+size (`skittles.lib/ThemeEditor.cs`) for live editing; restores the captured game default on unload. No KSA game types beyond
 `KSAColor` button accents — this is almost entirely a `Brutal.ImGuiApi` (third-party)
 integration.
 
@@ -303,11 +303,12 @@ hosts the editor window. `Dispose()` calls `ThemeManager.RestoreDefaults()` to r
 the captured default. Created standalone (`skittles/Mod.cs:27`) and in the supermod
 (`unscience/Mod.cs:65,90`).
 
-**UI/hotkeys** — Standalone window "Skittles — Theme Manager", 420x360, **F11** toggle
-(`skittles/Mod.cs:48,75`). Picker: Active label, filterable theme combobox
-(applies on select), "Open Theme Editor" button, red "Delete" button (custom themes
-only). Editor window "Skittles — Theme Editor###sk_editor", 700x800, hosts
-`ImGui.ShowStyleEditor()` plus Save / Save-as-New controls (`SkittlesSubmod.cs:156-227`).
+**UI/hotkeys** — A page in the Toolbox (or the **F11** window of `skittles/Mod.cs`): theme dropdown (applies on
+select), EDIT... and DELETE... (own themes only). The editor is a console window with COLOURS and SIZES tabs, a
+filter, SAVE / SAVE AS..., and a plain ImGui sample window to see the theme on. Windows in the game's console style
+(most of KSA's own since 6053, and every meow sci mod) push their own colours, so a theme shows on plain ImGui
+windows only. The style is read and written in `RenderFloatingWindows()`, outside any console window: inside one,
+`GetStyle()` holds the console's pushed values.
 
 **Persistence** — Tomlyn TOML under `%USERPROFILE%\Documents\My Games\Kitten Space Agency\skittles\`
 (`ThemeManager.cs:31-35`): `config.toml` (`active_theme`, `ModConfig.cs`) and
@@ -323,10 +324,8 @@ only). Editor window "Skittles — Theme Editor###sk_editor", 700x800, hosts
 | 2 | 3 | `ThemeDefinition.cs:89-90,177-178` | `ImGuiStylePtr.Colors[i] : float4` (backing `ImGuiStyle.Colors : float4_60`) | `Brutal.ImGuiApi/ImGuiStyle.cs:188` | Yes | None | (ImGui) 60-slot inline array; index = `ImGuiCol` |
 | 3 | 3 | `ThemeDefinition.cs:94-165` (capture) / `:182-238` (apply); `ThemeManager.cs:225-259` | `ImGuiStylePtr` style vars (Alpha, WindowRounding, WindowBorderHoverPadding, TabCloseButtonMinWidth*, FramePadding, ItemSpacing, AntiAliased*, … 72 members) | `Brutal.ImGuiApi/ImGuiStylePtr.cs` (72) / `ImGuiStyle.cs` | Yes | None (member-set diff empty; 72==72) | (ImGui) all read+write fields present |
 | 4 | 3 | `ThemeDefinition.cs:87,175`; `ThemeSerializer.cs:12-31,55` | `ImGuiCol` enum, 60 slots `Text`(0)…`ModalWindowDimBg`(59), then `COUNT` | `Brutal.ImGuiApi/ImGuiCol.cs:5-65` | Yes | None (Text:5…ModalWindowDimBg:64, COUNT:65) | (ImGui) hard-coded `60` count matches |
-| 5 | 3 | `SkittlesSubmod.cs:224` | `ImGui.ShowStyleEditor(ImGuiStylePtr ref = default)` | `Brutal.ImGuiApi/ImGui.cs:5521` | Yes | None | (ImGui) |
+| 5 | - | removed 2026-12-11 | `ImGui.ShowStyleEditor` | - | - | - | replaced by `ThemeEditor.cs` |
 | 6 | 3 | `ThemeManager.cs:89,93,99` | `ImGui.StyleColorsDark/Light/Classic(ImGuiStylePtr dst = default)` | `Brutal.ImGuiApi/ImGui.cs:5552,5557,5562` | Yes | None | (ImGui) |
-| 7 | 3 | `SkittlesSubmod.cs:108-109` | `ImGui.GetColorU32(ImGuiCol, float) : ImColor8` | `Brutal.ImGuiApi/ImGui.cs:5960` | Yes | None | (ImGui) feeds PushStyleColor |
-| 8 | 3 | `SkittlesSubmod.cs:108-109` | `KSAColor.Xkcd.Scarlet`/`.PaleGrey : Color.Preset` | `KSA/KSAColor.cs:1561,837` (class `Xkcd`:23) | Yes | None (same lines+RGB) | **KSA type** — delete-button accent only |
 | 9 | 3/6 | `skittles/Mod.cs:48` | `ImGui.IsKeyPressed(ImGuiKey.F11)` | `Brutal.ImGuiApi/ImGui.cs` | Yes | None | (ImGui) window toggle |
 | 10 | 1 | `skittles/Patcher.cs:13` | `HotkeyGuard.Patch` (abstraction; patches `Brutal.ImGuiApi` IO) | `ksa-abstractions.lib/HotkeyGuard.cs` | n/a | None | shared guard, not game-typed |
 

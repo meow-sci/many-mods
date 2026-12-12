@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Native KSA content checks for WingWalker.xml. Loads the real KSA.dll at run time; needs game
+  <!-- Native KSA content checks for WingWalker.xml and BeverageCooler.xml. Loads the real KSA.dll at run time; needs game
        managed dependencies that current/dll lacks, so it is not part of CI (see README.md). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

@@ -1,7 +1,7 @@
 """Write the native KSA actuation track without exporter-specific animation baking.
 
-KSA skips animated nodes when building PartLookup. The unanimated Lid and
-LidCollider children inherit the animated hinge's world transform instead.
+KSA skips animated nodes when building PartLookup. The unanimated Lid,
+LidCollider, LidTrim and LidFoil children (one per lid sub-part key) inherit the animated hinge's world transform instead.
 This tiny GLB is original data; it includes no game assets.
 """
 from pathlib import Path
@@ -20,8 +20,9 @@ def write_animation():
         'asset': {'version': '2.0', 'generator': 'Unscience cooler native actuation authoring'},
         'scene': 0, 'scenes': [{'nodes': [0]}],
         'nodes': [
-            {'name': 'Hinge', 'translation': [-.19, 0, -.409], 'children': [1, 2]},
-            {'name': 'Lid'}, {'name': 'LidCollider'}],
+            {'name': 'Hinge', 'translation': [-.19, 0, -.409], 'children': [1, 2, 3, 4]},
+            {'name': 'Lid'}, {'name': 'LidCollider'},
+            {'name': 'LidTrim'}, {'name': 'LidFoil'}],
         'buffers': [{'byteLength': len(binary)}],
         'bufferViews': [{'buffer': 0, 'byteOffset': 0, 'byteLength': 8},
                         {'buffer': 0, 'byteOffset': 8, 'byteLength': 32}],

@@ -64,7 +64,7 @@ def previews(native_maps=None):
     temporary, images = None, []
     try:
         if native_maps:
-            native = runpy.run_path(str(ROOT / '../../wing-walker/assets/Art/preview_beach_chair.py'))['native_preview']
+            native = runpy.run_path(str(ROOT / 'Art/preview_beach_chair.py'))['native_preview']
             temporary, images = native(native_maps)
             temporary.use_backface_culling = True
             for obj in foil:
@@ -77,7 +77,7 @@ def previews(native_maps=None):
             scene.camera.data.ortho_scale = 1.08 if frame == 37 else .94
             for obj in shell:
                 obj.data.materials[0] = bpy.data.materials['Cooler_'+material]
-            scene.render.filepath = str(ROOT / 'Art' / (name+'.png'))
+            scene.render.filepath = str(ROOT / 'Art' / ('BeverageCooler-'+name+'.png'))
             bpy.ops.render.render(write_still=True)
     finally:
         scene.frame_set(1)

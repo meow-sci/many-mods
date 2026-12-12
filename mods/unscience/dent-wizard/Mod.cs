@@ -1,8 +1,8 @@
 using System;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using MeowSci.DentWizardLib;
 using StarMap.API;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.DentWizard;
 
@@ -53,14 +53,7 @@ public sealed class Mod
                 return;
             if (ImGui.IsKeyPressed(ImGuiKey.F11))
                 _windowVisible = !_windowVisible;
-            if (_windowVisible)
-            {
-                ImGui.SetNextWindowSize(new float2(560f, 650f), ImGuiCond.FirstUseEver);
-                if (ImGui.Begin("Dent Wizard###dent-wizard", ref _windowVisible))
-                    _submod.RenderContent();
-                ImGui.End();
-            }
-            _submod.RenderFloatingWindows();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {

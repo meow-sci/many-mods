@@ -61,7 +61,7 @@ internal static class ClutterColliders
         {
             var points = (stockHull ? mesh.HostPrimitives.Take(1) : mesh.HostPrimitives).SelectMany(p => p.GetVertexSpan<float3>(MeshAttribute.Position).ToArray())
                 .Select(p => new Vector3(p.X * scale.X, p.Y * scale.Y, p.Z * scale.Z)).Distinct().ToArray();
-            if (points.Length is < 4 or > 65536) throw new InvalidOperationException("Convex hulls need 4–65,536 unique points.");
+            if (points.Length is < 4 or > 65536) throw new InvalidOperationException("Convex hulls need 4-65,536 unique points.");
             Radius = points.Max(p => (double)p.Length());
             var boundsCentre = HullMath.BoundsCentre(points);
             _points = points.Select(p => p - boundsCentre).ToArray();
