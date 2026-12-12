@@ -1,0 +1,50 @@
+name: the-dish
+
+# Keep this file name: its run number is the-dish's build counter (the-dish-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/the-dish/**'
+      - '!mods/the-dish/docs/**'
+      - '!mods/the-dish/art/**'
+      - '!mods/the-dish/CHANGELOG.md'
+      - 'harness/sdk/**'
+      - 'shared/ConsoleUi/**'
+      - '!shared/ConsoleUi/**/*.md'
+      - 'shared/GameProfiler/**'
+      - '!shared/GameProfiler/**/*.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/the-dish.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: the-dish
+      title: The Dish
+      solution: mods/the-dish/TheDish.slnx
+      project: mods/the-dish/TheDish.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/the-dish/tests/TheDish.Tests/TheDish.Tests.csproj
+        python3 mods/the-dish/tools/check-stage.py artifacts/stage/the-dish
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

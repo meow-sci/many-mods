@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-11
+* **Update**: [Shared code](shared-code.md) lists The Dish as a consumer of `shared/ConsoleUi` and `shared/GameProfiler`.
 * **Update**: The Beverage Cooler moved from unscience to wing-walker: its touchpoints are now in [wing-walker touchpoints](upgrade-ksa/mods/wing-walker.md), and [game subsystems](upgrade-ksa/game-subsystems.md) names the new owner.
 * **Update**: [Shared code](shared-code.md): `shared/ConsoleUi` gains filterable dropdowns, folding sections, vector and slider rows, modal dialogs and a harness trace, and unscience uses it; [shared touchpoints](upgrade-ksa/mods/shared.md) and [unscience touchpoints](upgrade-ksa/mods/unscience.md) have the new rows.
 * **Update**: [Shared code](shared-code.md) lists the new `shared/ConsoleUi` module (console-style window helpers for blasto, purrtty and sky-fawkes).

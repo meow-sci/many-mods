@@ -84,6 +84,12 @@
     <Project Path="mods/spacecat-spiff/tests/SpacecatSpiff.Tests/SpacecatSpiff.Tests.csproj" />
     <Project Path="mods/spacecat-spiff/tests/SpacecatSpiff.UpgradeChecks/SpacecatSpiff.UpgradeChecks.csproj" />
   </Folder>
+  <Folder Name="/the-dish/">
+    <Project Path="mods/the-dish/TheDish.csproj" />
+  </Folder>
+  <Folder Name="/the-dish/tests/">
+    <Project Path="mods/the-dish/tests/TheDish.Tests/TheDish.Tests.csproj" />
+  </Folder>
   <Folder Name="/unscience/">
     <Project Path="mods/unscience/Unscience.csproj" />
   </Folder>

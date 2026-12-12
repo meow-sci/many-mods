@@ -1,0 +1,12 @@
+// the-dish's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod"). It is
+// merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod the-dish <command>, or any command run
+// inside mods/the-dish/. Relative paths are relative to this folder.
+// ksa-agent --mod the-dish launch --build, then ksa-agent --mod the-dish run <scenario> (docs/game-tests.md).
+// Bridge commands: src/Game/AgentCommands.cs. Test designs (tests/game/vehicles, no crew in the files): dish-alone,
+// dish-on-rocket, relay-probe.
+{
+  "mods": [
+    { "id": "the-dish", "solution": "TheDish.slnx" }
+  ],
+  "vehicles": ["tests/game/vehicles"]
+}
