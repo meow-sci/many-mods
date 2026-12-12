@@ -14,6 +14,12 @@ namespace SkyFawkes.Runtime;
 /// <list type="bullet">
 /// <item><c>Program.OnFrameEditor(double dtPlayer)</c>, private instance, KSA/Program.cs:3014: runs every frame
 /// (flight and editor) after the simulation hand-off and before rendering. Postfix: frame update.</item>
+/// <item><c>AerodynamicEffectsRenderer.GatherVoxelSources()</c>, public instance, called once a frame before the vehicle
+/// solvers start, after the parts' derived state is flushed: the moment at which the game reads the part meshes for its
+/// own voxels. Postfix: the same for the mod's.</item>
+/// <item><c>AerodynamicEffectsRenderer.Voxelize(CommandBuffer commandBuffer, int frameIndex)</c>, public instance,
+/// called once a frame while the frame's commands are recorded, before any view and outside any render pass. Postfix:
+/// the mod's voxels and the gas solver.</item>
 /// <item><c>Program.UpdateRenderingResources(int frameIndex)</c>, public instance, :4886, called from Render (:2916).
 /// Prefix: point lights.</item>
 /// <item><c>PartModelGlass.Shared.WriteCommandsColor(CommandBuffer commandBuffer, IViewport viewport, int
@@ -49,15 +55,12 @@ internal static class GameHooks
         MethodInfo restart = Require(typeof(SaveSystemRestart), nameof(SaveSystemRestart.RestartInto), isStatic: true,
             typeof(string), typeof(string));
 
-        // The GPU plasma experiment (docs/experiments/gpu-volumetric.md): beside the game's own voxelizer calls.
         MethodInfo gather = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.GatherVoxelSources), isStatic: false);
         MethodInfo voxelize = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.Voxelize), isStatic: false,
             typeof(CommandBuffer), typeof(int));
-        MethodInfo voxelView = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.Render), isStatic: false,
-            typeof(CommandBuffer), typeof(IViewport));
+
         harmony.Patch(gather, postfix: Hook(nameof(AfterGatherVoxels)));
         harmony.Patch(voxelize, postfix: Hook(nameof(AfterVoxelize)));
-        harmony.Patch(voxelView, postfix: Hook(nameof(AfterVoxelView)));
         harmony.Patch(frame, postfix: Hook(nameof(AfterFrame)));
         harmony.Patch(resources, prefix: Hook(nameof(BeforeRenderingResources)));
         harmony.Patch(glass, prefix: Hook(nameof(BeforeGlass)));
@@ -122,7 +125,6 @@ internal static class GameHooks
         try
         {
             Runtime?.Draw(viewport, commandBuffer, useCustomRenderPass);
-            if (useCustomRenderPass) Runtime?.GpuPlasma.Draw(commandBuffer, viewport);
         }
         catch (Exception error)
         {
@@ -130,14 +132,29 @@ internal static class GameHooks
         }
     }
 
-    // GpuPlasma catches its own exceptions and switches itself off.
-    private static void AfterGatherVoxels() => Runtime?.GpuPlasma.Gather();
+    private static void AfterGatherVoxels()
+    {
+        try
+        {
+            Runtime?.GatherShapes();
+        }
+        catch (Exception error)
+        {
+            RuntimeLog.ReportOnce("Gather hook", error);
+        }
+    }
 
-    private static void AfterVoxelize(CommandBuffer commandBuffer, int frameIndex) =>
-        Runtime?.GpuPlasma.Compute(commandBuffer, frameIndex);
-
-    private static void AfterVoxelView(CommandBuffer commandBuffer, IViewport viewport) =>
-        Runtime?.GpuPlasma.DrawVoxels(commandBuffer, viewport);
+    private static void AfterVoxelize(CommandBuffer commandBuffer, int frameIndex)
+    {
+        try
+        {
+            Runtime?.Compute(commandBuffer, frameIndex);
+        }
+        catch (Exception error)
+        {
+            RuntimeLog.ReportOnce("Compute hook", error);
+        }
+    }
 
     private static void AfterGameLoaded()
     {

@@ -1,0 +1,79 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - sparks: burning specks shed from the hottest parts of the hull and swept back with the gas. One quad an
+// instance: a comet along its path in front of a faint halo. Stateless, like the streamers.
+#include "Content/SkyFawkes/Glow.glsl"
+#include "Content/SkyFawkes/GlowBox.glsl"
+
+layout(location = 0) out vec3 vPlace;       // along -1..1 (head at 1), across -1..1, brightness
+layout(location = 1) flat out vec2 vShape;  // half-length over half-width, how far it has cooled
+
+const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
+
+void main()
+{
+    CraftDraw c = crafts[push.craft];
+    vPlace = vec3(0.0);
+    vShape = vec2(1.0, 0.0);
+    gl_Position = NOWHERE;
+
+    int count = emitters.length() / 2;
+    int index = gl_InstanceIndex % count;
+    vec4 point = emitters[2 * index], surface = emitters[2 * index + 1];
+    if (point.w < 0.5)
+        return;
+
+    // The phase runs through lives of the slot; each life has its own random numbers.
+    uint slot = uint(gl_InstanceIndex) * 6011u + uint(c.streak.y * 255.0) * 131u;
+    float period = mix(90.0, 300.0, Random(slot));
+    float clock = c.camera.w / period + Random(slot + 1u);
+    uint life = slot + uint(int(floor(clock))) * 977u;
+    float lasting = mix(0.35, 0.7, Random(life + 2u));
+    float age = fract(clock) / lasting;
+    if (age >= 1.0)
+        return;
+
+    vec3 box = vec3(c.size.xx, c.size.y);
+    vec4 p = vec4(point.xyz, 1.0);
+    vec3 root = vec3(dot(c.cellFromAsmbX, p), dot(c.cellFromAsmbY, p), dot(c.cellFromAsmbZ, p));
+    vec3 normal = normalize(vec3(dot(c.cellFromAsmbX.xyz, surface.xyz), dot(c.cellFromAsmbY.xyz, surface.xyz), dot(c.cellFromAsmbZ.xyz, surface.xyz)));
+    float heat = textureLod(field, (root + normal) / box, 0.0).z;
+    if (Random(life + 3u) > c.spark.x * smoothstep(0.05, 0.6, heat))
+        return;
+
+    // Out from the hull, round it with the gas, then ever faster downstream.
+    float radius = c.size.z, seconds = age * lasting * period / 68.0;
+    vec2 outward = normalize(root.xy - 0.5 * c.size.xx + normal.xy * radius * 0.3 + vec2(1.0e-3, 0.0));
+    outward = normalize(outward + 0.8 * (vec2(Random(life + 4u), Random(life + 5u)) - 0.5));
+    float drift = mix(0.15, 0.9, Random(life + 6u)), speed = mix(3.0, 9.0, Random(life + 7u));
+    float run = speed * seconds + 9.0 * seconds * seconds;
+    vec3 at = root + normal * 0.6 + vec3(outward * drift * radius * (1.0 - exp(-2.2 * seconds)), 0.0);
+    at.z += run * radius;
+    vec3 velocity = normalize(vec3(outward * drift * 2.2 * exp(-2.2 * seconds), speed + 18.0 * seconds));
+
+    float halfLength = radius * c.spark.z * mix(0.05, 0.16, Random(life + 8u)) * (0.5 + min(seconds * 2.0, 1.5));
+    float halfWidth = radius * c.spark.w * mix(0.006, 0.014, Random(life + 9u));
+    vec4 clip = c.cellToClip * vec4(at, 1.0);
+    float leastWidth = 0.6 * max(clip.w, 0.0) / max(c.trail.y, 1.0e-6);
+    float dim = min(halfWidth / max(leastWidth, 1.0e-6), 1.0);
+    halfWidth = max(halfWidth, leastWidth);
+
+    // The quad is wide enough for the halo.
+    const float HALO = 5.0;
+    const vec2 corners[6] = vec2[6](vec2(-1, -1), vec2(1, -1), vec2(-1, 1), vec2(-1, 1), vec2(1, -1), vec2(1, 1));
+    vec2 corner = corners[gl_VertexIndex % 6];
+    vec3 toCamera = c.camera.xyz - at;
+    float distance_ = max(length(toCamera), 1.0e-3);
+    vec3 side = cross(velocity, toCamera);
+    side = length(side) > 1.0e-5 * distance_ ? normalize(side) : vec3(1.0, 0.0, 0.0);
+    float reach = halfLength + HALO * halfWidth;
+    vec3 world = at + velocity * corner.x * reach + side * corner.y * HALO * halfWidth;
+
+    float flicker = mix(0.6, 1.3, textureLod(noiseBlock, vec3(Random(life + 10u), 0.5, c.camera.w * (13.0 / 256.0)), 0.0).r);
+    float near = c.hull.w > 0.5 ? 1.0 : smoothstep(0.1 * radius, 0.8 * radius, distance_);
+    float brightness = c.spark.y * flicker * near * max(dim, 0.25) * smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.55, 1.0, age));
+    gl_Position = c.cellToClip * vec4(world, 1.0);
+    vPlace = vec3(corner.x * reach / halfWidth, corner.y * HALO, brightness);
+    vShape = vec2(halfLength / halfWidth, age);
+}

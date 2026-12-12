@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
 using Brutal.VulkanApi;
-using SkyFawkes.Geometry;
 using SkyFawkes.Gpu;
 using SkyFawkes.Physics;
 using SkyFawkes.Rendering;
@@ -12,8 +11,8 @@ using KSA;
 namespace SkyFawkes.Runtime;
 
 /// <summary>
-/// The game-facing runtime (DESIGN sections 3 and 5): per-frame sampling, entry evaluation, effect state, plasma mesh
-/// lifecycle, draw submission, settings and the UI. Everything runs on the main thread except the mesh bakes.
+/// The game-facing runtime (DESIGN sections 3 and 5): per-frame sampling, entry evaluation, effect state, draw
+/// submission, settings and the UI. Everything runs on the main thread.
 /// </summary>
 internal sealed partial class ReentryRuntime : IDisposable
 {
@@ -41,17 +40,8 @@ internal sealed partial class ReentryRuntime : IDisposable
     /// <summary>Below this air speed (m/s) the preview's "along the velocity" choice falls back to nose first.</summary>
     private const double MinPreviewVelocity = 5.0;
 
-    /// <summary>The 12 outward-wound triangles of the box built in <see cref="BoundingBoxMesh"/>: corners 0-3 go round
-    /// the low-Z face (x, y) = (lo, lo), (hi, lo), (hi, hi), (lo, hi), and corners 4-7 the high-Z face likewise.</summary>
-    private static readonly int[] BoxTriangles =
-    [
-        0, 2, 1, 0, 3, 2, // -Z
-        4, 5, 6, 4, 6, 7, // +Z
-        0, 1, 5, 0, 5, 4, // -Y
-        3, 6, 2, 3, 7, 6, // +Y
-        0, 4, 7, 0, 7, 3, // -X
-        1, 2, 6, 1, 6, 5, // +X
-    ];
+    /// <summary>The gas of a craft that has been dark for this long (real time, s) is given up, and its memory with it.</summary>
+    private const double DarkSeconds = 3.0;
 
     private readonly string _settingsPath;
     private readonly SkyFawkesSettings _settings;
@@ -59,7 +49,6 @@ internal sealed partial class ReentryRuntime : IDisposable
     private readonly PlasmaRenderer _renderer = new();
     private readonly AtmosphereCache _atmospheres = new();
     private readonly EffectTable _effects = new();
-    private readonly PlasmaMeshes _meshes = new();
 
     private bool _ready;
     private bool _shutDown;
@@ -151,20 +140,18 @@ internal sealed partial class ReentryRuntime : IDisposable
                 return;
             }
 
-            // What the last frame submitted is the best guess at this one. A hull that only cools keeps its effect
-            // for minutes and submits nothing; the first submission after such frames makes the check itself.
-            _renderer.BeginFrame(mayDraw: _submittedThisFrame > 0);
+            _renderer.BeginFrame();
+            _renderer.Configure(_settings);
             _drawListDirty = false;
             _submittedThisFrame = 0;
             if (_renderer.Failed) return;
 
-            _meshes.AdoptUploads(_renderer);
             // The motion runs at the speed the simulation reaches, capped (AnimationClock); a test can step it while
             // paused (skyfawkes.animate), which gives frames a known time apart with nothing else changing.
             double animationDt = _clock.Advance(dt, Universe.GetSimulationSpeed(), Universe.GetAchivedSpeedFraction()) + _animationStep;
             UpdateVehicles(dt, simulationDt, animationDt);
             _animationStep = 0.0;
-            _meshes.Pump(_renderer);
+            if (_submittedThisFrame > 0) _renderer.Plan(dt);
             Sweep();
         }
         catch (Exception error)
@@ -297,30 +284,26 @@ internal sealed partial class ReentryRuntime : IDisposable
         effect.LastSeen = _realTime;
         effect.WasPreview = preview;
         QualityProfile quality = _settings.QualityProfile;
-        _meshes.Track(effect, vehicle, quality.BakeResolution, _renderer);
 
         Vector3 target = preview ? PreviewFlowDirection(vehicle, in sample) : Downstream(FlightSampler.AirVelocityAsmb(vehicle, in sample));
         effect.SmoothFlow(target, dt);
 
-        // Geometry: the baked plasma mesh (sheath and wake) or the bounding box (wake only).
-        PlasmaGpuMesh? gpuMesh = effect.GpuMesh;
-        PlasmaMeshData? geometry = gpuMesh is not null ? effect.Mesh : null;
-        FlowExposure? exposure = geometry is not null ? effect.Exposure : null;
-        if (geometry is null)
+        // The craft's box: from its voxels once it has some, until then the game's bounding box.
+        if (effect.Gas is null || !effect.Gas.TryGetBounds(out Vector3 centre, out Vector3 half))
         {
-            gpuMesh = null;
-            geometry = BoundingBoxMesh(effect, vehicle);
+            Brutal.Numerics.float3 extents = vehicle.BoundingBoxHalfExtentsAsmb, middle = vehicle.Props.GeometricCenterAsmb;
+            (half, centre) = (new Vector3(extents.X, extents.Y, extents.Z), new Vector3(middle.X, middle.Y, middle.Z));
         }
 
-        if (geometry is null || geometry.VertexCount == 0)
+        CraftShape shape = CraftShape.FromBox(half, effect.Flow);
+        if (!(shape.BodyRadius > 0.005f))
         {
             effect.WallTemperature = WallModel.Advance(effect.WallTemperature, stream.Temperature, simulationDt);
             if (controlled) EndDiagnostics(effect);
             return;
         }
 
-        ref readonly FlowFootprint footprint = ref effect.FootprintFor(geometry, exposure);
-        double noseRadius = PlasmaLookSolver.NoseRadius(in footprint);
+        double noseRadius = PlasmaLookSolver.NoseRadius(in shape);
         if (preview)
         {
             double steady = EntryModel.SteadyWallTemperature(in stream, entry.Model, entry.Gas, noseRadius);
@@ -330,20 +313,16 @@ internal sealed partial class ReentryRuntime : IDisposable
         EntryState state = EntryModel.Evaluate(in stream, entry.Model, entry.Gas, noseRadius, effect.WallTemperature);
         if (!preview) effect.WallTemperature = WallModel.Advance(effect.WallTemperature, state.WallEquilibriumTemperature, simulationDt);
 
-        var frame = new PlasmaFrameParams
+        var frame = new PlasmaFrame
         {
             FlowDirection = effect.Flow,
             Phase = effect.Phase,
-            SheathLayers = gpuMesh is not null ? quality.SheathLayers : 0,
-            WakeTubes = quality.WakeTubes,
-            // The sparks read their emitters from the baked mesh; the bounding-box stand-in has none.
-            SparkCount = gpuMesh is not null ? PlasmaLookSolver.SparkSlots(quality.SparkCount, _settings.Debris) : 0,
-            // So do the streamers their roots.
-            StreamerCount = gpuMesh is not null ? quality.StreamerCount : 0,
+            SparkCount = PlasmaLookSolver.SparkSlots(quality.SparkCount, _settings.Debris),
+            StreamerCount = quality.StreamerCount,
             Seed = effect.Seed,
         };
         LookSettings look = _settings.Look;
-        PlasmaLook result = PlasmaLookSolver.Solve(in state, entry.Model, in footprint, in stream, effect.WallTemperature, in look, ref frame);
+        PlasmaLook result = PlasmaLookSolver.Solve(in state, entry.Model, in shape, in stream, effect.WallTemperature, in look, ref frame);
         effect.AdvancePhase(result.ScrollRate, animationDt);
 
         bool submitted = false;
@@ -354,12 +333,15 @@ internal sealed partial class ReentryRuntime : IDisposable
         float wakeFactor = LightFlicker.Factor(frame.Phase, flickerSeed, LightFlicker.WakeLight, flickerDepth);
         if (result.Visible)
         {
+            effect.Gas ??= _renderer.CreateGas(vehicle);
+            effect.LastGlow = _realTime;
             var item = new PlasmaDrawItem
             {
                 Vehicle = vehicle,
-                Mesh = gpuMesh,
-                MeshCenterAsmb = geometry.Center,
-                BoundRadius = geometry.BoundRadius,
+                Gas = effect.Gas,
+                Centre = centre,
+                HalfExtents = half,
+                Mach = (float)mach,
                 Frame = frame,
                 LightColor = result.LightColor,
                 LightIntensity = _settings.CastLight ? result.LightIntensity : 0f,
@@ -367,12 +349,7 @@ internal sealed partial class ReentryRuntime : IDisposable
                 ShockLightFactor = shockFactor,
                 WakeLightFactor = wakeFactor,
             };
-            if (controlled) GpuPlasma.Update(vehicle, frame.FlowDirection, mach, in frame, animationDt);
-            if (controlled && GpuPlasma.Enabled && !GpuPlasma.Classic)
-            {
-                // The experiment is looked at alone.
-            }
-            else if (IsFinite(in item))
+            if (IsFinite(in item))
             {
                 _renderer.Submit(in item);
                 _drawListDirty = true;
@@ -392,7 +369,6 @@ internal sealed partial class ReentryRuntime : IDisposable
             _diagnostics.ShockTemperature = state.ShockTemperature;
             _diagnostics.Brightness = state.Brightness;
             _diagnostics.Standoff = state.Standoff;
-            _diagnostics.DrawnStandoff = PlasmaPushBuilder.DrawnStandoff(in frame);
             _diagnostics.ScrollRate = result.ScrollRate;
             _diagnostics.LightIntensity = _settings.CastLight ? result.LightIntensity : 0f;
             _diagnostics.LightFlickerDepth = flickerDepth;
@@ -400,29 +376,16 @@ internal sealed partial class ReentryRuntime : IDisposable
             _diagnostics.StreakContrast = frame.StreakContrast;
             _diagnostics.ShockColor = ColorOf(frame.ShockRadiance);
             _diagnostics.WakeColor = ColorOf(frame.WakeRadiance);
-            _diagnostics.TrailRadiance = Peak(frame.WakeRadiance) * PlasmaPushBuilder.TrailBrightness(in frame);
-            _diagnostics.Gather = frame.Gather;
-            _diagnostics.WakeMajor = frame.WakeMajor;
-            _diagnostics.WakeMinor = frame.WakeMinor;
-            _diagnostics.WakeStation = frame.WakeStation;
-            _diagnostics.WakeSlopeMajor = frame.WakeSlopeMajor;
-            _diagnostics.WakeSlopeMinor = frame.WakeSlopeMinor;
-            _diagnostics.WakeRise = frame.WakeRise;
-            _diagnostics.WakeLength = frame.WakeLength;
-            _diagnostics.TrailCut = frame.TrailCut;
+            _diagnostics.TrailRadiance = Peak(frame.WakeRadiance) * frame.TrailBrightness;
+            _diagnostics.BodyRadius = frame.BodyRadius;
+            _diagnostics.TrailLength = frame.TrailLength;
             _diagnostics.NoseRadius = noseRadius;
             _diagnostics.Submitted = submitted;
-            _diagnostics.WakeOnly = gpuMesh is null;
             _diagnostics.StreamerLength = frame.StreamerLength;
-            // Instances submitted at most; which of them shed depends on the attitude, and a view may draw fewer.
-            _diagnostics.Streamers = submitted && gpuMesh is not null ? Math.Min(frame.StreamerCount, gpuMesh.StreamerCount) : 0;
-            _diagnostics.StreamerSpacing = gpuMesh?.StreamerSpacing ?? 0f;
-            _diagnostics.StreamerWalled = gpuMesh is not null ? effect.StreamerWalled : 0;
             _diagnostics.SparkRate = frame.SparkRate;
-            // Instances submitted; a view draws fewer or none when the vehicle is small on screen.
-            _diagnostics.Sparks = submitted && frame.SparkRate > 0f && frame.SparkBrightness > 0f && gpuMesh is not null
-                ? PlasmaLookSolver.SparkInstances(frame.SparkCount, gpuMesh.EmitterCount)
-                : 0;
+            // The most a view draws; one that shows the craft small draws fewer or none.
+            _diagnostics.Streamers = submitted && frame.StreamerBrightness > 0f && frame.StreamerLength > 0f ? frame.StreamerCount : 0;
+            _diagnostics.Sparks = submitted && frame.SparkRate > 0f && frame.SparkBrightness > 0f ? frame.SparkCount : 0;
             EndDiagnostics(effect);
         }
     }
@@ -466,45 +429,6 @@ internal sealed partial class ReentryRuntime : IDisposable
         return length > 1e-6f && float.IsFinite(length) ? -airVelocity / length : -Vector3.UnitX;
     }
 
-    /// <summary>
-    /// The wake-only stand-in: the vehicle's bounding box as a 12-triangle mesh, rebuilt only when the box changes by
-    /// more than 5 %. Source: <c>Vehicle.BoundingBoxHalfExtentsAsmb</c> (KSA/Vehicle.cs:682 in 6067, float3 from
-    /// <c>Props.BoundingBoxAsmb</c>) and <c>VehicleProperties.GeometricCenterAsmb</c> (VehicleProperties.cs:22, the box
-    /// centre in assembly axes), both main-thread copies published by the solver.
-    /// </summary>
-    private static PlasmaMeshData? BoundingBoxMesh(VehicleEffect effect, Vehicle vehicle)
-    {
-        Brutal.Numerics.float3 half = vehicle.BoundingBoxHalfExtentsAsmb;
-        Brutal.Numerics.float3 center = vehicle.Props.GeometricCenterAsmb;
-        var halfExtents = new Vector3(half.X, half.Y, half.Z);
-        var middle = new Vector3(center.X, center.Y, center.Z);
-        if (!(halfExtents.X > 0.01f && halfExtents.Y > 0.01f && halfExtents.Z > 0.01f)
-            || !float.IsFinite(halfExtents.X + halfExtents.Y + halfExtents.Z + middle.X + middle.Y + middle.Z))
-        {
-            return null;
-        }
-
-        if (effect.BoxMesh is not null)
-        {
-            float scale = MathF.Max(halfExtents.X, MathF.Max(halfExtents.Y, halfExtents.Z));
-            Vector3 extentChange = Vector3.Abs(halfExtents - effect.BoxHalfExtents);
-            float centerChange = Vector3.Distance(middle, effect.BoxCenter);
-            if (MathF.Max(extentChange.X, MathF.Max(extentChange.Y, extentChange.Z)) <= 0.05f * scale && centerChange <= 0.05f * scale)
-                return effect.BoxMesh;
-        }
-
-        Vector3 lo = middle - halfExtents, hi = middle + halfExtents;
-        Vector3[] corners =
-        [
-            new(lo.X, lo.Y, lo.Z), new(hi.X, lo.Y, lo.Z), new(hi.X, hi.Y, lo.Z), new(lo.X, hi.Y, lo.Z),
-            new(lo.X, lo.Y, hi.Z), new(hi.X, lo.Y, hi.Z), new(hi.X, hi.Y, hi.Z), new(lo.X, hi.Y, hi.Z),
-        ];
-        effect.BoxMesh = PlasmaMeshBuilder.Build(corners, BoxTriangles, new PlasmaMeshOptions());
-        effect.BoxHalfExtents = halfExtents;
-        effect.BoxCenter = middle;
-        return effect.BoxMesh;
-    }
-
     /// <summary>A radiance's colour: divided by its largest channel, black when it is black.</summary>
     private static Vector3 ColorOf(Vector3 radiance)
     {
@@ -516,21 +440,19 @@ internal sealed partial class ReentryRuntime : IDisposable
 
     private static bool IsFinite(in PlasmaDrawItem item)
     {
-        ref readonly PlasmaFrameParams f = ref item.Frame;
-        float sum = item.MeshCenterAsmb.X + item.MeshCenterAsmb.Y + item.MeshCenterAsmb.Z + item.BoundRadius
-            + item.LightColor.X + item.LightColor.Y + item.LightColor.Z + item.LightIntensity
+        ref readonly PlasmaFrame f = ref item.Frame;
+        float sum = item.Centre.X + item.Centre.Y + item.Centre.Z + item.HalfExtents.X + item.HalfExtents.Y + item.HalfExtents.Z
+            + item.Mach + item.LightColor.X + item.LightColor.Y + item.LightColor.Z + item.LightIntensity
             + item.LightFlickerDepth + item.ShockLightFactor + item.WakeLightFactor
             + f.FlowDirection.X + f.FlowDirection.Y + f.FlowDirection.Z + f.Phase
-            + f.ReferenceRadius + f.FrontExtent + f.Standoff
-            + f.WakeMajor + f.WakeMinor + f.WakeAngle + f.WakeStation + f.WakeLength
-            + f.WakeSlopeMajor + f.WakeSlopeMinor + f.WakeRise + f.Gather
+            + f.BodyRadius + f.MajorRadius + f.FrontExtent + f.BackExtent + f.Standoff + f.TrailLength + f.StreamerLength
             + f.ShockRadiance.X + f.ShockRadiance.Y + f.ShockRadiance.Z
             + f.WakeRadiance.X + f.WakeRadiance.Y + f.WakeRadiance.Z
             + f.HullRadiance.X + f.HullRadiance.Y + f.HullRadiance.Z
-            + f.Raggedness + f.StreakContrast + f.TrailCut + f.SparkRate + f.StreamerLength
-            + f.TrailBrightness + f.ShockThickness + f.SparkBrightness + f.SparkLength + f.SparkSize;
+            + f.Raggedness + f.StreakContrast + f.SparkRate + f.ShockBrightness + f.TrailBrightness + f.StreamerBrightness
+            + f.SparkBrightness + f.SparkLength + f.SparkSize;
         // A sum of finite floats can overflow only for absurd magnitudes, which are rejected as well.
-        return float.IsFinite(sum) && item.BoundRadius > 0f;
+        return float.IsFinite(sum);
     }
 
     /// <summary>Retires effects of vehicles that are gone or have not needed one for <see cref="StaleSeconds"/>.</summary>
@@ -539,8 +461,14 @@ internal sealed partial class ReentryRuntime : IDisposable
         for (int i = _effects.Count - 1; i >= 0; i--)
         {
             VehicleEffect effect = _effects[i];
-            if (!effect.Vehicle.IsDisposed && _realTime - effect.LastSeen <= StaleSeconds) continue;
-            _meshes.Release(effect, _renderer);
+            bool gone = effect.Vehicle.IsDisposed || _realTime - effect.LastSeen > StaleSeconds;
+            if (effect.Gas is not null && (gone || _realTime - effect.LastGlow > DarkSeconds))
+            {
+                _renderer.Release(effect.Gas);
+                effect.Gas = null;
+            }
+
+            if (!gone) continue;
             _effects.RemoveAt(i);
         }
     }
@@ -554,6 +482,41 @@ internal sealed partial class ReentryRuntime : IDisposable
     }
 
     // ------------------------------------------------------------------ other hooks
+
+    /// <summary><c>AerodynamicEffectsRenderer.GatherVoxelSources</c> postfix: earlier in the frame than the frame hook,
+    /// so for the craft that glowed in the last one.</summary>
+    internal void GatherShapes()
+    {
+        if (!_ready || _shutDown || !_settings.Enabled || _submittedThisFrame == 0 || InEditor) return;
+        bool zone = GameProfiler.BeginGas();
+        (long Ticks, long Bytes) mark = _settings.DebugTimings ? HookCosts.Mark() : default;
+        try
+        {
+            _renderer.Gather();
+        }
+        finally
+        {
+            if (mark.Ticks != 0) _hookCosts.Add(mark, render: true);
+            GameProfiler.EndCpu(zone);
+        }
+    }
+
+    /// <summary><c>AerodynamicEffectsRenderer.Voxelize</c> postfix.</summary>
+    internal void Compute(CommandBuffer commands, int frameIndex)
+    {
+        if (!_ready || _shutDown || !_settings.Enabled || _submittedThisFrame == 0 || InEditor) return;
+        bool zone = GameProfiler.BeginGas();
+        (long Ticks, long Bytes) mark = _settings.DebugTimings ? HookCosts.Mark() : default;
+        try
+        {
+            _renderer.Compute(commands, frameIndex);
+        }
+        finally
+        {
+            if (mark.Ticks != 0) _hookCosts.Add(mark, render: true);
+            GameProfiler.EndCpu(zone);
+        }
+    }
 
     /// <summary><c>Program.UpdateRenderingResources(int)</c> prefix.</summary>
     internal void SubmitLights()
@@ -615,12 +578,12 @@ internal sealed partial class ReentryRuntime : IDisposable
         {
             if (!_settings.DebugTimings)
             {
-                _renderer.Draw(viewport, commandBuffer, useCustomRenderPass);
+                _renderer.Draw(viewport, commandBuffer, insidePass: !useCustomRenderPass);
                 return;
             }
 
             (long Ticks, long Bytes) mark = HookCosts.Mark();
-            _renderer.Draw(viewport, commandBuffer, useCustomRenderPass);
+            _renderer.Draw(viewport, commandBuffer, insidePass: !useCustomRenderPass);
             _hookCosts.Add(mark, render: true);
         }
         finally
@@ -634,8 +597,7 @@ internal sealed partial class ReentryRuntime : IDisposable
     internal void ResetWorld()
     {
         if (_disposed || _shutDown) return;
-        _meshes.CancelAll();
-        for (int i = 0; i < _effects.Count; i++) _renderer.RetireMesh(_effects[i].GpuMesh);
+        _renderer.Clear();
         _effects.Clear();
         _atmospheres.Clear();
         ForgetGasBody();
@@ -661,10 +623,8 @@ internal sealed partial class ReentryRuntime : IDisposable
         _shutDown = true;
         _ready = false;
         Cleanup(FlushSettings, "Saving settings");
-        Cleanup(_meshes.CancelAll, "Cancelling mesh bakes");
         _effects.Clear();
         _atmospheres.Clear();
-        Cleanup(GpuPlasma.Dispose, "GPU plasma shutdown");
         Cleanup(_renderer.Dispose, "Renderer shutdown");
     }
 
@@ -675,8 +635,7 @@ internal sealed partial class ReentryRuntime : IDisposable
         if (!_shutDown)
         {
             Cleanup(FlushSettings, "Saving settings");
-            Cleanup(_meshes.CancelAll, "Cancelling mesh bakes");
-            _effects.Clear();
+                _effects.Clear();
             _atmospheres.Clear();
         }
 

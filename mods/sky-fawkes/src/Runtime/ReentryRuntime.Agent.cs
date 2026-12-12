@@ -21,15 +21,7 @@ internal sealed partial class ReentryRuntime
                 ["vehicle"] = effect.Vehicle.Id,
                 ["wallTemperature"] = Number(effect.WallTemperature, 1),
                 ["preview"] = effect.WasPreview,
-                ["meshState"] = effect.MeshState.ToString(),
-                ["meshVertices"] = effect.Mesh?.VertexCount ?? 0,
-                ["meshTriangles"] = effect.Mesh?.TriangleCount ?? 0,
-                // Spark emitters appended to the uploaded mesh (0 without a baked mesh).
-                ["emitters"] = effect.GpuMesh?.EmitterCount ?? 0,
-                // Streamer roots appended after them (0 without a baked mesh).
-                ["streamerRoots"] = effect.GpuMesh?.StreamerCount ?? 0,
-                ["bakeMilliseconds"] = Number(effect.BakeMilliseconds, 1),
-                ["meshError"] = effect.MeshError,
+                ["gas"] = GasJson(effect.Gas),
                 ["secondsSinceNeeded"] = Number(_realTime - effect.LastSeen, 2),
             });
         }
@@ -60,14 +52,12 @@ internal sealed partial class ReentryRuntime
                 ["brightness"] = Number(d.Brightness, 6),
                 ["wallTemperature"] = Number(d.WallTemperature, 1),
                 ["standoff"] = Number(d.Standoff, 4),
-                // The sheath's standoff as drawn: with the shock-thickness setting.
-                ["drawnStandoff"] = Number(d.DrawnStandoff, 4),
                 ["noseRadius"] = Number(d.NoseRadius, 4),
                 // What the look settings make of this state: the streaming speed that drives every motion (body radii
                 // a second, before the game's speed; flow speed), the light's level (light strength; 0 without Cast
                 // light), the streak contrast (streakiness), the colours of the shock layer and the wake as drawn,
-                // each divided by its largest channel (saturation), and the peak radiance of the wake column and the
-                // streamers (trail brightness).
+                // each divided by its largest channel (saturation), and the peak radiance of the trail (trail
+                // brightness).
                 ["scrollRate"] = Number(d.ScrollRate, 3),
                 ["lightIntensity"] = Number(d.LightIntensity, 4),
                 // How the lights flicker: the most either way (0 at the onset of the glow, which is steady), and this
@@ -78,49 +68,18 @@ internal sealed partial class ReentryRuntime
                 ["shockColor"] = Color(d.ShockColor),
                 ["wakeColor"] = Color(d.WakeColor),
                 ["trailRadiance"] = Number(d.TrailRadiance, 4),
-                // The wake column: its cross-section's semi-axes (m), where along the flow no wake starts behind (m
-                // from the mesh's centre, downstream positive), the tilt of the plane it leaves the body on (metres
-                // along the flow per metre across, along each axis; 0 flying along an axis of symmetry), how far
-                // upstream of that station the plane passes the centre (m), how strongly the sheltered side's
-                // streamers are drawn together (1 for a compact hull, 0 for a sprawling craft), the length of the
-                // longest wisps as drawn (m) and the share of the trail that a trail-length setting below 1 cuts
-                // off (0 at 1 or more; the streamers' length below is cut by the same share).
-                ["wake"] = new JsonObject
-                {
-                    ["major"] = Number(d.WakeMajor, 3),
-                    ["minor"] = Number(d.WakeMinor, 3),
-                    ["station"] = Number(d.WakeStation, 3),
-                    ["slopeMajor"] = Number(d.WakeSlopeMajor, 4),
-                    ["slopeMinor"] = Number(d.WakeSlopeMinor, 4),
-                    ["rise"] = Number(d.WakeRise, 3),
-                    ["gather"] = Number(d.Gather, 4),
-                    ["length"] = Number(d.WakeLength, 2),
-                    ["cut"] = Number(d.TrailCut, 4),
-                },
-                // The streamers: roots submitted at most (those on surfaces facing upstream shed nothing), their mean
-                // spacing on the hull (m), how many of the mesh's roots lie on a wall that the hull carries on beside
-                // (they shed nothing in a flow along that wall: StreamerRoots) and the length of the longest (m).
-                ["streamers"] = new JsonObject
-                {
-                    ["roots"] = d.Streamers,
-                    ["spacing"] = Number(d.StreamerSpacing, 3),
-                    ["walled"] = d.StreamerWalled,
-                    ["length"] = Number(d.StreamerLength, 2),
-                },
+                // Radius of a disc of the craft's frontal area and the length of the trail, m.
+                ["bodyRadius"] = Number(d.BodyRadius, 3),
+                ["trailLength"] = Number(d.TrailLength, 2),
+                // The most streamers a view draws (those on surfaces the gas does not leave show nothing) and the length
+                // of the longest, m.
+                ["streamers"] = d.Streamers,
+                ["streamerLength"] = Number(d.StreamerLength, 2),
                 ["submitted"] = d.Submitted,
-                ["wakeOnly"] = d.WakeOnly,
-                // Share of spark slots alive (0..1), and spark instances submitted (a view may draw fewer).
+                // Share of spark slots alive (0..1), and the most sparks a view draws.
                 ["sparkRate"] = Number(d.SparkRate, 4),
                 ["sparks"] = d.Sparks,
-                ["meshState"] = d.MeshState.ToString(),
-                ["meshVertices"] = d.MeshVertices,
-                ["meshTriangles"] = d.MeshTriangles,
-                // How wide the aero mesh's panels were before refinement (m), and how strongly the mesh was rounded
-                // for it (0: it stands for the hull as it is; 1: wide panels, a rounded envelope).
-                ["meshPanel"] = Number(d.MeshPanel, 3),
-                ["meshRounding"] = Number(d.MeshRounding, 3),
-                ["bakeMilliseconds"] = Number(d.BakeMilliseconds, 1),
-                ["meshError"] = d.MeshError,
+                ["gas"] = GasJson(d.Gas),
             };
         }
 
@@ -172,10 +131,21 @@ internal sealed partial class ReentryRuntime
             {
                 ["failed"] = _renderer.Failed,
                 ["lastError"] = _renderer.LastError,
-                ["drawsLastFrame"] = _renderer.DrawsLastFrame,
-                // Of those, the main view's from inside a vehicle (IVA), recorded before the window glass; the
-                // others after the translucency pass.
-                ["drawsBeforeGlassLastFrame"] = _renderer.DrawsBeforeGlassLastFrame,
+                // What the last frame recorded: craft solved, solver steps over all craft, boxes made and whether any
+                // craft was voxelized; then, over all views, craft marched (and of those the main view's from inside a
+                // craft, before the window glass), streamers and sparks.
+                ["solved"] = _renderer.Last.Solved,
+                ["steps"] = _renderer.Last.Steps,
+                ["newBoxes"] = _renderer.Last.NewBoxes,
+                ["voxelized"] = _renderer.Last.Voxelized,
+                ["marched"] = _renderer.Last.Marched,
+                ["beforeGlass"] = _renderer.Last.BeforeGlass,
+                ["streamers"] = _renderer.Last.Streamers,
+                ["sparks"] = _renderer.Last.Sparks,
+                // Craft that have gas, their boxes' GPU memory, and how often a craft was voxelized so far.
+                ["craft"] = _renderer.Gases.Count,
+                ["megabytes"] = Number(_renderer.Megabytes, 1),
+                ["voxelizations"] = _renderer.Voxelizations,
                 // From the seat, the lights at the cabin's windows in place of the vehicle's own two, and whether the
                 // game's ray tracer took them too (it lights the cabin when its ray tracing is on).
                 ["windowLightsLastFrame"] = _renderer.WindowLightsLastFrame,
@@ -183,26 +153,7 @@ internal sealed partial class ReentryRuntime
                 // The windows lit last (nearest the camera first): distance from the camera (m), the radius of the
                 // disc that lets through as much (m), the normal out of the cabin (ego frame), and the light's level.
                 ["windows"] = WindowsShown(),
-                ["pipelines"] = _renderer.PipelineCount,
                 ["shaderReloads"] = _renderer.ShaderReloads,
-                // The main thread's wait for a mesh to be copied to the GPU: once per bake, a hitch if it is long.
-                ["uploadMilliseconds"] = new JsonObject
-                {
-                    ["last"] = Number(_renderer.LastUploadMilliseconds, 3),
-                    ["longest"] = Number(_renderer.LongestUploadMilliseconds, 3),
-                },
-            },
-            ["meshBakes"] = new JsonObject
-            {
-                ["waiting"] = _meshes.Waiting,
-                ["running"] = _meshes.Running,
-                ["awaitingUpload"] = _meshes.AwaitingUpload,
-                ["uploaded"] = _meshes.Uploaded,
-                ["uploadFrames"] = new JsonObject
-                {
-                    ["last"] = _meshes.LastUploadFrames,
-                    ["longest"] = _meshes.LongestUploadFrames,
-                },
             },
             ["frameHookMilliseconds"] = _settings.DebugTimings
                 ? new JsonObject
@@ -212,7 +163,7 @@ internal sealed partial class ReentryRuntime
                     ["peakLastSecond"] = Number(_timings.PeakLastSecond, 4),
                 }
                 : null,
-            // The light hook and every view's draw hook, added up over a frame.
+            // The gather, compute and light hooks and every view's draw hook, added up over a frame.
             ["renderHooksMilliseconds"] = _settings.DebugTimings
                 ? new JsonObject
                 {
@@ -221,8 +172,8 @@ internal sealed partial class ReentryRuntime
                     ["peakLastSecond"] = Number(_hookCosts.Render.PeakLastSecond, 4),
                 }
                 : null,
-            // What the frame, light and draw hooks allocated on the main thread: none of them should allocate in
-            // a frame in which no mesh is baked or uploaded.
+            // What the hooks allocated on the main thread: nothing in a frame in which no craft gets a box and no
+            // pipeline is built.
             ["hooksAllocatedBytes"] = _settings.DebugTimings
                 ? new JsonObject
                 {
@@ -253,7 +204,11 @@ internal sealed partial class ReentryRuntime
             ["frame"] = Row(cpu, GameProfiler.FrameTag),
             ["lights"] = Row(cpu, GameProfiler.LightsTag),
             ["draw"] = Row(cpu, GameProfiler.DrawTag),
-            ["gpu"] = Row(gpu, GameProfiler.GpuTag),
+            ["gas"] = Row(cpu, GameProfiler.GasTag),
+            ["gpuVoxels"] = Row(gpu, GameProfiler.GpuTag(GameProfiler.Gpu.Voxels)),
+            ["gpuGas"] = Row(gpu, GameProfiler.GpuTag(GameProfiler.Gpu.Gas)),
+            ["gpuGlow"] = Row(gpu, GameProfiler.GpuTag(GameProfiler.Gpu.Glow)),
+            ["gpuStreamers"] = Row(gpu, GameProfiler.GpuTag(GameProfiler.Gpu.Streamers)),
         };
 
         static JsonObject Row(IProfilerSource source, ProfilerTag? tag)
@@ -268,6 +223,77 @@ internal sealed partial class ReentryRuntime
                 ["frames"] = frames,
             };
         }
+    }
+
+    /// <summary>A craft's gas, or null when it has none.</summary>
+    private static JsonObject? GasJson(CraftGas? gas)
+    {
+        if (gas is null) return null;
+        return new JsonObject
+        {
+            // Cells across the box (it is twice as long), their size, and what the planner chose that for.
+            ["cells"] = gas.Box?.Cells ?? 0,
+            ["cellSize"] = Number(gas.Placement.CellSize, 4),
+            ["bodyPixels"] = Number(gas.Pixels, 1),
+            // Solver steps so far and still to make before the gas counts as settled and is left alone.
+            ["steps"] = gas.StepsMade,
+            ["stepsLeft"] = Number(gas.Clock.Remaining, 0),
+            ["megabytes"] = Number(gas.Box?.Megabytes ?? 0f, 1),
+            // Where its first gas came from: "air", "own" (another size of box) or the craft it broke off from.
+            ["seededFrom"] = gas.SeededFrom,
+            ["voxels"] = gas.Volume is { } v ? new JsonArray(v.Cells.X, v.Cells.Y, v.Cells.Z) : null,
+            ["voxelSize"] = Number(gas.Volume?.CellSize ?? 0f, 4),
+            ["voxelMeshes"] = gas.Volume?.MeshCount ?? 0,
+        };
+    }
+
+    /// <summary>The solver's side of <see cref="AgentCommands.Gas"/>.</summary>
+    internal string AgentGas(string? parameters)
+    {
+        if (!string.IsNullOrWhiteSpace(parameters) && JsonNode.Parse(parameters) is JsonObject given)
+        {
+            foreach ((string key, JsonNode? value) in given)
+            {
+                if (value is null) continue;
+                switch (key)
+                {
+                    case "restart": if (value.GetValue<bool>()) _renderer.RestartGas(); break;
+                    case "profile": Profiler.Gpu.IsActive = Profiler.MainThread.IsActive = value.GetValue<bool>(); break;
+                    case "count":
+                        if (!value.GetValue<bool>()) break;
+                        if (Program.ControlledVehicle is not { } vehicle || !_effects.TryGet(vehicle, out VehicleEffect? effect) || effect.Gas is null)
+                            throw new InvalidOperationException("The controlled vehicle has no gas to count.");
+                        _renderer.Count(effect.Gas);
+                        break;
+                    default: throw new ArgumentException($"skyfawkes.gas has no parameter '{key}'.");
+                }
+            }
+        }
+
+        var craft = new JsonArray();
+        foreach (CraftGas gas in _renderer.Gases)
+        {
+            JsonObject one = GasJson(gas)!;
+            one["vehicle"] = gas.Vehicle.Id;
+            craft.Add(one);
+        }
+
+        uint[]? counts = _renderer.Counts;
+        return new JsonObject
+        {
+            ["craft"] = craft,
+            ["counts"] = counts is null ? null : new JsonObject
+            {
+                ["solidCells"] = counts[0],
+                // Cells the solver had to put back into range: next to none in a healthy flow.
+                ["repairedCells"] = counts[1],
+                ["maxTemperature"] = Number(counts[2] / 1000.0, 3),
+                ["maxDensity"] = Number(counts[3] / 1000.0, 3),
+                ["surfacePoints"] = counts[4],
+                ["quietCells"] = counts[5],
+            },
+            ["gameProfiler"] = GameProfilerReport(),
+        }.ToJsonString();
     }
 
     /// <summary>Queues a step of the effect's animation clock; the next frame update applies it, paused or not.</summary>
@@ -313,7 +339,13 @@ internal sealed partial class ReentryRuntime
                     case "debris": next.Debris = value.GetValue<float>(); break;
                     case "saturation": next.Saturation = value.GetValue<float>(); break;
                     case "trailBrightness": next.TrailBrightness = value.GetValue<float>(); break;
-                    case "shockThickness": next.ShockThickness = value.GetValue<float>(); break;
+                    case "shockBrightness": next.ShockBrightness = value.GetValue<float>(); break;
+                    case "streamerLength": next.StreamerLength = value.GetValue<float>(); break;
+                    case "streamerBrightness": next.StreamerBrightness = value.GetValue<float>(); break;
+                    case "detail": next.Detail = value.GetValue<float>(); break;
+                    case "solverSpeed": next.SolverSpeed = value.GetValue<float>(); break;
+                    case "alwaysSolve": next.AlwaysSolve = value.GetValue<bool>(); break;
+                    case "sliceView": next.SliceView = SliceParameter(value); break;
                     case "streakiness": next.Streakiness = value.GetValue<float>(); break;
                     case "flowSpeed": next.FlowSpeed = value.GetValue<float>(); break;
                     case "lightStrength": next.LightStrength = value.GetValue<float>(); break;
@@ -356,7 +388,9 @@ internal sealed partial class ReentryRuntime
             ["debris"] = _settings.Debris,
             ["saturation"] = _settings.Saturation,
             ["trailBrightness"] = _settings.TrailBrightness,
-            ["shockThickness"] = _settings.ShockThickness,
+            ["shockBrightness"] = _settings.ShockBrightness,
+            ["streamerLength"] = _settings.StreamerLength,
+            ["streamerBrightness"] = _settings.StreamerBrightness,
             ["streakiness"] = _settings.Streakiness,
             ["flowSpeed"] = _settings.FlowSpeed,
             ["lightStrength"] = _settings.LightStrength,
@@ -364,6 +398,10 @@ internal sealed partial class ReentryRuntime
             ["sparkLength"] = _settings.SparkLength,
             ["sparkSize"] = _settings.SparkSize,
             ["quality"] = _settings.Quality.ToString(),
+            ["detail"] = _settings.Detail,
+            ["solverSpeed"] = _settings.SolverSpeed,
+            ["alwaysSolve"] = _settings.AlwaysSolve,
+            ["sliceView"] = SliceNames[_settings.SliceView],
             ["castLight"] = _settings.CastLight,
             ["debugTimings"] = _settings.DebugTimings,
             ["previewEnabled"] = _settings.PreviewEnabled,
@@ -382,6 +420,12 @@ internal sealed partial class ReentryRuntime
         if (id.Length == 0) return null;
         List<string> bodies = GasBodies();
         return bodies.Contains(id) ? id : throw new ArgumentException($"'gasBody' must be one of {string.Join(", ", bodies)}, or \"\".");
+    }
+
+    private static int SliceParameter(JsonNode value)
+    {
+        int index = Array.FindIndex(SliceNames, n => string.Equals(n, value.GetValue<string>(), StringComparison.OrdinalIgnoreCase));
+        return index >= 0 ? index : throw new ArgumentException($"'sliceView' must be one of {string.Join(", ", SliceNames)}.");
     }
 
     private static T ParseEnum<T>(string key, JsonNode value)

@@ -1,0 +1,100 @@
+#ifndef SKY_FAWKES_GAS_GLSL
+#define SKY_FAWKES_GAS_GLSL
+
+// Sky Fawkes - the gas round one craft, as the compute passes see it.
+// A box of cubic cells aligned with the airflow (+z is downstream) holds the state of a compressible gas. Lengths are
+// in cells, velocities in flight speeds and densities in free-stream densities, so the state survives a change of
+// craft size, speed and air density: those only scale what is drawn.
+
+// Sync with GasPush in src/Rendering/GasPush.cs (tools/check_shaders.py compares them).
+layout(push_constant) uniform GasPush
+{
+    // Rows of a transform from this box's cells (dot(row, vec4(cell, 1))): to the voxel grid for the solid pass, to
+    // the cells of another box for the seed pass. The emitter passes read the first as the voxel grid's origin and cell size.
+    vec4 fromCellX;
+    vec4 fromCellY;
+    vec4 fromCellZ;
+    ivec3 otherCells;       // size of the voxel grid, or of the other box
+    uint otherFirst;        // first cell of the craft's voxels, or the other box's current half
+    ivec3 dims;
+    uint readHalf;          // which half of the state buffer this pass reads; a step writes the other
+    float dtOverH;          // time step, in cells of free-stream travel
+    float mach;
+    float gamma;
+    uint flags;             // GAS_FRESH, GAS_COUNT
+    float openThreshold;    // a cell less open than this is solid
+    float afterglowDecay;   // share of the afterglow lost per cell of free-stream travel
+    float unused0;
+    float unused1;
+} push;
+
+const uint GAS_FRESH = 1u;  // seed pass: start from the free stream, not from another box
+const uint GAS_COUNT = 2u;  // gather statistics
+
+layout(set = 0, binding = 0, rgba16f) uniform image3D fieldImage;
+layout(set = 0, binding = 1, r32f) uniform image3D brickImage;
+
+// Two halves of one uvec4 a cell: density (float), then halves of temperature, afterglow and velocity.
+layout(std430, set = 0, binding = 2) buffer StateBuffer { uvec4 state[]; };
+
+// Which of a cell's surroundings are solid: bit 0 the cell, bits 1..6 its neighbours (-x +x -y +y -z +z), bits 7..12
+// the cells beyond those, in the same order.
+layout(std430, set = 0, binding = 3) buffer SolidBuffer { uint solid[]; };
+
+// Surface points the streamers and sparks start from: the pick of each bucket, then two vec4 a point in assembly
+// axes (position, 1 when the point exists; normal, a random number).
+layout(std430, set = 0, binding = 4) buffer PickBuffer { uint picks[]; };
+layout(std430, set = 0, binding = 5) buffer EmitterBuffer { vec4 emitters[]; };
+
+layout(std430, set = 0, binding = 6) buffer StatsBuffer
+{
+    uint solidCells;
+    uint repairedCells;     // updates that were not finite, or of almost no density
+    uint maxTemperature;    // 1/1000 of the stagnation temperature
+    uint maxDensity;        // 1/1000 of the free-stream density
+    uint emitterCount;
+    uint quietCells;        // cells of undisturbed air, which a step skips
+} stats;
+
+struct Gas
+{
+    float rho;
+    vec3 u;
+    float t;                // pressure / density
+    float s;                // afterglow: gas that has been through the hot layer, 0 to 1
+};
+
+const float RHO_FLOOR = 1.0e-3;
+
+int CellCount() { return push.dims.x * push.dims.y * push.dims.z; }
+
+int CellIndex(ivec3 c) { return (c.z * push.dims.y + c.y) * push.dims.x + c.x; }
+
+// p / rho of the free stream, and of the free stream brought to rest.
+float FreeTemperature() { return 1.0 / (push.gamma * push.mach * push.mach); }
+
+float StagnationTemperature() { return FreeTemperature() + 0.5 * (push.gamma - 1.0) / push.gamma; }
+
+Gas FreeStream() { return Gas(1.0, vec3(0.0, 0.0, 1.0), FreeTemperature(), 0.0); }
+
+uvec4 Pack(Gas g)
+{
+    return uvec4(floatBitsToUint(g.rho), packHalf2x16(vec2(g.t, g.s)), packHalf2x16(g.u.xy), packHalf2x16(vec2(g.u.z, 0.0)));
+}
+
+Gas Unpack(uvec4 w)
+{
+    vec2 ts = unpackHalf2x16(w.y);
+    return Gas(uintBitsToFloat(w.x), vec3(unpackHalf2x16(w.z), unpackHalf2x16(w.w).x), ts.x, ts.y);
+}
+
+// Upstream of the box is the free stream; past its other faces the gas leaves as it is.
+uvec4 LoadWords(ivec3 c, uvec4 free_)
+{
+    if (c.z < 0)
+        return free_;
+    c = clamp(c, ivec3(0), push.dims - 1);
+    return state[int(push.readHalf) * CellCount() + CellIndex(c)];
+}
+
+#endif

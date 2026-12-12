@@ -1,0 +1,57 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - turns the picked surface voxels into points on the hull with a normal, in assembly axes.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 64) in;
+
+layout(std430, set = 1, binding = 8) readonly buffer FractionsBuffer { uint fractions[]; };
+
+float Open(ivec3 v)
+{
+    if (any(lessThan(v, ivec3(0))) || any(greaterThanEqual(v, push.otherCells)))
+        return 1.0;
+    uint cell = uint((v.z * push.otherCells.y + v.y) * push.otherCells.x + v.x);
+    return unpackUnorm4x8(fractions[push.otherFirst + cell]).w;
+}
+
+float Random(uint n)
+{
+    n = (n ^ 61u) ^ (n >> 16);
+    n *= 9u;
+    n ^= n >> 4;
+    n *= 0x27d4eb2du;
+    return float((n ^ (n >> 15)) >> 8) / 16777216.0;
+}
+
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= uint(picks.length()))
+        return;
+    uint pick = picks[i];
+    if (pick == 0xffffffffu)
+    {
+        emitters[2u * i] = vec4(0.0);
+        emitters[2u * i + 1u] = vec4(0.0);
+        return;
+    }
+
+    int cell = int(pick & 0x1fffffu);
+    ivec3 v = ivec3(cell % push.otherCells.x, (cell / push.otherCells.x) % push.otherCells.y, cell / (push.otherCells.x * push.otherCells.y));
+    vec3 normal = vec3(0.0);
+    for (int k = 0; k < 27; ++k)
+    {
+        ivec3 o = ivec3(k % 3, (k / 3) % 3, k / 9) - 1;
+        normal += vec3(o) * Open(v + o);
+    }
+    vec3 chance = vec3(Random(pick), Random(pick + 101u), Random(pick + 211u)) - 0.5;
+    // A plate one voxel thin is open on both sides: either will do.
+    normal = length(normal) > 0.5 ? normalize(normal) : normalize(chance + vec3(1.0e-3));
+    vec3 place = vec3(v) + 0.5 + 0.8 * (chance - normal * dot(chance, normal)) + 0.5 * normal;
+    emitters[2u * i] = vec4(push.fromCellX.xyz + place * push.fromCellX.w, 1.0);
+    emitters[2u * i + 1u] = vec4(normal, Random(pick + 307u));
+    if ((push.flags & GAS_COUNT) != 0u)
+        atomicAdd(stats.emitterCount, 1u);
+}

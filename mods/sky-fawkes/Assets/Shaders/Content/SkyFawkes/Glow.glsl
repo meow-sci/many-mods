@@ -1,0 +1,63 @@
+#ifndef SKY_FAWKES_GLOW_GLSL
+#define SKY_FAWKES_GLOW_GLSL
+
+// Sky Fawkes - what the drawing stages share: one craft's parameters for one view, and the noise its gas is drawn with.
+// Everything is in the cells of the craft's box, +z downstream.
+
+// Sync with CraftDraw in src/Rendering/GasPush.cs (tools/check_shaders.py compares them).
+struct CraftDraw
+{
+    mat4 cellToClip;
+    vec4 camera;        // xyz the camera in cells, w the animation phase (body radii of travel)
+    vec4 layer;         // rgb shock-layer radiance a cell of depth, w the view mode (0 plasma, 1 and 2 slices)
+    vec4 wake;          // rgb wake radiance a cell of depth, w length of the trail in cells
+    vec4 hull;          // rgb glow of the hull at its hottest, w 1 when the camera sits inside the craft
+    vec4 size;          // xy cells across and along the box, z body radius in cells, w cell station of the craft's back
+    vec4 streak;        // x contrast 0..1, y seed, z step length in cells, w most steps a ray
+    vec4 trail;         // x raggedness toward the end, y pixels of the view a cell covers at clip w = 1, zw unused
+    vec4 cellFromAsmbX; // rows of assembly axes (m) -> cells
+    vec4 cellFromAsmbY;
+    vec4 cellFromAsmbZ;
+    vec4 streamer;      // x longest in cells, y half-width at the root in cells, z brightness, w unused
+    vec4 spark;         // x shedding rate, y brightness, z length, w width
+    vec4 hot;           // rgb radiance of gas and sparks fresh off the hull, w unused
+    vec4 cool;          // rgb radiance they cool to, w unused
+};
+
+layout(push_constant) uniform DrawPush
+{
+    uint craft;         // index into crafts
+    uint unused0;
+    vec2 pixel;         // one pixel of the target over its size
+} push;
+
+layout(set = 0, binding = 0) uniform sampler2D sceneDepth;
+layout(set = 0, binding = 1) uniform sampler3D noiseBlock;
+layout(set = 0, binding = 2) uniform sampler2D halfGlow;
+layout(std430, set = 0, binding = 3) readonly buffer CraftBuffer { CraftDraw crafts[]; };
+
+// Share of the trail's glow left at a distance behind the craft's back, 0 there to 1 at the end of the trail.
+float TrailFade(float x)
+{
+    x = clamp(x, 0.0, 1.0);
+    float end = 1.0 - x;
+    return exp(-2.6 * x) * end * sqrt(end);
+}
+
+// Gas that has cooled on its way back is redder.
+vec3 Cooled(vec3 color, float x)
+{
+    return color * mix(vec3(1.0), vec3(1.0, 0.45, 0.2), smoothstep(-0.2, 0.4, x));
+}
+
+float Random(uint n)
+{
+    n ^= n >> 16;
+    n *= 0x7feb352du;
+    n ^= n >> 15;
+    n *= 0x846ca68bu;
+    n ^= n >> 16;
+    return float(n >> 8) / 16777216.0;
+}
+
+#endif

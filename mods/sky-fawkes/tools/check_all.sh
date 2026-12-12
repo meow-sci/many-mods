@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Every headless check for sky-fawkes, in order, stopping at the first failure. None of this runs the game: a green
-# run says the build, shaders, package and hook signatures are consistent and that the mesh path copes with what
-# the game's aero mesher produces, not that the effect works or looks right in KSA. For that, run the game through
-# the harness (docs/game-tests.md).
+# run says the build, shaders, package and hook signatures are consistent, not that the effect works or looks right
+# in KSA. For that, run the game through the harness (docs/game-tests.md).
 #
 # The game DLL directory comes from $KSA_DLL_DIR, else ../ksa-game-assemblies/current/dll beside the many-mods
 # checkout. Usage (from anywhere): mods/sky-fawkes/tools/check_all.sh
@@ -46,7 +45,6 @@ step "repository stage contract" "$PYTHON" tools/release/validate-stage.py artif
 step "release archive" "$PYTHON" tools/release/check-release-archive.py artifacts/stage/sky-fawkes "artifacts/dist/sky-fawkes-$VERSION.zip"
 step "host contract" dotnet run --file mods/sky-fawkes/tools/inspect_host.cs -- \
   "$KSA_DLL_DIR/KSA.dll" artifacts/stage/sky-fawkes/SkyFawkes.dll --project mods/sky-fawkes/SkyFawkes.csproj
-step "aero mesh host (the game's mesher, no game process)" "$PYTHON" mods/sky-fawkes/tools/aero_host.py
 
 # The game scenarios run in the game; here each one is only read and checked for mistakes that would otherwise
 # show up a minute into a run. The harness's own build and checks are the harness CI workflow's job.

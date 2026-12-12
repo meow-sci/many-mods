@@ -1,0 +1,35 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - streamers: additive radiance, white-hot at the root, cooling through the trail's colour, broken into
+// filaments that run along the ribbon. The scene's depth is tested here, as it is not attached.
+#include "Content/SkyFawkes/Glow.glsl"
+
+layout(location = 0) centroid in vec4 vRibbon;
+layout(location = 1) centroid in vec4 vPlace;
+layout(location = 0) out vec4 outColor;
+
+void main()
+{
+    if (gl_FragCoord.z < texelFetch(sceneDepth, ivec2(gl_FragCoord.xy), 0).x)
+        discard;
+    CraftDraw c = crafts[push.craft];
+    float across = clamp(vRibbon.x, -1.0, 1.0), t = clamp(vRibbon.y, 0.0, 1.0);
+    float soft = 1.0 - across * across;
+    soft *= soft;
+
+    float own = vRibbon.w, along = vPlace.x - c.camera.w * mix(0.95, 1.05, own);
+    // Each ribbon has its own speed, so its pattern repeats at its own phase: the block is read at whole repeats only.
+    vec4 n = texture(noiseBlock, vec3(across * 0.07 + own * 3.0, vPlace.y * 5.0, along * (9.0 / 256.0)));
+    float filament = 1.0 - abs(2.0 * n.g - 1.0);
+    float pattern = mix(1.0, smoothstep(0.2, 0.75, filament * 0.6 + n.r * 0.5) * 1.9, c.streak.x * smoothstep(0.0, 0.12, t));
+    // It frays toward its end.
+    pattern *= smoothstep(0.75 * t * t, 0.75 * t * t + 0.3, n.b * 0.5 + n.r * 0.5);
+
+    // Nothing starts at the hull: each comes out of the gas there over its own distance, from the gas's own colour, so
+    // that the roots never line up into an edge.
+    float rise = vPlace.x / min(mix(1.2, 4.5, vPlace.y), 0.45 * vPlace.z);
+    float fade = smoothstep(0.0, 1.0, rise) * exp(-2.2 * t) * (1.0 - t);
+    vec3 color = mix(c.hot.rgb, c.cool.rgb, smoothstep(0.0, 1.0, 0.7 * rise));
+    outColor = vec4(Cooled(color, t * 0.9) * (soft * pattern * fade * max(vRibbon.z, 0.0)), 0.0);
+}

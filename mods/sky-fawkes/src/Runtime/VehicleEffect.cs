@@ -1,39 +1,16 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using SkyFawkes.Geometry;
 using SkyFawkes.Rendering;
 using KSA;
-using KSA.Aero;
 
 namespace SkyFawkes.Runtime;
 
-internal enum PlasmaMeshState
-{
-    /// <summary>No aero mesh seen yet.</summary>
-    None,
-
-    /// <summary>A bake is queued or running.</summary>
-    Baking,
-
-    /// <summary>The GPU mesh matches the current aero mesh.</summary>
-    Ready,
-
-    /// <summary>The current aero mesh has no triangles (no colliders).</summary>
-    Empty,
-
-    /// <summary>Extraction, bake or upload of the current aero mesh failed; not retried until the aero mesh changes.</summary>
-    Failed,
-}
-
-/// <summary>Per-vehicle state: smoothing, wall temperature, animation phase and the plasma mesh. Main thread only.</summary>
+/// <summary>Per-vehicle state: smoothing, wall temperature, animation phase and its gas. Main thread only.</summary>
 internal sealed class VehicleEffect
 {
     /// <summary>Low-pass time constant of the flow direction, s (real time).</summary>
     internal const double FlowSmoothingSeconds = 0.1;
-
-    /// <summary>cos(0.5°): the footprint is recomputed when the flow turns further than this.</summary>
-    internal const float FootprintTurnCosine = 0.99996192f;
 
     internal VehicleEffect(Vehicle vehicle, double ambientTemperature)
     {
@@ -64,30 +41,11 @@ internal sealed class VehicleEffect
     /// <summary>True while the wall temperature comes from the preview rather than from flight.</summary>
     internal bool WasPreview;
 
-    // Footprint cache.
-    internal FlowFootprint Footprint;
-    internal Vector3 FootprintFlow;
-    internal PlasmaMeshData? FootprintMesh;
+    /// <summary>The gas round the vehicle, from its first glow until it has been dark for a while.</summary>
+    internal CraftGas? Gas;
 
-    // Plasma mesh lifecycle.
-    internal PartTree? Tree;
-    internal AeroMesh? Source;
-    internal int SourceResolution;
-    internal PlasmaMeshState MeshState;
-    internal PlasmaBakeJob? PendingBake;
-    internal PlasmaMeshData? Mesh;
-    internal FlowExposure? Exposure;
-    internal PlasmaGpuMesh? GpuMesh;
-
-    /// <summary>How many of the mesh's streamer roots lie on a wall the hull carries on beside (StreamerRoots).</summary>
-    internal int StreamerWalled;
-    internal double BakeMilliseconds;
-    internal string? MeshError;
-
-    // Wake-only fallback: the vehicle's bounding box as a tiny mesh.
-    internal PlasmaMeshData? BoxMesh;
-    internal Vector3 BoxHalfExtents;
-    internal Vector3 BoxCenter;
+    /// <summary>Real time (s, runtime clock) when its plasma was last submitted.</summary>
+    internal double LastGlow;
 
     /// <summary>Moves the smoothed flow toward <paramref name="target"/> (unit) with a 0.1 s time constant.</summary>
     internal void SmoothFlow(Vector3 target, double dtSeconds)
@@ -103,20 +61,6 @@ internal sealed class VehicleEffect
         Vector3 mixed = Flow + (target - Flow) * blend;
         float length = mixed.Length();
         Flow = length > 1e-4f && float.IsFinite(length) ? mixed / length : target;
-    }
-
-    /// <summary>The footprint for the current flow, recomputed only when the mesh changed or the flow turned
-    /// more than half a degree.</summary>
-    internal ref readonly FlowFootprint FootprintFor(PlasmaMeshData mesh, FlowExposure? exposure)
-    {
-        if (!ReferenceEquals(FootprintMesh, mesh) || Vector3.Dot(FootprintFlow, Flow) < FootprintTurnCosine)
-        {
-            Footprint = FlowFootprintCalculator.Compute(mesh, Flow, exposure);
-            FootprintFlow = Flow;
-            FootprintMesh = mesh;
-        }
-
-        return ref Footprint;
     }
 
     internal void AdvancePhase(float scrollRate, double dtSeconds)

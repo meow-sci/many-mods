@@ -1,30 +1,29 @@
 using System.Numerics;
-using SkyFawkes.Geometry;
 using SkyFawkes.Gpu;
 
 namespace SkyFawkes.Physics;
 
 /// <summary>
-/// The look mapping of DESIGN 4.4: entry state, body footprint and look settings to the appearance and geometry
-/// half of <see cref="PlasmaFrameParams"/>. Pure, allocation-free and thread-safe; never throws, and every output
+/// The look mapping of DESIGN 4.4: entry state, craft shape and look settings to the appearance and geometry
+/// half of <see cref="PlasmaFrame"/>. Pure, allocation-free and thread-safe; never throws, and every output
 /// is finite whatever the input.
 /// </summary>
 public static class PlasmaLookSolver
 {
     /// <summary>
     /// Effective nose radius R_n = R_body * clamp((1.5 * bluntness)^2.4, 0.08, 3) (DESIGN 4.4), with R_body the
-    /// footprint's <see cref="FlowFootprint.BodyRadius"/>: a sphere gives its own radius, a blunt heat shield about
-    /// 2.4 times its base radius, a pointed nose a small fraction. 0 when the footprint has no valid radius.
+    /// shape's <see cref="CraftShape.BodyRadius"/>: a sphere gives its own radius, a blunt heat shield about
+    /// 2.4 times its base radius, a pointed nose a small fraction. 0 when the shape has no valid radius.
     /// </summary>
-    public static double NoseRadius(in FlowFootprint footprint)
+    public static double NoseRadius(in CraftShape shape)
     {
-        double cross = footprint.BodyRadius;
+        double cross = shape.BodyRadius;
         if (!(cross > 0.0) || !double.IsFinite(cross))
         {
             return 0.0;
         }
 
-        double bluntness = double.IsFinite(footprint.Bluntness) ? Math.Clamp(footprint.Bluntness, 0.0, 1.0) : 0.0;
+        double bluntness = double.IsFinite(shape.Bluntness) ? Math.Clamp(shape.Bluntness, 0.0, 1.0) : 0.0;
         double factor = Math.Clamp(Math.Pow(1.5 * bluntness, 2.4), 0.08, 3.0);
         return cross * factor;
     }
@@ -39,7 +38,7 @@ public static class PlasmaLookSolver
     /// </summary>
     /// <param name="state">Entry state of this frame.</param>
     /// <param name="atmosphere">Mixture (for the afterglow colour); null uses a white afterglow.</param>
-    /// <param name="footprint">Body footprint for the current flow direction.</param>
+    /// <param name="shape">The craft as this airflow meets it.</param>
     /// <param name="stream">Free stream (speed for the wake length, density for the streak contrast).</param>
     /// <param name="wallTemperature">The lagged wall temperature, K: a wall that has not heated yet does not glow.</param>
     /// <param name="settings">User look settings.</param>
@@ -47,11 +46,11 @@ public static class PlasmaLookSolver
     public static PlasmaLook Solve(
         in EntryState state,
         AtmosphereModel atmosphere,
-        in FlowFootprint footprint,
+        in CraftShape shape,
         in FreeStream stream,
         double wallTemperature,
         in LookSettings settings,
-        ref PlasmaFrameParams frame)
+        ref PlasmaFrame frame)
     {
         float intensity = Setting(settings.Intensity, LookSettings.MaxMultiplier);
         float trail = Setting(settings.TrailLength, LookSettings.MaxMultiplier);
@@ -62,24 +61,11 @@ public static class PlasmaLookSolver
         float rarefaction = Unit(state.Rarefaction);
         Vector3 tint = ColorMath.MaxNormalize(state.Tint, Vector3.One);
 
-        // Geometry from the footprint.
-        // Body size from the frontal area, so fins and wings seen edge-on do not inflate the effect; the wake column
-        // is the bounding ellipse of the cross-section shrunk to that area.
-        float reference = Length(footprint.BodyRadius);
-        float wakeScale = footprint.WakeScale;
-        wakeScale = float.IsFinite(wakeScale) ? Math.Clamp(wakeScale, FlowFootprint.MinWakeScale, 1f) : 1f;
-        float major = Length(footprint.MajorRadius) * wakeScale;
-        float minor = Math.Min(Length(footprint.MinorRadius) * wakeScale, major);
-        frame.ReferenceRadius = reference;
-        frame.FrontExtent = Length(footprint.FrontExtent);
-        frame.WakeMajor = major;
-        frame.WakeMinor = minor;
-        frame.WakeAngle = float.IsFinite(footprint.MajorAngle) ? Math.Clamp(footprint.MajorAngle, -MathF.PI, MathF.PI) : 0f;
-        frame.WakeStation = float.IsFinite(footprint.WakeStation) ? Math.Clamp(footprint.WakeStation, -1.0e5f, 1.0e5f) : 0f;
-        frame.Gather = SmoothStep(LookTuning.GatherSprawlScale, LookTuning.GatherCompactScale, wakeScale);
-        frame.WakeSlopeMajor = Slope(footprint.WakeSlopeMajor);
-        frame.WakeSlopeMinor = Slope(footprint.WakeSlopeMinor);
-        frame.WakeRise = float.IsFinite(footprint.WakeRise) ? Math.Clamp(footprint.WakeRise, 0f, 1.0e5f) : 0f;
+        float body = Length(shape.BodyRadius);
+        float major = Length(shape.MajorRadius), minor = Math.Min(Length(shape.MinorRadius), major);
+        frame.BodyRadius = body;
+        frame.MajorRadius = major;
+        frame.FrontExtent = frame.BackExtent = Length(shape.FrontExtent);
 
         // Shock layer.
         bool plasma = brightness > LookTuning.VisibleBrightness && intensity > 0f;
@@ -91,7 +77,7 @@ public static class PlasmaLookSolver
         float physicalStandoff = (float)Math.Clamp(Finite(state.Standoff), 0.0, 1.0e6);
         float meanFreePath = (float)Math.Clamp(Finite(state.MeanFreePath), 0.0, 1.0e6);
         float standoff = LookTuning.StandoffShock * physicalStandoff + LookTuning.StandoffMeanFreePaths * meanFreePath;
-        standoff = MathF.Min(MathF.Max(standoff, LookTuning.StandoffMin * reference), LookTuning.StandoffMax * reference);
+        standoff = MathF.Min(MathF.Max(standoff, LookTuning.StandoffMin * body), LookTuning.StandoffMax * body);
         frame.Standoff = standoff;
 
         // Wake: the shock colour relaxing toward the composition's afterglow plus soot from a hot wall.
@@ -108,13 +94,11 @@ public static class PlasmaLookSolver
 
         double speed = double.IsFinite(stream.Speed) ? Math.Max(stream.Speed, 0.0) : 0.0;
         float fast = 1f + LookTuning.WakeFastBoost * Saturate((float)((speed - LookTuning.WakeFastOnset) / LookTuning.WakeFastRange));
-        frame.WakeLength = major * (LookTuning.WakeLengthBase + LookTuning.WakeLengthPerBrightness * brightness) * fast * trail;
         // A long hull seen side-on is wide, but the gas behind it closes in over its thickness: the mean of the two.
         float across = MathF.Sqrt(major * minor);
-        frame.StreamerLength = across * (LookTuning.StreamerLengthBase + LookTuning.StreamerLengthPerBrightness * brightness) * trail;
-        // Above 1 the setting stretches the trail. Below 1 it ends the trail sooner and squeezes nothing: the two
-        // lengths above are what is drawn, and the shader lays the look out over the length they have at 1.
-        frame.TrailCut = 1f - MathF.Min(trail, 1f);
+        float length = across * (LookTuning.TrailLengthBase + LookTuning.TrailLengthPerBrightness * brightness) * fast;
+        frame.TrailLength = length * trail;
+        frame.StreamerLength = length * LookTuning.StreamerReach * Setting(settings.StreamerLength, LookSettings.MaxMultiplier);
 
         // Hull incandescence from the lagged wall temperature.
         float hullLevel = (float)Blackbody.Compress(Blackbody.SceneLuminance(wall)) * hullGlow;
@@ -137,9 +121,9 @@ public static class PlasmaLookSolver
         frame.WakeRadiance = wake;
         frame.HullRadiance = hull;
 
-        // What the push builder applies to one draw each.
         frame.TrailBrightness = Scale(settings.TrailBrightness, 0f, LookSettings.MaxMultiplier);
-        frame.ShockThickness = Scale(settings.ShockThickness, LookSettings.MinShockThickness, LookSettings.MaxShockThickness);
+        frame.ShockBrightness = Scale(settings.ShockBrightness, 0f, LookSettings.MaxMultiplier);
+        frame.StreamerBrightness = Scale(settings.StreamerBrightness, 0f, LookSettings.MaxMultiplier);
         frame.SparkBrightness = Scale(settings.SparkBrightness, 0f, LookSettings.MaxMultiplier);
         frame.SparkLength = Scale(settings.SparkLength, 0f, LookSettings.MaxMultiplier);
         frame.SparkSize = Scale(settings.SparkSize, 0f, LookSettings.MaxMultiplier);
@@ -215,26 +199,14 @@ public static class PlasmaLookSolver
         return float.IsFinite(rate) ? Math.Clamp(rate, 0f, LookTuning.MaxSparkRate) : 0f;
     }
 
-    /// <summary>
-    /// How many spark slots to draw for a vehicle: the quality's count, times the debris setting above 1, at most
-    /// <see cref="SparkEmitters.MaxCount"/> times <see cref="LookTuning.MaxSparkCopies"/>. The renderer draws a
-    /// mesh's emitters once for each slot up to their number and repeats the draw with another seed for slots beyond
-    /// (<see cref="SparkCopies"/>). At a setting of 1 or less it is the quality's count.
-    /// </summary>
+    /// <summary>How many sparks to draw for a vehicle: the quality's count, times the debris setting above 1, at most
+    /// <see cref="LookTuning.MaxSparks"/>. Several may start from one point of the hull, each with its own life.</summary>
     public static int SparkSlots(int qualityCount, float debris)
     {
         if (qualityCount <= 0) return 0;
         float scale = MathF.Max(1f, Setting(debris, LookSettings.MaxMultiplier));
-        return (int)MathF.Min(SparkEmitters.MaxCount * LookTuning.MaxSparkCopies, MathF.Ceiling(qualityCount * scale));
+        return (int)MathF.Min(LookTuning.MaxSparks, MathF.Ceiling(qualityCount * scale));
     }
-
-    /// <summary>The spark instances drawn for <paramref name="slots"/> slots on a mesh of <paramref name="emitters"/>
-    /// emitters: every emitter once per copy of the draw, at most <see cref="LookTuning.MaxSparkCopies"/> copies.</summary>
-    public static int SparkInstances(int slots, int emitters) =>
-        slots > 0 && emitters > 0 ? Math.Min(slots, emitters * LookTuning.MaxSparkCopies) : 0;
-
-    /// <summary>The seed of copy <paramref name="copy"/> of a vehicle's spark draw (copy 0 is the vehicle's own).</summary>
-    public static int SparkCopySeed(int seed, int copy) => (seed + copy * LookTuning.SparkCopySeedStep) & 0xFF;
 
     private static float SmoothStep(float edge0, float edge1, float x)
     {
@@ -248,9 +220,6 @@ public static class PlasmaLookSolver
     private static float Scale(float value, float min, float max) => float.IsFinite(value) ? Math.Clamp(value, min, max) : 1f;
 
     private static float Unit(double value) => double.IsFinite(value) ? (float)Math.Clamp(value, 0.0, 1.0) : 0f;
-
-    private static float Slope(float value) =>
-        float.IsFinite(value) ? Math.Clamp(value, -FlowFootprint.MaxWakeSlope, FlowFootprint.MaxWakeSlope) : 0f;
 
     private static float Length(float value) => float.IsFinite(value) ? Math.Clamp(value, 0f, 1.0e5f) : 0f;
 

@@ -1,6 +1,6 @@
 using System.Numerics;
-using SkyFawkes.Gpu;
 using KSA;
+using SkyFawkes.Gpu;
 
 namespace SkyFawkes.Rendering;
 
@@ -10,21 +10,16 @@ internal struct PlasmaDrawItem
     /// <summary>The vehicle; the per-view model matrix comes from <c>vehicle.GetMatrixAsmb2Ego(camera)</c>.</summary>
     public Vehicle Vehicle;
 
-    /// <summary>Uploaded sheath mesh (it also holds the spark emitters), or null to draw the wake only. A retired mesh is
-    /// treated as null.</summary>
-    public PlasmaGpuMesh? Mesh;
+    /// <summary>The gas round it, which the renderer keeps from frame to frame (<see cref="PlasmaRenderer.CreateGas"/>).</summary>
+    public CraftGas Gas;
 
-    /// <summary>Origin of the mesh frame in vehicle assembly coordinates (m).</summary>
-    public Vector3 MeshCenterAsmb;
+    /// <summary>Middle of the box the craft fills, assembly axes (m), and that box's half extents.</summary>
+    public Vector3 Centre, HalfExtents;
 
-    /// <summary>Hull bound about <see cref="MeshCenterAsmb"/> (m).</summary>
-    public float BoundRadius;
+    /// <summary>The flight's Mach number.</summary>
+    public float Mach;
 
-    /// <summary>
-    /// Everything else. <see cref="PlasmaFrameParams.SheathLayers"/> and <see cref="PlasmaFrameParams.WakeTubes"/> are
-    /// the maximum counts for this frame; each view picks fewer when the vehicle is small on screen.
-    /// </summary>
-    public PlasmaFrameParams Frame;
+    public PlasmaFrame Frame;
 
     /// <summary>Colour of the shock-layer light, linear and max-normalised.</summary>
     public Vector3 LightColor;
@@ -36,13 +31,9 @@ internal struct PlasmaDrawItem
     public float LightIntensity;
 
     /// <summary>How deep the lights flicker (<see cref="Physics.LightFlicker.Depth"/>), for the lights placed per view
-    /// (the windows of a cabin seen from inside, <c>PlasmaRenderer</c>).</summary>
+    /// (the windows of a cabin seen from inside).</summary>
     public float LightFlickerDepth;
 
-    /// <summary>This frame's multiplier on the shock light (<see cref="Physics.LightFlicker.Factor"/>, light
-    /// <see cref="Physics.LightFlicker.ShockLight"/>).</summary>
-    public float ShockLightFactor;
-
-    /// <summary>This frame's multiplier on the wake light (light <see cref="Physics.LightFlicker.WakeLight"/>).</summary>
-    public float WakeLightFactor;
+    /// <summary>This frame's multipliers on the shock light and the wake light (<see cref="Physics.LightFlicker.Factor"/>).</summary>
+    public float ShockLightFactor, WakeLightFactor;
 }
