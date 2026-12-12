@@ -39,7 +39,7 @@ real limit: that rocket, holding its attitude, levels off at 45 m/s and runs out
 
 # The 2 m part
 
-`TheDish_Prefab_ParkesTelescopeSmall`, **The Dish (2 m)**, is the same telescope for practical craft. The widest point
+`TheDish_Prefab_ParkesTelescopeSmall`, **Parkes (2m)**, is the same telescope for practical craft. The widest point
 of the model is the rim at 64.66 m across its corners, so the scale is 2 / 64.66 = 0.03093; it stands 1.82 m tall. It
 places the same sub-parts with that `<Scale>` (the game's own boosters and panels scale sub-parts this way), so it
 adds no mesh, texture or hull, and drawing, hulls, bounds and the pivots the code reads all follow. What the game does
@@ -53,9 +53,9 @@ not scale is written out:
 | Connector | 13.2 m | 0.41 m | The tower's foot |
 | Beacons | range 14 m, intensity 90 | 0.433 m, 0.0861 | A light's range and intensity ignore scale; intensity goes with distance squared. The one reason for a second cabin sub-part, `FocusCabinSmall`, made of the same meshes |
 
-Everything in `<Components>` is the same on purpose: it has to do what the big one does, and a battery in scale would
-relay for under a second. `tools/check-stage.py` holds the two together: sub-parts, one scale, components, and 2 m
-across.
+Everything in `<Components>` but the antenna's range is the same on purpose: it has to do what the big one does, and a
+battery in scale would relay for under a second. `tools/check-stage.py` holds the two together: sub-parts, one scale,
+components, the range ratio, and 2 m across.
 
 It costs the GPU as many triangles as the big one (205,000).
 
@@ -87,7 +87,8 @@ an uncrewed command point. It obeys the comms rules like any probe, and it is it
 
 | | Value | Why |
 |---|---|---|
-| Range power | 250,000,000 km | A stock ground station's. A link reaches the root of the two ends' product: 1.67 AU to a station or another dish, 5 million km to a large probe core |
+| Range power, full size | 4,000,000,000 km | A link reaches the root of the two ends' product, so four times the 2 m part's range takes 16 times its power: 6.68 AU to a station or the 2 m part, 26.7 AU to another full-size one, 20 million km to a large probe core |
+| Range power, 2 m | 250,000,000 km | A stock ground station's: 1.67 AU to a station or another 2 m part, 5 million km to a large probe core |
 | Relay load | 20 kW | A deep space transmitter; drawn only while another craft's next hop is this one |
 | Battery | 120 kWh | Six hours of relaying. Stock batteries hold up to 30 kJ and stock panels make up to 200 W, so a smaller one would be flat in an orbit |
 | Housekeeping | 12 W | A large probe core's, with a power switch (no status light: the game would tint the lit windows with it) |

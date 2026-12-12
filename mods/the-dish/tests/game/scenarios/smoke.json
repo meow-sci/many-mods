@@ -36,7 +36,7 @@
     {"expect": {"path": "d.dishes.0.mode", "equals": "Track"}},
     {"expect": {"path": "d.dishes.0.flightStow", "equals": false}},
     {"expect": {"path": "d.dishes.0.link.status", "equals": "Connected"}},
-    {"expect": {"path": "d.dishes.0.link.rangePower", "min": 249000000000.0, "max": 251000000000.0}},
+    {"expect": {"path": "d.dishes.0.link.rangePower", "min": 3999000000000.0, "max": 4001000000000.0}},
     {"expect": {"path": "d.dishes.0.battery.fraction", "equals": 1}},
     {"call": "ui.set", "params": {"visible": true}},
     {"call": "thedish.window", "params": {"visible": true}},

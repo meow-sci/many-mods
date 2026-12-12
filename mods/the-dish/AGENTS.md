@@ -5,12 +5,13 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
 [docs/agent-maintenance.md](../../docs/agent-maintenance.md), [harness/docs/adopting.md](../../harness/docs/adopting.md)
 and [docs/upgrade-ksa/maintenance.md](../../docs/upgrade-ksa/maintenance.md).
 
-- Commit scope: `the-dish`. Player-facing name: **The Dish**. Player texts are terse; no walls of text in the window.
+- Commit scope: `the-dish`. Player-facing names: the mod, its window and its editor category are **The Dish**, the parts
+  **Parkes** and **Parkes (2m)**. Player texts are terse; no walls of text in the window.
 - **Never rename** the part ids `TheDish_Prefab_ParkesTelescope` (64 m) and `TheDish_Prefab_ParkesTelescopeSmall` (2 m)
   or reorder their six sub-parts: saved craft use them, and `src/Game/Dish.cs` finds the moving ones by
   `TheDish_Subpart_<X>`.
-- Both sizes do the same: a component or number changed on one part changes on the other (`tools/check-stage.py`). Ask
-  `Dish.Is(part)`, never for one part id.
+- Both sizes do the same, but the full-size one reaches four times as far: any other component or number changed on
+  one part changes on the other (`tools/check-stage.py`). Ask `Dish.Is(part)`, never for one part id.
 - Meshes and textures are made in `art/` and exported to `assets/`; the part's axes, names and pivots are the contract
   in [docs/part.md](docs/part.md). `tools/check-stage.py` checks that XML and meshes agree.
 - `src/Core/` has no game types: the tests compile it alone. Pointing maths, motors, the stow rule and the save format

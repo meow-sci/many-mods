@@ -272,7 +272,7 @@
   </SubPart>
 
   <!-- 64 m across and 30 t: the real one weighs a thousand tonnes before its tower. CrashTolerance is contact pressure. -->
-  <Part Id="TheDish_Prefab_ParkesTelescope" DisplayName="The Dish" CrashTolerance="3000000">
+  <Part Id="TheDish_Prefab_ParkesTelescope" DisplayName="Parkes" CrashTolerance="3000000">
     <EditorTags>
       <EditorTag Ref="The Dish" />
     </EditorTags>
@@ -310,9 +310,10 @@
       <Control />
       <Avionics ToleranceGy="1000" UpsetDoseMSv="900" />
       <RadiationShield Key="ControlRoom" HullGPerCm2="1" />
-      <!-- A stock ground station's power: 1.67 AU to a station or to another Dish. -->
+      <!-- 6.68 AU to a ground station, four times the 2 m one's reach: range goes with the root of the power, so this is 16
+           times a station's own. -->
       <Antenna Key="PrimeFocus">
-        <RangePower Km="250000000" />
+        <RangePower Km="4000000000" />
         <RelayConsumed W="20000" />
       </Antenna>
       <!-- Six hours of relaying. -->
@@ -331,7 +332,7 @@
 
   <!-- The same telescope, 2 m across its widest point (the rim, 64.66 m on the model) instead: every sub-part placed at
        0.03093 of its size. The meshes, textures and hulls are the full-size part's. -->
-  <Part Id="TheDish_Prefab_ParkesTelescopeSmall" DisplayName="The Dish (2 m)" CrashTolerance="3000000">
+  <Part Id="TheDish_Prefab_ParkesTelescopeSmall" DisplayName="Parkes (2m)" CrashTolerance="3000000">
     <EditorTags>
       <EditorTag Ref="The Dish" />
     </EditorTags>
@@ -362,10 +363,11 @@
       </CustomMass>
     </InertMasses>
     <Components>
-      <!-- The same components with the same numbers as the full-size one: it does everything that one does. -->
+      <!-- The same components with the same numbers as the full-size one, but for the range: it does everything that one does. -->
       <Control />
       <Avionics ToleranceGy="1000" UpsetDoseMSv="900" />
       <RadiationShield Key="ControlRoom" HullGPerCm2="1" />
+      <!-- A stock ground station's power: 1.67 AU to a station. -->
       <Antenna Key="PrimeFocus">
         <RangePower Km="250000000" />
         <RelayConsumed W="20000" />

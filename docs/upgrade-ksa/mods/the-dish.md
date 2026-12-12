@@ -73,7 +73,7 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Game/DishController.cs:ChooseTarget`, `LinkReadout.cs` | `Vehicle.Signal` (`Status`, `Hops`, `Via`, `Occluder`), `CommsNetwork.PathHome` / `RelayingFor` / `Explain`, `CommsHop` (`FromEcl`, `ToEcl`, `Distance`, `Range`, `ToVehicle`, `ToStation`), `Antenna.RangePowerMeters` / `RelayConsumed`, `Universe.Rules.RequireSignal` | typed-call | `decomp/KSA/CommsNetwork.cs`, `CommsSignal.cs`, `Antenna.cs` | compile | medium |
-| `assets/TheDish.xml` (`Antenna`, `Avionics`, `Control`) | `RangePower Km="250000000"` is the stock ground station's value | xml-schema | `Content/Core/CommsRules.xml` and the stock antenna parts | range text and balance drift | low |
+| `assets/TheDish.xml` (`Antenna`, `Avionics`, `Control`) | `RangePower Km="250000000"` on the 2 m part is the stock ground station's value, the full-size part's is 16 times it; link range is the root of the product (`Antenna.ComputeRange`) | xml-schema | `Content/Core/CommsRules.xml` and the stock antenna parts | range text and balance drift | low |
 
 ## Part content and inheritance
 

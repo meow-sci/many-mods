@@ -85,8 +85,12 @@ for s in little:
     assert abs(x - scale * at[s.get("Key")][0]) < 1e-5, f"{s.get('Key')} is not at {scale} of its full-size place"
 across = scale * width(stage / "Meshes" / "TheDish.glb", "TheDish_BackStructure")
 assert 1.995 < across < 2.0005, f"the 2 m part is {across:.4f} m across"
+# Links reach the root of the two ends' product: 16 times the power is 4 times the range to the same station.
+power, little_power = (p.find("Components/Antenna/RangePower") for p in parts)
+assert float(power.get("Km")) == 16 * float(little_power.get("Km")), "the full-size one reaches 4 times as far"
+little_power.set("Km", power.get("Km"))
 assert ET.canonicalize(ET.tostring(part.find("Components")), strip_text=True) \
-    == ET.canonicalize(ET.tostring(small.find("Components")), strip_text=True), "both sizes do the same"
+    == ET.canonicalize(ET.tostring(small.find("Components")), strip_text=True), "apart from range both sizes do the same"
 
 visible = mesh_names(stage / "Meshes" / "TheDish.glb")
 hulls = mesh_names(stage / "Meshes" / "TheDish_Collision.glb")

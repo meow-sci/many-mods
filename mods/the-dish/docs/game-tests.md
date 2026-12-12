@@ -41,7 +41,7 @@ Rocket with the dish for a nose), `small-alone` and `small-on-rocket` (the same 
 | `bowl` | The colliders turn too: a probe dropped in the bowl rests on it and follows when it tips |
 | `comms` | Range, the pad station as no target, tracking a station from 36,000 km, leaning to the limit, relaying for a probe behind Luna and the 20 kW it costs |
 | `launch` | The default rocket lifts the dish, which stows itself from ignition |
-| `small` | The 2 m part does the same: 2 m wide, 120 kg, its own displaced volume, the same antenna and battery, scaled pivots, the controls on the part, a save, relaying, its lights, and a ride on the default rocket, stowed |
+| `small` | The 2 m part does the same: 2 m wide, 120 kg, its own displaced volume, its own range, the same battery, scaled pivots, the controls on the part, a save, relaying, its lights, and a ride on the default rocket, stowed |
 | `profiler` | No managed allocation in the frame update while turning |
 | `beauty` | Nothing: pictures. Edit the `thedish.point` and `camera.orbit` before a shot to recompose it |
 

@@ -1,6 +1,6 @@
 {
   "name": "small",
-  "description": "The 2 m Dish does what the full-size one does: its size, weight and displaced volume on the pad, the same antenna and battery, turning about its scaled pivots, the controls on the part, a save, relaying for a probe behind Luna, its lights at night, and the default rocket lifting it while it stows itself. About 2 minutes.",
+  "description": "The 2 m Dish does what the full-size one does: its size, weight and displaced volume on the pad, its antenna and battery, turning about its scaled pivots, the controls on the part, a save, relaying for a probe behind Luna, its lights at night, and the default rocket lifting it while it stows itself. About 2 minutes.",
   "steps": [
     {"call": "ui.pointer", "params": {"down": false}},
     {"call": "time.set", "params": {"speed": 1}},
@@ -22,9 +22,10 @@
     {"expect": {"path": "d.dishes.0.bounds.1", "min": 1.95, "max": 2.0}},
     {"expect": {"path": "d.dishes.0.bounds.2", "min": 1.95, "max": 2.0}},
     {"expect": {"path": "d.dishes.0.displacedVolume", "min": 0.049, "max": 0.052}},
-    {"log": "the same antenna and battery as the full-size one"},
+    {"log": "the full-size one's battery, and a quarter of its range: a stock ground station's antenna"},
     {"expect": {"path": "d.dishes.0.link.status", "equals": "Connected"}},
     {"expect": {"path": "d.dishes.0.link.rangePower", "min": 249000000000.0, "max": 251000000000.0}},
+    {"expect": {"path": "d.dishes.0.link.range", "min": 249000000000.0, "max": 251000000000.0}},
     {"expect": {"path": "d.dishes.0.link.relayWatts", "equals": 20000}},
     {"expect": {"path": "d.dishes.0.battery.capacity", "equals": 432000000}},
     {"log": "it turns about its own, scaled, pivots"},
