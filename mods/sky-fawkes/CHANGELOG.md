@@ -2,6 +2,18 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.40.0 (2026-12-12)
+
+Changes since [`sky-fawkes-2.21.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.21.0...sky-fawkes-2.40.0).
+
+### Features
+
+- settings window in the game's console style (5790c13)
+
+### Fixes
+
+- support KSA 2026.12.7.6067 (1b60cdf)
+
 ## 2.21.0 (2026-12-09)
 
 Changes since [`sky-fawkes-2.18.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.18.0...sky-fawkes-2.21.0).
