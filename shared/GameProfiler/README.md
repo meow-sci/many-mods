@@ -9,6 +9,7 @@ the mod, recorded only while the Profiler window is open. Compiled into each con
 
 Consumers import `GameProfiler.props` **after** their own `HostAssembly` items:
 
+- `mods/the-dish` (`src/Game/DishProfiler.cs`: `TheDish.Update`, `TheDish.Window`)
 - `mods/influenced` (`src/Game/InfluencedProfiler.cs`: `Influenced.Frame`, `Influenced.Logos`, `Influenced.Window`,
   `Influenced.Draw`, GPU `Influenced Logos`)
 
