@@ -2,6 +2,15 @@
 
 Stable releases of `the-dish`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.14.0 (2026-12-12)
+
+Changes since [`the-dish-1.9.0`](https://github.com/meow-sci/many-mods/compare/the-dish-1.9.0...the-dish-1.14.0).
+
+### Features
+
+- the full-size Parkes flies to orbit, and a button opens one ready to launch in the editor (2118c60)
+- the parts are now Parkes and Parkes (2m), and the full-size one reaches four times as far (3a2ca03)
+
 ## 1.9.0 (2026-12-12)
 
 Changes since [`the-dish-1.6.0`](https://github.com/meow-sci/many-mods/compare/the-dish-1.6.0...the-dish-1.9.0).
