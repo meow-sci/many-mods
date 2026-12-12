@@ -107,6 +107,17 @@
     },
     {
       "expect": {
+        "path": "fresh.live.0.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
+      }
+    },
+    {
+      "expect": {
         "path": "fresh.live.1.lid.time",
         "equals": 0
       }
@@ -115,6 +126,17 @@
       "expect": {
         "path": "fresh.live.1.lid.state",
         "equals": "Retracted"
+      }
+    },
+    {
+      "expect": {
+        "path": "fresh.live.1.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
       }
     },
     {
@@ -240,6 +262,17 @@
     },
     {
       "expect": {
+        "path": "open.live.0.lid.degrees",
+        "equals": {
+          "Lid": 100,
+          "LidCollider": 100,
+          "LidTrim": 100,
+          "LidFoil": 100
+        }
+      }
+    },
+    {
+      "expect": {
         "path": "open.live.1.lid.time",
         "equals": 1.2
       }
@@ -248,6 +281,17 @@
       "expect": {
         "path": "open.live.1.lid.state",
         "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "open.live.1.lid.degrees",
+        "equals": {
+          "Lid": 100,
+          "LidCollider": 100,
+          "LidTrim": 100,
+          "LidFoil": 100
+        }
       }
     },
     {
@@ -298,6 +342,17 @@
     },
     {
       "expect": {
+        "path": "half.live.0.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
+      }
+    },
+    {
+      "expect": {
         "path": "half.live.1.lid.time",
         "equals": 0.6
       }
@@ -306,6 +361,17 @@
       "expect": {
         "path": "half.live.1.lid.state",
         "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "half.live.1.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
       }
     },
     {
@@ -345,6 +411,17 @@
     },
     {
       "expect": {
+        "path": "shut.live.0.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
+      }
+    },
+    {
+      "expect": {
         "path": "shut.live.1.lid.time",
         "equals": 0
       }
@@ -353,6 +430,17 @@
       "expect": {
         "path": "shut.live.1.lid.state",
         "equals": "Retracted"
+      }
+    },
+    {
+      "expect": {
+        "path": "shut.live.1.lid.degrees",
+        "equals": {
+          "Lid": 0,
+          "LidCollider": 0,
+          "LidTrim": 0,
+          "LidFoil": 0
+        }
       }
     },
     {
@@ -385,6 +473,17 @@
     },
     {
       "expect": {
+        "path": "loaded.live.0.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
+      }
+    },
+    {
+      "expect": {
         "path": "loaded.live.1.lid.time",
         "equals": 0.6
       }
@@ -393,6 +492,17 @@
       "expect": {
         "path": "loaded.live.1.lid.state",
         "equals": "Deployed"
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.live.1.lid.degrees",
+        "equals": {
+          "Lid": 50,
+          "LidCollider": 50,
+          "LidTrim": 50,
+          "LidFoil": 50
+        }
       }
     },
     {

@@ -41,7 +41,7 @@ internal static class AgentCommands
     private const string CoolerSteelId = "Unscience_Cooler_StainlessSteel";
 
     [AgentCommand("wingwalker.cooler",
-        Summary = "The Beverage Cooler as the game loaded it: each variant's Habitat MaxMeals from its template (12, since KSA 5991 packs meals denser), and for every cooler on a vessel its stores now, the full load the game computes (meals, CO2 canisters) and its lid (time and goal in seconds, deployment state). lid sets the lid's goal as the part's Actuate slider does.",
+        Summary = "The Beverage Cooler as the game loaded it: each variant's Habitat MaxMeals from its template (12, since KSA 5991 packs meals denser), and for every cooler on a vessel its stores now, the full load the game computes (meals, CO2 canisters) and its lid (time and goal in seconds, deployment state, how many degrees each lid piece is turned). lid sets the lid's goal as the part's Actuate slider does.",
         Params = ["vehicle:string - only this vessel's coolers (default: every vessel)",
             "lid:float - first move every listed cooler's lid: 0 closed to 1 fully open"])]
     internal static string Cooler(string parameters)
@@ -424,6 +424,11 @@ internal static class AgentCommands
                 ["time"] = Math.Round(state.TimeCurrent, 4),
                 ["goal"] = Math.Round(animation.TimeGoal, 4),
                 ["state"] = state.DeploymentState.ToString(),
+                // How far each lid sub-part is really turned; they move together only if the animation binds them all.
+                ["degrees"] = new JsonObject(part.SubParts.ToArray()
+                    .Where(piece => piece.Id.StartsWith("Lid", StringComparison.Ordinal))
+                    .Select(piece => KeyValuePair.Create<string, JsonNode?>(piece.Id,
+                        Math.Round(2 * Math.Acos(Math.Min(1, Math.Abs(piece.Asmb2ParentAsmb.W))) * 180 / Math.PI, 1)))),
             };
             break;
         }

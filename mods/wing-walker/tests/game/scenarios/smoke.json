@@ -162,6 +162,52 @@
       }
     },
     {
+      "expect": {
+        "path": "ww.parts.cooler.thumbnailMeshes",
+        "equals": [
+          "Unscience_Cooler_BodyShell",
+          "Unscience_Cooler_LidShell",
+          "Unscience_Cooler_BodyTrim",
+          "Unscience_Cooler_BodyFoil",
+          "Unscience_Cooler_LidTrim",
+          "Unscience_Cooler_LidFoil"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.cooler.thumbnailRotation",
+        "equals": [
+          -1.5708,
+          -0.8378,
+          1.7453
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.coolerSteel.thumbnailMeshes",
+        "equals": [
+          "Unscience_Cooler_BodyShell",
+          "Unscience_Cooler_LidShell",
+          "Unscience_Cooler_BodyTrim",
+          "Unscience_Cooler_BodyFoil",
+          "Unscience_Cooler_LidTrim",
+          "Unscience_Cooler_LidFoil"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.coolerSteel.thumbnailRotation",
+        "equals": [
+          -1.5708,
+          -0.8378,
+          1.7453
+        ]
+      }
+    },
+    {
       "log": "the info window, as the Mods menu item opens it, draws in the console style"
     },
     {

@@ -21,8 +21,11 @@ PICKING_VERTICES_MAX = 192
 TEXTURE_EDGE_MAX = 128
 VISIBLE_NAMES = {f"Unscience_Cooler_{part}{surface}" for part in ("Body", "Lid") for surface in ("Shell", "Trim", "Foil")}
 PICKING_NAMES = {"Unscience_Cooler_Body_VM", "Unscience_Cooler_Lid_VM"}
-MODEL_KEYS = {f"Unscience_Cooler_{finish}{part}{surface}" for finish in ("Red", "Steel")
-              for part in ("Body", "Lid") for surface in ("Shell", "Trim", "Foil")}
+# What a craft draws: a shell per finish, with the trim and lining shared by both.
+MODEL_KEYS = {f"Unscience_Cooler_{name}{surface}" for part in ("Body", "Lid")
+              for name, surface in (("Red" + part, "Shell"), ("Steel" + part, "Shell"), (part, "Trim"), (part, "Foil"))}
+# What only the editor's part icon draws, in place of the model of the same name: its lighting leaves metal black.
+ICON_KEYS = {f"Unscience_Cooler_{name}Icon" for name in ("SteelBodyShell", "SteelLidShell", "BodyFoil", "LidFoil")}
 TEXTURE_NAMES = {f"BeverageCooler_{finish}_{kind}.png" for finish in ("Red", "Steel", "Common")
                  for kind in ("Diffuse", "Normal", "ORM")}
 
@@ -100,7 +103,17 @@ def check_assets(root):
     root = Path(root)
     xml = ET.parse(root / "BeverageCooler.xml").getroot()
     model_keys = [model.attrib.get("Key") for model in xml.findall(".//PartModel")]
-    require(len(model_keys) == 12 and set(model_keys) == MODEL_KEYS, "The twelve native PartModel cache keys must remain unique and stable")
+    require(len(model_keys) == 12 and set(model_keys) == MODEL_KEYS | ICON_KEYS, "The twelve native PartModel cache keys must remain unique and stable")
+    for subpart in xml.findall("SubPart"):
+        # The icon draws only the last PartModel of a sub-part; a craft draws all but the ShadowProxy ones.
+        models = {model.attrib["Key"]: model for model in subpart.findall("Components/PartModel")}
+        drawn = [key for key, model in models.items() if model.findtext("RayTracing") != "ShadowProxy"]
+        icons = [key for key in models if key not in drawn]
+        require(len(drawn) == (1 if models else 0), f"{subpart.attrib['Id']}: one drawn model per sub-part, or the part icon hides the others")
+        require(set(icons) == {key + "Icon" for key in drawn} & ICON_KEYS and (not icons or list(models)[-1] == icons[0]),
+                f"{subpart.attrib['Id']}: a polished model needs its ShadowProxy icon copy, last")
+        for key in icons:
+            require(models[key].find("Mesh").attrib == models[drawn[0]].find("Mesh").attrib, f"{key}: the icon copy must show the drawn mesh")
     for model in xml.findall(".//PartModel"):
         if model.attrib["Key"].endswith("Foil"):
             require(model.find("Material").attrib["Ref"] == "CoreSurfacesB_Material",

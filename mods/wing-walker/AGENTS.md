@@ -7,7 +7,8 @@ Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md]
 - Never rename the part IDs (`Unscience_WingWalker_*`, `Unscience_Cooler_*`), module keys, mesh/texture paths or
   subpart order in `assets/WingWalker.xml` and `assets/BeverageCooler.xml`: saved craft reference them, and sub-part module data loads by position. New sub-parts
   go at the end (as `ChairFrame` did). The `Unscience_` prefix is historical.
-- One `PartModel` per sub-part: the editor's part icon draws only the last one of each (docs/overview.md).
+- One drawn `PartModel` per sub-part: the editor's part icon draws only the last one of each. The cooler's `ShadowProxy`
+  `...Icon` models and its lid's open rest pose are for the icon alone (docs/overview.md).
   The cooler predates the rule: its three models per sub-part are fixed by the variant and cache checks.
 - Every part carries only the `Wing Walker` editor tag. It is defined in `WingWalker.xml`, so `mod.toml` lists that
   file first.

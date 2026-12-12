@@ -54,7 +54,7 @@ grabbed mount attaches to surfaces and does not face-snap. Like RCS or Lights, t
 craft (`VehicleEditor.CategoryHasRootPart`; a mount's `ToSurface` connector never allows it as the root anyway).
 
 The editor's part icon (`ThumbnailCreator.AddPart`) builds one `ThumbnailPart` per sub-part and keeps only the
-**last** `PartModel` of each, so every sub-part has at most one model: the chair cloth (`Chair`) and its gold frame
+**last** `PartModel` of each, so every sub-part draws at most one model: the chair cloth (`Chair`) and its gold frame
 (`ChairFrame`, appended after the five legacy slots) are separate sub-parts. Saves apply sub-part module data by
 position and build the sub-part list from the template, so older five-slot craft load unchanged and gain the frame
 slot. `ThumbnailRotation` (X=-1.5708, Y=-0.9599, Z=1.5708: spin 35 degrees about the part's up axis, then turn its
@@ -62,9 +62,19 @@ slot. `ThumbnailRotation` (X=-1.5708, Y=-0.9599, Z=1.5708: spin 35 degrees about
 (X=-1.5708, Y=-0.7854, Z=1.1345: 45 degrees about its up axis, then tipped 25 degrees toward eye level, the last Z
 term being that tilt) so the two boot straps read as open loops.
 
-The cooler keeps three `PartModel`s per sub-part (its variant and model-cache checks fix them), so its icon draws only
-the gold lining (`wingwalker.state` `parts.cooler.thumbnailMeshes`). Giving it a whole icon needs appended sub-parts,
-as the chair frame got.
+The cooler follows the same rule: shell, trim and foil are a sub-part each (trim and foil shared by both finishes,
+appended after the three original slots). Two things are there for its icon alone:
+
+* **Metal.** The icon has one light and no reflections (`ThumbnailMesh.frag`), so the steel shell and the gold foil came
+  out almost black. Their sub-parts end with a `...Icon` copy of the model in a non-metal material. The icon draws it
+  because it is last; the game never draws it on a craft because its `RayTracing` is `ShadowProxy`.
+* **Open lid.** Closed, it reads as any red box. The lid's three visible pieces rest 70 degrees open in the XML, which
+  only the icon shows: creating the part poses them from `LidAnimation` (`KeyframeAnimationModule.CreateComponents`), so a
+  placed cooler starts shut. Its `ThumbnailRotation` is X=-1.5708, Y=-0.8378, Z=1.7453: spun 42 degrees and seen from
+  10 degrees higher than the seat.
+
+To choose an icon angle, append copies of the `Part` (no `Variants`) with different `ThumbnailRotation`s to the deployed
+XML in the harness instance and launch once: the editor shows them side by side.
 
 # Payload
 

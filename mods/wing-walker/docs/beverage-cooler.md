@@ -41,11 +41,11 @@ no Core texture payload is copied. Correct winding makes those surfaces visible 
 Editable Blender
 source, previews and rebuild instructions live in [Art](../assets/Art/BeverageCooler.md). Only XML, runtime meshes,
 animation and PNG textures ship. Both visual variants share the same collider-only lid subpart;
-their differing body/lid subparts contain only rendering and picking modules, as KSA's cosmetic
-variant validator requires. [Integration details](scope/beverage-cooler.md).
-There are six visible meshes and two picking proxies. All twelve render-model keys are globally
-unique; the original eight remain, with four new stateless foil-model keys. Durable gameplay keys
-and native save slots are unchanged.
+their differing body/lid shells contain only rendering and picking modules, as KSA's cosmetic
+variant validator requires, and the trim and lining are subparts both finishes share. [Integration details](scope/beverage-cooler.md).
+There are six visible meshes and two picking proxies. All twelve render-model keys (eight drawn on a
+craft, four for the editor's icon only) are globally unique. Durable gameplay keys and the first three save slots never
+change; new render slots go after them.
 
 Runtime art now has **710 visible triangles** instead of 9,260, with simplified hardware and nine
 **128px** texture maps. Coarse open-tub/lid picking proxies use **112 triangles** instead of another
@@ -64,5 +64,5 @@ proxy bounds, texture budgets and one-sided surface coverage; add `--json` for m
 ray hits. The checker also verifies the closed lid shell/foil seam. `tools/check-stage.py` runs the same check on
 the release package.
 
-The editor's part icon shows only the gold lining: KSA's icon keeps the last `PartModel` of each sub-part, and the
-cooler has three per sub-part (shell, trim, foil). See [overview](overview.md), "Editor category and part icons".
+The editor's part icon shows the whole cooler from a three-quarter angle with the lid open and the gold lining in view, in
+the finish selected. The part itself starts shut. How: [overview](overview.md), "Editor category and part icons".

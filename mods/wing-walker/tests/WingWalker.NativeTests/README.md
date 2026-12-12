@@ -55,7 +55,7 @@ KSA_EXTRA_DLL_DIRS="C:/Program Files/Ahwoo/Games/Kitten Space Agency" \
 ## Beverage Cooler
 
 `CoolerNativeChecks` invokes the actual native cosmetic variant-family validator before strict
-deserialization. It checks inherited gameplay, the single `Wing Walker` editor tag, stable Body/Lid/LidCollider
+deserialization. It checks inherited gameplay, the single `Wing Walker` editor tag, the part icon's meshes and materials, stable Body/Lid/LidCollider
 slots, the shared mechanical lid, native Actuate module, the 30 L capacity (12 meals+2 CO₂ canisters; the meal cap
 comes from the decoded `MaxMeals` since KSA 6067), and negative
 variant metadata, mechanical-subpart and Habitat storage-capacity drift cases. The actual native GLB loader binds both
