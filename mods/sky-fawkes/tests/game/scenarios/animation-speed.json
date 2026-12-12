@@ -1,6 +1,6 @@
 {
   "name": "animation-speed",
-  "description": "The effect's motion runs at the simulation's speed, capped at ten times real time (DESIGN 2, Motion; AnimationClock). The launcher is held glowing at 60 km and 7 km/s on the night side, and the game is set to 1x, 0.25x, 4x, 10x, 50x, 1000x and paused in turn. After each, skyfawkes.state reports the clock's speed in the last frame and the rate it measured over the last second of real time (animation seconds per real second): 1, 0.25, 4, 10, 10, 10 and 0, while the effect is drawn throughout. A picture at 10x shows the effect still drawn; how the motion looks at each speed is not judged here.",
+  "description": "The effect's motion runs at the simulation's speed, capped at ten times real time (DESIGN 5.2; AnimationClock). The launcher is held glowing at 60 km and 7 km/s on the night side, and the game is set to 1x, 0.25x, 4x, 10x, 50x, 1000x and paused in turn. After each, skyfawkes.state reports the clock's speed in the last frame and the rate it measured over the last second of real time (animation seconds per real second): 1, 0.25, 4, 10, 10, 10 and 0, while the effect is drawn throughout. A picture at 10x shows the effect still drawn; how the motion looks at each speed is not judged here.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "skyfawkes.settings", "params": { "reset": true } },

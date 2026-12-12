@@ -1,6 +1,6 @@
 {
   "name": "entry-motion",
-  "description": "Holds the controlled vehicle engines-first at 60 km and 7 km/s over the night side of Earth until its hull is hot, pauses, and takes six pictures one thirtieth of a second of animation apart (skyfawkes.animate steps the effect's clock while the simulation stands still). The run's sheet.png then shows how much the wake and the debris streaks change from frame to frame, with nothing else moving: the same kind of strip docs/reference/reentry-footage.md shows for the recordings of real entries, and section G there says how to measure both.",
+  "description": "Holds the controlled vehicle engines-first at 60 km and 7 km/s over the night side of Earth until its hull is hot, pauses, and takes six pictures one thirtieth of a second of animation apart (skyfawkes.animate steps the effect's clock while the simulation stands still). The run's sheet.png then shows how much the trail, streamers and sparks change from frame to frame, with nothing else moving: the same kind of strip docs/reference/reentry-footage.md shows for the recordings of real entries, and section G there says how to measure both.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "skyfawkes.settings", "params": { "reset": true } },
@@ -16,7 +16,7 @@
     { "expect": { "path": "hot.controlled.brightness", "min": 0.5 } },
     { "expect": { "path": "hot.controlled.sparkRate", "min": 0.5 } },
     { "expect": { "path": "hot.controlled.sparks", "min": 1 } },
-    { "expect": { "path": "hot.renderer.marched", "min": 3 } },
+    { "expect": { "path": "hot.renderer.marched", "min": 1 } },
 
     { "shot": "t000ms" },
     { "call": "skyfawkes.animate", "params": { "seconds": 0.0333 }, "save": "step" },

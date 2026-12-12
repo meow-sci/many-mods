@@ -227,6 +227,8 @@ internal sealed unsafe partial class PlasmaRenderer
             float pixels = focal * frame.BodyRadius / (float)Math.Max(craft.Distance, frame.BodyRadius);
             float boost = FarLook.Boost(FarLook.Distance(pixels, height), frame.FarStart, frame.FarGlow);
             float presence = FarLook.Presence(pixels, DetailPlanner.LeastPixels), far = boost * presence;
+            // Its box is there for another view.
+            if (!(presence > 0f)) continue;
             float glare = _sliceView == 0 ? FarLook.Glare(pixels, height, boost) : 0f;
             float longest = NonNegative(frame.StreamerLength / h) * FarLook.Stretch(boost);
             bool gas = Cover(in cellToClip, box.Cells, 0f, end, width, height, ref craft);
