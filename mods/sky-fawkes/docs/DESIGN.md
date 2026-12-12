@@ -63,8 +63,10 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   of the hot layer, and follows the gas along the hull until its pressure has dropped to 0.4 of the highest on the way:
   the rim of a heat shield, the edge of a booster or of a torn-off part. That is where a ribbon begins; its path goes on
   through the solved velocities for a box's length (24 places), out with the glow's edge and in again. Nothing starts on
-  the lee side. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's ribbons to 0.55 of
-  their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it.
+  the lee side. Right at the edge the path may go off steeply, two places later at 45 degrees to the flow at most, or
+  strands off something as small as a helmet would run out through its shock. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's ribbons to 0.55 of
+  their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it. Outside a cabin a ribbon fades where the camera
+  is beside it or looks along it: seen on its end it is a jagged shard.
 - **Deep gas rolls off** toward `MOST_GLOW` instead of burning out, and keeps its hue.
 - **Glow and opacity are apart.** What the gas hides of the scene is a depth of its own (`clear`), so a trail can be made
   to cover clouds without getting brighter.
@@ -108,6 +110,7 @@ All on the main thread, in the order of a frame:
 | Hook | The mod's part |
 | --- | --- |
 | `AerodynamicEffectsRenderer.GatherVoxelSources()` postfix | `Gather`: collects the part meshes of craft whose shape changed |
+| `AeroVoxelSourceGatherer.Gather(...)` postfix | Within `Gather` only: adds the kittens on the craft's seats (`CrewShapes`). The game's own collections are left alone |
 | `Program.OnFrameEditor(double)` postfix | The frame hook: samples every vehicle's flight, evaluates the entry model, submits what glows, then `Plan` gives each craft the size of its box |
 | `Program.UpdateRenderingResources(int)` prefix | Point lights |
 | `AerodynamicEffectsRenderer.Voxelize(CommandBuffer, int)` postfix | `Compute`: voxels, then the solver. Outside any pass, before the first view |
@@ -249,6 +252,14 @@ craft with boxes of 64 cells and more, a coarse one (48 voxels) for the rest. It
 scales a part's colliders by its largest axis, which gives stretched parts large invisible discs. A craft is collected
 again when the game rebuilds its aero mesh, and otherwise every half second or more, one craft a frame, so that moving
 parts are followed. A cell less than 60% open is solid.
+
+**The kittens** (`CrewShapes`). A kitten on a seat is an animated character and no part model, so the game's gatherer
+passes it over, and one that rides outside (Wing Walker's External Seat and Standing Mount) would have the gas flow
+through it. It is given twenty balls, the game's `SphereLowPoly` mesh, round its bones in the pose it is drawn in: the
+helmet 0.34 m, the body 0.17, the limbs 0.07 to 0.11. The pose is taken anew when a bone has moved 8 cm, so breathing
+and looking about leave the gas asleep. A kitten in a cabin gets them too and changes nothing, inside a closed hull. The
+seat itself is a part model like any other, whether or not it has a collider. `skyfawkes.gas {"crew": false}` leaves
+the kittens out, for a comparison.
 
 **The solver** (`GasStep.comp`). One explicit finite-volume step of the compressible Euler equations: HLLE fluxes,
 minmod-limited, mirror walls, Courant number 0.25, Mach held to 1.5 to 8 (a hypersonic flow keeps its shape above
@@ -447,7 +458,8 @@ On KSA 2026.12.7.6067 under Windows 11 with an RTX 5090, 2026-12-12, through the
 
 Seen working: the capsule, Gemini 7, `flexo-1i` (2336 meshes) and the station `purrpose-two-1a` (25884) at several
 attitudes; a whole entry flown from 110 km; three pieces of a craft glowing at once, each with its own gas; a craft from
-3 to 3000 radii; the gas of eleven bodies; the cabin; a second view; the Profiler and settings windows; a window resize.
+3 to 3000 radii; the plasma at ten bodies and Io's gas over Earth; kittens riding outside on
+Wing Walker's seats, with their own shock and wake; the cabin; a second view; the Profiler and settings windows; a window resize.
 
 What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
 
@@ -474,4 +486,4 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
 - AMD and Intel graphics, Linux, and any graphics card slower than the one above.
 - 4x and 8x MSAA, ray-traced cabins (`high-rt`), Vulkan validation layers, `spirv-val`.
 - More than three craft glowing at once; the limits of 16 fine boxes and 64 craft are only checked in the core checks.
-- Flights on bodies other than Earth (their gases were used over Earth), and sessions of hours.
+- Whole entries flown on bodies other than Earth (the capsule was held in one at each), and sessions of hours.

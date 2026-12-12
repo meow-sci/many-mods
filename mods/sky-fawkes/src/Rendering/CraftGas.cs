@@ -23,6 +23,9 @@ internal sealed class CraftGas(Vehicle vehicle)
 
     internal double NextCheck { get; private set; }
 
+    /// <summary>Kittens on its seats that are part of its shape.</summary>
+    internal int Crew;
+
     /// <summary>False until the craft's meshes were collected once for its present voxelizer.</summary>
     internal bool KnowsShape { get; private set; }
 

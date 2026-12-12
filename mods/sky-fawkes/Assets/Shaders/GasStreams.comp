@@ -139,10 +139,13 @@ void main()
     streams[first] = vec4(p, shed);
     for (uint k = 1u; k < STREAM_POINTS; ++k)
     {
+        // Steeply outwards only right at the edge. No shock turns the air by more than about 45 degrees for long, and
+        // off something small, a helmet, the path would run out through its shock.
+        float leastForward = mix(0.35, 1.0, smoothstep(0.0, 3.0, float(k - 1u)));
         for (int j = 0; j < each; ++j)
         {
             vec3 before = p;
-            p = Step(p, heading, flow, 0.35);
+            p = Step(p, heading, flow, leastForward);
             p = before + normalize(p - before) * (spacing / float(each));
             flow = At(p, free_);
         }

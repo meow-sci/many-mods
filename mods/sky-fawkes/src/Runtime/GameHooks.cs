@@ -2,6 +2,7 @@ using System.Reflection;
 using Brutal.VulkanApi;
 using HarmonyLib;
 using KSA;
+using SkyFawkes.Rendering;
 
 namespace SkyFawkes.Runtime;
 
@@ -14,6 +15,9 @@ namespace SkyFawkes.Runtime;
 /// <list type="bullet">
 /// <item><c>Program.OnFrameEditor(double dtPlayer)</c>, private instance, KSA/Program.cs:3014: runs every frame
 /// (flight and editor) after the simulation hand-off and before rendering. Postfix: frame update.</item>
+/// <item><c>AeroVoxelSourceGatherer.Gather(PartTree tree, AeroVoxelSourceType sourceType, AeroVoxelSources sources)</c>,
+/// public static: collects a craft's meshes for a voxelizer, the game's or the mod's. Postfix: adds the kittens on its
+/// seats to the mod's (<see cref="CrewShapes"/>).</item>
 /// <item><c>AerodynamicEffectsRenderer.GatherVoxelSources()</c>, public instance, called once a frame before the vehicle
 /// solvers start, after the parts' derived state is flushed: the moment at which the game reads the part meshes for its
 /// own voxels. Postfix: the same for the mod's.</item>
@@ -59,6 +63,10 @@ internal static class GameHooks
         MethodInfo voxelize = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.Voxelize), isStatic: false,
             typeof(CommandBuffer), typeof(int));
 
+        MethodInfo sources = Require(typeof(AeroVoxelSourceGatherer), nameof(AeroVoxelSourceGatherer.Gather), isStatic: true,
+            typeof(PartTree), typeof(AeroVoxelSourceType), typeof(AeroVoxelSources));
+
+        harmony.Patch(sources, postfix: Hook(nameof(AfterGatherSources)));
         harmony.Patch(gather, postfix: Hook(nameof(AfterGatherVoxels)));
         harmony.Patch(voxelize, postfix: Hook(nameof(AfterVoxelize)));
         harmony.Patch(frame, postfix: Hook(nameof(AfterFrame)));
@@ -82,6 +90,18 @@ internal static class GameHooks
         }
 
         return method;
+    }
+
+    private static void AfterGatherSources(PartTree tree, AeroVoxelSources sources)
+    {
+        try
+        {
+            CrewShapes.Add(tree, sources);
+        }
+        catch (Exception error)
+        {
+            RuntimeLog.ReportOnce("Crew shape hook", error);
+        }
     }
 
     private static void AfterFrame(double dtPlayer)

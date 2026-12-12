@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (kittens outside)
+* **Update**: DESIGN.md: kittens on a craft's seats are part of its shape (`CrewShapes`), streamers keep within 45 degrees of the flow off small things and fade when seen on their end; 9.1 and 9.2 follow. game-tests.md gains `wing-walker-seats` (the one scenario that needs another mod) and its design `capsule-riders`; `planet-colours` covers Ganymede.
+
 ## 2026-12-12 (streamers along the flow)
 * **Update**: DESIGN.md: streamers leave the craft where the gas does and follow the solved flow (`GasStreams.comp`). game-tests.md gains `planet-colours`; `hook-cost` launches its own craft.
 

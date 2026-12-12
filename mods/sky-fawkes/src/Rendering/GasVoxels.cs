@@ -92,7 +92,17 @@ internal sealed class GasVoxels(int slots) : IDisposable
             }
 
             AeroVoxelVolume volume = _volumes[slot]!;
-            volume.Gather(AeroVoxelSourceType.PartMeshes, force: !gas.KnowsShape);
+            CrewShapes.Gathering = true;
+            try
+            {
+                volume.Gather(AeroVoxelSourceType.PartMeshes, force: !gas.KnowsShape);
+            }
+            finally
+            {
+                CrewShapes.Gathering = false;
+            }
+
+            gas.Crew = CrewShapes.Last;
             gas.Gathered(tree, mesh, now + CheckSeconds + CheckSecondsPerMesh * volume.MeshCount);
         }
     }

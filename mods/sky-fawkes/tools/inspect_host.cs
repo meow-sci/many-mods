@@ -31,6 +31,8 @@ static class HostInspection
     // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.7.6067 (unchanged since 5949).
     private static readonly Target[] Targets =
     [
+        new("KSA.AeroVoxelSourceGatherer", "Gather", true, MethodAttributes.Public, "System.Void",
+            ("KSA.PartTree", "tree"), ("KSA.AeroVoxelSourceType", "sourceType"), ("KSA.AeroVoxelSources", "sources")),
         new("KSA.AerodynamicEffectsRenderer", "GatherVoxelSources", false, MethodAttributes.Public, "System.Void"),
         new("KSA.AerodynamicEffectsRenderer", "Voxelize", false, MethodAttributes.Public, "System.Void",
             ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"), ("System.Int32", "frameIndex")),

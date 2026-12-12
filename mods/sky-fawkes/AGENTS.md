@@ -11,7 +11,8 @@ repository root.
   `HarmonyLib` (no `using`, no qualified names), because `tests/core` compiles it without the game.
 - Everything that depends on a craft's shape happens on the GPU, for every glowing craft, and nothing is read back
   (counts for a test aside). The craft is voxelized from its part meshes, never from its colliders: the game scales
-  those by a part's largest axis, which gives stretched parts large invisible discs.
+  those by a part's largest axis, which gives stretched parts large invisible discs. Kittens on its seats are no part
+  models and are added by `CrewShapes`.
 - The look follows a craft's size in the view or its body radius, never the size of its box: boxes change in steps, and
   a look tied to them would pop.
 - Hooks are Harmony prefixes and postfixes only, never transpilers. Every hook body is wrapped in `try`/`catch`, so
@@ -50,7 +51,7 @@ repository root.
 - Through the repository harness with `--mod sky-fawkes`; the loop, the rules for waiting, timing and measuring,
   the test vehicles and every scenario are in `docs/game-tests.md`. Follow it.
 - When a change adds something a picture cannot show, add it to `skyfawkes.state` (`src/Runtime/AgentCommands.cs`).
-- A test vehicle uses stock parts only; a file a test needs lives under `tests/game/`, never outside the repository.
+- A test vehicle uses stock parts only (`capsule-riders` aside, which needs wing-walker: `docs/game-tests.md`); a file a test needs lives under `tests/game/`, never outside the repository.
 - Nothing of the game's is ever copied in (no game or loader DLL, no decompiled source, no game content);
   `tools/validate.py --source` fails on a tracked binary.
 

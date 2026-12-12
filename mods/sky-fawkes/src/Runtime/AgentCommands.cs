@@ -61,6 +61,7 @@ internal static class AgentCommands
         [
             "restart:bool - start every vehicle's gas over from undisturbed air",
             "count:bool - count the controlled vehicle's solid, repaired and quiet cells and its surface points; they are in the answer about ten frames later",
+            "crew:bool - give the kittens on the seats a shape for the gas (session only, normally on); false shows what they change, within about a second",
             "profile:bool - record the game's profiler without its window, for the GPU times",
         ])]
     internal static string Gas(string parameters) => Runtime().AgentGas(parameters);

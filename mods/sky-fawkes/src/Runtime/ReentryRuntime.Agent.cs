@@ -244,6 +244,7 @@ internal sealed partial class ReentryRuntime
             ["voxels"] = gas.Volume is { } v ? new JsonArray(v.Cells.X, v.Cells.Y, v.Cells.Z) : null,
             ["voxelSize"] = Number(gas.Volume?.CellSize ?? 0f, 4),
             ["voxelMeshes"] = gas.Volume?.MeshCount ?? 0,
+            ["crew"] = gas.Crew,
         };
     }
 
@@ -258,6 +259,7 @@ internal sealed partial class ReentryRuntime
                 switch (key)
                 {
                     case "restart": if (value.GetValue<bool>()) _renderer.RestartGas(); break;
+                    case "crew": CrewShapes.Enabled = value.GetValue<bool>(); break;
                     case "profile": Profiler.Gpu.IsActive = Profiler.MainThread.IsActive = value.GetValue<bool>(); break;
                     case "count":
                         if (!value.GetValue<bool>()) break;

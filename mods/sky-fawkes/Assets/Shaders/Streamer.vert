@@ -90,7 +90,9 @@ void main()
     float across = float(corner.x) * 2.0 - 1.0;
     world += side * across * max(halfWidth, leastWidth);
 
-    float near = c.hull.w > 0.5 ? 1.0 : smoothstep(0.12 * radius, 1.1 * radius, distance_);
+    // Gone where the camera is right beside one, or looks along one: a flat ribbon seen on its end is a jagged shard.
+    float near = c.hull.w > 0.5 ? 1.0 : smoothstep(0.12 * radius, 1.1 * radius, distance_) * smoothstep(1.5, 6.0, distance_ / halfWidth)
+        * smoothstep(0.04, 0.2, sine);
     float brightness = root.w * c.streamer.z * mix(0.06, 1.8, chance * chance * chance) / max(sine, 0.5) * near * dim;
     gl_Position = c.cellToClip * vec4(world, 1.0);
     vRibbon = vec4(across, t, brightness, own);
