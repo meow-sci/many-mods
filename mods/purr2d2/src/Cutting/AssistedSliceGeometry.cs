@@ -6,13 +6,33 @@ namespace Purr2D2.Cutting;
 internal static class AssistedSliceGeometry
 {
     internal static IEnumerable<SlicePlane> Candidates(SliceFace[][] source, IReadOnlyList<CutPoint> axes, uint seed = 0)
+        => Candidates(Positions(source), axes, seed);
+
+    /// <summary>Every distinct position of each solid, which spans the same range as its corners.</summary>
+    internal static CutPoint[] Positions(SliceFace[][] source)
     {
-        var vertices = source.SelectMany(s => s).SelectMany(f => new[] { f.A.Position, f.B.Position, f.C.Position }).ToArray();
+        var all = new List<CutPoint>();
+        foreach (var solid in source)
+        {
+            var points = SlicePoints.FirstSeen(solid);
+            all.AddRange(points.Points.AsSpan(0, points.Count));
+        }
+        return all.ToArray();
+    }
+
+    internal static (double Low, double High) Range(CutPoint[] positions, CutPoint axis)
+    {
+        double low = double.PositiveInfinity, high = double.NegativeInfinity;
+        foreach (var p in positions) { double d = CutPoint.Dot(p, axis); low = Math.Min(low, d); high = Math.Max(high, d); }
+        return (low, high);
+    }
+
+    internal static IEnumerable<SlicePlane> Candidates(CutPoint[] vertices, IReadOnlyList<CutPoint> axes, uint seed)
+    {
         if (vertices.Length == 0) yield break;
         var sections = axes.Select(a => a.Normalized).Where(a => a.Length > .9).Select(axis =>
         {
-            double low = vertices.Min(v => CutPoint.Dot(v, axis));
-            double high = vertices.Max(v => CutPoint.Dot(v, axis));
+            var (low, high) = Range(vertices, axis);
             return (axis, low, span: high - low);
         }).Where(s => double.IsFinite(s.span) && s.span > .01).OrderByDescending(s => s.span).ToArray();
         var random = new SliceRandom(seed);
@@ -24,7 +44,7 @@ internal static class AssistedSliceGeometry
             for (int i = 0; i < 2; i++)
             {
                 var normal = (section.axis + u * random.Signed(.12, .32) + v * random.Signed(.08, .26)).Normalized;
-                double low = vertices.Min(p => CutPoint.Dot(p, normal)), high = vertices.Max(p => CutPoint.Dot(p, normal));
+                var (low, high) = Range(vertices, normal);
                 yield return new(normal, low + (high - low) * (.39 + random.Next() * .22));
             }
         }
@@ -76,24 +96,50 @@ internal static class FacetedSliceGeometry
 
     internal static bool TrySlice(SliceFace[][] source, SlicePlane plane, uint seed,
         out PlaneSliceResult? result, out string reason, CancellationToken cancel = default, SliceGeometryBudget? geometry = null)
+        => TrySlice(new Source(source), plane, seed, out result, out reason, cancel, geometry);
+
+    /// <summary>Seam-welded source solids and their extent, shared by every faceted attempt.</summary>
+    internal sealed class Source(SliceFace[][] solids, CutPoint[]? positions = null, IReadOnlyList<PlaneSlicer.SliceAudit>? audits = null)
+    {
+        internal readonly SliceFace[][] Solids = solids;
+        internal readonly CutPoint[] Positions = positions ?? AssistedSliceGeometry.Positions(solids);
+        internal readonly double Volume = solids.Sum(s => PlaneSlicer.Properties(s).Volume);
+        private readonly (SliceFace[] Faces, double Epsilon)?[] _canonical = new (SliceFace[], double)?[solids.Length];
+        internal (SliceFace[] Faces, double Epsilon) Canonical(int solid)
+        {
+            if (_canonical[solid] is { } known) return known;
+            SliceFace[] faces;
+            if (audits?[solid] is { Points: { } points, Welded: { } welded })
+            {
+                faces = PlaneSlicer.Canonical(Solids[solid], points, welded);
+                if (ReferenceEquals(faces, Solids[solid])) { _canonical[solid] = (faces, audits[solid].Epsilon); return (faces, audits[solid].Epsilon); }
+            }
+            else faces = PlaneSlicer.CanonicalPositions(Solids[solid]);
+            var result = (faces, PlaneSlicer.TopologyTolerance(faces));
+            _canonical[solid] = result; return result;
+        }
+    }
+
+    internal static bool TrySlice(Source prepared, SlicePlane plane, uint seed,
+        out PlaneSliceResult? result, out string reason, CancellationToken cancel = default, SliceGeometryBudget? geometry = null)
     {
         geometry ??= SliceGeometryBudget.Current;
         result = null;
         try
         {
+            var source = prepared.Solids; var points = prepared.Positions;
             long triangles = source.Sum(s => (long)s.Length);
             if (!geometry.AllowsSource(source.Length, triangles))
             { reason = $"Faceted source exceeds the geometry budget ({geometry.SourceUsage(source.Length, triangles)}). {SliceGeometryBudget.SettingsHint}"; return false; }
-            var points = source.SelectMany(s => s).SelectMany(f => new[] { f.A.Position, f.B.Position, f.C.Position }).ToArray();
             if (points.Length == 0) { reason = "No geometry for a faceted section."; return false; }
             var normal = plane.Normal.Normalized;
             AssistedSliceGeometry.Basis(normal, out var u, out var v);
             var random = new AssistedSliceGeometry.SliceRandom(seed ^ 0x738a472du);
             double rotation = random.Next() * Math.PI;
             var across = u * Math.Cos(rotation) + v * Math.Sin(rotation);
-            double low = points.Min(p => CutPoint.Dot(p, across)), high = points.Max(p => CutPoint.Dot(p, across));
-            double depth = points.Max(p => CutPoint.Dot(p, normal)) - points.Min(p => CutPoint.Dot(p, normal));
-            double span = high - low;
+            var (low, high) = AssistedSliceGeometry.Range(points, across);
+            var (near, far) = AssistedSliceGeometry.Range(points, normal);
+            double depth = far - near, span = high - low;
             if (span < .01 || depth < .01) { reason = "Section is too small for coarse bends."; return false; }
             // Four broad facets, with three irregularly spaced bends. Amplitude scales
             // down with the remaining fragment so third-generation cuts stay practical.
@@ -102,45 +148,70 @@ internal static class FacetedSliceGeometry
             double sign = random.Next() < .5 ? -1 : 1;
             double[] heights = [0, amplitude * sign, -amplitude * sign * (.65 + random.Next() * .35), amplitude * sign * (.65 + random.Next() * .35), 0];
             var profile = new Profile(normal, across, knots, heights);
-            var warped = new List<SliceFace[]>();
-            foreach (var solid in source)
+            var warped = new SliceFace[source.Length][]; var audits = new PlaneSlicer.SliceAudit[source.Length];
+            int refused = int.MaxValue; var errors = new InvalidDataException?[source.Length];
+            SliceWork.For(source.Length, triangles, cancel, i =>
             {
-                cancel.ThrowIfCancellationRequested();
-                var split = Split(solid, profile, cancel, geometry);
-                var mapped = Map(split, profile, inverse: false);
-                if (!PlaneSlicer.TryAudit(mapped, out reason, geometry)) { reason = "Faceted forward map: " + reason; return false; }
-                warped.Add(mapped);
-                if (!geometry.AllowsSource(warped.Count, warped.Sum(s => (long)s.Length)))
-                    throw new InvalidDataException($"Faceted source exceeds the subdivision budget ({geometry.SourceUsage(warped.Count, warped.Sum(s => (long)s.Length))}). {SliceGeometryBudget.SettingsHint}");
+                if (i > Volatile.Read(ref refused)) return; // The first refusal in order decides.
+                try
+                {
+                    var (faces, epsilon) = prepared.Canonical(i);
+                    warped[i] = Map(Split(faces, epsilon, profile, cancel, geometry), profile, inverse: false);
+                    audits[i] = PlaneSlicer.Audit(warped[i], geometry);
+                    if (audits[i].Failure != null) SliceWork.Lower(ref refused, i);
+                }
+                catch (InvalidDataException error) { errors[i] = error; SliceWork.Lower(ref refused, i); }
+            });
+            long warpedTriangles = 0;
+            for (int i = 0; i < warped.Length; i++)
+            {
+                if (errors[i] is { } error) throw error;
+                if (audits[i].Failure is { } failure) { reason = "Faceted forward map: " + failure; return false; }
+                warpedTriangles += warped[i].Length;
+                if (!geometry.AllowsSource(i + 1, warpedTriangles))
+                    throw new InvalidDataException($"Faceted source exceeds the subdivision budget ({geometry.SourceUsage(i + 1, warpedTriangles)}). {SliceGeometryBudget.SettingsHint}");
             }
-            if (!PlaneSlicer.TrySliceCompound(warped, plane, out var clipped, out reason, cancellation: cancel, geometry: geometry)) { reason = "Faceted clipping: " + reason; return false; }
-            var pieces = new List<SlicePiece>();
+            if (!new PlaneSlicer.Compound(warped, geometry, audits).TrySlice(plane, out var clipped, out reason, cancellation: cancel)) { reason = "Faceted clipping: " + reason; return false; }
+            var pieces = new List<SlicePiece>(); long outputTriangles = 0;
             foreach (var piece in clipped!.Pieces)
             {
-                var restored = new List<SliceFace[]>();
-                foreach (var solid in piece.ClosedSolids ?? [piece.Faces])
+                var solids = piece.ClosedSolids ?? [piece.Faces];
+                var restored = new SliceFace[solids.Length][]; var problems = new string?[solids.Length];
+                refused = int.MaxValue; errors = new InvalidDataException?[solids.Length];
+                SliceWork.For(solids.Length, piece.Faces.Length, cancel, i =>
                 {
-                    cancel.ThrowIfCancellationRequested();
-                    var inverseSplit = Split(solid, profile, cancel, geometry);
-                    if (!PlaneSlicer.TryAudit(inverseSplit, out reason, geometry)) {
-                        reason = "Faceted inverse subdivision: " + reason; return false; }
-                    var faces = Map(inverseSplit, profile, inverse: true);
-                    if (!PlaneSlicer.TryAudit(faces, out reason, geometry)) { reason = "Faceted inverse map: " + reason; return false; }
-                    restored.Add(faces);
+                    if (i > Volatile.Read(ref refused)) return;
+                    try
+                    {
+                        var canonical = PlaneSlicer.CanonicalPositions(solids[i], out double epsilon);
+                        var inverseSplit = Split(canonical, epsilon, profile, cancel, geometry);
+                        if (PlaneSlicer.Audit(inverseSplit, geometry).Failure is { } split) problems[i] = "Faceted inverse subdivision: " + split;
+                        else
+                        {
+                            restored[i] = Map(inverseSplit, profile, inverse: true);
+                            if (PlaneSlicer.Audit(restored[i], geometry).Failure is { } mapped) problems[i] = "Faceted inverse map: " + mapped;
+                        }
+                        if (problems[i] != null) SliceWork.Lower(ref refused, i);
+                    }
+                    catch (InvalidDataException error) { errors[i] = error; SliceWork.Lower(ref refused, i); }
+                });
+                for (int i = 0; i < solids.Length; i++)
+                {
+                    if (errors[i] is { } error) throw error;
+                    if (problems[i] is { } problem) { reason = problem; return false; }
                 }
-                var all = restored.SelectMany(s => s).ToArray();
-                if (!geometry.AllowsFragment(restored.Count, all.Length))
-                    throw new InvalidDataException($"Faceted output exceeds the subdivision budget ({geometry.FragmentUsage(restored.Count, all.Length)}). {SliceGeometryBudget.SettingsHint}");
+                var all = PlaneSlicer.Join(restored, restored.Sum(s => (long)s.Length));
+                if (!geometry.AllowsFragment(restored.Length, all.Length))
+                    throw new InvalidDataException($"Faceted output exceeds the subdivision budget ({geometry.FragmentUsage(restored.Length, all.Length)}). {SliceGeometryBudget.SettingsHint}");
                 var properties = PlaneSlicer.Properties(all);
-                pieces.Add(new(all, properties.Volume, properties.Centroid, properties.Inertia, piece.PositiveSide) { ClosedSolids = restored.ToArray() });
-                long outputTriangles = pieces.Sum(p => (long)p.Faces.Length);
+                pieces.Add(new(all, properties.Volume, properties.Centroid, properties.Inertia, piece.PositiveSide) { ClosedSolids = restored });
+                outputTriangles += all.Length;
                 if (outputTriangles > geometry.OutputTriangles)
                     throw new InvalidDataException($"Faceted output exceeds the combined triangle budget ({outputTriangles:N0} / {geometry.OutputTriangles:N0}). {SliceGeometryBudget.SettingsHint}");
             }
-            double sourceVolume = source.Sum(s => PlaneSlicer.Properties(s).Volume);
-            if (Math.Abs(pieces.Sum(p => p.Volume) - sourceVolume) > Math.Max(1e-10, sourceVolume * 2e-6))
+            if (Math.Abs(pieces.Sum(p => p.Volume) - prepared.Volume) > Math.Max(1e-10, prepared.Volume * 2e-6))
             { reason = "Faceted section failed volume conservation."; return false; }
-            result = new(pieces.ToArray(), clipped.EffectivePlane, sourceVolume, clipped.ContourCount, clipped.HoleCount);
+            result = new(pieces.ToArray(), clipped.EffectivePlane, prepared.Volume, clipped.ContourCount, clipped.HoleCount);
             reason = ""; return true;
         }
         catch (InvalidDataException error) { reason = error.Message; return false; }
@@ -149,31 +220,32 @@ internal static class FacetedSliceGeometry
     private static SliceFace[] Map(SliceFace[] source, Profile profile, bool inverse)
     {
         var result = new SliceFace[source.Length];
+        double direction = inverse ? 1 : -1;
         for (int i = 0; i < source.Length; i++)
         {
-            var f = source[i];
+            ref readonly var f = ref source[i];
             double slope = profile.At(CutPoint.Dot((f.A.Position + f.B.Position + f.C.Position) / 3, profile.Across)).Slope;
-            SliceVertex Convert(SliceVertex vertex)
-            {
-                double height = profile.At(CutPoint.Dot(vertex.Position, profile.Across)).Height;
-                double direction = inverse ? 1 : -1;
-                var p = vertex.Position + profile.Normal * (height * direction);
-                var n = (vertex.Normal - profile.Across * (direction * slope * CutPoint.Dot(vertex.Normal, profile.Normal))).Normalized;
-                return vertex with { Position = p, Normal = n };
-            }
-            result[i] = new(Convert(f.A), Convert(f.B), Convert(f.C), f.Material);
+            result[i] = new(Convert(f.A, slope), Convert(f.B, slope), Convert(f.C, slope), f.Material);
         }
         return result;
+        SliceVertex Convert(SliceVertex vertex, double slope)
+        {
+            double height = profile.At(CutPoint.Dot(vertex.Position, profile.Across)).Height;
+            var p = vertex.Position + profile.Normal * (height * direction);
+            var n = (vertex.Normal - profile.Across * (direction * slope * CutPoint.Dot(vertex.Normal, profile.Normal))).Normalized;
+            return new(p, n, vertex.U, vertex.V);
+        }
     }
 
-    private static SliceFace[] Split(SliceFace[] source, Profile profile, CancellationToken cancel, SliceGeometryBudget geometry)
+    /// <summary>Subdivide seam-welded faces at the profile's bends. Returns the source itself when no bend touches it.</summary>
+    private static SliceFace[] Split(SliceFace[] source, double epsilon, Profile profile, CancellationToken cancel, SliceGeometryBudget geometry)
     {
-        var current = PlaneSlicer.CanonicalPositions(source);
-        double epsilon = PlaneSlicer.TopologyTolerance(current);
+        var current = source;
         // One shared intersection position per geometric edge, including UV seams.
         foreach (double knot in profile.Knots.Skip(1).SkipLast(1))
         {
-            var output = new List<SliceFace>(current.Length + 256);
+            if (!Touches(current, knot)) continue;
+            var output = new List<SliceFace>(current.Length + current.Length / 8 + 256);
             var intersections = new Dictionary<(CutPoint, CutPoint), CutPoint>();
             var vertices = new SliceVertex[3]; var distance = new double[3];
             var polygon = new List<SliceVertex>(4);
@@ -233,6 +305,20 @@ internal static class FacetedSliceGeometry
             current = output.ToArray();
         }
         return current;
+        // Most solids of a compound lie between two bends. Nothing there is snapped or divided.
+        bool Touches(SliceFace[] faces, double knot)
+        {
+            bool above = false, below = false;
+            foreach (ref readonly var f in faces.AsSpan())
+            {
+                double a = CutPoint.Dot(f.A.Position, profile.Across) - knot, b = CutPoint.Dot(f.B.Position, profile.Across) - knot,
+                    c = CutPoint.Dot(f.C.Position, profile.Across) - knot;
+                if (Math.Abs(a) <= epsilon * 2 || Math.Abs(b) <= epsilon * 2 || Math.Abs(c) <= epsilon * 2) return true;
+                above |= a > 0 || b > 0 || c > 0; below |= a < 0 || b < 0 || c < 0;
+                if (above && below) return true;
+            }
+            return false;
+        }
         static bool Before(CutPoint a, CutPoint b) => a.X != b.X ? a.X < b.X : a.Y != b.Y ? a.Y < b.Y : a.Z < b.Z;
     }
 }

@@ -21,7 +21,8 @@ LEGACY_TARGETS = [
     ('FuelTankA', 'CoreFuelTankA_Prefab_LF3W3HA'),
     ('FuelTankA', 'CoreFuelTankA_Prefab_LF1WHalfHB'),
     ('CommandA', 'CoreCommandA_Prefab_MediumCapsuleVariantA'),
-    *[('ServiceModuleA', f'CoreServiceModuleA_Prefab_SetAHeight{height}') for height in 'ABCD'],
+    # KSA 6067 renamed SetAHeightA..D to these single, double, triple and quad modules.
+    *[('ServiceModuleA', f'CoreServiceModuleA_Prefab_SetA{height}') for height in ('1SingleA', '2DoubleA', '3TripleA', '4QuadA')],
 ]
 STRUCTURAL_TARGETS = [
     ('StructuralA', 'CoreStructuralA_Prefab_' + suffix)
@@ -52,7 +53,7 @@ def check_massless_template(target, definitions, patches):
     visit(target)
 
 
-def fixtures(content, structural=False):
+def fixtures(content, structural=False, targets=None):
     definitions = {}
     for xml in content.glob("*Assets.xml"):
         definitions.update({e.get("Id"): e for e in ET.parse(xml).getroot() if e.tag in ("Part", "SubPart") and e.get("Id")})
@@ -70,7 +71,7 @@ def fixtures(content, structural=False):
             check_massless_template(target, definitions, patches)
         print(f'PASS: {len(massless_targets)} stock strut/panel templates have no authored inert mass')
 
-    for family, target in STRUCTURAL_TARGETS if structural else LEGACY_TARGETS:
+    for family, target in targets or (STRUCTURAL_TARGETS if structural else LEGACY_TARGETS):
         def load_meshes(atlas):
             data = (content / 'Meshes' / f'{atlas}_MeshAtlas.glb').read_bytes()
             length = struct.unpack_from('<I', data, 12)[0]
@@ -171,7 +172,7 @@ if __name__ == '__main__':
             parser.error(f'could not read installed stock assets (cached fixture preserved): {error}')
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(data)
-    required = [DEFAULT_SOURCE / p for p in ('src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs', 'src/Cutting/ClosedMeshPreparation.cs',
+    required = [DEFAULT_SOURCE / p for p in ('src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs', 'src/Cutting/SliceTopology.cs', 'src/Cutting/SliceWork.cs', 'src/Cutting/ClosedMeshPreparation.cs',
                 'src/Cutting/ContactSliceGeometry.cs',
                 'src/Rendering/FragmentGlbWriter.cs', 'src/Rendering/FragmentAssetWriter.cs', 'src/Rendering/FragmentTopology.cs', 'src/Slicing/SliceGeometryWork.cs', 'src/Slicing/QuietSubpartBreakup.cs', 'src/Slicing/SliceColliderGeometry.cs', 'src/Cutting/SliceShellBuilder.cs', 'src/Cutting/AssistedSliceGeometry.cs', 'src/Cutting/TreeSolidPreparation.cs', 'src/Cutting/WoodCapGeometry.cs', 'src/Slicing/SlicePrincipalFrame.cs', 'src/Slicing/SliceMeshPrecision.cs', 'src/Slicing/Planes/ISlicePlaneStrategy.cs', 'src/Slicing/Planes/SliceSweepSamples.cs', 'src/Slicing/Planes/LegacyContactPlaneStrategy.cs', 'src/Slicing/Planes/BladePlaneStrategies.cs', 'tests/StockSliceChecks.cs')]
     code, log = _run_managed_project(DEFAULT_SOURCE, 'StockSliceChecks', required,

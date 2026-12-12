@@ -89,7 +89,7 @@ if __name__ == '__main__':
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(list(fixtures(args.content.resolve()))))
     required = [DEFAULT_SOURCE / p for p in (
-        'src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs', 'src/Cutting/ClosedMeshPreparation.cs',
+        'src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs', 'src/Cutting/SliceTopology.cs', 'src/Cutting/SliceWork.cs', 'src/Cutting/ClosedMeshPreparation.cs',
         'src/Cutting/ContactSliceGeometry.cs', 'src/Cutting/ClutterSliceGeometry.cs',
         'src/Cutting/TreeSolidPreparation.cs', 'src/Cutting/WoodCapGeometry.cs',
         'src/Rendering/FragmentGlbWriter.cs', 'src/Rendering/FragmentAssetWriter.cs', 'src/Rendering/FragmentTopology.cs',

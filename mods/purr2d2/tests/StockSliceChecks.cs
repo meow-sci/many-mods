@@ -33,7 +33,7 @@ internal static class StockSliceChecks
             var cpu = SliceGeometryWork.Calculate(input, CancellationToken.None, _ => planMs = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
             CheckWorkerFragments(cpu, materials);
             Console.WriteLine($"PASS: {fixture.Name} worker pipeline; faceted={cpu.Faceted}, attempts={cpu.Attempts}, fallback={cpu.FacetFallback}; plan {planMs:F1} ms, complete {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} ms");
-            if (fixture.Name.Contains("FuelTank") || fixture.Name.EndsWith("HeightC", StringComparison.Ordinal))
+            if (fixture.Name.Contains("FuelTank") || fixture.Name.EndsWith("SetA3TripleA", StringComparison.Ordinal))
                 ContactSlice(input, fixture.Name);
             if (fixture.Name.EndsWith("LF1WHalfHB", StringComparison.Ordinal))
             {
@@ -45,7 +45,7 @@ internal static class StockSliceChecks
                 RepeatedTankSlices(input, fixture.Name);
                 FreshTankSeeds(input, fixture.Name);
             }
-            if (fixture.Name.Contains("ServiceModule") && fixture.Name.EndsWith("HeightB", StringComparison.Ordinal))
+            if (fixture.Name.Contains("ServiceModule") && fixture.Name.EndsWith("SetA2DoubleA", StringComparison.Ordinal))
             {
                 int completed = 0;
                 foreach (var asset in cpu.Fragments)
@@ -60,7 +60,7 @@ internal static class StockSliceChecks
                         throw new Exception("Merged service-module reload/recut lost closed-solid volume or mass");
                     completed++;
                 }
-                if (completed != 2) throw new Exception("Both exported HeightB halves must recut successfully");
+                if (completed != 2) throw new Exception("Both exported service-module halves must recut successfully");
                 Console.WriteLine($"PASS: {fixture.Name} merged XML/GLB reload preserved topology; {completed}/2 successful recuts");
             }
             if (!SliceShellBuilder.TryPrepare(groups, out var solids, out var reason))

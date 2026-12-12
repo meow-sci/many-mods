@@ -1,5 +1,7 @@
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
@@ -22,6 +24,20 @@ internal static class FragmentAssetWriter
     private static readonly SliceMaterialData CutSurface = new(CapMaterial, false);
     private static readonly SliceMaterialData WoodCutSurface = new(WoodCapMaterial, false);
     internal static bool IsCapMaterial(string? id) => id is CapMaterial or WoodCapMaterial;
+    // Solid provenance is the owning closed solid of each face, or -1 for foliage.
+    private sealed class SurfaceBuilder(SliceMaterialData material)
+    {
+        internal readonly SliceMaterialData Material = material;
+        internal int Count, Next;
+        internal SliceFace[] Faces = [];
+        internal readonly List<FragmentSolidRun> Runs = new();
+        internal void Add(in SliceFace face, int solid)
+        {
+            Faces[Next++] = face;
+            if (Runs.Count > 0 && Runs[^1].Solid == solid) Runs[^1] = Runs[^1] with { Triangles = Runs[^1].Triangles + 1 };
+            else Runs.Add(new(solid, 1));
+        }
+    }
     private readonly record struct SurfaceGroup(SliceMaterialData Material, SliceFace[] Faces, FragmentSolidRun[] SolidRuns)
     {
         internal bool Cap => IsCapMaterial(Material.Id);
@@ -35,7 +51,57 @@ internal static class FragmentAssetWriter
 
     internal static int CountRenderSurfaces(IEnumerable<SliceFace[]> solids, IReadOnlyDictionary<int, SliceMaterialData> materials,
         IEnumerable<SliceFace>? foliage = null, SliceCutKind cutKind = SliceCutKind.Metal)
-        => solids.SelectMany(s => s).Concat(foliage ?? []).Select(f => ResolveMaterial(f.Material, materials, cutKind)).Distinct().Count();
+    {
+        var indices = new HashSet<int>(); int last = int.MinValue;
+        foreach (var solid in solids)
+            foreach (ref readonly var face in solid.AsSpan())
+                if (face.Material != last) { last = face.Material; indices.Add(last); }
+        foreach (var face in foliage ?? []) indices.Add(face.Material);
+        return indices.Select(i => ResolveMaterial(i, materials, cutKind)).Distinct().Count();
+    }
+
+    /// <summary>Durable identity merges material aliases; faces keep their order within each surface.</summary>
+    private static SurfaceGroup[] GroupSurfaces(CpuFragment fragment, IReadOnlyDictionary<int, SliceMaterialData> materials, out bool mixedProvenance)
+    {
+        var builders = new Dictionary<SliceMaterialData, SurfaceBuilder>(); var byIndex = new Dictionary<int, SurfaceBuilder>();
+        mixedProvenance = false;
+        foreach (var solid in fragment.Solids) Count(solid, foliage: false, ref mixedProvenance);
+        Count(fragment.Foliage, foliage: true, ref mixedProvenance);
+        foreach (var builder in builders.Values) builder.Faces = new SliceFace[builder.Count];
+        for (int i = 0; i < fragment.Solids.Length; i++) Fill(fragment.Solids[i], i);
+        Fill(fragment.Foliage, -1);
+        return builders.Values.OrderBy(b => b.Material.Id, StringComparer.Ordinal).ThenBy(b => b.Material.Glass)
+            .Select(b => new SurfaceGroup(b.Material, b.Faces, b.Material.Foliage ? [] : b.Runs.ToArray())).ToArray();
+
+        void Count(SliceFace[] faces, bool foliage, ref bool mixed)
+        {
+            SurfaceBuilder? builder = null; int material = 0;
+            foreach (ref readonly var face in faces.AsSpan())
+            {
+                if (builder == null || face.Material != material)
+                {
+                    material = face.Material;
+                    if (!byIndex.TryGetValue(material, out builder))
+                    {
+                        var resolved = ResolveMaterial(material, materials, fragment.CutKind);
+                        if (!builders.TryGetValue(resolved, out builder)) builders.Add(resolved, builder = new(resolved));
+                        byIndex.Add(material, builder);
+                    }
+                    mixed |= builder.Material.Foliage != foliage;
+                }
+                builder.Count++;
+            }
+        }
+        void Fill(SliceFace[] faces, int solid)
+        {
+            SurfaceBuilder? builder = null; int material = 0;
+            foreach (ref readonly var face in faces.AsSpan())
+            {
+                if (builder == null || face.Material != material) { material = face.Material; builder = byIndex[material]; }
+                builder.Add(in face, solid);
+            }
+        }
+    }
 
     private static SliceMaterialData ResolveMaterial(int index, IReadOnlyDictionary<int, SliceMaterialData> materials,
         SliceCutKind cutKind = SliceCutKind.Metal)
@@ -58,16 +124,8 @@ internal static class FragmentAssetWriter
         // Closed-solid boundaries belong to the geometry/recutting pipeline, not the
         // renderer. Concatenate faces without welding or changing their attributes.
         // Durable identity merges aliases while keeping opaque and glass passes apart.
-        var transformed = fragment.Solids.SelectMany(s => s).ToArray();
-        var surfaces = fragment.Solids.SelectMany((solid, i) => solid.Select(face => (Solid: i, Face: face)))
-            .Concat(fragment.Foliage.Select(face => (Solid: -1, Face: face)))
-            .GroupBy(f => ResolveMaterial(f.Face.Material, materials, fragment.CutKind))
-            .OrderBy(g => g.Key.Id, StringComparer.Ordinal).ThenBy(g => g.Key.Glass)
-            .Select(g => new SurfaceGroup(g.Key, g.Select(f => f.Face).ToArray(),
-                g.Key.Foliage ? [] : CountSolidRuns(g.Select(f => f.Solid)))).ToArray();
-        if (surfaces.Any(s => s.Foliage && (s.Cap || s.Material.Glass))
-            || fragment.Foliage.Any(f => !ResolveMaterial(f.Material, materials, fragment.CutKind).Foliage)
-            || fragment.Solids.SelectMany(s => s).Any(f => ResolveMaterial(f.Material, materials, fragment.CutKind).Foliage))
+        var surfaces = GroupSurfaces(fragment, materials, out bool mixedProvenance);
+        if (mixedProvenance || surfaces.Any(s => s.Foliage && (s.Cap || s.Material.Glass)))
             throw new InvalidDataException("Fragment closed solids and visual foliage have mixed surface provenance.");
         if (surfaces.Length > SliceResourceLimits.MaximumRenderSurfaces)
             throw new InvalidDataException($"Fragment surface count exceeds the export budget ({surfaces.Length:N0} / {SliceResourceLimits.MaximumRenderSurfaces:N0}).");
@@ -75,15 +133,29 @@ internal static class FragmentAssetWriter
         if (!geometry.AllowsFragment(fragment.Solids.Length, renderedTriangles))
             throw new InvalidDataException($"Fragment render geometry exceeds the export budget ({geometry.FragmentUsage(fragment.Solids.Length, renderedTriangles)}). {SliceGeometryBudget.SettingsHint}");
         cancel.ThrowIfCancellationRequested();
-        var collider = SliceColliderGeometry.Build(transformed, cancel);
-        var picker = fragment.Foliage.Length == 0 ? transformed : transformed.Concat(fragment.Foliage).ToArray();
+        // Closed faces, then foliage: the complete picking mesh.
+        var picker = fragment.Faces ?? PlaneSlicer.Join(fragment.Foliage.Length == 0 ? fragment.Solids : [.. fragment.Solids, fragment.Foliage], triangles);
+        var pickerPoints = fragment.Points ?? SlicePoints.FirstSeen(picker);
+        var collider = fragment.Foliage.Length == 0 ? SliceColliderGeometry.Build(pickerPoints, cancel)
+            : SliceColliderGeometry.Build(picker[..^fragment.Foliage.Length], cancel);
+        // Every export below starts from the same eight native floats per vertex.
+        var uploadBytes = new byte[surfaces.Length][];
+        for (int i = 0; i < uploadBytes.Length; i++)
+        {
+            cancel.ThrowIfCancellationRequested();
+            var faces = surfaces[i].RenderFaces; int vertexBytes = checked(faces.Length * 3 * 32);
+            uploadBytes[i] = new byte[checked(vertexBytes + faces.Length * 3 * 4)];
+            FragmentGlbWriter.Interleave(faces, MemoryMarshal.Cast<byte, float>(uploadBytes[i].AsSpan(0, vertexBytes)));
+        }
+        var pickerFloats = FragmentGlbWriter.Interleave(picker); var colliderFloats = FragmentGlbWriter.Interleave(collider);
         var inertia = fragment.Frame.PrincipalSpecificInertia;
         string id;
         using (var hash = new IdentityHash(cancel, fragment.Foliage.Length != 0, fragment.CutKind))
         {
             hash.Int32(surfaces.Length);
-            foreach (var surface in surfaces)
+            for (int i = 0; i < surfaces.Length; i++)
             {
+                var surface = surfaces[i];
                 hash.Text(surface.Material.Id);
                 hash.Int32(surface.Material.Glass ? 1 : 0);
                 hash.Int32(unchecked((int)surface.Material.ClutterColor));
@@ -94,7 +166,8 @@ internal static class FragmentAssetWriter
                     hash.Int32(surface.Material.DoubleSided ? 1 : 0);
                     hash.Int32(surface.Material.KeepBackfaceNormals ? 1 : 0);
                 }
-                hash.Geometry(surface.Faces);
+                // Render-only reversed faces follow the canonical ones, which alone are identity.
+                hash.Geometry(surface.Faces, MemoryMarshal.Cast<byte, float>(uploadBytes[i].AsSpan(0, surface.Faces.Length * 3 * 32)));
                 // Batched triangles can represent independent touching solids or
                 // one shell. Persisted recutting provenance is part of identity.
                 hash.Int32(surface.SolidRuns.Length);
@@ -102,57 +175,49 @@ internal static class FragmentAssetWriter
             }
             // Picker order also determines its compact indices and first attributes
             // at shared positions. Include both exported non-render meshes.
-            hash.Geometry(picker);
-            hash.Geometry(collider);
+            hash.Geometry(picker, pickerFloats);
+            hash.Geometry(collider, colliderFloats);
             id = Prefix + hash.Complete(fragment.MassKg, inertia);
         }
         // _s now indexes render surfaces. Retain this marker and _cap suffix so old
         // saved fragments and every cap group share the existing heat-owner lookup.
-        var groups = surfaces.Select((s, i) => new FragmentGlbWriter.Group($"{id}_s{i}"
+        var names = surfaces.Select((s, i) => $"{id}_s{i}"
             + (s.Cap ? "_cap" : (s.Foliage ? "_fol" : "")
-                + ClutterSurfaceTint.MeshSuffix(s.Material.ClutterColor, s.Material.ClutterLuminosity) + "_m" + i),
-                s.Cap ? -1 : i, s.RenderFaces)).ToList();
-        // Full visual picking mesh, plus a compact collider with exactly the same enclosing hull.
-        groups.Add(new(id + "_hull", int.MinValue, picker));
-        groups.Add(new(id + "_collision", int.MinValue, collider));
-        var uploads = new CpuMeshUpload[surfaces.Length];
+                + ClutterSurfaceTint.MeshSuffix(s.Material.ClutterColor, s.Material.ClutterLuminosity) + "_m" + i)).ToList();
+        var uploads = new CpuMeshUpload[surfaces.Length]; var meshes = new List<FragmentGlbWriter.Mesh>(surfaces.Length + 2);
         for (int i = 0; i < uploads.Length; i++)
         {
             cancel.ThrowIfCancellationRequested();
-            var faces = groups[i].Faces;
-            int vertexBytes = checked(faces.Length * 3 * 32), indexBytes = checked(faces.Length * 3 * 4);
-            var bytes = new byte[vertexBytes + indexBytes];
-            int offset = 0, index = 0;
-            foreach (var face in faces) { Vertex(face.A); Vertex(face.B); Vertex(face.C); }
-            uploads[i] = new(groups[i].Name, vertexBytes, indexBytes, bytes);
-            void Vertex(SliceVertex vertex)
-            {
-                Scalar(vertex.Position.X); Scalar(vertex.Position.Y); Scalar(vertex.Position.Z);
-                Scalar(vertex.Normal.X); Scalar(vertex.Normal.Y); Scalar(vertex.Normal.Z); Scalar(vertex.U); Scalar(vertex.V);
-                BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(vertexBytes + index * 4), index++);
-            }
-            void Scalar(double value)
-            { BinaryPrimitives.WriteSingleLittleEndian(bytes.AsSpan(offset), (float)value); offset += 4; }
+            var bytes = uploadBytes[i]; int vertexBytes = bytes.Length / 36 * 32, indexBytes = bytes.Length - vertexBytes;
+            var indices = FragmentGlbWriter.Sequence(indexBytes / 4);
+            MemoryMarshal.AsBytes(indices.AsSpan()).CopyTo(bytes.AsSpan(vertexBytes));
+            uploads[i] = new(names[i], vertexBytes, indexBytes, bytes);
+            meshes.Add(new(names[i], new UploadFloats(bytes, vertexBytes / 4).Memory, indices));
         }
+        // Full visual picking mesh, plus a compact collider with exactly the same enclosing hull.
+        names.Add(id + "_hull"); names.Add(id + "_collision");
+        meshes.Add(FragmentGlbWriter.Compact(names[^2], pickerFloats, pickerPoints));
+        meshes.Add(FragmentGlbWriter.Compact(names[^1], colliderFloats, SlicePoints.FirstSeen(collider)));
         var sparks = new List<SliceSpark>();
-        var caps = fragment.Piece.Faces.Where(f => f.Material == -1).ToArray();
-        int stride = Math.Max(1, caps.Length / 24);
-        for (int i = 0; i < caps.Length && sparks.Count < 24; i += stride)
+        var caps = new List<int>();
+        for (int i = 0; i < fragment.Piece.Faces.Length; i++) if (fragment.Piece.Faces[i].Material == -1) caps.Add(i);
+        int stride = Math.Max(1, caps.Count / 24);
+        for (int i = 0; i < caps.Count && sparks.Count < 24; i += stride)
         {
-            var f = caps[i]; var center = (f.A.Position + f.B.Position + f.C.Position) / 3;
+            var f = fragment.Piece.Faces[caps[i]]; var center = (f.A.Position + f.B.Position + f.C.Position) / 3;
             var point = double3.Transform(new(center.X, center.Y, center.Z), fragment.Frame.SourceToFragment);
             var normal = double3.TransformNormal(new(f.A.Normal.X, f.A.Normal.Y, f.A.Normal.Z), fragment.Frame.SourceToFragment);
             sparks.Add(new(point, normal));
         }
-        var xml = AssetXml(id, "Generated/Slices/" + id + ".glb", groups, surfaces, fragment.MassKg, inertia, fragment.CutKind);
+        var xml = AssetXml(id, "Generated/Slices/" + id + ".glb", names, surfaces, fragment.MassKg, inertia, fragment.CutKind);
         // Cancellation between expensive serialization stages bounds abandoned work.
         cancel.ThrowIfCancellationRequested();
-        var glb = FragmentGlbWriter.Write(groups, geometry);
-        return new(id, glb, Encoding.UTF8.GetBytes(xml.ToString()), uploads, groups.Select(g => g.Name).ToArray(),
+        var glb = FragmentGlbWriter.Write(meshes, geometry);
+        return new(id, glb, Encoding.UTF8.GetBytes(xml.ToString()), uploads, names.ToArray(),
             fragment.Frame, fragment.Extents, fragment.MassKg, fragment.Piece.PositiveSide, sparks.ToArray());
     }
 
-    private static XDocument AssetXml(string id, string glbPath, IReadOnlyList<FragmentGlbWriter.Group> groups,
+    private static XDocument AssetXml(string id, string glbPath, IReadOnlyList<string> names,
         IReadOnlyList<SurfaceGroup> surfaces, float mass, double3 inertia, SliceCutKind cutKind)
     {
         var part = new XElement("Part", new XAttribute("Id", id), new XAttribute("DisplayName", "Sliced fragment"));
@@ -164,10 +229,10 @@ internal static class FragmentAssetWriter
                 new XElement("Mesh", new XAttribute("Id", id + "_hull"))));
         for (int i = 0; i < surfaces.Count; i++)
         {
-            var group = groups[i];
+            var name = names[i];
             var material = surfaces[i].Material;
-            var model = new XElement(material.Glass ? "PartModelGlass" : "PartModel", new XAttribute("Id", group.Name + "_model"),
-                new XElement("Mesh", new XAttribute("Id", group.Name)),
+            var model = new XElement(material.Glass ? "PartModelGlass" : "PartModel", new XAttribute("Id", name + "_model"),
+                new XElement("Mesh", new XAttribute("Id", name)),
                 new XElement("Material", new XAttribute("Id", material.Id)),
                 // Native part shadows are vertex-only and cannot alpha-test leaf
                 // cards. Keep wood/cap shadows without casting opaque rectangles.
@@ -185,9 +250,9 @@ internal static class FragmentAssetWriter
             new XElement("MassSpecificInertia", new XAttribute("Ixx", F(inertia.X)),
                 new XAttribute("Iyy", F(inertia.Y)), new XAttribute("Izz", F(inertia.Z)))));
         var topology = new FragmentTopology(surfaces.SelectMany(s => s.SolidRuns).Max(r => r.Solid) + 1,
-            surfaces.Select((s, i) => (Name: groups[i].Name, s.SolidRuns, s.Foliage)).Where(s => !s.Foliage)
+            surfaces.Select((s, i) => (Name: names[i], s.SolidRuns, s.Foliage)).Where(s => !s.Foliage)
                 .ToDictionary(s => s.Name, s => s.SolidRuns, StringComparer.Ordinal),
-            surfaces.Select((s, i) => (Name: groups[i].Name, Surface: s)).Where(s => s.Surface.Foliage)
+            surfaces.Select((s, i) => (Name: names[i], Surface: s)).Where(s => s.Surface.Foliage)
                 .ToDictionary(s => s.Name, s => new FragmentFoliageRun(s.Surface.Faces.Length,
                     s.Surface.Material.DoubleSided, s.Surface.Material.KeepBackfaceNormals), StringComparer.Ordinal), cutKind);
         return new XDocument(new XElement("Assets", new XElement("MeshAtlas", new XAttribute("Id", id + "_atlas"),
@@ -196,16 +261,13 @@ internal static class FragmentAssetWriter
 
     private static string F(double number) => number.ToString("R", CultureInfo.InvariantCulture);
 
-    private static FragmentSolidRun[] CountSolidRuns(IEnumerable<int> solids)
+    /// <summary>Views the vertex block of an upload as floats without copying it.</summary>
+    private sealed class UploadFloats(byte[] bytes, int count) : MemoryManager<float>
     {
-        var runs = new List<FragmentSolidRun>();
-        foreach (int solid in solids)
-        {
-            if (runs.Count > 0 && runs[^1].Solid == solid)
-                runs[^1] = runs[^1] with { Triangles = runs[^1].Triangles + 1 };
-            else runs.Add(new(solid, 1));
-        }
-        return runs.ToArray();
+        public override Span<float> GetSpan() => MemoryMarshal.Cast<byte, float>(bytes.AsSpan())[..count];
+        public override MemoryHandle Pin(int elementIndex = 0) => throw new NotSupportedException();
+        public override void Unpin() { }
+        protected override void Dispose(bool disposing) { }
     }
 
     /// <summary>Versioned, length-delimited little-endian content stream, without a discarded GLB.</summary>
@@ -251,30 +313,28 @@ internal static class FragmentAssetWriter
             } while (!complete);
         }
 
-        internal void Geometry(SliceFace[] faces)
+        /// <summary>The faces' exported floats: position, normal and UV of each corner, little-endian.</summary>
+        internal void Geometry(SliceFace[] faces, ReadOnlySpan<float> floats)
         {
             _cancel.ThrowIfCancellationRequested();
             Int32(faces.Length);
-            foreach (var face in faces) { Vertex(face.A); Vertex(face.B); Vertex(face.C); }
-        }
-
-        private void Vertex(SliceVertex vertex)
-        {
-            Single(vertex.Position.X, position: true); Single(vertex.Position.Y, position: true); Single(vertex.Position.Z, position: true);
-            Single(vertex.Normal.X); Single(vertex.Normal.Y); Single(vertex.Normal.Z); Single(vertex.U); Single(vertex.V);
-        }
-
-        private void Single(double value, bool position = false)
-        {
-            float exported = (float)value;
-            if (!float.IsFinite(exported)) throw new InvalidDataException("Fragment vertices contain non-finite float attributes.");
+            foreach (float value in floats)
+                if (!float.IsFinite(value)) throw new InvalidDataException("Fragment vertices contain non-finite float attributes.");
             // SliceMeshPrecision prepares positions at float32 before export. This
             // invariant makes exact CutPoint deduplication in the picker a function
             // of the same values hashed here, including its first-vertex ordering.
-            if (position && value != exported)
-                throw new InvalidDataException("Fragment positions must be prepared at float32 precision.");
+            foreach (ref readonly var face in faces.AsSpan())
+                if (!Exact(face.A.Position) || !Exact(face.B.Position) || !Exact(face.C.Position))
+                    throw new InvalidDataException("Fragment positions must be prepared at float32 precision.");
+            Flush();
+            _hash.AppendData(MemoryMarshal.AsBytes(floats));
+            static bool Exact(CutPoint p) => p.X == (float)p.X && p.Y == (float)p.Y && p.Z == (float)p.Z;
+        }
+
+        private void Single(float value)
+        {
             Ensure(sizeof(float));
-            BinaryPrimitives.WriteSingleLittleEndian(_buffer.AsSpan(_used), exported);
+            BinaryPrimitives.WriteSingleLittleEndian(_buffer.AsSpan(_used), value);
             _used += sizeof(float);
         }
 

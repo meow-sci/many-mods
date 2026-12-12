@@ -9,12 +9,17 @@ internal static class SliceColliderGeometry
 {
     // Cook the expensive hull search on a private worker-owned pool. Persist only hull
     // vertices/faces so native lazy collider creation has hundreds, not 65,536 points.
-    internal static SliceFace[] Build(SliceFace[] faces, CancellationToken cancel)
+    internal static SliceFace[] Build(SliceFace[] faces, CancellationToken cancel) => Build(SlicePoints.FirstSeen(faces), cancel);
+
+    internal static SliceFace[] Build(SlicePoints unique, CancellationToken cancel)
     {
         cancel.ThrowIfCancellationRequested();
-        var unique = new HashSet<CutPoint>();
-        foreach (var f in faces) { unique.Add(f.A.Position); unique.Add(f.B.Position); unique.Add(f.C.Position); }
-        var points = unique.Select(p => new Vector3((float)p.X, (float)p.Y, (float)p.Z)).ToArray();
+        var points = new Vector3[unique.Count];
+        for (int i = 0; i < points.Length; i++)
+        {
+            var p = unique.Points[i];
+            points[i] = new((float)p.X, (float)p.Y, (float)p.Z);
+        }
         using var pool = new BufferPool();
         ConvexHullHelper.ComputeHull(points, pool, out var hull);
         try

@@ -8,7 +8,7 @@ from validate import DEFAULT_SOURCE, _run_managed_project
 if __name__ == '__main__':
     base = [DEFAULT_SOURCE / path for path in (
         'src/Cutting/PartSliceTargeting.cs', 'src/Cutting/PartSliceTargeting.Selection.cs',
-        'src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs',
+        'src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs', 'src/Cutting/SliceTopology.cs', 'src/Cutting/SliceWork.cs',
         'src/Cutting/ClosedMeshPreparation.cs', 'src/Cutting/AssistedSliceGeometry.cs',
         'src/Cutting/ContactSliceGeometry.cs', 'tests/contact/GameStubs.cs',
         'src/Rendering/ManualContactProbe.cs', 'src/Cutting/BladeSweep.cs',

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Purr2D2.Core;
 
 namespace Purr2D2.Cutting;
@@ -11,177 +12,193 @@ namespace Purr2D2.Cutting;
 internal static class SliceShellBuilder
 {
     internal const double WallThickness = .004;
-    private readonly record struct Edge(int A, int B)
-    {
-        internal static Edge Of(int a, int b) => a < b ? new(a, b) : new(b, a);
-    }
 
     internal static bool TryPrepare(IReadOnlyList<SliceFace[]> groups, out SliceFace[][] solids, out string reason, CancellationToken cancellation = default,
         bool generatedClosedGeometry = false, SliceGeometryBudget? geometry = null)
+        => TryPrepare(groups, out solids, out _, out reason, cancellation, generatedClosedGeometry, geometry);
+
+    /// <summary>Also returns the audit that accepted each prepared solid, so cutting does not repeat it.</summary>
+    internal static bool TryPrepare(IReadOnlyList<SliceFace[]> groups, out SliceFace[][] solids, out PlaneSlicer.SliceAudit[] audits, out string reason,
+        CancellationToken cancellation = default, bool generatedClosedGeometry = false, SliceGeometryBudget? geometry = null)
     {
         geometry ??= SliceGeometryBudget.Current;
-        var result = new List<SliceFace[]>();
-        solids = [];
-        long triangles = 0;
-        int solidCount = 0;
-        if (!geometry.AllowsSource(groups.Count, groups.Sum(g => (long)g.Length)))
-        { reason = $"Source hull exceeds the shell geometry budget ({geometry.SourceUsage(groups.Count, groups.Sum(g => (long)g.Length))}). {SliceGeometryBudget.SettingsHint}"; return false; }
-        foreach (var group in groups)
+        solids = []; audits = [];
+        long sourceTriangles = groups.Sum(g => (long)g.Length);
+        if (!geometry.AllowsSource(groups.Count, sourceTriangles))
+        { reason = $"Source hull exceeds the shell geometry budget ({geometry.SourceUsage(groups.Count, sourceTriangles)}). {SliceGeometryBudget.SettingsHint}"; return false; }
+        var prepared = new Prepared[groups.Count]; int firstFailure = int.MaxValue;
+        SliceWork.For(groups.Count, sourceTriangles, cancellation, i =>
         {
-            cancellation.ThrowIfCancellationRequested();
-            if (PlaneSlicer.TryAuditSolids(group, out _, out int count, out _, geometry))
+            if (i > Volatile.Read(ref firstFailure)) return; // The first refusal in order is the one reported.
+            prepared[i] = PrepareOne(groups[i], i, generatedClosedGeometry, geometry, cancellation);
+            if (prepared[i].Failure != null) SliceWork.Lower(ref firstFailure, i);
+        });
+        var result = new List<SliceFace[]>(); var accepted = new List<PlaneSlicer.SliceAudit>();
+        long triangles = 0; int solidCount = 0;
+        foreach (var group in prepared)
+        {
+            foreach (var (faces, audit) in group.Solids)
             {
-                if (!Append(group, count, result, ref solidCount, ref triangles, geometry, out reason)) return false;
+                result.Add(faces); accepted.Add(audit); triangles += faces.Length; solidCount += audit.SolidCount;
+                if (geometry.AllowsSource(solidCount, triangles)) continue;
+                reason = $"Prepared hull exceeds the shell geometry budget ({geometry.SourceUsage(solidCount, triangles)}). {SliceGeometryBudget.SettingsHint}";
+                return false;
             }
-            else if (generatedClosedGeometry)
-            {
-                if (!ClosedMeshPreparation.TryNormalize(group, out var repaired, out reason, cancellation, geometry: geometry))
-                { reason = $"Generated solid {result.Count} cannot be repaired as closed geometry: " + reason; return false; }
-                if (!PlaneSlicer.TryAuditSolids(repaired, out _, out count, out reason, geometry)
-                    || !Append(repaired, count, result, ref solidCount, ref triangles, geometry, out reason)) return false;
-            }
-            else if (!PrepareGroup(group, result, ref solidCount, ref triangles, geometry, cancellation, out reason))
-            { reason = $"Hull group {groups.ToList().IndexOf(group)} ({group.Length} triangles): " + reason; return false; }
+            if (group.Failure is { } failure) { reason = failure; return false; }
         }
-        solids = result.ToArray(); reason = "";
+        solids = result.ToArray(); audits = accepted.ToArray(); reason = "";
         return solids.Length > 0;
     }
 
-    private static bool Append(SliceFace[] solid, int count, List<SliceFace[]> output, ref int solidCount, ref long triangles,
-        SliceGeometryBudget geometry, out string reason)
+    private readonly record struct Prepared(List<(SliceFace[] Faces, PlaneSlicer.SliceAudit Audit)> Solids, string? Failure);
+
+    private static Prepared PrepareOne(SliceFace[] group, int index, bool generatedClosedGeometry, SliceGeometryBudget geometry, CancellationToken cancellation)
     {
-        output.Add(solid); triangles += solid.Length; solidCount += count;
-        reason = "";
-        if (geometry.AllowsSource(solidCount, triangles)) return true;
-        reason = $"Prepared hull exceeds the shell geometry budget ({geometry.SourceUsage(solidCount, triangles)}). {SliceGeometryBudget.SettingsHint}";
-        return false;
+        var output = new List<(SliceFace[], PlaneSlicer.SliceAudit)>();
+        var audit = PlaneSlicer.Audit(group, geometry);
+        if (audit.Failure == null) { output.Add((group, audit)); return new(output, null); }
+        if (generatedClosedGeometry)
+        {
+            if (!ClosedMeshPreparation.TryNormalize(group, out var repaired, out var repairedAudit, out var failure, cancellation, geometry: geometry))
+                return new(output, $"Generated solid {index} cannot be repaired as closed geometry: " + failure);
+            output.Add((repaired, repairedAudit!)); return new(output, null);
+        }
+        return PrepareGroup(group, output, geometry, cancellation, out var reason) ? new(output, null)
+            : new(output, $"Hull group {index} ({group.Length} triangles): " + reason);
     }
 
-    private static bool PrepareGroup(SliceFace[] source, List<SliceFace[]> output, ref int solidCount, ref long triangles,
+    private static bool PrepareGroup(SliceFace[] source, List<(SliceFace[], PlaneSlicer.SliceAudit)> output,
         SliceGeometryBudget geometry, CancellationToken cancellation, out string reason)
     {
         reason = "";
-        var positions = new List<CutPoint>();
-        var bins = new Dictionary<(long, long, long), List<int>>();
-        // Native meshes are float32. Rejoin duplicated seam vertices within ten microns.
-        const double weld = .00001;
-        int Index(CutPoint p)
-        {
-            var key = ((long)Math.Floor(p.X / weld), (long)Math.Floor(p.Y / weld), (long)Math.Floor(p.Z / weld));
-            for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++)
-                if (bins.TryGetValue((key.Item1 + x, key.Item2 + y, key.Item3 + z), out var candidates))
-                    foreach (int i in candidates) if ((positions[i] - p).LengthSquared <= weld * weld) return i;
-            int index = positions.Count; positions.Add(p);
-            if (!bins.TryGetValue(key, out var bucket)) bins[key] = bucket = new();
-            bucket.Add(index); return index;
-        }
-        var faces = new List<SliceFace>();
-        var vertices = new List<int[]>();
-        var duplicates = new HashSet<(int, int, int)>();
-        foreach (var face in source)
-        {
+        foreach (ref readonly var face in source.AsSpan())
             if (!face.A.Position.Finite || !face.B.Position.Finite || !face.C.Position.Finite)
             { reason = "Hull contains nonfinite vertices."; return false; }
-            int a = Index(face.A.Position), b = Index(face.B.Position), c = Index(face.C.Position);
-            if (a == b || a == c || b == c) continue;
-            var sorted = new[] { a, b, c }; Array.Sort(sorted);
-            if (!duplicates.Add((sorted[0], sorted[1], sorted[2]))) continue;
-            if (CutPoint.Cross(positions[b] - positions[a], positions[c] - positions[a]).LengthSquared < 1e-18) continue;
-            faces.Add(new(face.A with { Position = positions[a] }, face.B with { Position = positions[b] },
-                face.C with { Position = positions[c] }, face.Material));
-            vertices.Add([a, b, c]);
-        }
-        if (faces.Count == 0) return true; // Degenerate decorative faces contribute no surface.
-        var edges = new Dictionary<Edge, List<(int Face, bool Forward)>>();
-        for (int f = 0; f < faces.Count; f++)
-            for (int j = 0; j < 3; j++)
+        // Native meshes are float32. Rejoin duplicated seam vertices within ten microns.
+        const double weld = .00001;
+        var points = SlicePoints.FirstSeen(source);
+        var crowded = SliceWeld.Crowded(points.Points.AsSpan(0, points.Count), weld);
+        var positions = new List<CutPoint>(points.Count); var known = new int[points.Count]; // One-based ids.
+        var neighborhood = new SliceWeld(weld); var neighborhoodIds = new List<int>();
+        int Index(int corner)
+        {
+            int point = points.Corners[corner];
+            if (crowded != null && crowded[point])
             {
-                int a = vertices[f][j], b = vertices[f][(j + 1) % 3];
-                var edge = Edge.Of(a, b);
-                if (!edges.TryGetValue(edge, out var list)) edges.Add(edge, list = new());
-                list.Add((f, a < b));
+                int before = neighborhood.Count, local = neighborhood.Add(points.Points[point]);
+                if (local < before) return neighborhoodIds[local];
+                neighborhoodIds.Add(positions.Count);
             }
-        var visited = new bool[faces.Count]; var reversed = new bool[faces.Count];
-        for (int seed = 0; seed < faces.Count; seed++)
+            else if (known[point] != 0) return known[point] - 1;
+            positions.Add(points.Points[point]); known[point] = positions.Count;
+            return positions.Count - 1;
+        }
+        var kept = new List<int>(source.Length); var ids = new List<int>(source.Length * 3); var normals = new List<CutPoint>(source.Length);
+        var duplicates = new HashSet<(int, int, int)>(source.Length);
+        for (int f = 0; f < source.Length; f++)
+        {
+            int a = Index(f * 3), b = Index(f * 3 + 1), c = Index(f * 3 + 2);
+            if (a == b || a == c || b == c) continue;
+            if (!duplicates.Add(SliceManifold.Sorted(a, b, c))) continue;
+            var cross = CutPoint.Cross(positions[b] - positions[a], positions[c] - positions[a]);
+            if (cross.LengthSquared < 1e-18) continue;
+            kept.Add(f); ids.Add(a); ids.Add(b); ids.Add(c); normals.Add(cross.Normalized);
+        }
+        if (kept.Count == 0) return true; // Degenerate decorative faces contribute no surface.
+        var corners = CollectionsMarshal.AsSpan(ids);
+        var faceEdges = SliceManifold.Edges(corners, positions.Count, out var edges);
+        var visited = new bool[kept.Count]; var reversed = new bool[kept.Count];
+        var component = new List<int>();
+        for (int seed = 0; seed < kept.Count; seed++)
         {
             cancellation.ThrowIfCancellationRequested();
             if (visited[seed]) continue;
-            var component = new List<int>(); var pending = new Queue<int>();
-            visited[seed] = true; pending.Enqueue(seed);
-            while (pending.TryDequeue(out int current))
+            component.Clear(); component.Add(seed); visited[seed] = true;
+            for (int next = 0; next < component.Count; next++)
             {
-                component.Add(current);
+                int current = component[next];
                 for (int j = 0; j < 3; j++)
                 {
-                    int a = vertices[current][j], b = vertices[current][(j + 1) % 3];
-                    var links = edges[Edge.Of(a, b)];
-                    if (links.Count != 2) continue;
-                    var other = links.First(x => x.Face != current);
+                    ref readonly var edge = ref edges[faceEdges[current * 3 + j]];
+                    if (edge.Count != 2) continue;
+                    bool first = edge.First != current;
+                    int other = first ? edge.First : edge.Second; bool otherForward = first ? edge.FirstForward : edge.SecondForward;
                     // Treat a folded sheet's sharp corners as separate backed
                     // panels. Averaging opposed normals can collapse the backing
                     // at a crease and produce a non-manifold vertical edge.
-                    CutPoint Normal(int index) => CutPoint.Cross(faces[index].B.Position - faces[index].A.Position,
-                        faces[index].C.Position - faces[index].A.Position).Normalized;
-                    if (Math.Abs(CutPoint.Dot(Normal(current), Normal(other.Face))) < .3
-                        || CutPoint.Dot(Normal(current), Normal(other.Face)) < -.8) continue;
-                    bool flip = reversed[current] ^ ((a < b) == other.Forward);
-                    if (visited[other.Face])
+                    double facing = CutPoint.Dot(normals[current], normals[other]);
+                    if (Math.Abs(facing) < .3 || facing < -.8) continue;
+                    bool flip = reversed[current] ^ (corners[current * 3 + j] < corners[current * 3 + (j + 1) % 3] == otherForward);
+                    if (visited[other])
                     {
-                        if (reversed[other.Face] != flip)
+                        if (reversed[other] != flip)
                         { reason = "Hull sheet has inconsistent winding that cannot be repaired."; return false; }
                     }
-                    else { visited[other.Face] = true; reversed[other.Face] = flip; pending.Enqueue(other.Face); }
+                    else { visited[other] = true; reversed[other] = flip; component.Add(other); }
                 }
             }
-            var patch = component.Select(i => reversed[i] ? Reverse(faces[i]) : faces[i]).ToArray();
+            var patch = new SliceFace[component.Count];
+            for (int i = 0; i < patch.Length; i++)
+            {
+                int f = component[i]; ref readonly var face = ref source[kept[f]];
+                var welded = new SliceFace(face.A with { Position = positions[ids[f * 3]] }, face.B with { Position = positions[ids[f * 3 + 1]] },
+                    face.C with { Position = positions[ids[f * 3 + 2]] }, face.Material);
+                patch[i] = reversed[f] ? Reverse(welded) : welded;
+            }
             // A closed authored island can be inside an otherwise open mesh.
-            if (patch.Sum(f => CutPoint.Dot(f.A.Position, CutPoint.Cross(f.B.Position, f.C.Position))) < 0)
-                patch = patch.Select(Reverse).ToArray();
-            if (PlaneSlicer.TryAudit(patch, out _, geometry))
-            {
-                if (!Append(patch, 1, output, ref solidCount, ref triangles, geometry, out reason)) return false;
-                continue;
-            }
+            double signedVolume = 0;
+            foreach (ref readonly var f in patch.AsSpan()) signedVolume += CutPoint.Dot(f.A.Position, CutPoint.Cross(f.B.Position, f.C.Position));
+            var island = signedVolume < 0 ? Array.ConvertAll(patch, Reverse) : patch;
+            var islandAudit = PlaneSlicer.Audit(island, geometry);
+            if (islandAudit.Failure == null) { output.Add((island, islandAudit)); continue; }
             // Do not use a closed volume's signed-volume heuristic for open panels.
-            patch = component.Select(i => reversed[i] ? Reverse(faces[i]) : faces[i]).ToArray();
-            patch = SeparatePinchedVertices(patch);
-            var normals = new Dictionary<CutPoint, CutPoint>();
-            var boundary = new Dictionary<(CutPoint, CutPoint), (SliceVertex A, SliceVertex B, int Material)>();
-            foreach (var face in patch)
-            {
-                var normal = CutPoint.Cross(face.B.Position - face.A.Position, face.C.Position - face.A.Position).Normalized;
-                foreach (var v in new[] { face.A, face.B, face.C })
-                    normals[v.Position] = normals.GetValueOrDefault(v.Position) + normal;
-                AddEdge(face.A, face.B, face.Material); AddEdge(face.B, face.C, face.Material); AddEdge(face.C, face.A, face.Material);
-            }
-            void AddEdge(SliceVertex a, SliceVertex b, int material)
-            {
-                if (!boundary.Remove((b.Position, a.Position))) boundary[(a.Position, b.Position)] = (a, b, material);
-            }
-            SliceVertex Inner(SliceVertex v) => v with
-            {
-                Position = v.Position - normals[v.Position].Normalized * WallThickness,
-                Normal = v.Normal * -1
-            };
-            var shell = new List<SliceFace>(patch.Length * 2 + boundary.Count * 2);
-            foreach (var face in patch)
-            {
-                shell.Add(face);
-                shell.Add(new(Inner(face.C), Inner(face.B), Inner(face.A), face.Material));
-            }
-            foreach (var (a, b, material) in boundary.Values)
-            {
-                var ia = Inner(a); var ib = Inner(b);
-                var normal = CutPoint.Cross(ia.Position - a.Position, b.Position - a.Position).Normalized;
-                shell.Add(new(a with { Normal = normal }, ia with { Normal = normal }, b with { Normal = normal }, material));
-                shell.Add(new(b with { Normal = normal }, ia with { Normal = normal }, ib with { Normal = normal }, material));
-            }
-            var prepared = shell.ToArray();
-            if (!PlaneSlicer.TryAudit(prepared, out string failure, geometry))
-            { reason = $"Could not close an authored hull panel ({patch.Length} triangles, {boundary.Count} border edges): " + failure; return false; }
-            if (!Append(prepared, 1, output, ref solidCount, ref triangles, geometry, out reason)) return false;
+            var prepared = Back(SeparatePinchedVertices(patch), out int borders);
+            var audit = PlaneSlicer.Audit(prepared, geometry);
+            if (audit.Failure != null)
+            { reason = $"Could not close an authored hull panel ({patch.Length} triangles, {borders} border edges): " + audit.Failure; return false; }
+            output.Add((prepared, audit));
         }
         return true;
+    }
+
+    /// <summary>The panel, an offset reversed copy, and a wall along every border edge.</summary>
+    private static SliceFace[] Back(SliceFace[] patch, out int borders)
+    {
+        var points = SlicePoints.FirstSeen(patch); var corners = points.Corners;
+        var inward = new CutPoint[points.Count];
+        // An interior edge is removed by its opposite twin; what remains is the border, in a repeatable order.
+        var boundary = new Dictionary<long, int>();
+        for (int i = 0; i < patch.Length; i++)
+        {
+            ref readonly var face = ref patch[i];
+            var normal = CutPoint.Cross(face.B.Position - face.A.Position, face.C.Position - face.A.Position).Normalized;
+            for (int j = 0; j < 3; j++) inward[corners[i * 3 + j]] += normal;
+            for (int j = 0; j < 3; j++)
+            {
+                int corner = i * 3 + j, a = corners[corner], b = corners[i * 3 + (j + 1) % 3];
+                if (!boundary.Remove((long)b << 32 | (uint)a)) boundary[(long)a << 32 | (uint)b] = corner;
+            }
+        }
+        for (int i = 0; i < inward.Length; i++) inward[i] = inward[i].Normalized * WallThickness;
+        borders = boundary.Count;
+        var shell = new SliceFace[patch.Length * 2 + borders * 2]; int next = 0;
+        for (int i = 0; i < patch.Length; i++)
+        {
+            ref readonly var face = ref patch[i];
+            shell[next++] = face;
+            shell[next++] = new(Inner(face.C, i * 3 + 2), Inner(face.B, i * 3 + 1), Inner(face.A, i * 3), face.Material);
+        }
+        foreach (int corner in boundary.Values)
+        {
+            ref readonly var face = ref patch[corner / 3]; int j = corner % 3;
+            var a = j == 0 ? face.A : j == 1 ? face.B : face.C; var b = j == 0 ? face.B : j == 1 ? face.C : face.A;
+            var ia = Inner(a, corner); var ib = Inner(b, j == 2 ? corner - 2 : corner + 1);
+            var normal = CutPoint.Cross(ia.Position - a.Position, b.Position - a.Position).Normalized;
+            shell[next++] = new(a with { Normal = normal }, ia with { Normal = normal }, b with { Normal = normal }, face.Material);
+            shell[next++] = new(b with { Normal = normal }, ia with { Normal = normal }, ib with { Normal = normal }, face.Material);
+        }
+        return shell;
+        SliceVertex Inner(SliceVertex v, int corner) => new(v.Position - inward[corners[corner]], v.Normal * -1, v.U, v.V);
     }
 
     private static SliceFace Reverse(SliceFace face) => new(
@@ -193,10 +210,12 @@ internal static class SliceShellBuilder
         // Some stock details touch only at one vertex. Extruding that shared
         // point creates an edge used by four walls. Separate disconnected fans
         // by 30 microns, below visible detail but above float32 mesh precision.
+        if (!HasPinchedVertex(faces, out var pinched)) return faces;
         var incident = new Dictionary<CutPoint, List<int>>();
         for (int i = 0; i < faces.Length; i++)
             foreach (var v in new[] { faces[i].A, faces[i].B, faces[i].C })
             {
+                if (!pinched.Contains(v.Position)) continue;
                 if (!incident.TryGetValue(v.Position, out var list)) incident[v.Position] = list = new();
                 list.Add(i);
             }
@@ -237,5 +256,30 @@ internal static class SliceShellBuilder
             }
         }
         return result;
+    }
+
+    /// <summary>Vertices whose faces form more than one fan, joining faces across edges that exactly two of them share.</summary>
+    private static bool HasPinchedVertex(SliceFace[] faces, out HashSet<CutPoint> pinched)
+    {
+        var points = SlicePoints.FirstSeen(faces); var corners = points.Corners;
+        var faceEdges = SliceManifold.Edges(corners, points.Count, out var edges);
+        // One group per face corner; every shared edge joins its faces' corners at both ends.
+        var parent = new int[corners.Length]; var fans = new int[points.Count];
+        for (int i = 0; i < parent.Length; i++) { parent[i] = i; fans[corners[i]]++; }
+        for (int corner = 0; corner < corners.Length; corner++)
+        {
+            ref readonly var edge = ref edges[faceEdges[corner]]; int face = corner / 3;
+            if (edge.Count != 2 || edge.First != face || edge.Second == face) continue;
+            Join(corner, CornerOf(edge.Second, corners[corner]));
+            int end = corner % 3 == 2 ? corner - 2 : corner + 1;
+            Join(end, CornerOf(edge.Second, corners[end]));
+        }
+        pinched = [];
+        for (int i = 0; i < fans.Length; i++) if (fans[i] > 1) pinched.Add(points.Points[i]);
+        return pinched.Count != 0;
+
+        int CornerOf(int face, int point) => corners[face * 3] == point ? face * 3 : corners[face * 3 + 1] == point ? face * 3 + 1 : face * 3 + 2;
+        int Root(int i) { while (parent[i] != i) i = parent[i] = parent[parent[i]]; return i; }
+        void Join(int a, int b) { a = Root(a); b = Root(b); if (a == b) return; parent[a] = b; fans[corners[a]]--; }
     }
 }
