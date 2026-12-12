@@ -12,8 +12,8 @@ using MeowSci.PebblesLib;
 
 namespace MeowSci.Unscience;
 
-// Kittens, cameras, clutter and content: DOH (kittens for the other tests), Hot Pursuit, Pebbles and the
-// Beverage Cooler. See AgentCommands.cs for how the harness calls these.
+// Kittens, cameras and clutter: DOH (kittens for the other tests), Hot Pursuit and Pebbles. See AgentCommands.cs for
+// how the harness calls these.
 internal static partial class AgentCommands
 {
     [AgentCommand("unscience.doh",
@@ -162,49 +162,5 @@ internal static partial class AgentCommands
             ["sourceColorKeys"] = ClutterHooks.SourceColorKeys,
             ["sourceColorCompiles"] = ClutterHooks.SourceColorCompiles,
         }.ToJsonString();
-    }
-
-    [AgentCommand("unscience.cooler",
-        Summary = "The Beverage Cooler part as the game loaded it: each variant's Habitat MaxMeals from its template (12 since KSA 5991 capped meals by MaxMeals), and for every live cooler habitat on a vehicle the full load the game computes (meals, CO2 canisters).",
-        Params = ["vehicle:string - only this vehicle's habitats (default: every vehicle)"])]
-    internal static string Cooler(string parameters)
-    {
-        var args = Parse(parameters);
-        var templates = new JsonObject();
-        foreach (string id in new[] { "Unscience_Cooler_Red", "Unscience_Cooler_StainlessSteel" })
-        {
-            PartTemplate? template = null;
-            try { template = ModLibrary.Get<PartTemplate>(id); }
-            catch (Exception) { /* reported as missing below */ }
-            var habitat = template?.Components.OfType<HabitatTemplate>().FirstOrDefault();
-            templates[id] = template == null ? null : new JsonObject
-            {
-                ["maxMeals"] = habitat?.MaxMeals,
-                ["passesSurfaceAttachments"] = habitat?.PassesSurfaceAttachments,
-            };
-        }
-        var vehicles = Text(args, "vehicle") != null
-            ? new List<Vehicle> { FindVehicle(args) }
-            : VehicleProvider.GetAllVehicles(includeDebris: true);
-        var live = new JsonArray();
-        foreach (var vehicle in vehicles)
-        {
-            foreach (var habitat in vehicle.Parts.Modules.Get<Habitat>())
-            {
-                // A habitat module may sit on a subpart; the cooler is the full part.
-                string template = habitat.Parent.FullPart.Template.Id;
-                if (!template.StartsWith("Unscience_Cooler_", StringComparison.Ordinal)) continue;
-                habitat.ComputeFullLoad(out int meals, out int canisters);
-                live.Add(new JsonObject
-                {
-                    ["vehicle"] = vehicle.Id,
-                    ["part"] = template,
-                    ["maxMeals"] = habitat.MaxMeals,
-                    ["fullLoadMeals"] = meals,
-                    ["fullLoadCanisters"] = canisters,
-                });
-            }
-        }
-        return new JsonObject { ["templates"] = templates, ["live"] = live }.ToJsonString();
     }
 }

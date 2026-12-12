@@ -1,55 +1,43 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Brutal.ImGuiApi;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.PebblesLib;
 
 public sealed partial class PebblesSubmod
 {
-    private readonly LibraryFileBrowser _glbBrowser = new(GlbLibrary.Files, "pebbles", "Import GLB");
-    private readonly ImInputString _glbPath = new(4096);
+    private readonly LibraryFileBrowser _glbBrowser = new(GlbLibrary.Files, "pebbles", "IMPORT GLB") { ConsoleSignature = SubmodWindow.Signature };
     private string _glbSelected = "", _glbStatus = "";
     private IReadOnlyList<GlbMeshOption> _glbOptions = [];
-    private bool _releaseImports;
+    private bool _releaseImports, _glbFailed;
     private void ImportGlb(string path)
     {
         if (_workshop.IsOpen) throw new InvalidOperationException("Finish or cancel collider setup before selecting another mesh.");
         var options = _assets.ImportGlb(path);
         SelectMesh(options[0].Id);
         _glbOptions = options;
-        _glbPath.Value16 = GlbIdentity.Parse(options[0].Id).Path;
         _glbSelected = options[0].Id;
     }
     private void ImportControls()
     {
-        if (ImGui.Button(" Import GLB… ")) _glbBrowser.Open();
-        ImGui.SameLine();
-        if (ImGui.Button(" Refresh GLB library ")) _assets.RefreshSharedLibrary();
-        ImGui.TextDisabled(GlbLibrary.Files.DirectoryPath);
-        ImGui.TextWrapped("Imports are copied here for reuse. Library files appear in every mesh picker and load only when selected.");
-        if (ImGui.CollapsingHeader("GLB file path"))
+        if (_glbOptions.Count > 1)
         {
-            ImGui.InputText("GLB file", _glbPath);
-            if (ImGui.Button(" Load file ")) ImportAttempt(() => ImportGlb(_glbPath.ToString()));
+            int current = -1;
+            for (int i = 0; i < _glbOptions.Count; i++) if (_glbOptions[i].Id == _glbSelected) current = i;
+            if (_partCombo.Row("Part of the file", _glbOptions, static o => o.Label, current, out int picked))
+                ImportAttempt(() => { SelectMesh(_glbOptions[picked].Id); });
         }
-        if (_glbOptions.Count > 0 && ImGui.BeginCombo("Imported scene / mesh",
-            _glbOptions.FirstOrDefault(o => o.Id == _glbSelected)?.Label ?? GlbIdentity.Label(_glbSelected)))
-        {
-            try
-            {
-                foreach (var option in _glbOptions)
-                    if (ImGui.Selectable(option.Label + "##" + option.Id, option.Id == _glbSelected))
-                        ImportAttempt(() => { SelectMesh(option.Id); _glbSelected = option.Id; });
-            }
-            finally { ImGui.EndCombo(); }
-        }
-        if (_glbStatus.Length > 0) ImGui.TextWrapped(_glbStatus);
+        if (ConsoleUi.Button("IMPORT GLB...", ConsoleUi.ButtonColumn(2), id: "pebbles-import",
+                tip: "Copies a model into " + GlbLibrary.Files.DirectoryPath)) _glbBrowser.Open();
+        if (_glbStatus.Length == 0) return;
+        if (_glbFailed) ConsoleUi.Error(_glbStatus);
+        else ConsoleUi.Hint(_glbStatus);
     }
     private void ImportAttempt(Action action)
     {
-        try { action(); }
-        catch (Exception ex) { _glbStatus = ex.Message; Console.WriteLine($"pebbles GLB: {ex}"); }
+        try { _glbFailed = false; action(); }
+        catch (Exception ex) { _glbFailed = true; _glbStatus = ex.Message; Console.WriteLine($"pebbles GLB: {ex}"); }
     }
 }

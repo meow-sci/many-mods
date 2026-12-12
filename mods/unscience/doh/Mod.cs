@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.DohLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.Doh;
 
@@ -60,9 +60,7 @@ public class Mod
             if (ImGui.IsKeyPressed(ImGuiKey.F8))
                 _windowVisible = !_windowVisible;
 
-            if (_windowVisible)
-                RenderWindow();
-            _submod.RenderFloatingWindows();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -84,18 +82,5 @@ public class Mod
         {
             Console.WriteLine($"doh: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(480, 560), ImGuiCond.FirstUseEver);
-        if (!ImGui.Begin("DOH — Kitten Spawner###doh-window", ref _windowVisible))
-        {
-            ImGui.End();
-            return;
-        }
-
-        _submod.RenderContent();
-        ImGui.End();
     }
 }

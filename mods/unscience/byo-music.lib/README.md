@@ -1,18 +1,18 @@
 # BYO Music library
 
 Open **F11 → BYO Music** in Unscience. Import an **Ogg Vorbis (.ogg), WAV, or MP3**, choose a
-sound and a vessel using the filterable pickers, then **Play on vessel**. The browser copies files
+sound and a vessel using the filterable pickers, then **PLAY ON VESSEL**. The browser copies files
 into `My Games/Kitten Space Agency/.unscience/sounds`. Files already there appear automatically
-(within two seconds) or immediately after **Refresh library**. Originals can be moved/deleted after
+(within two seconds) or immediately after **REFRESH LIBRARY**. Originals can be moved/deleted after
 import; duplicate names receive a numbered suffix. The browser shares the PNG import implementation.
 
 Sound follows the selected vessel relative to KSA's audio camera, with distance falloff and stable
-pitch. **Range** is the distance where the sound fades out; **Volume** also respects KSA's SFX/master
+pitch. **Heard within** is the distance where the sound fades out; **Volume** also respects KSA's SFX/master
 settings. Stereo files are positioned as a point source. Audio plays in real time, including in space
 and time warp. Multiple vessels/files can play independently. Replaying the same sound on the same
 vessel replaces the previous playback.
 
-Enable **Repeat** and choose a **Gap between plays** in seconds. Zero uses FMOD's native continuous
+Enable **Repeat** and choose a **Pause between plays** in seconds. Zero uses FMOD's native continuous
 loop; a positive gap starts after each completed play. Source-file padding remains audible silence
 (the mod does not trim the recording). The live entries expose repeat/gap/volume/range edits,
 **Stop**, **Stop all**, and **Clear stopped**. Target disappearance and unload stop and release streams.
@@ -34,7 +34,7 @@ stop/unload behavior still require an in-game audio check.
 
 **Fixed during the KSA 5949 upgrade (pre-existing bug):** playback routes through KSA's SFX channel
 group, whose `ModLibrary` id is `SfxChannel`. Earlier builds asked for `"Sfx"` (only the internal FMOD
-group name), which threw, so **Play on vessel** always failed with an error. See
+group name), which threw, so **PLAY ON VESSEL** always failed with an error. See
 [audio integration](../docs/scope/audio.md#ksa-5901--5949-verification-2026-11-25).
 
 ## Scene saves

@@ -1,45 +1,11 @@
 ---
 type: Game Integration Scope
 title: "Save/load lifecycle integration"
-description: "The asset-only part creates no sidecar or save participant."
+description: "How each unscience feature joins native scene save and load: sidecar records, cleanup and replay order, and what KSA itself saves."
 tags: [unscience, scope, game-integration, saves]
 ---
 
 # Save/load lifecycle integration
-
-## Beverage Cooler
-
-The asset-only part creates no sidecar or save participant. KSA's `Part.GetSaveData` stores the
-selected `Unscience_Cooler_Red`/`Unscience_Cooler_StainlessSteel` template and native placement;
-`HabitatData` stores remaining meals/canisters, MealsOwed/WaterOwed and CanisterUsedKittenDays.
-`KeyframeAnimationData` stores `TimeCurrent`/`TimeGoal`, and native ApplySaveData reapplies the
-partial lid pose. Neither variant owns duplicated gameplay state. Stable root/module keys and
-ordered `Body`, `Lid`, `LidCollider` subparts preserve positional matching. Meshes/materials and
-native animation data are static asset dependencies; no mod-held world references or queued work
-exist to reset, clean up or replay on vanilla/new/repeated loads or unload.
-
-The lid/finish correction renames only stateless PartModel component keys and explicitly authors
-the stainless render subparts. These render modules emit no native save data. Existing part/subpart
-template IDs, ordered placements, Supplies/LidAnimation keys and native serialized state remain
-compatible; no sidecar or migration is added. Restart KSA to clear its process-wide PartModel cache.
-
-The low-poly optimization changes only geometry, coarse MeshView picking proxies and PNG pixels/
-dimensions. All earlier part/mesh/material IDs, eight corrected render keys, placement order and saved
-module keys remain stable; native colliders, capacity and actuation are unchanged. Existing saves
-resolve the smaller art through the same references, with no new record, reset or migration.
-The exported-budget checker does not rewrite native or sidecar saves.
-
-The foil/underside correction adds BodyFoil/LidFoil meshes and four stateless PartModel keys, while
-retaining every earlier key and all three placement slots. PartModel modules emit no native save
-data. Native Core foil references, corrected winding and closed visual lid edges add no participant,
-payload, pressure behavior or replay state. Reconstructed old craft gain the art through their
-existing part templates; supplies, lid current/goal and collider ownership remain native.
-
-The actual 5801 native serializer round-trips both variant IDs, independently depleted supplies,
-fractional consumption and opening/closing animation times in PartInstance records. These are
-module-data/CPU checks; whole-world reconstruction, native blueprint policy, A→B→A/restart and
-physical lid/supply access remain [native acceptance](../plans/saves-acceptance.md#beverage-cooler).
-[Integration](beverage-cooler.md).
 
 ## DOH click-to-spawn
 

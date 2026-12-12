@@ -16,11 +16,7 @@ public sealed partial class BloominOnionSubmod : ISubmod
 {
     public string Name => "Bloomin' Onion - Ring Builder";
 
-    public string Tooltip =>
-        "Define new planetary rings at runtime and apply them to any celestial body.\n" +
-        "Paint the ring band (stripes, gaps, ringlet noise) or pick a texture, set the\n" +
-        "geometry, volumetric dust and rock field, then Apply. Definitions save as presets;\n" +
-        "body assignments persist with KSA saves. Applying rebuilds the renderer (brief hitch).";
+    public string Tooltip => "Make rings and give them to any planet or moon.";
 
     private const double RefreshIntervalSeconds = 2.0;
 

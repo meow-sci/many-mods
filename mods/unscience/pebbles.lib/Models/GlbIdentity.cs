@@ -33,7 +33,7 @@ public sealed record GlbIdentity(string Path, string Hash, string Part)
     public static string Label(string id)
     {
         if (!id.StartsWith(Prefix, StringComparison.Ordinal)) return id;
-        try { var source = Parse(id); return System.IO.Path.GetFileName(source.Path) + " · " + (source.Part == "/mesh/-1" ? "Complete scene" : source.Part.Trim('/')); }
+        try { var source = Parse(id); return System.IO.Path.GetFileName(source.Path) + ", " + (source.Part == "/mesh/-1" ? "Complete scene" : source.Part.Trim('/')); }
         catch (InvalidDataException) { return "Unresolved GLB asset"; }
     }
 }

@@ -1,5 +1,8 @@
 # Wing Walker art
 
+The Beverage Cooler's sources (`BeverageCooler.blend`, `*cooler*.py`, `create_animation.py`) are described in
+[BeverageCooler.md](BeverageCooler.md); the rest of this page is about the two crew mounts.
+
 `BeachChair.blend` is the seated part's editable low-poly model: interlaced, used rainbow webbing,
 square gold foil rails with mitered joints, two U-shaped folding legs and aged white plastic armrests.
 The fabric has uneven sun bleaching, dusty rub marks, pale broken fibers and darkened selvedges;

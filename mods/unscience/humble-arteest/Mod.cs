@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.KsaAbstractions;
@@ -64,8 +63,7 @@ public class Mod
             if (ImGui.IsKeyPressed(ImGuiKey.F11))
                 _windowVisible = !_windowVisible;
 
-            if (_windowVisible)
-                RenderWindow();
+            foreach (var submod in _submods) SubmodWindow.Render(submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -91,24 +89,5 @@ public class Mod
         {
             Console.WriteLine($"humble-arteest: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(550, 600), ImGuiCond.FirstUseEver);
-
-        if (ImGui.Begin("Humble Arteest", ref _windowVisible))
-        {
-            foreach (var submod in _submods)
-            {
-                try { submod.RenderContent(); }
-                catch (Exception ex)
-                {
-                    ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f), $"{submod.Name} error: {ex.Message}");
-                }
-                ImGui.Separator();
-            }
-        }
-        ImGui.End();
     }
 }

@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-11 (Beverage Cooler)
+* **Update**: The cooler's part icon shows the whole cooler, lid open, in both finishes: [overview](overview.md) explains the appended sub-parts, the icon-only models and the lid's rest pose; [game tests](game-tests.md) check the icon's meshes and every lid piece.
+* **Add**: The Beverage Cooler moved here from unscience: its [page](beverage-cooler.md), [integration scope](scope/beverage-cooler.md) and [acceptance plan](plans/BEVERAGE_COOLER.md). [Overview](overview.md) (payload, editor category, icon) and [game tests](game-tests.md) (`cooler` scenario, `wingwalker.cooler`, the `ww-cooler` design) cover it.
+
 ## 2026-12-11
 * **Update**: [Overview](overview.md) gains the console-style info window and the Wing Walker editor category and part icons (one `PartModel` per sub-part, the appended `ChairFrame` slot, `ThumbnailRotation`); [game tests](game-tests.md) add `wingwalker.window`, the parts/category/window state and the smoke checks; [scope](scope/wing-walker.md) records the new tag and sixth slot.
 * **Add**: [Testing Wing Walker in the game](game-tests.md): `wingwalker.*` harness commands, seven scenarios and the `ww-pair` design; the test designs no longer carry crew. All seven scenarios ran in the game the same day; the [compatibility review](ksa-6067-compatibility.md) records the scripted run.

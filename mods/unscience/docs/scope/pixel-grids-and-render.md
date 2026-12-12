@@ -378,7 +378,7 @@ are historical unless marked with a build.
   1. Standalone StarMap mod (`blinky/Mod.cs` F11, `its-so-shiny/Mod.cs` F11,
      `thug-life/Mod.cs` F12) — own ImGui window + own `Harmony` instance in its `Patcher.cs`.
   2. Embedded in the **unscience** supermod (`unscience/Mod.cs:73` `new BlinkySubmod()`,
-     `:90` `new ItsSoShinySubmod()`, `:101` `new ThugLifeSubmod()`) as collapsible sections,
+     `:90` `new ItsSoShinySubmod()`, `:101` `new ThugLifeSubmod()`) as pages of its Toolbox,
      with all three patch sets applied on the **single** supermod Harmony instance
      (`unscience/Patcher.cs:60` `ThugLifeRenderPatches.Apply`, `:68` `BlinkyPatches.Apply`,
      `:69` `ShinyPatches.Apply`, each wrapped in `TryApply`; lines @5482).

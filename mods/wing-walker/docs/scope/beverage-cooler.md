@@ -1,31 +1,42 @@
 ---
 type: Game Integration Scope
-title: "Beverage Cooler"
-description: "Cataloged against KSA 2026.11.10.5801, re-checked against 2026.12.7.6067: the Habitat now declares `MaxMeals=\"12\"` because 5991 packs meals 10x denser."
-tags: [unscience, scope, game-integration, beverage, cooler]
+title: "Beverage Cooler game integration scope"
+description: "The Beverage Cooler's native part schema, art bindings, animation, supplies and saves. Cataloged against KSA 2026.11.10.5801, re-checked against 2026.12.7.6067: the Habitat now declares `MaxMeals=\"12\"` because 5991 packs meals 10x denser."
+tags: [wing-walker, scope, game-integration, beverage, cooler]
 ---
 
 # Beverage Cooler
 
-Cataloged against KSA **2026.11.10.5801**. Asset-only content loaded by Unscience's `mod.toml`;
-there is no new C# project, Harmony patch, ISubmod, participant or runtime reflection lookup.
-[Usage](../../beverage-cooler/README.md) · [save acceptance](../plans/saves-acceptance.md#beverage-cooler).
+Cataloged against KSA **2026.11.10.5801**. Asset-only content loaded by Wing Walker's `mod.toml`;
+there is no C# feature code, Harmony patch or runtime reflection lookup (only the harness command
+`wingwalker.cooler` reads it). It shipped in unscience until 2026-12-11; the `Unscience_Cooler_*` IDs are historical
+and never change. Where an older section below says unscience's tools or build, it describes that time.
+[Usage](../beverage-cooler.md) · [save acceptance](../plans/BEVERAGE_COOLER.md).
 
 | Integration | Source / native contract | Ownership and update risk |
 |---|---|---|
-| `BeverageCooler.xml`; StarMap `assets` | `unscience/mod.toml`; `unscience.csproj` copies XML, mesh, animation and 9 PNG maps | One bundled release; Art sources excluded. `scripts/check-dist.py` verifies byte-identical runtime payloads. |
+| `BeverageCooler.xml`; StarMap `assets` | `mod.toml` (after `WingWalker.xml`, which defines the editor category); `WingWalker.csproj` copies XML, mesh, animation and 9 PNG maps | Ships in the wing-walker release; Art sources excluded. `tools/check-stage.py` verifies byte-identical runtime payloads. |
 | `PartTemplate.VariantRefs`; `VariantFamilyCheck.Run` | `KSA/PartTemplate.cs`; `KSA/VariantFamilyCheck.cs` | Head `Unscience_Cooler_Red`; child `Unscience_Cooler_StainlessSteel` inherits all attributes/gameplay and differs only in render subparts. Native validator rejects gameplay/DisplayName drift. |
-| `EditorTagDef` / `EditorTags` | Native tags `Life Support`, `Structural`; custom `Unscience Supplies` | Both variants inherit all three editor filters from the head. |
-| `SubParts` placement keys/order | `BeverageCooler.xml`: `Body`, `Lid`, `LidCollider` | Stable immediate-child slots bind native animation and saved module matching. Both variants share exactly the same collider-only `Unscience_Cooler_LidCollision` Ref; unique cosmetic subparts contain PartModel/MeshView only. |
+| `EditorTagDef` / `EditorTags` | `Wing Walker` only (`EditorTagDef` in `WingWalker.xml`, `FaceSnapBlacklist`) | Both variants inherit it from the head, so the editor lists the cooler in the mod's own category and nowhere else. Until 2026-12-11: `Unscience Supplies`, `Life Support`, `Structural`. Tags are not saved in craft. |
+| `SubParts` placement keys/order | `BeverageCooler.xml`: `Body`, `Lid`, `LidCollider`, then (2026-12-11) `BodyTrim`, `BodyFoil`, `LidTrim`, `LidFoil` | Saves apply sub-part data by position, so new slots only go last. Stable immediate-child slots bind native animation and saved module matching. Both variants share exactly the same collider-only `Unscience_Cooler_LidCollision` Ref; unique cosmetic subparts contain PartModel/MeshView only. |
 | `MeshAtlas`, `PartModel`, `MeshView`, `PbrMaterial` | `Meshes/BeverageCooler.glb`; `Unscience_Cooler_{BodyShell,BodyTrim,BodyFoil,LidShell,LidTrim,LidFoil,Body_VM,Lid_VM}`; `BeverageCooler_{Red,Steel,Common}_{Diffuse,Normal,ORM}.png` | Six visible meshes and two picking proxies; KSA +X forward/−Z up. Body origin at base, lid geometry relative to hinge. Picking follows animated render subparts. |
 | `CoreSurfacesB_Material` / `TrussFFoilA` atlas patch | `Content/Core/CoreSurfacesBAssets.xml`; native diffuse/normal/PBR maps | BodyFoil/LidFoil line the tub and lid underside. UVs stay inside U=.495–.605/V=.39–.49, with approximately .16 UV/metre per-face mapping. Only references ship; no Core texture payload is copied. |
 | `PartModelRenderer` backface culling | `KSA/PartModelRenderer.cs:197–198,673–674`: BackBit/CCW | Triangle winding determines visibility. Default two-sided Blender display hid the reversed underside; author previews now use backface culling and exported cross-product/ray/seam checks are required. |
 | `TextureReference.BindImage`, `BucketType`, `SimpleVkTexture` | `KSA/TextureReference.cs:207–232`; `KSA/BucketType.cs:29–34`; `RenderCore/SimpleVkTexture.cs:260–328` | Nine 128px PNG sources retain native dimensions. BucketType groups summary statistics; allocation uses the source descriptor and only downsizes over-limit textures. Texture references bind once and are shared across cooler instances. |
-| `PartModel.Get`, `ModuleBase.TemplateDataBase.Hash` | `KSA/PartModel.cs:413–445`; `KSA/ModuleBase.cs:12–26` | Process-wide render-model cache uses component Key/hash alone, ignoring owning row, mesh and material. All twelve models use globally unique `Unscience_Cooler_{Red,Steel}{Body,Lid}{Shell,Trim,Foil}` keys. The original eight stay intact; four stateless foil keys are added. |
-| `KeyframeAnimationModule.Template` / `KeyframeAnimationData.Template` | `KSA/KeyframeAnimationModule.cs`; `KSA/KeyframeAnimationData.cs`; `Animations/BeverageCooler_Lid.glb` | Head module `LidAnimation`; ShowDeployRetract=false exposes native Actuate slider. Loader selects the first GLB clip (`Actuation`), not by name. Animated Hinge ancestor at (−.19,0,−.409), unanimated Lid and LidCollider children; directly animated named child would fail binding. +100°Y over 1.2s raises the front. |
+| `PartModel.Get`, `ModuleBase.TemplateDataBase.Hash` | `KSA/PartModel.cs:413–445`; `KSA/ModuleBase.cs:12–26` | Process-wide render-model cache uses component Key/hash alone, ignoring owning row, mesh and material. All twelve models use globally unique keys: eight drawn (`Unscience_Cooler_{Red,Steel}{Body,Lid}Shell`, `{Body,Lid}{Trim,Foil}`) and four only the part icon draws (`{SteelBodyShell,SteelLidShell,BodyFoil,LidFoil}Icon`). Until 2026-12-11 each finish had its own trim and foil keys; none is saved. |
+| `KeyframeAnimationModule.Template` / `KeyframeAnimationData.Template` | `KSA/KeyframeAnimationModule.cs`; `KSA/KeyframeAnimationData.cs`; `Animations/BeverageCooler_Lid.glb` | Head module `LidAnimation`; ShowDeployRetract=false exposes native Actuate slider. Loader selects the first GLB clip (`Actuation`), not by name. Animated Hinge ancestor at (−.19,0,−.409), unanimated Lid, LidCollider, LidTrim and LidFoil children (a lid sub-part without a node would stay behind); directly animated named child would fail binding. +100°Y over 1.2s raises the front. |
+| Part icon: `ThumbnailCreator.AddPart`, `ThumbnailPart`, `ThumbnailMesh.frag`, `RaytracingMode.ShadowProxy` | `KSA.Rendering/ThumbnailCreator.cs`; `KSA.Rendering.Thumbnails/ThumbnailPart.cs`; `KSA/PartModel.cs` (`AddInstance`) | Draws the last PartModel of each sub-part at its XML rest pose, metal without reflections. Hence a sub-part per surface, non-metal `...Icon` copies the craft never draws, and lid pieces resting 70° open (`KeyframeAnimationModule.CreateComponents` poses a real part shut). [Overview](../overview.md), "Editor category and part icons". |
 | `HabitatTemplate` (incl. `MaxMeals` @6067), `Habitat.ComputeFullLoad`, habitat passages | `KSA/HabitatTemplate.cs:27` @6067; `KSA/Habitat.cs:217-237` @6067; `KSA/HabitatZone.Build.cs` | Head module `Supplies`: 0.03m³ storage, `MaxMeals="12"`, zero habitable volume; native 12 meals +2 scrubbers, 7.8kg full consumables. Since 5991 `ComputeFullLoad` = min(MaxMeals, ⌊StorageVolume·0.25714284/6e-5⌋) meals, so 30 L alone would hold 128. PassesSurfaceAttachments=true permits this side, but both ends/intervening parts must pass. No custom resource, beverage simulation, water or oxygen tank. |
 | `ColliderModule.Template`, `Box`, `CustomMass`, surface connector | `KSA/ColliderModule.cs`; `KSA/BoxColliderTemplate.cs`; `KSA/Part.cs` | Root hollow body: base+four walls. Shared lid box moves with animation, same mechanics across variants. SurfaceMount rotates local +X to model +Z. Empty mass 5.5kg; loaded consumable mass native. No pressure/crew passage implied by collider geometry. |
 | `Part.GetSaveData`, native module saves | `KSA/Part.cs`; `KSA/KeyframeAnimationModule.cs:383–427`; `KSA/Habitat.cs:383–417` | KSA owns selected template ID, placement, supplies/debts and animation current/goal. No sidecar/state duplication. Blueprint contents follow native blueprint policy. |
+
+## Saves
+
+KSA's `Part.GetSaveData` stores the selected template ID and native placement; `HabitatData` stores remaining
+meals/canisters, MealsOwed/WaterOwed and CanisterUsedKittenDays; `KeyframeAnimationData` stores `TimeCurrent` and
+`TimeGoal`, and native ApplySaveData reapplies the partial lid pose. Stable root/module keys and the ordered `Body`,
+`Lid`, `LidCollider` sub-parts (render-only slots are appended after them) preserve positional matching. Render modules emit no save data, so art, model-key and
+editor-tag changes need no migration. Nothing is held by the mod to reset or replay on load.
 
 ## KSA 5949 → 6067 verification (2026-12-11)
 
@@ -35,10 +46,10 @@ there is no new C# project, Harmony patch, ISubmod, participant or runtime refle
   pods use `MaxMeals="18"`/`"9"`, `CoreCommandAGameData.xml:57`, `CoreCommandBGameData.xml:27`) caps it.
   `BeverageCooler.xml` now declares `<Habitat Key="Supplies" ... MaxMeals="12">`; capacity stays 12 meals + 2 CO₂
   canisters (canisters `floor(0.03 * 26/35 / 0.0078) = 2`, unchanged) and 7.8 kg full consumables.
-- **Verified:** `beverage-cooler.native-tests` against the 6067 `KSA.dll` (third-party deps from
+- **Verified:** the native checks (`CoolerNativeChecks`, now in `WingWalker.NativeTests`) against the 6067 `KSA.dll` (third-party deps from
   `KSA_EXTRA_DLL_DIRS`) passes, including 12 meals with `MaxMeals` read from the decoded template;
-  `check-cooler-assets.py` passes. Existing saves keep their stored supplies (native module state); in-game
-  confirmation of a fresh cooler's load is pending.
+  `check-cooler-assets.py` passes. Existing saves keep their stored supplies (native module state); the `cooler`
+  scenario confirmed in the game that a fresh cooler of either finish loads 12 meals and 2 canisters.
 
 ## KSA 5901 → 5949 verification (2026-11-25)
 
@@ -58,7 +69,7 @@ No change; the asset-only mod has no code seam. Every external reference in `Bev
   setters, which 5939 now routes to a targeted transform rewrite (native; no mod code in the path). The cooler's
   own GLB mesh and animation payloads cannot be checked statically (the trees contain no binary payloads).
 
-The native checks under "Validation and remaining native checks" below are unchanged. [5949 review](../plans/KSA_5949_UPGRADE.md).
+The native checks under "Validation and remaining native checks" below are unchanged. [5949 review](../../../unscience/docs/plans/KSA_5949_UPGRADE.md).
 
 ## Validation and remaining native checks
 
@@ -86,12 +97,12 @@ keys, placement/module keys, native supplies and actuation are unchanged. Two fo
 stateless render keys are added. Older craft resolve the new
 art under the same asset references.
 
-`scripts/check-cooler-assets.py` reads actual GLB JSON accessors and binary data, validates index
+`tools/check-cooler-assets.py` reads actual GLB JSON accessors and binary data, validates index
 ranges/attribute counts, and enforces **≤1,000 visible triangles / 2,000 exported vertices** and
 **≤120 picking triangles / 192 exported vertices**. It also checks eight meshes, one indexed
 triangle primitive each, baked identity nodes, visible normals/UVs/tangents, no unused accessors,
 local proxy bounds enclosing each part's visible geometry, twelve globally unique cache keys
-and exactly nine stable PNG names with dimensions ≤128px. `scripts/check-dist.py` runs it on the
+and exactly nine stable PNG names with dimensions ≤128px. `tools/check-stage.py` runs it on the
 package after verifying byte equality with source. Native cache checks now cover all twelve models
 and exact Core foil material bindings; variant/animation/save behavior is unchanged.
 
@@ -151,7 +162,7 @@ and `KittenEva.CheckCarry` (life support on, suitable EVA cargo, healthy kitten,
 2 m). Exterior storage can be retrieved by EVA without a cabin passage; no custom access bypass
 is added.
 
-`beverage-cooler.native-tests` ([README](../../beverage-cooler.native-tests/README.md)) uses the actual
+`CoolerNativeChecks` ([README](../../tests/WingWalker.NativeTests/README.md)) uses the actual
 game prepass (last run against 6067), strict content deserializer and native VariantFamilyCheck. It verifies
 inherited mechanics/stable slot order, rejects a changed variant DisplayName, a unique mechanical subpart or
 different Habitat capacity, computes 12 meals+2 scrubbers (with `MaxMeals` read from the decoded template since

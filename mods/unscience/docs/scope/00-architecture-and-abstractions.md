@@ -244,8 +244,9 @@ Verification baseline:
   shell never references the game's frame loop directly; it rides StarMap's hooks.
 - **Submod aggregation.** The host instantiates 29 `ISubmod` implementations (one per feature
   lib), stores them in a list, and drives them uniformly: `Initialize()` once, `Update(dt)` every
-  frame (even hidden), `RenderContent()` inside a `CollapsingHeader`, `RenderFloatingWindows()`
-  always, `Dispose()` on unload. The same `ISubmod` classes are reused by each feature's own
+  frame (even hidden), `RenderContent()` of the open page (`unscience/ToolboxWindow.cs` through
+  `ksa-abstractions.lib/Ui/SubmodPage.cs`), `RenderFloatingWindows()` always (dialogs belong there: a console modal
+  cannot start inside a console window), `Dispose()` on unload. The same `ISubmod` classes are reused by each feature's own
   standalone mod host.
 - **Single consolidated Harmony instance.** `unscience/Patcher.cs` owns exactly one
   `new Harmony("MeowSci.Unscience")`. Each feature lib exposes a static `Apply(Harmony)`/`Remove(Harmony)`
@@ -267,7 +268,7 @@ Verification baseline:
   through small static helpers here (`VehicleProvider`, `CelestialProvider`, `SimTimeProvider`,
   `PartHelpers`, `XkcdColorHelper`, `HotkeyGuard`, `HiddenUiFrameHook`, `IvaForceRender`, `PartRenderFilter` (5482),
   `PhysicsFrameHook`, `Persistence/NativeSaveHooks`, `KsaPaths`) plus pure-C#
-  utilities (`ISubmod`, `EasingHelper`, `ReflectionHelpers`, `SubmodUI`). Concentrating game touchpoints here means a
+  utilities (`ISubmod`, `EasingHelper`, `ReflectionHelpers`, the panel UI in `Ui/`). Concentrating game touchpoints here means a
   game update's blast radius is mostly this one library.
 
 ### StarMap lifecycle attributes used by `Mod.cs`
@@ -650,7 +651,16 @@ surface.
 
 Update-risk findings (4680→4750): **No breaking deltas detected.**
 
-### SubmodUI.cs
+### Panel UI (`ksa-abstractions.lib/Ui/`, 2026-12-11)
+
+Every panel is drawn in the game's console style with the repository's `shared/ConsoleUi` (compiled into this library,
+internal; a new feature library needs an `InternalsVisibleTo` line in `ksa-abstractions.lib.csproj`). `SubmodPage` is
+the page frame with error recovery (`ImGui.Internal.ErrorRecoveryStoreState` / `ErrorRecoveryTryToRecoverState`),
+`SubmodWindow` a development host's window, `Pickers` the vessel, id and colour rows over `ConsoleFilterCombo`,
+`AnchorPicker` vessel > part > subpart, `PresetDialogs` the name and delete dialogs. Game targets are in the
+[shared map](../../../../docs/upgrade-ksa/mods/shared.md).
+
+### SubmodUI.cs (compiled for Wing Walker and Influenced; no unscience panel uses it since 2026-12-11)
 
 | # | Kind | Mod code | Game target | Decomp path | In NEW? | Δ vs OLD | Risk/notes |
 |---|---|---|---|---|---|---|---|
@@ -685,8 +695,7 @@ bridge is sure to have loaded when it scans; the feature libraries open their pa
 `Mod` keeps `Mod.Current`, per-submod caught-error counts and panels rendered, and window controls; `Patcher`
 keeps the Harmony id and the last `PatchApplicationReport`. Game reads the commands add beyond the features' own:
 `Vehicle.Authority`/`Signal.Status`/`Universe.Rules`
-(Blinky's no-signal hold), `ViewportRegistry.MainViewport` size (Hot Pursuit fit), `Habitat.ComputeFullLoad` and
-`HabitatTemplate.MaxMeals` (cooler), `Parachute.Deploy`/`State` (Free Fallin), all listed in
+(Blinky's no-signal hold), `ViewportRegistry.MainViewport` size (Hot Pursuit fit), `Parachute.Deploy`/`State` (Free Fallin), all listed in
 `docs/upgrade-ksa/mods/unscience.md`. Scenarios and command reference: [game-tests](../game-tests.md).
 
 ## `unscience/UnscienceState.cs` — persistence

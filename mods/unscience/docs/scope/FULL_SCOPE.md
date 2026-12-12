@@ -94,7 +94,6 @@ Scene-save adapters extend native saves; imported files remain external dependen
 |---|---|---|
 | [`game-integration-surface.md`](game-integration-surface.md) | **Master cross-reference index** — every game type/member touched, merged across mods | Start here for "does the game still have X?"; includes the string-reflection watchlist + shader/asset table |
 | [`doh-placement.md`](doh-placement.md) | DOH click-to-spawn | Main-viewport mouse/key prefixes, physical part/static rays, accurate terrain, borrowed Bepu shape queries, capsule/COM/motion and scene cancellation; native acceptance pending |
-| [`beverage-cooler.md`](beverage-cooler.md) | beverage-cooler native assets | Native cosmetic variants, GLB/PBR assets, shared moving lid collider/keyframe actuation, Habitat supplies and KSA-owned saves; native acceptance pending |
 | [`saves.md`](saves.md) | Native scene save/load extension across all bundled features; save-yourself timed auto saves | Ordered cleanup/replay, deferred world replacement, native save directory sidecars and stable part references; Save Yourself produces native saves via `GameSaveProvider` (`SaveName.TryAccept` → `UncompressedSave.Make`, no patches) |
 | [`00-architecture-and-abstractions.md`](00-architecture-and-abstractions.md) | unscience supermod shell (`Mod.cs`/`Patcher.cs`/`UnscienceMenu`/`UnscienceState`) + `ksa-abstractions.lib` | StarMap lifecycle map, consolidated-Harmony cross-ref, `HotkeyGuard`, `IvaForceRender`, providers |
 | [`vehicle-physics.md`](vehicle-physics.md) | dent-wizard, eternal-flame, garrys-torch, godzilla, i-feel-seen, the-tick | `Universe.ExecuteNextVehicleSolvers` (Eternal Flame fuel + electricity refills since 5482), `Battery.Refill`, `Vehicle.Teleport` (+ `PhysicsFrameHook.JoinOrbitReaders`), KittenEva reflection, Godzilla's `IsLargeEnoughToRender` cull redirect; **Godzilla separates visual, collider and nominal physics size; garrys-torch preserves actuator results; default-off source collisions use scoped Bepu shape suppression**; The Tick prefixes `Part.CrashTolerancePascals` and prefix/postfixes `PhysicsBubble.DetectStructuralFailure` for per-vessel indestructibility |
@@ -128,7 +127,7 @@ capsule glass work, and it remaps selection outlines (5955); Vehicle Paint moves
 new `RECEIVES_REFLECTION_PROBE` bit and paints the 6041/6042 deferred pre-pass; Free Fallin projects in the
 main view through `ModelNormal.frag`; Thug Life skips the followed vessel's own reflection probe; Pebbles borrows the
 per-planet sparse clutter textures and keys its source-colour shader apart in the 6033 shader cache; Hot Pursuit
-fits feeds inside the game window (6021); Beverage Cooler keeps 12 meals via `MaxMeals`; Blinky does not
+fits feeds inside the game window (6021); Beverage Cooler (now in Wing Walker) keeps 12 meals via `MaxMeals`; Blinky does not
 re-ignite under 6054 partial control authority. Live risks: Blinky grids behind a decoupler after 6022 resource
 group splits (RISK-A), the swap reset before `StreamingUploader.CancelAndDrain` (RISK-C), `RequireSignal` on old
 saves (RISK-D), War Paint partial alpha in the deferred view, and the new Mission Planner, Destinations and Comms
@@ -149,16 +148,8 @@ KSA 5901 fixes: Blinky diagnostics follow `EngineController.Rockets`; Pebbles re
 viewports (5875 slot compaction had broken every Apply); You Didn't See Anything
 hides the new Crew Clock with GameTime. [5901 evidence and acceptance](../plans/KSA_5901_UPGRADE.md).
 
-Beverage Cooler adds asset-only Red/Stainless Steel variants, native lid actuation and a 30 L
-food/scrubber locker. Globally unique PartModel keys correct the duplicate-body lid/all-red variant
-cache collision; native cache regression passes and the in-game retest remains pending. Native
-parser/family/capacity/save-data checks cover the schema; renderer,
-contacts, supply access and full save/load acceptance remain pending. No new submod or sidecar.
-Runtime art is reduced to 710 visible/112 picking triangles and nine 128px maps, with enforced export
-budgets and coarse proxies preserving native bounds. The reported FPS cause remains unprofiled.
-Native Core foil now lines the tub/lid underside. Eight meshes/twelve render keys retain all earlier
-IDs and gameplay/save slots; one-sided ray coverage and a closed lid seam guard the see-through fix.
-[Integration](beverage-cooler.md) · [acceptance](../plans/saves-acceptance.md#beverage-cooler).
+The Beverage Cooler (earlier part of this scope) is in Wing Walker:
+[its scope](../../../wing-walker/docs/scope/beverage-cooler.md).
 
 IVA forcing now follows Kitchen Sink's independent toggle or capsule-glass experiment in both
 flight and editor views. The unconditional editor hook is removed; save records are unchanged.

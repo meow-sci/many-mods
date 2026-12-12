@@ -16,7 +16,7 @@ Two projects, following the repo's submod pattern:
 
 ## Using it
 
-**Create Plume**
+**New plume** (tab PLUMES)
 1. Pick a **Vehicle**, a top-level **Part**, and optionally a **Sub-part** (or "(part itself)").
 2. Pick an exhaust **Template** (the game's registered `VolumetricExhaustTemplate`s: `EngineALarge`,
    `EngineAMed`, `EngineACompact`, `EngineAAuxiliary`, `RCS`, `MmuRcsVac`, plus any content mod adds).
@@ -24,15 +24,15 @@ Two projects, following the repo's submod pattern:
    those old IDs are unavailable.
 3. Optionally pick a **Preset** (filterable combo). Selecting one loads its template and offsets into
    the form and carries its throttle, nozzle physics and look settings into the plume you're about to
-   create; the **del** button (with confirmation) deletes the selected preset.
+   create; **DELETE PRESET** (with confirmation) deletes the selected preset.
 4. Set the **position offset** (metres, in the anchor part's local frame) and **rotation offset**
    (degrees about the part-local X/Y/Z axes). The plume fires along the part's **-X** axis by default —
    the same convention every stock engine nozzle uses — so rotate to aim it.
-5. **Create Plume**. The plume plays its startup transient immediately.
+5. **CREATE PLUME**. The plume plays its startup transient immediately.
 
-**Active Plumes** — one bordered section per plume, each fully independent:
-- **Enabled** checkbox + **On / Off** button (quick toggle; Off plays the template's shutdown transient
-  then stops rendering). **All On / All Off** at the top of the list.
+**Plumes** — one folding section per plume, each fully independent:
+- **On** (Off plays the template's shutdown transient
+  then stops rendering). **ALL ON / ALL OFF** at the top of the list.
 - **Template** (switching restarts the startup transient) and **Throttle** (scales synthetic chamber
   pressure, retaining the partial-throttle effect after KSA removed throttle modifier curves).
 - **Position / Rotation** offsets, live.

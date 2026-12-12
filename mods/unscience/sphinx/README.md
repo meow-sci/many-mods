@@ -2,19 +2,19 @@
 
 Sphinx places imported textured GLBs as models with optional physics colliders fixed to a celestial surface. It ships
 inside **Unscience**; this project is a compile-checked development host, not a separate release.
-Open Unscience with F11 and expand Sphinx.
+Open Unscience with F11 and open Sphinx: the NEW tab places models, PLACED edits them.
 
-1. **Import GLB…** copies a model into the common `<UNSCIENCE_DATA>/glbs` library. Files imported
+1. **IMPORT GLB...** copies a model into the common `<UNSCIENCE_DATA>/glbs` library. Files imported
    through Pebbles appear automatically too. Select one in the filterable model picker.
-2. Keep **Embedded GLB materials** for the easy path. Optionally import/select a PNG from the same
+2. Keep **From the model** for the easy path. Optionally import/select a PNG from the same
    shared `pngs` catalog used by Graffiti and Free Fallin to override color and transparency.
-3. Choose **Place on ground…**, then click terrain in the main view. Escape cancels; a miss lets
-   you try again. Increase pick range for distant terrain. **Place beside controlled vessel** is
+3. Choose **CLICK ON GROUND**, then click terrain in the main view. Escape cancels; a miss lets
+   you try again. Increase pick range for distant terrain. **BESIDE MY VESSEL** is
    an alternative, projecting an eastward offset onto that vessel's parent body's terrain.
 4. Select a placed model to edit it. Uniform or XYZ scale, XYZ rotations in degrees, local metre
    offsets and terrain-slope alignment **apply live** as you edit. Y is up; Y rotation is
    heading. Rotated/scaled bounds are centered horizontally and grounded before offsets.
-5. **Colliders** defaults to **Auto**. A complete axis-aligned box in the imported geometry uses a
+5. **Collision** defaults to **Automatic**. A complete axis-aligned box in the imported geometry uses a
    fitted box; other models use their triangles, preserving architectural openings. Choose **Mesh**
    to force triangles, **Fitted box** for a cheap solid envelope, or **Off** for decoration only.
    The selected entry shows the actual detected shape and any fallback warning. Collider mode and
@@ -24,15 +24,15 @@ Open Unscience with F11 and expand Sphinx.
    Hiding disables collision too; showing restores it. Duplicates inherit collider mode independently.
    Snap projects the current translated anchor back onto terrain and clears its local offset.
 
-**Texture scale UV** and **Texture offset UV** are available before placement and on each selected
+**Repeat** and **Shift** (texture mapping, U and V) are available before placement and on each selected
 static, and apply live to existing statics. Each pair is U then V. Scale defaults to (1, 1), with
 independent 0.01–1000 factors: 2 repeats the texture twice as often on that axis; 0.5 makes it twice
 as large. Offsets default to (0, 0); 0.5 shifts by half a repeat and negative values shift back.
-Ctrl-click a number to type a precise value. **Reset texture mapping** restores the imported UVs.
+Ctrl-click a number to type a precise value. **RESET MAPPING** restores the imported UVs.
 The mapping is `imported UV × scale + offset`, shared by every material and its color, alpha,
 normal and PBR maps, including a selected PNG override. Duplicates inherit it independently.
 Selecting a different texture also applies immediately. Failed texture edits retain the previous
-texture; correct the settings or use **Retry texture edit** after fixing the image. Transform
+texture; correct the settings or use **TRY AGAIN** after fixing the image. Transform
 edits still work independently of a failed texture edit.
 
 Placements remain fixed in planet coordinates as the planet rotates and the camera moves. They

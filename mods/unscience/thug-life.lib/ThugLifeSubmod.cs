@@ -5,6 +5,7 @@ using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
 using MeowSci.ThugLife;
+using MeowSci.Ui;
 
 namespace MeowSci.ThugLifeLib;
 
@@ -15,32 +16,19 @@ namespace MeowSci.ThugLifeLib;
 public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Persistence.ISaveParticipantSource
 {
     public string Name => "Thug Life - Sunglasses Anchor";
-    public string Tooltip => "Apply the thug-life sunglasses meme as a 2D quad anchored to any part/subpart on a vehicle.";
+    public string Tooltip => "The sunglasses, on any vessel or kitten.";
 
     public static ThugLifeSubmod? Instance { get; private set; }
 
     private ThugLifeRenderManager? _manager;
 
     // Create-form state
-    private int _pendingVehicleIndex = -1;
-    private int _pendingPartIndex = -1;
-    private int _pendingSubPartIndex = -1;
-    private int _prevVehicleIndex = -2;
-    private int _prevPartIndex = -2;
+    private readonly AnchorPicker _anchor = new("tl", subParts: true);
     private float3 _pendingPosition = new(0f, 0f, 0f);
     private float3 _pendingRotation = new(0f, 0f, 0f);
     private float _pendingWidth = 0.975f;
     private float _pendingHeight = 0.1875f;
     private string? _createError;
-
-    // Cached lists for the selected target
-    private readonly List<Part> _topLevelParts = new();
-    private readonly List<Part> _subParts = new();
-
-    // Combo filters
-    private readonly ImInputString _vehicleFilter = new(128);
-    private readonly ImInputString _partFilter = new(128);
-    private readonly ImInputString _subPartFilter = new(128);
 
     public void Initialize()
     {
@@ -64,161 +52,58 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
 
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##tl_content");
-
         // The GPU resources come up lazily on the first entry (see ThugLifeRenderManager),
         // so "not ready" here means a real fault, not "not built yet".
         if (_manager == null || !_manager.IsReady)
         {
-            ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f),
-                _manager?.LastError ?? "thug-life renderer not initialized.");
-            SubmodUI.EndContentArea();
+            ConsoleUi.Error(_manager?.LastError ?? "The sunglasses renderer is not running.");
             return;
         }
 
         RenderCreateSection();
 
         var entries = _manager.Entries;
-        if (entries.Count > 0)
+        ConsoleUi.Section($"Sunglasses ({entries.Count})");
+        if (entries.Count == 0) ConsoleUi.Hint("Nobody is wearing any yet.");
+        ThugLifeEntry? toRemove = null;
+        for (int i = 0; i < entries.Count; i++)
         {
-            ImGui.Spacing();
-            ImGui.SeparatorText($"Active Sunglasses ( {entries.Count} )");
-
-            ThugLifeEntry? toRemove = null;
-            for (int i = 0; i < entries.Count; i++)
-                RenderEntrySection(entries[i], i, ref toRemove);
-            if (toRemove != null)
-                _manager.Remove(toRemove);
+            ImGui.PushID(i);
+            RenderEntrySection(entries[i], first: i == 0, ref toRemove);
+            ImGui.PopID();
         }
-
-        SubmodUI.EndContentArea();
+        if (toRemove != null) _manager.Remove(toRemove);
     }
 
     // ---- Create Section ----
 
     private void RenderCreateSection()
     {
-        bool open = ImGui.CollapsingHeader("Anchor New Sunglasses (?)", ImGuiTreeNodeFlags.DefaultOpen);
-        ImGui.SetItemTooltip("Pick a vehicle, then a part, then optionally a subpart to anchor to.\nThe quad is positioned in that part's local frame using\nthe offset and rotation below.");
-        if (!open) return;
+        ConsoleUi.Section("New sunglasses", first: true);
+        _anchor.Render();
+        ConsoleUi.Gap();
+        RenderTransformFields("tl-new", ref _pendingPosition, ref _pendingRotation, ref _pendingWidth, ref _pendingHeight);
+        ConsoleUi.Gap();
 
-        var vehicles = VehicleProvider.GetAllVehicles();
-        if (vehicles.Count == 0)
+        // The second button is a one-click preset for kittens: KittenGlassesPreset's pose is tuned to land on a cat's
+        // face and means nothing on a rocket.
+        bool kitten = KittenGlassesPreset.IsKitten(_anchor.Vehicle);
+        float width = kitten ? ConsoleUi.ButtonColumn(2) : ConsoleUi.FullWidth;
+        if (ConsoleUi.Button("ADD SUNGLASSES", width, ConsoleButton.Primary, "tl-add", _anchor.Anchor != null))
+            CreateEntry(_anchor.Vehicle!);
+        if (kitten)
         {
-            ImGui.Text("No vehicles available.");
-            return;
+            ConsoleUi.SameLine();
+            if (ConsoleUi.Button("THUG LIFE", width, ConsoleButton.Positive, "tl-kitten",
+                    tip: "Slides a fitted pair onto this kitten's face. No part needed."))
+                AnimateKittenGlasses(_anchor.Vehicle!);
         }
-
-        var vehicleIds = new string[vehicles.Count];
-        for (int i = 0; i < vehicles.Count; i++) vehicleIds[i] = vehicles[i].Id;
-        if (_pendingVehicleIndex >= vehicles.Count) _pendingVehicleIndex = -1;
-
-        if (_pendingVehicleIndex != _prevVehicleIndex)
-        {
-            _prevVehicleIndex = _pendingVehicleIndex;
-            _topLevelParts.Clear();
-            _pendingPartIndex = -1;
-            _subParts.Clear();
-            _pendingSubPartIndex = -1;
-            if (_pendingVehicleIndex >= 0)
-                foreach (var p in vehicles[_pendingVehicleIndex].Parts.Parts)
-                    _topLevelParts.Add(p);
-        }
-
-        var partLabels = new string[_topLevelParts.Count];
-        for (int i = 0; i < _topLevelParts.Count; i++)
-            partLabels[i] = $"{_topLevelParts[i].Template.Id}  [{_topLevelParts[i].Id}]";
-        if (_pendingPartIndex >= _topLevelParts.Count) _pendingPartIndex = -1;
-
-        if (_pendingPartIndex != _prevPartIndex)
-        {
-            _prevPartIndex = _pendingPartIndex;
-            _subParts.Clear();
-            _pendingSubPartIndex = -1;
-            if (_pendingPartIndex >= 0)
-                foreach (var sp in _topLevelParts[_pendingPartIndex].SubParts)
-                    _subParts.Add(sp);
-        }
-
-        // The subpart combo always offers "(use this part)" at index 0, then the actual subparts.
-        var subPartLabels = new string[_subParts.Count + 1];
-        subPartLabels[0] = "(use this part)";
-        for (int i = 0; i < _subParts.Count; i++)
-            subPartLabels[i + 1] = $"{_subParts[i].Template.Id}  [{_subParts[i].Id}]";
-        if (_pendingSubPartIndex < 0) _pendingSubPartIndex = 0;
-        if (_pendingSubPartIndex >= subPartLabels.Length) _pendingSubPartIndex = 0;
-
-        var style = ImGui.GetStyle();
-        float labelW = ImGui.CalcTextSize("SubPart").X + style.ItemSpacing.X + 8f;
-
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        var formFlags = ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.NoPadOuterX;
-        if (ImGui.BeginTable("##tl_form", 2, formFlags))
-        {
-            ImGui.TableSetupColumn("##tl_lbl", ImGuiTableColumnFlags.WidthFixed, labelW);
-            ImGui.TableSetupColumn("##tl_widget", ImGuiTableColumnFlags.WidthStretch);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Vehicle");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            RenderFilteredCombo("##tl_veh", vehicleIds, ref _pendingVehicleIndex, _vehicleFilter);
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Part");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            bool noVehicle = _pendingVehicleIndex < 0 || _topLevelParts.Count == 0;
-            if (noVehicle) ImGui.BeginDisabled();
-            RenderFilteredCombo("##tl_part", partLabels, ref _pendingPartIndex, _partFilter);
-            if (noVehicle) ImGui.EndDisabled();
-
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("SubPart");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            bool noPart = _pendingPartIndex < 0;
-            if (noPart) ImGui.BeginDisabled();
-            RenderFilteredCombo("##tl_sp", subPartLabels, ref _pendingSubPartIndex, _subPartFilter);
-            if (noPart) ImGui.EndDisabled();
-
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-
-        RenderTransformFields("##tl_create",
-            ref _pendingPosition, ref _pendingRotation,
-            ref _pendingWidth, ref _pendingHeight);
-
-        ImGui.Spacing();
-        bool canCreate = _pendingVehicleIndex >= 0 && _pendingPartIndex >= 0;
-        if (!canCreate) ImGui.BeginDisabled();
-        if (ImGui.Button(" Add Sunglasses ##tl_add"))
-        {
-            CreateEntry(vehicles[_pendingVehicleIndex]);
-        }
-        if (!canCreate) ImGui.EndDisabled();
-
-        // One-click preset. Only offered for a kitten, since KittenGlassesPreset's pose is
-        // tuned to land on a cat's face and means nothing on a rocket.
-        Vehicle? selected = _pendingVehicleIndex >= 0 ? vehicles[_pendingVehicleIndex] : null;
-        if (KittenGlassesPreset.IsKitten(selected))
-        {
-            ImGui.SameLine();
-            if (ImGui.Button(" animate thug ##tl_anim"))
-                AnimateKittenGlasses(selected!);
-            ImGui.SetItemTooltip(
-                "Drop the tuned sunglasses onto this kitten's face.\n"
-                + "No part selection needed - falls back to the kitten's root part.");
-        }
-
-        if (!string.IsNullOrEmpty(_createError))
-        {
-            ImGui.Spacing();
-            ImGui.TextColored(new float4(1f, 0.3f, 0.3f, 1f), _createError);
-        }
+        ConsoleUi.Message(_createError, true);
     }
 
     private void CreateEntry(Vehicle vehicle)
     {
-        Part? anchor = ResolveSelectedAnchor();
+        Part? anchor = _anchor.Anchor;
         if (anchor == null)
         {
             _createError = "Select a part first.";
@@ -270,7 +155,7 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
     {
         if (_manager == null) { _createError = "Renderer not ready."; return; }
 
-        Part? anchor = ResolveSelectedAnchor() ?? FirstTopLevelPart(kitten);
+        Part? anchor = (ReferenceEquals(_anchor.Vehicle, kitten) ? _anchor.Anchor : null) ?? FirstTopLevelPart(kitten);
         if (anchor == null)
         {
             _createError = $"'{kitten.Id}' has no part to anchor to.";
@@ -289,15 +174,6 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
         Console.WriteLine($"thug-life: animating sunglasses onto kitten {kitten.Id} / {anchor.Id}");
     }
 
-    /// <summary>The part (or subpart) currently picked in the create form, or null if none.</summary>
-    private Part? ResolveSelectedAnchor()
-    {
-        if (_pendingPartIndex < 0 || _pendingPartIndex >= _topLevelParts.Count) return null;
-        if (_pendingSubPartIndex > 0 && _pendingSubPartIndex - 1 < _subParts.Count)
-            return _subParts[_pendingSubPartIndex - 1];
-        return _topLevelParts[_pendingPartIndex];
-    }
-
     /// <summary>A kitten on EVA is rooted at its MMU backpack part; that is the fallback anchor.</summary>
     private static Part? FirstTopLevelPart(Vehicle vehicle)
     {
@@ -308,102 +184,24 @@ public sealed partial class ThugLifeSubmod : ISubmod, MeowSci.KsaAbstractions.Pe
 
     // ---- Entry Section ----
 
-    private void RenderEntrySection(ThugLifeEntry entry, int index, ref ThugLifeEntry? toRemove)
+    private static void RenderEntrySection(ThugLifeEntry entry, bool first, ref ThugLifeEntry? toRemove)
     {
-        string label = $"Sunglasses: {entry.Vehicle.Id} / {entry.Part.Id}##tl_e{index}";
-        if (!ImGui.CollapsingHeader(label, ImGuiTreeNodeFlags.DefaultOpen))
-            return;
-
-        var wpadX = ImGui.GetStyle().WindowPadding.X;
-        float childW = ImGui.GetContentRegionAvail().X + wpadX * 2;
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() - wpadX);
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(20f, 10f));
-        ImGui.BeginChild($"tl_child_{index}", new float2(childW, 0),
-            ImGuiChildFlags.Borders | ImGuiChildFlags.AutoResizeY | ImGuiChildFlags.AlwaysUseWindowPadding,
-            ImGuiWindowFlags.NoScrollbar);
-        ImGui.PopStyleVar();
-
-        ImGui.Text($"{entry.Vehicle.Id}  →  {entry.Part.Id}");
-
-        RenderTransformFields($"##tl_e{index}",
-            ref entry.Position, ref entry.Rotation,
-            ref entry.Width, ref entry.Height);
-
-        ImGui.Spacing();
-        ImGui.Checkbox($"Visible##tl_e{index}_vis", ref entry.Visible);
-
-        ImGui.Spacing();
-        ImGui.PushStyleColor(ImGuiCol.Button, ImGui.GetColorU32(KSAColor.Xkcd.Scarlet));
-        ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32(KSAColor.Xkcd.PaleGrey));
-        if (ImGui.Button($" Remove ##tl_e{index}_rm"))
-            toRemove = entry;
-        ImGui.PopStyleColor();
-        ImGui.PopStyleColor();
-
-        ImGui.Spacing();
-        ImGui.EndChild();
+        if (!ConsoleUi.Fold(entry.Vehicle.Id, "tl-entry", defaultOpen: true, "on " + entry.Part.Id, first)) return;
+        ConsoleUi.CheckboxRow("Visible", "tl-visible", ref entry.Visible);
+        RenderTransformFields("tl-entry", ref entry.Position, ref entry.Rotation, ref entry.Width, ref entry.Height);
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("REMOVE", ConsoleUi.ButtonColumn(3), ConsoleButton.Danger, "tl-remove")) toRemove = entry;
     }
 
     // ---- Shared Fields ----
 
-    private static void RenderTransformFields(string idPrefix,
-        ref float3 position, ref float3 rotation,
-        ref float width, ref float height)
+    private static readonly string[] RotationNames = { "P", "Y", "R" };
+
+    private static void RenderTransformFields(string id, ref float3 position, ref float3 rotation, ref float width, ref float height)
     {
-        ImGui.Spacing();
-        ImGui.Text("Position (x, y, z) in meters — anchor part local frame");
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.DragFloat3($"{idPrefix}_pos", ref position, 0.001f, 0f, 0f);
-
-        ImGui.Spacing();
-        ImGui.Text("Rotation (pitch, yaw, roll) in degrees");
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.DragFloat3($"{idPrefix}_rot", ref rotation, 0.25f, -180f, 180f);
-
-        ImGui.Spacing();
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        var flags = ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX;
-        if (ImGui.BeginTable($"{idPrefix}_size", 4, flags))
-        {
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Width");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            ImGui.DragFloat($"{idPrefix}_w", ref width, 0.001f, 0.001f, 50f);
-            ImGui.TableNextColumn(); ImGui.AlignTextToFramePadding(); ImGui.Text("Height");
-            ImGui.TableNextColumn(); ImGui.SetNextItemWidth(-1f);
-            ImGui.DragFloat($"{idPrefix}_h", ref height, 0.001f, 0.001f, 50f);
-            ImGui.EndTable();
-        }
-        ImGui.PopStyleVar();
-    }
-
-    private static void RenderFilteredCombo(string id, string[] items, ref int selectedIndex,
-        ImInputString filter)
-    {
-        string preview = selectedIndex >= 0 && selectedIndex < items.Length
-            ? items[selectedIndex] : "Select...";
-
-        if (!ImGui.BeginCombo(id, preview)) return;
-
-        if (ImGui.IsWindowAppearing())
-        {
-            ImGui.SetKeyboardFocusHere();
-            filter.Clear();
-        }
-        ImGui.SetNextItemWidth(-1f);
-        ImGui.InputTextWithHint($"{id}_filter", "filter..."u8, filter);
-        string filterText = filter.ToString().Trim();
-
-        for (int i = 0; i < items.Length; i++)
-        {
-            if (filterText.Length > 0 && !items[i].Contains(filterText, StringComparison.OrdinalIgnoreCase)) continue;
-            bool sel = selectedIndex == i;
-            ImGui.PushID(i);
-            if (ImGui.Selectable(items[i], sel))
-                selectedIndex = i;
-            ImGui.PopID();
-            if (sel) ImGui.SetItemDefaultFocus();
-        }
-        ImGui.EndCombo();
+        ConsoleUi.Drag3Row("Position", id + "-pos", ref position, 0f, 0f, 0.001f, 3, " m", "In the part's own directions.");
+        ConsoleUi.Drag3Row("Rotation", id + "-rot", ref rotation, -180f, 180f, 0.25f, 1, "°", names: RotationNames);
+        ConsoleUi.DragRow("Width", id + "-width", ref width, 0.001f, 50f, 0.001f, 3, " m");
+        ConsoleUi.DragRow("Height", id + "-height", ref height, 0.001f, 50f, 0.001f, 3, " m");
     }
 }

@@ -22,19 +22,19 @@ standalone F11 mod and as the **Free Fallin - Parachute Customizer** section in 
 - **PBR controls** either multiply the stock AO/roughness/metallic texture or replace it with
   uniform 0–1 values. Uniform mode can make the canopy genuinely metallic even when the stock
   metallic channel is zero.
-- Changes apply globally to existing and future parachutes. **Restore Stock** reverts every canopy
+- Changes apply globally to existing and future parachutes. **RESTORE STOCK** reverts every canopy
   observed by the mod during the session.
 
 ## Usage
 
-1. Press F11 (standalone) or expand Free Fallin in unscience.
+1. Press F11 (standalone) or open Free Fallin in the Unscience Toolbox.
 2. Choose Stock, Replace, Full canopy, or Center decal. Use **Replace** for a repeating panel pattern;
    use **Full canopy** for one image spanning the deployed parachute.
-3. For PNG modes, select **Import PNG...** and pick a file. Imports are copied to the shared
+3. For PNG modes, select **IMPORT PNG...** and pick a file. Imports are copied to the shared
    `My Games/Kitten Space Agency/.unscience/pngs/` catalog used by Graffiti and can also be dropped
-   there manually. Use **Rescan PNGs** after adding or changing files by hand.
-4. Tune tint and PBR values, then press **Apply to All Parachutes**.
-5. Deploy a parachute to preview the result. Press **Restore Stock** to undo it.
+   there manually. Use **RESCAN PNGS** after adding or changing files by hand.
+4. Tune tint and PBR values, then press **APPLY**.
+5. Deploy a parachute to preview the result. Press **RESTORE STOCK** to undo it.
 
 Ordinary KSA saves made through the Unscience host retain the last successfully applied canopy
 settings and effective material color. Loading re-creates the appearance; unapplied editor changes

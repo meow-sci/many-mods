@@ -325,7 +325,7 @@ itself instead of letting the game position the camera.
   for driving sequences programmatically.
 
 **UI/hotkeys** — Standalone window toggled with **F11** (`camera-controller-override/Mod.cs:51`),
-rendered in `OnAfterUi`. Embedded copy renders as a collapsible section inside the unscience window.
+rendered in `OnAfterUi`. Embedded copy renders as a page of the Unscience Toolbox.
 No game hotkeys are rebound; `HotkeyGuard` is applied to block game keys while typing in ImGui.
 
 **Persistence** — Scene saves store the authored recipes (see the
@@ -506,7 +506,7 @@ game's own FOV input.
 - `glass.lib` exposes `FovController` as a reusable programmatic control surface.
 
 **UI/hotkeys** — Standalone window toggled with **F9** (`glass/Mod.cs:51`). Embedded copy is a
-collapsible section in the unscience window. `HotkeyGuard` applied. The game's own +/- FOV keys (which
+page of the Unscience Toolbox. `HotkeyGuard` applied. The game's own +/- FOV keys (which
 call `Camera.ChangeFieldOfView`, `KSA/Camera.cs:859,864` @5482, from `OnKey`) are suppressed by the prefix while override is active.
 
 **Persistence** — Scene saves reapply the enabled flag and degrees to the reconstructed main camera

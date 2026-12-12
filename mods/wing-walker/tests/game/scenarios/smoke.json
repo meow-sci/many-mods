@@ -1,6 +1,6 @@
 {
   "name": "smoke",
-  "description": "Wing Walker's smoke test: the shared smoke steps (in flight, every deployed mod's entry assembly loaded, a picture) plus the mod's own state: all six patch targets installed (KSA 6067 signatures, e.g. UpdateSeatedRenderable with the reflection-probe bool), no error, both part templates loaded, listed only under the editor's own Wing Walker category with an upright icon turn, the part icons drawing every chair mesh (cloth and gold frame), and the Mods-menu info window drawn in the console style (the interface is shown for it, then hidden again). Under 3 s.",
+  "description": "Wing Walker's smoke test: the shared smoke steps (in flight, every deployed mod's entry assembly loaded, a picture) plus the mod's own state: all six patch targets installed (KSA 6067 signatures, e.g. UpdateSeatedRenderable with the reflection-probe bool), no error, all part templates loaded (the two mounts and the Beverage Cooler in both finishes), listed only under the editor's own Wing Walker category, the mounts with an upright icon turn, the part icons drawing every chair mesh (cloth and gold frame), and the Mods-menu info window drawn in the console style (the interface is shown for it, then hidden again). Under 3 s.",
   "steps": [
     {
       "call": "ui.pointer",
@@ -78,6 +78,12 @@
       }
     },
     {
+      "expect": {
+        "path": "ww.partsLoaded.cooler",
+        "equals": true
+      }
+    },
+    {
       "log": "the parts live only in their own editor category (not Capsules), and the icons draw every mesh"
     },
     {
@@ -97,6 +103,22 @@
     {
       "expect": {
         "path": "ww.parts.standing.editorTags",
+        "equals": [
+          "Wing Walker"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.cooler.editorTags",
+        "equals": [
+          "Wing Walker"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.coolerSteel.editorTags",
         "equals": [
           "Wing Walker"
         ]
@@ -136,6 +158,52 @@
           -1.5708,
           -0.7854,
           1.1345
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.cooler.thumbnailMeshes",
+        "equals": [
+          "Unscience_Cooler_BodyShell",
+          "Unscience_Cooler_LidShell",
+          "Unscience_Cooler_BodyTrim",
+          "Unscience_Cooler_BodyFoil",
+          "Unscience_Cooler_LidTrim",
+          "Unscience_Cooler_LidFoil"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.cooler.thumbnailRotation",
+        "equals": [
+          -1.5708,
+          -0.8378,
+          1.7453
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.coolerSteel.thumbnailMeshes",
+        "equals": [
+          "Unscience_Cooler_BodyShell",
+          "Unscience_Cooler_LidShell",
+          "Unscience_Cooler_BodyTrim",
+          "Unscience_Cooler_BodyFoil",
+          "Unscience_Cooler_LidTrim",
+          "Unscience_Cooler_LidFoil"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "path": "ww.parts.coolerSteel.thumbnailRotation",
+        "equals": [
+          -1.5708,
+          -0.8378,
+          1.7453
         ]
       }
     },

@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.EternalFlameLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.EternalFlame;
 
@@ -60,7 +60,7 @@ public class Mod
                 _windowVisible = !_windowVisible;
                 Console.WriteLine($"eternal-flame: window visibility toggled - visible={_windowVisible}");
             }
-            if (_windowVisible) RenderWindow();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -84,13 +84,5 @@ public class Mod
         {
             Console.WriteLine($"eternal-flame: Error during unload: {ex.Message}\n{ex}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(500, 450), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("Eternal Flame - Infinite Fuel", ref _windowVisible))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }

@@ -103,7 +103,7 @@ public sealed class PaintPresetLibrary
     private static void ValidateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 128 || name.Contains('\0'))
-            throw new InvalidOperationException("Preset names must contain 1–128 characters and no NUL.");
+            throw new InvalidOperationException("Preset names must contain 1-128 characters and no NUL.");
     }
 
     public sealed class PresetDocument

@@ -10,28 +10,28 @@ each with its own offset, rotation, and size.
 ## Toggle window
 
 Press **F12** to open / close the standalone control panel. When loaded inside the
-**unscience** supermod, the same UI appears as a collapsible section in the unscience
-window (F11) — no separate hotkey needed there.
+**unscience** supermod, the same UI is a page of the Unscience
+Toolbox (F11) — no separate hotkey needed there.
 
 ## Usage
 
 1. Press F12 to open the **Thug Life** window.
-2. Under **Anchor New Sunglasses**:
+2. Under **New sunglasses**:
    - Pick a **Vehicle** from the dropdown
    - Pick a **Part** on that vehicle
    - Optionally pick a **SubPart** of that part — leave at `(use this part)` to
      anchor to the part itself
 3. Tune the **Position** (meters), **Rotation** (degrees pitch/yaw/roll), and **Width / Height** (meters) in the anchor part's local frame.
-4. Click **Add Sunglasses**.
+4. Click **ADD SUNGLASSES**.
 
-The new sunglasses entry appears under **Active Sunglasses** and can be re-tuned in
-place. Toggle the **Visible** checkbox to hide an entry without removing it, or click
-the red **Remove** button to delete it.
+The new sunglasses entry appears under **Sunglasses** and can be re-tuned in
+place. Turn **Visible** off to hide an entry without removing it, or click
+**REMOVE** to delete it.
 
-### animate thug (kitten one-click)
+### THUG LIFE (kitten one-click)
 
-When the selected **Vehicle** is a kitten on EVA, an **animate thug** button appears next
-to *Add Sunglasses*. It ignores the form's position / rotation / size fields and drops a
+When the selected **Vehicle** is a kitten on EVA, a **THUG LIFE** button appears next
+to *ADD SUNGLASSES*. It ignores the form's position / rotation / size fields and drops a
 pre-tuned pair of shades onto the cat's face, sliding them in from off-frame:
 
 | | value |

@@ -6,9 +6,9 @@ Only Unscience is shipped; this standalone project is a development host with an
 ## Usage
 
 1. Open **The Tick** and pick a vessel from the filterable **Vessel** dropdown, then click
-   **Make Indestructible**. Or click **Protect Controlled Vessel** for the craft you are flying.
-2. Repeat for other vessels. The active table lists every protected vessel with its part count.
-3. Click a row's **Delete** to make that vessel destructible again. This never deletes the vessel.
+   **PROTECT**. Or click **PROTECT CONTROLLED VESSEL** for the craft you are flying.
+2. Repeat for other vessels. The list below shows every protected vessel with its part count.
+3. Click a row's **REMOVE** to make that vessel destructible again. This never deletes the vessel.
 
 ## What protection does
 

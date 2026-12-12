@@ -6,6 +6,7 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.GarrysTorchLib;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.GodzillaLib;
 
@@ -14,12 +15,12 @@ public sealed partial class GodzillaSubmod : ISubmod
     private const string Owner = "Godzilla";
     private sealed record Session(VesselScaleSnapshot Snapshot, bool Smart, float3 Factor, bool ScalePhysics, bool ScaleColliders);
     private readonly Dictionary<Vehicle, Session> _sessions = new();
-    private readonly ImInputString _filter = new(128);
+    private readonly ConsoleFilterCombo _vessel = new("godzilla-vessel");
     private string? _vehicleId;
     private bool _smart = true;
     private float _uniform = 1;
     private float3 _axes = new(1);
-    private string _status = "Choose a vessel, set its size, then Apply.";
+    private string _status = "";
     private bool _disposed;
 
     public bool ScalePhysics { get; private set; } = true;
@@ -45,7 +46,7 @@ public sealed partial class GodzillaSubmod : ISubmod
     }
 
     public string Name => "Godzilla";
-    public string Tooltip => "Resize vessels and kittens. Smart scaling preserves the craft's layout.";
+    public string Tooltip => "Makes vessels and kittens bigger or smaller.";
     public void Initialize() => PhysicsFrameHook.BeforePhysics += CheckSessions;
     public void Update(double dt) { }
 
@@ -54,7 +55,7 @@ public sealed partial class GodzillaSubmod : ISubmod
     {
         if (!WeldScale.IsValid(factor)) { _status = "Each scale must be positive and finite."; return; }
         if (smart) factor = new float3(factor.X);
-        _status = $"Applying to {vehicle.Id}…";
+        _status = $"Applying to {vehicle.Id}...";
         bool physics = ScalePhysics, colliders = ScaleColliders;
         PhysicsFrameHook.Enqueue(() => ApplyNow(vehicle, smart, factor, physics, colliders));
     }
@@ -107,7 +108,7 @@ public sealed partial class GodzillaSubmod : ISubmod
 
     public void RequestRestore(Vehicle vehicle)
     {
-        _status = $"Restoring {vehicle.Id}…";
+        _status = $"Restoring {vehicle.Id}...";
         PhysicsFrameHook.Enqueue(() => { if (!_disposed) Restore(vehicle); });
     }
 
@@ -151,78 +152,72 @@ public sealed partial class GodzillaSubmod : ISubmod
         }
     }
 
+    private static readonly string[] Modes = { "WHOLE CRAFT", "EACH PART" };
+    private static readonly string[] RestoreButton = { "RESTORE" };
+
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##godzilla_content");
-        var vehicles = VehicleProvider.GetAllVehicles().Where(v => !v.IsDisposed).ToList();
-        if (_vehicleId == null) _vehicleId = VehicleProvider.GetControlledVehicle()?.Id;
-        var target = vehicles.FirstOrDefault(v => v.Id == _vehicleId);
-        if (ImGui.BeginCombo("Vessel##godzilla", target?.Id ?? "Choose a vessel"))
+        ConsoleUi.Section("Size", first: true);
+        _vehicleId ??= VehicleProvider.GetControlledVehicle()?.Id;
+        if (_vessel.VehicleRow("Vessel", _vehicleId, out var picked))
         {
-            ImGui.InputTextWithHint("##godzilla_filter", "Filter vessels…"u8, _filter);
-            string query = _filter.ToString().Trim();
-            foreach (var vehicle in vehicles)
+            _vehicleId = picked!.Id;
+            if (_sessions.TryGetValue(picked, out var session))
             {
-                if (!vehicle.Id.Contains(query, StringComparison.OrdinalIgnoreCase)) continue;
-                if (ImGui.Selectable(vehicle.Id, vehicle == target))
-                {
-                    _vehicleId = vehicle.Id;
-                    if (_sessions.TryGetValue(vehicle, out var session))
-                    {
-                        _smart = session.Smart;
-                        _uniform = session.Factor.X;
-                        _axes = session.Factor;
-                    }
-                }
+                _smart = session.Smart;
+                _uniform = session.Factor.X;
+                _axes = session.Factor;
             }
-            ImGui.EndCombo();
         }
-        if (ImGui.Button("Use controlled vessel##godzilla"))
+        var target = VehicleProvider.GetAllVehicles().FirstOrDefault(v => !v.IsDisposed && v.Id == _vehicleId);
+
+        int mode = _smart ? 0 : 1;
+        if (ConsoleUi.ChoiceRow("Scale", "godzilla-mode", Modes, ref mode,
+                "Whole craft keeps its proportions and the space between parts. Each part sets every part's own size and leaves the spacing alone."))
+            _smart = mode == 0;
+        if (_smart) ConsoleUi.DragRow("Size", "godzilla-size", ref _uniform, WeldScale.Minimum, WeldScale.Maximum, 0.01f, 2, " x");
+        else ConsoleUi.Drag3Row("Size", "godzilla-axes", ref _axes, WeldScale.Minimum, WeldScale.Maximum, 0.01f, 2, " x");
+        if (!_smart && !ScalePhysics) ConsoleUi.Hint("With physics off, the whole craft is stretched along its axes, spacing included.");
+
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("USE CONTROLLED VESSEL", ConsoleUi.ButtonColumn(3), id: "godzilla-controlled"))
             _vehicleId = VehicleProvider.GetControlledVehicle()?.Id;
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("RESTORE ORIGINAL", ConsoleUi.ButtonColumn(2), id: "godzilla-restore", enabled: target != null && _sessions.ContainsKey(target)))
+            RequestRestore(target!);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("APPLY", ConsoleUi.FullWidth, ConsoleButton.Primary, "godzilla-apply", target != null,
+                "Lasts for this session. Growing on the ground can push the vessel into it."))
+            RequestApply(target!, _smart, _smart ? new float3(_uniform) : _axes);
+        if (_status.Length > 0)
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Hint(_status);
+        }
+
+        ConsoleUi.Section("What grows");
+        ConsoleUi.Hint("For every scaled vessel. What you see always grows.");
+        ConsoleUi.Gap();
         bool physics = ScalePhysics, colliders = ScaleColliders;
-        if (ImGui.Checkbox("Scale physics##godzilla"u8, ref physics)) SetScalePhysics(physics);
-        if (ImGui.Checkbox("Scale colliders##godzilla"u8, ref colliders)) SetScaleColliders(colliders);
-        ImGui.TextWrapped("Rendering always resizes. Physics controls mass, inertia, aero and nominal bubble size. Colliders controls collision size, not whether collisions are enabled. Changes apply to all scaled vessels."u8);
+        if (ConsoleUi.CheckboxRow("Physics", "godzilla-physics", ref physics, "Mass, inertia, drag and the size of the physics bubble.")) SetScalePhysics(physics);
+        if (ConsoleUi.CheckboxRow("Colliders", "godzilla-colliders", ref colliders, "The size it collides at. Stretched shapes use their largest axis.")) SetScaleColliders(colliders);
         if (!ScalePhysics && ScaleColliders)
-            ImGui.TextWrapped("Collider-only: contacts still exert forces. Original bubble and terrain coverage can miss contacts at very large sizes. XYZ shapes use the largest axis."u8);
-        ImGui.Checkbox("Smart scaling##godzilla", ref _smart);
-        if (_smart)
+            ConsoleUi.Hint("With physics off, very large vessels can miss contacts outside their original bubble.");
+
+        if (_sessions.Count == 0) return;
+        ConsoleUi.Section("Scaled vessels");
+        foreach (var (vehicle, session) in _sessions.ToArray())
         {
-            ImGui.TextWrapped("Uniform size, preserving part spacing and original proportions. Child animations inherit the new size.");
-            ImGui.DragFloat("Size multiplier##godzilla", ref _uniform, 0.01f, WeldScale.Minimum, WeldScale.Maximum);
+            ImGui.PushID(vehicle.Id);
+            string size = session.Smart ? ConsoleUi.Number(session.Factor.X, 2, " x") : "each part";
+            if (ConsoleUi.ActionRow(vehicle.Id, $"{size}, physics {(session.ScalePhysics ? "on" : "off")}, colliders {(session.ScaleColliders ? "on" : "off")}",
+                    "godzilla-scaled", RestoreButton) == 0)
+                RequestRestore(vehicle);
+            ImGui.PopID();
         }
-        else
-        {
-            if (!ScalePhysics)
-                ImGui.TextWrapped("Visual XYZ multiplies the entire craft along its assembly/body axes, including part spacing."u8);
-            else ImGui.TextWrapped("Basic sets every part and subpart's absolute XYZ scale. Part spacing stays fixed; overlaps and exaggerated child sizes are intentional. The game uses the largest axis for collider size.");
-            ImGui.DragFloat3("XYZ scale##godzilla", ref _axes, 0.01f, WeldScale.Minimum, WeldScale.Maximum);
-        }
-        ImGui.TextWrapped("Changes last for this session; Restore returns the captured original size and layout. Growing on the ground can push geometry into the terrain.");
-        ImGui.BeginDisabled(target == null);
-        if (ImGui.Button("Apply##godzilla") && target != null)
-            RequestApply(target, _smart, _smart ? new float3(_uniform) : _axes);
-        ImGui.SameLine();
-        ImGui.BeginDisabled(target == null || !_sessions.ContainsKey(target));
-        if (ImGui.Button("Restore original##godzilla") && target != null) RequestRestore(target);
-        ImGui.EndDisabled();
-        ImGui.EndDisabled();
-        if (_sessions.Count > 0)
-        {
-            ImGui.SeparatorText("Scaled vessels"u8);
-            foreach (var (vehicle, session) in _sessions.ToArray())
-            {
-                ImGui.PushID(vehicle.Id);
-                ImGui.Text($"{vehicle.Id} — {(session.Smart ? "Smart" : "XYZ")} / physics {(session.ScalePhysics ? "on" : "off")}, colliders {(session.ScaleColliders ? "on" : "off")}");
-                ImGui.SameLine();
-                if (ImGui.SmallButton("Restore"u8)) RequestRestore(vehicle);
-                ImGui.PopID();
-            }
-            if (ImGui.Button("Restore all##godzilla"))
-                foreach (var vehicle in _sessions.Keys.ToArray()) RequestRestore(vehicle);
-        }
-        ImGui.TextWrapped(_status);
-        SubmodUI.EndContentArea();
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("RESTORE ALL", ConsoleUi.ButtonColumn(2), ConsoleButton.Danger, "godzilla-restore-all"))
+            foreach (var vehicle in _sessions.Keys.ToArray()) RequestRestore(vehicle);
     }
 
     public void Dispose()

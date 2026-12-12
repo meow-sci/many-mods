@@ -36,7 +36,7 @@ public sealed class PaintPresetEditor(WarPaintService service)
     {
         name = name.Trim();
         if (name.Length is < 1 or > 128 || name.Contains('\0'))
-        { LastError = "Preset names must contain 1–128 characters and no NUL."; return false; }
+        { LastError = "Preset names must contain 1-128 characters and no NUL."; return false; }
         if (service.Presets.Names.Contains(name))
         { LastError = "A preset with this name already exists."; return false; }
         if (!DiscardPreview()) return false;

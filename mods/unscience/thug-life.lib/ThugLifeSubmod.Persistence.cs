@@ -45,10 +45,7 @@ public sealed partial class ThugLifeSubmod
         // and animations need clearing; normal unload still owns GPU resource disposal.
         if (_manager != null)
             foreach (var entry in new List<ThugLifeEntry>(_manager.Entries)) _manager.Remove(entry);
-        _topLevelParts.Clear();
-        _subParts.Clear();
-        _pendingVehicleIndex = _pendingPartIndex = _pendingSubPartIndex = -1;
-        _prevVehicleIndex = _prevPartIndex = -2;
+        _anchor.Clear();
     }
 
     private void RestoreQuads(List<SavedQuad> entries, SaveRestoreContext context)

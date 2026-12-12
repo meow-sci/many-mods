@@ -1,8 +1,8 @@
 using System;
-using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using StarMap.API;
 using MeowSci.IFeelSeenLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.IFeelSeen;
 
@@ -45,7 +45,7 @@ public class Mod
         {
             if (!_isInitialized || _isDisposed) return;
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _windowVisible = !_windowVisible;
-            if (_windowVisible) RenderWindow();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -66,13 +66,5 @@ public class Mod
         {
             Console.WriteLine($"i-feel-seen: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(400, 350), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("I Feel Seen###i-feel-seen", ref _windowVisible))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }

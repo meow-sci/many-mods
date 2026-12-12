@@ -4,6 +4,7 @@ using Brutal.Numerics;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.ZippoLib;
 
@@ -12,14 +13,12 @@ public sealed partial class ZippoSubmod : ISubmod
     public static ZippoSubmod? Instance { get; private set; }
 
     public string Name => "Zippo - Lights!";
-    public string Tooltip => "Controls light appearance, queued transitions, and repeating Disco party-light cycles.";
+    public string Tooltip => "Colour, brightness and disco for the lights of a vessel.";
 
     private List<Vehicle> _vehicles = new();
-    private string[] _vehicleComboItems = new[] { "(none)" };
     private int _vehicleComboIdx;
 
     private List<Part> _lightParts = new();
-    private string[] _lightPartComboItems = new[] { "(none)" };
     private int _lightPartComboIdx;
 
     private float _intensity = 1.0f;
@@ -43,12 +42,7 @@ public sealed partial class ZippoSubmod : ISubmod
     private float _animPowerEnd = 3.0f;
     private string _animStartXkcdName = "";
     private string _animEndXkcdName = "";
-    private readonly ImInputString _animStartColorFilter = new(128);
-    private readonly ImInputString _animEndColorFilter = new(128);
     private string? _animQueueError;
-
-    private readonly ImInputString _vehicleFilter = new(128);
-    private readonly ImInputString _lightPartFilter = new(128);
 
     public void Initialize() { Instance = this; }
     public void Update(double dt)
@@ -57,374 +51,149 @@ public sealed partial class ZippoSubmod : ISubmod
         UpdateDisco(dt);
     }
 
+    private static readonly string[] EasingNames = { "Linear", "Ease in", "Ease out", "Ease in and out" };
+    private readonly ConsoleFilterCombo _vehiclePicker = new("zippo-vessel");
+    private readonly ConsoleFilterCombo _lightPicker = new("zippo-light");
+    private readonly ConsoleFilterCombo _startColorPicker = new("zippo-fade-from-name");
+    private readonly ConsoleFilterCombo _endColorPicker = new("zippo-fade-to-name");
+
     public void RenderContent()
     {
         RefreshVehicles();
 
-        SubmodUI.BeginContentArea("##zp_content");
-
-        // Vehicle and Light Part selectors in a 2-column table
-        var tableFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-        if (ImGui.BeginTable("##zp_selectors", 2, tableFlags))
+        ConsoleUi.Section("Light", first: true);
+        if (_vehiclePicker.Row("Vessel", _vehicles, static v => v.Id, _vehicleComboIdx - 1, out int vehicle, none: "None"))
         {
-            ImGui.TableSetupColumn("##zp_lbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-            ImGui.TableSetupColumn("##zp_widget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-            // Vehicle row
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            ImGui.AlignTextToFramePadding(); ImGui.Text("Vehicle");
-            ImGui.TableNextColumn();
-            ImGui.SetNextItemWidth(-1);
-            int prevVehicleIdx = _vehicleComboIdx;
-                if (ImGui.BeginCombo("##zp_vehicle", _vehicleComboItems[_vehicleComboIdx]))
-                {
-                    if (ImGui.IsWindowAppearing()) { ImGui.SetKeyboardFocusHere(); _vehicleFilter.Clear(); }
-                    ImGui.SetNextItemWidth(-1);
-                    ImGui.InputTextWithHint("##zp_vflt", "filter..."u8, _vehicleFilter);
-                    for (int i = 0; i < _vehicleComboItems.Length; i++)
-                    {
-                        if (MatchesFilter(_vehicleFilter, _vehicleComboItems[i]))
-                        {
-                            bool sel = _vehicleComboIdx == i;
-                            if (ImGui.Selectable(_vehicleComboItems[i], sel)) _vehicleComboIdx = i;
-                        if (sel) ImGui.SetItemDefaultFocus();
-                    }
-                }
-                ImGui.EndCombo();
-            }
-            if (_vehicleComboIdx != prevVehicleIdx)
-            {
-                ClearLightParts();
-                var v = SelectedVehicle;
-                if (v != null) RebuildLightParts(v);
-            }
-
-            // Light Part row (only when a vehicle is selected)
-            if (_vehicleComboIdx > 0)
-            {
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Light Part");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                int prevPartIdx = _lightPartComboIdx;
-                if (ImGui.BeginCombo("##zp_lightpart", _lightPartComboItems[_lightPartComboIdx]))
-                {
-                    if (ImGui.IsWindowAppearing()) { ImGui.SetKeyboardFocusHere(); _lightPartFilter.Clear(); }
-                    ImGui.SetNextItemWidth(-1);
-                    ImGui.InputTextWithHint("##zp_pflt", "filter..."u8, _lightPartFilter);
-                    for (int i = 0; i < _lightPartComboItems.Length; i++)
-                    {
-                        if (MatchesFilter(_lightPartFilter, _lightPartComboItems[i]))
-                        {
-                            bool sel = _lightPartComboIdx == i;
-                            if (ImGui.Selectable(_lightPartComboItems[i], sel)) _lightPartComboIdx = i;
-                            if (sel) ImGui.SetItemDefaultFocus();
-                        }
-                    }
-                    ImGui.EndCombo();
-                }
-                if (_lightPartComboIdx != prevPartIdx)
-                {
-                    var p = SelectedLightPart;
-                    if (p != null) OnPartSelected(p);
-                    else { _lightEnabled = true; _intensity = 1.0f; }
-                }
-            }
-
-            ImGui.EndTable();
+            _vehicleComboIdx = vehicle + 1;
+            ClearLightParts();
+            if (SelectedVehicle is { } v) RebuildLightParts(v);
         }
-        ImGui.PopStyleVar(); // CellPadding
+        if (_vehicleComboIdx > 0 && _lightPicker.Row("Light", _lightParts, static p => p.DisplayName ?? p.Id, _lightPartComboIdx - 1, out int light, none: "None"))
+        {
+            _lightPartComboIdx = light + 1;
+            if (SelectedLightPart is { } p) OnPartSelected(p);
+            else { _lightEnabled = true; _intensity = 1.0f; }
+        }
 
         var selectedPart = SelectedLightPart;
-        if (selectedPart != null)
+        if (selectedPart == null) ConsoleUi.Hint(_vehicleComboIdx > 0 && _lightParts.Count == 0 ? "This vessel has no lights." : "Pick a light to change it.");
+        else
         {
-            string selectedPartKey = PartKey(selectedPart);
-            bool isAnim = _animationManager.IsAnimating(selectedPartKey);
-            if (isAnim) ImGui.BeginDisabled();
-            ImGui.SeparatorText("Light Controls");
-
-            var ctrlFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-            ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-            if (ImGui.BeginTable("##zp_controls", 2, ctrlFlags))
-            {
-                ImGui.TableSetupColumn("##zp_clbl", ImGuiTableColumnFlags.WidthStretch, 1f);
-                ImGui.TableSetupColumn("##zp_cwidget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-                // On/Off row
-                var ls = selectedPart.LightSwitch ?? selectedPart.FullPart.LightSwitch;
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("On / Off");
-                ImGui.TableNextColumn();
-                if (ImGui.Button(_lightEnabled ? " Turn Off ##zp" : " Turn On ##zp"))
-                {
-                    StopDisco(selectedPart);
-                    _lightEnabled = !_lightEnabled;
-                    if (ls != null)
-                        ls.LightIsActive = _lightEnabled;
-                    else
-                        LightController.ApplyIntensity(selectedPart, _lightEnabled ? _savedIntensity : 0f);
-                }
-
-                // Intensity row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Intensity");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                if (ImGui.DragFloat("##zp_intensity", ref _intensity, 0.005f, 0f, 1f))
-                {
-                    StopDisco(selectedPart);
-                    _savedIntensity = _intensity;
-                    LightController.ApplyIntensity(selectedPart, _intensity);
-                }
-
-                // Color Preset row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Color Preset");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                var colorItems = BuildColorComboItems();
-                if (ImGui.Combo("##zp_colorpreset", ref _colorComboIdx, colorItems, colorItems.Length))
-                {
-                    StopDisco(selectedPart);
-                    if (_colorComboIdx == 0)
-                    {
-                        // Restore original color
-                        if (_originalColors.TryGetValue(selectedPart, out var orig))
-                        {
-                            _currentColor = new float4(orig.X, orig.Y, orig.Z, 1.0f);
-                            LightController.ApplyColor(selectedPart, orig);
-                        }
-                        _colorIsCustom = false;
-                    }
-                    else if (_colorComboIdx >= 1 && _colorComboIdx <= LightController.ColorPresetNames.Length)
-                    {
-                        var presetColor = LightController.GetPresetColor(_colorComboIdx - 1);
-                        _currentColor = new float4(presetColor.X, presetColor.Y, presetColor.Z, 1.0f);
-                        LightController.ApplyColor(selectedPart, presetColor);
-                        _colorIsCustom = false;
-                    }
-                    // Selecting "(Custom)" is a no-op — keeps current color as-is
-                }
-
-                // Color picker row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Color");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                if (ImGui.ColorEdit4("##zp_colorpicker", ref _currentColor, ImGuiColorEditFlags.NoLabel))
-                {
-                    StopDisco(selectedPart);
-                    var color3 = new float3(_currentColor.X, _currentColor.Y, _currentColor.Z);
-                    LightController.ApplyColor(selectedPart, color3);
-                    _colorIsCustom = true;
-                    _colorComboIdx = LightController.ColorPresetNames.Length + 1; // "(Custom)"
-                }
-
-                ImGui.EndTable();
-            }
-            ImGui.PopStyleVar(); // CellPadding
-            if (isAnim) ImGui.EndDisabled();
-
-            // ── Light Animation section ────────────────────────────────────────────────
-            ImGui.Spacing();
-            ImGui.SeparatorText("Light Animation");
-
-            var animFlags = ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.NoPadOuterX;
-            ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(6f, 6f));
-            if (ImGui.BeginTable("##zp_anim", 2, animFlags))
-            {
-                ImGui.TableSetupColumn("##zp_albl", ImGuiTableColumnFlags.WidthStretch, 1f);
-                ImGui.TableSetupColumn("##zp_awidget", ImGuiTableColumnFlags.WidthStretch, 3f);
-
-                // Start Color row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Start Color");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(32f);
-                if (ImGui.ColorEdit4("##zp_animstart_cpick", ref _animStartColor4, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoLabel))
-                    _animStartXkcdName = "";
-                ImGui.SameLine();
-                string xkcdStartPreview = _animStartXkcdName.Length > 0 ? _animStartXkcdName : "(custom)";
-                ImGui.SetNextItemWidth(-1);
-                if (ImGui.BeginCombo("##zp_animstart_xkcd", xkcdStartPreview))
-                {
-                    if (ImGui.IsWindowAppearing()) { ImGui.SetKeyboardFocusHere(); _animStartColorFilter.Clear(); }
-                    ImGui.SetNextItemWidth(-1);
-                    ImGui.InputTextWithHint("##zp_animstart_xflt", "filter..."u8, _animStartColorFilter);
-                    var allStartColors = XkcdColorHelper.GetAll();
-                    foreach (var (name, color) in allStartColors)
-                    {
-                        if (!MatchesFilter(_animStartColorFilter, name)) continue;
-                        bool sel = name == _animStartXkcdName;
-                        if (ImGui.Selectable(name, sel))
-                        {
-                            _animStartXkcdName = name;
-                            _animStartColor4 = color;
-                        }
-                        if (sel) ImGui.SetItemDefaultFocus();
-                    }
-                    ImGui.EndCombo();
-                }
-
-                // End Color row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("End Color");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(32f);
-                if (ImGui.ColorEdit4("##zp_animend_cpick", ref _animEndColor4, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoLabel))
-                    _animEndXkcdName = "";
-                ImGui.SameLine();
-                string xkcdEndPreview = _animEndXkcdName.Length > 0 ? _animEndXkcdName : "(custom)";
-                ImGui.SetNextItemWidth(-1);
-                if (ImGui.BeginCombo("##zp_animend_xkcd", xkcdEndPreview))
-                {
-                    if (ImGui.IsWindowAppearing()) { ImGui.SetKeyboardFocusHere(); _animEndColorFilter.Clear(); }
-                    ImGui.SetNextItemWidth(-1);
-                    ImGui.InputTextWithHint("##zp_animend_xflt", "filter..."u8, _animEndColorFilter);
-                    var allEndColors = XkcdColorHelper.GetAll();
-                    foreach (var (name, color) in allEndColors)
-                    {
-                        if (!MatchesFilter(_animEndColorFilter, name)) continue;
-                        bool sel = name == _animEndXkcdName;
-                        if (ImGui.Selectable(name, sel))
-                        {
-                            _animEndXkcdName = name;
-                            _animEndColor4 = color;
-                        }
-                        if (sel) ImGui.SetItemDefaultFocus();
-                    }
-                    ImGui.EndCombo();
-                }
-
-                // Start Intensity row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Start Intensity");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat("##zp_animstartint", ref _animStartIntensity, 0.005f, 0f, 1f);
-
-                // End Intensity row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("End Intensity");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat("##zp_animendint", ref _animEndIntensity, 0.005f, 0f, 1f);
-
-                // Duration row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Duration (s)");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                ImGui.DragFloat("##zp_animdur", ref _animDuration, 0.1f, 0.1f, 60f);
-
-                // Easing row
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.AlignTextToFramePadding(); ImGui.Text("Easing");
-                ImGui.TableNextColumn();
-                ImGui.SetNextItemWidth(-1);
-                string[] easingItems = { "Linear", "Ease In", "Ease Out", "Ease In-Out" };
-                ImGui.Combo("##zp_animease", ref _animEasingIdx, easingItems, easingItems.Length);
-
-                // Start Power row (only for EaseIn or EaseInOut)
-                if (_animEasingIdx == 1 || _animEasingIdx == 3)
-                {
-                    ImGui.TableNextRow();
-                    ImGui.TableNextColumn();
-                    ImGui.AlignTextToFramePadding(); ImGui.Text("Start Power");
-                    ImGui.TableNextColumn();
-                    ImGui.SetNextItemWidth(-1);
-                    ImGui.DragFloat("##zp_animspow", ref _animPowerStart, 0.1f, 1f, 6f);
-                }
-
-                // End Power row (only for EaseOut or EaseInOut)
-                if (_animEasingIdx == 2 || _animEasingIdx == 3)
-                {
-                    ImGui.TableNextRow();
-                    ImGui.TableNextColumn();
-                    ImGui.AlignTextToFramePadding(); ImGui.Text("End Power");
-                    ImGui.TableNextColumn();
-                    ImGui.SetNextItemWidth(-1);
-                    ImGui.DragFloat("##zp_animepow", ref _animPowerEnd, 0.1f, 1f, 6f);
-                }
-
-                ImGui.EndTable();
-            }
-            ImGui.PopStyleVar(); // CellPadding
-
-            // Queue / Clear buttons
-            if (ImGui.Button(" Queue Animation ##zp_qanim"))
-            {
-                StopDisco(selectedPart);
-                _animQueueError = null;
-                var startColor = new float3(_animStartColor4.X, _animStartColor4.Y, _animStartColor4.Z);
-                var endColor = new float3(_animEndColor4.X, _animEndColor4.Y, _animEndColor4.Z);
-                double duration = Math.Max(0.1, _animDuration);
-                var easing = (EasingType)_animEasingIdx;
-                var anim = new LightAnimation(
-                    startColor, endColor,
-                    _animStartIntensity, _animEndIntensity,
-                    duration, easing,
-                    _animPowerStart, _animPowerEnd);
-                if (!_animationManager.Enqueue(selectedPartKey, anim))
-                    _animQueueError = $"Queue full (max {LightAnimationManager.MaxQueueDepth})";
-            }
-            ImGui.SameLine();
-            if (ImGui.Button(" Clear Queue ##zp_clranim"))
-                _animationManager.CancelAll(selectedPartKey);
-
-            if (_animQueueError != null)
-                ImGui.TextColored(new float4(1f, 0.4f, 0.4f, 1f), _animQueueError);
-
-            var activeAnim = _animationManager.GetActiveAnimation(selectedPartKey);
-            int queueCount = _animationManager.GetQueueCount(selectedPartKey);
-            if (activeAnim != null)
-            {
-                float progress = (float)(activeAnim.ElapsedSeconds / activeAnim.DurationSeconds);
-                progress = Math.Clamp(progress, 0f, 1f);
-                ImGui.Text($"Playing (queued: {queueCount}) \u2014 {activeAnim.ElapsedSeconds:F1}s / {activeAnim.DurationSeconds:F1}s");
-                ImGui.ProgressBar(progress, new float2(-1, 0));
-            }
-            else if (queueCount > 0)
-            {
-                ImGui.Text($"Queued: {queueCount} animation(s)");
-            }
+            RenderLightControls(selectedPart);
+            RenderFade(selectedPart);
         }
-
         RenderDisco(SelectedVehicle, selectedPart);
 
-        // Debug section (collapsed by default, placed after controls)
-        if (_vehicleComboIdx > 0 && ImGui.CollapsingHeader("Debug##zp"))
+        if (_vehicleComboIdx > 0 && ConsoleUi.Fold("Debug", "zippo-debug")
+            && ConsoleUi.Button("WRITE PARTS TO THE LOG", ConsoleUi.ButtonColumn(2), id: "zippo-dump") && SelectedVehicle is { } dumped)
         {
-            if (ImGui.Button(" Dump Parts ##zp"))
-            {
-                var v = SelectedVehicle;
-                if (v != null)
-                {
-                    Console.WriteLine("unscience/zippo: === debug dump (parts with Components > 0) ===");
-                    var parts = v.Parts.Parts;
-                    for (int i = 0; i < parts.Length; i++)
-                        LightController.DumpPartsWithComponents(parts[i]);
-                }
-            }
+            Console.WriteLine("unscience/zippo: === debug dump (parts with Components > 0) ===");
+            var parts = dumped.Parts.Parts;
+            for (int i = 0; i < parts.Length; i++)
+                LightController.DumpPartsWithComponents(parts[i]);
         }
-
-        SubmodUI.EndContentArea();
     }
 
-    /// <summary>Builds the color preset combo items, appending "(Custom)" only when a custom color is active.</summary>
+    private void RenderLightControls(Part selectedPart)
+    {
+        ConsoleUi.Gap();
+        ImGui.BeginDisabled(_animationManager.IsAnimating(PartKey(selectedPart)));
+        if (ConsoleUi.CheckboxRow("On", "zippo-on", ref _lightEnabled))
+        {
+            StopDisco(selectedPart);
+            var ls = selectedPart.LightSwitch ?? selectedPart.FullPart.LightSwitch;
+            if (ls != null)
+                ls.LightIsActive = _lightEnabled;
+            else
+                LightController.ApplyIntensity(selectedPart, _lightEnabled ? _savedIntensity : 0f);
+        }
+        if (ConsoleUi.PercentRow("Intensity", "zippo-intensity", ref _intensity))
+        {
+            StopDisco(selectedPart);
+            _savedIntensity = _intensity;
+            LightController.ApplyIntensity(selectedPart, _intensity);
+        }
+
+        var color3 = new float3(_currentColor.X, _currentColor.Y, _currentColor.Z);
+        if (ConsoleUi.ColorRow("Colour", "zippo-colour", ref color3))
+        {
+            StopDisco(selectedPart);
+            _currentColor = new float4(color3.X, color3.Y, color3.Z, _currentColor.W);
+            LightController.ApplyColor(selectedPart, color3);
+            _colorIsCustom = true;
+            _colorComboIdx = LightController.ColorPresetNames.Length + 1; // "Custom"
+        }
+        if (ConsoleUi.ComboRow("Colour preset", "zippo-colour-preset", BuildColorComboItems(), ref _colorComboIdx))
+        {
+            StopDisco(selectedPart);
+            if (_colorComboIdx == 0)
+            {
+                // Restore original color
+                if (_originalColors.TryGetValue(selectedPart, out var orig))
+                {
+                    _currentColor = new float4(orig.X, orig.Y, orig.Z, 1.0f);
+                    LightController.ApplyColor(selectedPart, orig);
+                }
+                _colorIsCustom = false;
+            }
+            else if (_colorComboIdx >= 1 && _colorComboIdx <= LightController.ColorPresetNames.Length)
+            {
+                var presetColor = LightController.GetPresetColor(_colorComboIdx - 1);
+                _currentColor = new float4(presetColor.X, presetColor.Y, presetColor.Z, 1.0f);
+                LightController.ApplyColor(selectedPart, presetColor);
+                _colorIsCustom = false;
+            }
+            // Selecting "Custom" keeps the current color as it is.
+        }
+        ImGui.EndDisabled();
+    }
+
+    private void RenderFade(Part selectedPart)
+    {
+        string selectedPartKey = PartKey(selectedPart);
+        var active = _animationManager.GetActiveAnimation(selectedPartKey);
+        int queueCount = _animationManager.GetQueueCount(selectedPartKey);
+        if (!ConsoleUi.Fold("Fade", "zippo-fade", defaultOpen: true,
+                note: active != null ? "playing" : queueCount > 0 ? $"{queueCount} queued" : "")) return;
+
+        _startColorPicker.ColorRow("From colour", "zippo-fade-from", ref _animStartColor4, ref _animStartXkcdName);
+        ConsoleUi.PercentRow("From intensity", "zippo-fade-from-intensity", ref _animStartIntensity);
+        _endColorPicker.ColorRow("To colour", "zippo-fade-to", ref _animEndColor4, ref _animEndXkcdName);
+        ConsoleUi.PercentRow("To intensity", "zippo-fade-to-intensity", ref _animEndIntensity);
+        ConsoleUi.DragRow("Duration", "zippo-fade-duration", ref _animDuration, 0.1f, 60f, 0.1f, 1, " s");
+        ConsoleUi.ComboRow("Easing", "zippo-fade-easing", EasingNames, ref _animEasingIdx);
+        if (_animEasingIdx is 1 or 3) ConsoleUi.DragRow("Start softness", "zippo-fade-power-start", ref _animPowerStart, 1f, 6f, 0.1f, 1);
+        if (_animEasingIdx is 2 or 3) ConsoleUi.DragRow("End softness", "zippo-fade-power-end", ref _animPowerEnd, 1f, 6f, 0.1f, 1);
+
+        ConsoleUi.Gap();
+        float width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("CLEAR QUEUE", width, id: "zippo-fade-clear", enabled: active != null || queueCount > 0))
+            _animationManager.CancelAll(selectedPartKey);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("ADD TO QUEUE", width, ConsoleButton.Primary, "zippo-fade-add"))
+        {
+            StopDisco(selectedPart);
+            _animQueueError = null;
+            var startColor = new float3(_animStartColor4.X, _animStartColor4.Y, _animStartColor4.Z);
+            var endColor = new float3(_animEndColor4.X, _animEndColor4.Y, _animEndColor4.Z);
+            var anim = new LightAnimation(
+                startColor, endColor,
+                _animStartIntensity, _animEndIntensity,
+                Math.Max(0.1, _animDuration), (EasingType)_animEasingIdx,
+                _animPowerStart, _animPowerEnd);
+            if (!_animationManager.Enqueue(selectedPartKey, anim))
+                _animQueueError = $"The queue is full ({LightAnimationManager.MaxQueueDepth}).";
+        }
+        ConsoleUi.Message(_animQueueError, true);
+        if (active != null)
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Progress(active.ElapsedSeconds / active.DurationSeconds,
+                $"{ConsoleUi.Number(active.ElapsedSeconds, 1)} / {ConsoleUi.Number(active.DurationSeconds, 1, " s")}");
+        }
+    }
+
+    /// <summary>Builds the color preset combo items, appending "Custom" only when a custom color is active.</summary>
     private string[] BuildColorComboItems()
     {
         var presets = LightController.ColorPresetNames;
@@ -434,7 +203,7 @@ public sealed partial class ZippoSubmod : ISubmod
         for (int i = 0; i < presets.Length; i++)
             items[i + 1] = presets[i];
         if (_colorIsCustom)
-            items[count - 1] = "(Custom)";
+            items[count - 1] = "Custom";
         return items;
     }
 
@@ -564,12 +333,6 @@ public sealed partial class ZippoSubmod : ISubmod
         _vehicles.Clear();
         _vehicles.AddRange(list);
 
-        var names = new string[_vehicles.Count + 1];
-        names[0] = "(none)";
-        for (int i = 0; i < _vehicles.Count; i++)
-            names[i + 1] = _vehicles[i].Id;
-        _vehicleComboItems = names;
-
         if (_vehicleComboIdx > _vehicles.Count)
         {
             _vehicleComboIdx = 0;
@@ -580,19 +343,12 @@ public sealed partial class ZippoSubmod : ISubmod
     private void ClearLightParts()
     {
         _lightParts.Clear();
-        _lightPartComboItems = new[] { "(none)" };
         _lightPartComboIdx = 0;
     }
 
     private void RebuildLightParts(Vehicle vehicle)
     {
         _lightParts = LightController.GetLightParts(vehicle);
-
-        var names = new string[_lightParts.Count + 1];
-        names[0] = "(none)";
-        for (int i = 0; i < _lightParts.Count; i++)
-            names[i + 1] = _lightParts[i].DisplayName ?? _lightParts[i].Id;
-        _lightPartComboItems = names;
         _lightPartComboIdx = 0;
     }
 
@@ -618,11 +374,5 @@ public sealed partial class ZippoSubmod : ISubmod
         _animStartIntensity = _intensity;
         _animStartXkcdName = "";
         _animQueueError = null;
-    }
-
-    private static bool MatchesFilter(ImInputString filter, string value)
-    {
-        var filterText = filter.ToString().Trim();
-        return filterText.Length == 0 || value.Contains(filterText, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -1,5 +1,5 @@
 using MeowSci.KsaAbstractions;
-using Brutal.ImGuiApi;
+using MeowSci.Ui;
 
 namespace MeowSci.KitchenSinkLib;
 
@@ -7,24 +7,22 @@ public sealed partial class KitchenSinkSubmod
 {
     private static void RenderIvaCamera()
     {
-        ImGui.SeparatorText("IVA Camera"u8);
+        ConsoleUi.Section("IVA camera");
         bool enabled = IvaCameraUnlock.Enabled;
         bool canEnable = IvaCameraUnlock.CanEnable(out string reason);
-        ImGui.BeginDisabled(!enabled && !canEnable);
-        if (ImGui.Checkbox("Unlock IVA Camera"u8, ref enabled))
+        if (ConsoleUi.CheckboxRow("Leave the seat", "ks-cam", ref enabled, "Fly the camera around the cabin with the free camera controls.")
+            && (!enabled || canEnable))
         {
             if (enabled) IvaCameraUnlock.Enable();
             else IvaCameraUnlock.Disable();
         }
-        ImGui.EndDisabled();
-        ImGui.TextWrapped("Move with the free cam controls while keeping IVA interiors and lighting. Turn off to return to your seat."u8);
-        if (!enabled && !canEnable) ImGui.TextWrapped(reason);
-        if (IvaCameraUnlock.LastError != null) ImGui.TextWrapped(IvaCameraUnlock.LastError);
+        enabled = IvaCameraUnlock.Enabled;
+        if (!enabled && !canEnable) ConsoleUi.Hint(reason);
+        if (IvaCameraUnlock.LastError != null) ConsoleUi.Error(IvaCameraUnlock.LastError);
         if (!enabled) return;
         float speed = (float)IvaCameraUnlock.Speed;
-        if (ImGui.DragFloat("Move speed (m/s)"u8, ref speed, 0.01f, 0.01f, 100f, "%.2f"u8))
+        if (ConsoleUi.DragRow("Move speed", "ks-cam-speed", ref speed, 0.01f, 100f, 0.01f, 2, " m/s"))
             IvaCameraUnlock.Speed = speed;
-        ImGui.TextWrapped("Hold left mouse to look; scroll to adjust speed. Alt releases the cursor. Ray tracing uses your game graphics setting."u8);
-        if (ImGui.Button("Return to Seat"u8)) IvaCameraUnlock.Disable();
+        ConsoleUi.Hint("Hold the left mouse button to look, scroll to change the speed, Alt frees the cursor.");
     }
 }

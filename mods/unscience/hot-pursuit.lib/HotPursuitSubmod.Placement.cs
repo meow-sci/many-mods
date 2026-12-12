@@ -43,7 +43,7 @@ public sealed partial class HotPursuitSubmod
         }
         if (Program.EditorFlag)
         {
-            Disarm("Placement cancelled — cameras are a flight-scene feature.");
+            Disarm("Placement cancelled: cameras cannot be placed in the vehicle editor.");
             return;
         }
         if (ImGui.IsKeyPressed(ImGuiKey.Escape) || ImGui.IsMouseClicked(ImGuiMouseButton.Right))

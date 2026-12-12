@@ -14,12 +14,7 @@ public sealed partial class RockyMcRockFaceSubmod : ISubmod
 {
     public string Name => "Rocky McRock Face - Planetary Ring Swapper";
 
-    public string Tooltip =>
-        "Swap the meshes and textures of KSA's planetary ring objects (Saturn's rock field).\n" +
-        "Pick any built-in mesh — including part subpart meshes — per LOD, change the rock\n" +
-        "material textures, the ring band texture, and the rock field density/size.\n" +
-        "Applying rebuilds the renderer (brief hitch). Overrides persist with KSA saves.\n" +
-        "Load a saved game to restore its ring setup.";
+    public string Tooltip => "Change the rocks and the look of a planet's rings.";
 
     private readonly RingSwapController _controller = new();
     private readonly Dictionary<string, RingSelection> _selections = new();

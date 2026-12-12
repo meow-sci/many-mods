@@ -164,7 +164,7 @@ def build():
     coll = bpy.data.collections.new(COLLECTION)
     bpy.context.scene.collection.children.link(coll)
     mats = runpy.run_path(str(ROOT / 'Art/cooler_textures.py'))['materials']()
-    mats['Foil'] = runpy.run_path(str(ROOT / '../../wing-walker/assets/Art/create_beach_chair.py'))['gold_preview']()
+    mats['Foil'] = runpy.run_path(str(ROOT / 'Art/create_beach_chair.py'))['gold_preview']()
     for mat in mats.values():
         mat.use_backface_culling = True
     b = Builder(coll, mats)

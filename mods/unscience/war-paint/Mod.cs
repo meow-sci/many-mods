@@ -1,8 +1,8 @@
 using System;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using MeowSci.WarPaintLib;
 using StarMap.API;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.WarPaint;
 
@@ -46,11 +46,7 @@ public sealed class Mod
         try
         {
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _windowVisible = !_windowVisible;
-            if (!_windowVisible) return;
-            ImGui.SetNextWindowSize(new float2(620, 720), ImGuiCond.FirstUseEver);
-            bool visible = ImGui.Begin("War Paint###war-paint"u8, ref _windowVisible);
-            try { if (visible) _submod.RenderContent(); }
-            finally { ImGui.End(); }
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex) { Console.WriteLine($"war-paint: UI failed: {ex}"); }
     }

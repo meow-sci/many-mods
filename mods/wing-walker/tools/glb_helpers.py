@@ -1,6 +1,4 @@
-"""Minimal standard-library GLB reader shared by the Wing Walker asset checks.
-
-Copied from mods/unscience/tools/check-cooler-assets.py (the two mods no longer share a folder)."""
+"""Minimal standard-library GLB reader shared by the Wing Walker asset checks (chair and cooler)."""
 import json
 import math
 import struct
@@ -37,7 +35,7 @@ def read_glb(path):
 
 def accessor_values(document, binary, index):
     accessor = document["accessors"][index]
-    require("sparse" not in accessor, "Sparse accessors are outside the compact cooler export contract")
+    require("sparse" not in accessor, "Sparse accessors are outside the compact export contract")
     require(accessor["componentType"] in COMPONENTS and accessor["type"] in WIDTHS, "Unsupported accessor representation")
     code, byte_size = COMPONENTS[accessor["componentType"]]
     width = WIDTHS[accessor["type"]]

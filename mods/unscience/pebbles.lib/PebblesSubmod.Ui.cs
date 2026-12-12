@@ -2,100 +2,104 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
-using MeowSci.KsaAbstractions;
+using MeowSci.Ui;
 
 namespace MeowSci.PebblesLib;
 
 public sealed partial class PebblesSubmod
 {
-    private readonly ImInputString _assetFilter = new(256);
+    private readonly ConsoleFilterCombo _meshCombo = new("pebbles-mesh"), _partCombo = new("pebbles-part"), _planetCombo = new("pebbles-planet");
     private ObjectRecipe _replacement = new() { Collision = CollisionPolicy.None };
     private List<string> _targetTypes = [];
     private bool _allTypes;
     private string _recipeBody = "";
 
+    private string Mesh => _replacement.Lods[0].MeshIds.FirstOrDefault() ?? "";
+
     public void RenderContent()
     {
-        SubmodUI.BeginContentArea("##pebbles");
-        try
+        if (_workshop.IsOpen)
         {
-            ImGui.BeginDisabled(_workshop.IsOpen);
-            try
-            {
-                ImGui.SeparatorText("Mesh"u8);
-                ImGui.InputText("Find mesh", _assetFilter);
-                string mesh = _replacement.Lods[0].MeshIds.FirstOrDefault() ?? "";
-                string chosen = PebblesUi.Choice("Mesh", mesh, _assets.MeshIds, _assetFilter.ToString());
-                if (chosen != mesh) Try(() => SelectMesh(chosen));
-                ImportControls();
-                mesh = _replacement.Lods[0].MeshIds.FirstOrDefault() ?? "";
-                ImGui.Spacing();
-                ImGui.SeparatorText("Scale and colliders"u8);
-                float scale = _replacement.Transform.Scale.X;
-                ImGui.SetNextItemWidth(-1);
-                if (ImGui.InputFloat("Scale"u8, ref scale)) Try(() => ClutterAuthoring.SetScale(_replacement, scale));
-                ImGui.TextDisabled($"{(_replacement.Collision == CollisionPolicy.Custom ? _replacement.Colliders.Count(c => c.Enabled) : 0)} colliders · scale also resizes colliders");
-                ImGui.BeginDisabled(mesh.Length == 0 || _workshop.IsOpen);
-                try
-                {
-                    if (ImGui.Button(" Preview and set up colliders ", new float2(-1, 0)))
-                        _workshop.Open(_replacement, CompleteWorkshop);
-                }
-                finally { ImGui.EndDisabled(); }
-                }
-            finally { ImGui.EndDisabled(); }
-            string selectedMesh = _replacement.Lods[0].MeshIds.FirstOrDefault() ?? "";
-            ImGui.Spacing();
-            ImGui.SeparatorText("Planet clutter targets"u8);
-            string body = PebblesUi.Choice("Planet", _bodyId, _controller.BodyIds);
-            if (body != _bodyId)
-            {
-                _bodyId = body; _targetTypes.Clear(); _allTypes = false;
-                Try(RefreshTargets);
-            }
-            if (ImGui.Button(" Refresh target types ", new float2(-1, 0))) Try(RefreshTargets);
-            bool resolved = _recipeBody == _bodyId && _recipe.Ecotypes.Count > 0;
-            if (resolved)
-            {
-                ImGui.Checkbox("All clutter types"u8, ref _allTypes);
-                ImGui.BeginDisabled(_allTypes);
-                try
-                {
-                    foreach (var type in _recipe.Ecotypes)
-                    {
-                        bool selected = _targetTypes.Contains(type.Name);
-                        if (ImGui.Checkbox(type.Name, ref selected))
-                        { if (selected) _targetTypes.Add(type.Name); else _targetTypes.Remove(type.Name); }
-                    }
-                }
-                finally { ImGui.EndDisabled(); }
-                foreach (var missing in _targetTypes.Where(n => _recipe.Ecotypes.All(e => e.Name != n)).ToArray())
-                    if (ImGui.Button($"Remove unavailable target: {missing}")) _targetTypes.Remove(missing);
-            }
-            else ImGui.TextWrapped("Select a planet and refresh its clutter types to continue.");
-            ImGui.TextWrapped("Replaces every variant of the checked types at the scale shown in the preview.");
-            ImGui.BeginDisabled(!resolved || selectedMesh.Length == 0 || (!_allTypes && _targetTypes.Count == 0) || _workshop.IsOpen);
-            try
-            {
-                if (ImGui.Button(" Apply to planet ", new float2(-1, 0))) Try(() =>
-                {
-                    var current = _controller.Capture(_bodyId);
-                    IEnumerable<string> targets = _allTypes ? _recipe.Ecotypes.Select(e => e.Name) : _targetTypes;
-                    foreach (string name in targets)
-                        if (current.Ecotypes.Find(e => e.Name == name)?.Signature != _recipe.Ecotypes.Find(e => e.Name == name)?.Signature)
-                            throw new InvalidOperationException("Clutter targets changed. Refresh target types before applying.");
-                    _controller.QueueApply(_bodyId, ClutterAuthoring.Replace(current, _replacement, targets));
-                    _message = "Replacement queued. Restore applied clutter below.";
-                });
-            }
-            finally { ImGui.EndDisabled(); }
-            RenderAppliedClutter();
-            if (_message.Length > 0) ImGui.TextWrapped(_message);
-            ImGui.TextWrapped(_controller.Status);
-            foreach (var fault in _controller.Faults) ImGui.TextWrapped(fault);
+            ConsoleUi.Warning("Finish or cancel the collider workshop to go on here.");
+            ConsoleUi.Gap();
         }
-        finally { SubmodUI.EndContentArea(); }
+        ImGui.BeginDisabled(_workshop.IsOpen);
+        RenderMesh();
+        RenderPlanet();
+        ImGui.EndDisabled();
+        RenderAppliedClutter();
+
+        ConsoleUi.Message(_message, _messageIsError);
+        if (_controller.Status != "Ready" && _controller.Status != _message)
+        {
+            ConsoleUi.Gap();
+            ConsoleUi.Hint(_controller.Status);
+        }
+        foreach (var fault in _controller.Faults) ConsoleUi.Error(fault);
+    }
+
+    private void RenderMesh()
+    {
+        ConsoleUi.Section("New clutter", first: true);
+        string mesh = Mesh;
+        if (_meshCombo.Row("Mesh", _assets.MeshIds, ClutterAssets.MeshLabel, Array.IndexOf(_assets.MeshIds, mesh), out int picked,
+                mesh.Length == 0 ? "Choose a mesh..." : ClutterAssets.MeshLabel(mesh)))
+            Try(() => SelectMesh(_assets.MeshIds[picked]));
+        ImportControls();
+        ConsoleUi.Gap();
+
+        float scale = _replacement.Transform.Scale.X;
+        if (ConsoleUi.DragRow("Scale", "pebbles-scale", ref scale, 0.001f, 10000f, 0.01f, 3, " x", "Resizes the colliders too."))
+            Try(() => ClutterAuthoring.SetScale(_replacement, scale));
+        int colliders = _replacement.Collision == CollisionPolicy.Custom ? _replacement.Colliders.Count(c => c.Enabled) : 0;
+        ConsoleUi.Readout("Colliders", colliders == 0 ? "None, not solid" : colliders.ToString());
+        if (ConsoleUi.Button("PREVIEW AND COLLIDERS...", ConsoleUi.ButtonColumn(2), id: "pebbles-workshop", enabled: Mesh.Length > 0))
+            _workshop.Open(_replacement, CompleteWorkshop);
+    }
+
+    private void RenderPlanet()
+    {
+        ConsoleUi.Section("Replace on");
+        if (_planetCombo.Row("Planet", _controller.BodyIds, Array.IndexOf(_controller.BodyIds, _bodyId), out int picked, "Choose a planet...")
+            && _controller.BodyIds[picked] != _bodyId)
+        {
+            _bodyId = _controller.BodyIds[picked]; _targetTypes.Clear(); _allTypes = false;
+            Try(RefreshTargets);
+        }
+        bool resolved = _recipeBody == _bodyId && _recipe.Ecotypes.Count > 0;
+        if (resolved)
+        {
+            ConsoleUi.CheckboxRow("All clutter types", "pebbles-all", ref _allTypes);
+            ImGui.BeginDisabled(_allTypes);
+            foreach (var type in _recipe.Ecotypes)
+            {
+                bool selected = _allTypes || _targetTypes.Contains(type.Name);
+                ImGui.PushID(type.Name);
+                if (ConsoleUi.CheckboxRow(type.Name, "pebbles-type", ref selected))
+                { if (selected) _targetTypes.Add(type.Name); else _targetTypes.Remove(type.Name); }
+                ImGui.PopID();
+            }
+            ImGui.EndDisabled();
+            _targetTypes.RemoveAll(name => _recipe.Ecotypes.All(e => e.Name != name));
+        }
+        else if (_bodyId.Length > 0) ConsoleUi.Hint("No clutter found here yet. Go closer to the planet, then refresh.");
+
+        ConsoleUi.Gap();
+        float column = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("APPLY TO PLANET", column, ConsoleButton.Primary, "pebbles-apply",
+                resolved && Mesh.Length > 0 && (_allTypes || _targetTypes.Count > 0))) Try(Apply);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("REFRESH TYPES", column, id: "pebbles-refresh", enabled: _bodyId.Length > 0)) Try(RefreshTargets);
+    }
+
+    private void Apply()
+    {
+        var current = _controller.Capture(_bodyId);
+        IEnumerable<string> targets = _allTypes ? _recipe.Ecotypes.Select(e => e.Name) : _targetTypes;
+        foreach (string name in targets)
+            if (current.Ecotypes.Find(e => e.Name == name)?.Signature != _recipe.Ecotypes.Find(e => e.Name == name)?.Signature)
+                throw new InvalidOperationException("Clutter targets changed. Refresh target types before applying.");
+        _controller.QueueApply(_bodyId, ClutterAuthoring.Replace(current, _replacement, targets));
     }
 
     /// <summary>The panel's planet, mesh and "Apply to planet" in one call (harness <c>unscience.pebbles</c>):
@@ -109,7 +113,6 @@ public sealed partial class PebblesSubmod
         var current = _controller.Capture(bodyId);
         IEnumerable<string> names = targets.Count != 0 ? targets : current.Ecotypes.Select(e => e.Name);
         _controller.QueueApply(bodyId, ClutterAuthoring.Replace(current, _replacement, names));
-        _message = "Replacement queued. Restore applied clutter below.";
     }
 
     private void RefreshTargets()
@@ -126,12 +129,11 @@ public sealed partial class PebblesSubmod
             ? _assets.GlbMaterials(mesh) : new List<MaterialRecipe> { new() { SourceColors = true } };
         ClutterAuthoring.AssignMesh(_replacement, mesh, materials);
         _glbStatus = mesh.StartsWith(GlbIdentity.Prefix, StringComparison.Ordinal)
-            ? "Textures assigned automatically. " + string.Join(" ", _assets.GlbWarnings(mesh)) : "";
+            ? string.Join(" ", _assets.GlbWarnings(mesh)) : "";
         if (mesh.StartsWith(GlbIdentity.Prefix, StringComparison.Ordinal))
         {
             _glbOptions = _assets.GlbOptions(mesh);
             _glbSelected = mesh;
-            _glbPath.Value16 = GlbIdentity.Parse(mesh).Path;
         }
         _releaseImports = false;
     }

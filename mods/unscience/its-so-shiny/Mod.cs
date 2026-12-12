@@ -1,8 +1,8 @@
 using System;
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using StarMap.API;
 using MeowSci.ItsSoShinyLib;
+using MeowSci.KsaAbstractions;
 
 namespace MeowSci.ItsSoShiny;
 
@@ -50,7 +50,7 @@ public class Mod
         {
             if (!_isInitialized || _isDisposed) return;
             if (ImGui.IsKeyPressed(ImGuiKey.F11)) _windowVisible = !_windowVisible;
-            if (_windowVisible) RenderWindow();
+            SubmodWindow.Render(_submod, ref _windowVisible);
         }
         catch (Exception ex)
         {
@@ -71,13 +71,5 @@ public class Mod
         {
             Console.WriteLine($"its-so-shiny: Error during unload: {ex.Message}");
         }
-    }
-
-    private void RenderWindow()
-    {
-        ImGui.SetNextWindowSize(new float2(500, 640), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("its-so-shiny", ref _windowVisible, ImGuiWindowFlags.MenuBar))
-            _submod.RenderContent();
-        ImGui.End();
     }
 }

@@ -163,7 +163,6 @@
     <Project Path="mods/unscience/zippo.lib/zippo.lib.csproj" />
   </Folder>
   <Folder Name="/unscience/tests/">
-    <Project Path="mods/unscience/beverage-cooler.native-tests/beverage-cooler.native-tests.csproj" />
     <Project Path="mods/unscience/byo-music.tests/byo-music.tests.csproj" />
     <Project Path="mods/unscience/camera-saves.tests/camera-saves.tests.csproj" />
     <Project Path="mods/unscience/dent-wizard.tests/dent-wizard.tests.csproj" />

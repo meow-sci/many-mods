@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing unscience in the game
-description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit, pebbles and cooler scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
+description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, toolbox-list, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
 tags: [testing, harness, scenarios, ksa-agent, validation, ksa-6067]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
@@ -10,16 +10,19 @@ status: verified
 
 # Status
 
-All eleven scenarios pass in the game on KSA v2026.12.7.6067 (2026-12-11, harness instance `default`, `low`
-profile, 1920 x 1080, launch ready in about 28 s). This run is also the in-game verification of the 6067 upgrade.
-It found and fixed three mod defects (Hot Pursuit windows, Pebbles never applying, a spurious War Paint startup
+All thirteen scenarios pass in the game on KSA v2026.12.7.6067 (2026-12-11, harness instance `default`, `low`
+profile, 1920 x 1080, launch ready in about 28 s), the Toolbox ones (`smoke`, `menu`, `panels`, `dropdowns`, `toolbox-list`, `pages`) the last time with its hideable list. The first run was
+also the in-game verification of the 6067 upgrade. It found and fixed three mod defects (Hot Pursuit windows, Pebbles never applying, a spurious War Paint startup
 error) and one bridge defect (`unscience.paint`), and pinned the guessed expectations and camera poses.
 
 | Scenario | Steps passed | Live readings |
 | --- | --- | --- |
 | `smoke` | 26/26 | 31 submods, 37/37 patch groups, 90 game methods patched, no problems; filter owners Blinky, Its So Shiny, capsule glass; Vehicle Paint seams 4/4; Thug Life ready |
 | `menu` | 77/77 | Mods > Unscience opens; Toolbox opens and closes the window; Don't Stifle Me's submenu opens |
-| `panels` | 19/19 | 31/31 panels rendered, 0 update and 0 render errors |
+| `panels` | 20/20 | 31/31 pages rendered by the tour, 0 update and 0 render errors |
+| `dropdowns` | 195/195 | every popup inside the screen and as wide as its box; picks by Enter and by mouse taken, Escape and outside clicks keep the choice |
+| `toolbox-list` | 88/88 | window 1200 wide with the list, 894 without, 1200 again; 32 choices in the dropdown |
+| `pages` | 167/167 | every page and window pictured, 0 errors |
 | `paint` | 45/45 | 4 compiles: `MeshNormalIndirect.frag` and `MeshIndirect.frag` true, `MeshIndirectRaytraced.frag` false; 383 parts painted; bit shift 14; magenta in the main view and in a camera window, blue Tint, stock after Disable |
 | `render-filter` | 79/79 | Bare capsule 32 composes, nothing hidden; Blinky lit hides 11904 part draws (1 ignition); checkerboard shows 8 of 16 lights, all on 16; capsule glass hides the two window models |
 | `blinky-signal` | 30/30 | `unscience-probe-1` over Luna's far side: authority AttitudeOnly, no-signal hold, signal Lost; ignitions held back, vehicle not ignited |
@@ -27,7 +30,6 @@ error) and one bridge defect (`unscience.paint`), and pinned the guessed expecta
 | `thug-life` | 36/36 | 131 draws, 0 probe skips, 0 target mismatches; glasses on the DOH kitten's helmet and on the capsule |
 | `hot-pursuit` | 53/53 | Square feed fitted, sized and shown 720 x 720; 2:1 feed 1280 x 640; 480 x 270 shown 1:1 |
 | `pebbles` | 27/27 | Grass replaced by a source-colour Box on Earth: 4 types, 77 materials, 5 source-colour materials, 7 shader keys, 3 compiles, no faults; Restore clears it |
-| `cooler` | 5/7 | Both templates MaxMeals 12; the two live steps are optional and fail because no test design carries a cooler |
 
 Log: no exception from the mod, no Harmony failure ("37/37 groups completed ... 0 failed"), no validation line.
 Three lines that look alarming but are not mod faults:
@@ -69,7 +71,8 @@ with a part and a normal instead. Without the harness they are never called.
 | --- | --- | --- |
 | `unscience.state` | | `ready` and `problems`; `initialized`, `submodCount`, per submod `name`, `type`, `visible`, `panelsRendered`, `updateErrors`, `renderErrors`, `lastError`; `patches` (`attempted`, `completed`, `failed`, `failures` with errors, `patchedMethods`: game methods carrying a `MeowSci.Unscience` patch); `seams` (`partRenderFilter` installed/operational/owners, `vehiclePaint` patches/required, `thugLife`). |
 | `unscience.menu` | | Mods > Unscience (`unscience/UnscienceMenu.cs` over `shared/ModsMenu`): `installed`, `hookPatched` (the suite's postfix still on `Program.DrawProgramMenusHook`), `label`; from the last frame that drew the main menu bar `drawn`, `modsOpen`, `open` and the centres (`ui.pointer` coordinates) `modsHeader`, `header` (the Unscience entry), `toolboxItem`, and `submenus` (`label`, `header`, `open`) in submod order; `windowVisible`. |
-| `unscience.window` | `visible`, `showAll`, `expand`, `collapse`, `clearErrors` | F11, View > Show/Hide All, Expand, Collapse; returns `unscience.state`. |
+| `unscience.window` | `visible`, `page`, `showAll`, `list`, `left`, `tour`, `clearErrors` | F11; opens the page whose feature name starts with `page` (`Toolbox` for its own); lists all or no features; `list` shows or hides the list as the title button does; `left` moves the window; `tour` opens every listed page once, one a frame. Returns `unscience.state` (with `page`, `list`, `width` and `touring`). |
+| `unscience.ui` | `find`, `scrollTo`, `off` | What the suite's windows drew (`shared/ConsoleUi/ConsoleTrace.cs`): `controls` by id with the `ui.pointer` position and `visible`; `combos` by id with `preview`, `open`, `filter` (`text`, `active`), `total`, `matches`, `highlight`, `rows`, `popup`, `inside`, `covers`. Recording starts with the first call: call it, wait two frames, call it again. |
 | `unscience.filter` | `reset` | The shared part render filter: `installed`, `operational`, `faulted`, `owners`, and since the reset `composes`, `hiddenParts` (part predicates: Blinky, Its So Shiny), `hiddenModels` (model predicates: capsule glass), `selectionRemaps`. |
 | `unscience.paint` | `enable`, `blend`, `all`, `allColor`, `paintVehicle`, `vehicle`, `clear` | Vehicle Paint: `active`, `enableError`, `lastError`, `patches`/`requiredPatches`, `compileCount`, `compiled` per target file, `mainViewCompiled` (`MeshNormalIndirect.frag`), `forwardCompiled` (`MeshIndirect.frag`), `requiredTargetsCompiled`, `blend`, `all`, `allColor`, `paintedNow`, `paintedParts`, `paintedTypes`, `bitShift`. |
 | `unscience.blinky` | `vehicle`, `grid`, `build`, `cols`, `rows`, `pattern`, `off`, `destroy`, `renderPixels` | Blinky grids (`vehicle`, `name`, `cols`, `rows`, `ownedParts`, `lit`), the vehicle's `authority`, `noSignalHold`, `signal`, `requireSignal`, `ignited`, `throttle`, `ignitions` and `ignitionsHeldWithoutSignal`, and `filter`. |
@@ -80,7 +83,6 @@ with a part and a normal instead. Without the harness they are never called.
 | `unscience.doh` | `vehicle`, `count`, `name`, `offset` | `spawned` (`success`, `error`, `warning`, `kittens`, `first`) and every live `kittens` id. Spawned designs have no crew, so the kitten scenarios get their kitten here. |
 | `unscience.hotPursuit` | `mount`, `vehicle`, `point`, `normal`, `rotation`, `translation`, `camera`, `width`, `height`, `remove`, `removeAll` | `error`, `main` (main viewport size), `cameras` (`id`, `vehicle`, `part`, `requested`, `fitted` by `ViewportEx.FitWithin`, `size`, `pending`, `shown` (content size of the camera's stock window, which 6067 draws the picture at), `resizePending`, `open`, `visible`, `status`). |
 | `unscience.pebbles` | `body`, `mesh`, `targets`, `apply`, `restore` | `status`, `faults`, `bodies`, `meshes`, `someMeshes`, `live` (`body`, `status`, `types`, `materials`, `sourceColorMaterials`, `vertices`), `sourceColorKeys`, `sourceColorCompiles`. |
-| `unscience.cooler` | `vehicle` | `templates` (both variants: `maxMeals`, `passesSurfaceAttachments`) and `live` cooler habitats (`vehicle`, `part`, `maxMeals`, `fullLoadMeals`, `fullLoadCanisters`). |
 
 Counters (`ignitions`, `draws`, `probeSkips`, `sourceColorKeys`, compiled files) count since game start; the filter's
 reset with `unscience.filter {"reset": true}`.
@@ -91,7 +93,10 @@ reset with `unscience.filter {"reset": true}`.
 | --- | --- | --- | --- |
 | `smoke` | Log: PartRenderFilter, nothing incompatible | The shared smoke plus suite readiness: 31 submods, 37/37 Harmony groups (a transpiler that finds the build incompatible throws and fails its group), at least 30 patched game methods, the filter's three owners, Vehicle Paint's four seams, Thug Life ready, no Update errors. | < 5 s |
 | `menu` | Mods > Unscience in StarMap's Mods menu | The suite's postfix on the hook; with the bridge pointer at the reported rects, Mods opens, Unscience opens, Toolbox opens the window, Don't Stifle Me's submenu opens, Toolbox again closes the window. No real mouse over the game window. | ~20 s |
-| `panels` | Cheap smoke for every submod | Every submod's panel rendered (window open, Show All, Expand) and no exception in any Update, panel or floating window. | ~10 s |
+| `panels` | Cheap smoke for every submod | `unscience.window {tour}` opens every feature's page once: 31 rendered, no exception in any Update, page or floating window. | ~10 s |
+| `dropdowns` | Filterable dropdowns | Works `ConsoleFilterCombo` with the bridge's pointer and keys on four real pickers (Pebbles' mesh, also with the window against the right edge, Rocky's ring band, Garry's Torch vessel and part): the filter has the keyboard when the list opens, the popup is inside the screen and at least as wide as its box, typing narrows it, arrows, Enter, Escape, a click on a row, a click outside and the wheel do what they should. No real mouse over the game window. | ~20 s |
+| `toolbox-list` | Hiding the feature list | Works the button in the title strip and the dropdown that replaces the list with the bridge's pointer and keys: the window gets narrower, the dropdown opens inside the screen with every feature and the Toolbox's own page, a word of a topic and Enter open a page, a click opens another, the button brings the list and the old width back. No real mouse over the game window. | ~10 s |
+| `pages` | Look of every page | A picture of every feature's page, the tabs behind them, the search, the Collider Workshop and the Skittles editor; no exception in any. Look at the pictures after a change to `shared/ConsoleUi` or a page. | ~40 s |
 | `paint` | Vehicle Paint main view + camera window | Paint seams, `MeshNormalIndirect.frag` (deferred main view) and `MeshIndirect.frag` (camera window) compiled with the snippet, parts painted, bit shift 14; pictures stock, painted main view, painted Hot Pursuit window, Paint All in Tint, stock after Disable. | ~40 s |
 | `render-filter` | Render filter: Blinky, Its So Shiny, capsule glass | 6067 `Compose*` filter hides Blinky pixel meshes (and nothing with Render Pixel Parts), Its So Shiny's unlit half of a checkerboard (and nothing all lit), the capsule's two window models; grids build, light and destroy. | ~40 s |
 | `blinky-signal` | Blinky no-signal hold | Spawns `unscience-probe-1` 30 km over Luna's far side (lat 0, lon 180) with Require Signal on; a lit grid holds its ignition back and the vehicle stays unignited. | ~15 s |
@@ -99,16 +104,14 @@ reset with `unscience.filter {"reset": true}`.
 | `thug-life` | Thug Life | Animated pair on a DOH kitten and a pair on the capsule drawn with no target mismatch; pictures face and UI. | ~20 s |
 | `hot-pursuit` | Hot Pursuit feed fit | In a 1280 x 720 window a 2048 x 2048 feed is fitted inside the main viewport, square; 2048 x 1024 fitted; 480 x 270 untouched; each window's content (`shown`) is the feed's size, so the picture is not stretched; the game survives. | ~20 s |
 | `pebbles` | Pebbles colour clutter | A stock Box with the source-colour material replaces Earth's Grass (the only Earth ecotype without colliders within the snap-to-mesh reach; Tree, SmallTree and Shrub are refused): live record with source-colour materials, Pebbles' own shader key used and compiled, no faults; Restore removes it. | ~30 s |
-| `cooler` | Cooler 12 meals | Both variants' template MaxMeals 12; a live cooler's full load of 12 meals when one is in the scene (optional steps). | < 2 s |
 
 Iron Man's gauge scenario moved with Iron Man to Spacecat Spiff (`mods/spacecat-spiff/tests/game/`).
+The `cooler` scenario moved with the Beverage Cooler to Wing Walker (`mods/wing-walker/tests/game/`).
 
 # Not scriptable yet, and why
 
 * **Blinky plumes**: `simple-capsule-1` carries no engine propellant, and moles added to its tank's `TankData`
   did not load (see Status); a fuelled design saved from the editor would let `render-filter` show plumes.
-* **Cooler at full load in a vessel**: same reason (no design carries a cooler); the template check runs, the live
-  checks are optional until a `unscience-cooler-1` design exists.
 * **Thug Life in the wearer's own reflection**: needs the vessel cubemap reflections setting on; `probeSkips` is
   logged, not asserted.
 * **Thug Life MSAA toggle** (one log line, no validation error): changing MSAA rebuilds the renderer through the
@@ -123,6 +126,14 @@ Iron Man's gauge scenario moved with Iron Man to Spacecat Spiff (`mods/spacecat-
 
 # History
 
+* **2026-12-11, hideable feature list**: new `toolbox-list`. Worked by hand over the bridge: the choice survives a
+  restart, a window narrowed to 444 px keeps that width, one at the right edge moves left to fit the list. A dropdown there
+  could leave the game window (its list is wider than its box): the list now ends inside it.
+* **2026-12-11, console-style Toolbox**: new `dropdowns` and `pages`, `panels` on the page tour; all thirteen passed.
+* **2026-12-11, Beverage Cooler**: `cooler` left with the part for Wing Walker; twelve scenarios remain.
+  `dropdowns` found a list low in the window leaving the game window (an OS window of its own with ImGui viewports);
+  the list is now shortened to fit. Looking through the pages found Pyro refusing every plume (unknown template).
+  A scenario may leave the interface hidden: `ui.set {"visible": true}` before working one by hand.
 * **2026-12-11, written offline**: all eleven scenarios checked with `--check`; expectations and camera poses
   were first guesses.
 * **2026-12-11, first live run on 6067**: all eleven pass. Fixed in the mod: Hot Pursuit windows kept their first

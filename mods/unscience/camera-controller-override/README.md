@@ -62,8 +62,8 @@ ISubmod implementation that owns all animation configuration state and UI.
 - Implements `ISubmod` (from `ksa-abstractions.lib`): `Name="Camera Controller Override"`, `Initialize()`, `Update(dt)`, `RenderContent()`, `Dispose()`
 - Owns all 30+ config fields (speed, duration, easing, easing power, degrees, offsets per animation type)
 - Owns `KeyframeSequencePlayer _sequencePlayer` instance; exposes it via `SequencePlayer` property for patch wiring
-- `RenderContent()` renders all 8 animation configuration CollapsingHeaders and the Keyframe Sequence panel — no window framing
-- Used standalone via `camera-controller-override/Mod.cs` (thin shell) and embedded in unscience's collapsible header
+- `RenderContent()` renders the animations tab and the keyframe sequence tab, no window framing
+- Used standalone via `camera-controller-override/Mod.cs` (thin shell) and as a page of the Unscience Toolbox
 
 #### CameraControllerOverridePatches
 Shared Harmony patch class (Apply/Remove pattern) in `camera-controller-override.lib`.

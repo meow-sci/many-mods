@@ -5,41 +5,26 @@ crew and DOH spawns, has a named preset assignment and independent private GPU m
 
 ## Using the panel
 
-1. Select a preset using the full-width filterable combo. Type to filter; Enter selects the first
-   match. **New Preset** opens a padded name dialog and creates a white preset. Names must be unique;
-   Create enables as you type a valid name, and Enter remains a submission shortcut. Choose **(None)**
-   in the combo to clear selection and discard unsaved previews without removing kitten assignments.
-2. **Preset Colors** is a line header. Its controls stay disabled until a preset is selected.
-   Pick an RGBA color, then press **Apply to All Materials** to replace the preset's colors.
-   Filter the material table and click a swatch to edit just that material. Both pickers expose alpha
-   inputs and an alpha slider, with half-transparent swatch previews. Materials are discovered
-   from live EVA kittens without painting or allocating GPU slots. Partial results retry every half
-   second, including while paused. Discovery retries native bridge initialization and merges late
-   body/attachment materials without replacing edits. Tint-only presets remain usable when no
-   kitten is on EVA. Each target retains its own textures.
-3. Edits immediately preview on every kitten assigned to that preset. **Save Changes** enables only
-   when the recipe differs from its saved colors and commits the global preset. Selecting another
-   preset or creating a new one discards unsaved previews and restores the previous saved colors.
-   Changing the RGBA brush alone does not change the preset until **Apply to All Materials** is used.
-4. **Apply to Kittens** opens a checkbox/name table. Select one or more live kittens and use **Apply**;
-   **Cancel** changes nothing. Apply uses the current draft, including unsaved colors. Failed targets
-   stay selected with an error for retry; successful targets are removed from the selection.
-5. **Live War Paint** lists kitten and preset names. The red **X** restores one kitten's original
-   material bindings. **Delete** opens confirmation; confirming removes the global preset, unsets
-   every kitten assigned to it, and clears selection. A failed disk deletion leaves assignments intact.
+1. Pick a preset in the filterable dropdown. **NEW...** asks for a name and creates a white preset; names must be
+   unique. **(None)** clears the choice and discards unsaved previews without removing kitten assignments.
+2. **Colours** has a colour for all materials (**APPLY TO ALL MATERIALS**) and, with a filter, one swatch per material,
+   with alpha. Materials are discovered from live EVA kittens without painting or allocating GPU slots. Partial results
+   retry every half second, including while paused. Discovery retries native bridge initialization and merges late
+   body/attachment materials without replacing edits. Tint-only presets remain usable when no kitten is on EVA. Each
+   target retains its own textures.
+3. Edits preview at once on every kitten assigned to the preset. **SAVE CHANGES** is live only when the recipe differs
+   from its saved colours and commits the global preset. Picking another preset or creating one discards unsaved
+   previews and restores the saved colours.
+4. **APPLY TO KITTENS...** opens a list of live kittens to switch on. It uses the current draft, including unsaved
+   colours. Failed targets stay selected with an error for another try; successful ones are taken out of the selection.
+5. **Painted kittens** lists kitten and preset names; **X** restores one kitten's original material bindings.
+   **DELETE...** asks first, then removes the global preset, unsets every kitten assigned to it and clears the choice. A
+   failed disk deletion leaves assignments intact.
 
-Actions fill the available width and wrap at smaller panel sizes. Material swatches occupy a compact
-column with no header label; long names clip within their table cells and remain available in
-tooltips. The material table is at least 40% taller than its original viewport and fits normal
-kitten material sets including row padding; larger custom layouts can still scroll. Dialog action
-buttons each use half the width, with 20 px outer padding. Apply to Kittens is 660 px wide
-(viewport permitting) and at least 400 px tall, with a table filling the available height.
-Delete confirmation is 880 px wide (viewport permitting). Red X buttons have no tooltip.
-Sections do not collapse. **Kitten Visors** appears immediately above **Live War Paint** and has
-**Show visor glass (global setting)**, checked by default. Uncheck it to hide glass on every kitten,
-including newly spawned kittens. It works without a preset selection; helmet shells and vehicle
-glass remain native. Preset action confirmations and errors use KSA's `DefaultCategory.Log`
-(Info/Error), with no persistent status label. Dialog validation stays next to its input.
+**Show visor glass** (Visors, on by default) is a global setting: off hides the glass on every kitten, including newly
+spawned ones. It works without a preset; helmet shells and vehicle glass remain native. Preset action confirmations and
+errors use KSA's `DefaultCategory.Log` (Info/Error), with no persistent status label. Dialog validation stays next to
+its input.
 
 Presets live in `My Games/Kitten Space Agency/.unscience/war-paint-presets.json` in Documents,
 separately from scene saves. File replacement is atomic. DOH reads the same library and carries the

@@ -11,7 +11,7 @@ public static class BuiltInThemes
         var theme = new ThemeDefinition
         {
             Name = "Inanimate Carbon Rod",
-            Description = "Radioactive terminal — dark backgrounds with radioactive green accents",
+            Description = "Radioactive terminal: dark backgrounds with radioactive green accents",
             Alpha = 1.0f,
             DisabledAlpha = 0.6f,
             WindowRounding = 4.0f,
