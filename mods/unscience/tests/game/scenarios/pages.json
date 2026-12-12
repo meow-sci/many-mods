@@ -6,7 +6,7 @@
     { "expect": {"path": "game.scene", "equals": "flight"} },
     { "call": "ui.set", "params": {"visible": true} },
     { "call": "ui.pointer", "params": {"x": 8, "y": 300, "down": false} },
-    { "call": "unscience.window", "params": {"clearErrors": true, "visible": true, "showAll": true} },
+    { "call": "unscience.window", "params": {"list": true, "left": 58, "clearErrors": true, "visible": true, "showAll": true} },
     { "call": "unscience.ui" },
 
     { "call": "unscience.window", "params": {"page": "Blinky"} },

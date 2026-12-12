@@ -82,6 +82,8 @@ internal static partial class AgentCommands
             ["windowVisible"] = mod.WindowVisible,
             ["page"] = mod.Toolbox?.Selected,
             ["touring"] = mod.Toolbox?.Touring ?? false,
+            ["list"] = UnscienceState.ShowFeatureList,
+            ["width"] = Math.Round(mod.Toolbox?.Width ?? 0f, 1),
             ["submodCount"] = mod.Submods.Count,
             ["updateErrors"] = updateErrors,
             ["renderErrors"] = renderErrors,
@@ -102,9 +104,11 @@ internal static partial class AgentCommands
     }
 
     [AgentCommand("unscience.window",
-        Summary = "Opens or closes the Unscience Toolbox window as F11 does, opens a feature's page as a click in its list does, shows or hides every feature in the list, and tours every listed page (one a frame), so each panel renders against the live game. Returns unscience.state (page: the open page, touring: the tour is still running).",
+        Summary = "Opens or closes the Unscience Toolbox window as F11 does, opens a feature's page as a click in its list does, shows or hides every feature in the list, shows or hides the list itself as the button in the title strip does, and tours every listed page (one a frame), so each panel renders against the live game. Returns unscience.state (page: the open page, list: the list is shown, width: the window's, touring: the tour is still running).",
         Params = ["visible:bool - open or close the window", "page:string - open this feature's page (start of its name), or Toolbox for the window's own page",
             "showAll:bool - Toolbox page > Show all (true) or Hide all (false)",
+            "list:bool - show the list of features, or the dropdown above the page instead",
+            "left:int - move the window's left edge there, in pixels; past the right end puts it against that edge",
             "tour:bool - draw every listed page for one frame, then the open one again",
             "clearErrors:bool - forget the caught errors and panel counts first"])]
     internal static string Window(string parameters)
@@ -116,6 +120,8 @@ internal static partial class AgentCommands
         if (Bool(args, "showAll") is { } all) toolbox.ShowAll(all);
         if (Text(args, "page") is { } page) toolbox.Select(page);
         if (Bool(args, "visible") is { } visible) mod.SetWindow(visible);
+        if (Bool(args, "list") is { } list) toolbox.ShowList(list);
+        if (Int(args, "left") is { } left) toolbox.MoveTo = left;
         if (Bool(args, "tour") == true) toolbox.Tour();
         return State();
     }

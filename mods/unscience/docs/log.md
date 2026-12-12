@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-11 (hideable feature list)
+* **Update**: The Toolbox's feature list can be hidden: [overview](overview.md), the `toolbox-list` scenario and `unscience.window` `list` in [game tests](game-tests.md), and the [player README](../unscience/README.md).
+
 ## 2026-12-11 (Beverage Cooler moved out)
 * **Deprecate**: The Beverage Cooler is part of [Wing Walker](../../wing-walker/docs/beverage-cooler.md) now. Its scope page, acceptance checks, `unscience.cooler` command and `cooler` scenario went with it; updated [overview](overview.md), [REPOSITORY_INDEX](REPOSITORY_INDEX.md), [game tests](game-tests.md) (twelve scenarios), [saves scope](scope/saves.md) and [game integration surface](scope/game-integration-surface.md).
 

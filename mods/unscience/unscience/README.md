@@ -72,6 +72,8 @@ A unified supermod that consolidates KSA feature libraries into one window in th
   no clamps), the same ones as on its page
 - The list on the left opens one feature's page at a time; the box above it searches names, topics and descriptions
   ("planet" finds four features). A dot marks a feature that threw an error
+- The button left of the window's title hides the list and makes the window that much narrower; a dropdown above the
+  page then switches features (type part of a name or topic). The choice is kept for the next start
 - **TOOLBOX OPTIONS** under the list: scene saves in detail, descriptions on or off, remembering the window's place,
   open page and list, and which features the list shows. A feature left out of the list keeps working
 - Every long list (vessels, parts, meshes, pictures, colours) is a dropdown with a filter: open it and type, then

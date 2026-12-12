@@ -13,6 +13,8 @@ namespace MeowSci.Unscience;
 /// The Unscience Toolbox (F11, Mods &gt; Unscience &gt; Toolbox) in the game's console style: a searchable rail with every
 /// feature on the left, the open feature's page on the right, scene-save status in the footer. The rail's last entry,
 /// pinned under the list, is the Toolbox's own page: scene saves, window options, and which features the rail lists.
+/// The list button in the title strip hides the rail: the window gets narrower by it, the page keeps its width, and a
+/// filterable dropdown above the page switches features instead.
 /// </summary>
 internal sealed class ToolboxWindow
 {
@@ -35,11 +37,21 @@ internal sealed class ToolboxWindow
     private bool _scrollRail = true;
     private int _tour = -1;
 
+    private readonly ConsoleFilterCombo _picker = new("unscience-feature", "Find a feature...");
+    private readonly List<ISubmod> _choices = new();
+    private bool _toggleList;
+    private float _railSpan, _width;
+    private (float Before, float After)? _lastToggle;
+    private bool _measureToggle;
+
     /// <summary>The name of the open feature, or <see cref="SettingsPage"/>.</summary>
     public string Selected => _selected;
     public IReadOnlyDictionary<string, bool> Visibility => _visibility;
     public bool IsListed(ISubmod submod) => _visibility.GetValueOrDefault(submod.Name, true);
     public bool Touring => _tour >= 0;
+    public float Width => _width;
+    /// <summary>The window's left edge in the work area from the next frame, for the harness; the shell keeps it on screen.</summary>
+    public float? MoveTo { get; set; }
 
     public ToolboxWindow(IReadOnlyList<ISubmod> submods, UnscienceSaves saves, Func<ISubmod, Mod.SubmodErrors> errorsOf,
         Action<ISubmod, Exception?> rendered, Action saveNow, IReadOnlyDictionary<string, bool> visibility, string? selected)
@@ -71,6 +83,9 @@ internal sealed class ToolboxWindow
         foreach (var submod in _submods) _visibility[submod.Name] = shown;
     }
 
+    /// <summary>Shows or hides the rail as the title button does, from the next frame.</summary>
+    public void ShowList(bool shown) => _toggleList = shown != UnscienceState.ShowFeatureList;
+
     /// <summary>Opens every listed feature's page, one a frame, then returns to the page that was open.</summary>
     public void Tour() => _tour = 0;
 
@@ -91,16 +106,31 @@ internal sealed class ToolboxWindow
 
     private void Window(ref bool visible)
     {
-        if (UnscienceState.WindowPlace is { } place)
+        if (MoveTo is { } left && UnscienceState.WindowPlace is { } current)
+        {
+            ImGui.SetNextWindowPos(ImGui.GetMainViewport().WorkPos + new float2(left, current.Position.Y), ImGuiCond.Always);
+            MoveTo = null;
+        }
+        else if (UnscienceState.WindowPlace is { } place)
             ImGui.SetNextWindowPos(ImGui.GetMainViewport().WorkPos + place.Position, ImGuiCond.FirstUseEver);
         else
             ConsoleUi.PlaceFirstUse(0.03f, 0.08f, float2.Zero);
         var size = UnscienceState.WindowPlace?.Size ?? ConsoleUi.InitialSize(60f, 50f);
-        if (!ConsoleStyle.BeginWindow(Id, "UNSCIENCE TOOLBOX", SubmodWindow.Signature, ref visible, size,
-                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)) return;
+        var condition = ImGuiCond.FirstUseEver;
+        if (_toggleList && _railSpan > 0f)
+        {
+            size.X = ToggleList(size.X);
+            condition = ImGuiCond.Always;
+        }
+        if (!ConsoleStyle.BeginWindow(Id, "UNSCIENCE TOOLBOX", Signature(), ref visible, size,
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition)) return;
         try
         {
             UnscienceState.WindowPlace = (ImGui.GetWindowPos() - ImGui.GetMainViewport().WorkPos, ImGui.GetWindowSize());
+            _width = ImGui.GetWindowWidth();
+            if (_measureToggle && _lastToggle is { } toggle) _lastToggle = (toggle.Before, _width);
+            _measureToggle = false;
+            if (ListButton()) _toggleList = true;
             ConsoleStyle.PushWidgetStyle();
             try { Body(); }
             finally
@@ -116,6 +146,99 @@ internal sealed class ToolboxWindow
         }
     }
 
+    // ------------------------------------------------------------------ hiding the rail
+
+    /// <summary>Hides or shows the rail and gives the window's new width: as much narrower or wider as the rail is, so the
+    /// page keeps its own. Toggling straight back gives the width it had, also where the screen or the smallest page
+    /// width cut the change short; a window the player resized in between is taken as it is.</summary>
+    private float ToggleList(float width)
+    {
+        _toggleList = false;
+        bool show = UnscienceState.ShowFeatureList = !UnscienceState.ShowFeatureList;
+        float target = _lastToggle is { } last && MathF.Abs(last.After - width) < 1.5f ? last.Before
+            : show ? width + _railSpan
+            : MathF.Max(width - _railSpan, MathF.Min(width, 24f * ImGui.GetFontSize()));
+        _lastToggle = (width, target);
+        _measureToggle = true;
+        if (show) _scrollRail = true;
+        else _search.Clear();
+        return target;
+    }
+
+    /// <summary>The shell draws the signature at the left end of the title strip; blanks before it make room for the list
+    /// button, where the shell's own collapse button would be (it has no slot for a mod's button).</summary>
+    private static string Signature()
+    {
+        ConsoleStyle.PushSignatureFont();
+        float blank = ImGui.CalcTextSize(" ").X;
+        ConsoleStyle.PopFont();
+        int blanks = blank > 0f ? (int)MathF.Ceiling((ConsoleStyle.CloseButtonSizePx + ConsoleStyle.TitlebarSignatureGapPx) / blank) : 0;
+        if (blanks != _blanks) (_blanks, _signature) = (blanks, new string(' ', blanks) + SubmodWindow.Signature);
+        return _signature;
+    }
+
+    private static int _blanks;
+    private static string _signature = SubmodWindow.Signature;
+
+    /// <summary>The list button, drawn like the shell's close button: a window with its side column filled while the rail
+    /// is shown. True when clicked.</summary>
+    private static bool ListButton()
+    {
+        var layout = ConsoleStyle.CurrentLayout;
+        float side = ConsoleStyle.CloseButtonSizePx, line = ConsoleStyle.WindowBorderThicknessPx;
+        var min = layout.TitlebarPos + new float2(ConsoleStyle.TitlebarHorizontalPaddingPx, (layout.TitlebarSize.Y - side) * 0.5f);
+        var max = min + new float2(side);
+        ImGui.SetCursorScreenPos(min);
+        bool clicked = ImGui.InvisibleButton("##unscience-list", new float2(side));
+        bool hovered = ImGui.IsItemHovered(), shown = UnscienceState.ShowFeatureList;
+        if (ConsoleTrace.Enabled) ConsoleTrace.Record("unscience-list", min, max);
+        ConsoleWidgets.ItemTooltip(shown ? "Hide the feature list" : "Show the feature list");
+
+        var draw = ImGui.GetWindowDrawList();
+        uint ink = ConsoleStyle.ApplyAlpha(hovered ? ConsoleStyle.TextPrimaryU32 : ConsoleStyle.TextMutedU32);
+        draw.AddRect(min, max, ConsoleStyle.ApplyAlpha(hovered ? ConsoleStyle.TextMutedU32 : ConsoleStyle.FrameU32),
+            ConsoleStyle.FrameRoundingPx, ImDrawFlags.None, line);
+        var columnMin = min + new float2(side * 0.22f, side * 0.26f);
+        var columnMax = min + new float2(side * 0.42f, side * 0.74f);
+        if (shown) draw.AddRectFilled(columnMin, columnMax, ink);
+        else draw.AddRect(columnMin, columnMax, ink, 0f, ImDrawFlags.None, line);
+        for (int i = 0; i < 3; i++)
+        {
+            float y = MathF.Round(min.Y + side * (0.3f + 0.2f * i)) + 0.5f;
+            draw.AddLine(new float2(min.X + side * 0.55f, y), new float2(min.X + side * 0.8f, y), ink, line);
+        }
+        return clicked;
+    }
+
+    /// <summary>The dropdown above the page while the rail is hidden: the listed features by their whole name (so "LCD"
+    /// finds Blinky), then the Toolbox's own page.</summary>
+    private void FeaturePicker(float2 pos, float width)
+    {
+        _choices.Clear();
+        int current = -1;
+        foreach (var submod in _submods)
+        {
+            if (!IsListed(submod)) continue;
+            if (submod.Name == _selected) current = _choices.Count;
+            _choices.Add(submod);
+        }
+        if (_choiceNames.Length != _choices.Count + 1) _choiceNames = new string[_choices.Count + 1];
+        for (int i = 0; i < _choices.Count; i++)
+            _choiceNames[i] = _errorsOf(_choices[i]) is { UpdateErrors: > 0 } or { RenderErrors: > 0 } ? _choices[i].Name + " (failed)" : _choices[i].Name;
+        _choiceNames[^1] = OwnPageLabel;
+        if (_selected == SettingsPage) current = _choices.Count;
+
+        ConsoleStyle.BeginBody("unscience-picker", pos, new float2(width, ConsoleStyle.FrameHeightPx), ImGuiWindowFlags.NoScrollbar);
+        if (_picker.Draw(_choiceNames, static name => name, current, out int picked, preview: _selected))
+            _selected = picked < _choices.Count ? _choices[picked].Name : SettingsPage;
+        ConsoleStyle.EndBody();
+    }
+
+    private const string OwnPageLabel = "Toolbox options";
+    private string[] _choiceNames = Array.Empty<string>();
+
+    // ------------------------------------------------------------------ the rail and the page
+
     /// <summary>The rail draws a rule on its right edge, which moves as a search shortens the list: this window draws its
     /// own, so the rail's is made too short to see (0 would mean "as high as the rail").</summary>
     private const float NoDivider = 0.01f;
@@ -128,8 +251,22 @@ internal sealed class ToolboxWindow
         var size = layout.BodySize - new float2(pad * 2f);
         RefreshList();
 
-        // The rail: search, the features (scrolling), and the Toolbox's own page under them.
         float rail = ConsoleWidgets.NavRailWidth(_railLabels) + ImGui.GetStyle().ScrollbarSize;
+        _railSpan = rail + pad * 2f;
+        if (UnscienceState.ShowFeatureList)
+        {
+            Rail(origin, size, rail, pad);
+            Page(origin + new float2(_railSpan, 0f), new float2(size.X - _railSpan, size.Y));
+            return;
+        }
+        FeaturePicker(origin, size.X);
+        float top = ConsoleStyle.FrameHeightPx + pad * 2f;
+        Page(origin + new float2(0f, top), new float2(size.X, size.Y - top));
+    }
+
+    /// <summary>The rail: search, the features (scrolling), and the Toolbox's own page under them.</summary>
+    private void Rail(float2 origin, float2 size, float rail, float pad)
+    {
         float search = ConsoleStyle.FrameHeightPx, item = ConsoleWidgets.NavRailItemHeight(), own = ConsoleWidgets.ButtonHeight;
         ConsoleStyle.BeginBody("unscience-search", origin, new float2(rail, search), ImGuiWindowFlags.NoScrollbar);
         ConsoleUi.TextField("unscience-search", _search, hint: "Search...", width: rail - pad);
@@ -150,17 +287,19 @@ internal sealed class ToolboxWindow
         ConsoleStyle.EndBody();
 
         ConsoleStyle.BeginBody("unscience-own", origin + new float2(0f, size.Y - own), new float2(rail, own), ImGuiWindowFlags.NoScrollbar);
-        if (ConsoleUi.Button("TOOLBOX OPTIONS", rail - pad, id: "unscience-options")) _selected = SettingsPage;
+        if (ConsoleUi.Button(OwnPageLabel.ToUpperInvariant(), rail - pad, id: "unscience-options")) _selected = SettingsPage;
         ConsoleStyle.EndBody();
 
         var draw = ImGui.GetWindowDrawList();
         float edge = origin.X + rail + pad * 0.5f;
         draw.AddLine(new float2(edge, origin.Y), new float2(edge, origin.Y + size.Y), ConsoleStyle.HairlineU32, ConsoleStyle.WindowBorderThicknessPx);
+    }
 
-        // The page. One child window per feature, so each keeps its own scroll position.
-        float left = rail + pad * 2f;
+    /// <summary>The open page. One child window per feature, so each keeps its own scroll position.</summary>
+    private void Page(float2 pos, float2 size)
+    {
         var submod = Find(_selected);
-        ConsoleStyle.BeginBody("unscience-page-" + _selected, origin + new float2(left, 0f), new float2(size.X - left, size.Y));
+        ConsoleStyle.BeginBody("unscience-page-" + _selected, pos, size);
         if (submod == null) RenderOwnPage();
         else _rendered(submod, SubmodPage.Draw(submod, UnscienceState.ShowModTooltips));
         ConsoleUi.Gap();

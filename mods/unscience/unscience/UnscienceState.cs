@@ -25,6 +25,9 @@ internal static class UnscienceState
     /// window shell never uses ImGui's own settings file, so the suite keeps these itself.</summary>
     public static (float2 Position, float2 Size)? WindowPlace { get; set; }
 
+    /// <summary>Whether the Toolbox shows its list of features (else a dropdown above the page).</summary>
+    public static bool ShowFeatureList { get; set; } = true;
+
     /// <summary>The features hidden from or shown in the list, and the page that was open.</summary>
     public static (Dictionary<string, bool> visibility, string? selected) LoadSubmodState()
     {
@@ -62,6 +65,7 @@ internal static class UnscienceState
             if (root.TryGetValue("window", out var windowObj) && windowObj is TomlTable window)
             {
                 if (window.TryGetValue("page", out var pageObj) && pageObj is string page) selected = page;
+                if (window.TryGetValue("feature_list", out var listObj) && listObj is bool list) ShowFeatureList = list;
                 if (Number(window, "x") is { } x && Number(window, "y") is { } y
                     && Number(window, "width") is > 100f and { } width && Number(window, "height") is > 100f and { } height)
                     WindowPlace = (new float2(x, y), new float2(width, height));
@@ -103,7 +107,7 @@ internal static class UnscienceState
             settings["show_mod_tooltips"] = ShowModTooltips;
             root["settings"] = settings;
 
-            var window = new TomlTable { ["page"] = selected };
+            var window = new TomlTable { ["page"] = selected, ["feature_list"] = ShowFeatureList };
             if (WindowPlace is { } place)
             {
                 window["x"] = (double)place.Position.X;
