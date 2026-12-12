@@ -38,6 +38,16 @@ otherwise the repository's); every DLL of the project's `ProjectReference` graph
 `ModContent` item at its `ModPath` (default: its file name). Third-party runtime DLLs and native libraries
 are listed as `ModContent`.
 
+## Asset-only mods
+
+A mod that is only game XML and assets (the first is `mods/magic-legs/`) has no `[StarMap]` table in `mod.toml`,
+lists its XML in `assets`, and sets `<ModAssetOnly>true</ModAssetOnly>` in its entry project. The project
+then compiles nothing that ships: the payload is `mod.toml`, `LICENSE` and the `ModContent` items, and the build
+fails if any DLL reaches it. Everything else (version stamp, stage, ZIP, checksum, workflow) is the same as
+for a code mod, which is why it still has a `.csproj`.
+
+## Failures
+
 The build fails when a payload input is missing, when `mod.toml`'s name or version disagrees with the
 project, or when a host assembly would be shipped: the loader's (StarMap\*, 0Harmony) or any DLL the pinned
 game snapshot itself contains (KSA, Brutal.\*, Planet.\*, Bepu\*, CommunityToolkit.\*, ...), compared by
@@ -46,7 +56,8 @@ file name against `$(KSAFolder)`.
 
 # Validation
 
-CI runs `tools/release/validate-stage.py` (identity, versions, entry DLL, no host assemblies in the folder
+CI runs `tools/release/validate-stage.py` (identity, versions, entry DLL, or for a mod without a `[StarMap]`
+table no DLL at all and every file of its `assets` list, no host assemblies in the folder
 or in `.deps.json`, checked against `$KSA_DLL_DIR`) and
 `tools/release/check-release-archive.py` (ZIP equals the stage byte for byte; checksum matches). A mod may
 add stricter checks of its own (exact inventory, shader validation) in its workflow's `checks`.
