@@ -16,7 +16,7 @@ internal enum ConsoleButton { Normal, Primary, Positive, Danger }
 /// and long pickers, and full-width or equal-column buttons. Call them between <c>ConsoleStyle.BeginBody</c> +
 /// <c>PushWidgetStyle</c> and <c>PopWidgetStyle</c> + <c>EndBody</c>. Game thread only. See README.md.
 /// </summary>
-internal static class ConsoleUi
+internal static partial class ConsoleUi
 {
     /// <summary>Whether the control a row helper drew was released this frame (<c>ImGui.IsItemDeactivated</c> of that
     /// control, read before the row's own spacer replaced it as the last item): persist a dragged value on this.</summary>
@@ -105,7 +105,7 @@ internal static class ConsoleUi
     {
         ConsoleWidgets.BeginRow(label);
         bool changed = ConsoleWidgets.Checkbox(id, ref value, pending: false);
-        Captured();
+        Captured(id);
         RowTip(tip);
         ConsoleWidgets.EndRow();
         return changed;
@@ -129,7 +129,7 @@ internal static class ConsoleUi
         ConsoleWidgets.BeginRow(label);
         int percent = (int)MathF.Round(Math.Clamp(fraction, 0f, 1f) * 100f);
         bool changed = ConsoleWidgets.SliderInt(id, ref percent, 0, 100, percent + "%", "100%", pending: false);
-        Captured();
+        Captured(id);
         RowTip(tip);
         ConsoleWidgets.EndRow();
         if (changed) fraction = Math.Clamp(percent, 0, 100) / 100f;
@@ -152,7 +152,7 @@ internal static class ConsoleUi
         string hidden = "##" + id;
         BeginWell(hidden, ControlWidth(), out var boxMin, out var boxMax, out bool typing);
         bool changed = ImGui.DragFloat(hidden, ref value, speed, min, max, printf, flags);
-        Captured();
+        Captured(id);
         EndWell(typing, boxMin, boxMax, display);
         RowTip(tip);
         ConsoleWidgets.EndRow();
@@ -168,7 +168,7 @@ internal static class ConsoleUi
         string hidden = "##" + id;
         BeginWell(hidden, ControlWidth(), out var boxMin, out var boxMax, out bool typing);
         bool changed = ImGui.DragInt(hidden, ref value, speed, min, max, "%d", ImGuiSliderFlags.AlwaysClamp);
-        Captured();
+        Captured(id);
         EndWell(typing, boxMin, boxMax, value + unit);
         RowTip(tip);
         ConsoleWidgets.EndRow();
@@ -183,7 +183,7 @@ internal static class ConsoleUi
         int current = Math.Clamp(index, 0, Math.Max(0, items.Count - 1));
         bool changed = false;
         bool open = ConsoleWidgets.BeginComboControl(id, items.Count > 0 ? items[current] : "", pending: false);
-        Captured();
+        Captured(id);
         if (open)
         {
             for (int i = 0; i < items.Count; ++i)
@@ -206,6 +206,7 @@ internal static class ConsoleUi
     {
         ConsoleWidgets.BeginRow(label);
         bool changed = ConsoleWidgets.ColorEdit3(id, ref color, pending: false);
+        Captured(id);
         RowTip(tip);
         ConsoleWidgets.EndRow();
         return changed;
@@ -240,27 +241,36 @@ internal static class ConsoleUi
         ImGui.SetCursorScreenPos(new float2(_wideMin.X + width * 0.33f, _wideMin.Y));
     }
 
-    /// <summary>Closes a <see cref="BeginWideRow"/>: the cursor moves under the row.</summary>
-    public static void EndWideRow()
+    /// <summary>Closes a <see cref="BeginWideRow"/>: the cursor moves under the row. <paramref name="tip"/> shows while
+    /// the row is hovered and nothing is being dragged.</summary>
+    public static void EndWideRow(string? tip = null)
     {
         float used = MathF.Max(_wideHeight, ImGui.GetCursorScreenPos().Y - _wideMin.Y);
         float spacing = ImGui.GetStyle().ItemSpacing.Y;
         ImGui.SetCursorScreenPos(_wideMin);
         ImGui.Dummy(new float2(0f, MathF.Max(0f, used + MathF.Max(0f, ConsoleWidgets.MinRowGapPx - spacing) - spacing)));
+        if (tip != null && !ImGui.IsAnyItemActive() && ImGui.IsWindowHovered(ImGuiHoveredFlags.ChildWindows)
+            && ImGui.IsMouseHoveringRect(_wideMin, _wideMin + new float2(ConsoleStyle.ContentAvailWidth(), _wideHeight)))
+            ConsoleWidgets.WrappedTooltip(tip);
     }
 
     /// <summary>A one-line text box in a console well, as wide as the space left on the line. Returns what
-    /// <c>ImGui.InputText</c> returns; <see cref="LastReleased"/> is true when the edit was committed this frame.</summary>
-    public static bool TextField(string id, ImInputString buffer, ImGuiInputTextFlags flags = ImGuiInputTextFlags.None)
+    /// <c>ImGui.InputText</c> returns; <see cref="LastReleased"/> is true when the edit was committed this frame.
+    /// <paramref name="hint"/> is the muted text of an empty box; <paramref name="width"/> overrides the width.</summary>
+    public static bool TextField(string id, ImInputString buffer, ImGuiInputTextFlags flags = ImGuiInputTextFlags.None,
+        string hint = "", float width = 0f)
     {
         string hidden = "##" + id;
-        BeginWell(hidden, ConsoleStyle.ContentAvailWidth(), out _, out _, out _, hideText: false);
+        BeginWell(hidden, width > 0f ? width : ConsoleStyle.ContentAvailWidth(), out _, out _, out _, hideText: false);
         ImGui.PushStyleVar(ImGuiStyleVar.FramePadding,
             new float2(ConsoleWidgets.ComboTextPaddingPx, ConsoleStyle.ScaledFramePaddingPx.Y));
         ConsoleStyle.PushValueFont();
-        bool result = ImGui.InputText(hidden, buffer, flags);
+        bool result = hint.Length > 0
+            ? ImGui.InputTextWithHint(hidden, hint, buffer, flags)
+            : ImGui.InputText(hidden, buffer, flags);
         LastReleased = ImGui.IsItemDeactivatedAfterEdit();
         LastControl = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        if (ConsoleTrace.Enabled) ConsoleTrace.Record(id, LastControl.Min, LastControl.Max);
         ConsoleStyle.PopFont();
         ImGui.PopStyleVar();
         ImGui.PopStyleColor(_wellColors);
@@ -271,10 +281,10 @@ internal static class ConsoleUi
 
     /// <summary>A wide row with a <see cref="TextField"/>.</summary>
     public static bool TextRow(string label, string id, ImInputString buffer, string? tip = null,
-        ImGuiInputTextFlags flags = ImGuiInputTextFlags.None)
+        ImGuiInputTextFlags flags = ImGuiInputTextFlags.None, string hint = "")
     {
         BeginWideRow(label);
-        bool result = TextField(id, buffer, flags);
+        bool result = TextField(id, buffer, flags, hint);
         bool released = LastReleased;
         if (tip != null) ConsoleWidgets.ItemTooltip(tip);
         EndWideRow();
@@ -287,7 +297,7 @@ internal static class ConsoleUi
     public static bool BeginCombo(string id, string preview)
     {
         bool open = ConsoleWidgets.BeginComboControl(id, preview, pending: false);
-        Captured();
+        Captured(id);
         return open;
     }
 
@@ -306,20 +316,47 @@ internal static class ConsoleUi
     public static float FullWidth => MathF.Max(1f, ConsoleStyle.ContentAvailWidth());
 
     /// <summary>A console button <paramref name="width"/> wide (<see cref="ButtonColumn"/>, <see cref="FullWidth"/>, or
-    /// <c>ConsoleWidgets.ButtonWidth(label)</c> to fit the label). <paramref name="id"/> keeps equal labels apart.</summary>
-    public static bool Button(string label, float width, ConsoleButton kind = ConsoleButton.Normal, string? id = null)
+    /// <c>ConsoleWidgets.ButtonWidth(label)</c> to fit the label). <paramref name="id"/> keeps equal labels apart;
+    /// with <paramref name="enabled"/> false it is dimmed and dead; <paramref name="tip"/> shows on hover either way.</summary>
+    public static bool Button(string label, float width, ConsoleButton kind = ConsoleButton.Normal, string? id = null,
+        bool enabled = true, string? tip = null)
     {
+        if (!enabled) ImGui.BeginDisabled();
         var size = new float2(width, ConsoleWidgets.ButtonHeight);
         string key = id ?? label;
+        string shown = Fit(label, width - ConsoleWidgets.ButtonHorizontalPaddingPx);
         bool pressed = kind switch
         {
-            ConsoleButton.Primary => ConsoleWidgets.PrimaryButton(label, key, size),
-            ConsoleButton.Positive => ConsoleWidgets.PositiveButton(label, key, size),
-            ConsoleButton.Danger => ConsoleWidgets.DangerButton(label, key, size),
-            _ => ConsoleWidgets.Button(label, key, size),
+            ConsoleButton.Primary => ConsoleWidgets.PrimaryButton(shown, key, size),
+            ConsoleButton.Positive => ConsoleWidgets.PositiveButton(shown, key, size),
+            ConsoleButton.Danger => ConsoleWidgets.DangerButton(shown, key, size),
+            _ => ConsoleWidgets.Button(shown, key, size),
         };
-        Captured();
-        return pressed;
+        Captured(key);
+        if (!enabled) ImGui.EndDisabled();
+        if (tip == null && shown.Length != label.Length) tip = label;
+        if (tip != null) ConsoleWidgets.ItemTooltip(tip);
+        return pressed && enabled;
+    }
+
+    /// <summary><paramref name="text"/> in the label font, cut with an ellipsis when it is wider than
+    /// <paramref name="width"/> pixels.</summary>
+    public static string Fit(string text, float width)
+    {
+        ConsoleStyle.PushLabelFont();
+        if (ImGui.CalcTextSize(text).X > width)
+        {
+            int low = 0, high = text.Length;
+            while (low < high)
+            {
+                int middle = (low + high + 1) / 2;
+                if (ImGui.CalcTextSize(text[..middle] + "...").X <= width) low = middle;
+                else high = middle - 1;
+            }
+            text = text[..low].TrimEnd() + "...";
+        }
+        ConsoleStyle.PopFont();
+        return text;
     }
 
     /// <summary>Puts the next button on the same line, one item spacing to the right.</summary>
@@ -332,10 +369,13 @@ internal static class ConsoleUi
     private static float ControlWidth() =>
         ConsoleWidgets.RowControlWidth > 0 ? ConsoleWidgets.RowControlWidth : ConsoleStyle.ContentAvailWidth();
 
-    private static void Captured()
+    /// <summary>Records the control just drawn (the last item) for <see cref="LastReleased"/>,
+    /// <see cref="LastControl"/> and, when a harness asked, <see cref="ConsoleTrace"/>.</summary>
+    private static void Captured(string id)
     {
         LastReleased = ImGui.IsItemDeactivated();
         LastControl = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        if (ConsoleTrace.Enabled) ConsoleTrace.Record(id, LastControl.Min, LastControl.Max);
     }
 
     /// <summary>The well ConsoleWidgets draws round its hosted drags: inset fill, frame, top highlight; the native
@@ -373,7 +413,7 @@ internal static class ConsoleUi
         ImGui.SetNextItemWidth(width);
     }
 
-    private static void EndWell(bool typing, float2 min, float2 max, string display)
+    private static void EndWell(bool typing, float2 min, float2 max, string display, string prefix = "")
     {
         ImGui.PopStyleColor(_wellColors);
         _wellColors = 0;
@@ -384,6 +424,8 @@ internal static class ConsoleUi
         var position = new float2(max.X - ConsoleWidgets.ComboTextPaddingPx - textWidth, min.Y + (max.Y - min.Y - font) * 0.5f);
         var draw = ImGui.GetWindowDrawList();
         draw.PushClipRect(min, max, true);
+        if (prefix.Length > 0)
+            draw.AddText(new float2(min.X + ConsoleWidgets.ComboTextPaddingPx, position.Y), ConsoleStyle.ApplyAlpha(ConsoleStyle.TextMutedU32), prefix);
         draw.AddText(position, ConsoleStyle.ApplyAlpha(ImGui.GetStyle().Alpha >= 1f ? ConsoleStyle.TextPrimaryU32 : ConsoleStyle.TextMutedU32), display);
         draw.PopClipRect();
         ConsoleStyle.PopFont();
