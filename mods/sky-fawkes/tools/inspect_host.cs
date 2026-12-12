@@ -27,6 +27,12 @@ static class HostInspection
     // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.7.6067 (unchanged since 5949).
     private static readonly Target[] Targets =
     [
+        // The GPU plasma experiment (docs/experiments/gpu-volumetric.md).
+        new("KSA.AerodynamicEffectsRenderer", "GatherVoxelSources", false, MethodAttributes.Public, "System.Void"),
+        new("KSA.AerodynamicEffectsRenderer", "Voxelize", false, MethodAttributes.Public, "System.Void",
+            ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"), ("System.Int32", "frameIndex")),
+        new("KSA.AerodynamicEffectsRenderer", "Render", false, MethodAttributes.Public, "System.Void",
+            ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"), ("KSA.IViewport", "viewport")),
         new("KSA.ModLibrary", "LoadAll", true, MethodAttributes.Public, "System.Void",
             ("KSA.IContentLoadProgress", "progress")),
         new("KSA.PartModelGlass+Shared", "WriteCommandsColor", true, MethodAttributes.Public, "System.Void",

@@ -6,4 +6,9 @@
   <Shader Id="SkyFawkes_PlasmaSparks_Frag" Path="Assets/Shaders/PlasmaSparks.frag" />
   <Shader Id="SkyFawkes_PlasmaStreamers_Vert" Path="Assets/Shaders/PlasmaStreamers.vert" />
   <Shader Id="SkyFawkes_PlasmaStreamers_Frag" Path="Assets/Shaders/PlasmaStreamers.frag" />
+  <Shader Id="SkyFawkes_GpuFlowMask_Comp" Path="Assets/Shaders/GpuFlowMask.comp" />
+  <Shader Id="SkyFawkes_GpuFlowStep_Comp" Path="Assets/Shaders/GpuFlowStep.comp" />
+  <Shader Id="SkyFawkes_GpuFlowField_Comp" Path="Assets/Shaders/GpuFlowField.comp" />
+  <Shader Id="SkyFawkes_GpuPlasma_Vert" Path="Assets/Shaders/GpuPlasma.vert" />
+  <Shader Id="SkyFawkes_GpuPlasma_Frag" Path="Assets/Shaders/GpuPlasma.frag" />
 </Assets>

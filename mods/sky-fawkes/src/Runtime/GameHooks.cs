@@ -49,6 +49,15 @@ internal static class GameHooks
         MethodInfo restart = Require(typeof(SaveSystemRestart), nameof(SaveSystemRestart.RestartInto), isStatic: true,
             typeof(string), typeof(string));
 
+        // The GPU plasma experiment (docs/experiments/gpu-volumetric.md): beside the game's own voxelizer calls.
+        MethodInfo gather = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.GatherVoxelSources), isStatic: false);
+        MethodInfo voxelize = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.Voxelize), isStatic: false,
+            typeof(CommandBuffer), typeof(int));
+        MethodInfo voxelView = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.Render), isStatic: false,
+            typeof(CommandBuffer), typeof(IViewport));
+        harmony.Patch(gather, postfix: Hook(nameof(AfterGatherVoxels)));
+        harmony.Patch(voxelize, postfix: Hook(nameof(AfterVoxelize)));
+        harmony.Patch(voxelView, postfix: Hook(nameof(AfterVoxelView)));
         harmony.Patch(frame, postfix: Hook(nameof(AfterFrame)));
         harmony.Patch(resources, prefix: Hook(nameof(BeforeRenderingResources)));
         harmony.Patch(glass, prefix: Hook(nameof(BeforeGlass)));
@@ -113,12 +122,22 @@ internal static class GameHooks
         try
         {
             Runtime?.Draw(viewport, commandBuffer, useCustomRenderPass);
+            if (useCustomRenderPass) Runtime?.GpuPlasma.Draw(commandBuffer, viewport);
         }
         catch (Exception error)
         {
             RuntimeLog.ReportOnce("Draw hook", error);
         }
     }
+
+    // GpuPlasma catches its own exceptions and switches itself off.
+    private static void AfterGatherVoxels() => Runtime?.GpuPlasma.Gather();
+
+    private static void AfterVoxelize(CommandBuffer commandBuffer, int frameIndex) =>
+        Runtime?.GpuPlasma.Compute(commandBuffer, frameIndex);
+
+    private static void AfterVoxelView(CommandBuffer commandBuffer, IViewport viewport) =>
+        Runtime?.GpuPlasma.DrawVoxels(commandBuffer, viewport);
 
     private static void AfterGameLoaded()
     {

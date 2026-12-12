@@ -104,6 +104,18 @@ unless it starts with `Content/`.
 | `src/Rendering/PlasmaRenderer.cs:IsPlasmaView` | `ViewportRegistry.Views`, `IViewport.Visible/Type/HasAny(RenderVehicles)/LightMode`, `ViewportEx.IsMain/RendersInterior`; only `ViewportType.Main` and `Secondary` (6016 `ReflectionProbe` views are skipped) | typed-call | `KSA/ViewportRegistry.cs`, `KSA/ViewportEx.cs`, `KSA/ViewportType.cs` | silent-inert | medium |
 | `src/Rendering/PlasmaRenderer.cs:Upload`, `PlasmaGpuMesh.cs` | `SimpleVkMesh` (interleaved), `Renderer.Allocator.CreateStagingPool`, `StagingPool.Submit/Dispose`, `RetiredResourceQueue.Retire` | typed-call | `RenderCore.Mesh/SimpleVkMesh.cs`, `Brutal.VulkanApi.Abstractions/StagingPool.cs`, `KSA.Rendering/RetiredResourceQueue.cs` | crash | medium |
 
+## GPU plasma experiment (off by default)
+
+The spike of `mods/sky-fawkes/docs/experiments/gpu-volumetric.md`; only `skyfawkes.gpu` switches it on, but its
+three patches are always installed. Its first exception switches it off and is logged.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Runtime/GameHooks.cs:Install` | `AerodynamicEffectsRenderer.GatherVoxelSources()`, `.Voxelize(CommandBuffer commandBuffer, int frameIndex)`, `.Render(CommandBuffer commandBuffer, IViewport viewport)` postfixes; argument names bind | harmony-postfix | `KSA/AerodynamicEffectsRenderer.cs`; callers in `Program.RenderGame` (Voxelize outside any pass, before all viewports; Render inside the opaque pass) | patch-install, silent-inert | high |
+| `src/Experiment/GpuPlasma.cs`, `GpuPlasma.Resources.cs` | own `AeroVoxelizer` (constructor, `SetResolution`, `Voxelize`, `ToShaderData`, `DescriptorSet`, `DescriptorSetLayout`), `AeroVoxelVolume` (`Gather`, `NeedsVoxelizing`, `Cells`, `CellSize`, `GridOriginAsmb`), `AeroVoxelDebugView`, `AeroVoxelSourceType` | typed-call | `KSA/AeroVoxelizer.cs`, `AeroVoxelVolume.cs`, `AeroVoxelDebugView.cs` | compile, wrong-draw | high |
+| `Assets/Shaders/GpuFlowMask.comp` | binding 8 of the voxelizer's descriptor set: one uint per cell, unorm8 open fractions of the -X, -Y, -Z faces and the volume, from `FirstFractionsCell` | shader-anchor | `Content/Core/Shaders/Aero/Voxelization/AeroVoxelizeFractions.comp`, `AeroVoxelGrid.glsl` | wrong-draw | high |
+| `src/Experiment/GpuPlasma.Resources.cs` | `RenderImage.CreateVolumeStorage`, `ComputePipelineWrapper.BuildPipeline`, `Utils.BuildDescriptorSetLayout/CreateDescriptorPool/WriteDescriptorSets`, `RetiredResourceQueue` | typed-call | `KSA.Rendering/RenderImage.cs`, `ComputePipelineWrapper.cs`, `Utils.cs` | compile | medium |
+
 ## Shaders and content
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |

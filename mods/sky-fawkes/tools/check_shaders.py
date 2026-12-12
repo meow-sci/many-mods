@@ -529,8 +529,8 @@ def check_manifest(root: Path, report: Reporter) -> list[Path]:
         if not target.is_relative_to(root.resolve()) or not target.is_file():
             report.fail(f"{description}: file exists", f"missing {raw}")
             continue
-        if posix.suffix not in (".vert", ".frag"):
-            report.fail(f"{description}: extension is .vert or .frag",
+        if posix.suffix not in (".vert", ".frag", ".comp"):
+            report.fail(f"{description}: extension is .vert, .frag or .comp",
                         "KSA picks the stage from the extension (ShaderModuleUtils.ShaderStageFromFileExtension)")
             continue
         report.check(True, f"{description}: exists, stage {posix.suffix[1:]}")

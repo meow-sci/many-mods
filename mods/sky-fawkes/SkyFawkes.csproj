@@ -23,7 +23,7 @@
     <Compile Include="src/**/*.cs" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Maths;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Render.Common;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Planet.Core;Planet.Render.Core" />
     <!-- Payload: Assets/ mirrored as players get it (asset manifest, shader stages, shared GLSL). -->
-    <ModContent Include="Assets/**/*.xml;Assets/**/*.png;Assets/**/*.vert;Assets/**/*.frag;Assets/**/*.glsl"
+    <ModContent Include="Assets/**/*.xml;Assets/**/*.png;Assets/**/*.vert;Assets/**/*.frag;Assets/**/*.comp;Assets/**/*.glsl"
                 ModPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <!-- Mods > Sky Fawkes: the submenu inside StarMap's Mods menu (after the HostAssembly items above). -->

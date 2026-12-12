@@ -1,0 +1,46 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// EXPERIMENT: turns the gas state into the texture the raymarch samples: temperature over stagnation temperature,
+// density over free-stream density, afterglow, and 0 in the craft (negative: not gas).
+#include "Content/SkyFawkes/GpuFlow.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+vec3 Field(Gas g)
+{
+    return vec3(g.p / g.rho / StagnationTemperature(), g.rho, g.s);
+}
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(cell, push.dims)))
+        return;
+
+    if (!IsSolid(cell))
+    {
+        Gas g = Load(cell);
+        vec3 f = Field(g);
+        imageStore(fieldImage, cell, vec4(f, 1.0));
+        if ((push.flags & 1u) != 0u)
+        {
+            atomicMax(stats.maxTemperature, uint(clamp(f.x, 0.0, 1e3) * 1e3));
+            atomicMax(stats.maxDensity, uint(clamp(f.y, 0.0, 1e3) * 1e3));
+        }
+        return;
+    }
+
+    // A craft's cell beside gas takes the gas's values, so that filtering does not darken the layer on the hull.
+    vec3 sum = vec3(0.0);
+    float n = 0.0;
+    for (int i = 0; i < 27; ++i)
+    {
+        ivec3 c = cell + ivec3(i % 3, (i / 3) % 3, i / 9) - 1;
+        if (any(lessThan(c, ivec3(0))) || any(greaterThanEqual(c, push.dims)) || IsSolid(c))
+            continue;
+        sum += Field(Load(c));
+        n += 1.0;
+    }
+    imageStore(fieldImage, cell, vec4(n > 0.0 ? sum / n : vec3(0.0), 0.0));
+}

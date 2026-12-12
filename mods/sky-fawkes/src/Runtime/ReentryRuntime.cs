@@ -367,7 +367,12 @@ internal sealed partial class ReentryRuntime : IDisposable
                 ShockLightFactor = shockFactor,
                 WakeLightFactor = wakeFactor,
             };
-            if (IsFinite(in item))
+            if (controlled) GpuPlasma.Update(vehicle, frame.FlowDirection, mach, in frame, animationDt);
+            if (controlled && GpuPlasma.Enabled && !GpuPlasma.Classic)
+            {
+                // The experiment is looked at alone.
+            }
+            else if (IsFinite(in item))
             {
                 _renderer.Submit(in item);
                 _drawListDirty = true;
@@ -659,6 +664,7 @@ internal sealed partial class ReentryRuntime : IDisposable
         Cleanup(_meshes.CancelAll, "Cancelling mesh bakes");
         _effects.Clear();
         _atmospheres.Clear();
+        Cleanup(GpuPlasma.Dispose, "GPU plasma shutdown");
         Cleanup(_renderer.Dispose, "Renderer shutdown");
     }
 
