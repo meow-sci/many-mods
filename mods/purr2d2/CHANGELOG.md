@@ -2,6 +2,32 @@
 
 Stable releases of `purr2d2`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.37.0 (2026-12-13)
+
+Changes since [`purr2d2-2.34.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.34.0...purr2d2-2.37.0).
+
+### Features
+
+- ignore save data of other mod versions (9e62f40)
+- sliced pieces no longer pile up on disk; saving them is your choice (6c0c7f9)
+- every swing cuts what the blade goes through, along the way it went (fefae57)
+- slice parts with open parachutes and on vessels of any size or wiring (d724561)
+- slice almost anything, many times faster, right where the blade goes through (37ea704)
+- show lightsaber, slicing and Furce time in the game's Profiler (be99a3d)
+
+### Fixes
+
+- no more game crash with over 128 vehicles or pieces in one place (118e47c)
+- dented parts keep their dents when they are sliced (ad424c5)
+
+### Performance
+
+- far less stutter after a cut, above all with many pieces (738955a)
+- cuts and swings leave less garbage in memory (1ebfe76)
+- find the part under the pointer at once, even next to very detailed models (6bd330b)
+- cuts appear sooner after the blade lands, also the first one (16269ec)
+- work out sliced meshes about ten times faster (f871d40)
+
 ## 2.34.0 (2026-12-12)
 
 Changes since [`purr2d2-2.19.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.19.0...purr2d2-2.34.0).
