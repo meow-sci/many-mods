@@ -126,6 +126,8 @@ internal static class ModeChecks
                 "each rocket entry disarms existing engines and clears held EVA input");
             Require(computer.AttitudeMode == FlightComputerAttitudeMode.Manual && computer.BurnMode == FlightComputerBurnMode.Manual
                 && computer.ManualThrustMode == FlightComputerManualThrustMode.Direct, "each rocket entry initializes manual controls");
+            Require(computer.CustomAttitudeTarget.Equals(double3.Zero),
+                "rocket entry clears the jetpack's facing angles, which RATE would read as a turn rate");
             Require(kitten.CacheInvalidations == cacheBefore + 1, "rocket entry invalidates orientation-dependent authority");
             Invoke(mod, "Enable", kitten);
             Require(kitten.CacheInvalidations == cacheBefore + 1, "repeated selected-mode request does not recapture EVA snapshot");

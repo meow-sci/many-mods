@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using Brutal.Numerics;
 using KSA;
 
 namespace MeowSci.SpacecatSpiff;
@@ -98,6 +99,9 @@ public sealed partial class SpiffController
         var original = new SpiffEvaSettings(kitten);
         StopEngines(kitten);
         kitten.FlightComputer.AttitudeMode = FlightComputerAttitudeMode.Manual;
+        // The jetpack leaves its last facing here as angles (PhysicsBubble.ApplyMmuAttitudeTarget); RATE reads the
+        // same field as a turn rate, and the kitten would spin at up to 180 degrees/s.
+        kitten.FlightComputer.CustomAttitudeTarget = double3.Zero;
         kitten.FlightComputer.BurnMode = FlightComputerBurnMode.Manual;
         kitten.FlightComputer.SetManualThrustMode(FlightComputerManualThrustMode.Direct);
         _enabled.Add(kitten, original);
