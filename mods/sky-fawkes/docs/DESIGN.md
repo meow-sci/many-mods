@@ -690,8 +690,8 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   railings, up to 125 of 255 at 1920x1080, 100 at 3780x1980). In motion at 3780x1980 (the camera turned by a twentieth
   of a degree a picture, and the gas moved by a tenth of a second) at most 70 of 7.5 million pixels change by more than
   12 of 255 other than they do at half, and a craft that crosses from one way to the other as the camera moves away
-  shows no step: 0.04 of 255. Drawing the thin parts at half resolution mends them but leaves only an estimated 8 to
-  33% of the saving; with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost
+  shows no step: 0.04 of 255. Drawing the thin parts at half resolution mends them, but then the dear views cost only
+  an estimated 8 to 33% less, not 13 to 51%; with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost
   0.015 more. The second target adds a quarter of the half-resolution one's memory: 1 MB at 1920x1080, 4 at 3840x2160.
   All scenarios but `wing-walker-seats` passed with it in the `low` profile.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600
