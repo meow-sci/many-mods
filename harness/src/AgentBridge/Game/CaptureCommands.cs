@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 using AgentBridge.Core;
 using HarmonyLib;
@@ -13,7 +14,11 @@ namespace AgentBridge.Game;
 /// </summary>
 internal static class CaptureCommands
 {
+    private const int MaxWarmFrames = 600;
+
+    /// <summary>When to give up on a file: after this many frames and, as an uncapped game runs through those in seconds, this long.</summary>
     private const int MaxFramesWithoutFile = 900;
+    private const double MinSecondsWithoutFile = 30.0;
 
     private static readonly byte[] PngEnd = [0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82];
     private static int _counter;
@@ -31,18 +36,11 @@ internal static class CaptureCommands
         ])]
     public static IEnumerator<object?> Screenshot(CommandContext context)
     {
-        GameAccess.LoadedSystem();
-        if (Program.EditorFlag)
-        {
-            throw new BridgeException(BridgeProtocol.Errors.NotReady, "The game cannot take screenshots while the vehicle editor is open.");
-        }
-
         string path = TargetPath(context.Str("path"));
         bool ui = context.Flag("ui", false);
         bool hud = context.Flag("hud", false);
         int scale = Math.Clamp(context.Int("scale", 1), 1, 8);
-        int warm = Math.Clamp(context.Int("warmFrames", 0), 0, 600);
-
+        int warm = Math.Clamp(context.Int("warmFrames", 0), 0, MaxWarmFrames);
         for (int waited = 0; Program.Instance.IsScreenshotCaptureActive; waited++)
         {
             if (waited > MaxFramesWithoutFile)
@@ -53,30 +51,73 @@ internal static class CaptureCommands
             yield return null;
         }
 
-        string folder = Path.Combine(Constants.DocumentsFolderPath, "exports", "screenshots");
-        Dictionary<string, (long Length, DateTime Written)> before = Snapshot(folder);
-        var flags = new List<string>();
-        if (ui)
-        {
-            flags.Add("ui");
-        }
-
-        if (hud)
-        {
-            flags.Add("hud");
-        }
-
-        flags.Add("warm=" + warm);
-        long mark = ConsoleCapture.Mark();
-        Request(scale, string.Join(' ', flags));
-
-        string? produced = null;
-        int frames = 0;
-        while (produced is null)
+        var job = new PictureJob(path, ui, hud, scale, warm);
+        do
         {
             yield return null;
-            frames++;
-            foreach (string line in ConsoleCapture.Since(mark))
+        }
+        while (!job.Poll());
+        context.Result = job.Describe();
+    }
+
+    /// <summary>The way the shot queue takes its pictures.</summary>
+    internal sealed class GamePictures : IPictureTaker
+    {
+        public string Folder => Path.Combine(Bridge.StateFolder, BridgeProtocol.CaptureFolder);
+
+        public IPictureJob Start(string path, bool ui, bool hud, int scale, int warmFrames) =>
+            new PictureJob(path, ui, hud, scale, Math.Min(warmFrames, MaxWarmFrames));
+    }
+
+    /// <summary>
+    /// One capture by the game, from the request to the finished file. The game reads the frame back within a frame or
+    /// two and is then free for the next scene; it compresses and writes the PNG on another thread, which takes far
+    /// longer. It names the file after the second it was written in, so two captures may not be on their way to disk
+    /// at the same time: the next one is asked for only after <see cref="Poll"/> has returned true.
+    /// </summary>
+    private sealed class PictureJob : IPictureJob
+    {
+        private static readonly string Exports = Path.Combine(Constants.DocumentsFolderPath, "exports", "screenshots");
+
+        private readonly string _path;
+        private readonly int _maxFrames;
+        private readonly Dictionary<string, (long Length, DateTime Written)> _before;
+        private readonly long _mark;
+        private readonly Stopwatch _clock = Stopwatch.StartNew();
+        private double? _simTime;
+        private int _frames;
+
+        public PictureJob(string path, bool ui, bool hud, int scale, int warm)
+        {
+            GameAccess.LoadedSystem();
+            if (Program.EditorFlag)
+            {
+                throw new BridgeException(BridgeProtocol.Errors.NotReady, "The game cannot take screenshots while the vehicle editor is open.");
+            }
+
+            if (Program.Instance.IsScreenshotCaptureActive)
+            {
+                throw new BridgeException(BridgeProtocol.Errors.Failed, "Another screenshot capture is running.");
+            }
+
+            _path = path;
+            _maxFrames = MaxFramesWithoutFile + warm;
+            _before = Snapshot(Exports);
+            _mark = ConsoleCapture.Mark();
+            Request(scale, $"{(ui ? "ui " : "")}{(hud ? "hud " : "")}warm={warm}");
+        }
+
+        public bool Grabbed => !Program.Instance.IsScreenshotCaptureActive;
+
+        public bool Poll()
+        {
+            _frames++;
+            if (_simTime is null && Grabbed)
+            {
+                _simTime = Universe.GetElapsedSeconds();
+            }
+
+            foreach (string line in ConsoleCapture.Since(_mark))
             {
                 if (line.StartsWith("Screenshot:", StringComparison.Ordinal) &&
                     (line.Contains("failed", StringComparison.OrdinalIgnoreCase) ||
@@ -87,25 +128,31 @@ internal static class CaptureCommands
                 }
             }
 
-            produced = FindNew(folder, before);
-            if (produced is null && frames > MaxFramesWithoutFile + warm)
+            if (FindNew(Exports, _before) is not { } produced)
             {
-                throw new BridgeException(BridgeProtocol.Errors.Failed, $"The game produced no screenshot within {frames} frames. console.tail shows its messages.");
+                return _frames <= _maxFrames || _clock.Elapsed.TotalSeconds < MinSecondsWithoutFile
+                    ? false
+                    : throw new BridgeException(BridgeProtocol.Errors.Failed, $"The game produced no screenshot within {_frames} frames. console.tail shows its messages.");
             }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            File.Move(produced, _path, overwrite: true);
+            return true;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.Move(produced, path, overwrite: true);
-        (int width, int height) = PngSize(path);
-        context.Result = new JsonObject
+        public JsonObject Describe()
         {
-            ["path"] = path,
-            ["width"] = width,
-            ["height"] = height,
-            ["bytes"] = new FileInfo(path).Length,
-            ["frames"] = frames,
-            ["simTime"] = GameAccess.N(Universe.GetElapsedSeconds()),
-        };
+            (int width, int height) = PngSize(_path);
+            return new JsonObject
+            {
+                ["path"] = _path,
+                ["width"] = width,
+                ["height"] = height,
+                ["bytes"] = new FileInfo(_path).Length,
+                ["frames"] = _frames,
+                ["simTime"] = GameAccess.N(_simTime ?? Universe.GetElapsedSeconds()),
+            };
+        }
     }
 
     private static void Request(int scale, string flags)

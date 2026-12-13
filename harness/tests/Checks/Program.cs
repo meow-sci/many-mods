@@ -14,6 +14,7 @@ switch (args.FirstOrDefault())
 var checks = new CheckRunner();
 checks.Run("bridge core", BridgeCoreChecks.Run);
 checks.Run("frame pacer", FramePacerChecks.Run);
+checks.Run("shot lists", ShotQueueChecks.Run);
 checks.Run("configuration", ConfigChecks.Run);
 checks.Run("settings.toml", SettingsChecks.Run);
 checks.Run("deployment", DeploymentChecks.Run);

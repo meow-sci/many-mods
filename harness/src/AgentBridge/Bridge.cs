@@ -43,6 +43,7 @@ internal static class Bridge
             BridgeCommands.GameStatus = GameProbe.Status;
             BridgeCommands.Rescan = ScanExtensions;
             BridgeCommands.Pacer = Pacer;
+            ShotQueue.Taker = new CaptureCommands.GamePictures();
             Pacer.ReadEnvironment(Environment.GetEnvironmentVariable);
             Pacer.HasWork = () => Dispatcher.Busy;
             Dispatcher.Submitted += Pacer.NoteActivity;

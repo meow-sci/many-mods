@@ -49,6 +49,10 @@ rather than by hand (AGENTS.md article 8, [agent maintenance](agent-maintenance.
   ImGui window places are not part of the instance: the game keeps `imgui.ini` in its install folder, so runs share
   them with the player's own game, and a changed first-use place does not show for a window opened there before.
   Validate offline with `ksa-agent --mod <id> run <scenario> --check`, then live.
+* **Shot lists** (`mods/<id>/tests/game/shots/*.json`, [HARNESS.md](../harness/docs/HARNESS.md#shot-lists)): sets of
+  pictures to look at or compare between builds. Take any set whose views are known beforehand this way
+  (`ksa-agent --mod <id> shots <list>`), never with a command and a sleep per picture: the game runs the whole list
+  itself and waits only as long as each scene needs.
 * **Index**: `mods/<id>/docs/game-tests.md` lists each command and scenario, what it proves, what is still
   manual and why, and the last live run (build, platform, result). The touchpoint map's "In-game acceptance"
   names the scenario per item; bridge commands that read game state are touchpoints too.

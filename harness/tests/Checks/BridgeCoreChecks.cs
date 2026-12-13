@@ -120,7 +120,7 @@ public static class BridgeCoreChecks
             checks.Check((double?)client.Call("bridge.status")["result"]?["pacing"]?["fps"] == 24, "bridge.status includes the frame caps");
             JsonObject listing = client.Call("bridge.commands", new JsonObject { ["prefix"] = "sample." });
             JsonArray listed = listing["result"]!["commands"]!.AsArray();
-            checks.Check(extensions == 4 && listed.Count == 4, "four commands were found in the other 'mod' by attribute name", $"added {extensions}, listed {listed.Count}");
+            checks.Check(extensions == 7 && listed.Count == 4, "the commands in the other 'mod' were found by attribute name", $"added {extensions}, listed {listed.Count}");
             checks.Check((string?)listed[2]!["name"] == "sample.echo" && (string?)listed[2]!["summary"] == "Returns its parameters." && listed[2]!["params"]!.AsArray().Count == 1,
                 "an extension's summary and parameters come from its own attribute");
             checks.Check(client.Call("bridge.commands")["result"]!["commands"]!.AsArray().Count >= 12, "the built-in commands are listed");

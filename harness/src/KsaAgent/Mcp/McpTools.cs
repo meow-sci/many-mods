@@ -179,6 +179,25 @@ internal static class McpTools
                     JsonObject run = agent.RunScenario(a.Str("path")!, a.Str("out"), a.Bool("continueOnError"));
                     return new(run, a.Bool("includeImage", true) && (string?)run["sheet"] is { } sheet ? agent.ScaledForModel(sheet) : null);
                 }),
+            new("ksa_shots",
+                "Takes a whole list of pictures in one call: the game itself sets each scene, waits until it has settled, takes the picture and goes straight on. Use it instead of ksa_call + ksa_screenshot whenever the views are known beforehand. Returns the folder, the manifest (shots.json: paths, timings, recorded results), what failed and one labelled grid of the pictures. With check, only validates the file, which needs no game.",
+                Schema(new()
+                {
+                    ["path"] = Text("The shot list JSON file."),
+                    ["out"] = Text("Output folder (default under the home's out/ folder)."),
+                    ["check"] = Flag("Only read and validate the file."),
+                    ["includeImage"] = Flag("Make the grid of the pictures and return it to the model. Default true."),
+                }, "path"),
+                (agent, a) =>
+                {
+                    if (a.Bool("check"))
+                    {
+                        return new(agent.CheckShots(a.Str("path")!));
+                    }
+
+                    JsonObject shots = agent.Shots(a.Str("path")!, a.Str("out"), a.Bool("includeImage", true));
+                    return new(shots, (string?)shots["sheet"] is { } grid ? agent.ScaledForModel(grid) : null);
+                }),
             new("ksa_video_setup",
                 "What recording video needs: whether OBS Studio is installed and running, its WebSocket server settings (enabled, port, password required; never the password), and whether ffmpeg/ffprobe were found. enableWebsocket switches OBS's WebSocket server on in its configuration (refused while OBS runs).",
                 Schema(new() { ["enableWebsocket"] = Flag("Switch OBS's WebSocket server on in its configuration file. Refused while OBS is running.") }),
