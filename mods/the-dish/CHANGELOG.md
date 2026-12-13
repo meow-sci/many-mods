@@ -2,6 +2,12 @@
 
 Stable releases of `the-dish`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.16.0 (2026-12-13)
+
+Changes since [`the-dish-1.14.0`](https://github.com/meow-sci/many-mods/compare/the-dish-1.14.0...the-dish-1.16.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.14.0 (2026-12-12)
 
 Changes since [`the-dish-1.9.0`](https://github.com/meow-sci/many-mods/compare/the-dish-1.9.0...the-dish-1.14.0).
