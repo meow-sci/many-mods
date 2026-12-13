@@ -2,6 +2,14 @@
 
 Stable releases of `blasto`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.41.0 (2026-12-13)
+
+Changes since [`blasto-1.39.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.39.0...blasto-1.41.0).
+
+### Breaking changes
+
+- the mod folder is now "blasto" in lowercase, remove the old "Blasto" folder before updating (d2f4dbe)
+
 ## 1.39.0 (2026-12-13)
 
 Changes since [`blasto-1.37.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.37.0...blasto-1.39.0).
