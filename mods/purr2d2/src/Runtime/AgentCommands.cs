@@ -52,6 +52,7 @@ internal static class AgentCommands
         {
             ["frames"] = frames.Length, ["seconds"] = Math.Round(Ms(frames[^1].End - frames[0].Start) / 1000, 1), ["medianMs"] = median,
             ["p99Ms"] = Ms(lengths[(int)(lengths.Length * .99)]), ["maxMs"] = Ms(lengths[^1]), ["hitches"] = lengths.Count(l => Ms(l) > median + over),
+            ["meanMs"] = Ms((frames[^1].End - frames[0].Start) / frames.Length), ["vehicleWaitMs"] = Ms(frames.Sum(f => f.Steps[(int)FrameStep.VehicleWait]) / frames.Length),
             ["settledMaxMs"] = Ms(frames.Max(f => f.Steps[(int)FrameStep.Settled])), ["collections"] = frames.Sum(f => f.Collections),
             ["pauseMs"] = Math.Round(frames.Sum(f => f.Pause) / 1e4, 1), ["mainMb"] = Math.Round(frames.Sum(f => f.AllocatedHere) / 1048576d, 2),
             ["allMb"] = Math.Round(frames.Sum(f => f.Allocated) / 1048576d, 2), ["longest"] = longest,

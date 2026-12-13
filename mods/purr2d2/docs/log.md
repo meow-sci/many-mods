@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (less stutter after cuts)
+* **Update**: `slice-performance.md` has why frames are long after a cut, what was changed and measured, and how to measure it; `COMPATIBILITY.md` has four new rows; `game-tests.md` has the results and `game-profiler`'s frame rate; `ACCEPTANCE.md` has the evidence.
+
 ## 2026-12-12 (save data versions)
 * **Update**: `saved-pieces.md` has the one version of everything the mod keeps with a save and what happens to saves of other versions; `persistence.md` points to it. `research-slicing.md` and `slice-performance.md` lose reading older pieces; `COMPATIBILITY.md` loses the hover repair of old fragments and the conversion of old XML; `game-tests.md` has the `saves-outdated` scenario; `ACCEPTANCE.md` has the results. The mod's `AGENTS.md` has the rule to raise the version.
 

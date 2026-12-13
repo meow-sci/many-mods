@@ -112,6 +112,7 @@ static class HostInspection
             CheckAvatarField(host);
             CheckPrivateField(host, "KSA.Vehicle", "_threadWorkerUpdateState", "KSA.VehicleUpdateState");
             CheckBodyCapacity(host);
+            CheckPieceStepSeams(host);
             CheckDeviceMeshFields(host);
             if (!prepare.IsNil) CheckFrameSeam(host, prepare);
             CheckRenderSeams(host);
@@ -215,6 +216,19 @@ static class HostInspection
         Check(calls.Length == 1 && calls[0].Key.Contains("get_Item", StringComparison.Ordinal),
             "ConstraintSim.AddVehicle still writes its per-body buffer without growing it",
             "The game may have fixed its 128-body overflow; if it calls Allocate or EnsureBodyCapacity, remove PhysicsBodyCapacity.");
+    }
+
+    private static void CheckPieceStepSeams(Image image)
+    {
+        CheckMethod(image, new("KSA.PartTree", "RefreshAerodynamics", "System.Void", false, MethodAttributes.Private));
+        CheckMethod(image, new("KSA.PartTree", "AwaitAerodynamics", "KSA.Aero.Aerodynamics", false, MethodAttributes.Public));
+        CheckPrivateField(image, "KSA.PartTree", "_aerodynamicsBuilder", "KSA.Aero.AerodynamicsBuilder");
+        var type = image.FindType("KSA.ConstraintSim");
+        var place = type.IsNil ? [] : image.Reader.GetTypeDefinition(type).GetMethods()
+            .Where(h => image.Reader.GetString(image.Reader.GetMethodDefinition(h).Name) == "UpdateStaticObjectCollider").ToArray();
+        Check(place.Length == 1 && image.Calls(place[0]).Count(c => c.Key.Contains("ApplyDescription", StringComparison.Ordinal)) == 1,
+            "ConstraintSim.UpdateStaticObjectCollider places the launch pad's copy with one ApplyDescription",
+            "LaunchPadColliders replaces that one call; inspect the method.");
     }
 
     private static void CheckDeviceMeshFields(Image image)

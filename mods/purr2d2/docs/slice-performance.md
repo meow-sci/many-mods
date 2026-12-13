@@ -1,7 +1,7 @@
 ---
 type: Performance Report
 title: "Slice performance measurements and preparation"
-description: "Where a slice spends its time, how to measure it (profiler rows, purr2d2.perf), what the 2026-12-12 rewrite saved, and the JIT warmup and export changes."
+description: "Where a slice and the physics of its pieces spend their time, how to measure it (profiler rows, purr2d2.perf, purr2d2.frames), what the 2026-12-12 work saved, and the JIT warmup and export changes."
 tags: [performance, slicing, jit]
 ---
 
@@ -53,8 +53,59 @@ What made the difference:
 - **The search under the pointer** (when the game has no hover result) tests triangles in mesh coordinates and skips
   meshes the ray misses, for at most 2 ms a frame. It needs one or two frames; beside a car it needed about 25.
 
+## Stutter after a cut (2026-12-12)
+
+The long frames around a cut are not slicing and not garbage collection. The main thread waits for the game's vehicle
+solver: each piece is a whole vehicle, and several costs are per vehicle and one after the other.
+
+Frame times in ms on AlexPC, profile `low`, 60 frames a second at most. The pile is one save with 35 pieces beside the
+launch pad, tossed about the same way for each variant, three rounds each:
+
+| Pile of 35 tumbling pieces | Mean | Waiting for the solver | 99 % | Longest |
+|---|---:|---:|---:|---:|
+| Before | 52.8 | 46.2 | 87.0 | 95.6 |
+| Only the launch pad change | 30.4 | 21.1 | 65.1 | 72.8 |
+| Only simple drag | 41.9 | 39.2 | 70.3 | 78.6 |
+| Both | 19.5 | 10.7 | 37.6 | 41.7 |
+
+Pieces at rest cost next to nothing either way.
+
+- **Simple drag for pieces** (`PieceAerodynamics`). The game builds a panel mesh for each vehicle and follows the air over
+  it in each physics step. Pieces get none, and the game then uses its own drag formula. They still slow down and stop
+  spinning, but their shape gives no lift and no torque.
+- **A limit for that formula's spin brake** (`SpinDamping`). The game works it out for a whole step without a limit. For a
+  thin, light piece one step braked more than the piece turned, so the spin reversed and grew until the game destroyed the
+  piece. What is more than enough to stop the spin is taken back. The panel forces had pieces that flew apart the same way.
+  The limit came after the measurements in this section; all 35 pieces were there at the end of every round.
+- **The launch pad's copies** (`LaunchPadColliders`). Each vehicle near a pad has its own copy of the pad, and the game
+  placed every copy again several times a step. A copy that has not moved is left alone. The outcome is the same.
+
+| Clicked cut of the tank, longest frame | Before | Now |
+|---|---:|---:|
+| First of a session | 72-88 | 30 |
+| Later | 34 | 23-26 |
+
+These are two to four cuts each. The last row's "Before" is without the second change below.
+
+- **Physics code for hulls compiled at startup** (`HullCollisionMethods`). Pieces are usually the first convex hulls of a
+  session, and the frame in which they appeared waited while the game's collision code for them was compiled.
+- **No wait for the cut vessel's panel mesh** (`PieceAerodynamics.DoNotWait`). What is left of the vessel needs a new one,
+  and the physics waited for it. Until it is ready, a few frames later, the vessel has the simple drag.
+
+**Garbage.** In `swing-contact` the mod allocates about 380 MB instead of 600, without the test command's own, and 28
+instead of 33 MB in `slice-part`. The mesh goes to the game's loader in the arrays it was written to; the GLB file is put
+together only for a save. Working arrays of the search tree and of the surfaces are borrowed. The collections did not
+get shorter: 130 ms in total over 170 s against 125, the longest 4.6 against 3.8.
+
+What is left in the pile is Bepu's own solving, terrain and the real vessels' air.
+
 ## Measuring it
 
+- **`purr2d2.frames`** (harness) records every frame between two calls, with the wait for the vehicle solver, collections
+  and allocations. Compare variants on the same save: the number of pieces differs from run to run and decides the result.
+- With the displays off, Windows shows about 13 frames a second while vsync is on. Set `KSA.GameSettings.Current.Vsync` to
+  false and call `Program.Instance.RebuildRenderer(false)` first. `swing-contact` fails at that speed, because its scripted
+  swings then take longer than it waits.
 - **View > Profiler** has the mod's rows while it is open. Main thread: `Purr2D2.Update` (the settled update) with
   `Purr2D2.Slicing` (and in it `SliceCapture`, `SliceUpload`, `SliceCommit`), `Purr2D2.Force` and `Purr2D2.Capes`;
   `Purr2D2.Frame`, `Purr2D2.Overlay`, `Purr2D2.Window`, `Purr2D2.Draw`. GPU: `Purr2D2 Effects`, `Purr2D2 Water Blades`.
@@ -98,6 +149,8 @@ collection types. Explicit phase roots take priority over deeper callees. Type
 initializers, native imports, open generic definitions and abstract methods are
 excluded. A changed or unsupported target is reported without stopping the
 remaining selection.
+
+The collision code for hulls is a second selection with the same limits, made after the first one is complete.
 
 Selection is capped at four call edges, 1,800 bodies and 768 KiB of IL. Preparation
 has an eight-second soft budget checked between bodies; one in-progress runtime

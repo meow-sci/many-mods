@@ -7,6 +7,20 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Less stutter after cuts (2026-12-12)
+
+[What changed, with measurements](slice-performance.md#stutter-after-a-cut-2026-12-12): simple drag for pieces, launch pad
+copies left alone, collision code compiled at startup, no wait for a cut vessel's panel mesh, less garbage.
+
+In game (KSA 2026.12.7.6067, AlexPC, `low` and `purr2d2-rt`): all twelve [scenarios](game-tests.md) pass, after failures that are
+described there. The frame times were measured on `low` only, before the limit on the spin brake was added.
+
+Managed: `validate.py --run-tests` passes 3,182 checks and stops only at the shader compile step (no glslangValidator on this PC;
+no shader changed). `check_fragment_templates.py` passes 84, among them the game's own drag formula on a thin piece with and
+without the limit. `check_slice_warmup.py` covers the hull collision code, `inspect_host.cs` the new seams. The other checks pass.
+
+Not tested in game: long falls and re-entry of pieces with the simple drag, and frame times with ray tracing.
+
 ## Save data versions (2026-12-12)
 
 What the mod keeps with a save has [one version](saved-pieces.md#one-version-for-everything-in-a-save), and saves of other versions

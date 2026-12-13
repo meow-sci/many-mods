@@ -130,6 +130,14 @@ namespace Purr2D2.Slicing
     }
     internal readonly record struct PreparedPhysicsFragment(bool Valid);
     internal static class QuietSliceQuiescence { internal static void Release(KSA.VehicleUpdateState state) { } }
+    internal static class PieceAerodynamics
+    {
+        internal static KSA.PartTree? Held;
+        internal static KSA.Vehicle[] NotWaitedFor = [];
+        internal static void Hold(KSA.PartTree source) => Held = source;
+        internal static void Release(KSA.PartTree source) { if (Held == source) Held = null; }
+        internal static void DoNotWait(IEnumerable<KSA.Vehicle> vessels) => NotWaitedFor = vessels.ToArray();
+    }
     internal static partial class NativeSlicePhysics
     {
         internal static bool FailPreparedAfterDrain;

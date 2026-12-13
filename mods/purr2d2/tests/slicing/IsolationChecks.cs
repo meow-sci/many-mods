@@ -52,7 +52,10 @@ internal static class IsolationChecks
             "source drains and engines switch off only after external resource branches separate");
         Check(isolated.Neighbors.Length == 3 && isolated.Neighbors.All(v => !v.Drained),
             "transaction retains exact neighboring owners without draining their contents");
+        Check(PieceAerodynamics.Held == isolated.Owner.Parts && PieceAerodynamics.NotWaitedFor.SequenceEqual(isolated.Neighbors),
+            "the source gets no panel mesh, and the physics does not wait for those of the vessels left");
         isolated.Dispose();
+        Check(PieceAerodynamics.Held == null, "a source that is given back gets its panel mesh again");
         Check(isolated.ContentsReleased && isolated.Owner.Drained, "cancellation does not claim released contents were restored");
         CheckClosed();
     }
@@ -98,6 +101,7 @@ internal static class IsolationChecks
             && !massOwner.IsDisposed && massReason.Contains("isolated source mass"),
             "native fallback mismatch retains the separated empty source before fragment creation");
         retained!.Dispose();
+        Check(PieceAerodynamics.Held == null, "a failed isolation does not keep the panel mesh away");
 
         Reset();
         var root = new Part("rocket"); var selected = new Part("selected"); var child = new Part("child");

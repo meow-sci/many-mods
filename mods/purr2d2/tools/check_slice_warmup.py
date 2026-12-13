@@ -118,6 +118,10 @@ def main() -> int:
         if len(summaries) != 1 or summaries[0][0] != summaries[0][1]:
             print("FAIL: production warmup did not publish a complete successful summary.", file=sys.stderr)
             return 1
+        hulls = re.findall(r"; hull collisions (\d+) bodies/\d+ IL bytes, failed 0; \d+ ms", warmed_stdout)
+        if len(hulls) != 1 or int(hulls[0]) < 100:
+            print("FAIL: the physics code for convex hulls was not prepared completely.", file=sys.stderr)
+            return 1
         return 0
     finally:
         if any(hashlib.sha256(path.read_bytes()).digest() != digest for path, digest in originals.items()):

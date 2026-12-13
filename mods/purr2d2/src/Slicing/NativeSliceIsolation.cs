@@ -14,6 +14,7 @@ internal sealed record IsolatedSliceSource(Part Source, Part[] Parts, Vehicle Ow
     public void Dispose()
     {
         if (NativeSlicePhysics.UpdateState(Owner) is { } state) QuietSliceQuiescence.Release(state);
+        PieceAerodynamics.Release(Owner.Parts);
         // Pair protection is owned by the settled cleanup queue until native
         // clearance, even when cancellation retains an overlapping empty shell.
     }
@@ -82,6 +83,8 @@ internal static partial class NativeSlicePhysics
                 Neighbors = boundaries.Select(b => b.Neighbor.Tree?.OwningVehicle)
                     .Where(v => v != null && v != owner).Cast<Vehicle>().Distinct().ToArray()
             };
+            PieceAerodynamics.Hold(owner.Parts);
+            PieceAerodynamics.DoNotWait(isolated.Neighbors);
             ProtectIsolation(isolated);
             Quiesce(isolated, timings);
             if (!ValidatePreparedFragments(full, pieces, out reason))

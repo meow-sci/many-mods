@@ -34,7 +34,7 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 * [Host metadata and frame-loop inspection](host-validation.md) - How tools/inspect_host.cs checks hook signatures, private members and render order against the real KSA DLL without loading it.
 * [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, saves-outdated, windows and game-profiler scenarios check, with their 6067 results.
 * [Acceptance record](ACCEPTANCE.md) - Dated record of each feature and compatibility revision with its managed, host and native acceptance evidence.
-* [Slice performance measurements and preparation](slice-performance.md) - Where a slice spends its time, how to measure it (profiler rows, purr2d2.perf), what the 2026-12-12 rewrite saved, and the JIT warmup and export changes.
+* [Slice performance measurements and preparation](slice-performance.md) - Where a slice and the physics of its pieces spend their time, how to measure it (profiler rows, purr2d2.perf, purr2d2.frames), what the 2026-12-12 work saved, and the JIT warmup and export changes.
 
 ## Research
 

@@ -24,7 +24,6 @@ internal static class SliceJitWarmup
         // These initialize only mod-owned samplers/rings/formatters. In particular, do
         // not call native game methods, allocate a dummy vehicle or run a type initializer.
         var elapsed = Stopwatch.StartNew();
-        int prepared = 0;
         var resolution = new SliceJitCallGraph.Plan();
         if (DebugTimings.Enabled)
         {
@@ -37,20 +36,37 @@ internal static class SliceJitWarmup
             }
         }
         var plan = BuildPlan(cancel, resolution, MaximumTime - elapsed.Elapsed);
-        foreach (var method in plan.Methods)
+        int prepared = Compile(plan);
+        // With a budget of its own: the native transaction above comes first and is complete without it.
+        SliceJitCallGraph.Plan hulls;
+        try
         {
-            cancel.ThrowIfCancellationRequested();
-            // Check between individual preparations. Unload never waits for the
-            // one body currently being compiled; the worker observes cancellation
-            // before the next body. Tiered/virtual dispatch may still JIT later.
-            if (elapsed.Elapsed >= MaximumTime) { plan.Limited = true; break; }
-            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; }
-            catch (Exception error) { plan.Failed(method.DeclaringType!.Name + "." + method.Name, error); }
+            hulls = SliceJitCallGraph.Build(HullCollisionMethods.Roots(), HullCollisionMethods.Include, cancel,
+                MaximumDepth, MaximumMethods, MaximumIlBytes, MaximumTime - elapsed.Elapsed);
+            Compile(hulls);
         }
+        catch (Exception error) when (error is not OperationCanceledException) { hulls = new(); hulls.Failed("Hull collisions", error); }
         return $"prepared {prepared} methods; skipped {plan.Skipped} open/abstract/bodyless methods; failed {plan.Failures}"
             + $"; targeted graph {plan.Methods.Count} bodies/{plan.IlBytes} IL bytes, depth {MaximumDepth}, boundaries {plan.Boundaries}"
             + (plan.Limited ? "; budget reached; normal JIT fallback" : "; within budget")
-            + (plan.Failures == 0 ? "" : "; normal JIT fallback [" + string.Join(" | ", plan.Errors) + "]");
+            + $"; hull collisions {hulls.Methods.Count} bodies/{hulls.IlBytes} IL bytes, failed {hulls.Failures}{(hulls.Limited ? ", budget reached" : "")}; {elapsed.ElapsedMilliseconds} ms"
+            + (plan.Failures + hulls.Failures == 0 ? "" : "; normal JIT fallback [" + string.Join(" | ", plan.Errors.Concat(hulls.Errors)) + "]");
+
+        int Compile(SliceJitCallGraph.Plan methods)
+        {
+            int count = 0;
+            foreach (var method in methods.Methods)
+            {
+                cancel.ThrowIfCancellationRequested();
+                // Check between individual preparations. Unload never waits for the
+                // one body currently being compiled; the worker observes cancellation
+                // before the next body. Tiered/virtual dispatch may still JIT later.
+                if (elapsed.Elapsed >= MaximumTime) { methods.Limited = true; break; }
+                try { RuntimeHelpers.PrepareMethod(method.MethodHandle); count++; }
+                catch (Exception error) { methods.Failed(method.DeclaringType!.Name + "." + method.Name, error); }
+            }
+            return count;
+        }
     }
 
     // Shared with the real-assembly probe: selecting a plan is reflection/IL only.

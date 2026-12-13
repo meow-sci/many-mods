@@ -77,6 +77,10 @@ internal sealed partial class SaberRuntime : IDisposable
         QuietSliceQuiescence.Install(harmony);
         try { PhysicsBodyCapacity.Install(harmony); }
         catch (Exception error) { Report("Physics room for more than 128 bodies", error); }
+        try { PieceAerodynamics.Install(harmony); }
+        catch (Exception error) { Report("Simple drag for cut pieces", error); }
+        try { LaunchPadColliders.Install(harmony); }
+        catch (Exception error) { Report("Launch pad collision updates", error); }
         _audio.Initialize();
         _debugTimingHarmony = harmony;
         ApplyDebugTimingSettings();
@@ -101,6 +105,7 @@ internal sealed partial class SaberRuntime : IDisposable
             // Apply at the existing joined handoff, while no physics worker is running.
             ApplyDebugTimingSettings();
             QuietSliceQuiescence.BeginSettledUpdate();
+            PieceAerodynamics.Pump();
             QuietSliceContacts.Pump();
             SceneSaves.ObserveSystem(Universe.CurrentSystem);
             ApplyKittenProfileRecovery();

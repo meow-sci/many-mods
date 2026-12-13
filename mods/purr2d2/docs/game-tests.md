@@ -61,7 +61,7 @@ mod's own code paths, not the OS mouse. A scripted cursor does not hover parts, 
 | `purr2d2.swing` | `path` `[[seconds, x, y], ...]`, `mouseHz`, `tail` | A manual swing without the mouse: holds the SWING circle and drags along the path (centre 0, 0; edge at length 1; y down), through the same press, drag, pose, contact and cut code as a hand. Needs `KSA.Program.DrawUI` on. Returns at once. |
 | `purr2d2.swings` | `trace`, `totals`, `reset` | The result of the last swing (`done` is false while it runs): frame times, events, and the truth to compare with: every triangle near the blade is tested afterwards, with 40 steps per frame, for which strokes really went through something (`strokes`) and which of them the mod did not see (`missedStrokes`). `totals` sums all swings whose result was read: `strokesThrough`, `strokesSeen`, `strokesMissed`, `cuts`, `waitSeconds` (first touch to start of the cut: median, worst), `cutDegrees` and `cutCentimetres` (how far the cuts lie from the plane that fits the blade's whole way through the part: median, 90 %, for degrees also the worst), `detectMs` (median, 99 %, worst). |
 | `purr2d2.growth` | | Forces one growth of the shared mesh buffers. It asks for a vertex range just above the arena's largest free one, which the next audited frame boundary grows as it would for a slice upload that does not fit. Returns the counts before and `nextGrowthCount` / `nextVertexBytesCapacity` for a `min`. Needs the mod on. |
-| `purr2d2.frames` | `start`, `over`, `max` | Frame times, to find hitches: `start`, play, then call it again. `frames`, `medianMs`, `p99Ms`, `maxMs`, `hitches` (more than `over` ms, default 4, above the median), `collections`, `pauseMs`, `mainMb` and `allMb` (allocated by the main thread and by all); `longest` has the longest frames with the ms in `vehicleWait` (the main thread waiting for the game's vehicle physics), `settled` (the mod's update), `dirtyDerived`, `resourceFlush` and `vehicleDispatch`, the compilation and collection time, and the steps of cuts reached in them. |
+| `purr2d2.frames` | `start`, `over`, `max` | Frame times, to find hitches: `start`, play, then call it again. `frames`, `medianMs`, `meanMs`, `vehicleWaitMs` (mean per frame), `p99Ms`, `maxMs`, `hitches` (more than `over` ms, default 4, above the median), `collections`, `pauseMs`, `mainMb` and `allMb` (allocated by the main thread and by all); `longest` has the longest frames with the ms in `vehicleWait` (the main thread waiting for the game's vehicle physics), `settled` (the mod's update), `dirtyDerived`, `resourceFlush` and `vehicleDispatch`, the compilation and collection time, and the steps of cuts reached in them. |
 | `purr2d2.pieces` | `save`, `delete`, `relabel`, `version` | [Sliced pieces on disk](saved-pieces.md): `save` (the setting; the parameter sets it), `saves` with a piece file, `libraryFiles` of older versions, `bytes`; `loadNeeded`, `loadRestored` (read from disk) and `loadMissing` of the last loaded save; `kittenChoices`, how many kittens have saber choices; `status`, the window's message. `delete` does what the window's button does, in the saves folder of this instance. `relabel` names a save and makes it look written by another [save data version](saved-pieces.md#one-version-for-everything-in-a-save), `version` counted from the current (default -1). |
 | `purr2d2.window` | `settings`, `section`, `kittenSaber` | Shows or hides the settings window (as Mods > purr2d2 > Settings does) on a rail section (BLADE, FURCE, KITTEN, HUD, SLICING, MEMORY, DEBUG) and the kitten saber window for the controlled kitten (as clicking its kitten list row does). Needs the mod on. `purr2d2.state` `runtime.windows` reports both: shown, section, drawn, window rect, and `focused` (the kitten saber window closes whenever the game loses focus). |
 | `purr2d2.view` | `open`, `target`, `width`, `height` | Opens or closes a secondary game view: a `ViewportRegistry` secondary viewport, the kind the docking camera uses, as an orbit camera on a vessel or kitten. It shows in pictures taken with `ui`. |
@@ -94,7 +94,7 @@ The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._sh
   angles, and drags SWING in short and long strokes at 20, 30 and 60 frames a second, to and fro without a pause, and at a
   tree. Checks that no stroke that really went through something was missed, that at least 12 went through and at least 12
   cuts began, that half of the cuts lie within 15° of the blade's way, and that no error was reported. The frame rate is set with `bridge.pacing` and put back at the end.
-- **game-profiler** (77 steps, about 26 s): the mod's rows in View > Profiler around a clicked cut of the tank. Checks that
+- **game-profiler** (78 steps, about 26 s; at most 60 frames a second, so that the cut is still among the frames the profiler keeps): the mod's rows in View > Profiler around a clicked cut of the tank. Checks that
   nothing records while the window is closed; that with it open every CPU row except Furce and capes (not in use here) and
   the GPU effects row took time; that 600 frames later `Purr2D2.Slicing` costs under 0.1 ms and 1 KiB a frame; and that
   closing the window stops the recording. Picture: `profiler-window`.
@@ -129,6 +129,20 @@ and its colliders load around it and can push it a few metres off, and they also
 from `purr2d2.clutter` listed before a placement is refused ("no longer resident"). `slice-clutter` failed for this on a
 fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a few seconds to roll to rest before asking
 `purr2d2.approach` for a spot beside it.
+
+# Results on KSA 2026.12.7.6067 (2026-12-12, less stutter after cuts)
+
+AlexPC, with vsync off because the displays were. All twelve pass on `low` and on `purr2d2-rt`, with the numbers of checks
+below and game-profiler with 78, after these failures:
+
+- `saves-restored` on `low`: one of 27 pieces was gone 3 s after the load. A real fault, the
+  [spin brake](slice-performance.md#stutter-after-a-cut-2026-12-12) of the game's simple drag, and fixed. Twelve loads of two saves
+  then kept all pieces.
+- `game-profiler` on `low`, twice: the game ran at 175 frames a second, and the cut had left the profiler's 300 frames. The
+  scenario now sets its frame rate, and passed twice.
+- `swing-contact` on `purr2d2-rt`, once: from the third pod on the blade reached nothing, so no stroke was there to miss. The
+  fourth pod was still rolling. Why is not known. The pod's part passed in the five runs that followed. Two of these stopped
+  later, without a tree in reach; that began only after several runs in one launch, so the earlier ones had probably cut them.
 
 # Results on KSA 2026.12.7.6067 (2026-12-12, save data versions)
 
