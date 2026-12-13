@@ -2,6 +2,14 @@
 
 Stable releases of `purr2d2`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.40.0 (2026-12-13)
+
+Changes since [`purr2d2-2.37.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.37.0...purr2d2-2.40.0).
+
+### Features
+
+- set how soon the blade may cut again, 100 ms unless you change it (f8fd0ba)
+
 ## 2.37.0 (2026-12-13)
 
 Changes since [`purr2d2-2.34.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.34.0...purr2d2-2.37.0).
