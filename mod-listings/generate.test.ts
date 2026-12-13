@@ -13,7 +13,7 @@ const image = { id: "screen1", url: "https://example.invalid/screen1.webp", sha2
 test("mods.json matches the repository", () => assert.deepEqual(checkData(data), []));
 
 test("checkData names each broken convention", () => {
-  const broken = { ...mod, id: "purrTTY", name: "x" };
+  const broken = { ...mod, id: "purrTTY", mod_id: "purrTTY", name: "x" };
   const errors = checkData({ ...data, mods: [...data.mods.filter(({ id }) => id !== "influenced"), broken] }).join("\n");
   assert.match(errors, /mods\/influenced is not in mods.json/);
   assert.match(errors, /purrTTY: the id is not lowercase kebab-case/);
@@ -28,7 +28,8 @@ test("purrTTY's mod_id may differ from its folder, but must match its mod.toml a
   assert.match(toml, /^tag_prefix = "purrtty-"$/m);
   const links = renderLinks(data, purrtty, release, "new", null, []);
   assert.match(links, /filename=listings\/purrTTY\.toml/);
-  assert.match(links, /\(purrtty\/purrTTY\.toml\)/);
+  assert.match(links, /\(purrTTY\/purrTTY\.toml\)/);
+  assert.match(links, /\(purrTTY\/forum\.bbcode\)/);
   const errors = checkData({ ...data, mods: data.mods.map((each) => (each === purrtty ? { ...each, mod_id: "purrtty" } : each)) });
   assert.deepEqual(errors, [
     "purrtty: mod.toml name is not mod_id",

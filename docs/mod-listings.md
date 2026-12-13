@@ -23,8 +23,8 @@ A mod reaches players through a forum post and a listing in
 | File in `mod-listings/` | Written by | Holds |
 |---|---|---|
 | `mods.json` | hand | every mod's name, texts, tags, links, loader and `screenshot_count` |
-| `<id>/<mod_id>.toml` | generator | the Borea listing, to submit as `listings/<mod_id>.toml` |
-| `<id>/forum.bbcode` | generator | the forum post |
+| `<mod_id>/<mod_id>.toml` | generator | the Borea listing, to submit as `listings/<mod_id>.toml` |
+| `<mod_id>/forum.bbcode` | generator | the forum post |
 | `links.md` | generator | per mod: the link that opens the Borea PR, and what is still missing |
 | `reference/` | hand | Alex's original [release notes](../mod-listings/reference/notes.md) and the example [forum post](../mod-listings/reference/forum-post-example.md) and [Borea listing](../mod-listings/reference/borea-listing-example.toml) the formats come from; the generator does not read them |
 
@@ -56,14 +56,14 @@ players, from what the mod's README says it does.
 
 * **Version, release link and date**: the newest stable GitHub release tagged `<release_tag_prefix>X.Y.Z`.
 * **KSA version** (`game_min` and the forum post): the pin in `build/ksa-game-assemblies.env` at that release's tag.
-* **New listing or update**: whether the index's main branch has `listings/<id>.toml`.
+* **New listing or update**: whether the index's main branch has `listings/<mod_id>.toml`.
 * **Everything else**: `mods.json`. `abstract` starts with "A", "An" or "The", because the forum post says
   "<name> is <abstract>". `description` is a list of lines and may use paragraphs, `- ` bullets and `**bold**`.
   `loader_id` and `loader_min` are `null` for a mod without code.
 
 Each mod has two ids in `mods.json`. `id` is the folder under `mods/`, the workflow and the tag prefix, always
-lowercase kebab-case. `mod_id` is the installed folder, `mod.toml` name and ZIP name, and therefore the Borea id. They
-are the same for every mod but purrTTY (`purrtty` and `purrTTY`); a new mod gets no such exception.
+lowercase kebab-case. `mod_id` is the installed folder, `mod.toml` name and ZIP name, and therefore the Borea id and the
+name of everything the generator writes. They are the same for every mod but purrTTY (`purrtty` and `purrTTY`); a new mod gets no such exception.
 
 The generator stops when `mods.json` misses a mod, when `id` does not match the folder, workflow and tag prefix, or
 when `mod_id` does not match `mod.toml` and the workflow's `mod-name` (its `mod-id` when it sets none).

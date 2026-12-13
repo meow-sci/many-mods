@@ -13,7 +13,7 @@ import { join } from "node:path";
 export interface Mod {
   /** The folder under mods/, the workflow and the release tag prefix: lowercase kebab-case. */
   id: string;
-  /** The id the game and Borea know: the installed folder, mod.toml name and ZIP name. Only purrTTY's differs from `id`. */
+  /** The id the game, Borea and every generated file use: the installed folder, mod.toml name and ZIP name. Only purrTTY's differs from `id`. */
   mod_id: string;
   name: string;
   /** A phrase that starts with A, An or The; the forum post says "<name> is <abstract>". */
@@ -188,9 +188,10 @@ export function checkData(data: Data, root: string = ROOT): string[] {
   const folders = readdirSync(join(root, "mods")).filter((id) => existsSync(join(root, "mods", id, "mod.toml")));
   for (const id of folders) if (!ids.includes(id)) errors.push(`mods/${id} is not in mods.json`);
   if (new Set(ids).size !== ids.length) errors.push("mods.json lists an id twice");
+  if (new Set(data.mods.map(({ mod_id }) => mod_id.toLowerCase())).size !== ids.length) errors.push("mods.json lists a mod_id twice");
 
   for (const mod of data.mods) {
-    const fail = (message: string) => errors.push(`${mod.id}: ${message}`);
+    const fail = (message: string) => errors.push(`${mod.mod_id}: ${message}`);
     if (!KEBAB.test(mod.id)) fail("the id is not lowercase kebab-case");
     if (mod.release_tag_prefix !== `${mod.id}-`) fail(`release_tag_prefix must be "${mod.id}-"`);
     if (!/^(A|An|The) .*[^.]$/.test(mod.abstract)) fail('abstract must start with "A", "An" or "The" and have no final period');
@@ -305,7 +306,7 @@ function readImage(repository: string, path: string, limits: typeof ICON_LIMITS,
 /** The links.md section of one mod. `listed` is its listing on the index's main branch, or null. */
 export function renderLinks(data: Data, mod: Mod, release: Release, toml: string, listed: string | null, needs: string[]): string {
   const lines = [`## ${mod.name}`, ""];
-  const file = `[${mod.mod_id}.toml](${mod.id}/${mod.mod_id}.toml)`;
+  const file = `[${mod.mod_id}.toml](${mod.mod_id}/${mod.mod_id}.toml)`;
   if (listed === toml) {
     lines.push("- **Borea:** listed and up to date, no PR needed");
   } else if (listed !== null) {
@@ -319,7 +320,7 @@ export function renderLinks(data: Data, mod: Mod, release: Release, toml: string
       : `- **Borea:** [open the PR that lists ${mod.mod_id}](${empty}), then paste ${file}`);
   }
   lines.push(
-    `- **Forum:** ${mod.forum_url ? `[thread](${mod.forum_url})` : "no thread yet"}, post: [forum.bbcode](${mod.id}/forum.bbcode)`,
+    `- **Forum:** ${mod.forum_url ? `[thread](${mod.forum_url})` : "no thread yet"}, post: [forum.bbcode](${mod.mod_id}/forum.bbcode)`,
     `- **Stable release:** [${release.tag}](${release.url})`,
   );
   if (needs.length > 0) lines.push("- **Still needed before the PR:**", ...needs.map((need) => `  - ${need}`));
@@ -344,7 +345,7 @@ async function main(): Promise<void> {
     const found = latestStable(releases, mod.release_tag_prefix);
     if (!found) {
       sections.push(renderUnreleased(mod));
-      console.log(`${mod.id} has no stable release yet, skipped`);
+      console.log(`${mod.mod_id} has no stable release yet, skipped`);
       continue;
     }
     const release: Release = {
@@ -367,10 +368,10 @@ async function main(): Promise<void> {
     const toml = renderToml(data, mod, release, icon, screenshots);
     const listing = await get(`https://raw.githubusercontent.com/${data.index_repository}/main/listings/${mod.mod_id}.toml`);
     const listed = listing.status === 404 ? null : await listing.text();
-    files.set(`${mod.id}/${mod.mod_id}.toml`, toml);
-    files.set(`${mod.id}/forum.bbcode`, renderForumPost(mod, release, screenshots));
+    files.set(`${mod.mod_id}/${mod.mod_id}.toml`, toml);
+    files.set(`${mod.mod_id}/forum.bbcode`, renderForumPost(mod, release, screenshots));
     sections.push(renderLinks(data, mod, release, toml, listed, needs));
-    console.log(`${mod.id} ${release.version}${needs.length > 0 ? `\n  - ${needs.join("\n  - ")}` : ""}`);
+    console.log(`${mod.mod_id} ${release.version}${needs.length > 0 ? `\n  - ${needs.join("\n  - ")}` : ""}`);
   }
 
   files.set("links.md", [
