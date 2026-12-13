@@ -1,3 +1,4 @@
+using System.Numerics;
 using SkyFawkes.Settings;
 
 namespace SkyFawkes.Gpu;
@@ -54,6 +55,39 @@ public static class DetailPlanner
     /// <param name="radius">The body's radius in cells.</param>
     /// <param name="pixels">The body's radius in pixels of the view.</param>
     public static float Stride(float radius, float pixels) => Math.Clamp(2f * radius / MathF.Max(pixels, 1e-3f), 1f, MostStride);
+
+    /// <summary>Pixels of the march that a cell of a copy of the field may cover (<see cref="Copies"/>). At 1 the
+    /// drawing loses nothing a pixel could show. At 1.45 the capsule at 12 radii would be drawn from the half-size
+    /// copy already, for 0.1 ms less from the side, with the streaks on its hull a little softer.</summary>
+    public const float CopyPixels = 1f;
+
+    /// <summary>How much of a craft's glow is read from the copies of its field at half (X) and at a quarter (Y) of
+    /// the cells across, 0 to 1. A copy is used alone once its cells are no larger than the pixels the glow is marched
+    /// into, and comes in over the tenth of the way before that, so that nothing changes at one distance. A step
+    /// through the full field would then pass over two cells and more and read one place in them, which shows as
+    /// grain and costs a read of a texture too large for the card's cache; the copy holds their mean.</summary>
+    /// <param name="stride">What <see cref="Stride"/> gave: cells of the field a pixel of the march.</param>
+    public static Vector2 Copies(float stride) => new(Ramp(stride * CopyPixels / 2f), Ramp(stride * CopyPixels / 4f));
+
+    /// <summary>Cells a step of the march is long: the quality's step times the cells a pixel of the march, but no
+    /// longer than a cell of the quarter-size copy once that is read. The hot layer on a heat shield is a cell or two
+    /// thick; steps longer than the cells they read hit or miss it from one pixel to the next, which showed as a
+    /// checked pattern on the shield of a craft far away. From 5 cells a pixel on, a body radius under 10 pixels
+    /// for the capsule, the step grows back to the full one at <see cref="MostStride"/>: a shield of a few pixels
+    /// shows no pattern, and the steps of a craft that small are all its cost.</summary>
+    /// <param name="step">The quality's step in cells.</param>
+    public static float Step(float step, float stride, Vector2 copies)
+    {
+        float cells = step * MathF.Max(stride, MathF.Max(2f * copies.X, 4f * copies.Y));
+        float most = 4f + (step * MostStride - 4f) * Math.Clamp((stride - 5f) / (MostStride - 5f), 0f, 1f);
+        return cells + (MathF.Min(cells, MathF.Max(most, 4f)) - cells) * copies.Y;
+    }
+
+    private static float Ramp(float x)
+    {
+        float t = Math.Clamp((x - 0.9f) / 0.1f, 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
 
     /// <summary>The cost of solving a box, in those of a <see cref="UnitCells"/> box.</summary>
     public static float Cost(int cells)

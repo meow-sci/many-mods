@@ -239,6 +239,11 @@ internal sealed partial class ReentryRuntime
             ["steps"] = gas.StepsMade,
             ["stepsLeft"] = Number(gas.Clock.Remaining, 0),
             ["megabytes"] = Number(gas.Box?.Megabytes ?? 0f, 1),
+            // How much of its glow was last drawn from the field at half and at a quarter of its cells across.
+            ["halfCopy"] = Number(gas.Copies.X, 2),
+            ["quarterCopy"] = Number(gas.Copies.Y, 2),
+            // Whether the strands that pass close by the camera were last spread out for it.
+            ["closeStrands"] = gas.CloseStrands,
             // Where its first gas came from: "air", "own" (another size of box) or the craft it broke off from.
             ["seededFrom"] = gas.SeededFrom,
             ["voxels"] = gas.Volume is { } v ? new JsonArray(v.Cells.X, v.Cells.Y, v.Cells.Z) : null,

@@ -30,6 +30,15 @@ internal sealed unsafe partial class PlasmaRenderer
     /// Both at every distance, so that no size of the craft changes how they are drawn.</summary>
     private const uint PlumeLayer = 1, StrandLayer = 2;
 
+    /// <summary><see cref="DrawPush.Layer"/> of the strands that pass close by the camera and are spread out for it
+    /// (Streamer.vert): drawn at half the view's resolution after the plume, so that they lie over it as the strands
+    /// at full resolution do. Only for a craft the camera is within <see cref="CloseRadii"/> body radii of, by its box
+    /// drawn out to the end of its streamers: NEAR_FAR of Streamer.vert and what a streamer wanders off behind the
+    /// box. The shader is told (<see cref="CraftDraw.Copies"/>.Z), and spreads no strand of another craft.</summary>
+    private const uint CloseLayer = 3;
+
+    private const float CloseRadii = 5f + 3f;
+
     /// <summary>The longest streamer over the length that is set (Streamer.vert).</summary>
     private const float MostStreamerLength = 1.15f;
 
@@ -48,6 +57,9 @@ internal sealed unsafe partial class PlasmaRenderer
         public VkDescriptorSet Box;
         public DrawPush Push;
         public int Streamers, Sparks;
+
+        /// <summary>The camera is near enough to its trail for strands to pass close by it.</summary>
+        public bool Close;
 
         /// <summary>The part of the half-resolution target its gas can cover.</summary>
         public int Left, Top, Right, Bottom;
@@ -173,6 +185,16 @@ internal sealed unsafe partial class PlasmaRenderer
             craft.Push.Layer = StrandLayer;
         }
 
+        foreach (ref ViewCraft craft in view)
+        {
+            if (craft.Streamers == 0 || craft.Push.Layer == 0 || !craft.Close) continue;
+            SetScissor(commands, Rect(craft.Left, craft.Top, craft.Right, craft.Bottom));
+            craft.Push.Layer = CloseLayer;
+            Bind(commands, shared, in craft);
+            commands.Draw(StreamerVertices, craft.Streamers, 0, 0);
+            craft.Push.Layer = StrandLayer;
+        }
+
         commands.EndRendering();
         batch = new BarrierBatch(images);
         batch.Add(half, ImageBarrierInfo.Presets.SampledReadF, inForceBarrier: true);
@@ -255,6 +277,8 @@ internal sealed unsafe partial class PlasmaRenderer
             // Its box is there for another view.
             if (!(presence > 0f)) continue;
             float glare = _sliceView == 0 ? FarLook.Glare(pixels, height, boost) : 0f;
+            float stride = DetailPlanner.Stride(radius, pixels);
+            Vector2 copies = item.Gas.Copies = _sliceView == 0 ? DetailPlanner.Copies(stride) : default;
             float longest = NonNegative(frame.StreamerLength / h) * FarLook.Stretch(boost);
             // Streamers can run on behind the trail, and the plume round them is wider than the box.
             float margin = longest > 0f ? radius : 0f;
@@ -262,6 +286,9 @@ internal sealed unsafe partial class PlasmaRenderer
 
             craft.Streamers = longest > 0f && frame.StreamerBrightness > 0f && _sliceView == 0 ? Few(frame.StreamerCount, MinStreamers, pixels, StreamerMinPixels, StreamerFullPixels) : 0;
             craft.Sparks = frame.SparkRate > 0f && frame.SparkBrightness > 0f && _sliceView == 0 ? Few(frame.SparkCount, 1, pixels, SparkMinPixels, SparkFullPixels) : 0;
+            var beyond = Vector3.Max(Vector3.Max(-cameraCell, cameraCell - new Vector3(box.Cells, box.Cells, place.BackStation + longest * MostStreamerLength)), Vector3.Zero);
+            craft.Close = craft.Streamers > 0 && beyond.Length() < CloseRadii * radius && !ReferenceEquals(vehicle, inside);
+            if (_sliceView == 0) item.Gas.CloseStrands = craft.Close;
             // The first of the sparks is the glare (Spark.vert).
             if (glare > 0f) craft.Sparks++;
             float slender = frame.Slenderness;
@@ -275,7 +302,7 @@ internal sealed unsafe partial class PlasmaRenderer
                 Wake = new Vector4(frame.WakeRadiance * (NonNegative(frame.TrailBrightness) * LookTuning.TrailGlow * presence / radius), trail),
                 Hull = new Vector4(frame.HullRadiance * presence, ReferenceEquals(vehicle, inside) ? 1f : 0f),
                 Size = new Vector4(box.Cells, 2f * box.Cells, radius, place.BackStation),
-                Streak = new Vector4(frame.StreakContrast, (frame.Seed & 0xFF) / 255f, _quality.StepCells * DetailPlanner.Stride(radius, pixels), _quality.MaxSteps),
+                Streak = new Vector4(frame.StreakContrast, (frame.Seed & 0xFF) / 255f, DetailPlanner.Step(_quality.StepCells, stride, copies), _quality.MaxSteps),
                 Trail = new Vector4(frame.Raggedness, focal * h,
                     LookTuning.LayerDepth * NonNegative(frame.FrontOpacity) / radius, LookTuning.TrailDepth * NonNegative(frame.TrailOpacity) / radius),
                 CellFromAsmbX = place.CellRow(place.AxisX),
@@ -287,6 +314,7 @@ internal sealed unsafe partial class PlasmaRenderer
                 Spark = new Vector4(frame.SparkRate, LookTuning.SparkGlow * NonNegative(frame.SparkBrightness) * presence, frame.SparkLength, frame.SparkSize),
                 Hot = new Vector4(frame.ShockRadiance, boost),
                 Cool = new Vector4(frame.WakeRadiance, glare),
+                Copies = new Vector4(copies, craft.Close ? 1f : 0f, 0f),
             };
             craft.Push = new DrawPush { Craft = _frameIndex * MaxDraws + (uint)_written, Layer = StrandLayer, Pixel = new Vector2(1f / width, 1f / height) };
             _written++;

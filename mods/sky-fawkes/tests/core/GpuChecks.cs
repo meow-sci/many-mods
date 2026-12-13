@@ -80,6 +80,33 @@ public static class GpuChecks
             "a craft of 33 pixels with 24 cells in them: 1.45 cells a step; of 10 pixels: 4.8");
         checks.Check(DetailPlanner.Stride(24f, 0.5f) == DetailPlanner.MostStride && DetailPlanner.Stride(24f, 0f) == DetailPlanner.MostStride
                      && DetailPlanner.Stride(1f, 40f) == 1f, "never under one step's length, never over the longest");
+        // The copies of the field a far craft is drawn from: each alone once its cells are no larger than a pixel of the march.
+        checks.Check(DetailPlanner.Copies(1f) == default && DetailPlanner.Copies(48f / 33f) == default && DetailPlanner.Copies(1.8f) == default,
+            "a near craft and one of 33 pixels are drawn from the field itself");
+        checks.Check(DetailPlanner.Copies(2f) == new System.Numerics.Vector2(1f, 0f) && DetailPlanner.Copies(3.6f) == new System.Numerics.Vector2(1f, 0f)
+                     && DetailPlanner.Copies(4f) == new System.Numerics.Vector2(1f, 1f) && DetailPlanner.Copies(DetailPlanner.MostStride) == new System.Numerics.Vector2(1f, 1f),
+            "two cells a pixel: the half-size copy alone; four and more: the quarter-size one");
+        bool smooth = true;
+        for (float s = 1f; s < 8f; s += 0.01f)
+        {
+            System.Numerics.Vector2 a = DetailPlanner.Copies(s), b = DetailPlanner.Copies(s + 0.01f);
+            smooth &= b.X >= a.X && b.Y >= a.Y && b.X - a.X < 0.12f && b.Y - a.Y < 0.06f && a.Y <= a.X;
+        }
+
+        bool even = true, short_ = true;
+        for (float s = 1f; s <= 8f; s += 0.05f)
+        {
+            float step = DetailPlanner.Step(1.2f, s, DetailPlanner.Copies(s));
+            even &= s > 3.6f || MathF.Abs(step - 1.2f * s) < 0.02f;
+            short_ &= (s < 4f || s > 5f || step == 4f) && step <= 1.2f * s + 0.001f && MathF.Abs(step - DetailPlanner.Step(1.2f, s + 0.01f, DetailPlanner.Copies(s + 0.01f))) < 0.05f;
+        }
+
+        checks.Check(even, "the step is the quality's, a pixel of the march long, up to where the quarter-size copy comes in");
+        checks.Check(short_ && DetailPlanner.Step(1.6f, 4.8f, DetailPlanner.Copies(4.8f)) == 4f && DetailPlanner.Step(1f, 1f, default) == 1f,
+            "and never longer than a cell of that copy once it is read alone, while the craft is large enough to show a pattern");
+        checks.Check(MathF.Abs(DetailPlanner.Step(1.2f, 8f, DetailPlanner.Copies(8f)) - 9.6f) < 1e-4f && DetailPlanner.Step(1.2f, 6.5f, DetailPlanner.Copies(6.5f)) is > 4f and < 7.8f,
+            "a craft of a few pixels has the full step again");
+        checks.Check(smooth, "a copy comes in by degrees as the craft gets smaller, never at one distance, the quarter never before the half");
         checks.Check(DetailPlanner.Wanted(DetailPlanner.LeastPixels, 0, 128, 1f) == 32, "at the threshold the smallest box");
         checks.Check(DetailPlanner.Wanted(float.PositiveInfinity, 0, 96, 1f) == 96, "an endless size gets the largest allowed");
         checks.Check(DetailPlanner.Wanted(10f, 0, 96, 1f) == 96 && DetailPlanner.Wanted(115f, 0, 96, 1f) == 96 && DetailPlanner.Wanted(900f, 32, 96, 1f) == 96,

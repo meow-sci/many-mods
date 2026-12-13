@@ -15,11 +15,11 @@ namespace SkyFawkes.Rendering;
 internal sealed class GasBox : IDisposable
 {
     /// <summary>Bytes a cell: two halves of 16 of state, 4 of solid flags, 8 of field, and the bricks.</summary>
-    private const float BytesPerCell = 2 * 16 + 4 + 8 + 4f / 64f;
+    private const float BytesPerCell = 2 * 16 + 4 + 8 + 4f / 64f + 8f / 8f + 8f / 64f;
 
     private const int StatisticsWords = 8;
 
-    private readonly RenderImage _field, _bricks;
+    private readonly RenderImage _field, _bricks, _half, _quarter;
     private readonly BufferEx _state, _solid, _picks, _emitters, _streams, _statistics;
     private readonly MappedMemory _statisticsMemory;
     private readonly DescriptorPoolEx _computePool, _drawPool;
@@ -33,6 +33,10 @@ internal sealed class GasBox : IDisposable
             new VkExtent3D { Width = cells, Height = cells, Depth = 2 * cells }, VkFormat.R16G16B16A16SFloat);
         _bricks = RenderImage.CreateVolumeStorage(renderer, "Sky Fawkes gas bricks",
             new VkExtent3D { Width = cells / 4, Height = cells / 4, Depth = cells / 2 }, VkFormat.R32SFloat);
+        _half = RenderImage.CreateVolumeStorage(renderer, "Sky Fawkes gas field, half",
+            new VkExtent3D { Width = cells / 2, Height = cells / 2, Depth = cells }, VkFormat.R16G16B16A16SFloat);
+        _quarter = RenderImage.CreateVolumeStorage(renderer, "Sky Fawkes gas field, quarter",
+            new VkExtent3D { Width = cells / 4, Height = cells / 4, Depth = cells / 2 }, VkFormat.R16G16B16A16SFloat);
         _state = Storage(renderer, "Sky Fawkes gas state", ByteSize.Of<Vector4>(2 * count));
         _solid = Storage(renderer, "Sky Fawkes gas walls", ByteSize.Of<uint>(count));
         _picks = Storage(renderer, "Sky Fawkes surface picks", ByteSize.Of<uint>(LookTuning.SurfacePoints), VkBufferUsageFlags.TransferDstBit);
@@ -50,9 +54,11 @@ internal sealed class GasBox : IDisposable
         var counts = ComputeBindings;
         _computePool = Utils.CreateDescriptorPool(renderer, new Span<Utils.BindingCounts>(ref counts));
         ComputeSet = renderer.Device.AllocateDescriptorSet(_computePool, computeLayout);
-        Span<VkDescriptorImageInfo> images = stackalloc VkDescriptorImageInfo[2];
+        Span<VkDescriptorImageInfo> images = stackalloc VkDescriptorImageInfo[4];
         images[0] = new VkDescriptorImageInfo { ImageView = _field.ImageView, ImageLayout = VkImageLayout.General };
         images[1] = new VkDescriptorImageInfo { ImageView = _bricks.ImageView, ImageLayout = VkImageLayout.General };
+        images[2] = new VkDescriptorImageInfo { ImageView = _half.ImageView, ImageLayout = VkImageLayout.General };
+        images[3] = new VkDescriptorImageInfo { ImageView = _quarter.ImageView, ImageLayout = VkImageLayout.General };
         Span<VkDescriptorBufferInfo> buffers = stackalloc VkDescriptorBufferInfo[6];
         buffers[0] = Whole(_state);
         buffers[1] = Whole(_solid);
@@ -74,13 +80,23 @@ internal sealed class GasBox : IDisposable
         {
             ImageView = _bricks.ImageView, ImageLayout = VkImageLayout.ShaderReadOnlyOptimal, Sampler = Program.PointClampedSampler,
         };
+        images[2] = Sampled(_half);
+        images[3] = Sampled(_quarter);
         Utils.WriteDescriptorSets(DrawSet, default, images, default, default, buffers[..2], renderer);
+
+        static VkDescriptorImageInfo Sampled(RenderImage image) => new()
+        {
+            ImageView = image.ImageView, ImageLayout = VkImageLayout.ShaderReadOnlyOptimal, Sampler = Program.LinearClampedSampler,
+        };
     }
 
     /// <summary>Set 0 of the compute passes (Gas.glsl) and set 1 of the draws (GlowBox.glsl).</summary>
-    internal static Utils.BindingCounts ComputeBindings => new() { StorageImages = 2, StorageBuffers = 6 };
+    internal static Utils.BindingCounts ComputeBindings => new() { StorageImages = 4, StorageBuffers = 6 };
 
-    internal static Utils.BindingCounts DrawBindings => new() { ImageSamplers = 2, StorageBuffers = 2 };
+    internal static Utils.BindingCounts DrawBindings => new() { ImageSamplers = 4, StorageBuffers = 2 };
+
+    /// <summary>Images a box has, each with a layout to change before and after a solve.</summary>
+    internal const int Images = 4;
 
     internal int Cells { get; }
 
@@ -106,6 +122,8 @@ internal sealed class GasBox : IDisposable
         ImageBarrierInfo state = write ? ImageBarrierInfo.Presets.StorageReadWriteC : ImageBarrierInfo.Presets.SampledReadVfc;
         batch.Add(_field, state, inForceBarrier: true);
         batch.Add(_bricks, state, inForceBarrier: true);
+        batch.Add(_half, state, inForceBarrier: true);
+        batch.Add(_quarter, state, inForceBarrier: true);
     }
 
     private static BufferEx Storage(Renderer renderer, string name, ByteSize size, VkBufferUsageFlags more = VkBufferUsageFlags.None) =>
@@ -126,6 +144,8 @@ internal sealed class GasBox : IDisposable
         _statisticsMemory.Unmap();
         _field.Dispose();
         _bricks.Dispose();
+        _half.Dispose();
+        _quarter.Dispose();
         _state.Dispose();
         _solid.Dispose();
         _picks.Dispose();

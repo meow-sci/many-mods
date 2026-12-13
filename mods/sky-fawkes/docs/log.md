@@ -1,5 +1,13 @@
 # Update log
 
+## 2026-12-13 (streamer starts, cheaper far glow)
+* **Update**: DESIGN.md: 2.1 "A strand has no place where it begins" (replaces the open point about bright strand
+  starts; a forming strand has its light only where the gas is), "A strand is never a beam" (a strand close to the camera spreads out with the same light, in a half-resolution
+  layer of its own) and "From ahead the heat shield has no rim" (streamers left out by their roots, the gas beside the
+  hull held as the face is); 2.2 the half-size and quarter-size copies of the field a far craft is drawn
+  from, and what is aliasing at 40 radii; 5.1's memory, 6's march, 9.1's costs. game-tests.md: `distance-look` expects
+  the copies by distance.
+
 ## 2026-12-13 (the same look near and far)
 * **Update**: DESIGN.md: 2.2 "Near and far" (one box, the same streamers and sparks and one way of drawing at every
   distance; the march steps by the pixel where the cells are finer; the far boost keeps the hue and begins where a

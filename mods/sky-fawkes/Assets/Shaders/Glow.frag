@@ -13,6 +13,8 @@ const float LEAST_GLOW = 0.004;     // dimmer gas is skipped
 const float MOST_GLOW = 12.0;        // radiance that ever deeper gas tends to
 const float THIN_GLOW = 0.45;       // radiance below which gas fades faster than its depth
 const float SIDE_FADE = 7.0;        // cells over which the gas fades out at the sides of the box
+const float TAIL_STEP = 0.5;        // body radii a step along the trail is at most
+const float BRICK_STEP = 1.5;       // cells a step: longer ones gain nothing from stepping over empty blocks of four
 const float FACE_GLOW = 5.5;        // radiance the hot layer is held to, seen from ahead, where it presses less on the hull
 
 CraftDraw c;
@@ -23,6 +25,22 @@ vec2 Span(vec3 origin, vec3 inverse_, vec3 low, vec3 high)
     vec3 a = (low - origin) * inverse_, b = (high - origin) * inverse_;
     vec3 lo = min(a, b), hi = max(a, b);
     return vec2(max(max(lo.x, lo.y), max(lo.z, 0.0)), min(hi.x, min(hi.y, hi.z)));
+}
+
+// The gas at a place in the box. A craft far away is marched in steps of several cells, a pixel each: it reads the
+// field at half or a quarter of its cells across, which holds the mean of what a step passes over. Between two of
+// them it reads both, so nothing changes at one distance.
+vec4 Gas(vec3 place)
+{
+    vec2 coarse = c.copies.xy;
+    if (coarse.x <= 0.0)
+        return textureLod(field, place, 0.0);
+    if (coarse.y >= 1.0)
+        return textureLod(quarterField, place, 0.0);
+    vec4 half_ = textureLod(halfField, place, 0.0);
+    if (coarse.x < 1.0)
+        return mix(textureLod(field, place, 0.0), half_, coarse.x);
+    return coarse.y > 0.0 ? mix(half_, textureLod(quarterField, place, 0.0), coarse.y) : half_;
 }
 
 void Add(vec3 p, vec4 f, float stride, inout vec3 glow, inout float through, inout float clear)
@@ -76,8 +94,16 @@ void main()
         discard;
 
     // Where the ray meets the scene: clip z and w are linear along it, so depth = z / w solves for the distance.
-    ivec2 pixel = ivec2(gl_FragCoord.xy) * 2 + ivec2((int(gl_FragCoord.x) ^ int(gl_FragCoord.y)) & 1);
-    float depth = texelFetch(sceneDepth, min(pixel, textureSize(sceneDepth, 0) - 1), 0).x;
+    // This pixel covers four of the view. It takes the depth of one on a diagonal, the other one in the next pixel, so
+    // that at an outline both sides are marched (GlowJoin.frag). On one surface it takes the mean of the two, which is
+    // the depth at its own middle: the layer on a heat shield far away is thinner than a pixel, and a ray that ended
+    // half a pixel before or behind the hull by turns had it or not, in a checked pattern.
+    int odd = (int(gl_FragCoord.x) ^ int(gl_FragCoord.y)) & 1;
+    ivec2 pixel = ivec2(gl_FragCoord.xy) * 2, last = textureSize(sceneDepth, 0) - 1;
+    float depth = texelFetch(sceneDepth, min(pixel + odd, last), 0).x;
+    float other = texelFetch(sceneDepth, min(pixel + 1 - odd, last), 0).x;
+    if (abs(other - depth) < 0.02 * max(other, depth))
+        depth = 0.5 * (depth + other);
     vec4 at = c.cellToClip * vec4(origin, 1.0), along = c.cellToClip * vec4(ray, 0.0);
     float denominator = along.z - depth * along.w;
     float hit = 1.0e30;
@@ -119,7 +145,16 @@ void main()
         if (span.y <= span.x)
             continue;
 
-        float stride = max(c.streak.z * (tail ? 1.6 : 1.0), (span.y - span.x) / c.streak.w);
+        float stride = c.streak.z;
+        if (tail)
+        {
+            // The trail changes slowly along the flow and fast across it. A ray that looks along it is stepped by what
+            // it moves across, up to half a body radius at a time: the same picture in a third of the steps, which is
+            // what a view from behind costs.
+            stride *= 1.6;
+            stride = max(stride, min(stride / max(length(ray.xy), 1.0e-3), TAIL_STEP * c.size.z));
+        }
+        stride = max(stride, (span.y - span.x) / c.streak.w);
         float t = span.x + jitter * stride;
         for (int i = 0; i < 400 && t < span.y; ++i)
         {
@@ -134,7 +169,7 @@ void main()
                 q.z = exit_;
             }
 
-            vec4 f = textureLod(field, q / box, 0.0);
+            vec4 f = Gas(q / box);
             vec2 side = smoothstep(vec2(0.0), vec2(SIDE_FADE), min(q.xy, box.xy - q.xy));
             f.xy *= side.x * side.y;
             if (cabin)
@@ -145,7 +180,7 @@ void main()
                 if (through < 0.02)
                     break;
             }
-            else if (!tail)
+            else if (!tail && stride < BRICK_STEP)
             {
                 // Nothing here: step over the rest of the block when it is empty.
                 ivec3 brick = ivec3(p * 0.25);
@@ -170,6 +205,8 @@ void main()
         vec3 p = origin + hit * ray;
         if (p.z < box.z && p.z > 0.0)
         {
+            // From the field itself at every distance: how hard the layer presses on the hull is the mean of less in
+            // the copies, and the shield of a far craft would be graded another way than a near one's.
             vec4 f = textureLod(field, p / box, 0.0);
             glow += through * c.hull.rgb * clamp(0.8 * sqrt(f.x) + 0.02 * f.z, 0.0, 0.8);
             pressed = f.x;
@@ -192,6 +229,15 @@ void main()
         peak = max(glow.r, max(glow.g, glow.b)) / FACE_GLOW;
         peak *= peak;
         glow *= mix(1.0, inversesqrt(sqrt(1.0 + peak * peak)), ahead * (1.0 - smoothstep(0.8, 1.3, pressed)));
+    }
+    else if (pressed < 0.0 && ahead > 0.0)
+    {
+        // With the camera ahead of the craft the gas beside the hull is held to the same: or the face ends in a band
+        // darker than the gas round it, with the hull's outline between them as a circle.
+        ahead *= CameraAhead(c.size, c.camera);
+        peak = max(glow.r, max(glow.g, glow.b)) / FACE_GLOW;
+        peak *= peak;
+        glow *= mix(1.0, inversesqrt(sqrt(1.0 + peak * peak)), ahead);
     }
     outColor = vec4(Lifted(glow, c.hot.w), (1.0 - clear) * thin);
 }

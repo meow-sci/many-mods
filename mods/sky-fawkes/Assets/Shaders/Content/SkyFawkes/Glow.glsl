@@ -23,12 +23,14 @@ struct CraftDraw
     vec4 spark;         // x shedding rate, y brightness, z length, w width
     vec4 hot;           // rgb radiance of gas and sparks fresh off the hull, w how much brighter the craft is drawn for being far away
     vec4 cool;          // rgb radiance they cool to, w half-width in pixels of the glare round a craft far away, 0 for none
+    vec4 copies;        // how much of the glow is read from the field at half its cells across (x) and at a quarter (y), 0..1;
+                        // z 1 when the strands close by the camera are spread out and layer 3 is drawn
 };
 
 layout(push_constant) uniform DrawPush
 {
     uint craft;         // index into crafts
-    uint layer;         // of the streamers: 0 all, 1 the plume only, at half the view's resolution, 2 the strands only
+    uint layer;         // of the streamers: 0 all, 1 the plume only, at half the view's resolution, 2 the strands only, 3 as 1 those spread out beside the camera
     vec2 pixel;         // one pixel of the target over its size
 } push;
 
@@ -49,6 +51,15 @@ float TrailFade(float x)
 vec3 Cooled(vec3 color, float x)
 {
     return color * mix(vec3(1.0), vec3(1.0, 0.45, 0.2), smoothstep(-0.2, 0.4, x));
+}
+
+// How far the camera is ahead of a craft: 1 within 23 degrees of the flow as seen from the craft, 0 from 46 on. From
+// there the heat shield's face is seen against the gas that leaves its edge, and both are drawn for that (Glow.frag,
+// Streamer.frag). `size` and `camera` as in CraftDraw.
+float CameraAhead(vec4 size, vec4 camera)
+{
+    const vec2 AHEAD = vec2(0.7, 0.92);
+    return smoothstep(AHEAD.x, AHEAD.y, normalize(vec3(vec2(0.5 * size.x), 0.5 * size.w) - camera.xyz).z);
 }
 
 // A craft far away is drawn brighter, or it would be lost among the stars (FarLook): its faint parts by the whole of the
