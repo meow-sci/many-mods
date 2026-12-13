@@ -46,7 +46,7 @@ internal sealed unsafe partial class PlasmaRenderer
     private readonly ShaderReference?[] _shaders = new ShaderReference?[ShaderIds.Length];
     private readonly VkShaderModule[] _modules = new VkShaderModule[ShaderIds.Length];
     private readonly VkPipeline[] _passes = new VkPipeline[(int)Pass.Passes];
-    private VkPipeline _glowPipeline, _plumePipeline;
+    private VkPipeline _glowPipeline, _plumePipeline, _upPipeline;
     private readonly Dictionary<(VkFormat, VkSampleCountFlags), VkPipeline[]> _viewPipelines = [];
     private readonly List<ViewSet> _viewSets = new(4);
 
@@ -57,7 +57,7 @@ internal sealed unsafe partial class PlasmaRenderer
     private VkDescriptorSet _noiseSet;
     private BufferEx _crafts;
     private MappedMemory _craftsMemory;
-    private RenderImage? _half;
+    private RenderImage? _half, _quarter;
     private int _halfWidth, _halfHeight;
     private bool _hasShared, _hasPasses, _noiseReady;
 
@@ -115,6 +115,7 @@ internal sealed unsafe partial class PlasmaRenderer
 
         _glowPipeline = BuildDraw(renderer, Draws.Glow, GlowFormat, VkSampleCountFlags._1Bit, onScreen: false);
         _plumePipeline = BuildDraw(renderer, Draws.Streamers, GlowFormat, VkSampleCountFlags._1Bit, onScreen: false);
+        _upPipeline = BuildDraw(renderer, Draws.Join, GlowFormat, VkSampleCountFlags._1Bit, onScreen: false);
         _hasPasses = true;
     }
 
@@ -202,6 +203,8 @@ internal sealed unsafe partial class PlasmaRenderer
         if (_half is not null)
         {
             RetiredResourceQueue.Retire(_half);
+            if (_quarter is not null) RetiredResourceQueue.Retire(_quarter);
+            _quarter = null;
             foreach (ViewSet set in _viewSets) RetiredResourceQueue.Retire(set);
             _viewSets.Clear();
         }
@@ -210,6 +213,11 @@ internal sealed unsafe partial class PlasmaRenderer
         return _half = RenderImage.CreateColorStorage(Program.GetRenderer(), "Sky Fawkes glow",
             new VkExtent2D { Width = _halfWidth, Height = _halfHeight }, GlowFormat);
     }
+
+    /// <summary>The target of the layers drawn at a quarter of the view's resolution: half the size of the half-resolution
+    /// one, with which it is replaced. Made when a craft is first seen from close by.</summary>
+    private RenderImage QuarterTarget() => _quarter ??= RenderImage.CreateColorStorage(Program.GetRenderer(), "Sky Fawkes glow, quarter",
+        new VkExtent2D { Width = (_halfWidth + 1) / 2, Height = (_halfHeight + 1) / 2 }, GlowFormat);
 
     private VkDescriptorSet ViewSetOf(RenderImage depth, RenderImage half)
     {
@@ -323,7 +331,7 @@ internal sealed unsafe partial class PlasmaRenderer
     {
         if (!_hasPasses) return;
         _hasPasses = false;
-        RetiredResourceQueue.Retire(new RetiredPipelines([.. _passes, _glowPipeline, _plumePipeline]));
+        RetiredResourceQueue.Retire(new RetiredPipelines([.. _passes, _glowPipeline, _plumePipeline, _upPipeline]));
         foreach (VkPipeline[] pipelines in _viewPipelines.Values) RetiredResourceQueue.Retire(new RetiredPipelines(pipelines[1..]));
         _viewPipelines.Clear();
     }
@@ -344,7 +352,7 @@ internal sealed unsafe partial class PlasmaRenderer
         _coarse.Dispose();
         if (_hasPasses)
         {
-            new RetiredPipelines([.. _passes, _glowPipeline, _plumePipeline]).Dispose();
+            new RetiredPipelines([.. _passes, _glowPipeline, _plumePipeline, _upPipeline]).Dispose();
             foreach (VkPipeline[] pipelines in _viewPipelines.Values) new RetiredPipelines(pipelines[1..]).Dispose();
             _hasPasses = false;
         }
@@ -353,6 +361,8 @@ internal sealed unsafe partial class PlasmaRenderer
         _viewSets.Clear();
         _half?.Dispose();
         _half = null;
+        _quarter?.Dispose();
+        _quarter = null;
         if (!_hasShared) return;
         _hasShared = false;
         _craftsMemory.Unmap();

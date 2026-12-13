@@ -82,7 +82,7 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   camera where the unspread one did: nothing of a strand is drawn within its own width of the camera, so a wider
   one would be gone from the view with its light. The trail seen from inside is as bright as before the rule, to
   within 4% of the whole picture at 2.5, 4.5 and 7 radii behind the craft and along a pass from 3 to 6.3. Such a
-  strand is drawn at half resolution, in a layer of its own after the plume's (`NEAR_HANDED`, `CloseLayer`): at
+  strand is drawn with fewer pixels, in a layer of its own after the plume's (`NEAR_HANDED`, `CloseLayer`): at
   full resolution the strands by the camera were most of what the view from inside cost, and in the plume's own
   layer, where the pieces drawn later hide those before and nothing is drawn within the plume's width of the
   camera, a tenth of the picture's light was lost. From outside no strand is that near, and the cabin view is left
@@ -149,8 +149,9 @@ it goes by its size on the screen while it can be made out, which is a body radi
   so they turned back later and the trail bulged.
 - It has the same streamers and sparks, down to a body radius of 6 pixels. A strand or a spark finer than a pixel is
   drawn a pixel wide and dimmer by as much, which is the light it gives when a near picture is made smaller.
-- The plume round the streamers always goes into the half-resolution target and the formed strands are always drawn
-  at full resolution, whatever the size (but those spread out beside the camera, 2.1).
+- The formed strands are always drawn at full resolution, whatever the size (but those spread out beside the camera,
+  2.1), and the plume round them at half of it. Only for a craft the camera is close to does the plume go to a quarter
+  (6): there it is many of the larger pixels wide.
 - Brightness does not go by distance either, up to where the craft would be lost.
 
 What gets less with distance is the drawing: fewer pixels, and fewer steps through the box. A ray's time goes by
@@ -457,7 +458,7 @@ its camel-case name.
 | | Sparks: Brightness, Length, Size | 1 | 0 to 10 |
 | GAS | Detail (`detail`) | 1 | 0.25 to 4; scales the cells a craft's size asks for |
 | | Speed (`solverSpeed`) | 1 | 0.25 to 2 |
-| | Never Rest (`alwaysSolve`), Slice (`sliceView`) | off | Keep solving a settled gas; show a cut through the cells. Never saved |
+| | Never Rest (`alwaysSolve`), Fine Glow (`fineGlow`), Slice (`sliceView`) | off | Keep solving a settled gas; draw the soft glow up close at half resolution, not a quarter (6); show a cut through the cells. Never saved |
 | PREVIEW | Preview, speed, density, flow | off | Forces an entry on the controlled vehicle. Never saved as on |
 | STATUS | Gas from (`gasBody`) | each vehicle's own body | Takes the gas of another body with an atmosphere. Never saved |
 | | Debug timings | off | |
@@ -523,6 +524,14 @@ reflection probes are skipped, and so is the editor. For each:
    covers the screen many times over. After it, for a craft the camera is within 8 body radii of (of its
    box drawn out to the end of its streamers), the strands that are spread out beside the camera (2.1); the shader
    spreads none of another craft.
+
+   Both soft layers of such a craft, the plume and those strands, are drawn at a **quarter** of the view's resolution
+   instead, into a target of their own that is laid over the half-resolution one by the join below (`DrawQuarters`,
+   `LAYER_QUARTER`, `LAYER_UP`). From behind and inside the trail they were half to two thirds of what the plasma cost
+   (9.1). It is not the same to the pixel: a hull's outline differs by a line a pixel wide, and a part thinner than
+   four pixels can take the glow behind it. Farther away the layers stay at half resolution, because there the
+   streamers are only a few of the larger pixels wide and nothing is saved. **Fine Glow** (GAS tab, `fineGlow`) draws
+   them at half resolution everywhere, to compare.
 3. **Join** at full resolution: a pixel takes the mean of the nine half-resolution pixels round it that saw a surface
    about as far away as its own, so the grain of the march is gone and the craft's outline stays sharp. Premultiplied
    blending into the view's colour attachment (the multisampled one when there is one).
@@ -663,12 +672,28 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   streamer's pixels the shading is the cost, on pixels that show: their vertices read nothing, the quads' pixels
   before shading 0.1, and all their texture reads together under a fifth. Of the solver the six steps are 0.12 to
   0.17, the field 0.10, the walls 0.05. The join is 0.01 to 0.02 and the trail's part of the march under 0.01.
-  The plume's layer and the layer by the camera stay at half the view's resolution: at a quarter, for a craft the
-  camera is close to, the dear views cost 13 to 51% less on all three craft (inside the trail 1.17 to 0.84, 1.44 to
-  0.71, 1.04 to 0.54), with a mean difference of 0.04 to 0.12 of 255, but the hull's outline differs by a line a
-  pixel wide (up to 20 of 255) and parts thinner than four pixels take the glow behind them (the station's railings,
-  up to 125 of 255). Drawing those pixels at half resolution mends the thin parts and leaves an estimated 8 to 33%;
-  with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost 0.015 more.
+- All of that is with the plume's layer and the layer by the camera at half the view's resolution, as Fine Glow still
+  draws them. At a quarter for a craft the camera is close to (6), the two ways measured in turn in one sitting
+  (2026-12-13), half to quarter, GPU ms:
+
+  | View | Capsule | `flexo-1i` | `purrpose-two-1a` |
+  | --- | --- | --- | --- |
+  | 1920x1080: side, close | 0.32 to 0.27 | 0.77 to 0.61 | 0.76 to 0.61 |
+  | Behind, close | 1.03 to 0.59 | 1.37 to 0.83 | 0.98 to 0.56 |
+  | Inside the trail, deep | 1.20 to 0.82 | 1.44 to 0.70 | 1.03 to 0.54 |
+  | 3780x1980, 2x MSAA: side, close | 0.94 to 0.73 | 2.33 to 1.77 | 2.38 to 1.80 |
+  | Behind, close | 2.63 to 1.60 | 4.59 to 2.54 | 3.28 to 1.69 |
+  | Inside the trail, deep | 3.49 to 2.15 | 4.88 to 2.18 | 3.47 to 1.65 |
+
+  Views from farther away cost the same. The pictures differ by 0.02 to 0.12 of 255 on average: the hull's outline by a
+  line a pixel wide (up to 20 of 255), and parts thinner than four pixels take the glow behind them (the station's
+  railings, up to 125 of 255 at 1920x1080, 100 at 3780x1980). In motion at 3780x1980 (the camera turned by a twentieth
+  of a degree a picture, and the gas moved by a tenth of a second) at most 70 of 7.5 million pixels change by more than
+  12 of 255 other than they do at half, and a craft that crosses from one way to the other as the camera moves away
+  shows no step: 0.04 of 255. Drawing the thin parts at half resolution mends them but leaves only an estimated 8 to
+  33% of the saving; with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost
+  0.015 more. The second target adds a quarter of the half-resolution one's memory: 1 MB at 1920x1080, 4 at 3840x2160.
+  All scenarios but `wing-walker-seats` passed with it in the `low` profile.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600
   frames of either (`hook-cost`).
 - First glow after the game's start: the slowest frame took 21.7 ms, against 18 to 19 for the slowest of any 3 seconds at

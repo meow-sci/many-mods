@@ -451,6 +451,9 @@ internal sealed partial class ReentryRuntime
         bool always = _settings.AlwaysSolve;
         changed |= ConsoleUi.CheckboxRow("Never Rest", "sky-fawkes-always", ref always, "Solves settled gas as well. Not saved.");
         TrackLast("AlwaysSolve");
+        bool fine = _settings.FineGlow;
+        changed |= ConsoleUi.CheckboxRow("Fine Glow", "sky-fawkes-fine-glow", ref fine, "Draws the soft glow finer up close, for more GPU time. Not saved.");
+        TrackLast("FineGlow");
         int slice = _settings.SliceView;
         changed |= ConsoleUi.ComboRow("Slice", "sky-fawkes-slice", SliceNames, ref slice, "A cut through the gas in place of the plasma. Not saved.");
         TrackLast("SliceView");
@@ -459,6 +462,7 @@ internal sealed partial class ReentryRuntime
             _settings.Detail = detail;
             _settings.SolverSpeed = speed;
             _settings.AlwaysSolve = always;
+            _settings.FineGlow = fine;
             _settings.SliceView = slice;
             _settings.Validate();
         }

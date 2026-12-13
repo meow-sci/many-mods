@@ -244,6 +244,7 @@ internal sealed partial class ReentryRuntime
             ["quarterCopy"] = Number(gas.Copies.Y, 2),
             // Whether the strands that pass close by the camera were last spread out for it.
             ["closeStrands"] = gas.CloseStrands,
+            ["quarterGlow"] = gas.QuarterGlow,
             // Where its first gas came from: "air", "own" (another size of box) or the craft it broke off from.
             ["seededFrom"] = gas.SeededFrom,
             ["voxels"] = gas.Volume is { } v ? new JsonArray(v.Cells.X, v.Cells.Y, v.Cells.Z) : null,
@@ -364,6 +365,7 @@ internal sealed partial class ReentryRuntime
                     case "detail": next.Detail = value.GetValue<float>(); break;
                     case "solverSpeed": next.SolverSpeed = value.GetValue<float>(); break;
                     case "alwaysSolve": next.AlwaysSolve = value.GetValue<bool>(); break;
+                    case "fineGlow": next.FineGlow = value.GetValue<bool>(); break;
                     case "sliceView": next.SliceView = SliceParameter(value); break;
                     case "streakiness": next.Streakiness = value.GetValue<float>(); break;
                     case "flowSpeed": next.FlowSpeed = value.GetValue<float>(); break;
@@ -433,6 +435,7 @@ internal sealed partial class ReentryRuntime
             ["detail"] = _settings.Detail,
             ["solverSpeed"] = _settings.SolverSpeed,
             ["alwaysSolve"] = _settings.AlwaysSolve,
+            ["fineGlow"] = _settings.FineGlow,
             ["sliceView"] = SliceNames[_settings.SliceView],
             ["castLight"] = _settings.CastLight,
             ["debugTimings"] = _settings.DebugTimings,

@@ -30,7 +30,7 @@ struct CraftDraw
 layout(push_constant) uniform DrawPush
 {
     uint craft;         // index into crafts
-    uint layer;         // of the streamers: 0 all, 1 the plume only, at half the view's resolution, 2 the strands only, 3 as 1 those spread out beside the camera
+    uint layer;         // of the streamers: 0 all, 1 the plume only, at half the view's resolution, 2 the strands only, 3 as 1 those spread out beside the camera; LAYER_QUARTER and LAYER_UP below
     vec2 pixel;         // one pixel of the target over its size
 } push;
 
@@ -69,6 +69,22 @@ vec3 Lifted(vec3 glow, float boost)
     const float KNEE = 0.5;
     float peak = max(glow.r, max(glow.g, glow.b));
     return glow * (1.0 + (max(boost, 1.0) - 1.0) * KNEE / (KNEE + peak));
+}
+
+// Added to a layer that is drawn at a quarter of the view's resolution, and in the join's layer when it lays that target
+// over the half-resolution one. Sync with PlasmaRenderer.Draw.cs.
+const uint LAYER_QUARTER = 4u, LAYER_UP = 8u;
+
+// The pixel of the view whose depth stands for one of the half-resolution target, and for one of the quarter-resolution
+// target: not always the same one of the four or sixteen, so that at an outline both sides are drawn.
+ivec2 ViewOfHalf(ivec2 pixel)
+{
+    return min(pixel * 2 + ivec2((pixel.x ^ pixel.y) & 1), textureSize(sceneDepth, 0) - 1);
+}
+
+ivec2 ViewOfQuarter(ivec2 pixel)
+{
+    return min(pixel * 4 + 1 + ivec2((pixel.x ^ pixel.y) & 1), textureSize(sceneDepth, 0) - 1);
 }
 
 float Random(uint n)

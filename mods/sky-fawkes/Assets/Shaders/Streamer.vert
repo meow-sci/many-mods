@@ -21,6 +21,9 @@ layout(location = 5) flat out vec4 vStreamer;    // own random number, second on
 layout(location = 6) flat out vec2 vRoot;        // place of its root round the craft's axis in body radii
 layout(location = 7) flat out vec4 vNear;        // how close the strand passes by the camera, at each end, 1 not at all; and how far it is spread out for it
 
+// The layer, whatever the target.
+#define LAYER (push.layer & 3u)
+
 const int SEGMENTS = 24;
 const int PLUME_SEGMENTS = 12;    // the plume alone is too wide and soft to show the finer turns
 const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
@@ -148,7 +151,7 @@ void main()
     float handed[2], spreadOut[2], spread[2];
     for (int i = 0; i < 2; ++i)
     {
-        float t = float(gl_VertexIndex / 6 + i) / float(push.layer == 1u ? PLUME_SEGMENTS : SEGMENTS), u = t * t, run = reach * u, behind = run / radius;
+        float t = float(gl_VertexIndex / 6 + i) / float(LAYER == 1u ? PLUME_SEGMENTS : SEGMENTS), u = t * t, run = reach * u, behind = run / radius;
         vec3 world = Along(strand, run);
         // Wide where it leaves the hull and narrower all the way back.
         float halfWidth = c.streamer.y * pow(1.0 - 0.9 * u, c.ribbon.x) * mix(0.7, 1.3, fatness) * exp(wild * (0.9 * fatness - 0.6));
@@ -202,18 +205,18 @@ void main()
         float plume = c.ribbon.w * mix(heat, 0.6 * lively, 0.8) * 0.7 * (1.0 + 1.3 * back) * c.streamer.y / max(spread, c.streamer.y);
         ends[i] = End(world - c.camera.xyz, behind, vec2(halfWidth, spread),
             level * vec2(dim * heat / loose * mix(1.0, 0.85, merged) * mix(1.0, 0.45, back), plume * mix(ROOT_PLUME, 1.0, merged)));
-        if (push.layer >= 2u)
+        if (LAYER >= 2u)
             ends[i] = End(ends[i].at, behind, vec2(halfWidth), vec2(ends[i].bright.x, 0.0));
         handed[i] = formed;
     }
 
     // The strand's own layer has nothing of it before it has formed that far, and the plume's nothing after.
-    if (push.layer >= 2u && handed[1] <= HANDED.x)
+    if (LAYER >= 2u && handed[1] <= HANDED.x)
         return;
-    if (push.layer == 2u ? min(spreadOut[0], spreadOut[1]) >= NEAR_HANDED.y : push.layer == 3u && max(spreadOut[0], spreadOut[1]) <= NEAR_HANDED.x)
+    if (LAYER == 2u ? min(spreadOut[0], spreadOut[1]) >= NEAR_HANDED.y : LAYER == 3u && max(spreadOut[0], spreadOut[1]) <= NEAR_HANDED.x)
         return;
     End a = ends[0], b = ends[1];
-    if (push.layer == 1u && handed[0] >= HANDED.y)
+    if (LAYER == 1u && handed[0] >= HANDED.y)
     {
         a = End(a.at, a.behind, a.width.yy, vec2(0.0, a.bright.y));
         b = End(b.at, b.behind, b.width.yy, vec2(0.0, b.bright.y));

@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-13 (soft glow at a quarter up close)
+* **Update**: DESIGN.md: 6 (both soft layers of a craft the camera is close to go to a quarter-resolution target), 2.1,
+  2.2 and the settings table (Fine Glow) follow, 9.1 what it saves and what differs. game-tests.md: new `soft-glow`.
+
 ## 2026-12-13 (GPU time with vsync off)
 * **Update**: game-tests.md: GPU rows are read with vsync off, the flow held and the reload waited out. DESIGN.md: 9.1
   what the three reference craft cost by view, read that way, and where the time goes. 9.1 also: what the soft layers at a

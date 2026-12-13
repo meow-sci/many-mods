@@ -21,6 +21,9 @@ layout(location = 6) flat in vec2 vRoot;
 layout(location = 7) flat in vec4 vNear;
 layout(location = 0) out vec4 outColor;
 
+// The layer, whatever the target.
+#define LAYER (push.layer & 3u)
+
 // Spread of the bell curves over the half-widths, so that they end there.
 const vec2 BELL = vec2(0.46, 0.42);
 // Seen on its end a streamer is as deep as it is long. It gets no brighter than this many times one seen from the side.
@@ -45,8 +48,11 @@ void main()
     CraftDraw c = crafts[push.craft];
     vec3 ray = normalize(vCell);
     ivec2 pixel = ivec2(gl_FragCoord.xy);
-    if (push.layer == 1u || push.layer == 3u)
-        pixel = min(pixel * 2 + ivec2((pixel.x ^ pixel.y) & 1), textureSize(sceneDepth, 0) - 1);    // as in Glow.frag
+    // As in GlowJoin.frag.
+    if ((push.layer & LAYER_QUARTER) != 0u)
+        pixel = ViewOfQuarter(pixel);
+    else if (LAYER == 1u || LAYER == 3u)
+        pixel = ViewOfHalf(pixel);
     float depth = texelFetch(sceneDepth, pixel, 0).x, hit = SceneHit(c.cellToClip, c.camera.xyz, ray, depth);
     Meeting m;
     if (!Meet(vFrom.xyz, vTo.xyz, ray, hit, 0.05 * BELL.x * min(vWidth.x, vWidth.z), m))
@@ -65,11 +71,11 @@ void main()
     gas *= 1.0 - smoothstep(vec2(0.45), vec2(1.0), edge);
     gas *= smoothstep(vec2(0.0), bell, vec2(hit - m.far));
     // A strand spread out for passing close by the camera (Streamer.vert) is whole from where the unspread one is.
-    float wholeFrom = push.layer >= 2u ? max(3.5 / mix(vNear.z, vNear.w, s), 1.5) : 3.5;
+    float wholeFrom = LAYER >= 2u ? max(3.5 / mix(vNear.z, vNear.w, s), 1.5) : 3.5;
     gas *= c.hull.w > 0.5 ? smoothstep(1.0, 1.5, near / vStreamer.w) : smoothstep(1.0, wholeFrom, near / vStreamer.w) * smoothstep(0.12, 1.1, near / radius);
 
     // A strand's own layers have nothing of the plume.
-    if (push.layer >= 2u && !(gas.x > 0.0))
+    if (LAYER >= 2u && !(gas.x > 0.0))
         discard;
     float own = vStreamer.x, behind = mix(vFrom.w, vTo.w, s), t = sqrt(clamp(behind / vStreamer.z, 0.0, 1.0));
     // A strand that is still forming (Streamer.vert) is wide and soft: the plume's layer draws it, and hands it over to
@@ -79,8 +85,8 @@ void main()
     float formed = smoothstep(0.0, 1.0, behind / forming), own_ = smoothstep(HANDED.x, HANDED.y, formed);
     // And one spread out for passing close by the camera (Streamer.vert) is drawn at half resolution after the plume.
     float spreadOut = smoothstep(NEAR_HANDED.x, NEAR_HANDED.y, mix(vNear.x, vNear.y, s));
-    float layer = push.layer == 1u ? 1.0 - own_ : push.layer == 2u ? own_ * (1.0 - spreadOut) : push.layer == 3u ? own_ * spreadOut : 1.0;
-    if (push.layer >= 2u && layer <= 0.0)
+    float layer = LAYER == 1u ? 1.0 - own_ : LAYER == 2u ? own_ * (1.0 - spreadOut) : LAYER == 3u ? own_ * spreadOut : 1.0;
+    if (LAYER >= 2u && layer <= 0.0)
         discard;
     // While it forms a strand is wider than the hot gas is thick where it leaves the craft, and its outer half would
     // glow in the clean air ahead of and beside the bow. So until it has formed it is there only where the gas is: by
@@ -107,7 +113,7 @@ void main()
     float carried = behind - c.camera.w;
     float wisps = 1.0;
     // Only the plume's layer has any of the plume.
-    if (push.layer <= 1u)
+    if (LAYER <= 1u)
     {
         vec4 fine = textureLod(noiseBlock, vec3(place * (0.3 / c.ribbon.z), carried * (6.0 / 256.0)), 0.0);
         vec2 bank = textureLod(noiseBlock, vec3(place * (0.1 / c.ribbon.z) + c.streak.y * 5.1, carried * (3.0 / 256.0)), 0.0).ra;
