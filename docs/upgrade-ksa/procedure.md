@@ -108,6 +108,8 @@ Render internals churn fastest and are rarely complete in the changelog. For eve
 3. Update [game subsystems](game-subsystems.md) when a new kind of game change bit a mod.
 4. Add a line to [log.md](log.md) and the build to [index.md](index.md).
 5. Commit per mod: `fix(<id>): support KSA <build>` (players read it), plus `build(repo): pin KSA <build>`.
+6. After the upgraded mods' stable releases, run `node mod-listings/generate.ts`: it raises each listing's
+   `game_min` and links the Borea update PRs ([Mod listings](../mod-listings.md#keeping-it-current)).
 
 # Lessons from past hops
 

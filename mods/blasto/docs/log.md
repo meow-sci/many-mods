@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-13
+* **Update**: The mod id is `blasto` everywhere: installed folder, `ModId`, `mod.toml` name and ZIP were `Blasto`. Blasto stays the display and assembly name. overview.md, VALIDATION.md and game-tests.md follow.
+
 ## 2026-12-11
 * **Update**: The window takes the open tab's height when it opens and when the tab changes (`ConsoleWindowFit` in `shared/ConsoleUi`); the root touchpoint map says so.
 * **Update**: The window is drawn in the game's console style (MSC-BLS, EFFECTS / TUNING / DIAGNOSTICS tabs, messages in the footer) with `shared/ConsoleUi`; game-tests.md (`blasto.window tab`, the window scenario's new pictures and texts), overview.md, VALIDATION.md, README.md and the root touchpoint map follow.

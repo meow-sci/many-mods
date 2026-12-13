@@ -45,10 +45,10 @@ Blasto lives in the [many-mods](../../AGENTS.md) monorepo. It requires .NET SDK 
 dotnet build mods/blasto/Blasto.slnx -c Release
 ```
 
-The Release build alone produces the installable folder `artifacts/stage/Blasto/` (`Blasto.dll`, `Blasto.deps.json`, `mod.toml`, `LICENSE`) and `artifacts/dist/Blasto-<version>.zip`; game and loader DLLs are never copied. GitHub releases are published by `.github/workflows/blasto.yml` with tags `blasto-1.N.0` (`blasto-1.N.0-beta` from other branches).
+The Release build alone produces the installable folder `artifacts/stage/blasto/` (`Blasto.dll`, `Blasto.deps.json`, `mod.toml`, `LICENSE`) and `artifacts/dist/blasto-<version>.zip`; game and loader DLLs are never copied. GitHub releases are published by `.github/workflows/blasto.yml` with tags `blasto-1.N.0` (`blasto-1.N.0-beta` from other branches).
 
-1. Close KSA and place the **Blasto** folder in the active instance's `My Games/Kitten Space Agency/mods/` directory under Documents. `Content/Blasto/` is also supported by the loader.
-2. Enable `Blasto` in that instance's mod manifest, then launch through StarMap. Avoid keeping a stale second copy under `Content/`, which takes precedence.
+1. Close KSA and place the **blasto** folder in the active instance's `My Games/Kitten Space Agency/mods/` directory under Documents. `Content/blasto/` is also supported by the loader.
+2. Enable `blasto` in that instance's mod manifest, then launch through StarMap. Avoid keeping a stale second copy under `Content/`, which takes precedence.
 3. Open **Mods → Blasto** and confirm the EFFECTS tab shows version **0.1.3**. Start close to dry terrain on Luna or Mars; launch, hover or descend with an active downward engine.
 
 For a rendering check, expand **Diagnostics** and click **Place test mark below vehicle**. It creates a strong site with a stored radius of 20 m (60 m displayed at the default size multiplier) and enables **Highlight marks (diagnostic)**: a bright magenta terrain projection that ignores darkness and the normal height tolerance. The placement result updates after the next apply. Turn highlight off to inspect the natural streaks. If there is still no visible projection, **Copy diagnostics** captures the active pipelines, actual private descriptor binds, body, uploaded site count, distance, strength and exact GPU limits for troubleshooting. Highlight is temporary and is not saved.
@@ -75,7 +75,7 @@ From the repository root:
 dotnet run -c Release --project mods/blasto/tests/Blasto.Tests.csproj
 
 # KSA host contract: Harmony targets, hook argument names, private fields and the render IL shape Blasto relies on.
-dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/Blasto/Blasto.dll
+dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/blasto/Blasto.dll
 
 # Requires glslc and spirv-val; glslangValidator adds stage-interface checks. Defaults to the shaders of the
 # ksa-game-assemblies checkout beside the repository.

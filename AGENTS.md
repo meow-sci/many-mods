@@ -50,6 +50,10 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
     `docs/upgrade-ksa/mods/<id>.md` in the same commit; a KSA upgrade follows
     `docs/upgrade-ksa/procedure.md` and ends with a `docs/upgrade-ksa/builds/<build>.md` record. A diff that
     moves a touchpoint without its row is incomplete. → `docs/upgrade-ksa/maintenance.md`
+11. **Every mod's listing stays current.** `mod-listings/mods.json` describes each mod for Borea and the forum.
+    A new mod, or a change to what a mod does, its name, tags, loader or media, updates its entry in the same
+    change; never edit the files `mod-listings/generate.ts` writes. Run the generator after such a change, and
+    after a stable release that follows a KSA upgrade. → `docs/mod-listings.md`
 
 ## Quick reference
 
@@ -59,7 +63,8 @@ dotnet build mods/<id>/<Name>.slnx -c Release                  # one mod
 python3 tools/release/test_release_tools.py                    # release tooling self-checks
 python3 tools/release/validate-stage.py artifacts/stage/<mod> --mod-id <mod> --project mods/<id>/<Entry>.csproj
 python3 tools/release/changelog.py notes --mod-id <id> --version 2.99.0   # preview release notes
+node mod-listings/generate.ts                                  # Borea listings, forum posts and PR links
 ```
 
 Tasks: add a mod → `docs/adding-a-mod.md`; upgrade KSA → `docs/upgrade-ksa/index.md`; releases →
-`docs/releases.md`; layout → `docs/repository-layout.md`.
+`docs/releases.md`; Borea and forum listings → `docs/mod-listings.md`; layout → `docs/repository-layout.md`.

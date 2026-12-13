@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-13
+* **Update**: [Upgrade procedure](procedure.md) ends with regenerating the mod listings, whose `game_min` follows the new build.
+
 ## 2026-12-12
 * **Update**: [purr2d2](mods/purr2d2.md) no longer patches the `Part` constructors and writes generated XML in the game's own layout; its save data has one version that an upgrade raises instead of converting old data.
 * **Update**: [purr2d2](mods/purr2d2.md) gains rows for glTF loading from memory, taking missing sliced pieces out of a loading save, and the workaround for the game's 128-body buffer in `ConstraintSim.AddVehicle`; its durable data moved from `Generated/Slices` into the save folders.

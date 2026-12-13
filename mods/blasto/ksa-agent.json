@@ -7,7 +7,7 @@
 // Luna, so no test designs or saves are installed.
 {
   "mods": [
-    { "id": "Blasto", "solution": "Blasto.slnx" }
+    { "id": "blasto", "solution": "Blasto.slnx" }
   ],
   "profiles": {
     // Vessel cubemap reflections create their six reflection-probe viewports only at start, so the scenario that

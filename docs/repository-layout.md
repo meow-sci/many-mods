@@ -25,6 +25,7 @@ libs/<Library>/                standalone libraries (not tied to one mod or to K
 natives/<library>/            native libraries built from upstream, published as releases, fetched by consumers' builds
 harness/                      ksa-agent game test harness and the AgentBridge mod
 mods/<mod-id>/                one folder per top-level mod
+mod-listings/                 Borea listings, forum posts and PR links, generated from mods.json
 docs/                         this bundle: maintaining the repository as a whole
 .github/workflows/            one workflow per mod, the reusable release workflow, repo-wide checks
 artifacts/                    build output (git-ignored): stage/<mod> and dist/<mod>-<version>.zip
@@ -49,8 +50,12 @@ Every `mods/<mod-id>/` holds:
 | `docs/` | The mod's OKF bundle (`docs/index.md` declares `okf_version`) |
 | `tests/`, `tools/` | Mod-specific checks and tooling |
 
-The folder name is the mod id and release tag prefix. It normally equals the installed folder name; when it
-cannot (purrTTY installs as `purrTTY/` but releases as `purrtty-…`), the mod's workflow passes `mod-name`.
+The folder name is the mod id, lower-case kebab-case, and the same id is the release tag prefix, `ModId`,
+`mod.toml` name, ZIP name and installed folder name. purrTTY is the one exception: its folder, workflow and tag prefix
+are `purrtty`, but `ModId`, `mod.toml` name, ZIP and installed folder are `purrTTY`, because existing installs and the
+mods that import its contract use that id. Its workflow passes `mod-name: purrTTY`, and `mod_id` in
+`mod-listings/mods.json` records it. A prettier display name (Blasto, Sky Fawkes) is only the workflow's release
+`title` and `name` in `mods.json`. `mod-listings/generate.ts` fails when a mod's ids disagree. See [Mod listings](mod-listings.md).
 
 A mod may contain submods (unscience does): several projects, one shipped mod. A submod becomes a top-level
 mod only by moving it to its own `mods/<id>/`; see [Adding a mod](adding-a-mod.md).

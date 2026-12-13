@@ -125,17 +125,17 @@ repository-wide: [docs/releases.md](../../docs/releases.md). Projects, payload a
 
 ![icon](docs/media/icon_full.webp)
 
-![thug-life](docs/media/thug-life_01_sm.webp)
+![thug-life](docs/media/screen1.webp)
 
-![garrys-torch](docs/media/garrys-torch_01_sm.webp)
+![garrys-torch](docs/media/screen2.webp)
 
-![zippo](docs/media/zippo_01_sm.webp)
+![zippo](docs/media/screen3.webp)
 
-![godzilla 01](docs/media/godzilla_01_sm.webp)
+![godzilla 01](docs/media/screen4.webp)
 
-![godzilla 02](docs/media/godzilla_02_sm.webp)
+![godzilla 02](docs/media/screen5.webp)
 
-![free-fallin](docs/media/free-fallin_01_sm.webp)
+![free-fallin](docs/media/screen6.webp)
 
 
 

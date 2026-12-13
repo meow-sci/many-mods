@@ -9,8 +9,8 @@ status: stable
 
 # Checklist
 
-1. Pick the mod id: lower-case kebab-case; it is the folder name, release tag prefix and normally the
-   installed folder and `mod.toml` name. Changing it later breaks Borea's registration and existing installs.
+1. Pick the mod id: lower-case kebab-case; it is the folder name, release tag prefix, installed folder, `ModId`
+   and `mod.toml` name. Changing it later breaks Borea's registration and existing installs.
 2. Create `mods/<id>/` with the files in [Repository layout](repository-layout.md): `<Name>.slnx`, entry
    `.csproj` per the [distribution contract](distribution-contract.md), `mod.toml`, `release-major.txt`
    (`1` for a brand-new mod), `README.md`, `AGENTS.md`, and `docs/` as an OKF bundle with
@@ -35,7 +35,10 @@ status: stable
 8. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
    ([Releases](releases.md)), run the checks, and run every scenario in the game.
 9. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
-10. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
+10. Add the mod to `mod-listings/mods.json` (its generator fails on a missing mod) and its media to
+    `mods/<id>/docs/media/`, then run the generator, and again after the first stable release:
+    [Mod listings](mod-listings.md#keeping-it-current).
+11. Commit as `feat(<id>): ...`. Ask Alex to post the forum thread and open the Borea PR from `links.md`.
 
 # Lifting a submod out of a mod
 

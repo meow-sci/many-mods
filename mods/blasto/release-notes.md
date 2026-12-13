@@ -1,0 +1,1 @@
+**The mod folder is now `blasto`, in lowercase.** Updating from a `Blasto` folder: delete it, start KSA once without it so the game forgets the old name, and close KSA. Then install `blasto` and choose **Enable** when the game asks.

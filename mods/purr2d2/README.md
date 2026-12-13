@@ -9,14 +9,14 @@ Use **purr2d2 → Arrange HUD** to move the Saber, Furce and kitten panels. Each
 
 # media
 
-![bfl9k_01](docs/media/bfl9k_01.webp)
+![bfl9k_01](docs/media/screen1.webp)
 
-![bfl9k_02](docs/media/bfl9k_02.webp)
+![bfl9k_02](docs/media/screen2.webp)
 
-![bfl9k_03](docs/media/bfl9k_03.webp)
+![bfl9k_03](docs/media/screen3.webp)
 
-![blf9k_04](docs/media/blf9k_04.webp)
+![blf9k_04](docs/media/screen4.webp)
 
-![slicing_01](docs/media/slicing_01.webp)
+![slicing_01](docs/media/screen5.webp)
 
-![the_furce_01](docs/media/the_furce_01.webp)
+![the_furce_01](docs/media/screen6.webp)

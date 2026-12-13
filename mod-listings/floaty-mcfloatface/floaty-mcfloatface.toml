@@ -1,0 +1,36 @@
+spec_version = 1
+id = "floaty-mcfloatface"
+type = "mod"
+name = "Floaty McFloatface"
+authors = ["Alex", "aka tomservo"]
+abstract = "A Mk1 pod you can see into, with zero-g toys floating around its cabin"
+description = """
+With the Floaty McFloatface Capsule variant, you get to release sardine tins, yarn balls and plushies, Wide Dean plushie included.
+
+They float and bounce around the cabin like a zero g indicator, they are debris in the physics sim so the KSA game physics move them around.
+
+The Capsule variant is the Mk1 pod with a bunch of colliders added to interior IVA space
+
+- Pick what to release and how big it is
+- Set the cabin light and its colour
+- Watch from a cabin camera window
+- Swap the stock Mk1 pod on a craft in flight for a Floaty pod, and back"""
+license = "MIT"
+tags = ["parts", "visual", "zero-g", "cabin"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "floaty-mcfloatface-"
+
+[links]
+forums = "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/floaty-mcfloatface.2121/"
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/floaty-mcfloatface"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/floaty-mcfloatface"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"
