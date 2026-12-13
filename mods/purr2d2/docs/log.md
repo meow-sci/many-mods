@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (the mass never stops a cut)
+* **Update**: `research-slicing-physics.md` has why no mass is compared any more, and loses the checks; `research-slicing.md` loses mass from what can stop a cut; `game-tests.md` has the cars of the KSACars mod with its code running, and that the launch pad is higher than the terrain; `ACCEPTANCE.md` has the evidence. The mod's `AGENTS.md` has the rule.
+
 ## 2026-12-12 (time between cuts)
 * **Update**: `research-slicing-physics.md` has the time between cuts; `settings-window.md` its row; `game-tests.md` the longer `swing-contact`, new `purr2d2.swings` fields and results; `ACCEPTANCE.md` the evidence.
 

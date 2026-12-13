@@ -66,7 +66,7 @@ internal sealed class SliceSourceCapture : IDisposable
                 if (!ReferenceEquals(models[i].Mesh, node.Meshes[i])
                     || (models[i].Material?.Id ?? "") != node.Materials[i].Id || models[i].Glass != node.Materials[i].Glass) return false;
         }
-        return Math.Abs(NativeSlicePhysics.SourceMass(_full) - _mass) <= Math.Max(.001, _mass * 2e-5);
+        return true;
     }
 
     /// <summary>From the copied coordinates to the assembly the part is in now.</summary>

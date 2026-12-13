@@ -27,8 +27,6 @@ internal static partial class NativeSlicePhysics
                 || !ReferenceEquals(ModLibrary.Get<PartTemplate>(piece.Asset.TemplateId), piece.Asset.Template)) return false;
             mass += piece.Asset.MassKg;
         }
-        if (Math.Abs(mass - source.MassKg) > Math.Max(.001, source.MassKg * 2e-5))
-        { reason = "Ground fragments do not conserve source mass."; return false; }
         var spawned = new List<Vehicle>(pieces.Count);
         var system = owner.System;
         var present = new HashSet<Vehicle>();

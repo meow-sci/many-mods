@@ -38,9 +38,9 @@ internal static partial class NativeSlicePhysics
         out IsolatedSliceSource? isolated, out string reason, SliceCommitTimings timings)
     {
         isolated = null;
-        // Complete the same durable asset, mass, topology and budget checks used by
+        // Complete the same durable asset, topology and budget checks used by
         // the final swap before the first irreversible native separation.
-        if (!ValidateSource(struck, out reason) || !ValidatePreparedFragments(struck, pieces, out reason)) return false;
+        if (!ValidateSource(struck, out reason) || !ValidatePreparedFragments(pieces, out reason)) return false;
         var full = struck.StructuralPart;
         var sources = SourceParts(full);
         // A docking Split can restore a recorded root and reverse parent/child
@@ -87,11 +87,6 @@ internal static partial class NativeSlicePhysics
             PieceAerodynamics.DoNotWait(isolated.Neighbors);
             ProtectIsolation(isolated);
             Quiesce(isolated, timings);
-            if (!ValidatePreparedFragments(full, pieces, out reason))
-            {
-                reason = "The isolated source mass differs from the prepared fragments; the separated empty source is retained. " + reason;
-                return false;
-            }
             reason = "Source isolated and emptied; preparing the fragment swap.";
             return true;
         }

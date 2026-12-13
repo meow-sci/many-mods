@@ -131,6 +131,21 @@ from `purr2d2.clutter` listed before a placement is refused ("no longer resident
 fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a few seconds to roll to rest before asking
 `purr2d2.approach` for a spot beside it.
 
+`aboveTerrain` in `vehicle.place` does not know the launch pad, whose surface is about 2 m above the terrain: a kitten placed that
+way ends up inside the pad. Give an altitude there (77.6 m at the default launch site).
+
+# Results on KSA 2026.12.7.6067 (2026-12-12, the mass never stops a cut)
+
+AlexPC, `low` and `purr2d2-rt`, by script and not by a scenario, because the mod is not ours to ship: the installed KSACars mod (Fast and
+Purrious 0.1.17) with its code. Before the change a click on the Eldorado and on the buggy was refused as a player had reported, 162 and 82 kg
+over. After it both are cut. On the launch pad, with a crewed Eldorado, buggy and F1, their kittens outside, swings by hand cut all
+three cars and their pieces again: every stroke that went through something was seen and no cut was refused.
+That version of KSACars was built for an older KSA and stops driving the cars on this one, so a cut of a moving car is not tested.
+
+`slice-part`, `slice-swing`, `slice-clutter` and `smoke` pass on both profiles, `saves` on `low`. `swing-contact` passes on both, 237 checks and no
+stroke missed, after one failure on `purr2d2-rt` at the end of the session with the cars: in its last to-and-fro swing the blade
+reached nothing, as [once before](#results-on-ksa-20261276067-2026-12-12-less-stutter-after-cuts). The other scenarios were not run.
+
 # Results on KSA 2026.12.7.6067 (2026-12-12, time between cuts)
 
 AlexPC, `low` / `purr2d2-rt`. `swing-contact` passes on both (237 checks, no stroke missed). Its to-and-fro swing cut 13 / 16 parts with

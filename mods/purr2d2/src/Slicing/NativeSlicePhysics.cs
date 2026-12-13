@@ -43,8 +43,6 @@ internal static partial class NativeSlicePhysics
         if (AdoptSeparated is null || WorkerState?.FieldType != typeof(VehicleUpdateState))
         { reason = "The native prepared-fragment adoption seam is unavailable."; return false; }
         var sources = SourceParts(full);
-        float mass = SourceMass(full);
-        if (!float.IsFinite(mass) || mass <= .001f) { reason = "The part has no finite positive inert mass."; return false; }
         int edges = sources.Sum(p => p.TreeChildren.Count(c => !c.IsAttachedInternal)) + (full.TreeParent is null ? 0 : 1);
         // The stock 30-vehicle constant is a debris eviction policy, not a native
         // slot allocation limit: Split/AdoptSeparatedVehicle use dynamic lists.
@@ -55,10 +53,9 @@ internal static partial class NativeSlicePhysics
         return true;
     }
 
-    internal static bool ValidatePreparedFragments(Part struck, IReadOnlyList<PreparedPhysicsFragment> pieces, out string reason)
+    internal static bool ValidatePreparedFragments(IReadOnlyList<PreparedPhysicsFragment> pieces, out string reason)
     {
         if (pieces.Count != MaximumPieces) { reason = "A cut makes two fragments."; return false; }
-        double massSum = 0;
         foreach (var p in pieces)
         {
             if (!p.Asset.NativeReady || !p.Native.Ready || p.Native.Root.Template != p.Asset.Template
@@ -69,12 +66,7 @@ internal static partial class NativeSlicePhysics
             // Durability boundary: native save instances must resolve the exact registered immutable template.
             if (!ReferenceEquals(ModLibrary.Get<PartTemplate>(p.Asset.Template.Id), p.Asset.Template))
             { reason = "A prepared fragment is not registered for native save restoration."; return false; }
-            massSum += p.Asset.MassKg;
         }
-        double sourceMass = SourceMass(struck);
-        if (!double.IsFinite(sourceMass) || sourceMass <= .001
-            || Math.Abs(massSum - sourceMass) > Math.Max(.001, sourceMass * 2e-5))
-        { reason = "Prepared slice masses do not conserve the source inert mass."; return false; }
         reason = "";
         return true;
     }
@@ -85,7 +77,7 @@ internal static partial class NativeSlicePhysics
         created = Array.Empty<Vehicle>();
         var full = isolated.Source;
         if (!isolated.IsCurrent(out reason) || !ValidateSource(full, out reason)
-            || !ValidatePreparedFragments(full, pieces, out reason)) return false;
+            || !ValidatePreparedFragments(pieces, out reason)) return false;
         var owner = isolated.Owner;
         var sourceToIsolated = isolated.SourceToIsolated;
         var sourceToIsolatedRotation = isolated.SourceToIsolatedRotation;
@@ -142,9 +134,8 @@ internal static partial class NativeSlicePhysics
                 // motion below, avoiding two orbit and navigation refreshes per piece.
             }
             timings.Next(SliceCommitPhase.Motion);
-            double actualMass = spawned.Sum(v => (double)v.TotalMass);
-            if (Math.Abs(actualMass - owner.TotalMass) > Math.Max(.001, owner.TotalMass * 2e-5))
-                throw new InvalidOperationException("Native fragment mass changed during creation.");
+            // The fragments share the mass read when the cut started. The source may weigh something else by now: other mods
+            // refill an emptied vessel or change its parts. That is no reason to refuse the cut.
             var bodies = spawned.Select((v, i) =>
             {
                 v.GetPhysicsStates().GetStatesCci(out var position, out _, out _);

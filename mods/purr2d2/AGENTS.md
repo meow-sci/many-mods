@@ -15,6 +15,8 @@ bundle starts at [docs/index.md](docs/index.md) (read [docs/overview.md](docs/ov
   commands (`src/Runtime/AgentCommands.cs`, `SaberRuntime.Agent.cs`); see [docs/game-tests.md](docs/game-tests.md).
   A change to slicing, fragments, growth, clutter rendering or saves updates and reruns them (RT off and
   `--profile purr2d2-rt`).
+- A cut is never refused because of the part's mesh or mass; take a value that is close enough. Other mods change vessels
+  between frames: test a cut of their parts with their code running, not only their models.
 - Never support save data of earlier mod versions. Raise `SaveData.Version` with every breaking change to what the mod keeps
   with a save; other versions are ignored and an older save's piece files deleted
   ([docs/saved-pieces.md](docs/saved-pieces.md#one-version-for-everything-in-a-save)).

@@ -7,6 +7,15 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## The mass never stops a cut (2026-12-12)
+
+A car of the KSACars mod could not be cut: "Native fragment mass changed during creation." That mod refills a car that a cut has just
+emptied. [No mass is compared any more](research-slicing-physics.md#the-mass-never-stops-a-cut).
+
+In game: [results](game-tests.md) with that mod's code on `low` and `purr2d2-rt`. Managed: `validate.py --run-tests` passes 3,189 checks (the two
+that expected a refusal are gone) and stops only at the shader compile step (no glslangValidator on this PC; no shader changed).
+`check_fragment_templates.py` covers authored masses that are tiny, negative or not numbers. The other checks pass.
+
 ## Time between cuts (2026-12-12)
 
 A swing through many parts made dozens of cuts. [A setting](research-slicing-physics.md#the-time-between-cuts) now keeps at least
@@ -1145,7 +1154,7 @@ Native gameplay acceptance remains pending: exercise the complete radius/aim/cap
 - [ ] Toggle HDR off, then on live, at MSAA 1× and 4×. Check Light/Dark blades, arcs, slag and cut sparks, bloom/CMAA haloes, Furce sphere colors over the HDR scene, and shutdown with sabers lit.
 - [ ] On the ground, push the blade into terrain and grass (now in the depth-normal pre-pass), with AO on and off. In a secondary viewport with clouds, check the blade, hilt, cape and point lights together.
 - [ ] Watch cap cooling in an exterior view and in raytraced IVA, to confirm the pre-existing emission gap above.
-- [ ] Slice the shielded `MediumCapsuleVariantA` with crew and a gas-holding tank. Mass checks must pass with no "Native fragment mass changed" refusal.
+- [ ] Slice the shielded `MediumCapsuleVariantA` with crew and a gas-holding tank. It must be cut whatever its mass reads meanwhile.
 - [ ] Let an equipped, Furce-holding EVA kitten (with a background equipped kitten) die of radiation, including just after a somersault launch. Expect no fault, released holds, stopped audio and removed pose/cape owners. Save and reload with sick, dead and retired kittens, with both 5638- and 5707-written sidecars.
 - [ ] Windows multi-monitor: overlay hit-testing and click/scroll suppression after a primary-monitor reconnect and a DPI change. Use MMU left/right thrust with a deployed saber, and audition every FMOD cue and its cleanup.
 
