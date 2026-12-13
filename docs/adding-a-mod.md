@@ -35,7 +35,9 @@ status: stable
 8. `dotnet build mods/<id>/<Name>.slnx -c Release`, validate the stage
    ([Releases](releases.md)), run the checks, and run every scenario in the game.
 9. Add a row for the mod to the root `README.md` table (link to its README, one sentence on what it does).
-10. Commit as `feat(<id>): ...`. Ask Alex to register the `<id>-` prefix in Borea.
+10. Add the mod to `mod-listings/mods.json` (its generator fails on a missing mod) and its media to
+    `mods/<id>/docs/media/`. After the first stable release, run the generator: [Mod listings](mod-listings.md).
+11. Commit as `feat(<id>): ...`. Ask Alex to post the forum thread and open the Borea PR from `links.md`.
 
 # Lifting a submod out of a mod
 

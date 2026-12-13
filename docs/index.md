@@ -30,4 +30,5 @@ internals. Start with the concept for the task at hand; each one links onward.
 
 * [Commits and changelogs](commits-and-changelogs.md) - Conventional Commit rules and how per-mod changelogs and release notes are generated from them.
 * [Releases](releases.md) - Tag scheme, channels, retention and the release pipeline.
+* [Mod listings](mod-listings.md) - How mod-listings/ turns one data file, each mod's media and its newest stable release into the Borea listing, the forum post and the links to submit them.
 * [CI workflows](ci-workflows.md) - One workflow per mod, path filters, the reusable release workflow and repository-wide checks.

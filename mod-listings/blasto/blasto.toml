@@ -1,0 +1,31 @@
+spec_version = 1
+id = "blasto"
+type = "mod"
+name = "Blasto"
+authors = ["Alex", "aka tomservo"]
+abstract = "A mod that leaves rocket-exhaust blast marks and dust on the ground"
+description = """
+Every burn near the ground leaves irregular scorch streaks that stay put and save with your game. Landings, hovering and launches all count.
+
+- Marks follow thrust, gimbal direction and ground slope
+- Lunar regolith, Martian dust and dry soil each react their own way
+- Short dust bursts as you touch down
+- Size, darkness, streaks, buildup and dust can be tuned live from Mods > Blasto"""
+license = "MIT"
+tags = ["visual", "landing", "dust", "vfx"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "blasto-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/blasto"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/blasto"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"

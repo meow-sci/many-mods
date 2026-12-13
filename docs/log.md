@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-13
+* **Create**: [Mod listings](mod-listings.md): the `mod-listings/` folder, its generator and the media convention (`borea_thumbnail.webp`, `screen<N>.webp`).
+* **Update**: [Repository layout](repository-layout.md), [CI workflows](ci-workflows.md) and [Adding a mod](adding-a-mod.md): a mod's installed folder, `ModId`, `mod.toml` name and ZIP are always its lowercase mod id; Blasto and purrTTY no longer differ.
+
 ## 2026-12-12
 * **Update**: [Shared code](shared-code.md), [game subsystems](upgrade-ksa/game-subsystems.md), [shared touchpoints](upgrade-ksa/mods/shared.md) and [purr2d2 touchpoints](upgrade-ksa/mods/purr2d2.md) list purr2d2 as a consumer of `shared/GameProfiler`.
 

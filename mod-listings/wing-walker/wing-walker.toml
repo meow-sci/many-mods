@@ -1,0 +1,30 @@
+spec_version = 1
+id = "wing-walker"
+type = "mod"
+name = "Wing Walker"
+authors = ["Alex", "aka tomservo"]
+abstract = "A mod that puts kittens on the outside of your vessels"
+description = """
+Mount a kitten anywhere on the hull and fly the vessel from out there.
+
+- External Seat, a weathered beach chair
+- Standing Mount, with leather straps over the boots
+- Beverage Cooler for supplies, in red or stainless steel"""
+license = "MIT"
+tags = ["parts", "eva", "kittens", "seats"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "wing-walker-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/wing-walker"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/wing-walker"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"

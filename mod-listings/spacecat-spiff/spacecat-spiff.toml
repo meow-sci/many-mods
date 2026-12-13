@@ -1,0 +1,31 @@
+spec_version = 1
+id = "spacecat-spiff"
+type = "mod"
+name = "Spacecat Spiff"
+authors = ["Alex", "aka tomservo"]
+abstract = "A mod that turns an EVA kitten into a tiny rocket"
+description = """
+Press Transmogrify Now! on an EVA kitten and it gets a hidden tummy tank and a little rocket in each heel, flown with ordinary vessel physics, the throttle and WASD.
+
+- Stability assist keeps the kitten upright, or holds its tilt
+- Transmogrify in the editor to move or swap the parts first
+- Back to EVA takes it all off again
+- Thug Life sunglasses"""
+license = "MIT"
+tags = ["gameplay", "parts", "eva", "kittens"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "spacecat-spiff-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/spacecat-spiff"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/spacecat-spiff"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"

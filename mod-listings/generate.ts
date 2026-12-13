@@ -1,0 +1,380 @@
+// Writes every mod's Borea listing and forum post, and the links to submit them, from mods.json and the
+// current state of the repository and its GitHub releases. Node 24 or later, no packages:
+//
+//   node mod-listings/generate.ts
+//
+// Set GH_TOKEN or GITHUB_TOKEN if GitHub's limit for calls without a token is used up. docs/mod-listings.md
+// explains the data file, the media convention and how to submit a listing.
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+export interface Mod {
+  id: string;
+  name: string;
+  /** A phrase that starts with A, An or The; the forum post says "<name> is <abstract>". */
+  abstract: string;
+  /** Lines of Markdown: plain paragraphs, "- " bullets and **bold** only, so that it also converts to BBCode. */
+  description: string[];
+  tags: string[];
+  screenshot_count: number;
+  forum_url: string | null;
+  repository_url: string;
+  issues_url: string;
+  license: string;
+  license_url: string;
+  release_tag_prefix: string;
+  spacedock_url: string | null;
+  loader_id: string | null;
+  loader_min: string | null;
+}
+
+export interface Data {
+  repository: string;
+  index_repository: string;
+  authors: string[];
+  mods: Mod[];
+}
+
+export interface Release {
+  tag: string;
+  version: string;
+  /** YYYY-MM-DD */
+  date: string;
+  url: string;
+  assets: string[];
+  gameVersion: string;
+}
+
+export interface Image {
+  id: string;
+  url: string;
+  sha256: string;
+  width: number;
+  height: number;
+  size: number;
+}
+
+interface GitHubRelease {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string;
+  html_url: string;
+  assets: { name: string }[];
+}
+
+const ROOT = join(import.meta.dirname, "..");
+const OUT = import.meta.dirname;
+const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+// What content-index's tools/images.py accepts.
+const ICON_LIMITS = { low: 256, high: 1024, bytes: 256 * 1024 };
+const SCREENSHOT_LIMITS = { low: 1, high: 2048, bytes: 1024 * 1024 };
+// GitHub answers 414 to a longer link.
+const URL_LIMIT = 8000;
+
+// --- Text formats -------------------------------------------------------------------------------------------------
+
+const tomlString = (text: string): string => JSON.stringify(text);
+const tomlArray = (items: string[]): string => `[${items.map(tomlString).join(", ")}]`;
+const tomlMultiline = (text: string): string =>
+  `"""\n${text.replaceAll("\\", "\\\\").replaceAll('"""', '""\\"')}"""`;
+
+function imageTable(header: string, image: Image, withId: boolean): string {
+  return [
+    header,
+    ...(withId ? [`id = ${tomlString(image.id)}`] : []),
+    `url = ${tomlString(image.url)}`,
+    `sha256 = ${tomlString(image.sha256)}`,
+    `width = ${image.width}`,
+    `height = ${image.height}`,
+    `size = ${image.size}`,
+  ].join("\n");
+}
+
+export function renderToml(data: Data, mod: Mod, release: Release, icon: Image | null, screenshots: Image[]): string {
+  const description = [
+    mod.description.join("\n"),
+    ...(screenshots.length > 0 ? ["## Media", ...screenshots.map(({ id }) => `![${id}](ksa-image:${id})`)] : []),
+  ].join("\n\n");
+  const sections = [
+    [
+      "spec_version = 1",
+      `id = ${tomlString(mod.id)}`,
+      'type = "mod"',
+      `name = ${tomlString(mod.name)}`,
+      `authors = ${tomlArray(data.authors)}`,
+      `abstract = ${tomlString(mod.abstract)}`,
+      `description = ${tomlMultiline(description)}`,
+      `license = ${tomlString(mod.license)}`,
+      `tags = ${tomlArray(mod.tags)}`,
+    ].join("\n"),
+    `[releases]\ngithub = ${tomlString(data.repository)}\ntag_prefix = ${tomlString(mod.release_tag_prefix)}`,
+    [
+      "[links]",
+      ...(mod.forum_url ? [`forums = ${tomlString(mod.forum_url)}`] : []),
+      `homepage = ${tomlString(mod.repository_url)}`,
+      `repository = ${tomlString(mod.repository_url)}`,
+      `bugtracker = ${tomlString(mod.issues_url)}`,
+    ].join("\n"),
+    `[compatibility]\ngame_min = ${tomlString(release.gameVersion)}`,
+    ...(mod.loader_id && mod.loader_min
+      ? [`[loader]\nid = ${tomlString(mod.loader_id)}\nmin = ${tomlString(mod.loader_min)}`]
+      : []),
+    ...(icon ? [imageTable("[images.icon]", icon, false)] : []),
+    ...screenshots.map((image) => imageTable("[[images.description]]", image, true)),
+  ];
+  return sections.join("\n\n") + "\n";
+}
+
+/** The Markdown that `description` allows, as BBCode. */
+export function toBbcode(lines: string[]): string {
+  const out: string[] = [];
+  let inList = false;
+  for (const line of lines) {
+    const bullet = line.startsWith("- ");
+    if (bullet !== inList) out.push(bullet ? "[LIST]" : "[/LIST]");
+    inList = bullet;
+    out.push((bullet ? `[*]${line.slice(2)}` : line).replace(/\*\*(.+?)\*\*/g, "[B]$1[/B]"));
+  }
+  if (inList) out.push("[/LIST]");
+  return out.join("\n");
+}
+
+export function renderForumPost(mod: Mod, release: Release, screenshots: Image[]): string {
+  const spacedock = mod.spacedock_url ? `[URL]${mod.spacedock_url}[/URL]` : "n/a";
+  return [
+    [
+      `[B]Updated for KSA version: [/B] v${release.gameVersion} (as of ${release.date})`,
+      `[B]Source code: [/B][URL]${mod.repository_url}[/URL]`,
+      `[B]Latest release: [/B][URL]${release.url}[/URL]`,
+      `[B]SpaceDock: [/B] ${spacedock}`,
+      `[B]Mod version: [/B] v${release.version}`,
+      `[B]License:[/B] [URL='${mod.license_url}']${mod.license}[/URL]`,
+    ].join("\n"),
+    `${mod.name} is ${mod.abstract[0].toLowerCase()}${mod.abstract.slice(1)}.`,
+    toBbcode(mod.description),
+    ...(screenshots.length > 0 ? ["[B]Media[/B]", ...screenshots.map(({ url }) => `[IMG]${url}[/IMG]`)] : []),
+  ].join("\n\n") + "\n";
+}
+
+/** Percent-encodes a query value: / : , stay as they are for a shorter link, and ( ) are encoded to fit a Markdown link. */
+const queryValue = (text: string): string =>
+  encodeURIComponent(text)
+    .replace(/%(2F|3A|2C)/g, (escaped) => decodeURIComponent(escaped))
+    .replaceAll("(", "%28")
+    .replaceAll(")", "%29");
+
+export function newListingUrl(indexRepository: string, id: string, toml: string | null): string {
+  const query = [
+    `filename=listings/${id}.toml`,
+    `message=${queryValue(`List ${id}`)}`,
+    `description=${queryValue(`Lists ${id}.`)}`,
+    ...(toml === null ? [] : [`value=${queryValue(toml)}`]),
+  ];
+  return `https://github.com/${indexRepository}/new/main?${query.join("&")}`;
+}
+
+// --- Checks of mods.json ------------------------------------------------------------------------------------------
+
+/** What is wrong with mods.json or with a mod's own ids; empty when the repository follows its conventions. */
+export function checkData(data: Data, root: string = ROOT): string[] {
+  const errors: string[] = [];
+  const ids = data.mods.map(({ id }) => id);
+  const folders = readdirSync(join(root, "mods")).filter((id) => existsSync(join(root, "mods", id, "mod.toml")));
+  for (const id of folders) if (!ids.includes(id)) errors.push(`mods/${id} is not in mods.json`);
+  if (new Set(ids).size !== ids.length) errors.push("mods.json lists an id twice");
+
+  for (const mod of data.mods) {
+    const fail = (message: string) => errors.push(`${mod.id}: ${message}`);
+    if (!KEBAB.test(mod.id)) fail("the id is not lowercase kebab-case");
+    if (mod.release_tag_prefix !== `${mod.id}-`) fail(`release_tag_prefix must be "${mod.id}-"`);
+    if (!/^(A|An|The) .*[^.]$/.test(mod.abstract)) fail('abstract must start with "A", "An" or "The" and have no final period');
+    if (/[`\[\]]|^#/m.test(mod.description.join("\n"))) fail("description may only use paragraphs, - bullets and **bold**");
+    if (!Number.isInteger(mod.screenshot_count) || mod.screenshot_count < 0) fail("screenshot_count must be 0 or more");
+    if ((mod.loader_id === null) !== (mod.loader_min === null)) fail("set both loader_id and loader_min, or neither");
+    if (!folders.includes(mod.id)) {
+      fail(`mods/${mod.id}/mod.toml does not exist`);
+      continue;
+    }
+    const manifest = readFileSync(join(root, "mods", mod.id, "mod.toml"), "utf8");
+    if (/^name\s*=\s*"(.*)"/m.exec(manifest)?.[1] !== mod.id) fail("mod.toml name is not the id");
+    if (/^\[StarMap\]/m.test(manifest) !== (mod.loader_id === "StarMap")) fail("loader_id does not match mod.toml's [StarMap] table");
+    const workflow = readFileSync(join(root, ".github/workflows", `${mod.id}.yml`), "utf8");
+    if (/^\s+mod-id:\s*(\S+)/m.exec(workflow)?.[1] !== mod.id) fail("the workflow's mod-id is not the id");
+    if (/^\s+mod-name:/m.test(workflow)) fail("the workflow sets mod-name, so its ZIP is not named after the id");
+    if (/^\s+title:\s*(.+?)\s*$/m.exec(workflow)?.[1] !== mod.name) fail("name differs from the workflow's release title");
+  }
+  return errors;
+}
+
+// --- Releases -----------------------------------------------------------------------------------------------------
+
+/** The newest stable release whose tag is exactly <prefix>X.Y.Z. */
+export function latestStable(releases: GitHubRelease[], prefix: string): GitHubRelease | null {
+  const numbers = (release: GitHubRelease) => release.tag_name.slice(prefix.length).split(".").map(Number);
+  const stable = releases.filter(({ draft, prerelease, tag_name }) =>
+    !draft && !prerelease && tag_name.startsWith(prefix) && /^\d+\.\d+\.\d+$/.test(tag_name.slice(prefix.length)));
+  stable.sort((left, right) => {
+    const [a, b] = [numbers(left), numbers(right)];
+    return b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
+  });
+  return stable[0] ?? null;
+}
+
+async function get(url: string): Promise<Response> {
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  const headers: Record<string, string> = token && url.startsWith("https://api.github.com/") ? { authorization: `Bearer ${token}` } : {};
+  const response = await fetch(url, { headers });
+  if (!response.ok && response.status !== 404) throw new Error(`${url} answered ${response.status} ${response.statusText}`);
+  return response;
+}
+
+async function getText(url: string): Promise<string> {
+  const response = await get(url);
+  if (response.status === 404) throw new Error(`${url} does not exist`);
+  return response.text();
+}
+
+async function fetchReleases(repository: string): Promise<GitHubRelease[]> {
+  const releases: GitHubRelease[] = [];
+  for (let page = 1; ; page++) {
+    const batch = JSON.parse(await getText(`https://api.github.com/repos/${repository}/releases?per_page=100&page=${page}`));
+    releases.push(...batch);
+    if (batch.length < 100) return releases;
+  }
+}
+
+/** The KSA build a release was compiled against, from the pin in the repository at its tag. */
+async function gameVersionAt(repository: string, tag: string): Promise<string> {
+  const pin = await getText(`https://raw.githubusercontent.com/${repository}/${tag}/build/ksa-game-assemblies.env`);
+  const version = /^KSA_GAME_VERSION=(\S+)$/m.exec(pin)?.[1];
+  if (!version) throw new Error(`${tag} has no KSA_GAME_VERSION in build/ksa-game-assemblies.env`);
+  return version;
+}
+
+// --- Media --------------------------------------------------------------------------------------------------------
+
+const git = (...args: string[]): Buffer => execFileSync("git", args, { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+const gitText = (...args: string[]): string => git(...args).toString().trim();
+
+export function webpSize(bytes: Buffer): { width: number; height: number } {
+  if (bytes.toString("latin1", 0, 4) !== "RIFF" || bytes.toString("latin1", 8, 12) !== "WEBP") throw new Error("not a WebP file");
+  const chunk = bytes.toString("latin1", 12, 16);
+  if (chunk === "VP8X") return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 };
+  if (chunk === "VP8 ") return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
+  if (chunk === "VP8L") {
+    const bits = bytes.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+  }
+  throw new Error(`unknown WebP chunk ${chunk}`);
+}
+
+/**
+ * The record of a committed image. Its URL names the commit that last changed the file, so the bytes behind it
+ * never change; a missing, uncommitted or too large file is added to `needs` instead.
+ */
+function readImage(repository: string, path: string, limits: typeof ICON_LIMITS, needs: string[], commits: Set<string>): Image | null {
+  const id = path.slice(path.lastIndexOf("/") + 1, -".webp".length);
+  if (!existsSync(join(ROOT, path))) {
+    needs.push(`\`${path}\` is missing`);
+    return null;
+  }
+  if (gitText("status", "--porcelain", "--", path) !== "") {
+    needs.push(`\`${path}\` is not committed`);
+    return null;
+  }
+  const commit = gitText("log", "-1", "--format=%H", "--", path);
+  const bytes = git("cat-file", "blob", `${commit}:${path}`);
+  const { width, height } = webpSize(bytes);
+  if (Math.min(width, height) < limits.low || Math.max(width, height) > limits.high || bytes.length > limits.bytes) {
+    needs.push(`\`${path}\` is ${width}x${height}, ${bytes.length} bytes; Borea takes ${limits.low} to ${limits.high} pixels a side and ${limits.bytes} bytes`);
+    return null;
+  }
+  commits.add(commit);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  return { id, url: `https://raw.githubusercontent.com/${repository}/${commit}/${path}`, sha256, width, height, size: bytes.length };
+}
+
+// --- Output -------------------------------------------------------------------------------------------------------
+
+/** The links.md section of one mod. `listed` is its listing on the index's main branch, or null. */
+export function renderLinks(data: Data, mod: Mod, release: Release, toml: string, listed: string | null, needs: string[]): string {
+  const lines = [`## ${mod.name}`, ""];
+  if (listed === toml) {
+    lines.push("- **Borea:** listed and up to date, no PR needed");
+  } else if (listed !== null) {
+    const edit = `https://github.com/${data.index_repository}/edit/main/listings/${mod.id}.toml`;
+    lines.push(`- **Borea:** [open the PR that updates ${mod.id}](${edit}), then replace the whole file with [${mod.id}.toml](${mod.id}/${mod.id}.toml)`);
+  } else {
+    const filled = newListingUrl(data.index_repository, mod.id, toml);
+    const empty = newListingUrl(data.index_repository, mod.id, null);
+    lines.push(filled.length <= URL_LIMIT
+      ? `- **Borea:** [open the PR that lists ${mod.id}](${filled}) (if GitHub refuses the long link: [empty file](${empty}), then paste [${mod.id}.toml](${mod.id}/${mod.id}.toml))`
+      : `- **Borea:** [open the PR that lists ${mod.id}](${empty}), then paste [${mod.id}.toml](${mod.id}/${mod.id}.toml)`);
+  }
+  lines.push(
+    `- **Forum:** ${mod.forum_url ? `[thread](${mod.forum_url})` : "no thread yet"}, post: [forum.bbcode](${mod.id}/forum.bbcode)`,
+    `- **Stable release:** [${release.tag}](${release.url})`,
+  );
+  if (needs.length > 0) lines.push("- **Still needed before the PR:**", ...needs.map((need) => `  - ${need}`));
+  return lines.join("\n");
+}
+
+async function main(): Promise<void> {
+  const data: Data = JSON.parse(readFileSync(join(OUT, "mods.json"), "utf8"));
+  const errors = checkData(data);
+  if (errors.length > 0) throw new Error(`mods.json and the repository disagree:\n  ${errors.join("\n  ")}`);
+
+  const releases = await fetchReleases(data.repository);
+  const commits = new Set<string>();
+  const files = new Map<string, string>();
+  const sections: string[] = [];
+
+  for (const mod of data.mods) {
+    const found = latestStable(releases, mod.release_tag_prefix);
+    if (!found) throw new Error(`${mod.id} has no stable release ${mod.release_tag_prefix}X.Y.Z`);
+    const release: Release = {
+      tag: found.tag_name,
+      version: found.tag_name.slice(mod.release_tag_prefix.length),
+      date: found.published_at.slice(0, 10),
+      url: found.html_url,
+      assets: found.assets.map(({ name }) => name),
+      gameVersion: await gameVersionAt(data.repository, found.tag_name),
+    };
+
+    const needs: string[] = [];
+    if (!mod.forum_url) needs.push("a forum thread: post `forum.bbcode`, then set `forum_url` in `mods.json`");
+    if (!release.assets.includes(`${release.tag}.zip`)) needs.push(`a stable release with \`${mod.id}-X.Y.Z.zip\`: ${release.tag} has ${release.assets.filter((name) => name.endsWith(".zip")).join(", ")}`);
+    const media = `mods/${mod.id}/docs/media`;
+    const icon = readImage(data.repository, `${media}/borea_thumbnail.webp`, ICON_LIMITS, needs, commits);
+    const screenshots = Array.from({ length: mod.screenshot_count }, (_, index) =>
+      readImage(data.repository, `${media}/screen${index + 1}.webp`, SCREENSHOT_LIMITS, needs, commits)).filter((image) => image !== null);
+
+    const toml = renderToml(data, mod, release, icon, screenshots);
+    const listing = await get(`https://raw.githubusercontent.com/${data.index_repository}/main/listings/${mod.id}.toml`);
+    const listed = listing.status === 404 ? null : await listing.text();
+    files.set(`${mod.id}/${mod.id}.toml`, toml);
+    files.set(`${mod.id}/forum.bbcode`, renderForumPost(mod, release, screenshots));
+    sections.push(renderLinks(data, mod, release, toml, listed, needs));
+    console.log(`${mod.id} ${release.version}${needs.length > 0 ? `\n  - ${needs.join("\n  - ")}` : ""}`);
+  }
+
+  files.set("links.md", [
+    "# Mod listing links",
+    "Generated by `node mod-listings/generate.ts`; do not edit. [How listings work](../docs/mod-listings.md).",
+    ...sections,
+  ].join("\n\n") + "\n");
+  for (const [path, text] of files) {
+    mkdirSync(join(OUT, path, ".."), { recursive: true });
+    writeFileSync(join(OUT, path), text);
+  }
+
+  const unmerged = [...commits].filter((commit) => gitText("branch", "-r", "--contains", commit, "--list", "origin/main") === "");
+  if (unmerged.length > 0) {
+    console.warn(`\nMedia from ${unmerged.length} commit(s) is not on origin/main yet. Merge it with a merge commit before opening a PR: the image links name those commits.`);
+  }
+}
+
+if (import.meta.main) await main();

@@ -1,0 +1,31 @@
+spec_version = 1
+id = "floaty-mcfloatface"
+type = "mod"
+name = "Floaty McFloatface"
+authors = ["Alex", "aka tomservo"]
+abstract = "A Mk1 pod you can see into, with zero-g toys floating around its cabin"
+description = """
+Build with the Floaty McFloatface Pod, get to space and let go of sardine tins, yarn balls and plushies, Wide Dean included. They float and bounce around the cabin like the plush toy in a real spacecraft.
+
+- Pick what to release and how big it is
+- Set the cabin light and its colour
+- Watch from a cabin camera window
+- Swap the stock Mk1 pod on a craft in flight for a Floaty pod, and back"""
+license = "MIT"
+tags = ["parts", "visual", "zero-g", "cabin"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "floaty-mcfloatface-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/floaty-mcfloatface"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/floaty-mcfloatface"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"

@@ -1,0 +1,24 @@
+spec_version = 1
+id = "magic-legs"
+type = "mod"
+name = "Magic Legs"
+authors = ["Alex", "aka tomservo"]
+abstract = "A mod that makes landing legs survive a soft touchdown"
+description = """
+The stock medium landing leg breaks at walking pace. Magic Legs makes it about five times stronger, and it still snaps off when you slam into the ground.
+
+It works on every craft, including ones you already built, saved or launched. There is nothing to set up, and it does not need StarMap."""
+license = "MIT"
+tags = ["gameplay", "landing", "landing-legs"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "magic-legs-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/magic-legs"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/magic-legs"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"

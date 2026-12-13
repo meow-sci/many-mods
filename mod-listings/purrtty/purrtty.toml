@@ -1,0 +1,31 @@
+spec_version = 1
+id = "purrtty"
+type = "mod"
+name = "purrTTY"
+authors = ["Alex", "aka tomservo"]
+abstract = "An in-game terminal emulator that runs real shell sessions"
+description = """
+Run your own shell inside the game, on Windows, Linux and macOS. The terminal emulation is libghostty-vt, the engine from Ghostty.
+
+- Multiple windows and tabs, with themes and fonts
+- Put terminals in the 3D world, or on the Flat Terminal part
+- A Game Console shell
+- Toggle it with F12, or from Mods > purrTTY"""
+license = "MIT"
+tags = ["user-interface", "tools", "terminal", "shell"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "purrtty-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/purrtty"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/purrtty"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"

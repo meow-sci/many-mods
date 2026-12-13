@@ -59,7 +59,8 @@ dotnet build mods/<id>/<Name>.slnx -c Release                  # one mod
 python3 tools/release/test_release_tools.py                    # release tooling self-checks
 python3 tools/release/validate-stage.py artifacts/stage/<mod> --mod-id <mod> --project mods/<id>/<Entry>.csproj
 python3 tools/release/changelog.py notes --mod-id <id> --version 2.99.0   # preview release notes
+node mod-listings/generate.ts                                  # Borea listings, forum posts and PR links
 ```
 
 Tasks: add a mod → `docs/adding-a-mod.md`; upgrade KSA → `docs/upgrade-ksa/index.md`; releases →
-`docs/releases.md`; layout → `docs/repository-layout.md`.
+`docs/releases.md`; Borea and forum listings → `docs/mod-listings.md`; layout → `docs/repository-layout.md`.

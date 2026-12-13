@@ -1,0 +1,30 @@
+spec_version = 1
+id = "the-dish"
+type = "mod"
+name = "The Dish"
+authors = ["Alex", "aka tomservo"]
+abstract = "The 64 m Parkes radio telescope as a vehicle part"
+description = """
+It is bigger than your rocket. It is bigger than any rocket. There is a 2 m one too, for rockets.
+
+- A real antenna and relay that turns to follow its signal
+- Track, Stow and Manual controls
+- The tower of the big one is a fuel tank: put engines under it and it flies"""
+license = "MIT"
+tags = ["parts", "antenna", "telescope"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "the-dish-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/the-dish"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/the-dish"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"
