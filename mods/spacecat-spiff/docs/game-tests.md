@@ -26,6 +26,8 @@ and the repository's [harness docs](../../../harness/docs/adopting.md).
 | `spiff.undo` | The Back to EVA button. |
 | `spiff.engines` | Ignite / Engines off. |
 | `spiff.assist` | Off, Hold or Upright. |
+| `spiff.flight-computer` | Presses a navball flight-computer button (`type`, `value`; `VehicleReferenceFrame` `EnuBody` is RATE in the surface frame, `FlightComputerAttitudeTrackTarget` `Up` is UP). |
+| `spiff.mark-nose` | Remembers where the nose points over the local horizon; `kitten.noseDriftDeg` is the angle from there since. |
 | `spiff.thugLife` | The Thug Life toggle (`on`, default true) for the flown EVA kitten. |
 | `spiff.mode` | Low level: mode on/off without fitting or stripping parts. |
 | `spiff.tune` | Forces the engine scale of the next fitting (tuning only). |
@@ -44,13 +46,14 @@ Every scenario that needs a free-standing kitten first jumps it off the hatch la
 | `buttons` | Window opens; with a vessel flown both buttons are disabled with "Go on EVA with a kitten to use these."; with the kitten on the hatch ladder they are disabled with "Let go of the ladder first." (optional: the stock EVA does not always leave it on the ladder); off the ladder they are enabled, no hint, no Back to EVA yet. Pictures of both. | ~10 s |
 | `transmogrify` | In-place transmogrify: four nodes in order, tank on Torso, rockets on both feet, engines armed, mode on, vessel gauges (6067), engine scale 1.0-1.1 on Earth (1.03 measured), TWR ~3 full / ~0.6 min, centre of mass above the thrust line. Pictures side, below, close. | ~15 s |
 | `flight` | The owner's goal: climb at 60 % (Upright by default: tilt < 10, rates < 20), hover at 37 % (tilt and rates < 5), a W tap tilts it > 3 deg without tumbling (rates < 90 deg/s) and released it stands back up (tilt and rates < 10 within 3 s), same for A; Hold stops a W tap (rates < 20 deg/s, tilt < 45); Upright again (tilt and rates < 5), throttle down, engines off (foot-rocket thrust < 1 N). Logs telemetry at each stage. | ~50 s |
+| `rate-hold` | The owner's ascent: at full throttle UP, then RATE (drift < 1 deg in 3 s), a W tap pitches it > 5 deg and it stays there (< 1 deg in 3 s), UP at about 100 m/s (tilt < 3), engines off and RATE on the backpack jets; then Luna orbit: jetpack first, Transmogrify, RATE does not spin. Fails with 176 deg drift without `SpiffAeroPatches`. | ~55 s |
 | `load-editor` | Transmogrify in Editor fits the parts and opens the editor on the kitten; buttons say "Leave the editor first."; leaving the editor enters Spacecat Spiff mode with engines armed. | ~15 s |
 | `undo` | Back to EVA strips parts and nodes, EVA gauges return, buttons enabled again; a second Transmogrify works. | ~15 s |
 | `saves` | Save, undo, load: nodes, parts and Spacecat Spiff mode come back (engines disarmed). | ~20 s |
 | `thug-life` | Thug Life on: sliding on, then at rest at (0.251, 0, -0.761), GPU ready, drawn, no render-target mismatch; still on after Transmogrify; off: sliding off, then no pair left. Pictures mid-slide in and out, at rest (front) and in Spacecat Spiff mode. | ~20 s |
 | `render` | Pictures with the window before/after, front/side/below and firing at minimum throttle, to check the tank is invisible and the bells barely show; equipment draws counted (6016 probe skip logged). | ~15 s |
 
-Status on KSA 2026.12.7.6067 (2026-12-11): all nine pass in the game on Earth; `thug-life` also passes with unscience loaded alongside (`--mod spacecat-spiff,unscience`), and each mod's copy draws its own pair on the same kitten. Luna was spot-checked by hand
+Status on KSA 2026.12.7.6067 (2026-12-12): all ten pass in the game on Earth; 2026-12-11: `thug-life` also passes with unscience loaded alongside (`--mod spacecat-spiff,unscience`), and each mod's copy draws its own pair on the same kitten. Luna was spot-checked by hand
 (spawn with `body: Luna`): engine scale 0.41, TWR 0.61-3.04, Upright hover and recovery
 ([measurements](parts-and-tuning.md#measured-in-game-ksa-6067-spiff-pod-at-the-launch-site)). Mods > Spacecat Spiff
 was opened with `ui.pointer`. The harness cannot take a picture while the vehicle editor is open
@@ -62,7 +65,7 @@ was opened with `ui.pointer`. The harness cannot take a picture while the vehicl
 |---|---|
 | `tests/SpacecatSpiff.Tests` | Nodes and their saves ([saves](saves.md)), with real Harmony on a fake KSA. |
 | `tests/SpacecatSpiff.ModeTests` | `SpiffController` queued enable/disable, snapshots, per-kitten isolation, guards, pruning, editor teardown. |
-| `tests/SpacecatSpiff.FlightTests` | Flight, render, flight-computer, control-frame, navball, editor-orientation, RCS-cache and teleport patches with real Harmony; flight-settings save shape. |
+| `tests/SpacecatSpiff.FlightTests` | Flight, render, flight-computer, control-frame, navball, editor-orientation, RCS-cache, teleport and air-torque patches with real Harmony; flight-settings save shape. |
 | `tests/SpacecatSpiff.UpgradeChecks` | Metadata-only checks of the exact KSA seams against the pinned KSA.dll (WARN and pass when it is missing). |
 
 # Not scriptable (check by hand)

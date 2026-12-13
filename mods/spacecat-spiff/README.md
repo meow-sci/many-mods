@@ -14,8 +14,9 @@ ordinary vessel physics, the throttle and WASD. Mod id `spacecat-spiff`; release
    Both buttons only work for the EVA kitten you are flying; a short line under them says why when not.
 3. **Ignite** (or Z), throttle with the Up/Down arrows, steer with **WASD** and roll with **Q/E**. The
    engines gimbal, so the kitten tips and turns like a rocket.
-4. **Stability Assist**: **Hold** (default) keeps the kitten at the tilt you leave it at when you let go of
-   the steering keys, **Upright** stands it back up, **Off** is stock manual flight.
+4. **Stability Assist**: **Upright** (default) stands the kitten back up when you let go of the steering keys,
+   **Hold** keeps it at the tilt you leave it at, **Off** is stock manual flight. The navball's flight-computer
+   buttons work too: for an ascent, press **RATE** and pitch over with short taps of **WASD**.
 5. **Back to EVA** takes the parts off and returns the kitten to walking.
 6. **Thug Life** slides a pair of pixel sunglasses onto the kitten's face (press again to slide them away). It
    works for any flown EVA kitten, transmogrified or not; the glasses are not saved.
@@ -27,6 +28,8 @@ Details and the numbers for other bodies: [docs/parts-and-tuning.md](docs/parts-
 
 ## Good to know
 
+- Air slows a transmogrified kitten down but never turns it, so it keeps pointing where you steer it at any
+  speed. With the stability assist off and no flight-computer mode on, a spin does not fade by itself either.
 - Normal vessel rules apply while transmogrified: collisions, G-loads and structural failure, the vessel
   HUD and Autopilot Settings. Kitten radiation still applies.
 - Saves keep the parts, the nodes and Spacecat Spiff mode (engines disarmed after a load).

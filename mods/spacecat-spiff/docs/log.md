@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12
+* **Update**: RATE / Hold now keeps the tilt: [why it flies stably](parts-and-tuning.md#why-it-flies-stably) and [measured numbers](parts-and-tuning.md#measured-in-game-ksa-6067-spiff-pod-at-the-launch-site) (air no longer turns an enabled kitten), [stability assist](design-ux.md#stability-assist), [patch groups](overview.md#patch-groups), [game tests](game-tests.md) (`rate-hold`, `spiff.flight-computer`, `spiff.mark-nose`). The README named the wrong default assist; it is Upright.
+
 ## 2026-12-11
 * **Update**: [Parts](parts-and-tuning.md#parts-assetsspacecatspiffxml-editor-tag-spacecat-spiff): the foot rockets leave a kitten-sized SRB-style smoke trail (`SpacecatSpiffTrail`).
 * **Update**: Thug Life toggle from `shared/ThugLife`: [design](design-ux.md#thug-life), [overview](overview.md) source map, [game tests](game-tests.md) (`spiff.thugLife`, `thug-life` scenario).

@@ -70,6 +70,11 @@ Configured EVA-mode fixtures also retain upright editor/panning while restoring 
 frame and RCS map. [Mode lifecycle tests](../SpacecatSpiff.ModeTests/README.md) additionally exercise the
 actual production submod's transition/configuration logic.
 
+Aero checks (`AeroFixture.cs`) mirror the 6067 torque sources of `PhysicsStates.ComputeDerivatives`: surface
+loads, thrust and parachutes. An enabled kitten keeps the drag force and the thrust and parachute torques but not
+the air torque; other kittens, vessels and bodies without parts stay stock, also when physics workers step
+them at the same time, after Back to EVA and after unload.
+
 A bounded compatibility experiment found that a Harmony postfix on the closed generic
 `Vehicle.IsFlightComputerDisabled<Enum>` entry point affects normal virtual calls but can be
 bypassed by the emitted nonvirtual call. `AccessTools.MethodDelegate` could not bind this patched

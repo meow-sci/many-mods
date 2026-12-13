@@ -10,8 +10,8 @@ public enum SpiffAssist
 {
     /// <summary>Stock manual control: steering keys deflect the engines, nothing damps rotation.</summary>
     Off,
-    /// <summary>Released keys: the flight computer stops the turn (rate hold in the local horizon frame). The tilt is
-    /// not held, so air on the helmet slowly rocks a hovering kitten (measured: about 15 degrees, 13 s period).</summary>
+    /// <summary>Released keys: the flight computer stops the turn (rate hold in the local horizon frame) and the kitten
+    /// stays at that tilt: nothing else turns it (SpiffAeroPatches).</summary>
     Hold,
     /// <summary>Released keys: the flight computer turns the head back up and holds it there (the default; measured
     /// hover: tilt under 0.5 degrees, rates under 0.1 degrees/s).</summary>
