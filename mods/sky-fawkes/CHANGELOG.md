@@ -2,6 +2,23 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.49.0 (2026-12-13)
+
+Changes since [`sky-fawkes-2.43.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.43.0...sky-fawkes-2.49.0).
+
+### Features
+
+- streamers grow out of the plasma with no visible start (ad15988)
+- the entry glow looks the same from near, medium and far (fcd3ca7)
+
+### Fixes
+
+- no more straight edges in the plasma seen from ahead or from inside the wake (41d7a73)
+
+### Performance
+
+- plasma seen from close by costs up to half as much on the graphics card (d0297b9)
+
 ## 2.43.0 (2026-12-12)
 
 Changes since [`sky-fawkes-2.40.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.40.0...sky-fawkes-2.43.0).
