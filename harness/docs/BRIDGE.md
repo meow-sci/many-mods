@@ -404,8 +404,11 @@ percentile, minimum, maximum) with the cap lifted for the duration. What somethi
 two such measurements with it switched on and off in the same scene. The display's refresh still limits the rate,
 so a cost that fits inside one refresh interval does not show. *Run in the game:* on the macOS port the game stays
 locked to the display (8.3 ms at 120 Hz) with `display.vsync` on or off, and the plasma effect on and off measured
-the same 8.34 ms; there, GPU power is the only measure of a small cost. Whether `display.vsync = false` frees the
-frame rate on Windows and Linux has not been tried.
+the same 8.34 ms; there, GPU power is the only measure of a small cost. On Windows `display.vsync = false` frees
+the frame rate (an RTX 5090 at 1920x1080 in the `low` profile's graphics: 400 to 630 frames a second with the caps
+off), and with vsync on, which every profile sets, the game stays at the display's rate with `uncapped` too: the
+card is then a tenth busy, its clocks hunt, and a GPU zone of the game's profiler reads anything from a fifth to
+twice its time. For GPU timings launch with a profile that sets `display.vsync` to false. Linux has not been tried.
 
 ## Commands from other mods
 
