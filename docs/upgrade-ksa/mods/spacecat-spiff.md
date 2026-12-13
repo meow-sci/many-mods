@@ -1,11 +1,11 @@
 ---
 type: Touchpoint Map
 title: spacecat-spiff game touchpoints
-description: Spacecat Spiff turns an EVA kitten into a small rocket by adding connectors to its backpack, fitting two stock-mesh parts in flight and switching its physics, input, gauges, helm, navball, editor view and placement to vessel behaviour through 13 Harmony patch groups (six transpiled methods, two reverse patches, eight members found by string name); its riskiest seams are the IL-counting transpilers and the save path (serializer override, private Part constructor, stale-connector guard) that keeps saved kittens loading.
+description: Spacecat Spiff turns an EVA kitten into a small rocket by adding connectors to its backpack, fitting two stock-mesh parts in flight and switching its physics, air torque, input, gauges, helm, navball, editor view and placement to vessel behaviour through 14 Harmony patch groups (six transpiled methods, two reverse patches, nine members found by string name); its riskiest seams are the IL-counting transpilers and the save path (serializer override, private Part constructor, stale-connector guard) that keeps saved kittens loading.
 tags: [ksa, upgrade, spacecat-spiff, renderer, viewports, vehicles, parts, flight-computer, iva, crew, eva, editor, camera, celestials, saves, content, gauges, ui, input, lifecycle]
 resource: ../../../mods/spacecat-spiff/
 verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:49Z }
 status: stable
 ---
@@ -22,13 +22,15 @@ the editor views it head-up and teleports place it feet-down. Every change waits
 `Universe.ExecuteNextVehicleSolvers` prefix (`SpiffFrameHook`). The anchors and the mode are saved in KSA's own
 save as a module record with the mod's own key, XML type and payload marker.
 
-Failure modes: `Patcher.Patch` installs `SpiffFrameHook` and then 12 groups in `SpiffPatches.Apply`. Any missing
+Failure modes: `Patcher.Patch` installs `SpiffFrameHook` and then 13 groups in `SpiffPatches.Apply`. Any missing
 target, private name or IL anchor-count mismatch throws, every group rolls back, and startup logs
 `spacecat-spiff: initialization: ...`. No controller or window is created, so the Mods menu item opens nothing and
 `spiff.state` reports `started: false` with the error. The navball group is the only exception: it logs and keeps
 the stock marker. So signature drift fails closed for the whole mod. The Thug Life postfix (shared `ThugLife`) is installed after them and is optional: if it fails, only the Thug Life button disappears. What fails silently is semantic:
 
 * the meaning of `IsKitten` in the solvers;
+* which torque `PhysicsStates.ComputeAerodynamicLoads` adds (RATE tips the kitten over again, or other torque goes
+  missing);
 * where the hook runs in `Program.PrepareFrame`;
 * render submission order (equipment missing, or drawn into the kitten's own reflection probe);
 * the thruster-cache reset after recomputing rocket controls (no RCS authority);
@@ -51,14 +53,14 @@ for p in SpacecatSpiff.Tests SpacecatSpiff.ModeTests SpacecatSpiff.FlightTests S
   dotnet run -c Release --no-build --project mods/spacecat-spiff/tests/$p/$p.csproj; done
 # UpgradeChecks reads the real KSA.dll (KSA_DLL_DIR / KSAFolder) as metadata: private Part constructor chain (5707),
 # DropStaleConnectors call sites (5866), RCS cache reset (5807), GetReferenceWithChildren overloads (5939),
-# IsVisibleInAll delegation (6067), ExecuteNextVehicleSolvers and EVADoor.PerformEvaForSeat. Without KSA.dll it
-# prints WARN and exits 0: read its output, a green exit code alone proves nothing.
+# IsVisibleInAll delegation (6067), ExecuteNextVehicleSolvers, EVADoor.PerformEvaForSeat and the air torque seam
+# (PhysicsStates.ComputeAerodynamicLoads / ComputeDerivatives, 6067). Without KSA.dll it prints WARN and exits 0: read its output, a green exit code alone proves nothing.
 python3 mods/spacecat-spiff/tools/check-stage.py artifacts/stage/spacecat-spiff
 python3 tools/release/validate-stage.py artifacts/stage/spacecat-spiff --mod-id spacecat-spiff --project mods/spacecat-spiff/SpacecatSpiff.csproj
 
 # which coupled game files moved
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
-for f in Universe Program VehicleUpdateState Vehicle KittenEva KittenRenderable GaugeCanvas GaugeComponent \
+for f in Universe Program PhysicsStates Disturbances VehicleUpdateState Vehicle KittenEva KittenRenderable GaugeCanvas GaugeComponent \
          GaugeButtonFlightComputer ThrusterController ThrusterControllerGlobalState FlightComputer NavBallMarkerData \
          OrbitController VehicleEditor VehicleEditingSpace VehicleSaveData SuperMeshRenderSystem PartModelRenderer Part \
          PartInstance EditorSnapshot EditorSnapMath GameSaves VehicleSaves XmlHelper PartTree Tank EVADoor IParentBody \
@@ -79,7 +81,7 @@ C=Content/Core; for f in CorePropulsionAAssets CoreFuelTankAAssets ExhaustAssets
 
 # in game (one game at a time; run for this mod on 6067)
 harness/ksa-agent --mod spacecat-spiff launch --build
-for s in smoke buttons transmogrify flight load-editor undo saves render thug-life; do harness/ksa-agent --mod spacecat-spiff run $s; done
+for s in smoke buttons transmogrify flight rate-hold load-editor undo saves render thug-life; do harness/ksa-agent --mod spacecat-spiff run $s; done
 harness/ksa-agent logs   # want "spacecat-spiff: flight patches applied" and "native flight-computer gauges enabled";
                          # no "spacecat-spiff: initialization:", no "navball thrust-marker correction unavailable"
 ```
@@ -97,6 +99,7 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 | `src/Patches/SpiffFlightPatches.cs:PreparePostfix` | `VehicleUpdateState.PrepareFromVehicle(bool, ManualControlInputs)` postfix: `IsKitten = false` for enabled kittens (`ReadOnlyVehicle is KittenEva`), which selects vessel physics instead of the character servos, locomotion and ground-mode RCS filter. `Remove` waits for `JobSystems.VehicleSolver` and sets `IsKitten = true` again | harmony-postfix | `decomp/KSA/VehicleUpdateState.cs`; `IsKitten` readers `ConstraintSim.cs`, `NarrowPhaseCallbacks.cs`, `PartContactLoad.cs`, `PartFailure.cs`, `PhysicsBubble.cs`, `PoseIntegratorCallbacks.cs` | patch-install / silent-inert (kitten walks instead of flying) | high |
 | `src/Patches/SpiffRcsOrientationPatches.cs:ReplaceManualControlMap` | `ThrusterController.RecomputeDynamicData(ref ThrusterControllerState, ...)` transpiler: exactly one `ldfld ThrusterController.ManualControlMap`, replaced by a call that returns null (geometric mapping) for an enabled kitten's backpack jets | transpiler | `decomp/KSA/ThrusterController.cs`; backpack `RocketThrusterController ControlMap` in `Content/Core/PartGameData.xml` (`KittenBackPackSubPart`) | patch-install | high |
 | `src/Patches/SpiffRcsOrientationPatches.cs:InvalidateCache` | `PartTree.EnsureDerived(DerivedData.RocketControls)`, then `ModuleStateful<ThrusterController, ThrusterControllerState, ThrusterControllerGlobalState, EmptyStruct>.InitializeHotPathList(...).GetMutableGlobalStateForInitialization() = default`. Relies on `RecomputeRocketControls` resetting the state to `ThrusterControllerGlobalState.Zero` (5807), and on a zero `CachedCtrl2Body` failing `IsCtrl2BodyCurrent` | typed-call | `decomp/KSA/PartTree.cs` (`RecomputeRocketControls`, `FlushDirtyDerived`), `decomp/KSA/ThrusterControllerGlobalState.cs`, `decomp/KSA/Rocket.cs` | silent-inert (no RCS authority after enable or disable) | high |
+| `src/Patches/SpiffAeroPatches.cs` | static `PhysicsStates.ComputeDerivatives(..., PartTree? parts)` prefix (the static overload, found by name; binds `parts`, reads `PartTree.OwningVehicle`) marks an enabled kitten for this worker thread; private static `PhysicsStates.ComputeAerodynamicLoads(..., ref Disturbances disturbances, ...)` prefix + postfix by string take back the `TorqueBody` it added (`Disturbances.AddPureTorqueBody`). `ForceBody` (drag) stays. The `ComputeDrag` fallback, used only when the part tree has no surface flow, is not covered | reflection-string | `decomp/KSA/PhysicsStates.cs` (`ComputeDerivatives`, `ComputeAerodynamicLoads`), `decomp/KSA/Disturbances.cs` | patch-install / silent-inert (RATE swings away, UP tumbles near 100 m/s: scenario `rate-hold`) | high |
 
 ## Flight computer, helm and navball
 
@@ -206,22 +209,22 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 |---|---|---|---|---|---|
 | `src/Mod.cs` | StarMap `[StarMapMod]`, `IModMenuService` constructor injection; `[StarMapAllModsLoaded]` (controller, `Patcher.Patch` under Harmony id `MeowSci.SpacecatSpiff`, then `AddModMenuItem("Spacecat Spiff", toggle)`), `[StarMapAfterOnFrame]` controller `Update`, `[StarMapAfterGui]` window, `[StarMapUnload]` (menu item, controller, unpatch) | lifecycle | `repos/starmap` `StarMap.API` (`OnGuiAttributes.cs`, `Services/IModMenuService.cs`) | silent-inert | medium |
 | `src/Mod.cs:OnAfterFrame` → `SpiffController.Update` | StarMap runs `[StarMapAfterOnFrame]` as a postfix on the private `Program.OnFrame(double, double)`, every frame whether the UI is shown or not (it was `[StarMapBeforeGui]`, a prefix on `Program.OnDrawUiFrame`, which stops while the UI is hidden). Drives the stability assist, load restore, post-editor enable and pruning | lifecycle | `repos/starmap/StarMap.Core/ModRepository/RuntimeMod.cs`, `decomp/KSA/Program.cs` (`OnFrame`) | silent-inert | medium |
-| `src/Patcher.cs`, `src/Patches/SpiffPatches.cs` | Harmony 2 `Patch` / `Unpatch` / `CreateReversePatcher`; install order frame hook → connector → editor → flight (+ render) → flight computer → control frame → navball → editor orientation → RCS → teleport; any throw rolls back all of them; unload keeps the connector, editor and flight hooks if `SpiffConnectorUnload` cannot convert the links | lifecycle | `Directory.Packages.props` (Lib.Harmony) | patch-install | low |
+| `src/Patcher.cs`, `src/Patches/SpiffPatches.cs` | Harmony 2 `Patch` / `Unpatch` / `CreateReversePatcher`; install order frame hook → connector → editor → flight (+ render) → flight computer → control frame → navball → air → editor orientation → RCS → teleport; any throw rolls back all of them; unload keeps the connector, editor and flight hooks if `SpiffConnectorUnload` cannot convert the links | lifecycle | `Directory.Packages.props` (Lib.Harmony) | patch-install | low |
 | `src/SpiffController.cs:Dispose` | waits for `JobSystems.VehicleSolver` and `ClothSolvers` outside the frame hook, ends a kitten edit, restores EVA settings and the RCS cache | lifecycle | `decomp/KSA/JobSystems.cs`, `decomp/KSA/Program.cs` | crash (worker race on unload) | medium |
 | `src/Core/VehicleProvider.cs`, `SpiffController.cs:Update` | `Universe.CurrentSystem?.All.UnsafeAsList()`, `Vehicle.IsDebris`, `IsDisposed`; a null `CurrentSystem` clears pending work (the mod's own copy, not shared) | typed-call | `decomp/KSA/Universe.cs`, `decomp/KSA/CelestialSystem.cs` | silent-inert | low |
-| `src/Game/AgentCommands.cs` | `[AgentCommand]` harness bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped; never called without the harness): `spiff.state/window/eva/transmogrify/load-editor/undo/engines/assist/mode/tune/thugLife`; `Universe.CurrentSystem.Get(id)`, `Program.ControlledVehicle`, `Vehicle.Situation`, `ModLibrary.Get<PartTemplate>`; `spiff.state` diagnostics read `Part.PositionVehicleAsmb`/`Asmb2VehicleAsmb`/`ComputeBoundingBoxVehicleAsmb()`, `RocketNozzle.LocationAsmb`/`ExhaustDirectionAsmb` and `RocketNozzleState`, `Tank` volumes and `PartTree.Moles.States`, and public `FlightComputer` fields (`VehicleConfig.Gimbals`, `ActiveControlSystem`, error angles and rates, `TvcTorqueAuthority`, `RcsTorqueAuthority`, `SteeringInterval`) | lifecycle | `harness/docs/BRIDGE.md` | silent-inert | low |
+| `src/Game/AgentCommands.cs` | `[AgentCommand]` harness bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped; never called without the harness): `spiff.state/window/eva/transmogrify/load-editor/undo/engines/assist/flight-computer/mark-nose/mode/tune/thugLife`; `Universe.CurrentSystem.Get(id)`, `Program.ControlledVehicle`, `Vehicle.Situation`, `ModLibrary.Get<PartTemplate>`; `spiff.state` diagnostics read `Part.PositionVehicleAsmb`/`Asmb2VehicleAsmb`/`ComputeBoundingBoxVehicleAsmb()`, `RocketNozzle.LocationAsmb`/`ExhaustDirectionAsmb` and `RocketNozzleState`, `Tank` volumes and `PartTree.Moles.States`, and public `FlightComputer` fields (`VehicleConfig.Gimbals`, `ActiveControlSystem`, error angles and rates, `TvcTorqueAuthority`, `RcsTorqueAuthority`, `SteeringInterval`) | lifecycle | `harness/docs/BRIDGE.md` | silent-inert | low |
 
 # Watch signals
 
 * Changelog keywords: EVA, kitten, jetpack, backpack, locomotion, character physics, `IsKitten`, vehicle solver,
-  worker, `PrepareFrame`, flight computer, attitude hold, rate hold, helm, control part, navball, thrust marker,
+  worker, `PrepareFrame`, aerodynamics, drag, surface loads, air torque, flight computer, attitude hold, rate hold, helm, control part, navball, thrust marker,
   RCS, thruster map, control map, gauges, gauge visibility, EVA context, gauge buttons, engine ignite, teleport,
   surface placement, editor (existing vehicle, kitten, duplicate, new vehicle, focus, camera, scroll, pan),
   reflection probe, render data, part batch, save, serializer, `PartInstance`, connectors, stale connectors,
   `Part` constructor, editor snapshot, CorePropulsionA, VTR-10, compact engine, CoreFuelTankA, radial tank,
   MMH/NTO, reactions, exhaust, engine sound, ConsoleStyle, menus.
 * Decomp: `KSA/Universe.cs` (`ExecuteNextVehicleSolvers`), `Program.cs` (`PrepareFrame` order, per-viewport render
-  data, `RenderEditor`, `EditorFlag`, `DrawUI`), `VehicleUpdateState.cs` and the `IsKitten` readers, `Vehicle.cs`
+  data, `RenderEditor`, `EditorFlag`, `DrawUI`), `PhysicsStates.cs`, `VehicleUpdateState.cs` and the `IsKitten` readers, `Vehicle.cs`
   (`OnKey`, `ProcessInput`, `Helm2Body`, `UpdateNavBallMarkers`, `UpdateRenderData`, `IsFlightComputerDisabled`,
   `TeleportToLocation`, `GetInitialKinematicStateForLocation`, `SetEnum`), `KittenEva.cs`, `KittenRenderable.cs`,
   `FlightComputer.cs` (`CopyFrom`), `ThrusterController*.cs`, `PartTree.cs` (`RecomputeRocketControls`,
@@ -238,8 +241,8 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 
 Scenarios are in `mods/spacecat-spiff/tests/game/scenarios/`; the bridge commands are `spiff.*`
 (`src/Game/AgentCommands.cs`). The harness layer (`mods/spacecat-spiff/ksa-agent.json`) turns on
-`graphics.vesselCubemapReflections` and adds the `spiff-pod` test design. **None of these has been run on 6067
-yet**: the mod has not been loaded in the game.
+`graphics.vesselCubemapReflections` and adds the `spiff-pod` test design. Results on 6067 are
+at the end of this list.
 
 * **Startup and patch install** — **smoke**: started without error, `patchesReady`, `frameHook`, both parts loaded.
   The log lines themselves are read by hand (`harness/ksa-agent logs`).
@@ -251,6 +254,8 @@ yet**: the mod has not been loaded in the game.
 * **Flies and stays controllable**: climb, hover, pitch and yaw under the Upright assist (stands back up), Hold stops a turn
   (exercises `IsKitten`, the reverse-patched input, the helm frame, RCS mapping and the flight computer) —
   **flight**.
+* **RATE holds in air**: after UP at full throttle, after a W tap, with the engines off, and after a jetpack flight —
+  **rate-hold**.
 * **Transmogrify in Editor**: the editor opens on the kitten with the tagged parts; leaving it enters Spacecat Spiff mode
   with the engines armed — **load-editor**. Head-up view and scroll pan, the root guards
   (select, delete, duplicate, focus) and the editor body render are only seen in its pictures.
@@ -261,7 +266,7 @@ yet**: the mod has not been loaded in the game.
 * **Thug Life**: the glasses slide on from off-screen, rest at the unscience pose, are drawn with no render-target
   mismatch, stay on through Transmogrify and slide away — **thug-life** (pictures). Also run with unscience
   loaded: both copies draw their own pair.
-* All of the above passed in the game on 6067 (2026-12-11); Luna was spot-checked by hand. The harness cannot
+* All of the above passed in the game on 6067 (2026-12-11, again with **rate-hold** 2026-12-12); Luna was spot-checked by hand. The harness cannot
   picture the open editor.
 * No scenario: the navball thrust marker, feet-down `TeleportToLocation`, editor copy (`Part(Part, Part)`)
   of an equipped kitten, and unload conversion of anchor links.

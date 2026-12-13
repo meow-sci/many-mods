@@ -1,0 +1,479 @@
+{
+  "name": "rate-hold",
+  "description": "RATE holds the direction the player steered to (the owner's ascent): full throttle under UP, RATE keeps the nose within 1 degree over 3 s of climb; a short W tap pitches it over by more than 5 degrees and the new angle stays within 1 degree for 3 s; UP at about 100 m/s stands it up (tilt under 3); with the engines off RATE holds on the backpack jets. Then a kitten that used its jetpack in Luna orbit before Transmogrify: RATE does not spin it (rates under 1 deg/s). About 65 s.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": true
+      }
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 1.0
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.flight-computer",
+      "params": {
+        "type": "FlightComputerAttitudeTrackTarget",
+        "value": "Up"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "log": "RATE at full throttle: the nose stays where UP left it."
+    },
+    {
+      "call": "spiff.flight-computer",
+      "params": {
+        "type": "VehicleReferenceFrame",
+        "value": "EnuBody"
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "spiff.mark-nose"
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "rate"
+    },
+    {
+      "log": "rate: drift ${rate.kitten.noseDriftDeg} deg; nose ${rate.kitten.noseEnu}; ${rate.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "rate.kitten.trackTarget",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "rate.kitten.attitudeMode",
+        "equals": "Auto"
+      }
+    },
+    {
+      "expect": {
+        "path": "rate.kitten.noseDriftDeg",
+        "max": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "rate.kitten.telemetry.maxRateDeg",
+        "max": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "rate.kitten.telemetry.tiltDeg",
+        "max": 3
+      }
+    },
+    {
+      "log": "Pitch over with a short W tap, as in an ascent: the new angle stays."
+    },
+    {
+      "call": "spiff.mark-nose"
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "Forward",
+        "state": "tap",
+        "frames": 20
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "pitched"
+    },
+    {
+      "log": "pitched: drift ${pitched.kitten.noseDriftDeg} deg; nose ${pitched.kitten.noseEnu}; ${pitched.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "pitched.kitten.noseDriftDeg",
+        "min": 5,
+        "max": 60
+      }
+    },
+    {
+      "call": "spiff.mark-nose"
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "pitchheld"
+    },
+    {
+      "log": "pitchheld: drift ${pitchheld.kitten.noseDriftDeg} deg; nose ${pitchheld.kitten.noseEnu}; ${pitchheld.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "pitchheld.kitten.noseDriftDeg",
+        "max": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "pitchheld.kitten.telemetry.maxRateDeg",
+        "max": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "pitchheld.kitten.telemetry.liveThrustN",
+        "min": 1000
+      }
+    },
+    {
+      "expect": {
+        "path": "pitchheld.kitten.telemetry.radarAltitude",
+        "min": 300
+      }
+    },
+    {
+      "shot": "pitch-held",
+      "ui": true
+    },
+    {
+      "log": "UP at about 100 m/s still stands it up, on the engines."
+    },
+    {
+      "call": "spiff.flight-computer",
+      "params": {
+        "type": "FlightComputerAttitudeTrackTarget",
+        "value": "Up"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "spiff.state",
+      "save": "up"
+    },
+    {
+      "log": "up: drift ${up.kitten.noseDriftDeg} deg; nose ${up.kitten.noseEnu}; ${up.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "up.kitten.telemetry.tiltDeg",
+        "max": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "up.kitten.telemetry.maxRateDeg",
+        "max": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "up.kitten.telemetry.liveThrustN",
+        "min": 1000
+      }
+    },
+    {
+      "log": "Engines off: RATE holds on the backpack jets."
+    },
+    {
+      "call": "spiff.flight-computer",
+      "params": {
+        "type": "VehicleReferenceFrame",
+        "value": "EnuBody"
+      }
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.mark-nose"
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "spiff.state",
+      "save": "coast"
+    },
+    {
+      "log": "coast: drift ${coast.kitten.noseDriftDeg} deg; nose ${coast.kitten.noseEnu}; ${coast.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "coast.kitten.noseDriftDeg",
+        "max": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "coast.kitten.telemetry.maxRateDeg",
+        "max": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "coast.kitten.telemetry.liveThrustN",
+        "max": 1
+      }
+    },
+    {
+      "log": "A jetpack flight before Transmogrify (Luna orbit) leaves facing angles in the flight computer: RATE must not turn them into a spin."
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "spiff-pod",
+        "id": "SpiffPod",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    },
+    {
+      "call": "spiff.eva",
+      "params": {
+        "vehicle": "SpiffPod"
+      },
+      "save": "eva"
+    },
+    {
+      "expect": {
+        "path": "eva.queued",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateUp",
+        "state": "tap",
+        "frames": 3
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "eva2"
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "${eva2.kitten.id}",
+        "body": "Luna",
+        "periapsisAltitude": 100000
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateForward",
+        "state": "tap",
+        "frames": 60
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "action": "TranslateForward",
+        "state": "tap",
+        "frames": 10
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.state",
+      "save": "jetpack"
+    },
+    {
+      "log": "jetpack target: ${jetpack.kitten.customTargetDeg}"
+    },
+    {
+      "expect": {
+        "path": "jetpack.kitten.trackTarget",
+        "equals": "Custom"
+      }
+    },
+    {
+      "call": "spiff.transmogrify"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": true
+      }
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 0.5
+      }
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "spiff.flight-computer",
+      "params": {
+        "type": "VehicleReferenceFrame",
+        "value": "EnuBody"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "spiff.mark-nose"
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "spiff.state",
+      "save": "orbit"
+    },
+    {
+      "log": "orbit: drift ${orbit.kitten.noseDriftDeg} deg; nose ${orbit.kitten.noseEnu}; ${orbit.kitten.telemetry}"
+    },
+    {
+      "expect": {
+        "path": "orbit.kitten.noseDriftDeg",
+        "max": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "orbit.kitten.telemetry.maxRateDeg",
+        "max": 1
+      }
+    },
+    {
+      "call": "spiff.engines",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpiffPod"
+      }
+    }
+  ]
+}

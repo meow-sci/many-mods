@@ -199,6 +199,48 @@ internal static class AgentCommands
         return State();
     }
 
+    private static Brutal.Numerics.double3? _markedNose;
+
+    [AgentCommand("spiff.flight-computer",
+        Summary = "Presses one of the navball's flight-computer buttons for the flown kitten (Vehicle.SetEnum, the call the stock gauge button makes), at the next physics step. Returns spiff.state.",
+        Params = ["type:string! - FlightComputerAttitudeMode, VehicleReferenceFrame (the RATE buttons: EclBody STAR, EnuBody SURF, Lvlh ORBT, VlfBody OVEL) or FlightComputerAttitudeTrackTarget", "value:string! - the enum value, e.g. EnuBody or Up"])]
+    internal static string FlightComputerButton(string parameters)
+    {
+        var args = Parse(parameters);
+        var kitten = Program.ControlledVehicle as KittenEva ?? throw new InvalidOperationException("Fly an EVA kitten first.");
+        string type = args["type"]?.GetValue<string>() ?? throw new ArgumentException("type is required");
+        string value = args["value"]?.GetValue<string>() ?? throw new ArgumentException("value is required");
+        Enum button = type switch
+        {
+            nameof(FlightComputerAttitudeMode) => Enum.Parse<FlightComputerAttitudeMode>(value),
+            nameof(VehicleReferenceFrame) => Enum.Parse<VehicleReferenceFrame>(value),
+            nameof(FlightComputerAttitudeTrackTarget) => Enum.Parse<FlightComputerAttitudeTrackTarget>(value),
+            _ => throw new ArgumentException($"unknown button type '{type}'"),
+        };
+        SpiffFrameHook.Enqueue(() => { if (!kitten.IsDisposed) kitten.SetEnum(button); });
+        return State();
+    }
+
+    [AgentCommand("spiff.mark-nose",
+        Summary = "Remembers where the flown kitten's nose (head) points over the local horizon; kitten.noseDriftDeg in spiff.state is the angle from there since. Returns spiff.state.")]
+    internal static string MarkNose()
+    {
+        var kitten = Program.ControlledVehicle as KittenEva ?? throw new InvalidOperationException("Fly an EVA kitten first.");
+        _markedNose = NoseEnu(kitten);
+        return State();
+    }
+
+    /// <summary>The kitten's nose (head) in local east, north, up.</summary>
+    private static Brutal.Numerics.double3? NoseEnu(KittenEva kitten) => kitten.GetEnu2Cce() is { } enu2Cce
+        ? new Brutal.Numerics.double3(0, 0, -1).Transform(kitten.Body2Cce).Transform(enu2Cce.Inverse())
+        : null;
+
+    private static JsonNode? NoseDrift(KittenEva kitten)
+    {
+        if (_markedNose is not { } marked || NoseEnu(kitten) is not { } nose) return null;
+        return Math.Round(Math.Acos(Math.Clamp(Brutal.Numerics.double3.Dot(marked, nose), -1, 1)) * 180 / Math.PI, 3);
+    }
+
     [AgentCommand("spiff.mode",
         Summary = "Low-level: switches the flown kitten into or out of Spacecat Spiff mode without fitting or removing parts. Returns spiff.state.",
         Params = ["spiff:bool - true for Spacecat Spiff mode, false for EVA"])]
@@ -247,6 +289,9 @@ internal static class AgentCommands
             ["attitudeMode"] = kitten.FlightComputer.AttitudeMode.ToString(),
             ["attitudeFrame"] = kitten.FlightComputer.AttitudeFrame.ToString(),
             ["trackTarget"] = kitten.FlightComputer.AttitudeTrackTarget.ToString(),
+            ["customTargetDeg"] = Vector(kitten.FlightComputer.CustomAttitudeTarget * (180 / Math.PI)),
+            ["noseEnu"] = NoseEnu(kitten) is { } nose ? Vector(nose) : null,
+            ["noseDriftDeg"] = NoseDrift(kitten),
             ["situation"] = kitten.Situation.ToString(),
             // KSA 6067 moved the EVA/Vehicle gauge switch into GaugeCanvas.IsVisibleInAll (SpiffFlightComputerPatches):
             // a Spacecat Spiff answers like a vessel while it is the controlled vehicle.

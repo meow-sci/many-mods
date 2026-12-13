@@ -44,13 +44,15 @@ input, the flight computer, the vessel HUD) instead of a walking character. Play
 * **Flight** (`SpiffFlightPatches`, `SpiffRenderPatches`): enabled kittens are prepared as vessels (`IsKitten` false
   in the worker snapshot) and take vessel input; equipment is drawn before the part batch upload, skipping the
   kitten's own reflection probe (KSA 6016).
+* **Air** (`SpiffAeroPatches`): air drag slows an enabled kitten but does not turn it, so RATE holds and Upright works at
+  speed ([why](parts-and-tuning.md#why-it-flies-stably)).
 * **Flight computer and orientation** (`SpiffFlightComputerPatches`, `SpiffControlFramePatches`, `SpiffNavballPatches`,
   `SpiffRcsOrientationPatches`, `SpiffTeleportPatches`): vessel gauges (`GaugeCanvas.IsVisibleInAll` since 6067),
   a head-up control frame, the navball thrust marker, backpack RCS remapped to that frame, head-up surface teleport.
 * **Editor** (`SpiffEditorPatches`, `SpiffEditorOrientationPatches`): the kitten is drawn and protected in the vehicle
   editor (no delete, grab, copy or re-root), upright camera.
 
-Hooks for editing act on *configured* kittens; physics, input, HUD, control frame, navball and RCS hooks act on
+Hooks for editing act on *configured* kittens; physics, air, input, HUD, control frame, navball and RCS hooks act on
 *enabled* kittens only. Every exact game target is in the
 [touchpoint map](../../../docs/upgrade-ksa/mods/spacecat-spiff.md).
 

@@ -78,8 +78,9 @@ frame hook because the physics worker copies the flight computer back after each
 * **Upright** (default): `TrackTarget(Up)` in the local horizon frame (`EnuBody`). Released keys stand the kitten
   back up. Measured on Earth: hover tilt under 0.5 deg and rates under 0.2 deg/s; a 0.67 s W or A tap tilts it about
   26 deg at about 50 deg/s and it is back within 3 deg and under 1.5 deg/s 3 s later.
-* **Hold**: `RateHold(EnuBody)`. Released keys stop the turn; the tilt is not held, so air on the helmet slowly
-  rocks a hovering kitten (about 15 deg, 13 s period) and a tilted kitten drifts.
+* **Hold**: `RateHold(EnuBody)`, the same as the navball's RATE button. Released keys stop the turn and the kitten
+  stays at that tilt. RATE only damps rotation, it does not remember an angle; it holds because air does not turn the
+  kitten ([why](parts-and-tuning.md#why-it-flies-stably)). Measured: under 0.02 deg drift in 3 s at full throttle.
 * **Off**: Manual, stock behaviour.
 
 The choice is per session, not saved.

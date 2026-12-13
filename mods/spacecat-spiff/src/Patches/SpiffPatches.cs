@@ -18,6 +18,7 @@ public static class SpiffPatches
             SpiffFlightComputerPatches.Apply(harmony);
             SpiffControlFramePatches.Apply(harmony);
             SpiffNavballPatches.Apply(harmony);
+            SpiffAeroPatches.Apply(harmony);
             SpiffEditorOrientationPatches.Apply(harmony);
             SpiffRcsOrientationPatches.Apply(harmony);
             SpiffTeleportPatches.Apply(harmony);
@@ -36,6 +37,7 @@ public static class SpiffPatches
         RemoveSafely(() => SpiffTeleportPatches.Remove(harmony));
         RemoveSafely(() => SpiffRcsOrientationPatches.Remove(harmony));
         RemoveSafely(() => SpiffEditorOrientationPatches.Remove(harmony));
+        RemoveSafely(() => SpiffAeroPatches.Remove(harmony));
         RemoveSafely(() => SpiffNavballPatches.Remove(harmony));
         RemoveSafely(() => SpiffControlFramePatches.Remove(harmony));
         RemoveSafely(() => SpiffFlightComputerPatches.Remove(harmony));

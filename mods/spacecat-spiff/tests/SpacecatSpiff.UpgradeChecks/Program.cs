@@ -25,7 +25,8 @@ internal static class Program
         Serializer(probe);
         Gauges(probe);
         FrameHookAndEva(probe);
-        Console.WriteLine("PASS: Spacecat Spiff seams on the real KSA.dll: Part constructor chain (5707), stale-connector drop (5866), RCS cache reset (5807), part serializer overloads (5939), gauge context (6067), vehicle-solver step and EVA door");
+        AirTorque(probe);
+        Console.WriteLine("PASS: Spacecat Spiff seams on the real KSA.dll: Part constructor chain (5707), stale-connector drop (5866), RCS cache reset (5807), part serializer overloads (5939), gauge context (6067), vehicle-solver step and EVA door, air torque (6067)");
         return 0;
     }
 
@@ -116,6 +117,23 @@ internal static class Program
             "Universe.ExecuteNextVehicleSolvers exists once (SpiffFrameHook's prefix target)");
         Require(probe.ParameterTypes("KSA.EVADoor", "PerformEvaForSeat").Single().SequenceEqual(["KSA.Vehicle", "KSA.IVASeat"]),
             "EVADoor.PerformEvaForSeat(Vehicle, IVASeat) exists once (spiff.eva)");
+    }
+
+    // SpiffAeroPatches takes the torque ComputeAerodynamicLoads adds back out, for the vehicle whose part tree the static
+    // ComputeDerivatives was given. New callers or another torque source in there would change who or what it cancels.
+    private static void AirTorque(KsaAssemblyProbe probe)
+    {
+        Require(probe.ParameterTypes("KSA.PhysicsStates", "ComputeAerodynamicLoads").Count == 1
+                && probe.ParameterTypes("KSA.PhysicsStates", "ComputeAerodynamicLoads").Single().Contains("KSA.Disturbances&")
+                && probe.ParameterNames("KSA.PhysicsStates", "ComputeAerodynamicLoads").Single().Contains("disturbances"),
+            "PhysicsStates.ComputeAerodynamicLoads(..., ref Disturbances disturbances, ...) exists once");
+        Require(probe.MethodsCalling("KSA.PhysicsStates", "KSA.PhysicsStates::ComputeAerodynamicLoads").SequenceEqual(["ComputeDerivatives"]),
+            "only ComputeDerivatives computes aerodynamic loads");
+        Require(probe.ParameterTypes("KSA.PhysicsStates", "ComputeDerivatives").Count == 2
+                && probe.ParameterNames("KSA.PhysicsStates", "ComputeDerivatives").All(names => names.Last() == "parts"),
+            "ComputeDerivatives has an instance and a static overload that end in the part tree");
+        Require(probe.CallsOf("KSA.PhysicsStates", "ComputeAerodynamicLoads").Single().Count(c => c == "KSA.Disturbances::AddPureTorqueBody") == 1,
+            "the air's torque is added once, apart from its force");
     }
 
     private static void Require(bool condition, string message)

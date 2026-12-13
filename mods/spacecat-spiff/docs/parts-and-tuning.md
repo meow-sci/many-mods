@@ -80,8 +80,14 @@ the real mass, thrust and TWR, and `transmogrify.json` checks them in game.
   read the vehicle configuration, so Ignite and Engines off re-read it.
 * **Damping comes from the assist**: the flight computer stays in Auto and tracks Up (default) or holds the rate;
   see [stability assist](design-ux.md#stability-assist). The gimbal angle sets the authority and the stick feel.
-* **Aerodynamics** at kitten speeds are small; flying head-first, a heavier head end (a second tank on Neck)
-  moves the centre of mass forward of the centre of pressure and is the aero-stability knob.
+* **Air slows an enabled kitten down but does not turn it** (`SpiffAeroPatches`). In stock aerodynamics the drag acts
+  on the helmet, well above the tank and the centre of mass, so a climbing kitten is an arrow flying feathers first.
+  That torque grows with the square of the speed and the gimbals' does not. With it, RATE (which only damps rotation)
+  swung 60 deg in 3.5 s and 176 deg in 5.2 s at 45 % throttle, and Upright lost the kitten at about 100 m/s at full
+  throttle. Holding the angle with the flight computer instead was tried and was not enough: a W tap at speed still
+  flipped the kitten with the gimbals at their stop. The drag force stays stock. The cost: the air's spin damping goes
+  too, so in Manual with the engines off a spin does not fade; in Auto the backpack jets stop it. Wings or fins added
+  to the kitten do not steer it either.
 * Gimbals count only while their engine is active; with the engines off there is RCS only.
 
 # Tuning knobs
@@ -113,7 +119,10 @@ the real mass, thrust and TWR, and `transmogrify.json` checks them in game.
 | W or A tapped 0.67 s (Upright) | about 26 deg at 44 to 51 deg/s peak; under 3.3 deg and 1.3 deg/s 3 s later | 7 to 8 deg at 14 deg/s; back in 1.2 s |
 | W held 2 s (Upright) | 85 deg at 136 deg/s peak, 16.5 m/s sideways; back under 2 deg in 6 s | - |
 | Ignition from a 14 to 27 deg lean | upright within about 1 s (peak 45 to 99 deg/s) | upright within 1 s |
-| Hold assist hover | rocks about +-15 deg, 13 s period (air on the helmet; no tumble) | - |
+| RATE (Hold), full throttle climb to about 115 m/s | 0.02 deg drift in 3 s; after a W tap to 29 deg, 0.02 deg in 3 s | - |
+| RATE, engines off (backpack jets) | 0.02 to 0.3 deg drift in 2 s | - |
+| RATE in orbit after using the jetpack | - | under 0.1 deg drift, no spin |
+| Upright, full throttle climb | tilt under 0.5 deg to 114 m/s | - |
 
 Gimbal stays at +-4 deg: Upright recovers from a 2 s full stick input, and a larger angle would only make the
 stick touchier.
