@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 * **Create**: [Mod listings](mod-listings.md): the `mod-listings/` folder, its generator and the media convention (`borea_thumbnail.webp`, `screen<N>.webp`) and the notes and examples it was built from (`mod-listings/reference/`).
+* **Update**: [Agent maintenance duties](agent-maintenance.md), [Releases](releases.md), the [KSA upgrade procedure](upgrade-ksa/procedure.md) and `AGENTS.md` article 11 say when a change or release must update a mod's listing.
 * **Update**: [Repository layout](repository-layout.md), [CI workflows](ci-workflows.md) and [Adding a mod](adding-a-mod.md): a mod's installed folder, `ModId`, `mod.toml` name and ZIP are always its lowercase mod id; Blasto and purrTTY no longer differ.
 
 ## 2026-12-12

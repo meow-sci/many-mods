@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { checkData, latestStable, newListingUrl, renderLinks, renderToml, toBbcode, webpSize, type Data, type Release } from "./generate.ts";
+import { checkData, latestStable, newListingUrl, renderLinks, renderToml, renderUnreleased, toBbcode, webpSize, type Data, type Release } from "./generate.ts";
 
 const data: Data = JSON.parse(readFileSync(join(import.meta.dirname, "mods.json"), "utf8"));
 const mod = data.mods.find(({ id }) => id === "influenced")!;
@@ -48,6 +48,9 @@ test("renderLinks picks new, edit or nothing from the index", () => {
   assert.match(renderLinks(data, mod, release, "new", "old", []), /\/edit\/main\/listings\/influenced\.toml/);
   assert.match(renderLinks(data, mod, release, "new", "new", []), /no PR needed/);
 });
+
+test("a mod without a stable release is listed as waiting for one", () =>
+  assert.match(renderUnreleased(mod), /## Influenced[^]*a first stable release, `influenced-X\.Y\.Z`/));
 
 test("webpSize reads a real screenshot", () =>
   assert.deepEqual(webpSize(readFileSync(join(import.meta.dirname, "../mods/influenced/docs/media/screen1.webp"))), { width: 1920, height: 1080 }));

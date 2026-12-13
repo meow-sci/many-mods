@@ -41,6 +41,11 @@ libghostty-vt libraries for every platform, built by `.github/workflows/libghost
 [natives/fontstack/README.md](../natives/fontstack/README.md)). They are not mods, are never cleaned
 up, and a published one is never replaced; mods download and checksum them at build time.
 
+## Listings
+
+A release reaches Borea by itself once the mod is listed there. What the listing and the forum post say comes from
+`mod-listings/`; which releases need an update there is in [Mod listings](mod-listings.md#keeping-it-current).
+
 ## What triggers a mod's workflow
 
 Changes under `mods/<mod-id>/` (except its `docs/`), the shared build layer (`build/`, root

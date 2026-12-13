@@ -6,6 +6,13 @@ tags: [releases, borea, forum, listings]
 resource: ../mod-listings/generate.ts
 generated: { by: claude-code/opus-5.5, at: 2026-12-13T14:30:00Z }
 status: stable
+sources:
+  - id: notes
+    resource: ../mod-listings/reference/notes.md
+    title: How to release mods on Borea for KSA (Alex's notes)
+  - id: index-contributing
+    resource: https://github.com/KSAModding/content-index/blob/main/CONTRIBUTING.md
+    title: content-index contributing guide
 ---
 
 # What it is
@@ -27,6 +34,23 @@ node --test mod-listings/generate.test.ts
 ```
 
 Never edit a generated file: change `mods.json` or the media and run the generator again.
+
+# Keeping it current
+
+| When | Do |
+|---|---|
+| A new mod | Add its entry to `mods.json` ([Adding a mod](adding-a-mod.md)); run the generator now, which names what is missing, and again after the first stable release, which writes its files |
+| What a mod does, its display name or its tags change | Update `abstract`, `description`, `name` or `tags` in the same change, and run the generator. `name` equals the workflow's `title` |
+| Screenshots or the thumbnail change | Follow [Media](#media), set `screenshot_count`, commit the media, then run the generator and commit its output |
+| `StarMap.API` moves in `Directory.Packages.props` | Set `loader_min` of every mod with a loader to that version |
+| A KSA upgrade | After the upgraded mods' stable releases, run the generator: `game_min` rises, and each listing needs an update PR, because the index stamps later releases with the listing's `game_min`[^index-contributing] |
+| Any other stable release | Nothing for Borea. Run the generator when the forum post should show the new version |
+| A new forum thread | Set `forum_url`, run the generator |
+| The index changes its format or limits | Change `generate.ts` and its test, then this page |
+
+An agent edits `mods.json`, runs the generator and its test, commits, and tells Alex what `links.md` now asks for.
+Alex posts on the forum and opens the Borea PRs, or tells the agent to. The texts are public: write them for
+players, from what the mod's README says it does.
 
 # Where the values come from
 
@@ -65,4 +89,10 @@ pointing at commits that are not on `main`. Missing media is left out of the out
 4. Choose **Propose changes**, then **Create pull request**. The index checks it and merges it by itself. The
    repository topic `ksa-index-alex-sherwin` proves that Alex controls this repository; keep it.
 
-The index picks up later releases by itself. A listing needs a new PR only when its own content changes.
+The index picks up later releases by itself. A listing needs a new PR only when its own content changes, which
+`links.md` shows.
+
+The formats follow Alex's notes[^notes] and the index's rules[^index-contributing].
+
+[^notes]: How to release mods on Borea for KSA (Alex's notes)
+[^index-contributing]: content-index contributing guide

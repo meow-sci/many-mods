@@ -322,6 +322,10 @@ export function renderLinks(data: Data, mod: Mod, release: Release, toml: string
   return lines.join("\n");
 }
 
+/** The links.md section of a mod whose version and KSA build are not known yet. */
+export const renderUnreleased = (mod: Mod): string =>
+  `## ${mod.name}\n\n- **Still needed before the PR:**\n  - a first stable release, \`${mod.release_tag_prefix}X.Y.Z\``;
+
 async function main(): Promise<void> {
   const data: Data = JSON.parse(readFileSync(join(OUT, "mods.json"), "utf8"));
   const errors = checkData(data);
@@ -334,7 +338,11 @@ async function main(): Promise<void> {
 
   for (const mod of data.mods) {
     const found = latestStable(releases, mod.release_tag_prefix);
-    if (!found) throw new Error(`${mod.id} has no stable release ${mod.release_tag_prefix}X.Y.Z`);
+    if (!found) {
+      sections.push(renderUnreleased(mod));
+      console.log(`${mod.id} has no stable release yet, skipped`);
+      continue;
+    }
     const release: Release = {
       tag: found.tag_name,
       version: found.tag_name.slice(mod.release_tag_prefix.length),

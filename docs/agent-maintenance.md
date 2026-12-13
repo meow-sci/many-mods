@@ -35,6 +35,9 @@ status: stable
    `mods/<id>/tests/game/scenarios/` ([adopting the harness](../harness/docs/adopting.md)). A new or changed
    player-facing feature adds or extends the scenario that proves it, in the same change, and the mod's
    `docs/game-tests.md` lists it; an in-game check done by hand that could be scripted is a missing scenario.
+10. **Keep the listings current.** A change to what a mod does, its name, tags, loader or media updates its entry in
+    `mod-listings/mods.json` and runs the generator in the same change; what else triggers it is in
+    [Mod listings](mod-listings.md#keeping-it-current).
 
 # Where to write what
 
@@ -44,5 +47,6 @@ status: stable
 | Where a mod or shared module touches the game, and each KSA build's upgrade record | `docs/upgrade-ksa/` |
 | A mod's design, research, compatibility reviews, validation, known issues | `mods/<id>/docs/` |
 | A shared module's purpose and rules | `shared/<Module>/README.md`, linked from [Shared code](shared-code.md) |
+| What Borea and the forum say about a mod | `mod-listings/mods.json`; the process is in [Mod listings](mod-listings.md) |
 | Harness usage and extension points | `harness/docs/`, linked from [Game test harness](test-harness.md) |
 | Hard rules an agent must not miss | `AGENTS.md` (root or mod), one line each, pointing to the concept |
