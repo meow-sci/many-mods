@@ -20,6 +20,22 @@ test("checkData names each broken convention", () => {
   assert.match(errors, /purrTTY: release_tag_prefix must be/);
 });
 
+test("purrTTY's mod_id may differ from its folder, but must match its mod.toml and workflow", () => {
+  const purrtty = data.mods.find(({ id }) => id === "purrtty")!;
+  assert.equal(purrtty.mod_id, "purrTTY");
+  const toml = renderToml(data, purrtty, release, null, []);
+  assert.match(toml, /^id = "purrTTY"$/m);
+  assert.match(toml, /^tag_prefix = "purrtty-"$/m);
+  const links = renderLinks(data, purrtty, release, "new", null, []);
+  assert.match(links, /filename=listings\/purrTTY\.toml/);
+  assert.match(links, /\(purrtty\/purrTTY\.toml\)/);
+  const errors = checkData({ ...data, mods: data.mods.map((each) => (each === purrtty ? { ...each, mod_id: "purrtty" } : each)) });
+  assert.deepEqual(errors, [
+    "purrtty: mod.toml name is not mod_id",
+    "purrtty: the workflow's mod-name, or its mod-id when it sets none, is not mod_id",
+  ]);
+});
+
 test("latestStable compares numbers and ignores betas, drafts and other mods", () => {
   const make = (tag_name: string, more = {}) => ({ tag_name, draft: false, prerelease: false, published_at: "", html_url: "", assets: [], ...more });
   const releases = [

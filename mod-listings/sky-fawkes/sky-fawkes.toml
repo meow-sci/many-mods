@@ -47,7 +47,7 @@ id = "StarMap"
 min = "0.5.4"
 
 [images.icon]
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/3cd052be13a9dea6a0267d515f7c37c9a798254d988cf5ff3fbb3b6afd782950/mods/sky-fawkes/docs/media/borea_thumbnail.webp"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/e0274dfc548232c53d0405844048c81739a7a475f16c688fa46757e7b4a13245/mods/sky-fawkes/docs/media/borea_thumbnail.webp"
 sha256 = "4b8f118a293cb33ddefdb674c41021cb71ee6a9102472287a382322078308556"
 width = 1024
 height = 1024

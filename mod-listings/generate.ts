@@ -11,7 +11,10 @@ import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from 
 import { join } from "node:path";
 
 export interface Mod {
+  /** The folder under mods/, the workflow and the release tag prefix: lowercase kebab-case. */
   id: string;
+  /** The id the game and Borea know: the installed folder, mod.toml name and ZIP name. Only purrTTY's differs from `id`. */
+  mod_id: string;
   name: string;
   /** A phrase that starts with A, An or The; the forum post says "<name> is <abstract>". */
   abstract: string;
@@ -101,7 +104,7 @@ export function renderToml(data: Data, mod: Mod, release: Release, icon: Image |
   const sections = [
     [
       "spec_version = 1",
-      `id = ${tomlString(mod.id)}`,
+      `id = ${tomlString(mod.mod_id)}`,
       'type = "mod"',
       `name = ${tomlString(mod.name)}`,
       `authors = ${tomlArray(data.authors)}`,
@@ -199,11 +202,11 @@ export function checkData(data: Data, root: string = ROOT): string[] {
       continue;
     }
     const manifest = readFileSync(join(root, "mods", mod.id, "mod.toml"), "utf8");
-    if (/^name\s*=\s*"(.*)"/m.exec(manifest)?.[1] !== mod.id) fail("mod.toml name is not the id");
+    if (/^name\s*=\s*"(.*)"/m.exec(manifest)?.[1] !== mod.mod_id) fail("mod.toml name is not mod_id");
     if (/^\[StarMap\]/m.test(manifest) !== (mod.loader_id === "StarMap")) fail("loader_id does not match mod.toml's [StarMap] table");
     const workflow = readFileSync(join(root, ".github/workflows", `${mod.id}.yml`), "utf8");
     if (/^\s+mod-id:\s*(\S+)/m.exec(workflow)?.[1] !== mod.id) fail("the workflow's mod-id is not the id");
-    if (/^\s+mod-name:/m.test(workflow)) fail("the workflow sets mod-name, so its ZIP is not named after the id");
+    if ((/^\s+mod-name:\s*(\S+)/m.exec(workflow)?.[1] ?? mod.id) !== mod.mod_id) fail("the workflow's mod-name, or its mod-id when it sets none, is not mod_id");
     if (/^\s+title:\s*(.+?)\s*$/m.exec(workflow)?.[1] !== mod.name) fail("name differs from the workflow's release title");
   }
   return errors;
@@ -302,17 +305,18 @@ function readImage(repository: string, path: string, limits: typeof ICON_LIMITS,
 /** The links.md section of one mod. `listed` is its listing on the index's main branch, or null. */
 export function renderLinks(data: Data, mod: Mod, release: Release, toml: string, listed: string | null, needs: string[]): string {
   const lines = [`## ${mod.name}`, ""];
+  const file = `[${mod.mod_id}.toml](${mod.id}/${mod.mod_id}.toml)`;
   if (listed === toml) {
     lines.push("- **Borea:** listed and up to date, no PR needed");
   } else if (listed !== null) {
-    const edit = `https://github.com/${data.index_repository}/edit/main/listings/${mod.id}.toml`;
-    lines.push(`- **Borea:** [open the PR that updates ${mod.id}](${edit}), then replace the whole file with [${mod.id}.toml](${mod.id}/${mod.id}.toml)`);
+    const edit = `https://github.com/${data.index_repository}/edit/main/listings/${mod.mod_id}.toml`;
+    lines.push(`- **Borea:** [open the PR that updates ${mod.mod_id}](${edit}), then replace the whole file with ${file}`);
   } else {
-    const filled = newListingUrl(data.index_repository, mod.id, toml);
-    const empty = newListingUrl(data.index_repository, mod.id, null);
+    const filled = newListingUrl(data.index_repository, mod.mod_id, toml);
+    const empty = newListingUrl(data.index_repository, mod.mod_id, null);
     lines.push(filled.length <= URL_LIMIT
-      ? `- **Borea:** [open the PR that lists ${mod.id}](${filled}) (if GitHub refuses the long link: [empty file](${empty}), then paste [${mod.id}.toml](${mod.id}/${mod.id}.toml))`
-      : `- **Borea:** [open the PR that lists ${mod.id}](${empty}), then paste [${mod.id}.toml](${mod.id}/${mod.id}.toml)`);
+      ? `- **Borea:** [open the PR that lists ${mod.mod_id}](${filled}) (if GitHub refuses the long link: [empty file](${empty}), then paste ${file})`
+      : `- **Borea:** [open the PR that lists ${mod.mod_id}](${empty}), then paste ${file}`);
   }
   lines.push(
     `- **Forum:** ${mod.forum_url ? `[thread](${mod.forum_url})` : "no thread yet"}, post: [forum.bbcode](${mod.id}/forum.bbcode)`,
@@ -354,16 +358,16 @@ async function main(): Promise<void> {
 
     const needs: string[] = [];
     if (!mod.forum_url) needs.push("a forum thread: post `forum.bbcode`, then set `forum_url` in `mods.json`");
-    if (!release.assets.includes(`${release.tag}.zip`)) needs.push(`a stable release with \`${mod.id}-X.Y.Z.zip\`: ${release.tag} has ${release.assets.filter((name) => name.endsWith(".zip")).join(", ")}`);
+    if (!release.assets.includes(`${mod.mod_id}-${release.version}.zip`)) needs.push(`a stable release with \`${mod.mod_id}-X.Y.Z.zip\`: ${release.tag} has ${release.assets.filter((name) => name.endsWith(".zip")).join(", ")}`);
     const media = `mods/${mod.id}/docs/media`;
     const icon = readImage(data.repository, `${media}/borea_thumbnail.webp`, ICON_LIMITS, needs, commits);
     const screenshots = Array.from({ length: mod.screenshot_count }, (_, index) =>
       readImage(data.repository, `${media}/screen${index + 1}.webp`, SCREENSHOT_LIMITS, needs, commits)).filter((image) => image !== null);
 
     const toml = renderToml(data, mod, release, icon, screenshots);
-    const listing = await get(`https://raw.githubusercontent.com/${data.index_repository}/main/listings/${mod.id}.toml`);
+    const listing = await get(`https://raw.githubusercontent.com/${data.index_repository}/main/listings/${mod.mod_id}.toml`);
     const listed = listing.status === 404 ? null : await listing.text();
-    files.set(`${mod.id}/${mod.id}.toml`, toml);
+    files.set(`${mod.id}/${mod.mod_id}.toml`, toml);
     files.set(`${mod.id}/forum.bbcode`, renderForumPost(mod, release, screenshots));
     sections.push(renderLinks(data, mod, release, toml, listed, needs));
     console.log(`${mod.id} ${release.version}${needs.length > 0 ? `\n  - ${needs.join("\n  - ")}` : ""}`);

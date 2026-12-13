@@ -23,7 +23,7 @@ A mod reaches players through a forum post and a listing in
 | File in `mod-listings/` | Written by | Holds |
 |---|---|---|
 | `mods.json` | hand | every mod's name, texts, tags, links, loader and `screenshot_count` |
-| `<id>/<id>.toml` | generator | the Borea listing, to submit as `listings/<id>.toml` |
+| `<id>/<mod_id>.toml` | generator | the Borea listing, to submit as `listings/<mod_id>.toml` |
 | `<id>/forum.bbcode` | generator | the forum post |
 | `links.md` | generator | per mod: the link that opens the Borea PR, and what is still missing |
 | `reference/` | hand | Alex's original [release notes](../mod-listings/reference/notes.md) and the example [forum post](../mod-listings/reference/forum-post-example.md) and [Borea listing](../mod-listings/reference/borea-listing-example.toml) the formats come from; the generator does not read them |
@@ -61,8 +61,12 @@ players, from what the mod's README says it does.
   "<name> is <abstract>". `description` is a list of lines and may use paragraphs, `- ` bullets and `**bold**`.
   `loader_id` and `loader_min` are `null` for a mod without code.
 
-The generator stops when `mods.json` misses a mod, or when a mod's id in its folder, `mod.toml`, workflow and tag
-prefix is not one lowercase kebab-case id.
+Each mod has two ids in `mods.json`. `id` is the folder under `mods/`, the workflow and the tag prefix, always
+lowercase kebab-case. `mod_id` is the installed folder, `mod.toml` name and ZIP name, and therefore the Borea id. They
+are the same for every mod but purrTTY (`purrtty` and `purrTTY`); a new mod gets no such exception.
+
+The generator stops when `mods.json` misses a mod, when `id` does not match the folder, workflow and tag prefix, or
+when `mod_id` does not match `mod.toml` and the workflow's `mod-name` (its `mod-id` when it sets none).
 
 # Media
 
@@ -85,7 +89,7 @@ pointing at commits that are not on `main`. Missing media is left out of the out
 1. Merge the media, run the generator, and post `forum.bbcode` as a new thread.
 2. Put the thread's address in `forum_url` and run the generator again. The index refuses a listing without it.
 3. Open the mod's link in `links.md`. A new listing opens GitHub's new-file page already filled in. GitHub cannot
-   prefill an edit, so for an update replace the whole file with `<id>.toml`.
+   prefill an edit, so for an update replace the whole file with `<mod_id>.toml`.
 4. Choose **Propose changes**, then **Create pull request**. The index checks it and merges it by itself. The
    repository topic `ksa-index-alex-sherwin` proves that Alex controls this repository; keep it.
 

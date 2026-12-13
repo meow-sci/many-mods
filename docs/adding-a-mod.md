@@ -9,8 +9,8 @@ status: stable
 
 # Checklist
 
-1. Pick the mod id: lower-case kebab-case; it is the folder name, release tag prefix and normally the
-   installed folder and `mod.toml` name. Changing it later breaks Borea's registration and existing installs.
+1. Pick the mod id: lower-case kebab-case; it is the folder name, release tag prefix, installed folder, `ModId`
+   and `mod.toml` name. Changing it later breaks Borea's registration and existing installs.
 2. Create `mods/<id>/` with the files in [Repository layout](repository-layout.md): `<Name>.slnx`, entry
    `.csproj` per the [distribution contract](distribution-contract.md), `mod.toml`, `release-major.txt`
    (`1` for a brand-new mod), `README.md`, `AGENTS.md`, and `docs/` as an OKF bundle with

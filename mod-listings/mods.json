@@ -5,6 +5,7 @@
   "mods": [
     {
       "id": "blasto",
+      "mod_id": "blasto",
       "name": "Blasto",
       "abstract": "A mod that leaves rocket-exhaust blast marks and dust on the ground",
       "description": [
@@ -29,6 +30,7 @@
     },
     {
       "id": "floaty-mcfloatface",
+      "mod_id": "floaty-mcfloatface",
       "name": "Floaty McFloatface",
       "abstract": "A Mk1 pod you can see into, with zero-g toys floating around its cabin",
       "description": [
@@ -53,6 +55,7 @@
     },
     {
       "id": "influenced",
+      "mod_id": "influenced",
       "name": "Influenced",
       "abstract": "A mod to put brand logos on your vehicles",
       "description": [
@@ -76,6 +79,7 @@
     },
     {
       "id": "magic-legs",
+      "mod_id": "magic-legs",
       "name": "Magic Legs",
       "abstract": "A mod that makes landing legs survive a soft touchdown",
       "description": [
@@ -97,6 +101,7 @@
     },
     {
       "id": "purr2d2",
+      "mod_id": "purr2d2",
       "name": "Purr2D2",
       "abstract": "A mod that puts BFL9K laser blades and The Furce in your kittens' paws",
       "description": [
@@ -119,6 +124,7 @@
     },
     {
       "id": "purrtty",
+      "mod_id": "purrTTY",
       "name": "purrTTY",
       "abstract": "An in-game terminal emulator that runs real shell sessions",
       "description": [
@@ -143,6 +149,7 @@
     },
     {
       "id": "sky-fawkes",
+      "mod_id": "sky-fawkes",
       "name": "Sky Fawkes",
       "abstract": "A re-entry VFX mod",
       "description": [
@@ -166,6 +173,7 @@
     },
     {
       "id": "spacecat-spiff",
+      "mod_id": "spacecat-spiff",
       "name": "Spacecat Spiff",
       "abstract": "A mod that turns an EVA kitten into a tiny rocket",
       "description": [
@@ -190,6 +198,7 @@
     },
     {
       "id": "the-dish",
+      "mod_id": "the-dish",
       "name": "The Dish",
       "abstract": "The 64 m Parkes radio telescope as a vehicle part",
       "description": [
@@ -213,6 +222,7 @@
     },
     {
       "id": "unscience",
+      "mod_id": "unscience",
       "name": "unscience",
       "abstract": "A supermod of silly submods that break physics and resize, recolor and rearrange the game",
       "description": [
@@ -234,6 +244,7 @@
     },
     {
       "id": "wing-walker",
+      "mod_id": "wing-walker",
       "name": "Wing Walker",
       "abstract": "A mod that puts kittens on the outside of your vessels",
       "description": [
@@ -257,6 +268,7 @@
     },
     {
       "id": "wobbly-windows",
+      "mod_id": "wobbly-windows",
       "name": "Wobbly Windows",
       "abstract": "A mod that makes the game's windows wobble",
       "description": [
