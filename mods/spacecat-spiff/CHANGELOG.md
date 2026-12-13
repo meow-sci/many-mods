@@ -2,6 +2,12 @@
 
 Stable releases of `spacecat-spiff`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.17.0 (2026-12-13)
+
+Changes since [`spacecat-spiff-1.16.0`](https://github.com/meow-sci/many-mods/compare/spacecat-spiff-1.16.0...spacecat-spiff-1.17.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.16.0 (2026-12-13)
 
 Changes since [`spacecat-spiff-1.13.0`](https://github.com/meow-sci/many-mods/compare/spacecat-spiff-1.13.0...spacecat-spiff-1.16.0).
