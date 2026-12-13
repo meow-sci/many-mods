@@ -2,6 +2,15 @@
 
 Stable releases of `spacecat-spiff`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.16.0 (2026-12-13)
+
+Changes since [`spacecat-spiff-1.13.0`](https://github.com/meow-sci/many-mods/compare/spacecat-spiff-1.13.0...spacecat-spiff-1.16.0).
+
+### Fixes
+
+- RATE keeps the direction you steer to, and UP stays in control at speed (f717742)
+- RATE no longer spins a kitten that used its jetpack before transmogrifying (bd593a4)
+
 ## 1.13.0 (2026-12-12)
 
 First release of this mod from the many-mods repository.
