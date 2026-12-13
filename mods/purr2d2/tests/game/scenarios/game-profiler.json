@@ -3,6 +3,12 @@
   "description": "Purr2D2's rows in the game's own profiler (View > Profiler), with a clicked cut of the purr2d2-pod's tank while the Profiler and the settings window are open. With the Profiler window closed the game records nothing and neither does the mod. The window is opened as its menu item does (KSA.ProfilerUi.ToggleWindow): afterwards every CPU row except Furce and capes (neither is in use here), and the GPU effects row, must have taken time in the frames the profiler keeps (about 300). Once the cut has left those frames, slicing must cost under 0.1 ms and 1 KiB a frame. Closing the window stops the recording again.",
   "steps": [
     {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60
+      }
+    },
+    {
       "call": "reflect.get",
       "params": {
         "path": "KSA.ProfilerUi.IsWindowOpen"
