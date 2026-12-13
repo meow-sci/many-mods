@@ -5,11 +5,12 @@ name = "Influenced"
 authors = ["Alex", "aka tomservo"]
 abstract = "A mod to put brand logos on your vehicles"
 description = """
-From tasteful, to tacky and graduating at influencer.
+Decals ranging from tasteful, to tacky and graduating to influencer.
 
 - Place logos by hand with a live preview
 - Or have them plastered on at every launch, at one of three amounts
 - Bring your own PNG and GIF logos
+- Animated GIFs work too!
 
 ## Media
 
@@ -32,6 +33,7 @@ github = "meow-sci/many-mods"
 tag_prefix = "influenced-"
 
 [links]
+forums = "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/influenced-vehicle-decals-and-branding.2122/"
 homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/influenced"
 repository = "https://github.com/meow-sci/many-mods/tree/main/mods/influenced"
 bugtracker = "https://github.com/meow-sci/many-mods/issues"

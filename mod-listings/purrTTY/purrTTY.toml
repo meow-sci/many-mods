@@ -9,8 +9,23 @@ Run your own shell inside the game, on Windows, Linux and macOS. The terminal em
 
 - Multiple windows and tabs, with themes and fonts
 - Put terminals in the 3D world, or on the Flat Terminal part
-- A Game Console shell
-- Toggle it with F12, or from Mods > purrTTY"""
+- A Game Console shell re-implementation
+
+- Toggle it with F12, or from Mods > purrTTY
+
+## Media
+
+![screen1](ksa-image:screen1)
+
+![screen2](ksa-image:screen2)
+
+![screen3](ksa-image:screen3)
+
+![screen4](ksa-image:screen4)
+
+![screen5](ksa-image:screen5)
+
+![screen6](ksa-image:screen6)"""
 license = "MIT"
 tags = ["user-interface", "tools", "terminal", "shell"]
 
@@ -19,6 +34,7 @@ github = "meow-sci/many-mods"
 tag_prefix = "purrtty-"
 
 [links]
+forums = "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/purrtty-an-in-game-terminal-emulator.2124/"
 homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/purrtty"
 repository = "https://github.com/meow-sci/many-mods/tree/main/mods/purrtty"
 bugtracker = "https://github.com/meow-sci/many-mods/issues"
@@ -29,3 +45,58 @@ game_min = "2026.12.7.6067"
 [loader]
 id = "StarMap"
 min = "0.5.4"
+
+[images.icon]
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/purrtty/docs/media/borea_thumbnail.webp"
+sha256 = "e6dcd5d38c37d7984def8415a48d24b2e2081ced1ba8fa6582b5bef7e2bb898e"
+width = 925
+height = 925
+size = 64656
+
+[[images.description]]
+id = "screen1"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/purrtty/docs/media/screen1.webp"
+sha256 = "a8f01c70f386770aa390a8baba22aafc481833b84661cdf74eaaea089808cf9c"
+width = 1920
+height = 1080
+size = 150268
+
+[[images.description]]
+id = "screen2"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/purrtty/docs/media/screen2.webp"
+sha256 = "4c3d2d19f3c5d6fe3be486616f53a8fc5ec15bf0319e1b5b930445b2a0df4ab4"
+width = 1920
+height = 1080
+size = 141090
+
+[[images.description]]
+id = "screen3"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/purrtty/docs/media/screen3.webp"
+sha256 = "4b2c75e684de0f26b9984a2722c70dbf813050dcbeaf24fdf1d377a29387ee0d"
+width = 1920
+height = 1080
+size = 127096
+
+[[images.description]]
+id = "screen4"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/purrtty/docs/media/screen4.webp"
+sha256 = "8cd4cf68c77e8306adc8c0fcd76e762333cc8e27177554a6c94fa3eab94f11b3"
+width = 1920
+height = 1080
+size = 172594
+
+[[images.description]]
+id = "screen5"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/purrtty/docs/media/screen5.webp"
+sha256 = "de84a16886a8a8eef43a7807552833fbe026e31af579c402feafd57875b27ba1"
+width = 1920
+height = 1080
+size = 106078
+
+[[images.description]]
+id = "screen6"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/purrtty/docs/media/screen6.webp"
+sha256 = "9c48e06ac406956c8e92cce9157d300acd8a8aacf6c14c5b94c6da50474a41c1"
+width = 1920
+height = 1080
+size = 147288
