@@ -110,6 +110,21 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   shader), so count those, not the pixels. Two builds are compared in one sitting, one after the other and back;
   numbers of different hours differ by half.
 
+# Shot lists
+
+`tests/game/shots/` holds the reference pictures two builds are compared with: `reference-capsule.json` (36),
+`reference-robot.json` and `reference-station.json` (29 each; the designs `flexo-1i` and `purrpose-two-1a`). Each
+launches its craft, holds it in an entry over two or three worlds and takes it from several sides, close, medium and
+far, and from inside the trail. `harness/ksa-agent --mod sky-fawkes shots reference-robot --out <folder> --sheet` takes
+about 20 seconds (the capsule 27).
+
+- The flow is held at phase 1000 with sparks off, so a picture does not depend on when it is taken. Only the stars
+  move, a little every second: compare two builds' pictures taken one after the other, and judge the sky apart.
+- A picture waits for `skyfawkes.gas`: no steps left for any craft and a box that no longer changes. The hull heats up
+  at ten times the simulation speed, which takes 5 seconds instead of 40.
+- The large craft fly at 45 degrees of pitch, so in the `Chase` frame their trail runs towards azimuth 180, elevation
+  45, and they are seen head-on from azimuth 0, elevation -45.
+
 # Scenarios
 
 `tests/game/scenarios/`, with how long each took in the `low` profile. A scenario works on whatever vehicle is

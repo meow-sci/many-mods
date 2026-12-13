@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-13 (reference pictures)
+* **Update**: game-tests.md: "Shot lists", the reference pictures of the capsule, the robot and the station that two
+  builds are compared with.
+
 ## 2026-12-13 (streamer starts, cheaper far glow)
 * **Update**: DESIGN.md: 2.1 "A strand has no place where it begins" (replaces the open point about bright strand
   starts; a forming strand has its light only where the gas is), "A strand is never a beam" (a strand close to the camera spreads out with the same light, in a half-resolution
