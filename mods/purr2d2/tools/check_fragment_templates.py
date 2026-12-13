@@ -8,6 +8,8 @@ import platform
 import struct
 import xml.etree.ElementTree as ET
 
+from validate import SLICE_SOURCES
+
 root = Path(__file__).resolve().parents[1]
 host = Path(os.environ.get('KSA_DLL_DIR', root.parents[2] / 'ksa-game-assemblies/current/dll')).resolve()
 if not (host / 'KSA.dll').is_file():
@@ -65,7 +67,8 @@ ET.SubElement(items, 'PackageReference', Include='Microsoft.Extensions.Logging.C
 # The reference snapshot omits the native EditorTag/KeyHash hashing dependency.
 ET.SubElement(items, 'PackageReference', Include='System.IO.Hashing', Version='10.0.2')
 for source in ['src/Rendering/FragmentTemplateLoader.cs', 'src/Rendering/FragmentAssetRegistration.cs',
-               'src/Rendering/FragmentContentSource.cs', 'src/Rendering/AuthoredDebrisAssets.cs',
+               'src/Persistence/SlicePieceFiles.cs', 'src/Persistence/SaveData.cs', 'src/Rendering/SavedPieceData.cs', 'src/Rendering/MemoryGltf.cs',
+               'src/Rendering/FragmentLoader.cs', 'src/Slicing/Detection/TriangleTree.cs', 'src/Cutting/BladeSweep.cs', 'src/Rendering/FragmentContentSource.cs', 'src/Rendering/AuthoredDebrisAssets.cs',
                'tests/FragmentContentHostChecks.cs', 'src/Rendering/FragmentAssetWriter.cs',
                'src/Rendering/ClutterSurfaceTint.cs',
                'src/Rendering/ClutterFoliageSurface.cs', 'src/Rendering/ClutterFoliageMaterial.cs', 'tests/ClutterFoliageHostChecks.cs',
@@ -73,19 +76,18 @@ for source in ['src/Rendering/FragmentTemplateLoader.cs', 'src/Rendering/Fragmen
                'tests/SwimmingAnimationHostChecks.cs',
                'tests/SaberWaterHostChecks.cs',
                'src/Rendering/FragmentGlbWriter.cs', 'src/Rendering/FragmentTopology.cs',
-               'src/Cutting/CutGeometry.cs', 'src/Cutting/PlaneSlicer.cs', 'src/Cutting/ClosedMeshPreparation.cs', 'src/Cutting/SliceShellBuilder.cs',
-               'src/Cutting/ContactSliceGeometry.cs',
-               'src/Cutting/AssistedSliceGeometry.cs', 'src/Cutting/TreeSolidPreparation.cs', 'src/Cutting/WoodCapGeometry.cs', 'src/Slicing/SliceGeometryWork.cs', 'src/Slicing/QuietSubpartBreakup.cs',
+               *(p for p in SLICE_SOURCES if not p.startswith(('src/Rendering/', 'src/Slicing/Planes/'))),
+               'tests/slices/SliceShapes.cs', 'tests/slices/SliceSample.cs',
                'src/Slicing/QuietSliceQuiescence.cs', 'tests/QuietSliceHooksChecks.cs',
-               'src/Slicing/SliceColliderGeometry.cs', 'src/Slicing/SlicePrincipalFrame.cs',
-               'src/Slicing/SliceMeshPrecision.cs', 'src/Core/SaberLimits.cs', 'src/Core/SliceResourceLimits.cs',
-               'src/Core/DebugTimings.cs', 'src/Slicing/SliceDiagnosticCounters.cs', 'src/Slicing/SliceFrameDiagnostics.cs',
+               'src/Core/SaberLimits.cs', 'src/Core/SliceResourceLimits.cs',
+               'src/Core/DebugTimings.cs', 'src/Core/FrameRecorder.cs', 'src/Slicing/SliceDiagnosticCounters.cs', 'src/Slicing/SliceFrameDiagnostics.cs',
                'src/Slicing/SliceWorkerDiagnostics.cs', 'src/Runtime/SliceWorkerHooks.cs',
                'src/Slicing/SliceCommitTimings.cs', 'src/Runtime/GameHooks.cs',
                'tests/SliceDiagnosticsChecks.cs', 'tests/FrameHooksChecks.cs', 'tests/FrameHooksHostStubs.cs',
                'tests/SliceWorkerDiagnosticsChecks.cs', 'tests/SliceWorkerHooksChecks.cs',
                'src/Slicing/SliceSourceMass.cs', 'tests/SliceSourceMassHostChecks.cs',
-               'tests/FragmentAssetChecks.cs', 'tests/FragmentTemplateChecks.cs', 'tests/CapEmissionHostChecks.cs',
+               'src/Slicing/SpinDamping.cs', 'tests/SpinDampingHostChecks.cs',
+               'tests/FragmentTemplateChecks.cs', 'tests/CapEmissionHostChecks.cs',
                'src/Cutting/NativeInteriorShell.cs', 'tests/NativeInteriorShellChecks.cs']:
     ET.SubElement(items, 'Compile', Include=str(root / source))
 for source in (root / 'src/Slicing/Planes').glob('*.cs'):

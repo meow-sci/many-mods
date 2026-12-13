@@ -1,5 +1,24 @@
 # Update log
 
+## 2026-12-12 (less stutter after cuts)
+* **Update**: `slice-performance.md` has why frames are long after a cut, what was changed and measured, and how to measure it; `COMPATIBILITY.md` has four new rows; `game-tests.md` has the results and `game-profiler`'s frame rate; `ACCEPTANCE.md` has the evidence.
+
+## 2026-12-12 (save data versions)
+* **Update**: `saved-pieces.md` has the one version of everything the mod keeps with a save and what happens to saves of other versions; `persistence.md` points to it. `research-slicing.md` and `slice-performance.md` lose reading older pieces; `COMPATIBILITY.md` loses the hover repair of old fragments and the conversion of old XML; `game-tests.md` has the `saves-outdated` scenario; `ACCEPTANCE.md` has the results. The mod's `AGENTS.md` has the rule to raise the version.
+
+## 2026-12-12 (sliced pieces in saves)
+* **Create**: `saved-pieces.md`, where the meshes of sliced pieces live now: in memory, and beside a save only when the player turns that on; loading without them, deleting them, and the workaround for more than 128 physics bodies.
+* **Update**: `persistence.md`, `research-slicing.md`, `slice-performance.md` and `force-breakup.md` lose the files in `Generated/Slices` and the disk budget; `settings-window.md` has the Saved Games part; `COMPATIBILITY.md` has its two new rows; `game-tests.md` has `purr2d2.pieces` and the `saves-restored` and `saves-cleaned` scenarios; `ACCEPTANCE.md` has the results.
+
+## 2026-12-12 (reliable swings)
+* **Update**: `research-slicing-physics.md` describes the new swing detection and several cuts at once in "Cuts by touch" in place of the budgeted probe; `research-slicing.md` has how the cut plane follows the swing, with measurements; `game-tests.md` has the `swing-contact` scenario and the `purr2d2.face`, `purr2d2.swing` and `purr2d2.swings` commands; `ACCEPTANCE.md` has the before and after numbers. `IMPLEMENTATION_PLAN.md`, `research-cutting.md`, `COMPATIBILITY.md`, `overview.md`, `releases.md` and `settings-window.md` lose the selectable detectors, cut planes and processing modes, Clutter Coverage, the cached ribbon and the replay tool; the two plans that proposed them say they are superseded.
+
+## 2026-12-12 (new slicer)
+* **Update**: `research-slicing.md` is rewritten for the new slicer, which takes any mesh and cuts exactly one plane. `slice-performance.md` has its timings; `research-slicing-physics.md`, `research-cutting.md` and `IMPLEMENTATION_PLAN.md` lose the candidate planes, refusals and the subpart breakup. `releases.md` lists `check_slices.py`, which replaces the stock and clutter slice checks.
+
+## 2026-12-12 (profiler rows, faster slicing)
+* **Update**: `slice-performance.md` starts with where a slice spends its time now, how to measure it and what the slicing rework saved; `research-slicing.md` (worker threads, upload pacing), `game-tests.md` (`purr2d2.perf`, the `game-profiler` and `slice-swing` scenarios, steadier `slice-clutter`), `COMPATIBILITY.md` (profiler row), `ACCEPTANCE.md`.
+
 ## 2026-12-11 (console-style windows)
 * **Create**: `settings-window.md`, the settings and kitten saber windows in the game's console style (section rail, region headers with gaps, short text only) and their `windows` scenario.
 * **Update**: `game-tests.md` (`purr2d2.window`, the `windows` scenario and its results), `research-saber-overlay.md` and `hud-layout.md` (where the windows' controls now live), `ACCEPTANCE.md`.

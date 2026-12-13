@@ -15,14 +15,13 @@ internal sealed partial class SaberRuntime
     private bool _sliceCacheClearPending, _sliceDebrisClearPending;
 
     private bool CanMaintainSliceResources => _ready && !_disposed && _enabled && !Program.EditorFlag
-        && Universe.CurrentSystem != null && !SliceWorkActive && !_manualGesture.CanDetect && !_slicer.Busy
+        && Universe.CurrentSystem != null && !SliceWorkActive && !_overlayDrag.Held && !_slicer.Busy
         && _commands.Count == 0 && !ForceHolding && _sliceResourceUsage.ActiveUploadJobs == 0;
 
     private void ApplySliceResourceSettings()
     {
         _settings.Validate();
-        SliceGeometryBudget.Configure(_settings.SliceSolidLimit, _settings.SliceTriangleLimit);
-        RuntimeFragmentAssets.ConfigureStorageLimits(_settings.SliceAssetDiskMiB, _settings.SliceAssetEntryLimit);
+        SliceGeometryBudget.Configure(_settings.SliceTriangleLimit);
         RuntimeFragmentAssets.ConfigureGrowth(_settings.SliceAutoGrow, _settings.SliceVertexMaximumMiB, _settings.SliceIndexMaximumMiB);
         NativeSlicePhysics.ConfigureVehicleLimit(_settings.SlicePhysicsVehicleLimit);
         _sliceResourceNextRefresh = 0;

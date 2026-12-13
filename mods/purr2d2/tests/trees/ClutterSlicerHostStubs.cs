@@ -59,7 +59,6 @@ namespace Purr2D2.Force
         internal ClutterForceIdentity StableKey { get; } = new(Interlocked.Increment(ref _next));
         internal bool IsValid = true, Local = true;
         internal bool Held;
-        internal long EstimateBytes = 4L * 1024 * 1024, RetainedBytes;
         internal bool IsLocalTo(KSA.KittenEva owner) => Local;
     }
     internal static class ClutterForceHold { internal static bool IsHeld(ClutterForceTarget target) => target.Held; }
@@ -82,24 +81,12 @@ namespace Purr2D2.Force
 namespace Purr2D2.Cutting
 {
     internal readonly record struct CutPoint(double X, double Y, double Z);
-    internal sealed class ContactSlice;
     internal readonly record struct SlicePlane;
-    internal static class ContactSliceGeometry
-    {
-        internal static bool TryCreate(CutPoint point, CutPoint blade, CutPoint motion,
-            out ContactSlice contact, out string reason)
-        { contact = new(); reason = ""; return true; }
-    }
     internal sealed class ClutterSliceSourceCapture : IDisposable
     {
         internal bool Done { get; private set; }
-        internal bool EstimateDone { get; private set; }
-        internal long EstimatedBytes => _source.Target.EstimateBytes;
-        internal long RetainedBytes => Done ? _source.Target.RetainedBytes : 0;
-        private readonly ClutterSliceDescription _source;
-        internal void AdvanceEstimate() => EstimateDone = true;
         internal SliceInput? Input { get; private set; }
-        internal ClutterSliceSourceCapture(ClutterSliceDescription source, ContactSlice contact, SlicePlaneRequest? request = null) { _source = source; }
+        internal ClutterSliceSourceCapture(ClutterSliceDescription source, SlicePlane plane) { }
         internal void Advance()
         {
             ClutterScenario.TimedBoundary?.Invoke();
@@ -109,9 +96,19 @@ namespace Purr2D2.Cutting
         }
         public void Dispose() => ClutterScenario.CaptureDisposals++;
     }
-    internal static class ClutterSliceGeometry
+}
+
+namespace Purr2D2.Slicing.Planes
+{
+    internal static class CutPlane { internal static SlicePlane Through(CutPoint anchor, CutPoint blade, CutPoint motion) => default; }
+}
+
+namespace Purr2D2.Slicing
+{
+    internal sealed class SliceInput;
+    internal static class SliceGeometryWork
     {
-        internal static CpuSlice Calculate(SliceInput input, bool tree, CancellationToken cancel, Action<SlicePlan> publish)
+        internal static CpuSlice Calculate(SliceInput input, CancellationToken cancel, Action<SlicePlan> publish)
         {
             ClutterScenario.TimedBoundary?.Invoke();
             ClutterScenario.WorkerThread = Environment.CurrentManagedThreadId;
@@ -129,24 +126,6 @@ namespace Purr2D2.Cutting
             finally { Interlocked.Decrement(ref ClutterScenario.WorkersRunning); }
         }
     }
-}
-
-namespace Purr2D2.Slicing.Planes
-{
-    internal readonly record struct SliceSweepSamples
-    {
-        internal SliceSweepSamples Map(Func<CutPoint, CutPoint> transform) => this;
-    }
-    internal sealed record SlicePlaneRequest(string StrategyId, string Trigger, string TargetKind,
-        CutPoint Anchor, CutPoint BladeAtHit, CutPoint MotionAtHit, SliceSweepSamples? Samples = null)
-    {
-        internal bool AllowsLegacyFallbacks => StrategyId == "legacy-contact";
-    }
-}
-
-namespace Purr2D2.Slicing
-{
-    internal sealed class SliceInput;
     internal sealed class SlicePlan;
     internal sealed record CpuSlice(SlicePlane Plane, CpuFragmentAsset[] Fragments);
     internal sealed class CpuFragmentAsset
@@ -182,8 +161,8 @@ namespace Purr2D2.Rendering
     internal sealed record LoadedSlice(CpuSlice Data, LoadedFragment[] Fragments);
     internal static class RuntimeFragmentAssets
     {
-        internal static (string Directory, object Mod) CaptureWorkerContext() => ("", new());
-        internal static LoadedSlice LoadDetached(CpuSlice calculated, string directory, object mod, CancellationToken cancel)
+        internal static object CaptureWorkerContext() => new();
+        internal static LoadedSlice LoadDetached(CpuSlice calculated, object mod, CancellationToken cancel)
         {
             ClutterScenario.TimedBoundary?.Invoke();
             int running = Interlocked.Increment(ref ClutterScenario.LoadersRunning);
@@ -206,6 +185,7 @@ namespace Purr2D2.Rendering
         {
             internal readonly List<PreparedPhysicsFragment> Fragments = [new(new()), new(new())];
             internal bool Done { get; private set; }
+            internal readonly Dictionary<string, (int Count, double TotalMs, double MaximumMs)> Steps = new();
             internal string? Error { get; private set; }
             internal UploadJob(LoadedSlice source)
             { ClutterScenario.UploadsLive++; ClutterScenario.MaximumUploads = Math.Max(ClutterScenario.MaximumUploads, ClutterScenario.UploadsLive); }
@@ -214,4 +194,12 @@ namespace Purr2D2.Rendering
             public void Dispose() { ClutterScenario.UploadDisposals++; ClutterScenario.UploadsLive--; }
         }
     }
+}
+
+namespace Purr2D2.Runtime
+{
+    // Profiler rows need the game profiler; timing is outside these checks.
+    internal enum CpuRow { SliceCapture, SliceUpload, SliceCommit }
+    internal readonly struct NoZone : IDisposable { public void Dispose() { } }
+    internal static class Purr2D2Profiler { internal static NoZone Cpu(CpuRow row) => default; }
 }

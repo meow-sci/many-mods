@@ -14,6 +14,7 @@ internal sealed record IsolatedSliceSource(Part Source, Part[] Parts, Vehicle Ow
     public void Dispose()
     {
         if (NativeSlicePhysics.UpdateState(Owner) is { } state) QuietSliceQuiescence.Release(state);
+        PieceAerodynamics.Release(Owner.Parts);
         // Pair protection is owned by the settled cleanup queue until native
         // clearance, even when cancellation retains an overlapping empty shell.
     }
@@ -32,7 +33,8 @@ internal sealed record IsolatedSliceSource(Part Source, Part[] Parts, Vehicle Ow
 
 internal static partial class NativeSlicePhysics
 {
-    internal static bool TryIsolate(Part struck, IReadOnlyList<PreparedPhysicsFragment> pieces,
+    /// <param name="prepared">Where the part was in its vehicle's assembly when its fragments were prepared.</param>
+    internal static bool TryIsolate(Part struck, double4x4 prepared, IReadOnlyList<PreparedPhysicsFragment> pieces,
         out IsolatedSliceSource? isolated, out string reason, SliceCommitTimings timings)
     {
         isolated = null;
@@ -49,7 +51,7 @@ internal static partial class NativeSlicePhysics
             foreach (var child in source.TreeChildren)
                 if (!child.IsAttachedInternal) boundaries.Add((source, child));
         SliceFrameDiagnostics.SetSourceDetails(sources.Length, boundaries.Count);
-        if (!double4x4.Invert(full.MatrixAsmb2VehicleAsmb, out var oldAssemblyToPart))
+        if (!double4x4.Invert(prepared, out var oldAssemblyToPart))
         { reason = "Source transformation is singular."; return false; }
         var separatedStates = new HashSet<VehicleUpdateState>();
         var splitVehicles = new HashSet<Vehicle>();
@@ -81,6 +83,8 @@ internal static partial class NativeSlicePhysics
                 Neighbors = boundaries.Select(b => b.Neighbor.Tree?.OwningVehicle)
                     .Where(v => v != null && v != owner).Cast<Vehicle>().Distinct().ToArray()
             };
+            PieceAerodynamics.Hold(owner.Parts);
+            PieceAerodynamics.DoNotWait(isolated.Neighbors);
             ProtectIsolation(isolated);
             Quiesce(isolated, timings);
             if (!ValidatePreparedFragments(full, pieces, out reason))
@@ -112,10 +116,8 @@ internal static partial class NativeSlicePhysics
     private static bool SplitBoundary(Part full, Part neighbor, HashSet<VehicleUpdateState> participants,
         HashSet<Vehicle> splitVehicles)
     {
-        Part.Connection? crossing = null;
-        foreach (var edge in full.Connections)
-            if (edge.OtherPart(full).FullPart == neighbor.FullPart) { crossing = edge; break; }
-        if (crossing is null || full.Tree?.OwningVehicle is not { } owner) return false;
+        if (full.Tree?.OwningVehicle is not { } owner || (full.TreeParent == neighbor ? full : neighbor.TreeParent == full ? neighbor : null) is not { } child
+            || Crossing(child) is not { } crossing) return false;
         var endpoint = crossing.Connectors[0].ConnectionPart.FullPart == full ? crossing.Connectors[0] : crossing.Connectors[1];
         if (owner.Split(crossing, endpoint, 0, out _) is not { } separated) return false;
         splitVehicles.Add(owner);
@@ -136,6 +138,37 @@ internal static partial class NativeSlicePhysics
                 Universe.KittenRoster.Find(seat.AssignedKittenHash)?.TransferToVehicle(separated.Id);
         return true;
     }
+
+    /// <summary>
+    /// The one connection that still joins a part and its branch to the rest of the vessel. Native Split releases only
+    /// the connection it is given, so any others (snapped connectors, docked loops) are released here first.
+    /// </summary>
+    private static Part.Connection? Crossing(Part child)
+    {
+        var parent = child.TreeParent!; var branch = new HashSet<Part>(); Collect(child);
+        Part.Connection? crossing = null; var others = new HashSet<Part.Connection>();
+        foreach (var part in branch)
+        {
+            Scan(part);
+            foreach (var sub in part.SubParts) Scan(sub);
+        }
+        foreach (var edge in others) edge.Disconnect();
+        if (crossing == null && Part.Connection.Connect(child, parent)) crossing = child.Connections[^1];
+        return crossing;
+
+        void Collect(Part part) { if (branch.Add(part)) foreach (var next in part.TreeChildren) Collect(next); }
+        void Scan(Part part)
+        {
+            foreach (var edge in part.Connections)
+            {
+                Part a = edge.Connectors[0].ConnectionPart, b = edge.Connectors[1].ConnectionPart;
+                if (edge == crossing || branch.Contains(a.FullPart) == branch.Contains(b.FullPart)) continue;
+                if (crossing == null && ((a == child && b == parent) || (a == parent && b == child))) crossing = edge;
+                else others.Add(edge);
+            }
+        }
+    }
+
     // A capsule and its attached IVA belong to one structural shell. Native
     // internal attachments have no separable connector and must travel with it.
     internal static Part[] SourceParts(Part struck)

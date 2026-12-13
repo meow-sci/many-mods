@@ -1,0 +1,286 @@
+{
+  "name": "slice-swing",
+  "description": "A swung cut: no click and no animation to wait for. With passive contact cuts on, the kitten stands at arm's length from the purr2d2-pod's tank and the saber's automatic swing carries the blade into it. Checks that the contact made a mesh cut (purr2d2.perf), that the vessel lost it as debris with colliders, and that no error was reported; logs how long each step took from the contact to the separated pieces. Leaves both settings off again.",
+  "steps": [
+    {
+      "log": "a kitten left on the site by an earlier scenario steps aside first: clearing the site would remove it, and the Rocket has only one"
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "log": "kitten: ${k0.action}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 28.6105,
+        "longitude": -80.60413,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 28.609,
+        "longitude": -80.60413,
+        "clearSite": true
+      }
+    },
+    {
+      "log": "the pod rolls to rest before the standing spot is worked out from its tank"
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s0"
+    },
+    {
+      "call": "purr2d2.parts",
+      "params": {
+        "vehicle": "Pod",
+        "filter": "LF3W3HA",
+        "max": 1
+      },
+      "save": "tank"
+    },
+    {
+      "expect": {
+        "path": "tank.parts.0.index",
+        "equals": 3
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 1.5,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "log": "the ground and its colliders load around the kitten once it is there, which can push it off: take the place again"
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 1.5,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "Pod",
+        "frame": "Surface",
+        "azimuth": 200,
+        "elevation": 20,
+        "distance": 14
+      }
+    },
+    {
+      "call": "purr2d2.parts",
+      "params": {
+        "vehicle": "Pod",
+        "filter": "LF3W3HA",
+        "max": 1
+      },
+      "save": "near"
+    },
+    {
+      "log": "the kitten stands ${near.parts.0.distance} m from the middle of the tank"
+    },
+    {
+      "call": "purr2d2.perf",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "Purr2D2.Runtime.GameHooks.Runtime._settings.PassiveContactCutsEnabled",
+        "value": true
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "Purr2D2.Runtime.GameHooks.Runtime",
+        "method": "SetSaberAutoSwing",
+        "args": [
+          "@KSA.Program.ControlledVehicle",
+          true
+        ]
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 8
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "Purr2D2.Runtime.GameHooks.Runtime",
+        "method": "SetSaberAutoSwing",
+        "args": [
+          "@KSA.Program.ControlledVehicle",
+          false
+        ]
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "Purr2D2.Runtime.GameHooks.Runtime._settings.PassiveContactCutsEnabled",
+        "value": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 2
+      }
+    },
+    {
+      "call": "purr2d2.perf",
+      "params": {
+        "max": 32
+      },
+      "save": "perf"
+    },
+    {
+      "expect": {
+        "path": "perf.slices.0.kind",
+        "equals": "contact"
+      }
+    },
+    {
+      "log": "newest first: ${perf.slices}"
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s1"
+    },
+    {
+      "log": "${s1.runtime.sliceStatus} ${s1.runtime.sliceError}"
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentVessels",
+        "min": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentVesselsWithColliders",
+        "equals": "${s1.fragmentVessels}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.fragmentDebrisVessels",
+        "equals": "${s1.fragmentVessels}"
+      }
+    },
+    {
+      "expect": {
+        "path": "s1.reportedErrors",
+        "equals": "${s0.reportedErrors}"
+      }
+    },
+    {
+      "shot": "swung",
+      "ui": true
+    }
+  ]
+}

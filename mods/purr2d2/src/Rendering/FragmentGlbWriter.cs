@@ -1,120 +1,160 @@
-using System.Text;
+using System.Runtime.InteropServices;
 using System.Text.Json;
-using Purr2D2.Core;
-using Purr2D2.Cutting;
 
 namespace Purr2D2.Rendering;
 
-/// <summary>Self-contained KSA mesh atlas: one primitive per material, plus a complete collider mesh.</summary>
+/// <summary>The two chunks of a GLB file. A cut hands them to the game's loader as they are; only a save needs the file.</summary>
+internal readonly record struct GlbParts(byte[] Json, byte[] Binary)
+{
+    internal static readonly GlbParts Empty = new([], []);
+
+    internal byte[] ToFile()
+    {
+        if (Json.Length == 0) return [];
+        int jsonSize = (Json.Length + 3) & ~3, total = checked(28 + jsonSize + Binary.Length);
+        var output = new byte[total]; var header = MemoryMarshal.Cast<byte, uint>(output.AsSpan(0, 20));
+        header[0] = 0x46546c67u; header[1] = 2u; header[2] = (uint)total; header[3] = (uint)jsonSize; header[4] = 0x4e4f534au;
+        Json.CopyTo(output, 20); output.AsSpan(20 + Json.Length, jsonSize - Json.Length).Fill((byte)' ');
+        MemoryMarshal.Write(output.AsSpan(20 + jsonSize), Binary.Length); MemoryMarshal.Write(output.AsSpan(24 + jsonSize), 0x004e4942u);
+        Binary.CopyTo(output, 28 + jsonSize);
+        return output;
+    }
+}
+
+/// <summary>
+/// Self-contained KSA mesh atlas. The surfaces' vertices lie one after the other, so the picking mesh, which covers
+/// all of them, only adds indices.
+/// </summary>
 internal static class FragmentGlbWriter
 {
-    internal readonly record struct Group(string Name, int Material, SliceFace[] Faces);
+    /// <summary>Position, normal and UV: the vertex the game's renderer uses.</summary>
+    internal const int VertexFloats = 8, VertexBytes = VertexFloats * 4;
+    internal readonly record struct Mesh(string Name, float[] Vertices, int[] Indices);
 
-    internal static byte[] Write(IReadOnlyList<Group> groups, SliceGeometryBudget? geometry = null)
+    /// <param name="picker">Indices into all surfaces' vertices together.</param>
+    internal static GlbParts Write(IReadOnlyList<CpuMeshUpload> surfaces, string pickerName, int[] picker, Mesh collision)
     {
-        geometry ??= SliceGeometryBudget.Current;
-        if (groups.Count == 0 || groups.Count > SliceResourceLimits.MaximumRenderSurfaces + 2)
-            throw new InvalidDataException($"Fragment material group count is outside 1..{SliceResourceLimits.MaximumRenderSurfaces + 2}.");
-        using var binary = new MemoryStream();
-        using var writer = new BinaryWriter(binary, Encoding.UTF8, leaveOpen: true);
-        var views = new List<object>();
-        var accessors = new List<object>();
-        var meshes = new List<object>();
-        var nodes = new List<object>();
-        foreach (var group in groups)
+        if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("GLB export needs a little-endian machine.");
+        int surfaceVertices = surfaces.Sum(s => s.VertexBytes / VertexBytes), vertices = surfaceVertices + collision.Vertices.Length / VertexFloats;
+        int indices = surfaces.Sum(s => s.IndexBytes / 4) + picker.Length + collision.Indices.Length;
+        int payload = checked(vertices * VertexBytes + indices * 4), indicesAt = vertices * VertexBytes;
+        var bytes = new byte[payload]; var words = MemoryMarshal.Cast<byte, float>(bytes);
+        var meshes = new List<Placed>(); int vertex = 0, index = 0;
+        foreach (var surface in surfaces)
         {
-            if (group.Faces.Length == 0 || group.Faces.Length > geometry.FragmentTriangles)
-                throw new InvalidDataException($"Fragment group has no triangles or exceeds the triangle limit ({group.Faces.Length:N0} / {geometry.FragmentTriangles:N0}). {SliceGeometryBudget.SettingsHint}");
-            var vertices = new SliceVertex[checked(group.Faces.Length * 3)];
-            for (var i = 0; i < group.Faces.Length; i++)
-            {
-                vertices[i * 3] = group.Faces[i].A;
-                vertices[i * 3 + 1] = group.Faces[i].B;
-                vertices[i * 3 + 2] = group.Faces[i].C;
-            }
-            uint[] triangleIndices = Enumerable.Range(0, vertices.Length).Select(i => (uint)i).ToArray();
-            if (group.Material == int.MinValue)
-            {
-                // Hull construction consumes only positions. Share equal positions here so it
-                // does not receive three copies per triangle from the flat render attributes.
-                var unique = new Dictionary<CutPoint, uint>();
-                var compact = new List<SliceVertex>();
-                for (int i = 0; i < vertices.Length; i++)
-                {
-                    var vertex = vertices[i];
-                    if (!unique.TryGetValue(vertex.Position, out uint vertexIndex))
-                    { vertexIndex = (uint)compact.Count; unique.Add(vertex.Position, vertexIndex); compact.Add(vertex); }
-                    triangleIndices[i] = vertexIndex;
-                }
-                vertices = compact.ToArray();
-            }
-            var minimum = new[] { float.MaxValue, float.MaxValue, float.MaxValue };
-            var maximum = new[] { float.MinValue, float.MinValue, float.MinValue };
-            var position = Attribute("VEC3", 3, 0, bounds: true);
-            var normal = Attribute("VEC3", 3, 1);
-            var uv = Attribute("VEC2", 2, 2);
-            var indexOffset = checked((int)binary.Position);
-            foreach (uint value in triangleIndices) writer.Write(value);
-            var indexView = views.Count;
-            views.Add(new { buffer = 0, byteOffset = indexOffset, byteLength = checked(triangleIndices.Length * 4), target = 34963 });
-            var index = accessors.Count;
-            accessors.Add(new { bufferView = indexView, componentType = 5125, count = triangleIndices.Length, type = "SCALAR" });
-            meshes.Add(new
-            {
-                name = group.Name,
-                primitives = new[] { new { attributes = new { POSITION = position, NORMAL = normal, TEXCOORD_0 = uv }, indices = index, material = 0, mode = 4 } },
-            });
-            nodes.Add(new { name = group.Name, mesh = meshes.Count - 1 });
-
-            int Attribute(string type, int width, int attribute, bool bounds = false)
-            {
-                var offset = checked((int)binary.Position);
-                foreach (var vertex in vertices)
-                {
-                    // No tiny array per vertex/attribute: large service modules used millions.
-                    var point = attribute == 0 ? vertex.Position : vertex.Normal;
-                    for (var c = 0; c < width; c++)
-                    {
-                        var value = (float)(attribute == 2 ? (c == 0 ? vertex.U : vertex.V) : (c == 0 ? point.X : c == 1 ? point.Y : point.Z));
-                        if (!float.IsFinite(value)) throw new InvalidDataException("Fragment vertices contain non-finite float attributes.");
-                        writer.Write(value);
-                        if (bounds) { minimum[c] = Math.Min(minimum[c], value); maximum[c] = Math.Max(maximum[c], value); }
-                    }
-                }
-                var view = views.Count;
-                views.Add(new { buffer = 0, byteOffset = offset, byteLength = checked(vertices.Length * width * 4), target = 34962 });
-                var accessor = accessors.Count;
-                if (bounds) accessors.Add(new { bufferView = view, componentType = 5126, count = vertices.Length, type, min = minimum, max = maximum });
-                else accessors.Add(new { bufferView = view, componentType = 5126, count = vertices.Length, type });
-                return accessor;
-            }
+            int count = surface.VertexBytes / VertexBytes, length = surface.IndexBytes / 4;
+            Deinterleave(MemoryMarshal.Cast<byte, float>(surface.Bytes.AsSpan(0, surface.VertexBytes)), words, vertex, vertices);
+            surface.Bytes.AsSpan(surface.VertexBytes, surface.IndexBytes).CopyTo(bytes.AsSpan(indicesAt + index * 4));
+            meshes.Add(new(surface.Name, vertex, count, index, length)); vertex += count; index += length;
         }
-        if (!binary.TryGetBuffer(out var payload)) throw new InvalidOperationException("Fragment binary buffer is unavailable.");
-        int payloadLength = checked((int)binary.Length);
-        var json = JsonSerializer.SerializeToUtf8Bytes(new
+        MemoryMarshal.AsBytes(picker.AsSpan()).CopyTo(bytes.AsSpan(indicesAt + index * 4));
+        meshes.Add(new(pickerName, 0, surfaceVertices, index, picker.Length)); index += picker.Length;
+        Deinterleave(collision.Vertices, words, vertex, vertices);
+        MemoryMarshal.AsBytes(collision.Indices.AsSpan()).CopyTo(bytes.AsSpan(indicesAt + index * 4));
+        meshes.Add(new(collision.Name, vertex, collision.Vertices.Length / VertexFloats, index, collision.Indices.Length));
+        return Assemble(bytes, vertices, meshes);
+    }
+
+    /// <summary>The same file from finished meshes. One that repeats the vertices before it, as the picking mesh does, shares them.</summary>
+    internal static GlbParts Write(IReadOnlyList<Mesh> source)
+    {
+        if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("GLB export needs a little-endian machine.");
+        var stored = new List<float>(); var meshes = new List<Placed>(); int index = 0;
+        foreach (var mesh in source)
         {
-            asset = new { version = "2.0", generator = "Purr2D2 exact plane slicer" },
-            scene = 0,
-            scenes = new[] { new { nodes = Enumerable.Range(0, nodes.Count).ToArray() } },
-            nodes,
-            meshes,
-            materials = new[] { new { name = "NativeXmlMaterial", pbrMetallicRoughness = new { baseColorFactor = new[] { 1, 1, 1, 1 }, metallicFactor = 0, roughnessFactor = 1 } } },
-            buffers = new[] { new { byteLength = payloadLength } },
-            bufferViews = views,
-            accessors,
-        });
-        var jsonSize = checked(json.Length + 3) & ~3;
-        var binarySize = checked(payloadLength + 3) & ~3;
-        int outputLength = checked(28 + jsonSize + binarySize);
-        using var output = new MemoryStream(outputLength);
-        using var glb = new BinaryWriter(output, Encoding.UTF8, leaveOpen: true);
-        glb.Write(0x46546c67u); glb.Write(2u); glb.Write((uint)outputLength);
-        glb.Write(jsonSize); glb.Write(0x4e4f534au); glb.Write(json);
-        while (output.Position % 4 != 0) glb.Write((byte)' ');
-        glb.Write(binarySize); glb.Write(0x004e4942u); glb.Write(payload.AsSpan(0, payloadLength));
-        while (output.Position % 4 != 0) glb.Write((byte)0);
-        // Exact initial capacity keeps this owned array the exact GLB length; no
-        // second payload or final-output copy is needed.
-        return output.GetBuffer();
+            bool repeats = mesh.Vertices.Length <= stored.Count && MemoryMarshal.AsBytes(mesh.Vertices.AsSpan())
+                .SequenceEqual(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(stored)[..mesh.Vertices.Length]));
+            meshes.Add(new(mesh.Name, repeats ? 0 : stored.Count / VertexFloats, mesh.Vertices.Length / VertexFloats, index, mesh.Indices.Length));
+            if (!repeats) stored.AddRange(mesh.Vertices);
+            index += mesh.Indices.Length;
+        }
+        int vertices = stored.Count / VertexFloats;
+        var bytes = new byte[checked(vertices * VertexBytes + index * 4)];
+        Deinterleave(CollectionsMarshal.AsSpan(stored), MemoryMarshal.Cast<byte, float>(bytes), 0, vertices);
+        for (int i = 0; i < source.Count; i++)
+            MemoryMarshal.AsBytes(source[i].Indices.AsSpan()).CopyTo(bytes.AsSpan(vertices * VertexBytes + meshes[i].Index * 4));
+        return Assemble(bytes, vertices, meshes);
+    }
+
+    private readonly record struct Placed(string Name, int First, int Count, int Index, int Indices);
+
+    private static GlbParts Assemble(byte[] bytes, int vertices, List<Placed> meshes)
+    {
+        int payload = bytes.Length, normalsAt = vertices * 12, uvsAt = vertices * 24, indicesAt = vertices * VertexBytes;
+        var words = MemoryMarshal.Cast<byte, float>(bytes);
+        var json = new MemoryStream();
+        using (var w = new Utf8JsonWriter(json))
+        {
+            w.WriteStartObject();
+            w.WriteStartObject("asset"); w.WriteString("version", "2.0"); w.WriteString("generator", "Purr2D2 plane slicer"); w.WriteEndObject();
+            w.WriteNumber("scene", 0);
+            w.WriteStartArray("scenes"); w.WriteStartObject(); w.WriteStartArray("nodes");
+            for (int i = 0; i < meshes.Count; i++) w.WriteNumberValue(i);
+            w.WriteEndArray(); w.WriteEndObject(); w.WriteEndArray();
+            w.WriteStartArray("nodes");
+            for (int i = 0; i < meshes.Count; i++) { w.WriteStartObject(); w.WriteString("name", meshes[i].Name); w.WriteNumber("mesh", i); w.WriteEndObject(); }
+            w.WriteEndArray();
+            w.WriteStartArray("meshes");
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                w.WriteStartObject(); w.WriteString("name", meshes[i].Name); w.WriteStartArray("primitives"); w.WriteStartObject();
+                w.WriteStartObject("attributes"); w.WriteNumber("POSITION", i * 4); w.WriteNumber("NORMAL", i * 4 + 1); w.WriteNumber("TEXCOORD_0", i * 4 + 2); w.WriteEndObject();
+                w.WriteNumber("indices", i * 4 + 3); w.WriteNumber("material", 0); w.WriteNumber("mode", 4);
+                w.WriteEndObject(); w.WriteEndArray(); w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteStartArray("materials"); w.WriteStartObject(); w.WriteString("name", "NativeXmlMaterial"); w.WriteEndObject(); w.WriteEndArray();
+            w.WriteStartArray("buffers"); w.WriteStartObject(); w.WriteNumber("byteLength", payload); w.WriteEndObject(); w.WriteEndArray();
+            w.WriteStartArray("bufferViews");
+            foreach (var mesh in meshes)
+            {
+                View(mesh.First * 12, mesh.Count * 12, 34962); View(normalsAt + mesh.First * 12, mesh.Count * 12, 34962);
+                View(uvsAt + mesh.First * 8, mesh.Count * 8, 34962); View(indicesAt + mesh.Index * 4, mesh.Indices * 4, 34963);
+            }
+            w.WriteEndArray();
+            w.WriteStartArray("accessors");
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                Accessor(i * 4, 5126, meshes[i].Count, "VEC3", words.Slice(meshes[i].First * 3, meshes[i].Count * 3));
+                Accessor(i * 4 + 1, 5126, meshes[i].Count, "VEC3"); Accessor(i * 4 + 2, 5126, meshes[i].Count, "VEC2");
+                Accessor(i * 4 + 3, 5125, meshes[i].Indices, "SCALAR");
+            }
+            w.WriteEndArray();
+            w.WriteEndObject();
+
+            void View(int offset, int length, int target)
+            {
+                w.WriteStartObject(); w.WriteNumber("buffer", 0); w.WriteNumber("byteOffset", offset); w.WriteNumber("byteLength", length);
+                w.WriteNumber("target", target); w.WriteEndObject();
+            }
+            void Accessor(int view, int component, int count, string type, ReadOnlySpan<float> bounds = default)
+            {
+                w.WriteStartObject(); w.WriteNumber("bufferView", view); w.WriteNumber("componentType", component);
+                w.WriteNumber("count", count); w.WriteString("type", type);
+                if (bounds.Length > 0)
+                {
+                    Span<float> low = [float.MaxValue, float.MaxValue, float.MaxValue], high = [float.MinValue, float.MinValue, float.MinValue];
+                    for (int i = 0; i < bounds.Length; i++) { low[i % 3] = Math.Min(low[i % 3], bounds[i]); high[i % 3] = Math.Max(high[i % 3], bounds[i]); }
+                    Numbers("min", low); Numbers("max", high);
+                }
+                w.WriteEndObject();
+            }
+            void Numbers(string name, ReadOnlySpan<float> values)
+            { w.WriteStartArray(name); foreach (float value in values) w.WriteNumberValue(value); w.WriteEndArray(); }
+        }
+        return new(json.ToArray(), bytes);
+    }
+
+    /// <summary>All positions of the file come first, then all normals, then all UVs.</summary>
+    private static void Deinterleave(ReadOnlySpan<float> source, Span<float> target, int first, int total)
+    {
+        int count = source.Length / VertexFloats;
+        var positions = target.Slice(first * 3, count * 3); var normals = target.Slice(total * 3 + first * 3, count * 3);
+        var uvs = target.Slice(total * 6 + first * 2, count * 2);
+        for (int i = 0; i < count; i++)
+        {
+            var v = source.Slice(i * VertexFloats, VertexFloats);
+            v[..3].CopyTo(positions[(i * 3)..]); v.Slice(3, 3).CopyTo(normals[(i * 3)..]); v.Slice(6, 2).CopyTo(uvs[(i * 2)..]);
+        }
     }
 }

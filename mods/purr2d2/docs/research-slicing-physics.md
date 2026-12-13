@@ -70,40 +70,13 @@ Run from the repository with the full stock Content/Core directory, including
 mesh atlases and GameData XML.
 
 ```sh
-python3 mods/purr2d2/tools/check_stock_slices.py --structural /path/to/Content/Core
-python3 mods/purr2d2/tools/check_stock_slices.py --fixture mods/purr2d2/artifacts/checks/structural-slices.json
+python3 mods/purr2d2/tools/check_slices.py /path/to/Content/Core
 ```
 
-The new mode audits all 51 strut/panel templates' missing mass declarations, copies
-rendered meshes with their authored subpart transforms and exercises the
-production worker. Each target gets an assisted cut, a blade-limited manual
-contact cut at a real rendered triangle near 57% of its X extent, and a
-zero-mass worker-input refusal case.
-
-| Fixture suffix after CoreStructuralA_Prefab_ | Coverage |
-|---|---|
-| StrutCubeHalfW1HalfHA | Transformed square truss and mirrored endcaps |
-| StrutHex1HA | Hexagonal truss and diagonal braces |
-| StrutOcto2HA | Large octagonal truss with 36 authored subparts |
-| StrutOcto2HB | Foil variant with replacement subparts and a second mesh atlas |
-| PanelAA | Thin triangular panel |
-| PanelAC | Frame and inset panel from different mesh atlases |
-
-Positive geometry cases use an explicit 100 kg test input to exercise geometry
-beyond the current native preflight refusal. They require two true cut fragments,
-fresh cap meshes, conserved fixture mass, a manual anchor residual of at most
-1 mm, XML/GLB reload with closed topology, and Bepu convex-hull cooking. The
-zero-mass worker cases require rejection without publishing a slice. Cached
-fixtures retain the geometry test mode, and the XML mass audit runs during fresh
-fixture generation. Local fixtures remain in ignored `artifacts/checks/`.
-
-The run passed all 12 positive geometry cases and six zero-mass refusal cases using
-`/Users/asherwin/repos/meow-sci/ksa-linux/Content/Core`. Its sibling KSA.dll
-byte-matches the 5801 reference, and its structural/surfaces XML matches the
-reference XML. CoreStructuralA_MeshAtlas.glb has SHA-256
-`84a2fb0308c67a77c666cd6ecf9887fd6f921e4783052b772e70d727b0119220`.
-Native source capture, isolation, replacement and live physics still need the
-in-game cases recorded in `ACCEPTANCE.md`.
+It cuts every part of the game, struts and panels among them, with a mass that the test supplies
+(see [arbitrary slicing](research-slicing.md#tests)). The audit of the 51 templates' missing mass declarations was a
+one-off and is no longer a tool. Native source capture, isolation, replacement and live physics need the in-game cases in
+`ACCEPTANCE.md`.
 
 `python3 mods/purr2d2/tools/check_fragment_templates.py` also runs
 `SliceSourceMassHostChecks` against real KSA meshes, Part/PartTree instances,
@@ -117,9 +90,9 @@ verify that a post-separation mass mismatch retains the empty source.
 
 The slice geometry is authored in the original vehicle's assembly frame in physical metres. Every source subpart transform, including scale, is baked before clipping. `SlicePrincipalFrame` recentres each closed component on its exact volume centroid, diagonalizes its complete unit-density inertia tensor, and rotates the geometry into a proper right-handed principal frame. Its diagonal specific moments are persisted in native `CustomMass` XML. This preserves offdiagonal inertia through ordinary native save/load without a runtime-only mass override.
 
-`NativeSlicePhysics.ValidateSource` accepts finite positive inert mass on a native-physics vessel, including occupied vessels. Tanks, service modules and capsules can become inert wreckage; their functional modules are discarded. Existing dents and deployed parachutes are refused. External connections must join actual full parts on unique parent-child boundaries; reinforced links, subpart endpoints and non-tree graphs are refused. Work and native fragment counts are bounded.
+`NativeSlicePhysics.ValidateSource` accepts finite positive inert mass on a native-physics vessel, including occupied vessels. Tanks, service modules and capsules can become inert wreckage; their functional modules are discarded. Dents are carried into the fragments. Open parachutes are cut loose with the game's `CutAway` when the part is isolated, and `SliceSourceMass` leaves their canopies out beforehand, as the game does afterwards. Any connections between parts are accepted: isolation releases all that cross a boundary before native Split (`Crossing`).
 
-`TryReplace` is synchronous and must run at the joined simulation handoff after input events, before new workers dispatch. It requires two to eight registered, GPU-ready, durably written fragment templates and their already constructed native Part/PartTree instances. Lazy convex-hull cooking, module construction and detached tree preparation run on separate earlier preparation frames while the source remains intact. Commit checks total mass against the source inert mass, then transfers each single-use instance to its native vehicle.
+`TryReplace` is synchronous and must run at the joined simulation handoff after input events, before new workers dispatch. It requires two registered, GPU-ready, durably written fragment templates and their already constructed native Part/PartTree instances. Lazy convex-hull cooking, module construction and detached tree preparation run on separate earlier preparation frames while the source remains intact. Commit checks total mass against the source inert mass, then transfers each single-use instance to its native vehicle.
 
 After the assisted swing (or confirmed manual contact) and fragment preparation, the source is isolated with stock `Vehicle.Split` calls, preserving attached neighboring branches as their own native vessels. The original external boundaries are captured before mutation: the parent is split first, then children are split from the smaller current owner. Touched owning trees use nested-safe `BeginBulkChange` / `EndBulkChange` scopes that all close before the hook returns. The final replacement occurs on a later settled update, after native derived-data flushing and worker preparation. The source remains a live native shell in that interval, but its contents are already released, its engines/thrusters switched off, and its functional module updates held. Gravity, terrain contact and normal simulation can still move separated vessels. Cancelling retains the separated, empty source with its engines off rather than reconstructing native connections or restoring released stores. The old target transform and its new isolated transform give the original-assembly to isolated-assembly mapping; no source scale is applied twice. Source capture and hit coordinates are rebased for that known isolation, then revalidated before replacement. Final pose and velocity are read from the live isolated owner at the swap, so the intervening physics step is not overwritten with stale motion. `Vehicle.CreateVehicle` adopts each prepared root/tree, and a narrow delegate to native `AdoptSeparatedVehicle` establishes bubble ownership and collision-avoidance links. This follows the native debris path without its repeated Part construction or temporary box-inertia override. Exact durable template inertia is present from construction, so a second full configuration pass is unnecessary. Immediately after isolation, native depletion affects only the selected shell and its internal parts. Native mass/collision refresh preserves its assembly pose and rigid velocity field across an off-center COM shift. Nozzle performance caches are cleared too, so a firing source cannot retain stale thrust. An immutable exact-worker identity hold gates all three module-update call sites in `PhysicsBubble.UpdateModulesJob.ExecuteOnBubble` and `PhysicsBubble.ApplySingleVehicleMotion`; caller transpilers avoid bypass through `AggressiveInlining`. The hold also freezes deployed leg/engine animation for the required intervening solver interval. Cancelling releases the module hold; released stores and disabled engines are not restored.
 
@@ -143,8 +116,6 @@ Only after every fragment exists with valid mass and kinematics is the isolated 
 
 Uniform-density slicing conserves total source dry mass but approximates an authored primitive mass distribution. Visible geometry is held fixed, so its new group COM can differ from the original physical COM. We preserve bulk linear momentum and angular velocity rather than forcing exact angular momentum about a displaced, fixed old COM: the latter previously converted absolute orbital translation into enormous spin. Exact angular-momentum preservation across arbitrary source mass distributions is not claimed.
 
-`QuietSubpartBreakup` is the final worker-side fallback after all mesh cuts fail. It prepares and validates each authored subpart with the existing closed-shell rules, retains all surface attributes, groups small trim with the nearest of at most eight substantial subparts, and builds the same immutable GLB/XML assets, mass/inertia, collider and detached native preflight used for sliced meshes. Mass is volume-weighted and sums to source dry mass. Both side signs are assigned deterministically so even co-centred subparts receive balanced opening motion. Generated closed debris is explicitly ineligible for this authored-sheet fallback. Invalid geometry or too few valid pieces refuses before isolation. No `SpawnSubPartDebris`, `PartFailureEvent.Apply`, `ShedDebris` or `IsolateAndDestroy` is used for fallback creation.
-
 Native collision uses a convex hull of all fragment positions. The visible mesh remains the exact closed clipped surface, including holes and concavities; its exact geometric inertia is retained. The collision proxy fills holes and concavities. This is a stated experimental limitation, not an assertion of exact collision geometry. A hollow cut tube can look hollow while its collision proxy remains solid.
 
 Durability is owned by `RuntimeFragmentAssets`: immutable content-addressed GLB/XML files are written before commit, and native `PartInstance.InstanceOf` records their stable generated template IDs. Startup loads generated XML at `StarMapImmediateLoad`, before ordinary global file loading and binding and before native missing-part validation. Old generated assets must not be removed merely because the current save does not use them; another saved vessel or save can still reference those IDs. Moving a save to another installation requires the corresponding generated assets.
@@ -161,22 +132,67 @@ Verified current-source paths under `../ksa-game-assemblies/current/decomp/`:
 | `KSA/Vehicle.cs`, `Split`, `CreateVehicle`, `AdoptSeparatedVehicle`, `UpdateAfterPartTreeModification` | Native separation, adoption, collision links and mass refresh; checked against the stock debris route. |
 | `KSA/PhysicsStates.cs`, `ReadOnlyPhysicsStates.cs` | CCI state extraction and rotating-frame conversion. |
 | `KSA/VehicleReferenceFrameEx.cs` | Native CCI-to-CCF position/velocity conversion. |
-| `KSA/FxDeformation.cs` | Live dent-state guard. |
+| `KSA/FxDeformation.cs`, `KSA.Deformation/DentField.cs` | Dents near a mesh and their displacement, the CPU twin of `Mesh/DentField.glsl`. `GatherForSubPart` returns `1 / r²` as radius. |
+| `KSA/Parachute.cs` | `HasCanopy`, `CanopyMassKg` and `CutAway` for open parachutes. |
 | `KSA/Universe.cs`, `DestroyVehicle` | Final source removal without native failure/debris/explosion behavior. |
 | `KSA/Mod.cs`, `ModLibrary.cs`, `FileReference.cs`, `XmlLoader.cs` | Early generated asset registration and later native loader/binder lifecycle. |
 
-`tests/SlicingPhysicsChecks.cs` verifies principal-axis reconstruction, centroid transforms, positive-inertia rejection, complete parallel-axis products, boost-invariant relative motion, inherited spin, balanced linear momentum with shifted geometric COM, and bounded opening energy. New managed fixtures cover collision ownership/clearance, isolation drain ordering, stale-nozzle quiescence, deterministic bounded inert fallback and the production worker fallback path. `tools/check_fragment_templates.py` also audits, installs and JITs the exact current KSA module caller hooks without invoking physics. Native GPU, collision, structural mutation and save restoration require the documented in-game acceptance pass; they cannot be executed on the current macOS ARM host.
+`tests/SlicingPhysicsChecks.cs` verifies principal-axis reconstruction, centroid transforms, positive-inertia rejection, complete parallel-axis products, boost-invariant relative motion, inherited spin, balanced linear momentum with shifted geometric COM, and bounded opening energy. New managed fixtures cover collision ownership/clearance, isolation drain ordering, stale-nozzle quiescence and parts joined by any kind of connection. `tools/check_fragment_templates.py` also audits, installs and JITs the exact current KSA module caller hooks without invoking physics. Native GPU, collision, structural mutation and save restoration require the documented in-game acceptance pass; they cannot be executed on the current macOS ARM host.
 
-## Intentional manual-contact trigger (2026-10-24)
+## Cuts by touch (2026-12-12)
 
-A controlled kitten's actual overlay SWING press receives a monotonically increasing gesture ID. Main-view rendering only publishes blade endpoints, displayed drag offset, gesture identity and player time. The settled handoff runs discovery and surface confirmation only with a fully deployed lit blade, intentional changing drag offset, nontrivial physical movement, supported simulation speed and fresh main-view pose. Fresh rendered motion is sampled even when that joined handoff applied no physics step, so a fast out-and-back stroke cannot disappear between solver steps. Confirmed contacts wait in a bounded buffer for an advancing physics handoff, with their original authorization and source evidence revalidated before cut admission. Other kittens never enter this structural path.
+Holding SWING, or a lit blade with **Cut while moving** on, cuts every part, tree and rock the blade goes through. These
+pieces do it, one after the other, once per drawn frame:
 
-Each candidate stores previous blade endpoints already transformed into that target's own local coordinates using the corresponding owner/target transforms. The next sample uses the new transforms; this handles common translation, target rotation and nonuniform scale without comparing unrelated body frames. A ribbon joins those samples. Triangle/triangle confirmation includes two-sided, coplanar, edge/vertex and degenerate axial-thrust cases. Nonplanar ribbons subdivide up to 16 times with a conservative 2.5 mm world-space planarization tolerance after scale conversion. This bounds the sampled ribbon approximation, not the unknown curved physical trajectory between rendered samples; highly curved/fast motion can still be missed. Relative hilt displacement above 1 m, endpoint displacement above the greater of 1 m or 1.5× physical blade length, blade-length changes, stale samples over 0.15 s and lifecycle changes discard history.
+| Piece | Does |
+|---|---|
+| `SwingPath` | Keeps two seconds of the blade's way in the kitten's frame and divides it into strokes |
+| `SwingContactDetector` | Vessel parts: exact triangles against the surface the blade swept since the frame before |
+| `GroundContactDetector` | Trees and rocks, which are physics shapes: rays through that surface, about 5 cm apart |
+| `SwingWay` | Follows the blade a little further into each touched thing, for [the plane](research-slicing.md#the-plane) |
+| `SaberRuntime.ManualContact` | Keeps what was touched in order, also after SWING was let go |
+| `SaberRuntime.ContactCuts` | Prepares up to four cuts at once and carries them out |
 
-Discovery yields after individual scene/part/module operations and is capped at 64 units per update. Target-frame reads and retained candidates are capped at 128. Admission prefers meshes potentially near the blade over separated meshes; unknown or multi-primitive bounds remain eligible, and ties rotate. Native single-primitive bounds can reject a sweep, but bounds never accept hits. Primitive reads are capped at 256. Triangle work is capped at 4,096 with a 0.5 ms soft clock checked between units/blocks. A saturated query keeps its exact endpoint ribbon, mesh references and triangle cursor, expiring after 0.35 s; the maximum gap between endpoint samples stays 0.15 s. This lets a cold 40,000-triangle mesh finish ten bounded scan handoffs at 30 Hz. Source/module ownership, source and visual-subpart transforms, geometry revisions and vertex-array identity are revalidated before resuming or accepting. Bounded discovery/cache/history can still miss very short contacts before a candidate is sampled or while saturated; no global earliest-contact ordering or universal frame-time guarantee is claimed. The existing cosmetic probe is skipped during held manual gestures, so its older whole-scene refresh is not an extra manual query.
+**Nothing is skipped to save time.** Every mesh near the blade is looked at in the frame of the movement. That is cheap
+because `TriangleTree` keeps a bounding volume tree per mesh (shared by all parts with that mesh). Trees are built on a
+worker, from the moment a lit blade is near; until one is ready its mesh is tested triangle by triangle. `SwingContactDetector`
+rejects whole meshes by their transformed bounds first.
 
-The probe compares sweep-time fractions, then along-blade position, within each frozen mesh query. It retains the best confirmed triangle across budget yields; a complete scan finds the earliest contact on the approximated ribbon. Dense queries publish the best confirmed point after two further updates, 50 ms of refinement, or once the query is 100 ms old. The longer scan expiry does not delay an already-confirmed hit. An expired or invalidated query cannot publish. This keeps saturated meshes usable without increasing the per-update work caps; unread triangles and other candidate meshes can still contain an earlier contact.
+**The swept surface.** Between two drawn frames the hilt moves straight and the blade turns, so the tip follows its arc and
+not the chord. The surface is cut into strips of at most 0.12 rad, and `BladeSweep` makes up to 16 flat pieces of each. A very
+twisted strip gets 16 pieces too; it is never refused. Both poses are taken in the vessel's own frame, the older one as it was
+a frame ago, so a drifting vessel or a walking kitten is right as well. Trees and rocks use the ground's turning frame: in any
+other the planet's rotation looks like a very fast swing. Frames may be up to 0.5 s apart.
 
-The accepted contact consumes the gesture before policy validation, preventing retry floods and recursive cutting of its newly spawned fragments. Targeting validates the actual ribbon coordinate against physical blade length without assisted reach grace. Completion or refusal applies the existing 0.25-second rearm cooldown. The manual trigger reuses the ordinary capture, copied-data worker, upload and quiet native transaction. Its hit is transformed into the original vehicle assembly frame. Blade direction and contact motion are transformed as vectors before their cross product determines the cut-plane normal, preserving scaled and reflected subpart frames. A stationary pivot uses the moving endpoint to define the sweep plane; a collinear thrust uses a deterministic perpendicular to the blade. Capture carries only the immutable contact point/normal into the worker. The preferred plane, four cardinal tilts of 0.06 radians and four diagonal tilts of 0.18 radians all pass through the contact point, subject to the clipper's existing microscopic seam adjustment. Manual cuts use planar clipping and refuse if these anchored candidates fail; assisted cuts retain their faceted/random-section and authored-subpart fallbacks. Shared isolation rebases the accepted target only after successful native separation; the swap requires another settled update and the existing `SliceSourceCapture.IsCurrent` checks. No assisted auto-aim animation is set.
+**Strokes.** A stroke ends when the blade turns back by 4 cm, has gone round, rests for 0.12 s or stops cutting. A thing is
+cut once in a stroke, so a swipe does not cut the pieces it is still passing through, and the next swipe cuts them however soon
+it comes. There is no waiting time between cuts. A stroke counts once the blade got 8 cm from where it began (both lengths grow
+with the kitten); that is distance, not length of the way, so a trembling hand cuts nothing.
 
-Ordinary release freezes the last unconsumed held pose and lets already-authorized intervals finish within their existing expiry, including in serial mode. Recovery poses cannot create new contacts, and serial mode accepts at most one released attempt. A new gesture or explicit hide/focus loss, stow, disable, owner/world change, unavailable pose, unsupported speed or Force conflict discards pending authorization. Gesture resets discard all endpoint history, frozen queries and held contacts while retaining discovered sources and immutable cache-copy progress. Owner/world changes fully reset discovery. Ordinary no-render handoffs retain bounded evidence and advance accepted preparation without native isolation/swap until a valid step/fresh pose arrives. Resource maintenance sees both manual and assisted work as busy. Failure/cancellation after isolation retains the already separated empty source under the existing quiet-cut contract. Native performance, visual contact coverage and physical outcomes remain acceptance work.
+**Several cuts at once.** Each touched thing gets its own cut, up to four at a time (fewer with less than six
+processors), in the order they were touched. Geometry is worked out on worker threads. The steps that only the game thread can
+do share a budget per frame: 2 ms for copying meshes, 2 ms for uploads, 4 ms for creating native parts; at least one step always
+gets through. Further contacts wait, up to 5 s. A contact is kept in the part's own frame, so the part may turn, fall or change
+vessel meanwhile. It is dropped only when the part is gone, for example because the cut before it replaced it. In that case the
+pieces are tested against every later stroke as soon as they appear, also when SWING was let go by then.
+`SliceStrokeProvenance` remembers which stroke made a piece.
+
+**The plane.** The contact is the first point of the movement that touches the mesh. How the cut lies comes from the blade's way
+into the part, seen from the part, and not from one frame: [the plane](research-slicing.md#the-plane). Blade and direction are
+transformed into the assembly before their cross product is taken, which keeps scaled and mirrored parts right.
+
+SWING cuts while the blade is still coming out, with its length at that moment. The blade does not cut while the Furce holds
+something, a part is being selected, a menu is open, blades clash, or the simulation runs too fast.
+
+### Trees and rocks far from the kitten
+
+The game loads the collision shapes of trees and rocks around a kitten by itself. The old "Clutter Coverage" setting extended
+that for long blades through a patch of the game. On 2026-12-12 240 places around five trees and five rocks, 2 to 6.5 m away and
+from six directions, all had their shapes without it, so the patch and the setting were removed.
+
+### What was wrong before
+
+The first version looked at a few meshes per frame within a time budget and kept one unfinished query. `purr2d2.swings`
+measured it with swings that truly went through a mesh: 13 of 80 cut nothing. The causes were the search being spread over
+frames (a stroke could be over before the part was found), detection being off while a cut was prepared and 0.25 s after,
+movements over 1 m or with much twist being thrown away, and contacts expiring. See [testing](game-tests.md).

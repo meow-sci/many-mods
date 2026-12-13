@@ -34,7 +34,7 @@ internal static class ForceBreakupHostChecks
             && AuthoredDebrisAssets.Build(shape with { Center = double3.Zero }).Id != id,
             "mass and mesh placement participate in durable identity");
         var doc = XDocument.Parse(Encoding.UTF8.GetString(xml));
-        Check(!doc.Descendants("MeshAtlas").Any() && doc.Descendants("Mesh").All(m => ((string?)m.Attribute("Id"))?.StartsWith("native_") == true),
+        Check(!doc.Descendants("MeshAtlas").Any() && doc.Descendants("Mesh").All(m => ((string?)m.Attribute("Ref"))?.StartsWith("native_") == true),
             "authored debris references existing meshes without new GLBs or GPU mesh uploads");
         var bundle = FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), xml, id, 2);
         var root = bundle.Assets.OfType<PartTemplate>().Single(p => p.Id == id);
@@ -113,9 +113,9 @@ internal static class ForceBreakupHostChecks
 
         var workerDelegate = typeof(AuthoredDebrisAssets).GetProperty("PrepareOnWorker", BindingFlags.Static | BindingFlags.NonPublic);
         var workerSignature = workerDelegate!.PropertyType.GetMethod("Invoke")!.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
-        Check(workerSignature.SequenceEqual([typeof(AuthoredDebrisShape[]), typeof(string), typeof(CancellationToken)])
+        Check(workerSignature.SequenceEqual([typeof(AuthoredDebrisShape[]), typeof(CancellationToken)])
             && workerSignature.All(type => type != typeof(Vehicle) && type != typeof(Part) && type != typeof(MeshReference)),
-            "worker input contains immutable debris DTOs and a path, with no live vehicle, part or mesh objects");
+            "worker input contains immutable debris DTOs, with no live vehicle, part or mesh objects");
         bool cancellationObserved = false;
         using (var cancelled = new CancellationTokenSource())
         {

@@ -53,7 +53,7 @@ internal sealed partial class SaberRuntime
     private bool ForceUiVisible => OverlayVisible && _settings.ForceUiEnabled;
     private bool OverlayCanSwing => _fault == null && _owner is { IsDisposed: false }
         && ReferenceEquals(_owner, Program.ControlledVehicle) && _blade.Equipped && _pose.Eligible
-        && SaberHeldForActions && !_selectingSlice && (!_sliceSequence.Active || _sliceSequence.EndPresented);
+        && SaberHeldForActions && !_selectingSlice && !_sliceSequence.Stroking;
     private bool OverlayCanStartSwing => OverlayCanSwing && SaberLimits.SupportsSpeed(Universe.GetSimulationSpeed());
 
     // The picker runs after this overlay; retain consumption for quick press/release pairs too.
@@ -111,8 +111,8 @@ internal sealed partial class SaberRuntime
         try
         {
             var io = ImGui.GetIO();
-            if (!HudApplicationHasFocus) OverlayFocusLost();
-            if (_overlayDrag.Held)
+            if (!HudApplicationHasFocus && !AgentSwinging) OverlayFocusLost();
+            if (_overlayDrag.Held && !AgentSwinging)
             {
                 // Overlay-owned buttons never enter ImGui, so its MouseDown is deliberately false.
                 if (!_overlayPointerCapture.IsHeld((int)GlfwMouseButton.Left)) ReleaseManualSwing();
@@ -531,18 +531,7 @@ internal sealed partial class SaberRuntime
                 }
                 break;
             case OverlayHit.Swing:
-                if (OverlayCanStartSwing)
-                {
-                    DisableSaberAutoSwing(_activeSaber);
-                    var baseGrip = new float3(_settings.GripX, _settings.GripY, _settings.GripZ);
-                    var baseAim = new float3(_settings.AimX, _settings.AimY, _settings.AimZ);
-                    if (_overlayDrag.Begin(pointer, _overlayLayout.SwingTravelRadius, baseGrip, baseAim))
-                    {
-                        BeginManualSwing(pointer, 4 * _overlayLayout.Scale);
-                        _overlayDragOwner = _owner;
-                        _overlayDragPose = _pose;
-                    }
-                }
+                BeginOverlaySwing(pointer);
                 break;
             case OverlayHit.Slice:
                 DisableSaberAutoSwing(_activeSaber);
@@ -747,6 +736,18 @@ internal sealed partial class SaberRuntime
         _saberDeploymentDrag.Reset();
         _saberDeploymentDragOwner = null;
         _saberDeploymentDragRow = -1;
+    }
+
+    private void BeginOverlaySwing(float2 pointer)
+    {
+        if (!OverlayCanStartSwing) return;
+        DisableSaberAutoSwing(_activeSaber);
+        var baseGrip = new float3(_settings.GripX, _settings.GripY, _settings.GripZ);
+        var baseAim = new float3(_settings.AimX, _settings.AimY, _settings.AimZ);
+        if (!_overlayDrag.Begin(pointer, _overlayLayout.SwingTravelRadius, baseGrip, baseAim)) return;
+        BeginManualSwing(pointer, 4 * _overlayLayout.Scale);
+        _overlayDragOwner = _owner;
+        _overlayDragPose = _pose;
     }
 
     /// <summary>Keep held drags, including movement outside the circle, away from camera controllers.</summary>

@@ -1,0 +1,1822 @@
+{
+  "name": "swing-contact",
+  "description": "Manual swings: SWING is held and dragged along a path, at 20, 30 and 60 frames a second, with short and long strokes, from several sides of the purr2d2-pod's tank, to and fro without a pause, and at a tree. purr2d2.swings works out afterwards, over every triangle, which strokes really went through something; checks that none of them was missed, that they became cuts which lie as the blade went (the middle one within 15 degrees), and that no error was reported. Logs how long a cut waited after the blade first touched something and what the detection cost.",
+  "steps": [
+    {
+      "log": "Holds SWING and drags as a hand would, and checks frame by frame, triangle by triangle, that every stroke that went through something was seen."
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Program.DrawUI",
+        "value": true
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s0"
+    },
+    {
+      "call": "purr2d2.swings",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "log": "a fresh pod, the kitten turned 0 degrees past its tank, 30 frames a second"
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 30
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 40
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 33.002,
+        "longitude": -114.3,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "Pod",
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "altitude": 0.1,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          0,
+          1
+        ],
+        "upEnu": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.face",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "turn": 0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            0.15
+          ],
+          [
+            0.22,
+            -0.7,
+            0.15
+          ],
+          [
+            0.3,
+            0.7,
+            0.29
+          ],
+          [
+            0.33,
+            0.7,
+            0.29
+          ]
+        ],
+        "mouseHz": 125,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.33
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.7,
+            0.35
+          ],
+          [
+            0.22,
+            0.7,
+            0.35
+          ],
+          [
+            0.34,
+            -0.7,
+            0.53
+          ],
+          [
+            0.37,
+            -0.7,
+            0.53
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.37
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            0.29
+          ],
+          [
+            0.22,
+            -0.7,
+            0.29
+          ],
+          [
+            0.42,
+            0.7,
+            0.51
+          ],
+          [
+            0.45,
+            0.7,
+            0.51
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.45
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.7,
+            -0.57
+          ],
+          [
+            0.22,
+            0.7,
+            -0.57
+          ],
+          [
+            0.57,
+            -0.7,
+            -0.04
+          ],
+          [
+            0.6,
+            -0.7,
+            -0.04
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.6
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "log": "a fresh pod, the kitten turned -35 degrees past its tank, 60 frames a second"
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 40
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 33.002,
+        "longitude": -114.3,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "Pod",
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "altitude": 0.1,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          0,
+          1
+        ],
+        "upEnu": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.2,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.2,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.face",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "turn": -35
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            0.53
+          ],
+          [
+            0.22,
+            -0.7,
+            0.53
+          ],
+          [
+            0.3,
+            0.7,
+            0.18
+          ],
+          [
+            0.33,
+            0.7,
+            0.18
+          ]
+        ],
+        "mouseHz": 125,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.33
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.7,
+            0.48
+          ],
+          [
+            0.22,
+            0.7,
+            0.48
+          ],
+          [
+            0.34,
+            -0.7,
+            -0.46
+          ],
+          [
+            0.37,
+            -0.7,
+            -0.46
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.37
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            -0.04
+          ],
+          [
+            0.22,
+            -0.7,
+            -0.04
+          ],
+          [
+            0.42,
+            0.7,
+            -0.3
+          ],
+          [
+            0.45,
+            0.7,
+            -0.3
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.45
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.7,
+            0.05
+          ],
+          [
+            0.22,
+            0.7,
+            0.05
+          ],
+          [
+            0.57,
+            -0.7,
+            0.09
+          ],
+          [
+            0.6,
+            -0.7,
+            0.09
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.6
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "log": "a fresh pod, the kitten turned 15 degrees past its tank, 20 frames a second"
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 20
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 40
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 33.002,
+        "longitude": -114.3,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "Pod",
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "altitude": 0.1,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          0,
+          1
+        ],
+        "upEnu": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.4,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.4,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.face",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "turn": 15
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            -0.58
+          ],
+          [
+            0.22,
+            -0.7,
+            -0.58
+          ],
+          [
+            0.3,
+            0.7,
+            -0.34
+          ],
+          [
+            0.33,
+            0.7,
+            -0.34
+          ]
+        ],
+        "mouseHz": 125,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.33
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.7,
+            -0.26
+          ],
+          [
+            0.22,
+            0.7,
+            -0.26
+          ],
+          [
+            0.34,
+            -0.7,
+            0.5
+          ],
+          [
+            0.37,
+            -0.7,
+            0.5
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.37
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            0.32
+          ],
+          [
+            0.22,
+            -0.7,
+            0.32
+          ],
+          [
+            0.42,
+            0.7,
+            -0.41
+          ],
+          [
+            0.45,
+            0.7,
+            -0.41
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.45
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.7,
+            0.36
+          ],
+          [
+            0.22,
+            0.7,
+            0.36
+          ],
+          [
+            0.57,
+            -0.7,
+            -0.43
+          ],
+          [
+            0.6,
+            -0.7,
+            -0.43
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.6
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "log": "a fresh pod, the kitten turned 0 degrees past its tank, 30 frames a second"
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 30
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 40
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 33.002,
+        "longitude": -114.3,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "Pod",
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "altitude": 0.1,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          0,
+          1
+        ],
+        "upEnu": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.face",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "turn": 0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "log": "SWING is kept held and goes to and fro six times without a pause, also while the cuts are being made"
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            -0.3
+          ],
+          [
+            0.22,
+            -0.7,
+            -0.3
+          ],
+          [
+            0.47,
+            0.7,
+            0.3
+          ],
+          [
+            0.72,
+            -0.7,
+            -0.1
+          ],
+          [
+            0.97,
+            0.7,
+            0.2
+          ],
+          [
+            1.22,
+            -0.7,
+            -0.4
+          ],
+          [
+            1.47,
+            0.7,
+            0.4
+          ],
+          [
+            1.72,
+            -0.7,
+            0
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 2
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 6.72
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "log": "to and fro: ${s.strokes} strokes went through something, ${s.missedStrokes} were missed"
+    },
+    {
+      "expect": {
+        "path": "s.strokes",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "s.missedStrokes",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "swung-ship",
+      "ui": true
+    },
+    {
+      "log": "a tree near the launch site"
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 30
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 40
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 28.6094,
+        "longitude": -80.60413,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 3
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.clutter",
+      "params": {
+        "radius": 50,
+        "max": 1,
+        "filter": "Tree"
+      },
+      "save": "c"
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "clutter": 0,
+        "standoff": 1.2
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.clutter",
+      "params": {
+        "radius": 50,
+        "max": 1,
+        "filter": "Tree"
+      },
+      "save": "c"
+    },
+    {
+      "call": "purr2d2.face",
+      "params": {
+        "clutter": 0,
+        "turn": 0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "params": {
+        "totals": true
+      },
+      "save": "ship"
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            0.14
+          ],
+          [
+            0.22,
+            -0.7,
+            0.14
+          ],
+          [
+            0.34,
+            0.7,
+            -0.45
+          ],
+          [
+            0.37,
+            0.7,
+            -0.45
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.37
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.7,
+            -0.6
+          ],
+          [
+            0.22,
+            0.7,
+            -0.6
+          ],
+          [
+            0.47,
+            -0.7,
+            0.45
+          ],
+          [
+            0.5,
+            -0.7,
+            0.45
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.5
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            -0.35
+          ],
+          [
+            0.22,
+            -0.7,
+            -0.35
+          ],
+          [
+            0.3,
+            0.7,
+            -0.34
+          ],
+          [
+            0.33,
+            0.7,
+            -0.34
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 1.0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.33
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "shot": "swung-tree",
+      "ui": true
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 0
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "params": {
+        "totals": true
+      },
+      "save": "all"
+    },
+    {
+      "log": "ship: ${ship}"
+    },
+    {
+      "log": "with the tree: ${all}"
+    },
+    {
+      "expect": {
+        "path": "all.errors",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "all.cutDegrees.0",
+        "max": 15
+      }
+    },
+    {
+      "expect": {
+        "path": "all.strokesThrough",
+        "min": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "all.strokesMissed",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "all.cuts",
+        "min": 12
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s1"
+    },
+    {
+      "expect": {
+        "path": "s1.reportedErrors",
+        "equals": "${s0.reportedErrors}"
+      }
+    }
+  ]
+}

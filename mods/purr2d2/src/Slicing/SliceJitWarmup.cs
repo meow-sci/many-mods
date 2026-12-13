@@ -24,7 +24,6 @@ internal static class SliceJitWarmup
         // These initialize only mod-owned samplers/rings/formatters. In particular, do
         // not call native game methods, allocate a dummy vehicle or run a type initializer.
         var elapsed = Stopwatch.StartNew();
-        int prepared = 0;
         var resolution = new SliceJitCallGraph.Plan();
         if (DebugTimings.Enabled)
         {
@@ -37,20 +36,37 @@ internal static class SliceJitWarmup
             }
         }
         var plan = BuildPlan(cancel, resolution, MaximumTime - elapsed.Elapsed);
-        foreach (var method in plan.Methods)
+        int prepared = Compile(plan);
+        // With a budget of its own: the native transaction above comes first and is complete without it.
+        SliceJitCallGraph.Plan hulls;
+        try
         {
-            cancel.ThrowIfCancellationRequested();
-            // Check between individual preparations. Unload never waits for the
-            // one body currently being compiled; the worker observes cancellation
-            // before the next body. Tiered/virtual dispatch may still JIT later.
-            if (elapsed.Elapsed >= MaximumTime) { plan.Limited = true; break; }
-            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; }
-            catch (Exception error) { plan.Failed(method.DeclaringType!.Name + "." + method.Name, error); }
+            hulls = SliceJitCallGraph.Build(HullCollisionMethods.Roots(), HullCollisionMethods.Include, cancel,
+                MaximumDepth, MaximumMethods, MaximumIlBytes, MaximumTime - elapsed.Elapsed);
+            Compile(hulls);
         }
+        catch (Exception error) when (error is not OperationCanceledException) { hulls = new(); hulls.Failed("Hull collisions", error); }
         return $"prepared {prepared} methods; skipped {plan.Skipped} open/abstract/bodyless methods; failed {plan.Failures}"
             + $"; targeted graph {plan.Methods.Count} bodies/{plan.IlBytes} IL bytes, depth {MaximumDepth}, boundaries {plan.Boundaries}"
             + (plan.Limited ? "; budget reached; normal JIT fallback" : "; within budget")
-            + (plan.Failures == 0 ? "" : "; normal JIT fallback [" + string.Join(" | ", plan.Errors) + "]");
+            + $"; hull collisions {hulls.Methods.Count} bodies/{hulls.IlBytes} IL bytes, failed {hulls.Failures}{(hulls.Limited ? ", budget reached" : "")}; {elapsed.ElapsedMilliseconds} ms"
+            + (plan.Failures + hulls.Failures == 0 ? "" : "; normal JIT fallback [" + string.Join(" | ", plan.Errors.Concat(hulls.Errors)) + "]");
+
+        int Compile(SliceJitCallGraph.Plan methods)
+        {
+            int count = 0;
+            foreach (var method in methods.Methods)
+            {
+                cancel.ThrowIfCancellationRequested();
+                // Check between individual preparations. Unload never waits for the
+                // one body currently being compiled; the worker observes cancellation
+                // before the next body. Tiered/virtual dispatch may still JIT later.
+                if (elapsed.Elapsed >= MaximumTime) { methods.Limited = true; break; }
+                try { RuntimeHelpers.PrepareMethod(method.MethodHandle); count++; }
+                catch (Exception error) { methods.Failed(method.DeclaringType!.Name + "." + method.Name, error); }
+            }
+            return count;
+        }
     }
 
     // Shared with the real-assembly probe: selecting a plan is reflection/IL only.
@@ -90,6 +106,13 @@ internal static class SliceJitWarmup
             [typeof(Vehicle).GetMethod(nameof(Vehicle.Split), Methods, null,
                 [typeof(Part.Connection), typeof(Part.Connection.IConnector), typeof(double), typeof(PoseChange).MakeByRefType(), typeof(string)], null)
                 ?? throw new MissingMethodException("The native connection-based Vehicle.Split overload is unavailable.")]);
+        // The first movement that comes near something: it took up to 50 ms, in the middle of a swing.
+        foreach (string name in new[] { "ObserveSwing", "QueueContacts", "StartCuts", "CutContact", "CutGround", "BeginVesselCut", "BeginGroundCut", "AdvanceCuts", "CutNatively", "EndCut" }) yield return Named(typeof(SaberRuntime), name);
+        foreach (var type in new[] { typeof(Detection.SwingContactDetector), typeof(Detection.GroundContactDetector) })
+        {
+            yield return Named(type, "Advance");
+            yield return new(type.Name + " helpers", () => type.GetMethods(Methods).Concat(type.GetNestedTypes(BindingFlags.NonPublic).SelectMany(t => t.GetMethods(Methods))));
+        }
         // Resolve/compile measured native phases before optional frame diagnostics.
         foreach (var target in NativeTargets()) yield return target;
         yield return Selected("Purr2D2.Runtime.SliceWorkerHooks", ["DispatchPrefix", "RunPrefix", "RunFinalizer",
@@ -98,7 +121,7 @@ internal static class SliceJitWarmup
             "BeginChild", "EndChild", "Joined", "Reset"], typeof(SliceJitWarmup).Assembly);
 
         string[] physics = ["TryIsolate", "ValidateSource", "ValidatePreparedFragments", "SourceMass", "SourceParts",
-            "ValidateTree", "CanBake", "Pair", "SplitBoundary", "RollBackFragment"];
+            "SplitBoundary", "Crossing", "RollBackFragment"];
         foreach (string name in physics) yield return Named(typeof(NativeSlicePhysics), name);
         yield return Named(typeof(SliceSourceMass), nameof(SliceSourceMass.Resolve));
         yield return Named(typeof(IsolatedSliceSource), "IsCurrent");
@@ -197,7 +220,8 @@ internal static class SliceJitWarmup
         {
             if (name == "Purr2D2.Runtime.SliceWorkerHooks") return method.Name is "DispatchPrefix" or "RunPrefix" or "RunFinalizer"
                 or "ChildPrefix" or "ChildFinalizer" or "EnterStage";
-            return name is "Purr2D2.Slicing.NativeSlicePhysics" or "Purr2D2.Slicing.IsolatedSliceSource"
+            return name.StartsWith("Purr2D2.Slicing.Detection.", StringComparison.Ordinal) || name == "Purr2D2.Cutting.BladeSweep"
+                || name is "Purr2D2.Slicing.NativeSlicePhysics" or "Purr2D2.Slicing.IsolatedSliceSource"
                 or "Purr2D2.Slicing.SliceDebrisClassification" or "Purr2D2.Slicing.SliceSourceMass"
                 or "Purr2D2.Slicing.SliceSourceCapture" or "Purr2D2.Slicing.SliceSourceFrame" or "Purr2D2.Slicing.SlicePrincipalFrame"
                 or "Purr2D2.Slicing.ArbitrarySlicer" or "Purr2D2.Runtime.GameHooks"

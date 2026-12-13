@@ -29,7 +29,7 @@ public sealed class Mod
     {
         _directory = mod.DirectoryPath;
         ClutterTintShader.Install();
-        // Reserve native mesh space before payload loading; the source hook appends persisted rows.
+        // Reserve native mesh space before payload loading.
         SaberSettings settings;
         try { settings = SaberSettings.Load(Path.Combine(_directory, "settings.json")); }
         catch (Exception error)
@@ -37,8 +37,7 @@ public sealed class Mod
             settings = new();
             Console.WriteLine($"[purr2d2] Could not read slice resource preferences; using defaults: {error.Message}");
         }
-        RuntimeFragmentAssets.Initialize(mod, settings.SliceVertexArenaMiB, settings.SliceIndexArenaMiB,
-            settings.SliceAssetDiskMiB, settings.SliceAssetEntryLimit);
+        RuntimeFragmentAssets.Initialize(mod, settings.SliceVertexArenaMiB, settings.SliceIndexArenaMiB);
     }
 
     public void AllModsLoaded()
@@ -46,11 +45,12 @@ public sealed class Mod
         RuntimeBootstrap.Report("purr2d2");
         try
         {
-            RuntimeFragmentAssets.CompleteStartupRestore(FragmentContentSource.VerifyStartupRestore());
+            Purr2D2Profiler.Rows.Register();
             _harmony = new Harmony("meow-sci.purr2d2");
             _runtime = new SaberRuntime(_directory);
             _runtime.Initialize(_harmony);
             SliceJitWarmup.Start(); // Patches are installed; compile the cold native path off-thread.
+            SliceWorkerWarmup.Start(); // Likewise the mesh worker, by cutting a made-up part.
             Console.WriteLine("[purr2d2] Ready. Enable from Mods > purr2d2 to show the overlay.");
         }
         catch (Exception ex)
@@ -70,6 +70,7 @@ public sealed class Mod
     public void Unload()
     {
         SliceFrameDiagnostics.Reset();
+        SliceWorkerWarmup.Cancel();
         SliceJitWarmup.Cancel(); // Stop between methods; never join an in-progress compilation.
         try { _runtime?.Dispose(); }
         catch (Exception ex) { SaberRuntime.Report("Unload cleanup failed", ex); }
@@ -85,6 +86,7 @@ public sealed class Mod
             _contentHarmony?.UnpatchAll(_contentHarmony.Id);
             _contentHarmony = null;
             FragmentContentSource.RemoveSourceHook();
+            Purr2D2Profiler.Rows.Unregister();
         }
     }
 }

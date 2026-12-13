@@ -1,0 +1,28 @@
+{
+  "name": "saves-cleaned",
+  "description": "A save whose sliced pieces are gone just works: run saves and saves-restored with a relaunch between them, relaunch again, then run this first. Loads purr2d2-harness-saves, whose pieces saves-restored deleted, and checks that the game loads it without them: no fragment vessels, the pod complete, no errors, and a second load the same. About 15 s.",
+  "steps": [
+    {"call": "game.load", "params": {"name": "purr2d2-harness-saves"}, "timeoutMs": 120000},
+    {"sleep": 3},
+    {"call": "purr2d2.pieces", "save": "p"},
+    {"call": "purr2d2.state", "save": "s"},
+    {"call": "vehicle.info", "params": {"id": "Pod"}, "save": "pod"},
+    {"log": "${p.status} ${s.fragmentVessels} fragment vessels; the pod has ${pod.parts} parts"},
+    {"expect": {"path": "p.loadNeeded", "min": 2}},
+    {"expect": {"path": "p.loadRestored", "equals": 0}},
+    {"expect": {"path": "p.loadMissing", "equals": "${p.loadNeeded}"}},
+    {"expect": {"path": "s.fragmentVessels", "equals": 0}},
+    {"expect": {"path": "s.reportedErrors", "equals": 0}},
+    {"expect": {"path": "pod.parts", "min": 10}},
+    {"call": "camera.orbit", "params": {"target": "Pod", "frame": "Surface", "azimuth": 200, "elevation": 20, "distance": 14}},
+    {"shot": "without-pieces"},
+    {"call": "game.load", "params": {"name": "purr2d2-harness-saves"}, "timeoutMs": 120000},
+    {"sleep": 3},
+    {"call": "purr2d2.pieces", "save": "p"},
+    {"call": "purr2d2.state", "save": "s"},
+    {"call": "vehicle.info", "params": {"id": "Pod"}, "save": "pod"},
+    {"log": "${p.status} ${s.fragmentVessels} fragment vessels; the pod has ${pod.parts} parts"},
+    {"expect": {"path": "s.fragmentVessels", "equals": 0}},
+    {"expect": {"path": "s.reportedErrors", "equals": 0}}
+  ]
+}

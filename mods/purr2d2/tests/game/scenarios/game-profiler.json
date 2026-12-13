@@ -1,0 +1,468 @@
+{
+  "name": "game-profiler",
+  "description": "Purr2D2's rows in the game's own profiler (View > Profiler), with a clicked cut of the purr2d2-pod's tank while the Profiler and the settings window are open. With the Profiler window closed the game records nothing and neither does the mod. The window is opened as its menu item does (KSA.ProfilerUi.ToggleWindow): afterwards every CPU row except Furce and capes (neither is in use here), and the GPU effects row, must have taken time in the frames the profiler keeps (about 300). Once the cut has left those frames, slicing must cost under 0.1 ms and 1 KiB a frame. Closing the window stops the recording again.",
+  "steps": [
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60
+      }
+    },
+    {
+      "call": "reflect.get",
+      "params": {
+        "path": "KSA.ProfilerUi.IsWindowOpen"
+      },
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.value",
+        "equals": false
+      }
+    },
+    {
+      "log": "a kitten left on the site by an earlier scenario steps aside first: clearing the site would remove it, and the Rocket has only one"
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "log": "kitten: ${k0.action}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 28.6105,
+        "longitude": -80.60413,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 28.609,
+        "longitude": -80.60413,
+        "clearSite": true
+      }
+    },
+    {
+      "log": "the pod rolls to rest before the standing spot is worked out from its tank"
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s0"
+    },
+    {
+      "call": "purr2d2.parts",
+      "params": {
+        "vehicle": "Pod",
+        "filter": "LF3W3HA",
+        "max": 1
+      },
+      "save": "tank"
+    },
+    {
+      "expect": {
+        "path": "tank.parts.0.index",
+        "equals": 3
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.6,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "log": "the ground and its colliders load around the kitten once it is there, which can push it off: take the place again"
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.6,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "Pod",
+        "frame": "Surface",
+        "azimuth": 200,
+        "elevation": 20,
+        "distance": 14
+      }
+    },
+    {
+      "call": "purr2d2.parts",
+      "params": {
+        "vehicle": "Pod",
+        "filter": "LF3W3HA",
+        "max": 1
+      },
+      "save": "near"
+    },
+    {
+      "log": "the kitten stands ${near.parts.0.distance} m from the middle of the tank"
+    },
+    {
+      "call": "purr2d2.perf",
+      "params": {
+        "reset": true
+      },
+      "save": "closed"
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.registered",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.error",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.recordingMainThread",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.recordingGpu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.cpu.slicing.name",
+        "equals": "Purr2D2.Slicing"
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.gpu.effects.name",
+        "equals": "Purr2D2 Effects"
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.gameProfiler.gpu.waterBlades.name",
+        "equals": "Purr2D2 Water Blades"
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "purr2d2.window",
+      "params": {
+        "settings": true,
+        "section": "SLICING"
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "purr2d2.slice",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 3
+      }
+    },
+    {
+      "call": "purr2d2.perf",
+      "save": "open"
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.error",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.recordingMainThread",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.recordingGpu",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "open.slices.0.outcome",
+        "equals": "cut"
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.update.frames",
+        "min": 100
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.update.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.slicing.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.sliceCapture.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.sliceUpload.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.sliceCommit.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.frame.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.overlay.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.window.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.cpu.draw.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "open.gameProfiler.gpu.effects.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "log": "CPU ms per frame on average, over frames with a cut among them: update ${open.gameProfiler.cpu.update.average}, slicing ${open.gameProfiler.cpu.slicing.average}, sliceCapture ${open.gameProfiler.cpu.sliceCapture.average}, sliceUpload ${open.gameProfiler.cpu.sliceUpload.average}, sliceCommit ${open.gameProfiler.cpu.sliceCommit.average}, frame ${open.gameProfiler.cpu.frame.average}, overlay ${open.gameProfiler.cpu.overlay.average}, window ${open.gameProfiler.cpu.window.average}, draw ${open.gameProfiler.cpu.draw.average}; main-thread frame ${open.gameProfiler.cpu.update.frameAverage}"
+    },
+    {
+      "log": "GPU ms per frame: effects ${open.gameProfiler.gpu.effects.average} of ${open.gameProfiler.gpu.effects.frameAverage}"
+    },
+    {
+      "log": "the cut: ${open.slices.0}"
+    },
+    {
+      "shot": "profiler-window",
+      "ui": true
+    },
+    {
+      "log": "at least 600 frames on, the cut has left the frames the profiler keeps: a lit saber with nothing to cut must cost next to nothing"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 600
+      }
+    },
+    {
+      "call": "purr2d2.perf",
+      "save": "idle"
+    },
+    {
+      "expect": {
+        "path": "idle.gameProfiler.cpu.slicing.average",
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.gameProfiler.cpu.slicing.allocBytesPerFrame",
+        "max": 1024
+      }
+    },
+    {
+      "log": "idle with the blade lit: update ${idle.gameProfiler.cpu.update.average} ms and ${idle.gameProfiler.cpu.update.allocBytesPerFrame} bytes, slicing ${idle.gameProfiler.cpu.slicing.average} ms and ${idle.gameProfiler.cpu.slicing.allocBytesPerFrame} bytes, frame ${idle.gameProfiler.cpu.frame.average} ms and ${idle.gameProfiler.cpu.frame.allocBytesPerFrame} bytes, draw ${idle.gameProfiler.cpu.draw.average} ms and ${idle.gameProfiler.cpu.draw.allocBytesPerFrame} bytes, overlay ${idle.gameProfiler.cpu.overlay.average} ms and ${idle.gameProfiler.cpu.overlay.allocBytesPerFrame} bytes, capes ${idle.gameProfiler.cpu.capes.average} ms"
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "call": "purr2d2.window",
+      "params": {
+        "settings": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "purr2d2.perf",
+      "save": "reclosed"
+    },
+    {
+      "expect": {
+        "path": "reclosed.gameProfiler.recordingMainThread",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "reclosed.gameProfiler.recordingGpu",
+        "equals": false
+      }
+    },
+    {
+      "call": "purr2d2.state",
+      "save": "s1"
+    },
+    {
+      "expect": {
+        "path": "s1.reportedErrors",
+        "equals": "${s0.reportedErrors}"
+      }
+    }
+  ]
+}

@@ -47,56 +47,26 @@ internal sealed class AuthoredDebrisRegistration : IAuthoredDebrisRegistration
 
 internal static partial class RuntimeFragmentAssets
 {
-    /// <summary>Capture only a path on the joined main thread; no Mod crosses into the worker.</summary>
-    internal static string CaptureAuthoredDebrisDirectory()
-    {
-        if (!_initialized || _mod == null) throw new InvalidOperationException("Runtime slice assets are unavailable.");
-        return Path.Combine(_mod.DirectoryPath, "Generated", "Slices");
-    }
-
     /// <summary>Install the worker/main-thread bridge after RuntimeFragmentAssets.Initialize.</summary>
     internal static void InstallAuthoredDebrisCallbacks()
     {
-        AuthoredDebrisAssets.CaptureDirectory = CaptureAuthoredDebrisDirectory;
         AuthoredDebrisAssets.PrepareOnWorker = PrepareAuthoredDebrisWorker;
         AuthoredDebrisAssets.BeginRegistration = BeginAuthoredDebrisRegistration;
     }
 
-    /// <summary>Pure-data preparation and persistent XML writes. Never reads KSA world or registry state.</summary>
-    internal static PreparedAuthoredDebrisAsset[] PrepareAuthoredDebrisWorker(
-        AuthoredDebrisShape[] shapes, string directory, CancellationToken cancel)
+    /// <summary>Pure-data preparation. Never reads KSA world or registry state, never touches the disk.</summary>
+    internal static PreparedAuthoredDebrisAsset[] PrepareAuthoredDebrisWorker(AuthoredDebrisShape[] shapes, CancellationToken cancel)
     {
         var serializer = FragmentTemplateLoader.CreateSerializer();
         var prepared = new PreparedAuthoredDebrisAsset[shapes.Length];
-        Directory.CreateDirectory(directory);
-        lock (StorageGate) RefreshDiskUsage(directory);
-        try
+        for (int i = 0; i < prepared.Length; i++)
         {
-            for (int i = 0; i < prepared.Length; i++)
-            {
-                cancel.ThrowIfCancellationRequested();
-                var (id, xml) = AuthoredDebrisAssets.Build(shapes[i], cancel);
-                var bundle = FragmentTemplateLoader.Read(serializer, xml, id, shapes[i].Surfaces.Length);
-                cancel.ThrowIfCancellationRequested();
-                lock (StorageGate)
-                {
-                    string path = Path.Combine(directory, id + ".xml");
-                    bool exists = File.Exists(path);
-                    if (!exists && (_diskBytes + xml.Length > Volatile.Read(ref _diskCapacity)
-                        || _diskEntries >= Volatile.Read(ref _entryCapacity)))
-                        throw new InvalidDataException("Persistent debris asset budget is full. Increase the disk or entry limit in Settings.");
-                    WriteImmutable(path, xml);
-                    if (!exists)
-                    {
-                        _diskBytes = checked(_diskBytes + xml.Length);
-                        _diskEntries++;
-                    }
-                }
-                prepared[i] = new(id, bundle);
-            }
-            return prepared;
+            cancel.ThrowIfCancellationRequested();
+            var (id, xml) = AuthoredDebrisAssets.Build(shapes[i], cancel);
+            prepared[i] = new(id, FragmentTemplateLoader.Read(serializer, xml, id, shapes[i].Surfaces.Length));
+            Descriptions[id] = xml;
         }
-        finally { lock (StorageGate) RefreshDiskUsage(directory); }
+        return prepared;
     }
 
     /// <summary>Called on the main thread after detached worker preparation completes.</summary>

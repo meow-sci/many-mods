@@ -6,11 +6,13 @@ namespace Purr2D2.Persistence;
 internal sealed class KittenSaveSession
 {
     private sealed record Capture(object? NativeData, KittenSaveDocument Document);
-    internal sealed class FileLoad(object save, Func<object?> data, KittenSaveDocument? document)
+    internal sealed class FileLoad(object save, Func<object?> data, string directory, KittenSaveDocument? document, SaveDataState state)
     {
         internal readonly object Save = save;
         internal readonly Func<object?> Data = data;
+        internal readonly string Directory = directory;
         internal readonly KittenSaveDocument? Document = document;
+        internal readonly SaveDataState State = state;
         internal bool Used;
     }
     internal sealed record Reconstruction(long Generation, KittenSaveDocument? Incoming,
@@ -39,23 +41,26 @@ internal sealed class KittenSaveSession
         _captures.Add(save, new(nativeData, Profiles.Capture()));
     }
 
-    internal void WriteSave(object save, object? nativeData, string directory, bool success)
+    /// <returns>Whether the save now has mod data. Pieces without it would never be read again.</returns>
+    internal bool WriteSave(object save, object? nativeData, string directory, bool success)
     {
         bool found = _captures.TryGetValue(save, out var capture);
         InvalidateCapture(save);
-        if (!success) { Warn("KSA could not save; kitten settings were not written."); return; }
+        if (!success) { Warn("KSA could not save; kitten settings were not written."); return false; }
         if (!found || !ReferenceEquals(capture!.NativeData, nativeData))
-        { Warn("Native save has no matching kitten capture; kitten settings were not written."); return; }
+        { Warn("Native save has no matching kitten capture; kitten settings were not written."); return false; }
         KittenSaveStorage.Write(directory, capture.Document);
         Status = "Kitten choices saved with the game.";
+        return true;
     }
 
     internal FileLoad BeginFileLoad(object save, Func<object?> data, string directory)
     {
-        KittenSaveDocument? document = null;
-        try { document = KittenSaveStorage.Read(directory); }
+        KittenSaveDocument? document = null; var state = SaveDataState.Unreadable;
+        try { document = KittenSaveStorage.Read(directory, out state); }
         catch (Exception error) { Warn("Loading without kitten settings: " + error.Message); }
-        var frame = new FileLoad(save, data, document);
+        if (state == SaveDataState.Newer) Warn("This save is from a newer Purr2D2; its saber choices and sliced pieces are ignored.");
+        var frame = new FileLoad(save, data, directory, document, state);
         _loads.Add(frame);
         return frame;
     }
@@ -64,6 +69,9 @@ internal sealed class KittenSaveSession
     {
         if (frame is not null) _loads.Remove(frame);
     }
+
+    /// <summary>The save that is being loaded, when this is its data.</summary>
+    internal FileLoad? Loading(object nativeData) => _loads.Count != 0 && ReferenceEquals(_loads[^1].Data(), nativeData) ? _loads[^1] : null;
 
     internal Reconstruction BeginReconstruction(object? nativeData, object? currentSystem, bool fileAllowed)
     {

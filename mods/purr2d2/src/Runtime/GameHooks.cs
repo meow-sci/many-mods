@@ -5,6 +5,7 @@ using Brutal.GlfwApi;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
+using Purr2D2.Core;
 using Purr2D2.Cutting;
 using Purr2D2.Slicing;
 using RenderCore.Input;
@@ -58,8 +59,6 @@ internal static class GameHooks
             prefix: new HarmonyMethod(typeof(GameHooks), nameof(OverlayImGuiCursor)));
         harmony.Patch(Require(typeof(ImGuiBackendGlfwImpl), "OnKey", typeof(GlfwWindow), typeof(GlfwKey), typeof(int), typeof(GlfwKeyAction), typeof(GlfwModifier)),
             prefix: new HarmonyMethod(typeof(GameHooks), nameof(OverlayImGuiKey)));
-        foreach (var constructor in PartConstructionHooks())
-            harmony.Patch(constructor, postfix: new HarmonyMethod(typeof(GameHooks), nameof(RepairFragmentPicker)));
         harmony.Patch(Require(typeof(Program), nameof(Program.OnGameLoaded)),
             postfix: new HarmonyMethod(typeof(GameHooks), nameof(WorldChanged)));
         harmony.Patch(Require(typeof(Universe), nameof(Universe.DeserializeSave), typeof(UniverseData)),
@@ -74,21 +73,6 @@ internal static class GameHooks
 
     private static MethodInfo Require(Type type, string name, params Type[] parameters) =>
         AccessTools.Method(type, name, parameters) ?? throw new MissingMethodException(type.FullName, name);
-
-    // Save-load and editor-clone constructors call a private initializer directly.
-    // 5801 also sends the single-argument save constructor straight to that initializer.
-    // Each public constructor must reach exactly one postfix; validation checks host IL.
-    internal static ConstructorInfo[] PartConstructionHooks() =>
-    [
-        RequirePartConstructor(typeof(string), typeof(PartTemplate), typeof(TransformDataReference<SubPartTemplate>), typeof(Part)),
-        RequirePartConstructor(typeof(PartInstance), typeof(Part)),
-        RequirePartConstructor(typeof(Part), typeof(Part)),
-        RequirePartConstructor(typeof(PartInstance)),
-    ];
-
-    private static ConstructorInfo RequirePartConstructor(params Type[] parameters) =>
-        AccessTools.Constructor(typeof(Part), parameters) ?? throw new MissingMethodException(typeof(Part).FullName,
-            $".ctor({string.Join(", ", parameters.Select(p => p.Name))})");
 
     // Kept internal so validation can inspect the exact production transformation using real game IL.
     internal static IEnumerable<CodeInstruction> InsertSettledUpdate(IEnumerable<CodeInstruction> instructions)
@@ -167,8 +151,10 @@ internal static class GameHooks
 
     private static void SettledUpdate(double dtPlayer)
     {
+        FrameRecorder.NextFrame();
+        long entered = FrameRecorder.Enter();
         try { Runtime?.BeforePhysics(dtPlayer); }
-        finally { SliceFrameDiagnostics.HookReturned(); }
+        finally { FrameRecorder.Leave(FrameStep.Settled, entered); SliceFrameDiagnostics.HookReturned(); }
     }
     private static void Frame(double dtPlayer)
     {
@@ -177,6 +163,7 @@ internal static class GameHooks
     }
     private static void WaitVehicleSolver(JobScheduler scheduler)
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         bool pending = SliceWorkerDiagnostics.HasPending;
         long waitStart = Purr2D2.Core.DebugTimings.Enabled && pending ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
@@ -186,25 +173,28 @@ internal static class GameHooks
             if (pending) SliceFrameDiagnostics.WorkerJoined(waitStart,
                 waitStart != 0 ? System.Diagnostics.Stopwatch.GetTimestamp() : 0);
         }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehicleWait, start); }
+        finally { FrameRecorder.Leave(FrameStep.VehicleWait, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehicleWait, start); }
     }
     private static void FlushDirtyDerived()
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         try { PartTree.FlushDirtyDerived(); }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.DirtyDerived, start); }
+        finally { FrameRecorder.Leave(FrameStep.DirtyDerived, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.DirtyDerived, start); }
     }
     private static void FlushDirtyResources()
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         try { _flushDirtyResources(); }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.ResourceFlush, start); }
+        finally { FrameRecorder.Leave(FrameStep.ResourceFlush, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.ResourceFlush, start); }
     }
     private static void PrepareAndDispatchVehicles(double dtPlayer, SimStep simStep)
     {
+        long entered = FrameRecorder.Enter();
         var start = SliceFrameDiagnostics.StartSegment();
         try { Universe.ExecuteNextVehicleSolvers(dtPlayer, simStep); }
-        finally { SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehiclePreparationAndDispatch, start); }
+        finally { FrameRecorder.Leave(FrameStep.VehicleDispatch, entered); SliceFrameDiagnostics.EndSegment(SliceFrameSegment.VehiclePreparationAndDispatch, start); }
     }
     private static void Overlay() { if (Program.DrawUI) Runtime?.DrawSliceOverlay(); }
     // Main-window game callbacks precede the backend's independent subscription.
@@ -253,11 +243,6 @@ internal static class GameHooks
     private static void OverlayImGuiCursor(GlfwWindow window) => Runtime?.RouteHudBackendCursor(window);
     private static bool OverlayImGuiKey(GlfwWindow window, GlfwKey key, GlfwKeyAction action) =>
         !(Runtime?.RouteHudBackendKey(window, key, action) ?? false);
-    private static void RepairFragmentPicker(Part __instance)
-    {
-        try { PartSliceTargeting.RepairLegacyFragmentPicker(__instance); }
-        catch (Exception ex) { SaberRuntime.Report("Legacy fragment picker repair failed", ex); }
-    }
     private static void BeforeDeserializeSave(bool __runOriginal)
     {
         // Another mod can defer a direct call by skipping its original. A void

@@ -37,9 +37,7 @@ internal static partial class RuntimeFragmentAssets
     /// <summary>Must run from the startup content-source hook, before native payload loading and mesh binding.</summary>
     internal static void Initialize(KSA.Mod mod,
         int vertexMiB = SliceResourceLimits.DefaultVertexArenaMiB,
-        int indexMiB = SliceResourceLimits.DefaultIndexArenaMiB,
-        int diskMiB = SliceResourceLimits.DefaultAssetDiskMiB,
-        int entryLimit = SliceResourceLimits.DefaultAssetEntryLimit)
+        int indexMiB = SliceResourceLimits.DefaultIndexArenaMiB)
     {
         if (_initialized) return;
         if (DeviceMeshInterleaved.Shared.IsBuilding || DeviceMeshInterleaved.Shared.IsBuilt)
@@ -59,24 +57,9 @@ internal static partial class RuntimeFragmentAssets
         _indexBase = Reserve(ref DeviceMeshInterleaved.Shared.RunningIndexBufferSize, indexBytes, 4);
         _arena = new(vertexBytes, indexBytes, _vertexBase, _indexBase);
         _initialVertexCapacity = vertexBytes; _initialIndexCapacity = indexBytes;
-        ConfigureStorageLimits(diskMiB, entryLimit);
         _mod = mod;
-        // Persisted rows join the native source before its register/load/resolve phases.
-        // Registering a separate bundle here would be erased by LoadFrom.ResetContent.
-        var directory = Path.Combine(mod.DirectoryPath, "Generated", "Slices");
-        try { RefreshDiskUsage(directory); }
-        catch (Exception error) when (error is not OutOfMemoryException)
-        {
-            Console.WriteLine($"[purr2d2] Could not inspect generated slice storage '{directory}'; continuing startup: {error.Message}");
-        }
         _initialized = true;
         InstallAuthoredDebrisCallbacks();
-    }
-
-    internal static void CompleteStartupRestore(int count)
-    {
-        if (!_initialized) throw new InvalidOperationException("Runtime fragment mesh reservation did not run before content loading.");
-        _registeredTemplates += count;
     }
 
     private static uint Reserve(ref uint counter, uint capacity, uint alignment)

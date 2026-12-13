@@ -72,8 +72,10 @@ internal static class SaveChecks
         Run("a later prefix veto cannot commit a skipped reconstruction", LateVeto);
         Run("a skipped transaction cannot resume an already quarantined scene", QuarantineVeto);
         Run("vanilla, corrupt and future sidecars clear old scene on native success", VanillaLoad);
+        Run("saves of other versions are ignored as a whole", OtherVersions);
         Run("a save from another system restores its choices after the deferred live swap", SwappedSystemLoad);
         Run("uninstalled-system and over-budget swaps never apply the save", RefusedSystemLoad);
+        Run("sliced pieces follow successful saves and are there before the game rebuilds a save", SlicedPieces);
     }
 
     private static void Run(string name, Action test)
@@ -111,7 +113,7 @@ internal static class SaveChecks
         .Kittens.Select(record => record.Identity.Id).Order(StringComparer.Ordinal).ToArray();
     private static void ExpectNames(params string[] names) => Check(Names().SequenceEqual(names.Order(StringComparer.Ordinal)),
         "expected profiles [" + string.Join(", ", names) + "], found [" + string.Join(", ", Names()) + "]");
-    private static KittenProfile SavedProfile(string directory, string id) => KittenSaveStorage.Read(directory)!.Kittens
+    private static KittenProfile SavedProfile(string directory, string id) => KittenSaveStorage.Read(directory, out _)!.Kittens
         .Single(record => record.Identity.Id == id).State.Deserialize<KittenProfile>(KittenSaveStorage.Options)!;
     private static UncompressedSave FileSave(string id, bool sidecar = true)
     {
@@ -121,16 +123,41 @@ internal static class SaveChecks
     }
     private static bool HasSidecar(UncompressedSave save) => File.Exists(Path.Combine(save.Directory.FullName, KittenSaveStorage.FileName));
 
+    private static void SlicedPieces()
+    {
+        var runtime = GameHooks.Runtime!;
+        var save = new UncompressedSave(DirectoryFor("pieces"));
+        save.Populate();
+        Check(save.Write() && runtime.SavedPieces.Single() == (save.UniverseData, save.Directory.FullName),
+            "a finished save hands over its own data and folder");
+        save.FailWrite = true; save.Populate();
+        Check(!save.Write() && runtime.SavedPieces.Count == 1, "a failed save writes no pieces");
+        save.FailWrite = false; runtime.FailPieces = true; save.Populate();
+        Check(save.Write() && runtime.SavedPieces.Count == 2 && HasSidecar(save), "a failure to save pieces leaves a good save");
+
+        HostTrace.Events.Clear();
+        var load = FileSave("pieces-load"); load.Load();
+        Check(runtime.RestoredPieces.Single() == (load.UniverseData, load.Directory.FullName, SaveDataState.Current), "a load looks for pieces in the folder of that save");
+        int restored = HostTrace.Events.IndexOf("restore pieces"), rebuilt = HostTrace.Events.FindIndex(e => e.StartsWith("native reconstruct", StringComparison.Ordinal));
+        Check(restored >= 0 && rebuilt > restored, "pieces are settled before the game builds vehicles [" + string.Join(", ", HostTrace.Events) + "]");
+        ExpectNames("pieces-load");
+        var direct = new UniverseData("direct"); Universe.DeserializeSave(direct);
+        Check(runtime.RestoredPieces.Count == 2 && runtime.RestoredPieces[1] == (direct, null, null), "data that is not from a save file has no folder");
+        Directory.Delete(save.Directory.FullName, recursive: true); Directory.CreateDirectory(save.Directory.FullName);
+        int before = runtime.SavedPieces.Count; runtime.FailPieces = false; runtime.FailCapture = true; save.Populate(); save.Write(); runtime.FailCapture = false;
+        Check(runtime.SavedPieces.Count == before, "pieces are not written without the version they would be read by");
+    }
+
     private static void StorageRoundTrip()
     {
         string directory = DirectoryFor("round-trip");
-        Check(KittenSaveStorage.Read(directory) is null, "missing sidecar is native-only");
+        Check(KittenSaveStorage.Read(directory, out var missing) is null && missing == SaveDataState.Outdated, "a save without the file has no mod data of this version");
         var document = Document("one");
         var profileWithOverride = Profile(); profileWithOverride.BladeLengthOverride = 2.75f;
         document.Kittens[0].State = JsonSerializer.SerializeToElement(profileWithOverride, KittenSaveStorage.Options);
         KittenSaveStorage.Write(directory, document);
-        var restored = KittenSaveStorage.Read(directory)!;
-        Check(restored.SchemaVersion == 1 && restored.UniverseSha256.Length == 64, "schema and native fingerprint persisted");
+        var restored = KittenSaveStorage.Read(directory, out _)!;
+        Check(restored.SchemaVersion == SaveData.Version && restored.UniverseSha256.Length == 64, "schema and native fingerprint persisted");
         var profile = SavedProfile(directory, "one");
         Check(profile.Red == .25f && profile.Green == .5f && profile.Blue == .75f
             && profile.Type == SaberType.Dark && profile.CapeEnabled && profile.SaberEnabled
@@ -145,28 +172,51 @@ internal static class SaveChecks
         string path = Path.Combine(directory, KittenSaveStorage.FileName);
         KittenSaveStorage.Write(directory, Document("one"));
         File.AppendAllText(Path.Combine(directory, "universe.xml"), "different universe");
-        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory), "foreign native XML rejected");
-        File.WriteAllText(path, "{\"SchemaVersion\":1,\"SchemaVersion\":1}");
-        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory), "duplicate root property rejected");
-        File.WriteAllText(path, "{\"extra\":{\"x\":1,\"x\":2}}");
-        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory), "nested duplicate property rejected");
+        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory, out _), "foreign native XML rejected");
+        File.WriteAllText(path, $"{{\"SchemaVersion\":{SaveData.Version},\"SchemaVersion\":{SaveData.Version}}}");
+        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory, out _), "duplicate root property rejected");
+        File.WriteAllText(path, $"{{\"SchemaVersion\":{SaveData.Version},\"extra\":{{\"x\":1,\"x\":2}}}}");
+        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory, out _), "nested duplicate property rejected");
         File.WriteAllText(path, new string('[', 40) + "0" + new string(']', 40));
-        Throws<JsonException>(() => KittenSaveStorage.Read(directory), "excessive JSON depth rejected");
+        Throws<JsonException>(() => KittenSaveStorage.Read(directory, out _), "excessive JSON depth rejected");
         File.WriteAllBytes(path, new byte[KittenSaveStorage.MaximumBytes + 1]);
-        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory), "oversized sidecar rejected before parsing");
-        var future = Document("one"); future.SchemaVersion = 2;
-        File.WriteAllText(path, JsonSerializer.Serialize(future, KittenSaveStorage.Options));
-        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory), "future document schema rejected");
+        Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory, out _), "oversized sidecar rejected before parsing");
+        foreach (string none in new[] { "{}", "[]", "{\"SchemaVersion\":\"2\"}", "{\"SchemaVersion\":2.5}" })
+        {
+            File.WriteAllText(path, none); var state = SaveDataState.Current;
+            Throws<InvalidDataException>(() => KittenSaveStorage.Read(directory, out state), "a file without a version is rejected");
+            Check(state == SaveDataState.Unreadable, "a file without a version is not taken for an old one, whose pieces are deleted");
+        }
         var duplicate = Document("one"); duplicate.Kittens.Add(duplicate.Kittens[0]);
         Throws<InvalidDataException>(() => KittenSaveStorage.Write(directory, duplicate), "duplicate kitten identity rejected");
         var unknown = Document("one"); unknown.Kittens[0].Identity = new("guess", "one", "stock-cat");
         Throws<InvalidDataException>(() => KittenSaveStorage.Write(directory, unknown), "unknown locator kind rejected");
     }
 
+    /// <summary>Another version's data is never looked at, however broken; only its number is.</summary>
+    private static void OtherVersions()
+    {
+        var runtime = GameHooks.Runtime!;
+        foreach (var (version, expected) in new[] { (SaveData.Version - 1, SaveDataState.Outdated), (0, SaveDataState.Outdated), (-3, SaveDataState.Outdated), (SaveData.Version + 1, SaveDataState.Newer) })
+            foreach (string rest in new[] { "", ",\"Kittens\":7,\"Kittens\":[]", ",\"UniverseSha256\":\"wrong\"" })
+            {
+                Seed(); var save = FileSave("other-version"); string path = Path.Combine(save.Directory.FullName, KittenSaveStorage.FileName);
+                string text = "{\"SchemaVersion\":" + version + rest + "}"; File.WriteAllText(path, text);
+                Check(KittenSaveStorage.Read(save.Directory.FullName, out var state) is null && state == expected, $"version {version} is {expected}");
+                save.Load(); ExpectNames();
+                Check(!Session.Suspended && runtime.RestoredPieces[^1].State == expected, $"a save of version {version} loads as if the mod had stored nothing");
+                Check(File.ReadAllText(path) == text, "loading does not rewrite the save");
+                Seed("new"); save.Populate();
+                Check(save.Write() && KittenSaveStorage.Read(save.Directory.FullName, out state)!.Kittens.Single().Identity.Id == "new" && state == SaveDataState.Current,
+                    "saving again makes it a save of this version");
+            }
+        Seed(); FileSave("no-file", sidecar: false).Load(); ExpectNames();
+        Check(runtime.RestoredPieces[^1].State == SaveDataState.Outdated, "a save from before the file existed is outdated too");
+    }
+
     private static void PreservedRecords()
     {
         var document = Document("future");
-        document.Kittens[0].Version = 9;
         document.Kittens[0].State = JsonSerializer.SerializeToElement(new { FutureCape = "iridescent", Nested = new[] { 1, 2 } });
         string original = document.Kittens[0].State.GetRawText();
         document.Kittens.Add(new() { Identity = Identity("invalid"), State = JsonDocument.Parse("{\"Red\":2}").RootElement.Clone() });
@@ -178,7 +228,7 @@ internal static class SaveChecks
         Check(captured.Kittens.Single(record => record.Identity.Id == "future").State.GetRawText() == original, "opaque record preserved unchanged");
         string directory = DirectoryFor("preserved"); KittenSaveStorage.Write(directory, captured);
         Check(SavedProfile(directory, "editable").Red == .8f, "one unresolved kitten does not freeze another kitten's edits");
-        var reloaded = new KittenProfiles(); reloaded.Import(KittenSaveStorage.Read(directory), Session.Warn);
+        var reloaded = new KittenProfiles(); reloaded.Import(KittenSaveStorage.Read(directory, out _), Session.Warn);
         Check(reloaded.PreservedCount == 2, "opaque records survive a disk round-trip");
     }
 

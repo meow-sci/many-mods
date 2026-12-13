@@ -16,7 +16,7 @@ internal static partial class NativeSlicePhysics
         if (ClutterForceHold.IsHeld(source.Target))
         { reason = "The ground object is currently held by Furce."; return false; }
         if (SetBodyRates == null || AdoptSeparated == null || WorkerState == null || !source.Target.IsLocalTo(owner)
-            || !ClutterForceNative.TrySliceFrame(source, out var frame) || pieces.Count is < 2 or > MaximumPieces) return false;
+            || !ClutterForceNative.TrySliceFrame(source, out var frame) || pieces.Count != MaximumPieces) return false;
         if (owner.BubbleVehicleCount + pieces.Count > VehicleLimit)
         { reason = "Ground cut exceeds the configured local physics-vehicle budget."; return false; }
         double mass = 0;

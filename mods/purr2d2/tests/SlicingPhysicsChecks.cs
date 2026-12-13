@@ -20,8 +20,8 @@ internal static class SlicingPhysicsChecks
         var invalidFrame = originalFrame; invalidFrame.M41 = double.NaN;
         Check(!SliceSourceFrame.SameTransform(invalidFrame, originalFrame), "nonfinite capture transforms cannot pass freshness validation");
         // Symmetric tensor rotated 45 degrees about Z has a known pair of principal moments.
-        var piece = new SlicePiece(Array.Empty<SliceFace>(), 2, new(3, 4, 5), new(6, 6, 10, -2, 0, 0), true);
-        Check(SlicePrincipalFrame.TryCreate(piece, out var frame, out _), "finite full fragment tensor has a principal frame");
+        var piece = new SliceMassProperties(2, new(3, 4, 5), new(6, 6, 10, -2, 0, 0));
+        var frame = SlicePrincipalFrame.Create(piece);
         Near(double3.Transform(new double3(3, 4, 5), frame.SourceToFragment), double3.Zero, "principal authoring recentres the physical mass COM");
         Near(frame.PrincipalSpecificInertia, new double3(2, 4, 5), "principal specific moments include density normalization");
         var rotation = double4x4.CreateFromQuaternion(frame.FragmentToSource);
@@ -32,8 +32,8 @@ internal static class SlicingPhysicsChecks
         double3 sample = new(8, -3, 2);
         double3 local = double3.Transform(sample, frame.SourceToFragment);
         Near(double3.Transform(local, frame.FragmentToSource) + new double3(3, 4, 5), sample, "principal mesh transform roundtrips without mirroring");
-        Check(!SlicePrincipalFrame.TryCreate(piece with { Inertia = new(-1, 2, 3, 0, 0, 0) }, out _, out _),
-            "negative fragment inertia is rejected");
+        var repaired = SlicePrincipalFrame.Create(piece with { Inertia = new(-1, 2, 30, 0, 0, 0) }).PrincipalSpecificInertia;
+        Check(repaired.X > 0 && repaired.X + repaired.Y >= repaired.Z * (1 - 1e-9), "impossible fragment inertia becomes the nearest possible one");
 
         var bodyToPhys = doubleQuat.CreateFromAxisAngle(double3.UnitZ, .7);
         double3 oldCom = new(2, -1, 0), drainedCom = new(-.5, .3, .8), oldPosition = new(5, 8, 2), point = new(3, 4, 5);

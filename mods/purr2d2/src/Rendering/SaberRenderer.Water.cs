@@ -12,6 +12,7 @@ using KSA.Atmosphere.Rendering;
 using KSA.Rendering;
 using KSA.Rendering.Water.Rendering;
 using Purr2D2.Core;
+using Purr2D2.Runtime;
 using RenderCore;
 
 namespace Purr2D2.Rendering;
@@ -278,6 +279,8 @@ public sealed unsafe partial class SaberRenderer
         { _waterGate.ConsumePending(Program.FrameNumber,viewport,command.VkHandle); return; }
         // Consume before recording. A partial failure must never replay additive light.
         if (!_waterGate.ConsumePending(Program.FrameNumber,viewport,command.VkHandle)) return;
+        using var cpu=Purr2D2Profiler.Cpu(CpuRow.Draw);
+        using var gpu=Purr2D2Profiler.Gpu(GpuRow.WaterBlades,command);
         Span<VkImageMemoryBarrier2> images=stackalloc VkImageMemoryBarrier2[3];
         var barriers=new BarrierBatch(images);
         barriers.Add(color,ImageBarrierInfo.Presets.ColorAttachmentReadWrite,inForceBarrier:true);

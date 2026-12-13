@@ -1,0 +1,32 @@
+{
+  "name": "saves-restored",
+  "description": "Sliced pieces come back from disk: run saves, relaunch, then run this first. Loads purr2d2-harness-saves and checks that its pieces were read from the file beside the save (a fresh game has none of them) and are vessels with generated parts and colliders again, then deletes all saved pieces as the settings window's button does, and checks that nothing is left on disk while the pieces in the world stay. Leaves the save without pieces for saves-cleaned. About 15 s.",
+  "steps": [
+    {"call": "purr2d2.state", "save": "fresh"},
+    {"expect": {"path": "fresh.resources.runtimeTemplates", "equals": 0}},
+    {"call": "game.load", "params": {"name": "purr2d2-harness-saves"}, "timeoutMs": 120000},
+    {"sleep": 3},
+    {"call": "purr2d2.pieces", "save": "p"},
+    {"call": "purr2d2.state", "save": "s"},
+    {"call": "vehicle.info", "params": {"id": "Pod"}, "save": "pod"},
+    {"log": "${p.status} ${s.fragmentVessels} fragment vessels; the pod has ${pod.parts} parts"},
+    {"expect": {"path": "p.loadRestored", "min": 2}},
+    {"expect": {"path": "p.loadRestored", "equals": "${p.loadNeeded}"}},
+    {"expect": {"path": "p.loadMissing", "equals": 0}},
+    {"expect": {"path": "s.fragmentVessels", "equals": "${p.loadNeeded}"}},
+    {"expect": {"path": "s.fragmentParts", "equals": "${p.loadNeeded}"}},
+    {"expect": {"path": "s.fragmentVesselsWithColliders", "equals": "${p.loadNeeded}"}},
+    {"expect": {"path": "s.reportedErrors", "equals": 0}},
+    {"call": "camera.orbit", "params": {"target": "Pod", "frame": "Surface", "azimuth": 200, "elevation": 20, "distance": 14}},
+    {"shot": "restored"},
+    {"call": "purr2d2.pieces", "params": {"delete": true}, "save": "d"},
+    {"log": "${d.status}"},
+    {"expect": {"path": "d.deletedSaves", "equals": 1}},
+    {"expect": {"path": "d.failed", "equals": 0}},
+    {"expect": {"path": "d.saves", "equals": 0}},
+    {"expect": {"path": "d.bytes", "equals": 0}},
+    {"call": "bridge.wait", "params": {"frames": 30}},
+    {"call": "purr2d2.state", "save": "s"},
+    {"expect": {"path": "s.fragmentVessels", "equals": "${p.loadNeeded}"}}
+  ]
+}

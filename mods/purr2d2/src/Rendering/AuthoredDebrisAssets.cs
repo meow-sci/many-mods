@@ -38,10 +38,9 @@ internal interface IAuthoredDebrisRegistration
 internal static class AuthoredDebrisAssets
 {
     internal const string Prefix = "Purr2D2_ForceDebris_";
-    // Installed by RuntimeFragmentAssets.Initialize. The context callback is called on
-    // the main thread; PrepareOnWorker receives only detached DTOs, a path string and a token.
-    internal static Func<string>? CaptureDirectory { get; set; }
-    internal static Func<AuthoredDebrisShape[], string, CancellationToken, PreparedAuthoredDebrisAsset[]>? PrepareOnWorker { get; set; }
+    // Installed by RuntimeFragmentAssets.Initialize. PrepareOnWorker receives only
+    // detached DTOs and a token.
+    internal static Func<AuthoredDebrisShape[], CancellationToken, PreparedAuthoredDebrisAsset[]>? PrepareOnWorker { get; set; }
     internal static Func<PreparedAuthoredDebrisAsset, IAuthoredDebrisRegistration>? BeginRegistration { get; set; }
 
     internal static (string Id, byte[] Xml) Build(AuthoredDebrisShape shape, CancellationToken cancel = default)
@@ -92,22 +91,23 @@ internal static class AuthoredDebrisAssets
             var compoundNodes = shape.Nodes;
             if (compoundNodes is null)
             {
-                var visual = new XElement("SubPart", new XAttribute("Id", name + "_surface"));
+                var visual = new XElement("Components");
                 for (int i = 0; i < shape.Surfaces.Length; i++)
                 {
                     cancel.ThrowIfCancellationRequested();
                     AddSurface(visual, shape.Surfaces[i], name, i);
                 }
-                assets.Add(visual);
+                assets.Add(new XElement("SubPart", new XAttribute("Id", name + "_surface"), visual));
             }
 
             var size = shape.Extents;
             var inertia = new double3(size.Y * size.Y + size.Z * size.Z,
                 size.X * size.X + size.Z * size.Z, size.X * size.X + size.Y * size.Y) / 12;
             var root = new XElement("Part", new XAttribute("Id", name), new XAttribute("DisplayName", "Furce debris"));
+            var placements = new XElement("SubParts");
             if (compoundNodes is null)
             {
-                root.Add(new XElement("SubPart", new XAttribute("InstanceOf", name + "_surface"),
+                placements.Add(Placement(name + "_surface",
                     new XElement("Transform", Vector("Position", -shape.Center * shape.Scale),
                         Vector("Scale", double3.One * shape.Scale))));
             }
@@ -118,27 +118,28 @@ internal static class AuthoredDebrisAssets
                     cancel.ThrowIfCancellationRequested();
                     var node = compoundNodes[nodeIndex];
                     string visualId = name + "_node" + nodeIndex;
-                    var visual = new XElement("SubPart", new XAttribute("Id", visualId));
+                    var visual = new XElement("Components");
                     for (int surfaceIndex = 0; surfaceIndex < node.Surfaces.Length; surfaceIndex++)
                     {
                         cancel.ThrowIfCancellationRequested();
                         AddSurface(visual, node.Surfaces[surfaceIndex], visualId, surfaceIndex);
                     }
-                    assets.Add(visual);
-                    root.Add(new XElement("SubPart", new XAttribute("InstanceOf", visualId),
+                    assets.Add(new XElement("SubPart", new XAttribute("Id", visualId), visual));
+                    placements.Add(Placement(visualId,
                         new XElement("Transform", Vector("Position", node.Position - shape.Center),
                             Vector("Rotation", node.Rotation.ToXyzRadians()), Vector("Scale", node.Scale))));
                 }
             }
             root.Add(
-                new XElement("Collider", new XAttribute("Id", name + "_collider"),
-                    new XElement("Box", new XAttribute("Id", name + "_box"),
+                new XElement("Components", new XElement("Collider", new XAttribute("Key", name + "_collider"),
+                    new XElement("Colliders", new XElement("Box", new XAttribute("Key", name + "_box"),
                         new XElement("LengthX", new XAttribute("M", F(size.X))),
                         new XElement("LengthY", new XAttribute("M", F(size.Y))),
-                        new XElement("LengthZ", new XAttribute("M", F(size.Z))))),
-                new XElement("CustomMass", new XElement("Mass", new XAttribute("Kg", F(shape.MassKg))),
+                        new XElement("LengthZ", new XAttribute("M", F(size.Z))))))),
+                placements,
+                new XElement("InertMasses", new XElement("CustomMass", new XElement("Mass", new XAttribute("Kg", F(shape.MassKg))),
                     new XElement("MassSpecificInertia", new XAttribute("Ixx", F(inertia.X)),
-                        new XAttribute("Iyy", F(inertia.Y)), new XAttribute("Izz", F(inertia.Z)))));
+                        new XAttribute("Iyy", F(inertia.Y)), new XAttribute("Izz", F(inertia.Z))))));
             for (int i = 0; i < shape.Deformations.Length; i++)
             {
                 cancel.ThrowIfCancellationRequested();
@@ -147,7 +148,7 @@ internal static class AuthoredDebrisAssets
                 // Empty, massless subparts carry independent native deformation modules.
                 // Actual dents are instance state, written by KSA into the vessel save.
                 assets.Add(new XElement("SubPart", new XAttribute("Id", carrierId)));
-                root.Add(new XElement("SubPart", new XAttribute("InstanceOf", carrierId),
+                placements.Add(Placement(carrierId,
                     new XElement("Transform", Vector("Position", field.Position - shape.Center),
                         Vector("Rotation", field.Rotation.ToXyzRadians()), Vector("Scale", field.Scale))));
             }
@@ -155,17 +156,20 @@ internal static class AuthoredDebrisAssets
             return new XDocument(assets);
         }
 
+        static XElement Placement(string subpart, XElement transform) =>
+            new("SubPart", new XAttribute("Ref", subpart), new XAttribute("Key", subpart), transform);
+
         void AddSurface(XElement visual, AuthoredDebrisSurface surface, string prefix, int index)
         {
             // KSA caches PartModel/PartModelGlass globally by module template ID.
             // A local "model0" would make unrelated debris render the first mesh.
-            var model = new XElement(surface.Glass ? "PartModelGlass" : "PartModel", new XAttribute("Id", prefix + "_model" + index),
-                new XElement("Mesh", new XAttribute("Id", surface.Mesh)),
-                new XElement("Material", new XAttribute("Id", surface.Material)), new XElement("ShadowCaster", true));
+            var model = new XElement(surface.Glass ? "PartModelGlass" : "PartModel", new XAttribute("Key", prefix + "_model" + index),
+                new XElement("Mesh", new XAttribute("Ref", surface.Mesh)),
+                new XElement("Material", new XAttribute("Ref", surface.Material)), new XElement("ShadowCaster", true));
             if (surface.Internal && !surface.Glass) model.Add(new XElement("Internal", true));
             visual.Add(model);
-            visual.Add(new XElement("MeshView", new XAttribute("Id", prefix + "_pick" + index),
-                new XElement("Mesh", new XAttribute("Id", surface.Mesh))));
+            visual.Add(new XElement("MeshView", new XAttribute("Key", prefix + "_pick" + index),
+                new XElement("Mesh", new XAttribute("Ref", surface.Mesh))));
         }
     }
 

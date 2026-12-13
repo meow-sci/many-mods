@@ -1,6 +1,6 @@
 {
   "name": "smoke",
-  "description": "Purr2D2's readiness on top of the shared smoke steps: the mod's entry ran, every native contract the mod checks at load was found (clutter tint and foliage shader variants, environment lighting, the generated fragment template hook and its mesh arena), mesh growth is ready and nothing was reported. Mod off, no kitten needed. Under 2 s. Ground-clutter coverage hooks install on first use; slice-clutter checks them.",
+  "description": "Purr2D2's readiness on top of the shared smoke steps: the mod's entry ran, every native contract the mod checks at load was found (clutter tint and foliage shader variants, environment lighting, the generated fragment template hook and its mesh arena), mesh growth is ready and nothing was reported. Mod off, no kitten needed. Under 2 s.",
   "steps": [
     {
       "call": "purr2d2.state",

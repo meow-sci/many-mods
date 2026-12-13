@@ -304,7 +304,7 @@ internal sealed partial class SaberRuntime
         CancelSaberDropSpinDrag();
         DismissKittenColorPicker();
         CancelAssistedSlice(SliceWorkActive || _selectingSlice ? "Slice cancelled: controlled kitten changed." : "");
-        ResetOverlaySwing();
+        ResetOverlaySwing(); ClearContacts();
         _targeting.Reset(); _contactProbe.Reset();
         _owner = kitten;
         _activeSaber = kitten != null && _kittenSabers.TryGetValue(kitten, out var selectedSaber) ? selectedSaber : null;

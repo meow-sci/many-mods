@@ -368,7 +368,7 @@ internal sealed partial class SaberRuntime
         return false;
     }
 
-    internal bool DeferHudFocusLoss => _hudHosts.Any(host => host.Active && host.Detached);
+    internal bool DeferHudFocusLoss => AgentSwinging || _hudHosts.Any(host => host.Active && host.Detached);
 
     internal bool BlockHudGameInput(GlfwWindow window) => window != Program.GetWindow()
         && (HudWindowAcceptsInput(window) || _overlayPointerCapture.AnyHeld

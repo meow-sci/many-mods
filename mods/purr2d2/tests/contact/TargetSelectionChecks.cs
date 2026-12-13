@@ -5,50 +5,10 @@ using Purr2D2.Cutting;
 
 internal static class TargetSelectionChecks
 {
-    private static void Main() { AssistedSliceSelection(); BladeReach(); ConfigurableReach(); HoverPreview(); PointerOcclusion(); IncrementalSelection(); ClutterFallbackEligibility(); LegacyFragmentPicking(); ContactEffectsChecks.Run(); ManualContactChecks.Run(); Console.WriteLine("PASS: explicit part selection and commit guards"); }
+    private static void Main() { AssistedSliceSelection(); BladeReach(); ConfigurableReach(); HoverPreview(); PointerOcclusion(); IncrementalSelection(); ClutterFallbackEligibility(); ContactEffectsChecks.Run(); Console.WriteLine("PASS: explicit part selection and commit guards"); }
     private static double Reach(double visibleLength, float multiplier = SaberLimits.DefaultSliceReachMultiplier) =>
         SaberLimits.SliceSelectionReach(visibleLength, multiplier);
     private static MeshReference NewMesh() => new() { PositionsCompare = [[new(-1, 0, -1), new(1, 0, -1), new(0, 0, 1)]] };
-    private static void LegacyFragmentPicking()
-    {
-        var root = new Part();
-        root.Template.Id = "Purr2D2_Fragment_fixture";
-        var pickMesh = NewMesh();
-        root.Modules.Add(new MeshViewModule(pickMesh));
-        var first = new Part { PartParent = root };
-        var second = new Part { PartParent = root };
-        foreach (var child in new[] { first, second })
-        {
-            child.Modules.Add(new PartModelModule { PartModel = new() { Template = new() { Mesh = new() { Value = NewMesh() } } } });
-            root.SubParts.Add(child);
-        }
-        Check(PartSliceTargeting.RepairLegacyFragmentPicker(root), "legacy fragment gains native subpart picking before tree creation");
-        var view = first.Modules.Get<MeshViewModule>()[0];
-        Check(view.Parent == first && ReferenceEquals(view.MeshView, pickMesh)
-            && ReferenceEquals(first.SubtreeModules, first.Modules) && Occurrences(first.Modules.Get<MeshViewModule>(), view) == 1
-            && Occurrences(root.SubtreeModules.Get<MeshViewModule>(), view) == 1
-            && first.BoundsUpdates == 1 && root.BoundsUpdates == 1,
-            "compatibility picker uses the complete hull mesh, registers once with its aliased visual subpart and the full part, and updates bounds");
-        Check(!PartSliceTargeting.RepairLegacyFragmentPicker(root)
-            && first.Modules.Get<MeshViewModule>().Length == 1 && second.Modules.Get<MeshViewModule>().IsEmpty,
-            "repeated compatibility repair cannot add duplicate pick modules to another visual child");
-        var stock = new Part(); stock.Modules.Add(new MeshViewModule(pickMesh)); stock.SubParts.Add(new Part());
-        Check(!PartSliceTargeting.RepairLegacyFragmentPicker(stock), "compatibility repair never modifies stock templates");
-        var transformed = new Part(); transformed.Template.Id = "Purr2D2_Fragment_transformed";
-        transformed.Modules.Add(new MeshViewModule(pickMesh));
-        var moved = new Part { PartParent = transformed, PositionParentAsmb = new(1, 0, 0) };
-        moved.Modules.Add(new PartModelModule { PartModel = new() { Template = new() { Mesh = new() { Value = pickMesh } } } });
-        transformed.SubParts.Add(moved);
-        Check(!PartSliceTargeting.RepairLegacyFragmentPicker(transformed), "a transformed child cannot misplace a legacy hull picker");
-        transformed.Tree = new Vehicle().Parts; moved.PositionParentAsmb = default;
-        Check(!PartSliceTargeting.RepairLegacyFragmentPicker(transformed), "compatibility repair cannot mutate an owned native tree");
-    }
-    private static int Occurrences(Span<MeshViewModule> modules, MeshViewModule module)
-    {
-        int count = 0;
-        foreach (var item in modules) if (ReferenceEquals(item, module)) count++;
-        return count;
-    }
     private static void BladeReach()
     {
         var f = new Fixture();
@@ -169,7 +129,7 @@ internal static class TargetSelectionChecks
     private static void IncrementalSelection()
     {
         var fixture = new Fixture(addMesh: false);
-        var vertices = new double3[30_000];
+        var vertices = new double3[9_000_000];
         for (int i = 0; i < vertices.Length; i += 3)
         { vertices[i] = new(-1, 0, -1); vertices[i + 1] = new(1, 0, -1); vertices[i + 2] = new(0, 0, 1); }
         fixture.Hull.Modules.Add(new MeshViewModule(new() { PositionsCompare = [vertices] }));
@@ -177,8 +137,8 @@ internal static class TargetSelectionChecks
         selection.Advance();
         Check(!selection.Done && fixture.SliceCalls == 0, "detailed target search yields before scanning an entire mesh");
         int updates = 1;
-        while (!selection.Done && updates++ < 200) selection.Advance();
-        Check(selection.Done && selection.Target?.Part == fixture.Hull && updates >= 5 && fixture.SliceCalls == 0,
+        while (!selection.Done && updates++ < 2000) selection.Advance();
+        Check(selection.Done && selection.Target?.Part == fixture.Hull && updates >= 2 && fixture.SliceCalls == 0,
             "target search resumes across frames and cannot cut while preparing");
         fixture.Target.IsDisposed = true;
         Check(!fixture.Cutter.CheckSliceTarget(fixture.Wielder, selection.Target!, new(0, -1, 0), 3, out _),

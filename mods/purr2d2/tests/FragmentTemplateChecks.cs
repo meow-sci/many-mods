@@ -22,20 +22,20 @@ internal static class FragmentTemplateChecks
         CapEmissionHostChecks.Run();
         FragmentContentHostChecks.Run();
         SliceSourceMassHostChecks.Run();
+        SpinDampingHostChecks.Run();
         NativeInteriorShellChecks.Run();
         CheckWoodMaterial();
         var xml = Encoding.UTF8.GetBytes("""
             <Assets>
-              <MeshAtlas Id="fragment_atlas" Path="fixture.glb"/>
-              <SubPart Id="fragment_solid">
-                <MeshView Id="pick"><Mesh Id="pick_mesh"/></MeshView>
-                <PartModel Id="skin"><Mesh Id="skin_mesh"/><Material Id="metal"/><ShadowCaster>true</ShadowCaster></PartModel>
-                <PartModelGlass Id="window"><Mesh Id="window_mesh"/><Material Id="glass"/></PartModelGlass>
-              </SubPart>
+              <SubPart Id="fragment_solid"><Components>
+                <MeshView Key="pick"><Mesh Ref="pick_mesh"/></MeshView>
+                <PartModel Key="skin"><Mesh Ref="skin_mesh"/><Material Ref="metal"/><ShadowCaster>true</ShadowCaster></PartModel>
+                <PartModelGlass Key="window"><Mesh Ref="window_mesh"/><Material Ref="glass"/></PartModelGlass>
+              </Components></SubPart>
               <Part Id="fragment">
-                <SubPart InstanceOf="fragment_solid"/>
-                <Collider Id="collider"><ConvexHull Id="hull"><Mesh Id="collision_mesh"/></ConvexHull></Collider>
-                <CustomMass><Mass Kg="42"/><MassSpecificInertia Ixx="1" Iyy="2" Izz="3"/></CustomMass>
+                <Components><Collider Key="collider"><Colliders><ConvexHull Key="hull"><Mesh Ref="collision_mesh"/></ConvexHull></Colliders></Collider></Components>
+                <SubParts><SubPart Ref="fragment_solid" Key="fragment_solid"/></SubParts>
+                <InertMasses><CustomMass><Mass Kg="42"/><MassSpecificInertia Ixx="1" Iyy="2" Izz="3"/></CustomMass></InertMasses>
               </Part>
             </Assets>
             """);
@@ -57,20 +57,18 @@ internal static class FragmentTemplateChecks
             || root.InertMasses.Single() is not CustomMassTemplate mass || mass.Mass.Kg != 42)
             throw new Exception("Fragment references, subparts or mass were not preserved.");
         if (!double.IsNaN(mass.Mass)) throw new Exception("Worker must not initialize native template data.");
-        if (bundle.Assets.OfType<MeshAtlasFileReference>().Any()) throw new Exception("CPU-loaded atlas must not be registered again.");
         // Repeat to catch serializer state leaking across cuts; no global cache is involved.
         FragmentTemplateLoader.Read(serializer, xml, "fragment", 2);
         var document = XDocument.Parse(Encoding.UTF8.GetString(xml));
-        var picker = document.Root!.Element("SubPart")!.Element("MeshView")!;
+        var picker = document.Root!.Element("SubPart")!.Element("Components")!.Element("MeshView")!;
         picker.Remove();
         Reject(document, "Missing picking geometry must be rejected.");
-        document.Root.Element("Part")!.Add(picker);
-        FragmentTemplateLoader.Read(serializer, Encode(document), "fragment", 2);
+        document.Root.Element("Part")!.Element("Components")!.Add(picker);
+        Reject(document, "Picking geometry on the root is invisible to native hover raycasts.");
         picker.Remove();
-        document.Root.Add(new XElement("SubPart", new XAttribute("Id", "orphan"), picker));
+        document.Root.Add(new XElement("SubPart", new XAttribute("Id", "orphan"), new XElement("Components", picker)));
         Reject(document, "An unattached template cannot supply the picking geometry.");
-        var (fixture, materials) = FragmentAssetChecks.Fixture();
-        var generated = FragmentAssetWriter.Build(fixture, materials, CancellationToken.None);
+        var generated = SliceSample.Fragment();
         var merged = FragmentTemplateLoader.Read(serializer, generated.Xml, generated.Id, generated.Uploads.Length);
         var mergedRoot = merged.Assets.OfType<PartTemplate>().Single(p => p.Id == generated.Id);
         var mergedVisual = merged.Assets.OfType<SubPartTemplate>().Single();
@@ -82,35 +80,16 @@ internal static class FragmentTemplateChecks
             || mergedVisual.Components.OfType<MeshViewModule.Template>().Single().MeshView.Ref != generated.Id + "_hull")
             throw new Exception("Actual KSA XML loader lost merged fragment material/glass/picking modules.");
         FragmentTopology.Remember(XDocument.Parse(Encoding.UTF8.GetString(generated.Xml)));
-        if (FragmentTopology.Find(generated.Id) == null) throw new Exception("Generated XML did not restore its durable closed-solid metadata.");
-        var savedXml = File.ReadAllBytes("tests/fixtures/fragment-v3.xml");
-        var saved = XDocument.Parse(Encoding.UTF8.GetString(savedXml));
-        string savedId = (string)saved.Root!.Element("Part")!.Attribute("Id")!;
-        var savedBundle = FragmentTemplateLoader.Read(serializer, savedXml, savedId, 4);
-        if (savedId == generated.Id || !savedBundle.Assets.OfType<PartTemplate>().Any(p => p.Id == savedId))
-            throw new Exception("Canonical export must preserve older saved assets under their original IDs.");
-        if (savedBundle.Assets.OfType<PartTemplate>().Any(p => !p.IsHidden))
-            throw new Exception("Older saved fragments without editor tags must also be hidden when loaded.");
-        // Exercise the shared visibility fix on normalized historical data, including
-        // native tags that were already resolved by OnDataLoad.
-        using var savedStream = new MemoryStream(savedXml, writable: false);
-        var restored = (AssetBundle)serializer.Deserialize(FragmentTemplateLoader.NormalizeDocument(XDocument.Load(savedStream)).CreateReader())!;
-        var restoredParts = restored.Assets.OfType<PartTemplate>().ToArray();
-        if (restoredParts.Any(p => p.IsHidden)) throw new Exception("The frozen legacy fixture must reproduce unhidden debris.");
-        var identities = restoredParts.Select(p => (p.Id, p.IsSubPart)).ToArray();
-        var structural = new EditorTag("Structural");
-        restoredParts[0].EditorTags.Add(structural);
-        FragmentTemplateLoader.HideFromEditor(restored);
-        FragmentTemplateLoader.HideFromEditor(restored);
-        if (restoredParts.Any(p => !p.IsHidden || p.EditorTags.Count(t => t == EditorTag.Hidden) != 1)
-            || !restoredParts[0].EditorTags.Contains(structural)
-            || !identities.SequenceEqual(restoredParts.Select(p => (p.Id, p.IsSubPart)))
-            || !savedXml.SequenceEqual(File.ReadAllBytes("tests/fixtures/fragment-v3.xml")))
-            throw new Exception("Restored debris visibility must be idempotent and preserve tags, part identities and immutable save assets.");
-        Console.WriteLine("PASS: actual KSA XML retains visual-subpart picking, legacy picking, render/glass/collider modules and mass; missing/unattached picking and plain serializer rejected");
+        if (FragmentTopology.Find(generated.Id) == null) throw new Exception("Generated XML did not restore its durable topology.");
+        // Hiding is repeated when native tags were already resolved by OnDataLoad.
+        var parts = merged.Assets.OfType<PartTemplate>().ToArray(); var structural = new EditorTag("Structural");
+        parts[0].EditorTags.Add(structural);
+        FragmentTemplateLoader.HideFromEditor(merged); FragmentTemplateLoader.HideFromEditor(merged);
+        if (parts.Any(p => !p.IsHidden || p.EditorTags.Count(t => t == EditorTag.Hidden) != 1) || !parts[0].EditorTags.Contains(structural))
+            throw new Exception("Debris visibility must be idempotent and preserve native tags.");
+        Console.WriteLine("PASS: actual KSA XML retains visual-subpart picking, render/glass/collider modules and mass; missing, misplaced and unattached picking and the plain serializer are rejected");
         Console.WriteLine("PASS: actual KSA XML decodes generated merged fragment with one visual SubPart, four render surfaces and durable topology metadata");
-        Console.WriteLine("PASS: actual KSA XML still decodes frozen v3 saved fragment under its original identity");
-        Console.WriteLine("PASS: fresh and restored debris roots/subparts are editor-hidden; repeated normalization preserves native tags, identities and saved XML");
+        Console.WriteLine("PASS: debris roots/subparts are editor-hidden; hiding again preserves native tags");
 
         void Reject(XDocument input, string message)
         {
@@ -132,8 +111,7 @@ internal static class FragmentTemplateChecks
             || wood.PBRMap?.Ref != "Purr2D2_WoodCutSurface_AoRoughMetal"
             || wood.EmissiveMap != null || wood.AlphaMap != null || metal.EmissiveMap?.Ref != "EmptyWhite")
             throw new Exception("Native asset XML lost opaque nonemissive wood maps or changed the generic metal material.");
-        var (fixture, materials) = FragmentAssetChecks.Fixture();
-        var generated = FragmentAssetWriter.Build(fixture with { CutKind = SliceCutKind.Wood }, materials, default);
+        var generated = SliceSample.Fragment(wood: true);
         var decoded = FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), generated.Xml, generated.Id, generated.Uploads.Length);
         var woodModel = decoded.Assets.OfType<PartTemplate>().SelectMany(p => p.Components).OfType<PartModelModule.Template>()
             .Single(p => p.Material?.Ref == FragmentAssetWriter.WoodCapMaterial);

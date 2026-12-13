@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12
+* **Update**: [Shared code](shared-code.md), [game subsystems](upgrade-ksa/game-subsystems.md), [shared touchpoints](upgrade-ksa/mods/shared.md) and [purr2d2 touchpoints](upgrade-ksa/mods/purr2d2.md) list purr2d2 as a consumer of `shared/GameProfiler`.
+
 ## 2026-12-11
 * **Update**: [Distribution contract](distribution-contract.md) and [Adding a mod](adding-a-mod.md) describe asset-only mods (`ModAssetOnly`, no `[StarMap]` table, no DLL in the payload), first used by magic-legs.
 * **Update**: [Shared code](shared-code.md) lists The Dish as a consumer of `shared/ConsoleUi` and `shared/GameProfiler`.

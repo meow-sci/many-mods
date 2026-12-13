@@ -24,18 +24,22 @@ namespace KSA
         internal bool IsAttachedInternal;
         internal bool HasControl;
         internal Part StructuralPart => this;
-        internal Part FullPart => this;
+        internal Part FullPart => _full ?? this;
         internal PartTree? Tree;
         internal Part? TreeParent;
         internal readonly List<Part> TreeChildren = new();
         internal readonly List<Connection> Connections = new();
+        internal readonly Part[] SubParts = [];
+        internal Part(string id, params Part[] subParts) { Id = id; SubParts = subParts; foreach (var sub in subParts) sub._full = this; }
+        private Part? _full;
         internal double4x4 MatrixAsmb2VehicleAsmb = double4x4.Identity;
-        internal Part(string id) => Id = id;
         internal sealed class Endpoint(Part part) { internal readonly Part ConnectionPart = part; }
         internal sealed class Connection(Part a, Part b)
         {
             internal readonly Endpoint[] Connectors = [new(a), new(b)];
             internal Part OtherPart(Part part) => Connectors[0].ConnectionPart == part ? Connectors[1].ConnectionPart : Connectors[0].ConnectionPart;
+            internal void Disconnect() { foreach (var end in Connectors) end.ConnectionPart.Connections.Remove(this); }
+            internal static bool Connect(Part a, Part b) { var edge = new Connection(a, b); a.Connections.Add(edge); b.Connections.Add(edge); return true; }
         }
         internal static void Attach(Part parent, Part child, bool interior = false)
         {
@@ -96,9 +100,11 @@ namespace KSA
             if (ThrowOnSplit == SplitOrder.Count) throw new InvalidOperationException("Fixture native split failure");
             var moved = new List<Part>();
             void Collect(Part p) { moved.Add(p); foreach (var c in p.TreeChildren) Collect(c); }
-            Collect(child);
+            Collect(child); edge.Disconnect();
+            foreach (var part in moved.SelectMany(p => p.SubParts.Prepend(p)))
+                if (part.Connections.Any(e => moved.Contains(e.Connectors[0].ConnectionPart.FullPart) != moved.Contains(e.Connectors[1].ConnectionPart.FullPart)))
+                    throw new InvalidOperationException("A connection would reach into another vessel");
             child.TreeParent!.TreeChildren.Remove(child); child.TreeParent = null;
-            a.Connections.Remove(edge); b.Connections.Remove(edge);
             Parts.Members.RemoveAll(moved.Contains);
             var separated = new Vehicle(Id + "_split", moved);
             Parts.BeginBulkChange(); separated.Parts.BeginBulkChange();
@@ -124,6 +130,14 @@ namespace Purr2D2.Slicing
     }
     internal readonly record struct PreparedPhysicsFragment(bool Valid);
     internal static class QuietSliceQuiescence { internal static void Release(KSA.VehicleUpdateState state) { } }
+    internal static class PieceAerodynamics
+    {
+        internal static KSA.PartTree? Held;
+        internal static KSA.Vehicle[] NotWaitedFor = [];
+        internal static void Hold(KSA.PartTree source) => Held = source;
+        internal static void Release(KSA.PartTree source) { if (Held == source) Held = null; }
+        internal static void DoNotWait(IEnumerable<KSA.Vehicle> vessels) => NotWaitedFor = vessels.ToArray();
+    }
     internal static partial class NativeSlicePhysics
     {
         internal static bool FailPreparedAfterDrain;

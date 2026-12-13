@@ -9,6 +9,7 @@ internal static class IsolationChecks
     {
         RootLeafAndMidStack();
         DockingReroot();
+        AnyConnections();
         RefusalsAndBulkCleanup();
         DebrisClassification();
         Console.WriteLine("PASS: native isolation ordering, changing owners, bulk finalization and stale source guards");
@@ -26,14 +27,14 @@ internal static class IsolationChecks
         Reset();
         var root = new Part("root"); var a = new Part("a"); var b = new Part("b");
         Part.Attach(root, a); Part.Attach(root, b); _ = new Vehicle("root vessel", [root, a, b]);
-        Check(NativeSlicePhysics.TryIsolate(root, Ready, out var isolated, out _, new()), "root isolates its original child boundaries");
+        Check(NativeSlicePhysics.TryIsolate(root, root.MatrixAsmb2VehicleAsmb, Ready, out var isolated, out _, new()), "root isolates its original child boundaries");
         Check(Vehicle.SplitOrder.SequenceEqual(["a", "b"]) && isolated!.Owner.Parts.Count == 1, "root isolation preserves both neighboring branches");
         CheckClosed();
 
         Reset();
         root = new("root"); var leaf = new Part("leaf"); Part.Attach(root, leaf);
         var original = new Vehicle("leaf vessel", [root, leaf]);
-        Check(NativeSlicePhysics.TryIsolate(leaf, Ready, out isolated, out _, new()), "leaf isolates its parent boundary");
+        Check(NativeSlicePhysics.TryIsolate(leaf, leaf.MatrixAsmb2VehicleAsmb, Ready, out isolated, out _, new()), "leaf isolates its parent boundary");
         Check(isolated!.Owner != original && original.Parts.Members.SequenceEqual([root]), "leaf context retains the new native owner");
         CheckClosed();
 
@@ -41,7 +42,7 @@ internal static class IsolationChecks
         root = new("rocket"); var selected = new Part("selected"); a = new("a"); b = new("b"); var neighbor = new Part("neighbor");
         Part.Attach(root, selected); Part.Attach(root, neighbor); Part.Attach(selected, a); Part.Attach(selected, b);
         original = new Vehicle("mid stack", [root, selected, a, b, neighbor]);
-        Check(NativeSlicePhysics.TryIsolate(selected, Ready, out isolated, out _, new()), "mid-stack source isolates successfully");
+        Check(NativeSlicePhysics.TryIsolate(selected, selected.MatrixAsmb2VehicleAsmb, Ready, out isolated, out _, new()), "mid-stack source isolates successfully");
         Check(Vehicle.SplitOrder.SequenceEqual(["selected", "a", "b"]), "parent boundary is split before every child");
         Check(Vehicle.SplitTreeSizes.SequenceEqual([5, 3, 2]), "only the first split rebuilds the original rocket");
         Check(original.Parts.Members.SequenceEqual([root, neighbor]) && isolated!.Owner.Parts.Members.SequenceEqual([selected]),
@@ -51,7 +52,10 @@ internal static class IsolationChecks
             "source drains and engines switch off only after external resource branches separate");
         Check(isolated.Neighbors.Length == 3 && isolated.Neighbors.All(v => !v.Drained),
             "transaction retains exact neighboring owners without draining their contents");
+        Check(PieceAerodynamics.Held == isolated.Owner.Parts && PieceAerodynamics.NotWaitedFor.SequenceEqual(isolated.Neighbors),
+            "the source gets no panel mesh, and the physics does not wait for those of the vessels left");
         isolated.Dispose();
+        Check(PieceAerodynamics.Held == null, "a source that is given back gets its panel mesh again");
         Check(isolated.ContentsReleased && isolated.Owner.Drained, "cancellation does not claim released contents were restored");
         CheckClosed();
     }
@@ -61,10 +65,30 @@ internal static class IsolationChecks
         var root = new Part("rocket"); var selected = new Part("dock"); var child = new Part("old dock root");
         Part.Attach(root, selected); Part.Attach(selected, child);
         _ = new Vehicle("docked", [root, selected, child]); Vehicle.RerootAfterFirstSplit = child;
-        Check(NativeSlicePhysics.TryIsolate(selected, Ready, out var isolated, out _, new()), "dock reroot cannot hide an original child boundary");
+        Check(NativeSlicePhysics.TryIsolate(selected, selected.MatrixAsmb2VehicleAsmb, Ready, out var isolated, out _, new()), "dock reroot cannot hide an original child boundary");
         Check(Vehicle.SplitOrder.SequenceEqual(["dock", "dock"]) && isolated!.Owner.Parts.Members.SequenceEqual([selected]),
             "snapshot boundaries re-resolve owner even when the second split detaches the source again");
         CheckClosed();
+    }
+    private static void AnyConnections()
+    {
+        foreach (string extra in new[] { "a second link to the parent", "a brace between neighbors", "a link to a subpart", "no link at all", "only a link to a subpart" })
+        {
+            Reset();
+            var root = new Part("rocket", new Part("rocket sub")); var selected = new Part("selected", new Part("selected sub"));
+            var child = new Part("child"); var brace = new Part("brace");
+            Part.Attach(root, selected); Part.Attach(selected, child); Part.Attach(root, brace);
+            _ = new Vehicle("linked", [root, selected, child, brace]);
+            if (extra.StartsWith("no link") || extra.StartsWith("only")) foreach (var edge in selected.Connections.ToArray()) edge.Disconnect();
+            if (extra.StartsWith("a second")) Part.Connection.Connect(root, selected);
+            if (extra.StartsWith("a brace")) { Part.Connection.Connect(brace, child); Part.Connection.Connect(brace, selected); }
+            if (extra.Contains("subpart")) { Part.Connection.Connect(selected.SubParts[0], root); Part.Connection.Connect(root.SubParts[0], child); }
+            bool done = NativeSlicePhysics.TryIsolate(selected, selected.MatrixAsmb2VehicleAsmb, Ready, out var isolated, out string reason, new());
+            Check(done && isolated!.Owner.Parts.Members.SequenceEqual([selected]) && selected.Connections.Count == 0 && selected.SubParts[0].Connections.Count == 0,
+                $"a part separates with {extra} ({reason})");
+            Check(brace.Connections.Count == 1, "connections within a neighboring vessel stay");
+            CheckClosed();
+        }
     }
     private static void RefusalsAndBulkCleanup()
     {
@@ -72,19 +96,20 @@ internal static class IsolationChecks
         var massSource = new Part("fallback source");
         var massOwner = new Vehicle("fallback owner", [massSource]);
         NativeSlicePhysics.FailPreparedAfterDrain = true;
-        Check(!NativeSlicePhysics.TryIsolate(massSource, Ready, out var retained, out var massReason, new())
+        Check(!NativeSlicePhysics.TryIsolate(massSource, massSource.MatrixAsmb2VehicleAsmb, Ready, out var retained, out var massReason, new())
             && retained is { ContentsReleased: true } && retained.Owner == massOwner
             && !massOwner.IsDisposed && massReason.Contains("isolated source mass"),
             "native fallback mismatch retains the separated empty source before fragment creation");
         retained!.Dispose();
+        Check(PieceAerodynamics.Held == null, "a failed isolation does not keep the panel mesh away");
 
         Reset();
         var root = new Part("rocket"); var selected = new Part("selected"); var child = new Part("child");
         Part.Attach(root, selected); Part.Attach(selected, child); var original = new Vehicle("fixture", [root, selected, child]);
-        Check(!NativeSlicePhysics.TryIsolate(selected, [new(false), new(true)], out _, out _, new()) && Vehicle.SplitOrder.Count == 0,
+        Check(!NativeSlicePhysics.TryIsolate(selected, selected.MatrixAsmb2VehicleAsmb, [new(false), new(true)], out _, out _, new()) && Vehicle.SplitOrder.Count == 0,
             "unprepared fragments fail before native mutation");
         Vehicle.ThrowOnSplit = 2;
-        Check(!NativeSlicePhysics.TryIsolate(selected, Ready, out _, out var reason, new()) && reason.Contains("partial native separation"),
+        Check(!NativeSlicePhysics.TryIsolate(selected, selected.MatrixAsmb2VehicleAsmb, Ready, out _, out var reason, new()) && reason.Contains("partial native separation"),
             "split failure keeps the source and reports completed separations");
         Check(QuietSliceContacts.Protections == 1 && !original.Drained,
             "partial isolation protects completed separations without draining a still-connected host");
@@ -94,13 +119,13 @@ internal static class IsolationChecks
         root = new("rocket"); selected = new("selected"); child = new("child");
         Part.Attach(root, selected); Part.Attach(selected, child); original = new("fixture", [root, selected, child]);
         original.Parts.ThrowOnEnd = true;
-        Check(!NativeSlicePhysics.TryIsolate(selected, Ready, out _, out _, new()), "bulk finalization failure refuses the swap");
+        Check(!NativeSlicePhysics.TryIsolate(selected, selected.MatrixAsmb2VehicleAsmb, Ready, out _, out _, new()), "bulk finalization failure refuses the swap");
         Check(PartTree.Created.All(tree => tree.OwningVehicle is not { IsDebris: true }),
             "failed bulk finalization cannot classify from potentially stale control or seat membership");
         CheckClosed();
 
         Reset(); selected = new("selected"); original = new("fixture", [selected]);
-        Check(NativeSlicePhysics.TryIsolate(selected, Ready, out var isolated, out _, new()) && isolated!.IsCurrent(out _),
+        Check(NativeSlicePhysics.TryIsolate(selected, selected.MatrixAsmb2VehicleAsmb, Ready, out var isolated, out _, new()) && isolated!.IsCurrent(out _),
             "already isolated source has a valid context without structural changes");
         original.IsDisposed = true;
         Check(!isolated!.IsCurrent(out _), "disposed source cannot enter the swap"); original.IsDisposed = false;
@@ -122,7 +147,7 @@ internal static class IsolationChecks
         var cut = new Part("cut tank"); var offcut = new Part("offcut");
         Part.Attach(root, cut); Part.Attach(cut, offcut);
         var original = new Vehicle("rocket", [root, cut, offcut]);
-        Check(NativeSlicePhysics.TryIsolate(cut, Ready, out var isolated, out _, new()), "classification fixture isolates its tank");
+        Check(NativeSlicePhysics.TryIsolate(cut, cut.MatrixAsmb2VehicleAsmb, Ready, out var isolated, out _, new()), "classification fixture isolates its tank");
         Check(!original.IsDebris && isolated!.Owner.IsDebris
             && isolated.Neighbors.Single(v => v != original).IsDebris,
             "inert source/offcut become debris after bulk closure while the control-bearing rocket remains a vehicle");
@@ -130,12 +155,12 @@ internal static class IsolationChecks
         Reset(); root = new("capsule") { HasControl = true }; cut = new("tank"); offcut = new("panel");
         Part.Attach(root, cut); Part.Attach(cut, offcut); original = new("partial", [root, cut, offcut]);
         Vehicle.ThrowOnSplit = 2;
-        Check(!NativeSlicePhysics.TryIsolate(cut, Ready, out _, out _, new())
+        Check(!NativeSlicePhysics.TryIsolate(cut, cut.MatrixAsmb2VehicleAsmb, Ready, out _, out _, new())
             && !original.IsDebris && cut.Tree!.OwningVehicle!.IsDebris,
             "completed partial separations classify inert detached trees without relabeling the control-bearing source");
 
         Reset(); root = new("untouched"); original = new("untouched", [root]);
-        Check(NativeSlicePhysics.TryIsolate(root, Ready, out _, out _, new()) && !original.IsDebris,
+        Check(NativeSlicePhysics.TryIsolate(root, root.MatrixAsmb2VehicleAsmb, Ready, out _, out _, new()) && !original.IsDebris,
             "an isolation with no native split never reclassifies an unrelated existing vehicle");
         var occupied = new Vehicle("occupied", [new("seat")]) { Crew = [new() { AssignedKittenHash = new(1) }] };
         var controlled = new Vehicle("controlled", [new("active")]); KSA.Program.ControlledVehicle = controlled;

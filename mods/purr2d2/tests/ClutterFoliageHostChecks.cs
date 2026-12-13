@@ -55,10 +55,7 @@ internal static class ClutterFoliageHostChecks
             && (constructorCodes[rayModeRead + 1].opcode == OpCodes.Brfalse || constructorCodes[rayModeRead + 1].opcode == OpCodes.Brfalse_S)
             && constructorCodes.FindIndex(c => c.LoadsField(rtModels)) > rayModeRead + 1,
             "native Disabled mode bypasses registration in the RT geometry list");
-        var (fragment, fixtureMaterials) = FragmentAssetChecks.Fixture();
-        var leafMaterials = fixtureMaterials.ToDictionary(p => p.Key, p => p.Value);
-        leafMaterials[42] = new("FixtureNativeLeaves", false, 0, ClutterSurfaceTint.Luminosity(.2f), true, true, true);
-        var asset = FragmentAssetWriter.Build(fragment with { Foliage = [fragment.Solids[0][0] with { Material = 42 }] }, leafMaterials, default);
+        var asset = SliceSample.Fragment(leaves: true);
         var decoded = FragmentTemplateLoader.Read(FragmentTemplateLoader.CreateSerializer(), asset.Xml, asset.Id, asset.Uploads.Length);
         var leafTemplate = decoded.Assets.OfType<PartTemplate>().SelectMany(p => p.Components).OfType<PartModelModule.Template>()
             .Single(p => ClutterFoliageSurface.IsMesh(p.Mesh?.Ref));

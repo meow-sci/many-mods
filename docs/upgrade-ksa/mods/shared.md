@@ -33,7 +33,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | IvaRendering | `mods/floaty-mcfloatface`, `mods/unscience/ksa-abstractions.lib` | `mods/unscience/ksa-upgrade.tests` (`IvaForceRender.cs`) |
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
-| GameProfiler | `mods/influenced`, `mods/the-dish` | - |
+| GameProfiler | `mods/influenced`, `mods/purr2d2`, `mods/the-dish` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
 | ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
@@ -227,7 +227,7 @@ No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
 * IvaCamera: Floaty `cabin` scenario, Kitchen Sink IVA camera unlock: fly out of the seat, head visible,
   return to seat.
 * KsaAbstractions: typing in a mod text field fires no game hotkey; the console still opens.
-* GameProfiler: Influenced `game-profiler` scenario rows appear with the profiler open.
+* GameProfiler: Influenced and purr2d2 `game-profiler` scenario rows appear with the profiler open.
 * RuntimeBootstrap: purr2d2 and unscience log `Runtime networking: ready`.
 * ModsMenu: wobbly-windows `menu` and unscience `menu` (read the header rects the module records), sky-fawkes
   `mods-menu` (also with the menu bar set to hide itself); by hand, Mods > purr2d2 and Mods > purrTTY open and their entries work.

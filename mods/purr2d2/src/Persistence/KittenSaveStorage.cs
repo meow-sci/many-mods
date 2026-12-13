@@ -15,13 +15,30 @@ internal static class KittenSaveStorage
         Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
     };
 
-    internal static KittenSaveDocument? Read(string directory)
+    /// <summary>Makes a save look as if another version of the mod wrote it, for the scenarios.</summary>
+    internal static void Relabel(string directory, int version)
     {
         string path = Path.Combine(directory, FileName);
+        var document = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+        document[nameof(KittenSaveDocument.SchemaVersion)] = version;
+        File.WriteAllText(path, document.ToJsonString());
+    }
+
+    /// <summary>The version comes first: nothing else is read from a file of another one.</summary>
+    internal static KittenSaveDocument? Read(string directory, out SaveDataState state)
+    {
+        state = SaveDataState.Outdated; // Without the file, the save is older than it, or never had mod data.
+        string path = Path.Combine(directory, FileName);
         if (!File.Exists(path)) return null;
+        state = SaveDataState.Unreadable;
         using var stream = File.OpenRead(path);
         if (stream.Length > MaximumBytes) throw new InvalidDataException("Kitten save exceeds 4 MiB.");
         using var json = JsonDocument.Parse(stream, new JsonDocumentOptions { MaxDepth = Options.MaxDepth });
+        if (json.RootElement.ValueKind != JsonValueKind.Object || !json.RootElement.TryGetProperty(nameof(KittenSaveDocument.SchemaVersion), out var stored)
+            || stored.ValueKind != JsonValueKind.Number || !stored.TryGetInt32(out int version))
+            throw new InvalidDataException("Kitten save has no version.");
+        state = version < SaveData.Version ? SaveDataState.Outdated : version > SaveData.Version ? SaveDataState.Newer : SaveDataState.Current;
+        if (state != SaveDataState.Current) return null;
         ValidateProperties(json.RootElement);
         var document = json.RootElement.Deserialize<KittenSaveDocument>(Options)
             ?? throw new InvalidDataException("Missing kitten save document.");
@@ -53,13 +70,13 @@ internal static class KittenSaveStorage
 
     internal static void Validate(KittenSaveDocument document)
     {
-        if (document.SchemaVersion != 1 || document.Kittens is null || document.Kittens.Count > MaximumKittens)
+        if (document.SchemaVersion != SaveData.Version || document.Kittens is null || document.Kittens.Count > MaximumKittens)
             throw new InvalidDataException("Unsupported or invalid kitten save document.");
         var keys = new HashSet<(string, string)>();
         foreach (var record in document.Kittens)
         {
             if (record?.Identity is not { } identity || identity.Kind is not ("roster" or "standalone-eva")
-                || !ValidId(identity.Id) || !ValidId(identity.Character) || record.Version < 1
+                || !ValidId(identity.Id) || !ValidId(identity.Character)
                 || record.State.ValueKind != JsonValueKind.Object || !keys.Add((identity.Kind, identity.Id)))
                 throw new InvalidDataException("Invalid or duplicate kitten save identity.");
         }

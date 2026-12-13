@@ -1,7 +1,9 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Brutal.Numerics;
 using KSA;
+using Purr2D2.Core;
 using Purr2D2.Force;
 using Purr2D2.Rendering;
 using Purr2D2.Slicing;
@@ -19,6 +21,54 @@ internal static class AgentCommands
     private const double DefaultStandoff = 1.6, DefaultAimHeight = .6;
     private static readonly List<ClutterForceTarget> ListedClutter = [];
     private static readonly AgentViewOwner ViewOwner = new();
+
+    [AgentCommand("purr2d2.frames",
+        Summary = "Records how long every frame takes, to find hitches: start, play, then read. Returns the number of frames, the median, 99th percentile and longest in ms, how many were over 'over' ms longer than the median, allocations, collections and their pause, the whole main thread's and all threads', and the longest frames with what was in them: the parts of the game's and the mod's update, compilation, pause, allocations, and the steps of cuts reached in them (of the last 32 cuts).",
+        Params = ["start:bool - start a new recording (up to 16,384 frames)", "over:number - ms over the median that count as a hitch (default 4)", "max:int - longest frames to return (default 12)"])]
+    internal static string Frames(string parameters)
+    {
+        var args = Parse(parameters);
+        if (Bool(args, "start", false)) { FrameRecorder.Start(); return new JsonObject { ["recording"] = true }.ToJsonString(); }
+        var frames = FrameRecorder.Stop().ToArray();
+        FrameRecorder.Clear();
+        if (frames.Length == 0) return new JsonObject { ["frames"] = 0 }.ToJsonString();
+        static double Ms(long ticks) => Math.Round(ticks * 1000d / System.Diagnostics.Stopwatch.Frequency, 2);
+        var lengths = frames.Select(f => f.End - f.Start).Order().ToArray();
+        double median = Ms(lengths[lengths.Length / 2]), over = args["over"]?.GetValue<double>() ?? 4;
+        var longest = new JsonArray();
+        foreach (var frame in frames.OrderByDescending(f => f.End - f.Start).Take((int)(args["max"]?.GetValue<double>() ?? 12)))
+        {
+            var steps = new JsonObject();
+            for (int i = 0; i < (int)FrameStep.Count; i++) steps[JsonNamingPolicy.CamelCase.ConvertName(((FrameStep)i).ToString())] = Ms(frame.Steps[i]);
+            longest.Add(new JsonObject
+            {
+                ["at"] = Math.Round(Ms(frame.Start - frames[0].Start) / 1000, 2), ["ms"] = Ms(frame.End - frame.Start), ["steps"] = steps,
+                ["jitMs"] = Math.Round(frame.Jit / 1e4, 2), ["pauseMs"] = Math.Round(frame.Pause / 1e4, 2), ["collections"] = frame.Collections,
+                ["mainKb"] = frame.AllocatedHere / 1024, ["allKb"] = frame.Allocated / 1024,
+                ["cuts"] = string.Join(", ", SliceTimeline.Between(frame.Start, frame.End)),
+            });
+        }
+        return new JsonObject
+        {
+            ["frames"] = frames.Length, ["seconds"] = Math.Round(Ms(frames[^1].End - frames[0].Start) / 1000, 1), ["medianMs"] = median,
+            ["p99Ms"] = Ms(lengths[(int)(lengths.Length * .99)]), ["maxMs"] = Ms(lengths[^1]), ["hitches"] = lengths.Count(l => Ms(l) > median + over),
+            ["meanMs"] = Ms((frames[^1].End - frames[0].Start) / frames.Length), ["vehicleWaitMs"] = Ms(frames.Sum(f => f.Steps[(int)FrameStep.VehicleWait]) / frames.Length),
+            ["settledMaxMs"] = Ms(frames.Max(f => f.Steps[(int)FrameStep.Settled])), ["collections"] = frames.Sum(f => f.Collections),
+            ["pauseMs"] = Math.Round(frames.Sum(f => f.Pause) / 1e4, 1), ["mainMb"] = Math.Round(frames.Sum(f => f.AllocatedHere) / 1048576d, 2),
+            ["allMb"] = Math.Round(frames.Sum(f => f.Allocated) / 1048576d, 2), ["longest"] = longest,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.pieces",
+        Summary = "What sliced pieces take on disk (saves with a piece file, files left by older versions, bytes), the setting that saves them, how many pieces the last loaded save needed, read from disk and went without, how many kittens have saber choices, and the last message of the settings window's Saved Games section.",
+        Params = ["save:bool - set 'Save sliced pieces' first", "delete:bool - delete every saved piece first, as the window's button does",
+            "relabel:string - first make this save look written by another version of the mod's save data", "version:int - which one, counted from the current (default -1, the one before)"])]
+    internal static string Pieces(string parameters)
+    {
+        var args = Parse(parameters);
+        return Runtime().AgentPieces(args["save"]?.GetValue<bool>(), Bool(args, "delete", false),
+            args["relabel"]?.GetValue<string>(), args["version"]?.GetValue<int>() ?? -1).ToJsonString();
+    }
 
     [AgentCommand("purr2d2.state",
         Summary = "Purr2D2's state: native hook readiness (clutter tint and foliage shaders, foliage material, mesh growth, environment lights, clutter coverage), the runtime (enabled, controlled kitten, blade, slice reach, selection, slice status and errors, workers), the slice resources (arena use and capacity, growth count and status, fragment templates, uploads) and every vessel made of generated fragments in the current system (parts, debris, situation, mass, distance and speed from the kitten, collider modules, tinted and foliage meshes), with totals.")]
@@ -98,7 +148,6 @@ internal static class AgentCommands
                 ["growthUnsafe"] = assets.GrowthUnsafe,
                 ["environmentLightsCompatible"] = EnvironmentLightingPatch.Compatible,
                 ["environmentLightsUnavailable"] = EnvironmentLightingPatch.UnavailableReason,
-                ["clutterCoverageInstalled"] = SliceClutterCoverageHooks.Installed,
             },
             ["reportedErrors"] = SaberRuntime.ReportedErrors,
             ["lastReportedError"] = SaberRuntime.LastReportedError,
@@ -131,6 +180,38 @@ internal static class AgentCommands
             ["secondaryView"] = ViewOwner.Describe(),
         };
         return state.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.perf",
+        Summary = "Where slice time goes and purr2d2's game-profiler rows. slices: the last cuts, newest first, each with its kind (assisted, contact, tree, rock), target, outcome, fragments, source triangles, upload bytes, and per step (captured, calculated, loaded, uploadStarted, prepared, isolated, committed) the ms since the player asked and the settled updates since it started; calculated and loaded happen on a worker. gameProfiler: the mod's rows in View > Profiler, recorded only while that window is open.",
+        Params = ["max:int - slices to return, newest first (default 8, at most 32)", "reset:bool - forget the kept slices after reading"])]
+    internal static string Perf(string parameters)
+    {
+        var args = Parse(parameters);
+        int max = Math.Clamp((int)(args["max"]?.GetValue<double>() ?? 8), 1, 32);
+        var slices = new JsonArray();
+        foreach (var timeline in SliceTimeline.Latest().Take(max))
+        {
+            var ms = new JsonObject(); var frames = new JsonObject();
+            for (var mark = SliceMark.Begun; mark < SliceMark.Count; mark++)
+            {
+                double at = timeline.Ms(mark);
+                if (double.IsNaN(at)) continue;
+                string name = JsonNamingPolicy.CamelCase.ConvertName(mark.ToString());
+                ms[name] = Math.Round(at, 2); frames[name] = timeline.Frame(mark);
+            }
+            var steps = new JsonObject();
+            foreach (var (name, step) in timeline.UploadSteps ?? new Dictionary<string, (int, double, double)>())
+                steps[name] = new JsonObject { ["count"] = step.Count, ["totalMs"] = Math.Round(step.TotalMs, 3), ["maxMs"] = Math.Round(step.MaximumMs, 3) };
+            slices.Add(new JsonObject
+            {
+                ["kind"] = timeline.Kind, ["target"] = timeline.Target, ["outcome"] = timeline.Outcome,
+                ["fragments"] = timeline.Fragments, ["sourceTriangles"] = timeline.SourceTriangles,
+                ["uploadBytes"] = timeline.UploadBytes, ["ms"] = ms, ["frames"] = frames, ["uploadSteps"] = steps,
+            });
+        }
+        if (Bool(args, "reset", false)) SliceTimeline.Reset();
+        return new JsonObject { ["slices"] = slices, ["gameProfiler"] = Purr2D2Profiler.Report() }.ToJsonString();
     }
 
     [AgentCommand("purr2d2.kitten",
@@ -271,7 +352,7 @@ internal static class AgentCommands
     }
 
     [AgentCommand("purr2d2.approach",
-        Summary = "Where to stand to slice a part or a listed ground object: the latitude and longitude standoff metres from it horizontally, on the side of the controlled kitten, for vehicle.place with aboveTerrain. Also its own latitude, longitude and current distance.",
+        Summary = "Where to stand to slice a part or a listed ground object: the latitude and longitude standoff metres from it horizontally, on the side of the controlled kitten, for vehicle.place with aboveTerrain. Also its own latitude, longitude and current distance, and the compass heading the kitten looks in.",
         Params = ["vehicle:string - vessel id (with part)", "part:int - part index from purr2d2.parts", "clutter:int - index from the last purr2d2.clutter (instead of vehicle and part)", "standoff:number - metres (default 1.6)", "bearing:number - approach from this compass bearing, degrees, instead of the kitten's side"])]
     internal static string Approach(string parameters)
     {
@@ -300,6 +381,12 @@ internal static class AgentCommands
         var stand = targetCci + away.NormalizeOrZero() * standoff;
         (double latitude, double longitude) = LatLon(body, stand);
         (double targetLatitude, double targetLongitude) = LatLon(body, targetCci);
+        // The kitten keeps the direction it last walked in and turns back to it, so a test has to know where it looks.
+        var kittenUp = kitten.GetPositionCci().NormalizeOrZero();
+        var poleCci = double3.UnitZ.Transform(body.GetCci2Ccf().Inverse());
+        var eastCci = double3.Cross(poleCci, kittenUp).NormalizeOrZero();
+        var lookCci = double3.UnitX.Transform(kitten.GetBody2Cci());
+        double heading = Math.Atan2(double3.Dot(lookCci, eastCci), double3.Dot(lookCci, double3.Cross(kittenUp, eastCci))) * 180 / Math.PI;
         return new JsonObject
         {
             ["target"] = description,
@@ -308,7 +395,30 @@ internal static class AgentCommands
             ["targetLatitude"] = Math.Round(targetLatitude, 8),
             ["targetLongitude"] = Math.Round(targetLongitude, 8),
             ["distance"] = Math.Round((targetCci - kitten.GetPositionCci()).Length(), 3),
+            ["kittenHeading"] = Math.Round((heading + 360) % 360, 1),
         }.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.face",
+        Summary = "Turns the controlled kitten on the ground to look at a part or a listed ground object, or past it by some degrees. It turns over the next second and stays so: a kitten keeps the direction it last walked in, so a direction given to vehicle.place does not last.",
+        Params = ["vehicle:string - vessel id (with part)", "part:int - part index from purr2d2.parts", "clutter:int - index from the last purr2d2.clutter (instead of vehicle and part)", "turn:number - degrees to the right of it (default 0)"])]
+    internal static string Face(string parameters)
+    {
+        var args = Parse(parameters);
+        var kitten = ControlledKitten();
+        if (kitten.Parent is not Celestial body) throw new ArgumentException("The kitten is not near a body.");
+        var targetCci = TargetCci(args, kitten, out string description);
+        var up = kitten.GetPositionCci().NormalizeOrZero();
+        var toward = targetCci - kitten.GetPositionCci();
+        toward = (toward - up * double3.Dot(toward, up)).NormalizeOrZero();
+        double turn = Num(args, "turn", 0) * Math.PI / 180;
+        var look = toward * Math.Cos(turn) + double3.Cross(toward, up) * Math.Sin(turn);
+        // The physics worker owns the walking state, with the direction in the body's turning frame; the kitten's own
+        // copy is overwritten by it after every step. Commands run while the worker is idle.
+        if (typeof(Vehicle).GetField("_threadWorkerUpdateState", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(kitten) is not VehicleUpdateState state)
+            throw new ArgumentException("The kitten has no physics state yet, or Vehicle._threadWorkerUpdateState is gone from this game version.");
+        state.LocomotionState.FacingDirPhys = float3.Pack(look.Transform(body.GetCci2Ccf()));
+        return new JsonObject { ["target"] = description, ["turn"] = Num(args, "turn", 0) }.ToJsonString();
     }
 
     [AgentCommand("purr2d2.slice",
@@ -337,6 +447,31 @@ internal static class AgentCommands
             ["hit"] = hit,
             ["runtime"] = runtime.AgentRuntimeState(),
         }.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.swing",
+        Summary = "A player's manual swing without the mouse: holds the overlay's SWING circle and drags along a path, through the same press, drag, pose, contact and cut code as a hand. Returns at once; purr2d2.swings gives the result when it is done.",
+        Params = ["path:array! - [[seconds, x, y], ...]: where the pointer is after that many seconds, from the circle's centre (0, 0) to its edge (length 1), x to the right, y down; released at the last point", "mouseHz:number - pointer events per second (default 0: one each frame)", "tail:number - seconds to go on recording after the release (default 0.5)"])]
+    internal static string Swing(string parameters)
+    {
+        var args = Parse(parameters);
+        if (args["path"] is not JsonArray { Count: > 1 } points) throw new ArgumentException("path needs at least two points.");
+        var path = points.Select(p => (Time: p![0]!.GetValue<double>(), Offset: new float2((float)p[1]!.GetValue<double>(), (float)p[2]!.GetValue<double>()))).ToArray();
+        for (int i = 1; i < path.Length; i++) if (path[i].Time <= path[i - 1].Time) throw new ArgumentException("path times must increase.");
+        double hz = Num(args, "mouseHz", 0);
+        string? error = Runtime().AgentSwing(path, hz > 0 ? 1 / hz : 0, Num(args, "tail", .5));
+        if (error != null) throw new ArgumentException(error);
+        return new JsonObject { ["started"] = true, ["seconds"] = path[^1].Time }.ToJsonString();
+    }
+
+    [AgentCommand("purr2d2.swings",
+        Summary = "The result of the last purr2d2.swing, with done false while it runs: frames and their length, events (contact, cut started, declined and why, slice status) and, worked out afterwards triangle by triangle, the frames in which the held blade really went through a vessel's mesh, with what the mod was doing in them (watching, waiting, cutting, ...), and how many strokes went through something (strokes) without being seen (missedStrokes).",
+        Params = ["trace:bool - every frame: seconds, ms, held, x, y, state, part touched, detection ms, meshes tested (default false)", "totals:bool - instead, the sums of every swing whose result was read (default false)", "reset:bool - start those sums anew after this (default false)"])]
+    internal static string Swings(string parameters)
+    {
+        var args = Parse(parameters);
+        bool reset = Bool(args, "reset", false);
+        return (reset || Bool(args, "totals", false) ? Runtime().AgentSwingTotals(reset) : Runtime().AgentSwingResult(Bool(args, "trace", false))).ToJsonString();
     }
 
     [AgentCommand("purr2d2.growth",
