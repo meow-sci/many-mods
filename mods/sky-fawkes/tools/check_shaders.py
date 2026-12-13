@@ -789,6 +789,9 @@ def check_shared_values(root: Path, report: Reporter) -> None:
     segments = glsl_constants(sources["Streamer.vert"]).get("SEGMENTS", 0)
     report.check(0 < 6 * segments == draw.get("StreamerVertices"), f"Streamer.vert: {segments} quads of 6 vertices == StreamerVertices",
                  f"C# {draw.get('StreamerVertices')}")
+    plume = glsl_constants(sources["Streamer.vert"]).get("PLUME_SEGMENTS", 0)
+    report.check(0 < 6 * plume == draw.get("PlumeVertices"), f"Streamer.vert: {plume} quads of 6 vertices of the plume == PlumeVertices",
+                 f"C# {draw.get('PlumeVertices')}")
     for file, constant in (("Spark.vert", "SparkVertices"), ("Glow.vert", "BoxVertices")):
         match = re.search(r"\bcorners\[(\d+)\]", sources[file])
         count = int(match.group(1)) if match else 0
@@ -914,7 +917,7 @@ def check_varyings(root: Path, entries: list[Path], report: Reporter) -> None:
                      f"{stem}: the vertex shader hands over what the fragment shader takes ({shown})", f".vert {out}; .frag {into}")
         loose = [name for kind, name, how in into.values() if not how & {"flat", "centroid"}]
         if stem in SINGLE_SAMPLE_DRAWS:
-            report.check(re.search(rf"BuildDraw\(renderer, Draws\.{stem}, \w+, VkSampleCountFlags\._1Bit\)", resources) is not None,
+            report.check(re.search(rf"BuildDraw\(renderer, Draws\.{stem}, \w+, VkSampleCountFlags\._1Bit, onScreen: false\)", resources) is not None,
                          f"{stem}: drawn into a target of one sample a pixel, so its values need no `centroid`", "its pipeline has another sample count")
         else:
             report.check(not loose, f"{stem}: every value is `centroid` or `flat`", f"plain: {', '.join(loose)}")

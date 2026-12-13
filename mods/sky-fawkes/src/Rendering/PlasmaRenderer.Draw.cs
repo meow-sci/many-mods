@@ -24,11 +24,21 @@ internal sealed unsafe partial class PlasmaRenderer
     private const float StreamerFullPixels = 60f;
     private const int MinStreamers = 36;
 
+    /// <summary>From this size of the body's radius on the plume round the streamers is drawn at half the view's
+    /// resolution: from inside the trail each of them covers most of the view. Below it they are finer than that shows.</summary>
+    private const float PlumeApartPixels = 100f;
+
+    /// <summary><see cref="DrawPush.Layer"/> of the plume alone and of the strands alone.</summary>
+    private const uint PlumeLayer = 1, StrandLayer = 2;
+
+    /// <summary>The longest streamer over the length that is set (Streamer.vert).</summary>
+    private const float MostStreamerLength = 1.15f;
+
     private const float SparkMinPixels = 12f;
     private const float SparkFullPixels = 60f;
 
     /// <summary>Vertices of one streamer, one spark and the box round the gas.</summary>
-    private const int StreamerVertices = 144, SparkVertices = 6, BoxVertices = 36;
+    private const int StreamerVertices = 144, PlumeVertices = 72, SparkVertices = 6, BoxVertices = 36;
 
     /// <summary>One craft that is in sight of the view being recorded.</summary>
     private struct ViewCraft
@@ -148,6 +158,19 @@ internal sealed unsafe partial class PlasmaRenderer
             commands.Draw(BoxVertices, 1, 0, 0);
         }
 
+        bool bound = false;
+        foreach (ref ViewCraft craft in view)
+        {
+            if (craft.Streamers == 0 || craft.Push.Layer == 0) continue;
+            if (!bound) commands.BindPipeline(VkPipelineBindPoint.Graphics, _plumePipeline);
+            bound = true;
+            SetScissor(commands, Rect(craft.Left, craft.Top, craft.Right, craft.Bottom));
+            craft.Push.Layer = PlumeLayer;
+            Bind(commands, shared, in craft);
+            commands.Draw(PlumeVertices, craft.Streamers, 0, 0);
+            craft.Push.Layer = StrandLayer;
+        }
+
         commands.EndRendering();
         batch = new BarrierBatch(images);
         batch.Add(half, ImageBarrierInfo.Presets.SampledReadF, inForceBarrier: true);
@@ -169,7 +192,7 @@ internal sealed unsafe partial class PlasmaRenderer
             SetScissor(commands, whole);
             for (Draws kind = Draws.Streamers; kind <= Draws.Sparks; kind++)
             {
-                bool bound = false;
+                bound = false;
                 foreach (ref readonly ViewCraft craft in view)
                 {
                     int count = kind == Draws.Streamers ? craft.Streamers : craft.Sparks;
@@ -231,10 +254,9 @@ internal sealed unsafe partial class PlasmaRenderer
             if (!(presence > 0f)) continue;
             float glare = _sliceView == 0 ? FarLook.Glare(pixels, height, boost) : 0f;
             float longest = NonNegative(frame.StreamerLength / h) * FarLook.Stretch(boost);
-            bool gas = Cover(in cellToClip, box.Cells, 0f, end, width, height, ref craft);
-            // Streamers can run on behind the trail.
-            bool ribbons = gas || (longest > 0f && Cover(in cellToClip, box.Cells, 0f, place.BackStation + longest, width, height, ref craft));
-            if (!ribbons) continue;
+            // Streamers can run on behind the trail, and the plume round them is wider than the box.
+            float margin = longest > 0f ? radius : 0f;
+            if (!Cover(in cellToClip, -margin, box.Cells + margin, -margin, MathF.Max(end, place.BackStation + longest * MostStreamerLength) + margin, width, height, ref craft)) continue;
 
             craft.Streamers = longest > 0f && frame.StreamerBrightness > 0f && _sliceView == 0 ? Few(frame.StreamerCount, MinStreamers, pixels, StreamerMinPixels, StreamerFullPixels) : 0;
             craft.Sparks = frame.SparkRate > 0f && frame.SparkBrightness > 0f && _sliceView == 0 ? Few(frame.SparkCount, 1, pixels, SparkMinPixels, SparkFullPixels) : 0;
@@ -264,7 +286,7 @@ internal sealed unsafe partial class PlasmaRenderer
                 Hot = new Vector4(frame.ShockRadiance, boost),
                 Cool = new Vector4(frame.WakeRadiance, glare),
             };
-            craft.Push = new DrawPush { Craft = _frameIndex * MaxDraws + (uint)_written, Pixel = new Vector2(1f / width, 1f / height) };
+            craft.Push = new DrawPush { Craft = _frameIndex * MaxDraws + (uint)_written, Layer = pixels >= PlumeApartPixels ? StrandLayer : 0, Pixel = new Vector2(1f / width, 1f / height) };
             _written++;
             _view.Add(craft);
         }
@@ -276,16 +298,16 @@ internal sealed unsafe partial class PlasmaRenderer
         return Math.Clamp((int)(count * Math.Min(pixels / all, 1f)), Math.Min(least, count), count);
     }
 
-    /// <summary>The half-resolution pixels that a box of cells can cover.</summary>
+    /// <summary>The half-resolution pixels that a box of cells can cover: from near to far both ways across.</summary>
     /// <returns>False when it is out of sight.</returns>
-    private static bool Cover(in float4x4 m, float across, float from, float to, int width, int height, ref ViewCraft craft)
+    private static bool Cover(in float4x4 m, float near, float far, float from, float to, int width, int height, ref ViewCraft craft)
     {
         (craft.Left, craft.Top, craft.Right, craft.Bottom) = (0, 0, (width + 1) / 2, (height + 1) / 2);
         (float left, float top, float right, float bottom) = (float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
         int behind = 0;
         for (int i = 0; i < 8; i++)
         {
-            float px = (i & 1) * across, py = ((i >> 1) & 1) * across, pz = i < 4 ? from : to;
+            float px = (i & 1) == 0 ? near : far, py = (i & 2) == 0 ? near : far, pz = i < 4 ? from : to;
             float w = m.X.W * px + m.Y.W * py + m.Z.W * pz + m.W.W;
             if (w < 1e-3f)
             {

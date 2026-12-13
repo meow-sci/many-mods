@@ -1,0 +1,2362 @@
+<?xml version='1.0' encoding='utf-8'?>
+<VehicleSaveData Id="booster-cluster" ActiveSequence="0">
+  <RootPartRef InstanceOf="CoreCommandA_Prefab_MediumCapsuleVariantA" LocalInstanceId="1" Stage="6">
+    <Transform>
+      <Position X="-0.7001" Y="0.1181" Z="-0.0171" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1146" />
+    <PartConnectorRef Index="1" ConnectedLocalInstanceId="360" />
+    <PartRef InstanceOf="CoreIVASpaceA_Prefab_MediumCapsuleA" LocalInstanceId="28" Stage="6">
+      <Transform>
+        <Position X="-0.7001" Y="0.1181" Z="-0.0171" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <SubPartRef InstanceOf="CoreIVASpaceA_Subpart_TempHatchesA" LocalInstanceId="31" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVASpaceA_Subpart_MediumCapsuleAWindowGlass" LocalInstanceId="32" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVASpaceA_Subpart_MediumCapsuleARayBlocker" LocalInstanceId="33" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVASpaceA_Subpart_MediumCapsuleA" LocalInstanceId="34" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ZiptieA" LocalInstanceId="35" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ZiptieA" LocalInstanceId="36" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ZiptieA" LocalInstanceId="37" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ZiptieA" LocalInstanceId="38" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ZiptieA" LocalInstanceId="39" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ZiptieA" LocalInstanceId="40" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ZiptieA" LocalInstanceId="41" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WrittenNoteE" LocalInstanceId="42" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WrittenNoteD" LocalInstanceId="43" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WrittenNoteC" LocalInstanceId="44" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WrittenNoteB" LocalInstanceId="45" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WrittenNoteA" LocalInstanceId="46" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleC" LocalInstanceId="47" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleC" LocalInstanceId="48" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleC" LocalInstanceId="49" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleC" LocalInstanceId="50" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleC" LocalInstanceId="51" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleC" LocalInstanceId="52" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleC" LocalInstanceId="53" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleB" LocalInstanceId="54" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleB" LocalInstanceId="55" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleB" LocalInstanceId="56" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleB" LocalInstanceId="57" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleA" LocalInstanceId="58" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_WiringBundleA" LocalInstanceId="59" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_UtilityBagA" LocalInstanceId="60" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ToothbrushA" LocalInstanceId="61" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ThrottleARightStick" LocalInstanceId="62" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ThrottleARightStick" LocalInstanceId="63" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ThrottleALeftStick" LocalInstanceId="64" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ThrottleALeftStick" LocalInstanceId="65" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ThrottleABase" LocalInstanceId="66" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ThrottleABase" LocalInstanceId="67" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeC" LocalInstanceId="68" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeC" LocalInstanceId="69" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeB" LocalInstanceId="70" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeB" LocalInstanceId="71" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeB" LocalInstanceId="72" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeB" LocalInstanceId="73" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeB" LocalInstanceId="74" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeB" LocalInstanceId="75" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeA" LocalInstanceId="76" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_TapeA" LocalInstanceId="77" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="78" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="79" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="80" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="81" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="82" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="83" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="84" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="85" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardC" LocalInstanceId="86" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardB" LocalInstanceId="87" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardB" LocalInstanceId="88" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardA" LocalInstanceId="89" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_SwitchGuardA" LocalInstanceId="90" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="91" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="92" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="93" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="94" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="95" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="96" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="97" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="98" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="99" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="100" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="101" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="102" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="103" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="104" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="105" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="106" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="107" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="108" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="109" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="110" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="111" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="112" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="113" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="114" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="115" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="116" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="117" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="118" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="119" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="120" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="121" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="122" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="123" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="124" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="125" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="126" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="127" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="128" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="129" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="130" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="131" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="132" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="133" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="134" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="135" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="136" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="137" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="138" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="139" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="140" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="141" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="142" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="143" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="144" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="145" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewB" LocalInstanceId="146" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="147" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="148" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="149" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="150" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="151" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="152" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="153" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="154" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="155" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="156" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="157" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="158" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="159" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="160" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="161" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="162" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="163" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="164" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="165" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="166" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="167" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="168" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="169" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="170" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="171" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="172" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="173" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="174" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="175" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="176" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="177" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="178" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="179" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ScrewA" LocalInstanceId="180" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoH" LocalInstanceId="181" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoG" LocalInstanceId="182" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoF" LocalInstanceId="183" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoE" LocalInstanceId="184" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoD" LocalInstanceId="185" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoC" LocalInstanceId="186" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoB" LocalInstanceId="187" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_PhotoA" LocalInstanceId="188" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_MergedLightA" LocalInstanceId="189" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_JoystickA" LocalInstanceId="190" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_JoystickA" LocalInstanceId="191" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_InternalLeverABase" LocalInstanceId="192" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_InternalLeverABase" LocalInstanceId="193" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_InternalLeverA" LocalInstanceId="194" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_InternalLeverA" LocalInstanceId="195" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeACap" LocalInstanceId="196" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeACap" LocalInstanceId="197" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeACap" LocalInstanceId="198" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeACap" LocalInstanceId="199" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeAAxle" LocalInstanceId="200" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeA" LocalInstanceId="201" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeA" LocalInstanceId="202" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeA" LocalInstanceId="203" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeA" LocalInstanceId="204" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeA" LocalInstanceId="205" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_HingeA" LocalInstanceId="206" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="207" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="208" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="209" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="210" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="211" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="212" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="213" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="214" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="215" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="216" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="217" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="218" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="219" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="220" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="221" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="222" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="223" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="224" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="225" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="226" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="227" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="228" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="229" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="230" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="231" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="232" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="233" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="234" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="235" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="236" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="237" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="238" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="239" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="240" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="241" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="242" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="243" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="244" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="245" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="246" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="247" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="248" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="249" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAJoinA" LocalInstanceId="250" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateG" LocalInstanceId="251" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateG" LocalInstanceId="252" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateE" LocalInstanceId="253" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateE" LocalInstanceId="254" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateE" LocalInstanceId="255" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateE" LocalInstanceId="256" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateE" LocalInstanceId="257" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateE" LocalInstanceId="258" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="259" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="260" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="261" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="262" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="263" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="264" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="265" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateD" LocalInstanceId="266" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateC" LocalInstanceId="267" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateC" LocalInstanceId="268" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateB" LocalInstanceId="269" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateB" LocalInstanceId="270" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateA" LocalInstanceId="271" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateA" LocalInstanceId="272" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateA" LocalInstanceId="273" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateA" LocalInstanceId="274" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorAGrateA" LocalInstanceId="275" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="276" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="277" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="278" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="279" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="280" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="281" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="282" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="283" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="284" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="285" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_FloorACubeA" LocalInstanceId="286" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DialBBase" LocalInstanceId="287" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DialB" LocalInstanceId="288" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DialABase" LocalInstanceId="289" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DialA" LocalInstanceId="290" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DeanSardineB" LocalInstanceId="291" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DeanSardineB" LocalInstanceId="292" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DeanSardineA" LocalInstanceId="293" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_DeanSardineA" LocalInstanceId="294" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleRunnersA" LocalInstanceId="295" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelF" LocalInstanceId="296" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelE" LocalInstanceId="297" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelD" LocalInstanceId="298" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelC" LocalInstanceId="299" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelC" LocalInstanceId="300" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelB" LocalInstanceId="301" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelB" LocalInstanceId="302" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelA" LocalInstanceId="303" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ConsoleAPanelA" LocalInstanceId="304" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairAHeadrest" LocalInstanceId="305" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairAHeadrest" LocalInstanceId="306" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairAEjectionRunners" LocalInstanceId="307" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairAEjectionRunners" LocalInstanceId="308" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairABase" LocalInstanceId="309" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairABase" LocalInstanceId="310" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairA" LocalInstanceId="311" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_ChairA" LocalInstanceId="312" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_CentralConsoleA" LocalInstanceId="313" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_CableHolderA" LocalInstanceId="314" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_CableHolderA" LocalInstanceId="315" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_CableHolderA" LocalInstanceId="316" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_CableHolderA" LocalInstanceId="317" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_CableHolderA" LocalInstanceId="318" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_CableHolderA" LocalInstanceId="319" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="320" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="321" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="322" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="323" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="324" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="325" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="326" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="327" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="328" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="329" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="330" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="331" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="332" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="333" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="334" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="335" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="336" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="337" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="338" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="339" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="340" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="341" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="342" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="343" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="344" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="345" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="346" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="347" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="348" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="349" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="350" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="351" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="352" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="353" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="354" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltB" LocalInstanceId="355" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltA" LocalInstanceId="356" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltA" LocalInstanceId="357" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltA" LocalInstanceId="358" Stage="6" />
+      <SubPartRef InstanceOf="CoreIVAPropA_Subpart_BoltA" LocalInstanceId="359" Stage="6" />
+      <IVASeatData InstanceOf="CoreIVASpaceA_Prefab_MediumCapsuleA_SeatA" LocalInstanceId="29" AssignedKittenName="Polaris" />
+      <IVASeatData InstanceOf="CoreIVASpaceA_Prefab_MediumCapsuleA_SeatB" LocalInstanceId="30" AssignedKittenName="Dawood" />
+    </PartRef>
+    <PartRef InstanceOf="CoreServiceModuleA_Prefab_SetA2DoubleA" LocalInstanceId="360" Stage="0" SequenceOrder="5">
+      <Transform>
+        <Position X="-2.581" Y="0.1181" Z="-0.0171" />
+        <Rotation X="1.5708" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <PartConnectorRef Index="1" ConnectedLocalInstanceId="410" />
+      <PartConnectorRef Index="3" ConnectedLocalInstanceId="1118" />
+      <PartConnectorRef Index="4" ConnectedLocalInstanceId="1132" />
+      <PartConnectorRef Index="6" ConnectedLocalInstanceId="1062" />
+      <PartConnectorRef Index="8" ConnectedLocalInstanceId="1076" />
+      <PartConnectorRef Index="10" ConnectedLocalInstanceId="1090" />
+      <PartConnectorRef Index="12" ConnectedLocalInstanceId="1104" />
+      <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W3HA" LocalInstanceId="410" Stage="0">
+        <Transform>
+          <Position X="-5.0376" Y="0.1181" Z="-0.0171" />
+          <Rotation X="-3.1416" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="360" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="504" />
+        <PartConnectorRef Index="2" ConnectedLocalInstanceId="415" />
+        <PartRef InstanceOf="CorePropulsionA_Prefab_EngineA5" LocalInstanceId="415" Stage="0" SequenceOrder="1">
+          <Transform>
+            <Position X="-7.7891" Y="0.1181" Z="-0.0171" />
+            <Rotation X="0" Y="0" Z="0" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineA2WBase" LocalInstanceId="417" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="418" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="419" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="420" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="421" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="422" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="423" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="424" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="425" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineALargeVacAssembly" LocalInstanceId="426" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAVernierFrameA" LocalInstanceId="427" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAVernierNozzle" LocalInstanceId="428" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAVernierNozzle" LocalInstanceId="429" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAVernierNozzle" LocalInstanceId="430" Stage="0" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAVernierNozzle" LocalInstanceId="431" Stage="0" SequenceOrder="1" />
+          <EngineController InstanceOf="LR91-AJ-3" LocalInstanceId="416" ActiveInStage="false" Sequence="4" />
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSSmallOneHornV1A" LocalInstanceId="432" Stage="0">
+          <Transform>
+            <Position X="-4.2331" Y="-0.3012" Z="-1.582" />
+            <Rotation X="0" Y="0.2618" Z="1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SymmetryRef>
+            <Layer BaseLocalInstanceId="410" Order="2">
+              <PartRef>432</PartRef>
+              <PartRef>437</PartRef>
+            </Layer>
+          </SymmetryRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterSmallA" LocalInstanceId="433" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="434" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverSmallA" LocalInstanceId="435" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseSmallA" LocalInstanceId="436" Stage="0" />
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSSmallOneHornV1A" LocalInstanceId="437" Stage="0">
+          <Transform>
+            <Position X="-4.2331" Y="0.5374" Z="1.5478" />
+            <Rotation X="3.1416" Y="-0.2618" Z="-1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterSmallA" LocalInstanceId="438" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="439" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverSmallA" LocalInstanceId="440" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseSmallA" LocalInstanceId="441" Stage="0" />
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSSmallOneHornV1A" LocalInstanceId="442" Stage="0">
+          <Transform>
+            <Position X="-4.2421" Y="0.5371" Z="-1.581" />
+            <Rotation X="0" Y="0.2618" Z="-1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SymmetryRef>
+            <Layer BaseLocalInstanceId="410" Order="2">
+              <PartRef>442</PartRef>
+              <PartRef>447</PartRef>
+            </Layer>
+          </SymmetryRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterSmallA" LocalInstanceId="443" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="444" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverSmallA" LocalInstanceId="445" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseSmallA" LocalInstanceId="446" Stage="0" />
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSSmallOneHornV1A" LocalInstanceId="447" Stage="0">
+          <Transform>
+            <Position X="-4.2421" Y="-0.3009" Z="1.5468" />
+            <Rotation X="-3.1416" Y="-0.2618" Z="1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterSmallA" LocalInstanceId="448" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="449" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverSmallA" LocalInstanceId="450" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseSmallA" LocalInstanceId="451" Stage="0" />
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSMediumFourHornV2A" LocalInstanceId="452" Stage="0">
+          <Transform>
+            <Position X="-4.2267" Y="0.1181" Z="-1.5719" />
+            <Rotation X="0" Y="0" Z="-1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SymmetryRef>
+            <Layer BaseLocalInstanceId="410" Order="4">
+              <PartRef>452</PartRef>
+              <PartRef>465</PartRef>
+              <PartRef>478</PartRef>
+              <PartRef>491</PartRef>
+            </Layer>
+          </SymmetryRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLowProfileA" LocalInstanceId="453" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileB" LocalInstanceId="454" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="455" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="456" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="457" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="458" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="459" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="460" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="461" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="462" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="463" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="464" ActiveInStage="true" />
+          </SubPartRef>
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSMediumFourHornV2A" LocalInstanceId="465" Stage="0">
+          <Transform>
+            <Position X="-4.2267" Y="1.6729" Z="-0.0171" />
+            <Rotation X="0" Y="1.5708" Z="-1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLowProfileA" LocalInstanceId="466" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileB" LocalInstanceId="467" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="468" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="469" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="470" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="471" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="472" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="473" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="474" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="475" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="476" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="477" ActiveInStage="true" />
+          </SubPartRef>
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSMediumFourHornV2A" LocalInstanceId="478" Stage="0">
+          <Transform>
+            <Position X="-4.2267" Y="0.1181" Z="1.5377" />
+            <Rotation X="-3.1416" Y="0" Z="1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLowProfileA" LocalInstanceId="479" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileB" LocalInstanceId="480" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="481" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="482" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="483" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="484" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="485" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="486" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="487" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="488" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="489" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="490" ActiveInStage="true" />
+          </SubPartRef>
+        </PartRef>
+        <PartRef InstanceOf="CorePropulsionB_Prefab_RCSMediumFourHornV2A" LocalInstanceId="491" Stage="0">
+          <Transform>
+            <Position X="-4.2267" Y="-1.4367" Z="-0.0171" />
+            <Rotation X="0" Y="-1.5708" Z="-1.5708" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="410" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLowProfileA" LocalInstanceId="492" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileB" LocalInstanceId="493" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="494" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLowProfileC" LocalInstanceId="495" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="496" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="497" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="498" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="499" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="500" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="501" ActiveInStage="true" />
+          </SubPartRef>
+          <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="502" Stage="0">
+            <ThrusterController InstanceOf="RD-4" LocalInstanceId="503" ActiveInStage="true" />
+          </SubPartRef>
+        </PartRef>
+        <PartRef InstanceOf="CoreFairingA_Prefab_Interstage3W3HB" LocalInstanceId="504" Stage="1" SequenceOrder="1">
+          <Transform>
+            <Position X="-8.0376" Y="0.1181" Z="-0.0171" />
+            <Rotation X="0" Y="0" Z="0" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="508" />
+          <PartConnectorRef Index="1" ConnectedLocalInstanceId="410" />
+          <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W3HB" LocalInstanceId="508" Stage="1">
+            <Transform>
+              <Position X="-11.0376" Y="0.1181" Z="-0.0171" />
+              <Rotation X="0" Y="0" Z="0" />
+              <Scale X="1" Y="1" Z="1" />
+            </Transform>
+            <PartConnectorRef Index="0" ConnectedLocalInstanceId="504" />
+            <PartConnectorRef Index="1" ConnectedLocalInstanceId="513" />
+            <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W6HC" LocalInstanceId="513" Stage="1">
+              <Transform>
+                <Position X="-15.5376" Y="0.1181" Z="-0.0171" />
+                <Rotation X="-3.1416" Y="0" Z="0" />
+                <Scale X="1" Y="1" Z="1" />
+              </Transform>
+              <PartConnectorRef Index="0" ConnectedLocalInstanceId="508" />
+              <PartConnectorRef Index="2" ConnectedLocalInstanceId="532" />
+              <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="520" Stage="1">
+                <Transform>
+                  <Position X="-18.7023" Y="-0.7915" Z="0.5082" />
+                  <Rotation X="1.8625" Y="-1.0434" Z="1.5708" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <SymmetryRef>
+                  <Layer BaseLocalInstanceId="513" Order="4">
+                    <PartRef>520</PartRef>
+                    <PartRef>523</PartRef>
+                    <PartRef>526</PartRef>
+                    <PartRef>529</PartRef>
+                  </Layer>
+                </SymmetryRef>
+                <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="522" Stage="1" />
+                <TankData InstanceOf="Tank1" LocalInstanceId="521">
+                  <RoleAffinity>Thruster</RoleAffinity>
+                  <Mole SubstancePhaseId="MMH(l)">
+                    <Mass Kg="82.5749" />
+                    <MassFraction Value="0.3846" />
+                  </Mole>
+                  <Mole SubstancePhaseId="N2O4(l)">
+                    <Mass Kg="132.1285" />
+                    <MassFraction Value="0.6154" />
+                  </Mole>
+                </TankData>
+              </PartRef>
+              <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="523" Stage="1">
+                <Transform>
+                  <Position X="-18.7023" Y="-0.4072" Z="-0.9267" />
+                  <Rotation X="-1.2791" Y="-0.5274" Z="-1.5708" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="525" Stage="1" />
+                <TankData InstanceOf="Tank1" LocalInstanceId="524">
+                  <RoleAffinity>Thruster</RoleAffinity>
+                  <Mole SubstancePhaseId="MMH(l)">
+                    <Mass Kg="82.5749" />
+                    <MassFraction Value="0.3846" />
+                  </Mole>
+                  <Mole SubstancePhaseId="N2O4(l)">
+                    <Mass Kg="132.1285" />
+                    <MassFraction Value="0.6154" />
+                  </Mole>
+                </TankData>
+              </PartRef>
+              <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="526" Stage="1">
+                <Transform>
+                  <Position X="-18.7024" Y="1.0277" Z="-0.5424" />
+                  <Rotation X="-1.2791" Y="1.0434" Z="-1.5708" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="528" Stage="1" />
+                <TankData InstanceOf="Tank1" LocalInstanceId="527">
+                  <RoleAffinity>Thruster</RoleAffinity>
+                  <Mole SubstancePhaseId="MMH(l)">
+                    <Mass Kg="82.5749" />
+                    <MassFraction Value="0.3846" />
+                  </Mole>
+                  <Mole SubstancePhaseId="N2O4(l)">
+                    <Mass Kg="132.1285" />
+                    <MassFraction Value="0.6154" />
+                  </Mole>
+                </TankData>
+              </PartRef>
+              <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="529" Stage="1">
+                <Transform>
+                  <Position X="-18.7024" Y="0.6434" Z="0.8925" />
+                  <Rotation X="1.8625" Y="0.5274" Z="1.5708" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="531" Stage="1" />
+                <TankData InstanceOf="Tank1" LocalInstanceId="530">
+                  <RoleAffinity>Thruster</RoleAffinity>
+                  <Mole SubstancePhaseId="MMH(l)">
+                    <Mass Kg="82.5749" />
+                    <MassFraction Value="0.3846" />
+                  </Mole>
+                  <Mole SubstancePhaseId="N2O4(l)">
+                    <Mass Kg="132.1285" />
+                    <MassFraction Value="0.6154" />
+                  </Mole>
+                </TankData>
+              </PartRef>
+              <PartRef InstanceOf="CorePropulsionA_Prefab_EngineA2" LocalInstanceId="532" Stage="1" SequenceOrder="6">
+                <Transform>
+                  <Position X="-19.4629" Y="0.1181" Z="-0.0171" />
+                  <Rotation X="0" Y="0" Z="0" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineA1WBase" LocalInstanceId="534" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="535" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="536" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="537" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="538" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="539" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="540" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="541" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="542" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAMedBoostAssembly" LocalInstanceId="543" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpFrame" LocalInstanceId="544" Stage="1" SequenceOrder="6" />
+                <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpNozzle" LocalInstanceId="545" Stage="1" SequenceOrder="6" />
+                <EngineController InstanceOf="LR91-AJ-3" LocalInstanceId="533" ActiveInStage="true" Sequence="1" />
+              </PartRef>
+              <PartRef InstanceOf="CoreStructuralA_Prefab_RadialDecouplerLargeA" LocalInstanceId="546" Stage="1" SequenceGroup="5" SequenceOrder="1">
+                <Transform>
+                  <Position X="-14.3289" Y="1.9699" Z="-0.5133" />
+                  <Rotation X="1.309" Y="0" Z="0" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <PartConnectorRef Index="1" ConnectedLocalInstanceId="615" />
+                <SymmetryRef>
+                  <Layer BaseLocalInstanceId="513" Order="4">
+                    <PartRef>546</PartRef>
+                    <PartRef>675</PartRef>
+                    <PartRef>804</PartRef>
+                    <PartRef>933</PartRef>
+                  </Layer>
+                </SymmetryRef>
+                <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W6HC" LocalInstanceId="615" Stage="2">
+                  <Transform>
+                    <Position X="-14.3289" Y="3.8853" Z="-1.0265" />
+                    <Rotation X="1.309" Y="0" Z="0" />
+                    <Scale X="1" Y="1" Z="1" />
+                  </Transform>
+                  <PartConnectorRef Index="0" ConnectedLocalInstanceId="634" />
+                  <PartConnectorRef Index="2" ConnectedLocalInstanceId="648" />
+                  <SymmetryRef>
+                    <Layer BaseLocalInstanceId="513" Order="4">
+                      <PartRef>615</PartRef>
+                      <PartRef>744</PartRef>
+                      <PartRef>873</PartRef>
+                      <PartRef>1002</PartRef>
+                    </Layer>
+                  </SymmetryRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="622" Stage="2">
+                    <Transform>
+                      <Position X="-17.5661" Y="4.8819" Z="-1.3081" />
+                      <Rotation X="-1.2791" Y="1.309" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="615" />
+                    <SymmetryRef>
+                      <Layer BaseLocalInstanceId="513" Order="4">
+                        <PartRef>622</PartRef>
+                        <PartRef>751</PartRef>
+                        <PartRef>880</PartRef>
+                        <PartRef>1009</PartRef>
+                      </Layer>
+                    </SymmetryRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="624" Stage="2" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="623">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="625" Stage="2">
+                    <Transform>
+                      <Position X="-17.5661" Y="4.1671" Z="-0.0302" />
+                      <Rotation X="1.8625" Y="0.2618" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="615" />
+                    <SymmetryRef>
+                      <Layer BaseLocalInstanceId="513" Order="4">
+                        <PartRef>625</PartRef>
+                        <PartRef>754</PartRef>
+                        <PartRef>883</PartRef>
+                        <PartRef>1012</PartRef>
+                      </Layer>
+                    </SymmetryRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="627" Stage="2" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="626">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="628" Stage="2">
+                    <Transform>
+                      <Position X="-17.5661" Y="2.8891" Z="-0.745" />
+                      <Rotation X="1.8625" Y="-1.309" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="615" />
+                    <SymmetryRef>
+                      <Layer BaseLocalInstanceId="513" Order="4">
+                        <PartRef>628</PartRef>
+                        <PartRef>757</PartRef>
+                        <PartRef>886</PartRef>
+                        <PartRef>1015</PartRef>
+                      </Layer>
+                    </SymmetryRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="630" Stage="2" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="629">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="631" Stage="2">
+                    <Transform>
+                      <Position X="-17.5661" Y="3.6041" Z="-2.0229" />
+                      <Rotation X="-1.2791" Y="-0.2618" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="615" />
+                    <SymmetryRef>
+                      <Layer BaseLocalInstanceId="513" Order="4">
+                        <PartRef>631</PartRef>
+                        <PartRef>760</PartRef>
+                        <PartRef>889</PartRef>
+                        <PartRef>1018</PartRef>
+                      </Layer>
+                    </SymmetryRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="633" Stage="2" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="632">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W3HA" LocalInstanceId="634" Stage="2">
+                    <Transform>
+                      <Position X="-9.8289" Y="3.8854" Z="-1.0265" />
+                      <Rotation X="-1.8326" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="639" />
+                    <PartConnectorRef Index="1" ConnectedLocalInstanceId="615" />
+                    <SymmetryRef>
+                      <Layer BaseLocalInstanceId="513" Order="4">
+                        <PartRef>634</PartRef>
+                        <PartRef>763</PartRef>
+                        <PartRef>892</PartRef>
+                        <PartRef>1021</PartRef>
+                      </Layer>
+                    </SymmetryRef>
+                    <PartRef InstanceOf="CoreFairingA_Prefab_InterstageBridgeHollow3W2WA" LocalInstanceId="639" Stage="2" SequenceGroup="4" SequenceOrder="6">
+                      <Transform>
+                        <Position X="-7.4306" Y="3.8854" Z="-1.0265" />
+                        <Rotation X="-1.8326" Y="0" Z="0" />
+                        <Scale X="1" Y="1" Z="1" />
+                      </Transform>
+                      <PartConnectorRef Index="0" ConnectedLocalInstanceId="643" />
+                      <PartConnectorRef Index="1" ConnectedLocalInstanceId="634" />
+                      <SymmetryRef>
+                        <Layer BaseLocalInstanceId="513" Order="4">
+                          <PartRef>639</PartRef>
+                          <PartRef>768</PartRef>
+                          <PartRef>897</PartRef>
+                          <PartRef>1026</PartRef>
+                        </Layer>
+                      </SymmetryRef>
+                      <PartRef InstanceOf="CoreFairingA_Prefab_Nosecone2WBluntA" LocalInstanceId="643" Stage="7">
+                        <Transform>
+                          <Position X="-6.0885" Y="3.8855" Z="-1.0265" />
+                          <Rotation X="-1.8326" Y="0" Z="0" />
+                          <Scale X="1" Y="1" Z="1" />
+                        </Transform>
+                        <PartConnectorRef Index="0" ConnectedLocalInstanceId="639" />
+                        <SymmetryRef>
+                          <Layer BaseLocalInstanceId="513" Order="4">
+                            <PartRef>643</PartRef>
+                            <PartRef>772</PartRef>
+                            <PartRef>901</PartRef>
+                            <PartRef>1030</PartRef>
+                          </Layer>
+                        </SymmetryRef>
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBlunt2MSkinA" LocalInstanceId="645" Stage="7" />
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBase2MSkinA" LocalInstanceId="646" Stage="7" />
+                        <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WA" LocalInstanceId="647" Stage="7" />
+                        <TankData InstanceOf="Tank" LocalInstanceId="644">
+                          <RoleAffinity>Engine</RoleAffinity>
+                        </TankData>
+                      </PartRef>
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_BridgeStructure3W2WA" LocalInstanceId="641" Stage="2" SequenceGroup="4" SequenceOrder="6" />
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_Bridge3W2WA" LocalInstanceId="642" Stage="2" SequenceGroup="4" SequenceOrder="6" />
+                      <DecouplerData InstanceOf="Decoupler" LocalInstanceId="640" Enabled="false" Sequence="7" />
+                    </PartRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="636" Stage="2" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W3HA" LocalInstanceId="637" Stage="2" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="638" Stage="2" />
+                    <TankData InstanceOf="Tank" LocalInstanceId="635">
+                      <RoleAffinity>Engine</RoleAffinity>
+                      <Mole SubstancePhaseId="H2(l)">
+                        <Mass Kg="4292.4761" />
+                        <MassFraction Value="0.1578" />
+                      </Mole>
+                      <Mole SubstancePhaseId="O2(l)">
+                        <Mass Kg="22902.9258" />
+                        <MassFraction Value="0.8422" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionA_Prefab_EngineA3" LocalInstanceId="648" Stage="2" SequenceGroup="3" SequenceOrder="8">
+                    <Transform>
+                      <Position X="-18.2542" Y="3.8853" Z="-1.0265" />
+                      <Rotation X="-1.8326" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="615" />
+                    <SymmetryRef>
+                      <Layer BaseLocalInstanceId="513" Order="4">
+                        <PartRef>648</PartRef>
+                        <PartRef>777</PartRef>
+                        <PartRef>906</PartRef>
+                        <PartRef>1035</PartRef>
+                      </Layer>
+                    </SymmetryRef>
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineA1WBase" LocalInstanceId="650" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="651" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="652" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="653" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="654" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="655" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="656" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="657" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="658" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineALargeVacAssembly" LocalInstanceId="659" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpFrame" LocalInstanceId="660" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpNozzle" LocalInstanceId="661" Stage="2" SequenceGroup="3" SequenceOrder="8" />
+                    <EngineController InstanceOf="LR91-AJ-3" LocalInstanceId="649" ActiveInStage="true" Sequence="1" />
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionB_Prefab_RCSLargeFiveHornV1A" LocalInstanceId="662" Stage="2">
+                    <Transform>
+                      <Position X="-12.244" Y="5.6588" Z="-1.5018" />
+                      <Rotation X="1.309" Y="0.0005" Z="0.0019" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="615" />
+                    <SymmetryRef>
+                      <Layer BaseLocalInstanceId="513" Order="4">
+                        <PartRef>662</PartRef>
+                        <PartRef>791</PartRef>
+                        <PartRef>920</PartRef>
+                        <PartRef>1049</PartRef>
+                      </Layer>
+                    </SymmetryRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="663" Stage="2">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="664" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLargeA" LocalInstanceId="665" Stage="2" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLargeA" LocalInstanceId="666" Stage="2" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="667" Stage="2">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="668" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="669" Stage="2">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="670" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="671" Stage="2">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="672" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="673" Stage="2">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="674" ActiveInStage="true" />
+                    </SubPartRef>
+                  </PartRef>
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W6HC" LocalInstanceId="617" Stage="2" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="618" Stage="2" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="619" Stage="2" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="620" Stage="2" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="621" Stage="2" />
+                  <TankData InstanceOf="Tank" LocalInstanceId="616">
+                    <RoleAffinity>Engine</RoleAffinity>
+                    <Mole SubstancePhaseId="H2(l)">
+                      <Mass Kg="6964.5181" />
+                      <MassFraction Value="0.1578" />
+                    </Mole>
+                    <Mole SubstancePhaseId="O2(l)">
+                      <Mass Kg="37159.8633" />
+                      <MassFraction Value="0.8422" />
+                    </Mole>
+                  </TankData>
+                </PartRef>
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="548" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="549" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="550" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="551" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="552" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="553" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="554" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="555" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="556" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="557" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="558" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="559" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="560" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="561" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="562" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="563" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="564" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="565" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="566" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="567" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="568" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="569" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="570" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootC" LocalInstanceId="571" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="572" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="573" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="574" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="575" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="576" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="577" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="578" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="579" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="580" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="581" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="582" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="583" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="584" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="585" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="586" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="587" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="588" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="589" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="590" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="591" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="592" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="593" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="594" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="595" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="596" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="597" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="598" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="599" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="600" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="601" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="602" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="603" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="604" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="605" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="606" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="607" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="608" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="609" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="610" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="611" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="612" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="613" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="614" Stage="1" SequenceGroup="5" SequenceOrder="1" />
+                <DecouplerData InstanceOf="Decoupler" LocalInstanceId="547" Sequence="2" />
+              </PartRef>
+              <PartRef InstanceOf="CoreStructuralA_Prefab_RadialDecouplerLargeA" LocalInstanceId="675" Stage="1" SequenceGroup="5" SequenceOrder="2">
+                <Transform>
+                  <Position X="-14.3289" Y="0.6143" Z="1.8347" />
+                  <Rotation X="2.8798" Y="0" Z="0" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <PartConnectorRef Index="1" ConnectedLocalInstanceId="744" />
+                <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W6HC" LocalInstanceId="744" Stage="3">
+                  <Transform>
+                    <Position X="-14.3289" Y="1.1275" Z="3.7501" />
+                    <Rotation X="2.8798" Y="0" Z="0" />
+                    <Scale X="1" Y="1" Z="1" />
+                  </Transform>
+                  <PartConnectorRef Index="0" ConnectedLocalInstanceId="763" />
+                  <PartConnectorRef Index="2" ConnectedLocalInstanceId="777" />
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="751" Stage="3">
+                    <Transform>
+                      <Position X="-17.5661" Y="1.4091" Z="4.7467" />
+                      <Rotation X="1.8625" Y="0.2618" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="744" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="753" Stage="3" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="752">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="754" Stage="3">
+                    <Transform>
+                      <Position X="-17.5661" Y="0.1312" Z="4.0319" />
+                      <Rotation X="1.8625" Y="-1.309" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="744" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="756" Stage="3" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="755">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="757" Stage="3">
+                    <Transform>
+                      <Position X="-17.5661" Y="0.846" Z="2.7539" />
+                      <Rotation X="-1.2791" Y="-0.2618" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="744" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="759" Stage="3" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="758">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="760" Stage="3">
+                    <Transform>
+                      <Position X="-17.5661" Y="2.1239" Z="3.4689" />
+                      <Rotation X="-1.2791" Y="1.309" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="744" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="762" Stage="3" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="761">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W3HA" LocalInstanceId="763" Stage="3">
+                    <Transform>
+                      <Position X="-9.8289" Y="1.1275" Z="3.7502" />
+                      <Rotation X="-0.2618" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="768" />
+                    <PartConnectorRef Index="1" ConnectedLocalInstanceId="744" />
+                    <PartRef InstanceOf="CoreFairingA_Prefab_InterstageBridgeHollow3W2WA" LocalInstanceId="768" Stage="3" SequenceGroup="4" SequenceOrder="6">
+                      <Transform>
+                        <Position X="-7.4306" Y="1.1275" Z="3.7502" />
+                        <Rotation X="-0.2618" Y="0" Z="0" />
+                        <Scale X="1" Y="1" Z="1" />
+                      </Transform>
+                      <PartConnectorRef Index="0" ConnectedLocalInstanceId="772" />
+                      <PartConnectorRef Index="1" ConnectedLocalInstanceId="763" />
+                      <PartRef InstanceOf="CoreFairingA_Prefab_Nosecone2WBluntA" LocalInstanceId="772" Stage="8">
+                        <Transform>
+                          <Position X="-6.0885" Y="1.1275" Z="3.7503" />
+                          <Rotation X="-0.2618" Y="0" Z="0" />
+                          <Scale X="1" Y="1" Z="1" />
+                        </Transform>
+                        <PartConnectorRef Index="0" ConnectedLocalInstanceId="768" />
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBlunt2MSkinA" LocalInstanceId="774" Stage="8" />
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBase2MSkinA" LocalInstanceId="775" Stage="8" />
+                        <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WA" LocalInstanceId="776" Stage="8" />
+                        <TankData InstanceOf="Tank" LocalInstanceId="773">
+                          <RoleAffinity>Engine</RoleAffinity>
+                        </TankData>
+                      </PartRef>
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_BridgeStructure3W2WA" LocalInstanceId="770" Stage="3" SequenceGroup="4" SequenceOrder="6" />
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_Bridge3W2WA" LocalInstanceId="771" Stage="3" SequenceGroup="4" SequenceOrder="6" />
+                      <DecouplerData InstanceOf="Decoupler" LocalInstanceId="769" Enabled="false" Sequence="7" />
+                    </PartRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="765" Stage="3" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W3HA" LocalInstanceId="766" Stage="3" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="767" Stage="3" />
+                    <TankData InstanceOf="Tank" LocalInstanceId="764">
+                      <RoleAffinity>Engine</RoleAffinity>
+                      <Mole SubstancePhaseId="H2(l)">
+                        <Mass Kg="4292.4761" />
+                        <MassFraction Value="0.1578" />
+                      </Mole>
+                      <Mole SubstancePhaseId="O2(l)">
+                        <Mass Kg="22902.9258" />
+                        <MassFraction Value="0.8422" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionA_Prefab_EngineA3" LocalInstanceId="777" Stage="3" SequenceGroup="3" SequenceOrder="9">
+                    <Transform>
+                      <Position X="-18.2542" Y="1.1275" Z="3.7501" />
+                      <Rotation X="-0.2618" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="744" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineA1WBase" LocalInstanceId="779" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="780" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="781" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="782" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="783" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="784" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="785" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="786" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="787" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineALargeVacAssembly" LocalInstanceId="788" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpFrame" LocalInstanceId="789" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpNozzle" LocalInstanceId="790" Stage="3" SequenceGroup="3" SequenceOrder="9" />
+                    <EngineController InstanceOf="LR91-AJ-3" LocalInstanceId="778" ActiveInStage="true" Sequence="1" />
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionB_Prefab_RCSLargeFiveHornV1A" LocalInstanceId="791" Stage="3">
+                    <Transform>
+                      <Position X="-12.244" Y="1.6028" Z="5.5236" />
+                      <Rotation X="2.8798" Y="-0.0019" Z="0.0005" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="744" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="792" Stage="3">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="793" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLargeA" LocalInstanceId="794" Stage="3" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLargeA" LocalInstanceId="795" Stage="3" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="796" Stage="3">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="797" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="798" Stage="3">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="799" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="800" Stage="3">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="801" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="802" Stage="3">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="803" ActiveInStage="true" />
+                    </SubPartRef>
+                  </PartRef>
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W6HC" LocalInstanceId="746" Stage="3" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="747" Stage="3" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="748" Stage="3" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="749" Stage="3" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="750" Stage="3" />
+                  <TankData InstanceOf="Tank" LocalInstanceId="745">
+                    <RoleAffinity>Engine</RoleAffinity>
+                    <Mole SubstancePhaseId="H2(l)">
+                      <Mass Kg="6964.5181" />
+                      <MassFraction Value="0.1578" />
+                    </Mole>
+                    <Mole SubstancePhaseId="O2(l)">
+                      <Mass Kg="37159.8633" />
+                      <MassFraction Value="0.8422" />
+                    </Mole>
+                  </TankData>
+                </PartRef>
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="677" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="678" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="679" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="680" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="681" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="682" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="683" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="684" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="685" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="686" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="687" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="688" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="689" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="690" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="691" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="692" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="693" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="694" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="695" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="696" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="697" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="698" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="699" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootC" LocalInstanceId="700" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="701" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="702" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="703" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="704" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="705" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="706" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="707" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="708" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="709" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="710" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="711" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="712" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="713" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="714" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="715" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="716" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="717" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="718" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="719" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="720" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="721" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="722" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="723" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="724" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="725" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="726" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="727" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="728" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="729" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="730" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="731" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="732" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="733" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="734" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="735" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="736" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="737" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="738" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="739" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="740" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="741" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="742" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="743" Stage="1" SequenceGroup="5" SequenceOrder="2" />
+                <DecouplerData InstanceOf="Decoupler" LocalInstanceId="676" Sequence="2" />
+              </PartRef>
+              <PartRef InstanceOf="CoreStructuralA_Prefab_RadialDecouplerLargeA" LocalInstanceId="804" Stage="1" SequenceGroup="5" SequenceOrder="3">
+                <Transform>
+                  <Position X="-14.3289" Y="-1.7337" Z="0.4791" />
+                  <Rotation X="-1.8326" Y="0" Z="0" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <PartConnectorRef Index="1" ConnectedLocalInstanceId="873" />
+                <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W6HC" LocalInstanceId="873" Stage="4">
+                  <Transform>
+                    <Position X="-14.3289" Y="-3.6491" Z="0.9923" />
+                    <Rotation X="-1.8326" Y="0" Z="0" />
+                    <Scale X="1" Y="1" Z="1" />
+                  </Transform>
+                  <PartConnectorRef Index="0" ConnectedLocalInstanceId="892" />
+                  <PartConnectorRef Index="2" ConnectedLocalInstanceId="906" />
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="880" Stage="4">
+                    <Transform>
+                      <Position X="-17.5661" Y="-4.6457" Z="1.2739" />
+                      <Rotation X="1.8625" Y="-1.309" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="873" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="882" Stage="4" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="881">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="883" Stage="4">
+                    <Transform>
+                      <Position X="-17.5661" Y="-3.9309" Z="-0.004" />
+                      <Rotation X="-1.2791" Y="-0.2618" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="873" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="885" Stage="4" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="884">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="886" Stage="4">
+                    <Transform>
+                      <Position X="-17.5661" Y="-2.6529" Z="0.7108" />
+                      <Rotation X="-1.2791" Y="1.309" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="873" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="888" Stage="4" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="887">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="889" Stage="4">
+                    <Transform>
+                      <Position X="-17.5661" Y="-3.3679" Z="1.9887" />
+                      <Rotation X="1.8625" Y="0.2618" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="873" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="891" Stage="4" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="890">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W3HA" LocalInstanceId="892" Stage="4">
+                    <Transform>
+                      <Position X="-9.8289" Y="-3.6492" Z="0.9923" />
+                      <Rotation X="1.309" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="897" />
+                    <PartConnectorRef Index="1" ConnectedLocalInstanceId="873" />
+                    <PartRef InstanceOf="CoreFairingA_Prefab_InterstageBridgeHollow3W2WA" LocalInstanceId="897" Stage="4" SequenceGroup="4" SequenceOrder="6">
+                      <Transform>
+                        <Position X="-7.4306" Y="-3.6492" Z="0.9923" />
+                        <Rotation X="1.309" Y="0" Z="0" />
+                        <Scale X="1" Y="1" Z="1" />
+                      </Transform>
+                      <PartConnectorRef Index="0" ConnectedLocalInstanceId="901" />
+                      <PartConnectorRef Index="1" ConnectedLocalInstanceId="892" />
+                      <PartRef InstanceOf="CoreFairingA_Prefab_Nosecone2WBluntA" LocalInstanceId="901" Stage="9">
+                        <Transform>
+                          <Position X="-6.0885" Y="-3.6493" Z="0.9923" />
+                          <Rotation X="1.309" Y="0" Z="0" />
+                          <Scale X="1" Y="1" Z="1" />
+                        </Transform>
+                        <PartConnectorRef Index="0" ConnectedLocalInstanceId="897" />
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBlunt2MSkinA" LocalInstanceId="903" Stage="9" />
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBase2MSkinA" LocalInstanceId="904" Stage="9" />
+                        <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WA" LocalInstanceId="905" Stage="9" />
+                        <TankData InstanceOf="Tank" LocalInstanceId="902">
+                          <RoleAffinity>Engine</RoleAffinity>
+                        </TankData>
+                      </PartRef>
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_BridgeStructure3W2WA" LocalInstanceId="899" Stage="4" SequenceGroup="4" SequenceOrder="6" />
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_Bridge3W2WA" LocalInstanceId="900" Stage="4" SequenceGroup="4" SequenceOrder="6" />
+                      <DecouplerData InstanceOf="Decoupler" LocalInstanceId="898" Enabled="false" Sequence="7" />
+                    </PartRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="894" Stage="4" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W3HA" LocalInstanceId="895" Stage="4" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="896" Stage="4" />
+                    <TankData InstanceOf="Tank" LocalInstanceId="893">
+                      <RoleAffinity>Engine</RoleAffinity>
+                      <Mole SubstancePhaseId="H2(l)">
+                        <Mass Kg="4292.4761" />
+                        <MassFraction Value="0.1578" />
+                      </Mole>
+                      <Mole SubstancePhaseId="O2(l)">
+                        <Mass Kg="22902.9258" />
+                        <MassFraction Value="0.8422" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionA_Prefab_EngineA3" LocalInstanceId="906" Stage="4" SequenceGroup="3" SequenceOrder="10">
+                    <Transform>
+                      <Position X="-18.2542" Y="-3.6491" Z="0.9923" />
+                      <Rotation X="1.309" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="873" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineA1WBase" LocalInstanceId="908" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="909" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="910" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="911" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="912" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="913" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="914" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="915" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="916" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineALargeVacAssembly" LocalInstanceId="917" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpFrame" LocalInstanceId="918" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpNozzle" LocalInstanceId="919" Stage="4" SequenceGroup="3" SequenceOrder="10" />
+                    <EngineController InstanceOf="LR91-AJ-3" LocalInstanceId="907" ActiveInStage="true" Sequence="1" />
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionB_Prefab_RCSLargeFiveHornV1A" LocalInstanceId="920" Stage="4">
+                    <Transform>
+                      <Position X="-12.244" Y="-5.4226" Z="1.4676" />
+                      <Rotation X="-1.8326" Y="-0.0005" Z="-0.0019" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="873" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="921" Stage="4">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="922" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLargeA" LocalInstanceId="923" Stage="4" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLargeA" LocalInstanceId="924" Stage="4" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="925" Stage="4">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="926" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="927" Stage="4">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="928" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="929" Stage="4">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="930" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="931" Stage="4">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="932" ActiveInStage="true" />
+                    </SubPartRef>
+                  </PartRef>
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W6HC" LocalInstanceId="875" Stage="4" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="876" Stage="4" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="877" Stage="4" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="878" Stage="4" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="879" Stage="4" />
+                  <TankData InstanceOf="Tank" LocalInstanceId="874">
+                    <RoleAffinity>Engine</RoleAffinity>
+                    <Mole SubstancePhaseId="H2(l)">
+                      <Mass Kg="6964.5181" />
+                      <MassFraction Value="0.1578" />
+                    </Mole>
+                    <Mole SubstancePhaseId="O2(l)">
+                      <Mass Kg="37159.8633" />
+                      <MassFraction Value="0.8422" />
+                    </Mole>
+                  </TankData>
+                </PartRef>
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="806" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="807" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="808" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="809" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="810" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="811" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="812" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="813" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="814" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="815" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="816" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="817" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="818" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="819" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="820" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="821" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="822" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="823" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="824" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="825" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="826" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="827" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="828" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootC" LocalInstanceId="829" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="830" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="831" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="832" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="833" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="834" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="835" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="836" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="837" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="838" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="839" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="840" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="841" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="842" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="843" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="844" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="845" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="846" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="847" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="848" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="849" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="850" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="851" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="852" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="853" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="854" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="855" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="856" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="857" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="858" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="859" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="860" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="861" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="862" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="863" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="864" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="865" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="866" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="867" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="868" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="869" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="870" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="871" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="872" Stage="1" SequenceGroup="5" SequenceOrder="3" />
+                <DecouplerData InstanceOf="Decoupler" LocalInstanceId="805" Sequence="2" />
+              </PartRef>
+              <PartRef InstanceOf="CoreStructuralA_Prefab_RadialDecouplerLargeA" LocalInstanceId="933" Stage="1" SequenceGroup="5" SequenceOrder="4">
+                <Transform>
+                  <Position X="-14.3289" Y="-0.3781" Z="-1.8689" />
+                  <Rotation X="-0.2618" Y="0" Z="0" />
+                  <Scale X="1" Y="1" Z="1" />
+                </Transform>
+                <PartConnectorRef Index="0" ConnectedLocalInstanceId="513" />
+                <PartConnectorRef Index="1" ConnectedLocalInstanceId="1002" />
+                <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W6HC" LocalInstanceId="1002" Stage="5">
+                  <Transform>
+                    <Position X="-14.3289" Y="-0.8913" Z="-3.7843" />
+                    <Rotation X="-0.2618" Y="0" Z="0" />
+                    <Scale X="1" Y="1" Z="1" />
+                  </Transform>
+                  <PartConnectorRef Index="0" ConnectedLocalInstanceId="1021" />
+                  <PartConnectorRef Index="2" ConnectedLocalInstanceId="1035" />
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="1009" Stage="5">
+                    <Transform>
+                      <Position X="-17.5661" Y="-1.1729" Z="-4.7809" />
+                      <Rotation X="-1.2791" Y="-0.2618" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1002" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="1011" Stage="5" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="1010">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="1012" Stage="5">
+                    <Transform>
+                      <Position X="-17.5661" Y="0.105" Z="-4.0661" />
+                      <Rotation X="-1.2791" Y="1.309" Z="-1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1002" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="1014" Stage="5" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="1013">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="1015" Stage="5">
+                    <Transform>
+                      <Position X="-17.5661" Y="-0.6098" Z="-2.7881" />
+                      <Rotation X="1.8625" Y="0.2618" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1002" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="1017" Stage="5" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="1016">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_RadialMPHalfWB" LocalInstanceId="1018" Stage="5">
+                    <Transform>
+                      <Position X="-17.5661" Y="-1.8877" Z="-3.5031" />
+                      <Rotation X="1.8625" Y="-1.309" Z="1.5708" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1002" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_RadialMPHalfWB" LocalInstanceId="1020" Stage="5" />
+                    <TankData InstanceOf="Tank1" LocalInstanceId="1019">
+                      <RoleAffinity>Thruster</RoleAffinity>
+                      <Mole SubstancePhaseId="MMH(l)">
+                        <Mass Kg="82.5749" />
+                        <MassFraction Value="0.3846" />
+                      </Mole>
+                      <Mole SubstancePhaseId="N2O4(l)">
+                        <Mass Kg="132.1285" />
+                        <MassFraction Value="0.6154" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CoreFuelTankA_Prefab_LF3W3HA" LocalInstanceId="1021" Stage="5">
+                    <Transform>
+                      <Position X="-9.8289" Y="-0.8913" Z="-3.7844" />
+                      <Rotation X="2.8798" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1026" />
+                    <PartConnectorRef Index="1" ConnectedLocalInstanceId="1002" />
+                    <PartRef InstanceOf="CoreFairingA_Prefab_InterstageBridgeHollow3W2WA" LocalInstanceId="1026" Stage="5" SequenceGroup="4" SequenceOrder="6">
+                      <Transform>
+                        <Position X="-7.4306" Y="-0.8913" Z="-3.7844" />
+                        <Rotation X="2.8798" Y="0" Z="0" />
+                        <Scale X="1" Y="1" Z="1" />
+                      </Transform>
+                      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1030" />
+                      <PartConnectorRef Index="1" ConnectedLocalInstanceId="1021" />
+                      <PartRef InstanceOf="CoreFairingA_Prefab_Nosecone2WBluntA" LocalInstanceId="1030" Stage="10">
+                        <Transform>
+                          <Position X="-6.0885" Y="-0.8913" Z="-3.7845" />
+                          <Rotation X="2.8798" Y="0" Z="0" />
+                          <Scale X="1" Y="1" Z="1" />
+                        </Transform>
+                        <PartConnectorRef Index="0" ConnectedLocalInstanceId="1026" />
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBlunt2MSkinA" LocalInstanceId="1032" Stage="10" />
+                        <SubPartRef InstanceOf="CoreFairingA_Subpart_NoseconeBase2MSkinA" LocalInstanceId="1033" Stage="10" />
+                        <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WA" LocalInstanceId="1034" Stage="10" />
+                        <TankData InstanceOf="Tank" LocalInstanceId="1031">
+                          <RoleAffinity>Engine</RoleAffinity>
+                        </TankData>
+                      </PartRef>
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_BridgeStructure3W2WA" LocalInstanceId="1028" Stage="5" SequenceGroup="4" SequenceOrder="6" />
+                      <SubPartRef InstanceOf="CoreFairingA_Subpart_Bridge3W2WA" LocalInstanceId="1029" Stage="5" SequenceGroup="4" SequenceOrder="6" />
+                      <DecouplerData InstanceOf="Decoupler" LocalInstanceId="1027" Enabled="false" Sequence="7" />
+                    </PartRef>
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="1023" Stage="5" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W3HA" LocalInstanceId="1024" Stage="5" />
+                    <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="1025" Stage="5" />
+                    <TankData InstanceOf="Tank" LocalInstanceId="1022">
+                      <RoleAffinity>Engine</RoleAffinity>
+                      <Mole SubstancePhaseId="H2(l)">
+                        <Mass Kg="4292.4761" />
+                        <MassFraction Value="0.1578" />
+                      </Mole>
+                      <Mole SubstancePhaseId="O2(l)">
+                        <Mass Kg="22902.9258" />
+                        <MassFraction Value="0.8422" />
+                      </Mole>
+                    </TankData>
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionA_Prefab_EngineA3" LocalInstanceId="1035" Stage="5" SequenceGroup="3" SequenceOrder="7">
+                    <Transform>
+                      <Position X="-18.2542" Y="-0.8913" Z="-3.7843" />
+                      <Rotation X="2.8798" Y="0" Z="0" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1002" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineA1WBase" LocalInstanceId="1037" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="1038" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="1039" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="FlexiPipe_StartNode" LocalInstanceId="1040" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="FlexiPipe_EndNode" LocalInstanceId="1041" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="1042" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorHousing" LocalInstanceId="1043" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="1044" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineAActuatorShaft" LocalInstanceId="1045" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineALargeVacAssembly" LocalInstanceId="1046" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpFrame" LocalInstanceId="1047" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <SubPartRef InstanceOf="CorePropulsionA_Subpart_EngineATurbopumpNozzle" LocalInstanceId="1048" Stage="5" SequenceGroup="3" SequenceOrder="7" />
+                    <EngineController InstanceOf="LR91-AJ-3" LocalInstanceId="1036" ActiveInStage="true" Sequence="1" />
+                  </PartRef>
+                  <PartRef InstanceOf="CorePropulsionB_Prefab_RCSLargeFiveHornV1A" LocalInstanceId="1049" Stage="5">
+                    <Transform>
+                      <Position X="-12.244" Y="-1.3666" Z="-5.5578" />
+                      <Rotation X="-0.2618" Y="0.0019" Z="-0.0005" />
+                      <Scale X="1" Y="1" Z="1" />
+                    </Transform>
+                    <PartConnectorRef Index="0" ConnectedLocalInstanceId="1002" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="1050" Stage="5">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="1051" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetABaseLargeA" LocalInstanceId="1052" Stage="5" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetACoverLargeA" LocalInstanceId="1053" Stage="5" />
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="1054" Stage="5">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="1055" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="1056" Stage="5">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="1057" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="1058" Stage="5">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="1059" ActiveInStage="true" />
+                    </SubPartRef>
+                    <SubPartRef InstanceOf="CorePropulsionB_Subpart_RCSSetAThrusterLargeA" LocalInstanceId="1060" Stage="5">
+                      <ThrusterController InstanceOf="RD-4" LocalInstanceId="1061" ActiveInStage="true" />
+                    </SubPartRef>
+                  </PartRef>
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W6HC" LocalInstanceId="1004" Stage="5" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="1005" Stage="5" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="1006" Stage="5" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="1007" Stage="5" />
+                  <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="1008" Stage="5" />
+                  <TankData InstanceOf="Tank" LocalInstanceId="1003">
+                    <RoleAffinity>Engine</RoleAffinity>
+                    <Mole SubstancePhaseId="H2(l)">
+                      <Mass Kg="6964.5181" />
+                      <MassFraction Value="0.1578" />
+                    </Mole>
+                    <Mole SubstancePhaseId="O2(l)">
+                      <Mass Kg="37159.8633" />
+                      <MassFraction Value="0.8422" />
+                    </Mole>
+                  </TankData>
+                </PartRef>
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="935" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="936" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="937" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="938" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="939" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="940" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="941" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="942" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="943" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="944" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootA" LocalInstanceId="945" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="946" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeA" LocalInstanceId="947" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="948" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="949" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="950" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="951" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="952" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeB" LocalInstanceId="953" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="954" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="955" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_MountA" LocalInstanceId="956" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutC" LocalInstanceId="957" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootC" LocalInstanceId="958" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeD" LocalInstanceId="959" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="960" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="961" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="962" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="963" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="964" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="965" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutA" LocalInstanceId="966" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="967" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="968" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="969" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugB" LocalInstanceId="970" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="971" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="972" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="973" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="974" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="975" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="976" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="977" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugA" LocalInstanceId="978" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="979" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="980" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="981" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="982" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="983" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="984" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="985" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_BracketA" LocalInstanceId="986" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="987" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="988" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="989" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="990" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="991" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_LugC" LocalInstanceId="992" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="993" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_TubeC" LocalInstanceId="994" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="995" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="996" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="997" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="998" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_StrutB" LocalInstanceId="999" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="1000" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <SubPartRef InstanceOf="CoreStructuralA_Subpart_FootB" LocalInstanceId="1001" Stage="1" SequenceGroup="5" SequenceOrder="4" />
+                <DecouplerData InstanceOf="Decoupler" LocalInstanceId="934" Sequence="2" />
+              </PartRef>
+              <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W6HC" LocalInstanceId="515" Stage="1" />
+              <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="516" Stage="1" />
+              <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="517" Stage="1" />
+              <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="518" Stage="1" />
+              <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Raceway3W6HB" LocalInstanceId="519" Stage="1" />
+              <TankData InstanceOf="Tank" LocalInstanceId="514">
+                <RoleAffinity>Engine</RoleAffinity>
+                <Mole SubstancePhaseId="H2(l)">
+                  <Mass Kg="7076.9058" />
+                  <MassFraction Value="0.1667" />
+                </Mole>
+                <Mole SubstancePhaseId="O2(l)">
+                  <Mass Kg="35370.5508" />
+                  <MassFraction Value="0.8333" />
+                </Mole>
+              </TankData>
+            </PartRef>
+            <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="510" Stage="1" />
+            <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W3HB" LocalInstanceId="511" Stage="1" />
+            <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="512" Stage="1" />
+            <TankData InstanceOf="Tank" LocalInstanceId="509">
+              <RoleAffinity>Engine</RoleAffinity>
+              <Mole SubstancePhaseId="H2(l)">
+                <Mass Kg="4361.7446" />
+                <MassFraction Value="0.1667" />
+              </Mole>
+              <Mole SubstancePhaseId="O2(l)">
+                <Mass Kg="21800.1094" />
+                <MassFraction Value="0.8333" />
+              </Mole>
+            </TankData>
+          </PartRef>
+          <SubPartRef InstanceOf="CoreFairingA_Subpart_Interstage3W3HSkinB" LocalInstanceId="506" Stage="1" SequenceOrder="1" />
+          <SubPartRef InstanceOf="CoreFairingA_Subpart_Interstage3W3HStructureB" LocalInstanceId="507" Stage="1" SequenceOrder="1" />
+          <DecouplerData InstanceOf="Decoupler" LocalInstanceId="505" Sequence="3" />
+        </PartRef>
+        <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="412" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin3W3HA" LocalInstanceId="413" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF3WA" LocalInstanceId="414" Stage="0" />
+        <TankData InstanceOf="Tank" LocalInstanceId="411">
+          <RoleAffinity>Engine</RoleAffinity>
+          <Mole SubstancePhaseId="H2(l)">
+            <Mass Kg="4292.4761" />
+            <MassFraction Value="0.1578" />
+          </Mole>
+          <Mole SubstancePhaseId="O2(l)">
+            <Mass Kg="22902.9258" />
+            <MassFraction Value="0.8422" />
+          </Mole>
+        </TankData>
+      </PartRef>
+      <PartRef InstanceOf="CoreFuelTankB_Prefab_BaypartTankB" LocalInstanceId="1062" Stage="0">
+        <Transform>
+          <Position X="-2.3833" Y="0.1181" Z="-0.6895" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="360" />
+        <SymmetryRef>
+          <Layer BaseLocalInstanceId="360" Order="6">
+            <PartRef>1062</PartRef>
+            <PartRef>1076</PartRef>
+            <PartRef>1090</PartRef>
+            <PartRef>1104</PartRef>
+            <PartRef>1118</PartRef>
+            <PartRef>1132</PartRef>
+          </Layer>
+        </SymmetryRef>
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeA" LocalInstanceId="1064" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeB" LocalInstanceId="1065" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankA" LocalInstanceId="1066" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankPanelA" LocalInstanceId="1067" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAPipingB" LocalInstanceId="1068" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1069" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1070" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTrussB" LocalInstanceId="1071" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1072" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1073" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1074" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1075" Stage="0" />
+        <TankData InstanceOf="Tank" LocalInstanceId="1063">
+          <RoleAffinity>Thruster</RoleAffinity>
+          <Mole SubstancePhaseId="MMH(l)">
+            <Mass Kg="166.2279" />
+            <MassFraction Value="0.3846" />
+          </Mole>
+          <Mole SubstancePhaseId="N2O4(l)">
+            <Mass Kg="265.982" />
+            <MassFraction Value="0.6154" />
+          </Mole>
+        </TankData>
+      </PartRef>
+      <PartRef InstanceOf="CoreFuelTankB_Prefab_BaypartTankB" LocalInstanceId="1076" Stage="0">
+        <Transform>
+          <Position X="-2.3833" Y="0.7004" Z="-0.3533" />
+          <Rotation X="1.0472" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="360" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeA" LocalInstanceId="1078" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeB" LocalInstanceId="1079" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankA" LocalInstanceId="1080" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankPanelA" LocalInstanceId="1081" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAPipingB" LocalInstanceId="1082" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1083" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1084" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTrussB" LocalInstanceId="1085" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1086" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1087" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1088" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1089" Stage="0" />
+        <TankData InstanceOf="Tank" LocalInstanceId="1077">
+          <RoleAffinity>Thruster</RoleAffinity>
+          <Mole SubstancePhaseId="MMH(l)">
+            <Mass Kg="166.2279" />
+            <MassFraction Value="0.3846" />
+          </Mole>
+          <Mole SubstancePhaseId="N2O4(l)">
+            <Mass Kg="265.982" />
+            <MassFraction Value="0.6154" />
+          </Mole>
+        </TankData>
+      </PartRef>
+      <PartRef InstanceOf="CoreFuelTankB_Prefab_BaypartTankB" LocalInstanceId="1090" Stage="0">
+        <Transform>
+          <Position X="-2.3833" Y="0.7004" Z="0.3191" />
+          <Rotation X="2.0944" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="360" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeA" LocalInstanceId="1092" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeB" LocalInstanceId="1093" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankA" LocalInstanceId="1094" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankPanelA" LocalInstanceId="1095" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAPipingB" LocalInstanceId="1096" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1097" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1098" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTrussB" LocalInstanceId="1099" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1100" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1101" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1102" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1103" Stage="0" />
+        <TankData InstanceOf="Tank" LocalInstanceId="1091">
+          <RoleAffinity>Thruster</RoleAffinity>
+          <Mole SubstancePhaseId="MMH(l)">
+            <Mass Kg="166.2279" />
+            <MassFraction Value="0.3846" />
+          </Mole>
+          <Mole SubstancePhaseId="N2O4(l)">
+            <Mass Kg="265.982" />
+            <MassFraction Value="0.6154" />
+          </Mole>
+        </TankData>
+      </PartRef>
+      <PartRef InstanceOf="CoreFuelTankB_Prefab_BaypartTankB" LocalInstanceId="1104" Stage="0">
+        <Transform>
+          <Position X="-2.3833" Y="0.1181" Z="0.6553" />
+          <Rotation X="3.1416" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="360" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeA" LocalInstanceId="1106" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeB" LocalInstanceId="1107" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankA" LocalInstanceId="1108" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankPanelA" LocalInstanceId="1109" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAPipingB" LocalInstanceId="1110" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1111" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1112" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTrussB" LocalInstanceId="1113" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1114" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1115" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1116" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1117" Stage="0" />
+        <TankData InstanceOf="Tank" LocalInstanceId="1105">
+          <RoleAffinity>Thruster</RoleAffinity>
+          <Mole SubstancePhaseId="MMH(l)">
+            <Mass Kg="166.2279" />
+            <MassFraction Value="0.3846" />
+          </Mole>
+          <Mole SubstancePhaseId="N2O4(l)">
+            <Mass Kg="265.982" />
+            <MassFraction Value="0.6154" />
+          </Mole>
+        </TankData>
+      </PartRef>
+      <PartRef InstanceOf="CoreFuelTankB_Prefab_BaypartTankB" LocalInstanceId="1118" Stage="0">
+        <Transform>
+          <Position X="-2.3833" Y="-0.4642" Z="0.3191" />
+          <Rotation X="-2.0944" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="360" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeA" LocalInstanceId="1120" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeB" LocalInstanceId="1121" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankA" LocalInstanceId="1122" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankPanelA" LocalInstanceId="1123" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAPipingB" LocalInstanceId="1124" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1125" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1126" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTrussB" LocalInstanceId="1127" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1128" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1129" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1130" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1131" Stage="0" />
+        <TankData InstanceOf="Tank" LocalInstanceId="1119">
+          <RoleAffinity>Thruster</RoleAffinity>
+          <Mole SubstancePhaseId="MMH(l)">
+            <Mass Kg="166.2279" />
+            <MassFraction Value="0.3846" />
+          </Mole>
+          <Mole SubstancePhaseId="N2O4(l)">
+            <Mass Kg="265.982" />
+            <MassFraction Value="0.6154" />
+          </Mole>
+        </TankData>
+      </PartRef>
+      <PartRef InstanceOf="CoreFuelTankB_Prefab_BaypartTankB" LocalInstanceId="1132" Stage="0">
+        <Transform>
+          <Position X="-2.3833" Y="-0.4642" Z="-0.3533" />
+          <Rotation X="-1.0472" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="360" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeA" LocalInstanceId="1134" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankADomeB" LocalInstanceId="1135" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankA" LocalInstanceId="1136" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAIntertankPanelA" LocalInstanceId="1137" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankAPipingB" LocalInstanceId="1138" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1139" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1140" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTrussB" LocalInstanceId="1141" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankARingA" LocalInstanceId="1142" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1143" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1144" Stage="0" />
+        <SubPartRef InstanceOf="CoreFuelTankB_Subpart_BayTankSupportA" LocalInstanceId="1145" Stage="0" />
+        <TankData InstanceOf="Tank" LocalInstanceId="1133">
+          <RoleAffinity>Thruster</RoleAffinity>
+          <Mole SubstancePhaseId="MMH(l)">
+            <Mass Kg="166.2279" />
+            <MassFraction Value="0.3846" />
+          </Mole>
+          <Mole SubstancePhaseId="N2O4(l)">
+            <Mass Kg="265.982" />
+            <MassFraction Value="0.6154" />
+          </Mole>
+        </TankData>
+      </PartRef>
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketB" LocalInstanceId="365" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketB" LocalInstanceId="366" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketB" LocalInstanceId="367" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketB" LocalInstanceId="368" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketB" LocalInstanceId="369" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketB" LocalInstanceId="370" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_FoilTruss3WA" LocalInstanceId="371" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_FoilTrussCap1WA" LocalInstanceId="372" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_HeatshieldSocket25W" LocalInstanceId="373" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetABaseringA" LocalInstanceId="374" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetADoorC" LocalInstanceId="375" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetADoorC" LocalInstanceId="376" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetADoorD" LocalInstanceId="377" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetADoorD" LocalInstanceId="378" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetAGirderB" LocalInstanceId="379" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetAGirderB" LocalInstanceId="380" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetAGirderB" LocalInstanceId="381" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetAGirderB" LocalInstanceId="382" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetAGirderB" LocalInstanceId="383" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_SetAGirderB" LocalInstanceId="384" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_StructuralTube1WB" LocalInstanceId="385" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="386" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="387" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="388" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="389" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="390" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="391" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="392" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="393" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="394" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="395" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="396" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="397" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="398" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="399" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="400" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="401" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="402" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="403" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="404" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="405" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="406" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="407" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="408" Stage="0" SequenceOrder="5" />
+      <SubPartRef InstanceOf="CoreServiceModuleA_Subpart_BaySocketConnectorA" LocalInstanceId="409" Stage="0" SequenceOrder="5" />
+      <DecouplerData InstanceOf="Decoupler" LocalInstanceId="361" Sequence="5" />
+      <DecouplerData InstanceOf="HeatshieldMount" LocalInstanceId="362" Sequence="5" />
+      <HabitatData InstanceOf="ServiceBay" LocalInstanceId="363" Meals="0" Canisters="0" MealsOwed="0" WaterOwed="0" CanisterUsedKittenDays="0" />
+      <KeyframeAnimationData InstanceOf="CoreServiceModuleA_Prefab_SetA2DoubleA_Anim" LocalInstanceId="364" TimeGoal="0" TimeCurrent="0" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreFuelTankA_Prefab_LF1WHalfHB" LocalInstanceId="1146" Stage="6">
+      <Transform>
+        <Position X="0.5824" Y="0.1181" Z="-0.0171" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1151" />
+      <PartConnectorRef Index="1" ConnectedLocalInstanceId="1" />
+      <PartRef InstanceOf="CoreUtilityA_Prefab_ParachuteBayA" LocalInstanceId="1151" Stage="6" SequenceOrder="1">
+        <Transform>
+          <Position X="0.9294" Y="0.1181" Z="-0.0171" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="1146" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="1165" />
+        <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="1165" Stage="6">
+          <Transform>
+            <Position X="2.0213" Y="0.1181" Z="-0.0171" />
+            <Rotation X="0" Y="0" Z="0" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="1" ConnectedLocalInstanceId="1151" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBWindowFrameA" LocalInstanceId="1166" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBPlateRearA" LocalInstanceId="1167" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBPlateFrontA" LocalInstanceId="1168" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="1169" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="1170" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="1171" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHingeCapA" LocalInstanceId="1172" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleB" LocalInstanceId="1173" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleA" LocalInstanceId="1174" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleA" LocalInstanceId="1175" Stage="6" />
+          <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBGlassA" LocalInstanceId="1176" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="1177" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="1178" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="1179" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="1180" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="1181" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="1182" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="1183" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="1184" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="1185" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="1186" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="1187" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="1188" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="1189" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="1190" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="1191" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_AlignmentSocketA" LocalInstanceId="1192" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_AlignmentSocketA" LocalInstanceId="1193" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BaseA" LocalInstanceId="1194" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="1195" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="1196" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="1197" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="1198" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="1199" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="1200" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="1201" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="1202" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="1203" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="1204" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="1205" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="1206" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="1207" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="1208" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="1209" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="1210" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="1211" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="1212" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuideRingA" LocalInstanceId="1213" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_InteriorTunnelA" LocalInstanceId="1214" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1215" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1216" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1217" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1218" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1219" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1220" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1221" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1222" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1223" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1224" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1225" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1226" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1227" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1228" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1229" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1230" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1231" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="1232" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="1233" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="1234" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="1235" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="1236" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="1237" Stage="6" />
+          <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="1238" Stage="6" />
+          <DockingData InstanceOf="DockingPort" LocalInstanceId="0" PreDockRootLocalId="0" />
+        </PartRef>
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_ParachuteBayAStructureA" LocalInstanceId="1153" Stage="6" SequenceOrder="1" />
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_ParachuteBayADoorA" LocalInstanceId="1154" Stage="6" SequenceOrder="1" />
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_ParachuteBayABaseA" LocalInstanceId="1155" Stage="6" SequenceOrder="1" />
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_ParachuteBayADoorA" LocalInstanceId="1156" Stage="6" SequenceOrder="1" />
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_ParachuteBayADoorA" LocalInstanceId="1157" Stage="6" SequenceOrder="1" />
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_ParachuteBayADoorA" LocalInstanceId="1158" Stage="6" SequenceOrder="1" />
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_StandaloneParachuteA" LocalInstanceId="1159" Stage="6" SequenceOrder="1">
+          <ParachuteDeployData InstanceOf="ParachuteDeploy" LocalInstanceId="1160" Sequence="7" />
+          <ParachuteCutData InstanceOf="ParachuteCut" LocalInstanceId="1161" Enabled="false" Sequence="7" />
+        </SubPartRef>
+        <SubPartRef InstanceOf="CoreUtilityA_Subpart_StandaloneParachuteB" LocalInstanceId="1162" Stage="6" SequenceOrder="1">
+          <ParachuteDeployData InstanceOf="ParachuteDeploy" LocalInstanceId="1163" Sequence="7" />
+          <ParachuteCutData InstanceOf="ParachuteCut" LocalInstanceId="1164" Enabled="false" Sequence="7" />
+        </SubPartRef>
+        <KeyframeAnimationData InstanceOf="ParachuteBayDoorAnimation" LocalInstanceId="1152" TimeGoal="0" TimeCurrent="0" SolarCurrentAngle="0" />
+      </PartRef>
+      <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WB" LocalInstanceId="1148" Stage="6" />
+      <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin1WHalfHB" LocalInstanceId="1149" Stage="6" />
+      <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WB" LocalInstanceId="1150" Stage="6" />
+      <TankData InstanceOf="Tank" LocalInstanceId="1147">
+        <RoleAffinity>Thruster</RoleAffinity>
+        <Mole SubstancePhaseId="MMH(l)">
+          <Mass Kg="949.6248" />
+          <MassFraction Value="0.3846" />
+        </Mole>
+        <Mole SubstancePhaseId="N2O4(l)">
+          <Mass Kg="1519.4006" />
+          <MassFraction Value="0.6154" />
+        </Mole>
+      </TankData>
+    </PartRef>
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleSkinA" LocalInstanceId="8" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleStructure" LocalInstanceId="9" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleUtilityPanelA" LocalInstanceId="10" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleUtilityPanelB" LocalInstanceId="11" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleUtilityPanelC" LocalInstanceId="12" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleUtilityPanelD" LocalInstanceId="13" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleUtilityPanelE" LocalInstanceId="14" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleServiceDoor" LocalInstanceId="15" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleServiceDoor" LocalInstanceId="16" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleServiceDoor" LocalInstanceId="17" Stage="6" />
+    <SubPartRef InstanceOf="CoreUtilityA_Subpart_SmallHandle" LocalInstanceId="18" Stage="6" />
+    <SubPartRef InstanceOf="CoreUtilityA_Subpart_SmallHandle" LocalInstanceId="19" Stage="6" />
+    <SubPartRef InstanceOf="CoreUtilityA_Subpart_SmallHandle" LocalInstanceId="20" Stage="6" />
+    <SubPartRef InstanceOf="CoreUtilityA_Subpart_SmallHandle" LocalInstanceId="21" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleWindowB" LocalInstanceId="22" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleWindowA" LocalInstanceId="23" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleCrewDoorB" LocalInstanceId="24" Stage="6" />
+    <SubPartRef InstanceOf="CoreCommandA_Subpart_MediumCapsuleCrewDoorA" LocalInstanceId="25" Stage="6" />
+    <SubPartRef InstanceOf="CoreStructuralB_Subpart_StructuralEndcapB" LocalInstanceId="26" Stage="6" />
+    <SubPartRef InstanceOf="CoreStructuralB_Subpart_StructuralEndcapB" LocalInstanceId="27" Stage="6" />
+    <TankData InstanceOf="OxygenBottle" LocalInstanceId="2">
+      <RoleAffinity>Air</RoleAffinity>
+      <Mole SubstancePhaseId="O2(g)">
+        <Mass Kg="5.365" />
+        <MassFraction Value="1" />
+      </Mole>
+    </TankData>
+    <TankData InstanceOf="WaterTank" LocalInstanceId="3">
+      <RoleAffinity>Water</RoleAffinity>
+      <Mole SubstancePhaseId="H2O(l)">
+        <Mass Kg="19.2" />
+        <MassFraction Value="1" />
+      </Mole>
+    </TankData>
+    <BatteryData InstanceOf="Battery" LocalInstanceId="4">
+      <Charge J="20000" />
+    </BatteryData>
+    <ControlData InstanceOf="Control" LocalInstanceId="0" VehicleName="Rocket" />
+    <PowerConsumerData InstanceOf="AntennaRelay" LocalInstanceId="5" Active="false" />
+    <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="6" Active="false" />
+    <HabitatData InstanceOf="Cabin" LocalInstanceId="7" Meals="18" Canisters="4" MealsOwed="0.0008" WaterOwed="0.0009" CanisterUsedKittenDays="0.0003" />
+  </RootPartRef>
+  <LaunchGameTime />
+</VehicleSaveData>

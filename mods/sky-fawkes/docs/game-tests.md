@@ -63,6 +63,8 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   no mod but this one and the harness's bridge. The one exception is `capsule-riders`, the capsule with Wing Walker's
   External Seat and Standing Mount: `wing-walker-seats.json` needs that mod beside this one, so launch an instance of its
   own with `--mod sky-fawkes,wing-walker --instance <name>`.
+- `booster-cluster` (74 stock parts) is a core with four boosters on decouplers: several hulls side by side, each with
+  streamers of its own, for the views along the flow.
 - `simple-capsule-1` (five stock parts) is the capsule: a heat shield with a side wall leaning 20 degrees behind
   it. `tests/game/scenarios/capsule.json` holds it heat shield first and takes the pictures from the side that
   show that streamers leave at the shield's rim and none starts along that wall; run it after a change to where they
@@ -111,6 +113,7 @@ there unless a step launches one.
 | `launched-design.json` | Launches a design, checks it stands on the pad in one piece, moves it to an entry condition, checks the mod and takes pictures in two attitudes, removes it. The pattern for testing against a particular vehicle. | 38, 12 s |
 | `large-craft.json` | Launches the two large designs kept under `tests/game/vehicles`, one after the other, holds each at an entry condition in three attitudes, reads its box, trail and GPU time and takes a picture of each, removes it. | 102, 85 s |
 | `capsule.json` | Launches the capsule kept under `tests/game/vehicles`, holds it heat shield first at an entry condition and takes four pictures from the side; then 30 degrees off the flow and heat shield last, a picture each. | 54, 16 s |
+| `end-on-views.json` | The views along the flow, where flat streamers folded into shards: the booster cluster and the capsule from ahead, from inside the wake looking forward and a little beside both, with the gas frozen and the sparks off, each with the streamers and without. `python3 mods/sky-fawkes/tests/game/check_edges.py <run folder>` (Pillow, numpy) then counts the hard edges the streamers alone add to each picture: at most 400 pixels, 3 to 362 with round streamers, up to 4,656 with the flat ones. | 127, 80 s |
 | `distance.json` | One large craft against the night sky from 3, 12, 40 and 110 of its radii: its box must shrink, the trail stays a streak; from 3000 it has no box, and gets one again. GPU time at each. | 64, 46 s |
 | `break-up.json` | A stock Gemini 7 let go at 62 km and 7 km/s and staged four times: at least three pieces must glow. Pictures of them from close, far and very far, with the GPU time of all together. | 63, 38 s |
 | `second-view.json` | Opens one of the game's spare camera windows beside the main view: of the solar system, where nothing may be drawn for a craft that small, then following the capsule, where both views draw it. | 29, 12 s |

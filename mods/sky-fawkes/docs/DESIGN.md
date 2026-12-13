@@ -40,7 +40,7 @@ recordings, is in [reference/reentry-footage.md](reference/reentry-footage.md).
 | Shock layer | The hot, dense gas the solver piles up where the craft meets the air. White-hot at its core, the gas's colour toward its edge | `Glow.frag` |
 | Trail | Gas that was ionised at the hull, still glowing as the flow carries it back, broken into filaments by noise. Behind the box it runs on downstream as long as the trail setting says | `Glow.frag` |
 | Hull glow | The scene's surfaces inside the box, tinted where the hot layer presses on them | `Glow.frag` |
-| Streamers | Ribbons that leave the craft where the gas does, follow it round the craft and run far back along the trail | `Streamer.vert/.frag` |
+| Streamers | Soft round strands that leave the craft where the gas does, follow it round the craft and run far back along the trail | `Streamer.vert/.frag` |
 | Sparks | Burning specks shed from the hottest parts | `Spark.vert/.frag` |
 | Glare | A soft shine round the hot side of a craft far away | first instance of the sparks |
 
@@ -61,34 +61,38 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   each streamer rises out of the gas over its own distance.
 - **Streamers go where the gas goes.** `GasStreams.comp` starts at hull points that meet the airflow, at random depths
   of the hot layer, and follows the gas along the hull until its pressure has dropped to 0.4 of the highest on the way:
-  the rim of a heat shield, the edge of a booster or of a torn-off part. That is where a ribbon begins; its path goes on
+  the rim of a heat shield, the edge of a booster or of a torn-off part. That is where a streamer begins; its path goes on
   through the solved velocities for a box's length (24 places), out with the glow's edge and in again. Nothing starts on
   the lee side. Right at the edge the path may go off steeply, two places later at 45 degrees to the flow at most, or
-  strands off something as small as a helmet would run out through its shock. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's ribbons to 0.55 of
-  their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it. Outside a cabin a ribbon fades where the camera
-  is beside it or looks along it: seen on its end it is a jagged shard.
-- **Few thick streamers, not many thin ones.** A ribbon is wide where it leaves the craft and narrows evenly to a tenth
-  at its end (`streamerTaper` is the power of that). It opens over the first 0.9 body radii, while it fades in: a ribbon
-  as wide as that folds over itself round the bend at the edge. With fewer of them each is wider and brighter by the
+  strands off something as small as a helmet would run out through its shock. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's streamers to 0.55 of
+  their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it.
+- **Streamers and sparks are round, not flat.** Each straight piece of a streamer, and each spark, is a soft tube of
+  gas, densest along its middle. Its quad only has to cover it on the screen; the fragment works out how much of the
+  gas the pixel's ray goes through, in closed form (`Tube.glsl`). Ribbons turned to the camera cannot be seen along
+  their length: which way is "across" swings round between two neighbouring places, and a wide ribbon folds into
+  straight-edged shards. That is the view from inside the wake and from ahead. The shares neighbouring pieces have in
+  a ray add up to one, and each piece is laid over by the share of the whole it covers, so no joint shows, neither as
+  a gap nor as a dark or bright bar. Near the camera and at surfaces the gas fades in over its own thickness.
+- **Few thick streamers, not many thin ones.** A streamer is wide where it leaves the craft and narrows evenly to a tenth
+  at its end (`streamerTaper` is the power of that). It opens over the first 0.9 body radii, while it fades in: one
+  as wide as that runs into itself round the bend at the edge. With fewer of them each is wider and brighter by the
   root of it, so that together they fill the same volume with the same light; the count setting keeps to that, the width
   setting does not. A long craft side-on gets narrower ones and as many more (`PlasmaFrame.Slenderness`): its frontal
-  area says nothing of how thick it is. The strands within a ribbon are sized by the craft, not by the ribbon.
+  area says nothing of how thick it is. The strands within a streamer are sized by the craft, not by the streamer.
 - **No two sides alike.** Evenly random streamers round an axis look like a machined part. `streamerVariation` (0 for
   that) spreads their widths, lengths and brightness, and lets slow noise, read at the root's place round the axis,
   make clusters and let one side lead for some seconds; further back the same kind of noise sways them all together.
   It moves neighbours apart only a little: pushed far apart they read as so many separate tails. The noise that sets a
   side's brightness is taken less its value across the axis, or the whole trail would go dim at times. Its rates are
-  powers of two, as the phase repeats after 32768. A ribbon is turned to the camera about the way it really goes, sway
-  included (two more places of it are worked out for that): about the gas's way alone it folds at the rim.
+  powers of two, as the phase repeats after 32768.
 - **A plume with bright strands in it, not separate tails.** Round each streamer a soft glow spreads out on its way
   back, to about half a body radius at first and a whole one far back, and runs into the next one's, so there is no
   dark between them and the plume has the outline of the whole bundle (`plumeGlow`; 0 for strands alone). It is as
   bright as the mean streamer and thinner by as much as it is wider. From 4 to 14 radii back it gets brighter and the
   strands fainter: the few that run that far stay a body radius apart, and that part of the trail is most of what is
   seen of a craft at 10 to 50 radii. Its wisps are read at the root's place plus the offset across, so neighbours show
-  the same ones and they run along the flow. The place across a ribbon goes to the fragments as a length: as a share
-  of a width that changes it bends where the two triangles of a quad meet, and the strands wobble.
-- **Streamers start by the craft's thickness.** The distance over which a ribbon fades in, opens and spreads is in body
+  the same ones and they run along the flow.
+- **Streamers start by the craft's thickness.** The distance over which one fades in, opens and spreads is in body
   radii times `Slenderness`. For the launcher side-on the body radius is 22 m and the hull a few metres thick: without
   that its streamers came up far below the hull, cut off from the glow they leave.
 - **Deep gas rolls off** toward `MOST_GLOW` instead of burning out, and keeps its hue.
@@ -124,8 +128,9 @@ Entry stages are `Assets/Shaders/*.comp|vert|frag`, declared in `Assets/sky-fawk
 | `GasStreams.comp` | The paths of the streamers, whenever the gas was solved |
 | `GasField.comp`, `GasBricks.comp` | What the drawing samples, and the maximum over 4x4x4 cells for skipping empty air |
 | `Glow.vert/.frag` | Marches a craft's box at half resolution |
+| `Streamer.*` (plume only) | The wide glow round the streamers of a craft large on the screen, into the same target |
 | `GlowJoin.vert/.frag` | Lays that over the view |
-| `Streamer.*`, `Spark.*` | Ribbons and specks at full resolution |
+| `Streamer.*`, `Spark.*` | Strands and specks at full resolution, through `Tube.glsl` |
 
 `GasPush`, `CraftDraw` and `DrawPush` (`src/Rendering/GasPush.cs`) mirror blocks in the shared GLSL;
 `tools/check_shaders.py` compares them member by member and in the compiled code.
@@ -421,12 +426,19 @@ reflection probes are skipped, and so is the editor. For each:
 2. **March** into a half-resolution RGBA16F target: colour, and in alpha how much of the scene the gas hides. The far
    faces of the box are drawn, so it works with the camera inside. A ray ends at the scene's depth, which is sampled and
    never attached, so the depth format and MSAA do not matter to it. Empty blocks of 4x4x4 cells are stepped over. Behind
-   the box a ray samples the box's last cells, wandering with the noise, to the end of the trail.
+   the box a ray samples the box's last cells, wandering with the noise, to the end of the trail. Where the craft's body
+   radius is 100 pixels or more the plume round the streamers goes into this target too, in 12 pieces a streamer: it is
+   wide and soft, and from inside the wake it covers the screen many times over.
 3. **Join** at full resolution: a pixel takes the mean of the nine half-resolution pixels round it that saw a surface
    about as far away as its own, so the grain of the march is gone and the craft's outline stays sharp. Premultiplied
    blending into the view's colour attachment (the multisampled one when there is one).
 4. **Streamers and sparks** in the same pass, instanced without vertex buffers. Their number follows the craft's size on
    the screen, and fewer streamers are wider. They test the sampled depth themselves.
+   The strands have 24 pieces each; a smaller craft's plume is drawn together with them.
+
+The bindings of a view name its depth image. The game rebuilds that image in place when the view's size changes, and the
+new one can get the old one's handles, so they are kept by `RenderImage.Generation`. Told apart by handle they pointed
+at freed memory now and then, and the graphics device was lost.
 
 Barriers go through the game's `BarrierBatch`; the depth is put back for the game's next pass.
 
@@ -512,6 +524,10 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   four). The profiler's average is over 300 frames: wait it out after every switch. With the plume round them 0.05 to
   0.07 at 2.2 radii, against 0.02 without, and 0.05 to 0.06 either way at 14 (medians of three). Solving with their
   paths took 0.54 and 0.59 ms in an earlier, quieter run.
+- Round streamers against the flat ones before them, glow and streamers together, 1920x1080, GPU ms: the booster
+  cluster from ahead 0.28 (0.43 before), from inside its wake 0.93 (0.93), from the wake's side 0.61 (0.84); the capsule
+  from inside its wake 0.73 (0.55); from the side 0.23 (0.31), far away 0.09 (0.09). With the plume at full resolution
+  the cluster's wake took 4.9.
 - Solving a box of 96 takes 0.66 ms a frame while it lasts, four or five seconds after a craft starts to glow, changes
   shape or turns far. Three pieces at once, just apart: 0.18 glow, 0.35 to 0.42 gas. The station: 0.12 to 0.18 settled.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600

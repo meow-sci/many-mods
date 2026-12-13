@@ -34,6 +34,6 @@ internal struct CraftDraw
 [StructLayout(LayoutKind.Sequential)]
 internal struct DrawPush
 {
-    public uint Craft, Unused0;
+    public uint Craft, Layer;
     public Vector2 Pixel;
 }

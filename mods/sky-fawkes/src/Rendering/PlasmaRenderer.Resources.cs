@@ -46,7 +46,7 @@ internal sealed unsafe partial class PlasmaRenderer
     private readonly ShaderReference?[] _shaders = new ShaderReference?[ShaderIds.Length];
     private readonly VkShaderModule[] _modules = new VkShaderModule[ShaderIds.Length];
     private readonly VkPipeline[] _passes = new VkPipeline[(int)Pass.Passes];
-    private VkPipeline _glowPipeline;
+    private VkPipeline _glowPipeline, _plumePipeline;
     private readonly Dictionary<(VkFormat, VkSampleCountFlags), VkPipeline[]> _viewPipelines = [];
     private readonly List<ViewSet> _viewSets = new(4);
 
@@ -65,7 +65,7 @@ internal sealed unsafe partial class PlasmaRenderer
     private sealed class ViewSet : IDisposable
     {
         public RenderImage Depth = null!, Half = null!;
-        public VkImageView DepthView;
+        public int DepthGeneration;
         public DescriptorPoolEx Pool = null!;
         public VkDescriptorSet Set;
         public ulong Frame;
@@ -113,7 +113,8 @@ internal sealed unsafe partial class PlasmaRenderer
             _passes[i] = ComputePipelineWrapper.BuildPipeline(LayoutOf((Pass)i), _shaders[i]!, renderer);
         }
 
-        _glowPipeline = BuildDraw(renderer, Draws.Glow, GlowFormat, VkSampleCountFlags._1Bit);
+        _glowPipeline = BuildDraw(renderer, Draws.Glow, GlowFormat, VkSampleCountFlags._1Bit, onScreen: false);
+        _plumePipeline = BuildDraw(renderer, Draws.Streamers, GlowFormat, VkSampleCountFlags._1Bit, onScreen: false);
         _hasPasses = true;
     }
 
@@ -217,7 +218,9 @@ internal sealed unsafe partial class PlasmaRenderer
         for (int i = _viewSets.Count - 1; i >= 0; i--)
         {
             ViewSet known = _viewSets[i];
-            if (ReferenceEquals(known.Depth, depth) && known.DepthView.VkHandle == view.VkHandle && ReferenceEquals(known.Half, half))
+            // The game rebuilds the image in place when the view's size changes, and the new one can get the old one's
+            // handles: only its generation tells them apart.
+            if (ReferenceEquals(known.Depth, depth) && known.DepthGeneration == depth.Generation && ReferenceEquals(known.Half, half))
             {
                 known.Frame = now;
                 return known.Set;
@@ -247,7 +250,7 @@ internal sealed unsafe partial class PlasmaRenderer
         };
         var buffer = new VkDescriptorBufferInfo { Buffer = _crafts.VkBuffer, Offset = ByteSize.Zero, Range = VK.WHOLE_SIZE };
         Utils.WriteDescriptorSets(set, default, images, default, default, new Span<VkDescriptorBufferInfo>(ref buffer), renderer);
-        _viewSets.Add(new ViewSet { Depth = depth, DepthView = view, Half = half, Pool = pool, Set = set, Frame = now });
+        _viewSets.Add(new ViewSet { Depth = depth, DepthGeneration = depth.Generation, Half = half, Pool = pool, Set = set, Frame = now });
         return set;
     }
 
@@ -260,16 +263,15 @@ internal sealed unsafe partial class PlasmaRenderer
         pipelines = new VkPipeline[(int)Draws.Kinds];
         for (Draws kind = Draws.Join; kind < Draws.Kinds; kind++)
         {
-            pipelines[(int)kind] = BuildDraw(renderer, kind, target.ColorFormat, target.Samples);
+            pipelines[(int)kind] = BuildDraw(renderer, kind, target.ColorFormat, target.Samples, onScreen: true);
         }
 
         return _viewPipelines[key] = pipelines;
     }
 
     /// <summary>A pipeline that adds premultiplied radiance: no vertex input, no depth attachment.</summary>
-    private VkPipeline BuildDraw(Renderer renderer, Draws kind, VkFormat format, VkSampleCountFlags samples)
+    private VkPipeline BuildDraw(Renderer renderer, Draws kind, VkFormat format, VkSampleCountFlags samples, bool onScreen)
     {
-        bool onScreen = kind != Draws.Glow;
         var blendAttachment = new VkPipelineColorBlendAttachmentState
         {
             BlendEnable = true,
@@ -321,7 +323,7 @@ internal sealed unsafe partial class PlasmaRenderer
     {
         if (!_hasPasses) return;
         _hasPasses = false;
-        RetiredResourceQueue.Retire(new RetiredPipelines([.. _passes, _glowPipeline]));
+        RetiredResourceQueue.Retire(new RetiredPipelines([.. _passes, _glowPipeline, _plumePipeline]));
         foreach (VkPipeline[] pipelines in _viewPipelines.Values) RetiredResourceQueue.Retire(new RetiredPipelines(pipelines[1..]));
         _viewPipelines.Clear();
     }
@@ -342,7 +344,7 @@ internal sealed unsafe partial class PlasmaRenderer
         _coarse.Dispose();
         if (_hasPasses)
         {
-            new RetiredPipelines([.. _passes, _glowPipeline]).Dispose();
+            new RetiredPipelines([.. _passes, _glowPipeline, _plumePipeline]).Dispose();
             foreach (VkPipeline[] pipelines in _viewPipelines.Values) new RetiredPipelines(pipelines[1..]).Dispose();
             _hasPasses = false;
         }

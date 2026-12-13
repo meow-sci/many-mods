@@ -28,7 +28,7 @@ struct CraftDraw
 layout(push_constant) uniform DrawPush
 {
     uint craft;         // index into crafts
-    uint unused0;
+    uint layer;         // of the streamers: 0 all, 1 the plume only, at half the view's resolution, 2 the strands only
     vec2 pixel;         // one pixel of the target over its size
 } push;
 

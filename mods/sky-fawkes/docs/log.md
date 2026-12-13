@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-13 (round streamers)
+* **Update**: DESIGN.md: "Streamers and sparks are round, not flat", the plume in the half-resolution target, view
+  bindings kept by the depth image's generation, costs. game-tests.md: new `end-on-views` with `check_edges.py` and the
+  design `booster-cluster`.
+
 ## 2026-12-12 (plume, streamer variation)
 * **Update**: DESIGN.md: "No two sides alike", "A plume with bright strands in it", "Streamers start by the craft's
   thickness", the Variation and Plume Glow settings and the costs; game-tests.md: counts of `advanced-look`
