@@ -11,7 +11,7 @@ status: stable
 # The harness for Blasto
 
 Blasto's harness layer is `mods/blasto/ksa-agent.json`. It builds `Blasto.slnx` in Release, deploys
-`artifacts/stage/Blasto`, and adds the launch profile `blasto-reflections`: the base `low` profile with
+`artifacts/stage/blasto`, and adds the launch profile `blasto-reflections`: the base `low` profile with
 `graphics.vesselCubemapReflections` on. The game creates its six reflection-probe viewports only at start, so this
 profile is the only way to test them. No test designs or saves are installed. The scenarios fly the startup
 "Rocket", stand it on Luna with `vehicle.land` and make their own saves.

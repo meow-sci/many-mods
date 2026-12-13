@@ -16,7 +16,7 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 
     <IsKsaMod>true</IsKsaMod>
-    <ModId>Blasto</ModId>
+    <ModId>blasto</ModId>
     <UseStarMapApi>true</UseStarMapApi>
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>

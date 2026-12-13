@@ -12,8 +12,8 @@ status: stable
 Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One StarMap mod, one shipping DLL
 (`Blasto.dll`). Player-facing behaviour and tuning are in the [README](../README.md).
 
-- Mod id / release tag prefix: `blasto` (tags `blasto-1.N.0`); installed folder, `ModId` and `mod.toml` name:
-  `Blasto` (kept from the standalone repository; the workflow passes `mod-name: Blasto`).
+- Mod id: `blasto`, for the release tags (`blasto-1.N.0`), installed folder, `ModId`, `mod.toml` name and ZIP. The
+  display name is Blasto; the assembly stays `Blasto.dll`.
 - Payload: `Blasto.dll`, `Blasto.deps.json`, `mod.toml`, `LICENSE` (Blasto's own MIT licence).
 - Projects: `Blasto.csproj` is the entry (the only shipped assembly, sources in `src/`: `Core`, `Persistence`,
   `Simulation`, `Effects`, `Rendering`, `Harness`); `tests/Blasto.Tests.csproj` is a game-free console check program that links
@@ -25,10 +25,10 @@ Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One S
 
   ```sh
   dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj
-  dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/Blasto/Blasto.dll
+  dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/blasto/Blasto.dll
   bash mods/blasto/tools/validate-shaders.sh   # needs glslc, spirv-val; glslangValidator optional
   ```
-- In-game harness: `ksa-agent.json` registers the mod (`id` `Blasto`) and the `blasto-reflections` profile;
+- In-game harness: `ksa-agent.json` registers the mod (`id` `blasto`) and the `blasto-reflections` profile;
   `blasto.*` bridge commands (`src/Harness/AgentCommands.cs`, logic in `src/Mod.Agent.cs`) and eight scenarios in
   `tests/game/scenarios/` cover the test mark, exhaust and dust, rebuilds, tuning, saves, reflection probes and the
   window: [Testing Blasto in the game](game-tests.md). The wider acceptance list is in [Validation](VALIDATION.md).

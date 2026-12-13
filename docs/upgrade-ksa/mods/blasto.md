@@ -39,10 +39,10 @@ there; only the `CreateRenderPipelines` signature change made it loud.
 # from the repository root (Windows: python, not python3)
 dotnet build mods/blasto/Blasto.slnx -c Release
 dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj          # 33 game-free checks
-dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/Blasto/Blasto.dll
+dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/blasto/Blasto.dll
 bash mods/blasto/tools/validate-shaders.sh        # needs glslc + spirv-val (glslangValidator optional for linking)
-python tools/release/validate-stage.py artifacts/stage/Blasto --mod-id Blasto --project mods/blasto/Blasto.csproj
-python tools/release/check-release-archive.py artifacts/stage/Blasto artifacts/dist/Blasto-<version>.zip
+python tools/release/validate-stage.py artifacts/stage/blasto --mod-id blasto --project mods/blasto/Blasto.csproj
+python tools/release/check-release-archive.py artifacts/stage/blasto artifacts/dist/blasto-<version>.zip
 
 # what moved in the coupled game code
 OLD=../ksa-game-assemblies_prev/current NEW=../ksa-game-assemblies/current
