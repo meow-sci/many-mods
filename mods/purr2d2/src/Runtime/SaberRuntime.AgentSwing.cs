@@ -288,6 +288,7 @@ internal sealed partial class SaberRuntime
             foreach (var (_, error) in errors) if (error is { } e) { totals.Degrees.Add(e.Degrees); totals.Centimetres.Add(e.Centimetres); }
             totals.Costs.AddRange(run.Frames.Where(f => f.DetectMs > 0).Select(f => f.DetectMs));
         }
+        var cutTouches = run.Cuts.Select(cut => cut.Touched).Order().ToArray();
         var dts = run.Frames.Select(f => f.Dt).Order().ToArray();
         var result = new JsonObject
         {
@@ -299,6 +300,7 @@ internal sealed partial class SaberRuntime
             ["groundFrames"] = run.Ground.Count, ["touchedFrames"] = touched.Count, ["touchedStates"] = states, ["strokes"] = strokes.Count, ["missedStrokes"] = missed,
             ["firstTouch"] = first < 0 ? null : new JsonObject { ["frame"] = first, ["time"] = Math.Round(run.Frames[first].Time, 4), ["part"] = touched[first] },
             ["lastTouch"] = first < 0 ? null : Math.Round(run.Frames[touched.Keys.Max()].Time, 4),
+            ["partCuts"] = cutTouches.Length, ["shortestCutGapMs"] = cutTouches.Length < 2 ? null : Math.Round(cutTouches.Zip(cutTouches.Skip(1), (a, b) => b - a).Min() * 1000, 2),
             ["cutErrors"] = new JsonArray(errors.Select(e => (JsonNode)new JsonObject { ["part"] = e.Part,
                 ["degrees"] = e.Error is { } x ? Math.Round(x.Degrees, 1) : null, ["centimetres"] = e.Error is { } y ? Math.Round(y.Centimetres, 1) : null }).ToArray()),
             ["events"] = run.Events.DeepClone(),

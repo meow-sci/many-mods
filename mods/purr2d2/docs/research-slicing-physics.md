@@ -141,7 +141,8 @@ Verified current-source paths under `../ksa-game-assemblies/current/decomp/`:
 
 ## Cuts by touch (2026-12-12)
 
-Holding SWING, or a lit blade with **Cut while moving** on, cuts every part, tree and rock the blade goes through. These
+Holding SWING, or a lit blade with **Cut while moving** on, cuts the parts, trees and rocks the blade goes through,
+as often as [the time between cuts](#the-time-between-cuts) allows. These
 pieces do it, one after the other, once per drawn frame:
 
 | Piece | Does |
@@ -166,7 +167,7 @@ other the planet's rotation looks like a very fast swing. Frames may be up to 0.
 
 **Strokes.** A stroke ends when the blade turns back by 4 cm, has gone round, rests for 0.12 s or stops cutting. A thing is
 cut once in a stroke, so a swipe does not cut the pieces it is still passing through, and the next swipe cuts them however soon
-it comes. There is no waiting time between cuts. A stroke counts once the blade got 8 cm from where it began (both lengths grow
+it comes, apart from the time between cuts. A stroke counts once the blade got 8 cm from where it began (both lengths grow
 with the kitten); that is distance, not length of the way, so a trembling hand cuts nothing.
 
 **Several cuts at once.** Each touched thing gets its own cut, up to four at a time (fewer with less than six
@@ -176,6 +177,13 @@ gets through. Further contacts wait, up to 5 s. A contact is kept in the part's 
 vessel meanwhile. It is dropped only when the part is gone, for example because the cut before it replaced it. In that case the
 pieces are tested against every later stroke as soon as they appear, also when SWING was let go by then.
 `SliceStrokeProvenance` remembers which stroke made a piece.
+
+<a id="the-time-between-cuts"></a>**The time between cuts.** `SliceIntervalMs`, 5 to 1000 ms, default 100: what the blade touches
+within that time of something it cut stays whole. It is left out, not cut later, because a queue would make just as many pieces
+after the swing. The time counts between the moments of touch (`_cutTouches`), not between the starts of the cuts, so a slow
+frame or a busy cutter changes nothing, nor does the order in which cuts get ready: a contact waits while one touched
+shortly before it is undecided. A part that cannot be cut does not count. Clicks on Slice are not limited. At 5 ms a swing cuts
+practically everything it goes through.
 
 **The plane.** The contact is the first point of the movement that touches the mesh. How the cut lies comes from the blade's way
 into the part, seen from the part, and not from one frame: [the plane](research-slicing.md#the-plane). Blade and direction are

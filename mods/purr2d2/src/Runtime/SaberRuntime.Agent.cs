@@ -136,6 +136,7 @@ internal sealed partial class SaberRuntime
             ["settings"] = new JsonObject
             {
                 ["sliceReachMultiplier"] = _settings.SliceReachMultiplier,
+                ["sliceIntervalMs"] = _settings.SliceIntervalMs,
                 ["sliceAutoGrow"] = _settings.SliceAutoGrow,
                 ["sliceVertexArenaMiB"] = _settings.SliceVertexArenaMiB,
                 ["sliceIndexArenaMiB"] = _settings.SliceIndexArenaMiB,

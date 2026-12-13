@@ -1,6 +1,6 @@
 {
   "name": "swing-contact",
-  "description": "Manual swings: SWING is held and dragged along a path, at 20, 30 and 60 frames a second, with short and long strokes, from several sides of the purr2d2-pod's tank, to and fro without a pause, and at a tree. purr2d2.swings works out afterwards, over every triangle, which strokes really went through something; checks that none of them was missed, that they became cuts which lie as the blade went (the middle one within 15 degrees), and that no error was reported. Logs how long a cut waited after the blade first touched something and what the detection cost.",
+  "description": "Manual swings: SWING is held and dragged along a path, at 20, 30 and 60 frames a second, with short and long strokes, from several sides of the purr2d2-pod's tank, to and fro without a pause with 5 and with 100 ms between cuts, and at a tree. purr2d2.swings works out afterwards, over every triangle, which strokes really went through something; checks that none of them was missed, that they became cuts which lie as the blade went (the middle one within 15 degrees), and that no error was reported. Logs how long a cut waited after the blade first touched something and what the detection cost.",
   "steps": [
     {
       "log": "Holds SWING and drags as a hand would, and checks frame by frame, triangle by triangle, that every stroke that went through something was seen."
@@ -22,6 +22,13 @@
     {
       "call": "purr2d2.state",
       "save": "s0"
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "Purr2D2.Runtime.GameHooks.Runtime._settings.SliceIntervalMs",
+        "value": 100
+      }
     },
     {
       "call": "purr2d2.swings",
@@ -1386,7 +1393,14 @@
       }
     },
     {
-      "log": "SWING is kept held and goes to and fro six times without a pause, also while the cuts are being made"
+      "call": "reflect.set",
+      "params": {
+        "path": "Purr2D2.Runtime.GameHooks.Runtime._settings.SliceIntervalMs",
+        "value": 5
+      }
+    },
+    {
+      "log": "SWING is kept held and goes to and fro six times without a pause, also while the cuts are being made, with the shortest time between cuts"
     },
     {
       "call": "purr2d2.swing",
@@ -1459,7 +1473,7 @@
       }
     },
     {
-      "log": "to and fro: ${s.strokes} strokes went through something, ${s.missedStrokes} were missed"
+      "log": "to and fro with 5 ms: ${s.strokes} strokes went through something, ${s.missedStrokes} were missed, ${s.partCuts} parts were cut"
     },
     {
       "expect": {
@@ -1471,6 +1485,303 @@
       "expect": {
         "path": "s.missedStrokes",
         "equals": 0
+      }
+    },
+    {
+      "log": "a fresh pod, the kitten turned 0 degrees past its tank, 30 frames a second"
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 30
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "params": {
+        "from": "Rocket"
+      },
+      "save": "k0"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 40
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "expect": {
+        "path": "k.kitten",
+        "exists": true
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": 33.002,
+        "longitude": -114.3,
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "purr2d2-pod",
+        "id": "Pod",
+        "replace": true,
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "Pod",
+        "latitude": 33.0,
+        "longitude": -114.3,
+        "altitude": 0.1,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          0,
+          1
+        ],
+        "upEnu": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.kitten",
+      "save": "k"
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.approach",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "standoff": 2.3,
+        "bearing": 180
+      },
+      "save": "a"
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${k.kitten}",
+        "latitude": "${a.latitude}",
+        "longitude": "${a.longitude}",
+        "altitude": 0.3,
+        "aboveTerrain": true,
+        "speed": 0,
+        "attitude": "up"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "purr2d2.face",
+      "params": {
+        "vehicle": "Pod",
+        "part": 3,
+        "turn": 0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "purr2d2.equip",
+      "params": {
+        "enabled": true,
+        "saber": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "Purr2D2.Runtime.GameHooks.Runtime._settings.SliceIntervalMs",
+        "value": 100
+      }
+    },
+    {
+      "log": "the same with the default time between cuts"
+    },
+    {
+      "call": "purr2d2.swing",
+      "params": {
+        "path": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0.12,
+            -0.7,
+            -0.3
+          ],
+          [
+            0.22,
+            -0.7,
+            -0.3
+          ],
+          [
+            0.47,
+            0.7,
+            0.3
+          ],
+          [
+            0.72,
+            -0.7,
+            -0.1
+          ],
+          [
+            0.97,
+            0.7,
+            0.2
+          ],
+          [
+            1.22,
+            -0.7,
+            -0.4
+          ],
+          [
+            1.47,
+            0.7,
+            0.4
+          ],
+          [
+            1.72,
+            -0.7,
+            0
+          ]
+        ],
+        "mouseHz": 0,
+        "tail": 2
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 6.72
+      }
+    },
+    {
+      "call": "purr2d2.swings",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.done",
+        "equals": true
+      }
+    },
+    {
+      "log": "to and fro with 100 ms: ${s.strokes} strokes, ${s.missedStrokes} missed, ${s.partCuts} parts were cut, at least ${s.shortestCutGapMs} ms apart"
+    },
+    {
+      "expect": {
+        "path": "s.strokes",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "s.missedStrokes",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "s.partCuts",
+        "min": 2,
+        "max": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "s.shortestCutGapMs",
+        "min": 100
       }
     },
     {

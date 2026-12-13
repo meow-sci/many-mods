@@ -59,7 +59,7 @@ mod's own code paths, not the OS mouse. A scripted cursor does not hover parts, 
 | `purr2d2.slice` | `vehicle`+`part` (`offset`) or `clutter` (`height`), `fromHeight`, `dryRun` | Clicks the target as a player would. Presses Slice if needed, waits until the lit blade is fully out and in reach, then sends the click with a pick ray from `fromHeight` above the kitten through the part's origin or the object's axis. The mod's own selection, reach checks, clutter or part path and worker do the cut. `hit` reports what the game's picker (`ForceTargeting.TryPick`) finds first along that ray; with `dryRun` nothing is clicked. Read the outcome from `purr2d2.state` (`runtime.agentSlice` `clicked`, `sliceStatus`, `fragments`). |
 | `purr2d2.face` | `vehicle`+`part` or `clutter`, `turn` | Turns the standing kitten to the target, or past it by `turn` degrees. It takes about a second. `vehicle.place` cannot do it: a kitten turns back to the way it last walked. |
 | `purr2d2.swing` | `path` `[[seconds, x, y], ...]`, `mouseHz`, `tail` | A manual swing without the mouse: holds the SWING circle and drags along the path (centre 0, 0; edge at length 1; y down), through the same press, drag, pose, contact and cut code as a hand. Needs `KSA.Program.DrawUI` on. Returns at once. |
-| `purr2d2.swings` | `trace`, `totals`, `reset` | The result of the last swing (`done` is false while it runs): frame times, events, and the truth to compare with: every triangle near the blade is tested afterwards, with 40 steps per frame, for which strokes really went through something (`strokes`) and which of them the mod did not see (`missedStrokes`). `totals` sums all swings whose result was read: `strokesThrough`, `strokesSeen`, `strokesMissed`, `cuts`, `waitSeconds` (first touch to start of the cut: median, worst), `cutDegrees` and `cutCentimetres` (how far the cuts lie from the plane that fits the blade's whole way through the part: median, 90 %, for degrees also the worst), `detectMs` (median, 99 %, worst). |
+| `purr2d2.swings` | `trace`, `totals`, `reset` | The result of the last swing (`done` is false while it runs): frame times, events, and the truth to compare with: every triangle near the blade is tested afterwards, with 40 steps per frame, for which strokes really went through something (`strokes`) and which of them the mod did not see (`missedStrokes`); `partCuts` and `shortestCutGapMs`, the cuts of parts and the least time between their touches. `totals` sums all swings whose result was read: `strokesThrough`, `strokesSeen`, `strokesMissed`, `cuts`, `waitSeconds` (first touch to start of the cut: median, worst), `cutDegrees` and `cutCentimetres` (how far the cuts lie from the plane that fits the blade's whole way through the part: median, 90 %, for degrees also the worst), `detectMs` (median, 99 %, worst). |
 | `purr2d2.growth` | | Forces one growth of the shared mesh buffers. It asks for a vertex range just above the arena's largest free one, which the next audited frame boundary grows as it would for a slice upload that does not fit. Returns the counts before and `nextGrowthCount` / `nextVertexBytesCapacity` for a `min`. Needs the mod on. |
 | `purr2d2.frames` | `start`, `over`, `max` | Frame times, to find hitches: `start`, play, then call it again. `frames`, `medianMs`, `meanMs`, `vehicleWaitMs` (mean per frame), `p99Ms`, `maxMs`, `hitches` (more than `over` ms, default 4, above the median), `collections`, `pauseMs`, `mainMb` and `allMb` (allocated by the main thread and by all); `longest` has the longest frames with the ms in `vehicleWait` (the main thread waiting for the game's vehicle physics), `settled` (the mod's update), `dirtyDerived`, `resourceFlush` and `vehicleDispatch`, the compilation and collection time, and the steps of cuts reached in them. |
 | `purr2d2.pieces` | `save`, `delete`, `relabel`, `version` | [Sliced pieces on disk](saved-pieces.md): `save` (the setting; the parameter sets it), `saves` with a piece file, `libraryFiles` of older versions, `bytes`; `loadNeeded`, `loadRestored` (read from disk) and `loadMissing` of the last loaded save; `kittenChoices`, how many kittens have saber choices; `status`, the window's message. `delete` does what the window's button does, in the saves folder of this instance. `relabel` names a save and makes it look written by another [save data version](saved-pieces.md#one-version-for-everything-in-a-save), `version` counted from the current (default -1). |
@@ -90,10 +90,11 @@ The aero voxelizer is shown with `reflect.set KSA.AerodynamicEffectsRenderer._sh
   the kitten 1.5 m from the tank, turns on ordinary-movement cuts and the saber's automatic swing for 8 s, then turns both
   off. Checks that the newest cut in `purr2d2.perf` is a `contact`, that at least two fragment vessels exist, all debris
   with colliders, and that no error was reported. Picture: `swung`.
-- **swing-contact** (200 steps, about 170 s): manual swings. Spawns the pod, stands the kitten before the tank at several
+- **swing-contact** (237 steps, about 195 s): manual swings. Spawns the pod, stands the kitten before the tank at several
   angles, and drags SWING in short and long strokes at 20, 30 and 60 frames a second, to and fro without a pause, and at a
   tree. Checks that no stroke that really went through something was missed, that at least 12 went through and at least 12
-  cuts began, that half of the cuts lie within 15° of the blade's way, and that no error was reported. The frame rate is set with `bridge.pacing` and put back at the end.
+  cuts began, that half of the cuts lie within 15° of the blade's way, and that no error was reported. The to-and-fro swing is
+  made with 5 ms and then, at a fresh pod, with 100 ms between cuts; the latter must leave at least 100 ms. The frame rate is set with `bridge.pacing` and put back at the end.
 - **game-profiler** (78 steps, about 26 s; at most 60 frames a second, so that the cut is still among the frames the profiler keeps): the mod's rows in View > Profiler around a clicked cut of the tank. Checks that
   nothing records while the window is closed; that with it open every CPU row except Furce and capes (not in use here) and
   the GPU effects row took time; that 600 frames later `Purr2D2.Slicing` costs under 0.1 ms and 1 KiB a frame; and that
@@ -129,6 +130,14 @@ and its colliders load around it and can push it a few metres off, and they also
 from `purr2d2.clutter` listed before a placement is refused ("no longer resident"). `slice-clutter` failed for this on a
 fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a few seconds to roll to rest before asking
 `purr2d2.approach` for a spot beside it.
+
+# Results on KSA 2026.12.7.6067 (2026-12-12, time between cuts)
+
+AlexPC, `low` / `purr2d2-rt`. `swing-contact` passes on both (237 checks, no stroke missed). Its to-and-fro swing cut 13 / 16 parts with
+5 ms and 9 / 9 with 100 ms, at least 127 / 108 ms apart. `smoke` and `slice-swing` pass on both, `windows` on `low`.
+`slice-swing` failed once, as the first scenario after a launch with `purr2d2-rt`: no cut began. The game had stalled while
+the kitten was placed, and the tank had come to rest 2.96 m from it instead of about 2.4. It then passed four times in a row
+after another launch. The other scenarios were not run for this change.
 
 # Results on KSA 2026.12.7.6067 (2026-12-12, less stutter after cuts)
 

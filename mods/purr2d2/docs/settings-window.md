@@ -23,7 +23,7 @@ footer.
 | FURCE | capture limit, aim tolerance, bubble dashes; maximum spread, groan and break distances, debris limit |
 | KITTEN | grip offsets, blade direction, finger curl; combo window, Space somersaults; simulated capes |
 | HUD | Arrange HUD, Reset HUD layout; the three panels' offsets, Reset offsets |
-| SLICING | cut while moving (`SaberRuntime.SliceMethodsUi.cs`); tree cut fire; saving sliced pieces with the game, what they take on disk, deleting them (`SaberRuntime.SavedPiecesUi.cs`, [why](saved-pieces.md)). How a cut is found and made has no settings |
+| SLICING | cut while moving, [time between cuts](research-slicing-physics.md#the-time-between-cuts) (`SaberRuntime.SliceMethodsUi.cs`); tree cut fire; saving sliced pieces with the game, what they take on disk, deleting them (`SaberRuntime.SavedPiecesUi.cs`, [why](saved-pieces.md)). How a cut is found and made has no settings |
 | MEMORY | graphics memory and fragment readouts, the resource limits, cleanup (`SaberRuntime.SliceResourceUi.cs`) |
 | DEBUG | timing stats, copy report, reset counters, the diagnostics report |
 

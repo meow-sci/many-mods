@@ -27,6 +27,8 @@ internal sealed partial class SaberRuntime
     {
         internal float Volume = .6f;
         internal bool PassiveContactCutsEnabled;
+        // Below what a player can set: the other checks cut things that are touched together.
+        internal int SliceIntervalMs;
         internal float TreeCutFireSeconds = 10;
     }
     private sealed class FakeAudio
@@ -144,7 +146,7 @@ internal sealed partial class SaberRuntime
     internal static void Run()
     {
         DebugTimings.Enabled = false;
-        Triggers(); OneCut(); SeveralCuts(); Strokes(); Following(); Release(); Taken(); Waiting(); Ground(); PlaneEvidence(); Diagnostics(); SwooshRuntimeChecks();
+        Triggers(); OneCut(); SeveralCuts(); Spacing(); Strokes(); Following(); Release(); Taken(); Waiting(); Ground(); PlaneEvidence(); Diagnostics(); SwooshRuntimeChecks();
     }
 
     private static void Triggers()
@@ -224,6 +226,37 @@ internal sealed partial class SaberRuntime
         for (int i = 0; i < 12 && r._cuts.Count + r._pendingContacts.Count != 0; i++) r.FinishCut(1.1 + i * .05);
         Check(ArbitrarySlicer.Commits == MaximumCuts + 3 && r._declinedVesselContacts == 0, "and every one of them is made");
         Check(ArbitrarySlicer.Isolations == ArbitrarySlicer.Commits, "each part is separated once");
+    }
+
+    private static void Spacing()
+    {
+        // The blade moves 1 m in 100 ms; walls stand at 0, .3, .9 and 1.1 m.
+        SaberRuntime Walls(int interval)
+        {
+            var scene = Scene(); scene._settings.SliceIntervalMs = interval;
+            foreach (double x in new[] { .3, .9, 1.1 }) AddWall(Vessel, x);
+            scene.Begin(); scene.Tick(-.25, 0);
+            for (int i = 1; i <= 15; i++) scene.Tick(-.25 + i * .1, i * .01);
+            for (int i = 0; i < 12 && scene._cuts.Count + scene._pendingContacts.Count != 0; i++) scene.FinishCut(.2 + i * .05);
+            return scene;
+        }
+        var r = Walls(5); Check(ArbitrarySlicer.Commits == 4 && r._declinedVesselContacts == 0, "with the shortest time between cuts a swing cuts all it goes through");
+        r = Walls(100);
+        Check(ArbitrarySlicer.Commits == 2 && r._declinedVesselContacts == 2 && r._lastContactDecline.Contains("100 ms"), "with 100 ms it leaves alone what it touches too soon after a cut, and says so");
+        Check(r._audio.Slices == 2, "which makes no cutting sound either");
+        Check(r._cutTouches.Zip(r._cutTouches.Skip(1), (a, b) => b - a).All(gap => gap >= .1), "the time counts from touch to touch");
+        Walls(1000); Check(ArbitrarySlicer.Commits == 1, "and with 1000 ms it cuts once");
+        // Two walls touched in the same frame, the nearer one first.
+        r = Scene(); r._settings.SliceIntervalMs = 100; var first = Target; AddWall(Vessel, .2);
+        r.Begin(); r.Tick(-.3, 1); r.Tick(.5, 1.02);
+        Check(r._cuts.Count == 1 && ReferenceEquals(r._cuts[0].Thing, first) && r._pendingContacts.Count == 0, "of two things touched together the first one is cut");
+        r.FinishCut(1.04); r.Tick(.5, 1.2); r.Tick(.1, 1.22);
+        Check(ArbitrarySlicer.Begins == 2, "and the other one by a later stroke");
+        r = Scene(); r._settings.SliceIntervalMs = 100; AddWall(Vessel, .2); ArbitrarySlicer.Refusals = 1;
+        r.Begin(); r.Tick(-.3, 2); r.Tick(.5, 2.02);
+        Check(r._cuts.Count == 1 && r._admittedVesselCuts == 1, "a part that cannot be cut does not keep the next one from it");
+        r = Scene(); r._settings.SliceIntervalMs = 1000; r.Begin(); r.Tick(-.3, 3); r.Tick(.3, 3.02); r.ClearContacts();
+        Check(r._cutTouches.Count == 0, "a new kitten starts afresh");
     }
 
     // The old detector looked away while it was cutting and for a quarter of a second after it.
