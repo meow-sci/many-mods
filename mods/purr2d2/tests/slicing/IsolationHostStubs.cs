@@ -140,7 +140,6 @@ namespace Purr2D2.Slicing
     }
     internal static partial class NativeSlicePhysics
     {
-        internal static bool FailPreparedAfterDrain;
         internal static KSA.VehicleUpdateState? UpdateState(KSA.Vehicle owner) => owner.Worker;
         private static void ProtectIsolation(IsolatedSliceSource isolated) { }
         private static void Quiesce(IsolatedSliceSource isolated, SliceCommitTimings timings)
@@ -155,11 +154,10 @@ namespace Purr2D2.Slicing
             return struck.Tree is { IsDisposed: false, OwningVehicle.IsDisposed: false }
                 && ReferenceEquals(struck.Tree.OwningVehicle.System, KSA.Universe.CurrentSystem);
         }
-        internal static bool ValidatePreparedFragments(KSA.Part struck, IReadOnlyList<PreparedPhysicsFragment> pieces, out string reason)
+        internal static bool ValidatePreparedFragments(IReadOnlyList<PreparedPhysicsFragment> pieces, out string reason)
         {
             reason = "Unprepared fixture fragment";
-            return pieces.Count >= 2 && pieces.All(p => p.Valid)
-                && !(FailPreparedAfterDrain && struck.Tree?.OwningVehicle?.Drained == true);
+            return pieces.Count >= 2 && pieces.All(p => p.Valid);
         }
     }
 }

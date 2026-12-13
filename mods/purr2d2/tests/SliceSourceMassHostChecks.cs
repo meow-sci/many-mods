@@ -99,7 +99,8 @@ internal static class SliceSourceMassHostChecks
                     Props = new MassProperties { Mass = mass, Inertia = Symmetric3x3Ex.Identity }
                 });
                 float resolved = SliceSourceMass.Resolve(standalone, [standalone]);
-                Check(resolved.Equals(mass), "authored dry mass and invalid authored values retain preflight semantics: " + mass);
+                float expected = mass == 42f ? 42f : mass == .0005f ? .001f : props.InertMassPropsAsmb.Props.Mass;
+                Check(resolved.Equals(expected), $"an authored mass of {mass} resolves to {resolved} instead of {expected}");
             }
 
             var empty = new Part("empty", new PartTemplate { Id = "empty" });

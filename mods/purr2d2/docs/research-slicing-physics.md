@@ -7,6 +7,18 @@ tags: [slicing, physics, persistence]
 
 # Arbitrary slice physics and persistence
 
+## The mass never stops a cut
+
+Both fragments share the dry mass that `SliceSourceMass` reads when the cut starts, and their motion follows from their own
+masses. The mass of the source is not read again, because it can change while the cut is prepared, and other mods change it.
+Nor is a part refused for an odd mass: one that is not a positive number gives way to the game's own estimate for massless
+structure, and the least is 1 g.
+
+Until 2026-12-12 five checks compared masses. One of them refused every cut of a KSACars (Fast and Purrious) car with
+"Native fragment mass changed during creation." `Quiesce` empties the isolated source one or more frames before the swap;
+that mod refills a car as soon as its cabin has room for a meal (`KsaWorld.StockCabin`), so by then 162 kg were back in the
+Eldorado and 82 kg in the buggy. Its models alone, without its code, had passed every test.
+
 ## Stock strut and panel mass investigation, 5801
 
 The reported "The part has no finite positive inert mass." originated in
@@ -33,13 +45,9 @@ isolation makes it its own massless vessel.
 Purr2D2 needs finite positive mass to construct fragment inertia, split source
 mass between fragments and assign balanced separating motion. Removing the
 preflight check alone would reach the worker's invalid-fragment-mass refusal.
-`ValidatePreparedFragments` also checks source dry-mass conservation, and the
-final swap compares the created fragments' native total mass with the emptied
-isolated owner's mass.
 
-`SourceMass` now delegates to `SliceSourceMass.Resolve` throughout capture,
-preparation, isolation and replacement. Authored nonzero mass keeps its original
-value, including invalid values that preflight must reject. An already isolated
+`SourceMass` now delegates to `SliceSourceMass.Resolve`. Authored positive mass
+keeps its original value. Without one, an already isolated
 source uses `Vehicle.InertMass`, which includes native fallback mass and excludes
 stores.
 
@@ -51,11 +59,6 @@ same native pose transformation. Bounds are recomputed from the same direct
 visual subparts, MeshView primitive and float32-transformed picking vertices as
 KSA. This preserves the native rounding behavior for scaled parts far from the
 assembly origin. Neighboring parts and consumables contribute no source mass.
-
-After isolation and draining, `TryIsolate` rechecks the prepared masses against
-the actual source owner before authorizing replacement. Unexpected native frame
-restoration or mass changes retain the separated empty source. The final swap
-also checks the actual created vehicle masses before removing the source.
 
 Current source references are `KSA/InertMass.cs` (`ComputeTotalAsmb` and
 `CreateComponents`), `KSA/Part.cs` (`ComputeSubtreeInertMass` and
@@ -83,16 +86,15 @@ one-off and is no longer a tool. Native source capture, isolation, replacement a
 `SetRootPose` and the engine's own fallback mass routine. It covers retained
 roots, detached children at 45-degree rotation and 10 km translation, scales
 0.5×/1×/2× and nonuniform scale, retained internal parts, stored-content exclusion,
-authored/invalid mass and native empty-bounds behavior. Isolation regressions
-verify that a post-separation mass mismatch retains the empty source.
+authored/invalid mass and native empty-bounds behavior.
 
 ## Existing slice transaction
 
 The slice geometry is authored in the original vehicle's assembly frame in physical metres. Every source subpart transform, including scale, is baked before clipping. `SlicePrincipalFrame` recentres each closed component on its exact volume centroid, diagonalizes its complete unit-density inertia tensor, and rotates the geometry into a proper right-handed principal frame. Its diagonal specific moments are persisted in native `CustomMass` XML. This preserves offdiagonal inertia through ordinary native save/load without a runtime-only mass override.
 
-`NativeSlicePhysics.ValidateSource` accepts finite positive inert mass on a native-physics vessel, including occupied vessels. Tanks, service modules and capsules can become inert wreckage; their functional modules are discarded. Dents are carried into the fragments. Open parachutes are cut loose with the game's `CutAway` when the part is isolated, and `SliceSourceMass` leaves their canopies out beforehand, as the game does afterwards. Any connections between parts are accepted: isolation releases all that cross a boundary before native Split (`Crossing`).
+`NativeSlicePhysics.ValidateSource` accepts any part of a native-physics vessel, including occupied vessels. Tanks, service modules and capsules can become inert wreckage; their functional modules are discarded. Dents are carried into the fragments. Open parachutes are cut loose with the game's `CutAway` when the part is isolated, and `SliceSourceMass` leaves their canopies out beforehand, as the game does afterwards. Any connections between parts are accepted: isolation releases all that cross a boundary before native Split (`Crossing`).
 
-`TryReplace` is synchronous and must run at the joined simulation handoff after input events, before new workers dispatch. It requires two registered, GPU-ready, durably written fragment templates and their already constructed native Part/PartTree instances. Lazy convex-hull cooking, module construction and detached tree preparation run on separate earlier preparation frames while the source remains intact. Commit checks total mass against the source inert mass, then transfers each single-use instance to its native vehicle.
+`TryReplace` is synchronous and must run at the joined simulation handoff after input events, before new workers dispatch. It requires two registered, GPU-ready, durably written fragment templates and their already constructed native Part/PartTree instances. Lazy convex-hull cooking, module construction and detached tree preparation run on separate earlier preparation frames while the source remains intact. Commit transfers each single-use instance to its native vehicle.
 
 After the assisted swing (or confirmed manual contact) and fragment preparation, the source is isolated with stock `Vehicle.Split` calls, preserving attached neighboring branches as their own native vessels. The original external boundaries are captured before mutation: the parent is split first, then children are split from the smaller current owner. Touched owning trees use nested-safe `BeginBulkChange` / `EndBulkChange` scopes that all close before the hook returns. The final replacement occurs on a later settled update, after native derived-data flushing and worker preparation. The source remains a live native shell in that interval, but its contents are already released, its engines/thrusters switched off, and its functional module updates held. Gravity, terrain contact and normal simulation can still move separated vessels. Cancelling retains the separated, empty source with its engines off rather than reconstructing native connections or restoring released stores. The old target transform and its new isolated transform give the original-assembly to isolated-assembly mapping; no source scale is applied twice. Source capture and hit coordinates are rebased for that known isolation, then revalidated before replacement. Final pose and velocity are read from the live isolated owner at the swap, so the intervening physics step is not overwritten with stale motion. `Vehicle.CreateVehicle` adopts each prepared root/tree, and a narrow delegate to native `AdoptSeparatedVehicle` establishes bubble ownership and collision-avoidance links. This follows the native debris path without its repeated Part construction or temporary box-inertia override. Exact durable template inertia is present from construction, so a second full configuration pass is unnecessary. Immediately after isolation, native depletion affects only the selected shell and its internal parts. Native mass/collision refresh preserves its assembly pose and rigid velocity field across an off-center COM shift. Nozzle performance caches are cleared too, so a firing source cannot retain stale thrust. An immutable exact-worker identity hold gates all three module-update call sites in `PhysicsBubble.UpdateModulesJob.ExecuteOnBubble` and `PhysicsBubble.ApplySingleVehicleMotion`; caller transpilers avoid bypass through `AggressiveInlining`. The hold also freezes deployed leg/engine animation for the required intervening solver interval. Cancelling releases the module hold; released stores and disabled engines are not restored.
 

@@ -5,9 +5,16 @@ using RenderCore;
 
 namespace Purr2D2.Slicing;
 
-/// <summary>Resolve dry mass in the assembly frame native isolation will leave behind.</summary>
+/// <summary>
+/// The dry mass that the fragments of a part share, always a usable number: a part is never refused for its mass. Without
+/// an authored mass it is the one that the game gives the part once it is a vessel of its own.
+/// </summary>
 internal static class SliceSourceMass
 {
+    private const float Least = .001f;
+
+    internal static float Usable(float mass) => float.IsFinite(mass) ? Math.Max(mass, Least) : 1;
+
     // Isolation cuts open parachutes loose, and the game then no longer counts their canopies.
     private static float OpenCanopies(Part part)
     {
@@ -18,11 +25,10 @@ internal static class SliceSourceMass
 
     internal static float Resolve(Part source, IReadOnlyList<Part> sources)
     {
-        float authored = sources.Sum(part => part.ComputeSubtreeInertMass());
-        // Invalid authored properties must still fail preflight.
-        if (authored != 0) return authored - sources.Sum(OpenCanopies);
+        float authored = sources.Sum(part => part.ComputeSubtreeInertMass()) - sources.Sum(OpenCanopies);
+        if (float.IsFinite(authored) && authored > 0) return Usable(authored);
         if (source.Tree?.OwningVehicle is { } owner && owner.Parts.Count == sources.Count
-            && sources.All(part => part.Tree == owner.Parts)) return owner.InertMass;
+            && sources.All(part => part.Tree == owner.Parts) && float.IsFinite(owner.InertMass) && owner.InertMass > 0) return Usable(owner.InertMass);
 
         var min = new double3(double.MaxValue);
         var max = new double3(double.MinValue);
@@ -63,6 +69,6 @@ internal static class SliceSourceMass
         float x = (float)(max.X - min.X), y = (float)(max.Y - min.Y), z = (float)(max.Z - min.Z);
         if (!(x > 0) || !(y > 0) || !(z > 0)) x = y = z = 1;
         // Match Vehicle.ComputeFallbackVehicleMassPropsAsmb's float arithmetic.
-        return 100f * MassGeometry.ComputeSolidCuboid(x, y, z).Volume;
+        return Usable(100f * MassGeometry.ComputeSolidCuboid(x, y, z).Volume);
     }
 }

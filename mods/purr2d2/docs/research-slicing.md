@@ -109,8 +109,8 @@ are not read.
 half-way. Once the main view has drawn that and the result is ready, the part is isolated, and replaced on the next
 settled update; the arm finishes its stroke by itself. A result that is later lands when it is ready. Cancellation never
 joins the CPU task. Uploads and registrations already started drain over later frames without creating anything, which keeps
-registered IDs reusable. Source ownership, transforms, mesh and material identities and mass are checked again before the
-replacement.
+registered IDs reusable. Source ownership, transforms, mesh and material identities are checked again before the
+replacement, [not its mass](research-slicing-physics.md#the-mass-never-stops-a-cut).
 
 Native isolation and replacement both remain on the joined game thread. Isolation splits the parent boundary first, then the snapshotted child boundaries, resolving the owner again for every split. Each touched owning tree has an exception-safe bulk-change scope closed before returning to the engine. The later fragment creation/source removal swap remains atomic within one hook; no physics step sees source and replacement colliders together. Cancellation after isolation retains the source and separated neighboring vessels; native connections are not rejoined. The source capture and selected hit are rebased only for the mod-owned isolation, and final validation rejects later ownership or geometry changes. Replacement reads the latest native pose and motion after the intervening physics step. Native vehicle creation adopts the prepared tree with exact template inertia, eliminating the box-inertia override and second configuration pass previously incurred through SpawnSubPartDebris. Each fragment refreshes its orbit/navigation once after final motion is assigned; sources with no resource stores skip draining and the associated configuration refresh. Diagnostics record background preparation, the longest update and individual preparation unit, and separate isolation and final validation/drain/registration/motion/removal times. No native FPS claim follows from managed fixtures.
 
@@ -122,7 +122,6 @@ Open parachutes are cut loose with the game's own `CutAway`.
 
 - The part left native physics, or the vessel, the part or its meshes changed while the cut was prepared.
 - The vehicle limit or the mesh memory from Settings > Slicing is used up.
-- The part has no mass at all, after the game's own fallback for massless structure.
 - KSA changed one of the seams in [compatibility](COMPATIBILITY.md).
 
 # Tests
