@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { checkData, latestStable, newListingUrl, renderLinks, renderToml, renderUnreleased, toBbcode, webpSize, type Data, type Release } from "./generate.ts";
+import { checkData, ICON_LIMITS, latestStable, newListingUrl, outsideLimits, renderLinks, renderToml, renderUnreleased, SCREENSHOT_LIMITS, toBbcode, webpSize, type Data, type Release } from "./generate.ts";
 
 const data: Data = JSON.parse(readFileSync(join(import.meta.dirname, "mods.json"), "utf8"));
 const mod = data.mods.find(({ id }) => id === "influenced")!;
@@ -68,6 +68,14 @@ test("renderLinks picks new, edit or nothing from the index", () => {
 
 test("a mod without a stable release is listed as waiting for one", () =>
   assert.match(renderUnreleased(mod), /## Influenced[^]*a first stable release, `influenced-X\.Y\.Z`/));
+
+test("any image size within Borea's limits is accepted", () => {
+  for (const [width, height] of [[1024, 1024], [410, 410], [256, 256], [512, 300], [2048, 1024]]) assert.equal(outsideLimits(ICON_LIMITS, width, height, 1), null);
+  for (const [width, height] of [[255, 255], [1025, 1025], [1000, 400]]) assert.match(outsideLimits(ICON_LIMITS, width, height, 1)!, /shorter side/);
+  for (const [width, height] of [[1920, 1080], [800, 600], [2048, 900]]) assert.equal(outsideLimits(SCREENSHOT_LIMITS, width, height, 1), null);
+  assert.match(outsideLimits(SCREENSHOT_LIMITS, 2560, 1440, 1)!, /2048 pixels a side/);
+  assert.match(outsideLimits(ICON_LIMITS, 512, 512, 256 * 1024 + 1)!, /bytes/);
+});
 
 test("webpSize reads a real screenshot", () =>
   assert.deepEqual(webpSize(readFileSync(join(import.meta.dirname, "../mods/influenced/docs/media/screen1.webp"))), { width: 1920, height: 1080 }));

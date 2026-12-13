@@ -71,9 +71,11 @@ interface GitHubRelease {
 const ROOT = join(import.meta.dirname, "..");
 const OUT = import.meta.dirname;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-// What content-index's tools/images.py accepts.
-const ICON_LIMITS = { low: 256, high: 1024, bytes: 256 * 1024 };
-const SCREENSHOT_LIMITS = { low: 1, high: 2048, bytes: 1024 * 1024 };
+// What content-index's tools/images.py accepts. `ratio`: the longer side may be that many times the shorter one, and
+// only the shorter side has to be within `low` and `high`.
+export const ICON_LIMITS = { low: 256, high: 1024, ratio: 2, bytes: 256 * 1024 };
+export const SCREENSHOT_LIMITS = { low: 1, high: 2048, ratio: null, bytes: 1024 * 1024 };
+type Limits = typeof ICON_LIMITS | typeof SCREENSHOT_LIMITS;
 // GitHub answers 414 to a longer link.
 const URL_LIMIT = 8000;
 
@@ -275,11 +277,21 @@ export function webpSize(bytes: Buffer): { width: number; height: number } {
   throw new Error(`unknown WebP chunk ${chunk}`);
 }
 
+/** Why Borea refuses an image of this size, or null. Any size within the limits is fine; none is required. */
+export function outsideLimits(limits: Limits, width: number, height: number, bytes: number): string | null {
+  const [shorter, longer] = [Math.min(width, height), Math.max(width, height)];
+  if (bytes > limits.bytes) return `Borea takes at most ${limits.bytes} bytes`;
+  if (limits.ratio === null) return shorter < limits.low || longer > limits.high ? `Borea takes ${limits.low} to ${limits.high} pixels a side` : null;
+  return shorter < limits.low || shorter > limits.high || longer > limits.ratio * shorter
+    ? `Borea takes a shorter side of ${limits.low} to ${limits.high} pixels and a longer side of at most ${limits.ratio} times that`
+    : null;
+}
+
 /**
  * The record of a committed image. Its URL names the commit that last changed the file, so the bytes behind it
  * never change; a missing, uncommitted or too large file is added to `needs` instead.
  */
-function readImage(repository: string, path: string, limits: typeof ICON_LIMITS, needs: string[], commits: Set<string>): Image | null {
+function readImage(repository: string, path: string, limits: Limits, needs: string[], commits: Set<string>): Image | null {
   const id = path.slice(path.lastIndexOf("/") + 1, -".webp".length);
   if (!existsSync(join(ROOT, path))) {
     needs.push(`\`${path}\` is missing`);
@@ -292,8 +304,9 @@ function readImage(repository: string, path: string, limits: typeof ICON_LIMITS,
   const commit = gitText("log", "-1", "--format=%H", "--", path);
   const bytes = git("cat-file", "blob", `${commit}:${path}`);
   const { width, height } = webpSize(bytes);
-  if (Math.min(width, height) < limits.low || Math.max(width, height) > limits.high || bytes.length > limits.bytes) {
-    needs.push(`\`${path}\` is ${width}x${height}, ${bytes.length} bytes; Borea takes ${limits.low} to ${limits.high} pixels a side and ${limits.bytes} bytes`);
+  const outside = outsideLimits(limits, width, height, bytes.length);
+  if (outside) {
+    needs.push(`\`${path}\` is ${width}x${height}, ${bytes.length} bytes; ${outside}`);
     return null;
   }
   commits.add(commit);

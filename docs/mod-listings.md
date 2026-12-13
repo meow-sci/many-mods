@@ -70,10 +70,13 @@ when `mod_id` does not match `mod.toml` and the workflow's `mod-name` (its `mod-
 
 # Media
 
-| File in `mods/<id>/docs/media/` | Size | Limit |
+| File in `mods/<id>/docs/media/` | Ideal | Borea accepts |
 |---|---|---|
-| `borea_thumbnail.webp` | 1024x1024 | 256 KiB |
-| `screen1.webp` to `screen<screenshot_count>.webp` | 1920x1080 | 1 MiB each |
+| `borea_thumbnail.webp` | 1024x1024 | shorter side 256 to 1024 pixels, longer side at most twice that, 256 KiB |
+| `screen1.webp` to `screen<screenshot_count>.webp` | 1920x1080 | up to 2048 pixels a side, 1 MiB each |
+
+The ideal sizes are targets, not rules: the generator reads each file's real size and takes anything Borea accepts.
+Do not enlarge a smaller original. Borea shows only the centre square of a thumbnail that is not square.
 
 ```sh
 cwebp -resize 1024 1024 -q 95 thumb.png -o borea_thumbnail.webp
