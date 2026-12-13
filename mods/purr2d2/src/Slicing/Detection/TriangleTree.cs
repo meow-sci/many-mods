@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Runtime.CompilerServices;
 using Brutal.Numerics;
 using Purr2D2.Cutting;
@@ -156,23 +157,24 @@ internal sealed class TriangleTree
 
     private Built Build()
     {
-        var order = new List<(int Primitive, int Vertex)>(Triangles);
-        var low = new List<CutPoint>(Triangles); var high = new List<CutPoint>(Triangles); var middle = new List<CutPoint>(Triangles);
+        // Only the result is allocated; the rest is as large as the mesh and borrowed.
+        var order = ArrayPool<(int Primitive, int Vertex)>.Shared.Rent(Triangles); int count = 0;
+        var low = ArrayPool<CutPoint>.Shared.Rent(Triangles); var high = ArrayPool<CutPoint>.Shared.Rent(Triangles); var middle = ArrayPool<CutPoint>.Shared.Rent(Triangles);
         for (int p = 0; p < _primitives.Length; p++)
             for (int v = 0, end = _primitives[p]?.Length ?? 0; v + 2 < end; v += 3)
             {
                 CutPoint a = Point(_primitives[p][v]), b = Point(_primitives[p][v + 1]), c = Point(_primitives[p][v + 2]);
                 if (!a.Finite || !b.Finite || !c.Finite) continue;
-                order.Add((p, v));
+                order[count] = (p, v);
                 var lo = CutPoint.Min(a, CutPoint.Min(b, c)); var hi = CutPoint.Max(a, CutPoint.Max(b, c));
-                low.Add(lo); high.Add(hi); middle.Add((lo + hi) * .5);
+                low[count] = lo; high[count] = hi; middle[count++] = (lo + hi) * .5;
             }
-        var ids = new int[order.Count];
-        for (int i = 0; i < ids.Length; i++) ids[i] = i;
-        var keys = new double[ids.Length];
-        var nodes = new List<Node> { default };
+        var ids = ArrayPool<int>.Shared.Rent(count); var keys = ArrayPool<double>.Shared.Rent(count);
+        for (int i = 0; i < count; i++) ids[i] = i;
+        // A node is split when it has more than a leaf, so a leaf has at least half of one.
+        var nodes = ArrayPool<Node>.Shared.Rent(1 + 4 * (count / LeafTriangles + 1)); int used = 1;
         var work = new Stack<(int Node, int First, int Count)>();
-        work.Push((0, 0, ids.Length));
+        work.Push((0, 0, count));
         while (work.TryPop(out var item))
         {
             var min = new CutPoint(double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity); var max = min * -1;
@@ -191,12 +193,17 @@ internal sealed class TriangleTree
                 keys[i] = size.X >= size.Y && size.X >= size.Z ? m.X : size.Y >= size.Z ? m.Y : m.Z;
             }
             Array.Sort(keys, ids, item.First, item.Count);
-            int child = nodes.Count, half = item.Count / 2;
+            int child = used, half = item.Count / 2;
             nodes[item.Node] = new(min, max, child, 0);
-            nodes.Add(default); nodes.Add(default);
+            used += 2;
             work.Push((child, item.First, half)); work.Push((child + 1, item.First + half, item.Count - half));
         }
-        return new(nodes.ToArray(), Array.ConvertAll(ids, i => order[i]));
+        var triangles = new (int, int)[count];
+        for (int i = 0; i < count; i++) triangles[i] = order[ids[i]];
+        var result = new Built(nodes.AsSpan(0, used).ToArray(), triangles);
+        ArrayPool<(int, int)>.Shared.Return(order); ArrayPool<CutPoint>.Shared.Return(low); ArrayPool<CutPoint>.Shared.Return(high);
+        ArrayPool<CutPoint>.Shared.Return(middle); ArrayPool<int>.Shared.Return(ids); ArrayPool<double>.Shared.Return(keys); ArrayPool<Node>.Shared.Return(nodes);
+        return result;
     }
 
     private static CutPoint Point(double3 v) => new(v.X, v.Y, v.Z);

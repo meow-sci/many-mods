@@ -13,16 +13,19 @@ internal static class MemoryGltf
         Buffers = Field("LoadedBuffers", typeof(byte[][])), Images = Field("LoadedImages", typeof(ITexture[]));
     internal static bool Supported => Json != null && Buffers != null && Images != null;
 
-    internal static GltfLoader Open(byte[] glb) => Supported ? FromMemory(glb) : FromTemporaryFile(glb);
+    internal static GltfLoader Open(byte[] glb) => Supported ? FromMemory(glb, json => Binary(glb, json)) : FromTemporaryFile(glb);
 
-    private static GltfLoader FromMemory(byte[] glb)
+    internal static GltfLoader Open(GlbParts mesh) => Supported ? FromMemory(mesh.Json, _ => mesh.Binary) : FromTemporaryFile(mesh.ToFile());
+
+    /// <param name="model">A whole GLB file or only its JSON; the game reads both.</param>
+    private static GltfLoader FromMemory(byte[] model, Func<Gltf, byte[]> binary)
     {
         Gltf json;
-        using (var stream = new MemoryStream(glb, writable: false)) json = GltfUtility.LoadModel(stream);
+        using (var stream = new MemoryStream(model, writable: false)) json = GltfUtility.LoadModel(stream);
         var loader = (GltfLoader)RuntimeHelpers.GetUninitializedObject(typeof(GltfLoader));
         loader.FilePath = "";
         Json!.SetValue(loader, json);
-        Buffers!.SetValue(loader, new[] { Binary(glb, json) });
+        Buffers!.SetValue(loader, new[] { binary(json) });
         Images!.SetValue(loader, new ITexture[json.Images?.Length ?? 0]);
         return loader;
     }

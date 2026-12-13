@@ -3,6 +3,24 @@ using System.Text.Json;
 
 namespace Purr2D2.Rendering;
 
+/// <summary>The two chunks of a GLB file. A cut hands them to the game's loader as they are; only a save needs the file.</summary>
+internal readonly record struct GlbParts(byte[] Json, byte[] Binary)
+{
+    internal static readonly GlbParts Empty = new([], []);
+
+    internal byte[] ToFile()
+    {
+        if (Json.Length == 0) return [];
+        int jsonSize = (Json.Length + 3) & ~3, total = checked(28 + jsonSize + Binary.Length);
+        var output = new byte[total]; var header = MemoryMarshal.Cast<byte, uint>(output.AsSpan(0, 20));
+        header[0] = 0x46546c67u; header[1] = 2u; header[2] = (uint)total; header[3] = (uint)jsonSize; header[4] = 0x4e4f534au;
+        Json.CopyTo(output, 20); output.AsSpan(20 + Json.Length, jsonSize - Json.Length).Fill((byte)' ');
+        MemoryMarshal.Write(output.AsSpan(20 + jsonSize), Binary.Length); MemoryMarshal.Write(output.AsSpan(24 + jsonSize), 0x004e4942u);
+        Binary.CopyTo(output, 28 + jsonSize);
+        return output;
+    }
+}
+
 /// <summary>
 /// Self-contained KSA mesh atlas. The surfaces' vertices lie one after the other, so the picking mesh, which covers
 /// all of them, only adds indices.
@@ -14,7 +32,7 @@ internal static class FragmentGlbWriter
     internal readonly record struct Mesh(string Name, float[] Vertices, int[] Indices);
 
     /// <param name="picker">Indices into all surfaces' vertices together.</param>
-    internal static byte[] Write(IReadOnlyList<CpuMeshUpload> surfaces, string pickerName, int[] picker, Mesh collision)
+    internal static GlbParts Write(IReadOnlyList<CpuMeshUpload> surfaces, string pickerName, int[] picker, Mesh collision)
     {
         if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("GLB export needs a little-endian machine.");
         int surfaceVertices = surfaces.Sum(s => s.VertexBytes / VertexBytes), vertices = surfaceVertices + collision.Vertices.Length / VertexFloats;
@@ -38,7 +56,7 @@ internal static class FragmentGlbWriter
     }
 
     /// <summary>The same file from finished meshes. One that repeats the vertices before it, as the picking mesh does, shares them.</summary>
-    internal static byte[] Write(IReadOnlyList<Mesh> source)
+    internal static GlbParts Write(IReadOnlyList<Mesh> source)
     {
         if (!BitConverter.IsLittleEndian) throw new PlatformNotSupportedException("GLB export needs a little-endian machine.");
         var stored = new List<float>(); var meshes = new List<Placed>(); int index = 0;
@@ -60,7 +78,7 @@ internal static class FragmentGlbWriter
 
     private readonly record struct Placed(string Name, int First, int Count, int Index, int Indices);
 
-    private static byte[] Assemble(byte[] bytes, int vertices, List<Placed> meshes)
+    private static GlbParts Assemble(byte[] bytes, int vertices, List<Placed> meshes)
     {
         int payload = bytes.Length, normalsAt = vertices * 12, uvsAt = vertices * 24, indicesAt = vertices * VertexBytes;
         var words = MemoryMarshal.Cast<byte, float>(bytes);
@@ -124,13 +142,7 @@ internal static class FragmentGlbWriter
             void Numbers(string name, ReadOnlySpan<float> values)
             { w.WriteStartArray(name); foreach (float value in values) w.WriteNumberValue(value); w.WriteEndArray(); }
         }
-        int jsonLength = (int)json.Length, jsonSize = (jsonLength + 3) & ~3, total = checked(28 + jsonSize + payload);
-        var output = new byte[total]; var header = MemoryMarshal.Cast<byte, uint>(output.AsSpan(0, 20));
-        header[0] = 0x46546c67u; header[1] = 2u; header[2] = (uint)total; header[3] = (uint)jsonSize; header[4] = 0x4e4f534au;
-        json.GetBuffer().AsSpan(0, jsonLength).CopyTo(output.AsSpan(20)); output.AsSpan(20 + jsonLength, jsonSize - jsonLength).Fill((byte)' ');
-        MemoryMarshal.Write(output.AsSpan(20 + jsonSize), payload); MemoryMarshal.Write(output.AsSpan(24 + jsonSize), 0x004e4942u);
-        bytes.CopyTo(output.AsSpan(28 + jsonSize));
-        return output;
+        return new(json.ToArray(), bytes);
     }
 
     /// <summary>All positions of the file come first, then all normals, then all UVs.</summary>

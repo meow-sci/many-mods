@@ -12,8 +12,12 @@ namespace Purr2D2.Rendering;
 
 internal sealed record CpuMeshUpload(string Name, int VertexBytes, int IndexBytes, byte[] Bytes);
 internal readonly record struct SliceSpark(double3 Point, double3 Normal);
-internal sealed record CpuFragmentAsset(string Id, byte[] Glb, byte[] Xml, CpuMeshUpload[] Uploads,
-    string[] MeshNames, PrincipalFragment Frame, double3 Extents, float MassKg, bool PositiveSide, SliceSpark[] Sparks);
+internal sealed record CpuFragmentAsset(string Id, GlbParts Mesh, byte[] Xml, CpuMeshUpload[] Uploads,
+    string[] MeshNames, PrincipalFragment Frame, double3 Extents, float MassKg, bool PositiveSide, SliceSpark[] Sparks)
+{
+    /// <summary>The whole file, made anew on each call.</summary>
+    internal byte[] Glb => Mesh.ToFile();
+}
 
 /// <summary>Pure worker-side export. No game objects, native registry, renderer or shared shape pool.</summary>
 internal static class FragmentAssetWriter
@@ -40,10 +44,22 @@ internal static class FragmentAssetWriter
         internal int Add(float3 position, float3 normal, float2 uv)
         {
             int at = VertexCount * FragmentGlbWriter.VertexFloats;
-            if (at == Vertices.Length) Array.Resize(ref Vertices, Math.Max(Vertices.Length * 2, 64 * FragmentGlbWriter.VertexFloats));
+            if (at + FragmentGlbWriter.VertexFloats > Vertices.Length) Grow(at);
             var v = Vertices.AsSpan(at, FragmentGlbWriter.VertexFloats);
             v[7] = uv.Y; v[0] = position.X; v[1] = position.Y; v[2] = position.Z; v[3] = normal.X; v[4] = normal.Y; v[5] = normal.Z; v[6] = uv.X;
             return VertexCount++;
+        }
+        // Borrowed: everything that is kept is copied out of it, in the size it has in the end.
+        private void Grow(int used)
+        {
+            var larger = ArrayPool<float>.Shared.Rent(Math.Max(Vertices.Length * 2, 64 * FragmentGlbWriter.VertexFloats));
+            Vertices.AsSpan(0, used).CopyTo(larger);
+            Return(); Vertices = larger;
+        }
+        internal void Return()
+        {
+            if (Vertices.Length > 0) ArrayPool<float>.Shared.Return(Vertices);
+            Vertices = [];
         }
         internal ReadOnlyMemory<float> Used => Vertices.AsMemory(0, VertexCount * FragmentGlbWriter.VertexFloats);
 
@@ -193,8 +209,11 @@ internal static class FragmentAssetWriter
         cancel.ThrowIfCancellationRequested();
         var glb = FragmentGlbWriter.Write(uploads, names[^2], picker, new(names[^1], collision, hull.Triangles));
         var xml = AssetXml(id, names, surfaces, source.MassKg, inertia, source.CutKind);
-        return new(id, glb, Encoding.UTF8.GetBytes(xml.ToString()), uploads, names.ToArray(), frame, extents, source.MassKg,
+        var result = new CpuFragmentAsset(id, glb, Encoding.UTF8.GetBytes(xml.ToString()), uploads, names.ToArray(), frame, extents, source.MassKg,
             source.PositiveSide, Sparks(surfaces));
+        // A cut that is cancelled or fails leaves its arrays to the garbage collector.
+        foreach (var surface in surfaces) surface.Return();
+        return result;
     }
 
     private static SliceSpark[] Sparks(Surface[] surfaces)

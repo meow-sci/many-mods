@@ -73,7 +73,7 @@ internal static class FragmentLoader
         return new FragmentGlbWriter.Mesh(mesh.Id,
             MemoryMarshal.Cast<byte, float>(upload.Bytes.AsSpan(0, upload.VertexBytes)).ToArray(),
             MemoryMarshal.Cast<byte, int>(upload.Bytes.AsSpan(upload.VertexBytes)).ToArray());
-    }).ToArray());
+    }).ToArray()).ToFile();
 
     /// <summary>What <see cref="Export"/> needs, drawn meshes first. Empty for Furce debris.</summary>
     internal static string[] ExportedMeshes(byte[] xml)

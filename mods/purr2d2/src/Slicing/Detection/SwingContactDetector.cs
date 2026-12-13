@@ -95,6 +95,17 @@ internal sealed class SwingContactDetector(SliceStrokeProvenance<Part> made)
         {
             if (item is not Vehicle vehicle || !Near(vehicle, owner, camera, middle, length * 2 + 2 * scale)
                 || !double4x4.Invert(vehicle.GetMatrixAsmb2Ego(camera), out var inverse)) continue;
+            Follow(vehicle, pose, inverse);
+        }
+        foreach (var (vehicle, track) in _tracks) if (track.Frame != _frame) _gone.Add(vehicle);
+        foreach (var vehicle in _gone) _tracks.Remove(vehicle);
+        _gone.Clear();
+        _followed.AddRange(output);
+        output.Sort(static (a, b) => a.Time.CompareTo(b.Time));
+
+        // Apart, so that only vessels at hand allocate what it captures.
+        void Follow(Vehicle vehicle, BladePose pose, double4x4 inverse)
+        {
             BladePose Map(BladePose p) => new(p.Time, Ego(p.Base).Transform(inverse), Ego(p.Tip).Transform(inverse));
             Vessels++;
             var now = Map(pose);
@@ -113,11 +124,6 @@ internal sealed class SwingContactDetector(SliceStrokeProvenance<Part> made)
             }
             track.Blade = now; track.Frame = _frame;
         }
-        foreach (var (vehicle, track) in _tracks) if (track.Frame != _frame) _gone.Add(vehicle);
-        foreach (var vehicle in _gone) _tracks.Remove(vehicle);
-        _gone.Clear();
-        _followed.AddRange(output);
-        output.Sort(static (a, b) => a.Time.CompareTo(b.Time));
     }
 
     private void Test(Vehicle vehicle, SwingPath path, SwingPath.Step step, BladePose from, BladePose to,

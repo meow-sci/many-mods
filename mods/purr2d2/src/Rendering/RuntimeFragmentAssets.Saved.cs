@@ -86,7 +86,7 @@ internal static partial class RuntimeFragmentAssets
                         while (!registration.Done) registration.AdvanceOne();
                         return;
                     }
-                    var data = new CpuFragmentAsset(file.Id, [], [], fragment.Uploads, fragment.Meshes.Select(m => m.Id).ToArray(),
+                    var data = new CpuFragmentAsset(file.Id, GlbParts.Empty, [], fragment.Uploads, fragment.Meshes.Select(m => m.Id).ToArray(),
                         default, default, 0, false, []);
                     jobs.Add((file.Id, new(new(new CpuSlice(default!, [data]), [new(data, fragment.Meshes, bundle, fragment.Colliders)]), assetsOnly: true)));
                 });

@@ -36,7 +36,7 @@ internal static partial class RuntimeFragmentAssets
             cancel.ThrowIfCancellationRequested();
             var fragment = data.Fragments[i];
             var meshes = new MeshReference[fragment.MeshNames.Length];
-            using (var gltf = MemoryGltf.Open(fragment.Glb))
+            using (var gltf = MemoryGltf.Open(fragment.Mesh))
                 for (int m = 0; m < meshes.Length; m++)
                 {
                     cancel.ThrowIfCancellationRequested();
@@ -46,7 +46,7 @@ internal static partial class RuntimeFragmentAssets
             FragmentTopology.Remember(XDocument.Parse(Encoding.UTF8.GetString(fragment.Xml)));
             Descriptions[fragment.Id] = fragment.Xml;
             // The meshes are loaded; stop retaining large duplicate buffers in the handoff.
-            loaded[i] = new(fragment with { Glb = [], Xml = [] }, meshes, bundle,
+            loaded[i] = new(fragment with { Mesh = GlbParts.Empty, Xml = [] }, meshes, bundle,
                 FragmentLoader.ColliderUploads(bundle, meshes, fragment.Uploads.Length));
         }
         return new(data with { Fragments = loaded.Select(f => f.Data).ToArray() }, loaded);
