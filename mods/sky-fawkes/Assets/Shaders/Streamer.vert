@@ -23,6 +23,7 @@ layout(location = 6) flat out vec2 vRoot;        // place of its root round the 
 const int SEGMENTS = 24;
 const int PLUME_SEGMENTS = 12;    // the plume alone is too wide and soft to show the finer turns
 const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
+const float ROOT_PLUME = 0.8;     // share of the plume's glow that is there at the craft's edge already
 
 // The place at a distance along a path: a smooth curve through the path's places, and past the last of them on,
 // straightening.
@@ -62,7 +63,7 @@ vec3 Along(Strand s, float run)
     CraftDraw c = crafts[push.craft];
     float radius = c.size.z, phase = c.camera.w, behind = run / radius, wild = c.ribbon.y, craft = c.streak.y * 7.3;
     // A trail drawn longer for being far away has longer, flatter waves: FarLook.Stretch.
-    float stretch = pow(max(c.hot.w, 1.0), 0.8), lag = behind / stretch, sway = behind / sqrt(stretch);
+    float stretch = pow(max(c.hot.w / 1.5, 1.0), 0.8), lag = behind / stretch, sway = behind / sqrt(stretch);
 
     // The gas's own way round the craft, and a wave that travels down the ribbon.
     vec3 world = OnPath(s.first, run);
@@ -145,24 +146,26 @@ void main()
         // All this goes by the craft's thickness: the body radius of one side-on is many times that.
         float risen = behind / c.ribbon.z;
         halfWidth *= mix(0.2, 1.0, smoothstep(0.0, max(0.9, 5.0 * halfWidth / (radius * c.ribbon.z)), risen));
-        // Never thinner than a pixel and a half, and wider still far away: thinner ones get dimmer instead, though less
-        // than by their width, or the trail of a craft far away would be lost.
+        // Never thinner than a pixel and a half, and wider still far away: a thinner one is dimmer by as much instead, so
+        // it gives the light it would give if the picture of a near one were made smaller.
         float w = (c.cellToClip * vec4(world, 1.0)).w;
         float leastWidth = (0.75 + 0.25 * log2(max(c.hot.w, 1.0))) * max(w, 0.0) / max(c.trail.y, 1.0e-6);
-        float dim = sqrt(min(halfWidth / max(leastWidth, 1.0e-6), 1.0));
+        float dim = min(halfWidth / max(leastWidth, 1.0e-6), 1.0);
         halfWidth = max(halfWidth, leastWidth);
         // Round each a soft glow spreads out on the way back and runs into the next one's. Together they are the plume,
         // which has the outline of the whole bundle, and the streamers are the brighter strands in it. It goes on
         // widening until it reaches across the bundle: the streamers stay a body radius apart all the way back, which is
         // what is seen of a craft some way off.
-        float spread = max(halfWidth, radius * c.ribbon.z * min(0.2 * smoothstep(0.0, 1.2, risen) + 0.1 * risen, min(0.4 + 0.05 * risen, 1.1)) * (1.0 - 0.3 * u));
+        // It is there from the craft's edge on, as wide as the gap to the next one: the glow of the hot layer runs on
+        // in it without a break, and the strands come up inside it further back.
+        float spread = max(halfWidth, radius * c.ribbon.z * min(0.2 + 0.1 * risen, min(0.4 + 0.05 * risen, 1.1)) * (1.0 - 0.3 * u));
         float merged = smoothstep(0.2, 3.5, risen);
-        // Further back, and where they are finer than a pixel, the strands give way to it.
-        float back = smoothstep(4.0, 14.0, risen), fine = 1.0 - dim;
+        // Further back the strands give way to it.
+        float back = smoothstep(4.0, 14.0, risen);
         // In the plume none stands out: the hot and the faint ones have mixed.
-        float plume = c.ribbon.w * mix(heat, 0.6 * lively, 0.8) * 0.7 * (1.0 + 1.3 * back + fine) * c.streamer.y / max(spread, c.streamer.y);
+        float plume = c.ribbon.w * mix(heat, 0.6 * lively, 0.8) * 0.7 * (1.0 + 1.3 * back) * c.streamer.y / max(spread, c.streamer.y);
         ends[i] = End(world - c.camera.xyz, behind, vec2(halfWidth, spread),
-            level * dim * vec2(heat * mix(1.0, 0.85, merged) * mix(1.0, 0.45, max(back, fine)), plume * merged));
+            level * vec2(dim * heat * mix(1.0, 0.85, merged) * mix(1.0, 0.45, back), plume * mix(ROOT_PLUME, 1.0, merged)));
         if (push.layer == 1u)
             ends[i].bright.x = 0.0;
         else if (push.layer == 2u)

@@ -1,5 +1,12 @@
 # Update log
 
+## 2026-12-13 (the same look near and far)
+* **Update**: DESIGN.md: 2.2 "Near and far" (one box, the same streamers and sparks and one way of drawing at every
+  distance; the march steps by the pixel where the cells are finer; the far boost keeps the hue and begins where a
+  craft is a few pixels), 2.1 (the plume from the craft's edge on, the heat shield seen from ahead, slim sparks), 5.1
+  "Its size", 5.3 and 6 follow, 9.1's costs by distance. game-tests.md: new `distance-look` with `check_distance.py`,
+  `flythrough.py`, `skyfawkes.animate phase`, how to read GPU time of a small pass; `distance` expects one box.
+
 ## 2026-12-13 (round streamers)
 * **Update**: DESIGN.md: "Streamers and sparks are round, not flat", the plume in the half-resolution target, view
   bindings kept by the depth image's generation, costs. game-tests.md: new `end-on-views` with `check_edges.py` and the

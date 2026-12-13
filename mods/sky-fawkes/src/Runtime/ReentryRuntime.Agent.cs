@@ -303,9 +303,15 @@ internal sealed partial class ReentryRuntime
     internal string AgentAnimate(string? parameters)
     {
         double seconds = 0.0;
-        if (!string.IsNullOrWhiteSpace(parameters) && JsonNode.Parse(parameters) is JsonObject given && given["seconds"] is { } value)
+        if (!string.IsNullOrWhiteSpace(parameters) && JsonNode.Parse(parameters) is JsonObject given)
         {
-            seconds = value.GetValue<double>();
+            if (given["seconds"] is { } value) seconds = value.GetValue<double>();
+            if (given["phase"] is { } phase)
+            {
+                double at = phase.GetValue<double>();
+                if (!double.IsFinite(at) || at < 0.0 || at >= 32768.0) throw new ArgumentException("'phase' must be from 0 to under 32768.");
+                _animationPhase = (float)at;
+            }
         }
 
         if (!double.IsFinite(seconds) || seconds < 0.0 || seconds > 60.0)

@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing sky-fawkes in the game
-description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-one scenarios.
+description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-five scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
@@ -39,6 +39,8 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   sleep in the shell: the game drops to a few frames a second while no command is running.
 - How fast something moves is judged from pictures a known time apart: pause (`time.set speed=0`), then
   `skyfawkes.animate seconds=0.0333` before each `shot`. `tests/game/scenarios/entry-motion.json` does this;
+  `skyfawkes.animate phase=<n>` with `skyfawkes.settings flowSpeed=0` holds the flow at one moment instead, so that
+  pictures from several places show the same gas (`distance-look.json`);
   `docs/reference/reentry-footage.md` holds the same kind of strip from recordings of real entries, the measure to
   compare them with (its section G), and what a look change should be checked against. The motion runs at the
   game's speed, up to ten times real time (`docs/DESIGN.md` 5.2), so a look is judged at 1x;
@@ -48,6 +50,11 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   picture. OBS records only the game's window, in a profile and scene collection of the harness's own, and is put
   back afterwards; `harness/ksa-agent video setup` says what is missing. The game's frame caps decide how many new
   pictures a video holds: `call bridge.pacing fps=60 idleFps=60` for the recording ("Video" in HARNESS.md).
+- A change that shows only in motion, a pop between two distances or angles, is looked at live:
+  `python3 mods/sky-fawkes/tests/game/flythrough.py --instance <name> [--world titan|earth|triton] [--loops <n>]`
+  holds the controlled capsule in an entry and flies the camera round it for two minutes a loop, out to 60 radii,
+  round the front and 30 seconds along the inside of the trail. `--check` needs no game: it fails when that leg leaves
+  the trail (more than the capsule's radius from its middle line).
 - `skyfawkes.state` and `skyfawkes.settings` (`src/Runtime/AgentCommands.cs`) are the mod's own commands on the
   bridge. A picture shows that something is wrong and the state shows what, so when a change adds something a
   picture cannot show, add it to `skyfawkes.state`.
@@ -97,7 +104,11 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   their own, so compare with it closed. A change
   made for speed is kept only when a measurement of this kind shows it, and must leave the picture as it was:
   compare full-size pictures of the same paused frame pixel for pixel, against the difference two pictures of
-  the same shaders show.
+  the same shaders show. Read GPU rows with the frame caps off (`bridge.pacing fps=0 idleFps=0`): at 60 frames a
+  second the card clocks down and a far craft reads dearer than a near one. A pass over a few pixels is not nearly
+  free: its time is that of the longest chain of reads one after the other (a ray's steps, a loop in a vertex
+  shader), so count those, not the pixels. Two builds are compared in one sitting, one after the other and back;
+  numbers of different hours differ by half.
 
 # Scenarios
 
@@ -114,7 +125,8 @@ there unless a step launches one.
 | `large-craft.json` | Launches the two large designs kept under `tests/game/vehicles`, one after the other, holds each at an entry condition in three attitudes, reads its box, trail and GPU time and takes a picture of each, removes it. | 102, 85 s |
 | `capsule.json` | Launches the capsule kept under `tests/game/vehicles`, holds it heat shield first at an entry condition and takes four pictures from the side; then 30 degrees off the flow and heat shield last, a picture each. | 54, 16 s |
 | `end-on-views.json` | The views along the flow, where flat streamers folded into shards: the booster cluster and the capsule from ahead, from inside the wake looking forward and a little beside both, with the gas frozen and the sparks off, each with the streamers and without. `python3 mods/sky-fawkes/tests/game/check_edges.py <run folder>` (Pillow, numpy) then counts the hard edges the streamers alone add to each picture: at most 400 pixels, 3 to 362 with round streamers, up to 4,656 with the flat ones. | 127, 80 s |
-| `distance.json` | One large craft against the night sky from 3, 12, 40 and 110 of its radii: its box must shrink, the trail stays a streak; from 3000 it has no box, and gets one again. GPU time at each. | 64, 46 s |
+| `distance.json` | One large craft against the night sky from 3, 12, 40 and 110 of its radii: its box must stay the same down to 40, the trail stays a streak; from 3000 it has no box, and gets one again. GPU time at each. | 64, 46 s |
+| `distance-look.json` | The same look near, medium and far: the capsule over Titan and over Earth from the side at 3.4, 12 and 40 radii, the flow held at one phase and the sparks off, each with the effect and without, and once more with its gas started at 40 radii. The box and the number of streamers must be the same at all three. `python3 mods/sky-fawkes/tests/game/check_distance.py <run folder>` then shrinks each nearer picture to the craft size of the farther one and compares the hue, the width of the trail at twelve places (where it is at least half as bright as its brightest there, so the game's bloom, as many pixels wide at every distance, does not count), its brightness there and how much its strands stand out; it needs Pillow and numpy. | 130, 124 s |
 | `break-up.json` | A stock Gemini 7 let go at 62 km and 7 km/s and staged four times: at least three pieces must glow. Pictures of them from close, far and very far, with the GPU time of all together. | 63, 38 s |
 | `second-view.json` | Opens one of the game's spare camera windows beside the main view: of the solar system, where nothing may be drawn for a craft that small, then following the capsule, where both views draw it. | 29, 12 s |
 | `planet-colours.json` | The capsule held in a usual entry at every body with an atmosphere (Io's own air is too thin to glow: its gas is shown over Earth; Ganymede has a mixture but no air to fly through): the mixture and the channel that leads the colour are checked, with a picture from close and one of the trail. | 207, 110 s |

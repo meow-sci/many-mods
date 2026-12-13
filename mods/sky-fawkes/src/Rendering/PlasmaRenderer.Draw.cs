@@ -18,24 +18,26 @@ namespace SkyFawkes.Rendering;
 internal sealed unsafe partial class PlasmaRenderer
 {
     /// <summary>No streamers while the body's radius covers fewer pixels than this, and all of them from
-    /// <see cref="StreamerFullPixels"/> on; in between their number follows the size and the fewer are wider.</summary>
+    /// <see cref="StreamerFullPixels"/> on: as long as the craft can be made out it has the same streamers at every
+    /// distance. Below that it is a streak, their number follows its size and the fewer are wider.</summary>
     private const float StreamerMinPixels = DetailPlanner.LeastPixels;
 
-    private const float StreamerFullPixels = 60f;
+    private const float StreamerFullPixels = 2f * DetailPlanner.StreakPixels;
     private const int MinStreamers = 36;
 
-    /// <summary>From this size of the body's radius on the plume round the streamers is drawn at half the view's
-    /// resolution: from inside the trail each of them covers most of the view. Below it they are finer than that shows.</summary>
-    private const float PlumeApartPixels = 100f;
-
-    /// <summary><see cref="DrawPush.Layer"/> of the plume alone and of the strands alone.</summary>
+    /// <summary><see cref="DrawPush.Layer"/> of the plume round the streamers, drawn at half the view's resolution (it is
+    /// wide and soft, and from inside the trail each covers most of the view), and of the strands, drawn at the full one.
+    /// Both at every distance, so that no size of the craft changes how they are drawn.</summary>
     private const uint PlumeLayer = 1, StrandLayer = 2;
 
     /// <summary>The longest streamer over the length that is set (Streamer.vert).</summary>
     private const float MostStreamerLength = 1.15f;
 
-    private const float SparkMinPixels = 12f;
-    private const float SparkFullPixels = 60f;
+    /// <summary>All sparks while the craft can be made out, as with the streamers; finer than a pixel they fade
+    /// (Spark.vert).</summary>
+    private const float SparkMinPixels = DetailPlanner.StreakPixels;
+
+    private const float SparkFullPixels = 2f * DetailPlanner.StreakPixels;
 
     /// <summary>Vertices of one streamer, one spark and the box round the gas.</summary>
     private const int StreamerVertices = 144, PlumeVertices = 72, SparkVertices = 6, BoxVertices = 36;
@@ -248,8 +250,8 @@ internal sealed unsafe partial class PlasmaRenderer
             float end = MathF.Max(box.Cells * 2f, place.BackStation + trail);
             var craft = new ViewCraft { Box = box.DrawSet, Distance = Vector3.Distance(cameraCell, new Vector3(0.5f * box.Cells, 0.5f * box.Cells, box.Cells)) * (double)h };
             float pixels = focal * frame.BodyRadius / (float)Math.Max(craft.Distance, frame.BodyRadius);
-            float boost = FarLook.Boost(FarLook.Distance(pixels, height), frame.FarStart, frame.FarGlow);
-            float presence = FarLook.Presence(pixels, DetailPlanner.LeastPixels), far = boost * presence;
+            float boost = FarLook.Boost(FarLook.Distance(pixels, height), frame.FarStart * FarLook.StartRadii, frame.FarGlow);
+            float presence = FarLook.Presence(pixels, DetailPlanner.LeastPixels);
             // Its box is there for another view.
             if (!(presence > 0f)) continue;
             float glare = _sliceView == 0 ? FarLook.Glare(pixels, height, boost) : 0f;
@@ -269,24 +271,24 @@ internal sealed unsafe partial class PlasmaRenderer
             {
                 CellToClip = cellToClip,
                 Camera = new Vector4(cameraCell, frame.Phase),
-                Layer = new Vector4(frame.ShockRadiance * (NonNegative(frame.ShockBrightness) * LookTuning.LayerGlow * far / radius), _sliceView),
-                Wake = new Vector4(frame.WakeRadiance * (NonNegative(frame.TrailBrightness) * LookTuning.TrailGlow * far / radius), trail),
-                Hull = new Vector4(frame.HullRadiance * far, ReferenceEquals(vehicle, inside) ? 1f : 0f),
+                Layer = new Vector4(frame.ShockRadiance * (NonNegative(frame.ShockBrightness) * LookTuning.LayerGlow * presence / radius), _sliceView),
+                Wake = new Vector4(frame.WakeRadiance * (NonNegative(frame.TrailBrightness) * LookTuning.TrailGlow * presence / radius), trail),
+                Hull = new Vector4(frame.HullRadiance * presence, ReferenceEquals(vehicle, inside) ? 1f : 0f),
                 Size = new Vector4(box.Cells, 2f * box.Cells, radius, place.BackStation),
-                Streak = new Vector4(frame.StreakContrast, (frame.Seed & 0xFF) / 255f, _quality.StepCells, _quality.MaxSteps),
+                Streak = new Vector4(frame.StreakContrast, (frame.Seed & 0xFF) / 255f, _quality.StepCells * DetailPlanner.Stride(radius, pixels), _quality.MaxSteps),
                 Trail = new Vector4(frame.Raggedness, focal * h,
                     LookTuning.LayerDepth * NonNegative(frame.FrontOpacity) / radius, LookTuning.TrailDepth * NonNegative(frame.TrailOpacity) / radius),
                 CellFromAsmbX = place.CellRow(place.AxisX),
                 CellFromAsmbY = place.CellRow(place.AxisY),
                 CellFromAsmbZ = place.CellRow(place.Flow),
-                Streamer = new Vector4(longest, LookTuning.StreamerWidth * frame.StreamerWidth * radius * slender * wider, LookTuning.StreamerGlow * NonNegative(frame.StreamerBrightness) * MathF.Sqrt(slender) * wider * far,
+                Streamer = new Vector4(longest, LookTuning.StreamerWidth * frame.StreamerWidth * radius * slender * wider, LookTuning.StreamerGlow * NonNegative(frame.StreamerBrightness) * MathF.Sqrt(slender) * wider * presence,
                     LookTuning.StreamerDepth * NonNegative(frame.TrailOpacity)),
                 Ribbon = new Vector4(NonNegative(frame.StreamerTaper), NonNegative(frame.StreamerVariation), slender, NonNegative(frame.PlumeGlow)),
                 Spark = new Vector4(frame.SparkRate, LookTuning.SparkGlow * NonNegative(frame.SparkBrightness) * presence, frame.SparkLength, frame.SparkSize),
                 Hot = new Vector4(frame.ShockRadiance, boost),
                 Cool = new Vector4(frame.WakeRadiance, glare),
             };
-            craft.Push = new DrawPush { Craft = _frameIndex * MaxDraws + (uint)_written, Layer = pixels >= PlumeApartPixels ? StrandLayer : 0, Pixel = new Vector2(1f / width, 1f / height) };
+            craft.Push = new DrawPush { Craft = _frameIndex * MaxDraws + (uint)_written, Layer = StrandLayer, Pixel = new Vector2(1f / width, 1f / height) };
             _written++;
             _view.Add(craft);
         }

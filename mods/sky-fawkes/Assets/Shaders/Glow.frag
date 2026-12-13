@@ -13,6 +13,7 @@ const float LEAST_GLOW = 0.004;     // dimmer gas is skipped
 const float MOST_GLOW = 12.0;        // radiance that ever deeper gas tends to
 const float THIN_GLOW = 0.45;       // radiance below which gas fades faster than its depth
 const float SIDE_FADE = 7.0;        // cells over which the gas fades out at the sides of the box
+const float FACE_GLOW = 5.5;        // radiance the hot layer is held to, seen from ahead, where it presses less on the hull
 
 CraftDraw c;
 
@@ -163,6 +164,7 @@ void main()
     }
 
     // The hull glows where the hot layer presses on it: the gas in its lee is hot as well, but far too thin to heat it.
+    float pressed = -1.0;
     if (hit < whole.y && !cabin)
     {
         vec3 p = origin + hit * ray;
@@ -170,6 +172,7 @@ void main()
         {
             vec4 f = textureLod(field, p / box, 0.0);
             glow += through * c.hull.rgb * clamp(0.8 * sqrt(f.x) + 0.02 * f.z, 0.0, 0.8);
+            pressed = f.x;
         }
     }
 
@@ -177,5 +180,18 @@ void main()
     // body of gas grows steeply from its edge, which would end the glow in a line against the sky.
     float peak = max(glow.r, max(glow.g, glow.b));
     float thin = peak / (peak + THIN_GLOW);
-    outColor = vec4(glow * (thin * MOST_GLOW / (MOST_GLOW + peak)), (1.0 - clear) * thin);
+    glow *= thin * MOST_GLOW / (MOST_GLOW + peak);
+
+    // From ahead the layer is seen flat on the hull, all of it far above white: a white disc with an edge. There it
+    // goes by its gas on the hull behind it: white-hot where the air is met head on, held to the layer's own colour
+    // toward the edge, where the gas has given way, about as bright as the gas beside the hull. Not from the side,
+    // where the layer is seen on edge.
+    float ahead = smoothstep(0.45, 0.8, ray.z);
+    if (pressed >= 0.0 && ahead > 0.0)
+    {
+        peak = max(glow.r, max(glow.g, glow.b)) / FACE_GLOW;
+        peak *= peak;
+        glow *= mix(1.0, inversesqrt(sqrt(1.0 + peak * peak)), ahead * (1.0 - smoothstep(0.8, 1.3, pressed)));
+    }
+    outColor = vec4(Lifted(glow, c.hot.w), (1.0 - clear) * thin);
 }

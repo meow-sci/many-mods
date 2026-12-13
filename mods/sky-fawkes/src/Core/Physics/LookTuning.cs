@@ -65,7 +65,9 @@ public readonly record struct LookSettings(
     /// <summary>Denser gas than this hides more than its own glow replaces, and turns into dark ribbons by day.</summary>
     public const float MaxOpacity = 5f;
 
-    /// <summary>How strongly the glow rises with distance, and from how many body radii away.</summary>
+    /// <summary>How strongly the glow rises with distance, and from how many sizes of the vehicle away
+    /// (<see cref="FarLook.StartRadii"/> body radii each). The default start is where the body's radius is 0.7% of
+    /// the view's height: nearer than that a craft looks the same at every distance.</summary>
     public const float MaxFarGlow = 2f, MinFarStart = 5f, MaxFarStart = 200f, DefaultFarStart = 15f;
 
     /// <summary>All at 1, the far start at its default.</summary>

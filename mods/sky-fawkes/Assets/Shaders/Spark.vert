@@ -21,7 +21,8 @@ const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
 // The middle of the hottest gas on the hull, in cells: before the shield of a capsule, along the belly of a launcher.
 vec3 Hottest(CraftDraw c)
 {
-    const int SAMPLES = 64;
+    // Few: each is a read from the whole box, taken one after the other in every vertex of the glare.
+    const int SAMPLES = 16;
     vec3 box = vec3(c.size.xx, c.size.y), sum = vec3(0.0);
     float weights = 0.0;
     int count = emitters.length() / 2, each = max(count / SAMPLES, 1);
@@ -109,8 +110,11 @@ void main()
     float halfWidth = radius * c.spark.w * mix(0.006, 0.014, Random(life + 9u));
     vec4 clip = c.cellToClip * vec4(at, 1.0);
     float leastWidth = 0.6 * max(clip.w, 0.0) / max(c.trail.y, 1.0e-6);
+    // Finer than a pixel it gives the light it would give if the picture of a near one were made smaller.
     float dim = min(halfWidth / max(leastWidth, 1.0e-6), 1.0);
-    halfWidth = max(halfWidth, leastWidth);
+    // Never wider than a few pixels either: one that passes right before the camera stays a slim streak, not a blob.
+    float mostWidth = (0.0022 / push.pixel.y) * max(clip.w, 0.0) / max(c.trail.y, 1.0e-6);
+    halfWidth = max(min(halfWidth, mostWidth), leastWidth);
 
     // The quad is wide enough for the halo.
     const float HALO = 5.0;
@@ -123,7 +127,7 @@ void main()
 
     float flicker = mix(0.6, 1.3, textureLod(noiseBlock, vec3(Random(life + 10u), 0.5, c.camera.w * (13.0 / 256.0)), 0.0).r);
     float near = c.hull.w > 0.5 ? 1.0 : smoothstep(0.1 * radius, 0.8 * radius, distance_);
-    float brightness = c.spark.y * flicker * near * max(dim, 0.25) * smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.55, 1.0, age));
+    float brightness = c.spark.y * flicker * near * dim * smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.55, 1.0, age));
     gl_Position = c.cellToClip * vec4(c.camera.xyz + vCell, 1.0);
     vPlace = vec3(0.0, 0.0, brightness);
     vShape = vec2(halfWidth, age);

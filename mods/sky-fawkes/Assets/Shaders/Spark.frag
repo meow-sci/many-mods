@@ -34,8 +34,9 @@ void main()
     if (!Meet(vFrom, vTo, ray, SceneHit(c.cellToClip, c.camera.xyz, ray, depth), 0.05 * vShape.x, m))
         discard;
     float apart = length(m.offset) / vShape.x;
-    // Brightest at the head. Seen on its end it is a round speck.
-    float core = exp(-0.5 * m.beside2 / (BELL * BELL * vShape.x * vShape.x)) * Share(m, vec2(BELL * vShape.x)).x / max(m.sine, 0.2) * pow(m.at, 1.5);
+    // Brightest and widest at the head, drawn out to a fine tail. Seen on its end it is a round speck.
+    float bell = BELL * vShape.x * mix(0.35, 1.0, m.at * m.at);
+    float core = exp(-0.5 * m.beside2 / (bell * bell)) * Share(m, vec2(BELL * vShape.x)).x / max(m.sine, 0.2) * pow(m.at, 1.5);
     float halo = max(1.0 - apart / 5.0, 0.0);
     halo *= halo * 0.05;
     vec3 color = Cooled(mix(c.hot.rgb, c.cool.rgb, smoothstep(0.1, 0.6, vShape.y)), vShape.y);

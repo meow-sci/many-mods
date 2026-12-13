@@ -51,6 +51,15 @@ vec3 Cooled(vec3 color, float x)
     return color * mix(vec3(1.0), vec3(1.0, 0.45, 0.2), smoothstep(-0.2, 0.4, x));
 }
 
+// A craft far away is drawn brighter, or it would be lost among the stars (FarLook): its faint parts by the whole of the
+// boost, its bright ones hardly. So the glow keeps its hue and its contrast, and its head does not grow into a white disc.
+vec3 Lifted(vec3 glow, float boost)
+{
+    const float KNEE = 0.5;
+    float peak = max(glow.r, max(glow.g, glow.b));
+    return glow * (1.0 + (max(boost, 1.0) - 1.0) * KNEE / (KNEE + peak));
+}
+
 float Random(uint n)
 {
     n ^= n >> 16;

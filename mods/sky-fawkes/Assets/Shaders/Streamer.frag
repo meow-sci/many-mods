@@ -82,13 +82,17 @@ void main()
     // In the bend round the edge of the craft it would pile up before the glow there when seen from straight behind.
     gas *= mix(smoothstep(0.1, 0.6, sine), 1.0, straight);
     float risen = behind / min(c.ribbon.z * mix(0.5, 2.0, vStreamer.y), 0.45 * vStreamer.z);
-    float fade = smoothstep(0.0, 1.0, risen) * exp(-2.2 * t) * (1.0 - t);
-    vec3 color = mix(c.hot.rgb, c.cool.rgb, smoothstep(0.0, 1.0, 0.7 * risen));
+    // The plume is the same all round the craft: it comes out of the glow at the edge at once and cools evenly.
+    float even = behind / c.ribbon.z;
+    vec2 fade = vec2(smoothstep(0.05, 1.2, risen), smoothstep(0.0, 0.5, even) * (1.0 + 0.6 * exp(-even / 0.6))) * exp(-2.2 * t) * (1.0 - t);
+    vec3 strand = mix(c.hot.rgb, c.cool.rgb, smoothstep(0.0, 1.0, 0.7 * risen));
+    vec3 plume = mix(c.hot.rgb, c.cool.rgb, smoothstep(0.0, 1.0, 0.45 * even));
     vec2 whole = fade * gas * vec2(pattern, wisps) * mix(vBright.xy, vBright.zw, s);
     float glow = whole.x + whole.y;
+    vec3 color = (strand * whole.x + plume * whole.y) / max(glow, 1.0e-6);
     // Where two pieces meet one hides part of the other. So each gives of the whole glow what it covers of what the whole
     // would cover: one over the other is then exactly as bright as a single piece.
     float covers = 1.0 - exp(-c.streamer.w * dot(whole, share)), all_ = 1.0 - exp(-c.streamer.w * glow);
     float part = all_ > 1.0e-3 ? covers / all_ : dot(whole, share) / max(glow, 1.0e-6);
-    outColor = vec4(Cooled(color, t * 0.9) * (glow * part), covers);
+    outColor = vec4(Lifted(Cooled(color, t * 0.9) * (glow * part), c.hot.w), covers);
 }
