@@ -7,6 +7,9 @@ internal static class SaberLimits
     internal const float MinimumSliceReachMultiplier = 1;
     internal const float MaximumSliceReachMultiplier = 4;
     internal const float DefaultSliceReachMultiplier = 2;
+    internal const int MinimumSliceIntervalMs = 5;
+    internal const int MaximumSliceIntervalMs = 1000;
+    internal const int DefaultSliceIntervalMs = 100;
     internal const double MaximumSimulationSpeed = 5;
     internal const double MaximumSimulationStep = .25;
 

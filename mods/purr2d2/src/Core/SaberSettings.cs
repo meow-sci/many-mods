@@ -109,6 +109,8 @@ public sealed class SaberSettings
     public float SliceReachMultiplier { get; set; } = SaberLimits.DefaultSliceReachMultiplier;
     public float TreeCutFireSeconds { get; set; } = 10;
     public bool PassiveContactCutsEnabled { get; set; } = false;
+    /// <summary>The blade cuts nothing more it touches within this time of a cut.</summary>
+    public int SliceIntervalMs { get; set; } = SaberLimits.DefaultSliceIntervalMs;
     public float ColorR { get; set; } = .12f;
     public float ColorG { get; set; } = .75f;
     public float ColorB { get; set; } = 1f;
@@ -168,6 +170,7 @@ public sealed class SaberSettings
     {
         BladeLength = Clamp(BladeLength, .25f, SaberLimits.MaximumBladeLength, 1.4f);
         SliceReachMultiplier = SaberLimits.ValidateSliceReachMultiplier(SliceReachMultiplier);
+        SliceIntervalMs = Math.Clamp(SliceIntervalMs, SaberLimits.MinimumSliceIntervalMs, SaberLimits.MaximumSliceIntervalMs);
         TreeCutFireSeconds = Clamp(TreeCutFireSeconds, 0, 60, 10);
         ColorR = Clamp(ColorR, 0, 1, .12f);
         ColorG = Clamp(ColorG, 0, 1, .75f);

@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-12 (time between cuts)
+* **Update**: `research-slicing-physics.md` has the time between cuts; `settings-window.md` its row; `game-tests.md` the longer `swing-contact`, new `purr2d2.swings` fields and results; `ACCEPTANCE.md` the evidence.
+
 ## 2026-12-12 (less stutter after cuts)
 * **Update**: `slice-performance.md` has why frames are long after a cut, what was changed and measured, and how to measure it; `COMPATIBILITY.md` has four new rows; `game-tests.md` has the results and `game-profiler`'s frame rate; `ACCEPTANCE.md` has the evidence.
 

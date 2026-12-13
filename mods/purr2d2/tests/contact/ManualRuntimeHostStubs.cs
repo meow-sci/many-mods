@@ -16,10 +16,10 @@ namespace Purr2D2.Cutting
     internal sealed class ArbitrarySlicer
     {
         internal static readonly List<ArbitrarySlicer> All = [];
-        internal static int Begins, Isolations, Commits;
+        internal static int Begins, Isolations, Commits, Refusals;
         internal static string? BeginError;
         internal static List<Part>? NextCreatedParts;
-        internal static void Reset() { All.Clear(); Begins = Isolations = Commits = 0; BeginError = null; NextCreatedParts = null; }
+        internal static void Reset() { All.Clear(); Begins = Isolations = Commits = Refusals = 0; BeginError = null; NextCreatedParts = null; }
 
         internal bool Active { get; private set; }
         internal bool NeedsCapture { get; private set; }
@@ -38,6 +38,7 @@ namespace Purr2D2.Cutting
         internal void Begin(Part part, SlicePlane plane, bool assisted = false)
         {
             if (BeginError != null) throw new InvalidOperationException(BeginError);
+            if (Refusals > 0) { Refusals--; throw new InvalidOperationException("this part cannot be cut"); }
             if (Active || HasRetired) throw new InvalidOperationException("the cutter is in use");
             Begins++; Part = part; Plane = plane; Active = NeedsCapture = true; Ready = false; Error = null;
         }

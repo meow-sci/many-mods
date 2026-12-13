@@ -7,6 +7,15 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## Time between cuts (2026-12-12)
+
+A swing through many parts made dozens of cuts. [A setting](research-slicing-physics.md#the-time-between-cuts) now keeps at least
+100 ms between them (5 to 1000 ms).
+
+In game: [results](game-tests.md) on `low` and `purr2d2-rt`. Managed: `validate.py --run-tests` passes 3,191 checks and stops only at the
+shader compile step (no glslangValidator on this PC); nine new checks in `ManualRuntimeChecks` cover the order, parts that cannot
+be cut and a change of kitten. The setting's limits and its saving are in `TreeCutFireSettingsChecks`.
+
 ## Less stutter after cuts (2026-12-12)
 
 [What changed, with measurements](slice-performance.md#stutter-after-a-cut-2026-12-12): simple drag for pieces, launch pad

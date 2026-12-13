@@ -6,6 +6,13 @@ internal static class TreeCutFireSettingsChecks
     {
         var settings = new SaberSettings();
         Check(!settings.PassiveContactCutsEnabled, "new and reset settings default to intentional cuts");
+        Check(settings.SliceIntervalMs == 100, "new settings leave 100 ms between cuts");
+        foreach (var (set, kept) in new[] { (-1, 5), (4, 5), (5, 5), (1000, 1000), (1001, 1000) })
+        {
+            settings.SliceIntervalMs = set;
+            settings.Validate();
+            Check(settings.SliceIntervalMs == kept, "the time between cuts stays within 5 and 1000 ms");
+        }
         Check(settings.TreeCutFireSeconds == 10, "new settings use ten seconds of tree fire");
         foreach (float value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
         {
@@ -28,8 +35,11 @@ internal static class TreeCutFireSettingsChecks
             var migrated = SaberSettings.Load(path);
             Check(migrated.TreeCutFireSeconds == 10 && !migrated.PassiveContactCutsEnabled,
                 "old preference files receive the defaults including intentional cuts");
+            Check(migrated.SliceIntervalMs == 100, "preference files without it get the default time between cuts");
             settings.PassiveContactCutsEnabled = true;
+            settings.SliceIntervalMs = 250;
             settings.Save(path);
+            Check(SaberSettings.Load(path).SliceIntervalMs == 250, "the time between cuts survives save/load");
             Check(SaberSettings.Load(path).PassiveContactCutsEnabled, "passive contact preference survives save/load");
             // What older versions saved, with choices that are gone, must not cost the player the other settings.
             File.WriteAllText(path, "{\"VesselContactDetector\":\"legacy-ribbon\",\"ClutterContactDetector\":null,\"ContactPlaneStrategy\":\"blade-limited\",\"SliceExecutionMode\":\"legacy-serial\",\"SliceWorkerCount\":99,"

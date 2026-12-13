@@ -38,6 +38,8 @@ internal sealed partial class SaberRuntime
     private readonly GroundContactDetector _ground = new();
     private readonly List<GroundContactDetector.Contact> _groundHits = [];
     private readonly List<PendingContact> _pendingContacts = [];
+    // When the blade touched what it then cut, as far back as a contact may still wait.
+    private readonly List<double> _cutTouches = [];
     private SwingCutting _swingCutting;
     private double _lastScale = 1;
     private SwingPath.Step? _swingStep;
@@ -71,7 +73,7 @@ internal sealed partial class SaberRuntime
 
     private void ClearContacts()
     {
-        _swingPath.Clear(); _contacts?.Reset(); _ground.Reset(); _pendingContacts.Clear(); _vesselProvenance.Clear(); CancelCuts();
+        _swingPath.Clear(); _contacts?.Reset(); _ground.Reset(); _pendingContacts.Clear(); _cutTouches.Clear(); _vesselProvenance.Clear(); CancelCuts();
         _renderedPose = null; _swingStep = null; _swingCutting = SwingCutting.None;
     }
 
@@ -180,6 +182,16 @@ internal sealed partial class SaberRuntime
         return new(pose.Time, (position + pose.Base.Transform(rotation)).Transform(toCcf), (position + pose.Tip.Transform(rotation)).Transform(toCcf));
     }
 
+    // The time between cuts counts from touch to touch, so it does not matter how long each cut took to begin.
+    private bool TooSoon(double earlier, double later) => Math.Abs(later - earlier) < _settings.SliceIntervalMs * .001 - 1e-9;
+
+    private void CountCut(double touched)
+    {
+        _cutTouches.RemoveAll(time => _playerTime - time > ContactPatience + 1);
+        _cutTouches.Add(touched);
+        _admittedVesselCuts++;
+    }
+
     // Contacts are kept in the touched part's own frame, so a part may be separated, turn or fall while it waits.
     private void StartCuts(bool simulationAdvancing)
     {
@@ -200,6 +212,14 @@ internal sealed partial class SaberRuntime
         for (int i = 0; i < _pendingContacts.Count && _cuts.Count < MaximumCuts; i++)
         {
             var pending = _pendingContacts[i];
+            if (_cutTouches.Any(time => TooSoon(time, pending.Time)))
+            {
+                DeclineVesselContact($"Within {_settings.SliceIntervalMs} ms of another cut.");
+                _pendingContacts.RemoveAt(i--);
+                continue;
+            }
+            // What was touched first is cut, also when it takes longer to say how; the next one waits for that.
+            if (i > 0 && TooSoon(_pendingContacts[i - 1].Time, pending.Time)) continue;
             // One cut of a thing at a time: what the next stroke went through are then the pieces (CatchUp).
             object thing = pending.Vessel != null ? pending.Vessel.Part.StructuralPart : pending.Ground!.Target.StableKey;
             if (!_swingPath.Counts(pending.Stroke) || _cuts.Any(cut => cut.Thing.Equals(thing))) continue;
@@ -226,7 +246,7 @@ internal sealed partial class SaberRuntime
         { DeclineVesselContact("The touched object cannot be read."); return; }
         if (!BeginGroundCut(contact.Target, point, blade, motion, contact.Stroke, pending.Found))
         { DeclineVesselContact("The cutter declined the tree or rock."); return; }
-        _admittedVesselCuts++; _lastVesselContactOutcome = "Tree or rock is being cut.";
+        CountCut(contact.Time); _lastVesselContactOutcome = "Tree or rock is being cut.";
         _audio.PlaySlice(_owner!, pending.Emitter, _settings.Volume);
     }
 
@@ -238,7 +258,7 @@ internal sealed partial class SaberRuntime
         { DeclineVesselContact("The cutter declined the part: " + refusal); return; }
         TraceCut(part, plane, contact.Stroke, contact.Time);
         _renderer.AddCutSparks(part, contact.PointLocal, contact.NormalLocal, _playerTime);
-        _admittedVesselCuts++; _lastVesselContactOutcome = "Vessel contact is being cut.";
+        CountCut(contact.Time); _lastVesselContactOutcome = "Vessel contact is being cut.";
         _audio.PlaySlice(_owner!, pending.Emitter, _settings.Volume);
     }
 
