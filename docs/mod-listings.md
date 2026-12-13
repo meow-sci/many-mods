@@ -19,6 +19,7 @@ A mod reaches players through a forum post and a listing in
 | `<id>/<id>.toml` | generator | the Borea listing, to submit as `listings/<id>.toml` |
 | `<id>/forum.bbcode` | generator | the forum post |
 | `links.md` | generator | per mod: the link that opens the Borea PR, and what is still missing |
+| `reference/` | hand | Alex's original [release notes](../mod-listings/reference/notes.md) and the example [forum post](../mod-listings/reference/forum-post-example.md) and [Borea listing](../mod-listings/reference/borea-listing-example.toml) the formats come from; the generator does not read them |
 
 ```sh
 node mod-listings/generate.ts             # Node 24 or later, no packages; needs the network
