@@ -110,5 +110,14 @@ internal sealed class CraftGas(Vehicle vehicle)
 
     internal float Pixels;
 
+    /// <summary>How much of its glow was last drawn from the copies of the field at half and at a quarter of its cells.</summary>
+    internal Vector2 Copies;
+
+    /// <summary>The camera was last near enough for its strands to be spread out beside it (Streamer.vert).</summary>
+    internal bool CloseStrands;
+
+    /// <summary>The last view that drew it drew its soft layers at a quarter of the view's resolution.</summary>
+    internal bool QuarterGlow;
+
     internal long StepsMade;
 }

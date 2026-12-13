@@ -23,12 +23,14 @@ struct CraftDraw
     vec4 spark;         // x shedding rate, y brightness, z length, w width
     vec4 hot;           // rgb radiance of gas and sparks fresh off the hull, w how much brighter the craft is drawn for being far away
     vec4 cool;          // rgb radiance they cool to, w half-width in pixels of the glare round a craft far away, 0 for none
+    vec4 copies;        // how much of the glow is read from the field at half its cells across (x) and at a quarter (y), 0..1;
+                        // z 1 when the strands close by the camera are spread out and layer 3 is drawn
 };
 
 layout(push_constant) uniform DrawPush
 {
     uint craft;         // index into crafts
-    uint unused0;
+    uint layer;         // of the streamers: 0 all, 1 the plume only, at half the view's resolution, 2 the strands only, 3 as 1 those spread out beside the camera; LAYER_QUARTER and LAYER_UP below
     vec2 pixel;         // one pixel of the target over its size
 } push;
 
@@ -49,6 +51,40 @@ float TrailFade(float x)
 vec3 Cooled(vec3 color, float x)
 {
     return color * mix(vec3(1.0), vec3(1.0, 0.45, 0.2), smoothstep(-0.2, 0.4, x));
+}
+
+// How far the camera is ahead of a craft: 1 within 23 degrees of the flow as seen from the craft, 0 from 46 on. From
+// there the heat shield's face is seen against the gas that leaves its edge, and both are drawn for that (Glow.frag,
+// Streamer.frag). `size` and `camera` as in CraftDraw.
+float CameraAhead(vec4 size, vec4 camera)
+{
+    const vec2 AHEAD = vec2(0.7, 0.92);
+    return smoothstep(AHEAD.x, AHEAD.y, normalize(vec3(vec2(0.5 * size.x), 0.5 * size.w) - camera.xyz).z);
+}
+
+// A craft far away is drawn brighter, or it would be lost among the stars (FarLook): its faint parts by the whole of the
+// boost, its bright ones hardly. So the glow keeps its hue and its contrast, and its head does not grow into a white disc.
+vec3 Lifted(vec3 glow, float boost)
+{
+    const float KNEE = 0.5;
+    float peak = max(glow.r, max(glow.g, glow.b));
+    return glow * (1.0 + (max(boost, 1.0) - 1.0) * KNEE / (KNEE + peak));
+}
+
+// Added to a layer that is drawn at a quarter of the view's resolution, and in the join's layer when it lays that target
+// over the half-resolution one. Sync with PlasmaRenderer.Draw.cs.
+const uint LAYER_QUARTER = 4u, LAYER_UP = 8u;
+
+// The pixel of the view whose depth stands for one of the half-resolution target, and for one of the quarter-resolution
+// target: not always the same one of the four or sixteen, so that at an outline both sides are drawn.
+ivec2 ViewOfHalf(ivec2 pixel)
+{
+    return min(pixel * 2 + ivec2((pixel.x ^ pixel.y) & 1), textureSize(sceneDepth, 0) - 1);
+}
+
+ivec2 ViewOfQuarter(ivec2 pixel)
+{
+    return min(pixel * 4 + 1 + ivec2((pixel.x ^ pixel.y) & 1), textureSize(sceneDepth, 0) - 1);
 }
 
 float Random(uint n)

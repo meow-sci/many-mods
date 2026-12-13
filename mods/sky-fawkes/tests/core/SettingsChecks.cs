@@ -232,11 +232,11 @@ public static class SettingsChecks
         checks.Check(all.AdvancedLookIsDefault, "reset to defaults resets the advanced look too");
     }
 
-    /// <summary>Detail and solver speed are saved, the two diagnostics last for the session.</summary>
+    /// <summary>Detail and solver speed are saved, the three diagnostics last for the session.</summary>
     private static void Gas(CheckRunner checks, string root)
     {
         var s = new SkyFawkesSettings();
-        checks.Check(s.Detail == 1f && s.SolverSpeed == 1f && !s.AlwaysSolve && s.SliceView == 0, "detail and solver speed default to 1, the diagnostics to off");
+        checks.Check(s.Detail == 1f && s.SolverSpeed == 1f && !s.AlwaysSolve && !s.FineGlow && s.SliceView == 0, "detail and solver speed default to 1, the diagnostics to off");
         var high = new SkyFawkesSettings { Detail = 9f, SolverSpeed = 9f, SliceView = 3 };
         high.Validate();
         var low = new SkyFawkesSettings { Detail = 0f, SolverSpeed = -1f, SliceView = -1 };
@@ -247,19 +247,19 @@ public static class SettingsChecks
             "detail is held to 0.25..4 and solver speed to 0.25..2, and not finite they are 1");
         checks.Check(high.SliceView == 0 && low.SliceView == 0, "an unknown slice view is none");
 
-        var changed = new SkyFawkesSettings { Detail = 2f, SolverSpeed = 0.5f, AlwaysSolve = true, SliceView = 2 };
+        var changed = new SkyFawkesSettings { Detail = 2f, SolverSpeed = 0.5f, AlwaysSolve = true, FineGlow = true, SliceView = 2 };
         string path = Path.Combine(root, "gas", SettingsFile.FileName);
         SettingsFile.Save(changed, path);
         SkyFawkesSettings loaded = SettingsFile.Load(path, out _);
         checks.Check(loaded.Detail == 2f && loaded.SolverSpeed == 0.5f && loaded.PersistedEquals(changed), "detail and solver speed are saved and loaded");
-        checks.Check(!loaded.AlwaysSolve && loaded.SliceView == 0, "always solve and the slice view are not");
-        checks.Check(changed.Clone().AlwaysSolve && changed.Clone().SliceView == 2, "they are copied with the rest");
+        checks.Check(!loaded.AlwaysSolve && !loaded.FineGlow && loaded.SliceView == 0, "always solve, the fine glow and the slice view are not");
+        checks.Check(changed.Clone().AlwaysSolve && changed.Clone().FineGlow && changed.Clone().SliceView == 2, "they are copied with the rest");
         checks.Check(!new SkyFawkesSettings { Detail = 2f }.PersistedEquals(new SkyFawkesSettings())
                      && !new SkyFawkesSettings { SolverSpeed = 2f }.PersistedEquals(new SkyFawkesSettings())
-                     && new SkyFawkesSettings { AlwaysSolve = true, SliceView = 1 }.PersistedEquals(new SkyFawkesSettings()),
+                     && new SkyFawkesSettings { AlwaysSolve = true, FineGlow = true, SliceView = 1 }.PersistedEquals(new SkyFawkesSettings()),
             "a change of the saved two is one to write, a change of the others is not");
         changed.ResetToDefaults();
-        checks.Check(changed.Detail == 1f && changed.SolverSpeed == 1f && !changed.AlwaysSolve && changed.SliceView == 0, "reset restores all four");
+        checks.Check(changed.Detail == 1f && changed.SolverSpeed == 1f && !changed.AlwaysSolve && !changed.FineGlow && changed.SliceView == 0, "reset restores all five");
         string older = Path.Combine(root, "gas", "older.json");
         File.WriteAllText(older, "{ \"Intensity\": 2, \"ShockThickness\": 1.5 }");
         SkyFawkesSettings fromOlder = SettingsFile.Load(older, out string? notice);

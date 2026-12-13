@@ -239,6 +239,12 @@ internal sealed partial class ReentryRuntime
             ["steps"] = gas.StepsMade,
             ["stepsLeft"] = Number(gas.Clock.Remaining, 0),
             ["megabytes"] = Number(gas.Box?.Megabytes ?? 0f, 1),
+            // How much of its glow was last drawn from the field at half and at a quarter of its cells across.
+            ["halfCopy"] = Number(gas.Copies.X, 2),
+            ["quarterCopy"] = Number(gas.Copies.Y, 2),
+            // Whether the strands that pass close by the camera were last spread out for it.
+            ["closeStrands"] = gas.CloseStrands,
+            ["quarterGlow"] = gas.QuarterGlow,
             // Where its first gas came from: "air", "own" (another size of box) or the craft it broke off from.
             ["seededFrom"] = gas.SeededFrom,
             ["voxels"] = gas.Volume is { } v ? new JsonArray(v.Cells.X, v.Cells.Y, v.Cells.Z) : null,
@@ -303,9 +309,15 @@ internal sealed partial class ReentryRuntime
     internal string AgentAnimate(string? parameters)
     {
         double seconds = 0.0;
-        if (!string.IsNullOrWhiteSpace(parameters) && JsonNode.Parse(parameters) is JsonObject given && given["seconds"] is { } value)
+        if (!string.IsNullOrWhiteSpace(parameters) && JsonNode.Parse(parameters) is JsonObject given)
         {
-            seconds = value.GetValue<double>();
+            if (given["seconds"] is { } value) seconds = value.GetValue<double>();
+            if (given["phase"] is { } phase)
+            {
+                double at = phase.GetValue<double>();
+                if (!double.IsFinite(at) || at < 0.0 || at >= 32768.0) throw new ArgumentException("'phase' must be from 0 to under 32768.");
+                _animationPhase = (float)at;
+            }
         }
 
         if (!double.IsFinite(seconds) || seconds < 0.0 || seconds > 60.0)
@@ -353,6 +365,7 @@ internal sealed partial class ReentryRuntime
                     case "detail": next.Detail = value.GetValue<float>(); break;
                     case "solverSpeed": next.SolverSpeed = value.GetValue<float>(); break;
                     case "alwaysSolve": next.AlwaysSolve = value.GetValue<bool>(); break;
+                    case "fineGlow": next.FineGlow = value.GetValue<bool>(); break;
                     case "sliceView": next.SliceView = SliceParameter(value); break;
                     case "streakiness": next.Streakiness = value.GetValue<float>(); break;
                     case "flowSpeed": next.FlowSpeed = value.GetValue<float>(); break;
@@ -422,6 +435,7 @@ internal sealed partial class ReentryRuntime
             ["detail"] = _settings.Detail,
             ["solverSpeed"] = _settings.SolverSpeed,
             ["alwaysSolve"] = _settings.AlwaysSolve,
+            ["fineGlow"] = _settings.FineGlow,
             ["sliceView"] = SliceNames[_settings.SliceView],
             ["castLight"] = _settings.CastLight,
             ["debugTimings"] = _settings.DebugTimings,

@@ -60,6 +60,9 @@ internal sealed partial class ReentryRuntime : IDisposable
     /// <summary>Seconds of animation a test asked for (<see cref="AgentAnimate"/>), applied by the next frame update.</summary>
     private double _animationStep;
 
+    /// <summary>The phase a test set for every vehicle's motion, taken by the next frame update; NaN for none.</summary>
+    private float _animationPhase = float.NaN;
+
     /// <summary>The motion's clock: real time at the simulation's speed, capped at ten times real time.</summary>
     private AnimationClock _clock;
     private bool _hasStep;
@@ -151,6 +154,7 @@ internal sealed partial class ReentryRuntime : IDisposable
             double animationDt = _clock.Advance(dt, Universe.GetSimulationSpeed(), Universe.GetAchivedSpeedFraction()) + _animationStep;
             UpdateVehicles(dt, simulationDt, animationDt);
             _animationStep = 0.0;
+            _animationPhase = float.NaN;
             if (_submittedThisFrame > 0) _renderer.Plan(dt);
             Sweep();
         }
@@ -313,6 +317,7 @@ internal sealed partial class ReentryRuntime : IDisposable
         EntryState state = EntryModel.Evaluate(in stream, entry.Model, entry.Gas, noseRadius, effect.WallTemperature);
         if (!preview) effect.WallTemperature = WallModel.Advance(effect.WallTemperature, state.WallEquilibriumTemperature, simulationDt);
 
+        if (!float.IsNaN(_animationPhase)) effect.Phase = _animationPhase;
         var frame = new PlasmaFrame
         {
             FlowDirection = effect.Flow,

@@ -39,7 +39,8 @@ the harness without changing anything in `harness/`.
 2. **Scenarios**, `mods/<name>/tests/game/scenarios/*.json` ([HARNESS.md](HARNESS.md#scenarios)). A bare name
    finds them: `ksa-agent --mod <name> run <scenario>`. A `smoke.json` of the mod's own (copy
    `harness/scenarios/smoke.json` and add the mod's state checks) replaces the shared one for that mod. CI checks
-   every scenario's format.
+   every scenario's format. Pictures without expectations go in a [shot list](HARNESS.md#shot-lists) instead,
+   `mods/<name>/tests/game/shots/*.json`: one command takes them all.
 
 3. **Vehicle designs and saves**: add to the layer
    `"vehicles": ["tests/game/vehicles"]` and `"content": [{ "from": "tests/game/saves", "to": "saves" }]`.

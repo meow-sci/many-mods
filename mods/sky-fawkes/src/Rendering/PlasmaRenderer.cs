@@ -47,7 +47,7 @@ internal sealed unsafe partial class PlasmaRenderer : IDisposable
 
     private QualityProfile _quality = QualityProfile.For(PlasmaQuality.Medium);
     private float _detail = 1f, _solverSpeed = 1f;
-    private bool _alwaysSolve;
+    private bool _alwaysSolve, _fineGlow;
     private int _sliceView;
     private double _seconds, _now;
     private bool _failed, _lightsFailed, _disposed;
@@ -120,6 +120,7 @@ internal sealed unsafe partial class PlasmaRenderer : IDisposable
         _detail = settings.Detail;
         _solverSpeed = settings.SolverSpeed;
         _alwaysSolve = settings.AlwaysSolve;
+        _fineGlow = settings.FineGlow;
         _sliceView = settings.SliceView;
     }
 

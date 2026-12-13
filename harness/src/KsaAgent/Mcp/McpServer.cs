@@ -36,7 +36,7 @@ internal sealed class McpServer(Func<ProgressLog, AgentContext> contextFactory, 
         "   ksa_doctor lists the profiles; pass profile to ksa_launch / ksa_restart to pick another.\n" +
         "3. While it runs: ksa_status, ksa_commands (the live list of bridge commands, including the mods' own),\n" +
         "   ksa_call {method, params} for any of them, ksa_screenshot to see the game, ksa_logs to read logs,\n" +
-        "   ksa_run_scenario for a scripted sequence with expectations.\n" +
+        "   ksa_run_scenario for a scripted sequence with expectations, ksa_shots for a set of pictures in one go.\n" +
         "4. After changing code: ksa_restart {build: true} (mods load only at start). ksa_stop when done.\n" +
         "5. Video of fast motion: ksa_video_start, run what is to be seen, ksa_video_stop, then ksa_video_frames to read\n" +
         "   consecutive frames as one image. ksa_video_setup says what is missing (OBS, its WebSocket server, ffmpeg).\n" +

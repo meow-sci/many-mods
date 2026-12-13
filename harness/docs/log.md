@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-13
+* **Update**: HARNESS.md and BRIDGE.md add shot lists (`ksa-agent shots`, `capture.shots`): a list of pictures taken in one command, with what was measured against one command per step; BRIDGE.md says that `camera.orbit` arrives at rest and which private fields it uses for that.
+
 ## 2026-12-09
 * **Update**: BRIDGE.md adds the `editor.*` commands (parts listing and edits too), how to undo and redo, and why the game takes no screenshots in the editor.
 

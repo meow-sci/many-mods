@@ -95,6 +95,7 @@ only when it is missing, and so does nothing for a controller that is merely out
 | `launch`, `restart`, `stop`, `status` | The game's lifecycle. `--build` on `launch` and `restart` builds and deploys first. `status` tells `stopped`, `starting`, `loading`, `ready`, `unresponsive` and `crashed` apart. `stop` asks the game to quit and kills it only if it does not; `stop --kill` does not ask. |
 | `call <method> [key=value ...]` | One bridge command. `commands [prefix]` lists what the running game offers. |
 | `shot` | A screenshot, plus a smaller copy for reading when it is wider than `--max-width` (default 1280). |
+| `shots <list.json>` | A whole list of pictures in one go: the game sets each scene, waits until it has settled, takes the picture and moves straight on. `--sheet` adds a labelled grid, `--check` only validates the file. See [Shot lists](#shot-lists). |
 | `image stats`, `image diff`, `image crop`, `image scale` | Measuring and comparing PNGs without leaving the tool. |
 | `image sheet` | Several PNGs as one labelled grid, so a set of pictures is read in one look instead of one file at a time. |
 | `logs` | The game log, the console log, the run's standard output and the bridge log, filtered. |
@@ -321,6 +322,37 @@ they are there to catch a change, not to say what is physically right.
 Everything `run` and `shot` write goes under `.harness/out`, about a megabyte a picture. Nothing reads it later,
 so it can be deleted at any time.
 
+## Shot lists
+
+Pictures whose views are known beforehand are taken with one command, not with a `call` and a `shot` each. Every
+`ksa-agent` command starts a program (some 170 ms for a `call`, 450 ms for a `shot`), and a wait written into a script
+is a guess that has to be long enough for the worst case. `ksa-agent --mod <name> shots <list>` hands the whole list to
+the game, which watches the scene itself, every frame (`capture.shots` in [BRIDGE.md](BRIDGE.md#a-list-of-pictures)).
+
+```json
+{
+  "name": "reference",
+  "defaults": {
+    "settle": { "call": "mymod.state", "until": [ { "path": "stepsLeft", "equals": 0 } ] }
+  },
+  "shots": [
+    { "name": "scene", "picture": false, "calls": [ { "call": "vehicle.spawn", "params": { "save": "capsule", "id": "Craft", "replace": true } } ] },
+    { "name": "side-close", "calls": [ { "call": "camera.orbit", "params": { "azimuth": 70, "elevation": 12, "distanceRadii": 3.4 } } ] },
+    { "name": "side-far", "calls": [ { "call": "camera.orbit", "params": { "azimuth": 70, "elevation": 12, "distanceRadii": 40 } } ] }
+  ]
+}
+```
+
+The output folder gets `<name>.png` for every picture and `shots.json`: each one's path, size, how long it settled and
+took, and whatever it was told to `record`. A failed picture fails the command, and the others are still taken. Lists
+live in `mods/<name>/tests/game/shots/` and are found by a bare name; the `harness` CI workflow checks their format.
+Use a scenario instead when results have to be checked against expectations.
+
+*Run in the game* (Windows, 1920x1080, 60 fps): the same 15 views of a glowing capsule took 89 s as one command per
+step with fixed waits, and 4.3 s as a list; 94 pictures of three craft over three worlds took 67 s, with launching the
+craft (one of 4310 parts) and bringing each to its final temperature. Two runs of a list whose scene is held still
+differ by the stars' slow drift and next to nothing else.
+
 ## Video
 
 Pictures a known time apart, taken with the simulation paused, are the main way to judge motion. A video is for
@@ -439,7 +471,7 @@ and put back the values `call bridge.pacing` shows before.
 `ksa-agent mcp` serves the same commands as tools over standard input and output: `ksa_mods`, `ksa_status`, `ksa_doctor`,
 `ksa_paths`, `ksa_setup`, `ksa_build`, `ksa_deploy`, `ksa_launch`, `ksa_restart`, `ksa_stop`, `ksa_commands`,
 `ksa_call`, `ksa_screenshot`, `ksa_image_stats`, `ksa_image_diff`, `ksa_image_sheet`, `ksa_logs`,
-`ksa_run_scenario`, `ksa_video_setup`, `ksa_video_start`, `ksa_video_stop`, `ksa_video_record` and
+`ksa_run_scenario`, `ksa_shots`, `ksa_video_setup`, `ksa_video_start`, `ksa_video_stop`, `ksa_video_record` and
 `ksa_video_frames`. `.mcp.json` at the repository root registers the server for agents that read that file
 (`dotnet harness/artifacts/bin/ksa-agent.dll mcp`); it runs the built controller, so build it once first (any
 `harness/ksa-agent` command does).
@@ -450,7 +482,7 @@ server's environment) decides, so call `ksa_mods {"select": "<name>"}` before `k
 
 A tool's result is the JSON the command line prints. The tools that produce a picture also return it as an image
 the agent sees directly: `ksa_screenshot` the screenshot, `ksa_image_sheet` the grid, `ksa_video_frames` the
-strip of frames, and `ksa_run_scenario` the grid of every picture the run took, also when the run failed. Pictures
+strip of frames, and `ksa_run_scenario` and `ksa_shots` the grid of every picture the run took, also when the run failed. Pictures
 wider than 1280 pixels are returned as a smaller copy; the full-size file stays on disk under the path in the
 result. The configuration is read again for every call, so editing it needs no restart of the server; a rebuilt
 controller does.
@@ -601,6 +633,6 @@ dotnet build harness/Harness.slnx -c Release
 dotnet run -c Release --no-build --project harness/tests/Checks/KsaAgent.Checks.csproj
 ```
 
-The `harness` CI workflow runs those, loads every mod's layer and checks every scenario's format. Everything under
+The `harness` CI workflow runs those, loads every mod's layer and checks every scenario's and shot list's format. Everything under
 `src/AgentBridge/Game` can only be checked in the game; `ksa-agent --mod <name> run smoke` is the first thing to
 run after a game update, and `game.state` reports which of the bridge's patches still found their targets.

@@ -95,6 +95,15 @@ internal static class HelpText
             "  --max-width <px>      width of the small copy (default 1280; 0: no copy)\n" +
             "  --warm-frames <n>     frames to render before capturing\n",
             ["out", "scale", "max-width", "warm-frames"], ["ui", "hud"]),
+        new("shots", "ksa-agent shots <list.json> [--out <dir>] [--sheet] [--check]", "take a whole list of pictures in one go",
+            "Hands the list to the game, which sets each scene, waits until it has settled, takes the picture and goes\n" +
+            "straight on to the next, with nothing in between. Use this for any set of pictures known beforehand. Writes\n" +
+            "<out>/<name>.png and <out>/shots.json (paths, timings, recorded results). A bare name is looked for in the\n" +
+            "selected mod's tests/game/shots.\n" +
+            "  --out <dir>           output folder (default <home>/out/<name>-<UTC time>)\n" +
+            "  --sheet               also all pictures as one labelled grid, <out>/sheet.png\n" +
+            "  --check               only read and validate the file; needs no game\n",
+            ["out"], ["sheet", "check"], MinWords: 1, MaxWords: 1),
         new("image stats", "ksa-agent image stats <png>", "brightness statistics of a PNG",
             "Width, height; mean, min and max of R, G, B and luma (0-255); the fraction of pixels brighter than luma 200\n" +
             "and darker than 16.\n",

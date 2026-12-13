@@ -11,6 +11,7 @@ on:
       - '!harness/docs/**'
       - 'mods/*/ksa-agent.json'
       - 'mods/*/tests/game/scenarios/**'
+      - 'mods/*/tests/game/shots/**'
       - 'build/**'
       - 'Directory.Build.props'
       - 'Directory.Build.targets'
@@ -75,5 +76,13 @@ jobs:
           for file in harness/scenarios/*.json mods/*/tests/game/scenarios/*.json; do
             dotnet harness/artifacts/bin/ksa-agent.dll --quiet --json run "$file" --check > /dev/null \
               || { dotnet harness/artifacts/bin/ksa-agent.dll --json run "$file" --check; exit 1; }
+            echo "ok  $file"
+          done
+      - name: Shot lists (format only, not run)
+        run: |
+          shopt -s nullglob
+          for file in mods/*/tests/game/shots/*.json; do
+            dotnet harness/artifacts/bin/ksa-agent.dll --quiet --json shots "$file" --check > /dev/null \
+              || { dotnet harness/artifacts/bin/ksa-agent.dll --json shots "$file" --check; exit 1; }
             echo "ok  $file"
           done

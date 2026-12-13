@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json.Nodes;
 using AgentBridge.Core;
 using Brutal.Numerics;
@@ -103,20 +104,41 @@ internal static class CameraCommands
             camera.SetFieldOfView((float)Math.Clamp(fieldOfView, 1.0, 170.0));
         }
 
-        // The controller eases its live values toward the view over about a second; start it at the goal instead.
         OrbitController controller = viewport.OrbitController;
-        controller.Azimuth = view.Azimuth;
-        controller.Elevation = view.Elevation;
-        controller.DistancePower = view.DistancePower;
+        Arrive(controller, view);
 
         // The camera's pose is rebuilt from the view during the frame's viewport update, after this point.
         yield return null;
         yield return null;
+        Arrive(controller, view);
+        yield return null;
+        context.Result = Describe();
+    }
+
+    /// <summary>The progress at which the controller's flight to a new target has ended; it clamps it here itself.</summary>
+    private const double FlightDone = 1.2;
+
+    /// <summary>
+    /// Puts the controller's live values at the view and at rest there. It follows the view with a spring that also
+    /// takes the view's own speed into account (from the view it saw last), so a jump looks to it like a very fast
+    /// move: with the live values alone it would shoot past the goal and swing back for most of a second. A new
+    /// target or frame starts a flight from the old pose to the new one, up to a second long; it is put at its end.
+    /// </summary>
+    private static void Arrive(OrbitController controller, OrbitView view)
+    {
         controller.Azimuth = view.Azimuth;
         controller.Elevation = view.Elevation;
         controller.DistancePower = view.DistancePower;
-        yield return null;
-        context.Result = Describe();
+        Private("_prevViewAzimuth")?.SetValue(controller, view.Azimuth);
+        Private("_prevViewElevation")?.SetValue(controller, view.Elevation);
+        Private("_prevViewDistancePower")?.SetValue(controller, view.DistancePower);
+        Private("_azimuthVel")?.SetValue(controller, 0.0);
+        Private("_elevationVel")?.SetValue(controller, 0.0);
+        Private("_distancePowerVel")?.SetValue(controller, 0.0);
+        Private("_animProgress")?.SetValue(controller, FlightDone);
+
+        // Private to the game: without one of them the view still gets there, a moment later.
+        static FieldInfo? Private(string name) => typeof(OrbitController).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
     }
 
     [BridgeCommand(

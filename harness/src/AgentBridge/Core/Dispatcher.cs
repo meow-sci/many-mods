@@ -156,22 +156,8 @@ internal sealed class Dispatcher
     {
         try
         {
-            while (call.Routine.Count > 0)
+            if (Advance(call.Routine))
             {
-                IEnumerator<object?> top = call.Routine.Peek();
-                if (!top.MoveNext())
-                {
-                    call.Routine.Pop().Dispose();
-                    continue;
-                }
-
-                if (top.Current is IEnumerator<object?> nested)
-                {
-                    // A routine may yield another routine to run it to completion first.
-                    call.Routine.Push(nested);
-                    continue;
-                }
-
                 return true;
             }
 
@@ -180,6 +166,34 @@ internal sealed class Dispatcher
         catch (Exception error)
         {
             call.Finish(Failure(call.Info, error));
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Advances a routine by one frame; whatever it throws comes out of here. False when it has ended. The stack holds
+    /// the routine and, above it, the ones it is waiting for.
+    /// </summary>
+    internal static bool Advance(Stack<IEnumerator<object?>> routine)
+    {
+        while (routine.Count > 0)
+        {
+            IEnumerator<object?> top = routine.Peek();
+            if (!top.MoveNext())
+            {
+                routine.Pop().Dispose();
+                continue;
+            }
+
+            if (top.Current is IEnumerator<object?> nested)
+            {
+                // A routine may yield another routine to run it to completion first.
+                routine.Push(nested);
+                continue;
+            }
+
+            return true;
         }
 
         return false;
