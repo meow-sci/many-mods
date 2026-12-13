@@ -2,7 +2,8 @@
 
 ## 2026-12-13 (GPU time with vsync off)
 * **Update**: game-tests.md: GPU rows are read with vsync off, the flow held and the reload waited out. DESIGN.md: 9.1
-  what the three reference craft cost by view, read that way, and where the time goes.
+  what the three reference craft cost by view, read that way, and where the time goes. 9.1 also: what the soft layers at a
+  quarter of the resolution would save, and why they stay at half.
 
 ## 2026-12-13 (reference pictures)
 * **Update**: game-tests.md: "Shot lists", the reference pictures of the capsule, the robot and the station that two

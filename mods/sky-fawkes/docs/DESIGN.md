@@ -663,6 +663,12 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   streamer's pixels the shading is the cost, on pixels that show: their vertices read nothing, the quads' pixels
   before shading 0.1, and all their texture reads together under a fifth. Of the solver the six steps are 0.12 to
   0.17, the field 0.10, the walls 0.05. The join is 0.01 to 0.02 and the trail's part of the march under 0.01.
+  The plume's layer and the layer by the camera stay at half the view's resolution: at a quarter, for a craft the
+  camera is close to, the dear views cost 13 to 51% less on all three craft (inside the trail 1.17 to 0.84, 1.44 to
+  0.71, 1.04 to 0.54), with a mean difference of 0.04 to 0.12 of 255, but the hull's outline differs by a line a
+  pixel wide (up to 20 of 255) and parts thinner than four pixels take the glow behind them (the station's railings,
+  up to 125 of 255). Drawing those pixels at half resolution mends the thin parts and leaves an estimated 8 to 33%;
+  with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost 0.015 more.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600
   frames of either (`hook-cost`).
 - First glow after the game's start: the slowest frame took 21.7 ms, against 18 to 19 for the slowest of any 3 seconds at
