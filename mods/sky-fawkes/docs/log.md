@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-13 (GPU time with vsync off)
+* **Update**: game-tests.md: GPU rows are read with vsync off, the flow held and the reload waited out. DESIGN.md: 9.1
+  what the three reference craft cost by view, read that way, and where the time goes.
+
 ## 2026-12-13 (reference pictures)
 * **Update**: game-tests.md: "Shot lists", the reference pictures of the capsule, the robot and the station that two
   builds are compared with.

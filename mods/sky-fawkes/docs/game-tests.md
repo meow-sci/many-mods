@@ -104,8 +104,16 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   their own, so compare with it closed. A change
   made for speed is kept only when a measurement of this kind shows it, and must leave the picture as it was:
   compare full-size pictures of the same paused frame pixel for pixel, against the difference two pictures of
-  the same shaders show. Read GPU rows with the frame caps off (`bridge.pacing fps=0 idleFps=0`): at 60 frames a
-  second the card clocks down and a far craft reads dearer than a near one. A pass over a few pixels is not nearly
+  the same shaders show. Read GPU rows with the frame rate free: the frame caps off (`bridge.pacing fps=0 idleFps=0`)
+  **and** the game launched with `display.vsync = false`, which the harness's profiles do not set (a profile of
+  one's own in `harness/ksa-agent.local.json` with the `low` profile's settings and `"display.vsync": false`). With
+  vsync on the game stays at the display's 60 frames a second whatever the caps say, the card is a tenth busy and
+  its clocks rise and fall by themselves: one held picture then read 0.05 to 0.40 ms over a quarter of a minute, and
+  a far craft reads dearer than a near one. With vsync off (400 to 600 frames a second, the card fully busy) four
+  readings of a view agree to 1 to 3%. Hold the flow for a reading as for a picture (`flowSpeed` 0 and
+  `skyfawkes.animate phase=`): the trail sways through the view, and what a view along it costs sways with it. After
+  `shader.reload` wait until `skyfawkes.state` `renderer.shaderReloads` has risen and the gas has settled again
+  before the 300 frames of a reading begin. A pass over a few pixels is not nearly
   free: its time is that of the longest chain of reads one after the other (a ray's steps, a loop in a vertex
   shader), so count those, not the pixels. Two builds are compared in one sitting, one after the other and back;
   numbers of different hours differ by half.

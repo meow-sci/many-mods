@@ -641,6 +641,28 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   full field (2.2); from the half-size copy it took 0.16 and 0.44.
 - Solving a box of 96 takes 0.60 to 0.66 ms a frame while it lasts, four or five seconds after a craft starts to glow,
   changes shape or grows out of a streak; no longer when the camera moves away or comes near. Three pieces at once, just apart: 0.18 glow, 0.35 to 0.42 gas. The station: 0.12 to 0.18 settled.
+- With vsync off (2026-12-13; `docs/game-tests.md` on reading GPU time), the flow held, 400 to 630 frames a second
+  and the card fully busy. The rows above were read with vsync on, at 60 frames a second, where the card's clocks rise
+  and fall by themselves and one held picture reads 0.05 to 0.40 ms: they compare two versions of one sitting, and
+  are not what a view costs. Glow and streamers together, GPU ms, medians of four readings that agree to 1 to 3%, the
+  `low` profile's graphics (the game's default graphics with 2x MSAA: the same to within 0.08):
+
+  | View | Capsule (Titan) | `flexo-1i` at 45 degrees | `purrpose-two-1a` at 45 degrees |
+  | --- | --- | --- | --- |
+  | Side at 3.4, 12, 40 radii (the large craft: 1.5, 5, 18) | 0.32, 0.12, 0.08 | 0.75, 0.22, 0.09 | 0.76, 0.19, 0.10 |
+  | Behind at the same distances | 0.90, 0.21, 0.11 | 1.33, 0.43, 0.14 | 0.95, 0.43, 0.14 |
+  | Head-on, near | 0.22 | 0.45 | 0.49 |
+  | Inside the trail, deep and far | 1.16, 0.52 | 1.39, 0.68 | 1.01, 0.58 |
+  | Solving, a frame | 0.35 to 0.45 | 0.42 | 0.36 to 0.47 |
+
+  The capsule at 110 radii 0.055; at 3840x2108 from the side 1.04 and 0.20, from behind 2.68, inside the trail 3.38;
+  with a second view following it 0.39 against 0.32; three pieces of a craft that came apart 0.84, 0.52 and 0.15 at
+  4, 12 and 40 radii; nothing glowing 0. Where it goes, the large craft near from the side: the strands at full
+  resolution a third, the plume's layer a fifth, the march a fifth, the layer of strands by the camera 0.04 to 0.06;
+  from behind and inside the trail the plume's layer and the layer by the camera are half to two thirds. Of a
+  streamer's pixels the shading is the cost, on pixels that show: their vertices read nothing, the quads' pixels
+  before shading 0.1, and all their texture reads together under a fifth. Of the solver the six steps are 0.12 to
+  0.17, the field 0.10, the walls 0.05. The join is 0.01 to 0.02 and the trail's part of the march under 0.01.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600
   frames of either (`hook-cost`).
 - First glow after the game's start: the slowest frame took 21.7 ms, against 18 to 19 for the slowest of any 3 seconds at
