@@ -2,7 +2,9 @@
 #extension GL_GOOGLE_include_directive : require
 
 // Sky Fawkes - the brightest glow in and around every block of 4 x 4 x 4 cells, so that the march can step over blocks
-// with nothing in them.
+// with nothing in them, and the field at half and at a quarter of its cells across, which a craft far away is drawn
+// from: the march then takes steps of several cells, and reads the mean of what it steps over instead of one place
+// in it.
 #include "Content/SkyFawkes/Gas.glsl"
 
 layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
@@ -16,12 +18,40 @@ void main()
     // One cell more on every side: what filtering reaches from inside the block.
     ivec3 first = max(brick * 4 - 1, ivec3(0)), last = min(brick * 4 + 4, push.dims - 1);
     float most = 0.0;
+    vec4 sums[8];
+    float counts[8];
+    for (int i = 0; i < 8; ++i)
+    {
+        sums[i] = vec4(0.0);
+        counts[i] = 0.0;
+    }
+
     for (int z = first.z; z <= last.z; ++z)
         for (int y = first.y; y <= last.y; ++y)
             for (int x = first.x; x <= last.x; ++x)
             {
                 vec4 f = imageLoad(fieldImage, ivec3(x, y, z));
                 most = max(most, f.x + f.y);
+                ivec3 own = ivec3(x, y, z) - brick * 4;
+                if (any(lessThan(own, ivec3(0))) || any(greaterThan(own, ivec3(3))))
+                    continue;
+                // Cells deep in the craft hold nothing and do not count, or the layer on the hull would be darker
+                // in the copies. Those at its surface hold the gas's values (GasField.comp).
+                float filled = f.w > 0.5 || f.x + f.y > 0.0 ? 1.0 : 0.0;
+                int part = (own.x >> 1) + 2 * (own.y >> 1) + 4 * (own.z >> 1);
+                sums[part] += vec4(f.xyz * filled, f.w);
+                counts[part] += filled;
             }
     imageStore(brickImage, brick, vec4(most));
+
+    vec4 sum = vec4(0.0);
+    float count = 0.0;
+    for (int i = 0; i < 8; ++i)
+    {
+        imageStore(halfImage, brick * 2 + ivec3(i & 1, (i >> 1) & 1, i >> 2),
+            vec4(counts[i] > 0.0 ? sums[i].xyz / counts[i] : vec3(0.0), sums[i].w * 0.125));
+        sum += sums[i];
+        count += counts[i];
+    }
+    imageStore(quarterImage, brick, vec4(count > 0.0 ? sum.xyz / count : vec3(0.0), sum.w / 64.0));
 }

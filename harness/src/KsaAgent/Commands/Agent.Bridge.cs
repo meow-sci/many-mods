@@ -97,7 +97,10 @@ internal sealed partial class Agent
     /// <c>ksa-agent --mod sky-fawkes run capsule</c> and <c>ksa-agent --mod blasto run smoke</c> work from the
     /// repository root.
     /// </summary>
-    internal string ResolveScenario(string path)
+    internal string ResolveScenario(string path) => ResolveModFile(path, ScenarioFolder);
+
+    /// <summary>The same search for another kind of file, kept in <paramref name="modFolder"/> of a mod.</summary>
+    private string ResolveModFile(string path, string modFolder)
     {
         string given = context.Resolve(path);
         if (File.Exists(given) || Path.IsPathRooted(path))
@@ -108,7 +111,7 @@ internal sealed partial class Agent
         List<string> folders = [];
         foreach (ModLayer layer in Config.ModLayers)
         {
-            folders.Add(Path.Combine(layer.Folder, ScenarioFolder));
+            folders.Add(Path.Combine(layer.Folder, modFolder));
             folders.Add(layer.Folder);
         }
 

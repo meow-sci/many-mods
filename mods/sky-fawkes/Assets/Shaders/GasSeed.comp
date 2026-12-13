@@ -7,7 +7,7 @@
 
 layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
 
-layout(std430, set = 1, binding = 2) readonly buffer OtherStateBuffer { uvec4 otherState[]; };
+layout(std430, set = 1, binding = 4) readonly buffer OtherStateBuffer { uvec4 otherState[]; };
 
 void main()
 {

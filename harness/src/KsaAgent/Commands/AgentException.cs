@@ -101,6 +101,7 @@ internal static class ErrorCodes
 
     public const string Image = "image";
     public const string ScenarioInvalid = "scenario_invalid";
+    public const string ShotsInvalid = "shots_invalid";
     public const string ScenarioFailed = "scenario_failed";
 
     /// <summary>A launch reached ready, but a startup call that is not optional failed; the game is left running.</summary>

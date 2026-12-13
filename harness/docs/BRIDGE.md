@@ -111,7 +111,7 @@ type marks it required. This is the map.
 | Editor | `editor.state`, `editor.open`, `editor.load`, `editor.save`, `editor.parts`, `editor.edit`, `editor.exit` | The vehicle editor: opening it on a new craft or the controlled vessel, loading and saving designs, listing and editing parts, leaving it with or without a launch; see below. |
 | Flying | `vehicle.controls`, `vehicle.engine`, `vehicle.stage`, `vehicle.input`, `vehicle.unlockControls` | Engines, throttle, staging, and any of the game's vehicle input actions. |
 | Camera | `camera.get`, `camera.orbit`, `camera.mode`, `camera.turn` | An orbit camera around any vehicle or body, by frame, azimuth, elevation and distance; turning the camera where it stands (looking out of a window in IVA). |
-| Capture | `capture.screenshot` | A PNG of the frame. |
+| Capture | `capture.screenshot`, `capture.shots` | A PNG of the frame; a whole list of them in one command, each after its scene has settled. |
 | Window | `window.get`, `window.set` | Window and framebuffer size. |
 | Shaders | `shader.list`, `shader.reload` | Recompiling shader assets from disk while the game runs. |
 | Interface | `ui.set`, `ui.popups`, `ui.pointer`, `ui.keys`, `console.run`, `console.tail`, `console.commands` | Hiding the interface, closing popups, a pointer and typing for menus and windows, the game's own terminal. |
@@ -265,7 +265,9 @@ another vehicle of its choosing; the reply says which, and `vehicle.control` pic
 `camera.orbit` points the main camera at a vehicle or body: `frame` is one of the game's camera frames (`Chase`
 follows the velocity, `Surface` the local horizon, `Orbit`, `Parent`, `Stars`, ...), `azimuth` and `elevation` in
 degrees, and `distance` in metres or `distanceRadii` in multiples of the target's bounding radius. It never changes
-which vehicle is controlled.
+which vehicle is controlled. The camera arrives at once and at rest: the command also ends the game's flight to a new
+target and stops the spring the camera follows its view with, which would otherwise carry it past the goal for up to a
+second. A picture can follow right away.
 
 `camera.turn` turns the camera where it stands, as the mouse would: `yaw` degrees to the right, then `pitch`
 degrees up, about the camera's own axes. In IVA, the first-person view from a seat (`camera.mode` IVA), that is
@@ -278,6 +280,35 @@ framebuffer (2 gives a 3840x2160 picture from a 1920x1080 framebuffer), which is
 without running the game at that size. `warmFrames` renders extra frames first; clouds and exhaust need about 30
 after a camera cut. The reply has `path`, `width`, `height` and `bytes`. The picture is of the simulation at the
 moment of capture: pause first (`time.set {"speed": 0}`) when the exact instant matters.
+
+### A list of pictures
+
+`capture.shots` takes pictures whose views are known beforehand, without a round trip for each step. The list is
+checked as a whole before anything runs (the file format is the same: [HARNESS.md](HARNESS.md#shot-lists)). For each
+entry of `shots`, in order:
+
+1. `calls`: bridge commands that set the scene, the mods' own included. When one fails (and is not `optional`) the
+   picture is left out.
+2. `settle`: a command asked once a frame until every condition in `until` has held for `holdFrames` frames (3) and
+   `holdSeconds` (0). A condition has a `path` into the result (`craft[0].cells`, or `craft[*].cells` for every one; a
+   path that finds nothing never holds) and any of `equals`, `min`, `max` and `steady`, which says how far the value
+   may move while it is held. After `timeoutSeconds` (30) the entry counts as failed and its picture is still taken.
+3. `warmFrames`: more frames, for what no command can tell has settled.
+4. The picture, `<name>.png` in `folder`, with `ui`, `hud` and `scale` as for `capture.screenshot`.
+5. `record`: commands whose results go into the manifest beside the picture.
+
+An entry with `"picture": false` only sets the scene for the ones after it; when it fails the list ends, because the
+rest would show something else. `defaults` holds `settle`, `warmFrames`, `record`, `ui`, `hud` and `scale` for every
+picture that does not give its own, and `null` switches one off. `fps` sets the frame cap for the list (0: none) and
+puts it back; `stopOnError` ends the list at the first failed picture. The reply, also written as `shots.json`, says
+for each entry how long it settled (`settleMs`), waited for the disk (`diskMs`) and took (`ms`).
+
+The time goes into the scene, not the file: the game reads the frame back within two frames and compresses the PNG
+on another thread for some 150 ms, and the queue sets the next scene meanwhile. It waits for that file only before
+asking for the next picture, because the game names files by the second.
+
+*Waiting less:* let the scene come to rest at a higher simulation speed (`time.set`) and go back to 1 before the
+pictures; watch a value that says it is at rest, with `steady`, instead of a fixed time.
 
 ### Menus and windows without a mouse
 
@@ -373,8 +404,11 @@ percentile, minimum, maximum) with the cap lifted for the duration. What somethi
 two such measurements with it switched on and off in the same scene. The display's refresh still limits the rate,
 so a cost that fits inside one refresh interval does not show. *Run in the game:* on the macOS port the game stays
 locked to the display (8.3 ms at 120 Hz) with `display.vsync` on or off, and the plasma effect on and off measured
-the same 8.34 ms; there, GPU power is the only measure of a small cost. Whether `display.vsync = false` frees the
-frame rate on Windows and Linux has not been tried.
+the same 8.34 ms; there, GPU power is the only measure of a small cost. On Windows `display.vsync = false` frees
+the frame rate (an RTX 5090 at 1920x1080 in the `low` profile's graphics: 400 to 630 frames a second with the caps
+off), and with vsync on, which every profile sets, the game stays at the display's rate with `uncapped` too: the
+card is then a tenth busy, its clocks hunt, and a GPU zone of the game's profiler reads anything from a fifth to
+twice its time. For GPU timings launch with a profile that sets `display.vsync` to false. Linux has not been tried.
 
 ## Commands from other mods
 
@@ -431,12 +465,13 @@ missing target costs only the feature that needs it.
 Private members reached by reflection, each with a fallback or a clear error when absent:
 `Program._screenshotCapture` (falls back to the `screenshot` terminal command), `Vehicle._manualControlInputs`
 (throttle), `Vehicle._overrideIsControllable`, `GameSaves.Saves`, `DefaultVehicleSaves.Saves`, `Popup.Popups`,
-`TerminalInterface.StaticCommandLibrary` / `CommandLibrary` (for `console.commands`), and `ModLibrary.AllFiles`
+`OrbitController`'s `_prevView*`, `*Vel` and `_animProgress` fields (so that `camera.orbit` arrives at rest; without
+them the camera swings into place over about a second), `TerminalInterface.StaticCommandLibrary` / `CommandLibrary` (for `console.commands`), and `ModLibrary.AllFiles`
 with `ShaderReference.DoLoad` (for the shader commands).
 
 ## Checks without the game
 
-`harness/tests/Checks` compiles the bridge's core (server, dispatcher, registry, reflection, frame pacing) from
+`harness/tests/Checks` compiles the bridge's core (server, dispatcher, registry, reflection, frame pacing, shot lists) from
 source with no game references and runs it against a thread that stands in for the frame loop; mod commands are
 checked through the SDK's own `AgentCommandAttribute`, compiled in the way a mod compiles it. The game-facing
 commands under `src/AgentBridge/Game` can only be checked in the game.

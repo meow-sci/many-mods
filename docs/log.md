@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-13
+* **Update**: [Game test harness](test-harness.md) adds shot lists (sets of pictures taken in one command); [CI workflows](ci-workflows.md): the `harness` workflow checks their format.
+
 ## 2026-12-12
 * **Update**: [Shared code](shared-code.md), [game subsystems](upgrade-ksa/game-subsystems.md), [shared touchpoints](upgrade-ksa/mods/shared.md) and [purr2d2 touchpoints](upgrade-ksa/mods/purr2d2.md) list purr2d2 as a consumer of `shared/GameProfiler`.
 

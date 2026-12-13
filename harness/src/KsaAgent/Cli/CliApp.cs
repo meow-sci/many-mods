@@ -128,6 +128,7 @@ internal static class CliApp
             "call" => agent.Call(words[0], ParamParser.Parse(words.Skip(1), args.Value("params")), args.Int("timeout-ms")),
             "commands" => agent.Commands(words.FirstOrDefault()),
             "shot" => agent.Shot(new ShotOptions(args.Value("out"), args.Has("ui"), args.Has("hud"), args.Int("scale"), args.Int("max-width") ?? 1280, args.Int("warm-frames"))),
+            "shots" => args.Has("check") ? agent.CheckShots(words[0]) : agent.Shots(words[0], args.Value("out"), args.Has("sheet")),
             "image stats" => agent.ImageStats(words[0]),
             "image diff" => agent.ImageDiff(words[0], words[1], args.Value("out"), args.Int("threshold") ?? 12),
             "image crop" => agent.ImageCrop(words[0], Required(args, "rect"), Required(args, "out")),

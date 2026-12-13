@@ -56,7 +56,11 @@ internal static class AgentCommands
     [AgentCommand(
         "skyfawkes.animate",
         Summary = "Advances the effect's animation by a number of seconds on the next frame, also while the simulation is paused. Paused, a picture after each step gives frames a known time apart with nothing else changing, which is how the speed of the motion is looked at.",
-        Params = ["seconds:number - how far to advance, 0 to 60 (e.g. 0.0333 for one frame at 30 fps)"])]
+        Params =
+        [
+            "seconds:number - how far to advance, 0 to 60 (e.g. 0.0333 for one frame at 30 fps)",
+            "phase:number - first puts every vehicle's motion at this place of its cycle, 0 to under 32768: with flowSpeed 0 it stays there, so pictures of two builds show the same moment",
+        ])]
     internal static string Animate(string parameters) => Runtime().AgentAnimate(parameters);
 
     [AgentCommand(

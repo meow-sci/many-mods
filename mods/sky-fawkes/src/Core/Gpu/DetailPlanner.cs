@@ -1,3 +1,4 @@
+using System.Numerics;
 using SkyFawkes.Settings;
 
 namespace SkyFawkes.Gpu;
@@ -16,10 +17,13 @@ public struct DetailRequest
 }
 
 /// <summary>
-/// Chooses the size of every craft's box. A cell should cover a few pixels, so a craft far away gets a small box; and
-/// all boxes together must fit a budget, which the largest craft on the screen draw on first. Solving costs the fourth
-/// power of the cells across (their number, times the steps the gas needs to cross them), so the smallest box is
-/// nearly free: every craft keeps one, however many there are, up to <see cref="MaxCraft"/>.
+/// Chooses the size of every craft's box. The gas a box holds decides the shape of the glow and where the streamers
+/// run, and a coarser box gives another shape. So a craft has the same box from as near as the camera gets to as far as
+/// it can still be made out, the largest the quality allows: what gets cheaper with the distance is the drawing, never
+/// the gas. Only a craft that is no more than a streak has the smallest box. All boxes together must fit a budget, which
+/// the largest craft on the screen draw on first. Solving costs the fourth power of the cells across (their number,
+/// times the steps the gas needs to cross them), so the smallest box is nearly free: every craft keeps one, however
+/// many there are, up to <see cref="MaxCraft"/>.
 /// </summary>
 public static class DetailPlanner
 {
@@ -31,15 +35,59 @@ public static class DetailPlanner
     /// <summary>The size whose cost counts as 1.</summary>
     public const int UnitCells = 96;
 
-    /// <summary>Cells across a box for every pixel of body radius: the body spans a third of the box, so a cell then
-    /// covers four pixels, two of the half-resolution march.</summary>
-    public const float CellsPerPixel = 0.8f;
+    /// <summary>Below this many pixels of body radius a craft is a streak a few pixels wide, in which no shape can be
+    /// told: it has the smallest box.</summary>
+    public const float StreakPixels = 3f;
 
-    /// <summary>A box is kept until one that is this much too large for the craft's size would be left.</summary>
+    /// <summary>A streak gets the full box again only once it is this much larger than <see cref="StreakPixels"/>, so
+    /// that a craft at that size does not switch back and forth.</summary>
     public const float Reluctance = 1.4f;
 
     /// <summary>A craft smaller than this on the screen gets nothing.</summary>
     public const float LeastPixels = 0.2f;
+
+    /// <summary>The longest a step of the march through the box gets, in steps of the quality.</summary>
+    public const float MostStride = 8f;
+
+    /// <summary>How much longer a step of the march through the box is for a craft whose cells are finer than the
+    /// pixels it is marched into, which are two of the view's across: a step a pixel, as a near craft has a step a
+    /// cell. What a far craft saves is steps, not cells. 1 while a cell covers such a pixel or more.</summary>
+    /// <param name="radius">The body's radius in cells.</param>
+    /// <param name="pixels">The body's radius in pixels of the view.</param>
+    public static float Stride(float radius, float pixels) => Math.Clamp(2f * radius / MathF.Max(pixels, 1e-3f), 1f, MostStride);
+
+    /// <summary>Pixels of the march that a cell of a copy of the field may cover (<see cref="Copies"/>). At 1 the
+    /// drawing loses nothing a pixel could show. At 1.45 the capsule at 12 radii would be drawn from the half-size
+    /// copy already, for 0.1 ms less from the side, with the streaks on its hull a little softer.</summary>
+    public const float CopyPixels = 1f;
+
+    /// <summary>How much of a craft's glow is read from the copies of its field at half (X) and at a quarter (Y) of
+    /// the cells across, 0 to 1. A copy is used alone once its cells are no larger than the pixels the glow is marched
+    /// into, and comes in over the tenth of the way before that, so that nothing changes at one distance. A step
+    /// through the full field would then pass over two cells and more and read one place in them, which shows as
+    /// grain and costs a read of a texture too large for the card's cache; the copy holds their mean.</summary>
+    /// <param name="stride">What <see cref="Stride"/> gave: cells of the field a pixel of the march.</param>
+    public static Vector2 Copies(float stride) => new(Ramp(stride * CopyPixels / 2f), Ramp(stride * CopyPixels / 4f));
+
+    /// <summary>Cells a step of the march is long: the quality's step times the cells a pixel of the march, but no
+    /// longer than a cell of the quarter-size copy once that is read. The hot layer on a heat shield is a cell or two
+    /// thick; steps longer than the cells they read hit or miss it from one pixel to the next, which showed as a
+    /// checked pattern on the shield of a craft far away. From 5 cells a pixel on, a body radius under 10 pixels
+    /// for the capsule, the step grows back to the full one at <see cref="MostStride"/>: a shield of a few pixels
+    /// shows no pattern, and the steps of a craft that small are all its cost.</summary>
+    /// <param name="step">The quality's step in cells.</param>
+    public static float Step(float step, float stride, Vector2 copies)
+    {
+        float cells = step * MathF.Max(stride, MathF.Max(2f * copies.X, 4f * copies.Y));
+        float most = 4f + (step * MostStride - 4f) * Math.Clamp((stride - 5f) / (MostStride - 5f), 0f, 1f);
+        return cells + (MathF.Min(cells, MathF.Max(most, 4f)) - cells) * copies.Y;
+    }
+
+    private static float Ramp(float x)
+    {
+        float t = Math.Clamp((x - 0.9f) / 0.1f, 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
 
     /// <summary>The cost of solving a box, in those of a <see cref="UnitCells"/> box.</summary>
     public static float Cost(int cells)
@@ -51,13 +99,14 @@ public static class DetailPlanner
     /// <summary>Steps a frame (at 60 a second) that carry the gas across a box in the same time whatever its size.</summary>
     public static float StepsPerFrame(int cells) => 6f * cells / UnitCells;
 
-    /// <summary>The size a craft would get on its own.</summary>
+    /// <summary>The size a craft would get on its own: the same at every distance from which it can be made out.</summary>
+    /// <param name="detail">Scales the cells of the full box; it never gets above <paramref name="most"/>.</param>
     public static int Wanted(float pixels, int current, int most, float detail)
     {
         if (!(pixels >= LeastPixels)) return 0;
-        float needed = pixels * CellsPerPixel * detail;
-        int fit = Fit(needed, most);
-        return current > fit && current <= most && Fit(needed * Reluctance, most) >= current ? current : fit;
+        int full = Fit(most * detail, most), least = Tiers[0];
+        float edge = current == least && full > least ? StreakPixels * Reluctance : StreakPixels;
+        return pixels >= edge ? full : least;
     }
 
     /// <summary>Fills in <see cref="DetailRequest.Cells"/> of every request.</summary>

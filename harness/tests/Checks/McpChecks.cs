@@ -113,7 +113,7 @@ public static class McpChecks
         JsonArray tools = Reply(4)!["result"]!["tools"]!.AsArray();
         string[] names = [.. tools.Select(t => (string)t!["name"]!)];
         checks.Check(new[] { "ksa_status", "ksa_doctor", "ksa_setup", "ksa_build", "ksa_deploy", "ksa_launch", "ksa_stop", "ksa_restart", "ksa_commands", "ksa_call", "ksa_screenshot",
-            "ksa_image_diff", "ksa_image_stats", "ksa_logs", "ksa_run_scenario" }.All(names.Contains), "tools/list has every tool", string.Join(", ", names));
+            "ksa_image_diff", "ksa_image_stats", "ksa_logs", "ksa_run_scenario", "ksa_shots" }.All(names.Contains), "tools/list has every tool", string.Join(", ", names));
         checks.Check(tools.All(t => (string?)t!["inputSchema"]?["type"] == "object" && (bool?)t["inputSchema"]?["additionalProperties"] == false
             && ((string?)t["description"])!.Length > 40 && (t["inputSchema"]?["required"] as JsonArray ?? []).All(r => t["inputSchema"]!["properties"]![(string)r!] is not null)),
             "each tool has a description and a strict object schema whose required properties exist");

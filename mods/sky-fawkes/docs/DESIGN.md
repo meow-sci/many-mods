@@ -40,7 +40,7 @@ recordings, is in [reference/reentry-footage.md](reference/reentry-footage.md).
 | Shock layer | The hot, dense gas the solver piles up where the craft meets the air. White-hot at its core, the gas's colour toward its edge | `Glow.frag` |
 | Trail | Gas that was ionised at the hull, still glowing as the flow carries it back, broken into filaments by noise. Behind the box it runs on downstream as long as the trail setting says | `Glow.frag` |
 | Hull glow | The scene's surfaces inside the box, tinted where the hot layer presses on them | `Glow.frag` |
-| Streamers | Ribbons that leave the craft where the gas does, follow it round the craft and run far back along the trail | `Streamer.vert/.frag` |
+| Streamers | Soft round strands that leave the craft where the gas does, follow it round the craft and run far back along the trail | `Streamer.vert/.frag` |
 | Sparks | Burning specks shed from the hottest parts | `Spark.vert/.frag` |
 | Glare | A soft shine round the hot side of a craft far away | first instance of the sparks |
 
@@ -57,57 +57,147 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   edge, which would end the glow in a line.
 - **No steps from the cells.** A hull at an angle to the cells is a staircase. The field that is drawn is the mean of the
   27 cells round each cell, the nearer the more, over gas cells only.
-- **The layer runs into the trail without a seam.** Trail gas takes the layer's colour while it is nearly as hot, and
-  each streamer rises out of the gas over its own distance.
+- **The layer runs into the trail without a seam.** Trail gas takes the layer's colour while it is nearly as hot. The
+  plume round the streamers is there from the craft's edge on: at once as wide as the gap to the next streamer, in the
+  layer's colour and brighter for the first half radius, cooling evenly all round the craft.
+- **A strand has no place where it begins.** Its light is there from the craft's edge on, spread 2.6 times as wide as
+  the strand and as much fainter, in the plume's colour, and draws together into the strand over its own distance, 1.2
+  to 3 radii (`ROOT_WIDE` and `forming` in `Streamer.vert`). A short one never gets there and stays a swell in the
+  plume. While it forms it hides nothing (`Streamer.frag`), or all of them together would veil the hot layer at the
+  craft's edge. And it has its light only where the gas is: so wide, it is wider than the hot gas is thick where
+  it leaves the craft, and its outer half glowed in the clean air ahead of and beside the bow, a faint smudge reaching a
+  third of a hull radius past the bow's outline. Until a strand has formed, a pixel of it goes by the glow the field
+  holds at the place on its ray nearest to the strand, read from the field at half its cells across, which is soft
+  (`IN_GAS` in `Streamer.frag`); behind the box by the box's last cells. The gas ends steeply, so the threshold is
+  low and a strand inside the gas is whole. Before, a strand was pinched to a fifth of its width at its root and came up to full light over as
+  little as half a radius: a blunt bright tongue on the plume, several at once seen from behind and beside the craft.
+  So wide and soft, the forming part is drawn with the plume at half resolution and goes over to the strand's own
+  layer between 0.35 and 0.85 of the way (`HANDED` in both streamer shaders): at full resolution it covered the most
+  pixels where all the strands lie over one another.
+- **A strand is never a beam.** From inside the trail single strands pass a few metres from the camera, where one
+  filled a twentieth of the view: a straight bar of light with sides, alone beside the plume. A strand nearer than 5
+  body radii (`NEAR_FAR`) whose formed half-width is over 2.2% of the view's height (`NEAR_WIDE`) spreads out by how
+  far it is past both (to the power `NEAR_SPREAD`) and is fainter by as much: the same light over more of the view.
+  It is never spread to more than a quarter of its distance from the camera (`NEAR_ROOM`), and fades out by the
+  camera where the unspread one did: nothing of a strand is drawn within its own width of the camera, so a wider
+  one would be gone from the view with its light. The trail seen from inside is as bright as before the rule, to
+  within 4% of the whole picture at 2.5, 4.5 and 7 radii behind the craft and along a pass from 3 to 6.3. Such a
+  strand is drawn with fewer pixels, in a layer of its own after the plume's (`NEAR_HANDED`, `CloseLayer`): at
+  full resolution the strands by the camera were most of what the view from inside cost, and in the plume's own
+  layer, where the pieces drawn later hide those before and nothing is drawn within the plume's width of the
+  camera, a tenth of the picture's light was lost. From outside no strand is that near, and the cabin view is left
+  as it was.
+- **From ahead the heat shield has no rim.** Over Triton and Earth the white face ended in a line at the hull's
+  outline, with dimmer, redder gas beside it. That was not the face: the streamers lie behind the hot gas that leaves
+  the craft's edge, are drawn after it and hid it up to the outline; they lay over the face as a veil as well. With
+  the camera within 23 degrees of straight ahead of the craft (`CameraAhead` in `Glow.glsl`; nothing from 46 degrees
+  on), a streamer is left out over the first 1.5 body radii from its root and is whole again by 4.5
+  (`AHEAD_ROOT` in `Streamer.frag`). Without them the gas beside the hull is brighter than the band the face is held
+  to (above): a white middle, a darker band and a circle at the outline where the brighter gas began. So from there
+  the gas of rays that pass the hull is held to `FACE_GLOW` as well: the brightness falls from the middle of the
+  face outward and across the outline, on a pale world and on a coloured one. From the side and from behind nothing
+  changes.
 - **Streamers go where the gas goes.** `GasStreams.comp` starts at hull points that meet the airflow, at random depths
   of the hot layer, and follows the gas along the hull until its pressure has dropped to 0.4 of the highest on the way:
-  the rim of a heat shield, the edge of a booster or of a torn-off part. That is where a ribbon begins; its path goes on
+  the rim of a heat shield, the edge of a booster or of a torn-off part. That is where a streamer begins; its path goes on
   through the solved velocities for a box's length (24 places), out with the glow's edge and in again. Nothing starts on
   the lee side. Right at the edge the path may go off steeply, two places later at 45 degrees to the flow at most, or
-  strands off something as small as a helmet would run out through its shock. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's ribbons to 0.55 of
-  their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it. Outside a cabin a ribbon fades where the camera
-  is beside it or looks along it: seen on its end it is a jagged shard.
-- **Few thick streamers, not many thin ones.** A ribbon is wide where it leaves the craft and narrows evenly to a tenth
-  at its end (`streamerTaper` is the power of that). It opens over the first 0.9 body radii, while it fades in: a ribbon
-  as wide as that folds over itself round the bend at the edge. With fewer of them each is wider and brighter by the
-  root of it, so that together they fill the same volume with the same light; the count setting keeps to that, the width
-  setting does not. A long craft side-on gets narrower ones and as many more (`PlasmaFrame.Slenderness`): its frontal
-  area says nothing of how thick it is. The strands within a ribbon are sized by the craft, not by the ribbon.
+  strands off something as small as a helmet would run out through its shock. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's streamers to 0.55 of
+  their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it.
+- **Streamers and sparks are round, not flat.** Each straight piece of a streamer, and each spark, is a soft tube of
+  gas, densest along its middle. Its quad only has to cover it on the screen; the fragment works out how much of the
+  gas the pixel's ray goes through, in closed form (`Tube.glsl`). Ribbons turned to the camera cannot be seen along
+  their length: which way is "across" swings round between two neighbouring places, and a wide ribbon folds into
+  straight-edged shards. That is the view from inside the wake and from ahead. The shares neighbouring pieces have in
+  a ray add up to one, and each piece is laid over by the share of the whole it covers, so no joint shows, neither as
+  a gap nor as a dark or bright bar. Near the camera and at surfaces the gas fades in over its own thickness. A spark
+  is widest and brightest at its head and drawn out to a fine tail, and never wider than 0.2% of the view's height:
+  one that passes right before a camera inside the trail stays a slim streak.
+- **Few thick streamers, not many thin ones.** A streamer is wide where it leaves the craft and narrows evenly to a tenth
+  at its end (`streamerTaper` is the power of that). It opens over the first 0.9 body radii, while it fades in: one
+  as wide as that runs into itself round the bend at the edge. With fewer of them (the count setting) each is wider and
+  brighter by the root of it, so that together they fill the same volume with the same light; the width setting does
+  not keep to that. A long craft side-on gets narrower ones and as many more (`PlasmaFrame.Slenderness`): its frontal
+  area says nothing of how thick it is. The strands within a streamer are sized by the craft, not by the streamer.
 - **No two sides alike.** Evenly random streamers round an axis look like a machined part. `streamerVariation` (0 for
   that) spreads their widths, lengths and brightness, and lets slow noise, read at the root's place round the axis,
   make clusters and let one side lead for some seconds; further back the same kind of noise sways them all together.
   It moves neighbours apart only a little: pushed far apart they read as so many separate tails. The noise that sets a
   side's brightness is taken less its value across the axis, or the whole trail would go dim at times. Its rates are
-  powers of two, as the phase repeats after 32768. A ribbon is turned to the camera about the way it really goes, sway
-  included (two more places of it are worked out for that): about the gas's way alone it folds at the rim.
+  powers of two, as the phase repeats after 32768.
 - **A plume with bright strands in it, not separate tails.** Round each streamer a soft glow spreads out on its way
   back, to about half a body radius at first and a whole one far back, and runs into the next one's, so there is no
   dark between them and the plume has the outline of the whole bundle (`plumeGlow`; 0 for strands alone). It is as
   bright as the mean streamer and thinner by as much as it is wider. From 4 to 14 radii back it gets brighter and the
   strands fainter: the few that run that far stay a body radius apart, and that part of the trail is most of what is
   seen of a craft at 10 to 50 radii. Its wisps are read at the root's place plus the offset across, so neighbours show
-  the same ones and they run along the flow. The place across a ribbon goes to the fragments as a length: as a share
-  of a width that changes it bends where the two triangles of a quad meet, and the strands wobble.
-- **Streamers start by the craft's thickness.** The distance over which a ribbon fades in, opens and spreads is in body
+  the same ones and they run along the flow.
+- **Streamers start by the craft's thickness.** The distance over which one fades in, opens and spreads is in body
   radii times `Slenderness`. For the launcher side-on the body radius is 22 m and the hull a few metres thick: without
   that its streamers came up far below the hull, cut off from the glow they leave.
 - **Deep gas rolls off** toward `MOST_GLOW` instead of burning out, and keeps its hue.
 - **Glow and opacity are apart.** What the gas hides of the scene is a depth of its own (`clear`), so a trail can be made
   to cover clouds without getting brighter.
-- **Far away it is a streak.** See 2.2.
+- **The same picture at every distance.** See 2.2.
 
-### 2.2 Far away (`FarLook`)
+### 2.2 Near and far (`DetailPlanner`, `FarLook`)
 
-A glow that thins out to a pixel would be lost among the stars, while a real entry is seen as a bright streak from very
-far. So the radiance is multiplied by `(1 + (d / start)^4)^(0.7 * strength / 4)`, at most 40, with `d` the distance in
-body radii at which a view of 60 degrees would show the craft this large (so a zoomed-in camera counts as a near one)
-and `start` 15. Streamers get longer by that boost to the power 0.8, their waves longer with them, and never thinner
-than a few pixels. From about 2% of the view's height down the glare comes in (`Spark.vert`): round the middle of the
-hottest gas on the hull, falling off all the way from there, and hidden by the hull where that is in front. Its peak is
-held down while the craft can be made out, as anything far above white is a flat disc with an edge however soft its
-falloff; below about 0.7% of the height it gathers into a point of light. It all follows the size in the view,
-which changes smoothly, and never the size of the box, which changes in steps. Below 0.5 pixels the glow fades, and
-under 0.2 (`DetailPlanner.LeastPixels`) the craft has no box.
+A craft looks the same from near, from some way off and from far: its picture only gets smaller. So nothing that shapes
+it goes by its size on the screen while it can be made out, which is a body radius of 3 pixels or more:
+
+- Its gas is solved in the same box (5.1). A coarser box has another flow, and the streamers' paths are stepped in cells,
+  so they turned back later and the trail bulged.
+- It has the same streamers and sparks, down to a body radius of 6 pixels. A strand or a spark finer than a pixel is
+  drawn a pixel wide and dimmer by as much, which is the light it gives when a near picture is made smaller.
+- The formed strands are always drawn at full resolution, whatever the size (but those spread out beside the camera,
+  2.1), and the plume round them at half of it. Only for a craft the camera is close to does the plume go to a quarter
+  (6): there it is many of the larger pixels wide.
+- Brightness does not go by distance either, up to where the craft would be lost.
+
+What gets less with distance is the drawing: fewer pixels, and fewer steps through the box. A ray's time goes by
+the steps it takes one after the other, each a read from a box too large for the card's cache, whatever the number of
+pixels: a craft of a few pixels took as long as a near one, and longer than with the small box it had before. So where
+a cell is finer than a pixel of the half-resolution picture the march steps by that pixel, not by the cell
+(`DetailPlanner.Stride`, at most 8 times as far): 1.45 cells for the capsule at 12 radii, 4.8 at 40. Near, where the
+pixels are finer than the cells, nothing changes. Pictures held still stayed the same to within 8 of 255 a pixel at 12
+radii and, but for a few dozen pixels (22 at most), at 40.
+
+A step of several cells reads one place in what it passes over, from a texture too large for the card's cache. So
+the box keeps its field at half and at a quarter of the cells across as well (`GasBricks.comp` writes them with the
+blocks, the mean of the cells that hold gas), and the march reads the half-size copy once its cells are no larger than
+a pixel of the march, a body radius of 24 pixels for the capsule, and the quarter-size one from 12
+(`DetailPlanner.Copies`, `Gas` in `Glow.frag`). Each comes in over the tenth of the way before that, read together
+with the one before, so nothing changes at one distance. The gas is still solved in the full box, and what the layer
+does to the hull is read from the full field at every distance: the heat shield of a far craft is graded as a near
+one's. `DetailPlanner.CopyPixels` is how large a copy's cell may be in pixels of the march. At 1.45 the capsule at 12
+radii is drawn from the half-size copy already, which took 0.15 ms from the side instead of 0.23 and 0.43 instead of
+0.47 from behind; the streaks on its hull were a little softer when enlarged eight times, so it is left at 1.
+
+**What is aliasing at 40 radii and what is not.** There a body radius is 10 pixels. Seen enlarged, the hull's outline
+has steps: they are one pixel high, the hull's own outline in the picture, which the glow keeps to (6), and half as
+large in a picture rendered at twice the size. The checked pattern on the heat shield was real. The march runs at half
+resolution, and each of its pixels took the scene's depth from one of the view's pixels on a diagonal, the other one
+in the next pixel. On a shield seen at an angle that is half a pixel before or behind the hull by turns, and the hot
+layer there is thinner than a pixel so far away: a ray had it or had not. A pixel of the march now takes the mean of
+the two depths when they lie on one surface (within 2%), which is the depth at its own middle. And a step is no
+longer than a cell of the quarter-size copy, 4 cells, once that is read (`DetailPlanner.Step`): longer ones hit or
+missed the layer from pixel to pixel. From 5 cells a pixel on, a body radius under 10 pixels for the capsule, the
+step grows back to the full one at 8: a shield of a few pixels shows no pattern, and the steps are all such a craft
+costs.
+
+From far a glow that thins out to a pixel would be lost among the stars, while a real entry is seen as a bright streak.
+So a far craft is drawn brighter by a boost of `(1 + (d / start)^4)^(0.7 * strength / 4)`, at most 40, with `d` the
+distance in body radii at which a view of 60 degrees would show the craft this large (so a zoomed-in camera counts as a
+near one) and `start` the setting times 8 (`FarLook.StartRadii`), 120 by default: a body radius of 0.7% of the
+view's height, 8 pixels of 1080. The setting kept its default of 15 and its saved values. The boost is not a factor on
+the radiance, which burned the head out to a white disc and washed the trail out: `Lifted` (`Glow.glsl`) scales the
+finished colour by `1 + (boost - 1) * 0.5 / (0.5 + peak)`, so faint gas gets all of it, bright gas almost none, and the
+hue stays. From a boost of 1.5 the streamers get longer by the power 0.8 of what is above that, their waves longer with
+them. From about 2% of the view's height down the glare comes in (`Spark.vert`): round the middle of the hottest gas on
+the hull (found from 16 points of it, as each is a slow read), falling off all the way from there, and hidden by the hull where that is in front. Its peak is held down while
+the craft can be made out, as anything far above white is a flat disc with an edge however soft its falloff; below
+about 0.7% of the height it gathers into a point of light. It all follows the size in the view, which changes smoothly.
+Below 0.5 pixels the glow fades, and under 0.2 (`DetailPlanner.LeastPixels`) the craft has no box.
 
 ### 2.3 Shader files
 
@@ -122,10 +212,11 @@ Entry stages are `Assets/Shaders/*.comp|vert|frag`, declared in `Assets/sky-fawk
 | `GasSolid.comp`, `GasWalls.comp` | Which cells the craft fills, and for each cell which neighbours are walls |
 | `GasStep.comp` | One step of the solver |
 | `GasStreams.comp` | The paths of the streamers, whenever the gas was solved |
-| `GasField.comp`, `GasBricks.comp` | What the drawing samples, and the maximum over 4x4x4 cells for skipping empty air |
+| `GasField.comp`, `GasBricks.comp` | What the drawing samples; the maximum over 4x4x4 cells for skipping empty air, and the field at half and a quarter of its cells for a craft far away |
 | `Glow.vert/.frag` | Marches a craft's box at half resolution |
+| `Streamer.*` (plume only) | The wide glow round the streamers of a craft large on the screen, into the same target |
 | `GlowJoin.vert/.frag` | Lays that over the view |
-| `Streamer.*`, `Spark.*` | Ribbons and specks at full resolution |
+| `Streamer.*`, `Spark.*` | Strands and specks at full resolution, through `Tube.glsl` |
 
 `GasPush`, `CraftDraw` and `DrawPush` (`src/Rendering/GasPush.cs`) mirror blocks in the shared GLSL;
 `tools/check_shaders.py` compares them member by member and in the compiled code.
@@ -257,12 +348,16 @@ looks the same whatever the size of craft and box.
 
 **The box** (`GasPlacement`, `GasBox`). N x N x 2N cells aligned with the airflow, 2.6 times the craft's width, with
 free air ahead and at least as much wake as craft. A cell holds density, velocity, temperature and afterglow, twice
-(16 bytes each); N of 96 takes 74 MB of GPU memory, 32 takes 2.8 MB.
+(16 bytes each); with the field, its two smaller copies (2.2) and the walls, N of 96 takes 76 MB of GPU memory, 32
+takes 2.8 MB.
 
-**Its size** (`DetailPlanner`). N is one of 32, 48, 64, 96, 128, so that a cell covers about four pixels, and all boxes
-together fit the quality's budget, the largest craft on the screen first. Solving costs the fourth power of N, so the
-smallest box is nearly free: up to 64 craft each get one. A box is kept until one 1.4 times too large would be left, so
-that a craft at the edge between two sizes does not switch back and forth. Out of sight a craft counts at a quarter.
+**Its size** (`DetailPlanner`). N is one of 32, 48, 64, 96, 128. A craft gets the quality's largest (times the
+`detail` setting) at every distance at which it can be made out, a body radius of 3 pixels or more, so that it looks
+the same from anywhere (2.2) and moving the camera never solves its gas again. Below that it is a streak and gets the
+smallest box, and the full one again from 4.2 pixels, so that it does not switch back and forth at the edge. All boxes
+together fit the quality's budget, the largest craft on the screen first; one that does not fit steps down. Solving
+costs the fourth power of N, so the smallest box is nearly free: up to 64 craft each get one. Out of sight a craft
+counts at a quarter.
 
 | Quality | Largest N | Voxels | Budget (boxes of 96) | Sparks | Streamers | March step, most steps |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -333,7 +428,8 @@ Per `research/atmosphere-data.md`, "Recommended data path":
   not applied in every frame. The smoothing of the flow direction and the sweeping of effects that are no longer
   needed stay in player time. A test can step the phase while paused: the agent command
   `skyfawkes.animate {seconds}` (`src/Runtime/AgentCommands.cs`) queues seconds that the next frame applies to
-  every vehicle's phase as they are, so pictures a known time apart can be taken with nothing else changing.
+  every vehicle's phase as they are, so pictures a known time apart can be taken with nothing else changing;
+  `{phase}` sets every vehicle's phase for the next frame, which with the flow speed at 0 holds one moment.
   `skyfawkes.state` reports the clock as `animation`: its speed in the last frame, the rate measured over the last
   second of real time, the cap, and the game's set speed and share reached.
 
@@ -351,7 +447,7 @@ its camel-case name.
 | | Glow: Saturation | 1 | 0 to 3 |
 | | Opacity: Front (`frontOpacity`), Trail (`trailOpacity`) | 1 | 0 to 5; denser gas hides more than its glow replaces and turns into dark ribbons by day |
 | | Distance: Boost (`farGlow`) | 1 | 0 to 2 (2.2) |
-| | Distance: Start (`farStart`) | 15 | 5 to 200 body radii |
+| | Distance: Start (`farStart`) | 15 | 5 to 200 sizes of the vehicle, 8 body radii each (2.2) |
 | | Motion: Speed (`flowSpeed`) | 1 | 0 to 4 |
 | | Motion: Streaks (`streakiness`) | 1 | 0 to 2 |
 | | Streamers: Brightness, Length | 1 | 0 to 10 |
@@ -362,7 +458,7 @@ its camel-case name.
 | | Sparks: Brightness, Length, Size | 1 | 0 to 10 |
 | GAS | Detail (`detail`) | 1 | 0.25 to 4; scales the cells a craft's size asks for |
 | | Speed (`solverSpeed`) | 1 | 0.25 to 2 |
-| | Never Rest (`alwaysSolve`), Slice (`sliceView`) | off | Keep solving a settled gas; show a cut through the cells. Never saved |
+| | Never Rest (`alwaysSolve`), Fine Glow (`fineGlow`), Slice (`sliceView`) | off | Keep solving a settled gas; draw the soft glow up close at half resolution, not a quarter (6); show a cut through the cells. Never saved |
 | PREVIEW | Preview, speed, density, flow | off | Forces an entry on the controlled vehicle. Never saved as on |
 | STATUS | Gas from (`gasBody`) | each vehicle's own body | Takes the gas of another body with an atmosphere. Never saved |
 | | Debug timings | off | |
@@ -420,13 +516,32 @@ reflection probes are skipped, and so is the editor. For each:
    The part of the screen each can cover bounds its draw and the pass.
 2. **March** into a half-resolution RGBA16F target: colour, and in alpha how much of the scene the gas hides. The far
    faces of the box are drawn, so it works with the camera inside. A ray ends at the scene's depth, which is sampled and
-   never attached, so the depth format and MSAA do not matter to it. Empty blocks of 4x4x4 cells are stepped over. Behind
-   the box a ray samples the box's last cells, wandering with the noise, to the end of the trail.
+   never attached, so the depth format and MSAA do not matter to it. Empty blocks of 4x4x4 cells are stepped over while
+   a step is under 1.5 cells; with longer steps the look-up cost more than it saved. Behind the box a ray samples the
+   box's last cells, wandering with the noise, to the end of the trail; there it is stepped by what it moves across
+   the trail, up to half a body radius at a time, so a view along the trail does not take the most steps for it. The plume round the
+   streamers goes into this target too, in 12 pieces a streamer: it is wide and soft, and from inside the wake it
+   covers the screen many times over. After it, for a craft the camera is within 8 body radii of (of its
+   box drawn out to the end of its streamers), the strands that are spread out beside the camera (2.1); the shader
+   spreads none of another craft.
+
+   Both soft layers of such a craft, the plume and those strands, are drawn at a **quarter** of the view's resolution
+   instead, into a target of their own that is laid over the half-resolution one by the join below (`DrawQuarters`,
+   `LAYER_QUARTER`, `LAYER_UP`). From behind and inside the trail they were half to two thirds of what the plasma cost
+   (9.1). It is not the same to the pixel: a hull's outline differs by a line a pixel wide, and a part thinner than
+   four pixels can take the glow behind it. Farther away the layers stay at half resolution, because there the
+   streamers are only a few of the larger pixels wide and nothing is saved. **Fine Glow** (GAS tab, `fineGlow`) draws
+   them at half resolution everywhere, to compare.
 3. **Join** at full resolution: a pixel takes the mean of the nine half-resolution pixels round it that saw a surface
    about as far away as its own, so the grain of the march is gone and the craft's outline stays sharp. Premultiplied
    blending into the view's colour attachment (the multisampled one when there is one).
-4. **Streamers and sparks** in the same pass, instanced without vertex buffers. Their number follows the craft's size on
-   the screen, and fewer streamers are wider. They test the sampled depth themselves.
+4. **Streamers and sparks** in the same pass, instanced without vertex buffers. Their number is the same at every
+   distance down to a body radius of 6 pixels; below that the streamers thin out to 36 and the sparks to none at 3.
+   They test the sampled depth themselves. The strands have 24 pieces each.
+
+The bindings of a view name its depth image. The game rebuilds that image in place when the view's size changes, and the
+new one can get the old one's handles, so they are kept by `RenderImage.Generation`. Told apart by handle they pointed
+at freed memory now and then, and the graphics device was lost.
 
 Barriers go through the game's `BarrierBatch`; the depth is put back for the game's next pass.
 
@@ -512,13 +627,81 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   four). The profiler's average is over 300 frames: wait it out after every switch. With the plume round them 0.05 to
   0.07 at 2.2 radii, against 0.02 without, and 0.05 to 0.06 either way at 14 (medians of three). Solving with their
   paths took 0.54 and 0.59 ms in an earlier, quieter run.
-- Solving a box of 96 takes 0.66 ms a frame while it lasts, four or five seconds after a craft starts to glow, changes
-  shape or turns far. Three pieces at once, just apart: 0.18 glow, 0.35 to 0.42 gas. The station: 0.12 to 0.18 settled.
+- Round streamers against the flat ones before them, glow and streamers together, 1920x1080, GPU ms: the booster
+  cluster from ahead 0.28 (0.43 before), from inside its wake 0.93 (0.93), from the wake's side 0.61 (0.84); the capsule
+  from inside its wake 0.73 (0.55); from the side 0.23 (0.31), far away 0.09 (0.09). With the plume at full resolution
+  the cluster's wake took 4.9.
+- The same box at every distance (2.2), the capsule over Titan, glow and streamers together, frame caps off, the
+  version before measured between two runs of this one in one sitting (2026-12-13, a slower hour than the rows above:
+  the whole frame took 2.2 to 3.1 ms of the card). From the side at 3.4, 12 and 40 radii: 0.36, 0.27 and 0.23 (before:
+  0.48, 0.20, 0.28); from inside the wake: 1.02, 0.56, 0.35 (0.82, 0.36, 0.56); at 110 radii 0.25 (0.47). So the cost
+  falls with the distance, and 12 radii costs 0.07 to 0.2 more than with the small box it had there. Stepping by the
+  cell at every distance it was 0.36, 0.32, 0.58 and 0.86 at 110 radii: dearer the farther. The glare alone took 0.15
+  of that with 64 reads in its vertices, 0.03 with 16.
+- With the copies of the field, forming strands in the half-resolution layer, the trail stepped by what a ray moves
+  across it and the brick test on short steps only (2.1, 2.2, 6), in one sitting with the two versions before
+  (2026-12-13, the same capsule, glow and streamers together): from the side at 3.4, 12, 40 and 110 radii 0.42, 0.24,
+  0.19, 0.22 (the same box at every distance alone: 0.36, 0.26, 0.22, 0.22; the small box far away before that: 0.48,
+  0.19, 0.29, 0.46); from inside the wake at 3.4, 12 and 40 radii 0.92, 0.49, 0.30 (0.98, 0.55, 0.34; 0.88, 0.36,
+  0.60). Near from the side the wide roots of the strands cost 0.06. From inside the wake at 3.4 radii the strands
+  spread out beside the camera cost 0.03 to 0.05 in their half-resolution layer (2.1); readings of that view differ
+  by 0.1 from one start of the game to the next, so versions are only compared within a sitting. A strand's own
+  layers do not read the plume's noise, which at 40 radii saves 0.01. At 12 radii the capsule is still drawn from the
+  full field (2.2); from the half-size copy it took 0.16 and 0.44.
+- Solving a box of 96 takes 0.60 to 0.66 ms a frame while it lasts, four or five seconds after a craft starts to glow,
+  changes shape or grows out of a streak; no longer when the camera moves away or comes near. Three pieces at once, just apart: 0.18 glow, 0.35 to 0.42 gas. The station: 0.12 to 0.18 settled.
+- With vsync off (2026-12-13; `docs/game-tests.md` on reading GPU time), the flow held, 400 to 630 frames a second
+  and the card fully busy. The rows above were read with vsync on, at 60 frames a second, where the card's clocks rise
+  and fall by themselves and one held picture reads 0.05 to 0.40 ms: they compare two versions of one sitting, and
+  are not what a view costs. Glow and streamers together, GPU ms, medians of four readings that agree to 1 to 3%, the
+  `low` profile's graphics (the game's default graphics with 2x MSAA: the same to within 0.08):
+
+  | View | Capsule (Titan) | `flexo-1i` at 45 degrees | `purrpose-two-1a` at 45 degrees |
+  | --- | --- | --- | --- |
+  | Side at 3.4, 12, 40 radii (the large craft: 1.5, 5, 18) | 0.32, 0.12, 0.08 | 0.75, 0.22, 0.09 | 0.76, 0.19, 0.10 |
+  | Behind at the same distances | 0.90, 0.21, 0.11 | 1.33, 0.43, 0.14 | 0.95, 0.43, 0.14 |
+  | Head-on, near | 0.22 | 0.45 | 0.49 |
+  | Inside the trail, deep and far | 1.16, 0.52 | 1.39, 0.68 | 1.01, 0.58 |
+  | Solving, a frame | 0.35 to 0.45 | 0.42 | 0.36 to 0.47 |
+
+  The capsule at 110 radii 0.055; at 3840x2108 from the side 1.04 and 0.20, from behind 2.68, inside the trail 3.38;
+  with a second view following it 0.39 against 0.32; three pieces of a craft that came apart 0.84, 0.52 and 0.15 at
+  4, 12 and 40 radii; nothing glowing 0. Where it goes, the large craft near from the side: the strands at full
+  resolution a third, the plume's layer a fifth, the march a fifth, the layer of strands by the camera 0.04 to 0.06;
+  from behind and inside the trail the plume's layer and the layer by the camera are half to two thirds. Of a
+  streamer's pixels the shading is the cost, on pixels that show: their vertices read nothing, the quads' pixels
+  before shading 0.1, and all their texture reads together under a fifth. Of the solver the six steps are 0.12 to
+  0.17, the field 0.10, the walls 0.05. The join is 0.01 to 0.02 and the trail's part of the march under 0.01.
+- All of that is with the plume's layer and the layer by the camera at half the view's resolution, as Fine Glow still
+  draws them. At a quarter for a craft the camera is close to (6), the two ways measured in turn in one sitting
+  (2026-12-13), half to quarter, GPU ms:
+
+  | View | Capsule | `flexo-1i` | `purrpose-two-1a` |
+  | --- | --- | --- | --- |
+  | 1920x1080: side, close | 0.32 to 0.27 | 0.77 to 0.61 | 0.76 to 0.61 |
+  | Behind, close | 1.03 to 0.59 | 1.37 to 0.83 | 0.98 to 0.56 |
+  | Inside the trail, deep | 1.20 to 0.82 | 1.44 to 0.70 | 1.03 to 0.54 |
+  | 3780x1980, 2x MSAA: side, close | 0.94 to 0.73 | 2.33 to 1.77 | 2.38 to 1.80 |
+  | Behind, close | 2.63 to 1.60 | 4.59 to 2.54 | 3.28 to 1.69 |
+  | Inside the trail, deep | 3.49 to 2.15 | 4.88 to 2.18 | 3.47 to 1.65 |
+
+  Views from farther away cost the same. The pictures differ by 0.02 to 0.12 of 255 on average: the hull's outline by a
+  line a pixel wide (up to 20 of 255), and parts thinner than four pixels take the glow behind them (the station's
+  railings, up to 125 of 255 at 1920x1080, 100 at 3780x1980). In motion at 3780x1980 (the camera turned by a twentieth
+  of a degree a picture, and the gas moved by a tenth of a second) at most 70 of 7.5 million pixels change by more than
+  12 of 255 other than they do at half, and a craft that crosses from one way to the other as the camera moves away
+  shows no step: 0.04 of 255. Drawing the thin parts at half resolution mends them, but then the dear views cost only
+  an estimated 8 to 33% less, not 13 to 51%; with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost
+  0.015 more. The second target adds a quarter of the half-resolution one's memory: 1 MB at 1920x1080, 4 at 3840x2160.
+  All scenarios but `wing-walker-seats` passed with it in the `low` profile.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600
   frames of either (`hook-cost`).
 - First glow after the game's start: the slowest frame took 21.7 ms, against 18 to 19 for the slowest of any 3 seconds at
   60 frames a second.
-- Memory: 74.4 MB a craft with 96 cells, 2.8 MB with 32.
+- Memory: 76.3 MB a craft with 96 cells, 2.8 MB with 32. A craft in the budget has the 96 at every distance down to a
+  streak; before it had 2.8 MB from about 10 radii on. Nothing is released while a far craft is drawn from a copy:
+  the solver's state (54 MB) and the walls are needed as long as the gas is solved in the full box, and the field
+  alone is 13.5 MB.
 
 ### 9.2 Not run
 

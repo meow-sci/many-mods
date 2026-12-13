@@ -1,19 +1,40 @@
 #version 450
 #extension GL_GOOGLE_include_directive : require
 
-// Sky Fawkes - streamers: ribbons of hot gas that leave the craft where the air does and run far back along the trail.
-// One instance a path (GasStreams.comp), 24 quads each, facing the camera. Stateless: a streamer is a function of its
-// path, the animation phase and a few random numbers.
+// Sky Fawkes - streamers: strands of hot gas that leave the craft where the air does and run far back along the trail.
+// One instance a path (GasStreams.comp), in 24 straight pieces. Each piece is a soft round volume, not a flat ribbon: its
+// quad only covers what can be seen of it, and Streamer.frag works out the gas along each ray. So it looks right from
+// every side, also along the flow. Stateless: a streamer is a function of its path, the animation phase and a few random
+// numbers.
 #include "Content/SkyFawkes/Glow.glsl"
 #include "Content/SkyFawkes/GlowBox.glsl"
+#include "Content/SkyFawkes/Tube.glsl"
 
-layout(location = 0) out vec4 vRibbon;      // across in body radii, along 0..1, brightness, own random number
-layout(location = 1) out vec4 vPlace;       // distance along the ribbon in body radii, second random number, its length and its half-width in body radii
+// Sync with Streamer.frag.
+layout(location = 0) out vec3 vCell;             // a place on the ray through this pixel
+layout(location = 1) flat out vec4 vFrom;        // one end of the piece from the camera, distance along the streamer in body radii
+layout(location = 2) flat out vec4 vTo;          // the other
+layout(location = 3) flat out vec4 vWidth;       // half-width of the strand and of the plume round it, at each end
+layout(location = 4) flat out vec4 vBright;      // brightness of the two, at each end
+layout(location = 5) flat out vec4 vStreamer;    // own random number, second one, length in body radii, nearest to the camera that anything is drawn
 
-layout(location = 2) out vec4 vWisp;       // place in the plume's pattern in body radii, the strand's own half-width in body radii, brightness of the plume round it
+layout(location = 6) flat out vec2 vRoot;        // place of its root round the craft's axis in body radii
+layout(location = 7) flat out vec4 vNear;        // how close the strand passes by the camera, at each end, 1 not at all; and how far it is spread out for it
+
+// The layer, whatever the target.
+#define LAYER (push.layer & 3u)
 
 const int SEGMENTS = 24;
+const int PLUME_SEGMENTS = 12;    // the plume alone is too wide and soft to show the finer turns
 const vec4 NOWHERE = vec4(0.0, 0.0, 2.0, 1.0);
+const float ROOT_PLUME = 0.8;     // share of the plume's glow that is there at the craft's edge already
+const float ROOT_WIDE = 2.6;      // how many times wider than itself a strand begins
+const float NEAR_WIDE = 0.022;    // half-width of a strand over the view's height from which it spreads out for being close
+const float NEAR_FAR = 5.0;       // and the distance from the camera in body radii within which it does. Sync with CloseRadii in PlasmaRenderer.Draw.cs
+const float NEAR_SPREAD = 0.6;    // how it spreads with how far it is past both (a power), fainter by as much: the same light
+const float NEAR_ROOM = 4.0;      // and never to a half-width over the distance to the camera over this
+const vec2 NEAR_HANDED = vec2(1.0, 1.28);  // how far past both (to that power) it goes over to the half-resolution layer of such strands. Sync with Streamer.frag
+const vec2 HANDED = vec2(0.35, 0.85);     // how far formed a strand goes over from the plume's layer to its own. Sync with Streamer.frag
 
 // The place at a distance along a path: a smooth curve through the path's places, and past the last of them on,
 // straightening.
@@ -53,7 +74,7 @@ vec3 Along(Strand s, float run)
     CraftDraw c = crafts[push.craft];
     float radius = c.size.z, phase = c.camera.w, behind = run / radius, wild = c.ribbon.y, craft = c.streak.y * 7.3;
     // A trail drawn longer for being far away has longer, flatter waves: FarLook.Stretch.
-    float stretch = pow(max(c.hot.w, 1.0), 0.8), lag = behind / stretch, sway = behind / sqrt(stretch);
+    float stretch = pow(max(c.hot.w / 1.5, 1.0), 0.8), lag = behind / stretch, sway = behind / sqrt(stretch);
 
     // The gas's own way round the craft, and a wave that travels down the ribbon.
     vec3 world = OnPath(s.first, run);
@@ -79,12 +100,20 @@ vec3 Along(Strand s, float run)
     return world;
 }
 
+// One end of a piece.
+struct End
+{
+    vec3 at;            // from the camera, in cells
+    float behind;       // in body radii
+    vec2 width, bright; // of the strand and of the plume
+};
+
 void main()
 {
     CraftDraw c = crafts[push.craft];
-    vRibbon = vec4(0.0);
-    vPlace = vec4(0.0);
-    vWisp = vec4(0.0);
+    vCell = vec3(0.0);
+    vFrom = vTo = vWidth = vBright = vStreamer = vec4(0.0);
+    vRoot = vec2(0.0);
     gl_Position = NOWHERE;
 
     uint first = uint(gl_InstanceIndex) * STREAM_POINTS;
@@ -96,11 +125,6 @@ void main()
 
     float radius = c.size.z, phase = c.camera.w;
     vec2 place = (root.xy - 0.5 * c.size.x) / radius;
-
-    const ivec2 corners[6] = ivec2[6](ivec2(0, 0), ivec2(1, 0), ivec2(0, 1), ivec2(0, 1), ivec2(1, 0), ivec2(1, 1));
-    ivec2 corner = corners[gl_VertexIndex % 6];
-    float t = float(gl_VertexIndex / 6 + corner.y) / float(SEGMENTS);
-    float u = t * t;
 
     // Variation. The flow off a craft is never the same all round: one side leads for some seconds, streamers stand in
     // clusters with gaps between, and each comes and goes. Neighbours read the same slow noise, so they do it together.
@@ -117,56 +141,100 @@ void main()
     float tongue = textureLod(noiseBlock, vec3(place * 0.3, own * 0.13 + phase * (1.0 / 512.0)), 0.0).r;
     float reach = c.streamer.x * mix(0.1, 1.0, pow(longness, 1.4)) * mix(0.6, 1.15, tongue);
     reach = min(reach * exp(wild * (0.4 * cluster + 0.4 * breath + 0.25 * leading)), c.streamer.x * 1.15);
-    float run = reach * u;
 
-    Strand strand = Strand(first, place, own, other, cluster, reach);
-    float behind = run / radius, ahead = max(0.01 * reach, 0.15 * radius);
-    vec3 world = Along(strand, run);
-    // The way it really goes, sway and all: it is turned to face the camera about that.
-    vec3 along = normalize(Along(strand, run + ahead) - Along(strand, max(run - ahead, 0.0)) + vec3(0.0, 0.0, 1.0e-4));
-
-    vec3 toCamera = c.camera.xyz - world;
-    float distance_ = max(length(toCamera), 1.0e-3);
-    vec3 side = cross(along, toCamera);
-    float sine = length(side) / distance_;
-    side = sine > 1.0e-4 ? side / (sine * distance_) : vec3(1.0, 0.0, 0.0);
-    // Wide where it leaves the hull and narrower all the way back. It opens over the first of it, while it fades in:
-    // round the tight bend at the edge a wide ribbon would fold over itself.
-    float halfWidth = c.streamer.y * pow(1.0 - 0.9 * u, c.ribbon.x) * mix(0.7, 1.3, fatness) * exp(wild * (0.9 * fatness - 0.6));
-    // All this goes by the craft's thickness: the body radius of one side-on is many times that.
-    float risen = behind / c.ribbon.z;
-    halfWidth *= mix(0.2, 1.0, smoothstep(0.0, max(0.9, 5.0 * halfWidth / (radius * c.ribbon.z)), risen));
-    vec4 clip = c.cellToClip * vec4(world, 1.0);
-    // Never thinner than a pixel and a half, and wider still far away: thinner ones get dimmer instead, though less
-    // than by their width, or the trail of a craft far away would be lost.
-    float leastWidth = (0.75 + 0.25 * log2(max(c.hot.w, 1.0))) * max(clip.w, 0.0) / max(c.trail.y, 1.0e-6);
-    float dim = sqrt(min(halfWidth / max(leastWidth, 1.0e-6), 1.0));
-    float across = float(corner.x) * 2.0 - 1.0;
-    halfWidth = max(halfWidth, leastWidth);
-    // Round each a soft glow spreads out on the way back and runs into the next one's. Together they are the plume, which
-    // has the outline of the whole bundle, and the streamers are the brighter strands in it. It goes on widening until it
-    // reaches across the bundle: the streamers stay a body radius apart all the way back, which is what is seen of a
-    // craft some way off.
-    float spread = max(halfWidth, radius * c.ribbon.z * min(0.2 * smoothstep(0.0, 1.2, risen) + 0.1 * risen, min(0.4 + 0.05 * risen, 1.1)) * (1.0 - 0.3 * u)), merged = smoothstep(0.2, 3.5, risen);
-    world += side * across * spread;
-
-    // Gone where the camera is right beside one, or looks along one: a flat ribbon seen on its end is a jagged shard.
-    // Sooner in the bend at the edge, where it turns toward the camera and away again.
-    float straight = smoothstep(0.3, 1.5, risen);
-    float near = c.hull.w > 0.5 ? 1.0 : smoothstep(0.12 * radius, 1.1 * radius, distance_) * smoothstep(1.0, 4.0, distance_ / spread)
-        * smoothstep(mix(0.25, 0.04, straight), mix(0.6, 0.2, straight), sine);
     // A few are far hotter than the rest, but none so much that it burns out to a flat bar.
     float heat = mix(0.06, 1.8, pow(chance, 3.0 + wild) * (1.0 + 0.25 * wild)) * lively;
     heat = mix(heat, 1.15 * heat / (1.0 + 0.3 * heat), min(wild, 1.0));
-    float level = root.w * c.streamer.z / max(sine, 0.5) * near * dim;
-    // Further back, and where they are finer than a pixel, the strands give way to it.
-    float back = smoothstep(4.0, 14.0, risen), fine = 1.0 - dim;
-    // In the plume none stands out: the hot and the faint ones have mixed.
-    float plume = c.ribbon.w * mix(heat, 0.6 * lively, 0.8) * 0.7 * (1.0 + 1.3 * back + fine) * c.streamer.y / max(spread, c.streamer.y);
-    gl_Position = c.cellToClip * vec4(world, 1.0);
-    // The place across is a length: as a share of a width that changes it would bend where the two triangles meet.
-    vRibbon = vec4(across * spread / radius, t, level * heat * mix(1.0, 0.85, merged) * mix(1.0, 0.45, max(back, fine)), own);
-    vPlace = vec4(behind, other, reach / radius, spread / radius);
-    // By its root, and not by where it has got to, so that the wisps run along the flow wherever that turns.
-    vWisp = vec4(place + side.xy * across * spread / radius, halfWidth / radius, level * plume * merged);
+    float level = root.w * c.streamer.z;
+    Strand strand = Strand(first, place, own, other, cluster, reach);
+    End ends[2];
+    float handed[2], spreadOut[2], spread[2];
+    for (int i = 0; i < 2; ++i)
+    {
+        float t = float(gl_VertexIndex / 6 + i) / float(LAYER == 1u ? PLUME_SEGMENTS : SEGMENTS), u = t * t, run = reach * u, behind = run / radius;
+        vec3 world = Along(strand, run);
+        // Wide where it leaves the hull and narrower all the way back.
+        float halfWidth = c.streamer.y * pow(1.0 - 0.9 * u, c.ribbon.x) * mix(0.7, 1.3, fatness) * exp(wild * (0.9 * fatness - 0.6));
+        // All this goes by the craft's thickness: the body radius of one side-on is many times that.
+        float risen = behind / c.ribbon.z;
+        // The plume round it opens over the first of it, while it fades in.
+        float narrow = halfWidth * mix(0.2, 1.0, smoothstep(0.0, max(0.9, 5.0 * halfWidth / (radius * c.ribbon.z)), risen));
+        // A strand has no place where it begins. Its light is there from the craft's edge on, spread out as wide as the
+        // gap to the next one and as faint as that makes it, and draws together into the strand over its own distance:
+        // nowhere does a narrow bright thing come up out of the glow. A short one never gets there and stays a swell in
+        // the plume.
+        // So wide and soft it is drawn with the plume, at half the view's resolution, and goes over to the strand's own
+        // layer as it narrows (Streamer.frag): the same light, at a quarter of the pixels where there are most of them.
+        float forming = min(c.ribbon.z * mix(1.2, 3.0, other), 0.6 * reach / radius);
+        float formed = smoothstep(0.0, 1.0, behind / forming), loose = mix(ROOT_WIDE, 1.0, formed);
+        halfWidth *= loose;
+        // Never thinner than a pixel and a half, and wider still far away: a thinner one is dimmer by as much instead, so
+        // it gives the light it would give if the picture of a near one were made smaller.
+        float w = (c.cellToClip * vec4(world, 1.0)).w;
+        float leastWidth = (0.75 + 0.25 * log2(max(c.hot.w, 1.0))) * max(w, 0.0) / max(c.trail.y, 1.0e-6);
+        float dim = min(halfWidth / max(leastWidth, 1.0e-6), 1.0);
+        halfWidth = max(halfWidth, leastWidth);
+        // Nor is it a beam when it passes close by the camera, as it does seen from inside the trail: a strand is a
+        // fine bright thread from where a craft is looked at, and one a few metres off that fills a twentieth of the
+        // view would be a bar of light with sides. Nearer than NEAR_FAR body radii and wider than NEAR_WIDE of the
+        // view's height (by the width it has once formed) it spreads out, the nearer the more, and is fainter by as
+        // much: the same light over more of the view. Only where the renderer draws the layer of such strands
+        // (copies.z): not from the cabin, where the gas streams past the windows.
+        float away = max(length(world - c.camera.xyz), 1.0e-4);
+        float close = min(halfWidth / loose * c.trail.y * push.pixel.y / (max(w, 1.0e-4) * NEAR_WIDE), NEAR_FAR * radius / away);
+        close = c.copies.z > 0.5 ? max(close, 1.0) : 1.0;
+        // So close it is drawn at half resolution, in a layer of its own after the plume's: at full resolution the
+        // strands by the camera were most of what a view from inside the trail cost.
+        spreadOut[i] = close = pow(close, NEAR_SPREAD);
+        // Never so wide that the camera is in it: nothing of a strand is drawn that near (Streamer.frag), and its light
+        // would be gone from the view.
+        spread[i] = close = min(close, max(away / (NEAR_ROOM * halfWidth), 1.0));
+        dim /= close;
+        halfWidth *= close;
+        // Round each a soft glow spreads out on the way back and runs into the next one's. Together they are the plume,
+        // which has the outline of the whole bundle, and the streamers are the brighter strands in it. It goes on
+        // widening until it reaches across the bundle: the streamers stay a body radius apart all the way back, which is
+        // what is seen of a craft some way off.
+        // It is there from the craft's edge on, as wide as the gap to the next one: the glow of the hot layer runs on
+        // in it without a break, and the strands come up inside it further back.
+        float spread = max(narrow, radius * c.ribbon.z * min(0.2 + 0.1 * risen, min(0.4 + 0.05 * risen, 1.1)) * (1.0 - 0.3 * u));
+        float merged = smoothstep(0.2, 3.5, risen);
+        // Further back the strands give way to it.
+        float back = smoothstep(4.0, 14.0, risen);
+        // In the plume none stands out: the hot and the faint ones have mixed.
+        float plume = c.ribbon.w * mix(heat, 0.6 * lively, 0.8) * 0.7 * (1.0 + 1.3 * back) * c.streamer.y / max(spread, c.streamer.y);
+        ends[i] = End(world - c.camera.xyz, behind, vec2(halfWidth, spread),
+            level * vec2(dim * heat / loose * mix(1.0, 0.85, merged) * mix(1.0, 0.45, back), plume * mix(ROOT_PLUME, 1.0, merged)));
+        if (LAYER >= 2u)
+            ends[i] = End(ends[i].at, behind, vec2(halfWidth), vec2(ends[i].bright.x, 0.0));
+        handed[i] = formed;
+    }
+
+    // The strand's own layer has nothing of it before it has formed that far, and the plume's nothing after.
+    if (LAYER >= 2u && handed[1] <= HANDED.x)
+        return;
+    if (LAYER == 2u ? min(spreadOut[0], spreadOut[1]) >= NEAR_HANDED.y : LAYER == 3u && max(spreadOut[0], spreadOut[1]) <= NEAR_HANDED.x)
+        return;
+    End a = ends[0], b = ends[1];
+    if (LAYER == 1u && handed[0] >= HANDED.y)
+    {
+        a = End(a.at, a.behind, a.width.yy, vec2(0.0, a.bright.y));
+        b = End(b.at, b.behind, b.width.yy, vec2(0.0, b.bright.y));
+    }
+    vec3 from = a.at, to = b.at;
+    vec2 part;
+    float wide = max(max(a.width.x, a.width.y), max(b.width.x, b.width.y));
+    if (!Clear(c.cellToClip, wide, from, to, part))
+        return;
+    const vec2 corners[6] = vec2[6](vec2(-1, -1), vec2(1, -1), vec2(-1, 1), vec2(-1, 1), vec2(1, -1), vec2(1, 1));
+    vCell = Corner(from, to, wide, corners[gl_VertexIndex % 6]);
+    gl_Position = c.cellToClip * vec4(c.camera.xyz + vCell, 1.0);
+
+    vFrom = vec4(from, mix(a.behind, b.behind, part.x));
+    vTo = vec4(to, mix(a.behind, b.behind, part.y));
+    vWidth = vec4(mix(a.width, b.width, part.x), mix(a.width, b.width, part.y));
+    vBright = vec4(mix(a.bright, b.bright, part.x), mix(a.bright, b.bright, part.y));
+    vStreamer = vec4(own, other, reach / radius, CLOSEST * wide);
+    vRoot = place;
+    vNear = vec4(mix(spreadOut[0], spreadOut[1], part.x), mix(spreadOut[0], spreadOut[1], part.y), mix(spread[0], spread[1], part.x), mix(spread[0], spread[1], part.y));
 }

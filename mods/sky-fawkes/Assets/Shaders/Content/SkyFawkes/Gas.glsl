@@ -35,20 +35,23 @@ const uint GAS_COUNT = 2u;  // gather statistics
 
 layout(set = 0, binding = 0, rgba16f) uniform image3D fieldImage;
 layout(set = 0, binding = 1, r32f) uniform image3D brickImage;
+// The field at half and at a quarter of its cells across, for drawing a craft far away (GasBricks.comp).
+layout(set = 0, binding = 2, rgba16f) uniform image3D halfImage;
+layout(set = 0, binding = 3, rgba16f) uniform image3D quarterImage;
 
 // Two halves of one uvec4 a cell: density (float), then halves of temperature, afterglow and velocity.
-layout(std430, set = 0, binding = 2) buffer StateBuffer { uvec4 state[]; };
+layout(std430, set = 0, binding = 4) buffer StateBuffer { uvec4 state[]; };
 
 // Which of a cell's surroundings are solid: bit 0 the cell, bits 1..6 its neighbours (-x +x -y +y -z +z), bits 7..12
 // the cells beyond those, in the same order.
-layout(std430, set = 0, binding = 3) buffer SolidBuffer { uint solid[]; };
+layout(std430, set = 0, binding = 5) buffer SolidBuffer { uint solid[]; };
 
 // Surface points the streamers and sparks start from: the pick of each bucket, then two vec4 a point in assembly
 // axes (position, 1 when the point exists; normal, a random number).
-layout(std430, set = 0, binding = 4) buffer PickBuffer { uint picks[]; };
-layout(std430, set = 0, binding = 5) buffer EmitterBuffer { vec4 emitters[]; };
+layout(std430, set = 0, binding = 6) buffer PickBuffer { uint picks[]; };
+layout(std430, set = 0, binding = 7) buffer EmitterBuffer { vec4 emitters[]; };
 
-layout(std430, set = 0, binding = 6) buffer StatsBuffer
+layout(std430, set = 0, binding = 8) buffer StatsBuffer
 {
     uint solidCells;
     uint repairedCells;     // updates that were not finite, or of almost no density
@@ -59,7 +62,7 @@ layout(std430, set = 0, binding = 6) buffer StatsBuffer
 } stats;
 
 // The paths of the streamers: STREAM_POINTS places a path, in cells; the w of the first is how strongly it is shed.
-layout(std430, set = 0, binding = 7) buffer StreamBuffer { vec4 streams[]; };
+layout(std430, set = 0, binding = 9) buffer StreamBuffer { vec4 streams[]; };
 
 #include "Streams.glsl"
 

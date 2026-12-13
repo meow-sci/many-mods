@@ -199,6 +199,11 @@ public sealed class SkyFawkesSettings
     [JsonIgnore]
     public bool AlwaysSolve { get; set; }
 
+    /// <summary>Draws the soft glow of a craft the camera is close to at half the view's resolution, as everywhere else, and
+    /// not at a quarter: the same look for more GPU time, to compare the two. Session only: never written to disk.</summary>
+    [JsonIgnore]
+    public bool FineGlow { get; set; }
+
     /// <summary>Draws a slice through the gas in place of the plasma: 0 off, 1 temperature, 2 afterglow. Session only:
     /// never written to disk.</summary>
     [JsonIgnore]
@@ -340,6 +345,7 @@ public sealed class SkyFawkesSettings
         Detail = other.Detail;
         SolverSpeed = other.SolverSpeed;
         AlwaysSolve = other.AlwaysSolve;
+        FineGlow = other.FineGlow;
         SliceView = other.SliceView;
         Streakiness = other.Streakiness;
         FlowSpeed = other.FlowSpeed;

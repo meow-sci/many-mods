@@ -1,5 +1,38 @@
 # Update log
 
+## 2026-12-13 (soft glow at a quarter up close)
+* **Update**: DESIGN.md: 6 (both soft layers of a craft the camera is close to go to a quarter-resolution target), 2.1,
+  2.2 and the settings table (Fine Glow) follow, 9.1 what it saves and what differs. game-tests.md: new `soft-glow`.
+
+## 2026-12-13 (GPU time with vsync off)
+* **Update**: game-tests.md: GPU rows are read with vsync off, the flow held and the reload waited out. DESIGN.md: 9.1
+  what the three reference craft cost by view, read that way, and where the time goes. 9.1 also: what the soft layers at a
+  quarter of the resolution would save, and why they stay at half.
+
+## 2026-12-13 (reference pictures)
+* **Update**: game-tests.md: "Shot lists", the reference pictures of the capsule, the robot and the station that two
+  builds are compared with.
+
+## 2026-12-13 (streamer starts, cheaper far glow)
+* **Update**: DESIGN.md: 2.1 "A strand has no place where it begins" (replaces the open point about bright strand
+  starts; a forming strand has its light only where the gas is), "A strand is never a beam" (a strand close to the camera spreads out with the same light, in a half-resolution
+  layer of its own) and "From ahead the heat shield has no rim" (streamers left out by their roots, the gas beside the
+  hull held as the face is); 2.2 the half-size and quarter-size copies of the field a far craft is drawn
+  from, and what is aliasing at 40 radii; 5.1's memory, 6's march, 9.1's costs. game-tests.md: `distance-look` expects
+  the copies by distance.
+
+## 2026-12-13 (the same look near and far)
+* **Update**: DESIGN.md: 2.2 "Near and far" (one box, the same streamers and sparks and one way of drawing at every
+  distance; the march steps by the pixel where the cells are finer; the far boost keeps the hue and begins where a
+  craft is a few pixels), 2.1 (the plume from the craft's edge on, the heat shield seen from ahead, slim sparks), 5.1
+  "Its size", 5.3 and 6 follow, 9.1's costs by distance. game-tests.md: new `distance-look` with `check_distance.py`,
+  `flythrough.py`, `skyfawkes.animate phase`, how to read GPU time of a small pass; `distance` expects one box.
+
+## 2026-12-13 (round streamers)
+* **Update**: DESIGN.md: "Streamers and sparks are round, not flat", the plume in the half-resolution target, view
+  bindings kept by the depth image's generation, costs. game-tests.md: new `end-on-views` with `check_edges.py` and the
+  design `booster-cluster`.
+
 ## 2026-12-12 (plume, streamer variation)
 * **Update**: DESIGN.md: "No two sides alike", "A plume with bright strands in it", "Streamers start by the craft's
   thickness", the Variation and Plume Glow settings and the costs; game-tests.md: counts of `advanced-look`

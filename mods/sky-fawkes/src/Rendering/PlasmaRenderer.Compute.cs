@@ -180,7 +180,7 @@ internal sealed unsafe partial class PlasmaRenderer
 
     private void Solve(CommandBuffer commands)
     {
-        Span<VkImageMemoryBarrier2> images = stackalloc VkImageMemoryBarrier2[2 * DetailPlanner.MaxCraft];
+        Span<VkImageMemoryBarrier2> images = stackalloc VkImageMemoryBarrier2[GasBox.Images * DetailPlanner.MaxCraft];
         var batch = new BarrierBatch(images);
         foreach (CraftGas gas in _solving) gas.Box!.Transition(ref batch, write: true);
         batch.SubmitAndFlush(commands);

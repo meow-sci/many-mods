@@ -25,7 +25,7 @@ public static class GpuChecks
 
     private static void Far(CheckRunner checks)
     {
-        const float start = LookSettings.DefaultFarStart;
+        const float start = LookSettings.DefaultFarStart * FarLook.StartRadii;
         checks.Check(FarLook.Boost(0.5f * start, start, 1f) < 1.02f, "nothing changes nearer than the start");
         checks.Check(FarLook.Boost(1000f, start, 0f) == 1f && FarLook.Glare(1f, 1080f, 1f) == 0f, "off at strength 0: no boost and no glare");
         bool rises = true, smooth = true;
@@ -54,42 +54,72 @@ public static class GpuChecks
         // The solver halves a box for its coarser grids and groups cells by eight.
         checks.Check(tiers.All(t => t % 16 == 0), "every size is a multiple of 16 cells");
 
-        bool least = true, enough = true, capped = true, grows = true;
+        bool capped = true, grows = true, same = true;
         foreach (int most in tiers)
         {
             int before = 0;
             for (float pixels = DetailPlanner.LeastPixels; pixels < 4000f; pixels *= 1.03f)
             {
                 int cells = DetailPlanner.Wanted(pixels, 0, most, 1f);
-                float needed = pixels * DetailPlanner.CellsPerPixel;
-                enough &= cells >= needed || cells == most;
-                least &= cells == tiers[0] || DetailPlanner.Below(cells) < needed;
                 capped &= cells <= most && tiers.Contains(cells);
                 grows &= cells >= before;
+                same &= cells == (pixels >= DetailPlanner.StreakPixels ? most : tiers[0]);
                 before = cells;
             }
         }
 
-        checks.Check(enough, "a new box has the cells its pixels ask for, or is the largest allowed");
-        checks.Check(least, "and is the smallest that has");
+        checks.Check(same, "a craft that can be made out has the largest box allowed at every distance, a streak the smallest");
         checks.Check(capped, "never above the quality's largest, always one of the sizes");
         checks.Check(grows, "a craft larger on the screen never gets a smaller box");
 
         checks.Check(DetailPlanner.Wanted(0.99f * DetailPlanner.LeastPixels, 0, 128, 1f) == 0 && DetailPlanner.Wanted(0f, 96, 128, 4f) == 0 && DetailPlanner.Wanted(-5f, 0, 128, 1f) == 0
                      && DetailPlanner.Wanted(float.NaN, 64, 128, 1f) == 0, "below the threshold, or no size at all: nothing, even with a box now");
+        // The march: a step a cell while a cell covers a pixel of the half-resolution picture, then a step a pixel.
+        checks.Check(DetailPlanner.Stride(24f, 115f) == 1f && DetailPlanner.Stride(24f, 48f) == 1f, "a near craft is marched by the cell: nothing changes there");
+        checks.Check(MathF.Abs(DetailPlanner.Stride(24f, 33f) - 48f / 33f) < 1e-5f && MathF.Abs(DetailPlanner.Stride(24f, 10f) - 4.8f) < 1e-5f,
+            "a craft of 33 pixels with 24 cells in them: 1.45 cells a step; of 10 pixels: 4.8");
+        checks.Check(DetailPlanner.Stride(24f, 0.5f) == DetailPlanner.MostStride && DetailPlanner.Stride(24f, 0f) == DetailPlanner.MostStride
+                     && DetailPlanner.Stride(1f, 40f) == 1f, "never under one step's length, never over the longest");
+        // The copies of the field a far craft is drawn from: each alone once its cells are no larger than a pixel of the march.
+        checks.Check(DetailPlanner.Copies(1f) == default && DetailPlanner.Copies(48f / 33f) == default && DetailPlanner.Copies(1.8f) == default,
+            "a near craft and one of 33 pixels are drawn from the field itself");
+        checks.Check(DetailPlanner.Copies(2f) == new System.Numerics.Vector2(1f, 0f) && DetailPlanner.Copies(3.6f) == new System.Numerics.Vector2(1f, 0f)
+                     && DetailPlanner.Copies(4f) == new System.Numerics.Vector2(1f, 1f) && DetailPlanner.Copies(DetailPlanner.MostStride) == new System.Numerics.Vector2(1f, 1f),
+            "two cells a pixel: the half-size copy alone; four and more: the quarter-size one");
+        bool smooth = true;
+        for (float s = 1f; s < 8f; s += 0.01f)
+        {
+            System.Numerics.Vector2 a = DetailPlanner.Copies(s), b = DetailPlanner.Copies(s + 0.01f);
+            smooth &= b.X >= a.X && b.Y >= a.Y && b.X - a.X < 0.12f && b.Y - a.Y < 0.06f && a.Y <= a.X;
+        }
+
+        bool even = true, short_ = true;
+        for (float s = 1f; s <= 8f; s += 0.05f)
+        {
+            float step = DetailPlanner.Step(1.2f, s, DetailPlanner.Copies(s));
+            even &= s > 3.6f || MathF.Abs(step - 1.2f * s) < 0.02f;
+            short_ &= (s < 4f || s > 5f || step == 4f) && step <= 1.2f * s + 0.001f && MathF.Abs(step - DetailPlanner.Step(1.2f, s + 0.01f, DetailPlanner.Copies(s + 0.01f))) < 0.05f;
+        }
+
+        checks.Check(even, "the step is the quality's, a pixel of the march long, up to where the quarter-size copy comes in");
+        checks.Check(short_ && DetailPlanner.Step(1.6f, 4.8f, DetailPlanner.Copies(4.8f)) == 4f && DetailPlanner.Step(1f, 1f, default) == 1f,
+            "and never longer than a cell of that copy once it is read alone, while the craft is large enough to show a pattern");
+        checks.Check(MathF.Abs(DetailPlanner.Step(1.2f, 8f, DetailPlanner.Copies(8f)) - 9.6f) < 1e-4f && DetailPlanner.Step(1.2f, 6.5f, DetailPlanner.Copies(6.5f)) is > 4f and < 7.8f,
+            "a craft of a few pixels has the full step again");
+        checks.Check(smooth, "a copy comes in by degrees as the craft gets smaller, never at one distance, the quarter never before the half");
         checks.Check(DetailPlanner.Wanted(DetailPlanner.LeastPixels, 0, 128, 1f) == 32, "at the threshold the smallest box");
         checks.Check(DetailPlanner.Wanted(float.PositiveInfinity, 0, 96, 1f) == 96, "an endless size gets the largest allowed");
+        checks.Check(DetailPlanner.Wanted(10f, 0, 96, 1f) == 96 && DetailPlanner.Wanted(115f, 0, 96, 1f) == 96 && DetailPlanner.Wanted(900f, 32, 96, 1f) == 96,
+            "near, medium and far have the same box");
 
-        checks.Check(DetailPlanner.Wanted(50f, 0, 128, 1f) == 48 && DetailPlanner.Wanted(50f, 0, 128, 2f) == 96 && DetailPlanner.Wanted(50f, 0, 128, 0.25f) == 32
-                     && DetailPlanner.Wanted(50f, 0, 128, 4f) == 128, "detail scales the cells asked for");
+        checks.Check(DetailPlanner.Wanted(50f, 0, 128, 1f) == 128 && DetailPlanner.Wanted(50f, 0, 128, 0.5f) == 64 && DetailPlanner.Wanted(50f, 0, 128, 0.25f) == 32
+                     && DetailPlanner.Wanted(50f, 0, 96, 4f) == 96, "detail scales the cells of the full box, up to the quality's largest");
 
-        // 64 cells are right down to 60 pixels; a craft shrinking keeps them until 48 would do for one 1.4 times larger.
-        float leaves = 48f / DetailPlanner.CellsPerPixel / DetailPlanner.Reluctance;
-        checks.Check(DetailPlanner.Wanted(59f, 0, 128, 1f) == 48 && DetailPlanner.Wanted(59f, 64, 128, 1f) == 64
-                     && DetailPlanner.Wanted(leaves * 1.01f, 64, 128, 1f) == 64 && DetailPlanner.Wanted(leaves * 0.99f, 64, 128, 1f) == 48,
-            "a box is given up only once it is clearly too large");
-        checks.Check(DetailPlanner.Wanted(61f, 48, 128, 1f) == 64, "a box too small is replaced at once");
-        checks.Check(DetailPlanner.Wanted(59f, 128, 96, 1f) == 48, "a box above the quality's largest is not kept");
+        float streak = DetailPlanner.StreakPixels;
+        checks.Check(DetailPlanner.Wanted(0.99f * streak, 96, 96, 1f) == 32 && DetailPlanner.Wanted(1.01f * streak, 96, 96, 1f) == 96
+                     && DetailPlanner.Wanted(1.01f * streak, 32, 96, 1f) == 32 && DetailPlanner.Wanted(1.01f * streak * DetailPlanner.Reluctance, 32, 96, 1f) == 96,
+            "a streak gets the full box back only once it is clearly a craft again");
+        checks.Check(DetailPlanner.Wanted(59f, 128, 96, 1f) == 96, "a box above the quality's largest is not kept");
         bool calm = true;
         for (float pixels = 1f; pixels < 400f; pixels *= 1.02f)
         {
@@ -105,9 +135,9 @@ public static class GpuChecks
             "the next smaller size, down to the smallest");
         checks.Check(DetailPlanner.Cost(DetailPlanner.UnitCells) == 1f && MathF.Abs(DetailPlanner.Cost(128) - 3.1605f) < 1e-3f
                      && DetailPlanner.Cost(32) < 0.0124f, "the cost goes with the fourth power of the cells");
-        bool same = true;
-        foreach (int t in tiers) same &= MathF.Abs(DetailPlanner.StepsPerFrame(t) / t - DetailPlanner.StepsPerFrame(96) / 96f) < 1e-6f;
-        checks.Check(same && DetailPlanner.StepsPerFrame(96) == 6f, "the gas crosses every box in the same time");
+        bool pace = true;
+        foreach (int t in tiers) pace &= MathF.Abs(DetailPlanner.StepsPerFrame(t) / t - DetailPlanner.StepsPerFrame(96) / 96f) < 1e-6f;
+        checks.Check(pace && DetailPlanner.StepsPerFrame(96) == 6f, "the gas crosses every box in the same time");
     }
 
     private static void Plan(CheckRunner checks)
@@ -120,7 +150,7 @@ public static class GpuChecks
         checks.Check(Cells(medium, 1f, 500f, 500f).SequenceEqual([96, 96]), "two large craft fit Medium's budget");
         int[] three = Cells(medium, 1f, 200f, 400f, 300f);
         checks.Check(three.SequenceEqual([32, 96, 96]), $"the largest on the screen are served first, whatever the order ({string.Join(", ", three)})");
-        // After one 96 (1) and one 64 (0.2), a craft that wants 96 fits into the 0.8 left only at 64.
+        // Every craft asks for the full box, near or far: the two largest on the screen take the budget.
         checks.Check(Cells(medium, 1f, 500f, 70f, 499f, 69f).SequenceEqual([96, 32, 96, 32]), "with the budget gone the others get the smallest box, not none");
         QualityProfile tight = medium with { Budget = 1.5f };
         checks.Check(Cells(tight, 1f, 500f, 400f, 300f).SequenceEqual([96, 64, 64]), "a box that does not fit steps down to one that does");
