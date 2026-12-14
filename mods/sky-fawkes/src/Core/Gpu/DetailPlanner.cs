@@ -12,8 +12,14 @@ public struct DetailRequest
     /// <summary>Cells across the craft's box now; 0 when it has none.</summary>
     public int Current;
 
+    /// <summary>How much faster than usual its gas is to be solved (<see cref="Haste.Pace"/>). Less than 1 counts as 1.</summary>
+    public float Pace;
+
     /// <summary>Cells across the box it gets; 0 for none.</summary>
     public int Cells;
+
+    /// <summary>The pace it gets: the one asked for unless too many craft turn at once.</summary>
+    public float PaceGiven;
 }
 
 /// <summary>
@@ -45,6 +51,19 @@ public static class DetailPlanner
 
     /// <summary>A craft smaller than this on the screen gets nothing.</summary>
     public const float LeastPixels = 0.2f;
+
+    /// <summary>The smallest boxes are outside the budget at the usual pace. What they cost beyond that when their craft
+    /// tumble comes out of an allowance of its own, this share of the budget on top of it: for Medium enough for twenty
+    /// of them at 5 times the usual pace, for Low for four.</summary>
+    public const float SmallestShare = 0.5f;
+
+    /// <summary>How far over the cost of its full box a craft that turns may go before it gets a smaller one, and how
+    /// far under that limit it has to be again to get the larger one back.</summary>
+    public const float MostOver = 1.5f, BackAt = 1.2f;
+
+    /// <summary>A craft that has one of the larger boxes keeps it until another is this much larger on the screen: a
+    /// tumbling craft shows its side and its end by turns, and several alike would pass the boxes round.</summary>
+    public const float HoldsBox = 1.6f;
 
     /// <summary>The longest a step of the march through the box gets, in steps of the quality.</summary>
     public const float MostStride = 8f;
@@ -109,8 +128,27 @@ public static class DetailPlanner
         return pixels >= edge ? full : least;
     }
 
-    /// <summary>Fills in <see cref="DetailRequest.Cells"/> of every request.</summary>
-    /// <param name="order">Scratch of the requests' length: their indices, largest on the screen first, when done.</param>
+    /// <summary>The size of the box of a craft whose gas is solved faster than usual: the largest that costs little more
+    /// than the full one does at the usual pace. The gas crosses a box of 64 cells five times as fast as one of 96 for
+    /// the same cost.</summary>
+    /// <param name="current">Cells across its box now.</param>
+    public static int Hurried(int full, int current, float pace)
+    {
+        int cells = full;
+        while (cells > Tiers[0] && Cost(cells) * pace > Cost(full) * (cells <= current || pace <= 1f ? MostOver : BackAt)) cells = Below(cells);
+        return cells;
+    }
+
+    /// <summary>What a box takes of the budget. For a craft that turns it is the most the box may come to cost, not what
+    /// it costs at the pace of the moment: that goes up and down with every turn, and what it left over would give the
+    /// next craft another box several times a second.</summary>
+    private static float Share(int cells, int full, bool hurried) => hurried ? MathF.Min(Cost(cells) * Haste.Most, Cost(full)) : Cost(cells);
+
+    private static float Standing(in DetailRequest r) => r.Current > Tiers[0] ? r.Pixels * HoldsBox : r.Pixels;
+
+    /// <summary>Fills in <see cref="DetailRequest.Cells"/> and <see cref="DetailRequest.PaceGiven"/> of every request.</summary>
+    /// <param name="order">Scratch of the requests' length: their indices, largest on the screen first
+    /// (<see cref="HoldsBox"/>), when done.</param>
     public static void Plan(Span<DetailRequest> requests, Span<int> order, in QualityProfile quality, float detail)
     {
         int count = requests.Length;
@@ -118,19 +156,30 @@ public static class DetailPlanner
         {
             // Insertion sort: a few dozen craft at most, and nearly in order from one frame to the next.
             int at = i;
-            for (; at > 0 && requests[order[at - 1]].Pixels < requests[i].Pixels; at--) order[at] = order[at - 1];
+            for (; at > 0 && Standing(in requests[order[at - 1]]) < Standing(in requests[i]); at--) order[at] = order[at - 1];
             order[at] = i;
         }
 
-        float left = quality.Budget;
+        float left = quality.Budget, smallest = SmallestShare * quality.Budget;
         for (int k = 0; k < count; k++)
         {
             ref DetailRequest r = ref requests[order[k]];
             int cells = k < MaxCraft ? Wanted(r.Pixels, r.Current, quality.MaxCells, detail) : 0;
+            float pace = MathF.Max(r.Pace, 1f);
+            int full = cells;
+            if (cells > Tiers[0]) cells = Hurried(full, r.Current, pace);
+            bool hurried = cells < full;
             // The first always gets its box, the smallest size always fits.
-            while (k > 0 && cells > Tiers[0] && Cost(cells) > left) cells = Below(cells);
-            left -= Cost(cells);
-            r.Cells = cells;
+            while (k > 0 && cells > Tiers[0] && Share(cells, full, hurried) > left) cells = Below(cells);
+            if (cells > Tiers[0]) left -= Share(cells, full, hurried);
+            else if (cells > 0)
+            {
+                left -= Cost(cells);
+                pace = MathF.Min(pace, 1f + MathF.Max(smallest, 0f) / Cost(cells));
+                smallest -= Cost(cells) * (pace - 1f);
+            }
+
+            (r.Cells, r.PaceGiven) = (cells, pace);
         }
     }
 

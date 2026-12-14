@@ -289,8 +289,8 @@ internal sealed partial class ReentryRuntime : IDisposable
         effect.WasPreview = preview;
         QualityProfile quality = _settings.QualityProfile;
 
-        Vector3 target = preview ? PreviewFlowDirection(vehicle, in sample) : Downstream(FlightSampler.AirVelocityAsmb(vehicle, in sample));
-        effect.SmoothFlow(target, dt);
+        if (preview) effect.SmoothPreviewFlow(PreviewFlowDirection(vehicle, in sample), dt);
+        else effect.SmoothAirflow(Downstream(FlightSampler.AirVelocityAsmb(vehicle, in sample)), dt);
 
         // The craft's box: from its voxels once it has some, until then the game's bounding box.
         if (effect.Gas is null || !effect.Gas.TryGetBounds(out Vector3 centre, out Vector3 half))
@@ -340,6 +340,7 @@ internal sealed partial class ReentryRuntime : IDisposable
         {
             effect.Gas ??= _renderer.CreateGas(vehicle);
             effect.LastGlow = _realTime;
+            effect.Gas.FlowLag = effect.FlowLag;
             var item = new PlasmaDrawItem
             {
                 Vehicle = vehicle,

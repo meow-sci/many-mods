@@ -208,6 +208,7 @@ Entry stages are `Assets/Shaders/*.comp|vert|frag`, declared in `Assets/sky-fawk
 | --- | --- |
 | `GasNoise.comp` | Once: the block of tiling noise |
 | `GasSeed.comp` | A new or moved box: undisturbed air, or the gas of another box where the two overlap |
+| `GasTurn.comp` | The gas of a craft that turned, from its old box to its new one |
 | `GasPick.comp`, `GasEmitters.comp` | A new shape: 512 points on the hull, in assembly axes |
 | `GasSolid.comp`, `GasWalls.comp` | Which cells the craft fills, and for each cell which neighbours are walls |
 | `GasStep.comp` | One step of the solver |
@@ -388,6 +389,30 @@ and looking about leave the gas asleep. A kitten in a cabin gets them too and ch
 seat itself is a part model like any other, whether or not it has a collider. `skyfawkes.gas {"crew": false}` leaves
 the kittens out, for a comparison.
 
+**A craft that turns** (`Haste`, `GasTurn`). In flight the gas passes the craft in a thousandth of a second, so it
+always has the shape that belongs to the attitude of the moment. The solver's gas needs a second to cross its box, and
+the ends of a booster that tumbles at 2.5 rad/s swing faster than that: the hot layer stayed in the air where the hull
+had been, and the side that met the air was dark. Four things keep it on the hull:
+
+- *Pace.* From 0.5 rad/s against the airflow on, the gas is solved faster in step with the turn, up to 8 times, which
+  keeps it about four times as fast as the ends of the hull. The pace follows a faster turn in 0.15 s and a slower one
+  in 2 s, because a tumble speeds up and slows down against the airflow twice a turn.
+- *A coarser box pays for it.* `DetailPlanner.Hurried` gives the largest box that costs little more than the full one
+  at the usual pace: 64 cells in place of 96 at 2.5 rad/s. It shows a slightly thicker layer, and changes back only
+  once the craft is nearly calm. What such a box takes of the budget does not depend on the pace of the moment, the
+  smallest boxes have an allowance of their own for theirs (half the budget), and a craft that has one of the larger
+  boxes keeps it until another is 1.6 times its size: otherwise a dozen pieces that show their sides and ends by turns
+  would pass the boxes round.
+- *The gas next to the hull goes half of the way with it* (`GasTurn.comp`), once a corner of the craft has moved a
+  quarter of a cell through its box. Away from the hull that share falls to nothing and the gas stays with the
+  airflow. Going all the way, gas from the side that meets the air would be carried to the lee and back. Compared with
+  a run at 24 times the usual pace, half was nearer than nothing and than all of it.
+- *The airflow is the one of the frame.* It is smoothed in inertial axes (5.2), and the box's axes follow it by the
+  smallest turn (`FlowFrame.Follow`), so that the box does not roll in the air by itself.
+
+Pace without the turned gas leaves pale lobes beside a craft that passes through nose-on; the turned gas without the
+pace is worse than neither.
+
 **The solver** (`GasStep.comp`). One explicit finite-volume step of the compressible Euler equations: HLLE fluxes,
 minmod-limited, mirror walls, Courant number 0.25, Mach held to 1.5 to 8 (a hypersonic flow keeps its shape above
 about 6) and a ratio of specific heats of 1.2, because hot air spends its energy on breaking up its molecules and so
@@ -410,9 +435,10 @@ Per `research/atmosphere-data.md`, "Recommended data path":
   `Mixture.ComputeSpeedOfSound(T)`.
 - Air-relative velocity `vehicle.GetSurfaceVelocityCci()`, rotated to assembly axes
   (`.Transform(body.GetCci2Cce()).Transform(vehicle.Body2Cce.Inverse())`). The flow direction is its negation,
-  normalised, low-pass filtered (0.1 s). The sample keeps the velocity in the body's inertial axes and its
-  length; the rotation is done only for a vehicle that has passed the speed test
-  (`FlightSampler.AirVelocityAsmb`).
+  normalised, low-pass filtered (0.1 s) in inertial axes: in the axes of a craft that tumbles at 2.8 rad/s it would
+  trail behind by 16 degrees. The preview's airflow is fixed to the craft and is filtered in its axes. The sample
+  keeps the velocity in the body's inertial axes and its length; the rotation is done only for a vehicle that has
+  passed the speed test (`FlightSampler.AirVelocityAsmb`).
 - A vehicle that is not the controlled one and has no effect is asked only whether it touches ground or water
   (one field) or is outside an atmosphere (`FlightSampler.NotFlyingInAir`: the tests of the sample on the same
   values, the cheapest first) before anything else is read.
@@ -694,6 +720,10 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   an estimated 8 to 33% less, not 13 to 51%; with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost
   0.015 more. The second target adds a quarter of the half-resolution one's memory: 1 MB at 1920x1080, 4 at 3840x2160.
   All scenarios but `wing-walker-seats` passed with it in the `low` profile.
+- A craft that tumbles (2026-12-14, profile `low`): one booster at 2.5 rad/s, solving 0.56 ms a frame against 0.63
+  before the pace followed the turn. A rocket in twelve pieces, seven of them glowing: 2.8 to 5.5 ms over six readings
+  of two starts, against 4.8 to 5.1 before (three readings of one start). The readings scatter too much to call that
+  cheaper.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600
   frames of either (`hook-cost`).
 - First glow after the game's start: the slowest frame took 21.7 ms, against 18 to 19 for the slowest of any 3 seconds at

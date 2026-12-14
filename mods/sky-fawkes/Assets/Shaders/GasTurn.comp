@@ -1,0 +1,75 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+// Sky Fawkes - takes the gas of a craft that turned from its old box to its new one (src/Core/Gpu/GasTurn.cs says why).
+// Next to the hull it goes with the hull, further out it stays with the airflow, which both boxes are aligned with.
+#include "Content/SkyFawkes/Gas.glsl"
+
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+// Sync with GasTurn.Rotate.
+vec3 Rotate(vec3 v, vec3 q)
+{
+    return v + 2.0 * cross(q, cross(q, v) + sqrt(max(1.0 - dot(q, q), 0.0)) * v);
+}
+
+// Half of the hull's turn, not all of it: gas that went all the way round with the hull would be carried off the side
+// the airflow meets to the lee and back again; gas left where it is has to be blown out of the hull's way first.
+// Of 0, 0.5 and 1 this comes nearest to the gas solved without any hurry.
+const float HULL_SHARE = 0.5;
+
+// How far the gas of a place (cells from the craft's middle) goes with the hull: its full share as far from the craft's own
+// box as the hot layer reaches, none of it half the craft's length further out.
+float WithHull(vec3 p)
+{
+    vec3 half_ = vec3(push.fromCellX.w, push.fromCellY.w, push.fromCellZ.w);
+    vec3 asmb = vec3(dot(push.fromCellX.xyz, p), dot(push.fromCellY.xyz, p), dot(push.fromCellZ.xyz, p));
+    float outside = length(max(abs(asmb) - half_, vec3(0.0)));
+    float layer = max(0.6 * min(half_.x, min(half_.y, half_.z)), 3.0);
+    return HULL_SHARE * (1.0 - smoothstep(layer, layer + 0.5 * max(half_.x, max(half_.y, half_.z)), outside));
+}
+
+void main()
+{
+    ivec3 cell = ivec3(gl_GlobalInvocationID);
+    if (any(greaterThanEqual(cell, push.dims)))
+        return;
+
+    vec3 middle = vec3(0.5 * vec2(push.dims.xy), 0.0);
+    vec3 at = vec3(cell) + 0.5 - middle - vec3(0.0, 0.0, push.middleTo);
+    vec3 q = push.turn.xyz * WithHull(at);
+    vec3 from = middle + vec3(0.0, 0.0, push.middleFrom) + push.turn.w * Rotate(at, q) - 0.5;
+    ivec3 low = ivec3(floor(from));
+    vec3 f = from - vec3(low);
+
+    uvec4 free_ = Pack(FreeStream()), differs = uvec4(0u);
+    float open = 0.0;
+    Gas g = Gas(0.0, vec3(0.0), 0.0, 0.0);
+    for (int i = 0; i < 8; ++i)
+    {
+        ivec3 o = ivec3(i & 1, (i >> 1) & 1, i >> 2), c = low + o;
+        vec3 w = mix(1.0 - f, f, vec3(o));
+        float weight = w.x * w.y * w.z;
+        // The craft's cells hold no gas: what comes out from under the hull is the gas beside it.
+        if (all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, push.dims)) && (solid[CellIndex(c)] & 1u) != 0u)
+            continue;
+        uvec4 words = LoadWords(c, free_);
+        differs |= words ^ free_;
+        Gas a = Unpack(words);
+        open += weight;
+        g.rho += weight * a.rho;
+        g.u += weight * a.rho * a.u;
+        g.t += weight * a.rho * a.t;
+        g.s += weight * a.rho * a.s;
+    }
+
+    uvec4 turned = free_;
+    if (open < 1.0e-3)
+        turned = Pack(Gas(0.1, vec3(0.0), StagnationTemperature() * 0.2, 0.0));
+    else if (differs != uvec4(0u))      // undisturbed air stays exactly that, which is what lets a step skip it
+    {
+        float k = 1.0 / g.rho;
+        turned = Pack(Gas(max(g.rho / open, RHO_FLOOR), Rotate(g.u * k, -q), g.t * k, g.s * k));
+    }
+    state[int(1u - push.readHalf) * CellCount() + CellIndex(cell)] = turned;
+}

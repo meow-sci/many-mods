@@ -20,9 +20,10 @@ public readonly record struct GasPlacement(int Cells, float CellSize, Vector3 Or
     public int Length => 2 * Cells;
 
     /// <summary>The box round a craft that fills a box of its own (centre and half extents, assembly axes).</summary>
-    public static GasPlacement Around(Vector3 centre, Vector3 half, Vector3 flow, int cells)
+    /// <param name="before">The box it had before, whose axes turn with the airflow to the new ones; default for none.</param>
+    public static GasPlacement Around(Vector3 centre, Vector3 half, Vector3 flow, int cells, in GasPlacement before = default)
     {
-        FlowFrame.Compute(flow, out Vector3 e1, out Vector3 e2);
+        before.Axes(flow, out Vector3 e1, out Vector3 e2);
         Vector3 f = Vector3.Cross(e1, e2);
         float across = MathF.Max(Reach(e1, half), Reach(e2, half)), along = Reach(f, half);
         // At least as much wake as craft behind a slender one.
@@ -36,14 +37,24 @@ public readonly record struct GasPlacement(int Cells, float CellSize, Vector3 Or
     /// is not being solved, for turns too small to solve again.</summary>
     public GasPlacement Turned(Vector3 centre, Vector3 flow)
     {
-        FlowFrame.Compute(flow, out Vector3 e1, out Vector3 e2);
+        Axes(flow, out Vector3 e1, out Vector3 e2);
         Vector3 f = Vector3.Cross(e1, e2);
         Vector3 middle = Origin + (AxisX + AxisY) * (0.5f * Cells * CellSize);
         return At(centre, e1, e2, f, Cells, CellSize, Vector3.Dot(centre - middle, Flow), BackStation * CellSize);
     }
 
+    /// <summary>The axes across another airflow, from this box's.</summary>
+    private void Axes(Vector3 flow, out Vector3 e1, out Vector3 e2)
+    {
+        if (Cells == 0) FlowFrame.Compute(flow, out e1, out e2);
+        else FlowFrame.Follow(Flow, AxisX, flow, out e1, out e2);
+    }
+
     private static GasPlacement At(Vector3 centre, Vector3 e1, Vector3 e2, Vector3 f, int cells, float size, float upstream, float back) =>
         new(cells, size, centre - (e1 + e2) * (0.5f * cells * size) - f * upstream, e1, e2, f, back / size);
+
+    /// <summary>A place in assembly axes, in cells.</summary>
+    public Vector3 ToCells(Vector3 at) => new Vector3(Vector3.Dot(at - Origin, AxisX), Vector3.Dot(at - Origin, AxisY), Vector3.Dot(at - Origin, Flow)) / CellSize;
 
     /// <summary>The row of assembly axes -> cells for one axis of the box.</summary>
     public Vector4 CellRow(Vector3 axis) => new(axis / CellSize, -Vector3.Dot(Origin, axis) / CellSize);

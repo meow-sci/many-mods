@@ -165,7 +165,8 @@ internal sealed unsafe partial class PlasmaRenderer : IDisposable
         {
             CraftGas gas = items[i].Gas;
             gas.Pixels = PixelsOnScreen(in items[i]);
-            requests[i] = new DetailRequest { Pixels = gas.Pixels, Current = gas.WantedCells };
+            gas.Haste.Observe(items[i].Frame.FlowDirection, seconds);
+            requests[i] = new DetailRequest { Pixels = gas.Pixels, Current = gas.WantedCells, Pace = gas.Haste.Pace };
         }
 
         DetailPlanner.Plan(requests, _order.AsSpan(0, items.Length), in _quality, _detail);
@@ -177,6 +178,7 @@ internal sealed unsafe partial class PlasmaRenderer : IDisposable
             gas.Frame = Program.FrameNumber;
             gas.Mach = items[i].Mach;
             int cells = requests[i].Cells;
+            gas.Pace = requests[i].PaceGiven;
             if (cells >= FineCells && !ReferenceEquals(gas.Voxels, _fine) && !_fine.TryAdd(gas)) cells = DetailPlanner.Below(FineCells);
             if (cells is > 0 and < FineCells && !ReferenceEquals(gas.Voxels, _coarse) && !_coarse.TryAdd(gas)) cells = 0;
             gas.WantedCells = cells;

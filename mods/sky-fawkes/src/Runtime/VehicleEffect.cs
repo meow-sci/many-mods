@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using SkyFawkes.Rendering;
+using Brutal.Numerics;
 using KSA;
 
 namespace SkyFawkes.Runtime;
@@ -38,6 +39,14 @@ internal sealed class VehicleEffect
 
     internal bool HasFlow;
 
+    /// <summary><see cref="Flow"/> in inertial axes (CCE), as it was when the craft last had this attitude.</summary>
+    private double3 _flowCce;
+
+    private bool _hasAirflow;
+
+    /// <summary>Angle between <see cref="Flow"/> and the craft's own airflow, degrees, for diagnostics.</summary>
+    internal double FlowLag;
+
     /// <summary>True while the wall temperature comes from the preview rather than from flight.</summary>
     internal bool WasPreview;
 
@@ -48,7 +57,7 @@ internal sealed class VehicleEffect
     internal double LastGlow;
 
     /// <summary>Moves the smoothed flow toward <paramref name="target"/> (unit) with a 0.1 s time constant.</summary>
-    internal void SmoothFlow(Vector3 target, double dtSeconds)
+    private void SmoothFlow(Vector3 target, double dtSeconds)
     {
         if (!HasFlow)
         {
@@ -61,6 +70,31 @@ internal sealed class VehicleEffect
         Vector3 mixed = Flow + (target - Flow) * blend;
         float length = mixed.Length();
         Flow = length > 1e-4f && float.IsFinite(length) ? mixed / length : target;
+    }
+
+    /// <summary>The same for a craft in the air, whose smoothed flow stays where it is while the craft turns. Smoothed in
+    /// the axes of a tumbling craft it trails behind by a tenth of a second of its turn: 16 degrees at 2.8 rad/s.</summary>
+    internal void SmoothAirflow(Vector3 target, double dtSeconds)
+    {
+        doubleQuat body2Cce = Vehicle.Body2Cce;
+        if (HasFlow && _hasAirflow)
+        {
+            double3 held = double3.Transform(_flowCce, doubleQuat.Inverse(body2Cce));
+            Flow = new Vector3((float)held.X, (float)held.Y, (float)held.Z);
+        }
+
+        SmoothFlow(target, dtSeconds);
+        FlowLag = Math.Atan2(Vector3.Cross(Flow, target).Length(), Vector3.Dot(Flow, target)) * (180.0 / Math.PI);
+        _flowCce = double3.Transform(new double3(Flow.X, Flow.Y, Flow.Z), body2Cce);
+        _hasAirflow = true;
+    }
+
+    /// <summary>The same for the preview, whose airflow is fixed to the craft.</summary>
+    internal void SmoothPreviewFlow(Vector3 target, double dtSeconds)
+    {
+        _hasAirflow = false;
+        FlowLag = 0.0;
+        SmoothFlow(target, dtSeconds);
     }
 
     internal void AdvancePhase(float scrollRate, double dtSeconds)

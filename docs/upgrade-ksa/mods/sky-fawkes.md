@@ -78,6 +78,7 @@ unless it starts with `Content/`.
 | `src/Runtime/FlightSampler.cs:Sample` | `Vehicle.Parent` (`IParentBody`) -> `GetPhysicalAtmosphere()` (on `Celestial` since 6000), `GetCci2Cce()` | typed-call | `KSA/IParentBody.cs`, `KSA/Celestial.cs`, `KSA/Vehicle.cs` | compile, silent-inert | medium |
 | `src/Runtime/FlightSampler.cs:Sample` | `PhysicalAtmosphere.Height`, `ComputeConditionsAtAltitude(double)`, `Mixture.ComputeSpeedOfSound(double)` | typed-call | `KSA/PhysicalAtmosphere.cs`, `KSA/AtmosphericMixture.cs` | wrong-draw | medium |
 | `src/Runtime/FlightSampler.cs:Sample` | `ref readonly Vehicle.PhysicsEnvironment` (`ClosestParent`, `AtmosphericDensity/Pressure/Temperature`, `SpeedOfSound`), `GetBarometricAltitude()`, `GetSurfaceVelocityCci()`, `Body2Cce`, `Situation.HasAnyContact()` | typed-call | `KSA/PhysicsEnvironment.cs`, `KSA/Vehicle.cs`, `KSA/SituationEx.cs` | wrong-draw | medium |
+| `src/Runtime/VehicleEffect.cs:SmoothAirflow` | `Vehicle.Body2Cce` holds the attitude the frame is drawn with at the frame hook, so after `Universe.ApplyVehicleSolvers()`; the airflow is smoothed in CCE axes | typed-call | `KSA/Vehicle.cs`, `KSA/Program.cs:PrepareFrame` | wrong-draw (plasma trails behind a craft that tumbles; `tumbling-debris`) | medium |
 | `src/Runtime/ReentryRuntime.Gas.cs:WithAtmosphere` | `CelestialSystem.All` (`LookupCollection<Astronomical>.Get/AsSpan`), `(body as IParentBody)?.GetPhysicalAtmosphere()` | typed-call | `KSA/CelestialSystem.cs`, `KSA/Celestial.cs`, `KSA/Barycenter.cs`, `KSA/StellarBody.cs` | compile | medium |
 | `src/Runtime/AtmosphereCache.cs` | `AtmosphericMixture.Id`, `Components` (`AtmosphericComponent`) | typed-call | `KSA/AtmosphericMixture.cs` | wrong-draw | low |
 | `src/Runtime/GameShockGas.cs` | `AtmosphericMixture.FrozenConditions` (`ThermalCondition`), `EquilibriumConditions` (`EquilibriumGasTable.LnEnthalpy/LnPressure/Properties`), `ComputeEnthalpy`, `ComputeEquilibriumState`; units J/kg from 0 K, Pa | typed-call | `KSA/AtmosphericMixture.cs`, `KSA/EquilibriumGasTable.cs` | wrong-draw (falls back to the built-in model with a log line) | medium |
@@ -164,6 +165,7 @@ Open this map when the changelog or the diff touches:
 * `smoke`: sky-fawkes healthy, its menu hook installed, a picture can be taken.
 * `entry-conditions`: at four fixed entry conditions the mod solves and draws, and the picture shows the layer, trail,
   streamers and sparks over the hull, with the craft's outline sharp (its depth is sampled).
+* `tumbling-debris`: a booster that spins has its plasma on the side that meets the air, in every picture.
 * `break-up`: the pieces of a craft that comes apart glow, each with gas of its own.
 * `distance`: the craft stays a bright streak as the camera backs away.
 * `iva`: from the seat all of the main view's draws are recorded before the glass and the plasma shows through

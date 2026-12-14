@@ -92,13 +92,12 @@ internal sealed unsafe partial class PlasmaRenderer
             ref PlasmaDrawItem item = ref items[i];
             CraftGas gas = item.Gas;
             gas.Steps = 0;
-            gas.NeedsSeed = false;
+            gas.NeedsSeed = gas.NeedsTurn = false;
             gas.SeedBox = null;
             if (gas.WantedCells == 0) continue;
 
             Vector3 flow = FlowOrDefault(item.Frame.FlowDirection);
             bool ready = gas.TryGetBounds(out Vector3 centre, out Vector3 half) && gas.HasVoxels;
-            GasPlacement before = gas.Solved;
             GasBox? old = gas.Box;
             bool fresh = ready && old?.Cells != gas.WantedCells && made < MaxNewBoxes;
             if (fresh)
@@ -111,13 +110,13 @@ internal sealed unsafe partial class PlasmaRenderer
                 if (old is not null)
                 {
                     // Read in this frame for the last time, and freed once no frame in flight uses it.
-                    gas.SeedFrom(old, in before, gas.Vehicle);
+                    gas.SeedFrom(old, in gas.Held, gas.Vehicle);
                     RetiredResourceQueue.Retire(old);
                 }
                 else if (FindSource(gas, in item) is { } source)
                 {
                     // That craft may have been placed anew earlier in this loop; its gas still lies in the old cells.
-                    gas.SeedFrom(source.Box!, source.NeedsSeed ? source.SeedPlacement : source.Solved, source.Vehicle);
+                    gas.SeedFrom(source.Box!, in source.Held, source.Vehicle);
                     gas.SeededFrom = source.Vehicle.Id;
                 }
             }
@@ -128,7 +127,7 @@ internal sealed unsafe partial class PlasmaRenderer
             {
                 bool turned = gas.Clock.Observe(flow, Math.Clamp(gas.Mach, MinMach, MaxMach), cells);
                 if (gas.ShapeIsNew) gas.Clock.Restart(cells);
-                gas.Steps = gas.Clock.Take(cells, _seconds, _solverSpeed, _alwaysSolve);
+                gas.Steps = gas.Clock.Take(cells, _seconds, _solverSpeed, _alwaysSolve, gas.Pace);
                 if (gas.ShapeIsNew || turned) gas.Steps = Math.Max(gas.Steps, 1);
             }
 
@@ -138,17 +137,17 @@ internal sealed unsafe partial class PlasmaRenderer
                 continue;
             }
 
-            GasPlacement now = GasPlacement.Around(centre, half, flow, cells);
-            if (!fresh && gas.ShapeIsNew
-                && MathF.Abs(now.CellSize - before.CellSize) * cells + Vector3.Distance(centre, gas.SolvedCentre) > before.CellSize)
+            GasPlacement now = GasPlacement.Around(centre, half, flow, cells, in gas.Solved);
+            if (!fresh && Vector3.Distance(centre, gas.SolvedCentre) > gas.Held.CellSize)
             {
                 // Parts came or went: the box fits the craft anew, and the gas stays where it was.
                 gas.NeedsSeed = true;
-                gas.SeedFrom(box, in before, gas.Vehicle);
+                gas.SeedFrom(box, in gas.Held, gas.Vehicle);
             }
+            else if (!fresh) gas.NeedsTurn = GasTurn.Shift(in gas.Held, in now, centre, half) > GasTurn.LeastShift;
 
             gas.Solved = gas.Placement = now;
-            gas.SolvedCentre = centre;
+            (gas.SolvedCentre, gas.SolvedHalf) = (centre, half);
             _solving.Add(gas);
         }
 
@@ -251,9 +250,10 @@ internal sealed unsafe partial class PlasmaRenderer
         bool any = false;
         foreach (CraftGas gas in _solving)
         {
-            if (!gas.NeedsSeed) continue;
+            if (!gas.NeedsSeed && !gas.NeedsTurn) continue;
             any = true;
-            Seed(commands, gas);
+            if (gas.NeedsSeed) Seed(commands, gas);
+            else Turn(commands, gas);
         }
 
         if (!any) return;
@@ -261,8 +261,26 @@ internal sealed unsafe partial class PlasmaRenderer
         // Only now: a craft may have read the gas of another that was itself moved.
         foreach (CraftGas gas in _solving)
         {
-            if (gas.NeedsSeed) gas.Box!.Half = ReferenceEquals(gas.SeedBox, gas.Box) ? 1u - gas.Box.Half : 0u;
+            if (!gas.NeedsSeed && !gas.NeedsTurn) continue;
+            gas.Box!.Half = gas.NeedsTurn || ReferenceEquals(gas.SeedBox, gas.Box) ? 1u - gas.Box.Half : 0u;
+            gas.Held = gas.Placement;
         }
+    }
+
+    /// <summary>Turns the gas next to the hull along with it, from where the craft's gas lies to the box it now has.</summary>
+    private void Turn(CommandBuffer commands, CraftGas gas)
+    {
+        GasPush push = PushOf(gas);
+        GasPlacement to = gas.Placement;
+        GasTurn turn = GasTurn.Between(in gas.Held, in to, gas.SolvedCentre);
+        Vector3 half = gas.SolvedHalf / to.CellSize;
+        push.FromCellX = new Vector4(to.AxisX.X, to.AxisY.X, to.Flow.X, half.X);
+        push.FromCellY = new Vector4(to.AxisX.Y, to.AxisY.Y, to.Flow.Y, half.Y);
+        push.FromCellZ = new Vector4(to.AxisX.Z, to.AxisY.Z, to.Flow.Z, half.Z);
+        push.Turn = new Vector4(turn.Turn, turn.Scale);
+        (push.MiddleFrom, push.MiddleTo) = (turn.MiddleFrom, turn.MiddleTo);
+        Dispatch(commands, Pass.Turn, gas, in push, Groups(gas.Box!));
+        gas.Turns++;
     }
 
     private void Seed(CommandBuffer commands, CraftGas gas)
