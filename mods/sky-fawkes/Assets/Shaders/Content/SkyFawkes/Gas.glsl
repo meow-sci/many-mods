@@ -12,7 +12,8 @@
 layout(push_constant) uniform GasPush
 {
     // Rows of a transform from this box's cells (dot(row, vec4(cell, 1))): to the voxel grid for the solid pass, to
-    // the cells of another box for the seed pass; for the streams pass from assembly axes (m) to this box's cells. The emitter passes read the first as the voxel grid's origin and cell size.
+    // the cells of another box for the seed pass; for the streams pass from assembly axes (m) to this box's cells. The emitter passes read the first as the voxel grid's origin and cell size,
+    // the turn pass all three as the box's axes in assembly axes, with the craft's half extents in cells as w.
     vec4 fromCellX;
     vec4 fromCellY;
     vec4 fromCellZ;
@@ -26,8 +27,9 @@ layout(push_constant) uniform GasPush
     uint flags;             // GAS_FRESH, GAS_COUNT
     float openThreshold;    // a cell less open than this is solid
     float afterglowDecay;   // share of the afterglow lost per cell of free-stream travel
-    float unused0;
-    float unused1;
+    float middleFrom;       // turn pass (GasTurn.cs): the craft's middle, in cells from the old box's upstream end
+    float middleTo;         // and from the new box's
+    vec4 turn;              // vector part of the quaternion from the new box's axes to the old's; new cell size over old
 } push;
 
 const uint GAS_FRESH = 1u;  // seed pass: start from the free stream, not from another box

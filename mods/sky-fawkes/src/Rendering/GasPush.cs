@@ -17,7 +17,8 @@ internal struct GasPush
     public uint ReadHalf;
     public float DtOverH, Mach, Gamma;
     public uint Flags;
-    public float OpenThreshold, AfterglowDecay, Unused0, Unused1;
+    public float OpenThreshold, AfterglowDecay, MiddleFrom, MiddleTo;
+    public Vector4 Turn;
 }
 
 /// <summary>One craft in one view. Sync with CraftDraw in Content/SkyFawkes/Glow.glsl, which says what each is.</summary>

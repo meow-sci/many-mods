@@ -92,6 +92,17 @@ internal sealed class CraftGas(Vehicle vehicle)
     /// <summary>The box as it was last solved, and as it is drawn in this frame.</summary>
     internal GasPlacement Solved, Placement;
 
+    /// <summary>The box its gas lies in: <see cref="Solved"/>, or one that differs from it by less than
+    /// <see cref="GasTurn.LeastShift"/>.</summary>
+    internal GasPlacement Held;
+
+    /// <summary>Its gas is to be turned from <see cref="Held"/> to <see cref="Solved"/> before it is solved.</summary>
+    internal bool NeedsTurn;
+
+    internal Vector3 SolvedHalf;
+
+    internal long Turns;
+
     internal Vector3 SolvedCentre;
     internal SolveClock Clock;
 
@@ -109,6 +120,14 @@ internal sealed class CraftGas(Vehicle vehicle)
     internal int WantedCells;
 
     internal float Pixels;
+
+    /// <summary>Angle between the airflow it was last submitted with and the craft's own, degrees, for diagnostics.</summary>
+    internal double FlowLag;
+
+    /// <summary>How fast the craft turns against the airflow, and the pace the planner gave it for that.</summary>
+    internal Haste Haste;
+
+    internal float Pace = 1f;
 
     /// <summary>How much of its glow was last drawn from the copies of the field at half and at a quarter of its cells.</summary>
     internal Vector2 Copies;

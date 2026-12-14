@@ -1,6 +1,7 @@
 <Assets>
   <Shader Id="SkyFawkes_GasNoise_Comp" Path="Assets/Shaders/GasNoise.comp" />
   <Shader Id="SkyFawkes_GasSeed_Comp" Path="Assets/Shaders/GasSeed.comp" />
+  <Shader Id="SkyFawkes_GasTurn_Comp" Path="Assets/Shaders/GasTurn.comp" />
   <Shader Id="SkyFawkes_GasSolid_Comp" Path="Assets/Shaders/GasSolid.comp" />
   <Shader Id="SkyFawkes_GasWalls_Comp" Path="Assets/Shaders/GasWalls.comp" />
   <Shader Id="SkyFawkes_GasStep_Comp" Path="Assets/Shaders/GasStep.comp" />

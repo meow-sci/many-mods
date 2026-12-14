@@ -40,6 +40,29 @@ public static class FlowFrame
         e2 = Vector3.Cross(f, e1);
     }
 
+    /// <summary>The frame of a new airflow that rolls about it the least: the smallest turn that carries
+    /// <paramref name="from"/> onto the flow, applied to that flow's frame. A craft that tumbles leaves the air where it
+    /// is, and so it does this frame, which <see cref="Compute"/> would roll about the flow meanwhile; a craft that
+    /// rolls about the airflow takes it along.</summary>
+    /// <param name="from">The flow the frame now belongs to; unit.</param>
+    /// <param name="across">The first axis of that frame; unit, perpendicular to <paramref name="from"/>.</param>
+    public static void Follow(Vector3 from, Vector3 across, Vector3 flow, out Vector3 e1, out Vector3 e2)
+    {
+        Vector3 f = UnitOrZ(flow);
+        float facing = 1f + Vector3.Dot(from, f);
+        Vector3 turned = facing > 1.0e-2f ? across - (from + f) * (Vector3.Dot(across, f) / facing) : Vector3.Zero;
+        turned -= f * Vector3.Dot(turned, f);       // rounding adds up over thousands of frames
+        float length = turned.Length();
+        if (!(length > 0.5f) || !float.IsFinite(length))
+        {
+            Compute(flow, out e1, out e2);          // turned right round at once: there is no smallest turn
+            return;
+        }
+
+        e1 = turned / length;
+        e2 = Vector3.Cross(f, e1);
+    }
+
     /// <summary>Unit vector along <paramref name="direction"/>; +Z for a zero or non-finite input.</summary>
     private static Vector3 UnitOrZ(Vector3 direction)
     {

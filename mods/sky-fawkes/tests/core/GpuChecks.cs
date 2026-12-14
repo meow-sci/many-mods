@@ -16,6 +16,8 @@ public static class GpuChecks
         checks.Group("detail: all boxes within the budget", () => Plan(checks));
         checks.Group("gas box: where it lies", () => Placement(checks));
         checks.Group("gas box: turned without solving", () => Turned(checks));
+        checks.Group("gas box: the gas of a tumbling craft", () => Tumbling(checks));
+        checks.Group("a craft that turns: the pace of its gas", () => Pace(checks));
         checks.Group("solve clock: settling", () => Settling(checks));
         checks.Group("solve clock: what stirs it", () => Stirring(checks));
         checks.Group("craft shape", () => Shape(checks));
@@ -320,6 +322,151 @@ public static class GpuChecks
         GasPlacement start = GasPlacement.Around(Vector3.Zero, new Vector3(2f, 1f, 3f), Vector3.UnitX, 96), drift = start;
         for (int i = 0; i < 1000; i++) drift = drift.Turned(Vector3.Zero, Vector3.UnitX);
         checks.Check(Vector3.Distance(drift.Origin, start.Origin) < 1e-2f * start.CellSize * 96 && drift.CellSize == start.CellSize, "a thousand frames of it do not make the box drift");
+    }
+
+    // ---------------------------------------------------------------------------------------------------------
+    // GasTurn
+
+    /// <summary>A craft of 3 x 3 x 16 m tumbles, its box following the airflow as the renderer has it, 60 times a second.</summary>
+    private static void Tumbling(CheckRunner checks)
+    {
+        var random = new Random(9);
+        Vector3 half = new(1.5f, 1.5f, 8f), centre = new(1f, -2f, 3f), air = Vector3.Normalize(new Vector3(0.3f, 0.2f, -1f));
+        float worstHull = 0f, worstAir = 0f, worstRoll = 0f, worstTurned = 0f, most = 0f, agree = 0f;
+        for (int run = 0; run < 20; run++)
+        {
+            Vector3 axis = Direction(random);
+            Quaternion attitude = Quaternion.Normalize(new Quaternion(Direction(random), random.NextSingle()));
+            Quaternion spin = Quaternion.CreateFromAxisAngle(axis, 2.8f / 60f);
+            GasPlacement before = GasPlacement.Around(centre, half, Vector3.Transform(air, Quaternion.Conjugate(attitude)), 96);
+            for (int frame = 0; frame < 600; frame++)
+            {
+                Quaternion next = Quaternion.Normalize(spin * attitude);
+                GasPlacement now = GasPlacement.Around(centre, half, Vector3.Transform(air, Quaternion.Conjugate(next)), 96, in before);
+                GasTurn turn = GasTurn.Between(in before, in now, centre);
+                most = MathF.Max(most, GasTurn.Shift(in before, in now, centre, half));
+
+                Vector3 cell = new(random.NextSingle() * 96f, random.NextSingle() * 96f, random.NextSingle() * 192f);
+                Vector3 place = now.Origin + (now.AxisX * cell.X + now.AxisY * cell.Y + now.Flow * cell.Z) * now.CellSize;
+                worstHull = MathF.Max(worstHull, Vector3.Distance(turn.From(cell, 96, 1f), before.ToCells(place)));
+
+                // What stays with the airflow keeps its distance to the craft's middle along the axes of the box.
+                Vector3 off = (turn.From(cell, 96, 0f) - before.ToCells(centre)) * before.CellSize - (cell - now.ToCells(centre)) * now.CellSize;
+                worstAir = MathF.Max(worstAir, off.Length());
+
+                // The gas at the hull keeps the direction it has on the craft.
+                Vector3 wind = Direction(random), seen = new(Vector3.Dot(wind, now.AxisX), Vector3.Dot(wind, now.AxisY), Vector3.Dot(wind, now.Flow));
+                Vector3 was = new(Vector3.Dot(wind, before.AxisX), Vector3.Dot(wind, before.AxisY), Vector3.Dot(wind, before.Flow));
+                worstTurned = MathF.Max(worstTurned, Vector3.Distance(turn.Rotate(seen, 1f), was));
+
+                // The box turns in the air no more than the craft turns about the airflow.
+                Vector3 a = Vector3.Transform(before.AxisX, attitude), b = Vector3.Transform(now.AxisX, next);
+                worstRoll = MathF.Max(worstRoll, MathF.Abs(Vector3.Distance(a, b) - 2.8f / 60f * MathF.Abs(Vector3.Dot(axis, air))));
+                agree = MathF.Max(agree, Vector3.Distance(now.Flow, Vector3.Transform(air, Quaternion.Conjugate(next))));
+                (before, attitude) = (now, next);
+            }
+        }
+
+        checks.Check(worstHull < 2e-3f, $"gas that goes with the hull comes from the same place on the craft (worst {worstHull:E1} cells)");
+        checks.Check(worstAir < 1e-3f, $"gas that stays with the airflow from the same place in the air (worst {worstAir:E1} m)");
+        checks.Check(worstTurned < 1e-4f, $"and its wind is turned the same way (worst {worstTurned:E1})");
+        checks.Check(worstRoll < 1e-3f, $"the box does not roll in the air by itself (worst {worstRoll:E1} rad a frame)");
+        checks.Check(agree < 1e-4f, $"and stays on the airflow (worst {agree:E1})");
+        checks.Check(most > 1.5f, $"at 2.8 rad/s the hull moves up to {most:F1} cells a frame, more than the 1.5 of the gas at the usual pace");
+
+        GasPlacement still = GasPlacement.Around(centre, half, air, 96), same = GasPlacement.Around(centre, half, air, 96, in still);
+        checks.Check(GasTurn.Shift(in still, in same, centre, half) < GasTurn.LeastShift * 0.01f, "a craft that holds its attitude has its gas left alone");
+        GasPlacement round = GasPlacement.Around(centre, half, -air, 96, in still);
+        GasTurn about = GasTurn.Between(in still, in round, centre);
+        checks.Check(Finite(round.AxisX) && Finite(about.Turn) && about.Turn.Length() <= 1.001f, "turned right round in one frame it stays finite");
+    }
+
+    private static void Pace(CheckRunner checks)
+    {
+        checks.Check(new Haste().Pace == 1f, "the usual pace to begin with");
+        (float calm, float least) = Spin(0.45f, 5f);
+        checks.Check(calm == 1f && least == 1f, "and for a craft that turns slowly");
+        (float slow, _) = Spin(1f, 5f);
+        (float tumble, float held) = Spin(2.5f, 5f);
+        (float wild, _) = Spin(9f, 5f);
+        checks.Check(MathF.Abs(slow - 2f) < 0.05f && MathF.Abs(tumble - 5f) < 0.05f && MathF.Abs(wild - Haste.Most) < 0.05f,
+            $"it rises with the turn, up to {Haste.Most} ({slow:F2}, {tumble:F2}, {wild:F2})");
+
+        // At any rate up to that limit the gas crosses the box several times faster than the ends of the hull swing.
+        float gas = DetailPlanner.StepsPerFrame(96) * 60f * 0.25f / 96f;
+        checks.Check(gas * tumble > 4f * 2.5f / GasPlacement.WidthOverCraft, $"the gas then moves {gas * tumble * GasPlacement.WidthOverCraft / 2.5f:F1} times as fast as the ends of the hull");
+
+        var placed = new Haste();
+        for (int i = 0; i < 60; i++) placed.Observe(Vector3.UnitZ, 1.0 / 60.0);
+        placed.Observe(Vector3.UnitX, 1.0 / 60.0);
+        placed.Observe(Vector3.UnitX, 1.0 / 60.0);
+        checks.Check(placed.Pace == 1f, "a craft put down in another attitude has not turned");
+        placed.Observe(new Vector3(float.NaN), 1.0 / 60.0);
+        placed.Observe(Vector3.UnitX, 0.0);
+        placed.Observe(Vector3.UnitX, 1.0 / 60.0);
+        checks.Check(placed.Pace == 1f, "broken values and frames without time leave it alone");
+
+        // What the pace costs.
+        bool afford = true, keeps = true;
+        for (float pace = 1f; pace <= Haste.Most; pace += 0.05f)
+        {
+            foreach (int full in DetailPlanner.Tiers)
+            {
+                int cells = DetailPlanner.Hurried(full, 0, pace);
+                afford &= cells == 32 || DetailPlanner.Cost(cells) * pace <= DetailPlanner.MostOver * DetailPlanner.Cost(full) + 1e-4f;
+                // A pace that wobbles by a tenth finds its box once and keeps it.
+                int up = DetailPlanner.Hurried(full, cells, pace * 1.1f), down = DetailPlanner.Hurried(full, up, pace);
+                keeps &= down == up && DetailPlanner.Hurried(full, down, pace * 1.1f) == up;
+            }
+        }
+
+        checks.Check(afford, "a faster pace has a coarser box, so that it costs about the same");
+        checks.Check(DetailPlanner.Hurried(96, 96, 1f) == 96 && DetailPlanner.Hurried(96, 96, 1.45f) == 96 && DetailPlanner.Hurried(96, 96, 5f) == 64
+                     && DetailPlanner.Hurried(96, 64, 1.45f) == 64 && DetailPlanner.Hurried(96, 64, 1.15f) == 96 && DetailPlanner.Hurried(32, 32, 8f) == 32,
+            "an easy turn keeps the full box, a tumble has the next smaller, and it changes back later than it changed");
+        checks.Check(keeps, "nothing in between switches back and forth");
+
+        QualityProfile medium = QualityProfile.For(PlasmaQuality.Medium);
+        var pieces = new DetailRequest[12];
+        var order = new int[12];
+        for (int i = 0; i < pieces.Length; i++) pieces[i] = new DetailRequest { Pixels = 100f + i, Pace = i == 3 ? 1f : 5f };
+        DetailPlanner.Plan(pieces, order, medium, 1f);
+        float cost = pieces.Sum(p => DetailPlanner.Cost(p.Cells) * p.PaceGiven);
+        checks.Check(cost <= (1f + DetailPlanner.SmallestShare) * medium.Budget + 0.2f && pieces.All(p => p.PaceGiven == p.Pace),
+            $"a craft broken into twelve tumbling pieces stays within the budgets ({cost:F2}; {string.Join(", ", pieces.Select(p => $"{p.Cells} at {p.PaceGiven:F1}"))})");
+        int[] was = [.. pieces.Select(p => p.Cells)];
+        var random = new Random(3);
+        bool same = true;
+        for (int round = 0; round < 200; round++)
+        {
+            for (int i = 0; i < pieces.Length; i++)
+                (pieces[i].Current, pieces[i].Pixels, pieces[i].Pace) = (pieces[i].Cells, 100f * (1f + 0.3f * random.NextSingle()), i == 3 ? 1f : 3f + 3f * random.NextSingle());
+            DetailPlanner.Plan(pieces, order, medium, 1f);
+            same &= pieces.Select(p => p.Cells).SequenceEqual(was);
+        }
+
+        checks.Check(same, "and pieces that look larger and smaller and turn faster and slower by turns keep their boxes");
+        var crowd = new DetailRequest[64];
+        var places = new int[64];
+        for (int i = 0; i < crowd.Length; i++) crowd[i] = new DetailRequest { Pixels = 100f, Pace = 8f };
+        DetailPlanner.Plan(crowd, places, medium, 1f);
+        cost = crowd.Sum(p => DetailPlanner.Cost(p.Cells) * p.PaceGiven);
+        checks.Check(cost < (1f + DetailPlanner.SmallestShare) * medium.Budget + 64 * DetailPlanner.Cost(32) && crowd.All(p => p.PaceGiven >= 1f),
+            $"64 of them too, some at the usual pace ({cost:F2})");
+
+        static (float Pace, float Least) Spin(float rate, float seconds)
+        {
+            var haste = new Haste();
+            float least = float.MaxValue;
+            for (int i = 0; i < seconds * 60f; i++)
+            {
+                float angle = rate * i / 60f;
+                haste.Observe(new Vector3(MathF.Sin(angle), 0f, MathF.Cos(angle)), 1.0 / 60.0);
+                least = MathF.Min(least, haste.Pace);
+            }
+
+            return (haste.Pace, least);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------------------

@@ -238,6 +238,12 @@ internal sealed partial class ReentryRuntime
             // Solver steps so far and still to make before the gas counts as settled and is left alone.
             ["steps"] = gas.StepsMade,
             ["stepsLeft"] = Number(gas.Clock.Remaining, 0),
+            // How often the gas next to the hull was turned along with it, and the angle between the airflow the gas is
+            // solved and drawn for and the craft's own in the same frame, degrees.
+            ["turns"] = gas.Turns,
+            ["flowLag"] = Number(gas.FlowLag, 3),
+            // Times the usual pace its gas is solved at because the craft turns, 1 to 8.
+            ["pace"] = Number(gas.Pace, 2),
             ["megabytes"] = Number(gas.Box?.Megabytes ?? 0f, 1),
             // How much of its glow was last drawn from the field at half and at a quarter of its cells across.
             ["halfCopy"] = Number(gas.Copies.X, 2),

@@ -1,5 +1,10 @@
 # Update log
 
+## 2026-12-14 (plasma clings to craft that tumble)
+* **Update**: DESIGN.md: 5.1 "A craft that turns" (the pace of the gas, its box, the gas turned with the hull), 5.2 the
+  airflow smoothed in inertial axes, 2.3 `GasTurn.comp`, 9.1 its cost. game-tests.md: new `tumbling-debris` and the shot
+  list `reference-tumble`.
+
 ## 2026-12-13 (soft glow at a quarter up close)
 * **Update**: DESIGN.md: 6 (both soft layers of a craft the camera is close to go to a quarter-resolution target), 2.1,
   2.2 and the settings table (Fine Glow) follow, 9.1 what it saves and what differs. game-tests.md: new `soft-glow`.

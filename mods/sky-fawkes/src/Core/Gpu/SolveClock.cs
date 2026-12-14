@@ -23,7 +23,7 @@ public struct SolveClock
 
     public const float LeastMachChange = 0.03f;
 
-    /// <summary>The most steps in one frame, however long it took.</summary>
+    /// <summary>The most steps in one frame at the usual pace, however long it took.</summary>
     public const int MaxSteps = 16;
 
     private Vector3 _flow;
@@ -50,8 +50,9 @@ public struct SolveClock
     }
 
     /// <summary>The steps to make in a frame of <paramref name="seconds"/>.</summary>
+    /// <param name="pace">How much faster the gas of a turning craft is solved (<see cref="Haste"/>), 1 for the usual pace.</param>
     /// <param name="always">Solve on although the gas has settled.</param>
-    public int Take(int cells, double seconds, float speed, bool always)
+    public int Take(int cells, double seconds, float speed, bool always, float pace = 1f)
     {
         if (Settled && !always)
         {
@@ -59,7 +60,7 @@ public struct SolveClock
             return 0;
         }
 
-        _owed = MathF.Min(_owed + DetailPlanner.StepsPerFrame(cells) * speed * (float)(Math.Clamp(seconds, 0.0, 0.1) * 60.0), MaxSteps);
+        _owed = MathF.Min(_owed + DetailPlanner.StepsPerFrame(cells) * speed * pace * (float)(Math.Clamp(seconds, 0.0, 0.1) * 60.0), MaxSteps * pace);
         int steps = (int)_owed;
         _owed -= steps;
         Remaining = MathF.Max(Remaining - steps, 0f);

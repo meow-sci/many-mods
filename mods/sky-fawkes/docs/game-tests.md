@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing sky-fawkes in the game
-description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-five scenarios.
+description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-six scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
@@ -76,7 +76,7 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   it. `tests/game/scenarios/capsule.json` holds it heat shield first and takes the pictures from the side that
   show that streamers leave at the shield's rim and none starts along that wall; run it after a change to where they
   shed (`GasStreams.comp`).
-- `skyfawkes.gas` lists every craft's box (cells, steps left, where its gas came from), how many craft glow, and the
+- `skyfawkes.gas` lists every craft's box (cells, steps left, where its gas came from, and for one that turns `pace`, `turns` and `flowLag`), how many craft glow, and the
   profiler's rows. `{"profile": true}` has the profiler record without its window, `{"profile": false}` stops it; wait
   a few seconds between that and reading, or the averages are of nothing. `{"count": true}` has the next frame count
   cells, `{"restart": true}` starts all gas over, and `{"crew": false}` leaves the kittens out of the craft's shape until
@@ -126,6 +126,10 @@ launches its craft, holds it in an entry over two or three worlds and takes it f
 far, and from inside the trail. `harness/ksa-agent --mod sky-fawkes shots reference-robot --out <folder> --sheet` takes
 about 20 seconds (the capsule 27).
 
+`reference-tumble.json` (18, 72 seconds) is another kind: a booster that tumbles at 2.5 and at 1 rad/s and about all
+three axes. Each picture puts it down anew and is taken after a fixed time, so two builds show the same attitudes, but
+the streaks have moved on: compare by eye.
+
 - The flow is held at phase 1000 with sparks off, so a picture does not depend on when it is taken. Only the stars
   move, a little every second: compare two builds' pictures taken one after the other, and judge the sky apart.
 - A picture waits for `skyfawkes.gas`: no steps left for any craft and a box that no longer changes. The hull heats up
@@ -156,6 +160,7 @@ there unless a step launches one.
 | `planet-colours.json` | The capsule held in a usual entry at every body with an atmosphere (Io's own air is too thin to glow: its gas is shown over Earth; Ganymede has a mixture but no air to fly through): the mixture and the channel that leads the colour are checked, with a picture from close and one of the trail. | 207, 110 s |
 | `wing-walker-seats.json` | Needs `--mod sky-fawkes,wing-walker`. The capsule with a kitten on the External Seat and one on the Standing Mount: each must add to the craft's shape and be gone from it when it leaves, and the gas must settle and stay asleep while they move. Pictures with and without their shapes, from among the streamers, and tilted 45 degrees with the standing kitten in the stream and the chair in the lee. | 73, 80 s |
 | `trail-length.json` | Holds the capsule at one entry condition with the trail at 1, 0.25 and 2, then the streamers at 2 and 0, and checks that each setting acts on its own part alone. A picture at each. | 46, 18 s |
+| `tumbling-debris.json` | A booster that broke off spins end over end at 2.5 rad/s and then about all three axes, with six pictures of each: the bright layer must lie on the side that meets the air. Its gas must be solved at 3.5 times the usual pace or more, in a box of 64 cells or fewer, for the airflow of the same frame; held still, it must get the usual pace and the full box back (DESIGN 5.1, "A craft that turns"). | 75, 45 s |
 | `steady-shape.json` | Holds the launcher still where its measured box and the game's bounding box call for voxels of different sizes, and checks that its size stays the same and that it is not voxelized again (DESIGN 5, "Its shape"). | 19, 14 s |
 | `hook-cost.json` | Holds the controlled vehicle above the atmosphere and then at an entry condition and reads what the mod's hooks cost the main thread in each (time, and bytes allocated, which must be 0). | 48, 44 s |
 | `game-profiler.json` | Holds the controlled vehicle glowing, opens the game's Profiler window (`reflect.call KSA.ProfilerUi ToggleWindow`) and checks that the mod's main-thread and GPU rows record time, that `skyfawkes.state` reads them back, and that nothing is recorded with the window closed. | 46, 14 s |
