@@ -2,6 +2,14 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.57.0 (2026-12-14)
+
+Changes since [`sky-fawkes-2.54.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.54.0...sky-fawkes-2.57.0).
+
+### Fixes
+
+- smooth plasma when you look at a craft from the front (bed8716)
+
 ## 2.54.0 (2026-12-14)
 
 Changes since [`sky-fawkes-2.51.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.51.0...sky-fawkes-2.54.0).
