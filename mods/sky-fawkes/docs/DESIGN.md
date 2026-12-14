@@ -97,6 +97,12 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   the gas of rays that pass the hull is held to `FACE_GLOW` as well: the brightness falls from the middle of the
   face outward and across the outline, on a pale world and on a coloured one. From the side and from behind nothing
   changes.
+- **From ahead the gas has no streaks.** The noise that breaks the gas up is drawn out along the flow. From the side a ray
+  passes through many of its streaks and they even out into flames; from ahead it runs along a single one all the way,
+  and perspective drew them as a comb of hard rays round the hull. So with the camera ahead of the craft
+  (`CameraAhead`: all of it within 23 degrees, none from 46 on) they give way to banks of gas about a body radius wide
+  (`BANKS`, `BANK_DEPTH` in `Glow.frag`) with the streaks' own mean, 1.86 at the hull and 1.32 at the end of the trail,
+  so neither the brightness nor the outline changes. The views from inside the trail and from the cabin keep the streaks.
 - **Streamers go where the gas goes.** `GasStreams.comp` starts at hull points that meet the airflow, at random depths
   of the hot layer, and follows the gas along the hull until its pressure has dropped to 0.4 of the highest on the way:
   the rim of a heat shield, the edge of a booster or of a torn-off part. That is where a streamer begins; its path goes on

@@ -17,7 +17,11 @@ const float TAIL_STEP = 0.5;        // body radii a step along the trail is at m
 const float BRICK_STEP = 1.5;       // cells a step: longer ones gain nothing from stepping over empty blocks of four
 const float FACE_GLOW = 5.5;        // radiance the hot layer is held to, seen from ahead, where it presses less on the hull
 
+const float BANKS = 0.12;           // blocks of noise a body radius: how wide the gas's banks are, seen from ahead
+const float BANK_DEPTH = 0.8;       // how deep they are
+
 CraftDraw c;
+float even;                         // how much of the streaks gives way to those banks, 0..1
 
 // Where a ray is inside a box from the origin to `size`.
 vec2 Span(vec3 origin, vec3 inverse_, vec3 low, vec3 high)
@@ -51,16 +55,26 @@ void Add(vec3 p, vec4 f, float stride, inout vec3 glow, inout float through, ino
     float along = p.z / radius - c.camera.w;
     vec2 across = (p.xy - 0.5 * c.size.x) / radius;
     float x = (p.z - c.size.w) / c.wake.w;
-    vec4 broad = texture(noiseBlock, vec3(across * 0.4 + c.streak.y, along * (7.0 / 256.0)));
-    vec4 fine = texture(noiseBlock, vec3(across * 0.8 + broad.a * 0.1 + c.streak.y * 1.7, along * (5.0 / 256.0)));
-    float filament = 1.0 - abs(2.0 * fine.g - 1.0);
-    float streak = broad.r * 0.45 + filament * 0.4 + fine.b * 0.15;
+    float back = clamp(x, 0.0, 1.0);
+    float streak = 0.0;
+    if (even < 1.0)
+    {
+        vec4 broad = texture(noiseBlock, vec3(across * 0.4 + c.streak.y, along * (7.0 / 256.0)));
+        vec4 fine = texture(noiseBlock, vec3(across * 0.8 + broad.a * 0.1 + c.streak.y * 1.7, along * (5.0 / 256.0)));
+        float filament = 1.0 - abs(2.0 * fine.g - 1.0);
+        streak = smoothstep(0.38 + 0.12 * back, 0.72, broad.r * 0.45 + filament * 0.4 + fine.b * 0.15) * 3.4;
+    }
+    if (even > 0.0)
+    {
+        // Seen end on: wide, faint banks of gas about the streaks' own mean.
+        float bank = texture(noiseBlock, vec3(across * BANKS + c.streak.y, along * (7.0 / 256.0))).r - 0.5;
+        streak = mix(streak, (1.86 - 0.54 * back) * (1.0 + BANK_DEPTH * bank), even);
+    }
 
     // The hot layer stays even; the gas behind it breaks into filaments, the more the further back.
-    float back = clamp(x, 0.0, 1.0);
     float contrast = c.streak.x * (1.0 - 0.85 * clamp(f.z, 0.0, 1.0));
     float ragged = clamp(contrast + c.trail.x * back, 0.0, 1.0);
-    streak = mix(1.0, smoothstep(0.38 + 0.12 * back, 0.72, streak) * 3.4, ragged);
+    streak = mix(1.0, streak, ragged);
 
     float after = f.y * TrailFade(x) * streak;
     // Gas that still is nearly as hot as the layer has its colour, so the one runs into the other without an edge.
@@ -129,10 +143,14 @@ void main()
         return;
     }
 
+    bool cabin = c.hull.w > 0.5;
+    // The streaks run along the flow. From the side a ray passes through many of them and they even out into flames. From
+    // ahead it runs along a single one all the way, which perspective draws as a comb of hard rays round the hull.
+    even = cabin ? 0.0 : CameraAhead(c.size, c.camera);
+
     vec3 glow = vec3(0.0);
     float through = 1.0, clear = 1.0;
     float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    bool cabin = c.hull.w > 0.5;
 
     // The trail's part of the ray and the box's, whichever the ray meets first.
     float exit_ = box.z - 3.0;

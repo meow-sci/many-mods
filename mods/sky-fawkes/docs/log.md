@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-14 (no streaks from ahead)
+* **Update**: DESIGN.md: 2.1 "From ahead the gas has no streaks". game-tests.md: new shot list `reference-ahead`, and the
+  count of the scenarios.
+
 ## 2026-12-14 (plasma clings to craft that tumble)
 * **Update**: DESIGN.md: 5.1 "A craft that turns" (the pace of the gas, its box, the gas turned with the hull), 5.2 the
   airflow smoothed in inertial axes, 2.3 `GasTurn.comp`, 9.1 its cost. game-tests.md: new `tumbling-debris` and the shot
