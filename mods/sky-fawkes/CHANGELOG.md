@@ -2,6 +2,14 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.54.0 (2026-12-14)
+
+Changes since [`sky-fawkes-2.51.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.51.0...sky-fawkes-2.54.0).
+
+### Fixes
+
+- keep the plasma on the hull of pieces that tumble (0a0db23)
+
 ## 2.51.0 (2026-12-13)
 
 Changes since [`sky-fawkes-2.49.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.49.0...sky-fawkes-2.51.0).
