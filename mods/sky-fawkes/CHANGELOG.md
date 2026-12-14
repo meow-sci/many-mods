@@ -2,6 +2,14 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.60.0 (2026-12-14)
+
+Changes since [`sky-fawkes-2.57.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.57.0...sky-fawkes-2.60.0).
+
+### Features
+
+- keep streamers behind large craft and start them as one flame (be04dbb)
+
 ## 2.57.0 (2026-12-14)
 
 Changes since [`sky-fawkes-2.54.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.54.0...sky-fawkes-2.57.0).
