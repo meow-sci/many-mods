@@ -720,10 +720,10 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   an estimated 8 to 33% less, not 13 to 51%; with every craft at a quarter the streamers' edges differ from 5 radii on and far views cost
   0.015 more. The second target adds a quarter of the half-resolution one's memory: 1 MB at 1920x1080, 4 at 3840x2160.
   All scenarios but `wing-walker-seats` passed with it in the `low` profile.
-- A craft that tumbles (2026-12-14, profile `low`): one booster at 2.5 rad/s, solving 0.56 ms a frame against 0.63
-  before the pace followed the turn. A rocket in twelve pieces, seven of them glowing: 2.8 to 5.5 ms over six readings
-  of two starts, against 4.8 to 5.1 before (three readings of one start). The readings scatter too much to call that
-  cheaper.
+- A craft that tumbles, solving only, vsync off, 2026-12-14, new build and then old: a rocket in twelve pieces 3.3 to
+  4.5 ms with both large boxes taken, against 4.0 to 5.6 before; one booster at 2.5 rad/s 1.0 ms against 0.7, but the
+  same booster put down without a spin read 1.0 against 0.7 as well. Another game shared the graphics card, so none of
+  this settles the cost: measure it again on an idle machine.
 - Hooks on the main thread: 0.0026 ms with nothing glowing, 0.023 ms with one craft glowing, 0 bytes allocated in 600
   frames of either (`hook-cost`).
 - First glow after the game's start: the slowest frame took 21.7 ms, against 18 to 19 for the slowest of any 3 seconds at
