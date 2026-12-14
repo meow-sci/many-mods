@@ -63,7 +63,8 @@ layout(std430, set = 0, binding = 8) buffer StatsBuffer
     uint quietCells;        // cells of undisturbed air, which a step skips
 } stats;
 
-// The paths of the streamers: STREAM_POINTS places a path, in cells; the w of the first is how strongly it is shed.
+// The paths of the streamers: STREAM_POINTS places a path, in cells; the w of the first is how strongly it is shed, of the
+// next three where it last was by the hull, from its first place.
 layout(std430, set = 0, binding = 9) buffer StreamBuffer { vec4 streams[]; };
 
 #include "Streams.glsl"

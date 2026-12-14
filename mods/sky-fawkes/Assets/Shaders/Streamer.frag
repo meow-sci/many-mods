@@ -43,6 +43,9 @@ const vec2 IN_GAS = vec2(0.004, 0.04);
 // root up to which it is left out, and from which it is whole.
 const vec2 AHEAD_ROOT = vec2(1.5, 4.5);
 
+// The streamers leave the craft as one flame: over how many of its thicknesses the plume breaks into wisps.
+const float ONE_FLAME = 5.0;
+
 void main()
 {
     CraftDraw c = crafts[push.craft];
@@ -81,7 +84,7 @@ void main()
     // A strand that is still forming (Streamer.vert) is wide and soft: the plume's layer draws it, and hands it over to
     // the strand's own as it narrows. It hides nothing yet: spread out round the craft's edge all of them together
     // would lie over the hot layer there like a veil.
-    float forming = min(c.ribbon.z * mix(1.2, 3.0, vStreamer.y), 0.6 * vStreamer.z);
+    float forming = Forming(c, vStreamer.y, vStreamer.z);
     float formed = smoothstep(0.0, 1.0, behind / forming), own_ = smoothstep(HANDED.x, HANDED.y, formed);
     // And one spread out for passing close by the camera (Streamer.vert) is drawn at half resolution after the plume.
     float spreadOut = smoothstep(NEAR_HANDED.x, NEAR_HANDED.y, mix(vNear.x, vNear.y, s));
@@ -117,7 +120,7 @@ void main()
     {
         vec4 fine = textureLod(noiseBlock, vec3(place * (0.3 / c.ribbon.z), carried * (6.0 / 256.0)), 0.0);
         vec2 bank = textureLod(noiseBlock, vec3(place * (0.1 / c.ribbon.z) + c.streak.y * 5.1, carried * (3.0 / 256.0)), 0.0).ra;
-        wisps = mix(1.0, 0.3 + 1.4 * smoothstep(0.25, 0.75, 0.55 * fine.g + 0.45 * fine.r), c.streak.x * seen);
+        wisps = mix(1.0, 0.3 + 1.4 * smoothstep(0.25, 0.75, 0.55 * fine.g + 0.45 * fine.r), c.streak.x * seen * smoothstep(0.0, ONE_FLAME, behind / c.ribbon.z));
         wisps *= max(1.0 + min(c.ribbon.y, 2.0) * 1.6 * (0.6 * bank.x + 0.4 * bank.y - 0.5), 0.0);
         wisps *= smoothstep(0.75 * t * t, 0.75 * t * t + 0.4, fine.r);
     }

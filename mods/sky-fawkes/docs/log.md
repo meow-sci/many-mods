@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-14 (streamers of long craft stay behind them)
+* **Update**: DESIGN.md: 2.1 "One flame that splits" and "The streamers of a long craft stay behind it", the distance in
+  "A strand has no place where it begins", 9.1 what it costs.
+
 ## 2026-12-14 (no streaks from ahead)
 * **Update**: DESIGN.md: 2.1 "From ahead the gas has no streaks". game-tests.md: new shot list `reference-ahead`, and the
   count of the scenarios.

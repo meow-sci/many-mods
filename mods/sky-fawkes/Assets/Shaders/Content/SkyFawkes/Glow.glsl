@@ -87,6 +87,18 @@ ivec2 ViewOfQuarter(ivec2 pixel)
     return min(pixel * 4 + 1 + ivec2((pixel.x ^ pixel.y) & 1), textureSize(sceneDepth, 0) - 1);
 }
 
+// How much longer a craft is across the flow than it is thick: 0 for a round one (0.89 by this measure), 1 for a
+// booster side-on.
+float Longer(CraftDraw c) { return 1.0 - smoothstep(0.74, 0.87, c.ribbon.z); }
+
+// Over how many body radii a strand draws together out of the plume: its own distance, less for a short one. Up to there
+// the streamers are one flame.
+float Forming(CraftDraw c, float other, float reach)
+{
+    const vec2 FORMING = vec2(2.0, 6.0);
+    return min(c.ribbon.z * mix(FORMING.x, FORMING.y, other), 0.6 * reach);
+}
+
 float Random(uint n)
 {
     n ^= n >> 16;
