@@ -1,0 +1,16 @@
+{
+  "name": "reference-ahead",
+  "description": "A capsule held at 45 degrees of pitch over Earth, from straight ahead of it in the flow and from 10, 20, 30, 45 and 90 degrees beside that: up to 30 the glow beside the hull must be smooth, with no rays round it. The flow is held and the sparks are off, as in the other reference lists.",
+  "defaults": {"settle": {"call": "skyfawkes.gas", "until": [{"path": "craft[*].stepsLeft", "equals": 0}, {"path": "craft[*].cells", "min": 1, "steady": 0}], "timeoutSeconds": 60}},
+  "shots": [
+    {"name": "craft", "picture": false, "calls": [{"call": "time.set", "params": {"speed": 1}}, {"call": "vehicle.protect", "params": {"enabled": true}}, {"call": "vehicle.spawn", "params": {"save": "simple-capsule-1", "id": "Craft", "replace": true, "clearSite": true}}, {"call": "skyfawkes.settings", "params": {"reset": true}}, {"call": "skyfawkes.settings", "params": {"window": false}}]},
+    {"name": "earth-enter", "picture": false, "calls": [{"call": "skyfawkes.settings", "params": {"flowSpeed": 1}}, {"call": "time.set", "params": {"speed": 10}}, {"call": "vehicle.place", "params": {"body": "Earth", "latitude": 0, "localSolarTime": 0, "altitude": 60000, "speed": 7000, "flightPathAngle": -2, "attitude": "retrograde", "pitch": 45, "hold": "state"}}], "settle": {"call": "skyfawkes.state", "until": [{"path": "controlled.wallTemperature", "min": 1, "steady": 2}], "holdSeconds": 1, "timeoutSeconds": 60}},
+    {"name": "earth-hold", "picture": false, "calls": [{"call": "time.set", "params": {"speed": 1}}, {"call": "skyfawkes.settings", "params": {"flowSpeed": 0, "sparkBrightness": 0}}, {"call": "skyfawkes.animate", "params": {"phase": 1000}}]},
+    {"name": "ahead-00", "calls": [{"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 0, "elevation": -45, "distanceRadii": 3.4}}, {"call": "bridge.wait", "params": {"frames": 30}}]},
+    {"name": "ahead-10", "calls": [{"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 0, "elevation": -35, "distanceRadii": 3.4}}, {"call": "bridge.wait", "params": {"frames": 30}}]},
+    {"name": "ahead-20", "calls": [{"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 0, "elevation": -25, "distanceRadii": 3.4}}, {"call": "bridge.wait", "params": {"frames": 30}}]},
+    {"name": "ahead-30", "calls": [{"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 0, "elevation": -15, "distanceRadii": 3.4}}, {"call": "bridge.wait", "params": {"frames": 30}}]},
+    {"name": "ahead-45", "calls": [{"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 0, "elevation": 0, "distanceRadii": 3.4}}, {"call": "bridge.wait", "params": {"frames": 30}}]},
+    {"name": "ahead-90", "calls": [{"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 0, "elevation": 45, "distanceRadii": 3.4}}, {"call": "bridge.wait", "params": {"frames": 30}}]}
+  ]
+}

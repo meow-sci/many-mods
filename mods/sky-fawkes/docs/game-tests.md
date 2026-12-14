@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing sky-fawkes in the game
-description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-six scenarios.
+description: How sky-fawkes is tested in the running game through the repository harness - the working loop, the rules for waiting, timing and measuring, its test vehicles, its bridge commands and its twenty-seven scenarios.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:30:00Z }
@@ -125,6 +125,9 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
 launches its craft, holds it in an entry over two or three worlds and takes it from several sides, close, medium and
 far, and from inside the trail. `harness/ksa-agent --mod sky-fawkes shots reference-robot --out <folder> --sheet` takes
 about 20 seconds (the capsule 27).
+
+`reference-ahead.json` (6) turns the view round a capsule held at 45 degrees of pitch from straight ahead to 10, 20, 30, 45
+and 90 degrees from there, over Earth. Up to 30 the glow beside the hull must be smooth, with no rays round it.
 
 `reference-tumble.json` (18, 72 seconds) is another kind: a booster that tumbles at 2.5 and at 1 rad/s and about all
 three axes. Each picture puts it down anew and is taken after a fixed time, so two builds show the same attitudes, but
