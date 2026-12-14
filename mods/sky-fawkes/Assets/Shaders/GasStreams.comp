@@ -126,12 +126,17 @@ void main()
     vec3 heading = normalize(flow.u + normal * 1.0e-3 + vec3(0.0, 0.0, 1.0e-4));
     float highest = flow.pressure;
     int steps = 0;
+    vec3 touched = p;       // the last place by the hull
     for (; steps < MOST_STEPS && p.z < float(push.dims.z) && (flow.pressure > 0.4 * highest || flow.pressure > 0.5); ++steps)
     {
         p = Step(p, heading, flow, 0.0);
         flow = At(p, free_);
         highest = max(highest, flow.pressure);
+        if (flow.open < 0.99)
+            touched = p;
     }
+
+    vec3 strayed = touched - p;
 
     // Then on through the flow, a point every so many cells. Past the box it straightens.
     float spacing = StreamSpacing(push.dims.z);
@@ -149,6 +154,6 @@ void main()
             p = before + normalize(p - before) * (spacing / float(each));
             flow = At(p, free_);
         }
-        streams[first + k] = vec4(p, 0.0);
+        streams[first + k] = vec4(p, k <= 3u ? strayed[k - 1u] : 0.0);
     }
 }

@@ -61,8 +61,8 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   plume round the streamers is there from the craft's edge on: at once as wide as the gap to the next streamer, in the
   layer's colour and brighter for the first half radius, cooling evenly all round the craft.
 - **A strand has no place where it begins.** Its light is there from the craft's edge on, spread 2.6 times as wide as
-  the strand and as much fainter, in the plume's colour, and draws together into the strand over its own distance, 1.2
-  to 3 radii (`ROOT_WIDE` and `forming` in `Streamer.vert`). A short one never gets there and stays a swell in the
+  the strand and as much fainter, in the plume's colour, and draws together into the strand over its own distance, 2
+  to 6 thicknesses of the craft (`ROOT_WIDE` in `Streamer.vert`, `Forming` in `Glow.glsl`). A short one never gets there and stays a swell in the
   plume. While it forms it hides nothing (`Streamer.frag`), or all of them together would veil the hot layer at the
   craft's edge. And it has its light only where the gas is: so wide, it is wider than the hot gas is thick where
   it leaves the craft, and its outer half glowed in the clean air ahead of and beside the bow, a faint smudge reaching a
@@ -110,6 +110,18 @@ the *phase*, a distance in body radii (5.2). So a craft that holds its attitude 
   the lee side. Right at the edge the path may go off steeply, two places later at 45 degrees to the flow at most, or
   strands off something as small as a helmet would run out through its shock. `Streamer.vert` draws a smooth curve through the places, narrows a compact craft's streamers to 0.55 of
   their width over the next nine body radii, as the box ends before the wake's neck, and straightens them after it.
+- **One flame that splits.** Up to where the strands have formed the streamers are one flame: the plume's wisps come in
+  over the first 5 thicknesses of the craft (`ONE_FLAME` in `Streamer.frag`). With the strands formed by 3 and the wisps
+  there from the start, the trail looked combed from the craft's edge on, unlike the plasma it leaves.
+- **The streamers of a long craft stay behind it.** The shock of a craft much longer across the flow than it is thick
+  stands far off, and the gas goes round it well outside the outline. Streamers on those paths bulged out past the edges
+  of the giant robot and of boosters side-on, and the draw-in to the neck of the wake left them alone, since it is for
+  roots near the axis. `Longer` in `Glow.glsl` says how long a craft is by body radius over largest radius: 0 for a
+  round one (the capsule's 0.89), 1 from 0.74 down. By that much `Streamer.vert` takes a path back to where it last was
+  by the hull (`TUCKED`; `GasStreams.comp` keeps that place in the w of the path's second to fourth points), draws it in
+  a further 0.3 behind the craft (`DRAWN_IN`), and leaves out a streamer whose path had gone more than about a thickness
+  from any hull (`STRAYED`), which would begin in clean air. `Glow.frag` drops the thin outer gas of such a craft's
+  trail, or it would stay beside the streamers as a haze. A round craft keeps its paths.
 - **Streamers and sparks are round, not flat.** Each straight piece of a streamer, and each spark, is a soft tube of
   gas, densest along its middle. Its quad only has to cover it on the screen; the fragment works out how much of the
   gas the pixel's ray goes through, in closed form (`Tube.glsl`). Ribbons turned to the camera cannot be seen along
@@ -659,6 +671,11 @@ What it costs, GPU ms, plasma settled, `flexo-1i` at 50 degrees:
   four). The profiler's average is over 300 frames: wait it out after every switch. With the plume round them 0.05 to
   0.07 at 2.2 radii, against 0.02 without, and 0.05 to 0.06 either way at 14 (medians of three). Solving with their
   paths took 0.54 and 0.59 ms in an earlier, quieter run.
+- The streamers of long craft drawn in and the flame that splits later (2.1), glow and streamers together against the
+  build before, 1920x1080, profile with vsync off, world paused, medians of three, 2026-12-14: the robot from the side,
+  above and behind 0.230 to 0.226, 0.257 to 0.256 and 0.639 to 0.654, the booster cluster 0.295 to 0.286, 0.420 to 0.412
+  and 0.573 to 0.533, the capsule 0.193 to 0.185, 0.250 to 0.243 and 0.830 to 0.863. The gas pass was not in it: it
+  stands still in a paused world.
 - Round streamers against the flat ones before them, glow and streamers together, 1920x1080, GPU ms: the booster
   cluster from ahead 0.28 (0.43 before), from inside its wake 0.93 (0.93), from the wake's side 0.61 (0.84); the capsule
   from inside its wake 0.73 (0.55); from the side 0.23 (0.31), far away 0.09 (0.09). With the plume at full resolution

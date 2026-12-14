@@ -34,6 +34,9 @@ const float NEAR_FAR = 5.0;       // and the distance from the camera in body ra
 const float NEAR_SPREAD = 0.6;    // how it spreads with how far it is past both (a power), fainter by as much: the same light
 const float NEAR_ROOM = 4.0;      // and never to a half-width over the distance to the camera over this
 const vec2 NEAR_HANDED = vec2(1.0, 1.28);  // how far past both (to that power) it goes over to the half-resolution layer of such strands. Sync with Streamer.frag
+const float TUCKED = 0.8;         // how much of the way the bow shock pushes them out past a long craft's outline is taken back
+const float DRAWN_IN = 0.3;       // and how far behind it they then draw in toward its middle
+const vec2 STRAYED = vec2(0.5, 1.2);      // thicknesses of the craft from the hull at which one is left out
 const vec2 HANDED = vec2(0.35, 0.85);     // how far formed a strand goes over from the plume's layer to its own. Sync with Streamer.frag
 
 // The place at a distance along a path: a smooth curve through the path's places, and past the last of them on,
@@ -65,6 +68,7 @@ struct Strand
 {
     uint first;
     vec2 place;         // of its root round the craft's axis, in body radii
+    vec2 hull;          // where it last was by the hull, across the flow from its root, in cells
     float own, other, cluster, reach;
 };
 
@@ -80,10 +84,15 @@ vec3 Along(Strand s, float run)
     vec3 world = OnPath(s.first, run);
     vec3 drift = vec3(s.place * 0.22 + s.own * 0.05, (lag - phase) * (3.0 / 256.0));
     vec2 wander = (textureLod(noiseBlock, drift, 0.0).ra - 0.5) * (0.12 + 0.10 * sway) * c.ribbon.z * radius * smoothstep(0.0, 0.3, sqrt(run / s.reach));
+    // The shock of a craft much longer than it is thick stands far off, and the gas's way round it ran well outside the
+    // craft. There the streamers keep nearer to where they left it, and draw in over the first lengths behind it.
+    float longer = Longer(c);
+    world.xy = mix(world.xy, vec2(0.5 * c.size.x) + s.place * radius + s.hull, TUCKED * longer);
     // Behind the craft they draw in to the neck of its wake, which the box is too short and too coarse to show. A craft
     // far wider than its body is spread out, and its parts keep their own.
     vec2 axis = vec2(0.5 * c.size.x);
     float neck = 0.45 * smoothstep(-0.5, 9.0, (world.z - c.size.w) / radius) * (1.0 - smoothstep(1.6, 3.2, length(s.place)));
+    neck = max(neck, DRAWN_IN * longer * smoothstep(0.0, 3.5, behind * c.ribbon.z));
     neck = min(neck * exp(wild * (0.5 * s.other - 0.2)), 0.85);
     // Some stand off from the rest. All of them sway together, the more the further back, and slow eddies on the way
     // push neighbours together and apart again.
@@ -145,8 +154,11 @@ void main()
     // A few are far hotter than the rest, but none so much that it burns out to a flat bar.
     float heat = mix(0.06, 1.8, pow(chance, 3.0 + wild) * (1.0 + 0.25 * wild)) * lively;
     heat = mix(heat, 1.15 * heat / (1.0 + 0.3 * heat), min(wild, 1.0));
-    float level = root.w * c.streamer.z;
-    Strand strand = Strand(first, place, own, other, cluster, reach);
+    // One that went on along the shock of a long craft, far from any hull, would begin in the clean air beside the rest.
+    vec3 hull = vec3(streams[first + 1u].w, streams[first + 2u].w, streams[first + 3u].w);
+    float astray = Longer(c) * smoothstep(STRAYED.x, STRAYED.y, length(hull) / (radius * c.ribbon.z));
+    float level = root.w * c.streamer.z * (1.0 - astray);
+    Strand strand = Strand(first, place, hull.xy, own, other, cluster, reach);
     End ends[2];
     float handed[2], spreadOut[2], spread[2];
     for (int i = 0; i < 2; ++i)
@@ -165,7 +177,7 @@ void main()
         // the plume.
         // So wide and soft it is drawn with the plume, at half the view's resolution, and goes over to the strand's own
         // layer as it narrows (Streamer.frag): the same light, at a quarter of the pixels where there are most of them.
-        float forming = min(c.ribbon.z * mix(1.2, 3.0, other), 0.6 * reach / radius);
+        float forming = Forming(c, other, reach / radius);
         float formed = smoothstep(0.0, 1.0, behind / forming), loose = mix(ROOT_WIDE, 1.0, formed);
         halfWidth *= loose;
         // Never thinner than a pixel and a half, and wider still far away: a thinner one is dimmer by as much instead, so

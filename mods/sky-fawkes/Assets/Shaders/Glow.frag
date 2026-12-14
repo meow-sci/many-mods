@@ -76,7 +76,9 @@ void Add(vec3 p, vec4 f, float stride, inout vec3 glow, inout float through, ino
     float ragged = clamp(contrast + c.trail.x * back, 0.0, 1.0);
     streak = mix(1.0, streak, ragged);
 
-    float after = f.y * TrailFade(x) * streak;
+    // The streamers of a long craft keep inside the gas its shock has pushed out (Streamer.vert): its thin outer part
+    // would be left beside them as a haze.
+    float after = f.y * TrailFade(x) * streak * mix(1.0, smoothstep(0.15, 0.75, f.y), Longer(c));
     // Gas that still is nearly as hot as the layer has its colour, so the one runs into the other without an edge.
     vec3 wakeColor = mix(Cooled(c.wake.rgb, x), c.layer.rgb * (c.wake.r / max(c.layer.r, 1.0e-6)), clamp(f.z, 0.0, 1.0));
     float layerGlow = f.x * mix(1.0, streak, 0.35 * contrast);
