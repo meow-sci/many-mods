@@ -137,6 +137,11 @@ dust on faces that look up and packed in corners.
   `MotorXL` (road in-wheel motor): finned cast can, junction box with three orange high-voltage cables through glands,
   a ventilated disc on its hat with five studs, a caliper on a bracket straddling the disc.
 * The four share one 1024 atlas, which allows about 5 px/cm; they sit inside their wheels, where that holds up.
+* **`WheelScout`** (`wheel_scout.py`, Spirit and Opportunity, 11 856 triangles, one sub-part): the pilot's skin with a
+  15 mm crown and deep lips, 25 straight bars 5 mm high; the outboard face is a machined rim ring and hub plate joined by
+  8 spiral flexures over amber foam, 12 real holes in the plate (Blender's exact boolean; `cut()` folds away the
+  slivers it leaves, which check.py would see as open edges), a centre cap and pan-head screws. A hub barrel reaches
+  back to the mounting face, where the motor flange sits. Its atlas is denser (24 px/cm) because the wheel is small.
 
 # What the game asks
 

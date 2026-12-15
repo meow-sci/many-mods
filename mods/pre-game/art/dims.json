@@ -24,7 +24,7 @@
   },
   "parts": {
     "WheelScout": {
-      "family": "wheel", "set": "WheelScout", "budget": 12000,
+      "family": "wheel", "set": "WheelScout", "budget": 12000, "model": "wheels",
       "diameter": 0.262, "edgeDiameter": 0.232, "width": 0.16, "centreY": -0.02, "grousers": [25, 0.005],
       "subparts": [{"name": "Wheel", "pivot": [0, -0.02, 0], "spins": "Y"}],
       "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
