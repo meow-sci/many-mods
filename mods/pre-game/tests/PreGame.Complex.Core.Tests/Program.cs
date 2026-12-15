@@ -1,0 +1,133 @@
+using System;
+using System.IO;
+using System.Linq;
+using MeowSci.PreGame.Complex.Core;
+
+namespace MeowSci.PreGame.Complex.Core.Tests;
+
+/// <summary>
+/// Runs every check, or those whose name contains the first argument. <c>--scene &lt;path&gt;</c> instead reads one
+/// scene.json with the game's reader and prints what it holds or the first bad value, for the art export.
+/// </summary>
+internal static class Program
+{
+    private static readonly (string Name, Action Run)[] Checks =
+    [
+        (nameof(LayoutTests.Layout_loads_the_numbers_of_the_file), LayoutTests.Layout_loads_the_numbers_of_the_file),
+        (nameof(LayoutTests.Every_bad_value_names_its_path), LayoutTests.Every_bad_value_names_its_path),
+        (nameof(RailTests.Path_length_is_that_of_the_plan), RailTests.Path_length_is_that_of_the_plan),
+        (nameof(RailTests.Path_follows_the_plan_through_the_arc), RailTests.Path_follows_the_plan_through_the_arc),
+        (nameof(RailTests.Position_and_heading_are_continuous), RailTests.Position_and_heading_are_continuous),
+        (nameof(RailTests.End_poses_and_straight_beyond_both), RailTests.End_poses_and_straight_beyond_both),
+        (nameof(RailTests.Platform_chord_heading_is_8_and_0_degrees_at_the_ends), RailTests.Platform_chord_heading_is_8_and_0_degrees_at_the_ends),
+        (nameof(PlatformRunTests.One_long_step_equals_many_short_ones), PlatformRunTests.One_long_step_equals_many_short_ones),
+        (nameof(PlatformRunTests.Arrives_exactly_and_within_three_minutes_or_so), PlatformRunTests.Arrives_exactly_and_within_three_minutes_or_so),
+        (nameof(PlatformRunTests.Speed_and_acceleration_stay_within_limits), PlatformRunTests.Speed_and_acceleration_stay_within_limits),
+        (nameof(PlatformRunTests.Reversal_while_rolling_brakes_then_returns), PlatformRunTests.Reversal_while_rolling_brakes_then_returns),
+        (nameof(PlatformRunTests.Stop_brakes_to_a_halt_and_go_resumes), PlatformRunTests.Stop_brakes_to_a_halt_and_go_resumes),
+        (nameof(PlatformRunTests.Place_and_targets_out_of_range), PlatformRunTests.Place_and_targets_out_of_range),
+        (nameof(DishTests.Azimuth_goes_the_short_way), DishTests.Azimuth_goes_the_short_way),
+        (nameof(DishTests.Zenith_stays_within_0_and_60), DishTests.Zenith_stays_within_0_and_60),
+        (nameof(DishTests.One_long_step_equals_many_short_ones), DishTests.One_long_step_equals_many_short_ones),
+        (nameof(BayTests.Nineteen_bays_nine_carts), BayTests.Nineteen_bays_nine_carts),
+        (nameof(BayTests.Nearest_bay), BayTests.Nearest_bay),
+        (nameof(SceneFileTests.Scene_loads_every_kind), SceneFileTests.Scene_loads_every_kind),
+        (nameof(SceneFileTests.Every_bad_value_names_its_path), SceneFileTests.Every_bad_value_names_its_path),
+        (nameof(SceneFileTests.Shipped_scene_loads_if_present), SceneFileTests.Shipped_scene_loads_if_present),
+        (nameof(CullerTests.Culling_keeps_what_brute_force_keeps), CullerTests.Culling_keeps_what_brute_force_keeps),
+        (nameof(CullerTests.Nothing_from_far_away), CullerTests.Nothing_from_far_away),
+        (nameof(CullerTests.Prop_cells_kept_until_the_camera_moves_or_turns), CullerTests.Prop_cells_kept_until_the_camera_moves_or_turns),
+        (nameof(CullerTests.Moving_piece_follows_its_centre), CullerTests.Moving_piece_follows_its_centre),
+        (nameof(CullerTests.Culling_allocates_nothing), CullerTests.Culling_allocates_nothing),
+        (nameof(RayTests.Turned_box), RayTests.Turned_box),
+        (nameof(RayTests.Cylinder_side_and_cap), RayTests.Cylinder_side_and_cap),
+        (nameof(RayTests.Nearest_target_unless_blocked), RayTests.Nearest_target_unless_blocked),
+        (nameof(RayTests.Random_rays_agree_with_marching), RayTests.Random_rays_agree_with_marching),
+    ];
+
+    private static int Main(string[] args)
+    {
+        if (args.Length == 2 && args[0] == "--scene") return CheckScene(args[1]);
+        string? filter = args.FirstOrDefault();
+        var selected = Checks.Where(c => filter == null || c.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
+        int failed = 0;
+        foreach (var (name, run) in selected)
+        {
+            try
+            {
+                run();
+                Console.WriteLine($"ok   {name}");
+            }
+            catch (Exception ex)
+            {
+                failed++;
+                Console.WriteLine($"FAIL {name}: {ex.GetType().Name}: {ex.Message}");
+            }
+        }
+        Console.WriteLine($"{selected.Length - failed}/{selected.Length} passed");
+        return failed == 0 && selected.Length > 0 ? 0 : 1;
+    }
+
+    private static int CheckScene(string path)
+    {
+        try
+        {
+            var scene = SceneFile.Load(File.ReadAllText(path));
+            Console.WriteLine($"{path}: {scene.Pieces.Count} pieces, {scene.Props.Count} prop groups with "
+                + $"{scene.Props.Sum(p => p.Places.Length)} places, {scene.Lights.Count} lights, {scene.Interactables.Count} interactables, "
+                + $"{scene.Places.Count} places, {scene.Colliders.Count} colliders");
+            return 0;
+        }
+        catch (SiteDataException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 1;
+        }
+    }
+}
+
+/// <summary>A failed expectation.</summary>
+internal sealed class CheckFailed(string message) : Exception(message);
+
+internal static class Check
+{
+    public static void That(bool condition, string message)
+    {
+        if (!condition) throw new CheckFailed(message);
+    }
+
+    public static void Equal<T>(T expected, T actual, string what)
+    {
+        if (!Equals(expected, actual)) throw new CheckFailed($"{what}: expected {expected?.ToString() ?? "null"}, got {actual?.ToString() ?? "null"}");
+    }
+
+    public static void Near(double expected, double actual, double tolerance, string what)
+    {
+        if (!(Math.Abs(expected - actual) <= tolerance))
+            throw new CheckFailed($"{what}: expected {expected:R} within {tolerance:R}, got {actual:R}");
+    }
+
+    public static T Throws<T>(Action action, string what) where T : Exception
+    {
+        try { action(); }
+        catch (T ex) { return ex; }
+        throw new CheckFailed($"{what}: expected {typeof(T).Name}, nothing was thrown");
+    }
+}
+
+/// <summary>The mod's own files, found above the test program.</summary>
+internal static class ModFiles
+{
+    private static readonly Lazy<string> Root = new(() =>
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "PreGame.slnx"))) return dir.FullName;
+        throw new CheckFailed("mods/pre-game (PreGame.slnx) not found above " + AppContext.BaseDirectory);
+    });
+
+    public static string Content(string name) => Path.Combine(Root.Value, "complex", "game", "Content", name);
+
+    public static string LayoutJson => File.ReadAllText(Content("layout.json"));
+
+    public static SiteLayout Layout => SiteLayout.Load(LayoutJson);
+}

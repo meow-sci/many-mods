@@ -38,6 +38,9 @@
     <Project Path="mods/pre-game/PreGame.csproj" />
     <Project Path="mods/pre-game/contracts/PreGame.Contracts.csproj" />
   </Folder>
+  <Folder Name="/pre-game/complex/">
+    <Project Path="mods/pre-game/complex/core/PreGame.Complex.Core.csproj" />
+  </Folder>
   <Folder Name="/pre-game/rovers/">
     <Project Path="mods/pre-game/rovers/game/PreGame.Rovers.csproj" />
     <Project Path="mods/pre-game/rovers/lab/RoversLab.csproj" />
@@ -45,6 +48,7 @@
   </Folder>
   <Folder Name="/pre-game/tests/">
     <Project Path="mods/pre-game/tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj" />
+    <Project Path="mods/pre-game/tests/PreGame.Complex.Core.Tests/PreGame.Complex.Core.Tests.csproj" />
     <Project Path="mods/pre-game/tests/PreGame.Rovers.Physics.Tests/PreGame.Rovers.Physics.Tests.csproj" />
   </Folder>
   <Folder Name="/purr2d2/">

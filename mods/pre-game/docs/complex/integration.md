@@ -37,6 +37,27 @@ clutter is on. A prefix, installed before any clutter data is built, fills the s
 radius of the whole site, and refreshes when that choice changes. Without this patch the system must not add its
 landmarks: they are XML, so the prefix is installed first and reported loudly when it fails.
 
+# The core
+
+`complex/core` reads `layout.json` (`SiteLayout`, every bad value named by its path, as `layout.json: rail.tangent: ...`) and `scene.json`
+(`SceneFile`), and holds the rail path (`RailPath`, the line of `plan.py`: 341.2 m from the VAB's rail point to the pad's centre), the platform's
+motion (`PlatformRun`), the dish's (`DishMotion`), the cart bays (`ParkingBays`), culling (`ZoneCuller`, `SiteFrustum`) and pointing (`SiteRay`).
+Its checks: `dotnet run -c Release --project tests/PreGame.Complex.Core.Tests`. The same program checks an exported scene:
+`dotnet run -c Release --project tests/PreGame.Complex.Core.Tests -- --scene complex/game/Content/scene.json` prints what it holds or the first bad value.
+
+## scene.json
+
+Schema 1, site frame (metres, x east, y north, z up), yaw in degrees counter-clockwise about z, as `layout.json`. Every list may be left out; unknown keys are ignored.
+
+| List | Fields |
+|---|---|
+| `pieces` | `object` (static object id), `zone` (any name; the pieces of a zone are culled together first), `pos` [x, y, z], `yaw`, `sphere` (a radius around `pos`, or [x, y, z, radius]), `distance` (drawn while the camera is no farther from the sphere's surface: 900 for interiors), `shadow` (true or false, default false); moving pieces add `moves` (`platform`, `dish-turret`, `dish-bowl`, `centrifuge`, ...) and `pivot` [x, y, z], and are culled by their current sphere |
+| `props` | `object`, `zone`, `distance` (120, or 45 for small things), `sphere` (radius at scale 1, default 1), `places`: x, y, z, yaw, scale for each place, flat |
+| `lights` | `kind` (`point` or `spot`), `pos`, `range`, `color` [r, g, b] linear, `intensity`, `when` (`always`: screens and signs; `night`: outdoor, faded by the sun's height; `indoor`: day and night, dimmer by day); a spot adds `dir` [x, y, z] and `outer`, `inner`: full cone angles in degrees as Blender's spot size (`inner` defaults to `outer`) |
+| `interactables` | `id` (unique), `shape` (`box` or `cylinder`), `pos` (the shape's centre), `size` (full extents: a box's [x, y, z], a cylinder's [diameter, diameter, height]), `yaw` |
+| `places` | `id` (unique), `title`, `pos` (feet on the floor), `yaw` (the way the kitten faces) |
+| `colliders` | `object` (collider-only static object), `zone`, `pos`, `yaw`, `sphere` (holding all its shapes); `moves` and `pivot` as for pieces |
+
 # Drawing
 
 One postfix on `Universe.UpdateRenderData(IViewport, int)`, and one in the editor's frame, hands instances to the game's own renderer with

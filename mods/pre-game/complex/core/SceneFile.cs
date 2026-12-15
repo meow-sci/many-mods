@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace MeowSci.PreGame.Complex.Core;
+
+/// <summary>A drawn piece: one static object at one place. Yaw in radians here, degrees in the file.</summary>
+public sealed record ScenePiece(
+    string Object, string Zone, Vector3 Position, float Yaw, Vector3 SphereCentre, float SphereRadius, float Distance, bool Shadow,
+    string? Moves, Vector3 Pivot);
+
+/// <summary>One place of a prop: where, turned by how much (radians), how large.</summary>
+public readonly record struct PropPlace(Vector3 Position, float Yaw, float Scale);
+
+/// <summary>One static object drawn at many places. <see cref="Sphere"/>: its bounding radius at scale 1 (1 m when not given).</summary>
+public sealed record ScenePropGroup(string Object, string Zone, float Distance, float Sphere, PropPlace[] Places);
+
+public enum SceneLightKind { Point, Spot }
+
+/// <summary>When a light shines: always (screens, signs), at night (outdoor lamps, faded by the sun's height), indoor (day and night, dimmer by day).</summary>
+public enum SceneLightWhen { Always, Night, Indoor }
+
+/// <summary>A light. <see cref="Outer"/> and <see cref="Inner"/>: full cone angles of a spot in degrees, as Blender's spot size.</summary>
+public sealed record SceneLight(
+    SceneLightKind Kind, Vector3 Position, Vector3 Direction, float Range, float Outer, float Inner, Vector3 Color, float Intensity, SceneLightWhen When);
+
+/// <summary>Something to point at: a box or upright cylinder centred on <see cref="Position"/>, <see cref="Size"/> its full extents.</summary>
+public sealed record SceneInteractable(string Id, RayShapeKind Shape, Vector3 Position, Vector3 Size, float Yaw)
+{
+    public RayShape ToRayShape() => new(Shape, Position, Size, Yaw);
+}
+
+/// <summary>A place a kitten can be put: feet on the floor at <see cref="Position"/>, facing <see cref="Yaw"/>.</summary>
+public sealed record ScenePlace(string Id, string Title, Vector3 Position, float Yaw);
+
+/// <summary>A collider-only static object at one place, with the sphere that holds all its shapes.</summary>
+public sealed record SceneCollider(
+    string Object, string Zone, Vector3 Position, float Yaw, Vector3 SphereCentre, float SphereRadius, string? Moves, Vector3 Pivot);
+
+/// <summary>
+/// Reader of <c>complex/game/Content/scene.json</c>, written by the art export (<c>art/complex/export.py</c>); the
+/// format is fixed in docs/complex/integration.md "scene.json". Site frame throughout (metres, x east, y north, z up),
+/// yaw in degrees counter-clockwise about z in the file. Lists may be left out; any bad value throws
+/// <see cref="SiteDataException"/> naming its path (<c>pieces[3].pos</c>). Load time only.
+/// </summary>
+public sealed class SceneFile
+{
+    public const int Schema = 1;
+    private const string File = "scene.json";
+
+    private SceneFile() { }
+
+    public IReadOnlyList<ScenePiece> Pieces { get; private init; } = [];
+    public IReadOnlyList<ScenePropGroup> Props { get; private init; } = [];
+    public IReadOnlyList<SceneLight> Lights { get; private init; } = [];
+    public IReadOnlyList<SceneInteractable> Interactables { get; private init; } = [];
+    public IReadOnlyList<ScenePlace> Places { get; private init; } = [];
+    public IReadOnlyList<SceneCollider> Colliders { get; private init; } = [];
+
+    public static SceneFile Load(string json)
+    {
+        var root = JsonFields.Root(File, json, out var document);
+        using (document)
+        {
+            double schema = root.Number("schema");
+            if (schema != Schema) throw root.Bad("schema", $"this build reads schema {Schema}, the file has {JsonFields.Format(schema)}");
+            return new SceneFile
+            {
+                Pieces = root.Objects("pieces", optional: true).ConvertAll(ReadPiece),
+                Props = root.Objects("props", optional: true).ConvertAll(ReadProps),
+                Lights = root.Objects("lights", optional: true).ConvertAll(ReadLight),
+                Interactables = Unique(root.Objects("interactables", optional: true).ConvertAll(ReadInteractable), i => i.Id, "interactables"),
+                Places = Unique(root.Objects("places", optional: true).ConvertAll(ReadPlace), p => p.Id, "places"),
+                Colliders = root.Objects("colliders", optional: true).ConvertAll(ReadCollider),
+            };
+        }
+    }
+
+    private static ScenePiece ReadPiece(JsonFields f)
+    {
+        var position = f.Vector("pos");
+        var (centre, radius) = ReadSphere(f, position);
+        var (moves, pivot) = ReadMoves(f);
+        return new ScenePiece(f.Text("object"), f.Text("zone"), position, Yaw(f), centre, radius, (float)f.Positive("distance"),
+            f.Flag("shadow", false), moves, pivot);
+    }
+
+    private static ScenePropGroup ReadProps(JsonFields f)
+    {
+        double[] numbers = f.Numbers("places");
+        if (numbers.Length % 5 != 0)
+            throw f.Bad("places", $"{numbers.Length} numbers is not a multiple of 5 (x, y, z, yaw, scale for each place)");
+        var places = new PropPlace[numbers.Length / 5];
+        for (int i = 0; i < places.Length; i++)
+        {
+            double scale = numbers[i * 5 + 4];
+            if (!(scale > 0)) throw f.Bad("places", $"place {i} has scale {JsonFields.Format(scale)}; it must be above 0");
+            places[i] = new PropPlace(new Vector3((float)numbers[i * 5], (float)numbers[i * 5 + 1], (float)numbers[i * 5 + 2]),
+                (float)(numbers[i * 5 + 3] * Math.PI / 180), (float)scale);
+        }
+        return new ScenePropGroup(f.Text("object"), f.Text("zone"), (float)f.Positive("distance"), (float)f.Positive("sphere", 1), places);
+    }
+
+    private static SceneLight ReadLight(JsonFields f)
+    {
+        string kindText = f.Text("kind");
+        var kind = kindText switch
+        {
+            "point" => SceneLightKind.Point,
+            "spot" => SceneLightKind.Spot,
+            _ => throw f.Bad("kind", $"\"{kindText}\" is not a light kind: point or spot"),
+        };
+        string whenText = f.Text("when");
+        var when = whenText switch
+        {
+            "always" => SceneLightWhen.Always,
+            "night" => SceneLightWhen.Night,
+            "indoor" => SceneLightWhen.Indoor,
+            _ => throw f.Bad("when", $"\"{whenText}\" is not one of always, night, indoor"),
+        };
+        var direction = Vector3.Zero;
+        float outer = 0, inner = 0;
+        if (kind == SceneLightKind.Spot)
+        {
+            direction = f.Vector("dir");
+            if (direction.Length() < 1e-6f) throw f.Bad("dir", "a spot's direction must not be zero");
+            direction = Vector3.Normalize(direction);
+            outer = (float)f.Between("outer", 0.1, 180);
+            inner = f.Has("inner") ? (float)f.Between("inner", 0, outer) : outer;
+        }
+        var color = f.Vector("color");
+        if (color.X < 0 || color.Y < 0 || color.Z < 0) throw f.Bad("color", "red, green and blue must be 0 or more");
+        return new SceneLight(kind, f.Vector("pos"), direction, (float)f.Positive("range"), outer, inner, color, (float)f.NotNegative("intensity"), when);
+    }
+
+    private static SceneInteractable ReadInteractable(JsonFields f)
+    {
+        string shapeText = f.Text("shape");
+        var shape = shapeText switch
+        {
+            "box" => RayShapeKind.Box,
+            "cylinder" => RayShapeKind.Cylinder,
+            _ => throw f.Bad("shape", $"\"{shapeText}\" is not a shape: box or cylinder"),
+        };
+        var size = f.Vector("size");
+        if (!(size.X > 0 && size.Y > 0 && size.Z > 0)) throw f.Bad("size", "every extent must be above 0");
+        if (shape == RayShapeKind.Cylinder && Math.Abs(size.X - size.Y) > 0.001f)
+            throw f.Bad("size", "a cylinder's size is [diameter, diameter, height]");
+        return new SceneInteractable(f.Text("id"), shape, f.Vector("pos"), size, Yaw(f));
+    }
+
+    private static ScenePlace ReadPlace(JsonFields f) => new(f.Text("id"), f.Text("title"), f.Vector("pos"), Yaw(f));
+
+    private static SceneCollider ReadCollider(JsonFields f)
+    {
+        var position = f.Vector("pos");
+        var (centre, radius) = ReadSphere(f, position);
+        var (moves, pivot) = ReadMoves(f);
+        return new SceneCollider(f.Text("object"), f.Text("zone"), position, Yaw(f), centre, radius, moves, pivot);
+    }
+
+    private static float Yaw(JsonFields f) => (float)(f.Number("yaw") * Math.PI / 180);
+
+    /// <summary>"sphere": a radius around pos, or [x, y, z, radius].</summary>
+    private static (Vector3 Centre, float Radius) ReadSphere(JsonFields f, Vector3 position)
+    {
+        var value = f.Get("sphere");
+        if (value.ValueKind == System.Text.Json.JsonValueKind.Number) return (position, (float)f.Positive("sphere"));
+        if (value.ValueKind != System.Text.Json.JsonValueKind.Array || value.GetArrayLength() != 4)
+            throw f.Bad("sphere", "expected a radius or [x, y, z, radius], got " + JsonFields.Describe(value));
+        double[] sphere = f.Numbers("sphere", 4);
+        if (!(sphere[3] > 0)) throw f.Bad("sphere", "the radius must be above 0");
+        return (new Vector3((float)sphere[0], (float)sphere[1], (float)sphere[2]), (float)sphere[3]);
+    }
+
+    private static (string? Moves, Vector3 Pivot) ReadMoves(JsonFields f)
+    {
+        string? moves = f.OptionalText("moves");
+        return moves == null ? (null, Vector3.Zero) : (moves, f.Vector("pivot"));
+    }
+
+    private static List<T> Unique<T>(List<T> items, Func<T, string> id, string list)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < items.Count; i++)
+            if (!seen.Add(id(items[i])))
+                throw new SiteDataException(File, $"{list}[{i}].id", $"\"{id(items[i])}\" is used twice");
+        return items;
+    }
+}

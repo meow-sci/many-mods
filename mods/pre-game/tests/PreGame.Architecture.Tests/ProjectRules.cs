@@ -30,6 +30,14 @@ internal static class ProjectRules
             OnlyBaseLibrary(dll);
     }
 
+    public static void Complex_core_references_nothing_of_ours_or_the_game()
+    {
+        string project = Path.Combine(Root.Value, "complex", "core", "PreGame.Complex.Core.csproj");
+        NoReferences(project);
+        foreach (string dll in Built(project, "MeowSci.PreGame.Complex.Core.dll"))
+            OnlyBaseLibrary(dll);
+    }
+
     public static void No_system_references_another_system()
     {
         Check.That(SystemIsolation.SystemFolders(Root.Value).Any(), "no system folder found: the scan is broken");

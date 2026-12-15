@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/complex/">
+    <Project Path="complex/core/PreGame.Complex.Core.csproj" />
+  </Folder>
   <Folder Name="/contracts/">
     <Project Path="contracts/PreGame.Contracts.csproj" />
   </Folder>
@@ -9,6 +12,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj" />
+    <Project Path="tests/PreGame.Complex.Core.Tests/PreGame.Complex.Core.Tests.csproj" />
     <Project Path="tests/PreGame.Rovers.Physics.Tests/PreGame.Rovers.Physics.Tests.csproj" />
   </Folder>
   <Project Path="PreGame.csproj" />
