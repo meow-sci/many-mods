@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-15: parts.md: corner masses split into fixed and moving, one steering rule for corners and rocker-bogies, rocker mass centres, Node connectors on cores, batteries and the mast.
 * 2026-12-15: rover parts in the game: parts.md gains the connectors the game needs for surfaces and nodes, sub-part names, derived wheel numbers and why cores cannot be the root; game tests list the test craft, the parts scenario and shot list, and how to test in the editor.
 * 2026-12-15: game tests page added with the mod's first projects; overview says how the clock pace reaches the game.
 * 2026-12-15: bundle created with the constitution, contracts, rover physics design, part contract, art guide and plan.

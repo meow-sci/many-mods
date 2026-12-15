@@ -43,7 +43,8 @@ FAMILY_SECTION = {
 # Connectors the XML adds to those the models are drawn with (parts.md, "Rules"): the same place and facing as the
 # named connector, so that the part can go both on nodes and on surfaces.
 EXTRA_CONNECTORS = {"wheel": ("Surface", "Hub"), "motor": ("Surface", "Inner"), "corner": ("Node", "Mount"),
-                    "rocker": ("Node", "Mount")}
+                    "rocker": ("Node", "Mount"), "core": ("Node", "Mount"), "battery": ("Node", "Mount"),
+                    "mast": ("Node", "Bottom")}
 
 # Connectors that sit on surfaces (Flags ToSurface); every other connector joins nodes.
 SURFACE_CONNECTORS = {"wheel": {"Surface"}, "motor": {"Surface"}, "corner": {"Mount"}, "rocker": {"Mount"},
@@ -51,6 +52,25 @@ SURFACE_CONNECTORS = {"wheel": {"Surface"}, "motor": {"Surface"}, "corner": {"Mo
 
 JSON_SECTION = {"wheel": "wheels", "motor": "motors", "core": "cores", "battery": "batteries", "chassis": "chassis",
                 "corner": "suspensions", "rocker": "suspensions"}
+
+# Every field of rover-parts.json, per kind: a missing or an unknown one is a problem.
+JSON_FIELDS = {
+    "wheel": "radius width crownDrop mass spinInertia radialStiffness stopTravel stopStiffness grousers grouserHeight "
+             "rockGrip rollingResistance centreY",
+    "motor": "stallTorque peakPower noLoadSpeed efficiency brakeTorque copperLoss mass diameter length",
+    "core": "mass battery draw size",
+    "battery": "mass energy size",
+    "chassis": "mass size",
+    "corner": "kind mass hub pivot pivotAxis travelUp travelDown wheelRateMin wheelRateMax dampingBump dampingRebound "
+              "steerMax steerRate hubConnector steerPivot steerAxis massMoving massCentreMoving",
+    "rocker": "kind size side pivot pivotAxis bogiePivot hubFront hubMiddle hubRear steerPivotFront steerPivotRear "
+              "steerAxis rockerLimit bogieLimit steerMax steerRate massRocker massBogie massBase massCentreRocker "
+              "massCentreBogie centreOfMassBehindPivot wheelbase",
+}
+JSON_FIELDS = {k: v.split() for k, v in JSON_FIELDS.items()}
+
+# How far a mass may lie outside the meshes' bounds (m).
+BOUNDS_SLACK = 0.005
 
 AXES = {"+X": (1, 0, 0), "-X": (-1, 0, 0), "+Y": (0, 1, 0), "-Y": (0, -1, 0), "+Z": (0, 0, 1), "-Z": (0, 0, -1)}
 
@@ -186,6 +206,33 @@ def read_xml(path):
 
 
 # ---------------------------------------------------------------- GLB
+
+def glb_bounds(path):
+    """Mesh name -> (min, max) of its positions, from the accessors' min and max."""
+    gltf = glb_json(path)
+    out = {}
+    for m in gltf.get("meshes", []):
+        lo, hi = [math.inf] * 3, [-math.inf] * 3
+        for prim in m.get("primitives", []):
+            acc = gltf["accessors"][prim["attributes"]["POSITION"]]
+            if "min" not in acc or "max" not in acc:
+                continue
+            lo = [min(a, b) for a, b in zip(lo, acc["min"])]
+            hi = [max(a, b) for a, b in zip(hi, acc["max"])]
+        out[m.get("name")] = (lo, hi)
+    return out
+
+
+def glb_json(path):
+    data = path.read_bytes()
+    magic, _version, _length = struct.unpack_from("<4sII", data, 0)
+    if magic != b"glTF":
+        raise ValueError(f"{path.name} is not a GLB")
+    chunk_length, chunk_type = struct.unpack_from("<II", data, 12)
+    if chunk_type != 0x4E4F534A:
+        raise ValueError(f"{path.name}: first chunk is not JSON")
+    return json.loads(data[20:20 + chunk_length])
+
 
 def glb_meshes(path):
     data = path.read_bytes()
@@ -345,8 +392,26 @@ def check(root_dir):
             elif not (root_dir / "assets" / path).exists():
                 c.fail(pid, f"texture file assets/{path} missing")
 
-        # Family numbers: page against dims.json, the XML and rover-parts.json.
-        check_family(c, pid, family, row, d, j, part, mirrored, page_text)
+        # rover-parts.json fields: none missing, none unknown.
+        complete = True
+        if family in JSON_SECTION and j is not None:
+            kind = family
+            missing = [k for k in JSON_FIELDS[kind] if k not in j]
+            unknown = [k for k in j if k not in JSON_FIELDS[kind]]
+            if missing:
+                c.fail(pid, f"rover-parts.json lacks {', '.join(missing)}")
+                complete = False
+            if unknown:
+                c.fail(pid, f"rover-parts.json has unknown fields {', '.join(unknown)}")
+
+        # Family numbers and masses: page against dims.json, the XML and rover-parts.json.
+        if complete:
+            try:
+                check_family(c, pid, family, row, d, j, part, mirrored, page_text)
+                check_masses(c, pid, name, family, row, d, j, part, mirrored, page_text, xparts,
+                             part_bounds(xsub, name, glb) if glb.exists() else None)
+            except (KeyError, IndexError, ValueError, TypeError, AttributeError) as e:
+                c.fail(pid, f"cannot check its numbers: {type(e).__name__} {e}")
 
         print(("ok      " if len(c.problems) == before else "PROBLEM ") + pid)
     return c
@@ -462,6 +527,9 @@ def check_family(c, pid, family, row, d, j, part, mirrored, page_text):
         c.same(pid, "json steerRate", j["steerRate"], math.radians(steer_rate))
         c.same(pid, "json mass", j["mass"], num(row["Mass"]))
         c.same(pid, "json hubConnector", j["hubConnector"], "Hub")
+        c.same(pid, "json steerPivot (the Upright pivot)", j["steerPivot"],
+               [s["pivot"] for s in d["subparts"] if s["name"] == "Upright"][0])
+        c.same(pid, "json steerAxis", j["steerAxis"], [1, 0, 0])
     elif family == "rocker":
         py = num(row["Pivot Y"])
         front, bogie = nums(row["Front (X, Z)"]), nums(row["Bogie pivot (X, Z)"])
@@ -488,8 +556,20 @@ def check_family(c, pid, family, row, d, j, part, mirrored, page_text):
         c.same(pid, "json bogiePivot", j["bogiePivot"], mirror(sub["Bogie"], mirrored))
         for key, want in hubs.items():
             c.same(pid, f"json {key[0].lower() + key[1:]}", j[key[0].lower() + key[1:]], mirror(want, mirrored))
-        c.same(pid, "json steerFront", j["steerFront"], mirror(sub["SteerFront"], mirrored))
-        c.same(pid, "json steerRear", j["steerRear"], mirror(sub["SteerRear"], mirrored))
+        c.same(pid, "json steerPivotFront", j["steerPivotFront"], mirror(sub["SteerFront"], mirrored))
+        c.same(pid, "json steerPivotRear", j["steerPivotRear"], mirror(sub["SteerRear"], mirrored))
+        prose = sections(page_text)[FAMILY_SECTION["rocker"]][0]
+        steer = re.search(r"up to (\d+(?:\.\d+)?) degrees in", prose)
+        rate = re.search(r"(\d+(?:\.\d+)?) degrees/s", prose)
+        size = j["size"]
+        com = re.search(r"([\d.]+) m for M, ([\d.]+) m for S", prose)
+        if not (steer and rate and com):
+            c.fail(pid, "parts.md no longer says the rocker-bogies' steering angle, rate or best centre of mass")
+        else:
+            c.same(pid, "json steerMax", j["steerMax"], math.radians(float(steer.group(1))))
+            c.same(pid, "json steerRate", j["steerRate"], math.radians(float(rate.group(1))))
+            c.same(pid, "json centreOfMassBehindPivot", j["centreOfMassBehindPivot"],
+                   float(com.group(1) if size == "M" else com.group(2)))
         c.same(pid, "json steerAxis", j["steerAxis"], [1, 0, 0])
         c.same(pid, "json rockerLimit", j["rockerLimit"], math.radians(lim_rocker))
         c.same(pid, "json bogieLimit", j["bogieLimit"], math.radians(lim_bogie))
@@ -497,7 +577,86 @@ def check_family(c, pid, family, row, d, j, part, mirrored, page_text):
         c.same(pid, "json massBogie", j["massBogie"], m_bogie)
         c.same(pid, "json massBase", j["massBase"], m_base)
         c.same(pid, "json wheelbase", j["wheelbase"], front[1] - rear[1], eps=0.01)
-        c.same(pid, "json centreOfMassBehindPivot", j["centreOfMassBehindPivot"], 0.12 * j["wheelbase"], eps=0.1)
+        c.same(pid, "json size", j["size"], "S" if "BogieS" in pid else "M")
+
+
+def part_bounds(xsub, name, glb):
+    """(min, max) over every sub-part's mesh placed at its pivot, or None."""
+    meshes = glb_bounds(glb)
+    lo, hi = [math.inf] * 3, [-math.inf] * 3
+    for key, _ref, pivot in xsub:
+        b = meshes.get(f"{name}_{key}")
+        if b is None or math.inf in b[0]:
+            continue
+        lo = [min(a, p + v) for a, p, v in zip(lo, pivot, b[0])]
+        hi = [max(a, p + v) for a, p, v in zip(hi, pivot, b[1])]
+    return None if math.inf in lo else (lo, hi)
+
+
+def xml_masses(part):
+    """[(kg, location, (Ixx, Iyy, Izz) per kg)] in the XML's order."""
+    out = []
+    for m in part.iter("CustomMass"):
+        i = m.find("MassSpecificInertia")
+        out.append((float(m.find("Mass").get("Kg")), floats(m.find("LocationAsmb")),
+                    [float(i.get(k, 0)) for k in ("Ixx", "Iyy", "Izz")] if i is not None else [0, 0, 0]))
+    return out
+
+
+def corner_pieces_row(page_text, name):
+    for _title, (_prose, rows) in sections(page_text).items():
+        for row in rows:
+            if "Moving" in row and "Upright" in row and names_in(row["Name"]) == [name]:
+                return row
+    return None
+
+
+def check_masses(c, pid, name, family, row, d, j, part, mirrored, page_text, xparts, bounds):
+    masses = xml_masses(part)
+    for n, (kg, loc, inertia) in enumerate(masses):
+        if kg <= 0 or any(v <= 0 for v in inertia):
+            c.fail(pid, f"mass {n}: {kg} kg with inertia {fmt(inertia)}; both must be above zero")
+        if bounds is not None:
+            lo, hi = bounds
+            if any(v < a - BOUNDS_SLACK or v > b + BOUNDS_SLACK for v, a, b in zip(loc, lo, hi)):
+                c.fail(pid, f"mass {n} at {fmt(loc)} lies outside the part, {fmt(lo)} to {fmt(hi)}")
+    kgs = [m[0] for m in masses]
+    if family == "wheel":
+        c.same(pid, "masses", len(masses), 1)
+        c.same(pid, "wheel mass place", masses[0][1], [0, j["centreY"], 0])
+        c.same(pid, "wheel Iyy x mass (spin inertia)", masses[0][2][1] * masses[0][0], j["spinInertia"], eps=5e-3)
+    elif family == "motor":
+        c.same(pid, "masses", len(masses), 1)
+        c.same(pid, "motor mass place", masses[0][1], [0, j["length"] / 2, 0])
+    elif family == "rocker":
+        base, rocker, bogie = nums(row["Mass (rocker + bogie + base)"])[2], *nums(row["Mass (rocker + bogie + base)"])[:2]
+        c.same(pid, "masses (base, rocker, bogie)", kgs, [base, rocker, bogie])
+        if len(masses) == 3:
+            c.same(pid, "rocker mass place", masses[1][1], j["massCentreRocker"])
+            c.same(pid, "bogie mass place", masses[2][1], j["massCentreBogie"])
+        partner = xparts.get(pid.replace("Left", "Right") if mirrored else pid.replace("Right", "Left"))
+        if partner is not None:
+            other = xml_masses(partner)
+            if len(other) != len(masses) or any(
+                    abs(a[0] - b[0]) > EPS or any(abs(x - y) > EPS for x, y in zip(a[1], mirror(b[1], True)))
+                    or any(abs(x - y) > EPS for x, y in zip(a[2], b[2])) for a, b in zip(masses, other)):
+                c.fail(pid, "masses are not the other hand's mirrored")
+    elif family == "corner":
+        pieces = corner_pieces_row(page_text, name)
+        if pieces is None:
+            c.fail(pid, "no row in parts.md's corner pieces table")
+            return
+        kg = {k: num(v) for k, v in pieces.items() if k != "Name"}
+        moving = (kg["UpperArm"] + kg["LowerArm"]) / 2 + kg["Upright"] + kg["SpringLower"]
+        total = sum(v for k, v in kg.items() if k != "Moving")
+        c.same(pid, "pieces add up to the mass", total, num(row["Mass"]))
+        c.same(pid, "Moving column (arms half, upright and lower damper whole)", kg["Moving"], moving)
+        c.same(pid, "masses (fixed, moving)", kgs, [total - moving, moving])
+        c.same(pid, "json massMoving", j["massMoving"], moving)
+        if len(masses) == 2:
+            c.same(pid, "moving mass place", masses[1][1], j["massCentreMoving"])
+    else:
+        c.same(pid, "masses", len(masses), 1)
 
 
 def derived_wheel_row(page_text, name):

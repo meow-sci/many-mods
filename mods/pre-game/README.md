@@ -4,7 +4,9 @@ What Kitten Space Agency still lacks to be played through as a game: missions, g
 them, the things those need. The first of them is **rovers**: wheels, soil, suspension and motors to drive on other
 worlds. Mod id `pre-game`; releases are tagged `pre-game-1.N.0`. Requires StarMap 0.5 or later.
 
-Not playable yet: this version only starts its systems. Rovers come next.
+Not playable yet: the rover parts are in the editor's Rovers category (wheels, hub motors, suspensions, rover cores,
+batteries, bodies and a camera mast) and go on any body, a fuel tank, a panel or a strut as well as our own. They carry
+their mass, power and control; driving comes next.
 
 ## Time compression
 

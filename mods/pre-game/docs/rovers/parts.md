@@ -28,7 +28,8 @@ status: draft
 * The game seats a held part on another part in two ways, and one connector cannot do both: a `ToSurface` connector sits on
   any face of a part that takes surface mounts (stock tanks, panels, struts, capsules, our chassis) and never on a node; a plain
   connector joins nodes and never sits on a face. So parts that should go both ways carry both: wheels and motors a
-  `Surface` connector beside their stack one, suspensions a `Node` beside `Mount`, all at the same place and facing.
+  `Surface` connector beside their stack one; suspensions, cores, batteries and the mast a `Node` beside their surface
+  connector, listed last, all at the same place and facing.
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
   cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
 * Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
@@ -74,7 +75,8 @@ Derived numbers, in `rover-parts.json` beside the ones above:
 
 # Cores
 
-Origin at the mounting face, connector `Mount` there (facing -X, `ToSurface`), connector `Top`. One sub-part `Body`, no moving
+Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `Node` (the same, for a strut end or a chassis
+node, listed last) there, connector `Top`. One sub-part `Body`, no moving
 sub-part. A core is not a craft's root: the game takes no part with a surface connector as the root (`IsAllowedAsRootPart`), so a
 craft starts from a chassis or any stock part and the core goes on it. Each holds `Control` (works without crew, like a probe core),
 `Avionics`, a small `Antenna` (`Link`: 1 000 km and 5 W relaying for the tiny one, 100 000 km and 10 W for the other; under the
@@ -88,7 +90,8 @@ game's default comms rules an uncrewed craft with no link keeps only attitude co
 
 # Batteries
 
-Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `Top`. One sub-part `Body`; the energy is a
+Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`), `Top` and `Node` (as `Mount`, for nodes; listed
+last). One sub-part `Body`; the energy is a
 `Battery` named `Cells`. Stock batteries hold a few kJ, seconds of driving.
 
 | Name | Shown as | Size X x Y x Z | Mass | Energy |
@@ -119,6 +122,10 @@ They fit flat and round surfaces and structural connectors of any part. A motor,
 suspension, only the wheel's own give. Origin on the mounting face, connectors `Mount` (facing the chassis, `ToSurface`) and `Node`
 (the same place and facing, for structural connectors) there, listed last. Hub connectors face outboard.
 
+Steering, for both kinds: the hub and the wheel on it turn about an axis along X (`steerAxis` in `rover-parts.json`) through a
+steering pivot: a corner's kingpin, the upright's pivot (`steerPivot`); for a rocker-bogie's front and rear forks, the wheel
+centre (`steerPivotFront`, `steerPivotRear`; the forks' sub-part pivots lie on that line).
+
 ## Corner suspensions (springs and dampers, steerable)
 
 One coordinate: the swing of a virtual arm about the Z axis through `Pivot`; the upright stays upright. Connector `Hub`.
@@ -129,6 +136,17 @@ Sub-parts in order: `Base` (bracket, fixed), `UpperArm`, `LowerArm` (hinged on t
 |---|---|---|---|---|---|---|---|---|---|
 | `CornerL` | Wishbone Corner L | LRV: upper and lower arms, torsion bars, one damper | -0.16, 0.42 | 0.00, -0.25 | 0.13 / 0.15 | 2 000 to 16 000 | 0.30 / 0.50 | 11 | 32 degrees, 60 degrees/s |
 | `CornerXL` | Long-Travel Corner XL | desert race truck and HERC rovers: long arms, coil-over with reservoir | -0.28, 0.62 | -0.06, -0.12 | 0.28 / 0.28 | 4 000 to 60 000 | 0.35 / 0.60 | 34 | 30 degrees, 90 degrees/s |
+
+Each corner carries two masses, in this order in the XML: the fixed pieces and what moves with the wheel (`massMoving`,
+`massCentreMoving`). The arms count half each way (one end on the bracket, one on the upright), the upright and the lower
+damper whole; the bracket, upper damper, coil and tie rod are fixed. Each piece's mass sits at its middle between the
+joint points of `art/dims.json` (the upright at the middle of its ball joints and the hub, each damper half a quarter of
+the way along the spring line).
+
+| Name | Base | UpperArm | LowerArm | Upright | SpringUpper | SpringLower | Coil | TieRod | Moving |
+|---|---|---|---|---|---|---|---|---|---|
+| `CornerL` | 2.6 | 1.4 | 2.0 | 3.4 | 0.6 | 0.4 | 0.4 | 0.2 | 5.5 |
+| `CornerXL` | 7.0 | 4.0 | 6.0 | 12.0 | 1.5 | 2.0 | 1.0 | 0.5 | 19 |
 
 The spring is set to the load: rate and preload such that at the craft's weight where it stands the arm rests at the drawn
 position, within the range. Ride height moves it by up to a third of the travel.
@@ -149,6 +167,10 @@ Proportions are those measured on Curiosity and Perseverance (wheelbase 2.26 m; 
 the weight best with the craft's centre of mass 0.12 wheelbases behind the rocker pivot: 0.27 m for M, 0.15 m for S. The setup panel says how
 far off it is.
 
+Three masses, in this order in the XML: base (pivot housing, fixed), rocker, bogie. The rocker's sits at the middle of its pivot,
+the front hub and the bogie pivot, the bogie's at the middle of its pivot and its two hubs, both at the beams' height
+(`massCentreRocker`, `massCentreBogie`; mirrored on the left).
+
 # Chassis
 
 Optional bodies: structure only, no battery, no control. Origin at the middle of the body. One sub-part `Body`. Connectors `Top` (+X),
@@ -166,7 +188,7 @@ Optional bodies: structure only, no battery, no control. Origin at the middle of
 
 | Name | Shown as | Size | Mass | Notes |
 |---|---|---|---|---|
-| `Mast` | Camera Mast | 1.05 high | 8 | sub-parts `Base` (the tube) and `Head` (stereo camera head, turns about X); connector `Bottom` (facing -X, `ToSurface`), surface mount |
+| `Mast` | Camera Mast | 1.05 high | 8 | sub-parts `Base` (the tube) and `Head` (stereo camera head, turns about X); connector `Bottom` (facing -X, `ToSurface`), surface mount, and `Node` as `Bottom` for nodes |
 
 # Ready-made rovers
 

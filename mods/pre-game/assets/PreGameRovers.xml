@@ -792,7 +792,8 @@
   </Part>
 
   <!-- Corner suspensions. Mount sits on any surface (stock tanks, panels, struts, our bodies); Node stacks on a
-       structural connector instead. Turned by 180 degrees about X they serve the other side. -->
+       structural connector instead. Turned by 180 degrees about X they serve the other side. Two masses: the fixed
+       pieces, and what moves with the wheel (parts.md, "Corner suspensions"). -->
 
   <MeshAtlas Id="PreGame_Rover_CornerL_Atlas" Path="Meshes/CornerL.glb" />
   <MeshAtlas Id="PreGame_Rover_CornerL_CollisionAtlas" Path="Meshes/CornerL_Collision.glb" HostOnly="true" />
@@ -937,11 +938,17 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- bracket, arms and upright as a box from the mount to the hub -->
+      <!-- fixed: bracket, upper damper, coil, tie rod and the inner half of each arm -->
       <CustomMass>
-        <LocationAsmb X="-0.08" Y="0.21" Z="0" />
-        <Mass Kg="11" />
-        <MassSpecificInertia Ixx="0.02123" Iyy="0.01733" Izz="0.02550" />
+        <LocationAsmb X="-0.054055" Y="0.113545" Z="0.024" />
+        <Mass Kg="5.5" />
+        <MassSpecificInertia Ixx="0.00703" Iyy="0.00905" Izz="0.01380" />
+      </CustomMass>
+      <!-- moving with the wheel: upright, lower damper and the outer half of each arm -->
+      <CustomMass>
+        <LocationAsmb X="-0.135415" Y="0.305303" Z="0" />
+        <Mass Kg="5.5" />
+        <MassSpecificInertia Ixx="0.00660" Iyy="0.00551" Izz="0.01161" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -1089,11 +1096,17 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- bracket, arms and upright as a box from the mount to the hub -->
+      <!-- fixed: bracket, upper damper, coil, tie rod and the inner half of each arm -->
       <CustomMass>
-        <LocationAsmb X="-0.14" Y="0.31" Z="0" />
-        <Mass Kg="34" />
-        <MassSpecificInertia Ixx="0.03857" Iyy="0.02573" Izz="0.05123" />
+        <LocationAsmb X="-0.0328" Y="0.174" Z="0.029333" />
+        <Mass Kg="15" />
+        <MassSpecificInertia Ixx="0.01514" Iyy="0.01591" Izz="0.02777" />
+      </CustomMass>
+      <!-- moving with the wheel: upright, lower damper and the outer half of each arm -->
+      <CustomMass>
+        <LocationAsmb X="-0.177079" Y="0.464737" Z="0" />
+        <Mass Kg="19" />
+        <MassSpecificInertia Ixx="0.01396" Iyy="0.00562" Izz="0.01909" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -1657,8 +1670,9 @@
     </InertMasses>
   </Part>
 
-  <!-- Rover cores: make a craft a rover, mark forward (+Z) and up (+X), and give control like a probe core. Mount is a
-       surface connector, so the game does not take a core as the root part. -->
+  <!-- Rover cores: make a craft a rover, mark forward (+Z) and up (+X), and give control like a probe core. Mount sits on any
+       surface; Node joins a node (a strut end, a chassis). Mount is a surface connector, so the game does not take a
+       core as the root part. -->
 
   <MeshAtlas Id="PreGame_Rover_CoreS_Atlas" Path="Meshes/CoreS.glb" />
   <MeshAtlas Id="PreGame_Rover_CoreS_CollisionAtlas" Path="Meshes/CoreS_Collision.glb" HostOnly="true" />
@@ -1699,6 +1713,13 @@
       <Connector Key="Top">
         <Transform>
           <Position X="0.07" Y="0" Z="0" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
           <Scale X="0.12" Y="0.12" Z="0.12" />
         </Transform>
       </Connector>
@@ -1772,6 +1793,13 @@
           <Scale X="0.28" Y="0.28" Z="0.28" />
         </Transform>
       </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.28" Y="0.28" Z="0.28" />
+        </Transform>
+      </Connector>
     </Connectors>
     <InertMasses>
       <!-- a solid box -->
@@ -1800,7 +1828,7 @@
     </Components>
   </Part>
 
-  <!-- Rover batteries: Mount on any surface, Top takes another part. -->
+  <!-- Rover batteries: Mount on any surface or Node on a node; Top takes another part. -->
 
   <MeshAtlas Id="PreGame_Rover_BatteryS_Atlas" Path="Meshes/BatteryS.glb" />
   <MeshAtlas Id="PreGame_Rover_BatteryS_CollisionAtlas" Path="Meshes/BatteryS_Collision.glb" HostOnly="true" />
@@ -1841,6 +1869,13 @@
       <Connector Key="Top">
         <Transform>
           <Position X="0.08" Y="0" Z="0" />
+          <Scale X="0.14" Y="0.14" Z="0.14" />
+        </Transform>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
           <Scale X="0.14" Y="0.14" Z="0.14" />
         </Transform>
       </Connector>
@@ -1902,6 +1937,13 @@
           <Scale X="0.3" Y="0.3" Z="0.3" />
         </Transform>
       </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.3" Y="0.3" Z="0.3" />
+        </Transform>
+      </Connector>
     </Connectors>
     <InertMasses>
       <!-- a solid box -->
@@ -1957,6 +1999,13 @@
       <Connector Key="Top">
         <Transform>
           <Position X="0.24" Y="0" Z="0" />
+          <Scale X="0.45" Y="0.45" Z="0.45" />
+        </Transform>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
           <Scale X="0.45" Y="0.45" Z="0.45" />
         </Transform>
       </Connector>
@@ -2037,7 +2086,7 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- a solid box of the body (the hoop left out) -->
+      <!-- a solid box of the body -->
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="18" />
@@ -2104,7 +2153,7 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- a solid box of the body (the hoop left out) -->
+      <!-- a solid box of the body -->
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="165" />
@@ -2171,7 +2220,7 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- a solid box of the body (the hoop left out) -->
+      <!-- a solid box of the body -->
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="76" />
@@ -2241,7 +2290,7 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- a solid box of the body (the hoop left out) -->
+      <!-- a solid box of the body (the roll hoop left out) -->
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="135" />
@@ -2250,7 +2299,7 @@
     </InertMasses>
   </Part>
 
-  <!-- Camera mast: the Head turns about X on top of the tube. -->
+  <!-- Camera mast: Bottom on any surface or Node on a node; the Head turns about X on top of the tube. -->
 
   <MeshAtlas Id="PreGame_Rover_Mast_Atlas" Path="Meshes/Mast.glb" />
   <MeshAtlas Id="PreGame_Rover_Mast_CollisionAtlas" Path="Meshes/Mast_Collision.glb" HostOnly="true" />
@@ -2300,6 +2349,13 @@
           <Scale X="0.14" Y="0.14" Z="0.14" />
         </Transform>
         <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.14" Y="0.14" Z="0.14" />
+        </Transform>
       </Connector>
     </Connectors>
     <InertMasses>

@@ -41,7 +41,7 @@ sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
 | `pg-on-chassis-m` | Rover Body M, CoreM, BatteryM, the mast, both RockerBogieM, 6 MotorM, WheelChevron in front, WheelFineTread behind | 357.0 |
 | `pg-on-chassis-l` | Rover Frame L, CoreM, BatteryL, 4 CornerL, MotorL and WheelMesh | 244.6 |
 | `pg-on-chassis-dune` | Dune Frame, CoreM, 2 BatteryL, 4 CornerXL, MotorXL and WheelSpring | 552.0 |
-| `pg-on-tank` | a stock 1 m tank lying down (96.6 kg dry), CoreM and BatteryM on top, a CornerL on each side, a bare MotorS with WheelScout and a bare WheelScout on its skin | 176.6 |
+| `pg-on-tank` | a stock 1 m tank lying down (96.6 kg dry), CoreM and BatteryM on top, a CornerL with MotorL and WheelMesh on each side, a bare MotorS with WheelScout and a bare WheelScout on its skin | 176.6 |
 | `pg-on-panel` | a stock panel (0 kg in the game), CoreS, BatteryS, 4 MotorS with WheelScout on its edges | 13.3 |
 | `pg-on-strut` | a stock strut cube (0 kg in the game), CoreM, BatteryS, CornerXL with MotorXL and WheelSpring on both sides, a CornerL stacked on its end node with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout | 186.6 |
 
