@@ -10,7 +10,8 @@ Object coordinates are Blender's (part Y, part Z, part X): object Z is up.
 Keys of a surface (all optional): base, alt (second tone), metal, rough, rough_var, finish ('paint', 'anodised',
 'cast', 'brushed', 'foil', 'plastic', 'rubber'), brush (object axis 0..2 the brushing runs along), bare (what edges wear
 to), bare_metal, bare_rough, edge, chips, streaks, dust, film, up_dust, glow (emissive colour), glow_power, stripes
-(hazard band: colour of the second stripe), stripe_pitch, ao, corner_d.
+(hazard band: colour of the second stripe), stripe_pitch, ao, corner_d, low_dust (dust thrown up from the ground,
+fading out between object heights low_z).
 """
 from surfaces import Nodes, linear
 
@@ -19,7 +20,7 @@ AL = '#b9bbbe'             # aluminium where a finish is rubbed through
 
 D = dict(base='#808080', alt=None, metal=0., rough=.5, rough_var=.08, finish='paint', brush=1, bare=AL, bare_metal=1.,
          bare_rough=.3, edge=.4, chips=0., streaks=0., dust=.4, film=.06, up_dust=.25, glow=None, glow_power=1.,
-         stripes=None, stripe_pitch=.025, ao=.04, corner_d=.008, round=.0015)
+         stripes=None, stripe_pitch=.025, ao=.04, corner_d=.008, round=.0015, low_dust=0., low_z=(0., .08))
 
 
 def hard(mat, p):
@@ -88,7 +89,8 @@ def hard(mat, p):
         col = n.mix(n.mul(tint, .5), col, linear(p['alt']))
     if p['stripes']:
         diag = n.add(xyz[0], xyz[1], xyz[2])
-        band = n.ramp(n.new('TexWave', {'Vector': n.vec(diag, 0.), 'Scale': 1. / p['stripe_pitch'], 'Detail': 0.},
+        # Blender's bands repeat every 2 pi / 20 of the scaled coordinate.
+        band = n.ramp(n.new('TexWave', {'Vector': n.vec(diag, 0.), 'Scale': .31416 / p['stripe_pitch'], 'Detail': 0.},
                              wave_type='BANDS', bands_direction='X', wave_profile='SAW').outputs['Fac'], .48, .52)
         col = n.mix(band, col, linear(p['stripes']))
     col = n.mix(edge, col, linear(p['bare']))
@@ -110,6 +112,9 @@ def hard(mat, p):
     faces_up = n.ramp(up, .3, .95)
     dust = n.add(n.mul(n.mul(n.add(crevice, n.mul(corner, 1.2)), n.add(.35, n.mul(lumps, .9))), p['dust']),
                  n.mul(n.mul(faces_up, n.add(.55, n.mul(lumps, .45))), p['up_dust']), n.mul(fine, p['film']), clamp=True)
+    if p['low_dust']:
+        low = n.math('SUBTRACT', 1., n.ramp(xyz[2], *p['low_z']))
+        dust = n.add(dust, n.mul(n.mul(low, n.add(.5, n.mul(lumps, .6))), p['low_dust']), clamp=True)
     dust = n.mul(dust, n.math('SUBTRACT', 1., n.mul(edge, .7)), clamp=True)
     col = n.mix(dust, col, linear(DUST))
     metal = n.mul(metal, n.math('SUBTRACT', 1., dust), clamp=True)

@@ -15,7 +15,9 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blockout  # noqa: E402
@@ -244,6 +246,74 @@ def _arrow(s, outline, x0, x1):
     s.rings(loops)
 
 
+def pack(objects, angle=66, margin=.001, mount=True, shrink=.12):
+    """One atlas for all the objects, texels where they are seen: every face smart-projected, then islands that are
+    buried inside another solid (a lid's seat, a fin's root) or lie on the mounting face shrunk before packing, so the
+    seen faces get their texels."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for o in objects:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        tree = BVHTree.FromBMesh(bm)
+        uv = bm.loops.layers.uv.active
+        bm.faces.ensure_lookup_table()
+        parent = list(range(len(bm.faces)))
+
+        def root(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+
+        for e in bm.edges:
+            if len(e.link_faces) != 2:
+                continue
+            f, g = e.link_faces
+            same = all((l[uv].uv - m[uv].uv).length < 1e-6 for v in e.verts
+                       for l in f.loops if l.vert == v for m in g.loops if m.vert == v)
+            if same:
+                parent[root(f.index)] = root(g.index)
+        hidden = {}
+        for f in bm.faces:
+            c, nrm = f.calc_center_median(), f.normal
+            hit = tree.ray_cast(c + nrm * 1e-5, nrm, .003)
+            buried = hit[0] is not None and hit[1].dot(nrm) > 0          # we are inside another solid
+            on_mount = mount and nrm.z < -.9 and c.z < .002
+            r = root(f.index)
+            a = f.calc_area()
+            tot = hidden.setdefault(r, [0., 0.])
+            tot[0] += a * (buried or on_mount)
+            tot[1] += a
+        islands = {}
+        for f in bm.faces:
+            islands.setdefault(root(f.index), []).append(f)
+        n_small = 0
+        for r, faces in islands.items():
+            if hidden[r][0] > .8 * hidden[r][1]:
+                pts = [l[uv].uv.copy() for f in faces for l in f.loops]
+                cx, cy = sum(q.x for q in pts) / len(pts), sum(q.y for q in pts) / len(pts)
+                for f in faces:
+                    for l in f.loops:
+                        l[uv].uv.x = cx + (l[uv].uv.x - cx) * shrink
+                        l[uv].uv.y = cy + (l[uv].uv.y - cy) * shrink
+                n_small += 1
+        bm.to_mesh(o.data)
+        bm.free()
+        print('PACK', o.name, len(islands), 'islands,', n_small, 'unseen shrunk', flush=True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method='CONCAVE')
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
 def build_all(data):
     """Both cores, one atlas. Returns {name: [objects]}."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -257,7 +327,7 @@ def build_all(data):
         slots.attach(obj)
         print('BUILT', obj.name, sum(len(f.vertices) - 2 for f in obj.data.polygons), 'tris', flush=True)
         made[name] = obj
-    geo.pack_uv(list(made.values()), angle=50, margin=.004)
+    pack(list(made.values()))
     vm_mat = geo.material(spec.material_name('Cores'))
     for name in made:
         p = data['parts'][name]
