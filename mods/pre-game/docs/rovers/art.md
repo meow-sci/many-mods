@@ -28,7 +28,7 @@ Look at `mods/the-dish/art` first: export, hull and bake rules there already sat
 * Sub-part origin is the pivot; transforms applied; axes as in [parts.md](parts.md); glTF's axis turn undone by the exporter.
 * Bakes never carry occlusion across a moving joint.
 * Budgets (triangles): small wheel 12k, medium 25k, mesh wheel 60k, spring wheel 60k, motor 6k, corner 20k, rocker-bogie 25k,
-  chassis 30k, mast 10k. Picking meshes under 400.
+  chassis 30k, mast 10k, cores and batteries 6k. Picking meshes under 400.
 * Textures per set: diffuse (sRGB), normal, ORM (occlusion, roughness, metal). 2048 for wheels and chassis, 1024 for the rest;
   texel density at least 8 px/cm on parts a player stands beside.
 
@@ -40,6 +40,8 @@ Look at `mods/the-dish/art` first: export, hull and bake rules there already sat
 | `RockerBogieS`, `RockerBogieM` | left and right share |
 | `ChassisS`, `ChassisM`, `ChassisL`, `ChassisDune` | one each |
 | `Mast` | the mast |
+| `Cores` | both cores, with the arrow and "FWD" mark |
+| `Batteries` | all three |
 
 # Making it look real
 

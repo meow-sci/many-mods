@@ -12,7 +12,14 @@ status: draft
 * Metres, kilograms, radians. Part axes: **+X up, +Y away from the rover's middle (outboard), +Z forward.** Left-hand
   parts are mirrored: outboard is -Y. Chassis: +Y right.
 * A craft is built with +X up, as the game stands craft on the ground and pads.
-* Forward when driving: the controlling part's +X if it lies within 45 degrees of level, else the first chassis's +Z.
+* **A rover is built from parts, on any body.** Suspensions, motors, wheels, batteries and the core attach to anything: our
+  chassis, stock tanks, panels, struts, another mod's parts. Nothing in the simulation asks what the body is; it takes mass
+  and inertia from the game and the wheels' places from the craft. Our chassis are plain structure with no special role.
+* **The rover core makes a craft a rover**: it sets forward (+Z) and up (+X), drives the motors and steering, and gives control. Both
+  directions are marked on it. The way the body, a tank or the stack axis points does not matter. With several cores the one picked in
+  the window counts, else the first in the part list.
+* Without a core, wheels and suspensions still carry, bounce and roll freely; they cannot be driven, steered or braked, and the window
+  says that a core is missing.
 * The editor copies parts by turning them about the stack axis; it cannot mirror. So corner suspensions, motors and wheels
   look right turned by 180 degrees (same front and back), and rocker-bogies come as Left and Right.
 * Everything that moves is a sub-part whose origin is its pivot. Each sub-part draws one model with one material (the
@@ -42,6 +49,27 @@ inside the wheel). Sub-part 0 `Wheel` turns about +Y at the centre; a second one
 | `WheelMesh` | Mesh Wheel (0.82 m) | Lunar Roving Vehicle: woven zinc-coated wire, titanium chevron treads over half of it, spun aluminium hub, titanium inner stop | 0.818 | 0.23 | -0.02 | 5.4 | 14 000 (then 90 000 past 0.076 m, the inner stop) | 64 x 0.002 | 0.60 | `Inner` (hub and stop) |
 | `WheelSpring` | Spring Wheel (0.9 m) | superelastic nickel-titanium spring tyre | 0.90 | 0.32 | -0.03 | 15 | 45 000 (then 250 000 past 0.11 m) | 72 x 0.003 | 0.80 | `Inner` (rim) |
 
+# Cores
+
+Origin at the mounting face, connector `Mount` there (facing -X, `ToSurface`), connector `Top`. One part each, no moving sub-part. Can be
+a craft's root. Each holds `Control` (works without crew, like a probe core), `Avionics`, a small battery to keep itself awake, and a
+standing draw. An arrow in relief, a "FWD" mark and a lit nose show the way.
+
+| Name | Shown as | Size X x Y x Z | Mass | Battery | Draw | For |
+|---|---|---|---|---|---|---|
+| `CoreS` | Rover Core Tiny | 0.07 x 0.12 x 0.16 | 1.5 | 0.1 MJ | 4 W | small robots |
+| `CoreM` | Rover Core | 0.14 x 0.28 x 0.36 | 9 | 0.5 MJ | 20 W | everything larger, crewed ones too |
+
+# Batteries
+
+Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `Top`. Stock batteries hold a few kJ, seconds of driving.
+
+| Name | Shown as | Size X x Y x Z | Mass | Energy |
+|---|---|---|---|---|
+| `BatteryS` | Rover Battery S | 0.08 x 0.14 x 0.20 | 3 | 1.6 MJ |
+| `BatteryM` | Rover Battery M | 0.16 x 0.30 x 0.40 | 17 | 9 MJ |
+| `BatteryL` | Rover Battery L | 0.24 x 0.45 x 0.60 | 58 | 31 MJ |
+
 # Hub motors
 
 Origin on the inner face. Connectors `Inner` (at 0, facing -Y) and `Outer` (at `Length`, facing +Y). Sub-parts
@@ -58,7 +86,8 @@ A wheel without a motor rolls freely and has no brake.
 
 # Suspensions
 
-Origin on the mounting face, connector `Mount` there (facing the chassis, `ToSurface`). Hub connectors face outboard.
+They fit flat and round surfaces and structural connectors of any part. A motor, or a bare wheel, can also sit straight on a body: no
+suspension, only the wheel's own give. Origin on the mounting face, connector `Mount` there (facing the chassis, `ToSurface`). Hub connectors face outboard.
 
 ## Corner suspensions (springs and dampers, steerable)
 
@@ -74,9 +103,10 @@ Sub-parts in order: `Base` (bracket, fixed), `UpperArm`, `LowerArm` (hinged on t
 The spring is set to the load: rate and preload such that at the craft's weight where it stands the arm rests at the drawn
 position, within the range. Ride height moves it by up to a third of the travel.
 
-## Rocker-bogies (no springs; the pair shares a differential through the chassis)
+## Rocker-bogies (no springs; a left and a right one on the same craft share a differential)
 
-Connectors `HubFront`, `HubMiddle`, `HubRear`. The front and rear wheels steer (up to 90 degrees in, for turning on the
+Partners are the left and right one of the same size whose pivots mirror each other best across the core's middle plane (within
+0.25 m along and up), on whatever parts they hang. Connectors `HubFront`, `HubMiddle`, `HubRear`. The front and rear wheels steer (up to 90 degrees in, for turning on the
 spot), 45 degrees/s. Sub-parts in order: `Base` (pivot housing), `Rocker` (pivot at the origin's `PivotY`), `Bogie`, `SteerFront`,
 `SteerRear` (forks, turn about X above their wheel). Wheel centres lie `Hub X` below the rocker pivot.
 
@@ -87,14 +117,14 @@ spot), 45 degrees/s. Sub-parts in order: `Base` (pivot housing), `Rocker` (pivot
 
 # Chassis
 
-Origin at the middle of the body. Connectors `Top` (+X), `Bottom` (-X), `Front` (+Z), `Rear` (-Z). Sides are flat for surface mounting.
+Optional bodies: structure only, no battery, no control. Origin at the middle of the body. Connectors `Top` (+X), `Bottom` (-X), `Front` (+Z), `Rear` (-Z). Sides are flat for surface mounting.
 
-| Name | Shown as | Size X x Y x Z | Mass | Battery | Notes |
-|---|---|---|---|---|---|
-| `ChassisS` | Rover Body S | 0.20 x 0.46 x 0.70 | 24 | 1.6 MJ | gold foil box under a composite deck with bolt grid; holds the small probe core |
-| `ChassisM` | Rover Body M | 0.42 x 1.10 x 1.80 | 190 | 9 MJ | white-painted electronics box, deck with harnesses, handles, vents; differential bar on the deck |
-| `ChassisL` | Rover Frame L | 0.16 x 1.00 x 3.10 | 134 | 31 MJ | aluminium tube frame, beaded floor panels, battery bay with thermal blanket in front, foot rests |
-| `ChassisDune` | Dune Frame | 0.35 x 1.20 x 3.40, roll hoop to 1.35 | 250 | 60 MJ | welded tube space frame, floor for two seats, skid plate, roll hoop, lamp bar |
+| Name | Shown as | Size X x Y x Z | Mass | Notes |
+|---|---|---|---|---|
+| `ChassisS` | Rover Body S | 0.20 x 0.46 x 0.70 | 18 | gold foil box under a composite deck with bolt grid |
+| `ChassisM` | Rover Body M | 0.42 x 1.10 x 1.80 | 165 | white-painted electronics box, deck with harnesses, handles, vents; differential bar on the deck |
+| `ChassisL` | Rover Frame L | 0.16 x 1.00 x 3.10 | 76 | aluminium tube frame, beaded floor panels, open bay for batteries in front, foot rests |
+| `ChassisDune` | Dune Frame | 0.35 x 1.20 x 3.40, roll hoop to 1.35 | 135 | welded tube space frame, floor for two seats, skid plate, roll hoop, lamp bar |
 
 # Extras
 
@@ -104,14 +134,17 @@ Origin at the middle of the body. Connectors `Top` (+X), `Bottom` (-X), `Front` 
 
 # Ready-made rovers
 
-Shipped as designs, loadable from the rover window in the editor, and the test vehicles of the scenarios.
+Examples built from the parts above, loadable from the rover window in the editor, and the test vehicles of the scenarios. Each can be
+taken apart and changed like any craft.
 
 | Design | Build | Mass about |
 |---|---|---|
-| `Scout` (small, robotic) | `ChassisS`, small probe core, 2 rocker-bogies S, 6 `MotorS`, 6 `WheelScout`, 2 small solar panels | 90 kg |
-| `Surveyor` (medium, robotic) | `ChassisM`, small probe core, 2 rocker-bogies M, 6 `MotorM`, 6 `WheelFineTread`, mast, 4 solar panels | 430 kg |
-| `Hauler` (large, robotic) | `ChassisL`, small probe core, 6 `CornerL`, 6 `MotorL`, 6 `WheelMesh` | 330 kg |
-| `Moon Buggy` (large, two kittens) | `ChassisL`, 2 External Seats, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 260 kg and crew |
-| `Dune Runner` (large, fast, two kittens) | `ChassisDune`, 2 External Seats, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
+| `Scout` (small, robotic) | `ChassisS`, `CoreS`, `BatteryS`, 2 rocker-bogies S, 6 `MotorS`, 6 `WheelScout`, 2 small solar panels | 90 kg |
+| `Surveyor` (medium, robotic) | `ChassisM`, `CoreM`, `BatteryM`, 2 rocker-bogies M, 6 `MotorM`, 6 `WheelFineTread`, mast, 4 solar panels | 430 kg |
+| `Hauler` (large, robotic) | `ChassisL`, `CoreM`, `BatteryL`, 6 `CornerL`, 6 `MotorL`, 6 `WheelMesh` | 330 kg |
+| `Moon Buggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, 2 External Seats, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 260 kg and crew |
+| `Dune Runner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, 2 External Seats, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
+| `Tank Crawler` (custom body) | a stock fuel tank lying down, stock struts and panels, `CoreM`, `BatteryM`, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours | as built |
+| `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
 The crewed ones need the Wing Walker mod for its seats; without it the window says so and they are not offered.

@@ -54,6 +54,8 @@ a spec page disagree, the page wins.
 - Two rovers in one physics bubble, touching each other's wheels: both stay solved, equal and opposite impulses. (Task 7)
 - A rover carried to orbit on a rocket, switched on: full time compression, no solver cost. (Task 8)
 - A save made while driving is loaded: the rover neither jumps nor sinks. (Task 10)
+- A rover on a body of stock parts, lying at any angle, core turned against the stack axis: drives forward where the core points.
+  (Tasks 5, 7)
 - A craft with one wheel, three wheels, or wheels pointing the wrong way: behaves as physics says, no division by zero, the
   window says what is odd. (Tasks 4, 10)
 
@@ -258,15 +260,19 @@ float SpeedLimit, float PowerShare, DriveAids Aids)`, all in [-1, 1] except limi
 public sealed record MotorSpec(string Id, float StallTorque, float PeakPower, float NoLoadSpeed, float Efficiency, float BrakeTorque, float CopperLoss);
 public sealed class PartCatalogue
 { public static PartCatalogue Load(Stream json); public WheelSpec? Wheel(string partId); public MotorSpec? Motor(string partId);
-  public SuspensionSpec? Suspension(string partId); public ChassisSpec? Chassis(string partId); }
+  public SuspensionSpec? Suspension(string partId); public bool IsCore(string partId); }
 public static class RigBuilder                        // used by the lab and by the game
 { public static RoverRig Build(IReadOnlyList<PlacedPart> parts, float totalMass, Matrix4x4 totalInertia, Vector3 centreOfMass,
     float gravity, List<string> warnings); }
 public readonly record struct PlacedPart(int Index, int Parent, string ParentConnector, string PartId, Vector3 Position, Quaternion Orientation);
 ```
 
-  `RigBuilder` finds chains chassis, suspension, motor, wheel; pairs a left and a right rocker-bogie on the same chassis into one
-  differential; sets corner springs from the load each corner carries at `gravity`; rover axes from the chassis.
+  `RigBuilder` finds chains of suspension, motor, wheel hanging on **any** part (a part not in the catalogue has an empty `PartId`), motors and
+  wheels straight on a body included; takes the rover axes from the core, and from the suspensions' own axes when there is none (then nothing
+  drives); pairs rocker-bogies as parts.md says; sets corner springs from the load each corner carries at `gravity`.
+- [ ] Body independence tests: `Same_wheels_on_a_foreign_body_give_the_same_rig`; `Forward_follows_the_core_at_any_angle` (body turned by 90 degrees about
+  each axis, core kept); `Suspension_tilted_on_a_round_tank_still_works`; `No_core_rolls_but_does_not_drive`; `Second_core_can_be_chosen`;
+  `Rocker_bogies_on_different_parts_still_pair`.
 - [ ] Tests: motor at stall, no load and power limit; steering angles for a four, six and rocker-bogie layout against the Ackermann formula;
   turn on the spot turns in place (centre moves under 0.3 m in one turn); traction limit holds slip under 0.4 on `luna`; steering limit
   keeps the Moon Buggy from tipping at full speed; braking from 5 m/s; holding a 15 degree slope; every ready-made rover of
@@ -286,7 +292,7 @@ Modify `PreGame.csproj`, `mod.toml`.
   `PowerConsumer`, picking meshes, thumbnails.
 - [ ] `check-parts.py`: ids, sub-part order, connectors, pivots, masses and mesh names agree between parts.md, the XML, the JSON and the GLBs;
   runs in CI. See it fail on a changed pivot, then pass.
-- [ ] In the game: every part loads, shows an icon, attaches as intended; `parts.json` scenario passes.
+- [ ] In the game: every part loads, shows an icon, attaches as intended to our chassis and to a stock tank, panel and strut; `parts.json` scenario passes.
 - [ ] Commit `feat(pre-game): rover wheels, motors, suspensions and bodies as parts`.
 
 ### Task 7: Rovers roll in the game
@@ -307,7 +313,7 @@ internal sealed class RoverRegistry { public ReadOnlySpan<RoverInstance> Rovers 
 - [ ] Implement integration.md "Hooks" (first three rows), "Threads and data" and "One step". Boulder hits: in the postfix call
   `ClutterStatics.ReportHit(0, ...)` and then `ClutterStatics.ApplyPendingHits(sim)`, because the pass start clears earlier reports. Skip rovers that are not near ground before any other work.
 - [ ] Scenarios with expectations: the Surveyor stands on the pad and on open Moon ground with six loads within 25 % of even, sinkage within
-  the physics page's range, no drift over 20 s; rolls 50 m; climbs a boulder; two rovers side by side; a wheel removed while rolling.
+  the physics page's range, no drift over 20 s; rolls 50 m; climbs a boulder; the `Tank Crawler` and the `Plank` do the same on their stock bodies; two rovers side by side; a wheel removed while rolling.
 - [ ] Compare the height grid with the visible ground in pictures (wheels neither float nor sink more than 3 cm beyond the
   reported sinkage); settle the spacing and write it into integration.md.
 - [ ] `rover.state` step time at most 120 microseconds for the Surveyor in the game.
@@ -396,9 +402,9 @@ internal sealed class RoverRegistry { public ReadOnlySpan<RoverInstance> Rovers 
 
 - [ ] `RockerBogieS`, `RockerBogieM` left and right, `Mast`; posed at the limits. Commit per family.
 
-### Task 24: Chassis
+### Task 24: Cores, batteries and chassis
 
-- [ ] `ChassisS`, `ChassisM`, `ChassisL`, `ChassisDune`; seats, probe core and solar panels of the ready-made rovers fit. Commit per chassis.
+- [ ] `CoreS`, `CoreM` first (forward arrow readable from 5 m), `BatteryS..L`, then `ChassisS`, `ChassisM`, `ChassisL`, `ChassisDune`; seats, cores, batteries and solar panels of the ready-made rovers fit. Commit per chassis.
 
 ### Task 25: Fidelity pass
 
@@ -407,7 +413,8 @@ run art.md's checklist, commit per family.
 
 ## Acceptance of the whole
 
-1. Small, medium and large robotic rovers and two crewed ones can be built, launched and driven with WASD.
+1. Small, medium and large robotic rovers and two crewed ones can be built, launched and driven with WASD, and so can one whose body is only
+   stock parts.
 2. Boulders are rolled over, pushed or stopped at according to size, speed and suspension, in the headless checks and in the game.
 3. Every row of physics.md "Checks" passes. No faults in any scenario.
 4. Time compression is free whenever no rover drives, and while one drives only the clock's pace drops, never the chosen speed.

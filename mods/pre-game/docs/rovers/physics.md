@@ -30,7 +30,7 @@ the body's velocity. The game keeps gravity, thrust, drag, chassis collisions, s
 
 # Frames and units
 
-SI, radians, `float` with `System.Numerics`. The solver works in the game's physics frame (axes of the body-fixed frame
+SI, radians, `float` with `System.Numerics`. The rover frame comes from the rover core, not from the body. The solver works in the game's physics frame (axes of the body-fixed frame
 of the planet, origin shifted near the vehicle) with every position taken **relative to the chassis reference point**
 (the game's centre of mass of the whole vehicle) at the start of the step, so numbers stay small.
 
@@ -42,6 +42,7 @@ Rover frame: +X up, +Y right, +Z forward (right-handed: forward x up = right), m
 The chassis has 6 unknowns: `v` (velocity of the reference point) and `w` (angular velocity). Suspension adds `n_q`
 coordinates `q`, each wheel adds its spin `s`. All suspension types are the same thing: **a tree of hinges**.
 
+* "Chassis" here means everything that does not move on a suspension, whatever parts it is made of.
 * Joint `j`: parent joint or chassis, pivot and axis (rover frame, at rest), coordinate index and a factor, so
   `angle_j = factor_j * q[coord_j]`. Link mass and its centre.
 * Wheel `i`: hangs on a joint or the chassis, hub position and axle (at rest), optional steering about the up axis, and

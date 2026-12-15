@@ -26,7 +26,7 @@ All patches go in together or not at all.
 # Threads and data
 
 * **Main thread, once a frame at the point where solver results are applied** (a postfix on `Universe.ApplyVehicleSolvers`,
-  no solver running): `RoverRegistry.Refresh()` finds vehicles whose part tree has catalogue parts (checked when the tree or
+  no solver running): `RoverRegistry.Refresh()` finds vehicles whose part tree has wheels from the catalogue, on any body, (checked when the tree or
   its version changes), builds a `RoverInstance` (rig, pressure tables, buffers, hull cache) and publishes an immutable array of
   instances. Nothing is built on a worker.
 * **Worker**: looks an instance up by `VehicleUpdateState` from `ConstraintSim.HandleToState` through a field on the
@@ -116,8 +116,8 @@ Bindings follow the player's own for the game's actions (Forward, Left, Roll, Tr
 direct. On the ground these never reach thrusters. With all wheels in the air, W, S, A, D, Q and E also go to the vehicle, so
 reaction wheels or thrusters can steer a jump. Analogue feel: demand ramps over 0.15 s, steering over 0.25 s.
 
-A crewed rover needs an able kitten in a seat with control, a robotic one its powered probe core and signal: the game's
-`IsControllable` decides, as for flying.
+A crewed rover needs an able kitten in a seat with control, a robotic one its powered core (the rover core counts as a probe core) and signal: the game's
+`IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all.
 
 # Power
 
@@ -141,7 +141,7 @@ rut field as projected decals. Both can be switched off, and both are last in th
 
 Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "pre-game: Rovers". Sections: Drive (power switch, speed,
 limit, steering mode, aids), Wheels (a small top view: load, slip, sinkage, motor state per wheel), Power (draw, charge, range at this
-rate), Setup in the editor (wheels found, missing partners, track, tipping angle, ready-made rovers). Terse texts.
+rate), Setup in the editor (core and its forward arrow drawn over the craft, wheels found, missing partners, track, tipping angle, ready-made rovers). Terse texts.
 
 # Saving
 
