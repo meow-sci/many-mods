@@ -221,7 +221,7 @@ public static class WheelContact
 public readonly record struct JointSpec(int Parent, Vector3 Pivot, Vector3 Axis, int Coord, float Factor, float Mass, Vector3 MassCentre);
 public readonly record struct CoordSpec(float Min, float Max, float Spring, float FreeAngle, float BumpDamping, float ReboundDamping,
     float Friction, bool Locked);
-public readonly record struct WheelMount(int Joint, Vector3 Hub, Vector3 Axle, bool KeepsCamber, float SteerLimit, float SteerRate,
+public readonly record struct WheelMount(int Joint, Vector3 Hub, Vector3 Axle, bool KeepsCamber, Vector3 SteerPivot, float SteerLimit, float SteerRate,
     WheelSpec Wheel, MotorSpec? Motor, float MotorMass);
 public sealed class RoverRig                          // immutable
 { public static RoverRig Create(JointSpec[] joints, CoordSpec[] coords, WheelMount[] wheels, float totalMass, Matrix4x4 totalInertia,
@@ -236,6 +236,7 @@ public sealed class RoverSolver(RoverRig rig, SoilDef soil)
   public void Step(in StepInput input, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, StepReport report); }
 ```
 
+Steering turns hub and axle about the up axis through `SteerPivot` (the kingpin of a corner, the wheel centre of a rocker-bogie).
 `StepReport.Velocity` is already without the host's own additions. `MotorSpec` and `DriveCommand` get their final fields here
 (Task 5 gives them behaviour): `DriveCommand(float Throttle, float Brake, float Steer, float Crab, float Spin, float RideHeight,
 float SpeedLimit, float PowerShare, DriveAids Aids)`, all in [-1, 1] except limits.

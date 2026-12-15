@@ -45,7 +45,7 @@ coordinates `q`, each wheel adds its spin `s`. All suspension types are the same
 * "Chassis" here means everything that does not move on a suspension, whatever parts it is made of.
 * Joint `j`: parent joint or chassis, pivot and axis (rover frame, at rest), coordinate index and a factor, so
   `angle_j = factor_j * q[coord_j]`. Link mass and its centre.
-* Wheel `i`: hangs on a joint or the chassis, hub position and axle (at rest), optional steering about the up axis, and
+* Wheel `i`: hangs on a joint or the chassis, hub position and axle (at rest), optional steering about the up axis through its kingpin, and
   `KeepsCamber` (double wishbone: the wheel stays upright while the arm swings).
 
 | Suspension | Joints | Coordinates |
