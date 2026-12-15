@@ -1,0 +1,251 @@
+---
+type: Design
+title: Rover physics design
+description: How the rover simulation works - soil, wheels, boulders, suspension, drivetrain, the implicit solver, its equations, numbers, limits, performance budget and the checks that prove it.
+tags: [rovers, physics, terramechanics, suspension, solver]
+generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
+status: draft
+---
+
+# Goals
+
+* A wheel is a volume with a width, a tread and some give. It presses into soil, digs, slips and climbs. It is never a
+  ray pointing down and never a line on a plane.
+* Boulders are met where the wheel touches them, from any side, with the force and direction that follow from momentum,
+  size, suspension and grip. A wheel rolls over what it physically can and stops at or bounces off what it cannot.
+* A rover in the air behaves as its masses dictate: spinning wheels react on the body, suspension droops, it lands on
+  whichever wheel comes first.
+* No collision is missed. Steps are short enough for the speed, and time compression is limited while driving.
+* Cost: at most **60 microseconds per 1/60 s step for a six-wheel rover** (4 substeps, level soil, 2 boulders near) on
+  AlexPC in Release, no allocations. Hard ceiling 250 microseconds at 12 substeps.
+
+# Why a solver of our own
+
+KSA simulates a vehicle as one rigid body in a Bepu simulation, with contact steps of 1/60 s, 8 velocity iterations,
+1 substep and one friction value. Extra Bepu bodies per wheel would get no gravity and no terrain contact from the
+game's callbacks, only Coulomb friction, too few steps for stiff wheels, and would fight the game's pooling and origin
+shifts. So the rover is solved just before each Bepu step, in short substeps, and its result is handed to the game as
+the body's velocity. The game keeps gravity, thrust, drag, chassis collisions, structure limits and orbit.
+
+# Frames and units
+
+SI, radians, `float` with `System.Numerics`. The solver works in the game's physics frame (axes of the body-fixed frame
+of the planet, origin shifted near the vehicle) with every position taken **relative to the chassis reference point**
+(the game's centre of mass of the whole vehicle) at the start of the step, so numbers stay small.
+
+Rover frame: +X up, +Y right, +Z forward (right-handed: forward x up = right), matching the part axes in
+[parts.md](parts.md). `Up` is against gravity.
+
+# The vehicle as a small mechanism
+
+The chassis has 6 unknowns: `v` (velocity of the reference point) and `w` (angular velocity). Suspension adds `n_q`
+coordinates `q`, each wheel adds its spin `s`. All suspension types are the same thing: **a tree of hinges**.
+
+* Joint `j`: parent joint or chassis, pivot and axis (rover frame, at rest), coordinate index and a factor, so
+  `angle_j = factor_j * q[coord_j]`. Link mass and its centre.
+* Wheel `i`: hangs on a joint or the chassis, hub position and axle (at rest), optional steering about the up axis, and
+  `KeepsCamber` (double wishbone: the wheel stays upright while the arm swings).
+
+| Suspension | Joints | Coordinates |
+|---|---|---|
+| Corner (double wishbone, as one long virtual swing arm about a fore-aft axis) | 1 per wheel | 1 per wheel, spring and damper |
+| Rocker-bogie pair | rocker L, bogie L, rocker R, bogie R | `beta` (rocker L = +1, rocker R = -1: the differential), `gamma_L`, `gamma_R`; no springs, small friction, hard stops |
+| One rocker-bogie side alone (no partner) | rocker, bogie | `beta` locked at 0, `gamma` |
+| Wheel without suspension | none | none |
+
+Velocity of a point `p` carried by joint `j`: `v + w x r_p + sum over ancestors k (factor_k * qd[coord_k]) * (a_k x (p - P_k))`.
+That gives each wheel contact a Jacobian row block `Jc` over `[v, w, q, s]`; the spin part is `s * (a_axle x (p - hub))`.
+
+## Mass matrix
+
+`M(q) = sum_bodies Jb^T m_b Jb + rotary terms`, bodies being the sprung chassis (total mass and inertia from the game
+minus the wheels, motors and links at their rest place), each link and each wheel with its motor. Wheel spin inertia is
+on the diagonal of its own unknown and coupled to `w` along the axle (the spin unknown is relative to the hub), so
+angular momentum is right. If subtraction leaves the sprung part below 15 % of the total mass or a non-positive inertia,
+clamp to 15 % and scale the rest, and flag it in the report.
+
+Bias terms: gyroscopic torque of the chassis and of the spinning wheels, and the centripetal and Coriolis acceleration of
+links and wheels.
+
+# Soil
+
+## Pressure against depth
+
+Bekker-Wong: `p(z) = (k_c / b + k_phi) * z^n`, `b` the smaller side of the contact patch (wheel width or chord length;
+use the width). Wheels also give: the carcass is a spring in series. For a tread element with total overlap `d` (how far
+the undeformed wheel lies inside the undisturbed ground), split `d = z + t`, `p_soil(z) = p_carcass(t)`, with
+`p_carcass(t) = k_t * t`, `k_t = RadialStiffness / (b * L_ref)`, `L_ref = 0.5 * R`. Solved once per wheel and soil into a
+**64-entry table** over `d` in `[0, 0.6 R]`, squared spacing, returning `p` and `dp/dd`, plus the soil share `z(d)`.
+
+Unloading: after the largest overlap `D` an element on the trailing side follows
+`p = p(D) * max(0, 1 - (D - d) / e)`, `e = t(D) + Rebound * z(D)`. Soil does not spring back, the wheel does. This
+difference between the leading and trailing half is what makes driving in soft ground cost energy.
+
+## Tread elements
+
+For each wheel: 3 slices across the width (at -0.36, 0, +0.36 of it, weights 0.3, 0.4, 0.3, crown radius per slice from the
+wheel definition) and 13 angles from -78 to +78 degrees around the direction from the hub to the ground (minus the local
+ground normal with its axle part removed). For each element:
+
+1. Point `p = hub + r_s * dir + y_s * axle`; ground height `h` and normal `g` at that place (see Ground).
+2. Overlap along the normal `d = (h - height(p)) * dot(g, Up)`; skip if `d <= 0`.
+3. Leading or trailing: sign of the angle times `RollSide` (state in [-1, 1], moved toward the rolling direction by
+   `distance rolled / (0.25 * contact length)`; it keeps its value at rest). Blend loading and unloading pressure by it.
+4. Memory: the soil under this slice may already be pressed (own earlier pass, a wheel in front). With remembered
+   overlap `D_mem` from the rut field and `d < D_mem`, use the unloading curve from `D_mem`; beyond it, the loading curve.
+5. Normal stress acts along `-dir` (toward the hub). Shear stress along the tread and across it:
+   `tau = (c + p * tan(phi)) * (1 - exp(-|j| / K))` against the local slip, with `j = 2 * xi * B`, `xi` the fraction of
+   the contact passed (0 at entry, 1 at exit), `B` the wheel's shear state (below).
+6. Add force, torque about the hub, and the stiffness `dp/dd * area`.
+
+Elements give one resultant per wheel: force, centre of pressure, torque about the hub, normal stiffness `Kn`, contact
+length, mean pressure, deepest overlap, sinkage (`z` of the deepest element).
+
+## Shear state (works at rest and at speed)
+
+`B` is a 2D displacement (along, across) per wheel, the mean shear of the patch. With slip velocity `u` (contact point of
+the tread over ground, along and across) and rolling speed `vr = |s| * R`:
+
+`dB/dt = u - B * 2 * vr / L`, solved implicitly, `|B|` limited to `6 K`.
+
+Steady rolling gives `B = slip * L / 2`, the Janosi-Hanamoto mean. Standing still it is a spring that holds the rover on a
+slope without creeping until the soil's strength is reached. Nothing divides by speed.
+
+## Grousers, sides, digging
+
+* Grousers: with height `h_g` and `n_g` of them in contact, add to the tread's shear limit
+  `n_g * b * (0.5 * rho * g * h_g^2 * N_phi + 2 * c * h_g * sqrt(N_phi)) `, `N_phi = tan^2(45deg + phi/2)`, with
+  `n_g = contact length / grouser spacing`, times 0.6 when spacing is below `2 h_g` (they share soil); shear radius is
+  `R + 0.5 h_g`.
+* Sideways bulldozing: the sunk side of the wheel pushes soil:
+  `F = L * (0.5 * rho * g * z^2 * N_phi + 2 * c * z * sqrt(N_phi)) * (1 - exp(-|B_across| / K))`, against the side motion.
+* Slip sinkage: pressure is multiplied by `1 - SlipSinkage * min(1, |B| / (4K))`.
+* Digging: state `Dig` (metres) grows by `0.04 * |u|` per second of slip beyond 20 % slip, scaled by `p / (p + 20 kPa)`,
+  lowers the ground under this wheel, is limited to `0.3 R`, and fades with the distance rolled (`e^(-x / R)`). A wheel can
+  bog down; backing out or easing off always frees it on level ground.
+
+## Rut field
+
+A fixed hash of 8192 cells of 0.12 m per rover, keyed by ground cell, holding the largest overlap. Looked up at the lowest
+point of each slice once per substep, written once per step. It also feeds the visible tracks.
+
+## Soils
+
+Constants, one per body, invented where no measurement fits. Angles in degrees here.
+
+| Id | Bodies | n | k_c (N/m^(n+1)) | k_phi (N/m^(n+2)) | c (Pa) | phi | K (m) | rho (kg/m3) | Rebound | SlipSinkage | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `luna` | Luna and every unlisted airless body | 1.0 | 1 400 | 820 000 | 170 | 35 | 0.018 | 1 600 | 0.05 | 0.35 | LRV soil model |
+| `mars` | Mars | 1.1 | 6 000 | 1 500 000 | 600 | 33 | 0.016 | 1 500 | 0.06 | 0.30 | between simulant and lander estimates |
+| `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.022 | 1 750 | 0.12 | 0.12 | firm dirt |
+| `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | concrete, steel |
+
+# Ground
+
+The adapter fills one `GroundPatch` per rover and step: a square grid of heights (spacing 0.5 m, up to 24 x 24) over the
+rover's footprint plus the distance it can move, on a local plane with `Up`. Heights are interpolated bilinearly, normals
+come from the same cell. The solver never asks the game for anything.
+
+# Obstacles
+
+Everything solid near a wheel that is not terrain: boulders lying still or pushed loose, pads, other vehicles. The adapter
+passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), triangle, with pose, velocity and a mass
+(infinite for fixed ones).
+
+* Wheel shape: a cylinder of radius `R - m` and half width `b/2 - m` grown by a ball of radius `m = min(0.25 R, 0.45 b)`:
+  a rounded tread.
+* Broad phase once per step over the volume swept in the step, per wheel, at most 24 obstacles per rover and 4 contacts per
+  wheel (the deepest are kept).
+* Narrow phase every substep: GJK distance between the inner cylinder and the shape. Closer than `m`: contact, depth
+  `m - distance`, normal along the closest points. If the inner cylinder itself is inside the shape (only after a
+  teleport), use EPA's result, or the line from the shape's centre if that fails, and limit the push-out speed to 2 m/s.
+* Normal force: `k = WheelDef.RadialStiffness`, damping ratio 0.25 against the wheel's mass, never pulling.
+* Grip: the same kind of shear state as soil, one per contact (matched between substeps by obstacle id), stiffness
+  `N * mu / 0.004 m`, limit `mu * N`, `mu = WheelDef.RockGrip` (0.55 to 0.8, grousers catching edges included).
+* Soil and rocks add up: a wheel can press into dirt and against a boulder at once. Elements of the soil contact that lie
+  inside an obstacle are not skipped; they carry what they carry.
+* The opposite impulse is summed per obstacle and returned. The adapter pushes loose boulders with it and reports hits on
+  fixed ones so the game can knock them loose by its own rule.
+
+# Suspension forces
+
+Per coordinate: spring `-k (q - q_free)` (preload by `q_free`), separate bump and rebound damping, progressive end stops
+over the last 15 % of travel (`k_stop`, damping ratio 0.6), dry friction `F_f * tanh(qd / 0.05)`, optional anti-roll spring
+between two coordinates. Rocker-bogie: friction and stops only.
+
+# Drivetrain
+
+* Motor at wheel `i`: torque demand `T` limited by the stall torque, by power `P_max / |s|`, by no-load speed
+  (linear fall over the last 15 %), and by what the battery can give. Electrical power
+  `P_e = T * s / eff + r_loss * T^2`; braking with the motor returns `0.6` of its power.
+* Brake: torque limit, as an implicit damper that holds at rest (angle spring up to the limit).
+* Rolling loss: `-Crr * N * R * tanh(s / 0.3)`, plus bearing drag.
+* Steering: angles follow targets at a limited rate. Targets come from one turning centre for all wheels (Ackermann for any
+  layout). Modes: front and rear opposite, front only, crab (all the same way), turn on the spot (steering corners
+  tangent to the circle, or left against right when nothing steers).
+* Driver aids, each can be switched off: traction limit (hold slip under about 0.35), steering limit by speed (sideways
+  acceleration at most 0.7 of what tips the rover, from its track and centre height), downhill hold.
+
+# The implicit step
+
+Unknown `y = [v, w, qd, s]`, dimension up to 6 + 8 + 10. Forces are linearised around the current state: springs and
+contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all symmetric positive). One substep `h`:
+
+`(M + h C + h^2 K) y' = M y + h (F0 + C y)`
+
+* Contact normal: `Kn`, damping `Cn`. Shear: from the implicit shear state, `C = h G / (1 + h * 2 vr / L)`,
+  `G = |F_shear| / |B|` (secant), constant part `-G B / (1 + h * 2 vr / L)`.
+* External acceleration (gravity, thrust, drag: what the game will add during its own step) is part of `F0`.
+* Solve by dense Cholesky on stack memory. If a pivot is not positive, add `1e-3 * trace / n` to the diagonal and retry
+  once; then fall back to the explicit forces without stiffness and flag it.
+* Afterwards: `q += h qd`, clamp to limits, spin angle, chassis pose, shear states, `Dig`.
+* Contact forces are evaluated again with `y'` for the report and the obstacle impulses.
+
+**Substeps** per 1/60 s: `N = clamp(ceil(v_max * dt / (0.12 * R_min)), 4, 12)`, `v_max` the fastest wheel hub or tread speed
+relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. At 12 substeps and
+`R = 0.45 m`, that is 38 m/s; above it the swept broad phase still finds every obstacle, and a hub that would pass through
+a shape in one substep is stopped at first touch (conservative advancement with the GJK distance).
+
+**Handing over:** `body velocity := y' - (what the game adds in its step)`. The pose is left to the game. The difference in
+position from averaging is below `a dt^2 / 2`, 1.4 mm at 1 g.
+
+Non-finite numbers anywhere: discard the step, leave the body alone, reset shear states, count it; after 10 in a row the
+rover is switched off with a message.
+
+# State that persists
+
+`q, qd`, spin speed and angle, steering angles, shear states, `RollSide`, `Dig`, rut field. Saved with the game: `q`,
+steering angles, distance driven and settings. The rest settles within a second.
+
+# Checks (headless)
+
+Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are part of the design.
+
+| Check | Expect |
+|---|---|
+| LRV wheel (R 0.41, b 0.23, 285 N) on `luna`, standing | sinkage 5 to 30 mm, mean pressure 2 to 8 kPa |
+| Curiosity wheel (R 0.25, b 0.40, 556 N) on `mars`, standing | sinkage 2 to 25 mm |
+| Vertical force against depth | rises monotonically, continuous, no force without overlap |
+| Drawbar pull against slip | 0 pull at small positive slip, rising, flattening; at 20 % slip on `luna` between 0.15 and 0.6 of the load |
+| Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 5 to 15 % of weight as resistance |
+| LRV (700 kg, Moon gravity) on slopes | holds and climbs 15 degrees; does not climb 35 degrees; 20 degrees with slip below 60 % |
+| Parked on a 15 degree slope, 60 s, brakes on | creeps less than 5 mm |
+| Wheel with grousers against one without | more pull at the same slip on `luna` |
+| Second pass in the same rut | at least 25 % less resistance than the first |
+| Wheel spun on the spot | digs in, at most 0.3 R; free again after reversing |
+| Step of 0.5 R at 1 m/s, driven, corner suspension | the rover is on top afterwards |
+| Rocker-bogie over a rock of one wheel diameter at 0.3 m/s, `mars` | all six wheels pass, chassis pitch below 25 degrees, half of what the rocker sees |
+| Step of 2.5 R | stops, does not climb, does not pass through |
+| Boulder hit off-centre at 10 m/s | finite, deflected, energy not increased, impulse on the boulder equal and opposite |
+| Loose boulder of 5 kg hit by a 700 kg rover | boulder moves away, rover barely slows |
+| Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses |
+| Wheel at 5 to 60 m/s against a 0.3 m rock | contact found every time, for 1 000 random offsets |
+| Free flight, all wheels spinning, 5 s | linear momentum within 0.1 %, angular within 1 % |
+| Full throttle in the air | chassis pitches nose up, by the spin momentum gained |
+| Drop from 2 m (Dune, Moon) | lands, settles within 3 s, suspension within limits |
+| Rocker-bogie on level ground | every wheel carries 1/6 of the weight within 10 %; with one wheel raised 0.1 m within 25 % |
+| Corner suspension natural frequency and damping | within 10 % of the calculated value |
+| Motor at stall, at no load, at power limit | torque and electrical power as defined |
+| 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
+| Same input twice | bit-identical |
+| Benchmark | budget above, 0 bytes allocated |

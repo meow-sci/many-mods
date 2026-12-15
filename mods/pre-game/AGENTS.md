@@ -1,0 +1,55 @@
+# pre-game: agent notes and constitution
+
+Read the root [AGENTS.md](../../AGENTS.md) first; it binds here too. Mod knowledge: [docs/index.md](docs/index.md),
+starting with [docs/overview.md](docs/overview.md).
+
+pre-game turns KSA into a game to play through (missions, goals, science trees) and, until the game has them, fills the
+gaps that needs. The first system is **rovers**.
+
+## Articles
+
+1. **Everything here is a stopgap.** KSA will get its own version of each system. When it does, ours is removed and the
+   game's is used. No system is built so that this becomes hard. Never copy a game feature that already exists.
+2. **Systems meet only through contracts.** A system is one or more assemblies of its own. Other systems, the entry
+   project and future missions see only the interfaces and records in `contracts/` (`MeowSci.PreGame.Contracts`). No
+   system references another system's assembly; the project references enforce it and `tests/PreGame.Architecture.Tests`
+   checks it.
+3. **Contracts speak the game's language, not ours.** They say what a player or a mission can ask ("is this vehicle a
+   rover", "how far has it driven", "switch it on"), never how the stopgap works (no bristles, no substeps, no Harmony).
+   A contract must be something an adapter over the game's own future feature could answer.
+4. **Every system has an exit.** `docs/systems/<id>.md` states what the game lacks, the signs that the game has gained it,
+   how to switch over (an adapter behind the same contract), what to delete, and what happens to craft and saves. A
+   system without that page is not finished.
+5. **Every system can be switched off** on its own, at startup and by a failed patch, without harming the others: it then
+   reports itself unavailable through `ISystem.State` and the rest carries on.
+6. **Physics lives outside the game.** Simulation code has no game types, is deterministic, allocates nothing per step
+   and is tested headless. Only the adapter layer touches KSA.
+7. **No skipped physics.** If time compression would make a simulation miss a collision, limit the time compression.
+8. **Saved data is versioned** (`"schema"` number, one migration per step, unknown newer versions left untouched), and
+   part ids, sub-part order and connector keys never change once released.
+9. **Reference material stays with the model.** Every modelled part keeps its photographs with source and licence
+   (`art/reference/`, `SOURCES.md`) and its `.blend` in `art/`.
+
+## Working here
+
+- Commit scope: `pre-game`.
+- `rovers/physics/` is the game-free core, `rovers/game/` the KSA adapter, `src/` the entry point.
+- Code that runs inside the physics step (`rovers/game/Physics/`) runs on worker threads: never throw, block, allocate,
+  log per step, or touch ImGui or the renderer. A throw there freezes every vehicle in the bubble.
+- Part axes, pivots, names and numbers are a contract between the art, the XML and the physics:
+  [docs/rovers/parts.md](docs/rovers/parts.md). Change it there first.
+- Tune and debug headless first (`rovers-lab`, [docs/rovers/testing.md](docs/rovers/testing.md)); a game run is for what
+  only the game can show. In the game, script whole scenarios and shot lists, never one command at a time.
+
+## Which docs to update for which change
+
+| Change | Update in the same commit |
+|---|---|
+| A patch, typed game call, content id or lifecycle hook | its row in [docs/upgrade-ksa/mods/pre-game.md](../../docs/upgrade-ksa/mods/pre-game.md) |
+| A contract | [docs/contracts.md](docs/contracts.md) and every system page that provides or uses it |
+| Wheel, soil or solver behaviour | [docs/rovers/physics.md](docs/rovers/physics.md) and its tests |
+| A part's size, mass, pivot or name | [docs/rovers/parts.md](docs/rovers/parts.md), `rovers/game/Content/rover-parts.json`, the XML |
+| A new system | `docs/systems/<id>.md`, [docs/overview.md](docs/overview.md), this file if the rules change |
+| A feature | its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
+
+Every structural docs change gets a line in [docs/log.md](docs/log.md).
