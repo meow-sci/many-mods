@@ -115,6 +115,16 @@ into one atlas, then cut into one `out/<Name>.blend` each.
   posts; round bayonet connectors with knurled nuts and backshells at the back, amber-wrapped pigtails tied with white
   ties that drop through grommets into the mounting face; an orange "UP" arrow between them. CoreM adds a name plate
   and a pressure vent. The arrow, its colour and the lamp still read at 5 m (about 70 pixels for CoreM).
+* **Batteries** (`batteries.py`, 4 808, 5 264 and 5 632 triangles): one build at three sizes, a sealed pack in a white
+  thermal-painted aluminium case (white so the sun does not cook it, as on the rovers and the LRV), greying with dust
+  thrown up from below. Bolted feet; vertical stiffening ribs on the sides and ends; a lid on a gasket band with cap
+  screws, a yellow and black hazard band, a riveted name plate, a state-of-charge window and a vent; two terminal posts
+  under red and black boots with + and - beside them, each with an orange cable that bends over the front edge and
+  drops through a gland into the mounting face; a small data connector; bar handles on both ends. The 1024 atlas holds
+  all three at about 4.6 px/cm, not the 8 asked: their 3.8 m2 of surface cannot reach it below 2048.
+* **Atlas** (`cores.pack`): every face smart-projected at 66 degrees, islands buried inside another solid or lying on
+  the mounting face shrunk to an eighth, then packed with a 1-texel margin (bake.py grows the margin afterwards). Bolts
+  and lettering make about a thousand islands per part; wider margins halve the density. Cores reach 7.7 px/cm.
 
 ## Motors, suspensions and the mast
 

@@ -20,7 +20,7 @@
     "ChassisDune":    {"size": 2048, "flat": {"diffuse": "#4c5158", "rough": 0.50, "metal": 0.4}},
     "Mast":           {"size": 1024, "flat": {"diffuse": "#c4c4c0", "rough": 0.50, "metal": 0.0}},
     "Cores":          {"size": 1024, "emissive": true, "flat": {"diffuse": "#2e3034", "rough": 0.42, "metal": 0.35}},
-    "Batteries":      {"size": 1024, "flat": {"diffuse": "#3a3c40", "rough": 0.60, "metal": 0.2}}
+    "Batteries":      {"size": 1024, "flat": {"diffuse": "#dad7cf", "rough": 0.62, "metal": 0.0}}
   },
   "parts": {
     "WheelScout": {
@@ -225,19 +225,19 @@
       "hulls": [{"on": "Body", "box": {"min": [0, -0.14, -0.18], "max": [0.14, 0.14, 0.18]}}]
     },
     "BatteryS": {
-      "family": "battery", "set": "Batteries", "budget": 6000, "size": [0.08, 0.14, 0.2],
+      "family": "battery", "model": "batteries", "set": "Batteries", "budget": 6000, "size": [0.08, 0.14, 0.2],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.08, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.07, -0.1], "max": [0.08, 0.07, 0.1]}}]
     },
     "BatteryM": {
-      "family": "battery", "set": "Batteries", "budget": 6000, "size": [0.16, 0.3, 0.4],
+      "family": "battery", "model": "batteries", "set": "Batteries", "budget": 6000, "size": [0.16, 0.3, 0.4],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.16, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.15, -0.2], "max": [0.16, 0.15, 0.2]}}]
     },
     "BatteryL": {
-      "family": "battery", "set": "Batteries", "budget": 6000, "size": [0.24, 0.45, 0.6],
+      "family": "battery", "model": "batteries", "set": "Batteries", "budget": 6000, "size": [0.24, 0.45, 0.6],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.24, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.225, -0.3], "max": [0.24, 0.225, 0.3]}}]
