@@ -50,7 +50,8 @@ def read_glb(path):
         for pr in m['primitives']:
             pos = accessor(pr['attributes']['POSITION'], 3).astype(np.float64)
             idx = accessor(pr['indices'], 1).ravel().astype(np.int64)
-            prims.append((pos, idx.reshape(-1, 3)))
+            uv = accessor(pr['attributes']['TEXCOORD_0'], 2).astype(np.float64) if 'TEXCOORD_0' in pr['attributes'] else None
+            prims.append((pos, idx.reshape(-1, 3), uv))
         meshes[m['name']] = dict(prims=prims, node=node.get('name'),
                                  moved=any(k in node for k in ('translation', 'rotation', 'scale', 'matrix')))
     return meshes
@@ -207,7 +208,9 @@ def check_part(name, p):
                 fail(f'{mname}: node {m["node"]} must have the mesh name and no transform')
             if len(m['prims']) != 1:
                 fail(f'{mname}: {len(m["prims"])} primitives, the game draws only the first')
-            pos, tris = m['prims'][0]
+            pos, tris, uv = m['prims'][0]
+            if not suffix and uv is not None:
+                ATLAS.setdefault(p['set'], []).append((mname, uv, tris))
             holes = open_edges(pos, tris)
             if holes:
                 fail(f'{mname}: {holes} open edges')
@@ -238,11 +241,39 @@ def check_part(name, p):
     if sorted(hulls) != sorted(want):
         fail(f'{name}: hulls {sorted(hulls)} want {want}')
     for hname, m in hulls.items():
-        pos, tris = m['prims'][0]
+        pos, tris, _ = m['prims'][0]
         if open_edges(pos, tris) or not convex(pos, tris):
             fail(f'{hname}: not a closed convex hull')
     print(f'ok {name:18} {total:6} tris  ' + '  '.join(f'{k} {v[0].round(3).tolist()}..{v[1].round(3).tolist()}'
                                                      for k, v in box.items()))
+
+
+ATLAS = {}
+
+
+def uv_overlap(set_name, meshes, n=512):
+    """Texels claimed by two faces of a finished set (its parts share one atlas): baking would mix them."""
+    cover = np.zeros((n, n), np.int32)
+    for _, uv, tris in meshes:
+        for a, b, c in uv[tris] * n:
+            # glTF flips v; overlap does not care.
+            lo = np.maximum(np.floor(np.minimum(np.minimum(a, b), c)).astype(int), 0)
+            hi = np.minimum(np.ceil(np.maximum(np.maximum(a, b), c)).astype(int), n)
+            if (hi <= lo).any():
+                continue
+            xs, ys = np.meshgrid(np.arange(lo[0], hi[0]) + .5, np.arange(lo[1], hi[1]) + .5)
+
+            def side(p, q):
+                return (q[0] - p[0]) * (ys - p[1]) - (q[1] - p[1]) * (xs - p[0])
+
+            w0, w1, w2 = side(b, c), side(c, a), side(a, b)
+            inside = ((w0 > 0) & (w1 > 0) & (w2 > 0)) | ((w0 < 0) & (w1 < 0) & (w2 < 0))
+            cover[lo[1]:hi[1], lo[0]:hi[0]] += inside
+    used, twice = int((cover > 0).sum()), int((cover > 1).sum())
+    if twice > used * .0005:
+        fail(f'{set_name}: {twice} of {used} texels are claimed twice in the atlas')
+    else:
+        print(f'ok {set_name} atlas: {used / n / n:.0%} used, no overlap')
 
 
 def check_textures(data):
@@ -266,6 +297,10 @@ def main():
         if only is None or name in only:
             check_part(name, p)
     check_textures(data)
+    done = textures.finished_sets(data)
+    for set_name, meshes in ATLAS.items():
+        if set_name in done:
+            uv_overlap(set_name, meshes)
     known = {f'{n}.glb' for n in data['parts']} | {f'{n}_Collision.glb' for n in data['parts']}
     for extra in sorted(f.name for f in spec.MESHES.glob('*.glb') if f.name not in known):
         fail(f'{extra}: not a part of dims.json')

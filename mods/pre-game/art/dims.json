@@ -31,7 +31,7 @@
       "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.04585, "from": -0.08, "to": 0.08}}]
     },
     "WheelChevron": {
-      "family": "wheel", "set": "WheelChevron", "budget": 25000,
+      "family": "wheel", "set": "WheelChevron", "budget": 25000, "model": "wheels",
       "diameter": 0.50, "width": 0.40, "centreY": -0.05, "grousers": [24, 0.0075],
       "subparts": [{"name": "Wheel", "pivot": [0, -0.05, 0], "spins": "Y"},
                    {"name": "Inner", "pivot": [0, -0.05, 0], "spins": "Y"}],

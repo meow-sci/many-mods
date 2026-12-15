@@ -1,0 +1,184 @@
+"""Procedural surfaces of the rover parts, baked by bake.py into each set's atlas.
+
+A material slot named <Set>_<Surface> takes SURFACES[<Surface>]. Every surface is a base (with a second tone in broad
+mottling), machining marks (turned rings, turned bands or brushing), worn edges down to bare metal, scratches and dents
+along the rolling direction, and dust packed into corners with a fine film elsewhere. Masks come from Cycles' ambient
+occlusion and bevel nodes, so they follow the real shape. Coordinates are the object's own, metres: +X is the part's
++Y (the wheel axle), so r and the angle about X describe anything round.
+"""
+import bpy
+
+# Colours are sRGB hex as picked against the reference photographs; rough and metal are 0..1.
+DUST = dict(colour='#857c70', rough=1.0)
+BARE = dict(colour='#aeb0b3', metal=1.0, rough=.28)     # aluminium where the anodising is rubbed off
+D = dict(base='#808080', alt=None, metal=0., rough=.5, rough_var=.08,
+         machining=None, pitch=.0016, machining_depth=.000004,
+         edge=.0, tips=None, scratches=0., dents=0., speckle=0., dust=.4, film=.05, ao=.03)
+
+SURFACES = {
+    # Black anodised aluminium skin of the Mars wheels (research 3.7: #1C1C1E, metal 0.3, rough 0.45).
+    'SkinOuter': dict(base='#202123', alt='#2a2b2e', metal=.35, rough=.42, machining='axial', edge=.6, scratches=.75,
+                      dents=.6, speckle=.5, dust=.35, film=.03),
+    'SkinInner': dict(base='#232427', alt='#2c2d30', metal=.3, rough=.5, machining='axial', edge=.3, speckle=.2, dust=.5,
+                      film=.08),
+    'SkinEdge': dict(base='#222325', alt='#2a2b2e', metal=.35, rough=.42, edge=.9, dust=.35, film=.04),
+    'Lip': dict(base='#222325', alt='#2a2b2e', metal=.35, rough=.42, edge=.7, scratches=.3, dust=.4, film=.06),
+    'Grouser': dict(base='#212224', alt='#2b2c2f', metal=.35, rough=.4, edge=.8, tips=.0016, scratches=.4, dust=.45,
+                    film=.03),
+    'Ring': dict(base='#252629', alt='#2d2e31', metal=.3, rough=.5, edge=.5, dust=.45, film=.06),
+    # Bare machined aluminium hub with turning rings, brushed titanium flexures, steel bolts.
+    'Hub': dict(base='#b6b8bb', alt='#a8aaad', metal=1., rough=.34, rough_var=.1, machining='radial', pitch=.0009,
+                machining_depth=.000006, edge=.3, dust=.25, film=.02),
+    'Spoke': dict(base='#9c968e', alt='#8f8a83', metal=1., rough=.36, rough_var=.1, machining='brushed', edge=.25,
+                  dust=.25, film=.02),
+    'Bolt': dict(base='#8c8e91', alt='#7f8184', metal=1., rough=.32, edge=.4, dust=.3, film=.02),
+}
+
+
+def linear(code):
+    c = [int(code[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return (*[x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c], 1)
+
+
+def preset(material_name):
+    surface = material_name.split('_', 1)[1].split('.')[0]
+    if surface not in SURFACES:
+        print('WARN no surface for', material_name, '- plain grey')
+    p = dict(D, **SURFACES.get(surface, {}))
+    p['alt'] = p['alt'] or p['base']
+    return p
+
+
+class Nodes:
+    """Terse node building: every helper returns an output socket."""
+
+    def __init__(self, mat):
+        mat.use_nodes = True
+        self.t = mat.node_tree
+        self.t.nodes.clear()
+
+    def new(self, kind, inputs=(), **props):
+        n = self.t.nodes.new('ShaderNode' + kind)
+        for k, v in props.items():
+            setattr(n, k, v)
+        for key, value in dict(inputs).items():
+            if isinstance(value, bpy.types.NodeSocket):
+                self.t.links.new(value, n.inputs[key])
+            else:
+                n.inputs[key].default_value = value
+        return n
+
+    def math(self, op, a, b=0., c=0., clamp=False):
+        return self.new('Math', {0: a, 1: b, 2: c}, operation=op, use_clamp=clamp).outputs[0]
+
+    def add(self, *xs, clamp=False):
+        out = xs[0]
+        for x in xs[1:]:
+            out = self.math('ADD', out, x, clamp=clamp)
+        return out
+
+    def mul(self, a, b, clamp=False):
+        return self.math('MULTIPLY', a, b, clamp=clamp)
+
+    def ramp(self, x, lo, hi):
+        return self.new('MapRange', {'Value': x, 'From Min': lo, 'From Max': hi}, interpolation_type='SMOOTHSTEP').outputs[0]
+
+    def mix(self, f, a, b):
+        n = self.new('Mix', data_type='RGBA', clamp_factor=True)
+        for socket, value in ((n.inputs[0], f), (n.inputs[6], a), (n.inputs[7], b)):
+            if isinstance(value, bpy.types.NodeSocket):
+                self.t.links.new(value, socket)
+            else:
+                socket.default_value = value
+        return n.outputs[2]
+
+    def lerp(self, f, a, b):
+        return self.add(self.mul(self.math('SUBTRACT', 1., f), a), self.mul(f, b))
+
+    def noise(self, vector, scale, detail=4., rough=.55):
+        return self.new('TexNoise', {'Vector': vector, 'Scale': scale, 'Detail': detail, 'Roughness': rough}).outputs[0]
+
+    def vec(self, x, y, z=0.):
+        return self.new('CombineXYZ', {0: x, 1: y, 2: z}).outputs[0]
+
+
+def build(mat, p):
+    """Builds the material's procedural nodes. Returns the colour sockets ('Diffuse', 'ORM'), the shader carrying the bump,
+    and the nodes bake.py rewires."""
+    n = Nodes(mat)
+    obj = n.new('TexCoord').outputs['Object']
+    nrm = n.new('NewGeometry').outputs['Normal']
+    xyz = n.new('SeparateXYZ', {0: obj})
+    x, y, z = xyz.outputs[0], xyz.outputs[1], xyz.outputs[2]
+    r = n.math('SQRT', n.add(n.mul(y, y), n.mul(z, z)))
+    theta = n.math('ARCTAN2', z, y)
+    arc = n.mul(theta, r)                                   # metres along the rolling direction
+
+    # Masks.
+    ao = n.new('AmbientOcclusion', {'Distance': p['ao']}, samples=24).outputs['AO']
+    crevice = n.math('SUBTRACT', 1., n.ramp(ao, .3, .85))
+    # Dust packs hardest in tight corners, such as the foot of a grouser: a short-range occlusion finds them.
+    corner = n.math('SUBTRACT', 1., n.ramp(n.new('AmbientOcclusion', {'Distance': .008}, samples=16).outputs['AO'], .45, .9))
+    bevel = n.new('Bevel', {'Radius': .0012}, samples=8).outputs[0]
+    curv = n.math('SUBTRACT', 1., n.new('VectorMath', {0: bevel, 1: nrm}, operation='DOT_PRODUCT').outputs['Value'])
+    convex = n.mul(n.ramp(curv, .004, .05), n.ramp(ao, .75, .97))
+    broken = n.ramp(n.noise(obj, 60., 5., .6), .38, .62)
+    edge = n.mul(n.mul(convex, broken), p['edge'], clamp=True)
+    if p['tips']:
+        # Grouser tips are the first to go bright.
+        tip_r = p['tip_radius'] - p['tips']
+        edge = n.add(edge, n.mul(n.ramp(r, tip_r, tip_r + .001), n.ramp(n.noise(obj, 90., 3.), .3, .5)), clamp=True)
+
+    # Machining marks and the roughness bands that come with them.
+    height = n.mul(n.noise(obj, 400., 3.), .000004)
+    rough_band = n.noise(obj, 30., 3.)
+    if p['machining']:
+        coord = {'axial': x, 'radial': r, 'brushed': n.mul(theta, 1.)}[p['machining']]
+        if p['machining'] == 'brushed':
+            stretched = n.vec(n.mul(theta, 300.), n.mul(n.add(r, x), 4.))
+            rough_band = n.noise(stretched, 1., 6., .7)
+            lines = n.noise(n.vec(n.mul(theta, 3000.), n.mul(n.add(r, x), 20.)), 1., 2.)
+        else:
+            wave = n.new('TexWave', {'Vector': n.vec(coord, 0.), 'Scale': 1. / p['pitch'], 'Distortion': .3, 'Detail': 1.},
+                         wave_type='BANDS', bands_direction='X', wave_profile='SIN').outputs['Fac']
+            lines = wave
+            rough_band = n.noise(n.vec(n.mul(coord, 80.), 0.), 1., 4., .6)
+        height = n.add(height, n.mul(lines, p['machining_depth']))
+    rough = n.add(p['rough'], n.mul(n.math('SUBTRACT', rough_band, .5), p['rough_var'] * 2))
+
+    # Scratches along the rolling direction, dents and peening.
+    scratch = n.mul(n.ramp(n.noise(n.vec(n.mul(x, 700.), n.mul(arc, 35.), n.mul(r, 50.)), 1., 3., .5), .66, .70),
+                    n.ramp(n.noise(obj, 9., 2.), .45, .62))
+    scratch = n.mul(scratch, p['scratches'])
+    vor = n.new('TexVoronoi', {'Vector': obj, 'Scale': 22.}, feature='F1')
+    dent = n.mul(n.mul(n.ramp(vor.outputs['Distance'], .32, 0.), n.ramp(n.new('SeparateColor', {0: vor.outputs['Color']}).outputs[0],
+                                                                        .72, .78)), p['dents'])
+    speck = n.mul(n.ramp(n.noise(obj, 1400., 1.), .6, .75), p['speckle'])
+    height = n.add(height, n.mul(dent, -.0004), n.mul(scratch, -.00002), n.mul(speck, .000008))
+
+    # Colour: base mottle, worn bare metal, scratches, dust.
+    mottle = n.ramp(n.add(n.mul(n.noise(obj, 4., 4.), .6), n.mul(n.noise(obj, 40., 3.), .4)), .35, .68)
+    col = n.mix(mottle, linear(p['base']), linear(p['alt']))
+    bare = n.add(edge, n.mul(scratch, .8), n.mul(speck, .15), clamp=True)
+    col = n.mix(bare, col, linear(BARE['colour']))
+    metal = n.lerp(bare, p['metal'], BARE['metal'])
+    rough = n.lerp(bare, rough, BARE['rough'])
+    lumps = n.ramp(n.noise(obj, 25., 5., .65), .35, .7)
+    dust = n.add(n.mul(n.mul(n.add(crevice, n.mul(corner, 1.2)), n.add(.35, n.mul(lumps, .9))), p['dust']),
+                 n.mul(lumps, p['film']), clamp=True)
+    dust = n.mul(dust, n.math('SUBTRACT', 1., n.mul(edge, .7)), clamp=True)    # rubbed edges stay clean
+    col = n.mix(dust, col, linear(DUST['colour']))
+    metal = n.mul(metal, n.math('SUBTRACT', 1., dust), clamp=True)
+    rough = n.math('MINIMUM', n.lerp(dust, rough, DUST['rough']), 1.)
+    height = n.add(height, n.mul(dust, .00015))
+
+    orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
+    bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1.}).outputs[0]
+    shader = n.new('BsdfPrincipled', {'Normal': bump, 'Base Color': col, 'Roughness': rough, 'Metallic': metal})
+    emission = n.new('Emission')
+    out = n.new('OutputMaterial')
+    n.t.links.new(shader.outputs[0], out.inputs['Surface'])
+    target = n.new('TexImage')
+    n.t.nodes.active = target
+    return dict(nodes=n, colours={'Diffuse': col, 'ORM': orm}, shader=shader.outputs[0], emission=emission, out=out,
+                target=target)

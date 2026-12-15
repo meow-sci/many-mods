@@ -30,13 +30,17 @@ What exists, in `art/` (`out/` is scratch and not in git):
 | `spec.py` | reads `dims.json`, builds left-hand parts from their right-hand twins (`mirrorOf`), names meshes, hulls, textures |
 | `geo.py` | closed solids in part space (`Shape`: revolve, lathe, cylinder, tube, box, beam, sweep, coil, bolt ring) |
 | `blockout.py` | every part as simple shapes, `out/blockout.blend`; kept as `art/blockout.blend` |
-| `<family>.py` | a finished family; a part whose `dims.json` entry has `"model": "<family>"` is built there into `out/<Name>.blend` |
+| `<family>.py` | a finished family; a part whose `dims.json` entry has `"model": "<family>"` is built there into `out/<Name>.blend` (so far `wheels.py`: `WheelChevron`) |
+| `surfaces.py` | the procedural surfaces a material slot `<Set>_<Surface>` names |
+| `bake.py` | Cycles bakes those surfaces into the set's atlas, straight to `assets/Textures/` |
+| `keep.py` | `art/<Name>.blend`: the finished part wearing its installed textures (relative paths, nothing packed) |
 | `textures.py` | flat 1024 maps for every set that has no finished part yet; PNG writer |
 | `export.py` | `assets/Meshes/<Name>.glb` (render and `_VM` meshes) and `<Name>_Collision.glb` (hulls from `dims.json`) |
 | `check.py` | the exported files against `dims.json` (below); plain Python with numpy |
 | `preview.py` | fixed views, a sheet of several, a photograph beside a render |
 
-`./make.ps1` runs everything (`-Part`, `-Stage model|bake|export|keep|check|preview`). The block-out takes about 15 s.
+`./make.ps1` runs everything (`-Part`, `-Stage model|bake|export|keep|check|preview`, `-Samples`) in about 80 s with a
+GPU: 15 s for the block-out, about a minute per finished wheel (most of it the first Cycles start).
 
 Conventions the scripts keep:
 
@@ -52,8 +56,32 @@ Conventions the scripts keep:
 `check.py` refuses: a missing or extra mesh or file, a mesh whose node is moved, more than one primitive, open edges or
 an inside-out shell (after welding seams), a part over its triangle budget, a picking mesh of 400 triangles or more, a hull
 that is not closed and convex, a spinning sub-part not centred on its axis, sizes off by more than 2 mm (wheel, motor,
-chassis, core, battery, mast), a corner or rocker-bogie whose pieces do not reach their hub and joint points, and a texture
-of the wrong size.
+chassis, core, battery, mast), a corner or rocker-bogie whose pieces do not reach their hub and joint points, a texture
+of the wrong size, and texels claimed twice in a finished set's atlas.
+
+## How the pilot wheel is made (copy this for the others)
+
+`WheelChevron` in `wheels.py`, class `Chevron`, after the Curiosity photographs and research section 3.2:
+
+* **Skin as one closed shell with real holes**: every angle line carries its own breakpoints across the width, so marker
+  holes, lips and the crown join without T-junctions. Faces with extra points on one side are fine (the exporter
+  triangulates them). The skin is 1.6 mm thick, not 0.75: it reads the same and keeps the two faces apart.
+* **Tread**: grousers are swept chamfered trapezoids standing on the crowned skin, 0.5 mm sunk into it, one closed solid
+  per bar; overlapping solids are allowed. 19 chevrons (a V, each arm broken once by a short step), then 8 straight bars
+  and three rows of marker holes 25 degrees apart, which read M S C in Morse across the width.
+* **Inner**: hub as a revolved profile with radial ribs, six flexures as swept bands that curl from the hub and land on
+  a band along the stiffening ring, socket-head bolts. It stays outboard of the mounting face, so the hub motor fits.
+* **UV atlas shared by both sub-parts**: outer skin unrolled over the top quarter, inner skin under it, lips and
+  ring in thin strips (`Shape.revolve(uv=...)` unrolls and pins), every other face smart-projected and packed below.
+  Packing ignores pinned islands as obstacles, so the pinned faces are hidden while it packs. Density: skin 12.7 px/cm,
+  everything else 9 to 10.
+* **Surfaces** (`surfaces.py`): black anodised skin with turning lines, scratches along the rolling direction, sparse
+  dents and peening; grouser tips and convex edges worn to bare aluminium; dust packed by a short-range occlusion at the
+  foot of each grouser and in corners, a thin film elsewhere; machined hub with turning rings; brushed titanium
+  flexures; steel bolts. Masks come from Cycles' occlusion and bevel nodes in object space, so they follow any shape.
+* **Avoid**: Blender's `pack_islands` moving pinned islands; projecting large flat rings (lips, rings) with smart
+  project, which wastes most of the atlas; `revolve()` and the wheel's own angles count from different axes (+Z toward
+  +X, and +X toward +Z), which matters for sectors.
 
 # What the game asks
 

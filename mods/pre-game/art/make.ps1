@@ -58,6 +58,6 @@ if (& $run 'check') {
 }
 if (& $run 'preview') {
   if ($blocked.Count) { Invoke-Blender @('out/blockout.blend', '--python', 'preview.py', '--', '--parts', ($blocked -join ','), '--res', '400', '--samples', '8', '--sheet', 'blockout') }
-  foreach ($p in $finished) { Invoke-Blender @("out/$p.blend", '--python', 'preview.py', '--', '--parts', $p, '--views', 'quarter,side,inside,low') }
+  foreach ($p in $finished) { Invoke-Blender @("$p.blend", '--python', 'preview.py', '--', '--parts', $p, '--views', 'quarter,side,inside,low,tread', '--sheet', $p) }
 }
 Write-Host ("done in {0:n0} s" -f ((Get-Date) - $t0).TotalSeconds)

@@ -27,6 +27,7 @@ VIEWS = {
     'inside':  ((-1.0, .55, .35), 50),
     'top':     ((.02, .01, 1.0), 50),
     'low':     ((1.0, .6, -.05), 35),
+    'tread':   ((.35, .55, 1.0), 40),
 }
 
 
@@ -60,8 +61,20 @@ def stage(samples):
     scene.render.film_transparent = False
     world = bpy.data.worlds.new('PreviewSky')
     world.use_nodes = True
-    world.node_tree.nodes['Background'].inputs['Color'].default_value = (.09, .095, .11, 1)
-    world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
+    # A pale overcast sky over dark ground, so bare metal has something to reflect.
+    nt = world.node_tree
+    up = nt.nodes.new('ShaderNodeSeparateXYZ')
+    nt.links.new(nt.nodes.new('ShaderNodeTexCoord').outputs['Generated'], up.inputs[0])
+    sky = nt.nodes.new('ShaderNodeMix')
+    sky.data_type = 'RGBA'
+    nt.links.new(nt.nodes.new('ShaderNodeMapRange').outputs[0], sky.inputs[0])
+    rng = sky.inputs[0].links[0].from_node
+    rng.inputs['From Min'].default_value, rng.inputs['From Max'].default_value = -.05, .6
+    nt.links.new(up.outputs[2], rng.inputs['Value'])
+    sky.inputs[6].default_value = (.035, .032, .028, 1)
+    sky.inputs[7].default_value = (.30, .32, .36, 1)
+    nt.links.new(sky.outputs[2], nt.nodes['Background'].inputs['Color'])
+    nt.nodes['Background'].inputs['Strength'].default_value = 1.0
     scene.world = world
     sun = bpy.data.objects.new('PreviewSun', bpy.data.lights.new('PreviewSun', 'SUN'))
     sun.data.energy = 4.5

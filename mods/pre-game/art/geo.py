@@ -66,9 +66,10 @@ class Shape:
         return vs
 
     # -- primitives (part space) --------------------------------------------------------------------------------------
-    def revolve(self, loop, centre, axis, n=32, phase=0.0, a0=None, a1=None):
+    def revolve(self, loop, centre, axis, n=32, phase=0.0, a0=None, a1=None, uv=None):
         """Closed solid of revolution of a closed 2D loop of (radius, along-axis) points, all radius > 0.
-        With a0/a1 (radians) only that sector, capped at both ends."""
+        With a0/a1 (radians) only that sector, capped at both ends. uv=(u0, u1, v0, v_scale) unrolls a full one into a
+        strip of the atlas and pins it, so packing leaves it in place."""
         c, d = Vector(centre), AXES[axis] if isinstance(axis, str) else Vector(axis).normalized()
         u, w = basis(d)
         full = a0 is None
@@ -76,7 +77,25 @@ class Shape:
         angles = [phase + math.tau * i / n for i in range(n)] if full else \
             [a0 + (a1 - a0) * i / n for i in range(steps)]
         loops = [[c + d * t + (u * math.cos(a) + w * math.sin(a)) * r for r, t in loop] for a in angles]
-        return self.rings(loops, close_u=True, close_v=full, cap0=not full, cap1=not full)
+        if uv is None or not full:
+            return self.rings(loops, close_u=True, close_v=full, cap0=not full, cap1=not full)
+        # Unrolled: u runs with the angle, v along the profile in metres times v_scale, seams on both.
+        u0, u1, v0, v_scale = uv
+        layer = self.bm.loops.layers.uv.verify()
+        vs = [[self.vert(p) for p in ring] for ring in loops]
+        m = len(loop)
+        cum = [0.]
+        for k in range(m):
+            a, b = loop[k], loop[(k + 1) % m]
+            cum.append(cum[-1] + math.hypot(a[0] - b[0], a[1] - b[1]))
+        for i in range(n):
+            for k in range(m):
+                corners = ((i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k))
+                f = self.face([vs[ii % n][kk % m] for ii, kk in corners])
+                for lp, (ii, kk) in zip(f.loops, corners):
+                    lp[layer].uv = (u0 + (u1 - u0) * ii / n, v0 + cum[kk] * v_scale)
+                    lp[layer].pin_uv = True
+        return vs
 
     def lathe(self, profile, centre, axis, n=32, phase=0.0):
         """Closed solid of revolution of an open profile (radius, along) whose ends lie on the axis (radius 0)."""
