@@ -54,11 +54,16 @@ def tag(bm, first_face, slot):
 class Chevron:
     """All sizes in metres, relative to the wheel centre; y across the width (part +Y outboard), angles about the axle."""
 
+    SURFACES = ['SkinOuter', 'SkinInner', 'SkinEdge', 'Lip', 'Grouser', 'Ring', 'Hub', 'Spoke', 'Bolt']
+    # Atlas layout (see the module text); a wheel of another size picks its own.
+    U0, U_SPAN, OUTER_V0, INNER_V0, REST_V1, LIP_V0, RING_V0, V_PER_M = U0, U_SPAN, OUTER_V0, INNER_V0, REST_V1, LIP_V0, \
+        RING_V0, V_PER_M
     SKIN = .0016          # the real skin is 0.75 mm; thicker reads the same and keeps both faces apart
     CROWN = .0025         # how far the edges drop below the middle
     LIP, LIP_T = .012, .0022
     RING_T, RING_DEPTH = .003, .021
     GROUSER_EDGE = .006   # grousers stop short of the lips
+    WIDTH_BREAKS = 10     # skin faces across the width (they carry the crown)
 
     def __init__(self, p):
         self.p = p
@@ -113,7 +118,8 @@ class Chevron:
             lines = [a for a in lines if not (a0 - .25 * DEG < a < a1 + .25 * DEG)]
         lines = sorted(set(lines) | {h[0] for h in holes} | {h[1] for h in holes})
         n = len(lines)
-        base = sorted({-e, e, -(e - lt), e - lt} | {self.W * (k / 10 - .5) for k in range(1, 10)})
+        nb = self.WIDTH_BREAKS
+        base = sorted({-e, e, -(e - lt), e - lt} | {self.W * (k / nb - .5) for k in range(1, nb)})
 
         def col_holes(k):
             a = (lines[k] + (lines[(k + 1) % n] if k + 1 < n else lines[0] + 2 * math.pi)) / 2
@@ -138,7 +144,7 @@ class Chevron:
             return verts[key]
 
         def u_of(k):
-            return U0 + U_SPAN * (lines[k] if k < n else 2 * math.pi) / (2 * math.pi)
+            return self.U0 + self.U_SPAN * (lines[k] if k < n else 2 * math.pi) / (2 * math.pi)
 
         def put(face, uvs, slot, pin=True):
             face.material_index = slots.index[slot]
@@ -152,7 +158,8 @@ class Chevron:
             k1 = k + 1
             ua, ub = u_of(k), u_of(k1)
             holes_here = hcols[k]
-            for side, lo, hi, v0, slot in (('o', -e, e, OUTER_V0, 'SkinOuter'), ('i', -(e - lt), e - lt, INNER_V0, 'SkinInner')):
+            for side, lo, hi, v0, slot in (('o', -e, e, self.OUTER_V0, 'SkinOuter'),
+                                           ('i', -(e - lt), e - lt, self.INNER_V0, 'SkinInner')):
                 ys = [y for y in breaks[k] if lo - 1e-9 <= y <= hi + 1e-9]
                 for y0, y1 in zip(ys, ys[1:]):
                     if any(h0 <= (y0 + y1) / 2 <= h1 for h0, h1 in holes_here):
@@ -160,17 +167,17 @@ class Chevron:
                     left = [y for y in line_ys[k] if y0 - 1e-9 <= y <= y1 + 1e-9]
                     right = [y for y in line_ys[k1 % n] if y0 - 1e-9 <= y <= y1 + 1e-9]
                     ring = [v(k, side, y) for y in left] + [v(k1, side, y) for y in reversed(right)]
-                    uvs = [(ua, v0 + (y + e) * V_PER_M) for y in left] + \
-                          [(ub, v0 + (y + e) * V_PER_M) for y in reversed(right)]
+                    uvs = [(ua, v0 + (y + e) * self.V_PER_M) for y in left] + \
+                          [(ub, v0 + (y + e) * self.V_PER_M) for y in reversed(right)]
                     put(bm.faces.new(ring), uvs, slot)
             # Lips: outer edge -> radial wall -> inner edge, at both sides of the width.
-            for sgn, lv0 in zip((-1, 1), LIP_V0):
+            for sgn, lv0 in zip((-1, 1), self.LIP_V0):
                 ye, yi = sgn * e, sgn * (e - lt)
                 d0 = self.r_out(ye) - lip_r                  # profile length: down the wall, across the rim, up again
                 prof = {(('o', ye)): 0., (lip_r, ye): d0, (lip_r, yi): d0 + lt, ('i', yi): d0 + lt + self.r_in(yi) - lip_r}
                 for a, b in ((('o', ye), (lip_r, ye)), ((lip_r, ye), (lip_r, yi)), ((lip_r, yi), ('i', yi))):
                     quad = ((k, *a), (k1, *a), (k1, *b), (k, *b))
-                    uvs = [(u, lv0 + prof[q[1:]] * V_PER_M) for u, q in zip((ua, ub, ub, ua), quad)]
+                    uvs = [(u, lv0 + prof[q[1:]] * self.V_PER_M) for u, q in zip((ua, ub, ub, ua), quad)]
                     put(bm.faces.new([v(*q) for q in quad]), uvs, 'Lip')
             # Hole walls: along the angle lines (sides) and across them (ends).
             for h0, h1 in holes_here:
@@ -222,7 +229,7 @@ class Chevron:
         r0 = self.R - self.RING_DEPTH
         r1 = self.r_in(self.ring_y) + .0004
         s.revolve([(r0, self.c + y0), (r1, self.c + y0), (r1, self.c + y1), (r0, self.c + y1)], (0, 0, 0), 'Y', 192,
-                  uv=(U0, U0 + U_SPAN, RING_V0, V_PER_M * .62))
+                  uv=(self.U0, self.U0 + self.U_SPAN, self.RING_V0, self.V_PER_M * .62))
 
     # -- hub and flexures ----------------------------------------------------------------------------------------------
     HUB = [(.020, 0.0), (.085, 0.0), (.085, .009), (.082, .012), (.082, .036), (.067, .036), (.067, .016), (.041, .016),
@@ -300,8 +307,6 @@ class Chevron:
         return {'Wheel': wheel, 'Inner': inner}
 
 
-SURFACES = ['SkinOuter', 'SkinInner', 'SkinEdge', 'Lip', 'Grouser', 'Ring', 'Hub', 'Spoke', 'Bolt']
-
 
 def catmull(points, per):
     """Catmull-Rom through (a, b) points, 'per' samples per span."""
@@ -317,8 +322,9 @@ def catmull(points, per):
     return [tuple(v) for v in out]
 
 
-def unwrap(objects):
-    """Pinned faces (skin, lips, ring) keep their unrolled UVs; every other face is projected and packed around them."""
+def unwrap(objects, u0=U0, u_span=U_SPAN, rest_v1=REST_V1):
+    """Pinned faces (skin, lips, ring) keep their unrolled UVs; every other face is projected and packed around them,
+    into the box u0..u0+u_span, 0..rest_v1."""
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:
         o.select_set(True)
@@ -341,7 +347,7 @@ def unwrap(objects):
             if f.select:
                 for loop in f.loops:
                     x, y = loop[uv].uv
-                    loop[uv].uv = (U0 + x * U_SPAN, .006 + y * (REST_V1 - .012))
+                    loop[uv].uv = (u0 + x * u_span, .006 + y * (rest_v1 - .012))
         bmesh.update_edit_mesh(o.data)
     # Packing does not avoid pinned islands, so the unrolled faces are hidden while the rest is packed into its box.
     bpy.ops.mesh.hide(unselected=True)
@@ -352,23 +358,39 @@ def unwrap(objects):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+# Each finished wheel: (module, class). Chevron lives here; the others have a module each and reuse its pieces.
+MODELS = {'WheelChevron': (None, 'Chevron'), 'WheelFineTread': ('wheel_finetread', 'FineTread'),
+          'WheelScout': ('wheel_scout', 'Scout'), 'WheelMesh': ('wheel_mesh', 'MeshWheel'),
+          'WheelSpring': ('wheel_spring', 'SpringWheel')}
+
+
+def model(name):
+    module, cls = MODELS[name]
+    if module is None:
+        return globals()[cls]
+    import importlib
+    return getattr(importlib.import_module(module), cls)
+
+
 def build(name):
     data = spec.load()
     p = data['parts'][name]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     coll = geo.collection(name)
-    slots = Slots(p['set'], SURFACES)
-    made = Chevron(p).build(slots)
+    Model = model(name)
+    slots = Slots(p['set'], Model.SURFACES)
+    wheel = Model(p)
+    made = wheel.build(slots)
     pivots = {s['name']: s['pivot'] for s in p['subparts']}
     objects = []
     for sub, shape in made.items():
-        bm = shape.finish(smooth_angle=38, uv=None)
+        bm = shape.finish(smooth_angle=getattr(wheel, 'SMOOTH', 38), uv=None)
         mesh_name = spec.mesh_name(name, sub)
         obj = geo.to_object(mesh_name, bm, pivots[sub], coll)
         slots.attach(obj)
         objects.append(obj)
         print('BUILT', mesh_name, sum(len(f.vertices) - 2 for f in obj.data.polygons), 'tris', flush=True)
-    unwrap(objects)
+    unwrap(objects, wheel.U0, wheel.U_SPAN, wheel.REST_V1)
     vm_mat = geo.material(spec.material_name(p['set']))
     for sub, shape in blockout.shapes(p, 10, data['parts']).items():
         geo.to_object(spec.mesh_name(name, sub) + '_VM', shape.finish(), pivots[sub], coll, vm_mat)

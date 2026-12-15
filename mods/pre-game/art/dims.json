@@ -39,7 +39,7 @@
       "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.0875, "from": -0.20, "to": 0.20}}]
     },
     "WheelFineTread": {
-      "family": "wheel", "set": "WheelFineTread", "budget": 25000,
+      "family": "wheel", "set": "WheelFineTread", "budget": 25000, "model": "wheels",
       "diameter": 0.526, "width": 0.336, "centreY": -0.04, "grousers": [48, 0.010],
       "subparts": [{"name": "Wheel", "pivot": [0, -0.04, 0], "spins": "Y"},
                    {"name": "Inner", "pivot": [0, -0.04, 0], "spins": "Y"}],

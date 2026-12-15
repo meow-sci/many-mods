@@ -160,4 +160,26 @@ CHEVRON = {
     'Bolt': STEEL,
 }
 
-SURFACES = {f'WheelChevron_{k}': v for k, v in CHEVRON.items()}
+# Perseverance: the same finishes, a younger wheel (fewer nicks), wider grouser tops.
+FINE_TREAD = dict(CHEVRON, SkinOuter=dict(CHEVRON['SkinOuter'], nicks=.35, scuffs=.7, dents=.3),
+                  Grouser=dict(CHEVRON['Grouser'], tips=.002, nicks=.4))
+
+# Spirit and Opportunity: black drum, bright machined face, amber Solimide foam (research 3.7: #B5622A, rough 0.95).
+SCOUT = dict(
+    SkinOuter=dict(ANOD, edge=.6, scuffs=.8, scratches=.2, nicks=.45, nick_cell=.014, dents=.2, dent_scale=30.,
+                   speckle=.3, dust=.25, film=.04, corner_dust=2.4, corner_d=.003, arc_r=.13),
+    SkinInner=dict(CHEVRON['SkinInner'], arc_r=.13),
+    SkinEdge=CHEVRON['SkinEdge'],
+    Lip=dict(CHEVRON['Lip'], arc_r=.13),
+    Grouser=dict(ANOD, edge=.55, tips=.0008, tip_wear=1., scuffs=.4, nicks=.4, nick_cell=.014, dust=.15, film=.03,
+                 round=.0005, corner_dust=2.4, corner_d=.003, machining=None, arc_r=.13),
+    Face=dict(MACHINED, pitch=.0006, dust=.3, film=.03, edge=.35, round=.0006),
+    Foam=dict(W, base='#b0602a', alt='#9c5323', metal=0., rough=.93, rough_var=.04, machining=None, speckle=1., edge=.0,
+              dust=.5, film=.08, corner_d=.004, round=.0004),
+    Cap=dict(MACHINED, machining='radial', pitch=.0005, dust=.2, film=.02),
+    Bolt=dict(STEEL, round=.0003),
+)
+
+SURFACES = {f'{set_name}_{k}': v for set_name, table in (('WheelChevron', CHEVRON), ('WheelFineTread', FINE_TREAD),
+                                                         ('WheelScout', SCOUT))
+            for k, v in table.items()}

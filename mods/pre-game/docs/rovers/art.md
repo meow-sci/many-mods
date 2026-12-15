@@ -88,6 +88,16 @@ of the wrong size, and texels claimed twice in a finished set's atlas.
   project, which wastes most of the atlas; `revolve()` and the wheel's own angles count from different axes (+Z toward
   +X, and +X toward +Z), which matters for sectors.
 
+## The other wheels
+
+`wheels.py` keeps the pilot and the shared pieces (`Slots`, `unwrap`, `catmull`, the skin); every other wheel is a
+class in its own module, listed in `wheels.MODELS`, that inherits what it can and lays out its own atlas.
+
+* **`WheelFineTread`** (`wheel_finetread.py`, Perseverance, 24 072 triangles): the pilot's skin without marker holes,
+  2 mm thick, crown 3.9 mm; 48 grousers 10 mm high, 3.4 mm across the top, each a gentle S that shifts 0.6 of a pitch
+  from edge to edge; a hub with 12 radial pockets and six bosses; six spokes 21 x 9 mm that run straight out to 0.7 R
+  and curl a quarter radian into clevis pads bolted to a deep ring a third of the width from the outboard edge.
+
 # What the game asks
 
 * One material and one primitive per mesh, no see-through, no double-sided faces, real geometry for open mesh and spokes.
