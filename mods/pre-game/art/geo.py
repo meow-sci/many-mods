@@ -192,6 +192,125 @@ class Shape:
             p = c + (u * math.cos(a) + w * math.sin(a)) * radius
             self.cylinder(p - d * head_h * .3, p + d * head_h, head_r, n)
 
+    # -- hard-surface kit (boxes, plates, tubes, fasteners, lettering) --------------------------------------------------
+    def hull(self, points):
+        """Closed convex solid around part points; coplanar triangles are merged, so flat sides stay single faces."""
+        tmp = bmesh.new()
+        for p in points:
+            tmp.verts.new(Vector(p) - self.pivot)
+        res = bmesh.ops.convex_hull(tmp, input=tmp.verts[:])
+        bmesh.ops.delete(tmp, geom=[g for g in set(res['geom_interior'] + res['geom_unused'])
+                                    if isinstance(g, bmesh.types.BMVert)], context='VERTS')
+        bmesh.ops.dissolve_limit(tmp, angle_limit=.0005, verts=tmp.verts[:], edges=tmp.edges[:])
+        bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces[:])
+        self.merge(tmp)
+
+    def merge(self, other, matrix=None):
+        """Append another bmesh (part space relative to this pivot, or Blender space through 'matrix'), then free it."""
+        bmesh.ops.transform(other, matrix=matrix if matrix is not None else TO_PART.inverted(), verts=other.verts[:])
+        vmap = {v: self.bm.verts.new(v.co) for v in other.verts}
+        for f in other.faces:
+            self.bm.faces.new([vmap[v] for v in f.verts]).smooth = f.smooth
+        other.free()
+
+    def rbox(self, lo, hi, r=.0015, seg=2):
+        """Box with rounded edges of radius r (seg steps per quarter round): the 0.5 to 2 mm edge every real part has."""
+        lo, hi = Vector(lo), Vector(hi)
+        pts = []
+        for cx in (lo.x + r, hi.x - r):
+            for cy in (lo.y + r, hi.y - r):
+                for cz in (lo.z + r, hi.z - r):
+                    sx, sy, sz = (1 if cx > (lo.x + hi.x) / 2 else -1), (1 if cy > (lo.y + hi.y) / 2 else -1), \
+                        (1 if cz > (lo.z + hi.z) / 2 else -1)
+                    for i in range(seg + 1):
+                        a = math.pi / 2 * i / seg
+                        for j in range(seg + 1):
+                            b = math.pi / 2 * j / seg
+                            pts.append((cx + sx * r * math.cos(a) * math.cos(b), cy + sy * r * math.cos(a) * math.sin(b),
+                                        cz + sz * r * math.sin(a)))
+        self.hull(pts)
+
+    def prism(self, outline, origin, u, v, t0, t1):
+        """A flat solid: a closed 2D outline (any shape, counter-clockwise) in the plane origin + a u + b v, from t0 to t1
+        along u x v. Arrows, gussets, letters' backing plates."""
+        o, u, v = Vector(origin), Vector(u).normalized(), Vector(v).normalized()
+        n = u.cross(v)
+        loops = [[o + u * a + v * b + n * t for a, b in outline] for t in (t0, t1)]
+        return self.rings(loops)
+
+    def tube_path(self, path, r, n=10, cap=True, closed=False):
+        """Round tube or cable along a path of part points; the section is carried along without twist."""
+        pts = [Vector(q) for q in path]
+        m = len(pts)
+        u = None
+        loops = []
+        for i in range(m):
+            if closed:
+                t = pts[(i + 1) % m] - pts[i - 1]
+            else:
+                t = pts[min(i + 1, m - 1)] - pts[max(i - 1, 0)]
+            t.normalize()
+            u = basis(t)[0] if u is None else (u - t * u.dot(t))
+            if u.length < 1e-9:
+                u = basis(t)[0]
+            u.normalize()
+            w = t.cross(u)
+            loops.append([pts[i] + (u * math.cos(math.tau * k / n) + w * math.sin(math.tau * k / n)) * r for k in range(n)])
+        return self.rings(loops, close_v=closed, cap0=cap and not closed, cap1=cap and not closed)
+
+    def bolt(self, p, axis, head_r, kind='socket', n=10):
+        """A fastener head standing on a face at p, axis out of the face: 'socket' (cap screw with its hex recess shown as
+        a smaller top), 'hex', 'button' (dome) or 'rivet'."""
+        p, d = Vector(p), Vector(axis).normalized()
+        if kind == 'hex':
+            self.cylinder(p - d * .0005, p + d * head_r * .7, head_r, 6)
+            self.cylinder(p - d * .0005, p + d * head_r * .12, head_r * 1.12, n)          # washer
+        elif kind == 'socket':
+            self.cylinder(p - d * .0005, p + d * head_r * .9, head_r, n)
+            self.cylinder(p + d * head_r * .9, p + d * head_r * 1.0, head_r * .55, 6)
+        else:
+            h = head_r * (.55 if kind == 'button' else .45)
+            prof = [(0, -.0005)] + [(head_r * math.cos(a), h * math.sin(a))
+                                    for a in (k * math.pi / 2 / 3 for k in range(3))] + [(0, h)]
+            prof[1] = (head_r, -.0005)
+            self.lathe(prof, p, d, n)
+
+    def text(self, body, origin, u, v, height, depth, font=None):
+        """Raised lettering: Blender's built-in font, one closed solid per glyph, baseline along u, letters up along v,
+        height of a capital in metres, standing 'depth' out of the face along u x v. Returns the width."""
+        cu = bpy.data.curves.new('_text', 'FONT')
+        cu.body = body
+        cu.size = height / .7                  # Bfont capitals stand about 0.7 of the size
+        cu.extrude = depth / 2
+        cu.fill_mode = 'BOTH'
+        cu.resolution_u = 3
+        if font:
+            cu.font = font
+        cu.align_x = 'CENTER'
+        ob = bpy.data.objects.new('_text', cu)
+        bpy.context.scene.collection.objects.link(ob)
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        tmp = bmesh.new()
+        tmp.from_mesh(me)
+        bmesh.ops.remove_doubles(tmp, verts=tmp.verts[:], dist=1e-6)
+        lo = min(v_.co.x for v_ in tmp.verts)
+        hi = max(v_.co.x for v_ in tmp.verts)
+        o, u, v = Vector(origin) - self.pivot, Vector(u).normalized(), Vector(v).normalized()
+        n = u.cross(v)
+        # Text space (x along the line, y up, z out of the face, centred on z 0) to Blender space via part axes.
+        m = Matrix.Identity(4)
+        for i, axis in enumerate((u, v, n)):
+            b = P(axis)
+            m[0][i], m[1][i], m[2][i] = b.x, b.y, b.z
+        c = P(o + n * depth / 2)
+        m[0][3], m[1][3], m[2][3] = c.x, c.y, c.z
+        self.merge(tmp, m)
+        bpy.data.objects.remove(ob)
+        bpy.data.curves.remove(cu)
+        bpy.data.meshes.remove(me)
+        return hi - lo
+
     # -- finishing ----------------------------------------------------------------------------------------------------
     def mirror_y(self):
         """Part Y to -Y (Blender X): the left-hand twin. Mirroring turns faces inside out, so they are reversed."""
