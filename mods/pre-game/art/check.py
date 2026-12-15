@@ -209,7 +209,7 @@ def check_part(name, p):
             if len(m['prims']) != 1:
                 fail(f'{mname}: {len(m["prims"])} primitives, the game draws only the first')
             pos, tris, uv = m['prims'][0]
-            if not suffix and uv is not None:
+            if not suffix and uv is not None and 'mirrorOf' not in p:     # a mirrored twin reuses its twin's texels
                 ATLAS.setdefault(p['set'], []).append((mname, uv, tris))
             holes = open_edges(pos, tris)
             if holes:

@@ -275,3 +275,60 @@ def to_object(name, bm, pivot, coll, mat=None):
 def srgb_to_linear(hexcode):
     c = [int(hexcode[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
+
+
+# -- pipes and shared atlases (motors, suspensions, mast) -----------------------------------------------------------------
+def transport_frames(path, hint=None):
+    """(u, w) square to the path at each point, carried along without twist, so swept tubes do not corkscrew."""
+    pts = [Vector(p) for p in path]
+    m = len(pts)
+    tans = [(pts[min(i + 1, m - 1)] - pts[max(i - 1, 0)]).normalized() for i in range(m)]
+    u, _ = basis(tans[0], hint)
+    out = []
+    for t in tans:
+        u = u - t * u.dot(t)
+        if u.length < 1e-9:
+            u, _ = basis(t)
+        u.normalize()
+        out.append((u.copy(), t.cross(u).normalized()))
+    return out
+
+
+def tube_path(s, path, r, n=12, r1=None, cap=True, phase=0.0):
+    """Round bar of radius r (tapering to r1) along a path of part points; a closed solid."""
+    m = len(path)
+    loops = []
+    for i, (p, (u, w)) in enumerate(zip(path, transport_frames(path))):
+        rr = r if r1 is None else r + (r1 - r) * i / (m - 1)
+        loops.append([Vector(p) + (u * math.cos(phase + math.tau * k / n) + w * math.sin(phase + math.tau * k / n)) * rr
+                      for k in range(n)])
+    return s.rings(loops, cap0=cap, cap1=cap)
+
+
+def smooth_path(points, per=4):
+    """Catmull-Rom through part points, 'per' samples per span: bends for cables and tubes."""
+    P = [Vector(p) for p in points]
+    P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(per):
+            t = k / per
+            out.append(.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(P[-2])
+    return out
+
+
+def pack_uv(objects, angle=50, margin=.003):
+    """One atlas for all the objects: every face smart-projected at one texel density, then packed together."""
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_mode(type='FACE')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0, scale_to_bounds=False)
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=margin, shape_method='CONCAVE')
+    bpy.ops.object.mode_set(mode='OBJECT')

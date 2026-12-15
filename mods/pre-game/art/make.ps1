@@ -43,7 +43,15 @@ if (& $run 'model') {
 }
 if (& $run 'bake') {
   & $PY textures.py
-  foreach ($p in $finished) { Invoke-Blender @("out/$p.blend", '--python', 'bake.py', '--', '--samples', $Samples) }
+  # Parts that share a texture set bake together once (bake.py brings in the set's other parts).
+  $baked = @{}
+  foreach ($p in $finished) {
+    $q = $dims.parts.$p
+    $set = if ($q.mirrorOf) { $dims.parts.($q.mirrorOf).set } else { $q.set }
+    if ($baked[$set]) { continue }
+    $baked[$set] = $true
+    Invoke-Blender @("out/$p.blend", '--python', 'bake.py', '--', '--samples', $Samples)
+  }
 }
 if (& $run 'export') {
   if ($blocked.Count) { Invoke-Blender @('out/blockout.blend', '--python', 'export.py', '--', '--parts', ($blocked -join ',')) }

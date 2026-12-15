@@ -21,7 +21,9 @@ import surfaces  # noqa: E402
 import textures  # noqa: E402
 
 # Sub-parts that move as one, per family; every other mesh is hidden while a group bakes.
-RIGID = {'wheel': [['Wheel', 'Inner']], 'motor': [['Stator'], ['Rotor']]}
+RIGID = {'wheel': [['Wheel', 'Inner']], 'motor': [['Stator'], ['Rotor']],
+         'corner': [['Base'], ['UpperArm'], ['LowerArm'], ['Upright'], ['SpringUpper'], ['SpringLower'], ['Coil'], ['TieRod']],
+         'rocker': [['Base'], ['Rocker'], ['Bogie'], ['SteerFront'], ['SteerRear']], 'mast': [['Base'], ['Head']]}
 
 
 def cycles(samples):
@@ -63,8 +65,14 @@ def shrink(a, size):
 
 
 def bake_part(name, p, size, orm_size=None):
-    groups = RIGID.get(p['family'], [[s['name'] for s in p['subparts']]])
-    objects = [bpy.data.objects[spec.mesh_name(name, s)] for g in groups for s in g]
+    bake_set([(name, p)], size, orm_size)
+
+
+def bake_set(members, size, orm_size=None):
+    """Parts of one set into one atlas (their UVs never overlap); each rigid group of each part still bakes alone."""
+    name, p = members[0]
+    groups = [(n, g) for n, q in members for g in RIGID.get(q['family'], [[s['name'] for s in q['subparts']]])]
+    objects = [bpy.data.objects[spec.mesh_name(n, s)] for n, g in groups for s in g]
     built = {}
     for o in objects:
         for slot in o.material_slots:
@@ -86,12 +94,12 @@ def bake_part(name, p, size, orm_size=None):
                 links.new(b['colours'][which], b['emission'].inputs['Color'])
                 links.new(b['emission'].outputs[0], b['out'].inputs['Surface'])
         first = True
-        for group in groups:
-            members = {spec.mesh_name(name, s) for s in group}
+        for owner, group in groups:
+            inside = {spec.mesh_name(owner, s) for s in group}
             for o in bpy.data.objects:
                 if o.type == 'MESH':
-                    o.hide_render = o.name not in members
-            for o in (bpy.data.objects[m] for m in members):
+                    o.hide_render = o.name not in inside
+            for o in (bpy.data.objects[m] for m in inside):
                 bpy.ops.object.select_all(action='DESELECT')
                 o.select_set(True)
                 bpy.context.view_layer.objects.active = o
@@ -128,9 +136,30 @@ def main():
     a = a.parse_args(argv)
     data = spec.load()
     cycles(a.samples)
-    for name, p in data['parts'].items():
-        if name in bpy.data.collections and 'model' in p:
-            bake_part(name, p, a.size or data['sets'][p['set']]['size'], data['sets'][p['set']].get('ormSize'))
+    present = [(n, p) for n, p in data['parts'].items() if n in bpy.data.collections and 'model' in p]
+    for set_name in dict.fromkeys(p['set'] for _, p in present):
+        size, orm = a.size or data['sets'][set_name]['size'], data['sets'][set_name].get('ormSize')
+        family = [(n, p) for n, p in data['parts'].items() if p['set'] == set_name and 'model' in p]
+        if len(family) == 1:
+            bake_part(*family[0], size, orm)
+            continue
+        # A shared atlas: the set's other parts come in from their own out/<Name>.blend. Mirrored twins use their
+        # twin's texels and are not baked.
+        members = [(n, p) for n, p in family if 'mirrorOf' not in p and (n in bpy.data.collections or bring_in(n))]
+        if members:
+            bake_set(members, size, orm)
+
+
+def bring_in(name):
+    path = spec.OUT / f'{name}.blend'
+    if not path.exists():
+        print('WARN', name, 'not built yet: its share of the atlas stays empty', flush=True)
+        return False
+    with bpy.data.libraries.load(str(path), link=False) as (_, into):
+        into.collections = [name]
+    for c in into.collections:
+        bpy.context.scene.collection.children.link(c)
+    return True
 
 
 main()
