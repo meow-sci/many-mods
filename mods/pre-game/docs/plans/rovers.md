@@ -1,0 +1,415 @@
+---
+type: Plan
+title: Rovers implementation plan
+description: Tasks, interfaces, tests and acceptance for the first version of pre-game and its rovers.
+tags: [plan, rovers, pre-game]
+generated: { by: claude-code, at: 2026-12-15T23:30:00Z }
+status: draft
+---
+
+# Rovers Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
+
+**Goal:** A new mod, pre-game, whose first system lets players build and drive rovers on real wheel, soil, suspension and
+boulder physics, from a 90 kg robot to a 600 kg dune racer.
+
+**Architecture:** A game-free C# core solves each rover as a small hinged mechanism in short implicit substeps, with
+Bekker-Wong and Janosi soil under every wheel and true convex contact with boulders. A KSA adapter runs it just before each
+Bepu step and hands back the body's velocity. Systems meet only through `MeowSci.PreGame.Contracts`.
+
+**Tech Stack:** .NET 10, System.Numerics, Harmony and StarMap (compile-only), BepuPhysics types of the game (adapter only),
+Blender 5.3 Python for art, ksa-agent harness.
+
+**Spec:** [rovers/physics.md](../rovers/physics.md), [rovers/integration.md](../rovers/integration.md),
+[rovers/parts.md](../rovers/parts.md), [rovers/art.md](../rovers/art.md), [rovers/testing.md](../rovers/testing.md),
+[contracts.md](../contracts.md), [systems/rovers.md](../systems/rovers.md), [AGENTS.md](../../AGENTS.md). Where this plan and
+a spec page disagree, the page wins.
+
+## Global Constraints
+
+- Work only in this worktree, branch `feat/pre-game-rovers`. Commit locally, never push, never open a pull request.
+- Commit only your own paths: `git add <paths>` then `git commit <paths>`; another track commits in the same worktree.
+  Never `git stash`, `git add -A`, `git reset` or `git checkout` of files that are not yours.
+- Commit messages: `type(pre-game): summary`, written for players; the attribution line given in your dispatch; no model
+  names anywhere in code, docs or commits.
+- Compile against `../ksa-game-assemblies/current/dll` only. No package versions outside `Directory.Packages.props`. No new
+  NuGet packages. No game, StarMap, Harmony or Bepu DLL in the payload.
+- `rovers/physics` has no game or Bepu types, no allocation and no exceptions per step, is deterministic.
+- Worker-thread code (`rovers/game/Physics/`) never throws, blocks, allocates per step, logs per step, uses ImGui or the renderer.
+- Part ids, connector keys, sub-part order, mesh and material names exactly as in `rovers/parts.md`.
+- Windows follow `shared/ConsoleUi`; texts for players are short and plain.
+- Docs move with the code in the same commit (table in AGENTS.md). A changed design decision changes its spec page.
+- Comments say why, in one or two lines. No change history in comments.
+- Game runs: own harness in this worktree, `dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game`,
+  whole scenarios or shot lists, never one command per check. Only one task uses the game at a time (the code track owns it; the art
+  track asks for pictures through a shot list in its last tasks). Stop only a game you started.
+- Subagents do not start subagents.
+
+## Review Focus
+
+- A rover loses or gains a wheel part (staging, breaking, editor change) while driving: the rig is rebuilt, no exception, the
+  rest drives on. (Task 7)
+- A rover hits terrain or a boulder at 60 m/s: no tunnelling, no non-finite state, the game keeps running. (Tasks 4, 11)
+- Two rovers in one physics bubble, touching each other's wheels: both stay solved, equal and opposite impulses. (Task 7)
+- A rover carried to orbit on a rocket, switched on: full time compression, no solver cost. (Task 8)
+- A save made while driving is loaded: the rover neither jumps nor sinks. (Task 10)
+- A craft with one wheel, three wheels, or wheels pointing the wrong way: behaves as physics says, no division by zero, the
+  window says what is odd. (Tasks 4, 10)
+
+## Tracks
+
+Code track: Tasks 1 to 13 in order. Art track: Tasks 20 to 25 in order, alongside, only in `art/`, `assets/Meshes/`,
+`assets/Textures/`, `docs/rovers/art.md`. They meet at Task 6, which needs Task 20's block-out meshes.
+
+## File map
+
+```text
+mods/pre-game/
+  PreGame.csproj  PreGame.slnx  mod.toml  release-major.txt  ksa-agent.json  README.md  AGENTS.md
+  src/            Mod.cs  SystemHost.cs  ContractRegistry.cs  ClockPace.cs  ClockPacer.cs  ModsMenuEntry.cs
+  contracts/      PreGame.Contracts.csproj  (one file per type)
+  rovers/physics/ PreGame.Rovers.Physics.csproj
+    Soil/         SoilDef.cs  Soils.cs  PressureTable.cs
+    Wheel/        WheelSpec.cs  TreadContact.cs  ShearState.cs  RutField.cs
+    Ground/       GroundPatch.cs
+    Obstacles/    ConvexShape.cs  ObstacleSet.cs  Gjk.cs  Epa.cs  WheelContact.cs
+    Rig/          RoverRig.cs  JointSpec.cs  CoordSpec.cs  WheelMount.cs  RigBuilder.cs  Kinematics.cs
+    Drive/        MotorSpec.cs  DriveCommand.cs  Steering.cs  DriverAids.cs
+    Solve/        RoverSolver.cs  RoverState.cs  StepInput.cs  StepReport.cs  LinearSolve.cs
+    Parts/        PartCatalogue.cs            (reads rover-parts.json; System.Text.Json source generated)
+  rovers/lab/     RoversLab.csproj  Program.cs  Courses/*.json  Svg.cs
+  rovers/game/    PreGame.Rovers.csproj  RoverSystem.cs  RoverService.cs
+    Content/      rover-parts.json
+    Physics/      SimulateHook.cs  HeightTiles.cs  ObstacleGatherer.cs  RoverInstance.cs  RoverSnapshot.cs
+    Control/      DriveKeys.cs  Parking.cs  DrivePower.cs
+    Build/        RoverRegistry.cs  PartScan.cs
+    Looks/        Poser.cs  Dust.cs  Tracks.cs
+    Ui/           RoverWindow.cs  WheelDiagram.cs  SetupPanel.cs
+    Saving/       RoverSaveFile.cs  SaveHooks.cs
+    AgentCommands.cs
+  assets/         PreGameRovers.xml  Meshes/  Textures/  Vehicles/
+  art/            *.py  make.ps1  *.blend  reference/
+  tests/          PreGame.Architecture.Tests/  PreGame.Rovers.Physics.Tests/  game/{scenarios,shots,vehicles}/
+  tools/          check-stage.py  check-parts.py  make-rovers.py
+```
+
+---
+
+### Task 1: The mod, its systems host and contracts
+
+**Files:** Create `PreGame.csproj`, `PreGame.slnx`, `mod.toml`, `release-major.txt` (`1`), `ksa-agent.json`, `README.md`, `src/*`,
+`contracts/*`, empty projects `rovers/physics`, `rovers/game` (with `RoverSystem` that starts and does nothing),
+`tests/PreGame.Architecture.Tests/*`, `tools/check-stage.py`, `.github/workflows/pre-game.yml`,
+`tests/game/scenarios/smoke.json`, `docs/game-tests.md`, `docs/upgrade-ksa/mods/pre-game.md` (root docs). Modify `ManyMods.slnx`,
+root `README.md`, root `docs/upgrade-ksa/index.md` and `game-subsystems.md`.
+
+**Interfaces:**
+- Consumes: `docs/adding-a-mod.md`; `mods/the-dish` as the pattern for every project file, the workflow and the harness layer;
+  `mods/wing-walker/WingWalker.csproj` for project references inside a payload.
+- Produces: everything in [contracts.md](../contracts.md), one file per type, plus
+
+```csharp
+namespace MeowSci.PreGame;
+public sealed class SystemHost(IReadOnlyList<ISystem> systems, Action<string> log)
+{ public void StartAll(); public void StopAll(); public IReadOnlyList<ISystem> Systems { get; } }
+public sealed class ContractRegistry : IContractRegistry { }
+public sealed class ClockPace : IClockPace { public double LimitStep(double realSeconds); } // longest allowed step, infinity when free
+namespace MeowSci.PreGame.Rovers;
+public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, Action<string> log) : ISystem { }
+```
+
+`SystemHost`, `ContractRegistry`, `ClockPace` have no game types (the test project compiles them as source).
+`ClockPacer` (game side): a postfix on `Universe.ApplyVehicleSolvers` calls `Universe.LimitNextStep` with the end time from
+`ClockPace.LimitStep`, as integration.md "Parking and time compression" describes. No time compression setter is patched.
+
+- [ ] Write architecture tests: `Contracts_reference_no_project`; `Physics_references_nothing_of_ours_or_the_game` (project
+  file and, when built, the assembly's reference list); `No_system_references_another_system`; `Every_system_has_an_exit_page`
+  (each folder with an `ISystem` has `docs/systems/<id>.md` containing the headings "What the game lacks", "Signs that the game
+  has its own", "Handing over"); `Host_rolls_back_a_system_that_throws_and_starts_the_rest`;
+  `Lowest_pace_wins_and_disposing_restores_the_next`; `No_hold_means_no_limit`; `Infinite_pace_is_no_hold`;
+  `Find_returns_null_after_withdraw`.
+- [ ] Run: `dotnet run -c Release --project mods/pre-game/tests/PreGame.Architecture.Tests` , see them fail, implement, see them pass.
+- [ ] `dotnet build ManyMods.slnx -c Release` passes; `artifacts/stage/pre-game` holds the four `MeowSci.PreGame*.dll` and no host DLL
+  (`check-stage.py` verifies the list).
+- [ ] Harness: set up this worktree's `.harness` (StarMap copied from the main checkout's `.harness/starmap/0.5.4`, the local
+  config copied); `launch --build`, `run smoke` passes with the `pregame.state` command reporting `rovers: Running`.
+- [ ] Commit `feat(pre-game): start the pre-game mod with its systems and contracts`.
+
+### Task 2: Soil and tread contact
+
+**Files:** Create `rovers/physics/{Soil,Wheel,Ground}/*`, `rovers/lab/{RoversLab.csproj,Program.cs,Svg.cs}`,
+`tests/PreGame.Rovers.Physics.Tests/{Program.cs,Check.cs,SoilTests.cs,TreadTests.cs}`.
+
+**Interfaces:**
+- Consumes: physics.md sections "Soil", "Ground", "Soils".
+- Produces:
+
+```csharp
+namespace MeowSci.PreGame.Rovers.Physics;
+public sealed record SoilDef(string Id, float N, float Kc, float Kphi, float Cohesion, float Phi /*rad*/, float ShearLength,
+    float Density, float Rebound, float SlipSinkage);
+public static class Soils { public static readonly SoilDef Luna, Mars, Earth; public static SoilDef ForBody(string id, bool hasAir); }
+public sealed record WheelSpec(string Id, float Radius, float Width, float CrownDrop, float Mass, float SpinInertia,
+    float RadialStiffness, float StopTravel, float StopStiffness, int Grousers, float GrouserHeight, float RockGrip,
+    float RollingResistance);
+public sealed class PressureTable                     // one per wheel and soil, immutable
+{ public PressureTable(WheelSpec wheel, SoilDef soil); public float Pressure(float overlap, out float slope);
+  public float SoilShare(float overlap); public float Unload(float overlap, float deepest, out float slope); }
+public sealed class GroundPatch                       // reused buffer
+{ public void Reset(Vector3 origin, Vector3 east, Vector3 north, Vector3 up, float spacing, int columns, int rows);
+  public Span<float> Heights { get; }                 // column + row * columns, metres along up from origin
+  public float Sample(Vector3 point, out Vector3 normal); // height of point above ground (negative inside), bilinear
+  public bool Covers(Vector3 point, float margin); }
+public struct ShearState { public Vector2 Shear; public float RollSide; public float Dig; }
+public sealed class RutField { public float Deepest(Vector2 cell); public void Press(Vector2 cell, float overlap); public void Clear(); }
+public struct TreadResult { public Vector3 Force, TorqueAtHub, Centre, Normal; public float NormalForce, NormalStiffness,
+    ShearStiffness, ContactLength, MeanPressure, Sinkage, Slip; public bool Touching; }
+public static class TreadContact
+{ public static void Evaluate(WheelSpec wheel, SoilDef soil, PressureTable table, GroundPatch ground, RutField? ruts,
+    Vector3 hub, Vector3 axle /*unit, outboard*/, Vector3 hubVelocity, Vector3 wheelOmega, float gravity, float dt,
+    ref ShearState state, out TreadResult result); }
+```
+
+- [ ] Tests first, one per row of physics.md "Checks" that names a single wheel on soil (standing sinkage for the LRV and
+  Curiosity wheels, force against depth, drawbar pull, free rolling, grousers, second pass, digging), with that page's
+  numbers as assertions, plus `No_force_without_overlap`, `Same_input_same_bits`, `Evaluate_allocates_nothing`.
+- [ ] Implement; tune only `SoilDef` constants and the factors physics.md gives as numbers, and write any new value back there.
+- [ ] `rovers-lab wheel <wheel> <soil>` prints the CSV and writes the SVG; look at the plots of all five wheels on all three soils.
+- [ ] Benchmark line in the test run: `TreadContact.Evaluate` under 1.2 microseconds.
+- [ ] Commit `feat(pre-game): wheels that press, grip and dig in soil`.
+
+### Task 3: Wheels against solid shapes
+
+**Files:** Create `rovers/physics/Obstacles/*`, tests `ObstacleTests.cs`.
+
+**Interfaces:**
+- Produces:
+
+```csharp
+public enum ShapeKind : byte { Sphere, Capsule, Box, Cylinder, Hull, Triangle }
+public struct ConvexShape { public ShapeKind Kind; public Vector3 HalfSize; /* or radius, half length */ public int FirstVertex, VertexCount;
+    public Vector3 Position; public Quaternion Orientation; public Vector3 Velocity, AngularVelocity; public float InverseMass;
+    public Matrix4x4 InverseInertia; public float Grip; public int Id; }
+public sealed class ObstacleSet { public const int MaxObstacles = 24; public void Clear(); public bool TryAdd(in ConvexShape shape);
+    public int AddVertices(ReadOnlySpan<Vector3> vertices); public int Count { get; } public ref ConvexShape this[int i] { get; }
+    public ref Vector3 ImpulseOn(int i); public ref Vector3 AngularImpulseOn(int i); }
+public struct WheelHit { public int Obstacle; public Vector3 Point, Normal; /* toward the wheel */ public float Depth; }
+public static class WheelContact
+{ public static int Find(WheelSpec wheel, Vector3 hub, Vector3 axle, ObstacleSet obstacles, ReadOnlySpan<int> candidates, Span<WheelHit> hits);
+  public static float FirstTouch(WheelSpec wheel, Vector3 hub, Vector3 axle, Vector3 motion, ObstacleSet obstacles, ReadOnlySpan<int> candidates); } // 0..1, 1 = free
+```
+
+- [ ] Tests: brute force comparison over 10 000 random poses per shape kind (distance within 1 mm, normal within 1 degree
+  where depth is above 5 mm), `Hull_vertices_are_rotated_with_the_shape`, `Deep_overlap_returns_a_finite_push_out`,
+  `Degenerate_and_touching_shapes_finish_in_32_iterations`, `First_touch_never_passes_a_shape` (1 000 random sweeps at 5 to 60 m/s past
+  a 0.3 m rock), `Find_allocates_nothing`, benchmark under 1.5 microseconds per hull of 32 vertices.
+- [ ] Implement with GJK on the inner cylinder's support function; warm start from the last axis per wheel and obstacle.
+- [ ] Commit `feat(pre-game): wheels that feel boulders from every side`.
+
+### Task 4: The rover mechanism and the implicit step
+
+**Files:** Create `rovers/physics/{Rig,Solve}/*`, tests `RigTests.cs`, `SolverTests.cs`, `ObstacleDriveTests.cs`.
+
+**Interfaces:**
+- Consumes: Tasks 2 and 3.
+- Produces:
+
+```csharp
+public readonly record struct JointSpec(int Parent, Vector3 Pivot, Vector3 Axis, int Coord, float Factor, float Mass, Vector3 MassCentre);
+public readonly record struct CoordSpec(float Min, float Max, float Spring, float FreeAngle, float BumpDamping, float ReboundDamping,
+    float Friction, bool Locked);
+public readonly record struct WheelMount(int Joint, Vector3 Hub, Vector3 Axle, bool KeepsCamber, float SteerLimit, float SteerRate,
+    WheelSpec Wheel, MotorSpec? Motor, float MotorMass);
+public sealed class RoverRig                          // immutable
+{ public static RoverRig Create(JointSpec[] joints, CoordSpec[] coords, WheelMount[] wheels, float totalMass, Matrix4x4 totalInertia,
+    List<string> warnings); }                        // positions relative to the whole craft's centre of mass
+public struct StepInput { public float Dt; public Vector3 Velocity, AngularVelocity; public Quaternion Orientation; // rover to world
+    public Vector3 Acceleration, AngularAcceleration; /* what the host adds itself this step */ public Vector3 Up; public float Gravity; }
+public sealed class RoverState { /* q, qd, spin, spin angle, steer, shear, ruts */ public void Reset(); }
+public sealed class StepReport { public Vector3 Velocity, AngularVelocity; public int Substeps, WheelsTouching; public bool Failed;
+    public WheelReport[] Wheels; }                   // load, slip, sinkage, torque, power, touching soil/rock, contact point and normal
+public sealed class RoverSolver(RoverRig rig, SoilDef soil)
+{ public RoverState State { get; } public void SetSoil(SoilDef soil); public void SetMass(float totalMass, Matrix4x4 totalInertia);
+  public void Step(in StepInput input, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, StepReport report); }
+```
+
+`StepReport.Velocity` is already without the host's own additions. `MotorSpec` and `DriveCommand` get their final fields here
+(Task 5 gives them behaviour): `DriveCommand(float Throttle, float Brake, float Steer, float Crab, float Spin, float RideHeight,
+float SpeedLimit, float PowerShare, DriveAids Aids)`, all in [-1, 1] except limits.
+
+- [ ] Tests: the "Checks" rows for flight, drop, spring frequency, rocker-bogie load sharing, steps, boulders, speed against rocks,
+  substep agreement, parked on a slope; plus `One_three_and_eight_wheels_settle`, `Wheel_mounted_upside_down_stays_finite`,
+  `Zero_gravity_stays_finite`, `Clamped_mass_warns`, `Step_allocates_nothing`, `Same_input_same_bits`.
+- [ ] Implement per physics.md "The vehicle as a small mechanism" and "The implicit step". Analytic Jacobians; a debug-only test compares
+  them with finite differences (`Jacobians_match_finite_differences`, 1e-3).
+- [ ] Benchmark in the test run: six-wheel rover, 4 substeps, 2 boulders: at most 60 microseconds.
+- [ ] Commit `feat(pre-game): rovers with working suspension over rough ground`.
+
+### Task 5: Motors, steering, driver aids, courses
+
+**Files:** Create `rovers/physics/Drive/*`, `rovers/physics/Parts/PartCatalogue.cs`, `rovers/game/Content/rover-parts.json`,
+`rovers/lab/Courses/*.json`, tests `DriveTests.cs`, `CourseTests.cs`.
+
+**Interfaces:**
+- Produces:
+
+```csharp
+public sealed record MotorSpec(string Id, float StallTorque, float PeakPower, float NoLoadSpeed, float Efficiency, float BrakeTorque, float CopperLoss);
+public sealed class PartCatalogue
+{ public static PartCatalogue Load(Stream json); public WheelSpec? Wheel(string partId); public MotorSpec? Motor(string partId);
+  public SuspensionSpec? Suspension(string partId); public ChassisSpec? Chassis(string partId); }
+public static class RigBuilder                        // used by the lab and by the game
+{ public static RoverRig Build(IReadOnlyList<PlacedPart> parts, float totalMass, Matrix4x4 totalInertia, Vector3 centreOfMass,
+    float gravity, List<string> warnings); }
+public readonly record struct PlacedPart(int Index, int Parent, string ParentConnector, string PartId, Vector3 Position, Quaternion Orientation);
+```
+
+  `RigBuilder` finds chains chassis, suspension, motor, wheel; pairs a left and a right rocker-bogie on the same chassis into one
+  differential; sets corner springs from the load each corner carries at `gravity`; rover axes from the chassis.
+- [ ] Tests: motor at stall, no load and power limit; steering angles for a four, six and rocker-bogie layout against the Ackermann formula;
+  turn on the spot turns in place (centre moves under 0.3 m in one turn); traction limit holds slip under 0.4 on `luna`; steering limit
+  keeps the Moon Buggy from tipping at full speed; braking from 5 m/s; holding a 15 degree slope; every ready-made rover of
+  parts.md built with `RigBuilder` drives each course with the verdict written in its file.
+- [ ] Courses: `level`, `slope15`, `slope25`, `rocks-small`, `rocks-big`, `ridge-jump`, `bumps-fast`, `crater-rim`.
+- [ ] `rovers-lab drive|bench|sweep` work; tune with `sweep`; write the final numbers into parts.md and physics.md.
+- [ ] Commit `feat(pre-game): drive, steer and brake rovers over test courses`.
+
+### Task 6: Parts in the game's catalogue
+
+**Files:** Create `assets/PreGameRovers.xml`, `tools/check-parts.py`, `tests/game/scenarios/parts.json`, `tests/game/shots/parts.json`.
+Modify `PreGame.csproj`, `mod.toml`.
+
+**Interfaces:** Consumes parts.md, `rover-parts.json`, meshes from Task 20 (block-out until each model lands under the same name).
+
+- [ ] Part XML for all parts of parts.md, after `mods/the-dish/assets/TheDish.xml`: category `Rovers`, connectors, masses, hulls, batteries,
+  `PowerConsumer`, picking meshes, thumbnails.
+- [ ] `check-parts.py`: ids, sub-part order, connectors, pivots, masses and mesh names agree between parts.md, the XML, the JSON and the GLBs;
+  runs in CI. See it fail on a changed pivot, then pass.
+- [ ] In the game: every part loads, shows an icon, attaches as intended; `parts.json` scenario passes.
+- [ ] Commit `feat(pre-game): rover wheels, motors, suspensions and bodies as parts`.
+
+### Task 7: Rovers roll in the game
+
+**Files:** Create `rovers/game/Build/*`, `rovers/game/Physics/*`, `rovers/game/AgentCommands.cs`, `tests/game/vehicles/*` through
+`tools/make-rovers.py`, scenarios `stand.json`, `roll.json`, `boulder.json`. Modify `RoverSystem.cs`, the upgrade map.
+
+**Interfaces:**
+- Produces:
+
+```csharp
+internal sealed class RoverInstance { public RoverSnapshot Latest { get; } public void Submit(in DriveCommand command); }
+internal sealed class RoverRegistry { public ReadOnlySpan<RoverInstance> Rovers { get; } public RoverInstance? Find(Vehicle vehicle); public void Refresh(); }
+```
+
+  Bridge commands: `rover.state` (readiness, faults, per rover: wheels, loads, slip, sinkage, speed, step time in microseconds),
+  `rover.drive {throttle, steer, brake, spin, seconds}`, `rover.course {name}` returning a trace.
+- [ ] Implement integration.md "Hooks" (first three rows), "Threads and data" and "One step". Boulder hits: in the postfix call
+  `ClutterStatics.ReportHit(0, ...)` and then `ClutterStatics.ApplyPendingHits(sim)`, because the pass start clears earlier reports. Skip rovers that are not near ground before any other work.
+- [ ] Scenarios with expectations: the Surveyor stands on the pad and on open Moon ground with six loads within 25 % of even, sinkage within
+  the physics page's range, no drift over 20 s; rolls 50 m; climbs a boulder; two rovers side by side; a wheel removed while rolling.
+- [ ] Compare the height grid with the visible ground in pictures (wheels neither float nor sink more than 3 cm beyond the
+  reported sinkage); settle the spacing and write it into integration.md.
+- [ ] `rover.state` step time at most 120 microseconds for the Surveyor in the game.
+- [ ] Commit `feat(pre-game): rovers stand, roll and climb boulders in the game`.
+
+### Task 8: Driving, parking, time and power
+
+**Files:** Create `rovers/game/Control/*`, scenarios `drive-keys.json`, `warp.json`, `power.json`, `crewed.json`.
+
+- [ ] integration.md "Keys", "Parking and time compression" and "Power" exactly. `DriveKeys` reads the held vehicle inputs before
+  `PrepareWorker` uses them and removes them while the rover drives on the ground.
+- [ ] Tests (headless, pure logic): key table to `DriveCommand`; parking state machine (`Off`, `Idle`, `Moving`) with its thresholds and timing.
+- [ ] Scenarios: W/A/S/D through `vehicle.input` drive the Scout and, with a seated kitten, the Moon Buggy; Space does not stage; with 1 000x
+  chosen while driving, the chosen speed stays 1 000x, the clock's measured pace is at most 10x and at least 2x, every contact step is 1/60 s or
+  less, and the pace is above 900x within 3 s of the rover standing; an off, an idle, an orbiting and a rocket-borne rover each leave the pace
+  at the chosen speed; after a day at 10 000x a parked rover stands within 1 mm of where it was; cruise at 100x for 2 km over boulders gives the
+  same faults (none) and the same slip range as at 1x; a flat
+  battery stops the motors; switching off restores all vehicle keys.
+- [ ] Commit `feat(pre-game): drive rovers with WASD and keep time compression free when parked`.
+
+### Task 9: Wheels and arms that move
+
+**Files:** Create `rovers/game/Looks/Poser.cs`; shot list `tests/game/shots/rovers.json`.
+
+- [ ] integration.md "Looks": every moving sub-part of parts.md follows the snapshot, interpolated; springs and dampers aim at and stretch
+  between their ends; nothing written at rest; works with the interface hidden.
+- [ ] Unit test of the pose maths (hub position from the posed parts equals the solver's within 1 mm at both ends of travel).
+- [ ] Pictures: each ready-made rover at rest, steering, twisted over a boulder, in the air.
+- [ ] Commit `feat(pre-game): see the suspension work`.
+
+### Task 10: Window, ready-made rovers, saves
+
+**Files:** Create `rovers/game/Ui/*`, `rovers/game/Saving/*`, `assets/Vehicles/*`, scenarios `window.json`, `editor.json`, `save.json`.
+
+- [ ] integration.md "Window" and "Saving". `RoverService` implements `IRoverService` and is offered to the registry.
+- [ ] Tests: save file round trip; schema 1 read; unknown newer schema left untouched on disk; damaged file leaves defaults and one log line.
+- [ ] Scenarios: load each ready-made rover from the window in the editor; save while driving, load, position within 5 cm and no jump in the
+  first second; the window names a craft with one wheel or a lone rocker-bogie.
+- [ ] Commit `feat(pre-game): a rover window, ready-made rovers and saved settings`.
+
+### Task 11: Prove it on the Moon and Mars
+
+**Files:** Scenarios `moon-drive.json`, `boulder-field.json`, `dune-jump.json`, `mars-crawl.json`, `earth-drive.json`, `performance.json`; docs.
+
+- [ ] Each scenario is one `rover.course` per rover with expectations on speed, slip, pitch, loads, airtime and faults, and one picture sheet.
+- [ ] Dune Runner leaves a ridge at 20 m/s or more on the Moon, flies, lands on its wheels or tumbles by physics, no faults.
+- [ ] Performance: frame time with and without five rovers (`bridge.frameTimes`), solver time per rover, zero allocations.
+- [ ] Fix what is found (the headless lab first), adjust physics.md and parts.md.
+- [ ] Commit `fix(pre-game): tune rovers on the Moon, Mars and Earth`.
+
+### Task 12: Dust and tracks
+
+**Files:** Create `rovers/game/Looks/{Dust,Tracks}.cs`; scenario `tracks.json`.
+
+- [ ] Dust by the game's particle emitters (see Blasto's surface dust in `mods/blasto`), at most 8 alive, stronger with slip, none on `hard`.
+  Tracks through `shared/ProjectedDecals`, newest 400 segments per rover. Settings for both. Frame cost under 0.3 ms with both.
+- [ ] Commit `feat(pre-game): dust and wheel tracks`.
+
+### Task 13: Listing and finishing docs
+
+- [ ] `mod-listings/mods.json` entry with pictures, `node mod-listings/generate.ts`; root README; upgrade map complete; README for players; every
+  docs page `status: stable` with what was verified; `dotnet build ManyMods.slnx -c Release` and all tests and stage checks pass.
+- [ ] Commit `docs(pre-game): describe the rovers for players and maintainers`.
+
+---
+
+### Task 20: Art pipeline and block-out of every part
+
+**Files:** Create `art/{make.ps1,geo.py,surfaces.py,bake.py,export.py,check.py,preview.py,dims.json,blockout.py}`, all block-out GLBs in `assets/Meshes/`.
+
+- [ ] Read parts.md, art.md, `mods/the-dish/art/*` and its docs. `dims.json` holds parts.md's numbers; scripts read only it.
+- [ ] Block-out: every mesh name of parts.md as a simple closed shape with true size, pivot and axes, plus picking meshes and hulls, and flat
+  1 x 1 k textures per set. `check.py` verifies names, pivots, bounds against `dims.json`, one primitive, no open edges, triangle budgets.
+- [ ] Pilot: `WheelChevron` complete (model, bake, export, preview beside the photograph), to prove the surface look.
+- [ ] Commit after the block-out and after the pilot.
+
+### Task 21: The other four wheels
+
+- [ ] `WheelScout`, `WheelFineTread`, `WheelMesh` (real woven wires), `WheelSpring` (real coils), each with art.md's checklist. Commit per wheel.
+
+### Task 22: Motors and corner suspensions
+
+- [ ] `MotorS..XL`, `CornerL`, `CornerXL`; checked posed at both ends of travel and full steering for gaps and clashes. Commit per family.
+
+### Task 23: Rocker-bogies and mast
+
+- [ ] `RockerBogieS`, `RockerBogieM` left and right, `Mast`; posed at the limits. Commit per family.
+
+### Task 24: Chassis
+
+- [ ] `ChassisS`, `ChassisM`, `ChassisL`, `ChassisDune`; seats, probe core and solar panels of the ready-made rovers fit. Commit per chassis.
+
+### Task 25: Fidelity pass
+
+Done by the planning model, not an implementer: judge every part beside its photographs and in the game, refine shapes and surfaces,
+run art.md's checklist, commit per family.
+
+## Acceptance of the whole
+
+1. Small, medium and large robotic rovers and two crewed ones can be built, launched and driven with WASD.
+2. Boulders are rolled over, pushed or stopped at according to size, speed and suspension, in the headless checks and in the game.
+3. Every row of physics.md "Checks" passes. No faults in any scenario.
+4. Time compression is free whenever no rover drives, and while one drives only the clock's pace drops, never the chosen speed.
+5. Solver cost within budget, no allocations per step.
+6. Architecture tests hold the rules of AGENTS.md.

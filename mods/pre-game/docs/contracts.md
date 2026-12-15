@@ -58,13 +58,19 @@ public interface IRoverService
     event Action<string>? StartedMoving;
 }
 
-/// Anyone who needs the game to run at no more than some speed for now.
-public interface ITimeGuard
+/// For simulations that need short steps for a while. The player's chosen time compression stays as it is; the clock
+/// just runs no faster than this until the hold is disposed, then returns to the chosen speed by itself.
+public interface IClockPace
 {
-    IDisposable Limit(double maximumSpeed, string reason);   // disposed to lift
-    double? CurrentLimit { get; }
-    string? CurrentReason { get; }
+    IClockHold Hold(string reason);
+    double? Current { get; }                                 // game seconds per real second, null when nobody holds
+    string? Reason { get; }
+}
+
+public interface IClockHold : IDisposable
+{
+    double MaximumPace { get; set; }                         // infinity: no hold for now
 }
 ```
 
-`ITimeGuard` is owned by the entry project: several systems may need it, and the lowest limit wins.
+`IClockPace` is owned by the entry project: several systems may need it, and the lowest pace wins.

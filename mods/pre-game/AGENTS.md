@@ -24,7 +24,10 @@ gaps that needs. The first system is **rovers**.
    reports itself unavailable through `ISystem.State` and the rest carries on.
 6. **Physics lives outside the game.** Simulation code has no game types, is deterministic, allocates nothing per step
    and is tested headless. Only the adapter layer touches KSA.
-7. **No skipped physics.** If time compression would make a simulation miss a collision, limit the time compression.
+7. **No skipped physics, no blocked clock.** A simulation never takes longer steps under time compression. While it is
+   really needed it slows the game's clock through `IClockPace`; the player's chosen compression is never changed or
+   refused. Anything switched off, parked, unused or away from the ground costs nothing and leaves the clock alone, so
+   orbits run at any speed.
 8. **Saved data is versioned** (`"schema"` number, one migration per step, unknown newer versions left untouched), and
    part ids, sub-part order and connector keys never change once released.
 9. **Reference material stays with the model.** Every modelled part keeps its photographs with source and licence

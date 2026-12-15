@@ -18,7 +18,7 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 | `ConstraintSim.UpdateIsAnyConstrained()` | postfix | worker | wheels are not Bepu contacts, so say "constrained" while an active rover is in the bubble; otherwise the game skips the contact step |
 | `Vehicle.PrepareWorker(SimStep)` | prefix | main | turn held keys into a drive command, take them away from the thrusters |
 | `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | keys the game does not hand to vehicles (Shift) or uses otherwise (Space) while driving |
-| `Universe.SetSimulationSpeed(SimSpeed)`, `(double, bool)` and the private `SetSimulationSpeedDirect` | prefix | main | time guard |
+| `Universe.ApplyVehicleSolvers()` | postfix | main | refresh the registry, read results, set the clock's pace for the next step |
 | StarMap before and after GUI, after frame | | main | scan for rovers, pose sub-parts, window, power |
 
 All patches go in together or not at all.
@@ -38,7 +38,9 @@ All patches go in together or not at all.
 
 # One step (prefix on `Simulate`)
 
-For each rover that is not on rails:
+For each rover that is not on rails **and near ground**: the lowest wheel within `5 m + 2 * speed * dt` of the terrain, or
+anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a rocket is skipped entirely: no solver, no
+"constrained" flag, no pace. Its wheels keep their last pose.
 
 1. Body pose and velocity from `Simulation.Bodies[handle]`; what the game will add from `VehicleUpdateState.Disturbances[0]`
    (`ForceBody`, `TorqueBody`, `AccelPhys`), as `PoseIntegratorCallbacks` applies it. Gravity direction from the bubble origin.
@@ -53,10 +55,13 @@ For each rover that is not on rails:
    (vertices copied once per shape index and `ShapesVersion`), compounds and big compounds child by child.
    Boulders are `ClutterStatics.IsClutterStatic` / `TryGetClutterBody`.
 5. `RoverSolver.Step`.
-6. Velocity back to the body (awake). Loose bodies: `ApplyImpulse` and wake. Fixed boulders: `ClutterStatics.ReportHit` with the
-   kinetic energy along the contact normal, computed as `HandleManifoldForVehicle` does.
+6. Velocity back to the body (awake), minus what Bepu adds itself: the disturbances, and the gyroscopic term (the game
+   integrates with `ConserveMomentumWithGyroscopicTorque`). `BodyTerrainAccumulatedImpulse` of the body is set to 0 while no
+   chassis contact exists, so the game's own contact friction stays out. Loose bodies: `ApplyImpulse` and wake. Fixed boulders: remembered
+   for the postfix, with the kinetic energy along the contact normal, computed as `HandleManifoldForVehicle` does.
 
-Postfix: if any wheel touches, `BodyHasFreshTerrainContact.Add(handle, BufferPool)`, which makes the game call the rover
+Postfix: `ClutterStatics.ReportHit(0, ...)` for the remembered hits, then `ApplyPendingHits(sim)` (the pass start inside
+`Simulate` clears anything reported earlier). If any wheel touches, `BodyHasFreshTerrainContact.Add(handle, BufferPool)`, which makes the game call the rover
 `Rolling`, or `Landed` when on rails. The flight computer, felt acceleration and structure limits see the wheel forces as
 ordinary acceleration.
 
@@ -64,21 +69,33 @@ Errors are caught inside the hook, counted and shown; the rover is switched off 
 
 # Parking and time compression
 
-| State | Meaning | Time compression |
+Time compression always works. The player's chosen speed is never changed or refused; while a rover really drives, only the
+clock's actual pace drops, and it returns to the chosen speed by itself when the rover stands.
+
+The game already works this way: `Universe.GetJobSimStep` shortens the step when the vehicle solver is slow, contact steps
+stay at 1/60 s, and `Universe.LimitNextStep(UniverseTime)` lets anyone end the next step early. `ClockPace` (entry project) calls it once a
+frame, after `ApplyVehicleSolvers` (which clears the last limit), with `last step end + real frame time * pace`. After a hold the
+game doubles its step every frame until it is back at the chosen speed: about 10 frames for 1 000x.
+
+| State | Meaning | Clock |
 |---|---|---|
-| Off (parked) | brakes hold, motors dead, keys go to the vehicle as usual | no limit once it stands still |
-| On, idle | brakes hold themselves at rest | no limit once it stands still |
-| On, moving or in the air, or keys held | simulated in full | at most **4x** |
+| Off | brakes hold, motors dead, keys go to the vehicle as usual | never held |
+| On, standing | brakes hold themselves; after 1 s the game puts it on rails | never held |
+| On, moving near ground or drive keys held | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it |
+| On, but not near ground (flown, carried, in orbit) | not simulated | never held |
 
 * At rest (all speeds below 0.02 m/s and 0.02 rad/s for 1 s, at least 3 wheels or 2 on a two-wheeler touching) the postfix sets
   `MotionlessTime` to 1 s, and the game itself puts it on rails as `Landed`. It keeps its pose to the last bit. Nothing moves, so
   no physics is skipped.
+* Switched off while rolling, it brakes. Touching ground at under 0.5 m/s for 10 s of game time it is parked even if it still creeps.
+* Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
+  the game like any other craft that moves on the ground.
 * Driving keys on a rover that is on and on rails: `Vehicle.TakeOffRails()`, `MotionlessTime = 0`.
-* Asking for more than the limit: the speed is set to the limit and a game alert says
-  "Rover is driving: stop or switch it off to go faster". Switching off brakes the rover; the limit stays until it stands.
-* The guard is `ITimeGuard`: the rover system takes a limit while any rover moves and gives it back after.
-* KSA never lengthens contact steps under time compression; it slows the clock if the computer cannot keep up. So 4x is
-  the same physics, four times as often.
+* **Cruise** (key T while driving) keeps throttle and steering as they are, so long drives can run at high compression without
+  holding keys; any drive key or Space ends it. It does not look ahead: it drives where it points.
+* The game drops held vehicle keys above 30x chosen speed, so `DriveKeys` keeps its own record of pressed keys from `OnKey`.
+* Told to the player: the window's clock line ("Time 1 000x, 12x while driving") and one game alert per drive.
+* The pace limits are settings; the 60 Hz contact step is not.
 
 # Keys (while a rover is controlled, switched on, controllable, and the map is not open)
 
@@ -92,9 +109,10 @@ Errors are caught inside the hook, counted and shown; the rover is switched off 
 | J / L | turn on the spot |
 | I / K | ride lower / higher (sprung suspensions) |
 | H / N | raise / lower the cruise speed limit |
+| T | cruise: hold this throttle and steering |
 | X | switch the rover on or off |
 
-Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift and X are
+Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift, T and X are
 direct. On the ground these never reach thrusters. With all wheels in the air, W, S, A, D, Q and E also go to the vehicle, so
 reaction wheels or thrusters can steer a jump. Analogue feel: demand ramps over 0.15 s, steering over 0.25 s.
 

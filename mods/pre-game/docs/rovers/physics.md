@@ -15,7 +15,8 @@ status: draft
   size, suspension and grip. A wheel rolls over what it physically can and stops at or bounces off what it cannot.
 * A rover in the air behaves as its masses dictate: spinning wheels react on the body, suspension droops, it lands on
   whichever wheel comes first.
-* No collision is missed. Steps are short enough for the speed, and time compression is limited while driving.
+* No collision is missed. Steps are short enough for the speed and never grow under time compression; the clock slows
+  instead, and only while a rover drives.
 * Cost: at most **60 microseconds per 1/60 s step for a six-wheel rover** (4 substeps, level soil, 2 boulders near) on
   AlexPC in Release, no allocations. Hard ceiling 250 microseconds at 12 substeps.
 
