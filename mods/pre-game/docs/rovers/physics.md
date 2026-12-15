@@ -93,9 +93,9 @@ For each wheel: 3 slices across the width (at -0.36, 0, +0.36 of it, weights 0.3
 ground (minus the local ground normal with its axle part removed). Between two nodes the ground is a straight line and
 the tread an arc, so the overlap is a concave parabola (the chord's line plus the arc's bulge `r (1 - cos 6.5 deg)`):
 its wet part has exact ends, which gives the contact edges and the deepest point. Pressure and shear are integrated with
-three Gauss points on each piece of each wet run, the run cut where the pressure law has a kink: at the deepest point,
-where the trailing tread leaves the soil, where the tread meets or leaves its inner stop, and at a rut's depth and the
-start of its reloading line. So a short contact on firm ground is resolved as finely as a deep one, a contact anywhere in
+two Gauss points (exact up to cubics) on each piece of each wet run, the run cut where the pressure law has a kink: at
+the deepest point, where the trailing tread leaves the soil, where the tread meets or leaves its inner stop (loading and
+unloading), and at a rut's depth and the start of its reloading line. So a short contact on firm ground is resolved as finely as a deep one, a contact anywhere in
 the fan (a ramp ahead) is found, force is continuous in the hub's position, and `Kn` is its true derivative. (A span
 fitted to the deepest overlap with 13 equal steps, as first planned, moved its points with depth: the force had small
 steps and the stiffness did not match the force.) Nodes certainly clear of the highest ground near the hub, with

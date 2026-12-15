@@ -19,7 +19,7 @@ status: draft
 
 | Command | Gives |
 |---|---|
-| `wheel <wheel> <soil> [--load N]` | sinkage, drawbar pull, resistance and torque against slip, as CSV and one SVG |
+| `wheel <wheel> <soil> [--load N] [--out dir]` | standing sinkage, towed resistance, then drawbar pull, torque, sinkage, contact length and mean pressure against slip from -30 % to 90 %, as CSV on the console and one SVG in `rovers-lab-out/` or `--out` |
 | `drive <scenario.json> [--out dir]` | runs a ready-made rover over a course (slope, steps, rocks, bumps, jump), writes a trace CSV, an SVG side view with the wheel paths and a one-line verdict |
 | `bench [--filter x]` | time and allocation per step for the ready-made rovers |
 | `sweep <scenario.json> --param path=a..b:n` | one verdict per value, for tuning |

@@ -41,6 +41,7 @@ jobs:
       project: mods/pre-game/PreGame.csproj
       checks: |
         dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj
+        dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests/PreGame.Rovers.Physics.Tests.csproj
         python3 mods/pre-game/tools/check-stage.py artifacts/stage/pre-game
         python3 mods/pre-game/tools/check-parts.py
     secrets:
