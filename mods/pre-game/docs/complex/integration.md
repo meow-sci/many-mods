@@ -1,0 +1,145 @@
+---
+type: Design
+title: The launch complex in the game
+description: How the complex connects to KSA - site frame, drawing, glass and glow, shadows, lights, collision, the moving platform, launch, editor, menus, carts, saving and failure handling.
+tags: [launch-complex, integration, harmony, ksa]
+generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
+status: draft
+---
+
+Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
+
+# Projects
+
+| Project | Holds | May reference |
+|---|---|---|
+| `complex/core` (`MeowSci.PreGame.Complex.Core`) | layout, rail path, platform motion and its rules, dish motion, parking bays, zones, ray tests; no game types | .NET only |
+| `complex/game` (`MeowSci.PreGame.Complex`) | everything that touches KSA | Contracts, Complex.Core, the game, source from `shared/` |
+| `tests/PreGame.Complex.Core.Tests` | headless checks | Complex.Core |
+
+`LaunchComplexSystem : ISystem`, id `launch-complex`. Not referenced by, and not referencing, rovers.
+
+# Where it stands
+
+`assets/PreGameComplexSite.xml` adds two launch-pad landmarks to Earth (`Meow Space Center LC-1` at the site origin, `Meow Space
+Center VAB` at the platform's place in the VAB) and one flattening decal. Each landmark refers to a `StaticObject` that has no model and no
+collider, only `GroundOffset` 0, `SurfaceHeight` (deck over terrain: 8.15 m) and a `FootprintRadius` that
+does not reach the other. So the game's launch menu, editor launch panel, launch checks, crew and placement work unchanged, and all drawing
+and collision is ours and can be switched off.
+
+`SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
+command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.
+
+Asset axes of static objects: +X up, +Y east, +Z north; site (x, y, z) is asset (z, x, y).
+
+**Trap**: `GroundClutterPlacementData.PopulateLaunchPadExclusionZones` throws from the seventh location after six pads on, when ground
+clutter is on. A prefix, installed before any clutter data is built, fills the six zones with the pads nearest the main camera, ours with the
+radius of the whole site, and refreshes when that choice changes. Without this patch the system must not add its
+landmarks: they are XML, so the prefix is installed first and reported loudly when it fails.
+
+# Drawing
+
+One postfix on `Universe.UpdateRenderData(IViewport, int)`, and one in the editor's frame, hands instances to the game's own renderer with
+`StaticObject.UpdateRenderData(viewport, frameIndex, in matrix)`. The game has neither culling nor detail levels, so `SiteRenderer` has both:
+
+* `complex/game/Content/scene.json` (written by the art export) lists **pieces** (a static object, its place, a bounding sphere, a zone, a
+  draw distance) and **props** (a static object and many places in a compact array).
+* Per viewport: nothing when the camera is over 60 km away; pieces by sphere against the frustum and by distance; interiors within 900 m;
+  props within 120 m of the camera, small ones within 45 m. Prop lists are chunked by 12 m cells; chunk results are kept until the camera moves 2 m or turns.
+  No allocation per frame.
+* Budget: 1.5 ms of GPU time and 0.3 ms of CPU time at the plaza on the development PC, 900 000 triangles at most in view.
+
+**Glass and glow.** `StaticObject.frag` draws no emission although it receives the texture, and its alpha is the map alone. At startup the shader text is
+changed at two anchors (emission added; for materials in the Blended bucket alpha becomes a Fresnel curve over the map and
+reflections keep full strength) and compiled through the game's own shader path. An anchor missing: the
+stock shader stays, glass is merely flatter and lamps do not glow. One line in the log, nothing else. Glow has a night factor (screens always, lamps after dusk).
+The same file is used by stock pads, whose materials have no emission, so they must look the same: a shot pair proves it.
+
+**Shadows.** Static objects cast none in the stock game. The depth pass of KSA-AndoyaSpaceport's `SiteShadows.cs` (MIT, Maximilian Nesslauer; keep his
+notice) is adapted: opaque pieces within the cascades, no glass, no props under 0.5 m.
+
+**Lights.** Spot and point lights through `Program.LightSystem`, from a table in `scene.json`: nearest 48 at most, faded by the
+sun's height for outdoor ones and by distance. Indoors lit day and night, dimmer by day.
+
+**Editor.** `Program.RenderEditor` also draws static objects. While an editor session was opened from the complex the VAB shell, its interior and the platform are
+drawn around the craft with the deck under its lowest point. A switch in the window turns it off.
+
+# Collision
+
+Own statics, one set per `ConstraintSim`, added in a postfix on `BeginStaticObjectPass` (called at the start of every contact pass), as
+unscience's Sphinx does; the way in and the traps are in `mods/unscience/sphinx.lib/SphinxPhysicsPatches.cs`. The game's own
+landmark collider is not used: it gives each body only the nearest pad's within 300 m.
+
+* Shapes: the `Colliders` of collider-only static objects, one per building, which the game builds into one `BigCompound` each at load. Boxes,
+  cylinders and convex hulls, never triangle meshes (rover wheels drive on them). Stairs are ramps. Dome walls are tilted boxes, inside and outside.
+* Added only when the bubble is Ccf and a body of it is within 150 m of the building; taken out with hysteresis.
+* `ConstraintSim.IsGroundSurfaceFor` gets a postfix, `NarrowPhaseCallbacks.AllowContactGeneration` a postfix that admits our handles. With both a
+  kitten stands, walks, jumps and lands on them as on terrain. Both patches live beside Sphinx's: every order must work.
+* Handles are looked up per simulation without locks on the worker; pools and disposed simulations forget theirs.
+
+**Kittens on vehicles.** `IsGroundSurfaceFor` is only asked about statics, so kittens on a craft's hull count as airborne. A postfix on
+`DetectTerrainContact`'s caller treats a vehicle that is `Landed` and slower than 0.1 m/s as ground for kittens only. It is a
+separate patch with its own switch, so the rest works without it.
+
+# Platform
+
+`PlatformRun` (core) is a state machine over rail distance: `AtVab`, `Rolling(target)`, `AtPad`, `Stopped`. Trapezoidal speed, exact stops; steps of any length
+give the same end, so it works under time compression.
+
+* **Pose**: the chord between the two bogie groups on the path.
+* **Standing**: an ordinary static under the craft. Nothing holds the craft; the game puts it on rails as `Landed`.
+* **Moving**: a prefix on `Vehicle.PrepareWorker` writes the state of the craft standing on it each frame with
+  `PhysicsStates.UpdateFromSurface(..., Situation.Landed)` at the pose at the end of that step, after RhensSpaceLaunchCatapult's sled (MIT). Other
+  bodies on the deck (kittens, carts) are shifted by the deck's step instead, so kittens can walk about on it. The static is re-posed in the same frame.
+* **Drawn** under the craft as drawn, not by its own clock.
+* The craft on the platform: the vehicle whose lowest point is within 1 m of the deck and centre within the deck's outline, heaviest first;
+  its connected debris does not count. Engines running or thrust: no start, and a moving platform brakes.
+
+# Launch and editor
+
+* A vehicle created at the VAB landmark: the platform must be in the VAB, so an empty platform is put there at once, before the first contact step. Same for LC-1.
+* Occupied: a prefix on `LaunchCheck.Run` asks first (design page) when the chosen location is ours.
+* From a kitten: `Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true)` as the game's menu does, with our location
+  chosen. After `VehicleEditor.Dispose` control and camera go back to the kitten if it opened the session and still lives. Closed without a launch: the same.
+* Both locations are offered only on Earth, by the game's own lists.
+
+# Pointing and menus
+
+Right click without a drag: a ray from the camera in the site frame against named boxes and cylinders (`Interactables`: dish, platform, design station,
+rail console, parked carts), nearest first, stopped by the collider shapes. Runs after the game's own part picking found nothing, not over windows. Opens a small
+console-style menu at the pointer. Kittens within 3 m of one get a one-line hint with a key (the player's binding of the game's `Board`
+action only where no seat is in reach; otherwise F).
+
+Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform, Dish, Options (shadows, lights, props, editor backdrop). Mods menu entry.
+
+# Dish
+
+Meshes of *The Dish* are copied into this mod (our own work; mods stay independent), tower, turret, and tipping part as three pieces; their matrices come
+from `DishMotion` (core): azimuth short way round, zenith 0 to 60, eased speed. Colliders only for the tower.
+
+# Carts
+
+`RoverParts/launch-complex.json` and `PreGameCarts.xml` define cart body (two seats with doors, hidden core and battery), motors, wheels by the rovers
+system's rules ([parts](../rovers/parts.md)). Parked carts are **props** until a kitten comes within 6 m: then the real vehicle is made in the
+same place, powered on, and the prop is hidden. An empty cart at rest in a bay, with no kitten within 12 m, becomes a prop again. A cart left elsewhere
+stays a vehicle; the window can send it home. At most one spawn per frame, from the main thread at the input stage, never inside a solver
+step. Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null) carts stay props and the hint says so.
+
+# Contract
+
+`ILaunchComplexService` ([contracts](../contracts.md)): where the platform is, what stands on it, roll to a place, whether a vehicle is at the pad,
+events when one arrives, is put on and lifts off. Missions need no more.
+
+# Saving
+
+Section `launchComplex` of `pre-game.json`, `"schema": 1`: platform distance and target, craft id, dish angles, options, carts away from their bays. Loading with a craft on the platform
+sets the platform first.
+
+# Failure
+
+| What fails | What happens |
+|---|---|
+| clutter prefix | system unavailable, with the advice to switch ground clutter off |
+| collision patches | system unavailable: a complex one falls through is worse than none |
+| shader, shadows, lights, backdrop, kittens on vehicles | that feature off, a line in the window |
+| a drawn or stepped piece throws | counted, the feature goes off after three, the game carries on |

@@ -77,3 +77,26 @@ public interface IClockHold : IDisposable
 raised to 0.1, so no system can freeze the clock.
 
 `IClockPace` is owned by the entry project: several systems may need it, and the lowest pace wins.
+
+# Launch complex
+
+```csharp
+public enum PlatformPlace { AssemblyBuilding, Rolling, LaunchPad, Stopped }
+
+public readonly record struct LaunchComplexStatus(
+    PlatformPlace Place, string? VehicleId, float DistanceToPad, bool CanRoll, string? Obstacle);
+
+/// Where a craft is between assembly and launch, and asking for its rollout.
+public interface ILaunchComplexService
+{
+    LaunchComplexStatus Status { get; }
+    bool TryRoll(PlatformPlace destination, out string? obstacle);   // AssemblyBuilding or LaunchPad
+    bool TryVisit(string place);                                     // puts a free kitten there and gives control
+    IReadOnlyList<string> Places { get; }
+    event Action<string>? VehicleOnPlatform;                         // vehicle id; main thread
+    event Action<string>? ArrivedAtPad;
+    event Action<string>? LeftPlatform;                              // lifted off, or was recovered
+}
+```
+
+Offered by the `launch-complex` system ([systems/launch-complex.md](systems/launch-complex.md)). `Obstacle` is one line for the player.

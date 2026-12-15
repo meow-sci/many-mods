@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "about": "The one source of sizes and places for the launch complex. Read by art/complex/*.py, the colliders and the game code. Site frame: metres, x east, y north, z up, origin on the ground under the centre of the launch pad. z = 0 is the top of the paths; terrain lies at terrainZ. Angles are degrees counter-clockwise from east unless a building gives its own axis.",
+  "terrainZ": -0.15,
+  "flatten": { "centre": [-170, -95], "radius": 520, "smooth": 0.35 },
+  "floorZ": 0.6,
+  "deckZ": 8.0,
+  "rail": {
+    "topZ": 0.6, "trackSpacing": 14.0, "gauge": 1.435,
+    "behindVab": 27, "vab": [-340, -20], "axis": 8, "tangent": 60, "pad": [0, 0], "endX": 13
+  },
+  "platform": {
+    "length": 24.0, "width": 22.0, "gap": 0.3, "undersideZ": 5.8, "flameHole": 10.0,
+    "bogieX": [-8.0, 8.0], "speed": 2.0, "acceleration": 0.15
+  },
+  "vab": {
+    "centre": [-340, -20], "axis": 8, "baseRadius": 36, "bulgeRadius": 40, "bulgeZ": 50, "topZ": 150,
+    "door": { "azimuth": 0, "width": 30, "height": 124 }, "craftMaxHeight": 112, "craftMaxWidth": 26,
+    "gallery": { "z": 8.0, "inner": 11.3, "outer": 17.0, "west": -12.3 }
+  },
+  "domes": {
+    "admin":   { "title": "Mission Control", "centre": [-357, -94], "radius": 50, "sphereZ": 14, "axis": 14.75, "steps": [-25, 34] },
+    "science": { "title": "Science Center", "centre": [-296, -137], "radius": 36, "sphereZ": 9, "axis": 0, "steps": [-55, 45] },
+    "crew":    { "title": "Astronaut Hall", "centre": [-423, -118], "radius": 32, "sphereZ": 8, "axis": 270, "steps": [-30, 30] }
+  },
+  "steps": { "count": 5, "rise": 0.12, "tread": 1.1 },
+  "portals": [ ["vab", "admin"], ["admin", "science"], ["admin", "crew"] ],
+  "admin": {
+    "about": "Own axes: u toward the pad (axis), v to its left. Azimuths from u.",
+    "mezzanine": { "z": 14.6, "outer": 42, "frontU": -4, "backU": -36, "tiers": 3, "tierRise": 0.9, "tierDepth": 6.0 },
+    "gallery": { "z": 14.6, "inner": 34, "outer": 43.5, "azimuth": [40, 150] },
+    "stair": { "radius": 38, "width": 4.0, "azimuth": [-85, -140] },
+    "reception": { "u": 14, "radius": 7 },
+    "offices": { "uMax": -6 }
+  },
+  "pad": {
+    "radius": 48, "bermRadius": 72, "topZ": 8.0,
+    "bay": { "west": -64, "east": 12.3, "width": 22.6 },
+    "trench": { "width": 10.4, "east": 78 },
+    "ramp": { "x": 12, "width": 7, "from": -112, "to": -47 },
+    "serviceTower": { "centre": [0, 24], "height": 84 },
+    "lightning": { "radius": 66, "azimuths": [40, 140, 220, 320], "height": 118 },
+    "deluge": { "centre": [52, 62], "height": 56 },
+    "tanks": [ [-62, 118, 9], [-92, 112, 6], [40, 124, 9] ]
+  },
+  "dish": { "centre": [-85, -192], "clearRadius": 37, "towerRadius": 7.5 },
+  "paths": {
+    "width": 6,
+    "loop": [ [-236, -62], [-190, -50], [-140, -62], [-95, -88], [-45, -112], [12, -119], [62, -116], [98, -142], [104, -195], [78, -245], [15, -274], [-70, -280], [-150, -270], [-200, -232], [-214, -185], [-220, -135], [-232, -95] ],
+    "spurs": [ [ [-216, -165], [-170, -176], [-128, -190] ] ],
+    "hall": [ [-424, -155], [-400, -178], [-340, -190], [-280, -186], [-214, -185] ]
+  },
+  "plaza": [ [-306, -50], [-250, -44], [-224, -58], [-216, -100], [-212, -150], [-240, -170], [-258, -160], [-250, -130], [-262, -108], [-304, -104] ],
+  "parking": {
+    "bay": [1.9, 3.2],
+    "rows": [
+      { "id": "admin", "from": [-262, -54], "heading": 270, "along": 0, "bays": 6, "carts": 3 },
+      { "id": "science", "from": [-224, -160], "heading": 180, "along": 90, "bays": 4, "carts": 2 },
+      { "id": "pad", "from": [-12, -108], "heading": 90, "along": 0, "bays": 4, "carts": 2 },
+      { "id": "dish", "from": [-131, -201], "heading": 90, "along": 0, "bays": 2, "carts": 1 },
+      { "id": "crew", "from": [-408, -170], "heading": 90, "along": 0, "bays": 3, "carts": 1 }
+    ]
+  }
+}

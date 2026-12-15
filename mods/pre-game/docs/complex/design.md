@@ -1,0 +1,130 @@
+---
+type: Design
+title: The launch complex
+description: The architecture of the site - what stands where, how big, how it connects, what a player does there, and the interiors room by room.
+tags: [launch-complex, design, architecture, pre-game]
+generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
+status: draft
+---
+
+# Idea
+
+A space center a kitten can walk through, from the reception desk to the flame trench. Four glass bubbles in the manner of
+Seattle's Amazon Spheres overlap and join inside; the last is a 150 m egg, the assembly building (VAB), with an
+opening a rocket rolls out of upright. A railway after Cape Canaveral's Integrate-Transfer-Launch complex carries the
+rocket on its platform to the pad, and it launches from that platform. Alex's own layout is
+`art/reference/complex/alex-layout-mockup.png`; ours follows it, with the pad farther away.
+
+All sizes live in [`layout.json`](../../complex/game/Content/layout.json), drawn by `art/complex/plan.py` into
+`art/complex/site-plan.svg`. Site frame: metres, x east, y north, z up, origin on the ground under the pad's centre. **Kittens
+are 1.15 m tall** (the game's capsule), so furniture is 0.65 of human size, doors are 1.8 m or more, risers 0.12 m.
+Structures keep real size: the rockets are real size.
+
+# Added to what was asked
+
+* **Astronaut Hall**, a fourth bubble west of Mission Control, because the mockup has no place for the astronaut corps.
+* Service tower, deluge water tower, four lightning towers, propellant spheres, floodlights, plaza, planters, signs.
+* A railway gallery at platform height in the VAB, so kittens can step onto the platform there as at the pad.
+
+# Levels
+
+| z (m) | What |
+|---|---|
+| -0.15 | terrain, flattened by a decal |
+| 0 | paths, plaza, roads |
+| 0.6 | floors of all bubbles, top of rail; five steps of 0.12 m, and a ramp beside each flight for carts |
+| 8.0 | platform deck, top of the pad, VAB gallery: one level, 0.3 m gaps |
+| 14.6, 15.5, 16.4 | the three tiers of mission control |
+
+# Bubbles
+
+Frame: the Spheres' pentagon pattern. A geodesic icosahedron's edges turned into pentagons (Conway's *gyro*), coarse enough that a
+pentagon is 8 to 11 m across as in Seattle, its secondary bars inside. White painted steel bars that swell at the
+nodes, glass panes set into them, a concrete plinth ring with a bench. Where two bubbles meet, an arched steel rib follows the
+true intersection curve. Below 5 m it holds a wall with wide doorways; between VAB and Mission Control clear glass
+above that, up to 49 m; the others stay open above the doorways.
+
+| Bubble | Plan | Height | Faces |
+|---|---|---|---|
+| VAB | egg, 72 m at the floor, 80 m at its widest | 150 m | 8 degrees north of east, along the rail |
+| Mission Control | sphere of 50 m radius, 97 m across the floor | 64 m | exactly the pad (14.75 degrees) |
+| Science Center | sphere of 36 m radius | 45 m | east |
+| Astronaut Hall | sphere of 32 m radius | 40 m | south |
+
+# VAB
+
+* **Opening** 30 m wide, 124 m high, a parabolic arch in a deep white steel portal, always open, stacked door leaves parked
+  inside its head. Craft up to 112 m tall and 26 m wide pass.
+* Rails flush with the floor, platform parked in the middle, gallery at deck height on three sides with stairs, hand rails.
+* Work decks: pairs of grey steel shelves on the side walls at 24, 44, 64, 84 m, drawn back clear of the craft. Two bridge
+  cranes under the crown. Tool cribs, rocket stages on cradles, an engine on a stand, scaffold, hazard lines, flags.
+* **Design station** beside the south gallery stair, a desk with a big screen: here a kitten opens the vehicle editor.
+
+# Mission Control
+
+Enter from the east over the wide curved steps.
+
+* **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk with the Meow Space Center emblem
+  behind it, lounge groups, planter islands as in the Spheres, a probe model hanging from the steel, signs to each bubble.
+* **Offices**: under the second floor at the back: a cube farm of about 36 cubicles in rows that follow the curve, two glass meeting rooms,
+  coffee corner, copier, and the corridor through to the Astronaut Hall.
+* **Stair**: on the left from the entrance, 4 m wide, along the dome's curve, up 14 m, with one landing half way.
+* **Second floor**: a kidney-shaped deck that touches the dome nowhere, floating on seven arched box-section steel ribs springing
+  from the ground floor; glass balustrades. Three tiers: two curved rows of computer consoles with chairs, then the
+  viewing tier with a rail and theatre seats. All face the pad over the atrium. Two slim banks of wall screens left and right, the
+  middle open to the view.
+* **VAB gallery**: an arm of the deck along the north side to the glass wall: the craft on its platform stands 60 m away.
+
+# Science Center
+
+Clean room in the middle, a glass box 22 x 16 m under a small gantry crane with three builds in progress: a rover
+on stands without wheels, a nearly finished rover, an open probe bus with a folded solar wing. Around it workbenches and
+tool chests, an instrument lab with racks and fume hoods, a vacuum chamber, a test yard of red sand and rocks with a rover
+wheel rig, a lecture corner, samples in show cases.
+
+# Astronaut Hall
+
+Training below: centrifuge with a 7 m arm that turns, a round pool with a sunken module mock-up, capsule simulator, treadmills
+and bikes, suit-up row with six suits. A half-moon upper floor: bunks, lockers, kitchen and long table, sofas,
+a wall of crew portraits (paintings of ours, no real people).
+
+# Railway and platform
+
+Two standard-gauge tracks 14 m apart on one slab, as at the ITL, 345 m from the VAB to the pad in one gentle arc. The
+**platform** is a steel table 24 x 22 m, deck at 8 m, on two rows of bogies over the two tracks, so it stands astride the flame
+deflector. The flame hole in the middle is covered by a heavy open grate, so a craft of any size stands on it. 2 m/s, three minutes to
+the pad; time compression works. A small diesel locomotive at each end of one side is part of the model.
+
+# Pad
+
+A concrete disc of 48 m radius, 8 m above the paths, with grass banks, the platform bay entering from the west to just past the
+centre, and a cart ramp from the south. The **flame trench** runs east from the bay between 8 m walls, lined with firebrick;
+a steel wedge deflector in the bay turns the flame into it. It lies at path level, so no hole in the terrain is needed. Service tower north of
+the bay with stairs and swing arms held clear of the craft; scorched concrete, rails, nozzles, boxes, cable trays, blast-proof cameras.
+
+# Ground station
+
+The Parkes dish of *The Dish* at full size (64 m), as scenery. Right click: azimuth 0 to 360 and zenith angle 0 to 60 degrees,
+with sliders, stow, and "track the craft on the platform". It turns at the real telescope's ease sped up four times.
+
+# Carts and paths
+
+Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, low lamps. Marked bays with carts at the plaza, the Science
+Center, the pad, the dish and the Astronaut Hall; nine carts for nineteen bays.
+
+# What the player does
+
+| Wish | How |
+|---|---|
+| Visit | Mods menu, "pre-game: Launch complex", or the ready-made button: puts a kitten of the roster at a chosen spot and gives control |
+| Build | In the VAB: "Open the vehicle editor" (key or right click at the design station, button in the window). The editor opens with the VAB around the craft |
+| Launch from the VAB | Location **Meow Space Center VAB** in the editor's launch panel or the game's launch menu. The craft stands on the platform in the VAB, with the game's own checks and crew. Leaving the editor by the launch button returns control to the kitten who opened it, standing in the VAB; a button switches to the craft |
+| Roll out, roll back | Window, or right click on the platform or the console in mission control |
+| Launch | As any craft, from the pad, the platform under it. Igniting in the VAB is not prevented |
+| Launch the old way | Location **Meow Space Center LC-1**: the platform is already there |
+| Drive | Walk to a parked cart, press the game's Board key, drive |
+| Point the dish | Right click on it |
+
+Platform rules: one craft at a time. It does not move while engines run or a craft overhangs the opening's clearance: the window
+says why and offers the pad directly. When a second craft is launched to an occupied platform the player
+chooses: recover the one standing there, or cancel.

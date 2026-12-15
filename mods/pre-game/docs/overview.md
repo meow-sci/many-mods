@@ -21,6 +21,9 @@ them for as long as it must. Each is a **system** that can be taken out again (c
 | `rovers/physics/PreGame.Rovers.Physics.csproj` | `MeowSci.PreGame.Rovers.Physics` | only the .NET base library |
 | `rovers/game/PreGame.Rovers.csproj` | `MeowSci.PreGame.Rovers` | Contracts, Rovers.Physics, the game |
 | `rovers/lab/RoversLab.csproj` | `rovers-lab` (not shipped) | Rovers.Physics |
+| `complex/core/PreGame.Complex.Core.csproj` | `MeowSci.PreGame.Complex.Core` | only the .NET base library |
+| `complex/game/PreGame.Complex.csproj` | `MeowSci.PreGame.Complex` | Contracts, Complex.Core, the game |
+| `tests/PreGame.Complex.Core.Tests` | test program | Complex.Core |
 | `tests/PreGame.Rovers.Physics.Tests` | test program | Rovers.Physics |
 | `tests/PreGame.Architecture.Tests` | test program | reads project files and built assemblies |
 
@@ -29,6 +32,7 @@ them for as long as it must. Each is a **system** that can be taken out again (c
 | System | State | Page |
 |---|---|---|
 | Rovers | first version in development | [systems/rovers.md](systems/rovers.md) |
+| Launch complex | first version in development | [systems/launch-complex.md](systems/launch-complex.md) |
 
 # Startup
 
