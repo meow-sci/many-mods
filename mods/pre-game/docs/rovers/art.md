@@ -116,6 +116,28 @@ into one atlas, then cut into one `out/<Name>.blend` each.
   ties that drop through grommets into the mounting face; an orange "UP" arrow between them. CoreM adds a name plate
   and a pressure vent. The arrow, its colour and the lamp still read at 5 m (about 70 pixels for CoreM).
 
+## Motors, suspensions and the mast
+
+`motors.py` builds the motors and holds the kit the running gear shares (`corners.py`, `rockers.py`, `mast.py`):
+`turn()` makes a whole turned body from one outline of `(radius, y, surface)` points, so a flange, can and gearbox of
+different finishes are one shell with no buried end caps eating the atlas; `Paint` tags faces by surface and gives
+turned surfaces a second slot for faces square to the axis, so turning rings run round the sides and about the axis on
+the faces; `build_set()` builds every part of a set, packs one atlas over them, keeps the part asked for and makes a
+left-hand part from its right-hand twin with the twin's UVs. `surfaces_motors.build` paints them all: turned rings,
+cast pitting or brushing, edges rounded in the normal map and worn to the metal under paint or anodising, paint chips,
+dust on faces that look up and packed in corners.
+
+* **Motors** (`Motors` set, 3 628 to 5 868 triangles): each stands on a bare flange with its cap screws (the face that
+  meets any body or suspension) and drives the wheel through the rotor flange. `MotorS`: black anodised brushed motor and
+  a three-stage gearhead, one connector with an amber lead into a flange grommet. `MotorM` (Curiosity): narrow motor
+  end, brake ring, two stepped gear stages joined by bare flanges with a screw every 30 degrees, a main and an encoder
+  connector, the flat amber harness tied in white. `MotorL` (LRV): white painted sealed can with rolled beads, bare
+  harmonic drive housing, two round connectors with knurled rings and braided conduits that lie along the can into the
+  flange, a riveted data plate, a filler boss; the rotor is the brake drum with cooling ribs and five wheel nuts.
+  `MotorXL` (road in-wheel motor): finned cast can, junction box with three orange high-voltage cables through glands,
+  a ventilated disc on its hat with five studs, a caliper on a bracket straddling the disc.
+* The four share one 1024 atlas, which allows about 5 px/cm; they sit inside their wheels, where that holds up.
+
 # What the game asks
 
 * One material and one primitive per mesh, no see-through, no double-sided faces, real geometry for open mesh and spokes.

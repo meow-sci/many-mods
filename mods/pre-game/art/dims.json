@@ -64,25 +64,25 @@
     },
 
     "MotorS": {
-      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.10, "length": 0.12,
+      "family": "motor", "set": "Motors", "model": "motors", "budget": 6000, "diameter": 0.10, "length": 0.12,
       "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
       "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.12, 0], "faces": "+Y"}},
       "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.05, "from": 0, "to": 0.12}}]
     },
     "MotorM": {
-      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.19, "length": 0.20,
+      "family": "motor", "set": "Motors", "model": "motors", "budget": 6000, "diameter": 0.19, "length": 0.20,
       "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
       "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.20, 0], "faces": "+Y"}},
       "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.095, "from": 0, "to": 0.20}}]
     },
     "MotorL": {
-      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.24, "length": 0.16,
+      "family": "motor", "set": "Motors", "model": "motors", "budget": 6000, "diameter": 0.24, "length": 0.16,
       "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
       "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.16, 0], "faces": "+Y"}},
       "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.12, "from": 0, "to": 0.16}}]
     },
     "MotorXL": {
-      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.30, "length": 0.22,
+      "family": "motor", "set": "Motors", "model": "motors", "budget": 6000, "diameter": 0.30, "length": 0.22,
       "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
       "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.22, 0], "faces": "+Y"}},
       "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.15, "from": 0, "to": 0.22}}]
