@@ -54,6 +54,10 @@ anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a r
    and terrain (`IsTerrainStatic`). Shapes through `ConstraintSim.ReadOnlyShapes`: sphere, capsule, box, cylinder, convex hull
    (vertices copied once per shape index and `ShapesVersion`), compounds and big compounds child by child
    (through the big compound's own tree, since a building can have hundreds), the nearest first when the limit is reached.
+   The game adds its own launch pads once **per body** (`BepuHandles.StaticObjectCollider`): use our body's copy and skip
+   those of every other body, or a pad counts twice. A static that is no body's collider, such as a floor another pre-game
+   system adds, is shared by all. A static may be re-posed between steps (a rail platform): read its pose every step and
+   treat it as standing still.
    Boulders are `ClutterStatics.IsClutterStatic` / `TryGetClutterBody`.
 5. `RoverSolver.Step`.
 6. Velocity back to the body (awake), minus what Bepu adds itself: the disturbances, and the gyroscopic term (the game
