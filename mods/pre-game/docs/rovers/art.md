@@ -32,12 +32,13 @@ What exists, in `art/` (`out/` is scratch and not in git):
 | `blockout.py` | every part as simple shapes, `out/blockout.blend`; kept as `art/blockout.blend` |
 | `<family>.py` | a finished family; a part whose `dims.json` entry has `"model": "<family>"` is built there into `out/<Name>.blend` (so far `wheels.py`: `WheelChevron`) |
 | `surfaces.py` | the procedural surfaces a material slot `<Set>_<Surface>` names |
+| `surfaces_<family>.py` | a family's own surfaces, keyed `<Set>_<Surface>`, with their own node builder if they need one; they win over `surfaces.py` (`surfaces_wheels.py` paints every wheel) |
 | `bake.py` | Cycles bakes those surfaces into the set's atlas, straight to `assets/Textures/` |
 | `keep.py` | `art/<Name>.blend`: the finished part wearing its installed textures (relative paths, nothing packed) |
 | `textures.py` | flat 1024 maps for every set that has no finished part yet; PNG writer |
 | `export.py` | `assets/Meshes/<Name>.glb` (render and `_VM` meshes) and `<Name>_Collision.glb` (hulls from `dims.json`) |
 | `check.py` | the exported files against `dims.json` (below); plain Python with numpy |
-| `preview.py` | fixed views, a sheet of several, a photograph beside a render |
+| `preview.py` | fixed views, a sheet of several, a photograph beside a render; `--light daylight` (what `make.ps1` uses for finished parts) is a high sun and a clear sky over pale ground, the light to judge metal in |
 
 `./make.ps1` runs everything (`-Part`, `-Stage model|bake|export|keep|check|preview`, `-Samples`) in about 80 s with a
 GPU: 15 s for the block-out, about a minute per finished wheel (most of it the first Cycles start).
@@ -75,10 +76,14 @@ of the wrong size, and texels claimed twice in a finished set's atlas.
   ring in thin strips (`Shape.revolve(uv=...)` unrolls and pins), every other face smart-projected and packed below.
   Packing ignores pinned islands as obstacles, so the pinned faces are hidden while it packs. Density: skin 12.7 px/cm,
   everything else 9 to 10.
-* **Surfaces** (`surfaces.py`): black anodised skin with turning lines, scratches along the rolling direction, sparse
-  dents and peening; grouser tips and convex edges worn to bare aluminium; dust packed by a short-range occlusion at the
-  foot of each grouser and in corners, a thin film elsewhere; machined hub with turning rings; brushed titanium
-  flexures; steel bolts. Masks come from Cycles' occlusion and bevel nodes in object space, so they follow any shape.
+* **Surfaces** (`surfaces_wheels.py`): black anodised skin with turning lines; wear that a person believes: long soft
+  scuffs in the rolling direction that polish the anodise rather than cut it, short stone nicks each with its own
+  length, angle and depth (one in some cells of a Voronoi pattern, so they never line up), sparse shallow dents with dust
+  in them, peening; grouser tips and convex edges worn to bare aluminium and rounded in the normal map so they catch the
+  light; dust packed by a 4 mm occlusion at the foot of each grouser and in corners, a thin film elsewhere; bright
+  machined hub with turning rings; brushed titanium flexures; steel bolts. Masks come from Cycles' occlusion and bevel
+  nodes in object space, so they follow any shape. Judge it with `preview.py --light daylight`: under a dim sky bare
+  aluminium has nothing bright to reflect and reads dark.
 * **Avoid**: Blender's `pack_islands` moving pinned islands; projecting large flat rings (lips, rings) with smart
   project, which wastes most of the atlas; `revolve()` and the wheel's own angles count from different axes (+Z toward
   +X, and +X toward +Z), which matters for sectors.
@@ -90,8 +95,9 @@ of the wrong size, and texels claimed twice in a finished set's atlas.
 * Bakes never carry occlusion across a moving joint.
 * Budgets (triangles): small wheel 12k, medium 25k, mesh wheel 60k, spring wheel 60k, motor 6k, corner 20k, rocker-bogie 25k,
   chassis 30k, mast 10k, cores and batteries 6k. Picking meshes under 400.
-* Textures per set: diffuse (sRGB), normal, ORM (occlusion, roughness, metal). 2048 for wheels and chassis, 1024 for the rest;
-  texel density at least 8 px/cm on parts a player stands beside.
+* Textures per set: diffuse (sRGB), normal, ORM (occlusion, roughness, metal). Diffuse and normal 2048 for wheels and
+  chassis, 1024 for the rest; ORM always 1024 (`ormSize` in a set of `dims.json`: bake.py averages it down, so it
+  carries no fine noise). Texel density at least 8 px/cm on parts a player stands beside.
 
 | Set | Parts |
 |---|---|
