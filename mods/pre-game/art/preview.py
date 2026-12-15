@@ -5,7 +5,9 @@
 
 Each view goes to <out>/<Part>-<view>.png. --ref puts a photograph to the left of each render (<Part>-<view>-vs-ref.png);
 --sheet tiles every render of the run into <out>/<NAME>.png. Both need ffmpeg on PATH. Light: low sun from the front
-left, as the game's Moon light from 9 o'clock, and a dim sky; back faces are culled as in the game.
+left, as the game's Moon light from 9 o'clock, and a dim sky; back faces are culled as in the game. --light daylight
+swaps in a high bright sun and a clear blue sky over pale ground, which is how metal has to be judged (bare aluminium
+reads dark when all it has to reflect is a dim sky).
 """
 import argparse
 import math
@@ -42,6 +44,7 @@ def args():
     p.add_argument('--out', type=Path, default=spec.OUT / 'previews')
     p.add_argument('--sheet')
     p.add_argument('--zoom', type=float, default=1.0)
+    p.add_argument('--light', choices=('studio', 'daylight'), default='studio')
     return p.parse_args(argv)
 
 
@@ -97,6 +100,34 @@ def stage(samples):
     return scene, cam, sun, fill, ground_mat
 
 
+def daylight(scene, sun, fill, ground_mat):
+    """Clear-sky daylight: a strong sun, a blue sky brightest at the horizon, pale sunlit ground for the lower half of
+    every reflection."""
+    nt = scene.world.node_tree
+    rng = [n for n in nt.nodes if n.bl_idname == 'ShaderNodeMapRange'][0]
+    rng.inputs['From Min'].default_value, rng.inputs['From Max'].default_value = -.02, .9
+    sky = [n for n in nt.nodes if n.bl_idname == 'ShaderNodeMix'][0]
+    sky.inputs[6].default_value = (.95, .97, 1.0, 1)       # horizon haze
+    sky.inputs[7].default_value = (.28, .45, .85, 1)       # zenith blue
+    ground = nt.nodes.new('ShaderNodeMix')
+    ground.data_type = 'RGBA'
+    below = nt.nodes.new('ShaderNodeMath')
+    below.operation = 'LESS_THAN'
+    up = [n for n in nt.nodes if n.bl_idname == 'ShaderNodeSeparateXYZ'][0]
+    nt.links.new(up.outputs[2], below.inputs[0])
+    below.inputs[1].default_value = -.0
+    nt.links.new(sky.outputs[2], ground.inputs[6])
+    nt.links.new(below.outputs[0], ground.inputs[0])
+    ground.inputs[7].default_value = (.30, .28, .25, 1)    # sunlit regolith seen in reflections
+    nt.links.new(ground.outputs[2], nt.nodes['Background'].inputs['Color'])
+    nt.nodes['Background'].inputs['Strength'].default_value = 1.0
+    sun.data.energy = 5.0
+    sun.data.angle = math.radians(.53)
+    fill.data.energy = 0.
+    b = ground_mat.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (.17, .16, .145, 1)
+
+
 def aim(obj, at, frm):
     obj.location = frm
     obj.rotation_euler = (Vector(at) - Vector(frm)).to_track_quat('-Z', 'Y').to_euler()
@@ -114,6 +145,8 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     data = spec.load()
     scene, cam, sun, fill, ground_mat = stage(a.samples)
+    if a.light == 'daylight':
+        daylight(scene, sun, fill, ground_mat)
     present = [c.name for c in bpy.data.collections if c.name in data['parts']]
     parts = a.parts.split(',') if a.parts else present
     made = []
@@ -136,6 +169,8 @@ def main():
             aim(cam, centre, centre + d * dist)
             # Low sun from 9 o'clock seen from the camera, plus a weak opposite fill.
             to_sun = (d.cross(Vector((0, 0, 1))).normalized() * -1 + d * .4 + Vector((0, 0, .55))).normalized()
+            if a.light == 'daylight':                # mid-morning sun, behind the camera's left shoulder
+                to_sun = (d.cross(Vector((0, 0, 1))).normalized() * -.8 + d * .9 + Vector((0, 0, 1.1))).normalized()
             aim(sun, centre, centre + to_sun)
             aim(fill, centre, centre - to_sun + Vector((0, 0, 1)))
             scene.render.resolution_x = scene.render.resolution_y = a.res

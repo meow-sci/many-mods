@@ -12,7 +12,9 @@
 param(
   [string[]]$Part = @(),
   [ValidateSet('all', 'model', 'bake', 'export', 'check', 'preview', 'keep')][string]$Stage = 'all',
-  [int]$Samples = 64
+  [int]$Samples = 64,
+  # Finished parts are judged in daylight (bright sun and sky); 'studio' is the older dim light.
+  [ValidateSet('daylight', 'studio')][string]$Light = 'daylight'
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -58,6 +60,6 @@ if (& $run 'check') {
 }
 if (& $run 'preview') {
   if ($blocked.Count) { Invoke-Blender @('out/blockout.blend', '--python', 'preview.py', '--', '--parts', ($blocked -join ','), '--res', '400', '--samples', '8', '--sheet', 'blockout') }
-  foreach ($p in $finished) { Invoke-Blender @("$p.blend", '--python', 'preview.py', '--', '--parts', $p, '--views', 'quarter,side,inside,low,tread', '--sheet', $p) }
+  foreach ($p in $finished) { Invoke-Blender @("$p.blend", '--python', 'preview.py', '--', '--parts', $p, '--views', 'quarter,side,inside,low,tread', '--sheet', $p, '--light', $Light, '--out', (Join-Path $PSScriptRoot 'out\previews')) }
 }
 Write-Host ("done in {0:n0} s" -f ((Get-Date) - $t0).TotalSeconds)
