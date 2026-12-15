@@ -100,7 +100,7 @@ one, a contact anywhere in the fan (a ramp ahead) is found, force is continuous 
 true derivative. (A span fitted to the deepest overlap with 13 equal steps, as first planned, moved its points with
 depth: the force had small steps and the stiffness did not match the force.) Two points rather than three are for speed
 (a third fewer points per call); between kinks the integrand is smooth, two points are exact up to cubics, and every
-check value stays within 0.6 % of the three-point result (pull, sinkage, stiffness past the stop, VIPER's slips).
+check value stays within 1 % of the three-point result (pull, sinkage, stiffness past the stop, VIPER's slips).
 Nodes certainly clear of the highest ground within `R + 0.36 b` of the hub (so the side slices of a steered wheel see a
 step beside it), with neighbours that are too, are not looked up; the arc next to such a node counts as dry, because
 the value kept there is a vertical bound, not a depth along the normal, and must not be mixed with one. For each
