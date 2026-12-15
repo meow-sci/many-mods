@@ -56,7 +56,13 @@ def to_srgb(c):
     return np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
 
 
-def bake_part(name, p, size):
+def shrink(a, size):
+    """Box-average a square map down to size: the ORM map carries no fine detail, so it ships smaller."""
+    k = a.shape[0] // size
+    return a.reshape(size, k, size, k, a.shape[2]).mean(axis=(1, 3))
+
+
+def bake_part(name, p, size, orm_size=None):
     groups = RIGID.get(p['family'], [[s['name'] for s in p['subparts']]])
     objects = [bpy.data.objects[spec.mesh_name(name, s)] for g in groups for s in g]
     built = {}
@@ -101,7 +107,12 @@ def bake_part(name, p, size):
     covered = results['ORM'][..., 0:1] > 0            # occlusion is never zero where a face was baked
     neutral = {'Diffuse': (.2, .2, .2), 'ORM': (1, .5, 0), 'Normal': (.5, .5, 1)}
     spec.TEXTURES.mkdir(parents=True, exist_ok=True)
+    masks = {which: covered for which in results}
+    if orm_size and orm_size < size:
+        results['ORM'] = shrink(results['ORM'], orm_size)
+        masks['ORM'] = shrink(covered.astype(np.float32), orm_size) > .5
     for which, a in results.items():
+        covered = masks[which]
         rgb = to_srgb(a[..., :3]) if which == 'Diffuse' else a[..., :3]
         rgb = np.where(covered, rgb, np.array(neutral[which], np.float32))
         path = spec.TEXTURES / f"{spec.texture_name(p['set'], which)}.png"
@@ -119,7 +130,7 @@ def main():
     cycles(a.samples)
     for name, p in data['parts'].items():
         if name in bpy.data.collections and 'model' in p:
-            bake_part(name, p, a.size or data['sets'][p['set']]['size'])
+            bake_part(name, p, a.size or data['sets'][p['set']]['size'], data['sets'][p['set']].get('ormSize'))
 
 
 main()

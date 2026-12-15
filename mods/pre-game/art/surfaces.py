@@ -40,7 +40,28 @@ def linear(code):
     return (*[x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c], 1)
 
 
+# A family may bring its own surfaces in surfaces_<family>.py: SURFACES keyed '<Set>_<Surface>', each a dict like the
+# ones above, optionally with 'builder', a function(mat, p) that returns what build() returns. They win over SURFACES.
+BY_SET = None
+
+
+def family_surfaces():
+    global BY_SET
+    if BY_SET is None:
+        import importlib
+        from pathlib import Path
+        BY_SET = {}
+        for f in sorted(Path(__file__).resolve().parent.glob('surfaces_*.py')):
+            BY_SET.update(importlib.import_module(f.stem).SURFACES)
+    return BY_SET
+
+
 def preset(material_name):
+    own = family_surfaces().get(material_name.split('.')[0])
+    if own is not None:
+        p = dict(D, **own)
+        p['alt'] = p['alt'] or p['base']
+        return p
     surface = material_name.split('_', 1)[1].split('.')[0]
     if surface not in SURFACES:
         print('WARN no surface for', material_name, '- plain grey')
@@ -105,6 +126,8 @@ class Nodes:
 def build(mat, p):
     """Builds the material's procedural nodes. Returns the colour sockets ('Diffuse', 'ORM'), the shader carrying the bump,
     and the nodes bake.py rewires."""
+    if p.get('builder'):
+        return p['builder'](mat, p)
     n = Nodes(mat)
     obj = n.new('TexCoord').outputs['Object']
     nrm = n.new('NewGeometry').outputs['Normal']
