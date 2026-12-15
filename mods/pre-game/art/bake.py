@@ -64,12 +64,13 @@ def shrink(a, size):
     return a.reshape(size, k, size, k, a.shape[2]).mean(axis=(1, 3))
 
 
-def bake_part(name, p, size, orm_size=None):
-    bake_set([(name, p)], size, orm_size)
+def bake_part(name, p, size, orm_size=None, emissive=False):
+    bake_set([(name, p)], size, orm_size, emissive)
 
 
-def bake_set(members, size, orm_size=None):
-    """Parts of one set into one atlas (their UVs never overlap); each rigid group of each part still bakes alone."""
+def bake_set(members, size, orm_size=None, emissive=False):
+    """Parts of one set into one atlas (their UVs never overlap); each rigid group of each part still bakes alone.
+    A set marked emissive in dims.json also gets an _Emissive map from the surfaces that glow (colour 'Emissive')."""
     name, p = members[0]
     groups = [(n, g) for n, q in members for g in RIGID.get(q['family'], [[s['name'] for s in q['subparts']]])]
     objects = [bpy.data.objects[spec.mesh_name(n, s)] for n, g in groups for s in g]
@@ -82,7 +83,7 @@ def bake_set(members, size, orm_size=None):
                     pre['tip_radius'] = p['diameter'] / 2 + p['grousers'][1]
                 built[slot.material.name] = surfaces.build(slot.material, pre)
     results = {}
-    for which in ('Diffuse', 'ORM', 'Normal'):
+    for which in ('Diffuse', 'ORM', 'Normal') + (('Emissive',) if emissive else ()):
         image = bpy.data.images.new(f'bake_{which}', size, size, alpha=True, float_buffer=True, is_data=True)
         image.generated_color = (0, 0, 0, 0)
         for b in built.values():
@@ -90,6 +91,11 @@ def bake_set(members, size, orm_size=None):
             links = b['nodes'].t.links
             if which == 'Normal':
                 links.new(b['shader'], b['out'].inputs['Surface'])
+            elif which not in b['colours']:                   # a surface that does not glow
+                for link in list(b['emission'].inputs['Color'].links):
+                    links.remove(link)
+                b['emission'].inputs['Color'].default_value = (0, 0, 0, 1)
+                links.new(b['emission'].outputs[0], b['out'].inputs['Surface'])
             else:
                 links.new(b['colours'][which], b['emission'].inputs['Color'])
                 links.new(b['emission'].outputs[0], b['out'].inputs['Surface'])
@@ -113,7 +119,7 @@ def bake_set(members, size, orm_size=None):
         o.hide_render = False
 
     covered = results['ORM'][..., 0:1] > 0            # occlusion is never zero where a face was baked
-    neutral = {'Diffuse': (.2, .2, .2), 'ORM': (1, .5, 0), 'Normal': (.5, .5, 1)}
+    neutral = {'Diffuse': (.2, .2, .2), 'ORM': (1, .5, 0), 'Normal': (.5, .5, 1), 'Emissive': (0, 0, 0)}
     spec.TEXTURES.mkdir(parents=True, exist_ok=True)
     masks = {which: covered for which in results}
     if orm_size and orm_size < size:
@@ -121,7 +127,7 @@ def bake_set(members, size, orm_size=None):
         masks['ORM'] = shrink(covered.astype(np.float32), orm_size) > .5
     for which, a in results.items():
         covered = masks[which]
-        rgb = to_srgb(a[..., :3]) if which == 'Diffuse' else a[..., :3]
+        rgb = to_srgb(a[..., :3]) if which in ('Diffuse', 'Emissive') else a[..., :3]
         rgb = np.where(covered, rgb, np.array(neutral[which], np.float32))
         path = spec.TEXTURES / f"{spec.texture_name(p['set'], which)}.png"
         textures.write_png(path, rgb)
@@ -139,15 +145,16 @@ def main():
     present = [(n, p) for n, p in data['parts'].items() if n in bpy.data.collections and 'model' in p]
     for set_name in dict.fromkeys(p['set'] for _, p in present):
         size, orm = a.size or data['sets'][set_name]['size'], data['sets'][set_name].get('ormSize')
+        glow = data['sets'][set_name].get('emissive', False)
         family = [(n, p) for n, p in data['parts'].items() if p['set'] == set_name and 'model' in p]
         if len(family) == 1:
-            bake_part(*family[0], size, orm)
+            bake_part(*family[0], size, orm, glow)
             continue
         # A shared atlas: the set's other parts come in from their own out/<Name>.blend. Mirrored twins use their
         # twin's texels and are not baked.
         members = [(n, p) for n, p in family if 'mirrorOf' not in p and (n in bpy.data.collections or bring_in(n))]
         if members:
-            bake_set(members, size, orm)
+            bake_set(members, size, orm, glow)
 
 
 def bring_in(name):
