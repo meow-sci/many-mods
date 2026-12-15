@@ -35,6 +35,9 @@ def game_material(set_name):
     nmap.location = (-350, -300)
     tree.links.new(image('Normal', False, -300), nmap.inputs['Color'])
     tree.links.new(nmap.outputs[0], bsdf.inputs['Normal'])
+    if (spec.TEXTURES / f'{spec.texture_name(set_name, "Emissive")}.png').exists():      # lit parts glow as in the game
+        tree.links.new(image('Emissive', True, -650), bsdf.inputs['Emission Color'])
+        bsdf.inputs['Emission Strength'].default_value = 4.
     return mat
 
 
