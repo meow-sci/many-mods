@@ -73,6 +73,9 @@ def bake_set(members, size, orm_size=None, emissive=False):
     A set marked emissive in dims.json also gets an _Emissive map from the surfaces that glow (colour 'Emissive')."""
     name, p = members[0]
     groups = [(n, g) for n, q in members for g in RIGID.get(q['family'], [[s['name'] for s in q['subparts']]])]
+    # A family's group may name a sub-part this part does not have (the small wheel has no Inner).
+    groups = [(n, [s for s in g if s in {x['name'] for x in dict(members)[n]['subparts']}]) for n, g in groups]
+    groups = [(n, g) for n, g in groups if g]
     objects = [bpy.data.objects[spec.mesh_name(n, s)] for n, g in groups for s in g]
     built = {}
     for o in objects:
