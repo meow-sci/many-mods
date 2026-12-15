@@ -27,4 +27,11 @@
     <ProjectReference Include="rovers/game/PreGame.Rovers.csproj" />
     <HostAssembly Include="KSA" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Rover parts (mod.toml `assets`), their art, and the physics numbers the rovers system reads. -->
+    <ModContent Include="assets/PreGameRovers.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
+    <ModContent Include="rovers/game/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
+  </ItemGroup>
 </Project>

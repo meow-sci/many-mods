@@ -1,8 +1,8 @@
 ---
 type: Touchpoint Map
 title: pre-game game touchpoints
-description: pre-game holds the game's clock below the chosen time compression through one postfix on Universe.ApplyVehicleSolvers and Universe.LimitNextStep, and starts its systems from StarMap; the riskiest seam is the step limit, which fails silently if the game stops honouring it.
-tags: [ksa, upgrade, pre-game, vehicles, physics, lifecycle]
+description: pre-game holds the game's clock below the chosen time compression through one postfix on Universe.ApplyVehicleSolvers and Universe.LimitNextStep, starts its systems from StarMap, and adds 25 rover parts in XML; the riskiest seams are the step limit, which fails silently if the game stops honouring it, and the editor's rules for surface and root parts, which the rover parts are built around.
+tags: [ksa, upgrade, pre-game, vehicles, physics, lifecycle, parts, xml]
 resource: ../../../mods/pre-game/
 verified_build: 2026.12.7.6067
 verified_how: [compile, host-checks, in-game]
@@ -14,13 +14,20 @@ status: draft
 
 pre-game (`MeowSci.PreGame` and its system assemblies) starts its systems from StarMap and puts one limit into the game:
 while a system holds the clock, the next simulation step ends no later than the real frame time times the held pace. The
-player's chosen time compression is never set or refused. The rovers system does nothing in the game yet.
+player's chosen time compression is never set or refused. The rovers system adds 25 parts (`assets/PreGameRovers.xml`,
+wheels, hub motors, suspensions, cores, batteries, chassis and a mast in a Rovers editor category); they do nothing yet
+beyond carrying mass, power and control.
 
 Failure modes: if `ApplyVehicleSolvers` is gone the pace patch is not installed, startup logs
 `pre-game: clock pace not installed, the clock runs free: ...` and `pregame.state` shows `clock.pacer: false`; the
 systems still start. Riskiest seam: `Universe.LimitNextStep`. If `GetJobSimStep` stops honouring `_stepLimitTime`, or
 `ApplyVehicleSolvers` moves after `GetJobSimStep` in `Program.PrepareFrame`, nothing fails, but holds stop slowing the
 clock (the smoke scenario's 5x hold then measures 100x).
+
+The parts are XML, so a schema change shows as content errors at load and parts missing from the Rovers category (the
+`parts` scenario then loses parts from its craft). Quieter: if the editor's rules for surface connectors change (which
+parts take surface mounts, which parts may be the root, stack against surface seating), parts still load but no longer
+attach the way parts.md says; only the editor check of `mods/pre-game/docs/game-tests.md` shows that.
 
 # Fast path
 
@@ -29,9 +36,11 @@ clock (the smoke scenario's 5x hold then measures 100x).
 dotnet build mods/pre-game/PreGame.slnx -c Release
 dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Architecture.Tests
 python3 mods/pre-game/tools/check-stage.py artifacts/stage/pre-game
+python3 mods/pre-game/tools/check-parts.py
 
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
-for f in Universe Program; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
+for f in Universe Program PartTemplate SubPartTemplate VehicleEditor EditorTagDefinition; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
+rg -n 'IsAllowedAsRootPart|ResolveSnapTarget|ResolveFaceSnap|ResolveStack' $N   # surface and root rules (parts.md, "Rules")
 rg -n -A6 'void LimitNextStep|SimStep GetJobSimStep' $N/Universe.cs   # the limit still ends the step
 rg -n '_stepLimitTime = ' $N/Universe.cs                               # still cleared in ApplyVehicleSolvers only
 rg -n 'ApplyVehicleSolvers\(\)|GetJobSimStep\(' $N/Program.cs          # apply still before the next step is chosen
@@ -40,6 +49,8 @@ rg -ln 'class (Wheel|Suspension|RoverController)' $N; rg -n '<Wheel' ../ksa-game
 
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game launch --build
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run smoke
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run parts
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game shots parts --sheet
 ```
 
 # Touchpoints
@@ -55,6 +66,16 @@ Paths in *Mod code* are relative to `mods/pre-game/`; *Look in* is under `ksa-ga
 | `src/ClockPacer.cs` | `Universe.CurrentSystem` (no limit without one: only then is it cleared), `GetElapsedSeconds` | typed-call | `decomp/KSA/Universe.cs` | compile | low |
 | `src/AgentCommands.cs` | `Universe.GetSimulationSpeed()` (the chosen speed, for the harness only) | typed-call | `decomp/KSA/Universe.cs` | compile | low |
 
+## Parts (XML)
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `assets/PreGameRovers.xml` | `MeshAtlas` (render and host-only collision glb, `_VM` and `_ColMesh_` naming), `Texture`, `PbrMaterial`, `SubPart` with one `PartModel`, `MeshView`, `Collider` / `ConvexHull`, `Connector` (`Flags` `ToSurface`), `ThumbnailRotation`, `CustomMass` / `MassSpecificInertia` (several per part), `EditorTagDef` (`RootPartWhitelist`, `FaceSnapBlacklist`) | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `SubPartTemplate.cs`, `Part.cs` (connector flags), `MeshAtlasFileReference.cs`, `Content/Core/*Assets.xml` | content errors at load, part missing | high |
+| `assets/PreGameRovers.xml` (cores, batteries, motors) | `Control`, `Avionics` (`ToleranceGy`, `UpsetDoseMSv`), `RadiationShield` (`HullGPerCm2`), `Antenna` (`RangePower Km`, `RelayConsumed W`), `Battery` (`MaximumCapacity J`), `PowerConsumer` (`Consumed W`, `PowerSwitch`, `HasStatusLight`) as the stock probe cores have them | xml-schema | `Content/Core/CoreCommandAGameData.xml` (probe cores), `decomp/KSA/PowerConsumer.cs`, `Antenna.cs`, `CommsRules.xml` (`LossLeaves`) | content errors; a core that gives no control without a link; editor power figures off | medium |
+| `assets/PreGameRovers.xml` (connectors), parts.md "Rules" | the editor's seating rules: a part with any `ToSurface` connector cannot be the root (`IsAllowedAsRootPart`); a `ToSurface` connector never joins a node and a node never sits on a face (`ResolveStack`, `CanConnectIgnoringAligned`); surface targets are parts tagged `Structural`, `Panels`, `Fuel Tanks`, `Capsules`, `Booster` or `FaceSnapTarget`; `FaceSnapMode="PhysicsCollider"` seats on hull faces | behaviour | `decomp/KSA/VehicleEditor.cs`, `PartTemplate.cs`, `EditorTagDefinition.cs`, `Content/Core/CoreEditorTagsGameData.xml` | parts load but attach elsewhere or not at all; chassis no longer a root | high |
+| `assets/PreGameRovers.xml` (chassis) | Core's `FaceSnapTarget` editor tag | content-id | `Content/Core/CoreEditorTagsGameData.xml` (`FaceSnapTarget`) | nothing sits on a chassis face | medium |
+| `tests/game/make-part-vehicles.py`, `tests/game/vehicles/pg-on-*` | `CoreFuelTankA_Prefab_LF1W1HA`, `CoreStructuralA_Prefab_PanelAA`, `CoreStructuralA_Prefab_StrutCubeHalfW1HalfHA` (ids, sub-parts, connector order and places); the saved-vehicle format (`RootPartRef`, `PartRef`, `SubPartRef`, `PartConnectorRef Index`); tests only | content-id, save-format | `Content/Core/CoreFuelTankAAssets.xml`, `CoreStructuralAAssets.xml`, `decomp/KSA/VehicleSaveData.cs` | the `parts` scenario loses parts | low |
+
 ## Game windows and menus, profiler, lifecycle
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
@@ -64,13 +85,20 @@ Paths in *Mod code* are relative to `mods/pre-game/`; *Look in* is under `ksa-ga
 # Watch signals
 
 Changelog words: time warp, simulation speed, step, sim step, solver, physics rate, frame pacing, on rails; and for the
-rovers' exit: wheel, rover, suspension, ground vehicle, motor. Files: `Universe.cs`, `Program.cs`.
+rovers' exit: wheel, rover, suspension, ground vehicle, motor; for the parts: part editor, snapping, surface attach,
+root part, connector, editor category, thumbnail, part XML. Files: `Universe.cs`, `Program.cs`, `VehicleEditor.cs`,
+`PartTemplate.cs`.
 
 # In-game acceptance
 
 * `smoke`: every system `Running`; the chosen 100x runs at about 100x with no hold, about 5x with a 5x hold while the
   chosen speed stays 100x, and back at about 100x after letting go.
+* `parts`: each of the seven test craft keeps all its parts and weighs what parts.md says (55 steps).
+* Shot list `parts`: look at the 14 pictures; every part on its mount.
+* Editor (by hand, `mods/pre-game/docs/game-tests.md`, "In the editor"): all 25 icons in Rovers; parts of every family
+  attach to a stock tank, panel and strut and to our chassis.
 
 # Upgrade history
 
-* **2026.12.7.6067**: written for this build; `smoke` run in game.
+* **2026.12.7.6067**: written for this build; `smoke` run in game. Rover parts added and checked in the game (`parts`
+  scenario and shot list, editor by hand).

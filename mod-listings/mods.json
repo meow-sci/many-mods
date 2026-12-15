@@ -109,6 +109,34 @@
       "loader_min": null
     },
     {
+      "id": "pre-game",
+      "mod_id": "pre-game",
+      "name": "pre-game",
+      "abstract": "A mod for what Kitten Space Agency still lacks to be played through, starting with rovers",
+      "description": [
+        "What Kitten Space Agency still lacks to be played through as a game, and until the game has them, the things those need.",
+        "",
+        "The first of them is **rovers**: wheels, soil, suspension and motors to drive on other worlds.",
+        "",
+        "- Wheels, hub motors, suspensions, rover cores, batteries and bodies in a Rovers category of the editor",
+        "- Build a rover on any body: our chassis, a fuel tank, a panel or a strut",
+        "- Time compression always works at the speed you choose",
+        "",
+        "Not playable yet: the parts are there, driving comes next."
+      ],
+      "tags": ["parts", "rovers"],
+      "screenshot_count": 0,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/pre-game",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "pre-game-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "purr2d2",
       "mod_id": "purr2d2",
       "name": "Purr2D2",

@@ -25,6 +25,10 @@ status: draft
 * Everything that moves is a sub-part whose origin is its pivot. Each sub-part draws one model with one material (the
   part icon keeps only the last). Ids, order and connector keys are final once released.
 * Connector normals: `Rotation Z = +1.5708` faces +Y, `-1.5708` faces -Y, `3.1416` faces -X, none faces +X.
+* The game seats a held part on another part in two ways, and one connector cannot do both: a `ToSurface` connector sits on
+  any face of a part that takes surface mounts (stock tanks, panels, struts, capsules, our chassis) and never on a node; a plain
+  connector joins nodes and never sits on a face. So parts that should go both ways carry both: wheels and motors a
+  `Surface` connector beside their stack one, suspensions a `Node` beside `Mount`, all at the same place and facing.
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
   cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
 * Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
@@ -38,8 +42,9 @@ hull `_ColMesh_<Name>_<n>`, material and textures `PreGame_Rover_<Set>` (`_Diffu
 
 # Wheels
 
-Origin on the mounting face, connector `Hub` there facing -Y. The wheel centre is `Centre` along +Y (the hub motor sits
-inside the wheel). Sub-part 0 `Wheel` turns about +Y at the centre; a second one `Inner` turns with it where listed.
+Origin on the mounting face, connectors `Hub` and `Surface` (`ToSurface`, for a bare wheel on a body) there facing -Y. The
+wheel centre is `Centre` along +Y (the hub motor sits inside the wheel). Sub-part 0 `Wheel` turns about +Y at the centre; a
+second one `Inner` turns with it where listed. The diameter is the skin's; grousers stand on it.
 
 | Name | Shown as | Modelled on | Diameter | Width | Centre Y | Mass | Radial stiffness (N/m) | Grousers (number x height) | Rock grip | Inner |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -49,11 +54,32 @@ inside the wheel). Sub-part 0 `Wheel` turns about +Y at the centre; a second one
 | `WheelMesh` | Mesh Wheel (0.82 m) | Lunar Roving Vehicle: woven zinc-coated wire, titanium chevron straps over half of it, spun aluminium hub, titanium inner stop | 0.818 | 0.23 | -0.02 | 5.4 | 6 800 (then 106 500 past 0.083 m, the inner stop) | 64 x 0.002 | 0.60 | `Inner` (hub and stop) |
 | `WheelSpring` | Spring Wheel (0.9 m) | superelastic nickel-titanium spring tyre | 0.90 | 0.32 | -0.03 | 15 | 45 000 (then 250 000 past 0.11 m) | 72 x 0.003 | 0.80 | `Inner` (rim) |
 
+Derived numbers, in `rover-parts.json` beside the ones above:
+
+* **Spin inertia** = 0.7 x mass x R² (most of a rover wheel's mass is in its skin and grousers; a thin hoop would be 1.0, a
+  solid disc 0.5).
+* **Crown drop**, how much smaller the radius is 0.36 of the width from the middle (`WheelSpec`): the Scout's drum is 0.015 m
+  smaller at its edges (0.262 against 0.232), so 0.015 x (0.36 / 0.5)² = 0.0078 on a parabolic crown. The others are nearly
+  flat: 0.002 Chevron, 0.004 Fine-Tread, 0.010 Mesh, 0.015 Spring, judged from the photographs.
+* **Rolling resistance** (bearings and tread flexing): 0.01 for the rigid skins (Scout, Chevron, Fine-Tread), 0.02 for the
+  wire mesh and the spring tyre.
+
+| Name | Spin inertia (kg m²) | Crown drop | Rolling resistance |
+|---|---|---|---|
+| `WheelScout` | 0.012 | 0.0078 | 0.01 |
+| `WheelChevron` | 0.175 | 0.002 | 0.01 |
+| `WheelFineTread` | 0.3389 | 0.004 | 0.01 |
+| `WheelMesh` | 0.6323 | 0.010 | 0.02 |
+| `WheelSpring` | 2.1263 | 0.015 | 0.02 |
+
 # Cores
 
-Origin at the mounting face, connector `Mount` there (facing -X, `ToSurface`), connector `Top`. One part each, no moving sub-part. Can be
-a craft's root. Each holds `Control` (works without crew, like a probe core), `Avionics`, a small battery to keep itself awake, and a
-standing draw. An arrow in relief, a "FWD" mark and a lit nose show the way.
+Origin at the mounting face, connector `Mount` there (facing -X, `ToSurface`), connector `Top`. One sub-part `Body`, no moving
+sub-part. A core is not a craft's root: the game takes no part with a surface connector as the root (`IsAllowedAsRootPart`), so a
+craft starts from a chassis or any stock part and the core goes on it. Each holds `Control` (works without crew, like a probe core),
+`Avionics`, a small `Antenna` (`Link`: 1 000 km and 5 W relaying for the tiny one, 100 000 km and 10 W for the other; under the
+game's default comms rules an uncrewed craft with no link keeps only attitude control), a small battery to keep itself awake
+(`KeepAwake`), and a standing draw (`Housekeeping`, with a switch). An arrow in relief, a "FWD" mark and a lit nose show the way.
 
 | Name | Shown as | Size X x Y x Z | Mass | Battery | Draw | For |
 |---|---|---|---|---|---|---|
@@ -62,7 +88,8 @@ standing draw. An arrow in relief, a "FWD" mark and a lit nose show the way.
 
 # Batteries
 
-Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `Top`. Stock batteries hold a few kJ, seconds of driving.
+Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `Top`. One sub-part `Body`; the energy is a
+`Battery` named `Cells`. Stock batteries hold a few kJ, seconds of driving.
 
 | Name | Shown as | Size X x Y x Z | Mass | Energy |
 |---|---|---|---|---|
@@ -72,8 +99,10 @@ Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `To
 
 # Hub motors
 
-Origin on the inner face. Connectors `Inner` (at 0, facing -Y) and `Outer` (at `Length`, facing +Y). Sub-parts
-`Stator` (steers and bounces, does not spin) and `Rotor` (the output flange, spins). `PowerConsumer Key="Drive"`.
+Origin on the inner face. Connectors `Inner` (at 0, facing -Y), `Outer` (at `Length`, facing +Y) and `Surface` (at 0,
+facing -Y, `ToSurface`, for a motor straight on a body). Sub-parts `Stator` (steers and bounces, does not spin) and `Rotor`
+(the output flange, spins). `PowerConsumer Key="Drive"` with `Consumed` at the peak power: the editor's power figure shows it,
+and it is drawn only while the rover asks for power (`docs/rovers/integration.md`, "Power").
 
 | Name | Shown as | Diameter | Length | Mass | Stall torque (Nm) | Peak power (W) | No-load speed (rad/s) | Efficiency | Brake (Nm) | Loss (W/Nm2) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -87,7 +116,8 @@ A wheel without a motor rolls freely and has no brake.
 # Suspensions
 
 They fit flat and round surfaces and structural connectors of any part. A motor, or a bare wheel, can also sit straight on a body: no
-suspension, only the wheel's own give. Origin on the mounting face, connector `Mount` there (facing the chassis, `ToSurface`). Hub connectors face outboard.
+suspension, only the wheel's own give. Origin on the mounting face, connectors `Mount` (facing the chassis, `ToSurface`) and `Node`
+(the same place and facing, for structural connectors) there, listed last. Hub connectors face outboard.
 
 ## Corner suspensions (springs and dampers, steerable)
 
@@ -121,7 +151,9 @@ far off it is.
 
 # Chassis
 
-Optional bodies: structure only, no battery, no control. Origin at the middle of the body. Connectors `Top` (+X), `Bottom` (-X), `Front` (+Z), `Rear` (-Z). Sides are flat for surface mounting.
+Optional bodies: structure only, no battery, no control. Origin at the middle of the body. One sub-part `Body`. Connectors `Top` (+X),
+`Bottom` (-X), `Front` (+Z), `Rear` (-Z). Sides are flat for surface mounting: each chassis is a surface target
+(`FaceSnapTarget` tag, `FaceSnapMode="PhysicsCollider"`, so parts sit on its hull's flat faces).
 
 | Name | Shown as | Size X x Y x Z | Mass | Notes |
 |---|---|---|---|---|
@@ -134,7 +166,7 @@ Optional bodies: structure only, no battery, no control. Origin at the middle of
 
 | Name | Shown as | Size | Mass | Notes |
 |---|---|---|---|---|
-| `Mast` | Camera Mast | 1.05 high | 8 | stereo camera head (`Head` sub-part) on a tube, connector `Bottom`, surface mount |
+| `Mast` | Camera Mast | 1.05 high | 8 | sub-parts `Base` (the tube) and `Head` (stereo camera head, turns about X); connector `Bottom` (facing -X, `ToSurface`), surface mount |
 
 # Ready-made rovers
 

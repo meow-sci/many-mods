@@ -1,7 +1,7 @@
 ---
 type: Test Guide
 title: Testing pre-game in the game
-description: The harness layer, the pregame.* bridge commands and what each scenario proves.
+description: The harness layer, the pregame.* bridge commands, the test craft, and what each scenario and shot list proves.
 tags: [testing, harness, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:45:00Z }
 status: draft
@@ -27,3 +27,46 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | Scenario | Proves |
 |---|---|
 | `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
+| `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
+
+# Test craft
+
+`tests/game/vehicles/pg-on-*`, written by `python3 tests/game/make-part-vehicles.py` from `assets/PreGameRovers.xml` (connector
+and sub-part order) and the stock parts' XML beside the repository. Run it again after changing a part's connectors or
+sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
+
+| Craft | Parts | Mass (kg) |
+|---|---|---|
+| `pg-on-chassis-s` | Rover Body S, CoreS, BatteryS, both RockerBogieS, 6 MotorS and WheelScout | 45.7 |
+| `pg-on-chassis-m` | Rover Body M, CoreM, BatteryM, the mast, both RockerBogieM, 6 MotorM, WheelChevron in front, WheelFineTread behind | 357.0 |
+| `pg-on-chassis-l` | Rover Frame L, CoreM, BatteryL, 4 CornerL, MotorL and WheelMesh | 244.6 |
+| `pg-on-chassis-dune` | Dune Frame, CoreM, 2 BatteryL, 4 CornerXL, MotorXL and WheelSpring | 552.0 |
+| `pg-on-tank` | a stock 1 m tank lying down (96.6 kg dry), CoreM and BatteryM on top, a CornerL on each side, a bare MotorS with WheelScout and a bare WheelScout on its skin | 176.6 |
+| `pg-on-panel` | a stock panel (0 kg in the game), CoreS, BatteryS, 4 MotorS with WheelScout on its edges | 13.3 |
+| `pg-on-strut` | a stock strut cube (0 kg in the game), CoreM, BatteryS, CornerXL with MotorXL and WheelSpring on both sides, a CornerL stacked on its end node with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout | 186.6 |
+
+# Shot lists
+
+| List | Shows |
+|---|---|
+| `parts` | The seven test craft held 250 km over Earth by day, each from ahead and from behind (14 pictures). Look for parts off their mounts, wheels not on their hubs, parts inside one another |
+
+```sh
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game shots parts --sheet
+```
+
+# In the editor
+
+No scenario covers the editor yet; the 2026-12-15 check was by hand through the bridge (`editor.open`, `editor.load`,
+`ui.pointer` with `game: true`, `editor.parts`), and it found every part in the Rovers category with an icon, and every
+family attaching to our chassis and to a stock tank, panel and strut (`editor.parts` gives each the body as parent).
+Things to know for the next one:
+
+* The game takes no pictures in the editor; grab the window with Win32 `PrintWindow` (flag 3) from a DPI-aware process, or
+  the picture comes out at a quarter size.
+* The editor camera ignores `camera.orbit`; set `KSA.Program.MainViewport.GetCamera().Following.OrbitView.DistancePower`
+  (metres for a 1 m target) and `.Elevation` (radians) with `reflect.set`.
+* Picking a part is a press and a release over its icon; it then follows the pointer and a press and release over a part
+  attaches it. The first part of an empty craft needs one more press and release before it lets go of the pointer; a press
+  over the picker while a part is held drops it in the bin.
+* A chassis has only node connectors, so it attaches to nodes (a tank's end) and not to faces.

@@ -9,7 +9,7 @@ description: Entry point to what is known about the pre-game mod, its systems an
 
 * [Overview](overview.md) - what the mod is for, its projects and systems, and how it starts.
 * [Contracts](contracts.md) - the interfaces systems offer each other and the rules for them.
-* [Game tests](game-tests.md) - the harness layer, the pregame.* bridge commands and what each scenario proves.
+* [Game tests](game-tests.md) - the harness layer, the pregame.* bridge commands, the test craft, and what each scenario and shot list proves.
 * [Structure log](log.md) - structural changes to these docs, newest first.
 
 ## Systems

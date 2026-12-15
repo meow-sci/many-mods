@@ -2,9 +2,10 @@
 // merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod pre-game <command>, or any command run
 // inside mods/pre-game/. Relative paths are relative to this folder.
 // ksa-agent --mod pre-game --instance pre-game launch --build, then ... run <scenario> (docs/game-tests.md).
-// Bridge commands: src/AgentCommands.cs.
+// Bridge commands: src/AgentCommands.cs. Test designs: tests/game/vehicles (tests/game/make-part-vehicles.py).
 {
   "mods": [
     { "id": "pre-game", "solution": "PreGame.slnx" }
-  ]
+  ],
+  "vehicles": ["tests/game/vehicles"]
 }

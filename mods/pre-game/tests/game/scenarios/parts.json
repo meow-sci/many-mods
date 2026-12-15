@@ -1,0 +1,331 @@
+{
+  "name": "parts",
+  "description": "Every rover part loads and attaches as a player would attach it. Each test craft of tests/game/make-part-vehicles.py is spawned on the pad and left for two seconds; it must keep every part of its design (a part whose template failed to load, or a joint that broke, would drop it) and weigh what parts.md says. Between them the seven craft use all 25 rover parts, on our own bodies and on a stock tank, panel and strut. The pictures of the same craft are the shot list parts.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      },
+      "save": "saves"
+    },
+    {
+      "log": "pg-on-chassis-s: Scout parts on Rover Body S: CoreS, BatteryS, both RockerBogieS, six MotorS and WheelScout"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "PartsTest",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "PartsTest"
+      },
+      "save": "chassis_s"
+    },
+    {
+      "log": "pg-on-chassis-s: ${chassis_s.parts} parts, ${chassis_s.mass.total} kg, ${chassis_s.situation}"
+    },
+    {
+      "expect": {
+        "path": "chassis_s.parts",
+        "equals": 17
+      }
+    },
+    {
+      "expect": {
+        "path": "chassis_s.mass.total",
+        "min": 45.6,
+        "max": 45.8
+      }
+    },
+    {
+      "log": "pg-on-chassis-m: Surveyor parts on Rover Body M: CoreM, BatteryM, the mast, both RockerBogieM, six MotorM, WheelChevron in front and WheelFineTread behind"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-m",
+        "id": "PartsTest",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "PartsTest"
+      },
+      "save": "chassis_m"
+    },
+    {
+      "log": "pg-on-chassis-m: ${chassis_m.parts} parts, ${chassis_m.mass.total} kg, ${chassis_m.situation}"
+    },
+    {
+      "expect": {
+        "path": "chassis_m.parts",
+        "equals": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "chassis_m.mass.total",
+        "min": 356.9,
+        "max": 357.1
+      }
+    },
+    {
+      "log": "pg-on-chassis-l: Rover Frame L with CoreM, BatteryL, four CornerL, MotorL and WheelMesh"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-l",
+        "id": "PartsTest",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "PartsTest"
+      },
+      "save": "chassis_l"
+    },
+    {
+      "log": "pg-on-chassis-l: ${chassis_l.parts} parts, ${chassis_l.mass.total} kg, ${chassis_l.situation}"
+    },
+    {
+      "expect": {
+        "path": "chassis_l.parts",
+        "equals": 15
+      }
+    },
+    {
+      "expect": {
+        "path": "chassis_l.mass.total",
+        "min": 244.5,
+        "max": 244.7
+      }
+    },
+    {
+      "log": "pg-on-chassis-dune: Dune Frame with CoreM, two BatteryL, four CornerXL, MotorXL and WheelSpring"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-dune",
+        "id": "PartsTest",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "PartsTest"
+      },
+      "save": "chassis_dune"
+    },
+    {
+      "log": "pg-on-chassis-dune: ${chassis_dune.parts} parts, ${chassis_dune.mass.total} kg, ${chassis_dune.situation}"
+    },
+    {
+      "expect": {
+        "path": "chassis_dune.parts",
+        "equals": 16
+      }
+    },
+    {
+      "expect": {
+        "path": "chassis_dune.mass.total",
+        "min": 551.9,
+        "max": 552.1
+      }
+    },
+    {
+      "log": "pg-on-tank: a stock 1 m tank lying down (96.6 kg dry): CoreM and BatteryM on top, a CornerL on each side, a bare MotorS with WheelScout and a bare WheelScout on its surface"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-tank",
+        "id": "PartsTest",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "PartsTest"
+      },
+      "save": "tank"
+    },
+    {
+      "log": "pg-on-tank: ${tank.parts} parts, ${tank.mass.total} kg, ${tank.situation}"
+    },
+    {
+      "expect": {
+        "path": "tank.parts",
+        "equals": 12
+      }
+    },
+    {
+      "expect": {
+        "path": "tank.mass.total",
+        "min": 176.5,
+        "max": 176.7
+      }
+    },
+    {
+      "log": "pg-on-panel: a stock panel (almost massless): CoreS, BatteryS, and four MotorS with WheelScout on its edges"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-panel",
+        "id": "PartsTest",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "PartsTest"
+      },
+      "save": "panel"
+    },
+    {
+      "log": "pg-on-panel: ${panel.parts} parts, ${panel.mass.total} kg, ${panel.situation}"
+    },
+    {
+      "expect": {
+        "path": "panel.parts",
+        "equals": 11
+      }
+    },
+    {
+      "expect": {
+        "path": "panel.mass.total",
+        "min": 13.2,
+        "max": 13.4
+      }
+    },
+    {
+      "log": "pg-on-strut: a stock strut cube (almost massless): CoreM, BatteryS, CornerXL on both sides with MotorXL and WheelSpring, a CornerL stacked on its end with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-strut",
+        "id": "PartsTest",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "PartsTest"
+      },
+      "save": "strut"
+    },
+    {
+      "log": "pg-on-strut: ${strut.parts} parts, ${strut.mass.total} kg, ${strut.situation}"
+    },
+    {
+      "expect": {
+        "path": "strut.parts",
+        "equals": 15
+      }
+    },
+    {
+      "expect": {
+        "path": "strut.mass.total",
+        "min": 186.5,
+        "max": 186.7
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "PartsTest"
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}

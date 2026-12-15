@@ -1,0 +1,527 @@
+#!/usr/bin/env python3
+"""Holds the rover parts to their contract.
+
+docs/rovers/parts.md is the contract. This compares it with the four files that carry its numbers:
+
+  art/dims.json                        sizes, pivots, connectors and hulls the models are built to
+  assets/PreGameRovers.xml             the parts as the game loads them
+  rovers/game/Content/rover-parts.json the physics numbers the rover simulation reads
+  assets/Meshes/*.glb                  the meshes and hulls (names only: triangle counts and texture sizes are art's)
+
+It checks that the same parts exist everywhere with the same names, sub-parts in the same order at the same pivots,
+the same connectors in the same order, places, facings and flags, the same masses, and that every mesh, hull, material
+and texture the XML names exists. Left-hand rocker-bogies are the right-hand ones mirrored (Y negated).
+
+Usage: python3 mods/pre-game/tools/check-parts.py [--root mods/pre-game]
+Prints one line per part and ends with CHECK PASSED or CHECK FAILED; the exit code is the number of problems (at most 1).
+Standard library only, so it runs in CI as it is.
+"""
+
+import argparse
+import json
+import math
+import re
+import struct
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+PREFIX = "PreGame_Rover_"
+EPS = 1e-4
+
+FAMILY_SECTION = {
+    "wheel": "Wheels",
+    "core": "Cores",
+    "battery": "Batteries",
+    "motor": "Hub motors",
+    "corner": "Corner suspensions (springs and dampers, steerable)",
+    "rocker": "Rocker-bogies (no springs; a left and a right one on the same craft share a differential)",
+    "chassis": "Chassis",
+    "mast": "Extras",
+}
+
+# Connectors the XML adds to those the models are drawn with (parts.md, "Rules"): the same place and facing as the
+# named connector, so that the part can go both on nodes and on surfaces.
+EXTRA_CONNECTORS = {"wheel": ("Surface", "Hub"), "motor": ("Surface", "Inner"), "corner": ("Node", "Mount"),
+                    "rocker": ("Node", "Mount")}
+
+# Connectors that sit on surfaces (Flags ToSurface); every other connector joins nodes.
+SURFACE_CONNECTORS = {"wheel": {"Surface"}, "motor": {"Surface"}, "corner": {"Mount"}, "rocker": {"Mount"},
+                      "core": {"Mount"}, "battery": {"Mount"}, "chassis": set(), "mast": {"Bottom"}}
+
+JSON_SECTION = {"wheel": "wheels", "motor": "motors", "core": "cores", "battery": "batteries", "chassis": "chassis",
+                "corner": "suspensions", "rocker": "suspensions"}
+
+AXES = {"+X": (1, 0, 0), "-X": (-1, 0, 0), "+Y": (0, 1, 0), "-Y": (0, -1, 0), "+Z": (0, 0, 1), "-Z": (0, 0, -1)}
+
+
+class Checker:
+    def __init__(self):
+        self.problems = []
+
+    def fail(self, part, message):
+        self.problems.append(f"{part}: {message}")
+
+    def same(self, part, what, got, want, eps=EPS):
+        if isinstance(want, (list, tuple)) and any(isinstance(w, str) for w in want):
+            if list(got) != list(want):
+                self.fail(part, f"{what} are {list(got)}, want {list(want)}")
+        elif isinstance(want, (list, tuple)):
+            if len(got) != len(want) or any(abs(float(g) - float(w)) > eps for g, w in zip(got, want)):
+                self.fail(part, f"{what} is {fmt(got)}, want {fmt(want)}")
+        elif isinstance(want, str) or isinstance(got, str):
+            if got != want:
+                self.fail(part, f"{what} is {got!r}, want {want!r}")
+        elif got is None or abs(float(got) - float(want)) > eps * max(1.0, abs(float(want))):
+            self.fail(part, f"{what} is {fmt(got)}, want {fmt(want)}")
+
+
+def fmt(v):
+    if isinstance(v, (list, tuple)):
+        return "(" + ", ".join(fmt(x) for x in v) + ")"
+    if isinstance(v, float):
+        return f"{v:g}"
+    return str(v)
+
+
+# ---------------------------------------------------------------- parts.md
+
+def sections(text):
+    """Section title -> (prose, [table rows as dicts]), for '#' and '##' headings."""
+    out = {}
+    title, lines = None, []
+    for line in text.splitlines() + ["# end"]:
+        m = re.match(r"^#{1,2} (.+)$", line)
+        if m:
+            if title is not None:
+                out[title] = lines
+            title, lines = m.group(1).strip(), []
+        else:
+            lines.append(line)
+    parsed = {}
+    for title, lines in out.items():
+        prose = [l for l in lines if not l.startswith("|")]
+        tables, current = [], []
+        for l in lines + [""]:
+            if l.startswith("|"):
+                current.append([c.strip() for c in l.strip().strip("|").split("|")])
+            elif current:
+                tables.append(current)
+                current = []
+        rows = []
+        for t in tables:
+            head = t[0]
+            for r in t[2:]:
+                rows.append(dict(zip(head, r)))
+        parsed[title] = ("\n".join(prose), rows)
+    return parsed
+
+
+def num(cell):
+    """The first number of a cell: '60 000 (then ...)' -> 60000, '0.262 (0.232 ...)' -> 0.262."""
+    m = re.search(r"-?\d[\d ]*(?:\.\d+)?", cell)
+    if not m:
+        raise ValueError(f"no number in {cell!r}")
+    return float(m.group(0).replace(" ", ""))
+
+
+def nums(cell):
+    return [float(x.replace(" ", "")) for x in re.findall(r"-?\d+(?:\.\d+)?(?: \d{3}(?!\.))*", cell)]
+
+
+def names_in(cell):
+    return re.findall(r"`([A-Za-z0-9]+)`", cell)
+
+
+def page_parts(text):
+    """Part name -> (family, row, prose of its section, mirrored)."""
+    secs = sections(text)
+    parts = {}
+    for family, title in FAMILY_SECTION.items():
+        if title not in secs:
+            raise SystemExit(f"parts.md has no section '{title}'")
+        prose, rows = secs[title]
+        if family in ("corner", "rocker"):
+            prose = secs["Suspensions"][0] + "\n" + prose  # what both kinds share is said above them
+        for row in rows:
+            if "Shown as" not in row:
+                continue  # a table of derived numbers, not the catalogue
+            for name in names_in(row["Name"]):
+                parts[name] = (family, row, prose, name.endswith("Left"))
+    return parts, secs
+
+
+# ---------------------------------------------------------------- XML
+
+def floats(el, keys="XYZ"):
+    return [float(el.get(k, 0)) for k in keys]
+
+
+def facing(rotation):
+    """Connector facing: the connector's +X turned by XYZ radians (R = Rz Ry Rx, X applied first)."""
+    x, y, z = rotation
+    v = (1.0, 0.0, 0.0)
+    cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+    v = (v[0], cx * v[1] - sx * v[2], sx * v[1] + cx * v[2])
+    v = (cy * v[0] + sy * v[2], v[1], -sy * v[0] + cy * v[2])
+    v = (cz * v[0] - sz * v[1], sz * v[0] + cz * v[1], v[2])
+    return [round(c, 3) + 0.0 for c in v]
+
+
+def read_xml(path):
+    root = ET.parse(path).getroot()
+    parts, subparts, atlases, textures, materials = {}, {}, {}, {}, set()
+    for el in root:
+        if el.tag == "Part":
+            parts[el.get("Id")] = el
+        elif el.tag == "SubPart":
+            subparts[el.get("Id")] = el
+        elif el.tag == "MeshAtlas":
+            atlases[el.get("Id")] = el
+        elif el.tag == "Texture":
+            textures[el.get("Id")] = el.get("Path")
+        elif el.tag == "PbrMaterial":
+            materials.add(el.get("Id"))
+    return root, parts, subparts, atlases, textures, materials
+
+
+# ---------------------------------------------------------------- GLB
+
+def glb_meshes(path):
+    data = path.read_bytes()
+    magic, _version, _length = struct.unpack_from("<4sII", data, 0)
+    if magic != b"glTF":
+        raise ValueError(f"{path.name} is not a GLB")
+    chunk_length, chunk_type = struct.unpack_from("<II", data, 12)
+    if chunk_type != 0x4E4F534A:
+        raise ValueError(f"{path.name}: first chunk is not JSON")
+    gltf = json.loads(data[20:20 + chunk_length])
+    return [m.get("name") for m in gltf.get("meshes", [])]
+
+
+# ---------------------------------------------------------------- checks
+
+def mirror(v, mirrored):
+    return [v[0], -v[1], v[2]] if mirrored else list(v)
+
+
+def check(root_dir):
+    c = Checker()
+    page_text = (root_dir / "docs/rovers/parts.md").read_text(encoding="utf-8")
+    page, _ = page_parts(page_text)
+    dims = json.loads((root_dir / "art/dims.json").read_text(encoding="utf-8"))["parts"]
+    physics = json.loads((root_dir / "rovers/game/Content/rover-parts.json").read_text(encoding="utf-8"))
+    _, xparts, xsubs, atlases, textures, materials = read_xml(root_dir / "assets/PreGameRovers.xml")
+    meshes_dir = root_dir / "assets/Meshes"
+
+    # The same parts everywhere.
+    want_ids = {PREFIX + n for n in page}
+    for what, have in (("assets/PreGameRovers.xml", set(xparts)), ("art/dims.json", {PREFIX + n for n in dims})):
+        for missing in sorted(want_ids - have):
+            c.fail(missing, f"in parts.md, not in {what}")
+        for extra in sorted(have - want_ids):
+            c.fail(extra, f"in {what}, not in parts.md")
+    json_ids = {k for s in set(JSON_SECTION.values()) for k in physics.get(s, {})}
+    want_json = {PREFIX + n for n, (f, *_rest) in page.items() if f in JSON_SECTION}
+    for missing in sorted(want_json - json_ids):
+        c.fail(missing, "not in rover-parts.json")
+    for extra in sorted(json_ids - want_json):
+        c.fail(extra, "in rover-parts.json, not in parts.md")
+    if physics.get("schema") != 1:
+        c.fail("rover-parts.json", f"schema is {physics.get('schema')!r}, want 1")
+
+    for name, (family, row, prose, mirrored) in page.items():
+        pid = PREFIX + name
+        before = len(c.problems)
+        part = xparts.get(pid)
+        d = dims.get(name)
+        if part is None or d is None:
+            continue
+        if "mirrorOf" in d:
+            d = dims[d["mirrorOf"]]
+        j = physics.get(JSON_SECTION.get(family, ""), {}).get(pid)
+
+        # Name shown in the editor, category.
+        shown = row["Shown as"] + ((" (Left)" if mirrored else " (Right)") if family == "rocker" else "")
+        c.same(pid, "DisplayName", part.get("DisplayName"), shown)
+        tags = [t.get("Ref") for t in part.iter("EditorTag")]
+        if "Rovers" not in tags:
+            c.fail(pid, f"editor tags {tags}, want Rovers among them")
+
+        # Sub-parts: order and names on the page, in dims.json and in the XML; pivots.
+        xs = part.find("SubParts")
+        xsub = [(s.get("Key"), s.get("Ref"), floats(s.find("Transform/Position"))) for s in xs] if xs is not None else []
+        dsub = d["subparts"]
+        c.same(pid, "sub-parts", [k for k, _, _ in xsub], [s["name"] for s in dsub])
+        page_names = names_in(prose) + names_in(row.get("Notes", "")) + names_in(row.get("Inner", ""))
+        order = [n for n in page_names if n in {s["name"] for s in dsub}]
+        first = list(dict.fromkeys(order))
+        c.same(pid, "sub-parts named on parts.md", first, [s["name"] for s in dsub])
+        for (key, ref, pos), s in zip(xsub, dsub):
+            c.same(pid, f"sub-part {key} Ref", ref, f"{pid}_{key}")
+            c.same(pid, f"sub-part {key} pivot", pos, mirror(s["pivot"], mirrored))
+
+        # Connectors: order, place, facing, flags.
+        want_conn = [(k, v["at"], v["faces"]) for k, v in d["connectors"].items()]
+        if family in EXTRA_CONNECTORS:
+            extra, like = EXTRA_CONNECTORS[family]
+            at, faces = d["connectors"][like]["at"], d["connectors"][like]["faces"]
+            want_conn.append((extra, at, faces))
+        xc = part.find("Connectors")
+        got_conn = list(xc) if xc is not None else []
+        c.same(pid, "connectors", [x.get("Key") for x in got_conn], [k for k, _, _ in want_conn])
+        for x, (key, at, faces) in zip(got_conn, want_conn):
+            t = x.find("Transform")
+            c.same(pid, f"connector {key} position", floats(t.find("Position")), mirror(at, mirrored))
+            rot = t.find("Rotation")
+            got_face = facing(floats(rot)) if rot is not None else [1.0, 0.0, 0.0]
+            c.same(pid, f"connector {key} facing", got_face, mirror(AXES[faces], mirrored), eps=1e-3)
+            flags = (x.findtext("Flags") or "").split()
+            surface = key in SURFACE_CONNECTORS[family]
+            if surface != ("ToSurface" in flags):
+                c.fail(pid, f"connector {key} flags {flags}, want {'ToSurface' if surface else 'none'}")
+            if f"`{key}`" not in prose + row.get("Notes", ""):
+                c.fail(pid, f"connector {key} is not named on parts.md")
+
+        # Mass.
+        mass = sum(float(m.find("Mass").get("Kg")) for m in part.iter("CustomMass"))
+        page_mass = sum(nums(row["Mass (rocker + bogie + base)"])) if family == "rocker" else num(row["Mass"])
+        c.same(pid, "mass in the XML", mass, page_mass)
+
+        # Meshes, picking meshes, hulls, materials, textures.
+        atlas = atlases.get(f"{pid}_Atlas")
+        col_atlas = atlases.get(f"{pid}_CollisionAtlas")
+        glb, col_glb = meshes_dir / f"{name}.glb", meshes_dir / f"{name}_Collision.glb"
+        if atlas is None or col_atlas is None:
+            c.fail(pid, "MeshAtlas or CollisionAtlas missing")
+        else:
+            c.same(pid, "mesh file", atlas.get("Path"), f"Meshes/{name}.glb")
+            c.same(pid, "hull file", col_atlas.get("Path"), f"Meshes/{name}_Collision.glb")
+        have_meshes = set(glb_meshes(glb)) if glb.exists() else None
+        have_hulls = set(glb_meshes(col_glb)) if col_glb.exists() else None
+        if have_meshes is None:
+            c.fail(pid, f"{glb.relative_to(root_dir).as_posix()} missing")
+        if have_hulls is None:
+            c.fail(pid, f"{col_glb.relative_to(root_dir).as_posix()} missing")
+        named_meshes, named_hulls = set(), set()
+        want_material = f"{PREFIX}{d['set']}"
+        for key, ref, _ in xsub:
+            sp = xsubs.get(ref)
+            if sp is None:
+                c.fail(pid, f"SubPart {ref} missing")
+                continue
+            models = list(sp.iter("PartModel"))
+            if len(models) != 1:
+                c.fail(pid, f"sub-part {key} has {len(models)} models, want 1 (the icon keeps only the last)")
+            for m in models:
+                c.same(pid, f"sub-part {key} mesh", m.find("Mesh").get("Ref"), f"{name}_{key}")
+                c.same(pid, f"sub-part {key} material", m.find("Material").get("Ref"), want_material)
+                named_meshes.add(m.find("Mesh").get("Ref"))
+            view = sp.find("Components/MeshView/Mesh")
+            c.same(pid, f"sub-part {key} picking mesh", view.get("Ref") if view is not None else None, f"{name}_{key}_VM")
+            if view is not None:
+                named_meshes.add(view.get("Ref"))
+            hulls = [h.find("Mesh").get("Ref") for h in sp.iter("ConvexHull")]
+            want_n = sum(1 for h in d.get("hulls", []) if h["on"] == key)
+            c.same(pid, f"sub-part {key} hulls", len(hulls), want_n)
+            named_hulls.update(hulls)
+        if have_meshes is not None:
+            for m in sorted(named_meshes - have_meshes):
+                c.fail(pid, f"mesh {m} is not in {glb.name}")
+            for m in sorted(have_meshes - named_meshes):
+                c.fail(pid, f"{glb.name} holds {m}, which no sub-part uses")
+        if have_hulls is not None:
+            for m in sorted(named_hulls - have_hulls):
+                c.fail(pid, f"hull {m} is not in {col_glb.name}")
+            for m in sorted(have_hulls - named_hulls):
+                c.fail(pid, f"{col_glb.name} holds {m}, which no sub-part uses")
+        if want_material not in materials:
+            c.fail(pid, f"material {want_material} missing")
+        for kind in ("Diffuse", "Normal", "ORM"):
+            tex = f"{want_material}_{kind}"
+            path = textures.get(tex)
+            if path is None:
+                c.fail(pid, f"texture {tex} missing from the XML")
+            elif not (root_dir / "assets" / path).exists():
+                c.fail(pid, f"texture file assets/{path} missing")
+
+        # Family numbers: page against dims.json, the XML and rover-parts.json.
+        check_family(c, pid, family, row, d, j, part, mirrored, page_text)
+
+        print(("ok      " if len(c.problems) == before else "PROBLEM ") + pid)
+    return c
+
+
+def component(part, tag, key):
+    for el in part.iter(tag):
+        if el.get("Key") == key:
+            return el
+    return None
+
+
+def check_family(c, pid, family, row, d, j, part, mirrored, page_text):
+    if j is None and family in JSON_SECTION:
+        return
+    if family == "wheel":
+        dia, width, centre = num(row["Diameter"]), num(row["Width"]), num(row["Centre Y"])
+        count, height = nums(row["Grousers (number x height)"])[:2]
+        c.same(pid, "dims diameter", d["diameter"], dia)
+        c.same(pid, "dims width", d["width"], width)
+        c.same(pid, "dims centreY", d["centreY"], centre)
+        c.same(pid, "dims grousers", d["grousers"], [count, height])
+        c.same(pid, "Wheel pivot Y", d["subparts"][0]["pivot"][1], centre)
+        c.same(pid, "json radius", j["radius"], dia / 2)
+        c.same(pid, "json width", j["width"], width)
+        c.same(pid, "json centreY", j["centreY"], centre)
+        c.same(pid, "json mass", j["mass"], num(row["Mass"]))
+        stiff = nums(row["Radial stiffness (N/m)"])
+        c.same(pid, "json radialStiffness", j["radialStiffness"], stiff[0])
+        if len(stiff) >= 3:
+            c.same(pid, "json stopStiffness", j["stopStiffness"], stiff[1])
+            c.same(pid, "json stopTravel", j["stopTravel"], stiff[2])
+        else:
+            c.same(pid, "json stopTravel", j["stopTravel"], 0)
+        c.same(pid, "json grousers", j["grousers"], count)
+        c.same(pid, "json grouserHeight", j["grouserHeight"], height)
+        c.same(pid, "json rockGrip", j["rockGrip"], num(row["Rock grip"]))
+        c.same(pid, "json spinInertia (0.7 m R²)", j["spinInertia"], 0.7 * j["mass"] * j["radius"] ** 2, eps=1e-3)
+        derived = derived_wheel_row(page_text, pid[len(PREFIX):])
+        if derived is None:
+            c.fail(pid, "no row in parts.md's derived wheel numbers")
+        else:
+            c.same(pid, "json spinInertia", j["spinInertia"], num(derived["Spin inertia (kg m²)"]))
+            c.same(pid, "json crownDrop", j["crownDrop"], num(derived["Crown drop"]))
+            c.same(pid, "json rollingResistance", j["rollingResistance"], num(derived["Rolling resistance"]))
+    elif family == "motor":
+        for key, col in (("diameter", "Diameter"), ("length", "Length"), ("mass", "Mass"),
+                         ("stallTorque", "Stall torque (Nm)"), ("peakPower", "Peak power (W)"),
+                         ("noLoadSpeed", "No-load speed (rad/s)"), ("efficiency", "Efficiency"),
+                         ("brakeTorque", "Brake (Nm)"), ("copperLoss", "Loss (W/Nm2)")):
+            c.same(pid, f"json {key}", j[key], num(row[col]))
+        c.same(pid, "dims diameter", d["diameter"], num(row["Diameter"]))
+        c.same(pid, "dims length", d["length"], num(row["Length"]))
+        c.same(pid, "Outer connector Y", d["connectors"]["Outer"]["at"][1], num(row["Length"]))
+        drive = component(part, "PowerConsumer", "Drive")
+        c.same(pid, "Drive Consumed W", float(drive.find("Consumed").get("W")) if drive is not None else None,
+               num(row["Peak power (W)"]))
+    elif family in ("core", "battery"):
+        size = nums(row["Size X x Y x Z"])[:3]
+        c.same(pid, "dims size", d["size"], size)
+        c.same(pid, "json size", j["size"], size)
+        c.same(pid, "json mass", j["mass"], num(row["Mass"]))
+        c.same(pid, "Top connector X", d["connectors"]["Top"]["at"][0], size[0])
+        if family == "core":
+            joules, watts = num(row["Battery"]) * 1e6, num(row["Draw"])
+            c.same(pid, "json battery", j["battery"], joules)
+            c.same(pid, "json draw", j["draw"], watts)
+            battery, draw = component(part, "Battery", "KeepAwake"), component(part, "PowerConsumer", "Housekeeping")
+            if component(part, "Control", None) is None and not list(part.iter("Control")):
+                c.fail(pid, "no Control")
+        else:
+            joules = num(row["Energy"]) * 1e6
+            c.same(pid, "json energy", j["energy"], joules)
+            battery, draw = component(part, "Battery", "Cells"), None
+        c.same(pid, "Battery J", float(battery.find("MaximumCapacity").get("J")) if battery is not None else None, joules)
+        if family == "core":
+            c.same(pid, "Housekeeping W", float(draw.find("Consumed").get("W")) if draw is not None else None, watts)
+    elif family == "chassis":
+        size = nums(row["Size X x Y x Z"])[:3]
+        c.same(pid, "dims size", d["size"], size)
+        c.same(pid, "json size", j["size"], size)
+        c.same(pid, "json mass", j["mass"], num(row["Mass"]))
+        c.same(pid, "Top connector X", d["connectors"]["Top"]["at"][0], size[0] / 2)
+        c.same(pid, "Front connector Z", d["connectors"]["Front"]["at"][2], size[2] / 2)
+        if part.get("FaceSnapMode") != "PhysicsCollider":
+            c.fail(pid, f"FaceSnapMode {part.get('FaceSnapMode')!r}, want PhysicsCollider")
+        if "FaceSnapTarget" not in [t.get("Ref") for t in part.iter("EditorTag")]:
+            c.fail(pid, "not a FaceSnapTarget")
+    elif family == "mast":
+        c.same(pid, "dims height", d["height"], num(row["Size"]))
+    elif family == "corner":
+        hub, pivot = nums(row["Hub at rest (X, Y)"]), nums(row["Pivot (X, Y)"])
+        up, down = nums(row["Travel up / down"])
+        rate = nums(row["Wheel rate range (N/m)"])
+        bump, rebound = nums(row["Damping ratio bump / rebound"])
+        steer, steer_rate = nums(row["Steering"])[:2]
+        c.same(pid, "dims hub", d["hub"][:2], hub)
+        c.same(pid, "dims pivot", d["pivot"][:2], pivot)
+        c.same(pid, "dims travel", d["travel"], [up, down])
+        c.same(pid, "dims steering", d["steerDeg"], steer)
+        c.same(pid, "Hub connector", d["connectors"]["Hub"]["at"][:2], hub)
+        c.same(pid, "json kind", j["kind"], "corner")
+        c.same(pid, "json hub", j["hub"], hub + [0])
+        c.same(pid, "json pivot", j["pivot"], pivot + [0])
+        c.same(pid, "json pivotAxis", j["pivotAxis"], [0, 0, 1])
+        c.same(pid, "json travelUp", j["travelUp"], up)
+        c.same(pid, "json travelDown", j["travelDown"], down)
+        c.same(pid, "json wheelRateMin", j["wheelRateMin"], rate[0])
+        c.same(pid, "json wheelRateMax", j["wheelRateMax"], rate[1])
+        c.same(pid, "json dampingBump", j["dampingBump"], bump)
+        c.same(pid, "json dampingRebound", j["dampingRebound"], rebound)
+        c.same(pid, "json steerMax", j["steerMax"], math.radians(steer))
+        c.same(pid, "json steerRate", j["steerRate"], math.radians(steer_rate))
+        c.same(pid, "json mass", j["mass"], num(row["Mass"]))
+        c.same(pid, "json hubConnector", j["hubConnector"], "Hub")
+    elif family == "rocker":
+        py = num(row["Pivot Y"])
+        front, bogie = nums(row["Front (X, Z)"]), nums(row["Bogie pivot (X, Z)"])
+        middle, rear = nums(row["Middle (X, Z)"]), nums(row["Rear (X, Z)"])
+        hub_y, middle_y = nums(row["Hub face Y"])
+        lim_rocker, lim_bogie = nums(row["Limits rocker / bogie"])
+        m_rocker, m_bogie, m_base = nums(row["Mass (rocker + bogie + base)"])
+        for key, want in (("pivotY", py), ("hubY", hub_y), ("middleHubY", middle_y), ("front", front),
+                          ("bogie", bogie), ("middle", middle), ("rear", rear), ("limitsDeg", [lim_rocker, lim_bogie])):
+            c.same(pid, f"dims {key}", d[key], want)
+        sub = {s["name"]: s["pivot"] for s in d["subparts"]}
+        c.same(pid, "Rocker pivot Y", sub["Rocker"][1], py)
+        c.same(pid, "Bogie pivot (X, Z)", [sub["Bogie"][0], sub["Bogie"][2]], bogie)
+        c.same(pid, "SteerFront Z", sub["SteerFront"][2], front[1])
+        c.same(pid, "SteerRear Z", sub["SteerRear"][2], rear[1])
+        hubs = {"HubFront": [front[0], hub_y, front[1]], "HubMiddle": [middle[0], middle_y, middle[1]],
+                "HubRear": [rear[0], hub_y, rear[1]]}
+        for key, want in hubs.items():
+            c.same(pid, f"{key} connector", d["connectors"][key]["at"], want)
+        c.same(pid, "json kind", j["kind"], "rockerBogie")
+        c.same(pid, "json side", j["side"], "left" if mirrored else "right")
+        c.same(pid, "json pivot", j["pivot"], mirror([0, py, 0], mirrored))
+        c.same(pid, "json pivotAxis", j["pivotAxis"], [0, 1, 0])
+        c.same(pid, "json bogiePivot", j["bogiePivot"], mirror(sub["Bogie"], mirrored))
+        for key, want in hubs.items():
+            c.same(pid, f"json {key[0].lower() + key[1:]}", j[key[0].lower() + key[1:]], mirror(want, mirrored))
+        c.same(pid, "json steerFront", j["steerFront"], mirror(sub["SteerFront"], mirrored))
+        c.same(pid, "json steerRear", j["steerRear"], mirror(sub["SteerRear"], mirrored))
+        c.same(pid, "json steerAxis", j["steerAxis"], [1, 0, 0])
+        c.same(pid, "json rockerLimit", j["rockerLimit"], math.radians(lim_rocker))
+        c.same(pid, "json bogieLimit", j["bogieLimit"], math.radians(lim_bogie))
+        c.same(pid, "json massRocker", j["massRocker"], m_rocker)
+        c.same(pid, "json massBogie", j["massBogie"], m_bogie)
+        c.same(pid, "json massBase", j["massBase"], m_base)
+        c.same(pid, "json wheelbase", j["wheelbase"], front[1] - rear[1], eps=0.01)
+        c.same(pid, "json centreOfMassBehindPivot", j["centreOfMassBehindPivot"], 0.12 * j["wheelbase"], eps=0.1)
+
+
+def derived_wheel_row(page_text, name):
+    for _title, (_prose, rows) in sections(page_text).items():
+        for row in rows:
+            if "Spin inertia (kg m²)" in row and names_in(row["Name"]) == [name]:
+                return row
+    return None
+
+
+def main():
+    here = Path(__file__).resolve().parent.parent
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", type=Path, default=here, help="the mod's folder (default: mods/pre-game)")
+    args = ap.parse_args()
+    c = check(args.root.resolve())
+    for p in c.problems:
+        print("  " + p)
+    if c.problems:
+        print(f"CHECK FAILED {len(c.problems)} problems")
+        return 1
+    print("CHECK PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

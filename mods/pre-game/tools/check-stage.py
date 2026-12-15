@@ -5,8 +5,9 @@
 
 - exactly the four assemblies of our own: the entry, the contracts, the rovers adapter and the rover physics; no game,
   StarMap, Harmony or Bepu DLL (they are the host's)
+- the rover parts: their XML, every mesh and texture of assets/, and the physics numbers
 - nothing unexpected beside them
-- mod.toml names the entry assembly
+- mod.toml names the entry assembly and loads the parts
 """
 from pathlib import Path
 import sys
@@ -19,7 +20,12 @@ dlls = sorted(p.relative_to(stage).as_posix() for p in stage.rglob("*.dll"))
 assert dlls == sorted(ASSEMBLIES), f"Unexpected assemblies: {dlls}"
 assert 'EntryAssembly = "MeowSci.PreGame"' in (stage / "mod.toml").read_text(), "mod.toml must name MeowSci.PreGame"
 
-files = {"mod.toml", "LICENSE", "MeowSci.PreGame.deps.json", *ASSEMBLIES}
+assert 'assets = [ "PreGameRovers.xml" ]' in (stage / "mod.toml").read_text(), "mod.toml must load PreGameRovers.xml"
+
+assets = Path(__file__).resolve().parent.parent / "assets"
+art = [f"{d}/{p.name}" for d in ("Meshes", "Textures") for p in (assets / d).iterdir() if p.suffix in (".glb", ".png")]
+files = {"mod.toml", "LICENSE", "MeowSci.PreGame.deps.json", "PreGameRovers.xml", "Content/rover-parts.json",
+         *ASSEMBLIES, *art}
 actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()}
 assert actual == files, f"Payload drift: missing {sorted(files - actual)}; unexpected {sorted(actual - files)}"
 print(f"PASS: pre-game payload ({len(actual)} files, {len(ASSEMBLIES)} assemblies)")
