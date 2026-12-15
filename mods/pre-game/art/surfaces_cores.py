@@ -11,7 +11,7 @@ Keys of a surface (all optional): base, alt (second tone), metal, rough, rough_v
 'cast', 'brushed', 'foil', 'plastic', 'rubber'), brush (object axis 0..2 the brushing runs along), bare (what edges wear
 to), bare_metal, bare_rough, edge, chips, streaks, dust, film, up_dust, glow (emissive colour), glow_power, stripes
 (hazard band: colour of the second stripe), stripe_pitch, ao, corner_d, low_dust (dust thrown up from the ground,
-fading out between object heights low_z).
+fading out between object heights low_z), crinkle (how deep foil creases).
 """
 from surfaces import Nodes, linear
 
@@ -20,7 +20,7 @@ AL = '#b9bbbe'             # aluminium where a finish is rubbed through
 
 D = dict(base='#808080', alt=None, metal=0., rough=.5, rough_var=.08, finish='paint', brush=1, bare=AL, bare_metal=1.,
          bare_rough=.3, edge=.4, chips=0., streaks=0., dust=.4, film=.06, up_dust=.25, glow=None, glow_power=1.,
-         stripes=None, stripe_pitch=.025, ao=.04, corner_d=.008, round=.0015, low_dust=0., low_z=(0., .08))
+         stripes=None, stripe_pitch=.025, ao=.04, corner_d=.008, round=.0015, low_dust=0., low_z=(0., .08), crinkle=1.)
 
 
 def hard(mat, p):
@@ -73,8 +73,8 @@ def hard(mat, p):
                      operation='ADD').outputs[0]
         cells = n.new('TexVoronoi', {'Vector': warp, 'Scale': 55.}, feature='F1')
         cells2 = n.new('TexVoronoi', {'Vector': warp, 'Scale': 140.}, feature='F1')
-        crinkle = n.add(n.mul(n.new('SeparateColor', {0: cells.outputs['Color']}).outputs[0], .00025),
-                        n.mul(cells2.outputs['Distance'], .00008))
+        crinkle = n.add(n.mul(n.new('SeparateColor', {0: cells.outputs['Color']}).outputs[0], .00025 * p['crinkle']),
+                        n.mul(cells2.outputs['Distance'], .00008 * p['crinkle']))
         height = n.add(height, crinkle)
     elif f == 'rubber':
         height = n.add(height, n.mul(n.noise(obj, 300., 2.), .000012))

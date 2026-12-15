@@ -125,6 +125,14 @@ into one atlas, then cut into one `out/<Name>.blend` each.
 * **Atlas** (`cores.pack`): every face smart-projected at 66 degrees, islands buried inside another solid or lying on
   the mounting face shrunk to an eighth, then packed with a 1-texel margin (bake.py grows the margin afterwards). Bolts
   and lettering make about a thousand islands per part; wider margins halve the density. Cores reach 7.7 px/cm.
+* **Bodies** (`chassis.py`, one texture set each, 2048 with a 1024 ORM): plain structure. The picking mesh is the
+  collider boxes of dims.json, so a held part snaps where it will rest.
+* **ChassisS** (13 716 triangles): the Mars rovers' warm electronics box in small. The box wears a gold multi-layer
+  blanket that bows and wrinkles (a subdivided box pushed out and creased, plus a deep crinkle in the normal map), taped
+  at the seams and corners and held by white buttons; machined pads stand through it at Z 0.12 on both sides, flat at
+  Y +-0.23, where the rocker-bogies go. A carbon composite deck with an aluminium closeout and a 9 by 13 grid of threaded
+  inserts at 50 mm pitch floats on six titanium flexures; laced harnesses run under its edges in P-clamps; a white
+  radiator patch on the back, a connector bulkhead on the front, a riveted belly plate. CoreS and BatteryS sit on the deck.
 
 ## Motors, suspensions and the mast
 
