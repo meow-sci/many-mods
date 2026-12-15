@@ -98,6 +98,24 @@ class in its own module, listed in `wheels.MODELS`, that inherits what it can an
   from edge to edge; a hub with 12 radial pockets and six bosses; six spokes 21 x 9 mm that run straight out to 0.7 R
   and curl a quarter radian into clevis pads bolted to a deep ring a third of the width from the outboard edge.
 
+## Cores, batteries and bodies
+
+Boxy parts are built from `geo.Shape`'s hard-surface kit (`rbox` rounded boxes with 1 to 3 mm edges, `prism`, `hull`,
+`tube_path` cables, `bolt` heads, raised `text`) and painted by `surfaces_cores.hard()`, which every boxy set uses
+(`surfaces_<family>.py`, keys `<Set>_<Surface>`): a finish (paint, anodising, conversion coat, cast, brushed, foil,
+plastic) with its micro surface in the normal map, edges and chips worn through, grime streaks down side faces, dust on
+faces that look up and packed in corners. Parts that share a set (`Cores`, `Batteries`) are built together and packed
+into one atlas, then cut into one `out/<Name>.blend` each.
+
+* **Cores** (`cores.py`, 3 304 and 5 968 triangles): a rugged avionics box in dark grey hard anodising. Mounting feet in
+  bare gold conversion coat (a good ground), hex bolts with washers; cooling fins along both sides, running fore and aft;
+  a lid on a gasket band held by cap screws; a raised safety-orange arrow from the back of the lid to its front edge and
+  "FWD" behind it in white, reading from behind the rover; a smoked lamp window across the front with amber LEDs, the
+  only lit part (`Cores` is the one set with an `_Emissive` map, `"emissive": true` in `dims.json`); a guard bar on
+  posts; round bayonet connectors with knurled nuts and backshells at the back, amber-wrapped pigtails tied with white
+  ties that drop through grommets into the mounting face; an orange "UP" arrow between them. CoreM adds a name plate
+  and a pressure vent. The arrow, its colour and the lamp still read at 5 m (about 70 pixels for CoreM).
+
 # What the game asks
 
 * One material and one primitive per mesh, no see-through, no double-sided faces, real geometry for open mesh and spokes.

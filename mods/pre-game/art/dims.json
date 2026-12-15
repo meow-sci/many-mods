@@ -19,7 +19,7 @@
     "ChassisL":       {"size": 2048, "flat": {"diffuse": "#999b9e", "rough": 0.45, "metal": 1.0}},
     "ChassisDune":    {"size": 2048, "flat": {"diffuse": "#4c5158", "rough": 0.50, "metal": 0.4}},
     "Mast":           {"size": 1024, "flat": {"diffuse": "#c4c4c0", "rough": 0.50, "metal": 0.0}},
-    "Cores":          {"size": 1024, "flat": {"diffuse": "#d2d0ca", "rough": 0.55, "metal": 0.0}},
+    "Cores":          {"size": 1024, "emissive": true, "flat": {"diffuse": "#2e3034", "rough": 0.42, "metal": 0.35}},
     "Batteries":      {"size": 1024, "flat": {"diffuse": "#3a3c40", "rough": 0.60, "metal": 0.2}}
   },
   "parts": {
@@ -213,13 +213,13 @@
     },
 
     "CoreS": {
-      "family": "core", "set": "Cores", "budget": 6000, "size": [0.07, 0.12, 0.16], "arrow": true,
+      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.07, 0.12, 0.16], "arrow": true,
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.07, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.06, -0.08], "max": [0.07, 0.06, 0.08]}}]
     },
     "CoreM": {
-      "family": "core", "set": "Cores", "budget": 6000, "size": [0.14, 0.28, 0.36], "arrow": true,
+      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.14, 0.28, 0.36], "arrow": true,
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.14, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.14, -0.18], "max": [0.14, 0.14, 0.18]}}]
