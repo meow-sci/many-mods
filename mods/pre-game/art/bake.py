@@ -64,6 +64,24 @@ def shrink(a, size):
     return a.reshape(size, k, size, k, a.shape[2]).mean(axis=(1, 3))
 
 
+def dilate(maps, covered, px=16):
+    """Grow every map px pixels out of the baked islands into the empty texels around them (the bake margin, done
+    once for all objects; Blender's own margin of a later object paints over the islands of an earlier one)."""
+    m = covered[..., 0].copy()
+    maps = {k: a.copy() for k, a in maps.items()}
+    shifts = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
+    for _ in range(px):
+        cnt = sum(np.roll(m, sh, (0, 1)).astype(np.float32) for sh in shifts)
+        grow = ~m & (cnt > 0)
+        if not grow.any():
+            break
+        for k, a in maps.items():
+            acc = sum(np.roll(a * m[..., None], sh, (0, 1)) for sh in shifts)
+            a[grow] = acc[grow] / cnt[grow][:, None]
+        m |= grow
+    return maps, m[..., None]
+
+
 def bake_part(name, p, size, orm_size=None, emissive=False):
     bake_set([(name, p)], size, orm_size, emissive)
 
@@ -103,6 +121,7 @@ def bake_set(members, size, orm_size=None, emissive=False):
                 links.new(b['colours'][which], b['emission'].inputs['Color'])
                 links.new(b['emission'].outputs[0], b['out'].inputs['Surface'])
         first = True
+        margin = 0 if len(objects) > 1 else 16          # several objects: dilate() makes the margin afterwards
         for owner, group in groups:
             inside = {spec.mesh_name(owner, s) for s in group}
             for o in bpy.data.objects:
@@ -113,7 +132,7 @@ def bake_set(members, size, orm_size=None, emissive=False):
                 o.select_set(True)
                 bpy.context.view_layer.objects.active = o
                 t = time.time()
-                bpy.ops.object.bake(type='NORMAL' if which == 'Normal' else 'EMIT', use_clear=first, margin=16)
+                bpy.ops.object.bake(type='NORMAL' if which == 'Normal' else 'EMIT', use_clear=first, margin=margin)
                 first = False
                 print(f'BAKE {name} {which} {o.name} {time.time() - t:.1f}s', flush=True)
         results[which] = pixels(image, size)
@@ -122,6 +141,8 @@ def bake_set(members, size, orm_size=None, emissive=False):
         o.hide_render = False
 
     covered = results['ORM'][..., 0:1] > 0            # occlusion is never zero where a face was baked
+    if len(objects) > 1:
+        results, covered = dilate(results, covered)
     neutral = {'Diffuse': (.2, .2, .2), 'ORM': (1, .5, 0), 'Normal': (.5, .5, 1), 'Emissive': (0, 0, 0)}
     spec.TEXTURES.mkdir(parents=True, exist_ok=True)
     masks = {which: covered for which in results}
