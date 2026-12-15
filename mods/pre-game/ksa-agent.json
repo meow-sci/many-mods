@@ -1,0 +1,10 @@
+// pre-game's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod"). It is
+// merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod pre-game <command>, or any command run
+// inside mods/pre-game/. Relative paths are relative to this folder.
+// ksa-agent --mod pre-game --instance pre-game launch --build, then ... run <scenario> (docs/game-tests.md).
+// Bridge commands: src/AgentCommands.cs.
+{
+  "mods": [
+    { "id": "pre-game", "solution": "PreGame.slnx" }
+  ]
+}

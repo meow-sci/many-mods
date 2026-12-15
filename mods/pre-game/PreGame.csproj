@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.PreGame</AssemblyName>
+    <RootNamespace>MeowSci.PreGame</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>pre-game: what KSA still lacks to be played through, starting with rovers.</Description>
+    <!-- The mod root also holds the systems, contracts, tests and tools: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>pre-game</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <!-- Each system's assemblies and the contracts ship beside this one (owned ProjectReferences, docs/overview.md). -->
+    <ProjectReference Include="contracts/PreGame.Contracts.csproj" />
+    <ProjectReference Include="rovers/game/PreGame.Rovers.csproj" />
+    <HostAssembly Include="KSA" />
+  </ItemGroup>
+</Project>

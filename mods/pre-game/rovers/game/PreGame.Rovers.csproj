@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rovers system: the KSA adapter around the game-free simulation in ../physics (docs/rovers/integration.md).
+       May reference the contracts, the rover physics and the game; never another system. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.PreGame.Rovers</AssemblyName>
+    <RootNamespace>MeowSci.PreGame.Rovers</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
+    <ProjectReference Include="../physics/PreGame.Rovers.Physics.csproj" />
+    <HostAssembly Include="KSA" />
+  </ItemGroup>
+</Project>

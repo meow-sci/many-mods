@@ -34,3 +34,9 @@ them for as long as it must. Each is a **system** that can be taken out again (c
 
 `Mod` (StarMap entry) creates a `SystemHost`, registers each system and starts them one by one. A system that fails to
 start is rolled back, logged and left `Unavailable`; the others continue.
+
+Before the systems it makes the `ContractRegistry` and the `ClockPace` (offered as `IClockPace`) and installs `ClockPacer`,
+one postfix on `Universe.ApplyVehicleSolvers` that ends the next step early only while someone holds the clock
+([integration](rovers/integration.md), "Parking and time compression"). If that patch fails the clock simply stays free.
+Each system's own patches belong to the system. `pregame.state` reports all of it to the harness
+([game tests](game-tests.md)).
