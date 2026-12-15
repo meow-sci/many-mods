@@ -43,10 +43,10 @@ inside the wheel). Sub-part 0 `Wheel` turns about +Y at the centre; a second one
 
 | Name | Shown as | Modelled on | Diameter | Width | Centre Y | Mass | Radial stiffness (N/m) | Grousers (number x height) | Rock grip | Inner |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `WheelScout` | Scout Wheel (0.25 m) | Spirit and Opportunity: machined aluminium, curved spiral spokes, straight cleats | 0.25 | 0.16 | -0.02 | 1.0 | 60 000 | 30 x 0.004 | 0.65 | no |
-| `WheelChevron` | Chevron Wheel (0.5 m) | Curiosity: thin aluminium skin, 24 chevron grousers, titanium flexure spokes, position marker holes | 0.50 | 0.40 | -0.05 | 11 | 120 000 | 24 x 0.0075 | 0.70 | `Inner` (titanium spokes and hub) |
-| `WheelFineTread` | Fine-Tread Wheel (0.53 m) | Perseverance: narrower, thicker skin, 48 gently curved grousers | 0.526 | 0.33 | -0.04 | 12 | 180 000 | 48 x 0.0075 | 0.75 | `Inner` |
-| `WheelMesh` | Mesh Wheel (0.82 m) | Lunar Roving Vehicle: woven zinc-coated wire, titanium chevron treads over half of it, spun aluminium hub, titanium inner stop | 0.818 | 0.23 | -0.02 | 5.4 | 14 000 (then 90 000 past 0.076 m, the inner stop) | 64 x 0.002 | 0.60 | `Inner` (hub and stop) |
+| `WheelScout` | Scout Wheel (0.26 m) | Spirit and Opportunity: strongly crowned black drum, 8 spiral flexures cut from the same billet, amber foam between them, straight bars | 0.262 (0.232 at the edges) | 0.16 | -0.02 | 1.0 | 60 000 | 25 x 0.005 | 0.65 | no |
+| `WheelChevron` | Chevron Wheel (0.5 m) | Curiosity: thin aluminium skin, 24 pitches of 15 degrees (19 chevrons, then 8 straight bars around three rows of marker holes), 6 titanium flexures | 0.50 | 0.40 | -0.05 | 4 | 120 000 | 24 x 0.0075 | 0.70 | `Inner` (titanium spokes and hub) |
+| `WheelFineTread` | Fine-Tread Wheel (0.53 m) | Perseverance: narrower, thicker skin, 48 gently curved grousers, 6 wider titanium spokes | 0.526 | 0.336 | -0.04 | 7 | 180 000 | 48 x 0.010 | 0.75 | `Inner` |
+| `WheelMesh` | Mesh Wheel (0.82 m) | Lunar Roving Vehicle: woven zinc-coated wire, titanium chevron straps over half of it, spun aluminium hub, titanium inner stop | 0.818 | 0.23 | -0.02 | 5.4 | 6 800 (then 106 500 past 0.083 m, the inner stop) | 64 x 0.002 | 0.60 | `Inner` (hub and stop) |
 | `WheelSpring` | Spring Wheel (0.9 m) | superelastic nickel-titanium spring tyre | 0.90 | 0.32 | -0.03 | 15 | 45 000 (then 250 000 past 0.11 m) | 72 x 0.003 | 0.80 | `Inner` (rim) |
 
 # Cores
@@ -78,7 +78,7 @@ Origin on the inner face. Connectors `Inner` (at 0, facing -Y) and `Outer` (at `
 | Name | Shown as | Diameter | Length | Mass | Stall torque (Nm) | Peak power (W) | No-load speed (rad/s) | Efficiency | Brake (Nm) | Loss (W/Nm2) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `MotorS` | Hub Motor S | 0.10 | 0.12 | 1.2 | 6 | 40 | 12 | 0.70 | 12 | 0.35 |
-| `MotorM` | Hub Motor M | 0.19 | 0.20 | 7 | 90 | 400 | 12 | 0.75 | 180 | 0.02 |
+| `MotorM` | Hub Motor M | 0.19 | 0.20 | 7 | 250 | 400 | 8 | 0.75 | 500 | 0.004 |
 | `MotorL` | Hub Motor L | 0.24 | 0.16 | 9 | 160 | 1 500 | 14 | 0.80 | 400 | 0.012 |
 | `MotorXL` | Hub Motor XL | 0.30 | 0.22 | 24 | 900 | 22 000 | 90 | 0.88 | 1 800 | 0.002 |
 
@@ -112,8 +112,12 @@ spot), 45 degrees/s. Sub-parts in order: `Base` (pivot housing), `Rocker` (pivot
 
 | Name | Shown as | Modelled on | Pivot Y | Front (X, Z) | Bogie pivot (X, Z) | Middle (X, Z) | Rear (X, Z) | Hub face Y | Limits rocker / bogie | Mass (rocker + bogie + base) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `RockerBogieSLeft`, `RockerBogieSRight` | Rocker-Bogie S | Spirit and Opportunity | 0.05 | -0.23, 0.56 | -0.09, -0.29 | -0.23, -0.02 | -0.23, -0.56 | 0.17 | 25 / 40 degrees | 2.6 + 1.6 + 0.8 |
-| `RockerBogieMLeft`, `RockerBogieMRight` | Rocker-Bogie M | Curiosity and Perseverance: titanium tubes | 0.10 | -0.62, 1.10 | -0.30, -0.58 | -0.62, -0.03 | -0.62, -1.13 | 0.40 | 25 / 45 degrees | 21 + 13 + 6 |
+| `RockerBogieSLeft`, `RockerBogieSRight` | Rocker-Bogie S | Spirit and Opportunity | 0.05 | -0.355, 0.486 | -0.133, -0.418 | -0.355, -0.169 | -0.355, -0.764 | 0.17, middle 0.21 | 25 / 40 degrees | 2.6 + 1.6 + 0.8 |
+| `RockerBogieMLeft`, `RockerBogieMRight` | Rocker-Bogie M | Curiosity and Perseverance: titanium tubes | 0.10 | -0.642, 0.880 | -0.240, -0.754 | -0.642, -0.304 | -0.642, -1.380 | 0.40, middle 0.52 | 25 / 45 degrees | 21 + 13 + 6 |
+
+Proportions are those measured on Curiosity and Perseverance (wheelbase 2.26 m; the small one is the same at Spirit's 1.25 m). The wheels share
+the weight best with the craft's centre of mass 0.12 wheelbases behind the rocker pivot: 0.27 m for M, 0.15 m for S. The setup panel says how
+far off it is.
 
 # Chassis
 

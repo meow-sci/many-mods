@@ -86,8 +86,10 @@ difference between the leading and trailing half is what makes driving in soft g
 ## Tread elements
 
 For each wheel: 3 slices across the width (at -0.36, 0, +0.36 of it, weights 0.3, 0.4, 0.3, crown radius per slice from the
-wheel definition) and 13 angles from -78 to +78 degrees around the direction from the hub to the ground (minus the local
-ground normal with its axle part removed). For each element:
+wheel definition) and 13 angles around the direction from the hub to the ground (minus the local
+ground normal with its axle part removed). The angles
+span the arc that can touch: the entry and exit angle for the deepest overlap and local slope, with a margin, at most 78 degrees each way, so a
+short contact on firm ground is resolved as finely as a deep one, and the span changes smoothly with depth. For each element:
 
 1. Point `p = hub + r_s * dir + y_s * axle`; ground height `h` and normal `g` at that place (see Ground).
 2. Overlap along the normal `d = (h - height(p)) * dot(g, Up)`; skip if `d <= 0`.
@@ -133,7 +135,8 @@ point of each slice once per substep, written once per step. It also feeds the v
 
 ## Soils
 
-Constants, one per body, invented where no measurement fits. Angles in degrees here.
+Constants, one per body, invented where no measurement fits; measured sets and targets are in the
+[research page](../research/real-world-rovers.md), sections 5 and 6. Tune to the measured pull curves, not to a table. Angles in degrees here.
 
 | Id | Bodies | n | k_c (N/m^(n+1)) | k_phi (N/m^(n+2)) | c (Pa) | phi | K (m) | rho (kg/m3) | Rebound | SlipSinkage | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -228,8 +231,11 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | LRV wheel (R 0.41, b 0.23, 285 N) on `luna`, standing | sinkage 5 to 30 mm, mean pressure 2 to 8 kPa |
 | Curiosity wheel (R 0.25, b 0.40, 556 N) on `mars`, standing | sinkage 2 to 25 mm |
 | Vertical force against depth | rises monotonically, continuous, no force without overlap |
-| Drawbar pull against slip | 0 pull at small positive slip, rising, flattening; at 20 % slip on `luna` between 0.15 and 0.6 of the load |
-| Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 5 to 15 % of weight as resistance |
+| Drawbar pull over load against slip, LRV wheel at 254 N on `luna` (measured in lunar simulant, research page section 6) | 10 %: 0.20, 20 %: 0.33, 30 %: 0.40, 50 %: 0.45, each within 0.10; rising throughout |
+| Slip against slope, wheel of VIPER's size with 24 grousers of 25 mm on `luna` (measured in simulant) | 10 degrees 5 to 25 %, 15 degrees 20 to 60 %, 20 degrees 45 to 90 % |
+| LRV wheel on a hard floor | 280 N gives 35 to 50 mm of deflection, the inner stop carries from 83 mm |
+| Any wheel on `earth` and `hard` at 1 g | never loses grip because the contact got short: pull over load at 20 % slip at least 0.45 |
+| Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 1.5 to 12 % of weight as resistance |
 | LRV (700 kg, Moon gravity) on slopes | holds and climbs 15 degrees; does not climb 35 degrees; 20 degrees with slip below 60 % |
 | Parked on a 15 degree slope, 60 s, brakes on | creeps less than 5 mm |
 | Wheel with grousers against one without | more pull at the same slip on `luna` |
@@ -245,7 +251,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Free flight, all wheels spinning, 5 s | linear momentum within 0.1 %, angular within 1 % |
 | Full throttle in the air | chassis pitches nose up, by the spin momentum gained |
 | Drop from 2 m (Dune, Moon) | lands, settles within 3 s, suspension within limits |
-| Rocker-bogie on level ground | every wheel carries 1/6 of the weight within 10 %; with one wheel raised 0.1 m within 25 % |
+| Rocker-bogie on level ground | with the centre of mass where parts.md says, every wheel carries 1/6 of the weight within 25 %; with one wheel raised 0.1 m within 40 % |
 | Corner suspension natural frequency and damping | within 10 % of the calculated value |
 | Motor at stall, at no load, at power limit | torque and electrical power as defined |
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |

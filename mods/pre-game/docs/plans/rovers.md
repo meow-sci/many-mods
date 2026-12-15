@@ -174,7 +174,7 @@ public static class TreadContact
 ```
 
 - [ ] Tests first, one per row of physics.md "Checks" that names a single wheel on soil (standing sinkage for the LRV and
-  Curiosity wheels, force against depth, drawbar pull, free rolling, grousers, second pass, digging), with that page's
+  Curiosity wheels, slip against slope, the mesh wheel on a hard floor, grip on firm ground, force against depth, drawbar pull, free rolling, grousers, second pass, digging), with that page's
   numbers as assertions, plus `No_force_without_overlap`, `Same_input_same_bits`, `Evaluate_allocates_nothing`.
 - [ ] Implement; tune only `SoilDef` constants and the factors physics.md gives as numbers, and write any new value back there.
 - [ ] `rovers-lab wheel <wheel> <soil>` prints the CSV and writes the SVG; look at the plots of all five wheels on all three soils.
