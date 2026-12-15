@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Headless checks of the rover physics, one per row of docs/rovers/physics.md "Checks".
-       Run: dotnet run -c Release --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests [name filter] -->
+       Run: dotnet run (Release) with this project, optionally followed by part of a check name -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>PreGame.Rovers.Physics.Tests</AssemblyName>

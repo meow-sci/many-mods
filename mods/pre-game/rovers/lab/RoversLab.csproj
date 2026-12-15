@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Developer tool for tuning the rover physics headless, with CSV and SVG plots. Never shipped.
-       Run: dotnet run -c Release --project mods/pre-game/rovers/lab -- <command> -->
+       Run: dotnet run (Release) with the project mods/pre-game/rovers/lab, then the command after a double dash -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>rovers-lab</AssemblyName>
