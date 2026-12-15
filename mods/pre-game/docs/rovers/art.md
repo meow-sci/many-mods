@@ -155,11 +155,26 @@ dust on faces that look up and packed in corners.
   `MotorXL` (road in-wheel motor): finned cast can, junction box with three orange high-voltage cables through glands,
   a ventilated disc on its hat with five studs, a caliper on a bracket straddling the disc.
 * The four share one 1024 atlas, which allows about 5 px/cm; they sit inside their wheels, where that holds up.
-* **`WheelScout`** (`wheel_scout.py`, Spirit and Opportunity, 11 856 triangles, one sub-part): the pilot's skin with a
-  15 mm crown and deep lips, 25 straight bars 5 mm high; the outboard face is a machined rim ring and hub plate joined by
-  8 spiral flexures over amber foam, 12 real holes in the plate (Blender's exact boolean; `cut()` folds away the
-  slivers it leaves, which check.py would see as open edges), a centre cap and pan-head screws. A hub barrel reaches
-  back to the mounting face, where the motor flange sits. Its atlas is denser (24 px/cm) because the wheel is small.
+* **Corners** (`corners.py`, about 12 600 and 13 500 triangles): a bolted foot plate carrying the hinge lugs, the
+  damper's top clevis and the steering actuator's clevis; A-arms of welded tube with bushings on short pins (open in the
+  middle so the coil-over passes), a ball-joint yoke, rubber boots; the upright a cast channel with ears over the ball
+  studs, a ribbed hub flange and a steering arm; a coil-over (body, threaded collar, chrome rod, bump stop, eyes);
+  the steering actuator a screw housing with its motor can and lead. `CornerL` is the LRV look (off-white arms, bare
+  bracket, gold damper, steel spring, amber harness tied along the upper arm), `CornerXL` a desert race truck's
+  (gunmetal powder coat, blue coil-over with piggyback reservoir, dual-rate black springs with a slider ring).
+  The game swings the hub on the virtual arm with the upright held upright, aims each arm at its ball joint and the
+  damper halves at each other, and stretches `Coil` and `TieRod` from their pivots. So the arms run parallel to the
+  virtual arm (hub minus `Pivot`), which makes a held-upright upright what they really do to first order; the spring line
+  runs between the arms from the foot to the lower arm; the spring seats belong to `Coil` and ride with it (they slide a
+  few millimetres on the round body and rod instead of the coil leaving them); where the spring line crosses an arm the
+  tubes bow out round the coil, and the brace of that arm drops below it.
+  `corners.py --part <Name> --poses` poses the corner with its motor and the wheel blockout at both ends of travel and
+  full steering, lists clashes between pieces that do not touch by design, and renders each pose to
+  `out/previews/<Name>-pose-<pose>.png`; both corners are clear in every pose.
+* What the poses cannot hide: an arm of fixed length cannot follow a translating upright exactly. At full travel each
+  arm ends short of its ball joint by up to 2.6 cm on `CornerL` and 4.8 cm on `CornerXL` (it was 15 cm with arm lines
+  meeting at the virtual pivot). The steering actuator stretches by up to 31 percent at full lock, which reads as an
+  actuator extending.
 
 # What the game asks
 

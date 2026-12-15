@@ -89,49 +89,49 @@
     },
 
     "CornerL": {
-      "family": "corner", "set": "CornerL", "budget": 20000,
+      "family": "corner", "set": "CornerL", "model": "corners", "budget": 20000,
       "hub": [-0.16, 0.42, 0], "pivot": [0.00, -0.25, 0], "travel": [0.13, 0.15], "steerDeg": 32,
-      "note": "Arm lines meet at the virtual pivot, so for small travel the hub moves as physics.md's virtual arm does.",
+      "note": "Arms parallel to the virtual arm (hub minus pivot): the upright stays upright and translates as physics.md's virtual arm moves it, so the arms reach their ball joints within a few centimetres over the whole travel.",
       "points": {
-        "upperHinge": [0.02, 0.07, 0], "lowerHinge": [-0.16, 0.07, 0],
-        "upperBall": [0.037, 0.34, 0], "lowerBall": [-0.295, 0.34, 0],
-        "springTop": [0.13, 0.06, 0], "springBottom": [-0.255, 0.26, 0],
-        "tieInner": [-0.10, 0.08, 0.14], "tieOuter": [-0.10, 0.34, 0.14]
+        "upperHinge": [0.1015, 0.07, 0], "lowerHinge": [-0.1955, 0.07, 0],
+        "upperBall": [0.037, 0.34, 0], "lowerBall": [-0.26, 0.34, 0],
+        "springTop": [0.04, 0.05, 0], "springBottom": [-0.2407, 0.259, 0],
+        "tieInner": [-0.0379, 0.08, 0.14], "tieOuter": [-0.10, 0.34, 0.14]
       },
       "base": {"min": [-0.22, 0.0, -0.10], "max": [0.17, 0.08, 0.18]},
       "subparts": [
         {"name": "Base", "pivot": [0, 0, 0]},
-        {"name": "UpperArm", "pivot": [0.02, 0.07, 0], "turns": "Z"},
-        {"name": "LowerArm", "pivot": [-0.16, 0.07, 0], "turns": "Z"},
+        {"name": "UpperArm", "pivot": [0.1015, 0.07, 0], "turns": "Z"},
+        {"name": "LowerArm", "pivot": [-0.1955, 0.07, 0], "turns": "Z"},
         {"name": "Upright", "pivot": [-0.16, 0.34, 0], "turns": "X", "note": "moves with the arms, steers about X through the ball joints"},
-        {"name": "SpringUpper", "pivot": [0.13, 0.06, 0], "aims": "springBottom"},
-        {"name": "SpringLower", "pivot": [-0.255, 0.26, 0], "aims": "springTop"},
-        {"name": "Coil", "pivot": [0.13, 0.06, 0], "aims": "springBottom", "stretches": true},
-        {"name": "TieRod", "pivot": [-0.10, 0.08, 0.14], "aims": "tieOuter"}
+        {"name": "SpringUpper", "pivot": [0.04, 0.05, 0], "aims": "springBottom"},
+        {"name": "SpringLower", "pivot": [-0.2407, 0.259, 0], "aims": "springTop"},
+        {"name": "Coil", "pivot": [0.04, 0.05, 0], "aims": "springBottom", "stretches": true},
+        {"name": "TieRod", "pivot": [-0.0379, 0.08, 0.14], "aims": "tieOuter"}
       ],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-Y"}, "Hub": {"at": [-0.16, 0.42, 0], "faces": "+Y"}},
       "hulls": [{"on": "Base", "box": {"min": [-0.22, 0.0, -0.10], "max": [0.17, 0.08, 0.18]}}]
     },
     "CornerXL": {
-      "family": "corner", "set": "CornerXL", "budget": 20000,
+      "family": "corner", "set": "CornerXL", "model": "corners", "budget": 20000,
       "hub": [-0.28, 0.62, 0], "pivot": [-0.06, -0.12, 0], "travel": [0.28, 0.28], "steerDeg": 30,
-      "note": "Arm lines meet at the virtual pivot, so for small travel the hub moves as physics.md's virtual arm does.",
+      "note": "Arms parallel to the virtual arm (hub minus pivot): the upright stays upright and translates as physics.md's virtual arm moves it, so the arms reach their ball joints within a few centimetres over the whole travel.",
       "points": {
-        "upperHinge": [-0.02, 0.10, 0], "lowerHinge": [-0.16, 0.10, 0],
-        "upperBall": [0.056, 0.52, 0], "lowerBall": [-0.351, 0.52, 0],
-        "springTop": [0.22, 0.08, 0], "springBottom": [-0.296, 0.40, 0],
-        "tieInner": [-0.14, 0.12, 0.18], "tieOuter": [-0.14, 0.52, 0.18]
+        "upperHinge": [0.1809, 0.10, 0], "lowerHinge": [-0.1951, 0.10, 0],
+        "upperBall": [0.056, 0.52, 0], "lowerBall": [-0.32, 0.52, 0],
+        "springTop": [0.06, 0.07, 0], "springBottom": [-0.27, 0.352, 0],
+        "tieInner": [-0.0211, 0.12, 0.18], "tieOuter": [-0.14, 0.52, 0.18]
       },
       "base": {"min": [-0.22, 0.0, -0.12], "max": [0.28, 0.12, 0.22]},
       "subparts": [
         {"name": "Base", "pivot": [0, 0, 0]},
-        {"name": "UpperArm", "pivot": [-0.02, 0.10, 0], "turns": "Z"},
-        {"name": "LowerArm", "pivot": [-0.16, 0.10, 0], "turns": "Z"},
+        {"name": "UpperArm", "pivot": [0.1809, 0.10, 0], "turns": "Z"},
+        {"name": "LowerArm", "pivot": [-0.1951, 0.10, 0], "turns": "Z"},
         {"name": "Upright", "pivot": [-0.28, 0.52, 0], "turns": "X", "note": "moves with the arms, steers about X through the ball joints"},
-        {"name": "SpringUpper", "pivot": [0.22, 0.08, 0], "aims": "springBottom"},
-        {"name": "SpringLower", "pivot": [-0.296, 0.40, 0], "aims": "springTop"},
-        {"name": "Coil", "pivot": [0.22, 0.08, 0], "aims": "springBottom", "stretches": true},
-        {"name": "TieRod", "pivot": [-0.14, 0.12, 0.18], "aims": "tieOuter"}
+        {"name": "SpringUpper", "pivot": [0.06, 0.07, 0], "aims": "springBottom"},
+        {"name": "SpringLower", "pivot": [-0.27, 0.352, 0], "aims": "springTop"},
+        {"name": "Coil", "pivot": [0.06, 0.07, 0], "aims": "springBottom", "stretches": true},
+        {"name": "TieRod", "pivot": [-0.0211, 0.12, 0.18], "aims": "tieOuter"}
       ],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-Y"}, "Hub": {"at": [-0.28, 0.62, 0], "faces": "+Y"}},
       "hulls": [{"on": "Base", "box": {"min": [-0.22, 0.0, -0.12], "max": [0.28, 0.12, 0.22]}}]
