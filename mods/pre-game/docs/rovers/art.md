@@ -22,6 +22,39 @@ materials; `bake.py`; `export.py`; `check.py`). `art/*.blend` keeps the built sc
 
 Look at `mods/the-dish/art` first: export, hull and bake rules there already satisfy the game.
 
+What exists, in `art/` (`out/` is scratch and not in git):
+
+| File | Does |
+|---|---|
+| `dims.json` | parts.md's numbers plus the pivots and joint points the art chose; the only source of sizes for every script |
+| `spec.py` | reads `dims.json`, builds left-hand parts from their right-hand twins (`mirrorOf`), names meshes, hulls, textures |
+| `geo.py` | closed solids in part space (`Shape`: revolve, lathe, cylinder, tube, box, beam, sweep, coil, bolt ring) |
+| `blockout.py` | every part as simple shapes, `out/blockout.blend`; kept as `art/blockout.blend` |
+| `<family>.py` | a finished family; a part whose `dims.json` entry has `"model": "<family>"` is built there into `out/<Name>.blend` |
+| `textures.py` | flat 1024 maps for every set that has no finished part yet; PNG writer |
+| `export.py` | `assets/Meshes/<Name>.glb` (render and `_VM` meshes) and `<Name>_Collision.glb` (hulls from `dims.json`) |
+| `check.py` | the exported files against `dims.json` (below); plain Python with numpy |
+| `preview.py` | fixed views, a sheet of several, a photograph beside a render |
+
+`./make.ps1` runs everything (`-Part`, `-Stage model|bake|export|keep|check|preview`). The block-out takes about 15 s.
+
+Conventions the scripts keep:
+
+* Blender holds a part upright: part (X, Y, Z) is Blender (Y, Z, X), so +Z is up and +X outboard in the viewport;
+  `geo.TO_PART` turns it back at export, with glTF's own Y-up turn switched off. Objects are named `<Name>_<Sub>` with the
+  origin at the pivot; their mesh data is relative to it. Each part is one collection.
+* Parts without a moving piece have one sub-part `Body` (chassis, cores, batteries); the mast is `Base` and `Head`.
+* Hulls in `dims.json` are given in the space of the sub-part named by `on`. Wheels and motors have no fixed sub-part:
+  their hull is a cylinder on the spin axis, the same in any turn.
+* A wheel's `diameter` is the skin (physics' `R`); grousers stand on it, so the mesh reaches `R + h`.
+* Texture files are named as their ids: `assets/Textures/PreGame_Rover_<Set>_{Diffuse,Normal,ORM}.png`.
+
+`check.py` refuses: a missing or extra mesh or file, a mesh whose node is moved, more than one primitive, open edges or
+an inside-out shell (after welding seams), a part over its triangle budget, a picking mesh of 400 triangles or more, a hull
+that is not closed and convex, a spinning sub-part not centred on its axis, sizes off by more than 2 mm (wheel, motor,
+chassis, core, battery, mast), a corner or rocker-bogie whose pieces do not reach their hub and joint points, and a texture
+of the wrong size.
+
 # What the game asks
 
 * One material and one primitive per mesh, no see-through, no double-sided faces, real geometry for open mesh and spokes.

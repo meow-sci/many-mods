@@ -1,0 +1,64 @@
+"""PNG output without extra packages, and the flat 1024 block-out textures of every set that has no finished model yet.
+
+    python textures.py            (any Python with numpy; Blender's own works)
+"""
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import spec  # noqa: E402
+
+
+def write_png(path, rgb):
+    """rgb: float 0..1, HxWx3, row 0 at the top."""
+    data = (np.clip(rgb, 0, 1) * 255 + .5).astype(np.uint8)
+    h, w, c = data.shape
+    sub = data.copy()                       # PNG 'Sub' filter: smooth maps compress far better
+    sub[:, 1:] = data[:, 1:] - data[:, :-1]
+    raw = np.empty((h, w * c + 1), np.uint8)
+    raw[:, 0] = 1
+    raw[:, 1:] = sub.reshape(h, -1)
+
+    def chunk(tag, body):
+        return struct.pack('>I', len(body)) + tag + body + struct.pack('>I', zlib.crc32(tag + body))
+
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+                + chunk(b'IDAT', zlib.compress(raw.tobytes(), 9)) + chunk(b'IEND', b''))
+
+
+def read_png_size(path):
+    with open(path, 'rb') as f:
+        head = f.read(24)
+    return struct.unpack('>II', head[16:24])
+
+
+def finished_sets(data):
+    """Sets whose parts all have a finished model (dims.json 'model'): their textures come from bake.py."""
+    by_set = {}
+    for p in data['parts'].values():
+        by_set.setdefault(p['set'], []).append('model' in p)
+    return {s for s, done in by_set.items() if all(done)}
+
+
+def flat(data, size=1024):
+    spec.TEXTURES.mkdir(parents=True, exist_ok=True)
+    done = finished_sets(data)
+    for name, s in data['sets'].items():
+        if name in done:
+            continue
+        f = s['flat']
+        rgb = [int(f['diffuse'][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        maps = {'Diffuse': rgb, 'Normal': (.5, .5, 1.), 'ORM': (1., f['rough'], f['metal'])}
+        for which, colour in maps.items():
+            write_png(spec.TEXTURES / f'{spec.texture_name(name, which)}.png',
+                      np.broadcast_to(np.array(colour, np.float32), (size, size, 3)))
+        print('FLAT', name)
+
+
+if __name__ == '__main__':
+    flat(spec.load())

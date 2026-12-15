@@ -1,0 +1,156 @@
+"""Render rover parts from fixed views for the look-and-refine loop; nothing in the .blend is saved.
+
+    blender --background --factory-startup out/<file>.blend --python preview.py -- [--parts A,B] [--views quarter,side]
+            [--res 900] [--samples 32] [--ref photo.jpg] [--out DIR] [--sheet NAME]
+
+Each view goes to <out>/<Part>-<view>.png. --ref puts a photograph to the left of each render (<Part>-<view>-vs-ref.png);
+--sheet tiles every render of the run into <out>/<NAME>.png. Both need ffmpeg on PATH. Light: low sun from the front
+left, as the game's Moon light from 9 o'clock, and a dim sky; back faces are culled as in the game.
+"""
+import argparse
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import spec  # noqa: E402
+
+# Directions from the part to the camera in Blender space (+X outboard, +Y forward, +Z up), and the lens.
+VIEWS = {
+    'quarter': ((1.0, .9, .55), 50),
+    'side':    ((1.0, 0, .08), 50),
+    'front':   ((0, 1.0, .12), 50),
+    'inside':  ((-1.0, .55, .35), 50),
+    'top':     ((.02, .01, 1.0), 50),
+    'low':     ((1.0, .6, -.05), 35),
+}
+
+
+def args():
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    p = argparse.ArgumentParser()
+    p.add_argument('--parts')
+    p.add_argument('--views', default='quarter')
+    p.add_argument('--res', type=int, default=900)
+    p.add_argument('--samples', type=int, default=32)
+    p.add_argument('--ref', type=Path)
+    p.add_argument('--out', type=Path, default=spec.OUT / 'previews')
+    p.add_argument('--sheet')
+    p.add_argument('--zoom', type=float, default=1.0)
+    return p.parse_args(argv)
+
+
+def stage(samples):
+    scene = bpy.context.scene
+    scene.render.engine = 'BLENDER_EEVEE'
+    scene.eevee.taa_render_samples = samples
+    try:
+        scene.eevee.use_shadows = True
+        scene.eevee.use_raytracing = True
+        scene.eevee.ray_tracing_method = 'SCREEN'
+        scene.eevee.fast_gi_method = 'AMBIENT_OCCLUSION_ONLY'
+        scene.eevee.fast_gi_distance = .3
+    except Exception as e:                          # settings move between Blender versions
+        print('preview: no ray tracing:', e)
+    scene.view_settings.view_transform = 'AgX'
+    scene.render.film_transparent = False
+    world = bpy.data.worlds.new('PreviewSky')
+    world.use_nodes = True
+    world.node_tree.nodes['Background'].inputs['Color'].default_value = (.09, .095, .11, 1)
+    world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
+    scene.world = world
+    sun = bpy.data.objects.new('PreviewSun', bpy.data.lights.new('PreviewSun', 'SUN'))
+    sun.data.energy = 4.5
+    sun.data.angle = math.radians(.6)
+    scene.collection.objects.link(sun)
+    fill = bpy.data.objects.new('PreviewFill', bpy.data.lights.new('PreviewFill', 'SUN'))
+    fill.data.energy = .5
+    scene.collection.objects.link(fill)
+    cam = bpy.data.objects.new('PreviewCam', bpy.data.cameras.new('PreviewCam'))
+    cam.data.clip_start = .005
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    ground_mat = bpy.data.materials.new('PreviewGround')
+    ground_mat.use_nodes = True
+    b = ground_mat.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (.16, .15, .135, 1)
+    b.inputs['Roughness'].default_value = 1
+    for m in bpy.data.materials:
+        m.use_backface_culling = m is not ground_mat
+    return scene, cam, sun, fill, ground_mat
+
+
+def aim(obj, at, frm):
+    obj.location = frm
+    obj.rotation_euler = (Vector(at) - Vector(frm)).to_track_quat('-Z', 'Y').to_euler()
+
+
+def bounds(objs):
+    pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    return lo, hi
+
+
+def main():
+    a = args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    data = spec.load()
+    scene, cam, sun, fill, ground_mat = stage(a.samples)
+    present = [c.name for c in bpy.data.collections if c.name in data['parts']]
+    parts = a.parts.split(',') if a.parts else present
+    made = []
+    for name in parts:
+        side = data['parts'][name]['side']
+        objs = [o for o in bpy.data.collections[name].all_objects if o.type == 'MESH' and not o.name.endswith('_VM')]
+        for o in bpy.data.objects:
+            if o.type == 'MESH':
+                o.hide_render = o not in objs
+        lo, hi = bounds(objs)
+        centre, radius = (lo + hi) / 2, (hi - lo).length / 2
+        bpy.ops.mesh.primitive_plane_add(size=radius * 40, location=(centre.x, centre.y, lo.z - .0005))
+        ground = bpy.context.object
+        ground.data.materials.append(ground_mat)
+        for view in a.views.split(','):
+            d, lens = VIEWS[view]
+            d = Vector((d[0] * side, d[1], d[2])).normalized()
+            cam.data.lens = lens
+            dist = radius / math.tan(math.atan(18 / lens)) * 1.15 / a.zoom
+            aim(cam, centre, centre + d * dist)
+            # Low sun from 9 o'clock seen from the camera, plus a weak opposite fill.
+            to_sun = (d.cross(Vector((0, 0, 1))).normalized() * -1 + d * .4 + Vector((0, 0, .55))).normalized()
+            aim(sun, centre, centre + to_sun)
+            aim(fill, centre, centre - to_sun + Vector((0, 0, 1)))
+            scene.render.resolution_x = scene.render.resolution_y = a.res
+            out = a.out / f'{name}-{view}.png'
+            scene.render.filepath = str(out)
+            bpy.ops.render.render(write_still=True)
+            print('VIEW', out, flush=True)
+            made.append(out)
+            if a.ref and a.ref.exists():
+                sheet = a.out / f'{name}-{view}-vs-ref.png'
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(a.ref), '-i', str(out), '-filter_complex',
+                                f'[0]scale=-2:{a.res}[r];[1]scale=-2:{a.res}[m];[r][m]hstack', str(sheet)], check=True)
+                print('SHEET', sheet)
+        bpy.data.objects.remove(ground)
+    if a.sheet and made:
+        cols = min(5, len(made))
+        rows = -(-len(made) // cols)
+        inputs = sum((['-i', str(m)] for m in made), [])
+        tiles = len(made)
+        pad = cols * rows - tiles
+        filt = ''.join(f'[{i}]scale=400:400[t{i}];' for i in range(tiles))
+        filt += ''.join(f'color=c=black:s=400x400:d=1[p{i}];' for i in range(pad))
+        names = ''.join(f'[t{i}]' for i in range(tiles)) + ''.join(f'[p{i}]' for i in range(pad))
+        layout = '|'.join(f'{(i % cols) * 400}_{(i // cols) * 400}' for i in range(cols * rows))
+        filt += f'{names}xstack=inputs={cols * rows}:layout={layout}'
+        out = a.out / f'{a.sheet}.png'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', filt, '-frames:v', '1', str(out)], check=True)
+        print('SHEET', out)
+
+
+main()

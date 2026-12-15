@@ -1,0 +1,253 @@
+{
+  "about": "Numbers of docs/rovers/parts.md plus the pivots and joint points the art chose. Every script in art/ reads sizes only from here.",
+  "axes": "Part space, metres: +X up, +Y outboard, +Z forward. Left-hand parts are their right-hand twin mirrored in Y. Pivots and points are in part space; meshes are written relative to their sub-part's pivot.",
+  "wheelDiameter": "diameter is the skin (rolling radius R of physics.md); grousers stand h above it, so the mesh reaches R + h.",
+  "hulls": "Each hull is given in the space of the sub-part named by 'on' (its pivot is the origin).",
+  "sets": {
+    "WheelScout":     {"size": 2048, "flat": {"diffuse": "#8d9095", "rough": 0.40, "metal": 1.0}},
+    "WheelChevron":   {"size": 2048, "flat": {"diffuse": "#8d9095", "rough": 0.40, "metal": 1.0}},
+    "WheelFineTread": {"size": 2048, "flat": {"diffuse": "#8d9095", "rough": 0.40, "metal": 1.0}},
+    "WheelMesh":      {"size": 2048, "flat": {"diffuse": "#86888a", "rough": 0.55, "metal": 1.0}},
+    "WheelSpring":    {"size": 2048, "flat": {"diffuse": "#6f6f72", "rough": 0.45, "metal": 1.0}},
+    "Motors":         {"size": 1024, "flat": {"diffuse": "#2c2d30", "rough": 0.50, "metal": 0.6}},
+    "CornerL":        {"size": 1024, "flat": {"diffuse": "#999b9e", "rough": 0.45, "metal": 1.0}},
+    "CornerXL":       {"size": 1024, "flat": {"diffuse": "#3b3e43", "rough": 0.50, "metal": 0.3}},
+    "RockerBogieS":   {"size": 1024, "flat": {"diffuse": "#9a9ca0", "rough": 0.40, "metal": 1.0}},
+    "RockerBogieM":   {"size": 1024, "flat": {"diffuse": "#7b7874", "rough": 0.45, "metal": 1.0}},
+    "ChassisS":       {"size": 2048, "flat": {"diffuse": "#a8843c", "rough": 0.30, "metal": 1.0}},
+    "ChassisM":       {"size": 2048, "flat": {"diffuse": "#c6c6c2", "rough": 0.55, "metal": 0.0}},
+    "ChassisL":       {"size": 2048, "flat": {"diffuse": "#999b9e", "rough": 0.45, "metal": 1.0}},
+    "ChassisDune":    {"size": 2048, "flat": {"diffuse": "#4c5158", "rough": 0.50, "metal": 0.4}},
+    "Mast":           {"size": 1024, "flat": {"diffuse": "#c4c4c0", "rough": 0.50, "metal": 0.0}},
+    "Cores":          {"size": 1024, "flat": {"diffuse": "#d2d0ca", "rough": 0.55, "metal": 0.0}},
+    "Batteries":      {"size": 1024, "flat": {"diffuse": "#3a3c40", "rough": 0.60, "metal": 0.2}}
+  },
+  "parts": {
+    "WheelScout": {
+      "family": "wheel", "set": "WheelScout", "budget": 12000,
+      "diameter": 0.262, "edgeDiameter": 0.232, "width": 0.16, "centreY": -0.02, "grousers": [25, 0.005],
+      "subparts": [{"name": "Wheel", "pivot": [0, -0.02, 0], "spins": "Y"}],
+      "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
+      "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.04585, "from": -0.08, "to": 0.08}}]
+    },
+    "WheelChevron": {
+      "family": "wheel", "set": "WheelChevron", "budget": 25000,
+      "diameter": 0.50, "width": 0.40, "centreY": -0.05, "grousers": [24, 0.0075],
+      "subparts": [{"name": "Wheel", "pivot": [0, -0.05, 0], "spins": "Y"},
+                   {"name": "Inner", "pivot": [0, -0.05, 0], "spins": "Y"}],
+      "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
+      "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.0875, "from": -0.20, "to": 0.20}}]
+    },
+    "WheelFineTread": {
+      "family": "wheel", "set": "WheelFineTread", "budget": 25000,
+      "diameter": 0.526, "width": 0.336, "centreY": -0.04, "grousers": [48, 0.010],
+      "subparts": [{"name": "Wheel", "pivot": [0, -0.04, 0], "spins": "Y"},
+                   {"name": "Inner", "pivot": [0, -0.04, 0], "spins": "Y"}],
+      "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
+      "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.09205, "from": -0.168, "to": 0.168}}]
+    },
+    "WheelMesh": {
+      "family": "wheel", "set": "WheelMesh", "budget": 60000,
+      "diameter": 0.818, "width": 0.23, "centreY": -0.02, "grousers": [64, 0.002],
+      "subparts": [{"name": "Wheel", "pivot": [0, -0.02, 0], "spins": "Y"},
+                   {"name": "Inner", "pivot": [0, -0.02, 0], "spins": "Y"}],
+      "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
+      "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.14315, "from": -0.115, "to": 0.115}}]
+    },
+    "WheelSpring": {
+      "family": "wheel", "set": "WheelSpring", "budget": 60000,
+      "diameter": 0.90, "width": 0.32, "centreY": -0.03, "grousers": [72, 0.003],
+      "subparts": [{"name": "Wheel", "pivot": [0, -0.03, 0], "spins": "Y"},
+                   {"name": "Inner", "pivot": [0, -0.03, 0], "spins": "Y"}],
+      "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
+      "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.1575, "from": -0.16, "to": 0.16}}]
+    },
+
+    "MotorS": {
+      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.10, "length": 0.12,
+      "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
+      "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.12, 0], "faces": "+Y"}},
+      "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.05, "from": 0, "to": 0.12}}]
+    },
+    "MotorM": {
+      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.19, "length": 0.20,
+      "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
+      "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.20, 0], "faces": "+Y"}},
+      "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.095, "from": 0, "to": 0.20}}]
+    },
+    "MotorL": {
+      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.24, "length": 0.16,
+      "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
+      "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.16, 0], "faces": "+Y"}},
+      "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.12, "from": 0, "to": 0.16}}]
+    },
+    "MotorXL": {
+      "family": "motor", "set": "Motors", "budget": 6000, "diameter": 0.30, "length": 0.22,
+      "subparts": [{"name": "Stator", "pivot": [0, 0, 0]}, {"name": "Rotor", "pivot": [0, 0, 0], "spins": "Y"}],
+      "connectors": {"Inner": {"at": [0, 0, 0], "faces": "-Y"}, "Outer": {"at": [0, 0.22, 0], "faces": "+Y"}},
+      "hulls": [{"on": "Stator", "cylinder": {"axis": "Y", "radius": 0.15, "from": 0, "to": 0.22}}]
+    },
+
+    "CornerL": {
+      "family": "corner", "set": "CornerL", "budget": 20000,
+      "hub": [-0.16, 0.42, 0], "pivot": [0.00, -0.25, 0], "travel": [0.13, 0.15], "steerDeg": 32,
+      "note": "Arm lines meet at the virtual pivot, so for small travel the hub moves as physics.md's virtual arm does.",
+      "points": {
+        "upperHinge": [0.02, 0.07, 0], "lowerHinge": [-0.16, 0.07, 0],
+        "upperBall": [0.037, 0.34, 0], "lowerBall": [-0.295, 0.34, 0],
+        "springTop": [0.13, 0.06, 0], "springBottom": [-0.255, 0.26, 0],
+        "tieInner": [-0.10, 0.08, 0.14], "tieOuter": [-0.10, 0.34, 0.14]
+      },
+      "base": {"min": [-0.22, 0.0, -0.10], "max": [0.17, 0.08, 0.18]},
+      "subparts": [
+        {"name": "Base", "pivot": [0, 0, 0]},
+        {"name": "UpperArm", "pivot": [0.02, 0.07, 0], "turns": "Z"},
+        {"name": "LowerArm", "pivot": [-0.16, 0.07, 0], "turns": "Z"},
+        {"name": "Upright", "pivot": [-0.16, 0.34, 0], "turns": "X", "note": "moves with the arms, steers about X through the ball joints"},
+        {"name": "SpringUpper", "pivot": [0.13, 0.06, 0], "aims": "springBottom"},
+        {"name": "SpringLower", "pivot": [-0.255, 0.26, 0], "aims": "springTop"},
+        {"name": "Coil", "pivot": [0.13, 0.06, 0], "aims": "springBottom", "stretches": true},
+        {"name": "TieRod", "pivot": [-0.10, 0.08, 0.14], "aims": "tieOuter"}
+      ],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-Y"}, "Hub": {"at": [-0.16, 0.42, 0], "faces": "+Y"}},
+      "hulls": [{"on": "Base", "box": {"min": [-0.22, 0.0, -0.10], "max": [0.17, 0.08, 0.18]}}]
+    },
+    "CornerXL": {
+      "family": "corner", "set": "CornerXL", "budget": 20000,
+      "hub": [-0.28, 0.62, 0], "pivot": [-0.06, -0.12, 0], "travel": [0.28, 0.28], "steerDeg": 30,
+      "note": "Arm lines meet at the virtual pivot, so for small travel the hub moves as physics.md's virtual arm does.",
+      "points": {
+        "upperHinge": [-0.02, 0.10, 0], "lowerHinge": [-0.16, 0.10, 0],
+        "upperBall": [0.056, 0.52, 0], "lowerBall": [-0.351, 0.52, 0],
+        "springTop": [0.22, 0.08, 0], "springBottom": [-0.296, 0.40, 0],
+        "tieInner": [-0.14, 0.12, 0.18], "tieOuter": [-0.14, 0.52, 0.18]
+      },
+      "base": {"min": [-0.22, 0.0, -0.12], "max": [0.28, 0.12, 0.22]},
+      "subparts": [
+        {"name": "Base", "pivot": [0, 0, 0]},
+        {"name": "UpperArm", "pivot": [-0.02, 0.10, 0], "turns": "Z"},
+        {"name": "LowerArm", "pivot": [-0.16, 0.10, 0], "turns": "Z"},
+        {"name": "Upright", "pivot": [-0.28, 0.52, 0], "turns": "X", "note": "moves with the arms, steers about X through the ball joints"},
+        {"name": "SpringUpper", "pivot": [0.22, 0.08, 0], "aims": "springBottom"},
+        {"name": "SpringLower", "pivot": [-0.296, 0.40, 0], "aims": "springTop"},
+        {"name": "Coil", "pivot": [0.22, 0.08, 0], "aims": "springBottom", "stretches": true},
+        {"name": "TieRod", "pivot": [-0.14, 0.12, 0.18], "aims": "tieOuter"}
+      ],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-Y"}, "Hub": {"at": [-0.28, 0.62, 0], "faces": "+Y"}},
+      "hulls": [{"on": "Base", "box": {"min": [-0.22, 0.0, -0.12], "max": [0.28, 0.12, 0.22]}}]
+    },
+
+    "RockerBogieSRight": {
+      "family": "rocker", "set": "RockerBogieS", "budget": 25000,
+      "pivotY": 0.05, "hubY": 0.17, "middleHubY": 0.21, "front": [-0.355, 0.486], "bogie": [-0.133, -0.418], "middle": [-0.355, -0.169], "rear": [-0.355, -0.764],
+      "limitsDeg": [25, 40],
+      "beamY": 0.08, "steerTopX": -0.18, "steerY": 0.27,
+      "note": "steerY is the wheel centre of the Scout (MotorS + WheelScout): the steering axis passes through it.",
+      "subparts": [
+        {"name": "Base", "pivot": [0, 0, 0]},
+        {"name": "Rocker", "pivot": [0, 0.05, 0], "turns": "Y"},
+        {"name": "Bogie", "pivot": [-0.133, 0.08, -0.418], "turns": "Y"},
+        {"name": "SteerFront", "pivot": [-0.18, 0.27, 0.486], "turns": "X"},
+        {"name": "SteerRear", "pivot": [-0.18, 0.27, -0.764], "turns": "X"}
+      ],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-Y"},
+                     "HubFront": {"at": [-0.355, 0.17, 0.486], "faces": "+Y"},
+                     "HubMiddle": {"at": [-0.355, 0.21, -0.169], "faces": "+Y"},
+                     "HubRear": {"at": [-0.355, 0.17, -0.764], "faces": "+Y"}},
+      "hulls": [{"on": "Base", "cylinder": {"axis": "Y", "radius": 0.045, "from": 0, "to": 0.05}}]
+    },
+    "RockerBogieSLeft": {"mirrorOf": "RockerBogieSRight"},
+    "RockerBogieMRight": {
+      "family": "rocker", "set": "RockerBogieM", "budget": 25000,
+      "pivotY": 0.10, "hubY": 0.40, "middleHubY": 0.52, "front": [-0.642, 0.880], "bogie": [-0.240, -0.754], "middle": [-0.642, -0.304], "rear": [-0.642, -1.380],
+      "limitsDeg": [25, 45],
+      "beamY": 0.18, "steerTopX": -0.30, "steerY": 0.56,
+      "note": "steerY is the wheel centre of the Surveyor (MotorM + WheelFineTread): the steering axis passes through it.",
+      "subparts": [
+        {"name": "Base", "pivot": [0, 0, 0]},
+        {"name": "Rocker", "pivot": [0, 0.10, 0], "turns": "Y"},
+        {"name": "Bogie", "pivot": [-0.240, 0.18, -0.754], "turns": "Y"},
+        {"name": "SteerFront", "pivot": [-0.30, 0.56, 0.880], "turns": "X"},
+        {"name": "SteerRear", "pivot": [-0.30, 0.56, -1.380], "turns": "X"}
+      ],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-Y"},
+                     "HubFront": {"at": [-0.642, 0.40, 0.880], "faces": "+Y"},
+                     "HubMiddle": {"at": [-0.642, 0.52, -0.304], "faces": "+Y"},
+                     "HubRear": {"at": [-0.642, 0.40, -1.380], "faces": "+Y"}},
+      "hulls": [{"on": "Base", "cylinder": {"axis": "Y", "radius": 0.09, "from": 0, "to": 0.10}}]
+    },
+    "RockerBogieMLeft": {"mirrorOf": "RockerBogieMRight"},
+
+    "ChassisS": {
+      "family": "chassis", "set": "ChassisS", "budget": 30000, "size": [0.20, 0.46, 0.70],
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Top": {"at": [0.10, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.10, 0, 0], "faces": "-X"},
+                     "Front": {"at": [0, 0, 0.35], "faces": "+Z"}, "Rear": {"at": [0, 0, -0.35], "faces": "-Z"}},
+      "hulls": [{"on": "Body", "box": {"min": [-0.10, -0.23, -0.35], "max": [0.10, 0.23, 0.35]}}]
+    },
+    "ChassisM": {
+      "family": "chassis", "set": "ChassisM", "budget": 30000, "size": [0.42, 1.10, 1.80],
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Top": {"at": [0.21, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.21, 0, 0], "faces": "-X"},
+                     "Front": {"at": [0, 0, 0.90], "faces": "+Z"}, "Rear": {"at": [0, 0, -0.90], "faces": "-Z"}},
+      "hulls": [{"on": "Body", "box": {"min": [-0.21, -0.55, -0.90], "max": [0.21, 0.55, 0.90]}}]
+    },
+    "ChassisL": {
+      "family": "chassis", "set": "ChassisL", "budget": 30000, "size": [0.16, 1.00, 3.10],
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Top": {"at": [0.08, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.08, 0, 0], "faces": "-X"},
+                     "Front": {"at": [0, 0, 1.55], "faces": "+Z"}, "Rear": {"at": [0, 0, -1.55], "faces": "-Z"}},
+      "hulls": [{"on": "Body", "box": {"min": [-0.08, -0.50, -1.55], "max": [0.08, 0.50, 1.55]}}]
+    },
+    "ChassisDune": {
+      "family": "chassis", "set": "ChassisDune", "budget": 30000, "size": [0.35, 1.20, 3.40], "hoopTop": 1.175,
+      "hoop": {"z": [-0.50, -0.40], "halfWidth": 0.55, "post": 0.05},
+      "note": "hoopTop: the roll hoop reaches 1.35 m above the frame's underside (parts.md 'roll hoop to 1.35').",
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Top": {"at": [0.175, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.175, 0, 0], "faces": "-X"},
+                     "Front": {"at": [0, 0, 1.70], "faces": "+Z"}, "Rear": {"at": [0, 0, -1.70], "faces": "-Z"}},
+      "hulls": [{"on": "Body", "box": {"min": [-0.175, -0.60, -1.70], "max": [0.175, 0.60, 1.70]}},
+                {"on": "Body", "box": {"min": [0.175, -0.60, -0.50], "max": [1.175, -0.50, -0.40]}},
+                {"on": "Body", "box": {"min": [0.175, 0.50, -0.50], "max": [1.175, 0.60, -0.40]}},
+                {"on": "Body", "box": {"min": [1.075, -0.60, -0.50], "max": [1.175, 0.60, -0.40]}}]
+    },
+
+    "CoreS": {
+      "family": "core", "set": "Cores", "budget": 6000, "size": [0.07, 0.12, 0.16], "arrow": true,
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.07, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.06, -0.08], "max": [0.07, 0.06, 0.08]}}]
+    },
+    "CoreM": {
+      "family": "core", "set": "Cores", "budget": 6000, "size": [0.14, 0.28, 0.36], "arrow": true,
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.14, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.14, -0.18], "max": [0.14, 0.14, 0.18]}}]
+    },
+    "BatteryS": {
+      "family": "battery", "set": "Batteries", "budget": 6000, "size": [0.08, 0.14, 0.2],
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.08, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.07, -0.1], "max": [0.08, 0.07, 0.1]}}]
+    },
+    "BatteryM": {
+      "family": "battery", "set": "Batteries", "budget": 6000, "size": [0.16, 0.3, 0.4],
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.16, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.15, -0.2], "max": [0.16, 0.15, 0.2]}}]
+    },
+    "BatteryL": {
+      "family": "battery", "set": "Batteries", "budget": 6000, "size": [0.24, 0.45, 0.6],
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.24, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.225, -0.3], "max": [0.24, 0.225, 0.3]}}]
+    },
+
+    "Mast": {
+      "family": "mast", "set": "Mast", "budget": 10000, "height": 1.05,
+      "subparts": [{"name": "Base", "pivot": [0, 0, 0]}, {"name": "Head", "pivot": [0.93, 0, 0], "turns": "X"}],
+      "connectors": {"Bottom": {"at": [0, 0, 0], "faces": "-X"}},
+      "hulls": [{"on": "Base", "cylinder": {"axis": "X", "radius": 0.07, "from": 0, "to": 0.90}}]
+    }
+  }
+}

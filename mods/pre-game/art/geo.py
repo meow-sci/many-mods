@@ -1,0 +1,258 @@
+"""Mesh kit for the rover parts: closed solids built in part space, stored in Blender space.
+
+Part space is the contract (+X up, +Y outboard, +Z forward). Blender keeps +Z up, so a part point (x, y, z) is stored at
+Blender (y, z, x): the model stands upright in Blender, and export.py turns it back with TO_PART. A Shape is built around
+its sub-part's pivot: every point given in part space, stored relative to the pivot.
+
+Every primitive is a closed shell (the game culls back faces and check.py refuses open edges); shells may overlap.
+"""
+import math
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+TO_PART = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+AXES = {'X': Vector((1, 0, 0)), 'Y': Vector((0, 1, 0)), 'Z': Vector((0, 0, 1))}
+
+
+def P(p):
+    """Part point to Blender point."""
+    return Vector((p[1], p[2], p[0]))
+
+
+def V(*a):
+    return Vector(a)
+
+
+def basis(d, hint=None):
+    """Two unit vectors square to d (part space)."""
+    d = Vector(d).normalized()
+    a = Vector(hint) if hint is not None else (V(1, 0, 0) if abs(d.x) < .9 else V(0, 0, 1))
+    u = a.cross(d)
+    if u.length < 1e-9:
+        u = V(0, 1, 0).cross(d)
+    u.normalize()
+    return u, d.cross(u)
+
+
+class Shape:
+    def __init__(self, pivot=(0, 0, 0)):
+        self.bm = bmesh.new()
+        self.pivot = Vector(pivot)
+
+    def vert(self, p):
+        return self.bm.verts.new(P(Vector(p) - self.pivot))
+
+    def face(self, vs):
+        return self.bm.faces.new(vs)
+
+    # -- rings and bands ----------------------------------------------------------------------------------------------
+    def rings(self, loops, close_u=True, cap0=True, cap1=True, close_v=False):
+        """Faces between consecutive point loops (lists of part points of equal length). close_v joins the last loop to
+        the first (a torus); otherwise the end loops are capped with n-gons."""
+        vs = [[self.vert(p) for p in loop] for loop in loops]
+        n = len(vs[0])
+        pairs = list(zip(vs, vs[1:])) + ([(vs[-1], vs[0])] if close_v else [])
+        for a, b in pairs:
+            for i in range(n if close_u else n - 1):
+                j = (i + 1) % n
+                self.face((a[i], a[j], b[j], b[i]))
+        if not close_v:
+            if cap0:
+                self.face(list(reversed(vs[0])))
+            if cap1:
+                self.face(vs[-1])
+        return vs
+
+    # -- primitives (part space) --------------------------------------------------------------------------------------
+    def revolve(self, loop, centre, axis, n=32, phase=0.0, a0=None, a1=None):
+        """Closed solid of revolution of a closed 2D loop of (radius, along-axis) points, all radius > 0.
+        With a0/a1 (radians) only that sector, capped at both ends."""
+        c, d = Vector(centre), AXES[axis] if isinstance(axis, str) else Vector(axis).normalized()
+        u, w = basis(d)
+        full = a0 is None
+        steps = n if full else n + 1
+        angles = [phase + math.tau * i / n for i in range(n)] if full else \
+            [a0 + (a1 - a0) * i / n for i in range(steps)]
+        loops = [[c + d * t + (u * math.cos(a) + w * math.sin(a)) * r for r, t in loop] for a in angles]
+        return self.rings(loops, close_u=True, close_v=full, cap0=not full, cap1=not full)
+
+    def lathe(self, profile, centre, axis, n=32, phase=0.0):
+        """Closed solid of revolution of an open profile (radius, along) whose ends lie on the axis (radius 0)."""
+        c, d = Vector(centre), AXES[axis] if isinstance(axis, str) else Vector(axis).normalized()
+        u, w = basis(d)
+        inner = profile[1:-1]
+        loops = [[c + d * t + (u * math.cos(phase + math.tau * i / n) + w * math.sin(phase + math.tau * i / n)) * r
+                  for i in range(n)] for r, t in inner]
+        vs = [[self.vert(p) for p in loop] for loop in loops]
+        a, b = self.vert(c + d * profile[0][1]), self.vert(c + d * profile[-1][1])
+        for i in range(n):
+            j = (i + 1) % n
+            self.face((vs[0][j], vs[0][i], a))
+            self.face((vs[-1][i], vs[-1][j], b))
+        for x, y in zip(vs, vs[1:]):
+            for i in range(n):
+                j = (i + 1) % n
+                self.face((x[i], x[j], y[j], y[i]))
+
+    def cylinder(self, p0, p1, r, n=24, r1=None, phase=0.0):
+        p0, p1 = Vector(p0), Vector(p1)
+        d = p1 - p0
+        u, w = basis(d)
+        loops = [[p + (u * math.cos(phase + math.tau * i / n) + w * math.sin(phase + math.tau * i / n)) * rr
+                  for i in range(n)] for p, rr in ((p0, r), (p1, r if r1 is None else r1))]
+        return self.rings(loops)
+
+    def tube(self, p0, p1, r_out, r_in, n=24):
+        """Hollow cylinder (closed annular solid)."""
+        p0, p1 = Vector(p0), Vector(p1)
+        L = (p1 - p0).length
+        self.revolve([(r_in, 0), (r_out, 0), (r_out, L), (r_in, L)], p0, p1 - p0, n)
+
+    def box(self, lo, hi):
+        lo, hi = Vector(lo), Vector(hi)
+        c, h = (lo + hi) / 2, (hi - lo) / 2
+        self.obox(c, V(h.x, 0, 0), V(0, h.y, 0), V(0, 0, h.z))
+
+    def obox(self, c, ex, ey, ez):
+        """Box from centre and three half-axis vectors (right-handed)."""
+        c, ex, ey, ez = Vector(c), Vector(ex), Vector(ey), Vector(ez)
+        if ex.cross(ey).dot(ez) < 0:
+            ez = -ez
+        loops = [[c + s * ex - ey - ez, c + s * ex + ey - ez, c + s * ex + ey + ez, c + s * ex - ey + ez] for s in (-1, 1)]
+        self.rings(loops)
+
+    def beam(self, p0, p1, w, h, up=(1, 0, 0)):
+        """Rectangular bar from p0 to p1, h along 'up' (as far as it is square to the bar), w across."""
+        p0, p1 = Vector(p0), Vector(p1)
+        d = (p1 - p0)
+        side = d.cross(Vector(up))
+        if side.length < 1e-9:
+            side = d.cross(V(0, 0, 1) if abs(d.normalized().z) < .9 else V(0, 1, 0))
+        side.normalize()
+        upv = side.cross(d).normalized()
+        self.obox((p0 + p1) / 2, d / 2, side * w / 2, upv * h / 2)
+
+    def sweep(self, path, profile, up, cap=True, closed=False):
+        """A 2D profile [(s, n)] carried along a path of part points; 's' runs along side = tangent x up, 'n' along up.
+        'up' is one vector or one per path point. closed joins the path into a ring."""
+        m = len(path)
+        ups = up if isinstance(up, list) else [up] * m
+        loops = []
+        for i, p in enumerate(path):
+            p = Vector(p)
+            if closed:
+                t = Vector(path[(i + 1) % m]) - Vector(path[i - 1])
+            else:
+                t = Vector(path[min(i + 1, m - 1)]) - Vector(path[max(i - 1, 0)])
+            t.normalize()
+            side = t.cross(Vector(ups[i])).normalized()
+            nrm = side.cross(t).normalized()
+            loops.append([p + side * s + nrm * q for s, q in profile])
+        return self.rings(loops, close_v=closed, cap0=cap, cap1=cap)
+
+    def coil(self, p0, p1, radius, wire, turns, n_around=8, per_turn=24):
+        """Helical spring from p0 to p1 with flat ground ends (a closed swept tube)."""
+        p0, p1 = Vector(p0), Vector(p1)
+        d = p1 - p0
+        u, w = basis(d)
+        steps = int(turns * per_turn)
+        path = [p0 + d * (i / steps) + (u * math.cos(math.tau * turns * i / steps) +
+                                        w * math.sin(math.tau * turns * i / steps)) * radius for i in range(steps + 1)]
+        prof = [(wire * math.cos(math.tau * k / n_around), wire * math.sin(math.tau * k / n_around)) for k in range(n_around)]
+        ups = [(path[i] - (p0 + d * (i / steps))).normalized() for i in range(steps + 1)]
+        self.sweep(path, prof, ups)
+
+    def bolt_ring(self, centre, axis, radius, count, head_r, head_h, n=6, phase=0.0):
+        """Hex bolt heads standing on a face, axis pointing out of it."""
+        c, d = Vector(centre), Vector(axis).normalized()
+        u, w = basis(d)
+        for i in range(count):
+            a = phase + math.tau * i / count
+            p = c + (u * math.cos(a) + w * math.sin(a)) * radius
+            self.cylinder(p - d * head_h * .3, p + d * head_h, head_r, n)
+
+    # -- finishing ----------------------------------------------------------------------------------------------------
+    def mirror_y(self):
+        """Part Y to -Y (Blender X): the left-hand twin. Mirroring turns faces inside out, so they are reversed."""
+        bmesh.ops.scale(self.bm, vec=(-1, 1, 1), verts=self.bm.verts[:])
+        bmesh.ops.reverse_faces(self.bm, faces=self.bm.faces[:])
+
+    def finish(self, smooth_angle=None, uv='box'):
+        bm = self.bm
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        if smooth_angle is not None:
+            smooth_by_angle(bm, smooth_angle)
+        if uv == 'box' and not bm.loops.layers.uv:
+            box_uv(bm)
+        return bm
+
+
+def smooth_by_angle(bm, degrees):
+    limit = math.radians(degrees)
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:
+        e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > limit)
+
+
+def box_uv(bm, margin=.02):
+    """Planar projection along each face's main axis, fitted into 0..1 (for flat block-out textures)."""
+    uv = bm.loops.layers.uv.new('UVMap')
+    lo = Vector([min(v.co[i] for v in bm.verts) for i in range(3)]) if bm.verts else Vector()
+    hi = Vector([max(v.co[i] for v in bm.verts) for i in range(3)]) if bm.verts else Vector((1, 1, 1))
+    size = max(max(hi - lo), 1e-6)
+    for f in bm.faces:
+        k = max(range(3), key=lambda i: abs(f.normal[i]))
+        a, b = [(1, 2), (0, 2), (0, 1)][k]
+        for loop in f.loops:
+            co = (loop.vert.co - lo) / size
+            loop[uv].uv = (margin + co[a] * (1 - 2 * margin), margin + co[b] * (1 - 2 * margin))
+
+
+def tris(bm):
+    return sum(len(f.verts) - 2 for f in bm.faces)
+
+
+# -- scene helpers --------------------------------------------------------------------------------------------------------
+def collection(name, parent=None):
+    c = bpy.data.collections.get(name) or bpy.data.collections.new(name)
+    if c.name not in (parent or bpy.context.scene.collection).children:
+        (parent or bpy.context.scene.collection).children.link(c)
+    return c
+
+
+def material(name, colour=(.5, .5, .5), rough=.5, metal=0.):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = m.node_tree.nodes.get('Principled BSDF')
+    if b:
+        b.inputs['Base Color'].default_value = (*colour, 1)
+        b.inputs['Roughness'].default_value = rough
+        b.inputs['Metallic'].default_value = metal
+    return m
+
+
+def to_object(name, bm, pivot, coll, mat=None):
+    """A mesh object with origin at the pivot (part space), mesh and object both named 'name'."""
+    old = bpy.data.objects.get(name)
+    if old:
+        bpy.data.objects.remove(old)
+    mesh = bpy.data.meshes.get(name)
+    if mesh:
+        bpy.data.meshes.remove(mesh)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    if mat:
+        mesh.materials.append(mat)
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = P(pivot)
+    coll.objects.link(obj)
+    return obj
+
+
+def srgb_to_linear(hexcode):
+    c = [int(hexcode[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c)
