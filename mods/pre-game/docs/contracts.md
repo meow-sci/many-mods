@@ -73,4 +73,7 @@ public interface IClockHold : IDisposable
 }
 ```
 
+`MaximumPace` must be above 0: zero, a negative value or NaN throws. Values below 0.1 game seconds per real second are
+raised to 0.1, so no system can freeze the clock.
+
 `IClockPace` is owned by the entry project: several systems may need it, and the lowest pace wins.

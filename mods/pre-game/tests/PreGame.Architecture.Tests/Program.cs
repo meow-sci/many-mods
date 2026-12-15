@@ -11,11 +11,13 @@ internal static class Program
         (nameof(ProjectRules.Contracts_reference_no_project), ProjectRules.Contracts_reference_no_project),
         (nameof(ProjectRules.Physics_references_nothing_of_ours_or_the_game), ProjectRules.Physics_references_nothing_of_ours_or_the_game),
         (nameof(ProjectRules.No_system_references_another_system), ProjectRules.No_system_references_another_system),
+        (nameof(IsolationExamples.Isolation_rule_catches_every_bad_example), IsolationExamples.Isolation_rule_catches_every_bad_example),
         (nameof(ProjectRules.Every_system_has_an_exit_page), ProjectRules.Every_system_has_an_exit_page),
         (nameof(HostTests.Host_rolls_back_a_system_that_throws_and_starts_the_rest), HostTests.Host_rolls_back_a_system_that_throws_and_starts_the_rest),
         (nameof(ClockPaceTests.Lowest_pace_wins_and_disposing_restores_the_next), ClockPaceTests.Lowest_pace_wins_and_disposing_restores_the_next),
         (nameof(ClockPaceTests.No_hold_means_no_limit), ClockPaceTests.No_hold_means_no_limit),
         (nameof(ClockPaceTests.Infinite_pace_is_no_hold), ClockPaceTests.Infinite_pace_is_no_hold),
+        (nameof(ClockPaceTests.Tiny_pace_is_raised_to_the_floor_and_zero_is_refused), ClockPaceTests.Tiny_pace_is_raised_to_the_floor_and_zero_is_refused),
         (nameof(RegistryTests.Find_returns_null_after_withdraw), RegistryTests.Find_returns_null_after_withdraw),
     ];
 

@@ -22,17 +22,21 @@ internal static class ClockPacer
     private static ClockPace? _pace;
     private static long _lastTicks;
     private static double _windowReal, _windowGame, _lastGameSeconds = double.NaN;
+    private static bool _measuring;
 
     public static bool IsApplied => _target != null;
 
     /// <summary>The first failure, kept for the harness; the clock is then left free.</summary>
     public static string? Error { get; private set; }
 
-    /// <summary>Game seconds per real second over the last half second, for the harness and the window.</summary>
+    /// <summary>Game seconds per real second over the last half second, for the harness; NaN until <see cref="MeasurePace"/>.</summary>
     public static double MeasuredPace { get; private set; } = double.NaN;
 
     /// <summary>The limit set for the step after the last frame, in game seconds; infinity when free.</summary>
     public static double LastLimit { get; private set; } = double.PositiveInfinity;
+
+    /// <summary>Starts measuring the pace: diagnosis only, so shipped frames skip it until a test asks.</summary>
+    public static void MeasurePace() => _measuring = true;
 
     public static void Apply(Harmony harmony, ClockPace pace)
     {
@@ -50,6 +54,10 @@ internal static class ClockPacer
         if (_target != null) harmony.Unpatch(_target, AccessTools.Method(typeof(ClockPacer), nameof(AfterVehicleSolvers)));
         _target = null;
         _pace = null;
+        _measuring = false;
+        MeasuredPace = double.NaN;
+        _windowReal = _windowGame = 0;
+        _lastGameSeconds = double.NaN;
         LastLimit = double.PositiveInfinity;
     }
 
@@ -68,7 +76,7 @@ internal static class ClockPacer
                 _lastGameSeconds = double.NaN;
                 return;
             }
-            Measure(real, Universe.GetElapsedSeconds());
+            if (_measuring) Measure(real, Universe.GetElapsedSeconds());
             double limit = _pace.LimitStep(Math.Clamp(real, MinFrame, MaxFrame));
             LastLimit = limit;
             if (double.IsFinite(limit) && limit > 0) Universe.LimitNextStep(Universe.GetElapsedTime() + limit);

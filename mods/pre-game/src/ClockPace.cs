@@ -10,6 +10,9 @@ namespace MeowSci.PreGame;
 /// </summary>
 public sealed class ClockPace : IClockPace
 {
+    /// <summary>The slowest pace a hold can ask for; lower values are raised to it so that no system can freeze the clock.</summary>
+    public const double MinimumPace = 0.1;
+
     private readonly List<PaceHold> _holds = [];
 
     public double? Current => Lowest()?.MaximumPace;
@@ -53,7 +56,7 @@ public sealed class ClockPace : IClockPace
             {
                 // Zero would stop the clock, which no simulation may do (AGENTS.md article 7).
                 if (!(value > 0)) throw new ArgumentOutOfRangeException(nameof(value), value, "a pace is more than zero");
-                if (!_disposed) _pace = value;
+                if (!_disposed) _pace = Math.Max(value, MinimumPace);
             }
         }
 

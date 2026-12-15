@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection.Metadata;
-using System.Reflection.PortableExecutable;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -12,8 +10,6 @@ namespace MeowSci.PreGame.Architecture.Tests;
 /// <summary>Rules read from the project files, sources and built assemblies of mods/pre-game.</summary>
 internal static class ProjectRules
 {
-    // Folders at the mod root that hold no system: everything else with a project in it is one.
-    private static readonly string[] NotSystems = ["src", "contracts", "tests", "tools", "docs", "art", "assets", "bin", "obj"];
     private static readonly string[] ExitHeadings = ["What the game lacks", "Signs that the game has its own", "Handing over"];
 
     private static readonly Lazy<string> Root = new(FindModRoot);
@@ -36,25 +32,17 @@ internal static class ProjectRules
 
     public static void No_system_references_another_system()
     {
-        string contracts = Path.Combine(Root.Value, "contracts") + Path.DirectorySeparatorChar;
-        var systems = SystemFolders().ToArray();
-        Check.That(systems.Length > 0, "no system folder found: the scan is broken");
-        foreach (string system in systems)
-        {
-            string inside = system + Path.DirectorySeparatorChar;
-            foreach (string project in Directory.EnumerateFiles(system, "*.csproj", SearchOption.AllDirectories).Where(NotBuildOutput))
-            foreach (string reference in ProjectReferences(project))
-                Check.That(reference.StartsWith(inside, StringComparison.OrdinalIgnoreCase)
-                        || reference.StartsWith(contracts, StringComparison.OrdinalIgnoreCase),
-                    $"{Relative(project)} references {Relative(reference)}: systems meet only through contracts");
-        }
+        Check.That(SystemIsolation.SystemFolders(Root.Value).Any(), "no system folder found: the scan is broken");
+        var problems = SystemIsolation.ProjectProblems(Root.Value);
+        problems.AddRange(SystemIsolation.AssemblyProblems(Root.Value, HostFolder()));
+        Check.That(problems.Count == 0, string.Join("; ", problems));
     }
 
     public static void Every_system_has_an_exit_page()
     {
         var declaration = new Regex(@"\bclass\s+\w+[^{;]*:[^{;]*\bISystem\b");
         var ids = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (string system in SystemFolders())
+        foreach (string system in SystemIsolation.SystemFolders(Root.Value))
         foreach (string source in Directory.EnumerateFiles(system, "*.cs", SearchOption.AllDirectories).Where(NotBuildOutput))
             if (declaration.IsMatch(File.ReadAllText(source)))
                 ids.Add(Path.GetFileName(system));
@@ -94,31 +82,8 @@ internal static class ProjectRules
 
     private static void OnlyBaseLibrary(string dll)
     {
-        using var stream = File.OpenRead(dll);
-        using var pe = new PEReader(stream);
-        var metadata = pe.GetMetadataReader();
-        foreach (var handle in metadata.AssemblyReferences)
-        {
-            string name = metadata.GetString(metadata.GetAssemblyReference(handle).Name);
-            bool baseLibrary = name is "netstandard" or "mscorlib" or "System" || name.StartsWith("System.", StringComparison.Ordinal)
-                || name.StartsWith("Microsoft.Win32.", StringComparison.Ordinal);
-            Check.That(baseLibrary, $"{Relative(dll)} references {name}");
-        }
-    }
-
-    private static IEnumerable<string> SystemFolders() =>
-        Directory.EnumerateDirectories(Root.Value)
-            .Where(d => !NotSystems.Contains(Path.GetFileName(d), StringComparer.OrdinalIgnoreCase))
-            .Where(d => Directory.EnumerateFiles(d, "*.csproj", SearchOption.AllDirectories).Any(NotBuildOutput))
-            .Select(Path.GetFullPath);
-
-    private static IEnumerable<string> ProjectReferences(string project)
-    {
-        string folder = Path.GetDirectoryName(project)!;
-        return XDocument.Load(project).Root!.Descendants("ProjectReference")
-            .Select(r => r.Attribute("Include")?.Value)
-            .Where(v => !string.IsNullOrEmpty(v))
-            .Select(v => Path.GetFullPath(Path.Combine(folder, v!.Replace('\\', Path.DirectorySeparatorChar))));
+        foreach (string name in SystemIsolation.References(dll))
+            Check.That(SystemIsolation.IsBaseLibrary(name), $"{Relative(dll)} references {name}");
     }
 
     private static bool NotBuildOutput(string path)
@@ -128,6 +93,14 @@ internal static class ProjectRules
     }
 
     private static string Relative(string path) => Path.GetRelativePath(Root.Value, path).Replace('\\', '/');
+
+    /// <summary>The game DLLs compiled against (KSA_DLL_DIR or the checkout beside the repository), when present.</summary>
+    private static string? HostFolder()
+    {
+        string? folder = Environment.GetEnvironmentVariable("KSA_DLL_DIR");
+        folder ??= Path.GetFullPath(Path.Combine(Root.Value, "..", "..", "..", "ksa-game-assemblies", "current", "dll"));
+        return Directory.Exists(folder) ? folder : null;
+    }
 
     private static string FindModRoot()
     {

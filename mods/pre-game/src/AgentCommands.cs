@@ -16,16 +16,18 @@ internal static class AgentCommands
 
     [AgentCommand("pregame.state",
         Summary = "pre-game's startup: each system's state and problem (systems.<id>), the clock pace patch, the pace held "
-            + "now and why, the chosen time compression and the measured pace (game seconds per real second, last half second).")]
+            + "now and why, the chosen time compression and the measured pace (game seconds per real second, last half second; measured only from "
+            + "the first call of a pregame command on, so it is null in the first reply).")]
     internal static string State()
     {
+        ClockPacer.MeasurePace();
         var systems = new JsonObject();
         var problems = new JsonObject();
-        if (Mod.Host != null)
-            foreach (ISystem system in Mod.Host.Systems)
+        if (Mod.Host is { } host)
+            foreach (ISystem system in host.Systems)
             {
-                systems[system.Id] = system.State.ToString();
-                problems[system.Id] = system.Problem;
+                systems[system.Id] = host.StateOf(system).ToString();
+                problems[system.Id] = host.ProblemOf(system);
             }
         return new JsonObject
         {
@@ -47,6 +49,13 @@ internal static class AgentCommands
         }.ToJsonString();
     }
 
+    /// <summary>Lets go of the harness's hold; called on unload so a test hold never outlives the mod.</summary>
+    internal static void Reset()
+    {
+        _testHold?.Dispose();
+        _testHold = null;
+    }
+
     [AgentCommand("pregame.clock",
         Summary = "Holds the clock at a pace as a system would, or lets it go: tests that the chosen time compression stays "
             + "and only the pace drops.",
@@ -62,8 +71,7 @@ internal static class AgentCommands
         }
         else
         {
-            _testHold?.Dispose();
-            _testHold = null;
+            Reset();
         }
         return State();
     }

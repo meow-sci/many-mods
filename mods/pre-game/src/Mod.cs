@@ -62,6 +62,7 @@ public sealed class Mod
     [StarMapUnload]
     public void Unload()
     {
+        AgentCommands.Reset();
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)

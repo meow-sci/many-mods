@@ -33,7 +33,8 @@ them for as long as it must. Each is a **system** that can be taken out again (c
 # Startup
 
 `Mod` (StarMap entry) creates a `SystemHost`, registers each system and starts them one by one. A system that fails to
-start is rolled back, logged and left `Unavailable`; the others continue.
+start is rolled back, logged and reported `Unavailable` with a one-line problem by the host (`StateOf`, `ProblemOf`),
+whatever the system says itself; the others continue.
 
 Before the systems it makes the `ContractRegistry` and the `ClockPace` (offered as `IClockPace`) and installs `ClockPacer`,
 one postfix on `Universe.ApplyVehicleSolvers` that ends the next step early only while someone holds the clock

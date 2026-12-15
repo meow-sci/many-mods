@@ -48,4 +48,21 @@ internal static class ClockPaceTests
         hold.MaximumPace = double.PositiveInfinity;
         Check.Equal<double?>(null, pace.Current, "pace once it lets go again");
     }
+
+    public static void Tiny_pace_is_raised_to_the_floor_and_zero_is_refused()
+    {
+        var pace = new ClockPace();
+        using var hold = pace.Hold("tiny");
+        hold.MaximumPace = 0.001;
+        Check.Equal<double?>(ClockPace.MinimumPace, pace.Current, "a pace below the floor");
+        Check.Equal(0.1, ClockPace.MinimumPace, "the documented floor");
+        foreach (double bad in new[] { 0.0, -1.0, double.NaN })
+        {
+            bool refused = false;
+            try { hold.MaximumPace = bad; }
+            catch (System.ArgumentOutOfRangeException) { refused = true; }
+            Check.That(refused, $"a pace of {bad} is refused");
+        }
+        Check.Equal<double?>(ClockPace.MinimumPace, pace.Current, "a refused pace changes nothing");
+    }
 }
