@@ -186,7 +186,7 @@
       "hulls": [{"on": "Body", "box": {"min": [-0.10, -0.23, -0.35], "max": [0.10, 0.23, 0.35]}}]
     },
     "ChassisM": {
-      "family": "chassis", "set": "ChassisM", "budget": 30000, "size": [0.42, 1.10, 1.80],
+      "family": "chassis", "model": "chassis", "set": "ChassisM", "budget": 30000, "size": [0.42, 1.10, 1.80],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Top": {"at": [0.21, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.21, 0, 0], "faces": "-X"},
                      "Front": {"at": [0, 0, 0.90], "faces": "+Z"}, "Rear": {"at": [0, 0, -0.90], "faces": "-Z"}},

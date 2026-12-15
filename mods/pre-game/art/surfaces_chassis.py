@@ -9,6 +9,9 @@ def S(**kw):
 BOLT = dict(base='#a6a8ab', alt='#9a9c9f', metal=1., rough=.32, finish='cast', bare='#cfd1d3', edge=.5, dust=.5,
             corner_d=.004)
 
+WHITE = dict(base='#e3e1db', alt='#cdc9bf', metal=0., rough=.55, rough_var=.09, finish='paint', edge=.5, chips=.3,
+             dust=.55, up_dust=.3, film=.06, streaks=.55, low_dust=.45, low_z=(-.21, -.08))
+
 SURFACES = {
     # ChassisS: gold blanket, carbon deck, bare inserts.
     'ChassisS_Foil': S(base='#d6ad55', alt='#a87a2c', metal=1., rough=.14, rough_var=.12, finish='foil', bare='#e2cd88',
@@ -34,4 +37,32 @@ SURFACES = {
                            streaks=.25),
     'ChassisS_Connector': S(base='#5b583c', alt='#66623f', metal=.75, rough=.45, finish='cast', bare='#a7a9ab', edge=.6,
                             dust=.45),
+
+    # ChassisM: white thermal paint over aluminium panels, bare machined pads, amber harnesses.
+    'ChassisM_Panel': S(**WHITE),
+    'ChassisM_Splice': S(**dict(WHITE, edge=.6, chips=.3)),
+    'ChassisM_Angle': S(**dict(WHITE, base='#dcdad3', edge=.7, chips=.35)),
+    'ChassisM_Deck': S(**dict(WHITE, base='#d7d6d1', alt='#cfcdc6', rough=.6, streaks=0., up_dust=.3, film=.05)),
+    'ChassisM_Insert': S(base='#c3c5c8', alt='#b9bbbe', metal=1., rough=.28, finish='brushed', edge=.2, dust=.45),
+    'ChassisM_Hole': S(base='#151617', alt='#1b1c1d', metal=.6, rough=.6, finish='cast', edge=.0, dust=.6),
+    'ChassisM_Pad': S(base='#b6b8bb', alt='#aaacaf', metal=1., rough=.3, finish='brushed', brush=0, edge=.35, dust=.45,
+                      up_dust=.3),
+    'ChassisM_Bolt': S(**BOLT),
+    'ChassisM_Rivet': S(**dict(WHITE, edge=.8, corner_d=.003, streaks=0.)),
+    'ChassisM_Harness': S(base='#c08a3a', alt='#a8742c', metal=.35, rough=.38, finish='foil', crinkle=.6, edge=.0,
+                          dust=.45, up_dust=.35),
+    'ChassisM_Clamp': S(base='#6d6f72', alt='#76787b', metal=.8, rough=.4, finish='cast', edge=.4, dust=.5),
+    'ChassisM_Connector': S(base='#5b583c', alt='#66623f', metal=.75, rough=.45, finish='cast', bare='#a7a9ab', edge=.6,
+                            dust=.45),
+    'ChassisM_Handle': S(base='#b4b6b9', alt='#a7a9ac', metal=1., rough=.3, finish='brushed', brush=1, edge=.35, dust=.35),
+    'ChassisM_Frame': S(base='#9a9c9f', alt='#8f9194', metal=1., rough=.4, finish='anodised', brush=1, edge=.45, dust=.5),
+    'ChassisM_Louvre': S(base='#3a3c3f', alt='#34363a', metal=.6, rough=.45, finish='anodised', brush=1, edge=.5,
+                         dust=.6, up_dust=.6),
+    'ChassisM_Belly': S(base='#a9abae', alt='#9fa1a4', metal=1., rough=.42, finish='brushed', brush=1, edge=.3, dust=.6,
+                        streaks=.3),
+    'ChassisM_Diff': S(base='#2f3135', alt='#383a3e', metal=.4, rough=.45, finish='anodised', brush=1, bare='#b9bbbe',
+                       edge=.5, chips=.2, dust=.45, up_dust=.4),
+    'ChassisM_Radiator': S(base='#eeece6', alt='#e4e1da', metal=0., rough=.35, finish='paint', edge=.25, dust=.4,
+                           streaks=.3),
+    'ChassisM_Pipe': S(base='#b8babd', alt='#aeb0b3', metal=1., rough=.25, finish='brushed', brush=1, edge=.2, dust=.4),
 }

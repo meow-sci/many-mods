@@ -41,6 +41,7 @@ class Painter:
 
     def __init__(self, shape, slots):
         self.s, self.slots = shape, slots
+        self.done = set()                  # faces an inner scope already painted
 
     def __call__(self, slot):
         painter = self
@@ -52,8 +53,10 @@ class Painter:
 
             def __exit__(self, *exc):
                 painter.s.bm.faces.ensure_lookup_table()
-                for f in painter.s.bm.faces[self.f0:]:
-                    f.material_index = painter.slots.index[slot]
+                for i in range(self.f0, len(painter.s.bm.faces)):
+                    if i not in painter.done:
+                        painter.s.bm.faces[i].material_index = painter.slots.index[slot]
+                        painter.done.add(i)
         return Scope()
 
 
