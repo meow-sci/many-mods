@@ -18,8 +18,9 @@ public static class TreadContact
     private const float ShearLimit = 10f;          // |B| at most 10 K
     private const float RollSideLength = 0.25f;    // RollSide turns over in a quarter of the contact length
     private const float MinContactShare = 0.05f;   // of the radius, so relaxation never divides by a zero contact
-    private const float DigRate = 0.01f, DigSlip = 0.2f, DigPressure = 20_000f, DigLimit = 0.3f, DigForget = 1e-5f;
-    private const float PitWallSpeed = 0.05f;      // m/s over which the dug pit turns from symmetric to one wall ahead
+    private const float DigRate = 0.01f, DigSlip = 0.2f, DigPressure = 20_000f, DigLimit = 0.3f;
+    private const float TopBlend = 0.002f;         // m over which the trailing side turns from the rut's top to its own
+    private const float PitRadius = 1f;            // of the wheel radius: the pit's rim around its deepest point
 
     // Tables as constant data (no static constructor), so optimised code reads them without class-init checks.
     private static ReadOnlySpan<float> NodeCos =>   // cos and sin of -78, -65, ... 78 degrees
@@ -60,6 +61,7 @@ public static class TreadContact
     [InlineArray(Slices)] private struct PointsOfSlices { private Vector2 _e; }
     [InlineArray(Slices)] private struct BoolsOfSlices { private bool _e; }
     [InlineArray(Angles)] private struct BoolsOfAngles { private bool _e; }
+    [InlineArray(Slices * Angles)] private struct BoolsOfNodes { private bool _e; }
     [InlineArray(8)] private struct Cuts { private float _e; }
 
     /// <summary>Scratch of one call, on the stack.</summary>
@@ -73,6 +75,7 @@ public static class TreadContact
         public FloatsOfSlices Memory;
         public PointsOfSlices ExitMap;
         public BoolsOfSlices CanPress;
+        public BoolsOfNodes Sampled;
     }
 
     /// <summary>Where one slice touches: wet parts per interval, edges and deepest point as fractional node index.</summary>
@@ -106,7 +109,7 @@ public static class TreadContact
     /// <summary>Running sums of pass 2. Torques are kept as weighted direction sums and crossed once at the end.</summary>
     private struct Sums
     {
-        public Vector3 Normal, Shear, CentreSum, PressureMoment, ShearMomentDir, ShearMomentTangent, StiffX, StiffY, StiffZ;
+        public Vector3 Normal, Shear, GainTangent, CentreSum, PressureMoment, ShearMomentDir, ShearMomentTangent, StiffX, StiffY, StiffZ;
         public float PressureArea, WetArea, Mobilised, MobilisedPerShear, ShearGain, ShearAxleMoment;
     }
 
@@ -136,7 +139,7 @@ public static class TreadContact
         if (!(downLength > 1e-3f))
         {
             // Axle along the normal: the wheel lies on its side and its tread cannot reach the soil.
-            NoContact(ref state, hubVelocity, groundNormal, radius, dt, hub, ref result);
+            NoContact(ref state, ground, wheel, groundNormal, dt, hub, ref result);
             return;
         }
         down /= downLength;
@@ -144,8 +147,11 @@ public static class TreadContact
 
         float sigma = state.RollSide;
         float dig = state.Dig;
-        float wallSide = dig > 0 ? MathF.Tanh(Vector3.Dot(hubVelocity, fan.Forward) / PitWallSpeed) : 0;
-        float highest = ground.HighestNear(hub, radius);
+        // The pit lies in the ground, in grid units here: q = (distance / pit radius)^2.
+        var pit = new Pit(dig, (state.PitCentre - ground.MapOrigin) / ground.Spacing,
+            ground.Spacing * ground.Spacing / (PitRadius * PitRadius * radius * radius), 1 / ground.Spacing);
+        // The side slices reach 0.36 of the width out along the axle.
+        float highest = ground.HighestNear(hub, radius + SliceOffset[2] * wheel.Width);
 
         // Fixed buffers rather than stackalloc: a method with stackalloc is compiled once without profile-guided
         // inlining, which made this step several times slower.
@@ -165,6 +171,7 @@ public static class TreadContact
         Span<float> wetEnd = buffers.WetEnd;
         Span<float> bulge = buffers.Bulge;
         Span<SliceContact> slices = buffers.Slices;
+        Span<bool> sampled = buffers.Sampled;
         float contactLength = 0, deepestOverall = 0;
         bool touching = false;
         for (int s = 0; s < Slices; s++)
@@ -173,8 +180,9 @@ public static class TreadContact
             Vector3 slicePoint = hub + SliceOffset[s] * wheel.Width * axle;
             Span<float> sliceOverlap = overlap.Slice(s * Angles, Angles);
             Span<Vector3> sliceNormals = normals.Slice(s * Angles, Angles);
-            SampleSlice(ground, gridDirs, slicePoint, r, highest, dig, wallSide, radius, sliceOverlap, sliceNormals);
-            slices[s] = FindWet(dirs, r, sliceOverlap, sliceNormals, wetStart.Slice(s * Intervals, Intervals),
+            Span<bool> sliceSampled = sampled.Slice(s * Angles, Angles);
+            SampleSlice(ground, gridDirs, slicePoint, r, highest, in pit, sliceOverlap, sliceNormals, sliceSampled);
+            slices[s] = FindWet(dirs, r, sliceOverlap, sliceNormals, sliceSampled, wetStart.Slice(s * Intervals, Intervals),
                 wetEnd.Slice(s * Intervals, Intervals), bulge.Slice(s * Intervals, Intervals));
             if (slices[s].WetCount == 0) continue;
             touching = true;
@@ -184,11 +192,12 @@ public static class TreadContact
 
         if (!touching)
         {
-            NoContact(ref state, hubVelocity, groundNormal, radius, dt, hub, ref result);
+            NoContact(ref state, ground, wheel, groundNormal, dt, hub, ref result);
             return;
         }
 
-        // Soil pressed before by this rover: read where the slice enters new soil, never in the cell it leaves.
+        // Soil pressed before by this rover: read where the slice enters new soil, never from the cell it leaves; pressed
+        // where it leaves, once that is another cell than where it enters.
         Span<float> memory = buffers.Memory;
         Span<Vector2> exitMap = buffers.ExitMap;
         Span<bool> canPress = buffers.CanPress;
@@ -204,9 +213,8 @@ public static class TreadContact
             float exit = sigma > 0 ? slices[s].Low : slices[s].High;
             Vector2 entryMap = ground.MapPoint(slicePoint + r * DirAt(entry, in fan));
             exitMap[s] = ground.MapPoint(slicePoint + r * DirAt(exit, in fan));
-            if (RutField.SameCell(entryMap, exitMap[s])) continue;
-            memory[s] = ruts.Deepest(entryMap);
-            canPress[s] = true;
+            memory[s] = ruts.Blended(entryMap, exitMap[s]);
+            canPress[s] = !RutField.SameCell(entryMap, exitMap[s]);
         }
 
         // Slip of the tread over the ground under the hub, and the shear state's implicit step.
@@ -242,10 +250,11 @@ public static class TreadContact
         Vector3 torque = Vector3.Cross(sums.PressureMoment, axle)
             + sums.ShearAxleMoment * axle + sums.ShearMomentDir + sums.ShearMomentTangent;
         Vector3 shearForce = sums.Shear;
-        float shearGain = sums.ShearGain;
+        // Shear force per |B| at B's present direction, as a vector: its length is the secant G = |F_shear| / |B|.
+        Vector3 gain = rules.ShearAlong * sums.GainTangent + (rules.ShearAcross * sums.ShearGain) * axle;
         Vector3 centreArm = sums.PressureArea > 0 ? sums.CentreSum / sums.PressureArea : radius * down;
         float meanPressure = sums.WetArea > 0 ? sums.PressureArea / sums.WetArea : 0;
-        float sinkage = table.SoilShare(deepestOverall) + dig;
+        float sinkage = table.SoilShare(deepestOverall) + pit.DepthAt(ground.ToGrid(hub));
 
         // Grousers raise the shear limit along the tread by the soil wedges they cut.
         if (table.GrouserHeight > 0 && sums.WetArea > 0)
@@ -254,7 +263,7 @@ public static class TreadContact
             if (table.GrouserSpacing < 2 * table.GrouserHeight) count *= 0.6f;   // close grousers share their soil
             float h = table.GrouserHeight;
             float grouserLimit = count * wheel.Width * h * (table.PassiveFactor * gravity * h + table.CohesiveFactor);
-            shearGain += grouserLimit * (sums.MobilisedPerShear / sums.WetArea) * rules.ShearAlong * rules.ShearAlong;
+            gain += (grouserLimit * (sums.MobilisedPerShear / sums.WetArea) * rules.ShearAlong) * fan.Forward;
             if (rules.ShearSize > 0)
             {
                 Vector3 fG = -(grouserLimit * (sums.Mobilised / sums.WetArea) * rules.ShearAlong) * fan.Forward;
@@ -269,7 +278,7 @@ public static class TreadContact
             float bulldozeLimit = contactLength * sinkage * (table.PassiveFactor * gravity * sinkage + table.CohesiveFactor);
             float xa = MathF.Abs(shear.Y) * rules.InvShearLength;
             float mobilised = xa > 0 ? 1 - MathF.Exp(-xa) : 0;
-            shearGain += bulldozeLimit * MobilisedPerShear(xa, mobilised, rules.InvShearLength) * rules.ShearAcross * rules.ShearAcross;
+            gain += (bulldozeLimit * MobilisedPerShear(xa, mobilised, rules.InvShearLength) * rules.ShearAcross) * axle;
             if (xa > 0)
             {
                 Vector3 fB = -(bulldozeLimit * mobilised * MathF.Sign(shear.Y)) * axle;
@@ -290,7 +299,7 @@ public static class TreadContact
         result.Normal = n;
         result.NormalForce = normalSize;
         result.NormalStiffness = n.X * Vector3.Dot(sums.StiffX, n) + n.Y * Vector3.Dot(sums.StiffY, n) + n.Z * Vector3.Dot(sums.StiffZ, n);
-        result.ShearStiffness = shearGain;
+        result.ShearStiffness = gain.Length();
         result.ContactLength = contactLength;
         result.MeanPressure = meanPressure;
         result.Sinkage = sinkage;
@@ -301,14 +310,16 @@ public static class TreadContact
         {
             state.RollSide = Math.Clamp(sigma + vAlong * dt / (RollSideLength * relaxLength), -1, 1);
 
-            // Digging: slip beyond 20 % throws soil out from under the wheel; rolling on leaves the pit behind.
+            // Digging: slip beyond 20 % throws soil out from under the wheel. The pit stays where it was dug; a new one
+            // starts under the hub once the old one is out of reach. Deepening only lowers the ground, so it never
+            // lifts the wheel, and leaving the pit means climbing its wall.
             float groundSpeed = (hubVelocity - Vector3.Dot(hubVelocity, groundNormal) * groundNormal).Length();
             float excess = MathF.Max(0, slip.Length() - DigSlip * MathF.Max(rollingSpeed, groundSpeed));
-            dig += DigRate * excess * meanPressure / (meanPressure + DigPressure) * dt;
-            dig *= MathF.Exp(-groundSpeed * dt / radius);
-            // A fading pit shallower than a hundredth of a millimetre is gone, so it costs no work per element.
-            if (excess == 0 && dig < DigForget) dig = 0;
-            state.Dig = MathF.Min(dig, DigLimit * radius);
+            float deeper = DigRate * excess * meanPressure / (meanPressure + DigPressure) * dt;
+            ForgetPitOutOfReach(ref state, ground, wheel, hub);
+            if (deeper > 0 && state.Dig == 0) state.PitCentre = ground.MapPoint(hub);
+            state.Dig = MathF.Min(state.Dig + deeper, DigLimit * radius);
+            KeepFinite(ref state);
 
             if (ruts is not null && vAlong != 0)
                 for (int s = 0; s < Slices; s++)
@@ -321,7 +332,7 @@ public static class TreadContact
     /// are too, are not looked up: their bound is all the edge search needs, and the arc between two of them is dry.
     /// </summary>
     private static void SampleSlice(GroundPatch ground, ReadOnlySpan<Vector3> gridDirs, Vector3 slicePoint, float r,
-        float highest, float dig, float wallSide, float radius, Span<float> overlap, Span<Vector3> normals)
+        float highest, in Pit pit, Span<float> overlap, Span<Vector3> normals, Span<bool> sampled)
     {
         Vector3 up = ground.Up;
         Vector3 local = ground.ToGrid(slicePoint);
@@ -337,16 +348,19 @@ public static class TreadContact
         }
         for (int k = 0; k < Angles; k++)
         {
-            if (!(near[k] || (k > 0 && near[k - 1]) || (k < Intervals && near[k + 1])))
+            sampled[k] = near[k] || (k > 0 && near[k - 1]) || (k < Intervals && near[k + 1]);
+            if (!sampled[k])
             {
                 normals[k] = up;
                 continue;
             }
             Vector3 at = local + r * gridDirs[k];
-            float height = ground.SampleGrid(at.X, at.Y, out float slopeX, out float slopeY);
+            float height = ground.SampleGrid(at.X, at.Y, out float slopeX, out float slopeY)
+                - pit.DepthAt(at, out float pitSlopeX, out float pitSlopeY);
+            slopeX -= pitSlopeX;
+            slopeY -= pitSlopeY;
             // Depth below the ground along its normal: vertical depth times cos of the slope.
             float d = (height - at.Z) / MathF.Sqrt(1 + slopeX * slopeX + slopeY * slopeY);
-            if (dig > 0) d -= dig * PitShape(r * NodeSin[k], wallSide, radius);
             overlap[k] = d;
             normals[k] = ground.NormalFromSlopes(slopeX, slopeY);
         }
@@ -357,7 +371,7 @@ public static class TreadContact
     /// part has exact ends: contact anywhere in the fan is found, and force is continuous in position.
     /// </summary>
     private static SliceContact FindWet(ReadOnlySpan<Vector3> dirs, float r, ReadOnlySpan<float> overlap, ReadOnlySpan<Vector3> normals,
-        Span<float> wetStart, Span<float> wetEnd, Span<float> bulge)
+        ReadOnlySpan<bool> sampled, Span<float> wetStart, Span<float> wetEnd, Span<float> bulge)
     {
         var contact = new SliceContact { Low = float.MaxValue, High = float.MinValue, DeepestAt = Intervals / 2 };
         float maxSag = r * BulgePerRadius;
@@ -365,7 +379,9 @@ public static class TreadContact
         {
             float d1 = overlap[k], d2 = overlap[k + 1];
             wetStart[k] = wetEnd[k] = 0;
-            if (d1 <= -maxSag && d2 <= -maxSag)
+            // A node that was not looked up and both its neighbours are certainly clear of the ground, so is the arc
+            // between them; its stored value is a vertical bound, not a depth, and must not be mixed with one.
+            if ((d1 <= -maxSag && d2 <= -maxSag) || !sampled[k] || !sampled[k + 1])
             {
                 bulge[k] = 0;
                 continue;
@@ -416,15 +432,24 @@ public static class TreadContact
 
         // The unloading line of the trailing side starts at this slice's own deepest overlap (and moves with it) or
         // at the rut's; leading soil below the rut's overlap reloads along the rut's line.
-        float trailTop = MathF.Max(deep, mem);
+        // The larger of the two, rounded over 2 mm so that the stiffness does not jump where they cross on a rut; how
+        // much of the top moves with this slice's own deepest point goes into the trailing slope.
+        float gap = deep - mem;
+        float trailTop, trailMoves;
+        if (gap >= TopBlend) { trailTop = deep; trailMoves = 1; }
+        else if (gap <= -TopBlend) { trailTop = mem; trailMoves = 0; }
+        else
+        {
+            trailTop = MathF.Max(deep, mem) + (TopBlend - MathF.Abs(gap)) * (TopBlend - MathF.Abs(gap)) / (4 * TopBlend);
+            trailMoves = 0.5f + gap / (2 * TopBlend);
+        }
         var trail = table.UnloadFrom(trailTop);
-        bool trailMoves = deep >= mem;
         var memCurve = mem > 0 ? table.UnloadFrom(mem) : default;
         float memReach = memCurve.Reach;
         float leaveAt = trailTop - trail.Reach;   // overlap where the trailing tread leaves the soil
 
-        Vector3 loadDir = default, stiffX = default, stiffY = default, stiffZ = default, shearDir = default, shearTangent = default;
-        float loadSum = 0, wetArea = 0, gain = 0, mobilisedArea = 0, perShearArea = 0, shearSum = 0;
+        Vector3 sideTangent = default, gainTangent = default, loadDir = default, stiffX = default, stiffY = default, stiffZ = default, shearDir = default, shearTangent = default;
+        float sideLoad = 0, loadSum = 0, wetArea = 0, gain = 0, mobilisedArea = 0, perShearArea = 0, shearSum = 0;
         float stopAt = table.StopOverlap;        // overlap where the tread meets its inner stop
         Unsafe.SkipInit(out Cuts cutBuffer);
         Span<float> cuts = cutBuffer;
@@ -488,7 +513,7 @@ public static class TreadContact
 
                     float slope, p;
                     if (d >= mem) p = table.Pressure(d, out slope);
-                    else p = table.UnloadPressure(memCurve, d, false, out slope);
+                    else p = table.UnloadPressure(memCurve, d, 0, out slope);
                     if ((at - deepAt) * sigma < 0 && d < trailTop)
                     {
                         float pTrail = table.UnloadPressure(trail, d, trailMoves, out float slopeTrail);
@@ -507,12 +532,22 @@ public static class TreadContact
                     loadDir += load * dir;
                     loadSum += load;
 
-                    // dF/d(hub) = sum of slope dA (-dir) g^T, kept as rows to project on the final normal.
+                    // In the wheel's plane the rim is pressed radially (Bekker). Along the axle the rim has no face, so
+                    // there the soil pushes as its own surface does: the axle part of the ground normal. Without it a
+                    // wheel sliding sideways onto rising ground was lifted by a force that took no work from its motion.
                     Vector3 g = normals[j] + (normals[j + 1] - normals[j]) * sp;
+                    float side = Vector3.Dot(g, fan.Axle);
+                    Vector3 tangent = (tangents[j] + (tangents[j + 1] - tangents[j]) * sp) * inv;
+                    sideLoad += load * side;
+                    sideTangent += (load * side) * tangent;
+
+                    // Stiffness -dF/d(hub) = sum of slope dA e g^T, e = -dir + side axle the force's direction, kept as
+                    // rows to project on the final normal.
+                    Vector3 e = side * fan.Axle - dir;
                     float w = slope * dA;
-                    stiffX -= (w * dir.X) * g;
-                    stiffY -= (w * dir.Y) * g;
-                    stiffZ -= (w * dir.Z) * g;
+                    stiffX += (w * e.X) * g;
+                    stiffY += (w * e.Y) * g;
+                    stiffZ += (w * e.Z) * g;
 
                     if (!(p > 0)) continue;
                     wetArea += dA;
@@ -528,7 +563,8 @@ public static class TreadContact
                     perShearArea += perShear * dA;
                     float m = strength * mobilised;
                     shearDir += m * dir;
-                    shearTangent += m * ((tangents[j] + (tangents[j + 1] - tangents[j]) * sp) * inv);
+                    shearTangent += m * tangent;
+                    gainTangent += (strength * perShear) * tangent;
                     shearSum += m;
                 }
             }
@@ -537,7 +573,9 @@ public static class TreadContact
         // Per slice y, r and the shear direction are fixed, so forces and torques follow from these sums. The shear
         // force -m (along tangent + across axle) acts at y axle + rS dir; with dir x tangent = axle, axle x tangent =
         // -dir and dir x axle = -tangent its torque is m (-along rS axle + along y dir + across rS tangent).
-        sums.Normal -= loadDir;
+        // The side push acts at y axle + r dir along the axle: its torque is r (dir x axle) = -r tangent per unit.
+        sums.Normal += sideLoad * fan.Axle - loadDir;
+        sums.ShearMomentTangent -= r * sideTangent;
         sums.CentreSum += (loadSum * y) * fan.Axle + r * loadDir;
         sums.PressureMoment += y * loadDir;
         sums.PressureArea += loadSum;
@@ -546,6 +584,7 @@ public static class TreadContact
         sums.StiffZ += stiffZ;
         sums.WetArea += wetArea;
         sums.ShearGain += gain;
+        sums.GainTangent += gainTangent;
         sums.Mobilised += mobilisedArea;
         sums.MobilisedPerShear += perShearArea;
         if (rules.ShearSize > 0)
@@ -649,17 +688,61 @@ public static class TreadContact
     }
 
     /// <summary>
-    /// Depth of the pit a digging wheel sits in, as a share of Dig, at a distance along the tread from below the hub.
-    /// Still: walls both ways. Rolling: a wall ahead that falls off as Dig does with distance rolled, so climbing out
-    /// costs the work of lifting the wheel out and nothing is gained back.
+    /// The pit a digging wheel has made: Dig deep at its centre, falling as (1 - q)^2 to nothing at its rim, q the squared
+    /// distance over the squared pit radius, so its wall is smooth and has no step.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static float PitShape(float along, float wallSide, float radius)
+    private readonly struct Pit(float depth, Vector2 centre, float invRadiusSquared, float invSpacing)
     {
-        float wall = MathF.Exp(-MathF.Abs(along) / radius);
-        float oneSided = along * wallSide > 0 ? wall : 1;
-        float moving = MathF.Abs(wallSide);
-        return (1 - moving) * wall + moving * oneSided;
+        private readonly float _depth = depth, _invRadiusSquared = invRadiusSquared, _invSpacing = invSpacing;
+        private readonly Vector2 _centre = centre;
+
+        /// <summary>Depth at a place in grid units, and how fast it grows along East and North, per metre.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float DepthAt(Vector3 grid, out float slopeX, out float slopeY)
+        {
+            slopeX = slopeY = 0;
+            if (!(_depth > 0)) return 0;
+            float dx = grid.X - _centre.X, dy = grid.Y - _centre.Y;
+            float q = (dx * dx + dy * dy) * _invRadiusSquared;
+            if (!(q < 1)) return 0;
+            float grow = -4 * _depth * (1 - q) * _invRadiusSquared * _invSpacing;
+            slopeX = grow * dx;
+            slopeY = grow * dy;
+            return _depth * (1 - q) * (1 - q);
+        }
+
+        /// <summary>Depth below the ground at a place given in grid units (x, y; z is ignored).</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float DepthAt(Vector3 grid)
+        {
+            if (!(_depth > 0)) return 0;
+            float dx = grid.X - _centre.X, dy = grid.Y - _centre.Y;
+            float q = (dx * dx + dy * dy) * _invRadiusSquared;
+            return q < 1 ? _depth * (1 - q) * (1 - q) : 0;
+        }
+    }
+
+    /// <summary>
+    /// Once no element of the wheel can reach the pit, it no longer acts on the wheel and is forgotten: that costs and
+    /// gains nothing.
+    /// </summary>
+    private static void ForgetPitOutOfReach(ref ShearState state, GroundPatch ground, WheelSpec wheel, Vector3 hub)
+    {
+        if (!(state.Dig > 0)) { state.Dig = 0; return; }
+        float reach = (1 + PitRadius) * wheel.Radius + SliceOffset[2] * wheel.Width;
+        if (Vector2.DistanceSquared(ground.MapPoint(hub), state.PitCentre) > reach * reach) state.Dig = 0;
+    }
+
+    /// <summary>Bad input (NaN or infinite velocity or spin) must not stay in the state and spoil every later step.</summary>
+    private static void KeepFinite(ref ShearState state)
+    {
+        if (!float.IsFinite(state.Shear.X) || !float.IsFinite(state.Shear.Y)) state.Shear = default;
+        if (!float.IsFinite(state.RollSide)) state.RollSide = 0;
+        if (!float.IsFinite(state.Dig) || !float.IsFinite(state.PitCentre.X) || !float.IsFinite(state.PitCentre.Y))
+        {
+            state.Dig = 0;
+            state.PitCentre = default;
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -673,17 +756,16 @@ public static class TreadContact
         return fan.Dir(c * inv, sn * inv);
     }
 
-    private static void NoContact(ref ShearState state, Vector3 hubVelocity, Vector3 groundNormal, float radius, float dt,
+    private static void NoContact(ref ShearState state, GroundPatch ground, WheelSpec wheel, Vector3 groundNormal, float dt,
         Vector3 hub, ref TreadResult result)
     {
         result.Normal = groundNormal;
-        result.Centre = hub - radius * groundNormal;
+        result.Centre = hub - wheel.Radius * groundNormal;
         if (dt > 0)
         {
             state.Shear = default;
-            float groundSpeed = (hubVelocity - Vector3.Dot(hubVelocity, groundNormal) * groundNormal).Length();
-            state.Dig *= MathF.Exp(-groundSpeed * dt / radius);
-            if (state.Dig < DigForget) state.Dig = 0;
+            ForgetPitOutOfReach(ref state, ground, wheel, hub);
+            KeepFinite(ref state);
         }
     }
 }

@@ -11,6 +11,12 @@ public struct ShearState
     /// <summary>-1 to 1: which side of the patch leads (+1 toward the axle-cross-down direction). Kept at rest.</summary>
     public float RollSide;
 
-    /// <summary>How far the wheel has dug itself in, metres.</summary>
+    /// <summary>Depth of the pit the wheel has dug, metres, at its deepest point <see cref="PitCentre"/>.</summary>
     public float Dig;
+
+    /// <summary>
+    /// Where the pit lies on the map that ruts are kept on (<see cref="GroundPatch.MapPoint"/>). The pit stays in the
+    /// ground: the wheel climbs out of it like out of any hollow, and it is forgotten once the wheel cannot reach it.
+    /// </summary>
+    public Vector2 PitCentre;
 }

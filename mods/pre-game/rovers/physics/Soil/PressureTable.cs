@@ -134,7 +134,7 @@ public sealed class PressureTable
     public float Unload(float overlap, float deepest, out float slope)
     {
         if (overlap >= deepest) return Pressure(overlap, out slope);
-        return UnloadPressure(UnloadFrom(deepest), overlap, false, out slope);
+        return UnloadPressure(UnloadFrom(deepest), overlap, 0, out slope);
     }
 
     /// <summary>
@@ -161,18 +161,18 @@ public sealed class PressureTable
     /// Pressure on the unloading curve at an overlap. Over the reach the tread gives back its deflection along its own
     /// spring, so below the inner stop the curve is the straight line of docs/rovers/physics.md and above it the stop's
     /// stiffer part unloads first: never above the loading curve, so the trailing side gives back no more than it took.
-    /// With <paramref name="moving"/> the slope is for the top moving with the overlap.
+    /// The slope is for the top moving with the overlap by <paramref name="topMoves"/> (0 fixed, 1 moving along).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal float UnloadPressure(in UnloadCurve curve, float overlap, bool moving, out float slope)
+    internal float UnloadPressure(in UnloadCurve curve, float overlap, float topMoves, out float slope)
     {
         float share = curve.Reach > 0 ? 1 - (curve.Top - overlap) / curve.Reach : 0;
         if (!(share > 0)) { slope = 0; return 0; }
         float tread = curve.TreadTop * share;
         float rate = tread < _stopTravel ? _carcassRate : _stopRate;
-        slope = moving
-            ? rate * (curve.TreadSlope * share + curve.TreadTop * (curve.Top - overlap) * curve.ReachSlope / (curve.Reach * curve.Reach))
-            : rate * curve.TreadTop / curve.Reach;
+        // d/d(overlap) at a fixed top, plus d/d(top) for the share of the top that moves along.
+        slope = rate * (curve.TreadTop / curve.Reach + topMoves * (curve.TreadSlope * share
+            - curve.TreadTop / curve.Reach + curve.TreadTop * (curve.Top - overlap) * curve.ReachSlope / (curve.Reach * curve.Reach)));
         return tread <= _stopTravel ? _carcassRate * tread : _stopPressure + _stopRate * (tread - _stopTravel);
     }
 

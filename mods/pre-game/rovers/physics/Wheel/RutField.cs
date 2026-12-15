@@ -32,6 +32,49 @@ public sealed class RutField
         return 0;
     }
 
+    /// <summary>
+    /// <see cref="Deepest"/> blended across cell borders over a quarter of a cell, so that a wheel rolling over a border
+    /// feels no step. The cell holding <paramref name="skip"/> (where the reader's own tread leaves the soil) counts as
+    /// unpressed, so a wheel never reads what it pressed itself.
+    /// </summary>
+    public float Blended(Vector2 point, Vector2 skip)
+    {
+        long skipKey = CellKey(skip);
+        float fx = point.X / CellSize, fy = point.Y / CellSize;
+        int x = (int)MathF.Floor(fx), y = (int)MathF.Floor(fy);
+        Weights(fx - x, out int nx, out float wx);
+        Weights(fy - y, out int ny, out float wy);
+        float value = (1 - wx) * (1 - wy) * Read(x, y, skipKey);
+        if (wx > 0) value += wx * (1 - wy) * Read(x + nx, y, skipKey);
+        if (wy > 0) value += (1 - wx) * wy * Read(x, y + ny, skipKey);
+        if (wx > 0 && wy > 0) value += wx * wy * Read(x + nx, y + ny, skipKey);
+        return value;
+    }
+
+    // Within an eighth of a cell of a border the neighbour across it is mixed in, half and half on the border itself.
+    private static void Weights(float inCell, out int neighbour, out float weight)
+    {
+        const float Band = 0.125f;
+        if (inCell < Band) { neighbour = -1; weight = 0.5f * (1 - inCell / Band); }
+        else if (inCell > 1 - Band) { neighbour = 1; weight = 0.5f * (1 - (1 - inCell) / Band); }
+        else { neighbour = 0; weight = 0; }
+    }
+
+    private float Read(int x, int y, long skipKey)
+    {
+        long key = ((long)x << 32) | (uint)y;
+        if (key == skipKey) return 0;
+        int home = Home(x, y);
+        for (int i = 0; i < MaxProbe; i++)
+        {
+            int slot = (home + i) & (Capacity - 1);
+            long k = _keys[slot];
+            if (k == key) return _deepest[slot];
+            if (k == Empty) return 0;
+        }
+        return 0;
+    }
+
     /// <summary>Records that the cell holding this map point was pressed to <paramref name="overlap"/>.</summary>
     public void Press(Vector2 cell, float overlap)
     {
@@ -73,7 +116,9 @@ public sealed class RutField
     private static long Key(Vector2 p, out int home)
     {
         int x = (int)MathF.Floor(p.X / CellSize), y = (int)MathF.Floor(p.Y / CellSize);
-        home = (int)(((uint)x * 73856093u) ^ ((uint)y * 19349663u)) & (Capacity - 1);
+        home = Home(x, y);
         return ((long)x << 32) | (uint)y;
     }
+
+    private static int Home(int x, int y) => (int)(((uint)x * 73856093u) ^ ((uint)y * 19349663u)) & (Capacity - 1);
 }

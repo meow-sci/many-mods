@@ -93,21 +93,32 @@ For each wheel: 3 slices across the width (at -0.36, 0, +0.36 of it, weights 0.3
 ground (minus the local ground normal with its axle part removed). Between two nodes the ground is a straight line and
 the tread an arc, so the overlap is a concave parabola (the chord's line plus the arc's bulge `r (1 - cos 6.5 deg)`):
 its wet part has exact ends, which gives the contact edges and the deepest point. Pressure and shear are integrated with
-two Gauss points (exact up to cubics) on each piece of each wet run, the run cut where the pressure law has a kink: at
-the deepest point, where the trailing tread leaves the soil, where the tread meets or leaves its inner stop (loading and
-unloading), and at a rut's depth and the start of its reloading line. So a short contact on firm ground is resolved as finely as a deep one, a contact anywhere in
-the fan (a ramp ahead) is found, force is continuous in the hub's position, and `Kn` is its true derivative. (A span
-fitted to the deepest overlap with 13 equal steps, as first planned, moved its points with depth: the force had small
-steps and the stiffness did not match the force.) Nodes certainly clear of the highest ground near the hub, with
-neighbours that are too, are not looked up. For each integration point:
+two Gauss points on each piece of each wet run, the run cut where the pressure law has a kink: at the deepest point,
+where the trailing tread leaves the soil, where the tread meets or leaves its inner stop (loading and unloading), and at
+a rut's depth and the start of its reloading line. So a short contact on firm ground is resolved as finely as a deep
+one, a contact anywhere in the fan (a ramp ahead) is found, force is continuous in the hub's position, and `Kn` is its
+true derivative. (A span fitted to the deepest overlap with 13 equal steps, as first planned, moved its points with
+depth: the force had small steps and the stiffness did not match the force.) Two points rather than three are for speed
+(a third fewer points per call); between kinks the integrand is smooth, two points are exact up to cubics, and every
+check value stays within 0.6 % of the three-point result (pull, sinkage, stiffness past the stop, VIPER's slips).
+Nodes certainly clear of the highest ground within `R + 0.36 b` of the hub (so the side slices of a steered wheel see a
+step beside it), with neighbours that are too, are not looked up; the arc next to such a node counts as dry, because
+the value kept there is a vertical bound, not a depth along the normal, and must not be mixed with one. For each
+integration point:
 
 1. Point `p = hub + r_s * dir + y_s * axle`; ground height `h` and normal `g` at that place (see Ground).
 2. Overlap along the normal `d = (h - height(p)) * dot(g, Up)`; skip if `d <= 0`.
-3. Leading or trailing: sign of the angle times `RollSide` (state in [-1, 1], moved toward the rolling direction by
-   `distance rolled / (0.25 * contact length)`; it keeps its value at rest). Blend loading and unloading pressure by it.
+3. Leading or trailing: sign of the angle times `RollSide` (state in [-1, 1], moved toward the direction the hub travels
+   along the tread by `distance travelled / (0.25 * contact length)`; it follows the hub's travel, not the wheel's spin,
+   so a wheel spinning on the spot keeps it, and it keeps its value at rest). Blend loading and unloading pressure by it.
 4. Memory: the soil under this slice may already be pressed (own earlier pass, a wheel in front). With remembered
    overlap `D_mem` from the rut field and `d < D_mem`, use the unloading curve from `D_mem`; beyond it, the loading curve.
-5. Normal stress acts along `-dir` (toward the hub). Shear stress along the tread and across it:
+   The trailing side unloads from the larger of `D_mem` and the slice's own deepest overlap, rounded over 2 mm where
+   they cross so that `Kn` does not jump.
+5. Normal stress acts along `-dir` (toward the hub) in the wheel's plane. Along the axle the rim has no face, so there the
+   soil pushes as its own surface does: each element adds `p * dot(g, axle)` along the axle. (Without it a wheel sliding
+   sideways onto rising ground was lifted by a force that took no work from its motion.) Shear stress along the tread
+   and across it:
    `tau = (c * min(1, p / 100 Pa) + p * tan(phi)) * (1 - exp(-|j| / K))` against the local slip, with
    `j = (1 + |RollSide| * (2 xi - 1)) * B`, `xi` the fraction of the contact passed (0 at entry, 1 at exit), `B` the
    wheel's shear state (below). Rolling, that is `2 * xi * B`; standing, `B` everywhere. Cohesion acts only where the
@@ -115,8 +126,10 @@ neighbours that are too, are not looked up. For each integration point:
 6. Add force, torque about the hub, and the stiffness `dp/dd * area`.
 
 Elements give one resultant per wheel: force, centre of pressure, torque about the hub, normal stiffness `Kn`, shear
-stiffness (the secant of shear force over `B`), contact length, mean pressure, deepest overlap, sinkage (`z` of the deepest
-element plus `Dig`). With `dt = 0` the call evaluates without moving any state, for the solver's trial evaluations.
+stiffness `G = |F_shear| / |B|` (the secant; at `B = 0` its limit along the tread), contact length, mean pressure,
+deepest overlap, sinkage (`z` of the deepest element plus the pit's depth under the hub). With `dt = 0` the call
+evaluates without moving any state, for the solver's trial evaluations. A non-finite velocity or spin gives a bad answer
+for that call only: the state is reset rather than keeping NaN.
 
 ## Shear state (works at rest and at speed)
 
@@ -139,26 +152,35 @@ slope without creeping until the soil's strength is reached. Nothing divides by 
 * Sideways bulldozing: the sunk side of the wheel pushes soil:
   `F = L * (0.5 * rho * g * z^2 * N_phi + 2 * c * z * sqrt(N_phi)) * (1 - exp(-|B_across| / K))`, against the side motion.
 * Slip sinkage: pressure is multiplied by `1 - SlipSinkage * min(1, |B| / (4K))`.
-* Digging: state `Dig` (metres) grows by `0.01 * (|u| - 0.2 * max(vr, ground speed))` per second, scaled by
-  `p / (p + 20 kPa)`, lowers the ground under this wheel, is limited to `0.3 R`, and fades with the distance rolled
-  (`e^(-x / R)`); below 0.01 mm a fading pit is gone. (At `0.04` pull fell above 75 % slip, against the measured LRV
-  curve.) The pit is `Dig * e^(-|along| / R)`, with walls both ways at rest and only the wall ahead when moving (blended
-  over 0.05 m/s), so climbing out costs the work of lifting the wheel and nothing is gained back. A wheel can bog down;
-  backing out or easing off always frees it on level ground.
+* Digging: a pit in the ground, deepest (`Dig`, metres) at `PitCentre` on the rut map and `Dig * (1 - q)^2` around it,
+  `q` the squared distance over `R^2`, so it has a smooth wall and no rim. `Dig` grows by
+  `0.01 * (|u| - 0.2 * max(vr, ground speed))` per second, scaled by `p / (p + 20 kPa)`, up to `0.3 R`. (At `0.04` pull
+  fell above 75 % slip, against the measured LRV curve.) A new pit starts under the hub; digging deepens it where it
+  is. The pit stays put, its walls slope the ground normal, so leaving it means climbing out like out of any hollow, in
+  every direction, and it is forgotten only once no element can reach it (hub farther than `2 R + 0.36 b` from its
+  centre), which costs and gains nothing. Deepening only lowers the ground. (A pit that moved with the wheel and faded
+  with the distance travelled lifted the wheel for free.) A wheel can bog down; backing out or easing off frees it on
+  level ground.
 
 ## Rut field
 
 A fixed hash of 8192 cells of 0.12 m per rover, keyed by ground cell, holding the largest overlap; when full, the
 new cell takes its home slot. Cells are on a map that stays put from step to step: `GroundPatch.MapOrigin` says where
 the patch's origin lies on it. Each slice reads the cell where its tread enters new soil and, while rolling with
-`dt > 0`, presses its deepest overlap into the cell where its tread leaves, only when the two are different cells (a
-wheel never reads soil it pressed itself in the same place). It also feeds the visible tracks.
+`dt > 0`, presses its deepest overlap into the cell where its tread leaves, only when the two are different cells. The
+read is blended over a quarter of a cell across each border (half and half on the border), so force and `Kn` have no
+step where cells meet; the cell the slice leaves counts as unpressed, so a wheel never reads soil it pressed itself.
+Known simplification: cells are wider than a narrow wheel's slices, so a side slice can read the deeper overlap its
+centre slice pressed; the rut is then a little softer at the wheel's edges than it should be. It also feeds the visible
+tracks.
 
 ## Soils
 
 Constants, one per body, invented where no measurement fits; measured sets and targets are in the
 [research page](../research/real-world-rovers.md), sections 5 and 6. Tune to the measured pull curves, not to a table. Angles in degrees here.
-`luna` is tuned to the LRV wheel's measured pull against slip and VIPER's slip on slopes (Checks): `phi` 35 to 29,
+`luna` stands for the lunar soil simulant the LRV wheel and VIPER's wheel were measured in, not for undisturbed lunar
+regolith (whose `phi` is higher, 35 to 50 degrees): the pull curves are what a rover feels, so do not raise `phi` back
+without measured pull to tune to. It is tuned to the LRV wheel's measured pull against slip and VIPER's slip on slopes (Checks): `phi` 35 to 29,
 `K` 0.018 to 0.035 m and `k_phi` 820 000 to 250 000 brought pull at 10 % slip from 0.48 to 0.23 and VIPER on 15 degrees
 from 11 % to 36 % slip, with LRV sinkage 20 mm and rolling resistance 3.7 %. `earth`'s `K` went from 0.022 to 0.010 m,
 the top of the firm soils' range, so a short contact on firm ground grips (Scout 0.33 to 0.56 at 20 % slip).
