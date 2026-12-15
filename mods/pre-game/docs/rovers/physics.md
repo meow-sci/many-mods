@@ -79,17 +79,27 @@ the undeformed wheel lies inside the undisturbed ground), split `d = z + t`, `p_
 `p_carcass(t) = k_t * t`, `k_t = RadialStiffness / (b * L_ref)`, `L_ref = 0.5 * R`. Solved once per wheel and soil into a
 **64-entry table** over `d` in `[0, 0.6 R]`, squared spacing, returning `p` and `dp/dd`, plus the soil share `z(d)`.
 
-Unloading: after the largest overlap `D` an element on the trailing side follows
-`p = p(D) * max(0, 1 - (D - d) / e)`, `e = t(D) + Rebound * z(D)`. Soil does not spring back, the wheel does. This
-difference between the leading and trailing half is what makes driving in soft ground cost energy.
+Unloading: after the largest overlap `D` an element on the trailing side falls to zero over `e = t(D) + Rebound * z(D)`.
+Soil does not spring back, the wheel does: the tread gives back its deflection `t(D) * share`, `share = 1 - (D - d) / e`,
+along its own spring, `p = p_carcass(t(D) * share)`. Below the inner stop that is the straight line
+`p = p(D) * max(0, 1 - (D - d) / e)`; above it the stop's stiff part unloads first. (A straight line from above the stop
+lies over the loading curve, and a towed wheel then gained energy.) This difference between the leading and trailing
+half is what makes driving in soft ground cost energy.
 
 ## Tread elements
 
-For each wheel: 3 slices across the width (at -0.36, 0, +0.36 of it, weights 0.3, 0.4, 0.3, crown radius per slice from the
-wheel definition) and 13 angles around the direction from the hub to the ground (minus the local
-ground normal with its axle part removed). The angles
-span the arc that can touch: the entry and exit angle for the deepest overlap and local slope, with a margin, at most 78 degrees each way, so a
-short contact on firm ground is resolved as finely as a deep one, and the span changes smoothly with depth. For each element:
+For each wheel: 3 slices across the width (at -0.36, 0, +0.36 of it, weights 0.3, 0.4, 0.3, side slices on radius
+`R - CrownDrop`) and 13 fixed nodes, 13 degrees apart from -78 to +78 degrees around the direction from the hub to the
+ground (minus the local ground normal with its axle part removed). Between two nodes the ground is a straight line and
+the tread an arc, so the overlap is a concave parabola (the chord's line plus the arc's bulge `r (1 - cos 6.5 deg)`):
+its wet part has exact ends, which gives the contact edges and the deepest point. Pressure and shear are integrated with
+three Gauss points on each piece of each wet run, the run cut where the pressure law has a kink: at the deepest point,
+where the trailing tread leaves the soil, where the tread meets or leaves its inner stop, and at a rut's depth and the
+start of its reloading line. So a short contact on firm ground is resolved as finely as a deep one, a contact anywhere in
+the fan (a ramp ahead) is found, force is continuous in the hub's position, and `Kn` is its true derivative. (A span
+fitted to the deepest overlap with 13 equal steps, as first planned, moved its points with depth: the force had small
+steps and the stiffness did not match the force.) Nodes certainly clear of the highest ground near the hub, with
+neighbours that are too, are not looked up. For each integration point:
 
 1. Point `p = hub + r_s * dir + y_s * axle`; ground height `h` and normal `g` at that place (see Ground).
 2. Overlap along the normal `d = (h - height(p)) * dot(g, Up)`; skip if `d <= 0`.
@@ -98,19 +108,24 @@ short contact on firm ground is resolved as finely as a deep one, and the span c
 4. Memory: the soil under this slice may already be pressed (own earlier pass, a wheel in front). With remembered
    overlap `D_mem` from the rut field and `d < D_mem`, use the unloading curve from `D_mem`; beyond it, the loading curve.
 5. Normal stress acts along `-dir` (toward the hub). Shear stress along the tread and across it:
-   `tau = (c + p * tan(phi)) * (1 - exp(-|j| / K))` against the local slip, with `j = 2 * xi * B`, `xi` the fraction of
-   the contact passed (0 at entry, 1 at exit), `B` the wheel's shear state (below).
+   `tau = (c * min(1, p / 100 Pa) + p * tan(phi)) * (1 - exp(-|j| / K))` against the local slip, with
+   `j = (1 + |RollSide| * (2 xi - 1)) * B`, `xi` the fraction of the contact passed (0 at entry, 1 at exit), `B` the
+   wheel's shear state (below). Rolling, that is `2 * xi * B`; standing, `B` everywhere. Cohesion acts only where the
+   soil still presses on the tread, so a lifting edge does not hold the wheel down.
 6. Add force, torque about the hub, and the stiffness `dp/dd * area`.
 
-Elements give one resultant per wheel: force, centre of pressure, torque about the hub, normal stiffness `Kn`, contact
-length, mean pressure, deepest overlap, sinkage (`z` of the deepest element).
+Elements give one resultant per wheel: force, centre of pressure, torque about the hub, normal stiffness `Kn`, shear
+stiffness (the secant of shear force over `B`), contact length, mean pressure, deepest overlap, sinkage (`z` of the deepest
+element plus `Dig`). With `dt = 0` the call evaluates without moving any state, for the solver's trial evaluations.
 
 ## Shear state (works at rest and at speed)
 
 `B` is a 2D displacement (along, across) per wheel, the mean shear of the patch. With slip velocity `u` (contact point of
 the tread over ground, along and across) and rolling speed `vr = |s| * R`:
 
-`dB/dt = u - B * 2 * vr / L`, solved implicitly, `|B|` limited to `6 K`.
+`dB/dt = u - B * 2 * vr / L` with `L` at least `0.05 R`, solved implicitly, `|B|` limited to `10 K`. (At `6 K` the
+limit was reached from 75 % slip on `luna` and pull stopped rising, against the measured LRV curve.) `B` is forgotten
+when the wheel leaves the ground.
 
 Steady rolling gives `B = slip * L / 2`, the Janosi-Hanamoto mean. Standing still it is a spring that holds the rover on a
 slope without creeping until the soil's strength is reached. Nothing divides by speed.
@@ -124,25 +139,35 @@ slope without creeping until the soil's strength is reached. Nothing divides by 
 * Sideways bulldozing: the sunk side of the wheel pushes soil:
   `F = L * (0.5 * rho * g * z^2 * N_phi + 2 * c * z * sqrt(N_phi)) * (1 - exp(-|B_across| / K))`, against the side motion.
 * Slip sinkage: pressure is multiplied by `1 - SlipSinkage * min(1, |B| / (4K))`.
-* Digging: state `Dig` (metres) grows by `0.04 * |u|` per second of slip beyond 20 % slip, scaled by `p / (p + 20 kPa)`,
-  lowers the ground under this wheel, is limited to `0.3 R`, and fades with the distance rolled (`e^(-x / R)`). A wheel can
-  bog down; backing out or easing off always frees it on level ground.
+* Digging: state `Dig` (metres) grows by `0.01 * (|u| - 0.2 * max(vr, ground speed))` per second, scaled by
+  `p / (p + 20 kPa)`, lowers the ground under this wheel, is limited to `0.3 R`, and fades with the distance rolled
+  (`e^(-x / R)`); below 0.01 mm a fading pit is gone. (At `0.04` pull fell above 75 % slip, against the measured LRV
+  curve.) The pit is `Dig * e^(-|along| / R)`, with walls both ways at rest and only the wall ahead when moving (blended
+  over 0.05 m/s), so climbing out costs the work of lifting the wheel and nothing is gained back. A wheel can bog down;
+  backing out or easing off always frees it on level ground.
 
 ## Rut field
 
-A fixed hash of 8192 cells of 0.12 m per rover, keyed by ground cell, holding the largest overlap. Looked up at the lowest
-point of each slice once per substep, written once per step. It also feeds the visible tracks.
+A fixed hash of 8192 cells of 0.12 m per rover, keyed by ground cell, holding the largest overlap; when full, the
+new cell takes its home slot. Cells are on a map that stays put from step to step: `GroundPatch.MapOrigin` says where
+the patch's origin lies on it. Each slice reads the cell where its tread enters new soil and, while rolling with
+`dt > 0`, presses its deepest overlap into the cell where its tread leaves, only when the two are different cells (a
+wheel never reads soil it pressed itself in the same place). It also feeds the visible tracks.
 
 ## Soils
 
 Constants, one per body, invented where no measurement fits; measured sets and targets are in the
 [research page](../research/real-world-rovers.md), sections 5 and 6. Tune to the measured pull curves, not to a table. Angles in degrees here.
+`luna` is tuned to the LRV wheel's measured pull against slip and VIPER's slip on slopes (Checks): `phi` 35 to 29,
+`K` 0.018 to 0.035 m and `k_phi` 820 000 to 250 000 brought pull at 10 % slip from 0.48 to 0.23 and VIPER on 15 degrees
+from 11 % to 36 % slip, with LRV sinkage 20 mm and rolling resistance 3.7 %. `earth`'s `K` went from 0.022 to 0.010 m,
+the top of the firm soils' range, so a short contact on firm ground grips (Scout 0.33 to 0.56 at 20 % slip).
 
 | Id | Bodies | n | k_c (N/m^(n+1)) | k_phi (N/m^(n+2)) | c (Pa) | phi | K (m) | rho (kg/m3) | Rebound | SlipSinkage | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `luna` | Luna and every unlisted airless body | 1.0 | 1 400 | 820 000 | 170 | 35 | 0.018 | 1 600 | 0.05 | 0.35 | LRV soil model |
+| `luna` | Luna and every unlisted airless body | 1.0 | 1 400 | 250 000 | 170 | 29 | 0.035 | 1 600 | 0.05 | 0.35 | LRV soil model, tuned to measured pull |
 | `mars` | Mars | 1.1 | 6 000 | 1 500 000 | 600 | 33 | 0.016 | 1 500 | 0.06 | 0.30 | between simulant and lander estimates |
-| `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.022 | 1 750 | 0.12 | 0.12 | firm dirt |
+| `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.12 | firm dirt |
 | `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | concrete, steel |
 
 # Ground
@@ -167,6 +192,11 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
 * Normal force: `k = WheelDef.RadialStiffness`, damping ratio 0.25 against the wheel's mass, never pulling.
 * Grip: the same kind of shear state as soil, one per contact (matched between substeps by obstacle id), stiffness
   `N * mu / 0.004 m`, limit `mu * N`, `mu = WheelDef.RockGrip` (0.55 to 0.8, grousers catching edges included).
+* **Floors, roads, ramps and pads are driving ground like any other**, with or without terrain somewhere below. A wheel standing flat on a
+  face touches along a line, so one closest point is not enough: it would jump from one end of the tread to the other. When the axle lies
+  within 10 degrees of the face, the contact is split into two, near both ends of the width and only where the shape really is, and they share
+  the load by depth. Seams between neighbouring floor pieces are passed without a kick.
+* When there are more shapes than places, the nearest to the wheels are kept.
 * Soil and rocks add up: a wheel can press into dirt and against a boulder at once. Elements of the soil contact that lie
   inside an obstacle are not skipped; they carry what they carry.
 * The opposite impulse is summed per obstacle and returned. The adapter pushes loose boulders with it and reports hits on
@@ -245,6 +275,9 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Rocker-bogie over a rock of one wheel diameter at 0.3 m/s, `mars` | all six wheels pass, chassis pitch below 25 degrees, half of what the rocker sees |
 | Step of 2.5 R | stops, does not climb, does not pass through |
 | Boulder hit off-centre at 10 m/s | finite, deflected, energy not increased, impulse on the boulder equal and opposite |
+| LRV, Scout and Dune Runner on a flat box floor, driving and turning | stand level, load even across the tread within 10 %, no jitter (vertical speed under 1 mm/s at rest) |
+| Floor of 2 m boxes side by side at 10 m/s | chassis vertical acceleration stays below 0.05 g at the seams |
+| Ramp box of 15 degrees, kerb of 0.12 m, stair of 0.10 m steps | driven up and down by every ready-made rover whose wheels are larger |
 | Loose boulder of 5 kg hit by a 700 kg rover | boulder moves away, rover barely slows |
 | Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses |
 | Wheel at 5 to 60 m/s against a 0.3 m rock | contact found every time, for 1 000 random offsets |

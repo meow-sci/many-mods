@@ -204,7 +204,8 @@ public static class WheelContact
 
 - [ ] Tests: brute force comparison over 10 000 random poses per shape kind (distance within 1 mm, normal within 1 degree
   where depth is above 5 mm), `Hull_vertices_are_rotated_with_the_shape`, `Deep_overlap_returns_a_finite_push_out`,
-  `Degenerate_and_touching_shapes_finish_in_32_iterations`, `First_touch_never_passes_a_shape` (1 000 random sweeps at 5 to 60 m/s past
+  `Degenerate_and_touching_shapes_finish_in_32_iterations`, `Flat_wheel_on_a_face_gets_two_even_contacts`, `Contacts_do_not_jump_while_rolling_on_a_floor`, `Wheel_half_over_an_edge_touches_only_on_the_shape`,
+  `First_touch_never_passes_a_shape` (1 000 random sweeps at 5 to 60 m/s past
   a 0.3 m rock), `Find_allocates_nothing`, benchmark under 1.5 microseconds per hull of 32 vertices.
 - [ ] Implement with GJK on the inner cylinder's support function; warm start from the last axis per wheel and obstacle.
 - [ ] Commit `feat(pre-game): wheels that feel boulders from every side`.
@@ -260,7 +261,7 @@ float SpeedLimit, float PowerShare, DriveAids Aids)`, all in [-1, 1] except limi
 ```csharp
 public sealed record MotorSpec(string Id, float StallTorque, float PeakPower, float NoLoadSpeed, float Efficiency, float BrakeTorque, float CopperLoss);
 public sealed class PartCatalogue
-{ public static PartCatalogue Load(Stream json); public WheelSpec? Wheel(string partId); public MotorSpec? Motor(string partId);
+{ public static PartCatalogue Load(IEnumerable<(string Name, Stream Json)> files, List<string> problems); public WheelSpec? Wheel(string partId); public MotorSpec? Motor(string partId);
   public SuspensionSpec? Suspension(string partId); public bool IsCore(string partId); }
 public static class RigBuilder                        // used by the lab and by the game
 { public static RoverRig Build(IReadOnlyList<PlacedPart> parts, float totalMass, Matrix4x4 totalInertia, Vector3 centreOfMass,

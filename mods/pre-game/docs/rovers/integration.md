@@ -52,7 +52,8 @@ anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a r
    visible ground *(to check in the game)*.
 4. Obstacles: `Simulation.BroadPhase` static and active trees, overlap with the swept box of each wheel. Skip our own body,
    and terrain (`IsTerrainStatic`). Shapes through `ConstraintSim.ReadOnlyShapes`: sphere, capsule, box, cylinder, convex hull
-   (vertices copied once per shape index and `ShapesVersion`), compounds and big compounds child by child.
+   (vertices copied once per shape index and `ShapesVersion`), compounds and big compounds child by child
+   (through the big compound's own tree, since a building can have hundreds), the nearest first when the limit is reached.
    Boulders are `ClutterStatics.IsClutterStatic` / `TryGetClutterBody`.
 5. `RoverSolver.Step`.
 6. Velocity back to the body (awake), minus what Bepu adds itself: the disturbances, and the gyroscopic term (the game

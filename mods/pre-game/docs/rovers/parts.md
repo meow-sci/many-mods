@@ -32,8 +32,10 @@ status: draft
   connector, listed last, all at the same place and facing.
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
   cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
+* Physics numbers are read from every `RoverParts/*.json` in the mod's folder (ours is `rover-parts.json`), so another pre-game system can
+  bring wheels, motors, suspensions and cores of its own by shipping a file in the same format. A part id listed twice is refused and logged.
 * Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
-* Numbers below live in `rovers/game/Content/rover-parts.json` (physics) and `assets/PreGameRovers.xml` (mass, connectors,
+* Numbers below live in `rovers/game/Content/rover-parts.json`, shipped as `RoverParts/rover-parts.json` (physics) and `assets/PreGameRovers.xml` (mass, connectors,
   hulls). `tools/check-parts.py` compares both with this page's tables and with the meshes.
 
 # Names
