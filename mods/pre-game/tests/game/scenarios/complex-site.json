@@ -13,11 +13,11 @@
     {"expect": {"path": "state.siteReason", "equals": null}},
     {"expect": {"path": "state.earthLaunchPads.6", "equals": "Meow Space Center LC-1"}},
     {"expect": {"path": "state.earthLaunchPads.7", "equals": "Meow Space Center VAB"}},
-    {"expect": {"path": "state.site.originHeight", "min": 80.2, "max": 80.3}},
+    {"expect": {"path": "state.site.originHeight", "min": 80.25, "max": 80.35}},
     {"log": "site at ${state.site.latitude}, ${state.site.longitude}; paths ${state.site.originHeight} m over the mean radius"},
 
     {"call": "complex.ground", "save": "ground"},
-    {"log": "ground: ${ground.samples} samples, z ${ground.low} to ${ground.high}, worst ${ground.worst} m off terrainZ at ${ground.worstAt}; layout reaches ${ground.reach} m (${ground.reachBy}) of the flat ${ground.flatRadius} m"},
+    {"log": "ground: ${ground.samples} samples, z ${ground.low} to ${ground.high}, worst ${ground.worst} m off terrainZ at ${ground.worstAt}; layout reaches ${ground.reach} m (${ground.reachBy}) of the flat ${ground.flatRadius} m; art pieces' bounding spheres ${ground.sceneReach} m (${ground.sceneReachBy})"},
     {"expect": {"path": "ground.worst", "max": 0.1}},
     {"expect": {"path": "ground.withinFlat", "equals": true}},
 

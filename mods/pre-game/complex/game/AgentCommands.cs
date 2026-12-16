@@ -199,8 +199,8 @@ internal static class AgentCommands
 
     [AgentCommand("complex.ground",
         Summary = "Measures the flattened ground in the site frame: terrain z every step metres over the decal's flat core (radius x (1 - "
-            + "smooth) around flatten.centre), against the layout's terrainZ; the worst point; and how far the layout and the scene reach "
-            + "from flatten.centre (pieces' spheres, domes, VAB, pad, tanks, dish, paths, plaza, parking bays), against the flat core.",
+            + "smooth) around flatten.centre), against the layout's terrainZ; the worst point; and how far the layout reaches "
+            + "from flatten.centre (domes, VAB, pad, tanks, dish, paths, plaza, parking bays) against the flat core (withinFlat), and the art pieces by their bounding spheres (sceneReach, an over-estimate).",
         Params = ["step:number - between samples, metres (5)"])]
     internal static string Ground(string parameters)
     {
@@ -245,6 +245,10 @@ internal static class AgentCommands
         foreach (var spur in layout.Paths.Spurs) foreach (var p in spur) Reach("path spur", p.X, p.Y, layout.Paths.Width / 2);
         foreach (var p in layout.Plaza) Reach("plaza", p.X, p.Y, 0);
         foreach (var bay in system.Bays!.All) Reach("parking bay " + bay.Row + bay.Index, bay.Centre.X, bay.Centre.Y, layout.Parking.BayLength / 2);
+        // The art's pieces only by their bounding spheres, which over-reach (the pad's tank group, pipes to the pad
+        // included, has a 106 m sphere): reported, not part of withinFlat, which the layout's own shapes decide.
+        double layoutReach = reach;
+        string layoutReachBy = reachBy;
         if (system.Scene != null)
             foreach (var piece in system.Scene.Pieces) Reach(piece.Object, piece.SphereCentre.X, piece.SphereCentre.Y, piece.SphereRadius);
 
@@ -262,10 +266,12 @@ internal static class AgentCommands
             ["terrainUnderPad"] = Math.Round(TerrainZ(site, 0, 0), 4),
             ["terrainUnderVab"] = Math.Round(TerrainZ(site, layout.Vab.Centre.X, layout.Vab.Centre.Y), 4),
             ["originHeight"] = Math.Round(site.OriginHeight, 3),
-            ["reach"] = Math.Round(reach, 1),
-            ["reachBy"] = reachBy,
+            ["reach"] = Math.Round(layoutReach, 1),
+            ["reachBy"] = layoutReachBy,
+            ["sceneReach"] = Math.Round(reach, 1),
+            ["sceneReachBy"] = reachBy,
             ["clearRadius"] = flatten.ClearRadius,
-            ["withinFlat"] = reach <= flat,
+            ["withinFlat"] = layoutReach <= flat,
         }.ToJsonString();
     }
 

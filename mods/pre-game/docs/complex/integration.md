@@ -57,11 +57,14 @@ Asset axes of static objects: +X up, +Y east, +Z north; site (x, y, z) is asset 
 
 **Ground and landmarks (Task 3, measured in the game).** `assets/PreGameComplexSite.xml`: LC-1 at 28.67429, -80.72030; VAB landmark
 at 28.67411009, -80.72378509 (site -340, -20); both `SurfaceHeight` 8.15 m, `FootprintRadius` 20 m. One decal centred on `flatten.centre`
-(28.67343563, -80.72204254), radius 520 m, smooth 0.35, so flat inside 338 m, at one height: 80.10 m over the mean radius, the mean of the
-natural ground over the 350 m disc. The paths' z = 0 is then 80.25 m over the mean radius. `complex.ground` at 5 m (14 350 samples over
-the flat core): terrain z from -0.1723 to -0.15 m, worst 0.022 m off `terrainZ` at (-463, -263), the edge of the core farthest from the pad,
-which is the curve of the Earth under the site's plane (d^2 / 2R). The layout reaches 312 m from `flatten.centre` (the pad's eastern tank),
-inside the flat 338 m.
+(-150, -190), at 28.672581, -80.721838, radius 640 m, smooth 0.35, so flat inside 416 m, at one height: 80.15 m over the mean radius,
+the mean of the natural ground over the 430 m disc of `flatten.clearRadius` (surveyed 2026-12-16 with the decal taken out: 78.36 to
+81.96 m, standard deviation 0.61 m, 0.07 degrees; the whole 640 m decal disc 75.8 to 83.9 m), so cut and fill stay within about 2 m
+inside the clearing and 4 m at the decal's rim, where it blends back. The paths' z = 0 is then 80.30 m over the mean radius (the deck rule:
+terrain at z -0.15, deck at 8.0, `SurfaceHeight` 8.15). Clutter is kept out to the 430 m `clearRadius` (`ClutterZones` reads it from
+the layout). The first decal (centre (-170, -95), radius 520 m, height 80.10 m) gave terrain z from -0.1723 to -0.15 m over its flat core
+at 5 m: the curve of the Earth under the site's plane (d^2 / 2R); over the larger core expect about 0.05 m at its edge. Survey with
+`complex.ground` after any change.
 
 **Clutter.** `GroundClutterPlacementData.PopulateLaunchPadExclusionZones` throws from the seventh launch pad, and Earth has six stock pads
 before ours. The six zones feed both the drawn clutter (`Generate.comp`) and the colliding clutter (`GenerateCollision.comp`), through

@@ -9,9 +9,10 @@
   FootprintRadius that does not reach the other landmark (342 m apart).
 
   LC-1 is the site origin (layout.json pad [0, 0]); the VAB landmark is the platform's place in the VAB, site
-  (-340, -20). The decal is centred on layout.json flatten.centre (-170, -95), radius 520 m, smooth 0.35, so the
-  ground is flat inside 338 m. Its one height, 80.10 m over Earth's mean radius, is the mean of the natural ground
-  over the 350 m disc (complex.survey, build 2026.12.7.6067), so cut and fill stay within about 1 m.
+  (-340, -20). The decal is centred on layout.json flatten.centre (-150, -190), radius 640 m, smooth 0.35, so the
+  ground is flat inside 416 m. Its one height, 80.15 m over Earth's mean radius, is the mean of the natural ground
+  over the 430 m disc of flatten.clearRadius (complex.survey with the decal taken out, build 2026.12.7.6067: 78.4 to
+  82.0 m, standard deviation 0.6 m), so cut and fill stay within about 2 m.
   AltitudeOffset carries the attribute Km, but the terrain code reads the number as metres.
 
   Earth has six stock pads; these make eight. The game's PopulateLaunchPadExclusionZones throws from the seventh pad on,
@@ -55,14 +56,14 @@
             <Amplitude Value="0" />
             <Order Value="9999" />
 
-            <Radius Value="520" />
+            <Radius Value="640" />
             <Rotation Degrees="0" />
             <Location Key="MeowSpaceCenter">
-              <Latitude Degrees="28.67343563" />
-              <Longitude Degrees="-80.72204254" />
+              <Latitude Degrees="28.672581" />
+              <Longitude Degrees="-80.721838" />
             </Location>
 
-            <AltitudeOffset Km="80.10" />
+            <AltitudeOffset Km="80.15" />
             <SmoothFactor Value="0.35" />
             <Additive Value="false" />
 

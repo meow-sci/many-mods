@@ -5,11 +5,11 @@ namespace MeowSci.PreGame.Complex.Core.Tests;
 
 internal static class BayTests
 {
-    public static void Nineteen_bays_nine_carts()
+    public static void Twenty_six_bays_eleven_carts()
     {
         var bays = new ParkingBays(ModFiles.Layout);
-        Check.Equal(19, bays.Count, "bays, as the design says");
-        Check.Equal(9, bays.All.Count(b => b.StartsWithCart), "carts, as the design says");
+        Check.Equal(26, bays.Count, "bays, as the design says");
+        Check.Equal(11, bays.All.Count(b => b.StartsWithCart), "carts, as the design says");
         var first = bays.All[0];
         Check.Equal("admin", first.Row, "first row");
         Check.Near(-262 + 0.95, first.Centre.X, 1e-9, "centre of the first bay, x: half a width along");
