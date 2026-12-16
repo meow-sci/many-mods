@@ -126,7 +126,12 @@ Even the clean room and the white bubble steel get it, at the lowest dose.
 * Buckets: opaque; `Terrain` (samples the ground colour: lawn and banks, so they blend in); blended (has an `<Alpha>` map; back faces culled, so a pane has two faces 4 cm apart).
 * Emission needs our shader change; without it the piece must still look right. The emissive map's alpha says when it glows: 1 (or an
   RGB map) always, 0 only after dusk. Glass is glass to the shader only with a `<ThinFilm>` naming its alpha map again
-  (`integration.md`, "Glass and glow"); other alpha materials (foliage) are drawn as the game draws them.
+  (`integration.md`, "Glass and glow"); other alpha materials are blended as the game draws them.
+* Cut-out (leaves, grilles, fences): a material with a `<ThinFilm>` naming its mask and **no** `<Alpha>` (the mask's texture is
+  still written, `..._Alpha.png`, red channel; under 0.5 is a hole). Opaque bucket, depth written, casts shadows with its holes.
+  Back faces are culled, so a card seen from both sides needs its faces doubled with flipped normals in the export. Without our
+  shader the cards are drawn whole: paint the transparent texels of the albedo with the leaves' own colour (dilate the leaf
+  colour outward, no pale or black fringe), so the fallback reads as a dense bush rather than pale squares.
 * Colliders: boxes, cylinders, closed convex hulls. Floors in large flush pieces, at least 0.3 m thick. Stairs as one ramp per flight under 35 degrees.
   Dome walls in tilted boxes 0.4 m thick. Furniture over 0.4 m tall gets one box; smaller things none.
 * Nothing thinner than 3 cm in the steel seen from afar, or it flickers.

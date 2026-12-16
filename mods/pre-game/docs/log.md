@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: launch complex cut-out: integration page and art page give the cut-out marker (a ThinFilm mask without an alpha map) for leaves.
 * 2026-12-16: launch complex site: the flattening decal follows the larger layout (centre (-150, -190), 640 m, 80.15 m, surveyed again); `complex.ground` judges the flat core by the layout and reports the art pieces separately.
 * 2026-12-16: launch complex collision: integration page records statics per simulation listed as ground clutter, why postfixes on the contact callbacks stop running, why kittens on craft count as falling and the fix; game tests gain the visit, walk and physics commands and the `complex-visit` and `complex-walk` scenarios.
 * 2026-12-16: launch complex: proving grounds, engine testing site, editor inside the VAB and horizontal building added to design, integration, plan and layout.

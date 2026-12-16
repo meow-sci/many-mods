@@ -99,6 +99,91 @@ void main()
 }
 """;
 
+    // Cut-out casters (StaticShader: a ThinFilm map and no Alpha map): the same depth with the mask's holes. gl_DrawID
+    // counts from 0 in each indirect call, so the first command of the run comes as a push constant.
+    private const string CutoutVertexShader = """
+#version 460
+
+struct CSMCascade
+{
+    mat4 viewProj;
+    float splitNear;
+    float splitFar;
+    float invDepthRange;
+    float texelWorldSize;
+};
+
+layout (set = 0, binding = 0) uniform CsmShadows
+{
+    CSMCascade cascades[6];
+} shadowUbo;
+
+layout (location = 0) in vec3 inPos;
+layout (location = 2) in vec2 inUV;
+
+struct InstanceData
+{
+    mat4 WorldMatrix;
+};
+
+layout (set = 1, binding = 0) readonly buffer InstanceStorageBlock
+{
+    InstanceData Data[];
+} InstanceStorage;
+
+layout (push_constant) uniform PushConsts
+{
+    int cascadeIndex;
+    int firstDraw;
+} pushConsts;
+
+layout (location = 0) out vec2 outUv;
+layout (location = 1) out flat int outDrawIndex;
+
+void main()
+{
+    mat4 worldMatrix = InstanceStorage.Data[gl_InstanceIndex].WorldMatrix;
+    outUv = inUV;
+    outDrawIndex = pushConsts.firstDraw + gl_DrawID;
+    gl_Position = shadowUbo.cascades[pushConsts.cascadeIndex].viewProj * (worldMatrix * vec4(inPos, 1.0));
+}
+""";
+
+    // Set 2 is the game's bindless texture library (GpuTextureSystem.Layout), set 3 the static objects' per-draw data
+    // (StaticObjectRenderer.PerDrawDataDescriptorSetLayout: the PerDrawData array and the sampler).
+    private const string CutoutFragmentShader = """
+#version 460
+#extension GL_EXT_nonuniform_qualifier : require
+
+layout (set = 2, binding = 0) uniform texture2D globalTextures[];
+
+struct PerDrawData
+{
+    int diffuseTextureIndex;
+    int normalTextureIndex;
+    int pbrTextureIndex;
+    int emissiveTextureIndex;
+    int tfiTextureIndex;
+    int alphaTextureIndex;
+};
+
+layout (set = 3, binding = 0) readonly buffer PerDrawStorageBlock
+{
+    PerDrawData Data[];
+} perDrawStorageBuffer;
+
+layout (set = 3, binding = 1) uniform sampler textureSampler;
+
+layout (location = 0) in vec2 inUv;
+layout (location = 1) in flat int inDrawIndex;
+
+void main()
+{
+    PerDrawData drawData = perDrawStorageBuffer.Data[inDrawIndex];
+""" + StaticShader.Cutout + "\n" + """
+}
+""";
+
     /// <summary>Props smaller than this (bounding radius at scale 1, metres) cast nothing.</summary>
     internal const float SmallestProp = 0.5f;
 
@@ -108,6 +193,7 @@ void main()
     private sealed class FrameCommands
     {
         public readonly List<(int First, int Count)> Runs = new(64);
+        public readonly List<(int First, int Count)> CutoutRuns = new(16);
     }
 
     private static readonly Dictionary<IViewport, FrameCommands[]> Commands = new(ReferenceEqualityComparer.Instance);
@@ -118,6 +204,12 @@ void main()
     private static VkShaderModule _module;
     private static VkPipeline _pipeline;
     private static VkPipelineLayout _pipelineLayout;
+    private static VkShaderModule _cutoutVertex;
+    private static VkShaderModule _cutoutFragment;
+    private static VkPipeline _cutoutPipeline;
+    private static VkPipelineLayout _cutoutLayout;
+    // Position and UV of DeviceMeshInterleaved's vertex (position, normal, UV); native memory, kept for the game's run.
+    private static VertexInput? _cutoutInput;
     private static CascadedShadowSystem? _pipelineCsm;
     private static VkPipeline _pipelineStaticPrePass;
     private static bool _failed;
@@ -213,7 +305,10 @@ void main()
     private static void UpdateRenderDataPrefix(IViewport viewport, int frameIndex)
     {
         if (Commands.TryGetValue(viewport, out FrameCommands[]? frames) && frameIndex < frames.Length)
+        {
             frames[frameIndex].Runs.Clear();
+            frames[frameIndex].CutoutRuns.Clear();
+        }
         CascadesDrawn = _cascadesThisFrame;
         _cascadesThisFrame = 0;
     }
@@ -224,27 +319,33 @@ void main()
         if (!ComplexOptions.Shadows || __instance.Bucket != StaticObjectModel.DrawBucket.Opaque) return;
         if (!CasterKeys.Contains(__instance.Template.Key)) return;
         var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
-        __state = data == null ? 0 : (int)data.DrawCommandVectors[frameIndex].ElementCount;
+        int count = data == null ? 0 : (int)data.DrawCommandVectors[frameIndex].ElementCount;
+        __state = (count << 1) | (IsCutout(__instance) ? 1 : 0);
     }
+
+    /// <summary>StaticShader's cutout marker: a ThinFilm map and no Alpha map.</summary>
+    internal static bool IsCutout(StaticObjectModel model) =>
+        model.Template.Material?.Value is { AlphaMap: null, ThinFilmMap: not null };
 
     // WriteInstancesToGpu adds one command when the model has instances in this viewport, so a grown count marks the
     // command of a caster at the old count.
     private static void WriteInstancesPostfix(IViewport viewport, int frameIndex, int __state)
     {
         if (__state < 0) return;
+        int count = __state >> 1;
         var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
-        if (data == null || (int)data.DrawCommandVectors[frameIndex].ElementCount != __state + 1) return;
+        if (data == null || (int)data.DrawCommandVectors[frameIndex].ElementCount != count + 1) return;
         if (!Commands.TryGetValue(viewport, out FrameCommands[]? frames))
         {
             frames = new FrameCommands[data.DrawCommandVectors.Length];
             for (int i = 0; i < frames.Length; i++) frames[i] = new FrameCommands();
             Commands.Add(viewport, frames);
         }
-        var runs = frames[frameIndex].Runs;
-        if (runs.Count > 0 && runs[^1].First + runs[^1].Count == __state)
+        var runs = (__state & 1) != 0 ? frames[frameIndex].CutoutRuns : frames[frameIndex].Runs;
+        if (runs.Count > 0 && runs[^1].First + runs[^1].Count == count)
             runs[^1] = (runs[^1].First, runs[^1].Count + 1);
         else
-            runs.Add((__state, 1));
+            runs.Add((count, 1));
     }
 
     private static void AddCommandsCsmPostfix(CommandBuffer inCmdBuffer, IViewport viewport, int inFrameIndex, int inCascade)
@@ -254,7 +355,8 @@ void main()
         {
             if (!Commands.TryGetValue(viewport, out FrameCommands[]? frames) || inFrameIndex >= frames.Length) return;
             var runs = frames[inFrameIndex].Runs;
-            if (runs.Count == 0 || !SphereCentreEgo.TryGetValue(viewport, out double3 centre)) return;
+            var cutoutRuns = frames[inFrameIndex].CutoutRuns;
+            if (runs.Count + cutoutRuns.Count == 0 || !SphereCentreEgo.TryGetValue(viewport, out double3 centre)) return;
             CascadedShadowSystem csm = Program.GetCSMSystem();
             if (!OverlapsCascade(csm.CascadeData[inCascade].ViewProj, centre)) return;
             var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
@@ -271,9 +373,33 @@ void main()
             inCmdBuffer.PushConstants(_pipelineLayout, VkShaderStageFlags.VertexBit, ByteSize.Zero, inCascade);
             DeviceMeshInterleaved.Shared.BindBuffers(inCmdBuffer);
             DeviceVector commands = data.DrawCommandVectors[inFrameIndex];
+            // Without our static shader the cut-out pieces are drawn whole, as cards, and cast that way here too.
+            bool cut = StaticShader.Active && _cutoutPipeline.VkHandle != 0;
             foreach ((int first, int count) in runs)
                 inCmdBuffer.DrawIndexedIndirect(commands.VkBuffer, commands.Offset + (ulong)(first * CommandStride), count,
                     ByteSize.Of<VkDrawIndexedIndirectCommand>());
+            if (!cut)
+                foreach ((int first, int count) in cutoutRuns)
+                    inCmdBuffer.DrawIndexedIndirect(commands.VkBuffer, commands.Offset + (ulong)(first * CommandStride), count,
+                        ByteSize.Of<VkDrawIndexedIndirectCommand>());
+            else if (cutoutRuns.Count > 0)
+            {
+                inCmdBuffer.BindPipeline(VkPipelineBindPoint.Graphics, _cutoutPipeline);
+                inCmdBuffer.BindDescriptorSets(VkPipelineBindPoint.Graphics, _cutoutLayout, 0,
+                    new ReadOnlySpan<VkDescriptorSet>(in csmSet), new Span<ByteSize32>(ref csmOffset));
+                inCmdBuffer.BindDescriptorSet(VkPipelineBindPoint.Graphics, _cutoutLayout, 1,
+                    data.PerInstanceDescriptorSets[inFrameIndex], default(Span<ByteSize32>));
+                inCmdBuffer.BindDescriptorSet(VkPipelineBindPoint.Graphics, _cutoutLayout, 2,
+                    Program.Instance.TextureSystem.DescriptorSet, default(Span<ByteSize32>));
+                inCmdBuffer.BindDescriptorSet(VkPipelineBindPoint.Graphics, _cutoutLayout, 3,
+                    data.PerDrawDescriptorSets[inFrameIndex], default(Span<ByteSize32>));
+                foreach ((int first, int count) in cutoutRuns)
+                {
+                    inCmdBuffer.PushConstants(_cutoutLayout, VkShaderStageFlags.VertexBit, ByteSize.Zero, new int2(inCascade, first));
+                    inCmdBuffer.DrawIndexedIndirect(commands.VkBuffer, commands.Offset + (ulong)(first * CommandStride), count,
+                        ByteSize.Of<VkDrawIndexedIndirectCommand>());
+                }
+            }
             _cascadesThisFrame++;
         }
         catch (Exception ex)
@@ -354,17 +480,74 @@ void main()
             Fail("the shadow pipeline failed to build");
             return false;
         }
+        BuildCutoutPipeline(csm, device, rasterization, dynamicState);
         _pipelineCsm = csm;
         _pipelineStaticPrePass = StaticObjectRenderer.PrePassPipeline;
         return true;
+    }
+
+    // The cut-out casters' pipeline; when it does not build they cast whole (cards), one line in the log.
+    private static unsafe void BuildCutoutPipeline(CascadedShadowSystem csm, DeviceEx device, VkPipelineRasterizationStateCreateInfo rasterization,
+        VkPipelineDynamicStateCreateInfo dynamicState)
+    {
+        try
+        {
+            if (_cutoutVertex.VkHandle == 0)
+                _cutoutVertex = ShaderModuleUtils.FromString(device, Encoding.UTF8.GetBytes(CutoutVertexShader), VkShaderStageFlags.VertexBit,
+                    ShaderModuleUtils.CloneDefaultCompileOptions(), "PreGameComplex_StaticObjectShadowCutout.vert"u8);
+            if (_cutoutFragment.VkHandle == 0)
+                _cutoutFragment = ShaderModuleUtils.FromString(device, Encoding.UTF8.GetBytes(CutoutFragmentShader), VkShaderStageFlags.FragmentBit,
+                    ShaderModuleUtils.CloneDefaultCompileOptions(), "PreGameComplex_StaticObjectShadowCutout.frag"u8);
+            _cutoutInput ??= new VertexInput(1, 2)
+                .AddBinding(0, ByteSize.Of<float3>(2) + ByteSize.Of<float2>(), VkVertexInputRate.Vertex)
+                .AddAttribute(0, 0, VkFormat.R32G32B32SFloat, new ByteSize(0u))
+                .AddAttribute(2, 0, VkFormat.R32G32SFloat, new ByteSize(24u));
+
+            var pushRange = new VkPushConstantRange { StageFlags = VkShaderStageFlags.VertexBit, Offset = ByteSize.Zero, Size = ByteSize.Of<int2>() };
+            VkDescriptorSetLayout* setLayouts = stackalloc VkDescriptorSetLayout[4];
+            setLayouts[0] = csm.DescriptorSetLayout;
+            setLayouts[1] = StaticObjectRenderer.PerInstanceDataDescriptorSetLayout;
+            setLayouts[2] = Program.Instance.TextureSystem.Layout;
+            setLayouts[3] = StaticObjectRenderer.PerDrawDataDescriptorSetLayout;
+            _cutoutLayout = device.CreatePipelineLayout(new ReadOnlySpan<VkDescriptorSetLayout>(setLayouts, 4),
+                new ReadOnlySpan<VkPushConstantRange>(in pushRange), null);
+
+            VkPipelineShaderStageCreateInfo* stages = stackalloc VkPipelineShaderStageCreateInfo[2];
+            stages[0] = new VkPipelineShaderStageCreateInfo { Name = Presets.Entrypoint.Main, Module = _cutoutVertex, Stage = VkShaderStageFlags.VertexBit };
+            stages[1] = new VkPipelineShaderStageCreateInfo { Name = Presets.Entrypoint.Main, Module = _cutoutFragment, Stage = VkShaderStageFlags.FragmentBit };
+            var info = new VkGraphicsPipelineCreateInfo
+            {
+                Layout = _cutoutLayout,
+                StageCount = 2,
+                Stages = stages,
+                DynamicState = &dynamicState,
+                VertexInputState = _cutoutInput,
+                InputAssemblyState = Presets.InputAssembly.TriangleList,
+                RasterizationState = &rasterization,
+                DepthStencilState = Presets.DepthStencil.DepthTestWrite,
+                ColorBlendState = Presets.BlendState.BlendNone
+            };
+            csm.SetupGraphicsPipeline(ref info);
+            _cutoutPipeline = device.CreateGraphicsPipeline(PipelineCaches.Shared, info, null);
+            if (_cutoutPipeline.VkHandle == 0) throw new InvalidOperationException("no pipeline");
+        }
+        catch (Exception ex)
+        {
+            _cutoutPipeline = default;
+            Console.WriteLine("pre-game: launch-complex: cut-out shadows off, leaves cast whole: " + ex.Message);
+        }
     }
 
     private static void DestroyPipeline(DeviceEx device)
     {
         if (_pipeline.VkHandle != 0) device.DestroyPipeline(_pipeline, null);
         if (_pipelineLayout.VkHandle != 0) device.DestroyPipelineLayout(_pipelineLayout, null);
+        if (_cutoutPipeline.VkHandle != 0) device.DestroyPipeline(_cutoutPipeline, null);
+        if (_cutoutLayout.VkHandle != 0) device.DestroyPipelineLayout(_cutoutLayout, null);
         _pipeline = default;
         _pipelineLayout = default;
+        _cutoutPipeline = default;
+        _cutoutLayout = default;
     }
 
     private static void Fail(string message)

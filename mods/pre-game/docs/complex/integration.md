@@ -154,7 +154,22 @@ that line, and the site drew on.
   blend reflections and highlights keep full strength and what lies behind shows through. Without the marker an alpha material is drawn
   as before: the stock pads' gravel edges have alpha maps, and dividing their light by alpha hardened their soft edges (seen in the first
   image diff, 4.7 % of the picture changed).
-* **Stock pads unchanged**, measured: LC-39A from 120 m, paused, shader on against off: 0 pixels differ at the harness's threshold of 12,
+* **Cut-out** is a material with a `<ThinFilm>` map and **no** `<Alpha>` map (glass has both); the ThinFilm map is the mask
+  (`<ThinFilm Ref="PreGameComplex_Foliage_Alpha" />` in place of `<Alpha .../>`). Without an alpha map the game puts the piece in the
+  Opaque bucket: depth written, drawn in the normal pre-pass, cast by our shadows. Fragments whose mask is under 0.5 are discarded
+  in the colour pass, in the pre-pass (`StaticObjectNormalIndirect.frag`, changed at the same anchor, the line that reads the draw's
+  material) and in our shadow pass (a second depth pipeline with a fragment stage for cut-out casters, reading the per-draw data and
+  the bindless textures; a run's first command comes as a push constant because `gl_DrawID` restarts per indirect call). The mask is
+  multiplied by 1 + 0.25 per mip level (`textureQueryLod`), so leaves keep their mass into the distance instead of thinning to
+  nothing. Two-sided: the game culls back faces in every static pipeline and changing that would touch every stock pad, so a card
+  seen from both sides gets its faces doubled with flipped normals in the export. Shader change off: cut-out pieces are drawn and
+  cast whole, as cards (`art.md`: the albedo under the holes carries the leaf colour). Only our materials carry the marker; stock
+  statics have no ThinFilm map (a part material with one used on another mod's static object would be cut by its red channel).
+  *Run in the game* with the marker put into the deployed copy of the Foliage material only: the grounds tree and palm show single
+  leaves and sky between them; with the shader off they are pale cards. The cut-out shadow pipeline builds (no log line); the
+  shadows themselves were not seen, the sky stayed overcast in every run.
+* **Stock pads unchanged**, measured: LC-39A from 120 m, paused, shader on against off (glow and glass; again with the cut-out on
+  2026-12-16): 0 pixels differ at the harness's threshold of 12,
   232 of 2 million by one or more steps (the noise between two identical pictures is of that order).
 * *Run in the game* with the glass marker and flat glowing maps put into the deployed copy only (the committed materials are the art
   export's): at noon from the plaza the domes read as clear glass with full-strength sun highlights and brighter grazing edges; from
