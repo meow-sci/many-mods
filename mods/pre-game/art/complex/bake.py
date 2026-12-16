@@ -309,6 +309,19 @@ def build(mat, p):
         grain = n.new('TexWave', {'Vector': n.vec(n.mul(a, .15), n.add(b, n.mul(n.noise(obj, 2., 3.), .08))), 'Scale': 40.,
                                   'Distortion': 4., 'Detail': 3.}, wave_type='BANDS', bands_direction='Y').outputs['Fac']
         col = n.mix(n.mul(grain, .45), col, lin(p['grime']))
+    elif pat == 'strata':
+        # sedimentary rock: beds pattern_size thick in object z, wavy and uneven, each its own tone between base and alt,
+        # a dark parting at each bed's foot, and pale dust settled on faces that look up
+        zz = n.add(z, n.mul(n.noise(obj, .35, 2.), s * .9))
+        beds = n.math('DIVIDE', zz, s)
+        tone = n.new('TexWhiteNoise', {'Vector': n.vec(n.math('FLOOR', beds), 0., 0.)}, noise_dimensions='3D').outputs['Value']
+        col = n.mix(n.mul(tone, .8), col, lin(p['alt']))
+        parting = n.ramp(n.math('FRACT', beds), .12, 0.)
+        col = n.mix(n.mul(parting, .6), col, lin(p['grime']))
+        height = n.sub(height, n.mul(parting, .004))
+        settled = n.mul(n.ramp(up, .4, .8), n.ramp(n.noise(obj, 2.5, 4.), .3, .6))
+        col = n.mix(n.mul(settled, .8), col, lin('#cbb791'))
+        rough = n.add(rough, n.mul(settled, .05))
 
     # stencilled text in a sparse grid (one in three tiles)
     if p['stencil']:

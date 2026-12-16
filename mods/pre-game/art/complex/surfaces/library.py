@@ -100,6 +100,13 @@ SURFACES = {
                            stencil='MEOW SPACE CENTER', stencil_colour='#f1efe8', stencil_size=.045),   # canopy fascia
     'NumberPlate':    dict(base='#e9e6dc', alt='#dedbd0', rough=.4, mottle=.1, crevice=.4, streak=0, edge=.2,
                            stencil='MSC 07', stencil_colour='#1c1c1c', stencil_size=.03),
+    # proving grounds: bedded rock with dust on top, a workshop tent's PVC
+    'Sandstone':      dict(base='#b28f63', alt='#94734f', grime='#54412f', rough=.92, mottle=.55, crevice=.65, streak=.2,
+                           bump=.005, scale=5, pattern='strata', pattern_size=.11, wear=0),
+    'Limestone':      dict(base='#bcb19b', alt='#a19682', grime='#5f584b', rough=.9, mottle=.5, crevice=.6, streak=.25,
+                           bump=.004, scale=6, pattern='strata', pattern_size=.17, wear=0),
+    'TentFabric':     dict(base='#e3e1da', alt='#d6d3cb', grime='#7a7468', rough=.7, mottle=.25, crevice=.35, streak=.4,
+                           pattern='weave', pattern_size=.003, bump=.0004),
 
     # golf carts in use: dust thrown up round the wheel arches and along the sills, handled edges, a scuffed mat, a worn wheel
     'CartBodyWhite':  dict(base='#d4d3cf', alt='#cbcac5', grime='#7a6f5c', rough=.4, mottle=.2, crevice=.35, streak=.08,

@@ -107,6 +107,7 @@ TABLE = {
     'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
     'Grounds':       ('atlas', 2048, None, '#e4e2da', .6, 0, ()),                # grounds: road paint, landmark rocket, flags, sign posts (baked)
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
+    'Proving':       ('atlas', 2048, None, '#b59c72', .7, .1, ('emissive',)),     # proving: boulders, tyres, posts, tent, gantry (baked)
     # dish: The Dish's own baked atlases (mods/the-dish/assets/Textures, our own art), copied at 2048 by dish_textures.py
     'DishTower':     ('atlas', 2048, None, '#c9c5bb', .7, 0, ('open',)),
     'DishMachinery': ('atlas', 2048, None, '#b9bbb8', .5, .4, ('open',)),

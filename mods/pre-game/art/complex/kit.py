@@ -92,6 +92,9 @@ PROPS = {   # name: (owner module, triangles)
     'Cart': ('cart', 4000), 'CartBlue': ('cart', 4000), 'CartOrange': ('cart', 4000), 'CartScreen': ('cart', 40),
     'CartBody': ('cart', 3200), 'CartWheel': ('cart', 400), 'CartAxle': ('cart', 400),   # parts of the drivable cart
     'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
+    'Boulder1': ('proving', 700), 'Boulder2': ('proving', 700), 'Boulder3': ('proving', 700), 'Boulder4': ('proving', 700),
+    'Boulder5': ('proving', 700), 'MarkerPost': ('proving', 80), 'TyreStack': ('proving', 700), 'SlalomPost': ('proving', 80),
+    'SpareWheel': ('proving', 500), 'FloodMast': ('proving', 600),
     'EngHut': ('engines', 420), 'EngCamBox': ('engines', 160), 'EngBeacon': ('engines', 260), 'EngSmall': ('engines', 700),
 }
 # Furniture over 0.4 m gets one box collider wherever it is placed: full sizes (along the prop's x, y, z), centred over
@@ -107,6 +110,7 @@ PROP_BOX = {
     'ParkBench': (.55, 1.25, .55), 'ChargePost': (.3, .36, 1.05), 'LitterBin': (.42, .42, .62),
     'EngHut': (3.2, 3.2, 2.9), 'EngCamBox': (.9, .9, 1.5), 'EngBeacon': (.3, .3, 5.0),
     'TrackBox': (.7, 1.0, 1.5), 'RailFloodlight': (.4, .4, 11.5), 'Stool': (.32, .32, .5), 'FilingCabinet': (.42, .3, .85),
+    'TyreStack': (.64, .64, .8), 'FloodMast': (.4, .4, 9.0),
 }
 SMALL_PROP = .5          # props lower than this (m) are drawn within 45 m and cast no shadow; others within 120 m
 STEP_RISE = L['steps']['rise']
