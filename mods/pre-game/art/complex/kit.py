@@ -85,7 +85,9 @@ PROPS = {   # name: (owner module, triangles)
     'GrowRack': ('science', 600), 'Printer3D': ('science', 120), 'Whiteboard': ('science', 80), 'FumeHood': ('science', 160),
     'LabIsland': ('science', 160), 'Rock': ('science', 60),
     'Plant': ('grounds', 150), 'Bollard': ('grounds', 40), 'PathLamp': ('grounds', 80), 'Tree': ('grounds', 600),
-    'Shrub': ('grounds', 200),
+    'Shrub': ('grounds', 200), 'TreePalm': ('grounds', 600), 'PlantPalm': ('grounds', 150), 'PlantFern': ('grounds', 150),
+    'ParkBench': ('grounds', 220), 'BikeRack': ('grounds', 120), 'ChargePost': ('grounds', 140), 'LitterBin': ('grounds', 80),
+    'FlagPole': ('grounds', 140),
     'Cart': ('cart', 12000),
     'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
 }
@@ -99,6 +101,7 @@ PROP_BOX = {
     'ToolTrolley': (.5, .8, .62), 'CableReel': (.5, .35, .5), 'CamTripod': (.5, .5, 1.1), 'GrowRack': (.5, 1.4, 1.25),
     'Whiteboard': (.4, 1.6, 1.4), 'FumeHood': (.75, 1.3, 1.5), 'LabIsland': (1.0, 2.2, .62), 'Rock': (.8, .7, .45),
     'Cone': (.3, .3, .45), 'Bollard': (.24, .24, .8), 'PathLamp': (.32, .32, 1.2), 'Shrub': (1.6, 1.6, 1.2),
+    'ParkBench': (.55, 1.25, .55), 'ChargePost': (.3, .36, 1.05), 'LitterBin': (.42, .42, .62),
     'TrackBox': (.7, 1.0, 1.5), 'RailFloodlight': (.4, .4, 11.5), 'Stool': (.32, .32, .5), 'FilingCabinet': (.42, .3, .85),
 }
 SMALL_PROP = .5          # props lower than this (m) are drawn within 45 m and cast no shadow; others within 120 m
@@ -180,8 +183,60 @@ def Mesh(pivot=(0, 0, 0)):
                 import bake
                 return bake.surface(self, name)
 
+            def bent(self, centre, k=.75):
+                """`with s.bent((x, y, z)):` foliage: the normals of every face the block adds are bent k of the way to
+                the direction away from centre (in the shape's frame), so a crown of leaves shades as one round mass
+                (set as custom normals by build)."""
+                return _Bent(self, centre, k)
+
         _Lazy.cls = SiteMesh
     return _Lazy.cls(pivot)
+
+
+BENT = 'bent'             # bmesh face int layer: 1-based index into the shape's `bents` [(centre, k)], 0 = normals as built
+
+
+class _Bent:
+    def __init__(self, shape, centre, k):
+        self.s, self.c, self.k = shape, tuple(centre), k
+
+    def __enter__(self):
+        bm = self.s.bm
+        if bm.faces.layers.int.get(BENT) is None:
+            bm.faces.layers.int.new(BENT)                     # before remembering faces: a new layer makes them stale
+        self.before = set(bm.faces)
+        return self.s
+
+    def __exit__(self, *exc):
+        if exc[0] is None:
+            bents = self.s.__dict__.setdefault('bents', [])
+            bents.append((self.c, self.k))
+            lay = self.s.bm.faces.layers.int[BENT]
+            for f in self.s.bm.faces:
+                if f not in self.before:
+                    f[lay] = len(bents)
+        return False
+
+
+def bend_normals(me, bents):
+    """Custom normals for the faces s.bent(...) marked, from the mesh's own corner normals; drops the marker attribute."""
+    att = me.attributes.get(BENT)
+    if att is None:
+        return
+    from mathutils import Vector
+    marks = [a.value for a in att.data]
+    me.attributes.remove(att)
+    if not bents or not any(marks):
+        return
+    normals = [Vector(n.vector) for n in me.corner_normals]
+    for poly in me.polygons:
+        b = marks[poly.index]
+        if b:
+            c, k = bents[b - 1]
+            for li in poly.loop_indices:
+                r = (me.vertices[me.loops[li].vertex_index].co - Vector(c)).normalized()
+                normals[li] = normals[li].lerp(r, k).normalized()
+    me.normals_split_custom_set([tuple(n) for n in normals])
 
 
 def rot_z(deg):
@@ -421,7 +476,50 @@ def blender_material(name):
         m.use_backface_culling = True
         if name == 'NetGlass':
             net_glass_preview(m)
+        else:
+            textured_preview(m, name)
     return m
+
+
+def textured_preview(m, name):
+    """Wire the material's real maps (assets/Textures) into the preview shader once they exist and are larger than a
+    placeholder: diffuse (sRGB), normal (OpenGL, as Blender), ORM (rough in G, metal in B), emissive and alpha (.r).
+    Images load lazily, so a build that never renders pays nothing."""
+    import bpy
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    images = {}
+    for which in materials.maps(name):
+        path = layout.TEXTURES / f'{materials.tex_name(name, which)}.png'
+        if not path.exists():
+            return
+        with open(path, 'rb') as f:                       # width from the PNG header: img.size would decode the file
+            width = int.from_bytes(f.read(24)[16:20], 'big')
+        if width <= materials.PLACEHOLDER:
+            return
+        img = bpy.data.images.load(str(path), check_existing=True)
+        img.colorspace_settings.name = 'sRGB' if which in ('Diffuse', 'Emissive') else 'Non-Color'
+        images[which] = img
+
+    def tex(which):
+        t = nt.nodes.new('ShaderNodeTexImage')
+        t.image = images[which]
+        return t
+    nt.links.new(tex('Diffuse').outputs['Color'], b.inputs['Base Color'])
+    if 'ORM' in images:
+        sep = nt.nodes.new('ShaderNodeSeparateColor')
+        nt.links.new(tex('ORM').outputs['Color'], sep.inputs[0])
+        nt.links.new(sep.outputs[1], b.inputs['Roughness'])
+        nt.links.new(sep.outputs[2], b.inputs['Metallic'])
+    if 'Normal' in images:
+        nm = nt.nodes.new('ShaderNodeNormalMap')
+        nt.links.new(tex('Normal').outputs['Color'], nm.inputs['Color'])
+        nt.links.new(nm.outputs[0], b.inputs['Normal'])
+    if 'Emissive' in images:
+        nt.links.new(tex('Emissive').outputs['Color'], b.inputs['Emission Color'])
+        b.inputs['Emission Strength'].default_value = 1.0
+    if 'Alpha' in images:
+        nt.links.new(tex('Alpha').outputs['Color'], b.inputs['Alpha'])
 
 
 def net_glass_preview(m):
@@ -608,6 +706,7 @@ def build(module):
             name = mesh_id(module, pname)
             me = bpy.data.meshes.new(name)
             pbm.to_mesh(me)
+            bend_normals(me, p['mesh'].__dict__.get('bents'))
             me.materials.append(blender_material(p['material']))
             ob = bpy.data.objects.new(name, me)
             cp.objects.link(ob)
@@ -618,6 +717,7 @@ def build(module):
         finish(bm, p['material'], 35, p.get('cell'))
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
+        bend_normals(me, p['mesh'].__dict__.get('bents'))
         me.materials.append(blender_material(p['material']))
         ob = bpy.data.objects.new(name, me)
         cr.objects.link(ob)
