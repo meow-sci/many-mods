@@ -191,12 +191,13 @@ through the glass. Pictures with lights on and off need some 300 frames after a 
 * Switch off, or no site: the game's room, untouched.
 
 **Horizontal building.** A segmented control drawn after the editor's toolbar; when a part is taken from the parts list in horizontal mode, its start rotation is turned by 90 degrees (its +X along craft +Z).
-Not for parts with a module of ours that marks rover parts, nor when a connector or face snap sets the rotation. Remembered for the session, off at start.
+Not for rover parts (editor tag `Rovers`, or an id listed in any `RoverParts/*.json`: they are modelled with +Z forward and +X up), nor when a connector or face snap sets the rotation. Remembered for the session, off at start.
 
 # Proving grounds
 
 A second decal, order after the flat one, additive, with our height map (`assets/Textures/Complex_ProvingHeight`, made by `art/complex/proving_terrain.py`) and the sandy biome if a decal can choose it.
 The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Check in the game: terrain mesh, physics and rover ground agree within 5 cm near the camera.
+The rovers read heights through `GetTerrainHeightFromDirCcf` on a 0.5 m grid, so waves are at least 3 m long and every sharp edge is a box or hull; at most 24 obstacles near one rover. Compare with `rover.probe` once both branches meet.
 If the terrain's own mesh is too coarse for the 0.3 m whoops, those become static hulls.
 
 # Collision
