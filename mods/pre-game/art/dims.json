@@ -138,7 +138,7 @@
     },
 
     "RockerBogieSRight": {
-      "family": "rocker", "set": "RockerBogieS", "budget": 25000,
+      "family": "rocker", "set": "RockerBogieS", "model": "rockers", "budget": 25000,
       "pivotY": 0.05, "hubY": 0.17, "middleHubY": 0.21, "front": [-0.355, 0.486], "bogie": [-0.133, -0.418], "middle": [-0.355, -0.169], "rear": [-0.355, -0.764],
       "limitsDeg": [25, 40],
       "beamY": 0.08, "steerTopX": -0.18, "steerY": 0.27,
@@ -156,9 +156,9 @@
                      "HubRear": {"at": [-0.355, 0.17, -0.764], "faces": "+Y"}},
       "hulls": [{"on": "Base", "cylinder": {"axis": "Y", "radius": 0.045, "from": 0, "to": 0.05}}]
     },
-    "RockerBogieSLeft": {"mirrorOf": "RockerBogieSRight"},
+    "RockerBogieSLeft": {"mirrorOf": "RockerBogieSRight", "model": "rockers"},
     "RockerBogieMRight": {
-      "family": "rocker", "set": "RockerBogieM", "budget": 25000,
+      "family": "rocker", "set": "RockerBogieM", "model": "rockers", "budget": 25000,
       "pivotY": 0.10, "hubY": 0.40, "middleHubY": 0.52, "front": [-0.642, 0.880], "bogie": [-0.240, -0.754], "middle": [-0.642, -0.304], "rear": [-0.642, -1.380],
       "limitsDeg": [25, 45],
       "beamY": 0.18, "steerTopX": -0.30, "steerY": 0.56,
@@ -176,7 +176,7 @@
                      "HubRear": {"at": [-0.642, 0.40, -1.380], "faces": "+Y"}},
       "hulls": [{"on": "Base", "cylinder": {"axis": "Y", "radius": 0.09, "from": 0, "to": 0.10}}]
     },
-    "RockerBogieMLeft": {"mirrorOf": "RockerBogieMRight"},
+    "RockerBogieMLeft": {"mirrorOf": "RockerBogieMRight", "model": "rockers"},
 
     "ChassisS": {
       "family": "chassis", "model": "chassis", "set": "ChassisS", "budget": 30000, "size": [0.20, 0.46, 0.70],

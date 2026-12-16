@@ -192,6 +192,20 @@ dust on faces that look up and packed in corners.
   arm ends short of its ball joint by up to 2.6 cm on `CornerL` and 4.8 cm on `CornerXL` (it was 15 cm with arm lines
   meeting at the virtual pivot). The steering actuator stretches by up to 31 percent at full lock, which reads as an
   actuator extending.
+* **Rocker-bogies** (`rockers.py`, about 20 200 and 18 000 triangles per hand): laid out after the Perseverance drawing
+  and the Curiosity photograph in `art/reference/rocker-bogie/`. A cast rocker hub on the pivot housing (square bolted
+  foot, gussets) with its bolted bearing cover and the differential crank on top; the front tube slopes down and out to
+  the front steering actuator, the rear tube runs to the rocker's bearing inboard of the bogie hub. The bogie's front
+  leg runs straight to the middle wheel's hub plate, its rear leg to the rear actuator. Actuators: bearing ring, black
+  ribbed gear housing, motor can with a round connector. Forks: the output flange with its hard stop, a gooseneck that
+  runs inboard just above the wheel, down past its inner side and out to the hub plate, a gusset in the bend. Harnesses
+  ride on top of the tubes, tied, with a service loop at the bogie pivot and at each fork. `RockerBogieM` is
+  black-coated titanium with dark cast hubs (Curiosity), `RockerBogieS` bare titanium and light fittings (Spirit).
+  A long bent tube is built as several closed pieces (`bent_tube`), because one island round a bend folds over itself
+  in the atlas. The left hand is the right one mirrored, sharing its texels.
+  `rockers.py --part <Name> --poses` poses it with the fitted motors and wheel blockouts (M: `MotorM` and
+  `WheelFineTread`, S: `MotorS` and `WheelScout`) at both rocker and bogie limits and at 90 degrees of steering either
+  way, alone and together; no pose of either hand clashes. The atlas allows 4 px/cm on M and 7.6 on S.
 
 # What the game asks
 
