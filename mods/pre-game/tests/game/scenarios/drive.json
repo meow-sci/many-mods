@@ -596,16 +596,83 @@
    }
   },
   {
+   "call": "window.get",
+   "save": "win"
+  },
+  {
+   "log": "HUD default at ${hud.rovers.0.drive.hudCorner.0}, ${hud.rovers.0.drive.hudCorner.1} (size ${hud.rovers.0.drive.hudSize.0} x ${hud.rovers.0.drive.hudSize.1}) on a ${win.framebufferWidth} x ${win.framebufferHeight} screen: right of the navball, on the bottom edge"
+  },
+  {
    "expect": {
-    "path": "hud.rovers.0.drive.hudPlace.0",
-    "equals": 0.02
+    "path": "hud.rovers.0.drive.hudPlace",
+    "equals": null
    }
   },
   {
    "expect": {
-    "path": "hud.rovers.0.drive.hudPlace.1",
-    "equals": 0.72
+    "path": "hud.rovers.0.drive.hudCorner.0",
+    "min": 155,
+    "max": 180
    }
+  },
+  {
+   "expect": {
+    "path": "hud.rovers.0.drive.hudCorner.1",
+    "min": 820
+   }
+  },
+  {
+   "call": "window.set",
+   "params": {
+    "framebufferWidth": 1280,
+    "framebufferHeight": 720
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "hud-default-place-1280x720",
+   "ui": true
+  },
+  {
+   "call": "rover.state",
+   "save": "hud720"
+  },
+  {
+   "log": "at 1280x720: HUD at ${hud720.rovers.0.drive.hudCorner.0}, ${hud720.rovers.0.drive.hudCorner.1}, size ${hud720.rovers.0.drive.hudSize.0} x ${hud720.rovers.0.drive.hudSize.1}"
+  },
+  {
+   "expect": {
+    "path": "hud720.rovers.0.drive.hudCorner.0",
+    "min": 0,
+    "max": 20
+   }
+  },
+  {
+   "expect": {
+    "path": "hud720.rovers.0.drive.hudCorner.1",
+    "min": 330,
+    "max": 385
+   }
+  },
+  {
+   "call": "window.set",
+   "params": {
+    "framebufferWidth": "${win.framebufferWidth}",
+    "framebufferHeight": "${win.framebufferHeight}"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
   },
   {
    "expect": {
@@ -719,6 +786,9 @@
    "params": {
     "speed": 100
    }
+  },
+  {
+   "call": "pregame.state"
   },
   {
    "call": "bridge.wait",

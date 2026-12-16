@@ -126,7 +126,10 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 | On, but not near ground (flown, carried, in orbit) | not simulated | never held |
 
 * At rest (all speeds below 0.02 m/s and 0.02 rad/s for 1 s, at least 3 wheels or 2 on a two-wheeler touching) the postfix sets
-  `MotionlessTime` to 1 s, and the game itself puts it on rails as `Landed`. It keeps its pose to the last bit. Nothing moves, so
+  `MotionlessTime` to 1 s and marks the situation on rails, as `ConstraintSim.ReadBackFromSim` does for a body Bepu put to sleep,
+  and the game puts it on rails as `Landed`. Seen 2026-12-16: something in the game's step sets the motionless time back to 0 before
+  its rails check every step (`rover.state` `motionlessBefore`), and the rover goes on rails about 3.4 s after it stands still; the
+  cause is not found yet. It keeps its pose to the last bit. Nothing moves, so
   no physics is skipped.
 * Switched off while rolling, it brakes. Touching ground at under 0.5 m/s for 10 s of game time it is parked even if it still creeps.
 * Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
@@ -204,7 +207,9 @@ rut field as projected decals. Both can be switched off, and both are last in th
 
 Its size is fixed: each text has a column as wide as its longest value, each lamp its own place, so nothing shifts when values change.
 
-A small overlay of our own. It starts near a lower corner, clear of the rover in the middle and of the game's own displays, and is dragged
+A small overlay of our own. Until the player drags it, it stands on the bottom edge just right of the game's navball, clear of the
+rover in the middle of a centred view, the flight panel and the FPS display; on a screen too narrow for that (the HUD keeps its pixel
+size, the game's gauges grow with screen height and gauge scale) it stands on top of the navball at the left edge instead. It is dragged
 anywhere; its place (as a fraction of the screen, always fully visible) and visibility are kept in the mod's settings; hidden with the
 interface. It reads the snapshot and the set speed only, and costs nothing when no rover is controlled.
 

@@ -34,11 +34,15 @@ internal sealed class Parking
     /// <summary>Seconds the rover has stood still (diagnostics).</summary>
     public float StillFor => _still;
 
+    /// <summary>What ended the last still spell: speed, turn rate, wheels touching, and how long it had lasted (diagnostics).</summary>
+    public (float Speed, float Turn, int Touching, float After) LastBreak { get; private set; }
+
     /// <summary>One step; true when the rover should be parked now (put on rails by the game).</summary>
     public bool Update(in ParkingInput input)
     {
         bool touching = input.WheelsTouching >= Needed(input.Wheels);
         bool still = touching && input.Speed < StillSpeed && input.AngularSpeed < StillTurn;
+        if (!still && _still > 0) LastBreak = (input.Speed, input.AngularSpeed, input.WheelsTouching, _still);
         _still = still ? _still + input.Dt : 0;
         _creep = touching && input.Speed < CreepSpeed ? _creep + input.Dt : 0;
 

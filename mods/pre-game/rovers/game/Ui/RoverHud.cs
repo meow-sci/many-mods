@@ -66,9 +66,11 @@ internal static class RoverHud
         var windowSize = new float2(content + 2 * style.WindowPadding.X, barSize.Y + line + style.ItemSpacing.Y + 2 * style.WindowPadding.Y);
         HudPlace place = Place;
         float2 area = viewport.WorkPos, room = viewport.WorkSize;
+        var byDefault = HudPlace.DefaultCorner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, viewport.Size.Y, GameSettings.GetGaugeScale(), em);
+        Measures = new float3(viewport.Size.Y, GameSettings.GetGaugeScale(), em);
         if (place.Moved)
         {
-            var (x, y) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y);
+            var (x, y) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, byDefault);
             ImGui.SetNextWindowPos(new float2(x, y), ImGuiCond.Always);
             place.Moved = false;
         }
@@ -85,17 +87,19 @@ internal static class RoverHud
             LastSize = ImGui.GetWindowSize();
             // Dragged anywhere but the bar: the place follows, clamped fully on screen, saved once the mouse lets go.
             float2 corner = ImGui.GetWindowPos();
-            var (cx, cy) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y);
+            var (cx, cy) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, byDefault);
             // Only a real move (more than the window's pixel snapping) changes the kept place.
-            if ((MathF.Abs(cx - corner.X) > 1 || MathF.Abs(cy - corner.Y) > 1)
+            // A drag needs the mouse held: a new screen size moves the default place, not the player.
+            if (ImGui.IsMouseDown(ImGuiMouseButton.Left) && (MathF.Abs(cx - corner.X) > 1 || MathF.Abs(cy - corner.Y) > 1)
                 && place.From(corner.X, corner.Y, area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y))
             {
                 _placeDirty = true;
-                (cx, cy) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y);
+                (cx, cy) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, byDefault);
             }
             if (MathF.Abs(cx - corner.X) > 0.5f || MathF.Abs(cy - corner.Y) > 0.5f) ImGui.SetWindowPos(new float2(cx, cy), ImGuiCond.Always);
             PlaceX = place.X;
             PlaceY = place.Y;
+            Corner = corner - viewport.Pos;
             if (_placeDirty && !ImGui.IsMouseDown(ImGuiMouseButton.Left)) SavePlace();
             RoverSnapshot? snap = rover.Latest;
             float top = rover.Keys.Top(rover.TopSpeed);
@@ -163,6 +167,12 @@ internal static class RoverHud
 
     /// <summary>The place last drawn at, as fractions of the screen's room (tests).</summary>
     public static float PlaceX = float.NaN, PlaceY = float.NaN;
+
+    /// <summary>Where the HUD was drawn last (pixels from the game window's top left), for the harness.</summary>
+    public static float2 Corner;
+
+    /// <summary>Screen height, gauge scale and font size the default place was worked out with, for the harness.</summary>
+    public static float3 Measures;
 
     /// <summary>Back to the default place (the mod's menu, rover.hud).</summary>
     public static void ResetPlace()

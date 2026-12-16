@@ -101,6 +101,9 @@ internal sealed partial class RoverInstance
     /// <summary>The player switched the rover on again: it may try the solver once more. Main thread.</summary>
     public void ClearFault() => SwitchedOff = false;
 
+    /// <summary>The game's motionless time found when the last parked step set it (diagnostics: under 1 s means the game reset it).</summary>
+    public float MotionlessBefore;
+
     /// <summary>Why no rig could be made from the parts, or null.</summary>
     public string? RigFault { get; private set; }
 
@@ -390,7 +393,12 @@ internal sealed partial class RoverInstance
         if (rigged != null && Parking.Update(new ParkingInput(PowerOn, Driven, _speed, _angularSpeed, _touching, rigged.Rig.WheelCount, _stepDt)))
         {
             // At rest: the game puts it on rails as Landed in this step's end (integration.md, "Parking").
-            state.GetNewProps().MotionlessTime = Math.Max(state.GetNewProps().MotionlessTime, 1f);
+            ref VehicleProperties props = ref state.GetNewProps();
+            MotionlessBefore = props.MotionlessTime;
+            props.MotionlessTime = Math.Max(props.MotionlessTime, 1f);
+            // Something in the game's step zeroes the motionless time before its rails check sees it (found 2026-12-16), so
+            // also do what the game does for a body Bepu put to sleep on the ground (ConstraintSim.ReadBackFromSim).
+            props.Situation = props.Situation.WithOnRails(isOnRails: true);
             ParkedSteps++;
         }
         if (Latest is { } latest) latest.Park = Parking.State;
