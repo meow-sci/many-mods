@@ -1,9 +1,41 @@
 {
  "name": "boulder",
- "description": "Rovers climb boulders (docs/rovers/integration.md, Obstacles): each stand-in is set down 2 m East of a Moon boulder of 0.3 to 0.6 m, heading West, and drives 7 m into and over it. It tilts as it climbs, the boulder is hit through the game's own clutter hits, and no step is left to the game's contact.",
+ "description": "Rovers climb boulders (docs/rovers/integration.md, Obstacles): each stand-in is set down with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m, heading West, and drives 7 m into and over it. It is set down where asked (the boulder within 3.5 m), a wheel stands on the boulder, it tilts as it climbs, the boulder is hit through the game's own clutter hits, and no step is left to the game's contact. Debug views on (rover.debugViews): one picture of the Surveyor beside the rock with the game's terrain mesh, the rock's collider and our wheel grid and contacts.",
  "steps": [
   {
    "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "reflect.get",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions"
+   },
+   "save": "clutterSetting"
+  },
+  {
+   "expect": {
+    "path": "clutterSetting.value",
+    "equals": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": true
+   },
+   "save": "debug"
+  },
+  {
+   "expect": {
+    "path": "debug.clutterColliders",
+    "equals": true
+   }
   },
   {
    "call": "time.set",
@@ -65,7 +97,7 @@
     "id": "ClimbSurveyor",
     "reach": 400,
     "minSize": 0.3,
-     "maxSize": 0.6,
+    "maxSize": 0.6,
     "gap": 2
    },
    "save": "ClimbSurveyorRock"
@@ -80,7 +112,61 @@
     "body": "Luna",
     "latitude": "${ClimbSurveyorRock.pick.spotLatitude}",
     "longitude": "${ClimbSurveyorRock.pick.spotLongitude}",
-    "heading": 270
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "ClimbSurveyor"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 30
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "ClimbSurveyor",
+    "frame": "Surface",
+    "azimuth": 110,
+    "elevation": -35,
+    "distance": 6
+   }
+  },
+  {
+   "shot": "surveyor-before-rock-debug-views"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbSurveyor",
+    "reach": 15,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbSurveyorAt"
+  },
+  {
+   "log": "ClimbSurveyor set down: nearest boulder ${ClimbSurveyorAt.nearest.0.distance} m away (wanted ${ClimbSurveyorRock.pick.spotEast} m), pick ${ClimbSurveyorAt.pick.latitude}, ${ClimbSurveyorAt.pick.longitude} vs ${ClimbSurveyorRock.pick.latitude}, ${ClimbSurveyorRock.pick.longitude}"
+  },
+  {
+   "expect": {
+    "path": "ClimbSurveyorAt.nearest.0.distance",
+    "max": 3.5
    }
   },
   {
@@ -145,6 +231,12 @@
    }
   },
   {
+   "expect": {
+    "path": "ClimbSurveyor.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
    "call": "vehicle.destroy",
    "params": {
     "id": "ClimbSurveyor"
@@ -191,7 +283,7 @@
     "id": "ClimbTank",
     "reach": 400,
     "minSize": 0.3,
-     "maxSize": 0.6,
+    "maxSize": 0.6,
     "gap": 2
    },
    "save": "ClimbTankRock"
@@ -206,7 +298,35 @@
     "body": "Luna",
     "latitude": "${ClimbTankRock.pick.spotLatitude}",
     "longitude": "${ClimbTankRock.pick.spotLongitude}",
-    "heading": 270
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbTank",
+    "reach": 15,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbTankAt"
+  },
+  {
+   "log": "ClimbTank set down: nearest boulder ${ClimbTankAt.nearest.0.distance} m away (wanted ${ClimbTankRock.pick.spotEast} m), pick ${ClimbTankAt.pick.latitude}, ${ClimbTankAt.pick.longitude} vs ${ClimbTankRock.pick.latitude}, ${ClimbTankRock.pick.longitude}"
+  },
+  {
+   "expect": {
+    "path": "ClimbTankAt.nearest.0.distance",
+    "max": 3.5
    }
   },
   {
@@ -271,6 +391,12 @@
    }
   },
   {
+   "expect": {
+    "path": "ClimbTank.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
    "call": "vehicle.destroy",
    "params": {
     "id": "ClimbTank"
@@ -317,7 +443,7 @@
     "id": "ClimbPlank",
     "reach": 400,
     "minSize": 0.3,
-     "maxSize": 0.6,
+    "maxSize": 0.6,
     "gap": 2
    },
    "save": "ClimbPlankRock"
@@ -332,7 +458,35 @@
     "body": "Luna",
     "latitude": "${ClimbPlankRock.pick.spotLatitude}",
     "longitude": "${ClimbPlankRock.pick.spotLongitude}",
-    "heading": 270
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbPlank",
+    "reach": 15,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbPlankAt"
+  },
+  {
+   "log": "ClimbPlank set down: nearest boulder ${ClimbPlankAt.nearest.0.distance} m away (wanted ${ClimbPlankRock.pick.spotEast} m), pick ${ClimbPlankAt.pick.latitude}, ${ClimbPlankAt.pick.longitude} vs ${ClimbPlankRock.pick.latitude}, ${ClimbPlankRock.pick.longitude}"
+  },
+  {
+   "expect": {
+    "path": "ClimbPlankAt.nearest.0.distance",
+    "max": 3.5
    }
   },
   {
@@ -397,9 +551,21 @@
    }
   },
   {
+   "expect": {
+    "path": "ClimbPlank.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
    "call": "vehicle.destroy",
    "params": {
     "id": "ClimbPlank"
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
    }
   }
  ]

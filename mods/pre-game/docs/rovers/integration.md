@@ -121,7 +121,7 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 |---|---|---|
 | Off | brakes hold, motors dead, keys go to the vehicle as usual | never held |
 | On, standing | brakes hold themselves; after 1 s the game puts it on rails | never held |
-| On and in use near ground: drive keys held, a set speed kept, or still rolling at 0.5 m/s or more | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it |
+| On and in use near ground: drive keys held, a set speed kept (controlled or not), or still rolling at 0.5 m/s or more | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it. With several rovers the lowest counts; the hold's reason names the rover |
 | On, but not near ground (flown, carried, in orbit) | not simulated | never held |
 
 * At rest (all speeds below 0.02 m/s and 0.02 rad/s for 1 s, at least 3 wheels or 2 on a two-wheeler touching) the postfix sets
@@ -160,9 +160,12 @@ ramp it up and down, and with no key held the rover keeps driving at it.
 The set speed changes at the rate and ends at the maximum of "Motor settings" (until Task 9d: top speed in 4 s, at least 0.5 m/s
 per second, and what the motors can turn the wheels, or the limit set in the window). Each wheel is told the speed its own place in the turn needs. Motors push or
 hold back within their torque, power and traction limits, so uphill a rover may fall behind its set speed and on the way down it is
-held to it. The set speed belongs to the rover, not to the keys: it stays with the map open and under time compression. It goes
-to zero when the rover is switched off, loses power or control, or the player takes another vehicle: a rover left alone stops
-and parks, so it can neither drive off unseen nor slow the clock.
+held to it. The set speed belongs to the rover, not to the keys: it stays with the map open, under time compression, and when the
+player takes another vehicle (held keys end there: steering, crab and spin go back to centre). Several rovers can drive at once,
+each at its own set speed. It goes to zero only when the rover is switched off, loses power or is not controllable, and every
+rover starts at zero after a game is loaded. "Pre-game: stop all rovers" in the Mods menu sets every set speed to zero. A rover
+outside the controlled vehicle's physics bubble is not simulated by the game (it stays on rails where it is); it is not taken
+off rails until it is back in a bubble.
 
 Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift, T, X, H and N are
 direct. On the ground these never reach thrusters. With all wheels in the air, W, S, A, D, Q and E also go to the vehicle, so

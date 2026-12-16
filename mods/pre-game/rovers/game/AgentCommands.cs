@@ -23,7 +23,8 @@ internal static partial class AgentCommands
         Summary = "Rovers: readiness, faults, the physics hook's time (microseconds per call), and per rover its parts and rig, whether near "
             + "ground, microseconds per step (ground, obstacles, solver, whole step), steps solved and left to the game, speed, and per "
             + "wheel load, slip, sinkage and contact.",
-        Params = ["reset:bool - zero the hook's and the rovers' timings first", "parts:bool - list every part as written down for the rig"])]
+        Params = ["reset:bool - zero the hook's and the rovers' timings first", "parts:bool - list every part as written down for the rig",
+            "id:string - only this vehicle's rover"])]
     internal static string State(string parameters)
     {
         using JsonDocument p = Parse(parameters);
@@ -36,8 +37,11 @@ internal static partial class AgentCommands
         }
         var rovers = new JsonArray();
         if (registry != null)
+        {
+            string? only = p.RootElement.TryGetProperty("id", out JsonElement idEl) ? idEl.GetString() : null;
             foreach (RoverInstance rover in registry.Rovers)
-                rovers.Add(RoverState(rover, Flag(p, "parts")));
+                if (only == null || rover.Vehicle.Id == only) rovers.Add(RoverState(rover, Flag(p, "parts")));
+        }
         var faults = new JsonArray();
         foreach (string problem in RoverSystem.PartProblems) faults.Add(problem);
         if (GameAccess.Problem != null) faults.Add(GameAccess.Problem);
@@ -265,6 +269,45 @@ internal static partial class AgentCommands
             ["clutter"] = NearestClutter(sim, state, roverCcf, rover, tiles, roverPhys, fixedFrame, body),
         };
         return result.ToJsonString();
+    }
+
+    [AgentCommand("rover.stopAll", Summary = "Every rover's set speed to zero, as the Mods menu's \"Pre-game: stop all rovers\" does.")]
+    internal static string StopAll()
+    {
+        RoverControl.StopAll();
+        return "{\"stopped\":true}";
+    }
+
+    [AgentCommand("rover.debugViews",
+        Summary = "Collision debug views for wheel tests: the game's physics terrain mesh and boulder collision meshes, and our layer over "
+            + "the controlled rover (its wheels' height grid cyan, contact points red or magenta on rock, normals yellow). Reports what is on.",
+        Params = ["on:bool - on (default) or off"])]
+    internal static string DebugViewsCommand(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        bool on = !p.RootElement.TryGetProperty("on", out JsonElement e) || e.ValueKind != JsonValueKind.False;
+        return DebugViews.Set(on).ToJsonString();
+    }
+
+    [AgentCommand("rover.clear", Summary = "Removes every rover except the given ids (no explosion), so a scenario starts with only its own rovers. Returns the ids removed.",
+        Params = ["keep:array - vehicle ids to keep"])]
+    internal static IEnumerator<object?> Clear(string parameters)
+    {
+        var keep = new HashSet<string>();
+        using (JsonDocument p = Parse(parameters))
+            if (p.RootElement.TryGetProperty("keep", out JsonElement k) && k.ValueKind == JsonValueKind.Array)
+                foreach (JsonElement e in k.EnumerateArray()) keep.Add(e.GetString() ?? "");
+        var removed = new List<string>();
+        if (RoverSystem.Registry is { } registry)
+            foreach (RoverInstance rover in registry.Rovers)
+                if (!rover.Vehicle.IsDisposed && !keep.Contains(rover.Vehicle.Id))
+                {
+                    removed.Add(rover.Vehicle.Id);
+                    InputEvents.VehicleDestroyBuffer.Add(new InputEvents.VehicleDestroyData { Vehicle = rover.Vehicle, Recovered = false });
+                }
+        // The game applies its queue at the start of the next frame.
+        yield return null;
+        yield return null;
     }
 
     [AgentCommand("rover.hudReset", Summary = "Puts the drive HUD back in its default place and saves it, as the Mods menu entry does.")]
@@ -732,6 +775,8 @@ internal static partial class AgentCommands
             ["onRails"] = rover.Vehicle.Situation.IsOnRails(),
             ["situation"] = rover.Vehicle.Situation.ToString(),
             ["pace"] = double.IsFinite(RoverControl.Pace) ? RoverControl.Pace : null,
+            ["paceReason"] = RoverControl.PaceReason,
+            ["inBubble"] = rover.Vehicle.HasPhysicsBubble,
             ["simSpeed"] = Universe.SimulationSpeed,
             ["powerOut"] = power?.Out,
             ["watts"] = power == null ? null : Round(power.Watts, 1),

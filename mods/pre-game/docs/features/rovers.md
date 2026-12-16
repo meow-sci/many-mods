@@ -23,21 +23,22 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | Id | Feature | State | Specified in | Proof |
 |---|---|---|---|---|
 | P1 | Wheels press into soil and grip by terramechanics: sinkage, slip, ruts, load. Never sliding as on ice | partly: Moon sinkage 3 to 4 cm against about 1 cm expected | [physics](../rovers/physics.md) | headless suite; `stand`, `roll` |
-| P2 | Wheels meet the real collision shapes of terrain and boulders from every side and roll over them as momentum, suspension and wheel size allow | partly: force jumps on some rocks; not yet proven on a boulder in the game | [physics](../rovers/physics.md), [integration](../rovers/integration.md) | headless suite; `boulder` |
+| P2 | Wheels meet the real collision shapes of terrain and boulders from every side and roll over them as momentum, suspension and wheel size allow | partly: in the game (2026-12-16, `boulder`) all three stand-ins put a wheel on a real Moon boulder (15 to 34 hits, Surveyor tilt 3.5 deg) with no fallback; force jumps on some rocks still open headless | [physics](../rovers/physics.md), [integration](../rovers/integration.md) | headless suite; `boulder` |
 | P3 | No collision is ever missed, at any driving speed | partly: headless only | [physics](../rovers/physics.md) | headless suite; final runs on the Moon and Mars |
-| P4 | Very cheap: typical six-wheel step 60 us, worst 250 us, nothing allocated per step | partly: 75 us headless, 106 to 121 us in the game | [physics](../rovers/physics.md) | benchmarks; `performance` |
+| P4 | Very cheap: typical six-wheel step 60 us, worst 250 us, nothing allocated per step | partly: 75 us headless; in the game 74 to 91 us mean, worst 177 to 321 us (`roll`, `boulder`, 2026-12-16) | [physics](../rovers/physics.md) | benchmarks; `performance` |
 | P5 | One soil for each body, invented where unknown; one kind of dirt for all of Earth | built | [physics](../rovers/physics.md) | headless suite |
 | P6 | Flight, landing and tipping follow mass, centre of mass and spin: big rovers can jump ridges at silly speeds | partly: headless only | [physics](../rovers/physics.md) | `ridge-jump` course; `dune-jump` |
 | P7 | Each wheel type behaves by its own numbers: woven mesh soft, machined wheels rigid | built | [parts](../rovers/parts.md) | headless suite |
 | P8 | A damaged rover keeps working with the undamaged wheels, motors and suspensions it has left, with physics that fit what remains | planned: the lost-wheel scenario fails | [integration](../rovers/integration.md) | headless removal of each part; lost wheel, lost motor and crash scenarios |
+| P9 | Rovers hit each other and other craft as solid bodies and can lose parts (seen and approved by the owner, 2026-12-16) | partly: `collide` runs clean (no fallbacks, the rammer backs off 13 m), but at its 1.94 m/s nothing broke; a faster hit is still to be set up | [integration](../rovers/integration.md) | `collide` |
 
 # Building
 
 | Id | Feature | State | Specified in | Proof |
 |---|---|---|---|---|
 | B1 | Rovers are built from separate parts: cores, chassis, suspensions, motors, wheels, batteries, mast | built | [parts](../rovers/parts.md) | editor pictures |
-| B2 | A rover core, tiny and regular, makes a craft a rover and sets its forward direction | partly: driving by it in the game is open | [parts](../rovers/parts.md) | `stand`; driving scenarios |
-| B3 | Cores, motors, suspensions and wheels work on any body, also of stock tanks, panels and struts | partly: such a craft (Plank) has not driven in the game | [parts](../rovers/parts.md) | Plank in `roll` |
+| B2 | A rover core, tiny and regular, makes a craft a rover and sets its forward direction | built: the core takes the keys in the game (`drive`, 2026-12-16); a craft without one does not | [parts](../rovers/parts.md) | `stand`; driving scenarios |
+| B3 | Cores, motors, suspensions and wheels work on any body, also of stock tanks, panels and struts | built: the Plank (stock panel) and Tank Crawler (stock tank) rolled 50 m and climbed a boulder in the game (`roll`, `boulder`, 2026-12-16) | [parts](../rovers/parts.md) | Plank in `roll` |
 | B4 | Small, medium and large, from small robots to large crewed rovers; crew sit in Wing Walker beach chairs | planned: ready-made craft | [parts](../rovers/parts.md) | each ready-made rover driven |
 | B5 | Ready-made rovers to load in the editor | planned | [integration](../rovers/integration.md) | `editor` |
 | B6 | Models after real NASA rover wheels and suspensions; photographs, their credits and the .blend files stay in the mod | built | [art](../rovers/art.md) | `art/check.py` |
@@ -48,16 +49,16 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 
 | Id | Feature | State | Specified in | Proof |
 |---|---|---|---|---|
-| D1 | Crewed and uncrewed rovers drive from the keyboard: WASD, with Q, E, H, J, N, I, K, L and others for the rest | planned | [integration](../rovers/integration.md) "Keys" | driving scenarios |
-| D2 | W and S turn the motor speed up and down; released, the rover keeps driving at that speed | partly: the drive does it headless, keys are open | [integration](../rovers/integration.md) "Keys" | headless suite; driving scenarios |
-| D3 | Passing zero, either way, waits there 250 ms before the direction changes, so stopping is easy | partly: headless | [integration](../rovers/integration.md) "Keys" | headless suite |
+| D1 | Crewed and uncrewed rovers drive from the keyboard: WASD, with Q, E, H, J, N, I, K, L and others for the rest | partly: WASD, Q/E, H/N, X, Space, T and Shift proven by `drive` through the game's actions; J/L, I/K and crewed rovers not run | [integration](../rovers/integration.md) "Keys" | driving scenarios |
+| D2 | W and S turn the motor speed up and down; released, the rover keeps driving at that speed | built: `drive` 2026-12-16 (W ramps to 1.53 m/s in 3 s, kept 1.7 with no key, rover at 1.49 m/s) | [integration](../rovers/integration.md) "Keys" | headless suite; driving scenarios |
+| D3 | Passing zero, either way, waits there 250 ms before the direction changes, so stopping is easy | partly: headless only; not run in the game | [integration](../rovers/integration.md) "Keys" | headless suite |
 | D10 | Pulling away with W grips instead of spinning the wheels; Shift gives full power and lets them spin | planned | [physics](../rovers/physics.md) "Drivetrain" | headless: slip from rest on every soil |
 | D11 | Each motor has two settings of the player, in the editor and while driving: its maximum speed, up to what the part can do, and how fast W and S change the speed per second. Saved with craft and game | planned | [integration](../rovers/integration.md) "Motor settings" | settings and save tests; driving scenarios |
-| D12 | Several rovers drive at the same time: one with a set speed keeps driving when the player controls another vehicle | planned | [integration](../rovers/integration.md) "Keys" | two rovers, control switched between them |
-| D4 | A HUD while driving: motor speed, turn radius and steering, lamps for brake, slip, wheels off the ground and charge | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
-| D5 | The speed is a vertical bar that fills, and can be clicked and dragged | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
+| D12 | Several rovers drive at the same time: one with a set speed keeps driving when the player controls another vehicle | built: `multi` 2026-12-16 (0.5 and 1 m/s kept within 2 % with control on another rover and on a non-rover craft; control to Earth: the far rover keeps its bubble and drives on) | [integration](../rovers/integration.md) "Keys" | two rovers, control switched between them |
+| D4 | A HUD while driving: motor speed, turn radius and steering, lamps for brake, slip, wheels off the ground and charge | built: `drive` 2026-12-16 (fixed size checked in every state, picture `hud-default-place`) | [integration](../rovers/integration.md) "HUD" | HUD scenario |
+| D5 | The speed is a vertical bar that fills, and can be clicked and dragged | built: `drive` 2026-12-16 (click at top 1.7, wheel 1.2, right click 0) | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D7 | The HUD has a fixed size and fixed places for every text and lamp: nothing moves or flickers when values change | planned | [integration](../rovers/integration.md) "HUD" | size test; HUD scenario |
-| D6 | Wheels, arms, springs and steering are seen moving | planned | [integration](../rovers/integration.md) "Looks" | `rovers` shot list |
+| D6 | Wheels, arms, springs and steering are seen moving | partly: 32 sub-parts posed every step (`drive`), Hauler steering pictured; the CornerXL arm stands off its ball joint by 4.5 cm at full bump (PoseTests red); coil and tie rod aim, not stretch | [integration](../rovers/integration.md) "Looks" | `rovers` shot list |
 | D9 | The HUD can be dragged anywhere, keeps its place, and starts where it does not cover the rover | planned | [integration](../rovers/integration.md) "HUD" | settings test; HUD scenario |
 | D8 | Soft wheels (mesh, spring) are seen flattening on the ground and over rocks, if it costs next to nothing | planned | plan Task 9c | pictures; frame time with and without |
 
@@ -65,9 +66,9 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 
 | Id | Feature | State | Specified in | Proof |
 |---|---|---|---|---|
-| T1 | A rover that is off, parked or unused leaves time compression alone at every speed | planned | [integration](../rovers/integration.md) | parking and orbit scenarios |
-| T2 | A rover in use slows the clock only as far and as long as its physics needs; the chosen speed stays and comes back | planned | [integration](../rovers/integration.md), [contracts](../contracts.md) | driving at high compression |
-| T3 | Rovers can be switched on and off | planned | [integration](../rovers/integration.md) | driving scenarios |
+| T1 | A rover that is off, parked or unused leaves time compression alone at every speed | partly: a standing rover never holds the clock, but trembling at 0.018 to 0.027 m/s keeps it off rails past 4 s (1 s rest rule, `drive` red), so the game's own contact steps hold 100x down until the 10 s creep rule parks it | [integration](../rovers/integration.md) | parking and orbit scenarios |
+| T2 | A rover in use slows the clock only as far and as long as its physics needs; the chosen speed stays and comes back | built: `drive` 2026-12-16 (100x chosen: 9.99x measured with W, back to 85.7x when parked) | [integration](../rovers/integration.md), [contracts](../contracts.md) | driving at high compression |
+| T3 | Rovers can be switched on and off | built: `drive` 2026-12-16 (T off: set speed 0, keys dead, clock free; T on again) | [integration](../rovers/integration.md) | driving scenarios |
 
 # Lasting
 

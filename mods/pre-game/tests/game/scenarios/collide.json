@@ -1,0 +1,284 @@
+{
+ "name": "collide",
+ "description": "Rovers hit each other as solid bodies and lose parts (the game's own collision and breakage; ours is the wheels): a Surveyor stand-in drives 25 m at full throttle into the side of a parked one, protection off. No solver failures or fallbacks; the parked one loses parts or none (logged); what is left of the rammer backs off under its own power.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "Parked",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Parked",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "Ram",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Ram",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.spotNear",
+   "params": {
+    "id": "Parked",
+    "east": -25,
+    "north": 0
+   },
+   "save": "ramSpot"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Parked",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 0
+   }
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ram",
+    "body": "Luna",
+    "latitude": "${ramSpot.latitude}",
+    "longitude": "${ramSpot.longitude}",
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Parked",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Parked"
+   },
+   "save": "p0"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ram"
+   },
+   "save": "r0"
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  },
+  {
+   "log": "Ram drives East at full throttle into the side of Parked"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ram",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 30,
+      "metres": 30
+     },
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "hit"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Parked"
+   },
+   "save": "p1"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ram"
+   },
+   "save": "r1"
+  },
+  {
+   "call": "vehicle.list",
+   "save": "after"
+  },
+  {
+   "log": "hit at up to ${hit.maxSpeed} m/s: Parked ${p0.rovers.0.parts} -> ${p1.rovers.0.parts} parts, Ram ${r0.rovers.0.parts} -> ${r1.rovers.0.parts} parts, Ram fallbacks ${hit.fallbacks}, Parked fallbacks ${p1.rovers.0.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "hit.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "p1.rovers.0.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "r1.rovers.0.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "p1.rovers.0.parts",
+    "max": "${p0.rovers.0.parts}"
+   }
+  },
+  {
+   "log": "what is left of Ram drives on"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ram",
+    "legs": [
+     {
+      "throttle": -0.5,
+      "seconds": 8
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "on"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ram"
+   },
+   "save": "r2"
+  },
+  {
+   "log": "Ram after: ${on.distance} m back, wheels ${r2.rovers.0.rig.wheels}, fallbacks ${on.fallbacks}, speed at end ${r2.rovers.0.speed}"
+  },
+  {
+   "expect": {
+    "path": "on.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  }
+ ]
+}

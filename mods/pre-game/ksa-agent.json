@@ -12,5 +12,14 @@
   // collisions, which are off by default.
   "settings": {
     "simulation.groundClutterCollisions": true
+  },
+  // Wheel tests see the collision shapes: the game's physics terrain mesh, boulder colliders, and the rovers' own
+  // height grid and contacts (rover.debugViews, docs/game-tests.md). Timing scenarios and shot lists that judge looks
+  // turn it off first.
+  "launch": {
+    "startup": [
+      { "call": "bridge.rescan" },
+      { "call": "rover.debugViews", "params": { "on": true }, "optional": true }
+    ]
   }
 }

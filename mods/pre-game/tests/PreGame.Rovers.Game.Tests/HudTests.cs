@@ -43,7 +43,7 @@ internal static class HudTests
     {
         var place = new HudPlace();
         var (x0, y0) = place.Corner(0, 0, 1920, 1080, 300, 200);
-        Check.True(x0 < 1920 * 0.25f && y0 > 1080 * 0.6f, $"default low on the left, clear of the centre: {x0}, {y0}");
+        Check.True(x0 < 1920 * 0.25f && y0 > 1080 * 0.5f, $"default low on the left, below the centre: {x0}, {y0}");
         Check.True(x0 + 300 < 1920 / 2f - 100, "default window ends left of the centre");
         // Dragged past the bottom right corner: clamped so all of it shows.
         place.From(1900, 1070, 0, 0, 1920, 1080, 300, 200);

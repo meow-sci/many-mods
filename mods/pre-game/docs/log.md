@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/integration.md Hooks, Parking (cruise is a kept set speed, T is the main switch; an idle rover never holds the clock), Keys (Shift lifts the traction limit), Looks (sub-part keys, no interpolation), HUD (fixed size, slip and clock lamps, place in settings); parts.md: `tieOuter` and the arms' stand-off; game-tests.md: `drive`, `rovers`, `rover.hudReset`, `boulder` on a wheel line.
 * 2026-12-16: new features/rovers.md: the defined feature set, kept with every wish of the owner.
 * 2026-12-16: contracts.md "The part data line" and AGENTS.md article 10: parts are data in part XML, open to asset-only mods by others.
 * 2026-12-16: rovers/physics.md Drivetrain: set speed (speed law toward each wheel's spin in the turn, `SetSpeed` ramp and top) and its checks; testing.md: `setSpeed` in course files.

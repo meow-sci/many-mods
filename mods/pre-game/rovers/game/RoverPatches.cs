@@ -110,7 +110,10 @@ internal static class RoverPatches
 
     private static void PoseFrame()
     {
-        if (_registry != null) Poser.Frame(_registry, _registry.Catalogue);
+        if (_registry == null) return;
+        Poser.Frame(_registry, _registry.Catalogue);
+        try { DebugViews.Frame(_registry); }
+        catch (Exception ex) { RoverControl.Fault(ex); }
     }
 
     private static void AfterVehicleSolvers()

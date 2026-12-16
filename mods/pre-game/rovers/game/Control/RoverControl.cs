@@ -19,6 +19,17 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     private static RoverControl? _current;
 
     private IClockHold? _hold;
+    private string? _holdReason;
+
+    /// <summary>Why the clock is held (the rover that sets the pace), or null.</summary>
+    public static string? PaceReason { get; private set; }
+
+    /// <summary>Every rover's set speed to zero (the Mods menu's "Stop all rovers").</summary>
+    public static void StopAll()
+    {
+        if (RoverSystem.Registry is not { } registry) return;
+        foreach (RoverInstance rover in registry.Rovers) rover.Keys.Reset();
+    }
     private Vehicle? _controlled;
     private readonly Dictionary<RoverInstance, DrivePower> _power = new(ReferenceEqualityComparer.Instance);
     private readonly List<RoverInstance> _gone = [];
@@ -52,6 +63,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     {
         _hold?.Dispose();
         _hold = null;
+        _holdReason = null;
+        PaceReason = null;
         Current = null;
         Pace = double.PositiveInfinity;
         if (_current == this) _current = null;
@@ -72,8 +85,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         Vehicle? controlled = Program.ControlledVehicle;
         if (!ReferenceEquals(controlled, _controlled))
         {
-            // Another vehicle taken: the rover left behind stops and parks.
-            if (_controlled != null && registry.Find(_controlled) is { } left) left.Keys.Reset();
+            // Another vehicle taken: held keys end; the rover left behind keeps its set speed (integration.md, "Keys").
             KeyHooks.Clear();
             _controlled = controlled;
         }
@@ -86,6 +98,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         DriveKey held = KeyHooks.Held;
         Controlled? current = null;
         double pace = double.PositiveInfinity;
+        RoverInstance? slowest = null;
 
         foreach (RoverInstance rover in registry.Rovers)
         {
@@ -104,9 +117,10 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !rover.Vehicle.Situation.IsOnRails();
             bool inAir = snap != null && snap.WheelsTouching == 0 && !rover.Vehicle.Situation.IsOnRails() && stepped;
 
-            // The set speed goes to zero when the rover is off, loses power or control, or nobody drives it.
+            // The set speed goes to zero only when the rover is off, loses power or control.
             bool on = rover.PowerOn && !power.Out;
-            if (!on || !canDrive || !mine) rover.Keys.Reset();
+            if (!on || !canDrive) rover.Keys.Reset();
+            bool drives = on && canDrive;
 
             bool scripted = rover.IsScripted(now);
             bool keysHere = mine && canDrive && on;
@@ -118,16 +132,18 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
                 if (RoverHud.Clicked is { } clicked) rover.Keys.SetFromMouse(clicked, rover.TopSpeed);
             }
             bool keysDrive = keysHere && (held & DriveKey.Driving) != 0;
+            bool cruising = drives && rover.Keys.SetSpeed != 0;
             if (!scripted)
             {
-                DriveCommand command = keysHere ? rover.Keys.Command(held, dt, rover.TopSpeed) : RoverInstance.Parked;
+                // Every switched-on rover keeps its set speed; only the controlled one takes keys (the others' steering centres).
+                DriveCommand command = drives ? rover.Keys.Command(keysHere ? held : DriveKey.None, dt, rover.TopSpeed) : RoverInstance.Parked;
                 rover.Submit(command, scripted: false);
-                rover.Driven = keysHere && (keysDrive || rover.Keys.SetSpeed != 0);
+                rover.Driven = keysDrive || cruising;
             }
             else rover.Driven = rover.ScriptDrives(now);
 
-            // Keys on a parked rover take it off rails.
-            if ((keysDrive || (keysHere && rover.Keys.SetSpeed != 0)) && rover.Vehicle.Situation.IsOnRails())
+            // Keys or a set speed on a parked rover take it off rails, where the game simulates it (its bubble).
+            if ((keysDrive || cruising) && rover.Vehicle.HasPhysicsBubble && rover.Vehicle.Situation.IsOnRails())
             {
                 rover.Vehicle.TakeOffRails();
                 rover.Parking.Reset();
@@ -136,10 +152,16 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             // In use: driven (keys, a set speed, a test) or still rolling at creep speed or more. A rover left standing
             // that only trembles under 0.5 m/s holds nothing; it parks by the creep rule (integration.md, "Parking").
             bool inUse = rover.Driven || (snap?.Velocity.Length() ?? 0) >= Parking.CreepSpeed;
-            if (on && snap != null && inUse) pace = Math.Min(pace, DrivePace.For(snap.Park, stepped, keysDrive));
+            double own = double.PositiveInfinity;
+            if (on && snap != null && inUse) own = DrivePace.For(snap.Park, stepped, keysDrive);
             // Keys on a rover that has not stepped yet (just off rails): held from this frame, so no step runs unheld.
-            if (keysDrive || (keysHere && rover.Keys.SetSpeed != 0 && !stepped))
-                pace = Math.Min(pace, keysDrive ? DrivePace.KeysPace : DrivePace.CruisePace);
+            if (keysDrive || (cruising && !stepped && rover.Vehicle.HasPhysicsBubble))
+                own = Math.Min(own, keysDrive ? DrivePace.KeysPace : DrivePace.CruisePace);
+            if (own < pace)
+            {
+                pace = own;
+                slowest = rover;
+            }
         }
         RoverHud.Clicked = null;
         Current = current;
@@ -155,11 +177,21 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         }
 
         Pace = pace;
-        if (double.IsFinite(pace)) (_hold ??= clock.Hold("a rover is driving")).MaximumPace = pace;
+        // One hold for all rovers at the lowest pace; its reason names the rover that sets it.
+        string? reason = slowest == null ? null : $"rover {slowest.Vehicle.Id} is driving";
+        PaceReason = double.IsFinite(pace) ? reason : null;
+        if (double.IsFinite(pace) && reason != _holdReason)
+        {
+            _hold?.Dispose();
+            _hold = clock.Hold(reason!);
+            _holdReason = reason;
+        }
+        if (double.IsFinite(pace)) _hold!.MaximumPace = pace;
         else if (_hold != null)
         {
             _hold.Dispose();
             _hold = null;
+            _holdReason = null;
         }
     }
 

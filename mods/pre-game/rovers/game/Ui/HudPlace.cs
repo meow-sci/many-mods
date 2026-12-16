@@ -9,8 +9,8 @@ namespace MeowSci.PreGame.Rovers;
 /// </summary>
 internal sealed class HudPlace
 {
-    /// <summary>The default: low on the left, clear of the screen centre (the rover) and the game's flight displays.</summary>
-    public const float DefaultX = 0.02f, DefaultY = 0.92f;
+    /// <summary>The default: low on the left above the game's navball, clear of the screen centre (the rover), the flight panel (lower right) and the FPS display (upper right).</summary>
+    public const float DefaultX = 0.02f, DefaultY = 0.72f;
 
     public float X { get; private set; } = DefaultX;
     public float Y { get; private set; } = DefaultY;

@@ -1,9 +1,15 @@
 {
  "name": "roll",
- "description": "Rovers roll (docs/rovers/integration.md, One step): the Surveyor, Tank Crawler and Plank stand-ins (pg-on-chassis-m, pg-on-tank, pg-on-panel) each roll 50 m at full throttle on the Moon at latitude 0, longitude 26.15 and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five. No step left to the game's contact, the Surveyor's step within 120 microseconds.",
+ "description": "Rovers roll (docs/rovers/integration.md, One step): the Surveyor, Tank Crawler and Plank stand-ins (pg-on-chassis-m, pg-on-tank, pg-on-panel) each roll 50 m at full throttle on the Moon at latitude 0, longitude 26.15 and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five. No step left to the game's contact, the Surveyor's step within 120 microseconds. Starts and ends by removing every rover. The pair reads each rover by id, keeps all its parts, and the right one covers at least 30 m in 25 s (75 % of the single Surveyor's 1.85 m/s mean).",
  "steps": [
   {
    "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
   },
   {
    "call": "time.set",
@@ -450,6 +456,20 @@
    }
   },
   {
+   "call": "rover.state",
+   "params": {
+    "id": "PairLeft"
+   },
+   "save": "pairStartL"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PairRight"
+   },
+   "save": "pairStartR"
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "PairRight",
@@ -490,10 +510,20 @@
   },
   {
    "call": "rover.state",
-   "save": "pairState"
+   "params": {
+    "id": "PairLeft"
+   },
+   "save": "pairL"
   },
   {
-   "log": "pair: right ${pair.distance} m, fallbacks ${pair.fallbacks}; rovers ${pairState.rovers.0.vehicle} ${pairState.rovers.0.solved}/${pairState.rovers.0.fallbacks}, ${pairState.rovers.1.vehicle} ${pairState.rovers.1.solved}/${pairState.rovers.1.fallbacks}"
+   "call": "rover.state",
+   "params": {
+    "id": "PairRight"
+   },
+   "save": "pairR"
+  },
+  {
+   "log": "pair: right ${pair.distance} m, fallbacks ${pair.fallbacks}; left ${pairL.rovers.0.parts} parts, ${pairL.rovers.0.fallbacks} fallbacks; right ${pairR.rovers.0.parts} parts, ${pairR.rovers.0.fallbacks} fallbacks"
   },
   {
    "expect": {
@@ -504,19 +534,33 @@
   {
    "expect": {
     "path": "pair.distance",
-    "min": 10
+    "min": 30
    }
   },
   {
    "expect": {
-    "path": "pairState.rovers.0.fallbacks",
+    "path": "pairL.rovers.0.fallbacks",
     "equals": 0
    }
   },
   {
    "expect": {
-    "path": "pairState.rovers.1.fallbacks",
+    "path": "pairL.rovers.0.parts",
+    "min": "${pairStartL.rovers.0.parts}",
+    "max": "${pairStartL.rovers.0.parts}"
+   }
+  },
+  {
+   "expect": {
+    "path": "pairR.rovers.0.fallbacks",
     "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "pairR.rovers.0.parts",
+    "min": "${pairStartR.rovers.0.parts}",
+    "max": "${pairStartR.rovers.0.parts}"
    }
   },
   {
@@ -533,12 +577,6 @@
   },
   {
    "log": "A wheel breaks off while rolling"
-  },
-  {
-   "call": "vehicle.protect",
-   "params": {
-    "enabled": false
-   }
   },
   {
    "call": "vehicle.spawn",
@@ -611,6 +649,12 @@
    "timeoutMs": 60000
   },
   {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  },
+  {
    "call": "rover.dropWheel",
    "params": {
     "id": "OneShort",
@@ -649,7 +693,10 @@
   },
   {
    "call": "rover.state",
-   "save": "shortState"
+   "save": "shortState",
+   "params": {
+    "id": "OneShort"
+   }
   },
   {
    "log": "dropped ${dropped.dropped}; then ${short.distance} m, wheels ${shortState.rovers.0.rig.wheels}, fallbacks ${short.fallbacks}, faults ${shortState.faults}, tilt ${short.maxTilt}"
@@ -682,6 +729,12 @@
    "call": "vehicle.destroy",
    "params": {
     "id": "OneShort"
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
    }
   }
  ]
