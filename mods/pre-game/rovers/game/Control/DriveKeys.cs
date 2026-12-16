@@ -47,7 +47,10 @@ internal sealed class DriveKeys
     /// <summary>Ride height moves this much of its range a second while I or K is held.</summary>
     public const float RideRate = 1f;
 
-    private float _pause, _steer, _crab, _ride;
+    private float _pause, _steer, _crab, _ride, _atZero;
+
+    /// <summary>Seconds the set speed last held at zero, W or S held, before it moved on.</summary>
+    public float LastZeroWait { get; private set; }
 
     /// <summary>The set speed, m/s along the rover, negative backward.</summary>
     public float SetSpeed { get; private set; }
@@ -119,7 +122,14 @@ internal sealed class DriveKeys
         float spin = Way(held, DriveKey.SpinRight, DriveKey.SpinLeft);
         if (brake || spin != 0) Zero();
         else
+        {
+            float before = SetSpeed;
             SetSpeed = StepAt(SetSpeed, (held & DriveKey.Up) != 0, (held & DriveKey.Down) != 0, fast, top, dt, change, ref _pause);
+            // How long the set speed last stayed at zero with W or S held (the wait at zero, checked in the game).
+            if (before == 0 && SetSpeed == 0 && (held & (DriveKey.Up | DriveKey.Down)) != 0) _atZero += dt;
+            else if (before == 0 && SetSpeed != 0) { LastZeroWait = _atZero; _atZero = 0; }
+            else if (SetSpeed != 0) _atZero = 0;
+        }
 
         float rate = dt / SteerSeconds;
         _steer = Toward(_steer, Way(held, DriveKey.Right, DriveKey.Left), rate);

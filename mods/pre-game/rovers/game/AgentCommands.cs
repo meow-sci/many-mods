@@ -335,7 +335,8 @@ internal static partial class AgentCommands
         Summary = "The rover window: show or hide it, load a ready-made rover into the open editor, put motor settings on the editor's craft; "
             + "returns whether it is open, the ready-made rovers, the editor craft's setup lines, the boulder collision setting and the last message.",
         Params = ["open:bool - show or hide", "load:string - a ready-made rover to load in the editor",
-            "steer:string - flight: what A and D do for the controlled rover (Steer, Crab, Spin)", "aids:int - flight: driver aid flags (1 traction, 2 steering, 4 downhill)", "maxSpeed:number - editor: on all motors, m/s",
+            "steer:string - flight: what A and D do for the controlled rover (Steer, Crab, Spin)", "aids:int - flight: driver aid flags (1 traction, 2 steering, 4 downhill)",
+            "collisionsOn:bool - as the Boulders section's button: boulder collisions on and the game's settings saved", "maxSpeed:number - editor: on all motors, m/s",
             "speedChange:number - editor: on all motors, m/s per second"])]
     internal static string WindowCommand(string parameters)
     {
@@ -343,6 +344,7 @@ internal static partial class AgentCommands
         JsonElement root = p.RootElement;
         if (root.TryGetProperty("open", out JsonElement o)) RoverWindow.Visible = o.ValueKind == JsonValueKind.True;
         if (root.TryGetProperty("load", out JsonElement l) && l.GetString() is { } name) RoverWindow.LoadReadyMade(name);
+        if (root.TryGetProperty("collisionsOn", out JsonElement co) && co.ValueKind == JsonValueKind.True) RoverWindow.TurnCollisionsOn();
         // In flight, for the controlled rover, as the window's Steering and aids section.
         if (RoverControl.Current?.Rover is { } flying)
         {
@@ -875,6 +877,7 @@ internal static partial class AgentCommands
             ["turnRate"] = seen != null ? Round(seen.AngularSpeed, 3) : null,
             ["wheelsTouching"] = seen?.WheelsTouching,
             ["rideHeight"] = Round(rover.Keys.RideHeight, 3),
+            ["lastZeroWait"] = Round(rover.Keys.LastZeroWait, 3),
             ["joints"] = seen != null ? new JsonArray([.. seen.Q.Select(q => (JsonNode?)JsonValue.Create(Math.Round(q, 4)))]) : null,
             ["powerOn"] = rover.PowerOn,
             ["driven"] = rover.Driven,
@@ -892,6 +895,14 @@ internal static partial class AgentCommands
             ["onRails"] = rover.Vehicle.Situation.IsOnRails(),
             ["motionless"] = rover.UpdateState is { } us ? Round(us.GetReadOnlyProps().MotionlessTime, 3) : null,
             ["motionlessBefore"] = Round(rover.MotionlessBefore, 3),
+            // What keeps a parked rover off rails: the game's wake reasons (PhysicsBubble.StepFullPhysicsTo, the rails loop).
+            ["wake"] = rover.UpdateState is { } wu ? new JsonObject
+            {
+                ["actuatorCommanded"] = wu.FlightComputerOutput.AnyActuatorCommanded,
+                ["actuatorActive"] = wu.AnyActuatorActive(),
+                ["animating"] = KeyframeAnimationModule.AnyAnimating(rover.Vehicle.Parts.States),
+                ["nextWakeup"] = Round(wu.FlightComputerOutput.NextWakeupDeltaTime, 4),
+            } : null,
             ["situation"] = rover.Vehicle.Situation.ToString(),
             ["pace"] = double.IsFinite(RoverControl.Pace) ? RoverControl.Pace : null,
             ["paceReason"] = RoverControl.PaceReason,
@@ -910,6 +921,7 @@ internal static partial class AgentCommands
             ["hudSize"] = new JsonArray(Round(RoverHud.LastSize.X, 1), Round(RoverHud.LastSize.Y, 1)),
             // A point on the HUD away from the bar to drag it by, and one 300 px left and 200 px up of it (drag tests).
             ["hudGrip"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 12, 1), Round(RoverHud.Corner.Y + 10, 1)),
+            ["hudGripLess100"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 112, 1), Round(RoverHud.Corner.Y - 90, 1)),
             ["hudGripTarget"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 312, 1), Round(RoverHud.Corner.Y - 190, 1)),
             ["hudPlace"] = float.IsFinite(RoverHud.PlaceX) ? new JsonArray(Round(RoverHud.PlaceX, 4), Round(RoverHud.PlaceY, 4)) : null,
             ["hudCorner"] = new JsonArray(Round(RoverHud.Corner.X, 1), Round(RoverHud.Corner.Y, 1)),
