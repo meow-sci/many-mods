@@ -511,35 +511,53 @@
    "name": "Tree",
    "object": "PreGameComplex_Prop_Tree",
    "material": "Foliage",
-   "height": 10.664020538330078,
-   "sphere": 11.736772952551018,
+   "height": 11.891327857971191,
+   "sphere": 12.167535304497783,
    "distance": 2500,
-   "triangles": 598
+   "triangles": 1498
+  },
+  {
+   "name": "TreeFar",
+   "object": "PreGameComplex_Prop_TreeFar",
+   "material": "Foliage",
+   "height": 9.897199630737305,
+   "sphere": 13.827371199585075,
+   "distance": 4000,
+   "triangles": 306
   },
   {
    "name": "TreePalm",
    "object": "PreGameComplex_Prop_TreePalm",
    "material": "Foliage",
-   "height": 11.476365089416504,
-   "sphere": 12.095420308058289,
+   "height": 11.993729591369629,
+   "sphere": 12.337160249184924,
    "distance": 2500,
-   "triangles": 440
+   "triangles": 632
+  },
+  {
+   "name": "TreePalmFar",
+   "object": "PreGameComplex_Prop_TreePalmFar",
+   "material": "Foliage",
+   "height": 11.223729133605957,
+   "sphere": 11.539771180289176,
+   "distance": 4000,
+   "triangles": 100
   },
   {
    "name": "Shrub",
    "object": "PreGameComplex_Prop_Shrub",
    "material": "Foliage",
-   "height": 1.0761966705322266,
-   "sphere": 1.2248288434018526,
+   "height": 1.2682209014892578,
+   "sphere": 1.4483698411167587,
    "distance": 300,
-   "triangles": 152
+   "triangles": 140
   },
   {
    "name": "Plant",
    "object": "PreGameComplex_Prop_Plant",
    "material": "Foliage",
    "height": 0.7421224117279053,
-   "sphere": 0.9329275882912798,
+   "sphere": 0.9329275673274081,
    "distance": 120,
    "triangles": 124
   },
@@ -548,7 +566,7 @@
    "object": "PreGameComplex_Prop_PlantPalm",
    "material": "Foliage",
    "height": 0.8218808174133301,
-   "sphere": 1.1563176283518772,
+   "sphere": 1.1563175896916655,
    "distance": 120,
    "triangles": 144
   },
@@ -2816,7 +2834,7 @@
    "scale": 0.8314258705770663
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     273.31960512102006,
@@ -2838,7 +2856,7 @@
    "scale": 1.178443525748424
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     269.4518633145454,
@@ -2849,7 +2867,7 @@
    "scale": 1.2717082474771129
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     269.4284486057747,
@@ -2871,7 +2889,7 @@
    "scale": 1.0052231094355955
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     269.697404200047,
@@ -2893,7 +2911,7 @@
    "scale": 1.3574301902011703
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     273.2789281265274,
@@ -2904,7 +2922,7 @@
    "scale": 1.116760456924644
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     272.8700040610484,
@@ -2926,7 +2944,7 @@
    "scale": 1.58326999148859
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     269.2222410904073,
@@ -2948,7 +2966,7 @@
    "scale": 1.4678503550926054
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     269.4816962206814,
@@ -2959,7 +2977,7 @@
    "scale": 1.0977289927105838
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     263.06575487914006,
@@ -2970,7 +2988,7 @@
    "scale": 1.013244185571387
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     267.5137163067805,
@@ -2981,7 +2999,7 @@
    "scale": 0.9020214450630787
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     263.82228266982594,
@@ -3003,7 +3021,7 @@
    "scale": 1.1164969649769683
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     263.34467286333495,
@@ -3025,7 +3043,7 @@
    "scale": 1.4258236614761413
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     260.58668017578054,
@@ -3047,7 +3065,7 @@
    "scale": 1.488846232047885
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     257.5721813336552,
@@ -3069,7 +3087,7 @@
    "scale": 1.2449020271065283
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     256.3805399094549,
@@ -3091,7 +3109,7 @@
    "scale": 1.4006865649264861
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     250.20463303144828,
@@ -3113,7 +3131,7 @@
    "scale": 1.3866869264715982
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     245.35166278150382,
@@ -3124,7 +3142,7 @@
    "scale": 0.9510926814315159
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     243.73375342122375,
@@ -3135,7 +3153,7 @@
    "scale": 0.9641235630087555
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     239.0466131217919,
@@ -3146,7 +3164,7 @@
    "scale": 1.0565752228906957
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     240.76949798888813,
@@ -3168,7 +3186,7 @@
    "scale": 1.0260984032253022
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     235.1276687856518,
@@ -3190,7 +3208,7 @@
    "scale": 1.384194656249101
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     230.73336278548805,
@@ -3212,7 +3230,7 @@
    "scale": 1.0938873397569793
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     225.43303647949762,
@@ -3223,7 +3241,7 @@
    "scale": 1.2977381315309888
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     224.80953927352198,
@@ -3245,7 +3263,7 @@
    "scale": 1.1849269729075937
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     221.014041166269,
@@ -3267,7 +3285,7 @@
    "scale": 1.2680913229148025
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     212.2877973242566,
@@ -3278,7 +3296,7 @@
    "scale": 0.9302042957976844
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     210.10107242251377,
@@ -3289,7 +3307,7 @@
    "scale": 0.9586219347045456
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     208.51093295034673,
@@ -3300,7 +3318,7 @@
    "scale": 1.1937355453363852
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     201.99686500903715,
@@ -3311,7 +3329,7 @@
    "scale": 0.9592278655005816
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     193.64862106618034,
@@ -3333,7 +3351,7 @@
    "scale": 1.1513324595634675
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     188.43204498894642,
@@ -3344,7 +3362,7 @@
    "scale": 1.3339475085136185
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     187.43528373079624,
@@ -3355,7 +3373,7 @@
    "scale": 1.0815594529550763
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     182.05847743845345,
@@ -3377,7 +3395,7 @@
    "scale": 1.5796929502768164
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     173.92097717648272,
@@ -3399,7 +3417,7 @@
    "scale": 1.222879732838664
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     172.0512692493574,
@@ -3421,7 +3439,7 @@
    "scale": 1.1778300411395324
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     161.50402753060717,
@@ -3443,7 +3461,7 @@
    "scale": 1.132982506525657
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     157.64768114708505,
@@ -3454,7 +3472,7 @@
    "scale": 1.1197775252332303
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     152.77033214747416,
@@ -3465,7 +3483,7 @@
    "scale": 1.1403508998521905
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     147.39479105984515,
@@ -3487,7 +3505,7 @@
    "scale": 1.2705118615737767
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     139.3390302869277,
@@ -3509,7 +3527,7 @@
    "scale": 1.5356059343382689
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     131.51894761395255,
@@ -3520,7 +3538,7 @@
    "scale": 0.9742946245266241
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     129.29899770170186,
@@ -3542,7 +3560,7 @@
    "scale": 1.1183549008172746
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     118.19086412595186,
@@ -3553,7 +3571,7 @@
    "scale": 1.1759326419129057
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     109.15036324284154,
@@ -3575,7 +3593,7 @@
    "scale": 1.54735582976907
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     106.04939200562228,
@@ -3597,7 +3615,7 @@
    "scale": 1.5551069141705747
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     101.17250152434889,
@@ -3619,7 +3637,7 @@
    "scale": 1.1773701934904002
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     91.00103881128862,
@@ -3630,7 +3648,7 @@
    "scale": 1.3071161356288878
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     83.18555657495284,
@@ -3652,7 +3670,7 @@
    "scale": 1.5530067400314345
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     74.43288997867654,
@@ -3674,7 +3692,7 @@
    "scale": 1.140297089086505
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     67.74082051784794,
@@ -3685,7 +3703,7 @@
    "scale": 0.9771957260747829
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     61.78876633229305,
@@ -3707,7 +3725,7 @@
    "scale": 1.0255877943203198
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     54.015136399841936,
@@ -3718,7 +3736,7 @@
    "scale": 1.32955639339092
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     42.78489794612139,
@@ -3729,7 +3747,7 @@
    "scale": 1.0109598293347324
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     34.05343502676425,
@@ -3740,7 +3758,7 @@
    "scale": 1.2381418916150289
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     23.287581334692845,
@@ -3762,7 +3780,7 @@
    "scale": 1.3612050213086784
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     13.802711927646953,
@@ -3773,7 +3791,7 @@
    "scale": 1.1333800650973742
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     7.376658742059163,
@@ -3795,7 +3813,7 @@
    "scale": 1.314133440861263
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -2.915234278068482,
@@ -3817,7 +3835,7 @@
    "scale": 1.3555329040312127
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -11.499220692137186,
@@ -3828,7 +3846,7 @@
    "scale": 1.3222301536408487
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -22.457810234041986,
@@ -3850,7 +3868,7 @@
    "scale": 1.3875176103048357
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -35.354557769752205,
@@ -3872,7 +3890,7 @@
    "scale": 1.0761283138314393
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -46.23280173101891,
@@ -3894,7 +3912,7 @@
    "scale": 1.3322415906577731
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -53.791787562477936,
@@ -3916,7 +3934,7 @@
    "scale": 1.3046220460157416
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -64.11797940335292,
@@ -3938,7 +3956,7 @@
    "scale": 1.2091792501252487
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -72.94976009160702,
@@ -3949,7 +3967,7 @@
    "scale": 0.9740706870933888
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -86.80071645780811,
@@ -3971,7 +3989,7 @@
    "scale": 1.2619168327455492
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -99.44578250663163,
@@ -3982,7 +4000,7 @@
    "scale": 1.232208173961349
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -107.91166823745728,
@@ -4004,7 +4022,7 @@
    "scale": 1.5265642185839192
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -114.95119907322942,
@@ -4026,7 +4044,7 @@
    "scale": 1.5368465367834885
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -123.08280819686951,
@@ -4048,7 +4066,7 @@
    "scale": 1.3109513596083746
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -134.422286951503,
@@ -4059,7 +4077,7 @@
    "scale": 1.2743421407075828
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -139.78904763680924,
@@ -4081,7 +4099,7 @@
    "scale": 1.2740708151803999
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -149.8701449193991,
@@ -4103,7 +4121,7 @@
    "scale": 1.5941667840675724
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -158.83773186381006,
@@ -4114,7 +4132,7 @@
    "scale": 1.1869059642812478
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -165.4715629245822,
@@ -4125,7 +4143,7 @@
    "scale": 1.2036978476379532
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -175.50554029974643,
@@ -4147,7 +4165,7 @@
    "scale": 1.0987200087128544
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -182.84654532225636,
@@ -4158,7 +4176,7 @@
    "scale": 1.224317134556875
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -194.7045622710815,
@@ -4180,7 +4198,7 @@
    "scale": 1.46790801361387
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -204.6602124448542,
@@ -4202,7 +4220,7 @@
    "scale": 1.4832619431098824
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -210.72360905836942,
@@ -4224,7 +4242,7 @@
    "scale": 1.0916518997940101
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -220.32418633114838,
@@ -4235,7 +4253,7 @@
    "scale": 1.3241757121919153
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -229.26730232467258,
@@ -4246,7 +4264,7 @@
    "scale": 1.0318465732970235
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -240.1087786450511,
@@ -4268,7 +4286,7 @@
    "scale": 1.365708027293393
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -249.5932865725453,
@@ -4290,7 +4308,7 @@
    "scale": 1.1278604635482825
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -256.3425326443619,
@@ -4301,7 +4319,7 @@
    "scale": 1.0885671668155423
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -263.81001971597306,
@@ -4323,7 +4341,7 @@
    "scale": 1.4407534733709997
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -270.6112251111393,
@@ -4345,7 +4363,7 @@
    "scale": 1.405567866900845
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -279.34051460081514,
@@ -4356,7 +4374,7 @@
    "scale": 1.2314435852257302
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -286.78757652334775,
@@ -4367,7 +4385,7 @@
    "scale": 0.9960128189860498
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -294.64246026283485,
@@ -4378,7 +4396,7 @@
    "scale": 1.1493564922121053
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -305.2969466920369,
@@ -4389,7 +4407,7 @@
    "scale": 1.059830333459976
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -314.7230874084231,
@@ -4400,7 +4418,7 @@
    "scale": 1.1214868385819943
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -323.8941424038207,
@@ -4422,7 +4440,7 @@
    "scale": 1.2436174879017523
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -330.5215236658282,
@@ -4433,7 +4451,7 @@
    "scale": 1.1137738978408913
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -337.484779547765,
@@ -4455,7 +4473,7 @@
    "scale": 1.04980192577467
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -345.6726539392042,
@@ -4466,7 +4484,7 @@
    "scale": 1.2911426314461227
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -357.19138125054667,
@@ -4488,7 +4506,7 @@
    "scale": 1.1108657945176275
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -358.53100642685445,
@@ -4510,7 +4528,7 @@
    "scale": 1.4642662933930688
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -369.8912478345071,
@@ -4532,7 +4550,7 @@
    "scale": 1.0931775874292033
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -378.12695779768916,
@@ -4543,7 +4561,7 @@
    "scale": 1.1821027447058896
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -382.1174402094809,
@@ -4554,7 +4572,7 @@
    "scale": 0.9546063595118808
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -391.3664746149353,
@@ -4576,7 +4594,7 @@
    "scale": 1.086879734976836
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -396.88771687376857,
@@ -4587,7 +4605,7 @@
    "scale": 1.3005031325990166
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -405.26847629241115,
@@ -4598,7 +4616,7 @@
    "scale": 1.1782006806571503
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -410.26224566097176,
@@ -4620,7 +4638,7 @@
    "scale": 1.281881225154755
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -422.8622210252654,
@@ -4642,7 +4660,7 @@
    "scale": 1.2716533196490494
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -427.63637243995714,
@@ -4664,7 +4682,7 @@
    "scale": 1.5217349273226695
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -432.3134339711244,
@@ -4675,7 +4693,7 @@
    "scale": 1.3393743883792744
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -436.9158788596812,
@@ -4686,7 +4704,7 @@
    "scale": 1.2098493922558298
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -441.6128501058392,
@@ -4708,7 +4726,7 @@
    "scale": 1.5957014228637885
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -451.55687553070106,
@@ -4730,7 +4748,7 @@
    "scale": 1.2908574840309706
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -457.3669589129042,
@@ -4752,7 +4770,7 @@
    "scale": 1.5555993970695194
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -462.5402495631468,
@@ -4763,7 +4781,7 @@
    "scale": 1.0597973018696518
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -470.98134581607616,
@@ -4774,7 +4792,7 @@
    "scale": 1.1277759072571836
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -471.89644733585294,
@@ -4796,7 +4814,7 @@
    "scale": 1.147782904109036
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -478.39963341674724,
@@ -4807,7 +4825,7 @@
    "scale": 0.9367827487757037
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -484.749473960372,
@@ -4829,7 +4847,7 @@
    "scale": 1.1281498592865329
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -493.3198936666533,
@@ -4851,7 +4869,7 @@
    "scale": 1.203305905465733
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -499.25645106816603,
@@ -4873,7 +4891,7 @@
    "scale": 1.5368808272370065
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -499.0863539378356,
@@ -4884,7 +4902,7 @@
    "scale": 1.043419763103234
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -507.45328149590665,
@@ -4906,7 +4924,7 @@
    "scale": 1.1032743902741298
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -515.1960065787994,
@@ -4928,7 +4946,7 @@
    "scale": 1.4437423958481252
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -518.182391136731,
@@ -4950,7 +4968,7 @@
    "scale": 1.2647680927421054
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -520.6259480386184,
@@ -4972,7 +4990,7 @@
    "scale": 1.5485790879024983
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -520.9745399667052,
@@ -4983,7 +5001,7 @@
    "scale": 1.2747762821558755
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -525.9071783369296,
@@ -4994,7 +5012,7 @@
    "scale": 1.3166729492541431
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -527.462072218721,
@@ -5005,7 +5023,7 @@
    "scale": 0.9520246746590914
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -538.3636576473477,
@@ -5027,7 +5045,7 @@
    "scale": 1.148054183225422
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -540.6729589867385,
@@ -5049,7 +5067,7 @@
    "scale": 1.0920214190123458
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -540.4802254548578,
@@ -5071,7 +5089,7 @@
    "scale": 1.5824201421332953
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -547.0476927205058,
@@ -5093,7 +5111,7 @@
    "scale": 1.5871195105918843
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -549.2076679440355,
@@ -5115,7 +5133,7 @@
    "scale": 1.1718366780243246
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -551.2777616754764,
@@ -5126,7 +5144,7 @@
    "scale": 1.2795171501566354
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -552.7184013609897,
@@ -5137,7 +5155,7 @@
    "scale": 1.2288822149706347
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -554.6253206386158,
@@ -5159,7 +5177,7 @@
    "scale": 1.3117371920114294
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -559.1422254875774,
@@ -5170,7 +5188,7 @@
    "scale": 1.1876314374732033
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -558.692749246243,
@@ -5192,7 +5210,7 @@
    "scale": 1.0220024876154425
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -560.0581612828532,
@@ -5203,7 +5221,7 @@
    "scale": 1.3359307459148129
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -561.6774324104927,
@@ -5225,7 +5243,7 @@
    "scale": 1.1749249989068657
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -566.7155122416823,
@@ -5236,7 +5254,7 @@
    "scale": 0.9604672339507156
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -570.1937366677711,
@@ -5258,7 +5276,7 @@
    "scale": 1.4432491624135597
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -567.8062096203388,
@@ -5269,7 +5287,7 @@
    "scale": 1.0998955532631953
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -571.3120414741321,
@@ -5280,7 +5298,7 @@
    "scale": 1.2426801143275967
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -570.3539258856875,
@@ -5291,7 +5309,7 @@
    "scale": 1.2009490267021854
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -575.1554676704881,
@@ -5302,7 +5320,7 @@
    "scale": 1.1686681023081782
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -575.3088999121215,
@@ -5324,7 +5342,7 @@
    "scale": 1.33865473033955
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -572.6815058029633,
@@ -5335,7 +5353,7 @@
    "scale": 0.9659831462877798
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -570.6904933039458,
@@ -5346,7 +5364,7 @@
    "scale": 0.9843731025693483
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -574.0832990937923,
@@ -5357,7 +5375,7 @@
    "scale": 1.3488774852575407
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -567.733525920371,
@@ -5379,7 +5397,7 @@
    "scale": 1.3769496062796762
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -574.5054643251989,
@@ -5390,7 +5408,7 @@
    "scale": 1.006493551491869
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -573.2421147300855,
@@ -5401,7 +5419,7 @@
    "scale": 1.3144758766979017
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -566.2018767165578,
@@ -5423,7 +5441,7 @@
    "scale": 1.1644672061952979
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -570.199293353909,
@@ -5445,7 +5463,7 @@
    "scale": 1.2200882515052711
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -567.7990388369265,
@@ -5467,7 +5485,7 @@
    "scale": 1.5817634802416713
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -568.3706435022847,
@@ -5489,7 +5507,7 @@
    "scale": 1.1296846149660837
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -564.5906896549891,
@@ -5500,7 +5518,7 @@
    "scale": 1.1959732221656114
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -560.8808286344088,
@@ -5522,7 +5540,7 @@
    "scale": 1.4009456843992512
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -560.344298352663,
@@ -5544,7 +5562,7 @@
    "scale": 1.597359648981266
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -557.545786842659,
@@ -5566,7 +5584,7 @@
    "scale": 1.0704686649049067
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -558.4388199151026,
@@ -5588,7 +5606,7 @@
    "scale": 1.415586044451158
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -555.3408221588936,
@@ -5610,7 +5628,7 @@
    "scale": 1.5938364468494794
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -551.391504656666,
@@ -5632,7 +5650,7 @@
    "scale": 1.1980485930615674
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -550.2813008107743,
@@ -5643,7 +5661,7 @@
    "scale": 1.3010642529260963
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -543.0093016526164,
@@ -5665,7 +5683,7 @@
    "scale": 1.4954057373878313
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -542.7680873586254,
@@ -5676,7 +5694,7 @@
    "scale": 1.103879253391586
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -540.2485821889973,
@@ -5687,7 +5705,7 @@
    "scale": 1.3177855551863065
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -536.4050666441967,
@@ -5709,7 +5727,7 @@
    "scale": 1.0553456671717272
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -535.2157562152174,
@@ -5720,7 +5738,7 @@
    "scale": 1.1951666377673298
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -526.8946387218607,
@@ -5731,7 +5749,7 @@
    "scale": 1.1358256949519132
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -523.6278891620217,
@@ -5753,7 +5771,7 @@
    "scale": 1.4337188618286565
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -524.5418321019456,
@@ -5764,7 +5782,7 @@
    "scale": 1.3126644461378865
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -520.011643048571,
@@ -5786,7 +5804,7 @@
    "scale": 1.3086015581955452
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -511.09144431212866,
@@ -5797,7 +5815,7 @@
    "scale": 1.129269637897542
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -505.09265726093565,
@@ -5819,7 +5837,7 @@
    "scale": 1.3473057463295248
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -503.75850132397596,
@@ -5830,7 +5848,7 @@
    "scale": 1.286697342296949
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -496.63878872014953,
@@ -5841,7 +5859,7 @@
    "scale": 1.0781969298586096
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -494.4888578697517,
@@ -5852,7 +5870,7 @@
    "scale": 1.1641487712757437
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -485.2383534147089,
@@ -5863,7 +5881,7 @@
    "scale": 1.299074974454927
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -479.0391935302166,
@@ -5874,7 +5892,7 @@
    "scale": 1.0793690729430951
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -476.44160040126025,
@@ -5885,7 +5903,7 @@
    "scale": 0.9034342332720484
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -470.9270075519275,
@@ -5907,7 +5925,7 @@
    "scale": 1.547796596666787
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -464.2028393017246,
@@ -5929,7 +5947,7 @@
    "scale": 1.1450798259937962
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -458.46242629587346,
@@ -5940,7 +5958,7 @@
    "scale": 1.110173773961826
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -453.6203170755526,
@@ -5962,7 +5980,7 @@
    "scale": 1.12266729426655
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -442.12409319560953,
@@ -5984,7 +6002,7 @@
    "scale": 1.2424903792509598
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -438.94362837296904,
@@ -5995,7 +6013,7 @@
    "scale": 1.2833359053111382
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -433.04958995141993,
@@ -6006,7 +6024,7 @@
    "scale": 1.2198170880877721
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -428.4551696546526,
@@ -6028,7 +6046,7 @@
    "scale": 1.115694609579046
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -421.75791000307595,
@@ -6050,7 +6068,7 @@
    "scale": 1.3768210092906177
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -408.45490895135924,
@@ -6072,7 +6090,7 @@
    "scale": 1.0151581629770854
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -402.87925171645486,
@@ -6083,7 +6101,7 @@
    "scale": 0.9439640550445438
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -398.8958172322475,
@@ -6105,7 +6123,7 @@
    "scale": 1.0937134968373565
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -390.0226399542421,
@@ -6127,7 +6145,7 @@
    "scale": 1.5554157246720748
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -381.2725966501811,
@@ -6149,7 +6167,7 @@
    "scale": 1.3510741484495425
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -373.22313458750216,
@@ -6171,7 +6189,7 @@
    "scale": 1.2503417865694033
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -365.87069074626766,
@@ -6193,7 +6211,7 @@
    "scale": 1.2041797132415497
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -358.7841216290774,
@@ -6215,7 +6233,7 @@
    "scale": 1.5079384636646354
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -354.5465452293515,
@@ -6226,7 +6244,7 @@
    "scale": 1.1516070650334576
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -345.1616549666817,
@@ -6237,7 +6255,7 @@
    "scale": 0.9756229766534389
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -338.2734555018569,
@@ -6248,7 +6266,7 @@
    "scale": 1.1172501232999763
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -330.0026901342993,
@@ -6270,7 +6288,7 @@
    "scale": 1.1444625988613293
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -323.73950192197117,
@@ -6292,7 +6310,7 @@
    "scale": 1.2436593048177853
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -314.10474339000996,
@@ -6303,7 +6321,7 @@
    "scale": 1.303115403103809
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -304.91881249208916,
@@ -6325,7 +6343,7 @@
    "scale": 1.027348107147876
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -294.74952635450705,
@@ -6347,7 +6365,7 @@
    "scale": 1.5740397457819002
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -287.82317563685945,
@@ -6369,7 +6387,7 @@
    "scale": 1.4196176584873141
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -281.9092417290344,
@@ -6391,7 +6409,7 @@
    "scale": 1.3152618222492531
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -271.9596314004219,
@@ -6413,7 +6431,7 @@
    "scale": 1.2137480809695524
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -264.4226881585488,
@@ -6424,7 +6442,7 @@
    "scale": 0.925974934686451
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -251.8088235151073,
@@ -6435,7 +6453,7 @@
    "scale": 0.9973988665079395
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -243.62081561056442,
@@ -6457,7 +6475,7 @@
    "scale": 1.2408313725426547
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -235.9524722642118,
@@ -6479,7 +6497,7 @@
    "scale": 1.3067741040532783
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -231.98869186132086,
@@ -6501,7 +6519,7 @@
    "scale": 1.1057691569805117
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -221.67736915584558,
@@ -6523,7 +6541,7 @@
    "scale": 1.3100679641685262
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -211.3185218378456,
@@ -6545,7 +6563,7 @@
    "scale": 1.4336610496481335
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -201.99278839756604,
@@ -6567,7 +6585,7 @@
    "scale": 1.3182424316634422
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -192.49708309457526,
@@ -6589,7 +6607,7 @@
    "scale": 1.565906724704997
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -186.72532155260677,
@@ -6611,7 +6629,7 @@
    "scale": 1.1327555277742758
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -175.8576593927227,
@@ -6633,7 +6651,7 @@
    "scale": 1.4180343275354108
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -165.48328231487693,
@@ -6655,7 +6673,7 @@
    "scale": 1.3043409081456299
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -156.4463643793446,
@@ -6677,7 +6695,7 @@
    "scale": 1.5807763977052272
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -150.1330179134282,
@@ -6688,7 +6706,7 @@
    "scale": 1.081960423339948
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -140.17730377962897,
@@ -6699,7 +6717,7 @@
    "scale": 0.9610177654153774
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -129.62533435043497,
@@ -6721,7 +6739,7 @@
    "scale": 1.482465890483342
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -115.43667594519027,
@@ -6743,7 +6761,7 @@
    "scale": 1.0204878744126422
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -107.12948426144114,
@@ -6765,7 +6783,7 @@
    "scale": 1.2928286587167555
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -98.0383475296223,
@@ -6787,7 +6805,7 @@
    "scale": 1.150157872759254
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -86.70542467669331,
@@ -6809,7 +6827,7 @@
    "scale": 1.0189843660613342
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -82.00445147841458,
@@ -6831,7 +6849,7 @@
    "scale": 1.269152286917341
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -68.56732837787253,
@@ -6853,7 +6871,7 @@
    "scale": 1.126828093095397
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -60.798624539085196,
@@ -6875,7 +6893,7 @@
    "scale": 1.13597021857133
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -51.896837278780595,
@@ -6886,7 +6904,7 @@
    "scale": 0.9646429480813451
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -42.23938652998413,
@@ -6919,7 +6937,7 @@
    "scale": 1.4758252551942257
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -25.683172537738855,
@@ -6941,7 +6959,7 @@
    "scale": 1.1471217141319654
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     -18.094752945271523,
@@ -6963,7 +6981,7 @@
    "scale": 1.5365201692734152
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -7.798695073051363,
@@ -6974,7 +6992,7 @@
    "scale": 1.202128225966596
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     -2.758430861098219,
@@ -6985,7 +7003,7 @@
    "scale": 1.2239339946867778
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     4.752780946491129,
@@ -6996,7 +7014,7 @@
    "scale": 1.3161501872242571
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     12.914226724692753,
@@ -7018,7 +7036,7 @@
    "scale": 1.191554364111002
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     23.414584411079062,
@@ -7029,7 +7047,7 @@
    "scale": 1.006605680413379
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     28.092680391222984,
@@ -7040,7 +7058,7 @@
    "scale": 0.9448064531275624
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     37.46240901261589,
@@ -7051,7 +7069,7 @@
    "scale": 1.158966849025504
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     43.90700380455257,
@@ -7073,7 +7091,7 @@
    "scale": 1.0162507965368022
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     52.64945986786495,
@@ -7095,7 +7113,7 @@
    "scale": 1.4655765063808557
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     58.781440349224596,
@@ -7106,7 +7124,7 @@
    "scale": 1.0426012568463585
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     67.35297783931969,
@@ -7128,7 +7146,7 @@
    "scale": 1.5043641034805835
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     76.16586897746106,
@@ -7150,7 +7168,7 @@
    "scale": 1.1380018565405148
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     85.01387020132148,
@@ -7172,7 +7190,7 @@
    "scale": 1.3355800134461946
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     92.00288299045991,
@@ -7194,7 +7212,7 @@
    "scale": 1.0903558834918967
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     95.37085460209838,
@@ -7205,7 +7223,7 @@
    "scale": 0.9550000840952607
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     107.48135433415837,
@@ -7227,7 +7245,7 @@
    "scale": 1.4674569703433513
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     110.46471694448775,
@@ -7249,7 +7267,7 @@
    "scale": 1.2334167113606584
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     122.60066011952534,
@@ -7271,7 +7289,7 @@
    "scale": 1.2104105445443936
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     123.12154672478874,
@@ -7282,7 +7300,7 @@
    "scale": 1.2871501941296255
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     134.58286012772305,
@@ -7304,7 +7322,7 @@
    "scale": 1.2991608182338297
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     140.12561962747566,
@@ -7315,7 +7333,7 @@
    "scale": 1.3294195233895838
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     146.45656310021462,
@@ -7337,7 +7355,7 @@
    "scale": 1.1272405829096923
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     150.53734525711138,
@@ -7348,7 +7366,7 @@
    "scale": 1.2482731021084386
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     153.78106271813527,
@@ -7359,7 +7377,7 @@
    "scale": 0.9683675731603161
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     162.8904845640892,
@@ -7381,7 +7399,7 @@
    "scale": 1.385297044747336
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     170.08769186993823,
@@ -7392,7 +7410,7 @@
    "scale": 0.9906200871352114
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     173.3343391063553,
@@ -7414,7 +7432,7 @@
    "scale": 1.0387340525324886
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     179.25529674802516,
@@ -7425,7 +7443,7 @@
    "scale": 1.0007605299981366
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     183.13616092153586,
@@ -7447,7 +7465,7 @@
    "scale": 1.5119060500003427
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     193.30326423615753,
@@ -7458,7 +7476,7 @@
    "scale": 1.0210517174081084
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     193.25660546634316,
@@ -7480,7 +7498,7 @@
    "scale": 1.1692818576789352
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     197.94466118167577,
@@ -7491,7 +7509,7 @@
    "scale": 1.0898827839137568
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     203.55420261999802,
@@ -7502,7 +7520,7 @@
    "scale": 1.3041437610928694
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     207.62284074400202,
@@ -7524,7 +7542,7 @@
    "scale": 1.0520879038112938
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     212.72569010188585,
@@ -7546,7 +7564,7 @@
    "scale": 1.2732964052481044
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     218.70097397582975,
@@ -7568,7 +7586,7 @@
    "scale": 1.4748221132605037
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     226.70884255440518,
@@ -7579,7 +7597,7 @@
    "scale": 1.1968204334731494
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     227.50968190237307,
@@ -7601,7 +7619,7 @@
    "scale": 1.2086665832491663
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     228.3799556388455,
@@ -7612,7 +7630,7 @@
    "scale": 1.063842850072453
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     233.95777802763524,
@@ -7634,7 +7652,7 @@
    "scale": 1.391254682247851
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     239.67793517199908,
@@ -7645,7 +7663,7 @@
    "scale": 1.0845117402764408
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     240.88948417146122,
@@ -7656,7 +7674,7 @@
    "scale": 1.1980070642352114
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     248.34356576731426,
@@ -7667,7 +7685,7 @@
    "scale": 0.9785310424228106
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     247.96283005792446,
@@ -7678,7 +7696,7 @@
    "scale": 1.135523822553773
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     255.2367962555074,
@@ -7700,7 +7718,7 @@
    "scale": 1.1533727537475449
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     253.70100755242692,
@@ -7711,7 +7729,7 @@
    "scale": 0.9577352076054778
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     253.60946870106847,
@@ -7733,7 +7751,7 @@
    "scale": 1.2585802449949945
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     260.4431428554138,
@@ -7755,7 +7773,7 @@
    "scale": 1.3481284158186135
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     257.68511878210467,
@@ -7777,7 +7795,7 @@
    "scale": 1.3857960600720487
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     261.84457248084493,
@@ -7788,7 +7806,7 @@
    "scale": 1.0962541437648365
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     264.8905980464886,
@@ -7799,7 +7817,7 @@
    "scale": 0.9042799059426132
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     262.7682940677822,
@@ -7810,7 +7828,7 @@
    "scale": 1.074370454225281
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     267.1759714614725,
@@ -7832,7 +7850,7 @@
    "scale": 1.4943959937139562
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     265.6819123699066,
@@ -7854,7 +7872,7 @@
    "scale": 1.0300572404500814
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     272.0514975669137,
@@ -7865,7 +7883,7 @@
    "scale": 1.1424982128560568
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     269.16106517735386,
@@ -7876,7 +7894,7 @@
    "scale": 1.2986088498614647
   },
   {
-   "prop": "Tree",
+   "prop": "TreeFar",
    "zone": "grounds",
    "pos": [
     272.0375431630074,
@@ -7887,7 +7905,7 @@
    "scale": 1.0372353154488154
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     268.2060302855071,
@@ -7898,7 +7916,7 @@
    "scale": 0.9635774274511462
   },
   {
-   "prop": "TreePalm",
+   "prop": "TreePalmFar",
    "zone": "grounds",
    "pos": [
     270.24759083141305,

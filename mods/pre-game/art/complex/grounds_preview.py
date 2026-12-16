@@ -55,7 +55,7 @@ LINEUP = {
 
 
 def textured(name, night):
-    """Image textures on one of our materials (all maps); emission only at night; alpha as dithered."""
+    """Image textures on one of our materials (all maps); emission only at night; alpha dithered, or cut at 0.5 (cutout)."""
     m = bpy.data.materials.get(materials.mat_id(name))
     if m is None:
         return
@@ -89,7 +89,15 @@ def textured(name, night):
     if 'Alpha' in tex:
         sep2 = nt.nodes.new('ShaderNodeSeparateColor')
         nt.links.new(tex['Alpha'].outputs['Color'], sep2.inputs['Color'])
-        nt.links.new(sep2.outputs[0], b.inputs['Alpha'])
+        if 'cutout' in materials.TABLE[name][6]:              # the game's cut-out: alpha under 0.5 gone, both sides drawn
+            cut = nt.nodes.new('ShaderNodeMath')
+            cut.operation = 'GREATER_THAN'
+            cut.inputs[1].default_value = .5
+            nt.links.new(sep2.outputs[0], cut.inputs[0])
+            nt.links.new(cut.outputs[0], b.inputs['Alpha'])
+            m.use_backface_culling = False
+        else:
+            nt.links.new(sep2.outputs[0], b.inputs['Alpha'])
         try:
             m.surface_render_method = 'DITHERED'
         except AttributeError:
@@ -120,8 +128,9 @@ def lineup():
                         o2 = bpy.data.objects.new(ob.name + '.copy', ob.data)
                         o2.location = (*xy, 0)
                         site.objects.link(o2)
-            elif ob.name.endswith(('_Tree', '_TreePalm')):
-                ob.location = (-9.0 if ob.name.endswith('Tree') else 9.0, 14.0, 0)
+            elif ob.name.endswith(('_Tree', '_TreePalm', '_TreeFar', '_TreePalmFar')):
+                ob.location = {'_Tree': (-9.0, 14.0), '_TreePalm': (9.0, 14.0), '_TreeFar': (-26.0, 34.0),
+                               '_TreePalmFar': (24.0, 34.0)}[key] + (0,)
             else:
                 w = max(ob.dimensions.x, ob.dimensions.y, .5)
                 ob.location = (x + w / 2, 0, 0)

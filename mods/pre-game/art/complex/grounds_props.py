@@ -3,12 +3,13 @@ PathLamp, ParkBench, BikeRack, ChargePost, LitterBin, FlagPole). Every room of t
 
 Local frame of every prop: origin on the ground (or the soil of a bed), front facing +x, metres.
 
-Foliage (atlas Foliage, Blended bucket, alpha cut-outs): leaves are **cards** that follow the drawn leaf: a grid of points
-in the cell (u, v) laid over a bent and folded leaf surface. A card is two faces back to back on the same points, the
-back triangulated across the other diagonal, so it is a closed shell of no volume that shows from both sides with
-backface culling on. Crowns of trees and shrubs are **opaque clumps** (closed hulls on the opaque Hedge and Boxwood
-centres, alpha 1), so the bulk of a tree needs no sorting; cut-out cards only fringe them. Normals of crowns and leaves
-are bent away from the crown's centre (kit `s.bent`), so a crown shades as one round mass in sun and shade.
+Foliage (atlas Foliage, one material for every plant; alpha is a cut-out where the game supports it, blended until
+then; materials.py 'cutout'): leaves are **cards** carrying the drawn twigs and leaves, laid over a bent, folded and
+slightly twisted surface. A card is two faces back to back on the same points, closed as a flat shell whose winding is
+chosen in float64 about the card's own centre, so it shows from both sides even with back-face culling on. Crowns are
+loose: many small twig cards round the ends of the limbs, gaps where the sky shows through, a small dark core only
+where a crown would otherwise look hollow. Normals are bent away from the crown's middle (kit `s.bent`), so a crown
+shades as one round mass. Trees have a cheap variant for the distance (TreeFar, TreePalmFar: the forest edge).
 
 Sizes: trees and the palm are real size (structures and nature keep real size); benches, bins, racks and posts are kitten
 size (0.65 of human)."""
@@ -27,7 +28,10 @@ def card(s, cell, grid, place):
     uv, mark = materials.ensure_layers(s.bm)
     keep = s.bm.faces.layers.int.get(kit.KEEP) or s.bm.faces.layers.int.new(kit.KEEP)
     u0, v0, u1, v1 = materials.cell_rect(cell)
-    rows = [[(s.vert(place(a, b)), (u0 + u * (u1 - u0), v0 + v * (v1 - v0))) for u, v, b in pts] for a, pts in grid]
+    rows = [[(place(a, b), (u0 + u * (u1 - u0), v0 + v * (v1 - v0))) for u, v, b in pts] for a, pts in grid]
+    flat = [p for row in rows for p, _ in row]
+    c = tuple(sum(p[k] for p in flat) / len(flat) for k in range(3))
+    rows = [[(s.vert(p), q, tuple(p[k] - c[k] for k in range(3))) for p, q in row] for row in rows]
 
     def tri(*corners):
         f = s.bm.faces.new([c[0] for c in corners])
@@ -46,10 +50,12 @@ def card(s, cell, grid, place):
 
 
 def _volume(tris):
+    """Signed volume (x6) of a closed set of triangles, in float64 about the card's centre (python floats)."""
     v = 0.0
     for t in tris:
-        p, q, r = (c[0].co for c in t)
-        v += p.dot(q.cross(r))
+        p, q, r = (c[2] for c in t)
+        x = _cross(q, r)
+        v += p[0] * x[0] + p[1] * x[1] + p[2] * x[2]
     return v
 
 
@@ -151,81 +157,131 @@ def build(M):
     furniture(M)
 
 
+def spray(s, rng, o, d, length, width, cell='OakLeaves', droop=.3, rect=(.02, .02, .98, .98)):
+    """A twig card from o pointing along d, turned a random amount about d so neighbours do not line up."""
+    sd = side_of(d)
+    up = _cross(sd, d)
+    t = rng.uniform(-.9, .9)
+    sd = tuple(sd[k] * math.cos(t) + up[k] * math.sin(t) for k in range(3))
+    card(s, cell, rect_grid(rect), leaf_place(o, d, sd, length, width, droop=droop))
+
+
+def oak_skeleton(s, rng, limbs=5, n=6, twigs=True):
+    """Trunk and limbs; returns the limb ends (az, reach, point) and the sub-branch tips."""
+    limb(s, [(0, 0, -.2), (.05, 0, 1.4), (.15, .05, 2.6)], .55, .42, n=n + 1)
+    ends, tips = [], []
+    for k in range(limbs):
+        az = k * math.tau / limbs + rng.uniform(-.3, .3)
+        reach = rng.uniform(4.8, 6.4)
+        p1 = (.15 + math.cos(az) * reach * .45, .05 + math.sin(az) * reach * .45, rng.uniform(3.8, 4.6))
+        p2 = (math.cos(az) * reach, math.sin(az) * reach, rng.uniform(5.2, 6.4))
+        limb(s, [(.15, .05, 2.4), p1, p2], .3, .12, n=n)
+        ends.append((az, reach, p2))
+        if twigs:
+            for sgn in (-1, 1):                                    # two sub-branches up and out from the middle of the limb
+                a2 = az + sgn * rng.uniform(.5, .8)
+                q = (p1[0] + math.cos(a2) * 2.2, p1[1] + math.sin(a2) * 2.2, p1[2] + rng.uniform(1.8, 2.8))
+                limb(s, [p1, q], .1, .04, n=4)
+                tips.append((a2, q))
+    return ends, tips
+
+
 def live_oak(M, rng):
     """Southern live oak, the tree of the Florida coast: short thick trunk, a few long limbs reaching out and up, a broad
-    low crown wider than tall (11 m high, 17 m across), Spanish moss hanging from the limbs."""
-    top = (0, 0, 7.2)
+    low crown wider than tall (11 m high, 17 m across) built of loose twig sprays, Spanish moss in strands from the limbs.
+    TreeFar: the same tree for the forest edge, a quarter of the triangles."""
+    top = (0, 0, 6.8)
     with M.prop('Tree', 'Foliage', distance=2500) as s:
-        limb(s, [(0, 0, -.2), (.05, 0, 1.4), (.15, .05, 2.6)], .55, .42, n=7)
-        ends = []
-        for k in range(5):
-            az = k * math.tau / 5 + rng.uniform(-.3, .3)
-            reach = rng.uniform(4.8, 6.4)
-            p1 = (.15 + math.cos(az) * reach * .45, .05 + math.sin(az) * reach * .45, rng.uniform(3.8, 4.6))
-            p2 = (math.cos(az) * reach, math.sin(az) * reach, rng.uniform(5.2, 6.4))
-            limb(s, [(.15, .05, 2.4), p1, p2], .3, .12)
-            ends.append((az, reach, p2))
+        ends, tips = oak_skeleton(s, rng)
+        with s.bent(top, .8):
+            for az, reach, p in ends:                              # small dark cores: depth inside the sprays
+                clump(s, (p[0] * .92, p[1] * .92, p[2] + .8), (1.1, 1.1, .75), rng, n=10)
+            heads = [(az, p, 3.0, 24) for az, reach, p in ends] + [(az, q, 2.2, 11) for az, q in tips] + \
+                    [(k * 2.1, (math.cos(k * 2.1) * 1.6, math.sin(k * 2.1) * 1.6, 8.4), 2.6, 10) for k in range(3)]
+            for az, p, r, n in heads:
+                for i in range(n):
+                    u = rng.uniform(-1, 1)
+                    a = rng.uniform(0, math.tau)
+                    off = (math.cos(a) * r * math.sqrt(1 - u * u), math.sin(a) * r * math.sqrt(1 - u * u), u * r * .55 + .6)
+                    o = (p[0] + off[0] * .55, p[1] + off[1] * .55, p[2] + off[2] * .55)
+                    out = _norm((off[0] + math.cos(az) * .8, off[1] + math.sin(az) * .8, off[2] * .6 + .35))
+                    spray(s, rng, o, out, rng.uniform(2.0, 2.7), rng.uniform(1.9, 2.5))
+        for az, reach, p in ends:                                  # Spanish moss: thin strands hung from the limbs
+            for j in range(3):
+                f = rng.uniform(.45, .95)
+                q = (p[0] * f, p[1] * f, p[2] * (.7 + .3 * f) - .25)
+                sd = (math.cos(az + rng.uniform(.8, 2.2)), math.sin(az + rng.uniform(.8, 2.2)), 0)
+                L = rng.uniform(1.2, 2.4)
+                card(s, 'SpanishMoss', rect_grid((.15, .05, .85, .98), flip=True),
+                     leaf_place(q, (0, 0, -1), _norm(sd), L, rng.uniform(.35, .6)))
+    with M.prop('TreeFar', 'Foliage', distance=4000) as s:
+        ends, _ = oak_skeleton(s, rng, limbs=4, n=4, twigs=False)
         with s.bent(top, .85):
             for az, reach, p in ends:
-                clump(s, (p[0] * 1.0, p[1] * 1.0, p[2] + 1.0), (3.4, 3.4, 2.1), rng)
-            for k in range(3):
-                a = k * math.tau / 3 + .5
-                clump(s, (math.cos(a) * 2.0, math.sin(a) * 2.0, 8.3), (3.6, 3.6, 2.4), rng, n=18, cell='Boxwood')
-            for i in range(18):                        # fringe of leaf sprays on the outside
-                az = i * math.tau / 18 + rng.uniform(-.1, .1)
-                r = rng.uniform(4.6, 6.2)
-                z = rng.uniform(5.0, 8.6)
-                o = (math.cos(az) * r, math.sin(az) * r, z)
-                d = direction(az, rng.uniform(-.2, .5))
-                card(s, 'OakLeaves', rect_grid((.02, .02, .98, .98)), leaf_place(o, d, side_of(d), 2.2, 2.4, droop=.3))
-        for az, reach, p in ends[:4]:                 # Spanish moss: grass strands hung upside down
-            for j in range(2):
-                q = (p[0] * (.55 + .25 * j), p[1] * (.55 + .25 * j), p[2] - .2 - .8 * (1 - j))
-                d = (0, 0, -1)
-                sd = (math.cos(az + 1.4), math.sin(az + 1.4), 0)
-                card(s, 'GrassTuft', rect_grid((.1, .05, .9, .85), flip=True), leaf_place(q, d, sd, 1.4, .9))
+                clump(s, (p[0] * .95, p[1] * .95, p[2] + .9), (3.2, 3.2, 2.0), rng, n=14)
+                for i in range(5):
+                    a = az + rng.uniform(-1.0, 1.0)
+                    o = (p[0] + math.cos(a) * 2.2, p[1] + math.sin(a) * 2.2, p[2] + rng.uniform(0, 2.0))
+                    spray(s, rng, o, _norm((math.cos(a), math.sin(a), rng.uniform(-.1, .6))), 2.4, 2.4)
+            clump(s, (0, 0, 8.2), (3.4, 3.4, 2.0), rng, n=14, cell='Boxwood')
+
+
+def palm_trunk(s, n=6, boots=True):
+    lean = (.35, .1)
+    path = [(lean[0] * (t ** 2), lean[1] * (t ** 2), -.2 + 9.0 * t) for t in (0, .35, .7, 1.0)]
+    with s.cell('PalmTrunk'):
+        m = len(path)
+        loops = []
+        for i, p in enumerate(path):
+            r = .24 - .04 * i / (m - 1)
+            loops.append([(p[0] + r * math.cos(math.tau * j / n), p[1] + r * math.sin(math.tau * j / n), p[2]) for j in range(n)])
+        if boots:
+            loops.append([(path[-1][0] + .36 * math.cos(math.tau * j / n + .5), path[-1][1] + .36 * math.sin(math.tau * j / n + .5),
+                           path[-1][2] + .7) for j in range(n)])            # the boots
+        s.rings(loops)
+    return (path[-1][0], path[-1][1], path[-1][2] + .6)
 
 
 def cabbage_palm(M, rng):
     """Sabal palmetto, Florida's state tree: a slim grey trunk with a slight lean, the old leaf bases ('boots') at the
-    top, and a round head of costapalmate fan leaves on long stalks."""
+    top, and a round head of 18 costapalmate fans with split, feathered tips on long stalks, the lowest hanging."""
     with M.prop('TreePalm', 'Foliage', distance=2500) as s:
-        lean = (.35, .1)
-        path = [(lean[0] * (t ** 2), lean[1] * (t ** 2), -.2 + 9.0 * t) for t in (0, .35, .7, 1.0)]
-        with s.cell('PalmTrunk'):
-            m = len(path)
-            loops = []
-            for i, p in enumerate(path):
-                r = .24 - .04 * i / (m - 1)
-                loops.append([(p[0] + r * math.cos(math.tau * j / 6), p[1] + r * math.sin(math.tau * j / 6), p[2]) for j in range(6)])
-            loops.append([(path[-1][0] + .36 * math.cos(math.tau * j / 6 + .5), path[-1][1] + .36 * math.sin(math.tau * j / 6 + .5),
-                           path[-1][2] + .7) for j in range(6)])            # the boots
-            s.rings(loops)
-        head = (path[-1][0], path[-1][1], path[-1][2] + .6)
+        head = palm_trunk(s)
         with s.bent(head, .55):
-            n = 12
+            n = 18
             for k in range(n):
-                az = k * math.tau / n + rng.uniform(-.15, .15)
-                el = (.75, .35, .05, -.3)[k % 4] + rng.uniform(-.1, .1)
+                az = k * 2.39996 + rng.uniform(-.1, .1)
+                el = 1.0 - 1.45 * (k / (n - 1)) + rng.uniform(-.08, .08)          # upright young fans to hanging old ones
                 d = direction(az, el)
                 o = (head[0] + d[0] * .1, head[1] + d[1] * .1, head[2] - .3 + .4 * math.sin(el))
-                card(s, 'PalmFrond', PALM_FAN, leaf_place(o, d, side_of(d), 3.6, 3.0, droop=1.1, fold=.45, curl=.3))
+                stalk = 1.0 + .6 * (k / n)
+                o = (o[0] + d[0] * stalk * .5, o[1] + d[1] * stalk * .5, o[2] + d[2] * stalk * .5)
+                card(s, 'PalmFrond', PALM_FAN, leaf_place(o, d, side_of(d), 3.0, 2.8, droop=.9 + .5 * (k / n), fold=.5, curl=.35))
+    with M.prop('TreePalmFar', 'Foliage', distance=4000) as s:
+        head = palm_trunk(s, n=4, boots=False)
+        with s.bent(head, .55):
+            for k in range(9):
+                az = k * 2.39996
+                el = .9 - 1.2 * k / 8
+                d = direction(az, el)
+                o = (head[0] + d[0] * .5, head[1] + d[1] * .5, head[2])
+                card(s, 'PalmFrond', PALM_FAN[1::2], leaf_place(o, d, side_of(d), 3.2, 2.8, droop=1.0, fold=.4))
 
 
 def shrub(M, rng):
-    """A clipped round shrub (Indian hawthorn, boxwood): three opaque clumps, a few glossy leaf sprays at the edge;
+    """A loose round shrub (Indian hawthorn, wax myrtle) of 30 leafy twig cards round a small dark core, uneven outline;
     1.4 m across and 1.1 m tall; planting beds place it at 0.65 to 1.0."""
     with M.prop('Shrub', 'Foliage', distance=300) as s:
-        with s.bent((0, 0, .35), .85):
-            clump(s, (0, 0, .5), (.7, .7, .55), rng, n=20, cell='Boxwood')
-            clump(s, (.28, .22, .72), (.48, .48, .4), rng, n=16)
-            clump(s, (-.3, -.12, .64), (.5, .5, .42), rng, n=16)
-            clump(s, (.05, -.38, .55), (.42, .42, .36), rng, n=14, cell='Boxwood')
-            for i in range(9):
-                az = i * math.tau / 9
-                d = direction(az, .6)
-                o = (math.cos(az) * .45, math.sin(az) * .45, .45 + .1 * (i % 2))
-                card(s, 'BroadLeaves', rect_grid((.05, .1, .95, .8)), leaf_place(o, d, side_of(d), .5, .6, droop=.1))
+        with s.bent((0, 0, .3), .85):
+            clump(s, (0, 0, .45), (.45, .45, .38), rng, n=12)
+            for i in range(30):
+                az = i * 2.39996 + rng.uniform(-.2, .2)
+                el = rng.uniform(.05, 1.3)
+                r = rng.uniform(.15, .4)
+                o = (math.cos(az) * r, math.sin(az) * r, .2 + .35 * math.sin(el) + rng.uniform(0, .15))
+                d = direction(az + rng.uniform(-.4, .4), el)
+                spray(s, rng, o, d, rng.uniform(.45, .7), rng.uniform(.4, .6), cell='BroadLeaves', droop=.08,
+                      rect=(.04, .02, .98, .98))
 
 
 def plants(M, rng):

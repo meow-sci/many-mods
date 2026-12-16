@@ -160,7 +160,7 @@ R = FL['clearRadius']
 n = int(math.tau * R / 9)
 for i in range(n):
     a = math.tau * (i + rng.uniform(-.3, .3)) / n
-    for depth, kind in ((rng.uniform(4, 12), 'Tree' if rng.random() < .65 else 'TreePalm'), (rng.uniform(13, 24), 'Shrub')):
+    for depth, kind in ((rng.uniform(4, 12), 'TreeFar' if rng.random() < .65 else 'TreePalmFar'), (rng.uniform(13, 24), 'Shrub')):
         p = (FL['centre'][0] + math.cos(a) * (R - depth), FL['centre'][1] + math.sin(a) * (R - depth))
         if kind == 'Shrub' and rng.random() < .4:
             continue

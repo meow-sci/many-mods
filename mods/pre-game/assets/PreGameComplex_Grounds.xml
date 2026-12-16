@@ -209,10 +209,28 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_TreeFar">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_TreeFar_Model">
+        <Mesh Ref="PreGameComplex_Prop_TreeFar" />
+        <Material Ref="PreGameComplex_Foliage" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Prop_TreePalm">
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_TreePalm_Model">
         <Mesh Ref="PreGameComplex_Prop_TreePalm" />
+        <Material Ref="PreGameComplex_Foliage" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_TreePalmFar">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_TreePalmFar_Model">
+        <Mesh Ref="PreGameComplex_Prop_TreePalmFar" />
         <Material Ref="PreGameComplex_Foliage" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
