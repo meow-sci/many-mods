@@ -33,7 +33,8 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
 6. **Docs and instructions move with the code.** Every change updates the concepts it makes stale, in the same
    commit, in the right bundle (root `docs/` for the repository, `mods/<id>/docs/` for one mod). When you
    learn something the next agent would have to rediscover, write it down; when an instruction is wrong, fix
-   it. Keep this file short and push detail into bundle concepts. → `docs/agent-maintenance.md`
+   it. Faults you find or leave open go into the mod's known issues, with how to see them, what was tried and the
+   next step. Keep this file short and push detail into bundle concepts. → `docs/agent-maintenance.md`
 7. **Knowledge bundles follow OKF v0.2.** Every `docs/` folder is a bundle: `index.md` (root declares
    `okf_version: "0.2"`) lists each concept with its description; `log.md` records structural changes
    newest-first; every concept has frontmatter with `type` and `description`.
