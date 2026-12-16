@@ -50,6 +50,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | D1 | Crewed and uncrewed rovers drive from the keyboard: WASD, with Q, E, H, J, N, I, K, L and others for the rest | planned | [integration](../rovers/integration.md) "Keys" | driving scenarios |
 | D2 | W and S turn the motor speed up and down; released, the rover keeps driving at that speed | partly: the drive does it headless, keys are open | [integration](../rovers/integration.md) "Keys" | headless suite; driving scenarios |
 | D3 | Passing zero, either way, waits there 250 ms before the direction changes, so stopping is easy | partly: headless | [integration](../rovers/integration.md) "Keys" | headless suite |
+| D10 | Pulling away with W grips instead of spinning the wheels; Shift gives full power and lets them spin | planned | [physics](../rovers/physics.md) "Drivetrain" | headless: slip from rest on every soil |
 | D4 | A HUD while driving: motor speed, turn radius and steering, lamps for brake, slip, wheels off the ground and charge | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D5 | The speed is a vertical bar that fills, and can be clicked and dragged | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D7 | The HUD has a fixed size and fixed places for every text and lamp: nothing moves or flickers when values change | planned | [integration](../rovers/integration.md) "HUD" | size test; HUD scenario |
