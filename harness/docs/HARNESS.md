@@ -195,6 +195,10 @@ calls.
 | `high` | Validation pictures. | The game's default graphics at 1280x720, 60 fps while working, 4 fps when idle. |
 | `high-rt` | A cabin seen from its seat (IVA) as the game ray traces it. | As `high`, with `graphics.IVARayTracing` on (the game's default is off); it takes effect where the device can ray trace (`Program.IsRaytracingActive`). |
 
+Every profile shows the game's own FPS display, top right (`interface.frameStatistics`), also with the interface hidden. It
+reads about 30 in `low` and 60 in `high` because of the bridge's caps, not because the game can do no more. Pictures of the
+scene leave it out; `ui` pictures and videos show it. A mod layer or local file can set the key to false.
+
 `ksa-agent launch --profile high` selects one for a run. A key that some profile sets and the selected one does not
 is removed from `settings.toml`, so switching back restores the game's default rather than leaving the other
 profile's value behind.
