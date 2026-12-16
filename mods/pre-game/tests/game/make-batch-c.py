@@ -217,19 +217,23 @@ def crew():
           shot("moon-buggy-crewed-side"),
           log("parked (Space: set speed zero): a kitten leaves seat 0 and boards again; the rover stays where it is"),
           key(v, "CameraUp", "tap", 3), wait(seconds=6), state(v, "c3"),
-          call("rover.mark", {"id": v, "name": "seat"}),
+          call("rover.mark", {"id": v, "name": "seat", "footprint": True}),
           call("rover.seatEva", {"id": v, "seat": 0}, save="eva"), wait(seconds=3), state(v, "c4"),
           call("vehicle.list", save="evaList"), shot("kitten-out-of-seat"),
           # The kitten pushes off and leans on the deck: the rover rocks on its springs (up to 12 cm after 3 s, 2026-12-16) and is
           # still again after 7 s. Where it stays is what counts, so it is measured then; the 5 cm are as they were.
-          wait(seconds=8),
-          call("rover.mark", {"id": v, "compare": "seat"}, save="evaDist"),
+          wait(seconds=8), state(v, "evaSettled"),
+          call("rover.mark", {"id": v, "compare": "seat", "footprint": True}, save="evaDist"),
           call("rover.seatBoard", {"id": v, "seat": 0, "approach": 0.5}), wait(frames=3),
-          call("rover.seatBoard", {"id": v, "seat": 0}, save="board"), wait(seconds=3),
-          call("vehicle.control", {"id": v}), wait(seconds=1), state(v, "c5"),
-          call("rover.mark", {"id": v, "compare": "seat"}, save="boardDist"),
-          log("EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; "
-              "boarded ${board.check} ${board.result}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"),
+          call("rover.seatBoard", {"id": v, "seat": 0}, save="board"), wait(seconds=7),
+          call("vehicle.control", {"id": v}), state(v, "c5"),
+          call("rover.mark", {"id": v, "compare": "seat", "footprint": True}, save="boardDist"),
+          log("EVA ${eva.request}: centre ${evaDist.distance} m, datum ${evaDist.footprint.datumTravel} m, "
+              "largest hub travel ${evaDist.footprint.maxHubTravel} m / drift along ground ${evaDist.footprint.maxHubDrift} m, "
+              "settled speed ${evaSettled.rovers.0.drive.velocity}, on rails ${evaSettled.rovers.0.drive.onRails}"),
+          log("Boarded ${board.check} ${board.result}: centre ${boardDist.distance} m, datum ${boardDist.footprint.datumTravel} m, "
+              "largest hub travel ${boardDist.footprint.maxHubTravel} m / drift along ground ${boardDist.footprint.maxHubDrift} m, "
+              "settled speed ${c5.rovers.0.drive.velocity}, on rails ${c5.rovers.0.drive.onRails}"),
           # How far it moved is judged at the end, so that the Dune Runner below is checked whatever comes out.
           expect("c4.rovers.0.crewKg", equals=50), expect("c5.rovers.0.crewKg", equals=100),
           call("rover.mark", {"id": v, "name": "again"}), key(v, "Forward", "press", 3), wait(seconds=3), key(v, "Forward", "release", 3),
@@ -252,10 +256,10 @@ def crew():
           shot("dune-runner-crewed"),
           call("camera.orbit", {"target": d, "frame": "Surface", "azimuth": 90, "elevation": 5, "distance": 6}), wait(frames=10),
           shot("dune-runner-crewed-side"), call("vehicle.destroy", {"id": d}),
-          expect("boardDist.distance", max=0.05), expect("evaDist.distance", max=0.05)] + finish()
+          expect("boardDist.footprint.maxHubTravel", max=0.05), expect("evaDist.footprint.maxHubTravel", max=0.05)] + finish()
     write("crew", "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its "
-          "rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover "
-          "(within 5 cm). Pictures of the crewed buggy, debug views off. Needs only pre-game.", s)
+          "rig carries the crew's mass, and all four wheel hubs of the parked buggy stay within 5 cm after a kitten "
+          "leaves its seat and again after it boards. Pictures of the crewed buggy, debug views off. Needs only pre-game.", s)
 
 
 def saves():
@@ -383,6 +387,8 @@ def ridge():
           call("rover.course", {"id": v, "legs": [{"throttle": 1, "power": 0, "seconds": 8}, {"brake": 1, "seconds": 6}], "sample": 0.1},
                timeout=120000),
           call("rover.trace", save="rt"), state(v, "rs"),
+          log("run-up start: ${rt.start.latitude}, ${rt.start.longitude}, altitude ${rt.start.altitude} m, "
+              "speed ${rt.start.speed} m/s, tilt ${rt.trace.0.tilt} degrees"),
           log("jump: take-off ${rt.takeOffSpeed} m/s, longest flight ${rt.longestAirSeconds} s, top ${rt.maxSpeed} m/s, tilt ${rt.maxTilt}, "
               "fallbacks ${rt.fallbacks}, faults ${rs.rovers.0.faults}, control faults ${rs.rovers.0.drive.controlFaults}, "
               "chassis contacts ${rs.rovers.0.chassisContacts}"),

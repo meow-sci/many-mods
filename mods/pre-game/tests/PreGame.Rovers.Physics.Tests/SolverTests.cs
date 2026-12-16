@@ -19,6 +19,7 @@ internal static class SolverTests
         ("Corner_frequency_and_damping", Corner_frequency_and_damping),
         ("Rocker_bogie_shares_the_load", Rocker_bogie_shares_the_load),
         ("Parked_on_a_slope", Parked_on_a_slope),
+        ("Parked_wheels_sink_as_Bekker_says", Parked_wheels_sink_as_Bekker_says),
         ("Substeps_agree", Substeps_agree),
         ("One_three_and_eight_wheels_settle", One_three_and_eight_wheels_settle),
         ("Wheel_mounted_upside_down_stays_finite", Wheel_mounted_upside_down_stays_finite),
@@ -246,6 +247,69 @@ internal static class SolverTests
             Check.True(run.Failures == 0, $"{name} on {slope} deg: no failed steps");
             Check.Below($"{name} on {slope} deg: creep in a minute (m)", creep, 0.001);
         }
+    }
+
+    /// <summary>
+    /// Braked rovers placed on flat ground, on a 4.3 degree slope, dropped 2 cm and sliding sideways at 0.3 m/s: after
+    /// 10 minutes at rest each wheel sinks as deep as Bekker says for the largest load it has carried since it came to
+    /// rest, 5 s on (a fresh wheel pressed into fresh soil, <see cref="WheelRig.Settle"/>), plus what its slip dug, within 25 %,
+    /// and no deeper than after the first minute. Jitter of a parked wheel once ratcheted it to three times that.
+    /// </summary>
+    private static void Parked_wheels_sink_as_Bekker_says()
+    {
+        var cases = new List<(string Name, Func<RoverRig> Rig, float Slope, float Gap, Vector3 Push)>();
+        foreach (var (rover, make) in new (string, Func<RoverRig>)[] { ("Surveyor", () => TestRovers.Surveyor()), ("Hauler", () => TestRovers.Hauler()) })
+        {
+            cases.Add(($"{rover} on flat", make, 0, 0, default));
+            cases.Add(($"{rover} on 4.3 deg", make, 4.3f, 0, default));
+            cases.Add(($"{rover} dropped 2 cm", make, 0, 0.02f, default));
+            cases.Add(($"{rover} slid sideways", make, 0, 0, new Vector3(0, 0.3f, 0)));
+        }
+        var lines = new string[cases.Count];
+        var failures = new string?[cases.Count];
+        Parallel.For(0, cases.Count, n =>
+        {
+            var (name, make, slope, gap, push) = cases[n];
+            var rig = make();
+            var solver = new RoverSolver(rig, Soils.Luna);
+            var run = new TestRun(solver, slope > 0 ? Ground.Slope(slope * Deg) : Ground.Flat, gravity: MoonG);
+            // Parked along the slope (rising forward), every wheel on the ground: set level, the low wheels fell 10 cm.
+            run.Orientation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, slope * Deg);
+            run.Settle(gap);
+            run.Velocity = push;
+            int wheels = rig.WheelCount;
+            var peak = new float[wheels];
+            var atMinute = new float[wheels];
+            for (int s = 0; s < 60 * 600; s++)
+            {
+                run.Step(Drive(brake: 1));
+                // The load that pressed the soil: the largest once the landing or slide is over (its impact presses
+                // deeper, as it should, and is not what Bekker's static sinkage is for).
+                if (s >= 60 * 5)
+                    for (int w = 0; w < wheels; w++) peak[w] = MathF.Max(peak[w], run.Report.Wheels[w].Load);
+                if (s == 60 * 60 - 1)
+                    for (int w = 0; w < wheels; w++) atMinute[w] = run.Report.Wheels[w].Sinkage;
+            }
+            string line = $"{name}:";
+            string? failed = null;
+            for (int w = 0; w < wheels; w++)
+            {
+                var wheel = rig.Wheels[w].Wheel;
+                float bekker = new WheelRig(wheel, Soils.Luna, MoonG, peak[w]).Settle().Sinkage;
+                float dug = solver.State.Shear[w].Dig;
+                float expected = bekker + dug, sunk = run.Report.Wheels[w].Sinkage;
+                line += $" [{sunk * 1000:F1} mm, 1 min {atMinute[w] * 1000:F1}, Bekker {bekker * 1000:F1} at {peak[w]:F0} N + dug {dug * 1000:F1}]";
+                if (failed is null && !(MathF.Abs(sunk - expected) <= 0.25f * expected))
+                    failed = $"{name}, wheel {w}: sinkage {sunk * 1000:F1} mm against Bekker {expected * 1000:F1} mm";
+                else if (failed is null && !(sunk - atMinute[w] <= 0.05f * expected))
+                    failed = $"{name}, wheel {w}: sank from {atMinute[w] * 1000:F1} mm after a minute to {sunk * 1000:F1} mm";
+            }
+            if (run.Failures > 0) failed ??= $"{name}: {run.Failures} failed steps";
+            lines[n] = line;
+            failures[n] = failed;
+        });
+        foreach (string line in lines) Console.WriteLine("     " + line);
+        foreach (string? failed in failures) Check.True(failed is null, failed ?? "");
     }
 
     /// <summary>A 10 s drive over bumps with 2, 4, 8 and 12 substeps ends in the same place.</summary>

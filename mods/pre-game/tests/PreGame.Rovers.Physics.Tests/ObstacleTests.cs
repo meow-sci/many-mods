@@ -21,6 +21,7 @@ internal static partial class ObstacleTests
         ("Contacts_do_not_jump_while_tilting_or_crossing_an_edge", Contacts_do_not_jump_while_tilting_or_crossing_an_edge),
         ("Contacts_do_not_jump_as_the_core_first_overlaps", Contacts_do_not_jump_as_the_core_first_overlaps),
         ("Thin_plates_push_back_the_way_the_wheel_came", Thin_plates_push_back_the_way_the_wheel_came),
+        ("Fast_relative_sweeps_keep_the_entry_side_of_thin_plates", Fast_relative_sweeps_keep_the_entry_side_of_thin_plates),
         ("Too_few_places_keep_a_flat_pair_whole", Too_few_places_keep_a_flat_pair_whole),
         ("Rock_contacts_do_not_jump_near_core_touch", Rock_contacts_do_not_jump_near_core_touch),
         ("Near_core_touch_costs_few_searches", Near_core_touch_costs_few_searches),
@@ -821,6 +822,61 @@ internal static partial class ObstacleTests
                         Check.Above($"{wheel.Id} through the {name}, hub at {hub.Y * 1000:F1} mm: push-out upward", hits[k].Normal.Y, 0.99f);
                 }
             }
+    }
+
+    /// <summary>A real substep can carry the hub more than 1 cm. The same relative sweep works for a moving plate.</summary>
+    private static void Fast_relative_sweeps_keep_the_entry_side_of_thin_plates()
+    {
+        const float Dt = 1f / 720;
+        var wheel = LabWheels.FineTread;
+        Span<WheelHit> hits = stackalloc WheelHit[8];
+        foreach (float thickness in new[] { 0.01f, 0.02f, 0.04f })
+        foreach (float speed in new[] { 5, 10, 20, 30 })
+        foreach (float side in new[] { -1, 1 })
+        foreach (bool movingPlate in new[] { false, true })
+        {
+            Vector3 travel = -side * speed * Vector3.UnitY;
+            Vector3 hubVelocity = movingPlate ? Vector3.Zero : travel;
+            var shape = Shape(ShapeKind.Box, Vector3.Zero, Quaternion.Identity, new Vector3(1, 0.5f * thickness, 1));
+            shape.Id = 1;
+            shape.Velocity = movingPlate ? -travel : Vector3.Zero;
+            var set = OneShape(shape);
+            var memory = new WheelContactMemory();
+            string what = $"{thickness * 100:F0} cm plate, {speed:F0} m/s, side {side}, moving plate {movingPlate}";
+            float from = wheel.Radius + 0.03f;
+            int crossed = 0;
+            for (int step = 0; ; step++)
+            {
+                float distance = from - step * speed * Dt;
+                if (distance < -0.3f * wheel.Radius) break;
+                Vector3 relative = side * distance * Vector3.UnitY;
+                Vector3 hub = movingPlate ? Vector3.Zero : relative;
+                set[0].Position = hub - relative;
+                int count = WheelContact.Find(wheel, hub, Vector3.UnitX, set, [0], hits, memory, hubVelocity, Dt);
+                if (distance < 0)
+                {
+                    Check.True(count > 0, $"{what}: contact while past the middle");
+                    crossed++;
+                }
+                for (int k = 0; k < count; k++)
+                    Check.Above($"{what}, hub {distance * 1000:F1} mm from middle: push toward entry side", side * hits[k].Normal.Y, 0.99f);
+            }
+            Check.True(crossed > 0, $"{what}: the hub crossed the middle");
+        }
+
+        var plate = OneShape(Shape(ShapeKind.Box, Vector3.Zero, Quaternion.Identity, new Vector3(1, 0.01f, 1)));
+        foreach (bool integrated in new[] { false, true })
+        {
+            // The actual displacement differs from the predicted sweep by more than 1 cm. Only the solver's
+            // own integration can establish continuity here, since the same positions could be a teleport.
+            var memory = new WheelContactMemory();
+            WheelContact.Find(wheel, new Vector3(0, 0.05f, 0), Vector3.UnitX, plate, [0], hits, memory, -30 * Vector3.UnitY, Dt);
+            int after = WheelContact.Find(wheel, new Vector3(0, -0.05f, 0), Vector3.UnitX, plate, [0], hits, memory,
+                Vector3.Zero, Dt, integrated);
+            Check.True(after > 0, "the wheel still contacts the plate");
+            float side = integrated ? 1 : -1;
+            Check.Above($"integrated {integrated}, sweep prediction missed: the wheel exits on the correct face", side * hits[0].Normal.Y, 0.99f);
+        }
     }
 
     private static void Contacts_do_not_jump_while_tilting_or_crossing_an_edge()

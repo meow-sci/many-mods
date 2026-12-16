@@ -18,13 +18,24 @@ public struct ShearState
     public Vector2 Stiffness;
 
     /// <summary>
-    /// Share (0 to 1) of the tread behind the deepest point (against the axle-cross-down direction) that rests on soil
-    /// it pressed deeper before, so presses it along the unloading line. 1 while rolling forward. Kept at rest.
+    /// Share (0 to 1) of the tread behind the deepest point that unloads from the deepest overlap. It rises over a tenth
+    /// of a contact length rolling forward and falls over a full contact length rolling back. Its rise is limited by
+    /// <see cref="TravelBehind"/>.
     /// </summary>
     public float UnloadBehind;
 
     /// <summary>The same for the tread ahead of the deepest point: 1 while rolling backward.</summary>
     public float UnloadAhead;
+
+    /// <summary>
+    /// Signed hub travel accumulated while touching, in local contact lengths, clamped from zero to one and a half.
+    /// Forward travel increases the reach behind the hub and reverse travel subtracts it. Kept with the unload shares
+    /// at rest and through loss of contact.
+    /// </summary>
+    public float TravelBehind;
+
+    /// <summary>The same ahead of the hub, increasing with reverse travel.</summary>
+    public float TravelAhead;
 
     /// <summary>Depth of the pit the wheel has dug, metres, at its deepest point <see cref="PitCentre"/>.</summary>
     public float Dig;

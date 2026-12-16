@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16 — The rover physics guide now records the parked sinkage and pressure-continuity regressions and the contact verification results. The game guide documents wheel-footprint marks and body-fixed course telemetry.
 * 2026-12-16 — The [test guide](game-tests.md) now includes the Release and headless commands, the isolated KSA setup, and the local validation record. The overview lists implemented features and open work for each system.
 * 2026-12-16: known issues: `known-issues.md` (the lists, how to keep them, limits of the game), `rovers/known-issues.md` and `complex/known-issues.md`; the index now goes from what the mod is and must do, over what is open, to how it works; both plans are marked as history and their open points moved to the known issues.
 * 2026-12-16: smaller textures: the PNG masters move to `art/textures`, `art/complex/basis.py` writes the shipped `.ktx2` files (art page, "Texture compression"), `check-stage.py` refuses stale ones; launch complex art page gains "Texture budget" and "Triangles".

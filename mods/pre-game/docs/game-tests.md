@@ -3,7 +3,7 @@ type: Test Guide
 title: Testing pre-game in the game
 description: How to build and verify pre-game in Release, run its headless and KSA checks, and use its bridge commands, scenarios and shot lists.
 tags: [testing, harness, pre-game]
-generated: { by: codex, at: 2026-12-16T21:54:30Z }
+generated: { by: codex, at: 2026-12-16T22:43:18Z }
 status: stable
 ---
 
@@ -57,7 +57,7 @@ Twelve of the 14 selected in-game scenarios passed all required steps.
 * `ManyMods.slnx` and `PreGame.slnx` built in Release with zero warnings and errors. On this Windows runner,
   `-m:1 --disable-build-servers` let the solution builds complete.
 * Architecture passed 12/12, launch-complex core 41/41 and rover adapter 61/61. The payload and parts checks passed.
-* Rover physics reported 123/125 passed and the two known deep-contact faults in [R2](rovers/known-issues.md#r2-two-contact-checks-miss-their-limits-deep-inside-a-rock). There were zero unexpected failures.
+* Rover physics reported 123/125 passed and two deep-contact faults in this baseline. See the [subsequent contact verification](rovers/physics.md#contact-verification).
 * The shared harness passed 603 checks. All 42 pre-game scenarios and 12 shot lists passed format validation.
 
 | In-game scenarios | Result |
@@ -66,11 +66,30 @@ Twelve of the 14 selected in-game scenarios passed all required steps.
 | `parts`, `sample-wheel` | Passed loading the representative rover designs and driving on a wheel from the asset-only fixture. |
 | `ridge` | Passed with a 22.53 m/s takeoff, 6.084 s airborne and zero faults or fallbacks. See [R6](rovers/known-issues.md#r6-the-ridge-jump-sometimes-takes-off-below-20-ms) for earlier runs. |
 | `moon7` | The Scout stopped at a rock after 36.192 m (minimum 50 m). All six wheels drove with zero faults or fallbacks. The scenario stopped before the other six rovers. [R13](rovers/known-issues.md#r13-the-scout-stopped-at-a-rock-in-the-moon-distance-check) |
-| `crew` | The Moon Buggy moved 5.37 cm on boarding against the 5 cm limit. [R4](rovers/known-issues.md#r4-the-parked-moon-buggy-shifts-50-to-63-cm-when-a-kitten-climbs-out) |
+| `crew` | The Moon Buggy's centre of mass moved 5.37 cm on boarding against the 5 cm limit used at the time. [R4](rovers/known-issues.md#r4-the-parked-moon-buggy-can-move-more-than-5-cm-during-a-crew-change) |
 | `complex-visit`, `complex-site`, `complex-proving` | Passed visits, pad placement and clutter zones. The flattened ground was within 3.39 cm of its target and the 40 proving-ground samples were within 2.63 cm of their reference heights. |
 | `complex-carts`, `complex-switch` | Passed cart boarding, driving, return and save/load, and the complex's off/on cycle. |
 | `complex-rollout` | Passed all 113 steps. The platform carried the rocket and a walking kitten along the 341.2 m rail, handled an obstruction and running engines, and kept rolling empty after the rocket was destroyed. |
 | `complex-launch` | Passed the VAB editor and handoff checks, LC-1 launches with the platform at the VAB and while rolling, and liftoff from the pad to 1 km. |
+
+## Rover physics follow-up
+
+Release verification on Windows used KSA `2026.12.7.6067`, StarMap `0.5.4` and the isolated `pre-game-physics`
+instance. The test guide above preserves the original baseline outcomes. The new soil and contact checks and their
+results are in [rover physics](rovers/physics.md#contact-verification).
+
+* The Release build, the 12 architecture, 41 complex-core and 61 rover-adapter checks, and the stage and part checks passed.
+* The complete physics suite passed 127 of 128 on the first run. The tread benchmark was 2.514 µs against a 2.5 µs limit.
+  Its rerun on the same build passed at 2.368 µs. Both previous contact checks passed with their waivers removed.
+
+| In-game scenario | Result on the updated solver |
+|---|---|
+| `crew` | Crew weight, driving and boarding worked. One run recorded 5.92 cm of 3D wheel-hub travel after EVA. The refreshed build recorded 3.73 cm after EVA and 3.81 cm after boarding. The 5 cm limit remains. [R4](rovers/known-issues.md#r4-the-parked-moon-buggy-can-move-more-than-5-cm-during-a-crew-change) |
+| `ridge` | Three runs passed with takeoff at 22.52–22.54 m/s, more than 6 s airborne each, and zero solver faults or fallbacks. |
+| `surveyor-mars`, original lane | The five standing spots met the tilt limit. The driven course stopped at the compound boulder after 23.927 m, with zero solver faults or fallbacks. |
+| `surveyor-mars`, 18°, 77° | Both runs passed the five standing spots and a separate powered drive with solid boulders. The exact checked-in rerun reached 50.038 m at 18.76° peak tilt with zero solver faults or fallbacks. |
+| `moon7` | Six rovers drove 50.960–66.938 m on the original lanes. The Scout stopped at 44.616 m. A surveyed alternate lane passed a Scout-only run at 50.822 m, then stopped at 32.363 m in the full scenario. Both stops logged native Bepu invalid-state errors with zero rover solver faults or fallbacks. The original lane remains in the scenario. [R13](rovers/known-issues.md#r13-the-scout-stopped-at-a-rock-in-the-moon-distance-check) |
+| `stand` | Six wheels touching, zero drift, and zero solver faults or fallbacks. The refreshed run missed the timing limit and the Moon load-spread and sinkage limits. [R14](rovers/known-issues.md#r14-the-in-game-stand-check-still-misses-load-sinkage-and-timing-limits) |
 
 # Bridge commands
 
@@ -108,7 +127,7 @@ Twelve of the 14 selected in-game scenarios passed all required steps.
 | `rover.softWheels` | Task 9c, on by default: soft wheels drawn flattened with the game's part dents (`on`, `reset`); reports frames with dents, dents added, the largest give last frame and the hook's main-thread time |
 | `rover.drive` | Drives a rover with one command (`throttle`, `steer`, `brake`, `spin`, `crab`, `power`) for `seconds` of game time, then parks it (brakes); takes it off rails. No keys needed |
 | `rover.course` | Drives a rover through `legs` (each a command held for `seconds` or until `metres` are driven) or a named course (`stand`: brakes 20 s; `roll`: full throttle 50 m then brakes 6 s; `creep`), and waits until done |
-| `rover.trace` | The last course: distance, offset from the start, top speed, largest tilt, steps solved and left to the game (`fallbacks`), step microseconds (mean, max), slowest ground read and most samples in a step, loads and their spread, sinkage range, and a trace point every `sample` seconds |
+| `rover.trace` | The last course: start latitude, longitude, altitude and surface speed, distance, offset, top speed, tilt, fallbacks and step timings, loads, sinkage and trace samples. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
 | `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
 | `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
 | `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
@@ -119,7 +138,7 @@ Twelve of the 14 selected in-game scenarios passed all required steps.
 | `rover.window` | The rover window: `open`, `load` a ready-made rover into the open editor, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns open, ready-made rovers, the editor craft's setup lines with wheels and driven wheels, the boulder collision setting, the last message and the last save outcome |
 | `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every pre-game launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
 | `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
-| `rover.mark` | Remembers a rover's place (`name`) or returns how far it is from a remembered one (`compare`) |
+| `rover.mark` | Remembers a rover's centre of mass (`name`) or returns its distance from a mark (`compare`). Set `footprint: true` on both calls for full 3D movement and ground drift of the fixed assembly origin and posed wheel hubs. |
 | `rover.charge` | Empties or fills a rover's batteries, for the out-of-power check |
 | `rover.seats` | Open seats (parts with `PreGameSeat`): patches in and the problem, counters (`flightSeatSubmits`, `editorSeatSubmits`, `probeSeatSubmits`, `probeFaceSkips`, `appearances`, `editorCrewReleased`; `reset` zeroes them), per id in `parts` whether loaded, `hasSeat` and `open`, per vessel (or the editor) its open seats and kittens; `kitten` (roster name, `auto`, or empty) with `id` and `seat` seats or unseats a kitten as the Crew controls do, `all` empties every open seat. Works without Wing Walker |
 
@@ -149,7 +168,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |
 | `stand` | The Surveyor stand-in (`pg-on-chassis-m`) set down on its wheels on the Earth pad and on the Moon at latitude 0, longitude 26.15, brakes on for 20 s each: six wheels touching, loads within 25 % of even, sinkage on the Moon within the physics page's range, drift under 2 cm, no step left to the game, step within 120 microseconds |
 | `signal` | D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130) has attitude control only from the game (`authority` AttitudeOnly, signal Lost); `rover.state` gives `blocked` NoSignal and the HUD's `hudReason` NoSignal, at the same HUD size. Picture `hud-no-signal` (2026-12-16: the HUD's red line reads "NO SIGNAL: OUT OF COMMS RANGE") |
-| `surveyor-mars` | The Surveyor set down on Mars at latitude 18, longitude 77 and four other spots stands (tilt under 30 degrees over 1.5 s, traced every step with wheels on rock and the obstacles near), then drives 50 m from latitude 4, longitude -12. Debug views on. 2026-12-16: all five stand (8.3, 0.7, 3.5, 15.6 on a slope, 0.8 degrees); the drive is stopped by a rock after 19 m (26.9 m in 90 s), open |
+| `surveyor-mars` | The Surveyor stands below 30° tilt at five Mars sites, then drives a measured 50 m under power at latitude 18°, longitude 77° with solid boulders enabled. Braking is a separate leg. The old drive at 4°, −12° remains a [large-boulder reproduction](rovers/known-issues.md#r5-the-original-mars-lane-jams-the-surveyor-on-a-large-boulder). |
 | `roll` | The Surveyor, Tank Crawler and Plank stand-ins each roll 50 m on the Moon and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five; no step left to the game |
 | `boulder` | Each stand-in is set down (`rover.place` `onWheel`) with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m (`rover.findBoulder` `maxSize`), checked within 3.5 m of it after the move, and drives 7 m West: a wheel stands on the rock (`wheelOnRockSteps`), it tilts as it climbs, and no step is left to the game. Before 2026-12-16 the rock passed between the wheel tracks under the body; pictures: the rock ahead, then a wheel on it, with collision meshes and contacts (debug views), before the measured drive from the same place |
 | `drive` | The Surveyor stand-in on the Moon driven by the game's own key actions (`vehicle.input`): W ramps the set speed and the clock is held at 10x, released it cruises at 50x, A steers, H, N, X and Space, the HUD bar (click, wheel, right click, the same size in every state, its default place), T off and on, at 100x chosen a standing rover leaves the clock alone and W holds it at 10x, power drawn through 6 consumers, 32 sub-parts posed; last, left alone it is parked on rails within 4 s |
@@ -165,7 +184,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
 | `functions` | Batch C: J/L and I/K through the game's key actions, the 250 ms wait at zero both ways, the HUD dragged, a motor and a suspension lost (a switched-off rover stays off), out of power (coasts, HUD lamp, drives again once charged), parking on rails (the game's 3 to 4.3 s rule), the boulder notice and its button |
 | `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
-| `crew` | Item 2: Moon Buggy and Dune Runner with two kittens in our seats (`rover.seats`): 50 kg each in mass and rig, W drives, a kitten leaving and boarding leaves the rover within 5 cm of its place once it stands still (it rocks up to 12 cm on its springs as the kitten pushes off); pictures of both crewed. Leaving and boarding: `rover.seatEva`, `rover.seatBoard`. Needs only `--mod pre-game`. Red since the lighter seats (2026-12-16, 269 kg instead of 279): the buggy stays 5.0 to 6.3 cm from its place after a kitten has pushed off, the limit is 5 (it was 4.4 to 4.8 cm after 3 s with the beach chairs); everything else in it passes |
+| `crew` | The Moon Buggy and Dune Runner drive with two kittens at 50 kg each. After a kitten leaves and boards the Moon Buggy, every wheel hub must stay within 5 cm in three dimensions once the suspension settles. The centre of mass and fixed assembly origin are logged for comparison. Uses `rover.seatEva` and `rover.seatBoard` with `--mod pre-game`. |
 | `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
 | `moon7` | Task 11: every ready-made rover drives 50 m on the Moon (no fallback, no fault, every wheel driven); the Tank Crawler's speed after 8 s of W within 20 % of the lab's 3.65 m/s |
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |

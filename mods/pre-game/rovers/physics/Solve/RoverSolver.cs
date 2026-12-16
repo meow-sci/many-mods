@@ -288,7 +288,7 @@ public sealed class RoverSolver
             AddSuspension(h);
             for (int i = 0; i < _wheels; i++)
             {
-                AddWheel(i, ground, obstacles, command, input.Gravity, h, last);
+                AddWheel(i, ground, obstacles, command, input.Gravity, h, last, step > 0);
             }
 
             // y' = A^-1 (p + h f).
@@ -377,7 +377,7 @@ public sealed class RoverSolver
         int failed = _state.FailedInRow;
         _saved.CopyTo(_state);
         _state.Ruts.Undo();
-        // The contact memories only speed the search up; after a failed step nothing in them is trusted.
+        // A failed step leaves no trustworthy separating directions or plate sweeps.
         foreach (var memory in _state.Contact) memory.Clear();
         _state.FailedInRow = failed;
         Fail(input, report);
@@ -800,7 +800,8 @@ public sealed class RoverSolver
     }
 
     /// <summary>Soil, rocks, motor, brake and rolling loss on one wheel.</summary>
-    private void AddWheel(int i, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, float gravity, float h, bool last)
+    private void AddWheel(int i, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, float gravity, float h, bool last,
+        bool integrated)
     {
         var mount = _rig.Wheels[i];
         var spec = mount.Wheel;
@@ -840,8 +841,12 @@ public sealed class RoverSolver
 
         // Rocks.
         float rockLoad = 0;
-        if (_candidateCount[i] > 0) rockLoad = AddRocks(i, obstacles, hub, axle, hubVelocity, omega, unsprung, h);
-        else _hitCount[i] = 0;
+        if (_candidateCount[i] > 0) rockLoad = AddRocks(i, obstacles, hub, axle, hubVelocity, omega, unsprung, h, integrated);
+        else
+        {
+            _state.Contact[i].NextSample();
+            _hitCount[i] = 0;
+        }
         load += rockLoad;
         _rockLoad[i] = rockLoad;
 
@@ -889,13 +894,13 @@ public sealed class RoverSolver
     /// force law of the whole depth. Returns the normal load.
     /// </summary>
     private float AddRocks(int i, ObstacleSet obstacles, Vector3 hub, Vector3 axle, Vector3 hubVelocity, Vector3 omega, float unsprung,
-        float h)
+        float h, bool integrated)
     {
         var spec = _rig.Wheels[i].Wheel;
         Span<WheelHit> hits = _hits.AsSpan(i * MaxHits, MaxHits);
         ContactQueries += _candidateCount[i];
         int count = WheelContact.Find(spec, hub, axle, obstacles, _candidates.AsSpan(i * ObstacleSet.MaxObstacles, _candidateCount[i]), hits,
-            _state.Contact[i]);
+            _state.Contact[i], hubVelocity, h, integrated);
         _hitCount[i] = count;
         Span<GripState> grips = _state.Grip.AsSpan(i * RoverState.GripSlots, RoverState.GripSlots);
         Span<GripState> before = stackalloc GripState[RoverState.GripSlots];

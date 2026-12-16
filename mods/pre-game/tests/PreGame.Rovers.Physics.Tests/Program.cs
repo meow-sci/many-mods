@@ -10,11 +10,7 @@ internal static class Program
     /// release as long as the value is no worse than the one given here. Anything worse fails, and so does a check that
     /// passes again, until its line here is removed. Add a line only with the reason and an entry in docs/rovers/physics.md.
     /// </summary>
-    private static readonly Dictionary<string, (double NoWorseThan, string Why)> KnownFaults = new()
-    {
-        ["Rock_contacts_do_not_jump_near_core_touch"] = (1.5e-3, "one rock in 200 pushes a fine-tread wheel out 1.43 mm deeper than the shortest way (limit 1 mm)"),
-        ["Warm_start_changes_only_the_time"] = (1.6e-3, "deep in a shape, the contact's place moves up to 1.53 mm with the memory of the last step (limit 0.1 mm); its depth does not"),
-    };
+    private static readonly Dictionary<string, (double NoWorseThan, string Why)> KnownFaults = new();
 
     private static int Main(string[] args)
     {

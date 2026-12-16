@@ -43,6 +43,7 @@ internal static class TreadTests
         ("Load_doubled_while_sliding", Load_doubled_while_sliding),
         ("Force_is_continuous_over_rut_cells", Force_is_continuous_over_rut_cells),
         ("Rut_read_is_continuous_at_rest", Rut_read_is_continuous_at_rest),
+        ("Tread_pressure_is_continuous_at_zero_unload", Tread_pressure_is_continuous_at_zero_unload),
         ("Ruts_undo_to_the_mark", Ruts_undo_to_the_mark),
         ("Bad_input_does_not_stick", Bad_input_does_not_stick),
         ("Any_contact_is_finite_and_never_throws", Any_contact_is_finite_and_never_throws),
@@ -854,6 +855,24 @@ internal static class TreadTests
             Check.Below($"{wheel.Id}: force change / load, shares leaning the other way", lean, 0.01);
             Check.Below($"{wheel.Id}: force change / load, rut starting to count", start, 0.01);
         }
+    }
+
+    /// <summary>Starting to unload on the other side cannot move the pressure sampling points at a fixed pose.</summary>
+    private static void Tread_pressure_is_continuous_at_zero_unload()
+    {
+        // Reproduce the deep pit contact that gained energy as the wheel reversed in Energy_never_rises.
+        var rig = new WheelRig(Lrv, Soils.Earth, EarthG, 175 * EarthG)
+        {
+            Hub = new Vector3(0.23661108f, 0, -1.7177733f),
+            State = new ShearState { Dig = 0.08487221f, PitCentre = new Vector2(10.052902f, 6), UnloadBehind = 1 },
+        };
+        var before = rig.Probe();
+        rig.State.UnloadAhead = 5e-6f;
+        var after = rig.Probe();
+        Check.True(before.Touching && before.NormalForce > rig.Load, "the wheel is deeply pressed into the pit");
+        float change = (after.Force - before.Force).Length();
+        Report($"starting to unload at a fixed pose changes {before.NormalForce:F0} N by {change:F3} N");
+        Check.Below("force change / normal load", change / before.NormalForce, 1e-4);
     }
 
     /// <summary>

@@ -180,7 +180,82 @@ internal sealed class LeastWayOut
                 (rn, rd) = Ridge(edge, 2 + e);
                 if (rd < best) { best = rd; bestN = rn; }
             }
+        // For a standalone separated hull, the sampled directions can miss the narrow minimum at a true edge.
+        // Test the exact separating directions of all chords as well. Rock sweeps follow their last refined
+        // directions instead, since rebuilding the edge candidates at every 10 um step is much more expensive.
+        if (!_follow && _kind == ShapeKind.Hull)
+        {
+            if (best < _rounding) HullEdges(ref bestN, ref best);
+            else HullRidges(ref bestN, ref best);
+        }
         return (best, new Vector3((float)bestN.Item1, (float)bestN.Item2, (float)bestN.Item3));
+    }
+
+    private void HullEdges(ref (double, double, double) bestN, ref double best)
+    {
+        for (int i = 0; i < _vertices.Length; i++)
+        for (int j = i + 1; j < _vertices.Length; j++)
+        {
+            var start = Sub(_vertices[i], _hub);
+            var edge = Sub(_vertices[j], _vertices[i]);
+            // Along a chord the squared distance to the wheel's convex core is convex. Its slope is
+            // twice the chord direction dotted with the vector from the nearest wheel point to the chord.
+            double lo = 0, hi = 1;
+            for (int step = 0; step < 36; step++)
+            {
+                double t = (lo + hi) / 2;
+                if (Dot(ToWheel(Add(start, Mul(edge, t))), edge) > 0) lo = t;
+                else hi = t;
+            }
+            var gap = ToWheel(Add(start, Mul(edge, (lo + hi) / 2)));
+            double length = Math.Sqrt(Dot(gap, gap));
+            if (!(length > 0)) continue;
+            var direction = Mul(gap, 1 / length);
+            double depth = Depth(direction);
+            if (depth < best) { best = depth; bestN = direction; }
+            // Each chord point is itself in the hull. If the whole hull touches the chord's separating
+            // plane, the pair attains the least depth and no other direction can be shallower.
+            if (depth <= _rounding - length + 1e-10) return;
+        }
+    }
+
+    private (double, double, double) ToWheel((double, double, double) p)
+    {
+        double along = Dot(p, _axle);
+        var across = Sub(p, Mul(_axle, along));
+        double radius = Math.Sqrt(Dot(across, across));
+        return Add(Mul(_axle, Math.Clamp(along, -_wheelHalf, _wheelHalf) - along),
+            Mul(across, radius > _wheelRadius ? _wheelRadius / radius - 1 : 0));
+    }
+
+    private void HullRidges(ref (double, double, double) bestN, ref double best)
+    {
+        var seed = bestN;
+        for (int i = 0; i < _vertices.Length; i++)
+        for (int j = i + 1; j < _vertices.Length; j++)
+        {
+            var edge = Sub(_vertices[j], _vertices[i]);
+            if (Dot(edge, edge) < 1e-24) continue;
+            var axis = Unit(edge);
+            var on = Sub(seed, Mul(axis, Dot(axis, seed)));
+            if (Dot(on, on) < 1e-24) continue;
+            var u = Unit(on);
+            var v = Cross(axis, u);
+            double d = Depth(u);
+            // The sphere search has already found the basin. Only nearby ridges can refine that result.
+            if (Dot(seed, u) < 0.99 || d > best + 0.005) continue;
+            double t = 0;
+            for (double step = 1e-2; step > 1e-10; )
+            {
+                double a = Depth(At(t - step)), b = Depth(At(t + step));
+                if (a < d && a <= b) { d = a; t -= step; }
+                else if (b < d) { d = b; t += step; }
+                else step *= 0.5;
+            }
+            if (d < best) { best = d; bestN = At(t); }
+
+            (double, double, double) At(double angle) => Add(Mul(u, Math.Cos(angle)), Mul(v, Math.Sin(angle)));
+        }
     }
 
     /// <summary>

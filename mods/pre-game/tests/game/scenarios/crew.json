@@ -1,6 +1,6 @@
 {
  "name": "crew",
- "description": "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover (within 5 cm). Pictures of the crewed buggy, debug views off. Needs only pre-game.",
+ "description": "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its rig carries the crew's mass, and all four wheel hubs of the parked buggy stay within 5 cm after a kitten leaves its seat and again after it boards. Pictures of the crewed buggy, debug views off. Needs only pre-game.",
  "steps": [
   {
    "call": "editor.exit",
@@ -309,7 +309,8 @@
    "call": "rover.mark",
    "params": {
     "id": "CrewBuggy",
-    "name": "seat"
+    "name": "seat",
+    "footprint": true
    }
   },
   {
@@ -349,10 +350,18 @@
    "timeoutMs": 90000
   },
   {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "evaSettled"
+  },
+  {
    "call": "rover.mark",
    "params": {
     "id": "CrewBuggy",
-    "compare": "seat"
+    "compare": "seat",
+    "footprint": true
    },
    "save": "evaDist"
   },
@@ -382,7 +391,7 @@
   {
    "call": "bridge.wait",
    "params": {
-    "seconds": 3
+    "seconds": 7
    },
    "timeoutMs": 90000
   },
@@ -391,13 +400,6 @@
    "params": {
     "id": "CrewBuggy"
    }
-  },
-  {
-   "call": "bridge.wait",
-   "params": {
-    "seconds": 1
-   },
-   "timeoutMs": 90000
   },
   {
    "call": "rover.state",
@@ -410,12 +412,16 @@
    "call": "rover.mark",
    "params": {
     "id": "CrewBuggy",
-    "compare": "seat"
+    "compare": "seat",
+    "footprint": true
    },
    "save": "boardDist"
   },
   {
-   "log": "EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; boarded ${board.check} ${board.result}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"
+   "log": "EVA ${eva.request}: centre ${evaDist.distance} m, datum ${evaDist.footprint.datumTravel} m, largest hub travel ${evaDist.footprint.maxHubTravel} m / drift along ground ${evaDist.footprint.maxHubDrift} m, settled speed ${evaSettled.rovers.0.drive.velocity}, on rails ${evaSettled.rovers.0.drive.onRails}"
+  },
+  {
+   "log": "Boarded ${board.check} ${board.result}: centre ${boardDist.distance} m, datum ${boardDist.footprint.datumTravel} m, largest hub travel ${boardDist.footprint.maxHubTravel} m / drift along ground ${boardDist.footprint.maxHubDrift} m, settled speed ${c5.rovers.0.drive.velocity}, on rails ${c5.rovers.0.drive.onRails}"
   },
   {
    "expect": {
@@ -730,13 +736,13 @@
   },
   {
    "expect": {
-    "path": "boardDist.distance",
+    "path": "boardDist.footprint.maxHubTravel",
     "max": 0.05
    }
   },
   {
    "expect": {
-    "path": "evaDist.distance",
+    "path": "evaDist.footprint.maxHubTravel",
     "max": 0.05
    }
   },

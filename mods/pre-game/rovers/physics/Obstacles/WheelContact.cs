@@ -41,12 +41,18 @@ public static class WheelContact
     /// Contacts of the wheel with the candidate obstacles: one per obstacle, two where the wheel stands on a face
     /// (ordered along the axle, the end toward -axle first). Pieces of one floor (shapes whose surfaces meet in one
     /// plane) together weigh like one floor. When <paramref name="hits"/> is full, the deepest are kept.
-    /// <paramref name="memory"/> is the wheel's own (null: search cold); it changes how fast, not what is found.
+    /// <paramref name="memory"/> rejects distant shapes early and can keep the entry side of a thin plate.
     /// </summary>
-    [SkipLocalsInit]
     public static int Find(WheelSpec wheel, Vector3 hub, Vector3 axle, ObstacleSet obstacles, ReadOnlySpan<int> candidates,
-        Span<WheelHit> hits, WheelContactMemory? memory)
+        Span<WheelHit> hits, WheelContactMemory? memory) =>
+        Find(wheel, hub, axle, obstacles, candidates, hits, memory, default, 0);
+
+    /// <summary>The solver tells whether it integrated this piece from the previous one and predicts the next sweep.</summary>
+    [SkipLocalsInit]
+    internal static int Find(WheelSpec wheel, Vector3 hub, Vector3 axle, ObstacleSet obstacles, ReadOnlySpan<int> candidates,
+        Span<WheelHit> hits, WheelContactMemory? memory, Vector3 hubVelocity, float duration, bool integrated = false)
     {
+        memory?.NextSample();
         if (!Usable(hub, ref axle) || hits.Length == 0) return 0;
         var tread = new Tread(wheel);
         float reach = 3 * tread.Reach + 2 * tread.Rounding;
@@ -61,19 +67,23 @@ public static class WheelContact
             ref ConvexShape shape = ref obstacles[index];
             if (!Prepare(tread, hub, axle, obstacles, index, Vector3.Zero, reach, tread.Reach + tread.Rounding, out ShapePair pair))
                 continue;
-            Vector3 start = -pair.Centre;
-            // The last step's direction both starts the search (its first support pair proves most far shapes apart)
-            // and, through an overlap, tells which side the wheel came from.
-            // The side is known only if the hub moved a step since, not a jump (WheelContactMemory.Step).
-            Vector3 here = Vector3.Transform(hub - shape.Position, Quaternion.Conjugate(shape.Orientation));
-            Vector3 came = default, was = default;
-            if (memory != null && memory.TryGet(shape.Id, out Vector3 remembered, out Vector3 at)) (came, was) = (remembered, at);
-            bool sided = came != default && Vector3.DistanceSquared(here, was) < WheelContactMemory.Step * WheelContactMemory.Step;
-            if (came.LengthSquared() > 1e-20f) start = came;
-            if (!(start.LengthSquared() > 1e-20f)) start = Vector3.UnitY;
+            Vector3 relative = hub - shape.Position;
+            Vector3 here = Vector3.Transform(relative, Quaternion.Conjugate(shape.Orientation));
+            bool sided = false;
+            Vector3 came = memory != null ? memory.Recall(shape.Id, here, integrated, out sided) : default;
             float touch = tread.Rounding + pair.Rounding;
-            int n = Contact(tread, pair, start, came, sided, touch, found.Slice(count), out cover[shapeCount], out Vector3 axis);
-            memory?.Store(shape.Id, axis, here);
+            int n = Contact(tread, pair, came, sided, touch, found.Slice(count), out cover[shapeCount], out Vector3 axis);
+            if (memory != null)
+            {
+                Vector3 next = here;
+                if (duration > 0 && Thin(pair))
+                {
+                    Quaternion end = shape.InverseMass > 0 && shape.AngularVelocity != Vector3.Zero
+                        ? HostPose.Turn(shape.Orientation, shape.AngularVelocity, duration) : shape.Orientation;
+                    next = Vector3.Transform(relative + duration * (hubVelocity - shape.Velocity), Quaternion.Conjugate(end));
+                }
+                memory.Store(shape.Id, axis, here, next);
+            }
             if (n == 0) continue;
             for (int k = 0; k < n; k++)
             {
@@ -382,7 +392,7 @@ public static class WheelContact
     /// Contacts with one shape, in the pair's frame; returns 0, 1 or 2. <paramref name="cover"/> is the part of the
     /// width they carry (1 for a single contact), <paramref name="axis"/> the direction to start from next time.
     /// </summary>
-    private static int Contact(in Tread tread, in ShapePair pair, Vector3 start, Vector3 came, bool sided, float touch, Span<WheelHit> hits,
+    private static int Contact(in Tread tread, in ShapePair pair, Vector3 came, bool sided, float touch, Span<WheelHit> hits,
         out float cover, out Vector3 axis)
     {
         cover = 1;
@@ -401,13 +411,17 @@ public static class WheelContact
             cover = Flat(tread, pair, sn, sideways, sAlong, sDepth, hits);
             return 2;
         }
-        GjkResult g = Gjk.Distance(pair, start, out Simplex simplex, touch);
-        axis = g.Overlap ? start : g.V;
+        // A remembered separating plane can reject a pair. For a possible hit the same pose always starts from
+        // the same simplex, so the witnesses on flat or nearly parallel features also agree.
+        if (came.LengthSquared() > 1e-20f && Clear(pair, Vector3.Normalize(came)) < -tread.Rounding - TouchTolerance)
+        {
+            axis = came;
+            return 0;
+        }
+        GjkResult g = Gjk.Distance(pair, -pair.Centre, out Simplex simplex, touch);
+        axis = g.Overlap ? -pair.Centre : g.V;
         if (g.Apart) return 0;
-        // The band is read from the search's lower bound: its distance can stop well above the true one this close.
-        bool close = g.Overlap || g.Lower < CoreTouch;
-        if (!close) Polish(pair, simplex, ref g);
-        if (close)
+        if (NeedsWayOut(pair, simplex, ref g))
         {
             if (!WayOut(tread, pair, g, came, sided, out Vector3 dn, out Vector3 dq, out float dd))
                 return 0;
@@ -608,6 +622,16 @@ public static class WheelContact
         g.Distance = distance;
         g.Normal = v / distance;
         return true;
+    }
+
+    private static bool NeedsWayOut(in ShapePair pair, in Simplex simplex, ref GjkResult g)
+    {
+        // The distance search can stop well above the true distance, so use its lower bound for the band.
+        if (g.Overlap || g.Lower < CoreTouch) return true;
+        Polish(pair, simplex, ref g);
+        // Near overlap, subtracting nearly coincident witnesses can turn the normal without much changing
+        // their distance. Check the resulting separating plane before using it to push against the wheel.
+        return g.Distance < CoreGrow && ClearExact(pair, g.Normal) + g.Distance - pair.Rounding > TouchTolerance;
     }
 
     /// <summary>
@@ -1259,10 +1283,8 @@ public static class WheelContact
         }
         GjkResult g = Gjk.Distance(pair, -pair.Centre, out Simplex simplex);
         iterations = g.Iterations;
-        bool close = g.Overlap || g.Lower < CoreTouch;
-        if (close && WayOut(tread, pair, g, default, false, out normal, out point, out depth))
+        if (NeedsWayOut(pair, simplex, ref g) && WayOut(tread, pair, g, default, false, out normal, out point, out depth))
             return;
-        Polish(pair, simplex, ref g);
         float core = g.Distance;
         normal = g.Normal;
         point = g.PointB + pair.Rounding * normal;
@@ -1270,13 +1292,10 @@ public static class WheelContact
     }
 
     /// <summary>
-    /// Cores overlapping or within <see cref="CoreTouch"/> (docs/rovers/physics.md, "Obstacles"): the inner cylinder is
-    /// grown by <see cref="CoreGrow"/>, which lowers every direction's clearance alike, so the cores overlap and the
-    /// expanding polytope finds the least way out, the same function on both sides of touching. Depth is the clearance
-    /// measured exactly along that direction. With a memory (<paramref name="came"/>, the last normal): a plate thinner
-    /// than the wheel is left only on the side the wheel came from; deeper in a hull or box the way out near the
-    /// last one is kept until another is clearly shallower, so a face switch cannot chatter. False when the polytope
-    /// could not be built; the caller then has no contact from this shape.
+    /// For overlapping or nearly touching cores, grow the inner cylinder by <see cref="CoreGrow"/> so that the
+    /// expanding polytope finds the least way out. Measure depth along that direction on the original cores.
+    /// A continuous crossing of a thin plate can restrict the direction to the entry side remembered in
+    /// <paramref name="came"/>. False when the polytope cannot be built.
     /// </summary>
     private static bool WayOut(in Tread tread, in ShapePair pair, in GjkResult first, Vector3 came, bool sided, out Vector3 normal,
         out Vector3 point, out float depth)
@@ -1285,7 +1304,8 @@ public static class WheelContact
         depth = 0;
         ShapePair grown = pair;
         grown.Grow = CoreGrow;
-        Vector3 hint = came.LengthSquared() > 1e-20f ? came : first.Overlap ? default : first.V;
+        // For a given pose, build the same polytope and contact witness regardless of the distance search's history.
+        Vector3 hint = first.Overlap ? default : first.V;
         GjkResult g = Gjk.Distance(grown, hint.LengthSquared() > 1e-20f ? hint : -pair.Centre, out Simplex simplex);
         if (!g.Overlap) return false;
         Vector3 from = came.LengthSquared() > 1e-20f ? Vector3.Normalize(came) : default;

@@ -3,7 +3,7 @@ type: Known Issues
 title: Rover known issues
 description: Open faults, unproven behaviour and postponed work of the rovers, each with how to see it, what is known and tried, the files and the next step.
 tags: [rovers, issues, pre-game]
-generated: { by: claude-code, at: 2026-12-16T18:30:00Z }
+generated: { by: codex, at: 2026-12-16T22:43:18Z }
 status: stable
 ---
 
@@ -14,84 +14,55 @@ in the same commit. Numbers are not reused. The launch complex has [its own list
 itself are in the [overview](../known-issues.md).
 
 * **Never raise a limit to make a check pass.** A red check stays red until it is fixed or the owner rules on it in writing.
-* Headless first: `dotnet run -c Release --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests [-- name]` (7 to 10 minutes for all;
-  123 of 125 pass, the other two are R2). Then the game ([testing](testing.md)), always after `launch --build`: without `--build` the
-  test game keeps the copy of the mod it already has.
+* Run the [headless and in-game checks](../game-tests.md). Deploy the current Release build before starting a new game test.
 
 # Faults
 
-## R1. Parked wheels sink too deep, most on slopes
+## R3. Thin-plate entry can be ambiguous between host physics calls
 
-* **See**: a braked Surveyor on `luna` ends 16 to 23 mm deep on the flat (soil theory: 14 to 16), 21 to 31 mm after sliding, 31 to 42 mm
-  on a 4.3 degree slope (13 to 16). The Hauler is nearly right (10.4 to 11.8 mm against 10.1 to 10.7). Rovers drive all the same. No
-  check in the suite holds it yet.
-* **Not the cause**: the drawn ground differing from the solid ground (G1 in the [overview](../known-issues.md)). This one shows headless.
-* **Cause**: `ShearState.UnloadBehind` and `UnloadAhead` grow with every movement of the hub, ten times faster than they fall. The jitter
-  of a parked rover drives both to 1 within two minutes; then both sides of the tread unload from the present deepest point and only the
-  lowest bit carries, so the wheel sinks further at the same load.
-* **Tried**:
-  1. Each tread element unloads from the depth it was itself pressed to. Sinkage right within 0.1 mm everywhere, but
-     `Energy_never_rises` fails (0.6 to 1.9 J after a slow stop, up to 7 J when bouncing; limits 0.5 to 1 J). Reverted, not kept.
-  2. The old shares, allowed to rise only as far as the soil was really pressed. This is `rovers/lab/soil-unload.patch`; it still applied
-     on 2026-12-16 and brings the check `Parked_wheels_sink_as_Bekker_says`. Sinkage within 17 % everywhere and steady for 10 minutes.
-     Three checks turn red: `Energy_never_rises` (0.25 J, limit 0.1, for a wheel dropped while sliding; 0.98 J, limit 0.5, on `mars`),
-     `Absurd_mass_and_long_steps_stay_sane` (20.8 m/s, limit 20) and `Pulling_away_with_W_does_not_spin_the_wheels` (the Surveyor on
-     `earth` slips for 0.6 s, as the share starts from 0 and chatters with the traction limit).
-* **Next**: start from the patch. First let the share at rest start from the pressed stretch instead of 0, or damp its rise at very low
-  speed (the chatter). Then the energy of the bouncing wheel: look whether the shares should survive a short hop (`PressedBehind` and
-  `PressedAhead` are cleared without contact). Switching the press gate off was tried and is not it.
-* **Files**: `rovers/physics/Wheel/ShearState.cs`, `TreadContact.cs`, `RutField.cs`; equations in [physics](physics.md).
+* **Covered** by the headless plate checks: continuous substeps inside the solver keep the entry side even if the
+  hub travels more than 1 cm and the pre-solve sweep underestimates its travel. Relative sweeps also cover moving plates.
+* **Limit** across separate host calls: the measured hub must be within 1 cm of the previous or predicted hub position
+  in the obstacle frame. If both comparisons fail, the solver uses the least-clearance exit because a teleport and
+  an unexpectedly large continuous displacement can have the same sampled positions.
+* **Next** is to exercise that boundary with high-speed contact in KSA and look for an authoritative continuous pose
+  handoff from the host if the entry side is lost. See [contact checks](physics.md#contact-verification).
 
-## R2. Two contact checks miss their limits deep inside a rock
+## R4. The parked Moon Buggy can move more than 5 cm during a crew change
 
-* **See**: the suite reports two known faults. `Rock_contacts_do_not_jump_near_core_touch`: rock 198 of 200 pushes `WheelFineTread` out
-  1.43 mm deeper than the shortest way (limit 1). `Warm_start_changes_only_the_time`: the contact's place differs by up to 1.53 mm with
-  and without the last step's memory for boxes, hulls, triangles and cylinders (limit 0.1); the depth agrees within 0.011 mm.
-* **How much it matters**: both need a wheel pressed past its rigid core into a rock. That happened in none of about 290,000 contacts of
-  the courses.
-* **Known**: the truth is a brute-force search, `LeastWayOut` in the tests. The larger depth errors (up to 46 mm) were fixed in 78c8c08
-  and b7e53b7; the cause of the rest is open after two attempts. `KnownFaults` in the tests' `Program.cs` lets CI pass while neither
-  gets worse.
-* **Next**: print the candidates of rock 198 around the step that fails and compare them with `LeastWayOut`'s; then make the place, not
-  only the depth, independent of the starting direction. Remove the line in `KnownFaults` when a check passes.
-* **Files**: `WheelContact.cs`, `WheelContactMemory.cs`, `Epa.cs` and `Gjk.cs` in `rovers/physics/Obstacles/`; [physics](physics.md).
-
-## R3. A fast wheel can forget which side of a thin plate it came from
-
-* **See**: not seen in a drive. A wheel that crosses the middle of a thin plate by more than 1 cm in one substep (over about 7 m/s) may
-  be pushed out on the far side. A trade-off of the fix in b7e53b7.
-* **Next**: a headless check first: wheels meeting a plate of 1 to 4 cm at 5 to 30 m/s. If it fails, take the side from the sweep instead
-  of from the memory alone.
-* **Files**: as R2.
-
-## R4. The parked Moon Buggy shifts 5.0 to 6.3 cm when a kitten climbs out
-
-* **See**: scenario `crew`, `evaDist.distance` and `boardDist.distance`, limit 0.05 m. Everything else in it passes. It rocks up to 12 cm
-  three seconds after the kitten pushes off and stands still after about 7 s.
-* **Known**: red since the buggy carries our own seats and weighs 269 kg instead of 279 (it was 4.4 to 4.8 cm, measured while still
-  rocking). The low seats changed nothing (6.2 cm). The kitten leaves by the game's own door code and pushes on the deck.
-  On main `eb5940a`, the first required failure was `boardDist.distance` at 5.37 cm.
-* **Not known**: whether the brakes slip, the soil shears or the springs settle at another height, and how much of it is only the mass
-  centre moving as 50 kg leave, which is no movement of the wheels at all.
-* **Next**: `rover.trace` from before `rover.seatEva` to 10 s after, and compare the places of the wheels, not of the craft. If the wheels
-  hold, measure those instead.
-* **Files**: `tests/game/make-batch-c.py` (writes `crew.json`), `rovers/game/AgentCommands.Seats.cs`,
+* **See** `crew`. After settling, the maximum full 3D movement of any wheel hub must stay within 5 cm. The scenario
+  also records movement of the centre of mass and a fixed assembly point.
+* **Measured** with only the new diagnostics on the previous solver: the centre of mass moved 5.31 cm and the hubs
+  moved up to 4.61 cm on EVA and 4.66 cm on boarding. With the updated solver in one run the hubs moved up to 5.92 cm
+  on EVA and 5.91 cm on boarding, almost entirely horizontally. Both measurements were taken on rails after settling.
+* **Traced** on the refreshed build: at 0.76 s the rover was still on rails and the hubs had moved about 2.5 mm. As the
+  kitten dropped back near the deck, the rover woke at 1.43 s and a hub shifted 5.32 cm. The shift settled to 3.03 cm
+  after EVA and 2.96 cm after boarding in that run. The exact `crew` rerun measured 3.73 and 3.81 cm. The earlier
+  runs had no additional solved rover steps during boarding.
+* **Next** is to repeat EVA from the same parked pose with the same kitten, measuring the native body velocity just
+  before and after the landing impulse and the wheel slip and brake forces while the rover settles.
+* **Files**: `tests/game/make-batch-c.py`, `rovers/game/AgentCommands.Drive.cs`, `AgentCommands.Seats.cs`, and
   `rovers/physics/Solve/RoverSolver.cs`.
 
-## R5. The Surveyor stopped at rocks on Mars
+## R5. The original Mars lane jams the Surveyor on a large boulder
 
-* **See**: scenario `surveyor-mars`, the 50 m drive from latitude 4, longitude -12: 19 m cleanly, then wheels on rock with slip over 1,
-  26.9 m in 90 s. Another run from latitude -5, longitude 137 hung after 10.9 m on two wheels.
-* **Known**: seen **before** 4d18905, which made the game's wheel hub colliders follow the wheels. The same hang on the Moon was those
-  colliders ([integration](integration.md), "Looks"). `planets` drives 50 m on Mars elsewhere.
-* **Next**: run `surveyor-mars` again. If it still stops, look whether the rock is simply higher than a 0.25 m wheel can climb
-  (`rover.trace`, debug views).
+* **Reproduce** with the Surveyor at latitude 4, longitude -12, heading 90°, solid boulders on. With the corrected
+  ground-distance measurement, the earlier solver travelled 24.093 m before the end of the 90 s drive and tilted up
+  to 89.75°. It had 582 rock-contact samples and zero rover solver faults or fallbacks.
+* **Measured** at the rollover: a compound boulder with a hull about 5.52 × 8.13 × 6.26 m in body-fixed axes, plus three
+  more pieces, against a wheel radius of 0.263 m. An earlier run also logged native KSA Bepu invalid-state errors while
+  stuck. The course previously treated subsequent planet rotation as travel because the rover's orbit sample had stopped updating.
+* **Coverage**: `surveyor-mars` still checks standing at 4, -12 and now checks the separate powered 50 m drive at
+  18, 77 with solid boulders enabled. Three lanes adjacent to the original reached 50 m but exceeded the 30° tilt limit.
+* **Next** is to isolate the native KSA failure on the original lane. `rover.trace.maxOrbitLag` can show whether the
+  failure stops pose updates.
 
 ## R6. The ridge jump sometimes takes off below 20 m/s
 
 * **See**: scenario `ridge` wants 20 m/s or more at the crest. Four of the first six runs passed, with speeds from 18.8 to 22.2 m/s.
   Flight and landing worked in all six runs.
-  The run on main `eb5940a` passed at 22.53 m/s and spent 6.084 s airborne.
+  The run on main `eb5940a` passed at 22.53 m/s and spent 6.084 s airborne. Two runs of the updated solver passed at
+  22.54 and 22.52 m/s with 6.097 and 6.088 s airborne, starting at 24.999 m/s from the same run-up.
 * **Known**: the rover coasts up the run-up without power, so each bump on the way changes its speed. Whether the place it is set down
   differs was not checked.
 * **Next**: log the starting place and speed of several runs. If they are equal, drive the run-up at a set speed instead of coasting.
@@ -103,9 +74,26 @@ itself are in the [overview](../known-issues.md).
   heading 90 degrees. The 50 m check stopped at 36.192 m after 153 s, before the other six rovers ran.
 * **Trace** shows the Scout at 1.358 m/s after 23.6 m. At 36 m it had one wheel on a rock, near-zero speed and
   slip above 1, and stayed there to the end of the drive. All six wheels were driven with zero faults or fallbacks.
-* **Next** is to repeat that lane with the collision debug views and compare the rock height and hub clearance.
-  The earlier successful run still stands. If the rock is beyond what the Scout can climb, use a surveyed clear
-  lane for the distance check and leave rock climbing to the obstacle scenarios.
+* **Repeats** on the same lane reached 50.813 m with the earlier solver and 44.616 m with the updated solver. In the
+  latter run the Scout stopped at a contact point about 43 m east and 7 m north of its start. The course recorded 1,118
+  rock-contact samples and repeated native KSA Bepu invalid-state errors. The updated trace kept the recorded position
+  fixed during stale samples.
+* **Measured** at the two old-lane stops with collision probes: a hull up to 7.4 m across at the first point and a
+  compound boulder with pieces up to 0.82 m at the second. The Scout's wheel radius is 0.131 m. A surveyed lane 48 m
+  south passed at 50.822 m with the Scout alone, then stopped at 32.363 m during the full scenario with native Bepu errors.
+  The checked-in scenario keeps the original lane and the 50 m limit.
+* **Next** is to use the stopped pose to reproduce the native invalid state and capture the velocities handed back
+  by the rover solver alongside KSA's first invalid readback. A repeatable alternate lane needs to pass the full scenario.
+
+## R14. The in-game stand check still misses load, sinkage and timing limits
+
+* **See** `stand` on KSA `2026.12.7.6067`. On the refreshed build the Moon rover held its position with six wheels touching
+  and zero solver faults or fallbacks. Its load spread was 0.293 (limit 0.25), maximum sinkage was 30.1 mm (limit 30 mm),
+  and the reported mean step was 181.7 µs (limit 120 µs). The Earth pad met the mechanical checks with a 149.3 µs step.
+* **Compared** with the prior integrated run, which passed the Moon mechanical checks with load spread 0.18 and sinkage
+  12.5–22.2 mm. Both runs had only two trace snapshots and one solved sample before parking on rails, and both missed the timing limit.
+* **Next** is to reproduce the standing measurements across placements with the same terrain pose, then separate the step
+  cost of sustained active simulation from the single step immediately before parking. Keep the original assertions.
 
 # Not proven yet
 

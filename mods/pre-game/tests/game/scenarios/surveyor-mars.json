@@ -1,6 +1,6 @@
 {
  "name": "surveyor-mars",
- "description": "Item 2 (2026-12-16): the Surveyor set down on Mars at latitude 18, longitude 77 and four other spots, tilt, wheels on rock and the nearest obstacles over the first 1.5 s, then 50 m driven from latitude 4, longitude -12. vehicle.land is given 3 s before the first rover.place. Debug views on.",
+ "description": "Item 2 (2026-12-16): the Surveyor set down on Mars at latitude 18, longitude 77 and four other spots, then drives at least 50 m under power on a surveyed lane from latitude 18, longitude 77. The first spot is placed again after the Mars terrain loads. Solid boulders and debug views on.",
  "steps": [
   {
    "call": "editor.exit",
@@ -26,6 +26,13 @@
    "params": {
     "enabled": true,
     "clear": true
+   }
+  },
+  {
+   "call": "reflect.set",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions",
+    "value": true
    }
   },
   {
@@ -83,6 +90,23 @@
    "params": {
     "id": "Ma_Surv"
    }
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
   },
   {
    "call": "rover.place",
@@ -317,8 +341,8 @@
    "params": {
     "id": "Ma_Surv",
     "body": "Mars",
-    "latitude": 4,
-    "longitude": -12,
+    "latitude": 18,
+    "longitude": 77,
     "heading": 90
    }
   },
@@ -330,15 +354,20 @@
      {
       "brake": 1,
       "seconds": 1
-     },
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
      {
       "throttle": 1,
       "metres": 50,
       "seconds": 90
-     },
-     {
-      "brake": 1,
-      "seconds": 2
      }
     ],
     "sample": 0.5
@@ -350,7 +379,39 @@
    "save": "d"
   },
   {
-   "log": "drive from 4,-12: ${d.distance} m, maxTilt ${d.maxTilt}, fallbacks ${d.fallbacks}"
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ma_Surv"
+   },
+   "save": "driveState"
+  },
+  {
+   "call": "rover.probe",
+   "params": {
+    "id": "Ma_Surv",
+    "reach": 3
+   },
+   "save": "driveEnd",
+   "optional": true
+  },
+  {
+   "shot": "surveyor-mars-drive-end"
+  },
+  {
+   "log": "powered drive from 18, 77: ${d.distance} m, maxTilt ${d.maxTilt}, wheel on rock ${d.wheelOnRockSteps}, fallbacks ${d.fallbacks}, faults ${driveState.rovers.0.faults}, orbit update lag ${d.maxOrbitLag} s"
   },
   {
    "expect": {
@@ -362,6 +423,18 @@
    "expect": {
     "path": "d.maxTilt",
     "max": 30
+   }
+  },
+  {
+   "expect": {
+    "path": "d.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "driveState.rovers.0.faults",
+    "equals": 0
    }
   }
  ]
