@@ -87,7 +87,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | N2 | Lights on the launch tower light the pad | asked | works | same |
 | N3 | No lamp costs CPU or GPU time by day when it is not needed: outdoor lamps off, indoor lamps only where the camera is | asked | works: 0 lamps outdoors at noon, no measurable cost | `complex-night`; `complex-site` at noon not run yet |
 | N4 | Rooms are lit and screens glow at night | ours | built; some rooms harsh, some dark | `complex-night` |
-| N5 | The inside of the VAB is lit at night: floor lights shine up its walls, fading toward the top, so the rocket does not stand in a black hole | asked | in work | `complex-night` |
+| N5 | The inside of the VAB is lit at night: floor lights shine up its walls, fading toward the top, so the rocket does not stand in a black hole | asked | built, not yet seen in the game: 17 floor floods, 8 frame lamps at 62 m, 4 fills (art.md "Night lighting") | shot list `complex-vab-night` |
 
 # Rules for all of it
 

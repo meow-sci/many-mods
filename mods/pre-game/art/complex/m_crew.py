@@ -160,10 +160,10 @@ for (u, v), aim in (((-10.8, -3.2), T.CF), ((11.5, 9.6), T.PC), ((-2.0, 14.6), (
             with ls.cell('LampGlow', axis=(0, 0, -1)):
                 ls.cyl((u + du + (aim[0] - u) * .02, v + (aim[1] - v) * .02, 8.36),
                        (u + du + (aim[0] - u) * .021, v + (aim[1] - v) * .021, 8.33), .2, 8)
-    M.light('spot', C.site(u, v, 8.3), dir=lay.norm(lay.sub(C.site(aim[0], aim[1], F0), C.site(u, v, 8.3))), range=22,
-            outer=70, inner=45, color=COOL, intensity=6000)
+    M.light('spot', C.site(u, v, 8.3), dir=lay.norm(lay.sub(C.site(aim[0], aim[1], F0), C.site(u, v, 8.3))), range=20,
+            outer=60, inner=40, color=COOL, intensity=2200)
 for (u, v) in ((11.5, 9.6), (-10.8, -3.2), (-2.0, 14.6)):                                    # the masts' own glow over the floor
-    M.light('point', C.site(u, v, 8.4), range=24, color=COOL, intensity=3600)
+    M.light('point', C.site(u, v, 7.2), range=20, color=COOL, intensity=1300)
 # wash lights under the upper floor's edge, over the walk along the bays
 with M.piece('EdgeLamps', 'Props', interior=True, cell='PaintedWhiteMetal') as s:
     ls = LS(s)

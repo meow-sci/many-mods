@@ -1520,14 +1520,65 @@ for k in range(4):
     M.light('spot', p, dir=(du_, dv_, -(RING_Z - 2.4 - F0)), range=140, outer=62, inner=40, color=WARM, intensity=40000)
 for z in (DECKS[0], DECKS[2]):
     for sg in (-1, 1):
-        M.light('point', site(-2.0, sg * (R_IN + 1.2), z - 1.3), range=26, intensity=2500, color=NEUTRAL)
+        M.light('point', site(-2.0, sg * (R_IN - .8), z - 1.6), range=24, intensity=1100, color=NEUTRAL)
 for sg in (-1, 1):
     M.light('point', site(0.0, sg * (GO - 2.8), D + 3.0), range=16, intensity=600, color=WARM)
 for u, v in ((-11.3, 18.0), (-18.6, -11.4)):
-    M.light('point', site(u, v, F0 + 3.0), range=18, intensity=1200, color=NEUTRAL)
+    M.light('point', site(u, v, F0 + 3.0), range=16, intensity=600, color=NEUTRAL)
 M.light('point', site(du - .2, dv + 1.15, DESK_Z + .45), range=5, intensity=40, color=WARM)
 M.light('point', site(23.5, 17.3, F0 + 2.4), range=7, intensity=120, color=NEUTRAL)
 M.light('point', site(23.0, -16.5, F0 + 4.1), range=6, intensity=150, color=NEUTRAL)
+
+
+# Night: the egg as a lantern. A ring of floor floods a little inside the wall, between the ribs and clear of the door,
+# the masts and the admin portal, wash the white cell steel from its foot (bright there, fading toward the crown); a
+# weaker ring clamped to the frame at half height carries the light on up to the crown in a cooler white; four high
+# fills give the shop floor and the gallery a low even level. All 'night': by day nothing of this is looked at.
+WALL_R, WALL_A = B.floor_r - 1.6, (34, 47, 72, 88, 104, 120, 136, 152, 168, 184, 200, 216, 232, 265, 281, 316, 329)
+COOL = (.84, .91, 1.0)
+
+
+def vab_unit(a):
+    return V.vec(math.cos(a), math.sin(a))
+
+
+with M.piece('VabWallFloods', 'Props', interior=True, cell='PaintedGreyMetal') as s:
+    for deg in WALL_A:
+        a = math.radians(deg)
+        rr = vab_unit(a)
+        tt = V.vec(-math.sin(a), math.cos(a))
+        p = site(WALL_R * math.cos(a), WALL_R * math.sin(a), F0)
+        w = site(B.r_at(30.0) * math.cos(a), B.r_at(30.0) * math.sin(a), 30.0)
+        n = lay.norm(lay.sub(w, (p[0], p[1], F0 + .35)))
+        side = lay.norm(lay.cross(n, (tt[0], tt[1], 0.0)))
+        s.obox((p[0], p[1], F0 + .04), (tt[0] * .32, tt[1] * .32, 0), (rr[0] * .26, rr[1] * .26, 0), (0, 0, .04))
+        for k in (-1, 1):                                                     # the yoke's two cheeks
+            s.obox((p[0] + tt[0] * .3 * k, p[1] + tt[1] * .3 * k, F0 + .2), (tt[0] * .02, tt[1] * .02, 0), (rr[0] * .06, rr[1] * .06, 0), (0, 0, .14))
+        c = (p[0] + n[0] * .1, p[1] + n[1] * .1, F0 + .34 + n[2] * .1)
+        s.obox(c, (tt[0] * .27, tt[1] * .27, 0), lay.mul(side, .2), lay.mul(n, .13))
+        with s.cell('LampGlow'):
+            s.obox(lay.add(c, lay.mul(n, .135)), (tt[0] * .23, tt[1] * .23, 0), lay.mul(side, .16), lay.mul(n, .006))
+        M.light('spot', lay.add(c, lay.mul(n, .2)), dir=n, range=95, outer=52, inner=18, color=WARM, intensity=12000, when='night')
+        cbox(WALL_R * math.cos(a), WALL_R * math.sin(a), F0, .7, .7, .5, yaw=deg)
+UPPER_Z = 62.0
+with M.piece('VabFrameLamps', 'Props', interior=True, cell='PaintedWhiteMetal') as s:
+    for k in range(8):
+        a = math.tau * (k + .5) / 8
+        r_ = B.r_at(UPPER_Z) - 1.1
+        rr = vab_unit(a)
+        tt = V.vec(-math.sin(a), math.cos(a))
+        p = site(r_ * math.cos(a), r_ * math.sin(a), UPPER_Z)
+        top = site((B.r_at(118.0) - 2.0) * math.cos(a), (B.r_at(118.0) - 2.0) * math.sin(a), 118.0)
+        n = lay.norm(lay.sub(top, p))
+        side = lay.norm(lay.cross(n, (tt[0], tt[1], 0.0)))
+        s.obox(lay.add(p, (rr[0] * .45, rr[1] * .45, -.15)), (rr[0] * .45, rr[1] * .45, 0), (tt[0] * .06, tt[1] * .06, 0), (0, 0, .06))
+        s.obox(p, (tt[0] * .22, tt[1] * .22, 0), lay.mul(side, .16), lay.mul(n, .12))
+        with s.cell('LampGlow'):
+            s.obox(lay.add(p, lay.mul(n, .125)), (tt[0] * .18, tt[1] * .18, 0), lay.mul(side, .12), lay.mul(n, .006))
+        M.light('spot', lay.add(p, lay.mul(n, .2)), dir=n, range=80, outer=46, inner=16, color=COOL, intensity=6500, when='night')
+for k in range(4):
+    a = k * math.pi / 2
+    M.light('point', site(21.0 * math.cos(a), 21.0 * math.sin(a), F0 + 18.0), range=34, intensity=900, color=WARM, when='night')
 
 # Visit places.
 M.visit('vab-floor', 'VAB floor', site(-6, -24, F0), YAW + 55)

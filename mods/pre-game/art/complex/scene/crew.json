@@ -1886,42 +1886,42 @@
    "zone": "crew",
    "pos": [
     -440.97,
-    -119.5,
+    -119.95,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
     -440.97,
-    -119.5,
+    -119.95,
     1.41,
-    10.1225
+    9.6741
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 96
+   "triangles": 84
   },
   {
    "object": "PreGameComplex_Crew_BayDoors_3",
    "zone": "crew",
    "pos": [
     -440.97,
-    -105.46,
+    -105.5,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
     -440.97,
-    -105.46,
+    -105.5,
     1.41,
-    5.1148
+    5.1543
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 48
+   "triangles": 60
   },
   {
    "object": "PreGameComplex_Crew_BayCaps",
@@ -6976,15 +6976,15 @@
     0.6575287653277906,
     -0.5503229883721725
    ],
-   "range": 22,
-   "outer": 70,
-   "inner": 45,
+   "range": 20,
+   "outer": 60,
+   "inner": 40,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 6000,
+   "intensity": 2200,
    "when": "indoor"
   },
   {
@@ -6999,15 +6999,15 @@
     0.5868013107697595,
     -0.6951338604503305
    ],
-   "range": 22,
-   "outer": 70,
-   "inner": 45,
+   "range": 20,
+   "outer": 60,
+   "inner": 40,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 6000,
+   "intensity": 2200,
    "when": "indoor"
   },
   {
@@ -7022,15 +7022,15 @@
     -0.41114942022030276,
     -0.7914626339240829
    ],
-   "range": 22,
-   "outer": 70,
-   "inner": 45,
+   "range": 20,
+   "outer": 60,
+   "inner": 40,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 6000,
+   "intensity": 2200,
    "when": "indoor"
   },
   {
@@ -7038,14 +7038,14 @@
    "pos": [
     -413.4,
     -129.5,
-    8.4
+    7.2
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 24,
+   "range": 20,
    "outer": 60.0,
    "inner": 40.0,
    "color": [
@@ -7053,7 +7053,7 @@
     0.93,
     1.0
    ],
-   "intensity": 3600,
+   "intensity": 1300,
    "when": "indoor"
   },
   {
@@ -7061,14 +7061,14 @@
    "pos": [
     -426.2,
     -107.2,
-    8.4
+    7.2
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 24,
+   "range": 20,
    "outer": 60.0,
    "inner": 40.0,
    "color": [
@@ -7076,7 +7076,7 @@
     0.93,
     1.0
    ],
-   "intensity": 3600,
+   "intensity": 1300,
    "when": "indoor"
   },
   {
@@ -7084,14 +7084,14 @@
    "pos": [
     -408.4,
     -116.0,
-    8.4
+    7.2
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 24,
+   "range": 20,
    "outer": 60.0,
    "inner": 40.0,
    "color": [
@@ -7099,7 +7099,7 @@
     0.93,
     1.0
    ],
-   "intensity": 3600,
+   "intensity": 1300,
    "when": "indoor"
   },
   {

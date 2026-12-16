@@ -101,6 +101,10 @@ by `grounds_lights.pool_textures`) under street and plaza lamps, a glow decal (i
 on paths, 3500 K on buildings; positions keep out of roads, the plaza, bays, the rail's and the craft's clearance and the line
 of sight from Mission Control to the pad. `preview.py --night` gives only lights of range 120 m and more a shadow (EEVEE's
 shadow pool overflows with 300 lights and lights without pages go black).
+Inside the VAB (end of `m_vab.py`, all `night`): 17 floor floods (`VabWallFloods`, grey steel, yoke, lit lens) 1.6 m inside the
+wall between the ribs, clear of the door, the masts and the admin portal, each aimed at the wall 30 m up (range 95 m, soft
+cone 18 to 52 degrees, 3000 K); 8 cooler lamps (`VabFrameLamps`) clamped to the frame at 62 m between the work decks, aimed
+up the wall to the crown; four broad fills 18 m over the floor.
 
 Hero things get a **baked atlas of their module** (2048, two at most): `bake.py` turns the named surface of each face
 (`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn

@@ -1,0 +1,389 @@
+{
+  "name": "complex-vab-night",
+  "description": "The VAB and the domes by night (docs/complex/integration.md, \"Lights\"): at 21 h the VAB floor (frame time with lights on and off), the gallery, the crown from the floor, the VAB from inside Mission Control's glass, Mission Control's steps, the VAB door from outside, Astronaut Hall from outside, the pad from across the field, the site from 400 m and the VAB from 1 km. Look for the egg's white steel washed from its foot and fading toward the crown, no burnt-out lamps, the egg reading as a lantern from afar.",
+  "defaults": {
+    "warmFrames": 150
+  },
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true,
+            "outdoorGain": 0.6,
+            "indoorGain": 0.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun-21.0",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 21.0
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 120
+      }
+    },
+    {
+      "name": "night2-vab-floor",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true,
+            "resetCounters": true
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 70,
+            "pos": [
+              -342.6,
+              -44.6,
+              2.3
+            ],
+            "at": [
+              -331.2,
+              3.5,
+              34
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "night2-vab-floor-lights-off",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": false
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 70,
+            "pos": [
+              -342.6,
+              -44.6,
+              2.3
+            ],
+            "at": [
+              -331.2,
+              3.5,
+              34
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "night2-vab-gallery",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 70,
+            "pos": [
+              -346.0,
+              -35.0,
+              9.7
+            ],
+            "at": [
+              -364.0,
+              6.9,
+              60
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "night2-vab-crown",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 75,
+            "pos": [
+              -325.9,
+              -48.3,
+              2.3
+            ],
+            "at": [
+              -346.3,
+              -10.8,
+              110
+            ]
+          }
+        }
+      ],
+      "warmFrames": 200
+    },
+    {
+      "name": "night2-mc-glass",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 65,
+            "pos": [
+              -354.0,
+              -81.1,
+              2.3
+            ],
+            "at": [
+              -340,
+              -20,
+              30
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 250
+    },
+    {
+      "name": "night2-mc-steps",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -317,
+              -84,
+              2
+            ],
+            "at": [
+              -357,
+              -94,
+              4
+            ]
+          }
+        }
+      ],
+      "warmFrames": 200
+    },
+    {
+      "name": "night2-vab-door",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -259.9,
+              -14.8,
+              2
+            ],
+            "at": [
+              -340.0,
+              -20.0,
+              45
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 250
+    },
+    {
+      "name": "night2-crew-outside",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 55,
+            "pos": [
+              -353,
+              -158,
+              6
+            ],
+            "at": [
+              -423,
+              -118,
+              10
+            ]
+          }
+        }
+      ],
+      "warmFrames": 200
+    },
+    {
+      "name": "night2-pad-across",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 55,
+            "pos": [
+              -40,
+              -230,
+              3
+            ],
+            "at": [
+              0,
+              0,
+              20
+            ]
+          }
+        }
+      ],
+      "warmFrames": 200
+    },
+    {
+      "name": "night2-air-400",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 50,
+            "pos": [
+              100,
+              -420,
+              200
+            ],
+            "at": [
+              -170,
+              -110,
+              0
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "night2-vab-1000",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 30,
+            "pos": [
+              450,
+              -650,
+              120
+            ],
+            "at": [
+              -340,
+              -20,
+              60
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "end",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        }
+      ]
+    }
+  ]
+}
