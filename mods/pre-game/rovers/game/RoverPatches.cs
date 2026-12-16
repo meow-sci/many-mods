@@ -6,7 +6,7 @@ namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
 /// The rovers system's patches (docs/rovers/integration.md, "Hooks"; docs/upgrade-ksa/mods/pre-game.md). The physics
-/// hook and the refresh go in together or not at all: a missing target throws before anything is patched, a failed
+/// hooks and the refresh go in together or not at all: a missing target throws before anything is patched, a failed
 /// patch rolls the other back. The probe's markers, a test aid, go in apart and may fail alone.
 /// </summary>
 internal static class RoverPatches
@@ -25,6 +25,8 @@ internal static class RoverPatches
     {
         MethodBase simulate = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))
             ?? throw new MissingMethodException(typeof(ConstraintSim).FullName, nameof(ConstraintSim.Simulate));
+        MethodBase constrained = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.UpdateIsAnyConstrained))
+            ?? throw new MissingMethodException(typeof(ConstraintSim).FullName, nameof(ConstraintSim.UpdateIsAnyConstrained));
         MethodBase applySolvers = AccessTools.Method(typeof(Universe), nameof(Universe.ApplyVehicleSolvers))
             ?? throw new MissingMethodException(typeof(Universe).FullName, nameof(Universe.ApplyVehicleSolvers));
         _registry = registry;
@@ -34,6 +36,8 @@ internal static class RoverPatches
         try
         {
             Patch(harmony, simulate, nameof(SimulateHook.Prefix), typeof(SimulateHook), prefix: true);
+            Patch(harmony, simulate, nameof(SimulateHook.Postfix), typeof(SimulateHook), prefix: false);
+            Patch(harmony, constrained, nameof(SimulateHook.ConstrainedPostfix), typeof(SimulateHook), prefix: false);
             // First, so the registry is fresh before another postfix on the same point (the clock pace) reads it.
             Patch(harmony, applySolvers, nameof(AfterVehicleSolvers), typeof(RoverPatches), prefix: false, Priority.First);
         }

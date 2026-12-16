@@ -8,18 +8,25 @@ using MeowSci.PreGame.Rovers.Physics;
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
-/// One vehicle with wheels: its parts as read on the main thread, and what its wheels sense in each physics step
-/// (docs/rovers/integration.md, "One step" 1 to 4). Built by <see cref="RoverRegistry"/> on the main thread; then
-/// written only by the step of the one bubble the vehicle is in. Steps 5 and 6 (the solver, velocities back to the
-/// body) and the postfix join here when the solver exists.
+/// One vehicle with wheels: its parts as read on the main thread, what its wheels sense in each physics step
+/// (docs/rovers/integration.md, "One step" 1 to 4), and the solver that steps it (5 and 6, in RoverInstance.Solve.cs).
+/// Built by <see cref="RoverRegistry"/> on the main thread; then written only by the step of the one bubble the
+/// vehicle is in.
 /// </summary>
-internal sealed class RoverInstance
+internal sealed partial class RoverInstance
 {
     /// <summary>Spacing of the height grid, metres (settled in the game: integration.md, "One step" 3).</summary>
     public const float DefaultSpacing = 0.5f;
 
     /// <summary>Distance of the lowest wheel from the ground that counts as near: 5 m plus twice a step's travel.</summary>
     public const float NearGroundMetres = 5;
+
+    /// <summary>
+    /// Furthest a hub is taken to move in one step when the ground under it is laid out: 150 m/s at 60 steps a second.
+    /// The patch's buffer is sized for it on the main thread, so a faster craft never makes the worker allocate; its
+    /// wheels then find the edge of the patch continued flat.
+    /// </summary>
+    public const float MaxStepTravel = 2.5f;
 
     // Room around the hubs for suspension travel before something counts as in a wheel's way, and around the patch.
     private const float TravelMargin = 0.3f;
@@ -34,6 +41,12 @@ internal sealed class RoverInstance
     private float[] _needPad = [];
     private float _reachOfBody;
     private Celestial? _body;
+    private int _patchCapacity;
+
+    // The pose the step was sensed at (the body's, unless a probe moved it).
+    private RigidPose _pose;
+    private BodyVelocity _velocity;
+    private Vector3 _upPhys;
 
     public RoverInstance(Vehicle vehicle, RoverLayout layout, long signature, float spacing)
     {
@@ -87,6 +100,7 @@ internal sealed class RoverInstance
         _reachOfBody = 1;
         foreach (RoverWheel wheel in layout.Wheels) _reachOfBody = MathF.Max(_reachOfBody, wheel.Hub.Length() + wheel.Radius + TravelMargin + 1);
         SizePatch();
+        RigWanted();
     }
 
     /// <summary>Main thread at the simulation point only: a new spacing empties the cache.</summary>
@@ -97,16 +111,33 @@ internal sealed class RoverInstance
         SizePatch();
     }
 
-    // The patch's buffer grows only here, on the main thread: the widest wheel footprint plus a step and margins.
+    /// <summary>
+    /// For a probe that moves the rover where it is not (main thread at the simulation point): the maps it reads and
+    /// fills instead of the rover's own, which stay as they were. Gives back the maps that were in use.
+    /// </summary>
+    public GroundMaps SwapGround(GroundMaps maps)
+    {
+        GroundMaps old = Ground;
+        Ground = maps;
+        return old;
+    }
+
+    // The patch's buffer grows only here, on the main thread: the widest wheel footprint plus a step each way and margins.
+    // FillPatch keeps a patch within max(MaxPatchSide, the ground under the wheels), and the hubs' travel is capped, so
+    // this is the most a step can ask for.
     private void SizePatch()
     {
         float span = 0;
         foreach (RoverWheel a in Layout.Wheels)
         foreach (RoverWheel b in Layout.Wheels)
             span = MathF.Max(span, Vector3.Distance(a.Hub, b.Hub) + a.Radius + b.Radius);
-        int side = Math.Max(HeightTiles.MaxPatchSide, (int)MathF.Ceiling((span + 2) / Ground.Spacing) + 4);
+        int side = Math.Max(HeightTiles.MaxPatchSide, (int)MathF.Ceiling((span + 2 * MaxStepTravel + 2) / Ground.Spacing) + 4);
+        _patchCapacity = side * side;
         Patch.Reset(Vector3.Zero, Vector3.UnitZ, Vector3.UnitY, Vector3.UnitX, Ground.Spacing, side, side);
     }
+
+    /// <summary>Points the patch buffer holds without growing (checks).</summary>
+    public int PatchCapacity => _patchCapacity;
 
     /// <summary>
     /// Fills the ground patch and the obstacle set for one step of <paramref name="sim"/>, unless the rover is on rails or
@@ -152,10 +183,13 @@ internal sealed class RoverInstance
         double3 origin = state.Origin.PositionBub;
         if (ProbeOffsetCcf != default) pose.Position += ProbeOffsetCcf.Rotate(ccfToPhys).ToFloat();
         if (ProbeVelocityCcf is { } probeVelocity) velocity.Linear = probeVelocity.Rotate(ccfToPhys).ToFloat();
+        _pose = pose;
+        _velocity = velocity;
         float speed = velocity.Linear.Length();
         float nearLimit = NearGroundMetres + 2 * speed * dt;
         Vec3d roverCcf = ToCcf(origin, pose.Position, bubToCcf, fixedFrame);
         double distance = roverCcf.Length();
+        _upPhys = (roverCcf * (1 / distance)).Rotate(ccfToPhys).ToFloat();
 
         // Far above the highest ground of the body: nothing else is looked at.
         if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1)
@@ -189,7 +223,7 @@ internal sealed class RoverInstance
                 if (aboveTerrain < nearLimit + ApproachMetres)
                 {
                     Approaching++;
-                    StepGround(body, origin, bubToCcf, fixedFrame, ccfToPhys, velocity, roverCcf, terrain, fillPatch: false);
+                    StepGround(origin, bubToCcf, fixedFrame, ccfToPhys, velocity, roverCcf, terrain, fillPatch: false);
                 }
                 return false;
             }
@@ -198,7 +232,7 @@ internal sealed class RoverInstance
         }
 
         long t0 = Stopwatch.GetTimestamp();
-        StepGround(body, origin, bubToCcf, fixedFrame, ccfToPhys, velocity, roverCcf, terrain, fillPatch: true);
+        StepGround(origin, bubToCcf, fixedFrame, ccfToPhys, velocity, roverCcf, terrain, fillPatch: true);
         float lowest = float.MaxValue;
         for (int i = 0; i < _hubPhys.Length; i++)
             lowest = MathF.Min(lowest, Patch.Sample(_hubPhys[i] - pose.Position, out _) - wheels[i].Radius);
@@ -225,6 +259,35 @@ internal sealed class RoverInstance
         return lowest <= nearLimit || Gather.Found > 0;
     }
 
+    /// <summary>
+    /// Whether the rover needs the game's contact step (the postfix on <c>UpdateIsAnyConstrained</c>): not on rails and
+    /// near ground by the cheap tests of <see cref="SenseCore"/> (the highest terrain, then one sample), or near
+    /// something solid in the last step. Without it a rover whose wheels hold it off the ground has no Bepu contact,
+    /// the game skips the contact step and the rover is never sensed. Never throws.
+    /// </summary>
+    public bool WantsContactStep(ConstraintSim sim, VehicleUpdateState state)
+    {
+        try
+        {
+            if (!CanSolve || state.GetReadOnlyProps().Situation.IsOnRails() || state.Origin.Parent is not Celestial body) return false;
+            if (NearGround) return true;
+            BodyReference rover = sim.Simulation.Bodies[state.BepuHandles.Body];
+            bool fixedFrame = state.Origin.BubFrame == BubbleFrame.Ccf;
+            doubleQuat bubToCcf = fixedFrame ? doubleQuat.Identity : body.GetCci2Ccf(state.Origin.Time);
+            Vec3d roverCcf = ToCcf(state.Origin.PositionBub, rover.Pose.Position, bubToCcf, fixedFrame);
+            double distance = roverCcf.Length();
+            float nearLimit = NearGroundMetres + 2 * rover.Velocity.Linear.Length() / 60f;
+            if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1) return false;
+            return distance - new CelestialRadius(body).RadiusAt(roverCcf * (1 / distance)) - _reachOfBody <= nearLimit;
+        }
+        catch (Exception ex)
+        {
+            Faults++;
+            LastFault = ex.GetType().Name;
+            return false;
+        }
+    }
+
     // Hubs now and after the step, their swept boxes (grown by extra metres for the far check), and their reach.
     private void PlaceWheels(in RigidPose pose, in BodyVelocity velocity, Vector3 com, RoverWheel[] wheels, float dt, float extra)
     {
@@ -243,14 +306,17 @@ internal sealed class RoverInstance
     }
 
     // The ground under the wheels now and at the end of the step (never cut), a margin around it, and the lookahead.
-    private void StepGround(Celestial body, double3 origin, doubleQuat bubToCcf, bool fixedFrame, Quaternion ccfToPhys, in BodyVelocity velocity,
+    private void StepGround(double3 origin, doubleQuat bubToCcf, bool fixedFrame, Quaternion ccfToPhys, in BodyVelocity velocity,
         Vec3d roverCcf, CelestialRadius terrain, bool fillPatch)
     {
         RoverWheel[] wheels = Layout.Wheels;
         for (int i = 0; i < _hubPhys.Length; i++)
         {
+            Vector3 travel = _hubNext[i] - _hubPhys[i];
+            float length = travel.Length();
+            if (length > MaxStepTravel) travel *= MaxStepTravel / length;
             _hubsCcf[2 * i] = ToCcf(origin, _hubPhys[i], bubToCcf, fixedFrame);
-            _hubsCcf[2 * i + 1] = ToCcf(origin, _hubNext[i], bubToCcf, fixedFrame);
+            _hubsCcf[2 * i + 1] = ToCcf(origin, _hubPhys[i] + travel, bubToCcf, fixedFrame);
             _needPad[2 * i] = _needPad[2 * i + 1] = wheels[i].Radius;
         }
         Vec3d velocityCcf = new Vec3d(velocity.Linear.X, velocity.Linear.Y, velocity.Linear.Z).Rotate(Quaternion.Inverse(ccfToPhys));

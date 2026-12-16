@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using HarmonyLib;
+using MeowSci.PreGame.Rovers.Physics;
 using MeowSci.PreGame.Contracts;
 
 namespace MeowSci.PreGame.Rovers;
@@ -9,8 +11,8 @@ namespace MeowSci.PreGame.Rovers;
 /// <summary>
 /// The rovers system (docs/systems/rovers.md). Starts by reading the rover part list and putting its hooks into the
 /// game: rovers are found in every vehicle's part tree, and in each physics step their wheels read the ground and the
-/// obstacles around them. The solver, the rover service and its clock holds join in later steps, all undone by
-/// <see cref="Stop"/>.
+/// obstacles around them and the solver moves them. The rover service and its clock holds join in later steps, all
+/// undone by <see cref="Stop"/>.
 /// </summary>
 public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, Action<string> log) : ISystem
 {
@@ -49,8 +51,9 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
             Problem = "Rover parts not found: " + string.Join("; ", problems);
             throw new InvalidOperationException(Problem);
         }
+        PartCatalogue catalogue = LoadCatalogue(folder, problems);
         GameAccess.Resolve();
-        var registry = new RoverRegistry(parts);
+        var registry = new RoverRegistry(parts, catalogue);
         _harmony = new Harmony(HarmonyId);
         try
         {
@@ -67,6 +70,22 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         foreach (string problem in problems) log("rovers: " + problem);
         if (GameAccess.Problem != null) log("rovers: " + GameAccess.Problem);
         State = SystemState.Running;
+    }
+
+    // The physics catalogue from the same files: every number the rig and the solver need.
+    private static PartCatalogue LoadCatalogue(string folder, List<string> problems)
+    {
+        var streams = new List<(string, Stream)>();
+        try
+        {
+            foreach (string file in Directory.EnumerateFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal))
+                streams.Add((Path.GetFileName(file), File.OpenRead(file)));
+            return PartCatalogue.Load(streams, problems);
+        }
+        finally
+        {
+            foreach (var (_, stream) in streams) stream.Dispose();
+        }
     }
 
     public void Stop()

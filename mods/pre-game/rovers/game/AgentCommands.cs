@@ -15,13 +15,14 @@ namespace MeowSci.PreGame.Rovers;
 // the main thread at the simulation point (no solver running) with JSON text; without one they are never called.
 
 /// <summary>What a test run can ask the rovers system (docs/game-tests.md, "Bridge commands").</summary>
-internal static class AgentCommands
+internal static partial class AgentCommands
 {
     private static readonly string[] KindNames = ["sphere", "capsule", "box", "cylinder", "hull", "triangle"];
 
     [AgentCommand("rover.state",
-        Summary = "Rovers: readiness, faults, the physics hook's time (microseconds per call), and per rover its parts, whether near "
-            + "ground, microseconds per step for ground and for obstacles, and obstacle counts by shape kind.",
+        Summary = "Rovers: readiness, faults, the physics hook's time (microseconds per call), and per rover its parts and rig, whether near "
+            + "ground, microseconds per step (ground, obstacles, solver, whole step), steps solved and left to the game, speed, and per "
+            + "wheel load, slip, sinkage and contact.",
         Params = ["reset:bool - zero the hook's and the rovers' timings first", "parts:bool - list every part as written down for the rig"])]
     internal static string State(string parameters)
     {
@@ -65,6 +66,7 @@ internal static class AgentCommands
                 ["lastMicros"] = Round(SimulateHook.LastMicros, 2),
                 ["meanMicros"] = Round(SimulateHook.MeanMicros, 2),
                 ["maxMicros"] = Round(SimulateHook.MaxMicros, 2),
+                ["contactStepsAsked"] = SimulateHook.ContactStepsAsked,
             },
             ["count"] = rovers.Count,
             ["rovers"] = rovers,
@@ -107,8 +109,27 @@ internal static class AgentCommands
             if (back > 990) throw new ArgumentException("anchorDistance must stay within the 1 km the map is kept for");
             rover.Tiles.AnchorFrom(rover.Tiles, here - eastHere * back);
         }
+        Vec3d offset = eastHere * Number(p, "offsetEast", 0) + northHere * Number(p, "offsetNorth", 0) + upHere * Number(p, "offsetUp", 0);
+        // A rover taken as if elsewhere reads maps of its own, so its real map stays as it was.
+        GroundMaps? ownMaps = offset != default ? rover.SwapGround(new GroundMaps(rover.Ground.Spacing)) : null;
+        try
+        {
+            return ProbeAt(p, vehicle, rover, state, sim, body, offset);
+        }
+        finally
+        {
+            if (ownMaps != null) rover.SwapGround(ownMaps);
+        }
+    }
+
+    private static string ProbeAt(JsonDocument p, Vehicle vehicle, RoverInstance rover, VehicleUpdateState state, ConstraintSim sim, Celestial body,
+        Vec3d offset)
+    {
+        Vec3d upHere = ToCcf(state, sim.Simulation.Bodies[state.BepuHandles.Body].Pose.Position, state.Origin.BubFrame == BubbleFrame.Ccf, body)
+            .Normalized();
+        Vec3d eastHere = Vec3d.Cross(new Vec3d(0, 0, 1), upHere).Normalized();
         rover.ProbeReach = (float)Math.Clamp(Number(p, "reach", 0), 0, 20);
-        rover.ProbeOffsetCcf = eastHere * Number(p, "offsetEast", 0) + northHere * Number(p, "offsetNorth", 0) + upHere * Number(p, "offsetUp", 0);
+        rover.ProbeOffsetCcf = offset;
         rover.ProbeVelocityCcf = p.RootElement.TryGetProperty("speed", out JsonElement sp0) ? eastHere * sp0.GetDouble() : null;
         int repeat = (int)Math.Clamp(Number(p, "repeat", 1), 1, 100_000);
         long far0 = rover.SkippedFar, above0 = rover.SkippedAboveTerrain, floor0 = rover.OnFloor, sensed0 = rover.Sensed;
@@ -250,12 +271,12 @@ internal static class AgentCommands
         Summary = "The game's boulders (clutter with collision) loaded around a vehicle, nearest first, with their size and latitude and "
             + "longitude, and a spot beside the nearest one of at least minSize to land a test craft on (for vehicle.land).",
         Params = ["id:string - vehicle id (default: the controlled one)", "reach:number - metres around the vehicle (default 400)",
-            "minSize:number - smallest boulder, largest side in metres (default 0.5)", "gap:number - metres between the boulder's side and the spot (default 3)"])]
+            "minSize:number - smallest boulder, largest side in metres (default 0.5)", "maxSize:number - largest boulder (default: any)", "gap:number - metres between the boulder's side and the spot (default 3)"])]
     internal static string FindBoulder(string parameters)
     {
         using JsonDocument p = Parse(parameters);
         Vehicle vehicle = FindVehicle(p);
-        double reach = Number(p, "reach", 400), minSize = Number(p, "minSize", 0.5), gap = Number(p, "gap", 3);
+        double reach = Number(p, "reach", 400), minSize = Number(p, "minSize", 0.5), maxSize = Number(p, "maxSize", 1000), gap = Number(p, "gap", 3);
         if (vehicle.Parent is not Celestial body) throw new InvalidOperationException($"{vehicle.Id} is not near a body");
         if (!vehicle.TryGetClutterStatics(out BubbleClutterStatics? clutter, out _) || clutter == null)
             throw new InvalidOperationException($"{vehicle.Id} has no clutter around it");
@@ -280,7 +301,7 @@ internal static class AgentCommands
                 ["longitude"] = Math.Round(Math.Atan2(at.Y, at.X) * 180 / Math.PI, 7),
             };
             if (i < 12) list.Add(entry);
-            if (pick != null || largest < minSize) continue;
+            if (pick != null || largest < minSize || largest > maxSize) continue;
             // East of the boulder by half its width plus the gap.
             double3 up = at.Normalized();
             double3 east = double3.Cross(new double3(0, 0, 1), up).Normalized();
@@ -319,8 +340,13 @@ internal static class AgentCommands
         }.ToJsonString();
     }
 
+    // A scenario's ${...} reference can arrive as text, so a number written as text counts too.
     private static double Number(JsonDocument p, string name, double fallback) =>
-        p.RootElement.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : fallback;
+        !p.RootElement.TryGetProperty(name, out JsonElement v) ? fallback
+        : v.ValueKind == JsonValueKind.Number ? v.GetDouble()
+        : v.ValueKind == JsonValueKind.String && double.TryParse(v.GetString(), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out double d) ? d
+        : fallback;
 
     private static JsonObject RoverState(RoverInstance rover, bool listParts)
     {
@@ -368,6 +394,7 @@ internal static class AgentCommands
             ["lastFault"] = rover.LastFault,
             ["problems"] = RoverProblems(rover),
         };
+        AddSolverState(result, rover);
         if (listParts)
         {
             var parts = new JsonArray();
@@ -660,6 +687,9 @@ internal static class AgentCommands
             list.Add($"{wheels} wheels: only the first {ObstacleGather.MaxWheels} feel the ground and obstacles");
         if (rover.Gather.HullsTooBig > 0) list.Add($"{rover.Gather.HullsTooBig} hull(s) too big to copy were left out of obstacles");
         if (rover.Tiles.LastPatchOversize) list.Add("wheels spread wider than 24 grid points: a larger ground patch is used");
+        if (rover.RigFault is { } rig) list.Add("no rig: " + rig);
+        if (rover.SwitchedOff) list.Add($"switched off after {RoverInstance.FailuresToSwitchOff} failed steps in a row: the game's own contact carries it");
+        if (rover.LastSolverException is { } ex) list.Add($"solver threw {rover.SolverThrows}x: {ex.GetType().Name}: {ex.Message}");
         return list;
     }
 
@@ -668,6 +698,61 @@ internal static class AgentCommands
         rover.GroundMicrosMax = rover.ObstacleMicrosMax = rover.GroundMicrosSum = rover.ObstacleMicrosSum = 0;
         rover.Steps = rover.Sensed = rover.SkippedFar = rover.SkippedOnRails = rover.SkippedAboveTerrain = rover.OnFloor = rover.Approaching = 0;
         rover.MostStepSamples = rover.SlowestStepSamples = 0;
+        rover.SolveMicrosMax = rover.SolveMicrosSum = rover.StepMicrosMax = rover.StepMicrosSum = 0;
+        rover.Solved = rover.Fallbacks = rover.SolverFailures = rover.SolverThrows = rover.BoulderHits = rover.Pushes = rover.ChassisContacts = 0;
+        rover.GroundMicrosMax = 0;
+    }
+
+    /// <summary>The rig, the solver's last step and its counters.</summary>
+    private static void AddSolverState(JsonObject result, RoverInstance rover)
+    {
+        RoverRig? rig = rover.Rig;
+        var warnings = new JsonArray();
+        foreach (string w in rover.RigWarnings) warnings.Add(w);
+        result["rig"] = rig == null ? null : new JsonObject
+        {
+            ["wheels"] = rig.WheelCount, ["joints"] = rig.JointCount, ["coordinates"] = rig.CoordCount, ["mass"] = Round(rig.TotalMass, 2),
+            ["soil"] = rover.Solver?.Soil.Id, ["warnings"] = warnings,
+        };
+        result["canSolve"] = rover.CanSolve;
+        result["switchedOff"] = rover.SwitchedOff;
+        result["solved"] = rover.Solved;
+        result["fallbacks"] = rover.Fallbacks;
+        result["solverFailures"] = rover.SolverFailures;
+        result["solverThrows"] = rover.SolverThrows;
+        result["lastFallback"] = rover.LastFallback.ToString();
+        result["chassisContacts"] = rover.ChassisContacts;
+        result["boulderHits"] = rover.BoulderHits;
+        result["pushes"] = rover.Pushes;
+        result["solveMicros"] = Round(rover.SolveMicros, 2);
+        result["solveMicrosMean"] = rover.Solved > 0 ? Round(rover.SolveMicrosSum / rover.Solved, 2) : null;
+        result["solveMicrosMax"] = Round(rover.SolveMicrosMax, 2);
+        result["stepMicros"] = Round(rover.StepMicros, 2);
+        result["stepMicrosMean"] = rover.Solved > 0 ? Round(rover.StepMicrosSum / rover.Solved, 2) : null;
+        result["stepMicrosMax"] = Round(rover.StepMicrosMax, 2);
+        RoverSnapshot? snap = rover.Latest;
+        if (snap == null) return;
+        Loads(snap, out double spread, out double sinkMin, out double sinkMax, out double slip, out JsonArray loads);
+        result["speed"] = Round(snap.ForwardSpeed, 3);
+        result["substeps"] = snap.Substeps;
+        result["wheelsTouching"] = snap.WheelsTouching;
+        result["loads"] = loads;
+        result["loadSpread"] = Round(spread, 3);
+        result["sinkage"] = new JsonArray(Round(sinkMin, 4), Round(sinkMax, 4));
+        result["slipMax"] = Round(slip, 3);
+        var wheels = new JsonArray();
+        int[] parts = rover.RigLayout?.WheelParts ?? [];
+        for (int i = 0; i < snap.Wheels.Length; i++)
+        {
+            WheelReport w = snap.Wheels[i];
+            wheels.Add(new JsonObject
+            {
+                ["part"] = i < parts.Length ? parts[i] : null,
+                ["load"] = Round(w.Load, 1), ["slip"] = Round(w.Slip, 3), ["sinkage"] = Round(w.Sinkage, 4), ["torque"] = Round(w.Torque, 2),
+                ["power"] = Round(w.Power, 1), ["soil"] = w.TouchingSoil, ["rock"] = w.TouchingRock,
+            });
+        }
+        result["wheelStates"] = wheels;
     }
 
     private static Vec3d ToCcf(VehicleUpdateState state, Vector3 phys, bool fixedFrame, Celestial body)

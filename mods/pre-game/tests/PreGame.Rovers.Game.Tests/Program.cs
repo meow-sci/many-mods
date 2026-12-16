@@ -8,7 +8,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         string filter = args.Length > 0 ? args[0] : "";
-        (string Name, Action Run)[] checks = [.. HeightTileTests.All, .. GroundTests.All, .. NearestListTests.All];
+        (string Name, Action Run)[] checks = [.. HeightTileTests.All, .. GroundTests.All, .. NearestListTests.All, .. HandOverTests.All];
         int failed = 0, ran = 0;
         foreach (var (name, run) in checks)
         {

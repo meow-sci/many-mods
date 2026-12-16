@@ -1,13 +1,15 @@
 using KSA;
+using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
 /// Every vehicle with wheels from the rover part list, on any body (docs/rovers/integration.md, "Threads and data").
 /// <see cref="Refresh"/> runs on the main thread once a frame where the game applies solver results; it rescans a
-/// vehicle only when its part tree changed, and publishes an immutable array that the physics step reads without a lock.
+/// vehicle only when its part tree changed, makes each rover's rig and solver from the part catalogue, and publishes an
+/// immutable array that the physics step reads without a lock.
 /// </summary>
-internal sealed class RoverRegistry(RoverPartList parts)
+internal sealed class RoverRegistry(RoverPartList parts, PartCatalogue catalogue)
 {
     private static RoverInstance[] _published = [];
 
@@ -29,6 +31,8 @@ internal sealed class RoverRegistry(RoverPartList parts)
     public ReadOnlySpan<RoverInstance> Rovers => Published;
 
     public RoverPartList Parts => parts;
+
+    public PartCatalogue Catalogue => catalogue;
 
     /// <summary>Height grid spacing for new rovers and, through <see cref="SetSpacing"/>, for all.</summary>
     public float Spacing { get; private set; } = RoverInstance.DefaultSpacing;
@@ -94,6 +98,15 @@ internal sealed class RoverRegistry(RoverPartList parts)
                 }
                 if (entry.Rover is not { } rover) continue;
                 rover.UpdateState = UpdateStateOf(vehicle);
+                try
+                {
+                    rover.Prepare(catalogue);
+                }
+                catch (Exception ex)
+                {
+                    ScanFaults++;
+                    LastScanFault = $"{vehicle.Id}: rig: {ex.GetType().Name}: {ex.Message}";
+                }
                 _next.Add(rover);
             }
         }

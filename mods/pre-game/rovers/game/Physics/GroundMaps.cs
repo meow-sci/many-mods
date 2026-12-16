@@ -75,6 +75,11 @@ internal sealed class GroundMaps
                 if (forced) ForcedSwitches++;
             }
         }
+        else if (Preparing)
+        {
+            // Turned back before the hand-over: that map was laid for a place the rover no longer goes.
+            Preparing = false;
+        }
 
         Rects(Current, hubsCcf, needPad, margin, out MapRect need, out MapRect want);
         if (fillPatch) Current.FillPatch(patch, need, want, roverCcf, ccfToSolver, terrain);

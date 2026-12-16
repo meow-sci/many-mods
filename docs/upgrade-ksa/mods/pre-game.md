@@ -1,7 +1,7 @@
 ---
 type: Touchpoint Map
 title: pre-game game touchpoints
-description: pre-game holds the game's clock below the chosen time compression through one postfix on Universe.ApplyVehicleSolvers and Universe.LimitNextStep, starts its systems from StarMap, adds 25 rover parts in XML, and reads the ground and obstacles around rover wheels in a prefix on ConstraintSim.Simulate; the riskiest seams are the step limit, which fails silently if the game stops honouring it, and the editor's rules for surface and root parts, which the rover parts are built around.
+description: pre-game holds the game's clock below the chosen time compression through one postfix on Universe.ApplyVehicleSolvers and Universe.LimitNextStep, starts its systems from StarMap, adds 25 rover parts in XML, and moves rovers on their wheels around ConstraintSim.Simulate (a prefix that hands the solver's velocity to the body, a postfix that reports wheel contact and boulder hits) and a postfix on UpdateIsAnyConstrained; the riskiest seams are the step limit, which fails silently if the game stops honouring it, the velocity hand-over, which silently doubles or loses forces if the game's pose integration or disturbances change, and the editor's rules for surface and root parts, which the rover parts are built around.
 tags: [ksa, upgrade, pre-game, vehicles, physics, lifecycle, parts, xml]
 resource: ../../../mods/pre-game/
 verified_build: 2026.12.7.6067
@@ -15,14 +15,20 @@ status: draft
 pre-game (`MeowSci.PreGame` and its system assemblies) starts its systems from StarMap and puts one limit into the game:
 while a system holds the clock, the next simulation step ends no later than the real frame time times the held pace. The
 player's chosen time compression is never set or refused. The rovers system adds 25 parts (`assets/PreGameRovers.xml`,
-wheels, hub motors, suspensions, cores, batteries, chassis and a mast in a Rovers editor category); they do nothing yet
-beyond carrying mass, power and control.
+wheels, hub motors, suspensions, cores, batteries, chassis and a mast in a Rovers editor category). In each contact step of
+a bubble the rovers' own solver moves every rover near ground: it reads the body's pose, velocity, mass and the game's
+disturbances, steps the wheels against our height grid and the shapes around them, and writes the body's velocity back
+before Bepu's step.
 
 Failure modes: if `ApplyVehicleSolvers` is gone the pace patch is not installed, startup logs
 `pre-game: clock pace not installed, the clock runs free: ...` and `pregame.state` shows `clock.pacer: false`; the
 systems still start. Riskiest seam: `Universe.LimitNextStep`. If `GetJobSimStep` stops honouring `_stepLimitTime`, or
 `ApplyVehicleSolvers` moves after `GetJobSimStep` in `Program.PrepareFrame`, nothing fails, but holds stop slowing the
-clock (the smoke scenario's 5x hold then measures 100x).
+clock (the smoke scenario's 5x hold then measures 100x). Second riskiest: the hand-over of velocity in the Simulate
+prefix (`docs/rovers/physics.md`, "Handing the velocity back"). It assumes Bepu integrates an unconstrained body once per
+step with `ConserveMomentumWithGyroscopicTorque` after `PoseIntegratorCallbacks.IntegrateVelocity` adds exactly the
+`Disturbances` (force over mass, torque through the inverse inertia, `AccelPhys`). If that changes, nothing fails: rovers
+creep, bounce or sink (the `stand` scenario's drift and load checks show it).
 
 The parts are XML, so a schema change shows as content errors at load and parts missing from the Rovers category (the
 `parts` scenario then loses parts from its craft). Quieter: if the editor's rules for surface connectors change (which
@@ -39,7 +45,7 @@ python3 mods/pre-game/tools/check-stage.py artifacts/stage/pre-game
 python3 mods/pre-game/tools/check-parts.py
 
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
-for f in Universe Program ConstraintSim PhysicsBubble BubbleClutterStatics BubbleOrigin VehicleUpdateState BepuHandles SimStep Celestial CelestialTerrain CelestialSystem Vehicle Part PartTree ClutterEcotypePhysicalData GizmosRenderer PartTemplate SubPartTemplate VehicleEditor EditorTagDefinition; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
+for f in Universe Program ConstraintSim PhysicsBubble PoseIntegratorCallbacks Disturbances VehicleProperties MassProperties OffsetMassProperties PartFailureEvent BubbleClutterStatics BubbleOrigin VehicleUpdateState BepuHandles SimStep Celestial CelestialTerrain CelestialSystem Vehicle Part PartTree ClutterEcotypePhysicalData GizmosRenderer PartTemplate SubPartTemplate VehicleEditor EditorTagDefinition; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 rg -n 'IsAllowedAsRootPart|ResolveSnapTarget|ResolveFaceSnap|ResolveStack' $N   # surface and root rules (parts.md, "Rules")
 rg -n -A6 'void LimitNextStep|SimStep GetJobSimStep' $N/Universe.cs   # the limit still ends the step
 rg -n '_stepLimitTime = ' $N/Universe.cs                               # still cleared in ApplyVehicleSolvers only
@@ -51,6 +57,9 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game la
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run smoke
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run parts
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run probe
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run stand
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run roll
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run boulder
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game shots parts --sheet
 ```
 
@@ -67,15 +76,19 @@ Paths in *Mod code* are relative to `mods/pre-game/`; *Look in* is under `ksa-ga
 | `src/ClockPacer.cs` | `Universe.CurrentSystem` (no limit without one: only then is it cleared), `GetElapsedSeconds` | typed-call | `decomp/KSA/Universe.cs` | compile | low |
 | `src/AgentCommands.cs` | `Universe.GetSimulationSpeed()` (the chosen speed, for the harness only) | typed-call | `decomp/KSA/Universe.cs` | compile | low |
 
-## Rovers: ground and obstacles (physics step)
+## Rovers: the physics step
 
-All in `rovers/game/` (assembly `MeowSci.PreGame.Rovers`, Harmony id `MeowSci.PreGame.Rovers`); the Simulate prefix and the
-refresh postfix go in together (`RoverPatches.cs`) or the rovers system stays Unavailable; the markers postfix, a test aid,
-goes in apart and may fail alone (`rover.state` faults). Nothing here changes the game's physics yet.
+All in `rovers/game/` (assembly `MeowSci.PreGame.Rovers`, Harmony id `MeowSci.PreGame.Rovers`); the Simulate prefix and
+postfix, the UpdateIsAnyConstrained postfix and the refresh postfix go in together (`RoverPatches.cs`) or the rovers system
+stays Unavailable; the markers postfix, a test aid, goes in apart and may fail alone (`rover.state` faults).
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `Physics/SimulateHook.cs` | `ConstraintSim.Simulate(double, ref readonly SimStep)` prefix (`SimStep.DeltaTime`); called only from `PhysicsBubble.FullPhysicsConstrainedStep` when the bubble has contact work, on the vehicle-solver worker | harmony-prefix | `decomp/KSA/ConstraintSim.cs`, `PhysicsBubble.cs` | patch-install; silent-inert if Simulate stops being the bubble's step | high |
+| `Physics/SimulateHook.cs` | `ConstraintSim.Simulate(double, ref readonly SimStep)` prefix (`SimStep.DeltaTime`, `PreviousTime`); called only from `PhysicsBubble.FullPhysicsConstrainedStep` when the bubble has contact work, on the vehicle-solver worker, before `BeginContactPass` and `Simulation.Timestep` | harmony-prefix | `decomp/KSA/ConstraintSim.cs`, `PhysicsBubble.cs` | patch-install; silent-inert if Simulate stops being the bubble's step | high |
+| `Physics/SimulateHook.cs`, `Physics/RoverInstance.Solve.cs` | the same, postfix: after `Timestep`, `ApplyPendingHits` and `PartContactLoad.Apply`. `BodyHasFreshTerrainContact.Contains` (the game's own contact touched the chassis this step), else `.Add(handle, BufferPool)` and `BodyTerrainAccumulatedImpulse[handle] = 0` (read by the next step's `PoseIntegratorCallbacks.IntegrateVelocity` as a rolling brake); `ClutterStatics.ReportHit(0, StaticHandle, energy, body, mass, offset, separation)` then `ApplyPendingHits(sim)` (the pass start clears earlier reports); `FullPhysicsEndFrame` turns the flag into the `Rolling` situation | harmony-postfix, typed-call | `decomp/KSA/ConstraintSim.cs` (`BeginContactPass`, `DetectTerrainContact`, `HandleManifoldForVehicle`), `BubbleClutterStatics.cs`, `PhysicsBubble.cs` (`FullPhysicsEndFrame`), `PoseIntegratorCallbacks.cs` | patch-install; silent: rovers counted as flying, rolling braked by the game, or boulders never knocked loose | high |
+| `Physics/SimulateHook.cs` | `ConstraintSim.UpdateIsAnyConstrained()` postfix: `IsAnyConstrained = true` while a rover off rails is near ground; called from `DetectCollisions` and the end of `FullPhysicsConstrainedStep`; read by `PhysicsBubble` to choose the contact step (1/60 s slices, `Simulate`) over the unconstrained one | harmony-postfix | `decomp/KSA/ConstraintSim.cs`, `PhysicsBubble.cs` (the step choice around `DetectCollisions`) | patch-install; silent: a rover held off the ground by its wheels has no Bepu contact, so the game would step it unconstrained and it falls through | high |
+| `Physics/RoverInstance.Solve.cs`, `Physics/HandOver.cs` | the hand-over: `Simulation.Bodies[handle]` `Velocity` written, `Awake`, `LocalInertia` (`InverseMass`, `InverseInertiaTensor`, the body's own inertia for the solver), `VehicleUpdateState.Disturbances[0]` (`ForceBody`, `TorqueBody`, `AccelPhys`, `GravitationMagnitude`) as `PoseIntegratorCallbacks.IntegrateVelocity` applies them; Bepu integrates an unconstrained body once per step (`AllowSubstepsForUnconstrainedBodies` false, `ConserveMomentumWithGyroscopicTorque`, copied in `rovers/physics/Solve/HostPose.cs`); loose boulders and other vehicles `ApplyLinearImpulse`, `ApplyAngularImpulse` (about the body's centre), `Awake` | typed-call, behaviour | `decomp/KSA/PoseIntegratorCallbacks.cs`, `Disturbances.cs`, `PhysicsBubble.cs` (`FullPhysicsConstrainedStep` computes the disturbances once per step), `decomp/BepuPhysics/PoseIntegrator.cs` | compile; silent: forces counted twice or lost (rovers creep or sink, `stand` drift and loads) | high |
+| `Physics/RoverInstance.Solve.cs` | the rig on the main thread: `VehicleProperties.TotalMass`, `TotalMassPropsAsmb.Props.Inertia` (Bepu `Symmetric3x3`, vehicle axes about the centre of mass), `TotalMassInv`, `TotalMassPropsInvAsmb`, `CenterOfMassAsmb`; `Vehicle.Parent` as `Celestial`, `IParentBody.Mu`, `MeanRadius`, `Id`, `GetAtmosphereReference()` (soil: `Soils.ForBody`) | typed-call | `decomp/KSA/VehicleProperties.cs`, `OffsetMassProperties.cs`, `Celestial.cs`, `IParentBody.cs` | compile; wrong axes show as a rover turning on its own | medium |
 | `RoverPatches.cs` | `Universe.ApplyVehicleSolvers()` postfix at `Priority.First` (registry refresh, main thread, no worker running) | harmony-postfix | `decomp/KSA/Universe.cs`, `Program.cs` (`PrepareFrame`) | patch-install | medium |
 | `Physics/ProbeMarkers.cs`, `RoverPatches.cs` | private `Program.PrepareImGui(double)` postfix, installed apart (after `GizmosRenderer.ResetInstances`); `Program.GizmosRenderer.DrawSphere`, `Program.MainViewport.GetCamera()`, `Camera.GetPositionEgo`, `Celestial.GetCcf2Cce` | harmony-postfix, typed-call | `decomp/KSA/Program.cs` (`OnFrame`), `GizmosRenderer.cs` | patch-install; markers vanish (test aid only) | low |
 | `Physics/GameAccess.cs` | internal static `ConstraintSim.ShapesVersion` by reflection (hull vertex cache key) | reflection | `decomp/KSA/ConstraintSim.cs` | silent: hulls copied every step, logged at start | low |
@@ -83,6 +96,7 @@ goes in apart and may fail alone (`rover.state` faults). Nothing here changes th
 | `Physics/CelestialRadius.cs` | `Celestial.GetTerrainHeightFromDirCcf(double3, accurate)` + `MeanRadius` (the function the terrain mesh and the 2 m contact grid are built from) | typed-call | `decomp/KSA/Celestial.cs`, `CelestialTerrain.cs`, `TerrainPatch.cs` | compile; silent if the contact ground stops following it (`rover.probe` compare) | high |
 | `Physics/ObstacleGather.cs` | `Simulation.BroadPhase` (`StaticTree`/`ActiveTree.GetOverlaps`, leaves; sleeping bodies in the static tree; active leaves already grown by their own velocity), `ConstraintSim.ReadOnlyShapes`, `ConstraintSim.BufferPool`, `IsTerrainStatic`, `ClutterStatics` (`IsClutterStatic`, `TryGetClutterBody`), `Simulation.Statics[...]`, `Bodies[...]` (`Velocity`, `LocalInertia`, `Kinematic`), other vehicles' `BepuHandles.StaticObjectCollider` (each vehicle's own copy of the pad: skipped), Bepu `Compound`/`BigCompound.FindLocalOverlaps`, `ConvexHull` faces | typed-call | `decomp/KSA/ConstraintSim.cs`, `BubbleClutterStatics.cs`, `decomp/BepuPhysics/` | compile; the pad counted twice or boulders missed (`probe` scenario) | high |
 | `Build/PartScan.cs` | `Vehicle.Parts.Parts`, `Part.TreeParent`, `Template.Id`, `InstanceId`, `PositionVehicleAsmb`, `Asmb2VehicleAsmb`, `Connections` / `Part.Connector.Id` | typed-call | `decomp/KSA/Part.cs`, `PartTree.cs` | compile; rovers not found (`rover.state`) | medium |
+| `AgentCommands.Drive.cs` (harness only) | `Vehicle.TakeOffRails()`, `Vehicle.Situation`, `Vehicle.GetBody2Cci()`, `Universe.GetElapsedSeconds()`, `new PartFailureEvent { FailedParts, DestroyWholeVehicle = false }.Apply(vehicle)` (breaks a wheel off; refused while `vehicle.protect` is on) | typed-call | `decomp/KSA/Vehicle.cs`, `PartFailureEvent.cs` | compile | low |
 | `AgentCommands.cs` (harness only) | `Simulation.RayCast` against the vehicle's terrain static, `BubbleClutterStatics.GatherNearestInstances` (with and without a simulation), `ShapeBatch.ComputeBounds`, `Compound.GetWorldPose`, `Program.ControlledVehicle`, `Vehicle.Parent`, `Vehicle.Orbit.StateVectors.PositionCci`, `Vehicle.IsControllable`, `Vehicle.Situation`, `Celestial.GetCci2Ccf()`; the probe scenario's boulders need `simulation.groundClutterCollisions` (`GameSettings`, `PhysicsBubble.SyncGroundClutterStatics`) | typed-call | `decomp/KSA/BubbleClutterStatics.cs` | compile | low |
 
 ## Parts (XML)
@@ -118,6 +132,8 @@ root part, connector, editor category, thumbnail, part XML. Files: `Universe.cs`
   Moon and Mars, the pad counted once beside another craft, a Moon boulder in the obstacle list piece by piece at the
   game's place and size (needs `simulation.groundClutterCollisions`, set in `mods/pre-game/ksa-agent.json`), and no rover
   step from the physics hook with eleven rovers in orbit. Its four pictures: markers on the visible ground.
+* `stand`, `roll`, `boulder`: rovers stand still with even loads, roll 50 m, climb a boulder, lose a wheel while rolling;
+  no step left to the game (`fallbacks` 0) and the solver's step within 120 microseconds for the Surveyor stand-in.
 * Shot list `parts`: look at the 14 pictures; every part on its mount.
 * Editor (by hand, `mods/pre-game/docs/game-tests.md`, "In the editor"): all 25 icons in Rovers; parts of every family
   attach to a stock tank, panel and strut and to our chassis.

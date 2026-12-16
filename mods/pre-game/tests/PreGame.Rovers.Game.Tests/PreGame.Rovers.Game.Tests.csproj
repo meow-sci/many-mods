@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Headless checks of the game-free parts of the rovers adapter (the height cache, the nearest-obstacle ranking).
+  <!-- Headless checks of the game-free parts of the rovers adapter (the height cache, the nearest-obstacle ranking, the hand-over arithmetic, test drives).
        Their sources are compiled in here as links, so no game assembly is needed.
        Run: dotnet run (Release) with this project, optionally followed by part of a check name -->
   <PropertyGroup>
@@ -14,6 +14,8 @@
     <Compile Include="../../rovers/game/Physics/NearestList.cs" Link="Adapter/NearestList.cs" />
     <Compile Include="../../rovers/game/Physics/GroundMaps.cs" Link="Adapter/GroundMaps.cs" />
     <Compile Include="../../rovers/game/Physics/SweptBox.cs" Link="Adapter/SweptBox.cs" />
+    <Compile Include="../../rovers/game/Physics/HandOver.cs" Link="Adapter/HandOver.cs" />
+    <Compile Include="../../rovers/game/DriveScript.cs" Link="Adapter/DriveScript.cs" />
     <ProjectReference Include="../../rovers/physics/PreGame.Rovers.Physics.csproj" />
   </ItemGroup>
 </Project>
