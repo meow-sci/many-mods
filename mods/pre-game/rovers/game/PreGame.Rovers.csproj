@@ -9,10 +9,14 @@
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- Hooks into the physics step and the frame (docs/rovers/integration.md, "Hooks"). -->
+    <UseHarmony>true</UseHarmony>
   </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="../physics/PreGame.Rovers.Physics.csproj" />
-    <HostAssembly Include="KSA" />
+    <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Numerics" />
   </ItemGroup>
 </Project>

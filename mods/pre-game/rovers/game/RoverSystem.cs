@@ -1,14 +1,23 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using HarmonyLib;
 using MeowSci.PreGame.Contracts;
 
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
-/// The rovers system (docs/systems/rovers.md). For now it only starts and stops; hooks, the rover service and its
-/// clock holds join it in later steps, all undone by <see cref="Stop"/>.
+/// The rovers system (docs/systems/rovers.md). Starts by reading the rover part list and putting its hooks into the
+/// game: rovers are found in every vehicle's part tree, and in each physics step their wheels read the ground and the
+/// obstacles around them. The solver, the rover service and its clock holds join in later steps, all undone by
+/// <see cref="Stop"/>.
 /// </summary>
 public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, Action<string> log) : ISystem
 {
+    private const string HarmonyId = "MeowSci.PreGame.Rovers";
+
+    private Harmony? _harmony;
+
     public string Id => "rovers";
 
     public string Title => "Rovers";
@@ -17,19 +26,58 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
 
     public string? Problem { get; private set; }
 
-    // Kept for the hooks and the service to come; nothing is offered or held yet.
+    // Kept for the service to come; nothing is offered or held yet.
     internal IContractRegistry Contracts => contracts;
 
     internal IClockPace Clock => clock;
 
+    /// <summary>The running system's registry, for the harness commands; null while stopped.</summary>
+    internal static RoverRegistry? Registry { get; private set; }
+
+    /// <summary>Why the part list is incomplete (each file that failed), empty when all is well.</summary>
+    internal static IReadOnlyList<string> PartProblems { get; private set; } = [];
+
     public void Start()
     {
         Problem = null;
+        var problems = new List<string>();
+        string folder = Path.Combine(Path.GetDirectoryName(typeof(RoverSystem).Assembly.Location) ?? ".", "RoverParts");
+        RoverPartList parts = RoverPartList.Load(folder, problems);
+        PartProblems = problems;
+        if (parts.Count == 0)
+        {
+            Problem = "Rover parts not found: " + string.Join("; ", problems);
+            throw new InvalidOperationException(Problem);
+        }
+        GameAccess.Resolve();
+        var registry = new RoverRegistry(parts);
+        _harmony = new Harmony(HarmonyId);
+        try
+        {
+            RoverPatches.Apply(_harmony, registry, log);
+        }
+        catch (Exception ex)
+        {
+            _harmony = null;
+            Problem = "Rovers could not hook into the game: " + ex.Message;
+            throw;
+        }
+        SimulateHook.Reset();
+        Registry = registry;
+        foreach (string problem in problems) log("rovers: " + problem);
+        if (GameAccess.Problem != null) log("rovers: " + GameAccess.Problem);
         State = SystemState.Running;
     }
 
     public void Stop()
     {
+        if (_harmony != null)
+        {
+            RoverPatches.Remove(_harmony);
+            _harmony = null;
+        }
+        Registry?.Clear();
+        Registry = null;
         // A failed start will stay Unavailable so the player sees why; only a running system goes back to Stopped.
         if (State == SystemState.Running)
         {
