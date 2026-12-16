@@ -953,6 +953,8 @@ with apiece('Floodlights', 'Galvanised') as s:
         U.ladder(s, (x - f[0] * .45, y - f[1] * .45, zb + .5), (x - f[0] * .45, y - f[1] * .45, 30.4), (-f[0], -f[1]), rung=.4)
         M.collider_cylinder((x, y, zb), (x, y, 30.0), .45)
         M.light('spot', (x + f[0], y + f[1], 31.5), dir=(-x, -y, -24), range=170, outer=42, inner=26, intensity=22000, when='night')
+        M.light('spot', (x + f[0], y + f[1], 32.6), dir=(TCX - x, TCY - y, 18), range=220, outer=22, inner=12, intensity=18000,   # the tower, seen across the field
+                color=(1, .95, .88), when='night')
 
 # Perimeter lamps round the foot of the banks.
 with apiece('Lamps', 'DarkSteel', distance=MID) as s:

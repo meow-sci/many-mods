@@ -6977,14 +6977,14 @@
     -0.5503229883721725
    ],
    "range": 20,
-   "outer": 60,
-   "inner": 40,
+   "outer": 80,
+   "inner": 50,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 2200,
+   "intensity": 1500,
    "when": "indoor"
   },
   {
@@ -7000,14 +7000,14 @@
     -0.6951338604503305
    ],
    "range": 20,
-   "outer": 60,
-   "inner": 40,
+   "outer": 80,
+   "inner": 50,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 2200,
+   "intensity": 1500,
    "when": "indoor"
   },
   {
@@ -7023,14 +7023,14 @@
     -0.7914626339240829
    ],
    "range": 20,
-   "outer": 60,
-   "inner": 40,
+   "outer": 80,
+   "inner": 50,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 2200,
+   "intensity": 1500,
    "when": "indoor"
   },
   {
@@ -7053,7 +7053,7 @@
     0.93,
     1.0
    ],
-   "intensity": 650,
+   "intensity": 400,
    "when": "indoor"
   },
   {
@@ -7076,7 +7076,7 @@
     0.93,
     1.0
    ],
-   "intensity": 650,
+   "intensity": 400,
    "when": "indoor"
   },
   {
@@ -7099,7 +7099,7 @@
     0.93,
     1.0
    ],
-   "intensity": 650,
+   "intensity": 400,
    "when": "indoor"
   },
   {
@@ -7122,7 +7122,7 @@
     0.93,
     1.0
    ],
-   "intensity": 900,
+   "intensity": 650,
    "when": "indoor"
   },
   {
@@ -7145,7 +7145,7 @@
     0.93,
     1.0
    ],
-   "intensity": 900,
+   "intensity": 650,
    "when": "indoor"
   },
   {
@@ -7168,7 +7168,7 @@
     0.93,
     1.0
    ],
-   "intensity": 900,
+   "intensity": 650,
    "when": "indoor"
   },
   {

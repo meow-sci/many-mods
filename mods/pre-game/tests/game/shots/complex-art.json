@@ -270,27 +270,6 @@
    ]
   },
   {
-   "name": "day-asphalt-close",
-   "calls": [
-    {
-     "call": "complex.camera",
-     "params": {
-      "fov": 60,
-      "pos": [
-       48,
-       -296,
-       1.6
-      ],
-      "at": [
-       48,
-       -286,
-       0
-      ]
-     }
-    }
-   ]
-  },
-  {
    "name": "sun-17.6",
    "picture": false,
    "calls": [
