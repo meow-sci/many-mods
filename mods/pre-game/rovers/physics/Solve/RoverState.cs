@@ -5,8 +5,11 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// <summary>Grip of one wheel on one rock contact: the tangential force it holds, kept like the soil's shear.</summary>
 public struct GripState
 {
-    /// <summary>The obstacle's id and the contact's place among that obstacle's hits on the wheel (0 or 1).</summary>
-    public int Id, Order;
+    /// <summary>The obstacle's id.</summary>
+    public int Id;
+
+    /// <summary>Where the contact was, in the obstacle's own axes about its position, m: the next step's nearest contact takes it on.</summary>
+    public Vector3 LocalPoint;
 
     /// <summary>Tangential force the rock holds against the wheel's slip, N, in the solver's frame.</summary>
     public Vector3 Held;

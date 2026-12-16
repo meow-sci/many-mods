@@ -843,6 +843,9 @@ public sealed class RoverSolver
         Span<GripState> before = stackalloc GripState[RoverState.GripSlots];
         grips.CopyTo(before);
         grips.Clear();
+        Span<int> previousOf = stackalloc int[MaxHits], nextOf = stackalloc int[RoverState.GripSlots];
+        Span<float> claimedDepth = stackalloc float[RoverState.GripSlots];
+        MatchGrips(obstacles, hits.Slice(0, count), before, previousOf, nextOf, claimedDepth);
         float total = 0;
         for (int k = 0; k < count; k++)
         {
@@ -851,13 +854,8 @@ public sealed class RoverSolver
             ref ConvexShape shape = ref obstacles[hit.Obstacle];
             // Hits of one surface split one depth: the force law takes the whole and each its share.
             float whole = 0;
-            int order = 0;
             for (int e = 0; e < count; e++)
-            {
-                if (Vector3.Dot(hits[e].Normal, hit.Normal) < 0.9998f) continue;
-                whole += hits[e].Depth;
-                if (e < k && hits[e].Obstacle == hit.Obstacle) order++;
-            }
+                if (Vector3.Dot(hits[e].Normal, hit.Normal) >= 0.9998f) whole += hits[e].Depth;
             if (!(hit.Depth > 0) || !(whole > 0)) continue;
             float share = hit.Depth / whole;
             float spring = RockForce(spec, whole, out float slope);
@@ -891,16 +889,20 @@ public sealed class RoverSolver
             float mu = spec.RockGrip * (shape.Grip > 0 ? shape.Grip : 1);
             float limit = mu * normalForce;
             float stiffness = limit / GripTravel;
-            Vector2 held = default;
+            // What the previous contacts held passes to the contacts that follow them: a contact that became two shares
+            // it by load, two that became one add up. Scaled by the stiffness it came from, so a weakening grip lets go
+            // with it and no split or merge stores more energy than came in.
+            Vector3 kept = default;
+            float keptStiffness = 0;
             for (int s = 0; s < before.Length; s++)
             {
-                if (!before[s].Used || before[s].Id != shape.Id || before[s].Order != order) continue;
-                Vector3 kept = before[s].Held;
-                held = new Vector2(Vector3.Dot(kept, t1), Vector3.Dot(kept, t2));
-                // A grip that weakens lets go of what it held with it, so its stored energy never grows.
-                if (stiffness < before[s].Stiffness && before[s].Stiffness > 0) held *= stiffness / before[s].Stiffness;
-                break;
+                float part = previousOf[k] == s ? hit.Depth / claimedDepth[s] : claimedDepth[s] == 0 && nextOf[s] == k ? 1 : 0;
+                if (!(part > 0)) continue;
+                kept += part * before[s].Held;
+                keptStiffness += part * before[s].Stiffness;
             }
+            Vector2 held = new(Vector3.Dot(kept, t1), Vector3.Dot(kept, t2));
+            if (stiffness < keptStiffness) held *= stiffness / keptStiffness;
             Vector2 trial = held + stiffness * h * slip;
             float rate = stiffness * h;
             float size = trial.Length();
@@ -911,7 +913,11 @@ public sealed class RoverSolver
                 rate = speed > 1e-4f ? MathF.Min(rate, limit / speed) : rate;
             }
             held = trial;
-            grips[k] = new GripState { Id = shape.Id, Order = order, Held = held.X * t1 + held.Y * t2, Stiffness = stiffness, Used = true };
+            grips[k] = new GripState
+            {
+                Id = shape.Id, LocalPoint = Vector3.Transform(point - shape.Position, Quaternion.Conjugate(shape.Orientation)),
+                Held = held.X * t1 + held.Y * t2, Stiffness = stiffness, Used = true,
+            };
 
             row = WheelRow(i, point, t1, default);
             Push(row, -held.X);
@@ -930,6 +936,47 @@ public sealed class RoverSolver
             total += normalForce;
         }
         return total;
+    }
+
+    /// <summary>
+    /// Pairs this step's contacts with the last step's on the same shape, by the nearest point in the shape's own axes,
+    /// so a contact that slides along a rock, splits or merges keeps its grip. Each contact takes on its nearest
+    /// previous one (<paramref name="previousOf"/>; several share it by depth); a previous contact none took on goes
+    /// whole to its nearest new one (<paramref name="nextOf"/>).
+    /// </summary>
+    internal static void MatchGrips(ObstacleSet obstacles, ReadOnlySpan<WheelHit> hits, ReadOnlySpan<GripState> before,
+        Span<int> previousOf, Span<int> nextOf, Span<float> claimedDepth)
+    {
+        nextOf.Fill(-1);
+        claimedDepth.Clear();
+        for (int k = 0; k < hits.Length; k++)
+        {
+            previousOf[k] = -1;
+            ref ConvexShape shape = ref obstacles[hits[k].Obstacle];
+            if (!(hits[k].Depth > 0)) continue;
+            Vector3 local = Vector3.Transform(hits[k].Point - shape.Position, Quaternion.Conjugate(shape.Orientation));
+            float nearest = float.MaxValue;
+            for (int s = 0; s < before.Length; s++)
+            {
+                if (!before[s].Used || before[s].Id != shape.Id) continue;
+                float distance = Vector3.DistanceSquared(local, before[s].LocalPoint);
+                if (distance < nearest) { nearest = distance; previousOf[k] = s; }
+            }
+            if (previousOf[k] >= 0) claimedDepth[previousOf[k]] += hits[k].Depth;
+        }
+        for (int s = 0; s < before.Length; s++)
+        {
+            if (!before[s].Used || claimedDepth[s] > 0) continue;
+            float nearest = float.MaxValue;
+            for (int k = 0; k < hits.Length; k++)
+            {
+                ref ConvexShape shape = ref obstacles[hits[k].Obstacle];
+                if (shape.Id != before[s].Id || !(hits[k].Depth > 0)) continue;
+                Vector3 local = Vector3.Transform(hits[k].Point - shape.Position, Quaternion.Conjugate(shape.Orientation));
+                float distance = Vector3.DistanceSquared(local, before[s].LocalPoint);
+                if (distance < nearest) { nearest = distance; nextOf[s] = k; }
+            }
+        }
     }
 
     /// <summary>Work stored pressing the tread into rock by <paramref name="depth"/>: the integral of <see cref="RockForce"/>.</summary>

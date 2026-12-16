@@ -25,6 +25,7 @@ internal static class SolverTests
         ("Zero_gravity_stays_finite", Zero_gravity_stays_finite),
         ("Every_rover_drives_and_lands_on_every_soil", Every_rover_drives_and_lands_on_every_soil),
         ("Absurd_mass_and_long_steps_stay_sane", Absurd_mass_and_long_steps_stay_sane),
+        ("Grip_follows_the_nearest_contact", Grip_follows_the_nearest_contact),
         ("Failed_step_restores_everything", Failed_step_restores_everything),
         ("Tread_torque_is_the_work_of_turning", Tread_torque_is_the_work_of_turning),
         ("Energy_never_rises_on_a_coasting_rover", Energy_never_rises_on_a_coasting_rover),
@@ -415,6 +416,50 @@ internal static class SolverTests
             Check.Below($"{mass} kg at 1/{1 / dt:F0} s: turn rate (rad/s)", spin, 20);
             Check.Below($"{mass} kg at 1/{1 / dt:F0} s: failed steps", run.Failures, steps / 100 + 1);
         }
+    }
+
+    /// <summary>
+    /// Grip memory goes by place on the shape, not by the order of hits: swapped hits keep their own grip, a contact
+    /// that becomes two shares its grip by depth, two that become one hand it all on, and another shape's grip never
+    /// passes over. The shape is turned, so the match is in its own axes.
+    /// </summary>
+    private static void Grip_follows_the_nearest_contact()
+    {
+        var obstacles = new ObstacleSet();
+        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitX, 0.7f);
+        obstacles.TryAdd(new ConvexShape { Kind = ShapeKind.Box, HalfSize = Vector3.One, Position = new Vector3(0, 0, 2), Orientation = turn, Id = 7 });
+        obstacles.TryAdd(new ConvexShape { Kind = ShapeKind.Box, HalfSize = Vector3.One, Position = new Vector3(0, 0, -2), Orientation = Quaternion.Identity, Id = 8 });
+        Vector3 OnFirst(float y) => new Vector3(0, 0, 2) + Vector3.Transform(new Vector3(1, y, 0), turn);
+        GripState Held(int id, Vector3 local, float force) => new() { Id = id, LocalPoint = local, Held = new Vector3(0, 0, force), Stiffness = 1000, Used = true };
+        WheelHit Hit(Vector3 point, float depth, int obstacle = 0) => new() { Obstacle = obstacle, Point = point, Depth = depth, Normal = Vector3.UnitX };
+        Span<int> previousOf = stackalloc int[RoverState.GripSlots], nextOf = stackalloc int[RoverState.GripSlots];
+        Span<float> claimed = stackalloc float[RoverState.GripSlots];
+
+        // Two contacts listed in the other order than last time keep their own grip.
+        var before = new GripState[RoverState.GripSlots];
+        before[0] = Held(7, new Vector3(1, -0.3f, 0), 10);
+        before[1] = Held(7, new Vector3(1, 0.3f, 0), 20);
+        RoverSolver.MatchGrips(obstacles, [Hit(OnFirst(0.29f), 0.01f), Hit(OnFirst(-0.31f), 0.01f)], before, previousOf, nextOf, claimed);
+        Check.True(previousOf[0] == 1 && previousOf[1] == 0, "swapped hits keep their own grip");
+
+        // One contact becomes two: both take it on, shared by depth.
+        Array.Clear(before);
+        before[0] = Held(7, new Vector3(1, 0, 0), 10);
+        RoverSolver.MatchGrips(obstacles, [Hit(OnFirst(-0.2f), 0.01f), Hit(OnFirst(0.2f), 0.03f)], before, previousOf, nextOf, claimed);
+        Check.True(previousOf[0] == 0 && previousOf[1] == 0, "a split contact's halves both take it on");
+        Check.Below("shares by depth add to one (off by)", MathF.Abs(0.01f / claimed[0] + 0.03f / claimed[0] - 1), 1e-6);
+
+        // Two become one: the nearer is taken on, the other passes to it whole.
+        before[1] = Held(7, new Vector3(1, 0.5f, 0), 20);
+        before[0] = Held(7, new Vector3(1, -0.5f, 0), 10);
+        RoverSolver.MatchGrips(obstacles, [Hit(OnFirst(0.1f), 0.02f)], before, previousOf, nextOf, claimed);
+        Check.True(previousOf[0] == 1 && nextOf[0] == 0 && claimed[0] == 0, "merged contacts both pass on");
+
+        // Another shape's grip never passes over, however near.
+        Array.Clear(before);
+        before[0] = Held(8, new Vector3(1, 0, 0), 10);
+        RoverSolver.MatchGrips(obstacles, [Hit(OnFirst(0), 0.02f)], before, previousOf, nextOf, claimed);
+        Check.True(previousOf[0] == -1 && nextOf[0] == -1, "no grip from another shape");
     }
 
     /// <summary>A step given NaN is undone whole: the state after equals the state before, the tread's included.</summary>

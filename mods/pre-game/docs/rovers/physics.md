@@ -294,8 +294,11 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
   A shape the tread already touches at the start counts only when the inner cylinder would reach it, one the inner
   cylinder already overlaps not at all: contact forces push those apart.
 * Normal force: `k = WheelDef.RadialStiffness`, damping ratio 0.25 against the wheel's mass, never pulling.
-* Grip: the same kind of shear state as soil, one per contact (matched between substeps by obstacle id), stiffness
-  `N * mu / 0.004 m`, limit `mu * N`, `mu = WheelDef.RockGrip` (0.55 to 0.8, grousers catching edges included).
+* Grip: the same kind of shear state as soil, one per contact, stiffness `N * mu / 0.004 m`, limit `mu * N`,
+  `mu = WheelDef.RockGrip` (0.55 to 0.8, grousers catching edges included). Each contact takes on the held force of the
+  nearest contact on the same shape in the last substep, measured in the shape's own axes, so the order of hits does not
+  matter. A contact that becomes two shares it by depth; one that no new contact chose goes whole to its nearest. The
+  sum is scaled by `min(1, k_new / k_from)`, which never stores more energy than came in (split, merge or weaker grip).
 * **Floors, roads, ramps and pads are driving ground like any other**, with or without terrain somewhere below. A wheel standing flat on a
   face touches along a line, so one closest point is not enough: it would jump from one end of the tread to the other. When the axle lies
   within 10 degrees of the face, the contact is split into two, near both ends of the width and only where the shape really is, and they share
