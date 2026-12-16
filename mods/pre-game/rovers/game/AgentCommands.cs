@@ -267,6 +267,13 @@ internal static partial class AgentCommands
         return result.ToJsonString();
     }
 
+    [AgentCommand("rover.hudReset", Summary = "Puts the drive HUD back in its default place and saves it, as the Mods menu entry does.")]
+    internal static string HudReset()
+    {
+        RoverHud.ResetPlace();
+        return new JsonObject { ["settings"] = RoverHud.SettingsPath, ["place"] = new JsonArray(HudPlace.DefaultX, HudPlace.DefaultY) }.ToJsonString();
+    }
+
     [AgentCommand("rover.findBoulder",
         Summary = "The game's boulders (clutter with collision) loaded around a vehicle, nearest first, with their size and latitude and "
             + "longitude, and a spot beside the nearest one of at least minSize to land a test craft on (for vehicle.land).",
@@ -703,6 +710,45 @@ internal static partial class AgentCommands
         rover.GroundMicrosMax = 0;
     }
 
+    /// <summary>Driving: power switch, set speed, keys, parking, the clock, the motors' draw, the looks and the HUD (Task 8 and 9).</summary>
+    private static void AddDriveState(JsonObject result, RoverInstance rover)
+    {
+        DrivePower? power = RoverControl.PowerOfRover(rover);
+        RoverControl.Controlled? current = RoverControl.Current;
+        result["drive"] = new JsonObject
+        {
+            ["powerOn"] = rover.PowerOn,
+            ["driven"] = rover.Driven,
+            ["controlled"] = current?.Rover == rover,
+            ["inAir"] = current?.Rover == rover && current.InAir,
+            ["setSpeed"] = Round(rover.Keys.SetSpeed, 3),
+            ["topSpeed"] = Round(rover.TopSpeed, 3),
+            ["steer"] = Round(rover.Keys.Steer, 3),
+            ["keys"] = current?.Rover == rover ? KeyHooks.Held.ToString() : null,
+            ["park"] = rover.Latest?.Park.ToString(),
+            ["parkedSteps"] = rover.ParkedSteps,
+            ["stillFor"] = Round(rover.Parking.StillFor, 3),
+            ["parkSeen"] = new JsonArray(Round(rover.ParkSpeed, 4), Round(rover.ParkTurn, 4), rover.ParkTouching),
+            ["onRails"] = rover.Vehicle.Situation.IsOnRails(),
+            ["situation"] = rover.Vehicle.Situation.ToString(),
+            ["pace"] = double.IsFinite(RoverControl.Pace) ? RoverControl.Pace : null,
+            ["simSpeed"] = Universe.SimulationSpeed,
+            ["powerOut"] = power?.Out,
+            ["watts"] = power == null ? null : Round(power.Watts, 1),
+            ["charge"] = power == null || !float.IsFinite(power.Charge) ? null : Round(power.Charge, 5),
+            ["consumers"] = power?.Consumers,
+            ["controlFaults"] = RoverControl.Faults,
+            ["lastControlFault"] = RoverControl.LastFault,
+            ["posedFrames"] = Poser.Frames,
+            ["posedSubParts"] = Poser.LastWritten,
+            ["posedItems"] = rover.Looks?.Items.Length,
+            ["hudDrawn"] = RoverHud.Drawn,
+            ["hudSize"] = new JsonArray(Round(RoverHud.LastSize.X, 1), Round(RoverHud.LastSize.Y, 1)),
+            ["hudPlace"] = float.IsFinite(RoverHud.PlaceX) ? new JsonArray(Round(RoverHud.PlaceX, 4), Round(RoverHud.PlaceY, 4)) : null,
+            ["hudBar"] = float.IsFinite(RoverHud.BarTop) ? new JsonArray(Round(RoverHud.BarX, 1), Round(RoverHud.BarTop, 1), Round(RoverHud.BarBottom, 1)) : null,
+        };
+    }
+
     /// <summary>The rig, the solver's last step and its counters.</summary>
     private static void AddSolverState(JsonObject result, RoverInstance rover)
     {
@@ -730,6 +776,7 @@ internal static partial class AgentCommands
         result["stepMicros"] = Round(rover.StepMicros, 2);
         result["stepMicrosMean"] = rover.Solved > 0 ? Round(rover.StepMicrosSum / rover.Solved, 2) : null;
         result["stepMicrosMax"] = Round(rover.StepMicrosMax, 2);
+        AddDriveState(result, rover);
         RoverSnapshot? snap = rover.Latest;
         if (snap == null) return;
         Loads(snap, out double spread, out double sinkMin, out double sinkMax, out double slip, out JsonArray loads);

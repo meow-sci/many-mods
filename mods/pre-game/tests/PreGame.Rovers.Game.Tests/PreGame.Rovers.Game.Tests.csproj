@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Headless checks of the game-free parts of the rovers adapter (the height cache, the nearest-obstacle ranking, the hand-over arithmetic, test drives).
+  <!-- Headless checks of the game-free parts of the rovers adapter (the height cache, the nearest-obstacle ranking, the hand-over arithmetic, test drives, keys, parking, power, the HUD's bar, posing; the lab's ready-made rovers).
        Their sources are compiled in here as links, so no game assembly is needed.
        Run: dotnet run (Release) with this project, optionally followed by part of a check name -->
   <PropertyGroup>
@@ -16,6 +16,14 @@
     <Compile Include="../../rovers/game/Physics/SweptBox.cs" Link="Adapter/SweptBox.cs" />
     <Compile Include="../../rovers/game/Physics/HandOver.cs" Link="Adapter/HandOver.cs" />
     <Compile Include="../../rovers/game/DriveScript.cs" Link="Adapter/DriveScript.cs" />
+    <Compile Include="../../rovers/game/Control/DriveKeys.cs" Link="Adapter/DriveKeys.cs" />
+    <Compile Include="../../rovers/game/Control/Parking.cs" Link="Adapter/Parking.cs" />
+    <Compile Include="../../rovers/game/Control/PowerSplit.cs" Link="Adapter/PowerSplit.cs" />
+    <Compile Include="../../rovers/game/Ui/SpeedBar.cs" Link="Adapter/SpeedBar.cs" />
+    <Compile Include="../../rovers/game/Ui/HudText.cs" Link="Adapter/HudText.cs" />
+    <Compile Include="../../rovers/game/Ui/HudPlace.cs" Link="Adapter/HudPlace.cs" />
+    <Compile Include="../../rovers/game/Looks/PosePlan.cs" Link="Adapter/PosePlan.cs" />
+    <Compile Include="../../rovers/lab/ReadyMade.cs" Link="Lab/ReadyMade.cs" />
     <ProjectReference Include="../../rovers/physics/PreGame.Rovers.Physics.csproj" />
   </ItemGroup>
 </Project>

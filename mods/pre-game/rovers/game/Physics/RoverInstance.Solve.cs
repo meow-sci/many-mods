@@ -22,7 +22,10 @@ internal sealed partial class RoverInstance
         public readonly RigLayout Layout = layout;
         public readonly RoverSolver Solver = solver;
         public readonly StepReport Report = new(rig);
-        public readonly RoverSnapshot[] Snapshots = [new(rig.WheelCount), new(rig.WheelCount)];
+        public readonly RoverSnapshot[] Snapshots = [new(rig.WheelCount, rig.CoordCount), new(rig.WheelCount, rig.CoordCount)];
+        public readonly RigPose Pose = new(rig);
+        public PosePlan? Looks;
+        public readonly float TopSpeed = SetSpeed.Top(rig);
         public readonly Vector3 CentreOfMass = centreOfMass;
         public readonly Celestial? Body = body;
         public readonly string[] Warnings = warnings;
@@ -41,6 +44,42 @@ internal sealed partial class RoverInstance
 
     // Left for the postfix of the same step.
     private bool _solvedThisStep, _touchingThisStep;
+    private float _speed, _angularSpeed, _stepDt;
+    private int _touching;
+
+    /// <summary>Main thread writes, the worker reads: the rover's main switch, and whether anyone drives it (keys, a set speed, a test).</summary>
+    public volatile bool PowerOn = true, Driven;
+
+    /// <summary>Parking state machine, stepped by the worker after each solved step.</summary>
+    public Parking Parking { get; } = new();
+
+    /// <summary>The rover's own driving state from keys and HUD (main thread).</summary>
+    public DriveKeys Keys { get; } = new();
+
+    /// <summary>The last step's speed and turn rate as parking saw them (diagnostics).</summary>
+    public float ParkSpeed => _speed;
+    public float ParkTurn => _angularSpeed;
+    public int ParkTouching => _touching;
+
+    /// <summary>Steps at which parking put the rover to rest (diagnostics).</summary>
+    public long ParkedSteps;
+
+    /// <summary>Top set speed of the rig, m/s (0 without one).</summary>
+    public float TopSpeed => _rigged?.TopSpeed ?? 0;
+
+    /// <summary>The rig's pose and the plan of what to move, for the looks (main thread).</summary>
+    public RigPose? Pose => _rigged?.Pose;
+    public PosePlan? Looks
+    {
+        get => _rigged?.Looks;
+        set { if (_rigged != null) _rigged.Looks = value; }
+    }
+
+    /// <summary>The snapshot step last drawn, and the parts signature its plan was made for (main thread).</summary>
+    public long PosedStep = -1, LooksFor = long.MinValue;
+
+    /// <summary>The centre of mass the rig was built about (vehicle frame).</summary>
+    public Vector3 RigCentreOfMass => _rigged?.CentreOfMass ?? default;
     private readonly int[] _hitStatic = new int[ObstacleSet.MaxObstacles];
     private readonly float[] _hitEnergy = new float[ObstacleSet.MaxObstacles];
     private readonly Vector3[] _hitOffset = new Vector3[ObstacleSet.MaxObstacles], _hitSeparation = new Vector3[ObstacleSet.MaxObstacles];
@@ -73,12 +112,39 @@ internal sealed partial class RoverInstance
     /// <summary>The wheels touched something in the last solved step and the game's own contact did not carry the chassis.</summary>
     public bool ChassisTouchedLastStep { get; private set; }
 
-    /// <summary>Drives with <paramref name="command"/> until <paramref name="until"/> (universe seconds), then parks. Main thread.</summary>
-    public void Submit(in DriveCommand command, double until = double.PositiveInfinity)
+    private bool _scripted;
+
+    /// <summary>
+    /// Drives with <paramref name="command"/> until <paramref name="until"/> (universe seconds), then parks. Main thread.
+    /// A test's command (<paramref name="scripted"/>) keeps the keys off this rover until it ends or <see cref="EndScript"/>.
+    /// </summary>
+    public void Submit(in DriveCommand command, double until = double.PositiveInfinity, bool scripted = true)
     {
         _command = command;
         _commandEnds = until;
+        _scripted = scripted;
     }
+
+    /// <summary>A test's drive is over: the keys (and parking) take the rover back.</summary>
+    public void EndScript()
+    {
+        _scripted = false;
+        _command = Parked;
+    }
+
+    /// <summary>Whether a test drives the rover at <paramref name="time"/>.</summary>
+    public bool IsScripted(double time) => _scripted && time < _commandEnds;
+
+    /// <summary>Whether a test's command asks the rover to move (anything but brakes held).</summary>
+    public bool ScriptDrives(double time)
+    {
+        DriveCommand c = CommandAt(time);
+        return c.Throttle != 0 || c.Steer != 0 || c.Spin != 0 || c.Crab != 0 || (c.HasTargetSpeed && c.TargetSpeed != 0);
+    }
+
+    /// <summary>The last snapshot step the main thread saw, and when (real seconds): a rover stepped lately is in use.</summary>
+    public long SeenStep;
+    public double SeenStepReal = double.NegativeInfinity;
 
     /// <summary>The command the worker uses at universe time <paramref name="time"/>.</summary>
     public DriveCommand CommandAt(double time) => time < _commandEnds ? _command : Parked;
@@ -242,6 +308,12 @@ internal sealed partial class RoverInstance
         snapshot.Solved = true;
         snapshot.Velocity = report.Velocity;
         snapshot.ForwardSpeed = Vector3.Dot(report.Velocity, Vector3.Transform(Vector3.UnitZ, orientation));
+        snapshot.AngularSpeed = report.AngularVelocity.Length();
+        snapshot.CopyPose(solver.State);
+        _speed = report.Velocity.Length();
+        _angularSpeed = snapshot.AngularSpeed;
+        _touching = report.WheelsTouching;
+        _stepDt = dt;
         Solved++;
         _solvedThisStep = true;
         _touchingThisStep = report.WheelsTouching > 0;
@@ -307,6 +379,14 @@ internal sealed partial class RoverInstance
         if (!_solvedThisStep) return false;
         _solvedThisStep = false;
         BodyHandle handle = state.BepuHandles.Body;
+        Rigged? rigged = _rigged;
+        if (rigged != null && Parking.Update(new ParkingInput(PowerOn, Driven, _speed, _angularSpeed, _touching, rigged.Rig.WheelCount, _stepDt)))
+        {
+            // At rest: the game puts it on rails as Landed in this step's end (integration.md, "Parking").
+            state.GetNewProps().MotionlessTime = Math.Max(state.GetNewProps().MotionlessTime, 1f);
+            ParkedSteps++;
+        }
+        if (Latest is { } latest) latest.Park = Parking.State;
         bool chassis = sim.BodyHasFreshTerrainContact.Contains(handle.Value);
         ChassisTouchedLastStep = chassis;
         if (chassis) ChassisContacts++;

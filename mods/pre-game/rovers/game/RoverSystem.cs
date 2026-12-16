@@ -39,6 +39,9 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     /// <summary>Why the part list is incomplete (each file that failed), empty when all is well.</summary>
     internal static IReadOnlyList<string> PartProblems { get; private set; } = [];
 
+    /// <summary>Puts the drive HUD back in its default place (the Mods menu).</summary>
+    public static void ResetHudPlace() => RoverHud.ResetPlace();
+
     public void Start()
     {
         Problem = null;
@@ -57,7 +60,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         _harmony = new Harmony(HarmonyId);
         try
         {
-            RoverPatches.Apply(_harmony, registry, log);
+            RoverPatches.Apply(_harmony, registry, clock, log);
         }
         catch (Exception ex)
         {

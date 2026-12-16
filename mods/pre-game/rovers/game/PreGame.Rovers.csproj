@@ -17,6 +17,6 @@
   <ItemGroup>
     <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="../physics/PreGame.Rovers.Physics.csproj" />
-    <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Numerics" />
+    <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Render.Core;Brutal.Strings" />
   </ItemGroup>
 </Project>

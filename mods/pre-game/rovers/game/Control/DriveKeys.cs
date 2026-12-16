@@ -1,0 +1,129 @@
+using MeowSci.PreGame.Rovers.Physics;
+
+namespace MeowSci.PreGame.Rovers;
+
+/// <summary>The drive keys held, as one set (docs/rovers/integration.md, "Keys").</summary>
+[Flags]
+internal enum DriveKey : ushort
+{
+    None = 0,
+    Up = 1,            // W (Forward)
+    Down = 2,          // S (Backward)
+    Left = 4,          // A
+    Right = 8,         // D
+    CrabLeft = 16,     // Q (RollLeft)
+    CrabRight = 32,    // E (RollRight)
+    SpinLeft = 64,     // J (TranslateLeft)
+    SpinRight = 128,   // L (TranslateRight)
+    Lower = 256,       // I (TranslateDown)
+    Higher = 512,      // K (TranslateUp)
+    Brake = 1024,      // Space
+    Fast = 2048,       // Left Shift
+
+    /// <summary>Keys that drive: while one is held the rover counts as driven by hand (clock at most 10x).</summary>
+    Driving = Up | Down | Left | Right | CrabLeft | CrabRight | SpinLeft | SpinRight | Brake,
+}
+
+/// <summary>
+/// One rover's driving state from the keys and the HUD: the set speed (docs/rovers/integration.md, "Keys"), steering,
+/// crab, turning on the spot and ride height ramped as the keys are held, turned into a <see cref="DriveCommand"/>
+/// every frame. The set speed belongs to the rover: it stays when the keys are let go, with the map open and under
+/// time compression, and goes to zero through <see cref="Zero"/>. Game free; main thread.
+/// </summary>
+internal sealed class DriveKeys
+{
+    /// <summary>Steering and crab reach full in this long, and come back as fast.</summary>
+    public const float SteerSeconds = 0.25f;
+
+    /// <summary>H and N change the set speed by this much, m/s.</summary>
+    public const float SpeedStep = 0.5f;
+
+    /// <summary>Motor power share without Shift.</summary>
+    public const float NormalPower = 0.6f;
+
+    /// <summary>Ride height moves this much of its range a second while I or K is held.</summary>
+    public const float RideRate = 1f;
+
+    private float _pause, _steer, _crab, _ride;
+
+    /// <summary>The set speed, m/s along the rover, negative backward.</summary>
+    public float SetSpeed { get; private set; }
+
+    /// <summary>The limit set in the window, m/s, 0 for none.</summary>
+    public float Limit { get; set; }
+
+    /// <summary>Steering in [-1, 1] as ramped (negative left).</summary>
+    public float Steer => _steer;
+
+    public float Crab => _crab;
+
+    public float RideHeight => _ride;
+
+    /// <summary>The highest set speed allowed: what the motors turn the wheels at, or the window's limit.</summary>
+    public float Top(float motorTop) => Limit > 0 ? MathF.Min(motorTop, Limit) : MathF.Max(motorTop, 0);
+
+    /// <summary>Set speed to zero and all ramps back (X, Space, power off, control lost, another vehicle taken).</summary>
+    public void Zero()
+    {
+        SetSpeed = 0;
+        _pause = 0;
+    }
+
+    /// <summary>Everything back to rest: set speed, steering, crab (keeps the ride height, which is a setting).</summary>
+    public void Reset()
+    {
+        Zero();
+        _steer = _crab = 0;
+    }
+
+    /// <summary>H (+1) or N (-1): the next step of 0.5 m/s that way; it stops at zero on the way through.</summary>
+    public void Step(int way, float motorTop)
+    {
+        float top = Top(motorTop);
+        float current = SetSpeed;
+        float next = way > 0 ? MathF.Floor(current / SpeedStep + 1e-3f) * SpeedStep + SpeedStep
+            : MathF.Ceiling(current / SpeedStep - 1e-3f) * SpeedStep - SpeedStep;
+        if (current != 0 && MathF.Sign(next) != MathF.Sign(current)) next = 0;
+        SetSpeed = Math.Clamp(next, -top, top);
+        _pause = 0;
+    }
+
+    /// <summary>The HUD's bar: the speed clicked, at once and without the wait at zero.</summary>
+    public void SetFromMouse(float speed, float motorTop)
+    {
+        float top = Top(motorTop);
+        SetSpeed = float.IsFinite(speed) ? Math.Clamp(speed, -top, top) : 0;
+        _pause = 0;
+    }
+
+    /// <summary>
+    /// Moves the ramps by <paramref name="dt"/> real seconds with <paramref name="held"/> and gives the command for the
+    /// next physics steps. <paramref name="motorTop"/> is <see cref="SetSpeed.Top"/> of the rover's rig.
+    /// </summary>
+    public DriveCommand Command(DriveKey held, float dt, float motorTop, DriveAids aids = DriveAids.All)
+    {
+        float top = Top(motorTop);
+        bool fast = (held & DriveKey.Fast) != 0;
+        bool brake = (held & DriveKey.Brake) != 0;
+        float spin = Way(held, DriveKey.SpinRight, DriveKey.SpinLeft);
+        if (brake || spin != 0) Zero();
+        else
+            SetSpeed = Physics.SetSpeed.Step(SetSpeed, (held & DriveKey.Up) != 0, (held & DriveKey.Down) != 0, fast, top, dt, ref _pause);
+
+        float rate = dt / SteerSeconds;
+        _steer = Toward(_steer, Way(held, DriveKey.Right, DriveKey.Left), rate);
+        _crab = Toward(_crab, Way(held, DriveKey.CrabRight, DriveKey.CrabLeft), rate);
+        float ride = Way(held, DriveKey.Higher, DriveKey.Lower);
+        if (ride != 0) _ride = Math.Clamp(_ride + ride * RideRate * dt, -1, 1);
+
+        // Left Shift: full power with the traction limit off, wheelspin allowed (integration.md, "Keys").
+        if (fast) aids &= ~DriveAids.TractionLimit;
+        return new DriveCommand(0, brake ? 1 : 0, _steer, _crab, spin, _ride, Limit, fast ? 1 : NormalPower, aids, SetSpeed);
+    }
+
+    private static float Way(DriveKey held, DriveKey plus, DriveKey minus) =>
+        ((held & plus) != 0 ? 1 : 0) - ((held & minus) != 0 ? 1 : 0);
+
+    private static float Toward(float value, float target, float step) =>
+        value + Math.Clamp(target - value, -step, step);
+}

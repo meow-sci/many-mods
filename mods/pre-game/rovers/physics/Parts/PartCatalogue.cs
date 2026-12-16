@@ -230,7 +230,7 @@ public sealed class PartCatalogue
             Pivot = Vec(s.Pivot), PivotAxis = Vec(s.PivotAxis), SteerMax = s.SteerMax, SteerRate = s.SteerRate, Hub = Vec(s.Hub),
             HubConnector = s.HubConnector ?? "Hub", SteerPivot = Vec(s.SteerPivot), TravelUp = s.TravelUp, TravelDown = s.TravelDown,
             WheelRateMin = s.WheelRateMin, WheelRateMax = s.WheelRateMax, DampingBump = s.DampingBump, DampingRebound = s.DampingRebound,
-            MassMoving = s.MassMoving, MassCentreMoving = Vec(s.MassCentreMoving),
+            MassMoving = s.MassMoving, MassCentreMoving = Vec(s.MassCentreMoving), TieOuter = Vec(s.TieOuter),
         };
         var r = new Ranges()
             .Check("mass", s.Mass, 0.1f, 5000).Check("massMoving", s.MassMoving, 0, s.Mass)
@@ -241,6 +241,7 @@ public sealed class PartCatalogue
             .Check("pivotAxis", spec.PivotAxis.Length(), 1e-3f, Reach)
             .Check("pivot", spec.Pivot, -Reach, Reach).Check("hub", spec.Hub, -Reach, Reach)
             .Check("steerPivot", spec.SteerPivot, -Reach, Reach).Check("massCentreMoving", spec.MassCentreMoving, -Reach, Reach);
+        if (s.TieOuter is not null) r.Check("tieOuter", spec.TieOuter, -Reach, Reach);
         return (r.Bad is null ? spec with { PivotAxis = Vector3.Normalize(spec.PivotAxis) } : null, r, s.Mass);
     }
 
@@ -340,6 +341,7 @@ internal sealed class SuspensionJson
     public float[]? SteerPivot { get; set; }
     public float MassMoving { get; set; }
     public float[]? MassCentreMoving { get; set; }
+    public float[]? TieOuter { get; set; }
     public float[]? BogiePivot { get; set; }
     public float[]? HubFront { get; set; }
     public float[]? HubMiddle { get; set; }

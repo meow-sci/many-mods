@@ -65,7 +65,7 @@ internal static partial class AgentCommands
             yield return null;
             if (vehicle.IsDisposed) break;
         }
-        rover.Submit(RoverInstance.Parked);
+        rover.EndScript();
         _lastTrace = run.Result(Universe.GetElapsedSeconds() - start >= maxSeconds);
     }
 
@@ -98,7 +98,9 @@ internal static partial class AgentCommands
             + "its nose, which for a rover is on its side.",
         Params = ["id:string - vehicle id (default: the controlled one)", "body:string - celestial id (default: the vehicle's parent)",
             "latitude:number - degrees (default: where the rover is)", "longitude:number - degrees", "heading:number - degrees from North toward East (default 0)",
-            "clearance:number - metres between the lowest wheel and the ground (default 0.05)"])]
+            "clearance:number - metres between the lowest wheel and the ground (default 0.05)",
+            "onWheel:bool - move the rover sideways so its right-hand wheels run over the given spot's line",
+            "besideBoulder:number - instead of latitude and longitude: this many metres East of the nearest boulder of minSize to maxSize (default 0.3 to 0.6), as rover.findBoulder picks"])]
     internal static IEnumerator<object?> Place(string parameters)
     {
         using (JsonDocument p = Parse(parameters))
@@ -112,6 +114,30 @@ internal static partial class AgentCommands
                 : FindBody(bodyId))
                 ?? throw new ArgumentException($"no body {bodyId}");
             double latitude = Number(p, "latitude", double.NaN), longitude = Number(p, "longitude", double.NaN);
+            if (Number(p, "besideBoulder", double.NaN) is var gap && double.IsFinite(gap))
+            {
+                // For shot lists, which cannot carry a result into the next call: rover.findBoulder's pick, here.
+                var ask = new JsonObject { ["id"] = vehicle.Id, ["minSize"] = Number(p, "minSize", 0.3), ["maxSize"] = Number(p, "maxSize", 0.6), ["gap"] = gap };
+                JsonNode pick = JsonNode.Parse(FindBoulder(ask.ToJsonString()))?["pick"] ?? throw new InvalidOperationException("no boulder of that size near");
+                latitude = pick["spotLatitude"]!.GetValue<double>();
+                longitude = pick["spotLongitude"]!.GetValue<double>();
+            }
+            if (Flag(p, "onWheel") && double.IsFinite(latitude))
+            {
+                // Sideways so the right-hand wheels' track runs over the spot's line, not the middle of the rover:
+                // a rock between the tracks passes under the body.
+                double lat = latitude * Math.PI / 180, lon = longitude * Math.PI / 180, turn = Number(p, "heading", 0) * Math.PI / 180;
+                double3 upHere = new(Math.Cos(lat) * Math.Cos(lon), Math.Cos(lat) * Math.Sin(lon), Math.Sin(lat));
+                double3 eastHere = double3.Cross(new double3(0, 0, 1), upHere).Normalized();
+                double3 northHere = double3.Cross(upHere, eastHere);
+                double3 ahead = northHere * Math.Cos(turn) + eastHere * Math.Sin(turn);
+                double3 rightHere = double3.Cross(ahead, upHere);
+                float track = 0;
+                foreach (WheelMount w in rig.Wheels) track = MathF.Max(track, w.Hub.Y);
+                double3 centre = upHere * body.MeanRadius - rightHere * track;
+                latitude = Math.Asin(centre.Z / centre.Length()) * 180 / Math.PI;
+                longitude = Math.Atan2(centre.Y, centre.X) * 180 / Math.PI;
+            }
             if (double.IsFinite(latitude) != double.IsFinite(longitude)) throw new ArgumentException("give latitude and longitude together");
             double3 up = double.IsFinite(latitude) ? body.GetDirCcfFromLatLon(latitude, longitude)
                 : vehicle.Parent == body ? vehicle.Orbit.StateVectors.PositionCci.Transform(body.GetCci2Ccf()).Normalized()
@@ -252,6 +278,8 @@ internal static partial class AgentCommands
         private int _mostSamples, _maxTouching;
 
         /// <summary>True when the script is done.</summary>
+        private int _rockSteps;
+
         public bool Step()
         {
             double now = Universe.GetElapsedSeconds() - _start;
@@ -281,6 +309,13 @@ internal static partial class AgentCommands
                 _maxStepMicros = Math.Max(_maxStepMicros, stepMicros);
                 _maxSpeed = Math.Max(_maxSpeed, Math.Abs(snap.ForwardSpeed));
                 _maxTouching = Math.Max(_maxTouching, snap.WheelsTouching);
+                // A wheel on a boulder: the proof a rover climbs a real rock (boulder scenario).
+                foreach (WheelReport w in snap.Wheels)
+                    if (w.TouchingRock)
+                    {
+                        _rockSteps++;
+                        break;
+                    }
             }
             _maxGroundMicros = Math.Max(_maxGroundMicros, rover.GroundMicros);
             _mostSamples = Math.Max(_mostSamples, rover.LastStepSamples);
@@ -352,6 +387,7 @@ internal static partial class AgentCommands
                 ["solved"] = rover.Solved - _solved0,
                 ["fallbacks"] = rover.Fallbacks - _fallbacks0,
                 ["maxWheelsTouching"] = _maxTouching,
+                ["wheelOnRockSteps"] = _rockSteps,
                 ["stepMicrosMean"] = _steps > 0 ? Math.Round(_stepMicrosSum / _steps, 2) : null,
                 ["stepMicrosMax"] = Math.Round(_maxStepMicros, 1),
                 ["groundMicrosMax"] = Math.Round(_maxGroundMicros, 1),

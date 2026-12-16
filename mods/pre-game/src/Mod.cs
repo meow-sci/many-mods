@@ -3,6 +3,7 @@ using HarmonyLib;
 using MeowSci.PreGame.Contracts;
 using MeowSci.PreGame.Rovers;
 using StarMap.API;
+using StarMap.API.Services;
 
 namespace MeowSci.PreGame;
 
@@ -17,6 +18,10 @@ public sealed class Mod
     private const string HarmonyId = "MeowSci.PreGame";
 
     private Harmony? _harmony;
+    private readonly IModMenuService _menu;
+    private IDisposable? _menuItem;
+
+    public Mod(IModMenuService menu) => _menu = menu;
 
     public bool ImmediateUnload => false;
 
@@ -51,6 +56,8 @@ public sealed class Mod
 
             Host = new SystemHost([new RoverSystem(contracts, pace, Log)], Log);
             Host.StartAll();
+            try { _menuItem = _menu.AddModMenuItem("Pre-game: reset rover HUD position", RoverSystem.ResetHudPlace); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
         }
         catch (Exception ex)
         {
@@ -63,6 +70,9 @@ public sealed class Mod
     public void Unload()
     {
         AgentCommands.Reset();
+        try { _menuItem?.Dispose(); }
+        catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
+        _menuItem = null;
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)

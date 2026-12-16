@@ -1,6 +1,7 @@
 using System.Reflection;
 using HarmonyLib;
 using KSA;
+using MeowSci.PreGame.Contracts;
 
 namespace MeowSci.PreGame.Rovers;
 
@@ -14,6 +15,7 @@ internal static class RoverPatches
     private static readonly List<(MethodBase Target, MethodInfo Patch)> Applied = [];
     private static RoverRegistry? _registry;
     private static Action<string>? _log;
+    private static RoverControl? _control;
 
     /// <summary>Refresh failures, for rover.state (main thread).</summary>
     public static int RefreshFaults { get; private set; }
@@ -21,8 +23,18 @@ internal static class RoverPatches
 
     public static bool IsApplied => Applied.Count > 0;
 
-    public static void Apply(Harmony harmony, RoverRegistry registry, Action<string> log)
+    public static void Apply(Harmony harmony, RoverRegistry registry, IClockPace clock, Action<string> log)
     {
+        MethodBase onKey = AccessTools.Method(typeof(Vehicle), nameof(Vehicle.OnKey))
+            ?? throw new MissingMethodException(typeof(Vehicle).FullName, nameof(Vehicle.OnKey));
+        MethodBase processInput = AccessTools.Method(typeof(Vehicle), nameof(Vehicle.ProcessInput))
+            ?? throw new MissingMethodException(typeof(Vehicle).FullName, nameof(Vehicle.ProcessInput));
+        MethodBase prepareWorker = AccessTools.Method(typeof(Vehicle), nameof(Vehicle.PrepareWorker))
+            ?? throw new MissingMethodException(typeof(Vehicle).FullName, nameof(Vehicle.PrepareWorker));
+        MethodBase prepareImGuiLooks = AccessTools.Method(typeof(Program), "PrepareImGui")
+            ?? throw new MissingMethodException(typeof(Program).FullName, "PrepareImGui");
+        MethodBase drawUi = AccessTools.Method(typeof(Program), "OnDrawUiViewports")
+            ?? throw new MissingMethodException(typeof(Program).FullName, "OnDrawUiViewports");
         MethodBase simulate = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))
             ?? throw new MissingMethodException(typeof(ConstraintSim).FullName, nameof(ConstraintSim.Simulate));
         MethodBase constrained = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.UpdateIsAnyConstrained))
@@ -40,6 +52,14 @@ internal static class RoverPatches
             Patch(harmony, constrained, nameof(SimulateHook.ConstrainedPostfix), typeof(SimulateHook), prefix: false);
             // First, so the registry is fresh before another postfix on the same point (the clock pace) reads it.
             Patch(harmony, applySolvers, nameof(AfterVehicleSolvers), typeof(RoverPatches), prefix: false, Priority.First);
+            // Driving (docs/rovers/integration.md, "Keys"), the looks and the HUD.
+            Patch(harmony, onKey, nameof(KeyHooks.BeforeOnKey), typeof(KeyHooks), prefix: true);
+            Patch(harmony, processInput, nameof(KeyHooks.BeforeProcessInput), typeof(KeyHooks), prefix: true);
+            Patch(harmony, prepareWorker, nameof(KeyHooks.BeforePrepareWorker), typeof(KeyHooks), prefix: true);
+            Patch(harmony, prepareImGuiLooks, nameof(PoseFrame), typeof(RoverPatches), prefix: false);
+            Patch(harmony, drawUi, nameof(RoverHud.Draw), typeof(RoverHud), prefix: false);
+            _control = new RoverControl(clock, log);
+            _control.Start();
         }
         catch
         {
@@ -73,6 +93,8 @@ internal static class RoverPatches
     {
         foreach (var (target, patch) in Applied) harmony.Unpatch(target, patch);
         Applied.Clear();
+        _control?.Stop();
+        _control = null;
         _registry = null;
         ProbeMarkers.Clear();
     }
@@ -86,11 +108,17 @@ internal static class RoverPatches
         Applied.Add((target, method));
     }
 
+    private static void PoseFrame()
+    {
+        if (_registry != null) Poser.Frame(_registry, _registry.Catalogue);
+    }
+
     private static void AfterVehicleSolvers()
     {
         try
         {
             _registry?.Refresh();
+            if (_registry != null) _control?.Frame(_registry);
         }
         catch (Exception ex)
         {

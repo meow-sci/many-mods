@@ -179,6 +179,12 @@ a quarter of the way from `springTop`, the coil at the middle of the spring line
 `tieInner`..`tieOuter`. Each mass's inertia (per kg) is the spread of its pieces about its centre plus 0.0005 m²
 for the pieces' own size. `tools/check-parts.py` redoes these sums from `art/dims.json` and this table.
 
+For the looks only, the catalogue gives each corner its tie rod's outer end on the upright, `tieOuter` (part frame, m, from
+`art/dims.json`): `CornerL` (-0.1, 0.34, 0.14), `CornerXL` (-0.14, 0.52, 0.18). The arms are drawn turned about their hinge
+until they point at the upright's ball joint (where the arm's line meets the steering pivot's height); the art's arm lengths
+do not match the virtual arm everywhere, so at full travel an arm's end can stand off its ball joint: up to 4.5 cm on
+`CornerXL` at full bump (the PoseTests check asks for under 3 cm and fails there; the art or the arm geometry needs fixing).
+
 | Name | Base | UpperArm | LowerArm | Upright | SpringUpper | SpringLower | Coil | TieRod | Moving |
 |---|---|---|---|---|---|---|---|---|---|
 | `CornerL` | 2.6 | 1.4 | 2.0 | 3.4 | 0.6 | 0.4 | 0.4 | 0.2 | 5.5 |

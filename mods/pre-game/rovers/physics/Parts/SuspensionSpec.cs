@@ -30,6 +30,9 @@ public sealed record SuspensionSpec(string Id, SuspensionKind Kind)
     public float MassMoving { get; init; }
     public Vector3 MassCentreMoving { get; init; }
 
+    /// <summary>For looks only: where the tie rod meets the upright, at rest; NaN when not given (the rod then stays put).</summary>
+    public Vector3 TieOuter { get; init; } = new(float.NaN);
+
     // Rocker-bogie: a rocker on Pivot carrying the front wheel and the bogie, the bogie the middle and rear ones.
     public string Size { get; init; } = "";
     public bool Left { get; init; }
