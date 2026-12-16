@@ -371,6 +371,8 @@ data, no code) and it just works with pre-game installed. Runs first in batch B;
   Types extend `ModuleBase.TemplateDataBase`; a postfix on `XmlHelper.BuildAttributeOverrides` adds them to `PartTemplate.Components`
   (branch `feat/party-light`, `mods/party-light/src/Hooks.cs`, does this and is proven in the game). It must run before the game
   first reads content. They are data only: no module is created and nothing is written into saves.
+- [ ] Every property of the JSON is an attribute, for every family; only mass is not, it is the part's own. Our parts write all of them out,
+  as complete examples to copy (Alex, 2026-12-16).
 - [ ] Only what defines the part is required: for a wheel `Radius`, `Width` and `RadialStiffness`. The rest has stated defaults, mass
   comes from the part itself, spin inertia from mass and radius. Ranges and the skip-with-a-log-line rule stay as they are.
 - [ ] One source: the game reads the loaded part templates, of every mod; the lab and the checks read the same XML files without the
