@@ -328,6 +328,17 @@ anti-roll spring is not built yet: `CoordSpec` has no partner field.
 * Driver aids, each can be switched off: traction limit (hold slip under about 0.35), steering limit by speed (sideways
   acceleration at most 0.7 of what tips the rover, from its track and centre height), downhill hold.
 
+As built (`Drive/`): `DriveControl` plans each step before the substeps: steering targets from `Steering` (the turning
+centre lies across the rover through the mean place of the wheels that do not steer, or the middle of the steered ones'
+wheelbase when all steer; the tightest turn is where the first inner wheel reaches its limit, at most 60 degrees), angles
+moved toward them at each wheel's rate, and per wheel a throttle in its own spin sense and a brake share. Turn on the spot
+aims every steered wheel through the middle of the wheels and drives each along the circle; a rig where nothing steers
+drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The motor's torque and
+power are `MotorModel`. Traction limit: a share of the drive torque per wheel that falls at 6 per second per unit of slip
+over 0.3 and comes back at 2 per second below it; slip there is measured against at least 0.3 m/s, so a wheel starting from
+rest does not read as all slip. Downhill hold: full brake while there is no throttle, brake or turn and the rover moves
+slower than 0.3 m/s.
+
 # The implicit step
 
 Unknown `y = [v, w, qd, s]`, dimension up to 6 + 8 + 10. Forces are linearised around the current state: springs and

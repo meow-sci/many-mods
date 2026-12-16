@@ -23,8 +23,6 @@ public sealed class RoverSolver
     private const float RollingSpeed = 0.3f;        // rad/s over which rolling loss builds up
     private const float BrakeWindup = 0.01f;        // rad of wind-up at full brake torque
     private const float BrakeSlipRate = 0.05f;      // rad/s of slip at full brake torque, as a damper
-    private const float NoLoadFall = 0.15f;         // the motor's torque falls to zero over this last share of its speed
-    private const float Regeneration = 0.6f;        // share of braking power a motor gives back
     private const float FirstTouchShare = 0.5f;     // of the tread's rounding: slower hubs need no first-touch search
     private const float MinPiece = 0.1f;            // shortest piece of a substep cut at a first touch
     private const float SliverShare = 0.05f;        // of a substep: less left over than this goes into the piece before
@@ -38,6 +36,7 @@ public sealed class RoverSolver
     private SoilDef _soil;
     private PressureTable[] _tables;
     private MassModel _masses;
+    private readonly DriveControl _drive;
 
     // Linear algebra, n x n row-major, double for the wide range of masses and stiffnesses.
     private readonly double[] _mass, _system, _systemCopy, _y, _yNew, _momentum, _force;
@@ -101,11 +100,15 @@ public sealed class RoverSolver
         _brakeLimit = new float[_wheels];
         _rockLoad = new float[_wheels];
         _rockEnergy = new float[_wheels];
+        _drive = new DriveControl(rig);
     }
 
     public RoverRig Rig => _rig;
     public RoverState State => _state;
     public SoilDef Soil => _soil;
+
+    /// <summary>Steering, throttle and brakes per wheel as the drive layer planned them for the last step.</summary>
+    public DriveControl Drive => _drive;
 
     /// <summary>The sprung part was clamped when the mass was last set (see <see cref="RoverRig.MassClamped"/>).</summary>
     public bool MassClamped => _masses.Clamped;
@@ -164,10 +167,10 @@ public sealed class RoverSolver
         _state.CopyTo(_saved);
 
         float dt = input.Dt;
-        Turn(command, dt);
+        Quaternion orientation = Quaternion.Normalize(input.Orientation);
+        _drive.Plan(command, Vector3.Transform(input.Velocity, Quaternion.Conjugate(orientation)), input.Gravity, dt, _state.Steer);
 
         // Start: the host's chassis velocity, the state's rates and spins.
-        Quaternion orientation = Quaternion.Normalize(input.Orientation);
         Vector3 origin = default;
         Span<double> y = _y, yNew = _yNew, p = _momentum, f = _force, m = _mass, a = _system;
         LoadUnknowns(input.Velocity, input.AngularVelocity, y);
@@ -262,6 +265,7 @@ public sealed class RoverSolver
             return;
         }
         _state.FailedInRow = 0;
+        ObserveDrive(y, dt);
         report.Velocity = new Vector3((float)y[0], (float)y[1], (float)y[2]) - input.Acceleration * dt;
         report.AngularVelocity = new Vector3((float)y[3], (float)y[4], (float)y[5]) - input.AngularAcceleration * dt;
         int touching = 0;
@@ -762,7 +766,7 @@ public sealed class RoverSolver
             float spin = (float)_yNew[6 + _free + i];
             float torque = _motorTorque[i] + _brakeTorque[i];
             wheel.Torque = torque;
-            wheel.Power = MotorPower(_rig.Wheels[i].Motor, _motorTorque[i], spin);
+            wheel.Power = MotorModel.Power(_rig.Wheels[i].Motor, _motorTorque[i], spin);
         }
     }
 
@@ -787,19 +791,19 @@ public sealed class RoverSolver
         var motor = mount.Motor;
         if (motor is null) return;
         int row = SingleRow(6 + _free + i);
-        float throttle = Math.Clamp(command.Throttle, -1, 1) * _rig.ForwardSpin[i];
+        float throttle = _drive.Throttle[i];
         if (throttle != 0)
         {
             float topSpeed = motor.NoLoadSpeed;
             if (command.SpeedLimit > 0) topSpeed = MathF.Min(topSpeed, command.SpeedLimit / mount.Wheel.Radius);
             float power = motor.PeakPower * Math.Clamp(command.PowerShare, 0, 1);
-            float torque = MotorTorque(motor, throttle, spin, topSpeed, power, out float slope);
+            float torque = MotorModel.Torque(motor, throttle, spin, topSpeed, power, out float slope);
             _motorTorque[i] = torque;
             Push(row, torque);
             if (slope < 0) Linearised(row, -slope, h);
         }
 
-        float brake = Math.Clamp(command.Brake, 0, 1) * motor.BrakeTorque;
+        float brake = _drive.Brake[i] * motor.BrakeTorque;
         _brakeLimit[i] = brake;
         float angle = _state.SpinAngle[i];
         if (brake > 0)
@@ -825,66 +829,20 @@ public sealed class RoverSolver
     }
 
     /// <summary>
-    /// Torque for a throttle in [-1, 1] (already turned so that positive spins the wheel its own positive way) and
-    /// its slope against spin, which the solve takes implicitly.
+    /// Each wheel's slip at the end of the step, for the traction limit: from its spin and its hub's motion along its
+    /// contact with soil or rock.
     /// </summary>
-    internal static float MotorTorque(MotorSpec motor, float throttle, float spin, float topSpeed, float power, out float slope)
+    private void ObserveDrive(ReadOnlySpan<double> y, float dt)
     {
-        slope = 0;
-        float demand = throttle * motor.StallTorque;
-        float sign = MathF.Sign(demand);
-        float along = spin * sign;   // spin in the way the motor pushes
-        if (along <= 0) return demand;   // starting or braking against the spin: up to stall torque
-        float limit = MathF.Abs(demand);
-        float fallStart = (1 - NoLoadFall) * topSpeed;
-        if (along >= topSpeed) return 0;
-        if (along > fallStart)
-        {
-            float share = (topSpeed - along) / (topSpeed - fallStart);
-            float fall = motor.StallTorque * share;
-            if (fall < limit)
-            {
-                limit = fall;
-                slope = -motor.StallTorque / (topSpeed - fallStart);
-            }
-        }
-        if (power >= 0 && along > 0 && power / along < limit)
-        {
-            limit = power / along;
-            slope = -power / (along * along);
-        }
-        return sign * limit;
-    }
-
-    /// <summary>Electrical power: T s / efficiency + copper loss while driving, 0.6 of the power back while braking.</summary>
-    internal static float MotorPower(MotorSpec? motor, float torque, float spin)
-    {
-        if (motor is null || torque == 0) return 0;
-        float mechanical = torque * spin;
-        float loss = motor.CopperLoss * torque * torque;
-        return mechanical >= 0 ? mechanical / MathF.Max(motor.Efficiency, 0.05f) + loss : Regeneration * mechanical + loss;
-    }
-
-    /// <summary>
-    /// Steering angles follow their targets at their rate. Until the drive layer gives targets from one turning
-    /// centre, the front wheels turn against the rear ones by the steering command.
-    /// </summary>
-    private void Turn(in DriveCommand command, float dt)
-    {
-        var wheels = _rig.Wheels;
-        float steer = Math.Clamp(command.Steer, -1, 1);
+        _kin.ComputeVelocities(y);
         for (int i = 0; i < _wheels; i++)
         {
-            var w = wheels[i];
-            if (w.SteerLimit <= 0 || w.Motor is null)
-            {
-                _state.Steer[i] = 0;
-                continue;
-            }
-            float side = w.Hub.Z > 0.05f ? 1 : w.Hub.Z < -0.05f ? -1 : 0;
-            float target = -steer * side * w.SteerLimit;
-            float step = w.SteerRate * dt;
-            _state.Steer[i] += Math.Clamp(target - _state.Steer[i], -step, step);
+            bool soil = _tread[i].Touching, rock = _hitCount[i] > 0;
+            float slip = 0;
+            if (soil || rock)
+                slip = DriverAids.Slip((float)y[6 + _free + i], _rig.Wheels[i].Wheel.Radius, _kin.Axle[i],
+                    soil ? _tread[i].Normal : _rock[i * MaxHits].Normal, _kin.BodyVelocity[_kin.WheelBody(i)]);
+            _drive.Observe(i, soil || rock, slip, dt);
         }
     }
 
