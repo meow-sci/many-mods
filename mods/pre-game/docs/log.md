@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/integration.md Parking (why the game takes 3 to 4.3 s to put a rover on rails, file and line), Keys (a carried rover leaves the craft its keys; seated kittens weigh 50 kg), Power (out of power), Window (ready-made, steering mode, aids, range, tipping, forward arrow), Saving (steering mode, aids, joints); game-tests.md: Batch C and Task 11 scenarios, `rover.findRidge`, `rover.mark`, `rover.charge`; features/rovers.md rows with their proof.
 * 2026-12-16: rovers/making-parts.md added (part makers' guide); rover physics numbers moved from rover-parts.json into PreGame* elements of the part XML.
 * 2026-12-16: rovers/integration.md Hooks, Parking (cruise is a kept set speed, T is the main switch; an idle rover never holds the clock), Keys (Shift lifts the traction limit), Looks (sub-part keys, no interpolation), HUD (fixed size, slip and clock lamps, place in settings); parts.md: `tieOuter` and the arms' stand-off; game-tests.md: `drive`, `rovers`, `rover.hudReset`, `boulder` on a wheel line.
 * 2026-12-16: new features/rovers.md: the defined feature set, kept with every wish of the owner.
