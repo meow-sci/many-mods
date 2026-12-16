@@ -1,0 +1,26 @@
+{
+  "name": "complex-noearth",
+  "description": "A solar system without Earth (launch with --profile noearth): the launch complex runs but has no site, offers nothing and logs no faults.",
+  "steps": [
+    {"call": "complex.state", "save": "s"},
+    {"log": "site ${s.site}, reason: ${s.siteReason}"},
+    {"expect": {"path": "s.running", "equals": true}},
+    {"expect": {"path": "s.site", "equals": null}},
+    {"expect": {"path": "s.siteReason", "equals": "no Earth in this solar system"}},
+    {"expect": {"path": "s.drawing.problem", "equals": null}},
+    {"call": "complex.carts", "save": "c"},
+    {"expect": {"path": "c.vehicles", "equals": 0}},
+    {"call": "vehicle.spawn", "params": {"save": "Surveyor", "id": "NoEarthRover", "body": "Mars"}, "save": "v"},
+    {"sleep": 3},
+    {"call": "time.set", "params": {"speed": 1000}},
+    {"sleep": 3},
+    {"call": "time.set", "params": {"speed": 1}},
+    {"call": "rover.state", "save": "r"},
+    {"expect": {"path": "r.count", "equals": 1}},
+    {"call": "complex.physics", "save": "p"},
+    {"expect": {"path": "p.failures", "equals": 0}},
+    {"call": "editor.open"},
+    {"sleep": 3},
+    {"call": "editor.exit"}
+  ]
+}

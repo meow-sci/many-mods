@@ -1,6 +1,6 @@
 {
   "name": "complex-walk",
-  "description": "For releases only: the full walk of every route, end to end (about 20 minutes). A kitten walks every route of the art side's collision check (art/complex/check.py routes(), written to tests/game/complex/routes.json by dump_routes.py) by real input: forward key held, camera behind it looking at the next waypoint. Each route must end 'arrived' with the feet never more than 0.35 m under the floor hints (stairs are ramps, so the hints cut corners). The four routes that stop today (docs/game-tests.md) are optional until the art side changes them. About 20 minutes.",
+  "description": "For releases only: the full walk of every route, end to end (about 20 minutes). A kitten walks every route of the art side's collision check (art/complex/check.py routes(), written to tests/game/complex/routes.json by dump_routes.py) by real input: forward key held, camera behind it looking at the next waypoint. Each route must end 'arrived' with the feet never more than 0.35 m under the floor hints (stairs are ramps, so the hints cut corners). The platform is brought to the VAB first: its deck is the end of one route. About 20 minutes.",
   "steps": [
     {
       "call": "bridge.rescan"
@@ -9,6 +9,12 @@
       "call": "time.set",
       "params": {
         "speed": 1
+      }
+    },
+    {
+      "call": "complex.platform",
+      "params": {
+        "at": "vab"
       }
     },
     {
@@ -72,15 +78,13 @@
       "expect": {
         "path": "PlazaToReception.outcome",
         "equals": "arrived"
-      },
-      "optional": true
+      }
     },
     {
       "expect": {
         "path": "PlazaToReception.worstDip",
         "min": -0.35
-      },
-      "optional": true
+      }
     },
     {
       "log": "route 'reception, stair, Mission Control': 25 waypoints, 142 m"
@@ -322,15 +326,13 @@
       "expect": {
         "path": "MissionControlToTheVabGallery.outcome",
         "equals": "arrived"
-      },
-      "optional": true
+      }
     },
     {
       "expect": {
         "path": "MissionControlToTheVabGallery.worstDip",
         "min": -0.35
-      },
-      "optional": true
+      }
     },
     {
       "log": "route 'atrium to the VAB floor': 7 waypoints, 93 m"
@@ -512,15 +514,13 @@
       "expect": {
         "path": "VabFloorGalleryPlatform.outcome",
         "equals": "arrived"
-      },
-      "optional": true
+      }
     },
     {
       "expect": {
         "path": "VabFloorGalleryPlatform.worstDip",
         "min": -0.35
-      },
-      "optional": true
+      }
     },
     {
       "log": "route 'atrium to the Science Center': 7 waypoints, 87 m"
@@ -1621,15 +1621,13 @@
       "expect": {
         "path": "PathsAndRampToThePad.outcome",
         "equals": "arrived"
-      },
-      "optional": true
+      }
     },
     {
       "expect": {
         "path": "PathsAndRampToThePad.worstDip",
         "min": -0.35
-      },
-      "optional": true
+      }
     }
   ]
 }
