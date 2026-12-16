@@ -398,6 +398,8 @@ Asked by Alex, 2026-12-16, on the condition that it is not expensive. After Task
   dents, which keep their places.
 - [ ] Only wheels whose give is visible (over 5 mm), only on screen, nothing while parked and unchanged. `PartTreeRenderData` caches the
   gathered dents: find out what refreshing it every frame costs.
+- [ ] Check first, each can end it: a wheel without impact dents is drawn by the pipeline that applies dents; our dents never count as
+  damage; the game's deformation setting at off draws the wheel round, no error; the tread has enough vertices for a smooth dimple.
 - [ ] Frame time with five rovers driving, with and without: over 0.1 ms, or changed shaders needed, and it is left out, with the
   numbers in integration.md.
 - [ ] Commit `feat(pre-game): soft wheels flatten where they meet the ground`.
