@@ -44,8 +44,11 @@ setting; heights and contact ground do not depend on graphics settings):
 | Moon, beside a boulder | 0.7 mm | 2.3 mm | 4.0 us, 1.0 us |
 | Mars | 0.3 mm / 0.2 mm | 0.3 mm | 2.3 us, 1.0 us |
 
-The first step on new ground fills the whole patch at once (up to 0.7 ms; 0.25 m spacing costs 120 to 260 us per fresh
-patch against 3 to 90 us). With twelve rovers in orbit the physics hook is never called. Boulders are solid only with
+The first step on new ground fills the patch at once: 35 to 100 samples in 0.09 to 0.96 ms, since the terrain function
+costs some 7 to 10 us a sample on ground it has not touched yet against about 0.2 us after. A wheeled craft 5 km up at
+300 m/s costs 1.4 us a check; over a boulder it is sensed as on raised ground up to 9 m above it (4 to 5 us), and passed
+over at 12 m. Heights with the map's anchor 900 m away match the contact ground to 1.6 mm, 1.01 samples a point. Each
+wheel's height over our patch matches its height over the game's contact ground by ray to 1 mm (Moon, Mars; 5 mm Earth). With twelve rovers in orbit the physics hook is never called. Boulders are solid only with
 the game's experimental clutter collisions, which pre-game's `ksa-agent.json` turns on for the test instance.
 
 # Test craft
