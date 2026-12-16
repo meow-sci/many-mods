@@ -162,8 +162,14 @@ cone trees cast; 6 % of the picture changes from the VAB side, nothing between t
 shadows off the rover's shadow on the plaza disappeared too, so a static object seems to receive a part's shadow only when the cascade
 also holds static casters near it; with ours on it is there.
 
-**Lights.** Spot and point lights through `Program.LightSystem`, from a table in `scene.json`: nearest 48 at most, faded by the
-sun's height for outdoor ones and by distance. Indoors lit day and night, dimmer by day.
+**Lights.** `Drawing/SiteLights.cs`: spot and point lights from `scene.json`'s table, handed to `Program.LightSystem.CreateLightInstance`
+per viewport and frame from the renderer's postfix (as `LightModule.UpdateRenderData` does for a part; the game keeps at most 256 per
+viewport in its forward list and 1024 clustered). The nearest 48 to the camera are sent; when more compete the farthest of them fade over
+the last 15 % of the distance. `night` lights fade in as the sun sinks from 6 to -4 degrees at the site; `indoor` lights shine day and night,
+at 35 % by day; `always` lights always; all fade out between 1.5 and 2.5 km from the camera. Angles: the table's full cone in degrees,
+the game's half angle in radians. `complex.state` `drawing.lights` gives count, sent and the night factor. *Run in the game* at dusk
+(sun 2 degrees down, night 0.85): 47 of 78 lights sent from the plaza; the dome rooms, the VAB gallery and the path lamps light up and read
+through the glass. Pictures with lights on and off need some 300 frames after a switch: the game's exposure follows the light.
 
 **Editor.** `Program.RenderEditor` also draws static objects. While an editor session was opened from the complex the VAB shell, its interior and the platform are
 drawn around the craft with the deck under its lowest point. A switch in the window turns it off.

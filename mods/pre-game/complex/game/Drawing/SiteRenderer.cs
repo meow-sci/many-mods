@@ -33,6 +33,9 @@ internal sealed class SiteRenderer
     private readonly double[] _placeScale;
     private readonly System.Numerics.Plane[] _planes = new System.Numerics.Plane[6];
     private readonly bool[] _drawn;
+
+    /// <summary>The site's lights, handed to the game's light system each frame.</summary>
+    public SiteLights Lights { get; }
     private bool _resolved;
 
     /// <summary>Metres from the camera within which casting pieces out of view are handed over for their shadows.</summary>
@@ -47,6 +50,7 @@ internal sealed class SiteRenderer
         int n = scene.Pieces.Count;
         _pieceObjects = new StaticObject?[n];
         _drawn = new bool[n];
+        Lights = new SiteLights(scene);
         _pieceEast = new double3[n];
         _pieceNorth = new double3[n];
         _piecePos = new double3[n];
@@ -182,6 +186,9 @@ internal sealed class SiteRenderer
             }
             foreach (int i in _culler.Pieces) _drawn[i] = false;
             ShadowOnlyPieces = casters;
+
+            if (ComplexOptions.Lights && CameraDistance < SiteLights.FadeEnd) Lights.Add(viewport, camera, cameraSite, origin, east, north, up);
+            else Lights.Clear();
 
             int props = 0;
             var cells = _culler.AllCells;

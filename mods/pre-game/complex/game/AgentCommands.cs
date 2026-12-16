@@ -297,6 +297,13 @@ internal static class AgentCommands
             ["cpuMsMax"] = r == null ? null : Math.Round(r.MaxTicks * 1000.0 / Stopwatch.Frequency, 4),
             ["bytesPerFrame"] = r == null || r.Frames == 0 ? null : (double)r.AllocatedBytes / r.Frames,
             ["siteCamera"] = SiteCamera.Held,
+            ["lights"] = r == null ? null : new JsonObject
+            {
+                ["count"] = r.Lights.Count,
+                ["sent"] = r.Lights.Sent,
+                ["most"] = SiteLights.MostLights,
+                ["night"] = Math.Round(r.Lights.Night, 3),
+            },
             ["shadows"] = new JsonObject
             {
                 ["installed"] = SiteShadows.Installed,

@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: launch complex lights: integration page records how the light table becomes game lights and what was seen.
 * 2026-12-16: launch complex shadows: integration page records the depth pass and its checks; `complex/credits.md` added for adapted code.
 * 2026-12-16: launch complex glow and glass: integration page fixes the emissive map's alpha (always or at night) and the glass marker (a ThinFilm map) and records the stock pad image diff.
 * 2026-12-16: launch complex drawing: integration page records the drawing's measured cost, its switches and the site camera; game tests list `complex.options` and `complex.camera`.
