@@ -44,6 +44,7 @@ TABLE = {
     'Ballast':       ('tile', 2048, 3, '#77736d', .95, 0, ()),
     'RailSteel':     ('tile', 2048, 2, '#6c625a', .4, .9, ()),
     'Glass':         ('tile', 2048, 4, '#b8d4dc', .05, 0, ('alpha',)),
+    'NetGlass':      ('atlas', 2048, None, '#b8d4dc', .05, 0, ('alpha',)),
     'Lawn':          ('tile', 2048, 4, '#5f7d3e', .95, 0, ('terrain',)),
     'Props':         ('atlas', 4096, None, '#8a8a8a', .6, 0, ('emissive',)),
     'Screens':       ('atlas', 2048, None, '#20303c', .3, 0, ('emissive',)),
@@ -58,6 +59,12 @@ TABLE = {
 }
 
 PLACEHOLDER = 64
+
+# Net glass: every triangular pane of the bubbles maps its corners 0, 1, 2 onto these UVs (one pane fills the texture's
+# triangle; bars along all three edges, a steel star at each corner, faint glass inside). NET_BAR_UV is a texel on a bar:
+# the pane's thin edge faces use it.
+NET_UV = ((0.0, 0.0), (1.0, 0.0), (0.5, 1.0))
+NET_BAR_UV = (0.5, 0.004)
 
 
 def mat_id(name):
@@ -120,7 +127,7 @@ def placeholder(name, which):
         return (1., rough, metal)
     if which == 'Emissive':
         return (0., 0., 0.)
-    return (.35, .35, .35) if name == 'Glass' else (1., 1., 1.)            # Alpha
+    return (.35, .35, .35) if name in ('Glass', 'NetGlass') else (1., 1., 1.)       # Alpha
 
 
 def textures(force=False):
