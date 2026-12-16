@@ -74,6 +74,14 @@
     <Normal Ref="PreGameComplex_CarpetTile_Normal" />
     <AoRoughMetal Ref="PreGameComplex_CarpetTile_ORM" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_AdminCarpet_Diffuse" Path="Textures/Complex_AdminCarpet_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminCarpet_Normal" Path="Textures/Complex_AdminCarpet_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminCarpet_ORM" Path="Textures/Complex_AdminCarpet_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_AdminCarpet">
+    <Diffuse Ref="PreGameComplex_AdminCarpet_Diffuse" />
+    <Normal Ref="PreGameComplex_AdminCarpet_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_AdminCarpet_ORM" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_PaintedWall_Diffuse" Path="Textures/Complex_PaintedWall_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_PaintedWall_Normal" Path="Textures/Complex_PaintedWall_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_PaintedWall_ORM" Path="Textures/Complex_PaintedWall_ORM.png" Category="Vessel" />

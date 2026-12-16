@@ -79,6 +79,7 @@ TABLE = {
     'Kerb':          ('tile', 2048, 2, '#bdb9b1', .8, 0, ()),           # precast kerb units of 1 m
     'Terrazzo':      ('tile', 2048, 3, '#d8d2c6', .35, 0, ()),          # atrium: chips in white cement, brass strip each 1.5 m
     'CarpetTile':    ('tile', 2048, 2, '#4a5560', .95, 0, ()),          # offices: 0.5 m tiles laid quarter turned
+    'AdminCarpet':   ('tile', 2048, 2, '#2c3a52', .95, 0, ()),          # admin: Mission Control's navy carpet (admin_art.py recolours CarpetTile)
     'PaintedWall':   ('tile', 2048, 4, '#e6e3dc', .8, 0, ()),           # plaster and paint, roller marks, scuffs low
     'WhiteSteel':    ('tile', 2048, 3, '#eeeeea', .45, .1, ()),         # bubble structure, portal: white paint on steel
     'GreySteel':     ('tile', 2048, 2, '#7d8287', .5, .6, ()),          # decks, stairs, tower: grey paint worn to steel
