@@ -97,6 +97,22 @@ class in its own module, listed in `wheels.MODELS`, that inherits what it can an
   2 mm thick, crown 3.9 mm; 48 grousers 10 mm high, 3.4 mm across the top, each a gentle S that shifts 0.6 of a pitch
   from edge to edge; a hub with 12 radial pockets and six bosses; six spokes 21 x 9 mm that run straight out to 0.7 R
   and curl a quarter radian into clevis pads bolted to a deep ring a third of the width from the outboard edge.
+* **`WheelScout`** (`wheel_scout.py`, Spirit and Opportunity, 11 856 triangles, one sub-part): the pilot's skin with a
+  15 mm crown and deep lips, 25 straight bars 5 mm high; the outboard face is a machined rim ring and hub plate joined by
+  8 spiral flexures over amber foam, 12 real holes in the plate (Blender's exact boolean; `cut()` folds away the
+  slivers it leaves, which check.py would see as open edges), a centre cap and pan-head screws. A hub barrel reaches
+  back to the mounting face, where the motor flange sits. Its atlas is denser (24 px/cm) because the wheel is small.
+* **`WheelMesh`** (`wheel_mesh.py`, the Lunar Roving Vehicle, 59 840 triangles): a real plain weave, since the game has no
+  see-through. Two families of 72 wires cross at 45 degrees along loxodromes of the tyre's profile, so the cells stay
+  square from bead to crown; every crossing is one vertex where one wire lies over the other, alternating along both.
+  Each wire is a closed triangular tube, smooth shaded (`round_faces`, which `wheels.build` honours), 2.6 mm across with
+  cells about 2.5 times the real ones: finer wire shimmers at 20 m and breaks the budget. 32 riveted titanium chevrons
+  (two arms each, the raised arm 0.3 mm clear of the lower one: faces that touch bake black and the bake fills them
+  from elsewhere), bead clamps, and under the mesh the rim drum, the bump stop (a ring at 0.79 R on 20 arched hoops per
+  side), the spun disc with a pressed bead and two rivet rows, the hub and a white domed cap. The atlas is laid out by
+  hand except a packed remainder: wires unrolled into strips, every turned part unrolled into a band, straps in cells,
+  and every stud (rivet, washer, screw) in a small cell of its own, its top flat with its sides around it. Packed, the
+  thin rings wasted their middles and the studs fell between texels and rendered black or hollow.
 
 ## Cores, batteries and bodies
 

@@ -180,6 +180,23 @@ SCOUT = dict(
     Bolt=dict(STEEL, round=.0003),
 )
 
+# Lunar Roving Vehicle: zinc-coated steel wire (dull, rubbed bright on the crown), titanium straps, spun aluminium.
+MESH = dict(
+    Wire=dict(W, base='#85878a', alt='#76787b', metal=.9, rough=.6, rough_var=.1, machining=None, edge=.0, round=.0004,
+              top_wear=.55, top_r0=.396, top_r1=.408, bare='#c8cacc', bare_rough=.3, dust=.45, film=.06, ao=.02,
+              corner_d=.003, speckle=.4),
+    Clamp=dict(MACHINED, machining='radial', pitch=.0007, dust=.4, film=.04, edge=.3),
+    Strap=dict(TITANIUM, base='#a7a39c', alt='#9a958e', machining='linear', rough=.46, rough_var=.12, edge=.5,
+               scuffs=.7, scratches=.2, nicks=.2, nick_cell=.011, dust=.3, film=.03, round=.0004, scuff_colour='#bdb9b2', scuff_polish=.1,
+               arc_r=.41, bare='#c6c2bb'),
+    Rivet=dict(STEEL, base='#a3a5a8', round=.0003, dust=.35),
+    Disc=dict(MACHINED, machining='radial', pitch=.0012, rough=.38, dust=.12, film=.015, edge=.3),
+    Cap=dict(W, base='#dcdad2', alt='#d0cec6', metal=0., rough=.62, rough_var=.06, machining=None, edge=.15,
+             bare='#a9abae', dust=.45, film=.06),
+    Frame=dict(TITANIUM, rough=.45, dust=.3, film=.03),
+    Drum=dict(MACHINED, machining='axial', pitch=.001, rough=.42, dust=.3, film=.03),
+)
+
 SURFACES = {f'{set_name}_{k}': v for set_name, table in (('WheelChevron', CHEVRON), ('WheelFineTread', FINE_TREAD),
-                                                         ('WheelScout', SCOUT))
+                                                         ('WheelScout', SCOUT), ('WheelMesh', MESH))
             for k, v in table.items()}

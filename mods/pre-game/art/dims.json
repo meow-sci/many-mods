@@ -47,7 +47,7 @@
       "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.09205, "from": -0.168, "to": 0.168}}]
     },
     "WheelMesh": {
-      "family": "wheel", "set": "WheelMesh", "budget": 60000,
+      "family": "wheel", "set": "WheelMesh", "budget": 60000, "model": "wheels",
       "diameter": 0.818, "width": 0.23, "centreY": -0.02, "grousers": [64, 0.002],
       "subparts": [{"name": "Wheel", "pivot": [0, -0.02, 0], "spins": "Y"},
                    {"name": "Inner", "pivot": [0, -0.02, 0], "spins": "Y"}],
