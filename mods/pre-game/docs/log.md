@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/making-parts.md added (part makers' guide); rover physics numbers moved from rover-parts.json into PreGame* elements of the part XML.
 * 2026-12-16: rovers/integration.md Hooks, Parking (cruise is a kept set speed, T is the main switch; an idle rover never holds the clock), Keys (Shift lifts the traction limit), Looks (sub-part keys, no interpolation), HUD (fixed size, slip and clock lamps, place in settings); parts.md: `tieOuter` and the arms' stand-off; game-tests.md: `drive`, `rovers`, `rover.hudReset`, `boulder` on a wheel line.
 * 2026-12-16: new features/rovers.md: the defined feature set, kept with every wish of the owner.
 * 2026-12-16: contracts.md "The part data line" and AGENTS.md article 10: parts are data in part XML, open to asset-only mods by others.

@@ -49,15 +49,15 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     {
         Problem = null;
         var problems = new List<string>();
-        string folder = Path.Combine(Path.GetDirectoryName(typeof(RoverSystem).Assembly.Location) ?? ".", "RoverParts");
-        RoverPartList parts = RoverPartList.Load(folder, problems);
+        List<(string Mod, byte[] Json)> json = RoverPartXml.ToJson(problems);
+        RoverPartList parts = RoverPartList.Load(json, problems);
         PartProblems = problems;
         if (parts.Count == 0)
         {
-            Problem = "Rover parts not found: " + string.Join("; ", problems);
+            Problem = RoverPartXml.Problem ?? "Rover parts not found: " + string.Join("; ", problems);
             throw new InvalidOperationException(Problem);
         }
-        PartCatalogue catalogue = LoadCatalogue(folder, problems);
+        PartCatalogue catalogue = PartCatalogue.Load(json.Select(d => (d.Mod, (Stream)new MemoryStream(d.Json))), problems);
         GameAccess.Resolve();
         var registry = new RoverRegistry(parts, catalogue);
         _harmony = new Harmony(HarmonyId);
@@ -76,22 +76,6 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         foreach (string problem in problems) log("rovers: " + problem);
         if (GameAccess.Problem != null) log("rovers: " + GameAccess.Problem);
         State = SystemState.Running;
-    }
-
-    // The physics catalogue from the same files: every number the rig and the solver need.
-    private static PartCatalogue LoadCatalogue(string folder, List<string> problems)
-    {
-        var streams = new List<(string, Stream)>();
-        try
-        {
-            foreach (string file in Directory.EnumerateFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal))
-                streams.Add((Path.GetFileName(file), File.OpenRead(file)));
-            return PartCatalogue.Load(streams, problems);
-        }
-        finally
-        {
-            foreach (var (_, stream) in streams) stream.Dispose();
-        }
     }
 
     public void Stop()

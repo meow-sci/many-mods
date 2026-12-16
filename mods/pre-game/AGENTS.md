@@ -60,7 +60,7 @@ gaps that needs. The first system is **rovers**.
 | A patch, typed game call, content id or lifecycle hook | its row in [docs/upgrade-ksa/mods/pre-game.md](../../docs/upgrade-ksa/mods/pre-game.md) |
 | A contract | [docs/contracts.md](docs/contracts.md) and every system page that provides or uses it |
 | Wheel, soil or solver behaviour | [docs/rovers/physics.md](docs/rovers/physics.md) and its tests |
-| A part's size, mass, pivot or name | [docs/rovers/parts.md](docs/rovers/parts.md), `rovers/game/Content/rover-parts.json`, the XML |
+| A part's size, mass, pivot or name | [docs/rovers/parts.md](docs/rovers/parts.md), the XML, then `tools/check-parts.py --write-json` |
 | An element or attribute of the part XML, or a sub-part or connector key code looks for | [docs/contracts.md](docs/contracts.md) "The part data line", the guide for part makers, the sample part mod |
 | A new system | `docs/systems/<id>.md`, [docs/overview.md](docs/overview.md), this file if the rules change |
 | A feature | its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |

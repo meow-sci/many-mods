@@ -103,5 +103,11 @@ textures. Once a system's code is installed, new parts for it load the same way 
 7. A system with parts is not finished without: a guide for part makers, an asset-only sample mod made from that guide alone, a game
    scenario that uses it, and an architecture test that finds no part ids in the code.
 
-Not met yet: the rovers read their numbers from `RoverParts/rover-parts.json` in our folder until Task 9b of
-[the rover plan](plans/rovers.md) is done.
+The rovers meet it since 2026-12-16 (Task 9b of [the rover plan](plans/rovers.md)): the guide is
+[rovers/making-parts.md](rovers/making-parts.md), the sample `tests/game/mods/pre-game-sample-wheel/` and its scenario `sample-wheel`,
+the architecture test in `tests/PreGame.Rovers.Game.Tests/ArchitectureTests.cs`. `rovers/game/Content/rover-parts.json` is still
+written from the XML (`tools/check-parts.py --write-json`) for the lab and the physics tests, which read no XML yet; the game
+never reads it and it does not ship.
+
+When the game gets wheels, motors or suspensions of its own, our `PreGame*` elements go: the rovers system's exit page
+([systems/rovers.md](systems/rovers.md)) then gets a section on moving a part over, element by element.

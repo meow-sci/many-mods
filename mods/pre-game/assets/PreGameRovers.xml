@@ -203,6 +203,9 @@
         <MassSpecificInertia Ixx="0.00814" Iyy="0.01201" Izz="0.00814" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameWheel Radius="0.131" Width="0.16" CrownDrop="0.0078" SpinInertia="0.012" RadialStiffness="60000" StopTravel="0" StopStiffness="0" Grousers="25" GrouserHeight="0.005" RockGrip="0.65" RollingResistance="0.01" CentreY="-0.02" />
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_WheelChevron_Atlas" Path="Meshes/WheelChevron.glb" />
@@ -270,6 +273,9 @@
         <MassSpecificInertia Ixx="0.03521" Iyy="0.04375" Izz="0.03521" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameWheel Radius="0.25" Width="0.4" CrownDrop="0.002" SpinInertia="0.175" RadialStiffness="120000" StopTravel="0" StopStiffness="0" Grousers="24" GrouserHeight="0.0075" RockGrip="0.7" RollingResistance="0.01" CentreY="-0.05" />
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_WheelFineTread_Atlas" Path="Meshes/WheelFineTread.glb" />
@@ -337,6 +343,9 @@
         <MassSpecificInertia Ixx="0.03362" Iyy="0.04842" Izz="0.03362" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameWheel Radius="0.263" Width="0.336" CrownDrop="0.004" SpinInertia="0.3389" RadialStiffness="180000" StopTravel="0" StopStiffness="0" Grousers="48" GrouserHeight="0.01" RockGrip="0.75" RollingResistance="0.01" CentreY="-0.04" />
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_WheelMesh_Atlas" Path="Meshes/WheelMesh.glb" />
@@ -404,6 +413,9 @@
         <MassSpecificInertia Ixx="0.06296" Iyy="0.11710" Izz="0.06296" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameWheel Radius="0.409" Width="0.23" CrownDrop="0.01" SpinInertia="0.6323" RadialStiffness="6800" StopTravel="0.083" StopStiffness="106500" Grousers="64" GrouserHeight="0.002" RockGrip="0.6" RollingResistance="0.02" CentreY="-0.02" />
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_WheelSpring_Atlas" Path="Meshes/WheelSpring.glb" />
@@ -471,6 +483,9 @@
         <MassSpecificInertia Ixx="0.07941" Iyy="0.14175" Izz="0.07941" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameWheel Radius="0.45" Width="0.32" CrownDrop="0.015" SpinInertia="2.1263" RadialStiffness="45000" StopTravel="0.11" StopStiffness="250000" Grousers="72" GrouserHeight="0.003" RockGrip="0.8" RollingResistance="0.02" CentreY="-0.03" />
+    </Components>
   </Part>
 
   <!-- Hub motors. Origin on the inner face. Inner stacks on a suspension hub, Outer takes the wheel, Surface puts the
@@ -553,6 +568,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="40" />
       </PowerConsumer>
+      <PreGameMotor StallTorque="10" PeakPower="40" NoLoadSpeed="12" Efficiency="0.7" BrakeTorque="20" CopperLoss="0.35" Diameter="0.1" Length="0.12" />
     </Components>
   </Part>
 
@@ -632,6 +648,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="400" />
       </PowerConsumer>
+      <PreGameMotor StallTorque="250" PeakPower="400" NoLoadSpeed="8" Efficiency="0.75" BrakeTorque="500" CopperLoss="0.004" Diameter="0.19" Length="0.2" />
     </Components>
   </Part>
 
@@ -711,6 +728,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="3000" />
       </PowerConsumer>
+      <PreGameMotor StallTorque="160" PeakPower="3000" NoLoadSpeed="45" Efficiency="0.8" BrakeTorque="400" CopperLoss="0.012" Diameter="0.24" Length="0.16" />
     </Components>
   </Part>
 
@@ -790,6 +808,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="22000" />
       </PowerConsumer>
+      <PreGameMotor StallTorque="900" PeakPower="22000" NoLoadSpeed="90" Efficiency="0.88" BrakeTorque="1800" CopperLoss="0.002" Diameter="0.3" Length="0.22" />
     </Components>
   </Part>
 
@@ -953,6 +972,17 @@
         <MassSpecificInertia Ixx="0.00664" Iyy="0.00738" Izz="0.01352" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameCorner TravelUp="0.13" TravelDown="0.15" WheelRateMin="2000" WheelRateMax="16000" DampingBump="0.3" DampingRebound="0.5" SteerMax="0.558505" SteerRate="1.047198" HubConnector="Hub" MassMoving="5.5">
+        <Hub X="-0.16" Y="0.42" Z="0" />
+        <Pivot X="0" Y="-0.25" Z="0" />
+        <PivotAxis X="0" Y="0" Z="1" />
+        <SteerPivot X="-0.16" Y="0.34" Z="0" />
+        <SteerAxis X="1" Y="0" Z="0" />
+        <MassCentreMoving X="-0.123918" Y="0.305067" Z="0" />
+        <TieOuter X="-0.1" Y="0.34" Z="0.14" />
+      </PreGameCorner>
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_CornerXL_Atlas" Path="Meshes/CornerXL.glb" />
@@ -1111,6 +1141,17 @@
         <MassSpecificInertia Ixx="0.01528" Iyy="0.01053" Izz="0.02530" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameCorner TravelUp="0.28" TravelDown="0.28" WheelRateMin="4000" WheelRateMax="60000" DampingBump="0.35" DampingRebound="0.6" SteerMax="0.523599" SteerRate="1.570796" HubConnector="Hub" MassMoving="19">
+        <Hub X="-0.28" Y="0.62" Z="0" />
+        <Pivot X="-0.1233" Y="0.0928" Z="0" />
+        <PivotAxis X="0" Y="0" Z="1" />
+        <SteerPivot X="-0.28" Y="0.52" Z="0" />
+        <SteerAxis X="1" Y="0" Z="0" />
+        <MassCentreMoving X="-0.162461" Y="0.460684" Z="0" />
+        <TieOuter X="-0.14" Y="0.52" Z="0.18" />
+      </PreGameCorner>
+    </Components>
   </Part>
 
   <!-- Rocker-bogies, a left and a right hand (the editor cannot mirror). Mount on any surface or Node on a
@@ -1253,6 +1294,21 @@
         <MassSpecificInertia Ixx="0.02971" Iyy="0.03567" Izz="0.00637" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameRockerBogie Size="S" Side="left" RockerLimit="0.436332" BogieLimit="0.698132" SteerMax="1.570796" SteerRate="0.785398" MassRocker="2.6" MassBogie="1.6" MassBase="0.8" CentreOfMassBehindPivot="0.15" Wheelbase="1.25">
+        <Pivot X="0" Y="-0.05" Z="0" />
+        <PivotAxis X="0" Y="1" Z="0" />
+        <BogiePivot X="-0.133" Y="-0.08" Z="-0.418" />
+        <HubFront X="-0.355" Y="-0.17" Z="0.486" />
+        <HubMiddle X="-0.355" Y="-0.21" Z="-0.169" />
+        <HubRear X="-0.355" Y="-0.17" Z="-0.764" />
+        <SteerPivotFront X="-0.18" Y="-0.27" Z="0.486" />
+        <SteerPivotRear X="-0.18" Y="-0.27" Z="-0.764" />
+        <SteerAxis X="1" Y="0" Z="0" />
+        <MassCentreRocker X="-0.162667" Y="-0.08" Z="0.022667" />
+        <MassCentreBogie X="-0.281" Y="-0.08" Z="-0.450333" />
+      </PreGameRockerBogie>
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_RockerBogieSRight_Atlas" Path="Meshes/RockerBogieSRight.glb" />
@@ -1392,6 +1448,21 @@
         <MassSpecificInertia Ixx="0.02971" Iyy="0.03567" Izz="0.00637" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameRockerBogie Size="S" Side="right" RockerLimit="0.436332" BogieLimit="0.698132" SteerMax="1.570796" SteerRate="0.785398" MassRocker="2.6" MassBogie="1.6" MassBase="0.8" CentreOfMassBehindPivot="0.15" Wheelbase="1.25">
+        <Pivot X="0" Y="0.05" Z="0" />
+        <PivotAxis X="0" Y="1" Z="0" />
+        <BogiePivot X="-0.133" Y="0.08" Z="-0.418" />
+        <HubFront X="-0.355" Y="0.17" Z="0.486" />
+        <HubMiddle X="-0.355" Y="0.21" Z="-0.169" />
+        <HubRear X="-0.355" Y="0.17" Z="-0.764" />
+        <SteerPivotFront X="-0.18" Y="0.27" Z="0.486" />
+        <SteerPivotRear X="-0.18" Y="0.27" Z="-0.764" />
+        <SteerAxis X="1" Y="0" Z="0" />
+        <MassCentreRocker X="-0.162667" Y="0.08" Z="0.022667" />
+        <MassCentreBogie X="-0.281" Y="0.08" Z="-0.450333" />
+      </PreGameRockerBogie>
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_RockerBogieMLeft_Atlas" Path="Meshes/RockerBogieMLeft.glb" />
@@ -1531,6 +1602,21 @@
         <MassSpecificInertia Ixx="0.09669" Iyy="0.11351" Izz="0.01723" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameRockerBogie Size="M" Side="left" RockerLimit="0.436332" BogieLimit="0.785398" SteerMax="1.570796" SteerRate="0.785398" MassRocker="21" MassBogie="13" MassBase="6" CentreOfMassBehindPivot="0.27" Wheelbase="2.26">
+        <Pivot X="0" Y="-0.1" Z="0" />
+        <PivotAxis X="0" Y="1" Z="0" />
+        <BogiePivot X="-0.24" Y="-0.18" Z="-0.754" />
+        <HubFront X="-0.642" Y="-0.4" Z="0.88" />
+        <HubMiddle X="-0.642" Y="-0.52" Z="-0.304" />
+        <HubRear X="-0.642" Y="-0.4" Z="-1.38" />
+        <SteerPivotFront X="-0.3" Y="-0.56" Z="0.88" />
+        <SteerPivotRear X="-0.3" Y="-0.56" Z="-1.38" />
+        <SteerAxis X="1" Y="0" Z="0" />
+        <MassCentreRocker X="-0.294" Y="-0.18" Z="0.042" />
+        <MassCentreBogie X="-0.508" Y="-0.18" Z="-0.812667" />
+      </PreGameRockerBogie>
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_RockerBogieMRight_Atlas" Path="Meshes/RockerBogieMRight.glb" />
@@ -1670,6 +1756,21 @@
         <MassSpecificInertia Ixx="0.09669" Iyy="0.11351" Izz="0.01723" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameRockerBogie Size="M" Side="right" RockerLimit="0.436332" BogieLimit="0.785398" SteerMax="1.570796" SteerRate="0.785398" MassRocker="21" MassBogie="13" MassBase="6" CentreOfMassBehindPivot="0.27" Wheelbase="2.26">
+        <Pivot X="0" Y="0.1" Z="0" />
+        <PivotAxis X="0" Y="1" Z="0" />
+        <BogiePivot X="-0.24" Y="0.18" Z="-0.754" />
+        <HubFront X="-0.642" Y="0.4" Z="0.88" />
+        <HubMiddle X="-0.642" Y="0.52" Z="-0.304" />
+        <HubRear X="-0.642" Y="0.4" Z="-1.38" />
+        <SteerPivotFront X="-0.3" Y="0.56" Z="0.88" />
+        <SteerPivotRear X="-0.3" Y="0.56" Z="-1.38" />
+        <SteerAxis X="1" Y="0" Z="0" />
+        <MassCentreRocker X="-0.294" Y="0.18" Z="0.042" />
+        <MassCentreBogie X="-0.508" Y="0.18" Z="-0.812667" />
+      </PreGameRockerBogie>
+    </Components>
   </Part>
 
   <!-- Rover cores: make a craft a rover, mark forward (+Z) and up (+X), and give control like a probe core. Mount sits on any
@@ -1750,6 +1851,9 @@
       <PowerConsumer Key="Housekeeping" PowerSwitch="true" HasStatusLight="true">
         <Consumed W="4" />
       </PowerConsumer>
+      <PreGameCore Battery="100000" Draw="4">
+        <Size X="0.07" Y="0.12" Z="0.16" />
+      </PreGameCore>
     </Components>
   </Part>
 
@@ -1827,6 +1931,9 @@
       <PowerConsumer Key="Housekeeping" PowerSwitch="true" HasStatusLight="true">
         <Consumed W="20" />
       </PowerConsumer>
+      <PreGameCore Battery="500000" Draw="20">
+        <Size X="0.14" Y="0.28" Z="0.36" />
+      </PreGameCore>
     </Components>
   </Part>
 
@@ -1894,6 +2001,9 @@
       <Battery Key="Cells">
         <MaximumCapacity J="1600000" />
       </Battery>
+      <PreGameBattery Energy="1600000">
+        <Size X="0.08" Y="0.14" Z="0.2" />
+      </PreGameBattery>
     </Components>
   </Part>
 
@@ -1959,6 +2069,9 @@
       <Battery Key="Cells">
         <MaximumCapacity J="9000000" />
       </Battery>
+      <PreGameBattery Energy="9000000">
+        <Size X="0.16" Y="0.3" Z="0.4" />
+      </PreGameBattery>
     </Components>
   </Part>
 
@@ -2024,6 +2137,9 @@
       <Battery Key="Cells">
         <MaximumCapacity J="31000000" />
       </Battery>
+      <PreGameBattery Energy="31000000">
+        <Size X="0.24" Y="0.45" Z="0.6" />
+      </PreGameBattery>
     </Components>
   </Part>
 
@@ -2095,6 +2211,11 @@
         <MassSpecificInertia Ixx="0.05847" Iyy="0.04417" Izz="0.02097" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameChassis >
+        <Size X="0.2" Y="0.46" Z="0.7" />
+      </PreGameChassis>
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_ChassisM_Atlas" Path="Meshes/ChassisM.glb" />
@@ -2162,6 +2283,11 @@
         <MassSpecificInertia Ixx="0.37083" Iyy="0.28470" Izz="0.11553" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameChassis >
+        <Size X="0.42" Y="1.1" Z="1.8" />
+      </PreGameChassis>
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_ChassisL_Atlas" Path="Meshes/ChassisL.glb" />
@@ -2233,6 +2359,11 @@
         <MassSpecificInertia Ixx="0.88417" Iyy="0.80297" Izz="0.08547" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameChassis >
+        <Size X="0.16" Y="1" Z="3.1" />
+      </PreGameChassis>
+    </Components>
   </Part>
 
   <MeshAtlas Id="PreGame_Rover_ChassisDune_Atlas" Path="Meshes/ChassisDune.glb" />
@@ -2307,6 +2438,11 @@
         <MassSpecificInertia Ixx="1.08333" Iyy="0.97354" Izz="0.13021" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <PreGameChassis >
+        <Size X="0.35" Y="1.2" Z="3.4" />
+      </PreGameChassis>
+    </Components>
   </Part>
 
   <!-- Camera mast: Bottom on any surface or Node on a node; the Head turns about X on top of the tube. -->

@@ -4,15 +4,17 @@
 docs/rovers/parts.md is the contract. This compares it with the four files that carry its numbers:
 
   art/dims.json                        sizes, pivots, connectors and hulls the models are built to
-  assets/PreGameRovers.xml             the parts as the game loads them
-  rovers/game/Content/rover-parts.json the physics numbers the rover simulation reads
+  assets/PreGameRovers.xml             the parts as the game loads them, with their physics numbers (PreGame* elements)
+  rovers/game/Content/rover-parts.json the same physics numbers, written from the XML for the lab and the physics tests
   assets/Meshes/*.glb                  the meshes and hulls (names only: triangle counts and texture sizes are art's)
 
 It checks that the same parts exist everywhere with the same names, sub-parts in the same order at the same pivots,
 the same connectors in the same order, places, facings and flags, the same masses, and that every mesh, hull, material
 and texture the XML names exists. Left-hand rocker-bogies are the right-hand ones mirrored (Y negated).
 
-Usage: python3 mods/pre-game/tools/check-parts.py [--root mods/pre-game]
+Usage: python3 mods/pre-game/tools/check-parts.py [--root mods/pre-game] [--write-json]
+--write-json writes rover-parts.json from the XML first (the XML is the one source; the JSON only feeds the lab and the
+physics tests until they read the XML).
 Prints one line per part and ends with CHECK PASSED or CHECK FAILED; the exit code is the number of problems (at most 1).
 Standard library only, so it runs in CI as it is.
 """
@@ -249,21 +251,95 @@ def glb_meshes(path):
     return [m.get("name") for m in gltf.get("meshes", [])]
 
 
+
+# ---------------------------------------------------------------- XML physics elements (docs/rovers/making-parts.md)
+
+ELEMENT_SECTION = {"PreGameWheel": ("wheels", None), "PreGameMotor": ("motors", None), "PreGameCore": ("cores", None),
+                   "PreGameBattery": ("batteries", None), "PreGameChassis": ("chassis", None),
+                   "PreGameCorner": ("suspensions", "corner"), "PreGameRockerBogie": ("suspensions", "rockerBogie")}
+JSON_ABOUT = ("Written by tools/check-parts.py --write-json from the PreGame* elements of assets/PreGameRovers.xml, which are the "
+              "one source; only the lab and the physics tests read this file. SI units, angles in radians, positions in part axes.")
+
+
+def xml_number(text):
+    v = float(text)
+    return int(v) if v == int(v) and "." not in text and "e" not in text.lower() else v
+
+
+def physics_from_xml(parts):
+    """The rover-parts.json shape, from each part's PreGame* element: attributes and X/Y/Z children, mass from the part."""
+    out = {"schema": 1, "about": JSON_ABOUT, "wheels": {}, "motors": {}, "suspensions": {}, "cores": {}, "batteries": {},
+           "chassis": {}}
+    for pid, part in parts.items():
+        comps = part.find("Components")
+        for el in (comps if comps is not None else []):
+            if el.tag not in ELEMENT_SECTION:
+                continue
+            section, kind = ELEMENT_SECTION[el.tag]
+            entry = {"kind": kind} if kind else {}
+            mass = sum(float(m.find("Mass").get("Kg")) for m in part.iter("CustomMass"))
+            if kind != "rockerBogie":
+                entry["mass"] = mass
+            for k, v in el.attrib.items():
+                key = k[0].lower() + k[1:]
+                try:
+                    entry[key] = xml_number(v)
+                except ValueError:
+                    entry[key] = v
+            for child in el:
+                entry[child.tag[0].lower() + child.tag[1:]] = [xml_number(child.get(a, "0")) for a in "XYZ"]
+            out[section][pid] = entry
+    return out
+
+
+def write_json(path, physics):
+    lines = ["{", f'  "schema": {physics["schema"]},', f'  "about": {json.dumps(physics["about"])},']
+    sections_ = [s for s in physics if isinstance(physics[s], dict)]
+    for si, s in enumerate(sections_):
+        lines.append(f'  "{s}": {{')
+        items = list(physics[s].items())
+        for i, (pid, e) in enumerate(items):
+            lines.append(f'    "{pid}": {json.dumps(e)}' + ("," if i < len(items) - 1 else ""))
+        lines.append("  }" + ("," if si < len(sections_) - 1 else ""))
+    lines.append("}")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def normalised(physics):
+    def n(v):
+        if isinstance(v, bool) or isinstance(v, str):
+            return v
+        if isinstance(v, (int, float)):
+            return round(float(v), 9)
+        if isinstance(v, list):
+            return [n(x) for x in v]
+        if isinstance(v, dict):
+            return {k: n(x) for k, x in v.items()}
+        return v
+    return {k: n(v) for k, v in physics.items() if k != "about"}
+
+
 # ---------------------------------------------------------------- checks
 
 def mirror(v, mirrored):
     return [v[0], -v[1], v[2]] if mirrored else list(v)
 
 
-def check(root_dir):
+def check(root_dir, write=False):
     c = Checker()
     page_text = (root_dir / "docs/rovers/parts.md").read_text(encoding="utf-8")
     page, _ = page_parts(page_text)
     dims_all = json.loads((root_dir / "art/dims.json").read_text(encoding="utf-8"))
     dims = dims_all["parts"]
     sets = dims_all.get("sets", {})
-    physics = json.loads((root_dir / "rovers/game/Content/rover-parts.json").read_text(encoding="utf-8"))
     _, xparts, xsubs, atlases, textures, materials = read_xml(root_dir / "assets/PreGameRovers.xml")
+    physics = physics_from_xml(xparts)
+    json_path = root_dir / "rovers/game/Content/rover-parts.json"
+    if write:
+        write_json(json_path, physics)
+    written = json.loads(json_path.read_text(encoding="utf-8"))
+    if normalised(written) != normalised(physics):
+        c.fail("rover-parts.json", "differs from the PreGame* elements of the XML: run check-parts.py --write-json")
     meshes_dir = root_dir / "assets/Meshes"
 
     # The same parts everywhere.
@@ -712,8 +788,9 @@ def main():
     here = Path(__file__).resolve().parent.parent
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=here, help="the mod's folder (default: mods/pre-game)")
+    ap.add_argument("--write-json", action="store_true", help="write rover-parts.json from the XML first")
     args = ap.parse_args()
-    c = check(args.root.resolve())
+    c = check(args.root.resolve(), args.write_json)
     for p in c.problems:
         print("  " + p)
     if c.problems:

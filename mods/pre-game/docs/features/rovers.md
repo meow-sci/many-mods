@@ -43,7 +43,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | B5 | Ready-made rovers to load in the editor | planned | [integration](../rovers/integration.md) | `editor` |
 | B6 | Models after real NASA rover wheels and suspensions; photographs, their credits and the .blend files stay in the mod | built | [art](../rovers/art.md) | `art/check.py` |
 | B7 | Metal and paint are a little worn: grime, scratches, imperfection, not overdone | partly: baked, not judged in the game | [art](../rovers/art.md) | fidelity pass |
-| B8 | Parts are data: every property (mass is the part's own) is in part XML, and asset-only mods by others just work | planned: Task 9b | [contracts](../contracts.md) | sample wheel mod; architecture test |
+| B8 | Parts are data: every property (mass is the part's own) is in part XML, and asset-only mods by others just work | built: `sample-wheel` 2026-12-16 (an asset-only wheel with four attributes drives a 6-wheel rover 1.12 m/s, picture `sample-wheel-rover-driving`), ArchitectureTests, check-parts (every number the same as the last JSON). The lab and physics tests still read a JSON written from the XML | [contracts](../contracts.md) | sample wheel mod; architecture test |
 
 # Driving
 

@@ -4,8 +4,8 @@ namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
 /// Which part ids are rover parts and what kind, with the few wheel numbers the adapter needs to find the ground
-/// (radius, width, hub offset). Read from every RoverParts/*.json beside the assembly, so parts of other systems join
-/// in. The full physics catalogue is the physics project's; this list only lets the adapter see rovers.
+/// (radius, width, hub offset). Read from the PreGame elements of every loaded part, whichever mod brought it
+/// (<see cref="RoverPartXml"/>). The full physics catalogue is the physics project's; this list only lets the adapter see rovers.
 /// </summary>
 internal sealed class RoverPartList
 {
@@ -22,27 +22,23 @@ internal sealed class RoverPartList
 
     public bool TryGetWheel(string partId, out WheelSize wheel) => _wheels.TryGetValue(partId, out wheel);
 
-    public static RoverPartList Load(string folder, List<string> problems)
+    /// <summary>From the document <see cref="RoverPartXml.ToJson"/> makes of the loaded parts.</summary>
+    public static RoverPartList Load(List<(string Mod, byte[] Json)> documents, List<string> problems)
     {
         var list = new RoverPartList();
-        if (!Directory.Exists(folder))
-        {
-            problems.Add($"no rover parts folder at {folder}");
-            return list;
-        }
-        foreach (string file in Directory.EnumerateFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal))
+        foreach (var (mod, json) in documents)
         {
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                using var doc = JsonDocument.Parse(json);
                 list.Read(doc.RootElement);
             }
-            catch (Exception ex) when (ex is JsonException or IOException or InvalidOperationException or FormatException)
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
             {
-                problems.Add($"{Path.GetFileName(file)}: {ex.Message}");
+                problems.Add($"{mod}: {ex.Message}");
             }
         }
-        if (list.Count == 0) problems.Add("no rover parts found");
+        if (list.Count == 0) problems.Add("no rover parts found: no loaded part carries a PreGame element");
         return list;
     }
 

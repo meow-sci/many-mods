@@ -32,12 +32,9 @@ status: draft
   connector, listed last, all at the same place and facing.
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
   cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
-* Physics numbers are read from every `RoverParts/*.json` in the mod's folder (ours is `rover-parts.json`), so another pre-game system can
-  bring wheels, motors, suspensions and cores of its own by shipping a file in the same format. Format: `schema` 1, then the sections
-  `wheels`, `motors`, `suspensions`, `cores`, `batteries` and `chassis`, each an object of part id to an object of numbers (SI units,
-  angles in radians, positions in part axes). Nothing in a file stops the others loading: an unreadable file, an entry that is not
-  an object, a part id listed twice (in one file or across files; the first stays) and a part with any number outside its range is
-  skipped and logged. Ranges: wheel radius 0.02 to 3 m, width 0.01 to 2 m, mass 0.05 to 5 000 kg, crown drop up to half the radius,
+* Physics numbers are part XML: one `PreGame*` element in the part's `<Components>` ([making-parts.md](making-parts.md) lists every
+  attribute, unit and default), read from every loaded part of every mod. Nothing in one part stops the others: a part missing a
+  required attribute, a part id met twice and a part with any number outside its range is skipped and logged with its mod. Ranges: wheel radius 0.02 to 3 m, width 0.01 to 2 m, mass 0.05 to 5 000 kg, crown drop up to half the radius,
   spin inertia above 0 and at most mass x radius^2, radial stiffness 100 to 1e8 N/m, stop travel up to the radius, stop stiffness up
   to 1e9 N/m, 0 to 1 000 grousers of at most 0.1 m, rock grip 0 to 2, rolling resistance 0 to 0.5, centre within 2 m; motor stall
   torque 0.01 to 1e5 N m, peak power 0.1 W to 10 MW, no-load speed 0.1 to 1 000 rad/s, efficiency 0.05 to 1, brake up to 1e6 N m,
@@ -50,8 +47,9 @@ status: draft
 * Icons (`ThumbnailRotation`, XYZ radians): wheels and motors -0.61 about X, seen from outboard, ahead and above;
   corners -1.13 (from ahead, both wishbones); rocker-bogies -0.52 (Right) and -2.62 (Left), from outboard; cores and
   batteries (-0.96, 0, 0.35) and bodies (-0.87, 0, 0.52), from above, ahead and to the side; the mast -0.87, upright.
-* Numbers below live in `rovers/game/Content/rover-parts.json`, shipped as `RoverParts/rover-parts.json` (physics) and `assets/PreGameRovers.xml` (mass, connectors,
-  hulls). `tools/check-parts.py` compares both with this page's tables and with the meshes.
+* Numbers below live in `assets/PreGameRovers.xml` (the `PreGame*` elements; mass, connectors and hulls are the game's own XML).
+  `tools/check-parts.py --write-json` writes them to `rovers/game/Content/rover-parts.json` for the lab and the physics tests, and
+  `tools/check-parts.py` compares both with this page's tables and with the meshes.
 
 # Names
 
@@ -72,7 +70,7 @@ second one `Inner` turns with it where listed. The diameter is the skin's; grous
 | `WheelMesh` | Mesh Wheel (0.82 m) | Lunar Roving Vehicle: woven zinc-coated wire, titanium chevron straps over half of it, spun aluminium hub, titanium inner stop | 0.818 | 0.23 | -0.02 | 5.4 | 6 800 (then 106 500 past 0.083 m, the inner stop) | 64 x 0.002 | 0.60 | `Inner` (hub and stop) |
 | `WheelSpring` | Spring Wheel (0.9 m) | superelastic nickel-titanium spring tyre | 0.90 | 0.32 | -0.03 | 15 | 45 000 (then 250 000 past 0.11 m) | 72 x 0.003 | 0.80 | `Inner` (rim) |
 
-Derived numbers, in `rover-parts.json` beside the ones above:
+Derived numbers, in the XML beside the ones above:
 
 * **Spin inertia** = 0.7 x mass x R² (most of a rover wheel's mass is in its skin and grousers; a thin hoop would be 1.0, a
   solid disc 0.5).
@@ -146,7 +144,7 @@ They fit flat and round surfaces and structural connectors of any part. A motor,
 suspension, only the wheel's own give. Origin on the mounting face, connectors `Mount` (facing the chassis, `ToSurface`) and `Node`
 (the same place and facing, for structural connectors) there, listed last. Hub connectors face outboard.
 
-Steering, for both kinds: the hub and the wheel on it turn about an axis along X (`steerAxis` in `rover-parts.json`) through a
+Steering, for both kinds: the hub and the wheel on it turn about an axis along X (`SteerAxis` in the XML) through a
 steering pivot: a corner's kingpin, the upright's pivot (`steerPivot`); for a rocker-bogie's front and rear forks, the wheel
 centre (`steerPivotFront`, `steerPivotRear`; the forks' sub-part pivots lie on that line).
 

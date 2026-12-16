@@ -25,6 +25,7 @@ description: Entry point to what is known about the pre-game mod, its systems an
 * [Physics](rovers/physics.md) - the design of the wheel, soil, obstacle, suspension and drive simulation, with its equations.
 * [Game integration](rovers/integration.md) - hooks, threads, terrain and boulder access, parking, time compression, power and keys.
 * [Parts](rovers/parts.md) - the part catalogue: axes, pivots, sizes, masses, names.
+* [Making parts](rovers/making-parts.md) - how anyone makes a rover wheel, motor or suspension in an asset-only mod: every PreGame element and attribute.
 * [Art](rovers/art.md) - how the models and textures are made and judged.
 * [Testing](rovers/testing.md) - headless checks, the rovers-lab tool and how to run the game tests.
 * [Real rovers](research/real-world-rovers.md) - measured facts about real rover wheels, suspensions and motors, with sources.

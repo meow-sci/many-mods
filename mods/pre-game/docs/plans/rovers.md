@@ -366,26 +366,30 @@ data, no code) and it just works with pre-game installed. Runs first in batch B;
 `tests/game/mods/pre-game-sample-wheel/` (the proof, never shipped). Change `PartCatalogue`, `RoverPartList`, the lab's loading,
 `tools/check-parts.py`, `assets/PreGameRovers.xml`. Delete `rover-parts.json` and the `RoverParts/` folder.
 
-- [ ] One element per family inside `<Part><Components>`: `PreGameWheel`, `PreGameMotor`, `PreGameCorner`, `PreGameRockerBogie`,
+- [x] One element per family inside `<Part><Components>`: `PreGameWheel`, `PreGameMotor`, `PreGameCorner`, `PreGameRockerBogie`,
   `PreGameCore`, `PreGameBattery`, `PreGameChassis`. The prefix keeps them clear of what the game may add one day. Attributes carry the
   names and SI units of the JSON, in the game's capitals: `<PreGameWheel Radius="0.409" Width="0.23" RadialStiffness="6800" .../>`.
   Types extend `ModuleBase.TemplateDataBase`; a postfix on `XmlHelper.BuildAttributeOverrides` adds them to `PartTemplate.Components`
   (branch `feat/party-light`, `mods/party-light/src/Hooks.cs`, does this and is proven in the game). It must run before the game
   first reads content. They are data only: no module is created and nothing is written into saves.
-- [ ] Every property of the JSON is an attribute, for every family; only mass is not, it is the part's own. Our parts write all of them out,
+- [x] Every property of the JSON is an attribute, for every family; only mass is not, it is the part's own. Our parts write all of them out,
   as complete examples to copy (Alex, 2026-12-16).
-- [ ] Only what defines the part is required: for a wheel `Radius`, `Width` and `RadialStiffness`. The rest has stated defaults, mass
+- [x] Only what defines the part is required: for a wheel `Radius`, `Width` and `RadialStiffness`. The rest has stated defaults, mass
   comes from the part itself, spin inertia from mass and radius. Ranges and the skip-with-a-log-line rule stay as they are.
 - [ ] One source: the game reads the loaded part templates, of every mod; the lab and the checks read the same XML files without the
   game. No part ids in code: moving sub-parts are found by their `Key` (`Wheel` turns), named in making-parts.md as the contract.
-- [ ] Every number of every part is the same before and after (a test against the last JSON, then the JSON goes).
-- [ ] Proof in the game: the sample wheel, an asset-only mod in a folder of its own, shows in the editor, carries a rover and
+- [x] Every number of every part is the same before and after (a test against the last JSON, then the JSON goes).
+- [x] Proof in the game: the sample wheel, an asset-only mod in a folder of its own, shows in the editor, carries a rover and
   turns. Find out and write down what a player sees with such a mod but without pre-game.
-- [ ] making-parts.md: a whole wheel from mesh to rolling, every attribute with unit, range, default and what it changes on the ground.
-- [ ] Everything in contracts.md "The part data line" holds, rule by rule; its "Not met yet" note goes. An architecture test fails on a part
+- [x] making-parts.md: a whole wheel from mesh to rolling, every attribute with unit, range, default and what it changes on the ground.
+- [x] Everything in contracts.md "The part data line" holds, rule by rule; its "Not met yet" note goes. An architecture test fails on a part
   id in the code of `src/`, `rovers/game/` and `rovers/physics/`.
-- [ ] Contract note: when the game gets wheels of its own, these elements go, with a page on moving over (contracts.md). Touchpoint row.
-- [ ] Commit `feat(pre-game): wheels, motors and suspensions are described in part XML, so anyone can add their own`.
+- [x] Contract note: when the game gets wheels of its own, these elements go, with a page on moving over (contracts.md). Touchpoint row.
+- [x] Commit `feat(pre-game): wheels, motors and suspensions are described in part XML, so anyone can add their own`.
+
+Done 2026-12-16, but for one point: the lab and the physics tests (another agent's ground then) still read
+`rovers/game/Content/rover-parts.json`, now written from the XML by `tools/check-parts.py --write-json` and checked against it;
+the game reads the XML only and the JSON no longer ships. Moving the lab and the tests to the XML closes it.
 
 ### Task 9c: Soft wheels flatten
 

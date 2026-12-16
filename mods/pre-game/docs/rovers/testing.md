@@ -26,7 +26,7 @@ status: draft
 | `sweep <course> --param section.part.key=a..b:n [--rover name]` | one verdict line per value of one number in `rover-parts.json` (for example `motors.PreGame_Rover_MotorS.stallTorque=6..12:4`), for tuning |
 | `slip [--rover name] [--fast]` | per rover, soil and traction limit on or off: pulling away from rest with W's (or Shift+W's) ramp, seconds over 50 % slip and the speed after 8 s |
 
-The lab reads the shipped `rover-parts.json`, so what is tuned is what ships.
+The lab reads `rovers/game/Content/rover-parts.json`, which `tools/check-parts.py --write-json` writes from the part XML, so what is tuned is what ships; a tuned number goes back into the XML.
 
 Courses are short JSON files in `rovers/lab/Courses` (terrain `flat`, `slope`, `ridge`, `bumps` or `crater`, seeded
 rocks, entry speed, run-up and finish distances, inputs by distance, `expect`: the verdict for each ready-made rover, and

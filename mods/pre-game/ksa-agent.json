@@ -5,7 +5,9 @@
 // Bridge commands: src/AgentCommands.cs. Test designs: tests/game/vehicles (tests/game/make-part-vehicles.py).
 {
   "mods": [
-    { "id": "pre-game", "solution": "PreGame.slnx" }
+    { "id": "pre-game", "solution": "PreGame.slnx" },
+    // An asset-only rover wheel made from docs/rovers/making-parts.md alone (the sample-wheel scenario), never shipped.
+    { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
   ],
   "vehicles": ["tests/game/vehicles"],
   // Boulders are solid (and so obstacles for rover wheels, the probe scenario) only with the game's ground clutter

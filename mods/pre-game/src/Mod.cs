@@ -34,6 +34,20 @@ public sealed class Mod
     /// <summary>Why startup failed, for the harness and the log.</summary>
     internal static string? StartupError { get; private set; }
 
+    // Before Main: the game builds its part XML reader while loading content, long before the other hooks, and rover parts
+    // (docs/rovers/making-parts.md) must be readable by then.
+    [StarMapBeforeMain]
+    public void BeforeMain()
+    {
+        try { RoverPartXml.Apply(new Harmony(RoverPartXml.HarmonyId)); }
+        catch (Exception ex)
+        {
+            new Harmony(RoverPartXml.HarmonyId).UnpatchAll(RoverPartXml.HarmonyId);
+            RoverPartXml.Failed("rover part XML could not be read: " + ex.Message);
+            Log("rover part XML: " + ex);
+        }
+    }
+
     [StarMapAllModsLoaded]
     public void OnFullyLoaded()
     {
@@ -82,6 +96,8 @@ public sealed class Mod
             try { ClockPacer.Remove(_harmony); }
             catch (Exception ex) { Log($"unpatch: {ex}"); }
         }
+        try { new Harmony(RoverPartXml.HarmonyId).UnpatchAll(RoverPartXml.HarmonyId); }
+        catch (Exception ex) { Log($"unpatch part XML: {ex}"); }
         _harmony = null;
         Host = null;
         Pace = null;
