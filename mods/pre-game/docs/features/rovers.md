@@ -52,6 +52,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | D3 | Passing zero, either way, waits there 250 ms before the direction changes, so stopping is easy | partly: headless | [integration](../rovers/integration.md) "Keys" | headless suite |
 | D10 | Pulling away with W grips instead of spinning the wheels; Shift gives full power and lets them spin | planned | [physics](../rovers/physics.md) "Drivetrain" | headless: slip from rest on every soil |
 | D11 | Each motor has two settings of the player, in the editor and while driving: its maximum speed, up to what the part can do, and how fast W and S change the speed per second. Saved with craft and game | planned | [integration](../rovers/integration.md) "Motor settings" | settings and save tests; driving scenarios |
+| D12 | Several rovers drive at the same time: one with a set speed keeps driving when the player controls another vehicle | planned | [integration](../rovers/integration.md) "Keys" | two rovers, control switched between them |
 | D4 | A HUD while driving: motor speed, turn radius and steering, lamps for brake, slip, wheels off the ground and charge | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D5 | The speed is a vertical bar that fills, and can be clicked and dragged | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D7 | The HUD has a fixed size and fixed places for every text and lamp: nothing moves or flickers when values change | planned | [integration](../rovers/integration.md) "HUD" | size test; HUD scenario |
@@ -75,6 +76,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 
 # Changed wishes
 
+* 2026-12-16: a rover stopped when the player took another vehicle (our choice, not a wish); now it drives on (D12).
 * 2026-12-16: W and S were throttle while held; now they set a speed that stays (D2).
 * 2026-12-16: the wait at zero was 400 ms into reverse only; now 250 ms both ways (D3).
 * 2026-12-16: part numbers were a JSON file of the mod; now part XML (B8).
