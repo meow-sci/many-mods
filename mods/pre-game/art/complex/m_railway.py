@@ -318,8 +318,8 @@ for k, t in enumerate(range(int(S_OUT + 40), int(RAIL.length - 40), 60)):
     sg = -1 if k % 2 == 0 else 1
     x, y, z = offset(t, sg * 12.9, lay.TERRAIN)
     M.place('RailFloodlight', (x, y, z), yaw=heading_deg(t) - sg * 90)
-    M.light('spot', offset(t, sg * 11.9, 10.4), dir=(*rk.Local((0, 0, 0), heading_deg(t)).vec(0, -sg * .6), -1), range=34,
-            outer=70, inner=45, intensity=900, when='night')
+    M.light('spot', offset(t, sg * 11.9, 10.4), dir=(*rk.Local((0, 0, 0), heading_deg(t)).vec(0, -sg * .6), -1), range=40,
+            outer=75, inner=45, intensity=2500, when='night')
 
 
 # -- the launch platform ------------------------------------------------------------------------------------------------------------------

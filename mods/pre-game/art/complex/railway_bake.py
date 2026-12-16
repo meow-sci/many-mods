@@ -297,7 +297,7 @@ def platform_cells():
     for k in range(4):
         x, y, w, h = rk.CELLS['Platform'][f'Deck{k}']
         c = Canvas(w, h, 2.4, 2.4, '#74766f', .7, 0)
-        tread(c, 10 + k, worn=.6 if k != 2 else .3, soot=.85 if k == 2 else 0.0)
+        tread(c, 10 + k, worn=.6 if k != 2 else .3, soot=.55 if k == 2 else 0.0)
         if k == 3:                                                  # a tie-down socket in the middle
             d = np.hypot(c.x - 1.2, c.y - 1.2)
             c.hgt = np.where(d < .09, -.01, c.hgt)
