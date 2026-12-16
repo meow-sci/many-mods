@@ -29,6 +29,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | P5 | One soil for each body, invented where unknown; one kind of dirt for all of Earth | built | [physics](../rovers/physics.md) | headless suite |
 | P6 | Flight, landing and tipping follow mass, centre of mass and spin: big rovers can jump ridges at silly speeds | partly: headless only | [physics](../rovers/physics.md) | `ridge-jump` course; `dune-jump` |
 | P7 | Each wheel type behaves by its own numbers: woven mesh soft, machined wheels rigid | built | [parts](../rovers/parts.md) | headless suite |
+| P8 | A damaged rover keeps working with the undamaged wheels, motors and suspensions it has left, with physics that fit what remains | planned: the lost-wheel scenario fails | [integration](../rovers/integration.md) | headless removal of each part; lost wheel, lost motor and crash scenarios |
 
 # Building
 
