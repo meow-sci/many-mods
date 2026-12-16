@@ -80,6 +80,7 @@ PROPS = {   # name: (owner module, triangles)
     'Plant': ('grounds', 150), 'Bollard': ('grounds', 40), 'PathLamp': ('grounds', 80), 'Tree': ('grounds', 600),
     'Shrub': ('grounds', 200),
     'Cart': ('cart', 12000),
+    'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
 }
 # Furniture over 0.4 m gets one box collider wherever it is placed: full sizes (along the prop's x, y, z), centred over
 # its origin. Not the cart (a parked cart turns into a vehicle) and not things that stand on other furniture.
@@ -88,6 +89,7 @@ PROP_BOX = {
     'Sofa': (.9, 2.0, .6), 'Table': (1.0, 1.6, .47), 'Locker': (.5, .6, 1.3), 'Bunk': (2.8, 1.2, 1.3), 'Suit': (.44, .44, 1.05),
     'ToolChest': (.6, .9, .7), 'Barrel': (.5, .5, .58), 'Crate': (.8, .8, .6), 'Workbench': (2.0, .8, .6), 'Rack': (.6, .8, 1.3),
     'Cone': (.3, .3, .45), 'Bollard': (.24, .24, .8), 'PathLamp': (.32, .32, 1.2), 'Shrub': (1.6, 1.6, 1.2),
+    'TrackBox': (.7, 1.0, 1.5), 'RailFloodlight': (.4, .4, 11.5),
 }
 SMALL_PROP = .5          # props lower than this (m) are drawn within 45 m and cast no shadow; others within 120 m
 STEP_RISE = L['steps']['rise']
