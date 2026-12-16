@@ -50,6 +50,7 @@ internal static class SiteCamera
 
     private static void AfterOrbitFrame(IViewport inViewport)
     {
+        SiteSun.Tick();
         if (!_held) return;
         var camera = Program.GetMainCamera();
         if (!ReferenceEquals(inViewport.GetCamera(), camera)) return;

@@ -1,0 +1,368 @@
+{
+  "name": "complex",
+  "description": "Fixed views of the launch complex, used until the end of the project (docs/complex/integration.md, \"Drawing\"). Cameras are given in the site frame (metres: x east, y north, z up from the pad's centre at path level) or as scene places through complex.camera, and the time of day as the site's local solar time through complex.sun, so the views follow the layout and not world numbers. Day views at 12.5 h, then the whole site at dusk (17.2 h) and at night (21 h). The Surveyor rover stands 340 m south-east of the pad, out of the views.",
+  "defaults": {
+    "warmFrames": 150
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "Surveyor",
+            "replace": true,
+            "clearSite": true,
+            "latitude": 28.67159,
+            "longitude": -80.71876
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun-12.5",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 12.5
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "air-south-east",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 50,
+            "pos": [
+              250,
+              -650,
+              320
+            ],
+            "at": [
+              -170,
+              -60,
+              20
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "air-pad-side",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 50,
+            "pos": [
+              260,
+              160,
+              220
+            ],
+            "at": [
+              -220,
+              -70,
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "plaza-to-mission-control",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -240,
+              -80,
+              1.7
+            ],
+            "at": [
+              -357,
+              -94,
+              12
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "vab-opening",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 65,
+            "pos": [
+              -262,
+              -8,
+              2
+            ],
+            "at": [
+              -340,
+              -20,
+              45
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reception",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 70,
+            "place": "reception"
+          }
+        }
+      ]
+    },
+    {
+      "name": "mission-control-to-pad",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -352,
+              -88,
+              17.5
+            ],
+            "at": [
+              0,
+              -25,
+              25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "gallery-to-platform",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 80,
+            "pos": [
+              -348,
+              -37,
+              10.5
+            ],
+            "at": [
+              -340,
+              -20,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "science-center",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 70,
+            "place": "science"
+          }
+        }
+      ]
+    },
+    {
+      "name": "astronaut-hall",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 70,
+            "place": "astronaut-hall"
+          }
+        }
+      ]
+    },
+    {
+      "name": "pad-with-trench",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 55,
+            "pos": [
+              110,
+              -60,
+              30
+            ],
+            "at": [
+              15,
+              0,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "dish",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -40,
+              -250,
+              12
+            ],
+            "at": [
+              -85,
+              -192,
+              18
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun-17.2",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 17.2
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "dusk-whole",
+      "warmFrames": 300,
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 50,
+            "pos": [
+              250,
+              -650,
+              320
+            ],
+            "at": [
+              -170,
+              -60,
+              20
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun-21.0",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 21.0
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "night-whole",
+      "warmFrames": 300,
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 50,
+            "pos": [
+              250,
+              -650,
+              320
+            ],
+            "at": [
+              -170,
+              -60,
+              20
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        }
+      ]
+    }
+  ]
+}

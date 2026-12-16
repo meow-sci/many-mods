@@ -398,6 +398,35 @@ internal static class AgentCommands
         }.ToJsonString();
     }
 
+    [AgentCommand("complex.sun",
+        Summary = "Local solar time at the launch complex (12: sun on the meridian) and the sun's height there. hours runs the clock to "
+            + "that solar time (fast, slowing as it nears, then the speed is put back); running says it is on the way, so a shot list "
+            + "settles on running equals false. warp: the fastest speed used (3000).",
+        Params = ["hours:number - 0 to 24", "warp:number"])]
+    internal static string Sun(string parameters)
+    {
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
+        var p = document.RootElement;
+        var system = LaunchComplexSystem.Current ?? throw new InvalidOperationException("the launch complex is not running");
+        if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
+        if (p.TryGetProperty("hours", out var h))
+        {
+            double hours = h.GetDouble();
+            if (!(hours >= 0 && hours <= 24)) throw new ArgumentException("hours is 0 to 24");
+            double warp = p.TryGetProperty("warp", out var w) ? w.GetDouble() : 3000;
+            if (!(warp >= 1)) throw new ArgumentException("warp is at least 1");
+            SiteSun.Start(hours, warp);
+        }
+        return new JsonObject
+        {
+            ["solarHours"] = Math.Round(SiteSun.SolarHours(site), 3),
+            ["elevation"] = Math.Round(SiteSun.Elevation(site), 2),
+            ["target"] = SiteSun.Target,
+            ["running"] = SiteSun.Running,
+            ["speed"] = Universe.GetSimulationSpeed(),
+        }.ToJsonString();
+    }
+
     private static double3 Point(JsonElement p, string name)
     {
         if (!p.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Array || value.GetArrayLength() != 3)

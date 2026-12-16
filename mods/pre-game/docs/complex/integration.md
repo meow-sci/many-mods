@@ -110,18 +110,28 @@ One postfix on `Universe.UpdateRenderData(IViewport, int)`, and one in the edito
   No allocation per frame.
 * Budget: 1.5 ms of GPU time and 0.3 ms of CPU time at the plaza on the development PC, 900 000 triangles at most in view.
 
-**Measured (build 6067, RTX 5090, 1920x1080, game's default graphics, vsync off; `complex.options` and `bridge.frameTimes`).** At the
-plaza 165 pieces and 91 props (23 prop cells) are drawn, from 450 m in the air all 217 pieces and no props. CPU time of the postfix: 0.026 ms
-per frame at the plaza, 0.022 ms from the air (largest 0.15 ms), 0 bytes allocated per frame. Frame times with drawing on and off differ by
-less than the noise between two runs of the same setting (about 5 ms frames, rounds 0.3 to 0.5 ms apart), so the GPU cost of the block-out
-is below 0.3 ms. The static objects are looked up once, at the first frame; one that is not loaded is skipped and counted
-(`complex.state` `drawing.missingObjects`, `firstMissing`). `Camera.GetFieldOfView()` gives radians although `SetFieldOfView` takes degrees.
-Three throws in the frame switch drawing off (`drawing.problem`). The whole site is drawn wherever Earth is drawn within 60 km, also behind
-the editor's own scene (Task 7 decides what the editor shows).
+**Measured (build 6067, RTX 5090, 1920x1080, game's default graphics, vsync off; `complex.options` and `bridge.frameTimes`, 600
+frames uncapped, two rounds each, block-out scene of 346 pieces).** At the plaza 290 pieces and 91 props are drawn (23 prop cells), from
+450 m in the air all 345 and no props. Frame time added by each switch (mean, against off; noise between rounds about 0.1 ms):
+
+| Switch | Plaza | Air |
+|---|---|---|
+| `draw` (pieces and props) | +0.09 ms | +0.21 ms |
+| `shader` (glow and glass) | within noise | within noise |
+| `shadows` (afternoon sun) | +0.6 to +0.8 ms | +0.0 to +0.14 ms |
+| `lights` (dusk, 47 sent) | +0.04 to +0.05 ms | +0.08 to +0.12 ms |
+
+So 0.8 to 1.0 ms at the plaza with everything on, inside the 1.5 ms budget; shadows are most of it. CPU time of the postfix (cull,
+matrices, shadow casters, lights): 0.06 to 0.09 ms per frame, largest single frame 0.5 ms; **0 bytes allocated per frame** in every run.
+The static objects are looked up once, at the first frame; one that is not loaded is skipped and counted (`complex.state`
+`drawing.missingObjects`, `firstMissing`). `Camera.GetFieldOfView()` gives radians although `SetFieldOfView` takes degrees. Three throws
+in the frame switch drawing off (`drawing.problem`). The whole site is drawn wherever Earth is drawn within 60 km, also behind the
+editor's own scene (Task 7 decides what the editor shows).
 
 **Switches and fixed cameras (harness).** `complex.options` reads and sets `draw`, `shader`, `shadows`, `lights` and resets the drawing's
 counters. `complex.camera` holds the main camera at a site position looking at a site point (or at a scene place, at eye height, along its
-yaw), with a field of view, until `release`; the shot list `complex` uses it, so its views follow the layout and not world numbers.
+yaw), with a field of view, until `release`; `complex.sun` runs the clock to a local solar time at the site. The shot list `complex`
+uses both, so its views and light follow the layout and not world numbers.
 
 **Glass and glow.** `StaticObject.frag` draws no emission although it receives the texture, and its alpha is the map alone. At startup
 `Drawing/StaticShader.cs` reads the shader's text and changes it at two anchors: where lighting starts (`vec3 V = normalize(-inWorldPosition);`)
