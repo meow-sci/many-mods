@@ -183,16 +183,19 @@ def stand_in(atlas):
 
 
 def dress_atlases(night):
-    for atlas in materials.SHARED_ATLASES:
-        m = bpy.data.materials.get(materials.mat_id(atlas))
-        if m is None:
+    stand = {}
+    for m in list(bpy.data.materials):
+        atlas = next((x for x in materials.SHARED_ATLASES if m.name.split('.')[0] == materials.mat_id(x)), None)
+        if atlas is None or not m.use_nodes:
             continue
         diff = lay.TEXTURES / f'{materials.tex_name(atlas, "Diffuse")}.png'
         real = diff.exists() and bpy.data.images.load(str(diff), check_existing=True).size[0] > materials.PLACEHOLDER
         nt = m.node_tree
         b = nt.nodes['Principled BSDF']
         tex = nt.nodes.new('ShaderNodeTexImage')
-        tex.image = bpy.data.images.load(str(diff), check_existing=True) if real else stand_in(atlas)
+        if not real and atlas not in stand:
+            stand[atlas] = stand_in(atlas)
+        tex.image = bpy.data.images.load(str(diff), check_existing=True) if real else stand[atlas]
         tex.interpolation = 'Closest' if not real else 'Linear'
         nt.links.new(tex.outputs['Color'], b.inputs['Base Color'])
         if atlas in ('Screens', 'Signs'):
