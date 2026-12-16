@@ -9,7 +9,7 @@ internal static class Program
     {
         string filter = args.Length > 0 ? args[0] : "";
         (string Name, Action Run)[] checks = [.. SoilTests.All, .. TreadTests.All, .. ObstacleTests.All, .. RigTests.All, .. SolverTests.All, .. ObstacleDriveTests.All,
-            .. RigBuilderTests.All, .. DriveTests.All, .. CourseTests.All];
+            .. RigBuilderTests.All, .. DriveTests.All, .. CourseTests.All, .. HandOverTests.All];
         int failed = 0, ran = 0;
         foreach (var (name, run) in checks)
         {

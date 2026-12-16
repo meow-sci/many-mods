@@ -573,6 +573,23 @@ Also per wheel, in `RoverState`: the grip held on each rock hit (up to 8, a whee
 contact search memory (`WheelContactMemory`, where each shape's search starts). A failed step restores everything but the
 memories, which are cleared: they only make the search faster.
 
+## Hand-over (parts lost)
+
+When the craft loses parts the host builds a new rig and a new `RoverSolver` for what is left (building may allocate),
+then, before its first step, calls
+
+`next.TakeOver(old, wheelFrom, coordFrom)`
+
+`wheelFrom[i]` is the old rig's index of new wheel `i`, `coordFrom[c]` the old index of new coordinate `c`, `-1` for one
+that is new (it starts as after `Reset`). The surviving wheels keep their spin and angle, steering (within the new
+limit), soil shear state with its unload shares and pit, rock grip, brake anchor, contact search memory, last tread
+result and traction share; the surviving coordinates their angle (within the new limits) and rate, and their ride-height
+offset; the rut field is taken whole (the host keeps the same ground map); parking and set-speed mode carry over. The
+body's pose and velocity are the host's, as every step. `TakeOver` allocates nothing. Locked coordinates start at 0.
+The rig copes with what is left: a wheel without a motor rolls freely, wheels on one side only, two wheels, one wheel.
+(Started fresh instead, a Hauler at 3 m/s losing one wheel jolted its survivors by 22 N of load and 159 N m of torque in
+one step; handed over, 0.1 N and none.)
+
 # Checks (headless)
 
 Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are part of the design.
@@ -655,6 +672,9 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Sliding sideways into a kerb 0.2 m high (Dune Runner on `earth`, Moon Buggy and Hauler on `luna`) | at 0.6 of the rigid tipping speed `v^2 = 2 g (r - a) I / (m a^2)` it stays under 45 degrees, at 1.6 of it it rolls past 75 (measured: tips from about 0.9 to 1.0 of it) |
 | Turn on the spot (Surveyor, Scout, Plank) | a whole turn, centre wandering under 0.3 m |
 | Moon Buggy, full throttle from rest on `luna` | mean slip from 2 to 8 s under 0.4 with the traction limit, over 0.5 without |
+| Hand-over: a Hauler at 3 m/s on `luna` loses its middle left wheel | the survivors' load and motor torque change in that step by at most 3 times their step-to-step change before it, or 2 % of the weight and 0.5 N m (measured 0.1 N, 0 N m) |
+| Hand-over: a Hauler coasting at 3 m/s loses one, two or three wheels | for 1.5 s the energy left never rises above the energy before (it falls by the lost wheels' share) |
+| A wheel without a motor, wheels on one side only, two wheels, one wheel (Hauler on `luna`, set speed 2 m/s for 6 s) | nothing thrown, no failed step; the free wheel rolls (slip under 0.1) |
 | Every ready-made rover pulling away from rest with W's ramp, on `luna`, `mars` and `earth`, traction limit on | at most 0.3 s over 50 % slip after the first 0.2 s (measured at most 0.23 s, Plank on `earth`; was 2.3 s), and after 8 s as fast as before the bound (measured on `luna`: Hauler 5.29 against 4.90, 6.27 with the limit off; Moon Buggy 5.10 against 4.57; Dune Runner 4.06 against 4.01 and 13.38 against 13.36 on `mars`; Tank Crawler 4.95 against 4.57). The rest of the limit-off speed comes from slip past 50 %, where `luna`'s pull still grows |
 | Moon Buggy, full steer at 4, 8 and 16.6 m/s with the steering limit | path curvature over the last 3 s within 10 % of what the limit allows, sideways acceleration at most 0.77 of tipping (measured radius 19, 80 and 1970 m against 11, 45 and 193 allowed); keeps 70 % of its speed, turns at least 40, 15 and 3 degrees in 6 s; without the limit the same steer spins it (radius 1 to 3 m). Tilt only reported: grip gives out first, about 2 degrees even spinning |
 | Braking from 5 m/s (Moon Buggy on `luna`, Dune Runner on `earth`, Hauler on `luna`) | deceleration over g between 0.9 `tan(phi)` and `tan(phi)` plus the cohesion's share `c b r / W` plus 0.1 (0.78, 0.90, 0.78 measured), straight within 5 degrees |

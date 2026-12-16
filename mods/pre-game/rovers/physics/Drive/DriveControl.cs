@@ -81,6 +81,22 @@ public sealed class DriveControl
     private bool _holding;
 
     /// <summary>
+    /// Takes over <paramref name="old"/>'s traction shares, ride height, parking and set-speed mode, mapped as
+    /// <see cref="RoverState.TakeOver"/> maps wheels and coordinates. Allocates nothing.
+    /// </summary>
+    public void TakeOver(DriveControl old, ReadOnlySpan<int> wheelFrom, ReadOnlySpan<int> coordFrom)
+    {
+        Reset();
+        for (int i = 0; i < _traction.Length && i < wheelFrom.Length; i++)
+            if (wheelFrom[i] >= 0 && wheelFrom[i] < old._traction.Length) _traction[i] = old._traction[wheelFrom[i]];
+        for (int c = 0; c < RideOffset.Length && c < coordFrom.Length; c++)
+            if (coordFrom[c] >= 0 && coordFrom[c] < old.RideOffset.Length) RideOffset[c] = old.RideOffset[coordFrom[c]];
+        _holding = old._holding;
+        _setSpeed = old._setSpeed;
+        Curvature = old.Curvature;
+    }
+
+    /// <summary>
     /// Plans one step: steering targets, angles moved toward them by <paramref name="dt"/> at each wheel's rate into
     /// <paramref name="steer"/>, and <see cref="Throttle"/> and <see cref="Brake"/>. <paramref name="velocity"/> is the
     /// craft's velocity in the rover frame, <paramref name="yawRate"/> its turn about the rover's up axis (rad/s, left

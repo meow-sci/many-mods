@@ -25,6 +25,15 @@ public sealed class WheelContactMemory
         _clock = 0;
     }
 
+    /// <summary>Takes over what <paramref name="other"/> remembers; allocates nothing.</summary>
+    public void CopyFrom(WheelContactMemory other)
+    {
+        Array.Copy(other._ids, _ids, Slots);
+        Array.Copy(other._axes, _axes, Slots);
+        Array.Copy(other._used, _used, Slots);
+        _clock = other._clock;
+    }
+
     internal bool TryGet(int id, out Vector3 axis)
     {
         for (int i = 0; i < Slots; i++)

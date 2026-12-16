@@ -847,8 +847,8 @@ internal sealed class Ground(Func<float, float, float> height)
 /// </summary>
 internal sealed class TestRun
 {
-    public readonly RoverSolver Solver;
-    public readonly StepReport Report;
+    public RoverSolver Solver { get; private set; }
+    public StepReport Report { get; private set; }
     public readonly GroundPatch Patch = new();
     public readonly ObstacleSet Obstacles = new();
     public readonly Ground Terrain;
@@ -878,6 +878,14 @@ internal sealed class TestRun
     }
 
     public void AddShape(ConvexShape shape) => Shapes.Add(shape);
+
+    /// <summary>Goes on with <paramref name="next"/>, as the game does when the craft lost parts; pose and velocity stay.</summary>
+    public void Swap(RoverSolver next)
+    {
+        Solver = next;
+        Report = new StepReport(next.Rig);
+        BodyInertia = next.Rig.TotalInertia;
+    }
 
     public bool AllFinite => float.IsFinite(Position.X + Position.Y + Position.Z + Velocity.X + Velocity.Y + Velocity.Z
         + AngularVelocity.X + AngularVelocity.Y + AngularVelocity.Z);

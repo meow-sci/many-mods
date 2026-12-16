@@ -79,6 +79,39 @@ public sealed class RoverState
         FailedInRow = 0;
     }
 
+    /// <summary>
+    /// Starts from <paramref name="old"/>, another rig's state: new wheel i takes old wheel <paramref name="wheelFrom"/>[i]'s
+    /// spin, angle, steering (within its limit), soil shear, rock grip, brake anchor and contact memory, new coordinate c
+    /// old coordinate <paramref name="coordFrom"/>[c]'s angle (within its limits) and rate; -1, or an index the old rig
+    /// does not have, starts fresh as after <see cref="Reset"/>. The rut field is taken whole. Allocates nothing.
+    /// </summary>
+    public void TakeOver(RoverState old, ReadOnlySpan<int> wheelFrom, ReadOnlySpan<int> coordFrom)
+    {
+        Reset();
+        var coords = _rig.Coords;
+        for (int c = 0; c < Q.Length && c < coordFrom.Length; c++)
+        {
+            int k = coordFrom[c];
+            if (k < 0 || k >= old.Q.Length || coords[c].Locked) continue;
+            Q[c] = Math.Clamp(old.Q[k], coords[c].Min, coords[c].Max);
+            Qd[c] = old.Qd[k];
+        }
+        var wheels = _rig.Wheels;
+        for (int i = 0; i < Spin.Length && i < wheelFrom.Length; i++)
+        {
+            int k = wheelFrom[i];
+            if (k < 0 || k >= old.Spin.Length) continue;
+            Spin[i] = old.Spin[k];
+            SpinAngle[i] = old.SpinAngle[k];
+            Steer[i] = Math.Clamp(old.Steer[k], -wheels[i].SteerLimit, wheels[i].SteerLimit);
+            Shear[i] = old.Shear[k];
+            BrakeAnchor[i] = old.BrakeAnchor[k];
+            Array.Copy(old.Grip, k * GripSlots, Grip, i * GripSlots, GripSlots);
+            Contact[i].CopyFrom(old.Contact[k]);
+        }
+        Ruts.CopyFrom(old.Ruts);
+    }
+
     /// <summary>Copies everything but the rut field (which only ever records finite depths).</summary>
     internal void CopyTo(RoverState other)
     {

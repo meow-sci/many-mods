@@ -124,6 +124,25 @@ public sealed class RoverSolver
         _drive = new DriveControl(rig);
     }
 
+    /// <summary>
+    /// Hand-over after the craft lost parts (docs/rovers/physics.md, "Hand-over"): this solver, built for the new rig,
+    /// starts where <paramref name="old"/> left off. <paramref name="wheelFrom"/>[i] is the old index of new wheel i and
+    /// <paramref name="coordFrom"/>[c] the old index of new coordinate c (-1 for one that is new); the surviving wheels
+    /// keep their spin, steering, soil and rock memory and traction share, the surviving coordinates their angle and
+    /// rate, and the rut field is taken whole. The body's pose and velocity stay with the host. Allocates nothing.
+    /// </summary>
+    public void TakeOver(RoverSolver old, ReadOnlySpan<int> wheelFrom, ReadOnlySpan<int> coordFrom)
+    {
+        _state.TakeOver(old._state, wheelFrom, coordFrom);
+        _drive.TakeOver(old._drive, wheelFrom, coordFrom);
+        for (int i = 0; i < _wheels && i < wheelFrom.Length; i++)
+        {
+            int k = wheelFrom[i];
+            _treadTouching[i] = k >= 0 && k < old._wheels && old._treadTouching[k];
+            _tread[i] = k >= 0 && k < old._wheels ? old._tread[k] : default;
+        }
+    }
+
     public RoverRig Rig => _rig;
     public RoverState State => _state;
     public SoilDef Soil => _soil;

@@ -148,6 +148,15 @@ public sealed class RutField
         _deepest[home] = overlap;
     }
 
+    /// <summary>Takes over every pressed cell of <paramref name="other"/> (the journal starts empty); allocates nothing.</summary>
+    public void CopyFrom(RutField other)
+    {
+        _journalCount = 0;
+        _marked = false;
+        Array.Copy(other._keys, _keys, Capacity);
+        Array.Copy(other._deepest, _deepest, Capacity);
+    }
+
     public void Clear()
     {
         _journalCount = 0;
