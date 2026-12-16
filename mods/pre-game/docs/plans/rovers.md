@@ -329,7 +329,9 @@ internal sealed class RoverRegistry { public ReadOnlySpan<RoverInstance> Rovers 
   `PrepareWorker` uses them and removes them while the rover drives on the ground.
 - [ ] W and S ramp a **set speed** that stays when they are released (Alex, 2026-12-16); integration.md "Keys" has the rules.
   `DriveCommand.TargetSpeed` (Task 5 round 3) carries it. The window and `rover.state` show set and true speed.
-- [ ] Tests for the set speed: ramps and stays; waits at zero, then reverses; zero on X, Space, power off, losing control and leaving
+- [ ] The HUD of integration.md "HUD" (Alex, 2026-12-16): vertical set speed bar that fills and can be clicked and dragged, true motor
+  speed, turn radius, lamps. Its mapping from pixels to speed and back is pure and tested; a scenario clicks it.
+- [ ] Tests for the set speed: ramps and stays; waits 250 ms at zero both ways, then changes direction; zero on X, Space, power off, losing control and leaving
   the rover; kept with the map open and while the clock is compressed.
 - [ ] Tests (headless, pure logic): key table to `DriveCommand`; parking state machine (`Off`, `Idle`, `Moving`) with its thresholds and timing.
 - [ ] Scenarios: W/A/S/D through `vehicle.input` drive the Scout and, with a seated kitten, the Moon Buggy, which keep their speed within 5 % for

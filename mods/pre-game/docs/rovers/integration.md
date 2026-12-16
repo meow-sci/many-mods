@@ -90,7 +90,20 @@ Postfix: `ClutterStatics.ReportHit(0, ...)` for the remembered hits, then `Apply
 `Rolling`, or `Landed` when on rails. The flight computer, felt acceleration and structure limits see the wheel forces as
 ordinary acceleration.
 
-Errors are caught inside the hook, counted and shown; the rover is switched off after repeated ones. Never a throw.
+When the game's own contact touched the chassis in this step (`BodyHasFreshTerrainContact` already holds the body), the
+postfix leaves the flag and the accumulated impulse alone, so the game's friction acts on the chassis as on any craft
+(`rover.state` `chassisContacts`).
+
+Errors are caught inside the hook, counted and shown. A step the solver refuses (physics.md, "Failed steps") or that
+throws leaves the body untouched: the game's own contact carries the rover for that step, and `rover.state` counts it
+(`fallbacks`, `lastFallback`: `SolverFailed`, `Threw`). After 10 failed steps in a row the rover is switched off
+(`SwitchedOff`) until its rig is rebuilt. Never a throw.
+
+The rig is built on the main thread in the registry refresh (`RoverInstance.Prepare`): again when the part tree changes,
+when the centre of mass moves more than 1 cm, or when the rover changes body (soil, gravity). A rig with no wheel, or a
+build that throws, leaves `rigFault` and the rover to the game. With nobody driving, the command is "parked": brakes
+held. The ground patch is sized once for the rover's span plus 2.5 m of travel a step each side (`MaxStepTravel`); a
+wheel's sweep is cut to that, so the patch never grows on a worker (above 150 m/s a step's travel is cut, not the patch).
 
 # Parking and time compression
 
@@ -129,7 +142,7 @@ ramp it up and down, and with no key held the rover keeps driving at it.
 
 | Key | Does |
 |---|---|
-| W / S | raise / lower the set speed while held; released, it stays. Down through zero it waits 0.4 s at zero, then goes into reverse |
+| W / S | raise / lower the set speed while held; released, it stays. Going through zero, either way, it waits there for 250 ms before it changes direction |
 | H / N | set speed up / down in steps of 0.5 m/s |
 | X | set speed to zero: the motors bring the rover to a stop and hold it |
 | Space | brakes on all wheels while held, and the set speed goes to zero (does not stage) |
@@ -171,6 +184,20 @@ of a camera. At rest nothing is written.
 
 Dust and tracks: dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
 rut field as projected decals. Both can be switched off, and both are last in the plan.
+
+# HUD (while a rover is controlled and switched on)
+
+A small overlay of our own, low on the screen, movable, its place and visibility kept in the mod's settings; hidden with the
+interface. It reads the snapshot and the set speed only, and costs nothing when no rover is controlled.
+
+* **Set speed bar**: vertical, zero in the middle (a wider notch there), filling up for forward and down for reverse, to the rover's
+  top speed or its limit at the ends. A second mark shows the motors' true speed, so falling behind on a hill is visible.
+  Click or drag anywhere on it to set the speed; it snaps to zero within 4 % of the notch, the mouse wheel steps 0.5 m/s, a
+  right click sets zero. The mouse has no 250 ms wait: where you click is where it goes. Clicks on it never reach the game.
+* **Numbers**: true speed and set speed (m/s), motor rpm.
+* **Steering**: an arc with the steering angle, what the steering limit allows now, and the turn radius in metres ("straight" beyond
+  500 m, "spot" when turning on the spot), the side it turns to.
+* **Lamps**: brake or hold, wheels slipping, wheels off the ground, power and charge, clock slowed by this rover.
 
 # Window
 
