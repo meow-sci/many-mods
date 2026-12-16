@@ -1,0 +1,3 @@
+# 16 bit single channel (VkFormat R16_UNORM): read by TextureReference as a manifest
+format = 70
+mipMaps = false
