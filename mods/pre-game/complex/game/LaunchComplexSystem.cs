@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using HarmonyLib;
 using KSA;
+using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Contracts;
 
@@ -19,7 +21,10 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     public const string VabLandmark = "Meow Space Center VAB";
     private const string LandmarkPrefix = "Meow Space Center";
 
+    private const string HarmonyId = "MeowSci.PreGame.Complex";
+
     private ComplexService? _service;
+    private Harmony? _harmony;
     private CelestialSystem? _siteSystem;
     private SiteFrame? _site;
     private string _siteReason = "no world loaded";
@@ -102,6 +107,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
 
         LoadScene();
+        StartDrawing();
         _service = new ComplexService(this);
         contracts.Offer<ILaunchComplexService>(_service);
         Current = this;
@@ -111,6 +117,10 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     public void Stop()
     {
+        SiteRenderer.Current = null;
+        SiteCamera.Release();
+        _harmony?.UnpatchAll(HarmonyId);
+        _harmony = null;
         if (_service != null)
         {
             contracts.Withdraw<ILaunchComplexService>(_service);
@@ -168,6 +178,34 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         catch (Exception ex)
         {
             return "the site could not be placed: " + ex.Message;
+        }
+    }
+
+    /// <summary>The drawing features, each alone: one that cannot be patched is off with a line in the log.</summary>
+    internal string? DrawingProblem { get; private set; }
+
+    private void StartDrawing()
+    {
+        _harmony = new Harmony(HarmonyId);
+        try
+        {
+            SiteCamera.Install(_harmony);
+        }
+        catch (Exception ex)
+        {
+            log("launch-complex: no site camera for the harness: " + ex.Message);
+        }
+        if (Scene == null || Culler == null) return;
+        try
+        {
+            SiteRenderer.Install(_harmony);
+            SiteRenderer.Current = new SiteRenderer(this, Scene, Culler);
+        }
+        catch (Exception ex)
+        {
+            ComplexOptions.Draw = false;
+            DrawingProblem = "drawing off: " + ex.Message;
+            log("launch-complex: " + DrawingProblem);
         }
     }
 

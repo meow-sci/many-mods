@@ -35,6 +35,13 @@ internal sealed class SiteFrame
 
     public double Longitude { get; }
 
+    /// <summary>The site's axes in the body-fixed frame (Ccf).</summary>
+    public double3 EastCcf => _east;
+
+    public double3 NorthCcf => _north;
+
+    public double3 UpCcf => _up;
+
     /// <summary>Height of the site's z = 0 over the body's mean radius, metres.</summary>
     public double OriginHeight { get; }
 

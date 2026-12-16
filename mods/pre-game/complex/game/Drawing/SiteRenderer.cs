@@ -1,0 +1,228 @@
+using System;
+using System.Diagnostics;
+using System.Numerics;
+using Brutal.Numerics;
+using HarmonyLib;
+using KSA;
+using MeowSci.PreGame.Complex.Core;
+
+namespace MeowSci.PreGame.Complex.Drawing;
+
+/// <summary>
+/// Draws the site's pieces and props (docs/complex/integration.md, "Drawing"). A postfix on
+/// <c>Universe.UpdateRenderData(IViewport, int)</c>, which the game calls for every visible viewport in flight and in the
+/// editor, culls the scene for that viewport's camera (<see cref="ZoneCuller"/>: nothing beyond 60 km, pieces by sphere
+/// against the frustum and their draw distance, props by 12 m cells) and hands each kept instance to the game's own
+/// static object renderer with <c>StaticObject.UpdateRenderData(viewport, frameIndex, in matrixAsmb2Ego)</c>, the call the
+/// game makes for a launch pad. Matrices are built as the game builds a pad's: rows (up, east, north, position) in the
+/// camera-relative frame (Ego), the static object's asset frame being +X up, +Y east, +Z north, here turned by the
+/// piece's yaw and scaled by a prop's scale. Allocates nothing per frame; counts what it drew and what it cost.
+/// </summary>
+internal sealed class SiteRenderer
+{
+    private const int FailuresBeforeOff = 3;
+
+    private readonly LaunchComplexSystem _system;
+    private readonly SceneFile _scene;
+    private readonly ZoneCuller _culler;
+    private readonly StaticObject?[] _pieceObjects;
+    private readonly StaticObject?[] _propObjects;
+    // Per piece and per prop place: the asset axes and origin in the site frame (x east, y north, z up).
+    private readonly double3[] _pieceEast, _pieceNorth, _piecePos;
+    private readonly double3[] _placeEast, _placeNorth, _placePos;
+    private readonly double[] _placeScale;
+    private readonly System.Numerics.Plane[] _planes = new System.Numerics.Plane[6];
+    private bool _resolved;
+    private int _failures;
+
+    public SiteRenderer(LaunchComplexSystem system, SceneFile scene, ZoneCuller culler)
+    {
+        _system = system;
+        _scene = scene;
+        _culler = culler;
+        int n = scene.Pieces.Count;
+        _pieceObjects = new StaticObject?[n];
+        _pieceEast = new double3[n];
+        _pieceNorth = new double3[n];
+        _piecePos = new double3[n];
+        for (int i = 0; i < n; i++)
+        {
+            var piece = scene.Pieces[i];
+            Axes(piece.Yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
+            _piecePos[i] = new double3(piece.Position.X, piece.Position.Y, piece.Position.Z);
+        }
+        var places = culler.Places;
+        _propObjects = new StaticObject?[scene.Props.Count];
+        _placeEast = new double3[places.Length];
+        _placeNorth = new double3[places.Length];
+        _placePos = new double3[places.Length];
+        _placeScale = new double[places.Length];
+        for (int i = 0; i < places.Length; i++)
+        {
+            var place = places[i];
+            Axes(place.Yaw, place.Scale, out _placeEast[i], out _placeNorth[i]);
+            _placePos[i] = new double3(place.Position.X, place.Position.Y, place.Position.Z);
+            _placeScale[i] = place.Scale;
+        }
+    }
+
+    /// <summary>The renderer of the running system, or null; set by the system.</summary>
+    internal static SiteRenderer? Current { get; set; }
+
+    /// <summary>Why drawing is off after a failure, or null.</summary>
+    internal static string? Problem { get; private set; }
+
+    public int PiecesDrawn { get; private set; }
+
+    public int PropsDrawn { get; private set; }
+
+    public int CellsVisible { get; private set; }
+
+    public bool PropCellsReused { get; private set; }
+
+    public int MissingObjects { get; private set; }
+
+    public string? FirstMissing { get; private set; }
+
+    public double CameraDistance { get; private set; }
+
+    /// <summary>Frames drawn, their summed CPU time in stopwatch ticks and bytes allocated, since the last reset.</summary>
+    public long Frames { get; private set; }
+
+    public long Ticks { get; private set; }
+
+    public long AllocatedBytes { get; private set; }
+
+    public long MaxTicks { get; private set; }
+
+    public void ResetCounters()
+    {
+        Frames = 0;
+        Ticks = 0;
+        AllocatedBytes = 0;
+        MaxTicks = 0;
+    }
+
+    internal static void Install(Harmony harmony)
+    {
+        var target = AccessTools.Method(typeof(Universe), nameof(Universe.UpdateRenderData), [typeof(IViewport), typeof(int)])
+            ?? throw new MissingMethodException("Universe.UpdateRenderData(IViewport, int) is gone");
+        harmony.Patch(target, postfix: new HarmonyMethod(typeof(SiteRenderer), nameof(AfterUniverseRenderData)));
+    }
+
+    private static void AfterUniverseRenderData(IViewport viewport, int frameIndex)
+    {
+        if (!ComplexOptions.Draw || Current is not { } renderer) return;
+        renderer.Draw(viewport, frameIndex);
+    }
+
+    private void Draw(IViewport viewport, int frameIndex)
+    {
+        long allocated = GC.GetAllocatedBytesForCurrentThread();
+        long start = Stopwatch.GetTimestamp();
+        try
+        {
+            if (!_system.TryGetSite(out SiteFrame site)) return;
+            if (!_resolved) Resolve();
+            var camera = viewport.GetCamera();
+            var body = site.Body;
+            doubleQuat ccf2cce = body.GetCcf2Cce();
+            doubleQuat cce2ccf = body.GetCce2Ccf();
+            double3 east = site.EastCcf.Transform(ccf2cce), north = site.NorthCcf.Transform(ccf2cce), up = site.UpCcf.Transform(ccf2cce);
+            double3 origin = site.ToEgo(double3.Zero, camera);
+
+            // The camera in the site frame: the Ego frame's origin is the camera.
+            double3 cameraSite = site.FromEgo(double3.Zero, camera);
+            double3 forward = site.DirectionFromCcf(camera.GetForwardEcl().Transform(cce2ccf));
+            double3 cameraUp = site.DirectionFromCcf(camera.GetUpEcl().Transform(cce2ccf));
+            CameraDistance = cameraSite.Length();
+            var cameraPos = new Vector3((float)cameraSite.X, (float)cameraSite.Y, (float)cameraSite.Z);
+            var forwardF = Vector3.Normalize(new Vector3((float)forward.X, (float)forward.Y, (float)forward.Z));
+            var upF = Vector3.Normalize(new Vector3((float)cameraUp.X, (float)cameraUp.Y, (float)cameraUp.Z));
+            float fov = camera.GetFieldOfView(); // radians (SetFieldOfView takes degrees)
+            float aspect = camera.AspectRatio > 0 ? camera.AspectRatio : 16f / 9f;
+            SiteFrustum.FromCamera(cameraPos, forwardF, upF, fov, aspect, camera.NearPlane, ZoneCuller.SiteRange, _planes);
+            _culler.Cull(cameraPos, forwardF, _planes);
+
+            int pieces = 0;
+            foreach (int i in _culler.Pieces)
+            {
+                if (_pieceObjects[i] is not { } so) continue;
+                var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], 1, _piecePos[i]);
+                so.UpdateRenderData(viewport, frameIndex, in m);
+                pieces++;
+            }
+
+            int props = 0;
+            var cells = _culler.AllCells;
+            foreach (int c in _culler.Cells)
+            {
+                var cell = cells[c];
+                if (_propObjects[cell.Group] is not { } so) continue;
+                for (int k = cell.Start; k < cell.Start + cell.Count; k++)
+                {
+                    var m = Matrix(origin, east, north, up, _placeEast[k], _placeNorth[k], _placeScale[k], _placePos[k]);
+                    so.UpdateRenderData(viewport, frameIndex, in m);
+                    props++;
+                }
+            }
+            PiecesDrawn = pieces;
+            PropsDrawn = props;
+            CellsVisible = _culler.Cells.Length;
+            PropCellsReused = _culler.PropCellsReused;
+        }
+        catch (Exception ex)
+        {
+            if (++_failures >= FailuresBeforeOff)
+            {
+                ComplexOptions.Draw = false;
+                Problem = "drawing switched off after three failures: " + ex.Message;
+                Console.WriteLine("pre-game: launch-complex: " + Problem + " " + ex);
+            }
+        }
+        finally
+        {
+            long ticks = Stopwatch.GetTimestamp() - start;
+            Frames++;
+            Ticks += ticks;
+            if (ticks > MaxTicks) MaxTicks = ticks;
+            AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - allocated;
+        }
+    }
+
+    // Static objects are resolved by the game after the mods load; looked up once, at the first frame.
+    private void Resolve()
+    {
+        _resolved = true;
+        int missing = 0;
+        for (int i = 0; i < _pieceObjects.Length; i++)
+        {
+            _pieceObjects[i] = StaticObject.Find(_scene.Pieces[i].Object);
+            if (_pieceObjects[i] == null) { missing++; FirstMissing ??= _scene.Pieces[i].Object; }
+        }
+        for (int g = 0; g < _propObjects.Length; g++)
+        {
+            _propObjects[g] = StaticObject.Find(_scene.Props[g].Object);
+            if (_propObjects[g] == null) { missing++; FirstMissing ??= _scene.Props[g].Object; }
+        }
+        MissingObjects = missing;
+        if (missing > 0) Console.WriteLine($"pre-game: launch-complex: {missing} static objects of scene.json are not loaded, first {FirstMissing}");
+    }
+
+    /// <summary>The asset's east (+Y) and north (+Z) axes in the site frame for a yaw counter-clockwise from east.</summary>
+    private static void Axes(float yaw, float scale, out double3 east, out double3 north)
+    {
+        double c = Math.Cos(yaw) * scale, s = Math.Sin(yaw) * scale;
+        east = new double3(c, s, 0);
+        north = new double3(-s, c, 0);
+    }
+
+    private static double4x4 Matrix(double3 origin, double3 east, double3 north, double3 up, double3 assetEast, double3 assetNorth, double scale, double3 pos)
+    {
+        double3 x = up * scale;
+        double3 y = east * assetEast.X + north * assetEast.Y;
+        double3 z = east * assetNorth.X + north * assetNorth.Y;
+        double3 p = origin + east * pos.X + north * pos.Y + up * pos.Z;
+        return new double4x4(x.X, x.Y, x.Z, 0, y.X, y.Y, y.Z, 0, z.X, z.Y, z.Z, 0, p.X, p.Y, p.Z, 1);
+    }
+}

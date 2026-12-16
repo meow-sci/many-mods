@@ -1,9 +1,12 @@
 using System;
+using System.Diagnostics;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
+using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Contracts;
 
 namespace MeowSci.PreGame.Complex;
@@ -51,6 +54,7 @@ internal static class AgentCommands
             ["site"] = site,
             ["siteReason"] = system.SiteReason,
             ["earthLaunchPads"] = pads,
+            ["drawing"] = Drawing(),
             ["clutterZones"] = new JsonObject
             {
                 ["installed"] = ClutterZones.Installed, ["refreshing"] = ClutterZones.Refreshing,
@@ -272,6 +276,104 @@ internal static class AgentCommands
         double height = site.TerrainHeight(x, y);
         return site.FromCcf(direction * (site.Body.MeanRadius + height)).Z;
     }
+
+    private static JsonObject Drawing()
+    {
+        var r = SiteRenderer.Current;
+        return new JsonObject
+        {
+            ["options"] = Options(),
+            ["problem"] = SiteRenderer.Problem ?? LaunchComplexSystem.Current?.DrawingProblem,
+            ["renderer"] = r != null,
+            ["cameraDistance"] = r == null ? null : Math.Round(r.CameraDistance, 1),
+            ["pieces"] = r?.PiecesDrawn,
+            ["props"] = r?.PropsDrawn,
+            ["propCells"] = r?.CellsVisible,
+            ["propCellsReused"] = r?.PropCellsReused,
+            ["missingObjects"] = r?.MissingObjects,
+            ["firstMissing"] = r?.FirstMissing,
+            ["frames"] = r?.Frames,
+            ["cpuMsPerFrame"] = r == null || r.Frames == 0 ? null : Math.Round(r.Ticks * 1000.0 / Stopwatch.Frequency / r.Frames, 4),
+            ["cpuMsMax"] = r == null ? null : Math.Round(r.MaxTicks * 1000.0 / Stopwatch.Frequency, 4),
+            ["bytesPerFrame"] = r == null || r.Frames == 0 ? null : (double)r.AllocatedBytes / r.Frames,
+            ["siteCamera"] = SiteCamera.Held,
+        };
+    }
+
+    private static JsonObject Options() => new()
+    {
+        ["draw"] = ComplexOptions.Draw,
+        ["shader"] = ComplexOptions.Shader,
+        ["shadows"] = ComplexOptions.Shadows,
+        ["lights"] = ComplexOptions.Lights,
+    };
+
+    [AgentCommand("complex.options",
+        Summary = "The launch complex's drawing switches, each alone, so pictures with and without can be compared: draw (pieces and props), "
+            + "shader (glow and glass), shadows, lights. Sets those given, returns all. resetCounters true starts the drawing's time and "
+            + "allocation counters (complex.state drawing) afresh.",
+        Params = ["draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "resetCounters:boolean"])]
+    internal static string SetOptions(string parameters)
+    {
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
+        var p = document.RootElement;
+        if (Flag(p, "draw") is { } draw) ComplexOptions.Draw = draw;
+        if (Flag(p, "shader") is { } shader) ComplexOptions.Shader = shader;
+        if (Flag(p, "shadows") is { } shadows) ComplexOptions.Shadows = shadows;
+        if (Flag(p, "lights") is { } lights) ComplexOptions.Lights = lights;
+        if (Flag(p, "resetCounters") == true) SiteRenderer.Current?.ResetCounters();
+        return Drawing().ToJsonString();
+    }
+
+    [AgentCommand("complex.camera",
+        Summary = "Holds the main camera at a place given in site coordinates (metres: x east, y north, z up from the pad's centre at path "
+            + "level), looking at another, so that pictures stay comparable while the site changes. place names a visit place of "
+            + "scene.json instead of pos: the camera stands there at eye height (1.0 m over the floor) and looks along its yaw unless at "
+            + "is given. fov in degrees (given back on release). release true lets the game's camera go again.",
+        Params = ["pos:array - [x, y, z]", "at:array - [x, y, z]", "place:string - a scene place id", "fov:number - degrees",
+            "release:boolean"])]
+    internal static string Camera(string parameters)
+    {
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
+        var p = document.RootElement;
+        if (Flag(p, "release") == true)
+        {
+            SiteCamera.Release();
+            return new JsonObject { ["held"] = false }.ToJsonString();
+        }
+        var system = LaunchComplexSystem.Current ?? throw new InvalidOperationException("the launch complex is not running");
+        if (!system.TryGetSite(out _)) throw new InvalidOperationException(system.SiteObstacle);
+        double3 position, target = default;
+        if (p.TryGetProperty("place", out var placeId))
+        {
+            string id = placeId.GetString() ?? "";
+            var place = system.Scene?.Places.FirstOrDefault(x => x.Id == id)
+                ?? throw new ArgumentException($"no place \"{id}\" in scene.json");
+            position = new double3(place.Position.X, place.Position.Y, place.Position.Z + 1.0);
+            target = position + new double3(Math.Cos(place.Yaw), Math.Sin(place.Yaw), 0) * 10;
+        }
+        else position = Point(p, "pos");
+        if (p.TryGetProperty("at", out _)) target = Point(p, "at");
+        else if (!p.TryGetProperty("place", out _)) throw new ArgumentException("at is required with pos");
+        float? fov = p.TryGetProperty("fov", out var f) && f.ValueKind == JsonValueKind.Number ? (float)f.GetDouble() : null;
+        SiteCamera.Hold(position, target, fov);
+        return new JsonObject
+        {
+            ["held"] = true,
+            ["pos"] = new JsonArray(position.X, position.Y, position.Z),
+            ["at"] = new JsonArray(target.X, target.Y, target.Z),
+        }.ToJsonString();
+    }
+
+    private static double3 Point(JsonElement p, string name)
+    {
+        if (!p.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Array || value.GetArrayLength() != 3)
+            throw new ArgumentException($"{name} is [x, y, z] in metres");
+        return new double3(value[0].GetDouble(), value[1].GetDouble(), value[2].GetDouble());
+    }
+
+    private static bool? Flag(JsonElement p, string name) =>
+        p.TryGetProperty(name, out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False ? value.GetBoolean() : null;
 
     private static double Number(JsonElement p, string name, double? fallback = null)
     {

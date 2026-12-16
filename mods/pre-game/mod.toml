@@ -2,7 +2,10 @@ name = "pre-game"
 description = "What KSA still lacks to be played through, starting with rovers"
 version = "0.1.0"
 author = "meow sci"
-assets = [ "PreGameRovers.xml", "PreGameComplexSite.xml" ]
+assets = [ "PreGameRovers.xml", "PreGameComplexSite.xml",
+  "PreGameComplex_Materials.xml", "PreGameComplex_Shells.xml", "PreGameComplex_Vab.xml", "PreGameComplex_Admin.xml",
+  "PreGameComplex_Science.xml", "PreGameComplex_Crew.xml", "PreGameComplex_Pad.xml", "PreGameComplex_Railway.xml",
+  "PreGameComplex_Dish.xml", "PreGameComplex_Grounds.xml", "PreGameComplex_Cart.xml" ]
 
 [StarMap]
 EntryAssembly = "MeowSci.PreGame"
