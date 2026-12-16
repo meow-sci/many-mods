@@ -114,7 +114,7 @@
     },
     "CornerXL": {
       "family": "corner", "set": "CornerXL", "model": "corners", "budget": 20000,
-      "hub": [-0.28, 0.62, 0], "pivot": [-0.06, -0.12, 0], "travel": [0.28, 0.28], "steerDeg": 30,
+      "hub": [-0.28, 0.62, 0], "pivot": [-0.1233, 0.0928, 0], "travel": [0.28, 0.28], "steerDeg": 30,
       "note": "Arms parallel to the virtual arm (hub minus pivot): the upright stays upright and translates as physics.md's virtual arm moves it, so the arms reach their ball joints within a few centimetres over the whole travel.",
       "points": {
         "upperHinge": [0.1809, 0.10, 0], "lowerHinge": [-0.1951, 0.10, 0],

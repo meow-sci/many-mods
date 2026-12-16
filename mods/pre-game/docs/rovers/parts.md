@@ -159,7 +159,7 @@ Sub-parts in order: `Base` (bracket, fixed), `UpperArm`, `LowerArm` (hinged on t
 | Name | Shown as | Modelled on | Hub at rest (X, Y) | Pivot (X, Y) | Travel up / down | Wheel rate range (N/m) | Damping ratio bump / rebound | Mass | Steering |
 |---|---|---|---|---|---|---|---|---|---|
 | `CornerL` | Wishbone Corner L | LRV: upper and lower arms, torsion bars, one damper | -0.16, 0.42 | 0.00, -0.25 | 0.13 / 0.15 | 2 000 to 16 000 | 0.30 / 0.50 | 11 | 32 degrees, 60 degrees/s |
-| `CornerXL` | Long-Travel Corner XL | desert race truck and HERC rovers: long arms, coil-over with reservoir | -0.28, 0.62 | -0.06, -0.12 | 0.28 / 0.28 | 4 000 to 60 000 | 0.35 / 0.60 | 34 | 30 degrees, 90 degrees/s |
+| `CornerXL` | Long-Travel Corner XL | desert race truck and HERC rovers: long arms, coil-over with reservoir | -0.28, 0.62 | -0.1233, 0.0928 | 0.28 / 0.28 | 4 000 to 60 000 | 0.35 / 0.60 | 34 | 30 degrees, 90 degrees/s |
 
 Each corner carries two masses, in this order in the XML: the fixed pieces and what moves with the wheel (`massMoving`,
 `massCentreMoving`). The arms count half each way (one end on the bracket, one on the upright); the upright and the lower
@@ -181,9 +181,10 @@ for the pieces' own size. `tools/check-parts.py` redoes these sums from `art/dim
 
 For the looks only, the catalogue gives each corner its tie rod's outer end on the upright, `tieOuter` (part frame, m, from
 `art/dims.json`): `CornerL` (-0.1, 0.34, 0.14), `CornerXL` (-0.14, 0.52, 0.18). The arms are drawn turned about their hinge
-until they point at the upright's ball joint (where the arm's line meets the steering pivot's height); the art's arm lengths
-do not match the virtual arm everywhere, so at full travel an arm's end can stand off its ball joint: up to 4.5 cm on
-`CornerXL` at full bump (the PoseTests check asks for under 3 cm and fails there; the art or the arm geometry needs fixing).
+until they point at the upright's ball joint (where the arm's line meets the steering pivot's height). The virtual arm
+stands for the drawn pair, so its pivot lies on the same line, at the arms' hinge height: `CornerXL`'s was 0.77 m long from
+below the arms, which let an arm stand 4.5 cm off its ball joint at full bump; on its own line at 0.55 m from the hub the
+worst is under 3 cm (PoseTests), and every lab course of the Dune Runner passes as before.
 
 | Name | Base | UpperArm | LowerArm | Upright | SpringUpper | SpringLower | Coil | TieRod | Moving |
 |---|---|---|---|---|---|---|---|---|---|

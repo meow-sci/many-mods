@@ -62,7 +62,7 @@ JSON_FIELDS = {
     "battery": "mass energy size",
     "chassis": "mass size",
     "corner": "kind mass hub pivot pivotAxis travelUp travelDown wheelRateMin wheelRateMax dampingBump dampingRebound "
-              "steerMax steerRate hubConnector steerPivot steerAxis massMoving massCentreMoving",
+              "steerMax steerRate hubConnector steerPivot steerAxis massMoving massCentreMoving tieOuter",
     "rocker": "kind size side pivot pivotAxis bogiePivot hubFront hubMiddle hubRear steerPivotFront steerPivotRear "
               "steerAxis rockerLimit bogieLimit steerMax steerRate massRocker massBogie massBase massCentreRocker "
               "massCentreBogie centreOfMassBehindPivot wheelbase",
