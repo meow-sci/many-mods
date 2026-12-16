@@ -149,7 +149,8 @@ public sealed class PartCatalogue
             _mass[id] = m.Mass;
             _motorMass[id] = m.Mass;
             _motorLength[id] = m.Length;
-            _motors[id] = new MotorSpec(id, m.StallTorque, m.PeakPower, m.NoLoadSpeed, m.Efficiency, m.BrakeTorque, m.CopperLoss);
+            _motors[id] = new MotorSpec(id, m.StallTorque, m.PeakPower, m.NoLoadSpeed, m.Efficiency, m.BrakeTorque, m.CopperLoss,
+                m.SpeedChange > 0 && float.IsFinite(m.SpeedChange) ? m.SpeedChange : SetSpeed.DefaultRate);
         }
 
         foreach (var (id, s) in Entries(root, "suspensions", PartsJson.Default.SuspensionJson, file, problems))
@@ -316,6 +317,7 @@ internal sealed class MotorJson
     public float Efficiency { get; set; }
     public float BrakeTorque { get; set; }
     public float CopperLoss { get; set; }
+    public float SpeedChange { get; set; }
     public float Mass { get; set; }
     public float Length { get; set; }
 }

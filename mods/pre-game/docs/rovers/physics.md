@@ -423,7 +423,7 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
   droop travel (raise) or half the bump travel (lower), moved at a quarter of the travel per second; locked or springless
   coordinates keep theirs. On the Hauler on `luna` -1, 0, 1 give 0.44, 0.50 and 0.58 m.
 * Set speed (`DriveCommand.TargetSpeed`, m/s along the rover, NaN for none; the keys W and S of [integration](integration.md)
-  ramp it with `SetSpeed.Step`: top in 4 s, at least 0.5 m/s2, three times with Shift, 0.25 s at zero before changing direction;
+  ramp it with `SetSpeed.Step` at the rover's speed change (the slowest driven motor's `SpeedChange`, or the player's setting), three times with Shift, 0.25 s at zero before changing direction;
   `SetSpeed.Top` is the slowest driven wheel's no-load speed less the 15 % fall, times its radius). Each driven wheel is
   held to the spin its place in the turn needs, `v r_i / R`, `r_i` its distance from the turning centre times the
   curvature (Ackermann and skid steer alike; crab 1; turning on the spot ignores it). The curvature is the steered one,

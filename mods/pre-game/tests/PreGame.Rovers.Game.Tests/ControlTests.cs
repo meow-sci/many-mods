@@ -10,7 +10,7 @@ internal static class ControlTests
     public static (string, Action)[] All =>
     [
         ("W drives with the traction limit on, Left Shift turns it off", Shift_turns_traction_limit_off),
-        ("W ramps the set speed to the top in 4 s and it stays when W is let go", Ramps_and_stays),
+        ("W ramps the set speed at the default speed change (1 m/s2, no 4 s rule) and it stays when W is let go", Ramps_and_stays),
         ("Through zero the set speed waits 250 ms both ways, then changes direction", Waits_at_zero_both_ways),
         ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
         ("X, Space, turning on the spot and Reset set the speed to zero", Zero_on_keys),
@@ -67,7 +67,7 @@ internal static class ControlTests
     {
         var keys = new DriveKeys();
         Run(keys, DriveKey.Up | DriveKey.Fast, 0.5f);
-        Check.Near("set speed after 0.5 s with Shift", keys.SetSpeed, 1.5, 0.05);
+        Check.Near("set speed after 0.5 s with Shift (three times 1 m/s2)", keys.SetSpeed, 1.5, 0.05);
         Check.Near("power share with Shift", keys.Command(DriveKey.Fast, Dt, Top).PowerShare, 1, 0);
         Check.Near("power share without", keys.Command(DriveKey.None, Dt, Top).PowerShare, DriveKeys.NormalPower, 0);
     }

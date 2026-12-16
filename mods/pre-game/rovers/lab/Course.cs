@@ -226,7 +226,7 @@ public static class CourseRunner
         float top = SetSpeed.Top(rig), goal = 0.8f * top, set = 0, pause = 0, t = 0, worst = 0, over = 0, moving = -1, at1 = 0;
         while (t < 8 - 1e-4f)
         {
-            set = MathF.Min(goal, SetSpeed.Step(set, true, false, fast, top, host.Dt, ref pause));
+            set = MathF.Min(goal, SetSpeed.Step(set, true, false, fast, top, SetSpeed.Rate(rig), host.Dt, ref pause));
             host.Step(new DriveCommand(0, 0, 0, 0, 0, 0, 0, 1, aids, set));
             t += host.Dt;
             float s = 0;

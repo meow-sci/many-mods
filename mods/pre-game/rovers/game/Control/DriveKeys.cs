@@ -130,21 +130,19 @@ internal sealed class DriveKeys
     }
 
     /// <summary>
-    /// <see cref="Physics.SetSpeed.Step"/> at the motors' speed change, m/s per second (NaN: its own 4 s rule): the ramp runs
-    /// on time scaled by change / rule, the wait at zero on real time. A set speed above a lowered top comes down at that change.
+    /// <see cref="Physics.SetSpeed.Step"/> at the motors' speed change, m/s per second (NaN: <see cref="Physics.SetSpeed.DefaultRate"/>);
+    /// the wait at zero on real time. A set speed above a lowered top comes down at that change.
     /// </summary>
     public static float StepAt(float current, bool up, bool down, bool fast, float top, float dt, float change, ref float pause)
     {
         top = MathF.Max(top, 0);
-        if (!float.IsFinite(change) || change <= 0) return Physics.SetSpeed.Step(current, up, down, fast, top, dt, ref pause);
-        float rule = MathF.Max(top / Physics.SetSpeed.SecondsToTop, Physics.SetSpeed.LeastRate);
+        if (!float.IsFinite(change) || change <= 0) change = Physics.SetSpeed.DefaultRate;
         if (MathF.Abs(current) > top)
         {
             float down1 = MathF.Max(MathF.Abs(current) - change * dt, top);
             return MathF.CopySign(down1, current);
         }
-        bool waiting = current == 0 && pause > 0;
-        return Physics.SetSpeed.Step(current, up, down, fast, top, waiting ? dt : dt * change / rule, ref pause);
+        return Physics.SetSpeed.Step(current, up, down, fast, top, change, dt, ref pause);
     }
 
     private static float Way(DriveKey held, DriveKey plus, DriveKey minus) =>

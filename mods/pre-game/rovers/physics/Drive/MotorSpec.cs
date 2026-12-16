@@ -9,5 +9,6 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// <param name="Efficiency">Mechanical over electrical power while driving.</param>
 /// <param name="BrakeTorque">Most holding torque of the brake, N m.</param>
 /// <param name="CopperLoss">Electrical loss per torque squared, W/(N m)^2.</param>
+/// <param name="SpeedChange">How fast W and S change the set speed, m/s per second at the tread (the part's default).</param>
 public sealed record MotorSpec(string Id, float StallTorque, float PeakPower, float NoLoadSpeed, float Efficiency, float BrakeTorque,
-    float CopperLoss);
+    float CopperLoss, float SpeedChange = SetSpeed.DefaultRate);
