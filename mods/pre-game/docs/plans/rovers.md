@@ -404,6 +404,19 @@ Asked by Alex, 2026-12-16, on the condition that it is not expensive. After Task
   numbers in integration.md.
 - [ ] Commit `feat(pre-game): soft wheels flatten where they meet the ground`.
 
+### Task 9d: The player's motor settings
+
+Asked by Alex, 2026-12-16. After Task 9b, before 9c.
+
+- [ ] integration.md "Motor settings". `SetSpeed.Step` and `Top` take the rover's maximum and rate from the rig instead of the 4 s rule;
+  `SpeedChange` joins the motor's XML attributes and making-parts.md.
+- [ ] Find the way to keep a setting on a part through design files, copies, symmetry and saves that loads without pre-game (Spacecat
+  Spiff's `SpiffAnchorSerializers` adds an element to both serializers; check what the game does with it when the mod is missing).
+- [ ] Defaults per motor from the `slip` runs: W on `luna` within the limits of feature D10 without leaning on the traction limit.
+- [ ] Tests: lowest maximum and slowest rate win; a lowered maximum brings the set speed down; round trip through design and save; out of
+  range values. Scenario: change both in flight, drive, save, load, the same.
+- [ ] Commit `feat(pre-game): set each motor's top speed and how fast it speeds up`.
+
 ### Task 10: Window, ready-made rovers, saves
 
 **Files:** Create `rovers/game/Ui/*`, `rovers/game/Saving/*`, `assets/Vehicles/*`, scenarios `window.json`, `editor.json`, `save.json`.

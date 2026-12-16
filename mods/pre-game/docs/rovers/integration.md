@@ -16,10 +16,12 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 | `ConstraintSim.Simulate(double, ref readonly SimStep)` | prefix | solver worker | solve every rover in this simulation, write body velocities, push boulders |
 | the same | postfix | solver worker | report wheel contact to the game, parking |
 | `ConstraintSim.UpdateIsAnyConstrained()` | postfix | worker | wheels are not Bepu contacts, so say "constrained" while an active rover is in the bubble; otherwise the game skips the contact step |
-| `Vehicle.PrepareWorker(SimStep)` | prefix | main | turn held keys into a drive command, take them away from the thrusters |
-| `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | keys the game does not hand to vehicles (Shift) or uses otherwise (Space) while driving |
-| `Universe.ApplyVehicleSolvers()` | postfix | main | refresh the registry, read results, set the clock's pace for the next step |
-| StarMap before and after GUI, after frame | | main | scan for rovers, pose sub-parts, window, power |
+| `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | record the drive keys in our own key record (the game drops held vehicle keys above 30x); a press that drives the rover is not passed on |
+| `Vehicle.ProcessInput(InputAction, GlfwKeyAction, GlfwModifier)` | prefix | main | the same by action, for keys the vehicle takes another way and a test's `vehicle.input` |
+| `Vehicle.PrepareWorker(SimStep)` | prefix | main | take drive keys' thruster flags out of `_manualControlInputs` while the rover drives on the ground |
+| `Universe.ApplyVehicleSolvers()` | postfix | main | refresh the registry, then turn keys and the HUD into each rover's drive command, power, and the clock's hold for the next step |
+| `Program.PrepareImGui(double)` | postfix | main | pose sub-parts every frame, interface shown or not, before render data is gathered |
+| `Program.OnDrawUiViewports(double)` | postfix | main | the HUD, after the game's interface (so hidden with it) |
 
 All patches go in together or not at all.
 
@@ -119,7 +121,7 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 |---|---|---|
 | Off | brakes hold, motors dead, keys go to the vehicle as usual | never held |
 | On, standing | brakes hold themselves; after 1 s the game puts it on rails | never held |
-| On, moving near ground or drive keys held | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it |
+| On and in use near ground: drive keys held, a set speed kept, or still rolling at 0.5 m/s or more | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it |
 | On, but not near ground (flown, carried, in orbit) | not simulated | never held |
 
 * At rest (all speeds below 0.02 m/s and 0.02 rad/s for 1 s, at least 3 wheels or 2 on a two-wheeler touching) the postfix sets
@@ -129,8 +131,10 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 * Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
   the game like any other craft that moves on the ground.
 * Driving keys on a rover that is on and on rails: `Vehicle.TakeOffRails()`, `MotionlessTime = 0`.
-* **Cruise** (key T while driving) keeps throttle and steering as they are, so long drives can run at high compression without
-  holding keys; any drive key or Space ends it. It does not look ahead: it drives where it points.
+* **Cruise** is driving at a kept set speed with no key held (the key table: released, the set speed stays); X, Space or the HUD
+  end it. T is the main switch (the key table); an earlier line here gave T to cruise as well, and one key cannot do both.
+* A rover standing with no input never holds the clock, even while its body still trembles above the 0.02 m/s rest limit; the
+  10 s creep rule then parks it. (Seen in the game 2026-12-16: a braked Surveyor on the Moon trembles at 0.018 to 0.027 m/s.)
 * The game drops held vehicle keys above 30x chosen speed, so `DriveKeys` keeps its own record of pressed keys from `OnKey`.
 * Told to the player: the window's clock line ("Time 1 000x, 12x while driving") and one game alert per drive.
 * The pace limits are settings; the 60 Hz contact step is not.
@@ -146,15 +150,15 @@ ramp it up and down, and with no key held the rover keeps driving at it.
 | H / N | set speed up / down in steps of 0.5 m/s |
 | X | set speed to zero: the motors bring the rover to a stop and hold it |
 | Space | brakes on all wheels while held, and the set speed goes to zero (does not stage) |
-| Left Shift | ramps the set speed three times as fast, and full motor power (otherwise 60 %) |
+| Left Shift | ramps the set speed three times as fast, full motor power (otherwise 60 %), and the traction limit off, so the wheels may spin |
 | A / D | steer while held |
 | Q / E | crab: all wheels turn the same way |
 | J / L | turn on the spot (set speed zero) |
 | I / K | ride lower / higher (sprung suspensions) |
 | T | switch the rover on or off |
 
-The set speed ramps so that the rover's top speed is reached in 4 s, at least 0.5 m/s per second; it ends at what the motors can
-turn the wheels, or at the limit set in the window. Each wheel is told the speed its own place in the turn needs. Motors push or
+The set speed changes at the rate and ends at the maximum of "Motor settings" (until Task 9d: top speed in 4 s, at least 0.5 m/s
+per second, and what the motors can turn the wheels, or the limit set in the window). Each wheel is told the speed its own place in the turn needs. Motors push or
 hold back within their torque, power and traction limits, so uphill a rover may fall behind its set speed and on the way down it is
 held to it. The set speed belongs to the rover, not to the keys: it stays with the map open and under time compression. It goes
 to zero when the rover is switched off, loses power or control, or the player takes another vehicle: a rover left alone stops
@@ -176,11 +180,16 @@ motors in the same frame, never below zero.
 
 # Looks
 
-From the snapshot, interpolated to the drawn frame: sub-parts of wheels, motors and suspensions get
+From the latest snapshot, not interpolated (the body is drawn at its last step too, so the two agree): sub-parts of wheels, motors and suspensions get
 `PositionParentAsmb` and `Asmb2ParentAsmb`. A wheel and its motor are parts of their own hanging on the suspension: the part
 stays where it was built, its sub-parts are drawn where the suspension carries them. Parts themselves are never moved (that
-would rebuild aerodynamics). Posed after the GUI, or after the frame when the interface is hidden. Only rovers within 2 km
-of a camera. At rest nothing is written.
+would rebuild aerodynamics). Posed in a postfix on `Program.PrepareImGui`, every frame, interface shown or not, before the render data is gathered. A
+rover whose snapshot did not change (at rest, on rails) is not written. Which sub-parts move is found by the part's family
+and the sub-part's `Key` only, never by part id: `Wheel`, `Inner` (wheels) and `Rotor` (motors) spin; `Upright`, `SteerFront`,
+`SteerRear` ride with the nearest steered wheel; `Rocker`, `Bogie` follow the joint whose pivot is nearest; `UpperArm`, `LowerArm`
+swing to the upright's ball joints; `SpringUpper`, `Coil` and `SpringLower` aim at each other; `TieRod` aims at the catalogue's
+`tieOuter`. Everything else on a wheel or motor is carried by the upright. A part's matrix cannot stretch along a tilted axis,
+so coil and tie rod are aimed, not stretched.
 
 Dust and tracks: dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
 rut field as projected decals. Both can be switched off, and both are last in the plan.
@@ -200,13 +209,32 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 * **Numbers**: true speed and set speed (m/s), motor rpm.
 * **Steering**: an arc with the steering angle, what the steering limit allows now, and the turn radius in metres ("straight" beyond
   500 m, "spot" when turning on the spot), the side it turns to.
-* **Lamps**: brake or hold, wheels slipping, wheels off the ground, power and charge, clock slowed by this rover.
+* **Lamps**: brake or hold, wheels slipping, wheels off the ground, power and charge, clock slowed by this rover. Slip lights above
+  0.3 and goes out below 0.2, and only while the rover or a wheel moves at 0.1 m/s or more (at rest the slip ratio means
+  nothing). The clock lamp lights only while the rovers' hold is below the speed the player chose.
+* **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
+  around the window). Dragged anywhere but the bar; clamped fully visible; "Pre-game: reset rover HUD position" in the Mods menu.
 
 # Window
 
 Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "pre-game: Rovers". Sections: Drive (power switch, speed,
 limit, steering mode, aids), Wheels (a small top view: load, slip, sinkage, motor state per wheel), Power (draw, charge, range at this
 rate), Setup in the editor (core and its forward arrow drawn over the craft, wheels found, missing partners, track, tipping angle, ready-made rovers). Terse texts.
+
+# Motor settings
+
+Two settings on every motor part, changed by the player in the editor and in flight (asked for by the owner, 2026-12-16):
+
+* **Maximum speed**: from 0.1 m/s to what the part can do with the wheel it turns; kept as the motor's turning speed, shown in m/s at
+  the tread and in rpm. Default: the part's own maximum.
+* **Speed change**: how much W and S change the set speed per second, 0.05 to 20 m/s per second; Shift three times that. Default: the
+  motor's `SpeedChange` in its part XML, gentle enough that a rover of its class pulls away on the Moon without much slip.
+
+They are in the motor's own part window and, for all motors of the rover at once, in the rover window. The rover drives as one: the lowest
+maximum and the slowest change among its driven wheels count, for keys, speed bar and steps alike; the bar's ends are the maximum.
+A new maximum below the present set speed brings the set speed down at the motor's change rate. The traction limit still applies.
+Copies and mirrored parts take the settings along. They are saved with the craft's design and in games; both still load without
+pre-game, and a value outside what the part can do today is brought into range.
 
 # Saving
 
