@@ -18,6 +18,8 @@ internal static class DebugViews
     public static bool On { get; private set; }
     private static readonly HarmonyLib.AccessTools.FieldRef<bool>? ShowTerrain = Static("_showTerrain");
     private static int _frame;
+    private static readonly List<double3> Points = [];
+    private static readonly List<float4> Colours = [];
 
     private static HarmonyLib.AccessTools.FieldRef<bool>? Static(string name)
     {
@@ -34,6 +36,12 @@ internal static class DebugViews
         ClutterEcotypePhysicalData.DebugDrawColliders = on;
         if (!on) ProbeMarkers.Clear();
         return State();
+    }
+
+    /// <summary>The rover system stops: the game's debug views go back off if we switched them on (review 6).</summary>
+    public static void Stop()
+    {
+        if (On) Set(false);
     }
 
     public static JsonObject State() => new()
@@ -58,8 +66,11 @@ internal static class DebugViews
         if (rover?.UpdateState is not { } state || state.Bubble?.ConstraintSim is not { } sim || state.Origin.Parent is not Celestial body) return;
         bool fixedFrame = state.Origin.BubFrame == BubbleFrame.Ccf;
         Vector3 roverPhys = sim.Simulation.Bodies[state.BepuHandles.Body].Pose.Position;
-        var points = new List<double3>();
-        var colours = new List<float4>();
+        // Reused lists; called from the ApplyVehicleSolvers postfix while the workers are idle, so the patch is not being refilled (review 6).
+        List<double3> points = Points;
+        List<float4> colours = Colours;
+        points.Clear();
+        colours.Clear();
         GroundPatch patch = rover.Patch;
         Span<float> grid = patch.Heights;
         for (int r = 0; r < patch.Rows; r++)
@@ -81,7 +92,8 @@ internal static class DebugViews
                     colours.Add(new float4(1, 1, 0, 1));
                 }
             }
-        ProbeMarkers.Set(body, [.. points], [.. colours], Math.Clamp(patch.Spacing * 0.12f, 0.015f, 0.05f));
+        ProbeMarkers.Set(body, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(points),
+            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(colours), Math.Clamp(patch.Spacing * 0.12f, 0.015f, 0.05f));
     }
 
     private static double3 Ccf(VehicleUpdateState state, Vector3 phys, bool fixedFrame, Celestial body)

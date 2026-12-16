@@ -92,6 +92,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
 
     public void Stop()
     {
+        DebugViews.Stop();
         if (_harmony != null)
         {
             RoverPatches.Remove(_harmony);

@@ -24,6 +24,9 @@ internal sealed partial class RoverInstance
         public readonly RoverSolver Solver = solver;
         public readonly StepReport Report = new(rig);
         public readonly RoverSnapshot[] Snapshots = [new(rig.WheelCount, rig.CoordCount), new(rig.WheelCount, rig.CoordCount)];
+
+        /// <summary>The main thread's copy of the latest step, taken while the workers are idle.</summary>
+        public readonly RoverSnapshot Shown = new(rig.WheelCount, rig.CoordCount);
         public readonly RigPose Pose = new(rig);
         public PosePlan? Looks;
         public readonly float TopSpeed = SetSpeed.Top(rig);
@@ -179,8 +182,28 @@ internal sealed partial class RoverInstance
     public RoverSolver? Solver => _rigged?.Solver;
     public IReadOnlyList<string> RigWarnings => _rigged?.Warnings ?? (IReadOnlyList<string>)[];
 
-    /// <summary>The last step's results, or null before the first solved step.</summary>
-    public RoverSnapshot? Latest => Volatile.Read(ref _latest);
+    /// <summary>
+    /// The last step's results as of this frame, or null before the first solved step: a copy taken in the
+    /// <c>ApplyVehicleSolvers</c> postfix while the workers are idle, so a worker's next steps never change it while the
+    /// HUD, window, looks and debug views read it (review 5). Main thread only.
+    /// </summary>
+    public RoverSnapshot? Latest => _shown;
+
+    private RoverSnapshot? _shown;
+
+    /// <summary>Copies the worker's latest snapshot for this frame's readers. Main thread, workers idle; allocates nothing.</summary>
+    public void ShowLatest()
+    {
+        RoverSnapshot? latest = Volatile.Read(ref _latest);
+        Rigged? rigged = _rigged;
+        if (latest == null || rigged == null || latest.Wheels.Length != rigged.Shown.Wheels.Length)
+        {
+            _shown = null;
+            return;
+        }
+        if (_shown != rigged.Shown || rigged.Shown.Step != latest.Step || rigged.Shown.Park != latest.Park) rigged.Shown.CopyAll(latest);
+        _shown = rigged.Shown;
+    }
 
     /// <summary>A rig exists and the rover is not switched off.</summary>
     public bool CanSolve => _rigged != null && !SwitchedOff;
@@ -289,7 +312,10 @@ internal sealed partial class RoverInstance
         Celestial? body = Vehicle.Parent as Celestial;
         Vector3 com = props.CenterOfMassAsmb.ToBepu();
         Rigged? rigged = _rigged;
-        bool rebuild = _rigWanted || (rigged != null && (Vector3.Distance(com, rigged.CentreOfMass) > 0.01f || rigged.Body != body));
+        // A moved centre of mass alone waits until the rover is near ground: away from it the rig is not used, and a craft
+        // burning fuel would rebuild it every frame (review 8). Parts and body changes rebuild at once.
+        bool comMoved = rigged != null && Vector3.Distance(com, rigged.CentreOfMass) > 0.01f && NearGround;
+        bool rebuild = _rigWanted || (rigged != null && (comMoved || rigged.Body != body));
         if (rebuild)
         {
             _rigWanted = false;
@@ -544,7 +570,7 @@ internal sealed partial class RoverInstance
             props.Situation = props.Situation.WithOnRails(isOnRails: true);
             ParkedSteps++;
         }
-        if (Latest is { } latest) latest.Park = Parking.State;
+        if (Volatile.Read(ref _latest) is { } latest) latest.Park = Parking.State;
         bool chassis = sim.BodyHasFreshTerrainContact.Contains(handle.Value);
         ChassisTouchedLastStep = chassis;
         if (chassis) ChassisContacts++;

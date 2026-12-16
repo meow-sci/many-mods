@@ -41,6 +41,27 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
     /// <summary>The rig's pose at the end of the step, for the looks: joint coordinates, and per wheel steering and spin angle.</summary>
     public readonly float[] Q = new float[coords], Steer = new float[wheels], SpinAngle = new float[wheels], SpinRate = new float[wheels];
 
+    /// <summary>Every field of another snapshot of the same rig (the main thread's copy, review 5).</summary>
+    public void CopyAll(RoverSnapshot o)
+    {
+        Step = o.Step;
+        Solved = o.Solved;
+        Fallback = o.Fallback;
+        Substeps = o.Substeps;
+        WheelsTouching = o.WheelsTouching;
+        SenseMicros = o.SenseMicros;
+        SolveMicros = o.SolveMicros;
+        Velocity = o.Velocity;
+        ForwardSpeed = o.ForwardSpeed;
+        AngularSpeed = o.AngularSpeed;
+        Park = o.Park;
+        o.Wheels.AsSpan(0, Math.Min(o.Wheels.Length, Wheels.Length)).CopyTo(Wheels);
+        o.Q.AsSpan(0, Math.Min(o.Q.Length, Q.Length)).CopyTo(Q);
+        o.Steer.AsSpan(0, Math.Min(o.Steer.Length, Steer.Length)).CopyTo(Steer);
+        o.SpinAngle.AsSpan(0, Math.Min(o.SpinAngle.Length, SpinAngle.Length)).CopyTo(SpinAngle);
+        o.SpinRate.AsSpan(0, Math.Min(o.SpinRate.Length, SpinRate.Length)).CopyTo(SpinRate);
+    }
+
     public void CopyFrom(StepReport report)
     {
         Substeps = report.Substeps;

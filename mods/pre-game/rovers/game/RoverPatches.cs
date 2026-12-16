@@ -113,8 +113,6 @@ internal static class RoverPatches
     {
         if (_registry == null) return;
         Poser.Frame(_registry, _registry.Catalogue);
-        try { DebugViews.Frame(_registry); }
-        catch (Exception ex) { RoverControl.Fault(ex); }
     }
 
     private static void AfterVehicleSolvers()
@@ -122,10 +120,19 @@ internal static class RoverPatches
         try
         {
             _registry?.Refresh();
-            if (_registry != null) _control?.Frame(_registry);
+            if (_registry != null)
+            {
+                // The snapshots the main thread reads this frame, copied while the workers are idle (review 5).
+                foreach (RoverInstance rover in _registry.Rovers) rover.ShowLatest();
+                _control?.Frame(_registry);
+                try { DebugViews.Frame(_registry); }
+                catch (Exception ex) { RoverControl.Fault(ex); }
+            }
         }
         catch (Exception ex)
         {
+            try { _control?.ReleaseClock(); } catch { }
+
             if (RefreshFaults++ == 0) _log?.Invoke($"rovers: refresh failed: {ex}");
             LastRefreshFault = ex.Message;
         }

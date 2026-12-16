@@ -25,6 +25,10 @@ internal sealed class DrivePower
     /// <summary>Charge left in the rover's batteries, J (NaN without batteries).</summary>
     public double Energy { get; private set; } = double.NaN;
 
+    private const double FreshSeconds = 0.5;
+    private long _lastStep = -1;
+    private double _lastStepAt = double.NegativeInfinity;
+
     /// <summary>Motors that have a consumer to draw through.</summary>
     public int Consumers { get; private set; }
 
@@ -39,6 +43,14 @@ internal sealed class DrivePower
         Energy = energy;
 
         RoverSnapshot? snap = rover.Latest;
+        // Only a snapshot of a step taken lately draws: a rover no longer stepped (on rails, left the ground) draws nothing (review 10).
+        double now = Universe.GetElapsedSeconds();
+        if (snap != null && snap.Step != _lastStep)
+        {
+            _lastStep = snap.Step;
+            _lastStepAt = now;
+        }
+        if (snap != null && !(now - _lastStepAt <= FreshSeconds)) snap = null;
         for (int i = 0; i < _watts.Length; i++) _watts[i] = snap != null && i < snap.Wheels.Length && rover.PowerOn ? snap.Wheels[i].Power : 0;
         Watts = PowerSplit.Share(_watts, _draw);
 

@@ -59,6 +59,16 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         KeyHooks.Clear();
     }
 
+    /// <summary>Lets go of the clock (Frame threw half-way, review 7): the next good frame takes a hold again if it needs one.</summary>
+    public void ReleaseClock()
+    {
+        _hold?.Dispose();
+        _hold = null;
+        _holdReason = null;
+        PaceReason = null;
+        Pace = double.PositiveInfinity;
+    }
+
     public void Stop()
     {
         _hold?.Dispose();
