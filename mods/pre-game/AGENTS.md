@@ -32,6 +32,12 @@ gaps that needs. The first system is **rovers**.
    part ids, sub-part order and connector keys never change once released.
 9. **Reference material stays with the model.** Every modelled part keeps its photographs with source and licence
    (`art/reference/`, `SOURCES.md`) and its `.blend` in `art/`.
+10. **Parts are data, code is behaviour; part XML is the line between them.** Code brings a capability once (a wheel that
+    rolls, a motor that drives). Every part that has it, ours included, is XML, meshes and textures, loaded the way the
+    game loads any asset mod. Someone else's asset-only mod with a new part must work with no change here: no part ids in
+    code, no list to join, no file of ours to edit, nothing our own parts can do that theirs cannot. A number that makes
+    one part differ from another belongs in that part's XML. The rules and the proof are in
+    [docs/contracts.md](docs/contracts.md), "The part data line".
 
 ## Working here
 
@@ -52,6 +58,7 @@ gaps that needs. The first system is **rovers**.
 | A contract | [docs/contracts.md](docs/contracts.md) and every system page that provides or uses it |
 | Wheel, soil or solver behaviour | [docs/rovers/physics.md](docs/rovers/physics.md) and its tests |
 | A part's size, mass, pivot or name | [docs/rovers/parts.md](docs/rovers/parts.md), `rovers/game/Content/rover-parts.json`, the XML |
+| An element or attribute of the part XML, or a sub-part or connector key code looks for | [docs/contracts.md](docs/contracts.md) "The part data line", the guide for part makers, the sample part mod |
 | A new system | `docs/systems/<id>.md`, [docs/overview.md](docs/overview.md), this file if the rules change |
 | A feature | its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
 

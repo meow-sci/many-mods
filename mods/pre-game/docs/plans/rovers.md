@@ -44,6 +44,7 @@ a spec page disagree, the page wins.
 - Game runs: own harness in this worktree, `dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game`,
   whole scenarios or shot lists, never one command per check. Only one task uses the game at a time (the code track owns it; the art
   track asks for pictures through a shot list in its last tasks). Stop only a game you started.
+- The part data line (contracts.md): no part ids in code, part numbers only in part XML, ours and other people's parts treated alike.
 - Subagents do not start subagents.
 
 ## Review Focus
@@ -58,6 +59,8 @@ a spec page disagree, the page wins.
   (Tasks 5, 7)
 - A craft with one wheel, three wheels, or wheels pointing the wrong way: behaves as physics says, no division by zero, the
   window says what is odd. (Tasks 4, 10)
+- A wheel from somebody else's asset-only mod, with only the required attributes, on a craft with our motors: rolls like any other; with
+  a nonsense number it is named in the log and everything else works. (Task 9b)
 
 ## Tracks
 
@@ -376,6 +379,8 @@ data, no code) and it just works with pre-game installed. Runs first in batch B;
 - [ ] Proof in the game: the sample wheel, an asset-only mod in a folder of its own, shows in the editor, carries a rover and
   turns. Find out and write down what a player sees with such a mod but without pre-game.
 - [ ] making-parts.md: a whole wheel from mesh to rolling, every attribute with unit, range, default and what it changes on the ground.
+- [ ] Everything in contracts.md "The part data line" holds, rule by rule; its "Not met yet" note goes. An architecture test fails on a part
+  id in the code of `src/`, `rovers/game/` and `rovers/physics/`.
 - [ ] Contract note: when the game gets wheels of its own, these elements go, with a page on moving over (contracts.md). Touchpoint row.
 - [ ] Commit `feat(pre-game): wheels, motors and suspensions are described in part XML, so anyone can add their own`.
 

@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: contracts.md "The part data line" and AGENTS.md article 10: parts are data in part XML, open to asset-only mods by others.
 * 2026-12-16: rovers/physics.md Drivetrain: set speed (speed law toward each wheel's spin in the turn, `SetSpeed` ramp and top) and its checks; testing.md: `setSpeed` in course files.
 * 2026-12-16: rovers/physics.md Obstacles: overlapping cores take a converged EPA on a grown inner cylinder, sharpened by a lifted closest-point search, with a 20 um band and a kept way out against chatter; Checks: rocks near first overlap, cost near first overlap, warm start skips only thin plates, benchmark without target.
 * 2026-12-16: integration.md: chassis contact left to the game, failed steps and switch-off, where the rig is built, the patch sized once; game-tests.md: `rover.place`, `rover.drive`, `rover.course`, `rover.trace`, `rover.dropWheel`, the `stand`, `roll` and `boulder` scenarios and the `wheels-ground` shot list.
