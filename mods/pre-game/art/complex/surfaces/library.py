@@ -90,6 +90,13 @@ SURFACES = {
                            crevice=.15, streak=0, pattern='crinkle', pattern_size=.03),                # amber polyimide tape
     'Basalt':         dict(base='#4a3b33', alt='#6b4c3a', grime='#8a5a3e', rough=.9, mottle=.8, crevice=.7, streak=.2, bump=.006,
                            scale=7),                                                                    # dark vesicular rock, red dust
+    # golf carts
+    'VinylSeat':      dict(base='#c9b48a', alt='#bca67b', grime='#6a5c46', rough=.5, mottle=.3, crevice=.55, streak=0,
+                           pattern='ribs', pattern_size=.07),                                          # tan pleated vinyl
+    'CartLivery':     dict(base='#1f4f8f', alt='#1c4782', rough=.4, mottle=.15, crevice=.3, streak=.05,
+                           stencil='MEOW SPACE CENTER', stencil_colour='#f1efe8', stencil_size=.045),   # canopy fascia
+    'NumberPlate':    dict(base='#e9e6dc', alt='#dedbd0', rough=.4, mottle=.1, crevice=.4, streak=0, edge=.2,
+                           stencil='MSC 07', stencil_colour='#1c1c1c', stencil_size=.03),
 }
 NAMES = list(SURFACES)          # the face layer 'surface' holds NAMES.index(name) + 1 (0: none)
 
