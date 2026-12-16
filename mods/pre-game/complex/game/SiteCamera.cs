@@ -54,6 +54,7 @@ internal static class SiteCamera
         if (LaunchComplexSystem.Current is { } system) Physics.SiteColliders.Refresh(system);
         PhysicsAgentCommands.Frame();
         KittenWalker.Tick();
+        Launch.LaunchLocations.Tick();
         if (!_held) return;
         var camera = Program.GetMainCamera();
         if (!ReferenceEquals(inViewport.GetCamera(), camera)) return;
