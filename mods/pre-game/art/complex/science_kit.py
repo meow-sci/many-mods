@@ -68,9 +68,10 @@ def local(s, u=0.0, v=0.0, z=0.0, yaw=0.0):
 
 
 @contextlib.contextmanager
-def piece(M, name, material, default=None, **kw):
+def piece(M, name, material, default=None, remap=None, **kw):
     """A piece built in science frame coordinates (u, v, z). On Builds, faces without a surface get `default`; on a shared
-    atlas faces without a cell get `cell=` or the atlas default."""
+    atlas faces without a cell get `cell=` or the atlas default. `remap` swaps surfaces afterwards ({'WhitePaint':
+    'UsedWhitePaint'}): the same builders make worn test kit or barely handled flight hardware."""
     import materials
     import bake
     with M.piece(name, material, **kw) as s:
@@ -86,6 +87,12 @@ def piece(M, name, material, default=None, **kw):
             for f in s.bm.faces:
                 if f[lay_] == 0:
                     f[lay_] = idx
+        if remap:
+            lay_ = s.bm.faces.layers.int['surface']
+            names = bake.library.NAMES
+            swap = {names.index(a) + 1: names.index(b) + 1 for a, b in remap.items()}
+            for f in s.bm.faces:
+                f[lay_] = swap.get(f[lay_], f[lay_])
 
 
 @contextlib.contextmanager

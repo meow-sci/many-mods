@@ -45,6 +45,10 @@ AL = (U1, U1 + 5.0, -3.2, 3.2)                        # airlock: u0, u1, v0, v1
 PROBE = (3.6, 0.0)
 GLASS_T = .03
 
+USED = {'WhitePaint': 'UsedWhitePaint', 'Aluminium': 'UsedAluminium', 'GreyPaint': 'UsedGreyPaint',
+        'BluePaint': 'UsedBluePaint', 'YellowPaint': 'UsedYellowPaint'}           # test kit shows use (art.md, Wear)
+FLIGHT = {'WhitePaint': 'FlightWhite', 'Aluminium': 'FlightAluminium', 'PanelPlates': 'FlightPlates'}   # faintest marks
+
 science_props.build(M)
 
 
@@ -152,7 +156,7 @@ with sk.piece(M, 'CeilingLights', 'Builds', default='LampAlways', interior=True)
         t.box((u - .8, -.14, F0 + 2.72), (u + .8, .14, F0 + 2.745))
 
 # crane trolley over the probe and its hook block, hanging through the ceiling slot
-with sk.piece(M, 'Crane', 'Builds', default='YellowPaint', interior=True) as t:
+with sk.piece(M, 'Crane', 'Builds', default='YellowPaint', remap=USED, interior=True) as t:
     with at(t, PROBE[0], 0, RUNWAY + 1.45, 90) as q:
         SB.crane_trolley(q, CW)
     with at(t, PROBE[0], PROBE[1], F0) as q:
@@ -206,26 +210,26 @@ BIG = (-7.4, -3.9)
 SMALL = (-8.6, 4.6)
 LANDER = (5.6, -4.9)
 WING = (-1.9, 5.6)
-with sk.piece(M, 'RoverBig', 'Builds', default='WhitePaint', interior=True) as t:
+with sk.piece(M, 'RoverBig', 'Builds', default='WhitePaint', remap=FLIGHT, interior=True) as t:
     with at(t, BIG[0], BIG[1], F0, 0) as q:
         SB.rover_big(q, RNG)
 col((BIG[0] - 1.45, BIG[1] - 1.4, F0), (BIG[0] + 1.45, BIG[1] + 1.4, F0 + 1.2))
 col((BIG[0] - .95, BIG[1] - 2.45, F0), (BIG[0] + .95, BIG[1] - 1.25, F0 + .2))
 col((BIG[0] - 2.2, BIG[1] + .5, F0), (BIG[0] - 1.5, BIG[1] + 1.2, F0 + .5))
-with sk.piece(M, 'RoverSmall', 'Builds', default='Aluminium', interior=True) as t:
+with sk.piece(M, 'RoverSmall', 'Builds', default='Aluminium', remap=FLIGHT, interior=True) as t:
     with at(t, SMALL[0], SMALL[1], F0, 0) as q:
         SB.rover_small(q, RNG)
 col((SMALL[0] - .8, SMALL[1] - .85, F0), (SMALL[0] + .8, SMALL[1] + .85, F0 + .8))
-with sk.piece(M, 'Probe', 'Builds', default='WhitePaint', interior=True) as t:
+with sk.piece(M, 'Probe', 'Builds', default='WhitePaint', remap=FLIGHT, interior=True) as t:
     with at(t, PROBE[0], PROBE[1], F0, 0) as q:
         SB.probe(q, RNG)
 col((PROBE[0] - 1.45, PROBE[1] - .97, F0), (PROBE[0] + 1.45, PROBE[1] + .97, F0 + .35))
 col_cyl(PROBE[0], PROBE[1], F0, F0 + 2.85, 1.07)
-with sk.piece(M, 'WingRig', 'Builds', default='WhitePaint', interior=True) as t:
+with sk.piece(M, 'WingRig', 'Builds', default='WhitePaint', remap=FLIGHT, interior=True) as t:
     with at(t, WING[0], WING[1], F0, 0) as q:
         end = SB.wing_rig(q, RNG)
 col((WING[0] - .5, WING[1] - 1.0, F0), (WING[0] + end + .5, WING[1] + 1.0, F0 + 1.1))
-with sk.piece(M, 'Lander', 'Builds', default='Aluminium', interior=True) as t:
+with sk.piece(M, 'Lander', 'Builds', default='Aluminium', remap=FLIGHT, interior=True) as t:
     with at(t, LANDER[0], LANDER[1], F0, 0) as q:
         SB.lander(q, RNG)
 col_cyl(LANDER[0], LANDER[1], F0, F0 + 1.9, 1.0)
@@ -233,7 +237,7 @@ for a in (30, 150):
     x, y = lp(LANDER[0], LANDER[1], 0, 1.55 * math.cos(math.radians(a)), 1.55 * math.sin(math.radians(a)))
     col_cyl(x, y, F0, F0 + .45, .22)
 col((LANDER[0] - 2.35, LANDER[1] - 1.12, F0), (LANDER[0] - 1.05, LANDER[1] - .58, F0 + .5))
-with sk.piece(M, 'CleanKit', 'Builds', default='Aluminium', interior=True) as t:
+with sk.piece(M, 'CleanKit', 'Builds', default='Aluminium', remap=USED, interior=True) as t:
     with at(t, BIG[0] - .5, BIG[1] + 2.35, F0, 0) as q:                     # access platform on the rover's north side
         SB.access_platform(q, RNG)
     with at(t, -4.6, 6.85, F0, 0) as q:
@@ -399,7 +403,7 @@ with sk.piece(M, 'Workshop', 'Props', interior=True, cell='GreyPlastic') as t:
 # -- west: thermal vacuum chamber, vibration table ------------------------------------------------------------------------------
 CH = (-23.6, -3.6)
 with sk.piece(M, 'ChamberShell', 'WhiteSteel', interior=True, smooth=40) as shell, \
-        sk.piece(M, 'Chamber', 'Builds', default='GreyPaint', interior=True) as parts:
+        sk.piece(M, 'Chamber', 'Builds', default='GreyPaint', remap=USED, interior=True) as parts:
     with at(shell, CH[0], CH[1], F0) as qs, at(parts, CH[0], CH[1], F0) as qp:
         CZ = SB.chamber(qs, qp, RNG)
 M.collider_cylinder(P(CH[0] - 5.95, CH[1], F0 + CZ), P(CH[0] + .1, CH[1], F0 + CZ), 2.08)
@@ -411,7 +415,7 @@ a = math.radians(105)
 dc = lp(CH[0], CH[1], 0, .4 * math.cos(a) + 2.35 * math.sin(a), .4 * math.sin(a) - 2.35 * math.cos(a) + 2.35)
 M.collider_box(P(dc[0], dc[1], F0 + CZ), (.6, 4.3, 4.3), yaw=YAW + 105)
 SH = (-21.2, -16.6)
-with sk.piece(M, 'Shaker', 'Builds', default='GreyPaint', interior=True) as t:
+with sk.piece(M, 'Shaker', 'Builds', default='GreyPaint', remap=USED, interior=True) as t:
     with at(t, SH[0], SH[1], F0, 0) as q:
         SB.shaker(q, RNG)
 col((SH[0] - 1.0, SH[1] - .95, F0), (SH[0] + 1.0, SH[1] + .95, F0 + 1.8))
@@ -430,7 +434,7 @@ for u in (-13.2, -11.0):
     place('Microscope', u - .4, -13.5, 180 + RNG.uniform(-10, 10), z=F0 + science_props.BENCH_Z, collider=False)
     place('Stool', u - .4, -12.7, 0)
 place('PartTray', -10.5, -13.5, 20, z=F0 + science_props.BENCH_Z, collider=False)
-with sk.piece(M, 'SampleLab', 'Builds', default='Stainless', interior=True) as t:
+with sk.piece(M, 'SampleLab', 'Builds', default='Stainless', remap=USED, interior=True) as t:
     # glove box on its stand: steel box, glass front (LabGlass), two glove ports with gloves inside
     t.box((-7.7, -14.85, F0 + .62), (-5.9, -14.05, F0 + 1.3))
     with t.surface('GreyPaint'):
@@ -463,7 +467,7 @@ col((-7.75, -14.9, F0), (-5.85, -14.0, F0 + 1.3))
 for u in (-12.4, -10.2):
     col((u - .6, -18.0, F0), (u + .6, -17.0, F0 + 1.25))
 EN = (-.8, -17.6)
-with sk.piece(M, 'Engine', 'Builds', default='BluePaint', interior=True) as t:
+with sk.piece(M, 'Engine', 'Builds', default='BluePaint', remap=USED, interior=True) as t:
     with at(t, EN[0], EN[1], F0, 30) as q:
         SB.engine(q, RNG)
 col_yaw(EN[0], EN[1], F0, (1.8, 1.8, 2.3), 30)
@@ -550,7 +554,7 @@ for a, b in zip(YARD, YARD[1:] + YARD[:1]):
     M.collider_box(P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, F0 + .5), (math.dist(a, b) + .3, .3, 1.0),
                    yaw=YAW + math.degrees(math.atan2(d[1], d[0])))
 YR = (20.6, -17.0, 130)
-with sk.piece(M, 'YardRover', 'Builds', default='Aluminium', interior=True) as t:
+with sk.piece(M, 'YardRover', 'Builds', default='Aluminium', remap=USED, interior=True) as t:
     with at(t, YR[0], YR[1], F0 + SAND, YR[2]) as q:
         SB.yard_rover(q, RNG)
 col_yaw(YR[0], YR[1], F0 + SAND, (2.0, 1.8, .9), YR[2])
