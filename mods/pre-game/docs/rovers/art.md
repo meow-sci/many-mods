@@ -150,6 +150,16 @@ into one atlas, then cut into one `out/<Name>.blend` each.
   it along both rails to the rear deck in P-clamps. Its colliders leave the bay open (dims.json), so a battery snaps
   onto the tray. A seat is about 0.62 m wide with its armrests, so two side by side overhang the rails by a few
   centimetres each side, as on the real rover. CoreM goes on the rear deck.
+* **ChassisDune** (17 784 triangles): a desert racer's welded chromoly space frame in satin dark powder coat, worn to
+  steel at the edges and dusty low down. Box-section lower rails flat at Y +-0.60, round upper rails that are also the
+  cockpit's door bars, posts, diagonals in the side bays, floor and top cross tubes, bent bumpers front and back, weld
+  beads where tubes meet, gussets at the hoops. Thick plates bolted to both rails at Z +-1.25 take the corners. A riveted
+  aluminium floor pan at X -0.10 runs from the tail to the firewall at Z 0.8: the two seats stand on it between the side
+  walls (Y +-0.57) in front of the hoop, and behind the hoop it is a tray with tie-down rails, rings and straps for two
+  BatteryL side by side (Y +-0.25). The roll hoop (2 inch tube, Z -0.45) bends round to its top bar at X 1.175, with a
+  harness bar, two braces back to the rails and a bar of four round lamps in front of the top. A bare skid plate curves
+  up under the nose; a beaded, desert-tan hood with quarter-turn fasteners covers the nose, and CoreM goes on it. The
+  colliders follow: floor, side walls, nose, tail, hoop and lamp bar (dims.json); the braces have none.
 
 ## Motors, suspensions and the mast
 

@@ -205,16 +205,20 @@
                 {"on": "Body", "box": {"min": [-0.08, -0.25, 0.84], "max": [-0.068, 0.25, 1.505]}}]
     },
     "ChassisDune": {
-      "family": "chassis", "set": "ChassisDune", "budget": 30000, "size": [0.35, 1.20, 3.40], "hoopTop": 1.175,
+      "family": "chassis", "model": "chassis", "set": "ChassisDune", "budget": 30000, "size": [0.35, 1.20, 3.40], "hoopTop": 1.175,
       "hoop": {"z": [-0.50, -0.40], "halfWidth": 0.55, "post": 0.05},
-      "note": "hoopTop: the roll hoop reaches 1.35 m above the frame's underside (parts.md 'roll hoop to 1.35').",
+      "note": "hoopTop: the roll hoop reaches 1.35 m above the frame's underside (parts.md 'roll hoop to 1.35'). Hulls: a floor at X -0.10 across the cockpit and the rear tray, thin side walls (seats fit between them), the nose under the hood, the tail, the hoop and its lamp bar.",
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Top": {"at": [0.175, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.175, 0, 0], "faces": "-X"},
                      "Front": {"at": [0, 0, 1.70], "faces": "+Z"}, "Rear": {"at": [0, 0, -1.70], "faces": "-Z"}},
-      "hulls": [{"on": "Body", "box": {"min": [-0.175, -0.60, -1.70], "max": [0.175, 0.60, 1.70]}},
-                {"on": "Body", "box": {"min": [0.175, -0.60, -0.50], "max": [1.175, -0.50, -0.40]}},
-                {"on": "Body", "box": {"min": [0.175, 0.50, -0.50], "max": [1.175, 0.60, -0.40]}},
-                {"on": "Body", "box": {"min": [1.075, -0.60, -0.50], "max": [1.175, 0.60, -0.40]}}]
+      "hulls": [{"on": "Body", "box": {"min": [-0.175, -0.60, -1.70], "max": [-0.10, 0.60, 1.70]}},
+                {"on": "Body", "box": {"min": [-0.10, 0.57, -1.70], "max": [0.175, 0.60, 0.80]}},
+                {"on": "Body", "box": {"min": [-0.10, -0.60, -1.70], "max": [0.175, -0.57, 0.80]}},
+                {"on": "Body", "box": {"min": [-0.10, -0.60, 0.80], "max": [0.175, 0.60, 1.70]}},
+                {"on": "Body", "box": {"min": [-0.10, -0.57, -1.70], "max": [0.175, 0.57, -1.62]}},
+                {"on": "Body", "box": {"min": [0.175, -0.60, -0.50], "max": [1.175, -0.55, -0.40]}},
+                {"on": "Body", "box": {"min": [0.175, 0.55, -0.50], "max": [1.175, 0.60, -0.40]}},
+                {"on": "Body", "box": {"min": [1.03, -0.55, -0.50], "max": [1.175, 0.55, -0.35]}}]
     },
 
     "CoreS": {

@@ -501,14 +501,14 @@ class ChassisL:
         with paint('Plate') as s:                              # corner mounting plates, flat at Y +-0.50
             for sy in (-1, 1):
                 for m in mounts:
-                    lo, hi = sorted((sy * (ri + .004), sy * (Y - .001)))
+                    lo, hi = sorted((sy * (ri + .004), sy * (Y - .0035)))
                     s.rbox((-X + .002, lo, m - ml), (X - .002, hi, m + ml), .004, 1)
         with paint('Bolt') as s:
             for sy in (-1, 1):
                 for m in mounts:
                     for xx in (-X + .03, 0, X - .03):
                         for dz in (-ml + .03, -ml * .35, ml * .35, ml - .03):
-                            s.bolt((xx, sy * (Y - .0045), m + dz), (0, sy, 0), .0045, 'hex', 6)
+                            s.bolt((xx, sy * (Y - .0035), m + dz), (0, sy, 0), .0045, 'hex', 6)
         # End beams and cross tubes: round tube across, welded into the rails with gussets at the corners.
         with paint('Frame') as s:
             for sz in (-1, 1):
@@ -615,7 +615,179 @@ class ChassisL:
         return s
 
 
-BODIES = {'ChassisS': ChassisS, 'ChassisM': ChassisM, 'ChassisL': ChassisL}
+# -- ChassisDune: a desert racer's tube frame ---------------------------------------------------------------------------
+def bent(points, radius, per=5):
+    """A polyline with each corner bent round (a tube bender's work): straight runs joined by arcs of about 'radius'."""
+    P = [Vector(p) for p in points]
+    out = [P[0]]
+    for a, c, b in zip(P, P[1:], P[2:]):
+        u, w = (a - c), (b - c)
+        lu, lw = u.length, w.length
+        u.normalize()
+        w.normalize()
+        ang = math.acos(max(-1., min(1., u.dot(w))))
+        d = min(radius / max(math.tan(ang / 2), 1e-6), lu * .45, lw * .45)
+        p0, p2 = c + u * d, c + w * d
+        for k in range(per + 1):
+            t = k / per
+            out.append(p0 * (1 - t) ** 2 + c * 2 * t * (1 - t) + p2 * t * t)
+    out.append(P[-1])
+    return out
+
+
+def weld(s, centre, axis, r, n=12):
+    """A weld bead round a tube where it meets another: a ring a little fatter than the tube."""
+    c, d = Vector(centre), Vector(axis).normalized()
+    u, w = geo.basis(d)
+    ring = [c + (u * math.cos(math.tau * i / n) + w * math.sin(math.tau * i / n)) * (r + .0008) for i in range(n)]
+    s.tube_path(ring, .0022, 5, cap=False, closed=True)
+
+
+class ChassisDune:
+    SURFACES = ['Tube', 'Weld', 'Plate', 'Floor', 'Skid', 'Hood', 'Fastener', 'Bolt', 'Rivet', 'Lamp', 'Reflector',
+                'Lens', 'Strap', 'Gusset', 'Tab']
+
+    def __init__(self, p, slots):
+        self.p, self.slots = p, slots
+        self.x, self.y, self.z = p['size']
+        self.top = p['hoopTop']
+
+    def build(self):
+        s = Shape()
+        paint = Painter(s, self.slots)
+        X, Y, Z = self.x / 2, self.y / 2, self.z / 2           # .175, .60, 1.70
+        r = .016                                               # 1.25 inch chromoly
+        rh = .025                                              # the roll hoop: 2 inch
+        xl0, xl1 = -X + .0, -X + .07                           # lower rails (box section), X
+        yl = Y - .015                                          # lower rails' centre, Y
+        xu, yu = X - r - .002, Y - r - .002                    # upper rails' centre
+        floor = xl1 + .005                                     # floor pan top: -0.10, where seats and batteries sit
+        zh = sum(self.p['hoop']['z']) / 2                      # roll hoop -0.45
+        zd = .8                                                # dash hoop / firewall
+        zr, zf = -Z + .08, Z - .15                             # rear and front ends of the rails
+        mounts = (-1.25, 1.25)                                 # corner mounting plates (dims, ready-made rovers)
+        posts = [zr, -1.43, -1.07, zh, zd, 1.07, 1.43, zf]
+        with paint('Tube') as s:
+            for sy in (-1, 1):
+                lo, hi = sorted((sy * (Y - .03), sy * Y))
+                s.rbox((xl0, lo, zr - .02), (xl1, hi, zf + .02), .003, 1)                 # lower rail, box section
+                s.cylinder((xu, sy * yu, zr - .02), (xu, sy * yu, zf + .02), r, 12)      # upper rail and door bar
+                for zz in posts:
+                    s.cylinder((xl1 - .005, sy * yu, zz), (xu, sy * yu, zz), r, 12)
+                for a, b in zip(posts, posts[1:]):              # diagonals in the side bays that carry no plate
+                    if a < zh < b or a < zd < b or any(a - .01 <= m - .18 and b + .01 >= m + .18 for m in mounts):
+                        continue
+                    if zh <= a and b <= zd:
+                        continue                               # the cockpit side stays open
+                    s.cylinder((xl1 - .005, sy * yu, a + .02), (xu - .005, sy * yu, b - .02), r * .9, 10)
+            for zz in (zr, -1.25, -.9, zh, 0., .4, zd, 1.25, zf):                         # floor cross tubes
+                s.cylinder((xl0 + .035, -yl, zz), (xl0 + .035, yl, zz), r, 12)
+            for zz in (zr, zh, zd, zf):                                                     # top cross tubes
+                s.cylinder((xu, -yu, zz), (xu, yu, zz), r, 12)
+            # Bumpers bent from the upper rails round the nose and the tail.
+            for sz, z0, z1 in ((1, zf, Z - r - .001), (-1, zr, -Z + r + .001)):
+                path = bent([(xu, -yu, z0), (xu - .03, -yu + .08, z1), (xu - .03, yu - .08, z1), (xu, yu, z0)], .08)
+                s.tube_path(path, r, 12)
+                path = bent([(xl1 - .01, -yl + .02, z0 + sz * .02), (-.07, -yl + .14, z1 - sz * .002),
+                             (-.07, yl - .14, z1 - sz * .002), (xl1 - .01, yl - .02, z0 + sz * .02)], .08)
+                s.tube_path(path, r * .9, 10)
+                for yy in (-.2, .2):                                                       # bumper uprights
+                    s.cylinder((-.07, yy, z1 - sz * .004), (xu - .03, yy, z1 - sz * .004), r * .9, 10)
+            # The roll hoop with its harness bar, rear braces and a lamp bar across the top.
+            yp = (Y + self.p['hoop']['halfWidth']) / 2 - .003                              # posts .572, welds inside Y .60
+            xt = self.top - rh                                                              # top bar 1.15
+            hoop = bent([(xl1 - .005, -yp, zh), (xt, -yp, zh), (xt, yp, zh), (xl1 - .005, yp, zh)], .16, 7)
+            s.tube_path(hoop, rh, 14)
+            s.cylinder((.55, -yp, zh), (.55, yp, zh), r * 1.1, 12)                         # harness bar
+            for sy in (-1, 1):
+                path = bent([(xt - .12, sy * (yp - .03), zh - .01), (xu + .05, sy * (yu - .01), -1.33),
+                             (xu, sy * yu, -1.36)], .05)
+                s.tube_path(path, r * 1.05, 12)
+        # Weld beads where tubes meet.
+        with paint('Weld') as s:
+            for sy in (-1, 1):
+                for zz in posts:
+                    weld(s, (xl1 + .002, sy * yu, zz), (1, 0, 0), r, 10)
+                    weld(s, (xu - r - .002, sy * yu, zz), (1, 0, 0), r, 10)
+                weld(s, (xl1 + .004, sy * yp, zh), (1, 0, 0), rh, 12)
+                weld(s, (.55, sy * (yp - rh - .002), zh), (0, 1, 0), r * 1.1, 10)
+        # Corner mounting plates on both sides, flat at Y +-0.60, gusseted into the rails.
+        with paint('Plate') as s:
+            for sy in (-1, 1):
+                for m in mounts:
+                    lo, hi = sorted((sy * (Y - .011), sy * (Y - .0035)))
+                    s.rbox((-X + .004, lo, m - .2), (X - .004, hi, m + .24), .005, 1)
+        with paint('Bolt') as s:
+            for sy in (-1, 1):
+                for m in mounts:
+                    for xx in (-X + .03, -.06, .06, X - .03):
+                        for dz in (-.17, .0, .21):
+                            s.bolt((xx, sy * (Y - .0035), m + dz), (0, sy, 0), .0045, 'hex', 6)
+        with paint('Gusset') as s:
+            for sy in (-1, 1):
+                for zz in (zh, zd):
+                    for sz in (-1, 1):
+                        s.prism([(0, 0), (.07, 0), (0, .07)], (xu - r - .001, sy * (yu - .002), zz + sz * r),
+                                (-1, 0, 0), (0, 0, sz), -.002, .002)
+                for sz in (-1, 1):                              # hoop to rail
+                    s.prism([(0, 0), (.09, 0), (0, .09)], (xu + r + .001, sy * yp, zh + sz * rh), (1, 0, 0), (0, 0, sz),
+                            -.0025, .0025)
+        # Floor pan over the cockpit and the rear tray, skid plate under the nose, a firewall at the dash hoop.
+        with paint('Floor') as s:
+            s.rbox((floor - .004, -Y + .03, zr + .02), (floor, Y - .03, zd - .02), .0015, 1)
+            s.rbox((xl0 + .03, -.5, zd), (xu - .02, .5, zd + .004), .0015, 1)                # firewall
+        with paint('Rivet') as s:
+            for zz in (zr + .04, -1.25, -.9, zh, 0., .4, zd - .04):
+                rivet_row(s, (floor, -Y + .05, zz), (floor, Y - .05, zz), (1, 0, 0), .07, .0026)
+            for sy in (-1, 1):
+                rivet_row(s, (floor, sy * (Y - .045), zr + .05), (floor, sy * (Y - .045), zd - .05), (1, 0, 0), .09, .0026)
+        with paint('Skid') as s:
+            path = [(-X + .004, 0, zd - .05), (-X + .004, 0, 1.42), (-.075, 0, Z - .03)]
+            prof = [(-.004, -.5), (.004, -.5), (.004, .5), (-.004, .5)]
+            s.sweep(bent(path, .1, 4), prof, (0, 1, 0))
+        with paint('Fastener') as s:
+            for zz in (.85, 1.05, 1.25):
+                for yy in (-.4, 0., .4):
+                    s.bolt((-X + .003, yy, zz), (-1, 0, 0), .006, 'button', 8)
+        # Rear tray: tie-down rails and straps for two batteries side by side.
+        with paint('Tab') as s:
+            for yy in (-.5, -.012, .5):
+                s.rbox((floor - .001, yy - .012, -1.6), (floor + .025, yy + .012, -.55), .002, 1)
+            for yy in (-.25, .25):
+                for zz in (-1.45, -.7):
+                    s.tube((floor + .015, yy, zz), (floor + .015 + .004, yy, zz), .02, .012, 10)
+        with paint('Strap') as s:
+            for yy in (-.25, .25):
+                s.rbox((floor, yy - .02, -1.55), (floor + .003, yy + .02, -.6), .001, 1)
+        # Hood: a sheet over the nose with quarter-turn fasteners; the core goes on it.
+        beaded(paint, (X - .0085, -Y + .04, zd + .02), (X - .0045, Y - .04, zf + .03), pitch=.19, bead=.03, h=.004,
+               along='Z', slot='Hood')
+        with paint('Hood') as s:                               # the sheet's edges folded down over the tubes
+            for sy in (-1, 1):
+                lo, hi = sorted((sy * (Y - .04), sy * (Y - .043)))
+                s.box((X - .035, lo, zd + .02), (X - .0045, hi, zf + .03))
+        with paint('Fastener') as s:
+            for sy in (-1, 1):
+                for zz in (zd + .07, (zd + zf) / 2, zf - .03):
+                    s.cylinder((X - .005, sy * (Y - .08), zz), (X - .0028, sy * (Y - .08), zz), .009, 10)
+                    s.box((X - .003, sy * (Y - .08) - .007, zz - .0012), (X - .0012, sy * (Y - .08) + .007, zz + .0012))
+        # Lamp bar: four round lamps on brackets in front of the hoop's top bar.
+        zl = zh + rh + .03
+        with paint('Tube') as s:
+            s.rbox((xt - .07, -.48, zh + rh - .004), (xt - .045, .48, zh + rh + .012), .003, 1)
+        for yy in (-.39, -.13, .13, .39):
+            with paint('Lamp') as s:
+                s.rbox((xt - .07, yy - .01, zh + rh + .004), (xt - .02, yy + .01, zl - .025), .002, 1)
+                s.lathe([(0, -.03), (.048, -.03), (.055, .0), (.058, .035), (.05, .04), (0, .04)], (xt - .036, yy, zl),
+                        (0, 0, 1), 20)
+            with paint('Reflector') as s:
+                s.cylinder((xt - .036, yy, zl + .036), (xt - .036, yy, zl + .0395), .049, 20)
+            with paint('Lens') as s:
+                s.lathe([(0, .039), (.0505, .039), (.047, .046), (0, .05)], (xt - .036, yy, zl), (0, 0, 1), 20)
+        return s
+
+
+BODIES = {'ChassisS': ChassisS, 'ChassisM': ChassisM, 'ChassisL': ChassisL, 'ChassisDune': ChassisDune}
 
 
 def vm(name, p, coll, mat):

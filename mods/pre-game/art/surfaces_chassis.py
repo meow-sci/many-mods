@@ -15,6 +15,10 @@ WHITE = dict(base='#e3e1db', alt='#cdc9bf', metal=0., rough=.55, rough_var=.09, 
 FRAME_L = dict(base='#5d6b78', alt='#54606c', metal=.15, rough=.55, rough_var=.08, finish='paint', bare='#b9bbbe',
                edge=.55, chips=.35, dust=.5, up_dust=.4, film=.06, streaks=.3, low_dust=.35, low_z=(-.08, .0))
 
+TUBE = dict(base='#3d4248', alt='#353a3f', metal=.25, rough=.5, rough_var=.1, finish='cast', bare='#7e7a73',
+            bare_metal=.85, bare_rough=.45, edge=.55, chips=.45, dust=.6, up_dust=.55, film=.08, streaks=.3,
+            low_dust=.55, low_z=(-.175, .1))
+
 SURFACES = {
     # ChassisS: gold blanket, carbon deck, bare inserts.
     'ChassisS_Foil': S(base='#d6ad55', alt='#a87a2c', metal=1., rough=.14, rough_var=.12, finish='foil', bare='#e2cd88',
@@ -93,4 +97,28 @@ SURFACES = {
     'ChassisL_Hole': S(base='#151617', alt='#1b1c1d', metal=.6, rough=.6, finish='cast', edge=.0, dust=.6),
     'ChassisL_Fitting': S(base='#9a9c9f', alt='#909295', metal=1., rough=.33, finish='anodised', brush=0, edge=.5,
                           dust=.5),
+
+    # ChassisDune: satin powder-coated chromoly, bare aluminium floor and skid plate, a desert-tan hood.
+    'ChassisDune_Tube': S(**TUBE),
+    'ChassisDune_Weld': S(**dict(TUBE, finish='cast', edge=.7, chips=.5, corner_d=.004)),
+    'ChassisDune_Gusset': S(**dict(TUBE, edge=.65)),
+    'ChassisDune_Plate': S(**dict(TUBE, base='#33373c', edge=.6, chips=.45)),
+    'ChassisDune_Floor': S(base='#b3b4b3', alt='#a4a4a2', metal=.9, rough=.5, rough_var=.12, finish='brushed', brush=1,
+                           edge=.35, dust=.65, up_dust=.6, film=.1, streaks=.2),
+    'ChassisDune_Skid': S(base='#a7a8a8', alt='#98999a', metal=1., rough=.45, rough_var=.15, finish='brushed', brush=1,
+                          edge=.6, chips=.6, dust=.65, up_dust=.3, streaks=.4, low_dust=.6, low_z=(-.18, -.1)),
+    'ChassisDune_Hood': S(base='#a3916c', alt='#8f7f5c', metal=.1, rough=.62, rough_var=.08, finish='paint', bare='#55585c',
+                          bare_metal=.6, edge=.55, chips=.4, dust=.6, up_dust=.45, film=.08, streaks=.4),
+    'ChassisDune_Fastener': S(base='#9fa1a3', alt='#939597', metal=1., rough=.35, finish='cast', edge=.4, dust=.55),
+    'ChassisDune_Bolt': S(**BOLT),
+    'ChassisDune_Rivet': S(base='#b9bbbd', alt='#adafb1', metal=1., rough=.4, finish='cast', edge=.5, dust=.6,
+                           corner_d=.003),
+    'ChassisDune_Lamp': S(base='#1c1d1f', alt='#232426', metal=.3, rough=.45, finish='cast', bare='#6b6e72', edge=.5,
+                          chips=.3, dust=.55, up_dust=.4),
+    'ChassisDune_Reflector': S(base='#d2d4d6', alt='#c6c8ca', metal=1., rough=.12, finish='brushed', edge=.0, dust=.25),
+    'ChassisDune_Lens': S(base='#d9dcdc', alt='#cfd2d2', metal=.2, rough=.08, finish='plastic', edge=.0, dust=.35,
+                          up_dust=.2, film=.08),
+    'ChassisDune_Strap': S(base='#2c3a2a', alt='#334230', metal=0., rough=.85, finish='rubber', edge=.0, dust=.6,
+                           up_dust=.5),
+    'ChassisDune_Tab': S(**dict(TUBE, base='#3a3e44', edge=.6)),
 }
