@@ -1200,6 +1200,17 @@ public sealed class RoverSolver
                 _motorTarget[i] = target;
                 _motorTorque[i] = want;
             }
+            else if (limit != 0 && want * limit > 0)
+            {
+                // Short of the target by more than the limit gives: the limit's torque now, as a damper toward the target
+                // solved implicitly, so a light wheel is not carried past its target spin in one step and back the next
+                // (a chatter that spins the tread); a wheel held back keeps the full limit.
+                float c = limit / (target - spin);
+                Damp(row, c, target, h);
+                _motorGain[i] = c;
+                _motorTarget[i] = target;
+                _motorTorque[i] = limit;
+            }
             else if (limit != 0)
             {
                 _motorTorque[i] = limit;

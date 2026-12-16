@@ -438,7 +438,8 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
   Dune Runner for 2.3 s.) With the limit off (Shift, full power) the wheels may spin. Motor torque follows a speed law,
   `T = K (s_target - s)` with `K` = stall torque over 2 % of the no-load speed, solved implicitly as a damper toward the
   target spin; past the motor's torque, power (both ways), power share and traction-limit share that way, the limit's
-  torque. While the rover is short of its set speed no wheel holds back. Downhill the motors hold it, regenerating as
+  torque, as a damper toward the target whose torque is the limit at the step's start (so a light wheel, a Plank's on
+  Earth, is never carried past its target in one step and back the next, a chatter that spun the tread). While the rover is short of its set speed no wheel holds back. Downhill the motors hold it, regenerating as
   above; wheels in the air turn at their target. Set speed 0 stops the rover with the motors and the downhill hold
   parks it; any other set speed lets the hold go.
 
