@@ -59,6 +59,9 @@ internal sealed class SiteLights
     private bool _resolved;
     private int _frame;
     private long _lastTicks;
+    // Lights on the platform ride it ("moves": "platform"): their place and direction at rest in the VAB.
+    private readonly int[] _platform;
+    private readonly double3[] _restPos, _restDir;
 
     public SiteLights(SceneFile scene)
     {
@@ -107,6 +110,24 @@ internal sealed class SiteLights
             if (_lights[i].When == SceneLightWhen.Night) _night[a++] = i;
             else if (_lights[i].When == SceneLightWhen.Indoor) _indoor[b++] = i;
             else _always[c++] = i;
+        }
+        _platform = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, n), i => _lights[i].Moves == "platform"));
+        _restPos = (double3[])_pos.Clone();
+        _restDir = (double3[])_dir.Clone();
+    }
+
+    /// <summary>Puts the platform's lights where the platform stands at rail distance <paramref name="distance"/>.</summary>
+    public void PlacePlatform(MovingPose moving, double distance)
+    {
+        foreach (int i in _platform)
+        {
+            var rest = _restPos[i];
+            var p = moving.PlatformPoint(distance, new System.Numerics.Vector3((float)rest.X, (float)rest.Y, (float)rest.Z));
+            moving.Platform(distance, System.Numerics.Vector3.Zero, 0, System.Numerics.Vector3.Zero, out _, out _, out _, out double turn);
+            double c = Math.Cos(turn), s = Math.Sin(turn);
+            var d = _restDir[i];
+            _pos[i] = new double3(p.X, p.Y, p.Z);
+            _dir[i] = new double3(c * d.X - s * d.Y, s * d.X + c * d.Y, d.Z);
         }
     }
 

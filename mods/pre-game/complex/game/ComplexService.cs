@@ -6,8 +6,8 @@ using MeowSci.PreGame.Contracts;
 namespace MeowSci.PreGame.Complex;
 
 /// <summary>
-/// <see cref="ILaunchComplexService"/> over the system's state. Until the platform is in the game it stands in the
-/// VAB, empty, and cannot roll; visits wait for the visiting step. Main thread; reads allocate nothing.
+/// <see cref="ILaunchComplexService"/> over the system's state: the platform's place and craft
+/// (<see cref="Platform.PlatformCarrier"/>), rolling, visits. Main thread.
 /// </summary>
 internal sealed class ComplexService(LaunchComplexSystem system) : ILaunchComplexService
 {
@@ -26,7 +26,8 @@ internal sealed class ComplexService(LaunchComplexSystem system) : ILaunchComple
                 Core.RunState.Rolling => PlatformPlace.Rolling,
                 _ => PlatformPlace.Stopped,
             };
-            return new LaunchComplexStatus(place, null, (float)(run.Length - run.Distance), false, Obstacle());
+            string? problem = system.PlatformProblem ?? (system.TryGetSite(out _) ? null : system.SiteObstacle);
+            return new LaunchComplexStatus(place, Platform.PlatformCarrier.Craft?.Id, (float)(run.Length - run.Distance), problem == null, problem);
         }
     }
 
@@ -40,15 +41,39 @@ internal sealed class ComplexService(LaunchComplexSystem system) : ILaunchComple
 
     public bool TryRoll(PlatformPlace destination, out string? obstacle)
     {
-        obstacle = Obstacle();
-        return false;
+        if (system.Run is not { } run)
+        {
+            obstacle = system.Problem ?? "No layout.";
+            return false;
+        }
+        double target = destination switch
+        {
+            PlatformPlace.LaunchPad => run.Length,
+            PlatformPlace.AssemblyBuilding => 0,
+            _ => double.NaN,
+        };
+        if (double.IsNaN(target))
+        {
+            obstacle = "The platform rolls to the VAB or the pad.";
+            return false;
+        }
+        return Platform.PlatformCarrier.TryGo(system, target, out obstacle);
     }
 
-    public bool TryVisit(string place) => false;
+    public bool TryVisit(string place)
+    {
+        try
+        {
+            Launch.KittenVisits.Visit(system, place);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 
-    private string Obstacle() => system.TryGetSite(out _) ? "The platform is not built yet." : system.SiteObstacle;
-
-    // Raised by the platform once it is in the game; kept so the events exist for missions now.
+    // Raised by the platform (Platform/PlatformCarrier.cs) on the main thread.
     internal void RaiseVehicleOnPlatform(string id) => VehicleOnPlatform?.Invoke(id);
 
     internal void RaiseArrivedAtPad(string id) => ArrivedAtPad?.Invoke(id);

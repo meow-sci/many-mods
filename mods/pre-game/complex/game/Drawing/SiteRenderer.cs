@@ -28,7 +28,7 @@ internal sealed class SiteRenderer
     private readonly StaticObject?[] _pieceObjects;
     private readonly StaticObject?[] _propObjects;
     // Per piece and per prop place: the asset axes and origin in the site frame (x east, y north, z up).
-    private readonly double3[] _pieceEast, _pieceNorth, _piecePos;
+    private readonly double3[] _pieceEast, _pieceNorth, _pieceUp, _piecePos;
     private readonly double3[] _placeEast, _placeNorth, _placePos;
     private readonly double[] _placeScale;
     private readonly System.Numerics.Plane[] _planes = new System.Numerics.Plane[6];
@@ -36,6 +36,9 @@ internal sealed class SiteRenderer
     // Pieces that ride the platform, put where the platform stands (MovingPose) whenever its rail distance changes.
     private readonly int[] _platformPieces;
     private double _platformDistance;
+    // Pieces of the dish, turned by DishControl whenever its angles change.
+    private readonly int[] _dishPieces;
+    private double _dishAzimuth = double.NaN, _dishZenith = double.NaN;
 
     /// <summary>The site's lights, handed to the game's light system each frame.</summary>
     public SiteLights Lights { get; }
@@ -56,15 +59,19 @@ internal sealed class SiteRenderer
         Lights = new SiteLights(scene);
         _pieceEast = new double3[n];
         _pieceNorth = new double3[n];
+        _pieceUp = new double3[n];
         _piecePos = new double3[n];
         for (int i = 0; i < n; i++)
         {
             var piece = scene.Pieces[i];
             Axes(piece.Yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
+            _pieceUp[i] = new double3(0, 0, 1);
             _piecePos[i] = new double3(piece.Position.X, piece.Position.Y, piece.Position.Z);
         }
         _platformPieces = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, n),
             i => scene.Pieces[i].Moves == "platform"));
+        _dishPieces = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, n),
+            i => scene.Pieces[i].Moves is "dish-turret" or "dish-bowl"));
         var places = culler.Places;
         _propObjects = new StaticObject?[scene.Props.Count];
         _placeEast = new double3[places.Length];
@@ -142,7 +149,13 @@ internal sealed class SiteRenderer
         {
             if (!_system.TryGetSite(out SiteFrame site)) return;
             if (!_resolved) Resolve();
-            if (_system.Moving is { } moving && _system.Run is { } run && run.Distance != _platformDistance) PlacePlatform(moving, run.Distance);
+            if (_system.Moving is { } moving && _system.Run != null)
+            {
+                double drawn = Platform.PlatformCarrier.DrawnDistance(_system, site);
+                if (drawn != _platformDistance) PlacePlatform(moving, drawn);
+            }
+            var dish = _system.Dish.Motion;
+            if (dish.Azimuth != _dishAzimuth || dish.Zenith != _dishZenith) PlaceDish();
             var camera = viewport.GetCamera();
             var body = site.Body;
             doubleQuat ccf2cce = body.GetCcf2Cce();
@@ -168,7 +181,7 @@ internal sealed class SiteRenderer
             {
                 _drawn[i] = true;
                 if (_pieceObjects[i] is not { } so) continue;
-                var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], 1, _piecePos[i]);
+                var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                 so.UpdateRenderData(viewport, frameIndex, in m);
                 pieces++;
             }
@@ -185,7 +198,7 @@ internal sealed class SiteRenderer
                     if (_drawn[i] || !all[i].Shadow || _pieceObjects[i] is not { } so) continue;
                     var c = all[i].SphereCentre;
                     if (Vector3.Distance(c, cameraPos) - all[i].SphereRadius > ShadowReach) continue;
-                    var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], 1, _piecePos[i]);
+                    var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
                     casters++;
                 }
@@ -204,7 +217,7 @@ internal sealed class SiteRenderer
                 if (_propObjects[cell.Group] is not { } so) continue;
                 for (int k = cell.Start; k < cell.Start + cell.Count; k++)
                 {
-                    var m = Matrix(origin, east, north, up, _placeEast[k], _placeNorth[k], _placeScale[k], _placePos[k]);
+                    var m = Matrix(origin, east, north, up, _placeEast[k], _placeNorth[k], new double3(0, 0, 1), _placeScale[k], _placePos[k]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
                     props++;
                 }
@@ -245,6 +258,29 @@ internal sealed class SiteRenderer
             _piecePos[i] = new double3(x, y, z);
             _culler.MovePiece(i, moving.PlatformPoint(distance, piece.SphereCentre));
         }
+        if (Lights is { } lights) lights.PlacePlatform(moving, distance);
+    }
+
+    /// <summary>The dish's turret and bowl at its current angles, turned about their pivots (scene.json gives them at rest).</summary>
+    private void PlaceDish()
+    {
+        var dish = _system.Dish;
+        _dishAzimuth = dish.Motion.Azimuth;
+        _dishZenith = dish.Motion.Zenith;
+        foreach (int i in _dishPieces)
+        {
+            var piece = _scene.Pieces[i];
+            dish.Rotation(piece.Moves == "dish-bowl", out double3 e, out double3 n, out double3 u);
+            double3 Turn(double3 v) => e * v.X + n * v.Y + u * v.Z;
+            var pivot = new double3(piece.Pivot.X, piece.Pivot.Y, piece.Pivot.Z);
+            Axes(piece.Yaw, 1, out double3 restEast, out double3 restNorth);
+            _pieceEast[i] = Turn(restEast);
+            _pieceNorth[i] = Turn(restNorth);
+            _pieceUp[i] = Turn(new double3(0, 0, 1));
+            _piecePos[i] = pivot + Turn(new double3(piece.Position.X, piece.Position.Y, piece.Position.Z) - pivot);
+            var c = pivot + Turn(new double3(piece.SphereCentre.X, piece.SphereCentre.Y, piece.SphereCentre.Z) - pivot);
+            _culler.MovePiece(i, new Vector3((float)c.X, (float)c.Y, (float)c.Z));
+        }
     }
 
     // Static objects are resolved by the game after the mods load; looked up once, at the first frame.
@@ -275,11 +311,13 @@ internal sealed class SiteRenderer
         north = new double3(-s, c, 0);
     }
 
-    private static double4x4 Matrix(double3 origin, double3 east, double3 north, double3 up, double3 assetEast, double3 assetNorth, double scale, double3 pos)
+    private static double4x4 Matrix(double3 origin, double3 east, double3 north, double3 up, double3 assetEast, double3 assetNorth, double3 assetUp,
+        double scale, double3 pos)
     {
-        double3 x = up * scale;
-        double3 y = east * assetEast.X + north * assetEast.Y;
-        double3 z = east * assetNorth.X + north * assetNorth.Y;
+        // Asset axes: +X up, +Y east, +Z north, each given in the site frame (scaled for props).
+        double3 x = (east * assetUp.X + north * assetUp.Y + up * assetUp.Z) * scale;
+        double3 y = east * assetEast.X + north * assetEast.Y + up * assetEast.Z;
+        double3 z = east * assetNorth.X + north * assetNorth.Y + up * assetNorth.Z;
         double3 p = origin + east * pos.X + north * pos.Y + up * pos.Z;
         return new double4x4(x.X, x.Y, x.Z, 0, y.X, y.Y, y.Z, 0, z.X, z.Y, z.Z, 0, p.X, p.Y, p.Z, 1);
     }

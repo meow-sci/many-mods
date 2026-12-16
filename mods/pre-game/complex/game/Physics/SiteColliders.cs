@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using BepuPhysics.Collidables;
 using Brutal.Numerics;
 using KSA;
@@ -15,8 +16,10 @@ namespace MeowSci.PreGame.Complex.Physics;
 /// turned by the collider's yaw, rows (up, east, north) as the game poses a launch pad's collider. Pieces that ride
 /// the platform stand where <see cref="MovingPose"/> puts them for the platform's rail distance.
 /// <para>
-/// Workers read <see cref="Current"/>, a set that is never changed once published: a new place of the platform
-/// publishes a new set (allocated on the main thread, only then), so a worker sees one whole set or the other.
+/// Workers read <see cref="Current"/>. Everything in a set is fixed once published except the poses of the colliders
+/// that ride the platform: <see cref="MovePlatform"/> rewrites those in place, from the main thread while the vehicles'
+/// worker states are prepared (Platform/PlatformCarrier.cs), when no physics worker runs, and bumps
+/// <see cref="PlatformStamp"/> so each simulation re-poses them at its next contact pass. Rolling allocates nothing.
 /// </para>
 /// </summary>
 internal sealed class SiteColliders
@@ -31,7 +34,18 @@ internal sealed class SiteColliders
     public readonly string[] Names;
     /// <summary>Changes with every published set; a simulation re-poses its statics when it differs from the one it used.</summary>
     public readonly int Version;
-    public readonly double PlatformDistance;
+    /// <summary>Per collider: whether it rides the platform.</summary>
+    public readonly bool[] MovesWithPlatform;
+    private readonly SceneCollider[] _scene;
+    private readonly double[] _groundOffset;
+    private readonly SiteFrame _site;
+
+    /// <summary>The rail distance the platform's colliders stand at; main thread.</summary>
+    public double PlatformDistance { get; private set; }
+
+    /// <summary>Changes whenever the platform's colliders move; read by the workers.</summary>
+    public int PlatformStamp => Volatile.Read(ref _platformStamp);
+    private int _platformStamp;
 
     private static int _versions;
     private static volatile SiteColliders? _current;
@@ -44,9 +58,13 @@ internal sealed class SiteColliders
 
     public static string? FirstMissing { get; private set; }
 
-    private SiteColliders(Celestial body, int count, double platformDistance)
+    private SiteColliders(SiteFrame site, int count, double platformDistance)
     {
-        Body = body;
+        _site = site;
+        Body = site.Body;
+        MovesWithPlatform = new bool[count];
+        _scene = new SceneCollider[count];
+        _groundOffset = new double[count];
         Count = count;
         Shape = new TypedIndex[count];
         PositionCcf = new double3[count];
@@ -75,7 +93,8 @@ internal sealed class SiteColliders
         }
         double distance = system.Run?.Distance ?? 0;
         var current = _current;
-        if (current != null && ReferenceEquals(current.Body, site.Body) && current.PlatformDistance == distance) return;
+        // The platform's own moves come from PlatformCarrier, between physics steps; only a new site builds a new set.
+        if (current != null && ReferenceEquals(current.Body, site.Body)) return;
         _current = Build(scene, site, moving, distance);
     }
 
@@ -102,32 +121,54 @@ internal sealed class SiteColliders
         FirstMissing = first;
         if (missing > 0) Console.WriteLine($"pre-game: launch-complex: {missing} collider objects of scene.json are not loaded, first {first}");
 
-        var set = new SiteColliders(site.Body, count, distance);
+        var set = new SiteColliders(site, count, distance);
         int k = 0;
         for (int i = 0; i < list.Count; i++)
         {
             if (found[i] is not { } so) continue;
-            var c = list[i];
-            double x = c.Position.X, y = c.Position.Y, z = c.Position.Z, yaw = c.Yaw;
-            var centre = c.SphereCentre;
-            if (c.Moves == "platform")
-            {
-                moving.Platform(distance, c.Position, c.Yaw, c.Pivot, out x, out y, out z, out yaw);
-                centre = moving.PlatformPoint(distance, c.SphereCentre);
-            }
-            double cos = Math.Cos(yaw), sin = Math.Sin(yaw);
-            double3 up = site.UpCcf;
-            double3 east = site.EastCcf * cos + site.NorthCcf * sin;
-            double3 north = site.NorthCcf * cos - site.EastCcf * sin;
-            var rows = new double4x4(up.X, up.Y, up.Z, 0, east.X, east.Y, east.Z, 0, north.X, north.Y, north.Z, 0, 0, 0, 0, 1);
+            set._scene[k] = list[i];
+            set._groundOffset[k] = so.GroundOffset;
+            set.MovesWithPlatform[k] = list[i].Moves == "platform";
             set.Shape[k] = so.CollisionShape;
-            set.PositionCcf[k] = site.ToCcf(new double3(x, y, z)) + up * so.GroundOffset;
-            set.Orientation[k] = doubleQuat.CreateFromRotationMatrix(rows).ToBepu();
-            set.CentreCcf[k] = site.ToCcf(new double3(centre.X, centre.Y, centre.Z));
-            set.Radius[k] = c.SphereRadius;
-            set.Names[k] = c.Object;
+            set.Radius[k] = list[i].SphereRadius;
+            set.Names[k] = list[i].Object;
+            set.Pose(k, moving, distance);
             k++;
         }
         return set;
+    }
+
+    /// <summary>
+    /// Puts the platform's colliders at rail distance <paramref name="distance"/>, in place. Main thread, only while no
+    /// physics worker runs (the vehicles' prepare stage); allocates nothing.
+    /// </summary>
+    public void MovePlatform(MovingPose moving, double distance)
+    {
+        if (distance == PlatformDistance) return;
+        PlatformDistance = distance;
+        for (int k = 0; k < Count; k++)
+            if (MovesWithPlatform[k]) Pose(k, moving, distance);
+        Interlocked.Increment(ref _platformStamp);
+    }
+
+    private void Pose(int k, MovingPose moving, double distance)
+    {
+        var c = _scene[k];
+        var site = _site;
+        double x = c.Position.X, y = c.Position.Y, z = c.Position.Z, yaw = c.Yaw;
+        var centre = c.SphereCentre;
+        if (MovesWithPlatform[k])
+        {
+            moving.Platform(distance, c.Position, c.Yaw, c.Pivot, out x, out y, out z, out yaw);
+            centre = moving.PlatformPoint(distance, c.SphereCentre);
+        }
+        double cos = Math.Cos(yaw), sin = Math.Sin(yaw);
+        double3 up = site.UpCcf;
+        double3 east = site.EastCcf * cos + site.NorthCcf * sin;
+        double3 north = site.NorthCcf * cos - site.EastCcf * sin;
+        var rows = new double4x4(up.X, up.Y, up.Z, 0, east.X, east.Y, east.Z, 0, north.X, north.Y, north.Z, 0, 0, 0, 0, 1);
+        PositionCcf[k] = site.ToCcf(new double3(x, y, z)) + up * _groundOffset[k];
+        Orientation[k] = doubleQuat.CreateFromRotationMatrix(rows).ToBepu();
+        CentreCcf[k] = site.ToCcf(new double3(centre.X, centre.Y, centre.Z));
     }
 }

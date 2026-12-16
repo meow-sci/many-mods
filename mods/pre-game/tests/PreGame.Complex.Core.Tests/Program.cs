@@ -41,6 +41,7 @@ internal static class Program
         (nameof(CullerTests.Culling_allocates_nothing), CullerTests.Culling_allocates_nothing),
         (nameof(MovingPoseTests.Platform_pieces_stay_put_at_rest_and_reach_the_pad), MovingPoseTests.Platform_pieces_stay_put_at_rest_and_reach_the_pad),
         (nameof(MovingPoseTests.Platform_pose_allocates_nothing), MovingPoseTests.Platform_pose_allocates_nothing),
+        (nameof(MovingPoseTests.Carried_points_ride_the_deck_and_come_back), MovingPoseTests.Carried_points_ride_the_deck_and_come_back),
         (nameof(RayTests.Turned_box), RayTests.Turned_box),
         (nameof(RayTests.Cylinder_side_and_cap), RayTests.Cylinder_side_and_cap),
         (nameof(RayTests.Nearest_target_unless_blocked), RayTests.Nearest_target_unless_blocked),

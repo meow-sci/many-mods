@@ -49,9 +49,13 @@ internal static class KittenWalker
 
     public static double FootOffset => _footOffset;
 
-    public static void Start(KittenEva kitten, (double X, double Y, double Z)[] route, bool sprint, double footOffset)
+    /// <summary>Waypoints in the platform's own axes (along its heading, to its left, floor height), carried with it as it rolls.</summary>
+    public static bool OnPlatform { get; private set; }
+
+    public static void Start(KittenEva kitten, (double X, double Y, double Z)[] route, bool sprint, double footOffset, bool onPlatform = false)
     {
         Stop("restarted");
+        OnPlatform = onPlatform;
         _route = route;
         _next = 0;
         _kitten = kitten;
@@ -104,12 +108,12 @@ internal static class KittenWalker
             _nextSample = t + 0.25;
         }
 
-        var target = _route[_next];
+        var target = Point(system, _next);
         double dx = target.X - p.X, dy = target.Y - p.Y;
         double horizontal = Math.Sqrt(dx * dx + dy * dy);
         if (_next > 0)
         {
-            var from = _route[_next - 1];
+            var from = Point(system, _next - 1);
             double floor = Math.Min(from.Z, target.Z);
             double dip = feet - floor;
             if (dip < WorstDip)
@@ -133,7 +137,7 @@ internal static class KittenWalker
                 Stop("arrived");
                 return;
             }
-            target = _route[_next];
+            target = Point(system, _next);
             dx = target.X - p.X;
             dy = target.Y - p.Y;
             horizontal = Math.Sqrt(dx * dx + dy * dy);
@@ -156,6 +160,14 @@ internal static class KittenWalker
         var eye = new double3(p.X - ux * 4, p.Y - uy * 4, p.Z + 1.6);
         var look = new double3(p.X + ux * 6, p.Y + uy * 6, p.Z + 0.6);
         SiteCamera.Hold(eye, look, null);
+    }
+
+    private static (double X, double Y, double Z) Point(LaunchComplexSystem system, int index)
+    {
+        var w = _route[index];
+        if (!OnPlatform || system.Moving is not { } moving || system.Run is not { } run) return w;
+        moving.FromLocal(run.Distance, w.X, w.Y, out double x, out double y);
+        return (x, y, w.Z);
     }
 }
 

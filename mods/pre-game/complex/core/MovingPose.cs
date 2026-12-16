@@ -54,4 +54,37 @@ public sealed class MovingPose(RailPath rail)
         Platform(distance, point, 0, point, out double x, out double y, out double z, out _);
         return new Vector3((float)x, (float)y, (float)z);
     }
+
+    /// <summary>
+    /// The point of the platform that stands at <paramref name="x"/>, <paramref name="y"/> with the platform at rail distance
+    /// <paramref name="from"/>, with the platform at <paramref name="to"/>; <paramref name="turn"/> is the platform's change of
+    /// heading (radians). For what rides the deck while it rolls. Stateless: any thread.
+    /// </summary>
+    public void Carry(double from, double to, double x, double y, out double carriedX, out double carriedY, out double turn)
+    {
+        _rail.PlatformPrecise(from, out double fx, out double fy, out double fh);
+        _rail.PlatformPrecise(to, out double tx, out double ty, out double th);
+        turn = th - fh;
+        double c = Math.Cos(turn), s = Math.Sin(turn), dx = x - fx, dy = y - fy;
+        carriedX = tx + c * dx - s * dy;
+        carriedY = ty + s * dx + c * dy;
+    }
+
+    /// <summary>A point in the platform's own axes (along its heading, to its left) at rail distance <paramref name="distance"/>.</summary>
+    public void Local(double distance, double x, double y, out double along, out double across)
+    {
+        _rail.PlatformPrecise(distance, out double px, out double py, out double h);
+        double c = Math.Cos(h), s = Math.Sin(h), dx = x - px, dy = y - py;
+        along = c * dx + s * dy;
+        across = -s * dx + c * dy;
+    }
+
+    /// <summary>The site point of <see cref="Local"/>'s axes at rail distance <paramref name="distance"/>.</summary>
+    public void FromLocal(double distance, double along, double across, out double x, out double y)
+    {
+        _rail.PlatformPrecise(distance, out double px, out double py, out double h);
+        double c = Math.Cos(h), s = Math.Sin(h);
+        x = px + c * along - s * across;
+        y = py + s * along + c * across;
+    }
 }

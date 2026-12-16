@@ -44,6 +44,7 @@ internal static class SitePhysicsPatches
         public bool[] Present = [];
         public bool[] Owned = new bool[256];
         public int Version = -1;
+        public int PlatformStamp = -1;
         public double3 Origin;
         public int Count;
     }
@@ -234,6 +235,8 @@ internal static class SitePhysicsPatches
                 statics.Present = new bool[set.Count];
             }
             bool repose = statics.Version != set.Version || statics.Origin != origin;
+            int stamp = set.PlatformStamp;
+            bool platformMoved = statics.PlatformStamp != stamp;
             for (int i = 0; i < set.Count; i++)
             {
                 double nearest = double.MaxValue;
@@ -264,13 +267,14 @@ internal static class SitePhysicsPatches
                 {
                     // The bubble clears its clutter list when it resets; list ours again.
                     GroundStatics.Add(sim, statics.Handles[i]);
-                    if (!repose) continue;
+                    if (!repose && !(platformMoved && set.MovesWithPlatform[i])) continue;
                     var description = Describe(set, i, origin);
                     var shouldnt = new BepuPhysics.StaticsShouldntAwakenBodies();
                     sim.Simulation.Statics.ApplyDescription(statics.Handles[i], in description, ref shouldnt);
                 }
             }
             statics.Version = set.Version;
+            statics.PlatformStamp = stamp;
             statics.Origin = origin;
         }
         catch

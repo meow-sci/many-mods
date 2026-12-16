@@ -8,6 +8,7 @@ using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Complex.Core;
+using Carrier = MeowSci.PreGame.Complex.Platform.PlatformCarrier;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Physics;
 using MeowSci.PreGame.Complex.Ui;
@@ -119,7 +120,8 @@ internal static class PhysicsAgentCommands
             + "held behind it looking at the next waypoint). With route: starts. Without: the walk's state (running, outcome, each "
             + "waypoint reached with feet height and time, the deepest dip under the floor between waypoints, a trace every 0.25 s "
             + "when trace is true). stop true ends it.",
-        Params = ["route:array - [[x, y, zFloor], ...] site metres", "sprint:boolean", "stop:boolean", "trace:boolean",
+        Params = ["route:array - [[x, y, zFloor], ...] site metres", "onPlatform:boolean - route in the platform's axes (along, left, zFloor), carried with it",
+            "sprint:boolean", "stop:boolean", "trace:boolean",
             "standingHeight:number - centre of mass over the floor (default from complex.where)"])]
     internal static string Walk(string parameters)
     {
@@ -131,7 +133,8 @@ internal static class PhysicsAgentCommands
             var points = route.EnumerateArray().Select(w => (w[0].GetDouble(), w[1].GetDouble(), w[2].GetDouble())).ToArray();
             if (points.Length == 0) throw new ArgumentException("route is empty");
             double standing = p.TryGetProperty("standingHeight", out var h) ? h.GetDouble() : StandingHeight;
-            KittenWalker.Start(kitten, points, p.TryGetProperty("sprint", out var sp) && sp.ValueKind == JsonValueKind.True, standing);
+            KittenWalker.Start(kitten, points, p.TryGetProperty("sprint", out var sp) && sp.ValueKind == JsonValueKind.True, standing,
+                Flag(p, "onPlatform") == true);
         }
         bool trace = p.TryGetProperty("trace", out var t) && t.ValueKind == JsonValueKind.True;
         var arrivals = new JsonArray();
@@ -166,15 +169,18 @@ internal static class PhysicsAgentCommands
     }
 
     [AgentCommand("complex.platform",
-        Summary = "Where the platform stands while it does not roll (Task 7 makes it move): at \"vab\" (in the VAB, rail distance 0) or \"pad\" "
-            + "(on LC-1). Drawing and colliders follow at once. Refused while a vehicle or kitten is on the platform or in the space over it.",
+        Summary = "The platform: state, rail distance, speed, target, the craft on it and how it stands on the deck against where it stood "
+            + "when the roll began (craftOffset: along, across, up metres, tilt degrees from upright, turn degrees against the platform), "
+            + "riders carried in the last step, the drawn distance, the colliders' distance, the last message. at \"vab\" or \"pad\" puts it "
+            + "there at once, empty (refused while something is on it).",
         Params = ["at:string - vab or pad"])]
     internal static string Platform(string parameters)
     {
         var p = Parse(parameters);
         var system = System();
-        if (system.Run is not { } run || system.Rail is not { } rail || system.Moving is not { } moving || system.Layout is not { } layout)
+        if (system.Run is not { } run || system.Rail is not { } rail || system.Layout is not { } layout)
             throw new InvalidOperationException("no layout");
+        if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
         if (p.TryGetProperty("at", out var at))
         {
             double target = (at.GetString() ?? "") switch
@@ -183,17 +189,40 @@ internal static class PhysicsAgentCommands
                 "pad" => rail.Length,
                 _ => throw new ArgumentException("at is vab or pad"),
             };
-            if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
             if (target != run.Distance && OnPlatform(site, rail, run.Distance, layout) is { } who)
                 throw new InvalidOperationException($"{who} is on the platform: it stays where it is.");
-            run.Place(target);
+            Carrier.Place(system, target);
         }
+        return PlatformState(system, site).ToJsonString();
+    }
+
+    internal static JsonObject PlatformState(LaunchComplexSystem system, SiteFrame site)
+    {
+        var run = system.Run!;
+        var offset = Carrier.CraftOffset(system, site);
         return new JsonObject
         {
-            ["at"] = system.PlatformAtPad ? "pad" : run.Distance == 0 ? "vab" : "between",
-            ["distance"] = Math.Round(run.Distance, 3),
+            ["at"] = run.State == RunState.AtPad ? "pad" : run.State == RunState.AtVab ? "vab" : "between",
+            ["state"] = run.State.ToString(),
+            ["distance"] = Math.Round(run.Distance, 4),
+            ["speed"] = Math.Round(run.Speed, 3),
+            ["target"] = run.Target,
+            ["length"] = Math.Round(run.Length, 3),
+            ["craft"] = Carrier.Craft?.Id,
+            ["onDeck"] = system.Layout is { } layout && system.Moving is { } moving ? Carrier.FindCraft(site, layout, moving, run.Distance)?.Id : null,
+            ["held"] = Carrier.Held,
+            ["craftSituation"] = Carrier.Craft?.GetPhysicsStatesMutable().Props.Situation.ToString(),
+            ["craftOffset"] = offset is { } o
+                ? new JsonArray(Math.Round(o.Along, 4), Math.Round(o.Across, 4), Math.Round(o.Up, 4), Math.Round(o.Tilt, 4), Math.Round(o.Turn, 4))
+                : null,
+            ["offRails"] = Carrier.OffRails,
+            ["riders"] = Carrier.Riders,
+            ["drawnDistance"] = Math.Round(Carrier.DrawnDistance(system, site), 4),
             ["collidersAt"] = SiteColliders.Current?.PlatformDistance,
-        }.ToJsonString();
+            ["message"] = Carrier.Message,
+            ["failures"] = Carrier.Failures,
+            ["problem"] = system.PlatformProblem,
+        };
     }
 
     /// <summary>The first vehicle over the platform's deck (outline plus 1 m, from under the deck to 150 m over it), or null.</summary>
