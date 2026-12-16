@@ -274,6 +274,13 @@ give the same end, so it works under time compression.
 * The craft on the platform: the vehicle whose lowest point is within 1 m of the deck and centre within the deck's outline, heaviest first;
   its connected debris does not count. Engines running or thrust: no start, and a moving platform brakes.
 
+**State after Task 6 (2026-12-16), for Task 7.** Until the platform rolls, its place is a setting (`complex.platform {at: vab|pad}`,
+refused while something stands on it), read by drawing and colliders alike. With it at the VAB a rocket launched at LC-1 falls into
+the open bay; with it at the pad one launched at the VAB drops 7.4 m to the floor. The platform's colliders go through
+`MovingPose` (core, tested), but `SiteColliders` re-poses them by publishing a new immutable set, which allocates: rolling needs a
+pose updated every frame without allocation, applied in the `DetectCollisions`/`Simulate` prefixes (Collision). Riders are not yet
+carried. Never patch the small contact callbacks (Collision: they get inlined).
+
 # Launch and editor
 
 * A vehicle created at the VAB landmark: the platform must be in the VAB, so an empty platform is put there at once, before the first contact step. Same for LC-1.
