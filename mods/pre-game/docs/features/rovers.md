@@ -54,6 +54,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | D5 | The speed is a vertical bar that fills, and can be clicked and dragged | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D7 | The HUD has a fixed size and fixed places for every text and lamp: nothing moves or flickers when values change | planned | [integration](../rovers/integration.md) "HUD" | size test; HUD scenario |
 | D6 | Wheels, arms, springs and steering are seen moving | planned | [integration](../rovers/integration.md) "Looks" | `rovers` shot list |
+| D9 | The HUD can be dragged anywhere, keeps its place, and starts where it does not cover the rover | planned | [integration](../rovers/integration.md) "HUD" | settings test; HUD scenario |
 | D8 | Soft wheels (mesh, spring) are seen flattening on the ground and over rocks, if it costs next to nothing | planned | plan Task 9c | pictures; frame time with and without |
 
 # Time compression

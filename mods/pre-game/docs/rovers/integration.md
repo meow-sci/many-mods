@@ -189,7 +189,8 @@ rut field as projected decals. Both can be switched off, and both are last in th
 
 Its size is fixed: each text has a column as wide as its longest value, each lamp its own place, so nothing shifts when values change.
 
-A small overlay of our own, low on the screen, movable, its place and visibility kept in the mod's settings; hidden with the
+A small overlay of our own. It starts near a lower corner, clear of the rover in the middle and of the game's own displays, and is dragged
+anywhere; its place (as a fraction of the screen, always fully visible) and visibility are kept in the mod's settings; hidden with the
 interface. It reads the snapshot and the set speed only, and costs nothing when no rover is controlled.
 
 * **Set speed bar**: vertical, zero in the middle (a wider notch there), filling up for forward and down for reverse, to the rover's
