@@ -109,6 +109,7 @@ TABLE = {
     'VabMachines':   ('atlas', 4096, None, '#c9a227', .5, .3, ('emissive',)),   # vab: shop floor machines, rocket hardware, station
     'VabCranes':     ('atlas', 2048, None, '#c9a227', .5, .3, ('emissive',)),   # vab: cranes, ring girder, hooks, door leaves, masts
     'VabDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),       # vab: floor paint, numbers, tyre marks, drains (vab_textures.py)
+    'CrewMachines':  ('atlas', 2048, None, '#d8d8d2', .5, .3, ('emissive',)),   # crew: centrifuge, capsule simulator, gimbal trainer
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
 
