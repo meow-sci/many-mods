@@ -1,0 +1,88 @@
+"""The named surfaces bake.py paints into module atlases (Builds, Machines, Cart, Dish, Pad ...). Plain Python: kit.py
+checks names against it, bake.py turns each into Cycles nodes.
+
+A face gets a surface in a module: `with s.surface('YellowPaint'): s.box(...)` (kit.py). Faces of a baked piece without
+one get 'Default'. Every surface is a base colour with a second tone in broad mottling, then, from the real shape (Cycles
+ambient occlusion and bevel): grime in crevices, worn edges down to `edge_colour`, rust blooms, rain streaks on vertical
+faces; optional patterns (plate seams, tread plate, perforation, ribs, hazard bands, weave, solar cells) and stencilled
+text. Coordinates are the object's (site metres), so the pattern sizes are real.
+
+Keys (D holds the defaults): base, alt (second tone, default base), grime (dirt colour), rough, rough_var, metal,
+mottle (0..1 tone variation), streak (rain streaks on walls), crevice (dirt in corners), edge (wear on convex edges),
+edge_colour, rust (rust blooms), bump (m), scale (bump/noise frequency per m), emit (0..1 glow of the base colour; 'night'
+glows only after dusk), alpha (0..1, atlases with an Alpha map), pattern (None, 'plates', 'tread', 'perforated', 'ribs',
+'hazard', 'weave', 'cells', 'slots'), pattern_size (m), stencil (a text drawn in a sparse grid, e.g. 'NO STEP'),
+stencil_colour, stencil_size (letter height, m).
+"""
+
+D = dict(base='#8a8a8a', alt=None, grime='#4f4a42', rough=.55, rough_var=.08, metal=0., mottle=.3, streak=.25, crevice=.45,
+         edge=0., edge_colour='#c4c4c0', rust=0., bump=.0015, scale=3.0, emit=0., alpha=1., pattern=None, pattern_size=1.0,
+         stencil=None, stencil_colour='#1c1c1c', stencil_size=.12)
+
+BARE = '#a9abad'        # steel under paint
+SURFACES = {
+    'Default':        dict(),
+    # paints on steel
+    'YellowPaint':    dict(base='#c9a227', alt='#bb9420', rough=.5, edge=.35, edge_colour=BARE, rust=.12, mottle=.35),
+    'WhitePaint':     dict(base='#cfcfca', alt='#c3c2bc', grime='#6d665b', rough=.45, edge=.2, edge_colour=BARE, rust=.06),
+    'GreyPaint':      dict(base='#7c8186', alt='#71767b', rough=.5, edge=.3, edge_colour=BARE, rust=.1),
+    'BluePaint':      dict(base='#27466e', alt='#22405f', rough=.45, edge=.3, edge_colour=BARE, rust=.08),
+    'RedPaint':       dict(base='#9b2222', alt='#8a1f20', rough=.45, edge=.3, edge_colour=BARE, rust=.08),
+    'GreenPaint':     dict(base='#3e5f45', alt='#36533c', rough=.5, edge=.3, edge_colour=BARE, rust=.1),
+    'OrangePaint':    dict(base='#c8571e', alt='#b44d1a', rough=.5, edge=.3, edge_colour=BARE, rust=.08),
+    'BlackPaint':     dict(base='#232426', alt='#2b2c2e', grime='#6b655b', rough=.55, edge=.35, edge_colour=BARE, rust=.06),
+    'HazardPaint':    dict(base='#c9a227', alt='#bb9420', rough=.5, edge=.35, edge_colour=BARE, pattern='hazard', pattern_size=.25),
+    'StencilYellow':  dict(base='#c9a227', alt='#bb9420', rough=.5, edge=.3, edge_colour=BARE, stencil='MSC  480V', stencil_size=.08),
+    'StencilWhite':   dict(base='#cfcfca', alt='#c3c2bc', rough=.45, edge=.15, edge_colour=BARE, stencil='MEOW SPACE CENTER',
+                           stencil_colour='#25313f', stencil_size=.25),
+    'StencilGrey':    dict(base='#7c8186', alt='#71767b', rough=.5, edge=.3, edge_colour=BARE, stencil='NO STEP',
+                           stencil_colour='#d9d2b8', stencil_size=.06),
+    # metals
+    'Galvanised':     dict(base='#9ea2a3', alt='#8c9192', grime='#5b5852', rough=.5, metal=.85, mottle=.7, rust=.05, scale=8),
+    'Stainless':      dict(base='#b4b6b8', alt='#a7a9ab', rough=.28, rough_var=.12, metal=1., mottle=.3, streak=.1, crevice=.3),
+    'BareSteel':      dict(base='#8f9194', alt='#7f8184', rough=.38, metal=1., mottle=.4, rust=.15, crevice=.5),
+    'RustySteel':     dict(base='#6d4a33', alt='#5a3a26', grime='#3b2a1e', rough=.85, metal=.3, mottle=.8, rust=.7, bump=.003, scale=6),
+    'CastIron':       dict(base='#3e3f41', alt='#353638', rough=.75, metal=.7, mottle=.5, rust=.3, bump=.002, scale=20),
+    'Aluminium':      dict(base='#b9bcbf', alt='#adb0b3', rough=.35, metal=1., mottle=.3, streak=.1, crevice=.35),
+    'Chrome':         dict(base='#d6d8da', rough=.08, rough_var=.03, metal=1., mottle=.1, streak=.05, crevice=.2),
+    'Copper':         dict(base='#b06c45', alt='#8f5a3c', rough=.35, metal=1., mottle=.5, crevice=.5),
+    'Brass':          dict(base='#b59a5a', alt='#a68a4c', rough=.35, metal=1., mottle=.4, crevice=.5),
+    'TreadPlate':     dict(base='#9a9d9f', alt='#8a8d8f', rough=.45, metal=.9, mottle=.5, edge=.0, pattern='tread', pattern_size=.03),
+    'Perforated':     dict(base='#7c8186', alt='#71767b', rough=.5, metal=.4, pattern='perforated', pattern_size=.02),
+    'Grille':         dict(base='#3a3c3e', alt='#323436', rough=.5, metal=.5, pattern='slots', pattern_size=.03),
+    'PanelPlates':    dict(base='#cfcfca', alt='#c1c0ba', rough=.45, edge=.15, edge_colour=BARE, pattern='plates', pattern_size=1.2),
+    # non-metals
+    'RubberBlack':    dict(base='#202022', alt='#29292b', grime='#6a645b', rough=.85, mottle=.4, crevice=.2, streak=.1),
+    'RubberHose':     dict(base='#1d1d1f', alt='#252527', rough=.8, pattern='ribs', pattern_size=.015),
+    'PlasticWhite':   dict(base='#d4d3cf', alt='#cbcac5', rough=.4, mottle=.15, crevice=.3, streak=.05),
+    'PlasticBlack':   dict(base='#1f2022', alt='#25262a', rough=.45, mottle=.2, crevice=.25, streak=.05),
+    'PlasticGrey':    dict(base='#8b8e91', alt='#808386', rough=.45, mottle=.2, crevice=.3, streak=.05),
+    'Concrete':       dict(base='#9a968e', alt='#8a867e', rough=.9, mottle=.6, streak=.45, crevice=.5, bump=.003, scale=14),
+    'Wood':           dict(base='#9a7048', alt='#7f5a38', grime='#4a3a2a', rough=.7, mottle=.7, scale=1.5, pattern='grain'),
+    'Canvas':         dict(base='#7d7a62', alt='#6f6c56', rough=.95, mottle=.5, pattern='weave', pattern_size=.004, bump=.0008),
+    'FoilGold':       dict(base='#c79a3c', alt='#a77a2a', grime='#5a4a30', rough=.25, rough_var=.2, metal=1., mottle=.8,
+                           bump=.002, scale=9, crevice=.2),
+    'FoilSilver':     dict(base='#c8cacb', alt='#aeb0b2', rough=.2, rough_var=.2, metal=1., mottle=.8, bump=.002, scale=9, crevice=.2),
+    'SolarCells':     dict(base='#1c2a4a', alt='#22325a', rough=.2, metal=.3, mottle=.2, crevice=.1, pattern='cells', pattern_size=.156),
+    'CarbonFibre':    dict(base='#1d1e20', alt='#2c2d30', rough=.3, metal=.2, mottle=.1, pattern='weave', pattern_size=.006),
+    'Insulation':     dict(base='#d8d4c8', alt='#cdc8ba', grime='#8a8170', rough=.9, mottle=.4, bump=.004, scale=10, streak=.3),
+    'CircuitGreen':   dict(base='#2c5a3a', alt='#244c31', rough=.4, mottle=.3, pattern='plates', pattern_size=.05),
+    # glass, lights, screens
+    'DarkGlass':      dict(base='#1c2328', alt='#232b31', rough=.08, rough_var=.02, mottle=.2, streak=.1, crevice=.1, bump=0),
+    'LampLens':       dict(base='#efe8d6', rough=.2, mottle=.1, crevice=.1, streak=0, emit='night'),
+    'LampAlways':     dict(base='#f2ecdc', rough=.2, mottle=.1, crevice=.1, streak=0, emit=1.),
+    'WarningLight':   dict(base='#d8401c', rough=.25, mottle=.1, crevice=.1, streak=0, emit=1.),
+    'ScreenGlow':     dict(base='#2b5a86', alt='#1f4467', rough=.1, mottle=.4, crevice=.05, streak=0, emit=1., pattern='plates',
+                           pattern_size=.04),
+    # cut-outs (atlases with an Alpha map)
+    'Soot':           dict(base='#2a2622', alt='#3a342e', rough=.95, mottle=.8, alpha=.75, crevice=0, streak=0),
+    'Paint':          dict(base='#e9e6dc', rough=.6, mottle=.2, alpha=.95, crevice=0, streak=0),
+}
+NAMES = list(SURFACES)          # the face layer 'surface' holds NAMES.index(name) + 1 (0: none)
+
+
+def get(name):
+    assert name in SURFACES, f'unknown surface {name}: add it to surfaces/library.py'
+    p = dict(D, **SURFACES[name])
+    p['alt'] = p['alt'] or p['base']
+    return p

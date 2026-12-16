@@ -431,13 +431,16 @@ class cell:
 
 
 def fill_unmapped(bm, material, default=None):
-    """kit.finish for an atlas piece that used cells: faces without one go on `default` or the atlas's DEFAULT_CELL."""
+    """kit.finish for a piece on a shared atlas: faces without a cell go on `default` or the atlas's DEFAULT_CELL. A piece
+    that set UVs itself without cells keeps them (returns False then, as for every other material)."""
+    if material not in CELLS:
+        return False
     mark = bm.faces.layers.int.get(MAPPED)
-    if mark is None or material not in CELLS:
+    if mark is None and bm.loops.layers.uv.active is not None:
         return False
     name = default or DEFAULT_CELL[material]
     assert CELL_ATLAS[name] == material, f'cell {name} is on {CELL_ATLAS[name]}, not on the piece material {material}'
-    cell_faces(bm, [f for f in bm.faces if not f[mark]], name)
+    cell_faces(bm, [f for f in bm.faces if mark is None or not f[mark]], name)
     return True
 
 
