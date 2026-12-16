@@ -246,7 +246,7 @@ The crewed ones need the Wing Walker mod for its seats; without it the window sa
 The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens 100 kg and seats 15 kg each; mass the
 parts do not reach is one stock payload box) and drives them over every course in `rovers/lab/Courses`; each course file
 holds the verdict each rover gets ([testing](testing.md)). All pass all courses except: the Scout and the Plank stop at
-the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25` and among
-the stones of `rocks-small` (no suspension: a tall stone lifts its other wheels off), the Moon Buggy flips end over end
+the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25`, the Moon
+Buggy flips end over end
 flat out over `ridge-sharp`, and nothing climbs `slope45`, which is past what any soil holds. Each course file says why
 for every rover that does not pass.

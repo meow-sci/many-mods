@@ -196,27 +196,54 @@ internal static class DriveTests
         Check.Above("mean slip without it (so the limit does something)", without, 0.5);
     }
 
+    /// <summary>
+    /// Full steer at 4, 8 and 0.9 of top speed on the Moon: with the steering limit the path's curvature (yaw rate over
+    /// speed, mean of the last 3 s) stays within 10 % of what the limit allows, so the sideways acceleration stays at
+    /// most 0.7 of what tips the rover, and it keeps its speed. Without the limit, where it binds, the same steer curves
+    /// tighter than it allows (or spins out), so the check can tell. Tilt is only reported: on soil the Moon Buggy's grip
+    /// gives out long before it leans (about 2 degrees even spinning out without the limit), so no tilt bound could fail.
+    /// </summary>
     private static void Steering_limit_keeps_the_Moon_Buggy_upright()
     {
         float top = CourseRunner.TopSpeed(ReadyMade.MoonBuggy().Build(1.62f, []));
         foreach (float speed in new[] { 4f, 8f, 0.9f * top })
         {
-            var (solver, host) = Make(ReadyMade.MoonBuggy(), "luna");
-            host.Place(0, 0, speed);
-            float worst = 0;
-            for (int s = 0; s < 6 * 60; s++)
+            (float Curvature, float Tilt, float Speed, float Heading, float Allowed, float Tip, float Max) Drive(DriveAids aids)
             {
-                host.Step(Command(throttle: 1, steer: 1, speed: speed));
-                worst = MathF.Max(worst, host.Tilt);
+                var (solver, host) = Make(ReadyMade.MoonBuggy(), "luna");
+                host.Place(0, 0, speed);
+                float worst = 0;
+                double curvature = 0;
+                int count = 0;
+                for (int s = 0; s < 6 * 60; s++)
+                {
+                    host.Step(Command(throttle: 1, steer: 1, speed: speed, aids: aids));
+                    worst = MathF.Max(worst, host.Tilt);
+                    if (host.Time > 3 && host.Speed > 0.5f)
+                    {
+                        curvature += MathF.Abs(host.AngularVelocity.X) / host.Speed;
+                        count++;
+                    }
+                }
+                float tip = DriverAids.TipAcceleration(1.62f, solver.Drive.HalfTrack, solver.Drive.Height);
+                return ((float)(curvature / Math.Max(count, 1)), worst, host.Speed, MathF.Abs(host.Heading),
+                    DriverAids.CurvatureLimit(speed, tip), tip, solver.Drive.Geometry.MaxCurvature);
             }
-            float allowed = DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(1.62f, solver.Drive.HalfTrack, solver.Drive.Height));
-            Console.WriteLine($"     Moon Buggy at {speed:F1} m/s, full steer for 6 s with the steering limit: worst tilt {worst / Deg:F1} deg, " +
-                $"heading turned {host.Heading / Deg:F0} deg (the limit allows radius {1 / MathF.Min(allowed, solver.Drive.Geometry.MaxCurvature):F0} m), " +
-                $"speed now {host.Speed:F1} m/s");
-            Check.Below($"worst tilt at {speed:F1} m/s (deg)", worst / Deg, 20);
-            Check.Above($"still going at {speed:F1} m/s", host.Speed, 0.7f * speed);
+            var with = Drive(DriveAids.All);
+            var without = Drive(DriveAids.None);
+            float allowed = MathF.Min(with.Allowed, with.Max);
+            Console.WriteLine($"     Moon Buggy at {speed:F1} m/s, full steer for 6 s: with the steering limit radius {1 / with.Curvature:F0} m " +
+                $"(allowed {1 / allowed:F0} m, sideways {with.Curvature * with.Speed * with.Speed / with.Tip:F2} of tipping), worst tilt " +
+                $"{with.Tilt / Deg:F1} deg, heading {with.Heading / Deg:F0} deg, {with.Speed:F1} m/s; without it radius {1 / without.Curvature:F0} m, " +
+                $"heading {without.Heading / Deg:F0} deg, worst tilt {without.Tilt / Deg:F1} deg");
+            Check.Below($"curvature over the allowed at {speed:F1} m/s", with.Curvature / allowed, 1.1);
+            Check.Below($"sideways acceleration over tipping at {speed:F1} m/s", with.Curvature * with.Speed * with.Speed / with.Tip, 0.77);
+            Check.Above($"still going at {speed:F1} m/s", with.Speed, 0.7f * speed);
             // The sharper the speed allows, the more it turns; at top speed on the Moon only a gentle curve is allowed.
-            Check.Above($"it turns at {speed:F1} m/s (deg of heading)", host.Heading / Deg, speed < 5 ? 40 : speed < 10 ? 15 : 3);
+            Check.Above($"it turns at {speed:F1} m/s (deg of heading)", with.Heading / Deg, speed < 5 ? 40 : speed < 10 ? 15 : 3);
+            if (with.Allowed < with.Max)
+                Check.True(without.Curvature > 1.1f * allowed || without.Heading > MathF.PI / 2,
+                    $"without the limit at {speed:F1} m/s it turns tighter than the limit allows");
         }
     }
 

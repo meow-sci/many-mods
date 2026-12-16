@@ -25,9 +25,6 @@
     "Moon Buggy": "pass",
     "Dune Runner": "pass",
     "Tank Crawler": "pass",
-    "Plank": "stuck"
-  },
-  "why": {
-    "Plank": "Its stones stand 1 to 2 of its 0.131 m wheel radii high, and the Plank has no suspension: when a front wheel meets a tall one the rigid panel lifts the other wheels off and they lose their grip. It crawls at best and is marginal (it passed in 16.5 s, twice the course's time, before the lab turned the pose as the game does; now it stalls at 6.4 m)."
+    "Plank": "pass"
   }
 }

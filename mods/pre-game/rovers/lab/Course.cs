@@ -39,7 +39,13 @@ public sealed class Course
     /// <summary>Driver inputs by distance east (m) from the feature; each keeps what it does not set.</summary>
     public List<InputDef> Inputs { get; set; } = [];
 
-    /// <summary>Rover name, expected verdict: pass, stuck, rolled.</summary>
+    /// <summary>
+    /// Whether the driver holds the course line (north 0, heading east) by steering, as a driver would; the steer an
+    /// input sets is added to it. False drives with only the inputs' steer.
+    /// </summary>
+    public bool HoldLine { get; set; } = true;
+
+    /// <summary>Rover name, expected verdict: pass, stuck, off course, rolled.</summary>
     public Dictionary<string, string> Expect { get; set; } = [];
 
     /// <summary>Rover name, the physical reason for an expected verdict other than pass (CourseTests asks for one).</summary>
@@ -205,6 +211,15 @@ public static class CourseRunner
     public const float RolledTilt = 1.3f;   // 75 degrees
     public const float StallSeconds = 5, StallDistance = 0.25f;   // stuck: under 0.25 m forward in 5 s
 
+    /// <summary>Off course: the centre this far from the course line, m, or heading more than 60 degrees off east.</summary>
+    public const float OffCourseDistance = 3, OffCourseHeading = 1.047f;
+
+    /// <summary>
+    /// The driver's steer toward the course line: aim at a point <c>LookAhead</c> metres down the line (pure pursuit),
+    /// full steer for an error of <c>SteerGain</c> radians.
+    /// </summary>
+    public const float LookAhead = 3, SteerGain = 0.35f;
+
     public static (SoilDef Soil, float Gravity) BodyOf(string body) => body.ToLowerInvariant() switch
     {
         "mars" => (Soils.Mars, 3.71f),
@@ -218,6 +233,14 @@ public static class CourseRunner
         float top = float.MaxValue;
         foreach (var w in rig.Wheels) if (w.Motor is not null) top = MathF.Min(top, w.Motor.NoLoadSpeed * w.Wheel.Radius);
         return top == float.MaxValue ? 0 : top;
+    }
+
+    /// <summary>Steer that turns the rover from <paramref name="heading"/> (rad, east toward north) at <paramref name="north"/> back toward the line.</summary>
+    public static float HoldLine(float north, float heading)
+    {
+        float error = MathF.Atan2(-north, LookAhead) - heading;
+        // Steer positive turns the rover right, which heading east is toward north (heading rising).
+        return Math.Clamp(error / SteerGain, -1, 1);
     }
 
     public static DriveResult Run(Course course, Design design, bool trace = true, PartCatalogue? catalogue = null)
@@ -265,7 +288,8 @@ public static class CourseRunner
                 if (input.Speed is float s) speedLimit = s > 0 ? MathF.Min(s, 0.9f * top) : 0;
                 if (input.Aids is string a) aids = ParseAids(a);
             }
-            var command = new DriveCommand(throttle, brake, steer, 0, spin, 0, speedLimit, 1, aids);
+            float held = course.HoldLine && spin == 0 ? HoldLine(host.Position.Y, host.Heading) : 0;
+            var command = new DriveCommand(throttle, brake, Math.Clamp(steer + held, -1, 1), 0, spin, 0, speedLimit, 1, aids);
             host.Step(command);
             result.Steps++;
 
@@ -285,7 +309,7 @@ public static class CourseRunner
             {
                 var hubs = new Vector3[rig.WheelCount];
                 for (int i = 0; i < hubs.Length; i++) hubs[i] = host.Hub(i);
-                result.Trace.Add(new TraceRow(host.Time, host.Position, host.Speed, host.Pitch, host.Roll, host.Heading, throttle, steer,
+                result.Trace.Add(new TraceRow(host.Time, host.Position, host.Speed, host.Pitch, host.Roll, host.Heading, throttle, command.Steer,
                     touching, slip, power, hubs));
             }
             if (!host.AllFinite || host.Failures > 0)
@@ -301,6 +325,11 @@ public static class CourseRunner
             if (host.Position.Z >= finish)
             {
                 verdict = "pass";
+                break;
+            }
+            if (MathF.Abs(host.Position.Y) > OffCourseDistance || MathF.Abs(host.Heading) > OffCourseHeading)
+            {
+                verdict = "off course";
                 break;
             }
             progress.Enqueue((host.Time, host.Position.Z));
