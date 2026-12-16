@@ -88,7 +88,8 @@ PROPS = {   # name: (owner module, triangles)
     'Shrub': ('grounds', 200), 'TreePalm': ('grounds', 600), 'PlantPalm': ('grounds', 150), 'PlantFern': ('grounds', 150),
     'ParkBench': ('grounds', 220), 'BikeRack': ('grounds', 120), 'ChargePost': ('grounds', 140), 'LitterBin': ('grounds', 100),
     'FlagPole': ('grounds', 140),
-    'Cart': ('cart', 12000),
+    'Cart': ('cart', 4000), 'CartBlue': ('cart', 4000), 'CartOrange': ('cart', 4000), 'CartScreen': ('cart', 40),
+    'CartBody': ('cart', 3200), 'CartWheel': ('cart', 400), 'CartAxle': ('cart', 400),   # parts of the drivable cart
     'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
 }
 # Furniture over 0.4 m gets one box collider wherever it is placed: full sizes (along the prop's x, y, z), centred over
