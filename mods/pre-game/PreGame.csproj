@@ -4,7 +4,7 @@
     <AssemblyName>MeowSci.PreGame</AssemblyName>
     <RootNamespace>MeowSci.PreGame</RootNamespace>
     <Version>0.1.0</Version>
-    <Description>pre-game: what KSA still lacks to be played through, starting with rovers.</Description>
+    <Description>pre-game: what KSA still lacks to be played through: rovers and a launch complex.</Description>
     <!-- The mod root also holds the systems, contracts, tests and tools: compile only src/. -->
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateDependencyFile>true</GenerateDependencyFile>

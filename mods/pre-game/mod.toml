@@ -1,5 +1,5 @@
 name = "pre-game"
-description = "What KSA still lacks to be played through, starting with rovers"
+description = "What KSA still lacks to be played through: rovers and a launch complex"
 version = "0.1.0"
 author = "meow sci"
 assets = [ "PreGameRovers.xml", "PreGameCarts.xml", "PreGameComplexSite.xml",
