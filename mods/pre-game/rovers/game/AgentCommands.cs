@@ -528,6 +528,7 @@ internal static partial class AgentCommands
             ["nearGround"] = rover.NearGround,
             ["onWheels"] = rover.OnWheels,
             ["takesKeys"] = RoverControl.Current is { } taking && taking.Rover == rover,
+            ["blocked"] = RoverControl.Showing is { } showing && showing.Rover == rover ? showing.Why.ToString() : null,
             ["steerKeys"] = rover.SteerKeys.ToString(),
             ["aids"] = (int)rover.Aids,
             ["tipSide"] = Round(rover.TipAngles.Side, 1),
@@ -923,6 +924,7 @@ internal static partial class AgentCommands
             ["posedSubParts"] = Poser.LastWritten,
             ["posedItems"] = rover.Looks?.Items.Length,
             ["hudDrawn"] = RoverHud.Drawn,
+            ["hudReason"] = RoverHud.LastReason.ToString(),
             ["hudSize"] = new JsonArray(Round(RoverHud.LastSize.X, 1), Round(RoverHud.LastSize.Y, 1)),
             // A point on the HUD away from the bar to drag it by, and one 300 px left and 200 px up of it (drag tests).
             ["hudGrip"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 12, 1), Round(RoverHud.Corner.Y + 10, 1)),

@@ -34,8 +34,8 @@ internal static class RoverHud
     {
         try
         {
-            if (RoverControl.Current is not { On: true } current || current.Rover.Rig is not { } rig) return;
-            DrawFor(current.Rover, rig);
+            if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig) return;
+            DrawFor(shown.Rover, rig, shown.Why);
         }
         catch (Exception ex)
         {
@@ -43,7 +43,7 @@ internal static class RoverHud
         }
     }
 
-    private static void DrawFor(RoverInstance rover, RoverRig rig)
+    private static void DrawFor(RoverInstance rover, RoverRig rig, HudText.Blocked why)
     {
         if (!ReferenceEquals(rig, _rigFor))
         {
@@ -61,9 +61,9 @@ internal static class RoverHud
         HudText.Layout layout = _layout;
         ImGuiStylePtr style = ImGui.GetStyle();
         var barSize = new float2(1.8f * em, 9 * em);
-        float content = MathF.Max(barSize.X + em + layout.TextWidth, layout.LampsWidth);
+        float content = MathF.Max(MathF.Max(barSize.X + em + layout.TextWidth, layout.LampsWidth), layout.ReasonWidth);
         float line = ImGui.GetTextLineHeightWithSpacing();
-        var windowSize = new float2(content + 2 * style.WindowPadding.X, barSize.Y + line + style.ItemSpacing.Y + 2 * style.WindowPadding.Y);
+        var windowSize = new float2(content + 2 * style.WindowPadding.X, barSize.Y + 2 * line + style.ItemSpacing.Y + 2 * style.WindowPadding.Y);
         HudPlace place = Place;
         float2 area = viewport.WorkPos, room = viewport.WorkSize;
         var byDefault = HudPlace.DefaultCorner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, viewport.Size.Y, GameSettings.GetGaugeScale(), em);
@@ -147,8 +147,12 @@ internal static class RoverHud
 
             // Lamps in fixed slots under everything.
             ImGui.SetCursorScreenPos(new float2(min.X, max.Y + style.ItemSpacing.Y));
-            Lamps(draw, ImGui.GetCursorScreenPos(), layout, rover, snap);
-            ImGui.Dummy(new float2(content, line));
+            float2 lamps = ImGui.GetCursorScreenPos();
+            Lamps(draw, lamps, layout, rover, snap);
+            // Why it does not drive, on its own line under the lamps, kept free when it does.
+            if (why != HudText.Blocked.None) draw.AddText(new float2(lamps.X, lamps.Y + line), Bad, HudText.Reason(why));
+            LastReason = why;
+            ImGui.Dummy(new float2(content, 2 * line));
         }
         finally
         {
@@ -191,6 +195,9 @@ internal static class RoverHud
 
     /// <summary>The HUD window's size last drawn, for tests (it must not change with its values).</summary>
     public static float2 LastSize;
+
+    /// <summary>The reason the HUD showed last (for <c>rover.state</c> and the HUD scenario).</summary>
+    public static HudText.Blocked LastReason;
 
     private static void Row(ImDrawListPtr draw, ref float2 at, float valueRight, float line, string label, string value)
     {
