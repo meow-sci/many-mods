@@ -162,6 +162,14 @@
     <Normal Ref="PreGameComplex_RailSteel_Normal" />
     <AoRoughMetal Ref="PreGameComplex_RailSteel_ORM" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_RailHead_Diffuse" Path="Textures/Complex_RailHead_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RailHead_Normal" Path="Textures/Complex_RailHead_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RailHead_ORM" Path="Textures/Complex_RailHead_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_RailHead">
+    <Diffuse Ref="PreGameComplex_RailHead_Diffuse" />
+    <Normal Ref="PreGameComplex_RailHead_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_RailHead_ORM" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_Glass_Diffuse" Path="Textures/Complex_Glass_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Glass_Normal" Path="Textures/Complex_Glass_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Glass_ORM" Path="Textures/Complex_Glass_ORM.png" Category="Vessel" />

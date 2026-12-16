@@ -90,6 +90,7 @@ TABLE = {
     'EpoxyFloor':    ('tile', 2048, 4, '#e3e6e5', .22, 0, ()),          # clean room: glossy white epoxy, faint scuffs, tape residue
     'Ballast':       ('tile', 2048, 3, '#77736d', .95, 0, ()),          # crushed granite 30 to 60 mm
     'RailSteel':     ('tile', 2048, 2, '#6c625a', .4, .9, ()),          # rusty web and mill scale; no running band (UV direction is free)
+    'RailHead':      ('tile', 1024, 1, '#a6a49f', .25, .9, ()),         # polished running surface: give the rail head's top faces this
     'Glass':         ('tile', 2048, 4, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # plain glass: tint, smudges
     'NetGlass':      ('atlas', 2048, None, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # one pane with its bars (NET_UV)
     'Lawn':          ('tile', 2048, 4, '#5f7d3e', .95, 0, ('terrain',)),
