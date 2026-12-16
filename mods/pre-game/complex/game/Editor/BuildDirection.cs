@@ -15,8 +15,9 @@ namespace MeowSci.PreGame.Complex.Editor;
 /// along craft +Z, so up stays up and a rover launches the right way round. Parts made for rovers (editor tag <c>Rovers</c>, or
 /// an id in any enabled mod's <c>RoverParts/*.json</c>) already lie right and are left alone. A postfix on
 /// <c>VehicleEditor.SpawnPart</c> turns the first part of a craft (the whole tree, <c>PartTree.SetRootPose</c>) or the part now
-/// held (<c>Part.GrabbedUserRotation</c>, which snapping to a connector replaces as it always does). The choice is remembered
-/// per design name for the session and in the save (<see cref="ByDesign"/>). Main thread.
+/// held (<c>Part.GrabbedUserRotation</c>, which snapping to a connector replaces as it always does). The choice is kept for the
+/// session and in the game's save (the editor gives a craft no lasting identity: every new craft is "NewRocket_1", so per design
+/// was not simple). Main thread.
 /// </summary>
 internal static class BuildDirection
 {
@@ -25,7 +26,6 @@ internal static class BuildDirection
     private static readonly EditorTag RoverTag = new("Rovers");
     private static HashSet<string>? _roverIds;
     private static Func<float>? _labelWidth;
-    private static string? _designSeen;
     private static int _failures;
 
     public static bool Installed { get; private set; }
@@ -34,9 +34,6 @@ internal static class BuildDirection
 
     /// <summary>New parts lie along the craft's forward direction.</summary>
     public static bool Horizontal { get; set; }
-
-    /// <summary>The choice per design name (saved with the complex's section).</summary>
-    public static Dictionary<string, bool> ByDesign { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Parts turned so far (for the harness).</summary>
     public static int Turned { get; private set; }
@@ -127,12 +124,6 @@ internal static class BuildDirection
         if (_failures >= 3 || _labelWidth == null) return;
         try
         {
-            string design = __instance.EditingSpace.Id ?? "";
-            if (design != _designSeen)
-            {
-                _designSeen = design;
-                if (ByDesign.TryGetValue(design, out bool saved)) Horizontal = saved;
-            }
             DrawToggle(__instance);
         }
         catch (Exception ex)
@@ -179,7 +170,6 @@ internal static class BuildDirection
         if (pressed >= 0 && (pressed == 1) != Horizontal)
         {
             Horizontal = pressed == 1;
-            ByDesign[editor.EditingSpace.Id ?? ""] = Horizontal;
         }
         if (hovered)
             ImGuiHelper.DrawTooltip(Horizontal

@@ -53,7 +53,6 @@ internal static class EditorAgentCommands
         };
         if (editor == null) return result.ToJsonString();
         var cam = Program.MainViewport.GetCamera();
-        result["design"] = editor.EditingSpace.Id;
         result["distancePower"] = editor.EditingSpace.OrbitView.DistancePower;
         if (VabRoom.TryFrame(cam, out double3 origin, out double3 east, out double3 north, out double3 up))
         {
