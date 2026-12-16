@@ -134,13 +134,13 @@
    "params": {
     "target": "ClimbSurveyor",
     "frame": "Surface",
-    "azimuth": 110,
-    "elevation": -35,
+    "azimuth": 300,
+    "elevation": -25,
     "distance": 6
    }
   },
   {
-   "shot": "surveyor-before-rock-debug-views"
+   "shot": "surveyor-rock-ahead-debug-views"
   },
   {
    "call": "bridge.wait",
@@ -167,6 +167,64 @@
    "expect": {
     "path": "ClimbSurveyorAt.nearest.0.distance",
     "max": 3.5
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbSurveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "log": "ClimbSurveyor rolls its right front wheel onto the rock; picture of rock, collision mesh and wheel contacts"
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "ClimbSurveyor",
+    "throttle": 0.6,
+    "seconds": 2.2
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2.4
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "ClimbSurveyor",
+    "frame": "Surface",
+    "azimuth": 330,
+    "elevation": -20,
+    "distance": 5
+   }
+  },
+  {
+   "shot": "surveyor-wheel-on-rock-debug-views"
+  },
+  {
+   "log": "set down again where it started, for the measured drive"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "ClimbSurveyor",
+    "body": "Luna",
+    "latitude": "${ClimbSurveyorRock.pick.spotLatitude}",
+    "longitude": "${ClimbSurveyorRock.pick.spotLongitude}",
+    "heading": 270,
+    "onWheel": true
    }
   },
   {

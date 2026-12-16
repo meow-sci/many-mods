@@ -289,6 +289,29 @@ internal static partial class AgentCommands
         return DebugViews.Set(on).ToJsonString();
     }
 
+    [AgentCommand("rover.pieces",
+        Summary = "The rovers (craft with wheels) whose vehicle id starts with a prefix, as a craft breaks into pieces named after it: id, parts, wheels, "
+            + "whether it has a rover core, and the id of the piece with a core and the most parts (withCore), or null.",
+        Params = ["prefix:string! - start of the vehicle id, e.g. the id the craft had before it broke"])]
+    internal static string Pieces(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        string prefix = p.RootElement.TryGetProperty("prefix", out JsonElement e) ? e.GetString() ?? "" : "";
+        var list = new JsonArray();
+        string? best = null;
+        int bestParts = -1;
+        if (RoverSystem.Registry is { } registry)
+            foreach (RoverInstance rover in registry.Rovers)
+            {
+                if (rover.Vehicle.IsDisposed || !rover.Vehicle.Id.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                int parts = rover.Vehicle.Parts.Parts.Length;
+                bool core = rover.Layout.Core >= 0;
+                list.Add(new JsonObject { ["id"] = rover.Vehicle.Id, ["parts"] = parts, ["wheels"] = rover.Layout.Wheels.Length, ["core"] = core });
+                if (core && parts > bestParts) { best = rover.Vehicle.Id; bestParts = parts; }
+            }
+        return new JsonObject { ["withCore"] = best, ["pieces"] = list, ["count"] = list.Count }.ToJsonString();
+    }
+
     [AgentCommand("rover.clear", Summary = "Removes every rover except the given ids (no explosion), so a scenario starts with only its own rovers. Returns the ids removed.",
         Params = ["keep:array - vehicle ids to keep"])]
     internal static IEnumerator<object?> Clear(string parameters)
@@ -314,7 +337,7 @@ internal static partial class AgentCommands
     internal static string HudReset()
     {
         RoverHud.ResetPlace();
-        return new JsonObject { ["settings"] = RoverHud.SettingsPath, ["place"] = new JsonArray(HudPlace.DefaultX, HudPlace.DefaultY) }.ToJsonString();
+        return new JsonObject { ["settings"] = RoverHud.SettingsPath, ["place"] = "default: bottom edge, right of the navball" }.ToJsonString();
     }
 
     [AgentCommand("rover.findBoulder",
@@ -771,8 +794,11 @@ internal static partial class AgentCommands
             ["park"] = rover.Latest?.Park.ToString(),
             ["parkedSteps"] = rover.ParkedSteps,
             ["stillFor"] = Round(rover.Parking.StillFor, 3),
+            ["stillBroken"] = new JsonArray(Round(rover.Parking.LastBreak.Speed, 4), Round(rover.Parking.LastBreak.Turn, 4), rover.Parking.LastBreak.Touching, Round(rover.Parking.LastBreak.After, 3)),
             ["parkSeen"] = new JsonArray(Round(rover.ParkSpeed, 4), Round(rover.ParkTurn, 4), rover.ParkTouching),
             ["onRails"] = rover.Vehicle.Situation.IsOnRails(),
+            ["motionless"] = rover.UpdateState is { } us ? Round(us.GetReadOnlyProps().MotionlessTime, 3) : null,
+            ["motionlessBefore"] = Round(rover.MotionlessBefore, 3),
             ["situation"] = rover.Vehicle.Situation.ToString(),
             ["pace"] = double.IsFinite(RoverControl.Pace) ? RoverControl.Pace : null,
             ["paceReason"] = RoverControl.PaceReason,
@@ -790,6 +816,8 @@ internal static partial class AgentCommands
             ["hudDrawn"] = RoverHud.Drawn,
             ["hudSize"] = new JsonArray(Round(RoverHud.LastSize.X, 1), Round(RoverHud.LastSize.Y, 1)),
             ["hudPlace"] = float.IsFinite(RoverHud.PlaceX) ? new JsonArray(Round(RoverHud.PlaceX, 4), Round(RoverHud.PlaceY, 4)) : null,
+            ["hudCorner"] = new JsonArray(Round(RoverHud.Corner.X, 1), Round(RoverHud.Corner.Y, 1)),
+            ["hudMeasures"] = new JsonArray(Round(RoverHud.Measures.X, 2), Round(RoverHud.Measures.Y, 3), Round(RoverHud.Measures.Z, 2)),
             ["hudBar"] = float.IsFinite(RoverHud.BarTop) ? new JsonArray(Round(RoverHud.BarX, 1), Round(RoverHud.BarTop, 1), Round(RoverHud.BarBottom, 1)) : null,
         };
     }

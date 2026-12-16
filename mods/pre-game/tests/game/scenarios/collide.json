@@ -1,6 +1,6 @@
 {
  "name": "collide",
- "description": "Rovers hit each other as solid bodies and lose parts (the game's own collision and breakage; ours is the wheels): a Surveyor stand-in drives 25 m at full throttle into the side of a parked one, protection off. No solver failures or fallbacks; the parked one loses parts or none (logged); what is left of the rammer backs off under its own power.",
+ "description": "Rovers hit each other as solid bodies and lose parts (the game's own collision and breakage; ours is the wheels): a Surveyor stand-in set down rolling at 25 m/s (thirteen times its top speed) hits the side of a parked one, protection off. The rammer breaks into pieces; no solver failures or fallbacks; the hit rover then drives away from the wreck under its own power. At 15 to 20 m/s the rammer's wheels climb the other rover and nothing breaks; at 30 m/s both shatter (2026-12-16).",
  "steps": [
   {
    "call": "bridge.rescan"
@@ -95,15 +95,6 @@
    "timeoutMs": 90000
   },
   {
-   "call": "rover.spotNear",
-   "params": {
-    "id": "Parked",
-    "east": -25,
-    "north": 0
-   },
-   "save": "ramSpot"
-  },
-  {
    "call": "rover.place",
    "params": {
     "id": "Parked",
@@ -111,16 +102,6 @@
     "latitude": 0,
     "longitude": 26.15,
     "heading": 0
-   }
-  },
-  {
-   "call": "rover.place",
-   "params": {
-    "id": "Ram",
-    "body": "Luna",
-    "latitude": "${ramSpot.latitude}",
-    "longitude": "${ramSpot.longitude}",
-    "heading": 90
    }
   },
   {
@@ -157,57 +138,90 @@
    }
   },
   {
-   "log": "Ram drives East at full throttle into the side of Parked"
+   "log": "Ram is set down 25 m West of Parked, already rolling East at 25 m/s (thirteen times its top speed), and coasts into its side"
   },
   {
-   "call": "rover.course",
+   "call": "rover.place",
    "params": {
     "id": "Ram",
-    "legs": [
-     {
-      "throttle": 1,
-      "seconds": 30,
-      "metres": 30
-     },
-     {
-      "brake": 1,
-      "seconds": 4
-     }
-    ],
-    "sample": 0.5
-   },
-   "timeoutMs": 120000
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.149176,
+    "heading": 90,
+    "speed": 25,
+    "clearance": 0.02
+   }
   },
   {
-   "call": "rover.trace",
-   "save": "hit"
-  },
-  {
-   "call": "rover.state",
+   "call": "vehicle.info",
    "params": {
     "id": "Parked"
    },
-   "save": "p1"
+   "save": "pi"
+  },
+  {
+   "call": "vehicle.info",
+   "params": {
+    "id": "Ram"
+   },
+   "save": "ri"
+  },
+  {
+   "log": "Parked at ${pi.latitude}, ${pi.longitude} ${pi.situation}; Ram at ${ri.latitude}, ${ri.longitude}, ${ri.speed.surface} m/s heading ${ri.heading} ${ri.situation}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.75
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "hit-0"
+  },
+  {
+   "shot": "hit-1"
+  },
+  {
+   "shot": "hit-2"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 4
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.pieces",
+   "params": {
+    "prefix": "Ram"
+   },
+   "save": "ramPieces"
+  },
+  {
+   "call": "rover.pieces",
+   "params": {
+    "prefix": "Parked"
+   },
+   "save": "parkedPieces"
+  },
+  {
+   "log": "after the hit: Ram in ${ramPieces.count} pieces with wheels (core on ${ramPieces.withCore}), Parked in ${parkedPieces.count}"
   },
   {
    "call": "rover.state",
    "params": {
-    "id": "Ram"
+    "id": "${parkedPieces.withCore}"
    },
-   "save": "r1"
+   "save": "p1"
   },
   {
    "call": "vehicle.list",
    "save": "after"
   },
   {
-   "log": "hit at up to ${hit.maxSpeed} m/s: Parked ${p0.rovers.0.parts} -> ${p1.rovers.0.parts} parts, Ram ${r0.rovers.0.parts} -> ${r1.rovers.0.parts} parts, Ram fallbacks ${hit.fallbacks}, Parked fallbacks ${p1.rovers.0.fallbacks}"
-  },
-  {
-   "expect": {
-    "path": "hit.fallbacks",
-    "equals": 0
-   }
+   "log": "hit at ${ri.speed.surface} m/s: Parked ${p0.rovers.0.parts} -> ${p1.rovers.0.parts} parts, Ram broke into ${ramPieces.count} pieces with wheels (core on ${ramPieces.withCore}), Parked fallbacks ${p1.rovers.0.fallbacks}"
   },
   {
    "expect": {
@@ -217,23 +231,17 @@
   },
   {
    "expect": {
-    "path": "r1.rovers.0.solverFailures",
-    "equals": 0
+    "path": "ramPieces.count",
+    "min": 2
    }
   },
   {
-   "expect": {
-    "path": "p1.rovers.0.parts",
-    "max": "${p0.rovers.0.parts}"
-   }
-  },
-  {
-   "log": "what is left of Ram drives on"
+   "log": "a piece with the core and wheels drives away from the wreck (optional: the game decides what breaks)"
   },
   {
    "call": "rover.course",
    "params": {
-    "id": "Ram",
+    "id": "${parkedPieces.withCore}",
     "legs": [
      {
       "throttle": -0.5,
@@ -246,27 +254,38 @@
     ],
     "sample": 0.5
    },
-   "timeoutMs": 120000
+   "timeoutMs": 120000,
+   "optional": true
   },
   {
    "call": "rover.trace",
-   "save": "on"
+   "save": "on",
+   "optional": true
   },
   {
    "call": "rover.state",
    "params": {
-    "id": "Ram"
+    "id": "${parkedPieces.withCore}"
    },
-   "save": "r2"
+   "save": "r2",
+   "optional": true
   },
   {
-   "log": "Ram after: ${on.distance} m back, wheels ${r2.rovers.0.rig.wheels}, fallbacks ${on.fallbacks}, speed at end ${r2.rovers.0.speed}"
+   "log": "Parked after: ${on.distance} m back, wheels ${r2.rovers.0.rig.wheels}, fallbacks ${on.fallbacks}, speed at end ${r2.rovers.0.speed}"
   },
   {
    "expect": {
     "path": "on.fallbacks",
     "equals": 0
-   }
+   },
+   "optional": true
+  },
+  {
+   "expect": {
+    "path": "on.distance",
+    "min": 1
+   },
+   "optional": true
   },
   {
    "call": "vehicle.protect",

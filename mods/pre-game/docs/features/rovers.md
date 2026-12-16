@@ -30,7 +30,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | P6 | Flight, landing and tipping follow mass, centre of mass and spin: big rovers can jump ridges at silly speeds | partly: headless only | [physics](../rovers/physics.md) | `ridge-jump` course; `dune-jump` |
 | P7 | Each wheel type behaves by its own numbers: woven mesh soft, machined wheels rigid | built | [parts](../rovers/parts.md) | headless suite |
 | P8 | A damaged rover keeps working with the undamaged wheels, motors and suspensions it has left, with physics that fit what remains | planned: the lost-wheel scenario fails | [integration](../rovers/integration.md) | headless removal of each part; lost wheel, lost motor and crash scenarios |
-| P9 | Rovers hit each other and other craft as solid bodies and can lose parts (seen and approved by the owner, 2026-12-16) | partly: `collide` runs clean (no fallbacks, the rammer backs off 13 m), but at its 1.94 m/s nothing broke; a faster hit is still to be set up | [integration](../rovers/integration.md) | `collide` |
+| P9 | Rovers hit each other and other craft as solid bodies and can lose parts (seen and approved by the owner, 2026-12-16) | partly: `collide` 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks; at 25 m/s parts break (Parked 18 to 7 parts, the rammer in 4 pieces), at 30 m/s both shatter; no fallbacks. A piece with core and wheels driving on is not yet shown (P8) | [integration](../rovers/integration.md) | `collide` |
 
 # Building
 
@@ -59,14 +59,14 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | D5 | The speed is a vertical bar that fills, and can be clicked and dragged | built: `drive` 2026-12-16 (click at top 1.7, wheel 1.2, right click 0) | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D7 | The HUD has a fixed size and fixed places for every text and lamp: nothing moves or flickers when values change | planned | [integration](../rovers/integration.md) "HUD" | size test; HUD scenario |
 | D6 | Wheels, arms, springs and steering are seen moving | partly: 32 sub-parts posed every step (`drive`), Hauler steering pictured; arms meet their ball joints within 3 cm over the whole travel (PoseTests); coil and tie rod aim, not stretch | [integration](../rovers/integration.md) "Looks" | `rovers` shot list |
-| D9 | The HUD can be dragged anywhere, keeps its place, and starts where it does not cover the rover | planned | [integration](../rovers/integration.md) "HUD" | settings test; HUD scenario |
+| D9 | The HUD can be dragged anywhere, keeps its place, and starts where it does not cover the rover | partly: default on the bottom edge right of the navball, or on top of it where the screen is too narrow; `drive` 2026-12-16 at 1920x1080 (167, 850) and 1280x720 (13, 367), pictures `hud-default-place`, `hud-default-place-1280x720`; a chosen place is kept (HudTests); drag not run in the game | [integration](../rovers/integration.md) "HUD" | settings test; HUD scenario |
 | D8 | Soft wheels (mesh, spring) are seen flattening on the ground and over rocks, if it costs next to nothing | planned | plan Task 9c | pictures; frame time with and without |
 
 # Time compression
 
 | Id | Feature | State | Specified in | Proof |
 |---|---|---|---|---|
-| T1 | A rover that is off, parked or unused leaves time compression alone at every speed | partly: a standing rover never holds the clock, but trembling at 0.018 to 0.027 m/s keeps it off rails past 4 s (1 s rest rule, `drive` red), so the game's own contact steps hold 100x down until the 10 s creep rule parks it | [integration](../rovers/integration.md) | parking and orbit scenarios |
+| T1 | A rover that is off, parked or unused leaves time compression alone at every speed | partly: `drive` 2026-12-16: parked on rails within 4 s of being left and 100x left alone (97.5x measured); a standing rover no longer seems to tremble (g dt was read as speed). Still red: the game zeroes the motionless time each step, so the rover goes on rails about 3.4 s after it stands still, not 1 s (`rover.state` `motionlessBefore` 0) | [integration](../rovers/integration.md) | parking and orbit scenarios |
 | T2 | A rover in use slows the clock only as far and as long as its physics needs; the chosen speed stays and comes back | built: `drive` 2026-12-16 (100x chosen: 9.99x measured with W, back to 85.7x when parked) | [integration](../rovers/integration.md), [contracts](../contracts.md) | driving at high compression |
 | T3 | Rovers can be switched on and off | built: `drive` 2026-12-16 (T off: set speed 0, keys dead, clock free; T on again) | [integration](../rovers/integration.md) | driving scenarios |
 

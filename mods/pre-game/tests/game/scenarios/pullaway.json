@@ -1,0 +1,1681 @@
+{
+ "name": "pullaway",
+ "description": "Pulling away with W from rest on the Moon (feature D10): the Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s with the state read every 0.25 s; the report gives speed, set speed and the largest wheel slip over time (worst slip, time above 50 % slip, speed after 8 s). Debug views off.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Hauler stand-in: W held 8 s from rest on the Moon, state every 0.25 s"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-l",
+    "id": "PullHauler",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "PullHauler",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "PullHauler",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "PullHauler"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "PullHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "PullHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler0"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler1"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler2"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler3"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler4"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler5"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler6"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler7"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler8"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler9"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler10"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler11"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler12"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler13"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler14"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler15"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler16"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler17"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler18"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler19"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler20"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler21"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler22"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler23"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler24"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler25"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler26"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler27"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler28"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler29"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler30"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullHauler"
+   },
+   "save": "PullHauler31"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "PullHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "log": "Hauler after 8 s of W: ${PullHauler31.rovers.0.speed} m/s, set ${PullHauler31.rovers.0.drive.setSpeed}, fallbacks ${PullHauler31.rovers.0.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "PullHauler31.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "PullHauler"
+   }
+  },
+  {
+   "log": "Surveyor stand-in: W held 8 s from rest on the Moon, state every 0.25 s"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "PullSurveyor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "PullSurveyor",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "PullSurveyor",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "PullSurveyor"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "PullSurveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "PullSurveyor",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor0"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor1"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor2"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor3"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor4"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor5"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor6"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor7"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor8"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor9"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor10"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor11"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor12"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor13"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor14"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor15"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor16"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor17"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor18"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor19"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor20"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor21"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor22"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor23"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor24"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor25"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor26"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor27"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor28"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor29"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor30"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullSurveyor"
+   },
+   "save": "PullSurveyor31"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "PullSurveyor",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "log": "Surveyor after 8 s of W: ${PullSurveyor31.rovers.0.speed} m/s, set ${PullSurveyor31.rovers.0.drive.setSpeed}, fallbacks ${PullSurveyor31.rovers.0.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "PullSurveyor31.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "PullSurveyor"
+   }
+  },
+  {
+   "log": "Tank Crawler stand-in: W held 8 s from rest on the Moon, state every 0.25 s"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-tank",
+    "id": "PullTank",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "PullTank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "PullTank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "PullTank"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "PullTank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "PullTank",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank0"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank1"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank2"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank3"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank4"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank5"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank6"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank7"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank8"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank9"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank10"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank11"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank12"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank13"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank14"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank15"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank16"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank17"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank18"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank19"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank20"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank21"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank22"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank23"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank24"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank25"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank26"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank27"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank28"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank29"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank30"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PullTank"
+   },
+   "save": "PullTank31"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "PullTank",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "log": "Tank Crawler after 8 s of W: ${PullTank31.rovers.0.speed} m/s, set ${PullTank31.rovers.0.drive.setSpeed}, fallbacks ${PullTank31.rovers.0.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "PullTank31.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "PullTank"
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  }
+ ]
+}

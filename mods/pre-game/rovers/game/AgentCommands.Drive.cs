@@ -99,6 +99,7 @@ internal static partial class AgentCommands
         Params = ["id:string - vehicle id (default: the controlled one)", "body:string - celestial id (default: the vehicle's parent)",
             "latitude:number - degrees (default: where the rover is)", "longitude:number - degrees", "heading:number - degrees from North toward East (default 0)",
             "clearance:number - metres between the lowest wheel and the ground (default 0.05)",
+            "speed:number - m/s along its heading on top of the ground's own motion (default 0): a hit faster than its motors drive",
             "onWheel:bool - move the rover sideways so its right-hand wheels run over the given spot's line",
             "besideBoulder:number - instead of latitude and longitude: this many metres East of the nearest boulder of minSize to maxSize (default 0.3 to 0.6), as rover.findBoulder picks"])]
     internal static IEnumerator<object?> Place(string parameters)
@@ -144,7 +145,8 @@ internal static partial class AgentCommands
                 : throw new ArgumentException("latitude and longitude are needed on another body");
             double heading = Number(p, "heading", 0) * Math.PI / 180;
             double clearance = Math.Clamp(Number(p, "clearance", 0.05), 0, 5);
-            InputEvents.TeleportInputBuffer.Add(PlaceOnWheels(vehicle, rig, frame, body, up, heading, clearance));
+            double speed = Math.Clamp(Number(p, "speed", 0), -100, 100);
+            InputEvents.TeleportInputBuffer.Add(PlaceOnWheels(vehicle, rig, frame, body, up, heading, clearance, speed));
         }
         // The game applies teleports at the start of the next frame.
         yield return null;
@@ -152,7 +154,7 @@ internal static partial class AgentCommands
     }
 
     private static InputEvents.TeleportInputData PlaceOnWheels(Vehicle vehicle, RoverRig rig, Quaternion frame, Celestial body, double3 up,
-        double heading, double clearance)
+        double heading, double clearance, double speed = 0)
     {
         UniverseTime time = Universe.GetNextSimStep().NextTime;
         double3 east = double3.Cross(new double3(0, 0, 1), up).Normalized();
@@ -184,7 +186,7 @@ internal static partial class AgentCommands
         doubleQuat ccf2Cci = body.GetCcf2Cci(time);
         double3 positionCci = centreCcf.Transform(ccf2Cci);
         double3 spinCci = ((IParentBody)body).GetAngularVelocityCci();
-        double3 velocityCci = double3.Cross(spinCci, positionCci);
+        double3 velocityCci = double3.Cross(spinCci, positionCci) + forward.Transform(ccf2Cci) * speed;
         double3 bodyRates = spinCci.Transform(body.GetCci2Cce()).Transform(body2Cce.Inverse());
         Orbit orbit = Orbit.CreateFromStateCci(body, time, positionCci, velocityCci, vehicle.Orbit.OrbitLineColor);
         return new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = bodyRates };
