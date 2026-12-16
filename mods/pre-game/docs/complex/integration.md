@@ -149,8 +149,18 @@ that line, and the site drew on.
   at noon the lamps do not glow. Until the art export adds the marker and paints the maps, glass is drawn by the stock path and nothing
   glows (the placeholder maps are black).
 
-**Shadows.** Static objects cast none in the stock game. The depth pass of KSA-AndoyaSpaceport's `SiteShadows.cs` (MIT, Maximilian Nesslauer; keep his
-notice) is adapted: opaque pieces within the cascades, no glass, no props under 0.5 m.
+**Shadows.** Static objects cast none in the stock game (they receive). `Drawing/SiteShadows.cs` adapts the depth pass of
+KSA-AndoyaSpaceport's `SiteShadows.cs` (MIT, Maximilian Neßlauer; notice kept, `credits.md`): the site's indirect draw commands are noted in
+`StaticObjectModel.WriteInstancesToGpu` and drawn again into each cascade in a postfix of `PartModelRenderer.DepthData.AddCommandsCSM` with
+a depth-only pipeline (vertex shader compiled from text), when the casters' bounding sphere (from the scene's casting pieces: 328 m) can
+shade that cascade. Casters: opaque-bucket models of pieces marked `shadow` and of props whose bounding radius is at least 0.5 m; glass
+(blended) and lawns (terrain bucket) cast nothing. A piece out of view can still throw a shadow into it, so with shadows on, casting
+pieces within 500 m of the camera that the frustum dropped are handed over too (`drawing.shadows.shadowOnlyPieces`, 41 at the plaza).
+Three faults or a pipeline that does not build: shadows off, `drawing.shadows.problem`. *Run in the game* (low profile, clear afternoon,
+`complex.options shadows` on and off, paused): the dome frames shade the dome floors and each other, the plaza slab shades its edge, the
+cone trees cast; 6 % of the picture changes from the VAB side, nothing between two pictures with shadows on. Seen meanwhile: with our
+shadows off the rover's shadow on the plaza disappeared too, so a static object seems to receive a part's shadow only when the cascade
+also holds static casters near it; with ours on it is there.
 
 **Lights.** Spot and point lights through `Program.LightSystem`, from a table in `scene.json`: nearest 48 at most, faded by the
 sun's height for outdoor ones and by distance. Indoors lit day and night, dimmer by day.

@@ -297,6 +297,15 @@ internal static class AgentCommands
             ["cpuMsMax"] = r == null ? null : Math.Round(r.MaxTicks * 1000.0 / Stopwatch.Frequency, 4),
             ["bytesPerFrame"] = r == null || r.Frames == 0 ? null : (double)r.AllocatedBytes / r.Frames,
             ["siteCamera"] = SiteCamera.Held,
+            ["shadows"] = new JsonObject
+            {
+                ["installed"] = SiteShadows.Installed,
+                ["casterModels"] = SiteShadows.CasterModels,
+                ["sphereRadius"] = Math.Round(SiteShadows.SphereRadius, 1),
+                ["cascadesDrawn"] = SiteShadows.CascadesDrawn,
+                ["shadowOnlyPieces"] = r?.ShadowOnlyPieces,
+                ["problem"] = SiteShadows.Problem,
+            },
             ["shader"] = new JsonObject
             {
                 ["installed"] = StaticShader.Installed,
@@ -332,7 +341,11 @@ internal static class AgentCommands
             ComplexOptions.Shader = shader;
             StaticShader.RebuildPending = true;
         }
-        if (Flag(p, "shadows") is { } shadows) ComplexOptions.Shadows = shadows;
+        if (Flag(p, "shadows") is { } shadows)
+        {
+            if (shadows && !SiteShadows.Installed) throw new InvalidOperationException(SiteShadows.Problem ?? "shadows are not installed");
+            ComplexOptions.Shadows = shadows;
+        }
         if (Flag(p, "lights") is { } lights) ComplexOptions.Lights = lights;
         if (Flag(p, "resetCounters") == true) SiteRenderer.Current?.ResetCounters();
         return Drawing().ToJsonString();

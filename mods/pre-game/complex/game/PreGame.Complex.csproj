@@ -10,12 +10,13 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <UseHarmony>true</UseHarmony>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <!-- [AgentCommand] for the in-game test harness (AgentCommands.cs); compiled in, nothing shipped. -->
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="../core/PreGame.Complex.Core.csproj" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;BepuUtilities" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;Brutal.Memory;BepuUtilities" />
   </ItemGroup>
 </Project>

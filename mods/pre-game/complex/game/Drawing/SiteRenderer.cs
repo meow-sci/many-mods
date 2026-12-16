@@ -32,7 +32,11 @@ internal sealed class SiteRenderer
     private readonly double3[] _placeEast, _placeNorth, _placePos;
     private readonly double[] _placeScale;
     private readonly System.Numerics.Plane[] _planes = new System.Numerics.Plane[6];
+    private readonly bool[] _drawn;
     private bool _resolved;
+
+    /// <summary>Metres from the camera within which casting pieces out of view are handed over for their shadows.</summary>
+    internal const float ShadowReach = 500f;
     private int _failures;
 
     public SiteRenderer(LaunchComplexSystem system, SceneFile scene, ZoneCuller culler)
@@ -42,6 +46,7 @@ internal sealed class SiteRenderer
         _culler = culler;
         int n = scene.Pieces.Count;
         _pieceObjects = new StaticObject?[n];
+        _drawn = new bool[n];
         _pieceEast = new double3[n];
         _pieceNorth = new double3[n];
         _piecePos = new double3[n];
@@ -75,6 +80,9 @@ internal sealed class SiteRenderer
     public int PiecesDrawn { get; private set; }
 
     public int PropsDrawn { get; private set; }
+
+    /// <summary>Pieces out of view handed over only for their shadows, last frame.</summary>
+    public int ShadowOnlyPieces { get; private set; }
 
     public int CellsVisible { get; private set; }
 
@@ -148,11 +156,32 @@ internal sealed class SiteRenderer
             int pieces = 0;
             foreach (int i in _culler.Pieces)
             {
+                _drawn[i] = true;
                 if (_pieceObjects[i] is not { } so) continue;
                 var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], 1, _piecePos[i]);
                 so.UpdateRenderData(viewport, frameIndex, in m);
                 pieces++;
             }
+
+            // Casters out of view can still throw a shadow into it: with shadows on, casting pieces within
+            // ShadowReach of the camera are handed over too (the GPU clips them from the colour pass).
+            int casters = 0;
+            if (ComplexOptions.Shadows && SiteShadows.Installed)
+            {
+                SiteShadows.NoteSite(viewport, origin, east, north, up);
+                var all = _scene.Pieces;
+                for (int i = 0; i < all.Count; i++)
+                {
+                    if (_drawn[i] || !all[i].Shadow || _pieceObjects[i] is not { } so) continue;
+                    var c = all[i].SphereCentre;
+                    if (Vector3.Distance(c, cameraPos) - all[i].SphereRadius > ShadowReach) continue;
+                    var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], 1, _piecePos[i]);
+                    so.UpdateRenderData(viewport, frameIndex, in m);
+                    casters++;
+                }
+            }
+            foreach (int i in _culler.Pieces) _drawn[i] = false;
+            ShadowOnlyPieces = casters;
 
             int props = 0;
             var cells = _culler.AllCells;
@@ -207,6 +236,7 @@ internal sealed class SiteRenderer
             if (_propObjects[g] == null) { missing++; FirstMissing ??= _scene.Props[g].Object; }
         }
         MissingObjects = missing;
+        SiteShadows.ResolveModels(_scene, _pieceObjects, _propObjects);
         if (missing > 0) Console.WriteLine($"pre-game: launch-complex: {missing} static objects of scene.json are not loaded, first {FirstMissing}");
     }
 

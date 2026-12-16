@@ -22,6 +22,7 @@ description: Entry point to what is known about the pre-game mod, its systems an
 * [The launch complex](complex/design.md) - the architecture of the site, its rooms, sizes, levels and what a player does there.
 * [The launch complex in the game](complex/integration.md) - site frame, drawing, glass, shadows, collision, platform, launch, editor, carts, saving, failure.
 * [Making the launch complex models](complex/art.md) - modules, shared materials, budgets, pipeline and how they are judged.
+* [Launch complex credits](complex/credits.md) - code adapted from other mods, with author, licence and what was taken.
 
 ## Rovers in depth
 
