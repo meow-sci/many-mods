@@ -97,6 +97,33 @@ SURFACES = {
                            stencil='MEOW SPACE CENTER', stencil_colour='#f1efe8', stencil_size=.045),   # canopy fascia
     'NumberPlate':    dict(base='#e9e6dc', alt='#dedbd0', rough=.4, mottle=.1, crevice=.4, streak=0, edge=.2,
                            stencil='MSC 07', stencil_colour='#1c1c1c', stencil_size=.03),
+
+    # golf carts in use: dust thrown up round the wheel arches and along the sills, handled edges, a scuffed mat, a worn wheel
+    'CartBodyWhite':  dict(base='#d4d3cf', alt='#cbcac5', grime='#7a6f5c', rough=.4, mottle=.2, crevice=.35, streak=.08,
+                           edge=.15, edge_colour='#a9a7a0', low=.6, low_height=.5, scuff=.35),
+    'CartBodyBlue':   dict(base='#27466e', alt='#22405f', grime='#7a6f5c', rough=.42, mottle=.2, crevice=.35, streak=.08,
+                           edge=.2, edge_colour='#5b6a7c', low=.6, low_height=.5, scuff=.35),
+    'CartBodyOrange': dict(base='#c8571e', alt='#b44d1a', grime='#7a6f5c', rough=.45, mottle=.2, crevice=.35, streak=.08,
+                           edge=.2, edge_colour='#d9a27c', low=.6, low_height=.5, scuff=.35),
+    'CartMat':        dict(base='#232325', alt='#2d2d2f', grime='#5d5a55', rough=.85, mottle=.45, crevice=.5, streak=0,
+                           scuff=.9, low=.3, low_height=.3),
+    'WornGrip':       dict(base='#1d1e20', alt='#26272a', grime='#4a4640', rough=.6, mottle=.3, crevice=.2, streak=0,
+                           edge=.45, edge_colour='#3b3c3f', scuff=1.),    # Science Center: test hardware shows use, flight hardware only the faintest handling marks (art.md, Wear)
+    'UsedWhitePaint':  dict(base='#cbcbc5', alt='#bdbcb5', grime='#6d665b', rough=.5, mottle=.45, edge=.45, edge_colour='#a9abad',
+                            crevice=.6, streak=.3, rust=.08, scuff=.7, low=.5),
+    'UsedAluminium':   dict(base='#b3b6b9', alt='#a6a9ac', rough=.4, rough_var=.14, metal=1., mottle=.4, streak=.2, crevice=.55,
+                            edge=.2, edge_colour='#d6d8da', scuff=.8, low=.4),
+    'UsedGreyPaint':   dict(base='#797e83', alt='#6c7176', rough=.55, edge=.5, edge_colour='#a9abad', rust=.14, crevice=.6,
+                            scuff=.6, low=.5),
+    'UsedBluePaint':   dict(base='#284569', alt='#213c5a', rough=.5, edge=.5, edge_colour='#a9abad', rust=.1, crevice=.55,
+                            scuff=.6, low=.5),
+    'UsedYellowPaint': dict(base='#c49d27', alt='#b48f20', rough=.52, edge=.5, edge_colour='#a9abad', rust=.12, mottle=.4,
+                            scuff=.5, low=.3),
+    'FlightWhite':     dict(base='#d3d3ce', alt='#cacac4', grime='#8a8478', rough=.42, mottle=.2, edge=.05,
+                            edge_colour='#bfc1c2', crevice=.2, streak=0, scuff=.15),
+    'FlightAluminium': dict(base='#bcbfc2', alt='#b2b5b8', rough=.32, metal=1., mottle=.25, streak=0, crevice=.2, scuff=.15),
+    'FlightPlates':    dict(base='#d3d3ce', alt='#c7c6c0', grime='#8a8478', rough=.42, edge=.05, edge_colour='#bfc1c2',
+                            crevice=.2, streak=0, scuff=.15, pattern='plates', pattern_size=1.2),
 }
 NAMES = list(SURFACES)          # the face layer 'surface' holds NAMES.index(name) + 1 (0: none)
 
