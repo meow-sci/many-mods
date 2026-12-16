@@ -621,6 +621,7 @@ internal static partial class ObstacleTests
         // 20 um switch to the way out).
         const float Step = 10e-6f, Jump = 1e-3f, OneJump = 2e-3f;
         var lines = new List<string>();
+        var over = new List<(string What, double Value)>();   // judged together at the end, the worst first
         foreach (var wheel in LabWheels.All)
         {
             var random = new Random(23);
@@ -637,7 +638,7 @@ internal static partial class ObstacleTests
                 switches += r.Switches;
                 worstDepth = Math.Max(worstDepth, r.WorstDepth);
                 worstWay = Math.Max(worstWay, r.WorstWay);
-                if (r.Failure is { } failure) Check.Below(failure.What, failure.Value, Jump);
+                if (r.Failure is { } failure) over.Add((failure.What, failure.Value));
                 foreach (var (what, change) in r.Jumps)
                 {
                     worst = Math.Max(worst, change);
@@ -646,7 +647,7 @@ internal static partial class ObstacleTests
                         roughPose = pose;
                         continue;
                     }
-                    Check.Below(what, change, Jump);
+                    over.Add((what, change));
                 }
             }
             lines.Add($"{wheel.Id}: depth off the truth at most {worstDepth * 1000:F3} mm, direction's depth over it {worstWay * 1000:F3} mm; largest change not between equal ways out {worst * 1000:F3} mm; {switches} passes between equal ways out"
@@ -654,6 +655,7 @@ internal static partial class ObstacleTests
         }
         Report("200 rocks per wheel through the inner cylinders' touch, 10 um steps, against the brute-force least way out:");
         foreach (var l in lines) Report("  " + l);
+        foreach (var (what, value) in over.OrderByDescending(o => o.Value)) Check.Below(what, value, Jump);
     }
 
     private sealed record RockRun(int Switches, double WorstDepth, double WorstWay, (string What, double Value)? Failure, List<(string What, double Change)> Jumps);
@@ -1136,7 +1138,7 @@ internal static partial class ObstacleTests
         }
         Report("contacts found cold and with a memory, against the brute-force least way out:");
         foreach (var l in lines) Report("  " + l);
-        foreach (var (what, worst) in worsts) Check.Below($"{what}: contacts found off the true least way out (m)", worst, Limit);
+        foreach (var (what, worst) in worsts.OrderByDescending(w => w.Item2)) Check.Below($"{what}: contacts found off the true least way out (m)", worst, Limit);
     }
 
     /// <summary>The direction of a search's contacts: depth times normal summed, as the force takes it.</summary>

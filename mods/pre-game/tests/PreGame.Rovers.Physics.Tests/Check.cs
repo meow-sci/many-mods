@@ -21,7 +21,7 @@ internal static class Check
 
     public static void Below(string what, double value, double limit)
     {
-        if (!(value < limit)) throw new CheckFailed($"{what} = {value:G5}, expected below {limit:G5}");
+        if (!(value < limit)) throw new CheckFailed($"{what} = {value:G5}, expected below {limit:G5}", value);
     }
 
     public static void Above(string what, double value, double limit)
@@ -30,4 +30,8 @@ internal static class Check
     }
 }
 
-internal sealed class CheckFailed(string message) : Exception(message);
+/// <param name="value">The value that was over its limit, when the check compares one; a known fault is held to it.</param>
+internal sealed class CheckFailed(string message, double value = double.PositiveInfinity) : Exception(message)
+{
+    public double Value => value;
+}

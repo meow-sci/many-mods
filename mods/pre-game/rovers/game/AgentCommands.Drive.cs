@@ -519,7 +519,7 @@ internal static partial class AgentCommands
                 ["wheelOnRockSteps"] = _rockSteps,
                 ["takeOffSpeed"] = Math.Round(_airTakeOff, 2),
                 ["standToRails"] = double.IsNaN(_railsAt) ? null : Math.Round(_railsAt - _movedAt, 3),
-                ["longestAirSeconds"] = Math.Round(double.IsNaN(_airFrom) ? _airLongest : Math.Max(_airLongest, Universe.GetElapsedSeconds() - _airFrom), 3),
+                ["longestAirSeconds"] = Math.Round(double.IsNaN(_airFrom) ? _airLongest : Math.Max(_airLongest, Universe.GetElapsedSeconds() - _start - _airFrom), 3),
                 ["stepMicrosMean"] = _steps > 0 ? Math.Round(_stepMicrosSum / _steps, 2) : null,
                 ["stepMicrosMax"] = Math.Round(_maxStepMicros, 1),
                 ["groundMicrosMax"] = Math.Round(_maxGroundMicros, 1),

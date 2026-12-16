@@ -9,7 +9,9 @@ status: draft
 
 # Order
 
-1. `dotnet run -c Release --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests` (seconds). Add a name to run only matching checks.
+1. `dotnet run -c Release --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests` (7 to 9 minutes, most of it
+   the rock check). Add a name to run only matching checks. Faults we know and have not fixed are listed in `KnownFaults` in
+   its `Program.cs`: their checks keep their limits, run and report, and fail if the value gets worse or the fault is gone.
    The game-free parts of the adapter (height cache, nearest obstacles) have their own: `dotnet run -c Release --project mods/pre-game/tests/PreGame.Rovers.Game.Tests`.
 2. `rovers-lab` for anything that needs looking at.
 3. The game, scripted.

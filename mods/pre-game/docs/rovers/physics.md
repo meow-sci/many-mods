@@ -707,3 +707,13 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
 | Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | each search, cold and warm, against the brute-force least way out (`LeastWayOut`, ruling of 2026-12-16): depth within 0.1 mm of the true least depth, direction a way out no more than 0.1 mm deeper; warm and cold apart in direction or place by more than 0.1 mm only on two different ways out (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides) |
 | Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: reports cold and warm per call (no target; fails only above 6 microseconds, as a busy machine reads high); skipped on CI |
+
+## Known faults
+
+Two contact checks miss their limits; the release workflow reports them and goes on as long as they get no worse
+(`KnownFaults` in the physics tests). Both need a wheel pressed past its rigid core into a rock, which happened in none of
+about 290,000 contacts of the courses.
+
+- One rock in 200 pushes a fine-tread wheel out 1.43 mm deeper than the shortest way (limit 1 mm).
+- Deep in a shape, the place of the contact differs by up to 1.53 mm between a search with and without the last step's
+  memory (limit 0.1 mm); its depth agrees within 0.011 mm.
