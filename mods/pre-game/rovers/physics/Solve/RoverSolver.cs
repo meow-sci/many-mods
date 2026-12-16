@@ -287,6 +287,8 @@ public sealed class RoverSolver
     {
         int failed = _state.FailedInRow;
         _saved.CopyTo(_state);
+        // The contact memories only speed the search up; after a failed step nothing in them is trusted.
+        foreach (var memory in _state.Contact) memory.Clear();
         _state.FailedInRow = failed;
         Fail(input, report);
     }
@@ -573,7 +575,8 @@ public sealed class RoverSolver
     {
         var spec = _rig.Wheels[i].Wheel;
         Span<WheelHit> hits = _hits.AsSpan(i * MaxHits, MaxHits);
-        int count = WheelContact.Find(spec, hub, axle, obstacles, _candidates.AsSpan(i * ObstacleSet.MaxObstacles, _candidateCount[i]), hits);
+        int count = WheelContact.Find(spec, hub, axle, obstacles, _candidates.AsSpan(i * ObstacleSet.MaxObstacles, _candidateCount[i]), hits,
+            _state.Contact[i]);
         _hitCount[i] = count;
         Span<GripState> grips = _state.Grip.AsSpan(i * RoverState.GripSlots, RoverState.GripSlots);
         Span<GripState> before = stackalloc GripState[RoverState.GripSlots];

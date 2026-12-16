@@ -23,12 +23,15 @@ public struct GripState
 /// </summary>
 public sealed class RoverState
 {
-    public const int GripSlots = 4;
+    public const int GripSlots = 8;   // a wheel where four floor tiles meet can touch eight pieces
 
     public readonly float[] Q, Qd;
     public readonly float[] Spin, SpinAngle, Steer;
     public readonly ShearState[] Shear;
     public readonly GripState[] Grip;
+
+    /// <summary>Each wheel's contact search memory (where to start looking); cleared, never copied, on a failed step.</summary>
+    public readonly WheelContactMemory[] Contact;
 
     /// <summary>Wheel angle the brake holds to, rad; it slips along when the torque passes the brake's limit.</summary>
     public readonly float[] BrakeAnchor;
@@ -50,6 +53,8 @@ public sealed class RoverState
         Steer = new float[rig.WheelCount];
         Shear = new ShearState[rig.WheelCount];
         Grip = new GripState[rig.WheelCount * GripSlots];
+        Contact = new WheelContactMemory[rig.WheelCount];
+        for (int i = 0; i < Contact.Length; i++) Contact[i] = new WheelContactMemory();
         BrakeAnchor = new float[rig.WheelCount];
         Reset();
     }
@@ -67,6 +72,7 @@ public sealed class RoverState
         Array.Clear(Grip);
         Array.Clear(BrakeAnchor);
         Ruts.Clear();
+        foreach (var memory in Contact) memory.Clear();
         FailedInRow = 0;
     }
 

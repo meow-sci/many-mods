@@ -377,6 +377,10 @@ after 10 in a row the adapter switches the rover off with a message.
 `q, qd`, spin speed and angle, steering angles, shear states (with the unloading shares and the pit), rut field. Saved with the game: `q`,
 steering angles, distance driven and settings. The rest settles within a second.
 
+Also per wheel, in `RoverState`: the grip held on each rock hit (up to 8, a wheel where four floor tiles meet) and the
+contact search memory (`WheelContactMemory`, where each shape's search starts). A failed step restores everything but the
+memories, which are cleared: they only make the search faster.
+
 # Checks (headless)
 
 Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are part of the design.
