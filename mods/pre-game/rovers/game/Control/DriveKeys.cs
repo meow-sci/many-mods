@@ -100,7 +100,7 @@ internal sealed class DriveKeys
     /// Moves the ramps by <paramref name="dt"/> real seconds with <paramref name="held"/> and gives the command for the
     /// next physics steps. <paramref name="motorTop"/> is <see cref="SetSpeed.Top"/> of the rover's rig.
     /// </summary>
-    public DriveCommand Command(DriveKey held, float dt, float motorTop, DriveAids aids = DriveAids.All)
+    public DriveCommand Command(DriveKey held, float dt, float motorTop, DriveAids aids = DriveAids.All, float change = float.NaN)
     {
         float top = Top(motorTop);
         bool fast = (held & DriveKey.Fast) != 0;
@@ -108,7 +108,7 @@ internal sealed class DriveKeys
         float spin = Way(held, DriveKey.SpinRight, DriveKey.SpinLeft);
         if (brake || spin != 0) Zero();
         else
-            SetSpeed = Physics.SetSpeed.Step(SetSpeed, (held & DriveKey.Up) != 0, (held & DriveKey.Down) != 0, fast, top, dt, ref _pause);
+            SetSpeed = StepAt(SetSpeed, (held & DriveKey.Up) != 0, (held & DriveKey.Down) != 0, fast, top, dt, change, ref _pause);
 
         float rate = dt / SteerSeconds;
         _steer = Toward(_steer, Way(held, DriveKey.Right, DriveKey.Left), rate);
@@ -119,6 +119,24 @@ internal sealed class DriveKeys
         // Left Shift: full power with the traction limit off, wheelspin allowed (integration.md, "Keys").
         if (fast) aids &= ~DriveAids.TractionLimit;
         return new DriveCommand(0, brake ? 1 : 0, _steer, _crab, spin, _ride, Limit, fast ? 1 : NormalPower, aids, SetSpeed);
+    }
+
+    /// <summary>
+    /// <see cref="Physics.SetSpeed.Step"/> at the motors' speed change, m/s per second (NaN: its own 4 s rule): the ramp runs
+    /// on time scaled by change / rule, the wait at zero on real time. A set speed above a lowered top comes down at that change.
+    /// </summary>
+    public static float StepAt(float current, bool up, bool down, bool fast, float top, float dt, float change, ref float pause)
+    {
+        top = MathF.Max(top, 0);
+        if (!float.IsFinite(change) || change <= 0) return Physics.SetSpeed.Step(current, up, down, fast, top, dt, ref pause);
+        float rule = MathF.Max(top / Physics.SetSpeed.SecondsToTop, Physics.SetSpeed.LeastRate);
+        if (MathF.Abs(current) > top)
+        {
+            float down1 = MathF.Max(MathF.Abs(current) - change * dt, top);
+            return MathF.CopySign(down1, current);
+        }
+        bool waiting = current == 0 && pause > 0;
+        return Physics.SetSpeed.Step(current, up, down, fast, top, waiting ? dt : dt * change / rule, ref pause);
     }
 
     private static float Way(DriveKey held, DriveKey plus, DriveKey minus) =>

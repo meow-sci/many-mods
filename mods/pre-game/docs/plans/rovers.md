@@ -412,14 +412,18 @@ Asked by Alex, 2026-12-16, on the condition that it is not expensive. After Task
 
 Asked by Alex, 2026-12-16. After Task 9b, before 9c.
 
-- [ ] integration.md "Motor settings". `SetSpeed.Step` and `Top` take the rover's maximum and rate from the rig instead of the 4 s rule;
+- [x] integration.md "Motor settings". `SetSpeed.Step` and `Top` take the rover's maximum and rate from the rig instead of the 4 s rule;
   `SpeedChange` joins the motor's XML attributes and making-parts.md.
-- [ ] Find the way to keep a setting on a part through design files, copies, symmetry and saves that loads without pre-game (Spacecat
+- [x] Find the way to keep a setting on a part through design files, copies, symmetry and saves that loads without pre-game (Spacecat
   Spiff's `SpiffAnchorSerializers` adds an element to both serializers; check what the game does with it when the mod is missing).
 - [ ] Defaults per motor from the `slip` runs: W on `luna` within the limits of feature D10 without leaning on the traction limit.
-- [ ] Tests: lowest maximum and slowest rate win; a lowered maximum brings the set speed down; round trip through design and save; out of
+- [x] Tests: lowest maximum and slowest rate win; a lowered maximum brings the set speed down; round trip through design and save; out of
   range values. Scenario: change both in flight, drive, save, load, the same.
-- [ ] Commit `feat(pre-game): set each motor's top speed and how fast it speeds up`.
+- [x] Commit `feat(pre-game): set each motor's top speed and how fast it speeds up`.
+
+Done 2026-12-16 except: defaults per motor are a first choice (S and M 0.5, L 2, XL 3 m/s per second), not yet from slip
+sweeps; the windows for the settings come with Task 10; `SetSpeed` itself (rovers/physics) still has the 4 s rule, which the game
+side scales.
 
 ### Task 10: Window, ready-made rovers, saves
 

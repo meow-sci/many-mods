@@ -59,7 +59,7 @@ JSON_SECTION = {"wheel": "wheels", "motor": "motors", "core": "cores", "battery"
 JSON_FIELDS = {
     "wheel": "radius width crownDrop mass spinInertia radialStiffness stopTravel stopStiffness grousers grouserHeight "
              "rockGrip rollingResistance centreY",
-    "motor": "stallTorque peakPower noLoadSpeed efficiency brakeTorque copperLoss mass diameter length",
+    "motor": "stallTorque peakPower noLoadSpeed efficiency brakeTorque copperLoss mass diameter length speedChange",
     "core": "mass battery draw size",
     "battery": "mass energy size",
     "chassis": "mass size",

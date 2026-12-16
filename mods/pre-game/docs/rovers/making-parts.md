@@ -66,6 +66,7 @@ Mass from the part (0.05 to 5000 kg).
 | `BrakeTorque` | N m | 0 to 1e6 | 2 x StallTorque | holding force with the brake on |
 | `CopperLoss` | W/(N m)² | 0 to 100 | 0 | heat at high torque, from the battery |
 | `Diameter`, `Length` | m | length 0 to 5 | 0 | size of the motor body (length places the hub) |
+| `SpeedChange` | m/s per s | 0.05 to 20 | 1 | the player's default for how fast W and S change the set speed |
 
 Mass from the part (0.01 to 5000 kg). Power draw shows on the part's own `PowerConsumer`.
 

@@ -37,6 +37,7 @@ public static class RoverPartXml
         harmony.Patch(AccessTools.Method(typeof(PartTemplate), nameof(PartTemplate.OnDataLoad))
                 ?? throw new MissingMethodException("PartTemplate.OnDataLoad"),
             postfix: new HarmonyMethod(typeof(RoverPartXml), nameof(Collect)));
+        MotorSettings.Apply(harmony);
     }
 
     public static void Failed(string why) => Problem = why;
@@ -45,6 +46,9 @@ public static class RoverPartXml
     {
         XmlArrayItemAttributes items = __result[typeof(PartTemplate), "Components"]!.XmlArrayItems;
         foreach (Type type in Elements) items.Add(new XmlArrayItemAttribute(type.Name, type));
+        // The player's motor settings in saved parts (MotorSettings): designs and games.
+        __result[typeof(PartInstance), nameof(PartInstance.Components)]!.XmlElements.Add(
+            new XmlElementAttribute("PreGameMotorSettings", typeof(MotorSettings.SaveData)));
     }
 
     private static void Collect(PartTemplate __instance, Mod mod)
@@ -60,6 +64,14 @@ public static class RoverPartXml
             if (!double.IsNaN(kg)) mass += kg;
         }
         lock (Gate) Parts[__instance.Id] = (mod?.Id ?? "?", found, (float)mass);
+    }
+
+    /// <summary>A motor part's default speed change (m/s per second); <see cref="PreGameMotor.DefaultSpeedChange"/> for others.</summary>
+    internal static float SpeedChangeOf(string partId)
+    {
+        lock (Gate)
+            return Parts.TryGetValue(partId, out var p) && p.Element is PreGameMotor m && float.IsFinite(m.SpeedChange)
+                ? Math.Clamp(m.SpeedChange, MotorSettings.LeastChange, MotorSettings.MostChange) : PreGameMotor.DefaultSpeedChange;
     }
 
     /// <summary>How many loaded parts carry one of our elements.</summary>
@@ -189,6 +201,10 @@ public sealed class PreGameMotor : PreGamePartElement
     [XmlAttribute] public float CopperLoss;
     [XmlAttribute] public float Diameter;
     [XmlAttribute] public float Length;
+    [XmlAttribute] public float SpeedChange = float.NaN;
+
+    /// <summary>Default of the player's speed change, m/s per second at the tread, when the part gives none.</summary>
+    public const float DefaultSpeedChange = 1;
 
     internal override string Section => "motors";
 
@@ -200,6 +216,7 @@ public sealed class PreGameMotor : PreGamePartElement
         Num(w, "stallTorque", StallTorque); Num(w, "peakPower", PeakPower); Num(w, "noLoadSpeed", NoLoadSpeed);
         Num(w, "efficiency", Efficiency); Num(w, "brakeTorque", Has(BrakeTorque) ? BrakeTorque : 2 * StallTorque);
         Num(w, "copperLoss", CopperLoss); Num(w, "mass", mass); Num(w, "diameter", Diameter); Num(w, "length", Length);
+        Num(w, "speedChange", float.IsNaN(SpeedChange) ? DefaultSpeedChange : SpeedChange);
     }
 }
 

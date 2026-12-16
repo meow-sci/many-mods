@@ -312,6 +312,21 @@ internal static partial class AgentCommands
         return new JsonObject { ["withCore"] = best, ["pieces"] = list, ["count"] = list.Count }.ToJsonString();
     }
 
+    [AgentCommand("rover.motorSettings",
+        Summary = "The player's motor settings of one rover (integration.md, \"Motor settings\"): sets maxSpeed (m/s) and speedChange (m/s per second) "
+            + "on all its driven motors, or the parts' own with reset; returns the rover's top speed and speed change after.",
+        Params = ["id:string! - vehicle id", "maxSpeed:number - m/s", "speedChange:number - m/s per second", "reset:bool - back to the parts' own"])]
+    internal static string MotorSettingsCommand(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        RoverInstance rover = RoverOf(FindVehicle(p));
+        bool reset = p.RootElement.TryGetProperty("reset", out JsonElement r) && r.ValueKind == JsonValueKind.True;
+        bool any = reset || p.RootElement.TryGetProperty("maxSpeed", out _) || p.RootElement.TryGetProperty("speedChange", out _);
+        float? Num(string name) => reset ? float.NaN : p.RootElement.TryGetProperty(name, out JsonElement e) && e.ValueKind == JsonValueKind.Number ? e.GetSingle() : null;
+        if (any) rover.SetMotorSettings(Num("maxSpeed"), Num("speedChange"));
+        return new JsonObject { ["topSpeed"] = Round(rover.TopSpeed, 3), ["speedChange"] = Round(rover.SpeedChange, 3), ["setSpeed"] = Round(rover.Keys.SetSpeed, 3) }.ToJsonString();
+    }
+
     [AgentCommand("rover.clear", Summary = "Removes every rover except the given ids (no explosion), so a scenario starts with only its own rovers. Returns the ids removed.",
         Params = ["keep:array - vehicle ids to keep"])]
     internal static IEnumerator<object?> Clear(string parameters)

@@ -141,7 +141,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             if (!scripted)
             {
                 // Every switched-on rover keeps its set speed; only the controlled one takes keys (the others' steering centres).
-                DriveCommand command = drives ? rover.Keys.Command(keysHere ? held : DriveKey.None, dt, rover.TopSpeed) : RoverInstance.Parked;
+                DriveCommand command = drives ? rover.Keys.Command(keysHere ? held : DriveKey.None, dt, rover.TopSpeed, change: rover.SpeedChange) : RoverInstance.Parked;
                 rover.Submit(command, scripted: false);
                 rover.Driven = keysDrive || cruising;
             }

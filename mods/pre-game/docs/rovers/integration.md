@@ -163,8 +163,7 @@ ramp it up and down, and with no key held the rover keeps driving at it.
 | I / K | ride lower / higher (sprung suspensions) |
 | T | switch the rover on or off |
 
-The set speed changes at the rate and ends at the maximum of "Motor settings" (until Task 9d: top speed in 4 s, at least 0.5 m/s
-per second, and what the motors can turn the wheels, or the limit set in the window). Each wheel is told the speed its own place in the turn needs. Motors push or
+The set speed changes at the rate and ends at the maximum of "Motor settings" (or the limit set in the window). Each wheel is told the speed its own place in the turn needs. Motors push or
 hold back within their torque, power and traction limits, so uphill a rover may fall behind its set speed and on the way down it is
 held to it. The set speed belongs to the rover, not to the keys: it stays with the map open, under time compression, and when the
 player takes another vehicle (held keys end there: steering, crab and spin go back to centre). Several rovers can drive at once,
@@ -246,6 +245,15 @@ maximum and the slowest change among its driven wheels count, for keys, speed ba
 A new maximum below the present set speed brings the set speed down at the motor's change rate. The traction limit still applies.
 Copies and mirrored parts take the settings along. They are saved with the craft's design and in games; both still load without
 pre-game, and a value outside what the part can do today is brought into range.
+
+How (`Control/MotorSettings.cs`): the settings live per game `Part`; a postfix on `Part.GetReferenceWithChildren` writes a
+`<PreGameMotorSettings MaxTurn=".." SpeedChange=".." />` into the part's saved components (only when not default), a prefix on
+`PartTree.ApplyModuleSaveData` reads and removes it before the game's modules see it, and a postfix on `PartCloner.ApplySaveData`
+copies it to clones (copies, symmetry). The element is known to the game's save reader through the same
+`XmlHelper.BuildAttributeOverrides` postfix as the part elements. Without pre-game the saves are read by a plain `XmlSerializer`,
+which skips the unknown element silently (read from `UniverseData`, not run). The ramp is `SetSpeed.Step` run on time scaled by
+change / its own rule (`DriveKeys.StepAt`; the rule itself is in `rovers/physics`). `rover.motorSettings` sets both for all motors
+of a rover. The settings in part and rover windows come with the window (Task 10).
 
 # Saving
 
