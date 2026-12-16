@@ -1,6 +1,6 @@
 """Packs PNGs tighter without changing a pixel (checked): better row filters and zlib strategies than textures.write_png
 tries, about 2 % smaller, minutes per set. Run after the last bake, with a Python that has numpy (Blender brings one):
-python art/repack.py "assets/Textures/PreGame_Rover_*.png"
+python art/repack.py "art/textures/PreGame_Rover_*.png"
 """
 import sys,zlib,struct,glob,os
 import numpy as np

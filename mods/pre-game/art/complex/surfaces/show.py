@@ -4,7 +4,7 @@ four by four tiles (repeat check), and its reference photograph beside them, in 
     blender --background --factory-startup --python surfaces/show.py -- [Name ...] [--dir out/surfaces/tiles1k]
             [--out out/surfaces/show] [--samples 32]
 
-Textures come from --dir (default assets/Textures). Writes <out>/<Name>.png (the sheet) and prints its path.
+Textures come from --dir (default art/textures). Writes <out>/<Name>.png (the sheet) and prints its path.
 """
 import argparse
 import math

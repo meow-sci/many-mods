@@ -25,7 +25,7 @@ Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|c
 | `kit.py` | module API: `piece(...)`, `prop(...)`, `place(...)`, `light(...)`, `collider_box/cylinder/hull(...)`, `interactable(...)` |
 | `domes.py` | the pentagon frame and panes on any surface of revolution |
 | `materials.py` | the material table: metres per tile, preview shader, texture ids |
-| `surfaces/*.py` | makes the tiling maps and atlases, procedurally, straight to `assets/Textures/Complex_<Name>_{Diffuse,Normal,ORM,Emissive,Alpha}.png` |
+| `surfaces/*.py` | makes the tiling maps and atlases, procedurally, straight to `art/textures/Complex_<Name>_{Diffuse,Normal,ORM,Emissive,Alpha}.png` |
 | `m_<module>.py` | one module each, listed below; a module never edits another's file |
 | `export.py` | `assets/Meshes/Complex/<Module>.glb`, `assets/PreGameComplex_<Module>.xml`, and the merged `complex/game/Content/scene.json` |
 | `check.py` | closed shells, winding, one material per mesh, budgets, kitten clearances (doors, stairs, gaps over 0.3 m at floor level), colliders against meshes, nothing in the craft's way |
@@ -105,7 +105,7 @@ Emissive alpha 1 glows always, 0 only after dusk (`LampGlow`, at 0.45: at full s
 
 **Lamps near their fittings**: a point light within a metre of anything burns it to a white blob in the game. Lamps under a shade or
 a ceiling are spots aimed down (cone 150 degrees, starting below the fitting); a glow over a floor hangs well clear of its lamp head;
-lamps clamped to a frame start 1.5 m off it.
+lamps clamped to a frame start 1.5 m off it. The VAB's wall floods sit at the wall foot but light from 3 m inside and 1.2 m up, aimed at 46 m (6500), so the white frame keeps its shading at the foot, in the hall at night and in the editor.
 
 **Night lighting** (`grounds_lights.py`, the pad's own at the end of `m_pad.py`): props StreetLamp (6 m, arm, shielded head,
 160), PlazaLamp (5 m, two heads, 260), FloodPole (9 m, two floods, 200), Uplight (40), all on `Props` with `LampGlow` lenses;
@@ -130,21 +130,17 @@ raises or lowers it with a variant in `surfaces/library.py` (like the `Used...` 
 (`bake.unwrap`), so the bake can run again. Parts that move against each other are baked apart.
 `blender ... --python bake.py -- --example` bakes and renders a test machine.
 
-**Texture compression** (`compress.py`, numpy only): PNG in, KTX2 out with every mip level: BC7 (mode 6) for diffuse,
-ORM and emissive, BC5 for normals, BC4 for alpha. The decompiled game shows that the extension picks the loader (.ktx2 to
-libktx), that a plain (not Basis) KTX2 keeps its BC format on the GPU, that block-compressed textures are never
-mip-mapped by the game (the file must hold the chain), and that the static object shader linearises the diffuse by hand,
-so colour is stored UNORM, never sRGB. A 2048 map with mips costs 22.4 MB as RGBA8 and 5.6 MB as BC7 or BC5.
-**Not yet tried in the game**: PNG stays the shipped form until the code side loads one test pair
-(`python compress.py --test`, into `art/complex/out/compress-test/`) and it looks right. Target 600 MB for the whole site.
-
-**Texture budget** (`materials.SIZE`, `map_size`, `SHARE`; `surfaces/compact.py` applies it, run it last after every
-generator, with Blender). TABLE's size is the Diffuse's: 2048 only for what the player stands close to or what covers large
-ground, 1024 or 512 for small, plain, distant or repeated surfaces. ORM is half the diffuse, Emissive and Alpha at most 512
-unless they carry text or sharp masks (screens, signs, decals, leaves). A map with no content (flat normal, black glow,
-plain ORM) points at one 4 px shared file (`Complex_Flat_*`), a map equal to another's or listed in `SHARE` points at that
-file; `surfaces/shared.json` lists the pointers and `materials.xml()` writes one Texture per file. Smooth pale surfaces
-are the costly case once compressed (they need the larger format), so keep subtle structure on them small.
+**Texture compression** (`basis.py`; `make.ps1 -Stage textures`): the PNG masters in `art/textures` (the rovers' too) are not
+shipped. `basis.py --all` writes each changed one to `assets/Textures/<name>.ktx2` (Basis Universal, every mip level, encoded by
+the libktx that comes with Blender) with a `<name>.toml`, and records it in `art/textures/encoded.json`; `tools/check-stage.py`
+fails when a master changed without it. 2026-12-16: 218 textures, 70 MB (the PNGs were 471 MB before they were made smaller).
+Seen in the game: the extension picks the loader; the `.toml` (`scblockformatfamily` 6 = BC7, 5 = BC5 for normals, which takes
+Basis' colour as red and its alpha as green) says what the file is unpacked to at load. **Without the `.toml` it becomes RGBA8
+and takes four times the video memory.** 24 textures at 2048 and 4096 took about 670 MB less; loading took as long as before.
+The game never makes mip levels for compressed textures, so the file holds them. The shader linearises the diffuse itself, so
+colour is stored UNORM. The small format (ETC1S) rounds a block's colour to 5 bits per channel, which gave pale concrete pink
+and green clouds: diffuse maps get a random offset per block first, and a texture that still drifts takes the larger UASTC.
+Two things stay cheap: grain at the one-pixel scale kept small, and sizes by use ("Texture budget").
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).

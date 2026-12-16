@@ -15,7 +15,7 @@ LAYOUT = MOD / 'complex/game/Content/layout.json'
 SCENE = MOD / 'complex/game/Content/scene.json'
 ASSETS = MOD / 'assets'
 MESHES = ASSETS / 'Meshes' / 'Complex'
-TEXTURES = ASSETS / 'Textures'
+TEXTURES = MOD / 'art' / 'textures'          # the PNG masters; basis.py --all writes assets/Textures/*.ktx2 from them
 OUT = HERE / 'out'
 FRAGMENTS = HERE / 'scene'
 

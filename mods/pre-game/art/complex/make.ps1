@@ -7,6 +7,7 @@
            until surfaces/*.py exist; -Force rewrites them)
   export   writes assets/Meshes/Complex/<Module>.glb, assets/PreGameComplex_<Module>.xml, art/complex/scene/<module>.json,
            out/<module>.check.json and merges complex/game/Content/scene.json
+  textures compresses changed PNG masters (art/textures, rovers too) into assets/Textures/*.ktx2 (basis.py --all)
   check    check.py over the modules given (budgets, closed shells, colliders) and always the walks and the craft's room
   preview  preview.py: every fixed view in daylight and a sheet (out/previews/sheet-day.png); -Night adds the night views
 -Module limits model and export to some modules (the merge and the walks always take every exported module). BLENDER names
@@ -19,7 +20,7 @@ the executable (default 5.3).
 #>
 param(
   [string[]]$Module = @(),
-  [ValidateSet('all', 'model', 'surfaces', 'export', 'check', 'preview')][string[]]$Stage = @('all'),
+  [ValidateSet('all', 'model', 'surfaces', 'export', 'textures', 'check', 'preview')][string[]]$Stage = @('all'),
   [string]$Views = '',
   [switch]$Night,
   [switch]$Force
@@ -52,6 +53,10 @@ if (& $run 'model') {
 }
 if (& $run 'export') {
   foreach ($m in $mods) { Invoke-Blender @("out/$m.blend", '--python', 'export.py') }
+}
+if (& $run 'textures') {
+  & $PY basis.py --all
+  if ($LASTEXITCODE -ne 0) { throw 'basis.py failed' }
 }
 if (& $run 'check') {
   $ca = @()

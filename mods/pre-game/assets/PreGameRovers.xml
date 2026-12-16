@@ -9,147 +9,147 @@
   <EditorTagDef Id="Rovers" RootPartWhitelist="true" FaceSnapBlacklist="true" />
 
   <!-- Textures and materials: one set per part family (docs/rovers/art.md). -->
-  <Texture Id="PreGame_Rover_WheelScout_Diffuse" Path="Textures/PreGame_Rover_WheelScout_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelScout_Normal" Path="Textures/PreGame_Rover_WheelScout_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelScout_ORM" Path="Textures/PreGame_Rover_WheelScout_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelScout_Diffuse" Path="Textures/PreGame_Rover_WheelScout_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelScout_Normal" Path="Textures/PreGame_Rover_WheelScout_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelScout_ORM" Path="Textures/PreGame_Rover_WheelScout_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_WheelScout">
     <Diffuse Ref="PreGame_Rover_WheelScout_Diffuse" />
     <Normal Ref="PreGame_Rover_WheelScout_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_WheelScout_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_WheelChevron_Diffuse" Path="Textures/PreGame_Rover_WheelChevron_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelChevron_Normal" Path="Textures/PreGame_Rover_WheelChevron_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelChevron_ORM" Path="Textures/PreGame_Rover_WheelChevron_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelChevron_Diffuse" Path="Textures/PreGame_Rover_WheelChevron_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelChevron_Normal" Path="Textures/PreGame_Rover_WheelChevron_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelChevron_ORM" Path="Textures/PreGame_Rover_WheelChevron_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_WheelChevron">
     <Diffuse Ref="PreGame_Rover_WheelChevron_Diffuse" />
     <Normal Ref="PreGame_Rover_WheelChevron_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_WheelChevron_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_WheelFineTread_Diffuse" Path="Textures/PreGame_Rover_WheelFineTread_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelFineTread_Normal" Path="Textures/PreGame_Rover_WheelFineTread_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelFineTread_ORM" Path="Textures/PreGame_Rover_WheelFineTread_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelFineTread_Diffuse" Path="Textures/PreGame_Rover_WheelFineTread_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelFineTread_Normal" Path="Textures/PreGame_Rover_WheelFineTread_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelFineTread_ORM" Path="Textures/PreGame_Rover_WheelFineTread_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_WheelFineTread">
     <Diffuse Ref="PreGame_Rover_WheelFineTread_Diffuse" />
     <Normal Ref="PreGame_Rover_WheelFineTread_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_WheelFineTread_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_WheelMesh_Diffuse" Path="Textures/PreGame_Rover_WheelMesh_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelMesh_Normal" Path="Textures/PreGame_Rover_WheelMesh_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelMesh_ORM" Path="Textures/PreGame_Rover_WheelMesh_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelMesh_Diffuse" Path="Textures/PreGame_Rover_WheelMesh_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelMesh_Normal" Path="Textures/PreGame_Rover_WheelMesh_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelMesh_ORM" Path="Textures/PreGame_Rover_WheelMesh_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_WheelMesh">
     <Diffuse Ref="PreGame_Rover_WheelMesh_Diffuse" />
     <Normal Ref="PreGame_Rover_WheelMesh_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_WheelMesh_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_WheelSpring_Diffuse" Path="Textures/PreGame_Rover_WheelSpring_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelSpring_Normal" Path="Textures/PreGame_Rover_WheelSpring_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_WheelSpring_ORM" Path="Textures/PreGame_Rover_WheelSpring_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelSpring_Diffuse" Path="Textures/PreGame_Rover_WheelSpring_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelSpring_Normal" Path="Textures/PreGame_Rover_WheelSpring_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_WheelSpring_ORM" Path="Textures/PreGame_Rover_WheelSpring_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_WheelSpring">
     <Diffuse Ref="PreGame_Rover_WheelSpring_Diffuse" />
     <Normal Ref="PreGame_Rover_WheelSpring_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_WheelSpring_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_Motors_Diffuse" Path="Textures/PreGame_Rover_Motors_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Motors_Normal" Path="Textures/PreGame_Rover_Motors_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Motors_ORM" Path="Textures/PreGame_Rover_Motors_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Motors_Diffuse" Path="Textures/PreGame_Rover_Motors_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Motors_Normal" Path="Textures/PreGame_Rover_Motors_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Motors_ORM" Path="Textures/PreGame_Rover_Motors_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_Motors">
     <Diffuse Ref="PreGame_Rover_Motors_Diffuse" />
     <Normal Ref="PreGame_Rover_Motors_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_Motors_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_CornerL_Diffuse" Path="Textures/PreGame_Rover_CornerL_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_CornerL_Normal" Path="Textures/PreGame_Rover_CornerL_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_CornerL_ORM" Path="Textures/PreGame_Rover_CornerL_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_CornerL_Diffuse" Path="Textures/PreGame_Rover_CornerL_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_CornerL_Normal" Path="Textures/PreGame_Rover_CornerL_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_CornerL_ORM" Path="Textures/PreGame_Rover_CornerL_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_CornerL">
     <Diffuse Ref="PreGame_Rover_CornerL_Diffuse" />
     <Normal Ref="PreGame_Rover_CornerL_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_CornerL_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_CornerXL_Diffuse" Path="Textures/PreGame_Rover_CornerXL_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_CornerXL_Normal" Path="Textures/PreGame_Rover_CornerXL_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_CornerXL_ORM" Path="Textures/PreGame_Rover_CornerXL_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_CornerXL_Diffuse" Path="Textures/PreGame_Rover_CornerXL_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_CornerXL_Normal" Path="Textures/PreGame_Rover_CornerXL_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_CornerXL_ORM" Path="Textures/PreGame_Rover_CornerXL_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_CornerXL">
     <Diffuse Ref="PreGame_Rover_CornerXL_Diffuse" />
     <Normal Ref="PreGame_Rover_CornerXL_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_CornerXL_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_RockerBogieS_Diffuse" Path="Textures/PreGame_Rover_RockerBogieS_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_RockerBogieS_Normal" Path="Textures/PreGame_Rover_RockerBogieS_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_RockerBogieS_ORM" Path="Textures/PreGame_Rover_RockerBogieS_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_RockerBogieS_Diffuse" Path="Textures/PreGame_Rover_RockerBogieS_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_RockerBogieS_Normal" Path="Textures/PreGame_Rover_RockerBogieS_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_RockerBogieS_ORM" Path="Textures/PreGame_Rover_RockerBogieS_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_RockerBogieS">
     <Diffuse Ref="PreGame_Rover_RockerBogieS_Diffuse" />
     <Normal Ref="PreGame_Rover_RockerBogieS_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_RockerBogieS_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_RockerBogieM_Diffuse" Path="Textures/PreGame_Rover_RockerBogieM_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_RockerBogieM_Normal" Path="Textures/PreGame_Rover_RockerBogieM_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_RockerBogieM_ORM" Path="Textures/PreGame_Rover_RockerBogieM_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_RockerBogieM_Diffuse" Path="Textures/PreGame_Rover_RockerBogieM_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_RockerBogieM_Normal" Path="Textures/PreGame_Rover_RockerBogieM_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_RockerBogieM_ORM" Path="Textures/PreGame_Rover_RockerBogieM_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_RockerBogieM">
     <Diffuse Ref="PreGame_Rover_RockerBogieM_Diffuse" />
     <Normal Ref="PreGame_Rover_RockerBogieM_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_RockerBogieM_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_Cores_Diffuse" Path="Textures/PreGame_Rover_Cores_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Cores_Normal" Path="Textures/PreGame_Rover_Cores_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Cores_ORM" Path="Textures/PreGame_Rover_Cores_ORM.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Cores_Emissive" Path="Textures/PreGame_Rover_Cores_Emissive.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Cores_Diffuse" Path="Textures/PreGame_Rover_Cores_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Cores_Normal" Path="Textures/PreGame_Rover_Cores_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Cores_ORM" Path="Textures/PreGame_Rover_Cores_ORM.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Cores_Emissive" Path="Textures/PreGame_Rover_Cores_Emissive.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_Cores">
     <Diffuse Ref="PreGame_Rover_Cores_Diffuse" />
     <Normal Ref="PreGame_Rover_Cores_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_Cores_ORM" />
     <Emissive Ref="PreGame_Rover_Cores_Emissive" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_Batteries_Diffuse" Path="Textures/PreGame_Rover_Batteries_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Batteries_Normal" Path="Textures/PreGame_Rover_Batteries_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Batteries_ORM" Path="Textures/PreGame_Rover_Batteries_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Batteries_Diffuse" Path="Textures/PreGame_Rover_Batteries_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Batteries_Normal" Path="Textures/PreGame_Rover_Batteries_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Batteries_ORM" Path="Textures/PreGame_Rover_Batteries_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_Batteries">
     <Diffuse Ref="PreGame_Rover_Batteries_Diffuse" />
     <Normal Ref="PreGame_Rover_Batteries_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_Batteries_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_ChassisS_Diffuse" Path="Textures/PreGame_Rover_ChassisS_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisS_Normal" Path="Textures/PreGame_Rover_ChassisS_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisS_ORM" Path="Textures/PreGame_Rover_ChassisS_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisS_Diffuse" Path="Textures/PreGame_Rover_ChassisS_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisS_Normal" Path="Textures/PreGame_Rover_ChassisS_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisS_ORM" Path="Textures/PreGame_Rover_ChassisS_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_ChassisS">
     <Diffuse Ref="PreGame_Rover_ChassisS_Diffuse" />
     <Normal Ref="PreGame_Rover_ChassisS_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_ChassisS_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_ChassisM_Diffuse" Path="Textures/PreGame_Rover_ChassisM_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisM_Normal" Path="Textures/PreGame_Rover_ChassisM_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisM_ORM" Path="Textures/PreGame_Rover_ChassisM_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisM_Diffuse" Path="Textures/PreGame_Rover_ChassisM_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisM_Normal" Path="Textures/PreGame_Rover_ChassisM_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisM_ORM" Path="Textures/PreGame_Rover_ChassisM_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_ChassisM">
     <Diffuse Ref="PreGame_Rover_ChassisM_Diffuse" />
     <Normal Ref="PreGame_Rover_ChassisM_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_ChassisM_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_ChassisL_Diffuse" Path="Textures/PreGame_Rover_ChassisL_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisL_Normal" Path="Textures/PreGame_Rover_ChassisL_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisL_ORM" Path="Textures/PreGame_Rover_ChassisL_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisL_Diffuse" Path="Textures/PreGame_Rover_ChassisL_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisL_Normal" Path="Textures/PreGame_Rover_ChassisL_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisL_ORM" Path="Textures/PreGame_Rover_ChassisL_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_ChassisL">
     <Diffuse Ref="PreGame_Rover_ChassisL_Diffuse" />
     <Normal Ref="PreGame_Rover_ChassisL_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_ChassisL_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_ChassisDune_Diffuse" Path="Textures/PreGame_Rover_ChassisDune_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisDune_Normal" Path="Textures/PreGame_Rover_ChassisDune_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_ChassisDune_ORM" Path="Textures/PreGame_Rover_ChassisDune_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisDune_Diffuse" Path="Textures/PreGame_Rover_ChassisDune_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisDune_Normal" Path="Textures/PreGame_Rover_ChassisDune_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_ChassisDune_ORM" Path="Textures/PreGame_Rover_ChassisDune_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_ChassisDune">
     <Diffuse Ref="PreGame_Rover_ChassisDune_Diffuse" />
     <Normal Ref="PreGame_Rover_ChassisDune_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_ChassisDune_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_Mast_Diffuse" Path="Textures/PreGame_Rover_Mast_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Mast_Normal" Path="Textures/PreGame_Rover_Mast_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Mast_ORM" Path="Textures/PreGame_Rover_Mast_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Mast_Diffuse" Path="Textures/PreGame_Rover_Mast_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Mast_Normal" Path="Textures/PreGame_Rover_Mast_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Mast_ORM" Path="Textures/PreGame_Rover_Mast_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_Mast">
     <Diffuse Ref="PreGame_Rover_Mast_Diffuse" />
     <Normal Ref="PreGame_Rover_Mast_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_Mast_ORM" />
   </PbrMaterial>
-  <Texture Id="PreGame_Rover_Seats_Diffuse" Path="Textures/PreGame_Rover_Seats_Diffuse.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Seats_Normal" Path="Textures/PreGame_Rover_Seats_Normal.png" Category="Vessel" />
-  <Texture Id="PreGame_Rover_Seats_ORM" Path="Textures/PreGame_Rover_Seats_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Seats_Diffuse" Path="Textures/PreGame_Rover_Seats_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Seats_Normal" Path="Textures/PreGame_Rover_Seats_Normal.ktx2" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Seats_ORM" Path="Textures/PreGame_Rover_Seats_ORM.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_Seats">
     <Diffuse Ref="PreGame_Rover_Seats_Diffuse" />
     <Normal Ref="PreGame_Rover_Seats_Normal" />

@@ -10,7 +10,7 @@ Two halves, see railway_kit.py for the layout:
   world position, world normal, edge (bevel against flat normal), ambient occlusion and a tangent normal map with
   rounded edges. These passes are cached in out/railway-bake/ (--reuse skips the bake) and painted here: base colour per
   named surface, edge wear on paint, rust runs, grime in cavities and near the ground, soot round the flame hole, oil.
-Writes assets/Textures/Complex_{Platform,Railway}_{Diffuse,Normal,ORM,Emissive}.png (Normal OpenGL, ORM = occlusion,
+Writes art/textures/Complex_{Platform,Railway}_{Diffuse,Normal,ORM,Emissive}.png (Normal OpenGL, ORM = occlusion,
 roughness, metal; Emissive alpha 1 = glows always, 0 = after dusk)."""
 import math
 import sys

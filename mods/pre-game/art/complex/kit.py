@@ -530,7 +530,7 @@ def blender_material(name):
 
 
 def textured_preview(m, name):
-    """Wire the material's real maps (assets/Textures) into the preview shader once they exist and are larger than a
+    """Wire the material's real maps (art/textures) into the preview shader once they exist and are larger than a
     placeholder: diffuse (sRGB), normal (OpenGL, as Blender), ORM (rough in G, metal in B), emissive and alpha (.r).
     Images load lazily, so a build that never renders pays nothing."""
     import bpy

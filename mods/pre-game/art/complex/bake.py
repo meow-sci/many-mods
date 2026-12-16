@@ -22,7 +22,7 @@ How it works
   later, again and again, from out/<module>.blend; the bake never saves the .blend.
 * Pieces that move (`moves=`) bake apart from the rest: occlusion never crosses a moving joint.
 * Maps: Diffuse (sRGB), Normal (OpenGL, tangent space), ORM, and Emissive (alpha 1 always, 0 after dusk: surfaces with
-  emit='night') and Alpha where materials.TABLE asks for them, written to assets/Textures/Complex_<Atlas>_<Map>.png.
+  emit='night') and Alpha where materials.TABLE asks for them, written to art/textures/Complex_<Atlas>_<Map>.png.
   Empty texels are filled by growing the islands (dilate), so mips never pull in black.
 
 A module atlas belongs to one module (two modules packing the same atlas would overwrite each other).

@@ -1,5 +1,5 @@
 """Save art/<Name>.blend, the kept copy of a finished part: the model as the game draws it, one material per set reading
-the installed textures in ../assets/Textures by relative path (nothing packed; the scripts rebuild everything else).
+the installed textures in textures by relative path (nothing packed; the scripts rebuild everything else).
 
     blender --background --factory-startup --python-exit-code 1 out/<Name>.blend --python keep.py
 """

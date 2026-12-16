@@ -33,7 +33,7 @@ What exists, in `art/` (`out/` is scratch and not in git):
 | `<family>.py` | a finished family; a part whose `dims.json` entry has `"model": "<family>"` is built there into `out/<Name>.blend` (so far `wheels.py`: `WheelChevron`) |
 | `surfaces.py` | the procedural surfaces a material slot `<Set>_<Surface>` names |
 | `surfaces_<family>.py` | a family's own surfaces, keyed `<Set>_<Surface>`, with their own node builder if they need one; they win over `surfaces.py` (`surfaces_wheels.py` paints every wheel) |
-| `bake.py` | Cycles bakes those surfaces into the set's atlas, straight to `assets/Textures/` |
+| `bake.py` | Cycles bakes those surfaces into the set's atlas, straight to `art/textures/` |
 | `keep.py` | `art/<Name>.blend`: the finished part wearing its installed textures (relative paths, nothing packed) |
 | `textures.py` | flat 1024 maps for every set that has no finished part yet; PNG writer |
 | `export.py` | `assets/Meshes/<Name>.glb` (render and `_VM` meshes) and `<Name>_Collision.glb` (hulls from `dims.json`) |
@@ -52,7 +52,7 @@ Conventions the scripts keep:
 * Hulls in `dims.json` are given in the space of the sub-part named by `on`. Wheels and motors have no fixed sub-part:
   their hull is a cylinder on the spin axis, the same in any turn.
 * A wheel's `diameter` is the skin (physics' `R`); grousers stand on it, so the mesh reaches `R + h`.
-* Texture files are named as their ids: `assets/Textures/PreGame_Rover_<Set>_{Diffuse,Normal,ORM}.png`.
+* Texture files are named as their ids: `art/textures/PreGame_Rover_<Set>_{Diffuse,Normal,ORM}.png`.
 
 `check.py` refuses: a missing or extra mesh or file, a mesh whose node is moved, more than one primitive, open edges or
 an inside-out shell (after welding seams), a part over its triangle budget, a picking mesh of 400 triangles or more, a hull

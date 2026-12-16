@@ -24,7 +24,7 @@ name: kind, texture size, metres per tile (tiling only), flat colour (sRGB hex),
   discarded, back faces culled, so cards are doubled with flipped normals; art.md "What the game asks"). Every plant
   of the complex is on the one Foliage material.
 
-Texture files: assets/Textures/Complex_<Name>_{Diffuse,Normal,ORM[,Emissive][,Alpha]}.png; material ids
+Texture files (masters, shipped as .ktx2 by basis.py): art/textures/Complex_<Name>_{Diffuse,Normal,ORM[,Emissive][,Alpha]}.png; material ids
 PreGameComplex_<Name>. Placeholders are 64 px flat colours, written only where no file exists yet (--force overwrites).
 Normal maps are OpenGL style (+Y up the image), ORM is occlusion, roughness, metal; Diffuse and Emissive are sRGB.
 
@@ -629,7 +629,7 @@ def xml():
             stem = tex_file(name, which, sh)
             if stem not in written:                                # a shared file is one Texture, named by every user
                 written.add(stem)
-                out.append(f'  <Texture Id="{tex_id(stem)}" Path="Textures/{stem}.png" Category="Vessel" />')
+                out.append(f'  <Texture Id="{tex_id(stem)}" Path="Textures/{stem}.ktx2" Category="Vessel" />')
         out.append(f'  <PbrMaterial Id="{mat_id(name)}">')
         for which in maps(name):
             if which == 'Alpha' and cutout(name):

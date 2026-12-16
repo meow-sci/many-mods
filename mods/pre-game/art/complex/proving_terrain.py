@@ -50,7 +50,7 @@ SMOOTH = 0.05                       # decal SmoothFactor: full strength out to 1
 G = 2 * DECAL_R / N
 XS = CX - DECAL_R + (np.arange(N) + .5) * G      # grid nodes, ascending east
 YS = CY - DECAL_R + (np.arange(N) + .5) * G      # ascending north
-TEX = lay.TEXTURES / 'Complex_ProvingHeight.png'
+TEX = lay.ASSETS / 'Textures' / 'Complex_ProvingHeight.png'
 JSON = HERE / 'proving_heights.json'
 CACHE = lay.OUT / 'proving_h.npz'
 
@@ -464,7 +464,7 @@ def main():
     for name, p in profs.items():
         b = np.degrees(np.abs(p['bank']))
         print(f'  {name}: {p["s"][-1]:.0f} m, bank up to {b.max():.1f} deg, ground {p["zc"].min():.2f} .. {p["zc"].max():.2f} m')
-    lay.TEXTURES.mkdir(exist_ok=True)
+    TEX.parent.mkdir(exist_ok=True)
     write_png16(TEX, texels16(H))
     TEX.with_suffix('.toml').write_text('# 16 bit single channel (VkFormat R16_UNORM): read by TextureReference as a manifest\n'
                                         'format = 70\nmipMaps = false\n', encoding='utf-8')

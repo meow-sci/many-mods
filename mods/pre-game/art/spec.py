@@ -8,7 +8,7 @@ from pathlib import Path
 ART = Path(__file__).resolve().parent
 ASSETS = ART.parent / 'assets'
 MESHES = ASSETS / 'Meshes'
-TEXTURES = ASSETS / 'Textures'
+TEXTURES = ART / 'textures'          # the PNG masters; complex/basis.py --all writes assets/Textures/*.ktx2 from them
 OUT = ART / 'out'
 MAPS = ('Diffuse', 'Normal', 'ORM')
 
