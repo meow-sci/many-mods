@@ -71,7 +71,7 @@ public static class TreadContact
     [InlineArray(Slices)] private struct BoolsOfSlices { private bool _e; }
     [InlineArray(Angles)] private struct BoolsOfAngles { private bool _e; }
     [InlineArray(Slices * Angles)] private struct BoolsOfNodes { private bool _e; }
-    [InlineArray(8)] private struct Cuts { private float _e; }
+    [InlineArray(MaxCuts)] private struct Cuts { private float _e; }
 
     /// <summary>Scratch of one call, on the stack.</summary>
     private struct Buffers
@@ -458,6 +458,11 @@ public static class TreadContact
         return contact;
     }
 
+    // Cuts one run can get in IntegrateSlice: the deepest point, on each of the two sides the leaving point and the trailing
+    // line's stop (2) and the rut's depth, reach and stop (3), and the inner stop on both sides. A cut past the buffer would
+    // throw inside the physics step and freeze every vehicle in the bubble.
+    private const int MaxCuts = 1 + 2 * (2 + 3) + 2;
+
     /// <summary>
     /// Pressure and shear of one slice, with Gauss points spread over each wet run itself, so a short contact on firm
     /// ground is integrated as finely as a deep one. A rolling run is cut where the pressure has a kink (the deepest
@@ -631,6 +636,7 @@ public static class TreadContact
     private static void AddCut(Span<float> cuts, ref int count, float runStart, float runEnd, float at)
     {
         if (!(at > runStart && at < runEnd)) return;
+        if (count >= cuts.Length) return;   // cannot happen with MaxCuts; never let a miscount throw
         int i = count;
         while (i > 0 && cuts[i - 1] > at) i--;
         if (i > 0 && cuts[i - 1] == at) return;

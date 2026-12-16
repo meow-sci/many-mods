@@ -43,6 +43,7 @@ internal static class TreadTests
         ("Load_doubled_while_sliding", Load_doubled_while_sliding),
         ("Force_is_continuous_over_rut_cells", Force_is_continuous_over_rut_cells),
         ("Bad_input_does_not_stick", Bad_input_does_not_stick),
+        ("Any_contact_is_finite_and_never_throws", Any_contact_is_finite_and_never_throws),
         ("No_force_without_overlap", No_force_without_overlap),
         ("Same_input_same_bits", Same_input_same_bits),
         ("Evaluate_allocates_nothing", Evaluate_allocates_nothing),
@@ -696,6 +697,81 @@ internal static class TreadTests
                 $"next step finite after v {velocity}, spin {spin}");
         }
     }
+
+    /// <summary>
+    /// Every corner of the contact at once, on all soils and wheels at their 1 g loads: overlap from none to past the inner
+    /// stop, level and sloped ground along and across the wheel, a pit, ruts shallower and deeper than the tread, and
+    /// each mix of unload shares, rolling both ways. A throw in the step would freeze every vehicle in the bubble, so
+    /// any exception or non-finite value fails.
+    /// </summary>
+    private static void Any_contact_is_finite_and_never_throws()
+    {
+        int cases = 0;
+        foreach (var soil in new[] { Soils.Luna, Soils.Mars, Soils.Earth })
+        foreach (var wheel in LabWheels.All.Append(Viper))
+        {
+            var rig = new WheelRig(wheel, soil, EarthG, LabWheels.TypicalMass(wheel) * EarthG, ruts: true);
+            float radius = wheel.Radius;
+            // Overlaps past the inner stop and on to a third of the radius.
+            float deepest = MathF.Max(0.33f * radius, wheel.StopTravel * 3);
+            foreach (var (along, across) in new[] { (0f, 0f), (0.35f, 0f), (-0.35f, 0f), (0f, 0.3f), (0.25f, -0.25f) })
+            {
+                var heights = rig.Ground.Heights;
+                for (int row = 0; row < rig.Ground.Rows; row++)
+                for (int column = 0; column < rig.Ground.Columns; column++)
+                    heights[column + row * rig.Ground.Columns] = MathF.Tan(along) * (column * rig.Ground.Spacing - 12)
+                        + MathF.Tan(across) * (row * rig.Ground.Spacing - 6);
+                foreach (float pit in new[] { 0f, 0.1f * radius })
+                foreach (float rut in new[] { 0f, 0.004f, 0.03f, 0.12f })
+                foreach (var (behind, ahead) in new[] { (0f, 0f), (1f, 0f), (0f, 1f), (1f, 1f), (0.5f, 0.3f) })
+                for (int step = 0; step <= 24; step++)
+                {
+                    float overlap = deepest * step / 24;
+                    var hub = new Vector3(radius - overlap, 0.01f, 0.03f);
+                    rig.Ruts!.Clear();
+                    if (rut > 0)
+                        for (float z = -1; z <= 1; z += RutField.CellSize)
+                        for (float y = -0.6f; y <= 0.6f; y += RutField.CellSize)
+                            rig.Ruts.Press(rig.Ground.MapPoint(new Vector3(0, y, z)), rut);
+                    foreach (float speed in new[] { 0.7f, -0.7f })
+                    foreach (float dt in new[] { 0f, 1f / 240 })
+                    {
+                        var state = new ShearState
+                        {
+                            Shear = new Vector2(0.01f, -0.005f), Yield = 0.5f, Stiffness = new Vector2(1e5f, 1e5f),
+                            UnloadBehind = behind, UnloadAhead = ahead, Dig = pit, PitCentre = rig.Ground.MapPoint(hub),
+                        };
+                        string name = $"{wheel.Id} on {soil.Id}, slope {along:F2}/{across:F2}, pit {pit:F3}, rut {rut}, "
+                            + $"unload {behind}/{ahead}, overlap {overlap:F4} m, v {speed}, dt {dt:F4}";
+                        TreadResult r;
+                        try
+                        {
+                            TreadContact.Evaluate(wheel, soil, rig.Table, rig.Ground, rig.Ruts, hub, WheelRig.Axle,
+                                speed * WheelRig.Forward, -speed / radius * 1.2f * WheelRig.Axle, EarthG, dt, ref state, out r);
+                        }
+                        catch (Exception ex)
+                        {
+                            throw new CheckFailed($"{name}: threw {ex.GetType().Name}: {ex.Message}");
+                        }
+                        Check.True(Finite(r.Force) && Finite(r.TorqueAtHub) && Finite(r.Centre) && Finite(r.Normal)
+                            && float.IsFinite(r.NormalForce) && float.IsFinite(r.NormalStiffness)
+                            && float.IsFinite(r.ShearStiffness.X) && float.IsFinite(r.ShearStiffness.Y)
+                            && float.IsFinite(r.ShearDamping.X) && float.IsFinite(r.ShearDamping.Y)
+                            && float.IsFinite(r.ContactLength) && float.IsFinite(r.MeanPressure) && float.IsFinite(r.Sinkage)
+                            && float.IsFinite(r.Slip), $"{name}: result finite");
+                        Check.True(float.IsFinite(state.Shear.X) && float.IsFinite(state.Shear.Y) && float.IsFinite(state.Yield)
+                            && float.IsFinite(state.Stiffness.X) && float.IsFinite(state.Stiffness.Y)
+                            && float.IsFinite(state.UnloadBehind) && float.IsFinite(state.UnloadAhead) && float.IsFinite(state.Dig),
+                            $"{name}: state finite");
+                        cases++;
+                    }
+                }
+            }
+        }
+        Report($"contact sweep: {cases} cases finite, none threw");
+    }
+
+    private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
 
     private static void No_force_without_overlap()
     {

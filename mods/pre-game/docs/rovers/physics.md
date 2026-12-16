@@ -440,6 +440,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Same input twice | bit-identical |
 | One, three and eight wheels; wheels on the roof and lying flat; no gravity | settle (below 10 mm/s after 5 s) or stay finite, never fail |
 | Step given NaN | `Failed`, state bit-identical to before |
+| Any tread contact: all soils and wheels at 1 g, overlap from none to past the inner stop, slopes along and across, a pit, ruts shallower and deeper than the tread, every mix of unload shares, both ways | never throws, every result and state value finite |
 | Tread torque across the axle, tilted and steered, three wheels on `luna` and `earth` | within 5 % of `-dU/dangle`, `U` the work of pressing the wheel in at that angle |
 | Hauler coasting 40 s through a bumpy hollow, over a boulder and a floor edge | kinetic + potential + spring + tread `N^2 / 2k` never rises above its running minimum by more than 0.5 % of the drop's potential energy + 2 J |
 | Benchmark | budget above, 0 bytes allocated; `TreadContact.Evaluate` target 1.2 microseconds per call on AlexPC, the test fails above 2.5 (best of 6 rounds) |
