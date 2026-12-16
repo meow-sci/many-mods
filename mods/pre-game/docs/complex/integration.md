@@ -392,11 +392,34 @@ pivot, zenith held at 60. Colliders only for the tower.
 
 # Carts
 
-`RoverParts/launch-complex.json` and `PreGameCarts.xml` define cart body (two seats with doors, hidden core and battery), motors, wheels by the rovers
-system's rules ([parts](../rovers/parts.md)). Parked carts are **props** until a kitten comes within 6 m: then the real vehicle is made in the
-same place, powered on, and the prop is hidden. An empty cart at rest in a bay, with no kitten within 12 m, becomes a prop again. A cart left elsewhere
-stays a vehicle; the window can send it home. At most one spawn per frame, from the main thread at the input stage, never inside a solver
-step. Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null) carts stay props and the hint says so.
+Carts are **real landed vehicles from the start**, never props that turn into vehicles. `PreGameCarts.xml` holds five
+ordinary parts with rover data ([parts](../rovers/parts.md)): `PreGame_Cart_Body` (the cart body mesh, two IVA seats with
+an EVA door each, Habitat and Control so a kitten drives it, a 40 MJ battery, the rover core), meshless front and rear
+corners (the front ones steer), a meshless motor (1.5 kW, no-load speed 40.5 rad/s: about 25 km/h on 0.18 m wheels) and
+the cart wheel. `assets/Vehicles/Golf Cart/` is the ready craft, written by `tools/make-cart-craft.py`.
+
+The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
+(`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
+place that stop being drawn once it stands there). `Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
+`InputEvents.ApplyInputEvents`):
+
+* the first time the controlled vehicle is on the site's body within 3 km, makes the carts one per frame
+  (`UncompressedVehicleSave.FromDirectory`, `Load`, `Vehicle.CreateVehicle` landed in the bay, vehicle id
+  `Golf Cart <id>`), never under time compression, and remembers them in the save (`carts.placed`), so never twice;
+  a cart the game renamed (`_1`) is still found, and a doubled cart loses its extra copy;
+* under time compression puts every unused cart that stands still on rails at once (at 3000x a cart left to its physics
+  is thrown over);
+* switches a cart on when control passes to it (`IRoverService.TrySetPower`), and when its kitten gets out stands the
+  kitten up 1.1 m beside the driver's door (the game's `EVADoor` puts it out lying in the cart's frame);
+* every 2 s fills the battery of an empty cart standing in its bay;
+* "Return carts to their bays" (window) teleports every unused cart home and makes a missing one again.
+
+Boarding is the game's own: the board key at the door, or "Drive" added to the part's right-click menu
+(`Part.ShowContextMenu` postfix, for any rover with a free seat within 4 m of the kitten, through
+`InputEvents.KittenBoardBuffer`). Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null) no cart is
+made, the props stay and the window says why. Open: the blue cart is made white (a body colour needs its own mesh), and a
+cart's parked physics still costs about 25 us a frame at 1x (the rovers' parking puts it on rails only after a still
+spell).
 
 # Contract
 
