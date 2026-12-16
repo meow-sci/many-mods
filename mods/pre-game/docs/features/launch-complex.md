@@ -57,7 +57,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L4 | Pad with flame trench (no engine smoke in it yet, accepted) | asked | built | design "Pad" |
 | L5 | "Launch from VAB": the craft is put on the platform inside the VAB, really there | asked | works | `complex-launch` |
 | L6 | Roll out, stop and roll back by right click on the platform, at the console in Mission Control, or in the window from anywhere; about three minutes, faster under time compression | ours, explained to the owner 2026-12-16 | works | `complex-rollout` |
-| L7 | The platform refuses or brakes while engines run or something blocks the rail, and says why | ours | works (engines lit while rolling: untested) | `complex-rollout` |
+| L7 | The platform refuses or brakes while engines run or something blocks the rail, and says why | ours | works (engines lit while rolling: brakes and lets the craft go) | `complex-rollout` |
 | L8 | Launching straight from the pad stays possible (location LC-1) | ours | works | `complex-launch` |
 | L9 | Kittens ride and walk on the rolling platform | ours | works | `complex-rollout` |
 
@@ -66,8 +66,8 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
 | E1 | Going to the VAB opens the game's own vehicle editor seamlessly; leaving it returns to the kitten | asked (return: ours) | works | `complex-launch` |
-| E2 | The editor's camera and craft are inside our VAB instead of the stock box in space | asked | planned | design "Building in the VAB", Task 8b |
-| E3 | A toggle button in the editor switches between building upright and building lying down, for rovers | asked | planned | same |
+| E2 | The editor's camera and craft are inside our VAB instead of the stock box in space | asked | in work: the VAB stands round the craft and the camera stays inside, but in the editor its lighting is wrong (a grey veil by day, dark at night) | `complex-editor`, integration "Launch and editor" |
+| E3 | A toggle button in the editor switches between building upright and building lying down, for rovers | asked | works (kept for the session and the save, not per design) | `complex-editor` |
 
 # Things to use
 
@@ -76,7 +76,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | U1 | Golf carts parked round the site that kittens get in and drive like rovers, and that just work | asked | planned, models built | Task 11 |
 | U2 | The Parkes telescope as a ground station: scenery, not a part; right click turns its two axes, no power needed | asked | works (no daylight picture yet) | design "Ground station", `complex-dish` |
 | U3 | A window that puts a kitten at any place on the site | ours | works | `complex-visit` |
-| U4 | Rover proving grounds: little hills, boulders, banked turns, whoops, skills lane | asked | models built, hills planned | design "Rover proving grounds", Task 8c |
+| U4 | Rover proving grounds: little hills, boulders, banked turns, whoops, skills lane | asked | works: hills from our height map within 2.6 cm at 40 points | `complex-proving` |
 | U5 | Engine testing site: bunkers and stands to look at; real engine testing comes later | asked | built | design "Engine testing site" |
 
 # Light
@@ -93,7 +93,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
-| A1 | Code brings behaviour, data brings things: asset-only mods add parts, carts and pieces of site that just work | asked | in work | integration "Extending with data", Task 10 |
-| A2 | The whole complex can be switched off and leaves the game as it was | ours | in work | Task 10 |
-| A3 | Saves with craft on the platform or kittens in the rooms load again, also without the mod as far as the game allows | ours | planned | Task 10 |
+| A1 | Code brings behaviour, data brings things: asset-only mods add parts, carts and pieces of site that just work | asked | works for pieces of site: a data-only mod adds a hut (XML, one mesh, one scene file); broken files are skipped by name | `complex-save`, integration "Extending with data" |
+| A2 | The whole complex can be switched off and leaves the game as it was | ours | in work: window switches for drawing, collision, kittens on craft and the editor room | integration "Failure" |
+| A3 | Saves with craft on the platform or kittens in the rooms load again, also without the mod as far as the game allows | ours | works for the platform with its craft and the dish; kittens in rooms are the game's own | `complex-save` |
 | A4 | Mindful of speed: about 1 ms a frame with everything on (RTX 5090), no allocations per frame | asked (numbers: ours) | works for drawing | integration "Drawing" |

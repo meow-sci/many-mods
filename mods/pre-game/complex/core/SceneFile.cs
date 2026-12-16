@@ -28,10 +28,41 @@ public sealed record SceneLight(
 /// <summary>Something to point at: a box or upright cylinder centred on <see cref="Position"/>, <see cref="Size"/> its full extents.</summary>
 public sealed record SceneInteractable(string Id, RayShapeKind Shape, Vector3 Position, Vector3 Size, float Yaw)
 {
+    /// <summary>What it does when used: <c>platform</c>, <c>open-editor</c>, <c>dish</c>, <c>visit</c>, <c>sign</c>, <c>cart</c>; null: nothing yet.</summary>
+    public string? Action { get; init; }
+
+    /// <summary>The menu's title; the id when not given.</summary>
+    public string? Title { get; init; }
+
+    /// <summary>A sign's words, or a line under the menu.</summary>
+    public string? Text { get; init; }
+
+    /// <summary>A moving fixture it rides with (<c>platform</c>), as pieces' <c>moves</c>.</summary>
+    public string? Moves { get; init; }
+
+    /// <summary>For <c>visit</c>: the scene place it sends the kitten to.</summary>
+    public string? Place { get; init; }
+
+    public string Label => Title ?? Id;
+
     public RayShape ToRayShape() => new(Shape, Position, Size, Yaw);
 }
 
 /// <summary>A place a kitten can be put: feet on the floor at <see cref="Position"/>, facing <see cref="Yaw"/>.</summary>
+/// <summary>
+/// An interactable entry without a shape: sets <c>action</c>, <c>title</c>, <c>text</c>, <c>moves</c> and <c>place</c> of the
+/// interactables already on the site whose id is <see cref="Id"/>, or starts with it when it ends in <c>*</c>.
+/// </summary>
+public sealed record SceneAmendment(string Id, string? Action, string? Title, string? Text, string? Moves, string? Place)
+{
+    public bool Matches(string id) => Id.EndsWith('*') ? id.StartsWith(Id[..^1], StringComparison.Ordinal) : id == Id;
+
+    public SceneInteractable ApplyTo(SceneInteractable it) => it with
+    {
+        Action = Action ?? it.Action, Title = Title ?? it.Title, Text = Text ?? it.Text, Moves = Moves ?? it.Moves, Place = Place ?? it.Place,
+    };
+}
+
 public sealed record ScenePlace(string Id, string Title, Vector3 Position, float Yaw);
 
 /// <summary>A collider-only static object at one place, with the sphere that holds all its shapes.</summary>
@@ -57,10 +88,50 @@ public sealed class SceneFile
     public IReadOnlyList<SceneInteractable> Interactables { get; private init; } = [];
     public IReadOnlyList<ScenePlace> Places { get; private init; } = [];
     public IReadOnlyList<SceneCollider> Colliders { get; private init; } = [];
+    public IReadOnlyList<SceneAmendment> Amendments { get; private init; } = [];
 
-    public static SceneFile Load(string json)
+    /// <summary>
+    /// This scene with another file's added (docs/complex/integration.md, "Extending with data"): its pieces, props, lights,
+    /// colliders, interactables and places after ours, and its amendments applied to every interactable. An id the site has
+    /// already is an error of the other file (named <paramref name="file"/>), and nothing of it is taken.
+    /// </summary>
+    public SceneFile Merge(SceneFile other, string file)
     {
-        var root = JsonFields.Root(File, json, out var document);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var it in Interactables) ids.Add(it.Id);
+        for (int i = 0; i < other.Interactables.Count; i++)
+            if (!ids.Add(other.Interactables[i].Id))
+                throw new SiteDataException(file, $"interactables[{i}].id", $"\"{other.Interactables[i].Id}\" is on the site already");
+        var places = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var p in Places) places.Add(p.Id);
+        for (int i = 0; i < other.Places.Count; i++)
+            if (!places.Add(other.Places[i].Id))
+                throw new SiteDataException(file, $"places[{i}].id", $"\"{other.Places[i].Id}\" is on the site already");
+        var interactables = new List<SceneInteractable>(Interactables);
+        interactables.AddRange(other.Interactables);
+        return new SceneFile
+        {
+            Pieces = [.. Pieces, .. other.Pieces],
+            Props = [.. Props, .. other.Props],
+            Lights = [.. Lights, .. other.Lights],
+            Interactables = Amend(interactables, other.Amendments),
+            Places = [.. Places, .. other.Places],
+            Colliders = [.. Colliders, .. other.Colliders],
+            Amendments = [.. Amendments, .. other.Amendments],
+        };
+    }
+
+    private static List<SceneInteractable> Amend(List<SceneInteractable> items, IReadOnlyList<SceneAmendment> amendments)
+    {
+        foreach (var a in amendments)
+            for (int i = 0; i < items.Count; i++)
+                if (a.Matches(items[i].Id)) items[i] = a.ApplyTo(items[i]);
+        return items;
+    }
+
+    public static SceneFile Load(string json, string file = File)
+    {
+        var root = JsonFields.Root(file, json, out var document);
         using (document)
         {
             double schema = root.Number("schema");
@@ -70,8 +141,9 @@ public sealed class SceneFile
                 Pieces = root.Objects("pieces", optional: true).ConvertAll(ReadPiece),
                 Props = root.Objects("props", optional: true).ConvertAll(ReadProps),
                 Lights = root.Objects("lights", optional: true).ConvertAll(ReadLight),
-                Interactables = Unique(root.Objects("interactables", optional: true).ConvertAll(ReadInteractable), i => i.Id, "interactables"),
-                Places = Unique(root.Objects("places", optional: true).ConvertAll(ReadPlace), p => p.Id, "places"),
+                Interactables = Amend(Unique(Shaped(root, true).ConvertAll(ReadInteractable), i => i.Id, "interactables", file), Amends(root)),
+                Amendments = Amends(root),
+                Places = Unique(root.Objects("places", optional: true).ConvertAll(ReadPlace), p => p.Id, "places", file),
                 Colliders = root.Objects("colliders", optional: true).ConvertAll(ReadCollider),
             };
         }
@@ -135,6 +207,13 @@ public sealed class SceneFile
             f.OptionalText("moves"));
     }
 
+    private static List<JsonFields> Shaped(JsonFields root, bool shaped) =>
+        root.Objects("interactables", optional: true).FindAll(f => f.Has("shape") == shaped);
+
+    private static List<SceneAmendment> Amends(JsonFields root) =>
+        Shaped(root, false).ConvertAll(f => new SceneAmendment(f.Text("id"), f.OptionalText("action"), f.OptionalText("title"),
+            f.OptionalText("text"), f.OptionalText("moves"), f.OptionalText("place")));
+
     private static SceneInteractable ReadInteractable(JsonFields f)
     {
         string shapeText = f.Text("shape");
@@ -148,7 +227,11 @@ public sealed class SceneFile
         if (!(size.X > 0 && size.Y > 0 && size.Z > 0)) throw f.Bad("size", "every extent must be above 0");
         if (shape == RayShapeKind.Cylinder && Math.Abs(size.X - size.Y) > 0.001f)
             throw f.Bad("size", "a cylinder's size is [diameter, diameter, height]");
-        return new SceneInteractable(f.Text("id"), shape, f.Vector("pos"), size, Yaw(f));
+        return new SceneInteractable(f.Text("id"), shape, f.Vector("pos"), size, Yaw(f))
+        {
+            Action = f.OptionalText("action"), Title = f.OptionalText("title"), Text = f.OptionalText("text"),
+            Moves = f.OptionalText("moves"), Place = f.OptionalText("place"),
+        };
     }
 
     private static ScenePlace ReadPlace(JsonFields f) => new(f.Text("id"), f.Text("title"), f.Vector("pos"), Yaw(f));
@@ -181,12 +264,12 @@ public sealed class SceneFile
         return moves == null ? (null, Vector3.Zero) : (moves, f.Vector("pivot"));
     }
 
-    private static List<T> Unique<T>(List<T> items, Func<T, string> id, string list)
+    private static List<T> Unique<T>(List<T> items, Func<T, string> id, string list, string file)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < items.Count; i++)
             if (!seen.Add(id(items[i])))
-                throw new SiteDataException(File, $"{list}[{i}].id", $"\"{id(items[i])}\" is used twice");
+                throw new SiteDataException(file, $"{list}[{i}].id", $"\"{id(items[i])}\" is used twice");
         return items;
     }
 }

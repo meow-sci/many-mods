@@ -5,7 +5,13 @@
 // Bridge commands: src/AgentCommands.cs. Test designs: tests/game/vehicles (tests/game/make-part-vehicles.py).
 {
   "mods": [
-    { "id": "pre-game", "solution": "PreGame.slnx" }
+    { "id": "pre-game", "solution": "PreGame.slnx" },
+    // Data-only fixtures of the launch complex (docs/game-tests.md, complex-save): a hut added by XML, one mesh and one
+    // scene file, and a mod whose two scene files are broken or clash and must be skipped by name.
+    { "id": "complex-testmod", "stage": "tests/game/mods/complex-testmod",
+      "build": ["python", "mods/pre-game/tests/game/mods/complex-testmod/make_hut.py"] },
+    { "id": "complex-testmod-broken", "stage": "tests/game/mods/complex-testmod-broken",
+      "build": ["python", "-c", "pass"] }
   ],
   "vehicles": ["tests/game/vehicles"]
 }

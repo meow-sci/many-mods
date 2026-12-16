@@ -55,7 +55,7 @@ internal static class ComplexPanels
         if (system.PlatformProblem != null) ConsoleUi.Warning(system.PlatformProblem);
         int pressed = ConsoleUi.ActionRow("Roll", "", "complex-roll", RollButtons);
         if (pressed >= 0) Roll(system, pressed);
-        if (PlatformCarrier.Message is { } said) ConsoleUi.Hint(said);
+        if (PlatformCarrier.FreshMessage(system) is { } said) ConsoleUi.Hint(said);
     }
 
     public static void Editor(LaunchComplexSystem system)

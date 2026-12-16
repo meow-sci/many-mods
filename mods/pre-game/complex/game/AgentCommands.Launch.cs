@@ -93,7 +93,8 @@ internal static class LaunchAgentCommands
         Summary = "The right click menus and hints: locate gives an interactable's centre on the screen (window pixels) for ui.pointer; "
             + "open opens its menu as a right click on it does; close closes it. Returns the open menu, what the last right click picked, "
             + "the kitten's hint and its interactable.",
-        Params = ["locate:string - an interactable id", "open:string - an interactable id", "close:boolean"])]
+        Params = ["locate:string - an interactable id", "open:string - an interactable id", "close:boolean",
+            "pick:string - an interactable id: what a right click at its centre would pick now (picked)"])]
     internal static string Menu(string parameters)
     {
         var p = Parse(parameters);
@@ -112,11 +113,19 @@ internal static class LaunchAgentCommands
             SiteMenus.Open(id, at);
         }
         if (Flag(p, "close") == true) SiteMenus.Close();
+        string? picked = null;
+        if (p.TryGetProperty("pick", out var pick))
+        {
+            var at = SiteMenus.ScreenOf(system, site, pick.GetString() ?? "") ?? throw new ArgumentException("no such interactable");
+            picked = SiteMenus.Pick(system, site, at) ?? (SiteMenus.LastBlockedAt != null ? "hidden by a wall" : "nothing");
+        }
         return new JsonObject
         {
             ["screen"] = screen,
+            ["picked"] = picked,
             ["open"] = SiteMenus.OpenId,
             ["lastPick"] = SiteMenus.LastPick,
+            ["blockedAt"] = SiteMenus.LastBlockedAt,
             ["hint"] = SiteMenus.Hint,
             ["hintId"] = SiteMenus.HintId,
         }.ToJsonString();

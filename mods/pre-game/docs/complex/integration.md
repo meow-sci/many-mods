@@ -97,9 +97,14 @@ Schema 1, site frame (metres, x east, y north, z up), yaw in degrees counter-clo
 | `pieces` | `object` (static object id), `zone` (any name; the pieces of a zone are culled together first), `pos` [x, y, z], `yaw`, `sphere` (a radius around `pos`, or [x, y, z, radius]), `distance` (drawn while the camera is no farther from the sphere's surface: 900 for interiors), `shadow` (true or false, default false); moving pieces add `moves` (`platform`, `dish-turret`, `dish-bowl`, `centrifuge`, ...) and `pivot` [x, y, z], and are culled by their current sphere |
 | `props` | `object`, `zone`, `distance` (120, or 45 for small things), `sphere` (radius at scale 1, default 1), `places`: x, y, z, yaw, scale for each place, flat |
 | `lights` | `kind` (`point` or `spot`), `pos`, `range`, `color` [r, g, b] linear, `intensity`, `when` (`always`: screens and signs; `night`: outdoor, faded by the sun's height; `indoor`: day and night, dimmer by day); a spot adds `dir` [x, y, z] and `outer`, `inner`: full cone angles in degrees as Blender's spot size (`inner` defaults to `outer`) |
-| `interactables` | `id` (unique), `shape` (`box` or `cylinder`), `pos` (the shape's centre), `size` (full extents: a box's [x, y, z], a cylinder's [diameter, diameter, height]), `yaw` |
+| `interactables` | `id` (unique), `shape` (`box` or `cylinder`), `pos` (the shape's centre), `size` (full extents: a box's [x, y, z], a cylinder's [diameter, diameter, height]), `yaw`; what it does: `action` (`platform`, `open-editor`, `dish`, `visit`, `sign`, `cart`; anything else shows its text), `title` (the menu's heading, default the id), `text` (a line in the menu), `moves` (`platform`: its box rides the platform), `place` (a place id, for `visit`). An entry **without `shape`** is an amendment: it sets the fields it gives on every interactable loaded before it whose id matches (`cart-*` matches by prefix) |
 | `places` | `id` (unique), `title`, `pos` (feet on the floor), `yaw` (the way the kitten faces) |
 | `colliders` | `object` (collider-only static object), `zone`, `pos`, `yaw`, `sphere` (holding all its shapes); `moves` and `pivot` as for pieces |
+
+Loading order: `Content/scene.json` (the art export's), then `Content/scene-actions.json` (ours, hand-written: the actions, titles and texts
+of the export's interactables, as amendments, so the export never has to know them), then `ComplexScenes/*.json` of every enabled mod in
+the manifest's order, files by name. A later file adds to the lists; an interactable or place id that is already taken refuses the whole
+file (`SceneFile.Merge`).
 
 # Drawing
 
@@ -228,8 +233,14 @@ Not for rover parts (editor tag `Rovers`, or an id listed in any `RoverParts/*.j
 
 # Proving grounds
 
-A second decal, order after the flat one, additive, with our height map (`assets/Textures/Complex_ProvingHeight`, made by `art/complex/proving_terrain.py`) and the sandy biome if a decal can choose it.
-The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Check in the game: terrain mesh, physics and rover ground agree within 5 cm near the camera.
+As built (Task 8c): a second decal in `assets/PreGameComplexSite.xml`, `PreGameComplex_ProvingGrounds`: order 10000 (after the flat
+one), additive, amplitude 12 m, radius 140 m, at the proving grounds' centre, with our height map (`Textures/Complex_ProvingHeight.png`,
+category `TerrainHeight`, made by `art/complex/proving_terrain.py`). The PNG is 16-bit grey and **needs its `.toml` manifest**
+(`format = 70`, R16UNorm, staged by `PreGame.csproj`): without it the game loads it as RGBA16, which its CPU height sampling cannot read,
+and the game crashes at the first height asked for there. No sandy biome: a decal has no biome of its own (a colour mask was not tried).
+The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Checked with
+`complex.heights` (game height above the flat ground, `SiteFrame.TerrainHeight` - origin height - the flat ground's z) at 40 points:
+20 obstacles and the joints of every track (scenario `complex-proving`).
 The rovers read heights through `GetTerrainHeightFromDirCcf` on a 0.5 m grid, so waves are at least 3 m long and every sharp edge is a box or hull; at most 24 obstacles near one rover. Compare with `rover.probe` once both branches meet.
 If the terrain's own mesh is too coarse for the 0.3 m whoops, those become static hulls.
 
@@ -331,15 +342,35 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   A postfix on `VehicleEditor.Dispose` (every way out ends there) gives control and both cameras back to that kitten if it still lives, and
   remembers the launched craft for the window's Switch button. Only sessions we opened are touched.
 * Both locations are offered only on Earth, by the game's own lists.
-* Not yet (Task 8b): the editor's own room is still the game's; the craft is not drawn behind the VAB's glass while the editor is open.
+* **The VAB round the editor** (Task 8b, `Editor/VabRoom.cs`): for a new craft's editor opened from our window or design station, for our
+  locations, and (option *VAB at every site*, on by default) for every other location too. `VehicleEditor.Build` postfix: the editing
+  space (which the game puts 10 solar radii from the sun with no planet) is turned round the sun so that the sun stands where it stands at
+  the site now. `SiteRenderer` then draws the whole site in a *virtual frame* whose deck is the craft's lowest point (asmb +X up, +Y east,
+  +Z north, so a launch stands the same), with the platform at the VAB; the site's lights and shadows come with it.
+  `VehicleEditor.UpdateRenderData` prefix: draws only the held part's ghost (`UpdateGhostRenderData`, private) and skips the game's box
+  (`BoxInterior`) and its six lamps. `OnFrame` postfix: keeps the orbit camera inside the hall (`OrbitView.DistancePower` and
+  `CameraOffset`, metres here). Part picking is the game's own; our building has no colliders in the editor and is never picked. Off
+  (option *VAB in the editor*, a failed patch, three failed frames, or a site that does not load), the game's room comes back at once.
+  Without a planet the static shader's sun-through-air and terrain-shadow terms turned every piece black; our shader variant counts
+  both as clear when the planet radius is under 1 km (`StaticShader.WithoutPlanet`), which only the editor has. Not yet right: by
+  day the hall shows behind a grey veil, by night it stays dark (the room lights do not reach static objects in the editor), the stock
+  static shader (option off) is still black, and there is no ground outside the doors.
+* **Vertical / Horizontal** (`Editor/BuildDirection.cs`): a chip on the second row of the editor's own camera toolbar (`##CameraToolbar`,
+  begun again after the game's, beside CENTER OF MASS). Horizontal: `SpawnPart` postfix turns the first part's tree (`PartTree.SetRootPose`)
+  and each new held part (`GrabbedUserRotation`) to lie along north, except rover parts (editor tag `Rovers` or `RoverParts/*.json`), which
+  are already built lying down; snapping and symmetry are the game's own (a tank snapped to a lying tank's end may take the
+  connector's own turn). The choice is kept for the session and in the save (`options.buildHorizontal`), not per design: the editor
+  gives every new craft the same id (`NewRocket_1`). A launch takes the craft as built, so a horizontal craft stands on its side, wheels down.
 
 # Pointing and menus
 
 Right click without a drag (6 pixels), not over a window and not on something the game picks (`CursorTarget.Current` other than a
 celestial): `Camera.ScreenToEgoRay` from the pointer, into the site frame, against scene.json's `interactables` (`SiteRay.Nearest`;
-the platform's box rides the platform), within 400 m. Not yet stopped by the buildings' collider shapes (they are convex hulls in the
-physics, not boxes in the core). A hit opens a small console-style menu at the pointer (`Ui/SiteMenus.cs`): platform and rail console roll
-it, the design station opens the editor, the dish has its sliders, carts and test stands say what is to come. A kitten within 3 m of one
+the platform's box rides the platform), within 400 m. Then the same ray through the physics (`SitePhysicsPatches.NearestOurs`, our
+static colliders in every simulation of the site's body): one of ours closer than the shape (less 5 cm) hides it (`complex.where`
+`lastPick` "hidden by a wall", `blockedAt`). Only where a simulation runs (near a craft or kitten); elsewhere nothing hides. A hit opens a
+small console-style menu at the pointer (`Ui/SiteMenus.cs`) by the interactable's `action`: `platform` rolls it, `open-editor` opens the
+editor, `dish` has its sliders, `visit` has a Go button to its `place`, `sign` and the rest show their `text`. A kitten within 3 m of one
 sees a one-line hint at the bottom of the screen; F opens the same menu (the game's `Board` binding near seats is for Task 11).
 
 **Visiting** (`Launch/KittenVisits.cs`): the window's Visit list puts one kitten at each place of `scene.json`, upright, facing the place's
@@ -348,7 +379,7 @@ at the site; only when there is none does a free roster kitten (not aboard, not 
 the game's EVA door makes one. A later visit moves it (`Vehicle.Teleport`), never makes a second; a kitten flying elsewhere is never taken.
 No free kitten: one line saying so.
 
-Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform (state, roll to pad or VAB, stop, the vehicle editor, switch to the launched craft), Dish (azimuth and zenith sliders, Stow, Track), Options (solid, kittens on craft). Mods menu entry.
+Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform (state, roll to pad or VAB, stop, the vehicle editor, switch to the launched craft), Dish (azimuth and zenith sliders, Stow, Track), Options (solid, kittens on craft, VAB in the editor, VAB at every site; lines for a failed editor, save or extension). Mods menu entry.
 
 # Dish
 
@@ -374,8 +405,14 @@ events when one arrives, is put on and lifts off. Missions need no more.
 
 # Saving
 
-Section `launchComplex` of `pre-game.json`, `"schema": 1`: platform distance and target, craft id, dish angles, options, carts away from their bays. Loading with a craft on the platform
-sets the platform first.
+As built (`complex/core/ComplexSave.cs`, `complex/game/ComplexSaves.cs`): section `launchComplex` of `pre-game.json` beside the save,
+`"schema": 1`: `platform` (`distance`, `target`, `state`, `craft`: the held vehicle's id), `dish` (angles, target angles, `tracking`),
+`options` (the window's switches by name, and `buildHorizontal`). Other sections of the file (rovers) are kept; a
+section of a newer schema is neither read nor overwritten (a log line). Hooks as The Dish: postfixes on `UncompressedSave.Write` (writes),
+`Universe.CreateSystem(string)` and `Universe.DeserializeSave` (a new world: platform in the VAB, dish stowed) and
+`UncompressedSave.ApplyLoaded` (reads). Loading puts the platform at its distance first (`PlatformCarrier.Place`), where the saved craft
+stands on it, and rolls on if it was rolling. A save without the section loads as a new game. `complex.saved` shows what the last save
+or load did. Not yet: carts away from their bays (Task 11).
 
 # Extending with data
 
@@ -392,6 +429,11 @@ A hard rule of the mod: our code brings **behaviour**, data brings **things**. O
 
 The platform, the dish and the buildings are fixtures of the site, not parts: they have no mass, crew or staging, and the game has no part module for them. A broken or missing extension file is logged with its mod and file name and skipped; the site still loads.
 
+Proven by two data-only fixtures in `tests/game/mods/` (deployed by the harness after pre-game): `complex-testmod` (a hut: `TestHut.xml`
+with a static object and a collider object, `Meshes/TestHut.glb` from `make_hut.py`, `ComplexScenes/hut.json` with the piece, its
+colliders, a lamp, a sign and a door that visits a place inside) and `complex-testmod-broken` (one file with a bad position, one taking the
+`platform` id: both skipped by name, the hut and the site still load).
+
 # Failure
 
 | What fails | What happens |
@@ -403,3 +445,9 @@ The platform, the dish and the buildings are fixtures of the site, not parts: th
 | platform patch (`Vehicle.PrepareWorker`) | the platform does not roll (a line in the window); it still stands and is put at a launch's landmark |
 | a step of the platform throws | counted (`complex.platform` `failures`), the craft let go for that step, the game carries on |
 | launch location or editor patches | launching at our landmarks works as the game's own, without the question, the platform's move or the kitten's return; a line in the window |
+| editor room patches, or three failed editor frames | the game's own room and lamps; a line in the window |
+| build direction patches | no Vertical / Horizontal chip; parts as the game places them |
+| save hooks | the complex starts as new on every load; a line in the window |
+| a save's section unreadable | logged, the complex starts as new; the save itself loads |
+| proving height map without its manifest | the game crashes at the first height asked for there (see Proving grounds); the build always stages it |
+| an extension scene file | skipped by name (window and log), the rest loads |

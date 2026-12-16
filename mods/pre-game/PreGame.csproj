@@ -44,5 +44,6 @@
     <!-- The launch complex's sizes, and its scene once the art export has written one (the system idles without it). -->
     <ModContent Include="complex/game/Content/layout.json" ModPath="Content/layout.json" />
     <ModContent Include="complex/game/Content/scene.json" ModPath="Content/scene.json" Condition="Exists('complex/game/Content/scene.json')" />
+    <ModContent Include="complex/game/Content/scene-actions.json" ModPath="Content/scene-actions.json" />
   </ItemGroup>
 </Project>

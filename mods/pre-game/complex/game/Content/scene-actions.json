@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "about": "What the site's interactables do (docs/complex/integration.md, \"Extending with data\"). Read right after scene.json in the same schema: an interactable without a shape amends those with its id, or every id that starts with it when it ends in *. Moves to scene.json once the art export writes these fields itself.",
+  "interactables": [
+    {"id": "platform", "action": "platform", "title": "Launch platform", "moves": "platform"},
+    {"id": "rail-console", "action": "platform", "title": "Launch platform"},
+    {"id": "design-station", "action": "open-editor", "title": "Design station: vehicle editor"},
+    {"id": "dish", "action": "dish", "title": "Ground station dish"},
+    {"id": "cart-*", "action": "cart", "title": "Golf cart", "text": "Golf carts come with the rovers system; this one is a model for now."},
+    {"id": "engine-stand-*", "action": "sign", "title": "Engine test stand", "text": "Engine tests come later; the stand is here to look at."}
+  ]
+}

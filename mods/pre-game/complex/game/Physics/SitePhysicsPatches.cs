@@ -166,6 +166,31 @@ internal static class SitePhysicsPatches
         return list;
     }
 
+    /// <summary>
+    /// Main thread: metres along a ray (Ccf) to the nearest of our colliders within <paramref name="length"/>, through every
+    /// simulation of the site's body; null when none is hit or no simulation runs. Right clicks use it so a wall hides what is behind it.
+    /// </summary>
+    public static float? NearestOurs(double3 fromCcf, double3 dirCcf, float length)
+    {
+        if (!(length > 0)) return null;
+        float? best = null;
+        foreach (var pair in Sims)
+        {
+            var sim = pair.Key;
+            double3 origin = default;
+            bool any = false;
+            foreach (var state in sim.HandleToState.Values) { origin = state.Origin.PositionBub; any = true; break; }
+            if (!any) continue;
+            var hits = new RayHits { Hits = new() };
+            var from = fromCcf - origin;
+            sim.Simulation.RayCast(new System.Numerics.Vector3((float)from.X, (float)from.Y, (float)from.Z),
+                new System.Numerics.Vector3((float)dirCcf.X, (float)dirCcf.Y, (float)dirCcf.Z), length, sim.BufferPool, ref hits);
+            foreach (var h in hits.Hits)
+                if (h.C.Mobility == CollidableMobility.Static && Owns(sim, h.C.StaticHandle) && (best == null || h.T < best)) best = h.T;
+        }
+        return best;
+    }
+
     /// <summary>For tests: each simulation's bubble origin, bodies and our statics' poses in the bubble.</summary>
     public static System.Text.Json.Nodes.JsonArray Debug()
     {

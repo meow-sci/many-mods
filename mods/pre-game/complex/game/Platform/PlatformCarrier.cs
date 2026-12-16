@@ -82,7 +82,21 @@ internal static class PlatformCarrier
     public static int Riders { get; private set; }
 
     /// <summary>The last thing the platform said to the player: why it stopped, refused or arrived.</summary>
-    public static string? Message { get; private set; }
+    public static string? Message
+    {
+        get => _message;
+        private set { _message = value; _messageAt = Environment.TickCount64; }
+    }
+
+    private static string? _message;
+    private static long _messageAt;
+
+    /// <summary>
+    /// What the window shows under the platform: the last line while it rolls, otherwise only for 15 s after it was said, so an
+    /// old "At the pad" does not stay once the craft has gone or a launch has moved the platform.
+    /// </summary>
+    public static string? FreshMessage(LaunchComplexSystem system) =>
+        _message != null && (system.Run?.State == RunState.Rolling || Environment.TickCount64 - _messageAt < 15000) ? _message : null;
 
     /// <summary>Steps on which the held craft was found off rails before it was written again (engines, a collision).</summary>
     public static int OffRails { get; private set; }
@@ -114,7 +128,7 @@ internal static class PlatformCarrier
     /// Sends the platform to rail distance <paramref name="target"/> with whatever craft stands on it; false and one line
     /// for the player when it may not go (engines, the craft too big for the door, something on the rail). Main thread.
     /// </summary>
-    public static bool TryGo(LaunchComplexSystem system, double target, out string? obstacle)
+    public static bool TryGo(LaunchComplexSystem system, double target, out string? obstacle, Vehicle? known = null)
     {
         obstacle = null;
         if (!Installed) { obstacle = "The platform cannot move: its patch failed."; return false; }
@@ -124,7 +138,8 @@ internal static class PlatformCarrier
         if (run.State == RunState.Rolling && run.Target == target) return true;
         if (run.State != RunState.Rolling && run.Distance == target) { obstacle = target == 0 ? "The platform is in the VAB." : "The platform is at the pad."; return false; }
 
-        var craft = run.State == RunState.Rolling ? Craft : FindCraft(site, layout, moving, run.Distance);
+        // known: the craft a loaded save had on it, found by id (just after a load its position may not be read yet).
+        var craft = known ?? (run.State == RunState.Rolling ? Craft : FindCraft(site, layout, moving, run.Distance));
         if (craft != null && craft.ComputeLiveThrust() > 0)
         {
             obstacle = $"{craft.Id} has engines running: the platform does not move.";
@@ -169,6 +184,7 @@ internal static class PlatformCarrier
         _capturePending = false;
         _held = false;
         _craft = null;
+        _message = null;
         run.Place(distance);
     }
 

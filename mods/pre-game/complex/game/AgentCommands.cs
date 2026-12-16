@@ -197,6 +197,10 @@ internal static class AgentCommands
         return false;
     }
 
+    /// <summary>The proving grounds' height decal in the site frame (centre of layout.json's proving, decal radius 140 m).</summary>
+    private static readonly (double X, double Y) ProvingCentre = (-300, -345);
+    private const double ProvingRadius = 140;
+
     [AgentCommand("complex.ground",
         Summary = "Measures the flattened ground in the site frame: terrain z every step metres over the decal's flat core (radius x (1 - "
             + "smooth) around flatten.centre), against the layout's terrainZ; the worst point; and how far the layout reaches "
@@ -213,11 +217,14 @@ internal static class AgentCommands
         var flatten = layout.Flatten;
         double flat = flatten.FlatRadius, cx = flatten.Centre.X, cy = flatten.Centre.Y;
         double worst = -1, worstX = 0, worstY = 0, low = double.MaxValue, high = double.MinValue, sum = 0;
-        int count = 0;
+        int count = 0, proving = 0;
         for (double y = -flat; y <= flat; y += step)
         for (double x = -flat; x <= flat; x += step)
         {
             if (x * x + y * y > flat * flat) continue;
+            // The proving grounds' hills are meant (their decal, assets/PreGameComplexSite.xml; complex.heights checks them).
+            double px = cx + x - ProvingCentre.X, py = cy + y - ProvingCentre.Y;
+            if (px * px + py * py < ProvingRadius * ProvingRadius) { proving++; continue; }
             double z = TerrainZ(site, cx + x, cy + y);
             low = Math.Min(low, z);
             high = Math.Max(high, z);
@@ -262,6 +269,7 @@ internal static class AgentCommands
             ["high"] = Math.Round(high, 4),
             ["mean"] = Math.Round(sum / count, 4),
             ["worst"] = Math.Round(worst, 4),
+            ["provingSkipped"] = proving,
             ["worstAt"] = new JsonArray(Math.Round(worstX, 1), Math.Round(worstY, 1)),
             ["terrainUnderPad"] = Math.Round(TerrainZ(site, 0, 0), 4),
             ["terrainUnderVab"] = Math.Round(TerrainZ(site, layout.Vab.Centre.X, layout.Vab.Centre.Y), 4),

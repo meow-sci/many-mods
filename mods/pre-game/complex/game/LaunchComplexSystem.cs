@@ -69,6 +69,8 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     internal string? EditorProblem { get; private set; }
 
+    internal string? SaveProblem { get; private set; }
+
     /// <summary>The site's models and places; null without scene.json, and then nothing is drawn.</summary>
     internal SceneFile? Scene { get; private set; }
 
@@ -322,6 +324,15 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
         try
         {
+            ComplexSaves.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            SaveProblem = "the launch complex is not saved with the game: " + ex.Message;
+            log("launch-complex: " + SaveProblem);
+        }
+        try
+        {
             Editor.BuildDirection.Install(_harmony!);
         }
         catch (Exception ex)
@@ -333,6 +344,45 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     /// <summary>The platform at the pad (rail distance at its end).</summary>
     internal bool PlatformAtPad => Run != null && Rail != null && Run.Distance >= Rail.Length;
+
+    /// <summary>What other mods' ComplexScenes/*.json added or why one was skipped, one line each (window, harness).</summary>
+    internal System.Collections.Generic.List<string> Extensions { get; } = [];
+
+    /// <summary>
+    /// ComplexScenes/*.json of every enabled mod, in load order, added to the site in our schema (docs/complex/integration.md,
+    /// "Extending with data"). A broken or clashing file is logged with its mod and name and skipped; the site loads anyway.
+    /// </summary>
+    private SceneFile MergeExtensions(SceneFile scene)
+    {
+        Extensions.Clear();
+        foreach (var (mod, folder) in ModFolders.Enabled())
+        {
+            string dir = Path.Combine(folder, "ComplexScenes");
+            if (!Directory.Exists(dir)) continue;
+            string[] files = Directory.GetFiles(dir, "*.json");
+            Array.Sort(files, StringComparer.Ordinal);
+            foreach (string file in files)
+            {
+                string name = $"{mod}/ComplexScenes/{Path.GetFileName(file)}";
+                try
+                {
+                    var extra = SceneFile.Load(File.ReadAllText(file), name);
+                    scene = scene.Merge(extra, name);
+                    string line = $"{name}: {extra.Pieces.Count} pieces, {extra.Props.Count} props, {extra.Lights.Count} lights, "
+                        + $"{extra.Colliders.Count} colliders, {extra.Interactables.Count} interactables, {extra.Places.Count} places";
+                    Extensions.Add(line);
+                    log("launch-complex: added " + line);
+                }
+                catch (Exception ex)
+                {
+                    string line = $"{name} skipped: {ex.Message}";
+                    Extensions.Add(line);
+                    log("launch-complex: " + line);
+                }
+            }
+        }
+        return scene;
+    }
 
     private void LoadScene()
     {
@@ -346,7 +396,10 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
         try
         {
-            Scene = SceneFile.Load(File.ReadAllText(path));
+            var scene = SceneFile.Load(File.ReadAllText(path));
+            string actions = Path.Combine(ContentFolder, "scene-actions.json");
+            if (File.Exists(actions)) scene = scene.Merge(SceneFile.Load(File.ReadAllText(actions), "scene-actions.json"), "scene-actions.json");
+            Scene = MergeExtensions(scene);
             Culler = new ZoneCuller(Scene);
             SceneProblem = null;
         }

@@ -1,0 +1,29 @@
+<Assets>
+  <!-- A hut for pre-game's launch complex, added by data alone (docs/complex/integration.md, "Extending with data"):
+       this XML, Meshes/TestHut.glb (make_hut.py) and ComplexScenes/hut.json. Asset frame +X up, +Y east, +Z north.
+       The material is the launch complex's own. -->
+  <MeshAtlas Id="TestHut_Atlas" Path="Meshes/TestHut.glb" />
+  <StaticObject Id="TestHut_Hut">
+    <PartModels>
+      <PartModel Key="TestHut_Hut_Model">
+        <Mesh Ref="TestHut_Hut" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="TestHut_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <Box Key="Floor"><LocationAsmb X="0.1" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.2" /><LengthY M="8" /><LengthZ M="8" /></Box>
+          <Box Key="West"><LocationAsmb X="1.7" Y="-3.9" Z="0" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="3" /><LengthY M="0.2" /><LengthZ M="8" /></Box>
+          <Box Key="East"><LocationAsmb X="1.7" Y="3.9" Z="0" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="3" /><LengthY M="0.2" /><LengthZ M="8" /></Box>
+          <Box Key="North"><LocationAsmb X="1.7" Y="0" Z="3.9" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="3" /><LengthY M="8" /><LengthZ M="0.2" /></Box>
+          <Box Key="SouthLeft"><LocationAsmb X="1.7" Y="-2.3" Z="-3.9" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="3" /><LengthY M="3.4" /><LengthZ M="0.2" /></Box>
+          <Box Key="SouthRight"><LocationAsmb X="1.7" Y="2.3" Z="-3.9" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="3" /><LengthY M="3.4" /><LengthZ M="0.2" /></Box>
+          <Box Key="Roof"><LocationAsmb X="3.3" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="0.2" /><LengthY M="8.4" /><LengthZ M="8.4" /></Box>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+</Assets>

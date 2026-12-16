@@ -134,5 +134,8 @@ internal static class ComplexWindow
             "The VAB also when the editor is opened for the game's own launch sites.");
         if (system.EditorProblem != null) ConsoleUi.Warning(system.EditorProblem);
         if (Editor.VabRoom.Problem != null) ConsoleUi.Warning(Editor.VabRoom.Problem);
+        if (system.SaveProblem != null) ConsoleUi.Warning(system.SaveProblem);
+        foreach (string line in system.Extensions)
+            if (line.Contains(" skipped: ", StringComparison.Ordinal)) ConsoleUi.Warning(line);
     }
 }

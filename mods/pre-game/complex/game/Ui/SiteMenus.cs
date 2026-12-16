@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
@@ -29,6 +30,8 @@ internal static class SiteMenus
 
     private static RayShape[] _shapes = [];
     private static string[] _ids = [];
+    private static SceneInteractable[] _items = [];
+    private static readonly string[] GoButton = ["Go"];
     private static string? _open;
     private static float2 _openAt, _pressAt;
     private static bool _placeMenu;
@@ -65,7 +68,8 @@ internal static class SiteMenus
         {
             _shapes = new RayShape[list.Count];
             _ids = new string[list.Count];
-            for (int i = 0; i < list.Count; i++) _ids[i] = list[i].Id;
+            _items = new SceneInteractable[list.Count];
+            for (int i = 0; i < list.Count; i++) { _ids[i] = list[i].Id; _items[i] = list[i]; }
         }
         double distance = system.Run == null ? 0 : Platform.PlatformCarrier.DrawnDistance(system, site);
         for (int i = 0; i < list.Count; i++)
@@ -73,7 +77,7 @@ internal static class SiteMenus
             var it = list[i];
             var centre = it.Position;
             float yaw = it.Yaw;
-            if (it.Id == "platform" && system.Moving is { } moving)
+            if (it.Moves == "platform" && system.Moving is { } moving)
             {
                 moving.Platform(distance, it.Position, it.Yaw, it.Position, out double x, out double y, out double z, out double turned);
                 centre = new Vector3((float)x, (float)y, (float)z);
@@ -86,6 +90,15 @@ internal static class SiteMenus
 
     public static string IdOf(int index) => _ids[index];
 
+    /// <summary>Metres to the site collider that hid the last picked interactable, or null.</summary>
+    public static float? LastBlockedAt { get; private set; }
+
+    private static SceneInteractable? Item(string id)
+    {
+        for (int i = 0; i < _ids.Length; i++) if (_ids[i] == id) return _items[i];
+        return null;
+    }
+
     /// <summary>What a right click at <paramref name="pointer"/> (window pixels) picks: the interactable's id, or null.</summary>
     public static string? Pick(LaunchComplexSystem system, SiteFrame site, float2 pointer)
     {
@@ -95,8 +108,16 @@ internal static class SiteMenus
         double3 dir = site.DirectionFromCcf(ray.Direction.Transform(site.Body.GetCce2Ccf()));
         var shapes = Shapes(system, site);
         int hit = SiteRay.Nearest(shapes, [], new Vector3((float)origin.X, (float)origin.Y, (float)origin.Z),
-            Vector3.Normalize(new Vector3((float)dir.X, (float)dir.Y, (float)dir.Z)), Reach, out _);
-        return hit < 0 ? null : _ids[hit];
+            Vector3.Normalize(new Vector3((float)dir.X, (float)dir.Y, (float)dir.Z)), Reach, out float distance);
+        LastBlockedAt = null;
+        if (hit < 0) return null;
+        // A wall, floor or roof of the site's colliders in front of it hides it (only where a simulation runs: near a craft or kitten).
+        if (Physics.SitePhysicsPatches.NearestOurs(site.ToCcf(origin), site.DirectionToCcf(dir).Normalized(), distance - 0.05f) is float wall)
+        {
+            LastBlockedAt = wall;
+            return null;
+        }
+        return _ids[hit];
     }
 
     /// <summary>Where an interactable's centre is on the screen (window pixels), for tests that point at it.</summary>
@@ -136,7 +157,7 @@ internal static class SiteMenus
                 LastPick = id;
                 Open(id, at);
             }
-            else LastPick = "nothing";
+            else LastPick = LastBlockedAt != null ? "hidden by a wall" : "nothing";
         }
         DrawHint(system, site, io);
         DrawMenu(system);
@@ -189,15 +210,8 @@ internal static class SiteMenus
         return Math.Sqrt(ox * ox + oy * oy + oz * oz);
     }
 
-    public static string Title(string id) => id switch
-    {
-        "platform" or "rail-console" => "Launch platform",
-        "design-station" => "Design station: vehicle editor",
-        "dish" => "Ground station dish",
-        _ when id.StartsWith("cart-", StringComparison.Ordinal) => "Golf cart",
-        _ when id.StartsWith("engine-stand", StringComparison.Ordinal) => "Engine test stand",
-        _ => id,
-    };
+    /// <summary>The menu's title: the scene file's <c>title</c>, else the id.</summary>
+    public static string Title(string id) => Item(id)?.Label ?? id;
 
     private static void DrawMenu(LaunchComplexSystem system)
     {
@@ -222,23 +236,32 @@ internal static class SiteMenus
             ConsoleStyle.PushWidgetStyle();
             try
             {
-                switch (id)
+                // What it does comes from its action in the scene file, never from its id.
+                var item = Item(id);
+                switch (item?.Action)
                 {
-                    case "platform" or "rail-console":
+                    case "platform":
                         ComplexPanels.Platform(system);
                         break;
-                    case "design-station":
+                    case "open-editor":
                         ComplexPanels.Editor(system);
                         break;
                     case "dish":
                         ComplexPanels.Dish(system);
                         break;
+                    case "visit" when item.Place is { } place:
+                        if (ConsoleUi.ActionRow(system.Scene?.Places is { } places && places.FirstOrDefault(p => p.Id == place) is { } to ? to.Title : place,
+                                "", "menu-visit-" + id, GoButton) == 0)
+                        {
+                            try { ComplexWindow.Visit(system, place); }
+                            catch (Exception) { /* the window's message says why */ }
+                        }
+                        break;
                     default:
-                        ConsoleUi.Hint(id.StartsWith("cart-", StringComparison.Ordinal)
-                            ? "Golf carts come with the rovers system; this one is a model for now."
-                            : "Nothing to do here yet.");
+                        ConsoleUi.Hint(item?.Text ?? "Nothing to do here yet.");
                         break;
                 }
+                if (item?.Text != null && item.Action is "platform" or "open-editor" or "dish" or "visit") ConsoleUi.Hint(item.Text);
                 Fit.MeasureBody();
             }
             finally

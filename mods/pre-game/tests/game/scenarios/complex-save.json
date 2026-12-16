@@ -1,0 +1,346 @@
+{
+ "name": "complex-save",
+ "description": "Saving and data (docs/complex/integration.md, \"Saving\", \"Extending with data\", \"Pointing and menus\"): the fixtures complex-testmod and complex-testmod-broken are merged and skipped by name; the hut's sign opens its menu by action and is hidden by the hut's wall from inside; a game saved with the Rocket rolling out on the platform and the dish aimed loads with the platform at its distance, the rocket held, still rolling, the dish where it was, and arrives at the pad. About 4 minutes.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": true
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "complex.saved",
+   "save": "s0"
+  },
+  {
+   "log": "extensions: ${s0.extensions}; hooks ${s0.installed}, problem ${s0.problem}"
+  },
+  {
+   "expect": {
+    "path": "s0.installed",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "s0.added",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "s0.skipped",
+    "equals": 2
+   }
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "place": "testmod-hut"
+   },
+   "save": "v"
+  },
+  {
+   "sleep": 4
+  },
+  {
+   "call": "complex.where",
+   "save": "k"
+  },
+  {
+   "log": "kitten in the hut: ${k.pos}, feet ${k.feet}, ${k.mode}"
+  },
+  {
+   "expect": {
+    "path": "k.feet",
+    "min": -0.2,
+    "max": 0.4
+   }
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "pos": [
+     -128.2,
+     -257,
+     1.4
+    ],
+    "at": [
+     -128.2,
+     -264.1,
+     1.4
+    ],
+    "fov": 60
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "complex.menu",
+   "params": {
+    "pick": "testmod-sign"
+   },
+   "save": "m2"
+  },
+  {
+   "log": "sign from inside: picked ${m2.picked}, wall at ${m2.blockedAt} m, menu ${m2.open}"
+  },
+  {
+   "expect": {
+    "path": "m2.picked",
+    "equals": "hidden by a wall"
+   }
+  },
+  {
+   "call": "complex.sun",
+   "params": {
+    "hours": 15
+   }
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "pos": [
+     -127,
+     -276,
+     2.5
+    ],
+    "at": [
+     -128.2,
+     -264.1,
+     1.4
+    ],
+    "fov": 60
+   }
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "shot": "testmod-hut"
+  },
+  {
+   "call": "complex.menu",
+   "params": {
+    "pick": "testmod-sign"
+   },
+   "save": "m1"
+  },
+  {
+   "log": "sign from outside: picked ${m1.picked}, menu ${m1.open}"
+  },
+  {
+   "expect": {
+    "path": "m1.picked",
+    "equals": "testmod-sign"
+   }
+  },
+  {
+   "call": "complex.menu",
+   "params": {
+    "close": true
+   }
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "release": true
+   }
+  },
+  {
+   "call": "complex.platform",
+   "params": {
+    "at": "vab"
+   },
+   "optional": true
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Rocket",
+    "id": "SaveRocket",
+    "replace": true,
+    "clearSite": true,
+    "body": "Earth",
+    "site": "Meow Space Center VAB"
+   }
+  },
+  {
+   "sleep": 8
+  },
+  {
+   "call": "complex.dish",
+   "params": {
+    "azimuth": 120,
+    "zenith": 40
+   }
+  },
+  {
+   "call": "complex.roll",
+   "params": {
+    "to": "pad"
+   },
+   "save": "go"
+  },
+  {
+   "expect": {
+    "path": "go.ok",
+    "equals": true
+   }
+  },
+  {
+   "sleep": 40
+  },
+  {
+   "call": "game.save",
+   "params": {
+    "name": "pg-complex-save"
+   }
+  },
+  {
+   "call": "complex.platform",
+   "save": "p0"
+  },
+  {
+   "call": "complex.saved",
+   "save": "s1"
+  },
+  {
+   "log": "saved: ${s1.last}; platform ${p0.state} at ${p0.distance} m held ${p0.held}; dish ${s1.state.dish}"
+  },
+  {
+   "expect": {
+    "path": "p0.state",
+    "equals": "Rolling"
+   }
+  },
+  {
+   "call": "complex.roll",
+   "params": {
+    "to": "vab"
+   }
+  },
+  {
+   "sleep": 5
+  },
+  {
+   "call": "complex.dish",
+   "params": {
+    "stow": true
+   }
+  },
+  {
+   "call": "game.load",
+   "params": {
+    "name": "pg-complex-save"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   }
+  },
+  {
+   "call": "complex.saved",
+   "save": "s2"
+  },
+  {
+   "call": "complex.platform",
+   "save": "p1"
+  },
+  {
+   "call": "complex.dish",
+   "save": "d1"
+  },
+  {
+   "log": "loaded: ${s2.last}; platform ${p1.state} at ${p1.distance} m, craft ${p1.craft} held ${p1.held}; dish ${d1.azimuth} ${d1.zenith}"
+  },
+  {
+   "expect": {
+    "path": "p1.state",
+    "equals": "Rolling"
+   }
+  },
+  {
+   "expect": {
+    "path": "p1.distance",
+    "min": 40,
+    "max": 120
+   }
+  },
+  {
+   "expect": {
+    "path": "d1.targetZenith",
+    "min": 39.9,
+    "max": 40.1
+   }
+  },
+  {
+   "sleep": 4
+  },
+  {
+   "call": "complex.platform",
+   "save": "p2"
+  },
+  {
+   "log": "after the load: ${p2.state} at ${p2.distance} m, craft ${p2.craft} held ${p2.held}, offset ${p2.craftOffset}"
+  },
+  {
+   "expect": {
+    "path": "p2.held",
+    "equals": true
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 100
+   }
+  },
+  {
+   "sleep": 10
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "complex.platform",
+   "save": "p3"
+  },
+  {
+   "log": "at the pad: ${p3.state}, on the deck ${p3.onDeck}"
+  },
+  {
+   "expect": {
+    "path": "p3.state",
+    "equals": "AtPad"
+   }
+  },
+  {
+   "expect": {
+    "path": "p3.onDeck",
+    "equals": "SaveRocket"
+   }
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": false
+   }
+  }
+ ]
+}

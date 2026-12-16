@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "about": "A hut on the lawn south of the dish: a piece, its colliders, a lamp, a sign that can be clicked, and a place to visit.",
+  "pieces": [
+    {"object": "TestHut_Hut", "zone": "testmod", "pos": [-130, -260, -0.15], "yaw": 0, "sphere": [-130, -260, 1.7, 6.5], "distance": 2000, "shadow": true}
+  ],
+  "colliders": [
+    {"object": "TestHut_Colliders", "zone": "testmod", "pos": [-130, -260, -0.15], "yaw": 0, "sphere": [-130, -260, 1.7, 6.5]}
+  ],
+  "lights": [
+    {"kind": "point", "pos": [-130, -260, 2.8], "range": 9, "color": [1.0, 0.85, 0.6], "intensity": 400, "when": "indoor"}
+  ],
+  "interactables": [
+    {"id": "testmod-sign", "shape": "box", "pos": [-128.2, -264.1, 1.25], "size": [1.6, 0.25, 0.8], "yaw": 0,
+     "action": "sign", "title": "Test hut", "text": "Built by data alone: XML, one mesh and this scene file."},
+    {"id": "testmod-door", "shape": "box", "pos": [-130, -264.2, 1.5], "size": [1.2, 0.4, 2.8], "yaw": 0,
+     "action": "visit", "place": "testmod-hut", "title": "Test hut door"}
+  ],
+  "places": [
+    {"id": "testmod-hut", "title": "Test hut", "pos": [-130, -260, 0.05], "yaw": 90}
+  ]
+}
