@@ -1,0 +1,43 @@
+<Assets>
+  <!-- pre-game launch complex, module dish: written by art/complex/export.py from m_dish.py.
+       Asset frame +X up, +Y east, +Z north. Drawn and collided by the launch-complex system from scene.json. -->
+  <MeshAtlas Id="PreGameComplex_Dish_Atlas" Path="Meshes/Complex/Dish.glb" />
+  <StaticObject Id="PreGameComplex_Dish_Tower">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Dish_Tower_Model">
+        <Mesh Ref="PreGameComplex_Dish_Tower" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Dish_Turret">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Dish_Turret_Model">
+        <Mesh Ref="PreGameComplex_Dish_Turret" />
+        <Material Ref="PreGameComplex_Dish" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Dish_Bowl">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Dish_Bowl_Model">
+        <Mesh Ref="PreGameComplex_Dish_Bowl" />
+        <Material Ref="PreGameComplex_Dish" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Dish_Dish_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <Cylinder Key="C1">
+            <LocationAsmb X="11.775" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="24.45" />
+            <Radius M="7.5" />
+          </Cylinder>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+</Assets>

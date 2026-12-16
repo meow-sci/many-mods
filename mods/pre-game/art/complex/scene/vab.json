@@ -1,0 +1,1027 @@
+{
+ "module": "vab",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Vab_Floor0",
+   "zone": "vab",
+   "pos": [
+    -358.0,
+    -35.62,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -358.0,
+    -35.624,
+    0.225,
+    24.3683
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Vab_Floor1",
+   "zone": "vab",
+   "pos": [
+    -357.99,
+    -1.61,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -357.9897,
+    -1.6086,
+    0.225,
+    25.186
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 124
+  },
+  {
+   "object": "PreGameComplex_Vab_Floor2",
+   "zone": "vab",
+   "pos": [
+    -322.0,
+    -36.83,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -322.0,
+    -36.8257,
+    0.225,
+    25.1934
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 112
+  },
+  {
+   "object": "PreGameComplex_Vab_Floor3",
+   "zone": "vab",
+   "pos": [
+    -322.01,
+    -1.61,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -322.0103,
+    -1.6086,
+    0.225,
+    25.186
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 124
+  },
+  {
+   "object": "PreGameComplex_Vab_Gallery",
+   "zone": "vab",
+   "pos": [
+    -341.49,
+    -20.21,
+    7.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -341.4854,
+    -20.2088,
+    7.8,
+    23.0163
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Grating",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Vab_GalleryFrame",
+   "zone": "vab",
+   "pos": [
+    -341.49,
+    -20.21,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -341.4854,
+    -20.2088,
+    4.82,
+    23.3937
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 948
+  },
+  {
+   "object": "PreGameComplex_Vab_StairSouth",
+   "zone": "vab",
+   "pos": [
+    -332.66,
+    -43.52,
+    0.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -332.6558,
+    -43.5153,
+    4.5175,
+    8.7783
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 1044
+  },
+  {
+   "object": "PreGameComplex_Vab_StairNorth",
+   "zone": "vab",
+   "pos": [
+    -339.42,
+    4.63,
+    0.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -339.422,
+    4.6287,
+    4.5175,
+    8.7783
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 1044
+  },
+  {
+   "object": "PreGameComplex_Vab_WorkDecks",
+   "zone": "vab",
+   "pos": [
+    -340.0,
+    -20.0,
+    23.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -340.0,
+    -20.0,
+    54.27,
+    48.0813
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 1152
+  },
+  {
+   "object": "PreGameComplex_Vab_Cranes",
+   "zone": "vab",
+   "pos": [
+    -335.38,
+    -20.0,
+    124.8
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -335.384,
+    -20.0,
+    127.4,
+    25.9002
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Machines",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Vab_Stages",
+   "zone": "vab",
+   "pos": [
+    -358.82,
+    -22.64,
+    1.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -358.8151,
+    -22.6443,
+    3.6,
+    24.7211
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 180
+  },
+  {
+   "object": "PreGameComplex_Vab_Cradles",
+   "zone": "vab",
+   "pos": [
+    -362.1,
+    -22.64,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -362.099,
+    -22.6443,
+    1.8,
+    25.3839
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Vab_HazardLines",
+   "zone": "vab",
+   "pos": [
+    -328.76,
+    -18.42,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -328.7605,
+    -18.4204,
+    0.605,
+    26.1994
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "HazardStripe",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Vab_DesignStation",
+   "zone": "vab",
+   "pos": [
+    -327.66,
+    -47.43,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -327.6603,
+    -47.4338,
+    1.6,
+    1.8691
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 24
+  }
+ ],
+ "props": [
+  {
+   "name": "ToolChest",
+   "object": "PreGameComplex_Prop_ToolChest",
+   "material": "Props",
+   "height": 0.699999988079071,
+   "sphere": 0.8845902831286271,
+   "distance": 120,
+   "triangles": 12
+  },
+  {
+   "name": "Cone",
+   "object": "PreGameComplex_Prop_Cone",
+   "material": "Props",
+   "height": 0.44999998807907104,
+   "sphere": 0.45044420929209467,
+   "distance": 45,
+   "triangles": 28
+  },
+  {
+   "name": "Barrel",
+   "object": "PreGameComplex_Prop_Barrel",
+   "material": "Props",
+   "height": 0.5799999833106995,
+   "sphere": 0.631585287009695,
+   "distance": 120,
+   "triangles": 36
+  },
+  {
+   "name": "Crate",
+   "object": "PreGameComplex_Prop_Crate",
+   "material": "Props",
+   "height": 0.6000000238418579,
+   "sphere": 0.8246211475307189,
+   "distance": 120,
+   "triangles": 12
+  },
+  {
+   "name": "Extinguisher",
+   "object": "PreGameComplex_Prop_Extinguisher",
+   "material": "Props",
+   "height": 0.4000000059604645,
+   "sphere": 0.4079215747704513,
+   "distance": 45,
+   "triangles": 28
+  }
+ ],
+ "placements": [
+  {
+   "prop": "Chair",
+   "zone": "vab",
+   "pos": [
+    -326.58187760546195,
+    -47.21458474122848,
+    0.6
+   ],
+   "yaw": 188.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolChest",
+   "zone": "vab",
+   "pos": [
+    -369.6759293382049,
+    -10.033093864499849,
+    0.6
+   ],
+   "yaw": 8.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolChest",
+   "zone": "vab",
+   "pos": [
+    -366.7693505800646,
+    -37.899772890223886,
+    0.6
+   ],
+   "yaw": 38.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolChest",
+   "zone": "vab",
+   "pos": [
+    -323.53479304821013,
+    6.5498956689989996,
+    0.6
+   ],
+   "yaw": 68.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolChest",
+   "zone": "vab",
+   "pos": [
+    -315.152294266564,
+    -38.72408929119311,
+    0.6
+   ],
+   "yaw": 98.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolChest",
+   "zone": "vab",
+   "pos": [
+    -353.5211813123774,
+    4.355238777680174,
+    0.6
+   ],
+   "yaw": 128.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolChest",
+   "zone": "vab",
+   "pos": [
+    -318.7386821674835,
+    1.1649796603898395,
+    0.6
+   ],
+   "yaw": 158.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cone",
+   "zone": "vab",
+   "pos": [
+    -325.8536227318477,
+    -5.691959945991796,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cone",
+   "zone": "vab",
+   "pos": [
+    -322.45779906842205,
+    -29.85450082328611,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cone",
+   "zone": "vab",
+   "pos": [
+    -317.9314781819151,
+    -4.578575138311271,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cone",
+   "zone": "vab",
+   "pos": [
+    -314.5356545184895,
+    -28.741116015605584,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cone",
+   "zone": "vab",
+   "pos": [
+    -311.9898697694657,
+    -3.7435365325508787,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cone",
+   "zone": "vab",
+   "pos": [
+    -308.5940461060401,
+    -27.906077409845196,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Barrel",
+   "zone": "vab",
+   "pos": [
+    -367.29393025986263,
+    -19.796601450955485,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Barrel",
+   "zone": "vab",
+   "pos": [
+    -367.4331033608227,
+    -18.806333382213914,
+    0.6
+   ],
+   "yaw": 20.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Barrel",
+   "zone": "vab",
+   "pos": [
+    -365.0511042824805,
+    -28.569840968669553,
+    0.6
+   ],
+   "yaw": 40.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Barrel",
+   "zone": "vab",
+   "pos": [
+    -363.5630351007532,
+    3.953775836821091,
+    0.6
+   ],
+   "yaw": 60.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "vab",
+   "pos": [
+    -369.98638826416726,
+    -22.19465689131882,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "vab",
+   "pos": [
+    -369.42969586032694,
+    -26.155729166285106,
+    0.6
+   ],
+   "yaw": 15.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "vab",
+   "pos": [
+    -369.1433214773963,
+    -24.600740512692717,
+    0.6
+   ],
+   "yaw": 30.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "vab",
+   "pos": [
+    -325.79367538761346,
+    8.252085604562009,
+    0.6
+   ],
+   "yaw": 45.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "vab",
+   "pos": [
+    -324.942580419832,
+    9.381526774263644,
+    0.6
+   ],
+   "yaw": 60.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "vab",
+   "pos": [
+    -350.11680144125137,
+    8.873003456486718,
+    0.6
+   ],
+   "yaw": 8.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "vab",
+   "pos": [
+    -341.7664153836474,
+    -50.543080668007505,
+    0.6
+   ],
+   "yaw": 8.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "vab",
+   "pos": [
+    -334.41168544234637,
+    12.090041140589335,
+    0.6
+   ],
+   "yaw": 8.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "vab",
+   "pos": [
+    -325.78295318282227,
+    -49.306579121388026,
+    0.6
+   ],
+   "yaw": 8.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "vab",
+   "pos": [
+    -348.2379645782905,
+    -4.495615471524481,
+    8.0
+   ],
+   "yaw": 8.0,
+   "scale": 1.0
+  }
+ ],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Vab_Vab_Colliders",
+   "zone": "vab",
+   "pos": [
+    -340.0,
+    -20.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -340.0,
+    -20.0,
+    42.425,
+    55.7651
+   ],
+   "count": 68
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -319.91609986962465,
+    6.652235665956098,
+    30
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -366.6522356659561,
+    0.08390013037535482,
+    30
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -360.08390013037535,
+    -46.6522356659561,
+    30
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -313.3477643340439,
+    -40.083900130375355,
+    30
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -320.0246545186921,
+    6.508178781048329,
+    70
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -366.50817878104834,
+    -0.024654518692084793,
+    70
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -359.9753454813079,
+    -46.50817878104833,
+    70
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -313.49182121895166,
+    -39.97534548130792,
+    70
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -324.35280939804676,
+    0.7645232612296127,
+    110
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -360.7645232612296,
+    -4.352809398046748,
+    110
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -355.64719060195324,
+    -40.76452326122961,
+    110
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -319.2354767387704,
+    -35.647190601953255,
+    110
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 45,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 6000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -338.05157658655907,
+    -33.86375296238199,
+    12.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 600,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -341.94842341344093,
+    -6.1362470376180145,
+    12.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 600,
+   "when": "indoor"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "design-station",
+   "shape": "box",
+   "pos": [
+    -327.5721456742035,
+    -47.35375784218854,
+    1.4
+   ],
+   "size": [
+    1.4,
+    2.8,
+    1.6
+   ],
+   "yaw": 8.0
+  }
+ ],
+ "places": [
+  {
+   "id": "vab-floor",
+   "title": "VAB floor",
+   "pos": [
+    -342.60145398940784,
+    -44.60147225555808,
+    0.6
+   ],
+   "yaw": 98.0
+  },
+  {
+   "id": "vab-gallery",
+   "title": "VAB gallery",
+   "pos": [
+    -345.97372113649163,
+    -34.97713777006251,
+    8.0
+   ],
+   "yaw": 98.0
+  }
+ ]
+}

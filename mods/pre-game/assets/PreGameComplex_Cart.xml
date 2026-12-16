@@ -1,0 +1,13 @@
+<Assets>
+  <!-- pre-game launch complex, module cart: written by art/complex/export.py from m_cart.py.
+       Asset frame +X up, +Y east, +Z north. Drawn and collided by the launch-complex system from scene.json. -->
+  <MeshAtlas Id="PreGameComplex_Cart_Atlas" Path="Meshes/Complex/Cart.glb" />
+  <StaticObject Id="PreGameComplex_Prop_Cart">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Cart_Model">
+        <Mesh Ref="PreGameComplex_Prop_Cart" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+</Assets>

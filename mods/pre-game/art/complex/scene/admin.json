@@ -1,0 +1,5247 @@
+{
+ "module": "admin",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Admin_Floor0",
+   "zone": "admin",
+   "pos": [
+    -385.86,
+    -124.83,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -385.8609,
+    -124.8294,
+    0.225,
+    19.4332
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 52
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor1",
+   "zone": "admin",
+   "pos": [
+    -389.08,
+    -94.29,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -389.082,
+    -94.2915,
+    0.225,
+    22.648
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 40
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor2",
+   "zone": "admin",
+   "pos": [
+    -387.78,
+    -63.46,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -387.7838,
+    -63.462,
+    0.225,
+    20.9594
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor3",
+   "zone": "admin",
+   "pos": [
+    -356.98,
+    -126.21,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -356.9808,
+    -126.2111,
+    0.225,
+    22.648
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 64
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor4",
+   "zone": "admin",
+   "pos": [
+    -356.98,
+    -94.29,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -356.9808,
+    -94.2915,
+    0.225,
+    22.648
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor5",
+   "zone": "admin",
+   "pos": [
+    -356.98,
+    -62.37,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -356.9808,
+    -62.3718,
+    0.225,
+    22.648
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 32
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor6",
+   "zone": "admin",
+   "pos": [
+    -327.38,
+    -124.82,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -327.3775,
+    -124.8226,
+    0.225,
+    19.9133
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 28
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor7",
+   "zone": "admin",
+   "pos": [
+    -324.88,
+    -94.29,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -324.8796,
+    -94.2915,
+    0.225,
+    22.648
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Admin_Floor8",
+   "zone": "admin",
+   "pos": [
+    -326.2,
+    -65.07,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -326.1971,
+    -65.0744,
+    0.225,
+    19.8333
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck4",
+   "zone": "admin",
+   "pos": [
+    -370.93,
+    -63.11,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -370.9278,
+    -63.1067,
+    14.35,
+    10.8681
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 16
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck5",
+   "zone": "admin",
+   "pos": [
+    -375.13,
+    -71.41,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -375.1284,
+    -71.4071,
+    14.35,
+    21.0389
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck6",
+   "zone": "admin",
+   "pos": [
+    -379.03,
+    -77.44,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -379.0333,
+    -77.4398,
+    14.35,
+    22.4855
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck7",
+   "zone": "admin",
+   "pos": [
+    -379.63,
+    -84.53,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -379.6337,
+    -84.5274,
+    14.35,
+    20.5267
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 40
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck8",
+   "zone": "admin",
+   "pos": [
+    -378.01,
+    -96.83,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -378.0089,
+    -96.8301,
+    14.35,
+    18.2859
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck9",
+   "zone": "admin",
+   "pos": [
+    -376.16,
+    -105.43,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -376.1556,
+    -105.4276,
+    14.35,
+    18.5064
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck10",
+   "zone": "admin",
+   "pos": [
+    -374.25,
+    -112.36,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -374.2456,
+    -112.3626,
+    14.35,
+    21.0585
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 44
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck11",
+   "zone": "admin",
+   "pos": [
+    -368.35,
+    -113.35,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -368.3542,
+    -113.3535,
+    14.35,
+    17.2528
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 56
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck12",
+   "zone": "admin",
+   "pos": [
+    -360.22,
+    -115.71,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -360.217,
+    -115.7076,
+    14.35,
+    15.1936
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Admin_Deck13",
+   "zone": "admin",
+   "pos": [
+    -352.66,
+    -126.23,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -352.6586,
+    -126.2336,
+    14.35,
+    9.6048
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Admin_Tiers",
+   "zone": "admin",
+   "pos": [
+    -372.47,
+    -98.07,
+    14.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -372.4727,
+    -98.0736,
+    15.5,
+    19.005
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Admin_AisleS",
+   "zone": "admin",
+   "pos": [
+    -364.88,
+    -115.93,
+    14.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -364.8766,
+    -115.928,
+    15.325,
+    8.9434
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 204
+  },
+  {
+   "object": "PreGameComplex_Admin_AisleN",
+   "zone": "admin",
+   "pos": [
+    -374.65,
+    -78.79,
+    14.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -374.6534,
+    -78.7935,
+    15.325,
+    8.9434
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 204
+  },
+  {
+   "object": "PreGameComplex_Admin_TierRails",
+   "zone": "admin",
+   "pos": [
+    -372.47,
+    -98.07,
+    15.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -372.4727,
+    -98.0736,
+    16.42,
+    19.0091
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 720
+  },
+  {
+   "object": "PreGameComplex_Admin_RailConsole",
+   "zone": "admin",
+   "pos": [
+    -358.73,
+    -111.0,
+    14.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -358.7286,
+    -111.0003,
+    15.0,
+    1.1589
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Admin_Gallery",
+   "zone": "admin",
+   "pos": [
+    -351.89,
+    -58.37,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -351.8945,
+    -58.369,
+    7.6,
+    21.8365
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 352
+  },
+  {
+   "object": "PreGameComplex_Admin_Balustrades",
+   "zone": "admin",
+   "pos": [
+    -365.38,
+    -90.11,
+    14.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -365.3843,
+    -90.1142,
+    15.1,
+    46.0879
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 468
+  },
+  {
+   "object": "PreGameComplex_Admin_Stair",
+   "zone": "admin",
+   "pos": [
+    -361.91,
+    -127.91,
+    0.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -361.9133,
+    -127.9119,
+    7.82,
+    21.9125
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 2796
+  },
+  {
+   "object": "PreGameComplex_Admin_Ribs",
+   "zone": "admin",
+   "pos": [
+    -363.1,
+    -95.61,
+    0.57
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -363.1043,
+    -95.6071,
+    7.5351,
+    29.3952
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 700
+  },
+  {
+   "object": "PreGameComplex_Admin_Reception",
+   "zone": "admin",
+   "pos": [
+    -339.68,
+    -89.83,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -339.678,
+    -89.826,
+    0.975,
+    7.115
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "OakSlats",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Admin_Emblem",
+   "zone": "admin",
+   "pos": [
+    -347.96,
+    -91.62,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -347.9581,
+    -91.6195,
+    2.85,
+    4.6018
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Admin_Planters",
+   "zone": "admin",
+   "pos": [
+    -333.99,
+    -85.24,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -333.9941,
+    -85.243,
+    0.9,
+    36.9214
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 304
+  },
+  {
+   "object": "PreGameComplex_Admin_Probe",
+   "zone": "admin",
+   "pos": [
+    -353.74,
+    -82.8,
+    24.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -353.7437,
+    -82.8019,
+    25.5,
+    4.02
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Admin_WallScreens",
+   "zone": "admin",
+   "pos": [
+    -357.0,
+    -94.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -357.0,
+    -94.0,
+    11.8,
+    32.0328
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Admin_MeetingRooms",
+   "zone": "admin",
+   "pos": [
+    -387.44,
+    -104.08,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -387.4363,
+    -104.0814,
+    1.9,
+    18.8164
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Admin_Coffee",
+   "zone": "admin",
+   "pos": [
+    -370.74,
+    -95.43,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -370.7424,
+    -95.4265,
+    0.95,
+    21.2416
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 24
+  }
+ ],
+ "props": [
+  {
+   "name": "Mug",
+   "object": "PreGameComplex_Prop_Mug",
+   "material": "Props",
+   "height": 0.07000000029802322,
+   "sphere": 0.07615773133868008,
+   "distance": 45,
+   "triangles": 28
+  },
+  {
+   "name": "PaperPad",
+   "object": "PreGameComplex_Prop_PaperPad",
+   "material": "Props",
+   "height": 0.009999999776482582,
+   "sphere": 0.12247449025569966,
+   "distance": 45,
+   "triangles": 12
+  },
+  {
+   "name": "Pen",
+   "object": "PreGameComplex_Prop_Pen",
+   "material": "Props",
+   "height": 0.00800000037997961,
+   "sphere": 0.060663003116010895,
+   "distance": 45,
+   "triangles": 12
+  },
+  {
+   "name": "Keyboard",
+   "object": "PreGameComplex_Prop_Keyboard",
+   "material": "Props",
+   "height": 0.019999999552965164,
+   "sphere": 0.2097617762111962,
+   "distance": 45,
+   "triangles": 12
+  },
+  {
+   "name": "Mouse",
+   "object": "PreGameComplex_Prop_Mouse",
+   "material": "Props",
+   "height": 0.019999999552965164,
+   "sphere": 0.05123475376844874,
+   "distance": 45,
+   "triangles": 12
+  },
+  {
+   "name": "Monitor",
+   "object": "PreGameComplex_Prop_Monitor",
+   "material": "Screens",
+   "height": 0.44999998807907104,
+   "sphere": 0.5431390148462134,
+   "distance": 45,
+   "triangles": 24
+  },
+  {
+   "name": "DeskPhone",
+   "object": "PreGameComplex_Prop_DeskPhone",
+   "material": "Props",
+   "height": 0.05000000074505806,
+   "sphere": 0.12449899776774186,
+   "distance": 45,
+   "triangles": 12
+  },
+  {
+   "name": "Lamp",
+   "object": "PreGameComplex_Prop_Lamp",
+   "material": "Props",
+   "height": 0.30000001192092896,
+   "sphere": 0.302654924849835,
+   "distance": 45,
+   "triangles": 28
+  },
+  {
+   "name": "Bin",
+   "object": "PreGameComplex_Prop_Bin",
+   "material": "Props",
+   "height": 0.30000001192092896,
+   "sphere": 0.33105891289729206,
+   "distance": 45,
+   "triangles": 28
+  },
+  {
+   "name": "Chair",
+   "object": "PreGameComplex_Prop_Chair",
+   "material": "Props",
+   "height": 0.699999988079071,
+   "sphere": 0.8015609666835701,
+   "distance": 120,
+   "triangles": 56
+  },
+  {
+   "name": "Cubicle",
+   "object": "PreGameComplex_Prop_Cubicle",
+   "material": "Props",
+   "height": 1.100000023841858,
+   "sphere": 1.5779733868277828,
+   "distance": 120,
+   "triangles": 48
+  },
+  {
+   "name": "Console",
+   "object": "PreGameComplex_Prop_Console",
+   "material": "Props",
+   "height": 0.75,
+   "sphere": 1.1536463665010184,
+   "distance": 120,
+   "triangles": 24
+  },
+  {
+   "name": "TheatreSeat",
+   "object": "PreGameComplex_Prop_TheatreSeat",
+   "material": "Props",
+   "height": 0.7200000286102295,
+   "sphere": 0.8357033089556157,
+   "distance": 120,
+   "triangles": 36
+  },
+  {
+   "name": "Sofa",
+   "object": "PreGameComplex_Prop_Sofa",
+   "material": "Props",
+   "height": 0.6000000238418579,
+   "sphere": 1.25,
+   "distance": 120,
+   "triangles": 24
+  },
+  {
+   "name": "Table",
+   "object": "PreGameComplex_Prop_Table",
+   "material": "Props",
+   "height": 0.4699999988079071,
+   "sphere": 1.0539924309221689,
+   "distance": 45,
+   "triangles": 24
+  },
+  {
+   "name": "DeskClusterA",
+   "object": "PreGameComplex_Prop_DeskClusterA",
+   "material": "Props",
+   "height": 0.10000000149011612,
+   "sphere": 0.2929163723059848,
+   "distance": 45,
+   "triangles": 64
+  },
+  {
+   "name": "DeskClusterB",
+   "object": "PreGameComplex_Prop_DeskClusterB",
+   "material": "Props",
+   "height": 0.10000000149011612,
+   "sphere": 0.2929163723059848,
+   "distance": 45,
+   "triangles": 64
+  },
+  {
+   "name": "DeskClusterC",
+   "object": "PreGameComplex_Prop_DeskClusterC",
+   "material": "Props",
+   "height": 0.10000000149011612,
+   "sphere": 0.2929163723059848,
+   "distance": 45,
+   "triangles": 64
+  },
+  {
+   "name": "DeskClusterD",
+   "object": "PreGameComplex_Prop_DeskClusterD",
+   "material": "Props",
+   "height": 0.10000000149011612,
+   "sphere": 0.2929163723059848,
+   "distance": 45,
+   "triangles": 64
+  }
+ ],
+ "placements": [
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -359.5433706964529,
+    -107.90579970733164,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -360.80053041704105,
+    -108.23678223999882,
+    14.6
+   ],
+   "yaw": 203.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -359.4466661025615,
+    -107.88033951251109,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -359.95073381358173,
+    -106.35852620506932,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -361.2078935341699,
+    -106.6895087377365,
+    14.6
+   ],
+   "yaw": 198.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -359.85402921969035,
+    -106.33306601024879,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -360.3580969307106,
+    -104.81125270280702,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -361.61525665129875,
+    -105.1422352354742,
+    14.6
+   ],
+   "yaw": 193.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -360.2613923368192,
+    -104.78579250798647,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -360.76546004783944,
+    -103.26397920054471,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -362.0226197684276,
+    -103.59496173321189,
+    14.6
+   ],
+   "yaw": 188.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -360.66875545394805,
+    -103.23851900572416,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -361.1728231649683,
+    -101.71670569828241,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -362.42998288555646,
+    -102.04768823094959,
+    14.6
+   ],
+   "yaw": 204.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -361.0761185710769,
+    -101.69124550346186,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -361.5801862820971,
+    -100.1694321960201,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -362.83734600268525,
+    -100.50041472868728,
+    14.6
+   ],
+   "yaw": 199.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -361.4834816882057,
+    -100.14397200119954,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -361.98754939922594,
+    -98.62215869375778,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -363.2447091198141,
+    -98.95314122642496,
+    14.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -361.89084480533455,
+    -98.59669849893723,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -362.3949125163548,
+    -97.07488519149548,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -363.65207223694296,
+    -97.40586772416266,
+    14.6
+   ],
+   "yaw": 189.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -362.2982079224634,
+    -97.04942499667493,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -362.80227563348365,
+    -95.52761168923317,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -364.0594353540718,
+    -95.85859422190035,
+    14.6
+   ],
+   "yaw": 184.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -362.70557103959226,
+    -95.50215149441262,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -363.2096387506125,
+    -93.98033818697085,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -364.46679847120066,
+    -94.31132071963803,
+    14.6
+   ],
+   "yaw": 200.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -363.1129341567211,
+    -93.9548779921503,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -363.61700186774135,
+    -92.43306468470855,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -364.8741615883295,
+    -92.76404721737573,
+    14.6
+   ],
+   "yaw": 195.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -363.52029727384996,
+    -92.407604489888,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -364.0243649848702,
+    -90.88579118244624,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -365.28152470545837,
+    -91.21677371511342,
+    14.6
+   ],
+   "yaw": 190.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -363.9276603909788,
+    -90.86033098762569,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -364.431728101999,
+    -89.33851768018393,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -365.68888782258716,
+    -89.6695002128511,
+    14.6
+   ],
+   "yaw": 185.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -364.3350235081076,
+    -89.31305748536337,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -364.83909121912785,
+    -87.79124417792163,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -366.096250939716,
+    -88.1222267105888,
+    14.6
+   ],
+   "yaw": 201.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -364.74238662523646,
+    -87.76578398310107,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -365.2464543362567,
+    -86.24397067565931,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -366.50361405684487,
+    -86.57495320832649,
+    14.6
+   ],
+   "yaw": 196.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -365.1497497423653,
+    -86.21851048083876,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -365.65381745338556,
+    -84.69669717339701,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -366.9109771739737,
+    -85.02767970606419,
+    14.6
+   ],
+   "yaw": 191.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -365.55711285949417,
+    -84.67123697857645,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -366.0611805705144,
+    -83.1494236711347,
+    14.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -367.3183402911026,
+    -83.48040620380188,
+    14.6
+   ],
+   "yaw": 186.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -365.964475976623,
+    -83.12396347631415,
+    15.1
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -365.3456463299365,
+    -109.43341139656481,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -366.6028060505247,
+    -109.76439392923199,
+    15.5
+   ],
+   "yaw": 203.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -365.24894173604514,
+    -109.40795120174425,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -365.7530094470654,
+    -107.8861378943025,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -367.01016916765354,
+    -108.21712042696967,
+    15.5
+   ],
+   "yaw": 198.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -365.656304853174,
+    -107.86067769948195,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -366.16037256419423,
+    -106.3388643920402,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -367.4175322847824,
+    -106.66984692470737,
+    15.5
+   ],
+   "yaw": 193.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -366.06366797030284,
+    -106.31340419721964,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -366.5677356813231,
+    -104.79159088977788,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -367.82489540191125,
+    -105.12257342244506,
+    15.5
+   ],
+   "yaw": 188.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -366.4710310874317,
+    -104.76613069495733,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -366.97509879845194,
+    -103.24431738751558,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -368.2322585190401,
+    -103.57529992018276,
+    15.5
+   ],
+   "yaw": 204.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -366.87839420456055,
+    -103.21885719269503,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -367.38246191558073,
+    -101.69704388525327,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -368.6396216361689,
+    -102.02802641792044,
+    15.5
+   ],
+   "yaw": 199.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -367.28575732168935,
+    -101.67158369043271,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -367.7898250327096,
+    -100.14977038299095,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -369.04698475329775,
+    -100.48075291565813,
+    15.5
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -367.6931204388182,
+    -100.1243101881704,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -368.19718814983844,
+    -98.60249688072865,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -369.4543478704266,
+    -98.93347941339583,
+    15.5
+   ],
+   "yaw": 189.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -368.10048355594705,
+    -98.5770366859081,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -368.6045512669673,
+    -97.05522337846634,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -369.86171098755545,
+    -97.38620591113352,
+    15.5
+   ],
+   "yaw": 184.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -368.5078466730759,
+    -97.02976318364578,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -369.01191438409614,
+    -95.50794987620402,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -370.2690741046843,
+    -95.8389324088712,
+    15.5
+   ],
+   "yaw": 200.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -368.91520979020476,
+    -95.48248968138347,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -369.419277501225,
+    -93.96067637394172,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -370.67643722181316,
+    -94.2916589066089,
+    15.5
+   ],
+   "yaw": 195.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -369.3225729073336,
+    -93.93521617912117,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -369.82664061835385,
+    -92.41340287167941,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -371.083800338942,
+    -92.74438540434659,
+    15.5
+   ],
+   "yaw": 190.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -369.72993602446246,
+    -92.38794267685886,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -370.23400373548264,
+    -90.8661293694171,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -371.4911634560708,
+    -91.19711190208427,
+    15.5
+   ],
+   "yaw": 185.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -370.13729914159126,
+    -90.84066917459654,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -370.6413668526115,
+    -89.3188558671548,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -371.89852657319966,
+    -89.64983839982197,
+    15.5
+   ],
+   "yaw": 201.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -370.5446622587201,
+    -89.29339567233424,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -371.04872996974035,
+    -87.77158236489248,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -372.3058896903285,
+    -88.10256489755966,
+    15.5
+   ],
+   "yaw": 196.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -370.95202537584896,
+    -87.74612217007193,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -371.4560930868692,
+    -86.22430886263018,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -372.71325280745737,
+    -86.55529139529736,
+    15.5
+   ],
+   "yaw": 191.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -371.3593884929778,
+    -86.19884866780961,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "admin",
+   "pos": [
+    -371.86345620399806,
+    -84.67703536036787,
+    15.5
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -373.1206159245862,
+    -85.00801789303505,
+    15.5
+   ],
+   "yaw": 186.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -371.76675161010667,
+    -84.65157516554731,
+    16.0
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -372.34433038785266,
+    -108.3805954309417,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -372.59893233605817,
+    -107.41354949202774,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -372.85353428426373,
+    -106.4465035531138,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -373.10813623246923,
+    -105.47945761419986,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -373.3627381806748,
+    -104.51241167528592,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -373.6173401288803,
+    -103.54536573637198,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -373.8719420770858,
+    -102.57831979745804,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -374.12654402529137,
+    -101.61127385854408,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -374.38114597349687,
+    -100.64422791963014,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -374.63574792170243,
+    -99.6771819807162,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -374.89034986990794,
+    -98.71013604180226,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.14495181811344,
+    -97.74309010288832,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.399553766319,
+    -96.77604416397438,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.6541557145245,
+    -95.80899822506044,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.90875766273007,
+    -94.84195228614648,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.1633596109356,
+    -93.87490634723254,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.4179615591411,
+    -92.9078604083186,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.67256350734664,
+    -91.94081446940466,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.92716545555214,
+    -90.97376853049072,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -377.1817674037577,
+    -90.00672259157678,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -377.4363693519632,
+    -89.03967665266282,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -374.27842226568055,
+    -108.88979932735276,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -374.53302421388605,
+    -107.9227533884388,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -374.7876261620916,
+    -106.95570744952487,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.0422281102971,
+    -105.98866151061092,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.2968300585027,
+    -105.02161557169698,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.5514320067082,
+    -104.05456963278304,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -375.8060339549137,
+    -103.0875236938691,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.06063590311925,
+    -102.12047775495515,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.31523785132475,
+    -101.1534318160412,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.5698397995303,
+    -100.18638587712726,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -376.8244417477358,
+    -99.21933993821332,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -377.0790436959413,
+    -98.25229399929938,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -377.3336456441469,
+    -97.28524806038544,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -377.5882475923524,
+    -96.3182021214715,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -377.84284954055795,
+    -95.35115618255755,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -378.09745148876345,
+    -94.3841102436436,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -378.35205343696896,
+    -93.41706430472966,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -378.6066553851745,
+    -92.45001836581572,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -378.86125733338,
+    -91.48297242690178,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -379.1158592815856,
+    -90.51592648798784,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "admin",
+   "pos": [
+    -379.3704612297911,
+    -89.54888054907389,
+    16.4
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -338.2515053065292,
+    -91.85594128319568,
+    0.6
+   ],
+   "yaw": -15.249999999999998,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -337.1523413189754,
+    -92.12375249271024,
+    1.35
+   ],
+   "yaw": 171.49352820598142,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -338.2393087850695,
+    -89.06072220481276,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -337.03593316905705,
+    -88.71466610678098,
+    1.35
+   ],
+   "yaw": 197.88975329554034,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -339.626355826839,
+    -86.63389321306039,
+    0.6
+   ],
+   "yaw": 44.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterD",
+   "zone": "admin",
+   "pos": [
+    -338.83194224214526,
+    -85.82550217266629,
+    1.35
+   ],
+   "yaw": 218.3117484672694,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "admin",
+   "pos": [
+    -328.7032731446254,
+    -67.93670686056107,
+    0.6
+   ],
+   "yaw": -75.25,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "admin",
+   "pos": [
+    -327.68486535180335,
+    -71.80489061621685,
+    0.6
+   ],
+   "yaw": 104.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "admin",
+   "pos": [
+    -326.25997737038654,
+    -69.36159484197792,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Table",
+   "zone": "admin",
+   "pos": [
+    -328.1940692482144,
+    -69.87079873838897,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "admin",
+   "pos": [
+    -319.13112282063173,
+    -96.43888113156832,
+    0.6
+   ],
+   "yaw": -75.25,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "admin",
+   "pos": [
+    -318.1127150278096,
+    -100.30706488722409,
+    0.6
+   ],
+   "yaw": 104.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "admin",
+   "pos": [
+    -316.6878270463928,
+    -97.86376911298515,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Table",
+   "zone": "admin",
+   "pos": [
+    -318.62191892422067,
+    -98.3729730093962,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -324.1898572726089,
+    -56.4076532495213,
+    1.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -325.81456685921654,
+    -55.49167664252552,
+    1.2
+   ],
+   "yaw": 70.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -326.6827121527658,
+    -57.14243953727045,
+    1.2
+   ],
+   "yaw": 140.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -325.0073037104387,
+    -57.96201316834774,
+    1.2
+   ],
+   "yaw": 210.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -309.9321481730994,
+    -110.56222582870211,
+    1.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -311.55685775970704,
+    -109.64624922170634,
+    1.2
+   ],
+   "yaw": 70.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -312.42500305325626,
+    -111.29701211645126,
+    1.2
+   ],
+   "yaw": 140.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -310.74959461092914,
+    -112.11658574752855,
+    1.2
+   ],
+   "yaw": 210.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -355.5418075064498,
+    -70.86639512199291,
+    1.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -357.1665170930575,
+    -69.95041851499711,
+    1.2
+   ],
+   "yaw": 70.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -358.0346623866067,
+    -71.60118140974204,
+    1.2
+   ],
+   "yaw": 140.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -356.35925394427954,
+    -72.42075504081934,
+    1.2
+   ],
+   "yaw": 210.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -344.3393217854066,
+    -113.4164164342064,
+    1.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -345.9640313720143,
+    -112.50043982721061,
+    1.2
+   ],
+   "yaw": 70.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -346.8321766655635,
+    -114.15120272195554,
+    1.2
+   ],
+   "yaw": 140.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "admin",
+   "pos": [
+    -345.1567682232363,
+    -114.97077635303285,
+    1.2
+   ],
+   "yaw": 210.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -368.4526730265781,
+    -89.77669790965767,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -369.0329005899265,
+    -89.92945907858099,
+    0.6
+   ],
+   "yaw": 199.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -368.1895996795089,
+    -89.69210314719169,
+    1.08
+   ],
+   "yaw": 21.934321690439262,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -368.01750235406683,
+    -89.66212703296519,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -368.91095653334804,
+    -88.03601521961258,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -369.49118409669643,
+    -88.1887763885359,
+    0.6
+   ],
+   "yaw": 199.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterD",
+   "zone": "admin",
+   "pos": [
+    -368.7254322807016,
+    -87.9633592994134,
+    1.08
+   ],
+   "yaw": 21.489817734020555,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -368.47578586083677,
+    -87.9214443429201,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -369.36924004011803,
+    -86.29533252956747,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -369.9494676034664,
+    -86.4480936984908,
+    0.6
+   ],
+   "yaw": 199.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -369.16350964079527,
+    -86.22845380073825,
+    1.08
+   ],
+   "yaw": 22.977015752423412,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -368.93406936760675,
+    -86.18076165287499,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -364.37904185528964,
+    -105.24943293228075,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -364.95926941863803,
+    -105.40219410120407,
+    0.6
+   ],
+   "yaw": 379.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -364.14161486959733,
+    -105.19293336181865,
+    1.08
+   ],
+   "yaw": 185.44160035662597,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -363.94387118277837,
+    -105.13486205558827,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -363.9207583485197,
+    -106.99011562232586,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -364.5009859118681,
+    -107.14287679124918,
+    0.6
+   ],
+   "yaw": 379.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -363.6575071693735,
+    -106.94671097111589,
+    1.08
+   ],
+   "yaw": 201.05602976138647,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -363.48558767600844,
+    -106.87554474563338,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -363.4624748417498,
+    -108.73079831237095,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -364.04270240509817,
+    -108.88355948129427,
+    0.6
+   ],
+   "yaw": 379.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterD",
+   "zone": "admin",
+   "pos": [
+    -363.2222899567269,
+    -108.61897993746653,
+    1.08
+   ],
+   "yaw": 188.72484146649367,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -363.0273041692385,
+    -108.61622743567847,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -372.32085678223393,
+    -90.79510570247979,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -372.90108434558226,
+    -90.94786687140311,
+    0.6
+   ],
+   "yaw": 201.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -372.0414471378913,
+    -90.78781616784582,
+    1.08
+   ],
+   "yaw": 16.209378862135985,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -371.88568610972266,
+    -90.6805348257873,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -372.77914028900386,
+    -89.05442301243468,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -373.3593678523522,
+    -89.207184181358,
+    0.6
+   ],
+   "yaw": 201.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -372.5192459249416,
+    -88.97378435847168,
+    1.08
+   ],
+   "yaw": 10.555408043878202,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -372.3439696164926,
+    -88.9398521357422,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -373.23742379577385,
+    -87.31374032238959,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -373.8176513591222,
+    -87.46650149131291,
+    0.6
+   ],
+   "yaw": 201.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -372.94790657299944,
+    -87.27995589316127,
+    1.08
+   ],
+   "yaw": 3.641380763030778,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -372.8022531232626,
+    -87.19916944569711,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -368.24722561094546,
+    -106.26784072510287,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -368.8274531742938,
+    -106.42060189402619,
+    0.6
+   ],
+   "yaw": 381.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -367.96498838724,
+    -106.16262236718607,
+    1.08
+   ],
+   "yaw": 203.912837994518,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -367.8120549384342,
+    -106.15326984841039,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -367.78894210417553,
+    -108.00852341514798,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -368.36916966752386,
+    -108.1612845840713,
+    0.6
+   ],
+   "yaw": 381.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -367.5801803993639,
+    -107.88865373495467,
+    1.08
+   ],
+   "yaw": 196.76795377223948,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -367.35377143166426,
+    -107.8939525384555,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -367.3306585974056,
+    -109.74920610519307,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -367.91088616075393,
+    -109.90196727411639,
+    0.6
+   ],
+   "yaw": 381.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -367.03804526004984,
+    -109.6973357113875,
+    1.08
+   ],
+   "yaw": 201.94538406233164,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -366.8954879248943,
+    -109.63463522850058,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -376.1890405378897,
+    -91.81351349530189,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -376.769268101238,
+    -91.96627466422521,
+    0.6
+   ],
+   "yaw": 203.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -375.9685567794259,
+    -91.72037019086355,
+    1.08
+   ],
+   "yaw": 7.0928405952522535,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -375.7538698653784,
+    -91.69894261860941,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -376.6473240446596,
+    -90.07283080525679,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -377.22755160800796,
+    -90.2255919741801,
+    0.6
+   ],
+   "yaw": 203.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -376.3795942434928,
+    -89.98732004578089,
+    1.08
+   ],
+   "yaw": 12.308148837876333,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -376.21215337214835,
+    -89.9582599285643,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -377.1056075514296,
+    -88.3321481152117,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -377.68583511477794,
+    -88.48490928413501,
+    0.6
+   ],
+   "yaw": 203.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -376.8525968518729,
+    -88.22235482023332,
+    1.08
+   ],
+   "yaw": 4.847588460369822,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -376.67043687891834,
+    -88.21757723851921,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -372.1154093666012,
+    -107.28624851792497,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -372.69563692994956,
+    -107.4390096868483,
+    0.6
+   ],
+   "yaw": 383.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -371.92342304154823,
+    -107.28187289356335,
+    1.08
+   ],
+   "yaw": 187.08460611834272,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -371.68023869408995,
+    -107.17167764123249,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -371.6571258598313,
+    -109.02693120797008,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -372.2373534231796,
+    -109.1796923768934,
+    0.6
+   ],
+   "yaw": 383.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -371.3875324349463,
+    -108.93384324672365,
+    1.08
+   ],
+   "yaw": 198.94935944247183,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -371.22195518732,
+    -108.9123603312776,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -371.19884235306137,
+    -110.76761389801517,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -371.7790699164097,
+    -110.92037506693849,
+    0.6
+   ],
+   "yaw": 383.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -370.9126267356542,
+    -110.75609520305214,
+    1.08
+   ],
+   "yaw": 196.2215706781457,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -370.7636716805501,
+    -110.65304302132269,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -380.05722429354546,
+    -92.83192128812401,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -380.6374518568938,
+    -92.98468245704733,
+    0.6
+   ],
+   "yaw": 205.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -379.77761117207325,
+    -92.71702145661963,
+    1.08
+   ],
+   "yaw": 9.575603998499522,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -379.6220536210342,
+    -92.71735041143153,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -380.5155078003154,
+    -91.09123859807892,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -381.0957353636637,
+    -91.24399976700224,
+    0.6
+   ],
+   "yaw": 205.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -380.24815921727526,
+    -91.03122818250385,
+    1.08
+   ],
+   "yaw": 6.222797216246436,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -380.0803371278041,
+    -90.97666772138643,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -380.9737913070854,
+    -89.35055590803381,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -381.5540188704337,
+    -89.50331707695713,
+    0.6
+   ],
+   "yaw": 205.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -380.7135309574882,
+    -89.34637217194121,
+    1.08
+   ],
+   "yaw": 17.031799692300233,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -380.5386206345741,
+    -89.23598503134133,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -375.983593122257,
+    -108.30465631074709,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -376.5638206856053,
+    -108.45741747967041,
+    0.6
+   ],
+   "yaw": 385.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -375.7061292617743,
+    -108.18993650941245,
+    1.08
+   ],
+   "yaw": 189.7392375281964,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -375.5484224497457,
+    -108.19008543405461,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -375.52530961548706,
+    -110.0453390007922,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -376.1055371788354,
+    -110.19810016971552,
+    0.6
+   ],
+   "yaw": 385.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -375.28417478161185,
+    -109.93521489689765,
+    1.08
+   ],
+   "yaw": 193.32165410741175,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -375.0901389429758,
+    -109.93076812409971,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -375.06702610871713,
+    -111.78602169083729,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -375.64725367206546,
+    -111.93878285976061,
+    0.6
+   ],
+   "yaw": 385.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -374.7883951757085,
+    -111.68589292980474,
+    1.08
+   ],
+   "yaw": 191.78110634231402,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -374.63185543620585,
+    -111.6714508141448,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -383.9254080492012,
+    -93.85032908094611,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -384.5056356125496,
+    -94.00309024986943,
+    0.6
+   ],
+   "yaw": 207.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -383.698435378648,
+    -93.76167982893747,
+    1.08
+   ],
+   "yaw": 22.232716589994723,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -383.49023737668995,
+    -93.73575820425363,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -384.38369155597115,
+    -92.10964639090102,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -384.96391911931954,
+    -92.26240755982434,
+    0.6
+   ],
+   "yaw": 207.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -384.18786231274106,
+    -92.01339076003137,
+    1.08
+   ],
+   "yaw": 22.7506351233106,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -383.9485208834599,
+    -91.99507551420854,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -384.84197506274114,
+    -90.36896370085591,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -385.42220262608953,
+    -90.52172486977923,
+    0.6
+   ],
+   "yaw": 207.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -384.6472080037977,
+    -90.32325882652442,
+    1.08
+   ],
+   "yaw": 24.410048656366378,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -384.40680439022987,
+    -90.25439282416343,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -379.85177687791276,
+    -109.3230641035692,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -380.43200444126114,
+    -109.47582527249251,
+    0.6
+   ],
+   "yaw": 387.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterD",
+   "zone": "admin",
+   "pos": [
+    -379.65694664512944,
+    -109.29430987774663,
+    1.08
+   ],
+   "yaw": 200.20975117137243,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -379.4166062054015,
+    -109.20849322687671,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -379.3934933711428,
+    -111.0637467936143,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -379.9737209344912,
+    -111.21650796253762,
+    0.6
+   ],
+   "yaw": 387.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -379.12819401008846,
+    -110.98120016623419,
+    1.08
+   ],
+   "yaw": 205.70734334820077,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -378.95832269863155,
+    -110.94917591692182,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -378.9352098643729,
+    -112.80442948365939,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -379.5154374277213,
+    -112.95719065258271,
+    0.6
+   ],
+   "yaw": 387.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -378.6374434277929,
+    -112.72232868137509,
+    1.08
+   ],
+   "yaw": 191.56949397521618,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -378.5000391918616,
+    -112.68985860696691,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -387.793591804857,
+    -94.86873687376823,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -388.3738193682054,
+    -95.02149804269155,
+    0.6
+   ],
+   "yaw": 179.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterB",
+   "zone": "admin",
+   "pos": [
+    -387.5930654170275,
+    -94.77281159671962,
+    1.08
+   ],
+   "yaw": 24.731200849603695,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -387.3584211323457,
+    -94.75416599707575,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -388.2518753116269,
+    -93.12805418372312,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -388.8321028749753,
+    -93.28081535264644,
+    0.6
+   ],
+   "yaw": 179.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -388.0037398858578,
+    -93.03872881881452,
+    1.08
+   ],
+   "yaw": 4.358910186793297,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -387.81670463911564,
+    -93.01348330703064,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -388.7101588183969,
+    -91.38737149367803,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -389.2903863817453,
+    -91.54013266260135,
+    0.6
+   ],
+   "yaw": 179.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -388.44359209590795,
+    -91.3327317681547,
+    1.08
+   ],
+   "yaw": 12.27306807840936,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -388.27498814588563,
+    -91.27280061698555,
+    1.08
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -383.7199606335685,
+    -110.34147189639131,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -384.3001881969169,
+    -110.49423306531463,
+    0.6
+   ],
+   "yaw": 359.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterC",
+   "zone": "admin",
+   "pos": [
+    -383.52194835908716,
+    -110.31469999218083,
+    1.08
+   ],
+   "yaw": 198.40935629263979,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -383.28478996105724,
+    -110.22690101969883,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -383.2616771267986,
+    -112.08215458643642,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -383.841904690147,
+    -112.23491575535974,
+    0.6
+   ],
+   "yaw": 359.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -383.01400918001497,
+    -111.98306130912599,
+    1.08
+   ],
+   "yaw": 192.97699679757596,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -382.8265064542873,
+    -111.96758370974393,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Cubicle",
+   "zone": "admin",
+   "pos": [
+    -382.80339362002866,
+    -113.82283727648151,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -383.38362118337704,
+    -113.97559844540483,
+    0.6
+   ],
+   "yaw": 359.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "DeskClusterA",
+   "zone": "admin",
+   "pos": [
+    -382.5346119889179,
+    -113.77465408619935,
+    1.08
+   ],
+   "yaw": 185.76313253232166,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "admin",
+   "pos": [
+    -382.3682229475174,
+    -113.70826639978903,
+    1.08
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Table",
+   "zone": "admin",
+   "pos": [
+    -391.50989732012357,
+    -88.60861919778168,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -392.31904590472334,
+    -89.8557272797217,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -390.1915448391127,
+    -89.29560299366955,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -392.5736478529289,
+    -88.88868134080776,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -390.44614678731824,
+    -88.3285570547556,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -392.8282498011344,
+    -87.92163540189382,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -390.70074873552375,
+    -87.36151111584167,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Table",
+   "zone": "admin",
+   "pos": [
+    -383.3626349775467,
+    -119.55408924302786,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -384.17178356214646,
+    -120.80119732496789,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -382.0442824965358,
+    -120.24107303891573,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -384.426385510352,
+    -119.83415138605395,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -382.29888444474136,
+    -119.27402710000179,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -384.6809874585575,
+    -118.86710544714,
+    0.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "admin",
+   "pos": [
+    -382.55348639294687,
+    -118.30698116108783,
+    0.6
+   ],
+   "yaw": 194.75,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bin",
+   "zone": "admin",
+   "pos": [
+    -372.98414624036945,
+    -76.492656713068,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bin",
+   "zone": "admin",
+   "pos": [
+    -361.7581869137075,
+    -101.4571882968196,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  }
+ ],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Admin_Admin_Colliders",
+   "zone": "admin",
+   "pos": [
+    -356.98,
+    -94.29,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -356.9808,
+    -94.2915,
+    8.575,
+    49.6909
+   ],
+   "count": 198
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -339.593173099549,
+    -89.41716493230051,
+    22
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -352.2654381397565,
+    -76.63382817108136,
+    22
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -369.67226504020744,
+    -81.21666323878087,
+    22
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -374.406826900451,
+    -98.58283506769949,
+    22
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -361.7345618602435,
+    -111.36617182891864,
+    22
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -344.32773495979256,
+    -106.78333676121913,
+    22
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -324.12043807692595,
+    -85.34353376101205,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -335.48801882887443,
+    -67.6706501012057,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -355.0724452228452,
+    -60.05468320105015,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -375.3931320265118,
+    -65.40467355921065,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -388.68826755561514,
+    -81.67710669835414,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -389.87956192307405,
+    -102.65646623898795,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -378.51198117112557,
+    -120.3293498987943,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -358.9275547771548,
+    -127.94531679894985,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -338.6068679734882,
+    -122.59532644078935,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -325.31173244438486,
+    -106.32289330164586,
+    12
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 26,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 2500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -365.0401239920899,
+    -110.59386652326154,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -368.6045512669673,
+    -97.05522337846634,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -372.1689785418447,
+    -83.51658023367114,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -376.64467525905724,
+    -113.64908990172786,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -380.20910253393464,
+    -100.11044675693266,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -383.77352980881204,
+    -86.57180361213746,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -386.31513464819665,
+    -116.19510938378315,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -389.87956192307405,
+    -102.65646623898795,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -393.44398919795145,
+    -89.11782309419274,
+    13.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -366.6704593891394,
+    -96.54601948205527,
+    19.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 20,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "rail-console",
+   "shape": "box",
+   "pos": [
+    -358.7286444621952,
+    -111.00034671185625,
+    15.1
+   ],
+   "size": [
+    1.0,
+    2.2,
+    1.2
+   ],
+   "yaw": 14.750000000000002
+  }
+ ],
+ "places": [
+  {
+   "id": "reception",
+   "title": "Reception",
+   "pos": [
+    -334.7579434049793,
+    -88.14415519127286,
+    0.6
+   ],
+   "yaw": 194.75
+  },
+  {
+   "id": "mission-control",
+   "title": "Mission Control",
+   "pos": [
+    -366.0804009192765,
+    -93.28843893782572,
+    14.6
+   ],
+   "yaw": 14.750000000000002
+  }
+ ]
+}

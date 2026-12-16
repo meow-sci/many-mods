@@ -1,0 +1,547 @@
+{
+ "module": "railway",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Railway_Slab0",
+   "zone": "railway",
+   "pos": [
+    -285.12,
+    -12.29,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -285.1204,
+    -12.2872,
+    0.055,
+    22.8649
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_Slab1",
+   "zone": "railway",
+   "pos": [
+    -245.82,
+    -7.01,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -245.8244,
+    -7.0055,
+    0.055,
+    23.1972
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_Slab2",
+   "zone": "railway",
+   "pos": [
+    -206.25,
+    -2.94,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -206.251,
+    -2.938,
+    0.055,
+    23.2507
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_Slab3",
+   "zone": "railway",
+   "pos": [
+    -166.49,
+    -0.7,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -166.4916,
+    -0.6991,
+    0.055,
+    23.2632
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_Slab4",
+   "zone": "railway",
+   "pos": [
+    -126.48,
+    -0.02,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -126.4762,
+    -0.0217,
+    0.055,
+    22.9134
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_Slab5",
+   "zone": "railway",
+   "pos": [
+    -86.59,
+    0.0,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -86.5948,
+    0.0,
+    0.055,
+    22.8649
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_Slab6",
+   "zone": "railway",
+   "pos": [
+    -46.76,
+    0.0,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -46.7569,
+    0.0,
+    0.055,
+    22.8649
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_Slab7",
+   "zone": "railway",
+   "pos": [
+    -6.92,
+    0.0,
+    -0.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -6.919,
+    0.0,
+    0.055,
+    22.8649
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Railway_RailsVab",
+   "zone": "railway",
+   "pos": [
+    -335.79,
+    -19.41,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -335.7914,
+    -19.4085,
+    0.525,
+    32.2074
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "RailSteel",
+   "triangles": 736
+  },
+  {
+   "object": "PreGameComplex_Railway_Rails0",
+   "zone": "railway",
+   "pos": [
+    -279.02,
+    -11.43,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -279.0185,
+    -11.43,
+    0.525,
+    27.7715
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "RailSteel",
+   "triangles": 592
+  },
+  {
+   "object": "PreGameComplex_Railway_Rails1",
+   "zone": "railway",
+   "pos": [
+    -226.44,
+    -4.97,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -226.4411,
+    -4.9669,
+    0.525,
+    28.1551
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "RailSteel",
+   "triangles": 592
+  },
+  {
+   "object": "PreGameComplex_Railway_Rails2",
+   "zone": "railway",
+   "pos": [
+    -173.41,
+    -1.14,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -173.4149,
+    -1.1367,
+    0.525,
+    28.1673
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "RailSteel",
+   "triangles": 592
+  },
+  {
+   "object": "PreGameComplex_Railway_Rails3",
+   "zone": "railway",
+   "pos": [
+    -120.04,
+    -0.02,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -120.0416,
+    -0.0229,
+    0.525,
+    27.762
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "RailSteel",
+   "triangles": 592
+  },
+  {
+   "object": "PreGameComplex_Railway_Rails4",
+   "zone": "railway",
+   "pos": [
+    -66.8,
+    0.0,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -66.8009,
+    0.0,
+    0.525,
+    27.7171
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "RailSteel",
+   "triangles": 592
+  },
+  {
+   "object": "PreGameComplex_Railway_Rails5",
+   "zone": "railway",
+   "pos": [
+    -13.6,
+    0.0,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -13.6003,
+    0.0,
+    0.525,
+    27.7171
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "RailSteel",
+   "triangles": 592
+  },
+  {
+   "object": "PreGameComplex_Railway_Buffers",
+   "zone": "railway",
+   "pos": [
+    -177.45,
+    -10.13,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -177.4536,
+    -10.131,
+    2.6,
+    191.274
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "GreySteel",
+   "triangles": 128
+  },
+  {
+   "object": "PreGameComplex_Railway_PlatformDeck",
+   "zone": "railway",
+   "pos": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "yaw": 8.000000000000005,
+   "sphere": [
+    -340.0,
+    -20.0,
+    5.42,
+    16.5742
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "GreySteel",
+   "triangles": 240,
+   "moves": "platform",
+   "pivot": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "object": "PreGameComplex_Railway_PlatformGrate",
+   "zone": "railway",
+   "pos": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "yaw": 8.000000000000005,
+   "sphere": [
+    -340.0,
+    -20.0,
+    7.54,
+    7.093
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Grating",
+   "triangles": 84,
+   "moves": "platform",
+   "pivot": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "object": "PreGameComplex_Railway_PlatformBogies",
+   "zone": "railway",
+   "pos": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "yaw": 8.000000000000005,
+   "sphere": [
+    -340.0,
+    -20.0,
+    2.8,
+    13.0952
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Machines",
+   "triangles": 800,
+   "moves": "platform",
+   "pivot": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "props": [],
+ "placements": [],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Railway_Railway_Colliders",
+   "zone": "railway",
+   "pos": [
+    -146.7,
+    -7.33,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -146.7021,
+    -7.3252,
+    2.44,
+    160.8067
+   ],
+   "count": 42
+  },
+  {
+   "object": "PreGameComplex_Railway_Platform_Colliders",
+   "zone": "railway",
+   "pos": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "yaw": 8.000000000000005,
+   "sphere": [
+    -340.0,
+    -20.0,
+    4.825,
+    16.7473
+   ],
+   "count": 8,
+   "moves": "platform",
+   "pivot": [
+    -340.0,
+    -20.0,
+    0.6
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    -349.92676523044736,
+    -31.99830538282724,
+    9.0
+   ],
+   "dir": [
+    0.8835360159378298,
+    0.4063670429754717,
+    -0.23287321641631117
+   ],
+   "range": 30,
+   "outer": 50,
+   "inner": 30,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 600,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -352.8494003506088,
+    -11.202675939254265,
+    9.0
+   ],
+   "dir": [
+    0.9613192663199156,
+    -0.14708954170185198,
+    -0.23287321641631112
+   ],
+   "range": 30,
+   "outer": 50,
+   "inner": 30,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 600,
+   "when": "night"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "platform",
+   "shape": "box",
+   "pos": [
+    -340.0,
+    -20.0,
+    9.0
+   ],
+   "size": [
+    24.0,
+    22.0,
+    2.0
+   ],
+   "yaw": 8.000000000000005
+  }
+ ],
+ "places": []
+}

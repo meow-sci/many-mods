@@ -30,8 +30,8 @@ Site frame throughout: metres, x east, y north, z up (layout.py). Every size com
     M.stair('NorthStair', [(x, y, z), ...], width=3, material='GreySteel')   # steps of 0.12 m + one ramp per flight
     M.ramp(bottom, top, width)                    # a ramp collider alone
 
-    M.light('point', (x, y, z), range=14, intensity=400, when='always')     # 'always' indoors, 'night' outdoors
-    M.interactable('design-station', 'box', centre, (sx, sy, sz), yaw=0)    # or 'cylinder', size (radius, height)
+    M.light('point', (x, y, z), range=14, intensity=400, when='indoor')     # 'indoor', 'night' (outdoors), 'always' (screens)
+    M.interactable('design-station', 'box', centre, (sx, sy, sz), yaw=0)    # or 'cylinder', size (diameter, diameter, height)
     M.visit('science', 'Science Center', (x, y, z), yaw=180)                # where a visiting kitten appears
 
     # Moving pieces: built at rest in site metres; the game turns them about `pivot` (axis optional, default up).
@@ -76,7 +76,7 @@ PROPS = {   # name: (owner module, triangles)
     'Locker': ('crew', 24), 'Bunk': ('crew', 120), 'Suit': ('crew', 900),
     'ToolChest': ('vab', 60), 'Cone': ('vab', 40), 'Barrel': ('vab', 50), 'Crate': ('vab', 12),
     'Extinguisher': ('vab', 60),
-    'Rack': ('science', 40),
+    'Rack': ('science', 40), 'Workbench': ('science', 60),
     'Plant': ('grounds', 150), 'Bollard': ('grounds', 40), 'PathLamp': ('grounds', 80), 'Tree': ('grounds', 600),
     'Shrub': ('grounds', 200),
     'Cart': ('cart', 12000),
@@ -175,14 +175,14 @@ class Module:
     # pieces
     @contextlib.contextmanager
     def piece(self, name, material, zone=None, interior=False, distance=None, shadow=None, moves=None, pivot=None,
-              axis=(0, 0, 1), smooth=35, building=None):
+              axis=(0, 0, 1), yaw=0.0, smooth=35):
         assert material in materials.TABLE, f'{name}: unknown material {material}'
         p = self.pieces.get(name)
         if p is None:
             p = self.pieces[name] = dict(name=name, mesh=Mesh(), material=material, zone=zone or self.zone,
                                          interior=interior, distance=distance or (DIST_INTERIOR if interior else DIST_EXTERIOR),
                                          shadow=(not materials.blended(material)) if shadow is None else shadow,
-                                         moves=moves, pivot=pivot, axis=axis, smooth=smooth)
+                                         moves=moves, pivot=pivot, axis=axis, yaw=yaw, smooth=smooth)
         assert p['material'] == material, f'{name}: one material per piece ({p["material"]} and {material})'
         yield p['mesh']
 
@@ -293,8 +293,8 @@ class Module:
 
     # lights, interactables, visit places
     def light(self, kind, pos, dir=(0, 0, -1), range=12.0, outer=60.0, inner=40.0, color=(1, .95, .85), intensity=300.0,
-              when='always'):
-        assert kind in ('point', 'spot') and when in ('always', 'night')
+              when='indoor'):
+        assert kind in ('point', 'spot') and when in ('always', 'night', 'indoor')
         self.lights.append(dict(kind=kind, pos=list(pos), dir=list(layout.norm(dir)), range=range, outer=outer, inner=inner,
                                 color=list(color), intensity=intensity, when=when))
 
@@ -307,6 +307,55 @@ class Module:
 
 
 REGISTRY = []
+
+
+# -- building-frame helpers (layout.Frame: u along the building's axis, v to its left) --------------------------------------
+def lbox(s, frame, lo, hi):
+    """A box given by (u, v, z) corners in a building frame."""
+    c = frame.site((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)
+    eu, ev = frame.vec((hi[0] - lo[0]) / 2, 0), frame.vec(0, (hi[1] - lo[1]) / 2)
+    s.obox(c, (*eu, 0), (*ev, 0), (0, 0, (hi[2] - lo[2]) / 2))
+
+
+def lcollider(M, frame, lo, hi, building=None, moves=None):
+    c = frame.site((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)
+    M.collider_box(c, (hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), yaw=math.degrees(frame.a), building=building, moves=moves)
+
+
+def lsolid(M, s, frame, lo, hi, collider=True, building=None, moves=None):
+    """Box in the mesh and, if collider, the same box as a collider."""
+    lbox(s, frame, lo, hi)
+    if collider:
+        lcollider(M, frame, lo, hi, building, moves)
+
+
+def lpath(frame, pts):
+    """(u, v, z) points to site points."""
+    return [frame.site(u, v, z) for u, v, z in pts]
+
+
+def rail_line(s, pts, height=1.0, post=2.0, w=.05):
+    """A hand rail along site points at `height` over them: top bar and posts."""
+    for a, b in zip(pts, pts[1:]):
+        p0, p1 = (a[0], a[1], a[2] + height), (b[0], b[1], b[2] + height)
+        s.beam(p0, p1, w, w * 1.6, up=(0, 0, 1))
+        n = max(1, int(math.dist(a[:2], b[:2]) / post))
+        for i in range(n + 1):
+            q = layout.lerp(p0, p1, i / n)
+            s.box((q[0] - w / 2, q[1] - w / 2, q[2] - height), (q[0] + w / 2, q[1] + w / 2, q[2]))
+
+
+def glass_wall(M, s, a, b, z0, z1, t=.04, collider=True, building=None):
+    """A straight glass pane (balustrade or partition) from plan point a to b; its collider is 0.2 m thick."""
+    d = layout.norm((b[0] - a[0], b[1] - a[1], 0))
+    n = (-d[1] * t / 2, d[0] * t / 2, 0)
+    c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z0 + z1) / 2)
+    L_ = math.dist(a[:2], b[:2])
+    s.obox(c, (d[0] * L_ / 2, d[1] * L_ / 2, 0), n, (0, 0, (z1 - z0) / 2))
+    if collider:
+        M.collider_box(c, (L_, .2, z1 - z0), yaw=math.degrees(math.atan2(d[1], d[0])), building=building)
+
+
 
 
 # -- into Blender ----------------------------------------------------------------------------------------------------------------
@@ -394,7 +443,8 @@ def build(module):
         ob = bpy.data.objects.new(name, me)
         cr.objects.link(ob)
         h = max((v.co.z for v in me.vertices), default=0)
-        meta['props'].append(dict(name=p['name'], object=name, material=p['material'], height=h,
+        rad = max((v.co.length for v in me.vertices), default=.1)
+        meta['props'].append(dict(name=p['name'], object=name, material=p['material'], height=h, sphere=rad,
                                   distance=p['distance'] or (45 if h < SMALL_PROP else 120)))
     # Placed props of this module's own props, linked, so the .blend shows them in place.
     for pl in M.placements:

@@ -1,0 +1,569 @@
+<Assets>
+  <!-- pre-game launch complex, module crew: written by art/complex/export.py from m_crew.py.
+       Asset frame +X up, +Y east, +Z north. Drawn and collided by the launch-complex system from scene.json. -->
+  <MeshAtlas Id="PreGameComplex_Crew_Atlas" Path="Meshes/Complex/Crew.glb" />
+  <MeshAtlas Id="PreGameComplex_Crew_CollisionAtlas" Path="Meshes/Complex/Crew_Collision.glb" HostOnly="true" />
+  <StaticObject Id="PreGameComplex_Crew_Floor0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Floor0_Model">
+        <Mesh Ref="PreGameComplex_Crew_Floor0" />
+        <Material Ref="PreGameComplex_FloorConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Floor1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Floor1_Model">
+        <Mesh Ref="PreGameComplex_Crew_Floor1" />
+        <Material Ref="PreGameComplex_FloorConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Floor2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Floor2_Model">
+        <Mesh Ref="PreGameComplex_Crew_Floor2" />
+        <Material Ref="PreGameComplex_FloorConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Floor3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Floor3_Model">
+        <Mesh Ref="PreGameComplex_Crew_Floor3" />
+        <Material Ref="PreGameComplex_FloorConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Upper0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Upper0_Model">
+        <Mesh Ref="PreGameComplex_Crew_Upper0" />
+        <Material Ref="PreGameComplex_CarpetTile" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Upper1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Upper1_Model">
+        <Mesh Ref="PreGameComplex_Crew_Upper1" />
+        <Material Ref="PreGameComplex_CarpetTile" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Upper2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Upper2_Model">
+        <Mesh Ref="PreGameComplex_Crew_Upper2" />
+        <Material Ref="PreGameComplex_CarpetTile" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_UpperFrame">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_UpperFrame_Model">
+        <Mesh Ref="PreGameComplex_Crew_UpperFrame" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Stair">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Stair_Model">
+        <Mesh Ref="PreGameComplex_Crew_Stair" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CentrifugeHub">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CentrifugeHub_Model">
+        <Mesh Ref="PreGameComplex_Crew_CentrifugeHub" />
+        <Material Ref="PreGameComplex_Machines" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CentrifugeArm">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CentrifugeArm_Model">
+        <Mesh Ref="PreGameComplex_Crew_CentrifugeArm" />
+        <Material Ref="PreGameComplex_Machines" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Pool">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Pool_Model">
+        <Mesh Ref="PreGameComplex_Crew_Pool" />
+        <Material Ref="PreGameComplex_PaintedWall" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_PoolWater">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_PoolWater_Model">
+        <Mesh Ref="PreGameComplex_Crew_PoolWater" />
+        <Material Ref="PreGameComplex_Glass" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_PoolModule">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_PoolModule_Model">
+        <Mesh Ref="PreGameComplex_Crew_PoolModule" />
+        <Material Ref="PreGameComplex_Builds" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Simulator">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Simulator_Model">
+        <Mesh Ref="PreGameComplex_Crew_Simulator" />
+        <Material Ref="PreGameComplex_Machines" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Gym">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Gym_Model">
+        <Mesh Ref="PreGameComplex_Crew_Gym" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Kitchen">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Kitchen_Model">
+        <Mesh Ref="PreGameComplex_Crew_Kitchen" />
+        <Material Ref="PreGameComplex_OakSlats" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Portraits">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Portraits_Model">
+        <Mesh Ref="PreGameComplex_Crew_Portraits" />
+        <Material Ref="PreGameComplex_Signs" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Locker">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Locker_Model">
+        <Mesh Ref="PreGameComplex_Prop_Locker" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Bunk">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Bunk_Model">
+        <Mesh Ref="PreGameComplex_Prop_Bunk" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Suit">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Suit_Model">
+        <Mesh Ref="PreGameComplex_Prop_Suit" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Crew_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_1" />
+          </ConvexHull>
+          <ConvexHull Key="C2">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_2" />
+          </ConvexHull>
+          <ConvexHull Key="C3">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_3" />
+          </ConvexHull>
+          <ConvexHull Key="C4">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_4" />
+          </ConvexHull>
+          <ConvexHull Key="C5">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_5" />
+          </ConvexHull>
+          <ConvexHull Key="C6">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_6" />
+          </ConvexHull>
+          <ConvexHull Key="C7">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_7" />
+          </ConvexHull>
+          <Box Key="B8">
+            <LocationAsmb X="2.6" Y="-8.07" Z="20" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B9">
+            <LocationAsmb X="2.6" Y="-17.47" Z="20" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B10">
+            <LocationAsmb X="2.6" Y="-8.07" Z="10" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B11">
+            <LocationAsmb X="2.6" Y="-17.47" Z="10" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B12">
+            <LocationAsmb X="2.6" Y="-8.07" Z="0" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B13">
+            <LocationAsmb X="2.6" Y="-17.47" Z="0" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B14">
+            <LocationAsmb X="2.6" Y="-8.07" Z="-10" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B15">
+            <LocationAsmb X="2.6" Y="-17.47" Z="-10" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B16">
+            <LocationAsmb X="2.6" Y="-8.07" Z="-20" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B17">
+            <LocationAsmb X="2.6" Y="-17.47" Z="-20" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+          <Box Key="B18">
+            <LocationAsmb X="5.5" Y="-7.57" Z="4.9973" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1" />
+            <LengthY M="46.7945" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B19">
+            <LocationAsmb X="5.5" Y="-7.57" Z="-24.9973" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1" />
+            <LengthY M="6.7945" />
+            <LengthZ M="0.2" />
+          </Box>
+          <ConvexHull Key="C20">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_8" />
+          </ConvexHull>
+          <Cylinder Key="C21">
+            <LocationAsmb X="2.1" Y="4.53" Z="20" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="3" />
+            <Radius M="1.2" />
+          </Cylinder>
+          <ConvexHull Key="C22">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_9" />
+          </ConvexHull>
+          <ConvexHull Key="C23">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_10" />
+          </ConvexHull>
+          <ConvexHull Key="C24">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_11" />
+          </ConvexHull>
+          <ConvexHull Key="C25">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_12" />
+          </ConvexHull>
+          <ConvexHull Key="C26">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_13" />
+          </ConvexHull>
+          <ConvexHull Key="C27">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_14" />
+          </ConvexHull>
+          <ConvexHull Key="C28">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_15" />
+          </ConvexHull>
+          <ConvexHull Key="C29">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_16" />
+          </ConvexHull>
+          <ConvexHull Key="C30">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_17" />
+          </ConvexHull>
+          <ConvexHull Key="C31">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_18" />
+          </ConvexHull>
+          <ConvexHull Key="C32">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_19" />
+          </ConvexHull>
+          <ConvexHull Key="C33">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_20" />
+          </ConvexHull>
+          <ConvexHull Key="C34">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_21" />
+          </ConvexHull>
+          <ConvexHull Key="C35">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_22" />
+          </ConvexHull>
+          <ConvexHull Key="C36">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_23" />
+          </ConvexHull>
+          <ConvexHull Key="C37">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_24" />
+          </ConvexHull>
+          <ConvexHull Key="C38">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_25" />
+          </ConvexHull>
+          <ConvexHull Key="C39">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_26" />
+          </ConvexHull>
+          <ConvexHull Key="C40">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_27" />
+          </ConvexHull>
+          <ConvexHull Key="C41">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_28" />
+          </ConvexHull>
+          <ConvexHull Key="C42">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_29" />
+          </ConvexHull>
+          <ConvexHull Key="C43">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_30" />
+          </ConvexHull>
+          <ConvexHull Key="C44">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_31" />
+          </ConvexHull>
+          <ConvexHull Key="C45">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_32" />
+          </ConvexHull>
+          <ConvexHull Key="C46">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_33" />
+          </ConvexHull>
+          <ConvexHull Key="C47">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_34" />
+          </ConvexHull>
+          <ConvexHull Key="C48">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_35" />
+          </ConvexHull>
+          <ConvexHull Key="C49">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_36" />
+          </ConvexHull>
+          <ConvexHull Key="C50">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_37" />
+          </ConvexHull>
+          <ConvexHull Key="C51">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_38" />
+          </ConvexHull>
+          <ConvexHull Key="C52">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_39" />
+          </ConvexHull>
+          <ConvexHull Key="C53">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_40" />
+          </ConvexHull>
+          <ConvexHull Key="C54">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_41" />
+          </ConvexHull>
+          <ConvexHull Key="C55">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_42" />
+          </ConvexHull>
+          <ConvexHull Key="C56">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_43" />
+          </ConvexHull>
+          <ConvexHull Key="C57">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Crew_44" />
+          </ConvexHull>
+          <Cylinder Key="C58">
+            <LocationAsmb X="1.025" Y="8.53" Z="-2" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="0.85" />
+            <Radius M="4" />
+          </Cylinder>
+          <Cylinder Key="C59">
+            <LocationAsmb X="1.9" Y="-2.47" Z="-6" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="2.6" />
+            <Radius M="2" />
+          </Cylinder>
+          <Box Key="B60">
+            <LocationAsmb X="1.1" Y="-13.77" Z="6" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1" />
+            <LengthY M="0.8" />
+            <LengthZ M="1.4" />
+          </Box>
+          <Box Key="B61">
+            <LocationAsmb X="1.1" Y="-13.77" Z="3.8" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1" />
+            <LengthY M="0.8" />
+            <LengthZ M="1.4" />
+          </Box>
+          <Box Key="B62">
+            <LocationAsmb X="1.1" Y="-13.77" Z="1.6" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1" />
+            <LengthY M="0.8" />
+            <LengthZ M="1.4" />
+          </Box>
+          <Box Key="B63">
+            <LocationAsmb X="1.1" Y="-13.77" Z="-0.6" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1" />
+            <LengthY M="0.8" />
+            <LengthZ M="1.4" />
+          </Box>
+          <Box Key="B64">
+            <LocationAsmb X="5.45" Y="-23.07" Z="-8" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.9" />
+            <LengthY M="8" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B65">
+            <LocationAsmb X="5.375" Y="-16.97" Z="-9" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.75" />
+            <LengthY M="10" />
+            <LengthZ M="1" />
+          </Box>
+          <Box Key="B66">
+            <LocationAsmb X="6.2" Y="-26.77" Z="0" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="2.4" />
+            <LengthY M="8" />
+            <LengthZ M="0.2" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Centrifuge_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <Box Key="B1">
+            <LocationAsmb X="1.9" Y="6.5" Z="0" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.8" />
+            <LengthY M="2" />
+            <LengthZ M="1.8" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+</Assets>

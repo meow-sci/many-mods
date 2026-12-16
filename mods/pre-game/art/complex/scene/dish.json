@@ -1,0 +1,165 @@
+{
+ "module": "dish",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Dish_Tower",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    -0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.0,
+    -192.0,
+    11.775,
+    14.3523
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 92
+  },
+  {
+   "object": "PreGameComplex_Dish_Turret",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    24.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.0,
+    -192.0,
+    28.0,
+    11.0667
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Dish",
+   "triangles": 128,
+   "moves": "dish-turret",
+   "pivot": [
+    -85.0,
+    -192.0,
+    24.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "object": "PreGameComplex_Dish_Bowl",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    31.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.0,
+    -192.0,
+    46.55,
+    32.1018
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Dish",
+   "triangles": 2356,
+   "moves": "dish-bowl",
+   "pivot": [
+    -85.0,
+    -192.0,
+    31.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "props": [],
+ "placements": [],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Dish_Dish_Colliders",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.0,
+    -192.0,
+    11.775,
+    12.235
+   ],
+   "count": 1
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -85,
+    -192,
+    63.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 4,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.05
+   ],
+   "intensity": 60,
+   "when": "night"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "dish",
+   "shape": "cylinder",
+   "pos": [
+    -85,
+    -192,
+    25.0
+   ],
+   "size": [
+    64.0,
+    64.0,
+    50.0
+   ],
+   "yaw": 0.0
+  }
+ ],
+ "places": [
+  {
+   "id": "dish",
+   "title": "Ground station",
+   "pos": [
+    -128.0,
+    -190.0,
+    0.0
+   ],
+   "yaw": 0.0
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "module": "cart",
+ "pieces": [],
+ "props": [
+  {
+   "name": "Cart",
+   "object": "PreGameComplex_Prop_Cart",
+   "material": "Cart",
+   "height": 1.7999999523162842,
+   "sphere": 2.198726863294776,
+   "distance": 120,
+   "triangles": 284
+  }
+ ],
+ "placements": [],
+ "colliders": [],
+ "lights": [],
+ "interactables": [],
+ "places": []
+}

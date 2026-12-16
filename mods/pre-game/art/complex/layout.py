@@ -291,6 +291,34 @@ def poly_area(poly):
     return .5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))
 
 
+def triangulate(poly):
+    """Ear clipping of a simple plan polygon: [(i, j, k)] counter-clockwise."""
+    idx = list(range(len(poly)))
+    if poly_area(poly) < 0:
+        idx.reverse()
+    out = []
+
+    def cross2(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    guard = 0
+    while len(idx) > 3 and guard < 10000:
+        guard += 1
+        for k in range(len(idx)):
+            i, j, l = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+            a, b, c = poly[i], poly[j], poly[l]
+            if cross2(a, b, c) <= 1e-9:
+                continue
+            if any(cross2(a, b, poly[m]) >= 0 and cross2(b, c, poly[m]) >= 0 and cross2(c, a, poly[m]) >= 0
+                   for m in idx if m not in (i, j, l)):
+                continue
+            out.append((i, j, l))
+            idx.pop(k)
+            break
+    out.append(tuple(idx))
+    return out
+
+
 def inside_poly(p, poly):
     """Even-odd test for any simple polygon."""
     x, y = p[0], p[1]
