@@ -1,26 +1,36 @@
-"""The bubbles' frame and glass: the Amazon Spheres' pentagon pattern on any surface of revolution.
+"""The bubbles' frame and glass: the Amazon Spheres' two layers on any surface of revolution.
 
 Pattern: a geodesic icosahedron of frequency n (class I) on the unit sphere, its faces turned into pentagons by Conway's
-gyro (each triangle becomes three pentagons: centre, the two thirds of one edge, the corner, a third of the next edge),
-so 60 n^2 pentagons. n is chosen per bubble so that a pentagon is about frame.cell metres across. Each unit direction is
-mapped onto the bubble by polar angle (arc length of the profile, so the egg's cells stay even) and azimuth.
+gyro (each triangle becomes three pentagons), so 60 n^2 pentagons; n is chosen per bubble so that a cell is about
+frame.cell metres across. Each unit direction is mapped onto the bubble by polar angle (arc length of the profile, so the
+egg's cells stay even) and azimuth.
 
-Cut where layout.keep() says: at the plinth top, at the door opening, at the true intersection with each neighbour.
-Primary bars follow the pentagons' edges (rectangular section, wide at the nodes, narrow mid-span, smooth normals); each
-pentagon has two secondary bars (triangular section), the diagonals from the gyro's face centre, and three flat glass
-panes between them, inner and outer faces frame.glass apart. All of it split into frame.sectors sectors by azimuth: <Name>FrameS<k> (WhiteSteel) and
-<Name>GlassS<k> (Glass).
+Structure (inside, WhiteSteel, <Name>FrameS<k>): one closed web of bone-like arms. Each cell contributes its half of the
+arms around it: a strip from the cell line (the arm's spine, frame.depth deep, frame.nodeDepth at the nodes) to the rim
+of its hole, 15 steps round: three at each corner (the fork, rounded with a fillet that grows where the corner is sharp)
+and one along each arm. Rhombus section, all normals smooth, so arms read as round bone and swell into the forks.
 
-Also here, because they follow the same surfaces: plinths, entrance steps, lintels and posts, the VAB portal, the ribs,
-walls and glass where bubbles meet, and the dome wall colliders (tilted boxes 0.4 m thick).
+Glazing (outside, NetGlass, <Name>GlassS<k>): each cell fanned from its centre into five triangles, each cut into flat
+panes of at most frame.glazing.pane; every pane is one flat triangle mapped whole onto the net glass texture
+(materials.NET_UV), so the net's bars cost no triangles. The panes form a closed skin frame.glazing.gap thick.
+
+Cuts (plinth, door, neighbours, crown for the structure) never show half cells or half panes: every point beyond a cut is
+slid along the surface onto the cut line, so the web and the panes end in a line hidden under the ring beam, the rib, the
+portal or the lintel, and the bars of the cut panes run along it.
+
+Also here, because they follow the same surfaces: plinths and ring beams, crown rings, the ribs, walls, doors and glass
+where bubbles meet, the VAB portal and the dome wall colliders (tilted boxes 0.4 m thick).
 """
 import math
 
 import layout as lay
+import materials
 from layout import add, sub, mul, dot, cross, norm, lerp, length
 
 F = lay.L['frame']
+G = F['glazing']
 PHI = (1 + 5 ** .5) / 2
+ZP = lay.FLOOR + lay.L['plinth']['height']                   # where the frame stands: the plinth's top
 
 
 # -- the pattern on the unit sphere ------------------------------------------------------------------------------------------------
@@ -91,179 +101,374 @@ def gyro(verts, faces):
     return pts, pents
 
 
-# -- a bubble's frame ------------------------------------------------------------------------------------------------------------------
+def relax(pts, pents, rounds=80):
+    """Pure gyro leaves one corner of every pentagon straight (two of its edges lie on one geodesic edge). Relaxing each
+    point toward the mean of its neighbours on the sphere opens it into the Spheres' irregular pentagons, with a fork at
+    every node."""
+    nb = [set() for _ in pts]
+    for p in pents:
+        for k in range(5):
+            a, b = p[k], p[(k + 1) % 5]
+            nb[a].add(b)
+            nb[b].add(a)
+    nb = [list(x) for x in nb]
+    pts = list(pts)
+    for _ in range(rounds):
+        new = []
+        for i, p in enumerate(pts):
+            m = (0.0, 0.0, 0.0)
+            for j in nb[i]:
+                m = add(m, pts[j])
+            m = mul(m, 1 / len(nb[i]))
+            new.append(norm(lerp(p, m, .5)))
+        pts = new
+    return pts, pents
+
+
+# -- the surfaces ----------------------------------------------------------------------------------------------------------------
+def snormal(B, p):
+    """Outward unit normal of bubble B at (or near) p, from the implicit surface."""
+    dx, dy = p[0] - B.c[0], p[1] - B.c[1]
+    if B.kind == 'sphere':
+        return norm((dx, dy, p[2] - B.zc))
+    h = B.up if p[2] >= B.zb else B.down
+    return norm((2 * dx / B.B ** 2, 2 * dy / B.B ** 2, 2 * (p[2] - B.zb) / h ** 2))
+
+
+def project(B, p):
+    """The surface point nearest p (Newton steps along the gradient)."""
+    if B.kind == 'sphere':
+        c = (B.c[0], B.c[1], B.zc)
+        return add(c, mul(norm(sub(p, c)), B.R))
+    for _ in range(4):
+        dx, dy, dz = p[0] - B.c[0], p[1] - B.c[1], p[2] - B.zb
+        h = B.up if dz >= 0 else B.down
+        f = (dx * dx + dy * dy) / B.B ** 2 + dz * dz / h ** 2 - 1
+        g = (2 * dx / B.B ** 2, 2 * dy / B.B ** 2, 2 * dz / h ** 2)
+        p = sub(p, mul(g, f / max(dot(g, g), 1e-12)))
+    return p
+
+
+def z_at_r(B, r):
+    """Height of the upper surface at radius r from the axis."""
+    if B.kind == 'sphere':
+        return B.zc + math.sqrt(B.R ** 2 - r * r)
+    return B.zb + B.up * math.sqrt(1 - (r / B.B) ** 2)
+
+
+def crown(name):
+    """(z, radius) of the crown ring's circle on the surface."""
+    B = lay.BUBBLES[name]
+    r = F['crown']['radius'][name]
+    return z_at_r(B, r), r
+
+
+_ARCH = {}
+
+
+def arch(A, Bn):
+    """The intersection of A and B seen in the wall plane: (origin, along, [(s, point)] sorted by s)."""
+    k = (A.name, Bn.name)
+    if k not in _ARCH:
+        o, along, _ = lay.wall_frame(A, Bn)
+        curve = lay.intersection(A, Bn, step=.3)
+        pts = sorted(((dot(sub(p, o), along), p) for p in curve), key=lambda x: x[0])
+        _ARCH[k] = (o, along, pts)
+    return _ARCH[k]
+
+
+def arch_over(A, Bn, p):
+    """The point of the intersection curve straight above p in the wall plane (the region beyond the wall, seen in the
+    wall plane, lies under the arch: a vertical move onto it is continuous, so no face spans the doorway)."""
+    o, along, pts = arch(A, Bn)
+    sv = dot(sub(p, o), along)
+    if sv <= pts[0][0]:
+        return pts[0][1]
+    for (s0, p0), (s1, p1) in zip(pts, pts[1:]):
+        if s0 <= sv <= s1:
+            return lerp(p0, p1, (sv - s0) / max(s1 - s0, 1e-9))
+    return pts[-1][1]
+
+
+def kept(name, p, with_crown=False):
+    g = lay.keep(name, p)
+    if with_crown:
+        g = min(g, crown(name)[0] - p[2])
+    return g
+
+
+VAB_MARGIN = 2.0                  # glass and frame end this far above the VAB's arch, under the portal
+
+
+def clamp(name, p):
+    """Surface point p, or where it lands when moved onto the cut it lies beyond, always straight up (in the wall plane for
+    a neighbour), so the move is continuous and a face never spans an opening: onto the plinth's top, the intersection
+    with a neighbour, the lintel of a door or the VAB's arch."""
+    B = lay.BUBBLES[name]
+    for _ in range(6):
+        moved = False
+        az = math.atan2(p[1] - B.c[1], p[0] - B.c[0])
+        if p[2] < ZP - 1e-7:
+            p, moved = B.point(az, ZP), True
+        for nb in lay.neighbours(name):
+            N = lay.BUBBLES[nb]
+            if N.outside(p) < -1e-6:
+                p, moved = arch_over(B, N, p), True
+        if door_clamp_needed(name, p):
+            p, moved = door_clamp(name, p), True
+        if not moved:
+            break
+    return p
+
+
+def door_clamp_needed(name, p):
+    if name == 'vab':
+        u, v = lay.BUBBLES['vab'].frame.local(p)
+        return u > 0 and p[2] < arch_z(v) + VAB_MARGIN - 1e-6
+    return lay.door_outside(name, p) < -1e-6
+
+
+def arch_z(v):
+    W, H = lay.VAB_DOOR['width'] / 2, lay.VAB_DOOR['height']
+    return lay.FLOOR + H * (1 - min(1.0, (v / W) ** 2)) if abs(v) < W else -1e9
+
+
+def door_clamp(name, p):
+    B = lay.BUBBLES[name]
+    if name == 'vab':
+        u, v = B.frame.local(p)
+        z = arch_z(v) + VAB_MARGIN
+        rh = B.r_at(z)
+        return B.frame.site(math.sqrt(max(rh * rh - v * v, 0)), v, z)
+    az = math.atan2(p[1] - B.c[1], p[0] - B.c[0])
+    return B.point(az, lay.FLOOR + lay.ENT['height'])
+
+
+# -- a bubble's pattern ----------------------------------------------------------------------------------------------------------
 class Frame:
-    """The pattern mapped onto bubble `name`; geometry computed on demand, cut by layout.keep."""
+    """The pattern mapped onto bubble `name`."""
 
     def __init__(self, name, n=None):
         self.name = name
         self.B = lay.BUBBLES[name]
         self.spin = self.B.frame.a
         self.n = n or self.choose_n()
-        self.dirs, self.pents = gyro(*geodesic(self.n))
+        self.dirs, self.pents = relax(*gyro(*geodesic(self.n)))
         self.pos = [self.map(d) for d in self.dirs]
 
     def map(self, d):
         return self.B.map_dir(d, self.spin)
 
     def curve(self, a, b, t):
-        """Point t (0..1) along the bar from point a to b, on the surface."""
+        """Point t (0..1) along the cell line from point a to b, on the surface."""
         return self.map(norm(lerp(self.dirs[a], self.dirs[b], t)))
 
     def choose_n(self):
         best = None
+        target = F['cell'][self.name]
         for n in range(1, 8):
             dirs, pents = gyro(*geodesic(n))
             pos = [self.B.map_dir(d) for d in dirs]
             sizes = [max(math.dist(pos[i], pos[j]) for i in p for j in p) for p in pents
                      if all(pos[i][2] > lay.FLOOR for i in p)]
             mean = sum(sizes) / len(sizes)
-            if best is None or abs(mean - F['cell']) < abs(best[1] - F['cell']):
+            if best is None or abs(mean - target) < abs(best[1] - target):
                 best = (n, mean)
         self.mean_size = best[1]
         return best[0]
-
-    def g(self, p):
-        return lay.keep(self.name, p)
 
     def sector(self, p, count):
         a = (math.atan2(p[1] - self.B.c[1], p[0] - self.B.c[0]) - self.spin) % math.tau
         return min(count - 1, int(a / math.tau * count))
 
-    def edges(self):
-        seen = {}
-        for p in self.pents:
-            for i in range(5):
-                a, b = p[i], p[(i + 1) % 5]
-                seen.setdefault((min(a, b), max(a, b)), 0)
-                seen[min(a, b), max(a, b)] += 1
-        return list(seen)
 
-    def intervals(self, f, steps=10):
-        """Kept parts [(t0, t1)] of a curve f(t), t in 0..1, ends found by bisection."""
-        ts = [i / steps for i in range(steps + 1)]
-        gs = [self.g(f(t)) for t in ts]
-        out, start = [], (0.0 if gs[0] > 0 else None)
-
-        def edge(t0, t1, inside0):
-            for _ in range(30):
-                m = (t0 + t1) / 2
-                if (self.g(f(m)) > 0) == inside0:
-                    t0 = m
-                else:
-                    t1 = m
-            return (t0 + t1) / 2
-
-        for i in range(steps):
-            a, b = gs[i] > 0, gs[i + 1] > 0
-            if a and not b:
-                out.append((start, edge(ts[i], ts[i + 1], True)))
-                start = None
-            elif b and not a:
-                start = edge(ts[i], ts[i + 1], False)
-        if start is not None:
-            out.append((start, 1.0))
-        return [(a, b) for a, b in out if b - a > 1e-3]
+ARC = 7                      # points round each fork's fillet
+SHOULDER = (.62, .62)        # the arm's section: shoulder this far out to the rim, this high of the spine's depth
 
 
-def width(t, node, mid):
-    return mid + (node - mid) * abs(2 * t - 1) ** 1.5
-
-
-def tube(s, loops, smooth=True):
-    """Closed tube through rings of points (same count); sides smooth, caps flat."""
-    vs = [[s.vert(p) for p in ring] for ring in loops]
-    k = len(vs[0])
-    for a, b in zip(vs, vs[1:]):
-        for i in range(k):
-            j = (i + 1) % k
-            s.face((a[i], a[j], b[j], b[i])).smooth = smooth
-    s.face(list(reversed(vs[0]))).smooth = False
-    s.face(vs[-1]).smooth = False
-
-
-def bar_ring(c, tangent, normal, w, d, sides, inset=0.0):
-    side = norm(cross(tangent, normal))
-    up = norm(cross(side, tangent))
-    c = add(c, mul(up, inset))
-    if sides == 4:
-        return [add(c, add(mul(side, sw * w / 2), mul(up, su * d / 2))) for sw, su in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
-    return [add(c, add(mul(side, math.cos(a) * w / 2), mul(up, math.sin(a) * d / 2)))
-            for a in (math.pi / 2, math.pi / 2 + math.tau / 3, math.pi / 2 + 2 * math.tau / 3)]
+def ekey(a, b):
+    return (a, b) if a < b else (b, a)
 
 
 def build_frame(M, name):
-    """Frame and glass pieces of one bubble. Returns statistics."""
+    """Structure and glazing of one bubble. Returns statistics."""
     fr = Frame(name)
-    B = fr.B
-    N = F['sectors'][name]
-    Name = name.capitalize()
-    node, mid, depth = F['primary']
-    sw, sd = F['secondary']
-    stats = dict(n=fr.n, pentagons=0, bars=0, panes=0, mean=round(getattr(fr, 'mean_size', 0), 2))
-
-    # Primary bars along the pentagons' edges.
-    for a, b in fr.edges():
-        f = (lambda t, a=a, b=b: fr.curve(a, b, t))
-        for t0, t1 in fr.intervals(f):
-            ts = [t0, (t0 + t1) / 2, t1]
-            loops = []
-            for t in ts:
-                p = f(t)
-                tan = norm(sub(f(min(1, t + 1e-3)), f(max(0, t - 1e-3))))
-                loops.append(bar_ring(p, tan, B.normal(p), width(t, node, mid), depth, 4))
-            with M.piece(f'{Name}FrameS{fr.sector(f(.5 * (t0 + t1)), N)}', 'WhiteSteel', zone=name, smooth=None) as s:
-                tube(s, loops)
-            stats['bars'] += 1
-
-    # Glazing, F['glazing']['offset'] outside the structure: per pentagon its three triangles (from corner 0), each cut
-    # into subdivide x subdivide flat panes whose corners lie on the surface pushed out, so neighbouring panes tilt a
-    # little apart (flat normals, never smoothed); and the net: thin bars along the two diagonals.
-    # TODO(glazing net): the full net (2 to 3.5 m triangles with a steel star at each node, design.md "Bubbles") needs a
-    # bar on every pane edge; at about 8 triangles a bar that is some 250 000 triangles more, so it waits for a texture
-    # trick or a cheaper bar. Add it in glazing_net() below; the panes already have the right size.
-    GZ = F['glazing']
-    off, sub_n = GZ['offset'], GZ['subdivide']
-    nw, nd = GZ['net']
-
-    def out(p):
-        return add(p, mul(B.normal(p), off))
-
-    glass = {}
-    for pent in fr.pents:
-        corners = [fr.pos[i] for i in pent]
-        dirs = [fr.dirs[i] for i in pent]
-        any_kept = False
-        for i in (2, 3):
-            p, q = corners[0], corners[i]
-            f = (lambda t, p=p, q=q: fr.map(norm(lerp(dirs[0], dirs[i], t))))
-            for t0, t1 in fr.intervals(f, 6):
-                a, b = out(f(t0)), out(f(t1))
-                tan = norm(sub(b, a))
-                loops = [bar_ring(x, tan, B.normal(x), nw, nd, 3) for x in (a, b)]
-                with M.piece(f'{Name}NetS{fr.sector(lerp(a, b, .5), N)}', 'GreySteel', zone=name, smooth=None) as s:
-                    tube(s, loops)
-                any_kept = True
-        for i in (1, 2, 3):
-            for tri_d in subdivide([dirs[0], dirs[i], dirs[i + 1]], sub_n):
-                tri = clip_polygon([fr.map(d) for d in tri_d], fr.g)
-                if len(tri) < 3:
-                    continue
-                mid = mul(add(add(tri[0], tri[1]), tri[2]), 1 / 3)
-                k = fr.sector(mid, N)
-                glass.setdefault(k, []).append([out(x) for x in tri])
-                stats['panes'] += 1
-                any_kept = True
-        stats['pentagons'] += any_kept
-    for k, polys in glass.items():
-        with M.piece(f'{Name}GlassS{k}', 'Glass', zone=name, smooth=None) as s:
-            double_layer(s, polys, B.normal, F['glass'])
-    glazing_net(M, fr, name)
+    stats = dict(n=fr.n, mean=round(fr.mean_size, 2))
+    stats.update(structure(M, fr))
+    stats.update(glazing(M, fr))
+    stats['feet'] = feet(M, fr)
     return stats
 
 
+def structure(M, fr):
+    B, name = fr.B, fr.name
+    N = F['sectors'][name]
+    Name = name.capitalize()
+    w = F['arm'][name] / 2
+    hd, hn = F['depth'] / 2 * w / .5, F['nodeDepth'] / 2 * w / .5
+    fil = F['fillet'] * fr.mean_size
+    elen = {}
+    for p in fr.pents:
+        for k in range(5):
+            e = ekey(p[k], p[(k + 1) % 5])
+            elen[e] = math.dist(fr.pos[e[0]], fr.pos[e[1]])
+    ds = {e: min(.3 * L_, fil) for e, L_ in elen.items()}
+    spine = {}                                                   # spine points (surface, clamped) by key
+
+    def sample(e, v):
+        k = ('e', e, v)
+        if k not in spine:
+            t = ds[e] / elen[e]
+            spine[k] = fr.curve(e[0], e[1], t if v == e[0] else 1 - t)
+        return k
+
+    def mid(e):
+        k = ('m', e)
+        if k not in spine:
+            spine[k] = fr.curve(e[0], e[1], .5)
+        return k
+
+    cells = []
+    for ci, pent in enumerate(fr.pents):
+        keys, holes, depth, runs_ = [], [], [], []
+        cen = fr.map(norm(sum_pts([fr.dirs[i] for i in pent])))
+        for k in range(5):
+            v, vp, vn = pent[k], pent[k - 1], pent[(k + 1) % 5]
+            ep, en = ekey(v, vp), ekey(v, vn)
+            kp, kn = sample(ep, v), sample(en, v)
+            spine.setdefault(('v', v), fr.pos[v])
+            V = fr.pos[v]
+            nv = snormal(B, V)
+
+            def tdir(q):
+                d = sub(q, V)
+                return norm(sub(d, mul(nv, dot(d, nv))))
+            e0, e1 = tdir(spine[kp]), tdir(spine[kn])
+            alpha = math.acos(max(-1.0, min(1.0, dot(e0, e1))))
+            bis = add(e0, e1)
+            if length(bis) < 1e-3:
+                bis = cross(nv, e0)
+            if dot(bis, sub(cen, V)) < 0:
+                bis = mul(bis, -1)
+            bis = norm(bis)
+            d = min(ds[ep], ds[en])
+            rho = max(.15, d * math.tan(alpha / 2) - w)
+            o = add(V, mul(bis, (w + rho) / math.sin(alpha / 2)))       # the fillet's centre
+            r0 = mul(norm(sub(add(V, mul(e0, d)), o)), rho)
+            r1 = mul(norm(sub(add(V, mul(e1, d)), o)), rho)
+            om = math.acos(max(-1.0, min(1.0, dot(r0, r1) / rho ** 2)))
+            ts = [i / (ARC - 1) for i in range(ARC)]
+            for t in ts:                                                  # slerp round the fillet
+                if om < 1e-4:
+                    q = lerp(r0, r1, t)
+                else:
+                    q = add(mul(r0, math.sin((1 - t) * om) / math.sin(om)), mul(r1, math.sin(t * om) / math.sin(om)))
+                holes.append(project(B, add(o, q)))
+            keys += [kp] + [('v', v)] * (ARC - 2) + [kn]
+            depth += [hd] + [hn] * (ARC - 2) + [hd]
+            # the arm's middle, to the next corner
+            km = mid(en)
+            pm = spine[km]
+            nm = snormal(B, pm)
+            along = sub(spine[sample(en, vn)], spine[kn])
+            inward = sub(cen, pm)
+            inward = sub(inward, mul(nm, dot(inward, nm)))
+            inward = norm(sub(inward, mul(norm(along), dot(inward, norm(along)))))
+            holes.append(project(B, add(pm, mul(inward, w))))
+            keys.append(km)
+            depth.append(hd)
+            runs_.append([('v', v), kn, km, sample(en, vn), ('v', vn)])
+        pts = [spine[k] for k in keys] + holes
+        flags = [kept(name, p) > 0 for p in pts]
+        if not any(flags):
+            continue
+        m_ = len(keys)
+        col_ok = [flags[i] or flags[m_ + i] for i in range(m_)]
+        cells.append(dict(i=ci, pent=pent, keys=keys, holes=holes, depth=depth, runs=runs_, ok=col_ok, cut=not all(flags)))
+    clamped = {k: clamp(name, p) for k, p in spine.items()}
+    owner = {}
+    for c in cells:
+        c['holes'] = [clamp(name, p) for p in c['holes']]
+        c['shoulders'] = [clamp(name, project(B, lerp(clamped[k], h, SHOULDER[0]))) for k, h in zip(c['keys'], c['holes'])]
+        ctr = mul(sum_pts([clamped[k] for k in c['keys']]), 1 / len(c['keys']))
+        c['sector'] = fr.sector(ctr, N)
+        if c['cut']:
+            continue
+        for k in range(5):
+            owner.setdefault(ekey(c['pent'][k], c['pent'][(k + 1) % 5]), []).append(c['sector'])
+    verts = {}
+
+    def spine_vert(s, sec, key, hdepth):
+        kk = (sec, key)
+        if kk not in verts:                      # outer face on the surface, the depth all inside it
+            p = clamped[key]
+            n = snormal(B, p)
+            verts[kk] = (s.vert(p), s.vert(sub(p, mul(n, 2 * hdepth))))
+        return verts[kk]
+
+    caps = solo = 0
+    for c in cells:
+        sec = c['sector']
+        with M.piece(f'{Name}FrameS{sec}', 'WhiteSteel', zone=name, smooth=None) as s:
+            if c['cut']:                                 # a cut cell is its own closed ring, ended where it is cut away
+                local = {}
+                sp = []
+                for k, d in zip(c['keys'], c['depth']):
+                    if k not in local:
+                        p = clamped[k]
+                        local[k] = (s.vert(p), s.vert(sub(p, mul(snormal(B, p), 2 * d))))
+                    sp.append(local[k])
+                solo += 1
+            else:
+                sp = [spine_vert(s, sec, k, d) for k, d in zip(c['keys'], c['depth'])]
+            rows = []
+            for (co, ci_), h, sh, d in zip(sp, c['holes'], c['shoulders'], c['depth']):
+                n = snormal(B, sh)
+                rows.append((co, s.vert(sub(sh, mul(n, d * (1 - SHOULDER[1])))), s.vert(sub(h, mul(snormal(B, h), d))),
+                             s.vert(sub(sh, mul(n, d * (1 + SHOULDER[1])))), ci_))
+            m = len(rows)
+            ok = c['ok']
+            seg = [ok[i] or ok[(i + 1) % m] for i in range(m)]
+            for i in range(m):
+                if not seg[i]:
+                    continue
+                j = (i + 1) % m
+                a, b = rows[i], rows[j]
+                for r in range(4):
+                    if r == 0 and a[0] is b[0]:
+                        s.face((a[0], b[1], a[1])).smooth = True
+                    elif r == 3 and a[4] is b[4]:
+                        s.face((a[3], b[3], a[4])).smooth = True
+                    else:
+                        s.face((a[r], b[r], b[r + 1], a[r + 1])).smooth = True
+                if c['cut'] and a[0] is not b[0]:
+                    s.face((a[0], a[4], b[4], b[0])).smooth = False
+            if c['cut']:
+                for i in range(m):                       # the end of each kept run
+                    if seg[i] != seg[i - 1]:
+                        r = rows[i]
+                        s.face(r if seg[i] else r[::-1]).smooth = False
+                continue
+            for k, run in enumerate(c['runs']):              # close the arm where no neighbour of this piece goes on
+                e = ekey(c['pent'][k], c['pent'][(k + 1) % 5])
+                if owner[e].count(sec) > 1:
+                    continue
+                vs = [verts[(sec, x)] for x in run]
+                for a, b in zip(vs, vs[1:]):
+                    s.face((a[0], b[0], b[1], a[1])).smooth = True
+                caps += 1
+    return dict(cells=len(cells), caps=caps, cut=solo)
+
+
+def sum_pts(ps):
+    out = (0.0, 0.0, 0.0)
+    for p in ps:
+        out = add(out, p)
+    return out
+
+
 def subdivide(tri, n):
-    """A spherical triangle of unit directions cut into n x n triangles (directions, counter-clockwise kept)."""
+    """A spherical triangle of unit directions cut into n x n triangles (directions, order kept)."""
     a, b, c = tri
 
     def at(i, j):
@@ -278,74 +483,101 @@ def subdivide(tri, n):
     return out
 
 
-def glazing_net(M, fr, name):
-    """Place for the full glazing net (bars on every pane edge, steel stars at the nodes): not built yet, see build_frame."""
-    return None
+def glazing(M, fr):
+    """Flat panes, frame.glazing.offset outside the structure: per cell five fan triangles from its centre, each cut into
+    n x n panes (n per bubble, so neighbouring cells share their pane corners)."""
+    B, name = fr.B, fr.name
+    N = F['sectors'][name]
+    Name = name.capitalize()
+    off = G['offset']
+    sides = []
+    for pent in fr.pents[::7]:
+        cd = norm(sum_pts([fr.dirs[i] for i in pent]))
+        c = fr.map(cd)
+        sides += [math.dist(c, fr.pos[i]) for i in pent] + [math.dist(fr.pos[pent[k]], fr.pos[pent[k - 1]]) for k in range(5)]
+    sides.sort()
+    n = max(1, math.ceil(sides[int(len(sides) * .8)] / G['pane']))
+    longest = sides[-1] / n
+    cache = {}
 
+    def gpoint(d):
+        k = tuple(round(x, 7) for x in d)
+        if k not in cache:
+            p = fr.map(d)
+            ok = kept(name, p) > 0
+            q = clamp(name, p) if not ok else p
+            cache[k] = (add(q, mul(snormal(B, q), off)), ok)
+        return cache[k]
 
-# -- glass ----------------------------------------------------------------------------------------------------------------------------
-def crossing(a, b, g):
-    """Where g changes sign on the segment a-b; computed from the ordered endpoints so both neighbours agree."""
-    if b < a:
-        a, b = b, a
-    ga = g(a) > 0
-    t0, t1 = 0.0, 1.0
-    for _ in range(30):
-        m = (t0 + t1) / 2
-        if (g(lerp(a, b, m)) > 0) == ga:
-            t0 = m
-        else:
-            t1 = m
-    return lerp(a, b, (t0 + t1) / 2)
-
-
-def clip_polygon(poly, g):
-    out = []
-    k = len(poly)
-    for i in range(k):
-        a, b = poly[i], poly[(i + 1) % k]
-        ina, inb = g(a) > 0, g(b) > 0
-        if ina:
-            out.append(a)
-        if ina != inb:
-            out.append(crossing(a, b, g))
-    return out
+    panes = {}
+    count = 0
+    for pent in fr.pents:
+        dirs = [fr.dirs[i] for i in pent]
+        cd = norm(sum_pts(dirs))
+        for k in range(5):
+            for tri in subdivide([cd, dirs[k], dirs[(k + 1) % 5]], n):
+                g = [gpoint(d) for d in tri]
+                if not any(ok for _, ok in g):
+                    continue
+                pts = [p for p, _ in g]
+                if length(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))) < 2e-3:
+                    continue
+                ctr = mul(sum_pts(pts), 1 / 3)
+                panes.setdefault(fr.sector(ctr, N), []).append(pts)
+                count += 1
+    for k, polys in panes.items():
+        with M.piece(f'{Name}GlassS{k}', 'NetGlass', zone=name, smooth=None) as s:
+            pane_skin(s, polys, B, G['gap'])
+    return dict(panes=count, pane_cut=n, pane_max=round(longest, 2), pane_p80=round(sides[int(len(sides) * .8)] / n, 2))
 
 
 def key(p):
     return tuple(round(x, 4) for x in p)
 
 
-def double_layer(s, polys, normal, gap):
-    """Closed glass: the polygons (convex, CCW from outside) as an outer and an inner skin `gap` apart, joined along
-    every boundary edge."""
+def pane_skin(s, panes, B, gap):
+    """Flat triangular panes as one closed skin `gap` thick: outer and inner face per pane (corners 0, 1, 2 on
+    materials.NET_UV), thin faces along the skin's edge on a bar texel."""
     index, pts, tris = {}, [], []
-    for poly in polys:
+    for pane in panes:
         ids = []
-        for p in poly:
+        for p in pane:
             k = key(p)
             if k not in index:
                 index[k] = len(pts)
                 pts.append(p)
             ids.append(index[k])
-        ids = [x for i, x in enumerate(ids) if x != ids[i - 1]]
-        for i in range(1, len(ids) - 1):
-            if len({ids[0], ids[i], ids[i + 1]}) == 3:
-                tris.append((ids[0], ids[i], ids[i + 1]))
-    if not tris:
-        return
-    nrm = [normal(p) for p in pts]
+        if len(set(ids)) == 3:
+            tris.append(ids)
+    nrm = [snormal(B, p) for p in pts]
     outer = [s.vert(add(p, mul(n, gap / 2))) for p, n in zip(pts, nrm)]
     inner = [s.vert(sub(p, mul(n, gap / 2))) for p, n in zip(pts, nrm)]
-    count = {}
+    uv = s.bm.loops.layers.uv.verify()
+    UV, BAR = materials.NET_UV, materials.NET_BAR_UV
+    edges = set()
     for a, b, c in tris:
-        s.face((outer[a], outer[b], outer[c])).smooth = True
-        s.face((inner[c], inner[b], inner[a])).smooth = True
-        for e in ((a, b), (b, c), (c, a)):
-            count[e] = count.get(e, 0) + 1
-    for (a, b), n in count.items():
-        if (b, a) not in count:
-            s.face((outer[b], outer[a], inner[a], inner[b])).smooth = False
+        corners = [(a, UV[0]), (b, UV[1]), (c, UV[2])]
+        fn = cross(sub(pts[b], pts[a]), sub(pts[c], pts[a]))
+        if dot(fn, nrm[a]) < 0:
+            corners = [corners[0], corners[2], corners[1]]
+        if any((corners[i][0], corners[(i + 1) % 3][0]) in edges for i in range(3)):
+            continue                                         # a clamped pane folded over its neighbour
+        f = s.face([outer[i] for i, _ in corners])
+        f.smooth = False
+        for lp, (_, t) in zip(f.loops, corners):
+            lp[uv].uv = t
+        f = s.face([inner[i] for i, _ in corners[::-1]])
+        f.smooth = False
+        for lp, (_, t) in zip(f.loops, corners[::-1]):
+            lp[uv].uv = t
+        for i in range(3):
+            edges.add((corners[i][0], corners[(i + 1) % 3][0]))
+    for a, b in edges:
+        if (b, a) not in edges:
+            f = s.face((outer[b], outer[a], inner[a], inner[b]))
+            f.smooth = False
+            for lp in f.loops:
+                lp[uv].uv = BAR
 
 
 # -- plinths, entrances, portal, ribs, walls -------------------------------------------------------------------------------------
@@ -374,25 +606,6 @@ def runs(ok, a0, a1, step):
     if start is not None:
         out.append((start, a1))
     return out
-
-
-def plinth(M, name):
-    """The concrete ring the frame stands on, cut at the doors and where a neighbour begins; hull colliders in 6 m runs."""
-    B = lay.BUBBLES[name]
-    P = lay.L['plinth']
-    top = lay.FLOOR + P['height']
-    r = B.r_at(top)
-    a0 = B.frame.a + math.pi                                 # start opposite the axis: the door never straddles it
-    ok = (lambda a: lay.keep(name, B.point(a, top - .2), z_cut=-1e9) > 0)
-    for b0, b1 in runs(ok, a0, a0 + math.tau, math.radians(1.5)):
-        with M.piece(f'{name.capitalize()}Plinth', 'CastConcrete', zone=name) as s:
-            s.ring(B.c, r - P['inside'], r + P['outside'], -.15, top, b0, b1, n=120)
-        k = max(1, int(math.ceil((b1 - b0) * r / 6)))
-        for i in range(k):
-            c0, c1 = b0 + (b1 - b0) * i / k, b0 + (b1 - b0) * (i + 1) / k
-            pts = [(B.c[0] + rr * math.cos(a), B.c[1] + rr * math.sin(a), z)
-                   for a in (c0, c1) for rr in (r - P['inside'], r + P['outside']) for z in (-.15, top)]
-            M.collider_hull(pts, building=name)
 
 
 def entrance(M, name):
@@ -492,18 +705,176 @@ def portal(M):
         M.collider_box(c, (math.dist(a, b) + .3, w, d1 - d0), rot=(tan, sd, up), building='vab')
 
 
+def inner_depth(name):
+    """How deep the structure reaches inside the surface (at the forks)."""
+    return F['nodeDepth'] * F['arm'][name] / 2 / .5
+
+
+def plinth(M, name):
+    """The concrete ring the frame stands on, cut at the doors and where a neighbour begins, with the white ring beam the
+    frame and the glass land in, and a steel shoe under every arm that reaches it; hull colliders in 6 m runs."""
+    B = lay.BUBBLES[name]
+    P = lay.L['plinth']
+    top = ZP
+    r = B.r_at(top)
+    ri, ro, rh = F['ringBeam']
+    a0 = B.frame.a + math.pi                                 # start opposite the axis: the door never straddles it
+    ok = (lambda a: lay.keep(name, B.point(a, top - .2), z_cut=-1e9) > 0)
+    for b0, b1 in runs(ok, a0, a0 + math.tau, math.radians(1.5)):
+        n = max(8, int((b1 - b0) / math.tau * 96))
+        with M.piece(f'{name.capitalize()}Plinth', 'CastConcrete', zone=name) as s:
+            s.ring(B.c, r - P['inside'], r + P['outside'], -.15, top, b0, b1, n=round(n * math.tau / (b1 - b0)))
+            # a chamfered drip edge on the outside
+            s.ring(B.c, r + P['outside'], r + P['outside'] + .12, -.15, top - .35, b0, b1, n=round(n * math.tau / (b1 - b0)))
+        with M.piece(f'{name.capitalize()}RingBeam', 'WhiteSteel', zone=name) as s:
+            loops = []
+            for i in range(n + 1):
+                a = b0 + (b1 - b0) * i / n
+                c, sn = math.cos(a), math.sin(a)
+                rr = [(r - inner_depth(name) - ri, top), (r + ro, top), (r + ro, top + rh * .55), (r + ro - .12, top + rh),
+                      (r - inner_depth(name) - ri + .1, top + rh), (r - inner_depth(name) - ri, top + rh * .7)]
+                loops.append([(B.c[0] + q * c, B.c[1] + q * sn, z) for q, z in rr])
+            s.rings(loops)
+        k = max(1, int(math.ceil((b1 - b0) * r / 6)))
+        for i in range(k):
+            c0, c1 = b0 + (b1 - b0) * i / k, b0 + (b1 - b0) * (i + 1) / k
+            pts = [(B.c[0] + rr * math.cos(a), B.c[1] + rr * math.sin(a), z)
+                   for a in (c0, c1) for rr in (r - P['inside'], r + P['outside']) for z in (-.15, top)]
+            M.collider_hull(pts, building=name)
+
+
+def feet(M, fr):
+    """A cast steel shoe where an arm comes down onto the ring beam: the arm's spread, tapering up into it."""
+    B, name = fr.B, fr.name
+    w = F['arm'][name] / 2
+    dep = inner_depth(name)
+    rh = F['ringBeam'][2]
+    count = 0
+    seen = set()
+    for p in fr.pents:
+        for k in range(5):
+            a, b = p[k], p[(k + 1) % 5]
+            if (min(a, b), max(a, b)) in seen:
+                continue
+            seen.add((min(a, b), max(a, b)))
+            pa, pb = fr.pos[a], fr.pos[b]
+            if (pa[2] - ZP) * (pb[2] - ZP) >= 0:
+                continue
+            lo, hi = (0.0, 1.0) if pa[2] < pb[2] else (1.0, 0.0)
+            for _ in range(30):
+                m = (lo + hi) / 2
+                if fr.curve(a, b, m)[2] < ZP + rh:
+                    lo = m
+                else:
+                    hi = m
+            q = fr.curve(a, b, lo)
+            if lay.keep(name, q, z_cut=-1e9) < 1.0:
+                continue
+            up = fr.curve(a, b, min(1.0, max(0.0, lo + (.05 if hi > lo else -.05))))
+            n = snormal(B, q)
+            t = norm(sub(up, q))
+            side = norm(cross(n, t))
+            base = add(q, mul(n, -dep / 2))
+            topc = add(base, mul(t, 1.6))
+            pts = []
+            for c, sw, sd in ((base, w * 1.9, dep * .62), (topc, w * 1.05, dep * .5)):
+                for i in (-1, 1):
+                    for j in (-1, 1):
+                        pts.append(add(c, add(mul(side, i * sw), mul(n, j * sd))))
+            with M.piece(f'{name.capitalize()}Feet', 'WhiteSteel', zone=name) as s:
+                s.hull(pts)
+            count += 1
+    return count
+
+
+def crown_ring(M, name):
+    """The crown at the top of a bubble: a deep ring of white plate where the arms end, a small inner ring and six spokes,
+    floodlights on the ring."""
+    B = lay.BUBBLES[name]
+    zc, rc = crown(name)
+    W, D = F['crown']['section']
+    dep = inner_depth(name)
+    Name = name.capitalize()
+    n = 48
+
+    def ring_loops(r_c, z_c, wid, d0, d1, count):
+        loops = []
+        for i in range(count):
+            a = math.tau * i / count
+            p = B.point(a, z_c) if r_c is None else (B.c[0] + r_c * math.cos(a), B.c[1] + r_c * math.sin(a), z_c)
+            p = project(B, p)
+            nn = snormal(B, p)
+            tan = (-math.sin(a), math.cos(a), 0.0)
+            mer = norm(cross(nn, tan))                             # along the surface, up the meridian
+            loops.append([add(p, add(mul(mer, m_ * wid / 2), mul(nn, -d))) for m_, d in
+                          ((-1, d0), (1, d0), (1, d1 * .85), (.7, d1), (-.7, d1), (-1, d1 * .85))])
+        return loops
+
+    with M.piece(f'{Name}Crown', 'WhiteSteel', zone=name) as s:
+        loops = ring_loops(None, zc, W, -.05, dep + D * .4, n)
+        vs = s.rings(loops + loops[:1], cap0=False, cap1=False)
+        ri = rc * F['crown']['inner']
+        zi = z_at_r(B, ri)
+        loops = ring_loops(ri, zi, W * .6, -.05, D, 24)
+        s.rings(loops + loops[:1], cap0=False, cap1=False)
+        for k in range(6):
+            a = math.tau * (k + .5) / 6
+            p0 = project(B, (B.c[0] + (rc - W * .3) * math.cos(a), B.c[1] + (rc - W * .3) * math.sin(a), zc))
+            p1 = project(B, (B.c[0] + (ri + W * .2) * math.cos(a), B.c[1] + (ri + W * .2) * math.sin(a), zi))
+            path = [project(B, lerp(p0, p1, t)) for t in (0, .33, .66, 1)]
+            path = [sub(q, mul(snormal(B, q), D * .45)) for q in path]
+            up = [snormal(B, q) for q in path]
+            s.sweep(path, [(-.22, -.3), (.22, -.3), (.22, .3), (-.22, .3)], up)
+    # floodlights hung under the ring, aimed down to the floor
+    lights = 4 if name != 'vab' else 6
+    for k in range(lights):
+        a = math.tau * (k + .25) / lights
+        p = project(B, (B.c[0] + rc * math.cos(a), B.c[1] + rc * math.sin(a), zc))
+        p = sub(p, mul(snormal(B, p), dep + D * .4 + .5))
+        with M.piece(f'{Name}CrownLamps', 'GreySteel', zone=name) as s:
+            s.box((p[0] - .35, p[1] - .35, p[2] - .2), (p[0] + .35, p[1] + .35, p[2] + .45))
+            s.cylinder((p[0], p[1], p[2] - .2), (p[0], p[1], p[2] - .75), .42, 12)
+        M.light('spot', (p[0], p[1], p[2] - .8), dir=(B.c[0] - p[0], B.c[1] - p[1], -(p[2] - lay.FLOOR) * 2.5),
+                range=(p[2] - lay.FLOOR) * 1.4, outer=55, inner=35, intensity=2500 if name == 'vab' else 1500, when='indoor')
+
+
+def rib_section(A, Bn, p):
+    """Outward direction of the rib at curve point p (in the wall plane) and the frame across it."""
+    return norm(add(snormal(A, p), snormal(Bn, p)))
+
+
 def portal_wall(M, a, b):
-    """Rib along the true intersection of bubbles a and b; below portalWall.top a wall with one doorway; clear glass up
-    to the rib where glassAbove lists the pair."""
+    """Where bubbles a and b meet: a heavy arched rib of round section along the true intersection, standing on two
+    footings; below portalWall.top a wall with one wide doorway, its leaves slid open; clear glass up to the rib (large
+    panes on thin mullions) where glassAbove lists the pair."""
     A, Bb = lay.BUBBLES[a], lay.BUBBLES[b]
     W = lay.L['portalWall']
     curve = lay.intersection(A, Bb)
     o, along, normal = lay.wall_frame(A, Bb)
     tag = f'{a.capitalize()}{b.capitalize()}'
     rw, rd = W['rib']
-    prof = [(-rw / 2, -rd / 2), (rw / 2, -rd / 2), (rw / 2, rd / 2), (-rw / 2, rd / 2)]
-    with M.piece(f'Rib{tag}', 'WhiteSteel', zone=a) as s:
-        s.sweep(curve, prof, normal, cap=True)
+    dep = max(inner_depth(a), inner_depth(b))
+    out_c, rad_o = (G['offset'] + .35 - dep - .25) / 2, (G['offset'] + .35 + dep + .25) / 2
+    prof = [(math.cos(t) * rad_o + out_c, math.sin(t) * rw / 2) for t in (math.tau * i / 12 for i in range(12))]
+    with M.piece(f'Rib{tag}', 'WhiteSteel', zone=a, smooth=60) as s:
+        loops = []
+        for i, p in enumerate(curve):
+            q = curve[min(i + 1, len(curve) - 1)]
+            r_ = curve[max(i - 1, 0)]
+            tan = norm(sub(q, r_))
+            outw = rib_section(A, Bb, p)
+            outw = norm(sub(outw, mul(tan, dot(outw, tan))))
+            acr = norm(cross(tan, outw))
+            loops.append([add(p, add(mul(outw, x), mul(acr, y))) for x, y in prof])
+        s.rings(loops)
+        # footings: a cast shoe on a concrete block at each foot
+    for p in (curve[0], curve[-1]):
+        with M.piece(f'Rib{tag}', 'WhiteSteel', zone=a, smooth=60) as s:
+            s.obox((p[0], p[1], lay.FLOOR + .5), mul(normal, rw * .9), mul(along, rd * .8 + .3), (0, 0, .5))
+        with M.piece(f'Rib{tag}Footing', 'CastConcrete', zone=a) as s:
+            s.obox((p[0], p[1], (lay.FLOOR - .15) / 2 + .05), mul(normal, rw + .5), mul(along, rd + .9), (0, 0, (lay.FLOOR + .15) / 2 + .05))
+        M.collider_box((p[0], p[1], lay.FLOOR / 2 + .25), (2 * rd + 1.8, 2 * rw + 1.0, lay.FLOOR + .9),
+                       rot=(along, normal, (0, 0, 1)), building=a)
     for p, q in zip(curve, curve[1:]):
         tan = norm(sub(q, p))
         side = norm(cross(tan, normal))
@@ -536,6 +907,24 @@ def portal_wall(M, a, b):
             loops = [[add(at(sv, z), mul(normal, t)) for sv, z in outline] for t in (-t2, t2)]
             s.rings(loops)
         s.obox(at(0, (dh + top) / 2), mul(along, dw + .3), mul(normal, t2), (0, 0, (top - dh) / 2))
+    # a white cap on the wall, a white frame round the doorway, the two leaves slid open beside it
+    with M.piece(f'Wall{tag}Trim', 'WhiteSteel', zone=a, interior=True) as s:
+        for sgn in (-1, 1):
+            e = abs(edge_s(sgn, top)) - .35
+            s.obox(at(sgn * (dw + e) / 2, top + .08), mul(along, (e - dw) / 2 + .2), mul(normal, t2 + .06), (0, 0, .1))
+            s.obox(at(sgn * (dw + .12), (lay.FLOOR + dh) / 2), mul(along, .14), mul(normal, t2 + .08), (0, 0, (dh - lay.FLOOR) / 2 + .14))
+        s.obox(at(0, top + .08), mul(along, dw + .2), mul(normal, t2 + .06), (0, 0, .1))
+        s.obox(at(0, dh + .07), mul(along, dw + .26), mul(normal, t2 + .08), (0, 0, .14))
+    lw, lt = dw + .1, .07
+    for sgn in (-1, 1):
+        c = add(at(sgn * (dw + lw / 2 + .2), lay.FLOOR + (dh - lay.FLOOR) / 2), mul(normal, -(t2 + .12)))
+        with M.piece(f'Wall{tag}Doors', 'GreySteel', zone=a, interior=True) as s:
+            hx, hz = lw / 2, (dh - lay.FLOOR) / 2 - .02
+            for dx, dz, ex, ez in ((-hx + .05, 0, .05, hz), (hx - .05, 0, .05, hz), (0, hz - .05, hx, .05), (0, -hz + .07, hx, .07),
+                                   (0, -.25, hx, .035)):
+                s.obox(add(c, add(mul(along, dx), (0, 0, dz))), mul(along, ex), mul(normal, lt), (0, 0, ez))
+        with M.piece(f'Wall{tag}DoorGlass', 'Glass', zone=a, interior=True, smooth=None) as s:
+            s.obox(c, mul(along, lw / 2 - .08), mul(normal, .015), (0, 0, (dh - lay.FLOOR) / 2 - .1))
     for sgn in (-1, 1):
         for z0, z1 in ((lay.FLOOR, (lay.FLOOR + top) / 2), ((lay.FLOOR + top) / 2, top)):
             e = min(abs(edge_s(sgn, z0)), abs(edge_s(sgn, z1))) - .3
@@ -543,18 +932,48 @@ def portal_wall(M, a, b):
                            rot=(along, normal, (0, 0, 1)), building=a)
     M.collider_box(at(0, (dh + top) / 2), (2 * dw + .6, W['thickness'], top - dh), rot=(along, normal, (0, 0, 1)), building=a)
     if [a, b] in W['glassAbove']:
-        zt = max(p[2] for p in curve)
-        zs = [top + (zt - top) * (1 - (1 - i / 30) ** 2) for i in range(31)]
-        outline = [(edge_s(-1, z) + .2, z) for z in zs[:-1]] + [(0, zt - .3)] + [(edge_s(1, z) - .2, z) for z in zs[-2::-1]]
-        polys = [[at(sv, z) for sv, z in outline]]
+        glass_above(M, a, tag, curve, top, edge_s, at, along, normal)
+
+
+def glass_above(M, a, tag, curve, top, edge_s, at, along, normal, bay=5.0, band=12.0):
+    """Clear glass from the wall up to the rib: panes `bay` wide between thin mullions, a slim transom every `band` metres."""
+    zt = max(p[2] for p in curve) - .5
+    zs = [top + (zt - top) * (1 - (1 - i / 60) ** 2) for i in range(61)]
+    outline = [(edge_s(-1, z) + .3, z) for z in zs] + [(edge_s(1, z) - .3, z) for z in zs[::-1]]
+    s0, s1 = min(x for x, _ in outline), max(x for x, _ in outline)
+    cuts = [s0 + (s1 - s0) * i / max(1, round((s1 - s0) / bay)) for i in range(max(1, round((s1 - s0) / bay)) + 1)]
+
+    def clip(poly, lo, hi):
+        poly = lay.clip_halfplane(poly, (1, 0), hi)
+        return lay.clip_halfplane(poly, (-1, 0), -lo) if poly else poly
+
+    for lo, hi in zip(cuts, cuts[1:]):
+        part = clip(outline, lo, hi)
+        if len(part) < 3:
+            continue
+        zmax = max(z for _, z in part)
         with M.piece(f'Glass{tag}', 'Glass', zone=a, smooth=None) as s:
-            loops = [[add(p, mul(normal, t)) for p in polys[0]] for t in (-.02, .02)]
+            loops = [[add(at(sv, z), mul(normal, t)) for sv, z in part] for t in (-.015, .015)]
             s.rings(loops)
-        for z0 in frange(top, zt - 2, 4.0):
-            z1 = min(z0 + 4, zt)
-            e = min(abs(edge_s(-1, z1)), abs(edge_s(1, z1)))
-            if e > 1:
-                M.collider_box(at(0, (z0 + z1) / 2), (2 * e, .3, z1 - z0), rot=(along, normal, (0, 0, 1)), building=a)
+        with M.piece(f'Glass{tag}Mullions', 'GreySteel', zone=a) as s:
+            if hi < cuts[-1] - .01:
+                zm = min(zmax, max(z for sv, z in clip(outline, hi - .05, hi + .05)) if clip(outline, hi - .05, hi + .05) else zmax)
+                s.obox(at(hi, (top + zm) / 2), mul(along, .07), mul(normal, .2), (0, 0, (zm - top) / 2))
+            zb = top + band
+            while zb < zmax - 1:
+                xs = [sv for sv, z in clip(outline, lo, hi)]
+                lo2 = max(lo, edge_s(-1, zb) + .3)
+                hi2 = min(hi, edge_s(1, zb) - .3)
+                if hi2 - lo2 > .3:
+                    s.obox(at((lo2 + hi2) / 2, zb), mul(along, (hi2 - lo2) / 2), mul(normal, .12), (0, 0, .06))
+                zb += band
+    with M.piece(f'Glass{tag}Mullions', 'GreySteel', zone=a) as s:
+        s.obox(at(0, top + .2), mul(along, (s1 - s0) / 2), mul(normal, .16), (0, 0, .1))
+    for z0 in frange(top, zt - 2, 4.0):
+        z1 = min(z0 + 4, zt)
+        e = min(abs(edge_s(-1, z1)), abs(edge_s(1, z1)))
+        if e > 1:
+            M.collider_box(at(0, (z0 + z1) / 2), (2 * e, .3, z1 - z0), rot=(along, normal, (0, 0, 1)), building=a)
 
 
 def wall_colliders(M, name, size=7.0):
