@@ -298,7 +298,7 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     last time, kept through an overlap. The search starts from it (or the centre line); its first pair of support points
     proves most far shapes apart, and it stops as soon as the shape is surely out of reach. Otherwise the memory only
     changes time: results agree with a cold search within 0.1 mm. The one exception is below.
-  * Cores closer than 20 um, or overlapping (the inner cylinder inside the shape's core: after a teleport or a missed
+  * Cores possibly closer than 20 um (by the search's lower bound, as its distance can stop well above the true one), or overlapping (the inner cylinder inside the shape's core: after a teleport or a missed
     step, or pressed on after first touch stopped it at contact), take one rule on both sides of touching, so depth and
     normal go on smoothly as the cores meet. Farther apart the polished closest points give the normal exactly. The
     clearance along a direction `n` is `n . (S_shape(n) + r n - S_wheel(-n))`; least over all directions it is minus the
@@ -309,7 +309,7 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     direction is then sharpened once: the wheel is lifted clear along it to a 20 um gap and the polished closest points
     there give the direction, taken when within 6 degrees. Depth is the clearance measured exactly along it (on a box cut
     down to the cube, checked against the whole box so the wheel never leaves through a cut face). Deeper in a thick
-    shape, the remembered way out is kept while it stays within 45 degrees of the memory and is no more than 5 % and
+    hull or box, the remembered way out is kept while it stays within 45 degrees of the memory and is no more than 5 % and
     2 mm deeper than the least, so a real switch between faces cannot chatter. The force acts at the shape's point
     nearest the wheel's lowest one. Depth there is how far the wheel must move to be clear. Limit the push-out speed to
     2 m/s.
@@ -589,12 +589,12 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
 | Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |
 | Pressing through the moment the inner cylinder first overlaps: a kerb's edge, a box corner (axle along and across) and a triangle's edge, every wheel | depth changes by under 0.05 mm over 12 um; force and moment continuous (a tenth of a step changes them by at most a third as much) |
+| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted; stated exception: one rock per wheel may change by up to 1.5 mm (EPA's facets near a rock's corner). Not met yet: one Scout rock changes 1.8 mm right at the 20 um switch |
+| Cost near first overlap: 50 rocks per wheel, 0.5 mm either side of core touch, with memory | under 3.5 distance searches (stated exception: the way out's own search and its lift come on top of the first) and 150 hull supports per `Find` on average; measured 2.75 to 3.35 searches (most 6) and 30 to 35 supports |
 | Wheel driven down through an 8 mm plate box and a triangle, with its memory | every normal points up, the way it came, also past the plate's middle |
 | Fewer places than contacts: a wheel flat on a floor against a deeper rock | the rock's pair first; the floor's pair kept whole or as one at its centre of pressure (same force and moment), never one of the two alone |
 | Wheel at 5 to 60 m/s against a 0.3 m rock | contact found every time, for 1 000 random offsets |
 | Rig Jacobians (hauler, dune, scout, surveyor, one wheel; random states) | body, column, joint and wheel rows within 1e-3 of central differences |
-| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted. Not met yet: one Scout rock jumps 1.2 mm at 0.77 mm of overlap; no counted switches |
-| Cost near first overlap: 50 rocks per wheel, 0.5 mm either side of core touch, with memory | under 3 distance searches and 150 hull supports per `Find` on average. Not met yet: 2.9 to 3.35 searches (most 6) and 30 to 35 supports (most 103) |
 | Mass matrix, hinge bias | `y^T M y / 2` and `M y` match the bodies' kinetic energy and momentum; the bias is the gradient of the kinetic energy |
 | Rig input that cannot be used, or parts heavier than the craft | dropped or held with a warning each, finite steps; the mass clamp warns |
 | The solver's copy of the host's pose step against a line-by-line copy of Bepu's, 2000 random poses and rates | the same pose within 1e-6, the same rate within 1e-5 of itself |

@@ -389,7 +389,10 @@ public static class WheelContact
         GjkResult g = Gjk.Distance(pair, start, out Simplex simplex, touch);
         axis = g.Overlap ? start : g.V;
         if (g.Apart) return 0;
-        if (g.Overlap || g.Distance < CoreTouch)
+        // The band is read from the search's lower bound: its distance can stop well above the true one this close.
+        bool close = g.Overlap || g.Lower < CoreTouch;
+        if (!close) Polish(pair, simplex, ref g);
+        if (close)
         {
             if (!WayOut(tread, pair, g, came, out Vector3 dn, out Vector3 dq, out float dd))
                 return 0;
@@ -404,7 +407,6 @@ public static class WheelContact
             cover = Flat(tread, pair, dn, dAlong, Vector3.Dot(pair.Axle, pair.WheelSupport(-dn)), dd, hits);
             return 2;
         }
-        else Polish(pair, simplex, ref g);
         axis = g.V;
         float core = g.Distance;
         float depth = tread.Rounding - (core - pair.Rounding);
@@ -1123,7 +1125,8 @@ public static class WheelContact
     {
         GjkResult g = Gjk.Distance(pair, -pair.Centre, out Simplex simplex);
         iterations = g.Iterations;
-        if ((g.Overlap || g.Distance < CoreTouch) && WayOut(tread, pair, g, default, out normal, out point, out depth))
+        bool close = g.Overlap || g.Lower < CoreTouch;
+        if (close && WayOut(tread, pair, g, default, out normal, out point, out depth))
             return;
         Polish(pair, simplex, ref g);
         float core = g.Distance;
@@ -1137,7 +1140,7 @@ public static class WheelContact
     /// grown by <see cref="CoreGrow"/>, which lowers every direction's clearance alike, so the cores overlap and the
     /// expanding polytope finds the least way out, the same function on both sides of touching. Depth is the clearance
     /// measured exactly along that direction. With a memory (<paramref name="came"/>, the last normal): a plate thinner
-    /// than the wheel is left only on the side the wheel came from; deeper in any other shape the way out near the
+    /// than the wheel is left only on the side the wheel came from; deeper in a hull or box the way out near the
     /// last one is kept until another is clearly shallower, so a face switch cannot chatter. False when the polytope
     /// could not be built; the caller then has no contact from this shape.
     /// </summary>
@@ -1161,7 +1164,7 @@ public static class WheelContact
             if (!hasLocal) return false;
             n = local;
         }
-        else if (hasLocal && reach > CoreGrow && Vector3.Dot(local, from) > KeepCone + 0.02f
+        else if (hasLocal && (pair.Kind == ShapeKind.Hull || pair.Kind == ShapeKind.Box) && reach > CoreGrow && Vector3.Dot(local, from) > KeepCone + 0.02f
             && localReach <= reach * (1 + KeepShare) + KeepDepth)
             n = local;
         // The polytope's facets leave the direction rough. Lifted clear along it, the cores' closest points give the

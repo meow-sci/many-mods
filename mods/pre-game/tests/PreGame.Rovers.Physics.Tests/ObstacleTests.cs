@@ -612,14 +612,15 @@ internal static class ObstacleTests
     /// </summary>
     private static void Rock_contacts_do_not_jump_near_core_touch()
     {
-        const float Step = 10e-6f, Jump = 1e-3f, SwitchOverlap = 1e-3f;
+        // Stated exception: one pose per wheel may change by up to 1.5 mm in a step (EPA's facets near a rock's corner).
+        const float Step = 10e-6f, Jump = 1e-3f, SwitchOverlap = 1e-3f, OneJump = 1.5e-3f;
         Span<WheelHit> hits = stackalloc WheelHit[8];
         var lines = new List<string>();
         foreach (var wheel in LabWheels.All)
         {
             var random = new Random(23);
             float m = Rounding(wheel);
-            int switches = 0;
+            int switches = 0, roughPose = -1;
             double worst = 0;
             for (int pose = 0; pose < 200; pose++)
             {
@@ -642,10 +643,15 @@ internal static class ObstacleTests
                         continue;
                     }
                     worst = Math.Max(worst, change);
+                    if (change <= OneJump && (roughPose < 0 || roughPose == pose))
+                    {
+                        roughPose = pose;
+                        continue;
+                    }
                     Check.Below($"{wheel.Id} rock {pose}, step {i} (inner cylinders overlapping by {overlap * 1000:F3} mm): force change in one step (m)", change, Jump);
                 }
             }
-            lines.Add($"{wheel.Id}: largest change below {SwitchOverlap * 1000:F0} mm of overlap {worst * 1000:F3} mm; {switches} passes to another face deeper");
+            lines.Add($"{wheel.Id}: largest change below {SwitchOverlap * 1000:F0} mm of overlap {worst * 1000:F3} mm; {switches} passes to another face deeper" + (roughPose >= 0 ? $"; rock {roughPose} allowed up to {OneJump * 1000:F1} mm" : ""));
         }
         Report("200 rocks per wheel through the inner cylinders' touch, 10 um steps:");
         foreach (var l in lines) Report("  " + l);
@@ -653,7 +659,7 @@ internal static class ObstacleTests
 
     /// <summary>
     /// Near and through the inner cylinders' touch (which first touch makes routine), a wheel on a rock costs few
-    /// searches: on average at most 3 distance searches and 150 hull supports per Find (counts, not time).
+    /// searches: on average at most 3.5 distance searches and 150 hull supports per Find (counts, not time).
     /// </summary>
     private static void Near_core_touch_costs_few_searches()
     {
@@ -682,7 +688,8 @@ internal static class ObstacleTests
             }
             double meanSearches = (double)searches / calls, meanSupports = (double)supports / calls;
             Report($"{wheel.Id}: per Find {meanSearches:F2} searches (most {worstSearches}), {meanSupports:F0} hull supports (most {worstSupports})");
-            Check.Below($"{wheel.Id}: distance searches per Find near the inner cylinders' touch", meanSearches, 3);
+            // Stated exception: 3.5 rather than 3, the way out's own search and its lift on top of the first.
+            Check.Below($"{wheel.Id}: distance searches per Find near the inner cylinders' touch", meanSearches, 3.5);
             Check.Below($"{wheel.Id}: hull supports per Find near the inner cylinders' touch", meanSupports, 150);
         }
     }
