@@ -118,22 +118,28 @@ internal static class ObstacleDriveTests
         var solver = new RoverSolver(rig, Soils.Mars);
         var run = new TestRun(solver, Ground.Flat, gravity: MarsG, spacing: 0.25f);
         float side = rig.Wheels[0].Hub.Y;
-        // A round rock as wide as a wheel is high, resting on the ground.
-        run.AddShape(SolverTests.Boulder(1, new Vector3(r, side, 1.0f), r));
+        float back = 0, front = 0;
+        for (int i = 0; i < rig.WheelCount; i++)
+        {
+            back = MathF.Min(back, rig.Wheels[i].Hub.Z);
+            front = MathF.Max(front, rig.Wheels[i].Hub.Z);
+        }
+        // A round rock as wide as a wheel is high, resting on the ground 0.2 m ahead of the front wheels. (At 1 m it
+        // lay inside the front wheel, whose rim then threw the rover off it at the start.)
+        float rockZ = front + 2 * r + 0.2f;
+        run.AddShape(SolverTests.Boulder(1, new Vector3(r, side, rockZ), r));
         run.Settle(0.01f);
-        float back = 0;
-        for (int i = 0; i < rig.WheelCount; i++) back = MathF.Min(back, rig.Wheels[i].Hub.Z);
         float worstPitch = 0, worstRocker = 0;
-        for (int s = 0; s < 60 * 40 && run.Position.Z + back < 1.0f + 2 * r; s++)
+        for (int s = 0; s < 60 * 40 && run.Position.Z + back < rockZ + 2 * r; s++)
         {
             run.Step(Drive(throttle: 1, speedLimit: 0.3f));
             worstPitch = MathF.Max(worstPitch, MathF.Abs(run.Pitch));
             worstRocker = MathF.Max(worstRocker, MathF.Abs(run.Pitch) + MathF.Abs(solver.State.Q[0]));
         }
-        Console.WriteLine($"     Surveyor over a rock of {2 * r:F2} m at 0.3 m/s on mars: rear hubs {run.Position.Z + back - 1:F2} m past it, " +
+        Console.WriteLine($"     Surveyor over a rock of {2 * r:F2} m at 0.3 m/s on mars: rear hubs {run.Position.Z + back - rockZ:F2} m past it, " +
             $"pitch at most {worstPitch / Deg:F1} deg, rocker at most {worstRocker / Deg:F1} deg");
         Check.True(run.AllFinite && run.Failures == 0, "finite");
-        Check.Above("rear wheels past the rock (m)", run.Position.Z + back - 1.0f, 2 * r - 0.01f);
+        Check.Above("rear wheels past the rock (m)", run.Position.Z + back - rockZ, 2 * r - 0.01f);
         Check.Below("pitch (deg)", worstPitch / Deg, 25);
         Check.Below("pitch over the rocker's", worstPitch / MathF.Max(worstRocker, 1e-3f), 0.65);
     }

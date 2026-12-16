@@ -593,7 +593,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Second pass in the same rut | at least 25 % less resistance than the first |
 | Wheel spun on the spot | digs in, at most 0.3 R; free again after reversing |
 | Step of 0.5 R at 1 m/s, driven, corner suspension | the rover is on top afterwards |
-| Rocker-bogie (Surveyor) over a rock of one wheel diameter at 0.3 m/s, `mars` | all six wheels pass, chassis pitch below 25 degrees and at most 0.65 of what the rocker sees |
+| Rocker-bogie (Surveyor) over a rock of one wheel diameter at 0.3 m/s, `mars`, the rock 0.2 m ahead of the front wheels | all six wheels pass, chassis pitch below 25 degrees and at most 0.65 of what the rocker sees (measured 9.4 against 19.0 degrees; the rock used to lie inside the front wheel at the start, whose rim threw the rover 30 degrees nose up) |
 | Step of 2.5 R | on a slick face (grip 0.3) stops, does not climb; no hub ever inside the block. On a full-grip face a 4WD whose front wheels can lift their load by grip, pressed on by the rear ones, walks up it as rock crawlers do; the chassis meeting the edge is the game's collision |
 | Boulder hit off-centre at 10 m/s | finite, deflected, energy not increased, impulse on the boulder equal and opposite |
 | LRV, Scout and Dune Runner on a flat box floor, driving and turning | stand level, load even across the tread within 10 %, no jitter (vertical speed under 1 mm/s at rest, 12 s after landing: on a hard floor only the suspension damps the heave) |
