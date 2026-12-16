@@ -10,7 +10,7 @@ The builder paints machined, cast and painted metal, rubber, harness wrap and fa
   surfaces.for_game() hands them to the game's light.
 Object coordinates are metres about the sub-part's pivot; Blender +Z is the part's up.
 """
-from surfaces import Nodes, for_game, linear
+from surfaces import Nodes, for_game, linear, weather
 
 DUST = '#857c70'
 UNDER = {'al': '#cfd2d5', 'ti': '#b8b2a9', 'steel': '#aeb0b3', 'none': None}
@@ -80,6 +80,7 @@ def build(mat, p):
     rough = n.math('MINIMUM', n.lerp(dust, rough, 1.), 1.)
     height = n.add(height, n.mul(dust, .0001))
 
+    col, metal, rough, height = weather(n, obj, ao, col, metal, rough, height, p.get('wear', 1.))
     col, metal, rough = for_game(n, col, metal, rough)
     orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
     bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1., 'Normal': bevel_n}).outputs[0]

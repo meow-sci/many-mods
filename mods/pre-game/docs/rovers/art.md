@@ -258,9 +258,11 @@ dust on faces that look up and packed in corners.
   `dims.json`: bake.py averages it down, so it carries no fine noise). Texel density at least 8 px/cm on parts a player
   stands beside: at 2 m a 1080p view shows about 4.7 px/cm, so the sets that had 4 to 5 px/cm at 1024 looked soft there.
 * All the mod's textures together stay under 110 MB of PNG. `textures.write_png` picks the best PNG filter per row
-  (lossless, about a tenth smaller than one filter for all). Rounding to 6 bits would halve the files, but bands the
+  (lossless, about a tenth smaller than one filter for all). `art/repack.py` then saves another 2 %, also without
+  changing a pixel: run it after the last bake. Rounding to 6 bits would halve the files, but bands the
   normal maps and dark gradients, so it is not used. Cost per set after the second art round (all three maps, plus the
-  cores' glow mask), 89.2 MB in all:
+  cores' glow mask), 89.2 MB in all; the wear pass of 2026-12-16 (`surfaces.weather`: grime, tarnish, hairline scratches) adds
+  about a fifth, not yet judged in the game:
 
   | Set | MB | Set | MB | Set | MB |
   |---|---|---|---|---|---|

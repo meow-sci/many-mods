@@ -11,16 +11,18 @@ Keys of a surface (all optional): base, alt (second tone), metal, rough, rough_v
 'cast', 'brushed', 'foil', 'plastic', 'rubber'), brush (object axis 0..2 the brushing runs along), bare (what edges wear
 to), bare_metal, bare_rough, edge, chips, streaks, dust, film, up_dust, glow (emissive colour), glow_power, stripes
 (hazard band: colour of the second stripe), stripe_pitch, ao, corner_d, low_dust (dust thrown up from the ground,
-fading out between object heights low_z), crinkle (how deep foil creases).
+fading out between object heights low_z), crinkle (how deep foil creases), wear (surfaces.weather(): stains, smudges and
+hairlines; 1 is usual).
 """
-from surfaces import Nodes, for_game, linear
+from surfaces import Nodes, for_game, linear, weather
 
 DUST = '#857c70'           # neutral grey-tan: suits Moon, Mars and Earth
 AL = '#c9ccd0'             # aluminium where a finish is rubbed through
 
 D = dict(base='#808080', alt=None, metal=0., rough=.5, rough_var=.08, finish='paint', brush=1, bare=AL, bare_metal=1.,
          bare_rough=.3, edge=.4, chips=0., streaks=0., dust=.4, film=.06, up_dust=.25, glow=None, glow_power=1.,
-         stripes=None, stripe_pitch=.025, ao=.04, corner_d=.008, round=.0015, low_dust=0., low_z=(0., .08), crinkle=1.)
+         stripes=None, stripe_pitch=.025, ao=.04, corner_d=.008, round=.0015, low_dust=0., low_z=(0., .08), crinkle=1.,
+         wear=1.)
 
 
 def hard(mat, p):
@@ -121,6 +123,7 @@ def hard(mat, p):
     rough = n.math('MINIMUM', n.lerp(dust, rough, 1.), 1.)
     height = n.add(height, n.mul(dust, .00012))
 
+    col, metal, rough, height = weather(n, obj, ao, col, metal, rough, height, p.get('wear', 1.))
     col, metal, rough = for_game(n, col, metal, rough)
     orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
     bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1.}).outputs[0]
@@ -156,7 +159,7 @@ SURFACES = {
     'Cores_Text': S(base='#c6c4bd', alt='#bdbbb3', metal=0., rough=.55, finish='paint', bare='#3a3c40', bare_metal=.3,
                     edge=.3, chips=.1, dust=.3, up_dust=.35),
     'Cores_Lens': S(base='#ffb347', alt='#ffa733', metal=0., rough=.12, finish='plastic', edge=0., dust=.15, up_dust=.05,
-                    film=.02, glow='#ffae40', glow_power=1.),
+                    film=.02, wear=.3, glow='#ffae40', glow_power=1.),
     'Cores_Bezel': S(base='#1d1e20', alt='#232427', metal=.3, rough=.45, finish='anodised', edge=.6, dust=.4),
     'Cores_Connector': S(base='#5b583c', alt='#66623f', metal=.75, rough=.45, finish='cast', bare='#a7a9ab', edge=.6,
                          dust=.45),
