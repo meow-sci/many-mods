@@ -5,7 +5,7 @@
 
 - exactly the four assemblies of our own: the entry, the contracts, the rovers adapter and the rover physics; no game,
   StarMap, Harmony or Bepu DLL (they are the host's)
-- the rover parts: their XML, every mesh and texture of assets/, and the physics numbers
+- the rover parts: their XML (with the physics numbers), every mesh and texture of assets/, and the ready-made rovers
 - nothing unexpected beside them
 - mod.toml names the entry assembly and loads the parts
 """
@@ -24,10 +24,10 @@ assert 'assets = [ "PreGameRovers.xml" ]' in (stage / "mod.toml").read_text(), "
 
 assets = Path(__file__).resolve().parent.parent / "assets"
 art = [f"{d}/{p.name}" for d in ("Meshes", "Textures") for p in (assets / d).iterdir() if p.suffix in (".glb", ".png")]
-files = {"mod.toml", "LICENSE", "MeowSci.PreGame.deps.json", "PreGameRovers.xml", "RoverParts/rover-parts.json",
-         *ASSEMBLIES, *art}
+# Ready-made rovers: every file of assets/Vehicles ships under Vehicles/. Physics numbers live in the part XML.
+vehicles = [f"Vehicles/{p.relative_to(assets / 'Vehicles').as_posix()}" for p in (assets / "Vehicles").rglob("*") if p.is_file()]
+files = {"mod.toml", "LICENSE", "MeowSci.PreGame.deps.json", "PreGameRovers.xml", *ASSEMBLIES, *art, *vehicles}
 actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()}
-# Physics numbers: every RoverParts/*.json is read; ours must be there, other pre-game systems may add theirs.
-files |= {f for f in actual if f.startswith("RoverParts/") and f.endswith(".json")}
+
 assert actual == files, f"Payload drift: missing {sorted(files - actual)}; unexpected {sorted(actual - files)}"
 print(f"PASS: pre-game payload ({len(actual)} files, {len(ASSEMBLIES)} assemblies)")
