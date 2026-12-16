@@ -19,9 +19,9 @@ name: kind, texture size, metres per tile (tiling only), flat colour (sRGB hex),
   by our static shader, integration.md "Glass and glow"), 'emissive' (an Emissive map; its alpha says when it glows: 1
   always, 0 only after dusk), 'terrain' (Terrain bucket: samples the ground colour), 'open' (meshes brought from another
   of our mods as they are, with open, one-sided faces where nothing looks: check.py skips the closed-shell test),
-  'cutout' (alpha as a cut-out: opaque bucket, texels under alpha 0.5 discarded, both sides drawn; every plant of the
-  complex is on the one Foliage material, so its marker is switched on here alone. Until the game code lands it is
-  written like 'alpha', blended).
+  'cutout' (alpha as a cut-out: an _Alpha map named by a <ThinFilm> and no <Alpha>: opaque bucket, texels under 0.5
+  discarded, back faces culled, so cards are doubled with flipped normals; art.md "What the game asks"). Every plant
+  of the complex is on the one Foliage material.
 
 Texture files: assets/Textures/Complex_<Name>_{Diffuse,Normal,ORM[,Emissive][,Alpha]}.png; material ids
 PreGameComplex_<Name>. Placeholders are 64 px flat colours, written only where no file exists yet (--force overwrites).
@@ -103,7 +103,7 @@ TABLE = {
     'Props':         ('atlas', 4096, None, '#8a8a8a', .6, 0, ('emissive',)),
     'Screens':       ('atlas', 2048, None, '#20303c', .3, 0, ('emissive',)),
     'Signs':         ('atlas', 2048, None, '#2c5f8a', .5, 0, ('emissive',)),
-    'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('alpha', 'cutout')),
+    'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('cutout',)),
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
     'Builds':        ('atlas', 4096, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 4096, None, '#d6a23a', .5, .3, ('emissive',)),
@@ -340,7 +340,7 @@ def tex_name(name, which):
 
 def maps(name):
     extra = TABLE[name][6]
-    return MAPS + (('Emissive',) if 'emissive' in extra else ()) + (('Alpha',) if 'alpha' in extra else ())
+    return MAPS + (('Emissive',) if 'emissive' in extra else ()) + (('Alpha',) if 'alpha' in extra or 'cutout' in extra else ())
 
 
 def is_tiling(name):
@@ -353,6 +353,10 @@ def tile(name):
 
 def terrain(name):
     return 'terrain' in TABLE[name][6]
+
+
+def cutout(name):
+    return 'cutout' in TABLE[name][6]
 
 
 def blended(name):
@@ -569,15 +573,18 @@ def xml():
     out = ['<Assets>',
            '  <!-- pre-game launch complex: the shared materials (art/complex/materials.py writes this file).',
            '       Tiling materials are laid out in metres; atlases carry their own UVs. Glass names its alpha map',
-           '       again as ThinFilm: our static shader then draws it as glass. -->']
+           '       again as ThinFilm: our static shader then draws it as glass. Cut-outs name their mask as ThinFilm and',
+           '       have no Alpha. -->']
     tags = {'Diffuse': 'Diffuse', 'Normal': 'Normal', 'ORM': 'AoRoughMetal', 'Emissive': 'Emissive', 'Alpha': 'Alpha'}
     for name in TABLE:
         for which in maps(name):
             out.append(f'  <Texture Id="{mat_id(name)}_{which}" Path="Textures/{tex_name(name, which)}.png" Category="Vessel" />')
         out.append(f'  <PbrMaterial Id="{mat_id(name)}">')
         for which in maps(name):
+            if which == 'Alpha' and cutout(name):
+                continue                                           # a cut-out names its mask as ThinFilm only
             out.append(f'    <{tags[which]} Ref="{mat_id(name)}_{which}" />')
-        if glass(name):
+        if glass(name) or cutout(name):
             out.append(f'    <ThinFilm Ref="{mat_id(name)}_Alpha" />')
         out.append('  </PbrMaterial>')
     out.append('</Assets>')

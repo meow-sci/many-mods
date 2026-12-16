@@ -1,7 +1,8 @@
 <Assets>
   <!-- pre-game launch complex: the shared materials (art/complex/materials.py writes this file).
        Tiling materials are laid out in metres; atlases carry their own UVs. Glass names its alpha map
-       again as ThinFilm: our static shader then draws it as glass. -->
+       again as ThinFilm: our static shader then draws it as glass. Cut-outs name their mask as ThinFilm and
+       have no Alpha. -->
   <Texture Id="PreGameComplex_CastConcrete_Diffuse" Path="Textures/Complex_CastConcrete_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_CastConcrete_Normal" Path="Textures/Complex_CastConcrete_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_CastConcrete_ORM" Path="Textures/Complex_CastConcrete_ORM.png" Category="Vessel" />
@@ -246,7 +247,7 @@
     <Diffuse Ref="PreGameComplex_Foliage_Diffuse" />
     <Normal Ref="PreGameComplex_Foliage_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Foliage_ORM" />
-    <Alpha Ref="PreGameComplex_Foliage_Alpha" />
+    <ThinFilm Ref="PreGameComplex_Foliage_Alpha" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_Builds_Diffuse" Path="Textures/Complex_Builds_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Builds_Normal" Path="Textures/Complex_Builds_Normal.png" Category="Vessel" />
@@ -291,6 +292,16 @@
     <Diffuse Ref="PreGameComplex_Dish_Diffuse" />
     <Normal Ref="PreGameComplex_Dish_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Dish_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Proving_Diffuse" Path="Textures/Complex_Proving_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Proving_Normal" Path="Textures/Complex_Proving_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Proving_ORM" Path="Textures/Complex_Proving_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Proving_Emissive" Path="Textures/Complex_Proving_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Proving">
+    <Diffuse Ref="PreGameComplex_Proving_Diffuse" />
+    <Normal Ref="PreGameComplex_Proving_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Proving_ORM" />
+    <Emissive Ref="PreGameComplex_Proving_Emissive" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_DishTower_Diffuse" Path="Textures/Complex_DishTower_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_DishTower_Normal" Path="Textures/Complex_DishTower_Normal.png" Category="Vessel" />
